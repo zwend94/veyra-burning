@@ -3,6 +3,11 @@ import { imp } from './node-dom.mjs';
 const { THREE: T } = await imp('core.js');
 const { graphicsResources, sampleGraphicsFrame } = await imp('graphics-diagnostics.js');
 const { placeSunShadow } = await imp('shadow-anchor.js');
+const { renderProfile } = await imp('render-profile.js');
+assert.deepEqual([0, 1, 2, 3].map(tier => renderProfile(tier).pixelRatio), [1, 1.25, 1.75, 2]);
+assert.deepEqual(renderProfile(3, { shadowSize: 0, localLights: 1, shaderTier: 2 }),
+  { pixelRatio: 2, shadowSize: 0, localLights: 1, shaderTier: 2 });
+assert.deepEqual(renderProfile('invalid', { pixelRatio: NaN, localLights: 99 }), renderProfile(2));
 
 const scene = new T.Scene(), geometry = new T.BufferGeometry();
 const backing = new T.InterleavedBuffer(new Float32Array(18), 6);

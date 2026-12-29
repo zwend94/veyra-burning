@@ -95,6 +95,7 @@ import { rainMesh, updateWeather } from './weather.js';
 import { CinePass } from './post.js';
 import { graphicsResources, sampleGraphicsFrame } from './graphics-diagnostics.js';
 import { placeSunShadow } from './shadow-anchor.js';
+import { renderProfile } from './render-profile.js';
 import { createPrologue, PROLOGUE_PILOT_LOOK } from './prologue.js';
 import { acquireAsset } from './asset-library.js';
 import { makeBridgeFilm } from './prologue-bridge.js';
@@ -147,23 +148,36 @@ const lamps = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffffff, 0, 
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(e, .02).texture; scene.environmentIntensity = .38; pm.dispose();
 }
 let composer, cine, scale = 1, frameBudget = newFrameBudget();
+let renderOverrides = {}, adaptiveShaderTier, activeRenderProfile = renderProfile(G.quality);
+function configureGraphics(options = {}) {
+  renderOverrides = { ...options };
+  adaptiveShaderTier = undefined;
+  frameBudget = newFrameBudget();
+  scale = 1;
+  makeComposer();
+  return { ...activeRenderProfile };
+}
 function makeComposer() {
+  activeRenderProfile = renderProfile(G.quality, {
+    ...renderOverrides, shaderTier: adaptiveShaderTier ?? renderOverrides.shaderTier,
+  });
+  const { shaderTier, shadowSize, localLights } = activeRenderProfile;
   if (composer) {
     for (const pass of composer.passes) pass.dispose();
     composer.dispose();
   }
   composer = cine = null;
-  if (G.quality > 0) {
+  if (shaderTier > 0) {
     // RenderPass writes the initial read target. CinePass writes and swaps
     // the color-only target, then bloom and output read that color.
     const colorTarget = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
     composer = new EffectComposer(renderer, colorTarget);
     const sceneTarget = composer.renderTarget2;
     sceneTarget.depthBuffer = true;
-    sceneTarget.samples = G.quality > 1 ? 4 : 0;
+    sceneTarget.samples = shaderTier > 1 ? 4 : 0;
     sceneTarget.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
     composer.addPass(new RenderPass(scene, cam));
-    composer.addPass(cine = new CinePass(G.quality));
+    composer.addPass(cine = new CinePass(shaderTier));
     const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .4, .5, 1);
     for (const target of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) {
       target.depthBuffer = false;
@@ -171,9 +185,18 @@ function makeComposer() {
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
   }
-  lights.sun.shadow.mapSize.setScalar(G.quality > 1 ? 2048 : 1024); lights.sun.shadow.map?.dispose(); lights.sun.shadow.map = null; size();
+  const shadow = lights.sun.shadow;
+  const extent = Math.min(shadowSize || 1, renderer.capabilities.maxTextureSize);
+  lights.sun.castShadow = shadowSize > 0;
+  if (!lights.sun.castShadow || shadow.mapSize.x !== extent) {
+    shadow.map?.dispose();
+    shadow.map = null;
+  }
+  shadow.mapSize.setScalar(extent);
+  lamps.forEach((lamp, i) => { lamp.visible = i < localLights; });
+  size();
 }
-function size() { const w = innerWidth, h = innerHeight, r = Math.min(devicePixelRatio || 1, [1, 1.25, 1.75][G.quality]) * scale; cam.aspect = w / h; cam.updateProjectionMatrix(); renderer.setPixelRatio(r); renderer.setSize(w, h, false); if (composer) { composer.setPixelRatio(r); composer.setSize(w, h); } fxRoot.userData.h.value = h * r / 2 / Math.tan(cam.fov * Math.PI / 360); }
+function size() { const w = innerWidth, h = innerHeight, r = Math.min(devicePixelRatio || 1, activeRenderProfile.pixelRatio) * scale; cam.aspect = w / h; cam.updateProjectionMatrix(); renderer.setDrawingBufferSize(w, h, r); if (composer) { composer.setPixelRatio(r); composer.setSize(w, h); } fxRoot.userData.h.value = h * r / 2 / Math.tan(cam.fov * Math.PI / 360); }
 addEventListener('resize', size);
 
 // ------------------------------------------------------------ places
@@ -323,7 +346,7 @@ const saves = {
   },
 };
 const showTitle = () => ui.title({ canContinue: !!disk.recent(), slots: disk.list, onRestore: n => { const ok = disk.restore(n); setTimeout(showTitle, 0); return ok; }, onNew: n => begin(true, n), onPrologue: n => begin(true, n, true), onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
-const saveSet = () => { store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey, anonymousMetrics: G.anonymousMetrics === true }); gameplayMetrics.consent(G.anonymousMetrics === true); audio.setVolume(G.volume); if (G._q !== G.quality) { G._q = G.quality; scale = 1; frameBudget = newFrameBudget(); makeComposer(); } };
+const saveSet = changed => { store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey, anonymousMetrics: G.anonymousMetrics === true }); gameplayMetrics.consent(G.anonymousMetrics === true); audio.setVolume(G.volume); if (changed === 'quality' || G._q !== G.quality) { G._q = G.quality; adaptiveShaderTier = undefined; scale = 1; frameBudget = newFrameBudget(); makeComposer(); } };
 function setZone(z) {
   const changed = G.zone !== z;
   const metricsStarted = changed && gameplayMetrics.active ? performance.now() : 0;
@@ -903,7 +926,7 @@ export function step(dt) {
   G.time += dt; G.dt = dt;
   if (preludeFilm) { updatePreludeFilm(dt); return; }
   const title = G.mode === 'title';
-  if (title) { tcam += dt * .02; const h = place('halden'); const a = 2.2 + Math.sin(tcam * 2) * .35; cam.position.set(h.x + Math.cos(a) * 290, h.y + 92 + Math.sin(tcam * 3) * 14, h.z + Math.sin(a) * 290); cam.near = 1; cam.lookAt(h.x + 60, h.y + 45, h.z - 40); P.pos.copy(cam.position); }
+  if (title) { tcam += dt * .02; const h = place('halden'); const a = 2.2 + Math.sin(tcam * 2) * .35; cam.position.set(h.x + Math.cos(a) * 290, h.y + 92 + Math.sin(tcam * 3) * 14, h.z + Math.sin(a) * 290); if (cam.near !== 1) { cam.near = 1; cam.updateProjectionMatrix(); } cam.lookAt(h.x + 60, h.y + 45, h.z - 40); P.pos.copy(cam.position); }
   else {
     pollInput(dt, G.mode === 'fly'); const open = ui.isOpen(); if (wasOpen && !open) lock(); wasOpen = open; G.safe = open; if (open) { inp.x = inp.y = inp.lx = inp.ly = 0; clearEdges(); }
     if (prologue.active && G.crossing) clearEdges();
@@ -983,12 +1006,12 @@ function frame(t) {
   if (!G.frozen || campaignFilm.active) step(dt); draw();
   if (gameplayMetrics.active) gameplayMetrics.frame(elapsed*1000, playing && !G.frozen && P.alive && !ui.isOpen() && !campaignFilm.active && !preludeFilm && !G.crossing && !G.skip && ['foot','fly','drive'].includes(G.mode));
   const next = observeFrameBudget(frameBudget, elapsed, {
-    eligible: !G.frozen && !campaignFilm.active && !preludeFilm,
-    playing, quality: G.quality, scale,
+    eligible: !G.frozen && !campaignFilm.active && !preludeFilm && !G.crossing && !G.skip,
+    playing, quality: activeRenderProfile.shaderTier, scale,
   });
   if (next) {
     scale = next.scale;
-    if (next.quality != null) { G.quality = G._q = next.quality; makeComposer(); ui.toast('Quality lowered to keep things smooth', 'info'); }
+    if (next.quality != null) { adaptiveShaderTier = next.quality; makeComposer(); ui.toast('Shader detail lowered to keep things smooth', 'info'); }
     else size();
   }
 }
@@ -1060,5 +1083,5 @@ async function boot() {
   document.getElementById('boot')?.remove();
   window.claude?.hot?.snapshot?.(() => { if (playing) save(); return {}; }); requestAnimationFrame(frame);
 }
-window.VB = { graphicsResources: () => graphicsResources(renderer, scene, composer), sampleGraphicsFrame: options => sampleGraphicsFrame(renderer, composer, draw, options), remake: makeComposer, enter, ui, G, P, step, draw, caps, begin, spawnAt, env, setZone, renderer, cam, missions, prologue, scene, size, get preludeVisual(){return preludeFilm?{shot:preludeFilm.shot??null,exteriorMounted:preludeFilm.exteriorMounted,interiorMounted:preludeFilm.interiorMounted,captainMounted:preludeFilm.captainMounted,captainLoaded:preludeFilm.captainLoaded,escortCount:preludeFilm.escortCount}:null;}, setScale: s => { scale = s; size(); } };
+window.VB = { configureGraphics, graphicsResources: () => graphicsResources(renderer, scene, composer), sampleGraphicsFrame: options => sampleGraphicsFrame(renderer, composer, draw, options), remake: makeComposer, enter, ui, G, P, step, draw, caps, begin, spawnAt, env, setZone, renderer, cam, missions, prologue, scene, size, get preludeVisual(){return preludeFilm?{shot:preludeFilm.shot??null,exteriorMounted:preludeFilm.exteriorMounted,interiorMounted:preludeFilm.interiorMounted,captainMounted:preludeFilm.captainMounted,captainLoaded:preludeFilm.captainLoaded,escortCount:preludeFilm.escortCount}:null;}, setScale: s => { scale = s; size(); } };
 boot().catch(e => { bootMsg('Something broke while loading: ' + e.message); throw e; });
