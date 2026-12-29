@@ -1,4 +1,4 @@
-// One bounded prototype for an actual closed decorated native storefront.
+// Bounded, on-demand retail rooms for actual closed decorated Halden storefronts.
 // The exterior shutter and collision remain unchanged: normal interaction
 // uses the established on-demand interior fade and safe district recovery.
 import {G,V3} from './core.js';
@@ -6,26 +6,51 @@ import {merchant,registerMerchant} from './merchants.js';
 import {openCommerceInterior,commerceInteriorView} from './interiors.js';
 import {ui} from './ui.js';
 export const PORTAL_SHOP='s_halden_grease_gasket';
-let handle=null;
+const handles=new Map();
+const profiles={
+  'GREASE & GASKET':['Grease & Gasket','salvage','cobb',['scrap','dock_resin','repair_kit','circuit','boost_charge'],['material','salvage','utility','component'],'Inspected spares for local dock equipment.'],
+  'HOT BROTH':['Hot Broth','food','brisk',['steam_bun','saltroot_stew','noodle_bowl','bitterleaf','dock_stout'],['food','drink'],'A warm bowl for a long shift.'],
+  'RIVET ROW':['Rivet Row','salvage','cobb',['scrap','circuit','ore','dock_resin','repair_kit'],['material','salvage','utility','component'],'Sorted hardware, usable scrap and ordinary maintenance supplies.'],
+  'SECOND-HAND HELMS':['Second-Hand Helms','boutique','pim',['dust_goggles','pilot_visor','work_coat','weave_fibre','work_boots'],['apparel','material','utility'],'Travel gear cleaned and inspected before resale.'],
+  'BRASS KETTLE':['Brass Kettle','food','brisk',['culvert_tea','bitterleaf','night_coffee','compass_pie','steam_bun'],['food','drink'],'Fresh tea and hot food, ready to take away.'],
+  'STITCH & PATCH':['Stitch & Patch','boutique','pim',['weave_fibre','duster','work_coat','soft_soles','runner_coat'],['apparel','material','utility'],'Workwear and fabric for your own repairs. Clothing alterations are not available here yet.'],
+  'CELLS CHARGED':['Cells Charged','general','cobb',['shield_cell','boost_charge','circuit','repair_kit','dock_resin'],['utility','component','material'],'Ready-to-use supplies for sale; this counter does not recharge your own cells.'],
+  'HULL SEALANT':['Hull Sealant','salvage','cobb',['dock_resin','repair_kit','scrap','weave_fibre','circuit'],['material','salvage','utility','component'],'Sealant and maintenance supplies to take with you.'],
+  'LANTERN OIL':['Lantern Oil','general','marsh',['bitterleaf','boost_charge','circuit','weave_fibre','repair_kit'],['utility','material','component','drink'],'Travel and lamp-maintenance supplies.'],
+  'SALTROOT BY THE CRATE':['Saltroot by the Crate','food','brisk',['saltroot_stew','sunfruit','steam_bun','compass_pie','culvert_tea'],['food','drink'],'Provision parcels for crews and residents.'],
+  'DOCK BOOTS':['Dock Boots','boutique','pim',['work_boots','mag_boots','soft_soles','dust_goggles','weave_fibre'],['apparel','material','utility'],'Footwear and work gear for the docks.']
+};
+// Signs promising services not supplied by the existing transaction system
+// remain explicitly unactivated, rather than giving them unrelated fake wares.
+export const SERVICE_SHUTTERS=['NIGHT BUNKS','KEYS CUT','PELL FREIGHT','STEAM WASH','PAWN & LOAN'];
+const first=['Lio','Mara','Tess','Pax','Ivo','Neri','Edda','Rin','Veni','Taro','Lena','Ila'];
+const last=['Arven','Fen','Linn','Rook','Vell','Sorn','Vale','Renn','Oss'];
+export const portalShopId=site=>site.lot===0&&site.face===0?PORTAL_SHOP:'s_halden_shutter_'+site.lot+'_'+site.face;
 const near=(pos,r)=>G.zone==='city'&&G.mode==='foot'&&G.player?.alive!==false&&G.player?.pos&&Math.hypot(G.player.pos.x-pos.x,G.player.pos.z-pos.z)<=r&&Math.abs((G.player.body?.p?.y??G.player.pos.y)-pos.y)<=3.2;
 export function initPortalPrototype(open,choose=o=>ui.choose(o)){
-  if(handle)return handle;
   const pl=G.places.find(p=>p.id==='halden'&&p.zone==='city');
-  const site=pl?.nativePortals?.find(s=>s.lot===0&&s.face===0&&s.label==='GREASE & GASKET');
-  if(!site)return null;
-  const front=V3(site.front.x,site.front.y,site.front.z),name='Grease & Gasket',keeper='Nell Arven';
-  const m=merchant(PORTAL_SHOP)||registerMerchant({id:PORTAL_SHOP,who:PORTAL_SHOP,world:'veyra',zone:'city',place:'halden',name,keeper,spec:'salvage',stall:true,spot:[front.x,front.y,front.z],faction:'traders',mul:1.05,purse:800,buys:['material','salvage','utility','component'],stock:[['scrap',8],['dock_resin',6],['repair_kit',4],['circuit',5],['boost_charge',3]]});
-  const door={front,ox:Math.sin(site.yaw),oz:Math.cos(site.yaw)};
-  handle={get zone(){return G.mode==='foot'?'city':'';},footOnly:true,pos:front,r:2.4,label:'Enter '+name,async f(){
-    if(!near(front,2.4))return false;
-    return openCommerceInterior({...m,look:'cobb'},door,rm=>{
-      const counter=rm.uses.find(u=>u.label==='Talk to '+keeper);
-      if(!counter||commerceInteriorView()!==rm||!near(counter.pos,counter.r))return;
-      choose({name:keeper,sub:name,text:'These are inspected parts from the local dock shops. If you have usable scrap, I can take that as well.',opts:[
-        {t:'Browse wares',f:()=>{if(commerceInteriorView()===rm&&near(counter.pos,counter.r))open(m.id);}},
-        {t:'Goodbye'}
-      ]});
-    });
-  },remove(){}};
-  G.handles.push(handle);return handle;
+  for(const site of pl?.nativePortals||[]){
+    const profile=profiles[site.label],id=portalShopId(site);
+    if(!profile||handles.has(id))continue;
+    const [title,spec,look,items,buys,greeting]=profile;
+    const front=V3(site.front.x,site.front.y,site.front.z),original=id===PORTAL_SHOP;
+    const name=original?'Grease & Gasket':title+' · '+(site.lot+1)+'-'+(site.face+1);
+    const n=site.lot*4+site.face,keeper=original?'Nell Arven':first[n%first.length]+' '+last[Math.floor(n/first.length)%last.length];
+    const stock=original?[['scrap',8],['dock_resin',6],['repair_kit',4],['circuit',5],['boost_charge',3]]:items.map((sku,i)=>[sku,spec==='boutique'&&sku!=='weave_fibre'?1:3+(n+i)%5]);
+    const m=merchant(id)||registerMerchant({id,who:id,world:'veyra',zone:'city',place:'halden',name,keeper,spec,stall:true,spot:[front.x,front.y,front.z],faction:'traders',mul:original?1.05:[.95,1,1.05,1.1][n%4],purse:original?800:spec==='food'?300:800,buys,stock,services:spec==='food'?['food']:[]});
+    const door={front,ox:Math.sin(site.yaw),oz:Math.cos(site.yaw)};
+    const handle={get zone(){return G.mode==='foot'?'city':'';},footOnly:true,pos:front,r:2.4,label:'Enter '+name,async f(){
+      if(!near(front,2.4))return false;
+      return openCommerceInterior({...m,look},door,rm=>{
+        const counter=rm.uses.find(u=>u.label==='Talk to '+keeper);
+        if(!counter||commerceInteriorView()!==rm||!near(counter.pos,counter.r))return;
+        choose({name:keeper,sub:name,text:original?'These are inspected parts from the local dock shops. If you have usable scrap, I can take that as well.':greeting,opts:[
+          {t:'Browse wares',f:()=>{if(commerceInteriorView()===rm&&near(counter.pos,counter.r))open(m.id);}},
+          {t:'Goodbye'}
+        ]});
+      });
+    },remove(){}};
+    G.handles.push(handle);handles.set(id,handle);
+  }
+  return handles.get(PORTAL_SHOP)||null;
 }
