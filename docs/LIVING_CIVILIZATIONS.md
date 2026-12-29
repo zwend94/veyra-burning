@@ -1,5 +1,7 @@
 # Living Civilizations — Depth Before Breadth
 
+The 2026-12-29 owner directive extends this native civilian foundation through [regional profiles and independently gated packs](GALACTIC_EXPANSIONS.md#galactic-regional-registry). Future packs must use bounded events and local active-scene routines. Existing acceptance remains scoped to each implemented slice.
+
 Owner directive, 2026-12-27. This supersedes numerical expansion targets. Creative development should deepen existing settlements, occupations, services, relationships and quests. Original canon/revelation boundaries, Format-2 persistence, performance ceilings and current campaign stages remain unchanged. Read [Living RPG](LIVING_RPG.md), [canon](lore/CANON.md), [roadmap](../ROADMAP.md) and [coordination](DEVELOPMENT_COORDINATION.md). Engineering Director owns independent verification, integration and release.
 
 ## Content audit / scope

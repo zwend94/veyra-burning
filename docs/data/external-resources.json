@@ -1,0 +1,3028 @@
+{
+  "version": 1,
+  "resources": [
+    {
+      "id": "ajv",
+      "name": "Ajv",
+      "sourceUrl": "https://github.com/ajv-validator/ajv",
+      "repositoryUrl": "https://github.com/ajv-validator/ajv",
+      "version": "192a712305d7f5038108059bc3f626b773615b8f",
+      "category": "schema-validation",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/ajv-validator/ajv/blob/192a712305d7f5038108059bc3f626b773615b8f/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "JSON Schema validation for multi-language pack authoring",
+        "maintenance": "Inspected commit dated 2026-12-27; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Browser bundle exists; proposed usage is development-only.",
+        "three": "No game-side Three.js import.",
+        "mobile": "No client shipping cost for authoring tools.",
+        "integration": "Native authored-manifest checks keep this slice dependency-free; compare Ajv only after cross-tool JSON Schema is needed.",
+        "performance": "Test or authoring performance only; game timing unchanged.",
+        "memory": "Peak memory unmeasured; game process does not load authoring tools.",
+        "security": "Review dynamic code generation and trust boundaries before using foreign schemas.",
+        "transitiveBurden": "Exact dependency graph review remains a gate.",
+        "overlap": "Native manifest contracts and offline registry checker.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "JSON Schema validation for multi-language pack authoring",
+      "disposition": "future-investigation",
+      "catalogue": "pending",
+      "stage": "evaluation",
+      "integrationStatus": "none",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "pending",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Native authored-manifest checks keep this slice dependency-free; compare Ajv only after cross-tool JSON Schema is needed.",
+      "evidence": [
+        "https://github.com/ajv-validator/ajv",
+        "https://github.com/ajv-validator/ajv/tree/192a712305d7f5038108059bc3f626b773615b8f",
+        "https://github.com/ajv-validator/ajv/blob/192a712305d7f5038108059bc3f626b773615b8f/LICENSE"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "ambientcg",
+      "name": "ambientCG",
+      "sourceUrl": "https://ambientcg.com/view?id=MetalPlates016B",
+      "repositoryUrl": null,
+      "version": "MetalPlates016B 1K JPG archive SHA-256 7e63104056b42336311fe8fc1182b9cb76d9bd70f5d43c48153c595c25f113f5",
+      "category": "asset-source",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://docs.ambientcg.com/license/",
+      "commercialUse": "permitted",
+      "attribution": "No credit required by CC0; retain source credit and license in the project ledger.",
+      "redistribution": "CC0 assets can be redistributed; trademarks, third-party rights and site/API terms require separate checks.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "One relay deck texture and future item-level material leads",
+        "maintenance": "Website reviewed 2026-12-29; release cadence unverified.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Converted outputs only; native loader remains authoritative.",
+        "three": "Existing conversion and native r170 profile gates apply.",
+        "mobile": "Require rendered desktop and physical-phone evidence for each new asset.",
+        "integration": "Reuse only the current downscaled relay texture scope; evaluate new files with native texture and memory gates.",
+        "performance": "Native single diffuse 256 px pixel allocation; no additional maps or independently measured runtime timing.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "Validate original item rights, hashes and converted profile before loading.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native registry plus manifest inventory owns this scope.",
+        "maintainability": "Preserve native ownership; recheck new versions and source scope.",
+        "versionStability": "Website policy can change; recheck exact terms and retain item hashes.",
+        "documentation": "Creator or institution documentation linked.",
+        "timeSaved": "Existing workflow reuse; incremental saving not timed."
+      },
+      "intendedApplication": "One relay deck texture and future item-level material leads",
+      "disposition": "asset-source",
+      "catalogue": "approved",
+      "stage": "approval",
+      "integrationStatus": "existing-scoped",
+      "verificationStatus": "existing-verified",
+      "securityReviewStatus": "existing-scoped",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Reuse only the current downscaled relay texture scope; evaluate new files with native texture and memory gates.",
+      "evidence": [
+        "https://ambientcg.com/view?id=MetalPlates016B",
+        "https://docs.ambientcg.com/license/"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ],
+      "approvalScope": "Existing relay-brushed-panels WebP conversion only; no other ambientCG files approved here."
+    },
+    {
+      "id": "axe-core",
+      "name": "axe-core",
+      "sourceUrl": "https://github.com/dequelabs/axe-core",
+      "repositoryUrl": "https://github.com/dequelabs/axe-core",
+      "version": "a2d21d2becd4d3c6fe391b5b54f48b71119e744d",
+      "category": "accessibility",
+      "license": "MPL-2.0",
+      "licenseUrl": "https://github.com/dequelabs/axe-core/blob/a2d21d2becd4d3c6fe391b5b54f48b71119e744d/LICENSE",
+      "commercialUse": "conditional",
+      "attribution": "Preserve MPL notices.",
+      "redistribution": "Covered files redistributed with source obligations; internal tooling only under consideration.",
+      "dependencies": [
+        "Package injected into browser only during tests if approved"
+      ],
+      "compatibility": {
+        "relevance": "Automated DOM accessibility checks for navigation and campaign panels",
+        "maintenance": "Inspected commit dated 2026-12-17; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Script runs against the DOM.",
+        "three": "No game-side Three.js import.",
+        "mobile": "No client shipping cost for authoring tools.",
+        "integration": "Potential targeted Playwright checks for DOM affordances. Set aside canvas handling and human input acceptance for normal accessibility review.",
+        "performance": "Test or authoring performance only; game timing unchanged.",
+        "memory": "Peak memory unmeasured; game process does not load authoring tools.",
+        "security": "Pin the reviewed distribution; run without network and with trusted local files.",
+        "transitiveBurden": "Exact dependency graph review remains a gate.",
+        "overlap": "Current accessibility and physical input acceptance.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Automated DOM accessibility checks for navigation and campaign panels",
+      "disposition": "future-investigation",
+      "catalogue": "pending",
+      "stage": "evaluation",
+      "integrationStatus": "none",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "pending",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Potential targeted Playwright checks for DOM affordances. Set aside canvas handling and human input acceptance for normal accessibility review.",
+      "evidence": [
+        "https://github.com/dequelabs/axe-core",
+        "https://github.com/dequelabs/axe-core/tree/a2d21d2becd4d3c6fe391b5b54f48b71119e744d",
+        "https://github.com/dequelabs/axe-core/blob/a2d21d2becd4d3c6fe391b5b54f48b71119e744d/LICENSE"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "behavior3js",
+      "name": "Behavior3JS",
+      "sourceUrl": "https://github.com/behavior3/behavior3js",
+      "repositoryUrl": "https://github.com/behavior3/behavior3js",
+      "version": "31fd3bf634eae9722967b4cded4534ed50aff5fe",
+      "category": "npc-simulation",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/behavior3/behavior3js/blob/31fd3bf634eae9722967b4cded4534ed50aff5fe/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Tree composition for civilian and companion behavior",
+        "maintenance": "Inspected commit dated 2018-10-21; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "JavaScript tree runtime.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Long-unmaintained upstream and tree-runtime overlap; no dependency.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native bounded NPC logic plus event inputs.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Tree composition for civilian and companion behavior",
+      "disposition": "reject",
+      "catalogue": "rejected",
+      "stage": "integration-decision",
+      "integrationStatus": "rejected",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Long-unmaintained upstream and tree-runtime overlap; no dependency.",
+      "evidence": [
+        "https://github.com/behavior3/behavior3js",
+        "https://github.com/behavior3/behavior3js/tree/31fd3bf634eae9722967b4cded4534ed50aff5fe",
+        "https://github.com/behavior3/behavior3js/blob/31fd3bf634eae9722967b4cded4534ed50aff5fe/LICENSE"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "blender",
+      "name": "Blender glTF importer/exporter",
+      "sourceUrl": "https://docs.blender.org/manual/en/latest/addons/import_export/scene_gltf2.html",
+      "repositoryUrl": "https://github.com/blender/blender",
+      "version": "Website terms checked 2026-12-29",
+      "category": "asset-processing",
+      "license": "GPL-2.0-or-later (tool)",
+      "licenseUrl": "https://www.blender.org/about/license/",
+      "commercialUse": "conditional",
+      "attribution": "Tool obligations apply if redistributing Blender; exported file rights depend on source material.",
+      "redistribution": "No Blender program redistribution proposed; validate each art source and license.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Offline 3D source conversion, rig retargeting and material normalization",
+        "maintenance": "Website reviewed 2026-12-29; release cadence unverified.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Authoring or test tooling only.",
+        "three": "No game-side Three.js import.",
+        "mobile": "No client shipping cost for authoring tools.",
+        "integration": "Use as an offline tool if an authored model cannot be normalized by the existing static converter. Review source-file rights and native decode separately.",
+        "performance": "Test or authoring performance only; game timing unchanged.",
+        "memory": "Peak memory unmeasured; game process does not load authoring tools.",
+        "security": "Pin the reviewed distribution; run without network and with trusted local files.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Website policy can change; recheck exact terms and retain item hashes.",
+        "documentation": "Upstream documentation and license endpoints returned HTTP 403 in this pass; repository describes the GPL program scope.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Offline 3D source conversion, rig retargeting and material normalization",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "unverified",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Use as an offline tool if an authored model cannot be normalized by the existing static converter. Review source-file rights and native decode separately.",
+      "evidence": [
+        "https://docs.blender.org/manual/en/latest/addons/import_export/scene_gltf2.html",
+        "https://www.blender.org/about/license/"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "cataclysm-dda",
+      "name": "Cataclysm: Dark Days Ahead",
+      "sourceUrl": "https://github.com/CleverRaven/Cataclysm-DDA",
+      "repositoryUrl": "https://github.com/CleverRaven/Cataclysm-DDA",
+      "version": "859d2966e0f1ad128be66c0ce8b8aedb7f1bf54f",
+      "category": "rpg",
+      "license": "CC-BY-SA-3.0",
+      "licenseUrl": "https://github.com/CleverRaven/Cataclysm-DDA/blob/859d2966e0f1ad128be66c0ce8b8aedb7f1bf54f/LICENSE.txt",
+      "commercialUse": "conditional",
+      "attribution": "Credit and identify applicable license and modifications.",
+      "redistribution": "Covered adaptations carry share-alike conditions; per-file exceptions apply.",
+      "dependencies": [
+        "Native engine",
+        "Third-party fonts and assets have separate terms"
+      ],
+      "compatibility": {
+        "relevance": "Data-driven definitions, NPC activities and economical inactive regions",
+        "maintenance": "Inspected commit dated 2026-12-28; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Reference only; no browser runtime dependency approved.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Study component and data patterns. The project license has explicitly listed exceptions, and no code, data, narrative or assets are approved.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Data-driven definitions, NPC activities and economical inactive regions",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Study component and data patterns. The project license has explicitly listed exceptions, and no code, data, narrative or assets are approved.",
+      "evidence": [
+        "https://github.com/CleverRaven/Cataclysm-DDA",
+        "https://github.com/CleverRaven/Cataclysm-DDA/tree/859d2966e0f1ad128be66c0ce8b8aedb7f1bf54f",
+        "https://github.com/CleverRaven/Cataclysm-DDA/blob/859d2966e0f1ad128be66c0ce8b8aedb7f1bf54f/LICENSE.txt"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "cityengine-pyprt",
+      "name": "Esri PyPRT / CityEngine",
+      "sourceUrl": "https://github.com/Esri/pyprt",
+      "repositoryUrl": "https://github.com/Esri/pyprt",
+      "version": "826259a280c79f6710abd869193ccefff3ef6e27",
+      "category": "environment-generation",
+      "license": "Apache-2.0 wrapper; PRT/rules separately licensed",
+      "licenseUrl": "https://github.com/Esri/pyprt/blob/826259a280c79f6710abd869193ccefff3ef6e27/LICENSE",
+      "commercialUse": "conditional",
+      "attribution": "Read the specific item terms before admitting files.",
+      "redistribution": "Wrapper and runtime licenses are separate; no component redistribution approved.",
+      "dependencies": [
+        "Python",
+        "Esri Procedural Runtime",
+        "CGA rule assets with separate terms"
+      ],
+      "compatibility": {
+        "relevance": "Procedural urban massing and rule-driven planning reference",
+        "maintenance": "Inspected commit dated 2026-02-07; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Offline Python authoring only; runtime/rule licenses require separate review.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Python bindings and native runtime are not a static browser fit; wrapper license does not establish runtime or rules permissions.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Procedural urban massing and rule-driven planning reference",
+      "disposition": "reject",
+      "catalogue": "rejected",
+      "stage": "integration-decision",
+      "integrationStatus": "rejected",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Python bindings and native runtime are not a static browser fit; wrapper license does not establish runtime or rules permissions.",
+      "evidence": [
+        "https://github.com/Esri/pyprt",
+        "https://github.com/Esri/pyprt/tree/826259a280c79f6710abd869193ccefff3ef6e27",
+        "https://github.com/Esri/pyprt/blob/826259a280c79f6710abd869193ccefff3ef6e27/LICENSE"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "cmu-mocap",
+      "name": "CMU Graphics Lab Motion Capture Database",
+      "sourceUrl": "https://mocap.cs.cmu.edu/",
+      "repositoryUrl": null,
+      "version": "Website terms checked 2026-12-29",
+      "category": "animation-source",
+      "license": "Dataset terms unverified",
+      "licenseUrl": null,
+      "commercialUse": "unverified",
+      "attribution": "Read the specific item terms before admitting files.",
+      "redistribution": "No redistribution approved; permission unverified.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Open motion reference and offline animation evaluation",
+        "maintenance": "Website reviewed 2026-12-29; release cadence unverified.",
+        "licenseScope": "No reusable license established for this scope.",
+        "browser": "Converted outputs only; native loader remains authoritative.",
+        "three": "Existing conversion and native r170 profile gates apply.",
+        "mobile": "Require rendered desktop and physical-phone evidence for each new asset.",
+        "integration": "Creator database returned HTTP 403. Avoid relying on mirrors or treating reader code licensing as motion data clearance.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "Validate original item rights, hashes and converted profile before loading.",
+        "transitiveBurden": "Exact dependency graph review remains a gate.",
+        "overlap": "Native registry plus manifest inventory owns this scope.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Website policy can change; recheck exact terms and retain item hashes.",
+        "documentation": "Creator or institution documentation linked.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Open motion reference and offline animation evaluation",
+      "disposition": "future-investigation",
+      "catalogue": "pending",
+      "stage": "discovery",
+      "integrationStatus": "none",
+      "verificationStatus": "unverified",
+      "securityReviewStatus": "pending",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Creator database returned HTTP 403. Avoid relying on mirrors or treating reader code licensing as motion data clearance.",
+      "evidence": [
+        "https://mocap.cs.cmu.edu/"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "colyseus",
+      "name": "Colyseus",
+      "sourceUrl": "https://github.com/colyseus/colyseus",
+      "repositoryUrl": "https://github.com/colyseus/colyseus",
+      "version": "60def283c67fdb77303df287b91acc2253a5505c",
+      "category": "rpg",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/colyseus/colyseus/blob/60def283c67fdb77303df287b91acc2253a5505c/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [
+        "Node.js server",
+        "Schema and transport packages"
+      ],
+      "compatibility": {
+        "relevance": "Explicit simulation ownership and state sync boundaries",
+        "maintenance": "Inspected commit dated 2026-12-28; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Client package requires room service for authoritative simulation.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Node rooms and server state solve multiplayer. Existing game and modest event budgets need no new server.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Explicit simulation ownership and state sync boundaries",
+      "disposition": "reject",
+      "catalogue": "rejected",
+      "stage": "integration-decision",
+      "integrationStatus": "rejected",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Node rooms and server state solve multiplayer. Existing game and modest event budgets need no new server.",
+      "evidence": [
+        "https://github.com/colyseus/colyseus",
+        "https://github.com/colyseus/colyseus/tree/60def283c67fdb77303df287b91acc2253a5505c",
+        "https://github.com/colyseus/colyseus/blob/60def283c67fdb77303df287b91acc2253a5505c/LICENSE"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "dependency-cruiser",
+      "name": "dependency-cruiser",
+      "sourceUrl": "https://github.com/sverweij/dependency-cruiser",
+      "repositoryUrl": "https://github.com/sverweij/dependency-cruiser",
+      "version": "dbc274d567c3aeef126d3dc0883892a69cfe0e9f",
+      "category": "schema-validation",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/sverweij/dependency-cruiser/blob/dbc274d567c3aeef126d3dc0883892a69cfe0e9f/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [
+        "Tool dependency graph unreviewed"
+      ],
+      "compatibility": {
+        "relevance": "Enforce manifest and static-module boundaries",
+        "maintenance": "Inspected commit dated 2026-12-27; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Authoring or test tooling only.",
+        "three": "No game-side Three.js import.",
+        "mobile": "No client shipping cost for authoring tools.",
+        "integration": "Use stable ID graph validation first. Consider a dev-only import-graph check if pack boundaries grow.",
+        "performance": "Test or authoring performance only; game timing unchanged.",
+        "memory": "Peak memory unmeasured; game process does not load authoring tools.",
+        "security": "Pin the reviewed distribution; run without network and with trusted local files.",
+        "transitiveBurden": "Exact dependency graph review remains a gate.",
+        "overlap": "Native validators and focused tests.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Enforce manifest and static-module boundaries",
+      "disposition": "future-investigation",
+      "catalogue": "pending",
+      "stage": "evaluation",
+      "integrationStatus": "none",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "pending",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Use stable ID graph validation first. Consider a dev-only import-graph check if pack boundaries grow.",
+      "evidence": [
+        "https://github.com/sverweij/dependency-cruiser",
+        "https://github.com/sverweij/dependency-cruiser/tree/dbc274d567c3aeef126d3dc0883892a69cfe0e9f",
+        "https://github.com/sverweij/dependency-cruiser/blob/dbc274d567c3aeef126d3dc0883892a69cfe0e9f/LICENSE"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "endless-sky",
+      "name": "Endless Sky",
+      "sourceUrl": "https://github.com/endless-sky/endless-sky",
+      "repositoryUrl": "https://github.com/endless-sky/endless-sky",
+      "version": "2628b2125dd1b4829652cae40b8fb5e13396006f",
+      "category": "space-simulation",
+      "license": "GPL-3.0",
+      "licenseUrl": "https://github.com/endless-sky/endless-sky/blob/2628b2125dd1b4829652cae40b8fb5e13396006f/license.txt",
+      "commercialUse": "conditional",
+      "attribution": "Retain license and copyright if distributing covered material.",
+      "redistribution": "Covered distribution brings GPL source obligations; no code or data approved for Veyra.",
+      "dependencies": [
+        "Native C++ engine",
+        "Content packs have separately tracked rights"
+      ],
+      "compatibility": {
+        "relevance": "Data-driven system links, missions and independent content organization",
+        "maintenance": "Inspected commit dated 2026-12-29; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Reference only; no browser runtime dependency approved.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Review map and mission data boundaries; keep native Veyra routing and economy. Artwork licensing varies by file.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Data-driven system links, missions and independent content organization",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Review map and mission data boundaries; keep native Veyra routing and economy. Artwork licensing varies by file.",
+      "evidence": [
+        "https://github.com/endless-sky/endless-sky",
+        "https://github.com/endless-sky/endless-sky/tree/2628b2125dd1b4829652cae40b8fb5e13396006f",
+        "https://github.com/endless-sky/endless-sky/blob/2628b2125dd1b4829652cae40b8fb5e13396006f/license.txt"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "fast-check",
+      "name": "fast-check",
+      "sourceUrl": "https://github.com/dubzzz/fast-check",
+      "repositoryUrl": "https://github.com/dubzzz/fast-check",
+      "version": "f3cd00d2867805d944ff3883d3da80cc718e4637",
+      "category": "testing",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/dubzzz/fast-check/blob/f3cd00d2867805d944ff3883d3da80cc718e4637/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Property-based verification for dependency graphs and save migrations",
+        "maintenance": "Inspected commit dated 2026-12-28; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Supports web and Node but evaluated here as development-only.",
+        "three": "No game-side Three.js import.",
+        "mobile": "No client shipping cost for authoring tools.",
+        "integration": "Add a development-only fixture only if deterministic enumeration misses meaningful generated cases.",
+        "performance": "Test or authoring performance only; game timing unchanged.",
+        "memory": "Peak memory unmeasured; game process does not load authoring tools.",
+        "security": "Pin the reviewed distribution; run without network and with trusted local files.",
+        "transitiveBurden": "Exact dependency graph review remains a gate.",
+        "overlap": "Current Node suite and deterministic synthetic registrations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Property-based verification for dependency graphs and save migrations",
+      "disposition": "future-investigation",
+      "catalogue": "pending",
+      "stage": "evaluation",
+      "integrationStatus": "none",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "pending",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Add a development-only fixture only if deterministic enumeration misses meaningful generated cases.",
+      "evidence": [
+        "https://github.com/dubzzz/fast-check",
+        "https://github.com/dubzzz/fast-check/tree/f3cd00d2867805d944ff3883d3da80cc718e4637",
+        "https://github.com/dubzzz/fast-check/blob/f3cd00d2867805d944ff3883d3da80cc718e4637/LICENSE"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "fastnoise-lite",
+      "name": "FastNoiseLite",
+      "sourceUrl": "https://github.com/Auburn/FastNoiseLite",
+      "repositoryUrl": "https://github.com/Auburn/FastNoiseLite",
+      "version": "785f37a9ad76e283586a379675085f2063ae03f7",
+      "category": "environment-generation",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/Auburn/FastNoiseLite/blob/785f37a9ad76e283586a379675085f2063ae03f7/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [
+        "Upstream includes standalone language ports; audit the exact selected port"
+      ],
+      "compatibility": {
+        "relevance": "Offline candidate for repeatable noise, biome masks and terrain roughness",
+        "maintenance": "Inspected commit dated 2026-06-21; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "JS port can be evaluated for offline generation.",
+        "three": "Independent of Three; generated geometry still uses native asset/scene path.",
+        "mobile": "Proposed offline use; no client cost.",
+        "integration": "Trial a single seed and authored biome against native terrain, measure recipe reproducibility and geometric budgets before adding any files.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Exact dependency graph review remains a gate.",
+        "overlap": "Native deterministic terrain and planetary compositions.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Offline candidate for repeatable noise, biome masks and terrain roughness",
+      "disposition": "adapt-permitted-components",
+      "catalogue": "pending",
+      "stage": "evaluation",
+      "integrationStatus": "none",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "pending",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Trial a single seed and authored biome against native terrain, measure recipe reproducibility and geometric budgets before adding any files.",
+      "evidence": [
+        "https://github.com/Auburn/FastNoiseLite",
+        "https://github.com/Auburn/FastNoiseLite/tree/785f37a9ad76e283586a379675085f2063ae03f7",
+        "https://github.com/Auburn/FastNoiseLite/blob/785f37a9ad76e283586a379675085f2063ae03f7/LICENSE"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "freesound",
+      "name": "Freesound",
+      "sourceUrl": "https://freesound.org/help/faq/",
+      "repositoryUrl": null,
+      "version": "Website terms checked 2026-12-29",
+      "category": "audio-source",
+      "license": "Per-recording CC0, CC-BY, CC-BY-NC or legacy terms",
+      "licenseUrl": "https://freesound.org/help/faq/",
+      "commercialUse": "conditional",
+      "attribution": "Observe exact sample license and credit original recordist as required.",
+      "redistribution": "CC-BY-NC and unresolved legacy terms are incompatible with commercial intake. Performance rights and uploaded source ownership must be checked.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Potential individually cleared non-musical ambience or foley",
+        "maintenance": "Website reviewed 2026-12-29; release cadence unverified.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Converted outputs only; native loader remains authoritative.",
+        "three": "Existing conversion and native r170 profile gates apply.",
+        "mobile": "Require rendered desktop and physical-phone evidence for each new asset.",
+        "integration": "License mixes CC0, CC-BY and NC items. Consider only individually cleared non-musical effects in the original audio workflow. No packages or recordings were downloaded.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "Validate original item rights, hashes and converted profile before loading.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native sound synthesis and original Sound plugin workflow.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Website policy can change; recheck exact terms and retain item hashes.",
+        "documentation": "Creator or institution documentation linked.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Potential individually cleared non-musical ambience or foley",
+      "disposition": "asset-source",
+      "catalogue": "pending",
+      "stage": "evaluation",
+      "integrationStatus": "none",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "pending",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "License mixes CC0, CC-BY and NC items. Consider only individually cleared non-musical effects in the original audio workflow. No packages or recordings were downloaded.",
+      "evidence": [
+        "https://freesound.org/help/faq/"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "gltf-sample-assets",
+      "name": "Khronos glTF Sample Assets",
+      "sourceUrl": "https://github.com/KhronosGroup/glTF-Sample-Assets",
+      "repositoryUrl": "https://github.com/KhronosGroup/glTF-Sample-Assets",
+      "version": "6927e3f720516e33929f0361d564a2c075f4b3d2",
+      "category": "asset-source",
+      "license": "Per-model; project README CC-BY-4.0",
+      "licenseUrl": "https://github.com/KhronosGroup/glTF-Sample-Assets/blob/6927e3f72051/README.md",
+      "commercialUse": "conditional",
+      "attribution": "Per-model; reproduce all required author/license credits.",
+      "redistribution": "Each selected model must have cleared commercial and redistribution terms.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Technical profile and renderer test fixtures",
+        "maintenance": "Inspected commit dated 2026-12-14; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Converted outputs only; native loader remains authoritative.",
+        "three": "Existing conversion and native r170 profile gates apply.",
+        "mobile": "Require rendered desktop and physical-phone evidence for each new asset.",
+        "integration": "Use only named test files after checking each per-model README, license, and embedded textures. No gallery import.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "Validate original item rights, hashes and converted profile before loading.",
+        "transitiveBurden": "Textures, binaries and derivatives can carry separately scoped credits.",
+        "overlap": "Native registry plus manifest inventory owns this scope.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Technical profile and renderer test fixtures",
+      "disposition": "asset-source",
+      "catalogue": "pending",
+      "stage": "evaluation",
+      "integrationStatus": "none",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "pending",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Use only named test files after checking each per-model README, license, and embedded textures. No gallery import.",
+      "evidence": [
+        "https://github.com/KhronosGroup/glTF-Sample-Assets",
+        "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/6927e3f720516e33929f0361d564a2c075f4b3d2",
+        "https://github.com/KhronosGroup/glTF-Sample-Assets/blob/6927e3f72051/README.md"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "gltf-transform",
+      "name": "glTF Transform",
+      "sourceUrl": "https://github.com/donmccurdy/glTF-Transform",
+      "repositoryUrl": "https://github.com/donmccurdy/glTF-Transform",
+      "version": "c5cfdeb0d57162b4d920104d2e8c203331f2810b",
+      "category": "asset-processing",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/donmccurdy/glTF-Transform/blob/c5cfdeb0d57162b4d920104d2e8c203331f2810b/LICENSE.md",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [
+        "@gltf-transform/core@4.5.1 depends on property-graph ^4.1.0",
+        "Optional functions/CLI/codec deps vary"
+      ],
+      "compatibility": {
+        "relevance": "Offline materials, transforms, texture and geometry authoring",
+        "maintenance": "Inspected commit dated 2026-12-10; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Authoring or test tooling only.",
+        "three": "Generated files must pass native decoder; avoid compressed glTF extensions until supported.",
+        "mobile": "No client shipping cost for authoring tools.",
+        "integration": "The native encoder already fits shipped assets. Prototype a complex offline conversion only after checking output round-trip and CLI dependencies.",
+        "performance": "Test or authoring performance only; game timing unchanged.",
+        "memory": "Peak memory unmeasured; game process does not load authoring tools.",
+        "security": "Pin the reviewed distribution; run without network and with trusted local files.",
+        "transitiveBurden": "Core has property-graph; complete CLI graph not reviewed.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Offline materials, transforms, texture and geometry authoring",
+      "disposition": "future-investigation",
+      "catalogue": "pending",
+      "stage": "evaluation",
+      "integrationStatus": "none",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "pending",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "The native encoder already fits shipped assets. Prototype a complex offline conversion only after checking output round-trip and CLI dependencies.",
+      "evidence": [
+        "https://github.com/donmccurdy/glTF-Transform",
+        "https://github.com/donmccurdy/glTF-Transform/tree/c5cfdeb0d57162b4d920104d2e8c203331f2810b",
+        "https://github.com/donmccurdy/glTF-Transform/blob/c5cfdeb0d57162b4d920104d2e8c203331f2810b/LICENSE.md",
+        "https://gltf-transform.dev/"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "gltf-validator",
+      "name": "Khronos glTF Validator",
+      "sourceUrl": "https://github.com/KhronosGroup/glTF-Validator",
+      "repositoryUrl": "https://github.com/KhronosGroup/glTF-Validator",
+      "version": "npm:gltf-validator@2.0.0-dev.3.10",
+      "category": "asset-processing",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://github.com/KhronosGroup/glTF-Validator/blob/40a561dad1bfaee4f1adbcb3d0fb0718fdf6b200/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Include license, changes and applicable NOTICE.",
+      "redistribution": "Retain applicable notices and satisfy Apache-2.0 conditions if redistributed.",
+      "dependencies": [
+        "Self-contained Dart-compiled JavaScript; license and NOTICES included"
+      ],
+      "compatibility": {
+        "relevance": "Offline standards diagnostics for suspect GLB inputs and approved conversions",
+        "maintenance": "Inspected commit dated 2026-11-24; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Authoring or test tooling only.",
+        "three": "No game-side Three.js import.",
+        "mobile": "No client shipping cost for authoring tools.",
+        "integration": "Optional adapter reports standards errors alongside the native profile. Exact npm package prototyped locally; no automatic install or CI dependence.",
+        "performance": "Three real files validated without error, plus two controlled corruptions rejected with precise issue codes. Trial timings available in the specification.",
+        "memory": "Peak memory unmeasured; game process does not load authoring tools.",
+        "security": "Pin the reviewed distribution; run without network and with trusted local files.",
+        "transitiveBurden": "No nested npm runtime dependencies for the tested package. Exact distributed third-party NOTICES retained upstream.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Offline standards diagnostics for suspect GLB inputs and approved conversions",
+      "disposition": "adapter",
+      "catalogue": "pending",
+      "stage": "documentation",
+      "integrationStatus": "optional-authoring-adapter",
+      "verificationStatus": "prototype-verified",
+      "securityReviewStatus": "prototype-scoped",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Optional adapter reports standards errors alongside the native profile. Exact npm package prototyped locally; no automatic install or CI dependence.",
+      "evidence": [
+        "https://github.com/KhronosGroup/glTF-Validator",
+        "https://github.com/KhronosGroup/glTF-Validator/tree/40a561dad1bfaee4f1adbcb3d0fb0718fdf6b200",
+        "https://github.com/KhronosGroup/glTF-Validator/blob/40a561dad1bfaee4f1adbcb3d0fb0718fdf6b200/LICENSE",
+        "https://www.npmjs.com/package/gltf-validator/v/2.0.0-dev.3.10",
+        "https://www.khronos.org/gltf/"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "ink",
+      "name": "Inkle Ink",
+      "sourceUrl": "https://www.inklestudios.com/ink/",
+      "repositoryUrl": "https://github.com/inkle/ink",
+      "version": "4011b8c0a01828c61dd2331613c1038a3a5f294b",
+      "category": "narrative",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/inkle/ink/blob/4011b8c0a01828c61dd2331613c1038a3a5f294b/LICENSE.txt",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [
+        ".NET toolchain for upstream compiler/runtime"
+      ],
+      "compatibility": {
+        "relevance": "Branch authoring, reusable knots, conditions and variables",
+        "maintenance": "Inspected commit dated 2026-11-16; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "C# implementation; inkjs is the separately reviewed browser port.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Use knot and divert authoring patterns; native campaign state and dialogue remain authoritative.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Existing mission page conditionals and campaign outcome validation cover launch requirements.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Branch authoring, reusable knots, conditions and variables",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Use knot and divert authoring patterns; native campaign state and dialogue remain authoritative.",
+      "evidence": [
+        "https://www.inklestudios.com/ink/",
+        "https://github.com/inkle/ink/tree/4011b8c0a01828c61dd2331613c1038a3a5f294b",
+        "https://github.com/inkle/ink/blob/4011b8c0a01828c61dd2331613c1038a3a5f294b/LICENSE.txt"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "inkjs",
+      "name": "inkjs",
+      "sourceUrl": "https://github.com/y-lohse/inkjs",
+      "repositoryUrl": "https://github.com/y-lohse/inkjs",
+      "version": "npm:inkjs@2.4.1",
+      "category": "narrative",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/y-lohse/inkjs/blob/2365d0b2869dcc080b6370d00f8ef352b645ebbc/LICENSE.md",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Optional dialogue authoring and branch export",
+        "maintenance": "Inspected commit dated 2026-12-22; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Browser bundle and Node compiler are distributed; isolated prototype used Node.",
+        "three": "Renderer-independent; use the existing dialogue UI.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Prototype passed both choices and restored variables; retain native state now. Reopen with authoring UX evidence and an adapter that exports stable quest IDs.",
+        "performance": "Isolated runtime entry 128,258 bytes, 31,560 gzip; compiled two-choice fixture 781 bytes versus 111 native choice JSON bytes.",
+        "memory": "Saved Ink state 466–468 bytes versus 7 bytes of native fixture state; heap unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "No npm runtime dependencies reported for 2.4.1.",
+        "overlap": "Convergence has native conditional dialogue, validated choices and save state.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Optional dialogue authoring and branch export",
+      "disposition": "adapter",
+      "catalogue": "pending",
+      "stage": "compatibility-prototype",
+      "integrationStatus": "none",
+      "verificationStatus": "prototype-verified",
+      "securityReviewStatus": "prototype-scoped",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Prototype passed both choices and restored variables; retain native state now. Reopen with authoring UX evidence and an adapter that exports stable quest IDs.",
+      "evidence": [
+        "https://github.com/y-lohse/inkjs",
+        "https://github.com/y-lohse/inkjs/tree/2365d0b2869dcc080b6370d00f8ef352b645ebbc",
+        "https://github.com/y-lohse/inkjs/blob/2365d0b2869dcc080b6370d00f8ef352b645ebbc/LICENSE.md",
+        "https://www.npmjs.com/package/inkjs/v/2.4.1"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "kaykit",
+      "name": "KayKit Space Base Bits 1.0",
+      "sourceUrl": "https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0",
+      "repositoryUrl": "https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0",
+      "version": "6dfbcac9927d06283752c4defd4882cfe0d29666",
+      "category": "asset-source",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0/6dfbcac9927d06283752c4defd4882cfe0d29666/addons/kaykit_space_base_bits/Assets/LICENSE.txt",
+      "commercialUse": "permitted",
+      "attribution": "No credit required by CC0; retain source credit and license in the project ledger.",
+      "redistribution": "CC0 assets can be redistributed; trademarks, third-party rights and site/API terms require separate checks.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Two existing external validation props",
+        "maintenance": "Inspected commit dated 2023-09-16; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Converted outputs only; native loader remains authoritative.",
+        "three": "Existing conversion and native r170 profile gates apply.",
+        "mobile": "Require rendered desktop and physical-phone evidence for each new asset.",
+        "integration": "Reuse the existing converted static props under the approved isolated workbench scope. Do not auto-import other pack members.",
+        "performance": "Native profile: cargo 128 triangles, 1 draw, 7,296 bytes; solar 118 triangles, 1 draw, 7,396 bytes.",
+        "memory": "Compact vertex colors and no external textures in the converted GLBs. Heap unmeasured.",
+        "security": "Validate original item rights, hashes and converted profile before loading.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native registry plus manifest inventory owns this scope.",
+        "maintainability": "Preserve native ownership; recheck new versions and source scope.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "Existing workflow reuse; incremental saving not timed."
+      },
+      "intendedApplication": "Two existing external validation props",
+      "disposition": "asset-source",
+      "catalogue": "approved",
+      "stage": "approval",
+      "integrationStatus": "existing-scoped",
+      "verificationStatus": "existing-verified",
+      "securityReviewStatus": "existing-scoped",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Reuse the existing converted static props under the approved isolated workbench scope. Do not auto-import other pack members.",
+      "evidence": [
+        "https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0",
+        "https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0/tree/6dfbcac9927d06283752c4defd4882cfe0d29666",
+        "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0/6dfbcac9927d06283752c4defd4882cfe0d29666/addons/kaykit_space_base_bits/Assets/LICENSE.txt"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ],
+      "approvalScope": "Existing external-kaykit-cargo-a and external-kaykit-solarpanel conversions for isolated showroom use. Native placements require separate approval."
+    },
+    {
+      "id": "kenney",
+      "name": "Kenney",
+      "sourceUrl": "https://kenney.itch.io/kenney-game-assets",
+      "repositoryUrl": null,
+      "version": "Website terms checked 2026-12-29",
+      "category": "asset-source",
+      "license": "Candidate packs commonly CC0; exact pack unverified",
+      "licenseUrl": null,
+      "commercialUse": "unverified",
+      "attribution": "Read the specific item terms before admitting files.",
+      "redistribution": "No redistribution approved; permission unverified.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Candidate civilian props, icons and low-poly modular blocks",
+        "maintenance": "Website reviewed 2026-12-29; release cadence unverified.",
+        "licenseScope": "No reusable license established for this scope.",
+        "browser": "Converted outputs only; native loader remains authoritative.",
+        "three": "Existing conversion and native r170 profile gates apply.",
+        "mobile": "Require rendered desktop and physical-phone evidence for each new asset.",
+        "integration": "Direct site returned HTTP 403; creator’s itch.io page and Khronos index accessible. Verify original pack and bundled license before acquiring any item.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "Validate original item rights, hashes and converted profile before loading.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native registry plus manifest inventory owns this scope.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Website policy can change; recheck exact terms and retain item hashes.",
+        "documentation": "Creator itch.io listing and published Khronos index; no download or stock redistribution assessed.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Candidate civilian props, icons and low-poly modular blocks",
+      "disposition": "asset-source",
+      "catalogue": "pending",
+      "stage": "evaluation",
+      "integrationStatus": "none",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "pending",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Direct site returned HTTP 403; creator’s itch.io page and Khronos index accessible. Verify original pack and bundled license before acquiring any item.",
+      "evidence": [
+        "https://kenney.itch.io/kenney-game-assets",
+        "https://kenney.nl/assets/space-kit",
+        "https://github.com/KhronosGroup/glTF-Sample-Assets/blob/6927e3f72051/README.md"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "lighthouse",
+      "name": "Lighthouse",
+      "sourceUrl": "https://github.com/GoogleChrome/lighthouse",
+      "repositoryUrl": "https://github.com/GoogleChrome/lighthouse",
+      "version": "3dcc77118c2b2811b23b09029459e3d0390fab4c",
+      "category": "profiling",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://github.com/GoogleChrome/lighthouse/blob/3dcc77118c2b2811b23b09029459e3d0390fab4c/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Include license, changes and applicable NOTICE.",
+      "redistribution": "Retain applicable notices and satisfy Apache-2.0 conditions if redistributed.",
+      "dependencies": [
+        "Node/Chrome tooling",
+        "Full transitive graph unreviewed"
+      ],
+      "compatibility": {
+        "relevance": "Investigate startup/network cost alongside actual game scope",
+        "maintenance": "Inspected commit dated 2026-12-29; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Authoring or test tooling only.",
+        "three": "No game-side Three.js import.",
+        "mobile": "No client shipping cost for authoring tools.",
+        "integration": "Possible dev-only metrics for boot assets. Draw/heap/ordinary control tests and device gates still govern game acceptance.",
+        "performance": "Test or authoring performance only; game timing unchanged.",
+        "memory": "Peak memory unmeasured; game process does not load authoring tools.",
+        "security": "Pin the reviewed distribution; run without network and with trusted local files.",
+        "transitiveBurden": "Exact dependency graph review remains a gate.",
+        "overlap": "Existing perf and heap acceptance in hosted Playwright.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Investigate startup/network cost alongside actual game scope",
+      "disposition": "future-investigation",
+      "catalogue": "pending",
+      "stage": "evaluation",
+      "integrationStatus": "none",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "pending",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Possible dev-only metrics for boot assets. Draw/heap/ordinary control tests and device gates still govern game acceptance.",
+      "evidence": [
+        "https://github.com/GoogleChrome/lighthouse",
+        "https://github.com/GoogleChrome/lighthouse/tree/3dcc77118c2b2811b23b09029459e3d0390fab4c",
+        "https://github.com/GoogleChrome/lighthouse/blob/3dcc77118c2b2811b23b09029459e3d0390fab4c/LICENSE"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "makehuman",
+      "name": "MakeHuman asset data",
+      "sourceUrl": "https://github.com/makehumancommunity/makehuman",
+      "repositoryUrl": "https://github.com/makehumancommunity/makehuman",
+      "version": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+      "category": "asset-source",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md",
+      "commercialUse": "permitted",
+      "attribution": "No credit required by CC0; retain source credit and license in the project ledger.",
+      "redistribution": "CC0 assets can be redistributed; trademarks, third-party rights and site/API terms require separate checks.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Preserve existing Valech base rig and morph provenance",
+        "maintenance": "Inspected commit dated 2024-06-26; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Converted outputs only; native loader remains authoritative.",
+        "three": "Existing conversion and native r170 profile gates apply.",
+        "mobile": "Require rendered desktop and physical-phone evidence for each new asset.",
+        "integration": "The body base, rig and morphs retain source terms. Existing original garments and character design remain scoped separately. Repository program licensing is out of scope.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "Validate original item rights, hashes and converted profile before loading.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native registry plus manifest inventory owns this scope.",
+        "maintainability": "Preserve native ownership; recheck new versions and source scope.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned asset license and native CREDITS; see ledger gap for source checksums.",
+        "timeSaved": "Existing workflow reuse; incremental saving not timed."
+      },
+      "intendedApplication": "Preserve existing Valech base rig and morph provenance",
+      "disposition": "asset-source",
+      "catalogue": "approved",
+      "stage": "approval",
+      "integrationStatus": "existing-scoped",
+      "verificationStatus": "existing-verified",
+      "securityReviewStatus": "existing-scoped",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "The body base, rig and morphs retain source terms. Existing original garments and character design remain scoped separately. Repository program licensing is out of scope.",
+      "evidence": [
+        "https://github.com/makehumancommunity/makehuman",
+        "https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+        "https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ],
+      "approvalScope": "Existing Valech hero base asset and rig already documented in project credits. No program code or new model sources authorized here."
+    },
+    {
+      "id": "mapgen4",
+      "name": "Red Blob Games mapgen4",
+      "sourceUrl": "https://github.com/redblobgames/mapgen4",
+      "repositoryUrl": "https://github.com/redblobgames/mapgen4",
+      "version": "860a3ae1c3594abbbf6fc1536ea52500d555119b",
+      "category": "environment-generation",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://github.com/redblobgames/mapgen4/blob/860a3ae1c3594abbbf6fc1536ea52500d555119b/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Include license, changes and applicable NOTICE.",
+      "redistribution": "Retain applicable notices and satisfy Apache-2.0 conditions if redistributed.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Terrain and drainage as offline design references",
+        "maintenance": "Inspected commit dated 2026-12-08; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Interactive web generator.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Prototype only if native terrain authoring cannot meet a representative watershed goal. No presumption its dependencies fit the target.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Chandra watershed and native procedural world builders.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Terrain and drainage as offline design references",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Prototype only if native terrain authoring cannot meet a representative watershed goal. No presumption its dependencies fit the target.",
+      "evidence": [
+        "https://github.com/redblobgames/mapgen4",
+        "https://github.com/redblobgames/mapgen4/tree/860a3ae1c3594abbbf6fc1536ea52500d555119b",
+        "https://github.com/redblobgames/mapgen4/blob/860a3ae1c3594abbbf6fc1536ea52500d555119b/LICENSE"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "meshoptimizer",
+      "name": "meshoptimizer",
+      "sourceUrl": "https://github.com/zeux/meshoptimizer",
+      "repositoryUrl": "https://github.com/zeux/meshoptimizer",
+      "version": "67a14bf4845963b35b67f857234ab3baf62260d9",
+      "category": "asset-processing",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/zeux/meshoptimizer/blob/67a14bf4845963b35b67f857234ab3baf62260d9/LICENSE.md",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [
+        "C++ native or JavaScript/WASM distributions"
+      ],
+      "compatibility": {
+        "relevance": "Offline indexed geometry ordering and stronger LOD candidate",
+        "maintenance": "Inspected commit dated 2026-12-13; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Try offline only; eventual decoder would need explicit browser gates.",
+        "three": "Native decoder does not consume EXT_meshopt_compression.",
+        "mobile": "No client shipping cost for authoring tools.",
+        "integration": "Compare in-place reordering and baked LOD with native compact profile. Runtime EXT_meshopt_compression requires a separate loader decision.",
+        "performance": "Test or authoring performance only; game timing unchanged.",
+        "memory": "Peak memory unmeasured; game process does not load authoring tools.",
+        "security": "Pin the reviewed distribution; run without network and with trusted local files.",
+        "transitiveBurden": "Exact dependency graph review remains a gate.",
+        "overlap": "Current compact profile welds indexed geometry and supports authored variants.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Offline indexed geometry ordering and stronger LOD candidate",
+      "disposition": "future-investigation",
+      "catalogue": "pending",
+      "stage": "evaluation",
+      "integrationStatus": "none",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "pending",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Compare in-place reordering and baked LOD with native compact profile. Runtime EXT_meshopt_compression requires a separate loader decision.",
+      "evidence": [
+        "https://github.com/zeux/meshoptimizer",
+        "https://github.com/zeux/meshoptimizer/tree/67a14bf4845963b35b67f857234ab3baf62260d9",
+        "https://github.com/zeux/meshoptimizer/blob/67a14bf4845963b35b67f857234ab3baf62260d9/LICENSE.md"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "mixamo",
+      "name": "Adobe Mixamo",
+      "sourceUrl": "https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html",
+      "repositoryUrl": null,
+      "version": "Website terms checked 2026-12-29",
+      "category": "animation-source",
+      "license": "Adobe terms / Mixamo FAQ",
+      "licenseUrl": "https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html",
+      "commercialUse": "conditional",
+      "attribution": "Apply current Adobe terms and retain evidence of the exact asset grant.",
+      "redistribution": "Game-embedded use may be allowed; raw file or standalone pack redistribution is not cleared here.",
+      "dependencies": [
+        "Adobe account and offline rig retargeting pipeline"
+      ],
+      "compatibility": {
+        "relevance": "Retargetable motion clips for original NPC rigs",
+        "maintenance": "Website reviewed 2026-12-29; release cadence unverified.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Converted outputs only; native loader remains authoritative.",
+        "three": "Existing conversion and native r170 profile gates apply.",
+        "mobile": "Require rendered desktop and physical-phone evidence for each new asset.",
+        "integration": "Creator FAQ permits royalty-free use in game projects. Confirm current complete account/service terms and exact redistribution boundaries before any acquisition or use.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "Validate original item rights, hashes and converted profile before loading.",
+        "transitiveBurden": "Exact dependency graph review remains a gate.",
+        "overlap": "Native registry plus manifest inventory owns this scope.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Website policy can change; recheck exact terms and retain item hashes.",
+        "documentation": "Creator or institution documentation linked.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Retargetable motion clips for original NPC rigs",
+      "disposition": "future-investigation",
+      "catalogue": "pending",
+      "stage": "evaluation",
+      "integrationStatus": "none",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "pending",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Creator FAQ permits royalty-free use in game projects. Confirm current complete account/service terms and exact redistribution boundaries before any acquisition or use.",
+      "evidence": [
+        "https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "nasa-exoplanet-archive",
+      "name": "NASA Exoplanet Archive",
+      "sourceUrl": "https://exoplanetarchive.ipac.caltech.edu/",
+      "repositoryUrl": null,
+      "version": "Website terms checked 2026-12-29",
+      "category": "dataset",
+      "license": "Dataset/table and citation dependent",
+      "licenseUrl": "https://exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html",
+      "commercialUse": "unverified",
+      "attribution": "Record applicable archive and paper citations.",
+      "redistribution": "Verify the selected table, input catalogues and per-source conditions before distributing a dataset.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Reference distributions for fictional system authoring",
+        "maintenance": "Website reviewed 2026-12-29; release cadence unverified.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Public tables/API via research workflow; no live game call.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Use published measurement ranges as research. Individually review catalogue source papers, archive acknowledgement and rights before extract redistribution.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Website policy can change; recheck exact terms and retain item hashes.",
+        "documentation": "Creator or institution documentation linked.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Reference distributions for fictional system authoring",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Use published measurement ranges as research. Individually review catalogue source papers, archive acknowledgement and rights before extract redistribution.",
+      "evidence": [
+        "https://exoplanetarchive.ipac.caltech.edu/",
+        "https://exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "nasa-eyes",
+      "name": "NASA Eyes on Exoplanets",
+      "sourceUrl": "https://eyes.nasa.gov/apps/exo/",
+      "repositoryUrl": null,
+      "version": "Website terms checked 2026-12-29",
+      "category": "space-visualization",
+      "license": "Public demonstration; reuse terms unreviewed",
+      "licenseUrl": null,
+      "commercialUse": "unverified",
+      "attribution": "Read the specific item terms before admitting files.",
+      "redistribution": "No redistribution approved; permission unverified.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Survey views and cross-scale navigation reference",
+        "maintenance": "Website reviewed 2026-12-29; release cadence unverified.",
+        "licenseScope": "No reusable license established for this scope.",
+        "browser": "Web demonstration only.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Study the presentation and data categories for original fictional world authoring.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Website policy can change; recheck exact terms and retain item hashes.",
+        "documentation": "Creator or institution documentation linked.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Survey views and cross-scale navigation reference",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Study the presentation and data categories for original fictional world authoring.",
+      "evidence": [
+        "https://eyes.nasa.gov/apps/exo/"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "openmw",
+      "name": "OpenMW",
+      "sourceUrl": "https://github.com/OpenMW/openmw",
+      "repositoryUrl": "https://github.com/OpenMW/openmw",
+      "version": "b5b0c0c30e46688a3a606e5204e234987df10876",
+      "category": "rpg",
+      "license": "GPL-3.0",
+      "licenseUrl": "https://github.com/OpenMW/openmw/blob/b5b0c0c30e46688a3a606e5204e234987df10876/LICENSE",
+      "commercialUse": "conditional",
+      "attribution": "Retain license and copyright if distributing covered material.",
+      "redistribution": "Covered distribution brings GPL source obligations; no code or data approved for Veyra.",
+      "dependencies": [
+        "C++ desktop engine",
+        "Existing commercial game data separately licensed"
+      ],
+      "compatibility": {
+        "relevance": "Stable records, load order and separated plugin content",
+        "maintenance": "Inspected commit dated 2026-12-29; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Reference only; no browser runtime dependency approved.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Study modular record and dependency patterns. Native renderer and game data are outside the integration scope.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Stable records, load order and separated plugin content",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Study modular record and dependency patterns. Native renderer and game data are outside the integration scope.",
+      "evidence": [
+        "https://github.com/OpenMW/openmw",
+        "https://github.com/OpenMW/openmw/tree/b5b0c0c30e46688a3a606e5204e234987df10876",
+        "https://github.com/OpenMW/openmw/blob/b5b0c0c30e46688a3a606e5204e234987df10876/LICENSE"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "openra",
+      "name": "OpenRA",
+      "sourceUrl": "https://github.com/OpenRA/OpenRA",
+      "repositoryUrl": "https://github.com/OpenRA/OpenRA",
+      "version": "858393b16c9510b799ed183bdbea8d15aadd420f",
+      "category": "rpg",
+      "license": "GPL-3.0",
+      "licenseUrl": "https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/COPYING",
+      "commercialUse": "conditional",
+      "attribution": "Retain license and copyright if distributing covered material.",
+      "redistribution": "Covered distribution brings GPL source obligations; no code or data approved for Veyra.",
+      "dependencies": [
+        ".NET desktop engine",
+        "Separate third-party content terms"
+      ],
+      "compatibility": {
+        "relevance": "Rules separation, scenario manifests and deterministic validation",
+        "maintenance": "Inspected commit dated 2026-12-20; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Reference only; no browser runtime dependency approved.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Manifest and test architecture reference; C# engine and mixed data do not fit the browser game.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Rules separation, scenario manifests and deterministic validation",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Manifest and test architecture reference; C# engine and mixed data do not fit the browser game.",
+      "evidence": [
+        "https://github.com/OpenRA/OpenRA",
+        "https://github.com/OpenRA/OpenRA/tree/858393b16c9510b799ed183bdbea8d15aadd420f",
+        "https://github.com/OpenRA/OpenRA/blob/858393b16c9510b799ed183bdbea8d15aadd420f/COPYING"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "pathfinding-demo",
+      "name": "Red Blob Games A* demonstration",
+      "sourceUrl": "https://www.redblobgames.com/pathfinding/a-star/introduction.html",
+      "repositoryUrl": null,
+      "version": "Website terms checked 2026-12-29",
+      "category": "space-simulation",
+      "license": "Documentation examples; per-component rights unreviewed",
+      "licenseUrl": null,
+      "commercialUse": "unverified",
+      "attribution": "Read the specific item terms before admitting files.",
+      "redistribution": "No redistribution approved; permission unverified.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Route graph search and connectivity education",
+        "maintenance": "Website reviewed 2026-12-29; release cadence unverified.",
+        "licenseScope": "No reusable license established for this scope.",
+        "browser": "Reference only; no browser runtime dependency approved.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Use algorithm and interface ideas for original routing. Preserve existing travel contracts and author route geometry independently.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Website policy can change; recheck exact terms and retain item hashes.",
+        "documentation": "Creator or institution documentation linked.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Route graph search and connectivity education",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Use algorithm and interface ideas for original routing. Preserve existing travel contracts and author route geometry independently.",
+      "evidence": [
+        "https://www.redblobgames.com/pathfinding/a-star/introduction.html"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "phaser",
+      "name": "Phaser",
+      "sourceUrl": "https://github.com/phaserjs/phaser",
+      "repositoryUrl": "https://github.com/phaserjs/phaser",
+      "version": "f23171b8caf432b53c2600fe4bfdb40a608ea08e",
+      "category": "browser-framework",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/phaserjs/phaser/blob/f23171b8caf432b53c2600fe4bfdb40a608ea08e/LICENSE.md",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Browser input and lifecycle implementation reference",
+        "maintenance": "Inspected commit dated 2026-12-10; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Browser Canvas/WebGL game engine.",
+        "three": "Separate renderer and event systems.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "A second 2D game engine duplicates Veyra input and scene/lifecycle integration.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Browser input and lifecycle implementation reference",
+      "disposition": "reject",
+      "catalogue": "rejected",
+      "stage": "integration-decision",
+      "integrationStatus": "rejected",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "A second 2D game engine duplicates Veyra input and scene/lifecycle integration.",
+      "evidence": [
+        "https://github.com/phaserjs/phaser",
+        "https://github.com/phaserjs/phaser/tree/f23171b8caf432b53c2600fe4bfdb40a608ea08e",
+        "https://github.com/phaserjs/phaser/blob/f23171b8caf432b53c2600fe4bfdb40a608ea08e/LICENSE.md"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "pioneer",
+      "name": "Pioneer Space Sim",
+      "sourceUrl": "https://github.com/pioneerspacesim/pioneer",
+      "repositoryUrl": "https://github.com/pioneerspacesim/pioneer",
+      "version": "5aa96504b9c53cd2d27684506f6bbc3e896ef10c",
+      "category": "space-simulation",
+      "license": "GPL-3.0",
+      "licenseUrl": "https://github.com/pioneerspacesim/pioneer/blob/5aa96504b9c5/README.md",
+      "commercialUse": "conditional",
+      "attribution": "Retain license and copyright if distributing covered material.",
+      "redistribution": "Covered distribution brings GPL source obligations; no code or data approved for Veyra.",
+      "dependencies": [
+        "Native C++ engine and Lua scripted modules"
+      ],
+      "compatibility": {
+        "relevance": "Layered galaxy/system/settlement data and original fictional route abstraction",
+        "maintenance": "Inspected commit dated 2026-12-18; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "No verified browser target; no code/data-adoption decision.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Native desktop engine and larger simulation architecture are poor browser fits. Compare seeded organization and data boundaries only.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Layered galaxy/system/settlement data and original fictional route abstraction",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Native desktop engine and larger simulation architecture are poor browser fits. Compare seeded organization and data boundaries only.",
+      "evidence": [
+        "https://github.com/pioneerspacesim/pioneer",
+        "https://github.com/pioneerspacesim/pioneer/tree/5aa96504b9c53cd2d27684506f6bbc3e896ef10c",
+        "https://github.com/pioneerspacesim/pioneer/blob/5aa96504b9c5/README.md"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "playwright",
+      "name": "Playwright",
+      "sourceUrl": "https://github.com/microsoft/playwright",
+      "repositoryUrl": "https://github.com/microsoft/playwright",
+      "version": "Playwright 1.55.1 (current repository CI pin)",
+      "category": "testing",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://github.com/microsoft/playwright/blob/v1.55.1/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Include license, changes and applicable NOTICE.",
+      "redistribution": "Retain applicable notices and satisfy Apache-2.0 conditions if redistributed.",
+      "dependencies": [
+        "playwright-core",
+        "Pinned Chromium installed by existing workflows"
+      ],
+      "compatibility": {
+        "relevance": "Existing browser acceptance and screenshots",
+        "maintenance": "Inspected commit dated 2026-12-29; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Hosted Chromium browser checks, including desktop and phone simulations.",
+        "three": "No game-side Three.js import.",
+        "mobile": "No client shipping cost for authoring tools.",
+        "integration": "Reuse repository suites and fixed CI version. Do not add a parallel harness or change the browser policy.",
+        "performance": "Test or authoring performance only; game timing unchanged.",
+        "memory": "Peak memory unmeasured; game process does not load authoring tools.",
+        "security": "Pin the reviewed distribution; run without network and with trusted local files.",
+        "transitiveBurden": "Exact dependency graph review remains a gate.",
+        "overlap": "Existing tests/suite.cjs and validation workflow.",
+        "maintainability": "Preserve native ownership; recheck new versions and source scope.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "Existing workflow reuse; incremental saving not timed."
+      },
+      "intendedApplication": "Existing browser acceptance and screenshots",
+      "disposition": "adopt-directly",
+      "catalogue": "approved",
+      "stage": "approval",
+      "integrationStatus": "existing-scoped",
+      "verificationStatus": "existing-verified",
+      "securityReviewStatus": "existing-scoped",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Reuse repository suites and fixed CI version. Do not add a parallel harness or change the browser policy.",
+      "evidence": [
+        "https://github.com/microsoft/playwright",
+        "https://github.com/microsoft/playwright/tree/602ecb864aa7e1c362406cc23ed9820346c556d1",
+        "https://github.com/microsoft/playwright/blob/v1.55.1/LICENSE",
+        "https://playwright.dev/docs/test-snapshots"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ],
+      "approvalScope": "Existing CI and browser fixtures at Playwright 1.55.1 only; no new runtime package."
+    },
+    {
+      "id": "poly-haven",
+      "name": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/sand_01",
+      "repositoryUrl": null,
+      "version": "sand_01 1K diffuse source SHA-256 a73b90eaa6d675ef57e7d48a8cf23e1f412e353ab2e29cf73930b8ecd4e76875",
+      "category": "asset-source",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "commercialUse": "permitted",
+      "attribution": "No credit required by CC0; retain source credit and license in the project ledger.",
+      "redistribution": "CC0 assets can be redistributed; trademarks, third-party rights and site/API terms require separate checks.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "One established Kharuun texture and future item-level material leads",
+        "maintenance": "Website reviewed 2026-12-29; release cadence unverified.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Converted outputs only; native loader remains authoritative.",
+        "three": "Existing conversion and native r170 profile gates apply.",
+        "mobile": "Require rendered desktop and physical-phone evidence for each new asset.",
+        "integration": "Reuse only the existing approved texture scope. Require item hashes and license evidence for new sources. Asset license is separate from site/API terms.",
+        "performance": "Native one-map 256 px WebP adaptation already in asset manifest; independent timings not measured.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "Validate original item rights, hashes and converted profile before loading.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native registry plus manifest inventory owns this scope.",
+        "maintainability": "Preserve native ownership; recheck new versions and source scope.",
+        "versionStability": "Website policy can change; recheck exact terms and retain item hashes.",
+        "documentation": "Creator or institution documentation linked.",
+        "timeSaved": "Existing workflow reuse; incremental saving not timed."
+      },
+      "intendedApplication": "One established Kharuun texture and future item-level material leads",
+      "disposition": "asset-source",
+      "catalogue": "approved",
+      "stage": "approval",
+      "integrationStatus": "existing-scoped",
+      "verificationStatus": "existing-verified",
+      "securityReviewStatus": "existing-scoped",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Reuse only the existing approved texture scope. Require item hashes and license evidence for new sources. Asset license is separate from site/API terms.",
+      "evidence": [
+        "https://polyhaven.com/a/sand_01",
+        "https://polyhaven.com/license"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ],
+      "approvalScope": "Existing kharuun-packed-sand WebP conversion only; no additional assets or API use."
+    },
+    {
+      "id": "poly-haven-api",
+      "name": "Poly Haven public API code",
+      "sourceUrl": "https://polyhaven.com/our-api",
+      "repositoryUrl": "https://github.com/Poly-Haven/Public-API",
+      "version": "ff96508111013b5cf267c6aace12dc016510a39e",
+      "category": "dataset",
+      "license": "AGPL-3.0",
+      "licenseUrl": "https://github.com/Poly-Haven/Public-API/blob/ff96508111013b5cf267c6aace12dc016510a39e/LICENSE",
+      "commercialUse": "conditional",
+      "attribution": "Retain license and copyright notices.",
+      "redistribution": "Separate code license and API terms; obligations apply if modifying/distributing covered software.",
+      "dependencies": [
+        "Server dependencies unreviewed"
+      ],
+      "compatibility": {
+        "relevance": "Asset discovery endpoint documentation reference",
+        "maintenance": "Inspected commit dated 2026-12-23; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Reference only; no browser runtime dependency approved.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Use provider pages and pinned manual intake. Upstream API code and API terms are separate from CC0 downloadable assets.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Asset discovery endpoint documentation reference",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Use provider pages and pinned manual intake. Upstream API code and API terms are separate from CC0 downloadable assets.",
+      "evidence": [
+        "https://polyhaven.com/our-api",
+        "https://github.com/Poly-Haven/Public-API/tree/ff96508111013b5cf267c6aace12dc016510a39e",
+        "https://github.com/Poly-Haven/Public-API/blob/ff96508111013b5cf267c6aace12dc016510a39e/LICENSE"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "quaternius",
+      "name": "Quaternius",
+      "sourceUrl": "https://quaternius.com/packs/modularscifimegakit.html",
+      "repositoryUrl": null,
+      "version": "Website terms checked 2026-12-29",
+      "category": "asset-source",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://quaternius.com/packs/modularscifimegakit.html",
+      "commercialUse": "permitted",
+      "attribution": "No credit required by CC0; retain source credit and license in the project ledger.",
+      "redistribution": "CC0 assets can be redistributed; trademarks, third-party rights and site/API terms require separate checks.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Statically styled settlements, civilian props and character concepts",
+        "maintenance": "Website reviewed 2026-12-29; release cadence unverified.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Converted outputs only; native loader remains authoritative.",
+        "three": "Existing conversion and native r170 profile gates apply.",
+        "mobile": "Require rendered desktop and physical-phone evidence for each new asset.",
+        "integration": "Creator page declares CC0 for the named pack. Verify selected file and free subset, then normalize and review artistic fit. No paid variants or package mirrors.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "Validate original item rights, hashes and converted profile before loading.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native registry plus manifest inventory owns this scope.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Website policy can change; recheck exact terms and retain item hashes.",
+        "documentation": "Creator or institution documentation linked.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Statically styled settlements, civilian props and character concepts",
+      "disposition": "asset-source",
+      "catalogue": "pending",
+      "stage": "evaluation",
+      "integrationStatus": "none",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "pending",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Creator page declares CC0 for the named pack. Verify selected file and free subset, then normalize and review artistic fit. No paid variants or package mirrors.",
+      "evidence": [
+        "https://quaternius.com/packs/modularscifimegakit.html"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "questjs",
+      "name": "QuestJS",
+      "sourceUrl": "https://github.com/ThePix/QuestJS",
+      "repositoryUrl": "https://github.com/ThePix/QuestJS",
+      "version": "72fef6a7315b2d977d8b4f57c358a11ba85d765a",
+      "category": "quest-graph",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/ThePix/QuestJS/blob/72fef6a7315b2d977d8b4f57c358a11ba85d765a/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Independent locations, object relationships and choice graph examples",
+        "maintenance": "Inspected commit dated 2024-12-06; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Browser JavaScript interactive fiction.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Study location/action separation; engine and text parser overlap native campaign factories.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Independent locations, object relationships and choice graph examples",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Study location/action separation; engine and text parser overlap native campaign factories.",
+      "evidence": [
+        "https://github.com/ThePix/QuestJS",
+        "https://github.com/ThePix/QuestJS/tree/72fef6a7315b2d977d8b4f57c358a11ba85d765a",
+        "https://github.com/ThePix/QuestJS/blob/72fef6a7315b2d977d8b4f57c358a11ba85d765a/LICENSE"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "recast-navigation",
+      "name": "Recast Navigation",
+      "sourceUrl": "https://github.com/recastnavigation/recastnavigation",
+      "repositoryUrl": "https://github.com/recastnavigation/recastnavigation",
+      "version": "b4acaf060c35b1358733a6476f511097c87743f8",
+      "category": "npc-simulation",
+      "license": "Zlib",
+      "licenseUrl": "https://github.com/recastnavigation/recastnavigation/blob/b4acaf060c35b1358733a6476f511097c87743f8/License.txt",
+      "commercialUse": "permitted",
+      "attribution": "Preserve notice and indicate altered sources.",
+      "redistribution": "Do not misrepresent authorship or remove the notice from source distributions.",
+      "dependencies": [
+        "C++ toolchain"
+      ],
+      "compatibility": {
+        "relevance": "Offline navmesh authoring and route validation candidate",
+        "maintenance": "Inspected commit dated 2026-12-28; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Native C++; compare Recast Navigation JS for browser/WASM.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Useful navmesh algorithms, but native engine implementation cannot replace existing route builders directly.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Offline navmesh authoring and route validation candidate",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Useful navmesh algorithms, but native engine implementation cannot replace existing route builders directly.",
+      "evidence": [
+        "https://github.com/recastnavigation/recastnavigation",
+        "https://github.com/recastnavigation/recastnavigation/tree/b4acaf060c35b1358733a6476f511097c87743f8",
+        "https://github.com/recastnavigation/recastnavigation/blob/b4acaf060c35b1358733a6476f511097c87743f8/License.txt"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "recast-navigation-js",
+      "name": "Recast Navigation JS",
+      "sourceUrl": "https://github.com/isaac-mason/recast-navigation-js",
+      "repositoryUrl": "https://github.com/isaac-mason/recast-navigation-js",
+      "version": "8a2ece9f8b4947fcb328e17c7ac76c41744021b3",
+      "category": "npc-simulation",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/isaac-mason/recast-navigation-js/blob/8a2ece9f8b4947fcb328e17c7ac76c41744021b3/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [
+        "@recast-navigation/core@0.44.0",
+        "@recast-navigation/generators@0.44.0",
+        "WASM build of native Recast"
+      ],
+      "compatibility": {
+        "relevance": "Bounded, optional generated navmesh authoring for complex settlements",
+        "maintenance": "Inspected commit dated 2026-10-30; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Browser WASM integration possible. Offline generation preferred.",
+        "three": "Official examples bridge Three; r170 pass not performed.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Evaluate route success, collision consistency, bytes and bake memory on a dense settlement before adopting.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "WASM/package hashes and offline generation limits require review.",
+        "transitiveBurden": "Runtime WASM and generators; validate exact version and pack size.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Bounded, optional generated navmesh authoring for complex settlements",
+      "disposition": "future-investigation",
+      "catalogue": "pending",
+      "stage": "evaluation",
+      "integrationStatus": "none",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "pending",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Evaluate route success, collision consistency, bytes and bake memory on a dense settlement before adopting.",
+      "evidence": [
+        "https://github.com/isaac-mason/recast-navigation-js",
+        "https://github.com/isaac-mason/recast-navigation-js/tree/8a2ece9f8b4947fcb328e17c7ac76c41744021b3",
+        "https://github.com/isaac-mason/recast-navigation-js/blob/8a2ece9f8b4947fcb328e17c7ac76c41744021b3/LICENSE",
+        "https://www.npmjs.com/package/recast-navigation/v/0.44.0"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "redblob-hex",
+      "name": "Red Blob Games hex grids",
+      "sourceUrl": "https://www.redblobgames.com/grids/hexagons/",
+      "repositoryUrl": null,
+      "version": "Website terms checked 2026-12-29",
+      "category": "world-generation",
+      "license": "Documentation examples; per-component rights unreviewed",
+      "licenseUrl": null,
+      "commercialUse": "unverified",
+      "attribution": "Read the specific item terms before admitting files.",
+      "redistribution": "No redistribution approved; permission unverified.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Sector adjacency and linked regions UX reference",
+        "maintenance": "Website reviewed 2026-12-29; release cadence unverified.",
+        "licenseScope": "No reusable license established for this scope.",
+        "browser": "Interactive browser demonstration.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Use mathematical grid concepts for authoring only; native coordinates stay authoritative.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Website policy can change; recheck exact terms and retain item hashes.",
+        "documentation": "Creator or institution documentation linked.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Sector adjacency and linked regions UX reference",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Use mathematical grid concepts for authoring only; native coordinates stay authoritative.",
+      "evidence": [
+        "https://www.redblobgames.com/grids/hexagons/"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "rot-js",
+      "name": "ROT.js",
+      "sourceUrl": "https://github.com/ondras/rot.js",
+      "repositoryUrl": "https://github.com/ondras/rot.js",
+      "version": "46782e248c2db9d379a5e4f13bb8323f18dff04b",
+      "category": "environment-generation",
+      "license": "BSD-3-Clause",
+      "licenseUrl": "https://github.com/ondras/rot.js/blob/46782e248c2db9d379a5e4f13bb8323f18dff04b/license.txt",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright, conditions and disclaimer.",
+      "redistribution": "Retain notices in source and binary distributions; no endorsement by named parties.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Offline grid layout and connectivity alternatives",
+        "maintenance": "Inspected commit dated 2024-11-13; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Browser JavaScript library.",
+        "three": "2D grid abstractions; conversion would be needed.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Inspect grid layout patterns without replacing bespoke city meshes or mission routes.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Offline grid layout and connectivity alternatives",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Inspect grid layout patterns without replacing bespoke city meshes or mission routes.",
+      "evidence": [
+        "https://github.com/ondras/rot.js",
+        "https://github.com/ondras/rot.js/tree/46782e248c2db9d379a5e4f13bb8323f18dff04b",
+        "https://github.com/ondras/rot.js/blob/46782e248c2db9d379a5e4f13bb8323f18dff04b/license.txt"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "simjs",
+      "name": "SimJS",
+      "sourceUrl": "https://www.npmjs.com/package/simjs/v/2.0.3",
+      "repositoryUrl": "https://github.com/btelles/simjs-updated",
+      "version": "npm:simjs@2.0.3",
+      "category": "economy-simulation",
+      "license": "MIT",
+      "licenseUrl": "https://www.npmjs.com/package/simjs/v/2.0.3",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Discrete-event simulator architecture and scheduling reference",
+        "maintenance": "npm metadata reported 2.0.3; repository release cadence unverified.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "JavaScript package; exact browser module entry unverified.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Review event queue concepts. Native world snapshots and sparse event budgets avoid a runtime dependency.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native economy tables, travel events, civilian schedules.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Creator or institution documentation linked.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Discrete-event simulator architecture and scheduling reference",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Review event queue concepts. Native world snapshots and sparse event budgets avoid a runtime dependency.",
+      "evidence": [
+        "https://www.npmjs.com/package/simjs/v/2.0.3"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "space-engineers",
+      "name": "Space Engineers public source",
+      "sourceUrl": "https://github.com/KeenSoftwareHouse/SpaceEngineers",
+      "repositoryUrl": "https://github.com/KeenSoftwareHouse/SpaceEngineers",
+      "version": "54f2f0f3169cda687a25a438097902a43bdfa603",
+      "category": "space-simulation",
+      "license": "Archived source access; no verified permissive commercial grant",
+      "licenseUrl": "https://github.com/KeenSoftwareHouse/SpaceEngineers/blob/54f2f0f3169c/README.md",
+      "commercialUse": "unverified",
+      "attribution": "Read the specific item terms before admitting files.",
+      "redistribution": "No reuse or redistribution approved for the archived materials.",
+      "dependencies": [
+        "VRage / desktop .NET ecosystem"
+      ],
+      "compatibility": {
+        "relevance": "High-level example of engineering-oriented world design",
+        "maintenance": "Inspected commit dated 2022-01-06; repository archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Archived desktop sources; no verified portable support.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Archived source and legal scope unsuited to importing code/assets. Do not depend on or redistribute any material.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "High-level example of engineering-oriented world design",
+      "disposition": "reject",
+      "catalogue": "rejected",
+      "stage": "integration-decision",
+      "integrationStatus": "rejected",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Archived source and legal scope unsuited to importing code/assets. Do not depend on or redistribute any material.",
+      "evidence": [
+        "https://github.com/KeenSoftwareHouse/SpaceEngineers",
+        "https://github.com/KeenSoftwareHouse/SpaceEngineers/tree/54f2f0f3169cda687a25a438097902a43bdfa603",
+        "https://github.com/KeenSoftwareHouse/SpaceEngineers/blob/54f2f0f3169c/README.md"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "spacekit",
+      "name": "Spacekit",
+      "sourceUrl": "https://github.com/typpo/spacekit",
+      "repositoryUrl": "https://github.com/typpo/spacekit",
+      "version": "573a7776433381d1302a699af97b6e4c77214109",
+      "category": "space-visualization",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/typpo/spacekit/blob/573a7776433381d1302a699af97b6e4c77214109/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [
+        "three@0.135.0 in npm spacekit.js@0.1.1",
+        "postprocessing",
+        "julian"
+      ],
+      "compatibility": {
+        "relevance": "Survey orbital chart composition and astronomical scale transitions",
+        "maintenance": "Inspected commit dated 2026-10-12; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Browser visualization library.",
+        "three": "Published package pins r135 versus vendored r170.",
+        "mobile": "Use compositional references only; no budget or memory parity verified.",
+        "integration": "spacekit.js 0.1.1 pins Three.js 0.135.0 alongside postprocessing. Avoid a second Three instance and scene lifecycle.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Survey orbital chart composition and astronomical scale transitions",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "spacekit.js 0.1.1 pins Three.js 0.135.0 alongside postprocessing. Avoid a second Three instance and scene lifecycle.",
+      "evidence": [
+        "https://github.com/typpo/spacekit",
+        "https://github.com/typpo/spacekit/tree/573a7776433381d1302a699af97b6e4c77214109",
+        "https://github.com/typpo/spacekit/blob/573a7776433381d1302a699af97b6e4c77214109/LICENSE"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "sugarcube",
+      "name": "Twine SugarCube",
+      "sourceUrl": "https://github.com/tmedwards/sugarcube-2",
+      "repositoryUrl": "https://github.com/tmedwards/sugarcube-2",
+      "version": "ba17b12343728d191b5cc6a82e4dc5713379863d",
+      "category": "narrative",
+      "license": "BSD-2-Clause",
+      "licenseUrl": "https://github.com/tmedwards/sugarcube-2/blob/ba17b12343728d191b5cc6a82e4dc5713379863d/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright, conditions and disclaimer.",
+      "redistribution": "Retain notices in source; reproduce them in binary documentation or materials.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Independent writer mockups and conditional exploration",
+        "maintenance": "Inspected commit dated 2025-12-18; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Standalone HTML story format.",
+        "three": "DOM-based presentation separate from the Veyra scene.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Its separate story presentation and save ownership would duplicate normal game services; review authoring flow only.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Independent writer mockups and conditional exploration",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Its separate story presentation and save ownership would duplicate normal game services; review authoring flow only.",
+      "evidence": [
+        "https://github.com/tmedwards/sugarcube-2",
+        "https://github.com/tmedwards/sugarcube-2/tree/ba17b12343728d191b5cc6a82e4dc5713379863d",
+        "https://github.com/tmedwards/sugarcube-2/blob/ba17b12343728d191b5cc6a82e4dc5713379863d/LICENSE"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "three-mesh-bvh",
+      "name": "three-mesh-bvh",
+      "sourceUrl": "https://github.com/gkjohnson/three-mesh-bvh",
+      "repositoryUrl": "https://github.com/gkjohnson/three-mesh-bvh",
+      "version": "37ea8d772c9260e73df9f9731a4935d6b015836d",
+      "category": "rendering",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/gkjohnson/three-mesh-bvh/blob/37ea8d772c9260e73df9f9731a4935d6b015836d/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [
+        "three >= 0.159.0 peer in 0.10.1"
+      ],
+      "compatibility": {
+        "relevance": "Candidate for measured collision or raycast hotspots",
+        "maintenance": "Inspected commit dated 2026-12-16; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "ESM yes; Veyra compatibility unverified.",
+        "three": "Peer range includes vendored r170.",
+        "mobile": "Measure BVH build time and memory on physical phone.",
+        "integration": "Peer range includes r170. Require snapshot of native hits, memory and build/disposal cost before any local adoption.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Measure acceleration structures per active zone and disposal.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Exact dependency graph review remains a gate.",
+        "overlap": "Current collision grids and targeted ray tests.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Candidate for measured collision or raycast hotspots",
+      "disposition": "future-investigation",
+      "catalogue": "pending",
+      "stage": "evaluation",
+      "integrationStatus": "none",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "pending",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Peer range includes r170. Require snapshot of native hits, memory and build/disposal cost before any local adoption.",
+      "evidence": [
+        "https://github.com/gkjohnson/three-mesh-bvh",
+        "https://github.com/gkjohnson/three-mesh-bvh/tree/37ea8d772c9260e73df9f9731a4935d6b015836d",
+        "https://github.com/gkjohnson/three-mesh-bvh/blob/37ea8d772c9260e73df9f9731a4935d6b015836d/LICENSE",
+        "https://www.npmjs.com/package/three-mesh-bvh/v/0.10.1"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "three-r170",
+      "name": "Three.js r170",
+      "sourceUrl": "https://github.com/mrdoob/three.js",
+      "repositoryUrl": "https://github.com/mrdoob/three.js",
+      "version": "three@0.170.0 / r170 (beab9e845f9e5ae11d648f55b24a0e910b56a85a)",
+      "category": "rendering",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/mrdoob/three.js/blob/beab9e845f9e5ae11d648f55b24a0e910b56a85a/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [
+        "Existing browser WebGL stack"
+      ],
+      "compatibility": {
+        "relevance": "Current native Three.js runtime and examples",
+        "maintenance": "Inspected commit dated 2024-10-31; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Existing game baseline.",
+        "three": "Exact current renderer.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Current vendored r170 remains authoritative. New modules need exact peer and disposal checks.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Exact dependency graph review remains a gate.",
+        "overlap": "Current core.js and asset profile.",
+        "maintainability": "Preserve native ownership; recheck new versions and source scope.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "Existing workflow reuse; incremental saving not timed."
+      },
+      "intendedApplication": "Current native Three.js runtime and examples",
+      "disposition": "adopt-directly",
+      "catalogue": "approved",
+      "stage": "approval",
+      "integrationStatus": "existing-scoped",
+      "verificationStatus": "existing-verified",
+      "securityReviewStatus": "existing-scoped",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Current vendored r170 remains authoritative. New modules need exact peer and disposal checks.",
+      "evidence": [
+        "https://github.com/mrdoob/three.js",
+        "https://github.com/mrdoob/three.js/tree/beab9e845f9e5ae11d648f55b24a0e910b56a85a",
+        "https://github.com/mrdoob/three.js/blob/beab9e845f9e5ae11d648f55b24a0e910b56a85a/LICENSE",
+        "https://threejs.org/docs/",
+        "https://github.com/mrdoob/three.js/tree/r170/examples"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ],
+      "approvalScope": "Existing vendored Three.js r170 only. No upgrades or additional examples approved by this entry."
+    },
+    {
+      "id": "three-vrm",
+      "name": "@pixiv/three-vrm",
+      "sourceUrl": "https://github.com/pixiv/three-vrm",
+      "repositoryUrl": "https://github.com/pixiv/three-vrm",
+      "version": "d381848d37a6342b9e4b0c1dc94a91e0d0b95648",
+      "category": "animation-source",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/pixiv/three-vrm/blob/d381848d37a6342b9e4b0c1dc94a91e0d0b95648/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [
+        "three >= 0.137 peer",
+        "Six @pixiv/three-vrm component packages in 3.7.0"
+      ],
+      "compatibility": {
+        "relevance": "Retargeting prototype candidate for selected humanoid rigs",
+        "maintenance": "Inspected commit dated 2026-12-22; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "ESM package; full loader path requires separate adaptation.",
+        "three": "Peer includes r170; native rigid/hero decoder does not consume VRM metadata.",
+        "mobile": "Require rendered desktop and physical-phone evidence for each new asset.",
+        "integration": "Published peer includes r170; use an offline rig converter study before proposing an additional runtime.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "Validate original item rights, hashes and converted profile before loading.",
+        "transitiveBurden": "Six scoped component packages; target model/texture and animation rights remain separate.",
+        "overlap": "Native registry plus manifest inventory owns this scope.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Retargeting prototype candidate for selected humanoid rigs",
+      "disposition": "future-investigation",
+      "catalogue": "pending",
+      "stage": "evaluation",
+      "integrationStatus": "none",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "pending",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Published peer includes r170; use an offline rig converter study before proposing an additional runtime.",
+      "evidence": [
+        "https://github.com/pixiv/three-vrm",
+        "https://github.com/pixiv/three-vrm/tree/d381848d37a6342b9e4b0c1dc94a91e0d0b95648",
+        "https://github.com/pixiv/three-vrm/blob/d381848d37a6342b9e4b0c1dc94a91e0d0b95648/LICENSE",
+        "https://www.npmjs.com/package/@pixiv/three-vrm/v/3.7.0"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "vrm",
+      "name": "VRM specification",
+      "sourceUrl": "https://vrm.dev/en/",
+      "repositoryUrl": "https://github.com/vrm-c/vrm-specification",
+      "version": "94e82dd346fa6cf0337c4421728640e5252dd38e",
+      "category": "animation-source",
+      "license": "Specification and model-specific terms",
+      "licenseUrl": null,
+      "commercialUse": "unverified",
+      "attribution": "Read the specific item terms before admitting files.",
+      "redistribution": "No redistribution approved; permission unverified.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Humanoid rig metadata and retargeting patterns",
+        "maintenance": "Inspected commit dated 2026-10-02; repository not archived.",
+        "licenseScope": "No reusable license established for this scope.",
+        "browser": "Specification reference; VRM runtime not integrated.",
+        "three": "Format via separately versioned Three adapters.",
+        "mobile": "Require rendered desktop and physical-phone evidence for each new asset.",
+        "integration": "Compare the humanoid bone conventions and require model-specific license metadata. Existing procedural character poses and rigid profile are preserved.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "Validate original item rights, hashes and converted profile before loading.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native registry plus manifest inventory owns this scope.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Humanoid rig metadata and retargeting patterns",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Compare the humanoid bone conventions and require model-specific license metadata. Existing procedural character poses and rigid profile are preserved.",
+      "evidence": [
+        "https://vrm.dev/en/",
+        "https://github.com/vrm-c/vrm-specification/tree/94e82dd346fa6cf0337c4421728640e5252dd38e",
+        "https://vrm.dev/en/licenses/model-license/"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "wave-function-collapse",
+      "name": "WaveFunctionCollapse",
+      "sourceUrl": "https://github.com/mxgmn/WaveFunctionCollapse",
+      "repositoryUrl": "https://github.com/mxgmn/WaveFunctionCollapse",
+      "version": "de7d22e705e816b62b4d613199d0463820fcaef3",
+      "category": "environment-generation",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/mxgmn/WaveFunctionCollapse/blob/de7d22e705e816b62b4d613199d0463820fcaef3/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [
+        "Reference implementation in C#"
+      ],
+      "compatibility": {
+        "relevance": "Constraint-driven settlement block thumbnails and layout studies",
+        "maintenance": "Inspected commit dated 2026-03-22; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Study algorithm; no runtime port approved.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Use adjacency and failure/backtracking techniques offline; bespoke art and traversal checks remain required.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Constraint-driven settlement block thumbnails and layout studies",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Use adjacency and failure/backtracking techniques offline; bespoke art and traversal checks remain required.",
+      "evidence": [
+        "https://github.com/mxgmn/WaveFunctionCollapse",
+        "https://github.com/mxgmn/WaveFunctionCollapse/tree/de7d22e705e816b62b4d613199d0463820fcaef3",
+        "https://github.com/mxgmn/WaveFunctionCollapse/blob/de7d22e705e816b62b4d613199d0463820fcaef3/LICENSE",
+        "https://ojs.aaai.org/index.php/AIIDE/article/view/13002"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "wcag22",
+      "name": "W3C WCAG 2.2",
+      "sourceUrl": "https://www.w3.org/TR/WCAG22/",
+      "repositoryUrl": null,
+      "version": "Website terms checked 2026-12-29",
+      "category": "accessibility",
+      "license": "W3C document license",
+      "licenseUrl": "https://www.w3.org/Consortium/Legal/2015/doc-license",
+      "commercialUse": "conditional",
+      "attribution": "Cite official recommendation.",
+      "redistribution": "No reproduction proposed; W3C document permissions govern copies.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Reference for keyboard paths, focus, contrast and controls",
+        "maintenance": "Website reviewed 2026-12-29; release cadence unverified.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Authoring or test tooling only.",
+        "three": "No game-side Three.js import.",
+        "mobile": "No client shipping cost for authoring tools.",
+        "integration": "Use normative guidance in addition to controls and physical-device verification.",
+        "performance": "Test or authoring performance only; game timing unchanged.",
+        "memory": "Peak memory unmeasured; game process does not load authoring tools.",
+        "security": "Pin the reviewed distribution; run without network and with trusted local files.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Website policy can change; recheck exact terms and retain item hashes.",
+        "documentation": "Creator or institution documentation linked.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Reference for keyboard paths, focus, contrast and controls",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Use normative guidance in addition to controls and physical-device verification.",
+      "evidence": [
+        "https://www.w3.org/TR/WCAG22/",
+        "https://www.w3.org/Consortium/Legal/2015/doc-license"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "wfc-paper",
+      "name": "WaveFunctionCollapse is Constraint Solving in the Wild",
+      "sourceUrl": "https://ojs.aaai.org/index.php/AIIDE/article/view/13002",
+      "repositoryUrl": null,
+      "version": "DOI 10.1609/aiide.v13i2.13002",
+      "category": "environment-generation",
+      "license": "Publisher article terms; cited only",
+      "licenseUrl": null,
+      "commercialUse": "unverified",
+      "attribution": "Read the specific item terms before admitting files.",
+      "redistribution": "No redistribution approved; permission unverified.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Research on constraints and procedural generation failure modes",
+        "maintenance": "Website reviewed 2026-12-29; release cadence unverified.",
+        "licenseScope": "No reusable license established for this scope.",
+        "browser": "Reference only; no browser runtime dependency approved.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Study formulation and failure modes for original offline tools. No article text, code or examples incorporated.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Website policy can change; recheck exact terms and retain item hashes.",
+        "documentation": "Creator or institution documentation linked.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Research on constraints and procedural generation failure modes",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Study formulation and failure modes for original offline tools. No article text, code or examples incorporated.",
+      "evidence": [
+        "https://ojs.aaai.org/index.php/AIIDE/article/view/13002"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "xstate",
+      "name": "XState",
+      "sourceUrl": "https://github.com/statelyai/xstate",
+      "repositoryUrl": "https://github.com/statelyai/xstate",
+      "version": "724ffd0f434ad654a6c7c8e5c67fad880630e1c1",
+      "category": "quest-graph",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/statelyai/xstate/blob/724ffd0f434ad654a6c7c8e5c67fad880630e1c1/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Guarded transitions and validated state-machine patterns",
+        "maintenance": "Inspected commit dated 2026-12-29; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Browser packages available; runtime would be an additional dependency.",
+        "three": "Renderer-independent package.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Keep campaign and expansion graphs explicit in native contracts. Evaluate a dev-only visualizer if multi-act authoring becomes a bottleneck.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Exact dependency graph review remains a gate.",
+        "overlap": "Native systems remain first choice for current expansion foundations.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Guarded transitions and validated state-machine patterns",
+      "disposition": "future-investigation",
+      "catalogue": "pending",
+      "stage": "evaluation",
+      "integrationStatus": "none",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "pending",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Keep campaign and expansion graphs explicit in native contracts. Evaluate a dev-only visualizer if multi-act authoring becomes a bottleneck.",
+      "evidence": [
+        "https://github.com/statelyai/xstate",
+        "https://github.com/statelyai/xstate/tree/724ffd0f434ad654a6c7c8e5c67fad880630e1c1",
+        "https://github.com/statelyai/xstate/blob/724ffd0f434ad654a6c7c8e5c67fad880630e1c1/LICENSE"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "yarn-spinner",
+      "name": "Yarn Spinner",
+      "sourceUrl": "https://github.com/YarnSpinnerTool/YarnSpinner",
+      "repositoryUrl": "https://github.com/YarnSpinnerTool/YarnSpinner",
+      "version": "be40c83ca03812590194fde354d216a44311c0c9",
+      "category": "narrative",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/YarnSpinnerTool/YarnSpinner/blob/be40c83ca03812590194fde354d216a44311c0c9/LICENSE.md",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [
+        "C#/.NET compiler and runtime"
+      ],
+      "compatibility": {
+        "relevance": "Authoring jumps, typed variables and dialogue choices",
+        "maintenance": "Inspected commit dated 2026-12-23; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "No verified official browser route in this pass.",
+        "three": "No Three.js integration evaluated.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Study dialogue-node and presentation separation. Upstream is a .NET library; do not add a second dialogue engine.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native dialogue arrays and campaign checkpoints.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Authoring jumps, typed variables and dialogue choices",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Study dialogue-node and presentation separation. Upstream is a .NET library; do not add a second dialogue engine.",
+      "evidence": [
+        "https://github.com/YarnSpinnerTool/YarnSpinner",
+        "https://github.com/YarnSpinnerTool/YarnSpinner/tree/be40c83ca03812590194fde354d216a44311c0c9",
+        "https://github.com/YarnSpinnerTool/YarnSpinner/blob/be40c83ca03812590194fde354d216a44311c0c9/LICENSE.md"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    },
+    {
+      "id": "yuka",
+      "name": "Yuka",
+      "sourceUrl": "https://github.com/Mugen87/yuka",
+      "repositoryUrl": "https://github.com/Mugen87/yuka",
+      "version": "10591304811222d6856020d5de129b39ef43b58d",
+      "category": "npc-simulation",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/Mugen87/yuka/blob/10591304811222d6856020d5de129b39ef43b58d/LICENSE",
+      "commercialUse": "permitted",
+      "attribution": "Preserve copyright and MIT notice.",
+      "redistribution": "Reproduce the license in copies or substantial portions.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "Utility scoring, steering and finite state machine patterns",
+        "maintenance": "Inspected commit dated 2023-01-16; repository not archived.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "ES modules available.",
+        "three": "Math primitives need a Three adapter.",
+        "mobile": "No physical mobile compatibility measured.",
+        "integration": "Keep native NPC navigation/crowds. Upstream commit recency and mobile NPC-count measurements would need review for a real adapter.",
+        "performance": "No Veyra-equivalent runtime measurement.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "No foreign runtime imported; audit exact code before reconsidering.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native NPC schedules, proximity and crowd budget.",
+        "maintainability": "Keep references separate and recheck license if scope changes.",
+        "versionStability": "Commit or release below is reproducible; updates require a new review.",
+        "documentation": "Pinned upstream source and license references recorded.",
+        "timeSaved": "No estimate until a scoped benchmark or art slice exists."
+      },
+      "intendedApplication": "Utility scoring, steering and finite state machine patterns",
+      "disposition": "architectural-reference",
+      "catalogue": "reference",
+      "stage": "integration-decision",
+      "integrationStatus": "reference-only",
+      "verificationStatus": "source-reviewed",
+      "securityReviewStatus": "reference-only",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Keep native NPC navigation/crowds. Upstream commit recency and mobile NPC-count measurements would need review for a real adapter.",
+      "evidence": [
+        "https://github.com/Mugen87/yuka",
+        "https://github.com/Mugen87/yuka/tree/10591304811222d6856020d5de129b39ef43b58d",
+        "https://github.com/Mugen87/yuka/blob/10591304811222d6856020d5de129b39ef43b58d/LICENSE"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        }
+      ]
+    }
+  ],
+  "assetOrigins": [
+    {
+      "assetId": "external-kaykit-cargo-a",
+      "resourceId": "kaykit",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0/6dfbcac9927d06283752c4defd4882cfe0d29666/addons/kaykit_space_base_bits/Assets/LICENSE.txt",
+      "credit": "Kay Lousberg / KayKit",
+      "scope": "Existing isolated workbench; native placement pending."
+    },
+    {
+      "assetId": "external-kaykit-solarpanel",
+      "resourceId": "kaykit",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0/6dfbcac9927d06283752c4defd4882cfe0d29666/addons/kaykit_space_base_bits/Assets/LICENSE.txt",
+      "credit": "Kay Lousberg / KayKit",
+      "scope": "Existing isolated workbench; native placement pending."
+    },
+    {
+      "assetId": "relay-brushed-panels",
+      "resourceId": "ambientcg",
+      "kind": "source-archive",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://docs.ambientcg.com/license/",
+      "credit": "Lennart Demes / ambientCG",
+      "scope": "Existing bridge showroom texture; current scope only."
+    },
+    {
+      "assetId": "kharuun-packed-sand",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Rob Tuytel / Poly Haven",
+      "scope": "Existing Kharuun texture; current scope only."
+    },
+    {
+      "assetId": "valech-hero",
+      "resourceId": "makehuman",
+      "kind": "mixed-legacy",
+      "assetLicense": "Apache-2.0",
+      "licenseUrl": "https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md",
+      "credit": "Veyra Burning contributors; MakeHuman body and rig",
+      "scope": "Existing native Valech model; Apache-2.0 original design, CC0-1.0 source base.",
+      "evidenceGap": "Native manifest pins the upstream commit and the final asset digest. Individual historical MakeHuman input digests are not present."
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # Living Galaxy overhaul: handoff
 
+Historical workstream evidence follows. Current source implements `js/convergence.js` and `js/companions.js`. The 2026-12-29 owner directive adds a dormant [shared expansion and regional event contract](GALACTIC_EXPANSIONS.md#activation-sequence-and-planetary-factory). Future event work reuses local routines, commerce and scene lifecycles.
+
 Owner directive, 28 December 2026: make the game feel like one living galaxy. This file is the only status record for that work; it does not repeat other documents. Only Dot merges.
 
 **Branch** `claude/vigilant-bohr-kosb31`, cut from main `eaf475e`.

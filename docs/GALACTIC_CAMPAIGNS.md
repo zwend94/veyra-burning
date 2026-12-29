@@ -2,7 +2,7 @@
 
 # Galactic campaign architecture and implementation briefs
 
-The 2026-12-29 owner directive authorizes dormant conversion of every major existing storyline, with all compatible content preserved. This document retains the five-world brief and consequence design. See the [expansion architecture](GALACTIC_EXPANSIONS.md) for the new catalogue and release model.
+The 2026-12-29 owner directive authorizes dormant conversion of every major existing storyline, with all compatible content preserved. The [conversion ledger](MISSION_CONVERSION_LEDGER.md) owns the machine-readable and human-readable preservation decisions. This document retains the five-world brief and consequence design. See the [expansion architecture](GALACTIC_EXPANSIONS.md) for the new catalogue and release model.
 
 **Current snapshot pointer:** #94 and #91 have merged since the independent audit table below. Their changes add Chandra civic/orbital content, optional decisions and local-to-local callbacks while preserving independent campaigns. Milestones 8 and 9 have merged implementation checkpoints (#103 and #104), with natural gameplay and unfamiliar-player acceptance remaining. The Convergence later shipped as the first offered major campaign, as described above. See [current handoff](../HANDOFF.md#current-release-and-active-work-2026-12-27).
 
