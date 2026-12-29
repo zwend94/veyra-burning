@@ -1,0 +1,87 @@
+name: Purple objective marker rendered occlusion (review only)
+on:
+  push:
+    branches: [diagnostic/purple-objective-occlusion-20261229]
+permissions:
+  contents: read
+jobs:
+  marker-overlap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 1594220fb9a63dd18a26812ae218a207663d58a2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore browser
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Exact existing HUD rendering of coincident objective symbols
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "1594220fb9a63dd18a26812ae218a207663d58a2"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          cat > tests/purple-marker-review-only.cjs <<'EOF'
+          // Diagnostic injection of coincident projected markers through the real ui.hud().
+          // Pointer events are enabled on icon elements only to inspect the actual paint/hit
+          // order; geometry, colours, transforms and stacking styles are unchanged.
+          const phone = process.argv[2] === 'phone';
+          require('./lib.cjs').run(async p => {
+            const cases = await p.evaluate(phone => {
+              const results = [];
+              for (const [kind, importance] of [['job','objective'], ['way','waypoint'], ['place',undefined], ['enemy',undefined]]) {
+                const x = innerWidth/2, y = innerHeight/2;
+                const markers = [
+                  {x,y,on:true,label:'Purple active objective',kind:'story',importance:'objective',dist:200},
+                  {x,y,on:true,label:kind === 'enemy' ? '' : 'Coincident '+kind,kind,importance,dist:300},
+                ];
+                VB.ui.hud({mode:'foot',touch:phone,health:100,healthMax:100,markers,reticle:{on:false},objective:{title:'Mission',text:'Follow the objective'}});
+                const es = [...document.querySelectorAll('.flight-markers .mk:not([hidden]) .ic')];
+                for(const e of es)e.style.pointerEvents='auto';
+                const rects = es.map(e => {const r=e.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height,kind:e.parentElement.className,background:getComputedStyle(e).backgroundColor,z:getComputedStyle(e.parentElement).zIndex};});
+                const r = rects[0], hit = document.elementsFromPoint(r.x+r.w/2,r.y+r.h/2).filter(e=>es.includes(e)).map(e=>e.parentElement.className);
+                const visibleLabels=[...document.querySelectorAll('.flight-markers .mk:not([hidden]) span:not([hidden]) b')].map(e=>e.textContent);
+                results.push({kind,rects,hit,visibleLabels,occluded:hit.length>1&&!hit[0].includes('k-story')});
+                for(const e of es)e.style.removeProperty('pointer-events');
+              }
+              return results;
+            },phone);
+            console.log(JSON.stringify(cases,null,2));
+            p.ok(cases.every(c=>c.rects.length===2&&c.hit.length===2),'all coincident symbols overlap at their actual rendered centre; identity retained');
+            p.ok(cases.some(c=>c.occluded),'reproduced at least one lower-priority marker painted on top of the active story symbol (baseline failure signature)');
+            await p.screenshot({path:`tests/shots/purple-marker-${phone?'phone':'desktop'}.png`});
+          },phone?{w:390,h:844,touch:true,tap:true}:{w:960,h:540}).catch(e=>{console.error(e);process.exit(1)});
+          EOF
+          rc=0
+          node tests/purple-marker-review-only.cjs desktop 2>&1 | tee ci-results/desktop.log || rc=$?
+          rc2=0
+          node tests/purple-marker-review-only.cjs phone 2>&1 | tee ci-results/phone.log || rc2=$?
+          git diff --exit-code -- js css || rc=1
+          printf 'desktop=%s phone=%s\n' "$rc" "$rc2" > ci-results/verdict.txt
+          test "$rc" = 0 && test "$rc2" = 0
+      - name: Keep diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: purple-marker-overlap-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/purple-marker-*.png
+          retention-days: 7
