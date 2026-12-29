@@ -854,3 +854,7 @@ On base `9396d5bd`, native `tests/local-work.mjs` passes through actual authored
 ## PT002 explicit objective tracker preference
 
 Scoped PR #381 corrects auto-collapse overriding explicit user choices. Existing desktop preview still expires after 6.5 s until an explicit choice; explicit expand/hide sticks for HUD lifetime through new instruction, counter, absence and return. Touch remains single expanded card. Exact native objective-tracker, syntax, flight-hud, hud-markers, readability passed in worker checkpoint `5ab9704`; no changed mission/state/save authority. Chromium executable was unavailable, ordinary browser/physical evidence not claimed. Mandatory gate on the final source required.
+
+## New Hope relief decision persistence — 2026-12-29
+
+Act III rescue follow-up from merged #386: native `tests/convergence.mjs` negative control against original runtime failed the immediate donation-save assertion (0 writes versus 1). Fixed runtime stores optional `reliefGift` in the existing Convergence record, saves the single medkit debit/+3 mercy before the acknowledgement, resumes the recorded berth/hold answer, and rejects stale choice/gift/final callbacks across immediate Format 2 reload. Actual callback tests cover both rescue answers, donation or no donation, and empty pack; existing 7 checkpoints, 700 credits/180 XP, one Captain relationship effect and no premature reward/progression. Native Convergence, campaign persistence and onboarding rerun; no new ordinary-browser or physical evidence.

@@ -4,7 +4,11 @@
 
 ## Convergence refugee-aid checkpoint — 2026-12-29
 
-`feature/convergence-refugee-aid`: clearer natural Act I/II relief stakes and guidance; fixes immediate save/reload reopening the already-recorded Ashwater choice with inconsistent relationship consequences. Native Convergence (3,072 combinations), campaign persistence and onboarding pass; negative control reproduces the defect. Existing IDs, five endings, rewards and unlocked local campaigns remain unchanged. Exact hosted checks and ordinary browser/physical play remain pending. See [Convergence](docs/CONVERGENCE.md#status-and-evidence) and [QA](QA_REPORT.md).
+Merged #386 at `50bb4313`: clearer natural Act I/II relief stakes and guidance; fixes immediate save/reload reopening the already-recorded Ashwater choice with inconsistent relationship consequences. Native Convergence (3,072 combinations), campaign persistence and onboarding pass; negative control reproduces the defect. Existing IDs, five endings, rewards and unlocked local campaigns remain unchanged. Original exact-head validation 52637955998 succeeded; new ordinary browser/physical play remains pending. See [Convergence](docs/CONVERGENCE.md#status-and-evidence) and [QA](QA_REPORT.md).
+
+## New Hope relief persistence checkpoint — 2026-12-29
+
+`feature/convergence-relief-persistence`: actual native callback negative control reproduced the missing immediate donation save. The one optional medkit/+3 mercy now saves atomically with its receipt; a recorded rescue answer resumes rather than reopening the choice. Both rescue outcomes, with/without donation and empty pack, pass Format 2 restore and stale callback tests. No new job, reward, lock, or external architecture; hosted and ordinary-browser/device verification pending. [Evidence](docs/CONVERGENCE.md#new-hope-relief-persistence--2026-12-29).
 
 ## Historical asset pipeline and world streaming checkpoint (superseded by release above)
 

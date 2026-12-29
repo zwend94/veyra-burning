@@ -282,14 +282,33 @@ export function createConvergence(H) {
         return [...b.ships('scrapper', 'pirate', C.salvors(k), off(at, 420, 90, -380), { spread: 130, skill: .3, name: 'Salvor' }), ...b.ships('halberd', 'pirate', 1, off(at, 760, 160, -700), { spread: 20, skill: .25, name: 'Salvor gunship' })];
       } }),
     ask('Answer Captain Lore', next => {
+      const flags = G.flags, [who, text, list] = T.MARGIN.choice;
+      const recorded = () => list.find(([v]) => picks().rescue === v);
+      const current = () => flags === G.flags;
+      let finished = false;
+      const response = pages => speak(pages, () => {
+        if (!current() || finished) return;
+        finished = true; next();
+      });
       const menu = () => {
-        const [who, text, list] = T.MARGIN.choice, spare = R.itemCount('medkit') > 0 && !gifted;
+        if (!current() || finished) return;
+        const prior = recorded();
+        if (prior) return response(prior[3]);
+        const spare = R.itemCount('medkit') > 0 && !C.readConvergence(flags).reliefGift;
         choose(who, 'Your answer stays with this campaign', text, [
-          ...list.map(([v, t, n, pages]) => ({ t, note: n, f: later(() => { settle('rescue', v); save(); speak(pages, next); }) })),
-          ...(spare ? [{ t: T.MARGIN.medkit, note: `You have ${R.itemCount('medkit')}`, f: later(() => { if (R.takeItem('medkit')) { gifted = true; R.lean(3, 'mercy'); } speak([T.MARGIN.gift], menu); }) }] : []),
+          ...list.map(([v, t, n, pages]) => ({ t, note: n, f: later(() => {
+            if (!current() || recorded() || !settle('rescue', v)) return;
+            save(); response(pages);
+          }) })),
+          ...(spare ? [{ t: T.MARGIN.medkit, note: `You have ${R.itemCount('medkit')}`, f: later(() => {
+            if (!current() || recorded() || C.readConvergence(flags).reliefGift || !R.takeItem('medkit')) return;
+            C.recordReliefGift(flags); R.lean(3, 'mercy'); save();
+            speak([T.MARGIN.gift], menu);
+          }) }] : []),
           { t: 'Give me a moment', f: later() }]);
       };
-      let gifted = false; speak(T.MARGIN.after, menu);
+      const prior = recorded();
+      if (prior) response(prior[3]); else speak(T.MARGIN.after, menu);
     }, () => way('habes-orbit', HIDE(), 'New Hope')),
   ];
 
