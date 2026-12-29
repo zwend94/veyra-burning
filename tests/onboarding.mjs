@@ -44,6 +44,12 @@ fresh(); C.coachDid('talk'); t = run(base({ step: 1, near: 'talk', walked: 7, tu
 ok(t?.id !== 'talk', 'a player who has already talked is not told how to');
 fresh(); Object.assign(G.flags, { tips: { move: 'done', look: 'done' } }); t = run(base({ near: 'talk', walked: 7, turned: 2 }), 3);
 ok(t?.id === 'talk' && t.keys[0][0] === 'E', 'standing by someone shows the talk key');
+fresh(); G.flags.tips = {move:'done',look:'done'};
+run(base({walked:7,turned:2}),3);
+for(let i=0;i<2;i++) { run(base({near:'talk',walked:7,turned:2}),.2); run(base({walked:7,turned:2}),2); }
+ok((G.flags.tips.talk||0)===0,'two transient interaction prompts do not exhaust the contextual Talk reminder');
+t=run(base({near:'talk',walked:7,turned:2}),3);
+ok(t?.id==='talk'&&G.flags.tips.talk===1,'standing at the NPC shows the readable contextual Talk tip');
 C.coachDid('talk'); t = run(base({ near: 'talk', walked: 7, turned: 2 }), .5); ok(t?.id !== 'talk' && G.flags.tips.talk === 'done', 'talking puts it away');
 t = run(base({ near: 'board', walked: 7, turned: 2, step: 1 }), 3); ok(t?.id === 'board' && /Call/.test(t.keys[1][1]), 'beside the ship: board it, or call it');
 t = run(base({ near: null, flying: true, foot: false, walked: 7, turned: 2, step: 2 }), .5); ok(G.flags.tips.board === 'done', 'boarding puts the boarding tip away');
