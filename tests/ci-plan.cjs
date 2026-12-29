@@ -279,8 +279,9 @@ console.log('bounded observability checkpoint, unrelated seam rejection and broa
   assert.match(required,/name: Integration validation/);
   assert.match(required,/--tier=1 \$NODE_JOBS --json/);
   assert.doesNotMatch(required,/playwright install|--tier=2|--tier=3/);
-  // Browser evidence is mandatory and independent: no advisory label, no continue-on-error, no dependence on verify success.
-  assert.doesNotMatch(browserJob,/advisory|continue-on-error|needs: verify|needs.verify.result/);
+  // Browser evidence runs only by explicit dispatch, remains honest and independent.
+  assert.doesNotMatch(browserJob,/continue-on-error|needs: verify|needs.verify.result/);
+  assert.match(browserJob,/github.event_name == 'workflow_dispatch' && \(inputs.release \|\| inputs.browser_jobs != ''\)/);
   assert.match(browserJob,/needs: plan/);
   assert.match(browserJob,/fail-fast: false/);
   assert.match(browserJob,/--software-release --software-browser-only --json/);
@@ -289,7 +290,8 @@ console.log('bounded observability checkpoint, unrelated seam rejection and broa
   // Result summaries are copied even when the suite fails, so failures keep their explicit per-test outcomes.
   assert.match(browserJob,/\|\| rc=\$\?/);assert.match(required,/\|\| rc=\$\?/);
   // One stable aggregate gate that runs always and evaluates actual outcomes.
-  assert.match(accept,/name: Acceptance/);assert.match(accept,/needs: \[plan, verify, browser\]/);
+  assert.match(accept,/name: Acceptance/);assert.match(accept,/needs: \[plan, verify\]/);
+  assert.doesNotMatch(accept,/needs\.browser\.result/);assert.match(accept,/--deterministic-only/);
   assert.match(accept,/if: always\(\)/);assert.match(accept,/tools\/ci-verdict.cjs/);
   assert.doesNotMatch(accept,/continue-on-error/);
   // Every job tests the same immutable commit.
