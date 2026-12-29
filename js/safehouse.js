@@ -13,6 +13,7 @@ import { OUTFITS } from './catalog.js';
 import { $, button, openSheet } from './sheet.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
+import { surfaceFor } from './universe.js';
 
 const STASH = 160, MAX_STASH_COUNT = 0x7fffffff, TABS = { room: 'Room', stash: 'Stash', wardrobe: 'Wardrobe', trophies: 'Trophies', travel: 'Travel' };
 const STASH_FILTERS = { all: 'All', gear: 'Equipment', use: 'Supplies', part: 'Parts', valuable: 'Valuables', quest: 'Mission items' };
@@ -62,6 +63,17 @@ const stackable = d => !!d && B.PACKED.includes(d.kind) && d.kind !== 'quest';
 // save/load; the bound matches the packed-inventory integer transfer API.
 const put = (bag, id, n) => { const e = bag.find(q => q.id === id); if (e) e.n = Math.min(MAX_STASH_COUNT, e.n + n); else bag.push({ id, n }); };
 export const owned = id => homes().own.includes(id);
+// A read-only portfolio of the existing saved ownership registry. Display
+// labels come from the registered world, not a second ownership authority.
+export function ownedResidenceDirectory() {
+  const own = homes().own;
+  return ALL_HOMES.filter(h => own.includes(h.id)).map(h => {
+    const zone = h.zone || 'city', place = doors.find(d => d.id === h.id)?.pl?.name;
+    const world = zone === 'space' ? 'Zenith Exchange · Veyra orbit' : surfaceFor(zone)?.name || (zone === 'city' ? 'Veyra' : zone.charAt(0).toUpperCase() + zone.slice(1));
+    return { id: h.id, name: h.name, zone, world, place: place || null, price: h.price };
+  }).sort((a, b) => a.world.localeCompare(b.world) || a.name.localeCompare(b.name));
+}
+
 export const stashUsed = () => homes().gear.length + homes().bag.length;
 export function stashFits(id) {
   const d = B.def(id), h = homes();
@@ -193,6 +205,16 @@ export function openHouse(q, tab = 'room') {
       button(acts, 'Sleep until morning', 'btn', 'morning', () => sleep(.8, 'Morning. The city did not wait for you, but it saved you some noise.'));
       button(acts, 'Sleep until evening', 'btn', 'evening', () => sleep(.27, 'Evening. All the signs are awake.'));
       $('p', 'note', body, 'Sleeping restores health, focus and pulse charges, and saves the game.');
+      const portfolio = ownedResidenceDirectory();
+      $('h3', '', body, `Your residences (${portfolio.length})`);
+      $('p', 'note', body, 'All your owned homes share the same stash. This directory is a record, not transport.');
+      const list = $('div', 'list', body);
+      for (const home of portfolio) {
+        const here = home.id === q.id;
+        const c = card(list, home.name, home.world, [here ? 'Current residence' : 'Owned', home.place && home.place !== home.world ? home.place : null, `Purchase price ${home.price} cr`].filter(Boolean).join(' · '));
+        if (here) c.classList.add('on');
+      }
+
     },
     stash() {
       const s = R.rpgState(), on = Object.values(s.equipped);
@@ -262,7 +284,16 @@ export function openHouse(q, tab = 'room') {
     travel() {
       $('h3', '', side, 'Back doors'); $('p', 'note', side, 'Every landlady knows a driver who asks nothing. Between your own rooms the ride is free. Your ship stays where it is: call it when you arrive.');
       const list = $('div', 'list', body);
-      for (const k of doors.filter(k=>k.pl.zone===q.pl.zone)) { const own = owned(k.id), c = card(list, k.name, own ? '' : `${k.price} cr`, own ? k.pl.name : `For sale in ${k.pl.name}`), b = button(c, k === q ? 'You are here' : own ? 'Go there' : 'Not yours yet', 'btn small', 'go-' + k.id, () => { sh.close(); goto(k); }); b.disabled = k === q || !own; }
+      for (const k of doors.filter(k=>k.pl.zone===q.pl.zone)) {
+        // Physical interior furniture produces a fresh room descriptor; compare
+        // stable residence IDs, never object identity.
+        const here = k.id === q.id, own = owned(k.id), c = card(list, k.name, own ? '' : `${k.price} cr`, own ? k.pl.name : `For sale in ${k.pl.name}`);
+        const b = button(c, here ? 'You are here' : own ? 'Go there' : 'Not yours yet', 'btn small', 'go-' + k.id, () => {
+          if (here || !owned(k.id) || k.pl.zone !== q.pl.zone) return;
+          sh.close(); goto(k);
+        });
+        b.disabled = here || !own;
+      }
     },
   };
   const draw = () => { const t = [side.scrollTop, body.scrollTop], active = document.activeElement?.dataset?.k; main.classList.toggle('residence-stash',sh.tab==='stash'); side.textContent = ''; sh.sub.textContent = `${q.pl.name}. ${G.credits} cr`; sh.redraw(body, () => pages[sh.tab]()); side.scrollTop = t[0]; body.scrollTop = t[1]; if (active) (sh.find(active)?.disabled ? sh.find('tab-' + sh.tab) : sh.find(active) || sh.find('tab-' + sh.tab))?.focus({preventScroll:true}); };

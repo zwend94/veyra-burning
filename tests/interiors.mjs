@@ -204,4 +204,30 @@ ok(G.ents.filter(e => e.fort).every(e => e.group.visible), 'figures that arrive 
 ok(Life.cleared(g) && G.credits === c0 + 500 && L.taken('ward', 2), 'wiping it clears the garrison for good and takes the Ward barracks post');
 me.pos.set(0, 0, 0); I.updateInteriors(.1); ok(!I.indoors() && !Life.fortState() && probe.visible, 'leaving: back outside, the street drawn again, the garrison forgets the visit');
 me.pos.set(g.spots.spawn.x, g.y + 1.1, g.spots.spawn.z); I.updateInteriors(.1); ok(Life.fortState().foes === 0, 'a cleared garrison stays quiet');
+// Exercise the physical home's actual furniture callback and the resulting
+// native sheet. houseOf() deliberately makes a fresh room descriptor, which
+// used to enable the current home's own back-door destination.
+{
+  const {P,initPlayer}=await import(new URL('js/player.js',root));
+  const {THREE}=await import(new URL('js/core.js',root));
+  initPlayer(new THREE.PerspectiveCamera(),new THREE.Scene());
+  G.flags.homes={own:['halden','sump','zenith'],gear:[],bag:[],coat:'rust'};
+  G.mode='foot';G.zone='city';G.heat=0;P.alive=true;
+  const rm=byId.home_halden, use=rm.uses.find(u=>u.label==='Look at the map of back doors');
+  me.pos.copy(use.pos);P.pos.copy(use.pos);P.body.p.copy(use.pos);
+  let saves=0;G.api.refresh=()=>{};G.api.save=()=>{saves++;};
+  const handle=G.handles.find(k=>k.pos===use.pos&&k.zone==='city');
+  ok(!!handle,'the actual home map table has an ordinary interaction handle');
+  handle.f();
+  const button=k=>doc.uiRoot.querySelectorAll('[data-k]').find(b=>b.dataset.k===k), text=()=>doc.uiRoot.textContent;
+  const here=button('go-halden');
+  ok(here?.disabled&&here?.textContent==='You are here','physical home map identifies current residence by ID');
+  ok(button('go-sump')?.disabled===false&&button('go-glass')?.disabled===true&&!button('go-zenith'),'other owned city home remains usable, unowned and orbital travel remain unavailable');
+  const same=P.pos.toArray().join(','), wallet=G.credits;here.onclick();
+  ok(G.frozen&&P.pos.toArray().join(',')===same&&G.credits===wallet&&saves===0,'even a stale/direct current-home callback cannot move or charge the player');
+  button('tab-room').click();
+  ok(text().includes('Your residences (3)')&&text().includes('Room over the Bakery')&&text().includes('Boiler Loft')&&text().includes('Zenith Crown Suite')&&text().includes('Current residence')&&text().includes('Veyra orbit')&&!text().includes('Mirror Garret'),'actual room directory displays owned names, world and current home only');
+  button('close').click();
+  ok(!G.frozen&&G.credits===wallet&&saves===1,'closing the residence sheet restores controls and keeps the original save behavior');
+}
 console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);
