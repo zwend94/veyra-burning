@@ -1,8 +1,8 @@
 # Current verified takeover handoff — 2026-12-29
 
-## Asset pipeline and world streaming — active draft
+## Asset pipeline and world streaming — handoff to Dot
 
-Codex owns `feature/asset-world-pipeline`, branched from main immediately after #378. Scope covers the asset registry/compiler/runtime, graphics-tier selection and one base-world plus one default-off world-package fixture. Shared-file edits are serialized under the lead. The draft reserves this scope for review and handoff. Integration and deployment require a separate owner decision.
+Draft [PR #379](https://github.com/zwend94/veyra-burning/pull/379) on `feature/asset-world-pipeline` holds the stopped Codex checkpoint. Six original tier variants, the bounded glTF 2.0 intake, lazy Habes surface and default-off expansion fixture are preserved. Native asset and Habes tests and the desktop SwiftShader Habes route passed in scope. The orbital placement test reported 18,804 bytes held at unload, and the matched shuttle attempt rendered Low at every request. Dot takes over investigation from the [asset architecture handoff](docs/HANDOFF_ASSET_ARCHITECTURE.md). Keep the draft open. No merge or deployment was performed.
 
 ## Stillblade customization and shared workshop service — 2026-12-29
 

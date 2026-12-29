@@ -18,6 +18,8 @@ Every file under `assets/` has a row below. A file without one is not used or re
 
 ## Assets
 
+The Relief Shuttle Medium/High/Ultra, Kharuun dwelling Ultra, table set Ultra and dockhand Ultra use original Veyra Burning geometry and original generated shuttle plating. The exact source, hashes and per-tier usage are recorded in the manifest. License Apache-2.0. [Production builder](../tools/build-asset-production.mjs) · [Tier registry](../tools/registry/production-tiers.mjs) · [Vendor decoder notices](../js/vendor/three/asset-loader-licenses/)
+
 | File | Title | Author | Licence | Source page | Added |
 |---|---|---|---|---|---|
 | `characters/valech-civilian.glb` | Valech civilian command prototype | Veyra Burning contributors | Apache-2.0 | [Reproducible original geometry](../tools/build-asset-library.mjs) | 2026-12-27 |

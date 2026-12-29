@@ -1,3 +1,7 @@
+## Asset architecture draft #379 — usage checkpoint
+
+Native asset-library, service worker, Habes, Habes Court and expansion lifecycle checks passed locally in scope. The desktop Chromium SwiftShader Habes chart-to-surface route and Regent audience passed. The orbital placement test failed at unload with 18,804 bytes held. The shuttle visual fixture requested four tiers but rendered the Low 352-triangle model each time, with no KTX2 binding observed. Its 63 scene draws, 72,860 scene triangles and 207.55–218.43 MiB JS heap describe those Low-geometry samples. Raw results distinguish file bytes, renderer draws/triangles, JS heap/CDP backing, CPU submission and GPU allocation estimates. There is no physical-device or rendered Ultra pass. Required candidate CI and all open checks are tracked on the draft. [Handoff with exact commands and evidence](docs/HANDOFF_ASSET_ARCHITECTURE.md)
+
 ## Pier, Habes resource ownership, and Kharuun tier references
 
 The full Low phone-profile run records Pier at 215 draws against the existing iOS-profile ceiling of 210 on both `fb33e20` and `33aa29b` using Chromium/SwiftShader. The existing Pier attribution groups 149 colour and 26 shadow draws under scene meshes. Reproduce it with `VB_BUDGET_PROFILE=pier node tests/budget.cjs phone`. Pier remains an open city-batch regression and the full phone check reports failure. Physical iOS acceptance remains open.
