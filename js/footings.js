@@ -153,10 +153,21 @@ function build(B) {
   for (const [cx, cz] of [[100, -96], [100, 96], [-100, 90]]) for (let x = -28; x <= 28; x += 9) for (let z = -24; z <= 24; z += 8) B.node(cx + x, cz + z);
 }
 
-let place = null, highWater = null, golfKiosk = null; const golfCam=V3();
-export const suspendFootGolf=()=>golfKiosk?.suspend();
+// Reclaimed public dining furniture beside the existing food and golf
+// services. Surveyed local positions; actual leases/collision use world metres.
+// The open front and component-sized low boxes preserve the square's walks.
+const seatingBoxes=Object.freeze([
+ [-2,0,-1.61,-1.08,1.35,.61], [1.08,0,-1.61,2,1.35,.61],
+ [-2,0,-1.61,2,1,-1.25], [-.815,0,-1.245,.815,.84,.405]
+]);
+export const FOOTINGS_SEATING=Object.freeze([[31.5,27],[31,32]].map(at=>Object.freeze({
+ id:'zenith-dining-booth',at,turn:3,range:30,boxes:seatingBoxes
+})));
+let place = null, highWater = null, golfKiosk = null, publicSeating = null; const golfCam=V3();
+export const suspendFootGolf=()=>{golfKiosk?.suspend();publicSeating?.suspend();};
+
 const cutSupply = () => G.flags.ug?.ch === 12 && G.flags.ug.ending === 'floor';
-export function buildFootings() {
+export function buildFootings({seatingAcquire,seatingManifest}={}) {
   const B = builder(FOOTINGS); build(B); const pl = B.done(), X = pl.x, Z = pl.z; pl.floor = true; pl.noTaxi = true; pl.home = 'sump'; roots.city.add(pl.group);
   addProvider('city', (x, z, r, o) => { if (Math.abs(x - X) < r + 170 && Math.abs(z - Z) < r + 170) for (const k of pl.boxes) if (k.x1 > x - r && k.x0 < x + r && k.z1 > z - r && k.z0 < z + r) o.push(k); });
   // A single bounded flooded strip marks the Bell's aftermath; it does
@@ -167,6 +178,9 @@ export function buildFootings() {
   golfKiosk=placeAssets({parent:pl.group,zone:'city',rows:[{id:'holo-table',at:[0,0],y:.25,solid:false,range:45}]});
   // placeAssets' distances use world coordinates; its parent is local.
   golfKiosk.group.position.set(26,0,39);
+  publicSeating?.dispose();
+  publicSeating=placeAssets({parent:roots.city,zone:'city',rows:FOOTINGS_SEATING.map(q=>({...q,at:[X+q.at[0],Z+q.at[1]],y:pl.y})),acquire:seatingAcquire,manifest:seatingManifest});
+  publicSeating.group.name='Footings public dining seating';
   return (place = pl);
 }
 
@@ -224,6 +238,7 @@ const hidden = new Set(), boards = [];
 export function updateFootings(cam, dt) {
   if (!place) return;
   golfKiosk?.update(dt,golfCam.set(cam.x-place.x-26,cam.y-place.y,cam.z-place.z-39));
+  publicSeating?.update(dt,cam);
   highWater.visible = G.flags.ug?.ch === 12 && G.flags.ug.ending === 'bell';
   for (const b of boards) b.visible = b.position.distanceTo(cam) < 300;
   place.group.visible = cam.y < -640 && Math.hypot(cam.x - place.x, cam.z - place.z) < 600;
