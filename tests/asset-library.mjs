@@ -322,3 +322,33 @@ assert.ok(mat);let releasedFinish=0;mat.addEventListener('dispose',()=>releasedF
 pair[0].release();assert.equal(releasedFinish,0);
 pair[1].release();assert.equal(releasedFinish,1);
 console.log('ok   named native asset finishes: opt-in, same geometry/draws, shared material and final lease disposal');
+
+// Authored quality variants are genuine geometry choices, not a renderer
+// setting alias. Every variant uses the exact canonical envelope, original
+// node transforms/animation tracks and material submission count.
+{
+ const {ASSET_QUALITY,qualityAssetId,compatibleQualityAsset}=await import('../js/asset-quality.js');
+ const stats=[];
+ for(const [id,f] of Object.entries(ASSET_QUALITY)){
+  const base=list.find(r=>r.id===id),models=[base,...[f.medium,f.high].map(i=>list.find(r=>r.id===i))];
+  assert.ok(qualityAssetId(id,0,1)===id&&qualityAssetId(id,1,1)===f.medium&&qualityAssetId(id,2,1)===f.high);
+  assert.equal(qualityAssetId(id,2,f.range+1),id);assert.equal(qualityAssetId(id,2,f.range+1,f.high),f.high);
+  assert.equal(qualityAssetId(id,2,f.range*1.19,f.high),id);
+  assert.ok(compatibleQualityAsset(base,models[1])&&compatibleQualityAsset(base,models[2]));
+  assert.equal(compatibleQualityAsset(base,{...models[1],boundsM:[[0,0,0],[1,1,1]]}),false);
+  assert.equal(compatibleQualityAsset(base,{...models[2],variantOf:'unrelated'}),false);
+  assert.ok(models[0].triangles<models[1].triangles&&models[1].triangles<models[2].triangles);
+  const decoded=models.map(a=>decodeLibraryGLB(asBuffer(bytes.get(a.path)),finishProfile(a)));
+  const joints=m=>{const p=[];m.scene.traverse(o=>{if(o.isGroup)p.push([o.name,o.position.toArray(),o.parent?.name??null]);});return p;};
+  const clips=m=>m.animations.map(c=>[c.name,c.duration,c.tracks.map(t=>[t.name,Array.from(t.times),Array.from(t.values)])]);
+  for(let i=1;i<decoded.length;i++){
+   assert.deepEqual(joints(decoded[i]),joints(decoded[0]),id+' unchanged rig hierarchy');
+   assert.deepEqual(clips(decoded[i]),clips(decoded[0]),id+' unchanged clip data');
+   assert.equal(decoded[i].draws,decoded[0].draws);
+   assert.equal(finishProfile(models[i]),finishProfile(base),'original material finish');
+  }
+  decoded.forEach(m=>m.dispose());
+  stats.push([id,...models.map(a=>[a.triangles,a.draws,a.bytes])]);
+ }
+ console.log('ok quality geometry, canonical bounds and exact animation tracks '+JSON.stringify(stats));
+}
