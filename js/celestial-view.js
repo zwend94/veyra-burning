@@ -3,13 +3,18 @@
 // It is a backdrop: drawn over the sky and under everything else, with no depth, so it can never be flown into.
 import { THREE, G } from './core.js';
 import { STAR, sightings, skipSwell, paintMap } from './celestial.js';
+import { graphicsLevel } from './graphics-quality.js';
+import { indexStaticBatch } from './static-buffers.js';
 
-const FAR = 60000, HALO = 1.16;   // drawn inside the camera's far plane; HALO is the atmosphere's reach in radii
-const vertexShader = `uniform vec3 uDir; uniform float uSize,uExtent; varying vec3 w;
+const HALO = 1.16;   // atmosphere's reach in radii
+const vertexShader = `uniform vec3 uDir; uniform float uSize,uExtent; varying vec3 ray;
 void main(){float e=min(uSize*uExtent,.9),q=e/sqrt(1.-e*e);
  vec3 r=normalize(cross(uDir,abs(uDir.y)<.99?vec3(0.,1.,0.):vec3(1.,0.,0.))),u=cross(r,uDir);
- w=cameraPosition+uDir*${FAR.toFixed(1)}+(r*position.x+u*position.y)*q*${(FAR * 1.04).toFixed(1)};
- gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
+ ray=uDir+(r*position.x+u*position.y)*q*1.04;
+ // This background has no world depth. Project the ray at the far plane
+ // without adding/subtracting camera translation in world coordinates.
+ vec4 clip=projectionMatrix*vec4(mat3(viewMatrix)*ray,0.);
+ gl_Position=clip.xyww;}`;
 // Shared champagne/opal particulate bands, thin gaps and soft edges. No
 // texture, external map, extra remote draw, or change to planet collision.
 const ringGLSL=`
@@ -22,10 +27,10 @@ vec4 ringSample(float r,vec2 limits){
  return vec4(col,edge*gap*(.19+.53*clamp(ridges,0.,1.)));
 }`;
 // uSize is the sine of the angular radius; h is the ray's miss distance from the centre, in planet radii
-const fragmentShader = `uniform vec3 uDir,uSun,uAir,uDusk,uGlow; uniform float uSize,uExtent; uniform vec3 uAtmos,uRingNormal; uniform vec2 uRing; uniform sampler2D uMap; varying vec3 w;
+const fragmentShader = `uniform vec3 uDir,uSun,uAir,uDusk,uGlow; uniform float uSize,uExtent; uniform vec3 uAtmos,uRingNormal; uniform vec2 uRing; uniform sampler2D uMap; varying vec3 ray;
 ${ringGLSL}
 float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
-void main(){vec3 d=normalize(w-cameraPosition);float c=dot(d,uDir);vec3 side=d-uDir*c;float m=length(side),h=m/uSize,px=fwidth(h)+1e-4;
+void main(){vec3 d=normalize(ray);float c=dot(d,uDir);vec3 side=d-uDir*c;float m=length(side),h=m/uSize,px=fwidth(h)+1e-4;
  if(c<=0.||h>uExtent)discard;
  float disc=1.-smoothstep(1.-px,1.+px,h);vec3 col=vec3(0.);float halo=0.;
  if(disc>0.){float z=sqrt(max(0.,uSize*uSize-m*m));vec3 N=normalize(d*(c-z)-uDir);
@@ -61,16 +66,27 @@ void main(){vec3 d=normalize(w-cameraPosition);float c=dot(d,uDir);vec3 side=d-u
 const ringFor=sky=>sky.paint?.orbitalArt?.ring;
 const ringNormal=ring=>new THREE.Vector3(...(ring?.normal??[0,1,0])).normalize();
 const atmosphere=sky=>{const a=sky.paint?.orbitalArt;return new THREE.Vector3(a?.rimPower??2.6,a?.airDepth??1,a?.rimStrength??.85);};
-export function createCelestialView(parent) {
-  const group = new THREE.Group(), quad = new THREE.PlaneGeometry(2, 2), made = new Map(), color = new THREE.Color(), srgb = new THREE.Color();
-  group.name = 'celestial'; parent.add(group);
-  const write = (c, data, k) => { srgb.copy(c).convertLinearToSRGB(); data[k] = Math.round(Math.min(1, srgb.r) * 255); data[k + 1] = Math.round(Math.min(1, srgb.g) * 255); data[k + 2] = Math.round(Math.min(1, srgb.b) * 255); };
+const color = new THREE.Color(), srgb = new THREE.Color();
+const byte = value => Math.round(255 * Math.max(0, Math.min(1, value)));
+function planetTexture(sky, width) {
+  const map = paintMap(sky, width, color, (c, data, k) => {
+    srgb.copy(c).convertLinearToSRGB();
+    data[k] = byte(srgb.r); data[k + 1] = byte(srgb.g); data[k + 2] = byte(srgb.b);
+  });
+  const tex = new THREE.DataTexture(map.data, map.width, map.height);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.minFilter = tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
 
-  function make(body) {
-    const sky = body.celestial, ring=ringFor(sky), map = paintMap(sky, G.quality > 1 ? 512 : 256, color, write);
-    const texture = new THREE.DataTexture(map.data, map.width, map.height);
-    texture.colorSpace = THREE.SRGBColorSpace; texture.wrapS = THREE.RepeatWrapping;
-    texture.magFilter = texture.minFilter = THREE.LinearFilter; texture.generateMipmaps = false; texture.needsUpdate = true;
+export function createCelestialView(parent) {
+  const group = new THREE.Group(), quad = new THREE.PlaneGeometry(2, 2), made = new Map();
+  group.name = 'celestial'; parent.add(group);
+
+  function make(body, width) {
+    const sky = body.celestial, ring = ringFor(sky), texture = planetTexture(sky, width);
     const material = new THREE.ShaderMaterial({
       uniforms: { uDir: { value: new THREE.Vector3() }, uSize: { value: 0 }, uExtent:{value:ring?ring.outer+.02:HALO}, uRing:{value:new THREE.Vector2(ring?.inner??0,ring?.outer??0)},uRingNormal:{value:ringNormal(ring)},uMap: { value: texture },
         uAtmos:{value:atmosphere(sky)}, uSun: { value: new THREE.Vector3().copy(STAR.dir) }, uAir: { value: new THREE.Vector3(...sky.air) },
@@ -86,9 +102,15 @@ export function createCelestialView(parent) {
 
   // `orbit` is the active orbit zone, or anything else to hide every planet; `skip` is the running skip drive
   function update(orbit, skip) {
+    const width = [192, 256, 512, 640][graphicsLevel(G.quality)];
     for (const mesh of made.values()) mesh.visible = false;
     for (const s of sightings(orbit)) {
-      const mesh = made.get(s.id) || make(s.body), u = mesh.material.uniforms;
+      const mesh = made.get(s.id) || make(s.body, width), u = mesh.material.uniforms;
+      if (u.uMap.value.image.width !== width) {
+        const old = u.uMap.value;
+        u.uMap.value = planetTexture(s.body.celestial, width);
+        old.dispose();
+      }
       u.uDir.value.copy(s.dir);
       u.uSize.value = Math.sin(Math.min(.7, s.angle * skipSwell(skip, orbit, s.id)));
       mesh.renderOrder = -95 - s.distance * 1e-7;   // a nearer world passes in front of a farther one
@@ -99,19 +121,48 @@ export function createCelestialView(parent) {
   return { group, update };
 }
 
+// A local globe belongs to the loaded orbit. Facility registration and saved
+// destinations have a separate lifetime, so they never need to paint it.
+export function mountOrbitGlobe(parent, make) {
+  let globe, level;
+  function release(mesh) {
+    mesh.removeFromParent();
+    mesh.geometry?.dispose();
+    mesh.material?.dispose();
+  }
+  return {
+    load() {
+      if (globe) return false;
+      level = graphicsLevel(G.quality);
+      globe = make(level);
+      parent.add(globe);
+      return true;
+    },
+    unload() {
+      if (!globe) return;
+      release(globe);
+      globe = null;
+    },
+    updateQuality() {
+      const nextLevel = graphicsLevel(G.quality);
+      if (!globe || level === nextLevel) return;
+      const next = make(nextLevel);
+      release(globe);
+      globe = next;
+      level = nextLevel;
+      parent.add(globe);
+    },
+  };
+}
+
 // A local globe uses the same unit-sphere texture and light/glow terms as the
 // remote disc. One mesh, one map. Caller owns mesh geometry and material;
-// disposal of material also disposes the map. Existing persistent/film clones
-// retain their original shared ownership.
-export function createLocalGlobe(radius, center, sky) {
-  const color = new THREE.Color(), srgb = new THREE.Color();
-  const map=paintMap(sky,sky.paint?.orbitalArt?.width??256,color,(c,d,k)=>{
-    srgb.copy(c).convertLinearToSRGB();
-    for(const [i,v] of [srgb.r,srgb.g,srgb.b].entries())d[k+i]=Math.round(255*Math.max(0,Math.min(1,v)));
-  });
-  const tex=new THREE.DataTexture(map.data,map.width,map.height);
-  tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=THREE.RepeatWrapping;
-  tex.minFilter=tex.magFilter=THREE.LinearFilter;tex.needsUpdate=true;
+// disposal of material also disposes the map. Film clones share that lifetime.
+export function createLocalGlobe(radius, center, sky, quality = 2) {
+  const baseWidth = sky.paint?.orbitalArt?.width ?? 256;
+  const tier = graphicsLevel(quality);
+  const width = 2 * Math.round(baseWidth * [.5, .75, 1, 1.5][tier] / 2);
+  const tex = planetTexture(sky, width);
   const material=new THREE.ShaderMaterial({
     uniforms:{uMap:{value:tex},uAtmos:{value:atmosphere(sky)},uSun:{value:new THREE.Vector3().copy(STAR.dir)},uAir:{value:new THREE.Vector3(...sky.air)},uDusk:{value:new THREE.Vector3(...sky.dusk)},uGlow:{value:new THREE.Vector3(...sky.glow)}},
     vertexShader:'varying vec3 n,w;void main(){n=normalize(position);vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
@@ -126,7 +177,11 @@ export function createLocalGlobe(radius, center, sky) {
     #include <colorspace_fragment>
     }`
   });
-  const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,24),material);
+  const geometry=new THREE.IcosahedronGeometry(radius,[12, 17, 24, 30][tier]);
+  // The globe shader derives its normal and map coordinates from position.
+  geometry.deleteAttribute('normal');
+  geometry.deleteAttribute('uv');
+  const mesh=new THREE.Mesh(indexStaticBatch(geometry),material);
   mesh.position.copy(center);mesh.name='local-planet-globe';
   const ring=ringFor(sky);
   let ringMesh=null;

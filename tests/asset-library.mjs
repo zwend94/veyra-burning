@@ -395,6 +395,9 @@ assert.deepEqual(lib.usage(),{bytes:0,triangles:0,loading:0,queued:0});
  for(const [id,f] of Object.entries(ASSET_QUALITY)){
   const base=list.find(r=>r.id===id),models=[base,...[f.medium,f.high].map(i=>list.find(r=>r.id===i))];
   assert.ok(qualityAssetId(id,0,1)===id&&qualityAssetId(id,1,1)===f.medium&&qualityAssetId(id,2,1)===f.high);
+  assert.equal(qualityAssetId(id,3,1),f.high);assert.equal(qualityAssetId(id,3,f.range*1.10),f.high);
+  assert.equal(qualityAssetId(id,3,f.range*1.16),id);assert.equal(qualityAssetId(id,3,f.range*1.16,f.high),f.high);
+  assert.equal(qualityAssetId(id,3,f.range*1.36,f.high),id);
   assert.equal(qualityAssetId(id,2,f.range+1),id);assert.equal(qualityAssetId(id,2,f.range+1,f.high),f.high);
   assert.equal(qualityAssetId(id,2,f.range*1.19,f.high),id);
   assert.ok(compatibleQualityAsset(base,models[1])&&compatibleQualityAsset(base,models[2]));

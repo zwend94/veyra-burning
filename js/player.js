@@ -349,12 +349,12 @@ export function camera(dt) {
   if (G.mode === 'foot') {
     const cp = Math.cos(P.camPitch); d.set(-Math.sin(P.camYaw) * cp, Math.sin(P.camPitch), -Math.cos(P.camYaw) * cp); const dist = lerp(3.7, 1.75, P.aim); camS.side = lerp(.5, .62, P.aim);
     a.copy(P.body.p); camS.y = Math.abs((camS.y ?? a.y) - a.y) > 2 ? a.y : damp(camS.y ?? a.y, a.y, 22, dt); a.y = camS.y + 1.62; b.set(Math.cos(P.camYaw), 0, -Math.sin(P.camYaw)); const s = Math.min(camS.side, raycast(a, b, camS.side + .25) - .25); a.addScaledVector(b, Math.max(0, s)); b.copy(d).negate(); const L = Math.min(dist, raycast(a, b, dist + .3) - .28); camS.d = L < camS.d ? Math.max(.25, L) : damp(camS.d, L, 7, dt);
-    cam.position.copy(a).addScaledVector(b, camS.d); a.copy(cam.position).add(d); cam.up.set(0, 1, 0); cam.lookAt(a); fov = lerp(64, 48, P.aim) + clamp(P.vel.length() - 6, 0, 3); rig.visible = camS.d > .75 && P.alive !== null; sh *= .12; if (cam.near !== .12) { cam.near = .12; cam.far = 9000; cam.updateProjectionMatrix(); }
+    cam.position.copy(a).addScaledVector(b, camS.d); a.copy(cam.position).add(d); cam.up.set(0, 1, 0); cam.lookAt(a); fov = lerp(64, 48, P.aim) + clamp(P.vel.length() - 6, 0, 3); rig.visible = camS.d > .75 && P.alive !== null; sh *= .12; if (cam.near !== .12 || cam.far !== 9000) { cam.near = .12; cam.far = 9000; cam.updateProjectionMatrix(); }
   } else if (G.veh) {
     const v = G.veh, D = v.D; camS.q.slerp(v.q, 1 - Math.exp(-(cockpitOn ? 30 : 6.5) * dt)); if (G.mode === 'auto') camS.q.slerp(v.q, 1 - Math.exp(-3 * dt));
     if (cockpitOn) { cam.position.set(0, D.seatY + .75, -.6).applyQuaternion(v.q).add(v.pos); cam.quaternion.copy(v.q).multiply(q1.setFromAxisAngle(Z, v.bank * .35)); }
     else { const pull = 1 + clamp(v.vel.length() / (D.boost * 2), 0, 1) * .22; a.set(0, D.cam * .27, D.cam * pull).applyQuaternion(camS.q); const L = a.length(); a.divideScalar(L); const r = Math.min(L, raycast(v.pos, a, L + 1) - .8); camS.d = r < camS.d ? Math.max(3, r) : damp(camS.d, r, 4, dt); cam.position.copy(v.pos).addScaledVector(a, camS.d); cam.quaternion.copy(camS.q).multiply(q1.setFromAxisAngle(X, -.07)); }
-    fov = 64 + clamp(v.vel.length() / D.boost, 0, 1.6) * 12 + (G.skip?.on || 0) * 30; sh *= .7; const n = cockpitOn ? .08 : 1; if (cam.near !== n) { cam.near = n; cam.far = 130000; cam.updateProjectionMatrix(); }
+    fov = 64 + clamp(v.vel.length() / D.boost, 0, 1.6) * 12 + (G.skip?.on || 0) * 30; sh *= .7; const n = cockpitOn ? .08 : 1; if (cam.near !== n || cam.far !== 130000) { cam.near = n; cam.far = 130000; cam.updateProjectionMatrix(); }
   }
   if (sh > .001) { cam.position.x += rand(-sh, sh); cam.position.y += rand(-sh, sh); } camS.fov = damp(camS.fov, fov, 5, dt); if (Math.abs(cam.fov - camS.fov) > .05) { cam.fov = camS.fov; cam.updateProjectionMatrix(); }
   const v = G.veh, sp = v ? v.vel.length() : 0, k = G.skip?.on || 0; updateStreaks(sp, Math.max(k, G.mode === 'fly' ? clamp((sp - 130) / 260, 0, .4) : 0), k > .02, dt);

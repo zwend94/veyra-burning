@@ -34,16 +34,16 @@ const measure=()=>{let draws=0,tri=0;placed.group.traverse(m=>{if(m.isMesh){draw
 const tiers=[];
 // The original court's local cap is mandatory at every real detail tier,
 // including both simultaneous nearby High models (not one isolated GLB).
-for(const q of [2,1,0,2]){
+for(const q of [2,1,0,2,3]){
  quality=q;placed.update(.1,eye);assert.equal(await placed.ready,P.SANCTUARY_MODELS.length);
  const m=measure();assert.ok(m.draws<=30&&m.tri<18000&&m.bytes<400000,'unchanged court cap q'+q+' '+JSON.stringify(m));
  for(const id of ['listener-gate','listener-hall']){const native=placed.group.children.find(o=>o.userData.placementId===id);assert.equal(native?.userData.assetVariantId,id+(q===0?'':q===1?'-medium':'-high'));}
  tiers.push(m);
 }
-assert.equal(tiers[0].draws,tiers[2].draws);assert.ok(tiers[0].tri>tiers[1].tri&&tiers[1].tri>tiers[2].tri);assert.deepEqual(tiers[0],tiers[3]);
+assert.equal(tiers[0].draws,tiers[2].draws);assert.ok(tiers[0].tri>tiers[1].tri&&tiers[1].tri>tiers[2].tri);assert.deepEqual(tiers[0],tiers[3]);assert.deepEqual(tiers[0],tiers[4],'Ultra retains the verified native Court cap');
 // Close ordinary chamber approach with all neighboring assets resident.
 const nearCell={x:212.3,y:1,z:11},nearTiers=[];
-for(const q of [0,1,2,0]){
+for(const q of [0,1,2,3,0]){
  quality=q;placed.update(.1,nearCell);await placed.ready;
  const cell=placed.group.children.find(o=>o.userData.placementId==='listener-cell');
  assert.equal(cell?.userData.assetVariantId,'listener-cell'+(q===0?'':q===1?'-medium':'-high'));
@@ -51,9 +51,10 @@ for(const q of [0,1,2,0]){
  const collision=[];for(const f of handles)f(212.3,11,10,collision);
  for(let z=14;z>=9;z-=.1)assert.ok(!hit([...world,...collision],212.3,z,.45),'open chamber approach '+z);
 }
-console.log('Court near-cell actual tier totals',JSON.stringify({low:nearTiers[0],medium:nearTiers[1],high:nearTiers[2]}));
+assert.deepEqual(nearTiers[2],nearTiers[3],'Ultra near-cell cap remains identical to High');
+console.log('Court near-cell actual tier totals',JSON.stringify({low:nearTiers[0],medium:nearTiers[1],high:nearTiers[2],ultra:nearTiers[3]}));
 const {draws,tri,bytes}=tiers[3];placed.update(.1,{x:2000,y:300,z:2000});assert.equal(placed.mounted,0);assert.equal(lib.usage().bytes,0);placed.dispose();assert.equal(handles.size,0);
-console.log('Court real native tier totals',JSON.stringify({low:tiers[2],medium:tiers[1],high:tiers[0]}));
+console.log('Court real native tier totals',JSON.stringify({low:tiers[2],medium:tiers[1],high:tiers[0],ultra:tiers[4]}));
 const r=P.newQuietRound();assert.equal(P.quietTick(r,1,{distance:0,speed:0}),null);assert.ok(P.beginListening(r));assert.equal(P.quietTick(r,1,{distance:0,speed:1}),'interrupted');assert.equal(r.index,0);for(const s of P.QUIET_STATIONS){assert.ok(P.beginListening(r));assert.equal(P.quietTick(r,1,{distance:1,speed:0,paused:true}),null);assert.equal(r.held,0);let result=null;for(let i=0;i<40&&!result;i++)result=P.quietTick(r,.1,{distance:1,speed:0});assert.ok(result==='next'||result==='complete');}assert.ok(r.done);assert.equal(P.beginListening(r),false);assert.equal(P.newQuietRound().index,0);
 // Court witness work is optional and remains independent of local story and
 // the Hush. The original three-chime procedure is tested above unchanged.

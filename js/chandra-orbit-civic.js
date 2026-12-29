@@ -78,7 +78,7 @@ export function civicDressing({group,pos,boxes,research=false}){
 
 // Zone lifetime: release both mounted leases and asynchronously resolving ones;
 // fallback is a stable solid fixture, independent of renderer/network state.
-export function mountCivicModels(parent,fixtures,acquire=acquireRegional(CHANDRA_CIVIC_VARIANTS,undefined,{quality:()=>['low','medium','high'][G.quality]})){
+export function mountCivicModels(parent,fixtures,acquire=acquireRegional(CHANDRA_CIVIC_VARIANTS,undefined,{quality:()=>['low','medium','high','high'][G.quality]})){
   const holder=new THREE.Group();holder.name='chandra-civic-models';parent.add(holder);
   let disposed=false;
   const leases=[],fallbacks=[];
