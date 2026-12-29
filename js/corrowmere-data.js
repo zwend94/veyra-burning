@@ -12,7 +12,7 @@ export const MOLE = [[-870, -430, 0], [-490, -250, -12]];
 export const ISLE_GRADES = [
   [[-490, -250, -12], [-446, -182, -12], [-431, -118, -12.5], [-431, -100, -12.5]],
   [[-250, 55, 1], [-205, 78, 6], [-160, 100, 12], [-118, 112, 14], [-55, 185, 9], [0, 212, 5], [60, 214, 4], [165, 236, 5], [262, 200, 8], [322, 142, 10], [420, 40, 5], [468, -90, -4], [512, -170, -9], [520, -238, -12]],
-  [[-250, 45, 1], [-206, -8, 12], [-150, -62, 28], [-66, -98, 48], [26, -76, 68], [104, -92, 86], [186, -106, 106], [222, -160, 124], [196, -196, 135], [160, -180, 142]],
+  [[-250, 55, 1], [-224, 40, 4], [-206, -8, 12], [-150, -62, 28], [-66, -98, 48], [26, -76, 68], [104, -92, 86], [186, -106, 106], [222, -160, 124], [196, -196, 135], [160, -180, 142]],
 ];
 // A foot trail only: too steep for a runabout, and the short way down to the ruins.
 export const TRAIL = [[196, -196, 135], [262, -236, 104], [330, -206, 74], [372, -258, 48], [400, -300, 34], [448, -296, 14], [488, -278, -4], [508, -260, -12]];
@@ -92,6 +92,7 @@ export function isleHeight(x, z) {
   const [d, h] = nearest(MOLE, u, v); if (d < MOLE_HALF + .8) y = Math.max(y, mix(h, y, smooth((d - MOLE_HALF) / .8)));
   return y;
 }
+export const moleGrade = (x, z) => nearest(MOLE, x - C[0], z - C[1]);
 export const onMole = (x, z) => nearest(MOLE, x - C[0], z - C[1])[0] <= MOLE_HALF;
 // Jetties on the harbour front: [v centre, half width, reach west of the quay].
 export const PIERS = [[-52, 2.6, 52], [22, 3.2, 66], [84, 2.6, 46]];
@@ -114,9 +115,9 @@ export function isleFence(p, flying) {
 
 // ------------------------------------------------------------ people, papers, trades and finds (local [u, v])
 export const SPOTS = Object.freeze({
-  ansa: [-271, 16], roll: [-262, 26], perrin: [-262, 6], imre: [-292, -65], infirmary: [-302, -70], inn: [-300, 96], chandlery: [-415, -46], cellar: [-140, 131], vesna: [-112, 126], cathal: [60, 296], study: [84, 311], maze: [-3, 293],
-  warden: [150, -184], glass: [160, -181], dead: [553, -256], baths: [352, 154], loft: [-370, 64], board: [-306, 40], blend: [-104, 134],
-  struckline: [508, -286], wreck: [-508, 306], grotto: [408, 194], etched: [142, -194], bell: [-486, -262],
+  ansa: [-271, 16], roll: [-257.6, 20.5], perrin: [-262, 6], imre: [-292, -65], infirmary: [-302, -70], inn: [-295, 101.8], table: [-308.6, 97.2], chandlery: [-413.6, -46], tully: [-416.5, 50.5], ines: [-364.9, -78], cellar: [-140, 131], vesna: [-112, 126], cathal: [60, 296], linnet: [122.5, 288], study: [84, 311], maze: [-3, 293],
+  warden: [150, -187], glass: [160.2, -179.6], dead: [553, -256], baths: [350, 152], loft: [-377.2, 62], board: [-307.2, 39.6], blend: [-104, 134], ferry: [-474, 28.5],
+  struckline: [508, -286.6], wreck: [-509, 304], grotto: [410, 200], etched: [142, -194], bell: [-486, -262],
 });
 export const spotXZ = k => W(...SPOTS[k]);
 // Shore lamps for the round; the fourth burns only after the Struck Quay lamp is relit.
@@ -129,7 +130,7 @@ export const ISLE_PLACES = [
   { id: 'lanthorn', name: 'Lanthorn', at: [-300, 30], pad: [-268, -38], spawn: [-284, -18], ext: 150, folk: 12, blurb: 'The old pilots\u2019 port. Four lime-washed terraces above a harbour that taught the Lantern Drift by heart.' },
   { id: 'ashvale-house', name: 'Ashvale House', at: [60, 290], pad: [60, 236], spawn: [44, 250], ext: 100, folk: 4, blurb: 'The Regent\u2019s family estate: a gallery, an orangery and a hedge maze open to anyone who can find the middle.' },
   { id: 'emberwell', name: 'Emberwell Baths', at: [332, 134], pad: [302, 116], spawn: [320, 124], ext: 60, folk: 3, blurb: 'Hot springs in a terraced pool hall. The water comes up warm from under the fell.' },
-  { id: 'drift-lamp', name: 'Lampfell Station', at: [150, -178], pad: [139, -165], spawn: [153, -168], ext: 42, folk: 0, blurb: 'The highest of the drift lamps, and the glass that watches the others.' },
+  { id: 'drift-lamp', name: 'Lampfell Station', at: [150, -178], pad: [143, -168.5], spawn: [156, -168], ext: 42, folk: 0, blurb: 'The highest of the drift lamps, and the glass that watches the others.' },
 ];
 export const ISLE_CHART = [
   ['lanthorn-guildhall', 'Pilots\u2019 Guildhall', 'The roll of every pilot on the closed register, and the lamp levy beside it.', [-268, 16]],
@@ -149,7 +150,7 @@ export const FINDS = ['maze', 'struckline', 'wreck', 'grotto', 'etched'];
 export function cleanIsle(raw) {
   const a = plain(raw) ? raw : {}, choice = Object.hasOwn(ENDINGS, a.choice) ? a.choice : null; let step = int(a.step, 8); if (step >= 7 && !choice) step = 6;
   const r = plain(a.round) ? a.round : {}, b = plain(a.blend) ? a.blend : {};
-  return { step, choice: step >= 7 ? choice : null, finds: int(a.finds, 31), round: { day: int(r.day, 1e6), n: int(r.n, 99), best: Number.isFinite(r.best) && r.best > 0 && r.best < 3600 ? r.best : 0 }, blend: { day: int(b.day, 1e6), good: int(b.good, 9999) } };
+  return { step, choice: step >= 7 ? choice : null, finds: int(a.finds, 31), round: { day: int(r.day, 1e6), n: int(r.n, 99), best: Number.isFinite(r.best) && r.best > 0 && r.best < 3600 ? r.best : 0 }, blend: { day: int(b.day, 1e6), good: int(b.good, 9999) }, lesson: int(a.lesson, LESSONS), skiff: cleanSkiff(a.skiff) };
 }
 const NEXT = { accept: 0, roll: 1, sight: 2, inspect: 3, book: 4, hear: 5, decide: 6, relight: 7 };
 export function isleAct(raw, action, arg) {
@@ -160,6 +161,25 @@ export function isleAct(raw, action, arg) {
 }
 export const GOALS = [null, ['Read the lamp levy roll in the Guildhall', 'roll'], ['Find the lamp that does not burn, from the glass on Lampfell', 'glass'], ['Inspect the dead lamp on the Struck Quay', 'dead'], ['Read the estate book in the Ashvale study', 'study'],
   ['Ask at the Lanthorn infirmary who pays for it', 'imre'], ['Tell Ansa Corrow what should be done', 'ansa'], ['Relight the lamp on the Struck Quay', 'dead']];
+
+// ------------------------------------------------------------ The Last Skiff: 0 not begun, 1 fetch the nameplate, 2 choose, 3 launched
+export const SKIFF = Object.freeze({
+  ferry: { label: 'Put her on the ferry run to Tessivar', text: 'The last closed-register skiff now carries anyone with a coat across the strait. Her hull was drawn for secrets. She is mostly full of cabbages.' },
+  school: { label: 'Give her to the school', text: 'Twelve children share one tiller. They have already painted a second name under the first, and nobody is going to scrape it off.' },
+  roll: { label: 'Hang her in the Guildhall', text: 'She hangs dry over the roll of names, where the families can stand under her. Tully says a boat indoors is a sad thing. Tully visits every week.' },
+});
+function cleanSkiff(raw) { const a = plain(raw) ? raw : {}, choice = Object.hasOwn(SKIFF, a.choice) ? a.choice : null; let step = int(a.step, 3); if (step === 3 && !choice) step = 2; return { step, choice: step === 3 ? choice : null }; }
+export function skiffAct(raw, action, arg) {
+  const s = cleanSkiff(raw);
+  if (action === 'accept' && s.step === 0) return { step: 1, choice: null };
+  if (action === 'plate' && s.step === 1) return { step: 2, choice: null };
+  if (action === 'launch' && s.step === 2 && Object.hasOwn(SKIFF, arg)) return { step: 3, choice: arg };
+  return null;
+}
+// ------------------------------------------------------------ the Drift by heart: a chain of lamp calls to repeat back, longer each time
+export const LESSONS = 3;
+export const CALLS = ['Two long', 'One short', 'Long, short, long', 'Three short'];
+export function lessonChain(level, seed) { const out = []; let x = (Math.imul(seed + 1, 2654435761) ^ (level + 1) * 40503) >>> 0; for (let i = 0; i < 3 + level; i++) { x = (Math.imul(x ^ x >>> 13, 1274126177) + 97) >>> 0; let k = (x >>> 9) % CALLS.length; if (i && k === out[i - 1]) k = (k + 1) % CALLS.length; out.push(k); } return out; }
 
 // ------------------------------------------------------------ the lamp round: visit every burning shore lamp, in any order, against the tide
 export const ROUND_TIERS = [['Gold', 210, 220], ['Silver', 300, 150], ['Bronze', 420, 95]]; // name, seconds, credits

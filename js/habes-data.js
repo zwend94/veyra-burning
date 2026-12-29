@@ -2,7 +2,7 @@
 // of its system position; the terrain and map share every public route.
 import {cleanCivic} from './habes-civic.js';
 import {cleanGroundRecords} from './vehicle-state.js';
-import {isleHeight,isleFence,isleDry} from './corrowmere-data.js';
+import {isleHeight,isleFence,isleDry,moleGrade} from './corrowmere-data.js';
 export const HZONE='habes', HORBIT='habes-orbit', HPOS=[-29000,3200,-25000], HR=2900, HTOP=1050, EDGE=840;
 export const DISTRICTS=[
  {id:'glassmere',name:'Glassmere',x:0,z:0,blurb:'The Kept Crown, its public petition court and gardens.'},
@@ -43,6 +43,7 @@ export function roadDistance(x,z){
    const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));
    best=Math.min(best,Math.hypot(x-ax-t*dx,z-az-t*dz));
  }
+ if(x>540&&z>300)best=Math.min(best,moleGrade(x,z)[0]);
  return best;
 }
 // The royal island alone. `height` adds the pilots' isle and the mole to it.
@@ -56,6 +57,8 @@ export function homeHeight(x,z){
  // carries on, so flight collision matches what is drawn.
  const N=smooth((-z/Math.max(a,1)+.1)/.5);
  let y=h*smooth((r-140)/105)*smooth((roadDistance(x,z)-18)/70)+35*smooth((a-680)/160)*N-16*smooth((a-660)/180)*(1-N);
+ // The Long Mole runs out through a broad cutting to the shore.
+ if(a>600&&a<960&&x>420&&z>200){const [d,h]=moleGrade(x,z);if(d<130){const k=(1-smooth((d-52)/78))*(1-smooth((a-890)/60))*smooth((a-650)/35);y+=(h-.8-y)*k;}}
  y-=carve(x,z);
  if(a>EDGE){
    // Habes is an island (PR #150): past r 995 everything is seabed. A

@@ -16,6 +16,11 @@ const V = [
   ['tessivar-quay', 's', .2, [395, 16, 345], [462, 0, 250]],
   ['silverfall', 's', .07, [325, 14, -230], [350, 30, -380]],
   ['quiet-isle', 's', .22, [-355, 9, 452], [-432, 0, 380]],
+  // Corrowmere, the pilots' isle: local [u, v] plus its centre.
+  ...[['isle-mole', .07, [-852, 5, -424], [-560, 2, -284]], ['isle-landfall', .07, [-528, 5, -268], [-440, 6, -60]], ['isle-harbour', .07, [-472, 3, -84], [-440, 6, 60]], ['isle-street', .07, [-431, 2.2, -84], [-428, 4, 40]], ['isle-square', .07, [-322, 4, -20], [-270, 6, 30]],
+    ['isle-town-aerial', .1, [-640, 90, -110], [-360, 0, 20]], ['isle-guildhall', .07, [-258, 2.4, 25], [-268, 3, 8]], ['isle-inn', .07, [-291, 2.2, 92], [-304, 1.6, 101]], ['isle-infirmary', .07, [-286, 2.4, -61], [-304, 1.5, -73]], ['isle-estate', .07, [60, 6, 210], [60, 9, 310]], ['isle-garden-aerial', .1, [140, 60, 190], [30, 0, 300]],
+    ['isle-gallery', .07, [46, 2.6, 324], [28, 2, 312]], ['isle-maze', .07, [-3, 28, 252], [-3, 0, 296]], ['isle-baths', .07, [312, 9, 108], [362, 6, 158]], ['isle-pool', .07, [356, 3.4, 150], [374, 1, 168]], ['isle-vineyard', .07, [-104, 5, 104], [-150, 2, 160]], ['isle-lamp', .07, [118, 6, -150], [164, 10, -194]], ['isle-from-fell', .1, [128, 5, -160], [-330, -20, 40]], ['isle-struck', .07, [498, 5, -238], [545, 2, -266]], ['isle-night-town', .55, [-474, 6, -84], [-400, 8, 40]], ['isle-approach-air', .1, [-700, 190, 420], [60, 0, 40]]]
+    .map(([n, t, a, b]) => [n, 's', t, [1430 + a[0], a[1], 760 + a[2]], [1430 + b[0], b[1], 760 + b[2]]]),
   ['approach', 'o', .07, [0, 400, 2900 + 1550], [0, 0, 0]],
   ['nightside', 'o', .07, [-4200, 900, -3000], [0, 0, 0]],
   ['system', 'o', .07, [2500, 4200, 16500], [0, 0, 0]],
@@ -48,7 +53,7 @@ const V = [
   const out = {};
   const order = [...V.filter(v => v[1] === 'o'), ...V.filter(v => v[1] === 'd'), ...V.filter(v => v[1] === 's')];
   for (const [name, kind, t, eye, look] of order) {
-    if (only === 'orbit' ? kind !== 'o' : only === 'surface' ? kind === 'o' : only && !name.includes(only)) continue;
+    if (only === 'orbit' ? kind !== 'o' : only === 'surface' ? kind === 'o' : only && kind !== 'd' && !new RegExp(only).test(name)) continue;
     const ok = await p.evaluate(async ([name, kind, t, eye, look]) => {
       const { G, cam, env, step } = VB, wait = ms => new Promise(r => setTimeout(r, ms));
       const { HPOS, height } = await import('/js/habes-data.js'), { surfaceFor } = await import('/js/universe.js'), habes = surfaceFor('habes');
@@ -68,7 +73,7 @@ const V = [
       if (G.zone !== 'habes') return 'not on surface';
       if (G.mode !== 'foot') VB.spawnAt('glassmere', 'habes');
       const V3 = cam.position.constructor, e = new V3(eye[0], height(eye[0], eye[2]) + eye[1], eye[2]), l = new V3(look[0], height(look[0], look[2]) + look[1], look[2]);
-      G.player.pos.set(e.x, height(e.x, e.z), e.z); for (let i = 0; i < 30; i++) step(1 / 30);
+      G.api.placeAtPoint(e.x, height(e.x, e.z), e.z); for (let i = 0; i < 30; i++) step(1 / 30);
       env.t = t; step(1 / 60); cam.position.copy(e); cam.lookAt(l); cam.updateMatrixWorld();
       const w = await import('/js/weather.js'); for (let i = 0; i < 20; i++) w.updateWeather(cam, new V3(), .1); return 'ok';
     }, [name, kind, t, eye, look]);

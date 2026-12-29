@@ -31,7 +31,7 @@ ui.choose=q=>{opts=q.opts;line=q.text;};ui.banner=ui.toast=()=>{};
 G.api={save(){saves++;},radio(){},shop(id){shop=id;},dockedAt:()=>G.docked,interact(d){const h={...d,remove(){handles.splice(handles.indexOf(h),1);}};handles.push(h);return h;},removeEnts(){}};
 p.load();p.load();
 const count=handles.length;
-assert.equal(G.places.length,5);assert.ok(G.places.every(q=>q.people.length>0));
+assert.equal(G.places.length,9);assert.ok(G.places.filter(q=>DISTRICTS.some(d=>d.id===q.id)).every(q=>q.people.length>0)); // Corrowmere's four places fill as it is approached (corrowmere.mjs)
 for(const r of ROADS)for(let j=1;j<r.length;j++){
  const [x,z]=r[j-1],[X,Z]=r[j],len=Math.hypot(X-x,Z-z);
  for(let t=0;t<=1;t+=1/Math.ceil(len)){const a=x+(X-x)*t,b=z+(Z-z)*t,y=height(a,b);
