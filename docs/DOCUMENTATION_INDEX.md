@@ -30,6 +30,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [CLAUDE.md](../CLAUDE.md)
 - [CONTRACT.md](../CONTRACT.md)
 - [HANDOFF.md](../HANDOFF.md)
+- [docs/BASE_GAME_IMPLEMENTATION_HANDOFF.md](BASE_GAME_IMPLEMENTATION_HANDOFF.md) (closeout register, Codex prompts and log alongside it)
 - [QA_REPORT.md](../QA_REPORT.md)
 - [README.md](../README.md)
 - [ROADMAP.md](../ROADMAP.md)
