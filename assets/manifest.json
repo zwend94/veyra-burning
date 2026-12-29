@@ -5341,6 +5341,94 @@
       "status": "Generated original; deterministic profile checked; rendered/device pending"
     },
     {
+      "id": "listener-cell-medium",
+      "path": "assets/interiors/listener-cell-medium.glb",
+      "format": "glb",
+      "title": "Listener meditation chamber — medium detail",
+      "family": "listener-landmark",
+      "facing": "+Z",
+      "use": "Existing Halden and Chandra circular native chamber; authored carved stone collars and segmented overhead alloy joinery, same original sacred layout and open footprint.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-landmark-assets.mjs",
+      "bytes": 29556,
+      "sha256": "ce5f992bdc0ab83499bf6b044cee7c402a86aa705f397ea779097d20e21e9bb3",
+      "triangles": 1754,
+      "draws": 3,
+      "dimensionsM": [
+        9.808,
+        4.1,
+        9.808
+      ],
+      "boundsM": [
+        [
+          -4.904,
+          0,
+          -4.904
+        ],
+        [
+          4.904,
+          4.1,
+          4.904
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "listener-cell",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original listener-cell remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "listener-cell-high",
+      "path": "assets/interiors/listener-cell-high.glb",
+      "format": "glb",
+      "title": "Listener meditation chamber — high detail",
+      "family": "listener-landmark",
+      "facing": "+Z",
+      "use": "Existing Halden and Chandra circular native chamber; authored carved stone collars and segmented overhead alloy joinery, same original sacred layout and open footprint.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-landmark-assets.mjs",
+      "bytes": 31736,
+      "sha256": "c57d9967c81d4c310c9001b2a0d7f25525fc49b7c1512627faa12134dd59530a",
+      "triangles": 1874,
+      "draws": 3,
+      "dimensionsM": [
+        9.808,
+        4.1,
+        9.808
+      ],
+      "boundsM": [
+        [
+          -4.904,
+          0,
+          -4.904
+        ],
+        [
+          4.904,
+          4.1,
+          4.904
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "listener-cell",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original listener-cell remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
       "id": "chandra-garden-arcade-medium",
       "path": "assets/buildings/chandra-garden-arcade-medium.glb",
       "format": "glb",
