@@ -134,21 +134,17 @@ require('./lib.cjs').run(async p => {
   await p.waitForFunction(()=>!VB.G.frozen&&!VB.ui.isOpen()&&VB.G.mode==='foot'&&VB.P.alive&&!VB.G.crossing&&Number(getComputedStyle(document.querySelector('.fade')).opacity)<.02,null,{polling:100,timeout:8000});
   if(touch)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
   const journey=await p.evaluate(async()=>{
-    const {G,P}=VB,pl=G.api.place('glass'),npc=G.npcs.cassius,N=pl.nodes,L=pl.links,near=at=>{
-      let best=-1,d=Infinity;for(let i=0;i<N.length;i++)if(L[i].length&&Math.abs(N[i][1]-at.y)<3){
-        const n=N[i],d0=Math.hypot(n[0]-at.x,n[2]-at.z);if(d0<d){d=d0;best=i;}
-      }return best;
-    };
-    const from=near(P.body.p),to=near(npc.pos),prev=new Map([[to,-1]]),queue=[to];
-    for(let i=0;i<queue.length&&!prev.has(from);i++)for(const j of L[queue[i]]||[])if(!prev.has(j)){prev.set(j,queue[i]);queue.push(j);}
-    if(from<0||to<0||!prev.has(from))return{ok:false,reason:'no connected native walk graph',from,to};
-    const pts=[];for(let i=from;i!==-1;i=prev.get(i))pts.push(N[i]);pts.push(npc.pos.toArray());
+    const {G,P}=VB,pl=G.api.place('glass'),npc=G.npcs.cassius;
+    const {V3}=await import('/js/core.js'),{lineClear}=await import('/js/world.js');
+    const {liveWalkRoute,walkTurn}=await import('/tests/ordinary-route-driver.js');
+    const pts=liveWalkRoute(pl.nodes,pl.links,P.body.p,npc.pos,V3,lineClear);
+    if(!pts)return{ok:false,reason:'no connected, currently clear native walk graph'};
     const start=P.body.p.toArray();let leg=0,n=0,walked=0;
     try{
       while(leg<pts.length&&n<3000&&P.alive&&G.mode==='foot'&&!VB.ui.isOpen()&&!G.frozen&&!/Cassius/i.test(B.prompt())){
         const [x,y,z]=pts[leg],d=Math.hypot(x-P.body.p.x,z-P.body.p.z);
         if(d<.65){leg++;continue;}
-        B.face(x,y+1.1,z,.65);B.key('KeyW',true);VB.step(.05);walked+=.05;n++;
+        B.look(walkTurn(P,G,x,z),0);B.key('KeyW',true);VB.step(.05);walked+=.05;n++;
         if(n%30===0)await new Promise(r=>setTimeout(r));
       }
     }finally{B.key('KeyW',false);B.key('ShiftLeft',false);}

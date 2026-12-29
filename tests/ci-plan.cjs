@@ -12,8 +12,24 @@ assert.ok(plan(['js/input.js']).browser.includes('live-functional-desktop'));
 assert.ok(!plan(['css/style.css']).browser.includes('live-desktop'));
 assert.ok(!plan(['css/style.css']).browser.includes('planet-travel'));
 assert.ok(plan(['assets/x.glb']).browser.includes('asset-showroom'));
+
+// Registered Cinder ordinary desktop/phone tests must not silently disappear
+// when its actual placement module, fixture, asset or shared loader changes.
+for (const path of ['js/cinder-crew.js','tests/cinder-crew.mjs','tests/cinder-crew-browser.cjs','tools/build-cinder-cast.mjs','assets/ships/crooked-lantern.glb','js/asset-library.js']) {
+  const p=plan([path]);
+  assert.equal(p.risk,'targeted',path);
+  assert.ok(p.browser.includes('cinder-crew-'),path+' native desktop/phone');
+  assert.ok(p.deterministic.includes('node-cinder-crew'),path+' deterministic actual native encounter');
+  assert.ok(!p.browser.includes('planet-travel'),path+' no unrelated campaign travel');
+}
+assert.ok(plan(['js/main.js']).browser.includes('cinder-crew-'),'shared broad smoke includes native Cinder');
+assert.ok(!plan(['css/style.css']).browser.includes('cinder-crew-'),'unrelated UI preserves targeted scope');
+
 assert.ok(plan(['js/saves.js']).browser.includes('opening-choice-torn'));
 assert.ok(plan(['js/zenith.js']).browser.includes('zenith-commercial'));
+for (const path of ['js/audio-mix.js','js/ambient-stories.js','js/prelude-cue-gate.js','js/cinematic-timeline.js','js/immersion-presentation.js','tests/prologue-motion.cjs','tests/audio-immersion.mjs']) {
+  const p=plan([path]); assert.equal(p.risk,'targeted',path); assert.ok(p.browser.includes('immersion-')&&p.browser.includes('prologue-motion-'),path); assert.ok(p.deterministic.includes('node-audio-immersion')&&p.deterministic.includes('node-immersion-presentation'),path);
+}
 assert.equal(plan(['README.md'],true).mode,'release');
 assert.equal(plan([]).mode,'runtime');
 
@@ -67,6 +83,17 @@ assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n-'+added+'\n+'+added));
 assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+added+'\n+const ignored = true;'));
 assert.equal(plan(['tests/suite.cjs','tools/ci-plan.cjs'],false,{registryOnly:true}).mode,'policy');
 assert.equal(plan(['tests/suite.cjs','tools/ci-plan.cjs']).risk,'broad');
+const storyRegistration = "LIST.push(['habes-first-petition-desktop','habes-first-petition.cjs','desktop','300'],['habes-first-petition-phone','habes-first-petition.cjs','phone','300'],['elyndra-second-tally-desktop','elyndra-second-tally.cjs','desktop','300'],['elyndra-second-tally-phone','elyndra-second-tally.cjs','phone','300']);";
+const storyDiff='+++ b/tests/suite.cjs\n+'+storyRegistration;
+assert.ok(registrationOnly(storyDiff));
+for(const diff of [storyDiff+'\n-// removed',storyDiff.replace('300','30'),storyDiff+'\n+assert(false);']) assert.ok(!registrationOnly(diff));
+const storyFiles=['tests/suite.cjs','tools/ci-plan.cjs','js/elyndra-archipelago-activity.js','js/elyndra-data.js','js/elyndra-second-tally.js','js/habes-court.js','js/habes-petition.js','tests/elyndra-second-tally.cjs','tests/habes-first-petition.cjs','tests/elyndra.mjs','tests/habes-court.mjs'];
+const storyPlan=plan(storyFiles,false,{registryOnly:registrationOnly(storyDiff)});
+assert.equal(storyPlan.risk,'targeted');
+for(const job of ['elyndra-second-tally-','habes-first-petition-','elyndra-desktop','elyndra-phone','habes-browser','planet-travel','budget-desktop','budget-phone','fleet-detail-desktop','fleet-detail-phone']) assert.ok(storyPlan.browser.includes(job),job);
+assert.ok(storyPlan.deterministic.includes('node-saves'));
+assert.equal(plan([...storyFiles,'js/main.js'],false,{registryOnly:true}).risk,'broad');
+
 assert.ok(plan(['js/safehouse.js']).deterministic.includes('node-residence-stash'));
 assert.ok(plan(['js/safehouse.js']).browser.includes('residence-stash-'));
 assert.ok(plan(['js/orbital-activities.js']).deterministic.includes('node-orbital-expansion'));
