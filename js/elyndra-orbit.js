@@ -29,6 +29,10 @@ export function registerElyndraOrbit(globe){
  for(const d of defs){const b=buildCapital(d.type),pos=V3(...d.p),g=new THREE.Group();g.position.copy(pos);g.add(b.fore,b.aft);root.add(g);
  const k=new Kit();for(const s of [-1,1]){k.box(s*126,18,-55,5,58,116,0x728b86);for(let j=0;j<5;j++)k.box(s*126,20+j*8,-55,6,1,118,0x77c9c2);}
  g.add(k.build({cast:false,receive:false}));const boxes=b.boxes.map(q=>({...q,x0:q.x0+pos.x,x1:q.x1+pos.x,y0:q.y0+pos.y,y1:q.y1+pos.y,z0:q.z0+pos.z,z1:q.z1+pos.z}));
+ // The existing station mouth emitters hold a pedestrian-only field, as
+ // at the other native orbital docks. Vehicle collision ignores foot boxes.
+ const [mx,,mz]=b.dock.mouth,fy=b.dock.floorY;
+ boxes.push({x0:pos.x+mx-44,x1:pos.x+mx+44,y0:pos.y+fy-1,y1:pos.y+fy+27,z0:pos.z+mz,z1:pos.z+mz+1.4,foot:true});
  for(const s of [-1,1])boxes.push({x0:pos.x+s*126-3,x1:pos.x+s*126+3,y0:pos.y-11,y1:pos.y+47,z0:pos.z-113,z1:pos.z+3});
  const c=assets[d.id]={id:d.id,name:d.name,type:d.type,faction:'civil',pos,group:g,fore:b.fore,aft:b.aft,dock:b.dock,boxes,r:230,defs:[],subs:[],alive:true,dying:0};
  const pl=makeDockPlace(EORBIT,d.id,c,d,{folk:0,lampColor:0x8ae3d5}); pl.links=linkNodes?linkNodes(pl.nodes,boxes,90):[];G.places.push(pl);details[d.id]=pl;

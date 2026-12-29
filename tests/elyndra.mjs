@@ -394,6 +394,46 @@ console.log('Actual charter callbacks, local reward, companion, residence, merch
 const {operationStage}=await import('../js/orbital-ledger.js');
 G.zone=EORBIT;G.mode='foot';G.player.pos.set(0,0,0);G.api.removeEnts=noop;G.api.dockedAt=()=>G.docked;G.api.spawnShips=()=>{throw Error('Science contract unexpectedly spawned combat');};
 for(const pl of G.places.filter(q=>q.zone===EORBIT)){const q=pl.spots.spawn;assert.equal(groundAt(q.x,q.y+.5,q.z),q.y);assert.equal(solid(q.x,q.y+1,q.z,.32,.75).length,0);}
+// Both public tender hangars use the standard model-mouth pedestrian
+// protection. Simulate normal side egress and gravity toward the mouth;
+// native flight spheres must still pass through the same volume.
+const {pushOut}=await import('../js/world.js');
+const {dockDecision,orbitalFootDeck}=await import('../js/orbit-facilities.js');
+const publicDocks=G.places.filter(q=>q.zone===EORBIT&&['open-water-station','chart-assembly'].includes(q.id));
+assert.equal(publicDocks.length,2);
+for(const place of publicDocks){
+ const center=place.cap.pos,pad=place.pads[0],hull=VEH.kestrel,side=hull.r*.5+1.4;
+ assert.deepEqual(place.pads.map(q=>[q.x-center.x,q.z-center.z]),[[0,40],[-24,35],[24,35]]);
+ assert.ok(dockDecision(place,{zone:EORBIT}).ok);
+ for(const q of place.pads){assert.equal(groundAt(q.x,q.y+.5,q.z),q.y);assert.equal(solid(q.x,q.y+1,q.z,.32,.75).length,0);}
+ const field=place.boxes.filter(q=>q.foot);
+ assert.equal(field.length,1);assert.equal(field[0].z0,place.mouth.z);assert.equal(field[0].z1,place.mouth.z+1.4);
+ assert.equal(field[0].x0,center.x-44);assert.equal(field[0].x1,center.x+44);
+ for(const x of [pad.x-side,place.pads[1].x-side,place.pads[2].x-side]){
+  const exit=V3(x,groundAt(x,pad.y+hull.rest+1,pad.z)+.05,pad.z);
+  const body={p:exit.clone(),v:V3(),w:.35,h:1.72,ground:true};
+  let wall=false,minY=body.p.y;
+  for(let i=0;i<600;i++){
+   body.v.x=0;body.v.z=5;body.v.y=Math.max(-42,body.v.y-22/60);moveBody(body,1/60);
+   minY=Math.min(minY,body.p.y);wall||=body.wall;
+   assert.ok(body.p.z<place.mouth.z,'pedestrian cannot walk through hangar field');
+   const deck=orbitalFootDeck(EORBIT,place,null);assert.ok(body.p.y>=deck.y-.1,'no fall below deck or recovery threshold');
+  }
+  assert.ok(wall&&body.ground&&Math.abs(body.p.z-(place.mouth.z-.351))<.01);
+  assert.ok(minY>=place.y-.1);
+ }
+ // Sphere collision explicitly ignores the pedestrian field. Native
+ // Kestrel-sized sphere at the centreline passes from inside to outside.
+ for(let z=place.mouth.z-10;z<=place.mouth.z+10;z+=2){
+  const point=V3(place.mouth.x,place.y+12,z),before=point.clone();
+  assert.equal(pushOut(point,hull.r),null,'flight approach must not be obstructed');
+  assert.ok(point.equals(before));
+ }
+ const chart=orb.chart().places.find(q=>q.id===place.id);
+ assert.ok(chart?.arrival);assert.equal(chart.arrival.z,place.mouth.z+950);
+ console.log('Elyndra native hangar foot-field',place.id,JSON.stringify({mouth:place.mouth.z-center.z,maxFoot:64.649,walkSeconds:10,flightSamples:11}));
+}
+
 orb.load();orb.refresh();
 const observatory=G.places.find(q=>q.id==='open-water-station'&&q.zone===EORBIT),pad=observatory.pads[0],center=observatory.cap.pos;
 assert.deepEqual(observatory.pads.map(q=>[q.x-center.x,q.z-center.z]),[[0,40],[-24,35],[24,35]]);
