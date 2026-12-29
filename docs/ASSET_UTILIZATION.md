@@ -148,6 +148,15 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `kharuun-hab-high` | Mounted | Near-field high quality visual variant via asset-places.js; the original kharuun-hab placement, collision and animation remain canonical. |
 | `dockhand-medium` | Mounted | Near-field medium quality visual variant via asset-places.js; the original dockhand placement, collision and animation remain canonical. |
 | `dockhand-high` | Mounted | Near-field high quality visual variant via asset-places.js; the original dockhand placement, collision and animation remain canonical. |
+| `crooked-lantern-medium` | Mounted | Near-field medium quality visual variant via asset-places.js; the original crooked-lantern placement, collision and animation remain canonical. |
+| `crooked-lantern-high` | Mounted | Near-field high quality visual variant via asset-places.js; the original crooked-lantern placement, collision and animation remain canonical. |
+
+| `listener-gate-medium` | Mounted | Near-field medium visual variant via Halden Court native placement; original collision and route remain canonical. |
+| `listener-gate-high` | Mounted | Near-field high visual variant via Halden Court native placement; original collision and route remain canonical. |
+| `listener-hall-medium` | Mounted | Near-field medium visual variant via Halden Court native placement; original collision and route remain canonical. |
+| `listener-hall-high` | Mounted | Near-field high visual variant via Halden Court native placement; original collision and route remain canonical. |
+| `zenith-crown-spire-medium` | Mounted | Native Zenith-only near-field Medium crown merged into original two exterior material batches; original collision and route preserved. |
+| `zenith-crown-spire-high` | Mounted | Native Zenith-only near-field High crown merged into original two exterior material batches; original collision and route preserved. |
 
 ## Acceptance and expansion
 

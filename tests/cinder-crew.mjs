@@ -39,13 +39,13 @@ for(const q of [0,1,2,0]){
  quality=q;encounter.update(.033,eye);assert.equal(await encounter.mounted.ready,3);encounter.update(.033,eye);
  const mounted=encounter.mounted.group.children;assert.equal(mounted.length,3);assert.ok(mounted.every(o=>o.visible));
  assert.deepEqual(handles.map(h=>h.zone),['space','space'],'both named interactions remain available');
- const shipMesh=mounted.find(o=>o.userData.placementId===ship.id),expected=ship.id;assert.equal(shipMesh?.userData.assetVariantId,expected);
+ const shipMesh=mounted.find(o=>o.userData.placementId===ship.id),expected=ship.id+(q===0?'':q===1?'-medium':'-high');assert.equal(shipMesh?.userData.assetVariantId,expected);
  let draws=0,triangles=0;for(const node of mounted)node.traverseVisible(o=>{if(o.isMesh){draws++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
  const bytes=lib.usage().bytes;
  assert.ok(draws<=13&&triangles<7500&&bytes<224*1024,'original simultaneous Cinder cap q'+q+' '+JSON.stringify({draws,triangles,bytes}));
  tierStats.push({draws,triangles,bytes});
 }
-assert.ok(tierStats.every(m=>JSON.stringify(m)===JSON.stringify(tierStats[0])),'original canonical Cinder set stays in its unchanged budget at every graphics quality');
+assert.ok(tierStats[0].triangles<tierStats[1].triangles&&tierStats[1].triangles<tierStats[2].triangles);assert.deepEqual(tierStats[0],tierStats[3]);
 console.log('Cinder simultaneous native quality tiers',JSON.stringify({low:tierStats[0],medium:tierStats[1],high:tierStats[2]}));
 for(const [i,h] of handles.entries()){
  h.f();assert.equal(lastChoice.name,CINDER_CREW[i].name);assert.equal(lastChoice.opts.length,3);
