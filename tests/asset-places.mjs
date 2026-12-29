@@ -196,11 +196,12 @@ console.log('ok   placed models: clear spots, lazy mount, near-only drawing, col
     }
     providers.clear();
     const provideAny = (z, fn) => { providers.add(fn); return () => providers.delete(fn); };
-    const regional = acquireRegional(zone==='space'?VEYRA_VARIANTS:{}, library.get);
+    const variantMap = zone==='space'?VEYRA_VARIANTS:KHARUUN_VARIANTS;
+    const regional = acquireRegional(variantMap, library.get,{listing:library.listing});
     const scene = orbitDressing(zone, rows, {
       acquire: async id => {
         const lease = await regional(id); lease.scene.name = id;
-        if(zone==='space')assert.equal(lease.variant.id,VEYRA_VARIANTS[id]);
+        assert.equal(lease.variant.id,variantMap[id]);
         return lease;
       },
       manifest: library.listing, provide: provideAny,
@@ -245,7 +246,8 @@ console.log('ok   orbital scenery: clear of hulls and missions, solid, released 
     for(const [px,pz] of [[8,-59],[-5,-68],[-6,-59]])assert.ok(Math.hypot(row.at[0]-x-px,row.at[1]-z-pz)>3.5,row.id+' crowds prompt');
   }
   providers.clear();
-  const scene=orbitDressing('kharuun-orbit',COPPER_INTERIOR_PLACES,{acquire:library.get,manifest:library.listing,provide:(_z,fn)=>{providers.add(fn);return()=>providers.delete(fn);}});
+  const regional=acquireRegional(KHARUUN_VARIANTS,library.get,{listing:library.listing});
+  const scene=orbitDressing('kharuun-orbit',COPPER_INTERIOR_PLACES,{acquire:async id=>{const lease=await regional(id);assert.equal(lease.variant.id,KHARUUN_VARIANTS[id]);return lease;},manifest:library.listing,provide:(_z,fn)=>{providers.add(fn);return()=>providers.delete(fn);}});
   scene.load();assert.equal(await scene.placed.ready,0);
   scene.update(.1,{x,y:y-49,z:z-63});assert.equal(await scene.placed.ready,4);
   let draws=0,triangles=0;scene.placed.group.traverse(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3;}});

@@ -5,7 +5,7 @@ import { register } from 'node:module';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c);}`));
 const noop = () => {}, ctx = new Proxy({}, { get: (t, k) => k in t ? t[k] : k === 'measureText' ? () => ({ width: 10 }) : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop: noop }) : k === 'getImageData' ? () => ({ data: new Uint8ClampedArray(4) }) : noop, set: (t, k, v) => (t[k] = v, true) });
 globalThis.document = { createElement: () => ({ getContext: () => ctx, style: {} }) }; globalThis.matchMedia = () => ({ matches: false }); globalThis.addEventListener = noop;
-const { G, V3 } = await import('../js/core.js'), { surfaceFor } = await import('../js/universe.js'); await import('../js/habes.js');
+const { G, V3, THREE } = await import('../js/core.js'), { surfaceFor } = await import('../js/universe.js'); await import('../js/habes.js');
 const D = await import('../js/corrowmere-data.js'), H = await import('../js/habes-data.js'), { ui } = await import('../js/ui.js'), { groundAt, solid, moveBody, zoneRoot } = await import('../js/world.js');
 const { mazePlan, MAZE } = await import('../js/corrowmere-scene.js'), { applyIsleTerms, treatmentPrice } = await import('../js/corrowmere.js'), { rpgLoad, addItem, itemCount } = await import('../js/rpg.js'), { journalLoad, unlocked } = await import('../js/journal.js'), { value } = await import('../js/relations.js'), { buyPrice } = await import('../js/economy.js'), { merchant } = await import('../js/merchants.js'), { dayKey } = await import('../js/contracts.js');
 const ok = m => console.log('ok    ' + m), W = (u, v) => D.W(u, v), planet = surfaceFor('habes'), handles = [];
@@ -33,9 +33,22 @@ ui.choose = q => { opts = q.opts; line = [q.text].flat().join('\n'); }; ui.banne
 G.api = { save() { saves++; }, radio: noop, shop(id) { shop = id; }, heal(n) { G.player.hp = Math.min(G.player.maxHp, G.player.hp + n); }, placeAtPoint(x, y, z) { G.player.pos.set(x, y, z); }, interact(d) { const h = { ...d, remove() { handles.splice(handles.indexOf(h), 1); } }; handles.push(h); return h; }, removeEnts: noop };
 planet.load(); const home = handles.length, tick = (dt = 1 / 60) => planet.campaign.update(dt), root = zoneRoot('habes').children.find(c => c.name === 'Corrowmere');
 tick(); assert.equal(root.children.length, 1, 'from Glassmere only the skyline is mounted'); assert.ok(root.children[0].visible);
+// The original Habes seabed is the sole native visible bottom at the former
+// overlapping sites: neither distant nor detailed Corrowmere redraws it.
+const sharedBottom=zoneRoot('habes').getObjectByName('Habes ground');zoneRoot('habes').updateMatrixWorld(true);
+function checkSharedSeabed(name){const local=root.getObjectByName(name);assert.ok(local,name);
+ for(const [x,z] of [[1020,200],[2170,1050],[2050,1140]]){
+  const ray=new THREE.Raycaster(V3(x,100,z),V3(0,-1,0),0,180);
+  assert.ok(ray.intersectObject(sharedBottom).some(h=>Math.abs(h.point.y+34)<.02),'main substrate retained');
+  assert.equal(ray.intersectObject(local).filter(h=>h.point.y<=D.SEA-10).length,0,'no second deep ocean floor '+name);
+ }
+}
+checkSharedSeabed('Corrowmere far ground');
+
 G.player.pos.set(480, 0, 335); let steps = 0; const place = id => G.places.find(p => p.id === id); while (!place('lanthorn').people.length && steps++ < 60) tick(); assert.ok(steps > 5 && steps < 60, 'the isle builds over several frames as you approach: ' + steps);
 const shown = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; }; let draws = 0, tris = 0; root.traverse(o => { if (o.isMesh && shown(o)) { draws++; tris += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); } });
 assert.ok(draws <= 22, 'draws ' + draws); assert.ok(tris < 400000, 'triangles ' + tris); ok(`mounted in ${steps} frames: ${draws} draws, ${Math.round(tris / 1000)}k triangles`);
+zoneRoot('habes').updateMatrixWorld(true);checkSharedSeabed('Corrowmere ground');
 // ---- every spot can be stood on, and reached on foot from the mole by the player's own mover
 {
   const cell = 2, key = (x, z) => Math.round(x / cell) + ',' + Math.round(z / cell), seen = new Map(), start = W(-860, -425), q = [[start[0], H.height(...start), start[1]]]; seen.set(key(start[0], start[1]), q[0][1]);

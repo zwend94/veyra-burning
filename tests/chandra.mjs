@@ -240,15 +240,17 @@ body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);body.p.set(372,0,-1
  assert.deepEqual(disk.read(1).flags.chandra.northern,{seen:7,decision:'protected'});
  // Physical reflection puzzle: old observed sites/choice remain and actual
  // leased circle colliders leave all three distinct marked approaches clear.
- const {REFLECTION_POINTS,REFLECTION_START,REFLECTION_CODEX,reflectionAct,reflectionOrigin,cleanReflection}=await import('../js/chandra-reflection.js');
+ const {REFLECTION_POINTS,REFLECTION_START,REFLECTION_CANCEL,REFLECTION_CODEX,reflectionAct,reflectionOrigin,cleanReflection}=await import('../js/chandra-reflection.js');
  const {boundedGroundPath}=await import('../js/surface-path.js'),{unlocked}=await import('../js/journal.js');
  assert.equal(reflectionAct({},'start',null,{agreed:false}),null);
  assert.equal(reflectionOrigin({convergence:{v:1,done:['cv_chandra'],picks:{chandra:'voices'}}}),'local');
  for(const origin of ['local','count','voices']){
   let t=reflectionAct({},'start',null,{agreed:true,origin}).state;
+  assert.equal(reflectionAct({},'cancel',null,{agreed:true}),null);assert.equal(reflectionAct(t,'cancel',null,{agreed:false}),null);
+  const abandoned=reflectionAct(t,'cancel',null,{agreed:true});assert.equal(abandoned.result,'cancelled');assert.deepEqual(abandoned.state,cleanReflection(null));
   t=reflectionAct(t,'touch','sky',{agreed:true}).state;assert.equal(t.index,0);assert.equal(t.attempts,1);
   for(const key of ['ground','shade','sky'])t=reflectionAct(t,'touch',key,{agreed:true}).state;
-  assert.equal(t.step,2);assert.equal(reflectionAct(t,'touch','ground',{agreed:true}),null);
+  assert.equal(t.step,2);assert.equal(reflectionAct(t,'touch','ground',{agreed:true}),null);assert.equal(reflectionAct(t,'cancel',null,{agreed:true}),null);
  }
  const oldNorthern=JSON.stringify(G.flags.chandra.northern),oldStep=G.flags.chandra.step,cr=G.credits,xp=G.rpg.xp;
  G.flags.convergence={v:1,heard:true,done:['cv_arrivals','cv_kharuun','cv_chandra'],picks:{chandra:'voices'}};
@@ -265,14 +267,26 @@ body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);body.p.set(372,0,-1
  touchMark('shade');assert.equal(G.flags.chandra.northern.reflection.index,0);assert.equal(G.flags.chandra.northern.reflection.attempts,1);
  touchMark('ground');assert.equal(G.flags.chandra.northern.reflection.index,1);
  assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));assert.equal(cleanReflection(disk.read(1).flags.chandra.northern.reflection).index,1);
- touchMark('shade');touchMark('sky');assert.equal(G.flags.chandra.northern.reflection.step,2);assert.equal(G.credits,cr+90);assert.equal(G.rpg.xp,xp+35);assert.ok(unlocked(REFLECTION_CODEX));
+ // Mira can intentionally abandon a partially saved sequence, without
+ // changing the already recorded visit, reward, XP or relationship.
+ const relBefore=JSON.stringify(G.flags.rel);
+ player=V3(NORTHERN_SITES.village[0],height(...NORTHERN_SITES.village),NORTHERN_SITES.village[1]);body.p.copy(player);body.v.set(0,0,0);
+ mira.f();assert.match(dialog.text,/set the circuit aside/);const stale=dialog.opts.find(o=>o.t===REFLECTION_CANCEL).f;choose(REFLECTION_CANCEL);
+ assert.deepEqual(cleanReflection(G.flags.chandra.northern.reflection),cleanReflection(null));
+ assert.equal(G.credits,cr);assert.equal(G.rpg.xp,xp);assert.equal(JSON.stringify(G.flags.rel),relBefore);
+ assert.equal(G.flags.chandra.northern.seen,7);assert.equal(G.flags.chandra.northern.decision,'protected');
+ assert.ok([...handles].filter(h=>Object.values(REFLECTION_POINTS).some(q=>q.label===h.label)).every(h=>h.zone===''));
+ assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));
+ assert.deepEqual(cleanReflection(disk.read(1).flags.chandra.northern.reflection),cleanReflection(null));
+ mira.f();choose(REFLECTION_START);const restarted=G.flags.chandra.northern.reflection;stale();assert.equal(G.flags.chandra.northern.reflection,restarted);assert.equal(restarted.step,1);
+ touchMark('ground');touchMark('shade');touchMark('sky');assert.equal(G.flags.chandra.northern.reflection.step,2);assert.equal(G.credits,cr+90);assert.equal(G.rpg.xp,xp+35);assert.ok(unlocked(REFLECTION_CODEX));
  assert.equal(G.flags.rel['chandra-north-mira'].seen['north-reflection-complete'],1);
  const h=[...handles].find(h=>h.label===REFLECTION_POINTS.sky.label);assert.equal(h.zone,'');h.f();assert.equal(G.credits,cr+90);
  const {reflection,...keptNorthern}=G.flags.chandra.northern;assert.equal(JSON.stringify(keptNorthern),oldNorthern);assert.equal(G.flags.chandra.step,oldStep);assert.equal(JSON.stringify(G.flags.convergence),oldCv);
  assert.ok(p.chart().places.some(q=>q.id==='chandra-reflection-circle'));
- player=V3(NORTHERN_SITES.village[0],height(...NORTHERN_SITES.village),NORTHERN_SITES.village[1]);mira.f();assert.match(dialog.text,/marked complete/);assert.ok(!dialog.opts.some(o=>o.t===REFLECTION_START));
+ player=V3(NORTHERN_SITES.village[0],height(...NORTHERN_SITES.village),NORTHERN_SITES.village[1]);mira.f();assert.match(dialog.text,/marked complete/);assert.ok(!dialog.opts.some(o=>[REFLECTION_START,REFLECTION_CANCEL].includes(o.t)));stale();assert.equal(G.flags.chandra.northern.reflection.step,2);assert.equal(G.credits,cr+90);
  assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));assert.equal(disk.read(1).flags.chandra.northern.reflection.step,2);
- console.log('Actual Chandra circle movement, wrong order/reset, partial saves, completion/relation/Codex and old field/galactic state pass.');
+ console.log('Actual Chandra circle movement, wrong order/reset, partial saves, abandonment/restart, stale callback, completion/relation/Codex and old field/galactic state pass.');
 
   for(const [site,q] of Object.entries(NORTHERN_SITES)){assert.ok(Math.hypot(...q)<NORTHERN_LIMIT,site);assert.ok(p.chart().places.some(m=>Math.abs(m.x-q[0])<.01&&Math.abs(m.z-q[1])<.01),site);}
  p.unload();assert.equal(fixedReleased,fixedOwned.size,'fixed colonnade releases regional materials on departure');assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);

@@ -5,7 +5,7 @@
 const assert=require('node:assert/strict'),path=require('node:path');
 module.exports=async function reflectionFixture(p,phone){
  const wait=ms=>p.waitForTimeout(ms),run=s=>p.sim(s,1/30),tag=phone?'phone':'desktop';
- const {sites,points,start,code}=await p.evaluate(async()=>{const n=await import('/js/chandra-northern-data.js'),r=await import('/js/chandra-reflection.js');return{sites:n.NORTHERN_SITES,points:r.REFLECTION_POINTS,start:r.REFLECTION_START,code:r.REFLECTION_CODEX};});
+ const {sites,points,start,cancel,code}=await p.evaluate(async()=>{const n=await import('/js/chandra-northern-data.js'),r=await import('/js/chandra-reflection.js');return{sites:n.NORTHERN_SITES,points:r.REFLECTION_POINTS,start:r.REFLECTION_START,cancel:r.REFLECTION_CANCEL,code:r.REFLECTION_CODEX};});
  await p.evaluate(phone=>{VB.G.flags.chandra={step:0};VB.G.credits=5000;if(phone)VB.G.flags.convergence={v:1,heard:true,done:['cv_arrivals','cv_kharuun','cv_chandra'],picks:{chandra:'voices'}};VB.spawnAt('chandra-watershed-hamlet','chandra');},phone);
  await p.settleScene();
  await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>B.inp,null,{polling:50});
@@ -39,6 +39,11 @@ module.exports=async function reflectionFixture(p,phone){
   const oldNorthern=await p.evaluate(()=>JSON.stringify(VB.G.flags.chandra.northern)),funds=await p.evaluate(()=>VB.G.credits);
   await use('Talk to Mira Solen',start);
   assert.ok(await p.evaluate(phone=>VB.G.flags.chandra.northern.reflection.origin===(phone?'voices':'local')&&VB.G.flags.chandra.step===0,phone),'local circuit available without first campaign/Convergence gate');
+  // Use the real Mira action to abandon, then restart. The original sequence
+  // below still tests ordinary physical movement, wrong order and partial save.
+  await use('Talk to Mira Solen',cancel);
+  assert.ok(await p.evaluate(funds=>VB.G.flags.chandra.northern.reflection.step===0&&VB.G.credits===funds&&!VB.G.handles.some(h=>h.zone==='chandra'&&/^Set the (ground|shade|sky) mark$/.test(h.label))&&Object.keys(localStorage).filter(k=>k.startsWith('veyra-burning-2-slot')).some(k=>JSON.parse(localStorage.getItem(k)).flags?.chandra?.northern?.reflection?.step===0),funds),'ordinary Mira abandonment saves and clears inlays without reward');
+  await use('Talk to Mira Solen',start);
   await walk(points.shade.at,points.shade.label);await use(points.shade.label);
   assert.ok(await p.evaluate(()=>VB.G.flags.chandra.northern.reflection.index===0&&VB.G.flags.chandra.northern.reflection.attempts===1),'incorrect physical order safely resets');
   await walk(points.ground.at,points.ground.label);await use(points.ground.label);

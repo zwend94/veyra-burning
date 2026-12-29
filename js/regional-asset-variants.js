@@ -43,6 +43,25 @@ const finishes = {
     'Workshop matte': {tint:[.95,.83,.68],roughness:.91,metalness:.04},
     'Brushed metal': {tint:[.84,.76,.64],roughness:.84,metalness:.28},
   },
+  // The frontier uses dry lime/clay and reused iron, not polished orbital alloy.
+  frontierAdobe: {
+    'Workshop matte': {tint:[.96,.85,.69],roughness:.94,metalness:.015},
+    'Brushed metal': {tint:[.81,.74,.61],roughness:.83,metalness:.34},
+  },
+  // Public waterworks and green civic furniture use a maintained ceramic finish.
+  oasisCeramic: {
+    'Workshop matte': {tint:[.89,.96,.84],roughness:.6,metalness:.025},
+    'Brushed metal': {tint:[.95,.85,.64],roughness:.5,metalness:.52},
+  },
+  // Copper Ledger's permanent civilian infrastructure carries local patina.
+  copperAssembly: {
+    'Workshop matte': {tint:[.95,.80,.63],roughness:.79,metalness:.12},
+    'Brushed metal': {tint:[.94,.68,.48],roughness:.68,metalness:.57},
+  },
+  waterService: {
+    'Workshop matte': {tint:[.85,.95,.83],roughness:.67,metalness:.08},
+    'Brushed metal': {tint:[.83,.87,.76],roughness:.56,metalness:.48},
+  },
   carrierHarness: {
     'Brushed metal': {tint:[.95,.76,.57],roughness:.87,metalness:.22},
   },
@@ -63,6 +82,24 @@ const finishes = {
   reliefFittings: {
     'Workshop matte': {tint:[.87,.96,.91],roughness:.59,metalness:.07},
     'Brushed metal': {tint:[.76,.89,.91],roughness:.52,metalness:.46},
+  },
+  // Distinguish rain-exposed civic masonry, shop enamel and utility iron.
+  // Emissive/glass slots are not overridden: signs and route lights stay legible.
+  urbanBrick: {
+    'Workshop matte': {tint:[.91,.80,.72],roughness:.88,metalness:.025},
+    'Brushed metal': {tint:[.84,.82,.81],roughness:.65,metalness:.43},
+  },
+  civicStone: {
+    'Workshop matte': {tint:[.94,.96,.93],roughness:.79,metalness:.025},
+    'Brushed metal': {tint:[.87,.82,.73],roughness:.51,metalness:.55},
+  },
+  shopEnamel: {
+    'Workshop matte': {tint:[.89,.91,.95],roughness:.53,metalness:.08},
+    'Brushed metal': {tint:[.89,.92,.95],roughness:.42,metalness:.6},
+  },
+  utilityIron: {
+    'Workshop matte': {tint:[.78,.81,.83],roughness:.90,metalness:.08},
+    'Brushed metal': {tint:[.87,.85,.83],roughness:.76,metalness:.49},
   },
   rainService: {
     'Workshop matte': {tint:[.83,.84,.85],roughness:.85,metalness:.06},
@@ -113,6 +150,19 @@ export const KHARUUN_VARIANTS = regional('kharuun', {
   'pump-skid':'desertService', 'cargo-crate':'desertService',
   'kharuun-condenser':'desertService', 'kharuun-cistern':'desertService',
   'kharuun-windpump':'desertService',
+  'kharuun-hab':'frontierAdobe', 'kharuun-stall':'frontierAdobe',
+  'tavern-bar':'frontierAdobe', 'table-set':'oasisCeramic',
+  'deck-lamp':'frontierAdobe', 'command-console':'waterService',
+  'chandra-garden-arcade':'oasisCeramic','civic-plaza-pool':'oasisCeramic',
+  'station-hub':'copperAssembly', 'station-ring':'copperAssembly',
+  'docking-arm':'copperAssembly', 'hangar-bay':'copperAssembly',
+  'cargo-tug':{finish:'copperAssembly',marking:{band:[1.15,1.65],above:.24,color:[.78,.46,.17]}},
+  'relief-shuttle':{finish:'waterService',marking:{band:[-.72,-.28],above:.12,color:[.24,.62,.44]}},
+  'witness-terminal':'waterService',
+  // Preserve the regional activities' unchanged envelopes and prompt geometry.
+  'glass-expanse-salvage':'desertService', 'redscar-wash-gauge':'waterService',
+  'irongrave-verifier-desk':'copperAssembly',
+
   // The metallic hips primitive is equipment hardware. The shared matte
   // material also covers skin and is deliberately outside these recipes.
   'dockhand':'carrierHarness', 'market-vendor':'stallHardware',
@@ -120,6 +170,11 @@ export const KHARUUN_VARIANTS = regional('kharuun', {
 });
 export const VEYRA_VARIANTS = regional('veyra', {
   'metro-transit-platform':'rainService',
+  'metro-sidewalk-service':'rainService', 'metro-civic-colonnade':'civicStone',
+  'metro-corner-storefront':'shopEnamel', 'table-set':'shopEnamel',
+  'tower-podium':'urbanBrick', 'storefront-provisions':'shopEnamel',
+  'dominion-envoy-residence':'civicStone','road-pylon':'utilityIron',
+  'civic-monument':'civicStone','dominion-admin-block':'civicStone',
   'station-hub':'orbitalAlloy', 'station-ring':'orbitalAlloy',
   'docking-arm':'orbitalFreight', 'hangar-bay':'orbitalFreight',
   'cargo-tug':{finish:'orbitalFreight',marking:{band:[1.15,1.65],above:.24,color:[.95,.47,.09]}},

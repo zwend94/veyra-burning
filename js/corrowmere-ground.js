@@ -49,7 +49,13 @@ export function buildIsleGround(coarse = false) {
     };
     for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) put(a, b);
     const id = (a, b) => base + b * (n + 1) + a;
-    for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) { if (!coarse && inTown(u0 + a * s, v0 + b * s, -.01) && inTown(u0 + a * s + s, v0 + b * s + s, -.01)) continue; idx.push(id(a, b), id(a, b + 1), id(a + 1, b), id(a + 1, b), id(a, b + 1), id(a + 1, b + 1)); }
+    // The main Habes polar terrain already owns the deep ocean substrate.
+    // Corrowmere supplies its raised island and shoreline, not a second sea
+    // floor. Keep all coastal, land and mole surfaces; omit only complete
+    // triangles in the outer deeply submerged band (10 m below sea level).
+    // The canonical height/collision resolver is unchanged.
+    const tri=(a,b,c)=>{if([a,b,c].every(i=>pos[i*3+1]<=SEA-10))return;idx.push(a,b,c);};
+    for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) { if (!coarse && inTown(u0 + a * s, v0 + b * s, -.01) && inTown(u0 + a * s + s, v0 + b * s + s, -.01)) continue; tri(id(a,b),id(a,b+1),id(a+1,b));tri(id(a+1,b),id(a,b+1),id(a+1,b+1)); }
     // A skirt hangs wherever the neighbour is cut differently, and takes the same shading.
     for (const [di, dj, cell] of [[0, -1, k => [k, 0]], [1, 0, k => [n, k]], [0, 1, k => [n - k, n]], [-1, 0, k => [0, n - k]]]) {
       if (at(i + di, j + dj) === n) continue; const low = pos.length / 3;

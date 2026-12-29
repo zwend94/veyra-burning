@@ -16,6 +16,18 @@ const s=R.rpgState();s.inventory=[];s.bag=[];
 assert.equal(S.buyResidence('halden'),true);assert.equal(G.credits,7600);
 assert.equal(S.buyResidence('halden'),false);assert.equal(G.credits,7600);
 assert.equal(S.buyResidence('zenith'),true);assert.equal(G.credits,1400);
+// Genuine registered properties share the same ledger; an unbought one never
+// appears as owned, and displaying the portfolio cannot charge the player.
+assert.ok(S.registerResidence({id:'test-regional-suite',zone:'habes',name:'Test Regional Suite',price:500,blurb:'Fixture registered through the normal property API'}));
+assert.ok(S.registerResidence({id:'test-other-suite',zone:'chandra',name:'Test Other Suite',price:500,blurb:'Fixture for a property not purchased'}));
+assert.equal(S.buyResidence('test-regional-suite'),true);assert.equal(G.credits,900);
+const portfolioBefore=JSON.stringify({credits:G.credits,homes:S.homes()});
+const portfolio=S.ownedResidenceDirectory();
+assert.deepEqual(portfolio.map(q=>q.id).sort(),['halden','test-regional-suite','zenith']);
+assert.equal(portfolio.find(q=>q.id==='halden').world,'Veyra');assert.equal(portfolio.find(q=>q.id==='test-regional-suite').world,'Habes');
+assert.equal(portfolio.find(q=>q.id==='zenith').world,'Zenith Exchange · Veyra orbit');
+assert.equal(JSON.stringify({credits:G.credits,homes:S.homes()}),portfolioBefore);
+
 assert.equal(R.addItem('chit',7),7);assert.equal(R.addItem('lamp_key',1),1);
 const coat=R.give('work_coat');assert.ok(coat);assert.equal(R.equip(coat.uid),'coat');
 assert.equal(S.storeGear(coat.uid),false);
@@ -33,6 +45,7 @@ G.flags.homes={...S.homes(),bag:[{id:'chit',n:9998},{id:'chit',n:53},{id:'constr
 let h=S.homes();assert.deepEqual(h.bag,[{id:'chit',n:10051}]);
 const roundtrip=upgrade(JSON.parse(JSON.stringify({v:2,story:4,credits:G.credits,flags:G.flags})),{kestrel:1,heron:1});
 G.flags=roundtrip.flags;h=S.homes();assert.equal(h.bag[0].n,10051,'legitimate total over prior 9999 survives actual Format-2 round trip');assert.ok(S.owned('halden')&&S.owned('zenith'));
+assert.deepEqual(S.ownedResidenceDirectory(),portfolio,'property directory reads identical ownership after Format 2 restore');
 const state=R.rpgState();
 state.inventory=[];state.bag=[];R.addItem('chit',4);
 G.flags.homes={...S.homes(),bag:[{id:'chit',n:MAX-2}]};h=S.homes();

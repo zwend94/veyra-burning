@@ -98,6 +98,18 @@ export function createGalacticGeography(nodes, registry) {
   return Object.freeze({
     // Authoring validation can resolve dormant endpoints without making them visible.
     isRegisteredOrbit: id => entities.get(id)?.kind === 'orbit',
+    // Authoring-only dependency identity, including dormant ancestry. This
+    // never exposes a node or its content to ordinary visible queries.
+    registeredRegionPacks(id) {
+      let node = entities.get(id);
+      if (node?.kind !== 'region') return undefined;
+      const packs = new Set();
+      while (node) {
+        if (node.pack != null) packs.add(node.pack);
+        node = entities.get(node.parent);
+      }
+      return [...packs];
+    },
     get(id) {
       const node = entities.get(id);
       return visible(node) ? node : undefined;
