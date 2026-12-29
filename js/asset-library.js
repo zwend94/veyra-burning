@@ -234,3 +234,10 @@ export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget(
 const library=createAssetLibrary();
 export const acquireAsset=id=>library.get(id).catch(e=>{globalThis.VBTelemetry?.capture('asset-load',e);throw e;});
 export const assetManifest=()=>library.listing();
+
+// Variants use the same bounded, reference-counted model leases as native assets.
+export { registerAssetVariant, assetVariant, assetVariants } from './asset-variants.js';
+export async function acquireVariant(id) {
+  const { acquireAssetVariant } = await import('./asset-variants.js');
+  return acquireAssetVariant(id, acquireAsset);
+}
