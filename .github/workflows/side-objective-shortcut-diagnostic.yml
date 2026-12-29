@@ -1,0 +1,85 @@
+name: Desktop side objective keyboard exact candidate (review only)
+on:
+  push:
+    branches: [diagnostic/desktop-side-objective-shortcut-20261229]
+permissions:
+  contents: read
+jobs:
+  ordinary-keyboard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 163418839f394c9530d2ec96ab278b8e89bfd467
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Existing job callback and ordinary desktop L key
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "163418839f394c9530d2ec96ab278b8e89bfd467"
+          test "$(git rev-parse HEAD^{tree})" = "3c815b59754e4e3da0fb77542aec8dd7fa1c9e71"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          cat > tests/side-objective-shortcut-review-only.cjs <<'EOF'
+          require('./lib.cjs').run(async p => {
+            // Normal Halden harness setup. Open the existing Ledger dialogue
+            // callback; the real UI offer is accepted by mouse, no injected job.
+            await p.go(() => { VB.missions.talkTo('ledger'); return VB.ui.isOpen(); });
+            await p.waitForTimeout(300);
+            const offer = p.locator('.talk button.opt').filter({hasText:/\(\d+ cr\)/}).first();
+            await offer.waitFor({timeout:7000});
+            await offer.click(); await p.waitForTimeout(300); await p.sim(.15);
+            const read = () => p.go(() => {
+              const side = document.querySelector('#hud .job'), main = [...document.querySelectorAll('#hud .obj')].find(el=>!el.classList.contains('job'));
+              const ctrl = [...document.querySelectorAll('#hud [aria-keyshortcuts="L"]')].filter(el=>!el.hidden && el.offsetParent);
+              return {job:VB.missions.jobTitle(),objective:VB.missions.jobObjective(),side:side.hidden,main:main.hidden,
+                waypoint:JSON.stringify(VB.G.waypoint),credits:VB.G.credits,flags:JSON.stringify(VB.G.flags),visibleKeyCue:ctrl.length,
+                map:!!document.querySelector('.map'),layer:document.querySelector('.map .chart')?.dataset.layer};
+            });
+            const before=await read(); p.ok(before.job && before.objective && !before.map && before.visibleKeyCue===1,'real job accepted through existing UI and desktop side-card key cue is visible');
+            await p.keyboard.press('KeyL'); const first=await read();
+            await p.keyboard.press('KeyL'); const second=await read();
+            const stable = q => q.job===before.job && JSON.stringify(q.objective)===JSON.stringify(before.objective) && q.main===before.main && q.waypoint===before.waypoint && q.credits===before.credits && q.flags===before.flags;
+            p.ok(first.side!==before.side&&second.side===before.side&&stable(first)&&stable(second),'actual ordinary L twice toggles only the side card, job and main state unchanged');
+            await p.screenshot({path:'tests/shots/side-objective-shortcut.png'});
+            await p.keyboard.press('KeyM'); await p.sim(.15); await p.waitForTimeout(300);
+            const m=await read(); p.ok(m.map && !!m.layer,'existing M map binding opens the local chart');
+            await p.keyboard.press('KeyL'); await p.waitForTimeout(150); const ml=await read();
+            p.ok(ml.map && ml.layer!==m.layer && ml.side===m.side && ml.job===before.job,'existing modal L still changes layer and does not toggle HUD');
+            await p.keyboard.press('KeyM'); await p.waitForTimeout(200);
+            const closed=await read(); p.ok(!closed.map&&closed.side===second.side&&closed.job===before.job,'closing map restores unchanged side preference and job');
+          },{w:960,h:540}).catch(e=>{console.error(e);process.exit(1)});
+          EOF
+          rc=0
+          node tests/side-objective-shortcut-review-only.cjs 2>&1 | tee ci-results/desktop.log || rc=$?
+          git diff --exit-code -- js css || rc=1
+          printf 'desktop=%s\n' "$rc" > ci-results/verdict.txt
+          test "$rc" = 0
+      - name: Preserve diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: side-objective-shortcut-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/side-objective-shortcut.png
+          retention-days: 7
