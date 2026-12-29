@@ -52,7 +52,9 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `ruin-wall` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `ruin-column` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `ruin-stela` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
-| `kharuun-windpump` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `kharuun-windpump` | Mounted | Native Ashwater waterworks khdressing.js at -46,-18; original Low with Turn clip and canonical collision. |
+| `kharuun-windpump-medium` | Mounted | Native 48m near-field Medium visual, 1,220 triangles and 3 draws; retained Turn animation phase and exact footprint. |
+| `kharuun-windpump-high` | Mounted | Native 48m near-field High visual, 1,784 triangles and 3 draws; decorative lattice/trim geometry with exact Turn clip and unchanged collision. |
 | `kharuun-cistern` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `redscar-spire` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `glass-outcrop` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |

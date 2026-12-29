@@ -304,3 +304,46 @@ console.log('ok   orbital scenery: clear of hulls and missions, solid, released 
  }
  console.log('ok native quality switches, original collision, pose phase, distance/low eviction, failed and canceled upgrades, lifecycle');
 }
+
+
+// Ashwater's actual licensed windpump placement participates in the same
+// native quality resolver. Its existing Turn clip, collision and region
+// finish survive a live visual upgrade without resetting the wheel.
+{
+ const {ASSET_QUALITY}=await import('../js/asset-quality.js');
+ const id='kharuun-windpump',family=ASSET_QUALITY[id],row=KHARUUN_PLACES.find(q=>q.id===id);
+ assert.deepEqual(row.at,[-46,-18]);assert.equal(row.clip,'Turn');assert.equal(row.range,420);
+ const qLibrary=createAssetLibrary({fetcher:read,root:new URL('https://fixture.invalid/'),budget:{bytes:8*1024*1024,triangles:150000}});
+ const regional=acquireRegional(KHARUUN_VARIANTS,qLibrary.get,{listing:qLibrary.listing});
+ const profiles=(await qLibrary.listing()).filter(a=>[id,family.medium,family.high].includes(a.id));
+ let q=0;
+ const scene=placeAssets({parent,zone:'kharuun',rows:[row],ground:height,provide,quality:()=>q,
+  acquire:async selected=>{const lease=await regional(selected);assert.equal(lease.sourceId,selected);assert.equal(lease.variant.id,KHARUUN_VARIANTS[id]);assert.equal(lease.animations[0].name,'Turn');return lease;},
+  manifest:qLibrary.listing});
+ const [x,z]=row.at,eye=V3(x+5,height(x,z)+1.7,z),current=()=>scene.group.children[0],wheel=()=>current().getObjectByName('assetNode_1');
+ const solid=()=>{const b=[];for(const f of providers)f(x,z,3,b);return b;};
+ scene.update(0,eye);await scene.ready;assert.equal(current().userData.assetVariantId,id);
+ const originalAt=current().position.clone(),boxes=solid();assert.equal(boxes.length,1);
+ const originalPose=wheel().quaternion.clone();scene.update(.73,eye);assert.ok(Math.abs(wheel().quaternion.dot(originalPose))<.99,'original Turn clip is actually animated');
+ for(const [quality,selected] of [[1,family.medium],[2,family.high],[0,id]]){
+  const old=current(),priorPose=wheel().quaternion.clone(),materials=new Set(),geometries=new Set();
+  old.traverse(o=>{if(o.isMesh){materials.add(o.material);geometries.add(o.geometry);}});
+  let md=0,gd=0;for(const m of materials)m.addEventListener('dispose',()=>md++);for(const g of geometries)g.addEventListener('dispose',()=>gd++);
+  q=quality;scene.update(0,eye);assert.equal(current(),old);assert.deepEqual(solid(),boxes);
+  await scene.ready;const m=current(),profile=profiles.find(r=>r.id===selected);
+  assert.equal(m.userData.assetVariantId,selected);assert.equal(m.userData.placementId,id);assert.equal(scene.group.children.length,1);
+  assert.deepEqual(m.position,originalAt);assert.deepEqual(solid(),boxes);
+  assert.ok(Math.abs(wheel().quaternion.dot(priorPose))>1-1e-6,'Turn phase retained across actual quality swap');
+  let tris=0,draws=0;m.traverse(o=>{if(o.isMesh){draws++;tris+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
+  assert.equal(draws,3);assert.equal(tris,profile.triangles);assert.equal(qLibrary.usage().bytes,profile.bytes);assert.equal(qLibrary.usage().triangles,profile.triangles);
+  assert.equal(old.parent,null);assert.equal(md,materials.size);assert.equal(gd,geometries.size);
+ }
+ q=2;scene.update(0,eye);await scene.ready;assert.equal(current().userData.assetVariantId,family.high);
+ const highPose=wheel().quaternion.clone();scene.update(0,V3(x+64,eye.y,z));await scene.ready;
+ assert.equal(current().userData.assetVariantId,id,'distance fallback to canonical visual');
+ assert.ok(Math.abs(wheel().quaternion.dot(highPose))>1-1e-6);
+ assert.deepEqual(solid(),boxes);assert.equal(qLibrary.usage().bytes,profiles.find(a=>a.id===id).bytes);
+ scene.update(0,V3(x+700,eye.y,z));assert.equal(scene.mounted,0);assert.equal(qLibrary.usage().bytes,0);assert.equal(solid().length,0);
+ scene.dispose();assert.equal(parent.children.length,0);assert.equal(providers.size,0);
+ console.log('Ashwater actual animated windpump quality profiles',JSON.stringify(profiles.map(a=>[a.id,a.triangles,a.draws,a.bytes])));
+}
