@@ -1,3 +1,11 @@
+## Standing orbital dispatch run — 2026-12-29
+
+Source change in `js/orbital-activities.js`, `js/orbital-ledger.js`, `js/saves.js`: once an orbit's manifest contract is settled, its desk offers one repeat standing run per UTC day at 40% of the original credits/XP and +1 standing (no module), at a day-rotated canister point clear of the story site. Applies to every orbit built by `createOrbitalOperations`. State: optional `G.flags.orbitalRuns[zone][id]` (day last begun, cleaned by `cleanOrbitalRuns` on load) plus a `<id>-run` stage in the existing `orbitalOps`; legacy saves are unaffected.
+- `node tests/veyra-orbital-expansion.mjs`: new block passes (offer after settle, begin, chart point, recover prompt follows the canister, single reduced payment, no second run same day, new day reposts, save cleaner rejects malformed entries). A mutation of the expected payout made it fail, confirming the assertions run.
+- `habes`, `kharuun-reach`, `saves`, `orbital`, `orbital-expansion` node suites pass; syntax check of all modules clean; `tests/orbital-discovery-depth.cjs` 25 checks pass locally.
+- `tests/veyra-orbital-browser.cjs` times out waiting for `.sheeted h2` identically on untouched main and on this change (local software-rendered Chromium; not caused by it, not a pass).
+- Not verified: ordinary-input browser play of the run (combat orbits spawn scrappers on approach), physical device. Hosted CI is the browser route.
+
 ## Base-game completion audit: local baseline rerun — 2026-12-29
 
 Local Chromium (software rendering) on main `eacdb93` plus one test-only commit; local runs, not hosted CI, not physical-device evidence.

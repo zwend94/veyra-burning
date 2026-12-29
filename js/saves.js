@@ -14,7 +14,7 @@ import { cleanVeyraCampaign, cleanUndergroundContinuation } from './veyra-campai
 import { cleanConvergence } from './convergence-state.js';
 import { cleanAct1 } from './act1-state.js';
 import { cleanValech } from './valech-state.js';
-import { cleanOrbitalOps } from './orbital-ledger.js';
+import { cleanOrbitalOps, cleanOrbitalRuns } from './orbital-ledger.js';
 import { EXPANDED_GEAR } from './item-families.js';
 import { CONSUMABLES, PARTS, VALUABLES } from './catalog.js';
 
@@ -121,6 +121,7 @@ export function upgrade(o, ships) {
   }
   if (plain(s.flags?.ug)) s.flags.ug = cleanUndergroundContinuation(s.flags.ug);
   if (s.flags && Object.hasOwn(s.flags, 'orbitalOps')) s.flags.orbitalOps = cleanOrbitalOps(s.flags.orbitalOps);
+  if (s.flags && Object.hasOwn(s.flags, 'orbitalRuns')) s.flags.orbitalRuns = cleanOrbitalRuns(s.flags.orbitalRuns);
   if (s.flags && Object.hasOwn(s.flags, 'capitalFleet')) s.flags.capitalFleet = cleanCapitalFleet(s.flags.capitalFleet);
   if(s.flags&&Object.hasOwn(s.flags,'capitalLockers')){
     const lockers=cleanCapitalLockers(s.flags.capitalLockers,s.flags.capitalFleet);
