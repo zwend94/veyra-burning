@@ -81,3 +81,64 @@ console.log('ok convergence: leads new players only, locks nothing, and every de
   assert.equal(C.said('x', {}), 'x'); assert.equal(C.said([['a', { witness: 'public' }], ['b']], { picks: {} }), 'b');
   console.log(`ok convergence: ${talks.length} conversations, ${branches} player replies in branches, every conditional line valid and reachable`);
 }
+
+// The Act I decision is saved before the answer is dismissed. Exercise ordinary
+// interaction callbacks and the actual Format 2 slot, then reopen that checkpoint.
+{
+  const { G, V3 } = await imp('core.js'), { createConvergence } = await imp('convergence.js');
+  const { value } = await imp('relations.js'), { createSaves } = await imp('saves.js');
+  for (const [key, index, expected] of [['witness', 2, [30, 15, 5]], ['route', 5, [0, 0]]]) {
+    const list = T.ARRIVALS[key][2];
+    for (let i = 0; i < list.length; i++) {
+      const disk = new Map(), ls = { getItem: k => disk.get(k) ?? null, setItem: (k,v) => disk.set(k,v) };
+      let slots = createSaves({ls, ships:{kestrel:1}}), writes = 0, pending, interact;
+      G.flags = {}; G.story = 1; G.zone = 'city'; G.mode = 'foot'; G.player = {alive:true,pos:V3()}; G.credits = 250;
+      G.api = { save: () => { writes++; assert.ok(slots.write(1, stow({v:2, story:1, flags:G.flags, credits:G.credits, job:{kind:'cv_arrivals',seed:7,i:index}}))); } };
+      const enter = j => {
+        const H = { step: (text,o) => ({text,...o,d:{},done:false}), kill:()=>({}),
+          converse: (pages,on) => { pending = {text:pages[0][1],advance:on}; },
+          choose: (who,sub,text,opts) => { pending={sub,text,opts}; },
+          later: f => () => f?.(), uiOpen:()=>false, npcMark:()=>({pos:V3(3,0,3)}),
+          off: (p,x,y,z)=>V3().copy(p).add(V3(x,y,z)) };
+        const s = createConvergence(H).jobs[j.kind]().steps()[j.i];
+        assert.ok(s.cp);
+        s.start?.(s);
+        if (key === 'witness') {
+          const mounts=[];
+          s.tick(s,{mount:h=>mounts.push(h),interact:h=>{interact=h;return {remove(){}};}},0);
+          G.player.pos.copy(interact.pos); assert.equal(interact.label,'Talk to Wedge Antlers'); interact.f();
+          mounts.forEach(h=>h.remove());
+        } else { assert.equal(s.talk,'odessa'); s.onTalk(s); }
+        for(let n=0; pending.sub!=='Your answer stays with this campaign' && pending.text!==list[i][3][0][1] && n<20; n++) {
+          const p=pending; (p.advance || p.opts[0].f)();
+        }
+        return s;
+      };
+      const first=enter({kind:'cv_arrivals',i:index});
+      assert.equal(pending.sub,'Your answer stays with this campaign');
+      assert.deepEqual(pending.opts.slice(0,-1).map(o=>o.t),list.map(o=>o[1]));
+      const staleChoice=pending.opts[(i+1)%list.length].f;
+      pending.opts[i].f();
+      assert.equal(pending.text,list[i][3][0][1]); assert.ok(!first.done);
+      const staleResponse=pending.advance||pending.opts[0].f;
+      assert.equal(writes,1); assert.equal(value('cv-ines'),expected[i]);
+      slots=createSaves({ls,ships:{kestrel:1}});
+      const record=slots.read(1); assert.equal(record.v,2); assert.equal(record.job.i,index);
+      G.flags=record.flags;
+      const resumed=enter(record.job);
+      assert.ok(!resumed.done,'reload cannot skip the authored response');
+      assert.equal(pending.text,list[i][3][0][1],key+': resume the saved aftermath, never offer alternate terms');
+      assert.equal(C.readConvergence(G.flags).picks[key],list[i][0]);
+      assert.equal(value('cv-ines'),expected[i]);
+      const response=pending;
+      staleChoice(); assert.equal(pending,response,'stale alternate cannot replace the active response');
+      staleResponse(); assert.equal(pending,response,'stale response cannot replace the active answer');
+      assert.ok(!first.done && !resumed.done);
+      (response.advance||response.opts[0].f)();
+      assert.ok(resumed.done,'reading the saved outcome completes the pending checkpoint');
+      assert.equal(writes,1); assert.equal(value('cv-ines'),expected[i]); assert.equal(G.credits,250);
+      assert.equal(C.readConvergence(G.flags).picks[key],list[i][0]); assert.equal(C.readConvergence(G.flags).done.length,0);
+    }
+  }
+  console.log('ok convergence: all five Act I choices survive Format 2 response checkpoints, preserving choice, relationships and stale-callback safety');
+}

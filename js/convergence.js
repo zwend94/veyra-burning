@@ -122,9 +122,26 @@ export function createConvergence(H) {
   const person = (name, at, look, coat, run) => ({ label: name, use: `Talk to ${name}`, at, look, coat, run });
   const doc = (label, at, pages) => ({ label, use: `Read: ${label}`, at, paper: true, run: next => speak(pages, next) });
   // A scripted choice [speaker, question, [[value, words, note, pages]]]: writes the pick, then plays its answer
-  const decide = (key, [who, text, list], next) => choose(who, 'Your answer stays with this campaign', text, [
-    ...list.map(([value, t, n, pages]) => ({ t, note: n, f: later(() => { if (!settle(key, value)) return; save(); speak(pages || [], next); }) })),
-    { t: 'Not yet', f: later() }]);
+  const decide = (key, [who, text, list], next) => {
+    // Act I saves the decision before showing its aftermath. A resumed checkpoint
+    // must finish that response, not change the choice after its relationship event.
+    const fixed = key === 'witness' || key === 'route', flags = G.flags;
+    const recorded = () => fixed && list.find(([value]) => picks()[key] === value);
+    let finished = false;
+    const after = pages => speak(pages || [], fixed ? () => {
+      if (finished || flags !== G.flags) return;
+      finished = true; next?.();
+    } : next);
+    const prior = recorded();
+    if (prior) return after(prior[3]);
+    return choose(who, 'Your answer stays with this campaign', text, [
+      ...list.map(([value, t, n, pages]) => ({ t, note: n, f: later(() => {
+        if (fixed && (flags !== G.flags || recorded())) return;
+        if (!settle(key, value)) return;
+        save(); after(pages);
+      }) })),
+      { t: 'Not yet', f: later() }]);
+  };
   const talkCity = (id, text, run) => step(text, { cp: true, talk: id, marker: () => npcMark(id), onTalk: s => run(() => { s.done = true; }) });
 
   // ---------------------------------------------------------------- in the air
