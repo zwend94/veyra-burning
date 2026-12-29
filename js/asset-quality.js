@@ -3,6 +3,7 @@
 // families carry optional authored geometry; all other GLBs keep their existing
 // resolver and budget. Quality 0 never requests a detail variant.
 export const ASSET_QUALITY=Object.freeze({
+  'listener-cell':Object.freeze({range:20,medium:'listener-cell-medium',high:'listener-cell-high'}),
   'chandra-garden-arcade':Object.freeze({range:30,medium:'chandra-garden-arcade-medium',high:'chandra-garden-arcade-high'}),
   'table-set':Object.freeze({range:12,medium:'table-set-medium',high:'table-set-high'}),
   'kharuun-windpump':Object.freeze({range:48,medium:'kharuun-windpump-medium',high:'kharuun-windpump-high'}),

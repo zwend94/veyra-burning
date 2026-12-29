@@ -270,10 +270,14 @@ body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);body.p.set(372,0,-1
   assert.ok(Math.abs(groundAt(px+dx,py+6,pz+dz)-py)<.7,'level physical landing sample');assert.equal(solid(px+dx,py+1.2,pz+dz,.5,.5).length,0,'landing clearance');
  }
  body.p.set(px,py,pz);for(const q of [...NORTHERN_SPURS[0]].reverse().slice(1))walk(...q);
- p.campaign.update(.02,V3(NORTHERN_CIRCLE[0],height(...NORTHERN_CIRCLE),NORTHERN_CIRCLE[1]));
+ const circleEye=V3(NORTHERN_CIRCLE[0],height(...NORTHERN_CIRCLE),NORTHERN_CIRCLE[1]),circleQuality=G.quality;
+ G.quality=2;
+ p.campaign.update(.02,circleEye);
  const circleGroup=roots[ZONE].children.find(g=>g.name==='placed models');
  for(let i=0;i<200&&!circleGroup.children.some(g=>g.userData.placementId==='listener-cell');i++)await new Promise(r=>setTimeout(r,15));
  assert.ok(circleGroup.children.some(g=>g.userData.placementId==='listener-cell'),'native reflection circle GLB');
+ for(let i=0;i<200&&!circleGroup.children.some(g=>g.userData.placementId==='listener-cell'&&g.userData.assetVariantId==='listener-cell-high');i++)await new Promise(r=>setTimeout(r,15));
+ assert.ok(circleGroup.children.some(g=>g.userData.placementId==='listener-cell'&&g.userData.assetVariantId==='listener-cell-high'),'actual High native reflection chamber');
  assert.equal(G.flags.chandra.northern.seen,7);assert.equal(G.flags.chandra.northern.decision,'protected');choose('Browse refuge supplies');assert.equal(shop,'chandra-watershed-provisions');
  assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));
  assert.deepEqual(disk.read(1).flags.chandra.northern,{seen:7,decision:'protected'});
@@ -324,7 +328,7 @@ body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);body.p.set(372,0,-1
  const {reflection,...keptNorthern}=G.flags.chandra.northern;assert.equal(JSON.stringify(keptNorthern),oldNorthern);assert.equal(G.flags.chandra.step,oldStep);assert.equal(JSON.stringify(G.flags.convergence),oldCv);
  assert.ok(p.chart().places.some(q=>q.id==='chandra-reflection-circle'));
  player=V3(NORTHERN_SITES.village[0],height(...NORTHERN_SITES.village),NORTHERN_SITES.village[1]);mira.f();assert.match(dialog.text,/marked complete/);assert.ok(!dialog.opts.some(o=>[REFLECTION_START,REFLECTION_CANCEL].includes(o.t)));stale();assert.equal(G.flags.chandra.northern.reflection.step,2);assert.equal(G.credits,cr+90);
- assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));assert.equal(disk.read(1).flags.chandra.northern.reflection.step,2);
+ assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));assert.equal(disk.read(1).flags.chandra.northern.reflection.step,2);G.quality=circleQuality;
  console.log('Actual Chandra circle movement, wrong order/reset, partial saves, abandonment/restart, stale callback, completion/relation/Codex and old field/galactic state pass.');
 
   for(const [site,q] of Object.entries(NORTHERN_SITES)){assert.ok(Math.hypot(...q)<NORTHERN_LIMIT,site);assert.ok(p.chart().places.some(m=>Math.abs(m.x-q[0])<.01&&Math.abs(m.z-q[1])<.01),site);}

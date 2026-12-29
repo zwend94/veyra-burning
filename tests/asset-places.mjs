@@ -450,3 +450,48 @@ console.log('ok   orbital scenery: clear of hulls and missions, solid, released 
  }
  console.log('5 actual Kharuun/Chandra ceramic arcade rows, overhead clearance/quality/region/pier collision/eviction PASS',JSON.stringify(profiles.map(a=>[a.id,a.triangles,a.draws,a.bytes])));
 }
+
+// Both actual native devotional chamber placements preserve the original
+// arrangement. The decoded extra vertices stay above ordinary walk height;
+// no altered floor, seat, original Hush channel or post footprint.
+{
+ const {ASSET_QUALITY}=await import('../js/asset-quality.js');
+ const {SANCTUARY_MODELS}=await import('../js/halden-sanctuary-plan.js');
+ const {NORTH_PROP_ROWS}=await import('../js/chandra.js');
+ const {height:chandraHeight}=await import('../js/chandra-data.js');
+ const id='listener-cell',family=ASSET_QUALITY[id],profiles=[id,family.medium,family.high].map(x=>manifest.find(a=>a.id===x));
+ assert.ok(profiles[1].triangles>profiles[0].triangles&&profiles[1].triangles<=2600);
+ assert.ok(profiles[2].triangles>profiles[1].triangles&&profiles[2].triangles<=4300&&profiles[2].bytes<80000);
+ const qLibrary=createAssetLibrary({fetcher:read,root:new URL('https://fixture.invalid/'),budget:{bytes:8*1024*1024,triangles:150000}});
+ const vertices=l=>{const a=[];l.scene.traverse(m=>{if(m.isMesh){const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)a.push([p.getX(i),p.getY(i),p.getZ(i)]);}});return a;};
+ const key=p=>p.map(x=>x.toFixed(5)).join(',');
+ const low=await qLibrary.get(id),base=new Set(vertices(low).map(key));low.release();
+ for(const selected of [family.medium,family.high]){
+  const l=await qLibrary.get(selected),all=vertices(l),keys=new Set(all.map(key)),extra=all.filter(v=>!base.has(key(v)));
+  for(const p of base)assert.ok(keys.has(p),'original sacred arrangement vertices retained');
+  assert.ok(extra.length>100&&extra.every(v=>v[1]>=2.7-1e-5),'all new relief is strictly above common walk height');
+  assert.ok(extra.some(v=>v[1]>3.56&&v[1]<3.8),'actual underside joinery geometry');
+  l.release();assert.equal(qLibrary.usage().bytes,0);
+ }
+ for(const [zone,rows,ground,count] of [['city',SANCTUARY_MODELS,()=>0,0],['chandra',NORTH_PROP_ROWS,chandraHeight,6]]){
+  const selected=rows.filter(r=>r.id===id);assert.equal(selected.length,1);
+  const row=selected[0],local=new THREE.Group(),ps=new Set();let q=0;
+  const scene=placeAssets({parent:local,zone,rows:[row],ground,quality:()=>q,manifest:qLibrary.listing,acquire:qLibrary.get,provide:(_z,f)=>{ps.add(f);return()=>ps.delete(f);}});
+  const [x,z]=row.at,eye=V3(x,row.y??ground(x,z),z),current=()=>scene.group.children[0],solid=()=>{const b=[];for(const f of ps)f(x,z,10,b);return b;};
+  scene.update(0,eye);await scene.ready;const first=current(),pos=first.position.clone(),bounds=new THREE.Box3().setFromObject(first),boxes=solid();assert.equal(boxes.length,count);
+  for(const [quality,variant] of [[1,family.medium],[2,family.high],[0,id]]){
+   const old=current(),geos=new Set(),mats=new Set();old.traverse(o=>{if(o.isMesh){geos.add(o.geometry);mats.add(o.material);}});
+   let gd=0,md=0;for(const g of geos)g.addEventListener('dispose',()=>gd++);for(const m of mats)m.addEventListener('dispose',()=>md++);
+   q=quality;scene.update(0,eye);assert.equal(current(),old);assert.deepEqual(solid(),boxes);await scene.ready;
+   const obj=current(),profile=profiles.find(p=>p.id===variant);assert.equal(obj.userData.placementId,id);assert.equal(obj.userData.assetVariantId,variant);
+   assert.deepEqual(obj.position,pos);assert.deepEqual(new THREE.Box3().setFromObject(obj),bounds);assert.deepEqual(solid(),boxes);
+   let draws=0,tris=0;obj.traverse(m=>{if(m.isMesh){draws++;tris+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3;}});
+   assert.equal(draws,3);assert.equal(tris,profile.triangles);assert.equal(qLibrary.usage().bytes,profile.bytes);assert.equal(old.parent,null);assert.equal(gd,geos.size);assert.equal(md,mats.size);
+  }
+  q=2;scene.update(0,eye);await scene.ready;assert.equal(current().userData.assetVariantId,family.high);
+  scene.update(0,V3(x+25,eye.y,z));await scene.ready;assert.equal(current().userData.assetVariantId,id);assert.deepEqual(solid(),boxes);
+  scene.update(0,V3(x+500,eye.y,z+500));assert.equal(scene.mounted,0);assert.equal(qLibrary.usage().bytes,0);assert.equal(qLibrary.usage().triangles,0);assert.equal(solid().length,0);
+  scene.dispose();assert.equal(ps.size,0);assert.equal(local.children.length,0);
+ }
+ console.log('2 native Listener chambers tier geometry and collision/disposal PASS',JSON.stringify(profiles.map(a=>[a.id,a.triangles,a.draws,a.bytes])));
+}

@@ -33,7 +33,7 @@ function build(id,dir,fn){
     }
   };
   fn({p,box,light,cyl,taper,ring,arch});
-  if(process.argv.includes('--quality-variants')===/(?:listener-(?:gate|hall)|market-arcade)-(?:medium|high)$/.test(id))writeFileSync(new URL('../assets/'+dir+'/'+id+'.glb',import.meta.url),w.encode());
+  if(process.argv.includes('--quality-variants')===/(?:listener-(?:gate|hall|cell)|market-arcade)-(?:medium|high)$/.test(id))writeFileSync(new URL('../assets/'+dir+'/'+id+'.glb',import.meta.url),w.encode());
 }
 
 // ---------------------------------------------------------------- government
@@ -206,14 +206,27 @@ build('listener-archive','interiors',({box,light,cyl,ring})=>{
   }
   box(0,.25,1.3,2.6,.85,1.1,P.stone,.12);ring('y',0,1.3,.25,.4,1.1,.04,P.teal,{n:14,m:GLOW});
 });
-build('listener-cell','interiors',({box,light,cyl,ring,taper})=>{
+const listenerCell=detail=>({box,light,cyl,ring,taper})=>{
   cyl(0,0,0,5,.2,P.stoneDark,16);cyl(0,.2,0,1.6,.22,P.stone,16);
   ring('y',0,0,2.5,2.65,.2,.03,P.teal,{n:28,m:GLOW});
   for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6,x=Math.cos(a)*4.3,z=Math.sin(a)*4.3;taper(x,.2,z,.45,.2,3.6,P.stone,4,6);}
   ring('y',0,0,4.05,4.5,3.8,.3,P.alloy,{n:28,m:METAL});
   for(let i=0;i<5;i++){const a=i*Math.PI*2/5+Math.PI/2+Math.PI/5;box(Math.cos(a)*3.2,.2,Math.sin(a)*3.2,.8,.2,.8,P.stonePale,.08);}
   light(0,.42,0,.35,.16,.35,P.teal);
-});
+  if(!detail)return;
+  // Original sacred arrangement and teal ring stay untouched. Only authored
+  // architectural joinery above walk height: stone collars, alloy capitals
+  // and shaped bands on the underside of the existing overhead ring.
+  for(let i=0;i<6;i++){
+    const a=i*Math.PI/3+Math.PI/6,x=Math.cos(a)*4.3,z=Math.sin(a)*4.3;
+    cyl(x,3.43,z,.32,.17,P.stonePale,6);
+    if(detail===2)cyl(x,2.7,z,.31,.13,P.alloy,6,METAL);
+  }
+  ring('y',0,0,4.12,4.38,3.72,.08,P.stonePale,{n:12,m:METAL});
+};
+build('listener-cell','interiors',listenerCell(0));
+build('listener-cell-medium','interiors',listenerCell(1));
+build('listener-cell-high','interiors',listenerCell(2));
 build('listener-practice','interiors',({box,light,cyl,ring})=>{
   box(0,0,0,12,.18,12,P.stoneDark,.05);
   for(const r of [1.6,3.2,4.8])ring('y',0,0,r,r+.1,.18,.03,P.teal,{n:32,m:GLOW});

@@ -41,6 +41,17 @@ for(const q of [2,1,0,2]){
  tiers.push(m);
 }
 assert.equal(tiers[0].draws,tiers[2].draws);assert.ok(tiers[0].tri>tiers[1].tri&&tiers[1].tri>tiers[2].tri);assert.deepEqual(tiers[0],tiers[3]);
+// Close ordinary chamber approach with all neighboring assets resident.
+const nearCell={x:212.3,y:1,z:11},nearTiers=[];
+for(const q of [0,1,2,0]){
+ quality=q;placed.update(.1,nearCell);await placed.ready;
+ const cell=placed.group.children.find(o=>o.userData.placementId==='listener-cell');
+ assert.equal(cell?.userData.assetVariantId,'listener-cell'+(q===0?'':q===1?'-medium':'-high'));
+ const m=measure();assert.ok(m.draws<=30&&m.tri<18000&&m.bytes<400000,'unchanged court near-cell cap '+JSON.stringify(m));nearTiers.push(m);
+ const collision=[];for(const f of handles)f(212.3,11,10,collision);
+ for(let z=14;z>=9;z-=.1)assert.ok(!hit([...world,...collision],212.3,z,.45),'open chamber approach '+z);
+}
+console.log('Court near-cell actual tier totals',JSON.stringify({low:nearTiers[0],medium:nearTiers[1],high:nearTiers[2]}));
 const {draws,tri,bytes}=tiers[3];placed.update(.1,{x:2000,y:300,z:2000});assert.equal(placed.mounted,0);assert.equal(lib.usage().bytes,0);placed.dispose();assert.equal(handles.size,0);
 console.log('Court real native tier totals',JSON.stringify({low:tiers[2],medium:tiers[1],high:tiers[0]}));
 const r=P.newQuietRound();assert.equal(P.quietTick(r,1,{distance:0,speed:0}),null);assert.ok(P.beginListening(r));assert.equal(P.quietTick(r,1,{distance:0,speed:1}),'interrupted');assert.equal(r.index,0);for(const s of P.QUIET_STATIONS){assert.ok(P.beginListening(r));assert.equal(P.quietTick(r,1,{distance:1,speed:0,paused:true}),null);assert.equal(r.held,0);let result=null;for(let i=0;i<40&&!result;i++)result=P.quietTick(r,.1,{distance:1,speed:0});assert.ok(result==='next'||result==='complete');}assert.ok(r.done);assert.equal(P.beginListening(r),false);assert.equal(P.newQuietRound().index,0);
