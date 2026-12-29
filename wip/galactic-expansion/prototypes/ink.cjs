@@ -3,7 +3,7 @@ const {Compiler, Story} = require('inkjs/full');
 const fs = require('node:fs');
 const fixtures = `VAR confidence = 0
 The ferry clerk asks which tally to keep.
-* [Public totals]
+* [Public totals]\x20
   ~ confidence = 2
   -> future
 * [Private receipt]
