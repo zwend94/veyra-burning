@@ -1,5 +1,9 @@
 # Current verified takeover handoff — 2026-12-29
 
+**Closeout handoff:** [BASE_GAME_IMPLEMENTATION_HANDOFF.md](docs/BASE_GAME_IMPLEMENTATION_HANDOFF.md) (register, prompts, log alongside).
+
+**Base-game completion program (Sonnet lead):** draft PR [#372](https://github.com/zwend94/veyra-burning/pull/372) holds the interiors test correction and a local baseline rerun; it also adds the daily standing orbital run (all orbits, optional `G.flags.orbitalRuns`), node-verified only. Owned corvettes also gained a crew-bunk rest. Open roadmap candidates from the source classification: property upkeep/income, companion gear, civilian vessel interaction. Do not touch Habes D/E (#360/#362) or graphics (#361/#370) files.
+
 **Current scope and ownership:** Owner 07:56 CST transfers both exhausted Codex implementation sessions to Dot, superseding the previous exclusive Codex Habes assignment quoted below. The six-hour takeover proceeds through 13:56 CST: original roadmap order and existing workstreams remain; sole release coordinator owns merges/deployments. No unrelated worker restart, forced scope expansion or gate waiver. At this evidence capture #364 was main and the independently observed public production alias READY at `2e4e833287bfd835bcfacf603c5a1c302b48d53f`. Refresh main, PR heads, workspace ownership, exact checks and production before further action.
 
 - **Verified since the prior handoff:** #359 documentation-only checkpoint (prior overnight 75-record audit); #363 exact native existing Habes Court order/final renewal save correction; #364 two native Drowned Archive pressure-witness consoles at existing surveyed benches, original interaction/reward/collision preserved. Both new gameplay/asset slices passed exact required Integration/Acceptance; software browser skipped, not passed. [Current QA evidence](QA_REPORT.md#takeover-release-and-performance-policy-evidence--2026-12-29).

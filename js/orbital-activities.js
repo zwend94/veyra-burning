@@ -7,7 +7,8 @@ import { zoneRoot, addProvider } from './world.js';
 import { ui } from './ui.js';
 import { addXp, stand, cargoRoom } from './rpg.js';
 import { bump, note } from './journal.js';
-import { advanceOperation, encounterCleared, operationStage } from './orbital-ledger.js';
+import { advanceOperation, beginRun, encounterCleared, operationStage, runDay } from './orbital-ledger.js';
+import { dayKey } from './contracts.js';
 
 const flat = { flat: true }, glow = { flat: true, glow: 2.1 };
 const near = (a, b, r) => !!a && a.distanceToSquared(b) < r * r;
@@ -15,6 +16,9 @@ const dispose = g => {
   g?.removeFromParent();
   g?.traverse(o => o.geometry?.dispose());
 };
+// Where a standing run's canister drifts, by day: well clear of the story site and of every prospect.
+const RUN_OFFSETS = [[820, 0, -640], [-820, 0, -640], [820, 0, 640], [-820, 0, 640]];
+const RUN_SHARE = .4;
 const RECOVERY_HINT = 'Hold within 90 m at 48 m/s or less, then use the interaction prompt.';
 function prospectPresentation(site, n) {
   if (n === 4) return { what: site.material ? 'Salvage collected' : 'Survey recorded',
@@ -33,14 +37,39 @@ function manifestPresentation(n, peaceful, desk) {
 export function createOrbitalOperations({ zone, dock, counter, desk, contract, sites, access, wing, peaceful = false, reward, briefing }) {
   const salvage = { ...contract, pos: V3(...contract.p) };
   const prospects = sites.map(s => ({ ...s, pos: V3(...s.p) }));
-  let office, handles = [], local = null, foes = [], friends = [], removeBoxes;
+  let office, handles = [], local = null, runBeacon = null, foes = [], friends = [], removeBoxes;
+  const runId = contract.id + '-run', runPos = V3(...contract.p).add(V3(...RUN_OFFSETS[dayKey() % RUN_OFFSETS.length]));
   const stage = id => operationStage(G.flags, zone, id ?? contract.id);
+  // the job in hand: the story contract until it is settled, then today's standing run if one is open
+  const runOn = () => stage() === 4 && stage(runId) > 0 && stage(runId) < 4;
+  const cur = () => runOn() ? runId : contract.id;
+  const curStage = () => stage(cur());
+  const target = () => runOn() ? runPos : salvage.pos;
   const activeFlight = () => !G.prologueActive && G.zone === zone && G.player?.alive && G.mode === 'fly' && G.veh?.zone === zone && G.veh.D.space && !G.skip && !G.crossing;
   const standAt = () => !G.prologueActive && G.zone === zone && G.mode === 'foot' && G.player?.alive && near(G.player.pos, office, 4);
-  const slowAt = site => activeFlight() && near(G.veh.pos, site.pos, 90) && G.veh.vel.length() <= 48;
+  const slowAt = site => activeFlight() && near(G.veh.pos, site === salvage ? target() : site.pos, 90) && G.veh.vel.length() <= 48;
   const message = text => ui.toast(text, 'info');
   const checkpoint = (action, id = contract.id) => advanceOperation(G.flags, zone, id, action);
   const recorded = () => prospects.filter(s => stage(s.id) === 4);
+  function startRun() {
+    if (!standAt()) return;
+    const permit = access?.(G);
+    if (permit && !permit.ok) return message(permit.why);
+    if (!beginRun(G.flags, zone, contract.id, runId, dayKey())) return message('Today\'s standing run is already settled.');
+    G.api.save();
+    G.api.radio(desk, peaceful ? 'Standing run posted. Approach the marked instrument and recover its record.' : 'Standing run posted. Scrappers sometimes work the lane; clear it, then recover the manifest.');
+  }
+  function turnInRun() {
+    if (!standAt() || stage(runId) !== 3 || !advanceOperation(G.flags, zone, runId, 'turnIn')) return;
+    const credits = Math.round(reward.credits * RUN_SHARE), xp = Math.round(reward.xp * RUN_SHARE);
+    G.credits += credits;
+    addXp(xp, (contract.title || contract.name) + ' standing run');
+    bump('jobs'); bump('earned', credits);
+    if (reward.faction) stand(reward.faction, 1);
+    note(`${contract.name}: returned a standing manifest to ${desk}.`);
+    G.api.save();
+    ui.banner('Standing run settled', `+${credits} credits`);
+  }
   function archive() {
     if (!standAt() || stage() !== 4) return;
     const pages = recorded(), remaining = prospects.length - pages.length;
@@ -54,9 +83,11 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
     const n = stage();
     if (n === 4) {
       const options=missionCueOption('orbit:'+contract.id,G);
-      const count = recorded().length;
-      return ui.choose({name:desk,sub:'Manifest settled',text:`Your dispatch is settled. ${count} of ${prospects.length} local prospects recorded. The marked sites remain open to independent pilots.`,
-        opts:[...options,{t:'Review survey archive',note:`${count}/${prospects.length} recorded`,f:archive},{t:'Leave'}]});
+      const count = recorded().length, rs = stage(runId), today = dayKey(), done = runDay(G.flags, zone, runId) >= today;
+      if (rs === 3) return turnInRun();
+      if (rs === 1 || rs === 2) return G.api.radio(desk, rs === 2 ? 'The standing canister is clear. Slow beside it and bring the manifest back.' : 'Today\'s standing run is in your orbital chart. Reach the canister first.');
+      return ui.choose({name:desk,sub:'Manifest settled',text:`Your dispatch is settled. ${count} of ${prospects.length} local prospects recorded. The marked sites remain open to independent pilots. ${done ? 'Today\'s standing run is settled; the desk posts another tomorrow.' : 'The desk posts a standing run each day, at a smaller fee.'}`,
+        opts:[...options,...(done ? [] : [{t:'Take today\'s standing run',note:`${Math.round(reward.credits * RUN_SHARE)} credits`,f:startRun}]),{t:'Review survey archive',note:`${count}/${prospects.length} recorded`,f:archive},{t:'Leave'}]});
     }
     if (n === 3) {
       if (!checkpoint('turnIn')) return;
@@ -80,7 +111,7 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
   function siteAction(site) {
     if (!slowAt(site)) return message('Slow to 48 m/s or less and hold close to the marked point.');
     if (site === salvage) {
-      if (stage() !== 2 || !checkpoint('recover')) return;
+      if (curStage() !== 2 || !checkpoint('recover', cur())) return;
       note(`Recovered the manifest from ${site.name}.`);
       G.api.save();
       G.api.radio(desk, 'That is the right serial. Dock and bring the manifest to my counter.');
@@ -124,6 +155,10 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
     k.box(office.x, office.y + .6, office.z - 2.3, 2.1, 1.2, .6, 0x58676b, flat);
     k.box(office.x, office.y + 1.27, office.z - 2.17, 1.55, .35, .12, 0x89e3dd, glow);
     local.add(k.build({ cast: false }));
+    const rb = new Kit();
+    for (const ry of [0, Math.PI / 2]) rb.tor(runPos.x, runPos.y, runPos.z, 19, .58, 0xffb86d, { ry, seg: 20, rs: 5, ...glow });
+    runBeacon = rb.build({ cast: false, receive: false });
+    local.add(runBeacon);
     zoneRoot(zone).add(local);
     const solids = prospects.filter(s => s.material).flatMap(({ pos: q }) => [-1, 1].map(s => ({
       x0: q.x + s * 145 - 21, x1: q.x + s * 145 + 21, y0: q.y - 6, y1: q.y + 30,
@@ -141,53 +176,57 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
     for (const h of handles) h.remove();
     handles = [];
     removeBoxes?.(); removeBoxes = null;
-    dispose(local); local = null; office = null;
+    dispose(local); local = null; runBeacon = null; office = null;
   }
   function syncHandles() {
     if (!local) return;
     const n = stage();
     handles[0].zone = zone;
     handles[0].label = n === 3 ? 'Turn in the manifest' : n === 0 ? `Read ${desk} dispatch` : `Check ${desk} dispatch`;
-    handles[1].zone = n === 2 && G.mode === 'fly' ? zone : '';
+    handles[1].pos.copy(target());
+    if (runBeacon) runBeacon.visible = runOn();
+    handles[1].zone = curStage() === 2 && G.mode === 'fly' ? zone : '';
     prospects.forEach((s, i) => { handles[i + 2].zone = !stage(s.id) && G.mode === 'fly' ? zone : ''; });
   }
   function update() {
     if (G.prologueActive || !local || G.zone !== zone) return;
     syncHandles();
-    if (stage() !== 1 || !activeFlight()) return;
+    if (curStage() !== 1 || !activeFlight()) return;
     const v = G.veh;
-    if (peaceful && near(v.pos, salvage.pos, 1250)) {
-      if (checkpoint('secure')) { G.api.save(); G.api.radio(desk, 'Beacon acquired. Slow beside the instrument and recover the record.'); }
+    if (peaceful && near(v.pos, target(), 1250)) {
+      if (checkpoint('secure', cur())) { G.api.save(); G.api.radio(desk, 'Beacon acquired. Slow beside the instrument and recover the record.'); }
       return;
     }
     if (peaceful) return;
     if (encounterCleared(foes)) {
       clear();
-      if (checkpoint('secure')) {
+      if (checkpoint('secure', cur())) {
         G.api.save();
         G.api.radio(desk, 'Interceptors gone. Slow beside the canister and recover the manifest.');
       }
-    } else if (foes.length && (!near(v.pos, salvage.pos, 3500) || foes.some(e => e.removed))) clear();
-    else if (!foes.length && near(v.pos, salvage.pos, 1250)) {
-      const p = salvage.pos.clone().add(V3(170, 0, -185));
+    } else if (foes.length && (!near(v.pos, target(), 3500) || foes.some(e => e.removed))) clear();
+    else if (!foes.length && near(v.pos, target(), 1250)) {
+      const p = target().clone().add(V3(170, 0, -185));
       foes = G.api.spawnShips('scrapper', 'pirate', 2, p, { spread: 75, skill: .32 });
-      if (wing) friends = G.api.spawnShips('finch', 'kindling', 1, salvage.pos.clone().add(V3(-200, 70, 150)), { spread: 0, skill: .45, target: foes[0] });
+      if (wing) friends = G.api.spawnShips('finch', 'kindling', 1, target().clone().add(V3(-200, 70, 150)), { spread: 0, skill: .45, target: foes[0] });
       G.api.radio(desk, 'The beacon woke the scrappers. Clear the recovery lane first.');
     }
   }
   function marker() {
     if (G.prologueActive) return null;
-    const n = stage();
+    const n = curStage();
     if (!office || n === 0 || n === 4) return null;
-    return { pos: n === 3 ? office : salvage.pos, zone, kind: 'job', title: contract.title || contract.name,
+    return { pos: n === 3 ? office : target(), zone, kind: 'job', title: (contract.title || contract.name) + (runOn() ? ' (standing run)' : ''),
       label: ['',peaceful?'Approach the survey beacon':'Clear interception lane','Recover manifest','Return manifest'][n] };
   }
   function chart() {
-    return [salvage, ...prospects].filter(s => s !== salvage || stage()).map(s => ({
+    const run = runOn() ? [{ id: runId, name: salvage.name + ' (standing run)', x: runPos.x, y: runPos.y, z: runPos.z, p: runPos, layer: 'orbit', kind: 'place',
+      what: 'Standing run', blurb: `Today's canister. ${RECOVERY_HINT}`, skipRadius: 150, arrival: runPos.clone().add(V3(0, 18, 570)), heading: runPos }] : [];
+    return [...run, ...[salvage, ...prospects].filter(s => s !== salvage || stage()).map(s => ({
       id: s.id, name: s.name, x: s.pos.x, y: s.pos.y, z: s.pos.z, p: s.pos, layer: 'orbit', kind: 'place',
       ...(s === salvage ? manifestPresentation(stage(), peaceful, desk) : prospectPresentation(s, stage(s.id))),
       skipRadius: 150, arrival: s.pos.clone().add(V3(0, 18, 570)), heading: s.pos,
-    }));
+    }))];
   }
   return { load, unload, refresh: clear, update, marker, chart };
 }

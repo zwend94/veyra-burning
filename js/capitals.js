@@ -251,7 +251,7 @@ function buildDock(S, fy, oz, P, kind) {
     solid(8,13,0,.75,-108,-104,P.c); vis(10.5,.9,-106,4.8,.28,3.8,C.sand);
     glow(0,.045,-92,2,.03,28,accent,1.1);
     spot('briefCapitalHangar',-9.2,-95,Math.PI/2);
-    spot('briefCapitalNav',10.2,-96,-Math.PI/2);
+    spot('briefCapitalNav',10.2,-96,-Math.PI/2);spot('briefCapitalBunk',-18,-98,Math.PI/2);
     // Shared hangar/fleet interaction is mounted by capital-facility.js.
     // No named cast or duplicate NPC mission IDs are registered here.
   } else if (kind === 'owned-wayfarer') {
@@ -267,7 +267,7 @@ function buildDock(S, fy, oz, P, kind) {
     }
     glow(0,.045,-92,1.5,.03,29,accent,1.3);
     spot('briefCapitalHangar',-9.2,-95,Math.PI/2);
-    spot('briefCapitalNav',10.2,-96,-Math.PI/2);
+    spot('briefCapitalNav',10.2,-96,-Math.PI/2);spot('briefCapitalBunk',-18,-98,Math.PI/2);
   } else if (kind === 'owned-bastion') {
     // Industrial service room with repair benches and real cargo clearance.
     console_(-13,-95,5,2.4);console_(14,-96,5,2.4);
@@ -278,7 +278,7 @@ function buildDock(S, fy, oz, P, kind) {
     }
     for(const x of [-7,7])vis(x,.045,-96,.18,.05,22,C.gold);
     spot('briefCapitalHangar',-9.2,-95,Math.PI/2);
-    spot('briefCapitalNav',10.2,-96,-Math.PI/2);
+    spot('briefCapitalNav',10.2,-96,-Math.PI/2);spot('briefCapitalBunk',-18,-98,Math.PI/2);
   } else if (kind === 'tender' || kind === 'lighter') {
     // Plain working cargo room: tanks, bench and stripped-out control panels,
     // with the central lane clear from the hangar to the blast doors.

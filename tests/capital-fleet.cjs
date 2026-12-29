@@ -65,6 +65,14 @@ require('./lib.cjs').run(async p=>{
   p.ok(await p.evaluate(()=>VB.G.api.dockedAt()==='owned-capital-berth'),'bridge remains in owned facility');
   await p.shot(tag+'-bridge');await measure('bridge');
   const berthPoint=name=>p.evaluate(name=>VB.G.places.find(q=>q.id==='owned-capital-berth').spots[name].toArray(),name);
+  // the crew bunk: walked to, prompted and used through ordinary input; it restores and saves, then the way on is unchanged
+  {
+    await p.evaluate(()=>{VB.P.hp=Math.max(1,Math.floor(VB.P.maxHp*.2));});
+    p.ok(await walk(await berthPoint('briefCapitalBunk'),'Rest in your bunk'),'walked to the crew bunk and the prompt reads Rest in your bunk');
+    await act();await pause(900);await run(.5);await pause(1600);
+    p.ok(await p.evaluate(()=>VB.P.hp===VB.P.maxHp),'resting in the bunk restores health');
+    await run(.3);
+  }
   const navigation=async destination=>{
     p.ok(await walk(await berthPoint('briefCapitalNav'),'Plot a capital passage'),'walked to real navigation console');
     await act();const dialog=p.getByRole('dialog',{name:'Capital navigation'});
