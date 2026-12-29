@@ -6,13 +6,19 @@ import {G,THREE,Kit} from './core.js';
 
 const ivory=0xe6dfc7, teal=0x397f85, bronze=0xad8051, cyan=0x93ece1, dark=0x2f2b46;
 export const RESEARCH='chandra-commonwater-observatory';
+// Only Parallax's existing public Chandlery moves to the arrival bay.
+// Service and physical fixture share one local layout authority.
+export const PARALLAX_CHANDLERY = Object.freeze({
+  fixture: Object.freeze([-14,0,12]),
+  service: Object.freeze([-14,0,18]),
+});
 
 // Every fixture has a permanent simple collider and plinth, even with no
 // GLB access. Do not add a second box from the GLB model itself.
 export const civicFixtures=[
   {id:'zenith-dining-booth',at:[-9,0,-76],bounds:[-2,0,-1.7,2,2.6,.7]},
   {id:'command-console',at:[9,0,-76],bounds:[-.8,0,-.4,.8,1.5,.4]},
-  {id:'zenith-retail-counter',at:[8,0,-49.8],bounds:[-4.5,0,-2,4.5,4,1.1]},
+  {id:'zenith-retail-counter',at:PARALLAX_CHANDLERY.fixture,bounds:[-4.5,0,-2,4.5,4,1.1]},
 ];
 export function civicDressing({group,pos,boxes,research=false}){
   const k=new Kit(), fy=-49;

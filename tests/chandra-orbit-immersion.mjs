@@ -6,12 +6,15 @@ const noop=()=>{},any=()=>new Proxy(function(){},{get:(_t,k)=>k===Symbol.toPrimi
 Object.assign(globalThis,{fetch:async url=>new Response(await readFile(url)),document:any(),addEventListener:noop,matchMedia:()=>({matches:false,addEventListener:noop})});
 const {G,V3,THREE}=await import('../js/core.js');
 const {ZONE,ORBIT,STATION}=await import('../js/chandra-data.js');
-const {RESEARCH,mountCivicModels,civicFixtures}=await import('../js/chandra-orbit-civic.js');
+const {RESEARCH,PARALLAX_CHANDLERY,mountCivicModels,civicFixtures}=await import('../js/chandra-orbit-civic.js');
 const {surfaceFor,orbitFor,savedPlace}=await import('../js/universe.js');
-const {solid,groundAt,moveBody}=await import('../js/world.js');
+const {solid,groundAt,moveBody,addProvider}=await import('../js/world.js');
 const {dockDecision}=await import('../js/orbit-facilities.js');
 const {linkNodes}=await import('../js/crowd.js');
-const {rpgLoad}=await import('../js/rpg.js');
+const {rpgLoad,rpgSave,itemCount}=await import('../js/rpg.js');
+const {VEH}=await import('../js/ships.js');
+const {merchant}=await import('../js/merchants.js');
+const {listing,buy}=await import('../js/commerce.js');
 const {ui}=await import('../js/ui.js');
 const {createSaves}=await import('../js/saves.js');
 await import('../js/chandra.js');
@@ -43,6 +46,87 @@ docked=RESEARCH;desk.f();desk.f();assert.equal(G.credits,160);assert.equal(G.fla
 const mem=new Map(),disk=createSaves({ls:{getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)},ships:{kestrel:1}});
 assert.ok(disk.write(1,{v:2,story:4,last:RESEARCH,lastZone:ORBIT,credits:G.credits,flags:G.flags}));
 const recovered=disk.read(1);assert.equal(recovered.last,RESEARCH);assert.equal(recovered.lastZone,ORBIT);G.flags=recovered.flags;desk.f();assert.equal(G.credits,160);
+
+// Parallax's existing registered shop/lease moves into an actual clear bay
+// corner; no other station, service, landing pad, or corridor is relocated.
+const p=places[0],P=p.cap.pos,shopId='chandra-parallax-store';
+const markets=[...handles].filter(h=>h.label==='Browse Parallax Chandlery');
+assert.equal(markets.length,1);
+const market=markets[0],m=merchant(shopId);
+assert.deepEqual(m.spot,market.pos.toArray(),'registered map/service point is the live handle');
+assert.deepEqual(market.pos.toArray(),[P.x+PARALLAX_CHANDLERY.service[0],p.y,P.z+PARALLAX_CHANDLERY.service[2]]);
+const counters=p.cap.fixtures.filter(f=>f.id==='zenith-retail-counter');
+assert.equal(counters.length,1);
+assert.deepEqual(counters[0].at,PARALLAX_CHANDLERY.fixture);
+assert.ok(!places[1].cap.fixtures.some(f=>f.id==='zenith-retail-counter'),'research dock unchanged');
+const close=(a,b)=>Math.abs(a-b)<1e-5;
+const exactBox=(b,x,z)=>close(b.x0,P.x+x-4.5)&&close(b.x1,P.x+x+4.5)&&close(b.y0,p.y)&&close(b.y1,p.y+4)&&close(b.z0,P.z+z-2)&&close(b.z1,P.z+z+1.1);
+assert.equal(p.boxes.filter(b=>exactBox(b,-14,12)).length,1,'one matching native solid counter');
+assert.equal(p.boxes.filter(b=>exactBox(b,8,-49.8)).length,0,'old fixture collision removed');
+let samples=0;
+for(let x=-18.5;x<=-9.5+.001;x+=.5)for(let z=10;z<=13.1+.001;z+=.5){
+  samples++;
+  assert.equal(groundAt(P.x+x,p.y+1,P.z+z),p.y);
+  const solids=solid(P.x+x,p.y+2,P.z+z,.31,1.99);
+  assert.ok(solids.some(b=>exactBox(b,-14,12)));
+  assert.ok(!solids.some(b=>b.y1>p.y+.03&&!exactBox(b,-14,12)),'counter footprint does not overlap other deck fixtures');
+}
+assert.equal(samples,133);
+const pad=p.pads[0],D=VEH.kestrel,R=D.r*.5+1.4;
+assert.deepEqual(p.pads.map(q=>[q.x-P.x,q.y-p.y,q.z-P.z]),[[0,0,40],[-24,0,35],[24,0,35]]);
+// Canonical yaw=0 first ordinary leave() offset and parked setBox envelope.
+// Native moveBody follows deck collision at the unboosted 5 m/s pace.
+const firstExit=V3(pad.x-R,groundAt(pad.x-R,pad.y+D.rest+1,pad.z)+.05,pad.z);
+assert.ok(Math.abs(firstExit.y-pad.y)<.1);
+assert.equal(solid(firstExit.x,firstExit.y+1.3,firstExit.z,.4,.8).filter(k=>!k.foot).length,0);
+const half=D.half??[D.r*.27,D.r*.7],parked={x0:pad.x-half[0],x1:pad.x+half[0],y0:pad.y,y1:pad.y+D.rest+.5,z0:pad.z-half[1],z1:pad.z+half[1]};
+const removeParked=addProvider(ORBIT,(x,z,r,out)=>{if(parked.x1>x-r&&parked.x0<x+r&&parked.z1>z-r&&parked.z0<z+r)out.push(parked)});
+const walkRoute=(start,waypoints,stopRadius=0)=>{
+  const body={p:start.clone(),v:V3(),w:.35,h:1.72,ground:true};
+  let distance=0,time=0;
+  for(let k=0;k<waypoints.length;k++){
+    const [x,z]=waypoints[k],target=V3(P.x+x,p.y,P.z+z),r=k===waypoints.length-1?stopRadius:0;
+    for(let i=0;i<5000;i++){
+      const dx=target.x-body.p.x,dz=target.z-body.p.z,rem=Math.hypot(dx,dz);
+      if(rem<Math.max(.15,r))break;
+      const dt=Math.min(.05,rem/5),before=body.p.clone();
+      body.v.set(dx/rem*5,-.2,dz/rem*5);moveBody(body,dt);
+      time+=dt;distance+=Math.hypot(body.p.x-before.x,body.p.z-before.z);
+      assert.ok(Math.abs(body.p.y-p.y)<.6,'native walk stays on the deck');
+      if(i===4999)assert.fail('blocked native route '+[x,z]);
+    }
+  }
+  return {body,distance,time};
+};
+const arrived=walkRoute(firstExit,[[-14,18]],3);
+assert.ok(arrived.distance<25&&arrived.time<5,'compact first service route');
+player=arrived.body.p.clone().add(V3(0,1.1,0));docked=STATION;
+market.f();assert.equal(shop,shopId);
+G.credits=2000;
+const offer=listing(shop).find(q=>q.id==='repair_kit');
+assert.ok(offer?.ok);
+const initialCount=itemCount('repair_kit'),credits=G.credits,receiptPrior=G.flags.merch?.[shopId]?.got?.[offer.key]??0;
+const purchase=buy(shop,offer.key,1);
+assert.ok(purchase.ok);assert.equal(G.credits,credits-purchase.total);assert.equal(itemCount('repair_kit'),initialCount+1);
+assert.equal(G.flags.merch[shopId].got[offer.key],receiptPrior+1);
+assert.ok(disk.write(2,{v:2,story:4,last:STATION,lastZone:ORBIT,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));
+const purchaseSave=disk.read(2);
+G.flags=purchaseSave.flags;G.credits=purchaseSave.credits;rpgLoad(purchaseSave.rpgx.rpg);
+assert.equal(G.credits,credits-purchase.total);
+assert.equal(itemCount('repair_kit'),initialCount+1);
+assert.equal(G.flags.merch[shopId].got[offer.key],receiptPrior+1);
+assert.equal(purchaseSave.last,STATION);assert.equal(purchaseSave.lastZone,ORBIT);
+const returned=walkRoute(arrived.body.p,[[firstExit.x-P.x,firstExit.z-P.z]]);
+assert.ok(returned.distance<25&&returned.time<5&&returned.body.p.distanceTo(firstExit)<.2,'normal walk back to the parked ship');
+const former=walkRoute(firstExit,[[0,-3],[0,-46],[0,-59],[8,-60]],3);
+assert.ok(former.distance>100&&arrived.distance<former.distance*.25,'old rear route remains clear; first service is at least 75% closer');
+const manifest=marker('Parallax public manifest desk');
+const gallery=marker('Read the civic gallery register');
+assert.deepEqual(manifest.pos.toArray(),[P.x-6,p.y,P.z-62]);
+assert.deepEqual(gallery.pos.toArray(),[P.x,p.y,P.z-76]);
+console.log(`Parallax native first-service route: rear ${former.distance.toFixed(1)}m/${former.time.toFixed(1)}s, arrival corner ${arrived.distance.toFixed(1)}m/${arrived.time.toFixed(1)}s; return ${returned.distance.toFixed(1)}m/${returned.time.toFixed(1)}s; ${samples} solid footprint samples`);
+removeParked();
+
 // Actual async GLBs mount, and every lease is disposed on zone unload.
 for(let i=0;i<200;i++){
   const ready=places.every(p=>{const models=p.cap.group.children.find(o=>o.name==='chandra-civic-models');return models?.children.filter(c=>!c.visible).length===p.cap.fixtures.length;});
@@ -52,6 +136,19 @@ for(let i=0;i<200;i++){
 for(const p of places){const models=p.cap.group.children.find(o=>o.name==='chandra-civic-models');assert.equal(models.children.filter(c=>!c.visible).length,p.cap.fixtures.length);}
 orbit.unload();assert.equal(handles.size,0);
 assert.ok(places.every(p=>!p.cap.group.children.some(o=>o.name==='chandra-civic-models')));
+// All supported quality settings still acquire the same existing regional
+// counter family at the new local position, with independently released leases.
+const oldQuality=G.quality;
+for(const q of [0,1,2]){
+  G.quality=q;
+  const tierParent=new THREE.Group(), mounted=mountCivicModels(tierParent,[counters[0]]);
+  assert.deepEqual(await mounted.ready,[true]);
+  const visible=mounted.holder.children.filter(c=>c.visible);
+  assert.equal(visible.length,1);
+  assert.deepEqual(visible[0].position.toArray(),[-14,-49,12]);
+  mounted.dispose();assert.equal(tierParent.children.length,0);
+}
+G.quality=oldQuality;
 const parent=new THREE.Group();
 const fail=mountCivicModels(parent,civicFixtures.slice(0,1),async()=>{throw Error('offline')});
 assert.deepEqual(await fail.ready,[false]);assert.equal(fail.holder.children[0].visible,true);fail.dispose();assert.equal(parent.children.length,0);
