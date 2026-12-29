@@ -347,13 +347,21 @@ Assignments are proposals for the release coordinator to accept or change. Curre
 | The Convergence stays the first major base-game campaign | Owner direction; its best scenes are left alone |
 | Four mechanics are new, and no more without a slice that needs them | Attention belongs on the writing |
 
+### Working assumptions, 2026-12-29
+
+The owner asked for work to go on under these. They are assumptions, not approvals, and each still needs a yes or a no.
+
+| # | Assumption in use | What changes if the answer is no |
+| ---: | --- | --- |
+| 1 | Lantern Section is the first new slice, after The Convergence, which stays the first major campaign after the tutorial | The [frozen specification](LANTERN_SECTION_SPEC.md) waits; slice B or C needs the same treatment |
+| 2 | Fifty worlds are *additional* to the five shipped | Five proposals are dropped |
+| 3 | Stories may be set inside the Drowning if they never settle its ultimate cause | Shift of Borrowed Names moves to another flood |
+| 4 | Corin Asthe's Certain are a provisional canon addition | The Terms of Listening needs another opponent |
+| 5 | The Lull and Slack Water are provisional canon additions | A Different Medium stops |
+
 ### Waiting for the owner
 
-1. **Which slice first?** Recommended: Lantern Section.
-2. **Do the five shipped worlds count towards the fifty?** The [planetary requirements](GALACTIC_EXPANSIONS.md#fifty-worlds) assume that they do not, and describe fifty more. If they do, five proposals should be dropped.
-3. **Approve or rename provisional places and people.** None is canon until then.
-4. **The Drowning seen from underneath.** Shift of Borrowed Names sets a campaign inside it and never explains it. Is that acceptable at all?
-5. **Corin Asthe and the Certain.** A Calm-seeking movement that is not Dominion and not a Silencer cell is a new force in the setting.
-6. **The Lull.** Contact with something not human at all. Slack Water and its rules need a canon entry before any writing goes further.
-7. **Later eras.** Two generations after the base game are sketched. Fixing them would limit how the present-day story may end.
-8. **A document called the Galactic Roadbook** is mentioned in the brief. No file of that name is in the repository.
+1. **Is the development freeze lifted?** No implementation starts before that. The freeze is not written down anywhere in the repository.
+2. **Approve or rename provisional places and people.** None is canon until then.
+3. **Later eras.** Two generations after the base game are sketched. Fixing them would limit how the present-day story may end.
+4. **The Galactic Roadbook is missing.** Every remote branch, its commit messages and its file names were searched on 2026-12-29, and [GALACTIC.md](lore/GALACTIC.md) had already recorded that no such file was found. Nothing here is attributed to it. If a copy exists outside the repository, it needs to be added before anything can follow it.

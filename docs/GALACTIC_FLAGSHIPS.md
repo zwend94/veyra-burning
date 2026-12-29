@@ -45,57 +45,9 @@ Order is recommended build order. "New" counts mechanics nobody has written yet;
 
 ## Slice A: Lantern Section, "Six Lights"
 
-The first evening of the campaign. Forty to fifty minutes. Present frame, player's own pilot and ship.
+The first evening of the campaign, and the recommended first slice. **The frozen [implementation specification](LANTERN_SECTION_SPEC.md) is the only authority for it**: steps, numbers, dialogue, state, gates, owners and acceptance.
 
-**What it must prove.** Rescue is as tense as combat. Losing somebody matters. The false-beacon trick can be read by an attentive player before a character explains it.
-
-### What the player does
-
-| # | Beat | Built from | Fails when |
-| ---: | --- | --- | --- |
-| 1 | **Answer a call nobody assigned you.** Leaving Veyra's orbit, a hauler's crew are on open radio, calm, counting their air. Fly to it. Two of the lamps on the way are lit. One is wrong. | `goTo`, `ringSet`, radio lines | Never. Arriving late loses one of the four crew |
-| 2 | **Take them off a turning hull.** Match drift, hold within ninety metres below the speed limit while each climbs across. | The hold-and-recover pattern in [orbital-activities.js](../js/orbital-activities.js) | The hull breaks up; those not yet across are lost, and the slice goes on |
-| 3 | **Meet Alis Denn.** She came too, in a craft held together by spite. She has a wing of five who failed certification and wants a sixth who turned up without being asked. | `converse`, `choose` | — |
-| 4 | **Fly with them.** A short run through a debris lane with Perr Voss calling signals. The lesson is Perr's: a true lamp breathes, a false one is too steady. | `escort`, companion wing pattern used by Deke's finch | — |
-| 5 | **Scene in the hangar.** Perr recognises the hand on the false lamp and says so to Rove, not to you. You may ask, or let it lie. | Dialogue screen, optional cinematic cue | — |
-| 6 | **Three calls at once.** A ferry with forty aboard. A wrecker crew in trouble on their own bait. A lamp tender drifting. The section can reach two. The player assigns the wing, then flies one personally. | `multiple-leads` as a choice, `kill` or hold-and-recover by route | The third call is lost, by name |
-| 7 | **The coast.** Storm. Every beacon false. The ferry's master will follow lights, any lights. The section forms up and lights its own lamps; the player holds one point of the line while the ferry comes in. Marrable's lead craft tests the gap. Shooting at him moves you off your point. | Formation hold with a drift limit; `kill` available and usually wrong | Off point too long: the ferry strikes, checkpoint at the start of 7 |
-| 8 | **A voice on the channel.** Marrable compliments the lights. Then he asks for Perr by a childhood name. | Radio | — |
-
-### Decisions that last
-
-- **The wreckers in trouble.** Rescue them: one, Hale Ossery, later warns the section once, and the insurers stop paying the wing. Leave them: their friends remember.
-- **Perr's secret.** Press now and Perr is honest and hurt. Wait and Perr tells Alis first, without you there. Never raising it is an answer Perr notices.
-- **Who is lost.** The third call is chosen, not scripted. That person's kit stays on its hook in the hangar for the rest of the campaign.
-
-### Voice
-
-> **Hauler:** Control, this is *Merry Constant*. We have about forty minutes of air, or an hour if Dov stops explaining it to us.
->
-> **Alis:** You're not on my list.
-> **Player:** No.
-> **Alis:** Good. The people on my list are still deciding.
->
-> **Perr:** Real ones breathe. The keeper trims it, the flame dips, they trim it again. That one's never needed anybody.
->
-> **Marrable:** That was handsome. Six little lamps. I'd have come in on them myself.
-
-### Build notes
-
-- **Scene:** Veyra orbit as it stands, plus one pack-owned storm lane in an empty part of the zone. No existing beacon, dock or trial course moves.
-- **New behaviour:** `false-beacons` (lamp entities with a trim rhythm; about one module) and a formation-hold test. Everything else exists.
-- **New assets:** one hauler wreck state, one lamp model with a breathing emissive, one hangar corner, five looks from the existing people rig. Follow the fal/Magnific assessment in [AGENTS.md](../AGENTS.md#mandatory-plugin-first-workflow) when that work begins.
-- **State:** the pack's own record through `createExpansionStateStore` in [galactic-expansions.js](../js/galactic-expansions.js). Suggested fields: stage, crew saved, crew lost (IDs), wreckers, perr. No base flag is written.
-- **Budgets:** the current phone and desktop ceilings in [budget.cjs](../tests/budget.cjs). The storm is the risk: use one screen-space layer and existing weather, no per-particle draws, and never more than eight live craft.
-- **Accessibility:** the breathing lamp needs a sound and a HUD tick as well as light. The hold ring must read without colour.
-
-### Accepted when
-
-1. A new save with the pack enabled can start, finish, quit and resume at every numbered beat, on touch, keyboard and pad.
-2. With the pack disabled, the same save plays the base game unchanged and keeps the record.
-3. Beat 7 can be finished without firing.
-4. Beats 1, 2 and 6 can each lose somebody, and the hangar shows it.
-5. In a hallway test of five people, at least three spot a false lamp before Perr's lesson is repeated. **(Human test. No automated run can stand in for it.)**
+In short: answer a call nobody gave you, take a crew off a hull that is turning, learn what a true lamp sounds like, choose which of three calls goes unanswered, then *be* the lane while a ferry comes through a storm. The player carries a lamp. The ferry comes to it when it is lit and stops when it is dark.
 
 ---
 
