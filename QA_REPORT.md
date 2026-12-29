@@ -1,3 +1,7 @@
+## Convergence refugee-aid opening and Ashwater decision — 2026-12-29
+
+Scope: original Convergence dialogue and objective clarity for the existing Act I and II rescue/aid route; no new job, system, locks, canonical IDs, or reward changes. A native callback regression on the existing Ashwater aid checkpoint reproduced a previously committed choice being offered again after immediate Format-2 reopen; the idempotent contact receipts could then disagree with a replacement choice. The correction uses the existing fixed-response guard for the `kharuun` decision. Negative control by removing just that guard extension exits 1 (the original outcome was replaced by the choice prompt). Corrected `node tests/convergence.mjs` passes both aid outcomes, immediate save/load, stale callback refusal, original relationship deltas, six stable steps and original 500-credit/180-XP job values; also validates 3,072 choice combinations, all five endings and 78 conversations. `node tests/campaign-persistence.mjs`, `node tests/onboarding.mjs`, and `git diff --check` pass. Native callback/state tests only; new ordinary browser/device acceptance not performed. The native Zenith table continues using the same saved decisions; no new sandbox or fixture is required.
+
 
 ## Release verification #379 — 2026-12-29 17:21 CST
 

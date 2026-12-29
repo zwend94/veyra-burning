@@ -13,8 +13,8 @@
 const O = 'Odessa', I = 'Wedge Antlers', H = 'Warden Hadda Roun', J = 'Jayna Blolo', T = 'Observer Andorstra Thumb', M = 'Clerk Maulgus Dark', A = 'Dock-steward Hal Horne', V = 'Landar Gargorian', B = 'Captain Kierten Lore', W = 'Kip Vaylen', S = 'Comptroller Solo', Q = 'Envoy Quellan', R = 'Registrar Anwe';
 
 export const TITLE = {
-  cv_arrivals: ['The Ship That Arrived', 'Act I', 'Odessa’s apprentice was aboard a ship the board says has landed. He has not come home.'],
-  cv_kharuun: ['Water, Signed For', 'Act II: Kharuun', 'Ashwater signed for forty drums from the New Hope. Ask the well.'],
+  cv_arrivals: ['The Ship That Arrived', 'Act I', 'Find the missing New Hope, carrying 212 displaced passengers and relief stores. Odessa’s apprentice Kip is aboard.'],
+  cv_kharuun: ['Water, Signed For', 'Act II: Kharuun', 'Help displaced families at Ashwater obtain clean water, and find why the New Hope was turned away.'],
   cv_elyndra: ['The Kept Observation', 'Act II: Elyndra', 'A watch tower at Crownwater logged the ship going by. Somebody has to read what it logged.'],
   cv_chandra: ['A Head Count', 'Act II: Chandra', 'Two hundred and twelve people voted in Votive Capital without setting foot in it.'],
   cv_habes: ['The Courtesy of the House', 'Act II: Habes', 'House Tessivar put its crest on the ship. A pilot at Habes would like you not to ask why.'],
@@ -22,17 +22,17 @@ export const TITLE = {
   cv_table: ['Terms at the Table', 'Act IV', 'Five worlds sit down at the Zenith Exchange. None of them came to apologise.'],
   cv_lane: ['The Next Departure', 'Act V', 'One old ship, one open lane, and whoever turned up to hold it.'],
 };
-export const CALL = [O, 'You flew my crate and you brought my ship back with the wings on. I’ve a harder one. It isn’t a delivery. It’s the opposite of a delivery. Come and see me.'];
+export const CALL = [O, 'You flew my crate and brought my ship back with the wings on. Now I need help finding a missing relief ship. Two hundred and twelve people are aboard. Come to my workshop.'];
 export const OFFER = [
-  [O, 'I had an apprentice. Kip Vaylen. Nineteen, all elbows, best hands for a coupling I ever saw. He went out on the New Hope with two hundred and eleven other people and a hold full of water filters.', [
+  [O, 'I had an apprentice. Kip Vaylen. Nineteen, all elbows, best hands for a coupling I ever saw. He joined the New Hope to help carry displaced people beyond Dominion control. Two hundred and twelve aboard, including Kip, and a hold full of water filters.', [
     ['Went out where?'],
     ['You said “had”.', 'I heard it too. Leave it. A machine that’s gone quiet isn’t broken, it’s quiet. I’ve told him so a hundred times. Turns out it’s less comfort than I made it sound.', 'Then where did he go?'],
     ['Why was a shipwright’s apprentice on a relief run?', 'He’d rebuilt a pump the fast way, and it worked. I told him working isn’t the same as right. He asked for leave that night, and I was cross enough to say yes. So.', 'Where was the ship going?']]],
-  [O, 'Round. Five worlds, one relief run, everybody chips in, everybody gets a stop. She was due here five weeks ago. And the board downstairs says she arrived.', [
+  [O, 'Five worlds promised safe harbour and supplies for the evacuation. She was due here five weeks ago. The board downstairs says she arrived. Kip hasn’t come home, and no one can tell me where the passengers are.', [
     ['So where is he?'],
     ['Boards are wrong all the time.', 'They are, and wrong has a shape. A slipped digit. A tired night clerk. This one’s tidy. When a thing fails tidily, somebody’s been in there with a cloth.'],
     ['What do you think happened?', 'I think she’s still out there. I think it because I want it, which is why I’m sending you and not going myself. I’d find whatever I went to find.']]],
-  [O, 'I asked the desk. The desk said, madam, he has arrived. I’ve looked at the pad. I’ve looked under the pad. I’d like you to go and look at the paper.', [
+  [O, 'The arrivals clerk insists the ship landed. I’ve searched the pad myself. Please ask Wedge Antlers at the desk beside my workshop. Read the posted records, find where the New Hope went, and bring those people home.', [
     ['I’ll look at the paper.'],
     ['And if the paper turns out to be right?', 'Then he’s home, and he’s not come to see me, and I’ll be glad of it by about the end of the week. Go and look.', 'I’ll look.'],
     ['You want him found. I may only find out who lied.', 'I know the difference. Find the lie first. It’ll be sitting on top of him.', 'I’ll look.']]]];
@@ -44,7 +44,7 @@ export const ARRIVALS = {
       ['Did you see her land?', 'I saw the entry. I am very good on entries. Ask me about an actual ship and I go a little vague.'],
       ['What would it cost you to disagree with it?', 'This desk. And then whoever had it next would agree twice as hard, having seen what became of me. A great deal of this city runs on the last person’s fright.'],
       ['I am not here to get you into trouble.', 'People say that on the way to it. But thank you. Most of them do not trouble to say it.']]],
-    [I, 'There are three copies posted. There, there, and there. I would read all three. I am not telling you to read all three.', 'I will read all three.']],
+    [I, 'The berth, relief and clearing records are posted here. Compare all three: if the passengers really arrived, someone should be able to say where they went.', 'I will read all three.']],
   copies: [
     ['Berth copy', [['Berth copy, Halden', 'NEW HOPE. Arrived 04:10. Berth 6. Passengers 212. Fees paid.\n\nBerth 6 has a tree growing in it.', 'Nobody has parked there in years.']]],
     ['Relief copy', [['Relief copy, Halden', 'NEW HOPE. Arrived 11:30. Stores received in full. Contribution credited to the city.\n\nSame day. Seven hours later. It would appear she arrived twice.', 'Received by whom?']]],
@@ -58,11 +58,11 @@ export const ARRIVALS = {
       ['You did it for the lower decks.', 'I did. I have leaned on that so hard it has begun to give. Nobody aboard was asked what my good reason was worth to them.'],
       ['If a rule stops you doing good, break the rule.', 'I thought so too. And I was right about the rule! And there are two hundred and twelve people nobody will let in. You can be quite right about the rule and wrong about the Tuesday.'],
       ['You falsified a landing.', 'Yes. I had been calling it “anticipating”. Yours is shorter.']]],
-    [I, 'Then four other desks had the same idea. She has landed on five worlds now, so she may not land on any. A port cannot admit a ship that has already come.', [
+    [I, 'Four other desks logged arrivals that never happened. Now every port says the passengers have already been received. The paperwork closes the gate on an entire ship of displaced people.', [
       ['Did none of you know about the others?', 'Not one. If it had been a plot, somebody would have checked the arithmetic. We were all being kind, separately, in a hurry.', 'And when she came here?'],
       ['Who turned her away from Halden?', 'I did. I had to; it was my own entry I was enforcing. I used the good voice. She thanked me for my time.', 'You would have to say all this again.'],
       ['A clerk with a conscience could have opened the gate.', 'A clerk with a conscience shut it. I keep looking for the moment I stopped being the first one. There is not one. It is the same clerk all the way along.', 'Would you say that to somebody who matters?']]]],
-  witness: ['Wedge Antlers', 'What she says next could cost her the desk. It could also be the only honest thing in the file.', [
+  witness: ['Wedge Antlers', 'Wedge can help reopen a route to safety. Do you put her testimony on public record, protect her identity with a sealed statement, or carry only the records?', [
     ['public', 'Say it out loud, under your own name', 'Strongest at the table. She will be known for it', [
       [I, 'My own name. Right. It has been a while since anybody asked for that one.', [
         ['Thank you, Wedge.'],
@@ -78,7 +78,7 @@ export const ARRIVALS = {
         ['Kindness is what got us here, you mean.', 'I was trying not to say so. You did mean it well. So did I.', 'Look after yourself.']]]]]]],
   tender: [
     ['Tender recorder', 'This is the New Hope’s own boat, and there’s nobody in it, so don’t go looking. If you’ve found it, I got the clamp right and somebody owes me a drink. Kip Vaylen, second mechanic, acting everything else.', 'Go on, Kip.'],
-    ['Tender recorder', 'We’re all right. I’m to say we’re all right. We’ve been to every door and they were ever so nice about it. The third one said sorry for so long that the Captain ended up comforting them. There’s a place ships go, apparently, when nobody will look at them. I said that isn’t a place. The Captain said it will be when we get there.', 'Where, Kip?'],
+    ['Tender recorder', 'We’re holding together. People share the water, and some haven’t slept near an open window in weeks. We need somewhere to land. We’ve been to every door and they were ever so nice about it. The third one said sorry for so long that the Captain ended up comforting them. There’s a place ships go, apparently, when nobody will look at them. I said that isn’t a place. The Captain said it will be when we get there.', 'Where, Kip?'],
     ['Tender recorder', 'If you know a woman at Halden with amber paint under her nails, tell her the number two coupling held. Tell her I did it the slow way. Don’t say it like it’s a big thing. She’ll know.', 'She will want to hear that.']],
   route: ['Odessa', 'The slow way. He did it the slow way. All right. I’m all right.\n\nSo it’s paper that did this, and I can’t weld paper. You want somebody who can make it sit up. There’s two in this city who’d even open the door.', [
     ['hearing', 'File it in the open, with Registrar Anwe', 'A public hearing at the Concord. Everybody will know you are asking', [
@@ -117,39 +117,39 @@ export const KHARUUN = {
       ['I would have signed too.', 'Would you. You have ship’s water. Do not be sorry with me. Be useful.'],
       ['You signed for something you did not have.', 'I did. I measure this water twice a day, and I have never once written down a drop that was not there. Then I wrote down forty drums. I know precisely what I did. I could tell you the weight.'],
       ['Who writes a contract like that?', 'Somebody with a tap. It is not malice. They sat in a room and asked what would stop us cheating. It did not come up that we might be thirsty.']]],
-    [H, 'She came down two days after, shining like a pan. The pad clerk read her my own signature and sent her off, because she had been. I heard her go over. I was asleep. I have not been since.', [
+    [H, 'The New Hope came down two days later. The landing clerk used my signature to refuse her berth. Those passengers needed shelter; we sent them back into the sky. I heard her leave. I haven’t slept properly since.', [
       ['Did she leave anything?'],
       ['You did not turn her away. The clerk did.', 'With my name. When a bucket has a hole in it, I do not go and shout at the water.', 'Did she leave anything?'],
       ['Why not call her back?', 'And say what? “We lied, come down”? Then the second forty is theft, and I have a town that has already drunk it. I stood by the radio until it got light. That is not the same as using it.', 'Did she leave anything?']]],
-    [H, 'Something fell, out by the wreck, east past the gate. I told myself it was weather. There are people picking at it now. Not mine.', 'I will go and look.']],
+    [H, 'Before she left, something came down near the wreck east of the gate. I think it was relief supplies. See whether they’re meant for the displaced families below the well wall.', 'I will go and look.']],
   picker: ['Picker', 'Finders. It fell, we found it. That’s the law out here, and there’s more of us than there is of the law.'],
   pod: [
     ['Drop pod', 'A crash pod, let go on purpose and low, by somebody who knew exactly how low was too low. Twelve water filters, packed in blankets.\n\nA note: FOR ASHWATER. YOU LOOKED THIRSTY. K. V.', 'They had just been sent away.'],
     ['Drop pod', 'Under the note, in a different hand, larger: AND IF THERE ARE STILL FAMILIES IN THE LEE OF THE WELL WALL, THEM FIRST. KIERTEN LORE, MASTER.', 'Twelve.']],
   jorren: [
-    [J, 'Good day. We’re the families in the lee of the wall. Nineteen of us, off a dry claim. We’re not on the well’s book, so we don’t drink from the well. I would like to say at once that nobody has been unkind.', [
+    [J, 'I’m Jayna. Nineteen of us fled a dry claim. We’ve been sleeping under the well wall because we’re not on the water register. We need clean drinking water, not pity. I hope you can help without making things worse.', [
       ['You do not have to say that to me.', 'I do, though. You’ll go from here to the Warden, and by supper it’ll be known what the wall people said. Nobody’s been unkind. They look at their feet.'],
       ['What do you do for water?', 'Buy it, from people who are on the book. It’s the same water. It costs more once it’s been somebody’s.'],
       ['Nineteen people could make a good deal of noise.', 'And be nineteen people who made a noise, camped by the only well there is. I’ve thought about it. I think about it most nights. It’s a good thought to have, and a bad one to be seen having.']]],
-    [J, 'My girl waved at that ship. She thought it was for us. I haven’t told her it wasn’t.', [
+    [J, 'My daughter waved at the New Hope. She thought somebody had finally noticed we were here. Was she right?', [
       ['Perhaps it was. The Captain’s note asks for you first.', 'Us? By — no. Give me a moment. I’d got quite used to it the other way.', 'Take your time.'],
-      ['What would you ask for, if asking were safe?', 'Not the filters. You’d think so. To be on the book. If they give us water, we’re the people who were given water. If we’re on the book we can be short, like anybody else.', 'I will remember that.'],
+      ['What would you ask for, if asking were safe?', 'The filters get us through today. A place on the water register means we can get clean water tomorrow without begging. Please ask the Warden for both.', 'I will remember that.'],
       ['There are twelve filters, and a town that is short.', 'I know how it adds up. I’d only ask that whoever does the sum has to come here and do it out loud.', 'That seems fair.']]]],
   girl: [
-    ['Jayna’s girl', 'Did you come on the shiny one?', [
+    ['Jayna’s girl', 'Did you come on the shiny one? Mam says you found its supplies. Does that mean we can stay?', [
       ['No. I am looking for it.', 'It went that way. I waved with both arms, so they’d know it wasn’t by accident.'],
-      ['I came on a small one with a dent.', 'That’s all right. We had a small one with a dent. We had to eat it. We didn’t eat it. We sold it and ate that.']]]],
+      ['I came on a small one with a dent.', 'That sounds like ours. We sold it for food before we got here. Is it hard to keep a little ship flying?']]]],
   weigh: [
     [H, 'Twelve filters. I have had them on the scale. In the cistern they clean what the whole town drinks. Under the wall they keep nineteen people who are not my responsibility, and I have said that sentence so often it has gone smooth.', [
       ['Whose responsibility are they?', 'That is the trouble with it. There is no name in the gap. If I write mine there, then it is mine for the next nineteen, and the nineteen after. A well has a bottom. I have seen it.'],
       ['Why not write them in the book and share the shortage?', 'Because everybody in that book was promised something when they went in it. If I thin the promise, I ought to ask them first. And I have not asked, because I think they would say yes, and then I should have had no excuse all this while.'],
       ['The Captain’s note is clear enough.', 'The Captain was in the air. It is very clear from the air. I do not say the note is wrong.']]]],
-  choice: [H, 'You carried them, and you do not live here. That makes you the only one of us with clean hands and no thirst. You say.', [
-    ['families', 'The families first. Then write them in the book', 'As the Captain asked. The town waits longer', [
+  choice: [H, 'We have twelve donated filters. We can give them to the displaced families and register their water rights, or fit them at the town cistern and share the supply. Which will you ask me to do?', [
+    ['families', 'The families first. Then write them in the book', 'Families gain clean water and registration; the town waits longer', [
       [H, 'In the book. You do not ask for small things. Give me the pen before I think about it. Blolo. B, L, O, L, O.', [
         ['And the signature?'],
         ['The town will ask you why.', 'They will. I shall say we were nineteen short in the count and nobody had noticed. It has the advantage of being so.', 'And the signature?']]]]],
-    ['cistern', 'The cistern. Everybody drinks from it, or nobody does', 'More water for the town. The families stay off the book', [
+    ['cistern', 'The cistern. Everybody drinks from it, or nobody does', 'Shared cistern takes priority; families remain unregistered', [
       [H, 'That is the sensible thing. I have done a great deal of the sensible thing this year. I will see they get the overflow.', [
         ['And the signature?'],
         ['Overflow is not a place in the book.', 'No. I heard it as I said it. You have made your choice and I shall keep to it. You need not also make me comfortable.', 'And the signature?']]]]]]],
@@ -157,7 +157,7 @@ export const KHARUUN = {
     [H, 'Withdrawn. There. “The Warden signed for what she had not got.” The second forty will be charged back to us, and we will pay it, slowly, and be rude about it.', [
       ['What would Ashwater want from a table?', 'A door that is always open. Not one that opens when somebody remembers us. And we keep our own book. The last people to borrow it wanted to know which claims were nearly dry.', 'I will tell them.'],
       ['Would you sign for something you have not seen, again?', 'Ask me in a dry year. I would like to say no. I would have liked to say no the first time. Tell your table we want a door that is always open, and our own book.', 'I will tell them.']]],
-    [H, 'She flew off toward the blue one. Elyndra. They write down everything there. It must be exhausting.', 'Thank you, Warden.']],
+    [H, 'The New Hope flew toward Elyndra. Ask the Crownwater observer whether she saw it. If we can reopen a safe berth, the passengers won’t have to keep circling.', 'Thank you, Warden.']],
 };
 export const ELYNDRA = {
   tove: [
