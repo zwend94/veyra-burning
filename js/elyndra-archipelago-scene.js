@@ -101,7 +101,7 @@ export function buildArchipelagoScene(mineral,boxes,owned,renderedHeight=groundH
   // the surveyed trail; larger rocks receive actual collision.
   const rr=rng(300+Math.round(q.x));
   for(let i=0;i<22;i++){const angle=i*2.39996,d=22+rr()*36,rx=x+Math.cos(angle)*d,rz=z+Math.sin(angle)*d,h=groundHeight(rx,rz);if(h<2||geographicTrail(rx,rz).distance<11||villageFootprint(rx,rz))continue;const w=1.1+rr()*2.9,t=1+rr()*2.8;box(k,rx,h+t*.35,rz,w,t*.7,w*.72,dark?C.basalt:C.stone);k.taper(rx,h+t*.75,rz,w*.94,t*.70,w*.65,.24,.48,dark?C.ash:C.stone,{ry:angle,flat:true});}
-  const local=k.build({cast:false,receive:true,mat:mineral,staticBuffers:true});local.name=q.name+' field shelter';group.add(local);siteMeshes.push({q,local});
+  const local=k.build({cast:false,receive:true,mat:mineral,staticBuffers:true,pack:true});local.name=q.name+' field shelter';group.add(local);siteMeshes.push({q,local});
  }
  // A physical offshore deck and graded plank segments float over the
  // shallow lagoon. The ordinary support provider uses these exact top
@@ -119,7 +119,7 @@ export function buildArchipelagoScene(mineral,boxes,owned,renderedHeight=groundH
  box(wk,p.x-6.0,p.y+.5,p.z,.35,1,11,C.seaglass);
  for(const s of [-1,1]){box(wk,p.x-2,p.y+.36,p.z+s*3.8,4,.72,.9,C.stone);wk.box(p.x-2,p.y+.76,p.z+s*3.8,3.8,.12,.85,C.ivory,flat);}
  wk.cyl(p.x-2,p.y+1.65,p.z,.18,.26,3.3,C.seaglass,{seg:8,flat:true});wk.tor(p.x-2,p.y+3.37,p.z,3.5,.13,C.teal,{rx:Math.PI/2,seg:24,rs:5,glow:.8});
- const deck=wk.build({cast:false,receive:true,mat:mineral,staticBuffers:true});deck.name='Pelagic physical floating lagoon platform';group.add(deck);
+ const deck=wk.build({cast:false,receive:true,mat:mineral,staticBuffers:true,pack:true});deck.name='Pelagic physical floating lagoon platform';group.add(deck);
  const nearForest=forestGroup(boxes,matsOwned),farForest=forestGroup([],matsOwned,true);nearForest.name='Verdant layered native woodland';farForest.name='Verdant distant woodland LOD';group.add(nearForest,farForest);
  const {x:fx,z:fz}=ARCH_CALDERA;
  // Lava is evaluated on the actual terrain material (elyndra-look.js);

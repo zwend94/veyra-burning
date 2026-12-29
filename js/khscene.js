@@ -136,7 +136,7 @@ function mesas(K) {
 function horizon(K) {
   const rr = mulberry(404);
   for (let i = 0; i < 46; i++) {
-    const a = i / 46 * 6.283 + rr() * .1, d = EDGE + 230 + rr() * 330, x = Math.cos(a) * d, z = Math.sin(a) * d, r = 40 + rr() * 90, h = 25 + rr() * rr() * 130, y = height(x, z) - 25;
+    const a = i / 46 * 6.283 + rr() * .1, d = EDGE + 230 + rr() * 330, x = Math.cos(a) * d, z = Math.sin(a) * d, r = 40 + rr() * 90, h = 25 + rr() * rr() * 130, y = height(x, z) - 25.5;
     const KK = axisDist(x, z) < EDGE + 200 ? new Kit() : K;   /* inside the stadium now: draw to nowhere, so every later rock keeps its place */
     prism(KK, x, y, z, r, h * .55 + 20, R.rust, rr, 11); if (rr() < .7) prism(KK, x + rr() * 20 - 10, y + h * .55 + 20, z + rr() * 20 - 10, r * (.3 + rr() * .4), h * .45, R.rose, rr, 9);
   }
@@ -146,7 +146,7 @@ function horizonEast(K) {
   for (let n = 0, tries = 0; n < 62 && tries < 4000; tries++) {
     const x = -1700 + rr() * 5000, z = -1900 + rr() * 3400, d = axisDist(x, z);
     if (Math.hypot(x, z) < EDGE + 200 || d < EDGE + 230 || d > EDGE + 560) continue;
-    n++; const r = 40 + rr() * 90, h = 25 + rr() * rr() * 130, y = height(x, z) - 25;
+    n++; const r = 40 + rr() * 90, h = 25 + rr() * rr() * 130, y = height(x, z) - 25 - (n % 7) * .45; // stepped, so overlapping ring rocks never top out level
     prism(K, x, y, z, r, h * .55 + 20, R.rust, rr, 11); if (rr() < .7) prism(K, x + rr() * 20 - 10, y + h * .55 + 20, z + rr() * 20 - 10, r * (.3 + rr() * .4), h * .45, R.rose, rr, 9);
   }
 }

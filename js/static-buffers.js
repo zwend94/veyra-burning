@@ -46,7 +46,7 @@ export function indexStaticBatch(geometry) {
     const out = array.BYTES_PER_ELEMENT === 4 ? new Uint32Array(compact.buffer) : compact;
     for (let i = 0; i < count; i++)
       for (let j = 0; j < size; j++) out[i * size + j] = words[rows[i] * size + j];
-    const replacement = new THREE.BufferAttribute(compact, size, a.normalized);
+    const replacement = new a.constructor(compact, size, a.normalized); // keeps half floats half floats
     replacement.name = a.name; replacement.setUsage(a.usage);
     geometry.setAttribute(name, replacement);
   }

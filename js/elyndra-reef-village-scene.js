@@ -94,7 +94,7 @@ export function buildReefVillage(mineral,boxes){
  }
  // Low coastal rail and seated viewing alcove on the safe, landward rim.
  for(let i=0;i<7;i++){const x=337+i*5.6,z=249-i*.55;box(x,Y+.46,z,.47,.92,.47,C.stone);if(i<6)k.box(x+2.8,Y+.98,z-.28,5.7,.14,.24,C.blue,{ry:.098,flat:true});}
- const detail=k.build({cast:false,receive:true,mat:mineral,staticBuffers:true}),far=outer.build({cast:false,receive:false,mat:mineral,staticBuffers:true});
+ const detail=k.build({cast:false,receive:true,mat:mineral,staticBuffers:true,pack:true}),far=outer.build({cast:false,receive:false,mat:mineral,staticBuffers:true,pack:true});
  detail.name='Pelagic Terrace glazed reef settlement and working interiors';far.name='Pelagic Terrace coastal silhouette';
  const group=new THREE.Group();group.add(detail,far);far.visible=false;
  return{group,update(cam){const d=cam?Math.hypot(cam.x-REEF_VILLAGE.x,cam.z-REEF_VILLAGE.z):0;detail.visible=d<430;far.visible=d>=430&&d<950;},detail,far};
