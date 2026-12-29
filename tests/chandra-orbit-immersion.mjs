@@ -148,13 +148,38 @@ G.mode='foot';docked=STATION;player=manifest.pos.clone();assert.equal(transitSta
 const fundsBefore=G.credits;
 manifest.f();assert.equal(transitStage(),1);objective(transit.pos,'Transit witness');
 transitSave();assert.equal(transitStage(),1);objective(transit.pos,'Transit witness');
+// The urgent next race gate takes priority only while an actual Regatta
+// is active. Native ring fixture supplies gate progress (no browser flight).
+const {KITE,KITE_SPOT,COURSES,cleanKite}=await import('../js/chandra-kite-harbour.js');
+let raceDialog,ring,removed=0;ui.choose=q=>raceDialog=q;
+G.api.ringSet=pts=>(ring={pts,next:0,done:false,remove(){removed++;}});
+const skipper=marker('Talk to Ondine Farrow');assert.ok(skipper);
+const talkSkipper=()=>{G.mode='foot';docked=KITE.id;G.player.pos=player=KITE_SPOT.master.clone();skipper.f();};
+const startRace=()=>{talkSkipper();raceDialog.opts.find(q=>q.t.startsWith('Race ')).f();assert.ok(ring);};
+const gateMarker=i=>{
+ const m=orbit.operations.marker();assert.equal(m.zone,ORBIT);assert.equal(m.kind,'job');assert.equal(m.title,'The Regatta');assert.ok(m.pos.equals(COURSES[0].gates[i]));assert.ok(m.label.startsWith(`Gate ${i+1} of ${COURSES[0].gates.length}`));
+ assert.equal([m].filter(q=>q.zone===G.zone).length,1);
+ assert.equal(transitStage(),1);
+};
+startRace();gateMarker(0);
+G.mode='fly';ring.next=1;orbit.update(.5);gateMarker(1);
+talkSkipper();raceDialog.opts.find(q=>q.t==='Withdraw from the race').f();
+assert.equal(removed,1);assert.equal(cleanKite(G.flags.chandraKite).won,0);assert.equal(G.credits,fundsBefore);objective(transit.pos,'Transit witness');
+startRace();gateMarker(0);
+G.mode='fly';ring.next=1;orbit.update(.5);gateMarker(1);
+ring.next=ring.pts.length;ring.done=true;orbit.update(.5);
+assert.equal(removed,2);assert.equal(cleanKite(G.flags.chandraKite).won,1);assert.equal(G.credits,fundsBefore+COURSES[0].pay);
+objective(transit.pos,'Transit witness');
+transitSave();objective(transit.pos,'Transit witness');assert.equal(cleanKite(G.flags.chandraKite).won,1);
+const transitRewardBase=G.credits;G.player.pos=player=manifest.pos.clone();
+console.log('Active Regatta gate priority: actual dialogue start, native fixture gate progress, withdrawal and finish restore the original Transit Witness objective; race receipt and transit stage persisted');
 G.mode='fly';G.veh={zone:ORBIT,D:{space:true},pos:transit.pos.clone(),vel:V3(60,0,0)};
 transit.f();assert.equal(transitStage(),1);objective(transit.pos,'Transit witness');
 G.veh.vel.set(0,0,0);transit.f();assert.equal(transitStage(),3);objective(manifest.pos,'Parallax manifest desk');
 transitSave();assert.equal(transitStage(),3);objective(manifest.pos,'Parallax manifest desk');
 G.mode='foot';docked=STATION;player=manifest.pos.clone();manifest.f();manifest.f();
-assert.equal(transitStage(),4);assert.equal(G.credits,fundsBefore+410);assert.equal(orbit.operations.marker(),null);
-transitSave();assert.equal(transitStage(),4);assert.equal(orbit.operations.marker(),null);manifest.f();assert.equal(G.credits,fundsBefore+410);
+assert.equal(transitStage(),4);assert.equal(G.credits,transitRewardBase+410);assert.equal(orbit.operations.marker(),null);
+transitSave();assert.equal(transitStage(),4);assert.equal(orbit.operations.marker(),null);manifest.f();assert.equal(G.credits,transitRewardBase+410);
 assert.equal(G.flags.untouched,true);
 console.log('Parallax Transit Witness actual callbacks: active map/HUD marker at accept and return, save roundtrips, once-only reward and settled marker clearance');
 

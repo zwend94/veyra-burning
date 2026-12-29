@@ -81,6 +81,7 @@ export function createKiteHarbour() {
     s.best[i] = s.best[i] ? Math.min(s.best[i], t) : t; G.flags.chandraKite = { won: first ? i + 1 : s.won, day: dayKey(), n: Math.min(99, n + 1), best: s.best }; if (first) note(`Beat ${c.rival} round the Kite Harbour course in ${t.toFixed(1)} seconds.`); G.api.save(); ui.banner(won ? `Regatta: you beat ${c.rival}` : `Regatta: ${c.rival} got there first`, `${t.toFixed(1)} s against ${c.time} \u00b7 +${pay} credits`);
   }
   const board = () => { const s = state(); ui.choose({ name: 'The regatta board', sub: KITE.name, text: [...COURSES.map((c, i) => `${c.rival}: ${c.time} seconds.${s.won > i ? ' Beaten, by you.' : ''}`), 'At the bottom, in brass: "Most Improved, eleven years running: the wind."'].join('\n'), opts: [{ t: 'Leave' }] }); };
+  const raceMarker = () => run ? { pos: run.ring.pts[Math.min(run.ring.next, run.ring.pts.length - 1)], zone: ORBIT, kind: 'job', title: 'The Regatta', label: `Gate ${run.ring.next + 1} of ${run.ring.pts.length}${run.live ? ` \u00b7 ${run.t.toFixed(0)} s, ${COURSES[run.i].rival} ${COURSES[run.i].time}` : ''}` } : null;
   const q = V3(), r = V3();
   return {
     survey,
@@ -92,7 +93,7 @@ export function createKiteHarbour() {
       if (!run) return; if (G.zone !== ORBIT || !G.player?.alive || G.skip) return stop('The gates go dark'); if (run.ring.next > 0) run.live = true; if (!run.live) return; run.t += dt; const c = COURSES[run.i], k = Math.min(1, run.t / c.time);
       if (rival) { paths[run.i].getPointAt(k, q); paths[run.i].getPointAt(Math.min(1, k + .01), r); rival.position.copy(q).add(V3(0, 34, 0)); if (k < .99) rival.lookAt(q.multiplyScalar(2).sub(r).add(V3(0, 34, 0))); rival.rotation.z += Math.sin(run.t * 1.3) * .16; }
       if (run.ring.done) finish(run.t <= c.time); else if (run.t > c.time * 2.5) stop('The harbour lamps are lit. The race is over'); },
-    marker: () => (run ? { pos: run.ring.pts[Math.min(run.ring.next, run.ring.pts.length - 1)], zone: ORBIT, kind: 'job', title: 'The Regatta', label: `Gate ${run.ring.next + 1} of ${run.ring.pts.length}${run.live ? ` \u00b7 ${run.t.toFixed(0)} s, ${COURSES[run.i].rival} ${COURSES[run.i].time}` : ''}` } : survey.marker()),
+    raceMarker, marker: () => raceMarker() ?? survey.marker(),
     chart: () => survey.chart(),
   };
 }
