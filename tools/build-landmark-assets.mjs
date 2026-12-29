@@ -33,7 +33,7 @@ function build(id,dir,fn){
     }
   };
   fn({p,box,light,cyl,taper,ring,arch});
-  if(process.argv.includes('--quality-variants')===/listener-(gate|hall)-(medium|high)$/.test(id))writeFileSync(new URL('../assets/'+dir+'/'+id+'.glb',import.meta.url),w.encode());
+  if(process.argv.includes('--quality-variants')===/(?:listener-(?:gate|hall)|market-arcade)-(?:medium|high)$/.test(id))writeFileSync(new URL('../assets/'+dir+'/'+id+'.glb',import.meta.url),w.encode());
 }
 
 // ---------------------------------------------------------------- government
@@ -283,16 +283,50 @@ build('residence-stack','buildings',({box,light})=>{
   box(-1.8,15.4,-1,2.4,1.5,2.4,P.steel,.2,METAL);box(2.4,15.4,-.6,3,.8,2,P.wall,.1);
   box(3,.4,2.95,1.5,2.4,.1,P.dom,.02,METAL);light(3,2.9,3.05,2,.08,.06,P.amber);
 });
-build('market-arcade','buildings',({box,light,cyl})=>{
+function marketArcade({box,light,cyl},tier=0){
   // Three open stalls under one deep roof; repeat along X every 12 m.
   box(0,0,-1.9,12,3.4,.35,P.wall,.05);
   for(const x of [-5.8,-2,2,5.8])box(x,0,1.3,.3,3.2,.3,P.steel,.04,METAL);
   box(0,3.2,-.3,12,.3,4.4,P.trim,.06);box(0,3.5,-.9,11.4,1.1,2.4,P.wall2,.1);
   for(const [i,x] of [-3.9,0,3.9].entries()){
+    const accent=[P.amber,P.teal,P.violet][i];
     box(x,0,.5,2.8,1,.85,P.wall2,.08);box(x,1,.5,3,.08,1,P.cream,.02);
-    box(x,2.55,1.55,3.3,.14,1,[P.amber,P.teal,P.violet][i],.02);
-    light(x,3.02,1.28,2.6,.07,.05,[P.amber,P.teal,P.violet][i]);
+    box(x,2.55,1.55,3.3,.14,1,accent,.02);
+    light(x,3.02,1.28,2.6,.07,.05,accent);
     for(let k=0;k<4;k++)cyl(x-.9+k*.6,1.08,.5,.17,.22+((i+k)%3)*.09,[P.green,P.wall,P.stonePale,P.amber][(i+k)%4],7);
     for(const y of [1.6,2.2])box(x,y,-1.55,2.9,.08,.4,P.trim);
+    if(tier){
+      // Recessed framed panels and shelf fascia sit inside the existing
+      // countertop envelope; no new aisle or approach obstruction.
+      for(const dx of [-.69,.69]){
+        box(x+dx,.18,.934,1.26,.64,.025,P.trim,.012);
+        box(x+dx,.245,.954,1.08,.49,.025,P.wall,.008);
+        box(x+dx,.72,.978,.54,.06,.028,P.steel,.007,METAL);
+      }
+      for(const y of [1.6,2.2])box(x,y,-1.33,2.82,.085,.04,P.steel,.012,METAL);
+      // Architectural shaped fascia, signage and underside canopy joinery.
+      box(x,2.61,1.99,3.18,.15,.08,P.trim,.02);
+      box(x,2.77,1.94,1.55,.24,.12,P.glass,.035,METAL);
+      light(x,2.86,2.02,.94,.055,.035,accent);
+      for(const dx of [-1.25,1.25])box(x+dx,2.41,1.54,.14,.14,.88,P.steel,.025,METAL);
+    }
+    if(tier===2){
+      // Authored merchandising: shallow decorative ridges and relief
+      // handles, shaped jars and recognizable display shelf edge fittings.
+      for(const dx of [-.69,.69]){
+        for(const v of [-.32,0,.32])box(x+dx+v,.32,.974,.055,.34,.035,P.trim);
+        for(const v of [-.27,.27])box(x+dx+v,.72,.982,.06,.09,.027,P.steel,0,METAL);
+      }
+      for(let k=0;k<4;k++){
+        const j=x-.9+k*.6,h=.22+((i+k)%3)*.09;
+        cyl(j,1.08+h-.035,.5,.18,.045,P.trim,10,METAL);
+        cyl(j,1.08+h+.01,.5,.105,.045,P.steel,8,METAL);
+      }
+      for(const y of [1.6,2.2])for(const dx of [-1.08,-.36,.36,1.08])box(x+dx,y+.08,-1.34,.46,.05,.045,accent);
+      for(const dx of [-1.36,-.68,.68,1.36])box(x+dx,2.51,1.56,.07,.045,.78,P.trim);
+    }
   }
-});
+  if(tier)for(const x of [-5.8,-2,2,5.8])box(x,2.98,1.3,.38,.17,.38,P.trim,.04);
+}
+build('market-arcade','buildings',(k)=>marketArcade(k));
+for(const [tier,label] of [[1,'medium'],[2,'high']])build('market-arcade-'+label,'buildings',k=>marketArcade(k,tier));

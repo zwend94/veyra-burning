@@ -105,7 +105,9 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `skyport-pad` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
 | `transit-lift` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
 | `residence-stack` | Partial | Main source: js/chandra-data.js; verify actual mount on combined tree. |
-| `market-arcade` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
+| `market-arcade` | Mounted | Actual Chandra Ceramic Exchange open three-stall market at (52,24.8); original Low retained; Zenith exhibit unchanged. |
+| `market-arcade-medium` | Mounted | Native near-field Medium market (2,896 tris / 3 draws), cabinet relief, shelf fascia, signs and canopy joinery; original footprint and collision. |
+| `market-arcade-high` | Mounted | Native near-field High market (4,456 tris / 3 draws), added display jars/shelf fittings and joinery; original accessible footprint and collision. |
 | `dominion-assembly-portal-fit` | Mounted | Dominion Quarter exact-fit Assembly entrance: metro-landmarks.js, metro.js (all rotated apertures and real lease/eviction tested); Zenith exhibit. |
 | `listener-portal-fit` | Mounted | Tacet gate exact-fit: metro-landmarks.js, metro.js (world aperture and real lease/eviction tested); Zenith exhibit. |
 | `dominion-standard-fit` | Mounted | Dominion ceremonial standard: metro-landmarks.js, metro.js (real lease/eviction tested); Zenith exhibit. |
