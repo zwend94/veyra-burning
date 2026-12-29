@@ -54,4 +54,30 @@ require('./lib.cjs').run(async p=>{
   if(touch){const r=await p.evaluate(()=>({used:B.used,blocked:B.blocked}));p.ok(r.used.stick>0&&!Object.values(r.blocked).some(Boolean),'genuine mobile touch-stick controls '+JSON.stringify(r));}
   await p.evaluate(()=>VB.G.api.save());await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.click('text=Continue');await p.waitForTimeout(600);await pilot();await p.sim(.4);
   const restored=await state();p.ok(restored.cr===sold.cr&&restored.qty===sold.qty&&restored.left===sold.left&&JSON.stringify(restored.record)===JSON.stringify(sold.record)&&restored.last==='halden'&&restored.lastZone==='city','Continue preserves transactions, stock, credits and safe district recovery');
+  // A second, native service journey: placement only establishes the initial
+  // outside starting point and tired player. All traversal and service
+  // interaction use the ordinary device controls and visible dialogue.
+  const bunk=await p.evaluate(async()=>{
+    const q=VB.G.places.find(p=>p.id==='halden').nativePortals.find(p=>p.label==='NIGHT BUNKS');
+    const {placePlayer}=await import('/js/player.js');placePlayer(q.outer.x,q.outer.y,q.outer.z,0);
+    VB.P.hp=20;VB.P.focus=5;VB.P.charges=0;
+    return {front:q.front,cr:VB.G.credits};
+  });
+  await p.sim(.2);await walk(bunk.front);
+  p.ok((await p.evaluate(()=>B.prompt())).includes('Enter Night Bunks'),'actual native lodging shutter reachable');
+  await use();await p.waitForFunction(()=>I.commerceInteriorView()?.kind==='lodging'&&I.indoors()===I.commerceInteriorView(),null,{polling:50,timeout:5000});
+  await p.waitForTimeout(600);await p.sim(.3);
+  const lodging=await p.evaluate(()=>{const r=I.commerceInteriorView(),bed=r.uses.find(u=>u.label==='Rest in a bunk').pos,exit=r.spots.exit;return {bed:{x:bed.x,y:bed.y,z:bed.z},exit:{x:exit.x,y:exit.y,z:exit.z}};});
+  await p.shot(tag+'-night-bunks');await walk(lodging.bed);
+  p.ok((await p.evaluate(()=>B.prompt())).includes('Rest in a bunk'),'actual physical bunk interaction reachable');
+  await use();await p.waitForTimeout(250);
+  for(let i=0;i<5&&!(await p.locator('.talk .opts button:has-text("Rest until morning")').isVisible());i++){if(await p.locator('.talk button.next').isVisible())await press('.talk button.next');else await p.waitForTimeout(250);}
+  const beforeRest=await p.evaluate(()=>VB.G.credits);
+  await press('.talk .opts button:has-text("Rest until morning")');await p.waitForTimeout(1250);
+  p.ok(await p.evaluate(async cr=>{const {env}=await import('/js/city.js');return VB.G.credits===cr-45&&VB.P.hp===VB.P.maxHp&&VB.P.focus===VB.P.focusMax&&VB.P.charges===(VB.P.chargeMax??3)&&Math.abs(env.t-.8)<.05;},beforeRest),'actual paid rest costs exactly 45 and restores resources');
+  await walk(lodging.exit);await use();await p.waitForFunction(()=>!I.commerceInteriorView(),null,{polling:50,timeout:5000});await p.waitForTimeout(550);
+  p.ok(await p.evaluate(q=>Math.hypot(VB.P.pos.x-q.x,VB.P.pos.z-q.z)<1&&!I.indoors()&&!VB.G.handles.some(h=>h.label==='Rest in a bunk'),bunk.front),'actual paid rest exit returns to the originating shutter and releases room');
+  await p.evaluate(()=>VB.G.api.save());await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.click('text=Continue');await p.waitForTimeout(600);await pilot();await p.sim(.4);
+  p.ok(await p.evaluate(cr=>VB.G.credits===cr-45&&VB.G.last==='halden'&&VB.G.lastZone==='city',beforeRest),'Continue preserves exact paid rest debit and normal Halden recovery');
+
 },touch?{w:400,h:860,touch:true,tap:true}:{}).catch(e=>{console.error(e);process.exitCode=1;});

@@ -44,7 +44,8 @@ globalThis.innerWidth=1280;globalThis.innerHeight=720;globalThis.devicePixelRati
 Object.defineProperty(globalThis,'navigator',{value:{getGamepads:()=>[],userAgent:'node'},configurable:true});
 const RPGUI=await import('../js/rpgui.js');
 const {G,V3,THREE}=await import('../js/core.js'),W=await import('../js/world.js'),{DISTRICTS,buildDistrict}=await import('../js/districts.js');
-const I=await import('../js/interiors.js'),P=await import('../js/player.js'),R=await import('../js/rpg.js'),C=await import('../js/commerce.js'),M=await import('../js/merchants.js'),S=await import('../js/saves.js'),U=await import('../js/universe.js'),{ui}=await import('../js/ui.js'),{initPortalPrototype,PORTAL_SHOP}=await import('../js/shop-portal.js');
+const I=await import('../js/interiors.js'),P=await import('../js/player.js'),R=await import('../js/rpg.js'),C=await import('../js/commerce.js'),M=await import('../js/merchants.js'),S=await import('../js/saves.js'),U=await import('../js/universe.js'),{ui}=await import('../js/ui.js'),{initPortalPrototype,PORTAL_SHOP,portalShopId,SERVICE_SHUTTERS,NIGHT_BUNK_PRICE}=await import('../js/shop-portal.js');
+const {env}=await import('../js/city.js');
 let fail=0;const check=(name,ok)=>{console.log((ok?'ok ':'FAIL ')+name);if(!ok)fail++;};
 Object.assign(G,{zone:'city',mode:'foot',places:[],handles:[],npcs:{},vehicles:[],flags:{},credits:2000,cargo:{},mods:[],ship:'kestrel',story:1,fleet:{},last:'halden',lastZone:'city',heat:0,quality:1});
 R.rpgLoad(undefined);
@@ -56,7 +57,7 @@ const sites=pl.nativePortals;check('48 existing decorated shutters inventoried w
 const site=sites.find(s=>s.lot===0&&s.face===0);check('the exact existing public Grease & Gasket sign is present',site?.label==='GREASE & GASKET');
 const asV=q=>V3(q.x,q.y,q.z),outside=asV(site.outer),front=asV(site.front);
 check('native exterior collision and floor from outer approach to shutter',W.lineClear(outside.clone().add(V3(0,1,0)),front.clone().add(V3(0,1,0)))&&[outside,front].every(q=>!W.solid(q.x,q.y+.9,q.z,.36,.85).length&&Math.abs(W.groundAt(q.x,q.y+.1,q.z)-q.y)<.55));
-let opened=null,dialogue=null;const h=initPortalPrototype(id=>opened=id,d=>dialogue=d);check('only one storefront portal is registered, no permanent interior',h&&G.handles.length===1&&!I.commerceInteriorView()&&M.merchant(PORTAL_SHOP)?.spot?.length===3);
+let opened=null,dialogue=null;const h=initPortalPrototype(id=>opened=id,d=>dialogue=d);const entranceCount=G.handles.length;check('33 retail plus seven lodging exterior portals and no permanent interior',h&&entranceCount===40&&!I.commerceInteriorView()&&M.merchant(PORTAL_SHOP)?.spot?.length===3);
 const persistentRoots=W.roots.city.children.length, persistentRooms=I.roomList().length;
 function locate(p){P.placePlayer(p.x,p.y,p.z,0);cam.position.copy(P.P.pos);}
 function walk(to){
@@ -69,7 +70,7 @@ check('ordinary native movement reaches the solid exterior door',walk(front));
 const entrance=P.interaction();check('ordinary player interaction selects actual exterior storefront',entrance?.t==='Enter Grease & Gasket');
 check('existing native fade enters the actual furnished room',await entrance?.f()===true);
 cam.position.copy(P.P.pos);I.updateInteriors(0);
-const rm=I.commerceInteriorView();check('one transient room, two interior handles and local figure active',rm&&I.indoors()===rm&&rm.group.parent===W.roots.city&&rm.group.visible&&rm.rigs?.length===1&&G.handles.length===3&&I.roomList().length===persistentRooms+1);
+const rm=I.commerceInteriorView();check('one transient room, two interior handles and local figure active',rm&&I.indoors()===rm&&rm.group.parent===W.roots.city&&rm.group.visible&&rm.rigs?.length===1&&G.handles.length===entranceCount+2&&I.roomList().length===persistentRooms+1);
 check('shop interior cannot replace legacy Halden recovery place',G.places.length===1&&G.last==='halden'&&G.lastZone==='city');
 const counter=rm.transientHandles.find(q=>q.label==='Talk to Nell Arven'),exit=rm.transientHandles.find(q=>/Out to/.test(q.label));
 check('same lateral streamed parcel above original doorway',Math.floor(rm.x/320)===Math.floor(front.x/320)&&Math.floor(rm.z/320)===Math.floor(front.z/320));
@@ -83,10 +84,77 @@ const read=disk.read(1);RPGUI.rpgFromSave(read.rpgx);C.clean(read.flags);
 check('actual save/read retains merchant stock, sale and previous district',read.last==='halden'&&U.savedPlace(G.places,read.last,read.lastZone)===pl&&JSON.stringify(read.flags.merch[PORTAL_SHOP])===JSON.stringify(G.flags.merch[PORTAL_SHOP])&&read.credits===G.credits);
 const geos=new Set();rm.group.traverse(m=>{if(m.isMesh&&!rm.rigs.some(r=>r.g===m||r.g.getObjectById(m.id)))geos.add(m.geometry);});let disposed=0;for(const g of geos)g.addEventListener('dispose',()=>disposed++);let textureDisposed=0;for(const q of rm.signs)q.material.map?.addEventListener('dispose',()=>textureDisposed++);
 check('real kinematic route to native exit',walk(exit.pos));const out=P.interaction();check('ordinary player action selects physical native exit',/Out to/.test(out?.t));check('native fade returns to exact authored exterior',await out?.f()===true&&Math.hypot(P.P.pos.x-front.x,P.P.pos.z-front.z)<.05);
-check('departure disposes all owned geometry and sign texture, removes room/handles',I.commerceInteriorView()===null&&I.indoors()===null&&I.roomList().length===persistentRooms&&W.roots.city.children.length===persistentRoots&&G.handles.length===1&&disposed===geos.size&&textureDisposed===rm.signs.length);
+check('departure disposes all owned geometry and sign texture, removes room/handles',I.commerceInteriorView()===null&&I.indoors()===null&&I.roomList().length===persistentRooms&&W.roots.city.children.length===persistentRoots&&G.handles.length===entranceCount&&disposed===geos.size&&textureDisposed===rm.signs.length);
 const outsidePos=P.P.pos.clone();P.P.pos.copy(rm.spots.spawn);check('no stale interior handle or collision provider remains even at former room altitude',!G.handles.includes(counter)&&!G.handles.includes(exit)&&!W.solid(rm.x,rm.y+1,rm.z-6.5,2,.8).length&&W.groundAt(rm.x,rm.y+.1,rm.z)<rm.y-100);P.P.pos.copy(outsidePos);
 opened=null;dialogue?.opts?.[0]?.f();check('stale dialogue cannot open merchant after exit',opened===null);
-check('reopen recreates bounded native room',await h.f()===true&&I.commerceInteriorView()!==rm&&G.handles.length===3);
-locate(front);I.updateInteriors(.016);check('forced recovery/departure releases transient room, props, handles',!I.commerceInteriorView()&&G.handles.length===1&&W.roots.city.children.length===persistentRoots);
-const pending=h.f();ui.fade(false,0);check('cancelled transition cannot retain room or handles',await pending===false&&!I.commerceInteriorView()&&G.handles.length===1&&W.roots.city.children.length===persistentRoots);
+check('reopen recreates bounded native room',await h.f()===true&&I.commerceInteriorView()!==rm&&G.handles.length===entranceCount+2);
+locate(front);I.updateInteriors(.016);check('forced recovery/departure releases transient room, props, handles',!I.commerceInteriorView()&&G.handles.length===entranceCount&&W.roots.city.children.length===persistentRoots);
+const pending=h.f();ui.fade(false,0);check('cancelled transition cannot retain room or handles',await pending===false&&!I.commerceInteriorView()&&G.handles.length===entranceCount&&W.roots.city.children.length===persistentRoots);
+
+let visited=0,missing=0;
+for(const site of sites){
+  const id=portalShopId(site),m=M.merchant(id),front=asV(site.front),outer=asV(site.outer);
+  if(SERVICE_SHUTTERS.includes(site.label)){missing++;check('unimplemented service remains correctly unadvertised '+site.label+' '+id,!m&&!G.handles.some(q=>q.pos?.distanceTo(front)<.01));continue;}
+  if(id===PORTAL_SHOP||site.label==='NIGHT BUNKS')continue;
+  const h=G.handles.find(q=>q.pos?.distanceTo(front)<.01);
+  locate(outer);check('actual exterior collision route to '+m?.name,!!h&&walk(front));
+  const use=P.interaction();check('ordinary player chooses named entrance '+id,use?.t===h?.label);
+  const ok=await use?.f();check('native fade opens exactly one room '+id,ok===true&&I.commerceInteriorView()?.def.vendor===id&&G.handles.length===entranceCount+2);
+  if(!ok)continue;
+  const rm=I.commerceInteriorView();cam.position.copy(P.P.pos);I.updateInteriors(0);
+  const counter=rm.transientHandles.find(q=>q.label==='Talk to '+m.keeper),exit=rm.transientHandles.find(q=>/Out to/.test(q.label));
+  check('actual room floor and counter movement '+id,walk(counter.pos));opened=null;const talk=P.interaction();talk?.f();dialogue?.opts?.[0]?.f();
+  check('actual keeper opens only correct merchant '+id,opened===id);
+  const sku=m.stock[0][0],before=G.credits,buy=C.buy(id,sku,1);check('shared purchase '+id,buy.ok&&G.credits===before-buy.total);
+  const offer=C.offers(id).find(o=>o.id===sku&&o.ok);const sold=offer&&C.sell(id,offer.ref,1);
+  check('shared sale '+id,sold?.ok&&G.credits===before-buy.total+sold.total);
+  check('actual exit movement and fade releases transient room '+id,walk(exit.pos)&&await P.interaction()?.f()===true&&!I.commerceInteriorView()&&I.roomList().length===persistentRooms&&G.handles.length===entranceCount&&W.roots.city.children.length===persistentRoots);
+  visited++;
+}
+check('all 32 additional eligible retail shutters visited, 8 remaining specialty-service gaps explicitly excluded',visited===32&&missing===8);
+const ids=sites.filter(s=>!SERVICE_SHUTTERS.includes(s.label)&&s.label!=='NIGHT BUNKS').map(portalShopId);
+check('repeat storefront initialization creates no duplicate handles',initPortalPrototype(()=>{},()=>{})===h&&G.handles.length===entranceCount);
+check('every eligible outlet has its own stable unique merchant and keeper',new Set(ids).size===33&&new Set(ids.map(id=>M.merchant(id)?.keeper)).size===33);
+const records=JSON.stringify(Object.fromEntries(ids.map(id=>[id,G.flags.merch?.[id]])));
+check('persisted merchant stock records for all visited outlets',ids.every(id=>G.flags.merch?.[id]));
+check('all actual transactions write to the ordinary format-2 save',disk.write(1,S.stow({v:2,story:G.story,last:G.last,lastZone:G.lastZone,credits:G.credits,flags:G.flags,cargo:G.cargo,ship:'kestrel',owned:['kestrel'],rpgx:RPGUI.rpgToSave()})));
+const finalRead=disk.read(1);RPGUI.rpgFromSave(finalRead.rpgx);C.clean(finalRead.flags);
+check('ordinary save/read and cleanup retain all 33 shops receipts independently',JSON.stringify(Object.fromEntries(ids.map(id=>[id,finalRead.flags.merch?.[id]])))===records&&finalRead.credits===G.credits&&finalRead.last==='halden');
+
+// A lodging session is not a merchant or a fake house. Existing game-credit
+// payment, health API and snapshot persist the service without new authority.
+let paid=0,saveCalls=0,lodgings=0;
+const saveSnapshot=()=>S.stow({v:2,story:G.story,last:G.last,lastZone:G.lastZone,t:env.t,credits:G.credits,flags:G.flags,cargo:G.cargo,ship:'kestrel',owned:['kestrel'],rpgx:RPGUI.rpgToSave()});
+G.api={heal:n=>{P.P.hp=Math.min(P.P.maxHp,P.P.hp+n);},save(){saveCalls++;check('paid rest writes normal format-2 slot',disk.write(1,saveSnapshot()));}};
+for(const site of sites.filter(s=>s.label==='NIGHT BUNKS')){
+  const id=portalShopId(site),front=asV(site.front),outer=asV(site.outer),entrance=G.handles.find(q=>q.pos?.distanceTo(front)<.01);
+  check('lodging has native doorway, not a fake merchant '+id,!!entrance&&!M.merchant(id));
+  locate(outer);check('actual walk to lodging shutter '+id,walk(front)&&P.interaction()?.t===entrance.label);
+  if(!lodgings){G.heat=1;check('lodging entry refuses wanted player',await entrance.f()===false&&!I.commerceInteriorView());G.heat=0;}
+  check('ordinary fade enters furnished lodging '+id,await P.interaction()?.f()===true);
+  cam.position.copy(P.P.pos);I.updateInteriors(0);
+  const rm=I.commerceInteriorView(),attendant=rm.transientHandles.find(q=>q.label.startsWith('Talk to ')),bed=rm.transientHandles.find(q=>q.label==='Rest in a bunk'),exit=rm.transientHandles.find(q=>/Out to/.test(q.label));
+  check('lodging room one active native clerk, three handles and no recovery change '+id,rm.kind==='lodging'&&rm.def.vendor===null&&rm.rigs.length===1&&G.handles.length===entranceCount+3&&I.roomList().length===persistentRooms+1&&G.last==='halden');
+  check('at least four native physical bed colliders '+id,[[-4,-2],[4,-2],[-4,1.4],[4,1.4]].every(([x,z])=>W.solid(rm.x+x,rm.y+.3,rm.z+z,.25,.25).length));
+  check('ordinary walk to actual attendant '+id,walk(attendant.pos)&&P.interaction()?.t===attendant.label);
+  P.interaction()?.f();check('attendant accurately explains paid rest and no house privileges '+id,dialogue?.text.includes(String(NIGHT_BUNK_PRICE))&&dialogue.text.includes('No ownership'));
+  check('ordinary walk to physical bunk '+id,walk(bed.pos)&&P.interaction()?.t==='Rest in a bunk');
+  P.P.hp=8;P.P.focus=4;P.P.charges=0;env.t=.4;
+  if(!lodgings){
+    const credits=G.credits;
+    G.credits=NIGHT_BUNK_PRICE-1;P.interaction()?.f();check('unaffordable service disabled and refuses stale call',dialogue.opts[0].off&&await dialogue.opts[0].f()===false&&G.credits===NIGHT_BUNK_PRICE-1&&P.P.hp===8);G.credits=credits;
+    P.interaction()?.f();const canceled=dialogue.opts[0].f();ui.fade(false,0);check('cancelled rest does not charge or heal',await canceled===false&&G.credits===credits&&P.P.hp===8);
+  }
+  P.interaction()?.f();const pay=dialogue.opts[0].f,before=G.credits;
+  check('confirmed paid rest restores existing recovery resources '+id,await pay()===true&&G.credits===before-NIGHT_BUNK_PRICE&&P.P.hp===P.P.maxHp&&P.P.focus===P.P.focusMax&&P.P.charges===(P.P.chargeMax??3)&&env.t===.8);paid+=NIGHT_BUNK_PRICE;
+  check('duplicate callback cannot debit again '+id,await pay()===false&&G.credits===before-NIGHT_BUNK_PRICE);
+  const slot=disk.read(1);check('actual disk save credits, time and original district recovery '+id,slot.credits===G.credits&&slot.t===.8&&slot.last==='halden'&&slot.lastZone==='city'&&!slot.flags.homes?.own?.includes(id));
+  const geos=new Set();rm.group.traverse(m=>{if(m.isMesh&&!rm.rigs.some(r=>r.g===m||r.g.getObjectById(m.id)))geos.add(m.geometry);});let released=0;for(const g of geos)g.addEventListener('dispose',()=>released++);
+  P.interaction()?.f();const unused=dialogue.opts[0].f;
+  check('actual walk and native exit returns same shutter '+id,walk(exit.pos)&&await P.interaction()?.f()===true&&Math.hypot(P.P.pos.x-front.x,P.P.pos.z-front.z)<.05);
+  check('room and all transient handles/geometry released '+id,!I.commerceInteriorView()&&I.roomList().length===persistentRooms&&G.handles.length===entranceCount&&W.roots.city.children.length===persistentRoots&&released===geos.size);
+  check('unused stale callback cannot charge after departure '+id,await unused()===false&&G.credits===before-NIGHT_BUNK_PRICE);
+  lodgings++;
+}
+check('all seven true Night Bunks locations work and paid exactly once per confirmed rest',lodgings===7&&saveCalls===7&&paid===7*NIGHT_BUNK_PRICE);
 process.exitCode=fail?1:0;
