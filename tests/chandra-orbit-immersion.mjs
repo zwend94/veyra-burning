@@ -127,6 +127,37 @@ assert.deepEqual(gallery.pos.toArray(),[P.x,p.y,P.z-76]);
 console.log(`Parallax native first-service route: rear ${former.distance.toFixed(1)}m/${former.time.toFixed(1)}s, arrival corner ${arrived.distance.toFixed(1)}m/${arrived.time.toFixed(1)}s; return ${returned.distance.toFixed(1)}m/${returned.time.toFixed(1)}s; ${samples} solid footprint samples`);
 removeParked();
 
+// The active peaceful Transit Witness objective must satisfy both actual
+// map marker zone filtering and HUD job title fields at each live stage.
+const {operationStage}=await import('../js/orbital-ledger.js');
+const transitStage=()=>operationStage(G.flags,ORBIT,'transit-witness');
+const transit=marker('Read transit witness'),chartWitness=orbit.chart().places.find(q=>q.id==='chandra-witness');
+assert.ok(transit&&chartWitness&&transit.pos.equals(chartWitness.p));
+const objective=(pos,label)=>{
+ const m=orbit.operations.marker();
+ assert.ok(m);assert.equal(m.zone,ORBIT);assert.equal(m.kind,'job');assert.equal(m.title,'Transit Witness');assert.equal(m.label,label);assert.ok(m.pos.equals(pos));
+ assert.equal([m].filter(q=>q.zone===G.zone).length,1,'same zone filter as actual map');
+ assert.equal([m].filter(q=>q.zone==='space').length,0,'no cross-orbit marker');
+ assert.deepEqual({title:m.title,text:m.label},{title:'Transit Witness',text:label},'same job fields as actual HUD');
+};
+const transitSave=()=>{
+ assert.ok(disk.write(3,{v:2,story:4,last:STATION,lastZone:ORBIT,credits:G.credits,flags:G.flags}));
+ const record=disk.read(3);G.flags=record.flags;G.credits=record.credits;
+};
+G.mode='foot';docked=STATION;player=manifest.pos.clone();assert.equal(transitStage(),0);assert.equal(orbit.operations.marker(),null);
+const fundsBefore=G.credits;
+manifest.f();assert.equal(transitStage(),1);objective(transit.pos,'Transit witness');
+transitSave();assert.equal(transitStage(),1);objective(transit.pos,'Transit witness');
+G.mode='fly';G.veh={zone:ORBIT,D:{space:true},pos:transit.pos.clone(),vel:V3(60,0,0)};
+transit.f();assert.equal(transitStage(),1);objective(transit.pos,'Transit witness');
+G.veh.vel.set(0,0,0);transit.f();assert.equal(transitStage(),3);objective(manifest.pos,'Parallax manifest desk');
+transitSave();assert.equal(transitStage(),3);objective(manifest.pos,'Parallax manifest desk');
+G.mode='foot';docked=STATION;player=manifest.pos.clone();manifest.f();manifest.f();
+assert.equal(transitStage(),4);assert.equal(G.credits,fundsBefore+410);assert.equal(orbit.operations.marker(),null);
+transitSave();assert.equal(transitStage(),4);assert.equal(orbit.operations.marker(),null);manifest.f();assert.equal(G.credits,fundsBefore+410);
+assert.equal(G.flags.untouched,true);
+console.log('Parallax Transit Witness actual callbacks: active map/HUD marker at accept and return, save roundtrips, once-only reward and settled marker clearance');
+
 // Actual async GLBs mount, and every lease is disposed on zone unload.
 for(let i=0;i<200;i++){
   const ready=places.every(p=>{const models=p.cap.group.children.find(o=>o.name==='chandra-civic-models');return models?.children.filter(c=>!c.visible).length===p.cap.fixtures.length;});

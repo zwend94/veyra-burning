@@ -109,5 +109,5 @@ export function setupChandraOrbit(makeGlobe,populate){
   registerOrbit({zone:ORBIT,name:'Chandra orbit',clearHeat:true,chartTitle:'Space above Chandra',init,load,unload,chart,ambient,capitals:()=>assets,
     update(_dt,cam){harbour.update(_dt);if(cam)for(const cap of Object.values(assets))cap.group.visible=cam.distanceToSquared(cap.pos)<4400**2;},
     refresh(){harbour.refresh();if(ships.length)G.api.removeEnts(ships);ships=[];},
-    operations:{marker(){return stage()===1?{pos:witness,label:'Transit witness'}:stage()===3?{pos:desk,label:'Parallax manifest desk'}:harbour.marker();}}});
+    operations:{marker(){return stage()===1?{pos:witness,zone:ORBIT,kind:'job',title:'Transit Witness',label:'Transit witness'}:stage()===3?{pos:desk,zone:ORBIT,kind:'job',title:'Transit Witness',label:'Parallax manifest desk'}:harbour.marker();}}});
 }
