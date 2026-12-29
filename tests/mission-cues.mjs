@@ -68,3 +68,28 @@ for(const id of ['sealed','witnesses','erased']){state.flags.act1.evidence=id;as
 state.zone='kharuun';state.flags.kharuun={step:5,choice:'rigged'};assert.deepEqual(revised('hadda'),['galactic.compare.kharuun.tacet']);
 state.flags.act1.sanctuaryPush=0;assert.deepEqual(revised('hadda'),[]);state.flags.act1.route=0;state.zone='city';assert.deepEqual(revised('moth'),[]);assert.deepEqual(revised('hale'),[]);
 console.log('revised Act I memories: gated, exclusive and no legacy inference');
+
+{
+  const id='veyra.convergence.arrivals';
+  const cv={v:1,first:true,heard:true,done:[],picks:{}};
+  state={ zone:'city', mode:'foot', story:1, flags:{ convergence:cv },
+    api:{
+      cinematic:{ register:q=>records.push(q), play:k=>played.push(k), seen:k=>seen.has(k) },
+      npcPos:()=>({ x:0, y:0, z:0 }), playerPos:()=>({ x:2, y:0, z:2 }),
+    } };
+  assert(ids('odessa').includes(id));
+  const before=JSON.stringify(state.flags);
+  missionCueOption('odessa',state)[0].f();
+  await Promise.resolve();
+  assert.equal(played.at(-1),id);
+  assert.equal(records.at(-1).beats[0].shots.length,2);
+  assert.equal(records.at(-1).beats[0].events[0].cue,'transitPass');
+  assert.equal(JSON.stringify(state.flags),before);
+  state.flags.convergence.aside={cv_arrivals:0};
+  assert(!ids('odessa').includes(id),'a set-aside job keeps its existing entry');
+  delete state.flags.convergence.aside;
+  state.flags.convergence.done.push('cv_arrivals');
+  assert(!ids('odessa').includes(id));
+  state.flags.convergence={v:1,done:[]};
+  assert(!ids('odessa').includes(id),'legacy saves retain their existing optional entry');
+}

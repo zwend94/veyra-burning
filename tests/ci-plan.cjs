@@ -14,6 +14,9 @@ assert.ok(!plan(['css/style.css']).browser.includes('planet-travel'));
 assert.ok(plan(['assets/x.glb']).browser.includes('asset-showroom'));
 assert.ok(plan(['js/saves.js']).browser.includes('opening-choice-torn'));
 assert.ok(plan(['js/zenith.js']).browser.includes('zenith-commercial'));
+for (const path of ['js/audio-mix.js','js/ambient-stories.js','js/prelude-cue-gate.js','js/cinematic-timeline.js','js/immersion-presentation.js','tests/prologue-motion.cjs','tests/audio-immersion.mjs']) {
+  const p=plan([path]); assert.equal(p.risk,'targeted',path); assert.ok(p.browser.includes('immersion-')&&p.browser.includes('prologue-motion-'),path); assert.ok(p.deterministic.includes('node-audio-immersion')&&p.deterministic.includes('node-immersion-presentation'),path);
+}
 assert.equal(plan(['README.md'],true).mode,'release');
 assert.equal(plan([]).mode,'runtime');
 

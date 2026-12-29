@@ -557,6 +557,12 @@ function flyAndLand() {
   assert.ok(Math.abs(craft.pos.y-height(craft.pos.x,craft.pos.z)-craft.D.rest)<.1);
   assert.equal(prologueCheckpoint(disk.read(1)), 'walk');
   assert.equal(roots.kharuun.children.filter(o=>o!==craft.group).length, 2, 'relay plus operator');
+  const guide = roots.kharuun.getObjectByName('ashwater-relay-operator');
+  const mark = guide.position.clone();
+  for (let i = 0; i < 36; i++) frame();
+  assert.ok(guide.position.distanceTo(mark) > .65, 'Ashwater crew guides the approach after real touchdown');
+  assert.equal(guide.position.y, height(guide.position.x, guide.position.z), 'guide follows terrain instead of a flat interpolation');
+  assert.equal(prelude.stage, 'walk', 'crew movement neither moves the player nor advances the objective');
   return craft;
 }
 const descentSave=prologueCheckpoint(disk.read(1));
@@ -686,9 +692,29 @@ assert.ok(solid(consolePos.x, consolePos.y + .5, consolePos.z - .72, .1).length,
 set('KeyW', true);
 until(() => !!prelude.interaction(), () => aimFoot(consolePos), 8);
 set('KeyW', false);
+const sayNote = audio.cue, receivedNotes = [];
+let stoppedNotes = 0;
+audio.cue = (name, options) => {
+  receivedNotes.push({ name, ...options });
+  return () => { stoppedNotes++; };
+};
+const indicator = roots.kharuun.getObjectByName('ashwater-listening-indicator');
+const idleColor = indicator.material.color.getHex();
 prelude.interaction().f();
 assert.match(dialog.text.join(' '), /Hush/);
+assert.equal(receivedNotes.length, 1, 'opening the actual relay interaction plays one Hush cue');
+assert.equal(receivedNotes[0].name, 'sense');
+assert.ok(receivedNotes[0].position.equals(indicator.position), 'the note is located at the relay casing');
+assert.notEqual(indicator.material.color.getHex(), idleColor);
+dialog.onClose();
+assert.equal(stoppedNotes, 1, 'leaving the interaction cancels the sound');
+assert.equal(indicator.material.color.getHex(), idleColor);
+assert.equal(prologueCheckpoint(disk.read(1)), 'listen');
+prelude.interaction().f();
+assert.equal(receivedNotes.length, 2, 'restarting the interaction permits one fresh note');
 dialog.opts[0].f();
+assert.equal(stoppedNotes, 2, 'entering the stinger cancels the ground cue');
+audio.cue = sayNote;
 assert.equal(finish, 0, 'receipt does not bypass the cinematic stinger');
 assert.equal(prelude.stage, 'debrief');
 assert.equal(prologueCheckpoint(disk.read(1)), 'debrief');
@@ -765,3 +791,6 @@ console.log('ok    ordinary Kharuun arrival, physical landing, reboarding and re
 clean();
 removeBoxes(); kharuun.dispose();
 console.log('ok    bounded format-2 commander film, stinger and skip, real flight and ground shooting, escort/defeat retry, orbit isolation, chart leash, relay interaction and cleanup; registered Kharuun skip and descent trigger; crossing/UI fixtures only');
+
+const { verifyOpeningTimeline } = await import('./prologue-timeline.mjs');
+await verifyOpeningTimeline({ THREE, V3, bridgeScript, makeBridgeFilm, library });
