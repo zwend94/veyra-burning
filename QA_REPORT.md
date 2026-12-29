@@ -62,6 +62,10 @@ Source change in `js/orbital-activities.js`, `js/orbital-ledger.js`, `js/saves.j
 - `tests/veyra-orbital-browser.cjs` times out waiting for `.sheeted h2` identically on untouched main and on this change (local software-rendered Chromium; not caused by it, not a pass).
 - Not verified: ordinary-input browser play of the run (combat orbits spawn scrappers on approach), physical device. Hosted CI is the browser route.
 
+## PT003/PT044 local chart objective access — 2026-12-29
+
+#387 adds a compact local objective selector using the existing chart visibility filter, objective card and waypoint callback. No extra destinations, route authority, remote/hidden disclosure, mission or save mutation. Exact original runtime/test source `3c6ee1ec`: native `tests/mapdata.mjs` 85/85 including active/side choices, layer and focus handoff, filtered stale-button refusal, unchanged counters/search, phone-sized sheet, and exact local waypoint callback. Destination search, syntax and whitespace also pass. Native DOM-stub evidence only; local Chromium executable unavailable, ordinary pointer/keyboard browser and physical-device acceptance not claimed. PT003 external side-objective hotkey and wider chart-discovery work remain open.
+
 ## Base-game completion audit: local baseline rerun — 2026-12-29
 
 Local Chromium (software rendering) on main `eacdb93` plus one test-only commit; local runs, not hosted CI, not physical-device evidence.
@@ -834,3 +838,7 @@ On base `9396d5bd`, the shared Room sheet displays a read-only directory of owne
 ### Concord delivery ledger — active-round review and cancellation
 
 On base `9396d5bd`, native `tests/local-work.mjs` passes through actual authored post handles and player interaction selection: first delivery, review, Continue, Cancel, restart, stale-callback safety, no unfinished payout/goodwill/save mutation and exactly one completed payout/save. Existing five-world work and resale checks pass. Desktop and phone ordinary-input review/continue/cancel are registered for hosted software browser diagnostics; the local desktop launch was blocked by missing `/opt/google/chrome/chrome`, so rendered/input acceptance and physical-device evidence remain pending. `tests/ci-plan.cjs` passes with existing gates unchanged.
+
+## PT002 explicit objective tracker preference
+
+Scoped PR #381 corrects auto-collapse overriding explicit user choices. Existing desktop preview still expires after 6.5 s until an explicit choice; explicit expand/hide sticks for HUD lifetime through new instruction, counter, absence and return. Touch remains single expanded card. Exact native objective-tracker, syntax, flight-hud, hud-markers, readability passed in worker checkpoint `5ab9704`; no changed mission/state/save authority. Chromium executable was unavailable, ordinary browser/physical evidence not claimed. Mandatory gate on the final source required.
