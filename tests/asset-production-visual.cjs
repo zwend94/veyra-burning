@@ -50,6 +50,7 @@ run(async p => {
           const { V3 } = await import('/js/core.js');
           const { assetManifest, assetResources } = await import('/js/asset-library.js');
           const { qualityAssetId } = await import('/js/asset-quality.js');
+          const { orbitFor, localCampaignFor } = await import('/js/universe.js');
           const list = await assetManifest(), point = V3(...setup.point);
           const expected = qualityAssetId(setup.id, q, V3(...setup.eye).distanceTo(point));
           const def = list.find(a => a.id === expected);
@@ -57,7 +58,15 @@ run(async p => {
           G.quality = q;
           let model = null;
           for (let i = 0; i < 120; i++) {
-            pose(); env.t = G.zone === 'kharuun' ? .06 : .23; env.force = 0; VB.step(0);
+            env.t = G.zone === 'kharuun' ? .06 : .23; env.force = 0;
+            VB.step(0);
+            // This is a matched fixed-camera render fixture, not an ordinary
+            // flight/walking test. The game step restores the player camera;
+            // apply the capture camera afterward and feed that exact eye to
+            // the same registered native streaming consumers as main.step.
+            pose();
+            orbitFor(G.zone)?.update?.(0, cam.position);
+            localCampaignFor(G.zone)?.update?.(0, cam.position);
             model = null;
             scene.traverseVisible(o => {
               if (o.userData.placementId === setup.id && o.position.distanceToSquared(point) < .2) model = o;

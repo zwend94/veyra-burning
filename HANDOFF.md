@@ -4,6 +4,8 @@
 
 Draft [PR #379](https://github.com/zwend94/veyra-burning/pull/379) on `feature/asset-world-pipeline` holds the stopped Codex checkpoint. Six original tier variants, the bounded glTF 2.0 intake, lazy Habes surface and default-off expansion fixture are preserved. Native asset and Habes tests and the desktop SwiftShader Habes route passed in scope. The orbital placement test reported 18,804 bytes held at unload, and the matched shuttle attempt rendered Low at every request. Dot takes over investigation from the [asset architecture handoff](docs/HANDOFF_ASSET_ARCHITECTURE.md). Keep the draft open. No merge or deployment was performed.
 
+Dot corrective checkpoint: all three deterministic CI failures have focused local passing evidence, including strict immediate orbital zero-resident accounting. The fixed-camera tier fixture was corrected but requires hosted browser evidence; the original failed screenshot remains historical. See QA_REPORT and the asset architecture handoff; no release claim.
+
 ## Stillblade customization and shared workshop service — 2026-12-29
 
 Branch `feature/stillblade-customization`. Opening blades: player emerald (`0x39ff14`), Lord Malek crimson (`0xff2020`), white core with saturated edges, one material path at every graphics tier. Eight hues (`BLADE_COLORS`) and twelve frames across tiers I–V (`BLADE_FORMS`, six new reskins of existing hilt geometry) are catalog rows in `js/stillblade-forms.js`; adding either is a row, not code. Gear tab "Stillblade workshop" (`stillbladeWorkshop` in `js/rpgui.js`, live preview already there) shows tier, statistics, frame and hue selection.
