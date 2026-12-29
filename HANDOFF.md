@@ -1,5 +1,9 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Asset pipeline and world streaming — active draft
+
+Codex owns `feature/asset-world-pipeline`, branched from main immediately after #378. Scope covers the asset registry/compiler/runtime, graphics-tier selection and one base-world plus one default-off world-package fixture. Shared-file edits are serialized under the lead. The draft reserves this scope for review and handoff. Integration and deployment require a separate owner decision.
+
 ## Stillblade customization and shared workshop service — 2026-12-29
 
 Branch `feature/stillblade-customization`. Opening blades: player emerald (`0x39ff14`), Lord Malek crimson (`0xff2020`), white core with saturated edges, one material path at every graphics tier. Eight hues (`BLADE_COLORS`) and twelve frames across tiers I–V (`BLADE_FORMS`, six new reskins of existing hilt geometry) are catalog rows in `js/stillblade-forms.js`; adding either is a row, not code. Gear tab "Stillblade workshop" (`stillbladeWorkshop` in `js/rpgui.js`, live preview already there) shows tier, statistics, frame and hue selection.
