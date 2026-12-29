@@ -236,9 +236,37 @@ apply('Observe the eastern practice court');assert.ok(!options.some(o=>o.t==='Co
 assert.equal(practiceAct({step:2,method:'count'},'record','attention',5,false),null);assert.equal(cleanCinderPractice({step:2}).step,0);
 const savedPractice=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags})),VEH);assert.equal(savedPractice.flags.elyndra.cinderPractice.visits,1);assert.equal(savedPractice.flags.elyndra.cinderPractice.interpretation,'discipline');assert.equal(savedPractice.flags.elyndra.compact.accord,'review');
 const fieldCr=G.credits,fieldXP=G.rpg.xp;
-for(const [label,choice] of [['Talk to Cartographer Ria Lom','Publish the deep route and mark the nursery for quiet observation'],['Talk to Warden Tal Vesk','Record only the habitat conditions'],['Talk to Surveyor Ivo Sel','Publish the marked hazard without asserting ownership'],['Talk to Thermal Keeper Dana Myr','Record the paired uncertainty and retain the warning']]){apply(label,choice);apply(label);assert.ok(!options.some(o=>o.t===choice));}
+// The registered public field places are earned journal entries, not map-only
+// labels. Exercise the real authored handles and synchronous Format-2 saves.
+const {CODEX,unlocked,journalSave,journalLoad}=await import('../js/journal.js');
+const {rpgSave}=await import('../js/rpg.js'),{createSaves,stow,unstow}=await import('../js/saves.js'),{CAP,def}=await import('../js/inventory.js');
+const fieldStorage=new Map(),fieldDisk=createSaves({ls:{getItem:k=>fieldStorage.get(k)??null,setItem:(k,v)=>fieldStorage.set(k,v)},ships:VEH});
+const fieldSnapshot=()=>stow({v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave(),journal:journalSave()}});
+const oldFieldSave=G.api.save;G.api.save=()=>{oldFieldSave();assert.ok(fieldDisk.write(1,fieldSnapshot()));};
+const fieldIds=[...GEOGRAPHIC_SITES,LAGOON_PLATFORM].map(q=>q.id);
+for(const id of fieldIds){assert.ok(CODEX[id]);assert.ok(!unlocked(id),id+' unobserved remains locked');}
+const fieldChoices=[['Talk to Cartographer Ria Lom','Publish the deep route and mark the nursery for quiet observation'],['Talk to Warden Tal Vesk','Record only the habitat conditions'],['Talk to Surveyor Ivo Sel','Publish the marked hazard without asserting ownership'],['Talk to Thermal Keeper Dana Myr','Record the paired uncertainty and retain the warning']];
+for(const [i,[label,choice]] of fieldChoices.entries()){
+ const id=fieldIds[i],prior=saved;apply(label);assert.ok(!unlocked(id));assert.equal(saved,prior,'looking at an unobserved site does not earn a record');
+ apply(label,choice);assert.ok(unlocked(id),id+' earned field observation unlocks registered Codex');
+ const disk=fieldDisk.read(1);assert.ok(disk.rpgx.journal.codex.includes(id),id+' unlock saved with observation');assert.ok(disk.flags.elyndra.archipelagoSurvey.choices[id]);
+ for(const other of fieldIds.slice(i+1))assert.ok(!unlocked(other),other+' remains locked until observed');
+ const count=saved;apply(label);assert.ok(!options.some(o=>o.t===choice));assert.equal(saved,count,'complete field revisit does not save or pay again');
+}
 assert.equal(G.flags.elyndra.archipelagoSurvey.count,4);assert.equal(G.credits,fieldCr+260);assert.equal(G.rpg.xp,fieldXP+100);
-apply('Record the lagoon depth','Enter the tidal depth observation');assert.equal(G.flags.elyndra.archipelagoSurvey.platform,true);
+apply('Record the lagoon depth');assert.ok(!unlocked(LAGOON_PLATFORM.id));
+apply('Record the lagoon depth','Enter the tidal depth observation');assert.equal(G.flags.elyndra.archipelagoSurvey.platform,true);assert.ok(unlocked(LAGOON_PLATFORM.id));
+assert.ok(fieldDisk.read(1).rpgx.journal.codex.includes(LAGOON_PLATFORM.id),'lagoon entry persists with observation');
+// Authentic legacy shape: physical observations and all one-time effects
+// already saved, but two registered journal entries missing. Revisiting the
+// corresponding real contacts must restore only those entries once.
+const legacy=fieldDisk.read(1);legacy.rpgx.journal.codex=legacy.rpgx.journal.codex.filter(id=>![fieldIds[0],LAGOON_PLATFORM.id].includes(id));assert.ok(fieldDisk.write(1,legacy));
+const restored=unstow(fieldDisk.read(1),CAP,e=>def(e?.id)?.kind!=='quest');G.flags=restored.flags;G.credits=restored.credits;rpgLoad(restored.rpgx.rpg);journalLoad(restored.rpgx.journal);
+const originalField=JSON.stringify(G.flags.elyndra),originalRelations=JSON.stringify(G.flags.rel),originalItems=JSON.stringify(rpgSave().bag),originalGrants=JSON.stringify(G.flags.granted),legacyCr=G.credits,legacyXP=G.rpg.xp,legacySaves=saved;
+assert.ok(!unlocked(fieldIds[0])&&!unlocked(LAGOON_PLATFORM.id));apply(fieldChoices[0][0]);assert.ok(unlocked(fieldIds[0]));assert.ok(fieldDisk.read(1).rpgx.journal.codex.includes(fieldIds[0]));assert.ok(!unlocked(LAGOON_PLATFORM.id));assert.equal(saved,legacySaves+1);
+apply(fieldChoices[0][0]);assert.equal(saved,legacySaves+1);apply('Record the lagoon depth');assert.ok(unlocked(LAGOON_PLATFORM.id));assert.ok(fieldDisk.read(1).rpgx.journal.codex.includes(LAGOON_PLATFORM.id));assert.equal(saved,legacySaves+2);apply('Record the lagoon depth');assert.equal(saved,legacySaves+2);
+assert.equal(G.credits,legacyCr);assert.equal(G.rpg.xp,legacyXP);assert.equal(JSON.stringify(G.flags.elyndra),originalField);assert.equal(JSON.stringify(G.flags.rel),originalRelations);assert.equal(JSON.stringify(rpgSave().bag),originalItems);assert.equal(JSON.stringify(G.flags.granted),originalGrants);
+G.api.save=oldFieldSave;console.log('Elyndra five earned observation Codex entries, exact stored journal, legacy revisit recovery and reward guards passed.');
 apply('Talk to Cartographer Ria Lom','File the four regional observations as a public field map');assert.equal(G.flags.elyndra.archipelagoSurvey.reported,true);assert.equal(G.credits,fieldCr+530);assert.equal(G.rpg.xp,fieldXP+195);apply('Talk to Cartographer Ria Lom');assert.ok(!options.some(o=>o.t.includes('File the four')));
 const villageCr=G.credits,villageXP=G.rpg.xp;
 apply('Talk to Assembly Keeper Nera Sen','Accept the terrace mooring duty');assert.equal(G.flags.elyndra.reefVillage.step,1);
@@ -250,7 +278,6 @@ const {reefVillageAct}=await import('../js/elyndra-reef-village-state.js');let v
 // The Second Tally extends actual existing contact callbacks with two
 // independent evidence steps, a choice, and a single persistent reward.
 const {SECOND_TALLY,tallyOrigin,tallyAct,cleanSecondTally,tallyBrief}=await import('../js/elyndra-second-tally.js');
-const {unlocked}=await import('../js/journal.js');
 assert.equal(tallyOrigin({convergence:{v:1,done:['cv_elyndra'],picks:{elyndra:'open'}}}),'local','incomplete Convergence record cannot supply precedent');
 assert.equal(tallyAct({},'start',null,{observed:false}),null);
 assert.equal(cleanSecondTally({step:4,origin:'local',observation:'correction'}).step,2);

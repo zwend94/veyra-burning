@@ -34,7 +34,11 @@ const point=q=>V3(q.x,q.y,q.z),read=()=>cleanArchipelagoSurvey(G.flags.elyndra?.
 export function createArchipelagoActivity(root){
  const handles=[],actors=[];
  const near=q=>G.zone===WORLD&&G.mode==='foot'&&G.player?.alive&&!G.prologueActive&&G.player.pos.distanceTo(point(q))<4.15;
- const action=(q,k,id,v,fn)=>{if(!near(q))return false;const s=archipelagoAct(read(),k,id,v);if(!s)return false;G.flags.elyndra.archipelagoSurvey=s;fn?.(s);G.api.save();return true;};
+ const action=(q,k,id,v,fn)=>{if(!near(q))return false;const s=archipelagoAct(read(),k,id,v);if(!s)return false;G.flags.elyndra.archipelagoSurvey=s;fn?.(s);if(k==='observe'||k==='platform')unlock(q.id);G.api.save();return true;};
+ // Older completed observation records predate their registered Codex unlock.
+ // Recover only the journal entry when the player revisits the real site;
+ // unlock's once-only guard leaves rewards, choices, and repeat visits intact.
+ const restoreObservation=(q,observed)=>{if(observed&&unlock(q.id))G.api.save();};
  const choose=(p,text,opts=[])=>ui.choose({name:p.name,sub:p.topic,text,opts:[...opts,{t:'Leave'}]});
  const tallyDo=(q,a,v,after)=>{if(!near(q))return false;const t=tallyAct(tallyRead(),a,v,{observed:!!read().choices['pelagic-reef-overlook'],origin:tallyOrigin(G.flags)});if(!t)return false;G.flags.elyndra.secondTally=t;after?.(t);G.api.save();return true;};
  const tallyOpt=(q,a,v,t,after)=>({t,f:()=>tallyDo(q,a,v,after)});
@@ -44,7 +48,7 @@ export function createArchipelagoActivity(root){
  for(let i=0;i<GEOGRAPHIC_SITES.length;i++){
   const q=GEOGRAPHIC_SITES[i],p=PEOPLE[i];actors.push({p,pos:point(q).add(V3(1.6,0,-1.7)),g:null});
   handle(q,'Talk to '+p.name,()=>{
-   const s=read(),v=s.choices[q.id],opts=[];if(!v)opts.push(...p.opts.map(([value,t])=>({t,f:()=>action(q,'observe',q.id,value,()=>{if(grant({credits:65},'elyndra-archipelago-'+q.id).ok)addXp(25,'Elyndra geographic observation');nudge(p.id,7,'archipelago-first-record');note(q.name+': '+p.after[value]);ui.toast('Field record entered · +65 credits','good');})})));
+   const s=read(),v=s.choices[q.id],opts=[];restoreObservation(q,v);if(!v)opts.push(...p.opts.map(([value,t])=>({t,f:()=>action(q,'observe',q.id,value,()=>{if(grant({credits:65},'elyndra-archipelago-'+q.id).ok)addXp(25,'Elyndra geographic observation');nudge(p.id,7,'archipelago-first-record');note(q.name+': '+p.after[value]);ui.toast('Field record entered · +65 credits','good');})})));
    if(i===0&&s.count===FIELD_IDS.length&&!s.reported)opts.push({t:'File the four regional observations as a public field map',f:()=>action(q,'report',null,null,()=>{if(grant({credits:200,items:[['repair_kit',1]]},'elyndra-archipelago-map').ok)addXp(70,'Elyndra field map');nudge(p.id,10,'archipelago-report');note('Elyndra field map: four separate contemporary observations linked into a single route account.');ui.banner('Elyndra field map filed','+200 credits · +70 XP','mission-completed');})});
    const tally=tallyRead(),site=i===0?'ria':i===2?'ivo':null;
    if(i===0&&v&&tally.step===0)opts.push(tallyOpt(q,'start',null,SECOND_TALLY.start,()=>{note('Ria requested an independent comparison of the repeated mooring entry.');ui.toast('The Second Tally · investigate the lagoon register','info');}));
@@ -58,7 +62,8 @@ export function createArchipelagoActivity(root){
  }
  const platform=LAGOON_PLATFORM,p={name:'Lagoon depth register',topic:'Public observation platform'};
  handle(platform,'Record the lagoon depth',()=>{
-  const opts=read().platform?[]:[{t:'Enter the tidal depth observation',f:()=>action(platform,'platform',null,null,()=>{if(grant({credits:70},'elyndra-lagoon-depth').ok)addXp(25,'Lagoon depth observation');note('Pelagic Lagoon: protected shallows observed from the physical floating platform.');ui.toast('Lagoon observation recorded','good');})}];
+  const observed=read().platform;restoreObservation(platform,observed);
+  const opts=observed?[]:[{t:'Enter the tidal depth observation',f:()=>action(platform,'platform',null,null,()=>{if(grant({credits:70},'elyndra-lagoon-depth').ok)addXp(25,'Lagoon depth observation');note('Pelagic Lagoon: protected shallows observed from the physical floating platform.');ui.toast('Lagoon observation recorded','good');})}];
   if(tallyRead().step===1){
    for(const [id,t] of Object.entries(SECOND_TALLY.reading))opts.push(tallyOpt(platform,'read',id,t,()=>{note('The Second Tally: the lagoon register records two times but one source.');ui.toast('First account recorded · Shattered East Watch','good');}));
    opts.push({t:SECOND_TALLY.badReading,f:()=>{if(near(platform)&&tallyRead().step===1)choose(p,'Both lines carry the same source tag. The times differ, not the identity of the instrument. Keep those facts separate.');}});
