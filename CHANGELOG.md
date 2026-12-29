@@ -7,6 +7,11 @@
 - Saves stay Format 2; the campaign is one optional record.
 - Its conversations are rewritten: most pages now offer two or three replies that take different positions and get different answers, and people remember what you decided on other worlds. Two optional travellers, a Jedi and a Sith, sit in at Zenith. On phones, replies sit side by side.
 
+## Unreleased: Corrowmere, a second island on Habes
+- Cross the Long Mole from Tessivar to the pilots' isle: a four-terrace harbour town, an estate with a hedge maze, hot baths, a vineyard, a mountain lamp station and a ruined quay.
+- The Dark Lamp: a story about who pays for the lights, with three endings. Two side stories, a timed lamp round, a daily blend, a ferry, five hidden finds, three shops and a residence.
+- Threadneedle Light: a third station above Habes with a survey and a timed nine-gate flight.
+
 ## Unreleased: Habes orbital palette
 - Habes from orbit is a champagne-gold and opalescent jade world with a golden halo and petrol night side, replacing the purple planet; surface geography, collision, missions and saves are unchanged.
 
