@@ -2,6 +2,8 @@
 
 **[proposed]**, except the owner-approved scope and citations to existing lore or code. This is original political and cultural worldbuilding, not proof of features built. The old seven-era Veyran reckoning remains the local timeline; this chapter neither dates nor attributes the unknown ancient builders. See [canon](CANON.md), [history](HISTORY.md), [campaign design](../GALACTIC_CAMPAIGNS.md), and [secret boundaries](SECRETS.md).
 
+The expanded [regional registry](../GALACTIC_EXPANSIONS.md#galactic-regional-registry) is a dormant planning scope. This worldbook continues to define the existing five starting routes in original lore. No file named Galactic Roadbook was present in the verified source.
+
 ## One region, five independent political arguments
 
 A galactic polity is not a universal state: these five settled worlds are the starting inhabited routes open to the player. The space between them is as much part of the setting as the surfaces. The Dominion's power is strongest at home and only specific contracts, installations and tariffs reach elsewhere. It cannot appoint an offworld governor just by signing a form. Equally, no republican or royal institution automatically has extraterritorial jurisdiction. Travelers get a landing clearance, not citizenship. All five worlds have poor people, well-off people, dissenters and ordinary workers; ideology is not a species trait. No present government claims the Hush as proven fact.

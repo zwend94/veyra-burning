@@ -333,6 +333,20 @@ assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+rhythmRow));
 assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+rhythmRow.replace('300','30')));
 assert.ok(plan(['tests/wildlife-rhythms.mjs']).deterministic.includes('node-wildlife-rhythms'));
 
+// Dormant foundations are deterministic-only. An actual engine integration
+// still follows existing travel, save, and browser escalation rules.
+const galacticAdditions = source.split('\n').filter(line => line.startsWith("LIST.push(['node-galactic-expansions'") ||
+  line.includes("name.startsWith('node-galactic-')"));
+assert.equal(galacticAdditions.length, 2);
+const galacticDiff = galacticAdditions.map(line => '+' + line).join('\n');
+assert.ok(registrationOnly(galacticDiff));
+assert.ok(!registrationOnly(galacticDiff + '\n+// unexpected runner behavior'));
+const galacticPlan = plan(['js/galactic-expansions.js', 'docs/data/mission-conversion.json', 'tests/suite.cjs'],
+  false, { registryOnly: true });
+assert.equal(galacticPlan.risk, 'targeted');
+assert.ok(galacticPlan.deterministic.includes('node-galactic-expansions'));
+assert.deepEqual(galacticPlan.browser, []);
+assert.equal(plan([...galacticPlan.files, 'js/main.js'], false, { registryOnly: true }).risk, 'broad');
 // Only the exact additive native asset-quality jobs qualify for the scoped registration.
 const qualityRow="LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);";
 assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+qualityRow));
@@ -340,3 +354,14 @@ assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+qualityRow.replace('300',
 const qualityPlan=plan(['js/asset-quality.js','js/asset-places.js','tools/build-cast-assets.mjs','tools/build-cinder-cast.mjs','tools/build-kit-assets.mjs','tools/registry/quality-variants.mjs','tools/update-asset-manifest.mjs','tests/asset-quality-visual.cjs','tests/suite.cjs'],false,{registryOnly:true});
 assert.ok(qualityPlan.browser.includes('asset-quality-visual-')&&qualityPlan.browser.includes('budget-phone')&&qualityPlan.deterministic.includes('node-asset-library'));
 assert.notEqual(qualityPlan.risk,'broad');
+
+// Native storefront activation: exact additive registration, substantive sources still select gameplay acceptance.
+const storefrontAdded=source.split('\n').find(l=>l.startsWith("LIST.push(['node-shop-accessibility'"));
+const storefrontDiff='+++ b/tests/suite.cjs\n+'+storefrontAdded;
+assert.ok(registrationOnly(storefrontDiff));
+assert.ok(!registrationOnly(storefrontDiff+'\n+// extra unreviewed edit'));
+const storefrontPlan=plan(['js/shop-accessibility.js','js/storefronts.js','js/districts.js','tests/shop-accessibility.mjs','tests/shop-accessibility-browser.cjs','tests/suite.cjs','tools/ci-plan.cjs'],false,{registryOnly:registrationOnly(storefrontDiff)});
+assert.equal(storefrontPlan.risk,'targeted');
+for(const test of ['node-shop-accessibility','node-commerce','node-saves','node-interiors'])assert.ok(storefrontPlan.deterministic.includes(test),test);
+for(const test of ['shop-accessibility-desktop','shop-accessibility-phone','shop','shop-touch','budget-phone','budget-desktop'])assert.ok(storefrontPlan.browser.includes(test),test);
+assert.ok(plan(['js/main.js']).browser.includes('shop-accessibility-phone'));

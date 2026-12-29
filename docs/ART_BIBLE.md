@@ -1,5 +1,7 @@
 # Veyra Burning: art bible
 
+The [independent expansion programme](GALACTIC_EXPANSIONS.md) follows the original visual language established here. Catalogue influences guide thematic design. New worlds and approved asset sources require original silhouettes, materials, signage and local culture with [documented provenance](GALACTIC_EXTERNAL_RESOURCES.md#asset-provenance-and-conversion).
+
 **Status: direction approved by the owner, 24 December 2026.**
 
 What the game should look like and why. How a change is judged and the rules already enforced are in `VISUAL_STANDARDS.md`; the order of the work and the prototype milestones are in `ROADMAP.md`, Phase 6; data shapes and originality rules are in `CONTRACT.md`.

@@ -58,6 +58,10 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/ENGINE_GUIDE.md](ENGINE_GUIDE.md)
 - [docs/FLEET_ORBIT.md](FLEET_ORBIT.md)
 - [docs/GALACTIC_CAMPAIGNS.md](GALACTIC_CAMPAIGNS.md)
+- [Galactic expansion architecture, regional registry and activation sequence](GALACTIC_EXPANSIONS.md)
+- [Literary reference matrix and master expansion/campaign catalogue](GALACTIC_REFERENCE_MATRIX.md)
+- [Mission conversion and reusable-content ledger](MISSION_CONVERSION_LEDGER.md)
+- [Galactic external resources, licensing and build-versus-reuse decisions](GALACTIC_EXTERNAL_RESOURCES.md)
 - [docs/CONVERGENCE.md](CONVERGENCE.md): the first campaign, its contract, routing and evidence
 - [docs/GALACTIC_NARRATIVE_CINEMATICS.md](GALACTIC_NARRATIVE_CINEMATICS.md)
 - [docs/GROUND_TRANSPORT.md](GROUND_TRANSPORT.md)

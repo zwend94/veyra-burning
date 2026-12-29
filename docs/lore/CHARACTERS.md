@@ -1,6 +1,6 @@
 # Characters
 
-Biographies for the existing cast. The original brief’s rule here covered only the existing cast. New planetary character proposals now live in [Galactic campaigns](../GALACTIC_CAMPAIGNS.md) with their local implementation workers; this file remains the biographies of the established cast. No old character is reassigned to a new world. The one promotion is Vane, a name already in the code with nothing attached to it (`js/missions.js:686`), who becomes the surviving Listener that `ROADMAP.md` Phase 3 asks for. The three proposed people in `docs/UNDERGROUND_CAMPAIGN.md` §4 (Dannet Rove, Tace Dray, Maren Venn) are that document's, and are summarised here, not redefined.
+Biographies for the existing cast. The original brief’s rule here covered only the existing cast. New planetary character proposals now live in [Galactic campaigns](../GALACTIC_CAMPAIGNS.md) with their local implementation workers; this file remains the biographies of the established cast. The existing biographies describe authored roles. The 2026-12-29 directive permits dormant expansion reassignment proposals while retaining shipped identities and established canon. See the [continuity contract](../GALACTIC_EXPANSIONS.md#campaigns-characters-and-chronology). The one promotion is Vane, a name already in the code with nothing attached to it (`js/missions.js:686`), who becomes the surviving Listener that `ROADMAP.md` Phase 3 asks for. The three proposed people in `docs/UNDERGROUND_CAMPAIGN.md` §4 (Dannet Rove, Tace Dray, Maren Venn) are that document's, and are summarised here, not redefined.
 
 Codex entries are **[canon]** and quoted. Everything after each quote is **[proposed]** unless cited.
 
@@ -16,7 +16,7 @@ Pronouns: they/them in all documentation, since no shipped line fixes them.
 
 ## Companions
 
-**The follower subsystem does not exist.** `docs/UNDERGROUND_CAMPAIGN.md` §7 **[canon]** specifies that a follower body, pathing on the walk graph and call-outs are to be built with its chapter 3. Everything below — presence, loyalty tests, three-part arcs, romance states — assumes that work, and none of it is started. Read these as briefs, not as content.
+The native follower subsystem is implemented in `js/companions.js`. The detailed biographies and longer loyalty, relationship and romance arcs below are design briefs unless cited as shipped.
 
 Five, per `ROADMAP.md` Phase 3 ("Tamsin, Deke, Moth and one new Listener character") and `docs/UNDERGROUND_CAMPAIGN.md` §7 (Sprat). Each has a motive that does not depend on the player and a reason to leave.
 

@@ -1,0 +1,10 @@
+all original capital hulls exact immutable compact buffers {"sourceBytes":42064200,"packedBytes":40245726,"saved":1818474}
+ok    dreadnought: 39 fittings seated, 13540 triangles in 4 meshes
+ok    frigate: 17 fittings seated, 6212 triangles in 4 meshes
+ok    carrier: 15 fittings seated, 5506 triangles in 4 meshes
+ok    corvette: 11 fittings seated, 4082 triangles in 4 meshes
+ok    zenith: 19 fittings seated, 7124 triangles in 2 meshes
+ok    Zenith approach and departure paths clear the fittings
+ok    fittings load near, survive hysteresis, dispose far, tolerate a failed model and return every lease
+ok    permanent geometry retirement forgets sweep ownership without disabling visibility evictions
+ok    fleet detail

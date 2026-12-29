@@ -1,0 +1,19 @@
+ok   one row for each of the six markets
+ok   buy prices are the ones the shop asks
+ok   sell prices are the ones the shop pays
+ok   a cheap market stacks more of a good than a dear one
+ok   what a market does not sell is not on its shelf
+ok   stacks stay within one to five
+ok   no two markets carry the same sign
+ok   a sign names its market and prices
+ok   a sign quotes what you would pay for one good and be paid for another
+ok   reading the board changes nothing
+ok   buying a good moves what the board shows
+ok   the same day shows the same stock
+ok   the featured good is a real one with pieces to show
+ok   every day differs from the one before
+ok   no two prompts overlap in flight
+ok   legacy and explicit local place lookup remain distinct
+ok   legacy cinder dock still belongs to orbit
+ok   native market does not resize physical Spindle stalls
+ok   regional registry remains separate

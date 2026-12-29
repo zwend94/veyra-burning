@@ -1,0 +1,3 @@
+ok   placed models: clear spots, lazy mount, near-only drawing, collision, release and failure
+ok   orbital scenery: clear of hulls and missions, solid, released with the orbit
+Copper Ledger: four GLB fixtures, 10 draws, 1353 tris, 51452 asset bytes; clear authored hull and prompts, bounded eviction.
