@@ -105,7 +105,8 @@ export function createExpansionRegistry(manifests, policy = {}) {
     && matches(policy.engineVersion, pack.engine)
     && pack.systems.every(r => matches(policy.systems?.[r.id], r.range))
     && pack.assets.every(id => assetIds.has(id)) && pack.resources.every(id => resourceIds.has(id));
-  for (const pack of packs.values()) active.set(pack.id, requested.has(pack.id) && eligible(pack));
+  const eligibleIds = new Set([...packs.values()].filter(eligible).map(pack => pack.id));
+  for (const pack of packs.values()) active.set(pack.id, requested.has(pack.id) && eligibleIds.has(pack.id));
   // Turn off unsatisfied packs to a fixed point. Optional incompatibility is
   // evaluated against independently requested, eligible peers before pruning.
   for (const pack of packs.values()) {
@@ -126,7 +127,7 @@ export function createExpansionRegistry(manifests, policy = {}) {
 
   return Object.freeze({
     registered: id => packs.get(id),
-    discoverable: () => [...packs.values()].filter(pack => eligible(pack) && pack.release.discoverable),
+    discoverable: () => [...packs.values()].filter(pack => eligibleIds.has(pack.id) && pack.release.discoverable),
     accessible: id => active.get(id) === true,
     owner: (kind, id) => owned.get(`${kind}:${id}`),
   });
@@ -175,7 +176,10 @@ export function createExpansionLeases(registry, loadWorld) {
     entry.leases++;
     let released = false;
     return {
-      ready: entry.ready.then(value => released ? null : value),
+      ready: entry.ready.then(value => released ? null : value, error => {
+        if (released) return null;
+        throw error;
+      }),
       release() {
         if (released) return;
         released = true;

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readdir, readFile } from 'node:fs/promises';
 import { createExpansionLeases, createExpansionRegistry, migrateExpansionState } from '../js/galactic-expansions.js';
 import { BASE_GALACTIC_NODES, BASE_WORLD_ZONES, createGalacticGeography, REGIONAL_TARGETS } from '../js/galactic-geography.js';
 import { createSkipDrive } from '../js/galactic-travel.js';
@@ -193,6 +194,13 @@ const acquire = createExpansionLeases(onlyOne, async (id, { signal }) => {
   return { value: id, dispose: () => events.push(`dispose:${id}`) };
 });
 assert.equal(acquire('world-two'), null);
+const failedLoad = createExpansionLeases(onlyOne, async () => { throw new Error('asset failure'); });
+const failure = failedLoad('world-one');
+const abandoned = failedLoad('world-one');
+abandoned.release();
+await assert.rejects(failure.ready, /asset failure/);
+assert.equal(await abandoned.ready, null);
+failure.release();
 assert.equal(acquire('world-four'), null);
 assert.deepEqual(events, []);
 const a = acquire('world-one');
@@ -236,4 +244,12 @@ assert.deepEqual(firstTick.events.map(e => e.id), ['first-market']);
 const secondTick = processEvents(firstTick.flags, ['starter', 'starter'], 9);
 assert.deepEqual(secondTick.events.map(e => e.id), ['survey-window']);
 assert.deepEqual(processEvents(secondTick.flags, ['starter'], 9).events, []);
+// No production module may pull the dormant code into the normal module
+// graph before an authorized integration changes this contract.
+const js = new URL('../js/', import.meta.url);
+for (const file of await readdir(js)) {
+  if (!file.endsWith('.js') || /^galactic-(?:events|expansions|geography|narrative|travel)\.js$/.test(file)) continue;
+  const code = await readFile(new URL(file, js), 'utf8');
+  assert.doesNotMatch(code, /['"][^'"]*galactic-(?:events|expansions|geography|narrative|travel)\.js['"]/, file);
+}
 console.log('50 synthetic worlds, 10 regions, independent release gates, branching and Format-2 save continuity, skip recovery, and lazy lease disposal passed.');
