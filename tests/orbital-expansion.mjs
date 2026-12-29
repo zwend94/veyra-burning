@@ -322,14 +322,56 @@ for(let z=mouth.z-15;z>=mouth.z-115;z--){
   assert.equal(groundAt(sundial.x,sundial.y+2,z),sundial.y,'continuous spindle interior');
   assert.equal(solid(sundial.x,sundial.y+1,z,.32,.8).length,0,'clear spindle route');
 }
+// Native default Kestrel side-egress and parked-ship collision, using
+// the same ordinary 5m/s movement simulation as the station survey.
+const {moveBody,addProvider}=await import('../js/world.js');
+const stationCenter=sundial.cap.pos,sundialPad=sundial.pads[0],D=VEH.kestrel,R=D.r*.5+1.4;
+const rel=q=>[q.x-stationCenter.x,q.y-sundial.y,q.z-stationCenter.z];
+assert.deepEqual(sundial.pads.map(rel),[[0,0,30],[-24,0,25],[24,0,25]]);
+assert.deepEqual(rel(routeDesk.pos),[-15,0,18]);
+assert.deepEqual(rel(routeClerk.pos),[7,0,-71]);assert.deepEqual(rel(routeShop.pos),[-9,0,-67]);
+assert.equal(G.handles.filter(h=>h.pos.equals(routeDesk.pos)).length,1);
+assert.ok(!G.handles.some(h=>h.pos.x===stationCenter.x&&h.pos.z===stationCenter.z-58),'no old dispatch handle');
+const exit=V3(sundialPad.x-R,groundAt(sundialPad.x-R,sundialPad.y+D.rest+1,sundialPad.z)+.05,sundialPad.z);
+assert.ok(Math.abs(exit.y-sundialPad.y)<.1);assert.equal(solid(exit.x,exit.y+1.3,exit.z,.4,.8).filter(q=>!q.foot).length,0);
+const half=D.half??[D.r*.27,D.r*.7],parked={x0:sundialPad.x-half[0],x1:sundialPad.x+half[0],y0:sundialPad.y,y1:sundialPad.y+D.rest+.5,z0:sundialPad.z-half[1],z1:sundialPad.z+half[1]};
+const removeParked=addProvider(KHARUUN_ORBIT,(x,z,r,out)=>{if(parked.x1>x-r&&parked.x0<x+r&&parked.z1>z-r&&parked.z0<z+r)out.push(parked);});
+const isDeskBox=b=>b.x0===routeDesk.pos.x+1.5&&b.x1===routeDesk.pos.x+2.5&&b.y0===sundial.y&&b.y1===sundial.y+1&&b.z0===routeDesk.pos.z-2.5&&b.z1===routeDesk.pos.z-1.5;
+let footprintSamples=0;
+for(let dx=0;dx<=4;dx+=.5)for(let dz=-3;dz<=0;dz+=.5){
+ const x=routeDesk.pos.x+dx,z=routeDesk.pos.z+dz;footprintSamples++;
+ assert.equal(groundAt(x,sundial.y+.2,z),sundial.y,'floor under relocated solid desk');
+ assert.ok(!solid(x,sundial.y+.7,z,.25,.69).some(b=>b.y1>sundial.y+.03&&!isDeskBox(b)),'no existing collision overlap');
+}
+assert.equal(footprintSamples,63);
+assert.equal(solid(routeDesk.pos.x+2,sundial.y+.5,routeDesk.pos.z-2,.2,.2).filter(isDeskBox).length,1,'exactly one relocated solid desk');
+assert.equal(solid(stationCenter.x+2,sundial.y+.5,stationCenter.z-60,.2,.2).length,0,'old desk collider removed');
+function sundialWalk(start,points,radius=0){
+ const body={p:start.clone(),v:V3(),w:.35,h:1.72,ground:true};let distance=0,time=0;
+ for(let k=0;k<points.length;k++){
+  const [x,z]=points[k],target=V3(stationCenter.x+x,sundial.y,stationCenter.z+z),r=k===points.length-1?radius:0;
+  for(let i=0;i<5000;i++){
+   const dx=target.x-body.p.x,dz=target.z-body.p.z,rem=Math.hypot(dx,dz);if(rem<Math.max(.15,r))break;
+   const dt=Math.min(.05,rem/5),before=body.p.clone();body.v.set(dx/rem*5,-.2,dz/rem*5);moveBody(body,dt);
+   distance+=Math.hypot(body.p.x-before.x,body.p.z-before.z);time+=dt;
+   assert.ok(Math.abs(body.p.y-sundial.y)<.6&&i<4999,'native grounded route remains clear');
+  }
+ }
+ return{body,distance,time};
+}
+const nearDesk=sundialWalk(exit,[[-15,18]],3),returnTrip=sundialWalk(nearDesk.body.p,[[rel(exit)[0],rel(exit)[2]]]);
+assert.ok(nearDesk.distance<=12.8&&nearDesk.time<=2.56&&returnTrip.distance<=12.8&&returnTrip.time<=2.56);
+const shopTrip=sundialWalk(exit,[[0,20],[0,-67],[-9,-67]],3),clerkTrip=sundialWalk(exit,[[0,20],[0,-71],[7,-71]],3);
+assert.ok(shopTrip.distance<105&&clerkTrip.distance<107);
+console.log('Sundial native walker',JSON.stringify({dispatch:[nearDesk.distance,nearDesk.time],return:[returnTrip.distance,returnTrip.time],supply:shopTrip.distance,clerk:clerkTrip.distance,footprintSamples}));
 G.mode='foot';G.docked='sundial-works';
-G.player.pos.copy(routeShop.pos);routeShop.f();assert.equal(shopId,'sundial_supply');
+G.player.pos.copy(shopTrip.body.p).y+=1.1;routeShop.f();assert.equal(shopId,'sundial_supply');
 const purchase=listing(shopId).find(q=>q.id==='repair_kit');assert.ok(purchase.ok&&buy(shopId,purchase.key,1).ok);
-G.player.pos.copy(routeClerk.pos);routeClerk.f();
+G.player.pos.copy(clerkTrip.body.p).y+=1.1;routeClerk.f();
 assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'reach-transit-copy'),0);
 G.flags.kharuun.act3={step:6,choice:'shared',evidence:7};const originalGround=JSON.stringify(G.flags.kharuun);
 routeClerk.f();routeClerk.f();assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'reach-transit-copy'),4);
-G.player.pos.copy(routeDesk.pos);routeDesk.f();routeDesk.f();
+G.player.pos.copy(nearDesk.body.p).y+=1.1;const savesBeforeDispatch=paid;routeDesk.f();routeDesk.f();assert.equal(paid,savesBeforeDispatch+1);
 assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'three-witnesses'),1);
 G.mode='fly';G.docked=null;kn.update();
 assertPale('Read Dustward Beacon first.',false);
@@ -344,7 +386,7 @@ for(const [i,id] of ['dustward-beacon','pale-derrick'].entries()){
  if(i===0)assertPale('In a space-capable ship, read its service register when within 90 m and at 48 m/s or less.',true);
  else assertPale('Return to Sundial Works with both witnesses.',false);
 }
-G.mode='foot';G.docked=sundial.id;G.player.pos.copy(routeDesk.pos);
+G.mode='foot';G.docked=sundial.id;G.player.pos.copy(nearDesk.body.p).y+=1.1;
 const routeCredits=G.credits;routeDesk.f();routeDesk.f();
 assert.equal(G.credits,routeCredits+480);
 assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'three-witnesses'),4);
@@ -358,6 +400,7 @@ for(const choice of ['metered','brokered','freed']){
  assert.equal(recovered.flags.kharuun.act5.orbitReceipt,true);assert.equal(recovered.flags.kharuun.act5.choice,choice);
 }
 assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'reach-transit-copy'),4);
+removeParked();
 const civ=[];G.ents=civ;
 G.api.spawnShips=(type,faction,n,pos,config)=> {assert.equal(faction,'civil');assert.ok(config.passive&&config.dest);const ships=Array.from({length:n},()=>({type,faction,alive:true,pos,mission:true}));civ.push(...ships);return ships;};
 for(let i=0;i<12;i++)kn.ambient(copper.pos,civ);
@@ -371,6 +414,35 @@ assert.equal(globe.parent, null, 'the local globe leaves with its orbit; other w
 kn.load(); kn.unload(); // repeat lifecycle without leaving leaked handles or extra orbit meshes
 assert.equal(G.handles.length, 0);
 assert.equal(zoneRoot(KHARUUN_ORBIT).children.length, baselineChildren);
+
+// Decode the three actual registered assets with production's regional
+// resolver in an isolated lease fixture. The live route reuses this mounting
+// and cleanup path; no renderer/physical-device measurements are claimed.
+const {createWitnessRoute}=await import('../js/kharuun-orbit-survey.js');
+const {createAssetLibrary,acquireRegional}=await import('../js/asset-library.js');
+const {KHARUUN_VARIANTS}=await import('../js/regional-asset-variants.js');
+const {readFile}=await import('node:fs/promises');
+const {KPOS}=await import('../js/khland.js');
+const lib=createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async u=>{const file=await readFile(new URL('../'+u.pathname.slice(1),import.meta.url));return{ok:true,json:async()=>JSON.parse(file.toString()),arrayBuffer:async()=>file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength)};}});
+const acquire=acquireRegional(KHARUUN_VARIANTS,lib.get,{listing:lib.listing}),pending=[],leases=[];
+const leasedRoute=createWitnessRoute(KHARUUN_ORBIT,(x,y,z)=>[KPOS.x+x,KPOS.y+y,KPOS.z+z],id=>{
+ const promise=acquire(id).then(lease=>{leases.push({id,lease});return lease;});pending.push(promise);return promise;
+});
+globalThis.document={};leasedRoute.load();await Promise.all(pending);await Promise.resolve();delete globalThis.document;
+assert.equal(leases.length,3);
+for(const id of ['witness-terminal','receipt-returns']){
+ const {lease}=leases.find(q=>q.id===id);
+ assert.ok(lease.scene.parent,'actual authored model mounted');
+ assert.deepEqual(rel(lease.scene.position),[-13,id==='witness-terminal'?0:.9,16].map((v,i)=>i===1?lease.scene.position.y-sundial.y:v));
+ assert.ok(Math.abs(lease.scene.position.y-sundial.y-(id==='witness-terminal'?0:.9))<1e-6);
+ assert.equal(lease.scene.scale.x,id==='witness-terminal'?1:.65);
+}
+assert.ok(lib.usage().bytes>0);leasedRoute.unload();
+assert.equal(lib.usage().bytes,0,'all actual leases released');
+assert.ok(leases.every(q=>q.lease.scene.parent===null),'all models detached on release');
+assert.equal(G.handles.length,0);
+assert.equal(zoneRoot(KHARUUN_ORBIT).children.length,baselineChildren);
+assert.equal(solid(routeDesk.pos.x+2,sundial.y+.5,routeDesk.pos.z-2,.2,.2).length,0,'new desk collider removed upon unload');
 
 const b = buildCapital('carrier');
 const patrol = { ...b, id:'patience', name:'Long Patience', faction:'kindling', pos:V3(-3000,500,-2400) };
