@@ -8,7 +8,11 @@ Merged #386 at `50bb4313`: clearer natural Act I/II relief stakes and guidance; 
 
 ## New Hope relief persistence checkpoint — 2026-12-29
 
-`feature/convergence-relief-persistence`: actual native callback negative control reproduced the missing immediate donation save. The one optional medkit/+3 mercy now saves atomically with its receipt; a recorded rescue answer resumes rather than reopening the choice. Both rescue outcomes, with/without donation and empty pack, pass Format 2 restore and stale callback tests. No new job, reward, lock, or external architecture; hosted and ordinary-browser/device verification pending. [Evidence](docs/CONVERGENCE.md#new-hope-relief-persistence--2026-12-29).
+Merged #391 at `1594220`: actual native callback negative control reproduced the missing immediate donation save. The one optional medkit/+3 mercy now saves atomically with its receipt; a recorded rescue answer resumes rather than reopening the choice. Both rescue outcomes, with/without donation and empty pack, pass Format 2 restore and stale callback tests. No new job, reward, lock, or external architecture; hosted and ordinary-browser/device verification pending. [Evidence](docs/CONVERGENCE.md#new-hope-relief-persistence--2026-12-29).
+
+## Zenith terms persistence checkpoint — 2026-12-29
+
+`feature/convergence-table-verdict`: native actual table callbacks reproduced the absent finalized-verdict receipt. Unlimited negotiation until explicit close, validated saved final terms before acknowledgment, immediate Format 2 Continue resumes actual signatories and directs pilot to Comptroller Solo; stale rounds/sessions cannot revise the decision. Four original checkpoints, reward and all endings unchanged; current hosted/browser/device acceptance pending. See [Convergence](docs/CONVERGENCE.md#zenith-finalized-terms--2026-12-29).
 
 ## Historical asset pipeline and world streaming checkpoint (superseded by release above)
 
