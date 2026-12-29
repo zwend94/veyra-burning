@@ -172,3 +172,52 @@ for(const m of ['betrothal','refuse','letters'])for(const pl of ['seat','role','
 assert.deepEqual([...endings].sort(),['joined-houses','quiet-crown','third-seat','written-balance']);
 p.unload();assert.equal(handles.filter(h=>h.label?.includes('renewal')).length,0,'court handles removed on unload');
 console.log('Habes court: part two opens after the first campaign, eight steps with the orbit order, four endings, one payout, save cleaning and clearance pass');
+
+// Start a fresh independent local campaign with no seeded outcome. Earn all
+// earlier decisions through the real registered handles, applying real disk
+// checkpoints and native update calls after each conversation. The orbit
+// observation is a declared staged native arrival, not a browser flight.
+{
+ Object.assign(G,{zone:HZONE,mode:'foot',flags:{},credits:100,veh:null,places:p.regions(),vehicles:[],ents:[]});
+ G.player.pos.set(0,0,0);rpgLoad();journalLoad();p.load();
+ assert.equal(G.flags.habes.step,0);assert.equal(cleanCourt(G.flags.habesCourt).step,0);
+ const earned=(label,choice=0)=>{click(label,choice);update();reload();update();};
+ for(const label of ['Talk to Regent Mirren Ashvale','The succession register','The public witness','Talk to Regent Mirren Ashvale','Aulren maintenance account','Tessivar passenger manifest','Talk to Regent Mirren Ashvale','Talk to Archivist Sena Rell','Talk to Regent Mirren Ashvale'])earned(label);
+ assert.equal(G.flags.habes.step,7);assert.equal(G.flags.habes.choice,'audit');assert.equal(step(),1);
+ for(const [label,index] of [['Read the archive copy of the founding charter',0],['Read the observatory star almanac',0],['Talk to Steward Halric Aulren',0],['Talk to Lady Corvane Tessivar',0],['Talk to Wenna Aulren',1],['Talk to Harbour master Odile Varre',0],['Open the Ashvale family ledger',0]])earned(label,index);
+ assert.equal(step(),5);assert.equal(G.flags.habesCourt.marriage,'refuse');assert.equal(G.flags.habesCourt.pilots,'seat');
+ const nativeOrbit=orbitFor(HORBIT);G.zone=HORBIT;G.mode='fly';nativeOrbit.init();nativeOrbit.load();
+ const objective=nativeOrbit.operations.marker();assert.ok(objective);
+ G.veh={zone:HORBIT,D:{space:true},pos:objective.pos.clone(),vel:V3()};
+ nativeOrbit.update(1/60);assert.equal(step(),6);reload();nativeOrbit.unload();
+ assert.ok(G.journal.log.some(l=>/order with no signature/.test(l.text)));
+ G.zone=HZONE;G.mode='foot';G.veh=null;update();
+ const received=slots.read(1);
+ for(const [i,order,who,amount] of [[0,'publish','habes-sena',12],[1,'quiet','habes-mirren',10]]){
+  assert.ok(slots.write(1,received));reload();update();
+  const prior=value(who);
+  click('Read the archive copy of the founding charter');
+  const old=opts[i].f;G.player.pos.x+=10;unchanged(old);
+  click('Read the archive copy of the founding charter');const priorSlot=opts[i].f;
+  reload();unchanged(priorSlot);
+  click('Read the archive copy of the founding charter');const decide=opts[i].f,orderSaves=saves;
+  decide();assert.equal(saves,orderSaves+1);assert.equal(step(),7);assert.equal(G.flags.habesCourt.order,order);
+  assert.equal(value(who),prior+amount);
+  assert.equal(value(who,slots.read(1).flags),prior+amount,'the exact order consequence must be committed before save');
+  saved();unchanged(decide);reload();unchanged(decide);assert.equal(value(who),prior+amount);update();
+  click('Convene the renewal council');
+  const closeFar=opts[0].f;G.player.pos.x+=10;unchanged(closeFar);
+  click('Convene the renewal council');const oldSlot=opts[0].f;reload();unchanged(oldSlot);
+  click('Convene the renewal council');const close=opts[0].f;
+  const funds=G.credits,xp=G.rpg.xp,standing=G.rpg.standing.traders,priorMirren=value('habes-mirren'),priorSena=value('habes-sena'),
+    ending=courtEnding(G.flags.habesCourt,G.flags.habes.choice),closeSaves=saves;
+  close();assert.equal(saves,closeSaves+1);assert.equal(step(),8);assert.equal(G.credits,funds+2200);
+  assert.equal(G.rpg.xp,xp+400);assert.equal(G.rpg.standing.traders,standing+8);
+  assert.equal(value('habes-mirren'),priorMirren+(ending.id==='quiet-crown'?20:8));assert.equal(value('habes-sena'),priorSena+(ending.id==='third-seat'?20:8));
+  const record=saved();assert.equal(record.credits,funds+2200);assert.equal(record.rpgx.rpg.xp,xp+400);assert.ok(record.flags.granted['habes-renewal-council']);
+  assert.ok(record.rpgx.journal.log.some(l=>l.text.startsWith(ending.title+': ')));
+  unchanged(close);reload();unchanged(close);assert.equal(G.rpg.xp,xp+400);assert.equal(G.credits,funds+2200);assert.equal(step(),8);assert.equal(G.flags.habesCourt.order,order);
+ }
+ p.unload();assert.equal(handles.length,0);
+ console.log('Habes unseeded native campaign: real first account and Court handles, staged orbit observation, both order outcomes and final council atomically persisted through actual Format 2 slots; stale/distant/duplicate refusals.');
+}
