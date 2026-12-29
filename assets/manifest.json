@@ -5341,6 +5341,94 @@
       "status": "Generated original; deterministic profile checked; rendered/device pending"
     },
     {
+      "id": "chandra-garden-arcade-medium",
+      "path": "assets/buildings/chandra-garden-arcade-medium.glb",
+      "format": "glb",
+      "title": "Chandra garden arcade — medium detail",
+      "family": "chandra-architecture",
+      "facing": "+Z",
+      "use": "Existing native Chandra and Kharuun public civic ceramic arcade; authored curved keystoned arches, piers and glazed cornice detail, original open footprint and head clearance.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-production-batch-b.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-production-batch-b.mjs",
+      "bytes": 18996,
+      "sha256": "24da0a34204b46057c9769d5a2d11d3cc466a647618753192b3344baaaf064d5",
+      "triangles": 944,
+      "draws": 3,
+      "dimensionsM": [
+        8,
+        4.59,
+        3.95
+      ],
+      "boundsM": [
+        [
+          -4,
+          0,
+          -2.2
+        ],
+        [
+          4,
+          4.59,
+          1.75
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "chandra-garden-arcade",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original chandra-garden-arcade remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "chandra-garden-arcade-high",
+      "path": "assets/buildings/chandra-garden-arcade-high.glb",
+      "format": "glb",
+      "title": "Chandra garden arcade — high detail",
+      "family": "chandra-architecture",
+      "facing": "+Z",
+      "use": "Existing native Chandra and Kharuun public civic ceramic arcade; authored curved keystoned arches, piers and glazed cornice detail, original open footprint and head clearance.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-production-batch-b.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-production-batch-b.mjs",
+      "bytes": 47276,
+      "sha256": "e8774f6d2df4a843e32a3fcdfe8d17c87bbc68501cfa59e6ffd30774982ba08e",
+      "triangles": 2576,
+      "draws": 3,
+      "dimensionsM": [
+        8,
+        4.59,
+        3.95
+      ],
+      "boundsM": [
+        [
+          -4,
+          0,
+          -2.2
+        ],
+        [
+          4,
+          4.59,
+          1.75
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "chandra-garden-arcade",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original chandra-garden-arcade remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
       "id": "table-set-medium",
       "path": "assets/interiors/table-set-medium.glb",
       "format": "glb",
