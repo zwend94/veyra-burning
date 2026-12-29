@@ -83,7 +83,7 @@ function stela() {
 }
 
 // The wheel is its own node with a Turn clip.
-function windpump() {
+function windpump(tier=0) {
   const k=kit('kharuun-windpump','Kharuun windpump',139),{w,p}=k;
   // A square strut leaning in from the footing to the head.
   const leg=(sx,sz)=>{const ring=(x,y,z,t=.07)=>[[x-t,y,z+t],[x+t,y,z+t],[x+t,y,z-t],[x-t,y,z-t]],lo=ring(sx*1.5,0,sz*1.5),hi=ring(sx*.3,7.6,sz*.3);
@@ -103,6 +103,49 @@ function windpump() {
     q.quad(at(.3,-.06,.02),at(1.7,-.3,-.1),at(1.7,.3,.1),at(.3,.06,.02),i%3?SALT:RED,{both:true});}
   for(let i=0;i<12;i++){const a=i/12*Math.PI*2,b=(i+1)/12*Math.PI*2,at=(t,r)=>[Math.cos(t)*r,Math.sin(t)*r,0];
     q.quad(at(a,1.55),at(b,1.55),at(b,1.48),at(a,1.48),DARK,{both:true});}
+  // Authored decorative waterworks detail. The canonical lattice,
+  // trough, tail and wheel are unchanged; use existing material buckets
+  // and wheel node so the original Turn animation remains authoritative.
+  if(tier){
+    for(const y of [1.2,3.6,6.0]){
+      const r=1.5-y/7.6*1.2;
+      for(const a of [-1,1]){
+        p.box(-r,r,y,y+.085,a*r-.045,a*r+.045,DARK,{bucket:METAL});
+        p.box(a*r-.045,a*r+.045,y,y+.085,-r,r,DARK,{bucket:METAL});
+      }
+      for(const x of [-r,r])for(const z of [-r,r])
+        p.box(x-.105,x+.105,y-.09,y+.17,z-.105,z+.105,PLATE,{bucket:METAL,bevel:.025});
+    }
+    // Sculpted rim and junction trim stays inside the trough envelope.
+    for(const z of [-.44,.44])p.box(.62,2.28,.53,.6,z-.045,z+.045,DARK,{bucket:METAL});
+    for(const z of [-.38,.38])p.box(-.38,.38,7.72,7.84,z-.07,z+.07,PLATE,{bucket:METAL});
+    q.prism('z',q.ngon(0,0,.225,12),.115,.16,RED);
+    for(let i=0;i<12;i++){
+      const a=i/12*Math.PI*2,c=Math.cos(a),s=Math.sin(a),at=(r,o,z)=>[c*r-s*o,s*r+c*o,z];
+      q.quad(at(.42,-.033,.035),at(1.45,-.045,.035),at(1.45,.045,.035),at(.42,.033,.035),PLATE,{both:true});
+    }
+  }
+  if(tier===2){
+    // Weathered visual relief and inset diagonal lattice panels; nothing
+    // extends the surveyed collision or changes the rotational clip.
+    for(const x of [-.35,.35])for(const z of [-.35,.35])
+      p.box(x-.065,x+.065,7.65,8.03,z-.065,z+.065,DARK,{bucket:METAL});
+    for(const y0 of [1.28,3.68,6.08]){
+      const y1=y0+1.14,r0=1.5-y0/7.6*1.2,r1=1.5-y1/7.6*1.2;
+      for(const d of [-1,1]){
+        p.quad([-r0,y0,d*r0],[ -r0+.075,y0,d*r0],[r1,y1,d*r1],[r1-.075,y1,d*r1],PLATE,{both:true,bucket:METAL});
+        p.quad([d*r0,y0,-r0],[d*r0,y0,-r0+.075],[d*r1,y1,r1],[d*r1,y1,r1-.075],PLATE,{both:true,bucket:METAL});
+      }
+    }
+    for(const x of [.74,1.09,1.44,1.79,2.14])for(const z of [-.47,.47])
+      p.box(x-.045,x+.045,.26,.45,z-.025,z+.025,DARK,{bucket:METAL});
+    for(let i=0;i<12;i++){
+      const a=i/12*Math.PI*2,c=Math.cos(a),s=Math.sin(a),at=(r,o,z)=>[c*r-s*o,s*r+c*o,z];
+      q.quad(at(.47,-.05,.055),at(.64,-.07,.055),at(.64,.07,.055),at(.47,.05,.055),RED,{both:true});
+      q.prism('z',q.ngon(c*1.46,s*1.46,.05,6),.04,.075,DARK);
+    }
+    q.prism('z',q.ngon(0,0,.15,16),.16,.22,PLATE);
+  }
   w.m.clips.push({name:'Turn',times:[0,1,2,3,4],tracks:[[hub,'rotation',[0,1,2,3,4].map(i=>[0,0,-i*Math.PI/2])]]});
   return k.w;
 }
@@ -165,6 +208,7 @@ out('environments/ruin-wall.glb',ruinWall());
 out('environments/ruin-column.glb',column());
 out('environments/ruin-stela.glb',stela());
 out('props/kharuun-windpump.glb',windpump());
+for(const [tier,label] of [[1,'medium'],[2,'high']])out('props/kharuun-windpump-'+label+'.glb',windpump(tier));
 out('props/kharuun-cistern.glb',cistern());
 out('environments/redscar-spire.glb',spire());
 out('environments/glass-outcrop.glb',glassOutcrop());

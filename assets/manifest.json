@@ -5341,6 +5341,118 @@
       "status": "Generated original; deterministic profile checked; rendered/device pending"
     },
     {
+      "id": "kharuun-windpump-medium",
+      "path": "assets/props/kharuun-windpump-medium.glb",
+      "format": "glb",
+      "title": "Kharuun windpump — medium detail",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Existing animated Ashwater waterworks; near-field original industrial strut, trough and decorative wheel details, same Turn clip and canonical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kharuun-assets.mjs",
+      "bytes": 43532,
+      "sha256": "1117d52f9fc5a344106a7231b672c3a9f092a02acedc4e91fdc9e47dfb3b2cbf",
+      "triangles": 1220,
+      "draws": 3,
+      "dimensionsM": [
+        4.15,
+        9.6,
+        5.05
+      ],
+      "boundsM": [
+        [
+          -1.75,
+          0,
+          -3.3
+        ],
+        [
+          2.4,
+          9.6,
+          1.75
+        ]
+      ],
+      "animations": [
+        "Turn"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.75,
+          0,
+          -3.3
+        ],
+        "max": [
+          2.4,
+          9.6,
+          1.75
+        ]
+      },
+      "variantOf": "kharuun-windpump",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original kharuun-windpump remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "kharuun-windpump-high",
+      "path": "assets/props/kharuun-windpump-high.glb",
+      "format": "glb",
+      "title": "Kharuun windpump — high detail",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Existing animated Ashwater waterworks; near-field original industrial strut, trough and decorative wheel details, same Turn clip and canonical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kharuun-assets.mjs",
+      "bytes": 64560,
+      "sha256": "891fcf9883956fff0865747b5e59d93cc02cc13942905a90186e4329fb1a5640",
+      "triangles": 1784,
+      "draws": 3,
+      "dimensionsM": [
+        4.15,
+        9.6,
+        5.05
+      ],
+      "boundsM": [
+        [
+          -1.75,
+          0,
+          -3.3
+        ],
+        [
+          2.4,
+          9.6,
+          1.75
+        ]
+      ],
+      "animations": [
+        "Turn"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.75,
+          0,
+          -3.3
+        ],
+        "max": [
+          2.4,
+          9.6,
+          1.75
+        ]
+      },
+      "variantOf": "kharuun-windpump",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original kharuun-windpump remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
       "id": "market-arcade-medium",
       "path": "assets/buildings/market-arcade-medium.glb",
       "format": "glb",
