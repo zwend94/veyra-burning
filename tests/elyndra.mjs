@@ -100,6 +100,39 @@ const {rpgLoad}=await import('../js/rpg.js');const {upgrade}=await import('../js
 G.flags={hush:false,kharuun:{step:5}};G.story=0;G.credits=2000;G.zone=ELYNDRA;G.mode='foot';G.handles=[];G.vehicles=[];G.player={alive:true,pos:V3()};rpgLoad();
 G.api={interact(h){const hh={...h,remove(){G.handles.splice(G.handles.indexOf(hh),1);}};G.handles.push(hh);return hh;},save(){saved++;},radio:noop,heal:noop,shop:id=>shop=id};
 G.places.push(...p.regions());p.load();assert.equal(G.handles.length,58);for(const label of ['Observe the eastern practice court','Observe the western chime','File a Cinder practice observation'])assert.ok(G.handles.some(h=>h.label===label));for(const label of ['Talk to Cartographer Ria Lom','Talk to Warden Tal Vesk','Talk to Surveyor Ivo Sel','Talk to Thermal Keeper Dana Myr','Record the lagoon depth'])assert.ok(G.handles.some(h=>h.label===label));const crown=G.places.find(q=>q.id==='crownwater');assert.ok(crown.people.length>0&&crown.people.length<=15&&crown.links.some(l=>l.length),'bounded live civilian walk graph');const seen=new Set([crown.nodes.findIndex(q=>q[0]===18&&q[2]===23)]),todo=[...seen];assert.ok(todo[0]>=0);for(let i=0;i<todo.length;i++)for(const j of crown.links[todo[i]])if(!seen.has(j)){seen.add(j);todo.push(j);}assert.ok([...seen].some(j=>Math.hypot(crown.nodes[j][0]-59,crown.nodes[j][2]-122)<6),'shared graph connects specimen annex');assert.ok([...seen].some(j=>Math.hypot(crown.nodes[j][0]-131,crown.nodes[j][2]-158)<6),'shared graph connects crew court');const portTown=G.places.find(q=>q.id==='shattered-coast');assert.ok(portTown.people.length>0&&portTown.people.length<=12,'working port civilian population');const quietTowns=G.places.filter(q=>q.zone===ELYNDRA&&!['crownwater','shattered-coast'].includes(q.id));assert.equal(quietTowns.length,4);for(const town of quietTowns){assert.ok(town.people.length>0&&town.people.length<=8&&town.links.some(l=>l.length),town.id+' has a small public-court crowd');for(const [i,links] of town.links.entries())for(const j of links){const a=town.nodes[i],b=town.nodes[j];assert.ok(links.length&&town.links[j].includes(i));for(let f=0;f<=1;f+=.25){const x=a[0]+(b[0]-a[0])*f,z=a[2]+(b[2]-a[2])*f;assert.ok(Math.abs(groundHeight(x,z)-a[1])<.08);assert.equal(solid(x,a[1]+1,z,1.8,.75).length,0);}}for(const q of town.people){assert.ok(Math.abs(groundHeight(q.x,q.z)-q.y)<.08);assert.ok(Math.hypot(q.x-(town.x-49),q.z-town.z)>24);}}const apply=(label,choice)=>{const h=G.handles.find(h=>h.label===label);assert.ok(h,label);G.player.pos.copy(h.pos).y+=1.1;options=[];h.f();if(choice){const c=options.find(q=>q.t===choice);assert.ok(c,`option ${choice}`);c.f();}};
+// Skyroot's actual observation chamber now contains a separate instrument
+// on each side of its existing notice. Mount through the same native surface
+// placement resolver and walk the actual original route into the chamber.
+{
+ const {readFile:fixtureRead}=await import('node:fs/promises'),{COASTAL_PROPS:workProps}=await import('../js/elyndra.js'),{createAssetLibrary,acquireRegional}=await import('../js/asset-library.js'),{ELYNDRA_SURFACE_VARIANTS}=await import('../js/regional-asset-variants.js'),{placeAssets}=await import('../js/asset-places.js');
+ const lib=createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async u=>{const f=await fixtureRead(new URL(u.pathname.slice(1),new URL('../',import.meta.url)));return{ok:true,json:async()=>JSON.parse(f.toString()),arrayBuffer:async()=>f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength)};}});
+ const rows=workProps.filter(q=>q.id==='command-console'&&q.y===90);
+ assert.deepEqual(rows.map(q=>[...q.at,q.turn,q.range]),[[36,-1026,1,24],[48,-1026,3,24]]);
+ for(const row of rows){
+  assert.equal(groundHeight(...row.at),90);
+  assert.equal(solid(row.at[0],91,row.at[1],.36,.75).length,0,'original console site is collision-clear');
+ }
+ const parent=new THREE.Group(),regional=acquireRegional(ELYNDRA_SURFACE_VARIANTS,lib.get,{listing:lib.listing});
+ const actual=placeAssets({parent,zone:ELYNDRA,rows,ground:groundHeight,manifest:lib.listing,acquire:async id=>{const lease=await regional(id);assert.equal(lease.variant.id,ELYNDRA_SURFACE_VARIANTS[id]);lease.scene.userData.testVariant=lease.variant.id;return lease;}});
+ actual.update(0,V3(42,91.7,-1027));assert.equal(await actual.ready,2);
+ const models=actual.group.children;assert.equal(models.length,2);assert.ok(models.every(m=>m.visible&&m.userData.placementId==='command-console'&&m.userData.testVariant===ELYNDRA_SURFACE_VARIANTS['command-console']));
+ const meshes=models.map(m=>{const out=[];m.traverse(o=>{if(o.isMesh)out.push(o);});return out;});
+ let tris=0,draws=0;for(const list of meshes)for(const m of list){draws++;tris+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;}
+ assert.equal(draws,6);assert.equal(tris,2008);assert.equal(meshes[0].length,meshes[1].length);
+ for(let i=0;i<meshes[0].length;i++)assert.equal(meshes[0][i].geometry,meshes[1][i].geometry,'both consoles lease one source geometry');
+ assert.equal(lib.usage().bytes,40172);assert.equal(lib.usage().triangles,1004);
+ for(const row of rows)assert.ok(solid(row.at[0],90.5,row.at[1],.2,.5).length>0,'actual console collision');
+ assert.equal(solid(42,91,-1027,.32,.75).length,0,'original central notice aisle remains clear');
+ const walker={p:V3(42,90,-1009),v:V3(),w:.32,h:1.75,ground:true};
+ for(const [x,z] of [[42,-1017],[42,-1022],[42,-1027],[38,-1027],[42,-1027],[46,-1027],[42,-1027]])stroll(walker,x,z);
+ const notice=G.handles.find(h=>h.label==='Read the highland instrument notice');assert.ok(notice);
+ G.player.pos.copy(walker.p);assert.ok(G.player.pos.distanceTo(notice.pos)<.4);
+ notice.f();assert.match(dialogueText,/upper basin records.*lower basin keeps a separate account/);
+ actual.update(0,V3(2500,500,2500));assert.equal(actual.mounted,0);assert.equal(lib.usage().bytes,0);assert.equal(lib.usage().triangles,0);
+ for(const row of rows)assert.equal(solid(row.at[0],91,row.at[1],.36,.75).length,0,'console footprint released');
+ actual.dispose();assert.equal(parent.children.length,0);
+ console.log('Skyroot actual paired console fixtures: walked original notice and both alcoves, 2008 triangles / 6 draws / 40172 shared source bytes, complete eviction');
+}
 apply('Talk to '+REGIONS[0].person,'Accept the open charter');assert.equal(G.flags.elyndra.step,1);assert.ok(G.flags.elyndra.ground['tide-runner']);
 for(const r of REGIONS.slice(1))apply(r.task,'Enter the observation');assert.equal(G.flags.elyndra.step,6);
 // Optional cross-world precedent never replaces the local decision, exposes

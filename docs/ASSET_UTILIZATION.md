@@ -81,7 +81,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `kharuun-scrub` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `horizon-bridge` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
 | `bridge-dressing` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
-| `command-console` | Mounted | chandra-data.js (source consumer; rendered verification outstanding) |
+| `command-console` | Mounted | Existing civic and scientific sites; Elyndra Skyroot public observation chamber uses two independent, inward-facing reading consoles in clear side alcoves at (36,-1026) and (48,-1026). Existing notice/central aisle preserved, native marine finish and one shared leased geometry source. |
 | `station-helm` | Partial | Main source: js/zenith-commercial.js; verify actual mount on combined tree. |
 | `station-twin` | Partial | Main source: js/zenith-commercial.js; verify actual mount on combined tree. |
 | `station-compact` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
