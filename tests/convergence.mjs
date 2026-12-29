@@ -142,3 +142,57 @@ console.log('ok convergence: leads new players only, locks nothing, and every de
   }
   console.log('ok convergence: all five Act I choices survive Format 2 response checkpoints, preserving choice, relationships and stale-callback safety');
 }
+
+// Ashwater's existing aid choice must not change after the decision was saved,
+// even when the player closes the follow-up conversation and resumes the slot.
+{
+  const { G, V3 } = await imp('core.js'), { createConvergence } = await imp('convergence.js');
+  const { value } = await imp('relations.js'), { createSaves } = await imp('saves.js');
+  for (const [i, expected] of [[0,[30,12]],[1,[-10,30]]]) {
+    const disk = new Map(), ls = { getItem: k => disk.get(k) ?? null, setItem: (k,v) => disk.set(k,v) };
+    let slots = createSaves({ls, ships:{kestrel:1}}), writes = 0, pending, interact;
+    const list = T.KHARUUN.choice[2], job = {kind:'cv_kharuun',seed:7,i:5};
+    G.flags = { convergence: { v:1, done:['cv_arrivals'], picks:{route:'joint'} } };
+    G.story = 1; G.zone = 'kharuun'; G.mode = 'foot'; G.player = {alive:true,pos:V3()}; G.credits = 250;
+    G.api = { save: () => { writes++; assert.ok(slots.write(1,stow({v:2,story:1,flags:G.flags,credits:G.credits,job}))); } };
+    const advance = () => (pending.advance || pending.opts[0].f)();
+    const enter = () => {
+      const H = { step:(text,o)=>({text,...o,d:{},done:false}), kill:()=>({}),
+        converse:(pages,on)=>{pending={text:pages[0][1],advance:on};},
+        choose:(who,sub,text,opts)=>{pending={sub,text,opts};}, later:f=>()=>f?.(),
+        uiOpen:()=>false, npcMark:()=>({pos:V3(3,0,3)}), off:(p,x,y,z)=>V3().copy(p).add(V3(x,y,z)) };
+      const campaign = createConvergence(H), stages = campaign.jobs.cv_kharuun().steps(), s = stages[5];
+      assert.equal(stages.length,6,'existing save checkpoint count');
+      assert.equal(campaign.jobs.cv_kharuun().reward,500);
+      assert.equal(campaign.jobs.cv_kharuun().xp,180);
+      s.start(s); s.tick(s,{mount(){},interact:h=>{interact=h;return {remove(){}};}},0);
+      G.player.pos.copy(interact.pos);
+      assert.equal(interact.label,'Talk to Warden Hadda Roun'); interact.f();
+      for(let n=0;pending.sub!=='Your answer stays with this campaign' && pending.text!==list[i][3][0][1] && n<20;n++) advance();
+      return s;
+    };
+    const first=enter();
+    assert.equal(pending.sub,'Your answer stays with this campaign');
+    const stale = pending.opts[1-i].f;
+    pending.opts[i].f();
+    assert.equal(pending.text,list[i][3][0][1]);
+    assert.deepEqual([value('cv-jorren'),value('cv-hadda')],expected);
+    assert.equal(writes,1); assert.ok(!first.done);
+    const oldResponse=pending.advance||pending.opts[0].f;
+    slots=createSaves({ls,ships:{kestrel:1}});
+    const record=slots.read(1); assert.equal(record.v,2); assert.equal(record.job.i,5);
+    G.flags=record.flags;
+    const resumed=enter();
+    assert.equal(pending.text,list[i][3][0][1],'already committed aid choice must resume its outcome');
+    const shown=pending;
+    stale(); oldResponse(); assert.equal(pending,shown);
+    assert.ok(!first.done && !resumed.done);
+    for(let n=0;!resumed.done&&n<20;n++) advance();
+    assert.ok(resumed.done,'read the outcome and Warden’s next destination guidance');
+    assert.equal(C.readConvergence(G.flags).picks.kharuun,list[i][0]);
+    assert.deepEqual([value('cv-jorren'),value('cv-hadda')],expected);
+    assert.deepEqual(C.readConvergence(G.flags).done,['cv_arrivals']);
+    assert.equal(G.credits,250); assert.equal(writes,1);
+  }
+  console.log('ok convergence: both Ashwater aid choices survive immediate Format 2 restore, with stale callbacks and original rewards unchanged');
+}

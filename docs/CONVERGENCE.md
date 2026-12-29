@@ -68,6 +68,10 @@ Owner decision 2026-12-28: the Convergence is the intended first campaign, with 
 - **Dialogue (rewritten 28 December 2026).** All words are in `js/convergence-script.js`; its header says how each main character thinks and talks. A page is `[speaker, line, reply, when]`. `reply` is one button, or a list of `[player's words, that speaker's answer, closing button]`, which rejoins the same path, so it never changes a decision, a reward or a step. `when` shows a line only in a playthrough where it is true, using values the save already holds (`fits` in `js/convergence-state.js`); nothing new is saved. `tests/convergence.mjs` checks that every condition is valid and reachable, that nobody mentions an answer before it is given, and that no two replies share an answer. Keep decision wording in step with `tests/convergence.cjs`.
 - **Maelin Tor (a Jedi) and Caldreth (a Sith)** are optional travellers at the table, by owner decision; the limits are in `CONTRACT.md` and `docs/lore/CANON.md`. Emptying `TABLE.visitors` removes them and nothing else.
 
+## Refugee-aid opening and Ashwater checkpoint
+
+The existing first two chapters now state the refugee evacuation, missing passengers, evidence route, and Ashwater family's water needs in the dialogue and objectives. The original ship, characters, chapter IDs, route choices, five endings, rewards, freely accessible local campaigns and established Hush boundaries remain unchanged. The two Ashwater choices still affect the same contact relationships and later signatories. Once the aid decision has been recorded and saved, continuing reads its original response instead of replacing the saved allocation: this extends the existing Act I response-checkpoint guard to `kharuun` without changing the Format-2 contract or number of mission steps.
+
 ## Status and evidence
 
 2026-12-28, software rendering, this branch. "Input" means keys, mouse or thumbs, the map's own buttons and visible dialogue buttons only.
