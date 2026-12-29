@@ -1,3 +1,10 @@
+## Owned corvette crew bunk — 2026-12-29
+
+New `js/capital-rest.js` (loaded on demand), a `briefCapitalBunk` spot in the three owned-corvette interiors (`js/capitals.js`) and a "Rest in your bunk" handle in `js/capital-facility.js`. Resting aboard a berthed corvette restores health, focus and pulse charges and saves, like a safehouse bed, with no cost and no time-of-day change; refused during a patrol search (`G.heat >= 1`), while flying or in a crossing. No new save state. The spot starts with `brief`, so it spawns no NPC; a straight walk from the axial corridor to it is clear in all three hulls (checked against collision boxes).
+- `node tests/capital-fleet.mjs`: bunk handle at its spot, deck/collision checks extended to the new spot, restore + single save, refusals (heat, flight); handle count 2→3 updated at five assertions.
+- `node tests/capital-fleet.cjs` (browser, local software render): 30 checks pass including a new ordinary-input walk to the bunk, prompt text and health restore; `node tests/capital-corvettes.cjs` 51 checks pass.
+- Not verified: physical device, hosted CI.
+
 ## Standing orbital dispatch run — 2026-12-29
 
 Source change in `js/orbital-activities.js`, `js/orbital-ledger.js`, `js/saves.js`: once an orbit's manifest contract is settled, its desk offers one repeat standing run per UTC day at 40% of the original credits/XP and +1 standing (no module), at a day-rotated canister point clear of the story site. Applies to every orbit built by `createOrbitalOperations`. State: optional `G.flags.orbitalRuns[zone][id]` (day last begun, cleaned by `cleanOrbitalRuns` on load) plus a `<id>-run` stage in the existing `orbitalOps`; legacy saves are unaffected.
