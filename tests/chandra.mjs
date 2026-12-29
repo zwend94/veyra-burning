@@ -19,7 +19,7 @@ const {ui}=await import('../js/ui.js');
 const {merchant}=await import('../js/merchants.js');
 const {createSaves}=await import('../js/saves.js');
 const {rpgLoad,rpgSave}=await import('../js/rpg.js');
-const {CERAMIC_PROP_ROWS,NORTH_PROP_ROWS,WILD_PROP_ROWS}=await import('../js/chandra.js');
+const {CERAMIC_PROP_ROWS,NORTH_PROP_ROWS,WILD_PROP_ROWS,CULTURAL_PROP_ROWS}=await import('../js/chandra.js');
 const {CHANDRA_SURFACE_VARIANTS}=await import('../js/regional-asset-variants.js');
 const {acquireRegional,assetVariant,assetManifest}=await import('../js/asset-library.js');
 const {ASSET_QUALITY}=await import('../js/asset-quality.js');
@@ -242,7 +242,62 @@ for(const road of REGIONAL_ROADS){
 }
 for(const q of REMOTE){assert.ok(savedPlace(G.places,q.id,ZONE));body.p.set(q.x,0,q.z+8);walk(...q.hall);}
 body.p.set(-376,0,231);walk(-376,210);assert.ok(p.chart().places.some(q=>q.id==='chandra-field-commons'));body.p.set(-330,0,185);walk(...SITES.academyGarden);walk(...SITES.academy);walk(...SITES.academyArchive);
-body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);body.p.set(372,0,-191);walk(...SITES.lakecrestMarket);assert.ok(p.chart().places.some(q=>q.id==='chandra-lakecrest-market'));
+body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);
+// The real Lakecrest loan pavilion now mounts two shared study charts and
+// two public discussion tables. Verify actual native viewer circulation and
+// both existing loan decisions, not a second simulated venue.
+{
+ const oldQuality=G.quality,oldFlags=G.flags,oldCredits=G.credits,oldRpg=rpgSave();
+ G.quality=2;
+ p.campaign.update(.02,V3(325,0,-248));
+ const hallRoots=()=>marketGroup.children.filter(o=>CULTURAL_PROP_ROWS.some(q=>o.userData.placementId===q.id&&o.position.x===q.at[0]&&o.position.z===q.at[1]));
+ for(let i=0;i<200&&hallRoots().length<4;i++)await new Promise(r=>setTimeout(r,15));
+ const mounted=hallRoots();assert.equal(mounted.length,4);
+ const profiles=await assetManifest(),groups=new Map(),allGeos=new Set(),tableGeos=new Set(),owned=new Set();
+ let draws=0,tris=0;
+ for(const row of CULTURAL_PROP_ROWS){
+   const g=mounted.find(o=>o.position.x===row.at[0]&&o.position.z===row.at[1]);assert.ok(g);
+   const id=row.id==='table-set'?ASSET_QUALITY['table-set'].high:row.id;
+   assert.equal(g.userData.assetVariantId,id);
+   const profile=profiles.find(a=>a.id===id);assert.ok(profile);
+   groups.set(id,profile.bytes);
+   const geos=[];g.traverse(m=>{if(m.isMesh){draws++;tris+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3;geos.push(m.geometry);allGeos.add(m.geometry);}});
+   assert.equal(geos.length,profile.draws);
+   if(row.id==='table-set'){for(const geom of geos)tableGeos.add(geom);for(const m of await verifyStyledNative('table-set',g))owned.add(m);}
+   assert.ok(solid(row.at[0],.5,row.at[1],.35,.5).length,'actual furnishings have low collision');
+ }
+ assert.equal(draws,12);assert.equal(tris,4870);
+ assert.equal([...groups.values()].reduce((a,b)=>a+b,0),57284);
+ assert.equal(allGeos.size,6,'two shared source families, not duplicate geometry buffers');
+ for(const z of [-255,-254,-253,-252,-251,-250,-249,-248,-247,-246,-245,-244,-243,-242]){
+   for(const x of [322.5,324,325,326,327.5])assert.equal(solid(x,.8,z,.35,.7).length,0,'five metre central public aisle '+x+','+z);
+ }
+ // Start outside pavilion, ordinary foot route to central host and around
+ // viewers on both sides without intersecting exhibits or discussion tables.
+ body.p.set(307,height(307,-225),-225);
+ for(const q of [[307,-248],[325,-248],[325,-253],[325,-248],[325,-247],[318,-247],[315.5,-247],[318,-247],[325,-247],[332,-247],[334.5,-247],[332,-247],[325,-247],[325,-242],[325,-248]])walk(...q);
+ for(const [choice,label] of [['shared','Recommend a shared exhibition'],['rotate','Recommend rotating local loans']]){
+   G.flags={unrelated:{safe:true}};G.credits=1000;rpgLoad({});
+   for(const [site,action] of [['assembly','accept'],['ministry','inspect'],['archive','verify'],['university','publish'],['embassy','listen'],['garden','compare'],['assembly','review'],['civic','witness'],['assembly','ratify']])assert.ok(advance(G.flags,site,action));
+   press('Talk to Delegate Sallin Tor','lakecrest');choose('Hear the exhibition dispute');
+   player=body.p.clone();assert.ok(player.distanceTo(V3(325,0,-248))<.2);
+   const h=[...handles].find(o=>o.label==='Visit Lakecrest cultural hall');assert.ok(h&&player.distanceTo(h.pos)<h.r);
+   h.f();choose('Inspect the loan terms');
+   press('Talk to Envoy Pel Orrun','embassy');choose('Ask the envoy for reciprocal terms');
+   press('Talk to Delegate Sallin Tor','lakecrest');const done=dialog.opts.find(o=>o.t===label).f;done();done();
+   assert.equal(G.credits,1320);assert.equal(G.flags.chandra.immersion.culture.choice,choice);assert.equal(G.flags.chandra.step,9);
+   assert.ok(disk.write(3,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));assert.equal(disk.read(3).flags.chandra.immersion.culture.choice,choice);
+ }
+ G.flags=oldFlags;G.credits=oldCredits;rpgLoad(oldRpg);G.quality=oldQuality;
+ let disposed=0,geometryDisposed=0;for(const m of owned)m.addEventListener('dispose',()=>disposed++);for(const g of tableGeos)g.addEventListener('dispose',()=>geometryDisposed++);
+ // Two chart/table model leases share original buffers. Their geometry
+ // remains valid until the last lease leaves this zone/range.
+ p.campaign.update(.02,V3(1600,0,1600));
+ assert.equal(hallRoots().length,0);assert.ok(mounted.every(o=>o.parent===null));assert.equal(disposed,owned.size);assert.equal(geometryDisposed,tableGeos.size,'last nearby High table lease releases its three shared geometries');
+ for(const row of CULTURAL_PROP_ROWS)assert.equal(solid(row.at[0],.5,row.at[1],.35,.5).length,0,'evicted furniture collision');
+ console.log('Lakecrest actual four furnishings/12 draws/4870 High triangles/57284 shared bytes, visitor movement and both persisted loan decisions pass');
+}
+body.p.set(372,0,-191);walk(...SITES.lakecrestMarket);assert.ok(p.chart().places.some(q=>q.id==='chandra-lakecrest-market'));
 // Native western approach sampled by the same physical collision provider.
  body.p.set(-336,height(-336,255),255);for(const q of [[-336,245],[-319,245],[-310,223],[-310,205],[-309,171],[-320,160],[-330,160]])walk(...q);for(const q of WILD_ROAD.slice(1))walk(...q);
  walk(-445,-265);walk(-445,-248);walk(-440,-231);walk(-421,-190);walk(-415,-166);walk(-432,-174);walk(-415,-166);walk(-410,-158);walk(-410,-142);

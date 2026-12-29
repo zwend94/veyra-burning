@@ -47,6 +47,15 @@ export const CERAMIC_PROP_ROWS=[
  {id:'table-set',at:[58.8,44],range:28,solid:false},
  {id:'market-arcade',at:[52,24.8],range:28,solid:false}
 ];
+// Lakecrest's existing public loan exhibition has a real chart gallery
+// and visitor study tables. Four nearby leases leave the central host/aisle
+// and original pavilion untouched; the activity still owns its own state.
+export const CULTURAL_PROP_ROWS=[
+ {id:'holo-table',at:[318,-250],range:32},
+ {id:'holo-table',at:[332,-250],range:32},
+ {id:'table-set',at:[318,-244],range:32,boxes:[[-1.192,0,-.662,1.112,1,1.172]]},
+ {id:'table-set',at:[332,-244],range:32,boxes:[[-1.192,0,-.662,1.112,1,1.172]]}
+];
 export const NORTH_PROP_ROWS=[
  {id:'ruin-stela',at:[-560,-611],range:58},
  {id:'listener-chime',at:[-170,-773],range:45},
@@ -87,7 +96,7 @@ function syncCivicAssets(cam){
 function load(){
   if(scene)return;scene=buildChandraScene();root.add(scene.group);
   removeBoxes=addProvider(ZONE,(x,z,r,out)=>{for(const b of scene.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);seven?.provide(x,z,r,out);});
-  removeFloor=setFloor(ZONE,height);wildProps=placeAssets({parent:root,zone:ZONE,rows:[...WILD_PROP_ROWS,...CERAMIC_PROP_ROWS,...NORTH_PROP_ROWS],ground:height,acquire:acquireSurface});campaign=createChandraCampaign({claimCarriage:()=>{claim();mountCarriage();}});northern=createNorthernActivities(root);seven=createSevenbridge(root);mountCarriage();
+  removeFloor=setFloor(ZONE,height);wildProps=placeAssets({parent:root,zone:ZONE,rows:[...WILD_PROP_ROWS,...CERAMIC_PROP_ROWS,...NORTH_PROP_ROWS,...CULTURAL_PROP_ROWS],ground:height,acquire:acquireSurface});campaign=createChandraCampaign({claimCarriage:()=>{claim();mountCarriage();}});northern=createNorthernActivities(root);seven=createSevenbridge(root);mountCarriage();
   const t=++token;
   // Approved modular models supplement the physical furnishing geometry; they
   // are visual only, mounted behind established collision volumes. A failure
