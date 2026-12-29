@@ -61,8 +61,9 @@ export function stepMastery(n, amount = 1) {
 // Data-driven blade colors. `color` is the saturated glow; the core is always
 // rendered bright white. Reference hex values are visual starting points, not
 // canon. Colors are independent of frame and tier. `src` says how one is earned:
-// start, bench (a craft recipe at `at` with `cost`), tone (Tollo's lesson) or
-// mastery (reward). The violet NPC Silencer look stays distinct by its dark rig.
+// start, bench (a craft recipe at `at` with `cost`), tone (Tollo's lesson),
+// mastery (reward) or reserved (Silencer-associated violet: no ordinary source;
+// a future lore-appropriate grant uses grantBladeColor, and an owned one stays valid).
 export const OPENING = Object.freeze({ player: 0x39ff14, malek: 0xff2020 });
 export const BLADE_COLORS = Object.freeze([
   ['amber', 'Foundry amber', 0xffb347, 'tone', {}],
@@ -70,7 +71,7 @@ export const BLADE_COLORS = Object.freeze([
   ['emerald', 'Emerald', OPENING.player, 'start', {}],
   ['crimson', 'Crimson', OPENING.malek, 'bench', { at: 'quill', cost: 600, level: 5 }],
   ['azure', 'Azure', 0x2f8cff, 'bench', { at: 'odessa', cost: 450, level: 3 }],
-  ['violet', 'Violet', 0xb44cff, 'bench', { at: 'grist', cost: 900, level: 8, hush: true }],
+  ['violet', 'Violet', 0xb44cff, 'reserved', {}],
   ['silver', 'Silver', 0xdfe6ff, 'bench', { at: 'quill', cost: 700, level: 7 }],
   ['viridian', 'Viridian', 0x00b894, 'mastery', {}],
 ].map(([id, name, color, src, o], i) => Object.freeze({ id, name, color, src, i, level: 1, ...o })));

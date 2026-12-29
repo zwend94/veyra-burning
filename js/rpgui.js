@@ -294,7 +294,7 @@ function stillbladeWorkshop(body, redraw) {
   $('small', '', panel, 'Hue is cosmetic and independent of frame tier. Locked hues: see the tooltip for where to earn or buy them.');
 }
 const hueSource = c => c.src === 'bench' ? `Bench: ${c.at} tunes it for ${c.cost} cr, level ${c.level}${c.hush ? ', after hearing the Hush' : ''}`
-  : c.src === 'mastery' ? 'Reward: reach mastery rank 3 with any frame' : "Tollo's first-ribbon lesson";
+  : c.src === 'reserved' ? 'Associated with the Silencers. No ordinary source yet' : c.src === 'mastery' ? 'Reward: reach mastery rank 3 with any frame' : "Tollo's first-ribbon lesson";
 
 const canLocate=()=>!G.prologueActive&&G.player?.alive===true&&typeof G.api?.openMap==='function';
 function localCodexWaypoint(id,rows=codexMapRows(G.zone,G.places)){

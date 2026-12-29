@@ -140,6 +140,12 @@ The Undercroft (`deeps.js`, `deepslife.js`) is an `under` place with no pad (`ho
 
 **Rendering.** Passes run scene, `post.js` (contact shading, wet reflections, haze, sun shafts, grade; reads scene depth), bloom, output. The composer's two targets need separate depth textures. `weather.js` drives `env.rain` and `env.wet`; set `env.force` to fix the weather. Clock: `env.t` 0 noon, .25 dusk, .5 midnight, .75 dawn. Quality 0 skips the bloom composer, and the frame loop lowers resolution and then quality when frames are slow. Per-instance values used in shader hashes must be `flat varying` (see `vS` in `city.js`); interpolated ones show up as static on the windows.
 
+### Workshop service (`js/workshop.js`)
+
+Shared, import-free customization rules: `defineCatalog(id, rows, {free})`, `normalize(catalog, savedTable)`, `fits(def, {slot, tags})`, `quote` (pure), `purchase` (validates everything, then charges and grants once), `grant` (idempotent reward), `select`. Equipment ownership stays in the inventory; an option's ownership is a `{owned, selected}` table in `G.flags` (list it in `TABLES` in `saves.js`). Stillblade hues are the first consumer (`HUES` in `rpg.js`).
+
+To add a category (armor dye, firearm finish, vehicle livery), do only this: (1) put the catalog rows with the content module, each `{id, name, fits:{slot,tags}, req:{level,flag}, cost:{credits,mats}, ...visual data}`; stable ids, never renumbered; (2) in `rpg.js` or the owning module build `defineCatalog` once and keep the table at `G.flags.<name>`, repaired by `normalize` on every read, as `bladeState` does; (3) sell it through a recipe with `gives.<kind>` and route `craft` through `purchase` (see `tone_*`), grant rewards with `grant`; (4) show owned options with `select` in the Gear tab and read the selection in the renderer (armor: `equipment-appearance.js`; vehicle: the ship builder), never inside the service; (5) add the second-category pattern from `tests/workshop.mjs` for the new catalog. Do not add per-category logic to `workshop.js`.
+
 ## Publishing
 
 **Pushing to `main` requests the only production deployment**; deliberate staging/preview branches follow the [bounded deployment policy](CI_CD.md#bounded-vercel-pro-preview-policy-owner-27-dec-2050-cst). Production: https://veyra-burning.vercel.app (static, no build). Run the applicable policy checks and verify the READY alias and Git SHA independently; quotas can leave production behind main. `.vercelignore` keeps the tests and Markdown files off it.

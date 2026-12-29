@@ -288,6 +288,16 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await p.sim(.3);
     assert.equal(await p.evaluate(()=>VB.P.weapon===3&&VB.P.bladeK>.8),true,'Malek’s challenge draws the borrowed blade');
     await shot('malek-duel');
+    const hues=await p.evaluate(()=>{
+      const sum=b=>{const t=[0,0,0];b?.traverse(m=>{const c=m.geometry?.attributes?.color;if(!c||!m.visible)return;for(let i=0;i<c.count;i++)for(let k=0;k<3;k++)t[k]+=c.array[i*3+k];});return t.map(v=>+v.toFixed(1));};
+      const malek=VB.G.ents.find(e=>e.act1Role==='memoryMalek');
+      return {player:sum(VB.P.rig.userData.j.blade),malek:sum(malek.group.userData.j.blade),key:VB.P.rig.userData.bladeAppearance};
+    });
+    console.log('duel blade color sums',JSON.stringify(hues));
+    assert.ok(hues.player[1]>hues.player[0]*2&&hues.player[1]>hues.player[2]*2,'the player duel blade reads emerald');
+    assert.ok(hues.malek[0]>hues.malek[1]*2.5&&hues.malek[0]>hues.malek[2]*2.5,'Malek duel blade reads crimson');
+    await p.evaluate(()=>{const {P,cam}=VB,V=P.pos.constructor,e=VB.G.ents.find(e=>e.act1Role==='memoryMalek'),mid=P.pos.clone().add(e.pos).multiplyScalar(.5),d=P.pos.clone().sub(e.pos).setY(0).normalize(),side=new V(-d.z,0,d.x);cam.position.copy(mid).addScaledVector(side,3.6).add(new V(0,1.5,0));cam.lookAt(mid.x,mid.y+1.3,mid.z);cam.updateMatrixWorld();});
+    await shot('malek-duel-blades');
     const duel=await runUntil('duel',['duel'],50);
     assert.equal(duel.stage,'listen',JSON.stringify(duel));
     assert.equal(await p.evaluate(async()=>{const {memoryKit}=await import('/js/prologue-state.js');return VB.P.alive&&VB.P.hp<=VB.P.maxHp*.42&&VB.P.weapon===0&&VB.P.focus===0&&!memoryKit(VB.G)&&!VB.ui.isOpen();}),true,'historical defeat, not death/retry, disarms Ivo and loses his borrowed kit');

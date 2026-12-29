@@ -42,6 +42,15 @@ check('hostile or stale saved tables are repaired', () => {
   }
 });
 
+{
+  const fs = await import('node:fs'), src = fs.readFileSync(new URL('../js/workshop.js', import.meta.url), 'utf8');
+  check('js/workshop.js has no import statements (no rendering, campaign or category dependency)', () => assert.ok(!/^\s*import\b|\bimport\s*\(|require\(/m.test(src)));
+  check('an option needing materials is refused, not half-charged, when the wallet has no cargo table', () => {
+    const st = W.normalize(DYE, null), wallet = { credits: 500 };
+    assert.equal(W.purchase(DYE, st, 'ochre', { wallet, target: { slot: 'coat' }, ctx: { level: 9 } }).ok, false); assert.deepEqual(wallet, { credits: 500 }); assert.deepEqual(st.owned, ['plain']);
+  });
+}
+
 // ---- Stillblade as the first consumer
 const fresh = (flags = {}, xp = 0) => { G.flags = { blade: 1, ...flags }; G.credits = 5000; G.cargo = { lumen: 10 }; R.rpgLoad({ xp }); };
 check('opening colors: emerald player and crimson Malek, white core is independent of tier', () => {
@@ -62,10 +71,12 @@ check('bench recipe buys a hue once, through the shared transaction, and selects
   assert.equal(R.canCraft('tone_azure').why, 'Already in your palette'); assert.equal(R.craft('tone_azure').ok, false); assert.equal(G.credits, before - 450);
   const lumen = G.cargo.lumen; G.credits = 1; assert.equal(R.craft('tone_silver').ok, false); assert.equal(G.cargo.lumen, lumen);
 });
-check('level and Hush gates, and an insufficient purse leave state unchanged', () => {
+check('level gates apply; violet has no merchant recipe but a granted or legacy violet stays valid', () => {
   fresh(); assert.equal(R.canCraft('tone_crimson').ok, false);
-  fresh({}, R.xpFor(12)); assert.equal(R.canCraft('tone_violet').ok, false);
-  G.flags.hush = 1; assert.equal(R.canCraft('tone_violet').ok, true);
+  fresh({}, R.xpFor(20)); G.flags.hush = 1; assert.equal(R.canCraft('tone_violet').ok, false); assert.ok(!R.RECIPES.tone_violet);
+  assert.equal(R.grantBladeColor('violet'), true); assert.equal(R.grantBladeColor('violet'), false); assert.equal(R.selectBladeColor('violet'), true);
+  G.flags = JSON.parse(JSON.stringify(G.flags)); assert.equal(R.currentBladeColor().id, 'violet');
+  fresh(); G.flags.stillblade = { colors: ['violet'], color: 'violet' }; assert.equal(R.currentBladeColor().id, 'violet');
 });
 check('mastery grants viridian exactly once', () => {
   fresh({}, R.xpFor(12)); const f = R.give('blade_frame_standard'); R.equip(f.uid);

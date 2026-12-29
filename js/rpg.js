@@ -416,7 +416,7 @@ function bladeState() {
     raw = { owned: id && id !== DEFAULT_COLOR ? ['amber', id] : [], selected: id };
   }
   // Same table for stored and live state; unknown ids and a missing selection are repaired.
-  return G.flags.stillblade = W.normalize(HUES, { ...raw, owned: raw.owned ?? raw.colors });
+  return G.flags.stillblade = W.normalize(HUES, { owned: raw.owned ?? raw.colors, selected: raw.selected ?? raw.color });
 }
 export const ownsBladeColor = id => bladeState().owned.includes(id);
 export const grantBladeColor = id => W.grant(HUES, bladeState(), id);
@@ -595,7 +595,6 @@ export function canCraft(id, mul = 1) {
   if (G.credits < craftCost(id, mul)) return no('Not enough credits');
   if (ITEMS[r.gives.item]?.signature && ownsGear(r.gives.item)) return no('You already have one');
   if (r.gives.tone && ownsBladeColor(r.gives.tone)) return no('Already in your palette');
-  if (r.gives.tone && COLOR_BY_ID[r.gives.tone]?.hush && !G.flags.hush) return no('Learn to hear the Hush first');
   if (r.gives.upgrade && G.upgrades[r.gives.upgrade] >= 3) return no('Nothing better exists');
   if ((r.gives.item || r.gives.roll) && packRoom() < 1) return no('Pack full');
   if (r.gives.bag && itemFits(r.gives.bag[0]) < r.gives.bag[1]) return no('Pack full');
