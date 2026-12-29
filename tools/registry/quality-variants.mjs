@@ -3,6 +3,7 @@
 // quality selection; no new world entities or collision descriptors.
 import {ASSET_QUALITY} from '../../js/asset-quality.js';
 const metadata={
+ 'residence-stack':{path:'buildings/residence-stack',family:'metro-district',facing:'+Z',title:'Votive residential stack',source:'tools/build-landmark-assets.mjs',use:'Existing Votive residential exterior beside public apartment caretaker; authored stone window lintels, ceramic facade courses and balcony rail detail inside original building volume.'},
  'ruin-arch':{path:'environments/ruin-arch',family:'kharuun',facing:'+Z',title:'Forgotten Reach entry frame',source:'tools/build-kharuun-assets.mjs',use:'Existing original entrance on the Forgotten Reach trail; authored stone pier joints, panel edges, metal-free lintel relief, exact original ring, open aperture and two-pier collision.',collision:false},
  'kharuun-stall':{path:'props/kharuun-stall',family:'kharuun',facing:'+Z',title:'Kharuun market stall',source:'tools/build-kit-assets.mjs',use:'Existing Ashwater and Copper Ledger trade fixtures; authored fabric seam support, counter panel joinery, shelf lip and jar collars inside original collision and palette.'},
  'listener-cell':{path:'interiors/listener-cell',family:'listener-landmark',facing:'+Z',title:'Listener meditation chamber',source:'tools/build-landmark-assets.mjs',use:'Existing Halden and Chandra circular native chamber; authored carved stone collars and segmented overhead alloy joinery, same original sacred layout and open footprint.',collision:false},

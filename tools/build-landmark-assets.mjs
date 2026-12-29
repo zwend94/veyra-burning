@@ -33,7 +33,7 @@ function build(id,dir,fn){
     }
   };
   fn({p,box,light,cyl,taper,ring,arch});
-  if(process.argv.includes('--quality-variants')===/(?:listener-(?:gate|hall|cell)|market-arcade)-(?:medium|high)$/.test(id))writeFileSync(new URL('../assets/'+dir+'/'+id+'.glb',import.meta.url),w.encode());
+  if((!process.argv.includes('--residence-only')||/residence-stack-(medium|high)$/.test(id))&&process.argv.includes('--quality-variants')===/(?:listener-(?:gate|hall|cell)|market-arcade|residence-stack)-(?:medium|high)$/.test(id))writeFileSync(new URL('../assets/'+dir+'/'+id+'.glb',import.meta.url),w.encode());
 }
 
 // ---------------------------------------------------------------- government
@@ -285,7 +285,7 @@ build('transit-lift','buildings',({box,light})=>{
 });
 
 // ------------------------------------------------------ homes and street trade
-build('residence-stack','buildings',({box,light})=>{
+function residenceStack({box,light},tier=0){
   box(0,0,0,11,.4,8,P.stoneDark,.06);
   for(let f=0;f<5;f++){
     const y=.4+f*3,x=(f%2?.35:-.35);
@@ -295,7 +295,29 @@ build('residence-stack','buildings',({box,light})=>{
   }
   box(-1.8,15.4,-1,2.4,1.5,2.4,P.steel,.2,METAL);box(2.4,15.4,-.6,3,.8,2,P.wall,.1);
   box(3,.4,2.95,1.5,2.4,.1,P.dom,.02,METAL);light(3,2.9,3.05,2,.08,.06,P.amber);
-});
+  if(tier){
+    // Architectural lintels, stone awnings and balcony edges repeat the
+    // existing building's warm ceramic profile, within its solid envelope.
+    for(let f=0;f<5;f++){
+      const y=.4+f*3,x=f%2?.35:-.35;
+      for(let i=0;i<4;i++){const wx=x-3.3+i*2.2;box(wx,y+2.23,2.99,1.37,.11,.16,P.trim);}
+      if(f)box(x,y+2.62,2.98,9.32,.12,.15,P.stonePale);
+      if(f){const bx=x+(f%2?-2.2:2.2);box(bx,y+.04,4.125,3.30,.075,.12,P.stoneDark);}
+    }
+  }
+  if(tier===2){
+    // Layered balcony posts and recessed masonry courses, readable from the
+    // garden approach and not a new room or collision surface.
+    for(let f=1;f<5;f++){
+      const y=.4+f*3,x=f%2?.35:-.35,bx=x+(f%2?-2.2:2.2);
+      for(const dx of [-1.46,0,1.46])box(bx+dx,y+.15,4.155,.095,.77,.06,P.trim);
+      box(x,y+.48,2.96,9.35,.13,.12,P.wall2);
+    }
+    for(const dx of [-1,1])box(3+dx*.83,.44,3.03,.14,2.3,.14,P.trim);
+  }
+}
+build('residence-stack','buildings',residenceStack);
+for(const [tier,label] of [[1,'medium'],[2,'high']])build('residence-stack-'+label,'buildings',p=>residenceStack(p,tier));
 function marketArcade({box,light,cyl},tier=0){
   // Three open stalls under one deep roof; repeat along X every 12 m.
   box(0,0,-1.9,12,3.4,.35,P.wall,.05);

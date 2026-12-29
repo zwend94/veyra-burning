@@ -111,7 +111,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `monorail-car` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
 | `skyport-pad` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
 | `transit-lift` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
-| `residence-stack` | Partial | Main source: js/chandra-data.js; verify actual mount on combined tree. |
+| `residence-stack` | Mounted | Actual Votive residential exterior (Chandra); native L/M/H 1,604/1,940/2,156 triangles, three draws, 29,868/36,388/40,556 B, original box/scale/region finish. Authored window lintels, stone eaves and balcony framing. Actual four-model High civic group 3,934 tris/11 draws/75,848B; unchanged other civic leases, far canonical, canceled pending fetch and all regional disposal tested. Existing apartment route, purchase, rest and stash pass; new software-rendered/physical evidence pending. |
 | `market-arcade` | Mounted | Actual Chandra Ceramic Exchange open three-stall market at (52,24.8); original Low retained; Zenith exhibit unchanged. |
 | `market-arcade-medium` | Mounted | Native near-field Medium market (2,896 tris / 3 draws), cabinet relief, shelf fascia, signs and canopy joinery; original footprint and collision. |
 | `market-arcade-high` | Mounted | Native near-field High market (4,456 tris / 3 draws), added display jars/shelf fittings and joinery; original accessible footprint and collision. |

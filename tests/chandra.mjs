@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import {register} from 'node:module';
 import {readFile} from 'node:fs/promises';
 register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
-let denyPool=false,deniedPool=0;
+let denyPool=false,deniedPool=0,holdResidence=null;
 const noop=()=>{},any=()=>new Proxy(function(){},{get:(_t,k)=>k===Symbol.toPrimitive?()=>'' : any(),apply:()=>any(),set:()=>true});
-Object.assign(globalThis,{fetch:async url=>{if(denyPool&&String(url).includes("civic-plaza-pool.glb")){deniedPool++;return new Response(null,{status:404});}return new Response(await readFile(url));},document:any(),addEventListener:noop,matchMedia:()=>({matches:false,addEventListener:noop})});
+Object.assign(globalThis,{fetch:async url=>{if(denyPool&&String(url).includes("civic-plaza-pool.glb")){deniedPool++;return new Response(null,{status:404});}if(holdResidence&&String(url).includes('residence-stack-high.glb')){holdResidence.started=true;await holdResidence.promise;}return new Response(await readFile(url));},document:any(),addEventListener:noop,matchMedia:()=>({matches:false,addEventListener:noop})});
 const {G,V3,THREE}=await import('../js/core.js');
 const {NORTHERN_ROAD,NORTHERN_SITES,NORTHERN_LIMIT,NORTHERN_PAD,NORTHERN_SPAWN,NORTHERN_SPURS,NORTHERN_CIRCLE,northernWeight}=await import('../js/chandra-northern-data.js');
 const {WILD_ROAD,WILD_SPURS,WILD_SITES}=await import('../js/chandra-wilds-data.js');
@@ -18,7 +18,7 @@ const {createChandraCampaign}=await import('../js/chandra-campaign.js');
 const {ui}=await import('../js/ui.js');
 const {merchant}=await import('../js/merchants.js');
 const {createSaves}=await import('../js/saves.js');
-const {rpgLoad,rpgSave}=await import('../js/rpg.js');
+const {rpgLoad,rpgSave,addItem,itemCount}=await import('../js/rpg.js');
 const {CERAMIC_PROP_ROWS,NORTH_PROP_ROWS,WILD_PROP_ROWS,CULTURAL_PROP_ROWS}=await import('../js/chandra.js');
 const {CHANDRA_SURFACE_VARIANTS}=await import('../js/regional-asset-variants.js');
 const {acquireRegional,assetVariant,assetManifest}=await import('../js/asset-library.js');
@@ -98,6 +98,14 @@ press('Talk to Ione Kelt','archive');choose('Witness the independent review dock
 press('Talk to Envoy Pel Orrun','embassy');choose('Carry two diplomatic copies');press('Talk to Delegate Sallin Tor','lakecrest');choose('Hand over the public reform copy');press('Talk to Researcher Yven Mell','orchard');choose('Hand over the public reform copy');press('Talk to Envoy Pel Orrun','embassy');choose('Submit the two acknowledged copies');assert.equal(G.flags.chandra.liaison,'done');assert.equal(G.credits,2950);
 press('Talk to Rill Venn','market');assert.match(dialog.text,/ceramic sample/);assert.match(dialog.text,/terms/);choose('Browse wares');assert.equal(shop,'chandra-ceramics');assert.ok(merchant(shop));press('Talk to Market steward','lakecrestMarket');choose('Browse provisions');assert.equal(shop,'chandra-lakecrest-market');assert.equal(merchant(shop).place,'chandra-lakecrest');
 press('Visit Votive residence','residence');choose('Buy apartment (900)');assert.equal(G.credits,2050);assert.equal(G.flags.chandra.residence,true);
+// Exercise its existing real service callbacks, not just the ownership flag.
+assert.equal(addItem('medkit',1),1);const medBefore=itemCount('medkit');
+press('Visit Votive residence','residence');choose('Store one medkit');assert.equal(itemCount('medkit'),medBefore-1);
+press('Visit Votive residence','residence');choose('Retrieve one medkit');assert.equal(itemCount('medkit'),medBefore);
+let healAmount=0;G.api.heal=n=>healAmount=n;
+press('Visit Votive residence','residence');choose('Rest and save');assert.equal(healAmount,999);G.api.heal=noop;
+assert.equal(G.credits,2050);
+
 press('File a public service note','service');assert.equal(G.flags.chandra.service,'assigned');
 press('Log Commonwater shoreline sample','shore');assert.equal(G.flags.chandra.service,'sampled');press('File a public service note','service');assert.equal(G.flags.chandra.services,1);const paid=G.credits;
 press('File a public service note','service');assert.equal(G.credits,paid);assert.equal(G.flags.chandra.service,'assigned');
@@ -169,15 +177,62 @@ async function verifyCivic(predicate){
 }
 await waitModels(8,'capital leases and original fixtures mounted');
 await verifyCivic(q=>q.x>=-200&&q.x<=200);
+let residenceEvictedCheck=noop;
+// The actual solid Votive residence exterior selects only the authored
+// geometry tier. The other three mounted civic group members stay identical.
+{
+ const id='residence-stack',family=ASSET_QUALITY[id],row=CIVIC_ASSETS.find(q=>q.id===id),oldQuality=G.quality;
+ const current=()=>roots[ZONE].children.find(g=>g.position.x===row.x&&g.position.z===row.z);
+ const groups=styledCivic.filter(q=>q.x>=-200&&q.x<=200),others=groups.filter(q=>q.id!==id).map(q=>roots[ZONE].children.find(g=>g.position.x===q.x&&g.position.z===q.z));
+ assert.equal(groups.length,4);assert.equal(others.length,3);const origin=current().position.clone(),scale=current().scale.clone(),bounds=new THREE.Box3().setFromObject(current());
+ const baseCollider=solid(row.x,origin.y+1,row.z,.4,.7);assert.ok(baseCollider.length>0);
+ const propertyClear=solid(...[SITES.residence[0],height(...SITES.residence)+1,SITES.residence[1],.35,.8]);assert.equal(propertyClear.length,0);
+ const manifest=await assetManifest(),profiles=[id,family.medium,family.high].map(k=>manifest.find(a=>a.id===k));
+ const proof=[];
+ async function waitResidence(k){for(let i=0;i<200;i++){const m=current();if(m?.userData.assetVariantId===k)return m;await new Promise(r=>setTimeout(r,15));}assert.fail('expected actual residential tier '+k);}
+ const eye=V3(110,height(110,45)+1.7,45);
+ for(const [quality,profile] of [[1,profiles[1]],[2,profiles[2]],[0,profiles[0]],[2,profiles[2]]]){
+  const old=current(),owned=await verifyStyledNative(id,old),geometries=new Set();old.traverse(o=>{if(o.isMesh)geometries.add(o.geometry);});
+  let md=0,gd=0;for(const m of owned)m.addEventListener('dispose',()=>md++);for(const g of geometries)g.addEventListener('dispose',()=>gd++);
+  G.quality=quality;p.campaign.update(.02,eye);assert.equal(current(),old);
+  const model=await waitResidence(profile.id);assert.deepEqual(model.position,origin);assert.deepEqual(model.scale,scale);assert.deepEqual(new THREE.Box3().setFromObject(model),bounds);
+  assert.equal(roots[ZONE].children.filter(g=>g.position.x===row.x&&g.position.z===row.z).length,1);assert.ok(others.every(g=>g.parent===roots[ZONE]));
+  assert.deepEqual(solid(row.x,origin.y+1,row.z,.4,.7),baseCollider);assert.deepEqual(solid(...[SITES.residence[0],height(...SITES.residence)+1,SITES.residence[1],.35,.8]),propertyClear);
+  let localTris=0,localDraws=0;model.traverse(o=>{if(o.isMesh){localDraws++;localTris+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
+  assert.equal(localTris,profile.triangles);assert.equal(localDraws,3);await verifyStyledNative(id,model);
+  let groupTris=0,groupDraws=0;for(const g of [...others,model])g.traverse(o=>{if(o.isMesh){groupDraws++;groupTris+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
+  const groupBytes=profile.bytes+groups.filter(q=>q.id!==id).reduce((sum,q)=>sum+manifest.find(a=>a.id===q.id).bytes,0);
+  assert.equal(groupTris,localTris+1778);assert.equal(groupDraws,11);assert.equal(groupBytes,profile.bytes+35292);
+  assert.ok(groupTris<=4000&&groupBytes<=80*1024);assert.equal(old.parent,null);assert.equal(md,owned.size);assert.equal(gd,geometries.size);
+  proof.push([profile.id,localTris,localDraws,groupTris,groupDraws,groupBytes]);
+ }
+ p.campaign.update(.02,V3(80,height(80,45)+1.7,45));const canonical=await waitResidence(id);
+ // Cancel a real pending high request before its fetch completes, then make
+ // sure the old source survives and no late model is attached.
+ let releaseFetch;holdResidence={started:false,promise:new Promise(r=>releaseFetch=r)};
+ p.campaign.update(.02,eye);
+ for(let i=0;i<200&&!holdResidence.started;i++)await new Promise(r=>setTimeout(r,5));
+ assert.ok(holdResidence.started,'native pending variant fetch actually started');
+ G.quality=0;p.campaign.update(.02,eye);releaseFetch();holdResidence=null;
+ await new Promise(r=>setTimeout(r,100));assert.equal(current(),canonical);assert.ok(others.every(g=>g.parent===roots[ZONE]));
+ assert.equal(roots[ZONE].children.filter(g=>g.position.x===row.x&&g.position.z===row.z).length,1);
+ const lastOwned=await verifyStyledNative(id,canonical),lastGeometries=new Set();canonical.traverse(o=>{if(o.isMesh)lastGeometries.add(o.geometry);});let lastMd=0,lastGd=0;
+ for(const m of lastOwned)m.addEventListener('dispose',()=>lastMd++);for(const g of lastGeometries)g.addEventListener('dispose',()=>lastGd++);
+ residenceEvictedCheck=()=>{assert.equal(canonical.parent,null);assert.equal(lastMd,lastOwned.size);assert.equal(lastGd,lastGeometries.size);};
+ G.quality=oldQuality;
+ console.log('Native Votive quality repeated swaps, canonical far, cancellation and group budget PASS',JSON.stringify(proof));
+}
 const fixedColonnade=roots[ZONE].children.find(g=>g.position.x===COLONNADE.x&&g.position.z===COLONNADE.z);
 assert.ok(fixedColonnade);const fixedOwned=await verifyStyledNative('metro-civic-colonnade',fixedColonnade);let fixedReleased=0;for(const material of fixedOwned)material.addEventListener('dispose',()=>fixedReleased++);
-p.campaign.update(0,V3(-330,0,185));await waitModels(8,'orchard loaded and capital released');assertCivicReleased();await verifyCivic(q=>q.x<-200);
+p.campaign.update(0,V3(-330,0,185));await waitModels(8,'orchard loaded and capital released');assertCivicReleased();residenceEvictedCheck();await verifyCivic(q=>q.x<-200);
 p.campaign.update(0,V3(325,0,-248));await waitModels(6,'lakecrest loaded and orchard released');assertCivicReleased();await verifyCivic(q=>q.x>200);assert.equal(civicStyledCount,styledCivic.length);
 p.campaign.update(0,V3(0,0,40));await waitModels(8,'capital reload remains bounded');assertCivicReleased();
 const body={p:V3(0,0,118),v:V3(),w:.35,h:1.72,ground:true};
 function walk(x,z){for(let i=0;i<900;i++){const dx=x-body.p.x,dz=z-body.p.z,d=Math.hypot(dx,dz);if(d<.2)return;body.v.set(dx/d*3,-.2,dz/d*3);moveBody(body,Math.min(.3,d/3));}assert.fail('blocked walk '+x+','+z);}
 body.p.set(-18,0,107);walk(-18,104.5);walk(-18,106);body.p.set(0,0,118);
 walk(0,-64);walk(0,64);walk(52,64);walk(52,45);assert.equal(groundAt(52,1,45),0);
+walk(52,64);walk(90,64);walk(110,64);walk(...SITES.residence);const propertyHandle=[...handles].find(h=>h.label==='Visit Votive residence');assert.ok(propertyHandle&&body.p.distanceTo(propertyHandle.pos)<propertyHandle.r);
+walk(110,64);walk(90,64);walk(52,64);walk(52,45);
 p.campaign.update(.02,V3(52,0,45));const marketGroup=roots[ZONE].children.find(g=>g.name==='placed models');assert.ok(marketGroup);
 for(let i=0;i<200&&marketGroup.children.length<5;i++)await new Promise(r=>setTimeout(r,15));
 assert.equal(marketGroup.children.length,5,'native market arcade and ceramic shade/furnishings mounted from approved library');

@@ -5341,6 +5341,114 @@
       "status": "Generated original; deterministic profile checked; rendered/device pending"
     },
     {
+      "id": "residence-stack-medium",
+      "path": "assets/buildings/residence-stack-medium.glb",
+      "format": "glb",
+      "title": "Votive residential stack — medium detail",
+      "family": "metro-district",
+      "facing": "+Z",
+      "use": "Existing Votive residential exterior beside public apartment caretaker; authored stone window lintels, ceramic facade courses and balcony rail detail inside original building volume.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-landmark-assets.mjs",
+      "bytes": 36388,
+      "sha256": "696f1496873cca25b697353e128fdd3f7ff30729adc339952ff9ba6248275b82",
+      "triangles": 1940,
+      "draws": 3,
+      "dimensionsM": [
+        11,
+        16.9,
+        8.2
+      ],
+      "boundsM": [
+        [
+          -5.5,
+          0,
+          -4
+        ],
+        [
+          5.5,
+          16.9,
+          4.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -5.5,
+          0,
+          -4
+        ],
+        "max": [
+          5.5,
+          16.9,
+          4.2
+        ]
+      },
+      "variantOf": "residence-stack",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original residence-stack remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "residence-stack-high",
+      "path": "assets/buildings/residence-stack-high.glb",
+      "format": "glb",
+      "title": "Votive residential stack — high detail",
+      "family": "metro-district",
+      "facing": "+Z",
+      "use": "Existing Votive residential exterior beside public apartment caretaker; authored stone window lintels, ceramic facade courses and balcony rail detail inside original building volume.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-landmark-assets.mjs",
+      "bytes": 40556,
+      "sha256": "4246f29acce686a761ce09accab309968e29c49b802bbd4917eb276927e55485",
+      "triangles": 2156,
+      "draws": 3,
+      "dimensionsM": [
+        11,
+        16.9,
+        8.2
+      ],
+      "boundsM": [
+        [
+          -5.5,
+          0,
+          -4
+        ],
+        [
+          5.5,
+          16.9,
+          4.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -5.5,
+          0,
+          -4
+        ],
+        "max": [
+          5.5,
+          16.9,
+          4.2
+        ]
+      },
+      "variantOf": "residence-stack",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original residence-stack remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
       "id": "ruin-arch-medium",
       "path": "assets/environments/ruin-arch-medium.glb",
       "format": "glb",
