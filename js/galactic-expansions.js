@@ -121,6 +121,18 @@ export function createExpansionRegistry(manifests, policy = {}) {
     && pack.systems.every(r => matches(policy.systems?.[r.id], r.range))
     && pack.assets.every(id => assetIds.has(id)) && pack.resources.every(id => resourceIds.has(id));
   const eligibleIds = new Set([...packs.values()].filter(eligible).map(pack => pack.id));
+  // Discovery is independent of entitlement, but not of dependency readiness.
+  // Do not advertise a pack whose required predecessor cannot be released.
+  let eligibleChanged;
+  do {
+    eligibleChanged = false;
+    for (const id of eligibleIds) {
+      if (packs.get(id).required.some(dep => !eligibleIds.has(dep.id))) {
+        eligibleIds.delete(id);
+        eligibleChanged = true;
+      }
+    }
+  } while (eligibleChanged);
   for (const pack of packs.values()) active.set(pack.id, requested.has(pack.id) && eligibleIds.has(pack.id));
   // Turn off unsatisfied packs to a fixed point. Optional incompatibility is
   // evaluated against independently requested, eligible peers before pruning.
@@ -183,8 +195,8 @@ export function createExpansionLeases(registry, loadWorld) {
           resource.dispose();
           return null;
         }
-        const bytes = (residentBytes.get(owner) ?? 0) + resource.assetBytes;
-        if (!whole(resource.assetBytes) || !whole(bytes) ||
+        const bytes = whole(resource.assetBytes) ? (residentBytes.get(owner) ?? 0) + resource.assetBytes : NaN;
+        if (!whole(bytes) ||
             bytes > registry.registered(owner).budgets.assetBytes) {
           resource.dispose();
           throw new Error(`Expansion asset-byte budget exceeded or unmeasured: ${world}`);

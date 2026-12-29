@@ -30,7 +30,7 @@ export function createNarrativeRegistry({ eras, history = [], characters, campai
   }
   for (const person of people.values()) {
     const { id, pack, birth, death, beliefs, availability, ties, memberships, succession } = person;
-    if ((pack != null && expansions.owner('character', id) !== pack) ||
+    if ((expansions.owner('character', id) !== (pack ?? undefined)) ||
         !Number.isSafeInteger(birth) || (death != null && (!Number.isSafeInteger(death) || death < birth)) ||
         !uniqueIds(beliefs) || !Array.isArray(ties) || !Array.isArray(memberships) || !Array.isArray(succession) ||
         !uniqueIds(availability) || availability.some(id => !expansions.registered(id))) {
@@ -63,7 +63,8 @@ export function createNarrativeRegistry({ eras, history = [], characters, campai
     const era = dates.get(story.era);
     const owner = expansions.registered(pack);
     if (!era || !withinEra(era.start, era.end, start) || !withinEra(start, era.end, end) ||
-        (pack != null && (!owner || expansions.owner('campaign', id) !== pack || owner.chronology.era !== story.era ||
+        expansions.owner('campaign', id) !== (pack ?? undefined) ||
+        (pack != null && (!owner || owner.chronology.era !== story.era ||
           !withinEra(owner.chronology.start, owner.chronology.end, start) || end > owner.chronology.end)) ||
         !uniqueIds(cast) || !uniqueIds(regions) || !uniqueIds(requires) || !variables(defaults) ||
         !Array.isArray(imports) || !['never', 'review'].includes(replay) || !Array.isArray(story.nodes)) {

@@ -44,6 +44,9 @@ assert.equal(onlyOne.accessible('three'), false);
 assert.equal(both.accessible('three'), true);
 assert.equal(both.accessible('four'), false);
 assert.deepEqual(onlyOne.discoverable().map(p => p.id), ['one', 'two', 'three']);
+assert.deepEqual(createExpansionRegistry(packs, { ...policy, enabledFlags: ['enable-two', 'enable-three'] })
+  .discoverable().map(p => p.id), ['two']);
+
 assert.equal(createExpansionRegistry(packs, { ...policy, accessible: ['three'] }).accessible('three'), false);
 assert.deepEqual(BASE_WORLD_IDS, Object.keys(BASE_WORLD_ZONES));
 assert.throws(() => createExpansionRegistry([manifest('one', { planets: ['veyra'] })], policy), /cannot claim base world/);
@@ -166,6 +169,13 @@ const source = {
     quest('continuation', 'three', 70, [], { requires: ['first-file'] }),
   ],
 };
+// Omitting a declared owner cannot convert pack content into base content.
+assert.throws(() => createNarrativeRegistry({ ...source,
+  characters: [person('salma', null), characterList[1]],
+}, dormant, baseMap), /Invalid character manifest/);
+assert.throws(() => createNarrativeRegistry({ ...source,
+  campaigns: [quest('first-file', null, 30, [])],
+}, dormant, baseMap), /Invalid campaign manifest/);
 const narrative = createNarrativeRegistry(source, both, createGalacticGeography(geography, both));
 const narrativeOne = createNarrativeRegistry(source, onlyOne, activeMap);
 assert.equal(narrativeOne.campaign('second-file'), undefined);
@@ -273,6 +283,12 @@ const unmeasuredAcquire = createExpansionLeases(byteRegistry, () => ({
 }));
 await assert.rejects(unmeasuredAcquire('world-one').ready, /unmeasured/);
 assert.equal(unmeasuredDisposals, 1);
+const invalidByteAcquire = createExpansionLeases(byteRegistry, () => ({
+  value: {}, assetBytes: 1n, dispose: () => unmeasuredDisposals++,
+}));
+await assert.rejects(invalidByteAcquire('world-one').ready, /unmeasured/);
+assert.equal(unmeasuredDisposals, 2);
+
 
 const versioned = createExpansionRegistry([
   manifest('one', { save: { version: 2, rollbackFloor: 1, migrations: ['new-receipt'] } }),
