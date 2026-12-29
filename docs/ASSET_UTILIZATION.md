@@ -116,7 +116,9 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `glass-expanse-salvage` | Mounted | Glass Expanse working-edge decoration, khdressing.js; Zenith exhibit. |
 | `redscar-wash-gauge` | Mounted | Redscar wash-gauge working edge, khdressing.js; Zenith exhibit. |
 | `irongrave-verifier-desk` | Mounted | Irongrave yard working edge, khdressing.js; Zenith exhibit. |
-| `elyndra-field-canopy` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
+| `elyndra-field-canopy` | Mounted | Native archipelago field observation shelters, ARCHIPELAGO_PROPS; canonical Low, open footprint, existing surveyed pier collision. |
+| `elyndra-field-canopy-medium` | Mounted | Authored near-field Medium canopy geometry, marine ribs/column detail; unchanged canonical footprint and 3 draws. |
+| `elyndra-field-canopy-high` | Mounted | Authored near-field High marine drainage channels and joinery, unchanged canonical footprint and 3 draws. |
 | `chandra-garden-arcade` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
 | `habes-reception-terrace` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
 | `elyndra-monitoring-skiff` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |

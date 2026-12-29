@@ -3,6 +3,7 @@
 // quality selection; no new world entities or collision descriptors.
 import {ASSET_QUALITY} from '../../js/asset-quality.js';
 const metadata={
+ 'elyndra-field-canopy':{path:'buildings/elyndra-field-canopy',family:'elyndra-architecture',facing:'+Z',title:'Elyndra field canopy',source:'tools/build-production-batch-b.mjs',use:'Existing open coastal survey shelter; authored marine drip edges, ribs, column joinery and fasteners at near-field quality, same clear entry and canonical envelope.',collision:false},
  'kharuun-hab':{path:'buildings/kharuun-hab',family:'kharuun',facing:'+Z',title:'Kharuun settlement dwelling',source:'tools/build-kit-assets.mjs',use:'Existing Ashwater dwelling; native carved shutters, timber, roof and canopy geometry.'},
  'dockhand':{path:'characters/dockhand',family:'cast',facing:'+Z',title:'Dockhand',source:'tools/build-cast-assets.mjs',use:'Existing dockhand; native workwear construction, original clips and closer face geometry.'},
  'listener-gate':{path:'buildings/listener-gate',family:'listener-landmark',facing:'+Z',title:'Listener temple gate',source:'tools/build-landmark-assets.mjs',use:'Existing Halden Court gate; carved arch relief and spire detail, same approved pedestrian opening.',collision:false},

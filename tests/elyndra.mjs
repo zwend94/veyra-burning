@@ -306,18 +306,49 @@ const staffRoot=new THREE.Group(),{createCoastalShift}=await import('../js/elynd
 const {acquireRegional}=await import('../js/asset-library.js');
 const {ELYNDRA_VARIANTS,ELYNDRA_SURFACE_VARIANTS}=await import('../js/regional-asset-variants.js');
 const acquireElyndraSurface=acquireRegional(ELYNDRA_SURFACE_VARIANTS,lib.get,{listing:lib.listing});
-async function surfaceNative(id){const lease=await acquireElyndraSurface(id);assert.equal(lease.variant?.id,ELYNDRA_SURFACE_VARIANTS[id]);lease.scene.userData.testVariant=lease.variant?.id;return lease;}
+const {ASSET_QUALITY}=await import('../js/asset-quality.js');
+const canopyId='elyndra-field-canopy',canopyFamily=ASSET_QUALITY[canopyId];
+async function surfaceNative(id){const lease=await acquireElyndraSurface(id);const canonical=[canopyFamily.medium,canopyFamily.high].includes(id)?canopyId:id;assert.equal(lease.variant?.id,ELYNDRA_SURFACE_VARIANTS[canonical]);if(canonical===canopyId)assert.equal(lease.sourceId,id);lease.scene.userData.testVariant=lease.variant?.id;return lease;}
 const cinderRoot=new THREE.Group(),{placeAssets}=await import('../js/asset-places.js'),cinderProviders=new Set(),cinderAssets=placeAssets({parent:cinderRoot,zone:ELYNDRA,rows:CINDER_PROPS,ground:groundHeight,acquire:surfaceNative,manifest:lib.listing,provide:(_z,f)=>{cinderProviders.add(f);return()=>cinderProviders.delete(f);}});
 cinderAssets.update(.1,V3(-700,18,730));assert.equal(await cinderAssets.ready,4);assert.deepEqual(cinderAssets.group.children.map(o=>o.userData.placementId).sort(),['listener-chime','listener-gate','listener-practice','table-set']);
 for(const o of cinderAssets.group.children)assert.equal(o.userData.testVariant,o.userData.placementId==='table-set'?ELYNDRA_SURFACE_VARIANTS['table-set']:undefined,'sacred fixtures stay original');
 const cinderColl=[];for(const f of cinderProviders)f(-713,731,.32,cinderColl);assert.ok(cinderColl.length>0,'registered real chime collider');cinderAssets.update(.1,V3(98,8,65));assert.equal(cinderAssets.mounted,0);assert.equal(lib.usage().bytes,0);cinderAssets.dispose();assert.equal(cinderRoot.children.length,0);assert.equal(cinderProviders.size,0);
-const geoRoot=new THREE.Group(),geoProviders=new Set(),geoAssets=placeAssets({parent:geoRoot,zone:ELYNDRA,rows:ARCHIPELAGO_PROPS,ground:groundHeight,acquire:surfaceNative,manifest:lib.listing,provide:(_z,f)=>{geoProviders.add(f);return()=>geoProviders.delete(f);}});
-for(const q of GEOGRAPHIC_SITES){geoAssets.update(.1,V3(q.x,q.y,q.z));await geoAssets.ready;assert.ok(geoAssets.mounted>=(q.kind==='reef'?3:2),'actual local field shelter, instrument and offshore skiff lease');assert.ok(geoAssets.group.children.some(o=>o.userData.placementId==='elyndra-field-canopy'));}
-geoAssets.update(.1,V3(0,8,0));assert.equal(geoAssets.mounted,0);assert.equal(lib.usage().bytes,0);geoAssets.dispose();assert.equal(geoRoot.children.length,0);assert.equal(geoProviders.size,0);
+let canopyQuality=0;
+const geoRoot=new THREE.Group(),geoProviders=new Set(),geoAssets=placeAssets({parent:geoRoot,zone:ELYNDRA,rows:ARCHIPELAGO_PROPS,ground:groundHeight,acquire:surfaceNative,manifest:lib.listing,quality:()=>canopyQuality,provide:(_z,f)=>{geoProviders.add(f);return()=>geoProviders.delete(f);}});
+const canopyProfiles=(await lib.listing()).filter(a=>[canopyId,canopyFamily.medium,canopyFamily.high].includes(a.id));
+const sceneCanopy=()=>geoAssets.group.children.filter(o=>o.userData.placementId===canopyId);
+for(const q of GEOGRAPHIC_SITES){
+ const cam=V3(q.x,q.y,q.z);canopyQuality=0;geoAssets.update(.1,cam);await geoAssets.ready;
+ assert.ok(geoAssets.mounted>=(q.kind==='reef'?3:2),'actual local field shelter, instrument and offshore skiff lease');
+ const original=sceneCanopy()[0];assert.equal(sceneCanopy().length,1);assert.equal(original.userData.assetVariantId,canopyId);
+ const at=original.position.clone(),initialBounds=new THREE.Box3().setFromObject(original);
+ const resident=lib.usage().bytes;
+ for(const [quality,id] of [[1,canopyFamily.medium],[2,canopyFamily.high],[0,canopyId]]){
+  const old=sceneCanopy()[0],oldMaterials=new Set();old.traverse(o=>{if(o.isMesh&&o.material.userData.rigidFinish)oldMaterials.add(o.material);});
+  let disposed=0;for(const m of oldMaterials)m.addEventListener('dispose',()=>disposed++);
+  canopyQuality=quality;geoAssets.update(.1,cam);await geoAssets.ready;
+  assert.equal(sceneCanopy().length,1,'one native canopy after quality switch');
+  const current=sceneCanopy()[0];assert.equal(current.userData.assetVariantId,id);
+  assert.equal(current.userData.testVariant,ELYNDRA_SURFACE_VARIANTS[canopyId]);
+  assert.deepEqual(current.position,at);assert.deepEqual(new THREE.Box3().setFromObject(current),initialBounds);
+  let triangles=0,draws=0;current.traverse(o=>{if(o.isMesh){draws++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
+  const profile=canopyProfiles.find(a=>a.id===id);
+  assert.equal(draws,3);assert.equal(triangles,profile.triangles);
+  assert.ok(oldMaterials.size>0);assert.equal(disposed,oldMaterials.size,'old quality materials disposed after swap');
+  assert.equal(old.parent,null);assert.equal(lib.usage().bytes,resident+profile.bytes-canopyProfiles.find(a=>a.id===canopyId).bytes);
+  const collision=[];for(const provider of geoProviders)provider(at.x,at.z,.32,collision);assert.equal(collision.length,0,'canopy has no newly registered collision');
+ }
+ canopyQuality=2;geoAssets.update(.1,cam);await geoAssets.ready;assert.equal(sceneCanopy()[0].userData.assetVariantId,canopyFamily.high);
+ // Move beyond the detail radius but remain in the ordinary 42m placement range.
+ geoAssets.update(.1,V3(at.x+38,at.y,at.z));await geoAssets.ready;assert.equal(sceneCanopy().find(o=>o.position.equals(at))?.userData.assetVariantId,canopyId);
+ geoAssets.update(.1,V3(2600,200,2600));assert.equal(geoAssets.mounted,0);assert.equal(lib.usage().bytes,0);
+}
+geoAssets.dispose();assert.equal(geoRoot.children.length,0);assert.equal(geoProviders.size,0);
+console.log('Elyndra authored field shelter qualities at actual sites',GEOGRAPHIC_SITES.length,JSON.stringify(canopyProfiles.map(a=>[a.id,a.triangles,a.draws,a.bytes])));
 // Production uses this same existing combined native placement resolver; all
 // eligible coastal, field, village and Cinder fixtures mount at authored sites.
 const nativeRows=[...COASTAL_PROPS,...CINDER_PROPS,...ARCHIPELAGO_PROPS],styledRows=nativeRows.filter(q=>ELYNDRA_SURFACE_VARIANTS[q.id]);
-const actualRoot=new THREE.Group(),providers=new Set(),actual=placeAssets({parent:actualRoot,zone:ELYNDRA,rows:nativeRows,ground:groundHeight,acquire:surfaceNative,manifest:lib.listing,provide:(_z,f)=>{providers.add(f);return()=>providers.delete(f);}});
+const actualRoot=new THREE.Group(),providers=new Set(),actual=placeAssets({parent:actualRoot,zone:ELYNDRA,rows:nativeRows,ground:groundHeight,acquire:surfaceNative,manifest:lib.listing,quality:()=>0,provide:(_z,f)=>{providers.add(f);return()=>providers.delete(f);}});
 for(const q of styledRows){
  const [x,z]=q.at;actual.update(.1,V3(x,q.y??groundHeight(x,z),z));await actual.ready;
  const mounted=actual.group.children.find(o=>o.userData.placementId===q.id&&o.position.x===x&&o.position.z===z);

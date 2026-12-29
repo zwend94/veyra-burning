@@ -25,12 +25,44 @@ build('irongrave-verifier-desk','props/irongrave-verifier-desk',(b,c)=>{
  b(0,1.12,-.22,.94,.33,.04,teal,GLOW);
  for(const x of [-.49,-.24,.0,.24,.49])b(x,1.03,.2,.13,.03,.12,brass,METAL);
 });
-build('elyndra-field-canopy','buildings/elyndra-field-canopy',(b,c,p)=>{
+function fieldCanopy(b,c,p,tier=0){
  for(const x of [-3.6,3.6])for(const z of [-2.1,2.1]){c(x,0,z,.18,3.4,ivory,METAL);c(x,0,z,.29,.18,jade);}
  for(let i=0;i<8;i++){const x=-3.5+i; b(x,3.28+Math.sin((i+.5)*Math.PI/8)*.5,0,1.04,.22,5, i%2?jade:ivory);}
  for(const x of [-3.6,3.6])b(x,2.75,0,.13,.08,4.4,teal,GLOW);
- // Open field observation canopy, no low obstruction.
-});
+ // Marine shelter structure; all added profiles remain inside the canonical
+ // roof/column envelope, above head height, and leave surveyed access open.
+ if(tier){
+  for(const x of [-3.6,3.6])for(const z of [-2.1,2.1]){
+   c(x,3.05,z,.255,.14,jade,METAL,12);
+   c(x,3.19,z,.22,.09,brass,METAL,12);
+  }
+  for(let i=0;i<8;i++){
+   const x=-3.5+i,y=3.28+Math.sin((i+.5)*Math.PI/8)*.5;
+   // Formed drip edges and underside transverse ribs follow the curved roof.
+   for(const z of [-2.37,2.37])b(x,y-.12,z,.98,.15,.15,jade,METAL,.025);
+   b(x,y-.16,0,.12,.16,4.55,ivory,METAL,.025);
+  }
+  for(const z of [-2.1,2.1])b(0,3.04,z,7.05,.15,.15,ivory,METAL,.025);
+ }
+ if(tier===2){
+  for(let i=0;i<8;i++){
+   const x=-3.5+i,y=3.28+Math.sin((i+.5)*Math.PI/8)*.5;
+   // Distinct rain-channel ribs and recessed amber fasteners, not surface
+   // color alone. The underside assembly stays clear of pedestrian space.
+   for(const z of [-1.55,-.5,.5,1.55]){
+    b(x,y-.09,z,.84,.1,.13,jade,METAL,.018);
+    c(x,y-.13,z,.08,.07,brass,METAL,8);
+   }
+  }
+  for(const x of [-3.6,3.6])for(const z of [-2.1,2.1]){
+   c(x,2.89,z,.23,.1,brass,METAL,16);
+   for(const d of [-.1,.1])b(x+d,2.99,z,.08,.25,.15,ivory,METAL,.015);
+  }
+ }
+}
+build('elyndra-field-canopy','buildings/elyndra-field-canopy',(b,c,p)=>fieldCanopy(b,c,p));
+for(const [tier,label] of [[1,'medium'],[2,'high']])
+ build('elyndra-field-canopy','buildings/elyndra-field-canopy-'+label,(b,c,p)=>fieldCanopy(b,c,p,tier));
 build('chandra-garden-arcade','buildings/chandra-garden-arcade',(b,c)=>{
  for(const x of [-3.6,0,3.6]){b(x,0,-1.6,.65,.2,.72,ivory);c(x,.2,-1.6,.22,3.6,ivory);b(x,3.8,-1.6,.68,.25,.78,brass,METAL);}
  b(0,4.05,-.25,8,.38,3.9,ivory);b(0,4.43,.7,8,.16,1.9,jade);
