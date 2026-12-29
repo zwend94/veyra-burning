@@ -28,7 +28,7 @@ function board({ $, button, openSheet }, audio, G, onClose) {
       const grid = $('div', 'list', body);
       for (const c of people.filter(c => c.world === sh.tab)) {
         const card = $('div', 'card' + (rankWith(c.id) >= 2 ? ' on' : ''), grid), head = $('b', '', card); $('span', '', head, c.name); $('span', '', head, standing(c));
-        const f = favor(c.id); $('small', '', card, f?.ok ? 'Has a favor ready for you' : f?.left ? f.why : rankWith(c.id) >= 2 ? `Benefit: ${perkText(c.id)}` : 'A gift is a good beginning');
+        const f = favor(c.id); $('small', '', card, f?.ok ? 'Has a favor ready for you' : f?.why && rankWith(c.id) >= 2 ? f.why : rankWith(c.id) >= 2 ? `Benefit: ${perkText(c.id)}` : 'A gift is a good beginning');
         button(card, 'Open', 'btn small', 'who-' + c.id, () => { who = c.id; said = ''; draw(); });
       }
     });

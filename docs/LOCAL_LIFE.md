@@ -24,6 +24,9 @@ The contracts screen lists all five and can mark the one on this world. Each is 
 - Stock terms accept `bond: [contact, stage, name]`.
 - `tests/local-work.mjs` checks that the best standing everywhere never lets an item be sold for more than it cost.
 
+## Favor availability
+Deke’s favor needs the player’s existing owned airborne craft (ground or borrowed vehicles do not qualify). Moth’s favor requires positive heat. The Contacts sheet explains unavailable favors and their handlers refuse stale requests without starting the cooldown or consuming a benefit. The original successful repair, heat reduction, reward and cooldown remain unchanged. Native contacts/callback and Format-2 cooldown checks: `tests/bonds.mjs`; rendered/device acceptance is separate.
+
 ## Saves
 Optional Format 2 fields only: `flags.bonds` and `flags.work`. Missing or damaged ones start afresh. Older builds ignore them.
 
