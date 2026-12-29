@@ -562,8 +562,8 @@ export async function openCommerceInterior(d,door,trade){
   // use their own reserved slots; never overlap one.
   const x=door.front.x,z=door.front.z;
   if(rooms.some(r=>Math.abs(r.x-x)<r.ext+12&&Math.abs(r.z-z)<r.ext+12))return false;
-  const lodging=d.lodging===true;
-  const def={id:(lodging?'lodging:':'retail:')+d.id,name:d.name,blurb:lodging?'A quiet room with paid rest and a real bed.':'An open, furnished working shop.',kind:lodging?'lodging':'shop',town:'halden',vendor:lodging?null:d.id,x,z,w:7,d:6,h:4.2,seed:9131,amb:[0xffe0c0,.8],clear:.75};
+  const lodging=d.lodging===true,dispatch=d.dispatch===true;
+  const def={id:(lodging?'lodging:':dispatch?'dispatch:':'retail:')+d.id,name:d.name,blurb:lodging?'A quiet room with paid rest and a real bed.':dispatch?'A working regional courier dispatch office.':'An open, furnished working shop.',kind:lodging?'lodging':dispatch?'dispatch':'shop',town:'halden',vendor:lodging||dispatch?null:d.id,x,z,w:7,d:6,h:4.2,seed:9131,amb:[0xffe0c0,.8],clear:.75};
   const B=builder(def);
   B.style({floor:['plate',0x4a4236,.9,.9],skirt:0x241a14,wains:0x624835,rail:0xb08a58,upper:0x9a8872,ceil:0x2e2824,pw:.9});
   B.shell(7,6,0x5a4a3a,0x2a241c,0x332b22);
@@ -583,6 +583,17 @@ export async function openCommerceInterior(d,door,trade){
     B.use(0,-2.75,'Talk to '+d.keeper,rm=>trade(rm,'attendant'),{r:1.5});
     B.use(-2.4,1.4,'Rest in a bunk',rm=>trade(rm,'rest'),{r:1.5});
     B.b(0,2.4,2,2.5,.018,.026,0x685a4a);
+  }else if(dispatch){
+    // Collidable dispatch furniture and non-loot cargo racks. No cargo
+    // authority is added: the mission registry alone owns courier objectives.
+    B.solid(0,-3.4,4.6,1,0,1.05,0x55402c);
+    B.b(0,-3.4,4.8,1.15,1.05,1.12,0x9a7654);
+    B.b(-1.5,-3.4,.65,.7,1.12,1.7,0x35505b);
+    B.b(-1.5,-3.03,.5,.06,1.25,1.6,0x8acbb6,{glow:.5});
+    for(const [x,z] of [[-5,-3],[5,-3],[-5,1.4],[5,1.4]])crate(B,x,z,1.4,0x6a5040);
+    B.seat('clerk',d.look||'cobb',0,-4.6,0,{sit:false});
+    B.use(0,-1.9,'Talk to '+d.keeper,rm=>trade(rm),{r:1.7});
+    B.b(0,2.4,1.2,2.5,.018,.026,0x7c7756);
   }else{
     const goods=[0x8a8f98,0xd9861f,0x2b6e73,0xb0802a,0x7a6450];
     for(const x of [-4,4])rack(B,x,-5.7,4.8,.55,4,goods);

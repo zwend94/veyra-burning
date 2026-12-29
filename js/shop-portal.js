@@ -7,6 +7,7 @@ import {openCommerceInterior,commerceInteriorView} from './interiors.js';
 import {ui} from './ui.js';
 import {spend} from './commerce.js';
 import {env} from './city.js';
+import {missions} from './missions.js';
 export const PORTAL_SHOP='s_halden_grease_gasket';
 const handles=new Map();
 const profiles={
@@ -24,7 +25,7 @@ const profiles={
 };
 // Signs promising services not supplied by the existing transaction system
 // remain explicitly unactivated, rather than giving them unrelated fake wares.
-export const SERVICE_SHUTTERS=['KEYS CUT','PELL FREIGHT','STEAM WASH','PAWN & LOAN'];
+export const SERVICE_SHUTTERS=['KEYS CUT','STEAM WASH','PAWN & LOAN'];
 export const NIGHT_BUNK_PRICE=45;
 const first=['Lio','Mara','Tess','Pax','Ivo','Neri','Edda','Rin','Veni','Taro','Lena','Ila'];
 const last=['Arven','Fen','Linn','Rook','Vell','Sorn','Vale','Renn','Oss'];
@@ -34,9 +35,12 @@ export function initPortalPrototype(open,choose=o=>ui.choose(o)){
   const pl=G.places.find(p=>p.id==='halden'&&p.zone==='city');
   for(const site of pl?.nativePortals||[]){
     const profile=profiles[site.label],id=portalShopId(site);
-    if(handles.has(id)||(!profile&&site.label!=='NIGHT BUNKS'))continue;
+    if(handles.has(id)||(!profile&&site.label!=='NIGHT BUNKS'&&site.label!=='PELL FREIGHT'))continue;
     if(site.label==='NIGHT BUNKS'){
       initNightBunk(site,id,choose);continue;
+    }
+    if(site.label==='PELL FREIGHT'){
+      initPellFreight(site,id);continue;
     }
     const [title,spec,look,items,buys,greeting]=profile;
     const front=V3(site.front.x,site.front.y,site.front.z),original=id===PORTAL_SHOP;
@@ -89,6 +93,23 @@ function initNightBunk(site,id,choose){
         }},
         {t:'Not now'}
       ]});
+    });
+  },remove(){}};
+  G.handles.push(handle);handles.set(id,handle);
+}
+
+// The desk is an ordinary entry point to the real courier mission system.
+// It does not sell, spawn or carry a second copy of fictional cargo.
+function initPellFreight(site,id){
+  const front=V3(site.front.x,site.front.y,site.front.z),name='Pell Freight · '+(site.lot+1)+'-'+(site.face+1);
+  const n=site.lot*4+site.face,keeper=first[n%first.length]+' '+last[Math.floor(n/first.length)%last.length];
+  const door={front,ox:Math.sin(site.yaw),oz:Math.cos(site.yaw)};
+  const handle={get zone(){return G.mode==='foot'?'city':'';},footOnly:true,pos:front,r:2.4,label:'Enter '+name,async f(){
+    if(!near(front,2.4))return false;
+    return openCommerceInterior({id,name,keeper,look:'cobb',dispatch:true},door,rm=>{
+      const point=rm.uses.find(u=>u.label==='Talk to '+keeper);
+      const available=()=>point&&commerceInteriorView()===rm&&near(point.pos,point.r)&&!G.crossing&&!G.prologueActive&&!(G.heat>=1);
+      if(available())missions.offerCourier(keeper,name,available);
     });
   },remove(){}};
   G.handles.push(handle);handles.set(id,handle);
