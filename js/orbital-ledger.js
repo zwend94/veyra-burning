@@ -43,6 +43,8 @@ export function runDay(flags, zone, id) {
 export function beginRun(flags, zone, contractId, runId, day) {
   if (!plain(flags) || !key(zone) || !key(runId) || !Number.isInteger(day) || day <= 0) return false;
   if (operationStage(flags, zone, contractId) !== 4 || runDay(flags, zone, runId) >= day) return false;
+  const current = operationStage(flags, zone, runId);
+  if (current > 0 && current < 4) return false; // an unfinished dispatch survives UTC rollover
   const ops = plain(flags.orbitalOps?.[zone]) ? flags.orbitalOps[zone] : null;
   if (ops) delete ops[runId];
   if (!advanceOperation(flags, zone, runId, 'accept')) return false;

@@ -65,6 +65,7 @@ Source change in `js/orbital-activities.js`, `js/orbital-ledger.js`, `js/saves.j
 - `habes`, `kharuun-reach`, `saves`, `orbital`, `orbital-expansion` node suites pass; syntax check of all modules clean; `tests/orbital-discovery-depth.cjs` 25 checks pass locally.
 - `tests/veyra-orbital-browser.cjs` times out waiting for `.sheeted h2` identically on untouched main and on this change (local software-rendered Chromium; not caused by it, not a pass).
 - Not verified: ordinary-input browser play of the run (combat orbits spawn scrappers on approach), physical device. Hosted CI is the browser route.
+- UTC-rollover fix: an accepted run keeps its accepted-day coordinates across immediate Format-2 save/reopen and zone unload/reload; the next accepted day rotates independently. Stale offers cannot replace unfinished dispatch, and the live recovery handle no longer mutates the original story site. Native Crown Ledger test exercises both days, eight callback saves, unchanged 40% payment, marker/visible beacon/handle alignment, single acceptance/payment, silent unloaded callback, original dispatch site, no hostile spawns, and lease cleanup. New test fails against unmodified source at accepted-day location; corrected source passes. Additional focused native orbital, orbital-expansion, saves, Chandra orbital immersion, Habes, and Kharuun Reach tests pass. Browser/physical-device evidence remains pending; no new save fields or Zenith-specific action (native orbital-site correction).
 
 ## Base-game completion audit: local baseline rerun — 2026-12-29
 
