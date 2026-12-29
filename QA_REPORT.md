@@ -1,5 +1,9 @@
 ## Final integration pass, 2026-12-28 (main `f59c17f`)
 
+## Habes: Corrowmere and Threadneedle Light, 2026-12-29 (PR #287, draft)
+
+Software WebGL only. Pass: `corrowmere.mjs`, `corrowmere-browser.cjs` desktop and touch, `habes.mjs`, `habes-court.mjs`, `five-worlds.mjs`, `planetary-wildlife.mjs`, `habes-browser.cjs`, `budget.cjs phone` (limits unchanged), and all other `tests/*.mjs`. Lanthorn on desktop: 158 draws, 635k triangles, 106 geometries, 22 textures, 242 MB heap; on the phone profile 143 draws and 257 MB, close to the 260 MB ceiling. Two assertions in `habes.mjs` changed on purpose: nine surface places instead of five, and the drawn home ground is compared with the home height because the mole's deck lies over it. Not verified: physical devices, hosted CI. Details: [Habes](docs/HABES.md).
+
 ## Scoped Elyndra and Habes optional stories
 
 The exact original [Elyndra #268](https://github.com/zwend94/veyra-burning/pull/268) and [Habes #272](https://github.com/zwend94/veyra-burning/pull/272) ordinary desktop/mobile scenarios passed on their source trees. The broader #274 exact run [52414175031](https://github.com/zwend94/veyra-burning/actions/runs/52414175031) also passed both First Petition device tests; unrelated combined acceptance remains blocked. This scope preserves original new browser jobs and all existing source and regression tests; no gate or ceiling changed. Only the literal addition of four new browser registrations is classified as additive rather than an unknown shared runner edit, through the existing exact registration whitelist. Existing test definitions, run timeouts, hosted Acceptance, raw resource ceilings and broad fallback for any other change are unchanged. The independent scope selects all existing travel and asset groups plus the new four cases and deterministic save coverage. No changes to #274 or #281 acceptance. Independent current-main validation requested; not yet accepted or deployed.

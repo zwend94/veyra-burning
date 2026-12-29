@@ -114,3 +114,23 @@ After the existing second Crown campaign closes, visit Harbour master Odile Varr
 The optional validated `flags.habesCourt.petition` record stores the stage, independent accounts, captured Convergence precedent and practical ruling; existing court state, local campaign choice and wider `flags.convergence` remain unchanged. Completed Habes Convergence crest/plain choices enrich Odile's opening; local-only/legacy saves may take the petition without that campaign. No new world, room, NPC, geometry, asset, fleet system or Hush revelation. Zenith native political exception: shared dialogue, journal, grant and relationship systems reused; the petition depends on the actual Habes court and local accounts.
 
 Focused deterministic `node tests/habes-court.mjs` and `node tests/habes.mjs` pass both policy options, actual callbacks, no duplicate payment and save preservation alongside prior court/transport/scene gates. Registered ordinary desktop/phone fixture `habes-first-petition-*` uses explicit existing regional landing/recovery starting points then actual controlled approaches/interactions; full flight replay and physical-device proof are not claimed. Hosted evidence pending.
+
+## Corrowmere, the pilots' isle (PR #287)
+
+A second island, reached from Tessivar's harbour road over the Long Mole, on foot, by runabout, by ferry or by ship. It belongs to the pilot families whose seat the Second Register story recovers, and it builds on that outcome without requiring it.
+
+**Places.** Lanthorn, a harbour town on four terraces (Pilots' Guildhall, infirmary, inn, chandlery, boat shop, school and the purchasable Pilots' Loft, all open and furnished); Ashvale House with its gallery, study, orangery and hedge maze; Emberwell Baths; the Sallow vineyard terraces; Lampfell lamp station; the ruined Struck Quay. Four have landing pads. In orbit, Threadneedle Light is a third dock with a mess, a chart table and a supply counter.
+
+**The Dark Lamp** is the island's main story, eight steps and three endings. The levy pays for five shore lamps and four burn; the fifth levy has quietly kept an infirmary open. `audit` returns the money to the lamps and the beds are charged for, `trust` splits it, `quiet` lights the lamp and leaves the book shut. Each ending relights the fifth lamp, changes posted local prices, five relationships, the treatment fee and later dialogue. **The Last Skiff** decides what an unfinished pilot boat is for; one answer makes the ferry free. **The Drift by heart** is a three-part listening puzzle at the school.
+
+**Reasons to return.** The timed lamp round (longer and better paid once the fifth lamp burns), the day's blend at Sallow, the ferry, the baths, five hidden discoveries, and the Pilots' Thread, a nine-gate timed flight from Threadneedle Light with a three-stop survey of the Drift.
+
+**Structure.** `corrowmere-data.js` is pure (land, roads, limits, story state) and is what terrain, collision, map and tests share. `corrowmere-ground.js`, `-kit.js`, `-look.js` and `-scene.js` draw it; `corrowmere.js` holds the people and work; `habes-drift-station.js` the orbital dock. The isle is one coarse skyline until a visitor is within about 1,080 m, builds one stage per frame on approach, and is released past 1,260 m. There is no new engine: dialogue, commerce, relationships, residences, runabouts, codex, docking and flight rings are the shared ones.
+
+**Saves.** Format 2 is unchanged. Optional `flags.corrowmere` and `flags.habesThread` are cleaned whenever they are read.
+
+**Zenith.** Reasoned exception: these are native island institutions with their own prices and politics. The Zenith Exchange already covers general commerce, lodging and leisure, and gets no duplicate.
+
+**Assets and plugins.** All geometry and materials are original and made in code. The generation plugins named in the plugin-first gate were not available to this session, so nothing was generated, bought or imported.
+
+**Evidence.** `node tests/corrowmere.mjs` walks 1.03 km2 from the mole with the game's own collision, reaches every prompt, lamp and pad, drives a runabout over the mole, through the town and up Lampfell, solves the maze and plays all three endings. `node tests/corrowmere-browser.cjs [touch]` lands, walks, accepts the story by real input, reloads the save, docks at Threadneedle Light and flies the Thread. Views: `node tests/habes-gfx.cjs now "" isle-` and `drift-`. All of this used software rendering; no physical device has been tried. JS heap on the phone profile reached 257 MB in Lanthorn against the shared 260 MB ceiling, so there is little room left until #285 lands.

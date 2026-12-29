@@ -33,7 +33,7 @@ ui.choose = q => { opts = q.opts; line = [q.text].flat().join('\n'); }; ui.banne
 G.api = { save() { saves++; }, radio: noop, shop(id) { shop = id; }, heal(n) { G.player.hp = Math.min(G.player.maxHp, G.player.hp + n); }, placeAtPoint(x, y, z) { G.player.pos.set(x, y, z); }, interact(d) { const h = { ...d, remove() { handles.splice(handles.indexOf(h), 1); } }; handles.push(h); return h; }, removeEnts: noop };
 planet.load(); const home = handles.length, tick = (dt = 1 / 60) => planet.campaign.update(dt), root = zoneRoot('habes').children.find(c => c.name === 'Corrowmere');
 tick(); assert.equal(root.children.length, 1, 'from Glassmere only the skyline is mounted'); assert.ok(root.children[0].visible);
-G.player.pos.set(480, 0, 392); let steps = 0; const place = id => G.places.find(p => p.id === id); while (!place('lanthorn').people.length && steps++ < 60) tick(); assert.ok(steps > 5 && steps < 60, 'the isle builds over several frames as you approach: ' + steps);
+G.player.pos.set(480, 0, 335); let steps = 0; const place = id => G.places.find(p => p.id === id); while (!place('lanthorn').people.length && steps++ < 60) tick(); assert.ok(steps > 5 && steps < 60, 'the isle builds over several frames as you approach: ' + steps);
 const shown = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; }; let draws = 0, tris = 0; root.traverse(o => { if (o.isMesh && shown(o)) { draws++; tris += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); } });
 assert.ok(draws <= 22, 'draws ' + draws); assert.ok(tris < 400000, 'triangles ' + tris); ok(`mounted in ${steps} frames: ${draws} draws, ${Math.round(tris / 1000)}k triangles`);
 // ---- every spot can be stood on, and reached on foot from the mole by the player's own mover
@@ -59,7 +59,7 @@ assert.ok(draws <= 22, 'draws ' + draws); assert.ok(tris < 400000, 'triangles ' 
   const ang = (x, z) => Math.atan2(-x, -z), drive = (route, name) => { const [a, b] = route, v = makeGround('rover', 'habes', V3(a[0], H.height(...a) + .74, a[1]), ang(b[0] - a[0], b[1] - a[1])); v.parked = false; const head = V3(); let i = 1, n = 0;
     while (i < route.length && n++ < 12000) { const [x, z] = route[i], dx = x - v.pos.x, dz = z - v.pos.z, d = Math.hypot(dx, dz); if (d < 5) { i++; continue; } head.set(0, 0, -1).applyQuaternion(v.q); const e = ang(dx, dz) - ang(head.x, head.z), err = Math.atan2(Math.sin(e), Math.cos(e)); driveGround(v, 1 / 30, { steer: Math.max(-1, Math.min(1, -1.8 * err)), throttle: d < 14 ? .16 : .36 }); }
     assert.equal(i, route.length, `${name}: stopped before leg ${i} at ${v.pos.toArray().map(q => q.toFixed(1))}`); removeVehicle(v); };
-  drive([[470, 392], [560, 330], W(-700, -349.5), W(-490, -250), W(-446, -182), W(-431, -110), W(-431, -94), W(-388, -94), W(-340, -94), W(-315.5, -88), W(-315.5, -40), W(-311, -20), W(-311, 48), W(-290, 54), W(-262, 54), W(-240, 57)], 'mole and town');
+  drive([[430, 345], [540, 345], [560, 330], W(-700, -349.5), W(-490, -250), W(-446, -182), W(-431, -110), W(-431, -94), W(-388, -94), W(-340, -94), W(-315.5, -88), W(-315.5, -40), W(-311, -20), W(-311, 48), W(-290, 54), W(-262, 54), W(-240, 57)], 'mole and town');
   drive([W(-262, 54), ...D.ISLE_ROADS[3]], 'Lampfell road'); drive([W(-262, 54), ...D.ISLE_ROADS[2]], 'south road');
   ok('runabout drives the mole, the town, Lampfell and the south road');
 }

@@ -40,7 +40,7 @@ LIST.push(['glassway-walk-touch','glassway-walk.cjs','touch']);
 for (const id of ['habes-landmarks','chandra-hearing']) {
   LIST.push([id+'-desktop',id+'.cjs'], [id+'-touch',id+'.cjs','touch']);
 }
-LIST.push(['node-corrowmere','corrowmere.mjs'],['node-habes','habes.mjs'],['node-habes-court','habes-court.mjs'],['habes-browser','habes-browser.cjs','','300'],['habes-browser-touch','habes-browser.cjs','touch','300']);
+LIST.push(['node-corrowmere','corrowmere.mjs'],['corrowmere-browser','corrowmere-browser.cjs','','300'],['corrowmere-browser-touch','corrowmere-browser.cjs','touch','300'],['node-habes','habes.mjs'],['node-habes-court','habes-court.mjs'],['habes-browser','habes-browser.cjs','','300'],['habes-browser-touch','habes-browser.cjs','touch','300']);
 LIST.push(['node-elyndra','elyndra.mjs'],['elyndra-desktop','elyndra.cjs'],['elyndra-phone','elyndra.cjs','phone']);
 LIST.push(['habes-first-petition-desktop','habes-first-petition.cjs','desktop','300'],['habes-first-petition-phone','habes-first-petition.cjs','phone','300'],['elyndra-second-tally-desktop','elyndra-second-tally.cjs','desktop','300'],['elyndra-second-tally-phone','elyndra-second-tally.cjs','phone','300']);
 LIST.push(['node-chandra-narrative','chandra-narrative.mjs'],['node-chandra-orbit-immersion','chandra-orbit-immersion.mjs'],['node-chandra','chandra.mjs'],['chandra-travel','chandra.cjs'],['chandra-touch','chandra.cjs','phone']);
@@ -66,7 +66,7 @@ LIST.push(['node-wildlife-studies','wildlife-studies.mjs'],['wildlife-studies-de
 LIST.push(['node-wildlife-rhythms','wildlife-rhythms.mjs'],['planetary-wildlife-expansion-desktop','planetary-wildlife-browser.cjs','desktop','expansion','300'],['planetary-wildlife-expansion-phone','planetary-wildlife-browser.cjs','phone','expansion','300']);
 const softwareRelease=args.includes('--software-release');
 const softwareBrowserOnly=args.includes('--software-browser-only');
-const SLOW = /convergence-play|halden-sanctuary|local-work-dialogue|kharuun-copper-interior|habes-landmarks|chandra-hearing|glassway-walk|onboarding|opening-choice|kindling|journey|aloft|opentouch|quests|campaign|hush|arena\.cjs|deeplevels\.cjs|interiors\.cjs|deeps\.cjs|saves\.cjs|encounters\.cjs|bounty\.cjs|story\.cjs|kharuun2?\.cjs|surface\.cjs|prologue\.cjs|metro\.cjs|live-functional\.cjs|budget\.cjs|zenith-commercial\.cjs|zenith-express\.cjs|zenith-pavilions\.cjs|zenith-visual\.cjs|footings\.cjs|capital-fleet\.cjs|capital-corvettes\.cjs|vehicle-tiers-browser\.cjs|public-exhibition-browser\.cjs/;
+const SLOW = /corrowmere-browser|convergence-play|halden-sanctuary|local-work-dialogue|kharuun-copper-interior|habes-landmarks|chandra-hearing|glassway-walk|onboarding|opening-choice|kindling|journey|aloft|opentouch|quests|campaign|hush|arena\.cjs|deeplevels\.cjs|interiors\.cjs|deeps\.cjs|saves\.cjs|encounters\.cjs|bounty\.cjs|story\.cjs|kharuun2?\.cjs|surface\.cjs|prologue\.cjs|metro\.cjs|live-functional\.cjs|budget\.cjs|zenith-commercial\.cjs|zenith-express\.cjs|zenith-pavilions\.cjs|zenith-visual\.cjs|footings\.cjs|capital-fleet\.cjs|capital-corvettes\.cjs|vehicle-tiers-browser\.cjs|public-exhibition-browser\.cjs/;
 const limit = a => (+process.env.VB_TIMEOUT || 170) * (a.some(x => SLOW.test(x)) ? 3 : 1) * 1000;
 const worst = rs => rs.find(r => r.kind !== 'pass') || rs[0];
 

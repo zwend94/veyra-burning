@@ -24,7 +24,7 @@ export const ROADS=[
  [[0,130],[-110,130],[-290,378],[-350,378],[-350,340]],
  ...DIRECT_ROADS,
  // From Tessivar's harbour road to the head of the Long Mole (corrowmere-data).
- [[325,298],[352,375],[470,392],[560,330]]
+ [[385,298],[412,345],[540,345],[560,330]]
 ];
 export const POINTS={
  regent:[0,-51], registrar:[-31,-18], petitioner:[29,-19], market:[56,59], house:[-56,58],

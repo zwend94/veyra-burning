@@ -229,7 +229,7 @@ export function createCorrowmereScene(root) {
     far.add(K.build({ compact: true, cast: false })); far.traverse(o => { o.castShadow = false; }); group.add(far);
   }
   function ribbons() {
-    const K = new Kit(); for (const [run, w, c] of [...ISLE_GRADES.map(r => [r, 5, CC.cobble]), [TRAIL, 1.1, 0x8f8772]]) { const pts = []; for (let i = 0; i < run.length; i++) pts.push([C[0] + run[i][0], run[i][2] + .07, C[1] + run[i][1]]); const { positions, indices } = roadMeshBuffers(roadPlan(pts, { halfWidth: w, maxStep: 5, maxGrade: 1, miterLimit: 3 })), b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(positions, 3)); b.setIndex(new THREE.BufferAttribute(indices, 1)); K.add(b, c, 0, 0, 0, 1, 1, 1, flat); b.dispose(); }
+    const K = new Kit(); for (const [run, w, c] of [...ISLE_GRADES.map(r => [r, 5, CC.cobble]), [TRAIL, 1.1, 0x8f8772]]) { const pts = []; for (let i = 0; i < run.length; i++) pts.push([C[0] + run[i][0], run[i][2] + .1, C[1] + run[i][1]]); const { positions, indices } = roadMeshBuffers(roadPlan(pts, { halfWidth: w, maxStep: 5, maxGrade: 1, miterLimit: 3 })), b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(positions, 3)); b.setIndex(new THREE.BufferAttribute(indices, 1)); K.add(b, c, 0, 0, 0, 1, 1, 1, flat); b.dispose(); }
     return K;
   }
   function step() {

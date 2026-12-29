@@ -43,7 +43,7 @@ export function buildIsleGround(coarse = false) {
     const n = at(i, j); if (!n) continue; const u0 = U0 + i * TILE, v0 = V0 + j * TILE, s = TILE / n, base = pos.length / 3, h = new Float32Array((n + 3) * (n + 3)), hh = (a, b) => h[(b + 1) * (n + 3) + a + 1];
     for (let b = -1; b <= n + 1; b++) for (let a = -1; a <= n + 1; a++) h[(b + 1) * (n + 3) + a + 1] = H(u0 + a * s, v0 + b * s);
     const put = (a, b, drop = 0) => {
-      const u = u0 + a * s, v = v0 + b * s, near = isleRoad(u, v); let y = hh(a, b); if (near < 6.5) y -= .22; if (inTown(u, v, -.4)) y -= .6; if (onMole(C[0] + u, C[1] + v)) y -= 1.4;
+      const u = u0 + a * s, v = v0 + b * s, near = isleRoad(u, v); let y = hh(a, b); if (near < 8) y -= .45; if (inTown(u, v, -.4)) y -= .6; if (onMole(C[0] + u, C[1] + v)) y -= 1.4;
       pos.push(C[0] + u, y - drop, C[1] + v); const gx = (hh(a + 1, b) - hh(a - 1, b)) / (2 * s), gz = (hh(a, b + 1) - hh(a, b - 1)) / (2 * s), l = Math.hypot(gx, 1, gz); nor.push(-gx / l, 1 / l, -gz / l);
       col.push(near < 9 ? 1 - Math.max(0, (near - 5) / 4) : 0, lawn(u, v), 0);
     };

@@ -19,13 +19,15 @@ const V = [
   // Corrowmere, the pilots' isle: local [u, v] plus its centre.
   ...[['isle-mole', .07, [-852, 5, -424], [-560, 2, -284]], ['isle-landfall', .07, [-528, 5, -268], [-440, 6, -60]], ['isle-harbour', .07, [-472, 3, -84], [-440, 6, 60]], ['isle-street', .07, [-431, 2.2, -84], [-428, 4, 40]], ['isle-square', .07, [-322, 4, -20], [-270, 6, 30]],
     ['isle-town-aerial', .1, [-640, 90, -110], [-360, 0, 20]], ['isle-guildhall', .07, [-258, 2.4, 25], [-268, 3, 8]], ['isle-inn', .07, [-291, 2.2, 92], [-304, 1.6, 101]], ['isle-infirmary', .07, [-286, 2.4, -61], [-304, 1.5, -73]], ['isle-estate', .07, [60, 6, 210], [60, 9, 310]], ['isle-garden-aerial', .1, [140, 60, 190], [30, 0, 300]],
-    ['isle-gallery', .07, [46, 2.6, 324], [28, 2, 312]], ['isle-maze', .07, [-3, 28, 252], [-3, 0, 296]], ['isle-baths', .07, [312, 9, 108], [362, 6, 158]], ['isle-pool', .07, [356, 3.4, 150], [374, 1, 168]], ['isle-vineyard', .07, [-104, 5, 104], [-150, 2, 160]], ['isle-lamp', .07, [118, 6, -150], [164, 10, -194]], ['isle-from-fell', .1, [128, 5, -160], [-330, -20, 40]], ['isle-struck', .07, [498, 5, -238], [545, 2, -266]], ['isle-night-town', .55, [-474, 6, -84], [-400, 8, 40]], ['isle-approach-air', .1, [-700, 190, 420], [60, 0, 40]]]
+    ['isle-gallery', .07, [46, 2.6, 324], [28, 2, 312]], ['isle-maze', .07, [-3, 28, 252], [-3, 0, 296]], ['isle-baths', .07, [312, 9, 108], [362, 6, 158]], ['isle-pool', .07, [356, 3.4, 150], [374, 1, 168]], ['isle-vineyard', .07, [-104, 5, 104], [-150, 2, 160]], ['isle-lamp', .07, [118, 6, -150], [164, 10, -194]], ['isle-from-fell', .1, [20, 12, -92], [-330, -40, 40]], ['isle-struck', .07, [498, 5, -238], [545, 2, -266]], ['isle-night-town', .55, [-474, 6, -84], [-400, 8, 40]], ['isle-approach-air', .1, [-700, 190, 420], [60, 0, 40]]]
     .map(([n, t, a, b]) => [n, 's', t, [1430 + a[0], a[1], 760 + a[2]], [1430 + b[0], b[1], 760 + b[2]]]),
   ['approach', 'o', .07, [0, 400, 2900 + 1550], [0, 0, 0]],
   ['nightside', 'o', .07, [-4200, 900, -3000], [0, 0, 0]],
   ['system', 'o', .07, [2500, 4200, 16500], [0, 0, 0]],
   ['station', 'o', .07, [-900 + 520, 550 + 180, 5900 + 720], [-900, 550, 5900]],
   ['yacht', 'o', .07, [3700 + 330, 1000 + 120, 8100 + 430], [3700, 1000, 8100]],
+  ['drift-station', 'o', .07, [-4600 + 430, 1200 + 210, 11200 + 640], [-4600, 1280, 11160]],
+  ['drift-mess', 'i', .07, [-4600 + 11, 1200 - 46.2, 11200 - 67], [-4600 - 5, 1200 - 48, 11200 - 86], 'threadneedle-light'],
   ['fleet', 'o', .07, [2350, 860, 6450], [1300, 690, 5500]]
 ];
 (async () => {
@@ -51,10 +53,10 @@ const V = [
     return { ...info, lum: f(m), con: f(Math.sqrt(L.reduce((a, q) => a + (q - m) ** 2, 0) / n)), sat: f(sat / n), det: f(det / n), dark: f(dark / n), hot: f(hot / n) };
   });
   const out = {};
-  const order = [...V.filter(v => v[1] === 'o'), ...V.filter(v => v[1] === 'd'), ...V.filter(v => v[1] === 's')];
-  for (const [name, kind, t, eye, look] of order) {
-    if (only === 'orbit' ? kind !== 'o' : only === 'surface' ? kind === 'o' : only && kind !== 'd' && !new RegExp(only).test(name)) continue;
-    const ok = await p.evaluate(async ([name, kind, t, eye, look]) => {
+  const order = [...V.filter(v => v[1] === 'o'), ...V.filter(v => v[1] === 'd'), ...V.filter(v => v[1] === 's'), ...V.filter(v => v[1] === 'i')];
+  for (const [name, kind, t, eye, look, dock] of order) {
+    if (only === 'orbit' ? kind !== 'o' : only === 'surface' ? kind === 'o' || kind === 'i' : only && kind !== 'd' && !new RegExp(only).test(name)) continue;
+    const ok = await p.evaluate(async ([name, kind, t, eye, look, dock]) => {
       const { G, cam, env, step } = VB, wait = ms => new Promise(r => setTimeout(r, ms));
       const { HPOS, height } = await import('/js/habes-data.js'), { surfaceFor } = await import('/js/universe.js'), habes = surfaceFor('habes');
       const settle = async () => { for (let i = 0; i < 300 && G.crossing; i++) await wait(20); };
@@ -70,13 +72,18 @@ const V = [
         if (G.zone !== 'habes') return 'descent failed';
         for (let i = 0; i < 45; i++) step(1 / 30); env.t = t; step(1 / 60); return 'ok';
       }
+      if (kind === 'i') { // a docked interior, stood in by the ordinary recovery spawn
+        VB.spawnAt(dock, 'habes-orbit'); await settle(); if (G.zone !== 'habes-orbit') return 'not docked';
+        const V3 = cam.position.constructor, e = new V3(HPOS[0] + eye[0], HPOS[1] + eye[1], HPOS[2] + eye[2]); for (let i = 0; i < 30; i++) step(1 / 30);
+        cam.position.copy(e); cam.lookAt(HPOS[0] + look[0], HPOS[1] + look[1], HPOS[2] + look[2]); cam.updateMatrixWorld(); return 'ok';
+      }
       if (G.zone !== 'habes') return 'not on surface';
       if (G.mode !== 'foot') VB.spawnAt('glassmere', 'habes');
       const V3 = cam.position.constructor, e = new V3(eye[0], height(eye[0], eye[2]) + eye[1], eye[2]), l = new V3(look[0], height(look[0], look[2]) + look[1], look[2]);
       G.api.placeAtPoint(e.x, height(e.x, e.z), e.z); for (let i = 0; i < 30; i++) step(1 / 30);
       env.t = t; step(1 / 60); cam.position.copy(e); cam.lookAt(l); cam.updateMatrixWorld();
       const w = await import('/js/weather.js'); for (let i = 0; i < 20; i++) w.updateWeather(cam, new V3(), .1); return 'ok';
-    }, [name, kind, t, eye, look]);
+    }, [name, kind, t, eye, look, dock]);
     if (ok !== 'ok') { console.log('FAIL  ' + name + ': ' + ok); process.exitCode = 1; continue; }
     out[name] = await measure();
     await p.screenshot({ path: path.join(shots, `habes-gfx-${tag}${phone ? '-phone' : ''}-${name}.png`) });
