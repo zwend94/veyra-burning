@@ -6,6 +6,7 @@ import {roots} from './world.js';
 import {LOOKS, makePerson, animatePerson} from './people.js';
 import {merchant, merchants, registerMerchant} from './merchants.js';
 import {ui} from './ui.js';
+import {syncRigShadow, clearRigShadow} from './rig-shadow.js';
 
 export const HALL_SHOPS = [
   {id:'s_silk_spice', anchor:'shopSilkSpice', place:'glass', name:'Silk and Spice', keeper:'Sela Renn', look:'pim', spec:'boutique', mul:1.15, purse:900, buys:['apparel','trinket','food'], stock:[['look_orchid',1],['weave_fibre',8],['duster',1],['sunfruit',6]], greeting:'The fabric comes by cargo lift and the spices by hand. Take a look; everything on this counter is for sale.'},
@@ -90,6 +91,7 @@ function inReach(row) {
 }
 function release(row) {
   if (!row.rig) return;
+  clearRigShadow(row.rig);
   // Static body buffers/materials belong to people.js's shared figure cache.
   // The native moving coat is the only geometry uniquely owned by this rig.
   if(row.rig.userData.cloth) row.rig.userData.j.hips.children[0]?.geometry?.dispose();
@@ -129,6 +131,13 @@ export function updateHallShops(eye,dt) {
     }
     animatePerson(row.rig,{},dt);
   }
+}
+// Reuse the exact posed rigid shadow mesh for the bounded active city
+// keepers. Do this after animation, once per actual draw, never on catch-up
+// simulation ticks. Other worlds and flight retain their prior behavior.
+export function prepareHallShopShadows() {
+  if(G.mode!=='foot'||G.zone!=='city')return;
+  for(const row of halls)if(row.zone===G.zone&&row.rig?.visible)syncRigShadow(row.rig);
 }
 // Diagnostics reflect actual registered native handles rather than advertised content.
 export const hallShopCoverage=()=>halls.map(row=>({id:row.id,zone:row.zone,front:row.front,keeper:row.keeper,door:row.door,loaded:!!row.rig,handle:row.handle}));
