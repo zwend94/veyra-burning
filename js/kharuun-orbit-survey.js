@@ -1,3 +1,5 @@
+import { acquireRegional } from './asset-library.js';
+import { KHARUUN_VARIANTS } from './regional-asset-variants.js';
 // Ordinary civilian contract: collect sealed survey receipts from two distinct
 // orbital sites, then return to the exchange. Scoped ledger records survive
 // travel and death; nothing is written into surface campaign progress.
@@ -8,12 +10,11 @@ import { advanceOperation, operationStage } from './orbital-ledger.js';
 import { addXp, stand } from './rpg.js';
 import { bump, note } from './journal.js';
 import { ui } from './ui.js';
-import { acquireAsset } from './asset-library.js';
 
 export const SURVEY = 'three-witnesses';
 export const REFINERY = 'sundial-works';
 
-export function createWitnessRoute(zone, at, acquire = acquireAsset) {
+export function createWitnessRoute(zone, at, acquire = acquireRegional(KHARUUN_VARIANTS)) {
   const points = [
     {id:'dustward-beacon',name:'Dustward Beacon',pos:V3(...at(7100,1050,3500)),description:'A civilian approach clock recording water deliveries.'},
     {id:'pale-derrick',name:'Pale Derrick',pos:V3(...at(7800,650,6900)),description:'A retired mineral sampler; its service register is still readable.'},

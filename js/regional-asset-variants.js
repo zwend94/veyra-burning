@@ -1,0 +1,100 @@
+import { registerAssetVariant } from './asset-variants.js';
+import { PLANET_VISUAL_PROFILES } from './planet-visual-profiles.js';
+
+const finishes = {
+  civicCeramic: {
+    'Workshop matte': {tint:[.84,.94,.92],roughness:.79,metalness:.04},
+    'Brushed metal': {tint:[.96,.77,.59],roughness:.62,metalness:.45},
+  },
+  researchCeramic: {
+    'Workshop matte': {tint:[.73,.93,.96],roughness:.6,metalness:.08},
+    'Brushed metal': {tint:[.76,.91,.97],roughness:.42,metalness:.55},
+  },
+  saltExposure: {
+    'Workshop matte': {tint:[.8,.93,.95],roughness:.9,metalness:.05},
+    'Brushed metal': {tint:[.76,.86,.85],roughness:.78,metalness:.3},
+  },
+  marineInstrument: {
+    'Workshop matte': {tint:[.66,.9,.96],roughness:.58,metalness:.08},
+    'Brushed metal': {tint:[.78,.91,.94],roughness:.44,metalness:.52},
+  },
+  courtBrass: {
+    'Workshop matte': {tint:[.87,.9,.79],roughness:.7,metalness:.06},
+    'Brushed metal': {tint:[.98,.8,.56],roughness:.44,metalness:.58},
+  },
+  desertService: {
+    'Workshop matte': {tint:[.95,.83,.68],roughness:.91,metalness:.04},
+    'Brushed metal': {tint:[.84,.76,.64],roughness:.84,metalness:.28},
+  },
+  carrierHarness: {
+    'Brushed metal': {tint:[.95,.76,.57],roughness:.87,metalness:.22},
+  },
+  stallHardware: {
+    'Brushed metal': {tint:[.73,.88,.77],roughness:.67,metalness:.29},
+  },
+  surveyHardware: {
+    'Brushed metal': {tint:[.94,.84,.53],roughness:.53,metalness:.41},
+  },
+  orbitalAlloy: {
+    'Workshop matte': {tint:[.77,.85,.9],roughness:.67,metalness:.12},
+    'Brushed metal': {tint:[.93,.96,.98],roughness:.48,metalness:.62},
+  },
+  orbitalFreight: {
+    'Workshop matte': {tint:[.95,.83,.65],roughness:.87,metalness:.06},
+    'Brushed metal': {tint:[.82,.82,.81],roughness:.73,metalness:.38},
+  },
+  reliefFittings: {
+    'Workshop matte': {tint:[.87,.96,.91],roughness:.59,metalness:.07},
+    'Brushed metal': {tint:[.76,.89,.91],roughness:.52,metalness:.46},
+  },
+  rainService: {
+    'Workshop matte': {tint:[.83,.84,.85],roughness:.85,metalness:.06},
+    'Brushed metal': {tint:[.8,.84,.88],roughness:.62,metalness:.43},
+  },
+};
+
+function regional(planet, finishesByAsset) {
+  if (!PLANET_VISUAL_PROFILES[planet]) throw new Error('Unknown visual profile: ' + planet);
+  return Object.freeze(Object.fromEntries(Object.entries(finishesByAsset).map(([assetId,recipe]) => {
+    const {finish,geometryByQuality,marking} = typeof recipe === 'string' ? {finish:recipe} : recipe;
+    const id = planet + '/' + finish + '/' + assetId;
+    const base=finishes[finish];
+    const materials=marking ? {...base,'Workshop matte':{...base['Workshop matte'],marking}} : base;
+    registerAssetVariant({id, assetId, planet, materials, finish, geometryByQuality});
+    return [assetId, id];
+  })));
+}
+
+export const CHANDRA_CIVIC_VARIANTS = regional('chandra', {
+  'zenith-dining-booth':'civicCeramic',
+  'command-console':{finish:'researchCeramic',geometryByQuality:{low:'station-twin',medium:'station-twin'}},
+  'zenith-retail-counter':'civicCeramic',
+});
+export const ELYNDRA_VARIANTS = regional('elyndra', {
+  'metro-transit-platform':'saltExposure', 'zenith-retail-counter':'saltExposure',
+  'pump-skid':'saltExposure', 'table-set':'saltExposure',
+  'zenith-hub-observatory-console':'marineInstrument', 'holo-table':'marineInstrument',
+  'command-console':'marineInstrument', 'cargo-crate':'saltExposure',
+  'elyndra-monitoring-skiff':{finish:'marineInstrument',marking:{band:[.58,.93],above:.12,color:[.16,.72,.78]}},
+  'cargo-tug':'saltExposure',
+});
+export const HABES_VARIANTS = regional('habes', {
+  'zenith-retail-counter':'courtBrass', 'zenith-berth-suite':'courtBrass',
+  'zenith-dining-booth':'courtBrass', 'habes-reception-terrace':'courtBrass',
+});
+export const KHARUUN_VARIANTS = regional('kharuun', {
+  'pump-skid':'desertService', 'cargo-crate':'desertService',
+  'kharuun-condenser':'desertService', 'kharuun-cistern':'desertService',
+  'kharuun-windpump':'desertService',
+  // The metallic hips primitive is equipment hardware. The shared matte
+  // material also covers skin and is deliberately outside these recipes.
+  'dockhand':'carrierHarness', 'market-vendor':'stallHardware',
+  'kharuun-field-surveyor':'surveyHardware',
+});
+export const VEYRA_VARIANTS = regional('veyra', {
+  'metro-transit-platform':'rainService',
+  'station-hub':'orbitalAlloy', 'station-ring':'orbitalAlloy',
+  'docking-arm':'orbitalFreight', 'hangar-bay':'orbitalFreight',
+  'cargo-tug':{finish:'orbitalFreight',marking:{band:[1.15,1.65],above:.24,color:[.95,.47,.09]}},
+  'relief-shuttle':{finish:'reliefFittings',marking:{band:[-.72,-.28],above:.12,color:[.64,.90,.77]}},
+});

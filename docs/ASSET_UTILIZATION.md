@@ -1,5 +1,20 @@
 # Asset placement and utilization ledger
 
+## Regional variants and spacecraft fittings
+
+The [source inventory command](../tools/asset-source-inventory.cjs) combines manifest entries, placement ledger evidence and literal source references. It emits procedural factory candidates with review status. A source reference alone does not establish a native mount.
+
+[Regional variants](../js/regional-asset-variants.js) select authored material slots through the existing loader. Placement code keeps its source ID, transform, collision and animation, and bounds loading through the existing leases. The current native consumers include the Veyra orbital waystation and service craft, Chandra civic orbit, Habes public interiors, Elyndra orbital monitoring and surface props, the Kharuun Witness route and surface equipment, and Veyra metro anchors.
+
+Kharuun’s three cast recipes target the metallic hips primitive used for equipment hardware, leaving skin and the animation hierarchy as authored. The Chandra research console substitutes a surveyed smaller model on low and medium quality after checking identical bounds and collision, static animation status, and resource ceilings.
+
+Integration reconciliation: authored quality tiers now retain their chosen geometry and canonical regional finishes together; no change to collision or animation. The current inventory command reports 150 manifest entries, 32 regional definitions, 76 named procedural declarations and 144 unreviewed factory candidates. Actual focused asset-library, asset-places, Elyndra, Habes, Zenith and spacecraft display tests passed on the reconciled source. The original software WebGL captures remain historical evidence; new ordinary-input visuals and physical-device review are pending.
+
+The [spacecraft fitting inventory](../js/spacecraft-components.js) uses registered asset IDs. Six configurations mount on unnamed host models in Zenith’s Grand Concourse and stream one display on approach. The demonstrations use existing procedural base hulls and one released lease per fitting. Their exhibition status is separate from native placements.
+
+The Chandra booth camera fixture records matched software WebGL images at [desktop baseline](evidence/asset-variants/chandra-civic-desktop-base.png), [desktop variant](evidence/asset-variants/chandra-civic-desktop-variant.png), [phone baseline](evidence/asset-variants/chandra-civic-phone-base.png) and [phone variant](evidence/asset-variants/chandra-civic-phone-variant.png). The same mount reports three draws and 654 triangles in every view. This fixture exercises model rendering at two viewport sizes. Physical-device and ordinary-input visual acceptance are pending.
+
+
 Production scope: #105 hub and #109 exhibits, plus #102/#106 batches registered in main (107 manifest records) and #111 native placements. The matrix is a source audit, not a rendered acceptance claim. Source references distinguish gameplay anchors, reserved/conditional plan references, and actual exhibit mounts. Before future asset PRs close, add a native consumer, a bounded Zenith exhibit or an explicit exception to this ledger. Zenith scale exhibits are representations, not new gameplay systems or collision geometry. Native placement remains a subsequent integration checkpoint.
 
 Status: **Mounted** = source consumer, with deterministic verification as appropriate (not universal rendered evidence); **Partial** = optional/fallback or plan reference requiring placement confirmation; **Exhibit** = mounted in a Zenith gallery with one local lease; **Pending** = no mounted consumer in current tree; **Exception** = retained legacy prototype; **Material** = texture row, outside GLB scope. Conditional source references are explicitly distinguished from verified exhibit mounts.
@@ -169,3 +184,5 @@ Three exact Dominion fittings preserve original authored collision; model stream
 Release evidence: independent review #118 reported asset showroom, Metro and Zenith touch pass; desktop Zenith timed out during actual progression through the Grand Concourse, and global measured budgets failed. These are not recorded as successful rendered acceptance. #114 native placement remains a separate unmerged workstream; its evidence belongs in this ledger only after integration.
 
 **Listening Court native reuse:** `listener-gate`, `listener-hall`, `listener-tower`, `listener-practice`, `listener-cell`, `listener-archive`, `listener-chime` are used in the directly attached Halden court by bounded `placeAssets` leases. Actual registered fixture loads/clearance/disposal verified in `tests/halden-sanctuary.mjs`; desktop and phone normal walking and nine actual model mounts verified in hosted run 52218451178.
+
+The scientific spacecraft [desktop](evidence/asset-variants/scientific-spacecraft-desktop.png) and [phone](evidence/asset-variants/scientific-spacecraft-phone.png) captures show the existing Finch beside its assembly with a dome, dish, sensor mast and solar panel. Both models together use 11 draws and 3,858 triangles in the camera fixture.

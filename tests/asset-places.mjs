@@ -6,7 +6,8 @@ import { register } from 'node:module';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){if(s==='three')return {url:${JSON.stringify(new URL('../js/vendor/three/build/three.module.min.js', import.meta.url).href)},shortCircuit:true};return n(s,c)}`));
 const noop = () => {}, any = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => '' : any(), apply: () => any(), set: () => true, construct: () => any() });
 Object.assign(globalThis, { document: any(), addEventListener: noop, matchMedia: () => ({ matches: false, addEventListener: noop }), localStorage: { getItem: () => null, setItem: noop } });
-const { createAssetLibrary } = await import('../js/asset-library.js');
+const { KHARUUN_VARIANTS, VEYRA_VARIANTS } = await import('../js/regional-asset-variants.js');
+const { createAssetLibrary, acquireRegional } = await import('../js/asset-library.js');
 const { placeAssets, placedBoxes, restHeight, footprint } = await import('../js/asset-places.js');
 const { KHARUUN_PLACES, REACH_PLACES, FRONTIER_PLACES, GREEN_PLACES } = await import('../js/khdressing.js');
 const { buildScene } = await import('../js/khscene.js');
@@ -89,7 +90,16 @@ for (let i = 1; i < REACH_TRAIL.length; i++) for (let t = 0; t <= 1; t += .02) {
 const parent = new THREE.Group(), providers = new Set();
 const provide = (zone, fn) => { assert.equal(zone, 'kharuun'); providers.add(fn); return () => providers.delete(fn); };
 const walls = (x, z) => { const out = []; for (const fn of providers) fn(x, z, 3, out); return out.length; };
-const placed = placeAssets({ provide, parent, zone: 'kharuun', rows: KHARUUN_PLACES, ground: height, acquire: async id=>{const lease=await library.get(id);lease.scene.name=id;return lease;}, manifest: library.listing });
+const acquireKharuun = acquireRegional(KHARUUN_VARIANTS,library.get,{listing:library.listing});
+const placed = placeAssets({
+  provide,parent,zone:'kharuun',rows:KHARUUN_PLACES,ground:height,manifest:library.listing,
+  acquire:async id=>{
+    const lease=await acquireKharuun(id);
+    lease.scene.name=id;
+    lease.scene.userData.testVariant=lease.variant?.id;
+    return lease;
+  }
+});
 assert.equal(walls(-46, -18), 0, 'no wall before the model is there');
 assert.equal(await placed.ready, 0, 'entering a zone alone does not load distant geometry');
 placed.update(.1, { x: -40, z: -10 });
@@ -124,6 +134,14 @@ const nearBoxes=(x,z)=>{const a=[];for(const f of providers)f(x,z,.32,a);return 
 assert.ok(nearBoxes(1940,603.52).length>0,'actual arcade columns collide');
 assert.equal(nearBoxes(1942,603.52).length,0,'open arcade path stays clear');
 assert.ok(nearBoxes(1940,616).length>0,'seating actual collision');
+const surfaceVariants=KHARUUN_PLACES.filter(row=>Object.hasOwn(KHARUUN_VARIANTS,row.id));
+for(const row of surfaceVariants){
+  const [x,z]=row.at;
+  placed.update(.1,{x,y:height(x,z),z});
+  await placed.ready;
+  assert.ok(shown().some(o=>o.position.x===x&&o.position.z===z&&o.userData.testVariant===KHARUUN_VARIANTS[row.id]),'regional Kharuun mount at '+row.at);
+}
+console.log('ok   '+surfaceVariants.length+' Kharuun surface variant placements mounted at their native locations');
 placed.update(.1, { x: 2000, z: 2000 });
 assert.equal(placed.mounted, 0);
 assert.equal(library.usage().bytes, 0, 'moving out of range releases model leases');
@@ -178,9 +196,12 @@ console.log('ok   placed models: clear spots, lazy mount, near-only drawing, col
     }
     providers.clear();
     const provideAny = (z, fn) => { providers.add(fn); return () => providers.delete(fn); };
+    const regional = acquireRegional(zone==='space'?VEYRA_VARIANTS:{}, library.get);
     const scene = orbitDressing(zone, rows, {
       acquire: async id => {
-        const lease = await library.get(id); lease.scene.name = id; return lease;
+        const lease = await regional(id); lease.scene.name = id;
+        if(zone==='space')assert.equal(lease.variant.id,VEYRA_VARIANTS[id]);
+        return lease;
       },
       manifest: library.listing, provide: provideAny,
     });

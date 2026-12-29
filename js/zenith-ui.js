@@ -35,7 +35,7 @@ export function openZenithDirectory(){
     ZENITH_SHOPS.filter(m=>m.point.startsWith('market')).forEach(m=>p(m.name+' • '+m.spec));
     h('Lower gallery');p('Passenger cabin, hangar, all eleven merchants, crafting, clothing, dining and ship fitting.');
     h('Upper gallery');p('Take the lift beside the cabin for Undertow, Circuit Garden, Twin Dials, lane simulator, visitor berth, purchasable Crown Suite (stash, wardrobe and trophies), and independent developer bench.');
-    h('Public collections');p(EXHIBITS.length+' published physical exhibits can be inspected beside their marked plinths. No campaign or ability is unlocked by a display.');
+    h('Public collections');p(EXHIBITS.length+' public exhibits can be inspected at their display markers.');
     for(const d of HUB_DISTRICTS){h(d.name);p(d.blurb+' Use the front entrance bank or rear express directory for any deck or the public hangar.');for(const a of [...ZENITH_PAVILIONS,...ZENITH_LANDMARKS].filter(a=>a.deck===d.id))p(a.label);}
   });}sh.start();
 }
@@ -50,6 +50,10 @@ export function openZenithExhibit(e){
   function draw(){
     sh.redraw(body,()=>{
       $('h3','',body,'Public collection • scale display');
+      if(e.demonstration){
+        $('p','note',body,'This scale model combines an existing hull with optional spacecraft fittings.');
+        return;
+      }
       $('p','note',body,'The model on the plinth is a public visual study, not a usable ship, building or campaign location.');
       if(e.id.startsWith('listener')){
         $('p','note',body,G.flags.hush?'Review the notes you have earned in your own journal. A model cannot bestow Hush abilities.':'The exhibit is a study of architectural forms. Its purpose and provenance remain unresolved.');
@@ -62,6 +66,7 @@ export function openZenithExhibit(e){
     });
   }
   sh.start();
+  if(e.demonstration)return;
   assetManifest().then(rows=>{record=rows.find(r=>r.id===e.id);failed=!record;if(sh.el.isConnected)draw();}).catch(()=>{failed=true;if(sh.el.isConnected)draw();});
 }
 export function openZenithCoverage(){

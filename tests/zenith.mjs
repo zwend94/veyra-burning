@@ -253,21 +253,27 @@ assert.ok(dresser.count()<=4&&drawBudget<=12);
 console.log(JSON.stringify({retailInstances:RETAIL_BAYS.length,retailDraws:retail.children.length,distinctLease:1}));
 dresser.clear();assert.equal(visualRoot.children.length,0);assert.equal(acquired,released);
 for(const id of ['zenith-hub-observatory-console','zenith-hub-maintenance-console'])assert.ok(used.has(id),'native desk model not mounted '+id);
-assert.equal(EXHIBITS.length,33);
-assert.equal(new Set(EXHIBITS.map(e=>e.id)).size,33);
+assert.equal(EXHIBITS.length,39);
+assert.equal(new Set(EXHIBITS.map(e=>e.id)).size,39);
 for(const e of EXHIBITS){
   const approach=V3(...exhibitApproach(e));
   assert.equal(nearestExhibit(approach).m,e);
   assert.equal(nearestExhibit(V3(approach.x,12,approach.z)),null);
-  assert.ok(ids.has(e.id));
+  assert.ok(e.demonstration||ids.has(e.id));
   const q=V3(ZENITH_POS[0]+approach.x,ZENITH_POS[1]+e.y,ZENITH_POS[2]+e.z);
   assert.equal(groundAt(q.x,q.y+.5,q.z,.1),q.y);
   assert.equal(solid(q.x,q.y+1,q.z,.4,.8).length,0);
-  assert.equal(groundAt(ZENITH_POS[0]+e.x,q.y+1.4,q.z,.1),q.y+.85);
+  if(!e.demonstration)assert.equal(groundAt(ZENITH_POS[0]+e.x,q.y+1.4,q.z,.1),q.y+.85);
   dresser.update(approach,true);
-  await settle(()=>visualRoot.children.length===1&&used.has(e.id));
+  await settle(()=>visualRoot.children.length===1&&(e.demonstration||used.has(e.id)));
   assert.ok(drawBudget<=12&&dresser.count()===1);
   const b=new THREE.Box3().setFromObject(visualRoot.children[0]);
+  if(e.demonstration){
+    let visualDraws=0;visualRoot.children[0].traverse(node=>{if(node.isMesh)visualDraws++;});
+    assert.ok(visualDraws<=12,'fitted spacecraft display budget '+e.id);
+    assert.ok(b.max.x-b.min.x<=2.501&&b.max.z-b.min.z<=2.501&&b.min.y>=e.y+2.64);
+    continue;
+  }
   assert.ok(b.min.x>=e.x-1.81&&b.max.x<=e.x+1.81&&b.min.z>=e.z-1.81&&b.max.z<=e.z+1.81&&b.min.y>=e.y+.84&&b.max.y<=e.y+3.66,JSON.stringify({id:e.id,min:b.min,max:b.max}));
 }
 dresser.clear();assert.equal(visualRoot.children.length,0);assert.equal(acquired,released);

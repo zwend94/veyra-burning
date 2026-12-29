@@ -323,6 +323,69 @@ pair[0].release();assert.equal(releasedFinish,0);
 pair[1].release();assert.equal(releasedFinish,1);
 console.log('ok   named native asset finishes: opt-in, same geometry/draws, shared material and final lease disposal');
 
+const { assetVariants, acquireRegional } = await import('../js/asset-library.js');
+const definitions = assetVariants();
+assert.equal(new Set(definitions.map(d=>d.id)).size,definitions.length);
+const meshes = scene => {
+  const result = [];
+  scene.traverse(object=>{if(object.isMesh)result.push(object);});
+  return result;
+};
+for(const definition of definitions){
+  const row=list.find(item=>item.id===definition.assetId);
+  assert.equal(row?.format,'glb',definition.id);
+  const acquire=acquireRegional({[row.id]:definition.id},lib.get,{listing:lib.listing});
+  const [base,first,second]=await Promise.all([lib.get(definition.geometryByQuality.medium ?? row.id),acquire(row.id),acquire(row.id)]);
+  const original=meshes(base.scene),a=meshes(first.scene),b=meshes(second.scene);
+  assert.equal(first.draws,base.draws);
+  assert.equal(first.triangles,base.triangles);
+  assert.equal(first.animations,base.animations);
+  assert.deepEqual(new Box3().setFromObject(first.scene),new Box3().setFromObject(base.scene));
+  const changed=new Set();
+  for(let i=0;i<a.length;i++){
+    assert.equal(a[i].geometry,original[i].geometry);
+    assert.equal(b[i].geometry,original[i].geometry);
+    const material=a[i].material,native=original[i].material,twin=b[i].material;
+    if(!Object.hasOwn(definition.materials,native.name)){
+      assert.equal(material,native);
+      continue;
+    }
+    changed.add(material);
+    assert.notEqual(material,native);
+    assert.notEqual(material,twin);
+    assert.deepEqual(material.color,twin.color);
+    assert.equal(material.roughness,twin.roughness);
+    if(definition.materials[native.name].marking){
+      assert.notEqual(material.customProgramCacheKey(),native.customProgramCacheKey());
+      assert.equal(material.customProgramCacheKey(),twin.customProgramCacheKey());
+      const shader={uniforms:{},vertexShader:'#include <common>\n#include <begin_vertex>',fragmentShader:'#include <common>\n#include <color_fragment>\n#include <roughnessmap_fragment>'};
+      material.onBeforeCompile(shader,null);
+      assert.match(shader.fragmentShader,/markMask/);
+      if(native.userData.rigidFinish)assert.match(shader.fragmentShader,/vfVariation/);
+    }else assert.equal(material.onBeforeCompile,native.onBeforeCompile);
+    assert.ok(!material.color.equals(native.color)||material.roughness!==native.roughness);
+  }
+  assert.ok(changed.size,definition.id+' has authored material slots');
+  let disposed=0;
+  for(const material of changed)material.addEventListener('dispose',()=>disposed++);
+  first.release();first.release();
+  assert.equal(disposed,changed.size);
+  second.release();base.release();
+}
+assert.deepEqual(lib.usage(),{bytes:0,triangles:0,loading:0,queued:0});
+console.log('ok   regional variants: '+definitions.length+' validated sources, deterministic finishes, shared geometry and isolated disposal');
+
+const {CHANDRA_CIVIC_VARIANTS}=await import('../js/regional-asset-variants.js');
+const low=await acquireRegional(CHANDRA_CIVIC_VARIANTS,lib.get,{listing:lib.listing,quality:'low'})('command-console');
+const high=await acquireRegional(CHANDRA_CIVIC_VARIANTS,lib.get,{listing:lib.listing,quality:'high'})('command-console');
+assert.equal(low.sourceId,'station-twin');
+assert.equal(high.sourceId,'command-console');
+assert.ok(low.triangles<high.triangles&&low.draws<=high.draws);
+await assert.rejects(acquireRegional(CHANDRA_CIVIC_VARIANTS,lib.get,{quality:'low',listing:async()=>[
+  ...list.filter(r=>r.id!=='station-twin'),{...list.find(r=>r.id==='station-twin'),boundsM:[]}
+]})('command-console'),/Incompatible geometry/);
+low.release();high.release();
+assert.deepEqual(lib.usage(),{bytes:0,triangles:0,loading:0,queued:0});
 // Authored quality variants are genuine geometry choices, not a renderer
 // setting alias. Every variant uses the exact canonical envelope, original
 // node transforms/animation tracks and material submission count.
@@ -350,5 +413,17 @@ console.log('ok   named native asset finishes: opt-in, same geometry/draws, shar
   decoded.forEach(m=>m.dispose());
   stats.push([id,...models.map(a=>[a.triangles,a.draws,a.bytes])]);
  }
+ const {KHARUUN_VARIANTS}=await import('../js/regional-asset-variants.js');
+ const regional=acquireRegional(KHARUUN_VARIANTS,lib.get,{listing:lib.listing});
+ for(const id of ['dockhand','dockhand-medium','dockhand-high']){
+  const [original,styled]=await Promise.all([lib.get(id),regional(id)]);
+  assert.equal(styled.sourceId,id);
+  assert.equal(styled.variant.id,KHARUUN_VARIANTS.dockhand);
+  assert.equal(styled.triangles,original.triangles);
+  assert.equal(styled.animations,original.animations);
+  assert.deepEqual(new Box3().setFromObject(styled.scene),new Box3().setFromObject(original.scene));
+  styled.release();original.release();
+ }
+ assert.deepEqual(lib.usage(),{bytes:0,triangles:0,loading:0,queued:0});
  console.log('ok quality geometry, canonical bounds and exact animation tracks '+JSON.stringify(stats));
 }

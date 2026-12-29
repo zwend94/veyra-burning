@@ -1,3 +1,5 @@
+import { acquireRegional } from './asset-library.js';
+import { HABES_VARIANTS } from './regional-asset-variants.js';
 import { paintHabes as orbitalPaint } from './planet-art.js';
 import {buildHabesGlobe,paintHabesGiant} from './habes-globe.js';
 // Habes's surface owns all local geometry, story handles, and vehicle leases.
@@ -17,7 +19,6 @@ import {buildRover,ROVER,WHEEL_R} from './khrover.js';
 import {registerGround} from './ground.js';
 import {populate,linkNodes} from './crowd.js';
 import {updateSky} from './city.js';
-import {acquireAsset} from './asset-library.js';
 import {tickHabesLook} from './habes-look.js';
 
 const center=V3(...HPOS),root=zoneRoot(HZONE);
@@ -28,7 +29,7 @@ registerHabesOrbit(globe,{populate});
 registerGround(HZONE,'rover',{spec:{...ROVER,name:'Glassmere Runabout'},build:()=>buildRover(0x547d75),continuous:true,support:(x,z)=>dryGround(x,z)?height(x,z):null,animate:(v,speed,dt)=>{for(const w of v.wheels)w.rotation.x-=speed*dt/WHEEL_R;}});
 // The centralized luxury kits are instances only when nearby. Failed or
 // budget-refused asset requests leave the authored static furnishings intact.
-export function createHabesDressing(group,acquire=acquireAsset,fallbacks=new Map()){
+export function createHabesDressing(group,acquire=acquireRegional(HABES_VARIANTS),fallbacks=new Map()){
  const slots=new Map();let dead=false;
  function update(p){
   if(dead)return;const near=HABES_MODELS.map(m=>({m,d:p.distanceToSquared(V3(...m.at))})).filter(q=>q.d<55**2).sort((a,b)=>a.d-b.d).slice(0,2);
@@ -45,7 +46,7 @@ let scene=null,story=null,court=null,isle=null,dressing=null,removeBoxes=null,re
 export function load(){
  if(scene)return;scene=buildHabesScene();root.add(scene.group);
  removeBoxes=addProvider(HZONE,(x,z,r,out)=>{for(const b of scene.boxes)if(b.x1>x-r&&b.x0<x+r&&b.z1>z-r&&b.z0<z+r)out.push(b);isle?.provide(x,z,r,out);});
- removeFloor=setFloor(HZONE,height);story=createHabesStory();court=createHabesCourt();isle=createCorrowmere(root);dressing=createHabesDressing(root,acquireAsset,scene.fallbacks);
+ removeFloor=setFloor(HZONE,height);story=createHabesStory();court=createHabesCourt();isle=createCorrowmere(root);dressing=createHabesDressing(root,undefined,scene.fallbacks);
  for(const p of G.places.filter(q=>q.zone===HZONE&&DISTRICTS.some(d=>d.id===q.id))){
   const glass=p.id==='glassmere',nodes=[];for(let x=glass?-72:-24;x<=(glass?72:24);x+=12)for(let z=glass?-42:-18;z<=36;z+=12){const a=p.x+x,b=p.z+z,y=height(a,b);if(!scene.boxes.some(q=>a>=q.x0-.9&&a<=q.x1+.9&&b>=q.z0-.9&&b<=q.z1+.9&&q.y0<y+1.4&&q.y1>y+.1))nodes.push([a,y,b]);}
   p.nodes=nodes;p.links=linkNodes(nodes,scene.boxes,19);p.folk=p.id==='glassmere'?8:3;populate(p);
