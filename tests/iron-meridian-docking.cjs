@@ -2,7 +2,10 @@
 // checkpoint. Every action from departing Zenith to disembarking, including
 // all four targets and the dock command, uses normal DOM inputs.
 const path=require('node:path'), touch=process.argv.includes('touch');
+const began=Date.now(),phase=(name,more={})=>console.log('QA_PHASE '+JSON.stringify({test:'meridian',phase:name,wallMs:Date.now()-began,...more}));
 require('./lib.cjs').run(async p=>{
+  p.on('console',m=>{if(m.text().startsWith('QA_PROGRESS '))console.log(m.text());});
+  phase('ordinary-opening-returned');
   if(touch)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
   await p.evaluate(()=>{
     const {G}=VB; G.story=6; G.joined=true;
@@ -14,11 +17,22 @@ require('./lib.cjs').run(async p=>{
     };
   });
   await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
+  phase('legitimate-checkpoint-ready');
   const state=()=>p.evaluate(()=>({alive:VB.P.alive,mode:VB.G.mode,zone:VB.G.zone,at:VB.G.api.dockedAt(),obj:B.obj(),prompt:B.prompt(),pos:VB.P.pos.toArray(),feet:VB.P.body.p.toArray(),r:VB.P.r,hp:VB.P.hp,hull:VB.G.veh?.hull,shield:VB.G.veh?.shield,gens:VB.caps.meridian.subs.filter(e=>e.type==='gen').map(e=>({alive:e.alive,hull:e.hull})),gensDead:VB.G.flags.gensDead,last:VB.G.last,step:VB.missions.step(),death:VB.G.rpg?.stats?.deaths}));
-  const run=await p.evaluate(async()=>{const pilot=await PILOT;pilot.T.careful=true;return pilot.play(7,240000,1600,()=>!VB.P.alive||(/Dock at Iron Meridian/i.test(B.prompt())&&VB.G.flags.gensDead));});
+  phase('approach-eval-start');
+  const run=await p.evaluate(async()=>{
+    const pilot=await PILOT;pilot.T.careful=true;
+    // Read-only bounded diagnostic, not a new pilot action or a deadline.
+    const at=performance.now(),t0=pilot.T.t,report=()=>{try{console.log('QA_PROGRESS '+JSON.stringify({phase:'meridian-approach',elapsedMs:Math.round(performance.now()-at),simSeconds:Math.round(pilot.T.t-t0),zone:VB.G.zone,mode:VB.G.mode,alive:VB.P.alive,frozen:!!VB.G.frozen,modal:VB.ui.isOpen()}));}catch{}};
+    report();const interval=setInterval(report,25000);
+    try{return await pilot.play(7,240000,1600,()=>!VB.P.alive||(/Dock at Iron Meridian/i.test(B.prompt())&&VB.G.flags.gensDead));}finally{clearInterval(interval);report();}
+  });
+  // Log the return before the separate page-state RPC; on a saturated runner
+  // the latter previously timed out before APPROACH could print anything.
+  phase('approach-eval-returned',{done:run.done,simSeconds:run.t});
   console.log('APPROACH',JSON.stringify(run),JSON.stringify(await state()));
   const s=await state();if(!s.alive||!s.gensDead||s.gens.length!==4||s.gens.some(g=>g.alive)||!/Dock at Iron Meridian/i.test(s.prompt)){console.log('DAMAGE',JSON.stringify(await p.evaluate(()=>DOCK_TRACE)));throw Error('ordinary route failed before dock action');}
-  await p.shot('meridian-before-dock-'+(touch?'phone':'desktop'));
+  phase('before-dock-capture');await p.shot('meridian-before-dock-'+(touch?'phone':'desktop'));
   await p.evaluate(()=>{B.tap('KeyE');VB.step(1/60);});console.log('ACTION',JSON.stringify(await state()));
   for(let i=0;i<40;i++){
     await p.sim(.25);const s=await state();if(i%4===0||!s.alive)console.log('DOCK',JSON.stringify(s));
@@ -32,7 +46,7 @@ require('./lib.cjs').run(async p=>{
   if(touch){const input=await p.evaluate(()=>({used:B.used,blocked:B.blocked}));console.log('TOUCH',JSON.stringify(input));p.ok(input.used.stick&&input.used.act&&!input.blocked.act,'actual mobile controls used for flight and docking');}
   // Ordinary page reload + Continue restores the exact persistent mission
   // checkpoint; a safe external recovery berth remains valid if authored.
-  await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.getByRole('button',{name:'Continue',exact:true}).click();await p.waitForTimeout(500);await p.sim(.25);
+  phase('reload-start');await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.getByRole('button',{name:'Continue',exact:true}).click();await p.waitForTimeout(500);await p.sim(.25);
   await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>window.B?.inp,null,{polling:50,timeout:10000});
   if(touch)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
   await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
@@ -47,6 +61,6 @@ require('./lib.cjs').run(async p=>{
     for(let i=0;i<40;i++){await p.sim(.25);const s=await state();if(!s.alive||s.mode==='foot')break;}
     await p.sim(.4);
   }
-  const resumed=await state();console.log('CONTINUED ABOARD',JSON.stringify(resumed));p.ok(resumed.alive&&resumed.mode==='foot'&&resumed.at==='meridian'&&resumed.step===end.step&&resumed.gens.every(g=>!g.alive),'ordinary return after Continue preserves access, deck support and campaign progression');
+  phase('ordinary-return-state-query');const resumed=await state();console.log('CONTINUED ABOARD',JSON.stringify(resumed));p.ok(resumed.alive&&resumed.mode==='foot'&&resumed.at==='meridian'&&resumed.step===end.step&&resumed.gens.every(g=>!g.alive),'ordinary return after Continue preserves access, deck support and campaign progression');
 
 },touch?{touch:true,tap:true,w:400,h:860}:{}).catch(e=>{console.error(e);process.exitCode=1;});
