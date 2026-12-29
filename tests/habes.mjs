@@ -186,7 +186,7 @@ assert.ok(roster.some(c=>c.world==='Veyra'&&c.name==='Tamsin'));
 const savedRoster=knownContacts(upgrade({v:2,story:0,flags:JSON.parse(JSON.stringify(G.flags)),owned:['kestrel']},VEH).flags);
 assert.deepEqual(savedRoster,roster);
 p.unload();assert.equal(handles.length,0);assert.equal(zoneRoot(HZONE).children.length,0);p.load();assert.equal(handles.length,count+1);p.unload();
-G.zone=HORBIT;assert.deepEqual(knownContacts(),roster);G.places=[];o.init();o.init();assert.equal(G.places.length,3);const station=G.places[0];assert.equal(savedPlace(G.places,station.id,HORBIT),station);assert.equal(groundAt(station.pads[0].x,station.y+1,station.pads[0].z),station.y);o.load();o.load();assert.equal(handles.length,5+3+5);
+G.zone=HORBIT;assert.deepEqual(knownContacts(),roster);G.places=[];o.init();o.init();assert.equal(G.places.length,3);const station=G.places[0];assert.equal(savedPlace(G.places,station.id,HORBIT),station);assert.equal(groundAt(station.pads[0].x,station.y+1,station.pads[0].z),station.y);o.load();o.load();assert.equal(handles.length,5+3+5+4);
 const stores=handles.find(h=>h.label==='Browse Marrowlight Passenger Stores');
 const driftStore=handles.find(h=>h.label==='Browse Threadneedle Stores');
 const dispatch=handles.find(h=>h.label==='Read Threadneedle Light dispatch');
@@ -314,6 +314,73 @@ assert.ok(finished.removed&&!finished.group.parent&&!G.ents.includes(finished),'
 o.refresh();
 assert.equal(G.ents.length,0);
 o.ambient(station.pos,G.ents);
+// Two real dispatches on successive days exercise both branches and a
+// checkpoint reopen between the shuttle stamp and the receiving desk.
+const actualNow=Date.now;
+const baseDay=dayKey();
+try{
+  for(let n=0;n<2;n++){
+    Date.now=()=> (baseDay+n)*86400000+60000;
+    G.mode='foot';
+    const board=handles.find(h=>h.label==='Ask about Open Passage Dispatch');
+    arrivalWalk(station,board);
+    const accept=opts.find(q=>q.t.startsWith('Accept:')).f;
+    accept();accept();
+    const active=G.flags.habesPassage;
+    const route=active.day%2,receiver=[drift,yacht][route];
+    assert.equal(active.stage,1);
+    const hold=o.chart().places.find(q=>q.id==='habes-public-transfer-hold');
+    assert.equal(o.operations.marker().pos,hold.p);
+    assert.equal(solid(hold.p.x,hold.p.y,hold.p.z,12).length,0);
+    o.refresh();o.ambient(hold.p,G.ents);
+    const shuttle=G.ents.find(e=>e.habesTransfer);
+    assert.ok(shuttle?.passive);
+    G.mode='fly';G.veh={zone:HORBIT,D:VEH.kestrel,pos:shuttle.pos.clone().add(V3(0,0,50)),vel:V3(49,0,0)};
+    o.update(1/60);
+    const hail=handles.find(h=>h.label==='Hail the garden shuttle for transfer');
+    assert.equal(hail.zone,HORBIT);
+    hail.f();assert.equal(G.flags.habesPassage.stage,1);
+    G.veh.vel.set(0,0,0);hail.f();hail.f();
+    assert.equal(G.flags.habesPassage.stage,2);
+    o.ambient(hold.p,G.ents);
+    assert.ok(!shuttle.habesTransfer&&!shuttle.dest.equals(hold.p),'shuttle resumes its lane after transfer');
+    assert.ok(createSaves({ls:storage,ships:VEH}).write(1,stow({...save,flags:G.flags,credits:G.credits,
+      rpgx:{journal:journalSave(),rpg:rpgSave()}})));
+    G.flags=createSaves({ls:storage,ships:VEH}).read(1).flags;
+    assert.equal(G.flags.habesPassage.stage,2);
+    G.mode='foot';
+    const desks=handles.filter(h=>h.label==='Civilian dispatch receiving desk');
+    arrivalWalk([yacht,drift][route],desks[1-route]);
+    assert.equal(G.flags.habesPassage.stage,2,'wrong station cannot countersign');
+    arrivalWalk(receiver,desks[route]);
+    assert.equal(G.flags.habesPassage.stage,3);
+    arrivalWalk(station,board);
+    const settle=opts.find(q=>q.t==='File the signed receipt').f;
+    const reward=G.credits;
+    settle();settle();accept();
+    assert.equal(G.credits,reward+[210,180][route]);
+    assert.equal(G.flags.habesPassage.delivered,n+1);
+    assert.equal(o.operations.marker(),null);
+    arrivalWalk(station,board);
+    assert.ok(!opts.some(q=>q.t.startsWith('Accept:')),'one payout per UTC day');
+  }
+  assert.equal(value('habes-ellin'),12);
+  assert.ok(unlocked('habes-bonded-passage'));
+  const settledCredits=G.credits;
+  assert.ok(createSaves({ls:storage,ships:VEH}).write(1,stow({...save,flags:G.flags,credits:G.credits,
+    rpgx:{journal:journalSave(),rpg:rpgSave()}})));
+  const settled=createSaves({ls:storage,ships:VEH}).read(1);
+  G.flags=settled.flags;G.credits=settled.credits;
+  journalLoad(settled.rpgx.journal);
+  assert.equal(G.flags.habesPassage.delivered,2);
+  assert.equal(G.credits,settledCredits);
+  assert.equal(value('habes-ellin'),12);
+  assert.ok(unlocked('habes-bonded-passage'));
+  o.refresh();
+  arrivalWalk(station,handles.find(h=>h.label==='Ask about Open Passage Dispatch'));
+  assert.ok(!opts.some(q=>q.t.startsWith('Accept:')));
+  assert.equal(o.operations.marker(),null);
+}finally{Date.now=actualNow;}
 let disposedInstances=0;
 const fleetMeshes=zoneRoot(HORBIT).children.find(group=>group.children.length===6&&group.children.every(mesh=>mesh.isInstancedMesh))?.children;
 assert.ok(fleetMeshes,'all three fleet classes mounted lit and glow instances');
@@ -321,7 +388,7 @@ for(const mesh of fleetMeshes)mesh.addEventListener('dispose',()=>disposedInstan
 assert.equal(fleetMeshes.length,6);
 o.unload();assert.equal(handles.length,0);assert.equal(G.ents.length,0);
 assert.equal(disposedInstances,6,'all fleet instance buffers are disposed');
-o.load();assert.equal(handles.length,5+3+5);
+o.load();assert.equal(handles.length,5+3+5+4);
 o.unload();assert.equal(handles.length,0);
 console.log('Habes orbit: both merchant receipts, audit journal and Codex survived a real save-slot reopen; four-civilian cap, refresh and instance disposal passed.');
 const {applyHabesMarketTerms}=await import('../js/habes-story.js');const economy=await import('../js/economy.js');

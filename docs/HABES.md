@@ -47,6 +47,12 @@ Civilian garden shuttles, provisions tenders and lamp couriers serve separate ap
 
 The four relocated services have collision-checked walks of under 35 m from a parked Kestrel’s standard disembarkation point. `node tests/habes.mjs` covers the walks and returns, purchases, the buoy dispatch, saved audit and civilian cleanup. `node tests/habes-court.mjs` covers the registered court marker, safe approach and journal/save progression. The focused desktop software-browser fixture `node tests/habes-orbit-browser.cjs` seeds the court stage and inbound station pose, then uses normal navigation and station inputs. Physical-device evidence remains open.
 
+### Open Passage Dispatch
+
+Ask Ellin Varo at the passage board beside the Marrowlight arrival pads. The daily route alternates between a bonded lamp-provisions inventory for Threadneedle Light (210 credits) and a certified passenger roll for the Amber Sill (180 credits). Use the chart to locate Public Transfer Hold, slow to 48 m/s or less, and hail the garden shuttle within 95 m. Its pilot hands over the sealed packet and resumes the scheduled lane. The receiving desk beside the destination’s pads countersigns it. File the signed copy with Ellin for the fee and 45 XP.
+
+An unfinished dispatch survives departure, midnight and save/reload. Returning a signed copy consumes that UTC day’s opportunity. Withdrawing clears the current dispatch and pays nothing. The first completion of each route earns Ellin’s trust and unlocks the bonded-passage Codex entry. The board keeps a count of completed receipts. The shuttle uses Marrowlight’s existing civilian traffic slot, and the three arrival counters use the native capital geometry batch. Court, race and survey objectives retain priority over the dispatch marker. The work is specific to Habes’s quay-seal agreement, so Zenith continues to offer its own independent passenger contracts.
+
 ## Acceptance and outstanding scope
 
 `node tests/habes.mjs` exercises the actual generated environment and registered collision, roads, every landing and interaction location, dialogue handle progression, all ending states, optional review, shared residence ownership (including legacy Sump and Zenith), runabout ownership, scoped format-2 save, orbital dock floor/handles, slow observer gate, once-only reward and asset loading/teardown. The static surface scene is 17 mesh draws and 51,234 triangles before characters, vehicles, sky and shared effects.
