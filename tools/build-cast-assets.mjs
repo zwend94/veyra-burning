@@ -2,6 +2,7 @@
 // profile (no skinning). Smooth normals, colour painted per vertex, no textures.
 // Valech follows docs/lore/VALECH.md; the officer keeps the prologue's colours.
 // Metres, floor at y=0, facing +Z. node tools/build-cast-assets.mjs
+import { pathToFileURL } from 'node:url';
 import {writeFileSync} from 'node:fs';
 import * as T from '../js/vendor/three/build/three.module.min.js';
 import {make,C} from './asset-profile.mjs';
@@ -77,7 +78,7 @@ function figure(id,title,look,tier=0) {
 
   // Head.
   add(head,tube(.058,.064,12),[0,-.045,-.004],[1,.12,.96],skin);
-  const headGeo=tier>1?ball(20,15):HEAD;
+  const headGeo=tier===3?ball(32,24):tier>1?ball(20,15):HEAD;
   add(head,headGeo,[0,.082,.012],[.206,.238,.222],skin);
   add(head,headGeo,[0,.022,.034],[.172,.13,.17],skin);                               // jaw
   add(head,BALL,[0,.12,.092],[.17,.05,.07],skin);                                 // brow
@@ -126,6 +127,22 @@ function figure(id,title,look,tier=0) {
       }
       for(const x of [-.075,0,.075])add(hips,block,[x,.285,-.25],[.025,.19,.018],0xa89362);
       for(const y of [.19,.235,.28,.325])add(hips,block,[.012,y,.137],[.025,.011,.009],0x493a28,{rz:.04});
+    }
+  }
+
+  if(tier===3){
+    // Small sculpted fasteners, quilted patches and segmented cap trim
+    // are attached to their existing animation nodes.
+    for(const [k,side] of sides){
+      for(let row=0;row<4;row++)for(let col=0;col<4;col++){
+        add(hips,SMALL,[side*(.085+.015*col),.162+.018*row,.145],[.018,.019,.012],row%2?0xa38a5e:0x8d724e);
+        add(leg[k],SMALL,[(col-1.5)*.016,-.24-row*.026,.09],[.018,.024,.012],row%2?0x667780:0x4b5b66);
+      }
+      for(let j=0;j<14;j++){
+        add(head,SMALL,[side*(.029+j*.006),.154+Math.sin(j*.18)*.009,.146-j*.003],[.012,.01,.011],0xae914f);
+      }
+      for(let row=0;row<4;row++)
+        add(fore[k],tube(.039,.039,20,false),[0,-.215-row*.008,0],[1,.005,1.13],row%2?0x856142:0xb39c75);
     }
   }
 
@@ -229,26 +246,30 @@ const vendor={coat:0x7d4a55,coatLow:0x58343d,collar:0xd8c9a6,seam:0x40262c,strap
     add(head,SMALL,[.07,.19,-.09],[.09,.1,.09],0x2f8f8a);
   }};
 
-const out=(path,bytes)=>{if(process.argv.includes('--quality-variants')===/dockhand-(medium|high)\.glb$/.test(path))writeFileSync(new URL('../assets/'+path,import.meta.url),bytes);};
-out('characters/valech-command.glb',figure('valech-command','Commander Edrin Valech, shipboard',valech));
-out('characters/officer-quill.glb',figure('officer-quill','Officer Neri Quill',officer));
-out('characters/dockhand.glb',figure('dockhand','Dockhand',dockhand));
-for(const [tier,label] of [[1,'medium'],[2,'high']])out('characters/dockhand-'+label+'.glb',figure('dockhand','Dockhand',dockhand,tier));
-out('characters/market-vendor.glb',figure('market-vendor','Market vendor',vendor));
+export const dockhandUltra = () => figure('dockhand','Dockhand',dockhand,3);
 
-// Regional civilian on the established rig, not a named story character.
-const surveyor={coat:0x776d50,coatLow:0x56503d,collar:0x485d5e,seam:0x393e37,strap:0x7ba49b,trousers:0x52544b,trouserLow:0x3e4037,
-  skin:0x9d7452,skinLow:0x705037,sclera:0xc5b9a4,iris:0x304a48,brow:0x352b23,lower:0x85584b,work:true,
-  torso(add,h){
-    add(h,block,[0,.33,.135],[.25,.18,.02],0x4e6765);
-    for(const x of [-.09,.09])add(h,block,[x,.48,.13],[.045,.1,.018],0xbba46d,{rz:-x});
-    add(h,block,[.14,-.05,.071],[.085,.18,.09],0x677575);
-    add(h,block,[0,.24,-.178],[.24,.31,.12],0x3b5155);
-  },
-  head(add,h){
-    add(h,BALL,[0,.17,0],[.232,.13,.242],0x545f56);
-    add(h,block,[0,.14,.115],[.21,.03,.085],0x798780);
-    add(h,BALL,[0,.09,-.06],[.19,.17,.14],0x3c2e26);
-  }
-};
-out('characters/kharuun-field-surveyor.glb',figure('kharuun-field-surveyor','Kharuun field surveyor',surveyor));
+const out=(path,bytes)=>{if(process.argv.includes('--quality-variants')===/dockhand-(medium|high)\.glb$/.test(path))writeFileSync(new URL('../assets/'+path,import.meta.url),bytes);};
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  out('characters/valech-command.glb',figure('valech-command','Commander Edrin Valech, shipboard',valech));
+  out('characters/officer-quill.glb',figure('officer-quill','Officer Neri Quill',officer));
+  out('characters/dockhand.glb',figure('dockhand','Dockhand',dockhand));
+  for(const [tier,label] of [[1,'medium'],[2,'high']])out('characters/dockhand-'+label+'.glb',figure('dockhand','Dockhand',dockhand,tier));
+  out('characters/market-vendor.glb',figure('market-vendor','Market vendor',vendor));
+
+  // Regional civilian on the established rig, not a named story character.
+  const surveyor={coat:0x776d50,coatLow:0x56503d,collar:0x485d5e,seam:0x393e37,strap:0x7ba49b,trousers:0x52544b,trouserLow:0x3e4037,
+    skin:0x9d7452,skinLow:0x705037,sclera:0xc5b9a4,iris:0x304a48,brow:0x352b23,lower:0x85584b,work:true,
+    torso(add,h){
+      add(h,block,[0,.33,.135],[.25,.18,.02],0x4e6765);
+      for(const x of [-.09,.09])add(h,block,[x,.48,.13],[.045,.1,.018],0xbba46d,{rz:-x});
+      add(h,block,[.14,-.05,.071],[.085,.18,.09],0x677575);
+      add(h,block,[0,.24,-.178],[.24,.31,.12],0x3b5155);
+    },
+    head(add,h){
+      add(h,BALL,[0,.17,0],[.232,.13,.242],0x545f56);
+      add(h,block,[0,.14,.115],[.21,.03,.085],0x798780);
+      add(h,BALL,[0,.09,-.06],[.19,.17,.14],0x3c2e26);
+    }
+  };
+  out('characters/kharuun-field-surveyor.glb',figure('kharuun-field-surveyor','Kharuun field surveyor',surveyor));
+}

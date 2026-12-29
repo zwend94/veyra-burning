@@ -5341,6 +5341,355 @@
       "status": "Generated original; deterministic profile checked; rendered/device pending"
     },
     {
+      "id": "relief-shuttle-medium",
+      "path": "assets/ships/relief-shuttle-medium.glb",
+      "format": "glb",
+      "title": "Civilian relief shuttle — medium",
+      "family": "orbital",
+      "facing": "-Z",
+      "use": "Existing orbital dressing at Habes and other stations; fitted drive housings, canopy framing and hull plating.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-asset-production.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-asset-production.mjs",
+      "bytes": 19764,
+      "sha256": "212294946bb4fa0de4014948d48f9dad8d6b888338fa8da1d93218bdf5d7297e",
+      "triangles": 968,
+      "draws": 3,
+      "geometryBytes": 17248,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -5,
+          -1.75,
+          -6
+        ],
+        [
+          5,
+          1.5,
+          6.22
+        ]
+      ],
+      "dimensionsM": [
+        10,
+        3.25,
+        12.22
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -5,
+          -1.75,
+          -6
+        ],
+        "max": [
+          5,
+          1.5,
+          6.22
+        ]
+      },
+      "variantOf": "relief-shuttle",
+      "qualityTier": 1,
+      "lod": "single level",
+      "optimization": "Authored near-field geometry; meshopt on profitable high-tier views; KTX2 on Ultra shuttle plating.",
+      "status": "Native tier variant; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "relief-shuttle-high",
+      "path": "assets/ships/relief-shuttle-high.glb",
+      "format": "glb",
+      "title": "Civilian relief shuttle — high",
+      "family": "orbital",
+      "facing": "-Z",
+      "use": "Existing orbital dressing at Habes and other stations; fitted drive housings, canopy framing and hull plating.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-asset-production.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-asset-production.mjs",
+      "bytes": 18804,
+      "sha256": "2e064f25cf5c1d5530595e5ab0fb197f388277a8770c187a324e139e5de13d70",
+      "triangles": 2112,
+      "draws": 3,
+      "geometryBytes": 36592,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -5,
+          -1.75,
+          -6
+        ],
+        [
+          5,
+          1.5,
+          6.22
+        ]
+      ],
+      "dimensionsM": [
+        10,
+        3.25,
+        12.22
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -5,
+          -1.75,
+          -6
+        ],
+        "max": [
+          5,
+          1.5,
+          6.22
+        ]
+      },
+      "variantOf": "relief-shuttle",
+      "qualityTier": 2,
+      "lod": "single level",
+      "optimization": "Authored near-field geometry; meshopt on profitable high-tier views; KTX2 on Ultra shuttle plating.",
+      "status": "Native tier variant; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "relief-shuttle-ultra",
+      "path": "assets/ships/relief-shuttle-ultra.glb",
+      "format": "glb",
+      "title": "Civilian relief shuttle — ultra",
+      "family": "orbital",
+      "facing": "-Z",
+      "use": "Existing orbital dressing at Habes and other stations; fitted drive housings, canopy framing and hull plating.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-asset-production.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-asset-production.mjs",
+      "bytes": 64884,
+      "sha256": "c7d07b977494c274dd209f61436cede8948a0dc9bdfa543df8461834d1bd2721",
+      "triangles": 5640,
+      "draws": 3,
+      "geometryBytes": 108192,
+      "textureBytes": 349536,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -5,
+          -1.75,
+          -6
+        ],
+        [
+          5,
+          1.5,
+          6.22
+        ]
+      ],
+      "dimensionsM": [
+        10,
+        3.25,
+        12.22
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -5,
+          -1.75,
+          -6
+        ],
+        "max": [
+          5,
+          1.5,
+          6.22
+        ]
+      },
+      "variantOf": "relief-shuttle",
+      "qualityTier": 3,
+      "lod": "single level",
+      "optimization": "Authored near-field geometry; meshopt on profitable high-tier views; KTX2 on Ultra shuttle plating.",
+      "status": "Native tier variant; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "kharuun-hab-ultra",
+      "path": "assets/buildings/kharuun-hab-ultra.glb",
+      "format": "glb",
+      "title": "Kharuun settlement dwelling — ultra",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Existing Ashwater dwelling; ceramic band, carved timber and lintel detail.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-asset-production.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-asset-production.mjs",
+      "bytes": 30828,
+      "sha256": "4894049959f89d74e407c241d4e27e6a7fbec0d435c32d11b16e9f8137630457",
+      "triangles": 2956,
+      "draws": 2,
+      "geometryBytes": 67256,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.91,
+          0,
+          -2.91
+        ],
+        [
+          2.91,
+          4.05,
+          3.839
+        ]
+      ],
+      "dimensionsM": [
+        5.82,
+        4.05,
+        6.749
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.91,
+          0,
+          -2.91
+        ],
+        "max": [
+          2.91,
+          4.05,
+          3.839
+        ]
+      },
+      "variantOf": "kharuun-hab",
+      "qualityTier": 3,
+      "lod": "single level",
+      "optimization": "Authored near-field geometry; meshopt on profitable high-tier views; KTX2 on Ultra shuttle plating.",
+      "status": "Native tier variant; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "table-set-ultra",
+      "path": "assets/interiors/table-set-ultra.glb",
+      "format": "glb",
+      "title": "Table, stools and hanging lamp — ultra",
+      "family": "rpg-interiors",
+      "facing": "+Z",
+      "use": "Existing public interiors; inlaid tabletop, brass ferrules, drinkware and lamp fittings.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-asset-production.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-asset-production.mjs",
+      "bytes": 27272,
+      "sha256": "c209903278845c4f2fe395d93d61bbfb7734a1b6ceb1eed5aa5d584ae200e9b5",
+      "triangles": 2917,
+      "draws": 3,
+      "geometryBytes": 62202,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.192,
+          0,
+          -0.662
+        ],
+        [
+          1.112,
+          3,
+          1.172
+        ]
+      ],
+      "dimensionsM": [
+        2.305,
+        3,
+        1.835
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "table-set",
+      "qualityTier": 3,
+      "lod": "single level",
+      "optimization": "Authored near-field geometry; meshopt on profitable high-tier views; KTX2 on Ultra shuttle plating.",
+      "status": "Native tier variant; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "dockhand-ultra",
+      "path": "assets/characters/dockhand-ultra.glb",
+      "format": "glb",
+      "title": "Dockhand — ultra",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Existing Ashwater work figure; face loft, quilted workwear, ribbed cuffs and cap hardware on the original joint rig.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-asset-production.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-asset-production.mjs",
+      "bytes": 176644,
+      "sha256": "6fa3498eb2a8d6deee03075088431ca5e1a20cc727e9450192c2839030cc05c2",
+      "triangles": 11280,
+      "draws": 9,
+      "geometryBytes": 318220,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.265
+        ],
+        [
+          0.286,
+          1.72,
+          0.176
+        ]
+      ],
+      "dimensionsM": [
+        0.572,
+        1.723,
+        0.441
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Work"
+      ],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.265
+        ],
+        "max": [
+          0.286,
+          1.72,
+          0.176
+        ]
+      },
+      "variantOf": "dockhand",
+      "qualityTier": 3,
+      "lod": "single level",
+      "optimization": "Authored near-field geometry; meshopt on profitable high-tier views; KTX2 on Ultra shuttle plating.",
+      "status": "Native tier variant; acceptance tracked in QA_REPORT.md"
+    },
+    {
       "id": "residence-stack-medium",
       "path": "assets/buildings/residence-stack-medium.glb",
       "format": "glb",

@@ -4,13 +4,12 @@
 // The Hush and the wider war are never mentioned: nobody here knows of them.
 import { G, V3 } from './core.js';
 import { ui } from './ui.js';
-import { CODEX, unlock, note, bump } from './journal.js';
+import { unlock, note, bump } from './journal.js';
 import { grant, spend } from './commerce.js';
 import { addXp, addStanding, takeItem, itemCount, XP } from './rpg.js';
-import { registerMerchant } from './merchants.js';
-import { registerMarket, lasting } from './economy.js';
-import { registerContact, nudge, stage } from './relations.js';
-import { registerResidence, visitRegisteredResidence } from './safehouse.js';
+import { lasting } from './economy.js';
+import { nudge, stage } from './relations.js';
+import { visitRegisteredResidence } from './safehouse.js';
 import { makePerson, animatePerson, LOOKS } from './people.js';
 import { zoneRoot } from './world.js';
 import { dayKey } from './contracts.js';
@@ -22,27 +21,8 @@ import { homeHeight } from './habes-data.js';
 const ZONE = 'habes', TESSIVAR = [388, 268], FARE = 15, SOAK = 20, TREAT = 40;
 const ground = ([x, z]) => V3(x, isleHeight(x, z) ?? 0, z), at = k => ground(spotXZ(k));
 
-for (const [id, name] of [['habes-ansa', 'Ansa Corrow'], ['habes-perrin', 'Perrin Lathe'], ['habes-imre', 'Doctor Imre Sallow'], ['habes-cathal', 'Cathal Ashvale'], ['habes-juno', 'Juno Tarrant'], ['habes-vesna', 'Vesna Holt'], ['habes-tully', 'Tully Marr'], ['habes-ines', 'Ines Roake']]) registerContact(id, name, 'Habes');
-export const LOFT = 'habes-lanthorn-loft', CHANDLERY = 'habes-lanthorn-chandlery', KETTLE = 'habes-roll-and-kettle', CELLAR = 'habes-sallow-cellar';
-registerResidence({ id: LOFT, zone: ZONE, name: 'Pilots\u2019 Loft', price: 1750, blurb: 'Two rooms on Lanthorn\u2019s second street, over the harbour. The last tenant left the kettle and a very detailed chart of the ceiling cracks.' });
-registerMarket({ who: CHANDLERY, world: ZONE, zone: ZONE, place: 'lanthorn', name: 'Corrow Chandlery', mul: { lumen: .84, coolant: .95, filters: 1.1, silk: 1.12 } });
-registerMarket({ who: CELLAR, world: ZONE, zone: ZONE, place: 'emberwell', name: 'Sallow Cellar', mul: { spice: 1.18, saltroot: 1.2, medgel: .92 } });
-const shop = (id, name, spec, place, spot, more) => registerMerchant({ id, who: id, name, spec, place, zone: ZONE, world: ZONE, spot: at(spot).toArray(), faction: 'traders', ...more });
-shop(CHANDLERY, 'Corrow Chandlery', 'general', 'lanthorn', 'chandlery', { goods: true, mul: .98, purse: 1500, buys: ['material', 'utility', 'component'], stock: [['repair_kit', 5], ['dock_resin', 8], ['circuit', 4], ['weave_fibre', 6], ['boost_charge', 2]], services: ['repair', 'craft'] });
-shop(KETTLE, 'The Roll and Kettle', 'food', 'lanthorn', 'inn', { mul: 1, purse: 700, buys: ['food', 'drink'], stock: [['compass_pie', 8], ['night_coffee', 6], ['culvert_tea', 6], ['sunfruit', 4]], services: ['food'] });
-shop(CELLAR, 'Sallow Cellar', 'general', 'emberwell', 'cellar', { goods: true, mul: 1.04, purse: 1100, buys: ['food', 'drink', 'medical', 'material'], stock: [['bitterleaf', 8], ['botanicals', 6], ['sunfruit', 8], ['quiet_salts', 3]], services: [] });
-
-const place = (id, title, text) => (CODEX[id] = { id, cat: 'places', title, text });
-place('corrowmere', 'Corrowmere', 'The pilots\u2019 isle, joined to Habes proper by the Long Mole. For nine generations its families read the Lantern Drift from memory, and were paid for it. Then the charter opened the register, and they were thanked.');
-const FIND = {
-  maze: ['ashvale-maze-heart', 'The Lost Child\u2019s Sundial', 'Read the sundial', 'The dial at the heart of the Ashvale maze has no hour marks. It says: "Mirren, aged seven, asked not to be found until supper." Someone has kept the brass polished.'],
-  struckline: ['struck-names', 'The Struck Line', 'Read the cut stone', 'Nine lines of names, each cut away with one straight stroke. The mason who did it signed the back, and under the signature carved all nine lines again, very small.'],
-  wreck: ['last-crossing', 'The Last Crossing', 'Search the wreck', 'Not a storm wreck. The keel is worn flat from being hauled up the same beach for sixty years. The family rowed her out once more after the register closed, then left her where the tide would notice.'],
-  grotto: ['answering-water', 'The Answering Water', 'Listen at the grotto', 'Say a word here and it comes back a half-tone lower. Pilots\u2019 children were brought to learn the lamp calls, on the theory that a rock would correct them more patiently than a parent.'],
-  etched: ['wardens-tally', 'The Warden\u2019s Tally', 'Read the scratches on the wall', 'Eleven wardens have kept a tally on this wall of nights the Struck Quay lamp did not burn. The marks run to ten thousand and stop. Below, in Juno\u2019s hand: "Started again at one. Felt better."'],
-};
-for (const [id, title, , text] of Object.values(FIND)) place(id, title, text);
-place('dark-lamp', 'The Dark Lamp', 'The Struck Quay lamp was unlit for thirty years while its levy was collected in full. The money kept eight beds open in Lanthorn. Both facts are now on the same page of the register.');
+import { LOFT, CHANDLERY, KETTLE, CELLAR, FIND } from './habes-catalog.js';
+export { LOFT, CHANDLERY, KETTLE, CELLAR } from './habes-catalog.js';
 
 const ENDING = {
   audit: { t: 'Publish it. The levy goes back to the lamps', title: 'The Dark Lamp: in the open', text: 'The whole account is read aloud in the Guildhall. The levy returns to the lamps, every penny of it. The infirmary keeps its doors open and starts charging for the beds.', goods: [[CHANDLERY, 'lumen', .86], [CHANDLERY, 'coolant', .9]] },

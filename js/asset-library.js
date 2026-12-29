@@ -2,6 +2,8 @@
 // general glTF importer. Standard exported GLBs also work in a full loader.
 import * as T from './vendor/three/build/three.module.min.js';
 import { acquireAssetVariant } from './asset-variants.js';
+import { checkAssetBudget, lowMemoryAssets } from './asset-budget.js';
+import { inspectGltfAsset } from './asset-gltf-profile.js';
 import { ASSET_QUALITY } from './asset-quality.js';
 import './regional-asset-variants.js';
 import { finishProfile, canFinish, applyRigidFinish } from './surface-finish.js';
@@ -14,9 +16,7 @@ const MiB=1024*1024;
 // Tighter than the resident count alone on phones and low-memory devices. Counts
 // the file bytes and triangles of distinct models; instances share geometry.
 export function memoryBudget(){
-  const small=(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)||
-    (typeof navigator!=='undefined'&&navigator.deviceMemory<=4);
-  return small?{bytes:8*MiB,triangles:150000}:{bytes:24*MiB,triangles:400000};
+  return lowMemoryAssets()?{bytes:8*MiB,triangles:150000,gpuBytes:12*MiB}:{bytes:24*MiB,triangles:400000,gpuBytes:48*MiB};
 }
 async function readManifest(r){
   const advertised=Number(r.headers?.get('content-length')||0);
@@ -36,6 +36,26 @@ async function readManifest(r){
       parts.push(decoder.decode(value,{stream:true}));
     }
     parts.push(decoder.decode());return JSON.parse(parts.join(''));
+  }finally{reader.releaseLock();}
+}
+async function readAssetBytes(response, bytes) {
+  if(!response.body?.getReader){
+    const buffer=await response.arrayBuffer();
+    ok(buffer.byteLength===bytes,'manifest size mismatch');
+    return buffer;
+  }
+  const reader=response.body.getReader(), result=new Uint8Array(bytes);
+  let offset=0;
+  try{
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done)break;
+      if(offset+value.byteLength>bytes){await reader.cancel();err('manifest size mismatch');}
+      result.set(value,offset);
+      offset+=value.byteLength;
+    }
+    ok(offset===bytes,'manifest size mismatch');
+    return result.buffer;
   }finally{reader.releaseLock();}
 }
 const ROOT=new URL('../',import.meta.url);
@@ -162,19 +182,27 @@ export function decodeLibraryGLB(buffer,profile=null) {
   return {scene:nodes[0],animations,triangles,draws,dispose(){if(disposed)return;disposed=true;for(const g of geometries)g.dispose();for(const m of made.values())m.dispose();}};
 }
 
-export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget()}={}) {
+export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget(),renderer=()=>null}={}) {
   const entries=new Map(),waiting=[],held={bytes:0,triangles:0};
-  let manifest,leases=0,loading=0;
-  // A few downloads and decodes at a time; the rest wait their turn.
-  async function inTurn(work){
-    if(loading>=ASSET_LIMITS.concurrentLoads)await new Promise(go=>waiting.push(go));
+  let manifest,leases=0,loading=0,gpuBytes=0;
+  // Cancel queued downloads before they take a slot. An active parse keeps
+  // its reservation until its worker returns and any late result is disposed.
+  async function inTurn(work, signal){
+    signal.throwIfAborted();
+    if(loading>=ASSET_LIMITS.concurrentLoads)await new Promise((resolve,reject)=>{
+      const start=()=>{signal.removeEventListener('abort',cancel);resolve();};
+      const cancel=()=>{waiting.splice(waiting.indexOf(start),1);reject(signal.reason);};
+      waiting.push(start);
+      signal.addEventListener('abort',cancel,{once:true});
+    });
     else loading++;
-    try{return await work();}
+    try{signal.throwIfAborted();return await work();}
     finally{const next=waiting.shift();if(next)next();else loading--;}
   }
   async function listing() {
     manifest??=(async()=>{
-      const r=await fetcher(new URL('assets/manifest.json',root));ok(r.ok,'manifest unavailable');
+      const signal=AbortSignal.timeout(ASSET_LIMITS.loadTimeoutMs);
+      const r=await fetcher(new URL('assets/manifest.json',root),{signal});ok(r.ok,'manifest unavailable');
       const v=await readManifest(r);
       ok(v?.version===1&&Array.isArray(v.assets)&&v.assets.length<=ASSET_LIMITS.registry,'manifest version or count');
       const ids=new Set();
@@ -183,60 +211,107 @@ export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget(
     })().catch(e=>{manifest=null;throw e;});
     return manifest;
   }
-  async function get(id) {
+  function finish(entry) {
+    entry.decoded?.dispose();
+    if(entry.info){held.bytes-=entry.info.bytes;held.triangles-=entry.info.triangles;gpuBytes-=entry.gpuBytes;}
+  }
+  async function load(entry,id) {
+    const signal = AbortSignal.any([entry.controller.signal, AbortSignal.timeout(ASSET_LIMITS.loadTimeoutMs)]);
+    const info=(await listing()).find(a=>a.id===id&&a.format==='glb');
+    signal.throwIfAborted();
+    ok(info&&/^assets\/[a-z-]+\/[a-z0-9-]+\.glb$/.test(info.path)&&HASH.test(info.sha256),'unknown model or path');
+    const standard=info.profile==='gltf2';
+    ok(standard||!info.profile,'unknown profile');
+    if(standard){
+      checkAssetBudget(info,info.category,info.qualityTier);
+      ok(info.bytes>=32&&info.triangles>0&&info.draws>0,'empty model');
+    }else ok(int(info.bytes,32,CAP)&&int(info.triangles,0,6000),'legacy model budget');
+    const gpuEstimate=standard?info.geometryBytes+info.textureBytes:info.bytes;
+    ok(held.bytes+info.bytes<=budget.bytes&&held.triangles+info.triangles<=budget.triangles&&
+      gpuBytes+gpuEstimate<=(budget.gpuBytes??Infinity),'asset memory budget');
+    held.bytes+=info.bytes;held.triangles+=info.triangles;gpuBytes+=gpuEstimate;
+    entry.info=info;entry.gpuBytes=gpuEstimate;
+    return inTurn(async()=>{
+      const legacy=new URL(info.path,root),url=new URL(legacy);
+      url.searchParams.set('sha256',info.sha256);
+      async function checked(address,cache){
+        const r=await fetcher(address,{signal,...(cache?{cache}:{})});ok(r.ok,'model unavailable');
+        const b=await readAssetBytes(r,info.bytes);
+        ok(await matchesAssetHash(b,info.sha256),'manifest digest mismatch');signal.throwIfAborted();
+        return b;
+      }
+      let b;
+      try{b=await checked(url);}
+      catch(failure){
+        signal.throwIfAborted();
+        // Accept a stale offline cache entry solely after the exact digest check.
+        if(typeof navigator!=='undefined'&&navigator.onLine===false)b=await checked(legacy);
+        else if(/manifest (?:digest|size) mismatch/.test(failure.message))b=await checked(url,'reload');
+        else throw failure;
+      }
+      let decoded;
+      if(standard){
+        const inspected=inspectGltfAsset(b,info.category,info.qualityTier);
+        ok(Object.entries(inspected.metrics).every(([key,value])=>info[key]===value),'manifest glTF metrics mismatch');
+        const { decodeGltfAsset }=await import('./asset-gltf.js');
+        decoded=await decodeGltfAsset(b,inspected,{renderer:renderer(),finish:finishProfile(info),signal});
+      }else{
+        decoded=decodeLibraryGLB(b,finishProfile(info));
+        if(decoded.triangles!==info.triangles||decoded.draws!==info.draws){decoded.dispose();err('manifest geometry mismatch');}
+      }
+      return decoded;
+    },signal);
+  }
+  async function get(id,{signal}={}) {
+    signal?.throwIfAborted();
     ok(leases<ASSET_LIMITS.leases,'asset lease limit');
     let entry=entries.get(id);
     if(!entry){
       ok(entries.size<ASSET_LIMITS.resident,'resident asset limit');
-      entry={refs:0};entry.promise=(async()=>{
-        const info=(await listing()).find(a=>a.id===id&&a.format==='glb');
-        ok(info&&/^assets\/[a-z-]+\/[a-z0-9-]+\.glb$/.test(info.path)&&HASH.test(info.sha256)&&int(info.bytes,32,CAP)&&int(info.triangles,0,6000),'unknown model or path');
-        ok(held.bytes+info.bytes<=budget.bytes&&held.triangles+info.triangles<=budget.triangles,'asset memory budget');
-        held.bytes+=info.bytes;held.triangles+=info.triangles;entry.held=info;
-        return inTurn(async()=>{
-          const legacy=new URL(info.path,root),url=new URL(legacy);
-          url.searchParams.set('sha256',info.sha256);
-          const signal=AbortSignal.timeout?.(ASSET_LIMITS.loadTimeoutMs);
-          async function checked(address,cache){
-            const r=await fetcher(address,{signal,...(cache?{cache}:{})});ok(r.ok,'model unavailable');
-            const b=await r.arrayBuffer();ok(b.byteLength===info.bytes,'manifest size mismatch');
-            ok(await matchesAssetHash(b,info.sha256),'manifest digest mismatch');
-            return b;
-          }
-          let b;
-          try{b=await checked(url);}
-          catch(failure){
-            // A pre-upgrade offline worker may only have the unversioned copy.
-            // Accept it solely after the current manifest's exact digest check.
-            if(typeof navigator!=='undefined'&&navigator.onLine===false)b=await checked(legacy);
-            else if(/manifest (?:digest|size) mismatch/.test(failure.message))b=await checked(url,'reload');
-            else throw failure;
-          }
-          const decoded=decodeLibraryGLB(b,finishProfile(info));
-          if(decoded.triangles!==info.triangles||decoded.draws!==info.draws){decoded.dispose();err('manifest geometry mismatch');}
-          return decoded;
-        });
-      })();
+      entry={refs:0,controller:new AbortController(),settled:false};
       entries.set(id,entry);
+      entry.promise=load(entry,id).then(decoded=>{entry.decoded=decoded;return decoded;}).finally(()=>{
+        entry.settled=true;
+        if(!entry.refs)finish(entry);
+      });
     }
     entry.refs++;leases++;
-    function remove(decoded){
+    let released=false,onAbort;
+    function release() {
+      if(released)return;
+      released=true;
+      if(onAbort)signal.removeEventListener('abort',onAbort);
       leases--;
-      if(--entry.refs===0){
-        entries.delete(id);decoded?.dispose();
-        if(entry.held){held.bytes-=entry.held.bytes;held.triangles-=entry.held.triangles;}
-      }
+      if(--entry.refs)return;
+      entries.delete(id);
+      if(entry.settled)finish(entry);
+      else entry.controller.abort();
     }
-    let decoded;try{decoded=await entry.promise;}catch(e){remove();throw e;}
-    let scene;try{scene=decoded.scene.clone(true);}catch(e){remove(decoded);throw e;}
-    let released=false;
-    return {scene,animations:decoded.animations,triangles:decoded.triangles,draws:decoded.draws,
-      release(){if(released)return;released=true;scene.removeFromParent();remove(decoded);}};
+    try{
+      const decoded=await (signal?Promise.race([entry.promise,new Promise((_,reject)=>{
+        onAbort=()=>{release();reject(signal.reason);};
+        signal.addEventListener('abort',onAbort,{once:true});
+      })]):entry.promise);
+      signal?.throwIfAborted();
+      // The abort signal owns the pending acquisition. After it resolves the
+      // consumer owns the lease and explicitly releases the mounted scene.
+      if(onAbort)signal.removeEventListener('abort',onAbort);
+      const scene=decoded.clone?.()??decoded.scene.clone(true);
+      return {scene,animations:decoded.animations,bytes:entry.info.bytes,triangles:decoded.triangles,draws:decoded.draws,
+        geometryBytes:decoded.geometryBytes??entry.info.bytes,textureBytes:decoded.textureBytes??0,
+        release(){if(released)return;scene.removeFromParent();try{decoded.disposeInstance?.(scene);}finally{release();}}};
+    }catch(error){release();throw error;}
   }
-  return {get,listing,usage:()=>({...held,loading,queued:waiting.length})};
+  return {get,listing,usage:()=>({...held,loading,queued:waiting.length}),resources:()=>({gpuBytes,resident:entries.size,leases})};
 }
-const library=createAssetLibrary();
-export const acquireAsset=id=>library.get(id).catch(e=>{globalThis.VBTelemetry?.capture('asset-load',e);throw e;});
+let assetRenderer;
+export function setAssetRenderer(renderer){assetRenderer=renderer;}
+const library=createAssetLibrary({renderer:()=>assetRenderer});
+export const assetResources=()=>({...library.usage(),...library.resources()});
+export const acquireAsset=(id,options)=>library.get(id,options).catch(e=>{
+  if(!options?.signal?.aborted)globalThis.VBTelemetry?.capture('asset-load',e);
+  throw e;
+});
 export const assetManifest=()=>library.listing();
 
 // Variants use the same bounded, reference-counted model leases as native assets.
@@ -245,14 +320,14 @@ export const acquireVariant = (id, options) => acquireAssetVariant(id, acquireAs
 
 // Placement systems can keep their existing source IDs, transforms and caps.
 export function acquireRegional(variants, acquire = acquireAsset, options) {
-  return id => {
+  return (id,request) => {
     // Placement owns its distance-based, approved quality geometry. Look up
     // the regional finish by canonical family while retaining the selected GLB.
     const family = Object.keys(ASSET_QUALITY).find(key =>
-      ASSET_QUALITY[key].medium === id || ASSET_QUALITY[key].high === id);
+      [ASSET_QUALITY[key].medium, ASSET_QUALITY[key].high, ASSET_QUALITY[key].ultra].includes(id));
     const canonical = family ?? id;
-    if (!Object.hasOwn(variants, canonical)) return acquire(id);
+    if (!Object.hasOwn(variants, canonical)) return acquire(id,request);
     const quality = typeof options?.quality === 'function' ? options.quality() : options?.quality;
-    return acquireAssetVariant(variants[canonical], acquire, {listing:assetManifest,...options,quality, selectedQualityAsset:family ? id : undefined});
+    return acquireAssetVariant(variants[canonical], acquire, {listing:assetManifest,...options,...request,quality, selectedQualityAsset:family ? id : undefined});
   };
 }

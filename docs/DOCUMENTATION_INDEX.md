@@ -43,6 +43,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 
 - [docs/ART_BIBLE.md](ART_BIBLE.md)
 - [docs/ASSET_INTEGRATION.md](ASSET_INTEGRATION.md)
+- [Draft #379 asset architecture handoff](HANDOFF_ASSET_ARCHITECTURE.md) — implementation, evidence and Dot resume steps.
 - [docs/ASSET_LIBRARY_HANDOFF.md](ASSET_LIBRARY_HANDOFF.md)
 - [docs/ASSET_PRODUCTION_BACKLOG.md](ASSET_PRODUCTION_BACKLOG.md)
 - [docs/ASSET_UTILIZATION.md](ASSET_UTILIZATION.md)

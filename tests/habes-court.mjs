@@ -28,6 +28,7 @@ function unchanged(f){const before=JSON.stringify(snapshot()),n=saves;f();assert
 
 ui.choose=q=>{opts=q.opts;line=q.text;};ui.banner=ui.toast=()=>{};
 G.api={save(){saves++;assert.ok(slots.write(1,snapshot()));},radio(){},shop(){},dockedAt:()=>null,interact(d){const h={...d,remove(){handles.splice(handles.indexOf(h),1);}};handles.push(h);return h;},removeEnts(){}};
+await (await import('../js/universe.js')).prepareZone('habes');
 p.load();
 // Every court figure and object stands on open ground the player can reach.
 for(const [k,[x,z]] of Object.entries(COURT_SPOTS))assert.equal(solid(x,height(x,z)+1,z,.32,.8).length,0,`${k} court clearance`);

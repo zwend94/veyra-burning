@@ -19,7 +19,7 @@ const metadata={
  'zenith-crown-spire':{path:'ships/zenith-crown-spire',family:'fleet-exterior',facing:'-Z',title:'Zenith crown spire',source:'tools/build-fleet-assets.mjs',use:'Existing Zenith station exterior civic observation crown; modeled gallery frames and ribs, same hull palette and envelope.',collision:false},
  'crooked-lantern':{path:'ships/crooked-lantern',family:'civilian-freighter',facing:'-Z',title:'Crooked Lantern',source:'tools/build-cinder-cast.mjs',use:'Existing stationary Cinder Dock civilian freighter; native cargo panels and cabin fittings.'},
 };
-export const rows=Object.fromEntries(Object.entries(ASSET_QUALITY).flatMap(([variantOf,family])=>[[1,'medium'],[2,'high']].map(([qualityTier,label])=>{
+export const rows=Object.fromEntries(Object.entries(ASSET_QUALITY).filter(([id])=>Object.hasOwn(metadata,id)).flatMap(([variantOf,family])=>[[1,'medium'],[2,'high']].map(([qualityTier,label])=>{
  const m=metadata[variantOf],id=family[label];
  return [id,{...m,path:m.path+'-'+label,title:m.title+' — '+label+' detail',variantOf,qualityTier,lod:'Near-field quality '+qualityTier+' variant; original '+variantOf+' remains canonical',sourceUrl:'https://github.com/zwend94/veyra-burning/blob/main/'+m.source,optimization:'Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.',status:'Native near-field quality consumer; rendered acceptance tracked separately'}];
 })));

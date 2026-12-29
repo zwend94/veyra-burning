@@ -2,21 +2,24 @@
 // collision, interaction and save identity. Only these approved near-field
 // families carry optional authored geometry; all other GLBs keep their existing
 // resolver and budget. Quality 0 never requests a detail variant.
+import { lowMemoryAssets } from './asset-budget.js';
+
 export const ASSET_QUALITY=Object.freeze({
   'residence-stack':Object.freeze({range:36,medium:'residence-stack-medium',high:'residence-stack-high'}),
   'ruin-arch':Object.freeze({range:38,medium:'ruin-arch-medium',high:'ruin-arch-high'}),
   'kharuun-stall':Object.freeze({range:18,medium:'kharuun-stall-medium',high:'kharuun-stall-high'}),
   'listener-cell':Object.freeze({range:20,medium:'listener-cell-medium',high:'listener-cell-high'}),
   'chandra-garden-arcade':Object.freeze({range:30,medium:'chandra-garden-arcade-medium',high:'chandra-garden-arcade-high'}),
-  'table-set':Object.freeze({range:12,medium:'table-set-medium',high:'table-set-high'}),
+  'table-set':Object.freeze({range:12,medium:'table-set-medium',high:'table-set-high',ultra:'table-set-ultra'}),
   'kharuun-windpump':Object.freeze({range:48,medium:'kharuun-windpump-medium',high:'kharuun-windpump-high'}),
   'market-arcade':Object.freeze({range:25,medium:'market-arcade-medium',high:'market-arcade-high'}),
   'elyndra-field-canopy':Object.freeze({range:30,medium:'elyndra-field-canopy-medium',high:'elyndra-field-canopy-high'}),
-  'kharuun-hab':Object.freeze({range:36,medium:'kharuun-hab-medium',high:'kharuun-hab-high'}),
-  'dockhand':Object.freeze({range:12,medium:'dockhand-medium',high:'dockhand-high'}),
+  'kharuun-hab':Object.freeze({range:36,medium:'kharuun-hab-medium',high:'kharuun-hab-high',ultra:'kharuun-hab-ultra'}),
+  'dockhand':Object.freeze({range:12,medium:'dockhand-medium',high:'dockhand-high',ultra:'dockhand-ultra'}),
   'listener-gate':Object.freeze({range:48,medium:'listener-gate-medium',high:'listener-gate-high'}),
   'listener-hall':Object.freeze({range:34,medium:'listener-hall-medium',high:'listener-hall-high'}),
   'zenith-crown-spire':Object.freeze({range:650,medium:'zenith-crown-spire-medium',high:'zenith-crown-spire-high'}),
+  'relief-shuttle':Object.freeze({range:100,medium:'relief-shuttle-medium',high:'relief-shuttle-high',ultra:'relief-shuttle-ultra'}),
   'crooked-lantern':Object.freeze({range:30,medium:'crooked-lantern-medium',high:'crooked-lantern-high'}),
 });
 export function qualityAssetId(id,quality,distance,previous=id) {
@@ -24,8 +27,10 @@ export function qualityAssetId(id,quality,distance,previous=id) {
   if(!family||!(quality===1||quality===2||quality===3)||!(distance>=0))return id;
   // A loaded or pending detail asset gets a small exit margin to prevent
   // repeated fetches at a single boundary, not a wider initial load radius.
-  const radius=family.range*(quality===3?1.15:1)*(previous===family.medium||previous===family.high?1.18:1);
-  return distance<radius?(quality>=2?family.high:family.medium):id;
+  const tier = quality===3 && family.ultra && lowMemoryAssets() ? 2 : quality;
+  const priorDetail = previous===family.medium || previous===family.high || previous===family.ultra;
+  const radius=family.range*(tier===3?1.15:1)*(priorDetail?1.18:1);
+  return distance<radius?(tier===3&&family.ultra?family.ultra:tier>=2?family.high:family.medium):id;
 }
 // Never substitute an unrelated model or silently adopt another collision
 // footprint, animation contract, facing, or render draw count at a quality
@@ -33,7 +38,7 @@ export function qualityAssetId(id,quality,distance,previous=id) {
 export function compatibleQualityAsset(base,variant) {
   if(!base||!variant)return false;
   const family=ASSET_QUALITY[base.id],tier=variant.qualityTier;
-  if(!family||!(tier===1||tier===2)||variant.id!==(tier===1?family.medium:family.high))return false;
+  if(!family||![1,2,3].includes(tier)||variant.id!==family[['low','medium','high','ultra'][tier]])return false;
   if(base.format!=='glb'||variant.format!=='glb'||variant.variantOf!==base.id||
       base.facing!==variant.facing||base.draws!==variant.draws||variant.triangles<=base.triangles)return false;
   const exact=(a,b)=>JSON.stringify(a)===JSON.stringify(b);

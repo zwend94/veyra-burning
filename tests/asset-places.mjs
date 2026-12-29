@@ -93,8 +93,8 @@ const walls = (x, z) => { const out = []; for (const fn of providers) fn(x, z, 3
 const acquireKharuun = acquireRegional(KHARUUN_VARIANTS,library.get,{listing:library.listing});
 const placed = placeAssets({
   provide,parent,zone:'kharuun',rows:KHARUUN_PLACES,ground:height,manifest:library.listing,
-  acquire:async id=>{
-    const lease=await acquireKharuun(id);
+  acquire:async (id, options)=>{
+    const lease=await acquireKharuun(id, options);
     lease.scene.name=id;
     lease.scene.userData.testVariant=lease.variant?.id;
     return lease;
@@ -202,11 +202,27 @@ console.log('ok   placed models: clear spots, lazy mount, near-only drawing, col
     const provideAny = (z, fn) => { providers.add(fn); return () => providers.delete(fn); };
     const variantMap = zone==='space'?VEYRA_VARIANTS:KHARUUN_VARIANTS;
     const regional = acquireRegional(variantMap, library.get,{listing:library.listing});
+    const { ASSET_QUALITY } = await import('../js/asset-quality.js');
+    const fixtureErrors = [];
     const scene = orbitDressing(zone, rows, {
-      acquire: async id => {
-        const lease = await regional(id); lease.scene.name = id;
-        assert.equal(lease.variant.id,variantMap[id]);
-        return lease;
+      acquire: async (id, options) => {
+        const lease = await regional(id, options);
+        const canonical = Object.keys(ASSET_QUALITY).find(key => {
+          const family = ASSET_QUALITY[key];
+          return [family.medium, family.high, family.ultra].includes(id);
+        }) ?? id;
+        try {
+          assert.equal(lease.variant.id, variantMap[canonical]);
+          assert.equal(lease.sourceId, id);
+          lease.scene.name = canonical;
+          return lease;
+        } catch (error) {
+          // A fixture assertion is not a load failure: return the lease and
+          // report the assertion outside placeAssets' fallback boundary.
+          lease.release();
+          fixtureErrors.push(error);
+          throw error;
+        }
       },
       manifest: library.listing, provide: provideAny,
     });
@@ -221,11 +237,14 @@ console.log('ok   placed models: clear spots, lazy mount, near-only drawing, col
       for (const o of scene.placed.group.children) loaded.add(o.name + ':' + o.position.toArray().join(',') + ':' + o.rotation.y);
     }
     assert.equal(loaded.size, rows.length, 'all planned orbital models mounted across their approach points');
+    assert.deepEqual(fixtureErrors, [], 'regional quality resolution never falls back because of a fixture assertion');
     scene.update(.1, { x: rows[0].at[0], y: rows[0].y, z: rows[0].at[1] });
     await scene.placed.ready;
     assert.ok(walls(rows[0].at[0], rows[0].at[1]) > 0, 'the hub is solid');
     scene.unload();
     assert.equal(providers.size, 0); assert.equal(library.usage().bytes, 0); assert.equal(scene.placed, null);
+    assert.deepEqual(library.resources(), {gpuBytes:0,resident:0,leases:0});
+    assert.deepEqual(fixtureErrors, []);
   }
   assert.equal(typeof veyraOperations.load, 'function');
 }
@@ -253,7 +272,7 @@ console.log('ok   orbital scenery: clear of hulls and missions, solid, released 
   const regional=acquireRegional(KHARUUN_VARIANTS,library.get,{listing:library.listing});
   const {ASSET_QUALITY}=await import('../js/asset-quality.js');
   const family=ASSET_QUALITY['kharuun-stall'];let quality=0;
-  const scene=orbitDressing('kharuun-orbit',COPPER_INTERIOR_PLACES,{quality:()=>quality,acquire:async id=>{const lease=await regional(id);assert.equal(lease.variant.id,KHARUUN_VARIANTS[[family.medium,family.high].includes(id)?'kharuun-stall':id]);assert.equal(lease.sourceId,id);return lease;},manifest:library.listing,provide:(_z,fn)=>{providers.add(fn);return()=>providers.delete(fn);}});
+  const scene=orbitDressing('kharuun-orbit',COPPER_INTERIOR_PLACES,{quality:()=>quality,acquire:async (id, options)=>{const lease=await regional(id, options);assert.equal(lease.variant.id,KHARUUN_VARIANTS[[family.medium,family.high].includes(id)?'kharuun-stall':id]);assert.equal(lease.sourceId,id);return lease;},manifest:library.listing,provide:(_z,fn)=>{providers.add(fn);return()=>providers.delete(fn);}});
   scene.load();assert.equal(await scene.placed.ready,0);
   scene.update(.1,{x,y:y-49,z:z-63});assert.equal(await scene.placed.ready,4);
   let draws=0,triangles=0;scene.placed.group.traverse(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3;}});
@@ -577,7 +596,7 @@ console.log('ok   orbital scenery: clear of hulls and missions, solid, released 
  const qLibrary=createAssetLibrary({fetcher:read,root:new URL('https://fixture.invalid/'),budget:{bytes:8*1024*1024,triangles:150000}});
  const regional=acquireRegional(KHARUUN_VARIANTS,qLibrary.get,{listing:qLibrary.listing});let q=0;
  const scene=placeAssets({parent,zone:'kharuun',rows:[row],ground:height,provide,quality:()=>q,manifest:qLibrary.listing,
-  acquire:async id=>{const lease=await regional(id);assert.equal(lease.sourceId,id);assert.equal(lease.variant.id,KHARUUN_VARIANTS['kharuun-stall']);return lease;}});
+  acquire:async (id, options)=>{const lease=await regional(id, options);assert.equal(lease.sourceId,id);assert.equal(lease.variant.id,KHARUUN_VARIANTS['kharuun-stall']);return lease;}});
  const [x,z]=row.at,eye=V3(x,height(x,z)+1.7,z+5),current=()=>scene.group.children[0];
  const solid=()=>{const b=[];for(const f of providers)f(x,z,3,b);return b;};
  scene.update(0,eye);await scene.ready;const originalAt=current().position.clone(),boxes=solid();assert.equal(boxes.length,1);

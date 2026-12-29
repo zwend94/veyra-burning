@@ -438,8 +438,8 @@ assert.deepEqual(processEvents(secondTick.flags, ['starter'], 9).events, []);
 // graph before an authorized integration changes this contract.
 const js = new URL('../js/', import.meta.url);
 for (const file of await readdir(js)) {
-  if (!file.endsWith('.js') || /^galactic-(?:events|expansions|geography|narrative|travel)\.js$/.test(file)) continue;
+  if (!file.endsWith('.js') || /^galactic-(?:events|expansions|geography|narrative|travel|world-packages)\.js$/.test(file)) continue;
   const code = await readFile(new URL(file, js), 'utf8');
-  assert.doesNotMatch(code, /['"][^'"]*galactic-(?:events|expansions|geography|narrative|travel)\.js['"]/, file);
+  assert.doesNotMatch(code, /['"][^'"]*galactic-(?:events|expansions|geography|narrative|travel|world-packages)\.js['"]/, file);
 }
 console.log('50 synthetic worlds, 10 regions, independent release gates, branching and Format-2 save continuity, skip recovery, and lazy lease disposal passed.');

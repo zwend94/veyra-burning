@@ -16,7 +16,8 @@ const {journalLoad,journalSave,unlocked}=await import('../js/journal.js');
 const {HABES_LANDMARKS}=await import('../js/habes-landmarks.js');
 const {createSaves,stow,upgrade}=await import('../js/saves.js');
 const {VEH}=await import('../js/ships.js');
-const {createHabesDressing}=await import('../js/habes.js');
+await import('../js/habes.js');
+const {createHabesDressing}=await import('../js/habes-runtime.js');
 const {createAssetLibrary}=await import('../js/asset-library.js');
 const {value,nudge,knownContacts}=await import('../js/relations.js');
 const {civicAction,cleanCivic,dispatchView,SETTLEMENTS}=await import('../js/habes-civic.js');
@@ -32,6 +33,7 @@ Object.assign(G,{zone:HZONE,mode:'foot',flags:{},credits:10000,player:{alive:tru
 let opts=[],line='',saves=0,shop='';
 ui.choose=q=>{opts=q.opts;line=q.text;};ui.banner=ui.toast=()=>{};
 G.api={save(){saves++;},radio(){},shop(id){shop=id;},dockedAt:()=>G.docked,interact(d){const h={...d,remove(){handles.splice(handles.indexOf(h),1);}};handles.push(h);return h;},removeEnts(){}};
+await (await import('../js/universe.js')).prepareZone('habes');
 p.load();p.load();
 // Tessivar's apron owns its authored paved footprint. The polar terrain
 // must stop exactly at that boundary, while the adjacent original land stays.
