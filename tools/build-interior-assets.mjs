@@ -37,7 +37,7 @@ function bar() {
   return k.w;
 }
 
-function tableSet() {
+function tableSet(tier=0) {
   const k=kit('table-set','Table, stools and hanging lamp',311),{p,lit,cup,bottle}=k;
   p.prism('y',p.ngon(0,0,.66,10),.72,.8,WOOD_B);
   p.prism('y',p.ngon(0,0,.07,6),.05,.72,IRON,{caps:[false,false],bucket:METAL});
@@ -51,9 +51,48 @@ function tableSet() {
   const rim=p.ngon(0,0,.3,8),neck=p.ngon(0,0,.09,8);
   rim.forEach((a,i)=>{const j=(i+1)%8;p.quad([a[0],2.02,a[1]],[rim[j][0],2.02,rim[j][1]],[neck[j][0],2.27,neck[j][1]],[neck[i][0],2.27,neck[i][1]],CLOTH,{both:true});
     p.quad([0,2.04,0],[0,2.04,0],[rim[j][0]*.85,2.04,rim[j][1]*.85],[a[0]*.85,2.04,a[1]*.85],AMBER,{bucket:GLOW,both:true});});
+  if(tier){
+    // Additional authored construction lives inside the existing table/stool
+    // and suspended lamp envelope rather than expanding their placement.
+    p.prism('y',p.ngon(0,0,.626,10),.69,.738,WOOD_C,{caps:[false,false]});
+    p.prism('y',p.ngon(0,0,.12,10),.07,.14,BRASS,{bucket:METAL,caps:[false,false]});
+    p.prism('y',p.ngon(0,0,.12,10),.67,.72,BRASS,{bucket:METAL,caps:[false,false]});
+    for(const [x,z] of [[-.98,.15],[.9,-.45],[.3,.96]]){
+      p.prism('y',p.ngon(x,z,.195,10),.415,.455,WOOD_B,{caps:[false,false]});
+      p.prism('y',p.ngon(x,z,.185,12),.515,.535,CLOTH,{caps:[false,true]});
+      for(const d of [-.13,.13])p.box(x-.14,x+.14,.18,.22,z+d-.02,z+d+.02,WOOD_C);
+    }
+    // Trim around the existing shade, and its small collar.
+    p.prism('y',p.ngon(0,0,.27,12),2.018,2.039,BRASS,{bucket:METAL,caps:[false,false]});
+    p.prism('y',p.ngon(0,0,.085,12),2.22,2.31,BRASS,{bucket:METAL,caps:[false,false]});
+    for(const [x,z,c] of [[-.3,.1,STONE],[.34,-.15,0xd8c9a6],[.1,.36,STONE]])
+      p.prism('y',p.ngon(x,z,.04,10),.904,.916,c,{caps:[false,false]});
+  }
+  if(tier===2){
+    // Visible radial tabletop panel joinery, upholstered welt, stool bracing
+    // and sculpted shade ribs retain the canonical silhouette and collision.
+    for(let i=0;i<10;i++){
+      const a=i*Math.PI*2/10,c=Math.cos(a),s=Math.sin(a),at=(r,o)=>[c*r-s*o,.802,s*r+c*o];
+      p.quad(at(.4,-.007),at(.60,-.007),at(.60,.007),at(.4,.007),WOOD_C);
+    }
+    p.prism('y',p.ngon(0,0,.31,12),.035,.063,BRASS,{bucket:METAL,caps:[false,false]});
+    for(const [x,z] of [[-.98,.15],[.9,-.45],[.3,.96]]){
+      p.prism('y',p.ngon(x,z,.19,12),.521,.544,WOOD_B,{caps:[false,false]});
+      for(const d of [-.13,.13])p.box(x+d-.018,x+d+.018,.18,.22,z-.14,z+.14,WOOD_C);
+      for(const dx of [-.13,.13])for(const dz of [-.13,.13])
+        p.box(x+dx-.029,x+dx+.029,.355,.398,z+dz-.029,z+dz+.029,BRASS,{bucket:METAL,bevel:.008});
+    }
+    rim.forEach((v,i)=>{const w=neck[i],a=Math.atan2(v[1],v[0]),dx=Math.sin(a)*.018,dz=Math.cos(a)*.018;
+      p.quad([v[0]-dx,2.025,v[1]+dz],[v[0]+dx,2.025,v[1]-dz],[w[0]+dx,2.265,w[1]-dz],[w[0]-dx,2.265,w[1]+dz],BRASS,{bucket:METAL,both:true});});
+    // Glazed saucers and small ceramic dish instead of new furniture extent.
+    for(const [x,z] of [[-.3,.1],[.34,-.15],[.1,.36]])
+      p.prism('y',p.ngon(x,z,.082,12),.801,.817,STONE,{caps:[false,true]});
+    p.prism('y',p.ngon(.22,-.36,.115,12),.802,.842,WOOD_C,{caps:[false,true]});
+  }
   return k.w;
 }
 
 const out=(path,w)=>writeFileSync(new URL('../assets/'+path,import.meta.url),w.encode());
 out('interiors/tavern-bar.glb',bar());
 out('interiors/table-set.glb',tableSet());
+for(const [tier,label] of [[1,'medium'],[2,'high']])out('interiors/table-set-'+label+'.glb',tableSet(tier));
