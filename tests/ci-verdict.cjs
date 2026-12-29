@@ -166,6 +166,13 @@ v = verdictFor(rel, ok, allPass(rel)); assert.equal(v.acceptance, 'ACCEPTED');
 s = allPass(rel); delete s.tier3; assert.equal(verdictFor(rel, { ...ok, browser: 'cancelled' }, s).acceptance, 'REJECTED');
 s = allPass(rel); s.tier3.jobs[0] = job('gfx-1', 'fail'); s.tier3.exitCode = 1; assert.equal(verdictFor(rel, ok, s).acceptance, 'REJECTED');
 
+// Required CI can be deterministic-only without treating unrun browser
+// evidence as a pass. The default strict verdict remains available.
+const advisory = buildVerdict({sha:SHA,plan:gameplay,jobs:{...ok,browser:'skipped'},summaries:{tier1:allPass(gameplay).tier1},requireBrowser:false});
+assert.equal(advisory.acceptance,'ACCEPTED');assert.equal(advisory.tests.find(t=>t.name==='browser:advisory').outcome,'SKIPPED');
+assert.equal(buildVerdict({sha:SHA,plan:gameplay,jobs:{...ok,verify:'failure'},summaries:{},requireBrowser:false}).acceptance,'REJECTED');
+assert.equal(buildVerdict({sha:SHA,plan:gameplay,jobs:ok,summaries:{},requireBrowser:false}).acceptance,'REJECTED');
+
 // Scheduled idle run: explicitly NOT_APPLICABLE, never presented as a test pass.
 v = buildVerdict({ sha: SHA, plan: { mode: 'deferred', deferred: true, sha: SHA, rationale: 'no new content', shards: [] }, jobs: { plan: 'success', verify: 'skipped', browser: 'skipped' }, summaries: {} });
 assert.equal(v.acceptance, 'NOT_APPLICABLE'); assert.equal(v.counts.PASS, 0);
