@@ -13,6 +13,7 @@ export function shiftAct(raw,action,arg,charter){
  if(action==='start'&&f.step===0&&Number.isInteger(arg)&&arg>=0&&(f.last===null||arg>f.last))f.step=1;
  else if(action==='read'&&f.step===1&&['compare','uncertain'].includes(arg)){f.method=arg;f.step=2;}
  else if(action==='check'&&f.step===2&&arg==='one')f.step=3;
+ else if(action==='cancel'&&f.step>0){f.step=0;f.method=null;}
  else if(action==='report'&&f.step===3&&Number.isInteger(arg)&&arg>=0&&(f.last===null||arg>f.last)){f.last=arg;f.visits++;f.step=0;f.method=null;}
  else return null;return f;
 }
