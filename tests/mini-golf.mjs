@@ -67,11 +67,19 @@ console.log('ok nine distinct holes, physics, capped recovery, scoring and one-t
  for(let i=0;i<pl.nodes.length;i++)for(const j of pl.links[i])if(j>i){
   const a=pl.nodes[i],b=pl.nodes[j];for(let k=0;k<=1;k+=.04){const x=a[0]+(b[0]-a[0])*k,z=a[2]+(b[2]-a[2])*k;assert.ok(!originalBoxes.some(o=>x>o.x0-.4&&x<o.x1+.4&&z>o.z0-.4&&z<o.z1+.4),'original graph edge remains clear');}
  }
- const staticCounts=()=>{let draws=0,triangles=0;pl.group.traverseVisible(o=>{if(o.isMesh){draws++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});return {draws,triangles};};
+ // The old dynamic course-preview lease belongs to the district group
+ // but is not static geometry. Measure it separately, not according to
+ // whether its asynchronous fetch happens to arrive before this assertion.
+ const preview=pl.group.children.find(o=>o.name==='placed models');assert.ok(preview);
+ const meshCounts=objects=>{let draws=0,triangles=0;for(const root of objects)root.traverseVisible(o=>{if(o.isMesh){draws++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});return {draws,triangles};};
+ const staticCounts=()=>meshCounts(pl.group.children.filter(o=>o!==preview));
  const before=staticCounts(),removeFloor=setFloor('city',()=>Y);
+ assert.deepEqual(before,{draws:11,triangles:110470});
  const cam=V3(X+29,Y+1.7,Z+29);updateFootings(cam,0);
- for(let i=0;i<200&&group.children.length<2;i++)await new Promise(r=>setTimeout(r,15));
+ for(let i=0;i<200&&(group.children.length<2||preview.children.length<1);i++)await new Promise(r=>setTimeout(r,15));
  const models=[...group.children];assert.equal(models.length,2);
+ assert.equal(preview.children.length,1);assert.equal(preview.children[0].userData.placementId,'holo-table');
+ assert.deepEqual(meshCounts([preview]),{draws:3,triangles:766},'original dynamic preview asset still mounts exactly');
  const geos=new Set();let triangles=0,draws=0;
  for(const q of FOOTINGS_SEATING){
   const [x,z]=q.at,m=models.find(o=>o.position.x===X+x&&o.position.z===Z+z);
@@ -79,7 +87,7 @@ console.log('ok nine distinct holes, physics, capped recovery, scoring and one-t
   assert.ok(solid(X+x,Y+.45,Z+z,.2,.35).length,'actual table component collision');
   m.traverse(o=>{if(o.isMesh){draws++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;geos.add(o.geometry);}});
  }
- assert.equal(draws,6);assert.equal(triangles,1308);assert.equal(geos.size,3);assert.equal(lib.usage().bytes,13896);assert.equal(lib.usage().triangles,654);assert.deepEqual(staticCounts(),before,'original built district mesh costs unchanged');
+ assert.equal(draws,6);assert.equal(triangles,1308);assert.equal(geos.size,3);assert.equal(lib.usage().bytes,13896);assert.equal(lib.usage().triangles,654);assert.deepEqual(staticCounts(),before,'original built district mesh costs unchanged');assert.deepEqual(meshCounts([pl.group,group]),{draws:20,triangles:112544},'actual combined original static, preview and seating native cost');
  const body={p:V3(X,Y,Z+23),v:V3(),w:.32,h:1.75,ground:true};
  function walk(x,z){for(let i=0;i<1800;i++){const dx=X+x-body.p.x,dz=Z+z-body.p.z,d=Math.hypot(dx,dz);if(d<.25)return;body.v.set(dx/d*4,-.25,dz/d*4);moveBody(body,Math.min(1/30,d/4));}assert.fail('Footings public access blocked '+x+','+z);}
  const foot=createFoot({converse(){}});
@@ -96,7 +104,7 @@ console.log('ok nine distinct holes, physics, capped recovery, scoring and one-t
  for(const q of [[23,32],[29,32],[29,27],[23,29],[22,23.8],[18,23.8]])walk(...q);
  let disposed=0;for(const g of geos)g.addEventListener('dispose',()=>disposed++);
  updateFootings(V3(X+300,Y+100,Z+300),0);
- assert.equal(group.children.length,0);assert.equal(lib.usage().bytes,0);assert.equal(disposed,3);
+ assert.equal(group.children.length,0);assert.equal(preview.children.length,0);assert.equal(lib.usage().bytes,0);assert.equal(disposed,3);
  for(const q of FOOTINGS_SEATING)assert.equal(solid(X+q.at[0],Y+.45,Z+q.at[1],.2,.35).length,0,'near-only furniture collider leaves');
  // Return, then exercise the actual city-departure suspend hook.
  updateFootings(cam,0);for(let i=0;i<200&&group.children.length<2;i++)await new Promise(r=>setTimeout(r,15));

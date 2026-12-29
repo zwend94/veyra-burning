@@ -3,7 +3,7 @@
 import { G } from './core.js';
 import { audio } from './audio.js';
 import * as E from './economy.js';
-import * as R from './rpg.js';
+import { observeMarket } from './commerce.js';
 
 // The dice behind a stop on the way: whether a loaded ship is met, by whom, and whether a bluff works. Tests replace `roll`; nothing else reads it.
 export const dice = { roll: () => Math.random() };
@@ -38,7 +38,7 @@ export function createTrade(H) {
   function look(dt) {
     const here = G.api.dockedAt();
     if (here) {
-      const m = marketAt(here); if (m && (here !== last||G.zone!==lastZone)) E.see(G.flags, m.who, R.vendorMul(m.who));
+      const m = marketAt(here); if (m && (here !== last||G.zone!==lastZone)) observeMarket(m.who);
       // a hold that came in by taxi, or too quickly to be met, is looked at on the pad
       if (trip && (here !== trip.from||G.zone!==trip.fromZone) && !trip.done && calm() && !G.api.place(here).under) { trip.done = true; const r = E.risk(G.flags, G.cargo, { from: trip.from, to: here, fromZone:trip.fromZone,toZone:G.zone, heat: G.heat, rnd: dice.roll }); if (r?.kind === 'customs') customs(r); }
       last = here;lastZone=G.zone; trip = null; return;
