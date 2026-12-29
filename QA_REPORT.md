@@ -1,3 +1,14 @@
+## Planetary flicker and vertex memory, draft (fix/planetary-render-performance)
+
+Browserless evidence only. No browser heap, frame time, draw call, screenshot or device result is claimed here, and the 200 MB ceiling is not shown to pass.
+
+| Check | Result |
+|---|---|
+| `tests/surface-overlaps.mjs`, visible overlapping faces, main then branch (m2) | Kharuun 526 to 2; Elyndra 19533 to 769; Chandra 852 to 53; Habes 2457 to 39. Leftovers are capped per world, not cleared. |
+| Geometry arrays built at boot, measured in Node (city, Veyra orbit, four remote orbits) | 133.2 MB to 111.7 MB on the branch |
+| `node tests/suite.cjs --tier=1 node-` | 109/109 pass (main: 107/107), including `pack-surface.mjs` |
+| Independent read-only review | Found two faults in the first branch version (boosted colour lost when three capital hulls are re-indexed; two Chandra counters commented out). Both reproduced, fixed and covered. |
+
 ## Final integration pass, 2026-12-28 (main `f59c17f`)
 
 ## Native cinematic reconciliation candidate

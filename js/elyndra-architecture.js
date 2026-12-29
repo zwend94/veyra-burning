@@ -11,7 +11,7 @@ export function extendElyndraArchitecture(k,r,box,local,boxes,fallbacks){
   // Pelagic exchange: a broad waterfront avenue, rib vault, working
   // inspection hall and inner residence court. Front doors remain physically open.
   box(92,y-.055,70,76,.12,73,C.shell,false);
-  box(59,y-.035,48,33,.12,11,C.lagoon,false);
+  box(59,y-.02,48,33,.12,11,C.lagoon,false);
   box(92,y-.02,44,13,.12,37,C.lagoon,false);
   // Lantern avenue follows the new route, not the existing landing lane.
   for(const z of [49,61,79,91,102])for(const s of [-1,1]){
@@ -190,20 +190,20 @@ export function extendElyndraArchitecture(k,r,box,local,boxes,fallbacks){
   // basalt ridge beyond the modern survey shelter; original stones remain untouched.
   const X=30;
   for(let z=94;z<=201;z+=8){
-   box(X,y-.035,z,15,.12,8.1,C.basalt,false);
+   box(X,y,z,15,.12,8.1,C.basalt,false); // court, sanctuary floor and this path step up 3 cm each so none share a plane
    for(const s of [-1,1]){
     const x=X+s*9.5;box(x,y+.3,z,1.45,.6,1.45,C.obsidian);
     if(z%16===14){k.cyl(bx+x,y+1.65,bz+z,.23,.42,2.7,C.coal,{seg:6});k.sph(bx+x,y+3.04,bz+z,.68,.68,.68,C.ember,{glow:1.1});}
    }
   }
   // Open public observation court and gauge.
-  box(X,y-.08,104,52,.22,31,C.coal,false);
+  box(X,y-.11,104,52,.22,31,C.coal,false);
   for(const s of [-1,1]){const x=X+s*19;for(const z of [94,106,116]){box(x,y+3,z,2.4,6,2.4,C.obsidian);box(x,y+6.45,z,7,.9,6,C.basalt);}}
   box(X-15,y+1.05,101,9,2.1,3.5,C.coal);box(X+16,y+.8,105,9,1.6,3,C.basalt);
   k.cyl(bx+X+3,y+1,bz+103,.54,1.1,2,C.basalt,{seg:8});k.box(bx+X+3,y+2.1,bz+103,.75,.23,.68,C.ember,{glow:1});
   // Recessed sanctuary with angular basalt walls, a quiet nave and a
   // geometric lantern, not a replica of any existing franchise sanctuary.
-  const cz=131;box(X,y-.065,cz,38,.18,35,C.obsidian,false);
+  const cz=131;box(X,y-.06,cz,38,.18,35,C.obsidian,false);
   // Monumental entry, pale old stone nested in the contemporary local
   // basalt sanctuary. The approved original Listener gate aligns here;
   // these are authoritative pier footprints, not a solid doorway block.

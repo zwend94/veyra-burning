@@ -101,7 +101,7 @@ export function buildChandraScene(){
        boxes.push({x0:x+dx-1.4,x1:x+dx+1.4,y0:0,y1:1.1,z0:z-11.2+.075,z1:z-11.2+.925});
        K.box(x+dx,.48,z-11.2+.5,2.62,.92,.69,C.bronze,flat);K.box(x+dx,1.02,z-10.7,2.85,.08,.90,C.ivory,flat);
       }
-    }else block(x,h-.8,z,w+.9,.8,d+1.8,C.bronze);
+    }else block(x,h-.8,z,w+.9,.85,d+1.8,C.bronze); // 5 cm above the wall tops, so the roof and walls never share a plane
     K.box(x,h-.95,front+.8,w+.9,.35,.65,C.ivory,flat);
     K.box(x,3.1,front+.63,w-1,.16,.12,C.bronze,flat);
     K.box(x,h*.78,front+.64,w-1,.25,.15,C.bronze,flat);
@@ -193,7 +193,7 @@ export function buildChandraScene(){
       K.box(x+s*27,3.4,z+3.05,7,.9,.12,C.glass,glow);
       for(let i=0;i<3;i++){const xx=x+s*(17+3*i),zz=z+13;block(xx,0,zz,1.1,.35,1.1,C.stone);K.cyl(xx,1.6,zz,.13,.19,2.6,0x6a5741,{seg:6,...flat});crownTree(xx,2,zz,1.4,2.8,C.leaf);}
     }
-    block(x,6.9,z-20,31,.55,27,C.bronze);block(x,0,z-27,7,1.05,1.1,C.bronze);
+    block(x,6.9,z-20,31.1,.55,27.1,C.bronze);block(x,0,z-27,7,1.05,1.1,C.bronze); // roof just proud of the walls: shared faces flicker
     block(...[p.pad[0],0,p.pad[1],20,.1,20,C.road,false]);K.tor(p.pad[0],.15,p.pad[1],8,.15,C.rim,{rx:Math.PI/2,seg:24,...glow});
   }
   // Orchard Rise's field-study commons is distinct from the diplomatic
@@ -201,7 +201,7 @@ export function buildChandraScene(){
   // planted strips on the sampled terrain, adjacent to the existing academy.
   const ax=-376,az=215;
   block(ax,0,az,20,.1,20,C.ivory,false);
-  block(ax,0,az-10,20,5.6,1,C.stone);
+  block(ax,0,az-10,19.96,5.6,1,C.stone);
   for(const s of [-1,1]){
     block(ax+s*9.5,0,az,1,5.6,20,C.ivory);
     block(ax+s*7,0,az+10,6,4.8,1,C.ivory);
@@ -221,7 +221,7 @@ export function buildChandraScene(){
   // off the passenger arrival route, with an inward-facing service counter.
   const lx=372,lz=-205;
   block(lx,0,lz,18,.10,20,C.ivory,false);
-  block(lx,0,lz-10,18,5.4,1,C.stone);
+  block(lx,0,lz-10,17.96,5.4,1,C.stone);
   for(const s of [-1,1]){
     block(lx+s*8.5,0,lz,1,5.4,20,C.ivory);
     block(lx+s*6.5,0,lz+10,5,4.4,1,C.teal);
