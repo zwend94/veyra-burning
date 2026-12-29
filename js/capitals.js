@@ -1,5 +1,6 @@
 // Large space objects: warships, the carrier, Cinder Dock, relays, the wreck and asteroids.
-import { THREE, C, Kit, mats, rng, pick, V3 } from './core.js';
+import { G, THREE, C, Kit, mats, rng, pick, V3 } from './core.js';
+import { authorOwnedCapitalArt } from './vehicle-capital-art.js';
 import { indexStaticBatch } from './static-buffers.js';
 
 const TAU = Math.PI * 2, HALF = Math.PI / 2;
@@ -839,7 +840,7 @@ function lighter() {
 // Original split-keel Sentinel corvette. A standard dock core is wrapped
 // with two elevated hull spines and a low forward bridge; no solid shell
 // crosses the aft approach, hangar, central corridor or rooms.
-function ownedSentinel() {
+function ownedSentinel(quality) {
   const S = new Ship(831,0), P = { a:0x536e75,b:0x93a3a4,c:0x373e46,t:0xb58b54,g:0x5ddacd,win:[0xcde7df,0xffcd8b] };
   const dock = buildDock(S,0,30,P,'owned-sentinel');
   for (const x of [-38,38]) {
@@ -858,11 +859,12 @@ function ownedSentinel() {
   S.solid(0,34,-64,44,8,12,P.c);
   S.solid(0,36,22,43,8,13,P.a);
   S.mast(0,39,-65,14,1,P.g);
+  authorOwnedCapitalArt(S,'ownedSentinel',P,quality);
   return S.out(210,dock);
 }
 // Wayfarer has separated raised passenger pods joined above a shared
 // walk-through deck. Its outline and lounge differ from the split-keel.
-function ownedWayfarer(){
+function ownedWayfarer(quality){
   const S=new Ship(832,0),P={a:0x8a9f9e,b:0xd6c6a2,c:0x464e58,t:0xb48642,g:0x80d4e0,win:[0xddeeff,0xf6d8a8]};
   const dock=buildDock(S,0,30,P,'owned-wayfarer');
   for(const x of [-56,56]){
@@ -875,11 +877,12 @@ function ownedWayfarer(){
   }
   S.solid(0,33,-95,43,13,39,P.b);S.windows('-z',-114.7,-19,19,31,37,3,4,.9,P.win,2.3,1.2);
   S.cyl(0,43,-92,5,9,10,P.c,{seg:14});S.mast(0,48,-92,12,1,P.g);
+  authorOwnedCapitalArt(S,'ownedWayfarer',P,quality);
   return S.out(245,dock);
 }
 // Bastion is a ribbed workframe: central overhead machine spine, exposed
 // exterior tanks and side ribs, all clear of the normal docking corridor.
-function ownedBastion(){
+function ownedBastion(quality){
   const S=new Ship(833,0),P={a:0x7d7372,b:0xa79b87,c:0x454853,t:0xd89942,g:0xffc071,win:[0xb5ccd1,0xf9c789]};
   const dock=buildDock(S,0,30,P,'owned-bastion');
   S.solid(0,40,-29,25,15,151,P.c);
@@ -897,6 +900,7 @@ function ownedBastion(){
   }
   S.solid(0,48,16,30,7,49,P.b);
   S.mast(0,47,-55,18,1,P.g);
+  authorOwnedCapitalArt(S,'ownedBastion',P,quality);
   return S.out(230,dock);
 }
 const BUILD = { dreadnought, frigate, carrier, station, relay, wreck, tender, lighter, ownedSentinel, ownedWayfarer, ownedBastion };
@@ -938,8 +942,8 @@ function shareHullArrays(type, model) {
 // than per-instance compaction. Index complete immutable rows only, preserving
 // even the unlit normals, color tint and original triangle ordering.
 const UNIQUE_STATIC_HULLS=new Set(['dreadnought','carrier','wreck']);
-export function buildCapital(type) {
-  const model = BUILD[type]();
+export function buildCapital(type, quality=G.quality) {
+  const model = BUILD[type](quality);
   if(UNIQUE_STATIC_HULLS.has(type))for(const g of [model.fore,model.aft,model.spin])g?.traverse(m=>{if(m.geometry)indexStaticBatch(m.geometry);});
   shareHullArrays(type, model);
   return model;

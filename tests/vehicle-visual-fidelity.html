@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Matched Native Vehicle Models — visual QA</title>
+<script type="importmap">{"imports":{"three":"/before/js/vendor/three/build/three.module.min.js","three/addons/":"/before/js/vendor/three/examples/jsm/"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1520;color:#e4eced;font:16px/1.34 system-ui,sans-serif;padding:15px}h1{font-size:22px;margin:0 0 3px}header p{font-size:13px;color:#9fb8bc;margin:4px 0 8px}.nav{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.nav a{border:1px solid #4d6874;color:#e0d4a0;padding:5px 10px;text-decoration:none;border-radius:4px}.nav a.active{background:#4d6874;color:white}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}.model{border:1px solid #304551;background:#16222c;padding:7px;border-radius:6px;overflow:hidden}.model h2{font-size:15px;margin:0 0 7px;color:#e7d9a2}.comparison{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.side{min-width:0}.side label{font-size:12px;display:block;margin:3px;color:#b0c7cb}.side canvas{width:100%;height:auto;display:block;aspect-ratio:480/280}.counts{font-size:12px;color:#8bb2ba;margin:2px 3px}.status{font-size:13px;margin-top:10px;color:#a9c5c4}.fail{color:#fca1a6}
+@media(max-width:720px){.comparison{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.model{padding:5px}body{padding:8px}.side label,.counts{font-size:11px}.nav a{padding:4px 7px}h1{font-size:19px}}
+</style></head><body>
+<header><h1>Vehicle fidelity · matched native meshes</h1><p>Exact baseline 58ffb3da vs current source factories. Same view, camera framing and lighting for each pair. Model-only WebGL QA, not ordinary gameplay.</p><div class="nav" id="nav"></div><div id="loading" class="status">Preparing native model render…</div></header><main class="grid" id="grid"></main>
+<script type="module">
+import * as THREE from 'three';
+const sheet=Number(new URLSearchParams(location.search).get('sheet')||0);
+const ids=[['kestrel','Kestrel · reference'],['mule','Mule'],['finch','Finch · prologue'],['vanguard','Vanguard'],['atlas','Atlas'],['phantom','Phantom'],['meridian','Meridian'],['viper','Viper'],['sovereign','Sovereign'],['leviathan','Leviathan'],['spectre','Spectre'],['regent','Regent'],['tempest','Tempest'],['stiletto','Stiletto'],['heron','Heron'],['skycar','Skycar'],['wasp','Wasp'],['car:0','Sedan'],['car:1','Van'],['car:2','Bus'],['car:3','Truck'],['car:4','Coupe'],['ground:dustrunner','Dustrunner'],['ground:apron','Apron runabout'],['ground:tiderunner','Tiderunner'],['ground:civic-carriage','Civic Carriage'],['ground:glassmere','Glassmere Runabout'],['ground:nomad','Nomad'],['ground:titan','Titan'],['race:cinder','Cinder Kite'],['race:reed','Reedwind'],['race:salt','Salt Vesper'],['race:copper','Copper Finch'],['race:indigo','Indigo Relay'],['capital:ownedSentinel','Sentinel'],['capital:ownedWayfarer','Wayfarer'],['capital:ownedBastion','Bastion']];
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true,powerPreference:'low-power'});
+renderer.setSize(480,280,false);renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x17242f);
+scene.add(new THREE.HemisphereLight(0xaed6e9,0x60544a,2.4));
+const light=new THREE.DirectionalLight(0xffe6bc,3.7);light.position.set(-4,7,5);scene.add(light);
+const rim=new THREE.DirectionalLight(0x86c9ff,2);rim.position.set(6,3,-5);scene.add(rim);
+const colorMap={dustrunner:0xb08a5a,apron:0x67948e,tiderunner:0x74a49a,'civic-carriage':0xc5d7c2,glassmere:0x547d75};
+const cache={};
+async function load(side,group){
+ const prefix='/'+side+'/js/',key=side+group;if(cache[key])return cache[key];
+ if(group==='ground'){
+   const core=await import(prefix+'core.js'),r=await import(prefix+'khrover.js'),g=await import(prefix+'ground.js');await import(prefix+'vehicle-tier-ground.js');
+   return cache[key]={G:core.G,buildRover:r.buildRover,groundFor:g.groundFor};
+ }
+ if(group==='race'){
+  const race=await import(prefix+'pod-race.js');
+  if(side==='after')return cache[key]={RACERS:race.RACERS,build:(await import(prefix+'pod-race-scene.js')).buildRaceCraft};
+  // Test-only in-memory export of unchanged baseline native craft function.
+  let source=await fetch(prefix+'pod-race-scene.js').then(r=>r.text());
+  source=source.replace(/from\s+['"]\.\/([^'"]+)['"]/g,(_m,p)=>'from '+JSON.stringify(location.origin+prefix+p))+'\nexport const referenceCraft=craft;\n';
+  return cache[key]={RACERS:race.RACERS,build:(await import(URL.createObjectURL(new Blob([source],{type:'text/javascript'})))).referenceCraft};
+ }
+ return cache[key]=await import(prefix+'ships.js');
+}
+async function model(side,id,q){
+ if(id.startsWith('capital:')){const prefix='/'+side+'/js/',core=await import(prefix+'core.js'),m=await import(prefix+'capitals.js');core.G.quality=q;const c=m.buildCapital(id.slice(8)),o=new THREE.Group();o.add(c.fore,c.aft);return o;}
+ if(id.startsWith('ground:')){const k=id.slice(7),m=await load(side,'ground');m.G.quality=q;return k==='nomad'||k==='titan'?m.groundFor('kharuun',k).build().group:m.buildRover(colorMap[k],k,q).group;}
+ if(id.startsWith('race:')){const k=id.slice(5),m=await load(side,'race');return m.build(m.RACERS.find(r=>r.id===k),q);}
+ const m=await load(side,'flight');return id.startsWith('car:')?m.buildCar(Number(id.slice(4)),0x8baca6,{quality:q}):m.buildShip(id,{paint:0,quality:q});
+}
+const box=o=>{o.updateMatrixWorld(true);return new THREE.Box3().setFromObject(o)};
+function render(o,b,id,target){
+ const center=b.getCenter(new THREE.Vector3()),extent=b.getSize(new THREE.Vector3()),radius=extent.length()/2;
+ const d=Math.max(radius,.5),half=d*.87,aspect=480/280,
+ cam=new THREE.OrthographicCamera(-half*aspect,half*aspect,half,-half,.03,d*10);
+ cam.position.copy(center).addScaledVector(new THREE.Vector3(1.35,.85,id.startsWith('ground:')?1.55:-1.55).normalize(),d*3.7);
+ cam.lookAt(center);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(d*2.8,d*2.8),new THREE.MeshStandardMaterial({color:0x273741,roughness:.96}));
+ floor.rotation.x=-Math.PI/2;floor.position.set(center.x,b.min.y-.1,center.z);scene.add(floor,o);renderer.render(scene,cam);
+ const info={...renderer.info.render},ctx=target.getContext('2d');ctx.drawImage(renderer.domElement,0,0);const data=ctx.getImageData(0,0,target.width,target.height).data,colors=new Set();for(let i=0;i<data.length;i+=64)colors.add((data[i]<<16)|(data[i+1]<<8)|data[i+2]);info.pixelColors=colors.size;scene.remove(floor,o);floor.geometry.dispose();floor.material.dispose();return info;
+}
+async function run(){
+ let done=0;const chosen=ids.slice(sheet*6,sheet*6+6),errors=[],rows=[];
+ for(const [id,name] of chosen){
+  const row=document.createElement('article');row.className='model';row.innerHTML='<h2>'+name+'</h2><div class="comparison">'+['Before · exact baseline','After · Low','After · Medium','After · High'].map(label=>'<div class="side"><label>'+label+'</label><canvas width="480" height="280"></canvas><p class="counts"></p></div>').join('')+'</div>';document.getElementById('grid').append(row);
+  try{
+   // Sequential creation preserves deterministic factory ordering. Use one
+   // joint bounding frame for all four panels, not a quality-dependent zoom.
+   const models=[await model('before',id,2)];for(let q=0;q<3;q++)models.push(await model('after',id,q));
+   const b=box(models[0]);for(const o of models.slice(1))b.union(box(o));
+   const cvs=row.querySelectorAll('canvas'),p=row.querySelectorAll('.counts'),stats=[];
+   for(const [i,o] of models.entries()){
+    const r=render(o,b,id,cvs[i]);p[i].textContent=r.triangles.toLocaleString()+' tris · '+r.calls+' draws incl floor';stats.push({triangles:r.triangles,calls:r.calls,pixelColors:r.pixelColors});
+   }
+   rows.push({id,views:stats});done++;
+  }catch(e){row.classList.add('fail');row.insertAdjacentText('beforeend',String(e));errors.push(id+': '+String(e));}
+ }
+ document.getElementById('loading').textContent='Rendered '+done+'/'+chosen.length+' matched model groups';
+ renderer.dispose();window.vehicleFidelityComplete={done,expected:chosen.length,errors,rows};
+}
+run().catch(e=>{window.vehicleFidelityComplete={done:0,expected:1,errors:[String(e)],rows:[]};});
+</script></body></html>
