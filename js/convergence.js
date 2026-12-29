@@ -123,9 +123,9 @@ export function createConvergence(H) {
   const doc = (label, at, pages) => ({ label, use: `Read: ${label}`, at, paper: true, run: next => speak(pages, next) });
   // A scripted choice [speaker, question, [[value, words, note, pages]]]: writes the pick, then plays its answer
   const decide = (key, [who, text, list], next) => {
-    // Act I saves the decision before showing its aftermath. A resumed checkpoint
+    // Early aid decisions save before showing their aftermath. A resumed checkpoint
     // must finish that response, not change the choice after its relationship event.
-    const fixed = key === 'witness' || key === 'route', flags = G.flags;
+    const fixed = key === 'witness' || key === 'route' || key === 'kharuun', flags = G.flags;
     const recorded = () => fixed && list.find(([value]) => picks()[key] === value);
     let finished = false;
     const after = pages => speak(pages || [], fixed ? () => {
@@ -176,13 +176,13 @@ export function createConvergence(H) {
   const ines = run => person('Wedge Antlers', inesAt, 'tamsin', 0x39576a, run);
   const TENDER = V3(1200, 420, 1600);
   const arrivals = () => [
-    gather('Ask at the arrivals desk, by Odessa’s workshop', 'city', [ines(next => speak(T.ARRIVALS.ines, next))]),
-    gather('Read the three posted copies', 'city', T.ARRIVALS.copies.map(([label, pages], i) => doc(label, desk(...[[-4, 4], [0, 6], [6, 0]][i]), pages)), { extra: [{ at: inesAt, look: 'tamsin', coat: 0x39576a }] }),
-    gather('Tell Wedge Antlers what you read', 'city', [ines(next => speak(T.ARRIVALS.confess, () => decide('witness', T.ARRIVALS.witness, next)))]),
+    gather('Ask Wedge Antlers at the arrivals desk beside Odessa’s workshop', 'city', [ines(next => speak(T.ARRIVALS.ines, next))]),
+    gather('Compare the three posted New Hope records', 'city', T.ARRIVALS.copies.map(([label, pages], i) => doc(label, desk(...[[-4, 4], [0, 6], [6, 0]][i]), pages)), { extra: [{ at: inesAt, look: 'tamsin', coat: 0x39576a }] }),
+    gather('Return to Wedge and ask where the missing passengers went', 'city', [ines(next => speak(T.ARRIVALS.confess, () => decide('witness', T.ARRIVALS.witness, next)))]),
     kill('Drive the salvors off the ship’s drifting tender', { cp: true, hot: true, zone: 'space', range: 900, at: () => TENDER, label: 'Drifting tender', marker: () => way('space', TENDER, 'Drifting tender'),
       spawn: b => { still(b, 'shuttle', TENDER, 'New Hope’s tender'); G.api.radio(...T.ARRIVALS.salvors); return b.ships('scrapper', 'pirate', 2, off(TENDER, 160, 40, -140), { spread: 70, skill: .2, name: 'Salvor' }); } }),
     flyTo('Fly close to the tender and play its recorder', 'space', () => TENDER, { label: 'New Hope’s tender', r: 160, hold: 2, scene: b => still(b, 'shuttle', TENDER, 'New Hope’s tender'), pages: () => { G.api.radio(...T.ARRIVALS.away); return T.ARRIVALS.tender; } }),
-    talkCity('odessa', 'Tell Odessa what the recorder said', next => decide('route', T.ARRIVALS.route, next)),
+    talkCity('odessa', 'Return to Odessa with news from the tender', next => decide('route', T.ARRIVALS.route, next)),
     fork(() => (picks().route === 'hearing' ? talkCity('anwe', 'File the first form with Registrar Anwe at the Concord', next => speak(T.ARRIVALS.hearing, next)) : talkCity('quellan', 'Compare copies with Envoy Quellan at the Legation', next => speak(T.ARRIVALS.joint, next)))),
   ];
   // One step whose content is picked when it starts, so the number of steps, which a save counts, never changes
@@ -197,13 +197,13 @@ export function createConvergence(H) {
   const WELL = ground('kharuun', SITES.warden.x, SITES.warden.z), POD = ground('kharuun', 440, -232);
   const hadda = run => ({ label: 'Warden Hadda Roun', use: 'Talk to Warden Hadda Roun', at: WELL, run });
   const kharuun = () => [
-    reachZone('Take the question to Kharuun', 'kharuun'),
-    gather('Ask Warden Roun at the Ashwater well', 'kharuun', [hadda(next => speak(T.KHARUUN.hadda, next))]),
+    reachZone('Travel to Kharuun and follow the New Hope’s route', 'kharuun'),
+    gather('Ask Warden Roun why Ashwater refused the New Hope', 'kharuun', [hadda(next => speak(T.KHARUUN.hadda, next))]),
     kill('See who is picking at the fallen pod, by the wreck east of town', { cp: true, hot: true, zone: 'kharuun', range: 75, at: POD, label: 'Fallen pod', marker: () => way('kharuun', POD(), 'Fallen pod'),
       spawn: b => { G.api.radio(...T.KHARUUN.picker); const p = POD(); return b.troops('thug', 'pirate', [off(p, 7, 0, -5), off(p, -6, 0, -8), off(p, 2, 0, -12)]); } }),
-    gather('Open the pod', 'kharuun', [doc('Drop pod', POD, T.KHARUUN.pod)]),
-    gather('Hear the families camped under the well wall', 'kharuun', [person('Jayna Blolo', ground('kharuun', -20, 14), 'rebel', 0x7a6248, next => speak(T.KHARUUN.jorren, next))], { extra: [{ at: ground('kharuun', -24, 18), look: 'wenna', coat: 0x6a5a48 }, { at: ground('kharuun', -14, 8), look: 'pim', coat: 0x8a6a4a, name: 'Jayna’s girl', pages: T.KHARUUN.girl }] }),
-    gather('Decide with Warden Roun who gets the filters', 'kharuun', [hadda(next => speak(T.KHARUUN.weigh, () => decide('kharuun', T.KHARUUN.choice, () => speak(T.KHARUUN.after, next))))]),
+    gather('Read the relief pod’s note', 'kharuun', [doc('Drop pod', POD, T.KHARUUN.pod)]),
+    gather('Talk to Jayna Blolo and the displaced families at the well wall', 'kharuun', [person('Jayna Blolo', ground('kharuun', -20, 14), 'rebel', 0x7a6248, next => speak(T.KHARUUN.jorren, next))], { extra: [{ at: ground('kharuun', -24, 18), look: 'wenna', coat: 0x6a5a48 }, { at: ground('kharuun', -14, 8), look: 'pim', coat: 0x8a6a4a, name: 'Jayna’s girl', pages: T.KHARUUN.girl }] }),
+    gather('Return to Warden Roun to decide who receives the water filters', 'kharuun', [hadda(next => speak(T.KHARUUN.weigh, () => decide('kharuun', T.KHARUUN.choice, () => speak(T.KHARUUN.after, next))))]),
   ];
 
   const toveAt = ground('elyndra', 14, 2), BUOY = V3(430, 70, 330);
@@ -396,7 +396,7 @@ export function createConvergence(H) {
   // ---------------------------------------------------------------- offers
   const open = () => C.openKinds(G.flags, G.story), begin = kind => startJob(Object.assign(makeJob(kind), { from: C.readConvergence(G.flags).aside?.[kind] }));
   const where = k => (WORLD[k] ? `${WORLD[k]}. ${T.TITLE[k][2]}` : T.TITLE[k][2]);
-  const nextStop = () => { const l = open(); if (!l.length) return; choose('The Convergence', T.TITLE[l[0]][1].split(':')[0], l.length > 1 ? `${l.length > 2 ? 'Three' : 'Two'} desks left. Go in whatever order you like.` : T.TITLE[l[0]][2], [
+  const nextStop = () => { const l = open(); if (!l.length) return; choose('The Convergence', T.TITLE[l[0]][1].split(':')[0], l.length > 1 ? `${l.length > 2 ? 'Three' : 'Two'} worlds left. Go in whatever order you like.` : T.TITLE[l[0]][2], [
     ...l.map(k => ({ t: T.TITLE[k][0], note: where(k), f: later(() => begin(k)) })), { t: 'Later. Odessa keeps the file', f: later() }]); };
   const showLeads = () => speak(C.leads(G.flags).map(l => [l.who, l.line, l.reply]));
   let calm = 0, asked = '';
