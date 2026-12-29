@@ -254,3 +254,58 @@ export function migrateExpansionState(registry, id, saved, adapters = {}) {
     return null;
   }
 }
+
+export const GALACTIC_PACK_STATE_KEY = 'galacticPacks';
+const PACK_STATE_FORMAT = 1;
+
+// The store is a pure Format-2 flag adapter, not an entitlement authority or
+// another save-slot manager. A caller commits its returned flags with the
+// existing save transaction. Records for absent/disabled packs stay opaque.
+export function createExpansionStateStore(registry) {
+  function inspect(flags, id, adapters) {
+    if (!registry.accessible(id)) return { status: 'unavailable' };
+    if (!isRecord(flags)) return { status: 'unsupported' };
+    if (!Object.hasOwn(flags, GALACTIC_PACK_STATE_KEY)) return { status: 'missing' };
+    const envelope = flags[GALACTIC_PACK_STATE_KEY];
+    if (!isRecord(envelope) || envelope.version !== PACK_STATE_FORMAT || !isRecord(envelope.packs)) {
+      return { status: 'unsupported' };
+    }
+    if (!Object.hasOwn(envelope.packs, id)) return { status: 'missing' };
+    const migrated = migrateExpansionState(registry, id, envelope.packs[id], adapters);
+    return migrated ? { status: 'ready', ...migrated } : { status: 'unsupported' };
+  }
+
+  return Object.freeze({
+    read(flags, id, adapters = {}) {
+      return inspect(flags, id, adapters);
+    },
+    // Only a genuinely absent pack can use an explicit seed. The transformation
+    // sees one isolated pack record, not other pack or base-game state.
+    transact(flags, id, transform, { adapters = {}, initial } = {}) {
+      const current = inspect(flags, id, adapters);
+      if (typeof transform !== 'function' ||
+          (current.status !== 'ready' && (current.status !== 'missing' || !isRecord(initial)))) return null;
+      try {
+        const data = current.status === 'ready' ? current.data : structuredClone(copyManifest(initial));
+        const next = transform(data);
+        if (!isRecord(next)) return null;
+        const sanitized = structuredClone(copyManifest(next));
+        const envelope = flags[GALACTIC_PACK_STATE_KEY] ?? { version: PACK_STATE_FORMAT, packs: {} };
+        const prior = Object.hasOwn(envelope.packs, id) ? envelope.packs[id] : {};
+        return {
+          ...flags,
+          [GALACTIC_PACK_STATE_KEY]: {
+            ...envelope,
+            packs: {
+              ...envelope.packs,
+              [id]: { ...prior, version: registry.registered(id).save.version, data: sanitized },
+            },
+          },
+        };
+      } catch {
+        // A failed migration or transaction never replaces the original record.
+        return null;
+      }
+    },
+  });
+}

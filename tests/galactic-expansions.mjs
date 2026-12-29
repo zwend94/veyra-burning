@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
-import { copyManifest, BASE_WORLD_IDS, createExpansionLeases, createExpansionRegistry, migrateExpansionState } from '../js/galactic-expansions.js';
+import { copyManifest, BASE_WORLD_IDS, createExpansionLeases, createExpansionRegistry, migrateExpansionState, createExpansionStateStore, GALACTIC_PACK_STATE_KEY } from '../js/galactic-expansions.js';
 import { BASE_GALACTIC_NODES, BASE_WORLD_ZONES, createGalacticGeography, REGIONAL_TARGETS } from '../js/galactic-geography.js';
 import { createSkipDrive } from '../js/galactic-travel.js';
 import { createNarrativeRegistry, GALACTIC_STATE_KEY } from '../js/galactic-narrative.js';
@@ -310,6 +310,65 @@ assert.equal(migrateExpansionState(versioned, 'one', oldState, {
 }), null);
 assert.deepEqual(migrateExpansionState(versioned, 'one', newState), newState);
 
+
+// Dormant pack-state fixture: two packs share a normal Format-2 save envelope
+// but are independently installed, updated, migrated, and rolled back.
+const packStateRegistry = createExpansionRegistry([
+  manifest('one', { save: { version: 2, rollbackFloor: 1, migrations: ['new-receipt'] } }),
+  manifest('two'),
+], policy);
+const store = createExpansionStateStore(packStateRegistry);
+const offlineStore = createExpansionStateStore(dormant);
+const oneStore = createExpansionStateStore(createExpansionRegistry([manifest('one', {
+  save: { version: 2, rollbackFloor: 1, migrations: ['new-receipt'] },
+})], policy));
+const futurePack = { version: 99, data: { opaque: ['future'] }, metadata: 'preserve' };
+const frozenFlags = copyManifest({
+  ...baseFlags,
+  [GALACTIC_PACK_STATE_KEY]: {
+    version: 1, envelopeMetadata: 'keep',
+    packs: { one: oldState, two: futurePack, 'unknown-pack': futurePack },
+  },
+});
+assert.equal(store.read(frozenFlags, 'one').status, 'unsupported');
+assert.equal(store.read(frozenFlags, 'two').status, 'unsupported');
+assert.equal(offlineStore.read(frozenFlags, 'one').status, 'unavailable');
+assert.equal(oneStore.read(frozenFlags, 'two').status, 'unavailable');
+let callbackCount = 0;
+const update = value => { callbackCount++; value.receipt.public = true; return value; };
+assert.equal(offlineStore.transact(frozenFlags, 'one', update, { initial: {} }), null);
+assert.equal(store.transact(frozenFlags, 'two', update, { initial: {} }), null);
+assert.equal(store.transact(frozenFlags, 'one', update, { initial: {} }), null);
+assert.equal(callbackCount, 0);
+const adapters = { 'new-receipt': data => ({ receipt: { public: data.receipt } }) };
+const dryRun = store.read(frozenFlags, 'one', adapters);
+assert.deepEqual(dryRun, { status: 'ready', version: 2, data: { receipt: { public: false } } });
+dryRun.data.receipt.public = true;
+assert.equal(store.read(frozenFlags, 'one', adapters).data.receipt.public, false);
+assert.equal(store.transact(frozenFlags, 'one', () => ({ cyclic: new Map() }), { adapters }), null);
+assert.equal(store.transact(frozenFlags, 'one', data => { data.receipt.public = true; throw Error('abandon'); }, { adapters }), null);
+const updated = store.transact(frozenFlags, 'one', update, { adapters });
+assert.equal(callbackCount, 1);
+assert.deepEqual(updated[GALACTIC_PACK_STATE_KEY].packs.one, { version: 2, data: { receipt: { public: true } } });
+assert.deepEqual(updated[GALACTIC_PACK_STATE_KEY].packs.two, futurePack);
+assert.deepEqual(updated[GALACTIC_PACK_STATE_KEY].packs['unknown-pack'], futurePack);
+assert.equal(updated[GALACTIC_PACK_STATE_KEY].envelopeMetadata, 'keep');
+assert.deepEqual(updated.convergence, baseFlags.convergence);
+assert.deepEqual(frozenFlags[GALACTIC_PACK_STATE_KEY].packs.one, oldState);
+const packRoundtrip = upgrade(JSON.parse(JSON.stringify({ v: 2, story: 0, flags: updated })), {});
+assert.deepEqual(packRoundtrip.flags[GALACTIC_PACK_STATE_KEY], updated[GALACTIC_PACK_STATE_KEY]);
+assert.equal(offlineStore.read(packRoundtrip.flags, 'one').status, 'unavailable');
+assert.equal(oneStore.read(packRoundtrip.flags, 'one').data.receipt.public, true);
+// An older pack cannot overwrite newer progress, even with an explicit seed.
+assert.equal(createExpansionStateStore(both).transact(packRoundtrip.flags, 'one', update, { initial: {} }), null);
+assert.deepEqual(store.read(baseFlags, 'one'), { status: 'missing' });
+assert.equal(store.transact(baseFlags, 'one', update), null);
+const freshPack = store.transact(baseFlags, 'two', data => ({ count: data.count + 1 }), { initial: { count: 0 } });
+assert.deepEqual(freshPack[GALACTIC_PACK_STATE_KEY].packs.two, { version: 1, data: { count: 1 } });
+assert.equal(baseFlags[GALACTIC_PACK_STATE_KEY], undefined);
+const futureEnvelope = { ...baseFlags, [GALACTIC_PACK_STATE_KEY]: { version: 99, packs: {} } };
+assert.equal(store.transact(futureEnvelope, 'one', update, { initial: {} }), null);
+assert.equal(futureEnvelope[GALACTIC_PACK_STATE_KEY].version, 99);
 
 const processEvents = createGalacticEvents([
   { id: 'first-market', at: 1, pack: 'one', region: 'starter', kind: 'commerce' },
