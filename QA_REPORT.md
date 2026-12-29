@@ -1,3 +1,5 @@
+**22:04 reconciliation evidence:** #288 source reconciled with merged #285. Its original native city attribute-byte hash no longer matches because #285 deliberately packs static normals/colors; independent same-tree controls with figure interning off/on reproduce matching packed hashes, geometry/triangle counts and exact 8,980,020 fewer retained backing bytes (64,223,004 → 55,242,984). No resource limit or functional assertion weakened; browser acceptance still required.
+
 ## Planetary flicker and vertex memory, draft (fix/planetary-render-performance)
 
 Browserless evidence only. No browser heap, frame time, draw call, screenshot or device result is claimed here, and the 200 MB ceiling is not shown to pass.
@@ -10,6 +12,10 @@ Browserless evidence only. No browser heap, frame time, draw call, screenshot or
 | Independent read-only review | Found two faults in the first branch version (boosted colour lost when three capital hulls are re-indexed; two Chandra counters commented out). Both reproduced, fixed and covered. |
 
 ## Final integration pass, 2026-12-28 (main `f59c17f`)
+
+## Independent native visual and compact-city release candidate
+
+Base ed09c952 (#283). Exact earlier [#274 run 52427701355](https://github.com/zwend94/veyra-burning/actions/runs/52427701355) completed shard 2 33/34 clean: both actual asset-quality cases passed original strict ceilings, desktop dockhand raw 214.6 MB and portrait 202.2 MB in that capture, fleet detail desktop and surface-Collegium-Anchorage pass; unrelated economy failed and remaining shards were not finished. These raw results are coarse software-browser values, not a 200 MB acceptance or a physical-device measurement. Existing #271 proof and source-specific strict limits remain. Native figure corpus matched exact original attribute digest and triangles: 48 named rigs retain 7,360,272 bytes vs 16,340,292 (8,980,020 fewer); full native city root 64,486,482 vs 73,466,502 bytes. Different measurements from #285; not summed. Actual original asset-library/placement, Cinder actors, native wardrobe, ordinary route, city-cache/prologue pass locally. Current native visual and city scope includes existing #277 route correction, actual ordinary fixture tests and no new shared renderer/mission/save code. All applicable city, exhibition, Act I, asset and Cinder checks explicitly selected; exact additive registration whitelist only recognizes these three new rows, unrelated/shared unknown changes still broad, all original assertions/resources/timeout limits preserved. Source only, exact acceptance pending.
 
 ## Scoped Elyndra and Habes optional stories
 
