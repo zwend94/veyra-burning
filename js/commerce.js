@@ -6,10 +6,12 @@ import * as B from './inventory.js';
 import * as E from './economy.js';
 import { merchant, stockedSomewhere } from './merchants.js';
 import { atLeast } from './relations.js';
+import {capitalLockerAccess,capitalLockerCapacity,cleanCapitalLockers,CAPITAL_LOCKER_MAX_COUNT} from './capital-state.js';
+import {capitalDefinition} from './capital-catalog.js';
 
 export const RESTOCK = 900; // seconds of play (flags.econ.clock)
 export const STASH_CAP = 160;
-const BACK = 6, MAXN = 9999, BOXES = ['pack', 'stash', 'locker'];
+const BACK = 6, MAXN = 9999, BOXES = ['pack', 'stash', 'locker', 'capital'];
 
 const no = why => ({ ok: false, why });
 const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -28,7 +30,7 @@ const hostileTo = m => (R.rpgState().standing[m.faction] || 0) <= -50;
 const essential = m => m.spec === 'medical' || m.spec === 'mechanic' || (m.services || []).some(s => s === 'craft' || s === 'repair' || s === 'upgrade');
 
 // ---------------------------------------------------------------- all or nothing
-const KEPT = ['homes', 'locker', 'merch', 'looks', 'granted', 'shop', 'drift', 'econ'];
+const KEPT = ['homes', 'locker', 'merch', 'looks', 'granted', 'shop', 'drift', 'econ', 'capitalLockers'];
 function snapshot() {
   const s = R.rpgState(), { credits, cargo, mods, flags } = G, log = [];
   const copy = v => log.push([v, Array.isArray(v) ? v.slice() : { ...v }]);
@@ -59,15 +61,32 @@ function container(key, fresh) {
 }
 export const locker = () => container('locker', () => ({ gear: [], bag: [] }));
 export const lockerCap = () => (G.fleet?.[G.ship]?.mods?.utility === 'cargo' ? 32 : 24);
+const emptyLocker=()=>({gear:[],bag:[]});
+function privateLocker(id,write=false){
+  const tables=plain(G.flags.capitalLockers)?G.flags.capitalLockers:null;
+  const prior=tables&&Object.hasOwn(tables,id)&&plain(tables[id])?tables[id]:null;
+  if(!write)return prior?{gear:list(prior.gear),bag:list(prior.bag)}:emptyLocker();
+  const owned=tables||(G.flags.capitalLockers={});
+  const box=prior||(owned[id]=emptyLocker());
+  if(!Array.isArray(box.gear))box.gear=[];
+  if(!Array.isArray(box.bag))box.bag=[];
+  return box;
+}
+// Pure read: opening the pack does not create a record or change save data.
+export function capitalLocker(){
+  const id=capitalLockerAccess(G);
+  return id?{id,name:capitalDefinition(id).name,capacity:capitalLockerCapacity(id),box:privateLocker(id)}:null;
+}
 // stored gear from a save has no uid until something looks at it
-function box(name) {
+function box(name,capitalId) {
   if (name === 'locker') return locker();
+  if (name === 'capital') return privateLocker(capitalId,true);
   const h = container('homes', () => ({ own: [], gear: [], bag: [], coat: 'rust' }));
   for (const g of h.gear) if (!Number.isInteger(g.uid)) g.uid = R.rpgState().uid++;
   return h;
 }
 const hasLine = (b, id) => b.bag.some(e => e.id === id);
-const full = (name, b) => b.gear.length + b.bag.length >= (name === 'stash' ? STASH_CAP : lockerCap());
+const full = (name, b, capitalId) => b.gear.length + b.bag.length >= (name === 'stash' ? STASH_CAP : name==='capital'?capitalLockerCapacity(capitalId):lockerCap());
 const addLine = (bag, id, n) => { const e = bag.find(q => q.id === id); if (e) e.n += n; else bag.push({ id, n }); };
 const inBox = (b, id) => list(b?.bag).reduce((a, e) => a + (e.id === id ? e.n : 0), 0);
 function takeLines(bag, id, n) {
@@ -293,22 +312,25 @@ export const buyback = (mid, i) => tx(() => {
 export const transfer = (from, to, ref, n = 1) => tx(() => {
   if (!BOXES.includes(from) || !BOXES.includes(to) || from === to) return no('Nowhere to move it');
   if (!whole(n)) return no('Not a quantity');
-  const s = R.rpgState(), src = from === 'pack' ? null : box(from), dst = to === 'pack' ? null : box(to);
+  const privateMove=from==='capital'||to==='capital',capitalId=privateMove?capitalLockerAccess(G):null;
+  if(privateMove&&(!capitalId||(from!=='pack'&&to!=='pack')))return no('Board your active corvette to move items between its locker and your pack');
+  const s = R.rpgState(), src = from === 'pack' ? null : box(from,capitalId), dst = to === 'pack' ? null : box(to,capitalId);
   if (ref?.gear != null) {
     const it = (src ? src.gear : s.inventory).find(g => g.uid === ref.gear);
     if (!it || n !== 1) return no('Not there');
     if (!src && Object.values(s.equipped).includes(it.uid)) return no('Take it off first');
     if (!dst) { if (!R.give(it)) return no('Pack full'); }
-    else { if (full(to, dst)) return no(`The ${to} is full`); dst.gear.push(it); }
+    else { if (full(to, dst, capitalId)) return no(`The ${to} is full`); dst.gear.push(it); }
     if (src) src.gear.splice(src.gear.indexOf(it), 1); else R.remove(it.uid);
     return { ok: true };
   }
   const d = R.def(ref?.item); if (!d || !(B.PACKED.includes(d.kind) || held(d))) return no('Cannot be moved');
   if (dst && d.kind === 'quest') return no('Quest items stay with you');
   if (dst && held(d)) return no('Materials and goods ride in the hold');
+  if(to==='capital'&&inBox(dst,d.id)+n>CAPITAL_LOCKER_MAX_COUNT)return no('That corvette locker stack is full');
   if (n > (src ? inBox(src, d.id) : R.itemCount(d.id))) return no('You do not have that many');
   if (!dst) { if (!receive(d, d, n)) return no(held(d) ? 'Hold full' : 'Pack full'); }
-  else { if (!hasLine(dst, d.id) && full(to, dst)) return no(`The ${to} is full`); addLine(dst.bag, d.id, n); }
+  else { if (!hasLine(dst, d.id) && full(to, dst, capitalId)) return no(`The ${to} is full`); addLine(dst.bag, d.id, n); }
   if (src) takeLines(src.bag, d.id, n); else R.takeItem(d.id, n);
   return { ok: true };
 });
@@ -412,6 +434,21 @@ export function clean(flags) {
       const got = Object.fromEntries(Object.entries(plain(r.got) ? r.got : {}).filter(([, v]) => int(v) > 0));
       flags.merch[id] = { p: int(r.p), got, paid: int(r.paid), back, seen: r.seen ? 1 : 0 };
     }
+  }
+  if(Object.hasOwn(flags,'capitalLockers')){
+    const rows=cleanCapitalLockers(flags.capitalLockers,flags.capitalFleet);
+    for(const [id,row] of Object.entries(rows)){
+      const cap=capitalLockerCapacity(id), storedGear=list(row.gear).map(gear).filter(Boolean).slice(0,cap),bag=[];
+      for(const e of list(row.bag)){
+        const d=plain(e)&&item(e.id);
+        if(!d||!B.PACKED.includes(d.kind)||d.kind==='quest'||!Number.isFinite(e.n)||e.n<1)continue;
+        const count=Math.min(CAPITAL_LOCKER_MAX_COUNT,Math.floor(e.n)),prior=bag.find(q=>q.id===e.id);
+        if(prior)prior.n=Math.min(CAPITAL_LOCKER_MAX_COUNT,prior.n+count);
+        else if(storedGear.length+bag.length<cap)bag.push({id:e.id,n:count});
+      }
+      rows[id]={gear:storedGear,bag};
+    }
+    if(Object.keys(rows).length)flags.capitalLockers=rows;else delete flags.capitalLockers;
   }
   return flags;
 }

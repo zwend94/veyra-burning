@@ -373,8 +373,26 @@ export function interaction() {
   let named = false; for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && !n.hidden) named = consider(n.pos, 3.4, -1.5, { t: `Talk to ${n.name || id[0].toUpperCase() + id.slice(1)}`, f: () => { n.talk = 5; unlock(id); G.api.talk(id); } }) || named; }
   if (G.zone === 'city') { const car = carNear(p, 9); if (car) consider(car.p, 9, -.5, { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }); }
   for (const v of G.vehicles) if (v.zone === G.zone && v.parked) consider(v.pos, v.D.r * .6 + 2.6, -.5, { t: v.owned || v.kept ? `Board ${v.kept ? 'your' : 'the'} ${v.D.name}` : `Take the ${v.D.name}`, f: () => enter(v) });
-  const pl = G.crowdPlace?.(); if (pl && G.zone === pl.zone && !named) for (const q of pl.people) if (!q.down && !q.in) consider(q, G.witness?.q === q ? 3 : 2.1, G.witness?.q === q ? -3 : .8, { t: G.witness?.q === q ? `Stop ${q.name}, who saw you` : `Talk to ${q.name}`, f: () => { q.talk = 6; G.api.talkCrowd(q); } });
+  const pl = G.crowdPlace?.(); if (pl && G.zone === pl.zone && !named) for (const q of pl.people) if (!q.down && !q.in) {
+    const witness=G.witness?.q===q,o={t:witness?`Stop ${q.name}, who saw you`:`Talk to ${q.name}`,f:()=>{q.talk=6;G.api.talkCrowd(q);}};
+    consider(q,witness?3:2.1,witness?-3:.8,o);
+    // Only candidates actually winning selection need a retained identity.
+    if(best===o)Object.assign(o,{crowdRecipient:q,crowdPlace:pl,crowdName:q.name,crowdWitness:witness});
+  }
   return best;
+}
+// The prior frame's visible crowd prompt is the action the player pressed.
+// Civilians move after prompt selection each frame. Never substitute a new
+// resident under that label or talk to someone no longer eligible. A stale
+// prompt consumes only this press; fresh selection is displayed normally.
+export function displayedInteraction(shown,fresh){
+ const q=shown?.crowdRecipient;if(!q)return fresh;
+ const pl=G.crowdPlace?.(),witness=G.witness?.q===q;
+ if(!P.alive||G.mode!=='foot'||pl!==shown.crowdPlace||pl?.zone!==G.zone||
+    !pl.people.includes(q)||q.place!==pl.id||q.name!==shown.crowdName||
+    q.down||q.in||witness!==shown.crowdWitness||
+    Math.hypot(q.x-P.pos.x,q.z-P.pos.z)>(witness?3:2.1)||Math.abs(q.y-P.body.p.y)>3.2)return null;
+ return shown;
 }
 export function updatePlayer(dt) {
   P.since += dt; growth(dt); reportTick(dt); if (G.mode === 'fly' && G.veh) bump('flown', G.veh.vel.length() * dt); tickPowers(dt); if (!P.alive || G.mode !== 'foot') { stowBlade(dt); P.leap = null; } if (!P.alive) { if (G.mode === 'foot') animatePerson(rig, { speed: 0, dead: Math.min(1, P.deadT += dt * 1.5) }, dt); return; }

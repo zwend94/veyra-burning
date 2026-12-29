@@ -447,6 +447,22 @@
     "status": "Exhibit",
     "locations": "Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending."
   },
+  "kharuun-hab-medium": {
+    "status": "Mounted",
+    "locations": "Near-field medium quality visual variant via asset-places.js; the original kharuun-hab placement, collision and animation remain canonical."
+  },
+  "kharuun-hab-high": {
+    "status": "Mounted",
+    "locations": "Near-field high quality visual variant via asset-places.js; the original kharuun-hab placement, collision and animation remain canonical."
+  },
+  "dockhand-medium": {
+    "status": "Mounted",
+    "locations": "Near-field medium quality visual variant via asset-places.js; the original dockhand placement, collision and animation remain canonical."
+  },
+  "dockhand-high": {
+    "status": "Mounted",
+    "locations": "Near-field high quality visual variant via asset-places.js; the original dockhand placement, collision and animation remain canonical."
+  },
   "fauna-saltback": {
     "status": "Mounted",
     "locations": "Native planetary wildlife, Kharuun Ashwater scrub (source consumer; rendered acceptance pending)."
