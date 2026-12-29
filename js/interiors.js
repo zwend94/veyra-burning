@@ -562,20 +562,38 @@ export async function openCommerceInterior(d,door,trade){
   // use their own reserved slots; never overlap one.
   const x=door.front.x,z=door.front.z;
   if(rooms.some(r=>Math.abs(r.x-x)<r.ext+12&&Math.abs(r.z-z)<r.ext+12))return false;
-  const def={id:'retail:'+d.id,name:d.name,blurb:'An open, furnished working shop.',kind:'shop',town:'halden',vendor:d.id,x,z,w:7,d:6,h:4.2,seed:9131,amb:[0xffe0c0,.8],clear:.75};
+  const lodging=d.lodging===true;
+  const def={id:(lodging?'lodging:':'retail:')+d.id,name:d.name,blurb:lodging?'A quiet room with paid rest and a real bed.':'An open, furnished working shop.',kind:lodging?'lodging':'shop',town:'halden',vendor:lodging?null:d.id,x,z,w:7,d:6,h:4.2,seed:9131,amb:[0xffe0c0,.8],clear:.75};
   const B=builder(def);
   B.style({floor:['plate',0x4a4236,.9,.9],skirt:0x241a14,wains:0x624835,rail:0xb08a58,upper:0x9a8872,ceil:0x2e2824,pw:.9});
   B.shell(7,6,0x5a4a3a,0x2a241c,0x332b22);
   for(const x of [-4.7,0,4.7])B.beam(x,0,.3,12,0x4a3428,.28);
-  const goods=[0x8a8f98,0xd9861f,0x2b6e73,0xb0802a,0x7a6450];
-  for(const x of [-4,4])rack(B,x,-5.7,4.8,.55,4,goods);
-  shelf(B,0,-5.7,3.4,.7,3.1,0x3a2a22,goods);
-  B.solid(0,-2.1,6.8,1,0,1.05,0x55402c);front(B,0,-1.57,6.7,1.05,0x3a2a1c);
-  B.b(0,-2.1,6.95,1.2,1.05,1.12,0x9a7654);mugs(B,0,-2.1,5,.75,1.13,8,goods);
-  for(const x of [-5.6,5.6]){B.solid(x,0,1.15,3,0,.85,0x6a5040);B.b(x,0,1.3,3.2,.85,.94,0x9a7654);}
-  crate(B,-5.6,3.8,.9,0x6a5040);crate(B,5.6,3.8,.9,0x5a4430);
-  B.seat('clerk',d.look||'cobb',0,-3.4,0,{sit:false});
-  B.use(0,-.65,'Talk to '+d.keeper,rm=>trade(rm),{r:2.3});
+  if(lodging){
+    // Authentic sleeping quarters, using the same native solid bed shape
+    // as a safehouse. The centre aisle remains clear to the reception desk.
+    for(const [x,z] of [[-4,-2],[4,-2],[-4,1.4],[4,1.4]]){
+      B.solid(x,z,2.2,1.4,0,.5,0x5a4234);
+      B.b(x,z,2.1,1.3,.5,.62,0xe8dcc0);
+      B.b(x-.75,z,.5,1.1,.62,.78,0xd8c9a6);
+      B.b(x+.25,z,1.4,1.32,.55,.66,0x718e9b);
+    }
+    B.solid(0,-4.2,3.8,1,0,1.05,0x55402c);
+    B.b(0,-4.2,3.95,1.2,1.05,1.12,0x9a7654);
+    B.seat('clerk',d.look||'marsh',0,-5.15,0,{sit:false});
+    B.use(0,-2.75,'Talk to '+d.keeper,rm=>trade(rm,'attendant'),{r:1.5});
+    B.use(-2.4,1.4,'Rest in a bunk',rm=>trade(rm,'rest'),{r:1.5});
+    B.b(0,2.4,2,2.5,.018,.026,0x685a4a);
+  }else{
+    const goods=[0x8a8f98,0xd9861f,0x2b6e73,0xb0802a,0x7a6450];
+    for(const x of [-4,4])rack(B,x,-5.7,4.8,.55,4,goods);
+    shelf(B,0,-5.7,3.4,.7,3.1,0x3a2a22,goods);
+    B.solid(0,-2.1,6.8,1,0,1.05,0x55402c);front(B,0,-1.57,6.7,1.05,0x3a2a1c);
+    B.b(0,-2.1,6.95,1.2,1.05,1.12,0x9a7654);mugs(B,0,-2.1,5,.75,1.13,8,goods);
+    for(const x of [-5.6,5.6]){B.solid(x,0,1.15,3,0,.85,0x6a5040);B.b(x,0,1.3,3.2,.85,.94,0x9a7654);}
+    crate(B,-5.6,3.8,.9,0x6a5040);crate(B,5.6,3.8,.9,0x5a4430);
+    B.seat('clerk',d.look||'cobb',0,-3.4,0,{sit:false});
+    B.use(0,-.65,'Talk to '+d.keeper,rm=>trade(rm),{r:2.3});
+  }
   B.sign(d.name,5.6,'#ffd39b',0,3.35,-5.92);
   B.exit(0,6,0x55402c,0xffa53d);
   for(const [x,z] of [[0,-2],[-4,1],[4,1]])B.lamp(x,z,0xffd09a);

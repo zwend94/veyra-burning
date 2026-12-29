@@ -1,3 +1,5 @@
+import { acquireRegional } from './asset-library.js';
+import { VEYRA_VARIANTS } from './regional-asset-variants.js';
 // The Dominion Quarter in the running game: meshes, collision, lifts, the Concord Line, doors, shops and air traffic.
 // Everything it places comes from metro-plan.js. The far skyline is built once; each district's detail is built as
 // the camera nears and disposed again; library models replace their placeholders when the manifest has them.
@@ -14,6 +16,8 @@ import * as P from './metro-plan.js';
 import { LANDMARKS, landmarkModel, fitTransform } from './metro-landmarks.js';
 
 export const METRO_NAMES = { anwe: 'Registrar Anwe', sarrow: 'Speaker Sarrow', ilse: 'Keeper Ilse', quellan: 'Envoy Quellan' };
+const acquireMetroAsset = acquireRegional(VEYRA_VARIANTS);
+
 const CENTRE = V3((P.BLOCK.x0 + P.BLOCK.x1) / 2, P.DECK, (P.BLOCK.z0 + P.BLOCK.z1) / 2);
 const TACET_POINTS = { act1Training: V3(-1748,P.DECK,-1073), act1Archive: V3(-1714,P.DECK,-1122), act1Bowl: V3(-1760,P.DECK,-1117), act1TrainingEntry: V3(-1760,P.DECK,-1088), act1TrainingExit: V3(-1760,P.DECK,-1102), act1ArchiveEntry: V3(-1723,P.DECK,-1122) };
 const root = new THREE.Group(); root.name = 'dominion-quarter';
@@ -172,7 +176,7 @@ function tickSlots(eye, quality) {
       entry=ids.get(landmarkModel(id)); if(!entry)return null;
       const cost=(entry.triangles||0)*anchors.length, kit=KIT(id), cap=kit?KIT_CAP:quality===1?45000:90000;
       if(cost>45000 || spent(kit)+cost>cap){deferred=true;return null;}
-      s.cost=cost; return acquireAsset(entry.id);
+      s.cost=cost; return acquireMetroAsset(entry.id);
     }).then(lease => {
       if (epoch !== (s.epoch || 0)) { lease?.release(); return; }
       s.pending = false;

@@ -4,6 +4,8 @@ import { G, V3 } from './core.js';
 import { createOrbitalOperations } from './orbital-activities.js';
 import { createCinderCrew } from './cinder-crew.js';
 import { orbitDressing, VEYRA_ORBIT_PLACES } from './orbit-dressing.js';
+import { acquireRegional } from './asset-library.js';
+import { VEYRA_VARIANTS } from './regional-asset-variants.js';
 import { createVeyraExpansion } from './veyra-orbital-expansion.js';
 
 export const patienceYard = { mule: { factor: .85, access: { faction: 'kindling', minRank: 2, minStanding: 20 } } };
@@ -21,7 +23,7 @@ const operations = createOrbitalOperations({
   reward: { credits: 1150, xp: 145, faction: 'kindling', standing: 4 },
   briefing: 'A salvage crew took the wrong ledger off Old Sorrow. One of our pilots has the trail. Clear the lane and bring the canister to the carrier.',
 });
-const dressing = orbitDressing('space', VEYRA_ORBIT_PLACES);
+const dressing = orbitDressing('space', VEYRA_ORBIT_PLACES, {acquire:acquireRegional(VEYRA_VARIANTS)});
 const cinderCrew = createCinderCrew();
 const expansion=createVeyraExpansion();
 // The orbit's scenery comes and goes with its operations.

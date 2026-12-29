@@ -38,7 +38,7 @@ const groups = {
   civilian: /^(js\/(civilian-routines|planetary-crowd|crowd|tamsin|cards|interiorlife|shop|missions|work-boards)|tests\/(halden-crowd-crossing|local-work|local-crowd|local-counter|civilian-depth|tamsin-followup|card-opponent|interior-service))/,
   narrative: /^(js\/(mission|campaign|convergence|prologue|prelude-cue-gate|cinematic-timeline|audio(?:-|\.js)|ambient-stories|immersion-presentation|onboarding|saves|rpg|journal|dialogue|relation|open-muster|open-road)|tests\/(mission|campaign|convergence|prologue|audio-immersion|immersion-|onboarding|opening|saves|character|relations|open-muster|open-road))/,
   capital: /^(js\/(capital|capitals|hangar|saves)|tests\/capital-(fleet|corvettes|worlds|locker))/,
-  vehicles: /^(js\/(vehicle|fleet|garage|hangar|ships|kharuun)|tests\/(vehicle-tier|vehicle-ground-fidelity|vehicle-capital-fidelity|vehicle-visual-fidelity))/,
+  vehicles: /^(js\/(vehicle|fleet|garage|hangar|ships|kharuun)|tests\/(vehicle-tier|vehicle-ground-fidelity|vehicle-capital-fidelity|vehicle-visual-fidelity|native-vehicle-buffers))/,
   orbitalArt: /^(js\/(planet-art|celestial-view)|tests\/native-orbital-)/,
   race: /^(js\/pod-race|tests\/pod-race)/,
   golf: /^(js\/(mini-golf|footings|footlife)|tests\/mini-golf)/,
@@ -65,7 +65,7 @@ const deterministic = {
   civilian: ['node-local-work','node-civilian-depth','node-local-counter-context','node-interior-service-rounds','node-tamsin-followup','node-relations','node-cards','node-commerce','node-jobplay','node-factions'],
   narrative: ['node-convergence','node-open-road','node-open-muster','node-open-muster-native','node-campaign-persistence','node-veyra-campaign','node-mission-cues','node-mission-cinematic-integration','node-campaign-cinematics','node-audio-immersion','node-immersion-presentation','node-prologue','node-onboarding','node-relations','node-jobplay','node-jobflight','node-saves'],
   capital: ['node-fleet-detail','node-capital-fleet','node-capital-locker','node-fleet','node-hangar','node-orbital','node-saves','node-vehicle-capital-fidelity'],
-  vehicles: ['node-vehicle-tiers','node-vehicle-state','node-fleet','node-rover','node-saves','node-hangar','node-vehicle-tier-fidelity','node-vehicle-tier-ground-fidelity','node-vehicle-capital-fidelity'],
+  vehicles: ['node-vehicle-tiers','node-vehicle-state','node-fleet','node-rover','node-saves','node-hangar','node-vehicle-tier-fidelity','node-vehicle-tier-ground-fidelity','node-vehicle-capital-fidelity','node-native-vehicle-buffers'],
   orbitalArt: ['node-native-orbital-art','node-celestial','node-universe','node-orbital','node-gpu-check'],
   race: ['node-pod-race','node-saves'],
   golf: ['node-mini-golf','node-deeplevels','node-road','node-saves'],
@@ -73,7 +73,7 @@ const deterministic = {
   act1: ['node-act1-route','node-hush-disciplines','node-stillblade-forms','node-veyra-campaign','node-saves','node-prologue','node-mission-cues'],
   rpg: ['node-residence-stash','node-rpg-','node-equipment-appearance','node-catalog','node-items','node-commerce','node-econ','node-saves','node-relations'],
   cinder: ['node-cinder-crew','node-asset-library','node-asset-places','node-asset-index'],
-  assets: ['node-galactic-resources','node-native-figure-buffers','node-cinder-crew','node-fleet-detail','node-asset-cache','node-asset-library','node-asset-places','node-asset-index','node-gpu-check','node-city-cache','node-metro','node-chandra','node-chandra-seven','node-habes','node-corrowmere','node-elyndra','node-native-orbital-art','node-zenith'],
+  assets: ['node-galactic-resources','node-native-figure-buffers','node-native-vehicle-buffers','node-cinder-crew','node-fleet-detail','node-asset-cache','node-asset-library','node-asset-places','node-asset-index','node-gpu-check','node-city-cache','node-metro','node-chandra','node-chandra-seven','node-habes','node-corrowmere','node-elyndra','node-native-orbital-art','node-zenith'],
 };
 const dataChecks = {
   'js/lines.js': ['node-civilian-depth','node-veyra-campaign','node-mission-cues','node-onboarding'],

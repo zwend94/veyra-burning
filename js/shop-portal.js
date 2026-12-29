@@ -5,6 +5,8 @@ import {G,V3} from './core.js';
 import {merchant,registerMerchant} from './merchants.js';
 import {openCommerceInterior,commerceInteriorView} from './interiors.js';
 import {ui} from './ui.js';
+import {spend} from './commerce.js';
+import {env} from './city.js';
 export const PORTAL_SHOP='s_halden_grease_gasket';
 const handles=new Map();
 const profiles={
@@ -22,7 +24,8 @@ const profiles={
 };
 // Signs promising services not supplied by the existing transaction system
 // remain explicitly unactivated, rather than giving them unrelated fake wares.
-export const SERVICE_SHUTTERS=['NIGHT BUNKS','KEYS CUT','PELL FREIGHT','STEAM WASH','PAWN & LOAN'];
+export const SERVICE_SHUTTERS=['KEYS CUT','PELL FREIGHT','STEAM WASH','PAWN & LOAN'];
+export const NIGHT_BUNK_PRICE=45;
 const first=['Lio','Mara','Tess','Pax','Ivo','Neri','Edda','Rin','Veni','Taro','Lena','Ila'];
 const last=['Arven','Fen','Linn','Rook','Vell','Sorn','Vale','Renn','Oss'];
 export const portalShopId=site=>site.lot===0&&site.face===0?PORTAL_SHOP:'s_halden_shutter_'+site.lot+'_'+site.face;
@@ -31,7 +34,10 @@ export function initPortalPrototype(open,choose=o=>ui.choose(o)){
   const pl=G.places.find(p=>p.id==='halden'&&p.zone==='city');
   for(const site of pl?.nativePortals||[]){
     const profile=profiles[site.label],id=portalShopId(site);
-    if(!profile||handles.has(id))continue;
+    if(handles.has(id)||(!profile&&site.label!=='NIGHT BUNKS'))continue;
+    if(site.label==='NIGHT BUNKS'){
+      initNightBunk(site,id,choose);continue;
+    }
     const [title,spec,look,items,buys,greeting]=profile;
     const front=V3(site.front.x,site.front.y,site.front.z),original=id===PORTAL_SHOP;
     const name=original?'Grease & Gasket':title+' · '+(site.lot+1)+'-'+(site.face+1);
@@ -53,4 +59,37 @@ export function initPortalPrototype(open,choose=o=>ui.choose(o)){
     G.handles.push(handle);handles.set(id,handle);
   }
   return handles.get(PORTAL_SHOP)||null;
+}
+
+// One paid rest grants no house ownership, storage or transport. It reuses
+// ordinary game credits and private-berth/safehouse recovery, and saves via
+// the existing campaign snapshot (time and credits, no new save schema).
+function initNightBunk(site,id,choose){
+  const front=V3(site.front.x,site.front.y,site.front.z),name='Night Bunks · '+(site.lot+1)+'-'+(site.face+1);
+  const n=site.lot*4+site.face,keeper=first[n%first.length]+' '+last[Math.floor(n/first.length)%last.length];
+  const door={front,ox:Math.sin(site.yaw),oz:Math.cos(site.yaw)};
+  const handle={get zone(){return G.mode==='foot'?'city':'';},footOnly:true,pos:front,r:2.4,label:'Enter '+name,async f(){
+    if(!near(front,2.4))return false;
+    return openCommerceInterior({id,name,keeper,look:'marsh',lodging:true},door,(rm,service)=>{
+      const label=service==='rest'?'Rest in a bunk':'Talk to '+keeper,point=rm.uses.find(u=>u.label===label);
+      const available=()=>point&&commerceInteriorView()===rm&&near(point.pos,point.r)&&!G.crossing&&!G.prologueActive&&!(G.heat>=1);
+      if(!available())return;
+      if(service!=='rest'){
+        choose({name:keeper,sub:name,text:'The bunks are shared, quiet and clean. Choose a bed; '+NIGHT_BUNK_PRICE+' credits pays for one rest until morning. No ownership, locker or travel privileges.',opts:[{t:'Thank you'}]});return;
+      }
+      let used=false;
+      choose({name:'Night Bunks',sub:name,text:'Rest until morning. Your health, focus and pulse charges will recover. One rest costs '+NIGHT_BUNK_PRICE+' credits.',opts:[
+        {t:'Rest until morning ('+NIGHT_BUNK_PRICE+' cr)',off:G.credits<NIGHT_BUNK_PRICE,async f(){
+          if(used||!available()||G.credits<NIGHT_BUNK_PRICE||!G.api?.save||!G.api?.heal)return false;
+          used=true;
+          if(!await ui.fade(true,.45))return false;
+          if(!available()||!spend(NIGHT_BUNK_PRICE)){ui.fade(false,.5);return false;}
+          env.t=.8;G.api.heal(G.player.maxHp);G.player.focus=G.player.focusMax;G.player.charges=G.player.chargeMax??3;
+          G.api.save();ui.fade(false,.7);ui.toast('Rested until morning. −'+NIGHT_BUNK_PRICE+' cr','good');return true;
+        }},
+        {t:'Not now'}
+      ]});
+    });
+  },remove(){}};
+  G.handles.push(handle);handles.set(id,handle);
 }

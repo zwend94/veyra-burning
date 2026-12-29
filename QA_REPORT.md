@@ -546,6 +546,10 @@ The native quest-state fixture now verifies both exact out-of-range relationship
 
 Focused local `open-muster.mjs`, `open-muster-native.mjs`, `open-road.mjs`, `saves.mjs`, syntax/diff and doc link checks pass. Exact hosted rerun pending coordinator. No unrelated CI dispatch or release claim.
 
+### Residence portfolio and stable back-door identity
+
+On base `9396d5bd`, the shared Room sheet displays a read-only directory of owned residences across worlds, with purchase price and current-home indication. A physical apartment map table previously passed a fresh descriptor, so object identity incorrectly offered back-door travel to the same residence. Stable IDs now disable that destination while preserving all other existing ownership and same-city eligibility. No new travel, purchase or save field. `node tests/interiors.mjs` passes actual furnished apartment map-table callback, current-home disabled control, other owned/unowned/remote eligibility, stale self-callback no movement or charge, actual portfolio contents and unchanged close/save behavior. `node tests/residence-stash.mjs` passes ownership, registered regional properties, exact Format 2 directory restore, protected transfers and storage bounds. Existing desktop/phone fixture now checks the directory and travel controls after ordinary property purchase; local browser launch is blocked by missing `/opt/google/chrome/chrome`, so rendered/input evidence remains pending.
+
 ### Concord delivery ledger — active-round review and cancellation
 
 On base `9396d5bd`, native `tests/local-work.mjs` passes through actual authored post handles and player interaction selection: first delivery, review, Continue, Cancel, restart, stale-callback safety, no unfinished payout/goodwill/save mutation and exactly one completed payout/save. Existing five-world work and resale checks pass. Desktop and phone ordinary-input review/continue/cancel are registered for hosted software browser diagnostics; the local desktop launch was blocked by missing `/opt/google/chrome/chrome`, so rendered/input acceptance and physical-device evidence remain pending. `tests/ci-plan.cjs` passes with existing gates unchanged.

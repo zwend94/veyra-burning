@@ -36,18 +36,32 @@ const rows=Object.freeze([
   ["habes-reception-terrace", "Habes reception terrace", 1, -46, 0.35, 0.0, 0.0075, 0, -12],
   ["elyndra-monitoring-skiff", "Elyndra monitoring skiff", 1, -26, 0.35443, 0.0, -0.4375, -0.45, -12],
 ]);
-export const EXHIBITS=Object.freeze(rows.map(([id,title,side,z,scale,cx,cz,loY,y=60])=>{
+const collection=rows.map(([id,title,side,z,scale,cx,cz,loY,y=60])=>{
   const x=side*38,rot=-side*Math.PI/2;
   return Object.freeze({id,title,side,x,y,z,at:[x-cz*Math.sin(rot)*scale-cx*Math.cos(rot)*scale,y+.85-loY*scale,z-cz*Math.cos(rot)*scale+cx*Math.sin(rot)*scale],scale,rot});
-}));
+});
+
+// Six fitting demonstrations use the same one-display lease window.
+const craft = [
+  ['civilian','Civilian shuttle fittings',-1,-80],
+  ['industrial','Industrial barge fittings',1,-80],
+  ['scientific','Scientific survey craft fittings',-1,-11],
+  ['luxury','Luxury shuttle fittings',1,-11],
+  ['commercial','Commercial freighter fittings',-1,10],
+  ['patrol','Patrol craft fittings',1,10],
+].map(([demonstration,title,side,z])=>{
+  const x=side*41,y=60;
+  return Object.freeze({id:'fittings-'+demonstration,demonstration,title,side,x,y,z,at:[x,y+2.65,z],scale:1,rot:-side*Math.PI/2});
+});
+export const EXHIBITS=Object.freeze([...collection,...craft]);
 // The same measured approach is used for gallery interaction and asset
 // stream selection. Public displays remain purely educational.
-export const exhibitApproach=e=>[e.side*34,e.y,e.z];
+export const exhibitApproach=e=>[e.side*(e.demonstration?37:34),e.y,e.z];
 export function nearestExhibit(p){
   let nearest=null,best=7;
   EXHIBITS.forEach((m,i)=>{if(Math.abs(p.y-m.y)>2)return;const d=Math.hypot(p.x-m.x,p.z-m.z);if(d<best){best=d;nearest={m,i};}});
   return nearest;
 }
 export function exhibitGeometry(box,glow){
-  for(const e of EXHIBITS){box(e.x,e.y+.425,e.z,3.6,.85,3.6,0x39354c);glow(e.x,e.y+.32,e.z-e.side*1.81,2.8,.11,.06,0x35d9ef);}
+  for(const e of collection){box(e.x,e.y+.425,e.z,3.6,.85,3.6,0x39354c);glow(e.x,e.y+.32,e.z-e.side*1.81,2.8,.11,.06,0x35d9ef);}
 }
