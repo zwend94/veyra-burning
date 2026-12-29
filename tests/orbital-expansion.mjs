@@ -293,10 +293,12 @@ assert.ok(kn.chart().places.some(q=>q.id===sundial.id&&q.arrival));
 const routeDesk=G.handles.find(h=>h.label.includes('Three Witnesses'));
 const routeClerk=G.handles.find(h=>h.label==='File the Reach transit copy');
 const routeShop=G.handles.find(h=>h.label==='Browse Sundial Supply');
+const dustCard=()=>kn.chart().places.find(q=>q.id==='dustward-beacon');
+const dustHandle=G.handles.find(h=>h.label==='Read Dustward Beacon');
 const paleCard=()=>kn.chart().places.find(q=>q.id==='pale-derrick');
 const paleHandle=G.handles.find(h=>h.label==='Read Pale Derrick');
 const paleRoute=q=>[q.id,q.p.toArray(),q.arrival.toArray(),q.heading.toArray(),q.skipRadius];
-const originalPaleRoute=paleRoute(paleCard());
+const originalPaleRoute=paleRoute(paleCard()),originalDustRoute=paleRoute(dustCard());
 assert.ok(paleHandle);
 const assertPale=(copy,available)=>{
   const q=paleCard();
@@ -311,7 +313,13 @@ const assertPale=(copy,available)=>{
     assert.equal(paid,saves);
   }
 };
-assertPale('Speak to Nessa at Sundial Works',false);
+const assertDust=(copy,available)=>{
+ const q=dustCard();assert.ok(q.blurb.includes(copy),q.blurb);
+ assert.deepEqual(paleRoute(q),originalDustRoute,'Dustward chart route remains unchanged');
+ assert.equal(dustHandle.zone,available?KHARUUN_ORBIT:'','card matches native availability');
+ if(!available){const flags=JSON.stringify(G.flags),funds=G.credits,saves=paid;dustHandle.f();assert.equal(JSON.stringify(G.flags),flags);assert.equal(G.credits,funds);assert.equal(paid,saves);}
+};
+assertPale('Speak to Nessa at Sundial Works',false);assertDust('Speak to Nessa at Sundial Works',false);
 for(const h of [routeDesk,routeClerk,routeShop]){
   assert.equal(groundAt(h.pos.x,h.pos.y+2,h.pos.z),sundial.y,h.label+' grounded');
   assert.equal(solid(h.pos.x,h.pos.y+1,h.pos.z,.32,.8).length,0,h.label+' clear');
@@ -374,7 +382,7 @@ routeClerk.f();routeClerk.f();assert.equal(operationStage(G.flags,KHARUUN_ORBIT,
 G.player.pos.copy(nearDesk.body.p).y+=1.1;const savesBeforeDispatch=paid;routeDesk.f();routeDesk.f();assert.equal(paid,savesBeforeDispatch+1);
 assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'three-witnesses'),1);
 G.mode='fly';G.docked=null;kn.update();
-assertPale('Read Dustward Beacon first.',false);
+assertPale('Read Dustward Beacon first.',false);assertDust('within 90 m and at 48 m/s or less.',true);
 for(const [i,id] of ['dustward-beacon','pale-derrick'].entries()){
  const site=kn.chart().places.find(q=>q.id===id);assert.ok(site.arrival&&site.heading);
  for(let t=0;t<=1;t+=.1){const p=site.arrival.clone().lerp(site.p,t);assert.equal(solid(p.x,p.y,p.z,10,10).length,0,'clear new witness approach');}
@@ -383,14 +391,14 @@ for(const [i,id] of ['dustward-beacon','pale-derrick'].entries()){
  G.veh.vel.x=60;h.f();assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'three-witnesses'),i+1);
  G.veh.vel.x=0;h.f();h.f();assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'three-witnesses'),i+2);
  G.flags=upgrade(JSON.parse(JSON.stringify({v:2,story:0,flags:G.flags,last:sundial.id,lastZone:sundial.zone})),VEH).flags;
- if(i===0)assertPale('In a space-capable ship, read its service register when within 90 m and at 48 m/s or less.',true);
- else assertPale('Return to Sundial Works with both witnesses.',false);
+ if(i===0){assertPale('In a space-capable ship, read its service register when within 90 m and at 48 m/s or less.',true);assertDust('Read Pale Derrick next.',false);}
+ else {assertPale('Return to Sundial Works with both witnesses.',false);assertDust('Return to Sundial Works with both witnesses.',false);}
 }
 G.mode='foot';G.docked=sundial.id;G.player.pos.copy(nearDesk.body.p).y+=1.1;
 const routeCredits=G.credits;routeDesk.f();routeDesk.f();
 assert.equal(G.credits,routeCredits+480);
 assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'three-witnesses'),4);
-assertPale('Three Witnesses account is settled.',false);
+assertPale('Three Witnesses account is settled.',false);assertDust('Three Witnesses account is settled.',false);
 assert.equal(JSON.stringify(G.flags.kharuun),originalGround,'surface state untouched');
 for(const choice of ['metered','brokered','freed']){
  G.flags.kharuun.act4={step:5,choice:'audit',receipts:7};G.flags.kharuun.act5={step:4,choice,witnesses:7};
@@ -411,7 +419,22 @@ assert.ok(civ.every(e=>!e.alive));G.ents=[];
 assert.equal(G.handles.length, 0);
 assert.equal(zoneRoot(KHARUUN_ORBIT).children.length, baselineChildren);
 assert.equal(globe.parent, null, 'the local globe leaves with its orbit; other worlds see the shared sky instead');
-kn.load(); kn.unload(); // repeat lifecycle without leaving leaked handles or extra orbit meshes
+// Archived callbacks must be inert after departure, even if a fresh orbit
+// reuses the same coordinates. Preserve the genuine completed playthrough.
+const completedFlags=G.flags,completedFunds=G.credits,completedSaves=paid,completedShop=shopId;
+const assertRetired=()=>{
+ G.flags=JSON.parse(JSON.stringify(completedFlags));G.flags.orbitalOps[KHARUUN_ORBIT]['three-witnesses']=1;
+ G.mode='fly';G.docked=null;G.veh.pos.copy(V3(...originalDustRoute[1]));G.veh.vel.set(0,0,0);
+ let before=JSON.stringify(G.flags);dustHandle.f();assert.equal(JSON.stringify(G.flags),before,'retired witness cannot advance an active route');
+ G.flags.orbitalOps[KHARUUN_ORBIT]['three-witnesses']=3;
+ G.mode='foot';G.docked=sundial.id;G.player.pos.copy(routeDesk.pos);before=JSON.stringify(G.flags);routeDesk.f();assert.equal(JSON.stringify(G.flags),before,'retired desk cannot pay or settle');
+ G.flags.kharuun.act5.orbitReceipt=false;G.player.pos.copy(routeClerk.pos);before=JSON.stringify(G.flags);routeClerk.f();assert.equal(JSON.stringify(G.flags),before,'retired clerk cannot file a receipt');
+ G.player.pos.copy(routeShop.pos);shopId=null;routeShop.f();assert.equal(shopId,null,'retired shop cannot open');
+ assert.equal(G.credits,completedFunds);assert.equal(paid,completedSaves);
+};
+assertRetired();
+kn.load();assertRetired();kn.unload(); // previous-generation callbacks stay inert after reload
+G.flags=completedFlags;shopId=completedShop;
 assert.equal(G.handles.length, 0);
 assert.equal(zoneRoot(KHARUUN_ORBIT).children.length, baselineChildren);
 
