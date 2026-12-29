@@ -1,0 +1,67 @@
+pad local points [ [ 0, 0, 54 ], [ -23, 0, 54 ] ]
+pad->front [ 0, 0, 54 ] 3 { seconds: 9.45, final: [ 14.912176030182138, 0, 10.05854931321187 ] }
+pad->front [ -23, 0, 54 ] 3 {
+  seconds: 11.65000000000003,
+  final: [ 14.912176030182138, 0, 10.05854931321187 ]
+}
+deck undercurrent public centre to front/rear distances 46.49956989048393 39.86489683919927 front allowed null rear allowed null candidate standing points [
+  [ 10, -34, true ],
+  [ 15, -34, true ],
+  [ 16, -30, true ],
+  [ -15, -28, true ],
+  [ -12, -34, true ]
+]
+deck meridian public centre to front/rear distances 46.49956989048393 39.86489683919927 front allowed null rear allowed null candidate standing points [
+  [ 10, -34, true ],
+  [ 15, -34, true ],
+  [ 16, -30, true ],
+  [ -15, -28, true ],
+  [ -12, -34, true ]
+]
+deck exchange public centre to front/rear distances 46.49956989048393 39.86489683919927 front allowed null rear allowed null candidate standing points [
+  [ 10, -34, true ],
+  [ 15, -34, true ],
+  [ 16, -30, true ],
+  [ -15, -28, true ],
+  [ -12, -34, true ]
+]
+deck crown public centre to front/rear distances 46.49956989048393 39.86489683919927 front allowed null rear allowed null candidate standing points [
+  [ 10, -34, true ],
+  [ 15, -34, false ],
+  [ 16, -30, true ],
+  [ -15, -28, true ],
+  [ -12, -34, false ]
+]
+deck grand public centre to front/rear distances 46.49956989048393 39.86489683919927 front allowed null rear allowed null candidate standing points [
+  [ 10, -34, true ],
+  [ 15, -34, true ],
+  [ 16, -30, true ],
+  [ -15, -28, true ],
+  [ -12, -34, true ]
+]
+candidate portal footprint undercurrent conflicts [] central approach {
+  seconds: 2.1500000000000004,
+  final: [ 9.981124427016766, -24, -33.992449770806616 ]
+}
+candidate portal footprint meridian conflicts [] central approach {
+  seconds: 2.1500000000000004,
+  final: [ 9.981124427016766, -12, -33.992449770806616 ]
+}
+candidate portal footprint exchange conflicts [] central approach {
+  seconds: 2.1500000000000004,
+  final: [ 9.981124427016766, 0, -33.992449770806616 ]
+}
+candidate portal footprint crown conflicts [
+  {
+    x0: 8.860000000000014,
+    x1: 9.339999999999975,
+    y0: 12,
+    y1: 12.940000000000055,
+    z0: -38.200000000000045,
+    z1: -29.799999999999955
+  }
+] central approach null
+candidate portal footprint grand conflicts [] central approach {
+  seconds: 2.1500000000000004,
+  final: [ 9.981124427016766, 60, -33.992449770806616 ]
+}
