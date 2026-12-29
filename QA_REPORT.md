@@ -21,6 +21,10 @@ Local Chromium (software rendering) on main `eacdb93` plus one test-only commit;
 - `tests/interiors.cjs`: the "eleven rooms" assertion was stale test drift (`roomList` also returns two campaign rooms); now counts non-campaign rooms and passes. Still failing, unchanged: the Ward garrison fight. A traced run shows the no-refill pilot bot dies in the first squad (trooper + bulwark) with two foes left; the test header says "Written, not yet run", so the scenario was never shown passable. Not a verified game defect; no balance change made.
 - Read-only source scan for player-facing stubs found only intentional gates and dialogue exits (e.g. Pale Derrick chart copy, "Price unavailable" guards); no new dead end confirmed. Remaining known gaps unchanged: two Keys Cut and one Steam Wash Halden shutters (no existing key-cutting or laundry mechanic to reuse).
 
+## Galactic creative direction, authoring data only — 2026-12-29
+
+[Creative direction](docs/GALACTIC_CREATIVE_DIRECTION.md#assessment-2026-12-29) and catalogue revision. No file under `js/` changed and no browser or play evidence exists or is claimed. `node tests/galactic-campaign-catalogue.mjs` (now also checking frames, places, scores, consolidation targets, source files, ten flagships and three slices) and `node tests/galactic-preservation.mjs` pass: 76 core campaigns, 197 acts and side stories, 11 films, 112 preserved missions, 8 live Convergence IDs, 80 cue IDs. Quality scores are AI reading judgements. The later closeout to Codex, including the [Lantern Section specification](docs/LANTERN_SECTION_SPEC.md), is also documents only: the eight tier-1 jobs selected for it pass, and nothing in it has been built or played.
+
 ## Takeover release and performance-policy evidence — 2026-12-29
 
 Owner's 07:56 CST takeover assigns the two exhausted Codex sessions to Dot, superseding previous exclusive Codex ownership (historical snapshots below retained). No new world activation, changed gameplay requirements or broadened acceptance exceptions. The first takeover evidence window records three verified merged entries since the overnight #358 baseline:
