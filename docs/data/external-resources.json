@@ -216,7 +216,7 @@
       "name": "Blender glTF importer/exporter",
       "sourceUrl": "https://docs.blender.org/manual/en/latest/addons/import_export/scene_gltf2.html",
       "repositoryUrl": "https://github.com/blender/blender",
-      "version": "Website terms checked 2026-12-29",
+      "version": "Rolling documentation and repository metadata reviewed 2026-12-29",
       "category": "asset-processing",
       "license": "GPL-2.0-or-later (tool)",
       "licenseUrl": "https://www.blender.org/about/license/",
@@ -903,7 +903,7 @@
       "history": [
         {
           "date": "2026-12-29",
-          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+          "event": "Exact npm fixture and GLB adapter tested. Package integrity sha512-odJ4k0tRkGXiDGn78yDBg+fBbAIvBnXxh3RwAta0emSxGtyagFE8B4xELB1oYe3S5RD8Ci3uZAsZaascH2LAEQ==."
         }
       ]
     },
@@ -1010,7 +1010,7 @@
       "history": [
         {
           "date": "2026-12-29",
-          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+          "event": "Exact npm package and native branching baseline tested. Package integrity sha512-UMM073hB7QoUtYBMuc2smf+zOIA8fPyNAZzedJfCVfm0v5qIX+EJBs1KgBBMEdO7CKExqESi9skDJVw3njqofA==."
         }
       ]
     },
@@ -2287,11 +2287,11 @@
       "repositoryUrl": "https://github.com/KeenSoftwareHouse/SpaceEngineers",
       "version": "54f2f0f3169cda687a25a438097902a43bdfa603",
       "category": "space-simulation",
-      "license": "Archived source access; no verified permissive commercial grant",
-      "licenseUrl": "https://github.com/KeenSoftwareHouse/SpaceEngineers/blob/54f2f0f3169c/README.md",
-      "commercialUse": "unverified",
-      "attribution": "Read the specific item terms before admitting files.",
-      "redistribution": "No reuse or redistribution approved for the archived materials.",
+      "license": "Keen Software House source EULA",
+      "licenseUrl": "https://github.com/KeenSoftwareHouse/SpaceEngineers/blob/54f2f0f3169cda687a25a438097902a43bdfa603/EULA.txt",
+      "commercialUse": "conditional",
+      "attribution": "Review EULA and bundled notices for authorized Game-related use.",
+      "redistribution": "The published EULA limits modified distribution to qualifying game licensees and requires a separate commercial agreement.",
       "dependencies": [
         "VRage / desktop .NET ecosystem"
       ],
@@ -2302,7 +2302,7 @@
         "browser": "Archived desktop sources; no verified portable support.",
         "three": "No Three.js integration evaluated.",
         "mobile": "No physical mobile compatibility measured.",
-        "integration": "Archived source and legal scope unsuited to importing code/assets. Do not depend on or redistribute any material.",
+        "integration": "The archived code is desktop-specific. Its EULA limits use to the original game context and requires a separate commercial agreement. Rejected for code and assets.",
         "performance": "No Veyra-equivalent runtime measurement.",
         "memory": "Veyra peak memory unmeasured.",
         "security": "No foreign runtime imported; audit exact code before reconsidering.",
@@ -2321,16 +2321,17 @@
       "verificationStatus": "source-reviewed",
       "securityReviewStatus": "reference-only",
       "responsibleWorker": "External resource integration (Worker D)",
-      "decisionReason": "Archived source and legal scope unsuited to importing code/assets. Do not depend on or redistribute any material.",
+      "decisionReason": "The archived code is desktop-specific. Its EULA limits use to the original game context and requires a separate commercial agreement. Rejected for code and assets.",
       "evidence": [
         "https://github.com/KeenSoftwareHouse/SpaceEngineers",
         "https://github.com/KeenSoftwareHouse/SpaceEngineers/tree/54f2f0f3169cda687a25a438097902a43bdfa603",
-        "https://github.com/KeenSoftwareHouse/SpaceEngineers/blob/54f2f0f3169c/README.md"
+        "https://github.com/KeenSoftwareHouse/SpaceEngineers/blob/54f2f0f3169c/README.md",
+        "https://github.com/KeenSoftwareHouse/SpaceEngineers/blob/54f2f0f3169cda687a25a438097902a43bdfa603/EULA.txt"
       ],
       "history": [
         {
           "date": "2026-12-29",
-          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+          "event": "Pinned README and exact EULA reviewed. Commercial scope is conditional on a separate agreement."
         }
       ]
     },
@@ -2653,7 +2654,7 @@
       "evidence": [
         "https://vrm.dev/en/",
         "https://github.com/vrm-c/vrm-specification/tree/94e82dd346fa6cf0337c4421728640e5252dd38e",
-        "https://vrm.dev/en/licenses/model-license/"
+        "https://github.com/vrm-c/vrm-specification/blob/94e82dd346fa6cf0337c4421728640e5252dd38e/specification/VRMC_vrm-1.0/schema/VRMC_vrm.meta.schema.json"
       ],
       "history": [
         {

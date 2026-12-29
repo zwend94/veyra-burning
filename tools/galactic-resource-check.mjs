@@ -185,12 +185,14 @@ export async function validateGlb(bytes, filename, validator) {
   if (typeof validator?.validateBytes !== 'function') throw new Error('Expected a local glTF Validator module');
   const report = await validator.validateBytes(bytes, { uri: filename, maxIssues: 50 });
   if (!Number.isInteger(report?.issues?.numErrors) || !Number.isInteger(report.issues.numWarnings) ||
-      report.issues.numErrors < 0 || report.issues.numWarnings < 0 || !Array.isArray(report.issues.messages)) {
+      report.issues.numErrors < 0 || report.issues.numWarnings < 0 ||
+      typeof report.issues.truncated !== 'boolean' || !Array.isArray(report.issues.messages)) {
     throw new Error('Unexpected glTF Validator output');
   }
   return {
     errors: report.issues.numErrors,
     warnings: report.issues.numWarnings,
+    truncated: report.issues.truncated,
     codes: report.issues.messages.map(message => message.code),
   };
 }
@@ -224,7 +226,7 @@ async function main(args) {
       }
       const result = await validateGlb(await readFile(new URL(asset.path, ROOT)), asset.path, validator);
       console.log(JSON.stringify({ id, ...result }));
-      if (result.errors) process.exitCode = 1;
+      if (result.errors || result.truncated) process.exitCode = 1;
     }
     return;
   }

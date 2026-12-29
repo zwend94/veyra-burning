@@ -54,11 +54,11 @@ const fakeValidator = {
   validateBytes: async (input, options) => {
     assert.equal(input, bytes);
     assert.deepEqual(options, { uri: 'model.glb', maxIssues: 50 });
-    return { issues: { numErrors: 1, numWarnings: 1, messages: [{ code: 'INVALID_INPUT' }, { code: 'CHECK_DIMENSIONS' }] } };
+    return { issues: { numErrors: 1, numWarnings: 1, truncated: false, messages: [{ code: 'INVALID_INPUT' }, { code: 'CHECK_DIMENSIONS' }] } };
   },
 };
 assert.deepEqual(await validateGlb(bytes, 'model.glb', fakeValidator),
-  { errors: 1, warnings: 1, codes: ['INVALID_INPUT', 'CHECK_DIMENSIONS'] });
+  { errors: 1, warnings: 1, truncated: false, codes: ['INVALID_INPUT', 'CHECK_DIMENSIONS'] });
 await assert.rejects(validateGlb(bytes, 'model.glb', {}), /local glTF Validator module/);
 await assert.rejects(validateGlb(bytes, 'model.glb', { validateBytes: async () => ({}) }), /Unexpected glTF Validator output/);
 
