@@ -1,6 +1,7 @@
 // Civil orbital kit: a free station in modules, a walkable hangar bay and two
 // working craft, in the warm-window language of the art bible's "friendliest
 // shape in the sky". No weapon geometry. Metres. node tools/build-orbital-assets.mjs
+import { pathToFileURL } from 'node:url';
 import {writeFileSync} from 'node:fs';
 import {workshop,C,GLOW,METAL} from './asset-shapes.mjs';
 
@@ -129,7 +130,7 @@ function cargoTug() {
   return k.w;
 }
 
-function shuttle() {
+export function shuttle(tier=0) {
   const k=kit('relief-shuttle','Relief shuttle',239),{p,lit}=k;
   // Rounded-off hull in three lofted frames, flat floor.
   const frame=(z,w,h,y)=>[[-w*.7,y-h,z],[w*.7,y-h,z],[w,y-h*.3,z],[w*.8,y+h*.7,z],[w*.35,y+h,z],[-w*.35,y+h,z],[-w*.8,y+h*.7,z],[-w,y-h*.3,z]];
@@ -148,13 +149,53 @@ function shuttle() {
     lit([s*.6,-.35,6.22],[s*1.4,-.35,6.22],[s*1.4,.45,6.22],[s*.6,.45,6.22],COOL);
     p.box(s>0?1.2:-1.5,s>0?1.5:-1.2,-1.75,-1.3,-3,4,DARK);
   }
+  if(tier>=1){
+    // Visible access panels and a double intake per nacelle, with the
+    // original outer envelope and service approach.
+    for(const s of [-1,1]){
+      const wing=s>0?[4.31,4.99]:[-4.99,-4.31];
+      for(const z of [2.1,2.9,3.7])p.box(...wing,-.26,-.19,z,z+.16,TEAL,{bevel:.025});
+      p.box(s>0?.58:-1.42,s>0?1.42:-.58,.59,.64,5.44,6,STEEL,{bucket:METAL,bevel:.02});
+      for(const z of [-2.8,.45,3.2])p.box(s>0?1.75:-2.16,s>0?2.16:-1.75,.37,.44,z,z+.48,STEEL,{bucket:METAL,bevel:.03});
+    }
+  }
+  if(tier>=2){
+    // Ribbed drive shrouds, riveted side panels and canopy frames.
+    for(const s of [-1,1]){
+      for(let i=0;i<9;i++){
+        const z=-3.2+i*.72,x=s*2.04;
+        p.box(x-.064,x+.064,.47,.73,z,z+.095,STEEL,{bucket:METAL,bevel:.022});
+      }
+      for(const z of [-4.86,-4.55,-4.24,-3.93]){
+        const f=(z+5.1)/1.4, x=s*(.67+.19*f), y=.52+.78*f;
+        p.box(x-.045,x+.045,y-.022,y+.046,z,z+.14,STEEL,{bucket:METAL,bevel:.024});
+      }
+    }
+  }
+  if(tier===3){
+    for(const s of [-1,1]){
+      p.prism('z',p.ngon(s*4.65,-.55,.269,32),4.35,4.611,STEEL,{bucket:METAL,caps:[false,false]});
+      p.prism('z',p.ngon(s,-.04,.389,32),6.09,6.217,TEAL,{caps:[false,false]});
+      for(let j=0;j<16;j++){
+        const z=-3.2+j*.41, x=s*1.58;
+        p.box(x-.155,x+.155,.77,.825,z,z+.13,j%2?TEAL:GOLD,{bevel:.014});
+        const wing=s>0?[4.4,4.9]:[-4.9,-4.4];
+        p.box(...wing,-.245,-.19,2+j*.136,2.071+j*.136,STEEL,{bucket:METAL,bevel:.013});
+      }
+      for(const z of [-.8,1.4,3.8]){
+        p.prism('x',p.ngon(.48,z,.15,20),s>0?1.98:-2.185,s>0?2.185:-1.98,AMBER,{bucket:METAL});
+      }
+    }
+  }
   return k.w;
 }
 
 const out=(path,w)=>writeFileSync(new URL('../assets/'+path,import.meta.url),w.encode());
-out('buildings/station-hub.glb',hub());
-out('buildings/station-ring.glb',ringSegment());
-out('buildings/docking-arm.glb',dockingArm());
-out('interiors/hangar-bay.glb',hangarBay());
-out('ships/cargo-tug.glb',cargoTug());
-out('ships/relief-shuttle.glb',shuttle());
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  out('buildings/station-hub.glb',hub());
+  out('buildings/station-ring.glb',ringSegment());
+  out('buildings/docking-arm.glb',dockingArm());
+  out('interiors/hangar-bay.glb',hangarBay());
+  out('ships/cargo-tug.glb',cargoTug());
+  out('ships/relief-shuttle.glb',shuttle());
+}

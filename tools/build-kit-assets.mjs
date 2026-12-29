@@ -2,6 +2,7 @@
 // street architecture, and Kharuun settlement pieces. Variants share a function.
 // Metres, Y up, fronts toward +Z, origin on the ground at the middle.
 // node tools/build-kit-assets.mjs
+import { pathToFileURL } from 'node:url';
 import {writeFileSync,mkdirSync} from 'node:fs';
 import {workshop,C,GLOW,METAL} from './asset-shapes.mjs';
 
@@ -147,7 +148,7 @@ asset('buildings/skywalk-span','Skywalk span',p=>{
 const SAND=C.sand,PALE=C.pale,ADOBE=0x8f5f43,CLOTH=0x2f6a68,IRON=0x4a443c;
 
 // Eight-sided pressed-earth dwelling with a capped roof and a shaded door.
-function kharuunHab(p,tier=0){
+export function kharuunHab(p,tier=0){
   const ring=r=>p.ngon(0,0,r,8);
   p.prism('y',ring(3.15),0,.3,IRON);
   p.prism('y',ring(2.9),.3,2.5,ADOBE,{caps:[false,false]});
@@ -217,6 +218,26 @@ function kharuunHab(p,tier=0){
       }
       for(const x of [-.5,.5])for(let y=.58;y<1.45;y+=.22)
         p.box(x-.024,x+.024,y,y+.035,face+.21,face+.23,0xd9bc84,{bevel:.008});
+    }
+  }
+  if(tier===3){
+    // Cool glazed tesserae, timber peg heads and shaded lintel carving on
+    // every facet. The original silhouette and approach clearances stay.
+    for(let faceIndex=0;faceIndex<8;faceIndex++){
+      const a=faceIndex*Math.PI/4,c=Math.cos(a),s=Math.sin(a);
+      const q=(u,y,d)=>[s*d+c*u,y,c*d-s*u];
+      for(let k=0;k<13;k++){
+        const u=-.94+k*.148, y=2.38+(k%2)*.031, d=face+.057;
+        p.quad(q(u,y,d),q(u+.064,y+.066,d),q(u+.128,y,d),q(u+.064,y-.061,d),k%2?0x326965:0xc9a66f,{both:true});
+      }
+      for(let j=0;j<5;j++)for(const u of [-.99,.99]){
+        const y=.51+j*.39,d=face+.044;
+        p.quad(q(u-.041,y,d),q(u,y+.039,d),q(u+.041,y,d),q(u,y-.039,d),0xc7a688,{both:true});
+      }
+    }
+    for(let i=0;i<11;i++){
+      const x=(i-5)*.139;
+      p.box(x-.04,x+.04,2.199,2.278,face+.238,face+.265,i%2?0xb38a61:0x58716a,{bevel:.014});
     }
   }
 }
@@ -301,8 +322,10 @@ asset('environments/kharuun-scrub','Kharuun scrub cluster',p=>{
   }
 });
 
-for(const [path,w] of Object.entries(built)){
-  if(process.argv.includes('--quality-variants') !== /kharuun-(?:hab|stall)-(medium|high)$/.test(path))continue;
-  if(process.argv.includes('--stall-only')&&!/kharuun-stall-(medium|high)$/.test(path))continue;
-  const url=new URL(path+'.glb',root);mkdirSync(new URL('./',url),{recursive:true});writeFileSync(url,w.encode());
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  for(const [path,w] of Object.entries(built)){
+    if(process.argv.includes('--quality-variants') !== /kharuun-(?:hab|stall)-(medium|high)$/.test(path))continue;
+    if(process.argv.includes('--stall-only')&&!/kharuun-stall-(medium|high)$/.test(path))continue;
+    const url=new URL(path+'.glb',root);mkdirSync(new URL('./',url),{recursive:true});writeFileSync(url,w.encode());
+  }
 }

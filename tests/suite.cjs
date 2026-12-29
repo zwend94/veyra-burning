@@ -72,6 +72,8 @@ LIST.push(['node-equipment-appearance','equipment-appearance.mjs'],['node-rpg-sy
 LIST.push(['node-native-orbital-art','native-orbital-art.mjs'],['native-orbital-flight-desktop','native-orbital-flight.cjs','desktop'],['native-orbital-flight-phone','native-orbital-flight.cjs','phone']);
 LIST.push(['node-mini-golf','mini-golf.mjs'],['mini-golf-desktop','mini-golf-browser.cjs','desktop'],['mini-golf-phone','mini-golf-browser.cjs','phone'],['mini-golf-round-desktop','mini-golf-round-browser.cjs','desktop','300'],['mini-golf-round-phone','mini-golf-round-browser.cjs','phone','300']);
 const env = { ...process.env, NODE_PATH: [path.join(ROOT, 'node_modules'), process.env.NODE_PATH].filter(Boolean).join(path.delimiter) };
+LIST.push(['node-galactic-world-packages','galactic-world-packages.mjs'], ...['desktop','phone'].map(profile =>
+  ['asset-production-visual-'+profile,'asset-production-visual.cjs',profile,'300']));
 LIST.push(['node-galactic-expansions','galactic-expansions.mjs'],['node-galactic-resources','galactic-resources.mjs'],['node-galactic-preservation','galactic-preservation.mjs'],['node-galactic-campaign-catalogue','galactic-campaign-catalogue.mjs']);
 LIST.push(['node-destination-search','destination-search.mjs'],['node-readability','readability.mjs'],['player-intelligence-desktop','player-intelligence.cjs','desktop'],['player-intelligence-phone','player-intelligence.cjs','phone']);
 LIST.push(['live-functional-desktop','live-functional.cjs','desktop'],['live-functional-phone','live-functional.cjs','phone']);

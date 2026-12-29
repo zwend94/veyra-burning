@@ -1,5 +1,5 @@
 import * as T from './vendor/three/build/three.module.min.js';
-import {acquireAsset,assetManifest} from './asset-library.js';
+import {acquireAsset,assetManifest,setAssetRenderer} from './asset-library.js';
 import {assetCatalogue,browseAssets,ASSET_CATEGORIES} from './asset-index.js';
 import {SETS,walkAssetRoom} from './asset-showroom-sets.js';
 
@@ -206,7 +206,7 @@ function measure(){
   renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();
 }
 function start(){
-  renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power'});
+  renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power'}); setAssetRenderer(renderer);
   renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
   camera=new T.PerspectiveCamera(61,1,.07,1300);camera.rotation.order='YXZ';
   measure();listen(window,'resize',measure);
