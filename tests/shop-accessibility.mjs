@@ -1,0 +1,74 @@
+// Node check of the interiors (no browser): rooms, collision, walk graphs, things to use, doors on a stand-in street, the indoor light
+// hooks and the garrison's squads and roster. node tests/interiors.mjs   prints ok lines, FAIL lines, and exits 1 on any failure
+import { register } from 'node:module';
+const noop = () => {};
+class El {
+  constructor(tag) { this.tagName = tag.toUpperCase(); this.children = []; this.parent = null; this.style = {}; this.dataset = {}; this.attrs = {}; this.className = ''; this._t = ''; this.disabled = false; this.ls = {}; this.title = '';
+    this.classList = { add: c => { if (!this.className.split(' ').includes(c)) this.className += ' ' + c; }, remove: c => { this.className = this.className.split(' ').filter(x => x !== c).join(' '); }, toggle: (c, on) => on ? this.classList.add(c) : this.classList.remove(c), contains: c => this.className.split(' ').includes(c) }; }
+  appendChild(c) { c.parent = this; this.children.push(c); return c; }
+  insertBefore(c, ref) {
+    if (ref == null) return this.appendChild(c);
+    if (!this.children.includes(ref)) throw new Error('Reference is not a child');
+    if (c === ref) return c;
+    c.remove();
+    c.parent = this;
+    this.children.splice(this.children.indexOf(ref), 0, c);
+    return c;
+  }
+  remove() { if (this.parent) { this.parent.children = this.parent.children.filter(c => c !== this); this.parent = null; } }
+  set textContent(v) { this.children.forEach(c => c.parent = null); this.children = []; this._t = String(v); }
+  get textContent() { return this._t + this.children.map(c => c.textContent).join(' '); }
+  setAttribute(k, v) { this.attrs[k] = String(v); } getAttribute(k) { return this.attrs[k]; }
+  addEventListener(k, f) { (this.ls[k] ||= []).push(f); }
+  get isConnected() { let e = this; while (e.parent) e = e.parent; return e === doc.body || e === doc.uiRoot || e === doc.head; }
+  get offsetParent() { return this.isConnected ? this.parent : null; }
+  get clientWidth() { return 320; } get clientHeight() { return 200; }
+  all() { return this.children.flatMap(c => [c, ...c.all()]); }
+  querySelectorAll(sel) { const a = this.all(); if (sel === '[data-k]') return a.filter(e => e.dataset.k); return a.filter(e => e.tagName === 'BUTTON' && !e.disabled); }
+  contains(e) { return e === this || this.all().includes(e); }
+  focus() { doc.activeElement = this; this.onfocus?.(); }
+  click() { if (this.disabled) return; let stop = false; for (let e = this; e; e = e.parent) for (const f of e.ls.click || []) f({ target: this, stopPropagation: noop, preventDefault: noop }); this.onclick?.(); }
+  closest(s) { for (let e = this; e; e = e.parent) if (e.tagName === 'BUTTON') return e; return null; }
+  get firstChild() { return this.children[0]; } animate() {} getContext() { return null; } blur() {}
+}
+const doc = { activeElement: null, createElement: t => new El(t), head: new El('head'), body: new El('body'), uiRoot: new El('div'), addEventListener: noop, exitPointerLock: noop };
+doc.getElementById = id => doc.uiRoot;
+
+const root = new URL('../', import.meta.url);
+register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s, c, next) { if (s === 'three') return { url: ${JSON.stringify(new URL('js/vendor/three/build/three.module.min.js', root).href)}, shortCircuit: true }; return next(s, c); }`));
+const ctx = () => new Proxy({}, { get: (t, k) => k in t ? t[k] : (k === 'measureText' ? () => ({ width: 10 }) : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop: noop }) : k === 'getImageData' ? () => ({ data: new Uint8ClampedArray(4) }) : noop), set: (t, k, v) => { t[k] = v; return true; } });
+const ce = doc.createElement; doc.createElement = t => { const e = ce(t); if (t === 'canvas') e.getContext = ctx; return e; };
+globalThis.matchMedia=()=>({matches:false,addEventListener:noop});
+globalThis.document=doc;globalThis.window=globalThis;globalThis.addEventListener=noop;globalThis.removeEventListener=noop;globalThis.requestAnimationFrame=noop;globalThis.cancelAnimationFrame=noop;globalThis.localStorage={getItem:()=>null,setItem:noop};
+const {G,V3}=await import('../js/core.js'), W=await import('../js/world.js'), {DISTRICTS,buildDistrict}=await import('../js/districts.js');
+const R=await import('../js/rpg.js'), C=await import('../js/commerce.js'), M=await import('../js/merchants.js'), H=await import('../js/shop-accessibility.js');
+for(const world of ['veyra','kharuun','elyndra','chandra','habes'])await import('../js/'+world+'.js');
+let failures=0;const check=(name,condition)=>{console.log((condition?'ok ':'FAIL ')+name);if(!condition)failures++;};
+G.places=[];G.handles=[];G.zone='city';G.mode='foot';G.player={pos:V3(),alive:true};G.credits=20000;G.flags={};G.cargo={};G.mods=[];G.story=0;G.ship='kestrel';G.fleet={};R.rpgLoad(undefined);
+for(const d of DISTRICTS.filter(d=>['halden','glass','canopy','sump','pier'].includes(d.id))){
+  const b=buildDistrict(d,{surfaceRoads:true});G.places.push({...d,...b,zone:'city'});
+  W.addProvider('city',(_x,_z,_r,out)=>out.push(...b.boxes));
+}
+const open=[];let dialogue;H.initHallShops(id=>open.push(id),opts=>dialogue=opts);H.initHallShops(()=>{});
+const shops=H.hallShopCoverage(),definitions=[...H.HALL_SHOPS,...H.PIER_SHOPS,...H.marketShopDefinitions(G.places)];check('all 85 native commerce merchants and handles registered exactly once', shops.length===85&&G.handles.length===85&&definitions.length===85);
+const nativeDefinitions=M.merchants().filter(m=>definitions.some(d=>d.id===m.id));check('all new physical stores have distinct offered assortments and named keepers',new Set(nativeDefinitions.map(m=>m.stock.map(e=>e[0]).sort().join('|'))).size===85&&new Set(nativeDefinitions.map(m=>m.keeper)).size===85);
+for(const row of shops){
+  const m=M.merchant(row.id),def=definitions.find(d=>d.id===row.id);
+  check(row.id+' native entrance and counter path collision-free', W.lineClear(row.door.clone().add(V3(0,1,0)),row.front.clone().add(V3(0,1,0)))&&[row.door,row.front,row.keeper].every(p=>!W.solid(p.x,p.y+.9,p.z,.3,.85).length&&Math.abs(W.groundAt(p.x,p.y+.1,p.z)-p.y)<.55));
+  G.player.pos.copy(row.door);dialogue=null;row.handle.f();check(row.id+' cannot activate from doorway',!dialogue);
+  const body={p:row.door.clone(),v:V3(),w:.3,h:1.75,ground:true}, step=row.front.clone().sub(row.door).normalize().multiplyScalar(3);
+  for(let i=0;i<Math.ceil(row.door.distanceTo(row.front)/.15);i++){body.v.copy(step);W.moveBody(body,.05);}
+  check(row.id+' native kinematic ordinary walk reaches counter',body.p.distanceTo(row.front)<.8);
+  G.player.pos.copy(body.p);H.updateHallShops(G.player.pos,.016);check(row.id+' keeper mounted on approach within six-rig budget',H.hallShopCoverage().find(r=>r.id===row.id).loaded&&H.hallShopCoverage().filter(r=>r.loaded).length<=6);
+  row.handle.f();check(row.id+' distinct keeper dialogue',dialogue?.name===def.keeper&&dialogue?.text===def.greeting);dialogue?.opts?.[0]?.f?.();check(row.id+' existing shop route',open.at(-1)===row.id);
+  const sku={s_silk_spice:'sunfruit',s_prism_salvage:'scrap',s_aureline_teas:'bitterleaf',s_the_drip:'smoked_eel',s_pier_hearth:'steam_bun',s_pier_fried:'smoked_eel',s_pier_pantry:'noodle_bowl',s_pier_picnic:'sunfruit',s_pier_ice:'glass_candy'}[row.id]??({food:'steam_bun',salvage:'scrap',boutique:'weave_fibre',medical:'medkit',general:'bitterleaf'}[def.spec]);
+  const entry=C.listing(row.id).find(e=>e.key===sku&&e.max>0);
+  const balance=G.credits;const bought=entry&&C.buy(row.id,entry.key,1);check(row.id+' actual purchase and credit debit',bought?.ok&&G.credits===balance-bought.total);
+  const offer=C.offers(row.id).find(o=>o.id===entry?.id&&o.ok);const sold=offer&&C.sell(row.id,offer.ref,1);check(row.id+' actual sale and credit receipt',sold?.ok&&G.credits===balance-bought.total+sold.total);
+  const stored=JSON.parse(JSON.stringify(G.flags));C.clean(stored);check(row.id+' stable persistent stock and transaction record',JSON.stringify(stored.merch[row.id])===JSON.stringify(G.flags.merch[row.id]));
+  for(let i=0;i<Math.ceil(row.door.distanceTo(row.front)/.15);i++){body.v.copy(step).multiplyScalar(-1);W.moveBody(body,.05);}check(row.id+' native exit',body.p.distanceTo(row.door)<.8);
+  const before=open.length;G.player.pos.copy(row.front);G.mode='fly';row.handle.f();dialogue?.opts?.[0]?.f?.();H.updateHallShops(G.player.pos,.016);check(row.id+' non-walking interaction denied and keeper unloaded',open.length===before&&!H.hallShopCoverage().find(r=>r.id===row.id).loaded);G.mode='foot';
+}
+const counts={};for(const m of M.merchants())counts[m.world]=(counts[m.world]||0)+1;console.log('REGISTERED MERCHANTS BY WORLD '+JSON.stringify(counts));console.log('Note: definition counts do not prove accessible physical storefronts.');
+if(process.argv.includes('--coverage-json'))console.log('PUBLIC_COUNTER_COVERAGE '+JSON.stringify(definitions.map(d=>({id:d.id,name:d.name,keeper:d.keeper,place:d.place,spec:d.spec,anchor:d.anchor}))));
+process.exitCode=failures?1:0;

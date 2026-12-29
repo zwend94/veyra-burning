@@ -1,5 +1,7 @@
 # Living Galaxy overhaul: handoff
 
+Historical workstream evidence follows. Current source implements `js/convergence.js` and `js/companions.js`. The 2026-12-29 owner directive adds a dormant [shared expansion and regional event contract](GALACTIC_EXPANSIONS.md#activation-sequence-and-planetary-factory). Future event work reuses local routines, commerce and scene lifecycles.
+
 Owner directive, 28 December 2026: make the game feel like one living galaxy. This file is the only status record for that work; it does not repeat other documents. Only Dot merges.
 
 **Branch** `claude/vigilant-bohr-kosb31`, cut from main `eaf475e`.
@@ -19,6 +21,12 @@ Owner directive, 28 December 2026: make the game feel like one living galaxy. Th
 
 Techniques and named gear are live on the station's character and gear screens. Companions, orbital battles and Water Under Seal are listed as native exceptions with reasons in `js/zenith-hub.js`. Nothing writes to a normal save from the sandbox.
 
+## Contested-district recovery (active implementation)
+
+A narrowly recovered production module, not a new campaign: liberated Veyra districts can choose one arrangement through an existing local keeper/Tamsin; the existing play/job schedule may issue one warning, with time and grace, and a failed/ignored warning loses only one post. Reclaiming that post does not repeat credits, XP, counters or liberation rewards. The Court and completed war remain excluded. The original dialogue/choice wording and native game systems are retained. Format-2 uses the optional validated `turf` table; no old-save schema migration. A saved defence can resume only its extant warning, and the officer's consequence commits on actual completion rather than the earlier dialogue callback. Zenith coverage: native Veyra district politics/territory are a reasoned location-specific exception; no second sandbox reward/economy path at Zenith. Shared commerce reads the local market arrangement only while the district is free.
+
+Verification: recovered node tests retain all original assertions and add deferred officer-choice/reload, stale-defence, invalid table and no-repeat reward checks; actual fixture, ordinary-input acceptance and broader integration evidence remain pending. Source PR owned by release coordinator; no direct merge/deploy.
+
 ## Handoff, 28 December 2026
 
 Work stopped here because the session ran out of credits. No agent is still working, so any file is free to take. This branch is draft PR #196. It is **not ready for production**: two checks fail (below) and the full suite has not run. Nothing from it was pushed to main.
@@ -33,7 +41,7 @@ Work stopped here because the session ran out of credits. No agent is still work
 | Orbital battles: convoy, picket, tow | `js/orbit-battles.js`, `js/orbit-battle-lines.js` | Browser and node tests |
 | District looks | `js/looks.js`, `js/urban.js`, `js/districts.js`, `localAir` in `js/city.js` | Layout identical; at most +4 draws and +6% triangles in `gfx`. Court and Foundry are dark at dusk |
 
-`js/territory.js` on this branch is an empty entry point; the real one is in a WIP branch.
+At the original #196 checkpoint `js/territory.js` was a wired stub. The dedicated recovery branch `feature/recover-contested-districts` ports the authored `dfad1f0` source and narrowly integrates its Format-2, commerce and no-duplicate reward guards; it is not yet released. See the recovery status below.
 
 ### Unfinished work, one branch each
 
@@ -94,3 +102,8 @@ Checked against every open PR. No PR builds the same features, so nobody was ask
 5. Look at the pictures from `claude/wip-street-visuals`, bring Court back into range, run the visual checks, then merge.
 6. Finish or drop `claude/wip-foes`.
 7. Reconcile with #199 and #197 once they land, get an independent review, run the full suite, and hand #196 to Dot.
+
+### Muster and Writ source recovery (independent draft)
+Recovered the exact authored `aad368b` chapter source, without replacing existing Water Under Seal, Convergence, or Act I progression. `road_muster` and `road_bridge` remain optional after Water Under Seal and joined/story 2, with the original fixed checkpoint indexes and three earned consequences. Reuse current Act I chapter labels where applicable. The historical source lacked a reliable scoped berth recovery and kept its model mounted even outside Veyra; the recovered Writ now uses existing native capital geometry/collision/chart and releases its model on orbit exit, preserves a physically occupied/departing deck on outcome changes, and registers before saved-berth recovery. Lane/tow anchors verified against actual current native orbital geometry. A returned vessel remains a valid saved recovery berth until the player naturally departs. Optional nested Format-2 record validation and spent-job guard prevent stale repeat payouts. The peaceful-choice alignment is saved atomically with the earned checkpoint; allocation discounts are scoped to Veyra merchant records, never similarly named offworld places. The Hadda quest uses the canonical open Warden plaza (`SITES.warden`, dependency #274) with a temporary higher-priority specific quest prompt; it is removed after the answer and never replaces the established native NPC.
+
+Original controlled lifecycle fixture explicitly uses fixture position/damage/health; it is not an ordinary combat playthrough. The registered native desktop/portrait-phone fixture uses bounded legitimate starting checkpoints, actual route walking, interaction, chart/docking/disembarkation, ordinary Continue and the authored noncombat ending. Exact deterministic history/ending/resume and native berth checks passed locally; hosted actual-input evidence pending. This is a native optional quest, not an added Zenith attraction or campaign gate, and not a complete Living Galaxy/roadmap milestone.

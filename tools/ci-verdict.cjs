@@ -71,7 +71,7 @@ function budgetMeasurements(files) {
   return out;
 }
 
-function buildVerdict({ sha, event, runId, attempt, plan, jobs, summaries = {}, budgets = [], artifacts = [], now = new Date() }) {
+function buildVerdict({ sha, event, runId, attempt, plan, jobs, summaries = {}, budgets = [], artifacts = [], now = new Date(), requireBrowser = true }) {
   const gates = { plan: jobs.plan, verify: jobs.verify, browser: jobs.browser };
   const verdict = {
     schema: 1, sha, event: event || null, runId: runId || null, attempt: attempt || null,
@@ -107,6 +107,9 @@ function buildVerdict({ sha, event, runId, attempt, plan, jobs, summaries = {}, 
     const t1 = resolve({ group: 'deterministic', selectors: detSelectors, summary: summaries.tier1, gate: gates.verify, implicit: detSelectors.length ? ['syntax'] : [] });
     tests.push(...t1.entries);
     if (detSelectors.length) for (const w of t1.whole) tests.push({ name: 'tier1:suite', group: 'deterministic', outcome: 'FAIL', durationMs: 0, reasons: [w] });
+    if (!requireBrowser) {
+      tests.push({ name: 'browser:advisory', group: 'browser', required: false, outcome: 'SKIPPED', durationMs: 0, reasons: ['Hosted software browser CI is advisory; inspect its separate evidence if explicitly run. Not a test pass.'] });
+    } else {
     // Tier 2 shards, or the Tier 3 software-browser release.
     const shards = plan.shards || [];
     if (shards.length) tests.push({ name: 'gate:software-browser', group: 'gate', outcome: JOB_OUTCOME[gates.browser] || 'SKIPPED', durationMs: 0, reasons: gates.browser === 'success' ? [] : ['software browser job(s) ' + (gates.browser || 'missing')] });
@@ -123,6 +126,7 @@ function buildVerdict({ sha, event, runId, attempt, plan, jobs, summaries = {}, 
         for (const w of r.whole) tests.push({ name: 'tier2:' + sh.id, group: 'browser', shard: sh.id, outcome: 'FAIL', durationMs: 0, reasons: [w] });
       }
     }
+    }
   }
 
   verdict.measurements = { browserBudget: budgetMeasurements(budgets) };
@@ -135,9 +139,10 @@ function buildVerdict({ sha, event, runId, attempt, plan, jobs, summaries = {}, 
     v.counts = { total: v.tests.length, ...count };
     v.failures = v.tests.filter(t => !['PASS', 'NOT_APPLICABLE'].includes(t.outcome)).map(t => ({ name: t.name, outcome: t.outcome, reasons: t.reasons }));
     if (v.acceptance !== 'NOT_APPLICABLE') {
-      const bad = v.failures.length > 0 || v.reasons.length > 0;
+      const requiredFailures = v.tests.filter(t => t.required !== false && !['PASS', 'NOT_APPLICABLE'].includes(t.outcome));
+      const bad = requiredFailures.length > 0 || v.reasons.length > 0;
       v.acceptance = bad ? 'REJECTED' : 'ACCEPTED';
-      if (v.acceptance === 'REJECTED' && !v.reasons.length) v.reasons.push(v.failures.length + ' selected entr' + (v.failures.length === 1 ? 'y' : 'ies') + ' did not pass');
+      if (v.acceptance === 'REJECTED' && !v.reasons.length) v.reasons.push(requiredFailures.length + ' required selected entr' + (requiredFailures.length === 1 ? 'y' : 'ies') + ' did not pass');
     }
     return v;
   }
@@ -179,7 +184,7 @@ if (require.main === module) {
   const jobs = {};
   for (const kv of (arg('jobs') || '').split(',').filter(Boolean)) { const [k, v] = kv.split('='); jobs[k] = v; }
   const got = collect(arg('collected'));
-  const v = buildVerdict({ sha: arg('sha'), event: process.env.GITHUB_EVENT_NAME, runId: process.env.GITHUB_RUN_ID, attempt: process.env.GITHUB_RUN_ATTEMPT, plan: got.plan, jobs, summaries: got.summaries, budgets: got.budgets, artifacts: got.artifacts });
+  const v = buildVerdict({ sha: arg('sha'), event: process.env.GITHUB_EVENT_NAME, runId: process.env.GITHUB_RUN_ID, attempt: process.env.GITHUB_RUN_ATTEMPT, plan: got.plan, jobs, summaries: got.summaries, budgets: got.budgets, artifacts: got.artifacts, requireBrowser: !a.includes('--deterministic-only') });
   const out = arg('out');
   if (out) { fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, JSON.stringify(v, null, 1) + '\n'); }
   const md = markdown(v);

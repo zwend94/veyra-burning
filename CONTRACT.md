@@ -85,6 +85,8 @@ Main uses `registerPlanet(planet)` in `js/universe.js`. Each entry has a unique 
 - `zoneRoot(zone)` provides a scene group. `addProvider` and `setFloor` return cleanup callbacks for zone-scoped collision and terrain. Kharuun tears both registrations down with its surface scene. Kharuun now has a registered orbit; further local worlds register independent callbacks. The shared vehicle ownership foundation is described below.
 
 ## Universe modularity (owner, 2026-12-26)
+
+The 2026-12-29 master galactic expansion directive extends this contract with [independent dormant expansion registration, release policy and continuity](docs/GALACTIC_EXPANSIONS.md). Packs reuse the native zone API, mission controller, asset leases and optional Format-2 flags. Never use persistence to grant access or activate an unreleased pack.
 A standing rule for all future work (`docs/ROADMAP_AMENDMENT_2026-12-26.md`, section 7; the milestone that applies it is in `ROADMAP.md`, "Extensible universe architecture").
 
 - Shared gameplay systems stay separate from planet content. Five planets (Veyra, Kharuun, Elyndra, Chandra and Habes) are the starting scope, not a limit, under the [five-world amendment](docs/ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md): adding a planet, moon or station should mostly mean new content modules, configuration, registrations and assets, not edits across shared systems.
@@ -98,7 +100,7 @@ A standing rule for all future work (`docs/ROADMAP_AMENDMENT_2026-12-26.md`, sec
 - Preserve format-2 old saves, existing Veyra `veyraCampaign`, `ug`, `arc.valech`, Kharuun flags and shared roster/commerce/relationship keys. New records are optional, planet-scoped, independently validated and bounded. Never infer a completed campaign from an absent or invalid saved record, and never use the Zenith sandbox as campaign state. No new save version or duplicate RPG/vehicle engine is approved.
 - Independent campaigns cannot require another planet’s main story, Hush progression, affiliation or owned property. Each registered destination offers a normal public route, safe local recovery, neutral basic services, and proper scope of map/collision/asset lifecycle. Check unique stable identifiers, entry radii/anchor approaches and cross-zone save/return.
 - Local factions should keep local scopes until actual membership registration needs justify shared extension; four global factions, rank contracts and mutual exclusions are preserved. Local government approval is not personal membership. Do not silently apply Veyra political effects to offworld civilians.
-- [Convergence consequence matrix](docs/GALACTIC_CAMPAIGNS.md#cross-campaign-consequence-matrix) is a design-only contract. Future pure read-only local adapters validate committed facts and permission; crossworld summaries do not mutate the source flags, expose protected knowledge, duplicate inventory/ownership, or revoke normal travel. Proposed optional `flags.convergence` is not a currently implemented schema. Implementation and release still gated by roadmap and owner scope.
+- [The Convergence](docs/CONVERGENCE.md) specifies the implemented `flags.convergence` and current routing. Its [consequence matrix](docs/GALACTIC_CAMPAIGNS.md#cross-campaign-consequence-matrix) describes the original design. Future adapters read committed, permitted facts without changing source flags, leaking protected knowledge, duplicating inventory or revoking normal travel. The owner authorizes a dormant conversion assessment.
 
 ### Permanent Zenith gameplay integration hub
 

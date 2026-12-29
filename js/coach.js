@@ -7,6 +7,8 @@ import { aimKeyLabel } from './input.js';
 const LIFE = 16;     // seconds a tip stays up when nothing ends it sooner
 const AGAIN = 2;     // a tip that asks for something the player has not done yet comes back once more, later
 const GAP = 1.2;     // seconds between one tip going and the next appearing
+const GLANCE = 1.2;  // transient interaction prompts do not spend a full reminder
+const PROXIMITY = new Set(['talk', 'board', 'lift', 'dock', 'land', 'shop']);
 const K = (keys, pad, touch) => ({ keys, pad, touch });
 
 // when(c): it matters now. done(c, seen): the player has shown it (seen holds what they did since the tip appeared).
@@ -71,7 +73,17 @@ export function coachTick(dt, c, device = 'keys') {
   if (cur) {
     left -= dt;
     if (cur.done?.(c, seen)) close(cur, true);
-    else if (left <= 0 || !cur.when(c)) close(cur, false);
+    else if (left <= 0 || !cur.when(c)) {
+      // Walking past the edge of an interaction can open and immediately
+      // lose its prompt, even twice before arriving. Do not exhaust the
+      // saved two-reminder allowance for a tip too brief to read. Mastery,
+      // dismissal and full-duration reminders still use the original rules.
+      if (left > LIFE - GLANCE && PROXIMITY.has(cur.id) && !cur.when(c)) {
+        const s = state();
+        if (s[cur.id] !== 'done') s[cur.id] = Math.max(0, (s[cur.id] | 0) - 1);
+      }
+      close(cur, false);
+    }
   }
   if (!cur && (wait -= dt) <= 0) {
     for (const t of TIPS) if (open(t) && t.when(c)) { if (t.done?.(c, {})) { state()[t.id] = 'done'; continue; } cur = t; break; }

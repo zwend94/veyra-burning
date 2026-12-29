@@ -9,6 +9,11 @@ export const CAPITAL_ZONES = Object.freeze(['space','kharuun-orbit','elyndra-orb
 export const capitalOrbitName=zone=>({space:'Veyra','kharuun-orbit':'Kharuun','elyndra-orbit':'Elyndra','chandra-orbit':'Chandra','habes-orbit':'Habes'}[zone]||'Unknown');
 // Only actual playable implementations may be listed.
 export const CAPITAL_AVAILABLE = Object.freeze(['sentinel','wayfarer','bastion']);
+// Personal storage slots, not freight capacity. The available hull registry
+// remains the only ownership authority; no locker can commission a vessel.
+const LOCKER_SLOTS=Object.freeze({sentinel:32,wayfarer:48,bastion:40});
+export const capitalLockerCapacity=id=>Object.hasOwn(LOCKER_SLOTS,id)?LOCKER_SLOTS[id]:0;
+export const CAPITAL_LOCKER_MAX_COUNT=9999;
 const plain = v => v != null && typeof v === 'object' && !Array.isArray(v);
 const own = (o,k) => plain(o) && Object.hasOwn(o,k) ? o[k] : undefined;
 
@@ -33,6 +38,28 @@ export function activeCapital(state) {
   return capitalFleet(state).active;
 }
 export const capitalLocation=state=>capitalFleet(state).zone||CAPITAL_HOME_ZONE;
+// Require a live, locally mounted owned berth and ordinary foot access.
+// No remote ownership, map location, prologue or small-craft inventory
+// qualifies. The engine's actual dockedAt query verifies the foot position.
+export function capitalLockerAccess(state) {
+  if(state?.mode!=='foot'||state.player?.alive!==true||state.prologueActive||state.flags?.prologue||state.crossing)return null;
+  const id=activeCapital(state);
+  if(!id||state.zone!==capitalLocation(state)||state.api?.dockedAt?.()!==CAPITAL_BERTH)return null;
+  const berth=Array.isArray(state.places)&&state.places.find(p=>p.id===CAPITAL_BERTH&&p.zone===state.zone&&p.cap?.alive&&p.cap.ownedHull===id);
+  return berth&&capitalLockerCapacity(id)?id:null;
+}
+// Pure save-shape validation. Authoritative item definitions, unique gear
+// IDs and occupancy limits are enforced by the existing commerce loader.
+export function cleanCapitalLockers(value, fleet) {
+  const ownFleet=cleanCapitalFleet(fleet).owned,out={};
+  for(const id of CAPITAL_AVAILABLE) {
+    const row=own(value,id),cap=capitalLockerCapacity(id);
+    if(!Object.hasOwn(ownFleet,id)||!plain(row))continue;
+    out[id]={gear:Array.isArray(row.gear)?row.gear.slice(0,cap):[],
+      bag:Array.isArray(row.bag)?row.bag.slice(0,cap):[]};
+  }
+  return out;
+}
 export function relocateCapital(state,zone) {
   if(!plain(state?.flags)||!CAPITAL_ZONES.includes(zone)||!activeCapital(state)||zone===capitalLocation(state))return false;
   const next=capitalFleet(state);delete next.zone;delete next.owned[next.active].zone;if(zone!==CAPITAL_HOME_ZONE){next.zone=zone;next.owned[next.active].zone=zone;}state.flags.capitalFleet=next;return true;

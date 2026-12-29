@@ -1,3 +1,4 @@
+import { compatibleQualityAsset } from './asset-quality.js';
 // Material overrides are keyed by the authored GLB material name.
 const variants = new Map();
 const vec = (value, size, test) => Array.isArray(value) && value.length === size && value.every(test);
@@ -37,7 +38,14 @@ export function assetVariants() { return [...variants.values()]; }
 // Only static models with an identical footprint and authored collider may
 // substitute geometry through a generic placement. Animated families require
 // a family-specific contract for animation targets and clips.
-async function sourceFor(variant, quality, listing) {
+async function sourceFor(variant, quality, listing, selectedQualityAsset) {
+  if (selectedQualityAsset) {
+    const rows = await listing();
+    if (!compatibleQualityAsset(rows.find(r => r.id === variant.assetId), rows.find(r => r.id === selectedQualityAsset))) {
+      throw new Error('Incompatible authored quality asset for variant ' + variant.id);
+    }
+    return selectedQualityAsset;
+  }
   const replacement = Object.hasOwn(variant.geometryByQuality, quality) ? variant.geometryByQuality[quality] : null;
   if (!replacement) return variant.assetId;
   const rows = await listing();
@@ -77,10 +85,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(${paint}),markMask*0.88);`);
   copy.customProgramCacheKey = () => original.customProgramCacheKey() + ':band:' + [start,end,above,paint].join(':');
 }
 
-export async function acquireAssetVariant(id, acquire, { quality = 'medium', listing } = {}) {
+export async function acquireAssetVariant(id, acquire, { quality = 'medium', listing, selectedQualityAsset } = {}) {
   const variant = assetVariant(id);
   if (!variant) throw new Error('Unknown asset variant: ' + id);
-  const sourceId = await sourceFor(variant, quality, listing);
+  const sourceId = await sourceFor(variant, quality, listing, selectedQualityAsset);
   const lease = await acquire(sourceId);
   const materials = new Map();
   function disposeMaterials() {

@@ -8,6 +8,8 @@ The [source inventory command](../tools/asset-source-inventory.cjs) combines man
 
 Kharuun’s three cast recipes target the metallic hips primitive used for equipment hardware, leaving skin and the animation hierarchy as authored. The Chandra research console substitutes a surveyed smaller model on low and medium quality after checking identical bounds and collision, static animation status, and resource ceilings.
 
+Integration reconciliation: authored quality tiers now retain their chosen geometry and canonical regional finishes together; no change to collision or animation. The current inventory command reports 142 manifest entries, 32 regional definitions, 76 named procedural declarations and 134 unreviewed factory candidates. Actual focused asset-library, asset-places, Elyndra, Habes, Zenith and spacecraft display tests passed on the reconciled source. The original software WebGL captures remain historical evidence; new ordinary-input visuals and physical-device review are pending.
+
 The [spacecraft fitting inventory](../js/spacecraft-components.js) uses registered asset IDs. Six configurations mount on unnamed host models in Zenith’s Grand Concourse and stream one display on approach. The demonstrations use existing procedural base hulls and one released lease per fitting. Their exhibition status is separate from native placements.
 
 The Chandra booth camera fixture records matched software WebGL images at [desktop baseline](evidence/asset-variants/chandra-civic-desktop-base.png), [desktop variant](evidence/asset-variants/chandra-civic-desktop-variant.png), [phone baseline](evidence/asset-variants/chandra-civic-phone-base.png) and [phone variant](evidence/asset-variants/chandra-civic-phone-variant.png). The same mount reports three draws and 654 triangles in every view. This fixture exercises model rendering at two viewport sizes. Physical-device and ordinary-input visual acceptance are pending.
@@ -156,6 +158,11 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `fauna-terracesieve` | Mounted | Native planetary wildlife, Habes southern garden hillside (source consumer; actual rendered acceptance pending). |
 | `fauna-reefcomb` | Mounted | Native planetary wildlife, Elyndra Shattered eastern reef shelf (source consumer; actual rendered acceptance pending). |
 | `fauna-mineralcrawler` | Mounted | Native planetary wildlife, Chandra western mineral woodland (source consumer; actual rendered acceptance pending). |
+
+| `kharuun-hab-medium` | Mounted | Near-field medium quality visual variant via asset-places.js; the original kharuun-hab placement, collision and animation remain canonical. |
+| `kharuun-hab-high` | Mounted | Near-field high quality visual variant via asset-places.js; the original kharuun-hab placement, collision and animation remain canonical. |
+| `dockhand-medium` | Mounted | Near-field medium quality visual variant via asset-places.js; the original dockhand placement, collision and animation remain canonical. |
+| `dockhand-high` | Mounted | Near-field high quality visual variant via asset-places.js; the original dockhand placement, collision and animation remain canonical. |
 
 ## Acceptance and expansion
 

@@ -2,6 +2,7 @@
 // general glTF importer. Standard exported GLBs also work in a full loader.
 import * as T from './vendor/three/build/three.module.min.js';
 import { acquireAssetVariant } from './asset-variants.js';
+import { ASSET_QUALITY } from './asset-quality.js';
 import './regional-asset-variants.js';
 import { finishProfile, canFinish, applyRigidFinish } from './surface-finish.js';
 
@@ -245,8 +246,13 @@ export const acquireVariant = (id, options) => acquireAssetVariant(id, acquireAs
 // Placement systems can keep their existing source IDs, transforms and caps.
 export function acquireRegional(variants, acquire = acquireAsset, options) {
   return id => {
-    if (!Object.hasOwn(variants, id)) return acquire(id);
+    // Placement owns its distance-based, approved quality geometry. Look up
+    // the regional finish by canonical family while retaining the selected GLB.
+    const family = Object.keys(ASSET_QUALITY).find(key =>
+      ASSET_QUALITY[key].medium === id || ASSET_QUALITY[key].high === id);
+    const canonical = family ?? id;
+    if (!Object.hasOwn(variants, canonical)) return acquire(id);
     const quality = typeof options?.quality === 'function' ? options.quality() : options?.quality;
-    return acquireAssetVariant(variants[id], acquire, {listing:assetManifest,...options,quality});
+    return acquireAssetVariant(variants[canonical], acquire, {listing:assetManifest,...options,quality, selectedQualityAsset:family ? id : undefined});
   };
 }
