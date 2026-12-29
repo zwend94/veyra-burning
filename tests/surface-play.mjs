@@ -85,6 +85,47 @@ for(const c of surfaceCuts('court')){const mid=(c.lo+c.hi)/2,x=c.axis==='x'?mid:
   assert.ok(!G.places.find(p=>p.id==='court').boxes.some(b=>b.y1>180.4&&b.y0<181&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1),'Court opening is clear at '+x+','+z);}
 N.updateSurfaceRoads(V3(-1120,30,-1120),0);
 const near=N.surfaceRoadStats();assert.ok(near.visible>0&&near.visible<near.batches);
+// Apply the same legal binary keyboard/proportional touch commands that the
+// ordinary browser driver uses. Every named route and special connector
+// must traverse actual mounted geometry without teleport or extra time.
+{
+ const {surfaceDriveInput}=await import('./surface-driver.js'),U=await imp('urban-neighborhood.js'),J=await imp('compact-glassway.js');
+ const R=U.URBAN,Y=U.urbanY(R.cz),park=J.GLASSWAY_PARKING;
+ const routes=N.NETWORK_ROUTES.filter(r=>!r.pedestrian).map(r=>({id:r.from+'-'+r.to,points:r.points}));
+ routes.push({id:'urban-exchange',points:[[R.cx,U.urbanY(R.cz-50),R.cz-50],[R.cx,Y,R.cz],[R.cx-14,Y,R.cz],[R.cx-17,Y,R.cz]]},{id:'urban-glassway',points:[[-1130,30+15*15/137,-1252],[park[0],park[1],-1252],park]},{id:'halden-collegium',points:[...MP.METRO_ROADS.find(r=>r.to==='halden').points.slice().reverse(),[-1320,180,-985],[-1320,194,-1125],[-1320,194,-1380],...N.NETWORK_ROUTES.find(r=>r.from==='concord'&&r.to==='collegium').points.slice(1)]});
+ for(const {id,points} of routes)for(const touch of [false,true]){
+   const [a,b]=points,yaw=Math.atan2(-(b[0]-a[0]),-(b[2]-a[2])),v=makeGround('apron-runabout','city',V3(a[0],a[1]+.74,a[2]),yaw);v.parked=false;
+   let leg=1,n=0;
+   while(leg<points.length&&n++<24000){const target=points[leg],dx=target[0]-v.pos.x,dz=target[2]-v.pos.z,dist=Math.hypot(dx,dz);if(dist<3){leg++;continue;}
+     const f=V3(0,0,-1).applyQuaternion(v.q),err=Math.atan2(f.x*dz/dist-f.z*dx/dist,(f.x*dx+f.z*dz)/dist);
+     driveGround(v,.05,surfaceDriveInput({err,dist,tick:n,speed:v.vel.length(),touch}));
+   }
+   assert.equal(leg,points.length,'actual mounted route with '+(touch?'touch':'keyboard')+' commands '+id+': '+v.pos.toArray());
+   v.group.removeFromParent();v.dispose?.();G.vehicles=G.vehicles.filter(q=>q!==v);
+ }
+ console.log('All 16 named keyboard/touch-command traversals use original 24000-step limit and actual collision');
+}
+
+// The shop fixture must reach the Glass Market dealer from the real taxi
+// spawn by ordinary walking. This tests the same authored graph, current
+// compact district geometry and shared route collision, not a teleport.
+{
+ const glass=G.places.find(p=>p.id==='glass'),npc=glass.npcs.find(n=>n.id==='cassius'),N=glass.nodes,L=(await imp('crowd.js')).linkNodes(N,glass.boxes);
+ const at=glass.spots.spawn,near=q=>N.map((n,i)=>({i,d:Math.hypot(n[0]-q.x,n[2]-q.z)})).filter(o=>L[o.i].length).sort((a,b)=>a.d-b.d)[0].i;
+ const a=near(at),b=near(npc),prev=new Map([[b,-1]]),queue=[b];
+ for(let i=0;i<queue.length&&!prev.has(a);i++)for(const j of L[queue[i]])if(!prev.has(j)){prev.set(j,queue[i]);queue.push(j);}
+ assert.ok(prev.has(a),'native Glass taxi and Cassius are on one reachable graph');
+ const route=[];for(let i=a;i!==-1;i=prev.get(i))route.push(N[i]);route.push([npc.x,npc.y,npc.z]);
+ const walker={p:V3(at.x,at.y+.05,at.z),v:V3(),w:.35,h:1.8,ground:true},goal=V3(npc.x,npc.y,npc.z);let n=0,leg=0;
+ while(n<4500&&leg<route.length&&walker.p.distanceTo(goal)>2.5){
+   const [x,y,z]=route[leg],dx=x-walker.p.x,dz=z-walker.p.z,d=Math.hypot(dx,dz);if(d<.45){leg++;continue;}
+   walker.v.set(dx/d*6,-.2,dz/d*6);W.moveBody(walker,1/30);n++;
+   assert.ok(walker.ground,'ordinary Cassius path remains on physical support');
+ }
+ assert.ok(walker.p.distanceTo(goal)<=2.5,'ordinary Cassius route from taxi actually traversable: '+walker.p.toArray());
+ console.log('Cassius authored route',n/30,'simulated seconds; interaction approach',walker.p.distanceTo(goal).toFixed(2),'m');
+}
+
 let disposals=0;for(const m of W.roots.city.children.filter(m=>m.isMesh)){m.geometry.addEventListener('dispose',()=>disposals++);}
 N.updateSurfaceRoads(V3(-20000,0,20000),0);assert.equal(N.surfaceRoadStats().visible,0);assert.equal(disposals,near.meshes);
 const peak={};for(const quality of [0,2]){let visible=0,triangles=0,meshes=0;for(const route of N.NETWORK_ROUTES)for(const row of roadPlan(route.points,{halfWidth:route.width/2,maxStep:100}).rows){N.updateSurfaceRoads(V3(...row.center),quality);const s=N.surfaceRoadStats();visible=Math.max(visible,s.visible);triangles=Math.max(triangles,s.triangles);meshes=Math.max(meshes,s.meshes);}peak[quality]={visible,triangles,meshes};}
@@ -216,6 +257,14 @@ assert.ok(probe.pos.z<ramp.from[2],'vehicle cannot enter the pedestrian ramp foo
 const {validGroundParking,groundFor}=await imp('ground.js');
 assert.ok(!validGroundParking(groundFor('city','apron-runabout'),'city',{pos:[ramp.from[0],uy(ramp.from[2]+9)+.74,ramp.from[2]+9],yaw:Math.PI}),'cannot park or restore underneath the promenade');
 probe.group.removeFromParent();probe.dispose?.();G.vehicles=G.vehicles.filter(v=>v!==probe);
+// Exact ordinary market approach from failed hosted urban-walk artifact:
+ // the awning is overhead, not in the pedestrian body's path. Preserve the
+ // vehicle exclusion while proving actual grounded return to the crossroads.
+ const marketFoot={x:-1287.9806713078133,z:-1364.4150374787753,y:65.09621910441396};
+ assert.ok(U.urbanClear(marketFoot.x,marketFoot.z,.45),'walking fits under the actual market canopy');
+ assert.ok(!U.urbanClear(marketFoot.x,marketFoot.z,2.75),'vehicle headroom/footprint remains blocked');
+ walker.p.set(marketFoot.x,uy(marketFoot.z),marketFoot.z);walker.ground=true;
+ walkPath(U.urbanExit(marketFoot));assert.ok(Math.hypot(walker.p.x-rgn.cx,walker.p.z-rgn.cz)<.5,'market customer has a supported return route');
 const candidates=[];for(let z=rgn.z0;z<=rgn.z1;z+=2)for(let x=rgn.x0;x<=rgn.x1;x+=2){if(!U.urbanClear(x,z))continue;const around=U.urbanExit({x,y:uy(z)+1.1,z});if(around?.length>2)candidates.push(around);}
 const around=candidates[0];assert.ok(around?.length>2,'detour from outside a street block avoids its collider');
 for(let i=1;i<around.length;i++){const a=around[i-1],b=around[i],L=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));for(let j=0;j<=L;j++){const t=j/Math.max(L,1);assert.ok(U.urbanClear(a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])),'detour stays on clear supported blocks');}}

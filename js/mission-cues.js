@@ -2,6 +2,7 @@
 // alter the world or infer undocumented information. Only existing saved
 // milestones open an invitation; cinematic infrastructure owns presentation.
 import { operationStage } from './orbital-ledger.js';
+import { guides, openKinds } from './convergence-state.js';
 const done = (s, n) => Number.isInteger(s.story) && s.story >= n && s.story <= 15 && (n < 8 || s.flags?.won === true || s.flags?.won === 1);
 const ug = (s, n) => Number.isInteger(s.flags?.ug?.ch) && s.flags.ug.ch >= n && s.flags.ug.ch <= 12;
 const oneOf = (x, values) => values.includes(x);
@@ -151,6 +152,14 @@ CUES.push(row('galactic.compare.kharuun.tacet','kharuun','hadda','Different obse
   c('Hadda Roun','A bucket has to reach a real person. Two readings can disagree while we keep the water flowing. I will keep both columns open.')
 ]));
 
+// Offered at the existing workshop, before the existing Convergence job.
+const ARRIVALS_SCENE = 'veyra.convergence.arrivals';
+CUES.push(row(ARRIVALS_SCENE, 'city', 'odessa', 'The blank arrival',
+  s => guides(s.flags) && openKinds(s.flags, s.story)[0] === 'cv_arrivals' && s.flags.convergence?.aside?.cv_arrivals == null, [
+    { who: 'Halden Terrace', line: 'Flight lights pass the workshop. The dispatch board still has room for another ship.', events: [{ at: .45, cue: 'transitPass' }] },
+    { who: 'Odessa', line: 'Look at the arrival column. The clerk has left it blank. I would like to know who was meant to fill it in.', events: [{ at: .18, cue: 'servoShift' }] },
+  ], true));
+
 // An optional scene is visible only at a suitable local conversational entry.
 // Sort detailed/late beats before older ones; caller displays one at a time
 // so an existing merchant or story menu never turns into a new campaign UI.
@@ -168,6 +177,17 @@ function viewAt(api,npc) {
   const p=[me.x+7,me.y+4,me.z+8], t=[me.x+4,me.y+4.4,me.z+10], look=[speaker.x,speaker.y+1.1,speaker.z];
   return {from:p,to:t,look,seconds:4,fov:52};
 }
+function arrivalShots(api, camera) {
+  const me = api.playerPos?.(), speaker = api.npcPos?.('odessa');
+  if (!camera || !me || !speaker) return undefined;
+  const dx = me.x - speaker.x, dz = me.z - speaker.z, span = Math.hypot(dx, dz);
+  if (span < .5 || !Number.isFinite(span)) return undefined;
+  const x = dx / span, z = dz / span;
+  const frame = (distance, height, side) => [speaker.x + x * distance - z * side, speaker.y + height, speaker.z + z * distance + x * side];
+  const close = { from: frame(2.5, 1.68, .38), to: frame(2.25, 1.62, .3),
+    look: [speaker.x, speaker.y + 1.54, speaker.z], fov: 40, seconds: 2.6 };
+  return [{ at: 0, camera }, { at: 2.55, camera: close }];
+}
 // Global Veyra jobs are suspended when another local planet owns the zone.
 // Do not use their hot flag to exclude a local planet's public completed scene.
 const safe = state => state?.mode==='foot' && !state.prologueActive && !(state.heat>0) && state.player?.alive!==false &&
@@ -183,8 +203,14 @@ export function missionCueOption(npc,state) {
     queueMicrotask(()=>{
       if (!safe(state) || !availableMissionCues(npc,state).some(q=>q.id===cue.id) || cinema.seen(cue.id)) return;
       const camera=cue.scenic?viewAt(api,npc):undefined;
-      const beats=cue.lines.map((line,i)=>({...line,...(i===0&&camera?{camera}:{}),action:i+1===cue.lines.length?'Return to gameplay':'Continue'}));
-      cinema.register({id:cue.id,zone:cue.zone,title:cue.title,intro:'An earned story moment',beats});
+      const shots=cue.id===ARRIVALS_SCENE?arrivalShots(api,camera):undefined;
+      const beats=cue.lines.map((line,i)=>({
+        ...line,
+        ...(i===0&&camera?(shots?{shots}:{camera}):{}),
+        ...(i===1&&shots?{camera:shots[1].camera}:{}),
+        action:i+1===cue.lines.length?'Return to gameplay':'Continue',
+      }));
+      cinema.register({id:cue.id,zone:cue.zone,title:cue.title,intro:cue.id===ARRIVALS_SCENE?'The Convergence':'An earned story moment',beats});
       cinema.play(cue.id);
     });
   }}];

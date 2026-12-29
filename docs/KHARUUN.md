@@ -9,7 +9,7 @@ This document is the planetary design for all six regions and the five-act campa
 
 ## The six regions (provisional names)
 
-1. **Ashwater** — frontier settlement and spaceport, built on the edge of a dry basin around a cistern that has not filled in two years. The player's point of arrival and the hub for the other five.
+1. **Ashwater** — frontier settlement and spaceport, built on the edge of a dry basin around a cistern that has not filled in two years. The player's point of arrival and the hub for the other five. Warden Hadda's standing point is on the open southwest side of the cistern (shared `SITES.warden`); the local campaign markers and Convergence contact use the same approachable location.
 2. **Glass Expanse** — open desert given over to the wrecks of old orbital drops; glassed sand where something burned hot enough to turn it to panes. Salvage over survival.
 3. **Redscar Canyon** — a network of wind-cut canyon trails, red stone, flash-flood washes; outlaw camps in the overhangs where patrols don't fly.
 4. **Verdant Wells** — the planet's water, in a handful of spring-fed terraces; farming communities who trade water rights the way Veyra trades credits, and who everyone else on Kharuun depends on.

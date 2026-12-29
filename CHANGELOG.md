@@ -12,6 +12,12 @@
 - The Dark Lamp: a story about who pays for the lights, with three endings. Two side stories, a timed lamp round, a daily blend, a ferry, five hidden finds, three shops and a residence.
 - Threadneedle Light: a third station above Habes with a survey and a timed nine-gate flight.
 
+## Unreleased: Sevenbridge, a canal city on Chandra
+- Take the Common Avenue south from Votive, or land on the station pad: four banks, seven bridges, tiled streets, a tram hall, a theatre, a tileworks, a lantern market, gardens, and a glowing wood in the hills.
+- The Borrowed Chair: a ward tied over its kilns lends you the ninth vote. Bargain with four pairs of councillors out of a finite purse and carry one of three motions.
+- Four undelivered letters, a mystery on the hill, the timed Seven Bridge Walk, a nightly turn in the prompter's box, four hidden finds, four shops, a canal flat and a civic tram.
+- Kite Harbour: a third station above Chandra with a survey and a regatta against three skippers whose boats really fly the course.
+
 ## Unreleased: Habes orbital palette
 - Habes from orbit is a champagne-gold and opalescent jade world with a golden halo and petrol night side, replacing the purple planet; surface geography, collision, missions and saves are unchanged.
 

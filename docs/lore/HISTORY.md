@@ -1,5 +1,7 @@
 # History
 
+This Founding Reckoning remains the continuity anchor for the [galactic chronology contract](../GALACTIC_EXPANSIONS.md#campaigns-characters-and-chronology). Proposed later campaigns and geographic scope use relative dates and do not change existing canon.
+
 Seven eras and seventeen events. Labels and rules: `CANON.md`. Everything here is **[proposed]** unless marked otherwise; the four anchors it is built on are **[canon]** and are listed first.
 
 ## The anchors

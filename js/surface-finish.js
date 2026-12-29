@@ -19,7 +19,7 @@ const architecture=new Set(['architecture','metro-district','metropolis','metrop
 const shipFamily=new Set(['orbital','fleet-exterior','civilian-freighter','civilian-orbital']);
 export function finishProfile(info) {
   if(info?.format!=='glb')return null;
-  const [_,folder]=String(info.path).split('/'),{family,id}=info;
+  const [_,folder]=String(info.path).split('/'),{family}=info,id=info.variantOf||info.id;
   if(folder==='characters'||family==='cast'||family==='independent-crew'||family==='external-validation'||family==='flagship')return null;
   if(stationIds.has(id)||id==='metro-transit-platform')return 'station';
   if(id==='metro-civic-colonnade')return 'civic';

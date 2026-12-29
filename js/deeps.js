@@ -51,7 +51,7 @@ function builder() {
       for (const [side, x] of [['w', x0 - .5], ['e', x1 + .5]]) run(z0, z1, doors[side], (a, b) => B.solid(x, (a + b) / 2, 1, b - a, 0, H, c));
     },
     done() {
-      const hull = K.build({ split: 2.5 }); group.add(hull); group.userData.detail = hull.userData.detail; group.userData.far = [...(hull.userData.detail ? [hull.userData.detail] : []), ...signs];
+      const hull = K.build({ split: 2.5, pack: true }); group.add(hull); group.userData.detail = hull.userData.detail; group.userData.far = [...(hull.userData.detail ? [hull.userData.detail] : []), ...signs];
       group.traverse(m => { if (m.isMesh && m.material.map) m.castShadow = false; });
       return { id: DEEPS.id, name: DEEPS.name, blurb: DEEPS.blurb, zone: 'city', under: true, home: 'silt', x: X, y: Y, z: Z, pos: V3(X, Y, Z), seed: 1291, folk: DEEPS.folk, group, boxes, pads: [], nodes, npcs, spots, lamps, parked: [] };
     },

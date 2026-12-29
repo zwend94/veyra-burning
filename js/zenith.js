@@ -104,7 +104,7 @@ export function buildZenith() {
   // The hub remains a structural/traffic model, not a path into its solid collision box.
   commercialGeometry(box,glow);hubGeometry(box,glow,b=>boxes.push(b));
   zenithArchitecture(k,HUB_DISTRICTS);pavilionGeometry(k,box,glow);boxes.push(...ZENITH_FURNISHING_BOXES);
-  const fore=k.build({mat:mats.hull,cast:false,receive:false}), aft=new THREE.Group();
+  const fore=k.build({mat:mats.hull,cast:false,receive:false,pack:true}), aft=new THREE.Group();
   const paneMat=new THREE.MeshBasicMaterial({color:CYAN,transparent:true,opacity:.09,depthWrite:false,side:THREE.DoubleSide});
   for(const x of [-46,46]) {const pane=new THREE.Mesh(new THREE.PlaneGeometry(86,9),paneMat);pane.rotation.y=Math.PI/2;pane.position.set(x,17.5,-44);fore.add(pane);}
   const pos=[],idx=[];for(const x of [-44,44]){const i=pos.length/3;pos.push(x,62,-85,x,62,13,x,68,13,x,68,-85);idx.push(i,i+1,i+2,i,i+2,i+3);}

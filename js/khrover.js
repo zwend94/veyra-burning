@@ -1,7 +1,8 @@
 // The Dustrunner: a six-wheeled frontier runabout. Pure content (geometry and numbers), like ships.js — no engine imports.
-import { THREE, V3, Kit, mats } from './core.js';
+import { G, THREE, V3, Kit, mats } from './core.js';
 import { registerGround } from './ground.js';
 import { height, axisDist, EDGE } from './khland.js';
+import { authorLocalRoverShell, legacyRoverVariant } from './vehicle-ground-fidelity.js';
 
 export const ROVER = {
   name: 'Dustrunner', r: 3.1, half: [1.55, 2.75], rest: .74, cam: 7.2, seatY: 1.28,
@@ -12,27 +13,9 @@ export const ROVER_HOME = { pos: [16, 0, -26], yaw: -1.6 }; // clear of the exis
 export const WHEEL_R = .56; const WHEEL_W = .34;
 
 // -> { group, wheels:[6 meshes], chassis }. Wheels are separate meshes so they can spin and steer.
-export function buildRover(color = 0xb08a5a) {
-  const g = new THREE.Group(), K = new Kit(), dark = 0x2a241e, iron = 0x6a6058, glass = 0x3a4248;
-  // chassis tub, tapered nose, flat deck
-  K.wedge(0, .62, .15, 1.9, .62, 3.9, .62, .82, color, { dy: .1 });
-  K.box(0, .95, -1.05, 1.7, .26, 1.5, 0x8a7558, { flat: true });            // deck
-  K.taper(0, .46, 1.75, 1.3, .5, .9, .55, .55, color, { flat: true });       // nose taper
-  K.box(0, .62, -1.95, 1.86, .9, .18, 0x8a7558, { flat: true });            // tailgate
-  for (const s of [-1, 1]) { K.box(s * .97, .78, 0, .14, .5, 3.6, iron, { flat: true }); }   // sills
-  // roll cage
-  for (const s of [-1, 1]) { K.cyl(s * .8, 1.55, -.1, .06, .06, 1.7, iron, { seg: 6 }); K.box(s * .8, 1.1, -.9, .1, 2.1, .1, iron); K.box(s * .8, 1.1, .75, .1, 1.9, .1, iron); }
-  K.box(0, 1.95, -.1, 1.65, .12, 1.65, iron); K.box(0, 1.1, -.9, 1.65, .12, .1, iron);
-  // windscreen and seats
-  K.wedge(0, 1.25, .95, 1.5, .62, .06, 1, .55, glass, { flat: true, dy: -.05 });
-  for (const s of [-1, 1]) { K.box(s * .4, .96, .1, .4, .24, .9, 0x4a3a2c, { flat: true }); K.box(s * .4, 1.2, -.3, .4, .3, .16, 0x4a3a2c, { flat: true }); }
-  // headlamps, roof rack, water drums, aerial
-  for (const s of [-1, 1]) K.cyl(s * .55, .55, 2.05, .13, .13, .1, 0xffe6a0, { rx: Math.PI / 2, glow: 2.4, seg: 8 });
-  for (let i = 0; i < 3; i++) K.box(-.5 + i * .5, 1.1, -1.05, .42, .3, 1.3, [0xc48a4a, 0x9a8a68, 0xb59a78][i], { flat: true });
-  K.cyl(.75, 1.35, -1.55, .22, .24, .55, 0x8a6a4c, { seg: 10 }); K.cyl(.75, 1.35, -.65, .22, .24, .55, 0x8a6a4c, { seg: 10 });
-  K.cyl(-.95, 2.6, -.9, .015, .02, 1.5, dark, { seg: 4 }); K.box(-.95, 3.35, -.9, .16, .16, .02, 0xd94a3a);
-  for (const s of [-1, 1]) K.wedge(s * .62, .5, -2.05, .5, .55, .5, .4, .5, color, { ry: Math.PI });   // rear flares
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.box(sx * 1.05, .3, sz * 1.5, .32, .32, .5, iron, { flat: true }); // mid-axle housings
+export function buildRover(color = 0xb08a5a, variant=legacyRoverVariant(color), q=G.quality) {
+  const g = new THREE.Group(), K = new Kit();
+  authorLocalRoverShell(K,variant,color,q);
 
   const chassis = K.build({ mat: mats.hull }); g.add(chassis);
 

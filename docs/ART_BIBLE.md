@@ -1,5 +1,7 @@
 # Veyra Burning: art bible
 
+The [independent expansion programme](GALACTIC_EXPANSIONS.md) follows the original visual language established here. Catalogue influences guide thematic design. New worlds and approved asset sources require original silhouettes, materials, signage and local culture with [documented provenance](GALACTIC_EXTERNAL_RESOURCES.md#asset-provenance-and-conversion).
+
 **Status: direction approved by the owner, 24 December 2026.**
 
 What the game should look like and why. How a change is judged and the rules already enforced are in `VISUAL_STANDARDS.md`; the order of the work and the prototype milestones are in `ROADMAP.md`, Phase 6; data shapes and originality rules are in `CONTRACT.md`.
@@ -313,10 +315,11 @@ Keep the existing compact mobile peripheral HUD, collapsible objectives and seco
 | Sun shadow (code) | 1024 | 1024 | 2048 |
 | City detail (code) | None, radius 8 | Light, radius 10 | Full, radius 12 |
 | Materials (new) | Families by vertex data only | Plus normal or grime detail | Plus puddle mask, glass rooms |
+| Authored asset geometry where registered | Original base model | Near-field medium relief geometry | Near-field high relief, finer modeled construction and smoothing |
 | Lights (new) | Emissive and baked pools | Plus sprites and cones | Plus contact shading, shafts |
 | Effects (new) | Half particles, no distortion | Full particles | Plus distortion, heat shimmer |
 
-**Parity rule:** every tier keeps the same composition, palette and gameplay information. A higher tier adds finish, never an object the player needs.
+**Parity rule:** every tier keeps the same composition, palette and gameplay information. A higher tier adds finish and actual authored model fidelity where variants are registered, never an object the player needs. Model envelope, orientation, placement ID, collision and named animation clips remain identical; detail is streamed only at close range and removed on downgrade or departure.
 
 ## 15. Prohibited
 
