@@ -12,11 +12,11 @@ export const SPACECRAFT_DEMONSTRATIONS = Object.freeze({
   patrol: { hull: 'lancet', fittingScale: 0.1 },
 });
 
-export async function acquireSpacecraftDemonstration(id, { build = buildShip, acquire = acquireSpacecraftAssembly } = {}) {
+export async function acquireSpacecraftDemonstration(id, { build = buildShip, acquire = acquireSpacecraftAssembly, acquireAsset } = {}) {
   const definition = SPACECRAFT_DEMONSTRATIONS[id];
   if (!definition) throw new Error(`Unknown spacecraft demonstration: ${id}`);
   const hull = build(definition.hull);
-  const fittings = await acquire(id);
+  const fittings = await acquire(id, { acquire: acquireAsset });
   try {
     fittings.group.scale.setScalar(definition.fittingScale);
     hull.add(fittings.group);
