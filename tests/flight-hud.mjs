@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { flightMarkerPosition as project, scenicRegions, surfaceFlightAltitude } from '../js/flight-hud.js';
 import fs from 'node:fs';
-import { layoutHudMarkers, targetHudPosition } from '../js/hud-markers.js';
+import { layoutHudMarkers, hudMarkersInPaintOrder, targetHudPosition } from '../js/hud-markers.js';
 const lanes = [
   {left:10, top:146, width:300, height:156}, // small portrait, More expanded
   {left:10, top:146, width:373, height:490},
@@ -82,3 +82,28 @@ for(const [width,height,touch,mobileFlight] of [[1280,800,false,false],[370,408,
 const spaced=Array.from({length:8},(_,i)=>make('Destination '+i,undefined,65+i*145,240,{kind:'place',dist:10+i*100})).reverse();
 assert.deepEqual(layoutHudMarkers(spaced,{width:1300,height:750}).map(x=>x.label),['Destination 0','Destination 1','Destination 2','Destination 3']);
 console.log('ok    4 secondary destinations prioritized by relevance/proximity, critical icons/locked target retained, non-overlapping shared label bounds');
+
+// Same projected center: retain the ranked labels and all marker identities,
+// but draw in the inverse order so a low-priority icon cannot cover a main
+// mission. Even a closer side marker must reserve below the purple story.
+const overlapMarkers=[
+  make('Nearby side','objective',300,180,{kind:'job',dist:10}),
+  make('Purple active','objective',300,180,{kind:'story',dist:300}),
+  make('Destination','waypoint',300,180,{kind:'way'}),
+  make('Locked','target',300,180,{kind:'enemy'}),
+  make('Scenic',undefined,300,180,{kind:'place'}),
+  make('',undefined,300,180,{kind:'enemy'}),
+];
+for(const opts of [{width:960,height:540},{width:390,height:844,touch:true},{width:448,height:322,touch:true,mobileFlight:true}]){
+  const source=JSON.stringify(overlapMarkers);
+  const ranked=layoutHudMarkers(overlapMarkers,opts), painted=hudMarkersInPaintOrder(overlapMarkers,opts);
+  assert.deepEqual(painted,ranked.slice().reverse(),'paint order changes neither reserved label rectangles nor icon destinations');
+  const n=painted.map(x=>x.label);
+  assert.ok(n.includes('Purple active')&&n.includes('Nearby side')&&n.includes('Destination')&&n.includes('Locked'),'all critical marker identities survive');
+  assert.ok(n.indexOf('Nearby side')<n.indexOf('Purple active')&&n.indexOf('Destination')<n.indexOf('Purple active'),'active story paints above nearer side and destination');
+  assert.equal(n.at(-1),'Locked','locked target remains highest in paint and label precedence');
+  const rects=painted.filter(x=>x.labelVisible).map(x=>x.rect);
+  for(let i=0;i<rects.length;i++) for(let j=0;j<i;j++) assert.ok(!hit(rects[i],rects[j]),'paint reversal preserves nonoverlapping label layout');
+  assert.equal(JSON.stringify(overlapMarkers),source,'source markers remain untouched');
+}
+console.log('ok    coincident active story paints on top of lower-priority symbols without losing locked target or label layout');

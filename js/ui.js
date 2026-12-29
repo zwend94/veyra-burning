@@ -13,7 +13,7 @@ import { createImmersionPresentation } from './immersion-presentation.js';
 import { mapScreen } from './mapui.js';
 import { coachDismiss } from './coach.js';
 import { flightMarkerPosition } from './flight-hud.js';
-import { layoutHudMarkers, targetHudPosition } from './hud-markers.js';
+import { hudMarkersInPaintOrder, targetHudPosition } from './hud-markers.js';
 import { notificationLane, notificationDuration } from './notifications.js';
 import { AIM_KEYS, aimKey, aimKeyLabel, setAimKey } from './input.js';
 import { bladeAvailable, hushAvailable, memoryKit } from './prologue-state.js';
@@ -409,7 +409,7 @@ function hud(s) {
     const p=lane?flightMarkerPosition(m,lane):null;
     return {...m,x:p?p.x:clamp(m.x,28,W-28),y:p?p.y:clamp(m.y,28,Ht-28),off:p?p.off:!m.on,angle:p?p.angle:m.angle||0};
   });
-  const ms=layoutHudMarkers(projected,{width:bounds.width,height:bounds.height,touch,mobileFlight,target:tpos?.rect});
+  const ms=hudMarkersInPaintOrder(projected,{width:bounds.width,height:bounds.height,touch,mobileFlight,target:tpos?.rect});
   for(let i=0;i<ms.length;i++){
     const m=ms[i],e=marker(i);show(e,true);
     if(e._k!==m.kind){e._k=m.kind;e.className='mk k-'+m.kind;e._c=null;e._s&&delete e._s.transform;}

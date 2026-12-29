@@ -71,6 +71,10 @@ Source change in `js/orbital-activities.js`, `js/orbital-ledger.js`, `js/saves.j
 
 #387 adds a compact local objective selector using the existing chart visibility filter, objective card and waypoint callback. No extra destinations, route authority, remote/hidden disclosure, mission or save mutation. Exact original runtime/test source `3c6ee1ec`: native `tests/mapdata.mjs` 85/85 including active/side choices, layer and focus handoff, filtered stale-button refusal, unchanged counters/search, phone-sized sheet, and exact local waypoint callback. Destination search, syntax and whitespace also pass. Native DOM-stub evidence only; local Chromium executable unavailable, ordinary pointer/keyboard browser and physical-device acceptance not claimed. PT003 external side-objective hotkey and wider chart-discovery work remain open.
 
+## PT009 active purple marker occlusion — reproduced and candidate
+
+Exact main `1594220f` hosted [52639142455](https://github.com/zwend94/veyra-burning/actions/runs/52639142455), [raw evidence](https://github.com/zwend94/veyra-burning/actions/runs/52639142455/artifacts/18193314078): actual UI HUD rendered two coincident symbols in desktop and phone-sized fixtures. The lower-priority cyan side, white waypoint, scenic and red ordinary threat marker painted above the purple story marker in all eight cases; identity remained, no page errors. New source separates layout reservation priority and DOM paint order: story wins equal objective priority; locked target remains strongest, lower-priority markers paint first, all label reservations and projected positions retained. Native flight-hud, marker identity, syntax and whitespace checks pass; exact rendered candidate replay pending. Bounded projected marker fixture, not ordinary camera/navigation or physical-device proof.
+
 ## Base-game completion audit: local baseline rerun — 2026-12-29
 
 Local Chromium (software rendering) on main `eacdb93` plus one test-only commit; local runs, not hosted CI, not physical-device evidence.
