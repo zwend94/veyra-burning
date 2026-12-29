@@ -356,9 +356,60 @@ console.log('Actual charter callbacks, local reward, companion, residence, merch
 const {operationStage}=await import('../js/orbital-ledger.js');
 G.zone=EORBIT;G.mode='foot';G.player.pos.set(0,0,0);G.api.removeEnts=noop;G.api.dockedAt=()=>G.docked;G.api.spawnShips=()=>{throw Error('Science contract unexpectedly spawned combat');};
 for(const pl of G.places.filter(q=>q.zone===EORBIT)){const q=pl.spots.spawn;assert.equal(groundAt(q.x,q.y+.5,q.z),q.y);assert.equal(solid(q.x,q.y+1,q.z,.32,.75).length,0);}
-orb.load();orb.refresh();const office=G.handles.find(h=>h.label.includes('dispatch'));assert.ok(office);G.docked='open-water-station';G.player.pos.copy(office.pos);office.f();assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),1);
+orb.load();orb.refresh();
+const observatory=G.places.find(q=>q.id==='open-water-station'&&q.zone===EORBIT),pad=observatory.pads[0],center=observatory.cap.pos;
+assert.deepEqual(observatory.pads.map(q=>[q.x-center.x,q.z-center.z]),[[0,40],[-24,35],[24,35]]);
+const officeHandle=()=>G.handles.find(h=>h.label.includes('dispatch')||h.label==='Turn in the manifest');
+let office=officeHandle();assert.ok(office);
+const positionCheck=()=>{
+ assert.deepEqual([office.pos.x-center.x,office.pos.y,office.pos.z-center.z],[-10,observatory.y,25]);
+ assert.equal(G.handles.filter(h=>h.pos.equals(office.pos)).length,1,'one relocated dispatch');
+ assert.ok(!G.handles.some(h=>h.pos.x===center.x-6&&h.pos.z===center.z-59),'no stale old dispatch');
+};
+positionCheck();
+// This native walker uses the same first side exit formula and parked
+// Kestrel footprint as leave(). Nominal 5m/s simulation, not browser timing.
+const D=VEH.kestrel,R=D.r*.5+1.4;
+const exit=V3(pad.x-R,groundAt(pad.x-R,pad.y+D.rest+1,pad.z)+.05,pad.z);
+assert.ok(Math.abs(exit.y-pad.y)<.1);assert.equal(solid(exit.x,exit.y+1.3,exit.z,.4,.8).filter(q=>!q.foot).length,0);
+const half=D.half??[D.r*.27,D.r*.7],parked={x0:pad.x-half[0],x1:pad.x+half[0],y0:pad.y,y1:pad.y+D.rest+.5,z0:pad.z-half[1],z1:pad.z+half[1]};
+const removeParked=addProvider(EORBIT,(x,z,r,out)=>{if(parked.x1>x-r&&parked.x0<x+r&&parked.z1>z-r&&parked.z0<z+r)out.push(parked);});
+function stationWalk(start,points,radius=0){
+ const body={p:start.clone(),v:V3(),w:.35,h:1.72,ground:true};let distance=0,time=0;
+ for(let k=0;k<points.length;k++){
+  const [x,z]=points[k],target=V3(center.x+x,observatory.y,center.z+z),r=k===points.length-1?radius:0;
+  for(let i=0;i<5000;i++){
+   const dx=target.x-body.p.x,dz=target.z-body.p.z,rem=Math.hypot(dx,dz);if(rem<Math.max(.15,r))break;
+   const dt=Math.min(.05,rem/5),prior=body.p.clone();body.v.set(dx/rem*5,-.2,dz/rem*5);moveBody(body,dt);
+   time+=dt;distance+=Math.hypot(body.p.x-prior.x,body.p.z-prior.z);
+   assert.ok(Math.abs(body.p.y-observatory.y)<.6&&i<4999,'clear grounded observatory route');
+  }
+ }
+ return{body,distance,time};
+}
+// Existing dispatch console retains original non-solid semantics; the
+// full visual footprint fits a clear patch of native flooring.
+let sampleCount=0;
+for(let x=-11.05;x<=-8.95+.001;x+=.25)for(let z=22.4;z<=23+.001;z+=.2){
+ sampleCount++;assert.equal(groundAt(center.x+x,observatory.y+1,center.z+z),observatory.y);
+ assert.ok(!solid(center.x+x,observatory.y+.7,center.z+z,.25,.69).some(b=>b.y1>observatory.y+.03),'dispatch console does not intersect existing solid geometry');
+}
+assert.equal(sampleCount,36);
+const approach=stationWalk(exit,[[-10,25]],3);assert.ok(approach.distance<=13.1&&approach.time<=2.62);
+const exitPoint=[exit.x-center.x,exit.z-center.z],returnRoute=stationWalk(approach.body.p,[exitPoint]);assert.ok(returnRoute.distance<=13.1&&returnRoute.time<=2.62);
+G.docked='open-water-station';G.player.pos.copy(approach.body.p).y+=1.1;
+const dispatchSaved=saved;office.f();assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),1);assert.equal(saved,dispatchSaved+1);
+const dispatchReload=()=>upgrade(JSON.parse(JSON.stringify({v:2,story:1,ship:'kestrel',last:'open-water-station',lastZone:EORBIT,flags:G.flags})),VEH).flags;
+G.flags=dispatchReload();assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),1);
+orb.unload();assert.equal(G.handles.length,0);orb.load();orb.refresh();office=officeHandle();positionCheck();
+const supply=G.handles.find(h=>h.label==='Browse Open Water Observatory Supply');
+assert.deepEqual([supply.pos.x-center.x,supply.pos.z-center.z],[8,-59]);
+const rearRoute=stationWalk(exit,[[0,-3],[0,-46],[0,-59],[8,-59]],3);assert.ok(rearRoute.distance<105);
+G.player.pos.copy(rearRoute.body.p).y+=1.1;supply.f();assert.equal(shop,'open-water-station-supply');
+assert.ok(G.handles.some(h=>h.label==='Browse Chart Assembly Supply'));
+console.log('Open Water native dispatch walker',JSON.stringify({outgoing:[approach.distance,approach.time],return:[returnRoute.distance,returnRoute.time],rearSupply:rearRoute.distance,footprint:sampleCount}));
 const sec=orb.chart().places.find(x=>x.id==='ocean-drift');G.mode='fly';G.veh={D:{space:true},zone:EORBIT,pos:sec.p.clone(),vel:V3()};G.player.pos.copy(sec.p);orb.update(.1,G.player.pos);assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),2);const recover=G.handles.find(h=>h.label==='Recover the manifest');assert.ok(recover);G.veh.vel.x=50;recover.f();assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),2);G.veh.vel.x=0;recover.f();assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),3);
-G.mode='foot';G.player.pos.copy(office.pos);const before=G.credits;office.f();office.f();assert.equal(G.credits,before+540);assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),4);orb.unload();assert.equal(G.handles.length,0);
+G.mode='foot';G.player.pos.copy(approach.body.p).y+=1.1;const before=G.credits;office.f();office.f();assert.equal(G.credits,before+540);assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),4);G.flags=dispatchReload();assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),4);office.f();assert.equal(G.credits,before+540);removeParked();orb.unload();assert.equal(G.handles.length,0);
 // The actual catalog model IDs all decode in bounded local acquisition windows.
 const {readFile}=await import('node:fs/promises');const {createAssetLibrary}=await import('../js/asset-library.js');const {props}=await import('../js/elyndra.js');const base=new URL('../',import.meta.url);const lib=createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async u=>{const file=await readFile(new URL(u.pathname.slice(1),base));return{ok:true,json:async()=>JSON.parse(file.toString()),arrayBuffer:async()=>file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength)};}});
 const {COASTAL_PROPS,CINDER_PROPS}=await import('../js/elyndra.js'),{ARCHIPELAGO_PROPS}=await import('../js/elyndra-archipelago-scene.js');for(const q of [...props,...COASTAL_PROPS,...CINDER_PROPS,...ARCHIPELAGO_PROPS]){const lease=await lib.get(q.id);assert.ok(lease.triangles<10000);lease.release();assert.equal(lib.usage().bytes,0);}
