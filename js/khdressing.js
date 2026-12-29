@@ -50,19 +50,20 @@ export const WILD_PLACES = Object.freeze([
   p('kharuun-scrub', 65, -25.5, 0, { solid: false, range: 130 }),
   p('kharuun-scrub', 120, -70, 0, { solid: false, range: 130 }),
 ]);
-// Near-range decorative working equipment at the new settlements, away from
-// pads, circulation and the authored shelter collision. Existing leases own lifetime.
+// Near-range working equipment at the frontier settlements. The existing
+// named sorting, wash and account props live beside their real public
+// register/notice/verifier, with surveyed low collision away from circulation.
 export const FRONTIER_PLACES = Object.freeze([
   p('cargo-crate', 412, -375, 1, {range:140}),
   p('glass-outcrop', 490, -390, 0, {range:180}),
-  p('glass-expanse-salvage', 498, -390, 1, {solid:false,range:130}),
+  p('glass-expanse-salvage', 482, -373, 1, {boxes:[[-2.4,0,-1.8,2.4,1.25,1.8]],range:45}),
   p('pump-skid', 1158, -142, 0, {range:150}),
-  p('redscar-wash-gauge', 1165, -142, 2, {solid:false,range:130}),
+  p('redscar-wash-gauge', 1163, -212, 3, {boxes:[[-.9,0,-.75,.9,1.68,.6]],range:45}),
   p('kharuun-field-surveyor', 1092, -148, 1, {solid:false,clip:'Consult',range:90}),
   p('kharuun-scrub', 1080, -196, 0, {solid:false,range:130}),
   p('cargo-crate', 507,410, 2, {range:140}),
   p('pump-skid', 582,405, 1, {range:150}),
-  p('irongrave-verifier-desk', 590,405, 2, {solid:false,range:130})
+  p('irongrave-verifier-desk', 557,386, 3, {boxes:[[-.74,0,-.44,.74,1.57,.44]],range:45})
 ]);
 // Native green civic interiors use the already approved original project
 // furniture and observation fixtures through the same near lease manager.
