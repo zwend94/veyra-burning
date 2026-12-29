@@ -1,3 +1,4 @@
+import { GRAPHICS_LABELS } from './graphics-quality.js';
 // DOM interface: HUD, panels, menus and map. Conventions the engine relies on:
 //  heading = view yaw in radians, forward = (-sin h, -cos h), north is -Z
 //  marker.angle = screen-space radians (atan2(dy,dx)); damage(dir): 0 = ahead, positive = right
@@ -720,7 +721,7 @@ function settings(arg) {
   readabilityToggle('Reduce UI motion','reduceUiMotion','Shows dialogue text immediately and cuts decorative HUD animation and full-screen damage flashes. Directional alerts and gameplay timing remain.');
   const q = $('div', 'row', body); $('span', '', q, 'Quality');
   const grp = $('div', 'segs', q);
-  const qs = ['Low', 'Medium', 'High'].map((n, i) => button(grp, n, 'btn seg', () => { set('quality', i); paintQ(); }));
+  const qs = GRAPHICS_LABELS.map((n, i) => button(grp, n, 'btn seg', () => { set('quality', i); paintQ(); }));
   const paintQ = () => qs.forEach((b, i) => b.setAttribute('aria-pressed', G.quality === i));
   paintQ();
   if (io) {

@@ -35,7 +35,7 @@ assert.deepEqual(encounter.mounted.group.children.map(o=>o.userData.placementId)
 // the canonical entries in the registry. Both dialogue actors stay present
 // at every tier, while optional freighter detail shares the original cap.
 const tierStats=[];
-for(const q of [0,1,2,0]){
+for(const q of [0,1,2,3,0]){
  quality=q;encounter.update(.033,eye);assert.equal(await encounter.mounted.ready,3);encounter.update(.033,eye);
  const mounted=encounter.mounted.group.children;assert.equal(mounted.length,3);assert.ok(mounted.every(o=>o.visible));
  assert.deepEqual(handles.map(h=>h.zone),['space','space'],'both named interactions remain available');
@@ -45,8 +45,8 @@ for(const q of [0,1,2,0]){
  assert.ok(draws<=13&&triangles<7500&&bytes<224*1024,'original simultaneous Cinder cap q'+q+' '+JSON.stringify({draws,triangles,bytes}));
  tierStats.push({draws,triangles,bytes});
 }
-assert.ok(tierStats[0].triangles<tierStats[1].triangles&&tierStats[1].triangles<tierStats[2].triangles);assert.deepEqual(tierStats[0],tierStats[3]);
-console.log('Cinder simultaneous native quality tiers',JSON.stringify({low:tierStats[0],medium:tierStats[1],high:tierStats[2]}));
+assert.ok(tierStats[0].triangles<tierStats[1].triangles&&tierStats[1].triangles<tierStats[2].triangles);assert.deepEqual(tierStats[0],tierStats[4]);assert.deepEqual(tierStats[2],tierStats[3],'Ultra retains all three approved native profiles');
+console.log('Cinder simultaneous native quality tiers',JSON.stringify({low:tierStats[0],medium:tierStats[1],high:tierStats[2],ultra:tierStats[3]}));
 for(const [i,h] of handles.entries()){
  h.f();assert.equal(lastChoice.name,CINDER_CREW[i].name);assert.equal(lastChoice.opts.length,3);
  lastChoice.opts[0].f();assert.equal(lastChoice.text,CINDER_CREW[i].topics[0][1]);assert.deepEqual(lastChoice.opts.at(-1),{t:'Leave'});

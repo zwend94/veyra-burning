@@ -14,18 +14,18 @@
       VB.G.quality = 1;
       VB.remake();
       const before = counts.slice();
-      for (const quality of [2, 0]) {
+      for (const quality of [2, 3, 0]) {
         VB.G.quality = quality;
         VB.remake();
       }
-      return counts.every((n, i) => n - before[i] === 2);
+      return counts.every((n, i) => n - before[i] === 3);
     } finally {
       passes.forEach((pass, i) => { pass.dispose = original[i]; });
     }
   });
   if (!released) bad++;
   console.log((released ? 'ok    ' : 'FAIL  ') + 'quality switches release the old bloom targets and output material');
-  for (const q of [0, 1, 2]) {
+  for (const q of [0, 1, 2, 3]) {
     const r = await p.evaluate(async q => { const { G, renderer } = VB, o = []; G.mode === 'fly' && (G.mode = 'foot'); VB.spawnAt('halden'); G.quality = q; VB.env.force = 1; VB.remake(); for (const fly of [0, 1]) { if (fly) VB.enter(G.vehicles.find(v => v.owned)); for (let i = 0; i < 30; i++) VB.step(1 / 30); const t = performance.now(); VB.draw(); const c = document.createElement('canvas'); c.width = 64; c.height = 36; const x = c.getContext('2d'); x.drawImage(renderer.domElement, 0, 0, 64, 36); const d = x.getImageData(0, 0, 64, 36).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; o.push([+(s / 64 / 36 / 765).toFixed(3), Math.round(performance.now() - t)]); } return o; }, q);
     const ok = r.every(k => k[0] > .05 && k[0] < .9); if (!ok) bad++; console.log(`${ok ? 'ok    ' : 'FAIL  '}quality ${q}: brightness, software-rendered ms ${JSON.stringify(r)}`);
   }
