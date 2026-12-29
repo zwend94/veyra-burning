@@ -137,21 +137,28 @@ function bar(parent, name, kind) {
 }
 // Presentation only: mission state, markers and rewards never depend on this tracker.
 function objectiveTracker(parent, panel, label) {
-  const restore = button(parent, label, 'btn small objective-restore', () => paint(true));
+  const restore = button(parent, label, 'btn small objective-restore', () => choose(true));
   restore.setAttribute('aria-label', label);
   const summary = $('span','objective-summary',restore);
   parent.insertBefore(restore, panel);
-  const close = button(panel, 'Hide', 'btn small objective-hide', () => paint(false));
+  const close = button(panel, 'Hide', 'btn small objective-hide', () => choose(false));
   close.setAttribute('aria-label', 'Collapse ' + label.toLowerCase());
-  let key = '', present = false, timer;
+  // A player's explicit choice is sticky for this HUD's lifetime. Automatic
+  // previews remain a desktop default, not a timer on an explicitly opened card.
+  let key = '', present = false, timer, preference = null;
+  function choose(expanded) { preference = expanded; paint(expanded); }
   function paint(expanded) {
     clearTimeout(timer);
     if (expanded && coarse.matches) parent.dispatchEvent(new CustomEvent('objective-expand', { detail: panel }));
     show(panel, present && expanded); show(restore, present && !expanded);
     restore.setAttribute('aria-expanded', String(present && expanded));
-    if (present && expanded) timer = setTimeout(() => paint(false), 6500);
+    if (present && expanded && preference === null) timer = setTimeout(() => paint(false), 6500);
   }
-  parent.addEventListener('objective-expand', e => { if (e.detail !== panel) paint(false); });
+  parent.addEventListener('objective-expand', e => {
+    // On touch, choosing one expanded card replaces the other, not a second
+    // overlay that could unexpectedly reclaim the same small HUD space.
+    if (e.detail !== panel) choose(false);
+  });
   // Keep interactions on these controls out of the engine's window input handlers.
   for (const el of [panel, restore]) {
     for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'mousemove', 'touchstart', 'touchmove', 'touchend', 'click', 'keydown', 'keyup'])
@@ -159,9 +166,9 @@ function objectiveTracker(parent, panel, label) {
   }
   return value => {
     present = !!value;
-    // Distances and progress counters update every frame; only new instructions reopen the card.
+    // Distances and progress counters update every frame; only new instructions trigger an automatic preview.
     const next = value ? JSON.stringify([value.title, value.text]) : '';
-    if (next !== key) { key = next; txt(summary, value?.text || value?.title || ''); paint(present && !coarse.matches); }
+    if (next !== key) { key = next; txt(summary, value?.text || value?.title || ''); paint(present && (preference ?? !coarse.matches)); }
     else if (!present) paint(false);
   };
 }

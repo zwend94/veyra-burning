@@ -834,3 +834,7 @@ On base `9396d5bd`, the shared Room sheet displays a read-only directory of owne
 ### Concord delivery ledger — active-round review and cancellation
 
 On base `9396d5bd`, native `tests/local-work.mjs` passes through actual authored post handles and player interaction selection: first delivery, review, Continue, Cancel, restart, stale-callback safety, no unfinished payout/goodwill/save mutation and exactly one completed payout/save. Existing five-world work and resale checks pass. Desktop and phone ordinary-input review/continue/cancel are registered for hosted software browser diagnostics; the local desktop launch was blocked by missing `/opt/google/chrome/chrome`, so rendered/input acceptance and physical-device evidence remain pending. `tests/ci-plan.cjs` passes with existing gates unchanged.
+
+## PT002 explicit objective tracker preference
+
+Scoped PR #381 corrects auto-collapse overriding explicit user choices. Existing desktop preview still expires after 6.5 s until an explicit choice; explicit expand/hide sticks for HUD lifetime through new instruction, counter, absence and return. Touch remains single expanded card. Exact native objective-tracker, syntax, flight-hud, hud-markers, readability passed in worker checkpoint `5ab9704`; no changed mission/state/save authority. Chromium executable was unavailable, ordinary browser/physical evidence not claimed. Mandatory gate on the final source required.
