@@ -10,6 +10,7 @@ import { postList } from './liberation.js';
 import { merchants } from './merchants.js';
 import * as C from './commerce.js';
 import { audio } from './audio.js';
+import {initHallShops, updateHallShops} from './shop-accessibility.js';
 
 const NEAR = 85, SEEN = 30;
 // by specialisation: awning colour, then the colours of what is on the shelves
@@ -76,6 +77,7 @@ function site(pl, seed) {
 // open: called with a merchant id when the hero uses a counter
 export function initStorefronts(open) {
   if (built) return; built = true;
+  initHallShops(open);
   const list = merchants().filter(m => m.stall&&!m.spot), sign = signs(list.map(m => m.name));
   list.forEach((m, i) => {
     const pl = G.places.find(p => p.id === m.place); if (!pl) return;
@@ -100,6 +102,7 @@ export function merchantSpot(m) {
 }
 
 export function updateStorefronts(eye, dt) {
+  updateHallShops(eye, dt);
   for (const s of stalls) s.g.visible = s.pl.zone === G.zone && s.pos.distanceTo(eye) < NEAR;
   if ((tick -= dt) > 0 || G.mode !== 'foot') return; tick = .5;
   const p = G.player.pos;
