@@ -1,6 +1,8 @@
 // Loader for the repository's deliberately narrow GLB profile. This is not a
 // general glTF importer. Standard exported GLBs also work in a full loader.
 import * as T from './vendor/three/build/three.module.min.js';
+import { acquireAssetVariant } from './asset-variants.js';
+import './regional-asset-variants.js';
 import { finishProfile, canFinish, applyRigidFinish } from './surface-finish.js';
 
 const CAP=256*1024,MAX_NODES=48,WIDTH={SCALAR:1,VEC3:3,VEC4:4},MATERIALS=3;
@@ -128,6 +130,7 @@ export function decodeLibraryGLB(buffer,profile=null) {
     if(!built){
       built=unlit?new T.MeshBasicMaterial({vertexColors:true}):
         new T.MeshStandardMaterial({vertexColors:true,flatShading:flat,metalness:m.pbrMetallicRoughness.metallicFactor,roughness:m.pbrMetallicRoughness.roughnessFactor});
+      built.name=m.name??'';
       if(!unlit&&canFinish(profile,m))applyRigidFinish(built,profile);
       made.set(key,built);
     }
@@ -237,7 +240,9 @@ export const assetManifest=()=>library.listing();
 
 // Variants use the same bounded, reference-counted model leases as native assets.
 export { registerAssetVariant, assetVariant, assetVariants } from './asset-variants.js';
-export async function acquireVariant(id) {
-  const { acquireAssetVariant } = await import('./asset-variants.js');
-  return acquireAssetVariant(id, acquireAsset);
+export const acquireVariant = id => acquireAssetVariant(id, acquireAsset);
+
+// Placement systems can keep their existing source IDs, transforms and caps.
+export function acquireRegional(variants, acquire = acquireAsset) {
+  return id => Object.hasOwn(variants, id) ? acquireAssetVariant(variants[id], acquire) : acquire(id);
 }

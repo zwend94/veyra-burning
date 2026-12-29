@@ -1,7 +1,8 @@
+import { acquireRegional } from './asset-library.js';
+import { CHANDRA_CIVIC_VARIANTS } from './regional-asset-variants.js';
 // Chandra civic stations: compact, original architectural cladding and
 // public furnishings. Existing tender docking and corridor geometry stay intact.
 import {THREE,Kit} from './core.js';
-import {acquireAsset} from './asset-library.js';
 
 const ivory=0xe6dfc7, teal=0x397f85, bronze=0xad8051, cyan=0x93ece1, dark=0x2f2b46;
 export const RESEARCH='chandra-commonwater-observatory';
@@ -71,7 +72,7 @@ export function civicDressing({group,pos,boxes,research=false}){
 
 // Zone lifetime: release both mounted leases and asynchronously resolving ones;
 // fallback is a stable solid fixture, independent of renderer/network state.
-export function mountCivicModels(parent,fixtures,acquire=acquireAsset){
+export function mountCivicModels(parent,fixtures,acquire=acquireRegional(CHANDRA_CIVIC_VARIANTS)){
   const holder=new THREE.Group();holder.name='chandra-civic-models';parent.add(holder);
   let disposed=false;
   const leases=[],fallbacks=[];

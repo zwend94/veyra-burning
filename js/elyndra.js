@@ -1,3 +1,5 @@
+import { acquireRegional } from './asset-library.js';
+import { ELYNDRA_VARIANTS } from './regional-asset-variants.js';
 import {VILLAGE_ROUTE} from './elyndra-reef-village-data.js';
 import {placeAssets} from './asset-places.js';
 import {createArchipelagoActivity,archipelagoMap} from './elyndra-archipelago-activity.js';
@@ -30,7 +32,6 @@ import {claimGround,groundRecord} from './vehicle-state.js';
 import {removeVehicle,placePlayer} from './player.js';
 import {storeItem,takeStored} from './safehouse.js';
 import {linkNodes,populate} from './crowd.js';
-import {acquireAsset} from './asset-library.js';
 const root=zoneRoot(ELYNDRA),center=V3(...CENTER);
 const paint=orbitalPaint;
 function makeGlobe(){return createLocalGlobe(RADIUS,center,{paint,air:[.4,.78,.91],dusk:[.32,.64,.66],glow:[.5,.9,1.1]});}
@@ -170,7 +171,7 @@ export const COASTAL_PROPS=[
 export const props=[{id:'metro-transit-platform',p:[-10,8,39]},{id:'witness-terminal',p:[-670+18,16,-460-32]},{id:'zenith-retail-counter',p:[670+44,6,-440-36]},{id:'pump-skid',p:[-12,90,-1000+43]},{id:'witness-terminal',p:[-730+72,18,570-26]},{id:'pump-skid',p:[700-7,6,575+43]},{id:'table-set',p:[-6,8,-48],fallback:'crownwater-study-table'},{id:'zenith-hub-observatory-console',p:[89,9.7,57]},{id:'holo-table',p:[107,9.7,69]},{id:'command-console',p:[126,10,99]},{id:'listener-archive',p:[-714,18,695],fallback:'cinder-listener-archive'},{id:'cargo-crate',p:[-688,19.3,761]}];
 // Select the nearest local prop rather than the first region in registration
 // order. One lease maximum, 100m activation / 150m release and small hysteresis.
-export function createElyndraDressing(parent,scene,acquire=acquireAsset){
+export function createElyndraDressing(parent,scene,acquire=acquireRegional(ELYNDRA_VARIANTS)){
  let key=null,lease=null,epoch=0,dead=false;
  const distance=(cam,p)=>Math.hypot(cam.x-p[0],cam.y-p[1],cam.z-p[2]);
  function release(){epoch++;if(key!=null&&props[key].fallback){const f=scene.fallbacks.get(props[key].fallback);if(f)f.visible=true;}key=null;if(lease){lease.scene.removeFromParent();lease.release();lease=null;}}

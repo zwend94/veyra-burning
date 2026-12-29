@@ -1,0 +1,60 @@
+import { registerAssetVariant } from './asset-variants.js';
+import { PLANET_VISUAL_PROFILES } from './planet-visual-profiles.js';
+
+const finishes = {
+  civicCeramic: {
+    'Workshop matte': {tint:[.84,.94,.92],roughness:.79,metalness:.04},
+    'Brushed metal': {tint:[.96,.77,.59],roughness:.62,metalness:.45},
+  },
+  researchCeramic: {
+    'Workshop matte': {tint:[.73,.93,.96],roughness:.6,metalness:.08},
+    'Brushed metal': {tint:[.76,.91,.97],roughness:.42,metalness:.55},
+  },
+  saltExposure: {
+    'Workshop matte': {tint:[.8,.93,.95],roughness:.9,metalness:.05},
+    'Brushed metal': {tint:[.76,.86,.85],roughness:.78,metalness:.3},
+  },
+  marineInstrument: {
+    'Workshop matte': {tint:[.66,.9,.96],roughness:.58,metalness:.08},
+    'Brushed metal': {tint:[.78,.91,.94],roughness:.44,metalness:.52},
+  },
+  courtBrass: {
+    'Workshop matte': {tint:[.87,.9,.79],roughness:.7,metalness:.06},
+    'Brushed metal': {tint:[.98,.8,.56],roughness:.44,metalness:.58},
+  },
+  desertService: {
+    'Workshop matte': {tint:[.95,.83,.68],roughness:.91,metalness:.04},
+    'Brushed metal': {tint:[.84,.76,.64],roughness:.84,metalness:.28},
+  },
+  rainService: {
+    'Workshop matte': {tint:[.83,.84,.85],roughness:.85,metalness:.06},
+    'Brushed metal': {tint:[.8,.84,.88],roughness:.62,metalness:.43},
+  },
+};
+
+function regional(planet, finishesByAsset) {
+  if (!PLANET_VISUAL_PROFILES[planet]) throw errorForUnknownPlanet(planet);
+  return Object.freeze(Object.fromEntries(Object.entries(finishesByAsset).map(([assetId,finish]) => {
+    const id = planet + '/' + finish + '/' + assetId;
+    registerAssetVariant({id, assetId, planet, materials: finishes[finish], finish});
+    return [assetId, id];
+  })));
+}
+function errorForUnknownPlanet(planet) { return new Error('Unknown visual profile: ' + planet); }
+
+export const CHANDRA_CIVIC_VARIANTS = regional('chandra', {
+  'zenith-dining-booth':'civicCeramic', 'command-console':'researchCeramic',
+  'zenith-retail-counter':'civicCeramic',
+});
+export const ELYNDRA_VARIANTS = regional('elyndra', {
+  'metro-transit-platform':'saltExposure', 'zenith-retail-counter':'saltExposure',
+  'pump-skid':'saltExposure', 'table-set':'saltExposure',
+  'zenith-hub-observatory-console':'marineInstrument', 'holo-table':'marineInstrument',
+  'command-console':'marineInstrument', 'cargo-crate':'saltExposure',
+});
+export const HABES_VARIANTS = regional('habes', {
+  'zenith-retail-counter':'courtBrass', 'zenith-berth-suite':'courtBrass',
+  'zenith-dining-booth':'courtBrass',
+});
+export const KHARUUN_VARIANTS = regional('kharuun', {'pump-skid':'desertService'});
+export const VEYRA_VARIANTS = regional('veyra', {'metro-transit-platform':'rainService'});

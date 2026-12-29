@@ -1,19 +1,21 @@
-// Variant definitions are registered against the manifest's existing asset IDs.
-// A variant only changes a lease's materials, leaving cached geometry untouched.
+// Material overrides are keyed by the authored GLB material name.
 const variants = new Map();
+const unit = value => Number.isFinite(value) && value >= 0 && value <= 1;
 
-export function registerAssetVariant(definition) {
-  if (!definition || typeof definition.id !== 'string' || !definition.id ||
-      typeof definition.assetId !== 'string' || !definition.assetId || variants.has(definition.id)) {
+export function registerAssetVariant({id, assetId, planet, materials, ...metadata}) {
+  if (!id || typeof id !== 'string' || !assetId || typeof assetId !== 'string' || variants.has(id)) {
     throw new Error('Invalid or duplicate asset variant');
   }
-  const tint = definition.tint;
-  if (tint !== undefined && (!Array.isArray(tint) || tint.length !== 3 ||
-      tint.some(value => !Number.isFinite(value) || value < 0 || value > 1))) {
-    throw new Error('Invalid asset variant tint');
-  }
-  const entry = Object.freeze({...definition, tint: tint && Object.freeze([...tint])});
-  variants.set(entry.id, entry);
+  const entries = Object.entries(materials ?? {}).map(([name, finish]) => {
+    const {tint, roughness, metalness} = finish;
+    if ((tint !== undefined && (!Array.isArray(tint) || tint.length !== 3 || !tint.every(unit))) ||
+        (roughness !== undefined && !unit(roughness)) || (metalness !== undefined && !unit(metalness))) {
+      throw new Error('Invalid finish for variant ' + id);
+    }
+    return [name, Object.freeze({...finish, tint: tint && Object.freeze([...tint])})];
+  });
+  const entry = Object.freeze({id, assetId, planet, ...metadata, materials: Object.freeze(Object.fromEntries(entries))});
+  variants.set(id, entry);
   return entry;
 }
 
@@ -25,21 +27,32 @@ export async function acquireAssetVariant(id, acquire) {
   if (!variant) throw new Error('Unknown asset variant: ' + id);
   const lease = await acquire(variant.assetId);
   const materials = new Map();
+  function disposeMaterials() {
+    for (const material of materials.values()) material.dispose();
+  }
+  function isolate(material) {
+    if (!Object.hasOwn(variant.materials, material.name)) return material;
+    if (materials.has(material)) return materials.get(material);
+    const finish = variant.materials[material.name], copy = material.clone();
+    materials.set(material, copy);
+    // Material.clone does not copy custom shader hooks from the asset loader.
+    copy.onBeforeCompile = material.onBeforeCompile;
+    copy.customProgramCacheKey = material.customProgramCacheKey;
+    if (finish.tint && copy.color) {
+      const [red, green, blue] = finish.tint;
+      copy.color.setRGB(copy.color.r * red, copy.color.g * green, copy.color.b * blue);
+    }
+    if ('roughness' in copy && finish.roughness !== undefined) copy.roughness = finish.roughness;
+    if ('metalness' in copy && finish.metalness !== undefined) copy.metalness = finish.metalness;
+    return copy;
+  }
   try {
-    if (variant.tint) lease.scene.traverse(object => {
+    lease.scene.traverse(object => {
       if (!object.isMesh || !object.material) return;
-      const clone = material => {
-        if (!materials.has(material)) {
-          const copy = material.clone();
-          copy.color?.multiplyRGB(...variant.tint);
-          materials.set(material, copy);
-        }
-        return materials.get(material);
-      };
-      object.material = Array.isArray(object.material) ? object.material.map(clone) : clone(object.material);
+      object.material = Array.isArray(object.material) ? object.material.map(isolate) : isolate(object.material);
     });
   } catch (error) {
-    for (const material of materials.values()) material.dispose();
+    disposeMaterials();
     lease.release();
     throw error;
   }
@@ -47,7 +60,7 @@ export async function acquireAssetVariant(id, acquire) {
   return {...lease, variant, release() {
     if (released) return;
     released = true;
-    for (const material of materials.values()) material.dispose();
     lease.release();
+    disposeMaterials();
   }};
 }
