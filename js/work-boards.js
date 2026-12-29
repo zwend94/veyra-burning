@@ -178,10 +178,15 @@ const ACT = {
   },
   bed(s) {
     sheet(W.BEDS[s.id], () => `Grown ${W.bed(s.id).grow} of ${W.RIPE}. The coast has ${W.reefHealth()} of ${W.RIPE * W.BEDS.length}`, (body, done) => {
-      const b = W.bed(s.id), today = b.day >= dayKey(), c = card(body, today ? 'Tended today' : 'What the bed shows', '', b.grow >= W.RIPE);
-      $('p', '', c, today ? 'It wants to be left until tomorrow.' : W.reading(s.id)[0] + '.');
-      if (!today) for (const k in W.TREAT) button(c, W.TREAT[k], 'btn small', 'act-' + k, () => { const r = W.tend(s.id, k); if (r.ok && r.good) addXp(15, 'Reef tending'); done(r, r.ok && `${r.good ? 'Right.' : 'Not what it needed.'} ${r.why} ${r.paid} cr.`); });
-      if (b.grow >= W.RIPE) button(c, 'Cut the harvest', 'btn primary', 'cut', () => { const r = W.harvest(s.id); if (r.ok) { addXp(40, 'A reef harvest'); note('Cut a harvest from the Shattered Coast beds.'); } done(r, '120 cr, two botanicals and a knit gel. The bed keeps enough to come back.'); });
+      const day = dayKey(), flags = G.flags, b = W.bed(s.id), today = b.day >= day, c = card(body, today ? 'Tended today' : 'What the bed shows', '', b.grow >= W.RIPE);
+      $('p', '', c, today ? 'It wants to be left until tomorrow.' : W.reading(s.id,day)[0] + '.');
+      const current = () => {
+        if(G.zone!==s.zone||G.mode!=='foot'||!P.alive||!sites.includes(s))return false;
+        if(day===dayKey()&&flags===G.flags)return true;
+        done({ok:false,why:'The reef reading has changed. Check what this bed shows before choosing a treatment.'});return false;
+      };
+      if (!today) for (const k in W.TREAT) button(c, W.TREAT[k], 'btn small', 'act-' + k, () => { if(!current())return;const r = W.tend(s.id, k,day); if (r.ok && r.good) addXp(15, 'Reef tending'); done(r, r.ok && `${r.good ? 'Right.' : 'Not what it needed.'} ${r.why} ${r.paid} cr.`); });
+      if (b.grow >= W.RIPE) button(c, 'Cut the harvest', 'btn primary', 'cut', () => { if(!current())return;const r = W.harvest(s.id); if (r.ok) { addXp(40, 'A reef harvest'); note('Cut a harvest from the Shattered Coast beds.'); } done(r, '120 cr, two botanicals and a knit gel. The bed keeps enough to come back.'); });
       $('p', 'note', body, 'A right answer grows the bed and a wrong one sets it back. A well kept coast is cheaper to shop on.');
     });
   },
