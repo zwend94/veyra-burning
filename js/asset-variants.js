@@ -1,5 +1,6 @@
 // Material overrides are keyed by the authored GLB material name.
 const variants = new Map();
+const vec = (value, size, test) => Array.isArray(value) && value.length === size && value.every(test);
 const unit = value => Number.isFinite(value) && value >= 0 && value <= 1;
 
 export function registerAssetVariant({id, assetId, planet, materials, geometryByQuality = {}, ...metadata}) {
@@ -7,12 +8,17 @@ export function registerAssetVariant({id, assetId, planet, materials, geometryBy
     throw new Error('Invalid or duplicate asset variant');
   }
   const entries = Object.entries(materials ?? {}).map(([name, finish]) => {
-    const {tint, roughness, metalness} = finish;
-    if ((tint !== undefined && (!Array.isArray(tint) || tint.length !== 3 || !tint.every(unit))) ||
+    const {tint, roughness, metalness, marking} = finish;
+    if ((tint !== undefined && !vec(tint,3,unit)) ||
         (roughness !== undefined && !unit(roughness)) || (metalness !== undefined && !unit(metalness))) {
       throw new Error('Invalid finish for variant ' + id);
     }
-    return [name, Object.freeze({...finish, tint: tint && Object.freeze([...tint])})];
+    if (marking && (!vec(marking.color,3,unit) || !vec(marking.band,2,Number.isFinite) ||
+        marking.band[0] >= marking.band[1] || !Number.isFinite(marking.above))) {
+      throw new Error('Invalid marking for variant ' + id);
+    }
+    return [name, Object.freeze({...finish, tint: tint && Object.freeze([...tint]),
+      marking:marking && Object.freeze({...marking,color:Object.freeze([...marking.color]),band:Object.freeze([...marking.band])})})];
   });
   const geometry = Object.entries(geometryByQuality);
   if (geometry.some(([quality, source]) => !['low','medium','high'].includes(quality) ||
@@ -48,6 +54,29 @@ async function sourceFor(variant, quality, listing) {
   return replacement;
 }
 
+// Paint an identification band in model-local metres. The existing material
+// shader still handles the underlying finish, so there is no overlay mesh.
+function applyMarking(copy, original, marking) {
+  const glsl = value => value.toFixed(4);
+  const [start,end] = marking.band.map(glsl), above = glsl(marking.above);
+  const paint = marking.color.map(glsl).join(',');
+  copy.onBeforeCompile = (shader, renderer) => {
+    original.onBeforeCompile(shader,renderer);
+    const varying = '#include <common>\nvarying vec3 vAssetMarkPosition;';
+    shader.vertexShader = shader.vertexShader.replace('#include <common>',varying)
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvAssetMarkPosition=position;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>',varying)
+      .replace('#include <color_fragment>',`#include <color_fragment>
+float markZ=vAssetMarkPosition.z;
+float markEdge=max(fwidth(markZ),0.002);
+float markBand=smoothstep(${start}-markEdge,${start}+markEdge,markZ)
+  *(1.0-smoothstep(${end}-markEdge,${end}+markEdge,markZ));
+float markMask=markBand*smoothstep(${above}-0.015,${above}+0.015,vAssetMarkPosition.y);
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(${paint}),markMask*0.88);`);
+  };
+  copy.customProgramCacheKey = () => original.customProgramCacheKey() + ':band:' + [start,end,above,paint].join(':');
+}
+
 export async function acquireAssetVariant(id, acquire, { quality = 'medium', listing } = {}) {
   const variant = assetVariant(id);
   if (!variant) throw new Error('Unknown asset variant: ' + id);
@@ -65,6 +94,7 @@ export async function acquireAssetVariant(id, acquire, { quality = 'medium', lis
     // Material.clone does not copy custom shader hooks from the asset loader.
     copy.onBeforeCompile = material.onBeforeCompile;
     copy.customProgramCacheKey = material.customProgramCacheKey;
+    if (finish.marking) applyMarking(copy,material,finish.marking);
     if (finish.tint && copy.color) {
       const [red, green, blue] = finish.tint;
       copy.color.setRGB(copy.color.r * red, copy.color.g * green, copy.color.b * blue);
@@ -87,7 +117,6 @@ export async function acquireAssetVariant(id, acquire, { quality = 'medium', lis
   return {...lease, variant, sourceId, release() {
     if (released) return;
     released = true;
-    lease.release();
-    disposeMaterials();
+    try { lease.release(); } finally { disposeMaterials(); }
   }};
 }

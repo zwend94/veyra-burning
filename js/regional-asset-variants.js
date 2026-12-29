@@ -56,9 +56,11 @@ const finishes = {
 function regional(planet, finishesByAsset) {
   if (!PLANET_VISUAL_PROFILES[planet]) throw new Error('Unknown visual profile: ' + planet);
   return Object.freeze(Object.fromEntries(Object.entries(finishesByAsset).map(([assetId,recipe]) => {
-    const {finish,geometryByQuality} = typeof recipe === 'string' ? {finish:recipe} : recipe;
+    const {finish,geometryByQuality,marking} = typeof recipe === 'string' ? {finish:recipe} : recipe;
     const id = planet + '/' + finish + '/' + assetId;
-    registerAssetVariant({id, assetId, planet, materials: finishes[finish], finish, geometryByQuality});
+    const base=finishes[finish];
+    const materials=marking ? {...base,'Workshop matte':{...base['Workshop matte'],marking}} : base;
+    registerAssetVariant({id, assetId, planet, materials, finish, geometryByQuality});
     return [assetId, id];
   })));
 }
@@ -73,7 +75,8 @@ export const ELYNDRA_VARIANTS = regional('elyndra', {
   'pump-skid':'saltExposure', 'table-set':'saltExposure',
   'zenith-hub-observatory-console':'marineInstrument', 'holo-table':'marineInstrument',
   'command-console':'marineInstrument', 'cargo-crate':'saltExposure',
-  'elyndra-monitoring-skiff':'marineInstrument', 'cargo-tug':'saltExposure',
+  'elyndra-monitoring-skiff':{finish:'marineInstrument',marking:{band:[.58,.93],above:.12,color:[.16,.72,.78]}},
+  'cargo-tug':'saltExposure',
 });
 export const HABES_VARIANTS = regional('habes', {
   'zenith-retail-counter':'courtBrass', 'zenith-berth-suite':'courtBrass',
@@ -92,5 +95,6 @@ export const VEYRA_VARIANTS = regional('veyra', {
   'metro-transit-platform':'rainService',
   'station-hub':'orbitalAlloy', 'station-ring':'orbitalAlloy',
   'docking-arm':'orbitalFreight', 'hangar-bay':'orbitalFreight',
-  'cargo-tug':'orbitalFreight', 'relief-shuttle':'reliefFittings',
+  'cargo-tug':{finish:'orbitalFreight',marking:{band:[1.15,1.65],above:.24,color:[.95,.47,.09]}},
+  'relief-shuttle':{finish:'reliefFittings',marking:{band:[-.72,-.28],above:.12,color:[.64,.90,.77]}},
 });

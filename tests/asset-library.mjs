@@ -355,7 +355,14 @@ for(const definition of definitions){
     assert.notEqual(material,twin);
     assert.deepEqual(material.color,twin.color);
     assert.equal(material.roughness,twin.roughness);
-    assert.equal(material.onBeforeCompile,native.onBeforeCompile);
+    if(definition.materials[native.name].marking){
+      assert.notEqual(material.customProgramCacheKey(),native.customProgramCacheKey());
+      assert.equal(material.customProgramCacheKey(),twin.customProgramCacheKey());
+      const shader={uniforms:{},vertexShader:'#include <common>\n#include <begin_vertex>',fragmentShader:'#include <common>\n#include <color_fragment>\n#include <roughnessmap_fragment>'};
+      material.onBeforeCompile(shader,null);
+      assert.match(shader.fragmentShader,/markMask/);
+      if(native.userData.rigidFinish)assert.match(shader.fragmentShader,/vfVariation/);
+    }else assert.equal(material.onBeforeCompile,native.onBeforeCompile);
     assert.ok(!material.color.equals(native.color)||material.roughness!==native.roughness);
   }
   assert.ok(changed.size,definition.id+' has authored material slots');
