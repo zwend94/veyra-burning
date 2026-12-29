@@ -26,6 +26,25 @@ const finishes = {
     'Workshop matte': {tint:[.95,.83,.68],roughness:.91,metalness:.04},
     'Brushed metal': {tint:[.84,.76,.64],roughness:.84,metalness:.28},
   },
+  // The frontier uses dry lime/clay and reused iron, not polished orbital alloy.
+  frontierAdobe: {
+    'Workshop matte': {tint:[.96,.85,.69],roughness:.94,metalness:.015},
+    'Brushed metal': {tint:[.81,.74,.61],roughness:.83,metalness:.34},
+  },
+  // Public waterworks and green civic furniture use a maintained ceramic finish.
+  oasisCeramic: {
+    'Workshop matte': {tint:[.89,.96,.84],roughness:.6,metalness:.025},
+    'Brushed metal': {tint:[.95,.85,.64],roughness:.5,metalness:.52},
+  },
+  // Copper Ledger's permanent civilian infrastructure carries local patina.
+  copperAssembly: {
+    'Workshop matte': {tint:[.95,.80,.63],roughness:.79,metalness:.12},
+    'Brushed metal': {tint:[.94,.68,.48],roughness:.68,metalness:.57},
+  },
+  waterService: {
+    'Workshop matte': {tint:[.85,.95,.83],roughness:.67,metalness:.08},
+    'Brushed metal': {tint:[.83,.87,.76],roughness:.56,metalness:.48},
+  },
   carrierHarness: {
     'Brushed metal': {tint:[.95,.76,.57],roughness:.87,metalness:.22},
   },
@@ -86,6 +105,19 @@ export const KHARUUN_VARIANTS = regional('kharuun', {
   'pump-skid':'desertService', 'cargo-crate':'desertService',
   'kharuun-condenser':'desertService', 'kharuun-cistern':'desertService',
   'kharuun-windpump':'desertService',
+  'kharuun-hab':'frontierAdobe', 'kharuun-stall':'frontierAdobe',
+  'tavern-bar':'frontierAdobe', 'table-set':'oasisCeramic',
+  'deck-lamp':'frontierAdobe', 'command-console':'waterService',
+  'chandra-garden-arcade':'oasisCeramic','civic-plaza-pool':'oasisCeramic',
+  'station-hub':'copperAssembly', 'station-ring':'copperAssembly',
+  'docking-arm':'copperAssembly', 'hangar-bay':'copperAssembly',
+  'cargo-tug':{finish:'copperAssembly',marking:{band:[1.15,1.65],above:.24,color:[.78,.46,.17]}},
+  'relief-shuttle':{finish:'waterService',marking:{band:[-.72,-.28],above:.12,color:[.24,.62,.44]}},
+  'witness-terminal':'waterService',
+  // Preserve the regional activities' unchanged envelopes and prompt geometry.
+  'glass-expanse-salvage':'desertService', 'redscar-wash-gauge':'waterService',
+  'irongrave-verifier-desk':'copperAssembly',
+
   // The metallic hips primitive is equipment hardware. The shared matte
   // material also covers skin and is deliberately outside these recipes.
   'dockhand':'carrierHarness', 'market-vendor':'stallHardware',
