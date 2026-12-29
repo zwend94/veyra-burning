@@ -193,7 +193,7 @@ export function buildChandraScene(){
       K.box(x+s*27,3.4,z+3.05,7,.9,.12,C.glass,glow);
       for(let i=0;i<3;i++){const xx=x+s*(17+3*i),zz=z+13;block(xx,0,zz,1.1,.35,1.1,C.stone);K.cyl(xx,1.6,zz,.13,.19,2.6,0x6a5741,{seg:6,...flat});crownTree(xx,2,zz,1.4,2.8,C.leaf);}
     }
-    block(x,6.9,z-20,31.1,.55,27.1,C.bronze); // just proud of the walls: shared wall and roof faces flickerblock(x,0,z-27,7,1.05,1.1,C.bronze);
+    block(x,6.9,z-20,31.1,.55,27.1,C.bronze);block(x,0,z-27,7,1.05,1.1,C.bronze); // roof just proud of the walls: shared faces flicker
     block(...[p.pad[0],0,p.pad[1],20,.1,20,C.road,false]);K.tor(p.pad[0],.15,p.pad[1],8,.15,C.rim,{rx:Math.PI/2,seg:24,...glow});
   }
   // Orchard Rise's field-study commons is distinct from the diplomatic

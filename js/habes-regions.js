@@ -39,7 +39,7 @@ export function buildRegions(H,height){
   for(let i=0;i<cuts.length;i+=2)walls.push([B.x0-1,B.x0,cuts[i],cuts[i+1]]);
   for(const [a,b,c,d] of walls){K.box((a+b)/2,(f+.9)/2,(c+d)/2,b-a,.9-f,d-c,HC.stone,o);solid(a,b,f,.9,c,d);}
   // Quay apron over the cut in the ground, and the basin's own floor and walls.
-  for(const [a,b,c,d] of [[B.x0-30,B.x0-1,B.z0-30,B.z1+30],[B.x1+1,B.x1+30,B.z0-30,B.z1+30],[B.x0-1,B.x1+1,B.z0-30,B.z0-1],[B.x0-1,B.x1+1,B.z1+1,B.z1+30]])K.box((a+b)/2,.05,(c+d)/2,b-a,.04,d-c,0xcfc6ab,o);
+  for(const [a,b,c,d] of [[B.x0-30,B.x0-1,B.z0-30,B.z1+30],[B.x1+1,B.x1+30,B.z0-30,B.z1+30],[B.x0-1,B.x1+1,B.z0-30,B.z0-1],[B.x0-1,B.x1+1,B.z1+1,B.z1+30]])K.box((a+b)/2,.01,(c+d)/2,b-a,.04,d-c,0xbab6a3,o); // the district paving's own colour: they overlap 1 cm apart, which only shows if the colours differ
   K.box((B.x0+B.x1)/2,f-.05,(B.z0+B.z1)/2,B.x1-B.x0,.1,B.z1-B.z0,0x3b4f4a,o);
   for(let t=B.z0+6;t<B.z1;t+=6)lamp(B.x0-2.5,0,t,3.6);
   for(const pz of piers){box(B.x0+21.5,(f+.2)/2,pz,45,.2-f,4.5,HC.shade);for(let k=0;k<4;k++)K.cyl(B.x0+5+k*11,(f+.2)/2,pz+2.6,.3,.3,.2-f,HC.brass,{seg:6,flat:true});
