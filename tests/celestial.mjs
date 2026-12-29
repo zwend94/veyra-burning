@@ -13,7 +13,7 @@ Object.assign(globalThis, { document: any(), window: globalThis, innerWidth: 960
 const { G, V3, THREE } = await import('../js/core.js');
 const { registerPlanet, registerOrbit, surfaceFor, chartedPlanetsFrom, orbitJump } = await import('../js/universe.js');
 const { STAR, celestialBodies, homeBody, sightings, apparentPoint, skipSwell, paintMap } = await import('../js/celestial.js');
-const { createCelestialView } = await import('../js/celestial-view.js');
+const { createCelestialView, createLocalGlobe, mountOrbitGlobe } = await import('../js/celestial-view.js');
 const { zoneRoot } = await import('../js/world.js');
 const { PC } = await import('../js/space.js');
 
@@ -105,5 +105,31 @@ for (const m of view.group.children) assert.ok(m.renderOrder > -100 && m.renderO
 registerPlanet({ id: 'testmoon', zone: 'testmoon', orbit: 'test-orbit', celestial: { ...third.celestial, position: V3(-19000, 4000, -30000), radius: 300 } });
 assert.ok(!sightings('test-orbit').some(s => s.id === 'testmoon'));
 assert.ok(sightings('space').some(s => s.id === 'testmoon'));
+
+// Local paint is lazy and each active orbit owns one disposable globe.
+const localParent = new THREE.Group();
+let builds = 0, releases = 0;
+const local = mountOrbitGlobe(localParent, () => {
+  builds++;
+  const globe = createLocalGlobe(30, V3(), kharuun.celestial);
+  for (const resource of [globe.geometry, globe.material, globe.material.uniforms.uMap.value]) {
+    resource.addEventListener('dispose', () => releases++);
+  }
+  return globe;
+});
+assert.equal(builds, 0);
+for (let i = 1; i <= 3; i++) {
+  assert.equal(local.load(), true);
+  assert.equal(local.load(), false);
+  assert.equal(localParent.children.length, 1);
+  const { geometry } = localParent.children[0];
+  assert.equal(geometry.index.count / 3, 12500, 'the original globe triangles are retained');
+  assert.deepEqual(Object.keys(geometry.attributes), ['position']);
+  local.unload();
+  local.unload();
+  assert.equal(localParent.children.length, 0);
+  assert.equal(builds, i);
+  assert.equal(releases, i * 3);
+}
 
 console.log('celestial: ok');

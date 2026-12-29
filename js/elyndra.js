@@ -35,7 +35,7 @@ import {linkNodes,populate} from './crowd.js';
 const root=zoneRoot(ELYNDRA),center=V3(...CENTER);
 const paint=orbitalPaint;
 function makeGlobe(){return createLocalGlobe(RADIUS,center,{paint,air:[.4,.78,.91],dusk:[.32,.64,.66],glow:[.5,.9,1.1]});}
-registerElyndraOrbit(makeGlobe());
+registerElyndraOrbit(makeGlobe);
 let scene=null,removeBoxes=null,removeFloor=null,handles=[],cast=[],cachedFlags,record,rover=null,companion=null,dressing=null,compact=null,coastalShift=null,coastalProps=null,cinderPractice=null,archipelagoActivity=null;
 export function flags(){if(cachedFlags!==G.flags||!record||G.flags.elyndra!==record){cachedFlags=G.flags;record=G.flags.elyndra=cleanElyndra(G.flags.elyndra);}return record;}
 const save=()=>G.api.save(), today=()=>Math.floor(Date.now()/86400000), near=(p,r=4)=>G.mode==='foot'&&G.zone===ELYNDRA&&G.player?.alive&&G.player.pos.distanceTo(V3(...p))<r;

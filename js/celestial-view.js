@@ -3,6 +3,7 @@
 // It is a backdrop: drawn over the sky and under everything else, with no depth, so it can never be flown into.
 import { THREE, G } from './core.js';
 import { STAR, sightings, skipSwell, paintMap } from './celestial.js';
+import { indexStaticBatch } from './static-buffers.js';
 
 const FAR = 60000, HALO = 1.16;   // drawn inside the camera's far plane; HALO is the atmosphere's reach in radii
 const vertexShader = `uniform vec3 uDir; uniform float uSize,uExtent; varying vec3 w;
@@ -99,15 +100,37 @@ export function createCelestialView(parent) {
   return { group, update };
 }
 
+// A local globe belongs to the loaded orbit. Facility registration and saved
+// destinations have a separate lifetime, so they never need to paint it.
+export function mountOrbitGlobe(parent, make) {
+  let globe;
+  return {
+    load() {
+      if (globe) return false;
+      globe = make();
+      parent.add(globe);
+      return true;
+    },
+    unload() {
+      if (!globe) return;
+      globe.removeFromParent();
+      globe.geometry?.dispose();
+      globe.material?.dispose();
+      globe = null;
+    },
+  };
+}
+
 // A local globe uses the same unit-sphere texture and light/glow terms as the
 // remote disc. One mesh, one map. Caller owns mesh geometry and material;
-// disposal of material also disposes the map. Existing persistent/film clones
-// retain their original shared ownership.
+// disposal of material also disposes the map. Film clones share that lifetime.
 export function createLocalGlobe(radius, center, sky) {
   const color = new THREE.Color(), srgb = new THREE.Color();
   const map=paintMap(sky,sky.paint?.orbitalArt?.width??256,color,(c,d,k)=>{
     srgb.copy(c).convertLinearToSRGB();
-    for(const [i,v] of [srgb.r,srgb.g,srgb.b].entries())d[k+i]=Math.round(255*Math.max(0,Math.min(1,v)));
+    d[k]=Math.round(255*Math.max(0,Math.min(1,srgb.r)));
+    d[k+1]=Math.round(255*Math.max(0,Math.min(1,srgb.g)));
+    d[k+2]=Math.round(255*Math.max(0,Math.min(1,srgb.b)));
   });
   const tex=new THREE.DataTexture(map.data,map.width,map.height);
   tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=THREE.RepeatWrapping;
@@ -126,7 +149,11 @@ export function createLocalGlobe(radius, center, sky) {
     #include <colorspace_fragment>
     }`
   });
-  const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,24),material);
+  const geometry=new THREE.IcosahedronGeometry(radius,24);
+  // The globe shader derives its normal and map coordinates from position.
+  geometry.deleteAttribute('normal');
+  geometry.deleteAttribute('uv');
+  const mesh=new THREE.Mesh(indexStaticBatch(geometry),material);
   mesh.position.copy(center);mesh.name='local-planet-globe';
   const ring=ringFor(sky);
   let ringMesh=null;

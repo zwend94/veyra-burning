@@ -6,6 +6,7 @@ import { G, THREE, V3, Kit } from './core.js';
 import { zoneRoot, addProvider } from './world.js';
 import { buildCapital } from './capitals.js';
 import { registerOrbit } from './universe.js';
+import { mountOrbitGlobe } from './celestial-view.js';
 import { makeDockPlace, chartFacility } from './orbit-facilities.js';
 import { createOrbitalOperations } from './orbital-activities.js';
 import { registerMerchant } from './merchants.js';
@@ -49,7 +50,8 @@ export const ELYNDRA_ORBIT_MODELS=Object.freeze([
  {id:'elyndra-monitoring-skiff',at:[CENTER[0]+4800,CENTER[2]+8750],y:CENTER[1]-260,turn:3,range:1500,solid:false},
  {id:'cargo-tug',at:[CENTER[0]+4850,CENTER[2]+8250],y:CENTER[1]-240,turn:3,range:2100}
 ]);
-export function registerElyndraOrbit(globe){
+export function registerElyndraOrbit(makeGlobe){
+ const globe=mountOrbitGlobe(root,makeGlobe);
  let mounted=false,handles=[],traffic=[],next=0,archiveFallback;
  const acquire=acquireRegional(ELYNDRA_VARIANTS);
  const dressing=orbitDressing(EORBIT,ELYNDRA_ORBIT_MODELS,{acquire}),archiveDressing=orbitDressing(EORBIT,[CHART_ARCHIVE_ROW],{acquire});
@@ -74,8 +76,8 @@ export function registerElyndraOrbit(globe){
  const pl=makeDockPlace(EORBIT,d.id,c,d,{folk:0,lampColor:0x8ae3d5}); pl.links=linkNodes?linkNodes(pl.nodes,boxes,90):[];G.places.push(pl);details[d.id]=pl;
  addProvider(EORBIT,(x,z,r,out)=>{if(Math.abs(x-pos.x)<220+r&&Math.abs(z-pos.z)<250+r)out.push(...boxes);});
  }}
- function load(){if(mounted)return;mounted=true;root.add(globe);survey.load();dressing.load();archiveDressing.load();handles.push(G.api.interact({zone:EORBIT,footOnly:true,pos:archiveAt,r:3.4,label:'Read Chart Assembly public archive',f:archiveDialog}));for(const d of defs){const pl=details[d.id],p=V3(pl.pos.x+8,pl.y,pl.pos.z-59);handles.push(G.api.interact({zone:EORBIT,footOnly:true,pos:p,r:3.4,label:'Browse '+d.name+' Supply',f:()=>{if(G.api.dockedAt()===d.id)G.api.shop(d.id+'-supply');}}));}}
- function unload(){if(!mounted)return;mounted=false;globe.removeFromParent();survey.unload();dressing.unload();archiveDressing.unload();if(archiveFallback)archiveFallback.visible=true;handles.forEach(h=>h.remove());handles=[];if(traffic.length)G.api.removeEnts(traffic);traffic=[];next=0;}
+ function load(){if(mounted)return;mounted=true;globe.load();survey.load();dressing.load();archiveDressing.load();handles.push(G.api.interact({zone:EORBIT,footOnly:true,pos:archiveAt,r:3.4,label:'Read Chart Assembly public archive',f:archiveDialog}));for(const d of defs){const pl=details[d.id],p=V3(pl.pos.x+8,pl.y,pl.pos.z-59);handles.push(G.api.interact({zone:EORBIT,footOnly:true,pos:p,r:3.4,label:'Browse '+d.name+' Supply',f:()=>{if(G.api.dockedAt()===d.id)G.api.shop(d.id+'-supply');}}));}}
+ function unload(){if(!mounted)return;mounted=false;globe.unload();survey.unload();dressing.unload();archiveDressing.unload();if(archiveFallback)archiveFallback.visible=true;handles.forEach(h=>h.remove());handles=[];if(traffic.length)G.api.removeEnts(traffic);traffic=[];next=0;}
  function ambient(p,civ){if(G.prologueActive||civ.length>=4)return;traffic=traffic.filter(e=>e.alive&&G.ents.includes(e)&&!e.arrived);if(traffic.length>=4)return;const d=defs.find(q=>p.distanceToSquared(V3(...q.p))<2700**2);if(!d)return;const i=next++%2,source=V3(...d.p).add(V3(i?2100:-2100,450,830)),target=V3(...d.p).add(V3(i?-2300:2300,450,830));traffic.push(...G.api.spawnShips(i?'shuttle':'freighter','civil',1,source,{spread:0,dest:target,passive:true,name:i?'Survey shuttle':'Oceanographic tender',face:target}));}
  registerOrbit({zone:EORBIT,name:'Elyndra orbit',chartTitle:'Space above Elyndra',clearHeat:true,init,load,unload,refresh(){survey.refresh();if(traffic.length)G.api.removeEnts(traffic);traffic=[];},ambient,capitals:()=>assets,update(_dt,cam){for(const c of Object.values(assets))c.group.visible=!cam||cam.distanceToSquared(c.pos)<4400**2;survey.update();dressing.update(_dt,cam);archiveDressing.update(_dt,cam);if(archiveFallback)archiveFallback.visible=!archiveDressing.placed?.mounted;},operations:{marker:()=>survey.marker()},chart:()=>({places:[...defs.map(d=>chartFacility(d.id,assets[d.id],d)).filter(Boolean),...survey.chart()],geo:{lanes:[defs.map(d=>[d.p[0],d.p[2]])]}})});
 }

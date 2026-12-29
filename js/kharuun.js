@@ -77,13 +77,11 @@ function paintKharuun(x,y,z,c){
  return light+g*.12;
 }
 function globe(){return createLocalGlobe(KR,center,{paint:paintKharuun,air:[.86,.62,.42],dusk:[.82,.3,.14],glow:[1.1,.7,.36]});}
-const orbitalGlobe = globe();
-// Borrow the local planet appearance for a render-only film; the shared
-// celestial system and registered orbit retain ownership of the original.
+// The film owns this globe and shares it between its two views.
 export function makeKharuunBackdrop() {
-  const copy = orbitalGlobe.clone(); copy.position.set(0, 0, 0); return copy;
+  const backdrop = globe(); backdrop.position.set(0, 0, 0); return backdrop;
 }
-registerKharuunOrbit(orbitalGlobe, { populate });   // own orbit globe; shared sky draws remote planets
+registerKharuunOrbit(globe, { populate });   // own orbit globe; shared sky draws remote planets
 
 export const pad = () => V3(SITES.pad.x, 0, SITES.pad.z);
 export const spawn = () => V3(SITES.spawn.x, 0, SITES.spawn.z);

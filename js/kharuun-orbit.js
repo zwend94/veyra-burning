@@ -5,6 +5,7 @@ import { G, THREE, V3, Kit, rng } from './core.js';
 import { zoneRoot, addProvider } from './world.js';
 import { buildCapital } from './capitals.js';
 import { registerOrbit } from './universe.js';
+import { mountOrbitGlobe } from './celestial-view.js';
 import { makeDockPlace, chartFacility } from './orbit-facilities.js';
 import { createOrbitalOperations } from './orbital-activities.js';
 import { createBoardingSite } from './orbital-boarding.js';
@@ -121,8 +122,8 @@ function copperExterior(group, boxes) {
 const boarding = createBoardingSite({ zone: KHARUUN_ORBIT, id:'red-lintel', title:'Red Lintel', loot:'spent_core', xp:90,
   guards:[[-7,-78],[8,-93]], locker:[-2,-91] });
 
-export function registerKharuunOrbit(globe, options = {}) {
-  const assets = {}, root = zoneRoot(KHARUUN_ORBIT);
+export function registerKharuunOrbit(makeGlobe, options = {}) {
+  const assets = {}, root = zoneRoot(KHARUUN_ORBIT), globe = mountOrbitGlobe(root, makeGlobe);
   let ring, field, removeField, extraHandles = [], traffic = [], laneNext = 0;
   const acquire = acquireRegional(KHARUUN_VARIANTS);
   const dressing = orbitDressing(KHARUUN_ORBIT, KHARUUN_ORBIT_PLACES, {acquire});
@@ -166,7 +167,7 @@ export function registerKharuunOrbit(globe, options = {}) {
   }
   function load() {
     if (ring) return;
-    root.add(globe);
+    globe.load();
     const geometry = new THREE.RingGeometry(KR * 1.31, KR * 1.49, 96);
     const material = new THREE.MeshBasicMaterial({ color: 0xc19270, transparent: true, opacity: .17, side: THREE.DoubleSide, depthWrite: false });
     ring = new THREE.Mesh(geometry, material);
@@ -193,7 +194,7 @@ export function registerKharuunOrbit(globe, options = {}) {
     extraHandles.forEach(h=>h.remove()); extraHandles=[];
     if(traffic.length)G.api.removeEnts(traffic);traffic=[];laneNext=0;
     removeField?.();removeField=null;field?.dispose();field=null;
-    globe.removeFromParent();
+    globe.unload();
     ring?.removeFromParent(); ring?.geometry.dispose(); ring?.material.dispose(); ring = null;
   }
   function chart() {
