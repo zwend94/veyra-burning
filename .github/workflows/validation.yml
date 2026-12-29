@@ -16,7 +16,7 @@ on:
         type: boolean
         default: false
       browser_jobs:
-        description: Run exactly these software-browser job-name prefixes (space separated, e.g. "mini-golf-desktop mini-golf-phone"); mandatory and verdict-checked, for explicit targeted manual runs
+        description: Run exactly these software-browser job-name prefixes (space separated, e.g. "mini-golf-desktop mini-golf-phone"); advisory evidence for explicit targeted manual runs
         type: string
         default: ''
       software_diagnostics:
@@ -173,7 +173,7 @@ jobs:
     # Optional hosted software rendering evidence. Explicit manual release dispatch only.
     # Actual gameplay and resource failures remain visible in its own job/artifacts.
     needs: plan
-    if: github.event_name == 'workflow_dispatch' && inputs.release && needs.plan.outputs.shards != '' && needs.plan.outputs.shards != '0'
+    if: github.event_name == 'workflow_dispatch' && (inputs.release || inputs.browser_jobs != '') && needs.plan.outputs.shards != '' && needs.plan.outputs.shards != '0'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
