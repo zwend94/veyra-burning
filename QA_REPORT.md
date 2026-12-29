@@ -1,5 +1,9 @@
 ## Final integration pass, 2026-12-28 (main `f59c17f`)
 
+## Scoped Elyndra and Habes optional stories
+
+The exact original [Elyndra #268](https://github.com/zwend94/veyra-burning/pull/268) and [Habes #272](https://github.com/zwend94/veyra-burning/pull/272) ordinary desktop/mobile scenarios passed on their source trees. The broader #274 exact run [52414175031](https://github.com/zwend94/veyra-burning/actions/runs/52414175031) also passed both First Petition device tests; unrelated combined acceptance remains blocked. This scope preserves original new browser jobs and all existing source and regression tests; no gate or ceiling changed. Independent current-main validation requested; not yet accepted or deployed.
+
 Scope: outstanding PRs #256, #258, #259, #260 and #253. Routine browser regression was left to GitHub Actions; no full local browser suite was run.
 
 | Check | Where | Result |

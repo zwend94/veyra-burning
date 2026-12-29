@@ -1,3 +1,4 @@
+import {cleanPetition,petitionAct,petitionOrigin,petitionBrief,petitionObjective,PETITION} from './habes-petition.js';
 // A Crown Held in Trust, part two: the second register, the compact
 // marriage, the pilots' claim, the fleet's unsigned order and the renewal
 // council (docs/lore/HABES_COURT.md). Opens only after the first campaign is
@@ -5,17 +6,17 @@
 // state lives in flags.habesCourt and is cleaned on every read.
 import {G,V3,Kit} from './core.js';
 import {ui} from './ui.js';
-import {note,CODEX,bump} from './journal.js';
+import {note,CODEX,bump,unlock} from './journal.js';
 import {grant} from './commerce.js';
 import {addXp,addStanding} from './rpg.js';
 import {makePerson,animatePerson,LOOKS} from './people.js';
 import {zoneRoot} from './world.js';
-import {PEOPLE,nudge} from './relations.js';
+import {registerContact,nudge} from './relations.js';
 import {HZONE,height} from './habes-data.js';
 
 export const COURT_SPOTS=Object.freeze({lectern:[-10,-60],almanac:[406,-342],halric:[-443,-287],corvane:[385,216],wenna:[-338,-264],tarn:[426,250],odile:[470,193],ledger:[8,-64],council:[0,-57.5]});
 const MARRIAGE=['betrothal','refuse','letters'],PILOTS=['seat','role','refuse'],ORDER=['publish','quiet'];
-for(const id of ['habes-wenna','habes-tarn','habes-odile','habes-halric','habes-corvane'])if(!PEOPLE.includes(id))PEOPLE.push(id);
+for(const [id,name] of [['habes-wenna','Wenna Aulren'],['habes-tarn','Tarn Tessivar'],['habes-odile','Harbour master Odile Varre'],['habes-halric','Steward Halric Aulren'],['habes-corvane','Lady Corvane Tessivar']])registerContact(id,name,'Habes');
 const plain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const int=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max?n:0;
 const pick=(v,list)=>list.includes(v)?v:null;
@@ -27,7 +28,8 @@ export function cleanCourt(raw){
  const marriage=pick(a.marriage,MARRIAGE),pilots=pick(a.pilots,PILOTS),order=pick(a.order,ORDER);
  if(step>=2&&(seen&3)!==3)step=1;if(step>=3&&(seen&12)!==12)step=2;if(step>=4&&!marriage)step=3;
  if(step>=5&&!pilots)step=4;if(step>=7&&!order)step=6;if(step===0)seen=0;
- return {step,seen,marriage:step>=4?marriage:null,pilots:step>=5?pilots:null,order:step>=7?order:null};
+ const safe={step,seen,marriage:step>=4?marriage:null,pilots:step>=5?pilots:null,order:step>=7?order:null};
+ if(step===8&&Object.hasOwn(a,'petition'))safe.petition=cleanPetition(a.petition);return safe;
 }
 // Pure transitions; a stale or repeated action returns null.
 export function courtAct(state,action,arg,first){
@@ -62,6 +64,7 @@ const LORE={
  'habes-lantern-drift':{id:'habes-lantern-drift',cat:'places',title:'The Lantern Drift',text:'An ionized nebula around the Habes system. For three centuries only pilots on a closed register could cross it; the charter opened the register, and the old pilot families still argue about the price.'}
 };
 Object.assign(CODEX,LORE);
+for(const [ruling,id] of Object.entries(PETITION.codex))CODEX[id]={id,cat:'places',title:ruling==='waitlist'?'The first public berth register':'The witnessed harbour rota',text:ruling==='waitlist'?'The register lists times, berth sizes and declared exceptions rather than family names. The earlier Crown renewal remains binding.':'The limited harbour rota pairs a house clerk with an independent witness and expires at review. No council vote was reassigned.'};
 
 export function createHabesCourt(){
  const handles=[],cast=[],marks=[];
@@ -70,6 +73,11 @@ export function createHabesCourt(){
  const at=k=>{const [x,z]=COURT_SPOTS[k];return V3(x,height(x,z),z);};
  const talk=(name,sub,text,opts=[])=>ui.choose({name,sub,text,opts:[...opts,{t:'Leave'}]});
  function commit(action,arg,banner){const n=courtAct(state(),action,arg,first());if(!n)return false;G.flags.habesCourt=n;if(banner)ui.banner(...banner);G.api.save();syncMarks();return true;}
+ const petition=()=>cleanPetition(state().petition),ptext=k=>petitionBrief(k,petition(),state(),petitionOrigin(G.flags));
+ const near=k=>G.zone===HZONE&&G.mode==='foot'&&G.player?.alive&&!G.prologueActive&&G.player.pos.distanceTo(at(k))<4.2;
+ function petitionDo(k,action,arg,after){if(!near(k))return false;const s=state(),next=petitionAct(s.petition,action,arg,s.step,petitionOrigin(G.flags));if(!next)return false;G.flags.habesCourt={...s,petition:next};after?.(next);G.api.save();return true;}
+ const popt=(k,a,v,t,after)=>({t,f:()=>petitionDo(k,a,v,after)});
+ const join=(body,extra)=>extra?body+'\n\n'+extra:body;
  function handle(k,label,f,visible){const p=at(k);const h=G.api.interact({zone:HZONE,footOnly:true,pos:p,r:3.2,label,f:()=>{if(G.zone===HZONE&&G.mode==='foot'&&G.player?.alive&&!G.prologueActive&&G.player.pos.distanceTo(p)<4.2&&visible())f();}});handles.push({h,visible});}
  function person(k,name,look,coat,f,visible){const g=makePerson({...LOOKS[look],coat,coat2:0xd3c8ac});g.position.copy(at(k)).add(V3(0,0,-1.1));zoneRoot(HZONE).add(g);cast.push({g,visible});handle(k,'Talk to '+name,f,visible);}
  const step=()=>state().step,open=()=>first()===7;
@@ -95,11 +103,24 @@ export function createHabesCourt(){
    {t:'Witness a public betrothal',f:()=>{commit('marriage','betrothal',['The compact marriage','A public betrothal']);nudge('habes-halric',15,'court-marriage');nudge('habes-corvane',15,'court-marriage');nudge('habes-wenna',-5,'court-marriage');addStanding('traders',3);}},
    {t:'Help them refuse in public',f:()=>{commit('marriage','refuse',['The compact marriage','Refused in the petition court']);nudge('habes-wenna',20,'court-marriage');nudge('habes-tarn',20,'court-marriage');nudge('habes-halric',-12,'court-marriage');nudge('habes-corvane',-12,'court-marriage');}},
    {t:'Carry their letters and wait',f:()=>{commit('marriage','letters',['The compact marriage','Letters, and patience']);nudge('habes-wenna',8,'court-marriage');nudge('habes-tarn',8,'court-marriage');}}]);
- person('wenna','Wenna Aulren','wenna',0x5b8b52,()=>{if(step()===3)return marriage('Wenna Aulren');talk('Wenna Aulren','The glasshouses',{betrothal:'The betrothal banner looks very fine. I still check the water levels every morning.',refuse:'Thank you. The petition court has never been so full.',letters:'Tarn writes better letters than he speaks.'}[state().marriage]||'Mind the vines; they bite the impatient.');},()=>step()>=3);
- person('tarn','Tarn Tessivar','tobin',0x2c6f7a,()=>{if(step()===3)return marriage('Tarn Tessivar');talk('Tarn Tessivar','The harbour',state().pilots==='seat'?'A pilots\' chair. My mother has not spoken to me in three days, and I have never slept better.':'The pilots still teach the children to read the Drift. Some things do not need a vote.');},()=>step()>=3);
+ person('wenna','Wenna Aulren','wenna',0x5b8b52,()=>{if(step()===3)return marriage('Wenna Aulren');
+  const p=petition(),opts=[];if(step()===8&&p.step===1&&!p.water)for(const [id,t] of Object.entries(PETITION.water))opts.push(popt('wenna','water',id,t,()=>{note('The First Petition: Wenna entered the reservoir account.');nudge('habes-wenna',5,'first-petition-water');}));
+  talk('Wenna Aulren','The glasshouses',join({betrothal:'The betrothal banner looks very fine. I still check the water levels every morning.',refuse:'Thank you. The petition court has never been so full.',letters:'Tarn writes better letters than he speaks.'}[state().marriage]||'Mind the vines; they bite the impatient.',step()===8?ptext('wenna'):''),opts);
+ },()=>step()>=3);
+ person('tarn','Tarn Tessivar','tobin',0x2c6f7a,()=>{if(step()===3)return marriage('Tarn Tessivar');
+  const p=petition(),opts=[];if(step()===8&&p.step===1&&!p.transit)for(const [id,t] of Object.entries(PETITION.transit))opts.push(popt('tarn','transit',id,t,()=>{note('The First Petition: Tarn entered the passenger account.');nudge('habes-tarn',5,'first-petition-transit');}));
+  talk('Tarn Tessivar','The harbour',join(state().pilots==='seat'?"A pilots' chair. My mother has not spoken to me in three days, and I have never slept better.":'The pilots still teach the children to read the Drift. Some things do not need a vote.',step()===8?ptext('tarn'):''),opts);
+ },()=>step()>=3);
  person('odile','Harbour master Odile Varre','brisk',0x34525c,()=>{
    if(step()===4&&!(state().seen&16)){talk('Odile Varre','Harbour master','My family flew the closed register for nine generations. When the charter opened it, a regent struck our line and gave our seat to nobody. Ask the Regent whose hand did it. The Ashvale ledger is behind the throne.',[{t:'Promise to look',f:()=>{commit('harbour');nudge('habes-odile',10,'court-pilots');}}]);return;}
-   talk('Odile Varre','Harbour master',{seat:'We have a chair. Now we have to earn it.',role:'A written role. Better than a scraped line.',refuse:'We waited three centuries. We can wait for the next renewal.'}[state().pilots]||'The Drift moves a little every year. So does everyone\'s memory.');
+   const p=petition(),opts=[];
+   if(step()===8&&p.step===0)opts.push(popt('odile','start',null,PETITION.start,()=>{note('Odile opened a practical berth petition after the renewal.');ui.toast('The First Petition · hear the two local accounts','info');}));
+   if(step()===8&&p.step===3)opts.push(popt('odile','verify',null,PETITION.verify,v=>{
+    if(grant(PETITION.reward[v.ruling],'habes-first-petition').ok)addXp(55,'The First Petition');
+    nudge('habes-odile',8,'first-petition-filed');nudge('habes-wenna',v.ruling==='rota'?9:5,'first-petition-filed');nudge('habes-tarn',v.ruling==='waitlist'?9:5,'first-petition-filed');
+    unlock(PETITION.codex[v.ruling]);note('The First Petition: '+petitionBrief('odile',v,state()));ui.banner('Harbour register witnessed','+150 credits · +55 XP','mission-completed');
+   }));
+   talk('Odile Varre','Harbour master',join({seat:'We have a chair. Now we have to earn it.',role:'A written role. Better than a scraped line.',refuse:'We waited three centuries. We can wait for the next renewal.'}[state().pilots]||"The Drift moves a little every year. So does everyone's memory.",step()===8?ptext('odile'):''),opts);
  },()=>step()>=4);
  handle('ledger','Open the Ashvale family ledger',()=>{
    if(step()===4&&(state().seen&16)){talk('Ashvale ledger','In the Regent\'s own family hand','"The pilots\' seat is struck, that the Crown need answer to two houses only." Signed by an Ashvale regent, three centuries ago. Mirren\'s ancestor. What will you recommend to the council?',[
@@ -110,6 +131,9 @@ export function createHabesCourt(){
    talk('Ashvale ledger','Family accounts','Household accounts of the Ashvale regents, open to the public since the first renewal.');
  },()=>step()>=4);
  handle('council','Convene the renewal council',()=>{
+   if(step()===8){const p=petition(),opts=[];
+    if(p.step===2)for(const [id,t] of Object.entries(PETITION.ruling))opts.push(popt('council','rule',id,t,()=>{note('The First Petition: a practical berth rule was ordered.');ui.toast('Return to Odile to inspect the enacted register','info');}));
+    talk('Witness clerk','The renewal council',ptext('council')||'The renewal has been closed. Ordinary residents retain the right to petition; speak with Odile about harbour matters.',opts);return;}
    if(step()!==7){talk('Witness clerk','The renewal council','The council cannot meet until every claim before it has been heard.');return;}
    const e=courtEnding(state(),G.flags.habes?.choice);
    talk('The renewal council',e.title,e.text,[{t:'Close the council',f:()=>{
@@ -133,9 +157,9 @@ export function createHabesCourt(){
    ()=>['Speak with Wenna Aulren or Tarn Tessivar','wenna'],
    ()=>!(state().seen&16)?['Hear harbour master Odile Varre','odile']:['Open the Ashvale ledger behind the throne','ledger'],
    ()=>['Read the fleet order above Habes','ledger'],()=>['Decide on the order at the archive lectern','lectern'],()=>['Convene the renewal council','council']];
- const goal=()=>{const n=step();return n>=1&&n<=7?goals[n]():null;};
+ const goal=()=>{const n=step();return n===8?petitionObjective(petition()):n>=1&&n<=7?goals[n]():null;};
  return {
-  objective:()=>{const q=goal();return q?{title:'A Crown Held in Trust: part two',text:q[0]}:null;},
+  objective:()=>{const q=goal();return q?{title:step()===8?PETITION.title:'A Crown Held in Trust: part two',text:q[0]}:null;},
   marker:()=>{const q=goal();return q?{pos:at(q[1]),label:q[0]}:null;},
   update(dt){if(open()&&step()===0)commit('open',null,['A Crown Held in Trust','Part two: the second register']);for(const {h,visible} of handles)h.zone=visible()?HZONE:'';for(const {g,visible} of cast){g.visible=visible()&&G.player?.pos.distanceTo(g.position)<165;if(g.visible)animatePerson(g,{},dt);}},
   dispose(){handles.forEach(({h})=>h.remove());handles.length=0;for(const {g} of cast)g.removeFromParent();cast.length=0;for(const m of marks.splice(0)){m.removeFromParent();m.traverse(o=>o.geometry?.dispose());}}

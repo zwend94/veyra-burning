@@ -1,5 +1,7 @@
 # Current handoff — 2026-12-28 (final integration pass)
 
+**Scoped planetary release candidate:** preserve the Second Tally (Elyndra, source #268) and First Petition (Habes, source #272) independently of the broader #274 integration. Prior exact source and combined #274 ordinary desktop/phone quest checks passed; this isolated current-main candidate retains all original tests and requires its own Acceptance. No other campaign, rendering, fleet or shared-system change, no unverified release.
+
 **Main:** the tip of `main` on GitHub is the current state; `git log origin/main -1` shows it. This file does not record a SHA, because a commit cannot name its own hash and any SHA written here would be behind the moment it merged. Recent merges, in order: #256 Planets tab map browsing (`f59c17f`), #258 verification rules (`9caee91`), #260 quest dialogue (`4fbb6c8`), #261 documentation consolidation and synchronization rule (`f8f8c32`). Before those: #259 (`5339152`), #257 (`92d63b7`), #254 The Convergence (`5943ffb`), #252 (`bf82afb`).
 
 **Production:** not verified for `f59c17f`. Main merges request a Vercel production deployment; confirm READY status, alias and deployed SHA before any release claim (see [CI/CD](docs/CI_CD.md)). The API returned no check-run records for `f59c17f` during this pass. The owner merged #256, #258 and #260 while their browser shards were still running; their final results are not reviewed here.
