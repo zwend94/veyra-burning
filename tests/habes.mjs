@@ -22,6 +22,9 @@ const {value,nudge,knownContacts}=await import('../js/relations.js');
 const {civicAction,cleanCivic,dispatchView,SETTLEMENTS}=await import('../js/habes-civic.js');
 const {settleHabesGarden}=await import('../js/habes-leisure.js');
 const {newGarden,gardenMove}=await import('../js/zenith-games.js');
+const {buy,listing}=await import('../js/commerce.js');
+const {spawnShips,removeEnts}=await import('../js/combat.js');
+const {setBox}=await import('../js/player.js');
 const {dayKey}=await import('../js/contracts.js');
 registerOrbit({zone:'space'});const p=surfaceFor(HZONE),o=orbitFor(HORBIT),handles=[];
 assert.equal(orbitJump('space',p).zone,HORBIT);assert.equal(planetTransit(HZONE,p,'depart').zone,HORBIT);
@@ -184,6 +187,71 @@ const savedRoster=knownContacts(upgrade({v:2,story:0,flags:JSON.parse(JSON.strin
 assert.deepEqual(savedRoster,roster);
 p.unload();assert.equal(handles.length,0);assert.equal(zoneRoot(HZONE).children.length,0);p.load();assert.equal(handles.length,count+1);p.unload();
 G.zone=HORBIT;assert.deepEqual(knownContacts(),roster);G.places=[];o.init();o.init();assert.equal(G.places.length,3);const station=G.places[0];assert.equal(savedPlace(G.places,station.id,HORBIT),station);assert.equal(groundAt(station.pads[0].x,station.y+1,station.pads[0].z),station.y);o.load();o.load();assert.equal(handles.length,5+3+5);
+const stores=handles.find(h=>h.label==='Browse Marrowlight Passenger Stores');
+const driftStore=handles.find(h=>h.label==='Browse Threadneedle Stores');
+const dispatch=handles.find(h=>h.label==='Read Threadneedle Light dispatch');
+const drift=G.places.find(p=>p.id==='threadneedle-light');
+for(const h of [stores,driftStore,dispatch]){
+ assert.ok(solid(h.pos.x,h.pos.y+.6,h.pos.z-2.4,.32,.5).length,'solid counter behind the service prompt');
+}
+const walk=(body,to)=>{
+ const delta=to.clone().sub(body.p);delta.y=0;
+ const n=Math.ceil(delta.length()*12);
+ if(!n)return;
+ body.v.copy(delta).multiplyScalar(60/n);
+ for(let i=0;i<n;i++){
+  body.v.y=-22/60;
+  moveBody(body,1/60);
+  assert.ok(body.ground&&Math.abs(body.p.y-to.y)<.06,'level walk under native collision');
+ }
+ assert.ok(body.p.distanceTo(to)<.12,'walk reached its arrival target');
+};
+const arrivalWalk=(port,handle)=>{
+ const craft={type:'kestrel',D:VEH.kestrel,zone:HORBIT,pos:port.pads[0].clone(),q:new THREE.Quaternion(),parked:true};
+ craft.pos.y+=craft.D.rest;setBox(craft);
+ G.vehicles.push(craft);
+ const start=port.pads[0].clone().add(V3(-4.9,0,0));
+ const corner=start.clone().add(V3(0,0,-13));
+ assert.ok(start.distanceTo(corner)+corner.distanceTo(handle.pos)<35,'service is within a 35 m walking route');
+ const body={p:start.clone(),v:V3(),w:.32,h:1.75,ground:true};
+ for(const next of [corner,handle.pos]){
+  for(let i=0;i<=20;i++){
+   const pos=body.p.clone().lerp(next,i/20);
+   assert.equal(groundAt(pos.x,pos.y+2,pos.z),pos.y);
+   assert.equal(solid(pos.x,pos.y+1,pos.z,.36,.8).length,0,'arrival aisle clears counter and parked Kestrel');
+  }
+  walk(body,next);
+ }
+ G.player.pos.copy(body.p).y+=1.1;
+ G.docked=port.id;
+ handle.f();
+ walk(body,corner);walk(body,start);
+ G.vehicles.pop();
+};
+for(const [port,handle,id] of [[station,stores,'marrowlight-passenger-stores'],[drift,driftStore,'threadneedle-stores']]){
+ arrivalWalk(port,handle);
+ assert.equal(shop,id);
+ assert.deepEqual(merchant(id).spot,handle.pos.toArray());
+ assert.deepEqual(merchant(id).services,['repair','craft']);
+ const offer=listing(id).find(q=>q.id==='repair_kit');
+ const fundsBefore=G.credits;
+ assert.ok(buy(id,offer.key).ok,'existing checkout at the relocated counter');
+ assert.equal(G.credits,fundsBefore-offer.price);
+ assert.equal(listing(id).find(q=>q.key===offer.key).left,offer.left-1);
+}
+arrivalWalk(drift,dispatch);
+assert.equal(G.flags.orbitalOps[HORBIT]['lantern-buoy'],1);
+const buoy=o.chart().places.find(p=>p.id==='lantern-buoy');
+assert.ok(buoy?.arrival);
+G.mode='fly';
+G.veh={zone:HORBIT,D:{space:true},pos:buoy.p.clone(),vel:V3()};
+o.update(1/60);
+handles.find(h=>h.label==='Recover the manifest').f();
+assert.equal(G.flags.orbitalOps[HORBIT]['lantern-buoy'],3);
+G.mode='foot';
+o.update(1/60);
+arrivalWalk(drift,dispatch);
+assert.equal(G.flags.orbitalOps[HORBIT]['lantern-buoy'],4);
 const desk=handles.find(h=>h.label==='Passenger witness desk'),clock=handles.find(h=>h.label==='Read passenger clock');assert.ok(desk&&clock);
 G.docked=station.id;G.player.pos.copy(desk.pos);const funds=G.credits;desk.f();assert.equal(G.credits,funds);
 G.mode='fly';G.veh={zone:HORBIT,D:{space:true},pos:clock.pos.clone(),vel:V3(60,0,0)};clock.f();assert.equal(G.flags.orbitalOps?.[HORBIT]?.['passenger-clock'],undefined);
@@ -193,7 +261,40 @@ for(const h of [manifest,transfer]){assert.equal(groundAt(h.pos.x,h.pos.y+2,h.po
 const copyFunds=G.credits;G.player.pos.copy(transfer.pos);transfer.f();assert.equal(G.credits,copyFunds);
 G.docked=yacht.id;G.player.pos.copy(manifest.pos);manifest.f();assert.equal(G.flags.orbitalOps[HORBIT]['amber-sill-manifest'],4);
 G.docked=station.id;G.player.pos.copy(transfer.pos);transfer.f();transfer.f();assert.equal(G.credits,copyFunds+290);
-o.unload();assert.equal(handles.length,0);
+arrivalWalk(station,desk);
+G.player.pos.copy(transfer.pos);transfer.f();
+const fileAudit=opts.find(q=>q.t==='File the public passage audit').f;
+const auditSaves=saves;
+G.player.pos.x+=10;fileAudit();assert.equal(saves,auditSaves);
+G.player.pos.copy(transfer.pos);fileAudit();fileAudit();assert.equal(saves,auditSaves+1);
+assert.equal(G.credits,copyFunds+290,'archival audit cannot repay previous dispatches');
+const auditId='habes-public-passage-audit';
+const roundtrip=upgrade(JSON.parse(JSON.stringify({v:2,story:1,flags:G.flags,rpgx:{journal:journalSave()},owned:['kestrel']})),VEH);
+assert.equal(roundtrip.flags.orbitalOps[HORBIT][auditId],4);
+journalLoad(roundtrip.rpgx.journal);
+assert.ok(unlocked(auditId),'the audit unlocks a lasting journal/Codex entry');
+G.api.spawnShips=spawnShips;G.api.removeEnts=removeEnts;
+const seenLanes=new Set();
+for(const port of G.places){
+ o.ambient(port.pos,G.ents);
+ const arrival=G.ents.at(-1);
+ assert.ok(arrival.passive&&arrival.dest&&arrival.zone===HORBIT);
+ seenLanes.add(arrival.name);
+ const initial=G.ents.length;
+ o.ambient(port.pos,G.ents);assert.equal(G.ents.length,initial,'one active ship per traffic lane');
+ for(let i=0;i<=32;i++){
+  const q=arrival.pos.clone().lerp(arrival.dest,i/32);
+  assert.equal(solid(q.x,q.y,q.z,arrival.r).length,0,'civilian route clears world solids');
+ }
+}
+assert.equal(seenLanes.size,3);
+const finished=G.ents[0];finished.mission=true;finished.arrived=true;
+o.ambient(drift.pos,G.ents);
+assert.ok(finished.removed&&!finished.group.parent&&!G.ents.includes(finished),'arrived mission-tagged civilian ship cleaned up');
+o.refresh();
+assert.equal(G.ents.length,0);
+o.ambient(station.pos,G.ents);
+o.unload();assert.equal(handles.length,0);assert.equal(G.ents.length,0);
 const {applyHabesMarketTerms}=await import('../js/habes-story.js');const economy=await import('../js/economy.js');
 for(const choice of Object.keys(CHOICES)){let s={};for(const [action,arg] of [['accept'],['read',0],['read',1],['hearing'],['read',2],['read',3],['compact'],['choice',choice],['close']])s=act(s,action,arg);assert.equal(s.step,7);assert.equal(s.choice,choice);const flags={habes:s};applyHabesMarketTerms(flags,s);applyHabesMarketTerms(flags,s);assert.equal(Object.keys(flags.econ.lasting).length,3);assert.deepEqual(Object.values(flags.econ.lasting).map(q=>q.mul),({audit:[.90,.98,.98],joint:[.98,.90,.96],crown:[.96,.98,.90]})[choice]);const restored=upgrade({v:2,story:0,flags:JSON.parse(JSON.stringify(flags)),last:'glassmere',lastZone:HZONE},VEH);assert.equal(restored.flags.habes.choice,choice);assert.equal(Object.keys(restored.flags.econ.lasting).length,3);assert.ok(economy.buyPrice(restored.flags,'habes-glassmere-stores','silk')<=economy.buyPrice({},'habes-glassmere-stores','silk'));}
 assert.equal(cleanHabes({step:7,evidence:0,choice:'audit'}).step,1);
