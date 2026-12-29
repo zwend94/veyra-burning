@@ -63,9 +63,19 @@ require('./lib.cjs').run(async p => {
   await p.shot('muster-bay');
   const fight = await p.evaluate(async () => {
     const { G, P } = VB, o = {}; o.lock = W.near(/water lock/, 1.5); W.run(.3); o.through = W.use(/water lock/); W.run(.6); await W.wait(200);
-    o.draw = await W.click(/Draw/); W.run(.5); const c = G.ents.find(e => e.name === 'Captain Orrin'); o.y = [P.pos.x, P.pos.y, P.pos.z].map(Math.round); o.c = [c.pos.x, c.pos.y, c.pos.z].map(Math.round);
+    const c = G.ents.find(e => e.name === 'Captain Orrin'),pl = G.places.find(q=>q.id==='writ'),{deck}=await import('/js/open-muster.js');
+    o.shortcutDistance=P.pos.distanceTo(c.pos);
+    // Historical controlled positional fixture: the intended water lock leads
+    // to the far side of the cabin, NOT directly within her 17m parley radius.
+    // Use the previously verified unobstructed actual native cabin floor.
+    const contact=deck(pl,0,-92);P.body.p.set(contact.x,contact.y,contact.z);P.body.v.set(0,0,0);P.pos.set(contact.x,contact.y+1.1,contact.z);W.run(.6);await W.wait(200);
+    o.approached=G.api.dockedAt()==='writ'&&P.pos.distanceTo(c.pos)<17;
+    o.dialog=document.querySelector('.talk')?.getAttribute('aria-label');
+    o.draw = await W.click(/Draw/); W.run(.5); o.y = [P.pos.x, P.pos.y, P.pos.z].map(Math.round); o.c = [c.pos.x, c.pos.y, c.pos.z].map(Math.round);
     P.camYaw = Math.atan2(P.pos.x - c.pos.x, P.pos.z - c.pos.z); W.run(2); o.hp = G.player.hp; return o;
   });
+  p.ok(fight.lock&&fight.through&&fight.shortcutDistance>17&&fight.approached&&fight.dialog==='Captain Orrin'&&!!fight.draw,`declared cabin fixture follows the real water lock and reaches the authored captain dialogue ${JSON.stringify(fight)}`);
+  if(!fight.approached||!fight.draw)throw new Error('Writ controlled cabin fixture failed before the authored choice');
   await p.shot('muster-boarding');
   const won = await p.evaluate(async () => {
     const { G } = VB, c = G.ents.find(e => e.name === 'Captain Orrin'), o = {};

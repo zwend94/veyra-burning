@@ -96,8 +96,14 @@ const rest = ({ job, s, who }, { ending, talk }) => {
 
   // leaving the zone takes them; coming back brings them again
   for (const t of troops) t.removed = true; b.tick(.2); assert.ok(b.d.all && b.d.all !== troops);
-  if (who.includes('hadda')) { handles.find(h => /water lock/.test(h.label)).f(); assert.ok(G.player.pos.lengthSq() > 0); }
-  const o = b.d.officer; at = o.pos.clone(); assert.ok(!b.tick(.2));
+  const o = b.d.officer;
+  if (who.includes('hadda')) {
+    handles.find(h => /water lock/.test(h.label)).f(); assert.ok(G.player.pos.lengthSq() > 0);
+    at=G.player.pos.clone();assert.ok(at.distanceTo(o.pos)>17,'actual shortcut lands beyond the parley radius, as recorded in hosted lifecycle');
+    assert.ok(!b.tick(.2));assert.equal(menu,null,'not a captain dialogue until a real approach');
+  }
+  // The proven clear native cabin approach lies inside her 17m radius.
+  at=M.deck(place,0,-92).add(V3(0,1.1,0));assert.ok(at.distanceTo(o.pos)<17);assert.ok(!b.tick(.2));
   assert.ok(menu, 'she talks first'); o.hit(999, G.player); assert.ok(o.alive && o.hull === 260, 'not a target while talking');
   const priorAlign=R.rpgState().align;
   if (talk) pick(/stand down/); else { pick(/Draw/); assert.ok(b.d.all.every(e=>e.calm===0&&e.alert&&e.angry&&e.missionAngry),'authored confrontation choice restores ordinary original guard state'); for (let i = 0; i < 20 && !M.read().taken; i++) o.hit(60, G.player); }
@@ -105,7 +111,16 @@ const rest = ({ job, s, who }, { ending, talk }) => {
   assert.equal(lastSaved?.align,talk?Math.min(100,priorAlign+4):priorAlign,'the peaceful earned choice is in the same saved checkpoint');
   assert.ok(o.alive && o.hull > 0 && o.faction === 'civil', 'beaten, not killed'); assert.ok(b.d.all.every(e => e.faction === 'civil'));
   let n = 0; while (!b.tick(.2)) assert.ok(++n < 40); b.end();
-  const d = s[2]; d.start(); at = V3(0, 0, 0); d.tick(.2); handles.find(h => /Decide/.test(h.label)).f(); pick(/Not yet/); assert.ok(!d.tick(.2)); handles.find(h => /Decide/.test(h.label)).f(); pick(ending); assert.ok(d.tick(.2)); d.end();
+  const d = s[2]; d.start();
+  // Exact ordinary phone trace in local deck coordinates: Captain is reached
+  // at 16.65m but desk is a separate 12.65m away. No autopay or auto-dialogue.
+  at=M.deck(place,-.5,-87.357620240611).add(V3(0,1.1,0));
+  const desk=M.deck(place,0,-100),creditsBeforeDecision=G.credits;
+  assert.ok(at.distanceTo(o.pos)<17&&at.distanceTo(desk)>8,'captain parley approach does not reach the allocation desk');
+  assert.ok(!d.tick(.2));assert.equal(menu,null);assert.equal(M.read().pick,null);assert.equal(G.credits,creditsBeforeDecision);
+  assert.ok(handles.some(h=>/Decide/.test(h.label)),'actual desk prompt is registered');
+  at=desk.clone().add(V3(0,1.1,6));assert.ok(at.distanceTo(desk)<8);assert.ok(!d.tick(.2));assert.ok(menu,'ordinary desk approach opens separate allocation dialogue');
+  pick(/Not yet/); assert.ok(!d.tick(.2)); at=desk.clone().add(V3(0,1.1,2)); handles.find(h => /Decide/.test(h.label)).f(); pick(ending); assert.ok(d.tick(.2)); d.end();
   // dropped between the choice and the farewell: the choice is kept and paid once
   const again = H.makeJob('road_bridge').steps(); for (const i of [0, 1, 2]) { again[i].start(); assert.ok(again[i].tick(.1)); }
   const f = s[3]; f.start(); let k = 0; while (!f.tick(.5)) assert.ok(++k < 10);
