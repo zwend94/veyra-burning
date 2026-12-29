@@ -1,3 +1,11 @@
+## Base-game completion audit: local baseline rerun — 2026-12-29
+
+Local Chromium (software rendering) on main `eacdb93` plus one test-only commit; local runs, not hosted CI, not physical-device evidence.
+- `tests/quests.cjs` heist, rescue, investigation, escort, rivalry: all pass (rivalry timed out only when run five-way in parallel; passes alone). The giver-does-not-re-offer baseline failure in HANDOFF no longer reproduces.
+- `tests/deeplevels.cjs`: 17 checks pass.
+- `tests/interiors.cjs`: the "eleven rooms" assertion was stale test drift (`roomList` also returns two campaign rooms); now counts non-campaign rooms and passes. Still failing, unchanged: the Ward garrison fight. A traced run shows the no-refill pilot bot dies in the first squad (trooper + bulwark) with two foes left; the test header says "Written, not yet run", so the scenario was never shown passable. Not a verified game defect; no balance change made.
+- Read-only source scan for player-facing stubs found only intentional gates and dialogue exits (e.g. Pale Derrick chart copy, "Price unavailable" guards); no new dead end confirmed. Remaining known gaps unchanged: two Keys Cut and one Steam Wash Halden shutters (no existing key-cutting or laundry mechanic to reuse).
+
 ## Takeover release and performance-policy evidence — 2026-12-29
 
 Owner's 07:56 CST takeover assigns the two exhausted Codex sessions to Dot, superseding previous exclusive Codex ownership (historical snapshots below retained). No new world activation, changed gameplay requirements or broadened acceptance exceptions. The first takeover evidence window records three verified merged entries since the overnight #358 baseline:
