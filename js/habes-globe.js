@@ -65,8 +65,17 @@ void main(){vec3 n=normalize(vN);
  const g=new THREE.Group();g.position.copy(center);g.name='local-planet-globe';// the name the shared orbit-art fixture looks for
  const body=new THREE.Mesh(new THREE.SphereGeometry(radius,112,72),surf),halo=new THREE.Mesh(new THREE.SphereGeometry(radius*1.028,64,40),air);
  const moonGeo=new THREE.IcosahedronGeometry(1,3),moonMat=new THREE.MeshStandardMaterial({color:0xcfcabd,roughness:.95,metalness:0});
- moons=new THREE.InstancedMesh(moonGeo,moonMat,MOONS.length);moons.frustumCulled=false;placeMoons();
- g.add(body,halo,moons);g.userData.dispose=()=>{body.geometry.dispose();halo.geometry.dispose();surf.dispose();air.dispose();moonGeo.dispose();moonMat.dispose();moons=null;};
+ const moonInstances=new THREE.InstancedMesh(moonGeo,moonMat,MOONS.length);
+ moons=moonInstances;moonInstances.frustumCulled=false;placeMoons();
+ g.add(body,halo,moonInstances);
+ let disposed=false;
+ g.userData.dispose=()=>{
+  if(disposed)return;
+  disposed=true;
+  if(moons===moonInstances)moons=null;
+  moonInstances.dispose();
+  body.geometry.dispose();halo.geometry.dispose();surf.dispose();air.dispose();moonGeo.dispose();moonMat.dispose();
+ };
  return g;
 }
 

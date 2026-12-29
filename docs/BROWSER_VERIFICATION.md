@@ -42,6 +42,10 @@ During active development, check main for a new consolidated regression every 30
 - If browser setup is new or uncertain, use a short smoke job such as `node tests/cantina.cjs`.
 - Rules while testing: at most three browsers at once (four ran out of memory); a test run on its own serves the working tree, so **do not edit `js/` while any browser test is running**; never weaken a check, never `--accept` a baseline from a run that was not clean.
 
+For a focused capture on an accelerated Chromium host, run `VB_HARDWARE=1 node tests/budget.cjs phone --habes-evidence` from a clean checkout. Use `VB_CHROMIUM_EXECUTABLE=/path/to/chromium` to select an installed binary. A software diagnostic uses the same command without `VB_HARDWARE=1`.
+
+The command prints the path to the JSON report and stores the five screenshots beside it. It uses the existing budget views of the Glassmere palace, Silverfall retreat, Marrowlight hangar, Habes orbit and surface. The iOS phone budget profile uses Low at 844×390 with DPR 1. A Chromium run exercises that viewport and its ceilings. Physical acceptance requires the iOS browser and device. The report keeps CDP heap and backing storage separate from the descriptor estimates for geometry, textures, shadows and post-processing. These are fixed-view samples with unforced GC and a stopped game loop. The full budget suite and ordinary-input device acceptance apply separately.
+
 ## 2. How to read a failure
 
 Sort every failure into one of these before calling anything a defect:

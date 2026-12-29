@@ -1,3 +1,11 @@
+## Pier, Habes resource ownership, and Kharuun tier references
+
+The full Low phone-profile run records Pier at 215 draws against the existing iOS-profile ceiling of 210 on both `fb33e20` and `33aa29b` using Chromium/SwiftShader. The existing Pier attribution groups 149 colour and 26 shadow draws under scene meshes. Reproduce it with `VB_BUDGET_PROFILE=pier node tests/budget.cjs phone`. Pier remains an open city-batch regression and the full phone check reports failure. Physical iOS acceptance remains open.
+
+The native Habes shell retains 5,107,559 bytes of geometry attributes and indices after exact indexing, down from 5,937,200 bytes (829,641 bytes saved). Both builds have 25 shell draws, 99,452 triangles and 916 colliders. The lifecycle test observes one release per surface-owned geometry, one moon instance release per orbit exit, and zero held regional asset bytes after late lease completion. Those measurements cover owned resources. The five staged browser samples and whole-game sequence still measure distinct heap workloads.
+
+Run `VB_CHROMIUM_EXECUTABLE=/usr/bin/chromium node tests/asset-quality-visual.cjs desktop --single=kharuun-hab` to repeat the 960×540 Chromium 156 SwiftShader reference at native Ashwater. The camera and collision bounds match. The manifest assets have 192, 648 and 1,736 triangles respectively and two asset draws at each tier. The fixture also checks return to Low and departure. Use the PNGs for visual review. [Low](docs/evidence/asset-variants/kharuun-hab/low.png) · [Medium](docs/evidence/asset-variants/kharuun-hab/medium.png) · [High](docs/evidence/asset-variants/kharuun-hab/high.png)
+
 ## Stillblade customization — 2026-12-29
 
 Local software-render browser runs unless noted; screenshots in ignored `tests/shots`.

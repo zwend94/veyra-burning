@@ -60,7 +60,7 @@ export function buildHabesGround(extra=[]){
  // One water draw: the sea and every basin share the material, which reads
  // its ripple scale and colour from the water level.
  const inner=new THREE.Mesh(mergeFlat([seaGeo,basin,lagoon,...extra]),poolMat);
- return {meshes:[ground,inner],dispose(){for(const m of [ground,inner]){m.geometry.dispose();m.material.dispose();}}};
+ return [ground,inner];
 }
 // Positions and normals only; enough for the flat water planes.
 export function mergeFlat(list){

@@ -9,6 +9,7 @@ import {buildGlassmere} from './habes-palace.js';
 import {buildRegions} from './habes-regions.js';
 import {buildHabesGround} from './habes-terrain.js';
 import {habesStone} from './habes-look.js';
+import {indexStaticBatch} from './static-buffers.js';
 const C={stone:0xe6dcc3,trim:0xb19a61,jade:0x356c65,night:0x29444c,roof:0x254941,grass:0x50754d,water:0x3b9d9d,pave:0xbab6a3};
 export function buildHabesScene(){
  const group=new THREE.Group(),boxes=[],K=new Kit(),o={flat:true},ownedMaterials=[],fallbacks=new Map();
@@ -242,8 +243,24 @@ export function buildHabesScene(){
  const pools=[];const plane=(x,y,z,w,d)=>{const g=new THREE.PlaneGeometry(w,d);g.rotateX(-Math.PI/2);g.translate(x,y,z);pools.push(g);};
  for(const s of [-1,1])plane(s*25,.27,16,16.1,21.1);
  for(const d of DISTRICTS)if(d.id==='silverfall')plane(d.x,.27,d.z-28,16.2,7.2);else if(d.id==='quiet-isle')plane(d.x,.23,d.z-35,37,6.2);
- const land=buildHabesGround(pools);for(const m of land.meshes)group.add(m);
+ for(const mesh of buildHabesGround(pools)){group.add(mesh);ownedMaterials.push(mesh.material);}
  const arch=K.build({compact:true,cast:true,mat:stone}),plants=H.N.build({compact:true,cast:false,mat:leaf});
+ // Every attribute and triangle keeps its original value and order.
+ for(const mesh of [...arch.children,...plants.children])indexStaticBatch(mesh.geometry);
  group.add(arch,plants);
- return {group,boxes,fallbacks,setNight(n){skyMat.color.lerpColors(dayTint,nightTint,Math.max(0,Math.min(1,n)));},dispose(){group.removeFromParent();group.traverse(m=>m.geometry?.dispose());land.dispose();for(const m of ownedMaterials){m.map?.dispose();m.dispose();}}};
+ let disposed=false;
+ return {
+  group,boxes,fallbacks,
+  setNight(n){skyMat.color.lerpColors(dayTint,nightTint,Math.max(0,Math.min(1,n)));},
+  dispose(){
+   if(disposed)return;
+   disposed=true;
+   group.removeFromParent();
+   group.traverse(m=>m.geometry?.dispose());
+   for(const material of ownedMaterials){material.map?.dispose();material.dispose();}
+   group.clear();
+   fallbacks.clear();
+   ownedMaterials.length=0;
+  },
+ };
 }
