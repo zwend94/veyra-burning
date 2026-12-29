@@ -73,7 +73,7 @@ export function buildHabesScene(){
    pavement(s*40,-2,80,8,C.pave,.08);pavement(x,-34,34,48,C.stone,.08);
    wall(x-15,-34,1,28,6.5);wall(x+15,-34,1,28,6.5);wall(x,-47.5,30,1,6.5);
    for(const f of [-1,1]){
-     wall(x+f*10,-20.5,10,1,6.5,C.jade);
+     wall(x+f*10,-20.5,10,.96,6.5,C.jade);
      for(const z of [-43,-34,-25])column(x+f*12,z,6);
      for(let j=0;j<3;j++)box(x+f*10-3+j*3,4.2,-19.95,.65,2.8,.12,C.trim,false);
    }
@@ -89,7 +89,7 @@ export function buildHabesScene(){
    box(x,.5,-44,13,1,2,C.trim);
    K.tor(x,2,-44,1,.14,0x9ccac1,{seg:16,rs:5,flat:true});
  }
- pavement(0,103,24,24,C.trim,.12);pavement(0,103,22,22,C.night,.18);
+ pavement(0,103,24,24,C.trim,.14);pavement(0,103,22,22,C.night,.18);
  K.tor(0,.24,103,9,.2,0xe3cb7d,{rx:Math.PI/2,seg:32,rs:5,glow:1.15});
  for(const s of [-1,1])for(const t of [-1,1])box(s*14,.5,103+t*14,.8,1,.8,C.trim,false);
  // Houses/retreats/quay and independent island lodge get distinct open rooms,
@@ -122,7 +122,7 @@ export function buildHabesScene(){
      // existing central house avenue and reservoir approach remain open.
      const hx=x-48,hz=z+9;
      pavement(hx,hz,22,20,C.stone,.06);
-     wall(hx,hz-10,20,.8,5,C.stone);
+     wall(hx,hz-10,19.96,.8,5,C.stone);
      for(const side of [-1,1]){
        wall(hx+side*9.5,hz,1,20,5,C.jade);
        wall(hx+side*7,hz+10,6,.8,5,C.stone);
@@ -143,14 +143,14 @@ export function buildHabesScene(){
    } else if(d.id==='tessivar-quay'){
      // Passenger shop is now visibly sheltered at its established physical
      // merchant position, door-facing the landing plaza and road.
-     const hx=x-10,hz=z+8;pavement(hx,hz,13,22,C.stone,.06);
+     const hx=x-10,hz=z+8;pavement(hx,hz,13,22,C.stone,.10);
      // Native habes-reception-terrace lease supplies the actual open arrival canopy; its exact column fallback is below.
      box(hx-3.5,.66,hz-7,3,1.32,1.4,C.jade);
    } else if(d.id==='quiet-isle') {box(x,.1,z-35,38,.2,7,C.water);K.tor(x,4,z-33,4,.4,C.trim,{seg:18,rs:6,flat:true});
      // Covered resort terrace flanks the public avenue, retaining the
      // complete drive lane, landing pad and lodge entrances.
      for(const s of [-1,1]){
-       const xx=x+s*17; pavement(xx,z+20,12,24,C.stone,.09);
+       const xx=x+s*17; pavement(xx,z+20,12,24,C.stone,.10);
        for(const dz of [9,30]){column(xx+s*5,z+dz,4.8);}
        box(xx,5.05,z+20,13,.5,25,C.trim);K.taper(xx,6,z+20,12,1.5,24,.65,.82,C.jade,o);
        for(const dz of [15,25]){box(xx,.85,z+dz,4,.22,2.4,C.trim);box(xx,.4,z+dz-2.2,5,.6,1,C.jade);box(xx,.4,z+dz+2.2,5,.6,1,C.jade);}

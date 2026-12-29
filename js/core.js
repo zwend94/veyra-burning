@@ -129,13 +129,13 @@ export class Kit {
       for (const q of this.g) (small(q.p) ? dG : Gl).push(q);
     }
     const fill = (g, lit, glow) => {
-      if (lit.length) { const geo = Kit.merge(lit, o.compact); if (o.staticBuffers) indexStaticBatch(geo); const m = new THREE.Mesh(geo, o.mat || mats.lit); m.castShadow = o.cast !== false && !(o.compact && g !== grp); m.receiveShadow = o.receive !== false; g.add(m); g.userData.lit = m; }
+      if (lit.length) { const geo = Kit.merge(lit, o.compact); if (o.staticBuffers) indexStaticBatch(geo); if (o.pack) packSurface(geo, o.pack === 'color'); const m = new THREE.Mesh(geo, o.mat || mats.lit); m.castShadow = o.cast !== false && !(o.compact && g !== grp); m.receiveShadow = o.receive !== false; g.add(m); g.userData.lit = m; }
       if (glow.length) {
         const mat = o.glow || mats.glow;
         // Static unlit meshes never use vertex normals (no environment map,
         // animation or collision raycast). Keep normals for every other caller.
         const normals = !(o.staticBuffers && mat.isMeshBasicMaterial && !mat.envMap);
-        const geo = Kit.merge(glow, false, normals); if (o.staticBuffers) indexStaticBatch(geo);
+        const geo = Kit.merge(glow, false, normals); if (o.staticBuffers) indexStaticBatch(geo); if (o.pack) packSurface(geo, o.pack === 'color');
         const m = new THREE.Mesh(geo, mat); g.add(m); g.userData.glow = m;
       }
     };
@@ -143,6 +143,23 @@ export class Kit {
     if (dL) { const det = new THREE.Group(); fill(det, dL, dG); grp.add(det); grp.userData.detail = det; }
     return grp;
   }
+}
+
+// Lossless to the eye and less than half the bytes: normals in 8 bits, colour in 16. A batch with boosted colours (past 1)
+// uses half floats so nothing clips. Only for finished scenery: code that later reads these arrays as floats must use getX.
+// keepNormals: hulls that share float positions and normals between liveries pack their own colour only.
+export function packSurface(geo, keepNormals = false) {
+  const n = keepNormals ? null : geo.attributes.normal, c = geo.attributes.color;
+  if (n?.array instanceof Float32Array) {
+    const a = new Int8Array(n.array.length); for (let i = 0; i < a.length; i++) a[i] = Math.round(n.array[i] * 127);
+    geo.setAttribute('normal', new THREE.BufferAttribute(a, 3, true));
+  }
+  if (c?.array instanceof Float32Array) {
+    const from = c.array, a = new Uint16Array(from.length), boosted = from.some(v => v > 1);
+    for (let i = 0; i < a.length; i++) a[i] = boosted ? THREE.DataUtils.toHalfFloat(from[i]) : Math.round(Math.max(0, from[i]) * 65535);
+    geo.setAttribute('color', boosted ? new THREE.Float16BufferAttribute(a, 3) : new THREE.BufferAttribute(a, 3, true));
+  }
+  return geo;
 }
 
 // ---------------------------------------------------------------- materials
