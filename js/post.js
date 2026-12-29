@@ -19,7 +19,7 @@ void main(){
     vec2 px=1./uRes; vec3 r=vp(vUv+vec2(px.x,0.)),l=vp(vUv-vec2(px.x,0.)),t=vp(vUv+vec2(0.,px.y)),b=vp(vUv-vec2(0.,px.y));
     vec3 dx=abs(r.z-P.z)<abs(P.z-l.z)?r-P:P-l, dy=abs(t.z-P.z)<abs(P.z-b.z)?t-P:P-b; vec3 N=normalize(cross(dx,dy));
     float R=clamp(d*.055,.45,16.), occ=0.; vec2 sc=vec2(uP[0][0],uP[1][1])*.5*R/max(.1,-P.z);
-    for(int i=0;i<AO_TAPS;i++){ float f=(float(i)+.5+n*.5)/float(AO_TAPS), a=(float(i)*2.399963)+n*6.2831853; vec3 q=vp(vUv+vec2(cos(a),sin(a))*f*sc)-P; float L=length(q)+1e-4; occ+=max(0.,dot(N,q)/L-.12)*smoothstep(R*1.6,R*.35,L); }
+    for(int i=0;i<AO_TAPS;i++){ float f=(float(i)+.5+n*.5)/float(AO_TAPS), a=(float(i)*2.399963)+n*6.2831853; vec3 q=vp(vUv+vec2(cos(a),sin(a))*f*sc)-P; float L=length(q)+1e-4; occ+=max(0.,dot(N,q)/L-.12)*(1.-smoothstep(R*.35,R*1.6,L)); }
     float ao=clamp(1.-occ/float(AO_TAPS)*2.3*uAO,.25,1.); ao=mix(ao,1.,smoothstep(700.,1400.,d)); float lum=dot(c,vec3(.2126,.7152,.0722)); c*=mix(ao,1.,smoothstep(.55,1.6,lum));
   }
 #endif
@@ -31,7 +31,7 @@ void main(){
       for(int i=0;i<SSR_STEPS;i++){ vec3 q=P+R*t; if(q.z>-.05) break; vec4 k=uP*vec4(q,1.); u=k.xy/k.w*.5+.5; if(u.x<0.||u.x>1.||u.y<0.||u.y>1.) break; float zz=vp(u).z, dz=zz-q.z; if(dz>0.&&dz<st*2.5+.6){ hit=1.; float lo=t-st,hi=t; for(int j=0;j<5;j++){ float m=(lo+hi)*.5; vec3 g=P+R*m; vec4 h=uP*vec4(g,1.); u=h.xy/h.w*.5+.5; if(vp(u).z>g.z) hi=m; else lo=m; } break; } t+=st; st*=1.17; }
       vec2 e=smoothstep(vec2(0.),vec2(.1),u)*smoothstep(vec2(0.),vec2(.1),1.-u); float fr=.06+.94*pow(1.-max(0.,dot(-I,up)),4.);
       float br=(1.5+min(length(u-vUv)*22.,7.))*(1.+1.6*(1.-pud))/uRes.y*3.; vec3 rs=vec3(0.); for(int k=0;k<6;k++){ float an=float(k)*1.0472+.4; vec2 o=vec2(cos(an)*.6,sin(an)*2.4)*br*(k<3?1.:.45); rs+=min(texture2D(tDiffuse,u+o).rgb,vec3(1.6)); } rs/=6.; rs/=1.+.55*max(0.,dot(rs,vec3(.2126,.7152,.0722))-.35);
-      vec3 rc=mix(uFogCol*.55,rs,hit*e.x*e.y); float k=uWet*flatUp*mix(.2,.85,pud)*clamp(fr*1.3+.06,0.,.65)*smoothstep(170.,90.,d); c*=1.-.3*uWet*flatUp*mix(.4,1.,pud); c=mix(c,rc,k); } }
+      vec3 rc=mix(uFogCol*.55,rs,hit*e.x*e.y); float k=uWet*flatUp*mix(.2,.85,pud)*clamp(fr*1.3+.06,0.,.65)*(1.-smoothstep(90.,170.,d)); c*=1.-.3*uWet*flatUp*mix(.4,1.,pud); c=mix(c,rc,k); } }
 #endif
   vec3 V=normalize(mat3(uCamW)*(uInvP*vec4(vUv*2.-1.,1.,1.)).xyz); float s=max(0.,dot(V,uSunW));
   if(!sky&&uHaze>0.){ vec3 W=(uCamW*vec4(P,1.)).xyz; float h=exp(-max(0.,(W.y+uCamW[3].y)*.5+60.)/420.); float a=(1.-exp(-d*.00042*h))*uHaze; c=mix(c,uFogCol*(1.-.35*uNight)+uSunCol*(pow(s,5.)*.75+pow(s,40.)*.6),a*.62); }
@@ -39,12 +39,12 @@ void main(){
   if(uShaft>.001){ vec2 st=(uSunUv-vUv)/float(SHAFT_TAPS)*.85, u=vUv+st*n; float a=0.,w=1.; for(int i=0;i<SHAFT_TAPS;i++){ vec2 k=clamp(u,0.,1.); a+=step(.9999999,texture2D(tDepth,k).r)*w*step(abs(u.x-.5),.5)*step(abs(u.y-.5),.5); w*=.955; u+=st; } float g=a/float(SHAFT_TAPS); vec2 q=(uSunUv-vUv)*vec2(uRes.x/uRes.y,1.); c+=uSunCol*g*uShaft*exp(-dot(q,q)*2.6)*.5; }
 #endif
   float L=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(L),c,1.1); c*=mix(vec3(.9,1.,1.14),vec3(1.05,1.,.95),smoothstep(.02,.5,L)); // cool shadows, warm lights
-  c*=1.+.75*uNight*smoothstep(.22,0.,L); c*=1.-dot(off,off)*.42; c+=(n-.5)*.0025; gl_FragColor=vec4(max(c,0.),1.);
+  c*=1.+.75*uNight*(1.-smoothstep(0.,.22,L)); c*=1.-dot(off,off)*.42; c+=(n-.5)*.0025; gl_FragColor=vec4(max(c,0.),1.);
 }`;
 const _v = new THREE.Vector3();
 export class CinePass extends Pass {
   constructor(q) {
-    super(); this.mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, defines: { AO_TAPS: q > 1 ? 12 : 0, SHAFT_TAPS: q > 1 ? 22 : 12, SSR_STEPS: q > 1 ? 22 : 0 }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: FRAG,
+    super(); this.mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, defines: { AO_TAPS: q === 3 ? 20 : q === 2 ? 12 : 0, SHAFT_TAPS: q === 3 ? 32 : q === 2 ? 22 : 12, SSR_STEPS: q === 3 ? 32 : q === 2 ? 22 : 0 }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: FRAG,
       uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, uInvP: { value: null }, uCamW: { value: null }, uP: { value: null }, uSunV: { value: new THREE.Vector3() }, uSunW: { value: new THREE.Vector3() }, uSunCol: { value: new THREE.Color() }, uFogCol: { value: new THREE.Color() }, uRes: { value: new THREE.Vector2() }, uSunUv: { value: new THREE.Vector2() }, uShaft: { value: 0 }, uHaze: { value: 0 }, uAO: { value: 1 }, uSpeed: { value: 0 }, uNight: { value: 0 }, uTime: { value: 0 }, uWet: { value: 0 }, uRain: { value: 0 } } });
     this.quad = new FullScreenQuad(this.mat);
   }

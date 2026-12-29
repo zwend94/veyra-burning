@@ -264,3 +264,46 @@ console.log('ok green precincts: three durable decisions, full acquisition, save
  const ordinary=new THREE.Group(),other=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial());ordinary.add(other);const release=compactAshwaterContact(ordinary);assert.ok(other.visible);release();other.geometry.dispose();other.material.dispose();
  console.log('ok Ashwater 39 → 3 rigid-joint draws, exact '+vertices+' vertices / normals / colors, all three named dialogue routes, bone texture and geometry release, unsupported layout fallback');
 }
+
+// Warm subdivision parents must survive at a stable camera, so the old
+// eviction interval cannot continually rebuild the same active terrain.
+{
+  const { buildScene } = await import('../js/khscene.js');
+  const scene = buildScene();
+  const eye = V3(1500, height(1500, 300) + 1.7, 300);
+  const tiles = () => scene.group.children.filter(o => o.geometry?.hasAttribute('aSand'));
+  for (let i = 0; i < 100; i++) scene.update(0, eye, 0, 2);
+  const warm = tiles();
+  assert.ok(warm.length > 60);
+  assert.equal(new Set(warm.map(o => o.geometry.index.array.buffer)).size, 1);
+  assert.equal(new Set(warm.map(o => o.geometry.index)).size, warm.length);
+  for (let i = 0; i < 180; i++) scene.update(0, eye, 0, 2);
+  assert.deepEqual(tiles(), warm, 'no allocation or eviction at a stable camera');
+  const highVisible = warm.filter(o => o.visible).length;
+  for (let i = 0; i < 100; i++) scene.update(0, eye, 0, 0);
+  assert.ok(tiles().filter(o => o.visible).length < highVisible, 'Low uses coarser terrain');
+  assert.ok(tiles().length < warm.length, 'the previous active tier is evicted');
+  // Original High near-tile sampling is authoritative for the visual floor
+  // approximation. Low must not halve that sampling around the player: the
+  // previous 200m minimum caused metre-scale errors on the native terraces.
+  const {THREE}=await import('../js/core.js');
+  for(const [x,z] of [[1740,330],[1820,400],[700,120]]){
+    const eye=V3(x,height(x,z)+1.7,z),results=[];
+    for(const q of [2,0,1,3]){
+      for(let i=0;i<150;i++)scene.update(0,eye,0,q);
+      scene.group.updateMatrixWorld(true);
+      const visible=tiles().filter(o=>o.visible),samples=[];
+      for(let dx=-12;dx<=12;dx++)for(let dz=-12;dz<=12;dz++){
+        const ray=new THREE.Raycaster(V3(x+dx,1000,z+dz),V3(0,-1,0),0,2000);
+        const hit=ray.intersectObjects(visible,false)[0];assert.ok(hit,'native visible floor sample');
+        samples.push(hit.point.y);
+      }
+      assert.equal(samples.length,625);
+      if(results.length)assert.deepEqual(samples,results[0],'near grounded terrain geometry retained at quality '+q);
+      results.push(samples);
+    }
+    const errors=results[0].map((y,i)=>Math.abs(y-height(x-12+Math.floor(i/25),z-12+i%25)));
+    console.log('625 matched near floor ray samples all four presets',JSON.stringify({x,z,maxError:Math.max(...errors),meanError:errors.reduce((s,e)=>s+e,0)/625}));
+  }
+  scene.dispose();
+}

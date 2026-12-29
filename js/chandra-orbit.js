@@ -1,6 +1,7 @@
 import {G,THREE,V3,Kit} from './core.js';
 import {zoneRoot,addProvider} from './world.js';
 import {buildCapital} from './capitals.js';
+import {mountOrbitGlobe} from './celestial-view.js';
 import {registerOrbit} from './universe.js';
 import {makeDockPlace,chartFacility} from './orbit-facilities.js';
 import {registerMerchant} from './merchants.js';
@@ -25,7 +26,7 @@ const contract='transit-witness', discovery='parallax-relay';
 registerMerchant({id:'chandra-parallax-store',who:'chandra-parallax-store',name:'Parallax Chandlery',spec:'orbital',place:STATION,zone:ORBIT,world:ZONE,faction:'traders',spot:counter.toArray(),mul:1,purse:1400,buys:['utility','component','material'],stock:[['repair_kit',5],['shield_cell',4],['boost_charge',4],['circuit',8],['dock_resin',5]],services:['repair','craft']});
 
 export function setupChandraOrbit(makeGlobe,populate){
-  const assets={},root=zoneRoot(ORBIT);const harbour=createKiteHarbour();let globe=null,handles=[],ships=[],models=[],next=0;
+  const assets={},root=zoneRoot(ORBIT);const harbour=createKiteHarbour(),globe=mountOrbitGlobe(root,makeGlobe);let handles=[],ships=[],models=[],next=0;
   const stage=()=>operationStage(G.flags,ORBIT,contract);
   const action=(a,id=contract)=>advanceOperation(G.flags,ORBIT,id,a);
   function init({linkNodes}={}){
@@ -63,7 +64,7 @@ export function setupChandraOrbit(makeGlobe,populate){
     }else ui.toast(stage()===4?'The transit receipt is already entered.':'Survey the marked witness and return here.','info');
   }
   function load(){
-    if(globe)return;globe=makeGlobe();root.add(globe);harbour.load();
+    if(!globe.load())return;harbour.load();
     // Private owned capital berths share the chart/docking registry, but
     // civic dressing belongs only to native facilities with authored fixtures.
     models=Object.values(assets).filter(cap=>Array.isArray(cap.fixtures)).map(cap=>mountCivicModels(cap.group,cap.fixtures));
@@ -94,7 +95,7 @@ export function setupChandraOrbit(makeGlobe,populate){
   }
   let markerGroup;
   function unload(){harbour.unload();for(const m of models)m.dispose();models=[];for(const h of handles)h.remove();handles=[];if(ships.length)G.api.removeEnts(ships);ships=[];next=0;
-    globe?.removeFromParent();globe?.geometry.dispose();globe?.material.dispose();globe=null;
+    globe.unload();
     markerGroup?.removeFromParent();markerGroup?.traverse(o=>o.geometry?.dispose());markerGroup=null;
   }
   const site=(id,name,p,blurb)=>({id,name,x:p.x,y:p.y,z:p.z,p,layer:'orbit',kind:'place',ship:true,blurb,skipRadius:80,arrival:p.clone().add(V3(0,0,700))});
@@ -106,7 +107,7 @@ export function setupChandraOrbit(makeGlobe,populate){
     const i=next++%4,side=i%2?1:-1,src=hub.clone().add(V3(side*1700,460+i*100,950)),dst=hub.clone().add(V3(-side*2400,460+i*100,950));
     for(const e of G.api.spawnShips(['shuttle','freighter','shuttle','barge'][i],'civil',1,src,{spread:0,dest:dst,passive:true,name:['Liaison shuttle','Ceramic freighter','Passenger shuttle','Embassy stores'][i],face:dst})){e.mission=false;ships.push(e);}
   }
-  registerOrbit({zone:ORBIT,name:'Chandra orbit',clearHeat:true,chartTitle:'Space above Chandra',init,load,unload,chart,ambient,capitals:()=>assets,
+  registerOrbit({zone:ORBIT,name:'Chandra orbit',updateGlobeQuality:globe.updateQuality,clearHeat:true,chartTitle:'Space above Chandra',init,load,unload,chart,ambient,capitals:()=>assets,
     update(_dt,cam){harbour.update(_dt);if(cam)for(const cap of Object.values(assets))cap.group.visible=cam.distanceToSquared(cap.pos)<4400**2;},
     refresh(){harbour.refresh();if(ships.length)G.api.removeEnts(ships);ships=[];},
     operations:{marker(){return harbour.raceMarker() ?? (stage()===1?{pos:witness,zone:ORBIT,kind:'job',title:'Transit Witness',label:'Transit witness'}:stage()===3?{pos:desk,zone:ORBIT,kind:'job',title:'Transit Witness',label:'Parallax manifest desk'}:harbour.marker());}}});

@@ -171,7 +171,7 @@ function regions(){
   return [pl,...nearby,refuge,...city];
 }
 const paint=orbitalPaint;
-function makeGlobe(){return createLocalGlobe(RADIUS,center,{paint,air:[.68,.49,.89],dusk:[.98,.68,.46],glow:[1.0,.82,.67]});}
+function makeGlobe(quality){return createLocalGlobe(RADIUS,center,{paint,air:[.68,.49,.89],dusk:[.98,.68,.46],glow:[1.0,.82,.67]},quality);}
 registerPlanet({
   id:ZONE,name:'Chandra',zone:ZONE,orbit:ORBIT,top:TOP,terrain:height,landable:(x,z)=>!waterAt(x,z),fence(p){fence(p,G.mode==='fly');if(G.mode==='foot'&&waterAt(p.x,p.z)){if(leaveWater(p))return;const q=point(SITES.shore);p.copy(q);}},localSky:true,flightHandles:false,
   center,entryRadius:RADIUS+500,point:center,skipRadius:RADIUS+900,orbitArrival:center.clone().add(V3(0,0,RADIUS+1550)),

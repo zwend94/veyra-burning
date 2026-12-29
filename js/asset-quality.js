@@ -21,11 +21,11 @@ export const ASSET_QUALITY=Object.freeze({
 });
 export function qualityAssetId(id,quality,distance,previous=id) {
   const family=ASSET_QUALITY[id];
-  if(!family||!(quality===1||quality===2)||!(distance>=0))return id;
+  if(!family||!(quality===1||quality===2||quality===3)||!(distance>=0))return id;
   // A loaded or pending detail asset gets a small exit margin to prevent
   // repeated fetches at a single boundary, not a wider initial load radius.
-  const radius=family.range*(previous===family.medium||previous===family.high?1.18:1);
-  return distance<radius?(quality===2?family.high:family.medium):id;
+  const radius=family.range*(quality===3?1.15:1)*(previous===family.medium||previous===family.high?1.18:1);
+  return distance<radius?(quality>=2?family.high:family.medium):id;
 }
 // Never substitute an unrelated model or silently adopt another collision
 // footprint, animation contract, facing, or render draw count at a quality

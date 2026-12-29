@@ -23,7 +23,7 @@ export function observeFrameBudget(state, elapsed, { eligible, playing, quality,
   if (state.severe >= 3.5) {
     clearFramePressure(state);
     if (scale > .500001) return { scale: .5 };
-    if (playing && quality > 0 && state.downgrades < 2) {
+    if (playing && quality > 0 && state.downgrades < 3) {
       state.downgrades++;
       return { quality: quality - 1, scale };
     }
@@ -36,7 +36,7 @@ export function observeFrameBudget(state, elapsed, { eligible, playing, quality,
   if (state.slow <= 3.5) return null;
   state.slow = 0;
   if (scale > .720001) return { scale: Math.max(.72, scale - .14) };
-  if (playing && quality > 0 && state.downgrades < 2) {
+  if (playing && quality > 0 && state.downgrades < 3) {
     state.downgrades++;
     return { quality: quality - 1, scale: scale < .72 ? scale : 1 };
   }
