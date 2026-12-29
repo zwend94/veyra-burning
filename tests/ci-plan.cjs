@@ -12,8 +12,24 @@ assert.ok(plan(['js/input.js']).browser.includes('live-functional-desktop'));
 assert.ok(!plan(['css/style.css']).browser.includes('live-desktop'));
 assert.ok(!plan(['css/style.css']).browser.includes('planet-travel'));
 assert.ok(plan(['assets/x.glb']).browser.includes('asset-showroom'));
+
+// Registered Cinder ordinary desktop/phone tests must not silently disappear
+// when its actual placement module, fixture, asset or shared loader changes.
+for (const path of ['js/cinder-crew.js','tests/cinder-crew.mjs','tests/cinder-crew-browser.cjs','tools/build-cinder-cast.mjs','assets/ships/crooked-lantern.glb','js/asset-library.js']) {
+  const p=plan([path]);
+  assert.equal(p.risk,'targeted',path);
+  assert.ok(p.browser.includes('cinder-crew-'),path+' native desktop/phone');
+  assert.ok(p.deterministic.includes('node-cinder-crew'),path+' deterministic actual native encounter');
+  assert.ok(!p.browser.includes('planet-travel'),path+' no unrelated campaign travel');
+}
+assert.ok(plan(['js/main.js']).browser.includes('cinder-crew-'),'shared broad smoke includes native Cinder');
+assert.ok(!plan(['css/style.css']).browser.includes('cinder-crew-'),'unrelated UI preserves targeted scope');
+
 assert.ok(plan(['js/saves.js']).browser.includes('opening-choice-torn'));
 assert.ok(plan(['js/zenith.js']).browser.includes('zenith-commercial'));
+for (const path of ['js/audio-mix.js','js/ambient-stories.js','js/prelude-cue-gate.js','js/cinematic-timeline.js','js/immersion-presentation.js','tests/prologue-motion.cjs','tests/audio-immersion.mjs']) {
+  const p=plan([path]); assert.equal(p.risk,'targeted',path); assert.ok(p.browser.includes('immersion-')&&p.browser.includes('prologue-motion-'),path); assert.ok(p.deterministic.includes('node-audio-immersion')&&p.deterministic.includes('node-immersion-presentation'),path);
+}
 assert.equal(plan(['README.md'],true).mode,'release');
 assert.equal(plan([]).mode,'runtime');
 

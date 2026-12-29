@@ -8,6 +8,7 @@ import { applyAmbientLine } from './npc-ambient.js';
 import { G, clamp } from './core.js';
 import { UI_THEME as T, BLIP_COLORS as BLIP, uiAlpha as alpha } from './ui-theme.js';
 import { audio } from './audio.js';
+import { createImmersionPresentation } from './immersion-presentation.js';
 import { mapScreen } from './mapui.js';
 import { coachDismiss } from './coach.js';
 import { flightMarkerPosition } from './flight-hud.js';
@@ -304,12 +305,17 @@ function coach(o, h) {
   const k = h ? h.keys.join('|') : ''; if (o.ohint._k === k) return; o.ohint._k = k; o.ohint.textContent = ''; document.body.dataset.coach = h ? h.coach : '';
   for (const [key, what] of h?.keys || []) { const e = $('span', '', o.ohint); $('kbd', '', e, key); e.append(' ' + what); }
 }
+const immersion = createImmersionPresentation(audio, ({ speaker, text, cue }) => {
+  radio(speaker, text);
+  if (cue) audio.cue?.(cue, { channel: 'ambience', volume: .24 });
+});
 function hud(s) {
   ui.init();
   const mode = s.mode || 'foot';
   if (document.body.dataset.mode !== mode) { document.body.dataset.mode = mode; fitToastLane(); }
   cls(document.body, 'touch', s.touch || coarse.matches);
   show(hudEl, mode !== 'title'); if (mode === 'title') return;
+  immersion(G, s, { modal: stack.length > 0, busyLane: !radioEl.hidden || !bannerEl.hidden });
   const o = H, fly = mode !== 'foot', W = innerWidth, Ht = innerHeight;
 
   const ob = s.objective, jb = s.job;
@@ -660,6 +666,32 @@ function settings(arg) {
   select.value = aimKey();
   select.onchange = () => { if (setAimKey(select.value)) cb?.('aimKey', select.value); };
   slider('Volume', 'volume', 0, 1, 0.05, v => Math.round(v * 100) + '%');
+  const levels = audio.channels?.();
+  if (levels) {
+    $('h3', '', body, 'Audio mix');
+    for (const [channel, label] of Object.entries({
+      music: 'Music', ambience: 'Ambience', dialogue: 'Dialogue',
+      interface: 'Interface sounds', effects: 'Effects',
+    })) {
+      const row = $('div', 'row mix-row', body), control = $('label', '', row);
+      $('span', '', control, label);
+      const input = $('input', '', control);
+      Object.assign(input, { type: 'range', min: 0, max: 1, step: .05, value: levels[channel].volume });
+      const percent = $('output', '', control);
+      const mute = button(row, 'Mute', 'btn seg', () => {
+        audio.setChannel(channel, { muted: !audio.channels()[channel].muted });
+        paint();
+      });
+      mute.setAttribute('aria-label', 'Mute ' + label.toLowerCase());
+      function paint() {
+        const state = audio.channels()[channel];
+        percent.textContent = Math.round(state.volume * 100) + '%';
+        mute.setAttribute('aria-pressed', String(state.muted));
+      }
+      input.oninput = () => { audio.setChannel(channel, { volume: +input.value }); paint(); };
+      paint();
+    }
+  }
   const hr = $('div', 'row', body); $('span', '', hr, 'Tips for new players');
   const hb = button(hr, '', 'btn seg', () => { set('hints', G.hints === false); paintH(); });
   const paintH = () => { const on = G.hints !== false; hb.textContent = on ? 'On' : 'Off'; hb.setAttribute('aria-pressed', on); };
@@ -808,7 +840,7 @@ function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onP
 
 // User-paced subtitles and dispatch actions: one control path for touch, keys
 // and gamepad, no waits or mandatory cinematic time.
-function cinematic({ title, intro, script, onCue, onEnd, skipLabel, onDismiss, escSkip = false }) {
+function cinematic({ title, intro, script, onCue, onEnd, skipLabel, onDismiss, onPause, escSkip = false }) {
   const s = open('cinematic', { label: title });
   const top = $('div', 'film-head', s.el);
   $('strong', '', top, title); $('span', '', top, intro);
@@ -820,9 +852,15 @@ function cinematic({ title, intro, script, onCue, onEnd, skipLabel, onDismiss, e
   const done = reason => { ending = true; if (remove(s)) onEnd(reason); };
   const next = button(controls, '', 'btn primary', () => { if (++index === script.length) done('completed'); else paint(); });
   const skip = button(controls, skipLabel, 'btn small', () => done('skipped'));
+  let paused = false;
+  const pause = onPause && button(controls, 'Pause motion', 'btn small', () => {
+    paused = !paused;
+    pause.textContent = paused ? 'Resume motion' : 'Pause motion';
+    onPause(paused);
+  });
   if (escSkip) s.back = () => done('skipped');
   if (onDismiss) s.dispose = () => { if (!ending) onDismiss(); };
-  s.advance = () => { if (document.activeElement !== skip) { next.click(); return true; } return false; };
+  s.advance = () => { if (![skip, pause].includes(document.activeElement)) { next.click(); return true; } return false; };
   function paint() {
     const page = script[index];
     who.textContent = page.who; line.textContent = page.line; next.textContent = page.action;

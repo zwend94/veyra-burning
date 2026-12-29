@@ -394,7 +394,7 @@ const prologue = createPrologue({
     const cut = preludeFilm = makeBridgeFilm({ loadExterior: acquireAsset });
     audio.music('off');
     const cues=createPreludeCueGate(cut,()=>updatePreludeFilm(0));
-    const close = ui.cinematic({ ...config, onCue(page) {
+    const close = ui.cinematic({ ...config, onPause: state => cut.pause(state), onCue(page) {
       cues.cue(page);
       // Original existing non-musical ambience, no score or added audio asset.
       audio.ambience((page.shot.startsWith('battle-') || ['reveal', 'launch', 'approach', 'arrival'].includes(page.shot)) ? 'space' : 'interior');
