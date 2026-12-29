@@ -363,3 +363,15 @@ assert.equal(storefrontPlan.risk,'targeted');
 for(const test of ['node-shop-accessibility','node-commerce','node-saves','node-interiors'])assert.ok(storefrontPlan.deterministic.includes(test),test);
 for(const test of ['shop-accessibility-desktop','shop-accessibility-phone','shop','shop-touch','budget-phone','budget-desktop'])assert.ok(storefrontPlan.browser.includes(test),test);
 assert.ok(plan(['js/main.js']).browser.includes('shop-accessibility-phone'));
+
+// Shop portal touches the shared interior transition: retain its broad fallback;
+// direct portal fixtures select the complete local acceptance group.
+const portalRow=source.split('\n').find(l=>l.startsWith("LIST.push(['node-shop-portal'"));
+const portalDiff='+++ b/tests/suite.cjs\n+'+portalRow;
+assert.ok(registrationOnly(portalDiff));
+assert.ok(!registrationOnly(portalDiff+'\n+// unrelated edit'));
+const portalPlan=plan(['js/shop-portal.js','tests/shop-portal.mjs','tests/shop-portal-browser.cjs','tests/suite.cjs','tools/ci-plan.cjs'],false,{registryOnly:registrationOnly(portalDiff)});
+assert.equal(portalPlan.risk,'targeted');
+for(const test of ['node-shop-portal','node-interiors','node-veyra-geometry','node-commerce','node-saves','node-native-figure-buffers'])assert.ok(portalPlan.deterministic.includes(test),test);
+for(const test of ['shop-portal-desktop','shop-portal-phone','interiors','shop','shop-touch','budget-phone','budget-desktop'])assert.ok(portalPlan.browser.includes(test),test);
+assert.equal(plan(['js/interiors.js']).risk,'broad');

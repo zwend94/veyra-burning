@@ -1,0 +1,92 @@
+// Node check of the interiors (no browser): rooms, collision, walk graphs, things to use, doors on a stand-in street, the indoor light
+// hooks and the garrison's squads and roster. node tests/interiors.mjs   prints ok lines, FAIL lines, and exits 1 on any failure
+import { register } from 'node:module';
+const noop = () => {};
+class El {
+  constructor(tag) { this.tagName = tag.toUpperCase(); this.children = []; this.parent = null; this.style = {}; this.dataset = {}; this.attrs = {}; this.className = ''; this._t = ''; this.disabled = false; this.ls = {}; this.title = '';
+    this.classList = { add: c => { if (!this.className.split(' ').includes(c)) this.className += ' ' + c; }, remove: c => { this.className = this.className.split(' ').filter(x => x !== c).join(' '); }, toggle: (c, on) => on ? this.classList.add(c) : this.classList.remove(c), contains: c => this.className.split(' ').includes(c) }; }
+  appendChild(c) { c.parent = this; this.children.push(c); return c; }
+  insertBefore(c, ref) {
+    if (ref == null) return this.appendChild(c);
+    if (!this.children.includes(ref)) throw new Error('Reference is not a child');
+    if (c === ref) return c;
+    c.remove();
+    c.parent = this;
+    this.children.splice(this.children.indexOf(ref), 0, c);
+    return c;
+  }
+  remove() { if (this.parent) { this.parent.children = this.parent.children.filter(c => c !== this); this.parent = null; } }
+  set textContent(v) { this.children.forEach(c => c.parent = null); this.children = []; this._t = String(v); }
+  get textContent() { return this._t + this.children.map(c => c.textContent).join(' '); }
+  setAttribute(k, v) { this.attrs[k] = String(v); } getAttribute(k) { return this.attrs[k]; }
+  addEventListener(k, f) { (this.ls[k] ||= []).push(f); }
+  get isConnected() { let e = this; while (e.parent) e = e.parent; return e === doc.body || e === doc.uiRoot || e === doc.head; }
+  get offsetParent() { return this.isConnected ? this.parent : null; }
+  get clientWidth() { return 320; } get clientHeight() { return 200; }
+  all() { return this.children.flatMap(c => [c, ...c.all()]); }
+  querySelectorAll(sel) { const a = this.all(); if (sel === '[data-k]') return a.filter(e => e.dataset.k); return a.filter(e => e.tagName === 'BUTTON' && !e.disabled); }
+  contains(e) { return e === this || this.all().includes(e); }
+  focus() { doc.activeElement = this; this.onfocus?.(); }
+  click() { if (this.disabled) return; let stop = false; for (let e = this; e; e = e.parent) for (const f of e.ls.click || []) f({ target: this, stopPropagation: noop, preventDefault: noop }); this.onclick?.(); }
+  closest(s) { for (let e = this; e; e = e.parent) if (e.tagName === 'BUTTON') return e; return null; }
+  get firstChild() { return this.children[0]; } animate() {} getContext() { return null; } blur() {}
+}
+const doc = { activeElement: null, createElement: t => new El(t), head: new El('head'), body: new El('body'), uiRoot: new El('div'), addEventListener: noop, exitPointerLock: noop };
+doc.getElementById = id => doc.uiRoot;
+
+const root = new URL('../', import.meta.url);
+register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s, c, next) { if (s === 'three') return { url: ${JSON.stringify(new URL('js/vendor/three/build/three.module.min.js', root).href)}, shortCircuit: true }; return next(s, c); }`));
+const ctx = () => new Proxy({}, { get: (t, k) => k in t ? t[k] : (k === 'measureText' ? () => ({ width: 10 }) : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop: noop }) : k === 'getImageData' ? () => ({ data: new Uint8ClampedArray(4) }) : noop), set: (t, k, v) => { t[k] = v; return true; } });
+const ce = doc.createElement; doc.createElement = t => { const e = ce(t); if (t === 'canvas') e.getContext = ctx; return e; };
+globalThis.matchMedia=()=>({matches:false,addEventListener:noop});
+globalThis.document=doc;globalThis.window=globalThis;globalThis.addEventListener=noop;globalThis.removeEventListener=noop;globalThis.requestAnimationFrame=noop;globalThis.cancelAnimationFrame=noop;globalThis.localStorage={getItem:()=>null,setItem:noop};
+globalThis.innerWidth=1280;globalThis.innerHeight=720;globalThis.devicePixelRatio=1;
+Object.defineProperty(globalThis,'navigator',{value:{getGamepads:()=>[],userAgent:'node'},configurable:true});
+const RPGUI=await import('../js/rpgui.js');
+const {G,V3,THREE}=await import('../js/core.js'),W=await import('../js/world.js'),{DISTRICTS,buildDistrict}=await import('../js/districts.js');
+const I=await import('../js/interiors.js'),P=await import('../js/player.js'),R=await import('../js/rpg.js'),C=await import('../js/commerce.js'),M=await import('../js/merchants.js'),S=await import('../js/saves.js'),U=await import('../js/universe.js'),{ui}=await import('../js/ui.js'),{initPortalPrototype,PORTAL_SHOP}=await import('../js/shop-portal.js');
+let fail=0;const check=(name,ok)=>{console.log((ok?'ok ':'FAIL ')+name);if(!ok)fail++;};
+Object.assign(G,{zone:'city',mode:'foot',places:[],handles:[],npcs:{},vehicles:[],flags:{},credits:2000,cargo:{},mods:[],ship:'kestrel',story:1,fleet:{},last:'halden',lastZone:'city',heat:0,quality:1});
+R.rpgLoad(undefined);
+const d=DISTRICTS.find(d=>d.id==='halden'),built=buildDistrict(d,{surfaceRoads:true}),pl={...d,...built,zone:'city',x:(d.cx+.5)*320,z:(d.cz+.5)*320};G.places.push(pl);
+W.roots.city.add(pl.group);W.addProvider('city',(_x,_z,_r,out)=>out.push(...pl.boxes));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera();scene.add(W.roots.city);G.sceneRoot=scene;G.sceneAdd=o=>scene.add(o);G.cam=cam;P.initPlayer(cam,scene);
+I.buildInteriors({halden:[pl.x,pl.z]});
+const sites=pl.nativePortals;check('48 existing decorated shutters inventoried with metadata only',sites.length===48);
+const site=sites.find(s=>s.lot===0&&s.face===0);check('the exact existing public Grease & Gasket sign is present',site?.label==='GREASE & GASKET');
+const asV=q=>V3(q.x,q.y,q.z),outside=asV(site.outer),front=asV(site.front);
+check('native exterior collision and floor from outer approach to shutter',W.lineClear(outside.clone().add(V3(0,1,0)),front.clone().add(V3(0,1,0)))&&[outside,front].every(q=>!W.solid(q.x,q.y+.9,q.z,.36,.85).length&&Math.abs(W.groundAt(q.x,q.y+.1,q.z)-q.y)<.55));
+let opened=null,dialogue=null;const h=initPortalPrototype(id=>opened=id,d=>dialogue=d);check('only one storefront portal is registered, no permanent interior',h&&G.handles.length===1&&!I.commerceInteriorView()&&M.merchant(PORTAL_SHOP)?.spot?.length===3);
+const persistentRoots=W.roots.city.children.length, persistentRooms=I.roomList().length;
+function locate(p){P.placePlayer(p.x,p.y,p.z,0);cam.position.copy(P.P.pos);}
+function walk(to){
+  const body=P.P.body,dist=Math.hypot(to.x-body.p.x,to.z-body.p.z),delta=V3(to.x-body.p.x,0,to.z-body.p.z).normalize().multiplyScalar(3);
+  for(let n=0;n<Math.ceil(dist/.15);n++){body.v.copy(delta);W.moveBody(body,.05);P.P.pos.copy(body.p).add(V3(0,1.1,0));cam.position.copy(P.P.pos);}
+  return Math.hypot(to.x-body.p.x,to.z-body.p.z)<.5&&Math.abs(to.y-body.p.y)<.55;
+}
+locate(outside);check('remote exterior handle cannot open the room',await h.f()===false&&!I.commerceInteriorView());
+check('ordinary native movement reaches the solid exterior door',walk(front));
+const entrance=P.interaction();check('ordinary player interaction selects actual exterior storefront',entrance?.t==='Enter Grease & Gasket');
+check('existing native fade enters the actual furnished room',await entrance?.f()===true);
+cam.position.copy(P.P.pos);I.updateInteriors(0);
+const rm=I.commerceInteriorView();check('one transient room, two interior handles and local figure active',rm&&I.indoors()===rm&&rm.group.parent===W.roots.city&&rm.group.visible&&rm.rigs?.length===1&&G.handles.length===3&&I.roomList().length===persistentRooms+1);
+check('shop interior cannot replace legacy Halden recovery place',G.places.length===1&&G.last==='halden'&&G.lastZone==='city');
+const counter=rm.transientHandles.find(q=>q.label==='Talk to Nell Arven'),exit=rm.transientHandles.find(q=>/Out to/.test(q.label));
+check('same lateral streamed parcel above original doorway',Math.floor(rm.x/320)===Math.floor(front.x/320)&&Math.floor(rm.z/320)===Math.floor(front.z/320));
+check('real interior floor and kinematic route to merchant',W.groundAt(P.P.body.p.x,P.P.body.p.y+.1,P.P.body.p.z)===I.ALT&&walk(counter.pos));
+const talk=P.interaction();check('ordinary physical interior interaction finds the named keeper',talk?.t==='Talk to Nell Arven');talk?.f();check('keeper greeting and shared commerce callback present',dialogue?.name==='Nell Arven');dialogue?.opts?.[0]?.f();check('opens only actual registered merchant',opened===PORTAL_SHOP);
+const before=G.credits;const buy=C.buy(PORTAL_SHOP,'scrap',1);check('actual exact material purchase using shared economy',buy.ok&&G.cargo.scrap===1&&G.credits===before-buy.total);
+const sold=C.sell(PORTAL_SHOP,{cargo:'scrap'},1);check('actual exact material sale',sold.ok&&!G.cargo.scrap&&G.credits===before-buy.total+sold.total);
+const map=new Map(),disk=S.createSaves({ls:{getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v)},ships:{kestrel:1}});
+check('format-2 save while inside contains only safe district recovery',disk.write(1,S.stow({v:2,story:G.story,last:G.last,lastZone:G.lastZone,credits:G.credits,flags:G.flags,cargo:G.cargo,ship:'kestrel',owned:['kestrel'],rpgx:RPGUI.rpgToSave()})));
+const read=disk.read(1);RPGUI.rpgFromSave(read.rpgx);C.clean(read.flags);
+check('actual save/read retains merchant stock, sale and previous district',read.last==='halden'&&U.savedPlace(G.places,read.last,read.lastZone)===pl&&JSON.stringify(read.flags.merch[PORTAL_SHOP])===JSON.stringify(G.flags.merch[PORTAL_SHOP])&&read.credits===G.credits);
+const geos=new Set();rm.group.traverse(m=>{if(m.isMesh&&!rm.rigs.some(r=>r.g===m||r.g.getObjectById(m.id)))geos.add(m.geometry);});let disposed=0;for(const g of geos)g.addEventListener('dispose',()=>disposed++);let textureDisposed=0;for(const q of rm.signs)q.material.map?.addEventListener('dispose',()=>textureDisposed++);
+check('real kinematic route to native exit',walk(exit.pos));const out=P.interaction();check('ordinary player action selects physical native exit',/Out to/.test(out?.t));check('native fade returns to exact authored exterior',await out?.f()===true&&Math.hypot(P.P.pos.x-front.x,P.P.pos.z-front.z)<.05);
+check('departure disposes all owned geometry and sign texture, removes room/handles',I.commerceInteriorView()===null&&I.indoors()===null&&I.roomList().length===persistentRooms&&W.roots.city.children.length===persistentRoots&&G.handles.length===1&&disposed===geos.size&&textureDisposed===rm.signs.length);
+const outsidePos=P.P.pos.clone();P.P.pos.copy(rm.spots.spawn);check('no stale interior handle or collision provider remains even at former room altitude',!G.handles.includes(counter)&&!G.handles.includes(exit)&&!W.solid(rm.x,rm.y+1,rm.z-6.5,2,.8).length&&W.groundAt(rm.x,rm.y+.1,rm.z)<rm.y-100);P.P.pos.copy(outsidePos);
+opened=null;dialogue?.opts?.[0]?.f();check('stale dialogue cannot open merchant after exit',opened===null);
+check('reopen recreates bounded native room',await h.f()===true&&I.commerceInteriorView()!==rm&&G.handles.length===3);
+locate(front);I.updateInteriors(.016);check('forced recovery/departure releases transient room, props, handles',!I.commerceInteriorView()&&G.handles.length===1&&W.roots.city.children.length===persistentRoots);
+const pending=h.f();ui.fade(false,0);check('cancelled transition cannot retain room or handles',await pending===false&&!I.commerceInteriorView()&&G.handles.length===1&&W.roots.city.children.length===persistentRoots);
+process.exitCode=fail?1:0;

@@ -11,6 +11,7 @@ import { merchants } from './merchants.js';
 import * as C from './commerce.js';
 import { audio } from './audio.js';
 import {initHallShops, updateHallShops} from './shop-accessibility.js';
+import {initPortalPrototype} from './shop-portal.js';
 
 const NEAR = 85, SEEN = 30;
 // by specialisation: awning colour, then the colours of what is on the shelves
@@ -78,6 +79,7 @@ function site(pl, seed) {
 export function initStorefronts(open) {
   if (built) return; built = true;
   initHallShops(open);
+  initPortalPrototype(open);
   const list = merchants().filter(m => m.stall&&!m.spot), sign = signs(list.map(m => m.name));
   list.forEach((m, i) => {
     const pl = G.places.find(p => p.id === m.place); if (!pl) return;

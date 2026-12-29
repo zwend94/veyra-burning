@@ -74,7 +74,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   const openings=railOpenings??(surfaceRoads?surfaceCuts(id):[]);
   const K = new Kit(), group = new THREE.Group();
   group.position.set(ox, oy, oz);
-  const boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], parked = [], signs = [],signSpecs=[], nativeCounters=[];
+  const boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], parked = [], signs = [],signSpecs=[], nativeCounters=[], nativePortals=[];
   const compact=ALL_COMPACT_PARCELS[id]?.cell,atlasSigns=compact&&def.cx===compact[0]&&def.cz===compact[1];
   const pk = a => a[Math.floor(R() * a.length) % a.length];
   const between = (a, b) => a + R() * (b - a);
@@ -258,7 +258,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   }
 
   // ------------------------------------------------------------ buildings
-  function tower(F, w, d, h) {
+  function tower(F, w, d, h, lot) {
     const wall = pk(S.walls), trim = id === 'court' ? 0x55536a : id === 'canopy' ? S.trim : pk(S.walls);
     const low = h * between(0.55, 0.75), w2 = w * between(0.62, 0.82), d2 = d * between(0.62, 0.82);
     F.col(0, 0, w, d, 0, low); F.col(0, 0, w2, d2, low, h);
@@ -299,7 +299,13 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
       if (id === 'sump' || id === 'halden') g.b(-fwid / 2 + 0.8, out + 0.25, 0.45, 0.45, 0.45, low, 0x5a4a40, sf('metal'));
       if (U) {
         if (kit.facade) U.facade(g, fwid, out, low, wall);
-        if (kit.shop) U.shopfront(g, dx, fwid, out);
+        if (kit.shop) {
+          const before=U.signs.length; U.shopfront(g, dx, fwid, out);
+          // The actual existing shutter remains solid; this metadata identifies
+          // its central shop sign and a walkable approach for an indoor portal.
+          const point=z=>{const [ax,az]=g.at(dx,z);return {x:ox+ax,y:oy,z:oz+az};};
+          nativePortals.push({lot,face:f,label:look.signs[U.signs[before]?.cell]?.[0]||'Local shop',front:point(out+1.65),outer:point(out+5),yaw:g.yaw});
+        }
         if (U.R() < (kit.blade || 0)) U.blade(g, (U.R() < 0.5 ? -1 : 1) * (fwid / 2 - 2.2), out, U.between(5.4, 8.5));
         if (U.R() < 0.09 && low > 20 && kit.repair) U.repair(g, U.between(-fwid / 5, fwid / 5), out, U.between(9, low - 9));
       }
@@ -699,7 +705,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   // ------------------------------------------------------------ places with their own ground plan
   function finish(pads) {
     addHull();
-    return { group, boxes, pads: pads.map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z })), nodes, npcs, spots, lamps, parked, nativeCounters, folk: S.folk };
+    return { group, boxes, pads: pads.map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z })), nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, folk: S.folk };
   }
   // stepped keel and the pillar down to the city floor
   function keel(w, d) {
@@ -1594,7 +1600,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     if (code === 'T') {
       const edge = Math.max(Math.abs(i - 2), Math.abs(j - 2)) === 2;
       let h = between(S.h[0], S.h[1]); if (!edge) h = Math.max(20, h * 0.65);
-      tower(F, between(24, 29), between(24, 29), h);
+      tower(F, between(24, 29), between(24, 29), h,j*5+i);
     } else if (code === 'M') market(F,j*5+i);
     else if (code === 'P') park(F);
     else if (code === 'C') CENTRE[id](F);
@@ -1656,7 +1662,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
 
   addHull();
   const pads = [[136, 0], [-136, 0], [0, 136], [0, -136]].map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z }));
-  return { group, boxes, pads, nodes, npcs, spots, lamps, parked, nativeCounters, folk: S.folk };
+  return { group, boxes, pads, nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, folk: S.folk };
 }
 
 const unit = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
