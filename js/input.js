@@ -24,7 +24,8 @@ function set(a, on, from = 'k') { const s = src[a] || (src[a] = {}); s[from] = o
 export const down = a => !!now[a];
 export const hit = a => { if (edge[a]) { edge[a] = false; return true; } return false; };
 export const clearEdges = () => { for (const k in edge) edge[k] = false; };
-export function releaseAll() { keyboardAimCode = null; for (const a in src) { src[a] = {}; now[a] = false; } clearEdges(); inp.lx = inp.ly = 0; inp.tx = inp.ty = 0; inp.thr = null; }
+let touchResets = [];
+export function releaseAll() { keyboardAimCode = null; for (const a in src) { src[a] = {}; now[a] = false; } clearEdges(); inp.lx = inp.ly = 0; inp.tx = inp.ty = 0; inp.thr = null; for (const reset of touchResets) reset(); }
 let cv, ever = false, refused = false, cinematicExit = false, cinematicRestore = false, cinematicPointerActive = false;
 // Browsers refuse a new lock for about a second after the last one ended, so try once more
 let live = () => false; export function lock(again = true) { if (inp.touch || inp.locked) return; try { const p = cv.requestPointerLock?.(); p?.catch?.(() => { refused = true; if (again && ever) setTimeout(() => live() && lock(false), 1400); }); } catch { } }
@@ -69,12 +70,15 @@ export function initInput(canvas, playing) {
   if (inp.touch) initTouch();
 }
 function initTouch() {
+  touchResets = [];
   // Floating stick: the ring jumps to where the thumb lands, and the stick reads from there
   const st = document.getElementById('tl-stick'), ring = st?.firstElementChild; let id = null, ox = 0, oy = 0;
   if (st && ring) {
     const R = 46, put = (dx, dy) => { st.style.setProperty('--x', dx + 'px'); st.style.setProperty('--y', dy + 'px'); };
     const mv = e => { for (const t of e.changedTouches) if (t.identifier === id) { let dx = t.clientX - ox, dy = t.clientY - oy; const L = Math.hypot(dx, dy); if (L > R) { dx *= R / L; dy *= R / L; } const k = L < 5 ? 0 : 1; inp.tx = dx / R * k; inp.ty = dy / R * k; put(dx * 34 / R, dy * 34 / R); } e.preventDefault(); };
-    const up = e => { for (const t of e.changedTouches) if (t.identifier === id) { id = null; inp.tx = inp.ty = 0; put(0, 0); ring.style.left = ring.style.top = ring.style.bottom = ''; st.classList.remove('on'); } };
+    const reset = () => { id = null; inp.tx = inp.ty = 0; put(0, 0); ring.style.left = ring.style.top = ring.style.bottom = ''; st.classList.remove('on'); };
+    const up = e => { for (const t of e.changedTouches) if (t.identifier === id) reset(); };
+    touchResets.push(reset);
     st.addEventListener('touchstart', e => { e.preventDefault(); if (id !== null) return; const t = e.changedTouches[0], b = st.getBoundingClientRect(), h = ring.offsetWidth / 2; id = t.identifier; ox = t.clientX; oy = t.clientY; ring.style.left = ox - b.left - h + 'px'; ring.style.top = oy - b.top - h + 'px'; ring.style.bottom = 'auto'; st.classList.add('on'); mv(e); }, { passive: false });
     st.addEventListener('touchmove', mv, { passive: false }); st.addEventListener('touchend', up); st.addEventListener('touchcancel', up);
   }
@@ -82,7 +86,9 @@ function initTouch() {
   const th = document.getElementById('tl-thr'); let hid = null;
   if (th) {
     const mv = e => { for (const t of e.changedTouches) if (t.identifier === hid) { const b = th.getBoundingClientRect(), u = (b.bottom - 14 - t.clientY) / (b.height - 28); inp.thr = u < .06 ? 0 : u > .94 ? 1 : u; } e.preventDefault(); };
-    const up = e => { for (const t of e.changedTouches) if (t.identifier === hid) { hid = null; inp.thr = null; th.classList.remove('on'); } };
+    const reset = () => { hid = null; inp.thr = null; th.classList.remove('on'); };
+    const up = e => { for (const t of e.changedTouches) if (t.identifier === hid) reset(); };
+    touchResets.push(reset);
     th.addEventListener('touchstart', e => { e.preventDefault(); if (hid !== null) return; hid = e.changedTouches[0].identifier; th.classList.add('on'); mv(e); }, { passive: false });
     th.addEventListener('touchmove', mv, { passive: false }); th.addEventListener('touchend', up); th.addEventListener('touchcancel', up);
   }
@@ -93,6 +99,7 @@ function initTouch() {
     fb.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === fid) { inp.mx += (t.clientX - fx) * 2.4; inp.my += (t.clientY - fy) * 2.4; fx = t.clientX; fy = t.clientY; } e.preventDefault(); }, { passive: false });
   }
   let lid = null, px = 0, py = 0; const zone = [cv, document.getElementById('tl-look')].filter(Boolean);
+  touchResets.push(() => { lid = null; fid = null; inp.mx = inp.my = 0; });
   for (const z of zone) {
     z.addEventListener('touchstart', e => { const t = e.changedTouches[0]; if (lid === null) { lid = t.identifier; px = t.clientX; py = t.clientY; } e.preventDefault(); }, { passive: false });
     z.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === lid) { inp.mx += (t.clientX - px) * 2.4; inp.my += (t.clientY - py) * 2.4; px = t.clientX; py = t.clientY; } e.preventDefault(); }, { passive: false });
