@@ -34,6 +34,10 @@ Draft [PR #379](https://github.com/zwend94/veyra-burning/pull/379) on `feature/a
 
 Dot corrective checkpoint: all three deterministic CI failures have focused local passing evidence, including strict immediate orbital zero-resident accounting. Hosted fixed-camera desktop and phone now pass all four authored families, including real compressed Ultra shuttle; original failed screenshots remain historical. Native 50-synthetic-package lease/save isolation passes. Physical-device and remaining orbital streaming are open. See QA_REPORT and the asset architecture handoff; no release claim.
 
+## Kharuun historical prologue guidance checkpoint — 2026-12-29
+
+`feature/kharuun-prologue-guidance`: native negative control reproduced the same skip-drive order after reaching Kharuun orbit. Authored objective now distinguishes outbound chart, active jump, forward orbital approach, marked Ashwater flats and automatic touchdown without changing the 12-stage story, actual flight rules, map restrictions or independent Convergence travel. Native arrival offset 395.0 m, pitch −0.40 rad; full native prologue and five-worlds/timeline pass. PT026 cinematic quality and ordinary desktop/touch evidence pending. [Prologue handoff](docs/PROLOGUE_HANDOFF.md#phase-specific-kharuun-guidance--2026-12-29).
+
 ## Stillblade customization and shared workshop service — 2026-12-29
 
 Branch `feature/stillblade-customization`. Opening blades: player emerald (`0x39ff14`), Lord Malek crimson (`0xff2020`), white core with saturated edges, one material path at every graphics tier. Eight hues (`BLADE_COLORS`) and twelve frames across tiers I–V (`BLADE_FORMS`, six new reskins of existing hilt geometry) are catalog rows in `js/stillblade-forms.js`; adding either is a row, not code. Gear tab "Stillblade workshop" (`stillbladeWorkshop` in `js/rpgui.js`, live preview already there) shows tier, statistics, frame and hue selection.
