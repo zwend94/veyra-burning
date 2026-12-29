@@ -37,6 +37,14 @@ The same registry handles all planetary arrival/departure and skip routes, the m
 
 Format 2 retains its version. New optional `flags.habes` local state is sanitized when first read: `step` 0–7 (completed at 7), `evidence` bit mask 0–15, `choice` audit/joint/crown or null, `review` 0–3, optional shared ground records. Shared `flags.homes.own` ID `habes-glassmere-residence`; `flags.rel` IDs habes-dara, habes-sena, habes-mirren. Shared orbital ledger namespace `habes-orbit`, keys passenger-clock and marrowlight-review; shared one-time reward keys prevent repeated reward. No other planet’s story or consequence is required or overwritten.
 
+## Orbital services and public records
+
+Marrowlight Exchange has its original Passenger Stores and clock witness desk beside the arrival pads. Threadneedle Light has its original supply counter and **A Lamp Adrift** dispatch beside its own pads. Both stores sell consumables and supplies and expose the shared repair and crafting services. Threadneedle’s aft mess, chart table and Pilots’ Thread race remain reachable through the original passage.
+
+Use the chart to select Marrowlight, the Amber Sill, Threadneedle Light, the Passenger Clock and the Fleet in Review observation approach. Independent pilots can read the Passenger Clock for a Marrowlight receipt, read the Amber Sill’s aft gallery manifest and file its diplomatic copy, or recover Threadneedle’s drifting buoy log and turn it in at dispatch. Once both the diplomatic copy and buoy dispatch are settled, reopen Marrowlight’s diplomatic register and choose **File the public passage audit**. This optional comparison saves a journal entry and Codex page once in the existing Format 2 orbital ledger under `habes-public-passage-audit`. It awards no extra payment and requires no court outcome or house affiliation.
+
+Civilian garden shuttles, provisions tenders and lamp couriers serve separate approaches. Traffic uses the existing four-ship ceiling. Completed flights are retired, and orbit refresh or departure clears remaining ships. The Pilots’ Thread next gate takes marker priority while the race is active. The court order becomes visible again when the race ends or is withdrawn.
+
 ## Acceptance and outstanding scope
 
 `node tests/habes.mjs` exercises the actual generated environment and registered collision, roads, every landing and interaction location, dialogue handle progression, all ending states, optional review, shared residence ownership (including legacy Sump and Zenith), runabout ownership, scoped format-2 save, orbital dock floor/handles, slow observer gate, once-only reward and asset loading/teardown. The static surface scene is 17 mesh draws and 51,234 triangles before characters, vehicles, sky and shared effects.
