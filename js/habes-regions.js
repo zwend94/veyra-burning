@@ -39,14 +39,14 @@ export function buildRegions(H,height){
   for(let i=0;i<cuts.length;i+=2)walls.push([B.x0-1,B.x0,cuts[i],cuts[i+1]]);
   for(const [a,b,c,d] of walls){K.box((a+b)/2,(f+.9)/2,(c+d)/2,b-a,.9-f,d-c,HC.stone,o);solid(a,b,f,.9,c,d);}
   // Quay apron over the cut in the ground, and the basin's own floor and walls.
-  for(const [a,b,c,d] of [[B.x0-30,B.x0-1,B.z0-30,B.z1+30],[B.x1+1,B.x1+30,B.z0-30,B.z1+30],[B.x0-1,B.x1+1,B.z0-30,B.z0-1],[B.x0-1,B.x1+1,B.z1+1,B.z1+30]])K.box((a+b)/2,.01,(c+d)/2,b-a,.04,d-c,0xcfc6ab,o);
+  for(const [a,b,c,d] of [[B.x0-30,B.x0-1,B.z0-30,B.z1+30],[B.x1+1,B.x1+30,B.z0-30,B.z1+30],[B.x0-1,B.x1+1,B.z0-30,B.z0-1],[B.x0-1,B.x1+1,B.z1+1,B.z1+30]])K.box((a+b)/2,.05,(c+d)/2,b-a,.04,d-c,0xcfc6ab,o);
   K.box((B.x0+B.x1)/2,f-.05,(B.z0+B.z1)/2,B.x1-B.x0,.1,B.z1-B.z0,0x3b4f4a,o);
   for(let t=B.z0+6;t<B.z1;t+=6)lamp(B.x0-2.5,0,t,3.6);
   for(const pz of piers){box(B.x0+21.5,(f+.2)/2,pz,45,.2-f,4.5,HC.shade);for(let k=0;k<4;k++)K.cyl(B.x0+5+k*11,(f+.2)/2,pz+2.6,.3,.3,.2-f,HC.brass,{seg:6,flat:true});
     craft(H,B.x0+18,w-.3,pz+6.6,16,Math.PI/2,HC.hull,true);craft(H,B.x0+36,w-.3,pz-6.2,12,-Math.PI/2,pz%4?HC.hull:0xd9c08f,true);}
   craft(H,B.x0+62,w-.3,250,24,Math.PI/2,HC.hull,true);
   block(x,0,z-60,82,1,24,HC.shade);block(x,1,z-60,80,8,22,HC.ivory);
-  K.cyl(x,9,z-60,10.5,10.5,80,HC.glass,{rz:Math.PI/2,seg:18,glow:1.03});solid(x-40,x+40,9,19.5,z-71,z-49);
+  K.cyl(x,9,z-60,10.5,10.5,79.9,HC.glass,{rz:Math.PI/2,seg:18,glow:1.03});solid(x-40,x+40,9,19.5,z-71,z-49);
   for(let t=-36;t<=36;t+=8){K.tor(x+t,9,z-60,10.6,.22,HC.brass,{ry:Math.PI/2,seg:22,rs:4,arc:Math.PI,flat:true});column(x+t,0,z-48,9,.45);}
   box(x,9.3,z-47.6,82,.6,3,HC.brass,false);for(let t=-30;t<=30;t+=12)K.box(x+t,4.6,z-49.05,6,4,.08,HC.lamp,{glow:1.15});
   block(x-66,0,z-45,32,.15,32,0x9b9a8b,false);for(const [sx,sz,r] of [[x-74,z-52,.6],[x-58,z-38,2.2]])craft(H,sx,.15,sz,17,r);

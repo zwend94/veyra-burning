@@ -34,6 +34,7 @@ LIST.push(['node-fleet-detail','fleet-detail.mjs'],...['desktop','phone'].map(n=
 LIST.push(['node-mission-cues','mission-cues.mjs'],['node-mission-cinematic-integration','mission-cinematic-integration.mjs']);
 LIST.push(['node-campaign-cinematics','campaign-cinematics.mjs'],...['desktop','phone'].map(n=>['campaign-cinematics-'+n,'campaign-cinematics.cjs',n]));
 LIST.push(...['desktop','phone'].map(n=>['map-planets-'+n,'map-planets.cjs',n]));
+LIST.push(['node-surface-overlaps','surface-overlaps.mjs']);
 LIST.push(['node-five-worlds','five-worlds.mjs'], ['node-metro-anchor-equivalence','metro-anchor-equivalence.mjs']);
 LIST.push(['node-connected-worlds','connected-worlds.mjs'],['connected-worlds-desktop','connected-worlds-live.cjs','desktop','300'],['connected-worlds-phone','connected-worlds-live.cjs','phone','300']);
 LIST.push(['glassway-walk-touch','glassway-walk.cjs','touch']);

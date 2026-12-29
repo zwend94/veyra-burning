@@ -25,7 +25,10 @@ export function buildElyndraScene(){
  skyGeo.setAttribute('color',new THREE.BufferAttribute(skyColor,3));
  const skyMat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false});ownMats.add(skyMat);const sky=new THREE.Mesh(skyGeo,skyMat);sky.renderOrder=-100;group.add(sky);
  const terrain=new THREE.PlaneGeometry(EDGE*2.25,EDGE*2.25,200,200);terrain.rotateX(-Math.PI/2);const a=terrain.attributes.position,colors=new Uint16Array(a.count*3);
- for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),h=groundHeight(x,z);a.setY(i,h);C.setHex(color(h,x,z));colors.set([Math.round(C.r*65535),Math.round(C.g*65535),Math.round(C.b*65535)],i*3);}terrain.setAttribute('color',new THREE.BufferAttribute(colors,3,true));terrain.computeVertexNormals();
+ // Quay floors and lanes are thin slabs on the level settlement plateaus. Draw the terrain a little below them
+ // there (collision keeps the true height), or the two surfaces share a plane and flicker.
+ const drawn=h=>REGIONS.some(r=>Math.abs(h-r.y)<.001)?h-.06:h;
+ for(let i=0;i<a.count;i++){const x=a.getX(i),z=a.getZ(i),h=groundHeight(x,z);a.setY(i,drawn(h));C.setHex(color(h,x,z));colors.set([Math.round(C.r*65535),Math.round(C.g*65535),Math.round(C.b*65535)],i*3);}terrain.setAttribute('color',new THREE.BufferAttribute(colors,3,true));terrain.computeVertexNormals();
  // Analytic smoothed slope normals agree across adjacent coarse/fine
  // boundaries. They affect lighting only: physical terrain heights and
  // generated collision remain exactly the sampled height function.
@@ -62,7 +65,7 @@ export function buildElyndraScene(){
    const x=pp.getX(i),z=pp.getZ(i),u=(x-origin)/dx,v=(z-origin)/dx;let h=groundHeight(x,z);
    if(Math.abs(u-x0)<.0001||Math.abs(u-x1)<.0001){const X=Math.round(u),j=Math.max(z0,Math.min(z1-1,Math.floor(v)));h=lerp(coarse(X,j),coarse(X,j+1),Math.max(0,Math.min(1,v-j)));}
    else if(Math.abs(v-z0)<.0001||Math.abs(v-z1)<.0001){const Z=Math.round(v),j=Math.max(x0,Math.min(x1-1,Math.floor(u)));h=lerp(coarse(j,Z),coarse(j+1,Z),Math.max(0,Math.min(1,u-j)));}
-   pp.setY(i,h);C.setHex(color(h,x,z));pc.set([Math.round(C.r*65535),Math.round(C.g*65535),Math.round(C.b*65535)],i*3);
+   pp.setY(i,Math.abs(u-x0)<.0001||Math.abs(u-x1)<.0001||Math.abs(v-z0)<.0001||Math.abs(v-z1)<.0001?h:drawn(h));C.setHex(color(h,x,z));pc.set([Math.round(C.r*65535),Math.round(C.g*65535),Math.round(C.b*65535)],i*3);
   }patch.setAttribute('color',new THREE.BufferAttribute(pc,3,true));patch.computeVertexNormals();compressNormal(patch);
   const detail=new THREE.Mesh(patch,tm);detail.name='Fine terrain '+name;detail.receiveShadow=true;group.add(detail);finePatches.push(detail);patchHeightRows.push({x0,x1,z0,z1,refine,positions:pp});
  }
@@ -77,7 +80,7 @@ export function buildElyndraScene(){
  for(const r of REGIONS){const k=new Kit(), bx=r.x,bz=r.z,y=r.y, rr=rng(184+r.act), local=new THREE.Group();
   const box=(x,cy,z,w,h,d,c,solid=true,renderLift=0)=>{k.box(bx+x,cy+renderLift,bz+z,w,h,d,c,{flat:true});if(solid)boxes.push({x0:bx+x-w/2,x1:bx+x+w/2,y0:cy-h/2,y1:cy+h/2,z0:bz+z-d/2,z1:bz+z+d/2});};
   // Pad and promenade have no vertical lip, and all approach / mission points stay unobstructed.
-  box(-49,y-.18,0,34,.36,34,trim,true,.04);box(-49,y+.058,0,28,.018,1,glow,false);box(-49,y+.078,0,1,.018,28,glow,false);
+  box(-49,y-.18,0,34,.36,34,trim,true,.01);box(-49,y+.058,0,28,.018,1,glow,false);box(-49,y+.078,0,1,.018,28,glow,false);
   box(-10,y-.12,0,46,.24,30,stone,true,.04);box(0,y-1.0,0,60,1.5,47,roof,false);
   for(const side of [-1,1])for(let i=0;i<4;i++){box(-18+i*12,y+3.2,side*20,1.5,6.4,1.5,stone);box(-18+i*12,y+6.5,side*20,7,.7,4,roof);}
   // Open three-walled market: front at +Z; access at +/-X.
