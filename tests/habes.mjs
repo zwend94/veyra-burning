@@ -190,7 +190,10 @@ assert.equal(cleanHabes({step:7,evidence:0,choice:'audit'}).step,1);
 // Strict decode real integrated catalog leases and verify late/fallback cleanup.
 const lib=createAssetLibrary({root:new URL('../',import.meta.url),fetcher:async url=>{const b=await readFile(new URL(url));return new Response(b,{status:200});},budget:{bytes:8*1024*1024,triangles:150000}});
 const root=new THREE.Group(),fallbacks=new Map(HABES_MODELS.map(m=>[m.id,new THREE.Group()]));let acquired=[],released=[];
-const dressing=createHabesDressing(root,async id=>{const l=await lib.get(id);acquired.push(id);const release=l.release;return {...l,release(){release();released.push(id);}};},fallbacks);
+const {acquireRegional}=await import('../js/asset-library.js');
+const {HABES_VARIANTS}=await import('../js/regional-asset-variants.js');
+const acquireHabes=acquireRegional(HABES_VARIANTS,lib.get,{listing:lib.listing});
+const dressing=createHabesDressing(root,async id=>{const l=await acquireHabes(id);assert.equal(l.variant.id,HABES_VARIANTS[id]);acquired.push(id);const release=l.release;return {...l,release(){release();released.push(id);}};},fallbacks);
 for(const m of HABES_MODELS){dressing.update(V3(...m.at));for(let i=0;i<80&&!acquired.includes(m.id);i++)await new Promise(r=>setTimeout(r,10));assert.ok(acquired.includes(m.id),m.id);assert.equal(fallbacks.get(m.id).visible,false);}
 dressing.dispose();await new Promise(r=>setTimeout(r,20));assert.equal(root.children.length,0);assert.equal(acquired.length,released.length);assert.ok([...fallbacks.values()].every(f=>f.visible));
 const lateRoot=new THREE.Group(),late=createHabesDressing(lateRoot,id=>lib.get(id));late.update(V3(...HABES_MODELS[0].at));late.dispose();await new Promise(r=>setTimeout(r,20));assert.equal(lateRoot.children.length,0);

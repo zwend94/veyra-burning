@@ -1,6 +1,6 @@
 # Central asset-library checkpoint
 
-**Current registry:** 107 manifest records verified on main 586a4cf (#102/#106 add 14). #94/#78 and #109 mount registered assets; #111 additional 15 exhibits and native Dominion/Kharuun fittings are not yet merged. See [utilization ledger](ASSET_UTILIZATION.md) for model-by-model status. Current [manifest](../assets/manifest.json) wins over dated counts; historic batches below remain evidence.
+The [manifest](../assets/manifest.json) is the authoritative registry. The [utilization ledger](ASSET_UTILIZATION.md#regional-variants-and-spacecraft-fittings) describes the regional reuse API and current native and exhibition evidence. Run `node tools/asset-source-inventory.cjs` from the repository root to recover source, budget and integration records together. The historical notes below refer to the initial asset-library branch and its builds.
 
 
 Separate owner-authorized `feature/asset-library` branch, started at verified main `df426cf`, reconciled onto latest main `f148f45` with PR #62’s Valech bible. No production scene, save, input code, world geometry, vendor file, service worker, or other worker branch changed. The standalone [asset workbench](../asset-showroom.html) lets you walk through four actual asset sets, compare blockout against models, and use keyboard or touch. It never reads campaign saves. This supplies the visual asset dependency of Phase I, milestone 5 and milestone 6; it does not mark any campaign or graphical milestone accepted.

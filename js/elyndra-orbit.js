@@ -1,3 +1,5 @@
+import { acquireRegional } from './asset-library.js';
+import { ELYNDRA_VARIANTS } from './regional-asset-variants.js';
 import { orbitDressing } from './orbit-dressing.js';
 // Elyndra's independent orbit uses the common facility, chart and orbit operation interfaces.
 import { G, THREE, V3, Kit } from './core.js';
@@ -22,7 +24,7 @@ export const ELYNDRA_ORBIT_MODELS=Object.freeze([
 ]);
 export function registerElyndraOrbit(globe){
  let mounted=false,handles=[],traffic=[],next=0;
- const dressing=orbitDressing(EORBIT,ELYNDRA_ORBIT_MODELS);
+ const dressing=orbitDressing(EORBIT,ELYNDRA_ORBIT_MODELS,{acquire:acquireRegional(ELYNDRA_VARIANTS)});
  function init({linkNodes}={}){if(Object.keys(assets).length)return;
  for(const d of defs){const b=buildCapital(d.type),pos=V3(...d.p),g=new THREE.Group();g.position.copy(pos);g.add(b.fore,b.aft);root.add(g);
  const k=new Kit();for(const s of [-1,1]){k.box(s*126,18,-55,5,58,116,0x728b86);for(let j=0;j<5;j++)k.box(s*126,20+j*8,-55,6,1,118,0x77c9c2);}

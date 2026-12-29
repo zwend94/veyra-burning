@@ -26,6 +26,15 @@ const finishes = {
     'Workshop matte': {tint:[.95,.83,.68],roughness:.91,metalness:.04},
     'Brushed metal': {tint:[.84,.76,.64],roughness:.84,metalness:.28},
   },
+  carrierHarness: {
+    'Brushed metal': {tint:[.95,.76,.57],roughness:.87,metalness:.22},
+  },
+  stallHardware: {
+    'Brushed metal': {tint:[.73,.88,.77],roughness:.67,metalness:.29},
+  },
+  surveyHardware: {
+    'Brushed metal': {tint:[.94,.84,.53],roughness:.53,metalness:.41},
+  },
   orbitalAlloy: {
     'Workshop matte': {tint:[.77,.85,.9],roughness:.67,metalness:.12},
     'Brushed metal': {tint:[.93,.96,.98],roughness:.48,metalness:.62},
@@ -64,15 +73,20 @@ export const ELYNDRA_VARIANTS = regional('elyndra', {
   'pump-skid':'saltExposure', 'table-set':'saltExposure',
   'zenith-hub-observatory-console':'marineInstrument', 'holo-table':'marineInstrument',
   'command-console':'marineInstrument', 'cargo-crate':'saltExposure',
+  'elyndra-monitoring-skiff':'marineInstrument', 'cargo-tug':'saltExposure',
 });
 export const HABES_VARIANTS = regional('habes', {
   'zenith-retail-counter':'courtBrass', 'zenith-berth-suite':'courtBrass',
-  'zenith-dining-booth':'courtBrass',
+  'zenith-dining-booth':'courtBrass', 'habes-reception-terrace':'courtBrass',
 });
 export const KHARUUN_VARIANTS = regional('kharuun', {
   'pump-skid':'desertService', 'cargo-crate':'desertService',
   'kharuun-condenser':'desertService', 'kharuun-cistern':'desertService',
   'kharuun-windpump':'desertService',
+  // The metallic hips primitive is equipment hardware. The shared matte
+  // material also covers skin and is deliberately outside these recipes.
+  'dockhand':'carrierHarness', 'market-vendor':'stallHardware',
+  'kharuun-field-surveyor':'surveyHardware',
 });
 export const VEYRA_VARIANTS = regional('veyra', {
   'metro-transit-platform':'rainService',

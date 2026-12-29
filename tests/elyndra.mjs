@@ -309,13 +309,28 @@ const cinderColl=[];for(const f of cinderProviders)f(-713,731,.32,cinderColl);as
 const geoRoot=new THREE.Group(),geoProviders=new Set(),geoAssets=placeAssets({parent:geoRoot,zone:ELYNDRA,rows:ARCHIPELAGO_PROPS,ground:groundHeight,acquire:lib.get,manifest:lib.listing,provide:(_z,f)=>{geoProviders.add(f);return()=>geoProviders.delete(f);}});
 for(const q of GEOGRAPHIC_SITES){geoAssets.update(.1,V3(q.x,q.y,q.z));await geoAssets.ready;assert.ok(geoAssets.mounted>=(q.kind==='reef'?3:2),'actual local field shelter, instrument and offshore skiff lease');assert.ok(geoAssets.group.children.some(o=>o.userData.placementId==='elyndra-field-canopy'));}
 geoAssets.update(.1,V3(0,8,0));assert.equal(geoAssets.mounted,0);assert.equal(lib.usage().bytes,0);geoAssets.dispose();assert.equal(geoRoot.children.length,0);assert.equal(geoProviders.size,0);
-const realScene=buildElyndraScene(),realRoot=new THREE.Group(),realDressing=createElyndraDressing(realRoot,realScene,lib.get);
+const {acquireRegional}=await import('../js/asset-library.js');
+const {ELYNDRA_VARIANTS}=await import('../js/regional-asset-variants.js');
+const acquireElyndra=acquireRegional(ELYNDRA_VARIANTS,lib.get,{listing:lib.listing});
+async function acquireNative(id){
+ const lease=await acquireElyndra(id);
+ assert.equal(lease.variant.id,ELYNDRA_VARIANTS[id]);
+ lease.scene.userData.testVariant=lease.variant.id;
+ return lease;
+}
+const realScene=buildElyndraScene(),realRoot=new THREE.Group(),realDressing=createElyndraDressing(realRoot,realScene,acquireNative);
 realDressing.update(V3(-6,8,-48));for(let i=0;i<100&&!realRoot.children.length;i++)await new Promise(r=>setTimeout(r,10));
 let actualMeshes=0;realRoot.traverse(o=>{if(o.isMesh)actualMeshes++;});assert.ok(actualMeshes>0&&lib.usage().bytes>0,'real approved GLB mounted in native room');
 assert.equal(realScene.fallbacks.get('crownwater-study-table').visible,false);realDressing.dispose();assert.equal(realRoot.children.length,0);assert.equal(lib.usage().bytes,0);assert.equal(realScene.fallbacks.get('crownwater-study-table').visible,true);realScene.dispose();
 
 const {ELYNDRA_ORBIT_MODELS}=await import('../js/elyndra-orbit.js'),{orbitDressing}=await import('../js/orbit-dressing.js');
-const nativeOrbit=orbitDressing(EORBIT,ELYNDRA_ORBIT_MODELS,{acquire:lib.get,manifest:lib.listing,provide:()=>()=>{}});
+const nativeOrbit=orbitDressing(EORBIT,ELYNDRA_ORBIT_MODELS,{acquire:acquireNative,manifest:lib.listing,provide:()=>()=>{}});
 const craft=ELYNDRA_ORBIT_MODELS[0],at=V3(craft.at[0],craft.y,craft.at[1]);assert.ok(craft.id==='elyndra-monitoring-skiff'&&craft.solid===false);assert.ok(G.places.filter(p=>p.zone===EORBIT).every(p=>p.pos.distanceTo(at)>450),'native scenic craft placed clear of active docking hull');
-nativeOrbit.load();nativeOrbit.update(.1,at);assert.equal(await nativeOrbit.placed.ready,1);assert.ok(lib.usage().bytes>0);assert.equal(nativeOrbit.placed.group.children.length,1);nativeOrbit.unload();assert.equal(lib.usage().bytes,0);assert.equal(nativeOrbit.placed,null);assert.ok(!orb.chart().places.some(p=>p.id===craft.id),'scenery must not imply dockable destination');
+nativeOrbit.load();nativeOrbit.update(.1,at);assert.equal(await nativeOrbit.placed.ready,1);assert.ok(lib.usage().bytes>0);assert.equal(nativeOrbit.placed.group.children.length,1);
+for(const row of ELYNDRA_ORBIT_MODELS){
+ const [x,z]=row.at;
+ nativeOrbit.update(.1,V3(x,row.y,z));await nativeOrbit.placed.ready;
+ assert.ok(nativeOrbit.placed.group.children.some(o=>o.position.x===x&&o.position.z===z&&o.userData.testVariant===ELYNDRA_VARIANTS[row.id]));
+}
+nativeOrbit.unload();assert.equal(lib.usage().bytes,0);assert.equal(nativeOrbit.placed,null);assert.ok(!orb.chart().places.some(p=>p.id===craft.id),'scenery must not imply dockable destination');
 console.log('Peaceful orbital dispatch, docking floor, reward-once, six side studies and local shared GLB decode/release verified.');

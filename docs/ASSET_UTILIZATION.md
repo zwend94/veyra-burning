@@ -4,7 +4,9 @@
 
 The [source inventory command](../tools/asset-source-inventory.cjs) combines manifest entries, placement ledger evidence and literal source references. It emits procedural factory candidates with review status. A source reference alone does not establish a native mount.
 
-[Regional variants](../js/regional-asset-variants.js) select authored material slots through the existing loader. Placement code keeps its source ID, transform, collision and animation, and bounds loading through the existing leases. The current native consumers include the Veyra orbital waystation and service craft, Chandra civic orbit, Habes public interiors, Elyndra surface props, the Kharuun Witness route and Veyra metro anchors.
+[Regional variants](../js/regional-asset-variants.js) select authored material slots through the existing loader. Placement code keeps its source ID, transform, collision and animation, and bounds loading through the existing leases. The current native consumers include the Veyra orbital waystation and service craft, Chandra civic orbit, Habes public interiors, Elyndra orbital monitoring and surface props, the Kharuun Witness route and surface equipment, and Veyra metro anchors.
+
+Kharuun’s three cast recipes target the metallic hips primitive used for equipment hardware, leaving skin and the animation hierarchy as authored. The Chandra research console substitutes a surveyed smaller model on low and medium quality after checking identical bounds and collision, static animation status, and resource ceilings.
 
 The [spacecraft fitting inventory](../js/spacecraft-components.js) uses registered asset IDs. Six configurations mount on unnamed host models in Zenith’s Grand Concourse and stream one display on approach. The demonstrations use existing procedural base hulls and one released lease per fitting. Their exhibition status is separate from native placements.
 
