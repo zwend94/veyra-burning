@@ -5341,6 +5341,94 @@
       "status": "Generated original; deterministic profile checked; rendered/device pending"
     },
     {
+      "id": "table-set-medium",
+      "path": "assets/interiors/table-set-medium.glb",
+      "format": "glb",
+      "title": "Table, stools and hanging lamp — medium detail",
+      "family": "rpg-interiors",
+      "facing": "+Z",
+      "use": "Existing native public common-room furnishings; authored table joinery, sculpted stool edges, lamp ribs and ceramic tableware, unchanged canonical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-interior-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-interior-assets.mjs",
+      "bytes": 19816,
+      "sha256": "2a833306fe3377ebb4a30ee2c8158d5eef559c1bb833183a4f3c59ca5a704584",
+      "triangles": 785,
+      "draws": 3,
+      "dimensionsM": [
+        2.305,
+        3,
+        1.835
+      ],
+      "boundsM": [
+        [
+          -1.192,
+          0,
+          -0.662
+        ],
+        [
+          1.112,
+          3,
+          1.172
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "table-set",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original table-set remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "table-set-high",
+      "path": "assets/interiors/table-set-high.glb",
+      "format": "glb",
+      "title": "Table, stools and hanging lamp — high detail",
+      "family": "rpg-interiors",
+      "facing": "+Z",
+      "use": "Existing native public common-room furnishings; authored table joinery, sculpted stool edges, lamp ribs and ceramic tableware, unchanged canonical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-interior-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-interior-assets.mjs",
+      "bytes": 37112,
+      "sha256": "84da7fbd7763a0ab2a568c2301fea0c2a2fb808b9d47e95dcc06d1a375870832",
+      "triangles": 1669,
+      "draws": 3,
+      "dimensionsM": [
+        2.305,
+        3,
+        1.835
+      ],
+      "boundsM": [
+        [
+          -1.192,
+          0,
+          -0.662
+        ],
+        [
+          1.112,
+          3,
+          1.172
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "table-set",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original table-set remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
       "id": "kharuun-windpump-medium",
       "path": "assets/props/kharuun-windpump-medium.glb",
       "format": "glb",

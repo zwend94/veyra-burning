@@ -67,7 +67,9 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `dockhand` | Mounted | khdressing.js (source consumer; rendered verification outstanding); Crown Ledger Yard (native Veyra placement; rendered acceptance pending) |
 | `market-vendor` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `tavern-bar` | Mounted | khdressing.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
-| `table-set` | Mounted | chandra-data.js, khdressing.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
+| `table-set` | Mounted | Native Kharuun 5, Chandra 3, Elyndra 3 quality-aware public furniture placements; original Low, existing regional finishes and colliders. Other showroom/metro/Zenith consumers unchanged. |
+| `table-set-medium` | Mounted | Authored 12m Medium visual furniture joinery, seat and lamp relief; 785 triangles / 3 draws, same canonical envelope. |
+| `table-set-high` | Mounted | Authored 12m High stool and table detail, hanging lamp ribs and dishes; 1,669 triangles / 3 draws, same canonical envelope and original collision. |
 | `corridor-section` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
 | `bulkhead-door` | Partial | Main source: js/metro-plan.js, js/metro.js; verify actual mount on combined tree. |
 | `deck-lamp` | Mounted | khdressing.js, zenith-commercial.js (source consumer; rendered verification outstanding) |

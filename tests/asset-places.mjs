@@ -129,7 +129,8 @@ for(const r of GREEN){
 placed.update(.1,{x:1940,y:12,z:606});await placed.ready;
 const garden=shown().filter(o=>o.position.z>=603);
 assert.equal(garden.length,5,'all five registered Highwater forecourt models mount together within existing bounded lease budget');
-assert.deepEqual(garden.map(o=>o.name).sort(),['chandra-garden-arcade','chandra-garden-arcade','civic-plaza-pool','street-tree','table-set']);
+assert.deepEqual(garden.map(o=>o.userData.placementId).sort(),['chandra-garden-arcade','chandra-garden-arcade','civic-plaza-pool','street-tree','table-set']);
+assert.equal(garden.find(o=>o.userData.placementId==='table-set').userData.assetVariantId,'table-set-high','actual Highwater close table selects authored High geometry');
 const nearBoxes=(x,z)=>{const a=[];for(const f of providers)f(x,z,.32,a);return a;};
 assert.ok(nearBoxes(1940,603.52).length>0,'actual arcade columns collide');
 assert.equal(nearBoxes(1942,603.52).length,0,'open arcade path stays clear');
@@ -140,6 +141,7 @@ for(const row of surfaceVariants){
   placed.update(.1,{x,y:height(x,z),z});
   await placed.ready;
   assert.ok(shown().some(o=>o.position.x===x&&o.position.z===z&&o.userData.testVariant===KHARUUN_VARIANTS[row.id]),'regional Kharuun mount at '+row.at);
+  if(row.id==='table-set'){const m=shown().find(o=>o.position.x===x&&o.position.z===z&&o.userData.placementId===row.id);assert.equal(m?.userData.assetVariantId,'table-set-high','actual close Kharuun table geometry');}
 }
 console.log('ok   '+surfaceVariants.length+' Kharuun surface variant placements mounted at their native locations');
 placed.update(.1, { x: 2000, z: 2000 });
@@ -346,4 +348,52 @@ console.log('ok   orbital scenery: clear of hulls and missions, solid, released 
  scene.update(0,V3(x+700,eye.y,z));assert.equal(scene.mounted,0);assert.equal(qLibrary.usage().bytes,0);assert.equal(solid().length,0);
  scene.dispose();assert.equal(parent.children.length,0);assert.equal(providers.size,0);
  console.log('Ashwater actual animated windpump quality profiles',JSON.stringify(profiles.map(a=>[a.id,a.triangles,a.draws,a.bytes])));
+}
+
+
+// The 11 actual existing native table-set placement rows across three worlds
+// use one approved source family and their original regional finishes. Test
+// this common visual contract independently of gameplay/collision ownership.
+{
+ const {ASSET_QUALITY}=await import('../js/asset-quality.js');
+ const {CERAMIC_PROP_ROWS,WILD_PROP_ROWS}=await import('../js/chandra.js'),
+  {height:chandraHeight}=await import('../js/chandra-data.js'),
+  {CHANDRA_SURFACE_VARIANTS,ELYNDRA_SURFACE_VARIANTS}=await import('../js/regional-asset-variants.js'),
+  {CINDER_PROPS}=await import('../js/elyndra.js'),
+  {ARCHIPELAGO_PROPS}=await import('../js/elyndra-archipelago-scene.js'),
+  {groundHeight:elyndraHeight}=await import('../js/elyndra-data.js');
+ const id='table-set',family=ASSET_QUALITY[id];
+ const configs=[
+  ['kharuun',KHARUUN_PLACES,height,KHARUUN_VARIANTS,5],
+  ['chandra',[...CERAMIC_PROP_ROWS,...WILD_PROP_ROWS],chandraHeight,CHANDRA_SURFACE_VARIANTS,3],
+  ['elyndra',[...CINDER_PROPS,...ARCHIPELAGO_PROPS],elyndraHeight,ELYNDRA_SURFACE_VARIANTS,3],
+ ];
+ const qLibrary=createAssetLibrary({fetcher:read,root:new URL('https://fixture.invalid/'),budget:{bytes:8*1024*1024,triangles:150000}});
+ const profiles=(await qLibrary.listing()).filter(a=>[id,family.medium,family.high].includes(a.id));
+ for(const [zone,all,ground,variants,count] of configs){
+  const rows=all.filter(r=>r.id===id);assert.equal(rows.length,count,zone+' actual authored shared table rows');
+  const region=acquireRegional(variants,qLibrary.get,{listing:qLibrary.listing});
+  for(const row of rows){
+   const local=new THREE.Group(),ps=new Set();let q=0;
+   const scene=placeAssets({parent:local,zone,rows:[row],ground,quality:()=>q,manifest:qLibrary.listing,provide:(_z,f)=>{ps.add(f);return()=>ps.delete(f);},acquire:async selected=>{const l=await region(selected);assert.equal(l.sourceId,selected);assert.equal(l.variant.id,variants[id]);return l;}});
+   const [x,z]=row.at,eye=V3(x,row.y??ground(x,z),z),current=()=>scene.group.children[0],solid=()=>{const boxes=[];for(const f of ps)f(x,z,3,boxes);return boxes;};
+   scene.update(0,eye);await scene.ready;const first=current(),pos=first.position.clone(),bounds=new THREE.Box3().setFromObject(first),boxes=solid();
+   assert.equal(first.userData.assetVariantId,id);assert.equal(boxes.length,row.solid===false?0:row.boxes?.length??0,'existing native authored collider contract');
+   for(const [quality,selected] of [[1,family.medium],[2,family.high],[0,id]]){
+    const old=current(),mats=new Set(),geos=new Set();old.traverse(o=>{if(o.isMesh){mats.add(o.material);geos.add(o.geometry);}});
+    let md=0,gd=0;for(const m of mats)m.addEventListener('dispose',()=>md++);for(const g of geos)g.addEventListener('dispose',()=>gd++);
+    q=quality;scene.update(0,eye);assert.equal(current(),old);assert.deepEqual(solid(),boxes);await scene.ready;
+    const obj=current(),profile=profiles.find(p=>p.id===selected);assert.equal(obj.userData.placementId,id);assert.equal(obj.userData.assetVariantId,selected);
+    assert.equal(scene.group.children.length,1);assert.deepEqual(obj.position,pos);assert.deepEqual(new THREE.Box3().setFromObject(obj),bounds);assert.deepEqual(solid(),boxes);
+    let draws=0,tris=0;obj.traverse(o=>{if(o.isMesh){draws++;tris+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
+    assert.equal(draws,3);assert.equal(tris,profile.triangles);assert.equal(qLibrary.usage().bytes,profile.bytes);assert.equal(old.parent,null);assert.equal(md,mats.size);assert.equal(gd,geos.size);
+   }
+   q=2;scene.update(0,eye);await scene.ready;assert.equal(current().userData.assetVariantId,family.high);
+   scene.update(0,V3(x+17,eye.y,z));await scene.ready;assert.equal(current().userData.assetVariantId,id,'far detail falls back to original');
+   assert.deepEqual(solid(),boxes);
+   scene.update(0,V3(x+500,eye.y+200,z+500));assert.equal(scene.mounted,0);assert.equal(qLibrary.usage().bytes,0);assert.equal(qLibrary.usage().triangles,0);assert.equal(solid().length,0);
+   scene.dispose();assert.equal(ps.size,0);assert.equal(local.children.length,0);
+  }
+ }
+ console.log('11 actual Kharuun/Chandra/Elyndra table-set rows quality/region/collision/eviction PASS',JSON.stringify(profiles.map(a=>[a.id,a.triangles,a.draws,a.bytes])));
 }

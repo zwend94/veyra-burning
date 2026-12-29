@@ -223,6 +223,7 @@ for(const q of styledProps){
     if(instance)break;await new Promise(r=>setTimeout(r,15));
   }
   assert.ok(instance,'native Chandra '+q.id+' at '+q.at);
+  if(q.id==='table-set')assert.equal(instance.userData.assetVariantId,ASSET_QUALITY['table-set'].high,'actual close Chandra table selects authored High geometry');
   const materials=await verifyStyledNative(q.id,instance);let released=0;for(const m of materials)m.addEventListener('dispose',()=>released++);
   p.campaign.update(.02,V3(1600,0,1600));assert.equal(released,materials.size,'region material lease released '+q.id);
 }
