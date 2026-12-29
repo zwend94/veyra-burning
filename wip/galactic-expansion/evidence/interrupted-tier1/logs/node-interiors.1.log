@@ -1,0 +1,100 @@
+THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+ok   existing eleven rooms and two campaign rooms: hawser kettles drip gristshed cobbspares home_sump home_halden home_anchorage home_canopy home_glass garrison counterhall quietannex
+ok   rooms far apart (closest 509 m) and above anything that flies
+ok   every room is an under place with a home district and no pad
+ok   from the street, no room box is returned
+ok   hawser: floor under every spot, a roof at 4.2 m, walls all round 
+ok   hawser: 54 walk nodes in one piece, none in a wall (lost 0, stuck 0)
+ok   hawser: 4 things to use, each beside the walk graph, one of them the way out 
+ok   hawser: 6 lamps, 10755 triangles
+ok   hawser: 5 figures, none inside furniture
+ok   kettles: floor under every spot, a roof at 3.6 m, walls all round 
+ok   kettles: 42 walk nodes in one piece, none in a wall (lost 0, stuck 0)
+ok   kettles: 4 things to use, each beside the walk graph, one of them the way out 
+ok   kettles: 6 lamps, 7797 triangles
+ok   kettles: 5 figures, none inside furniture
+ok   drip: floor under every spot, a roof at 3.2 m, walls all round 
+ok   drip: 22 walk nodes in one piece, none in a wall (lost 0, stuck 0)
+ok   drip: 4 things to use, each beside the walk graph, one of them the way out 
+ok   drip: 5 lamps, 5577 triangles
+ok   drip: 5 figures, none inside furniture
+ok   gristshed: floor under every spot, a roof at 3.4 m, walls all round 
+ok   gristshed: 19 walk nodes in one piece, none in a wall (lost 0, stuck 0)
+ok   gristshed: 2 things to use, each beside the walk graph, one of them the way out 
+ok   gristshed: 3 lamps, 8225 triangles
+ok   gristshed: 1 figures, none inside furniture
+ok   cobbspares: floor under every spot, a roof at 3.8 m, walls all round 
+ok   cobbspares: 24 walk nodes in one piece, none in a wall (lost 0, stuck 0)
+ok   cobbspares: 2 things to use, each beside the walk graph, one of them the way out 
+ok   cobbspares: 3 lamps, 4791 triangles
+ok   cobbspares: 1 figures, none inside furniture
+ok   home_sump: floor under every spot, a roof at 3.0 m, walls all round 
+ok   home_sump: 17 walk nodes in one piece, none in a wall (lost 0, stuck 0)
+ok   home_sump: 6 things to use, each beside the walk graph, one of them the way out 
+ok   home_sump: 2 lamps, 2136 triangles
+ok   home_sump: 0 figures, none inside furniture
+ok   home_halden: floor under every spot, a roof at 3.0 m, walls all round 
+ok   home_halden: 23 walk nodes in one piece, none in a wall (lost 0, stuck 0)
+ok   home_halden: 6 things to use, each beside the walk graph, one of them the way out 
+ok   home_halden: 2 lamps, 2462 triangles
+ok   home_halden: 0 figures, none inside furniture
+ok   home_anchorage: floor under every spot, a roof at 3.0 m, walls all round 
+ok   home_anchorage: 19 walk nodes in one piece, none in a wall (lost 0, stuck 0)
+ok   home_anchorage: 6 things to use, each beside the walk graph, one of them the way out 
+ok   home_anchorage: 2 lamps, 2968 triangles
+ok   home_anchorage: 0 figures, none inside furniture
+ok   home_canopy: floor under every spot, a roof at 3.0 m, walls all round 
+ok   home_canopy: 20 walk nodes in one piece, none in a wall (lost 0, stuck 0)
+ok   home_canopy: 6 things to use, each beside the walk graph, one of them the way out 
+ok   home_canopy: 2 lamps, 3544 triangles
+ok   home_canopy: 0 figures, none inside furniture
+ok   home_glass: floor under every spot, a roof at 3.0 m, walls all round 
+ok   home_glass: 32 walk nodes in one piece, none in a wall (lost 0, stuck 0)
+ok   home_glass: 6 things to use, each beside the walk graph, one of them the way out 
+ok   home_glass: 2 lamps, 2644 triangles
+ok   home_glass: 0 figures, none inside furniture
+ok   garrison: floor under every spot, a roof at 4.5 m, walls all round 
+ok   garrison: 90 walk nodes in one piece, none in a wall (lost 0, stuck 0)
+ok   garrison: 2 things to use, each beside the walk graph, one of them the way out 
+ok   garrison: 6 lamps, 8833 triangles
+ok   garrison: 0 figures, none inside furniture
+ok   both playable Counterweight grilles begin visible and solid
+ok   Push opens only the first grille, both mesh and collider
+ok   Pull opens the second grille
+ok   counterhall: floor under every spot, a roof at 4.4 m, walls all round 
+ok   counterhall: 115 walk nodes in one piece, none in a wall (lost 0, stuck 0)
+ok   counterhall: 1 things to use, each beside the walk graph, one of them the way out 
+ok   counterhall: 3 lamps, 1488 triangles
+ok   counterhall: 0 figures, none inside furniture
+ok   quietannex: floor under every spot, a roof at 4.2 m, walls all round 
+ok   quietannex: 141 walk nodes in one piece, none in a wall (lost 0, stuck 0)
+ok   quietannex: 1 things to use, each beside the walk graph, one of them the way out 
+ok   quietannex: 6 lamps, 660 triangles
+ok   quietannex: 0 figures, none inside furniture
+ok   hawser: barkeep, musician, card player, two regulars and 7 standing patrons
+ok   kettles: barkeep, musician, card player, two regulars and 7 standing patrons
+ok   drip: barkeep, musician, card player, two regulars and 7 standing patrons
+ok   every garrison squad spot is clear floor inside its room
+ok   every room has a door (all)
+ok   street doors stand on the deck, facing out from the wall
+ok   Annex access stays in Sumpward; third hall lives in the Foundry
+ok   Annex remains locked before the dossier is active
+ok   choosing an Annex approach unlocks its physical entry
+ok   doors keep 9 m apart, safehouse doors included (closest 12.0 m)
+ok   each apartment opens from its safehouse door
+ok   63 handles: safehouse doors, street doors and one per thing to use
+ok   no handle in flight
+ok   outside: no room drawn, not indoors
+ok   in the Slack Hawser: only it is drawn, with its figures
+ok   the street below is not drawn indoors
+ok   indoors: no rain, wet, haze, sun or fog
+ok   door labels
+ok   walking in wakes the hall: {"id":"garrison","woke":["hall"],"foes":2,"alive":2}
+ok   the terminal is locked while the garrison stands
+ok   every room wakes its own squad: {"id":"garrison","woke":["hall","hold","barracks","armoury","office"],"foes":13,"alive":13}
+ok   all down: the roster can be wiped
+ok   figures that arrive indoors are drawn
+ok   wiping it clears the garrison for good and takes the Ward barracks post
+ok   leaving: back outside, the street drawn again, the garrison forgets the visit
+ok   a cleared garrison stays quiet
+all passed

@@ -17,3 +17,7 @@
 ## Reproducible working files
 
 The original comparison fixtures and exact authoring-only dependency lock are under [prototypes](prototypes/). For a repeat run, use Node 24 and install in that directory with `npm ci --ignore-scripts --no-audit --no-fund`. Then run `node ink.cjs` and `node gltf.mjs` from the prototype directory. The root game continues to use its existing no-install workflow. Source HTML caches, installed packages and transient tool output are excluded. See the [resource decisions](../../docs/GALACTIC_EXTERNAL_RESOURCES.md#isolated-prototype-evidence) for measured results and limitations.
+
+## Owner-requested stop
+
+On 2026-12-29 at 04:59 UTC, the owner requested an immediate stop and a remote checkpoint. Implementation stopped, the remaining narrative worker was interrupted, and the local broader test suite received SIGINT. Its [partial report](evidence/interrupted-tier1/summary.json) is evidence of an interrupted run, not a full result. The previously completed focused suite was green. The final snapshot contains 273 draft reference and campaign records across 76 candidate packs. Additions made after the checked 166-entry catalogue are unverified. Hosted checks can still be queued automatically by GitHub. No expansion was activated and the PR was neither merged nor deployed.

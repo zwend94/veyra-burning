@@ -1,0 +1,150 @@
+THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+ok   all five actual world registries are present
+ok   all native merchant IDs and stock rows are valid
+ok   at least 30 merchants
+     60 merchants: zenith 14, anchorage 2, glass 5, legation 3, concord 1, tacet 1, halden 5, canopy 2, sump 3, sumpward 1, cross 1, stillwater 1, silt 2, deeps 1, footings 1, keelside 2, foundry 1, pier 1, collegium 1, ward 1, court 1, hollow 1, drift 1, tether 1, skein 1, earshot 1, cinder 3, patience 1, crown-ledger 1
+ok   every accessible district has one, and no place is made up
+ok   every merchant has its own assortment
+ok   space merchants are marked as such
+ok   new stalls carry a keeper and an s_ id
+ok   Veyra commodity merchants are exactly the original six markets
+ok   every registered commodity market has exactly one real merchant, and vice versa
+ok   elyndra commodity markets retain scoped native merchant identities
+ok   chandra commodity markets retain scoped native merchant identities
+ok   habes commodity markets retain scoped native merchant identities
+ok   kharuun commodity markets retain scoped native merchant identities
+ok   Elyndra stores and Pelagic retain separate registered market loci
+ok   both actual Elyndra counters quote their own separately routed commodity price
+ok   buying at Pelagic uses its actual price, cargo and only its own drift
+ok   a duplicate id is rejected
+ok   an unknown item is rejected
+ok   commodities, trade goods and quest items are rejected as stock
+ok   earned fittings cannot be listed as shop stock
+ok   bad quantity, price factor, purse, spec and faction are rejected
+ok   every supply sold before is still sold by the same seller
+ok   every tagged item that is not loot or legendary is sold somewhere
+ok   hull plating and the slab-plating fitting are both in the registry (inventory.js)
+ok   buying takes credits and fills the pack
+ok   not enough credits
+ok   and the listing says so
+ok   not enough stock
+ok   not sold here
+ok   no such merchant
+ok   quantity 0 is refused everywhere
+ok   quantity -1 is refused everywhere
+ok   quantity 1.5 is refused everywhere
+ok   quantity NaN is refused everywhere
+ok   quantity Infinity is refused everywhere
+ok   quantity 1000000000 is refused everywhere
+ok   quantity 2 is refused everywhere
+ok   quantity null is refused everywhere
+ok   a full pack takes no item
+ok   and no gear
+ok   a full hold takes no material
+ok   materials go to the hold
+ok   commodities are bought at market prices, each moving the next
+ok   a commodity order that runs out of credits part way changes nothing
+ok   and sold at them
+ok   with no buying back at the old price
+ok   an ordinary merchant takes no commodities
+ok   and does not offer to
+ok   selling more than is held is refused
+ok   material quantity max fits remaining hold
+ok   full pack quantity max is zero
+ok   commodity max accounts for rising price without changing state
+ok   quoted commodity max can be purchased
+ok   selling max respects merchant purse
+ok   a throw while filling the pack undoes the payment
+ok   a throw after the item and the credits moved undoes both
+ok   a throw half way through a reward leaves no part of it
+ok   sold out
+ok   listed as sold out
+ok   reloading does not restock
+ok   nor does time short of the period
+ok   the next period does
+ok   selling pays and takes the items
+ok   the sale can be bought back
+ok   for exactly what was paid, returning it to the purse
+ok   an entry can be bought back once
+ok   not without the credits
+ok   six sales are remembered
+ok   the purse limits what a merchant can pay
+ok   and the offer says why
+ok   a dealer with a deeper purse takes it
+ok   no buying back into a full pack
+ok   the same piece comes back
+ok   worn gear cannot be sold
+ok   one period pays out no more than the purse
+ok   and the purse refills
+ok   quest items are never offered
+ok   cannot be sold
+ok   cannot be stashed
+ok   cannot go in the locker
+ok   cannot be discarded
+ok   the locker is one object, made on demand
+ok   a cargo pod adds eight lines
+ok   items move pack to stash to locker and back
+ok   gear too
+ok   more than the box holds
+ok   from a box to itself
+ok   to nowhere
+ok   worn gear stays on
+ok   materials do not go from the hold to storage
+ok   the locker holds 24 lines
+ok   the stash holds 160
+ok   nothing comes into a full pack
+ok   discarding an item, a material and a piece of gear
+ok   not more than is held
+ok   nor what is not there
+ok   nor what is worn
+ok   splitting a stack halves it into a new slot
+ok   the largest stack is the one split
+ok   a stack of one does not split
+ok   nor without a free slot
+ok   a fitting goes to G.mods
+ok   and is bought once
+ok   even where another sells it
+ok   an outfit goes to flags.looks
+ok   and is bought once
+ok   flag-gated wares are not shown early
+ok   and are once the flag is set
+ok   standing gates a line
+ok   until it is earned
+ok   a merchant can refuse to deal at all
+ok   either way
+ok   a freed-district line needs the district free
+ok   a freed district sells cheaper
+ok   three rotating pieces at the old gear sellers
+ok   a rotating piece sells once
+ok   and is then gone
+ok   until the period changes
+ok   earn adds whole credits only
+ok   spend takes what is there
+ok   a reward lands in pack, hold, fittings and wardrobe
+ok   only once for a key
+ok   a reward with an unknown item gives nothing
+ok   nor one with a bad count
+ok   what does not fit waits in the locker
+ok   even past its limit
+ok   materials come out of the locker into the hold
+ok   discovery
+ok   malformed merchant and locker data never throws
+ok   known things are kept and the rest dropped
+ok   stored gear ends up with uids nothing else has
+ok   and keeps them on the next load, using up no new ones
+ok   an old save gains no new fields
+ok   asking prices are whole and within bounds
+ok   the sweep priced every sellable item
+ok   no item sells for what any merchant charges, at any standing (164 stocked)
+ok   what is stocked sells for at most three quarters of its value, loot for at most 1.15
+ok   hold materials sell for at most their value and are never asked at under 1.15 of it
+ok   patch_kits: the output never sells for more than the parts and the bench cost
+ok   gel: the output never sells for more than the parts and the bench cost
+ok   medkits: the output never sells for more than the parts and the bench cost
+ok   cells: the output never sells for more than the parts and the bench cost
+ok   freeing any district puts something new on a shelf there
+ok   merchant search matches case/diacritics and name + disclosed category
+ok   merchant catalogue keeps prior selection and exact row identity
+ok   merchant search never picks a filtered neighbor or consumed buyback index
+ok   merchant search preserves stock prices, ordered rows and RPG state
+all passed

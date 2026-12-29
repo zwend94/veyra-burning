@@ -1,0 +1,2 @@
+THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+{"length":685.61,"grade":12.15,"cells":4,"wallOpenings":2,"remainingRoadHits":0,"remainingWalkHits":0,"turnaroundHits":0,"supports":29,"pierHits":0,"drainCentreClearance":8.38,"drainSweptClearance":7.99,"footNode":[-1059,-899,1445],"crossNode":[-486,-848,1260],"batches":4,"vertices":1380,"triangles":1378}

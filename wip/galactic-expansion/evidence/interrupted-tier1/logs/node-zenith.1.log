@@ -1,0 +1,8 @@
+THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+{"zenithLocalDraws":7,"zenithLocalTriangles":11980,"colliders":564}
+{"furnishingBoxes":90,"deckCost":{"undercurrent":324,"meridian":216,"exchange":240,"crown":264,"grand":276},"disposedFurniture":5}
+{"frontLiftDestinations":25,"publicAttractions":15,"publicWalks":30}
+{"fiveDecks":5,"adjacentLiftEdges":8,"liveDesks":13,"coverage":58}
+Zenith geometry, scoped docking and saves, walking route supports, shops, original games and fixture isolation passed
+{"retailInstances":11,"retailDraws":3,"distinctLease":1}
+{"connectedShops":6,"realAssetLeases":156,"released":156}

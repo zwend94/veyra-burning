@@ -2,7 +2,7 @@
 
 This is the authoring index for the original expansion packs, campaigns, acts and proposed cast. Use the [machine-readable catalogue](data/galactic-campaign-catalogue.json) for stable IDs, branches, places, mission sequences, requirements and per-entry source IDs. These proposals use public descriptions to extract techniques. The packs remain planned and dormant.
 
-The matrix includes 65 named non-film works, 11 films and 90 separately evaluated constituent works.
+The matrix includes 65 named non-film works, 11 films and 197 separately evaluated constituent works.
 
 ## Source practice and continuity
 
@@ -117,6 +117,20 @@ The matrix includes 65 named non-film works, 11 films and 90 separately evaluate
 | The Fall of the Sith Empire | Later in the Night | institutions seen through the speed of a breakdown |
 | Redemption | The Apology Register | aftermath through restrained character scenes |
 
+### Star Wars: The Old Republic
+
+| Constituent | Original act | Technique to evaluate |
+| --- | --- | --- |
+| Rise of the Hutt Cartel | The Receipts Before Spring | post-launch expansion deepens an already operating economy |
+| Galactic Starfighter | Training on a Borrowed Wing | optional flight systems support differently motivated players |
+| Galactic Strongholds | A Place to Rest Between Ports | optional persistent housing offers a separate progression lane |
+| Shadow of Revan | A Signature From a Former Office | an optional arc rewards recognition without requiring prior knowledge |
+| Knights of the Fallen Empire | When the Chair Is Empty | chapter-based narrative varies position over a large time break |
+| Knights of the Eternal Throne | Charter After Appointment | a chapter sequel asks what an earned office governs |
+| Onslaught | The Ports We Pay For | a sequel moves outcomes through competing alignment choices |
+| Legacy of the Sith | Practice No Longer Shared | long-tail releases revisit older institutional divisions |
+| Masters of the Force | The Task Between Routes | a major update expands repeatable systems beside story delivery |
+
 ### Darth Bane Trilogy
 
 | Constituent | Original act | Technique to evaluate |
@@ -209,7 +223,7 @@ The matrix includes 65 named non-film works, 11 films and 90 separately evaluate
 | Death on Naboo | A Register That Notices Loss | grief and displaced identity in established settings |
 | A Tangled Web | Who Calls At Daybreak | obligations stack across repeated contacts |
 | Return of the Dark Side | The Old Borrowing Limit | an old institutional habit returns disguised as care |
-| Secret Weapon | The Sand Annex | reveal through a previously unnoticed ordinary system |
+| Secret Weapon | The Sand Annex | revelation through a previously unnoticed ordinary system |
 | Against the Empire | An Association of Readers | distributed cooperation against procedural closure |
 | Master of Deception | The Wrong Stamp Never Lie | managing public trust while challenging a false record |
 | Reckoning | The Shared Key at Sunset | a series finale tests what can survive its founders |
@@ -254,6 +268,174 @@ The matrix includes 65 named non-film works, 11 films and 90 separately evaluate
 | The Changing of the Guard | What the Successor Sees | successive role holders reveal institutional blind spots |
 | The False Peace | A Quiet Classroom With Two Rules | resolution is tested against a persistent unresolved dispute |
 | The Final Showdown | Qualifications for Others | an ending asks whether a mentorship can outgrow its founders |
+
+### The New Jedi Order
+
+| Constituent | Original act | Technique to evaluate |
+| --- | --- | --- |
+| Vector Prime | First Contact at Sedge Current | opening an unfamiliar threat reorients the setting |
+| Dark Tide I: Onslaught | Touch Before Translation | rapid initial escalation demands local adaptation |
+| Dark Tide II: Ruin | The Wreck With Caretakers | move from first encounter to its physical consequences |
+| Agents of Chaos I: Hero's Trial | The Work Offered | test a capable individual outside a familiar role |
+| Agents of Chaos II: Jedi Eclipse | A Table That Converts | show coordination troubles across multiple institutions |
+| Balance Point | Responsibility in Translation | a mid-saga hinge pairs systemic and personal responsibility |
+| Edge of Victory I: Conquest | From Here We Can Hear | tight focus on a field experiment |
+| Edge of Victory II: Rebirth | The Tools That Work Twice | follow a personal renewal through changed practice |
+| Star by Star | An Evening Without Contact | ensemble coordination with lasting costs |
+| Dark Journey | A Circle of Own Witnesses | grief and anger up-end an established viewpoint |
+| Enemy Lines I: Rebel Dream | How Many Visitors Count | local refuge strategy through ensemble action |
+| Enemy Lines II: Rebel Stand | The Full Shelf of Refusals | an operational follow-through tests a provisional solution |
+| Traitor | Where a Yes Comes From | close philosophical argument through unreliable advice |
+| Destiny's Way | Public Without Names | turn an institution's response into the next story engine |
+| Force Heretic I: Remnant | Stations Still Marked | a multi-part journey asks what institutions outlive their traditions |
+| Force Heretic II: Refugee | Unregistered Hospitality | revisit a known culture from an outsider perspective |
+| Force Heretic III: Reunion | There Are Two Arrivals | reunion alters political understanding through a personal lens |
+| The Final Prophecy | A Prediction on Someone's Shift | foreshadowing meets the resistance of material evidence |
+| The Unifying Force | When the Visit Stops | saga-wide consequences through an ending that gives room to act |
+| Recovery | Rest After Contact | an interstitial novella makes room for consequences and care |
+| Ylesia | A Side Dock on the Record | a novella isolates a small institutional decision |
+
+### Legacy of the Force
+
+| Constituent | Original act | Technique to evaluate |
+| --- | --- | --- |
+| Betrayal | A Loan Without Approval | family loyalties come into conflict with institutional constraints |
+| Bloodlines | Looking After the Shop | several family ties create competing practical obligations |
+| Tempest | Payment With a Place Name | a worsening crisis makes loyalties hard to categorize |
+| Exile | A Bench of Her Own | separation changes perspective on what the family can offer |
+| Sacrifice | Leave for a Season | pressures make people choose which obligation can change |
+| Inferno | Heat on the Public Face | political visibility constrains private attempts to respond |
+| Fury | The Unclaimed Keys | anger tests where a successor looks for responsibility |
+| Revelation | Former Partners in One Room | new evidence complicates a familiar relationship |
+| Invincible | The Next Shift Starts | consequences framed by the future of an institution |
+
+### Fate of the Jedi
+
+| Constituent | Original act | Technique to evaluate |
+| --- | --- | --- |
+| Outcast | The First House's Time | side journey changes understanding of belonging |
+| Omen | Light From an Unsigned Room | foreshadowing through a material anomaly |
+| Abyss | The Floor That Ran Late | unfamiliar spatial conditions amplify interior conflict |
+| Backlash | Audience on Return | reaction to a personal journey reshapes the larger institution |
+| Allies | Who Pairs With Whom | an alliance of convenience tests distinct ethical terms |
+| Vortex | The House That Floated | an accelerating crisis interrogates adaptable ties |
+| Conviction | Witness on a Familiar Shore | a return to ordinary responsibilities tests commitments developed away |
+| Ascension | What the Office Inherits | a rising public role changes the cost of a personal decision |
+| Apocalypse | The Space Above the Calendar | final convergence resolves immediate costs while leaving mysteries |
+
+### Young Jedi Knights
+
+| Constituent | Original act | Technique to evaluate |
+| --- | --- | --- |
+| Heirs of the Force | A First Route of Our Own | group identity through a shared discovery |
+| Shadow Academy | The Alternate Rooms | a rival institution sharpens values through comparison |
+| The Lost Ones | Find the Uncounted Term | recurring characters see effects outside their current institution |
+| Lightsabers | Making the Demonstration | making a tool expresses practice and character |
+| Darkest Knight | A Small Room Without an Audience | protective friendship under uncertainty |
+| Jedi Under Siege | Keep Ordinary Chances | an ensemble protects what its institution normally provides |
+| Shards of Alderaan | The Cups We Carry | material culture holds multiple memories |
+| Diversity Alliance | The Meetings Open at Noon | political belonging compared with practical inclusion |
+| Delusions of Grandeur | The Number on the Tour Sign | leadership assumptions disrupted by outside evidence |
+| Jedi Bounty | The Return of a Borrower | a focused chase tests loyalty and practical rules |
+| The Emperor's Plague | Room-by-Room Access | collective risk complicates friendship and trust |
+| Return to Ord Mantell | Seating Around a Different Table | homecoming measures how a character has changed |
+| Trouble on Cloud City | The Stop Where We Wait | local adventure tests group resilience |
+| Crisis at Crystal Reef | The Last Shared Week | a series ending observes choices through collective outcomes |
+
+### Junior Jedi Knights
+
+| Constituent | Original act | Technique to evaluate |
+| --- | --- | --- |
+| The Golden Globe | When the Sign Catches Light | discoveries become clues through activities young learners can perform |
+| Lyric's World | Quay Without Instructions | a peer's home setting changes what outsiders consider ordinary |
+| Promises | The Week We Can Promise | young characters learn that a promise requires support |
+| Anakin's Quest | The Ferry Map Fold | private curiosity becomes a group task |
+| Vader's Fortress | A Stop Nobody Had Named | a feared location becomes comprehensible through practical exploration |
+| Kenobi's Blade | Draw the Next Route | a young reader's arc resolves with a transferable responsibility |
+
+### Legacy comics
+
+| Constituent | Original act | Technique to evaluate |
+| --- | --- | --- |
+| Broken | Rooms Before the Settlement | a generational opener grounds departure in a changed institution |
+| Shards | Tools in Several Hands | short viewpoints build institutional breadth |
+| Claws of the Dragon | The Price of a Private Reading | extended arcs show inherited history being used as leverage |
+| Alliance | A Lease for a Shared Purpose | an ensemble depends on divisions of responsibility |
+| The Hidden Temple | The Room Beyond the Plan | short arcs reframe a known space via unusual use |
+| Vector (Legacy issues 28–31) | The Portable Document | a crossover hands one factor through several different narratives |
+| Storms | An Admission During Closure | a changed environment forces personal evaluation |
+| Tatooine | Between One House and Two | returning to a local ground context makes history personal |
+| Monster | The Utility Between Houses | a worst-case story tests limits of collective identity |
+| Extremes | The Day We Are Measured | the run concludes immediate conflicts ahead of a follow-on |
+| Legacy: War | One Key Remains | a concluding miniseries narrows accumulated conflicts into resolution |
+| Prisoner of the Floating World | A Hall That Moves | a follow-on volume opens a new social viewpoint |
+| Outcasts of the Broken Ring | Rights of the Last Mooring | a successor volume follows outlying communities |
+| Wanted: Ania Solo | The Owner Formerly Listed | pursuit through a changed public reputation |
+| Empire of One | The Last Lease Clerk | concluding a newer generation's struggle through its own institutions |
+
+### Han Solo Trilogy
+
+| Constituent | Original act | Technique to evaluate |
+| --- | --- | --- |
+| The Paradise Snare | What an Empty Hold Is For | an origin made legible through obligations and early jobs |
+| The Hutt Gambit | The Profit of Paying Wages | career tactics expose costs to crew and partners |
+| Rebel Dawn | One Hand on the Contract | career choices echo through an institutional finale |
+
+### Han Solo Adventures
+
+| Constituent | Original act | Technique to evaluate |
+| --- | --- | --- |
+| Han Solo at Stars' End | Receipts at the End of the Line | self-contained exploitation of a specialized operating environment |
+| Han Solo's Revenge | A Price with Witnesses | a job's apparent value changes after character testimony |
+| Han Solo and the Lost Legacy | Three Letters that Arrived | a find becomes a priority dispute rather than simple reward |
+
+### Lando Calrissian Adventures
+
+| Constituent | Original act | Technique to evaluate |
+| --- | --- | --- |
+| Lando Calrissian and the Mindharp of Sharu | The Weather House at Noon | a speculative object anchors unfamiliar culture |
+| Lando Calrissian and the Flamewind of Oseon | The Room Over the Wind | hazard and extravagance reveal different priorities |
+| Lando Calrissian and the Starcave of ThonBoka | Shelter Outside the Map | odd ecology changes the terms of a venture |
+
+### Jedi Prince series
+
+| Constituent | Original act | Technique to evaluate |
+| --- | --- | --- |
+| The Glove of Darth Vader | The Token in the Drawer | a simple symbol makes competing authority visible |
+| The Lost City of the Jedi | The Bookmarked Steps | a discovery expands the young cast's map |
+| Zorba the Hutt's Revenge | A Second Family Receipt | a returning family claimant unsettles established expectations |
+| Mission from Mount Yoda | An Errand for Farther Reach | a child-sized mission increases responsibility gradually |
+| Queen of the Empire | The School's Auction Book | a local event reveals whose voice is assumed to speak for others |
+| Prophets of the Dark Side | Five Stories Before Sunrise | a final installment revisits claims of special knowledge |
+
+### The Force Unleashed
+
+| Constituent | Original act | Technique to evaluate |
+| --- | --- | --- |
+| Ultimate Sith Edition bonus episodes | The Three Places a Key Fits | retail-added levels examine extension and alternate possibilities |
+
+### The Force Unleashed II
+
+| Constituent | Original act | Technique to evaluate |
+| --- | --- | --- |
+| Endor bonus mission | Permission Until Morning | an alternate-continuity side episode tests consequences of a departure from the main path |
+
+### Jedi Knight series
+
+| Constituent | Original act | Technique to evaluate |
+| --- | --- | --- |
+| Dark Forces | An Entrance Other Than the Gate | first-person level design emphasizes exploratory objectives |
+| Jedi Knight: Dark Forces II | A Method Before a License | ability growth opens new approaches to the same task |
+| Mysteries of the Sith | A More Patient Supervisor | a secondary viewpoint stretches the established systems |
+| Jedi Outcast | Leave the Seal at the Door | returning to practice after a period of withdrawal |
+| Jedi Academy | Teach the Skills First | mission selection helps define an apprentice path |
+
+### Star Wars Outlaws
+
+| Constituent | Original act | Technique to evaluate |
+| --- | --- | --- |
+| Wild Card | A Table for Small Stakes | a side expansion uses social risk inside a contained setting |
+| A Pirate's Fortune | Shares in a Lost Berth | a side expansion juxtaposes partnership and a risky opportunity |
 
 ## Public source index
 
