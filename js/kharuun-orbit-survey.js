@@ -110,5 +110,16 @@ export function createWitnessRoute(zone, at, acquire = acquireRegional(KHARUUN_V
   return {load,unload,update:sync,marker(){
     const n=stage();if(!office||G.prologueActive||n===0||n===4)return null;
     return {pos:n===3?office:points[n-1].pos,zone,kind:'job',title:'Three Witnesses',label:n===3?'Return to Sundial Works':'Read '+points[n-1].name};
-  },chart(){return points.map(q=>({id:q.id,name:q.name,x:q.pos.x,y:q.pos.y,z:q.pos.z,p:q.pos,layer:'orbit',kind:'place',blurb:q.description,skipRadius:150,arrival:q.pos.clone().add(V3(0,18,570)),heading:q.pos}));}};
+  },chart(){
+    const n=stage();
+    // Pale Derrick remains a real selectable navigation point even when
+    // its ordinary witness interaction is not yet offered.
+    const paleCopy=n===0?'A retired mineral sampler. Speak to Nessa at Sundial Works to begin Three Witnesses.':
+      n===1?'A retired mineral sampler. Read Dustward Beacon first.':
+      n===2?'A retired mineral sampler. In a space-capable ship, read its service register when within 90 m and at 48 m/s or less.':
+      n===3?'Pale Derrick is recorded. Return to Sundial Works with both witnesses.':
+      'Pale Derrick is recorded; the Three Witnesses account is settled.';
+    return points.map(q=>({id:q.id,name:q.name,x:q.pos.x,y:q.pos.y,z:q.pos.z,p:q.pos,layer:'orbit',kind:'place',
+      blurb:q.id==='pale-derrick'?paleCopy:q.description,skipRadius:150,arrival:q.pos.clone().add(V3(0,18,570)),heading:q.pos}));
+  }};
 }
