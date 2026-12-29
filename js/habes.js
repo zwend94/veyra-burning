@@ -37,7 +37,17 @@ export function createHabesDressing(group,acquire=acquireRegional(HABES_VARIANTS
   for(const [id,s] of slots)if(!desired.has(id)){s.lease?.release();if(fallbacks.has(id))fallbacks.get(id).visible=true;slots.delete(id);}
   for(const {m} of near)if(!slots.has(m.id)){
    const s={lease:null};slots.set(m.id,s);
-   Promise.resolve().then(()=>acquire(m.id)).then(lease=>{if(dead||slots.get(m.id)!==s){lease.release();return;}s.lease=lease;lease.scene.position.set(...m.at);lease.scene.scale.setScalar(m.scale);lease.scene.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});group.add(lease.scene);if(fallbacks.has(m.id))fallbacks.get(m.id).visible=false;}).catch(()=>{});
+   Promise.resolve().then(async()=>{
+    if(slots.get(m.id)!==s)return;
+    const lease=await acquire(m.id);
+    if(slots.get(m.id)!==s){lease.release();return;}
+    s.lease=lease;
+    lease.scene.position.set(...m.at);
+    lease.scene.scale.setScalar(m.scale);
+    lease.scene.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
+    group.add(lease.scene);
+    if(fallbacks.has(m.id))fallbacks.get(m.id).visible=false;
+   }).catch(()=>{});
   }
  }
  return {update,dispose(){dead=true;for(const [id,s] of slots){s.lease?.release();if(fallbacks.has(id))fallbacks.get(id).visible=true;}slots.clear();}};

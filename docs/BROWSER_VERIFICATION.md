@@ -44,7 +44,7 @@ During active development, check main for a new consolidated regression every 30
 
 For a focused capture on an accelerated Chromium host, run `VB_HARDWARE=1 node tests/budget.cjs phone --habes-evidence` from a clean checkout. Use `VB_CHROMIUM_EXECUTABLE=/path/to/chromium` to select an installed binary. A software diagnostic uses the same command without `VB_HARDWARE=1`.
 
-The command prints the path to the JSON report and stores the five screenshots beside it. It uses the existing budget views of the Glassmere palace, Silverfall retreat, Marrowlight hangar, Habes orbit and surface. The phone profile uses Low at 844×390 with DPR 1. The report keeps CDP heap and backing storage separate from the descriptor estimates for geometry, textures, shadows and post-processing. These are fixed-view samples with unforced GC and a stopped game loop. The full budget suite and ordinary-input device acceptance apply separately.
+The command prints the path to the JSON report and stores the five screenshots beside it. It uses the existing budget views of the Glassmere palace, Silverfall retreat, Marrowlight hangar, Habes orbit and surface. The iOS phone budget profile uses Low at 844×390 with DPR 1. A Chromium run exercises that viewport and its ceilings. Physical acceptance requires the iOS browser and device. The report keeps CDP heap and backing storage separate from the descriptor estimates for geometry, textures, shadows and post-processing. These are fixed-view samples with unforced GC and a stopped game loop. The full budget suite and ordinary-input device acceptance apply separately.
 
 ## 2. How to read a failure
 

@@ -1,3 +1,11 @@
+## Pier, Habes resource ownership, and Kharuun tier references
+
+The full Low phone-profile run records Pier at 215 draws against the existing iOS-profile ceiling of 210 on both `fb33e20` and `33aa29b` using Chromium/SwiftShader. The existing Pier attribution groups 149 colour and 26 shadow draws under scene meshes. Reproduce it with `VB_BUDGET_PROFILE=pier node tests/budget.cjs phone`. Pier remains an open city-batch regression and the full phone check reports failure. Physical iOS acceptance remains open.
+
+The native Habes shell retains 5,107,559 bytes of geometry attributes and indices after exact indexing, down from 5,937,200 bytes (829,641 bytes saved). Both builds have 25 shell draws, 99,452 triangles and 916 colliders. The lifecycle test observes one release per surface-owned geometry, one moon instance release per orbit exit, and zero held regional asset bytes after late lease completion. Those measurements cover owned resources. The five staged browser samples and whole-game sequence still measure distinct heap workloads.
+
+Run `VB_CHROMIUM_EXECUTABLE=/usr/bin/chromium node tests/asset-quality-visual.cjs desktop --single=kharuun-hab` to repeat the 960×540 Chromium 156 SwiftShader reference at native Ashwater. The camera and collision bounds match. The manifest assets have 192, 648 and 1,736 triangles respectively and two asset draws at each tier. The fixture also checks return to Low and departure. Use the PNGs for visual review. [Low](docs/evidence/asset-variants/kharuun-hab/low.png) · [Medium](docs/evidence/asset-variants/kharuun-hab/medium.png) · [High](docs/evidence/asset-variants/kharuun-hab/high.png)
+
 ## Combined graphics baseline, local checks — 2026-12-29
 
 Main with #361+#370 (`e3a3e6a`) plus #366 and Habes E, local software-rendered Chromium: `quality.cjs` (Low through Ultra, brightness, bloom/output target release) 6 ok; `graphics-finish.cjs` 23 ok; `orbital-discovery-depth.cjs` 25 ok; `habes-orbit-touch.cjs` and `habes-orbit-browser.cjs` pass. `touchfly.cjs` ("no slider on foot") and `opentouch.cjs` (Speed slider prompt not shown) each fail one check, identically at `633c870` before any graphics merge, so they are not caused by it and remain unfixed. Not run: sustained repeated-acquisition heap on hardware, explicit flicker/depth-precision capture, real device frame rate.

@@ -421,10 +421,19 @@ const fleetMeshes=zoneRoot(HORBIT).children.find(group=>group.children.length===
 assert.ok(fleetMeshes,'all three fleet classes mounted lit and glow instances');
 for(const mesh of fleetMeshes)mesh.addEventListener('dispose',()=>disposedInstances++);
 assert.equal(fleetMeshes.length,6);
+const moons = () => zoneRoot(HORBIT).getObjectByName('local-planet-globe')?.children.find(mesh => mesh.isInstancedMesh);
+const firstMoons = moons();
+assert.ok(firstMoons, 'the actual orbit mounts instanced moons');
+let moonDisposals = 0;
+firstMoons.addEventListener('dispose', () => moonDisposals++);
 o.unload();assert.equal(handles.length,0);assert.equal(G.ents.length,0);
 assert.equal(disposedInstances,6,'all fleet instance buffers are disposed');
+assert.equal(moons(), undefined, 'departure detaches the globe');
 o.load();assert.equal(handles.length,5+3+5+4);
-o.unload();assert.equal(handles.length,0);
+const secondMoons = moons();
+assert.ok(secondMoons && secondMoons !== firstMoons, 'return mounts fresh moon instances');
+secondMoons.addEventListener('dispose', () => moonDisposals++);
+o.unload();o.unload();assert.equal(handles.length,0);
 console.log('Habes orbit: both merchant receipts, audit journal and Codex survived a real save-slot reopen; four-civilian cap, refresh and instance disposal passed.');
 const {applyHabesMarketTerms}=await import('../js/habes-story.js');const economy=await import('../js/economy.js');
 for(const choice of Object.keys(CHOICES)){let s={};for(const [action,arg] of [['accept'],['read',0],['read',1],['hearing'],['read',2],['read',3],['compact'],['choice',choice],['close']])s=act(s,action,arg);assert.equal(s.step,7);assert.equal(s.choice,choice);const flags={habes:s};applyHabesMarketTerms(flags,s);applyHabesMarketTerms(flags,s);assert.equal(Object.keys(flags.econ.lasting).length,3);assert.deepEqual(Object.values(flags.econ.lasting).map(q=>q.mul),({audit:[.90,.98,.98],joint:[.98,.90,.96],crown:[.96,.98,.90]})[choice]);const restored=upgrade({v:2,story:0,flags:JSON.parse(JSON.stringify(flags)),last:'glassmere',lastZone:HZONE},VEH);assert.equal(restored.flags.habes.choice,choice);assert.equal(Object.keys(restored.flags.econ.lasting).length,3);assert.ok(economy.buyPrice(restored.flags,'habes-glassmere-stores','silk')<=economy.buyPrice({},'habes-glassmere-stores','silk'));}
@@ -438,6 +447,56 @@ const acquireHabes=acquireRegional(HABES_VARIANTS,lib.get,{listing:lib.listing})
 const dressing=createHabesDressing(root,async id=>{const l=await acquireHabes(id);assert.equal(l.variant.id,HABES_VARIANTS[id]);acquired.push(id);const release=l.release;return {...l,release(){release();released.push(id);}};},fallbacks);
 for(const m of HABES_MODELS){dressing.update(V3(...m.at));for(let i=0;i<80&&!acquired.includes(m.id);i++)await new Promise(r=>setTimeout(r,10));assert.ok(acquired.includes(m.id),m.id);assert.equal(fallbacks.get(m.id).visible,false);}
 dressing.dispose();await new Promise(r=>setTimeout(r,20));assert.equal(root.children.length,0);assert.equal(acquired.length,released.length);assert.ok([...fallbacks.values()].every(f=>f.visible));
-const lateRoot=new THREE.Group(),late=createHabesDressing(lateRoot,id=>lib.get(id));late.update(V3(...HABES_MODELS[0].at));late.dispose();await new Promise(r=>setTimeout(r,20));assert.equal(lateRoot.children.length,0);
-const shell=await import('../js/habes-scene.js');const geom=shell.buildHabesScene();const coast=geom.group.children.find(q=>q.name==='Habes ground').geometry.attributes.position;let seabed=0;for(let i=0;i<coast.count;i++){const x=coast.getX(i),z=coast.getZ(i),r=Math.hypot(x,z),y=coast.getY(i);if(r<=840)assert.ok(Math.abs(y-homeHeight(x,z))<.0001&&y<=height(x,z)+.0001); /* the mole's own deck lies over this ground */if(r>=1000){assert.ok(y<-18,'visual terrain finishes beneath ocean');seabed++;}}assert.ok(seabed>1000,'rounded coastal shelf continues beyond fence');const sky=geom.group.children.find(q=>q.geometry?.type==='SphereGeometry');assert.ok(sky.geometry.parameters.radius+Math.hypot(840,840,1050)<9000);assert.equal(sky.material.depthWrite,false);assert.equal(p.localSky,true);geom.setNight(1);assert.ok(sky.material.color.r<.5);geom.setNight(0);assert.equal(sky.material.color.r,1);let draws=0,tris=0;geom.group.traverse(m=>{if(m.isMesh){draws++;tris+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;}});assert.ok(draws<=25&&tris<=100000);console.log(JSON.stringify({habesShellDraws:draws,habesShellTriangles:tris,colliders:geom.boxes.length}));geom.dispose();
+const lateRoot = new THREE.Group(), firstPlacement = V3(...HABES_MODELS[0].at);
+let cancelledAcquisitions = 0;
+const cancelled = createHabesDressing(lateRoot, () => {
+  cancelledAcquisitions++;
+  throw new Error('cancelled request started');
+});
+cancelled.update(firstPlacement);
+cancelled.dispose();
+await Promise.resolve();
+assert.equal(lateRoot.children.length, 0);
+const inFlight = [];
+const late = createHabesDressing(lateRoot, id => {
+  let finish, released;
+  const gate = new Promise(resolve => { finish = resolve; });
+  const retired = new Promise(resolve => { released = resolve; });
+  const lease = gate.then(() => acquireHabes(id)).then(result => ({
+    ...result,
+    release() { result.release(); released(result.scene); },
+  }));
+  inFlight.push({ finish, retired });
+  return lease;
+});
+late.update(firstPlacement);
+await Promise.resolve();
+assert.ok(inFlight.length > 0, 'at least one regional lease request started');
+late.dispose();
+for (const { finish } of inFlight) finish();
+const lateScenes = await Promise.all(inFlight.map(({ retired }) => retired));
+assert.ok(lateScenes.every(scene => !scene.parent));
+assert.equal(lateRoot.children.length, 0);
+const assetUsageAfterDeparture = lib.usage();
+const shell=await import('../js/habes-scene.js');const geom=shell.buildHabesScene();const terrain=geom.group.getObjectByName('Habes ground');const coast=terrain.geometry.attributes.position;let seabed=0;for(let i=0;i<coast.count;i++){const x=coast.getX(i),z=coast.getZ(i),r=Math.hypot(x,z),y=coast.getY(i);if(r<=840)assert.ok(Math.abs(y-homeHeight(x,z))<.0001&&y<=height(x,z)+.0001); /* the mole's own deck lies over this ground */if(r>=1000){assert.ok(y<-18,'visual terrain finishes beneath ocean');seabed++;}}assert.ok(seabed>1000,'rounded coastal shelf continues beyond fence');const sky=geom.group.children.find(q=>q.geometry?.type==='SphereGeometry');assert.ok(sky.geometry.parameters.radius+Math.hypot(840,840,1050)<9000);assert.equal(sky.material.depthWrite,false);assert.equal(p.localSky,true);geom.setNight(1);assert.ok(sky.material.color.r<.5);geom.setNight(0);assert.equal(sky.material.color.r,1);let draws=0,tris=0;geom.group.traverse(m=>{if(m.isMesh){draws++;tris+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;}});assert.ok(draws<=25&&tris<=100000);
+const releases = new Map();
+geom.group.traverse(mesh => { if (mesh.isMesh) releases.set(mesh.geometry, 0); });
+const surfaceGeometryBytes = Array.from(releases.keys()).reduce((sum, geometry) => sum +
+  (geometry.index?.array.byteLength ?? 0) +
+  Object.values(geometry.attributes).reduce((bytes, attribute) => bytes + attribute.array.byteLength, 0), 0);
+releases.set(terrain.material, 0);
+for (const resource of releases.keys()) resource.addEventListener('dispose', () => releases.set(resource, releases.get(resource) + 1));
+const colliders = geom.boxes.length;
+geom.dispose();
+const firstSceneRelease = Array.from(releases.values());
+const terrainDisposals = releases.get(terrain.geometry);
+geom.dispose();
+const disposal = {moonDisposals, cancelledAcquisitions, assetUsageAfterDeparture,
+  terrainDisposals, surfaceResources: releases.size};
+console.log(JSON.stringify({habesShellDraws:draws,habesShellTriangles:tris,colliders,surfaceGeometryBytes,disposal}));
+assert.equal(moonDisposals, 2, 'each orbit visit releases its moon instance buffer');
+assert.equal(cancelledAcquisitions, 0, 'departure before the queued request skips the acquisition');
+assert.deepEqual(assetUsageAfterDeparture, { bytes: 0, triangles: 0, loading: 0, queued: 0 });
+assert.ok(firstSceneRelease.every(count => count === 1), 'surface-owned geometry and terrain material released once');
+assert.deepEqual(Array.from(releases.values()), firstSceneRelease, 'repeat disposal does not release the same resources again');
 console.log('Habes: playable terrain/clearance, normal dialogue handles, all three campaign endings, commerce registration, residence, runabout, save, orbital docking and disposal pass');
