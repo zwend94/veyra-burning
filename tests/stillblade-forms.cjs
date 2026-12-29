@@ -6,7 +6,7 @@ lib.run(async p => {
   const setup = await p.evaluate(async () => {
     const { G, P } = VB, R = await import('/js/rpg.js'), F = await import('/js/stillblade-forms.js'), { groundAt, lineClear } = await import('/js/world.js');
     VB.ui.close(); VB.spawnAt('halden'); G.story = 99; VB.missions.start(); G.flags.blade = G.flags.hush = G.flags.met_blade = G.flags.met_hush = 1;
-    R.rpgLoad({xp:R.xpFor(14)}); const V=P.pos.constructor; let spot;
+    R.rpgLoad({xp:R.xpFor(20)}); const V=P.pos.constructor; let spot;
     for (const n of G.places.find(q=>q.id==='halden').nodes) {
       for(let k=0;k<24&&!spot;k++) {
         const yaw=k/24*2*Math.PI,x=Math.sin(yaw),z=Math.cos(yaw);
@@ -19,7 +19,7 @@ lib.run(async p => {
     return !!spot;
   });
   p.ok(setup,'fixture selects contiguous open arena'); if(!setup)return;
-  for(const id of ['standard','duet','counterpoise','bolster','cant','ballast']){
+  for(const id of ['standard','duet','counterpoise','bolster','cant','ballast','ember','tally','listener','wardline','convergence','vigil']){
     const result=await p.evaluate(async ({id,touch})=>{
       const {G,P}=VB,{R,F,spot}=Q; const f=F.FORM_BY_ID[id],V=P.pos.constructor;
       G.api.removeEnts(G.ents.filter(e=>e.kind==='troop')); (await import('/js/fx.js')).clearBolts(); G.api.clearHeat(); G.resetPowers();
@@ -31,7 +31,7 @@ lib.run(async p => {
       const tap=a=>{btn(a,true);run(.025);btn(a,false);run(.05);};
       P.body.p.set(spot.n[0],spot.n[1]+.05,spot.n[2]);P.body.v.set(0,0,0);P.camYaw=spot.yaw+Math.PI;P.yaw=spot.yaw;
       const frame=R.give(F.FRAME_ID(f));const equipped=R.equip(frame.uid)==='frame';
-      R.selectBladeColor(2);run(.5); if(touch){for(let i=0;i<5&&P.weapon!==3;i++)tap('missile');}else B.tap('Digit4');
+      R.grantBladeColor('azure');R.selectBladeColor('azure');run(.5); if(touch){for(let i=0;i<5&&P.weapon!==3;i++)tap('missile');}else B.tap('Digit4');
       run(.4);
       const make=d=>{
         const e=G.api.spawnTroops('trooper','dominion',[{x:spot.n[0]+spot.x*d,y:spot.n[1],z:spot.n[2]+spot.z*d}],{alert:true})[0];
@@ -42,12 +42,12 @@ lib.run(async p => {
       const front=make(1.5),rear=make(-1.5),pin=()=>{front.pin();rear.pin();};
       run(.2,pin);btn('fire',true);run(.05,pin);btn('fire',false);run(.85,pin);
       const j=P.rig.userData.j;
-      return {id,equipped,weapon:P.weapon,drawn:P.bladeK,form:P.rig.userData.bladeForm,extra:!!j.bladeOff,
+      return {id,pose:f.pose,rearSweep:f.profile.rear>0,dual:f.shape.type==='dual',equipped,weapon:P.weapon,drawn:P.bladeK,form:P.rig.userData.bladeForm,extra:!!j.bladeOff,
         front:1000-front.hull,rear:1000-rear.hull,practice:R.bladeMastery(f),chainCap:P.bladeChainCap,color:R.currentBladeColor().id};
     },{id,touch});
     console.log(JSON.stringify(result));
-    p.ok(result.equipped&&result.weapon===3&&result.drawn>.9&&result.form===id&&result.front>0&&result.practice===1&&result.color==='copper',id+' draws and strikes through '+(touch?'touch':'mouse'));
-    p.ok(result.extra===(id==='duet') && (id==='counterpoise'?result.rear>0:result.rear===0),id+' uses its own rig and directional coverage');
+    p.ok(result.equipped&&result.weapon===3&&result.drawn>.9&&result.form===result.pose&&result.front>0&&result.practice===1&&result.color==='azure',id+' draws and strikes through '+(touch?'touch':'mouse'));
+    p.ok(result.extra===result.dual && (result.rearSweep?result.rear>0:result.rear===0),id+' uses its own rig and directional coverage');
     await p.shot('blade-form-'+id+(touch?'-touch':'-desktop'));
     if(!touch){
       // Supplement the ordinary swing evidence with a direct, labeled
