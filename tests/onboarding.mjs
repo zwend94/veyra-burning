@@ -178,4 +178,30 @@ const done=upgrade(JSON.parse(JSON.stringify({v:2,story:G.story,step:missions.st
 G.flags=done.flags; missions.start(done.step); missions.update(.1);
 ok(G.story===2 && G.credits===300 && /orbit/i.test(missions.objective()?.text||''), 'Continue starts the original next chapter without duplicate payout');
 
+// PT020/PT045: original carrier report is interactive and its optional
+// questions/defer do not silently finish the chapter or award money.
+reset(2); G.joined=true; G.zone='space';
+const beforeDock=api.dockedAt; api.dockedAt=()=> 'patience';
+missions.start(0); missions.update(.1); missions.update(.1); missions.talkTo('varro');
+const reportClick=re=>{const p=pending;pending=null;const o=p?.opts.find(v=>re.test(v.t));ok(!!o,`Varro offers ${re}`);o?.f();};
+ok(/Tamsin sent you/.test(pending?.text||'')&&/Long Patience/.test(pending?.sub||''),'carrier report acknowledges the existing cantina introduction');
+reportClick(/Who needs the Long Patience/); reportClick(/pilot do for them/); reportClick(/I understand/);
+ok(/Deke/.test(pending?.text||''),'civilian stakes question returns to the same report');
+reportClick(/Why did Tamsin send me/); reportClick(/Deke need from me/); reportClick(/Let me decide/);
+const staleReport=pending?.opts.find(o=>/speak to Deke/.test(o.t))?.f;
+reportClick(/Not yet/); staleReport?.(); missions.update(.1);
+ok(G.story===2 && G.credits===0 && /Varro/.test(missions.objective()?.text||''),'defer and stale report action do not advance or pay');
+const reportSave=upgrade(JSON.parse(JSON.stringify({v:2,story:G.story,step:missions.step(),flags:G.flags,joined:G.joined,credits:G.credits})),VEH);
+G.flags=reportSave.flags; G.story=reportSave.story; G.credits=reportSave.credits; missions.start(reportSave.step); missions.update(.1); missions.update(.1); missions.talkTo('varro');
+const restoredReport=pending; staleReport?.(); ok(pending===restoredReport,'stale report does not affect restored interaction');
+reportClick(/speak to Deke/); missions.update(.1);
+ok(G.story===3 && G.credits===500 && /Deke/.test(missions.objective()?.text||''),'explicit report acceptance pays original chapter once and opens Deke');
+const carrierSave=upgrade(JSON.parse(JSON.stringify({v:2,story:G.story,step:missions.step(),flags:G.flags,joined:G.joined,credits:G.credits})),VEH);
+G.flags=carrierSave.flags; G.story=carrierSave.story; G.credits=carrierSave.credits; missions.start(carrierSave.step); missions.update(.1);
+ok(G.story===3 && G.credits===500,'Continue at next original chapter does not repay Varro');
+missions.talkTo('deke'); seen=talkThrough();
+ok(seen.some(p=>/civilian haulers/.test(p.text)) && seen.some(p=>/launch from the Long Patience.*convoy marker/.test(p.text)),'actual Deke briefing identifies the human reason and next player journey');
+missions.update(.1); ok(G.story===3 && missions.step()===1 && G.credits===500 && /convoy/.test(missions.objective()?.text||''),'original existing convoy checkpoint opens without its completion reward');
+api.dockedAt=beforeDock;
+
 console.log(fails ? `${fails} FAILED` : 'all passed'); process.exit(fails ? 1 : 0);
