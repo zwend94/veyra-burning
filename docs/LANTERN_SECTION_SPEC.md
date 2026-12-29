@@ -1,6 +1,6 @@
 # Lantern Section, slice A: implementation specification
 
-**Version 1.1, frozen 2026-12-29.** Codex owns the implementation and this page. Class: [CONDITIONAL](GALACTIC_IMPLEMENTATION_REGISTER.md). Changes after this version get a new number and a line in the [change log](#change-log), and never alter a step ID.
+**Version 1.2, frozen 2026-12-29.** Codex owns the implementation and this page. Class: [CONDITIONAL](GALACTIC_IMPLEMENTATION_REGISTER.md). Changes after this version get a new number and a line in the [change log](#change-log), and never alter a step ID.
 
 This is an authoring document. It activates nothing. Work starts only when the owner lifts the development freeze and the [gates](#gates-before-any-code) are answered. Lantern Section as the first slice is a working assumption until the owner confirms it.
 
@@ -118,7 +118,7 @@ Every step is a checkpoint. IDs are permanent. Numbers marked † are starting v
 - **Play:** seven lamps, one false. Perr calls the first two and then stops, because he wants to know if you can hear it. Mark one with Act.
 - **Alternate ways:** listen; watch; or fly close and look for the cup.
 - **Wrong answer:** Perr asks what you saw. Two more tries, then he shows you. No penalty except that he teases you later.
-- **Ends:** the false lamp is marked. The player's own lamp is unlocked here.
+- **Ends:** the false lamp is marked. Perr taps out his own rhythm for you, once, and the player's lamp is unlocked.
 
 ### 05 `ls-05-cinder` The hand on the lamp
 
@@ -152,7 +152,7 @@ Every step is a checkpoint. IDs are permanent. Numbers marked † are starting v
 - **Objective:** *Take your place in the line*
 - **Play:** every beacon on the coast is false. The five others take fixed posts 1,200 m apart, and the harbour lamp is the sixth post. The ferry is the one from step 06, or the *Second Annie* if that one was lost.
 - **How the ferry moves:** at up to 32 m/s† towards the nearest *lit* lamp ahead of it within 900 m, and it stops when that lamp goes dark. It can be hurried or held. The player is in charge of its pace.
-- **The player fills the gaps.** A post every 1,200 m is too far for a ferry that sees 900. Light your lamp in the middle of the gap, bring it to you, go dark once it can see the next post, and race ahead to the next gap. There are five gaps. You are always either a light or a hole in the lane.
+- **The player fills the gaps.** A post every 1,200 m is too far for a ferry that sees 900. Light your lamp in the middle of the gap, bring it to you, go dark once it can see the next post, and race ahead to the next gap. There are five gaps: four in this step, the last in step 09. You are always either a light or a hole in the lane.
 - **Pressure:** two waves, never endless: two scrappers† at the first third, three† at the second. They want the lamps. A wing lamp that takes too much goes dark for 20 s and has to be covered.
 - **Alternate ways:** shoot the raiders; or go dark so they lose you, and light up elsewhere; or, if the wreckers were rescued, Hale Ossery calls out the second wave before it comes.
 - **Ends:** the ferry reaches the last post, with one gap left.
@@ -163,9 +163,9 @@ Every step is a checkpoint. IDs are permanent. Numbers marked † are starting v
 - **Objective:** *Bring them in*
 - **The turn:** a seventh lamp comes on, in perfect step with yours. It *breathes*. Marrable has been listening. The ferry starts to turn towards the rocks.
 - **Three ways to win, all complete:**
-  1. **Break the pattern.** Blink your lamp in the rhythm Perr used to tease you with in step 04. The ferry's master knows a person when he sees one. No shooting.
+  1. **Break the pattern.** Blink your lamp in the rhythm Perr taps out for you at the end of step 04. He does that however many tries you needed. The ferry's master knows a person when he sees one. No shooting.
   2. **Put it out.** Cross the gap and shoot the lamp. Fast, and leaves your own place dark: Hira leaves her post to cover it and is hurt.
-  3. **Let Perr answer.** Only if `perr` is `pressed` or `waited`. He calls Marrable by the name he used as a boy, and the lamp wavers for five seconds. If `silent`, he does it without telling anyone, and leaves the line to do it.
+  3. **Let Perr answer.** Only if `perr` is `pressed` or `waited`. He calls Marrable by the name he used as a boy, and the lamp wavers for five seconds. If `silent`, the player is not offered this. Do nothing for 30 s† and he does it unasked, leaving the line to do it.
 - **Recovery:** the ferry strikes if nothing is done in 45 s†. Restart at 09, never at 08.
 - **Ends:** the ferry is inside the harbour lamp.
 
@@ -305,5 +305,6 @@ Ask on [the creative direction PR](https://github.com/zwend94/veyra-burning/pull
 
 ## Change log
 
+- **1.2** — Two unclear points in step 09 settled: where the player learns Perr's rhythm, and how the third way happens when `perr` is `silent`. No ID or step count changed.
 - **1.1** — Ownership only. The owner moved the implementation backlog to Codex. No step, number or line changed.
 - **1.0** — First frozen version. Replaces the eight-beat outline. The player now moves the lane instead of holding still, controls the ferry's pace, and has three ways to end step 09.

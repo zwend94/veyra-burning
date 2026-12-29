@@ -1,6 +1,6 @@
 ## Galactic creative direction, authoring data only — 2026-12-29
 
-[Creative direction](docs/GALACTIC_CREATIVE_DIRECTION.md#assessment-2026-12-29) and catalogue revision. No file under `js/` changed and no browser or play evidence exists or is claimed. `node tests/galactic-campaign-catalogue.mjs` (now also checking frames, places, scores, consolidation targets, source files, ten flagships and three slices) and `node tests/galactic-preservation.mjs` pass: 76 core campaigns, 197 acts and side stories, 11 films, 112 preserved missions, 8 live Convergence IDs, 80 cue IDs. Quality scores are AI reading judgements.
+[Creative direction](docs/GALACTIC_CREATIVE_DIRECTION.md#assessment-2026-12-29) and catalogue revision. No file under `js/` changed and no browser or play evidence exists or is claimed. `node tests/galactic-campaign-catalogue.mjs` (now also checking frames, places, scores, consolidation targets, source files, ten flagships and three slices) and `node tests/galactic-preservation.mjs` pass: 76 core campaigns, 197 acts and side stories, 11 films, 112 preserved missions, 8 live Convergence IDs, 80 cue IDs. Quality scores are AI reading judgements. The later closeout to Codex, including the [Lantern Section specification](docs/LANTERN_SECTION_SPEC.md), is also documents only: the eight tier-1 jobs selected for it pass, and nothing in it has been built or played.
 
 ## Takeover release and performance-policy evidence — 2026-12-29
 
