@@ -176,6 +176,59 @@ assert.throws(() => createNarrativeRegistry({ ...source,
 assert.throws(() => createNarrativeRegistry({ ...source,
   campaigns: [quest('first-file', null, 30, [])],
 }, dormant, baseMap), /Invalid campaign manifest/);
+// Region references must be registered and covered by mandatory, transitive
+// dependencies even when all packs are disabled. A valid ID is not enough.
+const regionalNodes = [node('galaxy', 'galaxy'), node('starter', 'region', 'galaxy'),
+  node('sector', 'sector', 'starter'), node('regional-galaxy', 'galaxy', null, { pack: 'one' }),
+  node('shared-region', 'region', 'regional-galaxy', { pack: 'two' }),
+  node('local-region', 'region', 'galaxy', { pack: 'three' }),
+];
+const regionalManifests = [
+  manifest('one'),
+  manifest('two', { required: [req('one')] }),
+  manifest('three', { required: [req('two')], campaigns: ['continuation'] }),
+];
+const regionStory = { eras: [era], characters: [], campaigns: [
+  quest('continuation', 'three', 70, [], { regions: ['starter', 'local-region', 'shared-region'] }),
+]};
+const regionalEnabled = createExpansionRegistry(regionalManifests, policy);
+const regionalDisabled = createExpansionRegistry(regionalManifests, { ...policy, accessible: ['two', 'three'] });
+const regionalMap = createGalacticGeography(regionalNodes, regionalEnabled);
+const disabledMap = createGalacticGeography(regionalNodes, regionalDisabled);
+assert.deepEqual(regionalMap.registeredRegionPacks('starter'), []);
+assert.deepEqual(disabledMap.registeredRegionPacks('shared-region'), ['two', 'one']);
+assert.equal(disabledMap.get('shared-region'), undefined);
+assert.equal(regionalMap.registeredRegionPacks('sector'), undefined);
+assert.equal(regionalMap.registeredRegionPacks('missing'), undefined);
+const validRegional = createNarrativeRegistry(regionStory, regionalEnabled, regionalMap);
+assert.ok(validRegional.campaign('continuation'));
+const validDisabled = createNarrativeRegistry(regionStory, regionalDisabled, disabledMap);
+assert.equal(validDisabled.campaign('continuation'), undefined);
+assert.equal(validDisabled.start({}, 'continuation'), null);
+const regionalProgress = validRegional.start({}, 'continuation');
+assert.ok(regionalProgress);
+assert.equal(validDisabled.progress(regionalProgress, 'continuation'), null);
+assert.equal(validRegional.progress(regionalProgress, 'continuation').node, 'choice');
+for (const missing of ['missing-region', 'sector']) {
+  assert.throws(() => createNarrativeRegistry({ ...regionStory, campaigns: [
+    quest('continuation', 'three', 70, [], { regions: [missing] }),
+  ]}, regionalEnabled, regionalMap), /Unknown campaign region/);
+}
+const foreignRegionNodes = [node('galaxy', 'galaxy'), node('starter', 'region', 'galaxy'),
+  node('foreign-region', 'region', 'galaxy', { pack: 'one' })];
+for (const dependencies of [{}, { optional: [req('one')] }]) {
+  const foreignRegistry = createExpansionRegistry([manifest('one'), manifest('three', {
+    campaigns: ['continuation'], ...dependencies,
+  })], policy);
+  const foreignMap = createGalacticGeography(foreignRegionNodes, foreignRegistry);
+  assert.throws(() => createNarrativeRegistry({ ...regionStory, campaigns: [
+    quest('continuation', 'three', 70, [], { regions: ['foreign-region'] }),
+  ]}, foreignRegistry, foreignMap), /Campaign region requires pack one/);
+}
+assert.throws(() => createNarrativeRegistry({ ...regionStory, campaigns: [
+  quest('base-mission', null, 70, [], { regions: ['shared-region'] }),
+]}, regionalEnabled, regionalMap), /Campaign region requires pack two/);
+
 const narrative = createNarrativeRegistry(source, both, createGalacticGeography(geography, both));
 const narrativeOne = createNarrativeRegistry(source, onlyOne, activeMap);
 assert.equal(narrativeOne.campaign('second-file'), undefined);

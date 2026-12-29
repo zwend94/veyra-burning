@@ -145,6 +145,38 @@ for(const id of ['metro-transit-platform','metro-sidewalk-service','metro-civic-
  assert.ok(used.assetTriangles-used.kitTriangles<=45000&&used.kitTriangles<=18000,'over an allowance at '+id);
  M.updateMetro(V3(20000,30,20000),1,2);
 }
+// Each reused surface model must mount through the real metropolitan stream,
+// retain its canonical instanced geometry, keep its region finish and dispose
+// only the variant materials on eviction. Do not replace the authored plan.
+const {acquireRegional,assetVariant}=await imp('asset-library.js');
+const {VEYRA_VARIANTS}=await imp('regional-asset-variants.js');
+const styleAcquire=acquireRegional(VEYRA_VARIANTS);
+const stylized=['metro-sidewalk-service','metro-civic-colonnade','metro-corner-storefront','table-set','tower-podium','storefront-provisions','legation-residence','dom-colonnade-column','dom-statue','dom-assembly-wall-bay','dom-admin'];
+let styledAnchors=0;
+for(const slot of stylized){
+  const id=landmarkModel(slot);
+  const anchors=P.parts.filter(p=>p.slot===slot&&p.at),eye=V3(...anchors[0].at).add(V3(0,2,0));
+  const expected=await styleAcquire(id),definition=assetVariant(VEYRA_VARIANTS[id]);
+  const end=Date.now()+8000;
+  do{M.updateMetro(eye,.6,2);await new Promise(r=>setTimeout(r,25));}while(!M.metroStats().assetSlots.includes(slot)&&Date.now()<end);
+  assert.ok(M.metroStats().assetSlots.includes(slot),slot+' regional asset not mounted '+JSON.stringify(M.metroStats()));
+  const meshes=[];W.roots.city.getObjectByName('dominion-quarter').traverse(o=>{if(o.isInstancedMesh)meshes.push(o);});
+  const materials=new Set();let referenceCount=0;
+  expected.scene.traverse(o=>{
+    if(!o.isMesh)return;
+    const real=meshes.find(m=>m.geometry===o.geometry&&m.count===anchors.length&&m.material.name===o.material.name&&m.material.color.equals(o.material.color)&&m.material.roughness===o.material.roughness&&m.material.metalness===o.material.metalness);
+    assert.ok(real,id+' canonical instanced mesh/finish missing '+o.material.name);referenceCount++;
+    if(Object.hasOwn(definition.materials,o.material.name)){assert.notEqual(real.material,o.material,'isolated material leases '+id);materials.add(real.material);}
+  });
+  assert.ok(referenceCount&&materials.size);
+  let released=0;for(const material of materials)material.addEventListener('dispose',()=>released++);
+  const used=M.metroStats();assert.ok(used.assetTriangles-used.kitTriangles<=90000&&used.kitTriangles<=18000);
+  M.updateMetro(V3(20000,30,20000),1,2);
+  assert.deepEqual(M.metroStats().assetSlots,[],'regional asset evicts far away');
+  assert.equal(released,materials.size,id+' isolated instanced materials released');
+  expected.release();styledAnchors+=anchors.length;
+}
+report.regionalFinishes={models:new Set(stylized.map(landmarkModel)).size,nativeAnchors:styledAnchors};
 delete globalThis.location;
 report.landmarks.fittedMounted=3;
 for(let i=0;i<8;i++)M.updateMetro(centre,1,0);

@@ -415,13 +415,17 @@ assert.deepEqual(lib.usage(),{bytes:0,triangles:0,loading:0,queued:0});
  }
  const {KHARUUN_VARIANTS}=await import('../js/regional-asset-variants.js');
  const regional=acquireRegional(KHARUUN_VARIANTS,lib.get,{listing:lib.listing});
- for(const id of ['dockhand','dockhand-medium','dockhand-high']){
+ for(const family of ['dockhand','kharuun-hab'])for(const id of [family,ASSET_QUALITY[family].medium,ASSET_QUALITY[family].high]){
   const [original,styled]=await Promise.all([lib.get(id),regional(id)]);
   assert.equal(styled.sourceId,id);
-  assert.equal(styled.variant.id,KHARUUN_VARIANTS.dockhand);
+  assert.equal(styled.variant.id,KHARUUN_VARIANTS[family]);
   assert.equal(styled.triangles,original.triangles);
+  assert.equal(styled.draws,original.draws);
   assert.equal(styled.animations,original.animations);
   assert.deepEqual(new Box3().setFromObject(styled.scene),new Box3().setFromObject(original.scene));
+  const native=meshes(original.scene),finished=meshes(styled.scene);
+  assert.ok(native.some((mesh,i)=>mesh.material!==finished[i].material),'authored family region finish actually applied '+id);
+  for(let i=0;i<native.length;i++)assert.equal(native[i].geometry,finished[i].geometry);
   styled.release();original.release();
  }
  assert.deepEqual(lib.usage(),{bytes:0,triangles:0,loading:0,queued:0});

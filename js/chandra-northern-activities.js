@@ -1,4 +1,4 @@
-import {REFLECTION_POINTS,REFLECTION_TITLE,REFLECTION_CODEX,REFLECTION_START,cleanReflection,reflectionAct,reflectionOrigin,reflectionObjective,reflectionBrief} from './chandra-reflection.js';
+import {REFLECTION_POINTS,REFLECTION_TITLE,REFLECTION_CODEX,REFLECTION_START,REFLECTION_CANCEL,cleanReflection,reflectionAct,reflectionOrigin,reflectionObjective,reflectionBrief} from './chandra-reflection.js';
 // Optional wilderness excursions use established journal, commerce,
 // relationships and save state. No changes to the independent campaign steps.
 import {G,V3} from './core.js';
@@ -35,11 +35,15 @@ export function createNorthernActivities(root){
  const reflAt=k=>{const [x,z]=REFLECTION_POINTS[k].at;return V3(x,height(x,z),z);};
  const reflNear=k=>G.zone===ZONE&&G.mode==='foot'&&G.player?.alive!==false&&!G.prologueActive&&G.api.playerPos().distanceTo(reflAt(k))<3.5;
  const markerHandles=[];
- function practice(action,key){
-  if(action==='start'?!near('village'):!reflNear(key))return false;
+ function practice(action,key,expected){
+  if(['start','cancel'].includes(action)?!near('village'):!reflNear(key))return false;
+  // Only the active circuit that opened this dialogue may be set aside.
+  // Every accepted mark/start replaces its state, as does a loaded save.
+  if(action==='cancel'&&state(G.flags).northern?.reflection!==expected)return false;
   const local=current(),r=reflectionAct(local.reflection,action,key,{agreed:!!local.decision,origin:reflectionOrigin(G.flags)});if(!r)return false;
   state(G.flags).northern={...local,reflection:r.state};
   if(r.result==='started'){note('Mira offered the contemporary Watershed reflection circuit.');ui.toast('Reflection circuit begun · west approach','info');}
+  else if(r.result==='cancelled')ui.toast('Reflection set aside · you may begin again with Mira','info');
   else if(r.result==='reset')ui.toast('Order interrupted · return to the ground mark','info');
   else if(r.result==='held')ui.toast('Observation held · '+r.state.index+'/3','good');
   else{if(grant({credits:90,items:[['quiet_salts',1]]},'chandra-watershed-reflection').ok)addXp(35,REFLECTION_TITLE);nudge(KEEPER,8,'north-reflection-complete');unlock(REFLECTION_CODEX);note('Watershed reflection circuit completed in sequence.');ui.banner('Reflection circuit complete','+90 credits · +35 XP','mission-completed');}
@@ -70,6 +74,7 @@ export function createNorthernActivities(root){
    if(k==='village'){
     opts.push({t:'Browse refuge supplies',f:()=>{if(near(k))G.api.shop(MERCHANT);}});
     if(s.decision&&reflection().step===0)opts.push({t:REFLECTION_START,f:()=>practice('start')});
+    if(s.decision&&reflection().step===1){const active=state(G.flags).northern.reflection;opts.push({t:REFLECTION_CANCEL,note:'Clear the unfinished sequence; no reward',f:()=>practice('cancel',null,active)});}
    }
    const extra=k==='village'&&s.decision?'\n\n'+reflectionBrief(reflection(),reflectionOrigin(G.flags)):'';
    ui.choose({name:k==='village'?'Mira Solen':title,sub:k==='village'?'Watershed field keeper':'Public field observation',text:content+(s.seen&bit?' Your observation is already in the public ledger.':'')+extra,opts:[...opts,{t:'Leave'}]});
