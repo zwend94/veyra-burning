@@ -57,13 +57,14 @@ run(async p => {
           const pose = () => { cam.position.fromArray(setup.eye); cam.lookAt(V3(...setup.aim)); cam.updateMatrixWorld(); };
           G.quality = q;
           let model = null;
+          env.t = G.zone === 'kharuun' ? .06 : .23; env.force = 0;
+          VB.step(0);
+          // Fixed camera, not ordinary flight/walking: main.step restores the
+          // player camera, so do it once to apply the tier and then drive the
+          // registered native consumers from the same fixed eye while waiting.
+          // Re-stepping at the distant player pose cancels slow KTX2 requests
+          // every poll and falsely retains the previous asset.
           for (let i = 0; i < 120; i++) {
-            env.t = G.zone === 'kharuun' ? .06 : .23; env.force = 0;
-            VB.step(0);
-            // This is a matched fixed-camera render fixture, not an ordinary
-            // flight/walking test. The game step restores the player camera;
-            // apply the capture camera afterward and feed that exact eye to
-            // the same registered native streaming consumers as main.step.
             pose();
             orbitFor(G.zone)?.update?.(0, cam.position);
             localCampaignFor(G.zone)?.update?.(0, cam.position);
