@@ -12,7 +12,7 @@ const areas = {
   city: ['connected-worlds-','surface-anchorage-glass','surface-collegium-anchorage','surface-glassway','glassway-walk','halden-sanctuary-','metro', 'surface-urban', 'urban-walk','footings'],
   portal: ['shop-portal-desktop','shop-portal-phone','interiors','shop','shop-touch','budget-phone','budget-desktop'],
   storefront: ['shop-accessibility-desktop','shop-accessibility-phone','shop','shop-touch','budget-phone','budget-desktop'],
-  civilian: ['halden-crowd-crossing-','local-crowd-desktop','local-crowd-phone','local-counter-desktop','local-counter-phone','local-work-dialogue-'],
+  civilian: ['halden-crowd-crossing-','local-crowd-desktop','local-crowd-phone','local-counter-desktop','local-counter-phone','local-work-dialogue-','local-work-city'],
   narrative: ['iron-meridian-docking-','prologue-desktop','prologue-phone','convergence-','campaign-cinematics-','immersion-','prologue-motion-','open-road-desktop','open-muster-lifecycle','open-muster-desktop','open-muster-phone','opening-choice-torn','opening-choice-signed','onboarding'],
   capital: ['fleet-detail-desktop','fleet-detail-phone','capital-fleet-desktop','capital-fleet-phone','capital-corvettes-desktop','capital-corvettes-phone','capital-locker-desktop','capital-locker-phone','vehicle-visual-fidelity-desktop','vehicle-visual-fidelity-phone'],
   vehicles: ['vehicle-tiers-desktop','vehicle-tiers-phone','vehicle-visual-fidelity-desktop','vehicle-visual-fidelity-phone'],
