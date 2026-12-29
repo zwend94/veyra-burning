@@ -1,0 +1,75 @@
+name: Habes D/E ordinary input recovery evidence (review only)
+on:
+  push:
+    branches: [diagnostic/habes-earned-touch-20261229]
+permissions:
+  contents: read
+concurrency:
+  group: veyra-habes-earned-touch-review-only
+  cancel-in-progress: false
+jobs:
+  ordinary-input:
+    name: Habes exact staged route - ${{ matrix.test }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - test: earned-desktop
+            command: node tests/habes-orbit-browser.cjs earned
+          - test: dispatch-touch
+            command: node tests/habes-orbit-touch.cjs dispatch
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 38f50660aa56f44eacb23e6c0d1ef63194446c23
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify current exact candidate
+        run: |
+          test "$(git rev-parse HEAD)" = "38f50660aa56f44eacb23e6c0d1ef63194446c23"
+          test "$(git rev-parse HEAD^{tree})" = "73142285dbe0fb00bb117d7e937c1f9fcdd6fe8d"
+          git log -1 --format='commit %H, tree %T'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install existing pinned browser dependency
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Exercise original runtime and candidate route fixture
+        run: |
+          set -o pipefail
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          rc=0
+          ${{ matrix.command }} 2>&1 | tee ci-results/ordinary-route.log || rc=$?
+          printf 'original exit code: %s\n' "$rc" > ci-results/verdict.txt
+          git diff --exit-code -- js tests/habes-orbit-browser.cjs tests/habes-orbit-touch.cjs || rc=1
+          exit "$rc"
+      - name: Preserve actual success or failure evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: habes-ordinary-${{ matrix.test }}-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/habes-*.png
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Declare evidence scope
+        if: always()
+        run: echo 'Software Chromium viewport/input fixture only. Earned desktop uses staged regional recovery starts/ascent/return but actual local walking and dialogue from unseeded Habes state. Touch dispatch seeds prior Court and initial ascent; all new orbital chart, flight, docking, commerce, dispatch, return and Continue inputs are exercised. Not physical hardware or a full uninterrupted campaign replay; no resource gates altered.'
