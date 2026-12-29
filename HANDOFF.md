@@ -4,7 +4,7 @@
 
 Draft [PR #379](https://github.com/zwend94/veyra-burning/pull/379) on `feature/asset-world-pipeline` holds the stopped Codex checkpoint. Six original tier variants, the bounded glTF 2.0 intake, lazy Habes surface and default-off expansion fixture are preserved. Native asset and Habes tests and the desktop SwiftShader Habes route passed in scope. The orbital placement test reported 18,804 bytes held at unload, and the matched shuttle attempt rendered Low at every request. Dot takes over investigation from the [asset architecture handoff](docs/HANDOFF_ASSET_ARCHITECTURE.md). Keep the draft open. No merge or deployment was performed.
 
-Dot corrective checkpoint: all three deterministic CI failures have focused local passing evidence, including strict immediate orbital zero-resident accounting. The fixed-camera tier fixture was corrected but requires hosted browser evidence; the original failed screenshot remains historical. See QA_REPORT and the asset architecture handoff; no release claim.
+Dot corrective checkpoint: all three deterministic CI failures have focused local passing evidence, including strict immediate orbital zero-resident accounting. Hosted fixed-camera desktop and phone now pass all four authored families, including real compressed Ultra shuttle; original failed screenshots remain historical. Native 50-synthetic-package lease/save isolation passes. Physical-device and remaining orbital streaming are open. See QA_REPORT and the asset architecture handoff; no release claim.
 
 ## Stillblade customization and shared workshop service — 2026-12-29
 

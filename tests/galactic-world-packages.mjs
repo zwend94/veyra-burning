@@ -91,3 +91,45 @@ unblock();
 assert.equal(await abandoned.ready, null);
 assert.equal(library.resources().resident, 0);
 console.log('world packages: metadata-only registration, retry, 10 native mounts, dormant expansion, 12 shared expansion leases, Format-2 isolation, budget refusal and late import cancellation');
+
+// Scale the adapter contract, not the fictional universe: fifty independent
+// manifests and importer functions all use the same real native GLB fixture.
+// Registration must not import any of them. Each enabled fixture owns its
+// actual lease and save record, and no previous world survives its exit.
+{
+  const manifests = Array.from({length:50}, (_,i) => ({
+    ...manifest, id:'package-fixture-'+i, planets:['world-fixture-'+i],
+    release:{...manifest.release,flag:'fixture-release-'+i},
+  }));
+  const importCount = new Map();
+  const importers = Object.fromEntries(manifests.map(row => [row.planets[0], async () => {
+    const id = row.planets[0];
+    importCount.set(id,(importCount.get(id)??0)+1);
+    return import('./fixtures/galactic-world.mjs');
+  }]));
+  const blocked = createExpansionWorldPackages(createExpansionRegistry(manifests), importers, io);
+  for (const row of manifests) assert.equal(blocked(row.planets[0]), null);
+  assert.equal(importCount.size,0,'dormant catalogue registrations import no packages');
+  const enabled = createExpansionRegistry(manifests,{...policy,accessible:manifests.map(row=>row.id),enabledFlags:manifests.map(row=>row.release.flag)});
+  const mounts = createExpansionWorldPackages(enabled,importers,io);
+  const save = createExpansionStateStore(enabled);
+  let scoped = {story:3};
+  for (const row of manifests) {
+    const name = row.planets[0], lease = mounts(name);
+    const {orbit,surface} = await lease.ready;
+    assert.equal(orbit.name,name+':orbit');
+    assert.equal(surface.name,name+':surface');
+    assert.equal(orbit.children.length,1);
+    assert.equal(library.resources().resident,1);
+    scoped = save.transact(scoped,row.id,s=>({visits:s.visits+1}),{initial:{visits:0}});
+    lease.release();
+    assert.equal(orbit.children.length,0);
+    assert.deepEqual(library.usage(),{bytes:0,triangles:0,loading:0,queued:0});
+    assert.deepEqual(library.resources(),{gpuBytes:0,resident:0,leases:0});
+  }
+  assert.equal(importCount.size,50);
+  assert.ok([...importCount.values()].every(count=>count===1));
+  assert.equal(scoped.story,3);
+  for (const row of manifests) assert.equal(save.read(scoped,row.id).data.visits,1);
+  console.log('50 independently scoped synthetic package mounts: zero dormant imports, one real GLB lease per visit, isolated saves, complete eviction');
+}

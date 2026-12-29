@@ -1,5 +1,10 @@
 # Asset pipeline and world architecture handoff to Dot
 
+## Dot corrective acceptance — Dec 29 17:12 CST
+
+The initial three deterministic failures were resolved with real focused passes and unchanged assertions, then required run 52632470015 passed. [Exact corrected runtime/fixture 380ae37](https://github.com/zwend94/veyra-burning/commit/380ae37aed7e2f11926aaadac8410a357a75a7de) passed the full four-family [desktop/phone fixed-camera diagnostic](https://github.com/zwend94/veyra-burning/actions/runs/52633682828), including desktop compressed KTX2 and mobile High fallback, canonical collision and departure release. Holding one native streaming eye after the initial step resolves the failed fixture. Original failure evidence below remains historical. The 50-synthetic-package stress test uses actual GLB leases with isolated save records and zero retained leases after each exit; there are no additional active worlds. Final mandatory gate must be verified independently; no physical-device/full-game budget claim, existing orbital facilities remain eager. Review QA_REPORT and current PR for release status.
+
+
 **Status at the usage checkpoint on 2026-12-29.** Draft [PR #379](https://github.com/zwend94/veyra-burning/pull/379) carries a partial vertical slice. The owner directed Codex to stop development, preserve the branch and hand it to Dot. Keep the PR draft while the open failures are addressed. Nothing from this PR was merged or deployed.
 
 | Revision | Identity |
