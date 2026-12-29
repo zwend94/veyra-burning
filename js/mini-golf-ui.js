@@ -59,7 +59,13 @@ function course(){
  const plabel=$('label','',powerRow,'Power 48%');plabel.setAttribute('aria-live','off');
  const more=button(powerRow,'+','btn','power-more',()=>setPower(.08));less.setAttribute('aria-label','Decrease preset power');more.setAttribute('aria-label','Increase preset power');
  meter.setAttribute('role','meter');meter.setAttribute('aria-label','Putt power');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax','100');
- const putter=button(controls,'Tap or hold Putt','btn primary','putt',()=>{if(!held&&!suppressClick)fire(power);});
+ const putter=button(controls,'Tap or hold Putt','btn primary','putt',e=>{
+  // A cancelled pointer may never deliver pointerup to clear its duplicate
+  // click guard. Keep guarding any orphan pointer click, but allow the
+  // separate keyboard/gamepad/assistive zero-detail button activation.
+  const presetClick=e?.detail===0&&!e?.pointerType;
+  if(held===null&&(!suppressClick||presetClick))fire(power);
+ });
  const recover=button(controls,'Recover (+1 stroke)','btn','recover',()=>{if(M.recover(s)){cancel();dirty=true;refresh();}});
  const next=button(controls,'Next hole','btn primary','next',()=>{if(M.nextHole(s)){cancel();if(s.phase==='complete'){result=M.finishRound(G,s);if(result){G.api.save();audio.sfx('win');}}dirty=true;refresh();}});
  const scores=$('div','golf-score',sh.box);let suppressClick=false;
