@@ -342,6 +342,41 @@ apply('Talk to Shift Lead Fara Menn','File the working shift');assert.equal(G.cr
 apply('Talk to Shift Lead Fara Menn');assert.ok(!options.some(o=>o.t==='Accept the Pelagic working shift'));
 const recoveredShift=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags})),VEH);
 assert.equal(recoveredShift.flags.elyndra.coastalShift.visits,1);assert.ok(recoveredShift.flags.rel['elyndra-fara'].seen['pelagic-shift-first-report']);assert.equal(recoveredShift.flags.elyndra.choice,'sealed');
+// A working shift is optional, but should be possible to set aside without
+// wiping completed shift history or farming payment/relationship points.
+{
+ const {createSaves,stow,unstow}=await import('../js/saves.js'),R=await import('../js/rpg.js'),J=await import('../js/journal.js');
+ const base=G.flags.elyndra.coastalShift.last,now=Date.now,oldSave=G.api.save,initialFunds=G.credits,initialXp=R.rpgState().xp;
+ const initialFlags=G.flags,initialRpg=R.rpgSave(),initialJournal=J.journalSave();G.flags=structuredClone(initialFlags);
+ const store=new Map(),ls={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},slots=createSaves({ls,ships:VEH});
+ const snap=()=>stow({v:2,story:1,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags,credits:G.credits,rpgx:{rpg:R.rpgSave(),journal:J.journalSave()}});
+ let slot=1;const reload=n=>{const s=unstow(createSaves({ls,ships:VEH}).read(n),R.CAP,e=>R.def(e?.id)?.kind!=='quest');slot=n;G.flags=s.flags;G.credits=s.credits;R.rpgLoad(s.rpgx.rpg);J.journalLoad(s.rpgx.journal);return s;};
+ G.api.save=()=>{saved++;assert.ok(slots.write(slot,snap()));};
+ const lead='Talk to Shift Lead Fara Menn',cancel='Set this shift aside',snapshot=()=>JSON.stringify({credits:G.credits,flags:G.flags,rpg:R.rpgSave(),journal:J.journalSave()});
+ try {
+  Date.now=()=>(base+1)*864e5+100;
+  apply(lead,'Accept the Pelagic working shift');apply('Talk to Instrument Keeper Sal Tiran','Record both readings with their timestamps');
+  apply(lead);const old=options.find(o=>o.t===cancel);assert.ok(old,'unfinished shift offers an explicit set-aside choice');
+  assert.equal(G.flags.elyndra.coastalShift.step,2);assert.ok(p.campaign.objective()?.title==='Pelagic working shift' || p.campaign.objective()?.text?.includes('Dispatcher Orla'));
+  assert.ok(slots.write(2,snap()));reload(2);
+  const other=snapshot(),writes=saved;old.f();assert.equal(snapshot(),other);assert.equal(saved,writes,'old slot cannot cancel current work');
+  apply(lead);const moved=options.find(o=>o.t===cancel);assert.ok(moved);G.player.pos.x+=100;moved.f();G.player.pos.x-=100;assert.equal(snapshot(),other);assert.equal(saved,writes);
+  apply(lead,cancel);
+  assert.deepEqual(G.flags.elyndra.coastalShift,{step:0,method:null,last:base,visits:1});
+  assert.equal(G.credits,initialFunds);assert.equal(R.rpgState().xp,initialXp);assert.equal(saved,writes+1);
+  const after=reload(2);assert.equal(after.flags.elyndra.coastalShift.step,0);assert.equal(after.flags.elyndra.coastalShift.last,base);assert.equal(after.flags.elyndra.coastalShift.visits,1);
+  assert.equal(p.campaign.objective()?.title==='Pelagic working shift',false,'unfinished waypoint disappears on set-aside');
+  const relation=JSON.stringify(G.flags.rel);
+  apply(lead,'Accept the Pelagic working shift');apply('Talk to Instrument Keeper Sal Tiran','Record that the comparison has an unknown interval');moved.f();assert.equal(G.flags.elyndra.coastalShift.step,2);
+  assert.equal(JSON.stringify(G.flags.rel),relation,'starting again cannot farm relation');
+  apply('Talk to Deck Dispatcher Orla Verr','Record one tagged departure');apply(lead);assert.ok(options.some(o=>o.t===cancel));apply(lead,'File the working shift');
+  assert.equal(G.credits,initialFunds+140);assert.equal(R.rpgState().xp,initialXp+30);
+  assert.deepEqual(G.flags.elyndra.coastalShift,{step:0,method:null,last:base+1,visits:2});
+  assert.equal(reload(1).credits,initialFunds);const done=reload(2);assert.equal(done.credits,initialFunds+140);assert.equal(done.flags.elyndra.coastalShift.last,base+1);
+  apply(lead);assert.ok(!options.some(o=>o.t==='Accept the Pelagic working shift'||o.t===cancel),'completed day cannot be reopened by set-aside');
+ }finally{Date.now=now;G.api.save=oldSave;G.flags=initialFlags;G.credits=initialFunds;R.rpgLoad(initialRpg);J.journalLoad(initialJournal);}
+ console.log('Pelagic shift: native Fara set-aside, actual saved active slot, stale/departed choice refusal, no rewards or relation farm, natural restart and one paid next-day completion');
+}
 const {shiftAct}=await import('../js/elyndra-shift-state.js');
 assert.equal(shiftAct({},'start',2,6),null);for(const method of ['compare','uncertain']){let s=shiftAct({},'start',10,7);s=shiftAct(s,'read',method,7);assert.equal(shiftAct(s,'check','two',7),null);s=shiftAct(s,'check','one',7);s=shiftAct(s,'report',10,7);assert.equal(s.visits,1);assert.equal(shiftAct(s,'start',10,7),null);assert.ok(shiftAct(s,'start',11,7));}
 G.flags=beforeCompact;G.credits=compactFunds;
