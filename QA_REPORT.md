@@ -8,7 +8,7 @@ Software WebGL only; no physical device, hosted production page or human playtes
 | `tests/chandra-seven-browser.cjs` desktop and touch | Pass: landing, walking by held keys into Ward Hall, a vote carried, market, a fall in the canal, release, reload, docking, a race won |
 | City against the shared budget (desktop / touch) | 130 / 117 draws, 1,065k / 1,067k triangles, 129 / 130 geometries, 233 / 230 MB heap and buffers after collection. Limits unchanged |
 | All `tests/*.mjs` | Pass, 104 files, no failures. After the last ground fix, the seven that touch this work were run again and pass |
-| `tests/chandra.cjs` desktop | Pass before the merge from main |
+| `tests/chandra.cjs` desktop and phone | Pass on the merged tree. Its recovery check visits all eight places, so the phone run first read 256 and 273 MB of heap (limit 260; main read 228) with the city already released. An exact reading shows nothing kept: 193 MB before the visit, 222 in the city, 195 after. The fixture now collects garbage before it reads; the limit is unchanged |
 | Overlapping faces inside the mounted city | 26,136 m2 to 266 m2 (what is left is mostly hidden backs of panels). The shared test does not mount the city, so it does not guard this |
 
 `chandra.mjs` now expects eight surface places and `chandra-orbit-immersion.mjs` three docks, both on purpose. The plugin-first preflight in the workflow is not available in this environment.
