@@ -7,7 +7,7 @@ import {registerMarket,lasting} from './economy.js';
 import {grant,spend} from './commerce.js';
 import {addXp,stand} from './rpg.js';
 import {note} from './journal.js';
-import {storeItem,takeStored} from './safehouse.js';
+import {storeItem,takeStored,openResidenceAmenities} from './safehouse.js';
 import {ui} from './ui.js';
 import {narrativeOffers,narrativeAdvance,narrativeObjective,narrativeCues,narrativeAftermath} from './chandra-narrative.js';
 import {state,advance,STEPS,SITES,ZONE,CAPITAL,height} from './chandra-data.js';
@@ -80,15 +80,23 @@ export function createChandraCampaign(hooks={}){
     if(r.step===9){stand('traders',3);note('The Votive assembly recorded the local reform and the public objection.');applyChandraMarketTerms(G.flags,state(G.flags));}
     G.api.save();ui.toast(r.step===9?'The reform is on record.':'Your evidence is entered in the docket.','good');
   }
+  let disposed=false;
   function residence(){
+    const session=G.flags, atResidence=()=>!disposed&&G.flags===session&&near(point('residence'));
+    const mayUse=()=>atResidence()&&owned();
     if(!owned())return ui.choose({name:CAST.residence[0],sub:CAST.residence[1],text:'A small apartment beside the common garden. One address, no political obligation. Price: 900 credits.',opts:[{t:'Buy apartment (900)',f:()=>{
-      if(!near(point('residence'))||owned())return;
+      if(!atResidence()||owned())return;
       if(!spend(900))return ui.toast('Not enough credits.','bad');
       state(G.flags).residence=true;G.api.save();ui.toast('Apartment acquired.','good');
     }},leave]});
-    const opts=[{t:'Rest and save',f:()=>{if(near(point('residence'))){G.api.heal(999);G.api.save();ui.toast('Rested at your Votive address.','good');}}},
-      {t:'Store one medkit',f:()=>{if(near(point('residence'))&&storeItem('medkit',1)){G.api.save();ui.toast('Medkit stored in your shared locker.','good');}}},
-      {t:'Retrieve one medkit',f:()=>{if(near(point('residence'))&&takeStored('medkit',1)){G.api.save();ui.toast('Medkit retrieved.','good');}}},leave];
+    const opts=[{t:'Rest and save',f:()=>{if(mayUse()){G.api.heal(999);G.api.save();ui.toast('Rested at your Votive address.','good');}}},
+      {t:'Store one medkit',f:()=>{if(mayUse()&&storeItem('medkit',1)){G.api.save();ui.toast('Medkit stored in your shared locker.','good');}}},
+      {t:'Retrieve one medkit',f:()=>{if(mayUse()&&takeStored('medkit',1)){G.api.save();ui.toast('Medkit retrieved.','good');}}},
+      {t:'Open shared locker and wardrobe',f:()=>{
+        // ui.choose closes its conversation after the option callback returns.
+        // Revalidate after that close rather than opening underneath the modal.
+        if(mayUse())queueMicrotask(()=>{if(mayUse())openResidenceAmenities({id:'votive-apartment',name:'Votive apartment',pl:{zone:ZONE,name:'Votive Capital'}});});
+      }},leave];
     ui.choose({name:'Your Votive apartment',sub:'Owned residence',text:'A bed and a locker, on your own terms.',opts});
   }
   function talk(site){
@@ -205,6 +213,6 @@ export function createChandraCampaign(hooks={}){
     update(dt){const me=G.api.playerPos?.();for(const g of cast){g.visible=!!me&&g.position.distanceToSquared(me)<165**2;if(g.visible)animatePerson(g,{talk:0},dt);}fold.update(dt);},
     objective(){const f=state(G.flags),e=STEPS[f.step];return e?{title:e[0],text:e[1]}:f.service?{title:'Public Service',text:f.service==='assigned'?serviceDuty(f).task:'Return to the public witness table.'}:['lakecrest','orchard','return'].includes(f.liaison)?{title:'Liaison Copies',text:f.liaison==='return'?'Return to Liaison Court.':'Deliver the copy to '+(f.liaison==='lakecrest'?'Lakecrest.':'Orchard Rise.')}:narrativeObjective(f,SITES)||fold.objective();},
     marker(){const f=state(G.flags),e=STEPS[f.step];return e?{pos:point(e[2]),label:e[1]}:f.service?{pos:point(f.service==='assigned'?serviceDuty(f).site:'service'),label:'Public service'}:['lakecrest','orchard','return'].includes(f.liaison)?{pos:point(f.liaison==='return'?'embassy':f.liaison),label:'Liaison Copies'}:optionalMarker(f)||fold.marker();},
-    dispose(){fold.dispose();for(const h of handles)h.remove();for(const g of cast)g.removeFromParent();}
+    dispose(){disposed=true;fold.dispose();for(const h of handles)h.remove();for(const g of cast)g.removeFromParent();}
   };
 }
