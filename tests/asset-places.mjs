@@ -495,3 +495,48 @@ console.log('ok   orbital scenery: clear of hulls and missions, solid, released 
  }
  console.log('2 native Listener chambers tier geometry and collision/disposal PASS',JSON.stringify(profiles.map(a=>[a.id,a.triangles,a.draws,a.bytes])));
 }
+
+// Forgotten Reach's actual native path entrance retains its open six-metre
+// aperture and original two-pier collider at every selected quality. Test
+// real source geometry and collision rather than a showroom-only profile.
+{
+ const {ASSET_QUALITY,compatibleQualityAsset}=await import('../js/asset-quality.js');
+ const id='ruin-arch',family=ASSET_QUALITY[id],row=REACH_PLACES.find(q=>q.id===id);
+ assert.deepEqual(row.at,[783,-598]);assert.equal(row.range,420);assert.equal(row.boxes.length,2);
+ const qLibrary=createAssetLibrary({fetcher:read,root:new URL('https://fixture.invalid/'),budget:{bytes:8*1024*1024,triangles:150000}});
+ const regional=acquireRegional(KHARUUN_VARIANTS,qLibrary.get,{listing:qLibrary.listing});
+ const profiles=[id,family.medium,family.high].map(i=>manifest.find(a=>a.id===i));
+ assert.equal(profiles[0].triangles,1312);
+ assert.ok(compatibleQualityAsset(profiles[0],profiles[1])&&compatibleQualityAsset(profiles[0],profiles[2]));
+ assert.ok(profiles[1].triangles>1312&&profiles[1].triangles<=1650);
+ assert.ok(profiles[2].triangles>profiles[1].triangles&&profiles[2].triangles<=1950);
+ assert.ok(profiles.every(a=>a.draws===3&&a.bytes<=52*1024&&a.family==='kharuun'));
+ let q=0;
+ const scene=placeAssets({parent,zone:'kharuun',rows:[row],ground:height,provide,quality:()=>q,acquire:regional,manifest:qLibrary.listing});
+ const [x,z]=row.at,eye=V3(x,height(x,z)+1.7,z+5),current=()=>scene.group.children[0];
+ const solid=()=>{const b=[];for(const f of providers)f(x,z,12,b);return b;};
+ scene.update(0,eye);await scene.ready;
+ const originalAt=current().position.clone(),boxes=solid();assert.equal(boxes.length,2);
+ function geometry(profile){
+  const model=current();assert.equal(model.userData.assetVariantId,profile.id);assert.equal(model.userData.placementId,id);
+  assert.deepEqual(model.position,originalAt);assert.deepEqual(solid(),boxes);
+  let tris=0,draws=0;model.traverse(o=>{if(o.isMesh){draws++;tris+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
+  assert.equal(tris,profile.triangles);assert.equal(draws,3);assert.equal(qLibrary.usage().bytes,profile.bytes);
+  model.updateMatrixWorld(true);
+  const ray=dx=>new THREE.Raycaster(V3(x+dx,originalAt.y+1.7,z+3),V3(0,0,-1),0,6).intersectObject(model,true).length;
+  for(const dx of [-2.75,-1.5,0,1.5,2.75])assert.equal(ray(dx),0,'original clear pedestrian aperture '+dx);
+  for(const dx of [-3.8,3.8])assert.ok(ray(dx)>0,'original visible pier '+dx);
+ }
+ geometry(profiles[0]);
+ for(const [quality,profile] of [[1,profiles[1]],[2,profiles[2]],[0,profiles[0]],[2,profiles[2]]]){
+  const old=current(),materials=new Set(),geometries=new Set();old.traverse(o=>{if(o.isMesh){materials.add(o.material);geometries.add(o.geometry);}});
+  let md=0,gd=0;for(const m of materials)m.addEventListener('dispose',()=>md++);for(const g of geometries)g.addEventListener('dispose',()=>gd++);
+  q=quality;scene.update(0,eye);assert.equal(current(),old);assert.deepEqual(solid(),boxes);
+  await scene.ready;geometry(profile);assert.equal(scene.group.children.length,1);
+  assert.equal(old.parent,null);assert.equal(gd,geometries.size);assert.equal(md,materials.size);
+ }
+ scene.update(0,V3(x+60,eye.y,z));await scene.ready;geometry(profiles[0]);
+ scene.update(0,V3(x+700,eye.y,z));assert.equal(scene.mounted,0);assert.equal(solid().length,0);assert.equal(qLibrary.usage().bytes,0);
+ scene.dispose();assert.equal(parent.children.length,0);assert.equal(providers.size,0);
+ console.log('Forgotten Reach native arch quality, open aperture and lease eviction PASS',JSON.stringify(profiles.map(a=>[a.id,a.triangles,a.draws,a.bytes])));
+}

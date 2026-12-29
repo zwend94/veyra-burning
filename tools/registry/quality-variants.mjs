@@ -3,6 +3,7 @@
 // quality selection; no new world entities or collision descriptors.
 import {ASSET_QUALITY} from '../../js/asset-quality.js';
 const metadata={
+ 'ruin-arch':{path:'environments/ruin-arch',family:'kharuun',facing:'+Z',title:'Forgotten Reach entry frame',source:'tools/build-kharuun-assets.mjs',use:'Existing original entrance on the Forgotten Reach trail; authored stone pier joints, panel edges, metal-free lintel relief, exact original ring, open aperture and two-pier collision.',collision:false},
  'listener-cell':{path:'interiors/listener-cell',family:'listener-landmark',facing:'+Z',title:'Listener meditation chamber',source:'tools/build-landmark-assets.mjs',use:'Existing Halden and Chandra circular native chamber; authored carved stone collars and segmented overhead alloy joinery, same original sacred layout and open footprint.',collision:false},
  'chandra-garden-arcade':{path:'buildings/chandra-garden-arcade',family:'chandra-architecture',facing:'+Z',title:'Chandra garden arcade',source:'tools/build-production-batch-b.mjs',use:'Existing native Chandra and Kharuun public civic ceramic arcade; authored curved keystoned arches, piers and glazed cornice detail, original open footprint and head clearance.',collision:false},
  'table-set':{path:'interiors/table-set',family:'rpg-interiors',facing:'+Z',title:'Table, stools and hanging lamp',source:'tools/build-interior-assets.mjs',use:'Existing native public common-room furnishings; authored table joinery, sculpted stool edges, lamp ribs and ceramic tableware, unchanged canonical envelope.',collision:false},
