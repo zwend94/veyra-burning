@@ -88,6 +88,17 @@ assert.equal(operationStage(G.flags,'space','crown-transit-receipt'),2);assert.e
 const recover=G.handles.find(h=>h.label==='Recover the manifest');assert.ok(recover);recover.f();recover.f();assert.equal(operationStage(G.flags,'space','crown-transit-receipt'),3);
 G.mode='foot';G.player.pos.copy(rear.body.p).y+=1.1;desk.f();desk.f();assert.equal(G.credits,2420);assert.equal(operationStage(G.flags,'space','crown-transit-receipt'),4);
 assert.equal(cleanOrbitalOps(G.flags.orbitalOps).space['crown-transit-receipt'],4);
+// standing run: settled desks offer one repeat run a day at a smaller fee, saved and cleaned like the story record
+{const {dayKey}=await imp('contracts.js'),{cleanOrbitalRuns,runDay}=await imp('orbital-ledger.js'),RUN='crown-transit-receipt-run';
+desk.f();const take=dialog.opts.find(o=>o.t.startsWith('Take today'));assert.ok(take,'a settled desk offers today\'s standing run');
+const before=G.credits;take.f();assert.equal(operationStage(G.flags,'space',RUN),1);assert.equal(runDay(G.flags,'space',RUN),dayKey());
+const run=exp.chart().find(q=>q.id===RUN);assert.ok(run&&run.p.distanceTo(V3(4650,2150,350))>500,'the run canister drifts clear of the story site');
+G.mode='fly';G.veh={D:{space:true},zone:'space',pos:run.p.clone(),vel:V3()};G.player.pos.copy(run.p);exp.update(.03,run.p);assert.equal(operationStage(G.flags,'space',RUN),2);
+const rec=G.handles.find(h=>h.label==='Recover the manifest');assert.ok(rec.pos.distanceTo(run.p)<1,'the recovery prompt follows today\'s canister');rec.f();rec.f();assert.equal(operationStage(G.flags,'space',RUN),3);
+G.mode='foot';G.player.pos.copy(rear.body.p).y+=1.1;desk.f();desk.f();assert.equal(G.credits,before+Math.round(420*.4));assert.equal(operationStage(G.flags,'space',RUN),4);assert.equal(operationStage(G.flags,'space','crown-transit-receipt'),4);
+desk.f();assert.ok(!dialog.opts.some(o=>o.t.startsWith('Take today')),'one standing run a day');desk.f();assert.equal(G.credits,before+Math.round(420*.4),'no second payment');
+assert.deepEqual(cleanOrbitalRuns(G.flags.orbitalRuns),{space:{[RUN]:dayKey()}});assert.deepEqual(cleanOrbitalRuns({space:{'Bad Id':5,[RUN]:-1,x:'7'},'X':{a:3}}),{});
+G.flags.orbitalRuns.space[RUN]=dayKey()-1;desk.f();assert.ok(dialog.opts.some(o=>o.t.startsWith('Take today')),'a new day posts a new run');dialog=null;}
 G.player.pos.copy(shopRoute.body.p).y+=1.1;shop.f();assert.equal(opened,store.id);
 const quote=listing(opened).find(q=>q.id==='repair_kit'),funds=G.credits,kits=itemCount('repair_kit');
 assert.ok(quote?.ok);const bought=buy(opened,quote.key,1);assert.ok(bought.ok);assert.equal(G.credits,funds-bought.total);assert.equal(itemCount('repair_kit'),kits+1);

@@ -1,0 +1,70 @@
+{
+  "generated": "2026-12-29T17:50Z",
+  "base": "origin/main (unchanged during this program, eacdb9381f739ce0210a989f60b45774d0743408)",
+  "branch": "claude/laughing-mendel-0x3yfn",
+  "pull_request": "https://github.com/zwend94/veyra-burning/pull/372 (draft)",
+  "note": "Statuses use only evidence run locally (software-rendered Chromium, Node). No hosted CI result exists for this branch; no physical-device evidence. Haiku source-scan rows are unverified leads, flagged as such.",
+  "workstreams": [
+    {
+      "workstream": "Standing orbital dispatch run (repeatable orbital activity, all orbits using createOrbitalOperations)",
+      "roadmap_milestone": "6 (fleet/orbital) and 11 (repeatable activities)",
+      "status": "IMPLEMENTED — VERIFICATION REQUIRED",
+      "branch": "claude/laughing-mendel-0x3yfn",
+      "commit": "b18bed6bf3ccfc2c42bfeb6b50d281bb40b367ce",
+      "pull_request": "#372",
+      "changed_files": ["js/orbital-activities.js", "js/orbital-ledger.js", "js/saves.js", "tests/veyra-orbital-expansion.mjs", "QA_REPORT.md", "ROADMAP.md", "HANDOFF.md"],
+      "implemented_behavior": ["Settled manifest desk offers one standing run per UTC day at 40% credits/XP, +1 standing, no module", "Day-rotated canister point (4 offsets) clear of story site; run beacon ring shown only while run is active", "Optional G.flags.orbitalRuns[zone][id]=day plus <id>-run stage in orbitalOps; cleanOrbitalRuns on load"],
+      "remaining_requirements": ["Ordinary-input browser play of a run (combat orbit spawns scrappers on approach; peaceful orbits only node-tested)", "Hosted CI on exact head", "Decide whether to tune the 40% share"],
+      "tests": [
+        {"command": "node tests/veyra-orbital-expansion.mjs", "revision": "b18bed6", "outcome": "pass; mutation of expected payout fails it", "evidence": "local run"},
+        {"command": "node tests/{habes,kharuun-reach,saves,orbital,orbital-expansion}.mjs", "revision": "b18bed6", "outcome": "all exit 0", "evidence": "local run"},
+        {"command": "node tests/orbital-discovery-depth.cjs", "revision": "b18bed6", "outcome": "25 ok, exit 0 (software browser)", "evidence": "local run"},
+        {"command": "node tests/veyra-orbital-browser.cjs", "revision": "b18bed6 and untouched main", "outcome": "FAILS identically on both: timeout waiting for .sheeted h2 (pre-existing local environment failure, not a pass)", "evidence": "local run"}
+      ],
+      "dependencies": [],
+      "blockers": [],
+      "next_owner": "Dot (review/CI) then Codex prompt 1",
+      "next_action": "Run hosted CI on #372 head; add browser journey for a combat-orbit run"
+    },
+    {
+      "workstream": "Owned corvette crew bunk rest",
+      "roadmap_milestone": "6 (shipboard services)",
+      "status": "IMPLEMENTED — VERIFICATION REQUIRED (strongest candidate; browser-verified locally)",
+      "branch": "claude/laughing-mendel-0x3yfn",
+      "commit": "393c37bc7227d3e1d8826bdacc5eb8ceb9ccc8ad",
+      "pull_request": "#372",
+      "changed_files": ["js/capital-rest.js", "js/capital-facility.js", "js/capitals.js", "tests/capital-fleet.mjs", "tests/capital-fleet.cjs", "QA_REPORT.md", "ROADMAP.md", "HANDOFF.md"],
+      "implemented_behavior": ["'Rest in your bunk' handle at briefCapitalBunk spot in owned sentinel/wayfarer/bastion", "Restores hp/focus/charges and saves; refused when G.heat>=1, while flying, crossing, or prologue", "No new save state; spot named brief* so no NPC spawns"],
+      "remaining_requirements": ["Phone/touch walk to the bunk (capital-fleet.cjs ran its existing phone path but the new check is in the shared walk helper; confirm in hosted run)", "Hosted CI"],
+      "tests": [
+        {"command": "node tests/capital-fleet.mjs", "revision": "393c37b", "outcome": "pass (handle count 2->3 updated at five assertions)", "evidence": "local run"},
+        {"command": "node tests/capital-fleet.cjs", "revision": "393c37b", "outcome": "30 ok, exit 0, includes ordinary-input walk, prompt, rest", "evidence": "local run, software render"},
+        {"command": "node tests/capital-corvettes.cjs", "revision": "393c37b", "outcome": "51 ok, exit 0", "evidence": "local run"}
+      ],
+      "dependencies": ["No overlap: PR file lists of #360/#361/#362/#370 contain neither js/capitals.js nor js/capital-facility.js (checked 2026-12-29)"],
+      "blockers": [],
+      "next_owner": "Dot",
+      "next_action": "Independent review and hosted CI; then merge decision by owner"
+    },
+    {
+      "workstream": "interiors test drift correction and local baseline rerun",
+      "roadmap_milestone": "13 (verification)",
+      "status": "MERGE CANDIDATE (test-only)",
+      "branch": "claude/laughing-mendel-0x3yfn",
+      "commit": "02ded11 / 96b5441",
+      "pull_request": "#372",
+      "changed_files": ["tests/interiors.cjs", "QA_REPORT.md"],
+      "implemented_behavior": ["Room-count assertion counts non-campaign rooms (roomList now also returns counterhall, quietannex)"],
+      "remaining_requirements": ["Garrison fight in tests/interiors.cjs still fails: no-refill pilot bot dies in the first squad; header says 'Written, not yet run'. Needs owner/Codex decision: tune bot/loadout or test, not the game, unless a human playtest shows the fight unwinnable."],
+      "tests": [{"command": "node tests/interiors.cjs", "revision": "96b5441", "outcome": "11 ok, 2 FAIL (garrison fight, survival)", "evidence": "local run + traced run"}],
+      "dependencies": [], "blockers": [], "next_owner": "Dot", "next_action": "Merge test fix with #372 if desired; garrison failure stays open"
+    },
+    {"workstream": "Quest progression baseline (heist, rescue, investigation, escort, rivalry)", "roadmap_milestone": "1", "status": "SUPERSEDED (already passing)", "commit": "eacdb93", "tests": [{"command": "node tests/quests.cjs <name>", "outcome": "all five pass locally; rivalry times out only when run five-way in parallel", "evidence": "local run"}], "next_owner": "none", "next_action": "none; HANDOFF 'giver offers it again' baseline failure no longer reproduces"},
+    {"workstream": "Habes D/E (#360/#362)", "roadmap_milestone": "10C", "status": "NOT STARTED by this program (owned by other workers)", "pull_request": "#360 head 15e707a5, #362 head 38f50660 (draft, open)", "blockers": ["Ownership: Dot/Codex per HANDOFF.md; this session did not touch them"], "next_owner": "Dot/Codex", "next_action": "see HANDOFF.md"},
+    {"workstream": "Halden specialty shutters: Keys Cut x2, Steam Wash x1", "roadmap_milestone": "11", "status": "BLOCKED", "blockers": ["No existing key-cutting or laundry mechanic to reuse; inventing one needs an owner design decision (see wip/shop-accessibility/COVERAGE.md)"], "next_owner": "owner decision", "next_action": "Owner chooses a mechanic or accepts 158/161"},
+    {"workstream": "Companion gear/loadout interface", "roadmap_milestone": "1", "status": "NOT STARTED (unverified lead: companions.js has stance/wait/dismiss only; no gear grep hits)", "next_owner": "Codex prompt 2", "next_action": "Verify then implement"},
+    {"workstream": "Property upkeep/income beyond one-time safehouse purchase", "roadmap_milestone": "1/11", "status": "NOT STARTED (unverified lead)", "next_owner": "Codex prompt 3", "next_action": "Verify then implement"},
+    {"workstream": "Interactive civilian vessels, taxi/ferry transport, NPC schedule discovery", "roadmap_milestone": "6, 3, 1", "status": "PARTIALLY IMPLEMENTED (unverified lead: orbittraffic.js is scenery; civilian-routines.js is a two-phase work/rest split; metro.js has tram only)", "blockers": ["orbit files overlap Codex graphics PR #361 (kharuun/elyndra/chandra-orbit.js)"], "next_owner": "Codex after #361 reconciles", "next_action": "Do not start before #361 lands"},
+    {"workstream": "Shipboard repair/rearm at docks", "roadmap_milestone": "6", "status": "SUPERSEDED (exists)", "implemented_behavior": ["shop.js serveTab 'Repair and rearm' for merchants with repair service, e.g. Crown Ledger chandlery"], "next_owner": "none", "next_action": "Haiku scan claimed MISSING; source check shows it exists"}
+  ]
+}
