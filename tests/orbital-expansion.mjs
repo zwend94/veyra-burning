@@ -293,6 +293,25 @@ assert.ok(kn.chart().places.some(q=>q.id===sundial.id&&q.arrival));
 const routeDesk=G.handles.find(h=>h.label.includes('Three Witnesses'));
 const routeClerk=G.handles.find(h=>h.label==='File the Reach transit copy');
 const routeShop=G.handles.find(h=>h.label==='Browse Sundial Supply');
+const paleCard=()=>kn.chart().places.find(q=>q.id==='pale-derrick');
+const paleHandle=G.handles.find(h=>h.label==='Read Pale Derrick');
+const paleRoute=q=>[q.id,q.p.toArray(),q.arrival.toArray(),q.heading.toArray(),q.skipRadius];
+const originalPaleRoute=paleRoute(paleCard());
+assert.ok(paleHandle);
+const assertPale=(copy,available)=>{
+  const q=paleCard();
+  assert.ok(q.blurb.includes(copy),q.blurb);
+  assert.deepEqual(paleRoute(q),originalPaleRoute,'Pale Derrick chart route remains unchanged');
+  assert.equal(paleHandle.zone,available?KHARUUN_ORBIT:'','card matches native availability');
+  if(!available){
+    const snapshot=JSON.stringify(G.flags),credits=G.credits,saves=paid;
+    paleHandle.f(); // even a stale callback cannot read, save or pay
+    assert.equal(JSON.stringify(G.flags),snapshot);
+    assert.equal(G.credits,credits);
+    assert.equal(paid,saves);
+  }
+};
+assertPale('Speak to Nessa at Sundial Works',false);
 for(const h of [routeDesk,routeClerk,routeShop]){
   assert.equal(groundAt(h.pos.x,h.pos.y+2,h.pos.z),sundial.y,h.label+' grounded');
   assert.equal(solid(h.pos.x,h.pos.y+1,h.pos.z,.32,.8).length,0,h.label+' clear');
@@ -312,7 +331,8 @@ G.flags.kharuun.act3={step:6,choice:'shared',evidence:7};const originalGround=JS
 routeClerk.f();routeClerk.f();assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'reach-transit-copy'),4);
 G.player.pos.copy(routeDesk.pos);routeDesk.f();routeDesk.f();
 assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'three-witnesses'),1);
-G.mode='fly';G.docked=null;
+G.mode='fly';G.docked=null;kn.update();
+assertPale('Read Dustward Beacon first.',false);
 for(const [i,id] of ['dustward-beacon','pale-derrick'].entries()){
  const site=kn.chart().places.find(q=>q.id===id);assert.ok(site.arrival&&site.heading);
  for(let t=0;t<=1;t+=.1){const p=site.arrival.clone().lerp(site.p,t);assert.equal(solid(p.x,p.y,p.z,10,10).length,0,'clear new witness approach');}
@@ -321,11 +341,14 @@ for(const [i,id] of ['dustward-beacon','pale-derrick'].entries()){
  G.veh.vel.x=60;h.f();assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'three-witnesses'),i+1);
  G.veh.vel.x=0;h.f();h.f();assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'three-witnesses'),i+2);
  G.flags=upgrade(JSON.parse(JSON.stringify({v:2,story:0,flags:G.flags,last:sundial.id,lastZone:sundial.zone})),VEH).flags;
+ if(i===0)assertPale('In a space-capable ship, read its service register when within 90 m and at 48 m/s or less.',true);
+ else assertPale('Return to Sundial Works with both witnesses.',false);
 }
 G.mode='foot';G.docked=sundial.id;G.player.pos.copy(routeDesk.pos);
 const routeCredits=G.credits;routeDesk.f();routeDesk.f();
 assert.equal(G.credits,routeCredits+480);
 assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'three-witnesses'),4);
+assertPale('Three Witnesses account is settled.',false);
 assert.equal(JSON.stringify(G.flags.kharuun),originalGround,'surface state untouched');
 for(const choice of ['metered','brokered','freed']){
  G.flags.kharuun.act4={step:5,choice:'audit',receipts:7};G.flags.kharuun.act5={step:4,choice,witnesses:7};
