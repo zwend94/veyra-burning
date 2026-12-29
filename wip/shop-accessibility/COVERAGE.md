@@ -256,3 +256,26 @@ All 76 open awnings now have a real named counter, distinct assortment keyed to 
 | `s_market_sump_16_4` | sump / nativeMarket16_4 | Filters Cut · 17-5 — Neri Linn | salvage | Native walk / dialogue / exact purchase & sale / clean state passed |
 
 Representative ordinary-input browser fixture now includes both Silk and Spice and a real generated Glass Market food counter; its original strict save/Continue, purchase, sale and native input assertions remain intact. Hosted CI is required; local executable unavailable.
+
+### Cross-world follow-up — ten additional Veyra stalls and six Elyndra mirrors
+
+The remaining enumerated special Veyra awnings (Anchorage 4, Collegium 2, Keelside 2 exclusive of Brisk, Pim flanks 2) and Elyndra six existing −17 counter mirrors now have individually functioning merchants. No geometry, collider, RNG or world loading changes. Elyndra metadata is a confined `regions()` hunk coordinated with #295; the established +17 commerce remains untouched. Tests mounted the actual native Elyndra scene plus its real terrain and collision providers, walked to each shop, invoked dialogue, bought/sold the exact thematic SKU, cleaned persistent transaction state, exited, and confirmed keeper unloading on inter-world transition. All 1,125 native assertions passed; separately verified exact equality of all 85 previously published store definitions (keeper, price, stock rows, greeting and anchors) against preceding candidate source. Native geometry/figure buffer identity, cloth isolation and disposal suite passed. Registered definitions: Veyra 155, Kharuun 10, Elyndra 15, Chandra 6, Habes 5 = 191; 101 newly native-tested actual counters; no claim of complete physical storefront denominator or browser/production acceptance.
+
+| Merchant | Region/anchor | Keeper | Type | Evidence |
+|---|---|---|---|---|
+| `s_market_glass_104_0` Blown Glass · 105-1 | glass / nativeMarket104_0 | Joss Tann | boutique | Actual native physical collision + exact commerce + clean persistent record |
+| `s_market_glass_104_1` Rosewater · 105-2 | glass / nativeMarket104_1 | Meri Tann | food | Actual native physical collision + exact commerce + clean persistent record |
+| `s_market_anchorage_101_0` Berth Tickets · 102-1 | anchorage / nativeMarket101_0 | Iria Renn | food | Actual native physical collision + exact commerce + clean persistent record |
+| `s_market_anchorage_101_1` Customs Forms · 102-2 | anchorage / nativeMarket101_1 | Sela Sorn | salvage | Actual native physical collision + exact commerce + clean persistent record |
+| `s_market_anchorage_101_2` Last Call Noodles · 102-3 | anchorage / nativeMarket101_2 | Neri Renn | boutique | Actual native physical collision + exact commerce + clean persistent record |
+| `s_market_anchorage_101_3` Customs Forms · 102-4 | anchorage / nativeMarket101_3 | Pax Renn | general | Actual native physical collision + exact commerce + clean persistent record |
+| `s_market_collegium_102_0` Strong Tea · 103-1 | collegium / nativeMarket102_0 | Nell Renn | food | Actual native physical collision + exact commerce + clean persistent record |
+| `s_market_collegium_102_1` Strong Tea · 103-2 | collegium / nativeMarket102_1 | Joss Renn | food | Actual native physical collision + exact commerce + clean persistent record |
+| `s_market_keelside_103_0` Rooms In Cabin C · 104-1 | keelside / nativeMarket103_0 | Ivo Renn | food | Actual native physical collision + exact commerce + clean persistent record |
+| `s_market_keelside_103_1` Rooms In Cabin C · 104-2 | keelside / nativeMarket103_1 | Lena Renn | salvage | Actual native physical collision + exact commerce + clean persistent record |
+| `s_market_elyndra_crownwater_0_0` Crownwater Scientific Supply | crownwater / elyndraMirrorCounter | Eli Voss | general | Actual native physical collision + exact commerce + clean persistent record |
+| `s_market_elyndra_verdant-reach_1_0` Verdant Reach Tideway Provisions | verdant-reach / elyndraMirrorCounter | Sela Croy | food | Actual native physical collision + exact commerce + clean persistent record |
+| `s_market_elyndra_shattered-coast_2_0` Shattered Coast Reef Salvage | shattered-coast / elyndraMirrorCounter | Joss Croy | salvage | Actual native physical collision + exact commerce + clean persistent record |
+| `s_market_elyndra_skyroot-highlands_3_0` Skyroot Highlands Highland Field Clinic | skyroot-highlands / elyndraMirrorCounter | Lena Voss | medical | Actual native physical collision + exact commerce + clean persistent record |
+| `s_market_elyndra_silent-basin_4_0` Silent Basin Survey Workwear | silent-basin / elyndraMirrorCounter | Eli Renn | boutique | Actual native physical collision + exact commerce + clean persistent record |
+| `s_market_elyndra_drowned-archive_5_0` Drowned Archive Pressure Gallery Supplies | drowned-archive / elyndraMirrorCounter | Sela Hale | general | Actual native physical collision + exact commerce + clean persistent record |
