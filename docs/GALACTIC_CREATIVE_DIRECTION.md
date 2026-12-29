@@ -62,10 +62,17 @@ This pass applied that test to its own drafts, and about twenty of the 76 core p
 | --- | --- | --- |
 | Sceld's campaigns | The gifted alien strategist who reads a people through its art | A lifeboat hand from a small harbour. She reads maintenance, tides and tiredness, and wins by rescuing |
 | Houses of the High Loom | Ruling families who adopt talent | Belonging is worn. Your coat is patched by whoever will answer for you |
-| The Kept Company | Any merged or shared mind | Separate people who are never lonely, and what that does to them |
+| The Kept Company | Spores, shared minds or anything done to the passengers | A vote. They stopped opening letters after one terrible winter, and nobody has asked them again |
 | The Terms of Listening | A forgotten identity revealed to the player | The player's identity is never in doubt. The employer set the hunt for herself |
 | The Last Named Seat | A master overthrown by a chosen successor | Each new holder is a rescuer. Kindness is what keeps the harm going |
-| Use of an Ordinary Key | A dark lord's secret apprentice | A demolition worker who was lied to about empty buildings |
+| Use of an Ordinary Key | A dark lord's secret apprentice, or any feat of holding up a ship | A paid demolition worker who takes their own block apart around the sleepers. No Hush in it |
+| Applause for the Ground Crew | Honour duels for a crowd, won by sparing the opponent | A mock rescue that becomes a real one. Nobody is an opponent by the end |
+| A Seal on Forwarding | Soldiers who desert over an order | Three postal workers who read one sack |
+| The Anchorage Without a Door | A base lost in the ice, then a friend's hidden bargain | The price is stated on the first night, by someone who says she is not kind |
+| A Guest For Winter | Shelter traded for a marriage | An office with keys and a death count |
+| An Examiner's Ordinary Day | An undercover pilot in a pirate squadron | Tenn uses Tenn's own name, and everybody there has a reason to hate it |
+| The Spare Flight | Misfit pilots running a false business as cover | They really do need the job, and the job is what kills people |
+| A Seat Beside the Stove, Three Ways to Close a Yard, A Hangar Without Credit | A teacher scarred by a lost pupil; three fronts at once; a returned traitor | Broad shapes only. Check again at first draft, because the detail is what will decide it |
 | Shift of Borrowed Names | Numbered soldiers bred for war | Hired hands, ordinary people, one night |
 | A Survey With Passengers, Where the Seats Went | A lost expedition found with its descendants aboard | A farming village on land, and a door that decent people shut |
 
@@ -94,6 +101,39 @@ Dimensions, in stored order: `premise`, `adventure`, `mystery`, `character`, `em
 | `consolidate` | Becomes part of another entry, named in `consolidatedInto` |
 | `side-content` | Worth playing for twenty minutes, not worth a campaign act |
 | `reserve` | Good, but depends on something that does not exist yet |
+
+### Assessment, 2026-12-29
+
+One reviewer scored the original 273 entries, then the revised ones, and wrote none of them. The averages below cover the 76 core campaigns and the 197 acts and side stories.
+
+| Dimension | Core before | Core after | Acts before | Acts after |
+| --- | ---: | ---: | ---: | ---: |
+| premise | 33 | 69 | 27 | 50 |
+| adventure | 29 | 61 | 24 | 36 |
+| mystery | 24 | 52 | 16 | 13 |
+| character | 30 | 60 | 19 | 39 |
+| emotion | 28 | 63 | 23 | 42 |
+| action | 13 | 42 | 9 | 17 |
+| exploration | 30 | 49 | 23 | 26 |
+| depth | 40 | 63 | 31 | 40 |
+| agency | 36 | 58 | 30 | 39 |
+| replay | 23 | 41 | 18 | 23 |
+| originality | 36 | 58 | 28 | 45 |
+| compatibility | 64 | 60 | 61 | 64 |
+| independence | 28 | 56 | n/a | n/a |
+
+Classes: 105 `rewrite`, 41 `enhance`, 60 `consolidate`, 58 `side-content`, 9 `reserve`, no `retain`. Nothing was kept word for word, because the strongest original entry averaged about 45. The 41 `enhance` entries are where an original idea survived.
+
+What the review says is still weak:
+
+- **Action and replay** are the lowest core scores after mystery. 49 of 76 core campaigns name a fight; the rest are meant to be heists, evacuations, comedies and searches. Action needs level design, not more premises.
+- **Acts have less mystery than before** (17 to 13) and little exploration. They now lean on the parent campaign for both. Fix each one when its parent is chosen, not before.
+- **Core compatibility fell** (64 to 60). Bolder campaigns ask more of the engine.
+- **House habits.** About 50 entries each lean on a lamp, a shared meal or a door, and 49 of 76 companion notes still turn on "if you do this". In any one release, allow each device once.
+- **Kind hosts who want you to stay** drive The Kept Company, Houses Outside the Clock, The Seats We Make and The Anchorage Without a Door. Do not release two of them side by side.
+- **Weakest core entries:** An Office Between Ports, The Token Kept Safe, A Change in Signage, Paid in Full, A Receipt for Myself. Treat them as side stories at most.
+
+The first review raised a canon breach and six close resemblances to published stories. All seven were redesigned, and the second review found no new ones. A last round of consistency fixes came after scoring, so 15 or so entries read slightly differently from the version that was scored.
 
 ## Sagas
 

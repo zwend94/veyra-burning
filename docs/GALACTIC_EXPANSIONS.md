@@ -67,7 +67,7 @@ Each world is built from one rule that changes how a person lives there and how 
 | Wild Space | Bright Nothing | There is no ground, and people live there | What you dropped is still falling, and can be caught |
 | Wild Space | Bargemoor | Herds the size of hills cross it and the map must move | The calf has grown |
 | Wild Space | Wrack | Everything lost in the lanes washes up here in the end | New ships come ashore as the galaxy changes |
-| Unknown Regions | Undermist | The damp makes people less lonely | Someone you know may have stayed |
+| Unknown Regions | Undermist | Nobody here is ever alone, and nobody opens their post | Someone you know may have stayed |
 | Unknown Regions | The Laid Table | Each house keeps its own time and has met you before | You are older there. They have kept your chair |
 | Unknown Regions | Dabren | Terraces that flood in sequence like a slow clock | The pupils have begun to walk like themselves |
 | Unknown Regions | Olt Fen | People who are certain they are the last | They know now. Some prefer it |

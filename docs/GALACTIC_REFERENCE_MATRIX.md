@@ -259,7 +259,7 @@ The matrix includes 65 named non-film works, 11 films and 197 separately evaluat
 | --- | --- | --- |
 | Path to Truth | Lonn's Good Week | a bridging installment resets goals for an evolving mentorship |
 | The Way of the Apprentice | Four Ways Across | ensemble training reveals a group’s competing loyalties |
-| The Trail of the Jedi | The Ones Who Felt Better | a trail through successive settings tests an apprentice's judgment |
+| The Trail of the Jedi | The Ones Who Slept Through | a trail through successive settings tests an apprentice's judgment |
 | The Dangerous Games | Lonn First | competition creates a test of implicit rules |
 | The Master of Disguise | Under Whose Name | viewpoint complicates a useful exterior role |
 | The School of Fear | Extra Watches | an unfamiliar institution exposes the costs of exploiting students |
