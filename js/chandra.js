@@ -21,11 +21,23 @@ import {CHANDRA_SURFACE_VARIANTS} from './regional-asset-variants.js';
 import {setupChandraOrbit} from './chandra-orbit.js';
 import {buildChandraScene} from './chandra-scene.js';
 import {createChandraCampaign} from './chandra-campaign.js';
-import {ZONE,ORBIT,TOP,RADIUS,CENTER,CAPITAL,SITES,CHART,ROADS,REGIONAL_ROADS,REMOTE,DISPLAYS,COLONNADE,height,fence,waterAt,inBounds,leaveWater} from './chandra-data.js';
+import {ZONE,ORBIT,TOP,RADIUS,CENTER,CAPITAL,SITES,CHART,ROADS,REGIONAL_ROADS,REMOTE,DISPLAYS,COLONNADE,VENUES,height,fence,waterAt,inBounds,leaveWater} from './chandra-data.js';
 const center=V3(...CENTER),root=zoneRoot(ZONE);
 const acquireSurface=acquireRegional(CHANDRA_SURFACE_VARIANTS);
 const owner={planet:ZONE,id:'civic-carriage'},home={pos:[-27,.74,112],yaw:0};
 const point=([x,z])=>V3(x,height(x,z),z);
+// The Ceramic Exchange's two lateral recessed counters are already part of
+// its native market-arcade collision geometry. Only metadata is added for
+// their physical positions; Rill's original public counter is unchanged.
+function ceramicRetailSpots(){
+  const [,x,z]=VENUES.find(v=>v[0]==='Ceramic Exchange'),spots={};
+  for(const [key,side] of [['ceramicWestRetail',-1],['ceramicEastRetail',1]]){
+    spots[key]=point([x+side*3.9,z-8.8]);
+    spots[key+'Keeper']=point([x+side*3.9,z-12.2]);
+    spots[key+'Door']=point([x+side*8,z-8.8]);
+  }
+  return spots;
+}
 registerGround(ZONE,'civic-carriage',{spec:{...ROVER,name:'Civic Carriage'},build:()=>buildRover(0xc5d7c2),continuous:true,support:(x,z)=>inBounds(x,z)&&!waterAt(x,z)?height(x,z):null,animate:(v,speed,dt)=>{for(const w of v.wheels)w.rotation.x-=speed*dt/WHEEL_R;}});
 let scene,campaign,removeBoxes,removeFloor,carriage,board,recall,wildProps,northern,seven,token=0,leases=[];
 export const CERAMIC_PROP_ROWS=[
@@ -104,7 +116,7 @@ function update(dt,cam){
 const chart=()=>({places:[...CHART,...SEVEN_CHART.map(([id,name,blurb,at])=>[id,name,blurb,sevenPoint(...at)])].map(([id,name,blurb,site])=>{const p=point(site);return{id,name,blurb,p,x:p.x,y:p.y,z:p.z,layer:'surface',kind:'place',noTaxi:true};}),geo:{roads:[...ROADS,...REGIONAL_ROADS,WILD_ROAD,...WILD_SPURS,NORTHERN_ROAD,...NORTHERN_SPURS,...SEVEN_ROADS]}});
 const CIVIC_NODES=[[0,0,100],[0,0,84],[0,0,64],[0,0,12],[-90,0,12],[-90,0,84],[90,0,12],[90,0,84],[-40,0,84],[40,0,84],[-125,0,12],[-142,0,12],[-142,0,-7],[-142,0,-24]];
 function regions(){
-  const pos=V3(0,0,12),pl={id:CAPITAL,name:'Votive Capital',blurb:'Prosperity, counted in public.',zone:ZONE,x:0,y:0,z:12,pos,pads:[point(SITES.pad)],spots:{spawn:point(SITES.arrival)},boxes:[],nodes:CIVIC_NODES,links:[[1],[0,2,8,9],[1,3],[2,4,6],[3,5,10],[4,8],[3,7],[6,9],[5,1],[1,7],[4,11],[10,12],[11,13],[12]],npcs:[],lamps:[],folk:8,seed:8422,contains:p=>Math.abs(p.x)<164&&Math.abs(p.z)<165&&p.y>-5&&p.y<50};
+  const pos=V3(0,0,12),pl={id:CAPITAL,name:'Votive Capital',blurb:'Prosperity, counted in public.',zone:ZONE,x:0,y:0,z:12,pos,pads:[point(SITES.pad)],spots:{spawn:point(SITES.arrival),...ceramicRetailSpots()},boxes:[],nodes:CIVIC_NODES,links:[[1],[0,2,8,9],[1,3],[2,4,6],[3,5,10],[4,8],[3,7],[6,9],[5,1],[1,7],[4,11],[10,12],[11,13],[12]],npcs:[],lamps:[],folk:8,seed:8422,contains:p=>Math.abs(p.x)<164&&Math.abs(p.z)<165&&p.y>-5&&p.y<50};
   populate(pl);
   const nearby=REMOTE.map(q=>{const pos=point([q.x,q.z]),pl={id:q.id,name:q.name,blurb:q.blurb,zone:ZONE,x:pos.x,y:pos.y,z:pos.z,pos,pads:[point(q.pad)],spots:{spawn:point(q.spawn)},boxes:[],nodes:[[q.x,0,q.z+6],[q.x,0,q.z+18],[q.x+8,0,q.z+18],[q.x-8,0,q.z+18]],links:[[1],[0,2,3],[1],[1]],npcs:[],lamps:[],folk:3,seed:8422+q.x,contains:p=>Math.abs(p.x-q.x)<62&&Math.abs(p.z-q.z)<62&&Math.abs(p.y)<35};populate(pl);return pl;});
   const v=point(NORTHERN_SITES.village),spawn=point(NORTHERN_SPAWN),pad=point(NORTHERN_PAD);

@@ -73,6 +73,14 @@ export function marketShopDefinitions(places){
   }
   return list;
 }
+// The original public Ceramic Exchange merchant Rill remains registered
+// and accessible. These two real lateral back-wall counters sell distinct
+// existing stock; append after historical markets to preserve their exact
+// inventory and identity sequence.
+export const CHANDRA_SHOPS=[
+  {id:'s_chandra_ceramic_provisions',anchor:'ceramicWestRetail',place:'chandra-votive',world:'chandra',name:'Ceramic Exchange Provisions',keeper:'Tessa Korr',look:'marsh',spec:'food',mul:.98,purse:500,buys:['food','drink','utility'],stock:[['steam_bun',8],['sunfruit',7],['bitterleaf',6],['culvert_tea',5],['glass_candy',4]],services:['food'],greeting:'A little food and tea for the market visitors. Rill still handles the public repair and account desk.'},
+  {id:'s_chandra_ceramic_household',anchor:'ceramicEastRetail',place:'chandra-votive',world:'chandra',name:'Ceramic Exchange Household Supplies',keeper:'Barel Sorn',look:'pim',spec:'general',mul:1.04,purse:800,buys:['material','salvage','component','utility'],stock:[['weave_fibre',8],['scrap',7],['dock_resin',5],['circuit',4],['ore',6]],greeting:'Ordinary household repair supplies and reclaimed materials, with the stock and receipts kept right here.'}
+];
 const halls = [];
 const vector = p => V3(p.x,p.y,p.z);
 function inReach(row) {
@@ -89,7 +97,7 @@ function release(row) {
   row.rig=null;
 }
 export function initHallShops(open, choose=opts=>ui.choose(opts)) {
-  for(const def of [...HALL_SHOPS,...PIER_SHOPS,...marketShopDefinitions(G.places)]) {
+  for(const def of [...HALL_SHOPS,...PIER_SHOPS,...marketShopDefinitions(G.places),...CHANDRA_SHOPS]) {
     if(halls.some(row=>row.id===def.id)) continue;
     const world=def.world||'veyra';
     const pl=G.places.find(p=>p.id===def.place&&(world==='veyra'?p.zone==='city':p.zone===world));
