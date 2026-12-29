@@ -149,6 +149,18 @@ p.campaign.update(.02,V3(52,0,45));const marketGroup=roots[ZONE].children.find(g
 for(let i=0;i<200&&marketGroup.children.length<5;i++)await new Promise(r=>setTimeout(r,15));
 assert.equal(marketGroup.children.length,5,'native market arcade and ceramic shade/furnishings mounted from approved library');
 assert.deepEqual(marketGroup.children.map(g=>g.userData.placementId).sort(),['chandra-garden-arcade','chandra-garden-arcade','market-arcade','table-set','table-set']);
+const originalQuality=G.quality,marketTiers=[];
+for(const quality of [0,1,2,0]){
+ G.quality=quality;p.campaign.update(.02,V3(52,0,45));
+ const desired='chandra-garden-arcade'+(quality===0?'':quality===1?'-medium':'-high');
+ for(let i=0;i<200&&marketGroup.children.filter(o=>o.userData.assetVariantId===desired).length!==2;i++)await new Promise(r=>setTimeout(r,15));
+ assert.equal(marketGroup.children.filter(o=>o.userData.assetVariantId===desired).length,2,'both actual arcade assets use selected native tier');
+ assert.equal(marketGroup.children.length,5,'same five local civic leases');let draws=0,triangles=0;
+ marketGroup.traverseVisible(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3;}});assert.equal(draws,15,'same actual civic market draws');marketTiers.push({draws,triangles});
+ assert.ok(solid(45.2,.55,44,.35,.55).length>0);assert.equal(solid(52,.65,45,.35,.6).length,0);
+}
+assert.ok(marketTiers[0].triangles<marketTiers[1].triangles&&marketTiers[1].triangles<marketTiers[2].triangles);assert.deepEqual(marketTiers[0],marketTiers[3]);console.log('Chandra actual five simultaneous native model tiers',JSON.stringify({low:marketTiers[0],medium:marketTiers[1],high:marketTiers[2]}));G.quality=originalQuality;
+
 assert.ok(solid(45.2,.55,44,.35,.55).length>0,'shared furniture collision persists with model');assert.equal(solid(52,.65,45,.35,.6).length,0,'central conversation remains clear');
 p.campaign.update(.02,V3(0,0,118));assert.equal(marketGroup.children.length,0,'market lease groups release after leaving district');
 body.p.set(-142,0,12);walk(-142,-24);assert.ok(p.chart().places.some(q=>q.id==='chandra-public-forum'));body.p.set(52,0,45);walk(52,84);walk(0,84);walk(0,12);walk(125,12); // leave via the civic thoroughfare

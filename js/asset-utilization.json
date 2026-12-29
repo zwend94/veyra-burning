@@ -463,6 +463,14 @@
     "status": "Mounted",
     "locations": "Near-field high quality visual variant via asset-places.js; the original dockhand placement, collision and animation remain canonical."
   },
+  "chandra-garden-arcade-medium": {
+    "status": "Mounted",
+    "locations": "Native bounded Chandra Ceramic Exchange and Highwater garden arcade tier; exact original collision/route, visual acceptance pending."
+  },
+  "chandra-garden-arcade-high": {
+    "status": "Mounted",
+    "locations": "Native bounded Chandra Ceramic Exchange and Highwater garden arcade tier; exact original collision/route, visual acceptance pending."
+  },
   "fauna-saltback": {
     "status": "Mounted",
     "locations": "Native planetary wildlife, Kharuun Ashwater scrub (source consumer; rendered acceptance pending)."

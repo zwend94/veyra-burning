@@ -5567,6 +5567,94 @@
       "status": "Native near-field quality consumer; rendered acceptance tracked separately"
     },
     {
+      "id": "chandra-garden-arcade-medium",
+      "path": "assets/buildings/chandra-garden-arcade-medium.glb",
+      "format": "glb",
+      "title": "Chandra garden arcade — medium detail",
+      "family": "chandra-architecture",
+      "facing": "+Z",
+      "use": "Existing Chandra Civic Ceramic Exchange and Highwater public garden arcades; ivory/jade flutes, coffer relief and bronze trim, same exact approved column envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-production-batch-b.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-production-batch-b.mjs",
+      "bytes": 11516,
+      "sha256": "4675362f0b64b9c9995550cf751ffe4f1b3eb8942af832fbfc9e2d2c0f02e050",
+      "triangles": 466,
+      "draws": 3,
+      "dimensionsM": [
+        8,
+        4.59,
+        3.95
+      ],
+      "boundsM": [
+        [
+          -4,
+          0,
+          -2.2
+        ],
+        [
+          4,
+          4.59,
+          1.75
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "chandra-garden-arcade",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original chandra-garden-arcade remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "chandra-garden-arcade-high",
+      "path": "assets/buildings/chandra-garden-arcade-high.glb",
+      "format": "glb",
+      "title": "Chandra garden arcade — high detail",
+      "family": "chandra-architecture",
+      "facing": "+Z",
+      "use": "Existing Chandra Civic Ceramic Exchange and Highwater public garden arcades; ivory/jade flutes, coffer relief and bronze trim, same exact approved column envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-production-batch-b.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-production-batch-b.mjs",
+      "bytes": 15916,
+      "sha256": "f1eb26b7006a95b5b9538e3fc72477a7a6bc8311254576e7ef5cbe9b50eeac47",
+      "triangles": 666,
+      "draws": 3,
+      "dimensionsM": [
+        8,
+        4.59,
+        3.95
+      ],
+      "boundsM": [
+        [
+          -4,
+          0,
+          -2.2
+        ],
+        [
+          4,
+          4.59,
+          1.75
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "chandra-garden-arcade",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original chandra-garden-arcade remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
       "id": "fauna-saltback",
       "path": "assets/environments/fauna-saltback.glb",
       "format": "glb",

@@ -27,6 +27,20 @@ require('./lib.cjs').run(async p=>{
  await arrive([52,45]);await wait(1300);await run(.2);
  const models=await p.evaluate(async()=>{const {roots}=await import('/js/world.js');return roots.chandra.children.find(g=>g.name==='placed models')?.children.map(g=>g.userData.placementId).sort();});
  p.ok(JSON.stringify(models)===JSON.stringify(['chandra-garden-arcade','chandra-garden-arcade','market-arcade','table-set','table-set']),'actual five registered original GLB models mounted '+JSON.stringify(models));await stats('vault-interior');
+ // Optional source-pinned comparison uses the actual arrived position and
+ // native settings, not an injected asset or detached showroom scene.
+ if(process.argv.includes('--quality')){
+  const original=await p.evaluate(()=>VB.G.quality),labels=['Low','Medium','High'];const view=await p.evaluate(()=>({eye:[VB.P.pos.x,VB.P.pos.y+1.65,VB.P.pos.z],at:[42,2.2,56.8]}));
+  const setQuality=async q=>{if(phone)await p.tap('[data-act="menu"]');else await p.keyboard.press('KeyP');await run(.16);for(const name of ['Settings',labels[q],'Back','Resume'])await tap(p.getByRole('button',{name,exact:true}));await run(.2);assert.equal(await p.evaluate(()=>VB.G.quality),q);};
+  for(const q of [0,1,2,0]){
+   await setQuality(q);const desired='chandra-garden-arcade'+(q===0?'':q===1?'-medium':'-high');
+   for(let i=0;i<35;i++){if(await p.evaluate(async id=>{const {roots}=await import('/js/world.js');return roots.chandra.children.find(g=>g.name==='placed models')?.children.filter(o=>o.userData.assetVariantId===id).length===2;},desired))break;await run(.12);await wait(75);}
+   const proof=await p.evaluate(async({desired,view})=>{const {roots,solid}=await import('/js/world.js'),{V3}=await import('/js/core.js');const meshes=roots.chandra.children.find(g=>g.name==='placed models')?.children||[];let draws=0,triangles=0;for(const o of meshes)o.traverseVisible(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3;}});VB.cam.position.fromArray(view.eye);VB.cam.lookAt(V3(...view.at));VB.cam.updateMatrixWorld();return {draws,triangles,ids:meshes.map(o=>o.userData.assetVariantId),pair:meshes.filter(o=>o.userData.assetVariantId===desired).length,collision:solid(52,.65,45,.35,.6).length};},{desired,view});
+   p.ok(proof.pair===2&&proof.ids.length===5&&proof.draws===15&&!proof.collision,'actual civic simultaneous quality geometry/collision q'+q+' '+JSON.stringify(proof));await stats('arcade-quality-q'+q);
+  }
+  if(original!==0)await setQuality(original);await run(.3);
+ }
+
  p.ok(await p.evaluate(()=>B.prompt().includes('Rill Venn')),'ordinary merchant prompt');if(phone)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await run(.2);
  for(let i=0;i<12&&await p.locator('.talk .next').isVisible();i++)await tap(p.locator('.talk .next'));
  await tap(p.locator('.talk .opts button').filter({hasText:'Browse wares'}));await p.waitForSelector('.sheeted.shop');const cr=await p.evaluate(()=>VB.G.credits);

@@ -58,7 +58,8 @@ for (let i = 1; i < REACH_TRAIL.length; i++) for (let t = 0; t <= 1; t += .02) {
 const parent = new THREE.Group(), providers = new Set();
 const provide = (zone, fn) => { assert.equal(zone, 'kharuun'); providers.add(fn); return () => providers.delete(fn); };
 const walls = (x, z) => { const out = []; for (const fn of providers) fn(x, z, 3, out); return out.length; };
-const placed = placeAssets({ provide, parent, zone: 'kharuun', rows: KHARUUN_PLACES, ground: height, acquire: async id=>{const lease=await library.get(id);lease.scene.name=id;return lease;}, manifest: library.listing });
+let testQuality=2;
+const placed = placeAssets({ provide, parent, zone: 'kharuun', rows: KHARUUN_PLACES, ground: height, quality:()=>testQuality, acquire: async id=>{const lease=await library.get(id);lease.scene.name=id;return lease;}, manifest: library.listing });
 assert.equal(walls(-46, -18), 0, 'no wall before the model is there');
 assert.equal(await placed.ready, 0, 'entering a zone alone does not load distant geometry');
 placed.update(.1, { x: -40, z: -10 });
@@ -83,12 +84,20 @@ for(const r of FRONTIER){
 }
 for(const r of GREEN){
  placed.update(.1,{x:r.x,y:r.y,z:r.z});await placed.ready;const expected=GREEN_PLACES.filter(p=>Math.hypot(p.at[0]-r.x,p.at[1]-r.z)<p.range);
- assert.ok(placed.mounted>=expected.length,'green district actual lease count');for(const q of expected)assert.ok(shown().some(o=>o.name===q.id),'green actual model not mounted '+q.id);
+ assert.ok(placed.mounted>=expected.length,'green district actual lease count');for(const q of expected)assert.ok(shown().some(o=>o.userData.placementId===q.id),'green actual model not mounted '+q.id);
 }
-placed.update(.1,{x:1940,y:12,z:606});await placed.ready;
-const garden=shown().filter(o=>o.position.z>=603);
-assert.equal(garden.length,5,'all five registered Highwater forecourt models mount together within existing bounded lease budget');
-assert.deepEqual(garden.map(o=>o.name).sort(),['chandra-garden-arcade','chandra-garden-arcade','civic-plaza-pool','street-tree','table-set']);
+const gardenTiers=[];
+for(const tier of [0,1,2,0]){
+ testQuality=tier;placed.update(.1,{x:1940,y:12,z:606});await placed.ready;
+ const garden=shown().filter(o=>o.position.z>=603);
+ assert.equal(garden.length,5,'all five registered Highwater forecourt models mount together within existing bounded lease budget');
+ assert.deepEqual(garden.map(o=>o.userData.placementId).sort(),['chandra-garden-arcade','chandra-garden-arcade','civic-plaza-pool','street-tree','table-set']);
+ const desired='chandra-garden-arcade'+(tier===0?'':tier===1?'-medium':'-high');assert.equal(garden.filter(o=>o.userData.assetVariantId===desired).length,2);
+ let draws=0,triangles=0,bytes=0;for(const o of garden){const a=manifest.find(a=>a.id===o.userData.assetVariantId);bytes+=a.bytes;o.traverseVisible(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3;}});}
+ assert.equal(draws,13,'existing simultaneous Highwater five-model draw count');assert.ok(library.usage().bytes<=8*1024*1024&&library.usage().triangles<=150000,'unchanged shared residency');gardenTiers.push({draws,triangles,bytes});
+}
+assert.ok(gardenTiers[0].triangles<gardenTiers[1].triangles&&gardenTiers[1].triangles<gardenTiers[2].triangles);assert.deepEqual(gardenTiers[0],gardenTiers[3]);
+console.log('Highwater actual five simultaneous native model tiers',JSON.stringify({low:gardenTiers[0],medium:gardenTiers[1],high:gardenTiers[2]}));testQuality=2;
 const nearBoxes=(x,z)=>{const a=[];for(const f of providers)f(x,z,.32,a);return a;};
 assert.ok(nearBoxes(1940,603.52).length>0,'actual arcade columns collide');
 assert.equal(nearBoxes(1942,603.52).length,0,'open arcade path stays clear');

@@ -5,6 +5,7 @@ import {ASSET_QUALITY} from '../../js/asset-quality.js';
 const metadata={
  'kharuun-hab':{path:'buildings/kharuun-hab',family:'kharuun',facing:'+Z',title:'Kharuun settlement dwelling',source:'tools/build-kit-assets.mjs',use:'Existing Ashwater dwelling; native carved shutters, timber, roof and canopy geometry.'},
  'dockhand':{path:'characters/dockhand',family:'cast',facing:'+Z',title:'Dockhand',source:'tools/build-cast-assets.mjs',use:'Existing dockhand; native workwear construction, original clips and closer face geometry.'},
+ 'chandra-garden-arcade':{path:'buildings/chandra-garden-arcade',family:'chandra-architecture',facing:'+Z',title:'Chandra garden arcade',source:'tools/build-production-batch-b.mjs',use:'Existing Chandra Civic Ceramic Exchange and Highwater public garden arcades; ivory/jade flutes, coffer relief and bronze trim, same exact approved column envelope.',collision:false},
 };
 export const rows=Object.fromEntries(Object.entries(ASSET_QUALITY).flatMap(([variantOf,family])=>[[1,'medium'],[2,'high']].map(([qualityTier,label])=>{
  const m=metadata[variantOf],id=family[label];
