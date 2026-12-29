@@ -99,7 +99,14 @@ for(const [zone,ids] of [
  const rows=codexMapRows(zone,G.places);assert.ok(rows.length);
  for(const id of ids){assert.ok(codexMapRule(J.CODEX[id],zone),id+' explicit public binding');const waypoint=codexMapWaypoint(J.CODEX[id],zone,rows,true);assert.ok(waypoint,id+' actual unique chart destination');assert.equal(waypoint.zone,zone);}
 }
-assert.equal(codexMapWaypoint(J.CODEX.sevenbridge,'chandra',codexMapRows('chandra',G.places),true),null,'Sevenbridge has no exact primary map row; do not approximate with a named sublocation');
+const sevenPlanet=surfaceFor('chandra'),sevenMap=codexMapRows('chandra',G.places);
+const sevenRegistered=sevenPlanet.regions().find(q=>q.id==='chandra-sevenbridge'),sevenRows=sevenMap.filter(q=>q.id==='chandra-sevenbridge');
+assert.equal(sevenRows.length,1);const sevenRow=sevenRows[0];assert.equal(sevenRow.name,sevenRegistered.name);assert.ok(sevenRow.p.equals(sevenRegistered.pos),'chart uses the exact registered public city center');
+assert.ok(sevenRow.noTaxi&&sevenRow.kind==='place','public waypoint only, no new travel permission');
+const sevenWaypoint=codexMapWaypoint(J.CODEX.sevenbridge,'chandra',sevenMap,true);assert.ok(sevenWaypoint?.pos.equals(sevenRegistered.pos));
+assert.equal(codexMapWaypoint(J.CODEX.sevenbridge,'chandra',sevenMap,false),null);
+const {CHART:sevenChart}=await imp('chandra-seven-data.js');
+assert.deepEqual(sevenChart.slice(1).map(q=>q[0]),['seven-ward-hall','seven-playhouse','seven-tileworks','seven-letter-office','seven-tram-hall','seven-clay-pits'],'all original sublocations retained');
 G.zone='kharuun';J.journalLoad({codex:['halden','ashwater','glass']});openJournal();assert.deepEqual(locateButtons().map(e=>e.dataset.k),['codex-locate-ashwater']);
 const ashwaterRow=surfaceFor('kharuun').chart().places.find(q=>q.id==='ashwater');
 currentButton('ashwater').click();assert.equal(opened,2);assert.equal(G.waypoint.zone,'kharuun');assert.equal(G.waypoint.label,'Ashwater');assert.ok(G.waypoint.pos.equals(ashwaterRow.p));
@@ -115,4 +122,7 @@ G.zone='chandra-orbit';J.journalLoad({codex:['kite-harbour','cinder']});openJour
 assert.deepEqual(locateButtons().map(e=>e.dataset.k),['codex-locate-kite-harbour']);
 currentButton('kite-harbour').click();assert.equal(opened,3);assert.equal(G.waypoint.zone,'chandra-orbit');assert.ok(G.waypoint.pos.equals(kiteRow.p));
 assert.equal(codexMapWaypoint(kite,'city',[],true),null);
+G.zone='chandra';J.journalLoad({codex:['sevenbridge','kite-harbour']});openJournal();assert.deepEqual(locateButtons().map(e=>e.dataset.k),['codex-locate-sevenbridge']);
+const sevenBefore=JSON.stringify([G.zone,G.player.pos,G.flags,G.credits,J.journalSave(),R.rpgSave()]);currentButton('sevenbridge').click();assert.equal(opened,4);assert.equal(G.waypoint.zone,'chandra');assert.equal(G.waypoint.label,'Sevenbridge');assert.ok(G.waypoint.pos.equals(sevenRegistered.pos));
+assert.equal(JSON.stringify([G.zone,G.player.pos,G.flags,G.credits,J.journalSave(),R.rpgSave()]),sevenBefore);
 console.log('PASS Codex Locate actual Character DOM: exact earned local destination, closed before map, native waypoint; remote, restricted, stale, duplicate and locked entries fail closed, actual public planetary chart bindings');
