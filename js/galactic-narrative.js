@@ -70,6 +70,23 @@ export function createNarrativeRegistry({ eras, history = [], characters, campai
         !Array.isArray(imports) || !['never', 'review'].includes(replay) || !Array.isArray(story.nodes)) {
       throw new Error(`Invalid campaign manifest: ${id}`);
     }
+    // All campaign regions are mandatory for getStory. Validate their actual
+    // authoring ancestry even while disabled, so a missing or optional-only
+    // dependency cannot silently hide an independently released campaign.
+    const allowedRegionPacks = new Set(pack == null ? [] : [pack]);
+    const pendingRegionPacks = [...(owner?.required ?? [])];
+    while (pendingRegionPacks.length) {
+      const dependency = pendingRegionPacks.pop().id;
+      if (allowedRegionPacks.has(dependency)) continue;
+      allowedRegionPacks.add(dependency);
+      pendingRegionPacks.push(...expansions.registered(dependency).required);
+    }
+    for (const region of regions) {
+      const regionPacks = geography.registeredRegionPacks(region);
+      if (regionPacks === undefined) throw new Error(`Unknown campaign region: ${id} / ${region}`);
+      const missing = regionPacks.find(dependency => !allowedRegionPacks.has(dependency));
+      if (missing) throw new Error(`Campaign region requires pack ${missing}: ${id} / ${region}`);
+    }
     for (const character of cast.map(id => people.get(id))) {
       if (!activeAt(character, start) || !activeAt(character, end) ||
           (character.availability.length && !character.availability.includes(pack)) ||
