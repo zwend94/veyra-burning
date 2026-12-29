@@ -184,7 +184,18 @@ export function createCorrowmere(root) {
   }
   function find(k) {
     const [id, title, , text] = FIND[k], i = FINDS.indexOf(k), s = state();
-    if (!(s.finds >> i & 1)) { put({ ...s, finds: s.finds | 1 << i }); if (unlock(id)) { addXp(XP.discovery, 'Corrowmere discovery'); note('Discovered ' + title); } if (state().finds === 31 && grant({ credits: 380, items: [['quiet_salts', 2]] }, 'habes-corrowmere-finds').ok) { addXp(90, 'All of Corrowmere\u2019s small secrets'); ui.banner('Corrowmere, end to end', 'Five discoveries \u00b7 +380 credits'); G.api.save(); } }
+    // The discovery flag, journal, XP and any final bonus belong in one
+    // synchronous disk checkpoint. Older saves may already contain the bit
+    // but lack its Codex entry; the existing unlock guard repairs that once.
+    let changed = false;
+    if (!(s.finds >> i & 1)) { G.flags.corrowmere = { ...s, finds: s.finds | 1 << i }; changed = true; }
+    if (unlock(id)) { addXp(XP.discovery, 'Corrowmere discovery'); note('Discovered ' + title); changed = true; }
+    // A saved fifth bit without the old reward is also recoverable. The
+    // commerce once-key remains the authority even on revisits/reloads.
+    if (state().finds === 31 && grant({ credits: 380, items: [['quiet_salts', 2]] }, 'habes-corrowmere-finds').ok) {
+      addXp(90, 'All of Corrowmere\u2019s small secrets'); ui.banner('Corrowmere, end to end', 'Five discoveries \u00b7 +380 credits'); changed = true;
+    }
+    if (changed) G.api.save();
     const opts = []; if (k === 'wreck' && state().skiff.step === 1) opts.push({ t: 'Take the nameplate from the sternpost', f: here('wreck', () => { if (put({ ...state(), skiff: skiffAct(state().skiff, 'plate') })) { note('Took the nameplate "Patience" from the wreck.'); ui.toast('Bring the plate to Tully Marr', 'good'); } }) });
     talk(title, 'Corrowmere', text, opts);
   }
