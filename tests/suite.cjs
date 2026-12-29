@@ -53,6 +53,9 @@ LIST.push(['node-hush-disciplines', 'hush-disciplines.mjs'], ['node-stillblade-f
 LIST.push(['iron-meridian-docking-desktop','iron-meridian-docking.cjs','desktop','300'],['iron-meridian-docking-phone','iron-meridian-docking.cjs','touch','300']);
 // Full revised fresh-route acceptance is opt-in via direct act1-full.cjs;
 // routine suites retain bounded chapter-specific jobs rather than repeating it.
+LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);
+LIST.push(['node-native-figure-buffers','native-figure-buffers.mjs']);
+LIST.push(['node-ordinary-route-diagnostic','ordinary-route-diagnostic.mjs']);
 LIST.push(['node-equipment-appearance','equipment-appearance.mjs'],['node-rpg-systems','rpg-systems.mjs'],['node-rpg-acquisition','rpg-acquisition.mjs'],['node-rpg-survey','rpg-survey.mjs'],['rpg-systems-desktop','rpg-systems-browser.cjs','desktop'],['rpg-systems-phone','rpg-systems-browser.cjs','phone']);
 LIST.push(['node-native-orbital-art','native-orbital-art.mjs'],['native-orbital-flight-desktop','native-orbital-flight.cjs','desktop'],['native-orbital-flight-phone','native-orbital-flight.cjs','phone']);
 LIST.push(['node-mini-golf','mini-golf.mjs'],['mini-golf-desktop','mini-golf-browser.cjs','desktop'],['mini-golf-phone','mini-golf-browser.cjs','phone'],['mini-golf-round-desktop','mini-golf-round-browser.cjs','desktop','300'],['mini-golf-round-phone','mini-golf-round-browser.cjs','phone','300']);

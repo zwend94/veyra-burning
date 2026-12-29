@@ -18,14 +18,15 @@ const areas = {
   exhibitions: ['public-exhibition-desktop','public-exhibition-phone'],
   act1: ['act1-first-blade','act1-sanctuary-save','act1-malek-save','act1-duels','stillblade-forms-touch'],
   rpg: ['rpg-systems-desktop','rpg-systems-phone','shop','safehouse','residence-stash-','trade','economy'],
-  assets: ['fleet-detail-desktop','fleet-detail-phone','asset-showroom', 'asset-cache-', 'quality', 'budget-phone', 'budget-desktop'],
+  cinder: ['cinder-crew-desktop','cinder-crew-phone'],
+  assets: ['asset-quality-visual-','cinder-crew-desktop','cinder-crew-phone','fleet-detail-desktop','fleet-detail-phone','asset-showroom', 'asset-cache-', 'quality', 'budget-phone', 'budget-desktop'],
 };
 const groups = {
   wildlife: /^(js\/(?:planetary-wildlife(?:-data)?|wildlife(?:-studies)?|work-boards)\.js$|tests\/(?:planetary-wildlife(?:-browser)?|wildlife(?:-studies(?:-browser)?|-rhythms)?)\.|tools\/(?:build-wildlife-assets|registry\/wildlife)\.mjs$|assets\/environments\/fauna-)/,
   ambient: /^(api\/npc-ambient\.js$|js\/npc-ambient(?:-schema)?\.js$|tests\/npc-ambient(?:-browser)?\.cjs$)/,
   ui: /^(css\/|js\/(ui|input|map|readability|destination-search|flight-hud|objective-tracker)|tests\/(mobile|touch|map|input|objective-tracker))/,
   travel: /^(js\/(space|orbit|universe|zenith|caps|capitals|celestial|veyra|kharuun|khdressing|elyndra|chandra|habes|fleet|vehicle)|tests\/(veyra-orbital|planet-|orbit|zenith|chandra|elyndra|habes|fleet|kharuun))/,
-  city: /^(js\/(city|district|metro|road|surface|transport|world|crowd|halden-sanctuary)|tests\/(metro|road|surface|urban|glassway|halden-sanctuary))/,
+  city: /^(js\/(city|district|metro|road|surface|transport|world|crowd|halden-sanctuary|apron-transit|urban-neighborhood)|tests\/(metro|road|surface|urban|glassway|halden-sanctuary|ordinary-route-|surface-driver))/,
   civilian: /^(js\/(civilian-routines|planetary-crowd|crowd|tamsin|cards|interiorlife|shop|missions|work-boards)|tests\/(halden-crowd-crossing|local-work|local-crowd|local-counter|civilian-depth|tamsin-followup|card-opponent|interior-service))/,
   narrative: /^(js\/(mission|campaign|convergence|prologue|onboarding|saves|rpg|journal|dialogue|relation)|tests\/(mission|campaign|convergence|prologue|onboarding|opening|saves|character|relations))/,
   capital: /^(js\/(capital|capitals|hangar|saves)|tests\/capital-(fleet|corvettes|worlds))/,
@@ -36,7 +37,8 @@ const groups = {
   exhibitions: /^(asset-showroom\.html|js\/(public-exhibition|asset-index|asset-places|asset-showroom|ui)|tests\/(public-exhibition|asset-index))/,
   act1: /^(js\/(act1|hush|stillblade|melee|powers|missions|people|saves)|tests\/(act1|hush|stillblade))/,
   rpg: /^(js\/(rpg|catalog|item-families|equipment|inventory|invui|shop|merchants|safehouse|player|saves)|tests\/(rpg|equipment|commerce|residence-stash|safehouse))/,
-  assets: /^(assets\/|asset-showroom\.html|js\/(asset|gfx|post|weather|celestial|planet-art|city|world|zenith|fleet-detail|chandra|elyndra|habes|space|kharuun|people|crowd|equipment-appearance|static-buffers|rig-shadow)|tests\/(asset|budget|fleet-detail|gfx|quality|gpu-check))/,
+  cinder: /^(js\/cinder-crew\.js$|tools\/build-cinder-cast\.mjs$|tests\/cinder-crew(?:-browser)?\.)/,
+  assets: /^(tools\/(?:build-cast-assets|build-kit-assets|registry\/quality-variants|update-asset-manifest)\.mjs$|assets\/|asset-showroom\.html|js\/(asset|gfx|post|weather|celestial|planet-art|city|world|zenith|fleet-detail|chandra|elyndra|habes|space|kharuun|people|crowd|equipment-appearance|static-buffers|rig-shadow|figure-buffer-pool)|tests\/(asset|budget|fleet-detail|gfx|quality|gpu-check|native-figure-buffers))/,
 };
 // Each feature is mapped to its existing deterministic dependencies, not a
 // universal Tier 1 run. Cross-system, persistence and unknown changes retain
@@ -46,7 +48,7 @@ const deterministic = {
   ambient: ['node-npc-ambient'],
   ui: ['node-input-aim','node-objective-tracker','node-flight-hud','node-notification-priority','node-galactic-noir','node-mapdata','node-onboarding','node-destination-search','node-readability'],
   travel: ['node-veyra-orbital-expansion','node-fleet-detail','node-universe','node-five-worlds','node-orbital','node-orbit-facilities','node-orbital-expansion','node-celestial','node-zenith','node-vehicle-state','node-kharuun-','node-chandra','node-elyndra','node-habes','node-saves'],
-  city: ['node-halden-sanctuary','node-city-cache','node-road','node-bridge','node-surface-','node-metro','node-mapdata','node-liftmarks','node-deeplevels','node-interiors','node-rover'],
+  city: ['node-ordinary-route-diagnostic','node-halden-sanctuary','node-city-cache','node-road','node-bridge','node-surface-','node-metro','node-mapdata','node-liftmarks','node-deeplevels','node-interiors','node-rover'],
   civilian: ['node-local-work','node-civilian-depth','node-local-counter-context','node-interior-service-rounds','node-tamsin-followup','node-relations','node-cards','node-commerce','node-jobplay','node-factions'],
   narrative: ['node-convergence','node-campaign-persistence','node-veyra-campaign','node-mission-cues','node-mission-cinematic-integration','node-campaign-cinematics','node-prologue','node-onboarding','node-relations','node-jobplay','node-jobflight','node-saves'],
   capital: ['node-fleet-detail','node-capital-fleet','node-fleet','node-hangar','node-orbital','node-saves'],
@@ -57,7 +59,8 @@ const deterministic = {
   exhibitions: ['node-asset-index','node-public-exhibitions','node-asset-places','node-asset-library','node-zenith'],
   act1: ['node-act1-route','node-hush-disciplines','node-stillblade-forms','node-veyra-campaign','node-saves','node-prologue','node-mission-cues'],
   rpg: ['node-residence-stash','node-rpg-','node-equipment-appearance','node-catalog','node-items','node-commerce','node-econ','node-saves','node-relations'],
-  assets: ['node-fleet-detail','node-asset-cache','node-asset-library','node-asset-places','node-asset-index','node-gpu-check','node-city-cache','node-metro','node-chandra','node-habes','node-elyndra','node-native-orbital-art','node-zenith'],
+  cinder: ['node-cinder-crew','node-asset-library','node-asset-places','node-asset-index'],
+  assets: ['node-native-figure-buffers','node-cinder-crew','node-fleet-detail','node-asset-cache','node-asset-library','node-asset-places','node-asset-index','node-gpu-check','node-city-cache','node-metro','node-chandra','node-habes','node-elyndra','node-native-orbital-art','node-zenith'],
 };
 const dataChecks = {
   'js/lines.js': ['node-civilian-depth','node-veyra-campaign','node-mission-cues','node-onboarding'],
@@ -139,6 +142,7 @@ const unique = x => [...new Set(x)];
 // any other removal, assertion, runner/import change or ambiguous patch stays broad.
 const registeredCheckpoint = "LIST.push(['node-residence-stash','residence-stash.mjs'],['residence-stash-desktop','residence-stash.cjs','desktop'],['residence-stash-phone','residence-stash.cjs','phone'],['orbital-discovery-depth-desktop','orbital-discovery-depth.cjs','desktop'],['orbital-discovery-depth-phone','orbital-discovery-depth.cjs','phone']);";
 // Exact additive registrations only; gameplay sources still select travel and asset gates.
+const graphicsSliceRegistration = Object.freeze(["+LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);","+LIST.push(['node-native-figure-buffers','native-figure-buffers.mjs']);","+LIST.push(['node-ordinary-route-diagnostic','ordinary-route-diagnostic.mjs']);"]);
 const planetaryStoryRegistration = "LIST.push(['habes-first-petition-desktop','habes-first-petition.cjs','desktop','300'],['habes-first-petition-phone','habes-first-petition.cjs','phone','300'],['elyndra-second-tally-desktop','elyndra-second-tally.cjs','desktop','300'],['elyndra-second-tally-phone','elyndra-second-tally.cjs','phone','300']);";
 const wildlifeRegistration = "LIST.push(['node-planetary-wildlife','planetary-wildlife.mjs'],['planetary-wildlife-desktop','planetary-wildlife-browser.cjs','desktop','300'],['planetary-wildlife-phone','planetary-wildlife-browser.cjs','phone','300']);";
 const wildlifeStudyRegistration = "LIST.push(['node-wildlife-studies','wildlife-studies.mjs'],['wildlife-studies-desktop','wildlife-studies-browser.cjs','desktop','300'],['wildlife-studies-phone','wildlife-studies-browser.cjs','phone','300']);";
@@ -149,6 +153,7 @@ const softwareSplitPatch = Object.freeze(["+const softwareBrowserOnly=args.inclu
 function registrationOnly(diff) {
   const changed=diff.split('\n').filter(l=>/^[+-]/.test(l)&&!/^\+\+\+ |^--- /.test(l));
   return (changed.length===1 && (changed[0]==='+'+registeredCheckpoint||changed[0]==='+'+planetaryStoryRegistration||changed[0]==='+'+wildlifeRegistration||changed[0]==='+'+wildlifeStudyRegistration||changed[0]==='+'+wildlifeRhythmRegistration))||
+    (changed.length===graphicsSliceRegistration.length&&changed.every((line,i)=>line===graphicsSliceRegistration[i]))||
     (changed.length===ambientRegistrationPatch.length&&changed.every((line,i)=>line===ambientRegistrationPatch[i]))||
     (changed.length===softwareSplitPatch.length&&changed.every((line,i)=>line===softwareSplitPatch[i]));
 }

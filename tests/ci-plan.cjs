@@ -67,6 +67,18 @@ assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n-'+added+'\n+'+added));
 assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+added+'\n+const ignored = true;'));
 assert.equal(plan(['tests/suite.cjs','tools/ci-plan.cjs'],false,{registryOnly:true}).mode,'policy');
 assert.equal(plan(['tests/suite.cjs','tools/ci-plan.cjs']).risk,'broad');
+const gfxRegistration=["+LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);","+LIST.push(['node-native-figure-buffers','native-figure-buffers.mjs']);","+LIST.push(['node-ordinary-route-diagnostic','ordinary-route-diagnostic.mjs']);"];
+const gfxDiff='+++ b/tests/suite.cjs\n'+gfxRegistration.join('\n');
+assert.ok(registrationOnly(gfxDiff));
+assert.ok(!registrationOnly(gfxDiff+'\n-old job'));
+assert.ok(!registrationOnly(gfxDiff.replace('300','30')));
+const gfxPlan=plan(['tests/suite.cjs','js/asset-places.js','js/asset-quality.js','js/surface-finish.js','js/people.js','js/figure-buffer-pool.js','tests/asset-quality-visual.cjs','tests/native-figure-buffers.mjs','tests/ordinary-route-diagnostic.mjs','tests/cinder-crew.mjs','tools/registry/quality-variants.mjs'],false,{registryOnly:true});
+assert.equal(gfxPlan.risk,'targeted');
+for(const name of ['asset-quality-visual-','cinder-crew-desktop','cinder-crew-phone','budget-desktop','budget-phone','fleet-detail-desktop','fleet-detail-phone','urban-walk','act1-first-blade'])assert.ok(gfxPlan.browser.includes(name),name);
+for(const name of ['node-native-figure-buffers','node-ordinary-route-diagnostic','node-cinder-crew'])assert.ok(gfxPlan.deterministic.includes(name),name);
+assert.equal(plan(['tests/suite.cjs','js/main.js'],false,{registryOnly:true}).risk,'broad');
+for(const p of ['js/apron-transit.js','js/urban-neighborhood.js','tests/surface-driver.js']){const c=plan([p]);assert.equal(c.risk,'targeted');assert.ok(c.browser.includes('metro'));assert.ok(c.browser.includes('surface-collegium-anchorage'));}
+
 const storyRegistration = "LIST.push(['habes-first-petition-desktop','habes-first-petition.cjs','desktop','300'],['habes-first-petition-phone','habes-first-petition.cjs','phone','300'],['elyndra-second-tally-desktop','elyndra-second-tally.cjs','desktop','300'],['elyndra-second-tally-phone','elyndra-second-tally.cjs','phone','300']);";
 const storyDiff='+++ b/tests/suite.cjs\n+'+storyRegistration;
 assert.ok(registrationOnly(storyDiff));

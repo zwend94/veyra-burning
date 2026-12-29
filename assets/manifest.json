@@ -5341,6 +5341,232 @@
       "status": "Generated original; deterministic profile checked; rendered/device pending"
     },
     {
+      "id": "kharuun-hab-medium",
+      "path": "assets/buildings/kharuun-hab-medium.glb",
+      "format": "glb",
+      "title": "Kharuun settlement dwelling — medium detail",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Existing Ashwater dwelling; native carved shutters, timber, roof and canopy geometry.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kit-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kit-assets.mjs",
+      "bytes": 16728,
+      "sha256": "1f007e8c6f8eb61e853e6f57e22a6e2eb00d23572602481f0db51a06fee293b3",
+      "triangles": 648,
+      "draws": 2,
+      "dimensionsM": [
+        5.82,
+        4.05,
+        6.749
+      ],
+      "boundsM": [
+        [
+          -2.91,
+          0,
+          -2.91
+        ],
+        [
+          2.91,
+          4.05,
+          3.839
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.91,
+          0,
+          -2.91
+        ],
+        "max": [
+          2.91,
+          4.05,
+          3.839
+        ]
+      },
+      "variantOf": "kharuun-hab",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original kharuun-hab remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "kharuun-hab-high",
+      "path": "assets/buildings/kharuun-hab-high.glb",
+      "format": "glb",
+      "title": "Kharuun settlement dwelling — high detail",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Existing Ashwater dwelling; native carved shutters, timber, roof and canopy geometry.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kit-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kit-assets.mjs",
+      "bytes": 41816,
+      "sha256": "c43e3e1a5ea7c3390ecfb87bdcec7469ebbc13db893c85dc5dc6f27a80bc76ba",
+      "triangles": 1736,
+      "draws": 2,
+      "dimensionsM": [
+        5.82,
+        4.05,
+        6.749
+      ],
+      "boundsM": [
+        [
+          -2.91,
+          0,
+          -2.91
+        ],
+        [
+          2.91,
+          4.05,
+          3.839
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.91,
+          0,
+          -2.91
+        ],
+        "max": [
+          2.91,
+          4.05,
+          3.839
+        ]
+      },
+      "variantOf": "kharuun-hab",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original kharuun-hab remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "dockhand-medium",
+      "path": "assets/characters/dockhand-medium.glb",
+      "format": "glb",
+      "title": "Dockhand — medium detail",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Existing dockhand; native workwear construction, original clips and closer face geometry.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cast-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-cast-assets.mjs",
+      "bytes": 145424,
+      "sha256": "8ac7eff23bd0fe756960a27267551d729f19141e68bbd30ac231bea07810a986",
+      "triangles": 4476,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.723,
+        0.441
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.265
+        ],
+        [
+          0.286,
+          1.72,
+          0.176
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Work"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.265
+        ],
+        "max": [
+          0.286,
+          1.72,
+          0.176
+        ]
+      },
+      "variantOf": "dockhand",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original dockhand remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "dockhand-high",
+      "path": "assets/characters/dockhand-high.glb",
+      "format": "glb",
+      "title": "Dockhand — high detail",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Existing dockhand; native workwear construction, original clips and closer face geometry.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cast-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-cast-assets.mjs",
+      "bytes": 187196,
+      "sha256": "f18beb70816cb390a08bfe0941019bdff5d763a0d231bc2410667b0e2e8d08d1",
+      "triangles": 5504,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.723,
+        0.441
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.265
+        ],
+        [
+          0.286,
+          1.72,
+          0.176
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Work"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.265
+        ],
+        "max": [
+          0.286,
+          1.72,
+          0.176
+        ]
+      },
+      "variantOf": "dockhand",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original dockhand remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
       "id": "fauna-saltback",
       "path": "assets/environments/fauna-saltback.glb",
       "format": "glb",

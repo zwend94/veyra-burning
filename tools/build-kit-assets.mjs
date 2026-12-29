@@ -147,7 +147,7 @@ asset('buildings/skywalk-span','Skywalk span',p=>{
 const SAND=C.sand,PALE=C.pale,ADOBE=0x8f5f43,CLOTH=0x2f6a68,IRON=0x4a443c;
 
 // Eight-sided pressed-earth dwelling with a capped roof and a shaded door.
-asset('buildings/kharuun-hab','Kharuun settlement dwelling',p=>{
+function kharuunHab(p,tier=0){
   const ring=r=>p.ngon(0,0,r,8);
   p.prism('y',ring(3.15),0,.3,IRON);
   p.prism('y',ring(2.9),.3,2.5,ADOBE,{caps:[false,false]});
@@ -169,7 +169,59 @@ asset('buildings/kharuun-hab','Kharuun settlement dwelling',p=>{
     const e=face+.025,g=(u,y)=>[n[0]*e+t[0]*u,y,n[1]*e+t[1]*u];
     p.quad(g(-.32,1.34),g(.32,1.34),g(.32,1.76),g(-.32,1.76),0xd9a05f,{bucket:GLOW});
   }
-});
+  if(tier>0){
+    // Local carved timber, weathered ceramic and fabric details. All inside
+    // the original dwelling footprint; no doors, windows or walk routes move.
+    const wall=(turn,u0,u1,y0,y1,d,c)=>{const n=[Math.sin(turn),Math.cos(turn)],t=[n[1],-n[0]];
+      const at=(u,y)=>[n[0]*d+t[0]*u,y,n[1]*d+t[1]*u];
+      p.quad(at(u0,y0),at(u1,y0),at(u1,y1),at(u0,y1),c,{both:true});};
+    // Raised masonry foot band, carved cap and upright corner braces.
+    for(let i=0;i<8;i++){
+      const turn=i*Math.PI/4;
+      wall(turn,-1.06,1.06,.36,.45,face+.025,0xb68c68);
+      wall(turn,-1.04,1.04,2.32,2.45,face+.025,0xd9b48c);
+      for(const u of [-.99,.99])wall(turn,u-.044,u+.044,.45,2.32,face+.028,0x6f4d38);
+      if(i!==0){
+        const window=[2,6,3].includes(i),u0=window?-.45:-.59,u1=-u0;
+        if(!window)wall(turn,u0,u1,1.12,1.83,face+.027,0x674d3b);
+        for(const y of [1.14,1.85])wall(turn,u0-.09,u1+.09,y,y+.075,face+.048,0xc2a080);
+        for(const u of [u0,u1])wall(turn,u-.05,u+.05,1.14,1.925,face+.052,0x78614a);
+        if(tier>1){
+          // Fine shutters and distinct staggered ceramic inlays retain the
+          // warm settlement palette at a closer street-level viewing angle.
+          for(let u=u0+.13;u<u1-.05;u+=.16)wall(turn,u-.027,u+.027,1.22,1.83,face+.06,0x9e8260);
+          for(const y of [.68,.94,2.09])for(let u=-.82;u<.7;u+=.46)
+            wall(turn,u,u+.31,y,y+.052,face+.032,((i+Math.round(u*10))%3)?0xa57452:0xd1a67d);
+        }
+      }
+    }
+    // Door lintel and inset fittings; front steps stay at the same location.
+    p.box(-.86,.86,2.19,2.29,face+.145,face+.24,0x806249,{bevel:.025});
+    for(const x of [-.62,.62])p.box(x-.038,x+.038,.34,2.17,face+.16,face+.22,0xb78b5b,{bevel:.018});
+    p.box(.29,.39,.91,1.12,face+.15,face+.21,0x9f7850,{bevel:.022});
+    for(const x of [-.95,.95])p.box(x-.045,x+.045,2.1,2.14,face+.22,face+1.11,0xb4a283);
+    if(tier>1){
+      // Roof ribs follow precisely the original sloping facets and the woven
+      // canopy has its own visible, alternating stitched bands.
+      for(let i=0;i<8;i++){
+        const j=(i+1)%8,k=.075;
+        const mix=(r,t,y)=>[r[i][0]*(1-t)+r[j][0]*t,y,r[i][1]*(1-t)+r[j][1]*t];
+        for(const t of [.16,.5,.84]){
+          p.quad(mix(a,t-k,2.765),mix(a,t+k,2.765),mix(b,t+k,3.575),mix(b,t-k,3.575),0x8f5f3f,{both:true});
+          p.quad(mix(b,t-k,3.575),mix(b,t+k,3.575),mix(c,t+k,3.875),mix(c,t-k,3.875),0xc3a27b,{both:true});
+        }
+      }
+      for(let i=0;i<9;i++){
+        const x=-1.08+i*.245,col=i%2?0x476e68:0x9e9169;
+        p.quad([x,2.135,face+1.12],[x+.105,2.135,face+1.12],[x+.105,2.51,face+.02],[x,2.51,face+.02],col,{both:true});
+      }
+      for(const x of [-.5,.5])for(let y=.58;y<1.45;y+=.22)
+        p.box(x-.024,x+.024,y,y+.035,face+.21,face+.23,0xd9bc84,{bevel:.008});
+    }
+  }
+}
+asset('buildings/kharuun-hab','Kharuun settlement dwelling',p=>kharuunHab(p));
+for(const [tier,label] of [[1,'medium'],[2,'high']])asset('buildings/kharuun-hab-'+label,'Kharuun settlement dwelling',p=>kharuunHab(p,tier));
 
 // A dew condenser and tank on a braced stand: water is the politics here.
 asset('props/kharuun-condenser','Kharuun water condenser',p=>{
@@ -216,5 +268,6 @@ asset('environments/kharuun-scrub','Kharuun scrub cluster',p=>{
 });
 
 for(const [path,w] of Object.entries(built)){
+  if(process.argv.includes('--quality-variants') !== /kharuun-hab-(medium|high)$/.test(path))continue;
   const url=new URL(path+'.glb',root);mkdirSync(new URL('./',url),{recursive:true});writeFileSync(url,w.encode());
 }
