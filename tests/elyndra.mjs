@@ -411,6 +411,41 @@ assert.equal(G.flags.elyndra.archipelagoSurvey.count,4);assert.equal(G.credits,f
 apply('Record the lagoon depth');assert.ok(!unlocked(LAGOON_PLATFORM.id));
 apply('Record the lagoon depth','Enter the tidal depth observation');assert.equal(G.flags.elyndra.archipelagoSurvey.platform,true);assert.ok(unlocked(LAGOON_PLATFORM.id));
 assert.ok(fieldDisk.read(1).rpgx.journal.codex.includes(LAGOON_PLATFORM.id),'lagoon entry persists with observation');
+// The real offshore platform may satisfy the existing daily Crownwater
+// survey, never create another daily reward account.
+{
+ const {rpgLoad:loadRpg}=await import('../js/rpg.js');
+ const initialFlags=G.flags,initialRpg=rpgSave(),initialJournal=journalSave(),initialCr=G.credits,oldSave=G.api.save,clock=Date.now;
+ const oldZone=G.zone,initialXP=G.rpg.xp,service=G.flags.elyndra.service,day=Math.max(Math.floor(clock()/864e5),G.flags.elyndra.latestDay??0)+1;
+ G.flags=structuredClone(initialFlags);
+ const storage=new Map(),ls={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},disk=createSaves({ls,ships:VEH});let slot=1;
+ const snap=()=>stow({v:2,story:1,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave(),journal:journalSave()}});
+ const reload=n=>{const s=unstow(createSaves({ls,ships:VEH}).read(n),CAP,e=>def(e?.id)?.kind!=='quest');slot=n;G.flags=s.flags;G.credits=s.credits;loadRpg(s.rpgx.rpg);journalLoad(s.rpgx.journal);return s;};
+ const state=()=>JSON.stringify({credits:G.credits,flags:G.flags,rpg:rpgSave(),journal:journalSave()});
+ const handle='Record the lagoon depth',method="Record today's lagoon survey method",consent="Record today's observation consent";
+ G.api.save=()=>{saved++;assert.ok(disk.write(slot,snap()));};
+ try{
+  Date.now=()=>day*864e5+86399900;
+  G.flags.elyndra.archipelagoSurvey.platform=false;apply(handle);assert.ok(!options.some(o=>o.t===method||o.t===consent),'initial discovery must precede recurring survey');
+  G.flags.elyndra.archipelagoSurvey.platform=true;
+  apply(handle);const stale=options.find(o=>o.t===method);assert.ok(stale,'earned physical lagoon platform offers daily regional survey');
+  const previous=state(),writes=saved;Date.now=()=>(day+1)*864e5+100;stale.f();assert.equal(state(),previous);assert.equal(saved,writes,'old date cannot consume another day');
+  apply(handle);const oldSlot=options.find(o=>o.t===method);assert.ok(oldSlot);assert.ok(disk.write(1,snap()));assert.ok(disk.write(2,snap()));reload(2);
+  const other=state();oldSlot.f();assert.equal(state(),other);assert.equal(saved,writes,'old slot cannot award');
+  apply(handle);const departed=options.find(o=>o.t===consent);assert.ok(departed);G.zone='space';departed.f();G.zone=ELYNDRA;assert.equal(state(),other);assert.equal(saved,writes);
+  apply(handle,method);assert.equal(G.credits,initialCr+65);assert.equal(G.rpg.xp,initialXP+20);assert.equal(G.flags.elyndra.service,service+1);
+  assert.ok(G.flags.elyndra.dailyMask&1);assert.equal(G.flags.elyndra.latestDay,day+1);assert.equal(saved,writes+1);
+  apply(REGIONS[0].task);assert.ok(!options.some(o=>/Record how the tide reading/.test(o.t)),'platform survey consumes original academy slot');
+  const completed=reload(2);assert.equal(completed.credits,initialCr+65);assert.equal(completed.flags.elyndra.latestDay,day+1);
+  apply(handle);assert.ok(!options.some(o=>o.t===method||o.t===consent),'Continue does not reopen same-day reward');
+  Date.now=()=>(day+2)*864e5+100;apply(REGIONS[0].task,'Record how the tide reading was collected');assert.equal(G.credits,initialCr+130);assert.equal(G.rpg.xp,initialXP+40);
+  assert.equal(G.flags.elyndra.service,service+2);
+  apply(handle);assert.ok(!options.some(o=>o.t===method||o.t===consent),'original academy survey consumes platform slot');
+  Date.now=()=>day*864e5+100;apply(handle);assert.ok(!options.some(o=>o.t===method||o.t===consent),'clock rollback does not reopen a reward');
+  assert.equal(reload(1).credits,initialCr);assert.equal(reload(2).credits,initialCr+130);
+ }finally{Date.now=clock;G.api.save=oldSave;G.flags=initialFlags;G.credits=initialCr;loadRpg(initialRpg);journalLoad(initialJournal);G.zone=oldZone;}
+ console.log('Lagoon daily survey: native earned platform and academy share the exact one-per-day slot, stale date/slot and departure refusal, legitimate daily payment and Format-2 persistence');
+}
 // Authentic legacy shape: physical observations and all one-time effects
 // already saved, but two registered journal entries missing. Revisiting the
 // corresponding real contacts must restore only those entries once.
