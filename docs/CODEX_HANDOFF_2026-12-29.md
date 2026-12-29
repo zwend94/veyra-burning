@@ -38,3 +38,12 @@ Closed as superseded, branches kept: #361, #370, #362.
 - Repo needs `git fetch --unshallow` for merge-base work.
 - PR merges: use REST (`gh api -X PUT .../merge`); draft to ready via `.../ccr/ready_for_review`.
 - A stacked or pre-squash branch (like #362) is best integrated by applying `git diff <merged-base> <head>` onto main with `git apply --3way`.
+
+## Graphics tiers: Low 0, Medium 1, High 2, Ultra 3
+- Profiles (`js/render-profile.js`, merged via #373): pixel ratio 1 / 1.25 / 1.75 / 2; sun shadow map 1024 / 1024 / 2048 / 3072; shader tier equals the preset. `G.quality` is clamped by `graphicsLevel` (0-3, default 2).
+- Verified locally (software-rendered): `tests/quality.cjs` exercised all four tiers including Ultra (quality 3 brightness and release of the old bloom and output targets, no shader or page errors); `graphics-diagnostics.mjs` passes.
+- **Not verified for Ultra:** `tests/budget.cjs` only measures phone at Low (0) and desktop at High (2); no draw, triangle, geometry or heap ceiling has been measured at Ultra, and no hardware run exists. Adaptive resolution only lowers the shader tier at runtime. Ultra's heap and shadow-map (3072) cost on a phone is unmeasured.
+- Next: add an Ultra row to the budget measurement (measure first; do not invent a ceiling), then hardware.
+
+## Commit status
+Everything produced in this workspace is committed and pushed (PR #377 holds this note). No uncommitted files remained when this section was written.
