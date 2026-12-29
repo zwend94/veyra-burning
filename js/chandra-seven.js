@@ -113,16 +113,22 @@ export function createSevenbridge(root) {
   }
   // ---------------------------------------------------------------- Dead letters
   function letterOpts(k) {
-    const s = state(), i = LETTERS.indexOf(k); if (!s.post || i < 0 || s.letters >> i & 1) return [];
-    return [{ t: 'Offer an undelivered letter', f: here(k, () => talk('The letter satchel', 'Dead letters', 'Which one is theirs?', LETTER.map(([t], n) => ({ t, n })).filter(q => !(state().letters >> q.n & 1)).map(q => ({ t: q.t, f: here(k, () => {
-      const next = deliver(state(), k, q.n); if (!next) return talk(WHO[k], 'Dead letters', 'They read the first line, shake their head and hand it back with some care. "That is somebody else\u2019s. I hope you find them."');
-      const last = next.letters === 15; if (!grant({ credits: 120 }, 'chandra-dead-letter-' + q.n).ok) return; put(next); addXp(45, 'A letter delivered'); nudge('chandra-' + k, 12, 'letter'); note('Delivered a letter that had no address, to ' + WHO[k] + '.');
-      talk(WHO[k], 'Dead letters', RECEIVED[k]); ui.toast(last ? 'All four delivered. Tell Anselm at the letter office' : `Delivered \u00b7 ${4 - bits(next.letters)} still in the satchel`, 'good');
-    }) })))) }];
+    const s = state(), i = LETTERS.indexOf(k), flags = G.flags; if (!s.post || i < 0 || s.letters >> i & 1) return [];
+    return [{ t: 'Offer an undelivered letter', f: here(k, () => {
+      if (flags !== G.flags || !state().post || state().letters >> i & 1) return;
+      talk('The letter satchel', 'Dead letters', 'Which one is theirs?', LETTER.map(([t], n) => ({ t, n })).filter(q => !(state().letters >> q.n & 1)).map(q => ({ t: q.t, f: here(k, () => {
+        if (flags !== G.flags || !state().post || state().letters >> i & 1) return;
+        const next = deliver(state(), k, q.n); if (!next) return talk(WHO[k], 'Dead letters', 'They read the first line, shake their head and hand it back with some care. "That is somebody else\u2019s. I hope you find them."');
+        const last = next.letters === 15; if (!grant({ credits: 120 }, 'chandra-dead-letter-' + q.n).ok) return;
+        // Persist the validated delivery and its earned personal consequences together.
+        G.flags.sevenbridge = next; addXp(45, 'A letter delivered'); nudge('chandra-' + k, 12, 'letter'); note('Delivered a letter that had no address, to ' + WHO[k] + '.'); G.api.save();
+        talk(WHO[k], 'Dead letters', RECEIVED[k]); ui.toast(last ? 'All four delivered. Tell Anselm at the letter office' : `Delivered \u00b7 ${4 - bits(next.letters)} still in the satchel`, 'good');
+      }) })));
+    }) }];
   }
   function anselm() {
-    const s = state(), who = 'Anselm Tidewell', role = sub('Dead letter clerk', 'anselm');
-    if (!s.post) return talk(who, role, 'Nine thousand and some. No address, no sender, or an address that has since been turned into a canal. I am not allowed to open them. I am allowed to notice when they have come open. Four have. I cannot leave the counter, and I know in my heart that all four live here.', [{ t: 'Take the four letters', f: here('anselm', () => { if (put({ ...state(), post: true })) { nudge('chandra-anselm', 6, 'post'); ui.banner('Dead Letters', 'Read them, and work out whose they are'); satchel(); } }) }]);
+    const s = state(), flags = G.flags, who = 'Anselm Tidewell', role = sub('Dead letter clerk', 'anselm');
+    if (!s.post) return talk(who, role, 'Nine thousand and some. No address, no sender, or an address that has since been turned into a canal. I am not allowed to open them. I am allowed to notice when they have come open. Four have. I cannot leave the counter, and I know in my heart that all four live here.', [{ t: 'Take the four letters', f: here('anselm', () => { if (flags !== G.flags || state().post) return; G.flags.sevenbridge = { ...state(), post: true }; nudge('chandra-anselm', 6, 'post'); G.api.save(); ui.banner('Dead Letters', 'Read them, and work out whose they are'); satchel(); }) }]);
     if (s.letters === 15) { if (grant({ credits: 520, items: [['compass_pie', 2]] }, 'chandra-dead-letters').ok) { addXp(150, 'Dead Letters'); bump('jobs'); nudge('chandra-anselm', 20, 'done'); note('Four dead letters in Sevenbridge were not dead after all.'); G.api.save(); ui.banner('Dead Letters', '+520 credits', 'mission-completed'); } return talk(who, role, 'Four! I have moved the sign. It said "Dead Letter Office". Now it says "Letter Office", and there is a gap in front where people can use their imagination.'); }
     talk(who, 'Dead letters', `${4 - bits(s.letters)} to go. Think about who would keep a thing like that to themselves.`, [{ t: 'Read the letters again', f: satchel }]);
   }
