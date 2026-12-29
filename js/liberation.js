@@ -114,6 +114,12 @@ function dress(p) {
   const free = +taken(p.town, p.kind); if (p.shown === free && p.g) return;
   p.g?.removeFromParent(); p.g = model(p.kind, free); p.g.position.copy(p.pos); p.g.rotation.y = p.yaw; roots.city.add(p.g); p.shown = free;
 }
+// The Dominion takes one post back (js/territory.js). It stands again, and its guards muster on the next visit
+export function losePost(town, k) {
+  if (!taken(town, k)) return false; flags()[town] &= ~(1 << k);
+  const p = posts.find(q => q.town === town && q.kind === k); if (p) { if (p.guards) removeEnts(p.guards.filter(e => e.alive)); p.guards = null; if (p.g) dress(p); }
+  tick = 0; return true;
+}
 export function takePost(town, k) { if (taken(town, k)) return; const p = posts.find(q => q.town === town && q.kind === k); if (p) take(p); else { const f = flags(); f[town] = (f[town] | 0) | 1 << k; } }
 // what a free district changes for trade: its market's goods come cheaper for good, and shelves held back appear
 function reopen(p) {
@@ -125,6 +131,13 @@ function reopen(p) {
 }
 function take(p) {
   const K = KIND[p.kind], f = flags(); f[p.town] = (f[p.town] | 0) | 1 << p.kind; p.guards = null; dress(p);
+  // taking back a post that fell pays nothing and counts nothing: the district was paid for once
+  const lost = G.flags.turf?.lost;
+  if (lost && lost[p.town] === p.kind) {
+    delete lost[p.town]; audio.sfx('win'); ui.toast(`${K.done}. ${p.pl.name} is whole again`, 'good'); note(`${p.pl.name}: ${K.name.toLowerCase()} taken back`);
+    if (isFree(p.town)) { ui.banner(`${p.pl.name} is free again`, 'The amber flag goes back up'); G.api.clearHeat(); }
+    G.api.save(); return;
+  }
   G.credits += 150; bump('posts'); bump('earned', 150); R.addXp(60, 'post'); audio.sfx('win'); ui.toast(`${K.done}  +150 cr`, 'good'); note(`${p.pl.name}: ${K.name.toLowerCase()} taken`);
   if (isFree(p.town)) {
     const n = freeCount(); G.credits += 800; bump('freed'); bump('earned', 800); R.addXp(250, 'liberation'); G.api.clearHeat();

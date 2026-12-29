@@ -1,5 +1,7 @@
 # The Convergence: implemented campaign and shared contract
 
+The 2026-12-29 owner galactic expansion directive authorizes the [dormant campaign conversion assessment](GALACTIC_EXPANSIONS.md). Current in-game routing, conditions, outcomes and saved state continue to follow this implemented contract until a separately approved activation.
+
 Owner directive 2026-12-28 (UTC): implementation is approved, and The Convergence is the **first major campaign** after the prologue and the essential tutorial. It is offered first and locks nothing. This supersedes the "design only / after the five local campaigns" gate in [Galactic campaigns](GALACTIC_CAMPAIGNS.md#campaign-6--the-convergence-design-only); that section's politics, clauses, five resolutions and revelation limits remain the design source.
 
 Merged to main in PR #254 (`5943ffb`) from branch `feature/convergence-narrative`. It contains the persistence work of PR #253 (checkpoint `1426946`), whose separate contract note is folded into this page. One worker now owns both workstreams. Status and evidence: [bottom of this page](#status-and-evidence).
@@ -11,7 +13,7 @@ Save data stores these. Never rename or reorder them; add new ones at the end.
 | Job kind | Act | Title | Opens when |
 |---|---|---|---|
 | `cv_arrivals` | I | The Ship That Arrived | tutorial done: `G.story >= 1` |
-| `cv_kharuun` | II | Water, Signed For | `cv_arrivals` done |
+| `cv_kharuun` | II | Water, Signed For | `cv_arrivals` done; Warden Roun uses the shared open Ashwater standing point |
 | `cv_elyndra` | II | The Kept Observation | `cv_kharuun` done, any order with the next two |
 | `cv_chandra` | II | A Head Count | `cv_kharuun` done |
 | `cv_habes` | II | The Courtesy of the House | `cv_kharuun` done |

@@ -1,0 +1,14 @@
+THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+actual compact route walked [ -1145, 30, -1225 ] [ -1095, 60, -1335 ] 41.900000000000006 s
+actual compact route walked [ -1095, 60, -1335 ] [ -1145, 30, -1225 ] 41.900000000000006 s
+actual runabout [ -1145, 30, -1225 ] [ -1095, 60, -1335 ] 26.200000000000003 s
+actual runabout [ -1095, 60, -1335 ] [ -1145, 30, -1225 ] 26.200000000000003 s
+Frontage walked and released {
+  blocks: 22,
+  boxes: 22,
+  meshes: 0,
+  triangles: 0,
+  assets: [],
+  pending: false
+}
+Compact pair: real translated authored geometry, named spots, pads, colliders and ordinary movement; metres 334 grade 0.125

@@ -16,7 +16,8 @@ const { FRONTIER }=await import('../js/khfrontier-data.js');
 const {GREEN}=await import('../js/khgreen-data.js');
 const { REACH_SITES, REACH_TRAIL } = await import('../js/khreach-data.js');
 const { ROVER_HOME } = await import('../js/khrover.js');
-const { THREE } = await import('../js/core.js');
+const { THREE, G, V3 } = await import('../js/core.js');
+const { moveBody, setFloor, addProvider } = await import('../js/world.js');
 
 const root = new URL('../', import.meta.url);
 const read = async url => {
@@ -28,7 +29,7 @@ const manifest = await library.listing();
 
 const {buildFrontier}=await import('../js/khfrontier-geometry.js');
 const built = [...buildScene().boxes, ...buildReach().boxes, ...buildFrontier().boxes];
-const prompts = [[12.2, -1.6, 3.3], [19, -24.4, 3.3], [4, 19.3, 3.3], [22, -24, 3.3], [SITES.spawn.x, SITES.spawn.z, 4],
+const prompts = [[SITES.warden.x, SITES.warden.z, 3.3], [19, -24.4, 3.3], [4, 19.3, 3.3], [22, -24, 3.3], [SITES.spawn.x, SITES.spawn.z, 4],
   [ROVER_HOME.pos[0], ROVER_HOME.pos[2], 4], [SITES.pad.x, SITES.pad.z, 11], ...Object.values(REACH_SITES).map(q => [q.x, q.z, 3.5]),...FRONTIER.flatMap(r=>[[r.pad.x,r.pad.z,11],[r.spawn.x,r.spawn.z,3.5],[r.contact.x,r.contact.z,3.5],[r.receipt.x,r.receipt.z,3.5],[r.market.x,r.market.z,3.5]]),...GREEN.flatMap(r=>['pad','spawn','contact','record','market','home','secret'].map(k=>[r[k].x,r[k].z,k==='pad'?11:3.5]))];
 const overlap = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.z0 < b.z1 && a.z1 > b.z0;
 const taken = [];
@@ -48,6 +49,36 @@ for (const row of KHARUUN_PLACES) {
     taken.push(box);
   }
 }
+// Warden Roun's interaction is a real shared native/Convergence destination.
+// The old marker lay beyond a waist-high cistern from both the landing spawn
+// and the family camp. Verify unassisted walk routes using authored collision,
+// conservative registered model footprints, native terrain and unchanged body size.
+{
+  const prior = G.zone; G.zone = 'kharuun';
+  const dropFloor = setFloor('kharuun',height);
+  const dropProvider = addProvider('kharuun',(x,z,r,out)=>{
+    for(const b of [...built,...taken])if(b.x1>x-r&&b.x0<x+r&&b.z1>z-r&&b.z0<z+r)out.push(b);
+  });
+  const walk = (from, at) => {
+    const p = V3(from[0],height(...from),from[1]), body={p,v:V3(),w:.5,h:1.8,ground:true};
+    const target=V3(at.x,height(at.x,at.z),at.z);
+    for(let i=0;i<1200&&p.distanceTo(target)>1;i++){
+      const d=target.clone().sub(p).setY(0);
+      body.v.copy(d.normalize().multiplyScalar(3.5));
+      body.v.y=-.2;moveBody(body,1/30);
+    }
+    return {distance:p.distanceTo(target),y:p.y};
+  };
+  try {
+    const old={x:SITES.well.x+4.2,z:SITES.well.z-1.6};
+    assert.ok(walk([-28,9],old).distance>3.6,'old east-side approach reproduces the cistern obstruction without jumping');
+    for(const from of [[-28,9],[-20,14],[34,0]]){
+      const route=walk(from,SITES.warden);
+      assert.ok(route.distance<=1&&Math.abs(route.y-height(SITES.warden.x,SITES.warden.z))<.1,'ground route to Warden from '+from+': '+JSON.stringify(route));
+    }
+  } finally {dropProvider();dropFloor();G.zone=prior;}
+}
+
 // The trail into the Reach passes through the frame.
 const arch = REACH_PLACES[0], legs = placedBoxes(arch.boxes, [arch.at[0], 0, arch.at[1]], arch.turn);
 for (let i = 1; i < REACH_TRAIL.length; i++) for (let t = 0; t <= 1; t += .02) {

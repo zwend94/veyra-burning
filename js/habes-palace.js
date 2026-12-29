@@ -21,14 +21,14 @@ export function buildGlassmere(H,height){
    // (x 55..89, z -58..-10) have their ground to themselves.
    block(s*65,0,-82,22,1,40,HC.shade);block(s*65,1,-82,20,14,36,HC.ivory);box(s*65,15.4,-82,22,.8,38,HC.brass,false);
    K.taper(s*65,17.6,-82,21,3.6,37,.5,.7,HC.roof,o);
-   for(let z=-98;z<=-68;z+=6){column(s*54.2,1,z,10,.45);K.box(s*55.05,6,z+3,.1,5,1.6,HC.lamp,{glow:1.1});}
+   for(let z=-98;z<=-68;z+=6){column(s*54.2,1,z,10,.45);K.box(s*54.95,6,z+3,.1,5,1.6,HC.lamp,{glow:1.1});}
  }
  // Audience dome lantern, ribs and spire above the existing drum and dome.
  for(let i=0;i<12;i++){const a=i*Math.PI/6;K.box(Math.cos(a)*6.4,23,-57+Math.sin(a)*6.4,.35,4.8,.35,HC.brass,{ry:-a,rx:Math.sin(a)*.55,rz:-Math.cos(a)*.55,flat:true});}
  K.cyl(0,27.2,-57,1.9,2.3,3.2,HC.ivory,{seg:12,flat:true});K.cyl(0,27.2,-57,2,2,1.4,HC.jadeLamp,{seg:12,glow:1.5});
  K.cyl(0,31,-57,.08,1.2,4.4,HC.brass,{seg:8,flat:true});
  // Front: attic, pediment and pilasters above the open doorway.
- box(0,11,-42.7,56,4,1.3,HC.ivory,false);box(0,13.2,-42.5,58,.5,1.7,HC.brass,false);
+ box(0,11,-42.7,56,4,1.3,HC.ivory,false);box(0,13.2,-42.5,58,.5,1.74,HC.brass,false);
  K.taper(0,15.6,-42.6,42,4.6,1.4,.02,1,HC.ivory,o);K.box(0,15.2,-41.9,8,2.2,.1,HC.jade,o);
  for(const s of [-1,1])for(const x of [12.6,17,21.4,25.8])K.box(s*x,4.6,-42.35,.9,8.6,.35,HC.stone,o);
  // Audience hall interior: coffered jade ceiling, chandeliers, pilasters,
@@ -42,7 +42,7 @@ export function buildGlassmere(H,height){
  block(0,.4,-65.6,2,1,1.5,HC.brass);box(0,3.4,-66.4,2.4,5,.45,HC.ivory);box(0,6.1,-66.4,3.2,.5,.6,HC.brass,false);
  K.sph(0,6.9,-66.4,1.4,1.2,.5,HC.jadeLamp,{glow:1.5});
  for(const s of [-1,1])for(let z=-60;z<=-48;z+=4){box(s*19,.42,z,4.2,.84,.8,HC.jadeDeep);box(s*19,.95,z-.38,4.2,.8,.12,HC.jadeDeep);}
- K.box(0,.03,-52,3.4,.04,17,HC.jade,o);for(const s of [-1,1])K.box(s*1.85,.035,-52,.18,.05,17,HC.brass,o);
+ K.box(0,.045,-52,3.4,.05,17,HC.jade,o);for(const s of [-1,1])K.box(s*1.85,.05,-52,.18,.06,17,HC.brass,o);
  // Ceremonial avenue: lanterns, statues of charter founders, cypress rows,
  // flower beds and the two forecourt fountains.
  for(let z=34;z<=82;z+=8)for(const s of [-1,1])lamp(s*18.6,0,z);

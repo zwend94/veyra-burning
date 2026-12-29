@@ -84,7 +84,24 @@ require('./lib.cjs').run(async p => {
     const engaged = await pilot.walk(() => H.pl.spots.den, () => /^\d+ left$/.test(job()?.sub || ''), 60);
     const won = engaged && await H.fight(); H.run(.5);
     const cleared = job()?.text === 'Take the pump head from behind the shack';
-    const lift = cleared && await H.use(H.pl.spots.pump, /pump head/i);
+    // After the yard is cleared, use the actual collision-checked pedestrian
+    // route from the current player position to the pump. The native route
+    // diagnostic reproduces the prior logged position, without altering job
+    // state, encounter health, timing limits or the original interaction.
+    const lift = cleared && await (async()=>{
+      const {G,P}=VB,{V3}=await import('/js/core.js'),{lineClear}=await import('/js/world.js');
+      const {liveWalkRoute,walkTurn}=await import('/tests/ordinary-route-driver.js');
+      const at=H.pl.spots.pump,pts=liveWalkRoute(H.pl.nodes,H.pl.links,P.body.p,at,V3,lineClear);
+      const ready=()=>/pump head/i.test(H.prompt())&&Math.hypot(P.pos.x-at.x,P.pos.z-at.z)<4;
+      if(!pts&&!ready())return false;
+      let i=0,n=0;try{
+       while(!ready()&&i<(pts?.length||0)&&n<1800&&P.alive&&G.mode==='foot'&&!G.frozen&&!VB.ui.isOpen()){
+        const [x,y,z]=pts[i];if(Math.hypot(x-P.body.p.x,z-P.body.p.z)<.8){i++;continue;}
+        B.look(walkTurn(P,G,x,z),0);B.key('KeyW',true);VB.step(.05);n++;if(n%30===0)await new Promise(r=>setTimeout(r));
+       }
+      }finally{B.key('KeyW',false);B.key('ShiftLeft',false);}
+      if(!ready()||!P.alive)return false;B.tap('KeyE');H.run(.1);await new Promise(r=>setTimeout(r,700));H.run(.3);return true;
+    })();
     const carrying = job()?.text === 'Carry it back to Corm';
     const back = carrying && await H.use(H.npc('corm'), /pump head/i); await H.talkOut(); H.run(2);
     return { got, engaged, won, cleared, lift, carrying, back, left: VB.missions.jobTitle() || null, failure:window.__footingUseFailure };

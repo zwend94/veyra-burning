@@ -3,7 +3,8 @@
 // the additional manual acceptance in docs/CHANDRA.md.
 const assert=require('node:assert/strict'),{open}=require('./lib.cjs');
 (async()=>{
-  const [browser,page]=await open({w:640,h:400,touch:process.argv[2]==='phone',init:[()=>localStorage.setItem('veyra-burning-set',JSON.stringify({quality:0}))]});
+  const phone=process.argv[2]==='phone';
+  const [browser,page]=await open({w:640,h:400,touch:phone,tap:phone,init:[()=>localStorage.setItem('veyra-burning-set',JSON.stringify({quality:0}))]});
   try{
     await page.startHalden();
     const result=await page.evaluate(async()=>{
@@ -33,5 +34,6 @@ const assert=require('node:assert/strict'),{open}=require('./lib.cjs');
     await page.shot('chandra-parallax-'+(process.argv[2]||'desktop'));
     await page.evaluate(()=>{VB.spawnAt('chandra-votive','chandra');VB.step(1/60);});await page.shot('chandra-votive-'+(process.argv[2]||'desktop'));
     console.log('ok    Chandra chart skip, descent, registered recoveries and zone cleanup');
+    await require('./chandra-reflection-fixture.cjs')(page,phone);
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

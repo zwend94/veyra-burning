@@ -102,3 +102,35 @@ Actual phone comparison in the first hosted northern checkpoint [52233090291](ht
 The second actual two-device run [52233960645](https://github.com/zwend94/veyra-burning/actions/runs/52233960645) passed ordinary traversal and fixed renders. Its revised stone/woodland shader improved visible terrain character, but visual inspection showed a remaining geometric ribbon that had not actually been removed. The following source removes it and adds an independent raycast over the entire free trail surface (not only the terrain mesh). The final route mask also includes a dedicated landing spur. Watershed Hamlet is now a fourth registered, scoped recovery region with a level landing clearing, a parking/disembark approach routed around the existing physical shelters, a real merchant registration at the native place, and a native original Listener-cell reflection circle. The circle's precise standing-stone collision is lease-scoped so a refused asset never creates invisible obstacles. Old three recoveries and all original campaign places remain unchanged. Deterministic acceptance verifies actual indexed terrain and trail, physical nine-sample landing clearance, connected pad walk, four native field leases, existing choices and format-2 save state, orbiter registrations, all twenty routes and module integrity. Updated resource count: 64,121/9; this remains the existing ceiling, not physical-device FPS acceptance. Natural input flight/landing and final visual inspection are separate hosted requirements. This is a substantial northern geographic circuit and functional local destination, not yet complete Habes-grade planetary art parity.
 
 Final pre-reconciliation [52234914786](https://github.com/zwend94/veyra-burning/actions/runs/52234914786) phone full circuit, strict limits, format-2 and matched screenshots passed (103 max calls, 102k triangles, 256.5 MB). Actual raycast correction removed the ribbon geometry from the frame with no clipping. Desktop ordinary Votive-to-Watershed flight and landing passed; the phone landing test stopped before flight at its failed automated approach to the old Votive ship, not at the new pad. Its corrected fixture uses actual CDP joystick direction from the player camera for ground walking and touch flight controls without coordinate injection. A small material-only adjustment strengthens warm mineral trail contrast noted in the actual final screenshot. Final phone flight and stronger trail render remain pending on the exact reconciled source.
+
+### Watershed Reflection Circuit — physical environmental activity
+
+Mira Solen's existing visitor agreement opens a contemporary caretaker circuit at the real Watershed Reflection Circle. The west double-line, northern triangle and eastern ring inlays are readable by shape and direction, with ordinary nearby interaction labels. Walk to each physical mark in the stated order; a mistake clears only the current local sequence and can be retried safely. The three marks are separated and outside leased standing-stone colliders. The native flags.chandra.northern.reflection optional validated record persists partial progress, retries and one completed result, preserving the earlier field observations and visitor policy. Completion unlocks an original local Codex entry, relationship memory and one bounded existing field reward; Mira acknowledges the completed activity on revisit. Completed Convergence count/voices choices contextualize the invitation, but neither it nor the local campaign is a prerequisite. No new Hush power, explanation, origin or campaign lock. A circle map waypoint and optional marker use existing UI; primary local objectives retain precedence.
+
+Three thin native shapes share the existing static batch, no extra collider, asset, texture or draw. Focused node tests/chandra.mjs passes physical movement around the actually leased circle, order/reset, partial save, completion, earlier state and existing registration/disposal gates. Native surface counts 64,225 triangles and unchanged nine draws. Existing already-registered chandra-travel/chandra-touch browser regression includes the new local circuit after original travel/handle disposal tests; fixture initializes at the actual hamlet recovery, then desktop ordinary movement or real touch joystick and interaction input. Hosted results pending. Zenith native/environmental exception (actual geographically authored circle); shared input, interaction, reward, journal, save and contact systems preserved.
+
+## Sevenbridge and Kite Harbour (PR #289, draft)
+
+**What it adds.** The Common Avenue leaves Votive southward to a canal city in a ring of hills: 1.19 km² of new dry land beyond the old 900 m circle. It is meant as the opposite of the violet campus to its north: warm tile, lamplight and teal water.
+
+| Module | Holds |
+|---|---|
+| `js/chandra-seven-data.js` | Pure data and rules: land, canals, bridges, limits, spots, votes, letters, saves. No three.js. |
+| `js/chandra-seven-look.js` | Materials. Window bays, tile, slabs, roofs and lawns are drawn in one shader, keyed per part by a `surf` attribute on a 3.6 m bay grid. |
+| `js/chandra-seven-scene.js` | Ground, streets, four banks, wood and pits. Mounts one stage per update on approach, at once within 560 m, and is released beyond 1,120 m. |
+| `js/chandra-seven.js` | People, stories, shops, tram and markers. State is `G.flags.sevenbridge`, cleaned on read. |
+| `js/chandra-kite-harbour.js` | The third dock, its survey and the regatta. State is `G.flags.chandraKite`. |
+
+**Ground.** `height()` keeps every older value north of z = 600. From there the avenue eases onto the city's own land, and past z = 875 the older coarse mesh sinks out of the way of the finer one. Walkers and the Civic Carriage stay inside the old circle or the city's ellipse. Anyone who falls in a canal is put back on the nearest quay.
+
+**Stories.**
+- *The Borrowed Chair.* Eight councillors vote in pairs. Each pair can be promised one of two things. The purse covers two paid promises, and one promise to the boats loses the theatre, and the reverse. Any of the three motions can carry; one combination wins all nine votes. The result changes prices, the kiln fires and what people say.
+- *Dead Letters.* Four letters without addresses, matched to their readers by what they say.
+- *Three Times at Dusk.* A local mystery with an ordinary human answer, and a choice about telling. It does not touch the Hush.
+- *The Seven Bridge Walk.* Cross all seven once each. It can only be done by starting on the station side or Kilnside; the tests prove it by exhaustion.
+- *The prompter's box.* One daily scene from six original plays.
+- *The Regatta.* Three courses against a kite that flies the course at the rival's pace.
+
+**Zenith coverage.** Reasoned native exception: everything here is civic life on Chandra, and nothing starts or ends at Zenith.
+
+**Canon.** All names, plays and verse are original. No one in the city knows anything about the Hush.

@@ -15,6 +15,8 @@ require('./lib.cjs').run(async p=>{
  await p.waitForSelector('.race-screen');await p.waitForTimeout(600);
  p.ok(await p.locator('.race-choices button').count()===5,'five selectable original twin-drive vehicles');
  p.ok(await p.evaluate(()=>{const c=document.querySelector('.race-screen');return +c.dataset.calls>1&&+c.dataset.triangles>100&&+c.dataset.calls<40&&+c.dataset.triangles<80000&&VB.G.frozen;}),'actual 3D racer and canyon rendered within bounded scene while world frozen');
+ const racerSpecs=await p.evaluate(async()=>Array.from((await import('./js/pod-race.js')).RACERS,({id,max,boost,tank,turn,accel})=>({id,max,boost,tank,turn,accel})));
+ for(const r of racerSpecs){const choice=p.locator('[data-k=racer-'+r.id+']');await(touch?choice.tap():choice.click());const details=await p.locator('.race-note').innerText();p.ok(details.includes('Top '+r.max+' m/s; boost '+r.boost+' m/s ('+r.tank+' s tank); turn '+r.turn+'; pickup '+r.accel),'selected racer '+r.id+' advertises its actual speed, boost tank and handling');}
  const pick=p.locator('[data-k=racer-reed]');await(touch?pick.tap():pick.click());
  p.ok(await pick.getAttribute('aria-pressed')==='true'&&/Agile/.test(await p.locator('.race-note').innerText()),'selection activates distinct Reedwind stats');
  await p.waitForFunction(()=>+document.querySelector('.race-screen').dataset.assets===3,null,{timeout:20000,polling:100});

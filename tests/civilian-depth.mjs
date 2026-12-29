@@ -197,3 +197,43 @@ for(const id of ['glass','canopy']){
  assert.ok(bytes<30000,'bounded native route array allocation');
  console.log('ok native lazy district, same-seed 120s overlap profile and route evidence',id,JSON.stringify({orig,living,people:native.people.length,scheduled:native.people.filter(a=>a.routine).length,bytes}));
 }
+
+// Deterministic real interaction candidate scoring at the actual one-frame
+// crowd movement boundary: the displayed resident and the newest nearest
+// candidate differ while both still qualify. The previous implementation
+// executed the fresh candidate, and consequently the wrong memory key.
+{
+ const {P,interaction,displayedInteraction}=await import('../js/player.js');
+ const prior={api:G.api,zone:G.zone,mode:G.mode,flags:G.flags,handles:G.handles,npcs:G.npcs,vehicles:G.vehicles,crowdPlace:G.crowdPlace,witness:G.witness,heat:G.heat,joined:G.joined};
+ const {carNear}=await import('../js/city.js');
+ const anchor=Array.from({length:25},(_,i)=>V3(-1784+(i%5-2)*10,240,-1760+(Math.floor(i/5)-2)*10)).find(q=>!carNear(V3(q.x,q.y+1.1,q.z),9));assert.ok(anchor,'unobstructed native Canopy public area for isolated recipient fixture');
+ const first={name:'Fixture Original',place:'canopy',x:anchor.x+.3,y:anchor.y,z:anchor.z-1,in:false,down:false,routine:{district:'canopy',role:'errands',label:'the central garden basin'}};
+ const second={name:'Fixture Passing',place:'canopy',x:anchor.x+.9,y:anchor.y,z:anchor.z-1.5,in:false,down:false,routine:{district:'canopy',role:'errands',label:'the Glasshouse'}};
+ const place={id:'canopy',zone:'city',people:[first,second]},spoken=[];
+ Object.assign(G,{zone:'city',mode:'foot',flags:{met:{['canopy/'+first.name]:1}},handles:[],npcs:{},vehicles:[],crowdPlace:()=>place,witness:null,heat:0,joined:false,api:{talkCrowd:q=>spoken.push({name:q.name,line:lineFor(q)})}});
+ P.pos.copy(anchor).add(V3(0,1.1,0));P.body.p.copy(anchor);P.camYaw=0;P.alive=true;
+ const shown=interaction();assert.equal(shown.t,'Talk to Fixture Original');assert.equal(shown.crowdRecipient,first);
+ first.x=anchor.x+.9;first.z=anchor.z-1.25;second.x=anchor.x+.2;second.z=anchor.z-.95; // normal in-range move between two frames
+ const fresh=interaction();assert.equal(fresh.t,'Talk to Fixture Passing');assert.equal(fresh.crowdRecipient,second);
+ fresh.f();assert.equal(spoken[0].name,second.name);assert.doesNotMatch(spoken[0].line,/remember/,'independent reproduction: fresh recipient loses displayed friend memory');
+ displayedInteraction(shown,fresh).f();assert.equal(spoken[1].name,first.name);assert.match(spoken[1].line,/remember/,'visible identity retains exact prior meaningful interaction');
+ // A vanished, recycled, expired witness or inaccessible citizen must never
+ // receive the stale press and must not silently turn it into another payment.
+ first.x=anchor.x+2.4;assert.equal(displayedInteraction(shown,interaction()),null);assert.equal(spoken.length,2);
+ const newest=interaction();assert.equal(displayedInteraction(newest,newest),newest,'next ordinary press uses newly displayed candidate');
+ first.x=anchor.x+.9;first.in=true;assert.equal(displayedInteraction(shown,fresh),null);first.in=false;
+ first.down=1;assert.equal(displayedInteraction(shown,fresh),null);first.down=false;
+ first.name='Fixture Recycled';assert.equal(displayedInteraction(shown,fresh),null);first.name='Fixture Original';
+ first.y=anchor.y+4;assert.equal(displayedInteraction(shown,fresh),null);first.y=anchor.y;
+ place.people.shift();assert.equal(displayedInteraction(shown,fresh),null);place.people.unshift(first);
+ G.witness={q:first};assert.match(interaction().t,/Stop Fixture Original/);const witness=interaction();G.witness=null;assert.equal(displayedInteraction(witness,fresh),null);
+ G.mode='drive';assert.equal(displayedInteraction(shown,fresh),null);G.mode='foot';G.zone='space';assert.equal(displayedInteraction(shown,fresh),null);G.zone='city';
+ G.crowdPlace=()=>({...place});assert.equal(displayedInteraction(shown,fresh),null);G.crowdPlace=()=>place;
+ P.alive=false;assert.equal(displayedInteraction(shown,fresh),null);P.alive=true;
+ assert.equal(displayedInteraction(null,fresh),fresh,'no prior displayed crowd keeps current behavior');
+ const native={t:'Board the transport',f:()=>{}};assert.equal(displayedInteraction(native,fresh),fresh,'noncrowd prior does not mask current selection');
+ G.npcs={contact:{name:'Native named contact',pos:V3(anchor.x,anchor.y,anchor.z-1),zone:'city'}};const named=interaction();assert.equal(named.t,'Talk to Native named contact');assert.equal(named.crowdRecipient,undefined,'named priority for displayed selection remains intact');
+ assert.equal(displayedInteraction(named,named),named);
+ Object.assign(G,prior);
+ console.log('ok native prompt/frame race reproduced with real scoring and memory greeting; displayed recipient preserved, stale identity cancelled for one press, native priority and other interactions unchanged');
+}

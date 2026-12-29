@@ -67,7 +67,7 @@ function builder(def) {
     // ducted lift fan slung under the deck
     lift(x, z, y, r, c, glow) { B.cyl(x, y, z, r, r * .86, 4.4, c, { seg: 14 }); B.cyl(x, y - 2.3, z, r * .78, r * .78, .3, glow, { glow: 2.2, seg: 14 }); B.cyl(x, y + 2.3, z, r * 1.05, r * 1.05, .5, 0x2c2c32, { seg: 14 }); B.b(x, z, 1.4, 1.4, y + 2.4, -.5, c); },
     done() {
-      const hull = K.build({ mat: mats.hull, split: 2.5, staticBuffers: true }); group.add(hull); group.userData.detail = hull.userData.detail; group.userData.far = [...(hull.userData.detail ? [hull.userData.detail] : []), ...signs];
+      const hull = K.build({ mat: mats.hull, split: 2.5, staticBuffers: true, pack: true }); group.add(hull); group.userData.detail = hull.userData.detail; group.userData.far = [...(hull.userData.detail ? [hull.userData.detail] : []), ...signs];
       group.traverse(m => { if (m.isMesh && m.material.map) m.castShadow = false; });
       const free = n => !boxes.some(b => b.x0 < n[0] + .7 && b.x1 > n[0] - .7 && b.z0 < n[2] + .7 && b.z1 > n[2] - .7 && b.y1 > n[1] + .3 && b.y0 < n[1] + 1.8) && !local.some(([x, z]) => Math.abs(n[0] - X - x) < 9.5 && Math.abs(n[2] - Z - z) < 9.5);
       return { id: def.id, name: def.name, blurb: def.blurb, zone: 'city', x: X, y: Y, z: Z, pos: V3(X, Y, Z), seed: 401 + ALOFT.indexOf(def) * 13, folk: def.folk, sky: true, group, boxes, pads, nodes: nodes.filter(free), npcs, spots, lamps, parked: [] };

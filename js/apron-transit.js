@@ -20,12 +20,24 @@ let vehicle=null,handle=null,markings=null;
 export const BAYS=[{home:APRON_HOME,counter:APRON_COUNTER},{home:{pos:[-1390,180.74,-996],yaw:0},counter:[-1376,180,-995]},...DRAIN_BAYS];
 const owned=()=>groundRecord(G.flags,owner.planet,owner.id)?.type===type;
 const near=(p,q=APRON_HOME.pos)=>Math.hypot(p.x-q[0],p.y-q[1],p.z-q[2])<400;
+// Compact districts can put several bay activation radii around one player.
+// Choose the nearest actual counter (including elevation), not the first bay
+// in the registry. This keeps only the locally relevant claim/recall prompt.
+export function selectApronBay(pos){
+  let best=null,distance=Infinity;
+  for(const bay of BAYS){
+    if(!near(pos,bay.home.pos))continue;
+    const [x,y,z]=bay.counter,d=Math.hypot(pos.x-x,pos.y-y,pos.z-z);
+    if(d<distance){distance=d;best=bay;}
+  }
+  return best;
+}
 const parkedAt=()=>migrateApronParking(groundRecord(G.flags,owner.planet,owner.id))?.park?.pos||APRON_HOME.pos;
 const clearHandle=()=>{handle?.remove();handle=null;};
 const from=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
 function spawn(home=APRON_HOME){if(!vehicle&&owned()){migrateApronParking(groundRecord(G.flags,owner.planet,owner.id));vehicle=makeOwnedGround(type,'city',owner,home);}}
 function updatePrompt(pos){
-  const bay=BAYS.find(b=>near(pos,b.home.pos));
+  const bay=selectApronBay(pos);
   if(!bay){clearHandle();return;}
   const home=bay.home,counter=bay.counter;
   const away=owned()&&from(vehicle?.parked?vehicle.pos.toArray():parkedAt(),home.pos)>5;

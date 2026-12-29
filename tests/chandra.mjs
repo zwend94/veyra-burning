@@ -26,7 +26,7 @@ registerOrbit({zone:'chandra-test-other'});assert.equal(orbitJump('chandra-test-
 assert.equal(descentTarget(ORBIT,p.center),p);
 assert.equal(planetTransit(ORBIT,p,'arrive').zone,ZONE);
 assert.equal(planetTransit(ZONE,p,'depart').zone,ORBIT);
-const places=p.regions(),pl=places[0];G.places.push(...places);assert.deepEqual(places.map(q=>q.id),[CAPITAL,'chandra-lakecrest','chandra-orchard','chandra-watershed-hamlet']);assert.equal(savedPlace(G.places,CAPITAL,ZONE),pl);
+const places=p.regions(),pl=places[0];G.places.push(...places);assert.deepEqual(places.map(q=>q.id),[CAPITAL,'chandra-lakecrest','chandra-orchard','chandra-watershed-hamlet','chandra-sevenbridge','chandra-lantern-market','chandra-kilnside','chandra-glasswood']);assert.equal(savedPlace(G.places,CAPITAL,ZONE),pl);
 assert.ok(pl.people.length>0);assert.equal(pl.pads.length,1);
 const scene=buildChandraScene();const fieldTerminal=scene.visualSlots.find(q=>q.id==='witness-terminal'&&q.x===-370);assert.ok(fieldTerminal&&fieldTerminal.y>=1.15);let triangles=0,draws=0;
 scene.group.traverse(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;}});
@@ -192,6 +192,42 @@ body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);body.p.set(372,0,-1
  assert.equal(G.flags.chandra.northern.seen,7);assert.equal(G.flags.chandra.northern.decision,'protected');choose('Browse refuge supplies');assert.equal(shop,'chandra-watershed-provisions');
  assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));
  assert.deepEqual(disk.read(1).flags.chandra.northern,{seen:7,decision:'protected'});
+ // Physical reflection puzzle: old observed sites/choice remain and actual
+ // leased circle colliders leave all three distinct marked approaches clear.
+ const {REFLECTION_POINTS,REFLECTION_START,REFLECTION_CODEX,reflectionAct,reflectionOrigin,cleanReflection}=await import('../js/chandra-reflection.js');
+ const {boundedGroundPath}=await import('../js/surface-path.js'),{unlocked}=await import('../js/journal.js');
+ assert.equal(reflectionAct({},'start',null,{agreed:false}),null);
+ assert.equal(reflectionOrigin({convergence:{v:1,done:['cv_chandra'],picks:{chandra:'voices'}}}),'local');
+ for(const origin of ['local','count','voices']){
+  let t=reflectionAct({},'start',null,{agreed:true,origin}).state;
+  t=reflectionAct(t,'touch','sky',{agreed:true}).state;assert.equal(t.index,0);assert.equal(t.attempts,1);
+  for(const key of ['ground','shade','sky'])t=reflectionAct(t,'touch',key,{agreed:true}).state;
+  assert.equal(t.step,2);assert.equal(reflectionAct(t,'touch','ground',{agreed:true}),null);
+ }
+ const oldNorthern=JSON.stringify(G.flags.chandra.northern),oldStep=G.flags.chandra.step,cr=G.credits,xp=G.rpg.xp;
+ G.flags.convergence={v:1,heard:true,done:['cv_arrivals','cv_kharuun','cv_chandra'],picks:{chandra:'voices'}};
+ const oldCv=JSON.stringify(G.flags.convergence);
+ player=V3(NORTHERN_SITES.village[0],height(...NORTHERN_SITES.village),NORTHERN_SITES.village[1]);const mira=[...handles].find(h=>h.label==='Talk to Mira Solen');mira.f();choose(REFLECTION_START);
+ assert.equal(G.flags.chandra.northern.reflection.origin,'voices');
+ const clear=(x,z)=>height(x,z)>1&&solid(x,height(x,z)+1,z,.42,.75).length===0;
+ body.p.copy(player);body.v.set(0,0,0);
+ const touchMark=key=>{const q=REFLECTION_POINTS[key],begin=[body.p.x,body.p.z];assert.ok(clear(...q.at),'physical inlay clear of leased stones '+key);
+  const route=boundedGroundPath(begin,q.at,{clear,center:[(begin[0]+q.at[0])/2,(begin[1]+q.at[1])/2],step:1,extent:42});assert.ok(route,'native circle path '+key);
+  for(const w of route.slice(1))walk(...w);player=body.p.clone();p.campaign.update(.02,player);
+  const h=[...handles].find(h=>h.label===q.label);assert.ok(h&&h.zone===ZONE);h.f();
+ };
+ touchMark('shade');assert.equal(G.flags.chandra.northern.reflection.index,0);assert.equal(G.flags.chandra.northern.reflection.attempts,1);
+ touchMark('ground');assert.equal(G.flags.chandra.northern.reflection.index,1);
+ assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));assert.equal(cleanReflection(disk.read(1).flags.chandra.northern.reflection).index,1);
+ touchMark('shade');touchMark('sky');assert.equal(G.flags.chandra.northern.reflection.step,2);assert.equal(G.credits,cr+90);assert.equal(G.rpg.xp,xp+35);assert.ok(unlocked(REFLECTION_CODEX));
+ assert.equal(G.flags.rel['chandra-north-mira'].seen['north-reflection-complete'],1);
+ const h=[...handles].find(h=>h.label===REFLECTION_POINTS.sky.label);assert.equal(h.zone,'');h.f();assert.equal(G.credits,cr+90);
+ const {reflection,...keptNorthern}=G.flags.chandra.northern;assert.equal(JSON.stringify(keptNorthern),oldNorthern);assert.equal(G.flags.chandra.step,oldStep);assert.equal(JSON.stringify(G.flags.convergence),oldCv);
+ assert.ok(p.chart().places.some(q=>q.id==='chandra-reflection-circle'));
+ player=V3(NORTHERN_SITES.village[0],height(...NORTHERN_SITES.village),NORTHERN_SITES.village[1]);mira.f();assert.match(dialog.text,/marked complete/);assert.ok(!dialog.opts.some(o=>o.t===REFLECTION_START));
+ assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));assert.equal(disk.read(1).flags.chandra.northern.reflection.step,2);
+ console.log('Actual Chandra circle movement, wrong order/reset, partial saves, completion/relation/Codex and old field/galactic state pass.');
+
   for(const [site,q] of Object.entries(NORTHERN_SITES)){assert.ok(Math.hypot(...q)<NORTHERN_LIMIT,site);assert.ok(p.chart().places.some(m=>Math.abs(m.x-q[0])<.01&&Math.abs(m.z-q[1])<.01),site);}
  p.unload();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
 // Test a fresh load refusal before the separate late-load cancellation case:

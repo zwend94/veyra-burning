@@ -8,6 +8,7 @@ import { applyStats } from './player.js';
 import { icon } from './icons.js';
 import * as R from './rpg.js';
 import * as C from './commerce.js';
+import { resolveQuickSlots } from './inventory-quick-slots.js';
 
 const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const button = (parent, text, cls, key, fn) => { const b = $('button', cls, parent, text); b.type = 'button'; b.dataset.k = key; b.onclick = fn; return b; };
@@ -70,6 +71,8 @@ export function atShip() {
 
 export function inventory(body, redraw, view, { effect }) {
   style();
+  const capital=C.capitalLocker(), filters=capital?{...FILTERS,capital:'Corvette locker'}:FILTERS;
+  if(view.filter==='capital'&&!capital)view.filter='all';
   const s = R.rpgState(), filter = view.filter || 'all', sort = view.sort || 'kind';
   const done = (msg, good = true) => { view.msg = msg; view.bad = !good; view.armed = null; audio.sfx(good ? 'pickup' : 'deny'); redraw(); };
   const moved = (r, msg) => { if (r.ok) { applyStats(); G.api.save?.(); } done(r.ok ? msg : r.why, r.ok); };
@@ -87,7 +90,7 @@ export function inventory(body, redraw, view, { effect }) {
   const msg = $('span', `msg${view.bad ? ' no' : ''}`, top, view.msg || '');
   msg.setAttribute('aria-live', 'polite');
   const tabs = $('div', 'tabs', body);
-  for (const [k, name] of Object.entries(FILTERS)) button(tabs, name, 'btn seg', 'inv-f-' + k, () => { view.filter = k; view.armed = null; view.msg = ''; redraw(); }).setAttribute('aria-pressed', filter === k);
+  for (const [k, name] of Object.entries(filters)) button(tabs, name, 'btn seg', 'inv-f-' + k, () => { view.filter = k; view.armed = null; view.msg = ''; redraw(); }).setAttribute('aria-pressed', filter === k);
 
   const cards = [], search = () => { const q = find.value.trim().toLowerCase(); view.q = find.value; for (const [card, text] of cards) card.hidden = !!q && !text.includes(q); };
   find.oninput = search;
@@ -99,6 +102,7 @@ export function inventory(body, redraw, view, { effect }) {
   };
   const acts = card => card.querySelector('.acts') || $('div', 'acts', card);
   if (filter === 'locker') return locker(body, { make, acts, search, done, moved, view });
+  if (filter === 'capital') return locker(body, { make, acts, search, done, moved, view },capital);
 
   const list = rows().filter(r => filter === 'all' || (filter === 'worn' ? r.on : r.kind === filter)).sort(by[sort]);
   if (!list.length) return $('p', 'note', body, filter === 'hold' ? 'The hold is empty. Materials and trade goods ride in your ship.' : filter === 'worn' ? 'Nothing equipped.' : 'Nothing of that kind. Fights, jobs and merchants all hand things over.');
@@ -141,9 +145,12 @@ export function inventory(body, redraw, view, { effect }) {
 }
 
 // Pack on one side, the ship's locker on the other; each line moves one or the whole stack
-function locker(body, { make, acts, search, moved, view }) {
-  const here = atShip(), box = C.locker(), used = box.gear.length + box.bag.length;
-  if (!here) $('p', 'note', body, 'The locker is aboard your ship. Stand near it to move things.');
+function locker(body, { make, acts, search, moved, view }, capital=null) {
+  const type=capital?'capital':'locker', prefix=capital?'cl':'lk';
+  const access=()=>capital?C.capitalLocker()?.id===capital.id:atShip();
+  const here=access(),box=capital?capital.box:C.locker(),used=box.gear.length+box.bag.length;
+  if (capital) $('p','note',body,'Private corvette storage. Items stay with this hull; trade goods remain in the small ship hold.');
+  else if (!here) $('p', 'note', body, 'The locker is aboard your ship. Stand near it to move things.');
   const side = (title, entries, to, from, verb, pre) => {
     $('h3', '', body, title);
     if (!entries.length) return $('p', 'note', body, 'Nothing here.');
@@ -151,23 +158,23 @@ function locker(body, { make, acts, search, moved, view }) {
     for (const r of entries) {
       const card = make(grid, r), a = acts(card), ref = r.it ? { gear: r.it.uid } : { item: r.d.id };
       $('small', '', card, `${cap(R.RARITY[r.rarity])} ${(R.KINDS[r.d?.kind] || 'Gear').toLowerCase()}`);
-      const go = (n, text, key) => button(a, text, 'btn small', key, () => moved(atShip() ? C.transfer(from, to, ref, n) : { ok: false, why: 'Stand near your ship to move things' }, `${verb === 'Stow' ? 'Stowed' : 'Took'} ${r.name}`)).setAttribute('aria-disabled', !here);
+      const go = (n, text, key) => button(a, text, 'btn small', key, () => moved(access() ? C.transfer(from, to, ref, n) : { ok: false, why: capital?'Board this corvette to move its items':'Stand near your ship to move things' }, `${verb === 'Stow' ? 'Stowed' : 'Took'} ${r.name}`)).setAttribute('aria-disabled', !here);
       go(1, r.n > 1 ? `${verb} one` : verb, `${pre}-${r.key}`); if (r.n > 1) go(r.n, `${verb} all`, `${pre}all-${r.key}`);
     }
   };
   const stored = [...box.gear.map(it => ({ key: 'g' + it.uid, name: it.name, rarity: it.rarity, n: 1, it, d: R.def(it.id) })), ...box.bag.map(e => { const d = R.def(e.id); return { key: 'b' + e.id, name: d.name, rarity: d.rarity, n: e.n, d }; })];
-  side(`In the locker ${used}/${C.lockerCap()}`, stored, 'pack', 'locker', 'Take', 'lk-take');
-  side(`In the pack ${R.packUsed()}/${R.CAP}`, rows().filter(r => r.kind !== 'hold' && r.kind !== 'quest' && !r.on), 'locker', 'pack', 'Stow', 'lk-stow');
+  const title=capital?capital.name+' locker':'In the locker',capacity=capital?capital.capacity:C.lockerCap();
+  side(`${title} ${used}/${capacity}`, stored, 'pack', type, 'Take', prefix+'-take');
+  side(`In the pack ${R.packUsed()}/${R.CAP}`, rows().filter(r => r.kind !== 'hold' && r.kind !== 'quest' && !r.on), type, 'pack', 'Stow', prefix+'-stow');
   search();
 }
 
 // ---------------------------------------------------------------- quick use
 let hud = null, tb = [], tapped = -1, shown = '';
-const AUTO = () => (G.mode === 'foot' ? (R.itemCount('medkit') || !R.itemCount('stim') ? 'medkit' : 'stim') : 'repair_kit');
-// slot 1 falls back to the best remedy to hand; slots 2 and 3 are empty until something is put on them
-const inSlot = i => R.rpgState().quick[i] || (i ? '' : AUTO());
-function fire(i) {
-  const id = inSlot(i), d = id && R.def(id); if (!d) return;
+// Slot 1 falls back to the best unassigned remedy; explicit slots win.
+const slots = () => resolveQuickSlots(G.mode, R.rpgState().quick, R.itemCount);
+function fire(id) {
+  const d = id && R.def(id); if (!d) return;
   const r = R.itemCount(id) ? R.useItem(id) : { ok: false, why: `No ${d.name.toLowerCase()} left` };
   if (r.ok) applyStats();
   audio.sfx(r.ok ? 'pickup' : 'deny'); ui.toast(r.ok ? `${d.name}: ${r.msg}` : r.why, r.ok ? 'good' : 'info');
@@ -176,14 +183,15 @@ function fire(i) {
 export function quickTick(...pressed) {
   style();
   if (!hud) { const bl = document.querySelector('#hud .bl'); if (bl) { hud = $('div', 'qk', bl); hud.l = $('span', '', hud); hud.n = $('b', '', hud); hud.k = $('kbd', '', hud); } }
-  if (!tb.length && inp.touch) { const t = document.getElementById('touch'); if (t) tb = [0, 1, 2].map(i => { const b = $('button', `tb qkb q${i + 1}`, t); b.type = 'button'; b.addEventListener('touchstart', e => { e.preventDefault(); tapped = i; }, { passive: false }); return b; }); }
+  if (!tb.length && inp.touch) { const t = document.getElementById('touch'); if (t) { tb = [0, 1, 2].map(i => { const b = $('button', `tb qkb q${i + 1}`, t); b.type = 'button'; b.addEventListener('touchstart', e => { e.preventDefault(); tapped = i; }, { passive: false }); return b; }); shown = ''; } }
   const foot = G.mode === 'foot', fly = G.mode === 'fly';
-  if ((foot || fly) && G.player?.alive && !ui.isOpen()) for (let i = 0; i < 3; i++) if (pressed[i] || tapped === i) fire(i);
+  const before = slots();
+  if ((foot || fly) && G.player?.alive && !ui.isOpen()) for (let i = 0; i < 3; i++) if (pressed[i] || tapped === i) fire(before[i]);
   tapped = -1;
-  const id = inSlot(0), left = R.itemCount(id), on = foot || (fly && left > 0), key = inp.touch ? '' : inp.padOn && foot ? 'D-pad left' : 'B';
-  const rest = [1, 2].map(i => { const q = inSlot(i); return q ? `${q}:${R.itemCount(q)}` : ''; });
+  const effective = slots(), id = effective[0], left = id ? R.itemCount(id) : 0, on = !!id && (foot || (fly && left > 0)), key = inp.touch ? '' : inp.padOn && foot ? 'D-pad left' : 'B';
+  const rest = effective.slice(1).map(q => q ? `${q}:${R.itemCount(q)}` : '');
   const now = `${on}|${id}|${left}|${key}|${rest}`; if (now === shown) return; shown = now;
   const label = q => R.def(q).name.split(' ').pop();
-  if (hud) { hud.hidden = !on; hud.classList.toggle('none', !left); hud.l.textContent = id === 'medkit' ? 'Medkits' : id === 'stim' ? 'Stims' : id === 'repair_kit' ? 'Patch kits' : R.def(id).name; hud.n.textContent = left; hud.k.textContent = key; hud.k.hidden = !key; }
-  tb.forEach((b, i) => { const q = inSlot(i), n = q ? R.itemCount(q) : 0; b.hidden = !(foot || fly) || !n; if (q) b.textContent = `${q === 'repair_kit' ? 'Patch' : q === 'medkit' ? 'Medkit' : q === 'stim' ? 'Stim' : label(q)} ${n}`; });
+  if (hud) { hud.hidden = !on; hud.classList.toggle('none', !left); hud.l.textContent = id === 'medkit' ? 'Medkits' : id === 'stim' ? 'Stims' : id === 'repair_kit' ? 'Patch kits' : id ? R.def(id).name : ''; hud.n.textContent = left; hud.k.textContent = key; hud.k.hidden = !key; }
+  tb.forEach((b, i) => { const q = effective[i], n = q ? R.itemCount(q) : 0; b.hidden = !(foot || fly) || !n; if (q) b.textContent = `${q === 'repair_kit' ? 'Patch' : q === 'medkit' ? 'Medkit' : q === 'stim' ? 'Stim' : label(q)} ${n}`; });
 }
