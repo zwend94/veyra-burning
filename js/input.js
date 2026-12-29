@@ -105,7 +105,16 @@ function initTouch() {
     z.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === lid) { inp.mx += (t.clientX - px) * 2.4; inp.my += (t.clientY - py) * 2.4; px = t.clientX; py = t.clientY; } e.preventDefault(); }, { passive: false });
     for (const k of ['touchend', 'touchcancel']) z.addEventListener(k, e => { for (const t of e.changedTouches) if (t.identifier === lid) lid = null; });
   }
-  document.querySelectorAll('[data-act]').forEach(b => { const a = b.dataset.act; b.addEventListener('touchstart', e => { set(a, true, 't'); e.preventDefault(); }, { passive: false }); for (const k of ['touchend', 'touchcancel']) b.addEventListener(k, () => set(a, false, 't')); });
+  // A cancelled or delayed old gesture must not release a newly held action.
+  // Each button owns its fingers independently of keyboard/gamepad sources.
+  document.querySelectorAll('[data-act]').forEach((b, i) => {
+    const a = b.dataset.act, source = 't' + i, ids = new Set();
+    // Legacy synthetic event fixtures have no TouchList; real touch events use IDs.
+    const each = (e, fn) => { if (!e.changedTouches) fn(null); else for (const t of e.changedTouches) fn(t.identifier); };
+    b.addEventListener('touchstart', e => { each(e, id => ids.add(id)); set(a, ids.size > 0, source); e.preventDefault(); }, { passive: false });
+    for (const k of ['touchend', 'touchcancel']) b.addEventListener(k, e => { each(e, id => ids.delete(id)); set(a, ids.size > 0, source); });
+    touchResets.push(() => ids.clear());
+  });
 }
 const PAD = { 0: 'jump', 1: 'down', 2: 'act', 3: 'target', 4: 'missile', 5: 'boost', 6: 'aim', 7: 'fire', 8: 'map', 9: 'menu', 10: 'boost', 11: 'view', 12: 'call', 13: 'charge', 14: 'skip', 15: 'flip', 16: 'char', 17: 'char' };
 // Buttons that mean something else in flight: D-pad down is pulse charge on foot and barrel roll in the air
