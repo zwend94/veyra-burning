@@ -13,8 +13,8 @@ export const SPACECRAFT_DEMONSTRATIONS = Object.freeze({
 });
 
 export async function acquireSpacecraftDemonstration(id, { build = buildShip, acquire = acquireSpacecraftAssembly, acquireAsset } = {}) {
+  if (!Object.hasOwn(SPACECRAFT_DEMONSTRATIONS,id)) throw new Error(`Unknown spacecraft demonstration: ${id}`);
   const definition = SPACECRAFT_DEMONSTRATIONS[id];
-  if (!definition) throw new Error(`Unknown spacecraft demonstration: ${id}`);
   const hull = build(definition.hull);
   const fittings = await acquire(id, { acquire: acquireAsset });
   try {

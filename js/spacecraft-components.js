@@ -21,20 +21,23 @@ export const SPACECRAFT_COMPONENTS = Object.freeze({
 
 // Rows use the fleet-detail coordinate convention, in metres. These fittings
 // are attached to a host hull; they do not define a flight or collision model.
-export const SPACECRAFT_ASSEMBLIES = Object.freeze({
+const assemblies = {
   civilian: [ ['bridge',0,12,-20,'+y',0.5], ['drive',0,0,35,'+z',0.45], ['mast',0,14,5,'+y',0.35] ],
-  industrial: [ ['armour',0,10,0,'+y',0.8], ['gantry',-12,4,20,'-x',0.5], ['drive',0,0,35,'+z',0.6] ],
-  scientific: [ ['dome',0,12,-10,'+y',0.6], ['dish',-10,8,10,'+y',0.55], ['mast',10,8,10,'+y',0.5] ],
+  industrial: [ ['armour',0,10,0,'+y',0.8], ['gantry',-12,4,20,'-x',0.5], ['drive',0,0,35,'+z',0.6], ['dockingArm',12,8,2,'+x',0.45] ],
+  scientific: [ ['dome',0,12,-10,'+y',0.6], ['dish',-10,8,10,'+y',0.55], ['mast',10,8,10,'+y',0.5], ['solarPanel',-21,7,6,'+y',3] ],
   luxury: [ ['bridge',0,12,-20,'+y',0.6], ['dome',0,12,10,'+y',0.65], ['drive',0,0,35,'+z',0.45] ],
-  commercial: [ ['armour',0,10,-8,'+y',0.65], ['armour',0,10,12,'+y',0.65], ['gantry',-12,4,20,'-x',0.45] ],
+  commercial: [ ['armour',0,10,-8,'+y',0.65], ['armour',0,10,12,'+y',0.65], ['gantry',-12,4,20,'-x',0.45], ['cargoCrate',2,13,8,'+y',3] ],
   patrol: [ ['bridge',0,12,-20,'+y',0.45], ['radiator',-10,8,10,'+y',0.5], ['radiator',10,8,10,'+y',0.5], ['mast',0,14,0,'+y',0.4] ],
-});
+};
+export const SPACECRAFT_ASSEMBLIES = Object.freeze(Object.fromEntries(
+  Object.entries(assemblies).map(([id,rows])=>[id,Object.freeze(rows.map(Object.freeze))])
+));
 
 // The caller owns the returned lease and must release it when the host leaves
 // the scene. Asset geometry and materials remain owned by the asset library.
 export async function acquireSpacecraftAssembly(id, { acquire = acquireAsset } = {}) {
+  if (!Object.hasOwn(SPACECRAFT_ASSEMBLIES,id)) throw new Error(`Unknown spacecraft assembly: ${id}`);
   const rows = SPACECRAFT_ASSEMBLIES[id];
-  if (!rows) throw new Error(`Unknown spacecraft assembly: ${id}`);
   const group = new THREE.Group();
   group.name = `spacecraft fittings: ${id}`;
   const leases = [];

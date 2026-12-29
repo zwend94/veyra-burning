@@ -269,6 +269,8 @@ for(const e of EXHIBITS){
   assert.ok(drawBudget<=12&&dresser.count()===1);
   const b=new THREE.Box3().setFromObject(visualRoot.children[0]);
   if(e.demonstration){
+    let visualDraws=0;visualRoot.children[0].traverse(node=>{if(node.isMesh)visualDraws++;});
+    assert.ok(visualDraws<=12,'fitted spacecraft display budget '+e.id);
     assert.ok(b.max.x-b.min.x<=2.501&&b.max.z-b.min.z<=2.501&&b.min.y>=e.y+2.64);
     continue;
   }
