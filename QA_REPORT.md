@@ -408,3 +408,12 @@ Actual baseline main `29d4c92a` reproduced `tests/civilian-depth.mjs:134` unchan
 - Fix: `js/work-boards.js` releases a world's sites when the player leaves it and rebuilds them on arrival, following the field-study board's existing release pattern. No assertion was changed or skipped.
 - Local: `node tests/chandra.cjs` and `node tests/chandra.cjs phone` pass unchanged; `node tests/local-work.mjs`, `chandra.mjs`, `chandra-orbit-immersion.mjs`, `chandra-narrative.mjs`, `wildlife-studies.mjs`, `elyndra.mjs` pass.
 - Browser regression of the other local-work worlds (Halden, Kharuun, Elyndra, Habes) is delegated to GitHub Actions.
+
+## Gear interaction correctness
+
+Isolated source checkpoint (not merged or deployed). The Gear paper doll formerly presented locked items as actionable and ran its stat/save callback after a denied equip; ship comparisons always read bay 1, including when the player selected bay 2. Existing RPG eligibility, catalogue, prices and Format-2 remain unchanged. The same native Character/Inventory UI serves planetary surfaces and Zenith.
+
+- Native `node tests/rpg-acquisition.mjs`: **195 gear + 35 consumables, 175 articulated appearances, 20 ship fitting trade-offs, zero failures**; additional exact physical bay text/lost-shield comparison, existing locked Hush prerequisite, unchanged RPG state/credits/equipment revision after denial, then successful eligible equipment.
+- `node tests/rpg-systems.mjs`, `node tests/equipment-appearance.mjs`, `node tests/factions.mjs`, `node tests/relations.mjs`, `node tests/commerce.mjs` and syntax/diff checks passed locally. No catalogue expansion.
+- Existing `rpg-systems-browser.cjs` desktop/portrait-phone fixture now additionally uses ordinary visible input on a locked gear control (and records no stat, revision or save callback), restores the existing teaching flag as a controlled fixture, fits the real item, compares/installs a chosen ship bay, verifies the other bay unchanged and checks both fitted module UIDs and relic after Continue. Existing appearance, workshop, loadout, survey and layout assertions retained. **Browser execution pending** (shared coordinator queue; no local Chromium, no claim of hardware/visual verification).
+- Plugin check 2026-12-29 ~00:00 UTC: Figma `whoami({})` returned reauthentication required; credits not reported, no design/file/generation created. Existing approved Character and Inventory components reused; no external redesign dependency. GitHub connector used for exact branch checkpoint.

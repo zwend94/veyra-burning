@@ -117,6 +117,8 @@ Lines change if the Meridian has already fallen (`G.flags.won`); the arc can be 
 - **Gear.** Faction-issued pieces (one per faction granted at rank 2, one sold to rank 2 and up). No new currency or rarity.
 - **Feedback.** A Factions tab on the character screen: standing, rank, what the next rank needs, specialisation, level unlocks. Toasts on promotion and unlocks. Touch and gamepad navigate it like the other tabs.
 
+**Equipment interaction.** The existing Character Gear and Inventory tabs explain the same level, teaching and standing prerequisites as the RPG engine. A denied equip remains owned, leaves the current model and stats unchanged, and does not save as if successful. Ship fittings explicitly compare the chosen physical bay; selecting bay 2 in the paper doll compares and fits only bay 2, while the unfiltered list names both bays and explains when moving an installed part frees its previous bay. This is feedback on the existing 392-item catalogue and rules, not an acquisition, price, progression or save-system change. The shared sheet applies aboard Zenith and all five worlds. Focused native regression and ordinary-input fixture details are in [QA_REPORT.md](../QA_REPORT.md#gear-interaction-correctness).
+
 ### 4. Relationships and companions
 
 `G.flags.rel[person].v` (-100 to 100) is one person's view of the player, not a morality score. Stages: stranger, ally (10), friend (30), confidant (55); estranged (-20 or lower). Every event counts once. Tracked: Tamsin, Deke, Moth; Sprat and Vane record only direct events.
