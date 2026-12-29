@@ -5341,6 +5341,94 @@
       "status": "Generated original; deterministic profile checked; rendered/device pending"
     },
     {
+      "id": "elyndra-field-canopy-medium",
+      "path": "assets/buildings/elyndra-field-canopy-medium.glb",
+      "format": "glb",
+      "title": "Elyndra field canopy — medium detail",
+      "family": "elyndra-architecture",
+      "facing": "+Z",
+      "use": "Existing open coastal survey shelter; authored marine drip edges, ribs, column joinery and fasteners at near-field quality, same clear entry and canonical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-production-batch-b.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-production-batch-b.mjs",
+      "bytes": 35080,
+      "sha256": "e41b8d9f3a78732ae397c1225fb0fe66e3fdbbe72d3b00181e5ed08f345dbc72",
+      "triangles": 1904,
+      "draws": 3,
+      "dimensionsM": [
+        8.04,
+        3.99,
+        5
+      ],
+      "boundsM": [
+        [
+          -4.02,
+          0,
+          -2.5
+        ],
+        [
+          4.02,
+          3.99,
+          2.5
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "elyndra-field-canopy",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original elyndra-field-canopy remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "elyndra-field-canopy-high",
+      "path": "assets/buildings/elyndra-field-canopy-high.glb",
+      "format": "glb",
+      "title": "Elyndra field canopy — high detail",
+      "family": "elyndra-architecture",
+      "facing": "+Z",
+      "use": "Existing open coastal survey shelter; authored marine drip edges, ribs, column joinery and fasteners at near-field quality, same clear entry and canonical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-production-batch-b.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-production-batch-b.mjs",
+      "bytes": 84460,
+      "sha256": "15dcf0c4764c0cb776f2c372195a587e0d1f8d190af6d01a1241220e43bdad9c",
+      "triangles": 4800,
+      "draws": 3,
+      "dimensionsM": [
+        8.04,
+        3.99,
+        5
+      ],
+      "boundsM": [
+        [
+          -4.02,
+          0,
+          -2.5
+        ],
+        [
+          4.02,
+          3.99,
+          2.5
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "elyndra-field-canopy",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original elyndra-field-canopy remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
       "id": "kharuun-hab-medium",
       "path": "assets/buildings/kharuun-hab-medium.glb",
       "format": "glb",
