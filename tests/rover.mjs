@@ -124,6 +124,7 @@ assert.ok(Math.abs(sled.pos.y - (ramp(sled.pos.x, sled.pos.z) + spec.rest)) < 1e
 assert.equal(sled.thr, 0);
 console.log('ok    registered second-surface model drives a supported ramp and stops at the edge');
 
+
 const stopped = sled.pos.clone();
 for (let i = 0; i < 30; i++) driveGround(sled, .05, { throttle: -1 });
 assert.ok(sled.pos.z > stopped.z + 1, 'can reverse from a blocked edge');
@@ -245,3 +246,47 @@ assert.deepEqual(liveRover()[0].pos.toArray(), ROVER_HOME.pos);
 assert.deepEqual(groundRecord(G.flags, 'kharuun', 'dustrunner').park.pos, ROVER_HOME.pos);
 K.teardown(); assert.equal(G.handles.length, 0);
 console.log('ok    actual Kharuun lifecycle restores one rover, map location and recall, then releases it');
+
+// Hold targets equal so this proves actual registered pickup ratings, not
+// merely different maximum speeds. Braking, reversing and un-rated legacy
+// models must retain exactly their former exponential response.
+const { TIER_GROUND } = await import('../js/vehicle-tiers.js');
+const pickupZone = 'ground-pickup-fixture';
+const stopPickupFloor = setFloor(pickupZone, () => 0);
+G.zone = pickupZone;
+const pickupSpecs = [
+  ['legacy', { ...spec, accel: groundFor('kharuun', 'rover').spec.accel }],
+  ['missing', { ...spec }],
+  ['nomad', { ...spec, accel: TIER_GROUND.nomad.accel }],
+  ['titan', { ...spec, accel: TIER_GROUND.titan.accel }],
+];
+const pickups = pickupSpecs.map(([id, spec], i) => {
+  registerGround(pickupZone, id, { ...model, spec, support: () => 0, continuous: true });
+  return makeGround(id, pickupZone, V3(i * 30, spec.rest, 0), 0);
+});
+const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
+const oldStep = (a, b, t) => a + (b - a) * (1 - Math.exp(-3.2 * t));
+const dt = .05;
+const measured = [];
+for (const v of pickups) {
+  enter(v);
+  assert.equal(G.mode, 'drive');
+  driveGround(v, dt, { throttle: 1 });
+  measured.push(v.thr);
+  v.thr = 4;
+  driveGround(v, dt, { throttle: 0 });
+  near(v.thr, oldStep(4, 0, dt));
+  v.thr = 4;
+  driveGround(v, dt, { throttle: -1 });
+  near(v.thr, oldStep(4, -spec.max, dt));
+  hardFoot();
+}
+const [legacy, missing, nominal, heavy] = measured;
+near(legacy, oldStep(0, spec.max, dt));
+near(missing, legacy);
+assert.ok(nominal > legacy && heavy < legacy,
+  'actual Nomad/Titan ratings differentiate equal-target pickup');
+console.log('pickup at 50ms:', measured.map(n => n.toFixed(4)).join(' / '));
+for (const v of pickups) removeVehicle(v);
+stopPickupFloor();
+console.log('ok    registered pickup rates differentiate acceleration, with legacy release/reversal unchanged');

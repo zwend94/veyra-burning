@@ -48,6 +48,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/AUTOMATION_COORDINATION.md](AUTOMATION_COORDINATION.md)
 - [docs/BROWSER_VERIFICATION.md](BROWSER_VERIFICATION.md)
 - [docs/CAMPAIGN_CINEMATICS.md](CAMPAIGN_CINEMATICS.md)
+- [docs/CINEMATIC_IMMERSION_HANDOFF.md](CINEMATIC_IMMERSION_HANDOFF.md)
 - [docs/CHANDRA.md](CHANDRA.md)
 - [docs/COMMERCIAL_STRATEGY.md](COMMERCIAL_STRATEGY.md)
 - [docs/DEVELOPMENT_COORDINATION.md](DEVELOPMENT_COORDINATION.md)
@@ -57,6 +58,10 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/ENGINE_GUIDE.md](ENGINE_GUIDE.md)
 - [docs/FLEET_ORBIT.md](FLEET_ORBIT.md)
 - [docs/GALACTIC_CAMPAIGNS.md](GALACTIC_CAMPAIGNS.md)
+- [Galactic expansion architecture, regional registry and activation sequence](GALACTIC_EXPANSIONS.md)
+- [Literary reference matrix and master expansion/campaign catalogue](GALACTIC_REFERENCE_MATRIX.md)
+- [Mission conversion and reusable-content ledger](MISSION_CONVERSION_LEDGER.md)
+- [Galactic external resources, licensing and build-versus-reuse decisions](GALACTIC_EXTERNAL_RESOURCES.md)
 - [docs/CONVERGENCE.md](CONVERGENCE.md): the first campaign, its contract, routing and evidence
 - [docs/GALACTIC_NARRATIVE_CINEMATICS.md](GALACTIC_NARRATIVE_CINEMATICS.md)
 - [docs/GROUND_TRANSPORT.md](GROUND_TRANSPORT.md)

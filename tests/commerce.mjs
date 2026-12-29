@@ -123,6 +123,21 @@ reset(); G.cargo = { coolant: 3 };
 const sale = E.sellPrice(G.flags, 'cobb', 'coolant', R.priceMul('traders'));
 r = C.sell('cobb', { cargo: 'coolant' }, 3);
 check('and sold at them', r.ok && !G.cargo.coolant && r.total <= sale * 3 && r.total > 0 && G.flags.econ.sold > 0 && G.credits === 100000 + r.total);
+// The last legal negative standing still cannot generate a same-market loop.
+// At full hostility nonessential trader refusal is a gameplay contract, not
+// an exception to the anti-arbitrage invariant.
+reset(5000); R.rpgState().standing.traders=-49;
+for(const g of ['saltroot','coolant','lumen','medgel']){
+ const before=G.credits,b=C.buy('ngozi',g),s=C.sell('ngozi',{cargo:g});
+ check('legal low-standing merchant round trip loses credits: '+g,b.ok&&s.ok&&G.credits<before&&!G.cargo[g]);
+}
+reset(5000);R.rpgState().standing.traders=-100;G.cargo={saltroot:1,coolant:1,lumen:1,medgel:1};
+for(const g of Object.keys(G.cargo)){
+ check('hostile commodity UI lists the reason: '+g,!line('ngozi',g).ok&&/call an enemy/i.test(line('ngozi',g).why)&&!offer('ngozi',g).ok&&/call an enemy/i.test(offer('ngozi',g).why));
+ refused('hostile buy leaves all state unchanged: '+g,()=>C.buy('ngozi',g));
+ refused('hostile sell leaves all state unchanged: '+g,()=>C.sell('ngozi',{cargo:g}));
+}
+
 check('with no buying back at the old price', !C.buybacks('cobb').length);
 G.cargo = { coolant: 1 };
 refused('an ordinary merchant takes no commodities', () => C.sell('grist', { cargo: 'coolant' }));

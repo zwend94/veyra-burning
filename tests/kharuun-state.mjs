@@ -41,6 +41,8 @@ const missionHandles = () => [...handles];
 function mount() {
   dialog = null; handles = new Set(); player = V3(0, 0, 0);
   act2 = createAct2(); story = createStory({ hadda: () => act2.hadda() });
+  const warden=[...handles].find(h=>h.label==='Talk to Warden Hadda Roun');
+  assert.deepEqual(warden.pos.toArray(),[SITES.warden.x,0,SITES.warden.z],'native NPC interaction and shared Warden point stay aligned across reload');
 }
 function unmount() {
   story.dispose(); act2.dispose();

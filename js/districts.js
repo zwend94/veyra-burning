@@ -74,7 +74,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   const openings=railOpenings??(surfaceRoads?surfaceCuts(id):[]);
   const K = new Kit(), group = new THREE.Group();
   group.position.set(ox, oy, oz);
-  const boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], parked = [], signs = [],signSpecs=[];
+  const boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], parked = [], signs = [],signSpecs=[], nativeCounters=[];
   const compact=ALL_COMPACT_PARCELS[id]?.cell,atlasSigns=compact&&def.cx===compact[0]&&def.cz===compact[1];
   const pk = a => a[Math.floor(R() * a.length) % a.length];
   const between = (a, b) => a + R() * (b - a);
@@ -451,6 +451,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     },
     t(F) { // cloth and spice
       hall(F, 'SILK AND SPICE', '#c890ff', { wall: 0x5c4a86, inner: 0x7a5a7a, rug: 0xa0527a });
+      F.spot('shopSilkSpice', 0, -3.5); F.spot('shopSilkSpiceKeeper', 0, -7.5); F.spot('shopSilkSpiceDoor', 0, 15);
       counter(F, 0, -6, 12, 0x4a2f48);
       const cloth = [0xe85d9a, 0xffd860, 0x58d8d0, 0x9a6ad0, 0xe0622d];
       for (let x = -12; x <= 12; x += 2) F.b(x, -12.15, 1.4, 0.15, 1.5, 5 + between(-0.5, 0.5), pk(cloth));
@@ -458,6 +459,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     },
     s(F) { // tool shop
       hall(F, 'PRISM SALVAGE', '#58d8d0', { wall: 0x1f5560, inner: 0x40606a });
+      F.spot('shopPrismSalvage', 0, -2.5); F.spot('shopPrismSalvageKeeper', 0, -6.5); F.spot('shopPrismSalvageDoor', 0, 15);
       counter(F, 0, -5, 12, 0x376d92);
       for (const e of [-1, 1]) shelves(F, e * 13.8, 0, 18, false, [0x8a8f98, 0x58d8d0, 0xd9a441, 0x44464e]);
       for (let i = 0; i < 30; i++) F.add(gem, pk(S.win), between(-12, 12), between(4.2, 5.8), between(-11, -2), 0.4, 0.6, 0.4, { glow: 1.3, ry: i });
@@ -495,6 +497,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     },
     e(F) { // tea house
       hall(F, 'AURELINE TEAS', '#ffe6b0', { wall: 0xf0e9da, inner: 0xd8c8a8, floor: 0xb8a880, rug: 0x2b6e73, light: 0xffe6b0, awn: 0x2b6e73 });
+      F.spot('shopAurelineTeas', 0, -4.5); F.spot('shopAurelineTeasKeeper', 0, -8.5); F.spot('shopAurelineTeasDoor', 0, 15);
       counter(F, 0, -7, 12, 0xd8d0bc);
       shelves(F, 0, -11.8, 20, true, [0xd9a441, 0x2b6e73, 0xe8dcc0, 0xe79ab0]);
       for (const e of [-1, 1]) for (const z of [-2, 4, 9]) table(F, e * 8, z, 1);
@@ -509,6 +512,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     },
     u(F) { // sump bar
       hall(F, 'THE DRIP', '#46e8ff', { wall: 0x55402c, inner: 0x3f3830, floor: 0x2a2624, rug: 0x1f3a3a, light: 0x60e8ff });
+      F.spot('shopTheDrip', 0, -3.5); F.spot('shopTheDripKeeper', 0, -7.5); F.spot('shopTheDripDoor', 0, 15);
       counter(F, 0, -6, 18, 0x4a3a2e);
       shelves(F, 0, -11.8, 18, true, [0x7dff5a, 0x46e8ff, 0xff4fa8, 0xffa53d]);
       for (const e of [-1, 1]) { for (const z of [-1, 5]) table(F, e * 8, z, 1); for (const z of [-8, 0, 8]) { F.cyl(e * 13, 2.6, z, 1.1, 1.1, 5.2, 0x5c4a30, { seg: 10 }); F.cyl(e * 13, 2.6, z, 1.13, 1.13, 1.2, 0x7dff5a, { seg: 10, glow: 0.8 }); F.col(e * 13, z, 2.2, 2.2, 0, 5.2); } }
@@ -544,9 +548,22 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     if (U) { U.pool(k, 0, 2.4, 4.4, 3, look.pool.shop); U.sign(k, 0, 3.75, 2.25, 3.4); }
   }
   const AWN = [0xe85d9a, 0xffb02e, 0x2fbfb4, 0x8a5ad0, 0xe0622d, 0x5ab04a];
-  function market(F) {
-    stall(F, -9, -8, 0, pk(AWN)); stall(F, 9, -8, 0, pk(AWN)); stall(F, -9, 8, PI, pk(AWN)); stall(F, 9, 8, PI, pk(AWN));
-    if (id !== 'glass') stall(F, -12, 0, H, pk(AWN));
+  function commerceStall(F,x,z,ry,col,lot,slot) {
+    // Exactly the original stall draw, including its RNG consumption.
+    const before=U?.signs.length||0;
+    stall(F,x,z,ry,col);
+    const label=U?.signs.length>before?look.signs[U.signs.at(-1).cell]?.[0]:null;
+    const a='nativeMarket'+lot+'_'+slot;
+    const dx=Math.round(Math.sin(ry)),dz=Math.round(Math.cos(ry));
+    // Keep commerce-only anchors out of the story/navigation registry.
+    const point=(u,v)=>{const [ax,az]=F.at(u,v);return {x:ox+ax,y:oy,z:oz+az};};
+    nativeCounters.push({anchor:a,lot,slot,label,front:point(x+dx*2.75,z+dz*2.75),
+      keeper:point(x-dx*.2,z-dz*.2),door:point(x+dx*6,z+dz*6)});
+  }
+  function market(F, lot) {
+    const counters=[[-9,-8,0],[9,-8,0],[-9,8,PI],[9,8,PI]];
+    if(id!=='glass')counters.push([-12,0,H]);
+    counters.forEach(([x,z,ry],slot)=>commerceStall(F,x,z,ry,pk(AWN),lot,slot));
     crates(F, 12, -1); vending(F, 13, 3, -H);
     for (let i = 0; i < 4; i++) { const x = (i < 2 ? -3.5 : 3.5) + between(-0.2, 0.2), z = (i & 1 ? 0.45 : -0.45); F.cyl(x, 0.6, z, 0.42, 0.42, 1.2, pk(AWN), { seg: 6 }); if (i & 1) F.col(x, 0, 0.9, 1.8, 0, 1.2); }
     for (const e of [-1, 1]) { F.cyl(e * 16, 3, 0, 0.1, 0.14, 6, 0x3a3236, { seg: 5 }); F.col(e * 16, 0, 0.3, 0.3, 0, 6); }
@@ -664,7 +681,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
       stall(F, 0, 0, 0, 0xe0622d); F.npc('pim', 0, 1.3, 'noodle cook');
       for (const e of [-1, 1]) { F.cyl(e * 2, 1.3, 1.3, 0.45, 0.35, 0.45, 0x8a8f98); F.add(gem, 0xd8e0e0, e * 2, 1.9, 1.3, 0.6, 0.5, 0.6); }
       F.b(0, 2.3, 6, 0.3, 3.4, 4.8, 0x1a1a20); F.sign("PIM'S NOODLES", 5.6, '#ffd860', 0, 4.1, 2.5);
-      for (const e of [-1, 1]) { table(F, e * 7, 8, 1); table(F, e * 12, 3, 1); stall(F, e * 10, -9, 0, pk(AWN)); }
+      for (const e of [-1, 1]) { table(F, e * 7, 8, 1); table(F, e * 12, 3, 1); commerceStall(F, e * 10, -9, 0, pk(AWN),104,e<0?0:1); }
       crates(F, -13, 12); vending(F, 13, 12, PI); F.node(0, 4.5); F.node(0, 12);
     },
     F(F) { // foundry tanks
@@ -682,7 +699,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   // ------------------------------------------------------------ places with their own ground plan
   function finish(pads) {
     addHull();
-    return { group, boxes, pads: pads.map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z })), nodes, npcs, spots, lamps, parked, folk: S.folk };
+    return { group, boxes, pads: pads.map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z })), nodes, npcs, spots, lamps, parked, nativeCounters, folk: S.folk };
   }
   // stepped keel and the pillar down to the city floor
   function keel(w, d) {
@@ -754,7 +771,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
       W.b(-116.2, z, 0.3, 13, 3.8, 7.6, 0x14161e);
       for (let i = 0; i < 6; i++) { const y = 4.2 + i * 0.55, l = between(4, 7.5), col = i === 5 ? AMBER : pk([TEAL, TEAL, 0xffc070, 0xff6a5a]); W.win(-116, y, z + 5.8 - l / 2, l, 0.28, col, H, { glow: 1.2 }); W.win(-116, y, z - 4.4, between(1.4, 2.8), 0.28, col, H, { glow: 1.2 }); }
     }
-    for (const z of [-58, -18, 18, 58]) stall(W, -111, z, H, pk([0x2f8f8a, 0xd9861f, 0x8a4a32]));
+    for (const [i,z] of [-58, -18, 18, 58].entries()) commerceStall(W, -111, z, H, pk([0x2f8f8a, 0xd9861f, 0x8a4a32]),101,i);
     for (const z of [-54, -46, -28, -10, 10, 28, 46, 54]) for (const x of [-94, -86]) bench(W, x, z, false);
     for (const z of [-68, 68]) { kiosk(W, -96, z, H); vending(W, -112, z + 6, H); planter(W, -90, z, 3, 3, false); }
     W.sign('DEPARTURES', 14, '#6ff0e0', -71.6, 10.4, 0, H);
@@ -1204,6 +1221,10 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     // food stalls
     for (const [x, col] of [[-91, 0xc43a6a], [-55, 0x2b8a80], [-37, 0xd9861f], [17, 0x8a4ad0], [75, 0xc43a6a]]) stall(W, x, 13.2, PI, col);
     W.sign('FRIED THINGS', 7, '#ffb45e', -46, 5.4, 15.2, PI); W.sign('SWEET ICE', 6, '#6ff0e0', 75, 4.6, 11);
+    // Existing open awnings: customer paths face south, keeper faces the actual counter hatch.
+    for (const [name,x] of [['shopPierHearth',-91],['shopPierFried',-55],['shopPierPantry',-37],['shopPierPicnic',17],['shopPierIce',75]]) {
+      W.spot(name,x,9.7); W.spot(name+'Keeper',x,13.5); W.spot(name+'Door',x,5);
+    }
     for (const x of [-20, 36]) table(W, x, 8, 0.9);
 
     // observation wheel: the landmark turns, its solid rim and legs stay put
@@ -1330,7 +1351,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     // gatehouse and the students' court to the south
     for (const e of [-1, 1]) { W.solid(e * 8, 94, 4, 4, 0, 12, STONE); W.b(e * 8, 94, 4.6, 4.6, 12, 12.6, COPPER); W.add(dome, COPPER, e * 8, 12.6, 94, 5, 6, 5); }
     W.b(0, 94, 12, 2, 7.6, 11, STONE); W.col(0, 94, 12, 2, 7.6, 11); W.sign('ORRERY COLLEGIUM', 11, '#ffd98a', 0, 9.3, 95.1); W.sign('ASK BETTER QUESTIONS', 11, '#9fe8d8', 0, 9.3, 92.9, PI);
-    stall(W, -24, 66, 0, 0x2f8f8a); stall(W, 24, 66, 0, 0xc4562a);
+    commerceStall(W, -24, 66, 0, 0x2f8f8a,102,0); commerceStall(W, 24, 66, 0, 0xc4562a,102,1);
     for (const x of [-34, -14, 14, 34]) table(W, x, 80, 1);
     W.npc('tobin', 12, 72, 'student'); W.node(-24, 74); W.node(24, 74); W.node(12, 76); W.lamp(-20, 5, 72); W.lamp(20, 5, 72);
     // halls of residence in the corners
@@ -1417,7 +1438,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     for (const x of [-39.6, 39.6]) { for (const e of [-1, 1]) W.solid(x, e * 10.5, 0.8, 13, 0, 12, 0x6a6258); W.solid(x, 0, 0.8, 8, 6, 12, 0x6a6258); W.b(x, 0, 1, 8.2, 5.8, 6, AMB, { glow: 1.3 }); }
     W.solid(39, 0, 0.3, 8, 0, 6, DARK);
     // the soup deck and the market stalls inside
-    stall(W, -14, -12, 0, 0xc4562a); W.npc('brisk', -14, -10.7, 'soup cook'); stall(W, 14, -12, 0, 0x2f8f8a); stall(W, 16, 12, PI, 0xd9a441);
+    stall(W, -14, -12, 0, 0xc4562a); W.npc('brisk', -14, -10.7, 'soup cook'); commerceStall(W, 14, -12, 0, 0x2f8f8a,103,0); commerceStall(W, 16, 12, PI, 0xd9a441,103,1);
     for (const x of [-28, -20, 28]) table(W, x, 9, 0.9);
     for (const [x, z] of [[-34, -13], [33, 12], [30, -13]]) crates(W, x, z);
     for (const x of [-30, -18, -6, 6, 18, 30]) W.node(x, 0); for (const x of [-27, 0, 27]) for (const z of [-12, 12, -23, 23]) W.node(x, z);
@@ -1574,7 +1595,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
       const edge = Math.max(Math.abs(i - 2), Math.abs(j - 2)) === 2;
       let h = between(S.h[0], S.h[1]); if (!edge) h = Math.max(20, h * 0.65);
       tower(F, between(24, 29), between(24, 29), h);
-    } else if (code === 'M') market(F);
+    } else if (code === 'M') market(F,j*5+i);
     else if (code === 'P') park(F);
     else if (code === 'C') CENTRE[id](F);
     else if (SPECIAL[code]) SPECIAL[code](F);
@@ -1635,7 +1656,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
 
   addHull();
   const pads = [[136, 0], [-136, 0], [0, 136], [0, -136]].map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z }));
-  return { group, boxes, pads, nodes, npcs, spots, lamps, parked, folk: S.folk };
+  return { group, boxes, pads, nodes, npcs, spots, lamps, parked, nativeCounters, folk: S.folk };
 }
 
 const unit = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();

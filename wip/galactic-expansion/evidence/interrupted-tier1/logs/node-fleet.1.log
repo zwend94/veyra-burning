@@ -1,0 +1,61 @@
+ok   stock kestrel matches the old hard-coded numbers
+ok   stock fitting changes nothing
+ok   mule still fires two bolts per shot
+ok   stock rating: dps, hold, reach
+ok   workshop tiers fold into the rating
+ok   pulse is stock
+ok   needle applies gun
+ok   lance applies gun
+ok   flak applies gun
+ok   drive is stock
+ok   sprint applies max, boost, accel, boostTime
+ok   longburn applies boostTime, boost
+ok   vanes applies turn, accel, roll
+ok   guard is stock
+ok   deflector applies shield, regen
+ok   plating applies hull, accel, turn
+ok   ablative applies hull, shield, max
+ok   bay is stock
+ok   cargo applies hold
+ok   surveyCradle applies lockRange, hold
+ok   scanner applies lock, lockRange
+ok   rack applies missiles
+ok   patcher applies patch
+ok   flak on the twin-gun mule fires six pellets
+ok   mule hold 18, 26 with a cargo pod
+ok   modules in different slots stack
+ok   needle damage per second 110 stays near stock 105
+ok   lance damage per second 114 stays near stock 105
+ok   flak damage per second 114 stays near stock 105
+ok   cleanShip drops locked, wrong-slot and unknown values
+ok   cleanShip survives junk
+ok   cleanMods keeps known bought modules once
+ok   cleanMods survives junk
+ok   a pre-fleet save keeps its paint on every owned ship, stock modules
+ok   a format 1 save gets a kestrel fitting
+ok   a fleet save round-trips; a module never bought is not fitted
+ok   fittings for unowned ships dropped, owned ones filled in
+ok   bad owned list still rejects; a junk fleet is rebuilt
+ok   fitOf makes a fitting on first use from the current paint
+ok   preset paint reuses the old cached geometry
+ok   custom scheme cached and distinct from the preset
+ok   custom primary colour reaches the hull
+ok   old custom schemes are dropped past the cache limit
+ok   pattern Factory maps four roles
+ok   pattern Inverted maps four roles
+ok   pattern Solid maps four roles
+ok   pattern Striped maps four roles
+ok   pattern Low-vis maps four roles
+ok   five factory schemes
+ok   kestrel: 2792 triangles, rests on its skids
+ok   stiletto: 2792 triangles, rests on its skids
+ok   mule: 4976 triangles, rests on its skids
+ok   heron: 1844 triangles, rests on its skids
+ok   heron is for sale and armed
+ok   wrong orbit and insufficient faction rank cannot charge or grant a hull
+ok   standing gate denies purchase without side effects
+ok   bad price cannot charge
+ok   qualified purchase charges exact quote once, creates fitting, and leaves active ship on pad
+ok   repeat purchase cannot debit or duplicate ownership
+ok   existing public hull remains available to independent pilots
+all passed

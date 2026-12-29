@@ -53,8 +53,6 @@ module.exports=async function reflectionFixture(p,phone){
   await walk(sites.village,'Talk to Mira Solen');await use('Talk to Mira Solen','Leave');
   assert.equal(await p.evaluate(()=>VB.G.credits),funds+90,'return contact does not repay');
   await p.shot('chandra-reflection-'+tag+'-complete');
-  // The recovery checks before this visit every registered place, Sevenbridge included. Collect what those visits left behind, so the limit judges memory in use.
-  {const c=await p.context().newCDPSession(p);for(let i=0;i<3;i++){await c.send('HeapProfiler.collectGarbage');await p.waitForTimeout(300);}await c.detach();}
   const m=await p.evaluate(()=>{VB.draw();const i=VB.renderer.info;return{draws:i.render.calls,ktris:Math.round(i.render.triangles/1000),geometries:i.memory.geometries,textures:i.memory.textures,heapMB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null};});
   const lim=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMB:260}:{draws:225,ktris:1460,geometries:540,textures:100,heapMB:245};
   assert.ok(Object.keys(lim).every(k=>m[k]!=null&&m[k]<=lim[k]),'unchanged native region limits '+JSON.stringify(m));
