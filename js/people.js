@@ -1,5 +1,6 @@
 // Character rigs: lofted people with smoothed normals, one mesh per joint, procedural animation.
 import { THREE, G, Kit, V3, clamp, lerp, damp, smooth } from './core.js';
+import { indexStaticBatch } from './static-buffers.js';
 
 const PI = Math.PI, TAU = PI * 2;
 const THIGH = 0.43, SHIN = 0.40, ANKLE = 0.085, HIP = 0.925, UPPER = 0.29, FORE = 0.31;
@@ -132,12 +133,12 @@ function lock(k, c, a, b, d, w, t, n = 6) {
 function hair(k, lk, lo) {
   const h = lk.hair, s = lk.hairStyle ?? 0, lv = lo ? 0 : lvl(lk);
   if (s < 0) return;
-  const rings = skull(lk, lo ? 0 : 2), n = lo ? 8 : by(lk, 10, 13, 18);
+  const rings = skull(lk, lo ? 0 : 2), n = lo ? 8 : lk.worldDetail === 2 ? 26 : lk.worldDetail === 1 ? 22 : by(lk, 10, 13, 18);
   if (lo) { shell(k, h, rings, n, 2, 0.011, 0, 0.5); if (s === 3) B(k, 0, 0.11, -0.085, 0.17, 0.16, 0.05, h); if (s === 2) B(k, 0, 0.25, -0.11, 0.07, 0.07, 0.06, h); return; }
   const lift = s === 1 ? (a, t) => 0.01 + 0.022 * Math.sin(PI * Math.min(1, t * 0.9)) * clamp(0.6 + Math.cos(a), 0, 1.3) : s === 0 ? (a, t) => 0.006 + 0.006 * t : 0.009;
-  shell(k, h, rings, n, by(lk, 3, 3, 5), lift, s === 3 ? 0.04 : 0);
+  shell(k, h, rings, n, lk.worldDetail === 2 ? 6 : by(lk, 3, 3, 5), lift, s === 3 ? 0.04 : 0);
   if (s === 1) { // swept, messy top
-    const m = lv === 2 ? 6 : 4, hi = shade(h, 1.25);
+    const m = lk.worldDetail === 2 ? 7 : lv === 2 ? 6 : 4, hi = shade(h, 1.25);
     lock(k, h, [-0.06, 0.255, 0.078], [-0.018, 0.29, 0.088], [0.066, 0.272, 0.088], 0.022, 0.012, m);
     lock(k, hi, [-0.05, 0.284, 0.035], [0.0, 0.312, 0.052], [0.072, 0.29, 0.056], 0.026, 0.012, m);
     lock(k, h, [-0.035, 0.298, -0.018], [0.022, 0.316, -0.004], [0.08, 0.282, 0.012], 0.025, 0.011, m);
@@ -169,16 +170,22 @@ function hat(k, lk) {
 function face(k, lk, lo) {
   const sk = lk.skin, sp = lk.species || 'human', finned = sp === 'finned', lv = lo ? 0 : lvl(lk), e = 0.9, rings = skull(lk, lo ? 0 : lv);
   L(k, shade(sk, 0.86), [[-0.03, 0.056, 0.052, -0.008], [0.02, 0.045, 0.045, -0.007], [0.105, 0.043, 0.044, -0.004]].filter((_, i) => !lo && lvl(lk) || i !== 1), lo ? 5 : by(lk, 6, 8, 12), 1, 0);
-  L(k, sk, rings, lo ? 8 : by(lk, 8, 11, 18), e, 3, 0);
+  L(k, sk, rings, lo ? 8 : lk.worldDetail === 2 ? 28 : lk.worldDetail === 1 ? 22 : by(lk, 8, 11, 18), e, 3, 0);
   const ex = finned ? 0.056 : 0.032, ry = finned ? 0.45 : 0, ez = front(rings, e, ex, 0.172) + 0.0025;
   for (const s of [-1, 1]) {
     if (lo) { disc(k, 0x17151a, s * ex, 0.172, ez + 0.002, 0.016, 0.009, 4, s * ry); continue; }
-    const n = by(lk, 6, 7, 10);
+    const n = lk.worldDetail === 2 ? 14 : lk.worldDetail === 1 ? 12 : by(lk, 6, 7, 10);
     disc(k, finned ? 0xd9a441 : 0xe4ded2, s * ex, 0.171, ez, 0.0152, 0.0078, n, s * ry);
     disc(k, 0x1b1512, s * (ex - 0.001) + Math.sin(s * ry) * 0.0015, 0.171, ez + 0.0014, 0.007, 0.0076, n, s * ry);
     const brow = sp === 'human' ? shade(lk.hair, 0.6) : shade(sk, 0.5), t = lk.stern ? 0.0055 : 0.0015;
     ribbon(k, brow, (x, y) => front(rings, e, x, y), [[s * (ex - 0.017), 0.19 - t], [s * ex, 0.195], [s * (ex + 0.022), 0.19 + t]], 0.012, 0.007, 0.03);
     if (lv) ribbon(k, shade(sk, 0.72), (x, y) => front(rings, e, x, y), [[s * (ex - 0.014), 0.178], [s * ex, 0.1805], [s * (ex + 0.015), 0.177]], 0.004, 0.0035, 0.03);
+    if (lk.worldDetail === 2) {
+      // Small shaped lower lid and cheek ridge stay on the original face
+      // surface and preserve its eye spacing and expression.
+      ribbon(k, shade(sk, .83), (x,y)=>front(rings,e,x,y), [[s*(ex-.014),.164],[s*ex,.162],[s*(ex+.015),.167]], .0035,.003,.008);
+      ribbon(k, shade(sk,1.045), (x,y)=>front(rings,e,x,y), [[s*.029,.145],[s*.049,.149],[s*.063,.153]], .013,.002,.009);
+    }
     if (sp === 'human') L(k, shade(sk, 0.9), [[0.14, 0.006, 0.008, -0.004, s * 0.082], [0.155, 0.01, 0.014, -0.008, s * 0.085], [0.178, 0.011, 0.017, -0.01, s * 0.087], [0.192, 0.006, 0.01, -0.012, s * 0.085]], by(lk, 4, 6, 8));
   }
   if (lo) { // crowd heads: one brow bar and a nose wedge
@@ -319,6 +326,52 @@ function torsoGeo(k, lk) {
       if (lk.hero) { L(k, 0x7d8590, [[0.198, 0.031, 0.031, -0.215, s * 0.085], [0.215, 0.039, 0.039, -0.215, s * 0.085], [0.385, 0.039, 0.039, -0.215, s * 0.085], [0.408, 0.028, 0.028, -0.215, s * 0.085], [0.418, 0.008, 0.008, -0.215, s * 0.085]], 12); CY(k, s * 0.085, 0.17, -0.215, 0.028, 0.043, 0.06, 0x24262e, 12); for (const y of [0.245, 0.355]) CY(k, s * 0.085, y, -0.215, 0.0405, 0.0405, 0.012, 0x2b6e73, 12); GLOW(k, s * 0.085, 0.137, -0.215, 0.035, 0.008, 0.035, 0x59d8ff, 1.3); }
     }
     B(k, 0, 0.41, -0.222, 0.07, 0.06, 0.02, lk.hero ? 0x2b6e73 : 0x24262e);
+  }
+}
+
+// Player-only garment construction authored onto the existing static torso
+// template. Medium gains the visible layered service housing and straps;
+// High adds its recessed grille, retained cylinder saddles and shaped
+// stitched garment panels. These are parts of the established suit/pack,
+// not additional equipment items or independent draw submissions.
+function worldHeroTorso(k, lk) {
+  const q=lk.worldDetail,w=lk.build??1,c=lk.coat;
+  if(!q)return;
+  const tape=shade(c,.73), welt=shade(c,1.16);
+  // Original panel path on the garment's side and back, bounded below
+  // shoulder articulation. The loft table matches the existing torso.
+  const rings=[[.0,.14*w,.094*w],[.06,.131*w,.089*w],[.12,.119*w,.084*w],[.2,.135*w,.095*w,.002],[.29,.161*w,.109*w,.006],[.36,.175*w,.112,.007],[.42,.183*w,.112,.006],[.47,.194*w,.106,.001],[.508,.184*w,.094,-.004],[.536,.148*w,.082,-.006],[.558,.098,.07,-.006],[.588,.056,.052,-.006]];
+  const f=(x,y)=>front(rings,.75,x,y),b=(x,y)=>2*section(rings,y)[2]-f(x,y);
+  for(const sign of [-1,1]){
+    const x=sign*.135*w;
+    ribbon(k,tape,b,[[x*.80,.12],[x,.24],[x*1.06,.36],[x,.47]],.023,.008,.045,-1);
+    if(q===2){
+      ribbon(k,welt,b,[[x*.85,.13],[x*1.06,.24],[x*1.13,.36],[x*1.07,.46]],.008,.009,.035,-1);
+      ribbon(k,tape,f,[[sign*.10*w,.15],[sign*.138*w,.26],[sign*.146*w,.33]],.025,.008,.035);
+      ribbon(k,welt,f,[[sign*.104*w,.16],[sign*.141*w,.265],[sign*.148*w,.32]],.007,.010,.03);
+    }
+  }
+  if(!lk.pack)return;
+  // Compact backplate within the existing pack and cylinder envelope.
+  // The old teal upper housing remains in place and reads as the latch.
+  B(k,0,.306,-.219,.091,.144,.020,0x222b32);
+  B(k,0,.304,-.232,.077,.122,.010,0x627078);
+  B(k,0,.363,-.239,.069,.015,.009,0x2b6e73);
+  for(const sign of [-1,1]){
+    B(k,sign*.041,.306,-.235,.013,.136,.012,0x8a9298);
+    if(q===2){
+      // Split collars follow the existing cylindrical form, no additional
+      // functional item or effect. The original widest pack radius stays.
+      L(k,0x505b60,[[.292,.038,.038,-.215,sign*.085],[.301,.040,.040,-.215,sign*.085],[.311,.038,.038,-.215,sign*.085]],12,1,0,.5);
+    }
+  }
+  if(q===2){
+    B(k,0,.306,-.239,.057,.075,.006,0x1b252b);
+    for(let i=0;i<5;i++)B(k,0,.278+i*.014,-.244,.049,.006,.006,0x7d8590);
+    for(const sign of [-1,1]){
+      B(k,sign*.025,.248,-.237,.014,.018,.010,0xc9c2b4);
+      B(k,sign*.027,.341,-.240,.009,.013,.007,0x737d80);
+    }
   }
 }
 
@@ -659,6 +712,51 @@ export function makePerson(look = LOOKS.hero) {
   g.userData.j = j; g.userData.look = lk;
   animatePerson(g, {}, 0);
   return g;
+}
+
+// The normal hero only, invoked by player.js. Avoid makePerson/cache changes:
+// cinematic/preview/crowd actors never enter this path. Keep the mesh object,
+// joint hierarchy, moving coat buffers, equipment and animation state intact.
+const worldHeroTiers=new WeakMap();
+const heroStaticParts=['head','torso'];
+const byteCost=g=>Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,0)+(g.index?.array.byteLength||0);
+const triangleCost=g=>(g.index?.count??g.attributes.position.count)/3;
+export const WORLD_HERO_DETAIL_LIMITS=Object.freeze({extraTriangles:900,ownedBytes:160*1024});
+export function releaseWorldHeroDetail(rig) {
+  const live=worldHeroTiers.get(rig);if(!live)return;
+  for(const r of live.parts){if(r.mesh.geometry===r.owned)r.mesh.geometry=r.base;r.owned?.dispose();}
+  worldHeroTiers.delete(rig);
+}
+export function setWorldHeroDetail(rig, quality) {
+  if(!rig)return false;
+  const lk=rig.userData.look;
+  if(!lk?.hero||lk.species!=='human'||lk.trooper||!(quality===1||quality===2)){
+    releaseWorldHeroDetail(rig);return quality===0;
+  }
+  const old=worldHeroTiers.get(rig);if(old?.quality===quality)return old.ok;
+  const parts=heroStaticParts.map(name=>{
+    const mesh=rig.userData.j[name].children.find(m=>m.isMesh&&m.material===figureMat);
+    return {name,mesh,base:old?.parts.find(p=>p.name===name)?.base??mesh?.geometry};
+  });
+  if(parts.some(p=>!p.base))return false;
+  // Build candidate replacements before changing visibility. Use the exact
+  // existing static indexing path to reduce both upload and owned CPU bytes.
+  for(const r of parts){
+    const k=new Kit(),look={...lk,worldDetail:quality};
+    if(r.name==='head')headGeo(k,look);else{torsoGeo(k,look);worldHeroTorso(k,look);}
+    r.owned=indexStaticBatch(soften(k.litGeo()));
+    r.owned.computeBoundingBox();r.owned.computeBoundingSphere();r.base.computeBoundingBox();
+  }
+  const extra=parts.reduce((n,r)=>n+triangleCost(r.owned)-triangleCost(r.base),0), bytes=parts.reduce((n,r)=>n+byteCost(r.owned),0);
+  const valid=extra>0&&extra<=WORLD_HERO_DETAIL_LIMITS.extraTriangles&&bytes<=WORLD_HERO_DETAIL_LIMITS.ownedBytes&&parts.every(r=>{
+    const a=r.base.boundingBox,b=r.owned.boundingBox;
+    return b.min.distanceTo(a.min)<.018&&b.max.distanceTo(a.max)<.018;
+  });
+  if(!valid){for(const r of parts)r.owned.dispose();releaseWorldHeroDetail(rig);worldHeroTiers.set(rig,{quality,ok:false,parts:[]});return false;}
+  releaseWorldHeroDetail(rig);
+  for(const r of parts)r.mesh.geometry=r.owned;
+  worldHeroTiers.set(rig,{quality,ok:true,parts});
+  return true;
 }
 
 // ---------------------------------------------------------------- animation

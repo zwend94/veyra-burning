@@ -314,6 +314,7 @@ assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+qualityRow.replace('300',
 for (const path of ['js/asset-quality.js','js/asset-places.js','assets/buildings/chandra-garden-arcade-high.glb','assets/props/witness-terminal-high.glb']) {
   const p=plan([path]);for (const prefix of ['asset-quality-visual-','chandra-ceramic-quality-','kharuun-highwater-','kharuun-copper-interior-']) assert.ok(p.browser.includes(prefix),path+' '+prefix);
 }
+for(const path of ['js/people.js','js/player.js','tests/hero-native-quality.cjs']){const p=plan([path]);assert.ok(p.browser.includes('hero-native-quality-'),path);assert.ok(p.deterministic.includes('node-equipment-appearance')||p.deterministic.includes('node-'),path);}
 assert.ok(plan(['tests/local-work.cjs']).browser.includes('local-work-kharuun'));
 assert.ok(plan(['js/kh-shared-carry.js']).browser.includes('local-work-kharuun'));
 const qualityPlan=plan(['js/asset-quality.js','js/asset-places.js','tools/build-cast-assets.mjs','tools/build-cinder-cast.mjs','tools/build-kit-assets.mjs','tools/registry/quality-variants.mjs','tools/update-asset-manifest.mjs','tests/asset-quality-visual.cjs','tests/suite.cjs'],false,{registryOnly:true});

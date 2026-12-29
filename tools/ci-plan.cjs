@@ -20,7 +20,7 @@ const areas = {
   act1: ['act1-first-blade','act1-sanctuary-save','act1-malek-save','act1-duels','stillblade-forms-touch'],
   rpg: ['rpg-systems-desktop','rpg-systems-phone','shop','safehouse','residence-stash-','trade','economy'],
   cinder: ['cinder-crew-'],
-  assets: ['cinder-crew-','fleet-detail-desktop','fleet-detail-phone','asset-showroom', 'asset-quality-visual-', 'chandra-ceramic-quality-', 'kharuun-highwater-', 'kharuun-copper-interior-', 'asset-cache-', 'quality', 'budget-phone', 'budget-desktop'],
+  assets: ['cinder-crew-','fleet-detail-desktop','fleet-detail-phone','asset-showroom', 'asset-quality-visual-', 'hero-native-quality-', 'chandra-ceramic-quality-', 'kharuun-highwater-', 'kharuun-copper-interior-', 'asset-cache-', 'quality', 'budget-phone', 'budget-desktop'],
 };
 const groups = {
   territory: /^(js\/(?:territory(?:-lines)?|liberation)\.js$|tests\/territory(?:-input)?\.)/,
@@ -40,7 +40,7 @@ const groups = {
   act1: /^(js\/(act1|hush|stillblade|melee|powers|missions|people|saves)|tests\/(act1|hush|stillblade))/,
   rpg: /^(js\/(rpg|catalog|item-families|equipment|inventory|invui|shop|merchants|safehouse|personal-rest|player|saves)|tests\/(rpg|equipment|commerce|residence-stash|safehouse))/,
   cinder: /^(js\/cinder-crew\.js$|tools\/build-cinder-cast\.mjs$|tests\/cinder-crew(?:-browser)?\.)/,
-  assets: /^(tools\/(?:build-cast-assets|build-cinder-cast|build-kit-assets|registry\/quality-variants|update-asset-manifest)\.mjs$|assets\/|asset-showroom\.html|js\/(asset|gfx|post|weather|celestial|planet-art|city|world|zenith|fleet-detail|chandra|elyndra|habes|space|kharuun|people|crowd|equipment-appearance|static-buffers|rig-shadow)|tests\/(asset|budget|fleet-detail|gfx|quality|gpu-check))/,
+  assets: /^(tools\/(?:build-cast-assets|build-cinder-cast|build-kit-assets|registry\/quality-variants|update-asset-manifest)\.mjs$|assets\/|asset-showroom\.html|js\/(asset|gfx|post|weather|celestial|planet-art|city|world|zenith|fleet-detail|chandra|elyndra|habes|space|kharuun|people|crowd|equipment-appearance|static-buffers|rig-shadow)|tests\/(asset|budget|fleet-detail|gfx|quality|gpu-check|hero-native-quality))/,
 };
 // Each feature is mapped to its existing deterministic dependencies, not a
 // universal Tier 1 run. Cross-system, persistence and unknown changes retain
@@ -63,7 +63,7 @@ const deterministic = {
   act1: ['node-act1-route','node-hush-disciplines','node-stillblade-forms','node-veyra-campaign','node-saves','node-prologue','node-mission-cues'],
   rpg: ['node-residence-stash','node-rpg-','node-equipment-appearance','node-catalog','node-items','node-commerce','node-econ','node-saves','node-relations'],
   cinder: ['node-cinder-crew','node-asset-library','node-asset-places','node-asset-index'],
-  assets: ['node-cinder-crew','node-fleet-detail','node-asset-cache','node-asset-library','node-asset-places','node-asset-index','node-gpu-check','node-city-cache','node-metro','node-chandra','node-habes','node-elyndra','node-native-orbital-art','node-zenith'],
+  assets: ['node-equipment-appearance','node-cinder-crew','node-fleet-detail','node-asset-cache','node-asset-library','node-asset-places','node-asset-index','node-gpu-check','node-city-cache','node-metro','node-chandra','node-habes','node-elyndra','node-native-orbital-art','node-zenith'],
 };
 const dataChecks = {
   'js/lines.js': ['node-civilian-depth','node-veyra-campaign','node-mission-cues','node-onboarding'],
