@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
-import { createExpansionLeases, createExpansionRegistry, migrateExpansionState } from '../js/galactic-expansions.js';
+import { copyManifest, BASE_WORLD_IDS, createExpansionLeases, createExpansionRegistry, migrateExpansionState } from '../js/galactic-expansions.js';
 import { BASE_GALACTIC_NODES, BASE_WORLD_ZONES, createGalacticGeography, REGIONAL_TARGETS } from '../js/galactic-geography.js';
 import { createSkipDrive } from '../js/galactic-travel.js';
 import { createNarrativeRegistry, GALACTIC_STATE_KEY } from '../js/galactic-narrative.js';
@@ -45,6 +45,19 @@ assert.equal(both.accessible('three'), true);
 assert.equal(both.accessible('four'), false);
 assert.deepEqual(onlyOne.discoverable().map(p => p.id), ['one', 'two', 'three']);
 assert.equal(createExpansionRegistry(packs, { ...policy, accessible: ['three'] }).accessible('three'), false);
+assert.deepEqual(BASE_WORLD_IDS, Object.keys(BASE_WORLD_ZONES));
+assert.throws(() => createExpansionRegistry([manifest('one', { planets: ['veyra'] })], policy), /cannot claim base world/);
+assert.throws(() => copyManifest({ injected: new Map() }), /JSON data/);
+assert.throws(() => copyManifest({ invalid: [NaN] }), /JSON data/);
+assert.throws(() => copyManifest({ invalid: Array(2) }), /dense JSON arrays/);
+const cycle = {}; cycle.self = cycle;
+assert.throws(() => copyManifest(cycle), /JSON data/);
+const mutable = manifest('one', { planets: ['world-one'] });
+const immutable = createExpansionRegistry([mutable], policy);
+mutable.planets.push('world-spare');
+assert.deepEqual(immutable.registered('one').planets, ['world-one']);
+assert.throws(() => immutable.registered('one').planets.push('world-spare'), TypeError);
+
 assert.equal(createExpansionRegistry([manifest('one', { resources: ['candidate'] })], policy).accessible('one'), false);
 assert.equal(createExpansionRegistry([manifest('one', { resources: ['candidate'] })], {
   ...policy, approvedResources: ['candidate'],
@@ -184,6 +197,13 @@ assert.deepEqual(saved.flags.unrelated, baseFlags.unrelated);
 assert.equal(narrativeOne.progress(saved.flags, 'second-file'), null);
 assert.equal(narrative.progress(saved.flags, 'second-file').variables.public, true);
 assert.equal(narrative.start({ [GALACTIC_STATE_KEY]: { version: 2, campaigns: {} } }, 'first-file'), null);
+const unknownCampaign = { ...baseFlags, [GALACTIC_STATE_KEY]: {
+  version: 1, campaigns: { 'first-file': { node: 'future-node', variables: {} } },
+} };
+assert.equal(narrative.progress(unknownCampaign, 'first-file'), null);
+assert.equal(narrative.start(unknownCampaign, 'first-file'), null);
+assert.equal(unknownCampaign[GALACTIC_STATE_KEY].campaigns['first-file'].node, 'future-node');
+
 
 const events = [];
 let finish;
@@ -191,7 +211,7 @@ const acquire = createExpansionLeases(onlyOne, async (id, { signal }) => {
   events.push(`load:${id}`);
   if (events.length === 1) await new Promise(resolve => { finish = resolve; });
   if (signal.aborted) events.push('cancelled');
-  return { value: id, dispose: () => events.push(`dispose:${id}`) };
+  return { value: id, assetBytes: 14000, dispose: () => events.push(`dispose:${id}`) };
 });
 assert.equal(acquire('world-two'), null);
 const failedLoad = createExpansionLeases(onlyOne, async () => { throw new Error('asset failure'); });
@@ -221,6 +241,39 @@ c.release();
 assert.equal(events.filter(e => e === 'dispose:world-spare').length, 0);
 d.release();
 assert.equal(events.filter(e => e === 'dispose:world-spare').length, 1);
+// Pack byte capacity is aggregate, shared acquisitions charge only once,
+// and an independently enabled pack cannot consume another pack's budget.
+const byteRegistry = createExpansionRegistry([
+  manifest('one', { planets: ['world-one', 'world-spare'], budgets: { assetBytes: 100, residentWorlds: 2, eventsPerTick: 1 } }),
+  manifest('two', { planets: ['world-two'], budgets: { assetBytes: 100, residentWorlds: 1, eventsPerTick: 1 } }),
+], policy);
+const disposed = [];
+const byteAcquire = createExpansionLeases(byteRegistry, id => ({
+  value: id, assetBytes: 60, dispose: () => disposed.push(id),
+}));
+const byteA = byteAcquire('world-one'), byteShared = byteAcquire('world-one');
+assert.deepEqual(await Promise.all([byteA.ready, byteShared.ready]), ['world-one', 'world-one']);
+const over = byteAcquire('world-spare');
+await assert.rejects(over.ready, /asset-byte budget/);
+assert.deepEqual(disposed, ['world-spare']);
+over.release();
+const otherPack = byteAcquire('world-two');
+assert.equal(await otherPack.ready, 'world-two');
+byteA.release();
+assert.deepEqual(disposed, ['world-spare']);
+byteShared.release();
+const retry = byteAcquire('world-spare');
+assert.equal(await retry.ready, 'world-spare');
+retry.release();
+otherPack.release();
+assert.deepEqual(disposed, ['world-spare', 'world-one', 'world-spare', 'world-two']);
+let unmeasuredDisposals = 0;
+const unmeasuredAcquire = createExpansionLeases(byteRegistry, () => ({
+  value: {}, dispose: () => unmeasuredDisposals++,
+}));
+await assert.rejects(unmeasuredAcquire('world-one').ready, /unmeasured/);
+assert.equal(unmeasuredDisposals, 1);
+
 const versioned = createExpansionRegistry([
   manifest('one', { save: { version: 2, rollbackFloor: 1, migrations: ['new-receipt'] } }),
 ], policy);
@@ -232,6 +285,15 @@ const newState = migrateExpansionState(versioned, 'one', oldState, {
 assert.deepEqual(newState, { version: 2, data: { receipt: { public: false } } });
 assert.equal(oldState.data.receipt, false);
 assert.equal(migrateExpansionState(onlyOne, 'one', newState), null);
+assert.equal(migrateExpansionState(versioned, 'one', oldState, {
+  'new-receipt': data => { data.receipt = true; throw new Error('failed migration'); },
+}), null);
+assert.equal(oldState.data.receipt, false);
+assert.equal(migrateExpansionState(versioned, 'one', oldState, {
+  'new-receipt': () => ({ nonserializable: new Map() }),
+}), null);
+assert.deepEqual(migrateExpansionState(versioned, 'one', newState), newState);
+
 
 const processEvents = createGalacticEvents([
   { id: 'first-market', at: 1, pack: 'one', region: 'starter', kind: 'commerce' },

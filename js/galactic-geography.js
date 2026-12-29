@@ -54,6 +54,9 @@ export function createGalacticGeography(nodes, registry) {
         (world && registry.owner('planet', node.id) !== node.pack))) {
       throw new Error(`Invalid geographic ownership: ${node.id}`);
     }
+    if (world && Object.hasOwn(BASE_WORLD_ZONES, node.id) && node.pack != null) {
+      throw new Error(`Expansion cannot claim base world: ${node.id}`);
+    }
     if (world && node.pack == null && !Object.hasOwn(BASE_WORLD_ZONES, node.id)) {
       throw new Error(`Unknown base world: ${node.id}`);
     }

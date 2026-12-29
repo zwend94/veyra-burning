@@ -174,7 +174,9 @@ export function createNarrativeRegistry({ eras, history = [], characters, campai
     progress: getProgress,
     start(flags, id) {
       const story = getStory(id);
-      if (!story || getProgress(flags, id) || story.requires.some(dep => !getProgress(flags, dep)?.completed)) return null;
+      // An unrecognized existing record is recoverable data, not a new game.
+      const saved = flags?.[GALACTIC_STATE_KEY]?.campaigns;
+      if (!story || (saved != null && Object.hasOwn(saved, id)) || story.requires.some(dep => !getProgress(flags, dep)?.completed)) return null;
       const vars = { ...story.defaults };
       for (const item of story.imports) {
         const record = getProgress(flags, item.campaign);

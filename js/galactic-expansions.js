@@ -4,6 +4,8 @@ export const EXPANSION_STATES = Object.freeze([
   'verified', 'release-candidate', 'released', 'disabled',
 ]);
 
+export const BASE_WORLD_IDS = Object.freeze(['veyra', 'kharuun', 'elyndra', 'chandra', 'habes']);
+
 export const isGalacticId = value => typeof value === 'string' && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(value) && value.length <= 80;
 export const isRecord = value => value != null && Object.getPrototypeOf(value) === Object.prototype;
 const whole = value => Number.isSafeInteger(value) && value >= 0;
@@ -21,17 +23,27 @@ const requirements = list => Array.isArray(list) && list.every(r => isRecord(r) 
   && new Set(list.map(r => r.id)).size === list.length;
 
 export function copyManifest(value) {
-  const copy = structuredClone(value);
-  const visited = new WeakSet();
+  // Only JSON-like data can be immutable and persist across serialization.
+  // Freezing Map/Date/typed objects does not protect their internal state.
+  const ancestors = new WeakSet();
   function freeze(item) {
-    if (item && typeof item === 'object' && !visited.has(item)) {
-      visited.add(item);
-      for (const child of Object.values(item)) freeze(child);
-      Object.freeze(item);
+    if (item === null || ['string', 'boolean'].includes(typeof item) ||
+        (typeof item === 'number' && Number.isFinite(item))) return item;
+    if (!(Array.isArray(item) || isRecord(item)) || ancestors.has(item)) {
+      throw new Error('Manifest must contain finite, acyclic JSON data');
     }
-    return item;
+    ancestors.add(item);
+    const entries = Object.entries(item);
+    if (Array.isArray(item) && (entries.length !== item.length || entries.some(([key], index) => key !== String(index)))) {
+      throw new Error('Manifest arrays must be dense JSON arrays');
+    }
+    const copied = entries.filter(([, child]) => Array.isArray(item) || child !== undefined)
+      .map(([key, child]) => [key, freeze(child)]);
+    const result = Array.isArray(item) ? copied.map(([, child]) => child) : Object.fromEntries(copied);
+    ancestors.delete(item);
+    return Object.freeze(result);
   }
-  return freeze(copy);
+  return freeze(value);
 }
 
 export function indexManifests(list, kind) {
@@ -83,6 +95,9 @@ export function createExpansionRegistry(manifests, policy = {}) {
     }
     for (const [kind, values] of Object.entries({ flag: [release.flag], campaign: pack.campaigns, planet: pack.planets, character: pack.characters })) {
       for (const value of values) {
+        if (kind === 'planet' && BASE_WORLD_IDS.includes(value)) {
+          throw new Error(`Expansion cannot claim base world: ${value}`);
+        }
         const key = `${kind}:${value}`;
         if (owned.has(key)) throw new Error(`Duplicate expansion ownership: ${key}`);
         owned.set(key, id);
@@ -138,6 +153,7 @@ export function createExpansionRegistry(manifests, policy = {}) {
 export function createExpansionLeases(registry, loadWorld) {
   const pending = new Map();
   const count = new Map();
+  const residentBytes = new Map();
   return function acquire(world) {
     const owner = registry.owner('planet', world);
     if (!registry.accessible(owner)) return null;
@@ -147,8 +163,11 @@ export function createExpansionLeases(registry, loadWorld) {
       if (occupied >= registry.registered(owner).budgets.residentWorlds) return null;
       count.set(owner, occupied + 1);
       const controller = new AbortController();
-      entry = { controller, leases: 0, resource: null };
+      entry = { controller, leases: 0, resource: null, bytes: 0 };
       const retire = () => {
+        const bytes = (residentBytes.get(owner) ?? 0) - entry.bytes;
+        if (bytes) residentBytes.set(owner, bytes);
+        else residentBytes.delete(owner);
         if (pending.get(world) === entry) pending.delete(world);
         const residents = count.get(owner) - 1;
         if (residents) count.set(owner, residents);
@@ -164,6 +183,14 @@ export function createExpansionLeases(registry, loadWorld) {
           resource.dispose();
           return null;
         }
+        const bytes = (residentBytes.get(owner) ?? 0) + resource.assetBytes;
+        if (!whole(resource.assetBytes) || !whole(bytes) ||
+            bytes > registry.registered(owner).budgets.assetBytes) {
+          resource.dispose();
+          throw new Error(`Expansion asset-byte budget exceeded or unmeasured: ${world}`);
+        }
+        entry.bytes = resource.assetBytes;
+        residentBytes.set(owner, bytes);
         entry.resource = resource;
         return resource.value;
       }).finally(() => {
@@ -200,12 +227,18 @@ export function migrateExpansionState(registry, id, saved, adapters = {}) {
   const schema = registry.registered(id).save;
   if (!isRecord(saved) || !whole(saved.version) || !isRecord(saved.data) ||
       saved.version < schema.rollbackFloor || saved.version > schema.version) return null;
-  let data = structuredClone(saved.data);
-  for (let n = saved.version; n < schema.version; n++) {
-    const migration = schema.migrations[n - schema.rollbackFloor];
-    if (!Object.hasOwn(adapters, migration) || typeof adapters[migration] !== 'function') return null;
-    data = adapters[migration](data);
-    if (!isRecord(data)) return null;
+  try {
+    let data = structuredClone(copyManifest(saved.data));
+    for (let n = saved.version; n < schema.version; n++) {
+      const migration = schema.migrations[n - schema.rollbackFloor];
+      if (!Object.hasOwn(adapters, migration) || typeof adapters[migration] !== 'function') return null;
+      data = adapters[migration](data);
+      if (!isRecord(data)) return null;
+      data = structuredClone(copyManifest(data));
+    }
+    return { version: schema.version, data };
+  } catch {
+    // A failed migration must never poison the source or block base-game load.
+    return null;
   }
-  return { version: schema.version, data };
 }
