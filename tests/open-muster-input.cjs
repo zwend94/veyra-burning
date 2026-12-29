@@ -50,7 +50,18 @@ require('./lib.cjs').run(async p=>{
   await step(.5);
   p.ok(await choose(/Ask her to stand down/),'actual noncombat choice in the cabin');await step(1.4);
   const surrendered=await state();p.ok(surrendered.m.taken&&surrendered.align===Math.min(100,restored.align+4),'captain yielded through authored dialogue and alignment earned once, no damage injection');
-  p.ok(await choose(/Open her holds to the city/),'ordinary final allocation choice');await step(2);await read();await step(1.3);
+  // The parley can open 17m from the captain; the separate allocation desk
+  // requires ordinary approach within 8m (or the actual 3.4m interaction).
+  // The prior fixture opened parley at 16.65m, then waited ~12.65m from the desk.
+  const desk=await p.evaluate(()=>{const h=VB.G.handles.find(h=>h.zone==='space'&&h.label==='Decide about the Writ');return h?.pos.toArray();});
+  p.ok(Array.isArray(desk),'actual next allocation desk interaction registered after the earned captain choice');
+  if(!Array.isArray(desk))throw new Error('Writ allocation desk unavailable after earned checkpoint');
+  const approached=await walk(desk,'Decide about the Writ');await step(.35);
+  if(await p.evaluate(()=>!VB.ui.isOpen()&&/Decide about the Writ/.test(B.prompt())))await input('KeyE','act');
+  const allocationArrival=await p.evaluate(desk=>({dock:VB.G.api.dockedAt(),dialog:document.querySelector('.talk')?.getAttribute('aria-label'),distance:VB.P.pos.distanceTo(new VB.P.pos.constructor(...desk)),pos:VB.P.pos.toArray(),prompt:B.prompt()}),desk);
+  p.ok(approached&&allocationArrival.dock==='writ'&&['Captain Orrin','The Writ'].includes(allocationArrival.dialog)&&allocationArrival.distance<=8.1,'ordinary physical approach opens the actual allocation desk conversation '+JSON.stringify(allocationArrival));
+  if(!approached||!['Captain Orrin','The Writ'].includes(allocationArrival.dialog))throw new Error('Writ allocation desk was not reached by ordinary input');
+  p.ok(await choose(/Open her holds to the city/),'ordinary final allocation choice');await step(2);p.ok(await read(),'ordinary farewell dialogue closes');await step(1.3);
   const done=await state();p.ok(done.m.end==='holds'&&done.mounts===1&&done.dock==='writ'&&done.job===null&&done.credits>=restored.credits+1500&&done.module,'earned final outcome once, remains physically aboard');
   await p.shot('muster-holds-'+tag);await measure('Writ completed');
   await p.reload({waitUntil:'commit'});await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000,polling:100});await click(p.getByRole('button',{name:/continue/i}).first());await step(.65);
