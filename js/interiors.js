@@ -563,7 +563,7 @@ export async function openCommerceInterior(d,door,trade){
   const x=door.front.x,z=door.front.z;
   if(rooms.some(r=>Math.abs(r.x-x)<r.ext+12&&Math.abs(r.z-z)<r.ext+12))return false;
   const lodging=d.lodging===true,dispatch=d.dispatch===true;
-  const def={id:(lodging?'lodging:':dispatch?'dispatch:':'retail:')+d.id,name:d.name,blurb:lodging?'A quiet room with paid rest and a real bed.':dispatch?'A working regional courier dispatch office.':'An open, furnished working shop.',kind:lodging?'lodging':dispatch?'dispatch':'shop',town:'halden',vendor:lodging||dispatch?null:d.id,x,z,w:7,d:6,h:4.2,seed:9131,amb:[0xffe0c0,.8],clear:.75};
+  const def={id:(lodging?'lodging:':dispatch?'dispatch:':'retail:')+d.id,name:d.name,blurb:lodging?'A quiet room with paid rest and a real bed.':dispatch?'A working regional courier dispatch office.':'An open, furnished working shop.',kind:lodging?'lodging':dispatch?'dispatch':'shop',town:d.place||'halden',vendor:lodging||dispatch?null:d.id,x,z,w:7,d:6,h:4.2,seed:9131,amb:[0xffe0c0,.8],clear:.75};
   const B=builder(def);
   B.style({floor:['plate',0x4a4236,.9,.9],skirt:0x241a14,wains:0x624835,rail:0xb08a58,upper:0x9a8872,ceil:0x2e2824,pw:.9});
   B.shell(7,6,0x5a4a3a,0x2a241c,0x332b22);

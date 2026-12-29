@@ -62,6 +62,7 @@ export function initPortalPrototype(open,choose=o=>ui.choose(o)){
     },remove(){}};
     G.handles.push(handle);handles.set(id,handle);
   }
+  initKettleKiosks(open,choose);
   return handles.get(PORTAL_SHOP)||null;
 }
 
@@ -113,4 +114,35 @@ function initPellFreight(site,id){
     });
   },remove(){}};
   G.handles.push(handle);handles.set(id,handle);
+}
+
+
+// Kettle Row's two actual corner-store shells, independent of the existing
+// Long Kettle plaza counter. Ordinary retail stock and receipts stay in the
+// same commerce registry, with the same bounded native portal rooms.
+const kettleKiosks={
+  west:{id:'s_rows_kettle_bakery',name:'Kettle Row Bakery',keeper:'Bren Hollin',look:'brisk',mul:.98,stock:[['steam_bun',8],['sunfruit',5],['glass_candy',5],['dock_stout',4]],greeting:'Hot buns and provisions for the climb. The Long Kettle serves a full meal in the plaza.'},
+  east:{id:'s_rows_kettle_tea',name:'Kettle Row Tea & Provisions',keeper:'Mina Serel',look:'marsh',mul:1.05,stock:[['bitterleaf',8],['night_coffee',7],['culvert_tea',6],['compass_pie',4]],greeting:'Tea, coffee and something sweet for the road. All for sale, and I buy food and drink in return.'}
+};
+function initKettleKiosks(open,choose){
+  const pl=G.places.find(p=>p.id==='rows-kettle'&&p.zone==='city');
+  for(const site of pl?.nativeKiosks||[]){
+    const profile=kettleKiosks[site.side];if(!profile||handles.has(profile.id))continue;
+    const {id,name,keeper,look,mul,stock,greeting}=profile;
+    const front=V3(site.front.x,site.front.y,site.front.z),door={front,ox:Math.sin(site.yaw),oz:Math.cos(site.yaw)};
+    const m=merchant(id)||registerMerchant({id,who:id,world:'veyra',zone:'city',place:pl.id,name,keeper,spec:'food',stall:true,spot:front.toArray(),faction:'traders',mul,purse:350,buys:['food','drink'],stock,services:['food']});
+    const handle={get zone(){return G.mode==='foot'?'city':'';},footOnly:true,pos:front,r:2.4,label:'Enter '+name,async f(){
+      if(!near(front,2.4))return false;
+      return openCommerceInterior({...m,look},door,rm=>{
+        const counter=rm.uses.find(u=>u.label==='Talk to '+keeper);
+        const available=()=>counter&&commerceInteriorView()===rm&&near(counter.pos,counter.r);
+        if(!available())return;
+        choose({name:keeper,sub:name,text:greeting,opts:[
+          {t:'Browse wares',f:()=>{if(available())open(m.id);}},
+          {t:'Goodbye'}
+        ]});
+      });
+    },remove(){}};
+    G.handles.push(handle);handles.set(id,handle);
+  }
 }
