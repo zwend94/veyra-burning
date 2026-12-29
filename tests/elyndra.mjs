@@ -641,7 +641,48 @@ G.flags=archiveSaved.flags;G.credits=archiveSaved.credits;rpgLoad(archiveSaved.r
 assert.equal(archiveSaved.last,'chart-assembly');assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),4);
 assert.ok(unlocked(archiveId));archiveHandle().f();assert.equal(saved,compareBefore+1);assert.ok(!options.some(q=>q.t==='File the independent comparison'));
 assert.equal(G.credits,compareCredits);assert.equal(G.rpg.xp,compareXp);
-orb.unload();assert.equal(G.handles.length,0);
+// Actual native ship AI and meshes, with the same mission-tagging wrapper
+// and stale civilian input array used by main's shared ambient pass.
+const {spawnShips:spawnNative,removeEnts:removeNative,updateCombat}=await import('../js/combat.js');
+const oldEntities=G.ents,oldSpawn=G.api.spawnShips,oldRemove=G.api.removeEnts,oldSlow=G.slow;
+const ambientFlags=JSON.stringify(G.flags),ambientFunds=G.credits,ambientSaves=saved;
+G.ents=[];G.slow=1;G.mode='fly';G.docked=null;G.player.pos.copy(observatory.pos);
+G.api.spawnShips=(...args)=>spawnNative(...args).map(e=>(e.mission=true,e));
+G.api.removeEnts=removeNative;
+const fill=()=>{for(let i=0;i<10;i++)orb.ambient(G.player.pos,[...G.ents]);assert.equal(G.ents.length,4,'four-civilian cap');};
+const ambientCiv=()=>G.ents.filter(e=>e.faction==='civil'&&e.kind==='ship');
+fill();const firstWave=ambientCiv();assert.equal(firstWave.length,4);
+assert.ok(firstWave.every(e=>e.passive&&!e.mission&&e.dest&&e.group.parent),'native civilians must not retain default mission ownership');
+assert.deepEqual(new Set(firstWave.map(e=>e.type)),new Set(['freighter','shuttle','barge']));
+assert.equal(new Set(firstWave.map(e=>e.name)).size,4);assert.equal(new Set(firstWave.map(e=>e.pos.y)).size,4);
+const sourceNames=new Set(firstWave.map(e=>e.name)),hullBounds=new Map();
+for(const e of firstWave){
+ hullBounds.set(e.type,new THREE.Box3().setFromObject(e.group).getSize(V3()).toArray().map(v=>Math.round(v)).join(','));
+ for(let n=0;n<=12;n++){const p=e.pos.clone().lerp(e.dest,n/12);assert.equal(solid(p.x,p.y,p.z,e.r,e.r).length,0,'native ambient lane clears orbital solids');}
+}
+assert.equal(new Set(hullBounds.values()).size,3,'three existing visibly different hull envelopes');
+let flightSeconds=0;
+for(let i=0;i<1400&&!firstWave.every(e=>e.arrived);i++){updateCombat(.2);flightSeconds+=.2;}
+assert.ok(firstWave.every(e=>e.arrived&&e.pos.distanceTo(e.dest)<80),'all four real passive ship controllers reach their destinations');
+const staleCiv=[...ambientCiv()];orb.ambient(G.player.pos,staleCiv);
+assert.ok(firstWave.every(e=>!e.alive&&!e.group.parent),'arrivals left in the local registry are retired');assert.equal(G.ents.length,1,'retired slots replenish even with a stale civilian snapshot');
+fill();const secondWave=[...ambientCiv()];
+for(let i=0;i<1400&&!secondWave.every(e=>e.arrived);i++)updateCombat(.2);
+assert.ok(secondWave.every(e=>e.arrived));
+const staleAfterMain=[...ambientCiv()];for(const e of staleAfterMain)if(e.arrived&&!e.mission)removeNative([e]);
+orb.ambient(G.player.pos,staleAfterMain);assert.equal(G.ents.length,1,'shared ambient cleanup also frees the slot immediately');fill();
+orb.refresh();assert.equal(G.ents.length,0,'refresh retires all local native civilians');
+G.player.pos.copy(archivePlace.pos);fill();
+assert.ok(ambientCiv().every(e=>!sourceNames.has(e.name)),'Chart Assembly has different civilian route labels');
+assert.deepEqual(new Set(ambientCiv().map(e=>e.type)),new Set(['freighter','shuttle','barge']));
+orb.refresh();assert.equal(G.ents.length,0);
+const foreign=G.api.spawnShips('shuttle','civil',1,G.player.pos.clone().add(V3(0,700,900)),{spread:0,passive:true})[0];
+foreign.arrived=true;fill();assert.ok(foreign.alive&&foreign.mission,'another system’s mission actor counts toward cap and is not retired');
+orb.unload();assert.equal(G.handles.length,0);assert.deepEqual(G.ents,[foreign],'unload removes only Elyndra-owned traffic');removeNative([foreign]);assert.equal(G.ents.length,0);
+orb.ambient(G.player.pos,[]);assert.equal(G.ents.length,0,'unloaded orbit cannot spawn traffic');
+G.ents=oldEntities;G.api.spawnShips=oldSpawn;G.api.removeEnts=oldRemove;G.slow=oldSlow;
+assert.equal(JSON.stringify(G.flags),ambientFlags);assert.equal(G.credits,ambientFunds);assert.equal(saved,ambientSaves);
+console.log('Elyndra native civilian lanes',JSON.stringify({hullTypes:[...hullBounds.keys()],firstWaveTravelSeconds:flightSeconds,peak:4}));
 // The actual catalog model IDs all decode in bounded local acquisition windows.
 const {readFile}=await import('node:fs/promises');const {createAssetLibrary}=await import('../js/asset-library.js');const {props}=await import('../js/elyndra.js');const base=new URL('../',import.meta.url);const lib=createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async u=>{const file=await readFile(new URL(u.pathname.slice(1),base));return{ok:true,json:async()=>JSON.parse(file.toString()),arrayBuffer:async()=>file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength)};}});
 const {COASTAL_PROPS,CINDER_PROPS}=await import('../js/elyndra.js'),{ARCHIPELAGO_PROPS}=await import('../js/elyndra-archipelago-scene.js');for(const q of [...props,...COASTAL_PROPS,...CINDER_PROPS,...ARCHIPELAGO_PROPS,...CONSERVATION_PROPS]){const lease=await lib.get(q.id);assert.ok(lease.triangles<10000);lease.release();assert.equal(lib.usage().bytes,0);}
