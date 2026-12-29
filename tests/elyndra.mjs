@@ -445,6 +445,52 @@ const positionCheck=()=>{
  assert.ok(!G.handles.some(h=>h.pos.x===center.x-6&&h.pos.z===center.z-59),'no stale old dispatch');
 };
 positionCheck();
+
+// Chart Assembly's advertised public archive is independently reachable
+// before accepting Ocean Drift and uses only existing earned prospect state.
+const {CHART_ARCHIVE_ROW}=await import('../js/elyndra-orbit.js');
+const archiveId='chart-assembly-comparison',archivePlace=G.places.find(q=>q.zone===EORBIT&&q.id==='chart-assembly');
+const archiveHandle=()=>G.handles.find(h=>h.label==='Read Chart Assembly public archive');
+const archiveCenter=archivePlace.cap.pos,archivePad=archivePlace.pads[0],archiveHull=VEH.kestrel;
+const archiveExit=V3(archivePad.x-archiveHull.r*.5-1.4,archivePad.y+.05,archivePad.z);
+const archiveHalf=archiveHull.half??[archiveHull.r*.27,archiveHull.r*.7],archiveParked={x0:archivePad.x-archiveHalf[0],x1:archivePad.x+archiveHalf[0],y0:archivePad.y,y1:archivePad.y+archiveHull.rest+.5,z0:archivePad.z-archiveHalf[1],z1:archivePad.z+archiveHalf[1]};
+const unparkArchive=addProvider(EORBIT,(x,z,r,out)=>{if(archiveParked.x1>x-r&&archiveParked.x0<x+r&&archiveParked.z1>z-r&&archiveParked.z0<z+r)out.push(archiveParked);});
+function archiveWalk(start,target,radius=0){
+ const body={p:start.clone(),v:V3(),w:.35,h:1.72,ground:true};let distance=0,time=0;
+ for(let i=0;i<5000;i++){
+  const dx=target.x-body.p.x,dz=target.z-body.p.z,rem=Math.hypot(dx,dz);if(rem<Math.max(.15,radius))return{body,distance,time};
+  const dt=Math.min(.05,rem/5),prior=body.p.clone();body.v.set(dx/rem*5,-.2,dz/rem*5);moveBody(body,dt);
+  distance+=Math.hypot(body.p.x-prior.x,body.p.z-prior.z);time+=dt;assert.ok(Math.abs(body.p.y-archivePlace.y)<.6);
+ }
+ assert.fail('blocked archive route');
+}
+const archiveContact=archiveHandle();
+assert.ok(archiveContact);assert.equal(G.handles.filter(h=>h.label===archiveContact.label).length,1);
+assert.deepEqual([archiveContact.pos.x-archiveCenter.x,archiveContact.pos.y,archiveContact.pos.z-archiveCenter.z],[-15,archivePlace.y,18]);
+const archiveArrival=archiveWalk(archiveExit,archiveContact.pos,3),archiveReturn=archiveWalk(archiveArrival.body.p,archiveExit);
+assert.ok(archiveArrival.distance<=21.3&&archiveArrival.time<=4.26&&archiveReturn.distance<=21.3&&archiveReturn.time<=4.26);
+const archiveX=CHART_ARCHIVE_ROW.at[0],archiveZ=CHART_ARCHIVE_ROW.at[1],archiveY=CHART_ARCHIVE_ROW.y;
+const archiveBox=q=>q.x0===archiveX-.7&&q.x1===archiveX+.7&&q.y0===archiveY&&q.y1===archiveY+1.4&&q.z0===archiveZ-.262&&q.z1===archiveZ+.366;
+assert.equal(archivePlace.boxes.filter(archiveBox).length,1);
+let archiveSamples=0;
+for(let dx=-.75;dx<=.75;dx+=.125)for(let dz=-.3;dz<=.4+.001;dz+=.1){
+ const x=archiveX+dx,z=archiveZ+dz;archiveSamples++;
+ assert.equal(groundAt(x,archiveY+.5,z),archiveY);
+ assert.ok(!solid(x,archiveY+.7,z,.25,.69).some(q=>q.y1>archiveY+.03&&!archiveBox(q)));
+}
+assert.equal(archiveSamples,104);
+assert.ok(archivePlace.cap.group.getObjectByName('Chart Assembly archive fallback').visible);
+const archiveBefore=saved,archiveCredits=G.credits,archiveXp=G.rpg.xp;
+G.player.pos.copy(archiveArrival.body.p).y+=1.1;G.docked='open-water-station';options=[];
+archiveContact.f();assert.equal(options.length,0,'cannot use the archive from another ship');G.docked='chart-assembly';
+archiveContact.f();assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),0);
+assert.ok(options.some(o=>o.t==='Mark Cloud Reading'));assert.ok(options.some(o=>o.t==='Mark Reef Lens'));assert.ok(!options.some(o=>o.t==='File the independent comparison'));
+const staleMark=options.find(o=>o.t==='Mark Cloud Reading').f;G.docked='open-water-station';const oldWaypoint=G.waypoint;staleMark();assert.equal(G.waypoint,oldWaypoint);G.docked='chart-assembly';
+archiveContact.f();options.find(o=>o.t==='Mark Cloud Reading').f();
+assert.equal(G.waypoint.zone,EORBIT);assert.equal(G.waypoint.label,'Cloud Reading');assert.ok(G.waypoint.pos.equals(orb.chart().places.find(q=>q.id==='cloud-reading').p));
+assert.equal(saved,archiveBefore);assert.equal(G.credits,archiveCredits);assert.equal(G.rpg.xp,archiveXp);assert.ok(!unlocked(archiveId));
+unparkArchive();
+console.log('Chart Assembly native archive walker',JSON.stringify({walk:[archiveArrival.distance,archiveArrival.time],return:[archiveReturn.distance,archiveReturn.time],footprintSamples:archiveSamples}));
 // This native walker uses the same first side exit formula and parked
 // Kestrel footprint as leave(). Nominal 5m/s simulation, not browser timing.
 const D=VEH.kestrel,R=D.r*.5+1.4;
@@ -487,13 +533,48 @@ G.player.pos.copy(rearRoute.body.p).y+=1.1;supply.f();assert.equal(shop,'open-wa
 assert.ok(G.handles.some(h=>h.label==='Browse Chart Assembly Supply'));
 console.log('Open Water native dispatch walker',JSON.stringify({outgoing:[approach.distance,approach.time],return:[returnRoute.distance,returnRoute.time],rearSupply:rearRoute.distance,footprint:sampleCount}));
 const sec=orb.chart().places.find(x=>x.id==='ocean-drift');G.mode='fly';G.veh={D:{space:true},zone:EORBIT,pos:sec.p.clone(),vel:V3()};G.player.pos.copy(sec.p);orb.update(.1,G.player.pos);assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),2);const recover=G.handles.find(h=>h.label==='Recover the manifest');assert.ok(recover);G.veh.vel.x=50;recover.f();assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),2);G.veh.vel.x=0;recover.f();assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),3);
-G.mode='foot';G.player.pos.copy(approach.body.p).y+=1.1;const before=G.credits;office.f();office.f();assert.equal(G.credits,before+540);assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),4);G.flags=dispatchReload();assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),4);office.f();assert.equal(G.credits,before+540);removeParked();orb.unload();assert.equal(G.handles.length,0);
+G.mode='foot';G.player.pos.copy(approach.body.p).y+=1.1;const before=G.credits;office.f();office.f();assert.equal(G.credits,before+540);assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),4);G.flags=dispatchReload();assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),4);office.f();assert.equal(G.credits,before+540);removeParked();
+
+// Earn each existing prospect through its original ordinary interaction.
+// The new archive is read-only until both records exist; no new rewards
+// or contract gating, only an explicit once-only journal comparison.
+for(const [i,id] of ['cloud-reading','reef-lens'].entries()){
+ const point=orb.chart().places.find(q=>q.id===id);
+ G.mode='fly';G.veh={D:{space:true},zone:EORBIT,pos:point.p.clone(),vel:V3(50,0,0)};G.player.pos.copy(point.p);orb.update(.1,G.player.pos);
+ const h=G.handles.find(q=>q.pos.equals(point.p));assert.ok(h);h.f();assert.equal(operationStage(G.flags,EORBIT,id),0,'too-fast reading still rejected');
+ G.veh.vel.set(0,0,0);h.f();assert.equal(operationStage(G.flags,EORBIT,id),4);
+ G.mode='foot';G.docked='chart-assembly';G.player.pos.copy(archiveArrival.body.p).y+=1.1;archiveHandle().f();
+ assert.equal(options.some(q=>q.t==='File the independent comparison'),i===1);
+ assert.ok(!options.some(q=>q.t==='Mark '+point.name));
+}
+const fileComparison=options.find(q=>q.t==='File the independent comparison').f;
+const compareBefore=saved,compareCredits=G.credits,compareXp=G.rpg.xp;
+G.mode='fly';fileComparison();assert.equal(saved,compareBefore);assert.ok(!unlocked(archiveId));G.mode='foot';
+fileComparison();fileComparison();assert.equal(saved,compareBefore+1);assert.equal(G.credits,compareCredits);assert.equal(G.rpg.xp,compareXp);assert.ok(unlocked(archiveId));
+assert.ok(!options.some(q=>q.t==='File the independent comparison'));
+const archiveSnapshot=stow({v:2,story:1,ship:'kestrel',last:'chart-assembly',lastZone:EORBIT,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave(),journal:journalSave()}});
+assert.ok(fieldDisk.write(2,archiveSnapshot));const archiveSaved=unstow(fieldDisk.read(2),CAP,e=>def(e?.id)?.kind!=='quest');
+G.flags=archiveSaved.flags;G.credits=archiveSaved.credits;rpgLoad(archiveSaved.rpgx.rpg);journalLoad(archiveSaved.rpgx.journal);
+assert.equal(archiveSaved.last,'chart-assembly');assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),4);
+assert.ok(unlocked(archiveId));archiveHandle().f();assert.equal(saved,compareBefore+1);assert.ok(!options.some(q=>q.t==='File the independent comparison'));
+assert.equal(G.credits,compareCredits);assert.equal(G.rpg.xp,compareXp);
+orb.unload();assert.equal(G.handles.length,0);
 // The actual catalog model IDs all decode in bounded local acquisition windows.
 const {readFile}=await import('node:fs/promises');const {createAssetLibrary}=await import('../js/asset-library.js');const {props}=await import('../js/elyndra.js');const base=new URL('../',import.meta.url);const lib=createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async u=>{const file=await readFile(new URL(u.pathname.slice(1),base));return{ok:true,json:async()=>JSON.parse(file.toString()),arrayBuffer:async()=>file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength)};}});
 const {COASTAL_PROPS,CINDER_PROPS}=await import('../js/elyndra.js'),{ARCHIPELAGO_PROPS}=await import('../js/elyndra-archipelago-scene.js');for(const q of [...props,...COASTAL_PROPS,...CINDER_PROPS,...ARCHIPELAGO_PROPS,...CONSERVATION_PROPS]){const lease=await lib.get(q.id);assert.ok(lease.triangles<10000);lease.release();assert.equal(lib.usage().bytes,0);}
 const staffRoot=new THREE.Group(),{createCoastalShift}=await import('../js/elyndra-shift.js'),staff=createCoastalShift(staffRoot);assert.equal(staffRoot.children.length,0);staff.update(.15,V3(59,8,122));assert.ok(staffRoot.children.length>0&&staffRoot.children.length<=2);staff.update(.15,V3(-700,18,673));assert.equal(staffRoot.children.length,0);staff.update(.15,V3(131,8,158));assert.ok(staffRoot.children.length>0&&staffRoot.children.length<=2);staff.dispose();assert.equal(staffRoot.children.length,0);assert.equal(G.handles.length,0);
 const {acquireRegional}=await import('../js/asset-library.js');
 const {ELYNDRA_VARIANTS,ELYNDRA_SURFACE_VARIANTS}=await import('../js/regional-asset-variants.js');
+
+// Use the same registered row and actual orbitDressing path with the
+// fixture's local licensed GLB resolver; verify native mount and eviction.
+const {orbitDressing:makeArchiveDressing}=await import('../js/orbit-dressing.js');
+const archiveNative=makeArchiveDressing(EORBIT,[CHART_ARCHIVE_ROW],{acquire:acquireRegional(ELYNDRA_VARIANTS,lib.get,{listing:lib.listing}),manifest:lib.listing});
+archiveNative.load();archiveNative.update(.1,V3(archiveX,archiveY,archiveZ));assert.equal(await archiveNative.placed.ready,1);
+const actualArchive=archiveNative.placed.group.children[0];assert.ok(actualArchive);assert.equal(actualArchive.userData.placementId,'command-console');assert.deepEqual(actualArchive.position.toArray(),[archiveX,archiveY,archiveZ]);assert.ok(lib.usage().bytes>0);
+archiveNative.update(.1,V3(archiveX+80,archiveY,archiveZ));assert.equal(archiveNative.placed.mounted,0);assert.equal(lib.usage().bytes,0);assert.equal(actualArchive.parent,null);archiveNative.unload();assert.equal(archiveNative.placed,null);
+console.log('Chart Assembly: aboard-only public prospect waypoints, once-only persisted comparison, actual native console lease and eviction');
+
 const acquireElyndraSurface=acquireRegional(ELYNDRA_SURFACE_VARIANTS,lib.get,{listing:lib.listing});
 const {ASSET_QUALITY}=await import('../js/asset-quality.js');
 const canopyId='elyndra-field-canopy',canopyFamily=ASSET_QUALITY[canopyId];
