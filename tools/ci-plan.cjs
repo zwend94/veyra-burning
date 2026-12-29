@@ -8,7 +8,7 @@ const areas = {
   wildlife: ['wildlife','planetary-wildlife-','wildlife-studies-','planet-travel'],
   ambient: ['npc-ambient-desktop','npc-ambient-phone'],
   ui: ['player-intelligence-desktop', 'player-intelligence-phone', 'mobile-ux-', 'mobile-flight-layout', 'onboarding-phone', 'onboarding-phone-wide'],
-  travel: ['veyra-orbital-expansion-','veyra-orbital-views-','planet-travel', 'zenith-commercial', 'zenith-express-', 'zenith-pavilions-', 'zenith-visual-', 'chandra-travel', 'chandra-touch', 'elyndra-desktop', 'elyndra-phone', 'elyndra-second-tally-', 'habes-browser', 'habes-first-petition-', 'orbital-discovery-depth-','kharuun-copper-interior-'],
+  travel: ['veyra-orbital-expansion-','veyra-orbital-views-','planet-travel', 'zenith-commercial', 'zenith-express-', 'zenith-pavilions-', 'zenith-visual-', 'chandra-travel', 'chandra-touch','chandra-seven-browser','chandra-seven-browser-touch', 'elyndra-desktop', 'elyndra-phone', 'elyndra-second-tally-', 'habes-browser', 'habes-first-petition-', 'orbital-discovery-depth-','kharuun-copper-interior-'],
   city: ['connected-worlds-','surface-anchorage-glass','surface-collegium-anchorage','surface-glassway','glassway-walk','halden-sanctuary-','metro', 'surface-urban', 'urban-walk','footings'],
   storefront: ['shop-accessibility-desktop','shop-accessibility-phone','shop','shop-touch','budget-phone','budget-desktop'],
   civilian: ['halden-crowd-crossing-','local-crowd-desktop','local-crowd-phone','local-counter-desktop','local-counter-phone','local-work-dialogue-'],
@@ -56,7 +56,7 @@ const deterministic = {
   ambient: ['node-npc-ambient'],
   ui: ['node-input-aim','node-objective-tracker','node-flight-hud','node-notification-priority','node-galactic-noir','node-mapdata','node-onboarding','node-destination-search','node-readability'],
   territory: ['node-territory','node-commerce','node-saves','node-factions'],
-  travel: ['node-veyra-orbital-expansion','node-fleet-detail','node-universe','node-five-worlds','node-orbital','node-orbit-facilities','node-orbital-expansion','node-celestial','node-zenith','node-vehicle-state','node-kharuun-','node-chandra','node-elyndra','node-habes','node-saves'],
+  travel: ['node-veyra-orbital-expansion','node-fleet-detail','node-universe','node-five-worlds','node-orbital','node-orbit-facilities','node-orbital-expansion','node-celestial','node-zenith','node-vehicle-state','node-kharuun-','node-chandra','node-chandra-seven','node-elyndra','node-habes','node-saves'],
   city: ['node-ordinary-route-diagnostic','node-halden-sanctuary','node-city-cache','node-road','node-bridge','node-surface-','node-metro','node-mapdata','node-liftmarks','node-deeplevels','node-interiors','node-rover'],
   storefront: ['node-shop-accessibility','node-commerce','node-saves','node-interiors'],
   civilian: ['node-local-work','node-civilian-depth','node-local-counter-context','node-interior-service-rounds','node-tamsin-followup','node-relations','node-cards','node-commerce','node-jobplay','node-factions'],
@@ -70,7 +70,7 @@ const deterministic = {
   act1: ['node-act1-route','node-hush-disciplines','node-stillblade-forms','node-veyra-campaign','node-saves','node-prologue','node-mission-cues'],
   rpg: ['node-residence-stash','node-rpg-','node-equipment-appearance','node-catalog','node-items','node-commerce','node-econ','node-saves','node-relations'],
   cinder: ['node-cinder-crew','node-asset-library','node-asset-places','node-asset-index'],
-  assets: ['node-galactic-resources','node-native-figure-buffers','node-cinder-crew','node-fleet-detail','node-asset-cache','node-asset-library','node-asset-places','node-asset-index','node-gpu-check','node-city-cache','node-metro','node-chandra','node-habes','node-elyndra','node-native-orbital-art','node-zenith'],
+  assets: ['node-galactic-resources','node-native-figure-buffers','node-cinder-crew','node-fleet-detail','node-asset-cache','node-asset-library','node-asset-places','node-asset-index','node-gpu-check','node-city-cache','node-metro','node-chandra','node-chandra-seven','node-habes','node-elyndra','node-native-orbital-art','node-zenith'],
 };
 const dataChecks = {
   'js/lines.js': ['node-civilian-depth','node-veyra-campaign','node-mission-cues','node-onboarding'],

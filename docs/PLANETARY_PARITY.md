@@ -1,4 +1,70 @@
-# Planetary parity development checkpoint (2026-12-27)
+# Planetary parity: measured inventory and expansion order
+
+## Measured inventory (2026-12-28, main at `ed09c95`)
+
+Every number below comes from the running game: `node tools/planet-inventory.cjs` loads each world through its own registration and applies the same probes. "Served" is walkable ground within 40 m of a live interaction for a new visitor, so it separates places with something to do from open country. "Indoor" is roofed floor with walls on at least three sides.
+
+| | Veyra | Elyndra | Chandra | Kharuun | Habes |
+|---|--:|--:|--:|--:|--:|
+| Ground inside the fence, m² | no finite fence | 1,407,060 (dry) | 2,544,516 | 6,676,524 | 2,215,044 |
+| Walkable ground, m² | 1,116,388 (decks) | 1,390,536 | 2,517,552 | 6,502,716 | 2,177,460 |
+| **Served ground, m²** | **362,568** | **139,212** | **121,248** | **99,828** | **68,436** |
+| Served share of walkable | 32% | 10% | 4.8% | 1.5% | 3.1% |
+| Indoor floor, m² (rooms) | 9,376 (13) + open shops | 4,727 (40) | 6,329 (20) | 3,150 (26) | 6,287 (30) |
+| Public roads, m | deck network, not listed by the chart | 1,366 | 3,850 | 5,415 | 3,754 |
+| Registered places | 44 | 6 | 4 | 8 | 5 |
+| **Live interactions** | **241** | **67** | **37** | **43** | **28** |
+| Talk prompts | 52 named people | 20 | 15 | 14 | 6 |
+| Ambient crowd | 3,092 | 53 | 51 | 55 | 73 |
+| Merchants | 47 | 7 | 5 | 8 | 4 |
+| Main campaign units (`gameplay-metrics-schema.js`) | prologue + 15 | 1 (four acts) | 3 | 5 | 3 |
+| Orbit: docked places | 5 | 2 | 2 | 4 | 2 |
+| Orbit: live interactions | 124 | 2 | 2 | 3 | 1 |
+| Orbit: merchants | 19 | 2 | 1 | 2 | 1 |
+
+### After expansion
+
+| | Before | After | Where |
+|---|--:|--:|---|
+| Habes walkable ground, m² | 2,177,460 | 3,416,400 (+57%) | [#287](https://github.com/zwend94/veyra-burning/pull/287), Corrowmere and Threadneedle Light |
+| Habes served ground, m² | 68,436 | 167,148 (+144%) | |
+| Habes indoor floor, m² (rooms) | 6,287 (30) | 12,344 (68) | |
+| Habes interactions / talk / merchants / crowd | 28 / 6 / 4 / 73 | 60 / 17 / 7 / 141 | |
+| Habes orbit: docks / interactions / merchants | 2 / 1 / 1 | 3 / 11 / 2 | |
+| Chandra walkable ground, m² | 2,517,552 | 3,627,324 (+44%) | [#289](https://github.com/zwend94/veyra-burning/pull/289), Sevenbridge and Kite Harbour |
+| Chandra served ground, m² | 121,248 | 211,644 (+75%) | |
+| Chandra indoor floor, m² (rooms) | 6,329 (20) | 11,191 (47) | |
+| Chandra interactions / talk / merchants / crowd | 37 / 15 / 5 / 51 | 68 / 24 / 9 / 155 | |
+| Chandra orbit: docks / interactions / merchants | 2 / 2 / 1 | 3 / 13 / 2 | |
+
+These rows describe draft branches, not `main`.
+
+Reading notes. Later story steps add prompts on every world, so the counts are a like-for-like first visit, not a total. Veyra's 13 rooms are its instanced interiors; its open-fronted shops are not enclosed by the probe's rule. Kharuun's area is largest because its fence runs along a 1.5 km axis, and most of it is open desert by design. Everything counted is implemented and integrated on `main`. The inventory proves that it loads and can be reached by the probes, not that it was played, and it says nothing about the deployed site.
+
+### Ranking (1 is strongest)
+
+| | Physical scale (walkable) | Gameplay breadth (interactions, merchants, talk) | Content density (served share) | Visual sophistication |
+|---|--:|--:|--:|--:|
+| Veyra | 5 | 1 | 1 | 1 |
+| Elyndra | 4 | 2 | 2 | 4 |
+| Chandra | 2 | 4 | 3 | 5 |
+| Kharuun | 1 | 3 | 5 | 2 |
+| Habes | 3 | 5 | 4 | 3 |
+
+Scale and density are measured. Visual rank is a judgement from the fixed captures (`habes-gfx`, `chandra-gfx`, `elyndra-gfx`, `gfx`), not a number.
+
+### Expansion order
+
+1. **Habes**: least served ground, fewest interactions, talk prompts, merchants and orbital activities.
+2. **Chandra**: second fewest interactions and merchants, thin orbit.
+3. **Kharuun**: the most empty ground on any world and the least indoor floor.
+4. **Elyndra**: the smallest dry land, but recent regions already give it the densest offworld content.
+
+What makes Veyra read as finished, and what each expansion must therefore supply: several storeys of building around every street, interiors that open off the street, a named person and a trade in each block, more than one route between two points, and something small to find off the main line.
+
+---
+
+## Development checkpoint (2026-12-27)
 
 Owner mandate: deepen the four non-Veyra planets to at least Veyra's actual environmental/gameplay quality, not inflate building counts. No new planet or core gameplay systems. Original IP, Art Bible and Hush revelation boundaries remain binding.
 

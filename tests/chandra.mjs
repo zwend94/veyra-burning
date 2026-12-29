@@ -26,7 +26,7 @@ registerOrbit({zone:'chandra-test-other'});assert.equal(orbitJump('chandra-test-
 assert.equal(descentTarget(ORBIT,p.center),p);
 assert.equal(planetTransit(ORBIT,p,'arrive').zone,ZONE);
 assert.equal(planetTransit(ZONE,p,'depart').zone,ORBIT);
-const places=p.regions(),pl=places[0];G.places.push(...places);assert.deepEqual(places.map(q=>q.id),[CAPITAL,'chandra-lakecrest','chandra-orchard','chandra-watershed-hamlet']);assert.equal(savedPlace(G.places,CAPITAL,ZONE),pl);
+const places=p.regions(),pl=places[0];G.places.push(...places);assert.deepEqual(places.map(q=>q.id),[CAPITAL,'chandra-lakecrest','chandra-orchard','chandra-watershed-hamlet','chandra-sevenbridge','chandra-lantern-market','chandra-kilnside','chandra-glasswood']);assert.equal(savedPlace(G.places,CAPITAL,ZONE),pl);
 assert.ok(pl.people.length>0);assert.equal(pl.pads.length,1);
 const scene=buildChandraScene();const fieldTerminal=scene.visualSlots.find(q=>q.id==='witness-terminal'&&q.x===-370);assert.ok(fieldTerminal&&fieldTerminal.y>=1.15);let triangles=0,draws=0;
 scene.group.traverse(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;}});
