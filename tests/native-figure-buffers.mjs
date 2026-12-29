@@ -1,0 +1,82 @@
+// Exact deterministic attribution of the boot-time city named figure buffers.
+// Narrowly exercise original live scene builders, not approximated geometry.
+import assert from 'node:assert/strict';
+import {register} from 'node:module';
+import {createHash} from 'node:crypto';
+register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
+const noop=()=>{},ctx=new Proxy({}, {get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10}):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop:noop}):k==='getImageData'?()=>({data:new Uint8ClampedArray(4)}):noop,set:(t,k,v)=>(t[k]=v,true)});
+globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};
+globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=noop;
+const {G,THREE,V3}=await import('../js/core.js'),{roots}=await import('../js/world.js'),{DISTRICTS,buildDistrict}=await import('../js/districts.js'),{addNamed}=await import('../js/crowd.js');
+const {makePerson,LOOKS,animatePerson,disposeHeroBlade}=await import('../js/people.js');
+const {buildAloft}=await import('../js/aloft.js'),{buildSilt}=await import('../js/silt.js'),{buildDeeps}=await import('../js/deeps.js'),{buildDeepLevels}=await import('../js/deeplevels.js'),{buildInteriors}=await import('../js/interiors.js'),{buildFootings}=await import('../js/footings.js');
+G.api={interact:()=>({remove:noop}),save:noop};G.flags={};
+for(const d of DISTRICTS){
+ const b=buildDistrict(d,{surfaceRoads:true}),pl={id:d.id,zone:'city',x:(d.cx+.5)*320,y:d.y,z:(d.cz+.5)*320,folk:d.folk,seed:11,...b};
+ roots.city.add(b.group);G.places.push(pl);addNamed(pl);
+}
+for(const fn of [buildAloft,buildSilt,buildDeeps,buildDeepLevels,buildInteriors,buildFootings]){
+ let rs=fn();if(!Array.isArray(rs))rs=[rs];G.places.push(...rs);
+}
+const raw=a=>Buffer.from(a.array.buffer,a.array.byteOffset,a.array.byteLength);
+function stats(objects){
+ const seen=new Set(),geos=new Set(),hash=createHash('sha256'),exact=new Set();let total=0,saved=0,tri=0;
+ for(const root of objects)root.traverse(o=>{
+  if(!o.geometry||geos.has(o.geometry))return;geos.add(o.geometry);
+  tri+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;
+  for(const [name,a] of [...Object.entries(o.geometry.attributes),...(o.geometry.index?[['index',o.geometry.index]]:[])]){
+   hash.update(name).update(raw(a)); // every complete vertex attribute, independent of interning
+   if(!a.array||seen.has(a.array.buffer))continue;seen.add(a.array.buffer);
+   const n=a.array.buffer.byteLength;total+=n;
+   const key=name+':'+n+':'+createHash('sha256').update(raw(a)).digest('hex');
+   if(exact.has(key))saved+=n;else exact.add(key);
+  }
+ });
+ return {bytes:total,uniqueGeo:geos.size,duplicateBytes:saved,triangles:tri,sha:hash.digest('hex')};
+}
+const native=Object.values(G.npcs),named=stats(native.map(n=>n.group)),city=stats([roots.city]);
+console.log('Native boot named actor corpus',JSON.stringify({names:Object.keys(G.npcs),named,city}));
+
+// Exact f99daca authored fixture evidence: same complete triangle attribute
+// bytes/order and same geometry and triangle count after sharing.
+assert.equal(native.length,48);
+assert.equal(named.uniqueGeo,726);assert.equal(named.triangles,151299);
+assert.equal(named.sha,'679c8817e9e30076b6dcbbfee0371ff9acdac3e70dbe232d8bb1fa565ad67f08');
+assert.equal(city.uniqueGeo,1003);assert.equal(city.triangles,1060417);
+assert.equal(city.sha,'496528669b35c3ef52e1bb40f7239cb12d73d864e583a1b75592fb7eed402078');
+const baseline=process.argv.includes('--baseline');
+if(baseline){
+ assert.equal(named.bytes,16340292);assert.equal(city.bytes,73466502);
+}else{
+ assert.equal(named.bytes,7360272,'48 real named actors retain 8,980,020 fewer exact backing bytes');
+ assert.equal(named.duplicateBytes,0,'all exact duplicate source actor backing arrays shared');
+ assert.equal(city.bytes,64486482,'same exact entire native city root buffer contents, 8,980,020 fewer retained bytes');
+}
+
+// Different outfits retain independent geometry/attribute/material ownership;
+// only exact immutable arrays share. The visible hip cloth is always cloned
+// before writing, no matter which source template was interned.
+const a=makePerson({...LOOKS.hero,coat:0xa63f27,blade:true}),b=makePerson({...LOOKS.hero,coat:0x2b6e73,blade:true});
+const head=g=>g.userData.j.head.children[0].geometry,hips=g=>g.userData.j.hips.children[0].geometry;
+assert.notEqual(head(a),head(b));assert.notEqual(head(a).attributes.position,head(b).attributes.position);
+if(!baseline)assert.equal(head(a).attributes.position.array,head(b).attributes.position.array);
+assert.notEqual(hips(a).attributes.position.array,hips(b).attributes.position.array);assert.notEqual(hips(a).attributes.normal.array,hips(b).attributes.normal.array);
+const frozen=hips(b).attributes.position.array.slice(),norm=hips(b).attributes.normal.array.slice(),joints=a.userData.j;
+for(let i=0;i<8;i++)animatePerson(a,{speed:5,air:i>2},.07);
+assert.equal(a.userData.j,joints);assert.deepEqual(hips(b).attributes.position.array,frozen);assert.deepEqual(hips(b).attributes.normal.array,norm);
+const prior=head(b).attributes.position.array.slice();let disposed=0;head(a).addEventListener('dispose',()=>disposed++);
+head(a).dispose();assert.equal(disposed,1);assert.deepEqual(head(b).attributes.position.array,prior);
+for(const g of [a,b]){disposeHeroBlade(g);hips(g).dispose();}
+
+if(!baseline){
+ const {createFigureBufferPool}=await import('../js/figure-buffer-pool.js');
+ const geom=values=>new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(values,3));
+ const pool=createFigureBufferPool(1),x=geom([0,-0,1]),y=geom([0,-0,1]),z=geom([0,0,1]),w=geom([0,0,1]);
+ pool.intern(x);pool.intern(y);pool.intern(z);pool.intern(w);
+ assert.notEqual(x.attributes.position,y.attributes.position);
+ assert.equal(x.attributes.position.array,y.attributes.position.array);
+ assert.notEqual(x.attributes.position.array,z.attributes.position.array,'signed zero preserved');
+ assert.notEqual(z.attributes.position.array,w.attributes.position.array,'capacity exhaustion falls back to exact original ownership');
+ assert.equal(pool.entries(),1);
+}
+console.log('PASS original boot named identity, complete scene bytes, writable cloth isolation, per-geometry disposal and bounded exact interning');

@@ -62,6 +62,7 @@ LIST.push(['iron-meridian-docking-desktop','iron-meridian-docking.cjs','desktop'
 // Full revised fresh-route acceptance is opt-in via direct act1-full.cjs;
 // routine suites retain bounded chapter-specific jobs rather than repeating it.
 LIST.push(['hero-native-quality-desktop','hero-native-quality.cjs','desktop'],['hero-native-quality-phone','hero-native-quality.cjs','phone']);
+LIST.push(['node-native-figure-buffers','native-figure-buffers.mjs']);
 LIST.push(['node-equipment-appearance','equipment-appearance.mjs'],['node-rpg-systems','rpg-systems.mjs'],['node-rpg-acquisition','rpg-acquisition.mjs'],['node-rpg-survey','rpg-survey.mjs'],['rpg-systems-desktop','rpg-systems-browser.cjs','desktop'],['rpg-systems-phone','rpg-systems-browser.cjs','phone']);
 LIST.push(['node-native-orbital-art','native-orbital-art.mjs'],['native-orbital-flight-desktop','native-orbital-flight.cjs','desktop'],['native-orbital-flight-phone','native-orbital-flight.cjs','phone']);
 LIST.push(['node-mini-golf','mini-golf.mjs'],['mini-golf-desktop','mini-golf-browser.cjs','desktop'],['mini-golf-phone','mini-golf-browser.cjs','phone'],['mini-golf-round-desktop','mini-golf-round-browser.cjs','desktop','300'],['mini-golf-round-phone','mini-golf-round-browser.cjs','phone','300']);
