@@ -10,6 +10,7 @@ export const PICKS = Object.freeze({
 export const RESOLUTIONS = Object.freeze(['charter', 'tables', 'service', 'stewards', 'open']);
 export const WORLDS = Object.freeze(['veyra', 'kharuun', 'elyndra', 'chandra', 'habes']);
 const TABLES_APART = KINDS.slice(1, 5);
+const TABLE_KEYS = ['passage', 'custody', 'oversight'];
 const NEEDS = { cv_arrivals: [], cv_kharuun: ['cv_arrivals'], cv_elyndra: ['cv_kharuun'], cv_chandra: ['cv_kharuun'], cv_habes: ['cv_kharuun'], cv_margin: TABLES_APART, cv_table: ['cv_margin'], cv_lane: ['cv_table'] };
 const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const fresh = () => ({ v: 1, heard: false, done: [], picks: {}, resolution: null });
@@ -23,6 +24,7 @@ export function cleanConvergence(raw) {
   for (const [k, values] of Object.entries(PICKS)) { const v = plain(raw.picks) && Object.hasOwn(raw.picks, k) ? raw.picks[k] : null; if (values.includes(v)) s.picks[k] = v; }
   if (raw.first === true) s.first = true;
   if (raw.reliefGift === true) s.reliefGift = true;
+  if (raw.tableClosed === true && s.done.includes('cv_margin') && TABLE_KEYS.every(k => Object.hasOwn(s.picks,k))) s.tableClosed = true;
   // chapters set aside half way, each with the step to come back to
   if (plain(raw.aside)) for (const k of KINDS) if (!s.done.includes(k) && Object.hasOwn(raw.aside, k) && Number.isInteger(raw.aside[k]) && raw.aside[k] >= 0 && raw.aside[k] < 40) (s.aside ||= {})[k] = raw.aside[k];
   if (s.done.includes('cv_lane') && RESOLUTIONS.includes(raw.resolution)) s.resolution = raw.resolution;
@@ -47,8 +49,13 @@ export function recordReliefGift(flags) {
   const s = readConvergence(flags);
   return !s.reliefGift && !s.picks.rescue && put(flags, { ...s, reliefGift: true });
 }
+export function closeTable(flags) {
+  const s = readConvergence(flags);
+  return !s.tableClosed && openKinds(flags, 1).includes('cv_table') && TABLE_KEYS.every(k => Object.hasOwn(s.picks,k)) && put(flags, { ...s, tableClosed: true });
+}
 export function pick(flags, key, value) {
   const s = readConvergence(flags);
+  if (s.tableClosed && TABLE_KEYS.includes(key)) return false;
   if (!Object.hasOwn(PICKS, key) || !PICKS[key].includes(value)) return false;
   return put(flags, { ...s, picks: { ...s.picks, [key]: value } });
 }

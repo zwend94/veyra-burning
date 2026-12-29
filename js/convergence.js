@@ -325,25 +325,50 @@ export function createConvergence(H) {
     const off = addProvider('space', (x, z, r, out) => { if (box.x1 > x - r && box.x0 < x + r && box.z1 > z - r && box.z0 < z + r) out.push(box); });
     b.mount({ remove() { g.removeFromParent(); off(); } });
   };
-  // The three clauses in turn, as one conversation. They can be gone through again as often as the player likes
-  const clauses = (next, i = 0) => {
-    if (i >= T.TABLE.clauses.length) return next();
-    const [key, title, text, list] = T.TABLE.clauses[i];
-    choose('The table', title, text, [...list.map(([v, t, n, pages]) => ({ t, note: n, f: later(() => { C.pick(G.flags, key, v); speak(pages, () => clauses(next, i + 1)); }) })), { t: 'Adjourn', f: later() }]);
-  };
-  const verdict = next => {
-    const k = picks(), yes = C.signatories(k);
-    speak([...C.WORLDS.map(w => [T.TABLE.seats[w][0], C.said((yes.includes(w) ? T.TABLE.yes : T.TABLE.no)[w], known()), yes.includes(w) ? 'Signed.' : 'Then it is written down.'])], () => choose('The table', `${yes.length} of 5 will sign`,
-      yes.length ? 'Those are the terms as they stand. A refusal is written down with its reason, and costs that world nothing. You may close the sitting, or open the clauses again.' : 'Nobody will sign this. That is allowed too. You may close the sitting, or open the clauses again.', [
-        { t: 'Close the sitting on these terms', f: later(() => { save(); next(); }) },
-        { t: 'Reopen the three clauses', f: later(() => clauses(() => verdict(next))) },
-        { t: 'Let them talk a while', f: later() }]));
+  // Terms remain negotiable until the player explicitly closes the sitting.
+  // A committed verdict survives the save that precedes its acknowledgment.
+  let sittingGeneration = 0;
+  const sitting = next => {
+    const flags = G.flags, generation = ++sittingGeneration;
+    let finished = false, turn = 0;
+    const current = () => flags === G.flags && generation === sittingGeneration && !finished;
+    const recorded = () => C.readConvergence(flags).tableClosed;
+    const reviewing = id => current() && !recorded() && id === turn;
+    const acknowledgment = () => {
+      if (!current() || !recorded()) return;
+      const yes = C.signatories(picks()), names = list => list.map(w => w[0].toUpperCase() + w.slice(1)).join(', ') || 'none';
+      speak([['Zenith steward', `The sitting is closed. ${yes.length} of five signed: ${names(yes)}. Declined: ${names(C.WORLDS.filter(w => !yes.includes(w)))}. The New Hope still needs her ticket reopened. Comptroller Solo is waiting near the table in the arrival hall.`, 'Speak to Comptroller Solo.']], () => {
+        if (!current()) return;
+        finished = true; next();
+      });
+    };
+    const clauses = (i = 0) => {
+      if (!current() || recorded()) return;
+      if (i >= T.TABLE.clauses.length) return verdict();
+      const id = ++turn, [key, title, text, list] = T.TABLE.clauses[i];
+      choose('The table', title, text, [...list.map(([v, t, n, pages]) => ({ t, note: n, f: later(() => {
+        if (!reviewing(id) || !C.pick(flags, key, v)) return;
+        const answer = ++turn; speak(pages, () => { if (reviewing(answer)) clauses(i + 1); });
+      }) })), { t: 'Adjourn', f: later(() => { if (reviewing(id)) turn++; }) }]);
+    };
+    const verdict = () => {
+      const id = ++turn, k = picks(), yes = C.signatories(k);
+      speak([...C.WORLDS.map(w => [T.TABLE.seats[w][0], C.said((yes.includes(w) ? T.TABLE.yes : T.TABLE.no)[w], known()), yes.includes(w) ? 'Signed.' : 'Then it is written down.'])], () => {
+        if (!reviewing(id)) return;
+        choose('The table', `${yes.length} of 5 will sign`,
+          `Only the worlds that sign are bound by these terms. ${yes.length ? 'Refusals are recorded without punishment.' : 'Nobody will sign, and that is an allowed outcome.'} You can reopen the clauses now; closing the sitting records the final decision.`, [
+            { t: 'Close the sitting on these terms', f: later(() => { if (!reviewing(id) || !C.closeTable(flags)) return; turn++; save(); acknowledgment(); }) },
+            { t: 'Reopen the three clauses', f: later(() => { if (reviewing(id)) clauses(); }) },
+            { t: 'Let them talk a while', f: later(() => { if (reviewing(id)) turn++; }) }]);
+      });
+    };
+    if (recorded()) acknowledgment(); else speak(T.TABLE.open, () => clauses());
   };
   const table = () => [
     step('Dock at the Zenith Exchange and walk into the arrival hall', { cp: true, marker: () => way('space', HEAD(), 'Zenith Exchange'), sub: () => route('space'),
       tick: () => G.zone === 'space' && G.mode === 'foot' && G.player.pos.distanceTo(HEAD()) < 40 }),
     gather('Hear all five delegates', 'space', C.WORLDS.map(w => { const [name, look, coat, pages] = T.TABLE.seats[w]; return person(name, SEATS[w], look, coat, next => speak(pages, next)); }), { extra: visitors, set: setTable }),
-    gather('Put the three clauses to the table', 'space', [{ label: 'The head of the table', use: 'Open the sitting', at: HEAD, paper: true, run: next => speak(T.TABLE.open, () => clauses(() => verdict(next))) }], { extra: [...seated, ...visitors], set: setTable }),
+    gather('Put the three clauses to the table', 'space', [{ label: 'The head of the table', use: 'Open the sitting', at: HEAD, paper: true, run: sitting }], { extra: [...seated, ...visitors], set: setTable }),
     gather('Comptroller Solo has asked to be heard', 'space', [person('Comptroller Solo', hall(0, 6), 'hale', 0x3d4046, next => speak([...T.TABLE.sohl, ...T.TABLE.sohlYes], next))], { extra: [...seated, ...visitors], set: setTable }),
   ];
 

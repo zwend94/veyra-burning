@@ -37,6 +37,12 @@ Main and public production READY at `56c846617b8215040aa20417c632bc3fc4b5dc78` w
 
 Held and in progress at snapshot: #402 purple marker actual rendered overlap correction, #403 finalized Convergence table (conflict reconciled, new gate pending), #406 Saltwind optional championship, #407 Elyndra civilian traffic. Physical controller, physical touch, environment-wide natural progression and hardware budgets remain separate. No acceptance ceilings changed.
 
+## Convergence Zenith finalized terms persistence — 2026-12-29
+
+Actual native table callback negative control against original runtime failed the final-decision receipt assertion (undefined versus true). Corrected `tests/convergence.mjs` verifies freely renegotiating all three clauses before close, rejecting stale prior-round close, exactly one saved validated receipt before acknowledgment, immediate Format 2 restore of the same signed count and Comptroller Solo guidance, stale session callbacks and direct closed-clause mutation rejected. Original 4 checkpoints/500 credits/180 XP, 3,072 combinations and five endings preserved; no premature payout, campaign lock or completion. Native convergence, campaign persistence and onboarding pass; no new ordinary browser/physical confidence claim.
+
+
+
 ## Release verification #379 — 2026-12-29 17:21 CST
 
 Final exact candidate `5d8664ec539d7fd9186bb72a3ef43c4f0e49927b` mandatory [52634635180](https://github.com/zwend94/veyra-burning/actions/runs/52634635180) Integration and Acceptance SUCCESS; software browser skipped by mandatory plan. Reviewed final test/doc-only delta vs rendered runtime and fixture `380ae37`; direct KTX2 and all-four-family desktop/phone fixed evidence below. Squash merge `24655174ec571f8e222d57bd686c2d65a078561d` exact tree `2f608cd5a831daff57f23300e8756dbeb2fed5a8`, independently matches final candidate and READY production alias. No current full-game software or device performance pass claimed. Original failed CI, exact corrected evidence, synthetic 50 package scope, and known baseline failures retained.
