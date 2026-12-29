@@ -6,6 +6,8 @@
 
 **Production:** not verified for `f59c17f`. Main merges request a Vercel production deployment; confirm READY status, alias and deployed SHA before any release claim (see [CI/CD](docs/CI_CD.md)). The API returned no check-run records for `f59c17f` during this pass. The owner merged #256, #258 and #260 while their browser shards were still running; their final results are not reviewed here.
 
+**Planet expansion:** Chandra's Sevenbridge (#289), Habes' Corrowmere (#287, draft) and the plans for Kharuun and Elyndra are in the [planet expansion handoff](docs/handoffs/PLANET_EXPANSION_HANDOFF.md).
+
 ## Pull request dispositions
 
 | PR | Disposition |

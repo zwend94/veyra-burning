@@ -1,3 +1,18 @@
+## Chandra: Sevenbridge and Kite Harbour, 2026-12-29 (PR #289)
+
+Software WebGL only; no physical device, hosted production page or human playtest. Run on the branch after merging main `58ffb3d`.
+
+| Check | Result |
+|---|---|
+| `tests/chandra-seven.mjs` | Pass: 1.19 km2 of new land, 1.18 km2 walked with the game's own collision, every spot, bridge and pad reached, a carriage driven from the capital over a bridge, all story endings, saves, release, and three races |
+| `tests/chandra-seven-browser.cjs` desktop and touch | Pass: landing, walking by held keys into Ward Hall, a vote carried, market, a fall in the canal, release, reload, docking, a race won |
+| City against the shared budget (desktop / touch) | 130 / 117 draws, 1,065k / 1,067k triangles, 129 / 130 geometries, 233 / 230 MB heap and buffers after collection. Limits unchanged |
+| All `tests/*.mjs` | Pass, 104 files, no failures. After the last ground fix, the seven that touch this work were run again and pass |
+| `tests/chandra.cjs` desktop | Pass before the merge from main |
+| Overlapping faces inside the mounted city | 26,136 m2 to 266 m2 (what is left is mostly hidden backs of panels). The shared test does not mount the city, so it does not guard this |
+
+`chandra.mjs` now expects eight surface places and `chandra-orbit-immersion.mjs` three docks, both on purpose. The plugin-first preflight in the workflow is not available in this environment.
+
 ## Planetary flicker and vertex memory, draft (fix/planetary-render-performance)
 
 Browserless evidence only. No browser heap, frame time, draw call, screenshot or device result is claimed here, and the 200 MB ceiling is not shown to pass.
