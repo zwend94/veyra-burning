@@ -8,7 +8,11 @@ const noop = () => {}, ctx = new Proxy({}, { get: (t, k) => k in t ? t[k] : k ==
 globalThis.document = { createElement: () => ({ getContext: () => ctx, style: {} }) }; globalThis.matchMedia = () => ({ matches: false, addEventListener: noop }); globalThis.addEventListener = noop;
 const { G, V3 } = await import('../js/core.js'), { surfaceFor, orbitFor } = await import('../js/universe.js'); await import('../js/chandra.js');
 const S = await import('../js/chandra-seven-data.js'), D = await import('../js/chandra-data.js'), K = await import('../js/chandra-kite-harbour.js'), { applySevenTerms } = await import('../js/chandra-seven.js');
-const { ui } = await import('../js/ui.js'), { groundAt, solid, zoneRoot } = await import('../js/world.js'), { rpgLoad, itemCount } = await import('../js/rpg.js'), { journalLoad, unlocked } = await import('../js/journal.js'), { value } = await import('../js/relations.js'), { merchant } = await import('../js/merchants.js'), { dayKey } = await import('../js/contracts.js'), { linkNodes } = await import('../js/crowd.js');
+const { ui } = await import('../js/ui.js'), { groundAt, solid, zoneRoot } = await import('../js/world.js'), { rpgLoad, rpgSave, XP, CAP, def, itemCount } = await import('../js/rpg.js'), { journalLoad, journalSave, unlocked } = await import('../js/journal.js'), { value } = await import('../js/relations.js'), { merchant } = await import('../js/merchants.js'), { dayKey } = await import('../js/contracts.js'), { linkNodes } = await import('../js/crowd.js');
+const {createSaves,stow,unstow}=await import('../js/saves.js'), {VEH}=await import('../js/ships.js');
+const storage=new Map(),ls={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};let slots=createSaves({ls,ships:VEH});
+const snapshot=()=>stow({v:2,story:1,flags:G.flags,credits:G.credits,owned:['kestrel'],rpgx:{rpg:rpgSave(),journal:journalSave()}});
+const reload=()=>{slots=createSaves({ls,ships:VEH});const s=unstow(slots.read(1),CAP,e=>def(e?.id)?.kind!=='quest');assert.equal(s.v,2);G.flags=s.flags;G.credits=s.credits;rpgLoad(s.rpgx.rpg);journalLoad(s.rpgx.journal);return s;};
 const ok = m => console.log('ok    ' + m), planet = surfaceFor('chandra'), W = S.W, OLD = 900;
 
 // ---- the land
@@ -30,7 +34,7 @@ const ok = m => console.log('ok    ' + m), planet = surfaceFor('chandra'), W = S
 let line = '', opts = [], shop = '', saves = 0, pos = V3(); const handles = [], banners = [];
 Object.assign(G, { zone: 'chandra', mode: 'foot', flags: {}, credits: 5000, player: { alive: true, pos, hp: 100, maxHp: 100, focus: 60, focusMax: 60 }, places: planet.regions(), handles, vehicles: [], ents: [] }); rpgLoad(); journalLoad();
 ui.choose = q => { opts = q.opts; line = [q.text].flat().join('\n'); }; ui.banner = (...a) => banners.push(a.join(' ')); ui.toast = m => banners.push(m); let docked = null;
-G.api = { save() { saves++; }, radio: noop, shop(id) { shop = id; }, heal: noop, playerPos: () => pos, dockedAt: () => docked, placeAtPoint(x, y, z) { pos.set(x, y, z); }, interact(d) { const h = { ...d, remove() { handles.splice(handles.indexOf(h), 1); } }; handles.push(h); return h; }, removeEnts: noop, ringSet: pts => ({ pts, next: 0, done: false, remove: noop }) };
+G.api = { save() { saves++; assert.ok(slots.write(1,snapshot())); }, radio: noop, shop(id) { shop = id; }, heal: noop, playerPos: () => pos, dockedAt: () => docked, placeAtPoint(x, y, z) { pos.set(x, y, z); }, interact(d) { const h = { ...d, remove() { handles.splice(handles.indexOf(h), 1); } }; handles.push(h); return h; }, removeEnts: noop, ringSet: pts => ({ pts, next: 0, done: false, remove: noop }) };
 planet.load(); const tick = (dt = 1 / 60) => planet.campaign.update(dt, pos), root = zoneRoot('chandra').children.find(c => c.name === 'Sevenbridge'), place = id => G.places.find(p => p.id === id);
 tick(); assert.equal(root.children.length, 2, 'from Votive only the skyline and outland are mounted');
 pos.set(0, 4, 640); let steps = 0; while (!place('chandra-sevenbridge').people.length && steps++ < 60) tick(); assert.ok(steps > 5 && steps < 60, 'the city builds over several frames: ' + steps);
@@ -81,7 +85,35 @@ const go = k => pos.copy(V3(S.spotXZ(k)[0], D.height(...S.spotXZ(k)), S.spotXZ(k
 }
 {
   for (let d = 0; d < 6; d++) { const q = S.sceneFor(d); assert.ok(q.lines.length === 3 && q.lines[q.right]); } assert.equal(new Set([0, 1, 2, 3, 4, 5].map(d => S.sceneFor(d).play)).size, 6); const c0 = G.credits, q = S.sceneFor(dayKey()); press('prompter'); pick(q.lines[q.right]); assert.equal(G.credits, c0 + 180); press('prompter'); assert.equal(opts.length, 1);
-  for (const k of S.FINDS) press(k); assert.equal(st().finds, 15); for (const [k, id] of [['jun', 'chandra-lantern-stalls'], ['tilework', 'chandra-osk-tiles'], ['ferrywoman', 'chandra-quist-boats']]) { press(k); assert.equal(shop, id); assert.ok(merchant(id)); } press('mirabel'); pick('Browse the menu'); assert.equal(shop, 'chandra-mirabel-tea'); press('notice'); press('flat'); assert.match(opts.map(o => o.t).join(), /2,?100/);
+  const ids=['sevenbridge-first-white','sevenbridge-high-water','sevenbridge-star-trap','sevenbridge-drowned-crane'];
+  const titles=['The First White','The High Water Mark','The Star Trap','The Drowned Crane'];
+  const credits=G.credits, xp=G.rpg.xp, candy=itemCount('glass_candy');
+  for(const [i,k] of S.FINDS.entries()){
+    const previousSaves=saves;
+    press(k);assert.equal(st().finds,(1<<(i+1))-1);assert.equal(saves,previousSaves+1,'one atomic discovery save');
+    assert.equal(G.credits,credits+(i===3?340:0));assert.equal(G.rpg.xp,xp+XP.discovery*(i+1)+(i===3?80:0));
+    const saved=slots.read(1);assert.equal(saved.flags.sevenbridge.finds,st().finds);assert.equal(saved.credits,G.credits);assert.equal(saved.rpgx.rpg.xp,G.rpg.xp);
+    assert.ok(saved.rpgx.journal.log.some(l=>l.text==='Discovered '+titles[i]));
+    ids.forEach((id,n)=>assert.equal(saved.rpgx.journal.codex.includes(id),n<=i,'unobserved entries stay locked'));
+    reload();assert.equal(G.credits,credits+(i===3?340:0));assert.equal(G.rpg.xp,saved.rpgx.rpg.xp);assert.equal(itemCount('glass_candy'),candy+(i===3?3:0));
+    const stable=JSON.stringify(snapshot()),n=saves;press(k);assert.equal(saves,n);assert.equal(JSON.stringify(snapshot()),stable,'repeat visit adds no note, XP or reward');
+    if(i===0){
+      // Reproduce a legacy orphan from the old ordering: the real earned bit
+      // was saved, but its journal entry and observation XP were not.
+      const legacy=slots.read(1);legacy.rpgx.journal.codex=legacy.rpgx.journal.codex.filter(id=>id!==ids[0]);legacy.rpgx.journal.log=legacy.rpgx.journal.log.filter(l=>l.text!=='Discovered '+titles[0]);
+      legacy.rpgx.rpg.xp-=XP.discovery;assert.ok(slots.write(1,legacy));reload();assert.ok(!unlocked(ids[0]));
+      const beforeRepair=G.rpg.xp, logBefore=JSON.stringify(journalSave().log), funds=G.credits, repairs=saves;
+      press(k);assert.ok(unlocked(ids[0]));assert.equal(G.rpg.xp,beforeRepair);assert.equal(G.credits,funds);assert.equal(JSON.stringify(journalSave().log),logBefore);assert.equal(saves,repairs+1);
+      assert.ok(slots.read(1).rpgx.journal.codex.includes(ids[0]));assert.equal(slots.read(1).flags.sevenbridge.finds,1);
+      reload();ids.slice(1).forEach(id=>assert.ok(!unlocked(id)));
+      press(k);assert.equal(saves,repairs+1);
+      // Resume the original freshly-earned scenario for the other three.
+      assert.ok(slots.write(1,saved));reload();
+    }
+  }
+  assert.equal(st().finds,15);assert.equal(G.credits,credits+340);assert.equal(itemCount('glass_candy'),candy+3);
+  ok('Four field discoveries save note/Codex/XP, final payout once, true reload and legacy rescue without retrogrant');
+ for (const [k, id] of [['jun', 'chandra-lantern-stalls'], ['tilework', 'chandra-osk-tiles'], ['ferrywoman', 'chandra-quist-boats']]) { press(k); assert.equal(shop, id); assert.ok(merchant(id)); } press('mirabel'); pick('Browse the menu'); assert.equal(shop, 'chandra-mirabel-tea'); press('notice'); press('flat'); assert.match(opts.map(o => o.t).join(), /2,?100/);
   G.credits = 5000; press('tram'); pick('Lakecrest'); assert.ok(Math.hypot(pos.x - 336, pos.z + 166) < 1); tick(); const h = handles.find(h => h.label.includes('tram to Sevenbridge') && h.pos.distanceTo(pos) < 3); h.f(); pick('Ride to Sevenbridge'); assert.ok(Math.hypot(pos.x - S.spotXZ('tram')[0], pos.z - S.spotXZ('tram')[1]) < 1); assert.equal(G.credits, 5000 - 24); ok('playhouse, discoveries, four merchants, a home and the tram');
 }
 // ---- saves: hostile values cannot break it, ordinary ones survive

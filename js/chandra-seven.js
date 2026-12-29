@@ -178,7 +178,13 @@ export function createSevenbridge(root) {
   }
   function find(k) {
     const [id, title, , text] = FIND[k], i = FINDS.indexOf(k), s = state();
-    if (!(s.finds >> i & 1)) { put({ ...s, finds: s.finds | 1 << i }); if (unlock(id)) { addXp(XP.discovery, 'Sevenbridge discovery'); note('Discovered ' + title); } if (state().finds === 15 && grant({ credits: 340, items: [['glass_candy', 3]] }, 'chandra-sevenbridge-finds').ok) { addXp(80, 'Sevenbridge, looked at properly'); ui.banner('Sevenbridge, looked at properly', 'Four discoveries \u00b7 +340 credits'); G.api.save(); } }
+    if (!(s.finds >> i & 1)) {
+      // The discovery count, earned Codex/XP and final reward belong to one save.
+      const next = { ...s, finds: s.finds | 1 << i }; G.flags.sevenbridge = next;
+      if (unlock(id)) { addXp(XP.discovery, 'Sevenbridge discovery'); note('Discovered ' + title); }
+      if (next.finds === 15 && grant({ credits: 340, items: [['glass_candy', 3]] }, 'chandra-sevenbridge-finds').ok) { addXp(80, 'Sevenbridge, looked at properly'); ui.banner('Sevenbridge, looked at properly', 'Four discoveries \u00b7 +340 credits'); }
+      G.api.save();
+    } else if (unlock(id)) G.api.save(); // older partial saves: recover the earned entry on the actual revisit, never pay twice
     talk(title, 'Sevenbridge', text);
   }
   const notices = () => { const s = state(); talk('Station Square notices', 'Sevenbridge', [s.step === 2 ? `RESOLVED BY THE WARD: ${MOTIONS[s.motion].t}.` : 'THE WARD IS TIED. A stranger is sought. Apply at Ward Hall, Stage Island. Cushion provided.', 'HALCYON PLAYHOUSE. A prompter needed nightly. Must be able to whisper loudly.', 'LETTER OFFICE, Kilnside. If you are expecting nothing, please call in.', 'GLASSWOOD. The hill is NOT faulty. Signed, the Ranger.', 'THE WALK: see the brass tablet by the fountain.', `Pinned below, "Four things nobody looks at". You have looked at ${bits(s.finds) || 'none'}.`].join('\n\n')); };
