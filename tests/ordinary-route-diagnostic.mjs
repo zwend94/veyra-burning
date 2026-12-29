@@ -135,3 +135,21 @@ for(const touch of [false,true]){
   console.log(touch?'touch-command':'desktop-command','Canopy spawn to Marsh',reached);
  }
 }
+
+// The Footings failed hosted after its existing quest's encounter had
+// resolved: check the remaining pedestrian route itself at the logged site.
+// This isolates geometry/traversal from mission outcome and proves only the
+// actual mounted route, not the combat, job completion, or browser check.
+{
+ const {initCrowd}=await imp('crowd.js');initCrowd(new THREE.Scene());
+ const feet=await (await imp('footings.js')).buildFootings(),pump=feet.spots.pump;
+ G.api.placeAt=p=>Math.abs(feet.x-p.x)<(feet.reach||156)&&Math.abs(feet.z-p.z)<(feet.reach||156)&&p.y>feet.y-4&&p.y<feet.y+7?feet:null;
+ for(const touch of [false,true]){
+  start(-1202.470203210762,feet.y,1519.838955797539,0);
+  const points=liveWalkRoute(feet.nodes,feet.links,P.body.p,pump,V3,W.lineClear);
+  assert.ok(points?.length,'live mounted Footings path to the actual pump head');
+  const reached=run(points,true,1800,.8,touch);
+  assert.equal(reached.i,points.length);assert.ok(Math.hypot(P.pos.x-pump.x,P.pos.z-pump.z)<1.8);
+  console.log(touch?'touch-command':'desktop-command','Footings pedestrian pump route',reached);
+ }
+}
