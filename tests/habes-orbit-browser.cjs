@@ -4,6 +4,7 @@
 // docking, walking and shop controls.
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const earned=process.argv.includes('earned');
 require('./lib.cjs').run(async p => {
   await p.evaluate(() => {
     const {G,enter}=VB;
@@ -26,20 +27,68 @@ require('./lib.cjs').run(async p => {
   };
   await openChart();
   await skip('Habes');
-  const before=await p.evaluate(()=>{
+  if(earned){
+    // Route fixture: place the player near each conversation, never set a
+    // campaign flag or call a dialogue callback. The normal UI earns both stories.
+    await p.evaluate(()=>VB.spawnAt('glassmere','habes'));
+    await p.settleScene();
+    assert.ok(await p.evaluate(()=>!VB.G.flags.habes?.step&&!VB.G.flags.habesCourt?.step));
+    const choice=async(label,text)=>{
+      const prompt=await p.evaluate(label=>{
+        const {G,step}=VB;
+        const h=G.handles.find(q=>q.label===label&&q.zone===G.zone);
+        if(!h)throw Error('Missing conversation '+label);
+        G.api.placeAtPoint(h.pos.x,h.pos.y,h.pos.z+1.1);
+        step(1/60);step(1/60);
+        return B.prompt();
+      },label);
+      assert.equal(prompt,label);
+      await p.keyboard.press('KeyE');await p.sim(.15);
+      const talk=p.locator('.talk');
+      await talk.waitFor();
+      await p.waitForTimeout(200);
+      const next=talk.getByRole('button',{name:'Next',exact:true});
+      for(let i=0;i<8&&await next.isVisible();i++)await next.click();
+      const options=talk.locator('.opts button');
+      await (text?options.filter({hasText:text}):options.first()).click();
+      await talk.waitFor({state:'detached'});
+      await p.sim(.15);
+    };
+    const regent='Talk to Regent Mirren Ashvale';
+    for(const [label,text] of [[regent,'Serve as an independent witness'],['The succession register'],['The public witness'],
+      [regent,'Open the price review'],['Aulren maintenance account'],['Tessivar passenger manifest'],[regent,'Submit both accounts'],
+      ['Talk to Archivist Sena Rell'],[regent,'Close the public account']])await choice(label,text);
+    assert.equal(await p.evaluate(()=>VB.G.flags.habes.step),7);
+    for(const [label,text] of [['Read the archive copy of the founding charter'],['Read the observatory star almanac','Copy the entry'],
+      ['Talk to Steward Halric Aulren','Hear him out'],['Talk to Lady Corvane Tessivar','Note her terms'],
+      ['Talk to Wenna Aulren','Help them refuse in public'],['Talk to Harbour master Odile Varre','Promise to look'],
+      ['Open the Ashvale family ledger','A third seat for the pilots']])await choice(label,text);
+    assert.equal(await p.evaluate(()=>VB.G.flags.habesCourt.step),5);
+    p.ok(true,'ordinary conversations earned both campaign stages without seeded progress');
+    await p.evaluate(async()=>{
+      const {G,enter,step}=VB,{surfaceFor}=await import('/js/universe.js');
+      enter(G.vehicles.find(v=>v.owned&&v.zone===G.zone));
+      G.veh.pos.y=surfaceFor('habes').top+120;
+      step(1/60);step(1/60);
+    });
+    await p.settleScene();
+  }
+  const before=await p.evaluate(earned=>{
     const {G}=VB;
     if(G.zone!=='habes-orbit'||G.mode!=='fly')throw Error('Habes Skip drive unavailable');
-    G.flags.habes={step:7,evidence:15,choice:'audit'};
-    G.flags.habesCourt={step:5,seen:31,marriage:'letters',pilots:'seat'};
+    if(!earned){
+      G.flags.habes={step:7,evidence:15,choice:'audit'};
+      G.flags.habesCourt={step:5,seen:31,marriage:'letters',pilots:'seat'};
+    }
     return {credits:G.credits,heat:G.heat,hull:G.veh.hull};
-  });
+  },earned);
   await p.sim(.2);
   p.ok(await p.locator('.obj.job b').textContent()==='Fleet in Review','ordinary HUD shows Fleet in Review');
   await openChart();
   const count=async()=>Number((await p.locator('canvas.chart').getAttribute('data-marks')).match(/(\d+) objectives/)[1]);
   const active=await count();
   p.ok(active>0,'orbital chart draws the court objective');
-  await p.screenshot({path:'tests/shots/habes-fleet-objective-chart.png'});
+  await p.screenshot({path:earned?'tests/shots/habes-earned-objective-chart.png':'tests/shots/habes-fleet-objective-chart.png'});
   await row('Fleet in Review').getByRole('button',{name:'Set waypoint',exact:true}).click();
   p.ok(await p.evaluate(()=>VB.G.waypoint?.label==='Fleet in Review'),'nearby fleet destination is selectable as a waypoint');
   await openChart();
@@ -47,7 +96,7 @@ require('./lib.cjs').run(async p => {
   await openChart();
   await skip('Fleet in Review');
   p.ok(await p.evaluate(()=>VB.G.flags.habesCourt.step===5),'Skip drive leaves observation to the pilot');
-  await p.shot('habes-fleet-observation-approach');
+  await p.shot(earned?'habes-earned-observation-approach':'habes-fleet-observation-approach');
   const after=await p.evaluate(async ()=>{
     const {G,step}=VB,{orbitFor}=await import('/js/universe.js');
     const target=orbitFor(G.zone).operations.marker().pos;
