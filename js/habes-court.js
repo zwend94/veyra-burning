@@ -72,9 +72,13 @@ export function createHabesCourt(){
  const first=()=>G.flags.habes?.step??0;
  const at=k=>{const [x,z]=COURT_SPOTS[k];return V3(x,height(x,z),z);};
  const talk=(name,sub,text,opts=[])=>ui.choose({name,sub,text,opts:[...opts,{t:'Leave'}]});
- function commit(action,arg,banner){const n=courtAct(state(),action,arg,first());if(!n)return false;G.flags.habesCourt=n;if(banner)ui.banner(...banner);G.api.save();syncMarks();return true;}
+ function commit(action,arg,banner,after){const n=courtAct(state(),action,arg,first());if(!n)return false;G.flags.habesCourt=n;after?.();if(banner)ui.banner(...banner);G.api.save();syncMarks();return true;}
  const petition=()=>cleanPetition(state().petition),ptext=k=>petitionBrief(k,petition(),state(),petitionOrigin(G.flags));
  const near=k=>G.zone===HZONE&&G.mode==='foot'&&G.player?.alive&&!G.prologueActive&&G.player.pos.distanceTo(at(k))<4.2;
+ // Local civic decisions save the accepted consequence, not only its stage.
+ // Reject a held dialogue callback after leaving its actor, changing slots or
+ // resolving the decision through another conversation.
+ function localCommit(k,action,arg,banner,after){const flags=G.flags;return()=>flags===G.flags&&near(k)&&commit(action,arg,banner,after);}
  function petitionDo(k,action,arg,after){if(!near(k))return false;const s=state(),next=petitionAct(s.petition,action,arg,s.step,petitionOrigin(G.flags));if(!next)return false;G.flags.habesCourt={...s,petition:next};after?.(next);G.api.save();return true;}
  const popt=(k,a,v,t,after)=>({t,f:()=>petitionDo(k,a,v,after)});
  const join=(body,extra)=>extra?body+'\n\n'+extra:body;
@@ -83,26 +87,26 @@ export function createHabesCourt(){
  const step=()=>state().step,open=()=>first()===7;
  if(open()&&step()===0)commit('open',null,['A Crown Held in Trust','Part two: the second register']);
  handle('lectern','Read the archive copy of the founding charter',()=>{
-   if(step()===1&&!(state().seen&1)){talk('Archive copy','The founding charter','Two signatures, Aulren and Tessivar, under the Crown\'s seal. But the ink of the margin has been scraped, and a third ruled line is still visible under the light.',[{t:'Note the scraped line',f:()=>{commit('read',0);note('The archive charter has a scraped third signature line.');}}]);return;}
+   if(step()===1&&!(state().seen&1)){talk('Archive copy','The founding charter','Two signatures, Aulren and Tessivar, under the Crown\'s seal. But the ink of the margin has been scraped, and a third ruled line is still visible under the light.',[{t:'Note the scraped line',f:localCommit('lectern','read',0,null,()=>{note('The archive charter has a scraped third signature line.');})}]);return;}
    if(step()===6){talk('Sena Rell','The unsigned order','You have the order that moved the fleet. Copy it into the public register, or seal it until the council has met. Either is lawful.',[{t:'Publish the order',f:()=>{commit('decide','publish',['The unsigned order','Published in the public register']);nudge('habes-sena',12,'court-order');}},{t:'Seal it until the council',f:()=>{commit('decide','quiet',['The unsigned order','Sealed until the council']);nudge('habes-mirren',10,'court-order');}}]);return;}
    talk('Archive copy','The founding charter','The Crown\'s copy of the charter, open on its lectern for any resident to read.');
  },()=>open());
  handle('almanac','Read the observatory star almanac',()=>{
-   if(step()===1&&!(state().seen&2)){talk('Silverfall almanac','The night of the signing','The observers recorded the charter signing as an event in the sky log: "three hands, three seals, the harbour pilots for the third". Nobody thought to scrape an astronomer\'s notebook.',[{t:'Copy the entry',f:()=>{commit('read',1);note('The Silverfall almanac names the harbour pilots as the charter\'s third signatory.');}}]);return;}
+   if(step()===1&&!(state().seen&2)){talk('Silverfall almanac','The night of the signing','The observers recorded the charter signing as an event in the sky log: "three hands, three seals, the harbour pilots for the third". Nobody thought to scrape an astronomer\'s notebook.',[{t:'Copy the entry',f:localCommit('almanac','read',1,null,()=>{note('The Silverfall almanac names the harbour pilots as the charter\'s third signatory.');})}]);return;}
    talk('Silverfall almanac','Sky log','Centuries of observations, kept by the retreat\'s observers.');
  },()=>open());
  person('halric','Steward Halric Aulren','ossel',0x3c6b4a,()=>{
-   if(step()===2&&!(state().seen&4)){talk('Halric Aulren','Steward of House Aulren','A third signature? Then a third vote, and every reservoir rule written since the charter is open to challenge. I propose a simpler answer: my daughter Wenna marries Tessivar\'s heir, and the houses vote as one.',[{t:'Hear him out',f:()=>{commit('house',2);nudge('habes-halric',6,'court-compact');}}]);return;}
+   if(step()===2&&!(state().seen&4)){talk('Halric Aulren','Steward of House Aulren','A third signature? Then a third vote, and every reservoir rule written since the charter is open to challenge. I propose a simpler answer: my daughter Wenna marries Tessivar\'s heir, and the houses vote as one.',[{t:'Hear him out',f:localCommit('halric','house',2,null,()=>{nudge('habes-halric',6,'court-compact');})}]);return;}
    talk('Halric Aulren','Steward of House Aulren',state().marriage==='betrothal'?'The compact holds. Wenna will learn to like the council.':'The reservoirs do not care who sits on the council. I wish the council felt the same about the reservoirs.');
  },()=>step()>=2);
  person('corvane','Lady Corvane Tessivar','mirel',0x2f5d6b,()=>{
-   if(step()===2&&!(state().seen&8)){talk('Corvane Tessivar','Head of House Tessivar','If the pilots return, my passenger monopoly ends at the next renewal. So yes, I will agree to Halric\'s marriage. Tarn will do his duty. Whether he likes it is another matter.',[{t:'Note her terms',f:()=>{commit('house',3);nudge('habes-corvane',6,'court-compact');}}]);return;}
+   if(step()===2&&!(state().seen&8)){talk('Corvane Tessivar','Head of House Tessivar','If the pilots return, my passenger monopoly ends at the next renewal. So yes, I will agree to Halric\'s marriage. Tarn will do his duty. Whether he likes it is another matter.',[{t:'Note her terms',f:localCommit('corvane','house',3,null,()=>{nudge('habes-corvane',6,'court-compact');})}]);return;}
    talk('Corvane Tessivar','Head of House Tessivar','Every ship that crosses the Lantern Drift pays a pilot somewhere. The question is only whose.');
  },()=>step()>=2);
  const marriage=who=>talk(who,'The compact marriage',who==='Wenna Aulren'?'I want to run the reservoirs, not sit on a council because my father needs a vote. Tarn feels the same, I think. What would you have us do?':'I like Wenna. I like the pilots more than my mother does. If we marry, their claim dies quietly. What do you think we should do?',[
-   {t:'Witness a public betrothal',f:()=>{commit('marriage','betrothal',['The compact marriage','A public betrothal']);nudge('habes-halric',15,'court-marriage');nudge('habes-corvane',15,'court-marriage');nudge('habes-wenna',-5,'court-marriage');addStanding('traders',3);}},
-   {t:'Help them refuse in public',f:()=>{commit('marriage','refuse',['The compact marriage','Refused in the petition court']);nudge('habes-wenna',20,'court-marriage');nudge('habes-tarn',20,'court-marriage');nudge('habes-halric',-12,'court-marriage');nudge('habes-corvane',-12,'court-marriage');}},
-   {t:'Carry their letters and wait',f:()=>{commit('marriage','letters',['The compact marriage','Letters, and patience']);nudge('habes-wenna',8,'court-marriage');nudge('habes-tarn',8,'court-marriage');}}]);
+   {t:'Witness a public betrothal',f:localCommit(who==='Wenna Aulren'?'wenna':'tarn','marriage','betrothal',['The compact marriage','A public betrothal'],()=>{nudge('habes-halric',15,'court-marriage');nudge('habes-corvane',15,'court-marriage');nudge('habes-wenna',-5,'court-marriage');addStanding('traders',3);})},
+   {t:'Help them refuse in public',f:localCommit(who==='Wenna Aulren'?'wenna':'tarn','marriage','refuse',['The compact marriage','Refused in the petition court'],()=>{nudge('habes-wenna',20,'court-marriage');nudge('habes-tarn',20,'court-marriage');nudge('habes-halric',-12,'court-marriage');nudge('habes-corvane',-12,'court-marriage');})},
+   {t:'Carry their letters and wait',f:localCommit(who==='Wenna Aulren'?'wenna':'tarn','marriage','letters',['The compact marriage','Letters, and patience'],()=>{nudge('habes-wenna',8,'court-marriage');nudge('habes-tarn',8,'court-marriage');})}]);
  person('wenna','Wenna Aulren','wenna',0x5b8b52,()=>{if(step()===3)return marriage('Wenna Aulren');
   const p=petition(),opts=[];if(step()===8&&p.step===1&&!p.water)for(const [id,t] of Object.entries(PETITION.water))opts.push(popt('wenna','water',id,t,()=>{note('The First Petition: Wenna entered the reservoir account.');nudge('habes-wenna',5,'first-petition-water');}));
   talk('Wenna Aulren','The glasshouses',join({betrothal:'The betrothal banner looks very fine. I still check the water levels every morning.',refuse:'Thank you. The petition court has never been so full.',letters:'Tarn writes better letters than he speaks.'}[state().marriage]||'Mind the vines; they bite the impatient.',step()===8?ptext('wenna'):''),opts);
@@ -112,7 +116,7 @@ export function createHabesCourt(){
   talk('Tarn Tessivar','The harbour',join(state().pilots==='seat'?"A pilots' chair. My mother has not spoken to me in three days, and I have never slept better.":'The pilots still teach the children to read the Drift. Some things do not need a vote.',step()===8?ptext('tarn'):''),opts);
  },()=>step()>=3);
  person('odile','Harbour master Odile Varre','brisk',0x34525c,()=>{
-   if(step()===4&&!(state().seen&16)){talk('Odile Varre','Harbour master','My family flew the closed register for nine generations. When the charter opened it, a regent struck our line and gave our seat to nobody. Ask the Regent whose hand did it. The Ashvale ledger is behind the throne.',[{t:'Promise to look',f:()=>{commit('harbour');nudge('habes-odile',10,'court-pilots');}}]);return;}
+   if(step()===4&&!(state().seen&16)){talk('Odile Varre','Harbour master','My family flew the closed register for nine generations. When the charter opened it, a regent struck our line and gave our seat to nobody. Ask the Regent whose hand did it. The Ashvale ledger is behind the throne.',[{t:'Promise to look',f:localCommit('odile','harbour',null,null,()=>{nudge('habes-odile',10,'court-pilots');})}]);return;}
    const p=petition(),opts=[];
    if(step()===8&&p.step===0)opts.push(popt('odile','start',null,PETITION.start,()=>{note('Odile opened a practical berth petition after the renewal.');ui.toast('The First Petition · hear the two local accounts','info');}));
    if(step()===8&&p.step===3)opts.push(popt('odile','verify',null,PETITION.verify,v=>{
@@ -124,9 +128,9 @@ export function createHabesCourt(){
  },()=>step()>=4);
  handle('ledger','Open the Ashvale family ledger',()=>{
    if(step()===4&&(state().seen&16)){talk('Ashvale ledger','In the Regent\'s own family hand','"The pilots\' seat is struck, that the Crown need answer to two houses only." Signed by an Ashvale regent, three centuries ago. Mirren\'s ancestor. What will you recommend to the council?',[
-     {t:'A third seat for the pilots',f:()=>{commit('pilots','seat',['The pilots\' claim','Recommend a third seat']);nudge('habes-odile',25,'court-pilots');nudge('habes-corvane',-15,'court-pilots');nudge('habes-mirren',-5,'court-pilots');}},
-     {t:'A written role without a vote',f:()=>{commit('pilots','role',['The pilots\' claim','Recommend a written role']);nudge('habes-odile',10,'court-pilots');nudge('habes-mirren',8,'court-pilots');}},
-     {t:'Leave the charter as it stands',f:()=>{commit('pilots','refuse',['The pilots\' claim','Leave the charter as it stands']);nudge('habes-odile',-15,'court-pilots');nudge('habes-corvane',12,'court-pilots');}}]);return;}
+     {t:'A third seat for the pilots',f:localCommit('ledger','pilots','seat',['The pilots\' claim','Recommend a third seat'],()=>{nudge('habes-odile',25,'court-pilots');nudge('habes-corvane',-15,'court-pilots');nudge('habes-mirren',-5,'court-pilots');})},
+     {t:'A written role without a vote',f:localCommit('ledger','pilots','role',['The pilots\' claim','Recommend a written role'],()=>{nudge('habes-odile',10,'court-pilots');nudge('habes-mirren',8,'court-pilots');})},
+     {t:'Leave the charter as it stands',f:localCommit('ledger','pilots','refuse',['The pilots\' claim','Leave the charter as it stands'],()=>{nudge('habes-odile',-15,'court-pilots');nudge('habes-corvane',12,'court-pilots');})}]);return;}
    if(step()===5){talk('Sena Rell','At the ledger','The Regent fell ill this morning, and the Fleet in Review has moved to its ceremonial stations on an order nobody signed. Fly up to the court carrier, slow beside it, and read the order on its beacon.');return;}
    talk('Ashvale ledger','Family accounts','Household accounts of the Ashvale regents, open to the public since the first renewal.');
  },()=>step()>=4);

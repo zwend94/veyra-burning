@@ -9,17 +9,25 @@ const {HZONE,HORBIT,height}=await import('../js/habes-data.js');
 const {solid}=await import('../js/world.js');
 const {surfaceFor,orbitFor,registerOrbit}=await import('../js/universe.js');
 const {ui}=await import('../js/ui.js');
-const {rpgLoad}=await import('../js/rpg.js');
+const {rpgLoad,rpgSave}=await import('../js/rpg.js');
+const {journalSave,journalLoad}=await import('../js/journal.js');
 const {value}=await import('../js/relations.js');
-const {upgrade}=await import('../js/saves.js');
+const {upgrade,stow,createSaves}=await import('../js/saves.js');
 const {VEH}=await import('../js/ships.js');
 await import('../js/habes.js');
 const {COURT_SPOTS,cleanCourt,courtAct,courtEnding,courtOrbitStep}=await import('../js/habes-court.js');
 registerOrbit({zone:'space'});const p=surfaceFor(HZONE),handles=[];orbitFor(HORBIT);
 Object.assign(G,{zone:HZONE,mode:'foot',flags:{habes:{step:7,evidence:15,choice:'audit'}},credits:100,player:{alive:true,pos:V3(),hp:10,maxHp:100,focus:5,focusMax:60},places:p.regions(),handles,vehicles:[],ents:[]});rpgLoad();
 let opts=[],line='',saves=0;
+const disk=new Map(),storage={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v)};
+let slots=createSaves({ls:storage,ships:VEH});
+const snapshot=()=>stow({v:2,story:1,owned:['kestrel'],credits:G.credits,flags:G.flags,rpgx:{journal:journalSave(),rpg:rpgSave()}});
+const reload=()=>{slots=createSaves({ls:storage,ships:VEH});const s=slots.read(1);assert.equal(s.v,2);G.flags=s.flags;G.credits=s.credits;rpgLoad(s.rpgx.rpg);journalLoad(s.rpgx.journal);return s;};
+function saved(){const s=slots.read(1);assert.deepEqual(s.flags.habesCourt,G.flags.habesCourt);assert.deepEqual(s.flags.rel||{},G.flags.rel||{});assert.deepEqual(s.rpgx.rpg.standing,G.rpg.standing);assert.deepEqual(s.rpgx.journal.log,G.journal.log);return s;}
+function unchanged(f){const before=JSON.stringify(snapshot()),n=saves;f();assert.equal(JSON.stringify(snapshot()),before,'stale choice must not add consequences');assert.equal(saves,n);}
+
 ui.choose=q=>{opts=q.opts;line=q.text;};ui.banner=ui.toast=()=>{};
-G.api={save(){saves++;},radio(){},shop(){},dockedAt:()=>null,interact(d){const h={...d,remove(){handles.splice(handles.indexOf(h),1);}};handles.push(h);return h;},removeEnts(){}};
+G.api={save(){saves++;assert.ok(slots.write(1,snapshot()));},radio(){},shop(){},dockedAt:()=>null,interact(d){const h={...d,remove(){handles.splice(handles.indexOf(h),1);}};handles.push(h);return h;},removeEnts(){}};
 p.load();
 // Every court figure and object stands on open ground the player can reach.
 for(const [k,[x,z]] of Object.entries(COURT_SPOTS))assert.equal(solid(x,height(x,z)+1,z,.32,.8).length,0,`${k} court clearance`);
@@ -29,14 +37,37 @@ assert.equal(G.flags.habesCourt.step,1,'part two opens on load after the first c
 function click(label,choice){const h=handles.find(h=>h.label===label&&h.zone===HZONE);assert.ok(h,label);G.player.pos.copy(h.pos);opts=[];h.f();if(choice!==undefined){const q=opts[choice];assert.ok(q?.f,label+' choice');q.f();}}
 const step=()=>G.flags.habesCourt.step;
 // Talking to the heads before both charter copies are read does nothing.
-click('Read the archive copy of the founding charter',0);assert.equal(step(),1);
-click('Read the observatory star almanac',0);assert.equal(step(),2);
+click('Read the archive copy of the founding charter');
+const archive=opts[0].f;G.player.pos.x+=10;unchanged(archive);click('Read the archive copy of the founding charter',0);assert.equal(step(),1);
+assert.ok(saved().rpgx.journal.log.some(l=>/scraped third signature/.test(l.text)));unchanged(archive);
+click('Read the observatory star almanac');const oldAlmanac=opts[0].f;reload();unchanged(oldAlmanac);
+click('Read the observatory star almanac',0);assert.equal(step(),2);assert.ok(saved().rpgx.journal.log.some(l=>/third signatory/.test(l.text)));reload();
 const update=()=>{for(const pl of [p])pl.campaign?.update?.(1/30);};
 update();
-click('Talk to Steward Halric Aulren',0);click('Talk to Lady Corvane Tessivar',0);assert.equal(step(),3);update();
-click('Talk to Wenna Aulren',1);assert.equal(step(),4);assert.equal(G.flags.habesCourt.marriage,'refuse');assert.ok(value('habes-wenna')>0);update();
+click('Talk to Steward Halric Aulren',0);assert.equal(value('habes-halric',saved().flags),6);reload();
+click('Talk to Lady Corvane Tessivar',0);assert.equal(step(),3);assert.equal(value('habes-corvane',saved().flags),6);update();
+const preMarriage=slots.read(1);
+for(const [i,choice,wenna,halric] of [[0,'betrothal',-5,21],[2,'letters',8,6],[1,'refuse',20,-6]]){
+  assert.ok(slots.write(1,preMarriage));reload();
+  const standing=G.rpg.standing.traders;
+  click(i===2?'Talk to Tarn Tessivar':'Talk to Wenna Aulren');
+  const earlier=opts.slice(0,3).map(o=>o.f);
+  earlier[i]();assert.equal(step(),4);assert.equal(G.flags.habesCourt.marriage,choice);assert.equal(value('habes-wenna',saved().flags),wenna);assert.equal(value('habes-halric',saved().flags),halric);
+  assert.equal(G.rpg.standing.traders,standing+(i===0?3:0));
+  for(const f of earlier)unchanged(f);reload();for(const f of earlier)unchanged(f);
+}
+assert.ok(value('habes-wenna')>0);update();
 click('Open the Ashvale family ledger');assert.equal(step(),4,'ledger needs the harbour master first');
-click('Talk to Harbour master Odile Varre',0);click('Open the Ashvale family ledger',0);assert.equal(step(),5);assert.equal(G.flags.habesCourt.pilots,'seat');
+click('Talk to Harbour master Odile Varre',0);assert.equal(value('habes-odile',saved().flags),10);
+const prePilots=slots.read(1);
+for(const [i,choice,corvane,mirren] of [[1,'role',-6,8],[2,'refuse',6,0],[0,'seat',-21,-5]]){
+  assert.ok(slots.write(1,prePilots));reload();
+  click('Open the Ashvale family ledger');const options=opts.slice(0,3).map(o=>o.f);
+  options[i]();assert.equal(step(),5);assert.equal(G.flags.habesCourt.pilots,choice);const s=saved();
+  assert.equal(value('habes-corvane',s.flags),corvane);assert.equal(value('habes-mirren',s.flags),mirren);
+  options.forEach(unchanged);reload();options.forEach(unchanged);
+}
+console.log('Habes civic dialogue: archive notes and all local decision alternatives persist atomically in Format 2 slots; stale, distant and prior-slot callbacks do not mutate.');
 // The fleet order is read in orbit, from a slow ship near the Fleet in Review.
 assert.equal(courtOrbitStep(),true);assert.equal(step(),6);assert.equal(courtOrbitStep(),false);
 click('Read the archive copy of the founding charter',0);assert.equal(step(),7);assert.equal(G.flags.habesCourt.order,'publish');update();
