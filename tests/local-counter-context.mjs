@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
-import {register} from 'node:module';
-register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
-const noop=()=>{},ctx=new Proxy({}, {get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10}):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop:noop}):k==='getImageData'?()=>({data:new Uint8ClampedArray(4)}):noop,set:(t,k,v)=>(t[k]=v,true)});
-Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>ctx,style:{}})},addEventListener:noop,matchMedia:()=>({matches:false,addEventListener:noop})});
+import {imp,doc} from './node-dom.mjs';
+const noop=()=>{};
 const {G}=await import('../js/core.js'),E=await import('../js/economy.js'),R=await import('../js/rpg.js'),C=await import('../js/commerce.js');
 const {merchant}=await import('../js/merchants.js'),{upgrade}=await import('../js/saves.js');
 const {counterGreeting,counterMarketNews}=await import('../js/civilian-routines.js');
@@ -51,3 +49,40 @@ for(const [m,item] of [[pim,'saltroot_stew'],[marsh,'nerve_patch']]){
  assert.match(counterGreeting(m,G.flags,true),/price reflects/);
 }
 console.log('ok twelve real existing market/service counters, purchases, Format-2 return, local campaign aftermath boundaries, actual market event price change/expiry and existing post-stock gates');
+
+// A normal returning player may have earned relationship terms, and the
+// observed price must be precisely what their current counter actually quotes.
+{
+ await imp('bonds.js'); const Rel=await imp('relations.js'),{P}=await imp('player.js'),{openShop}=await imp('shop.js'),{createTrade}=await imp('trade.js');
+ const {createSaves,stow,unstow}=await imp('saves.js'),{journalSave,journalLoad}=await imp('journal.js');
+ const storage=new Map(),ls={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},slots=createSaves({ls,ships:{kestrel:1}});
+ const snapshot=()=>stow({v:2,story:1,flags:G.flags,credits:G.credits,cargo:G.cargo,rpgx:{rpg:R.rpgSave(),journal:journalSave()}});
+ const mid='habes-quay-stores',m=merchant(mid),market=E.MARKETS.find(k=>k.who===m.who),good='coolant';
+ reset();G.zone='habes';G.player=P;P.alive=true;journalLoad();G.cargo[good]=1;
+ Rel.nudge('habes-dara',55,'existing-earned-friendship');
+ G.api={save(){assert.ok(slots.write(1,snapshot()));},place(){return null;},radio:noop,dockedAt:()=>market.place};
+ const listing=()=>C.listing(mid).find(e=>e.key===good).price, offer=()=>C.offers(mid).find(e=>e.id===good).price;
+ const observation=()=>E.seen(G.flags).find(row=>row.who===m.who).prices[good];
+ const arrival=createTrade({choose(){assert.fail('test is a calm arrival only');},toast:noop,calm:()=>false,raid(){assert.fail('not part of arrival observation');}});
+ const funds=G.credits, cargo=JSON.stringify(G.cargo), drift=JSON.stringify(G.flags.drift||{});
+ arrival.update(0);assert.deepEqual(observation(),{buy:listing(),sell:offer()},'ordinary arrival records exact current commerce quotes');
+ assert.equal(G.credits,funds);assert.equal(JSON.stringify(G.cargo),cargo);assert.equal(JSON.stringify(G.flags.drift||{}),drift);
+ const observed=observation();assert.notEqual(observed.buy,E.buyPrice(G.flags,m.who,good,R.priceMul(m.faction)),'friendship terms are not omitted');
+ const sh=openShop(mid,'prices');assert.ok(sh);
+ const row=sh.box.all().find(e=>e.tagName==='P'&&e.textContent.startsWith(E.GOODS[good].name+':'));
+ assert.ok(row&&row.textContent.startsWith(E.GOODS[good].name+': '+listing()+' / '+offer()),'actual Prices sheet exposes live quoted buy and sell amounts');
+ assert.deepEqual(observation(),observed);assert.equal(E.history(G.flags,m.who,good).at(-1),offer());
+ const saved=unstow(slots.read(1),R.CAP,e=>R.def(e?.id)?.kind!=='quest');assert.equal(saved.v,2);
+ assert.deepEqual(E.seen(saved.flags).find(row=>row.who===m.who).prices[good],observed);
+ sh.close();G.flags=saved.flags;G.credits=saved.credits;G.cargo=saved.cargo;R.rpgLoad(saved.rpgx.rpg);journalLoad(saved.rpgx.journal);
+ assert.equal(listing(),observed.buy);assert.equal(offer(),observed.sell);
+ const paid=C.buy(mid,good,1);assert.ok(paid.ok);assert.equal(paid.total,observed.buy);assert.equal(G.credits,funds-observed.buy);
+ assert.equal(G.cargo[good],2);
+ const hist=E.history(G.flags,m.who,good);assert.equal(hist.at(-1),observed.sell);
+ // A later observation reflects normal price movement without changing the
+ // economy, and recording the same observation does not invent history rows.
+ assert.ok(C.observeMarket(mid));assert.deepEqual(observation(),{buy:listing(),sell:offer()});const n=E.history(G.flags,m.who,good).length;
+ C.observeMarket(mid);assert.equal(E.history(G.flags,m.who,good).length,n);
+ assert.equal(C.observeMarket('no-market'),false);
+ console.log('PASS: actual native price board, arrival observation, friendship discount, Format 2 quote history, exact completed commodity purchase and unchanged observation-only balances');
+}

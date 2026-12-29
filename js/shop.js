@@ -51,7 +51,7 @@ const good = id => Object.hasOwn(E.GOODS, id);
 export function openShop(mid, tab) {
   const m = merchant(mid); if (!m) return null;
   const visited = G.flags.merch?.[mid]?.seen === 1;
-  if (m.goods) E.see(G.flags, m.who, R.priceMul(m.faction)); // note the prices for the other markets' boards
+  if (m.goods) C.observeMarket(mid); // remember the same terms as the actual transactions
   if (!styled) { styled = true; $('style', '', document.head, CSS); }
   const goods = !!m.goods, bench = () => merchantRecipes(m), serves = k => m.services?.includes(k);
   const tabs = { buy: 'Buy', sell: 'Sell', back: 'Buy back', ...(bench().length && { bench: 'Bench' }), ...(serves('craft') && {equipment:'Equipment workshop'}), ...((serves('repair') || serves('hangar')) && { serve: 'Services' }), ...(goods && { prices: 'Prices' }), ...(passageCounter(m) && { passage: 'Passage' }) };
