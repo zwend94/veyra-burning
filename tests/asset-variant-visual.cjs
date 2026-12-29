@@ -64,6 +64,31 @@ const shots = path.resolve(process.argv[2] || path.join(__dirname,'shots'));
         await page.screenshot({path:path.join(shots,'chandra-civic-'+name+'-'+(variant?'variant':'base')+'.png')});
         console.log(name,variant?'variant':'base',JSON.stringify(info));
       }
+      const ship=await page.evaluate(async ({width,height})=>{
+        const {THREE}=await import('/js/core.js');
+        const {buildShip}=await import('/js/ships.js');
+        const {acquireSpacecraftDemonstration}=await import('/js/spacecraft-demonstrations.js');
+        const [base,example]=[buildShip('finch'),await acquireSpacecraftDemonstration('scientific')];
+        const scene=new THREE.Scene();
+        scene.background=new THREE.Color(0x17242c);
+        base.position.x=-7;example.group.position.x=7;
+        scene.add(base,example.group,new THREE.HemisphereLight(0xdceaff,0x596075,2.5));
+        const key=new THREE.DirectionalLight(0xffebd4,3);
+        key.position.set(-10,15,8);scene.add(key);
+        const camera=new THREE.PerspectiveCamera(36,width/height,.1,100);
+        camera.position.set(8,18,17);camera.lookAt(0,0,0);
+        const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+        renderer.setSize(width,height);
+        document.body.replaceChildren(renderer.domElement);
+        renderer.render(scene,camera);
+        const result={...renderer.info.render};
+        example.release();
+        renderer.dispose();
+        return result;
+      },{width,height});
+      assert.ok(ship.calls>4&&ship.triangles>0);
+      await page.screenshot({path:path.join(shots,'scientific-spacecraft-'+name+'.png')});
+      console.log(name,'scientific spacecraft',JSON.stringify(ship));
       assert.deepEqual(errors,[]);
       await page.close();
     }
