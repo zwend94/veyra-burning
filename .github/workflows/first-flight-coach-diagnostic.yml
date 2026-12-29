@@ -1,0 +1,73 @@
+name: First flight coaching exact candidate (review only)
+on:
+  push:
+    branches: [diagnostic/first-flight-coach-20261229]
+permissions:
+  contents: read
+concurrency:
+  group: veyra-first-flight-coach-review-only
+  cancel-in-progress: false
+jobs:
+  ordinary-touch-opening:
+    name: Original opentouch ${{ matrix.layout }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        layout: [phone, phone-wide, tablet, tablet-wide]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ab76bb41c520f7c5c4e4aae671cc03d590d9b84c
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify current exact candidate
+        run: |
+          test "$(git rev-parse HEAD)" = "ab76bb41c520f7c5c4e4aae671cc03d590d9b84c"
+          test "$(git rev-parse HEAD^{tree})" = "e4cfffd9e4415d7225d6cb0eccd0a913d0b6b9e0"
+          git log -1 --format='commit %H, tree %T'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install existing pinned browser dependency
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Original touch campaign route, assertions unchanged
+        env:
+          LAYOUT: ${{ matrix.layout }}
+        run: |
+          set -o pipefail
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          rc=0
+          node tests/opentouch.cjs "$LAYOUT" 2>&1 | tee "ci-results/opentouch-${LAYOUT}.log" || rc=$?
+          printf 'opentouch %s original exit: %s\n' "$LAYOUT" "$rc" > ci-results/verdict.txt
+          git diff --exit-code -- js css tests/opentouch.cjs || rc=1
+          test "$rc" = 0
+      - name: Preserve actual success or failure evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: first-flight-coach-${{ matrix.layout }}-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/opentouch-*.png
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Declare evidence scope
+        if: always()
+        run: echo 'Exact candidate original test files and assertions, software Chromium ordinary touch input only, no physical hardware, no deployment.'
