@@ -132,15 +132,23 @@ for(const [i,route] of [[0,[[0,34],[15,34],[25,34],[32,34]]],[1,[[-29,0],[-36,10
  const bench=greenBoxes.find(b=>b.x0===a.x+32-3.6&&b.z0===a.z+29-1.1);
  assert.ok(bench,'original public bench collision retained');
  const region=acquireRegional(KHARUUN_VARIANTS,lib.get,{listing:lib.listing}),parent=new THREE.Group();
- const native=placeAssets({parent,zone:'kharuun',rows:GREEN_PLACES,ground:height,manifest:lib.listing,acquire:async id=>{const l=await region(id);l.scene.userData.testVariant=l.variant?.id;return l;}});
+ let arcadeQuality=0;
+ const native=placeAssets({parent,zone:'kharuun',rows:GREEN_PLACES,ground:height,quality:()=>arcadeQuality,manifest:lib.listing,acquire:async id=>{const l=await region(id);l.scene.userData.testVariant=l.variant?.id;return l;}});
  const cam=V3(a.x+32,a.y+1.7,a.z+34);native.update(.1,cam);await native.ready;
  const shade=native.group.children.find(o=>o.userData.placementId===row.id&&o.position.x===row.at[0]&&o.position.z===row.at[1]);
  assert.ok(shade?.visible,'native canopy mounted above existing alcove');assert.equal(shade.userData.testVariant,KHARUUN_VARIANTS[row.id]);
  let tris=0,draws=0;shade.traverse(o=>{if(o.isMesh){draws++;tris+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
- assert.equal(draws,3);assert.equal(tris,216);
+ assert.equal(draws,3);assert.equal(tris,216);assert.equal(shade.userData.assetVariantId,'chandra-garden-arcade');
  const bounds=new THREE.Box3().setFromObject(shade);assert.ok(bounds.min.x<bench.x0&&bounds.max.x>bench.x1&&bounds.min.z<bench.z0&&bounds.max.z>bench.z1,'shade covers original bench');
  assert.ok(W.solid(row.at[0],a.y+1,row.at[1]-1.6,.2,.7).length,'actual central rear pier collision');
  assert.equal(W.solid(row.at[0]+1.8,a.y+1,row.at[1]-1.6,.2,.7).length,0,'open pier passage');
+ arcadeQuality=2;native.update(.1,cam);await native.ready;
+ const detailed=native.group.children.find(o=>o.userData.placementId===row.id&&o.position.x===row.at[0]&&o.position.z===row.at[1]);
+ assert.equal(detailed.userData.assetVariantId,'chandra-garden-arcade-high');assert.equal(detailed.userData.testVariant,KHARUUN_VARIANTS[row.id]);
+ assert.deepEqual(new THREE.Box3().setFromObject(detailed),bounds);assert.equal(shade.parent,null);
+ let highTriangles=0,highDraws=0;detailed.traverse(o=>{if(o.isMesh){highDraws++;highTriangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
+ assert.equal(highDraws,3);assert.equal(highTriangles,2576);
+ assert.ok(W.solid(row.at[0],a.y+1,row.at[1]-1.6,.2,.7).length);assert.equal(W.solid(row.at[0]+1.8,a.y+1,row.at[1]-1.6,.2,.7).length,0);
  const suppliesFlags=G.flags;
  for(const [state,flags] of [['seats',seatsFlags],['supplies',suppliesFlags]]){
   G.flags=flags;builtGreen.update(cam);
@@ -153,7 +161,7 @@ for(const [i,route] of [[0,[[0,34],[15,34],[25,34],[32,34]]],[1,[[-29,0],[-36,10
  G.flags=suppliesFlags;
  native.update(.1,V3(2500,500,2500));assert.equal(native.mounted,0);assert.equal(lib.usage().bytes,0);assert.equal(lib.usage().triangles,0);
  native.dispose();assert.equal(parent.children.length,0);
- console.log('Aureate actual shaded public alcove, both ordinary dialogue allocations, 216 triangles / 3 draws, eight-waypoint walk, collision and eviction passed');
+ console.log('Aureate actual shaded public alcove, both ordinary dialogue allocations, Low 216 / High 2576 triangles / 3 draws, eight-waypoint walk, collision and eviction passed');
 }
 boxGreen();floorGreen();builtGreen.roadMesh.geometry.dispose();for(const q of builtGreen.groups)q.g.traverse(o=>o.geometry?.dispose());for(const m of builtGreen.owned)m.dispose();
 console.log('ok green precincts: three durable decisions, full acquisition, save/reward protection, two discoveries, daily route, actual road/door collision and unchanged original regional states');

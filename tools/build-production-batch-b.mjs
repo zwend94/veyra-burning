@@ -63,11 +63,50 @@ function fieldCanopy(b,c,p,tier=0){
 build('elyndra-field-canopy','buildings/elyndra-field-canopy',(b,c,p)=>fieldCanopy(b,c,p));
 for(const [tier,label] of [[1,'medium'],[2,'high']])
  build('elyndra-field-canopy','buildings/elyndra-field-canopy-'+label,(b,c,p)=>fieldCanopy(b,c,p,tier));
-build('chandra-garden-arcade','buildings/chandra-garden-arcade',(b,c)=>{
+function ceramicGardenArcade(b,c,p,tier=0){
  for(const x of [-3.6,0,3.6]){b(x,0,-1.6,.65,.2,.72,ivory);c(x,.2,-1.6,.22,3.6,ivory);b(x,3.8,-1.6,.68,.25,.78,brass,METAL);}
  b(0,4.05,-.25,8,.38,3.9,ivory);b(0,4.43,.7,8,.16,1.9,jade);
  b(0,4.12,1.71,7.8,.06,.08,cyan,GLOW);
-});
+ if(tier){
+  // Two genuine ceramic arches frame the original rear piers: no new
+  // ground footprint or obstruction, all spans above 2.35m head clearance.
+  // The original rectangular roof, pier positions and native collision stay.
+  for(const x of [-1.8,1.8])for(let i=0;i<12;i++){
+   const a=i*Math.PI/12,d=(i+1)*Math.PI/12;
+   const at=(t,r)=>[x+Math.cos(t)*r,2.35+Math.sin(t)*r];
+   p.prism('z',[at(a,1.48),at(a,1.68),at(d,1.68),at(d,1.48)],-1.77,-1.43,i%3===1?jade:ivory,{bucket:MATTE});
+  }
+  for(const x of [-3.6,0,3.6]){
+   b(x,2.34,-1.6,.56,.12,.56,jade,METAL,.03);
+   c(x,.25,-1.6,.26,.16,brass,METAL,12);c(x,3.59,-1.6,.26,.14,brass,METAL,12);
+  }
+  b(0,4.25,1.70,7.9,.14,.07,jade,METAL,.018);
+ }
+ if(tier===2){
+  // Recessed glazed relief and sculpted voussoirs make the Chandra civic
+  // vocabulary readable from the public garden, without changing its
+  // open silhouette, roof envelope or authoritative pier colliders.
+  for(const x of [-1.8,1.8]){
+   for(let i=0;i<12;i++){
+    const a=i*Math.PI/12+.02,d=(i+1)*Math.PI/12-.02;
+    const at=(t,r)=>[x+Math.cos(t)*r,2.35+Math.sin(t)*r];
+    p.prism('z',[at(a,1.50),at(a,1.60),at(d,1.60),at(d,1.50)],-1.42,-1.36,i%3===0?brass:ivory,{bucket:METAL});
+   }
+   b(x,3.87,-1.39,.25,.155,.13,brass,METAL,.02);
+  }
+  for(const x of [-3.6,0,3.6]){
+   for(const d of [-.12,0,.12])b(x+d,.50,-1.38,.035,1.7,.075,jade,METAL,.01);
+   c(x,2.51,-1.6,.24,.09,ivory,MATTE,14);
+  }
+  for(let i=0;i<16;i++){
+   const x=-3.65+i*.487;
+   b(x,4.27,1.732,.29,.10,.025,i%2?brass:ivory,METAL,.009);
+  }
+ }
+}
+build('chandra-garden-arcade','buildings/chandra-garden-arcade',(b,c,p)=>ceramicGardenArcade(b,c,p));
+for(const [tier,label] of [[1,'medium'],[2,'high']])
+ build('chandra-garden-arcade','buildings/chandra-garden-arcade-'+label,(b,c,p)=>ceramicGardenArcade(b,c,p,tier));
 build('habes-reception-terrace','buildings/habes-reception-terrace',(b,c)=>{
  for(const x of [-3.6,3.6]){b(x,0,0,.65,.3,.75,ivory);c(x,.3,0,.26,3.8,brass,METAL);b(x,4.1,0,.8,.3,1.0,ivory);}
  b(0,4.4,0,8,.45,3.5,ivory);b(0,4.85,0,7.8,.25,2.7,indigo);

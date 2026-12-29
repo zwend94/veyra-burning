@@ -183,6 +183,12 @@ for(let i=0;i<200&&marketGroup.children.length<5;i++)await new Promise(r=>setTim
 assert.equal(marketGroup.children.length,5,'native market arcade and ceramic shade/furnishings mounted from approved library');
 assert.deepEqual(marketGroup.children.map(g=>g.userData.placementId).sort(),['chandra-garden-arcade','chandra-garden-arcade','market-arcade','table-set','table-set']);
 assert.ok(solid(45.2,.55,44,.35,.55).length>0,'shared furniture collision persists with model');assert.equal(solid(52,.65,45,.35,.6).length,0,'central conversation remains clear');
+// Both actual authored High ceramic arch spans remain passable from the
+// original Ceramic Exchange entrance with the same controller/body.
+assert.equal(marketGroup.children.filter(g=>g.userData.placementId==='chandra-garden-arcade'&&g.userData.assetVariantId===ASSET_QUALITY['chandra-garden-arcade'].high).length,2);
+for(const [x,z] of [[52,64],[43.8,64],[43.8,57],[43.8,54.7],[43.8,64],[60.2,64],[60.2,57],[60.2,54.7],[60.2,64],[52,64],[52,45]])walk(x,z);
+assert.ok(solid(45.2,.55,44,.35,.55).length>0);assert.equal(solid(52,.65,45,.35,.6).length,0);
+
 // Test the actual production Ceramic Exchange placement, not a substitute
 // scene or a renderer setting alias. The market stock and navigable aisle
 // remain owned by their current systems.
@@ -224,6 +230,7 @@ for(const q of styledProps){
   }
   assert.ok(instance,'native Chandra '+q.id+' at '+q.at);
   if(q.id==='table-set')assert.equal(instance.userData.assetVariantId,ASSET_QUALITY['table-set'].high,'actual close Chandra table selects authored High geometry');
+  if(q.id==='chandra-garden-arcade')assert.equal(instance.userData.assetVariantId,ASSET_QUALITY[q.id].high,'actual close Chandra arcade selects authored High geometry');
   const materials=await verifyStyledNative(q.id,instance);let released=0;for(const m of materials)m.addEventListener('dispose',()=>released++);
   p.campaign.update(.02,V3(1600,0,1600));assert.equal(released,materials.size,'region material lease released '+q.id);
 }
