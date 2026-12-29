@@ -1,0 +1,11 @@
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Begin story', exact: true })[22m
+[2m    - locator resolved to <button type="button" class="btn primary">Begin story</button>[22m
+[2m  - attempting click action[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+
+    at p.startHalden (/workspace/veyra-graphics-baseline/tests/lib.cjs:62:93)
+    at /workspace/veyra-graphics-baseline/tests/native-orbital-views.cjs:7:11 {
+  name: 'TimeoutError'
+}
