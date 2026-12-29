@@ -31,7 +31,8 @@ require('./lib.cjs').run(async p => {
     };
   });
 
-  const world = await p.evaluate(() => I.roomList().map(r => ({ id: r.id, door: !!r.door, place: !!VB.G.api.place(r.id) })));
+  // campaign rooms (counterhall, quietannex) are added by their own stories and tested there
+  const world = await p.evaluate(() => I.roomList().filter(r => r.kind !== 'campaign').map(r => ({ id: r.id, door: !!r.door, place: !!VB.G.api.place(r.id) })));
   p.ok(world.length === 11 && world.every(r => r.door && r.place), `eleven rooms, each a place with a door ${JSON.stringify(world.filter(r => !r.door || !r.place))}`);
 
   // a cantina: the street door, rain outside and none in, lamps by day, the bar, the band, the cards, the way out
