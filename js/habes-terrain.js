@@ -3,7 +3,7 @@
 // what is drawn is what is walked and flown over. Vertex colours carry the
 // paths, beaches, rock and snow; habesTerrain shades the lawns.
 import {THREE} from './core.js';
-import {height,roadDistance,EDGE,SEA,BASIN,LAGOON,carve} from './habes-data.js';
+import {homeHeight as height,roadDistance,EDGE,SEA,BASIN,LAGOON,carve} from './habes-data.js';
 import {habesTerrain,habesWater} from './habes-look.js';
 
 export function buildHabesGround(extra=[]){
