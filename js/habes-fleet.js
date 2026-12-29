@@ -62,5 +62,5 @@ export function buildRoyalFleet(anchor){
      for(const [x0,x1,y0,y1,z0,z1] of cls.boxes)boxes.push({x0:anchor.x+x+x0,x1:anchor.x+x+x1,y0:anchor.y+y+y0,y1:anchor.y+y+y1,z0:anchor.z+z+z0,z1:anchor.z+z+z1});});
    for(const q of [a,b]){q.frustumCulled=false;q.castShadow=false;q.receiveShadow=false;g.add(q);}parts.push(L,Gl);
  }
- return {group:g,boxes,dispose(){g.removeFromParent();for(const p of parts)p.dispose();lit.dispose();}};
+ return {group:g,boxes,dispose(){g.removeFromParent();for(const mesh of g.children)mesh.dispose();for(const p of parts)p.dispose();lit.dispose();}};
 }
