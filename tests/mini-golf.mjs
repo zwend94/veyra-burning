@@ -14,3 +14,36 @@ const saved=upgrade(JSON.parse(JSON.stringify({v:2,story:4,credits:g.credits,fla
 assert.deepEqual(M.cleanGolfRecord({best:'x',rewarded:1}),{best:null,rewarded:false});
 s=M.newRound();M.putt(s,Math.PI,.75);roll(s);assert(s.x>=M.BALL&&s.x<=M.WIDTH-M.BALL);assert(M.recover(s));assert.equal(s.strokes,2);
 console.log('ok nine distinct holes, physics, capped recovery, scoring and one-time reward');
+
+// Native sheet callback regression using the shared lightweight DOM, not a
+// second putting implementation. The actual sheet routes Enter/gamepad to
+// the focused button's click; emulate the DOM click's zero-detail event.
+{
+ const {doc,imp}=await import('./node-dom.mjs');
+ const events=new Map();
+ globalThis.addEventListener=(k,f)=>{if(!events.has(k))events.set(k,new Set());events.get(k).add(f);};
+ globalThis.removeEventListener=(k,f)=>events.get(k)?.delete(f);
+ doc.addEventListener=globalThis.addEventListener;doc.removeEventListener=globalThis.removeEventListener;
+ const emit=(k,e={})=>{for(const f of [...(events.get(k)||[])])f({preventDefault(){},stopPropagation(){},stopImmediatePropagation(){},...e});};
+ const {G}=await imp('core.js'),{P}=await imp('player.js'),{ui}=await imp('ui.js'),{openGolf}=await imp('mini-golf-ui.js');
+ ui.fade=async()=>true;G.zone='city';G.mode='foot';G.frozen=false;G.heat=0;G.prologueActive=false;G.crossing=false;P.alive=true;G.flags={};G.credits=500;let saves=0;
+ G.api={busy:()=>false,dockedAt:()=> 'footings',npcPos:()=>P.pos.clone(),save:()=>{saves++;}};
+ openGolf();await new Promise(r=>setTimeout(r,20));
+ const pick=k=>doc.uiRoot.querySelectorAll('[data-k]').find(q=>q.dataset.k===k);
+ const putter=pick('putt');assert.ok(putter&&!putter.disabled&&G.frozen,'actual course opened');
+ const score=()=>Number(doc.uiRoot.all().find(e=>e.className==='golf-score').textContent.match(/1: (\d+)/)[1]);
+ const pointer=(kind,id=1)=>{for(const f of putter.ls[kind]||[])f({button:0,pointerId:id,pointerType:'touch',preventDefault(){}});};
+ putter.click=()=>{if(!putter.disabled)putter.onclick({detail:0,pointerType:''});};
+ const preset=()=>{putter.focus();emit('keydown',{code:'Enter'});};
+ const initial=score();pointer('pointerdown');emit('blur');pointer('lostpointercapture');
+ putter.onclick({detail:1,pointerType:'touch'});assert.equal(score(),initial,'orphaned pointer click cannot putt after interruption');
+ preset();assert.equal(score(),initial+1,'ordinary Enter preset recovers after interrupted pointer capture');
+ pick('recover').click();assert.equal(score(),initial+2);
+ pointer('pointerdown',2);pointer('pointerup',2);putter.onclick({detail:1,pointerType:'touch'});
+ assert.equal(score(),initial+3,'ordinary touch release plus its generated click scores only once');
+ pick('recover').click();pointer('pointerdown',3);pointer('lostpointercapture',3);
+ putter.onclick({detail:1,pointerType:'touch'});assert.equal(score(),initial+4,'lost capture alone cannot create a stroke');
+ putter.click();assert.equal(score(),initial+5,'zero-detail gamepad/assistive activation recovers after capture loss');
+ pick('close').click();assert.ok(!G.frozen);assert.equal(G.credits,500);assert.equal(G.flags.braxtonGolf,undefined);assert.equal(saves,0);
+ console.log('ok actual native mini-golf sheet: interrupted capture, preset Enter/gamepad, ordinary touch duplicate protection and unchanged incomplete state');
+}
