@@ -10,7 +10,7 @@ globalThis.addEventListener = () => {};
 const { G, V3, THREE } = await import('../js/core.js');
 const { zoneRoot, groundAt, solid } = await import('../js/world.js');
 const { registerOrbit, registerPlanet, orbitFor, orbitJump, chartedPlanetsFrom, destinationsFrom, descentTarget, planetTransit, savedPlace } = await import('../js/universe.js');
-const { registerKharuunOrbit, KHARUUN_ORBIT } = await import('../js/kharuun-orbit.js');
+const { registerKharuunOrbit, KHARUUN_ORBIT, createWaystationContact, WAYSTATION_CONTACT } = await import('../js/kharuun-orbit.js');
 const { dockDecision, makeDockPlace } = await import('../js/orbit-facilities.js');
 const { buildCapital } = await import('../js/capitals.js');
 const { veyraOperations, patienceYard } = await import('../js/veyra-orbit-ops.js');
@@ -87,6 +87,9 @@ assert.equal(copper.folk,10);
 assert.ok(kn.chart().places.some(q=>q.id===copper.id && q.arrival));
 assert.equal(new Set(kn.chart().places.map(q=>q.id)).size,kn.chart().places.length);
 assert.ok(kn.chart().geo.lanes.length>=3);
+const wayRow=kn.chart().places.find(q=>q.id==='kharuun-waystation-contact');
+assert.ok(wayRow?.noTaxi&&!wayRow.arrival,'existing waystation is chart-selectable, never skip/dock eligible');
+assert.equal(savedPlace(G.places,wayRow.id,KHARUUN_ORBIT),undefined,'observation does not register a dock or new place');
 const chartRow=id=>kn.chart().places.find(q=>q.id===id);
 assert.ok(!chartRow('water-manifest'),'unaccepted dispatch stays off the chart');
 assert.equal(chartRow('talc-seam').what,'Uncollected prospect');
@@ -99,6 +102,7 @@ for(let z=18;z>=-68;z--){
 }
 const baselineChildren = zoneRoot(KHARUUN_ORBIT).children.length;
 kn.load(); kn.refresh();
+assert.ok(G.handles.find(h=>h.label==='Observe the waystation'&&h.zone===''),'unmounted hub is not interactable');
 const office = G.handles[0];
 G.player.pos.copy(office.pos);
 assert.equal(solid(office.pos.x, office.pos.y + 1, office.pos.z, .32, .8).length, 0, 'dispatch counter approach is clear');
@@ -293,10 +297,12 @@ assert.ok(kn.chart().places.some(q=>q.id===sundial.id&&q.arrival));
 const routeDesk=G.handles.find(h=>h.label.includes('Three Witnesses'));
 const routeClerk=G.handles.find(h=>h.label==='File the Reach transit copy');
 const routeShop=G.handles.find(h=>h.label==='Browse Sundial Supply');
+const dustCard=()=>kn.chart().places.find(q=>q.id==='dustward-beacon');
+const dustHandle=G.handles.find(h=>h.label==='Read Dustward Beacon');
 const paleCard=()=>kn.chart().places.find(q=>q.id==='pale-derrick');
 const paleHandle=G.handles.find(h=>h.label==='Read Pale Derrick');
 const paleRoute=q=>[q.id,q.p.toArray(),q.arrival.toArray(),q.heading.toArray(),q.skipRadius];
-const originalPaleRoute=paleRoute(paleCard());
+const originalPaleRoute=paleRoute(paleCard()),originalDustRoute=paleRoute(dustCard());
 assert.ok(paleHandle);
 const assertPale=(copy,available)=>{
   const q=paleCard();
@@ -311,7 +317,13 @@ const assertPale=(copy,available)=>{
     assert.equal(paid,saves);
   }
 };
-assertPale('Speak to Nessa at Sundial Works',false);
+const assertDust=(copy,available)=>{
+ const q=dustCard();assert.ok(q.blurb.includes(copy),q.blurb);
+ assert.deepEqual(paleRoute(q),originalDustRoute,'Dustward chart route remains unchanged');
+ assert.equal(dustHandle.zone,available?KHARUUN_ORBIT:'','card matches native availability');
+ if(!available){const flags=JSON.stringify(G.flags),funds=G.credits,saves=paid;dustHandle.f();assert.equal(JSON.stringify(G.flags),flags);assert.equal(G.credits,funds);assert.equal(paid,saves);}
+};
+assertPale('Speak to Nessa at Sundial Works',false);assertDust('Speak to Nessa at Sundial Works',false);
 for(const h of [routeDesk,routeClerk,routeShop]){
   assert.equal(groundAt(h.pos.x,h.pos.y+2,h.pos.z),sundial.y,h.label+' grounded');
   assert.equal(solid(h.pos.x,h.pos.y+1,h.pos.z,.32,.8).length,0,h.label+' clear');
@@ -374,7 +386,7 @@ routeClerk.f();routeClerk.f();assert.equal(operationStage(G.flags,KHARUUN_ORBIT,
 G.player.pos.copy(nearDesk.body.p).y+=1.1;const savesBeforeDispatch=paid;routeDesk.f();routeDesk.f();assert.equal(paid,savesBeforeDispatch+1);
 assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'three-witnesses'),1);
 G.mode='fly';G.docked=null;kn.update();
-assertPale('Read Dustward Beacon first.',false);
+assertPale('Read Dustward Beacon first.',false);assertDust('within 90 m and at 48 m/s or less.',true);
 for(const [i,id] of ['dustward-beacon','pale-derrick'].entries()){
  const site=kn.chart().places.find(q=>q.id===id);assert.ok(site.arrival&&site.heading);
  for(let t=0;t<=1;t+=.1){const p=site.arrival.clone().lerp(site.p,t);assert.equal(solid(p.x,p.y,p.z,10,10).length,0,'clear new witness approach');}
@@ -383,14 +395,14 @@ for(const [i,id] of ['dustward-beacon','pale-derrick'].entries()){
  G.veh.vel.x=60;h.f();assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'three-witnesses'),i+1);
  G.veh.vel.x=0;h.f();h.f();assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'three-witnesses'),i+2);
  G.flags=upgrade(JSON.parse(JSON.stringify({v:2,story:0,flags:G.flags,last:sundial.id,lastZone:sundial.zone})),VEH).flags;
- if(i===0)assertPale('In a space-capable ship, read its service register when within 90 m and at 48 m/s or less.',true);
- else assertPale('Return to Sundial Works with both witnesses.',false);
+ if(i===0){assertPale('In a space-capable ship, read its service register when within 90 m and at 48 m/s or less.',true);assertDust('Read Pale Derrick next.',false);}
+ else {assertPale('Return to Sundial Works with both witnesses.',false);assertDust('Return to Sundial Works with both witnesses.',false);}
 }
 G.mode='foot';G.docked=sundial.id;G.player.pos.copy(nearDesk.body.p).y+=1.1;
 const routeCredits=G.credits;routeDesk.f();routeDesk.f();
 assert.equal(G.credits,routeCredits+480);
 assert.equal(operationStage(G.flags,KHARUUN_ORBIT,'three-witnesses'),4);
-assertPale('Three Witnesses account is settled.',false);
+assertPale('Three Witnesses account is settled.',false);assertDust('Three Witnesses account is settled.',false);
 assert.equal(JSON.stringify(G.flags.kharuun),originalGround,'surface state untouched');
 for(const choice of ['metered','brokered','freed']){
  G.flags.kharuun.act4={step:5,choice:'audit',receipts:7};G.flags.kharuun.act5={step:4,choice,witnesses:7};
@@ -411,7 +423,22 @@ assert.ok(civ.every(e=>!e.alive));G.ents=[];
 assert.equal(G.handles.length, 0);
 assert.equal(zoneRoot(KHARUUN_ORBIT).children.length, baselineChildren);
 assert.equal(globe.parent, null, 'the local globe leaves with its orbit; other worlds see the shared sky instead');
-kn.load(); kn.unload(); // repeat lifecycle without leaving leaked handles or extra orbit meshes
+// Archived callbacks must be inert after departure, even if a fresh orbit
+// reuses the same coordinates. Preserve the genuine completed playthrough.
+const completedFlags=G.flags,completedFunds=G.credits,completedSaves=paid,completedShop=shopId;
+const assertRetired=()=>{
+ G.flags=JSON.parse(JSON.stringify(completedFlags));G.flags.orbitalOps[KHARUUN_ORBIT]['three-witnesses']=1;
+ G.mode='fly';G.docked=null;G.veh.pos.copy(V3(...originalDustRoute[1]));G.veh.vel.set(0,0,0);
+ let before=JSON.stringify(G.flags);dustHandle.f();assert.equal(JSON.stringify(G.flags),before,'retired witness cannot advance an active route');
+ G.flags.orbitalOps[KHARUUN_ORBIT]['three-witnesses']=3;
+ G.mode='foot';G.docked=sundial.id;G.player.pos.copy(routeDesk.pos);before=JSON.stringify(G.flags);routeDesk.f();assert.equal(JSON.stringify(G.flags),before,'retired desk cannot pay or settle');
+ G.flags.kharuun.act5.orbitReceipt=false;G.player.pos.copy(routeClerk.pos);before=JSON.stringify(G.flags);routeClerk.f();assert.equal(JSON.stringify(G.flags),before,'retired clerk cannot file a receipt');
+ G.player.pos.copy(routeShop.pos);shopId=null;routeShop.f();assert.equal(shopId,null,'retired shop cannot open');
+ assert.equal(G.credits,completedFunds);assert.equal(paid,completedSaves);
+};
+assertRetired();
+kn.load();assertRetired();kn.unload(); // previous-generation callbacks stay inert after reload
+G.flags=completedFlags;shopId=completedShop;
 assert.equal(G.handles.length, 0);
 assert.equal(zoneRoot(KHARUUN_ORBIT).children.length, baselineChildren);
 
@@ -443,6 +470,43 @@ assert.ok(leases.every(q=>q.lease.scene.parent===null),'all models detached on r
 assert.equal(G.handles.length,0);
 assert.equal(zoneRoot(KHARUUN_ORBIT).children.length,baselineChildren);
 assert.equal(solid(routeDesk.pos.x+2,sundial.y+.5,routeDesk.pos.z-2,.2,.2).length,0,'new desk collider removed upon unload');
+
+// Actual existing library station modules, not a fabricated contact or dock.
+// Mount through the same placement contract used by Kharuun's live orbit.
+const {KHARUUN_ORBIT_PLACES}=await import('../js/khdressing.js'),{placeAssets}=await import('../js/asset-places.js'),{chartTravel}=await import('../js/mapdata.js');
+const {createSaves}=await import('../js/saves.js'),{journalSave,journalLoad}=await import('../js/journal.js');
+const hub=KHARUUN_ORBIT_PLACES[0],rows=KHARUUN_ORBIT_PLACES.slice(0,10);
+assert.equal(hub.id,'station-hub');assert.equal(rows.length,10);
+const hubPosition=V3(hub.at[0],hub.y,hub.at[1]);
+assert.deepEqual(hubPosition.toArray(),[KPOS.x+2400,KPOS.y+600,KPOS.z+5200]);
+const visibleWaystation=placeAssets({parent:zoneRoot(KHARUUN_ORBIT),zone:KHARUUN_ORBIT,rows,acquire,manifest:lib.listing});
+const contact=createWaystationContact(()=>visibleWaystation);
+const q=contact.chart();assert.ok(q.p.equals(wayRow.p)&&q.p.equals(hubPosition.clone().add(V3(0,140,170))));
+assert.ok(!q.arrival&&q.noTaxi&&!chartTravel({...q,dist:20000},true,true),'never introduces new skip travel');
+G.mode='fly';G.docked=null;G.veh={D:{space:true},zone:KHARUUN_ORBIT,pos:q.p.clone(),vel:V3()};G.player.pos.copy(q.p);
+contact.load();const observe=G.handles.find(h=>h.label==='Observe the waystation');assert.ok(observe&&observe.zone==='');
+const balance=G.credits,xp=G.rpg.xp,originalSave=G.api.save,store=new Map(),disk=createSaves({ls:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},ships:VEH});
+const initialSaves=paid;
+G.api.save=()=>{originalSave();assert.ok(disk.write(1,stow({v:2,story:1,ship:'kestrel',last:sundial.id,lastZone:KHARUUN_ORBIT,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave(),journal:journalSave()}})));};
+observe.f();assert.equal(operationStage(G.flags,KHARUUN_ORBIT,WAYSTATION_CONTACT),0,'no invisible model interaction');
+visibleWaystation.update(.04,q.p);await visibleWaystation.ready;contact.update();
+assert.ok(visibleWaystation.group.children.some(m=>m.visible&&m.position.equals(hubPosition)&&m.userData.placementId==='station-hub'));
+assert.equal(observe.zone,KHARUUN_ORBIT);assert.ok(lib.usage().bytes>0);
+for(let dy=-70;dy<=70;dy+=70)for(let dz=-70;dz<=70;dz+=70){
+ const p=q.p.clone().add(V3(0,dy,dz));assert.equal(solid(p.x,p.y,p.z,8,8).length,0,'stand-off has clear native collision margin');
+}
+G.veh.vel.x=60;observe.f();G.veh.vel.x=0;
+G.veh.pos.x+=120;observe.f();G.veh.pos.copy(q.p);
+G.mode='foot';observe.f();G.mode='fly';G.crossing=true;observe.f();G.crossing=false;
+assert.equal(operationStage(G.flags,KHARUUN_ORBIT,WAYSTATION_CONTACT),0);assert.equal(paid,initialSaves);
+observe.f();observe.f();assert.equal(operationStage(G.flags,KHARUUN_ORBIT,WAYSTATION_CONTACT),4);assert.equal(paid,initialSaves+1);
+assert.equal(G.rpg.xp,xp+40);assert.equal(G.credits,balance);assert.ok(contact.chart().blurb.includes('Observation recorded'));
+const snapshot=unstow(disk.read(1),CAP,e=>true);G.flags=snapshot.flags;G.credits=snapshot.credits;rpgLoad(snapshot.rpgx.rpg);journalLoad(snapshot.rpgx.journal);
+assert.equal(operationStage(G.flags,KHARUUN_ORBIT,WAYSTATION_CONTACT),4);assert.equal(G.rpg.xp,xp+40);
+assert.ok(journalSave().log.some(entry=>entry.text.includes('Kharuun waystation: observed')));
+contact.unload();visibleWaystation.dispose();assert.equal(lib.usage().bytes,0);assert.equal(G.handles.length,0);
+observe.f();assert.equal(paid,initialSaves+1);G.api.save=originalSave;
+assert.equal(G.places.filter(p=>p.zone===KHARUUN_ORBIT).length,4,'same formal facility coverage');
 
 const b = buildCapital('carrier');
 const patrol = { ...b, id:'patience', name:'Long Patience', faction:'kindling', pos:V3(-3000,500,-2400) };

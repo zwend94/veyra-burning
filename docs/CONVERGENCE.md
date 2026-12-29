@@ -35,6 +35,7 @@ All are ordinary jobs in the `missions.js` runner with `roams: true`, so they wo
            varrow: spared|driven,      rescue: berth|hold,
            passage: standing|temporary, custody: copies|local,
            oversight: rotating|house },
+  reliefGift: true,                             // optional: New Hope medkit already donated
   first: true,                                  // only on saves whose tutorial ended with this campaign present
   aside: { job kind: step },                    // only while a chapter is set aside
   resolution: charter|tables|service|stewards|open | null }
@@ -71,6 +72,10 @@ Owner decision 2026-12-28: the Convergence is the intended first campaign, with 
 ## Refugee-aid opening and Ashwater checkpoint
 
 The existing first two chapters now state the refugee evacuation, missing passengers, evidence route, and Ashwater family's water needs in the dialogue and objectives. The original ship, characters, chapter IDs, route choices, five endings, rewards, freely accessible local campaigns and established Hush boundaries remain unchanged. The two Ashwater choices still affect the same contact relationships and later signatories. Once the aid decision has been recorded and saved, continuing reads its original response instead of replacing the saved allocation: this extends the existing Act I response-checkpoint guard to `kharuun` without changing the Format-2 contract or number of mission steps.
+
+## New Hope relief persistence — 2026-12-29
+
+Act III now saves the existing optional one-medkit donation and its +3 mercy effect before the acknowledgement. Declining or lacking a medkit leaves both rescue choices available. The committed berth/hold response resumes on Continue instead of opening a second vote; relationship, inventory, chapter rewards and all five existing endings remain unchanged. The new optional `reliefGift` field is cleaned as true-only; older saves remain valid and an unrecorded historical gift cannot be inferred. Native actual-callback/Format 2 evidence in QA; ordinary browser and physical-device verification pending.
 
 ## Status and evidence
 

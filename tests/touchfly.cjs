@@ -42,6 +42,18 @@ lib.run(async p => {
     return { held, released, recovered, ended: !st.classList.contains('on') && !lever.classList.contains('on') && Math.abs(VB.G.veh.thr - .4) < .03 };
   });
   p.ok(reset.held && reset.released && reset.recovered && reset.ended, `new touch ownership after blur and stale release, persistent set speed ${JSON.stringify(reset)}`);
+  const boostReset = await p.evaluate(() => {
+    const button = document.querySelector('[data-act="boost"]'), v = VB.G.veh;
+    const b = button.getBoundingClientRect(), x = b.left + b.width/2, y = b.top + b.height/2;
+    T.send(button, 'touchstart', x, y, 101); T.run(.1);
+    window.dispatchEvent(new Event('blur')); T.run(.1);
+    T.send(button, 'touchstart', x, y, 102);
+    T.send(button, 'touchcancel', x, y, 101);
+    const before = v.boost; T.run(.2); const after = v.boost;
+    T.send(button, 'touchend', x, y, 102); T.run(.2);
+    return { before, after, released: v.boost };
+  });
+  p.ok(boostReset.after < boostReset.before && boostReset.released > boostReset.after, 'fresh Boost remains active after stale cancellation, then releases ' + JSON.stringify(boostReset));
   for (const [name, width, height] of SIZES) {
     await p.setViewportSize({ width, height }); await p.waitForTimeout(150); await p.evaluate(() => { T.set(.6); T.run(.1); VB.draw(); }); await p.shot('touchfly-' + name);
     const bad = await p.evaluate(() => { const ring = document.querySelector('#tl-stick i'), l = [T.lever(), ring, ...document.querySelectorAll('.tb')].filter(e => getComputedStyle(e).display !== 'none' && e.offsetWidth).map(e => [e.id || e.dataset.act || 'stick', e.getBoundingClientRect(), e]), out = [];

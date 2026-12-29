@@ -84,6 +84,44 @@ export function mapScreen(o, kit) {
   empty.setAttribute('role','status');empty.hidden=true;
   let query='';
   search.addEventListener('input',()=>{query=normalizeSearch(search.value);apply();});
+  // Canvas objectives already have a selection/card action, but a canvas-only
+  // target is difficult to find with a keyboard or a finger on a small chart.
+  // List ONLY the same disclosed local markers, without adding destination rows.
+  let objectivesOpen = false;
+  const objectiveToggle = button(panel, 'Locate objectives', 'btn small objective-list-toggle', () => {
+    objectivesOpen = !objectivesOpen;
+    if (objectivesOpen) sheet = 'open';
+    layout();
+  });
+  const objectiveList = $('div', 'acts objective-list', panel);
+  objectiveList.id = 'map-objective-options';
+  objectiveList.setAttribute('role', 'group');
+  objectiveList.setAttribute('aria-label', 'Chart objectives');
+  objectiveToggle.setAttribute('aria-controls', objectiveList.id);
+  const markerCard = m => ({ ...m, name: m.label, what: m.active ? 'Objective' : 'Job' });
+  const objectiveRows = new Map();
+  if (!viewing) for (const m of markers) {
+    if (!m.label || !Number.isFinite(m.x) || !Number.isFinite(m.z)) continue;
+    const q = markerCard(m);
+    const b = button(objectiveList, `${m.active ? 'Active' : 'Side'}: ${m.label}`, 'btn small', () => {
+      if (!shownMarker(m)) return;
+      objectivesOpen = false;
+      pick(q);
+      // Return keyboard/gamepad focus to the existing card after closing the list.
+      card.querySelector('button')?.focus({ preventScroll: true });
+    });
+    objectiveRows.set(m, { b, q });
+  }
+  function showObjectiveList() {
+    let count = 0;
+    for (const [m, { b }] of objectiveRows) { b.hidden = !shownMarker(m); if (!b.hidden) count++; }
+    if (sheet === 'shut' || !count) objectivesOpen = false;
+    const available = count > 0 && sheet !== 'shut';
+    objectiveToggle.hidden = !available;
+    objectiveToggle.textContent = `Locate objectives (${count})`;
+    objectiveToggle.setAttribute('aria-expanded', String(available && objectivesOpen));
+    objectiveList.hidden = !available || !objectivesOpen;
+  }
   const card = $('div', 'pick', panel); card.hidden = true;
   const list = $('ul', 'places', panel);
   let sheet = 'peek';
@@ -141,6 +179,8 @@ export function mapScreen(o, kit) {
   function apply() {
     for (const [p, li] of rows) li.hidden = !shownPlace(p);
     if (sel && rows.has(sel) && !shownPlace(sel)) pick(null);
+    if ([...objectiveRows].some(([m, { q }]) => q === sel && !shownMarker(m))) pick(null);
+    showObjectiveList();
     for (const [k] of FILTERS) fbtn[k].setAttribute('aria-pressed', fl[k]);
     for (const id in lbtn) lbtn[id].setAttribute('aria-pressed', id === layer);
     ptab.setAttribute('aria-pressed', showPlanets); prow.hidden = !showPlanets || !planets.length;
@@ -183,6 +223,7 @@ export function mapScreen(o, kit) {
     const both = me ? M.fit(M.grow(M.boundsOf([me, q]), 60), w, h, i, 52) : null; view = both && both.k >= kLim()[0] * 1.2 ? both : { ...view, cx: q.x, cz: q.z }; settle();
   }
   function layout(redraw = true) {
+    showObjectiveList();
     panel.dataset.sheet = sheet; s.el.style.setProperty?.('--sheet', (narrow() ? panel.offsetHeight || 0 : 0) + 'px'); s.el.style.setProperty?.('--side', (!narrow() && sheet !== 'shut' ? (panel.offsetWidth || 0) + 20 : 10) + 'px');
     handle.textContent = `${sheet === 'open' ? 'Fewer' : 'Destinations'} (${[...rows.keys()].filter(shownPlace).length})`; handle.setAttribute('aria-expanded', sheet !== 'shut');
     if (redraw) { settle(); draw(); }
@@ -294,7 +335,7 @@ export function mapScreen(o, kit) {
       x.globalAlpha *= m.active ? .3 : .16; x.fillStyle = col; x.beginPath(); x.arc(px, py, 13, 0, 7); x.fill(); x.globalAlpha = same ? 1 : .55;
       x.fillStyle = col; x.beginPath(); x.moveTo(px, py - 8); x.lineTo(px + 7, py); x.lineTo(px, py + 8); x.lineTo(px - 7, py); x.closePath(); x.fill(); x.strokeStyle = COL.background; x.lineWidth = 2; x.stroke();
       const r = me && m.y != null ? M.relation(zone, me, { layer: m.layer || M.layerOf(zone, m.y), y: m.y }) : 'same'; if (r !== 'same') arrow(x, px + 10, py - 9, r);
-      x.globalAlpha = 1; pts.push([px, py, { ...m, name: m.label, what: m.active ? 'Objective' : 'Job' }, 18]); if (m.label) lab(px, py, m.label, m.active ? 80 : 50, 12, col);
+      x.globalAlpha = 1; pts.push([px, py, objectiveRows.get(m)?.q || markerCard(m), 18]); if (m.label) lab(px, py, m.label, m.active ? 80 : 50, 12, col);
     }
     if (geo.way) { const q = geo.way, px = X(q.x), py = Y(q.z); x.globalAlpha = onLayer(q) ? 1 : .55; x.strokeStyle = COL.text; x.lineWidth = 2.5; x.beginPath(); x.moveTo(px, py - 10); x.lineTo(px + 9, py); x.lineTo(px, py + 10); x.lineTo(px - 9, py); x.closePath(); x.stroke(); x.globalAlpha = 1; pts.push([px, py, { ...q, name: q.label, what: 'Your waypoint' }, 9]); lab(px, py, `Waypoint: ${q.label}`, 70, 13, COL.text); }
     if (sel && rows.has(sel) && sel.kind !== 'shop' && !space) { x.save(); x.shadowColor = COL.selection; x.shadowBlur = 5; x.strokeStyle = COL.selection; x.lineWidth = 2; cut(x, X(sel.x), Y(sel.z), clamp(60 * k, 8, 16) + 7); x.stroke(); x.restore(); }

@@ -109,7 +109,12 @@ export function keepBack() { // once every world has registered its counters
 const clock = () => (Number.isFinite(G.flags.econ?.clock) ? G.flags.econ.clock : 0);
 export function favor(id) {
   const b = bondOf(id); if (!b?.favor) return null;
-  const at = G.flags.bonds?.favor?.[id], left = Number.isFinite(at) && at <= clock() ? Math.max(0, FAVOR_WAIT - (clock() - at)) : 0, why = rankWith(id) < 2 ? 'They would need to count you a friend' : left ? `Too soon to ask again: ${Math.ceil(left / 60)} min of play` : '';
+  const at = G.flags.bonds?.favor?.[id], left = Number.isFinite(at) && at <= clock() ? Math.max(0, FAVOR_WAIT - (clock() - at)) : 0;
+  const g = b.favor.gives, why = rankWith(id) < 2 ? 'They would need to count you a friend'
+    : left ? `Too soon to ask again: ${Math.ceil(left / 60)} min of play`
+    // Match the existing myShip() repair target, not a borrowed craft or a ground vehicle.
+    : g.repair && !G.vehicles.some(v => v.owned && !v.ground) ? 'Deke needs your ship to be available'
+    : g.heat && !(G.heat > 0) ? 'Nobody is looking for you' : '';
   return { ...b.favor, ok: !why, why, left };
 }
 export function askFavor(id) {

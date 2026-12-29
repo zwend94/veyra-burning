@@ -11,7 +11,7 @@ Added on `feature/duet-roadmap-sprint` as new modules with small hooks. This pag
 
 ## Local work
 - **Site lifecycle:** each world's work sites (Concord doors, tanks, reef beds, the Chandra petition stand, the Habes court table) are built on arrival and released when the player leaves that world: handles are removed from `G.handles` and their groups disposed. Arrival builds them again. Work state lives in the saved flags, so a release never changes progress.
-- **Veyra, the Concord round:** five doors in order against the clock, on foot or driving; flying ends it. Three full-pay rounds a day. Goodwill lowers prices in the Rows. During an active round, speak to any of its five posts to review progress and the next stop, continue, or cancel without payment or goodwill.
+- **Veyra, the Concord round:** five doors in order against the clock, on foot or driving; flying ends it. Three full-pay rounds a day. Goodwill lowers prices in the Rows. During an active round, speak to any of its five posts to review progress and the next stop, continue, or cancel without payment or goodwill. The timed route is transient: loading a saved slot (including Continue in the same city) clears unfinished progress and its navigation marker without payment; completed goodwill and rewards remain saved. Native `node tests/local-work.mjs` reproduces the prior same-city carry-over (one delivered door became two after Continue) and verifies actual five-post interactions, two Format-2 slots, cancellation isolation, no carried payment, the next legitimate 160-credit delivery, and retained goodwill. No new state or reward authority; ordinary browser and physical-device acceptance of the correction remain separate.
 - **Kharuun, the water round:** 100 litres from a pump, losing one every 8 seconds of play. Four town tanks run down one litre every 75 seconds. A dry town charges more and a full one less.
 - **Elyndra, reef tending:** read three beds a day and answer what each shows. Right answers grow a bed, wrong ones set it back; a grown bed can be cut. The coral on the bed is drawn at the size it has reached.
 - **Chandra, the open petition:** one case a UTC day, three accounts, one of them from somebody who saw the thing itself. Public trust moves with each ruling.
@@ -23,6 +23,9 @@ The contracts screen lists all five and can mark the one on this world. Each is 
 - `commerce.js` `priceHooks`: a function of the merchant that returns a factor. All hooks together are held to 0.85 to 1.15.
 - Stock terms accept `bond: [contact, stage, name]`.
 - `tests/local-work.mjs` checks that the best standing everywhere never lets an item be sold for more than it cost.
+
+## Favor availability
+Deke’s favor needs the player’s existing owned airborne craft (ground or borrowed vehicles do not qualify). Moth’s favor requires positive heat. The Contacts sheet explains unavailable favors and their handlers refuse stale requests without starting the cooldown or consuming a benefit. The original successful repair, heat reduction, reward and cooldown remain unchanged. Native contacts/callback and Format-2 cooldown checks: `tests/bonds.mjs`; rendered/device acceptance is separate.
 
 ## Saves
 Optional Format 2 fields only: `flags.bonds` and `flags.work`. Missing or damaged ones start afresh. Older builds ignore them.
