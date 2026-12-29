@@ -188,3 +188,117 @@ Progress in listening is a matter of tempo and cost, never of light and dark. Ca
 - treat every civilization's account of it as that civilization's portrait of itself.
 
 That last rule is what the ancient sagas are for. The people of the Seat thought it was a burden one person could carry for the rest. The Certain think it is what is left when doubt stops. The Lull may not notice it at all. Placed side by side they tell the player a great deal about people and settle nothing about the Hush.
+
+## What the game can already do
+
+Campaigns name mechanics by ID, and the catalogue refuses an ID that is not in this table. *Existing* ships today. *Extend* means a shipped module needs a reviewed addition. *New* means nobody has written it. Of thirty-four, four are new. That is the point of the table: the programme's ambition should go into places and people.
+
+| ID | What it is | State | Where | Note |
+| --- | --- | --- | --- | --- |
+| `ground-combat` | Ground fights | existing | [combat.js](../js/combat.js), [foes.js](../js/foes.js), [melee.js](../js/melee.js) | Encounters through `kill` steps |
+| `stillblade` | Stillblade forms | existing | [stillblade-forms.js](../js/stillblade-forms.js), [melee.js](../js/melee.js) | New opponents need authored tells, not new forms |
+| `hush-verbs` | Move, quiet, sense, lend | existing | [powers.js](../js/powers.js), [hush-disciplines.js](../js/hush-disciplines.js) | No campaign may add a verb |
+| `traversal-puzzles` | Push, Pull, Leap and counterweight rooms | existing | [powers.js](../js/powers.js), [veyra-campaign.js](../js/veyra-campaign.js), [missions.js](../js/missions.js) | Rooms per pack |
+| `starflight` | Flight, skips and approach | existing | [space.js](../js/space.js), [galactic-travel.js](../js/galactic-travel.js) | Lanes per pack |
+| `escort-flight` | Escort | existing | [missions.js](../js/missions.js), [space.js](../js/space.js) | Use losses as outcomes, not only failure |
+| `boarding` | Dock, board, escape | existing | [orbital-boarding.js](../js/orbital-boarding.js), [interiors.js](../js/interiors.js) | Pack-owned ship interiors |
+| `capital-battle` | Capital ships | existing | [capitals.js](../js/capitals.js), [orbit-battles.js](../js/orbit-battles.js) | Stay inside the live craft ceiling |
+| `ground-vehicles` | Rover and beasts | existing | [khrover.js](../js/khrover.js), [vehicle-state.js](../js/vehicle-state.js) | Handling is tuned for Kharuun; other ground needs a check |
+| `racing` | Racing and trials | existing | [pod-race.js](../js/pod-race.js), [trials.js](../js/trials.js) | Courses are data |
+| `evasion` | Heat and losing pursuit | existing | [combat.js](../js/combat.js), [missions.js](../js/missions.js) | `loseHeat`; heat belongs to Veyra today and needs a local reading elsewhere |
+| `investigation` | Gathering and comparing evidence | existing | [quests.js](../js/quests.js), [habes-story.js](../js/habes-story.js) | One paper scene per campaign at most |
+| `dialogue-choice` | Conversations and lasting choices | existing | [missions.js](../js/missions.js), [quests.js](../js/quests.js) | `converse` and `choose` |
+| `field-companion` | One companion walking along | existing | [companions.js](../js/companions.js), [bonds.js](../js/bonds.js) | New people need looks, stats and voice lines |
+| `relationships` | Trust and contacts | existing | [relations.js](../js/relations.js), [contacts.js](../js/contacts.js) | `registerContact` accepts new worlds |
+| `faction-standing` | Standing with groups | existing | [factions.js](../js/factions.js), [rpg.js](../js/rpg.js) | New local groups stay in the pack record |
+| `card-table` | Cards | existing | [cards.js](../js/cards.js) | Stakes and opponents only |
+| `wildlife` | Creatures | existing | [wildlife.js](../js/wildlife.js), [planetary-wildlife.js](../js/planetary-wildlife.js) | New behaviour is budgeted per species |
+| `survey-exploration` | Prospects, records, discoveries | existing | [orbital-activities.js](../js/orbital-activities.js), [journal.js](../js/journal.js), [finds.js](../js/finds.js) | Each site needs something to do, not just to read |
+| `cinematics` | Shot-based story scenes | existing | [campaign-cinematics.js](../js/campaign-cinematics.js), [mission-cues.js](../js/mission-cues.js) | Register cues; optional and skippable |
+| `memory-frame` | Playing somebody else in the past | existing | [prologue.js](../js/prologue.js), [prologue-state.js](../js/prologue-state.js) | Shipped once, for one story. The kit gate needs a small generalisation |
+| `timed-escape` | A clock and a way out | existing | [missions.js](../js/missions.js) | `escape` step |
+| `duel` | Named single combat | existing | [melee.js](../js/melee.js), [silencer.js](../js/silencer.js), [prologue.js](../js/prologue.js) | One authored habit per opponent |
+| `freight` | Carrying and trading | existing | [trade.js](../js/trade.js), [passage-counter.js](../js/passage-counter.js) |  |
+| `safehouse` | A place of your own | existing | [safehouse.js](../js/safehouse.js) |  |
+| `district-control` | Changing who holds a place | existing | [liberation.js](../js/liberation.js) | Written for Veyra's districts |
+| `party-of-three` | Three companions together | extend | [companions.js](../js/companions.js) | Start with one follower and two present at set points. A full party is its own engineering task |
+| `companion-leanings` | Two beliefs per companion that move | extend | [relations.js](../js/relations.js), [bonds.js](../js/bonds.js) | Bounded values in the pack record |
+| `shipboard-scenes` | Short scenes aboard between missions | extend | [ui.js](../js/ui.js), [campaign-cinematics.js](../js/campaign-cinematics.js) | Fixed cabin view, no walkable ship |
+| `refuge-building` | A base that grows and can be lost | extend | [safehouse.js](../js/safehouse.js), [local-work.js](../js/local-work.js) | Named stages, not free building |
+| `multiple-leads` | Choosing which of several things to be at | extend | [missions.js](../js/missions.js) | A step that settles the ones not chosen |
+| `place-clock` | A place that changes by the hour, tide or season | extend | [weather.js](../js/weather.js), [civilian-routines.js](../js/civilian-routines.js) | Must pause in menus and never punish time away |
+| `disguise` | Being taken for someone else | extend | [combat.js](../js/combat.js), [access.js](../js/access.js) | Per-room suspicion, on foot |
+| `named-crew-loss` | Named allies who can be lost for good | extend | [companions.js](../js/companions.js), [bonds.js](../js/bonds.js) | Record IDs; never random in a story scene |
+| `stillness-detection` | Watchers that see movement | new | [foes.js](../js/foes.js), [combat.js](../js/combat.js) | One perception rule on foot and in flight. Needs clear feedback and an assist setting |
+| `structural-collapse` | Rooms that come apart on cue | new | [world.js](../js/world.js), [interiors.js](../js/interiors.js) | Authored stages that swap colliders. No physics engine |
+| `crowd-evacuation` | Moving many people to safety | new | [crowd.js](../js/crowd.js) | Groups with one state each, over the existing crowd rig |
+| `false-beacons` | Lamps that can lie | new | [space.js](../js/space.js), [journey.js](../js/journey.js) | A trim rhythm in light, sound and HUD |
+
+"Where" is the closest existing code, found by reading the repository. It is a starting point, not a design. No performance budget moves for any of these.
+
+## Build order
+
+Nothing below is authorised. Each item needs its own go-ahead and branch.
+
+| # | Work | Why now | Size | Depends on |
+| ---: | --- | --- | --- | --- |
+| 1 | Owner reads the ten flagships and picks one slice | Everything else is guesswork until this happens | One sitting | — |
+| 2 | An isolated entry that can load one unreleased pack without touching a normal save | No expansion can be tested today | Medium | 1 |
+| 3 | Slice A, Lantern Section: `false-beacons`, formation hold | Strongest existing system, one new idea | Large | 2 |
+| 4 | Generalise the borrowed-kit gate out of the prologue | Eight or more campaigns are set in the past | Small, but touches shipped code | 2 |
+| 5 | Slice B, Shift of Borrowed Names: `named-crew-loss`, `multiple-leads` | Shortest complete story | Medium | 4 |
+| 6 | `companion-leanings` and shipboard scenes, one follower | Proves depth before cost | Medium | 2 |
+| 7 | Slice C, The Terms of Listening | Proves a party story | Large | 6 |
+| 8 | `structural-collapse` and `crowd-evacuation` | Unlock The Kindest Fleet and the Lost Works | Large | 3 or 5 shipped |
+| 9 | The Salt Before Names, What Help Costs, The Last Named Seat | Need the memory frame, little else | Large each | 4 |
+| 10 | `stillness-detection`, then A Different Medium | Highest risk and highest reward | Very large | 8 |
+| — | Preserve-and-enhance pass on shipped missions | Dialogue only, high value, can go in any gap | Small each | Owner approval per mission |
+
+### Releasing by family
+
+Each pack still ships alone. This is the suggested order in which families open.
+
+| Wave | Families | Opens with | Then |
+| ---: | --- | --- | --- |
+| 1 | Meridian Squadron, Lost Institutions | Lantern Section; Shift of Borrowed Names | The Spare Flight; Aldritch Cold Store |
+| 2 | Hush Academy, Ancient Hush | The Terms of Listening; The Salt Before Names | What Help Costs; The Last Named Seat |
+| 3 | Ascendancy Chronicles, Frontier Chronicles | The Kindest Fleet; Shore Leave for Hire | The Passengers of Dovetail; The Last Berth |
+| 4 | Generational Legacy, Second Republic | The Lamp Line; A Guest For Winter | The Last Lamps |
+| 5 | The Abyss, Extragalactic Contact | Houses Outside the Clock | A Different Medium |
+
+## Who takes what
+
+Assignments are proposals for the release coordinator to accept or change. Current ownership in [HANDOFF.md](../HANDOFF.md) wins.
+
+| Who | Takes | First deliverable | Must not |
+| --- | --- | --- | --- |
+| **Owner** | Choosing a slice; names and places; the decisions below | One of A, B or C | — |
+| **Dot** | Release sequence, ownership, integration of this branch | A yes or no on item 2 and where its fixture lives | — |
+| **Codex** | Renderer, budgets, crowd, collision and flight engine seams | A measured opinion on `structural-collapse` and a storm lane, before anyone promises them | Change campaign text to fit a budget without saying so |
+| **Claude** | Campaign writing, dialogue, mission modules, pack data, logic tests | Slice script and step list with stable IDs | Touch renderer, budgets or shipped routing |
+| **Art and asset work** | Provider assessment under [AGENTS.md](../AGENTS.md#mandatory-plugin-first-workflow), then the few new pieces each slice lists | The false lamp, the lockers, the ship's table | Spend without approval |
+| **Independent QA** | Save comparison, natural-input runs, the human tests each slice names | A save before and after leaving a memory | Accept an automated run as proof that a scene is moving |
+
+## Decisions
+
+### Made in this pass
+
+| Decision | Reason |
+| --- | --- |
+| IDs never change. A retitled entry keeps its ID and records `formerTitle` | Saves, packs and references point at IDs |
+| Sagas are added over the ten families, not in place of them | Pack IDs contain the family name |
+| New data lives inside the existing catalogue file | One source, one validator |
+| 197 constituent entries need not all be campaigns | Many honest twenty-minute stories beat two hundred identical acts |
+| The Convergence stays the first major base-game campaign | Owner direction; its best scenes are left alone |
+| Four mechanics are new, and no more without a slice that needs them | Attention belongs on the writing |
+
+### Waiting for the owner
+
+1. **Which slice first?** Recommended: Lantern Section.
+2. **Do the five shipped worlds count towards the fifty?** The [planetary requirements](GALACTIC_EXPANSIONS.md#fifty-worlds) assume that they do not, and describe fifty more. If they do, five proposals should be dropped.
+3. **Approve or rename provisional places and people.** None is canon until then.
+4. **The Drowning seen from underneath.** Shift of Borrowed Names sets a campaign inside it and never explains it. Is that acceptable at all?
+5. **Corin Asthe and the Certain.** A Calm-seeking movement that is not Dominion and not a Silencer cell is a new force in the setting.
+6. **The Lull.** Contact with something not human at all. Slack Water and its rules need a canon entry before any writing goes further.
+7. **Later eras.** Two generations after the base game are sketched. Fixing them would limit how the present-day story may end.
+8. **A document called the Galactic Roadbook** is mentioned in the brief. No file of that name is in the repository.

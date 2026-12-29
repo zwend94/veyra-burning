@@ -21,6 +21,67 @@ The [Galactic worldbook](lore/GALACTIC.md) remains the authority for existing in
 
 Metadata follows galaxy → region → sector → system → planet or moon → orbit → surface region → settlement → location. Orbit can also host locations such as stations. Geographic ancestry and individual expansion entitlement both gate access. Region profiles declare politics, culture, economic development, population, technology, environment, transit, institutions, laws, equipment, discovery, campaigns, NPC activities and research. Profiles provide configurable authoring context and local adapters supply policy.
 
+## Fifty worlds
+
+**All proposals. No name or placement here is canon.** They are kept apart from the [worldbook](lore/GALACTIC.md) until the owner approves them. The five shipped worlds are not in this list, and their region is still undecided.
+
+Each world is built from one rule that changes how a person lives there and how a player moves there. If the rule could be removed and the world would still work, it is a repainted copy and should be cut. Environment, culture, history, settlements, orbit, people, exploration, campaigns and mechanics for each are in `planetaryRequirements` in the [catalogue data](data/galactic-campaign-catalogue.json).
+
+| Region | Working name | The rule | Why go back |
+| --- | --- | --- | --- |
+| Deep Core | Anvil Deep | Weight changes with the hour: twice a day the whole world doubles its pull | Doors open at one weight and not the other |
+| Deep Core | Hearthward | There is no outdoors: one continuous building around a sun-warmed core | A new wing is always being opened, and something is always behind it |
+| Deep Core | Slow Lantern | Light lags: you see everything a minute late | The only place to see what somebody did after they left |
+| Core Worlds | Saltglass Shelf | The sea leaves for nine days in a generation | Each low tide shows a street the last one did not |
+| Core Worlds | Tolling Gap | Sound carries for a day: nothing said aloud is private | Come back a day later and hear what they said about you |
+| Core Worlds | Verrin Stair | One street, eleven kilometres tall, and no other | The people you met are a little higher each time |
+| Core Worlds | Commonlock | The world is a harbour: no land, only moorings round a dead machine | Which quay is friendly depends on what you did |
+| Core Worlds | Pale Orchard | Everything grows on a schedule of seven years, and this is the seventh | The orchard in the other six years, when it is empty and strange |
+| Core Worlds | Candlemark | Night lasts a year. Every light is owned by someone | The year turns, and the same streets in daylight are embarrassing |
+| Core Worlds | Threnody Falls | A waterfall so loud that nobody has spoken near it for centuries | Each hall can be won differently, and holds the result |
+| Core Worlds | Gild | Nothing here is old. By law, everything is rebuilt every nine years | Next visit it is a different city, and your friend's bar has moved |
+| Colonies | Aldritch | It is always freezing and the warm places move | The chain of holds you built is still running, or is not |
+| Colonies | Brindle Shoal | One bridge in, and a second town under the first | The town has moved. The choir has not improved |
+| Colonies | Tamsel Yards | A world of broken ships where nothing is thrown away | New wrecks arrive, including one you may recognise |
+| Colonies | Fairweather | The weather is voted on, once, for everyone | The climate is whatever you left it |
+| Inner Rim | Briarhame | Bridges burn every season and the road moves | Every crossing you held is still standing |
+| Inner Rim | Farren Sound | Islands linked only by ferries, and the ferries gossip | Safe harbour: the place the player goes to be nobody |
+| Inner Rim | Glassbarrow | The ground is transparent and somebody lives beneath it | If the glass was opened, the two towns are learning to be rude to each other |
+| Inner Rim | Cadence | The planet has a heartbeat: a tremor every ninety seconds, forever | The beat has slowed since last time. Nobody mentions it |
+| Inner Rim | Marrow Channel | Two shores twenty years apart in everything but distance | The bridge, if there is one, is yours |
+| Mid Rim | Dovetail | A city that exists for one season in ten years | Be there when it gathers again |
+| Mid Rim | Ilmere | The canals rise and streets change floors | Who lives in which house is your doing |
+| Mid Rim | Skerrit | The first port Sceld took. Nobody lives there and it is perfectly kept | People may be living in it again |
+| Mid Rim | Hale Moor | A village shaped exactly like a ship | What they say at dinner has changed |
+| Mid Rim | Moorlight | A coast of small lamps, most of them out | The coast is as bright as you made it |
+| Mid Rim | Quarrel | Two moons, two tides, two governments who take turns by the hour | The hour you favour becomes the hour you are welcome |
+| Outer Rim | Ravenn Reach | Distances are lied about, by agreement | The towns you opened now write back |
+| Outer Rim | Broken Moor | It swallows roads, and gives them back elsewhere | Things lost on the first trip surface |
+| Outer Rim | Lack's Table | One estate the size of a county; every guest owes something | The house remembers your debts, and your manners |
+| Outer Rim | Glass Expanse North | Mirrors of blown sand; at one hour the whole desert flashes | Turn the mirror back and the desert has a road |
+| Outer Rim | Ironmould | The rust is alive, slow, and eats what stands still | Whatever you left parked is now a flower bed |
+| Outer Rim | Yevane | A coast that is gone; a people with no harbour | Somewhere has their street names on it now |
+| Outer Rim | Longwick | One plant covers the world and is all one plant | The forest has leaned toward where you talked |
+| Outer Rim | Sparrowfall | Gravity is light enough to fly with cloth wings, for eleven days a year | Wing season |
+| Wild Space | Hollow Tide | A planet-sized cave with a sea inside | New shafts open as the roof falls |
+| Wild Space | Bright Nothing | There is no ground, and people live there | What you dropped is still falling, and can be caught |
+| Wild Space | Bargemoor | Herds the size of hills cross it and the map must move | The calf has grown |
+| Wild Space | Wrack | Everything lost in the lanes washes up here in the end | New ships come ashore as the galaxy changes |
+| Unknown Regions | Undermist | The damp makes people less lonely | Someone you know may have stayed |
+| Unknown Regions | The Laid Table | Each house keeps its own time and has met you before | You are older there. They have kept your chair |
+| Unknown Regions | Dabren | Terraces that flood in sequence like a slow clock | The pupils have begun to walk like themselves |
+| Unknown Regions | Olt Fen | People who are certain they are the last | They know now. Some prefer it |
+| Unknown Regions | Mute Reef | Radio does not work, nor do engines, for a day's walk around it | Learn to arrive with nothing running |
+| Ascendancy | High Loom | Your coat is patched by whoever will answer for you, and anyone can read it | Who has mended you since, and who has unpicked you |
+| Ascendancy | Berryl Anchorage | A town that mends everything, forever, and is about to fall | Ruin, or a town with new mending |
+| Ascendancy | The Waiting Fields | Where the rescued wait | Empty, or a city that chose itself |
+| Ascendancy | Fourth Gate | A sky with four roads, three on the map | The farms, and a tower with a name on it |
+| Extragalactic territory | Sedge Current | Anything that moves is weather | Some of them have learned to wait for us |
+| Extragalactic territory | The Tidied Place | Our wreckage, sorted by kind, for reasons not ours | Something new has been added to the chairs |
+| Extragalactic territory | Slack Water | The place where both sides can stop | The answer to what you asked last time has arrived |
+
+**Before any world is built** it needs: owner approval of its name and region; an arrival worth watching; three places that play differently; two groups who disagree and are both partly right; one thing to find that no marker points to; something that looks different on the second visit; and a written answer to what it reuses. A world's population, routes and prices follow the existing living-world systems.
+
 ## Manifest and release contract
 
 `js/galactic-expansions.js` validates stable IDs, precise versions, inclusive-minimum/exclusive-upper compatibility, required and optional pack dependencies, shared system versions, assets and licensed resources, owned planets/campaigns/characters, release flags, chronology, save schema/migration identifiers, independent test IDs, budgets and named integration hooks. Named integration hooks remain metadata. `migrateExpansionState` applies a contiguous sequence of registered migration functions to an isolated copy. Missing, throwing or non-serializable migration adapters and unsupported versions leave the saved source recoverable. Manifests are copied into deeply frozen JSON data and cannot claim any of the starter five planet IDs. Individual packs must supply and verify their adapters. `createExpansionStateStore` provides an optional Format-2 `flags.galacticPacks` envelope for pack-owned versioned records. Read-time migration is noncommitting; a pack-scoped synchronous transaction may write only its own compatible record, or initialize an absent record with an explicit seed. Disabled, unknown, damaged and newer records remain opaque and unchanged, including unknown metadata. A caller commits returned flags through the existing save transaction; no entitlement, autosave, boot import or world activation is introduced. The dormant test fixture exercises independent installation, rollback, migration failure, and real legacy Format-2 serialization. Metadata states are concept, planned, registered, in development, integrated, verified, release candidate, released and disabled.

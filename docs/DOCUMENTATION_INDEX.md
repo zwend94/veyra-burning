@@ -59,6 +59,8 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/FLEET_ORBIT.md](FLEET_ORBIT.md)
 - [docs/GALACTIC_CAMPAIGNS.md](GALACTIC_CAMPAIGNS.md)
 - [Galactic expansion architecture, regional registry and activation sequence](GALACTIC_EXPANSIONS.md)
+- [Galactic creative direction: campaign standard, rubric, sagas, companions, mechanics matrix, build order, handoffs and decisions](GALACTIC_CREATIVE_DIRECTION.md)
+- [Ten flagship campaigns and three vertical slice specifications](GALACTIC_FLAGSHIPS.md)
 - [Literary reference matrix and master expansion/campaign catalogue](GALACTIC_REFERENCE_MATRIX.md)
 - [Mission conversion and reusable-content ledger](MISSION_CONVERSION_LEDGER.md)
 - [Galactic external resources, licensing and build-versus-reuse decisions](GALACTIC_EXTERNAL_RESOURCES.md)

@@ -52,7 +52,7 @@ The matrix includes 65 named non-film works, 11 films and 197 separately evaluat
 | Thrawn: Alliances | modern-canon | Ranges of Understanding | `ascendancy-chronicles-ranges-of-understanding` | parallel-era or parallel-viewpoint comparisons |
 | Thrawn: Treason | modern-canon | An Authority to Abstain | `ascendancy-chronicles-an-authority-to-abstain` | ethical dissent and technical arbitration |
 | Thrawn Ascendancy: Chaos Rising | modern-canon | Houses of the High Loom | `ascendancy-chronicles-houses-of-the-high-loom` | diplomatic institutions under unfamiliar customs |
-| Thrawn Ascendancy: Greater Good | modern-canon | The Public Rate | `ascendancy-chronicles-the-public-rate` | ensemble and public trade-offs |
+| Thrawn Ascendancy: Greater Good | modern-canon | Paid in Full | `ascendancy-chronicles-the-public-rate` | ensemble and public trade-offs |
 | Thrawn Ascendancy: Lesser Evil | modern-canon | The Fourth Route | `ascendancy-chronicles-the-fourth-route-hearing` | competing timelines and costly choices |
 | Republic Commando | legends | Shift of Borrowed Names | `lost-institutions-shift-of-borrowed-names` | small ensemble and labour identity |
 | Dark Lord Trilogy | legends | Three Bells Before Closing | `lost-institutions-three-bells-before-closing` | institutional transition and conflicting perspectives |
@@ -82,7 +82,7 @@ The matrix includes 65 named non-film works, 11 films and 197 separately evaluat
 | Star Wars Jedi: Survivor | modern-canon | Permit for a Long Stay | `lost-institutions-permit-for-a-long-stay` | expanded traversal and stewardship |
 | Star Wars Outlaws | modern-canon | Shore Leave for Hire | `frontier-chronicles-shore-leave-for-hire` | open-region reputation and opportunity |
 | Episode I – The Phantom Menace | films-shared | The Terms of a Closed Bridge | `second-republic-the-terms-of-a-closed-bridge` | parallel diplomacy and ground engagement |
-| Episode II – Attack of the Clones | films-shared | The Revision Contract | `second-republic-the-revision-contract` | split-track investigation and political suspense |
+| Episode II – Attack of the Clones | films-shared | The War Nobody Fought | `second-republic-the-revision-contract` | split-track investigation and political suspense |
 | Episode III – Revenge of the Sith | films-shared | A Change in Signage | `lost-institutions-a-change-in-signage` | procedural tragedy through changing everyday spaces |
 | Episode IV – A New Hope | films-shared | Arrival at Moorlight | `frontier-chronicles-arrival-at-moorlight` | clear entry arc with ordinary skill payoffs |
 | Episode V – The Empire Strikes Back | films-shared | The Anchorage Without a Door | `meridian-squadron-the-anchorage-without-a-door` | setback and parallel companion journeys |
@@ -174,17 +174,17 @@ The matrix includes 65 named non-film works, 11 films and 197 separately evaluat
 
 | Constituent | Original act | Technique to evaluate |
 | --- | --- | --- |
-| Before the Storm | The Working Reserve | slow-building governance problems under a technical premise |
-| Shield of Lies | People in the Aggregate | parallel story strands via contested records |
-| Tyrant's Test | The Fee We Can Pay | an endgame tests the scope of emergency authority |
+| Before the Storm | Three Spare Boats | slow-building governance problems under a technical premise |
+| Shield of Lies | Deck Room | parallel story strands via contested records |
+| Tyrant's Test | The Price of a Hull | an endgame tests the scope of emergency authority |
 
 ### Corellian Trilogy
 
 | Constituent | Original act | Technique to evaluate |
 | --- | --- | --- |
-| Ambush at Corellia | The Clerk at Two Windows | a familiar setting reintroduced as a changing political problem |
-| Assault at Selonia | Route By Reciprocity | deepen regional agency through local perspective |
-| Showdown at Centerpoint | The Stamp that Ends | negotiation of distinct factions in an enclosed finale |
+| Ambush at Corellia | Both Queues | a familiar setting reintroduced as a changing political problem |
+| Assault at Selonia | The Painted Stone | deepen regional agency through local perspective |
+| Showdown at Centerpoint | Too Far to Answer | negotiation of distinct factions in an enclosed finale |
 
 ### Republic Commando
 

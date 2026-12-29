@@ -4211,7 +4211,7 @@
     },
     {
       "id": "ascendancy-chronicles-the-public-rate",
-      "title": "The Public Rate",
+      "title": "Paid in Full",
       "familyId": "ascendancy-chronicles",
       "state": "planned",
       "coreCampaignId": "the-public-rate",
@@ -4220,7 +4220,8 @@
       ],
       "requiredExpansionDependencies": [],
       "optionalExpansionDependencies": [],
-      "defaultActivation": false
+      "defaultActivation": false,
+      "formerTitle": "The Public Rate"
     },
     {
       "id": "ascendancy-chronicles-the-fourth-route-hearing",
@@ -4753,7 +4754,7 @@
     },
     {
       "id": "second-republic-the-revision-contract",
-      "title": "The Revision Contract",
+      "title": "The War Nobody Fought",
       "familyId": "second-republic",
       "state": "planned",
       "coreCampaignId": "the-revision-contract",
@@ -4762,7 +4763,8 @@
       ],
       "requiredExpansionDependencies": [],
       "optionalExpansionDependencies": [],
-      "defaultActivation": false
+      "defaultActivation": false,
+      "formerTitle": "The Revision Contract"
     },
     {
       "id": "lost-institutions-a-change-in-signage",
@@ -7920,7 +7922,7 @@
       "status": "planned-dormant",
       "referenceId": "ref-black-fleet-crisis-trilogy",
       "era": "passage-years",
-      "setting": "Chandra passenger routes and Habes reserve berths",
+      "setting": "Chandra's passenger routes and the reserve berths at Habes, with the coast going under behind",
       "principalCharacters": [
         "rivel-vennor"
       ],
@@ -7928,51 +7930,145 @@
         "nyra-kent"
       ],
       "institutions": [
-        "Chandra Assembly",
-        "Habes refit houses"
+        "Borrowed flotilla",
+        "Yevane fleet"
       ],
-      "premise": "A passenger fleet pooled in a shock year now seats each town according to decades-old population counts.",
-      "gameplayIdentity": "logistical diplomacy and governance",
+      "premise": "A storm belt is taking a world's coast and Rivel Vennor borrows every hull that floats to move a nation. Another fleet is closing behind, and it wants the same harbour.",
+      "gameplayIdentity": "Refugee flotilla under pursuit",
       "missionStructure": [
-        "Audit routes",
-        "convene under-served stops",
-        "renegotiate berth service"
+        "Commandeer a pleasure barge, a dredger and a floating school",
+        "Shepherd ninety unequal hulls through a squall, choosing which straggler to take off",
+        "Cross to the Yevane with Nyra and drink their water with them",
+        "Break into Rivel's chart locker and unroll the eastern basin",
+        "Anchor your boats across the harbour mouth, or open a lane and call them in"
       ],
-      "companionInteraction": "Nyra wants to cap the promise made in a town without compatible arrivals.",
+      "companionInteraction": "Nyra wants the basin told before the fleets close. If you wait for Rivel to say it himself, she signals the Yevane in their own cant and you must hold your flotilla's guns still.",
       "decision": {
         "id": "a-treaty-of-borrowed-boats-outcome",
         "defaultForOtherCampaigns": "unplayed",
         "options": [
           {
-            "id": "update-by-riders",
-            "label": "Update by riders",
-            "consequence": "Berth allocation follows measured demand"
+            "id": "share-basin",
+            "label": "Open the chart to both",
+            "consequence": "Both land. Rivel's people find strangers in half their harbour and put him out.",
+            "defence": "There is room. Everything else is manners."
           },
           {
-            "id": "restore-minimum-stops",
-            "label": "Restore minimum stops",
-            "consequence": "Small towns retain guaranteed weekly passage"
+            "id": "ashore-first",
+            "label": "Land yours first, then tell",
+            "consequence": "Your people take the good quays. The Yevane wait nine days and lose some.",
+            "defence": "People who have been promised a home will fight if they see it taken before they stand on it."
           }
         ]
       },
       "requiredExpansionDependencies": [],
       "optionalExpansionDependencies": [],
       "existingContentReuse": [
-        "Chandra civic interactions",
-        "public authority and reputation",
-        "commerce and travel"
+        "js/fleet.js: hull variety and numbers",
+        "js/orbit-battles.js: pursuing engagement",
+        "js/habes-orbit.js: approach and berths"
       ],
       "externalResourceCandidates": [
         "inkjs",
         "playwright"
       ],
-      "complexity": "high",
+      "complexity": "very-high",
       "independentReleaseRequirements": [
         "Complete the campaign from a new eligible save and with unrelated packs disabled.",
         "Verify both outcomes and unplayed defaults on reload; keep ordinary base entry and rollback recovery.",
-        "Verify the native input, accessibility, resource and lifecycle budgets for logistical diplomacy and governance.",
+        "Verify the native input, accessibility, resource and lifecycle budgets for every mechanic this entry names.",
         "Approve original cast, local authority, disclosure and geography before public activation."
-      ]
+      ],
+      "design": {
+        "protagonistWant": "To get your own father aboard something, when he will only go on his neighbour's crab boat.",
+        "opposition": {
+          "name": "Admiral Toma Yevrin",
+          "skill": "Keeps a starving fleet in formation and in temper",
+          "argument": "Our homes went under the same belt a year before yours and nobody wrote songs. We have four weeks of water. You have found a harbour. Do not ask me to be patient at the mouth of it."
+        },
+        "stakes": {
+          "personal": "Nyra Kent is Yevane and will be trusted by neither deck.",
+          "community": "Two peoples, one harbour, both arriving in the same week."
+        },
+        "places": [
+          {
+            "name": "The drowning coast",
+            "plays": "Load whatever floats while the quays go under"
+          },
+          {
+            "name": "The flotilla",
+            "plays": "Keep mismatched boats together and move people between sinking ones"
+          },
+          {
+            "name": "Yevane flagship",
+            "plays": "Go across under a white lamp and see their water ration"
+          },
+          {
+            "name": "Harbour mouth",
+            "plays": "Stand a line of crab boats in front of warships"
+          }
+        ],
+        "mystery": {
+          "question": "Is there really room for only one fleet?",
+          "answer": "No. There is a second deep basin, and Rivel has kept it off every chart so that his own people would not be asked to share."
+        },
+        "climax": "Two desperate fleets at one mouth with the storm behind both, and only you and Nyra knowing there is room.",
+        "companions": [
+          {
+            "id": "nyra-kent",
+            "name": "Nyra Kent",
+            "want": "Both her peoples ashore",
+            "wontDo": "Pass the Yevane's position to anyone who would fire first",
+            "leaning": "Kin against crew"
+          },
+          {
+            "id": "rivel-vennor",
+            "name": "Rivel Vennor",
+            "want": "His nation arriving as a nation",
+            "wontDo": "Leave a hull behind",
+            "leaning": "His own against whoever is in the water"
+          }
+        ],
+        "consequence": "A harbour with two languages on its bollards, or a near quay full and a far one of tents.",
+        "frame": "present",
+        "mechanics": [
+          "escort-flight",
+          "freight",
+          "crowd-evacuation",
+          "dialogue-choice",
+          "faction-standing"
+        ],
+        "newAssets": [
+          "mixed refugee hull set",
+          "harbour mouth breakwater",
+          "rising quay"
+        ],
+        "performance": "Flotilla simulates twelve hulls; the other boats are instanced followers."
+      },
+      "saga": "lamp-line",
+      "creativeReview": {
+        "classification": "rewrite",
+        "change": "A capacity reconciliation became two fleets racing for one harbour.",
+        "before": [
+          24,
+          26,
+          12,
+          22,
+          20,
+          14,
+          30,
+          38,
+          34,
+          20,
+          26,
+          60,
+          22
+        ],
+        "weaknesses": [
+          "administrative",
+          "weak-opposition"
+        ]
+      }
     },
     {
       "id": "the-partition-of-commons",
@@ -7982,7 +8078,7 @@
       "status": "planned-dormant",
       "referenceId": "ref-corellian-trilogy",
       "era": "passage-years",
-      "setting": "Five-world reciprocal ports",
+      "setting": "Five ports along a chain of passage gates that are closing one at a time",
       "principalCharacters": [
         "alin-reva"
       ],
@@ -7990,51 +8086,147 @@
         "daro-nenn"
       ],
       "institutions": [
-        "Mutual Passage Committee",
-        "local councils"
+        "Pilot guild",
+        "Five port councils"
       ],
-      "premise": "Worlds disagree over whether ordinary departure rights can be administered through a shared booking office.",
-      "gameplayIdentity": "multi-world arbitration",
+      "premise": "The gates between worlds are failing one by one and each port blames the next. Alin Reva and pilot Daro Nenn set off for the station that controls them. Three other parties have the same idea.",
+      "gameplayIdentity": "Five-port chase ending in an apology",
       "missionStructure": [
-        "Compare charter language",
-        "trace bookings",
-        "test a reciprocal permit"
+        "Sprint for the second gate with two rival hulls on your tail",
+        "Confront Daro's guild in its own dining room",
+        "Dive beneath a port's oldest quay and scrape paint off a stone",
+        "Sabotage, stall or ally with Serrat at the refuelling rock",
+        "Work five separate levers on the lock station with whoever will stand at them",
+        "Kneel, or persuade somebody else to, and mean it enough to be answered"
       ],
-      "companionInteraction": "Daro refuses to back a plan that makes remote review compulsory.",
+      "companionInteraction": "Alin drafts an apology that admits nothing. Daro says the lock will not take it and neither would he. If you send hers anyway he delivers his guild's own confession first, unasked.",
       "decision": {
         "id": "the-partition-of-commons-outcome",
         "defaultForOtherCampaigns": "unplayed",
         "options": [
           {
-            "id": "create-portable-declarations",
-            "label": "Create portable declarations",
-            "consequence": "Every port accepts a common form"
+            "id": "own-port-first",
+            "label": "Have your own port apologise",
+            "consequence": "The roads open. At home you are called a traitor for a year.",
+            "defence": "Waiting for the others to go first is how it stayed shut."
           },
           {
-            "id": "sign-bilateral-recognition",
-            "label": "Sign bilateral recognition",
-            "consequence": "Only signatories offer the fast lane"
+            "id": "guild-first",
+            "label": "Have the guild confess its silence",
+            "consequence": "The roads open and Daro's guild is broken up for its share.",
+            "defence": "They knew, and people died waiting at gates."
           }
         ]
       },
       "requiredExpansionDependencies": [],
       "optionalExpansionDependencies": [],
       "existingContentReuse": [
-        "Chandra civic interactions",
-        "public authority and reputation",
-        "commerce and travel"
+        "js/trials.js: timed course and rival ghost",
+        "js/orbit-facilities.js: station docking",
+        "js/galactic-travel.js: travel between ports"
       ],
       "externalResourceCandidates": [
         "inkjs",
         "playwright"
       ],
-      "complexity": "high",
+      "complexity": "very-high",
       "independentReleaseRequirements": [
         "Complete the campaign from a new eligible save and with unrelated packs disabled.",
         "Verify both outcomes and unplayed defaults on reload; keep ordinary base entry and rollback recovery.",
-        "Verify the native input, accessibility, resource and lifecycle budgets for multi-world arbitration.",
+        "Verify the native input, accessibility, resource and lifecycle budgets for every mechanic this entry names.",
         "Approve original cast, local authority, disclosure and geography before public activation."
-      ]
+      ],
+      "design": {
+        "protagonistWant": "To get home before your own gate shuts, with Daro, who seems in no hurry.",
+        "opposition": {
+          "name": "Captain Ilo Serrat",
+          "skill": "Arrives second everywhere and takes whatever the first crew learnt",
+          "argument": "Somebody will hold that station. Better one port with a sensible harbour master than five who will shut each other out by autumn."
+        },
+        "stakes": {
+          "personal": "Daro's guild has known about the lock for two generations and swore him to silence.",
+          "community": "Each closed gate strands shift workers and medicine on the wrong side."
+        },
+        "places": [
+          {
+            "name": "Shut gate",
+            "plays": "Thread the wreck of the queue and find the last ship through"
+          },
+          {
+            "name": "Guild house",
+            "plays": "Talk past Daro's elders or lift their chart"
+          },
+          {
+            "name": "Drowned quays",
+            "plays": "Dive for the struck-out clause, carved where paint covered it"
+          },
+          {
+            "name": "Lock station",
+            "plays": "Walk a mechanism built by five peoples who did not trust each other"
+          }
+        ],
+        "mystery": {
+          "question": "What closes the gates?",
+          "answer": "The ports' founders set a lock on the roads to stop a war. It opens when one port apologises to another, and every port has since struck that condition out."
+        },
+        "climax": "All five fleets sit at the lock. No key exists. Someone must apologise, publicly, for something real.",
+        "companions": [
+          {
+            "id": "alin-reva",
+            "name": "Alin Reva",
+            "want": "A settlement people can sign without shame",
+            "wontDo": "Speak for a port that has not agreed",
+            "leaning": "Workable words against true ones"
+          },
+          {
+            "id": "daro-nenn",
+            "name": "Daro Nenn",
+            "want": "To stop keeping his guild's secret",
+            "wontDo": "Sell the route",
+            "leaning": "Loyalty to the guild against the stranded"
+          }
+        ],
+        "consequence": "The gates stand lit, and at each port a stone has its missing line recut.",
+        "frame": "present",
+        "mechanics": [
+          "racing",
+          "multiple-leads",
+          "traversal-puzzles",
+          "dialogue-choice",
+          "faction-standing"
+        ],
+        "newAssets": [
+          "passage gate, open and shut",
+          "lock station interior"
+        ],
+        "performance": "Five fleets at the climax are static formations with two animated ships each."
+      },
+      "saga": "lamp-line",
+      "creativeReview": {
+        "classification": "rewrite",
+        "change": "A local mediation became a chase whose lock cannot be picked.",
+        "before": [
+          20,
+          20,
+          10,
+          20,
+          14,
+          12,
+          24,
+          36,
+          30,
+          18,
+          22,
+          58,
+          18
+        ],
+        "weaknesses": [
+          "administrative",
+          "weak-opposition",
+          "generic-dialogue",
+          "repetitive"
+        ]
+      }
     },
     {
       "id": "a-guest-for-winter",
@@ -8044,7 +8236,7 @@
       "status": "planned-dormant",
       "referenceId": "ref-the-courtship-of-princess-leia",
       "era": "passage-years",
-      "setting": "Habes terraced estates and public harbour",
+      "setting": "A terraced Habes estate above the public harbour, pass closed by snow",
       "principalCharacters": [
         "meira-sholt"
       ],
@@ -8052,51 +8244,145 @@
         "evin-dar"
       ],
       "institutions": [
-        "Terrace host houses",
-        "harbour guest rights office"
+        "House Ardent",
+        "Harbour refuge"
       ],
-      "premise": "A voluntary winter guest programme becomes an informal route to housing, prompting a resident-led rewrite.",
-      "gameplayIdentity": "interpersonal boundaries in diplomacy",
+      "premise": "The house of Ardent will take in a shipload of refugees if Meira Sholt winters as its guest and hears the heir's suit. Evin Dar arrives to get her out. She is doing well.",
+      "gameplayIdentity": "Winter court intrigue ending in a held hall",
       "missionStructure": [
-        "Interview departing guests",
-        "inspect short leases",
-        "hold a public host talk"
+        "Present yourself at the gate as someone with a reason to be kept",
+        "Compete with the heir at three winter games and like him by the second",
+        "Smuggle fuel down the terraces past a steward who is only doing his job",
+        "Eavesdrop from the gallery while the cousin recruits",
+        "Barricade the hall with suitors, rivals and one would-be poisoner on your side"
       ],
-      "companionInteraction": "Evin wants the power to withdraw through an officer who owes nothing to the house.",
+      "companionInteraction": "Evin has a rescue planned for the dark of the month. Meira tells him to stay or go alone. If you help him carry her off, she walks back through the snow and does not speak to either of you until spring.",
       "decision": {
         "id": "a-guest-for-winter-outcome",
         "defaultForOtherCampaigns": "unplayed",
         "options": [
           {
-            "id": "create-a-guest-ombud",
-            "label": "Create a guest ombud",
-            "consequence": "Neutral exit grants available"
+            "id": "accept-suit",
+            "label": "Back her acceptance",
+            "consequence": "The terraces are theirs. Evin leaves on the first ship.",
+            "defence": "She likes the man and three hundred people have a roof."
           },
           {
-            "id": "separate-leases-from-hosting",
-            "label": "Separate leases from hosting",
-            "consequence": "Resident co-ops offer independent rooms"
+            "id": "break-house",
+            "label": "Expose the mother's order and refuse",
+            "consequence": "Public shame forces the house to honour harbour anyway, coldly, for one year.",
+            "defence": "A yes given behind a barred gate is not an answer."
           }
         ]
       },
       "requiredExpansionDependencies": [],
       "optionalExpansionDependencies": [],
       "existingContentReuse": [
-        "Chandra civic interactions",
-        "public authority and reputation",
-        "commerce and travel"
+        "js/habes-palace.js: terraces and hall",
+        "js/habes-court.js: court conversation staging",
+        "js/weather.js: snow as a shower variant"
       ],
       "externalResourceCandidates": [
         "inkjs",
         "playwright"
       ],
-      "complexity": "medium",
+      "complexity": "high",
       "independentReleaseRequirements": [
         "Complete the campaign from a new eligible save and with unrelated packs disabled.",
         "Verify both outcomes and unplayed defaults on reload; keep ordinary base entry and rollback recovery.",
-        "Verify the native input, accessibility, resource and lifecycle budgets for interpersonal boundaries in diplomacy.",
+        "Verify the native input, accessibility, resource and lifecycle budgets for every mechanic this entry names.",
         "Approve original cast, local authority, disclosure and geography before public activation."
-      ]
+      ],
+      "design": {
+        "protagonistWant": "To ask Meira something you should have asked before she had three hundred people depending on her answer.",
+        "opposition": {
+          "name": "Cousin Jarel Ardent",
+          "skill": "Uses every courtesy of the house as a locked door",
+          "argument": "My aunt's generosity will bankrupt us and my cousin is besotted. Someone in this family has to shut a gate. You would do it for yours."
+        },
+        "stakes": {
+          "personal": "The heir is a better person than the house, and Evin can see it.",
+          "community": "Three hundred refugees sleep in the lower terraces on the strength of the match."
+        },
+        "places": [
+          {
+            "name": "Great hall",
+            "plays": "Win standing through toasts, games and table manners"
+          },
+          {
+            "name": "Lower terraces",
+            "plays": "Keep the refugees warm when the house quietly stops the fuel"
+          },
+          {
+            "name": "Snowed pass",
+            "plays": "Carry a sledge or a message across by night"
+          },
+          {
+            "name": "The longest night",
+            "plays": "Hold doors and hall against the cousin's men"
+          }
+        ],
+        "mystery": {
+          "question": "Who closed the gate, and why does the heir not open it?",
+          "answer": "Jarel holds it on the house mother's quiet word. She wanted Meira to have no way out before answering."
+        },
+        "climax": "Hold the hall through the longest night with everyone who wanted to marry, rescue or murder her.",
+        "companions": [
+          {
+            "id": "meira-sholt",
+            "name": "Meira Sholt",
+            "want": "Her people housed on terms she chose",
+            "wontDo": "Lie to the heir about her feelings",
+            "leaning": "Duty against what she wants"
+          },
+          {
+            "id": "evin-dar",
+            "name": "Evin Dar",
+            "want": "To be needed",
+            "wontDo": "Harm the household's servants",
+            "leaning": "Rescue against respect"
+          }
+        ],
+        "consequence": "In spring the lower terraces are planted or packed up, and there is one empty chair at a wedding table or no wedding.",
+        "frame": "present",
+        "mechanics": [
+          "dialogue-choice",
+          "relationships",
+          "card-table",
+          "investigation",
+          "ground-combat"
+        ],
+        "newAssets": [
+          "snowed pass dressing",
+          "winter hall furnishings",
+          "sledge"
+        ],
+        "performance": "The siege is inside one hall with at most ten combatants."
+      },
+      "saga": "lamp-line",
+      "creativeReview": {
+        "classification": "rewrite",
+        "change": "A hospitality accounting question became a courtship with a siege.",
+        "before": [
+          32,
+          22,
+          18,
+          30,
+          32,
+          6,
+          22,
+          44,
+          42,
+          22,
+          38,
+          64,
+          24
+        ],
+        "weaknesses": [
+          "administrative",
+          "weak-opposition"
+        ]
+      }
     },
     {
       "id": "the-beneficiary-list",
@@ -8322,7 +8608,7 @@
         "protagonistWant": "To meet the sister who travels with the fleet and missed you last time because you did not come.",
         "opposition": {
           "name": "Marshal Oriane Sceld",
-          "skill": "Reads what people carry and predicts where they will have to stop",
+          "skill": "Works out from water, filters and fuel where a fleet will have to stop",
           "argument": "Forty thousand people, old hulls, one water ship, and they are running dark. I need not hurt anyone. In five weeks they will be glad to see any light, and I intend it to be mine."
         },
         "stakes": {
@@ -9312,9 +9598,9 @@
           "freight",
           "evasion",
           "disguise",
-          "shipboard-scenes",
-          "companion-leanings",
-          "investigation"
+          "investigation",
+          "dialogue-choice",
+          "shipboard-scenes"
         ],
         "newAssets": [
           "mail hull interior",
@@ -9504,7 +9790,7 @@
       "status": "planned-dormant",
       "referenceId": "ref-thrawn",
       "era": "counting",
-      "setting": "Berryl Anchorage, a harbour town that repairs things slightly too late",
+      "setting": "Berryl Anchorage, the harbour town where Oriane Sceld was born",
       "principalCharacters": [
         "iria-mav"
       ],
@@ -9512,42 +9798,42 @@
         "conel-or"
       ],
       "institutions": [
-        "Berryl council",
-        "Foreign officers' list"
+        "Berryl town meeting",
+        "Berryl lifeboat"
       ],
-      "premise": "Oriane Sceld is twenty-six, foreign and wanted by nobody. After a month of watching Berryl mend its gutters she says the town will fail on the ninth, a little after six. Iria Mav is sent to show she is a fool.",
-      "gameplayIdentity": "Deduction rivalry with the adversary before she was one",
+      "premise": "Oriane Sceld is twenty-six and works the lifeboat slip. She says the town will fail on the ninth, a little after six, because of what her neighbours have stopped mending. Iria Mav is sent to talk her into being quiet.",
+      "gameplayIdentity": "Maintenance detective beside the adversary before she was one",
       "missionStructure": [
-        "Trail Sceld on her morning walk and note what she notes",
-        "Bet her three small predictions and lose two",
-        "Mock her in front of the council with Conel translating",
-        "Pry open the sea gate housing to see whether she is wrong",
-        "Wake the lower streets at her word, a little after six"
+        "Crew the lifeboat on a night call and see who fails to turn out",
+        "Walk her round of the gutters, pumps and ladders and notice what has stopped being done",
+        "Argue her down in front of the neighbours, who enjoy it",
+        "Wrench open the gate housing to see whether she is wrong",
+        "Rouse the lower streets at her word, a little after six"
       ],
-      "companionInteraction": "Conel asks you to back her before the council. If you discredit her as ordered, he stops softening anything and tells her exactly what you said.",
+      "companionInteraction": "Conel asks you not to report the unfinished work. If you put it in your account to discredit her claim or to prove it, he stops coming to the slip and she loses the only person who argued with her.",
       "decision": {
         "id": "attention-to-the-ordinary-outcome",
         "defaultForOtherCampaigns": "unplayed",
         "options": [
           {
             "id": "grease-gate",
-            "label": "Quietly fix the gate and let her be wrong",
-            "consequence": "Berryl holds. She is laughed out of town and goes to study how to be believed.",
+            "label": "Quietly help Conel fix the gate",
+            "consequence": "Berryl holds. She is laughed at for good and leaves to learn how to be obeyed.",
             "defence": "Eight hundred houses matter more than anyone being proved right."
           },
           {
             "id": "wake-them",
-            "label": "Help her evacuate",
-            "consequence": "Everyone lives, the town drowns, and she learns that people obey someone who has already saved them.",
-            "defence": "The pins cannot be made in time and the people can be moved."
+            "label": "Help her get everyone out",
+            "consequence": "Everyone lives, the town drowns, and she learns that people obey whoever has already saved them.",
+            "defence": "The pin cannot be made in time and the people can be moved."
           }
         ]
       },
       "requiredExpansionDependencies": [],
       "optionalExpansionDependencies": [],
       "existingContentReuse": [
-        "js/elyndra-shift.js: daily cross-room investigation",
-        "js/interiors.js: council rooms",
+        "js/elyndra-shift.js: daily rounds investigation",
+        "js/interiors.js: meeting rooms",
         "js/prologue.js: borrowed-kit lead"
       ],
       "externalResourceCandidates": [
@@ -9562,39 +9848,39 @@
         "Approve original cast, local authority, disclosure and geography before public activation."
       ],
       "design": {
-        "protagonistWant": "To earn your posting home by discrediting her before you come to like her.",
+        "protagonistWant": "To close the complaint and get your posting home, before you find you believe her.",
         "opposition": {
           "name": "Oriane Sceld",
-          "skill": "Reads a town's future from what it puts off",
-          "argument": "They patch the pipe you can see. I told the council, the guild and the harbour master, politely, twice. If they will not listen to a warning, what would you have me say that they will listen to?"
+          "skill": "Knows every drill that was skipped, every tide and who is too tired to turn out",
+          "argument": "I have told them at the slip, at the council and at my own mother's table. They hear Oriane from the boats. If being right will not move them, what would you have me use?"
         },
         "stakes": {
-          "personal": "Conel Or translated her warnings and softened them, and knows it.",
+          "personal": "Conel Or, master mender and her oldest friend, signed off work he was too tired to finish.",
           "community": "Berryl's sea gate and the eight hundred houses behind it."
         },
         "places": [
           {
-            "name": "Harbour streets",
-            "plays": "Observe repairs and make your own prediction beside hers"
+            "name": "Lifeboat slip",
+            "plays": "Run launch drills with a crew of half the listed number"
           },
           {
-            "name": "Council rooms",
-            "plays": "Argue against her, well, and win"
+            "name": "Harbour streets",
+            "plays": "Count what is patched, propped and left, beside her"
           },
           {
             "name": "Sea gate",
-            "plays": "Work the winches that nobody greased"
+            "plays": "Work the winches nobody greased"
           },
           {
             "name": "The last night",
-            "plays": "Carry people out under the direction of the woman you ridiculed"
+            "plays": "Carry people out under the direction of the woman you came to hush"
           }
         ],
         "mystery": {
           "question": "How can she be exact to the hour?",
-          "answer": "The gate's last sound pin is replaced on a schedule, the schedule was skipped, and the spring tide has a time."
+          "answer": "The last sound pin in the gate is past its life, the man who replaces it has not slept, and the spring tide has a time."
         },
-        "climax": "The town falls. She gets everybody out. In the morning people who laughed at her are asking where to sit, and she notices how easily they ask.",
+        "climax": "The town falls. She gets everybody out. In the morning neighbours who laughed at her are asking where to sit, and she notices how easily they ask.",
         "companions": [
           {
             "id": "iria-mav",
@@ -9606,12 +9892,12 @@
           {
             "id": "conel-or",
             "name": "Conel Or",
-            "want": "His friend heard in his own town",
+            "want": "His friend left safe from her own certainty",
             "wontDo": "Leave her alone at a public table",
-            "leaning": "Tact against truth"
+            "leaning": "Loyalty against his own shame"
           }
         ],
-        "consequence": "Berryl is either a dry town with a greased gate or a row of roofs at low water, and in both Sceld leaves with a notebook.",
+        "consequence": "Berryl is either a dry town with a greased gate or a row of roofs at low water, and in both her berth at the slip is empty.",
         "frame": "memory",
         "mechanics": [
           "memory-frame",
@@ -9621,6 +9907,7 @@
         ],
         "newAssets": [
           "sea gate and winch",
+          "lifeboat slip",
           "harbour street kit"
         ],
         "performance": "Observation points are static props with state flags."
@@ -9824,7 +10111,7 @@
         "Evacuation command",
         "Berryl review"
       ],
-      "premise": "Sceld, now a captain, is ordered to empty a port that is in no danger. She has the right to refuse. Aren Quel has come to watch her use it.",
+      "premise": "Sceld, now running her own rescue boats, is asked to empty a port that is in no danger. She has the right to refuse. Aren Quel has come to watch her use it.",
       "gameplayIdentity": "Watching the first order she should have refused",
       "missionStructure": [
         "Sound the harbour walls with Elda and find nothing wrong",
@@ -9963,7 +10250,7 @@
       "status": "planned-dormant",
       "referenceId": "ref-thrawn-ascendancy-chaos-rising",
       "era": "allocation",
-      "setting": "The Nine Looms' border roads and court, on the far side",
+      "setting": "The Nine Looms' border roads and mending halls, on the far side",
       "principalCharacters": [
         "asra-velk"
       ],
@@ -9974,31 +10261,31 @@
         "The Nine Looms",
         "Border watch"
       ],
-      "premise": "The Looms adopt whom they need and unmake whom they do not. Asra Velk, adopted twice, commands a border ship as broken hulls drift in from outside. A whole people is fleeing, and nobody is chasing them.",
-      "gameplayIdentity": "Dynastic intrigue with a border that is selling death",
+      "premise": "At the High Loom belonging is worn: your coat is patched by the people who will answer for you. Asra Velk carries the thread of two rival houses because two crews saved her life. Broken hulls are drifting in from outside, and nobody is chasing the people on them.",
+      "gameplayIdentity": "A border mystery where who you belong to is visible",
       "missionStructure": [
         "Tow in a stripped hull and count how many on board are still warm",
-        "Swear to your adopted house in full dress while Kera whispers the forms",
+        "Sit in the mending hall while Kera, who has been unpicked, tells you which stitch means what",
         "Follow a sold route by Kera's pilot marks until the stars run out",
-        "Infiltrate your childhood house as a guest who must not recognise the furniture",
+        "Slip aboard the flagship in a borrowed coat and keep your back to the lamps",
         "Lead the refugee hulls through the true road under Loom guns",
-        "Fire on your first family's flag, or ram it aside and let them answer for it alive"
+        "Fire on the flag, or ram the ship aside and leave its crew to answer alive"
       ],
-      "companionInteraction": "Kera wants the selling house unmade, every member, as she was. If you insist on naming only the guilty, she withholds the final pilot mark until Asra agrees to say it to the court herself.",
+      "companionInteraction": "Kera wants the whole house unpicked, as she was. If you insist on naming only the guilty, she withholds the last pilot mark until Asra agrees to accuse them herself, wearing their thread.",
       "decision": {
         "id": "houses-of-the-high-loom-outcome",
         "defaultForOtherCampaigns": "unplayed",
         "options": [
           {
             "id": "disable-them",
-            "label": "Cripple the family flagship",
-            "consequence": "They stand trial at court and buy their way down to a minor shame.",
-            "defence": "Asra should not have to kill the people who raised her."
+            "label": "Cripple the flagship",
+            "consequence": "They answer in the hall and are unpicked one by one, including some who only mended.",
+            "defence": "Asra should not have to kill people who sat up with her when she was dying."
           },
           {
             "id": "break-them",
             "label": "Destroy it",
-            "consequence": "The sales end that day. Asra is unmade a second time.",
+            "consequence": "The sales end that day. The mending house cuts Asra's thread in public.",
             "defence": "Every hour they fly, another hull goes down a false road."
           }
         ]
@@ -10006,9 +10293,8 @@
       "requiredExpansionDependencies": [],
       "optionalExpansionDependencies": [],
       "existingContentReuse": [
-        "js/habes-court.js: court staging and petitions",
-        "js/habes-palace.js: great house halls",
-        "js/capitals.js: flagship",
+        "js/habes-court.js: hall staging and petitions",
+        "js/capitals.js: flagship and border hulls",
         "js/orbital-boarding.js: boarding"
       ],
       "externalResourceCandidates": [
@@ -10023,15 +10309,15 @@
         "Approve original cast, local authority, disclosure and geography before public activation."
       ],
       "design": {
-        "protagonistWant": "To hold on to the second family's name long enough to learn why the first gave you up.",
+        "protagonistWant": "To get one patch sewn on your coat by someone who is not doing it out of pity.",
         "opposition": {
-          "name": "Matriarch Seline Arrowe",
-          "skill": "Makes every harm look like a household decision already taken",
-          "argument": "They came asking for a road. A road costs. We are nine families who have never been invaded because we decide who is one of us and who is weather outside the wall."
+          "name": "Seline Arrowe, first needle of her house",
+          "skill": "Keeps everyone she needs one stitch short of leaving",
+          "argument": "They came asking for a road. My house has four hundred coats to mend and a thin year. Strangers wear no thread. Name me the person who answers for them."
         },
         "stakes": {
-          "personal": "Firing on the culprit's ship means firing on the flag of Asra's first family.",
-          "community": "Thousands of refugees are buying routes that end in empty space."
+          "personal": "The culprit's flag was sewn by the same hands as Asra's coat.",
+          "community": "A whole fleeing people is buying routes that end in empty space."
         },
         "places": [
           {
@@ -10039,40 +10325,40 @@
             "plays": "Take weather-stripped wrecks in tow and hear who is aboard"
           },
           {
-            "name": "Loom court",
-            "plays": "Trade favours where a wrong greeting unmakes you"
+            "name": "Mending hall",
+            "plays": "Read coats to learn who owes whom, and ask where nobody may refuse to answer in public"
           },
           {
             "name": "Dead-end roads",
             "plays": "Fly sold routes to see where they stop"
           },
           {
-            "name": "Flagship",
-            "plays": "Board a house you used to live in"
+            "name": "Arrowe's flagship",
+            "plays": "Board among people whose thread is on your own captain"
           }
         ],
         "mystery": {
           "question": "Why are fleeing people dying with no one behind them?",
-          "answer": "A Loom sells them safe routes that end in empty space, and keeps the fare and the hulls."
+          "answer": "Arrowe's house sells them safe routes that end in empty space, and keeps the fare and whatever hulls drift back."
         },
-        "climax": "Asra must fire on her first family's flag while her old nurse is on the channel.",
+        "climax": "Asra must fire on a flag sewn by the same hands as her own coat, while the woman who sewed it is on the channel.",
         "companions": [
           {
             "id": "asra-velk",
             "name": "Asra Velk",
-            "want": "To belong somewhere that cannot take it back",
-            "wontDo": "Unmake a child",
-            "leaning": "House against stranger"
+            "want": "To keep both crews that saved her",
+            "wontDo": "Unpick a child",
+            "leaning": "Thread against stranger"
           },
           {
             "id": "kera-lonn",
             "name": "Kera Lonn",
-            "want": "Her name spoken in the court that struck it",
+            "want": "One person willing to sew for her in daylight",
             "wontDo": "Kneel to any house",
             "leaning": "Justice against revenge"
           }
         ],
-        "consequence": "Refugee lamps cluster at a true waystation inside the border, and a ninth of the court's banners hangs reversed or whole.",
+        "consequence": "Refugee lamps cluster at a true waystation, some of the strangers have a first patch, and Asra's coat has one thread more or a bare place.",
         "frame": "memory",
         "mechanics": [
           "capital-battle",
@@ -10083,16 +10369,16 @@
           "disguise"
         ],
         "newAssets": [
-          "loom banners",
+          "patched coat variants",
           "refugee hull",
           "weather-stripped wreck"
         ],
-        "performance": "Refugee convoy is at most five live craft; the rest distant sprites."
+        "performance": "Coat thread is a swappable texture patch; the refugee convoy is at most five live craft."
       },
       "saga": "kindest-fleet",
       "creativeReview": {
         "classification": "rewrite",
-        "change": "A diplomatic protocol problem became a family that is murdering the people who ask it for help.",
+        "change": "A diplomatic protocol problem became a house that is killing the people who ask it for help.",
         "before": [
           30,
           28,
@@ -10116,13 +10402,13 @@
     },
     {
       "id": "the-public-rate",
-      "title": "The Public Rate",
+      "title": "Paid in Full",
       "expansionId": "ascendancy-chronicles-the-public-rate",
       "assignment": "standalone-campaign",
       "status": "planned-dormant",
       "referenceId": "ref-thrawn-ascendancy-greater-good",
       "era": "allocation",
-      "setting": "Hungry border farms on the Looms' far-side market routes",
+      "setting": "Indebted border farms on the Looms' far-side market routes",
       "principalCharacters": [
         "hessa-veld"
       ],
@@ -10131,32 +10417,32 @@
       ],
       "institutions": [
         "Border farms",
-        "Factor's house"
+        "Teal's house"
       ],
-      "premise": "A generous stranger gives the border farms a crop that cures hunger. He asks nothing this season. Hessa Veld grew up poor and recognises the manner.",
-      "gameplayIdentity": "A conquest delivered as seed",
+      "premise": "A courteous stranger is paying off every border farm's debts and asks for nothing. Hessa Veld has been poor and recognises the manners.",
+      "gameplayIdentity": "A conquest delivered as kindness",
       "missionStructure": [
-        "Bring in a splendid harvest beside people weeping over it",
-        "Split a seed head with Hessa and show the captains nothing inside",
-        "Raid the storeship for parent stock that will breed",
-        "Offer farmers your thin seed in place of his fat one, and take their answer"
+        "Dance at a debt-burning party while Hessa leaves early",
+        "Charm your way aboard Teal's ship and lift the chart with one harbour circled",
+        "Haul surplus to market to raise a farm's debt money before he pays it",
+        "Stand on the quay when he asks for the harbour and see who unbars it"
       ],
-      "companionInteraction": "Pol has been cooking with the new grain and thinks it is wonderful. If you burn a store to force the point, he feeds the family you burned it from out of your own rations and says nothing.",
+      "companionInteraction": "Pol has cooked for Teal and likes him. If you insult the man at table, Pol apologises on your behalf and goes on cooking there until he overhears the harbour's name.",
       "decision": {
         "id": "the-public-rate-outcome",
         "defaultForOtherCampaigns": "unplayed",
         "options": [
           {
-            "id": "refuse-seed",
-            "label": "Get the farms to refuse it",
-            "consequence": "A hungry year. The route stays watched.",
-            "defence": "One hard winter against every winter after."
+            "id": "bar-harbour",
+            "label": "Persuade the farms to refuse him",
+            "consequence": "He is hurt, says so, and calls in the debts.",
+            "defence": "Losing a farm is better than losing the border."
           },
           {
-            "id": "take-and-breed",
-            "label": "Take it and breed from stolen stock",
-            "consequence": "Fed and free in two years, if he does not notice.",
-            "defence": "Telling starving people to refuse food is a captain's idea of virtue."
+            "id": "grant-and-watch",
+            "label": "Grant the harbour and fortify it",
+            "consequence": "Honour is kept. The fleet arrives to find guns and fights anyway.",
+            "defence": "They owe him, and they can pay without being fools about it."
           }
         ]
       },
@@ -10177,65 +10463,66 @@
         "Verify the native input, accessibility, resource and lifecycle budgets for every mechanic this entry names.",
         "Approve original cast, local authority, disclosure and geography before public activation."
       ],
+      "formerTitle": "The Public Rate",
       "design": {
-        "protagonistWant": "To stop your own village taking the thing that would have saved your brother.",
+        "protagonistWant": "To keep your own family from accepting the one thing that would let your mother sleep.",
         "opposition": {
-          "name": "The Factor Ombrin Teal",
-          "skill": "Gives first and lets gratitude do the collecting",
-          "argument": "They were eating bark. I brought seed. If in five years they would rather have my friendship than their independence, who exactly has been robbed?"
+          "name": "Mr Ombrin Teal",
+          "skill": "Gives so politely that refusing looks like an insult",
+          "argument": "They were losing their land to lenders far ruder than I am. I have asked for nothing. If one day I ask a small kindness of grateful people, who exactly has been robbed?"
         },
         "stakes": {
-          "personal": "Hessa must argue against food to hungry neighbours.",
-          "community": "The crop does not set seed; next year's must come from him."
+          "personal": "Hessa must argue against relief to neighbours who were about to be turned out.",
+          "community": "One harbour, when he names it, is the door to the fourth route."
         },
         "places": [
           {
             "name": "Border farm",
-            "plays": "Plant, harvest and find the seed heads empty"
+            "plays": "Work a harvest supper where everyone is suddenly solvent"
           },
           {
             "name": "Captains' mess",
-            "plays": "Persuade well-fed officers that a gift can be an invasion"
+            "plays": "Persuade officers who have never owed money that a gift can be a claim"
           },
           {
-            "name": "His storeship",
-            "plays": "Look at what else he is holding"
+            "name": "His guest ship",
+            "plays": "Dine well and find what he keeps under the table linen"
           }
         ],
         "mystery": {
-          "question": "What does he want in return?",
-          "answer": "The fourth route: farms that need him will not report ships passing over them."
+          "question": "What does he want?",
+          "answer": "A single harbour. Behind it is the road nobody watches."
         },
-        "climax": "Sowing day, with his barges and yours on the same field.",
+        "climax": "He asks, very nicely, in front of everyone he has saved.",
         "companions": [
           {
             "id": "hessa-veld",
             "name": "Hessa Veld",
             "want": "Farms that owe nobody",
             "wontDo": "Take a gift she cannot return",
-            "leaning": "Independence against full bellies"
+            "leaning": "Independence against relief"
           },
           {
             "id": "pol-aron",
             "name": "Pol Aron",
-            "want": "Everyone fed tonight",
-            "wontDo": "Waste food to make a point",
+            "want": "Everyone at the table tonight",
+            "wontDo": "Think the worst of a good guest",
             "leaning": "Now against later"
           }
         ],
-        "consequence": "Fields stand in two colours, and watch fires are lit or left cold along the route.",
+        "consequence": "Teal's lanterns hang at the harbour or are stacked on the quay for him to collect.",
         "frame": "memory",
         "mechanics": [
           "freight",
           "investigation",
           "faction-standing",
-          "boarding"
+          "disguise"
         ],
         "newAssets": [
-          "seed storeship",
-          "crop field states"
+          "guest ship dining cabin",
+          "harbour chain"
         ],
-        "performance": "Fields are instanced cards in two states."
+        "performance": "The supper crowd is under twenty rigs."
       },
       "saga": "kindest-fleet",
       "creativeReview": {
@@ -10282,7 +10569,7 @@
         "Nine Looms fleet",
         "Refuge moorings"
       ],
-      "premise": "The stranger's real fleet comes through the road nobody guards. Iven Sta can close it, against orders, with friends still on the far side.",
+      "premise": "Teal's fleet comes through the road nobody guards. Iven Sta can close it, against orders, with friends still on the far side.",
       "gameplayIdentity": "Last stand paid for in rank",
       "missionStructure": [
         "Skirmish at the mouth to buy an hour",
@@ -10330,8 +10617,8 @@
       "design": {
         "protagonistWant": "To get your wingmates back before the door shuts.",
         "opposition": {
-          "name": "The Factor's admiral, Sen Corrie",
-          "skill": "Flies captured friendly hulls at the front",
+          "name": "Admiral Sen Corrie, in Teal's pay",
+          "skill": "Flies friendly hulls at the front",
           "argument": "Those are your people's ships I am leading with. Close the road and you close it on them. I will wait while you count."
         },
         "stakes": {
@@ -12101,7 +12388,7 @@
       "status": "planned-dormant",
       "referenceId": "ref-episode-i-the-phantom-menace",
       "era": "allocation",
-      "setting": "An independent trade town on Brindle Shoal",
+      "setting": "Brindle Shoal, a trade town with one bridge and a great many drains",
       "principalCharacters": [
         "rinn-cale"
       ],
@@ -12109,61 +12396,155 @@
         "tessum-pell"
       ],
       "institutions": [
-        "Brindle freight houses",
-        "residents' lift council"
+        "Low-deck gangs",
+        "Frane's trade fleet"
       ],
-      "premise": "A commercial waiting-period rule has the effect of closing a public bridge, although both sides insist it remains open.",
-      "gameplayIdentity": "parallel diplomacy and ground engagement",
+      "premise": "A trade fleet shuts Brindle Shoal's only bridge and settles in to wait for hunger. The town decides not to hold out. It decides to leave, without the fleet noticing.",
+      "gameplayIdentity": "Escaping a siege while performing it",
       "missionStructure": [
-        "Observe after-hours traffic",
-        "test a daylight diversion",
-        "attend a three-party appeal"
+        "Probe the drains with Tessum and mark which pipe takes a bedstead",
+        "Lead one family through waist-deep water between lantern sweeps",
+        "Rig washing lines, stoves and a dog on a timer in deserted streets",
+        "Sell Frane's cook bad news about how well fed the town is",
+        "Rehearse the last forty residents until they sound like a thousand"
       ],
-      "companionInteraction": "Tessum refuses to use a diversion that relies on unpaid escorts.",
+      "companionInteraction": "Rinn will not fake a count and Tessum needs one faked. If you make Rinn do it, he gives Frane the figure with the word perhaps in front of it.",
       "decision": {
         "id": "the-terms-of-a-closed-bridge-outcome",
         "defaultForOtherCampaigns": "unplayed",
         "options": [
           {
-            "id": "create-protected-walking-hours",
-            "label": "Create protected walking hours",
-            "consequence": "A public ramp reopens daily"
+            "id": "leave-empty",
+            "label": "Leave him the empty town",
+            "consequence": "Everyone is out. Frane holds a harbour nobody will work.",
+            "defence": "A town is the people, and you took them all."
           },
           {
-            "id": "fund-a-substitute-lift",
-            "label": "Fund a substitute lift",
-            "consequence": "Civic stewards run a different access route"
+            "id": "flood-drains",
+            "label": "Flood the drains behind the last household",
+            "consequence": "No pursuit. The town can never be lived in as it was.",
+            "defence": "He would follow them, and he should not get it usable."
           }
         ]
       },
       "requiredExpansionDependencies": [],
       "optionalExpansionDependencies": [],
       "existingContentReuse": [
-        "Chandra civic interactions",
-        "public authority and reputation",
-        "commerce and travel"
+        "js/deeps.js: tunnel and cellar construction pattern",
+        "js/interiors.js: town rooms",
+        "js/crowd.js: departing households"
       ],
       "externalResourceCandidates": [
         "inkjs",
         "playwright"
       ],
-      "complexity": "medium",
+      "complexity": "high",
       "independentReleaseRequirements": [
         "Complete the campaign from a new eligible save and with unrelated packs disabled.",
         "Verify both outcomes and unplayed defaults on reload; keep ordinary base entry and rollback recovery.",
-        "Verify the native input, accessibility, resource and lifecycle budgets for parallel diplomacy and ground engagement.",
+        "Verify the native input, accessibility, resource and lifecycle budgets for every mechanic this entry names.",
         "Approve original cast, local authority, disclosure and geography before public activation."
-      ]
+      ],
+      "design": {
+        "protagonistWant": "To get your grandmother through a drain she is too proud and too wide for.",
+        "opposition": {
+          "name": "Commodore Aldous Frane",
+          "skill": "Counts lamps, smoke and washing to know who is still inside",
+          "argument": "I have not fired on them. They sign the harbour over, they keep their houses. I have shareholders and they have a bridge they never paid for."
+        },
+        "stakes": {
+          "personal": "Tessum Pell owes the high town nothing and is asked to save its furniture.",
+          "community": "Eleven hundred people, one low tide a night."
+        },
+        "places": [
+          {
+            "name": "The closed bridge",
+            "plays": "Parley and put on a show of defiance"
+          },
+          {
+            "name": "Drains and low decks",
+            "plays": "Guide households in the dark against the tide"
+          },
+          {
+            "name": "The high town",
+            "plays": "Keep empty houses looking lived in"
+          },
+          {
+            "name": "Fleet's galley",
+            "plays": "Deliver bread as a traitor and learn what he counts"
+          }
+        ],
+        "mystery": {
+          "question": "How does Frane know the exact number of people left?",
+          "answer": "He counts chimney smoke. He does not count singing, which he cannot divide."
+        },
+        "climax": "The captain walks into the most defiant town he has ever seen, and it is empty except for one very bad choir.",
+        "companions": [
+          {
+            "id": "tessum-pell",
+            "name": "Tessum Pell",
+            "want": "The low decks thanked in daylight",
+            "wontDo": "Move a rich household ahead of a sick one",
+            "leaning": "Spite against solidarity"
+          },
+          {
+            "id": "rinn-cale",
+            "name": "Rinn Cale",
+            "want": "To stay neutral while carrying children",
+            "wontDo": "State a false number",
+            "leaning": "Neutrality against neighbours"
+          }
+        ],
+        "consequence": "Across the water, new roofs; on the Shoal, one lamp the fleet cannot find the switch for.",
+        "frame": "memory",
+        "mechanics": [
+          "evasion",
+          "timed-escape",
+          "disguise",
+          "dialogue-choice",
+          "investigation"
+        ],
+        "newAssets": [
+          "tidal drain kit",
+          "bridge barricade",
+          "dummy-household props"
+        ],
+        "performance": "Only one escort group moves at a time."
+      },
+      "saga": "lamp-line",
+      "creativeReview": {
+        "classification": "rewrite",
+        "change": "A count of the besieged became a town sneaking out from under its own lamps.",
+        "before": [
+          30,
+          28,
+          20,
+          30,
+          26,
+          14,
+          30,
+          40,
+          36,
+          22,
+          32,
+          64,
+          22
+        ],
+        "weaknesses": [
+          "administrative",
+          "weak-opposition"
+        ]
+      }
     },
     {
       "id": "the-revision-contract",
-      "title": "The Revision Contract",
+      "title": "The War Nobody Fought",
       "expansionId": "second-republic-the-revision-contract",
       "assignment": "standalone-campaign",
       "status": "planned-dormant",
       "referenceId": "ref-episode-ii-attack-of-the-clones",
       "era": "allocation",
-      "setting": "Central ledger halls and outlying repair lakes",
+      "setting": "A lake border with two garrisons and a great deal of nightly gunfire",
       "principalCharacters": [
         "evia-rend"
       ],
@@ -12171,51 +12552,148 @@
         "camir-sol"
       ],
       "institutions": [
-        "Metering Authority",
-        "wetlands claim institute"
+        "East garrison",
+        "West garrison"
       ],
-      "premise": "A large infrastructure version enters service without a recovered justification, and local contracts acquire contradictory duties.",
-      "gameplayIdentity": "split-track investigation and political suspense",
+      "premise": "Evia Rend follows one unpaid invoice for blank charges to a lake where two armies fight every night. Nobody has ever been hurt. Both valleys have never eaten better.",
+      "gameplayIdentity": "Detective work inside a fake war that turns real",
       "missionStructure": [
-        "Follow two referral chains",
-        "compare upkeep costs",
-        "hold separate public and technical reviews"
+        "Trail a powder cart from the capital road to a fishing jetty",
+        "Crawl between the lines at night and notice every shot lands in water",
+        "Join the company, die on cue and be carried off by a man who winks",
+        "Recover a recruit from the reeds who did not know",
+        "Row between two armies that are now loading live"
       ],
-      "companionInteraction": "Camir asks to defer a public finding until vulnerable operators can answer securely.",
+      "companionInteraction": "Camir wants the truth told to the dead man's family at once. Evia wants the night's script rewritten first. If you go to the family, they ask which soldier, and Camir will not give the name.",
       "decision": {
         "id": "the-revision-contract-outcome",
         "defaultForOtherCampaigns": "unplayed",
         "options": [
           {
-            "id": "pause-contested-fees",
-            "label": "Pause contested fees",
-            "consequence": "Remote fees revert temporarily"
+            "id": "stage-peace",
+            "label": "Stage a glorious final battle and a treaty",
+            "consequence": "Peace with honour. The war pay stops in spring.",
+            "defence": "Nobody else dies and the capitals keep their pride."
           },
           {
-            "id": "grandfather-signed-obligations",
-            "label": "Grandfather signed obligations",
-            "consequence": "Approved old repairs stay funded"
+            "id": "tell-capitals",
+            "label": "Tell both capitals",
+            "consequence": "Officers are jailed, garrisons withdrawn, and the valleys go hungry without shooting anyone.",
+            "defence": "A boy died of not being told. That is enough of not telling."
           }
         ]
       },
       "requiredExpansionDependencies": [],
       "optionalExpansionDependencies": [],
       "existingContentReuse": [
-        "Chandra civic interactions",
-        "public authority and reputation",
-        "commerce and travel"
+        "js/foes.js: soldier behaviours",
+        "js/campaign-cinematics.js: staged night battle",
+        "js/elyndra-scene.js: shore terrain"
       ],
       "externalResourceCandidates": [
         "inkjs",
         "playwright"
       ],
-      "complexity": "medium",
+      "complexity": "high",
       "independentReleaseRequirements": [
         "Complete the campaign from a new eligible save and with unrelated packs disabled.",
         "Verify both outcomes and unplayed defaults on reload; keep ordinary base entry and rollback recovery.",
-        "Verify the native input, accessibility, resource and lifecycle budgets for split-track investigation and political suspense.",
+        "Verify the native input, accessibility, resource and lifecycle budgets for every mechanic this entry names.",
         "Approve original cast, local authority, disclosure and geography before public activation."
-      ]
+      ],
+      "formerTitle": "The Revision Contract",
+      "design": {
+        "protagonistWant": "To keep your cousin, a proud young soldier, from finding out what she enlisted in.",
+        "opposition": {
+          "name": "Colonel Bram Ostey",
+          "skill": "Stage-manages a battle to the minute",
+          "argument": "Before our arrangement they buried forty a winter here. Now both capitals send bread and boots. You have found my fraud. Show me who it has hurt."
+        },
+        "stakes": {
+          "personal": "Camir Sol paints wounds for a living and has never treated a real one.",
+          "community": "Two valleys that live on war pay."
+        },
+        "places": [
+          {
+            "name": "Night lake",
+            "plays": "Take part in a choreographed battle and hit your marks"
+          },
+          {
+            "name": "Paint hut",
+            "plays": "Dress casualties with Camir and hear who is in on it"
+          },
+          {
+            "name": "Quartermaster's loft",
+            "plays": "Follow the powder carts and creep among crates of blanks"
+          },
+          {
+            "name": "Morning shore",
+            "plays": "Find the body"
+          }
+        ],
+        "mystery": {
+          "question": "Who fired a real round?",
+          "answer": "Lio Ambry, a recruit nobody told. He believed in the war, brought his father's rifle and hit a man who was waving to him."
+        },
+        "climax": "Both sides now have a reason to fight. Stop it without telling either capital it was ever a lie, or by telling them.",
+        "companions": [
+          {
+            "id": "evia-rend",
+            "name": "Evia Rend",
+            "want": "One transaction that means what it says",
+            "wontDo": "Alter the invoice",
+            "leaning": "Truth against a fed valley"
+          },
+          {
+            "id": "camir-sol",
+            "name": "Camir Sol",
+            "want": "Never to need his skill in earnest",
+            "wontDo": "Paint over a real wound",
+            "leaning": "Kindly lies against this one"
+          }
+        ],
+        "consequence": "The nightly thunder stops, and on the jetty there are fishing boats and one rifle hung where recruits will see it.",
+        "frame": "memory",
+        "mechanics": [
+          "investigation",
+          "disguise",
+          "ground-combat",
+          "dialogue-choice",
+          "cinematics"
+        ],
+        "newAssets": [
+          "lake garrison jetties",
+          "blank-charge flash effect",
+          "wound paint decals"
+        ],
+        "performance": "The night battle is flashes and audio with few real actors."
+      },
+      "saga": "lamp-line",
+      "creativeReview": {
+        "classification": "rewrite",
+        "change": "A contract audit became a comedy of fake war with one real death in it.",
+        "before": [
+          18,
+          20,
+          24,
+          18,
+          14,
+          6,
+          22,
+          36,
+          28,
+          16,
+          24,
+          54,
+          14
+        ],
+        "weaknesses": [
+          "administrative",
+          "weak-opposition",
+          "generic-dialogue",
+          "low-variety"
+        ]
+      }
     },
     {
       "id": "a-change-in-signage",
@@ -15811,13 +16289,13 @@
     },
     {
       "id": "the-working-reserve",
-      "title": "The Working Reserve",
+      "title": "Three Spare Boats",
       "expansionId": "second-republic-a-treaty-of-borrowed-boats",
       "assignment": "independently-testable-act",
       "status": "planned-dormant",
       "referenceId": "ref-black-fleet-crisis-trilogy-before-the-storm",
       "era": "passage-years",
-      "setting": "Chandra passenger routes and Habes reserve berths",
+      "setting": "A silted reserve berth behind the Chandra passenger pier",
       "principalCharacters": [
         "rivel-vennor"
       ],
@@ -15828,36 +16306,35 @@
         "Chandra Assembly",
         "Habes refit houses"
       ],
-      "premise": "Reports say three spare boats can carry the full ferry schedule, but only in a berth they rarely use.",
-      "gameplayIdentity": "slow-building governance problems under a technical premise",
+      "premise": "Three spare boats could carry a stranded village, if anyone can get them out of a berth that has been mud since before the pilot was born.",
+      "gameplayIdentity": "Refloating and racing the tide",
       "missionStructure": [
-        "Cross-check dimensions",
-        "broker a live handover",
-        "register limits"
+        "Wade out and break the first boat free with a winch",
+        "Coax an old caretaker into starting engines he has oiled for nobody",
+        "Race the falling tide with all three in a line"
       ],
-      "companionInteraction": "Nyra wants to cap the promise made in a town without compatible arrivals.",
+      "companionInteraction": "Nyra wants to leave the third boat, which leaks. If you bring it, she bails it herself and tells you to name your grandchildren after the pump.",
       "decision": {
         "id": "the-working-reserve-outcome",
         "defaultForOtherCampaigns": "unplayed",
         "options": [
           {
-            "id": "assign-a-port-specific-reserve",
-            "label": "Assign a port-specific reserve",
-            "consequence": "Capacity improves where verified"
+            "id": "take-three",
+            "label": "Take all three",
+            "consequence": "More people aboard; one boat limps and arrives a day late."
           },
           {
-            "id": "fund-reversible-fittings",
-            "label": "Fund reversible fittings",
-            "consequence": "Other docks gain optional reserve service"
+            "id": "take-two",
+            "label": "Strip the third for parts",
+            "consequence": "Two fast boats, and the caretaker stays with the hull."
           }
         ]
       },
       "requiredExpansionDependencies": [],
       "optionalExpansionDependencies": [],
       "existingContentReuse": [
-        "Chandra civic interactions",
-        "public authority and reputation",
-        "commerce and travel"
+        "Carrying and trading: js/trade.js, js/passage-counter.js",
+        "A clock and a way out: js/missions.js"
       ],
       "externalResourceCandidates": [
         "inkjs",
@@ -15867,23 +16344,54 @@
       "independentReleaseRequirements": [
         "Complete the campaign from a new eligible save and with unrelated packs disabled.",
         "Verify both outcomes and unplayed defaults on reload; keep ordinary base entry and rollback recovery.",
-        "Verify the native input, accessibility, resource and lifecycle budgets for slow-building governance problems under a technical premise.",
+        "Verify the native input, accessibility, resource and lifecycle budgets for every mechanic this entry names.",
         "Approve original cast, local authority, disclosure and geography before public activation."
       ],
       "optionalPriorCampaignState": {
         "campaignId": "a-treaty-of-borrowed-boats",
         "unplayedDefault": "local brief; no prior witness authority"
+      },
+      "formerTitle": "The Working Reserve",
+      "design": {
+        "mechanics": [
+          "freight",
+          "timed-escape"
+        ]
+      },
+      "saga": "lamp-line",
+      "creativeReview": {
+        "classification": "side-content",
+        "change": "Berth measurement became a salvage with people waiting.",
+        "before": [
+          28,
+          30,
+          16,
+          16,
+          18,
+          16,
+          28,
+          28,
+          28,
+          18,
+          26,
+          68,
+          null
+        ],
+        "weaknesses": [
+          "administrative",
+          "weak-opposition"
+        ]
       }
     },
     {
       "id": "people-in-the-aggregate",
-      "title": "People in the Aggregate",
+      "title": "Deck Room",
       "expansionId": "second-republic-a-treaty-of-borrowed-boats",
       "assignment": "independently-testable-act",
       "status": "planned-dormant",
       "referenceId": "ref-black-fleet-crisis-trilogy-shield-of-lies",
       "era": "passage-years",
-      "setting": "Chandra passenger routes and Habes reserve berths",
+      "setting": "The flotilla's lead ferry, already over its marks",
       "principalCharacters": [
         "rivel-vennor"
       ],
@@ -15894,36 +16402,36 @@
         "Chandra Assembly",
         "Habes refit houses"
       ],
-      "premise": "A capacity spreadsheet uses counted journeys as a proxy for residents, so essential cargo crowds out permanent commuters.",
-      "gameplayIdentity": "parallel story strands via contested records",
+      "premise": "The ferry is sinking by inches. Something must go over the side, and what is aboard is seed, medicine, people and one family's loom.",
+      "gameplayIdentity": "Triage on a sinking deck",
       "missionStructure": [
-        "Audit passenger categories",
-        "prepare protected tally",
-        "file an allocation objection"
+        "Sound the bilges and find how long there is",
+        "Haul crates to the rail while their owners sit on them",
+        "Transfer the old and the small to a dredger running alongside",
+        "Jettison the seed, or keep it and spend the night in the pump well"
       ],
-      "companionInteraction": "Nyra wants to cap the promise made in a town without compatible arrivals.",
+      "companionInteraction": "Rivel orders personal goods over first. Nyra says the seed should go before the loom. Whichever you lift, the other one takes the far end without speaking.",
       "decision": {
         "id": "people-in-the-aggregate-outcome",
         "defaultForOtherCampaigns": "unplayed",
         "options": [
           {
-            "id": "give-residents-limited-passes",
-            "label": "Give residents limited passes",
-            "consequence": "Weekly riders gain protected seats"
+            "id": "cargo-over",
+            "label": "Dump the seed",
+            "consequence": "Everyone is dry and the first planting fails."
           },
           {
-            "id": "publish-separate-counts",
-            "label": "Publish separate counts",
-            "consequence": "Stewards can distinguish passenger need"
+            "id": "keep-seed",
+            "label": "Keep it and crowd the dredger",
+            "consequence": "The seed lands. Two are lost from the dredger's rail."
           }
         ]
       },
       "requiredExpansionDependencies": [],
       "optionalExpansionDependencies": [],
       "existingContentReuse": [
-        "Chandra civic interactions",
-        "public authority and reputation",
-        "commerce and travel"
+        "Moving many people to safety: js/crowd.js",
+        "Conversations and lasting choices: js/missions.js, js/quests.js"
       ],
       "externalResourceCandidates": [
         "inkjs",
@@ -15933,23 +16441,56 @@
       "independentReleaseRequirements": [
         "Complete the campaign from a new eligible save and with unrelated packs disabled.",
         "Verify both outcomes and unplayed defaults on reload; keep ordinary base entry and rollback recovery.",
-        "Verify the native input, accessibility, resource and lifecycle budgets for parallel story strands via contested records.",
+        "Verify the native input, accessibility, resource and lifecycle budgets for every mechanic this entry names.",
         "Approve original cast, local authority, disclosure and geography before public activation."
       ],
       "optionalPriorCampaignState": {
         "campaignId": "a-treaty-of-borrowed-boats",
         "unplayedDefault": "local brief; no prior witness authority"
+      },
+      "formerTitle": "People in the Aggregate",
+      "design": {
+        "mechanics": [
+          "crowd-evacuation",
+          "dialogue-choice"
+        ]
+      },
+      "saga": "lamp-line",
+      "creativeReview": {
+        "classification": "rewrite",
+        "change": "A passenger category dispute became who and what goes over the side.",
+        "before": [
+          24,
+          18,
+          10,
+          14,
+          22,
+          6,
+          18,
+          38,
+          30,
+          16,
+          28,
+          54,
+          null
+        ],
+        "weaknesses": [
+          "administrative",
+          "weak-opposition",
+          "generic-dialogue",
+          "low-variety"
+        ]
       }
     },
     {
       "id": "the-fee-we-can-pay",
-      "title": "The Fee We Can Pay",
+      "title": "The Price of a Hull",
       "expansionId": "second-republic-a-treaty-of-borrowed-boats",
       "assignment": "independently-testable-act",
       "status": "planned-dormant",
       "referenceId": "ref-black-fleet-crisis-trilogy-tyrants-test",
       "era": "passage-years",
-      "setting": "Chandra passenger routes and Habes reserve berths",
+      "setting": "Chandra's boat slips on loading day",
       "principalCharacters": [
         "rivel-vennor"
       ],
@@ -15960,36 +16501,35 @@
         "Chandra Assembly",
         "Habes refit houses"
       ],
-      "premise": "A promised coastwide ferry discount is affordable only by moving the least lucrative stops to unsocial hours.",
-      "gameplayIdentity": "an endgame tests the scope of emergency authority",
+      "premise": "An owner will lend his barge only if his own street sails first. It becomes one of the commandeering scenes.",
+      "gameplayIdentity": "Commandeering scene",
       "missionStructure": [
-        "Review operator terms",
-        "test a smaller reciprocal contract",
-        "summon local chairs"
+        "Argue on the slip",
+        "Board and take the wheel, or load his neighbours first",
+        "Cast off with him shouting from the bow"
       ],
-      "companionInteraction": "Nyra wants to cap the promise made in a town without compatible arrivals.",
+      "companionInteraction": "Rivel would promise anything; Nyra makes him repeat it in front of the queue.",
       "decision": {
         "id": "the-fee-we-can-pay-outcome",
         "defaultForOtherCampaigns": "unplayed",
         "options": [
           {
-            "id": "set-hours-floors",
-            "label": "Set hours floors",
-            "consequence": "Remote stops remain accessible"
+            "id": "promise",
+            "label": "Give his street the places",
+            "consequence": "You have the barge and an angry queue."
           },
           {
-            "id": "contract-targeted-relief",
-            "label": "Contract targeted relief",
-            "consequence": "Passengers can claim essential fare rebates"
+            "id": "seize",
+            "label": "Take it",
+            "consequence": "Faster loading and an owner who signals the Yevane."
           }
         ]
       },
       "requiredExpansionDependencies": [],
       "optionalExpansionDependencies": [],
       "existingContentReuse": [
-        "Chandra civic interactions",
-        "public authority and reputation",
-        "commerce and travel"
+        "Conversations and lasting choices: js/missions.js, js/quests.js",
+        "Setting, cast and dressing of the parent campaign"
       ],
       "externalResourceCandidates": [
         "inkjs",
@@ -15999,23 +16539,56 @@
       "independentReleaseRequirements": [
         "Complete the campaign from a new eligible save and with unrelated packs disabled.",
         "Verify both outcomes and unplayed defaults on reload; keep ordinary base entry and rollback recovery.",
-        "Verify the native input, accessibility, resource and lifecycle budgets for an endgame tests the scope of emergency authority.",
+        "Verify the native input, accessibility, resource and lifecycle budgets for every mechanic this entry names.",
         "Approve original cast, local authority, disclosure and geography before public activation."
       ],
       "optionalPriorCampaignState": {
         "campaignId": "a-treaty-of-borrowed-boats",
         "unplayedDefault": "local brief; no prior witness authority"
+      },
+      "formerTitle": "The Fee We Can Pay",
+      "design": {
+        "mechanics": [
+          "dialogue-choice"
+        ]
+      },
+      "saga": "lamp-line",
+      "creativeReview": {
+        "classification": "consolidate",
+        "consolidatedInto": "a-treaty-of-borrowed-boats",
+        "change": "A fare negotiation folded into the loading act.",
+        "before": [
+          20,
+          18,
+          8,
+          14,
+          20,
+          8,
+          20,
+          34,
+          30,
+          16,
+          18,
+          56,
+          null
+        ],
+        "weaknesses": [
+          "administrative",
+          "weak-opposition",
+          "generic-dialogue",
+          "repetitive"
+        ]
       }
     },
     {
       "id": "the-clerk-at-two-windows",
-      "title": "The Clerk at Two Windows",
+      "title": "Both Queues",
       "expansionId": "second-republic-the-partition-of-commons",
       "assignment": "independently-testable-act",
       "status": "planned-dormant",
       "referenceId": "ref-corellian-trilogy-ambush-at-corellia",
       "era": "passage-years",
-      "setting": "Five-world reciprocal ports",
+      "setting": "A booking hall at the second shut gate",
       "principalCharacters": [
         "alin-reva"
       ],
@@ -16026,36 +16599,35 @@
         "Mutual Passage Committee",
         "local councils"
       ],
-      "premise": "A small booking clerk faces two queues whose labels have been retroactively changed.",
-      "gameplayIdentity": "a familiar setting reintroduced as a changing political problem",
+      "premise": "One clerk, two windows, two queues that each believe the other has the last ship. The clerk's own daughter is in one of them.",
+      "gameplayIdentity": "A crowd of two minds",
       "missionStructure": [
-        "Work both windows",
-        "inspect public route signs",
-        "compare appeals"
+        "Squeeze through both queues and find who started the rumour",
+        "Stand the second window while the clerk searches for her child",
+        "Walk both lines down to the single hull before it fills"
       ],
-      "companionInteraction": "Daro refuses to back a plan that makes remote review compulsory.",
+      "companionInteraction": "Daro wants to slip the daughter aboard first. Alin says one queue will see it. If you do it openly and say why, the queue lets her through.",
       "decision": {
         "id": "the-clerk-at-two-windows-outcome",
         "defaultForOtherCampaigns": "unplayed",
         "options": [
           {
-            "id": "retain-both-windows",
-            "label": "Retain both windows",
-            "consequence": "Passengers choose a jurisdiction"
+            "id": "one-line",
+            "label": "Merge the queues",
+            "consequence": "Fair and slow; the ship leaves with empty seats."
           },
           {
-            "id": "create-a-neutral-queue",
-            "label": "Create a neutral queue",
-            "consequence": "Bookings receive one common intake"
+            "id": "alternate",
+            "label": "Board from each in turn",
+            "consequence": "Full ship, and a fist fight at the ramp."
           }
         ]
       },
       "requiredExpansionDependencies": [],
       "optionalExpansionDependencies": [],
       "existingContentReuse": [
-        "Chandra civic interactions",
-        "public authority and reputation",
-        "commerce and travel"
+        "Conversations and lasting choices: js/missions.js, js/quests.js",
+        "Moving many people to safety: js/crowd.js"
       ],
       "externalResourceCandidates": [
         "inkjs",
@@ -16065,23 +16637,55 @@
       "independentReleaseRequirements": [
         "Complete the campaign from a new eligible save and with unrelated packs disabled.",
         "Verify both outcomes and unplayed defaults on reload; keep ordinary base entry and rollback recovery.",
-        "Verify the native input, accessibility, resource and lifecycle budgets for a familiar setting reintroduced as a changing political problem.",
+        "Verify the native input, accessibility, resource and lifecycle budgets for every mechanic this entry names.",
         "Approve original cast, local authority, disclosure and geography before public activation."
       ],
       "optionalPriorCampaignState": {
         "campaignId": "the-partition-of-commons",
         "unplayedDefault": "local brief; no prior witness authority"
+      },
+      "formerTitle": "The Clerk at Two Windows",
+      "design": {
+        "mechanics": [
+          "dialogue-choice",
+          "crowd-evacuation"
+        ]
+      },
+      "saga": "lamp-line",
+      "creativeReview": {
+        "classification": "side-content",
+        "change": "A labelling dispute gained a missing child and a last ship.",
+        "before": [
+          22,
+          20,
+          18,
+          20,
+          16,
+          8,
+          18,
+          30,
+          26,
+          16,
+          26,
+          60,
+          null
+        ],
+        "weaknesses": [
+          "administrative",
+          "weak-opposition",
+          "generic-dialogue"
+        ]
       }
     },
     {
       "id": "route-by-reciprocity",
-      "title": "Route By Reciprocity",
+      "title": "The Painted Stone",
       "expansionId": "second-republic-the-partition-of-commons",
       "assignment": "independently-testable-act",
       "status": "planned-dormant",
       "referenceId": "ref-corellian-trilogy-assault-at-selonia",
       "era": "passage-years",
-      "setting": "Five-world reciprocal ports",
+      "setting": "A flooded quay where an old port carved what it later denied",
       "principalCharacters": [
         "alin-reva"
       ],
@@ -16092,36 +16696,36 @@
         "Mutual Passage Committee",
         "local councils"
       ],
-      "premise": "A closed network accepts an apology instead of a permit in earlier surviving records, though nobody agrees why.",
-      "gameplayIdentity": "deepen regional agency through local perspective",
+      "premise": "A fisherwoman says her grandmother got through a shut gate by saying sorry to a stranger. The words are under the harbour.",
+      "gameplayIdentity": "Dive for a buried clause",
       "missionStructure": [
-        "Locate named signatories",
-        "consult local route journals",
-        "apply for a conditional test"
+        "Ferry the fisherwoman out over the drowned quay",
+        "Dive and scrape three generations of paint off a carved line",
+        "Surface under Serrat's guns and bargain for the rubbing",
+        "Speak the words at a small gate and hear it grind"
       ],
-      "companionInteraction": "Daro refuses to back a plan that makes remote review compulsory.",
+      "companionInteraction": "Alin wants the rubbing shown to all ports at once. Daro wants to test it quietly. If you test it, the gate answers and Serrat is watching.",
       "decision": {
         "id": "route-by-reciprocity-outcome",
         "defaultForOtherCampaigns": "unplayed",
         "options": [
           {
-            "id": "offer-direct-permission",
-            "label": "Offer direct permission",
-            "consequence": "A new local route unlocks"
+            "id": "publish-stone",
+            "label": "Broadcast the line",
+            "consequence": "Every port knows what is required and begins arguing who owes."
           },
           {
-            "id": "recognize-flex-fares",
-            "label": "Recognize flex fares",
-            "consequence": "Passenger costs adjust by port agreement"
+            "id": "hold-stone",
+            "label": "Keep it until the lock",
+            "consequence": "You arrive with the only key and nobody rehearsed."
           }
         ]
       },
       "requiredExpansionDependencies": [],
       "optionalExpansionDependencies": [],
       "existingContentReuse": [
-        "Chandra civic interactions",
-        "public authority and reputation",
-        "commerce and travel"
+        "Push, Pull, Leap and counterweight rooms: js/powers.js, js/veyra-campaign.js, js/missions.js",
+        "Gathering and comparing evidence: js/quests.js, js/habes-story.js"
       ],
       "externalResourceCandidates": [
         "inkjs",
@@ -16131,23 +16735,54 @@
       "independentReleaseRequirements": [
         "Complete the campaign from a new eligible save and with unrelated packs disabled.",
         "Verify both outcomes and unplayed defaults on reload; keep ordinary base entry and rollback recovery.",
-        "Verify the native input, accessibility, resource and lifecycle budgets for deepen regional agency through local perspective.",
+        "Verify the native input, accessibility, resource and lifecycle budgets for every mechanic this entry names.",
         "Approve original cast, local authority, disclosure and geography before public activation."
       ],
       "optionalPriorCampaignState": {
         "campaignId": "the-partition-of-commons",
         "unplayedDefault": "local brief; no prior witness authority"
+      },
+      "formerTitle": "Route By Reciprocity",
+      "design": {
+        "mechanics": [
+          "traversal-puzzles",
+          "investigation"
+        ]
+      },
+      "saga": "lamp-line",
+      "creativeReview": {
+        "classification": "enhance",
+        "change": "Archive search became a dive and a first test of the lock.",
+        "before": [
+          30,
+          24,
+          30,
+          16,
+          16,
+          8,
+          28,
+          34,
+          28,
+          18,
+          38,
+          58,
+          null
+        ],
+        "weaknesses": [
+          "administrative",
+          "weak-opposition"
+        ]
       }
     },
     {
       "id": "the-stamp-that-ends",
-      "title": "The Stamp that Ends",
+      "title": "Too Far to Answer",
       "expansionId": "second-republic-the-partition-of-commons",
       "assignment": "independently-testable-act",
       "status": "planned-dormant",
       "referenceId": "ref-corellian-trilogy-showdown-at-centerpoint",
       "era": "passage-years",
-      "setting": "Five-world reciprocal ports",
+      "setting": "The farthest port's signal tower",
       "principalCharacters": [
         "alin-reva"
       ],
@@ -16158,36 +16793,35 @@
         "Mutual Passage Committee",
         "local councils"
       ],
-      "premise": "A treaty office wants a final filing date long before a distant partner's receipts can physically arrive.",
-      "gameplayIdentity": "negotiation of distinct factions in an enclosed finale",
+      "premise": "The fifth port is weeks away by message and will miss the gathering unless someone goes. It becomes the finale's last errand.",
+      "gameplayIdentity": "Last-port courier run",
       "missionStructure": [
-        "Calculate passenger delivery time",
-        "convene signatory stewards",
-        "offer a delayed hearing"
+        "Run a courier skiff to the fifth port",
+        "Persuade its council on the dock",
+        "Lead its delegate back through a closing gate"
       ],
-      "companionInteraction": "Daro refuses to back a plan that makes remote review compulsory.",
+      "companionInteraction": "Daro would leave them out; Alin will not count four as five.",
       "decision": {
         "id": "the-stamp-that-ends-outcome",
         "defaultForOtherCampaigns": "unplayed",
         "options": [
           {
-            "id": "publish-an-arrival-window",
-            "label": "Publish an arrival window",
-            "consequence": "Late participants gain a verified deadline"
+            "id": "fetch",
+            "label": "Go for them",
+            "consequence": "The lock opens with all five."
           },
           {
-            "id": "issue-paired-record-copies",
-            "label": "Issue paired record copies",
-            "consequence": "Each end can preserve a signed copy"
+            "id": "proxy",
+            "label": "Speak for them",
+            "consequence": "The fifth gate stays stiff."
           }
         ]
       },
       "requiredExpansionDependencies": [],
       "optionalExpansionDependencies": [],
       "existingContentReuse": [
-        "Chandra civic interactions",
-        "public authority and reputation",
-        "commerce and travel"
+        "Flight, skips and approach: js/space.js, js/galactic-travel.js",
+        "A clock and a way out: js/missions.js"
       ],
       "externalResourceCandidates": [
         "inkjs",
@@ -16197,12 +16831,45 @@
       "independentReleaseRequirements": [
         "Complete the campaign from a new eligible save and with unrelated packs disabled.",
         "Verify both outcomes and unplayed defaults on reload; keep ordinary base entry and rollback recovery.",
-        "Verify the native input, accessibility, resource and lifecycle budgets for negotiation of distinct factions in an enclosed finale.",
+        "Verify the native input, accessibility, resource and lifecycle budgets for every mechanic this entry names.",
         "Approve original cast, local authority, disclosure and geography before public activation."
       ],
       "optionalPriorCampaignState": {
         "campaignId": "the-partition-of-commons",
         "unplayedDefault": "local brief; no prior witness authority"
+      },
+      "formerTitle": "The Stamp that Ends",
+      "design": {
+        "mechanics": [
+          "starflight",
+          "timed-escape"
+        ]
+      },
+      "saga": "lamp-line",
+      "creativeReview": {
+        "classification": "consolidate",
+        "consolidatedInto": "the-partition-of-commons",
+        "change": "A filing deadline became a run against a closing gate.",
+        "before": [
+          22,
+          18,
+          10,
+          14,
+          12,
+          6,
+          16,
+          34,
+          28,
+          14,
+          30,
+          54,
+          null
+        ],
+        "weaknesses": [
+          "administrative",
+          "weak-opposition",
+          "generic-dialogue"
+        ]
       }
     },
     {
@@ -27365,42 +28032,42 @@
     {
       "id": "rivel-vennor",
       "name": "Rivel Vennor",
-      "role": "public ferry chair",
+      "role": "flotilla master with a hidden chart",
       "chronologyEra": "passage-years",
       "status": "provisional"
     },
     {
       "id": "nyra-kent",
       "name": "Nyra Kent",
-      "role": "ship pooling officer",
+      "role": "Yevane-born pilot",
       "chronologyEra": "passage-years",
       "status": "provisional"
     },
     {
       "id": "alin-reva",
       "name": "Alin Reva",
-      "role": "mediator of local permits",
+      "role": "mediator",
       "chronologyEra": "passage-years",
       "status": "provisional"
     },
     {
       "id": "daro-nenn",
       "name": "Daro Nenn",
-      "role": "independent pilot",
+      "role": "pilot with a secret",
       "chronologyEra": "passage-years",
       "status": "provisional"
     },
     {
       "id": "meira-sholt",
       "name": "Meira Sholt",
-      "role": "hospitality accountant",
+      "role": "guest and negotiator",
       "chronologyEra": "passage-years",
       "status": "provisional"
     },
     {
       "id": "evin-dar",
       "name": "Evin Dar",
-      "role": "free tenant advocate",
+      "role": "rescuer not wanted",
       "chronologyEra": "passage-years",
       "status": "provisional"
     },
@@ -27533,14 +28200,14 @@
     {
       "id": "iria-mav",
       "name": "Iria Mav",
-      "role": "agent sent to discredit her",
+      "role": "agent sent to talk her down",
       "chronologyEra": "counting",
       "status": "provisional"
     },
     {
       "id": "conel-or",
       "name": "Conel Or",
-      "role": "interpreter and first friend",
+      "role": "master mender and oldest friend",
       "chronologyEra": "counting",
       "status": "provisional"
     },
@@ -27575,14 +28242,14 @@
     {
       "id": "asra-velk",
       "name": "Asra Velk",
-      "role": "border captain",
+      "role": "border captain in two houses' thread",
       "chronologyEra": "allocation",
       "status": "provisional"
     },
     {
       "id": "kera-lonn",
       "name": "Kera Lonn",
-      "role": "unmade pilot-mark clerk",
+      "role": "unpicked pilot-mark reader",
       "chronologyEra": "allocation",
       "status": "provisional"
     },
@@ -27596,7 +28263,7 @@
     {
       "id": "pol-aron",
       "name": "Pol Aron",
-      "role": "cook who does not want to",
+      "role": "cook who likes him",
       "chronologyEra": "allocation",
       "status": "provisional"
     },
@@ -27995,28 +28662,28 @@
     {
       "id": "rinn-cale",
       "name": "Rinn Cale",
-      "role": "neutral count clerk",
+      "role": "neutral who helps",
       "chronologyEra": "allocation",
       "status": "provisional"
     },
     {
       "id": "tessum-pell",
       "name": "Tessum Pell",
-      "role": "low-deck marshal",
+      "role": "marshal of the drains",
       "chronologyEra": "allocation",
       "status": "provisional"
     },
     {
       "id": "evia-rend",
       "name": "Evia Rend",
-      "role": "procurement apprentice",
+      "role": "follower of the invoice",
       "chronologyEra": "allocation",
       "status": "provisional"
     },
     {
       "id": "camir-sol",
       "name": "Camir Sol",
-      "role": "wetland service assessor",
+      "role": "painter of wounds",
       "chronologyEra": "allocation",
       "status": "provisional"
     },

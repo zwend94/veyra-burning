@@ -8,6 +8,8 @@ Each row records an executable mission, local stage, or checkpoint. Identifiers 
 
 Keep original content registered in the base game. For proposed expansion reuse, use separate registered campaign/node IDs and a scoped adapter for eligible prior outcomes. Default to missing optional knowledge when a player has not completed a local arc. Preserve source route and reward keys, witness consent and Hush revelation gates on older saves and rollback. Reuse shared native APIs and test isolated fixtures before promotion.
 
+The treatment column follows the [creative direction](GALACTIC_CREATIVE_DIRECTION.md). *Preserve*: leave the shipped mission alone. *Enhance*: dialogue, staging or sound only. *Recontextualize*: a new way in, same evidence and result. *Expand*: one optional addition. *Side quest*: shorter and warmer. No treatment changes an ID, checkpoint, reward, choice or save field, and none is authorised for implementation.
+
 ## The Uncounted Run
 
 Proposed conversion campaign `the-uncounted-run-v2` in `base-game`. The memory is one chronological unit. Format-2 checkpoint recovery, fallback to Halden and borrowed-kit disposal precede any new scene activation.
