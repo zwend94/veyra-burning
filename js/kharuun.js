@@ -22,6 +22,8 @@ import { ROVER_HOME } from './khrover.js';
 import {createTierGroundDealer,tierGroundMap} from './vehicle-tier-ground.js';
 let tierGroundDealer=null;
 import { registerPlanet } from './universe.js';
+import { acquireRegional } from './asset-library.js';
+import { KHARUUN_VARIANTS } from './regional-asset-variants.js';
 import { placeAssets } from './asset-places.js';
 import { KHARUUN_PLACES } from './khdressing.js';
 import { kharuunGround } from './mapdata.js';
@@ -143,7 +145,7 @@ export function ensureBuilt() {
     for (const b of boxes) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b);
   });
   removeFloor = setFloor('kharuun', height);
-  models = placeAssets({ parent: roots.kharuun, zone: 'kharuun', rows: KHARUUN_PLACES, ground: height });
+  models = placeAssets({ parent: roots.kharuun, zone: 'kharuun', rows: KHARUUN_PLACES, ground: height, acquire:acquireRegional(KHARUUN_VARIANTS) });
   greenCampaign=createGreenCampaign();
   act2 = createAct2(); act3 = createAct3(); act45=createAct45(); story = createStory({ hadda: () => {const prev=act3?.hadda() || act2?.hadda(), next=act45?.hadda();return next?{text:next.text,opts:[...next.opts,...(prev?.opts||[])]}:prev;} });
   for(const id of ['irongrave','glass','redscar']){const town=G.places.find(q=>q.zone==='kharuun'&&q.id===id);if(!town)continue;const r=FRONTIER.find(q=>q.id===id),nodes=[];for(let x=id==='redscar'?18:id==='glass'?12:-24;x<=(id==='redscar'?42:id==='glass'?42:12);x+=6)for(let z=id==='redscar'?-37:22;z<=(id==='redscar'?-13:46);z+=6){const a=r.x+x,b=r.z+z,y=height(a,b);if(!boxes.some(q=>a>=q.x0-.9&&a<=q.x1+.9&&b>=q.z0-.9&&b<=q.z1+.9&&q.y0<y+1.4&&q.y1>y+.1))nodes.push([a,y,b]);}town.nodes=nodes;town.links=linkNodes(nodes,boxes,13);town.folk=3;populate(town);}

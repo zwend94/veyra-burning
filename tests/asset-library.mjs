@@ -334,8 +334,8 @@ const meshes = scene => {
 for(const definition of definitions){
   const row=list.find(item=>item.id===definition.assetId);
   assert.equal(row?.format,'glb',definition.id);
-  const acquire=acquireRegional({[row.id]:definition.id},lib.get);
-  const [base,first,second]=await Promise.all([lib.get(row.id),acquire(row.id),acquire(row.id)]);
+  const acquire=acquireRegional({[row.id]:definition.id},lib.get,{listing:lib.listing});
+  const [base,first,second]=await Promise.all([lib.get(definition.geometryByQuality.medium ?? row.id),acquire(row.id),acquire(row.id)]);
   const original=meshes(base.scene),a=meshes(first.scene),b=meshes(second.scene);
   assert.equal(first.draws,base.draws);
   assert.equal(first.triangles,base.triangles);
@@ -367,3 +367,15 @@ for(const definition of definitions){
 }
 assert.deepEqual(lib.usage(),{bytes:0,triangles:0,loading:0,queued:0});
 console.log('ok   regional variants: '+definitions.length+' validated sources, deterministic finishes, shared geometry and isolated disposal');
+
+const {CHANDRA_CIVIC_VARIANTS}=await import('../js/regional-asset-variants.js');
+const low=await acquireRegional(CHANDRA_CIVIC_VARIANTS,lib.get,{listing:lib.listing,quality:'low'})('command-console');
+const high=await acquireRegional(CHANDRA_CIVIC_VARIANTS,lib.get,{listing:lib.listing,quality:'high'})('command-console');
+assert.equal(low.sourceId,'station-twin');
+assert.equal(high.sourceId,'command-console');
+assert.ok(low.triangles<high.triangles&&low.draws<=high.draws);
+await assert.rejects(acquireRegional(CHANDRA_CIVIC_VARIANTS,lib.get,{quality:'low',listing:async()=>[
+  ...list.filter(r=>r.id!=='station-twin'),{...list.find(r=>r.id==='station-twin'),boundsM:[]}
+]})('command-console'),/Incompatible geometry/);
+low.release();high.release();
+assert.deepEqual(lib.usage(),{bytes:0,triangles:0,loading:0,queued:0});

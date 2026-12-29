@@ -46,15 +46,17 @@ const finishes = {
 
 function regional(planet, finishesByAsset) {
   if (!PLANET_VISUAL_PROFILES[planet]) throw new Error('Unknown visual profile: ' + planet);
-  return Object.freeze(Object.fromEntries(Object.entries(finishesByAsset).map(([assetId,finish]) => {
+  return Object.freeze(Object.fromEntries(Object.entries(finishesByAsset).map(([assetId,recipe]) => {
+    const {finish,geometryByQuality} = typeof recipe === 'string' ? {finish:recipe} : recipe;
     const id = planet + '/' + finish + '/' + assetId;
-    registerAssetVariant({id, assetId, planet, materials: finishes[finish], finish});
+    registerAssetVariant({id, assetId, planet, materials: finishes[finish], finish, geometryByQuality});
     return [assetId, id];
   })));
 }
 
 export const CHANDRA_CIVIC_VARIANTS = regional('chandra', {
-  'zenith-dining-booth':'civicCeramic', 'command-console':'researchCeramic',
+  'zenith-dining-booth':'civicCeramic',
+  'command-console':{finish:'researchCeramic',geometryByQuality:{low:'station-twin',medium:'station-twin'}},
   'zenith-retail-counter':'civicCeramic',
 });
 export const ELYNDRA_VARIANTS = regional('elyndra', {
@@ -67,7 +69,11 @@ export const HABES_VARIANTS = regional('habes', {
   'zenith-retail-counter':'courtBrass', 'zenith-berth-suite':'courtBrass',
   'zenith-dining-booth':'courtBrass',
 });
-export const KHARUUN_VARIANTS = regional('kharuun', {'pump-skid':'desertService'});
+export const KHARUUN_VARIANTS = regional('kharuun', {
+  'pump-skid':'desertService', 'cargo-crate':'desertService',
+  'kharuun-condenser':'desertService', 'kharuun-cistern':'desertService',
+  'kharuun-windpump':'desertService',
+});
 export const VEYRA_VARIANTS = regional('veyra', {
   'metro-transit-platform':'rainService',
   'station-hub':'orbitalAlloy', 'station-ring':'orbitalAlloy',

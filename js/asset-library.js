@@ -240,9 +240,13 @@ export const assetManifest=()=>library.listing();
 
 // Variants use the same bounded, reference-counted model leases as native assets.
 export { registerAssetVariant, assetVariant, assetVariants } from './asset-variants.js';
-export const acquireVariant = id => acquireAssetVariant(id, acquireAsset);
+export const acquireVariant = (id, options) => acquireAssetVariant(id, acquireAsset, {...options, listing:assetManifest});
 
 // Placement systems can keep their existing source IDs, transforms and caps.
-export function acquireRegional(variants, acquire = acquireAsset) {
-  return id => Object.hasOwn(variants, id) ? acquireAssetVariant(variants[id], acquire) : acquire(id);
+export function acquireRegional(variants, acquire = acquireAsset, options) {
+  return id => {
+    if (!Object.hasOwn(variants, id)) return acquire(id);
+    const quality = typeof options?.quality === 'function' ? options.quality() : options?.quality;
+    return acquireAssetVariant(variants[id], acquire, {listing:assetManifest,...options,quality});
+  };
 }
