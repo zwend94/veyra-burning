@@ -46,7 +46,7 @@ LIST.push(['glassway-walk-touch','glassway-walk.cjs','touch']);
 for (const id of ['habes-landmarks','chandra-hearing']) {
   LIST.push([id+'-desktop',id+'.cjs'], [id+'-touch',id+'.cjs','touch']);
 }
-LIST.push(['node-habes','habes.mjs'],['node-habes-court','habes-court.mjs'],['habes-browser','habes-browser.cjs','','300'],['habes-browser-touch','habes-browser.cjs','touch','300']);
+LIST.push(['node-corrowmere','corrowmere.mjs'],['corrowmere-browser','corrowmere-browser.cjs','','300'],['corrowmere-browser-touch','corrowmere-browser.cjs','touch','300'],['node-habes','habes.mjs'],['node-habes-court','habes-court.mjs'],['habes-browser','habes-browser.cjs','','300'],['habes-browser-touch','habes-browser.cjs','touch','300']);
 LIST.push(['node-elyndra','elyndra.mjs'],['elyndra-desktop','elyndra.cjs'],['elyndra-phone','elyndra.cjs','phone']);
 LIST.push(['habes-first-petition-desktop','habes-first-petition.cjs','desktop','300'],['habes-first-petition-phone','habes-first-petition.cjs','phone','300'],['elyndra-second-tally-desktop','elyndra-second-tally.cjs','desktop','300'],['elyndra-second-tally-phone','elyndra-second-tally.cjs','phone','300']);
 LIST.push(['node-chandra-seven','chandra-seven.mjs'],['chandra-seven-browser','chandra-seven-browser.cjs','','300'],['chandra-seven-browser-touch','chandra-seven-browser.cjs','touch','300']);
@@ -77,7 +77,7 @@ LIST.push(['node-shop-accessibility','shop-accessibility.mjs'],...['desktop','ph
 LIST.push(['node-shop-portal','shop-portal.mjs'],...['desktop','phone'].map(n=>['shop-portal-'+n,'shop-portal-browser.cjs',n,'300']));
 const softwareRelease=args.includes('--software-release');
 const softwareBrowserOnly=args.includes('--software-browser-only');
-const SLOW = /chandra-seven-browser|convergence-play|halden-sanctuary|local-work-dialogue|kharuun-copper-interior|habes-landmarks|chandra-hearing|glassway-walk|onboarding|opening-choice|kindling|journey|aloft|opentouch|quests|campaign|hush|arena\.cjs|deeplevels\.cjs|interiors\.cjs|deeps\.cjs|saves\.cjs|encounters\.cjs|bounty\.cjs|story\.cjs|kharuun2?\.cjs|surface\.cjs|prologue\.cjs|metro\.cjs|live-functional\.cjs|budget\.cjs|zenith-commercial\.cjs|zenith-express\.cjs|zenith-pavilions\.cjs|zenith-visual\.cjs|footings\.cjs|capital-fleet\.cjs|capital-corvettes\.cjs|capital-locker\.cjs|open-muster(?:-input)?\.cjs|vehicle-tiers-browser\.cjs|public-exhibition-browser\.cjs/;
+const SLOW = /corrowmere-browser|chandra-seven-browser|convergence-play|halden-sanctuary|local-work-dialogue|kharuun-copper-interior|habes-landmarks|chandra-hearing|glassway-walk|onboarding|opening-choice|kindling|journey|aloft|opentouch|quests|campaign|hush|arena\.cjs|deeplevels\.cjs|interiors\.cjs|deeps\.cjs|saves\.cjs|encounters\.cjs|bounty\.cjs|story\.cjs|kharuun2?\.cjs|surface\.cjs|prologue\.cjs|metro\.cjs|live-functional\.cjs|budget\.cjs|zenith-commercial\.cjs|zenith-express\.cjs|zenith-pavilions\.cjs|zenith-visual\.cjs|footings\.cjs|capital-fleet\.cjs|capital-corvettes\.cjs|capital-locker\.cjs|open-muster(?:-input)?\.cjs|vehicle-tiers-browser\.cjs|public-exhibition-browser\.cjs/;
 const limit = a => (+process.env.VB_TIMEOUT || 170) * (a.some(x => SLOW.test(x)) ? 3 : 1) * 1000;
 const worst = rs => rs.find(r => r.kind !== 'pass') || rs[0];
 
@@ -127,7 +127,7 @@ const jobs = selected.map(([name, file, ...a]) => {
   let code = 1, summary, error, artifacts = null;
   try {
     const needsBrowser = selected.some(([name]) => name !== 'syntax' && !name.startsWith('node-'));
-    const needsAssets = selected.some(([name]) => name === 'node-veyra-orbital-expansion' || name === 'node-connected-worlds' || name === 'node-metro' || name === 'node-halden-sanctuary' || name === 'node-asset-index' || name === 'node-public-exhibitions' || name === 'node-cinder-crew' || name === 'node-fleet-detail' || name === 'node-asset-cache' || name === 'node-asset-library' || name === 'node-asset-places' || name === 'node-prologue' || name === 'node-chandra' || name === 'node-chandra-seven' || name === 'node-chandra-orbit-immersion' || name === 'node-elyndra' || name === 'node-habes' || name === 'node-zenith');
+    const needsAssets = selected.some(([name]) => name === 'node-veyra-orbital-expansion' || name === 'node-connected-worlds' || name === 'node-metro' || name === 'node-halden-sanctuary' || name === 'node-asset-index' || name === 'node-public-exhibitions' || name === 'node-cinder-crew' || name === 'node-fleet-detail' || name === 'node-asset-cache' || name === 'node-asset-library' || name === 'node-asset-places' || name === 'node-prologue' || name === 'node-chandra' || name === 'node-chandra-seven' || name === 'node-chandra-orbit-immersion' || name === 'node-elyndra' || name === 'node-habes' || name === 'node-corrowmere' || name === 'node-zenith');
     const files = needsBrowser ? ['index.html', 'telemetry-config.json', 'asset-showroom.html', 'css', 'js', 'assets', 'tests'] : needsAssets ? ['js', 'assets', 'tests'] : ['js', 'tests'];
     if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');
     if (selected.some(([name]) => name.startsWith('node-galactic-'))) for (const d of ['docs/data', 'tools/galactic-resource-check.mjs', 'assets']) if (!files.includes(d)) files.push(d);

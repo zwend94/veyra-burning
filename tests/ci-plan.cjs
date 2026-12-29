@@ -102,7 +102,7 @@ for(const diff of [storyDiff+'\n-// removed',storyDiff.replace('300','30'),story
 const storyFiles=['tests/suite.cjs','tools/ci-plan.cjs','js/elyndra-archipelago-activity.js','js/elyndra-data.js','js/elyndra-second-tally.js','js/habes-court.js','js/habes-petition.js','tests/elyndra-second-tally.cjs','tests/habes-first-petition.cjs','tests/elyndra.mjs','tests/habes-court.mjs'];
 const storyPlan=plan(storyFiles,false,{registryOnly:registrationOnly(storyDiff)});
 assert.equal(storyPlan.risk,'targeted');
-for(const job of ['elyndra-second-tally-','habes-first-petition-','elyndra-desktop','elyndra-phone','habes-browser','planet-travel','budget-desktop','budget-phone','fleet-detail-desktop','fleet-detail-phone']) assert.ok(storyPlan.browser.includes(job),job);
+for(const job of ['elyndra-second-tally-','habes-first-petition-','elyndra-desktop','elyndra-phone','habes-browser','corrowmere-browser','planet-travel','budget-desktop','budget-phone','fleet-detail-desktop','fleet-detail-phone']) assert.ok(storyPlan.browser.includes(job),job);
 assert.ok(storyPlan.deterministic.includes('node-saves'));
 assert.equal(plan([...storyFiles,'js/main.js'],false,{registryOnly:true}).risk,'broad');
 
