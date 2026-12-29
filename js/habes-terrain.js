@@ -25,12 +25,31 @@ export function buildHabesGround(extra=[]){
  put(0,0,0);
  for(let j=0;j<n;j++)for(let k=0;k<segs;k++){const a=k/segs*Math.PI*2,r=rings[j]||.01;put(1+j*segs+k,Math.cos(a)*r,Math.sin(a)*r);}
  for(let k=0;k<segs;k++)idx.push(0,1+(k+1)%segs,1+k);
- // The harbour is cut out of the ground mesh and paved around (habes-regions
- // lays the quay apron), so no coarse triangle slopes across its walls.
- const inB=i=>{const x=pos[i*3],z=pos[i*3+2];return x>BASIN.x0-1&&x<BASIN.x1+1&&z>BASIN.z0-1&&z<BASIN.z1+1;};
- const tri=(a,b,d)=>{if(!(inB(a)||inB(b)||inB(d)))idx.push(a,b,d);};
+ // The native quay apron owns the entire paved ring and basin rectangle.
+ // Precisely trim ground triangles there instead of laying two near-coplanar
+ // surfaces over each other. Clip boundary-crossing triangles, interpolating
+ // colour and sampling the canonical floor at new seam vertices, so no coarse holes open outside the apron.
+ const apron={x0:BASIN.x0-30,x1:BASIN.x1+30,z0:BASIN.z0-30,z1:BASIN.z1+30};
+ const vertices=Array.from(pos),colours=Array.from(col),planes=[[0,apron.x0,1],[0,apron.x1,-1],[2,apron.z0,1],[2,apron.z1,-1]];
+ const fan=poly=>{for(let i=1;i+1<poly.length;i++){
+  const [a,b,c]=[poly[0],poly[i],poly[i+1]],x=i=>vertices[i*3],z=i=>vertices[i*3+2];
+  if(Math.abs((x(b)-x(a))*(z(c)-z(a))-(z(b)-z(a))*(x(c)-x(a)))>1e-8)idx.push(a,b,c);
+ }};
+ const crossing=(a,b,t,axis,bound)=>{const k=vertices.length/3,lerp=n=>vertices[a*3+n]+(vertices[b*3+n]-vertices[a*3+n])*t;
+  const x=axis===0?bound:lerp(0),z=axis===2?bound:lerp(2);vertices.push(x,height(x,z),z);
+  for(let n=0;n<3;n++)colours.push(colours[a*3+n]+(colours[b*3+n]-colours[a*3+n])*t);return k;
+ };
+ const split=(poly,axis,bound,sign)=>{const inside=[],outside=[];for(let i=0;i<poly.length;i++){
+  const a=poly[i],b=poly[(i+1)%poly.length],da=(vertices[a*3+axis]-bound)*sign,db=(vertices[b*3+axis]-bound)*sign;
+  (da>=0?inside:outside).push(a);
+  if((da>=0)!==(db>=0)){const k=da===0?a:db===0?b:crossing(a,b,da/(da-db),axis,bound);inside.push(k);outside.push(k);}
+ }return [inside,outside];};
+ const tri=(a,b,d)=>{const corners=[a,b,d],xs=corners.map(i=>vertices[i*3]),zs=corners.map(i=>vertices[i*3+2]);
+  if(Math.max(...xs)<=apron.x0||Math.min(...xs)>=apron.x1||Math.max(...zs)<=apron.z0||Math.min(...zs)>=apron.z1){idx.push(a,b,d);return;}
+  let poly=corners;for(const [axis,bound,sign] of planes){if(poly.length<3)break;const [inside,outside]=split(poly,axis,bound,sign);fan(outside);poly=inside;}
+ };
  for(let j=0;j<n-1;j++)for(let k=0;k<segs;k++){const a=1+j*segs+k,b=1+j*segs+(k+1)%segs,d=a+segs,e=b+segs;tri(a,b,d);tri(b,e,d);}
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colours,3));
  geo.setIndex(idx);geo.computeVertexNormals();
  const mat=habesTerrain(),ground=new THREE.Mesh(geo,mat);ground.receiveShadow=true;ground.name='Habes ground';
  // Sea to the horizon, and the two hollows' water at their own levels.
