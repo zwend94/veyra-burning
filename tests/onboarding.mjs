@@ -146,4 +146,36 @@ const flags = JSON.parse(JSON.stringify(G.flags)); reset(); G.flags = flags; G.c
 console.log('      credits after reload', G.credits);
 ok(!seen.some(p => /Court inspector/.test(p.text)) && G.credits === 400, 'a reload after answering does not ask again or pay the 150 twice');
 
+// PT008: actual original Broken Compass story callbacks, including optional
+// questions, deferral and checkpoint recovery. The pre-existing native fixture
+// provides no live combatants; this tests narrative/progression, not combat.
+reset(1); missions.start(0);
+missions.talkTo('brannik'); seen=talkThrough();
+ok(seen.some(p=>/back booth/i.test(p.text)) && seen.some(p=>/landing permit/i.test(p.text)), 'Brannik establishes where to meet and what is at stake');
+missions.update(.1); missions.talkTo('tamsin');
+const select = re => { const p=pending; pending=null; const option=p?.opts.find(r=>re.test(r.t)); ok(!!option,`Tamsin offers ${re}`); option?.f(); };
+select(/Tell me more/); select(/actually be doing/); select(/decide for myself/);
+ok(/Commander Varro/.test(pending?.text||''), 'asking about the work returns to the invitation');
+select(/Why should I trust/); select(/disagree with you/); select(/remember that/);
+ok(/Commander Varro/.test(pending?.text||''), 'skeptical question returns to the invitation without forcing agreement');
+select(/Not yet/); missions.update(.1);
+ok(/Tamsin/.test(missions.objective()?.text||'') && G.story===1 && !G.joined && G.credits===0, 'deferral keeps the invitation open without advancing or paying');
+const deferred=upgrade(JSON.parse(JSON.stringify({v:2,story:G.story,step:missions.step(),flags:G.flags,credits:G.credits})),VEH);
+G.flags=deferred.flags; missions.start(deferred.step); missions.talkTo('brannik'); talkThrough(); missions.update(.1);
+missions.talkTo('tamsin'); select(/^I am in/); missions.update(.1);
+ok(missions.step()===2 && !G.joined && G.credits===0, 'acceptance advances to the same existing checkpoint without premature recruitment or reward');
+const accepted=upgrade(JSON.parse(JSON.stringify({v:2,story:G.story,step:missions.step(),flags:G.flags,credits:G.credits})),VEH);
+G.flags=accepted.flags; missions.start(accepted.step);
+const originalPos=api.playerPos; api.playerPos=()=>posFor('cantinaOut');
+missions.update(.1); missions.update(.1);
+api.playerPos=originalPos;
+ok(/Return to Tamsin/.test(missions.objective()?.text||''), 'existing native encounter checkpoint returns to Tamsin');
+missions.talkTo('tamsin'); seen=talkThrough();
+ok(seen.some(p=>/Dock at the carrier Long Patience.*Commander Varro/.test(p.text)), 'route names the ship, orbit, docking and commander in a single instruction');
+missions.update(.1);
+ok(G.story===2 && G.joined && G.credits===300, 'Broken Compass completes with the unchanged 300 credits and recruitment');
+const done=upgrade(JSON.parse(JSON.stringify({v:2,story:G.story,step:missions.step(),flags:G.flags,credits:G.credits,joined:G.joined})),VEH);
+G.flags=done.flags; missions.start(done.step); missions.update(.1);
+ok(G.story===2 && G.credits===300 && /orbit/i.test(missions.objective()?.text||''), 'Continue starts the original next chapter without duplicate payout');
+
 console.log(fails ? `${fails} FAILED` : 'all passed'); process.exit(fails ? 1 : 0);

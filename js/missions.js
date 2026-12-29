@@ -257,17 +257,17 @@ const STORY = [
         ['Marsh', 'They said it grew without a permit. Here is your pay, and a pear. Eat the pear.', 'Best contract I ever signed.', 'marsh']], () => inspector(() => { s.done = true; })) }),
   ], done: () => opened() },
   { title: 'The Broken Compass', reward: 300, steps: () => [
-    talk('brannik', 'Brannik at the Broken Compass says someone is asking for you', [
-      ['Brannik', 'Someone is asking for you. Back booth. Ordered water. Paid for it.', 'Paid? Suspicious.'],
-      ['Brannik', 'My thought exactly. Do not break anything I like.', 'Name three things you like.']]),
-    step('Hear Tamsin out in the back booth', { talk: 'tamsin', marker: () => npcMark('tamsin'), onTalk: s => pitch(s) }),
-    kill('Troopers at the door: hold your ground', { cp: true, hot: true, zone: 'city', range: 160, label: 'Dominion squad',
+    talk('brannik', 'Find Brannik at Halden’s Broken Compass cantina', [
+      ['Brannik', 'Tamsin asked for the pilot who took those seedlings up to the Canopy. She’s waiting in the back booth. Ordered water, paid in advance.', 'What does she want with me?'],
+      ['Brannik', 'Ask her. A landing permit costs more than some families eat in a week; she knows that better than most. If you decide to hear her out, keep it at the table.', 'I’ll listen first.']]),
+    step('Speak to Tamsin in the back booth about the Kindling’s offer', { talk: 'tamsin', marker: () => npcMark('tamsin'), onTalk: s => pitch(s) }),
+    kill('Defend yourself at the cantina entrance when the Dominion patrol interrupts', { cp: true, hot: true, zone: 'city', range: 160, label: 'Dominion squad',
       at: () => spot('cantinaOut', npcAt('brannik')),
       spawn: b => { G.api.radio('Dominion', 'Patrol six. Unlicensed conversation reported. Nobody leaves.'); return b.troops('trooper', 'dominion', around(spot('cantinaOut', npcAt('brannik')), 6, 5)); } }),
-    talk('tamsin', 'Get the route from Tamsin', [
-      ['Tamsin', 'Six of them, and you are still hungry. I can work with that.', 'I fight better fed.', 'cantina'],
-      ['Tamsin', 'Then survive. Orbit, then the carrier Long Patience. Ask for Varro. Tell her the water was good.', 'Was it?'],
-      ['Tamsin', 'No. That is how she knows it is from me.', 'On my way.']]),
+    talk('tamsin', 'Return to Tamsin at the booth for the Long Patience route', [
+      ['Tamsin', 'That is what a conversation costs here. Brannik will have to put his door back together; the people at the next table did not ask for any of this. Are you all right?', 'I wish it hadn’t come to that.', 'cantina'],
+      ['Tamsin', 'When you’re ready, return to your ship and climb into orbit. Dock at the carrier Long Patience and speak to Commander Varro on her flight deck. Her crews can keep the supply routes open, but she needs someone who knows these streets.', 'How will Varro know you sent me?'],
+      ['Tamsin', 'Tell her the water was good. She’ll know. Brannik has enough trouble without putting our names on a receipt.', 'I’ll find the Long Patience.']]),
   ], done: () => { G.joined = true; } },
   { title: 'Break Atmosphere', reward: 500, steps: () => [
     goTo('Take a ship up to orbit', () => ({ zone: 'city', pos: off(posOf('halden'), 0, 1600, 0), label: 'Orbit' }), () => G.zone === 'space'),
@@ -431,12 +431,15 @@ function opened() {
 
 function pitch(s) {
   const ask = () => converse([
-    ['Tamsin', 'The Kindling. Dock workers, growers, two retired customs clerks and a carrier. We want the sky back.', 'And the pay?'],
-    ['Tamsin', 'Irregular. The cause is excellent. The catering is not.', 'You lead with that?'],
-    ['Tamsin', 'Better you hear it from me.', 'Let me think.']], menu);
-  const menu = () => choose('Tamsin', 'Back booth', `${IBB_TAMSIN[G.flags.ibbForm] || ''}The Dominion taxes your landing, scans your cargo and shut down your favourite noodle stall. Fly for the Kindling.`, [
-    { t: 'I am in. They had me at the noodle stall.', f: later(() => { s.done = true; }) },
+    ['Tamsin', 'The Kindling began with dock workers and growers whose goods were impounded. We have pilots, a carrier and people who need a way off this world.', 'What would I actually be doing?'],
+    ['Tamsin', 'Start with a meeting aboard the Long Patience. Commander Varro will explain which flights need help. I can’t promise regular pay or a safe life, but you can walk away from an offer.', 'I want to decide for myself.']], menu);
+  const trust = () => converse([
+    ['Tamsin', 'Don’t take my word for it. You delivered food to the Canopy; you saw how the permit system works. Speak to the people who have been paying for it.', 'And if I disagree with you?'],
+    ['Tamsin', 'Then disagree. Being heard is part of what we’re asking for. If you ever find we’ve stopped listening to the people on the ground, tell us.', 'I’ll remember that.']], menu);
+  const menu = () => choose('Tamsin', 'Back booth', `${IBB_TAMSIN[G.flags.ibbForm] || ''}The Kindling has people stranded across Veyra while the Dominion decides who is allowed to fly. We need pilots who know the city and its people. Will you hear out Commander Varro?`, [
+    { t: 'I am in. I’ll speak to Varro.', f: later(() => { s.done = true; }) },
     { t: 'Tell me more.', f: later(ask) },
+    { t: 'Why should I trust the Kindling?', f: later(trust) },
     { t: 'Not yet.', f: later(() => toast('Tamsin will wait in the booth.')) },
   ]);
   menu();

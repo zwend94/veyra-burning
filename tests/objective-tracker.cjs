@@ -68,4 +68,28 @@ mobile.restore.onclick(); check(mobile, true); check(side, false);
 side.update(null); check(side, false, false);
 mobile.close.onclick(); check(mobile, false);
 assert.equal(timers.size, 0);
-console.log('ok    automatic previews, persistent explicit choices, instruction updates, touch exclusivity, absence/reappearance and input isolation (presentation only)');
+// Only a currently authored touch-flight lesson overrides the compact
+// automatic default. It is not a timer, and ending it restores default compactness.
+const lesson = { ...objective, hint: { keys: [['Up', 'Rise'], ['Speed slider', 'Go']], coach: 'thr jump' } };
+const tutorialOwner = owner(), tutorial = tracker(tutorialOwner, 'Mission'), extra = tracker(tutorialOwner, 'Side objective');
+tutorial.update(objective, true); extra.update(job); check(tutorial, false); check(extra, false);
+tutorial.update(lesson, true); check(tutorial, true); check(extra, false);
+assert.equal(tutorial.panel.attrs['data-flight-lesson'], 'true'); assert.equal(timers.size, 0);
+expire(); check(tutorial, true);
+tutorial.update({ ...lesson, sub: 'Lesson continues' }, true); check(tutorial, true); assert.equal(timers.size, 0);
+tutorial.update(lesson, false); check(tutorial, false); assert.equal(tutorial.panel.attrs['data-flight-lesson'], 'false');
+tutorial.update(lesson, true); check(tutorial, true);
+tutorial.close.onclick(); check(tutorial, false);
+tutorial.update({ ...lesson, text: 'Next authored coaching step' }, true); check(tutorial, false);
+tutorial.restore.onclick(); check(tutorial, true);
+tutorial.update(objective, false); check(tutorial, true); assert.equal(tutorial.panel.attrs['data-flight-lesson'], 'false');
+// Expanding the side card is itself an explicit choice, not overwritten by
+// another coached step appearing on the mission card.
+extra.restore.onclick(); check(tutorial, false); check(extra, true);
+tutorial.update(lesson, true); check(tutorial, false); check(extra, true);
+const noLesson = tracker(owner(), 'Mission');
+noLesson.update({ ...objective, hint: { keys: [] } }, true); check(noLesson, false);
+const noFlight = tracker(owner(), 'Mission');
+noFlight.update(lesson); check(noFlight, false);
+assert.equal(timers.size, 0);
+console.log('ok    automatic previews, persistent explicit choices, instruction updates, touch exclusivity, absence/reappearance, authored flight lesson and input isolation (presentation only)');

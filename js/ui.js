@@ -145,14 +145,14 @@ function objectiveTracker(parent, panel, label) {
   close.setAttribute('aria-label', 'Collapse ' + label.toLowerCase());
   // A player's explicit choice is sticky for this HUD's lifetime. Automatic
   // previews remain a desktop default, not a timer on an explicitly opened card.
-  let key = '', present = false, timer, preference = null;
+  let key = '', present = false, timer, preference = null, lesson = false;
   function choose(expanded) { preference = expanded; paint(expanded); }
   function paint(expanded) {
     clearTimeout(timer);
-    if (expanded && coarse.matches) parent.dispatchEvent(new CustomEvent('objective-expand', { detail: panel }));
+    if (expanded && (coarse.matches || lesson)) parent.dispatchEvent(new CustomEvent('objective-expand', { detail: panel }));
     show(panel, present && expanded); show(restore, present && !expanded);
     restore.setAttribute('aria-expanded', String(present && expanded));
-    if (present && expanded && preference === null) timer = setTimeout(() => paint(false), 6500);
+    if (present && expanded && preference === null && !lesson) timer = setTimeout(() => paint(false), 6500);
   }
   parent.addEventListener('objective-expand', e => {
     // On touch, choosing one expanded card replaces the other, not a second
@@ -164,11 +164,15 @@ function objectiveTracker(parent, panel, label) {
     for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'mousemove', 'touchstart', 'touchmove', 'touchend', 'click', 'keydown', 'keyup'])
       el.addEventListener(type, e => e.stopPropagation());
   }
-  return value => {
+  return (value, touchFlight = false) => {
     present = !!value;
-    // Distances and progress counters update every frame; only new instructions trigger an automatic preview.
-    const next = value ? JSON.stringify([value.title, value.text]) : '';
-    if (next !== key) { key = next; txt(summary, value?.text || value?.title || ''); paint(present && (preference ?? !coarse.matches)); }
+    // The authored first-flight lesson is the only coach text during this
+    // step. Show it until the step ends, unless the player chose to hide it.
+    const nextLesson = touchFlight && !!value?.hint?.keys?.length;
+    if (lesson !== nextLesson) { lesson = nextLesson; panel.setAttribute('data-flight-lesson', String(lesson)); }
+    // Distances and progress counters update every frame; only new instructions or an actual lesson transition trigger a preview.
+    const next = value ? JSON.stringify([value.title, value.text, lesson]) : '';
+    if (next !== key) { key = next; txt(summary, value?.text || value?.title || ''); paint(present && (preference ?? (lesson || !coarse.matches))); }
     else if (!present) paint(false);
   };
 }
@@ -327,7 +331,7 @@ function hud(s) {
   const o = H, fly = mode !== 'foot', W = innerWidth, Ht = innerHeight;
 
   const ob = s.objective, jb = s.job;
-  o.trackObjective(ob); if (ob) { txt(o.otitle, ob.title); txt(o.otext, ob.text); txt(o.osub, ob.sub); txt(o.odist, fmtDist(s.dist)); coach(o, ob.hint); }
+  o.trackObjective(ob, mode === 'fly' && (s.touch || coarse.matches) && G.hints !== false); if (ob) { txt(o.otitle, ob.title); txt(o.otext, ob.text); txt(o.osub, ob.sub); txt(o.odist, fmtDist(s.dist)); coach(o, ob.hint); }
   o.trackJob(jb); if (jb) { txt(o.jtitle, jb.title); txt(o.jtext, jb.text); txt(o.jsub, jb.sub); }
   if (!s.tip) o.tipDone = null; const tp = s.tip && s.tip.id + s.tip.keys.join('|') !== o.tipDone ? s.tip : null; show(o.tip, tp); { const lit = tp?.lit || ''; if (document.body.dataset.tip !== lit) document.body.dataset.tip = lit; }
   if (tp) { const k = tp.id + tp.keys.join('|'); if (o.tip._k !== k) { o.tip._k = k; o.tip.dataset.id = tp.id; o.tipk.textContent = ''; for (const [key, what] of tp.keys) { const e = $('span', '', o.tipk); $('kbd', '', e, key); e.append(' ' + what); } } }
