@@ -101,3 +101,55 @@ for(const touch of [false,true]){
   assert.ok(Math.abs(urban.pos[1]-U.urbanY(U.URBAN.cz))<.7);
   console.log(touch?'touch-command':'desktop-command','corrected exact routes',shop,urban);
 }
+// The hosted economy fixture opened Listen from its permissive interaction
+// radius, behind Marsh. Prove the exact old cone and the corrected authored
+// stance using native coordinates, collision and ordinary movement.
+{
+ const garden=G.places.find(pl=>pl.id==='canopy'),marsh=garden.npcs.find(n=>n.id==='marsh'),stand=garden.spots.awakeningStand,bowl=garden.spots.awakeningBowl;
+ const facing=()=>Math.atan2(P.pos.x-bowl.x,P.pos.z-bowl.z);
+ const hitsMarsh=()=>{const dx=marsh.x-P.pos.x,dz=marsh.z-P.pos.z,d=Math.hypot(dx,dz),yaw=facing();
+   return d<=14&&Math.abs(marsh.y+1.1-P.pos.y)<=3&&-Math.sin(yaw)*dx-Math.cos(yaw)*dz>=d*Math.cos(Math.PI/6)&&W.lineClear(P.pos.clone().setY(P.pos.y+.4),V3(marsh.x,marsh.y+1.1,marsh.z));};
+ start(-1809.0610159612293,240,-1809.3131799419407,0);
+ assert.ok(hitsMarsh(),'actual logged old bowl approach aimed Push through Marsh');
+ const reached=run([stand.toArray?.()||[stand.x,stand.y,stand.z]],true,120,.28);
+ for(let i=0;i<5;i++)step();
+ assert.equal(reached.i,1);assert.ok(Math.hypot(P.pos.x-stand.x,P.pos.z-stand.z)<.7,'ordinary approach to authored listening stance');
+ assert.ok(!hitsMarsh(),'authored stance places Marsh behind the bowl-facing player');
+ assert.ok(Math.hypot(P.pos.x-bowl.x,P.pos.z-bowl.z)>=1,'retains original resonance minimum distance');
+ console.log('safe Glasshouse stance',P.pos.toArray(),'Marsh',marsh.x,marsh.y,marsh.z,'bowl',bowl.x,bowl.y,bowl.z);
+}
+
+// Ordinary Canopy recovery to Marsh from the registered spawn. The hosted
+// economy drive stopped over 120 m from the interaction. Check the actual
+// native geometry, not a synthetic arrival or a changed mission objective.
+{
+ const garden=G.places.find(pl=>pl.id==='canopy'),marsh=garden.npcs.find(n=>n.id==='marsh');
+ const spawn=garden.spots.spawn,pad=garden.pads[0],yaw=Math.atan2(pad.x-spawn.x,pad.z-spawn.z);
+ for(const touch of [false,true]){
+  start(spawn.x,spawn.y,spawn.z,yaw);
+  const points=liveWalkRoute(garden.nodes,garden.links,P.body.p,marsh,V3,W.lineClear);
+  assert.ok(points?.length,'Canopy has an ordinary live collision-clear route');
+  const reached=run(points,true,1500,.8,touch);
+  assert.equal(reached.i,points.length,'ordinary arrival reaches Marsh');
+  assert.ok(Math.hypot(P.pos.x-marsh.x,P.pos.z-marsh.z)<1.8,'Marsh is in interaction range');
+  console.log(touch?'touch-command':'desktop-command','Canopy spawn to Marsh',reached);
+ }
+}
+
+// The Footings failed hosted after its existing quest's encounter had
+// resolved: check the remaining pedestrian route itself at the logged site.
+// This isolates geometry/traversal from mission outcome and proves only the
+// actual mounted route, not the combat, job completion, or browser check.
+{
+ const {initCrowd}=await imp('crowd.js');initCrowd(new THREE.Scene());
+ const feet=await (await imp('footings.js')).buildFootings(),pump=feet.spots.pump;
+ G.api.placeAt=p=>Math.abs(feet.x-p.x)<(feet.reach||156)&&Math.abs(feet.z-p.z)<(feet.reach||156)&&p.y>feet.y-4&&p.y<feet.y+7?feet:null;
+ for(const touch of [false,true]){
+  start(-1202.470203210762,feet.y,1519.838955797539,0);
+  const points=liveWalkRoute(feet.nodes,feet.links,P.body.p,pump,V3,W.lineClear);
+  assert.ok(points?.length,'live mounted Footings path to the actual pump head');
+  const reached=run(points,true,1800,.8,touch);
+  assert.equal(reached.i,points.length);assert.ok(Math.hypot(P.pos.x-pump.x,P.pos.z-pump.z)<1.8);
+  console.log(touch?'touch-command':'desktop-command','Footings pedestrian pump route',reached);
+ }
+}
