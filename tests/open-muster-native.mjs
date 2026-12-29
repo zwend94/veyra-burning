@@ -22,9 +22,9 @@ Object.assign(G.flags.road.muster,{ready:1,broken:1});assert.ok(M.sync());assert
 const {makeVehicle,removeVehicle}=await import('../js/player.js');
 const pl=G.places[0],pad=pl.pads[0],craft=makeVehicle('kestrel','space',V3(pad.x,pad.y+VEH.kestrel.rest,pad.z),Math.PI,true);
 const body={p:pl.spots.spawn.clone().add(V3(0,.05,0)),v:V3(),w:.36,h:1.8,ground:true};
-const route=[[13,22],[12,-8],[10,-26],[0,-28],[0,-45],[0,-56],[0,-68],[0,-80],[0,-92]].map(([x,z])=>M.deck(pl,x,z));
+const route=[[13,22],[12,-8],[10,-26],[0,-28],[0,-45],[0,-56],[0,-68],[0,-80],[0,-92],[0,-94]].map(([x,z])=>M.deck(pl,x,z));
 for(const goal of route){let i=0;while(Math.hypot(goal.x-body.p.x,goal.z-body.p.z)>.35&&i++<900){const d=goal.clone().sub(body.p).setY(0);d.setLength(Math.min(4,d.length()*30));body.v.set(d.x,-.2,d.z);W.moveBody(body,1/30);assert.ok(Math.abs(body.p.y-pl.y)<.65,'continuous walkable Writ floor');}assert.ok(i<900,'real body clears parked craft, doorway and corridor to '+goal.toArray());}
-const contact=M.deck(pl,0,-104).add(V3(0,1.1,0));assert.ok(body.p.clone().add(V3(0,1.1,0)).distanceTo(contact)<17,'ordinary native body reaches actual captain dialogue range');assert.ok(W.lineClear(body.p.clone().add(V3(0,1.1,0)),contact),'actual cabin contact line unobstructed');removeVehicle(craft);
+const contact=M.deck(pl,0,-104).add(V3(0,1.1,0));assert.ok(body.p.clone().add(V3(0,1.1,0)).distanceTo(contact)<17,'ordinary native body reaches actual captain dialogue range');assert.ok(W.lineClear(body.p.clone().add(V3(0,1.1,0)),contact),'actual cabin contact line unobstructed');const allocation=M.deck(pl,0,-100);assert.ok(body.p.clone().add(V3(0,1.1,0)).distanceTo(allocation)<8,'ordinary physical body can continue to the separate allocation desk radius');removeVehicle(craft);
 console.log('PASS real collision route around active parked craft and axial deck to Captain Orrin contact');
 // Actual procedural quest rigs: compare original color geometry/material
 // identity, shadow caster counts and buffer ownership across the local exact
