@@ -1,3 +1,16 @@
+**22:07 reconciliation:** current main includes externally merged #285, prior exact acceptance rejected; native figure interning now independently compared in same packed scene (64,223,004→55,242,984, exactly 8,980,020 fewer bytes, identical ordered attribute hash/geometry/triangles). Full economy/route/Writ fixture repairs preserved; exact combined browser acceptance pending. No claim of real heap or 200 MB.
+
+## Planetary flicker and vertex memory, draft (fix/planetary-render-performance)
+
+Browserless evidence only. No browser heap, frame time, draw call, screenshot or device result is claimed here, and the 200 MB ceiling is not shown to pass.
+
+| Check | Result |
+|---|---|
+| `tests/surface-overlaps.mjs`, visible overlapping faces, main then branch (m2) | Kharuun 526 to 2; Elyndra 19533 to 769; Chandra 852 to 53; Habes 2457 to 39. Leftovers are capped per world, not cleared. |
+| Geometry arrays built at boot, measured in Node (city, Veyra orbit, four remote orbits) | 133.2 MB to 111.7 MB on the branch |
+| `node tests/suite.cjs --tier=1 node-` | 109/109 pass (main: 107/107), including `pack-surface.mjs` |
+| Independent read-only review | Found two faults in the first branch version (boosted colour lost when three capital hulls are re-indexed; two Chandra counters commented out). Both reproduced, fixed and covered. |
+
 ## Compact-city navigation correction — 2026-12-28
 
 ## 19:44 reconciled candidate

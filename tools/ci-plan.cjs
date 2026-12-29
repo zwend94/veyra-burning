@@ -19,8 +19,8 @@ const areas = {
   exhibitions: ['public-exhibition-desktop','public-exhibition-phone'],
   act1: ['act1-first-blade','act1-sanctuary-save','act1-malek-save','act1-duels','stillblade-forms-touch'],
   rpg: ['rpg-systems-desktop','rpg-systems-phone','shop','safehouse','residence-stash-','trade','economy'],
-  cinder: ['cinder-crew-'],
-  assets: ['cinder-crew-','fleet-detail-desktop','fleet-detail-phone','asset-showroom', 'asset-quality-visual-', 'asset-cache-', 'quality', 'budget-phone', 'budget-desktop'],
+  cinder: ['cinder-crew-','cinder-crew-desktop','cinder-crew-phone'],
+  assets: ['cinder-crew-','cinder-crew-desktop','cinder-crew-phone','fleet-detail-desktop','fleet-detail-phone','asset-showroom', 'asset-quality-visual-', 'asset-cache-', 'quality', 'budget-phone', 'budget-desktop'],
 };
 const groups = {
   territory: /^(js\/(?:territory(?:-lines)?|liberation)\.js$|tests\/territory(?:-input)?\.)/,
@@ -28,7 +28,7 @@ const groups = {
   ambient: /^(api\/npc-ambient\.js$|js\/npc-ambient(?:-schema)?\.js$|tests\/npc-ambient(?:-browser)?\.cjs$)/,
   ui: /^(css\/|js\/(ui|input|map|readability|destination-search|flight-hud|objective-tracker)|tests\/(mobile|touch|map|input|objective-tracker))/,
   travel: /^(js\/(space|orbit|universe|zenith|caps|capitals|celestial|veyra|kharuun|khdressing|elyndra|chandra|habes|fleet|vehicle)|tests\/(veyra-orbital|planet-|orbit|zenith|chandra|elyndra|habes|fleet|kharuun))/,
-  city: /^(js\/(city|district|metro|road|surface|transport|world|crowd|halden-sanctuary)|tests\/(metro|road|surface|urban|glassway|halden-sanctuary|ordinary-route-))/,
+  city: /^(js\/(city|district|metro|road|surface|transport|world|crowd|halden-sanctuary|apron-transit|urban-neighborhood)|tests\/(metro|road|surface|urban|glassway|halden-sanctuary|ordinary-route-|surface-driver))/,
   civilian: /^(js\/(civilian-routines|planetary-crowd|crowd|tamsin|cards|interiorlife|shop|missions|work-boards)|tests\/(halden-crowd-crossing|local-work|local-crowd|local-counter|civilian-depth|tamsin-followup|card-opponent|interior-service))/,
   narrative: /^(js\/(mission|campaign|convergence|prologue|prelude-cue-gate|cinematic-timeline|audio(?:-|\.js)|ambient-stories|immersion-presentation|onboarding|saves|rpg|journal|dialogue|relation|open-muster|open-road)|tests\/(mission|campaign|convergence|prologue|audio-immersion|immersion-|onboarding|opening|saves|character|relations|open-muster|open-road))/,
   capital: /^(js\/(capital|capitals|hangar|saves)|tests\/capital-(fleet|corvettes|worlds|locker))/,
@@ -148,6 +148,7 @@ const registeredCheckpoint = "LIST.push(['node-residence-stash','residence-stash
 const planetaryStoryRegistration = "LIST.push(['habes-first-petition-desktop','habes-first-petition.cjs','desktop','300'],['habes-first-petition-phone','habes-first-petition.cjs','phone','300'],['elyndra-second-tally-desktop','elyndra-second-tally.cjs','desktop','300'],['elyndra-second-tally-phone','elyndra-second-tally.cjs','phone','300']);";
 const wildlifeRegistration = "LIST.push(['node-planetary-wildlife','planetary-wildlife.mjs'],['planetary-wildlife-desktop','planetary-wildlife-browser.cjs','desktop','300'],['planetary-wildlife-phone','planetary-wildlife-browser.cjs','phone','300']);";
 const wildlifeStudyRegistration = "LIST.push(['node-wildlife-studies','wildlife-studies.mjs'],['wildlife-studies-desktop','wildlife-studies-browser.cjs','desktop','300'],['wildlife-studies-phone','wildlife-studies-browser.cjs','phone','300']);";
+const graphicsSliceRegistration = Object.freeze(["+LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);","+LIST.push(['node-native-figure-buffers','native-figure-buffers.mjs']);","+LIST.push(['node-ordinary-route-diagnostic','ordinary-route-diagnostic.mjs']);"]);
 const qualityVariantRegistration = "LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);";
 const wildlifeRhythmRegistration = "LIST.push(['node-wildlife-rhythms','wildlife-rhythms.mjs'],['planetary-wildlife-expansion-desktop','planetary-wildlife-browser.cjs','desktop','expansion','300'],['planetary-wildlife-expansion-phone','planetary-wildlife-browser.cjs','phone','expansion','300']);";
 const ambientRegistrationPatch = Object.freeze(["+LIST.push(['node-npc-ambient','npc-ambient.cjs'],['npc-ambient-desktop','npc-ambient-browser.cjs','desktop','300'],['npc-ambient-phone','npc-ambient-browser.cjs','phone','300']);","-    if (selected.some(([name]) => name === 'node-gameplay-metrics')) files.push('api');","+    if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');"]);
@@ -156,6 +157,7 @@ const softwareSplitPatch = Object.freeze(["+const softwareBrowserOnly=args.inclu
 function registrationOnly(diff) {
   const changed=diff.split('\n').filter(l=>/^[+-]/.test(l)&&!/^\+\+\+ |^--- /.test(l));
   return (changed.length===1 && (changed[0]==='+'+registeredCheckpoint||changed[0]==='+'+planetaryStoryRegistration||changed[0]==='+'+wildlifeRegistration||changed[0]==='+'+wildlifeStudyRegistration||changed[0]==='+'+wildlifeRhythmRegistration||changed[0]==='+'+qualityVariantRegistration))||
+    (changed.length===graphicsSliceRegistration.length&&changed.every((line,i)=>line===graphicsSliceRegistration[i]))||
     (changed.length===ambientRegistrationPatch.length&&changed.every((line,i)=>line===ambientRegistrationPatch[i]))||
     (changed.length===softwareSplitPatch.length&&changed.every((line,i)=>line===softwareSplitPatch[i]));
 }

@@ -135,7 +135,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   }
   const W = frame(0, 0);
   // hull geometry; small primitives go to a detail group, and detail + signs are listed in userData.far for main.js to cull by distance
-  function addHull() { const b = K.build({ mat: U ? urbanMaterial(look) : mats.hull, glow: U && glazing(), compact: !!U, split: 3, staticBuffers: true }); group.add(b); group.userData.detail = b.userData.detail;
+  function addHull() { const b = K.build({ mat: U ? urbanMaterial(look) : mats.hull, glow: U && glazing(), compact: !!U, split: 3, staticBuffers: true, pack: true }); group.add(b); group.userData.detail = b.userData.detail;
     if(atlasSigns){const batched=buildCompactSignBatches(signSpecs);for(const m of batched){group.add(m);signs.push(m);}group.userData.signAtlas={labels:signSpecs.length,meshes:batched.length};}
     if (U) for (const m of [U.signs.length && signMesh(look, U.signs), U.pools.length && poolMesh(look, U.pools)]) if (m) { group.add(m); signs.push(m); }
     group.userData.far = [...(b.userData.detail ? [b.userData.detail] : []), ...signs]; }
