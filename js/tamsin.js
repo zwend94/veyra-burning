@@ -81,24 +81,35 @@ export function createTamsin(H) {
     if (open() && G.flags.arc?.names?.heard) out.push({ t: 'Three Names', note: 'Something of hers', off: busy, f: later(() => offerJob('Tamsin', 'Three names', 'Not Kindling business. Mine.', makeJob('fac_names'))) });
     // A completed personal quest should be a relationship, not a vanished job.
     // This is a conversation about the saved ending, not a new job or reward.
-    if (names().end && !F.rankOf('dominion')) out.push({ t: 'Ask about the three names', note: 'Personal conversation', f: later(followup) });
+    if (names().end && !F.rankOf('dominion')) {
+      const flags = G.flags;
+      out.push({ t: 'Ask about the three names', note: 'Personal conversation', f: later(() => { if (G.flags === flags) followup(); }) });
+    }
     return out;
   }
 
   const FOLLOWUP = 'names_followup';
   const withheld = n => ['part', 'none'].includes(n.told);
-  const canAcknowledge = n => !!n.end && withheld(n) && !F.rankOf('dominion') && !Rel.seen('tamsin', FOLLOWUP);
+  // Only the real expired invitation, not an arbitrary unfinished legacy record.
+  const missed = n => n.heard && n.end === 'stepped' && n.told == null;
+  const canAcknowledge = n => !!n.end && (withheld(n) || missed(n)) && !F.rankOf('dominion') && !Rel.seen('tamsin', FOLLOWUP);
   function followup() {
-    const n = names(); if (!n.end || F.rankOf('dominion')) return;
+    const n = names(), flags = G.flags; if (!n.end || F.rankOf('dominion')) return;
     const line = n.end === 'stayed' ? 'The booth still opens. There is more room at the table when names are not a job to finish.'
       : n.told ? 'A half day at a time. I have not changed my mind about that.' : 'I went and asked for myself. It took longer than I thought. Half days for now.';
     if (!canAcknowledge(n)) return converse([['Tamsin', line, 'Mind how you go.']]);
-    choose('Tamsin', 'Three names, afterwards', n.told === 'none'
+    choose('Tamsin', 'Three names, afterwards', missed(n)
+      ? 'I waited for you. Then I went myself. I am not asking where you were. I want to know why you came back now.'
+      : n.told === 'none'
       ? 'You said the trail went cold. I did not believe you then. I will listen if there is something you could not say.'
       : 'You gave me what you thought I could carry. Did you ever think about asking me?', [
-      { t: 'Tell her what you left out', note: 'Acknowledge the old decision', f: later(() => {
-        const here = names(); if (!canAcknowledge(here) || here.end !== n.end || here.told !== n.told) return;
-        const pages = n.told === 'none' ? [
+      { t: missed(n) ? 'I left you waiting' : 'Tell her what you left out', note: 'Acknowledge the old decision', f: later(() => {
+        const here = names(); if (G.flags !== flags || !canAcknowledge(here) || here.end !== n.end || here.told !== n.told) return;
+        const pages = missed(n) ? [
+          ['You', 'I left you waiting. I kept making room for other people’s problems and never came back for yours.', 'I am sorry.'],
+          ['Tamsin', 'You could have said you did not have time. I would have understood that. I have half my mornings to myself now, and I am keeping them.', 'They are yours.'],
+          ['Tamsin', 'Good. Sit awhile, then. Not because there is a list to finish.', 'I can do that.'],
+        ] : n.told === 'none' ? [
           ['You', 'Nadia is well. Dov did not live. Rusk was on the stores roster. I was wrong to say the trail went cold.', 'That is what I found.'],
           ['Tamsin', 'You took the choice of knowing away from me. You came back to say it. I can make room for that much.', 'I understand.'],
         ] : [
@@ -110,7 +121,7 @@ export function createTamsin(H) {
         // the original quest. The original end and told remain historical.
         converse(pages, () => {
           const current = names();
-          if (!canAcknowledge(current) || current.end !== n.end || current.told !== n.told) return;
+          if (G.flags !== flags || !canAcknowledge(current) || current.end !== n.end || current.told !== n.told) return;
           rel('tamsin', 4, FOLLOWUP); G.api.save();
         });
       }) },
@@ -147,6 +158,9 @@ export function createTamsin(H) {
     if (npc !== 'tamsin') return null;
     const n = names(), estranged = Rel.stage('tamsin') === 'estranged';
     if (estranged && F.rankOf('dominion')) return 'I have nothing for somebody who carries their licence.';
+    if (missed(n) && Rel.seen('tamsin', FOLLOWUP)) return estranged
+      ? 'You came back, and I heard you. Half days still. The rest will take time.'
+      : 'Half days still. It is good that you came back when it was not a job.';
     if (n.end && Rel.seen('tamsin', FOLLOWUP)) return estranged
       ? 'You spoke plainly at last. I heard you. I am not ready to make a place at the table yet.'
       : 'You came back to speak plainly. We cannot do the first conversation over, but there is room for the next.';
