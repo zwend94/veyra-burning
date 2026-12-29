@@ -101,27 +101,33 @@ export function createWitnessRoute(zone, at, acquire = acquireRegional(KHARUUN_V
       if(!group||current!==generation){lease.release();return;}
       lease.scene.position.copy(pos);lease.scene.scale.setScalar(scale);group.add(lease.scene);leases.push(lease);
     }).catch(()=>{});
+    const live=f=>()=>{if(group&&current===generation)return f();};
     handles=[
-      G.api.interact({zone,footOnly:true,pos:office,r:3.4,label:'Speak to Nessa · Three Witnesses',f:dispatch}),
-      G.api.interact({zone,footOnly:true,pos:clerk,r:3.4,label:'File the Reach transit copy',f:record}),
-      G.api.interact({zone,footOnly:true,pos:merchant,r:3.4,label:'Browse Sundial Supply',f:()=>{if(atDesk(merchant))G.api.shop('sundial_supply');}}),
-      ...points.map((q,i)=>G.api.interact({zone:'',pos:q.pos,r:90,label:'Read '+q.name,f:()=>read(i)})),
+      G.api.interact({zone,footOnly:true,pos:office,r:3.4,label:'Speak to Nessa · Three Witnesses',f:live(dispatch)}),
+      G.api.interact({zone,footOnly:true,pos:clerk,r:3.4,label:'File the Reach transit copy',f:live(record)}),
+      G.api.interact({zone,footOnly:true,pos:merchant,r:3.4,label:'Browse Sundial Supply',f:live(()=>{if(atDesk(merchant))G.api.shop('sundial_supply');})}),
+      ...points.map((q,i)=>G.api.interact({zone:'',pos:q.pos,r:90,label:'Read '+q.name,f:live(()=>read(i))})),
     ];sync();
   }
   function unload(){generation++;removeBoxes?.();removeBoxes=null;handles.forEach(h=>h.remove());handles=[];leases.forEach(l=>l.release());leases=[];group?.removeFromParent();group?.traverse(o=>o.geometry?.dispose());group=null;}
   return {load,unload,update:sync,marker(){
-    const n=stage();if(!office||G.prologueActive||n===0||n===4)return null;
+    const n=stage();if(!group||!office||G.prologueActive||n===0||n===4)return null;
     return {pos:n===3?office:points[n-1].pos,zone,kind:'job',title:'Three Witnesses',label:n===3?'Return to Sundial Works':'Read '+points[n-1].name};
   },chart(){
     const n=stage();
-    // Pale Derrick remains a real selectable navigation point even when
-    // its ordinary witness interaction is not yet offered.
+    // Both witnesses remain real selectable navigation points even when
+    // their ordinary witness interactions are not offered.
+    const dustCopy=n===0?'A civilian approach clock recording water deliveries. Speak to Nessa at Sundial Works to begin Three Witnesses.':
+      n===1?'A civilian approach clock. In a space-capable ship, read its delivery record when within 90 m and at 48 m/s or less.':
+      n===2?'Dustward Beacon is recorded. Read Pale Derrick next.':
+      n===3?'Dustward Beacon is recorded. Return to Sundial Works with both witnesses.':
+      'Dustward Beacon is recorded; the Three Witnesses account is settled.';
     const paleCopy=n===0?'A retired mineral sampler. Speak to Nessa at Sundial Works to begin Three Witnesses.':
       n===1?'A retired mineral sampler. Read Dustward Beacon first.':
       n===2?'A retired mineral sampler. In a space-capable ship, read its service register when within 90 m and at 48 m/s or less.':
       n===3?'Pale Derrick is recorded. Return to Sundial Works with both witnesses.':
       'Pale Derrick is recorded; the Three Witnesses account is settled.';
     return points.map(q=>({id:q.id,name:q.name,x:q.pos.x,y:q.pos.y,z:q.pos.z,p:q.pos,layer:'orbit',kind:'place',
-      blurb:q.id==='pale-derrick'?paleCopy:q.description,skipRadius:150,arrival:q.pos.clone().add(V3(0,18,570)),heading:q.pos}));
+      blurb:q.id==='pale-derrick'?paleCopy:dustCopy,skipRadius:150,arrival:q.pos.clone().add(V3(0,18,570)),heading:q.pos}));
   }};
 }
