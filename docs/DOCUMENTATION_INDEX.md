@@ -99,6 +99,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 ## Historical evidence and archival context (not current directives)
 
 - [docs/archive/CI_SOURCE_QA_2026-12-27.md](archive/CI_SOURCE_QA_2026-12-27.md) — CI source QA record, 2026-12-27 (archived evidence).
+- [docs/handoffs/PLANET_EXPANSION_HANDOFF.md](handoffs/PLANET_EXPANSION_HANDOFF.md) — planet expansion handoff to Dot and Codex: what is finished, and the plans for Kharuun and Elyndra.
 - [docs/handoffs/PERF187_HANDOFF.md](handoffs/PERF187_HANDOFF.md) — PERF-187 handoff; live only while its recovery branch is open.
 - [docs/archive/MEMORY_RETENTION_RELEASE.md](archive/MEMORY_RETENTION_RELEASE.md) — verified retention release subset (archived evidence).
 - [docs/archive/MOBILE_NOTIFICATION_LAYOUT_FIX.md](archive/MOBILE_NOTIFICATION_LAYOUT_FIX.md) — mobile notification lane correction (archived evidence).

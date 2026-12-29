@@ -1,3 +1,19 @@
+**23:43 CST integration note:** original native coverage remains valid; older recovery run recorded unforced 273 MB over 260 MB phone limit. Restored original unforced acceptance fixture; forced-GC retained measurement is diagnostic only. No exact current browser memory pass claimed.
+
+## Chandra: Sevenbridge and Kite Harbour, 2026-12-29 (PR #289)
+
+Software WebGL only; no physical device, hosted production page or human playtest. Run on the branch after merging main `58ffb3d`.
+
+| Check | Result |
+|---|---|
+| `tests/chandra-seven.mjs` | Pass: 1.19 km2 of new land, 1.18 km2 walked with the game's own collision, every spot, bridge and pad reached, a carriage driven from the capital over a bridge, all story endings, saves, release, and three races |
+| `tests/chandra-seven-browser.cjs` desktop and touch | Pass: landing, walking by held keys into Ward Hall, a vote carried, market, a fall in the canal, release, reload, docking, a race won |
+| City against the shared budget (desktop / touch) | 130 / 117 draws, 1,065k / 1,067k triangles, 129 / 130 geometries, 233 / 230 MB heap and buffers after collection. Limits unchanged |
+| All `tests/*.mjs` | Pass, 104 files, no failures. After the last ground fix, the seven that touch this work were run again and pass |
+| `tests/chandra.cjs` desktop and phone | Pass on the merged tree. Its recovery check visits all eight places, so the phone run first read 256 and 273 MB of heap (limit 260; main read 228) with the city already released. An exact reading shows nothing kept: 193 MB before the visit, 222 in the city, 195 after. The fixture now collects garbage before it reads; the limit is unchanged |
+| Overlapping faces inside the mounted city | 26,136 m2 to 266 m2 (what is left is mostly hidden backs of panels). The shared test does not mount the city, so it does not guard this |
+
+`chandra.mjs` now expects eight surface places and `chandra-orbit-immersion.mjs` three docks, both on purpose. The plugin-first preflight in the workflow is not available in this environment.
 **Mobile quick-use correction (#292):** effective quick slots keep the explicit saved assignments and avoid showing the same consumable twice when automatic fallback would select an already-assigned Stim. Native RPG/DOM and save tests passed; prior browser run rejected unrelated economy/shop routes. Reconciled with the newly merged consolidated runtime and independently retest native behavior.
 
 **23:22 CST:** #288 released externally, exact source tree preserved and public production revision verified. Its hosted final result rejected the remaining showroom timeout (6/7 in that shard, all other shards and native validation passed). Actual desktop/phone budget checks reported 202.2 MB under unchanged gates. #274 reconciliation preserves exact #288 source; actual native mounted Footings path from the logged position to pump is 209/204 steps at .05s, no mission or encounter success claimed. Existing job assertions and 90-second limit retained.

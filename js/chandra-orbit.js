@@ -10,6 +10,7 @@ import {note} from './journal.js';
 import {advanceOperation,operationStage} from './orbital-ledger.js';
 import {ui} from './ui.js';
 import {RESEARCH,civicDressing,mountCivicModels,civicFlotilla} from './chandra-orbit-civic.js';
+import {KITE,dressKiteHarbour,createKiteHarbour} from './chandra-kite-harbour.js';
 import {CENTER,ORBIT,STATION,ZONE} from './chandra-data.js';
 const at=(x,y,z)=>V3(CENTER[0]+x,CENTER[1]+y,CENTER[2]+z);
 const stationPos=at(-5200,650,5300), floor=stationPos.y-49;
@@ -24,21 +25,25 @@ const contract='transit-witness', discovery='parallax-relay';
 registerMerchant({id:'chandra-parallax-store',who:'chandra-parallax-store',name:'Parallax Chandlery',spec:'orbital',place:STATION,zone:ORBIT,world:ZONE,faction:'traders',spot:counter.toArray(),mul:1,purse:1400,buys:['utility','component','material'],stock:[['repair_kit',5],['shield_cell',4],['boost_charge',4],['circuit',8],['dock_resin',5]],services:['repair','craft']});
 
 export function setupChandraOrbit(makeGlobe,populate){
-  const assets={},root=zoneRoot(ORBIT);let globe=null,handles=[],ships=[],models=[],next=0;
+  const assets={},root=zoneRoot(ORBIT);const harbour=createKiteHarbour();let globe=null,handles=[],ships=[],models=[],next=0;
   const stage=()=>operationStage(G.flags,ORBIT,contract);
   const action=(a,id=contract)=>advanceOperation(G.flags,ORBIT,id,a);
   function init({linkNodes}={}){
     if(assets[STATION])return;
     for(const [id,name,p,def,research] of [
       [STATION,'Parallax Station',stationPos,data,false],
-      [RESEARCH,'Commonwater Observatory',researchPos,observatory,true]
+      [RESEARCH,'Commonwater Observatory',researchPos,observatory,true],
+      [KITE.id,KITE.name,KITE.pos,KITE.desc,false]
     ]){
     const b=buildCapital('tender'),group=new THREE.Group();
     group.position.copy(p);group.add(b.fore,b.aft);root.add(group);group.traverse(o=>o.castShadow=false);
     const boxes=b.boxes.map(q=>({...q,x0:q.x0+p.x,x1:q.x1+p.x,y0:q.y0+p.y,y1:q.y1+p.y,z0:q.z0+p.z,z1:q.z1+p.z}));
     const [mx,,mz]=b.dock.mouth,fy=b.dock.floorY;
     boxes.push({x0:p.x+mx-44,x1:p.x+mx+44,y0:p.y+fy-1,y1:p.y+fy+27,z0:p.z+mz,z1:p.z+mz+1.4,foot:true});
-    const fixtures=civicDressing({group,pos:p,boxes,research});
+    let fixtures;if(id===KITE.id){
+      const K=new Kit(),solid=[],put=q=>boxes.push({x0:p.x+q.x0,x1:p.x+q.x1,y0:p.y+q.y0,y1:p.y+q.y1,z0:p.z+q.z0,z1:p.z+q.z1});
+      dressKiteHarbour(K,(x,y,z,w,h,d,c)=>{K.box(x,y,z,w,h,d,c,{flat:true});solid.push({x0:x-w/2,x1:x+w/2,y0:y-h/2,y1:y+h/2,z0:z-d/2,z1:z+d/2});},solid);solid.forEach(put);group.add(K.build({compact:true,cast:false}));
+    }else fixtures=civicDressing({group,pos:p,boxes,research});
     const cap=assets[id]={id,name,type:'tender',faction:'civil',group,pos:p,r:240,boxes,fixtures,fore:b.fore,aft:b.aft,dock:b.dock,defs:[],subs:[],alive:true,dying:0};
     const pl=makeDockPlace(ORBIT,id,cap,def,{folk:research?6:12,lampColor:0xb0e4d9});
     pl.links=linkNodes?linkNodes(pl.nodes,boxes,90):pl.nodes.map(()=>[]);if(linkNodes)populate?.(pl);G.places.push(pl);
@@ -58,7 +63,7 @@ export function setupChandraOrbit(makeGlobe,populate){
     }else ui.toast(stage()===4?'The transit receipt is already entered.':'Survey the marked witness and return here.','info');
   }
   function load(){
-    if(globe)return;globe=makeGlobe();root.add(globe);
+    if(globe)return;globe=makeGlobe();root.add(globe);harbour.load();
     // Private owned capital berths share the chart/docking registry, but
     // civic dressing belongs only to native facilities with authored fixtures.
     models=Object.values(assets).filter(cap=>Array.isArray(cap.fixtures)).map(cap=>mountCivicModels(cap.group,cap.fixtures));
@@ -88,21 +93,21 @@ export function setupChandraOrbit(makeGlobe,populate){
     markerGroup=k.build({compact:true,cast:false});root.add(markerGroup);
   }
   let markerGroup;
-  function unload(){for(const m of models)m.dispose();models=[];for(const h of handles)h.remove();handles=[];if(ships.length)G.api.removeEnts(ships);ships=[];next=0;
+  function unload(){harbour.unload();for(const m of models)m.dispose();models=[];for(const h of handles)h.remove();handles=[];if(ships.length)G.api.removeEnts(ships);ships=[];next=0;
     globe?.removeFromParent();globe?.geometry.dispose();globe?.material.dispose();globe=null;
     markerGroup?.removeFromParent();markerGroup?.traverse(o=>o.geometry?.dispose());markerGroup=null;
   }
   const site=(id,name,p,blurb)=>({id,name,x:p.x,y:p.y,z:p.z,p,layer:'orbit',kind:'place',ship:true,blurb,skipRadius:80,arrival:p.clone().add(V3(0,0,700))});
-  function chart(){return {places:[chartFacility(STATION,assets[STATION],data),chartFacility(RESEARCH,assets[RESEARCH],observatory),site('chandra-witness','Transit Witness',witness,'Public arrival log.'),site('chandra-relay','Parallax Relay',relay,'Independent traffic witness.')].filter(Boolean),geo:{lanes:[[[stationPos.x,stationPos.z],[witness.x,witness.z]],[[stationPos.x,stationPos.z],[relay.x,relay.z]],[[stationPos.x,stationPos.z],[researchPos.x,researchPos.z]]]}};}
+  function chart(){return {places:[chartFacility(STATION,assets[STATION],data),chartFacility(RESEARCH,assets[RESEARCH],observatory),chartFacility(KITE.id,assets[KITE.id],KITE.desc),...harbour.chart(),site('chandra-witness','Transit Witness',witness,'Public arrival log.'),site('chandra-relay','Parallax Relay',relay,'Independent traffic witness.')].filter(Boolean),geo:{lanes:[[[stationPos.x,stationPos.z],[witness.x,witness.z]],[[stationPos.x,stationPos.z],[relay.x,relay.z]],[[stationPos.x,stationPos.z],[researchPos.x,researchPos.z]],[[stationPos.x,stationPos.z],[KITE.pos.x,KITE.pos.z]]]}};}
   function ambient(p,civ){
     if(G.prologueActive)return;ships=ships.filter(e=>e.alive&&G.ents.includes(e)&&!e.arrived);
-    const hub=p.distanceToSquared(stationPos)<p.distanceToSquared(researchPos)?stationPos:researchPos;
+    const hub=[stationPos,researchPos,KITE.pos].sort((a,b)=>p.distanceToSquared(a)-p.distanceToSquared(b))[0];
     if(civ.length>=4||ships.length>=4||p.distanceToSquared(hub)>3600**2)return;
     const i=next++%4,side=i%2?1:-1,src=hub.clone().add(V3(side*1700,460+i*100,950)),dst=hub.clone().add(V3(-side*2400,460+i*100,950));
     for(const e of G.api.spawnShips(['shuttle','freighter','shuttle','barge'][i],'civil',1,src,{spread:0,dest:dst,passive:true,name:['Liaison shuttle','Ceramic freighter','Passenger shuttle','Embassy stores'][i],face:dst})){e.mission=false;ships.push(e);}
   }
   registerOrbit({zone:ORBIT,name:'Chandra orbit',clearHeat:true,chartTitle:'Space above Chandra',init,load,unload,chart,ambient,capitals:()=>assets,
-    update(_dt,cam){if(cam)for(const cap of Object.values(assets))cap.group.visible=cam.distanceToSquared(cap.pos)<4400**2;},
-    refresh(){if(ships.length)G.api.removeEnts(ships);ships=[];},
-    operations:{marker(){return stage()===1?{pos:witness,label:'Transit witness'}:stage()===3?{pos:desk,label:'Parallax manifest desk'}:null;}}});
+    update(_dt,cam){harbour.update(_dt);if(cam)for(const cap of Object.values(assets))cap.group.visible=cam.distanceToSquared(cap.pos)<4400**2;},
+    refresh(){harbour.refresh();if(ships.length)G.api.removeEnts(ships);ships=[];},
+    operations:{marker(){return stage()===1?{pos:witness,label:'Transit witness'}:stage()===3?{pos:desk,label:'Parallax manifest desk'}:harbour.marker();}}});
 }
