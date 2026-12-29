@@ -41,7 +41,7 @@ async function main(){
    assert.equal(result.errors.length,0,JSON.stringify(result.errors));
    assert.equal(result.done,result.expected);assert.ok(result.done>0);
    assert.ok(result.rows.every(({views})=>views.length===4&&views.every(v=>v.triangles>100&&v.calls>0&&v.pixelColors>16)),'four genuinely rendered nonblank views per model');
-   for(const {id,views:[before,low,med,high]} of result.rows){if(id==='kestrel')assert.equal(before.triangles,high.triangles,'unchanged benchmark');else if(!id.startsWith('capital:'))assert.ok(low.triangles<med.triangles&&med.triangles<high.triangles,id+' runtime quality geometry strictly ordered');}
+   for(const {id,views:[before,low,med,high]} of result.rows){if(id==='kestrel')assert.equal(before.triangles,high.triangles,'unchanged benchmark');else assert.ok(low.triangles<med.triangles&&med.triangles<high.triangles,id+' runtime quality geometry strictly ordered');}
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'contact sheet fits profile width');
    const output=path.join(shots,`vehicle-fidelity-${profile}-${sheet+1}.png`);await page.screenshot({path:output,fullPage:true});
    console.log(profile,'sheet',sheet+1,JSON.stringify(result));
