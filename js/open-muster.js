@@ -298,7 +298,10 @@ export function createOpenMuster(H) {
           if (!libs) return false;
           begin(s, b); return false;
         }
-        if (G.zone !== 'space' || d.screen.some(e => e.removed) || d.subs.some(e => !G.ents.includes(e))) { b.clear(); d.on = false; s.text = 'Run at the Writ'; return false; }
+        // The engine prunes completed scene records before the mission tick.
+        // Only interrupted/removed or unexpectedly missing LIVE records reset
+        // the checkpoint; normal disposal must not erase earned progress.
+        if (G.zone !== 'space' || d.screen.some(e => e.removed) || d.subs.some(e => e.removed || (e.alive && !G.ents.includes(e)))) { b.clear(); d.on = false; s.text = 'Run at the Writ'; return false; }
         const left = d.screen.filter(e => e.alive).length, guns = d.guns.filter(e => e.alive).length;
         if (!left && !d.open) { d.open = 1; s.text = 'Her screen is gone. Break the drive'; G.api.radio('Captain Orrin', 'My escort is scattered. You will have noticed I am not. Yet.'); mateSays({ tamsin: 'The orange one. Under her chin. Go.', deke: 'Screen is down! Kick her in the engine!', ilse: 'She is listing already. Be quick, and be kind.' }); }
         if (!d.half && d.drive.hull < d.drive.hullMax * .5) { d.half = 1; G.api.radio('Captain Orrin', 'Engineering, clear the aft spaces. Now, please. Nobody is to be brave back there.'); }
