@@ -4,6 +4,7 @@ import {ui} from './ui.js';
 import {height} from './khland.js';
 import {GREEN} from './khgreen-data.js';
 import {greenState,greenAct,greenObjective} from './khgreen-state.js';
+import {createGreenTraffic} from './kh-green-traffic.js';
 import {makePerson,animatePerson,LOOKS} from './people.js';
 import {registerContact,nudge} from './relations.js';
 import {registerMerchant} from './merchants.js';
@@ -27,7 +28,7 @@ for(let i=0;i<2;i++){
  CODEX[q.id]={id:q.id,cat:'places',title:q.name,text:q.blurb+' The green precinct operates within the same watershed as Ashwater and the dry settlements.'};
 }
 export function createGreenCampaign(){
- const handles=[],cast=[];
+ const handles=[],cast=[],traffic=createGreenTraffic();
  const near=(i,k)=>G.zone===ZONE&&G.mode==='foot'&&G.player?.alive!==false&&!G.prologueActive&&G.api.playerPos().distanceTo(pos(i,k))<4.25;
  const handle=(i,k,label,fn)=>{const h=G.api.interact({zone:ZONE,footOnly:true,pos:pos(i,k),r:3.05,label,f:()=>{if(near(i,k))fn();}});handles.push(h);};
  const decision=(i,k,action,arg,fn)=>{if(!near(i,k))return false;const f=greenAct(record(),action,arg,G.flags.kharuun?.act5?.step);if(!f)return false;G.flags.kharuun.green=f;fn?.(f);G.api.save();return true;};
@@ -88,5 +89,5 @@ export function createGreenCampaign(){
    dialog(q.name+' field note',line,actDone()&&!(f.seen&bit)?[offer(i,'secret','find',bit,'Record the separate observation',()=>{if(grant({credits:60},'kharuun-green-find-'+bit).ok)addXp(25,'Verdant field discovery');note(line);})]:[]);
   });
  }
- return {update(dt,cam){for(const g of cast){g.visible=!!cam&&g.position.distanceToSquared(cam)<170**2;if(g.visible)animatePerson(g,{talk:0},dt);}},dispose(){for(const h of handles)h.remove();for(const g of cast){if(g.userData.cloth)g.userData.j?.hips?.children[0]?.geometry?.dispose();g.removeFromParent();}},objective(){const e=actDone()?greenObjective(record()):null;return e?{title:e[2],text:e[3]}:null;},marker(){const e=actDone()?greenObjective(record()):null;return e?{pos:pos(e[0],e[1]),label:e[2]}:null;}};
+ return {update(dt,cam){traffic.update(dt,cam);for(const g of cast){g.visible=!!cam&&g.position.distanceToSquared(cam)<170**2;if(g.visible)animatePerson(g,{talk:0},dt);}},dispose(){traffic.dispose();for(const h of handles)h.remove();for(const g of cast){if(g.userData.cloth)g.userData.j?.hips?.children[0]?.geometry?.dispose();g.removeFromParent();}},objective(){const e=actDone()?greenObjective(record()):null;return e?{title:e[2],text:e[3]}:null;},marker(){const e=actDone()?greenObjective(record()):null;return e?{pos:pos(e[0],e[1]),label:e[2]}:null;}};
 }
