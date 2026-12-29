@@ -23,15 +23,16 @@ const { createSaves } = await import('../js/saves.js');
 const { roots } = await import('../js/world.js');
 const ls = new Map();
 const disk = createSaves({ ls: { getItem: k => ls.get(k) ?? null, setItem: (k, v) => ls.set(k, v) }, ships: { kestrel: 1 } });
-let story, act2, dialog, player, handles;
-const save = () => disk.write(1, { v: 2, story: G.story, credits: G.credits, flags: G.flags, last: 'ashwater',
-  rpgx: { rpg: rpgSave(), journal: journalSave() } });
+let story, act2, dialog, player, handles, writes=0, starts=0;
+const save = () => (writes++, disk.write(1, { v: 2, story: G.story, credits: G.credits, flags: G.flags, last: 'ashwater',
+  rpgx: { rpg: rpgSave(), journal: journalSave() } }));
 ui.choose = o => { dialog = o; };
 ui.isOpen = () => !!dialog;
 ui.toast = noop;
 G.api = {
   interact(o) { const h = { ...o, remove() { handles.delete(h); } }; handles.add(h); return h; },
   playerPos: () => player, save, removeEnts, addHeat: noop, shop: noop,
+  metricMission(event,id){if(event==='start'&&id==='kharuun-main-1')starts++;},
   spawnTroops(looks, faction, pts) {
     const ents = pts.map(p => ({ faction, alive: true, hull: 50, pos: V3(p.x, p.y, p.z), kind: 'troop' }));
     G.ents.push(...ents); return ents;
@@ -39,7 +40,7 @@ G.api = {
 };
 const missionHandles = () => [...handles];
 function mount() {
-  dialog = null; handles = new Set(); player = V3(0, 0, 0);
+  dialog = null; handles = new Set(); player = V3(0, 0, 0); G.player={alive:true,pos:player}; G.mode='foot';
   act2 = createAct2(); story = createStory({ hadda: () => act2.hadda() });
   const warden=[...handles].find(h=>h.label==='Talk to Warden Hadda Roun');
   assert.deepEqual(warden.pos.toArray(),[SITES.warden.x,0,SITES.warden.z],'native NPC interaction and shared Warden point stay aligned across reload');
@@ -50,8 +51,8 @@ function unmount() {
   assert.equal(roots.kharuun.children.length, 0, 'local character models removed at departure');
   dialog = null;
 }
-function reload() {
-  save(); unmount();
+function reload(saveFirst=true) {
+  if(saveFirst)save(); unmount();
   const s = disk.read(1);
   assert.equal(s.v, 2);
   G.flags = s.flags; G.credits = s.credits; rpgLoad(s.rpgx.rpg); journalLoad(s.rpgx.journal);
@@ -71,8 +72,25 @@ const beat = tag => { for (const e of targets(tag)) { e.hull = 0; e.alive = fals
 for (const [meter, weir] of [['rigged', 'deal'], ['cut', 'fight']]) {
   G.flags = { unrelated: { safe: true } }; G.story = 4; G.zone = 'kharuun'; G.credits = 1000;
   G.ents = []; rpgLoad(undefined); journalLoad(undefined); mount();
-  talk('Hadda'); pick('What do you need?'); pick('Leave');
-  assert.equal(state().step, 1); reload(); assert.match(story.objective().text, /Juno/);
+  // Save the pre-acceptance state, then use Hadda's actual interaction at her
+  // native point. Do not manually save before reloading the accepted mission.
+  const warden=missionHandles().find(h=>h.label==='Talk to Warden Hadda Roun');
+  player.copy(warden.pos); save();
+  talk('Hadda'); const held=dialog.opts.find(o=>o.t==='What do you need?').f;
+  const acceptedBefore=writes, startsBefore=starts;
+  player.x+=10; held(); assert.equal(state().step,0); assert.equal(writes,acceptedBefore);
+  player.copy(warden.pos); G.mode='fly'; held(); assert.equal(state().step,0); assert.equal(writes,acceptedBefore); G.mode='foot';
+  G.zone='city'; held(); assert.equal(state().step,0); assert.equal(writes,acceptedBefore); G.zone='kharuun';
+  unmount(); held(); assert.equal(state().step,0); assert.equal(writes,acceptedBefore); mount();
+  player.copy(missionHandles().find(h=>h.label==='Talk to Warden Hadda Roun').pos);
+  talk('Hadda'); const accepted=dialog.opts.find(o=>o.t==='What do you need?').f; pick('What do you need?'); assert.equal(state().step,1);
+  assert.equal(disk.read(1).flags.kharuun.step,1,'ordinary acceptance itself must save the Juno objective before follow-up');
+  assert.equal(writes,acceptedBefore+1); assert.equal(starts,startsBefore+1);
+  accepted(); assert.equal(writes,acceptedBefore+1); assert.equal(starts,startsBefore+1);
+  pick('Leave'); reload(false); assert.match(story.objective().text,/Juno/);
+  player.copy(missionHandles().find(h=>h.label==='Talk to Warden Hadda Roun').pos);
+  accepted(); assert.equal(state().step,1); assert.equal(writes,acceptedBefore+1); assert.equal(starts,startsBefore+1);
+
   talk('Juno'); pick('She said you had something faster than legs');
   assert.equal(state().rover, true); assert.equal(state().step, 2);
   tick(); assert.equal(targets('wreck').length, 3);

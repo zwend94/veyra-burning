@@ -81,8 +81,11 @@ export function createStory(hooks = {}) {
         { t: 'For the trouble', f: later(() => { F.step = 5; reward(); G.api.metricMission?.('complete','kharuun-main-1'); }) },
       ]); return;
     }
-    if (F.step === 0) { choose('Warden Hadda Roun', 'Well-keeper', 'This cistern has not filled past a third in two years. Somewhere out past the gate, our water is being taken, metered, or both. I would go myself, but I am the only one left who remembers where the valves are.', [
-      { t: 'What do you need?', f: later(() => { F.step = 1; G.api.metricMission?.('start','kharuun-main-1'); choose('Warden Hadda Roun', 'Well-keeper', 'Legs, mostly, and something faster than legs. Juno keeps a runabout behind the gate. Ask her, and mean it when you thank her.', [leave]); }) },
+    if (F.step === 0) { const slotFlags=G.flags; choose('Warden Hadda Roun', 'Well-keeper', 'This cistern has not filled past a third in two years. Somewhere out past the gate, our water is being taken, metered, or both. I would go myself, but I am the only one left who remembers where the valves are.', [
+      { t: 'What do you need?', f: later(() => {
+        if (slotFlags !== G.flags || G.flags.kharuun !== F || F.step !== 0 || G.zone !== 'kharuun' || G.mode !== 'foot' || G.prologueActive || !G.player?.alive || hadda.group.parent !== roots.kharuun) return;
+        const pos = G.api.playerPos(); if (!pos || pos.distanceTo(hadda.pos) > 4.2) return;
+        F.step = 1; G.api.metricMission?.('start','kharuun-main-1'); G.api.save(); choose('Warden Hadda Roun', 'Well-keeper', 'Legs, mostly, and something faster than legs. Juno keeps a runabout behind the gate. Ask her, and mean it when you thank her.', [leave]); }) },
       leave]); return; }
     choose('Warden Hadda Roun', 'Well-keeper', 'Juno will see you right for the drive. Go on.', [leave]);
   }
