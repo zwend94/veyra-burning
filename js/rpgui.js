@@ -13,6 +13,7 @@ import { inventory, compare } from './invui.js';
 import { icon } from './icons.js';
 import {surveyFinds} from './finds.js';
 import { createEquipmentPreview } from './equipment-preview.js';
+import { BLADE_FORMS, FRAME_ID, tierName, tierRoman } from './stillblade-forms.js';
 
 export const rpgToSave = () => ({ rpg: R.rpgSave(), journal: J.journalSave() });
 export function rpgFromSave(o) { R.rpgLoad(o?.rpg); J.journalLoad(o?.journal); resetGrowth(); }
@@ -240,19 +241,7 @@ function gear(body, redraw,view) {
   if(G.flags.hush){const current=R.equippedItem('relic')||R.equippedItem('blade');if(current&&R.ITEMS[current.id]?.attune)$('small','',panel,'Attunement '+R.attunementRank(current)+'/3 · meditate at the Tacet sanctuary as your level grows.');}
   for(const set of R.equipmentSets())$('small','',panel,set.family.replaceAll('_',' ')+' · '+set.count+'/3 · '+(set.active?'active':'potential')+' · '+Object.entries(set.fx).map(([k,v])=>effect(k,v)).join(', '));
 
-  if (G.flags.blade) {
-    const form = R.currentBladeForm();
-    $('h3', '', body, 'Rest the ribbon');
-    const panel = $('div', 'card', body);
-    $('b', '', panel, form.name); $('p', '', panel, form.desc);
-    $('small', '', panel, !R.equippedItem('frame') ? 'Shared Blade skill tree. Equip a frame to practise its own form.' : `Form mastery ${R.bladeMasteryRank(form)}/3 · practice ${R.bladeMastery(form)}/180`);
-    const paints = $('div', 'tabs', panel);
-    for (const paint of R.bladePalette()) {
-      const b = button(paints, paint.name, 'btn small', 'blade-color-' + paint.id, () => { if (R.selectBladeColor(paint.i)) { audio.sfx('ui'); G.api.save?.(); redraw(); } });
-      b.setAttribute('aria-disabled', !paint.unlocked); b.setAttribute('aria-pressed', paint.id === R.currentBladeColor().id);
-      if (!paint.unlocked) b.title = paint.hush ? 'After Hearing the Hush' : 'Level ' + paint.level;
-    }
-  }
+  if (G.flags.blade) stillbladeWorkshop(body, redraw);
   const room = R.cargoRoom();
   $('h3', '', body, `Materials. Hold ${R.holdSize() - room}/${R.holdSize()}`);
   const mats = Object.entries(R.MATERIALS).filter(([k]) => G.cargo[k]);
@@ -274,6 +263,38 @@ function gear(body, redraw,view) {
     else if (!on) button(acts, 'Equip', 'btn small', 'item-' + it.uid, () => { R.equip(it.uid); changed(); });
   }
 }
+
+// Stillblade workshop: frames (tier and statistics), blade hue and the live
+// preview above it. Purchases happen at the benches named on each locked entry.
+function stillbladeWorkshop(body, redraw) {
+  const form = R.currentBladeForm(), inv = R.rpgState().inventory;
+  $('h3', '', body, 'Stillblade workshop');
+  const panel = $('div', 'card', body);
+  $('b', '', panel, `${form.name} \u00b7 Tier ${tierRoman(form.rarity)} ${tierName(form.rarity)}`); $('p', '', panel, form.desc);
+  const p = form.profile, pct = v => (v >= 1 ? '+' : '\u2212') + Math.abs(Math.round((v - 1) * 100)) + '%';
+  $('small', '', panel, `Light ${pct(p.lightDmg)} dmg, ${pct(p.lightTime)} time \u00b7 Heavy ${pct(p.heavyDmg)} dmg \u00b7 Reach ${pct(p.reach)} \u00b7 Deflect ${pct(p.deflect)} \u00b7 Chain ${p.chain}`);
+  const fx = R.equippedItem('frame')?.fx || {}; if (Object.keys(fx).length) $('small', '', panel, 'Frame bonus: ' + Object.entries(fx).map(([k, v]) => effect(k, v)).join(', '));
+  $('small', '', panel, !R.equippedItem('frame') ? 'Shared Blade skill tree. Equip a frame to practise its own form.' : `Form mastery ${R.bladeMasteryRank(form)}/3 \u00b7 practice ${R.bladeMastery(form)}/180`);
+  $('h3', '', panel, 'Frames');
+  const frames = $('div', 'tabs', panel);
+  for (const f of BLADE_FORMS) {
+    const own = inv.find(i => i.id === FRAME_ID(f)), on = form.id === f.id && !!R.equippedItem('frame');
+    const b = button(frames, `${tierRoman(f.rarity)} \u00b7 ${f.name}`, 'btn small', 'blade-frame-' + f.id, () => { if (own && R.equip(own.uid)) { audio.sfx('ui'); G.api.save?.(); redraw(); } });
+    b.setAttribute('aria-pressed', on); b.setAttribute('aria-disabled', !own);
+    b.title = own ? tierName(f.rarity) + (on ? ', equipped' : '') : `Not owned: Tier ${tierRoman(f.rarity)}, level ${f.level}. Odessa's bench, a Stillblade parts merchant or the Zenith outfitter.`;
+  }
+  $('h3', '', panel, 'Blade hue');
+  const paints = $('div', 'tabs', panel);
+  for (const paint of R.bladePalette()) {
+    const b = button(paints, paint.name, 'btn small', 'blade-color-' + paint.id, () => { if (R.selectBladeColor(paint.id)) { audio.sfx('ui'); G.api.save?.(); redraw(); } });
+    b.setAttribute('aria-disabled', !paint.owned); b.setAttribute('aria-pressed', paint.selected);
+    b.style.borderColor = '#' + paint.color.toString(16).padStart(6, '0');
+    if (!paint.owned) b.title = hueSource(paint);
+  }
+  $('small', '', panel, 'Hue is cosmetic and independent of frame tier. Locked hues: see the tooltip for where to earn or buy them.');
+}
+const hueSource = c => c.src === 'bench' ? `Bench: ${c.at} tunes it for ${c.cost} cr, level ${c.level}${c.hush ? ', after hearing the Hush' : ''}`
+  : c.src === 'mastery' ? 'Reward: reach mastery rank 3 with any frame' : "Tollo's first-ribbon lesson";
 
 const canLocate=()=>!G.prologueActive&&G.player?.alive===true&&typeof G.api?.openMap==='function';
 function localCodexWaypoint(id,rows=codexMapRows(G.zone,G.places)){

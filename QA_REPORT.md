@@ -1,3 +1,10 @@
+## Stillblade customization — 2026-12-29
+
+- `node tests/workshop.mjs` (new, registered `node-workshop`): generic catalog/quote/purchase/grant, armor-dye second-category fixture, duplicate-charge and insufficient-resource rejection, hostile-table repair, hue purchase/gates/mastery reward, legacy index save, tier coverage. Pass.
+- `node tests/stillblade-forms.mjs` (updated to 12 frames, hue ownership): pass. `catalog`, `items`, `saves`, `equipment-appearance`, `commerce`, `econ`, `cards`, `universe`, `asset-library`, `prologue`, `act1-route`, `zenith`, `hush-disciplines`, `onboarding`: pass.
+- `node tests/stillblade-forms.cjs` (browser, local software render, desktop, all 12 frames draw and strike): pass. Screenshots in ignored `tests/shots`.
+- Updated but not run: `act1-chapters.cjs` (Tollo choice text, cyan), `stillblade-forms.cjs touch`. Not verified: Gear-tab workshop in a browser, prologue duel colors in a browser, other graphics tiers, physical device, hosted CI.
+
 ## Owned corvette crew bunk — 2026-12-29
 
 New `js/capital-rest.js` (loaded on demand), a `briefCapitalBunk` spot in the three owned-corvette interiors (`js/capitals.js`) and a "Rest in your bunk" handle in `js/capital-facility.js`. Resting aboard a berthed corvette restores health, focus and pulse charges and saves, like a safehouse bed, with no cost and no time-of-day change; refused during a patrol search (`G.heat >= 1`), while flying or in a crossing. No new save state. The spot starts with `brief`, so it spawns no NPC; a straight walk from the axial corridor to it is clear in all three hulls (checked against collision boxes).

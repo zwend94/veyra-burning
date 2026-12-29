@@ -1,5 +1,15 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Stillblade customization and shared workshop service — 2026-12-29
+
+Branch `feature/stillblade-customization`. Opening blades: player emerald (`0x39ff14`), Lord Malek crimson (`0xff2020`), white core with saturated edges, one material path at every graphics tier. Eight hues (`BLADE_COLORS`) and twelve frames across tiers I–V (`BLADE_FORMS`, six new reskins of existing hilt geometry) are catalog rows in `js/stillblade-forms.js`; adding either is a row, not code. Gear tab "Stillblade workshop" (`stillbladeWorkshop` in `js/rpgui.js`, live preview already there) shows tier, statistics, frame and hue selection.
+
+**Reusable interface — `js/workshop.js`** (imports nothing game-specific): `defineCatalog`, `normalize` (repairs a saved `{owned, selected}` table), `fits` (declarative `fits:{slot,tags}`), `quote` (no mutation), `purchase` (validates all, then charges and grants once), `grant` (idempotent reward), `select`. Equipment ownership stays in the inventory; hue ownership is `G.flags.stillblade` (in `TABLES`). Tone recipes (`tone_*`, `gives.tone`) route through `purchase` in `rpg.craft`. A future armor dye or ship livery adds a catalog and a table; `tests/workshop.mjs` proves it with an armor-dye fixture.
+
+**Acquisition.** Emerald: start. Amber/Cyan: Tollo's first-ribbon choice. Azure (Odessa, L3), Crimson and Silver (Quill, L5/L7), Violet (Grist, L8, after the Hush): bench recipes. Viridian: mastery rank 3 with any frame. Frames: Odessa bench `form_*` recipes for all non-standard frames, plus Penny's Barrow (Hearth Ember), Dredge Stores (Tallyman's Edge), Tapping Floor Workshop (Wardline Brackets), Long Library Desk (Listener's Mast), and all twelve at the Zenith outfitter (Convergence Reed L16, Vigil Refrain L18).
+
+**Limits.** Hue purchase is at the existing bench, not inside the Gear tab. Legacy saves that chose a tone keep it (index mapped to id); everyone else now starts emerald, not amber. Violet is a player hue although the Art Bible reserves violet for Silencers: owner to confirm. Reference hexes are starting points, not canon. Physical-device evidence: none.
+
 **Closeout handoff:** [BASE_GAME_IMPLEMENTATION_HANDOFF.md](docs/BASE_GAME_IMPLEMENTATION_HANDOFF.md) (register, prompts, log alongside).
 
 **Base-game completion program (Sonnet lead):** draft PR [#372](https://github.com/zwend94/veyra-burning/pull/372) holds the interiors test correction and a local baseline rerun; it also adds the daily standing orbital run (all orbits, optional `G.flags.orbitalRuns`), node-verified only. Owned corvettes also gained a crew-bunk rest. Open roadmap candidates from the source classification: property upkeep/income, companion gear, civilian vessel interaction. Do not touch Habes D/E (#360/#362) or graphics (#361/#370) files.
