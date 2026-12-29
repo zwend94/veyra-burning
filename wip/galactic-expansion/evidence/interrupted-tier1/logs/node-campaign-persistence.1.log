@@ -1,0 +1,6 @@
+ok old Format-2 saves need no Convergence record
+ok damaged campaign records are removed without mutating other state or the input
+ok every chapter checkpoint and committed ending survive Format-2 export/import
+ok orphaned completion, duplicate IDs and unknown choices cannot manufacture progress
+ok stale session cannot erase campaign progress and backup recovery retains the ending
+ok all five eligible endings survive load without changing their identity

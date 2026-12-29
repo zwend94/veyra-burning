@@ -1,0 +1,9 @@
+THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+ok    Dustrunner factory drives, boosts and animates its wheels on flat terrain
+ok    Dustrunner dismount beside a wall, blocked on all sides, and after clearing the exit
+ok    registered second-surface model drives a supported ramp and stops at the edge
+ok    forced parking refreshes collider; cross-surface boarding/collision and cleanup are isolated
+ok    full-height clearance stops at a wall and a parked ground vehicle
+ok    owned ground vehicle parking, serialized restoration, recall and invalid-pose recovery
+ok    Ashwater recovery bay validated against actual scene collision boxes
+ok    actual Kharuun lifecycle restores one rover, map location and recall, then releases it

@@ -1,3 +1,5 @@
+**2026-12-29 owner supersession.** [Galactic expansion foundations and release specification](GALACTIC_EXPANSIONS.md) governs future world scope, modular releases, expansion research and conversion of existing storylines. Any earlier language below that restricts preparation to five worlds, forbids assessment or fixes future ordering is historical. The existing release still follows its implemented campaign routing and mandatory acceptance gates.
+
 **2026-12-28 owner override:** Convergence is authorized as the first major campaign after prologue/tutorial, as guidance only: no planetary or campaign locks. Earlier design-only and local-campaign prerequisite gates below are historical. See [The Convergence](CONVERGENCE.md).
 
 > Detailed requirements, historical amendments and acceptance criteria retained from main `586a4cf`. The [master roadmap](../ROADMAP.md) is the current sequence/status; newer explicit owner decisions supersede old status, not requirements.

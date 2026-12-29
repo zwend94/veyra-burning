@@ -331,6 +331,20 @@ assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+rhythmRow));
 assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+rhythmRow.replace('300','30')));
 assert.ok(plan(['tests/wildlife-rhythms.mjs']).deterministic.includes('node-wildlife-rhythms'));
 
+// Dormant foundations are deterministic-only. An actual engine integration
+// still follows existing travel, save, and browser escalation rules.
+const galacticAdditions = source.split('\n').filter(line => line.startsWith("LIST.push(['node-galactic-expansions'") ||
+  line.includes("name.startsWith('node-galactic-')"));
+assert.equal(galacticAdditions.length, 2);
+const galacticDiff = galacticAdditions.map(line => '+' + line).join('\n');
+assert.ok(registrationOnly(galacticDiff));
+assert.ok(!registrationOnly(galacticDiff + '\n+// unexpected runner behavior'));
+const galacticPlan = plan(['js/galactic-expansions.js', 'docs/data/mission-conversion.json', 'tests/suite.cjs'],
+  false, { registryOnly: true });
+assert.equal(galacticPlan.risk, 'targeted');
+assert.ok(galacticPlan.deterministic.includes('node-galactic-expansions'));
+assert.deepEqual(galacticPlan.browser, []);
+assert.equal(plan([...galacticPlan.files, 'js/main.js'], false, { registryOnly: true }).risk, 'broad');
 // Only the exact additive native asset-quality jobs qualify for the scoped registration.
 const qualityRow="LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);";
 assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+qualityRow));

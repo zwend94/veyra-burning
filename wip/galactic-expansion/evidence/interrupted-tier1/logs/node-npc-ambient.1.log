@@ -1,0 +1,1 @@
+OK NPC ambient: static schema, no leak, fallback, per-document dedupe, fixed capped model/provider, auth/origin/kill switch, rate/cache/coalescence and stale dialogue guard
