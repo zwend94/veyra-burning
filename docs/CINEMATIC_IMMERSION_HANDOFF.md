@@ -49,3 +49,18 @@ VB_OPENING_FRAMES=1 node tests/prologue-motion.cjs phone
 ```
 
 Desktop and portrait opening captures show orbital parallax, bridge movement, and tracking during the Finch launch. An ordinary Launch input restored live flight. A Chromium mixer probe measured signal for each world and confirmed independent ambience, effects and interface mute behavior. Physical-device performance, human listening and a continuous first-hour playtest are open. See the final PR status for exact candidate check results.
+
+### Recorded checkpoints
+
+| Check | Observed result |
+| --- | --- |
+| Initial selected Tier 1 suite | 8/8 on `c708d8f`, including syntax, prologue, Convergence, registry/mission integration, save and readability. |
+| Full desktop and portrait prologue | Both passed ordinary input on `418462b` through title, flagship, orbital flight, retry, chart and landing, temporary Hush, relay, stinger, both skips and Continue. The portrait HUD exposed Swap, Push and Pull without overlap after landing. |
+| Rendered opening motion | Desktop and portrait sequences each contain 69 frames through reveal, bridge, Ivo’s dispatch and Finch tracking. The portrait capture and normal Launch ran at `418462b`. Frames are sampled from actual WebGL playback. |
+| Existing campaign Continue | Browser `campaign-cinematics.cjs desktop` passed at `418462b`, including skip, saved scene history and real Continue. |
+| Actual workshop and settings | Desktop and portrait Chromium exercised the native Odessa menu after a seeded tutorial-complete checkpoint. Both workshop rails passed live collision checks. Pause held the render camera and skip restored the same state. The independently muted music level survived title reload. The first browser fixture timed out while waiting for the unpainted menu. The corrected fixture uses the actual Next control and polls under the halted frame harness. |
+| Audio graph | Direct audio tests cover missing Web Audio, channels, bounded transitions and sources, spatial attenuation, suspension and dialogue decode/cancel/cache. Chromium at `cb8418d` measured a nonzero master RMS for each world and separately measured interface audio with ambience and effects muted. |
+| Compartment selector | Direct presentation and audio suites passed at `79955d7` with registered pad, bridge, reactor and station cases. This follow-up changes orbital walk-on beds, outside the opening and Odessa browser fixtures. |
+| Reconciliation | Read-only tree compatibility checks passed against main `a9cc294` and Dot’s candidate `827144c`. The opening and workshop browser fixtures use the isolated cinematic branch. |
+
+The remaining directed work includes a dedicated atmospheric camera sequence and broader first-hour listening and physical-device acceptance. Atmospheric descent currently uses the game’s ordinary piloting with contextual sound, and Ashwater uses live ground staging. The branch is ready for Dot’s source review. The shared pause and CI hooks and production release belong to Dot.
