@@ -5567,6 +5567,496 @@
       "status": "Native near-field quality consumer; rendered acceptance tracked separately"
     },
     {
+      "id": "listener-gate-medium",
+      "path": "assets/buildings/listener-gate-medium.glb",
+      "format": "glb",
+      "title": "Listener temple gate — medium detail",
+      "family": "listener-landmark",
+      "facing": "+Z",
+      "use": "Existing Halden Court gate; carved arch relief and spire detail, same approved pedestrian opening.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-landmark-assets.mjs",
+      "bytes": 56480,
+      "sha256": "ccf3c8ec1ad3550c69e5971b02323f3882e3931e037d3f18b68c37c01cb8a88f",
+      "triangles": 3676,
+      "draws": 3,
+      "dimensionsM": [
+        20,
+        19.1,
+        6
+      ],
+      "boundsM": [
+        [
+          -10,
+          0,
+          -2.6
+        ],
+        [
+          10,
+          19.1,
+          3.4
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "listener-gate",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original listener-gate remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "listener-gate-high",
+      "path": "assets/buildings/listener-gate-high.glb",
+      "format": "glb",
+      "title": "Listener temple gate — high detail",
+      "family": "listener-landmark",
+      "facing": "+Z",
+      "use": "Existing Halden Court gate; carved arch relief and spire detail, same approved pedestrian opening.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-landmark-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-landmark-assets.mjs",
+      "bytes": 68100,
+      "sha256": "4d84b35c21ab40d53386885c7fca20f8061f70066ee1ab065b8aa83c66c6a7bf",
+      "triangles": 4340,
+      "draws": 3,
+      "dimensionsM": [
+        20,
+        19.1,
+        6
+      ],
+      "boundsM": [
+        [
+          -10,
+          0,
+          -2.6
+        ],
+        [
+          10,
+          19.1,
+          3.4
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "listener-gate",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original listener-gate remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "zenith-crown-spire-medium",
+      "path": "assets/ships/zenith-crown-spire-medium.glb",
+      "format": "glb",
+      "title": "Zenith crown spire — medium detail",
+      "family": "fleet-exterior",
+      "facing": "-Z",
+      "use": "Existing Zenith station exterior civic observation crown; modeled gallery frames and ribs, same hull palette and envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-fleet-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-fleet-assets.mjs",
+      "bytes": 19472,
+      "sha256": "56a93ebb80d7f1f0305200d6aa4ba7f1007737068564bb7354e36c82503b18c1",
+      "triangles": 948,
+      "draws": 2,
+      "dimensionsM": [
+        26.848,
+        59.751,
+        26.848
+      ],
+      "boundsM": [
+        [
+          -13.424,
+          -0.151,
+          -13.424
+        ],
+        [
+          13.424,
+          59.6,
+          13.424
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "zenith-crown-spire",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original zenith-crown-spire remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "zenith-crown-spire-high",
+      "path": "assets/ships/zenith-crown-spire-high.glb",
+      "format": "glb",
+      "title": "Zenith crown spire — high detail",
+      "family": "fleet-exterior",
+      "facing": "-Z",
+      "use": "Existing Zenith station exterior civic observation crown; modeled gallery frames and ribs, same hull palette and envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-fleet-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-fleet-assets.mjs",
+      "bytes": 62804,
+      "sha256": "164289c8ec475f2cd3a18eca64387531c4cd56d20d48d05db381633b4e4e6b11",
+      "triangles": 3476,
+      "draws": 2,
+      "dimensionsM": [
+        26.848,
+        59.751,
+        26.848
+      ],
+      "boundsM": [
+        [
+          -13.424,
+          -0.151,
+          -13.424
+        ],
+        [
+          13.424,
+          59.6,
+          13.424
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "zenith-crown-spire",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original zenith-crown-spire remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "chandra-garden-arcade-medium",
+      "path": "assets/buildings/chandra-garden-arcade-medium.glb",
+      "format": "glb",
+      "title": "Chandra garden arcade — medium detail",
+      "family": "chandra-architecture",
+      "facing": "+Z",
+      "use": "Existing Chandra Civic Ceramic Exchange and Highwater public garden arcades; ivory/jade flutes, coffer relief and bronze trim, same exact approved column envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-production-batch-b.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-production-batch-b.mjs",
+      "bytes": 11516,
+      "sha256": "4675362f0b64b9c9995550cf751ffe4f1b3eb8942af832fbfc9e2d2c0f02e050",
+      "triangles": 466,
+      "draws": 3,
+      "dimensionsM": [
+        8,
+        4.59,
+        3.95
+      ],
+      "boundsM": [
+        [
+          -4,
+          0,
+          -2.2
+        ],
+        [
+          4,
+          4.59,
+          1.75
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "chandra-garden-arcade",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original chandra-garden-arcade remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "chandra-garden-arcade-high",
+      "path": "assets/buildings/chandra-garden-arcade-high.glb",
+      "format": "glb",
+      "title": "Chandra garden arcade — high detail",
+      "family": "chandra-architecture",
+      "facing": "+Z",
+      "use": "Existing Chandra Civic Ceramic Exchange and Highwater public garden arcades; ivory/jade flutes, coffer relief and bronze trim, same exact approved column envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-production-batch-b.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-production-batch-b.mjs",
+      "bytes": 15916,
+      "sha256": "f1eb26b7006a95b5b9538e3fc72477a7a6bc8311254576e7ef5cbe9b50eeac47",
+      "triangles": 666,
+      "draws": 3,
+      "dimensionsM": [
+        8,
+        4.59,
+        3.95
+      ],
+      "boundsM": [
+        [
+          -4,
+          0,
+          -2.2
+        ],
+        [
+          4,
+          4.59,
+          1.75
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "chandra-garden-arcade",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original chandra-garden-arcade remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "market-vendor-medium",
+      "path": "assets/characters/market-vendor-medium.glb",
+      "format": "glb",
+      "title": "Market vendor — medium detail",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Existing Ashwater trader; original teal head-wrap, folded apron and berry cloth seams, closer face geometry and original clips.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cast-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-cast-assets.mjs",
+      "bytes": 137244,
+      "sha256": "f59b3af1ac29ed4984c13e0c2415a379b99ad75ccaa65afe2817e26e7b2f7be4",
+      "triangles": 4404,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.735,
+        0.33
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        [
+          0.286,
+          1.732,
+          0.175
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        "max": [
+          0.286,
+          1.732,
+          0.175
+        ]
+      },
+      "variantOf": "market-vendor",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original market-vendor remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "market-vendor-high",
+      "path": "assets/characters/market-vendor-high.glb",
+      "format": "glb",
+      "title": "Market vendor — high detail",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Existing Ashwater trader; original teal head-wrap, folded apron and berry cloth seams, closer face geometry and original clips.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cast-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-cast-assets.mjs",
+      "bytes": 165904,
+      "sha256": "431f4fae7ac8ff9efaf385856e0f832774c399beebff568471395caebaaec58a",
+      "triangles": 5348,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.735,
+        0.33
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        [
+          0.286,
+          1.732,
+          0.175
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        "max": [
+          0.286,
+          1.732,
+          0.175
+        ]
+      },
+      "variantOf": "market-vendor",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original market-vendor remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "witness-terminal-medium",
+      "path": "assets/props/witness-terminal-medium.glb",
+      "format": "glb",
+      "title": "Quiet Works witness terminal — medium detail",
+      "family": "industrial",
+      "facing": "+Z",
+      "use": "Existing native Copper Ledger and public terminals; physically modeled screen controls and service enclosure, same interaction envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-asset-library.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-asset-library.mjs",
+      "bytes": 21816,
+      "sha256": "18b82ecb103fbbff91cab00d4fb807519b119ac779ff00133f95e0e341ec0020",
+      "triangles": 252,
+      "draws": 2,
+      "dimensionsM": [
+        0.65,
+        0.957,
+        0.552
+      ],
+      "boundsM": [
+        [
+          -0.325,
+          0,
+          -0.27
+        ],
+        [
+          0.325,
+          0.957,
+          0.282
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.325,
+          0,
+          -0.27
+        ],
+        "max": [
+          0.325,
+          0.957,
+          0.282
+        ]
+      },
+      "variantOf": "witness-terminal",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original witness-terminal remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "witness-terminal-high",
+      "path": "assets/props/witness-terminal-high.glb",
+      "format": "glb",
+      "title": "Quiet Works witness terminal — high detail",
+      "family": "industrial",
+      "facing": "+Z",
+      "use": "Existing native Copper Ledger and public terminals; physically modeled screen controls and service enclosure, same interaction envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-asset-library.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-asset-library.mjs",
+      "bytes": 42628,
+      "sha256": "d5abdd3566e0ea88cff58042c522e251bf419a5a77d46e44130c524403636d56",
+      "triangles": 540,
+      "draws": 2,
+      "dimensionsM": [
+        0.65,
+        0.957,
+        0.552
+      ],
+      "boundsM": [
+        [
+          -0.325,
+          0,
+          -0.27
+        ],
+        [
+          0.325,
+          0.957,
+          0.282
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.325,
+          0,
+          -0.27
+        ],
+        "max": [
+          0.325,
+          0.957,
+          0.282
+        ]
+      },
+      "variantOf": "witness-terminal",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original witness-terminal remains canonical",
+      "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
+      "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
       "id": "fauna-saltback",
       "path": "assets/environments/fauna-saltback.glb",
       "format": "glb",

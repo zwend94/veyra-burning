@@ -221,14 +221,14 @@ export function openHangar(tab = 'fleet') {
     }
     if (capitalYard(pl) && !G.prologueActive) {
       $('h3','',body,'Capital vessels');
-      $('p','note',body,'The corvette remains in your private orbital berth. Find it on the chart; approach and dock normally in your current spacecraft.');
+      $('p','note',body,'The capital vessel remains in your private orbital berth. Find it on the chart; approach and dock normally in your current spacecraft.');
       for (const id of CAPITAL_AVAILABLE) {
         const d=CAPITAL_HULLS[id], offer=capitalOffer(G,id,pl), card=$('div','card',body), title=$('b','',card);
         $('span','',title,d.name+' • '+d.tier);$('span','',title,offer.owned?'Owned':offer.price.toLocaleString()+' cr');
         $('p','',card,d.role);$('small','',card,d.deck+' • private orbital berth');
         if(!offer.ok&&!offer.owned)$('small','',card,offer.why);
         if(offer.owned){const status=capitalDeploymentOffer(G,id,pl);$('small','',card,id===activeCapital(G)?'Deployed':('Stored in '+capitalOrbitName(capitalStoredLocation(G,id))));if(status.ok)button(card,'Deploy stored hull','btn small','deploy-capital-'+id,()=>{if(G.api.deployCapital?.(id,pl)){audio.sfx('dock');G.api.save();ui.toast(d.name+' is deployed.','good');}else audio.sfx('deny');draw();});}
-        const b=button(card,offer.owned?'Owned':'Purchase corvette','btn small','buy-capital-'+id,()=>{
+        const b=button(card,offer.owned?'Owned':`Purchase ${d.tier}`,'btn small','buy-capital-'+id,()=>{
           if(b.disabled)return;
           const result=G.api.buyCapital?.(id,pl);
           if(!result?.ok){audio.sfx('deny');ui.toast(result?.why||'Capital berth unavailable.','info');draw();return;}

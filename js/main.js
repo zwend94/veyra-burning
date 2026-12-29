@@ -16,6 +16,7 @@ import { buildSpace, updateSpace, caps, CAPS, BELT, killCap, reviveCap, PC, PR, 
 import { createCapitalFacility } from './capital-facility.js';
 import { buildCapital } from './capitals.js';
 import { configureWritRuntime, sync as syncWrit, WRIT } from './open-muster.js';
+import { capitalRestOffer, restOwnedCorvette } from './capital-rest.js';
 import { CAPITAL_HOME_ZONE, CAPITAL_BERTH, CAPITAL_ZONES, capitalLocation } from './capital-state.js';
 import { fxRoot, updateFx, clearBolts, flash } from './fx.js';
 import { updateSignatures } from './signatures.js';
@@ -394,7 +395,7 @@ const prologue = createPrologue({
     const cut = preludeFilm = makeBridgeFilm({ loadExterior: acquireAsset });
     audio.music('off');
     const cues=createPreludeCueGate(cut,()=>updatePreludeFilm(0));
-    const close = ui.cinematic({ ...config, onCue(page) {
+    const close = ui.cinematic({ ...config, onPause: state => cut.pause(state), onCue(page) {
       cues.cue(page);
       // Original existing non-musical ambience, no score or added audio asset.
       audio.ambience((page.shot.startsWith('battle-') || ['reveal', 'launch', 'approach', 'arrival'].includes(page.shot)) ? 'space' : 'interior');
@@ -499,8 +500,12 @@ async function crossing(route) {
 function openCapitalNavigation() {
   const from=capitalLocation(G),targets=chartedPlanetsFrom(from).map(p=>p.orbit).filter(z=>z!==from&&CAPITAL_ZONES.includes(z));
   if(!targets.length||G.zone!==from||G.mode!=='foot'||placeAt(P.pos)?.id!==CAPITAL_BERTH)return;
-  ui.choose({name:'Capital navigation',sub:'Bridge passage',text:'The corvette carries your docked spacecraft. Choose a registered private berth; there is no reward or cabin fee.',opts:[
+  const rest=capitalRestOffer(G),tier=ownedCapital.berth?.cap.type==='frigate'?'frigate':'corvette';
+  ui.choose({name:'Capital navigation',sub:'Bridge passage and quarters',text:`The ${tier} carries your docked spacecraft. Choose a registered private berth, or rest safely on your private deck. There is no reward or cabin fee.`,opts:[
     ...targets.map(target=>({t:'Jump to '+orbitFor(target).name,f:()=>{setTimeout(()=>travelOwnedCapital(target),0);}})),
+    {t:`Rest in your ${tier} quarters`,note:rest.ok?'Restore health, focus and pulse charges. No fee or time skip.':rest.why,off:!rest.ok,f:()=>{
+      const result=restOwnedCorvette(G,rest);ui.toast(result.ok?`Rested in your private ${tier} quarters`:result.why,result.ok?'good':'info');
+    }},
     {t:'Remain here'}
   ]});
 }
@@ -526,7 +531,7 @@ async function travelOwnedCapital(target) {
     v.zone=target;v.pos.set(pad.x,pad.y+v.D.rest,pad.z);v.vel.set(0,0,0);v.thr=0;
     zoneRoot(target).add(v.group);sync(v);setBox(v);
     placePlayer(point.x,point.y,point.z,0);G.last=CAPITAL_BERTH;G.lastZone=target;save();
-    ui.banner(orbitFor(target).name,'Private corvette passage complete');return true;
+    ui.banner(orbitFor(target).name,`Private ${old.cap.type==='frigate'?'frigate':'corvette'} passage complete`);return true;
   }catch(error){
     if(relocated&&G.flags===origin.flags){
       // A destination lifecycle failure must not strand the player, ship or

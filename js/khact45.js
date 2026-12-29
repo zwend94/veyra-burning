@@ -11,6 +11,8 @@ import { registerContact,nudge } from './relations.js';
 import { grant } from './commerce.js';
 import * as R from './rpg.js';
 import { note } from './journal.js';
+import {carryMenu,carryObjective,CARRY_TITLE} from './kh-shared-carry.js';
+import {GREEN} from './khgreen-data.js';
 const work=[
  {title:'A name on the salvage',brief:'A returned crate bears a household tag. Ask the registry before deciding what may be copied.',finding:'The label records a household name and an inventory number; no owner authorized publication.',choices:['File the inventory number alone','Return the tag to the clerk unread'],lines:['The public ledger can identify the crate without identifying its household.','The clerk will keep the sealed household tag with the returns.'],after:['The sorting clerk has pinned a receipt with the inventory number only. The household line is blank.','The seal is intact in the private returns ledger; the public shelf records only the returned crate.']},
  {title:'Before the next wash',brief:'The road crew needs a dry-weather observation. Read the canyon gauge and recommend whose copy should be kept.',finding:'The wash gauge reads below the warning mark today. The next crossing is not guaranteed.',choices:['Post the observed reading at the supply stall','Keep a dated copy with the route witness'],lines:['A dated public reading goes beside the supply stall.','The route witness retains the dated reading for the next comparison.'],after:['A dated chalk mark at the supply stall shows the last observation, not a promise that the crossing is safe.','The witness keeps the dated reading in the route book beside the older wash observations.']},
@@ -79,10 +81,10 @@ export function createAct45(){
      ]);
    }
    if(B()===4){
-      const w=work[i],st=b().side?.[r.id],outcome=endings[b().choice][1];
+      const w=work[i],st=b().side?.[r.id],outcome=endings[b().choice][1],carry=i===1?carryMenu('witness',()=>near(r.contact)):{text:'',opts:[]};
       const start={t:'Offer help: '+w.title,f:()=>{if(B()!==4||!near(r.contact)||b().side?.[r.id])return;(b().side||={})[r.id]={step:1};G.api.save();}};
-      if(st?.step===2)return choose(names[i],w.lines[st.choice],[{t:'Close '+w.title,f:()=>{if(B()!==4||!near(r.contact)||st.step!==2)return;if(grant({credits:120,items:[['repair_kit',1]]},'kharuun_frontier_'+r.id).ok){nudge(ids[i],5,'frontier-work');advance(st,3);}}}]);
-      return choose(names[i],outcome+' '+(st?.step===3?w.lines[st.choice]+' '+w.after[st.choice]:w.brief),st?[]:[start]);
+      if(st?.step===2)return choose(names[i],w.lines[st.choice]+carry.text,[{t:'Close '+w.title,f:()=>{if(B()!==4||!near(r.contact)||st.step!==2)return;if(grant({credits:120,items:[['repair_kit',1]]},'kharuun_frontier_'+r.id).ok){nudge(ids[i],5,'frontier-work');advance(st,3);}}},...carry.opts]);
+      return choose(names[i],outcome+' '+(st?.step===3?w.lines[st.choice]+' '+w.after[st.choice]:w.brief)+carry.text,[...(st?[]:[start]),...carry.opts]);
    }
    if(i===2&&A()===2){
      return choose(names[i],'The receipts disagree with the invoice. What can you establish without guessing a culprit?',[
@@ -103,8 +105,8 @@ export function createAct45(){
    handle(r.contact,'Talk to '+names[i],()=>witness(i));
    handle(r.market,'Browse '+r.name+' Supply',()=>G.api.shop(r.id+'_supply'));
  }
- const salvage={x:F[0].x+42,z:F[0].z+44};handle(salvage,'Inspect the salvage sorting register',()=>choose('Salvage sorting register','Returned tags stay with their household crates. The public ledger records the inventory number and the condition of recovered parts; no crew can infer an owner from a broken mark.',[]));
- const gauge={x:F[1].x+39,z:F[1].z-35};handle(gauge,'Read the canyon wash notice',()=>choose('Public wash watch','A dry-weather observation is dated at the shelter before crews return to the road. It cannot promise conditions tomorrow. The route witness holds the source record.',[]));
+ const salvage={x:F[0].x+42,z:F[0].z+44};handle(salvage,'Inspect the salvage sorting register',()=>{const c=carryMenu('glass',()=>near(salvage));choose('Salvage sorting register','Returned tags stay with their household crates. The public ledger records the inventory number and the condition of recovered parts; no crew can infer an owner from a broken mark.'+c.text,c.opts);});
+ const gauge={x:F[1].x+39,z:F[1].z-35};handle(gauge,'Read the canyon wash notice',()=>{const c=carryMenu('redscar',()=>near(gauge));choose('Public wash watch','A dry-weather observation is dated at the shelter before crews return to the road. It cannot promise conditions tomorrow. The route witness holds the source record.'+c.text,c.opts);});
  function hadda(){
    if(!ready())return null;
    if(A()===0)return {text:'The Reach is closed. Irongrave’s fee register still does not match the road receipts. Visit Glass Expanse, Redscar Canyon, and the yard itself.',opts:[{t:'Open Irongrave’s ledger inquiry',f:()=>{if(ready()&&!A()){k().act4={step:1,receipts:0};G.api.metricMission?.('start','kharuun-main-4');G.api.save();}}}]};
@@ -115,7 +117,7 @@ export function createAct45(){
    if(B()===3)return {text:endings[b().choice][1],opts:[{t:'Enter the final local settlement',f:()=>{if(B()===3&&grant({credits:840},'kharuun_thirsting_act5').ok){R.addXp(R.XP.job,'job');G.api.metricMission?.('complete','kharuun-main-5');advance(b(),4,'The Thirsting World is settled under the local community’s chosen terms.');}}}]};
    return {text:B()===4?endings[b().choice][1]+' The posted frontier maintenance prices now reflect the settlement terms.':'Visit the remaining representatives before a final sitting.',opts:[]};
  }
- const point=()=>{if(A()===1)return F.find((_,i)=>!(a().receipts&1<<i))?.receipt;if(A()===2||A()===3)return F[2].contact;if(A()===4)return SITES.warden;if(B()===1)return F.find((_,i)=>!(b().witnesses&1<<i))?.contact;if(B()===2||B()===3)return SITES.warden;if(B()===4){const r=F.find(q=>[1,2].includes(b().side?.[q.id]?.step));return r?(b().side[r.id].step===1?r.receipt:r.contact):null;}};
- const objective=()=>{const p=point();if(!p)return null;if(B()===4){const i=F.findIndex(q=>[1,2].includes(b().side?.[q.id]?.step));return {title:work[i].title,text:b().side[F[i].id].step===1?'Inspect the dated local record':'Return to the local witness'};}return {title:A()<5?'Irongrave’s Ledger':'The Thirsting World',text:A()===1?'Collect three independent delivery receipts':A()===2?'Compare the receipts at Irongrave':A()===3?'Decide the remedy with the yard verifier':A()===4?'Return to Warden Hadda':B()===1?'Hear the three local representatives':'Return to the public water sitting'};};
+ const point=()=>{if(A()===1)return F.find((_,i)=>!(a().receipts&1<<i))?.receipt;if(A()===2||A()===3)return F[2].contact;if(A()===4)return SITES.warden;if(B()===1)return F.find((_,i)=>!(b().witnesses&1<<i))?.contact;if(B()===2||B()===3)return SITES.warden;if(B()===4){const r=F.find(q=>[1,2].includes(b().side?.[q.id]?.step));if(r)return b().side[r.id].step===1?r.receipt:r.contact;const c=carryObjective();return c?.site==='redscar'?gauge:c?.site==='glass'?salvage:c?.site==='court'?GREEN[1].contact:null;}};
+ const objective=()=>{const p=point();if(!p)return null;if(B()===4){const i=F.findIndex(q=>[1,2].includes(b().side?.[q.id]?.step));if(i<0){const c=carryObjective();return c?{title:CARRY_TITLE,text:c.text}:null;}return {title:work[i].title,text:b().side[F[i].id].step===1?'Inspect the dated local record':'Return to the local witness'};}return {title:A()<5?'Irongrave’s Ledger':'The Thirsting World',text:A()===1?'Collect three independent delivery receipts':A()===2?'Compare the receipts at Irongrave':A()===3?'Decide the remedy with the yard verifier':A()===4?'Return to Warden Hadda':B()===1?'Hear the three local representatives':'Return to the public water sitting'};};
  return {hadda,objective,marker(){const p=point();return p?{pos:pos(p),label:objective().text}:null;},update(dt){for(const {h,show} of handles)h.zone=show()?'kharuun':'';const p=G.api.playerPos();for(const {g,q} of cast){g.visible=Math.hypot(p.x-q.x,p.z-q.z)<180;if(g.visible)animatePerson(g,{},dt);}},dispose(){for(const {h} of handles)h.remove();for(const {g} of cast){if(g.userData.cloth)g.userData.j.hips.children[0].geometry.dispose();g.removeFromParent();}}};
 }

@@ -9,6 +9,7 @@ const {G,V3}=await import('../js/core.js'),{roots}=await import('../js/world.js'
 const {createAct45}=await import('../js/khact45.js'),{FRONTIER,FRONTIER_ROADS}=await import('../js/khfrontier-data.js'),{buildFrontier}=await import('../js/khfrontier-geometry.js');
 const {height,axisDist,EDGE,MESAS,mesaBoxes,boulders,farBoulders}=await import('../js/khland.js');
 const {upgrade}=await import('../js/saves.js');const R=await import('../js/rpg.js');
+const {CARRY_OPTS,sharedCarryState}=await import('../js/kh-shared-carry.js');
 let handles,dialog,me,world;
 G.api={playerPos:()=>me,save:()=>{},shop:()=>{},interact(o){const h={...o,remove(){handles.delete(h)}};handles.add(h);return h;}};
 ui.choose=o=>dialog=o;ui.toast=noop;
@@ -33,10 +34,47 @@ for(const [remedy,ending] of [['Publish an audited, redacted account','Retain me
   at('Read '+FRONTIER[i].name+' receipt');assert.match(dialog.text,/not yet certified/);assert.deepEqual(dialog.opts.map(o=>o.t),['Leave']);
   at('Talk to '+name);choose('Close '+t);reload();assert.equal(G.flags.kharuun.act5.side[FRONTIER[i].id].step,3);
   const saved=JSON.stringify(G.flags),money=G.credits,xp=R.rpgSave().xp;at('Read '+FRONTIER[i].name+' receipt');assert.match(dialog.text,expected[j]);assert.deepEqual(dialog.opts.map(o=>o.t),['Leave']);
-  at('Talk to '+name);assert.match(dialog.text,expected[j]);assert.deepEqual(dialog.opts.map(o=>o.t),['Leave']);assert.equal(JSON.stringify(G.flags),saved);assert.equal(G.credits,money);assert.equal(R.rpgSave().xp,xp);
+  at('Talk to '+name);assert.match(dialog.text,expected[j]);assert.deepEqual(dialog.opts.map(o=>o.t),i===1?[CARRY_OPTS.start,'Leave']:['Leave']);assert.ok(!dialog.opts.some(o=>o.t==='Offer help: '+t||o.t==='Close '+t),'original local favor cannot replay');assert.equal(JSON.stringify(G.flags),saved);assert.equal(G.credits,money);assert.equal(R.rpgSave().xp,xp);
  }
  assert.equal(G.credits,2880);at('Inspect the salvage sorting register');assert.match(dialog.text,/household crates/);at('Read the canyon wash notice');assert.match(dialog.text,/cannot promise conditions tomorrow/);unload();
 }
+// The Shared Carry uses existing water-round transactions, actual native
+// handles, an independent optional save field and both durable outcomes.
+{
+ const {createGreenCampaign}=await import('../js/khgreen-campaign.js');
+ const water=await import('../js/local-work.js'),journal=await import('../js/journal.js');
+ const settled={step:5,choice:'cut',act2:{step:6,choice:'deal'},act3:{step:6,choice:'local',evidence:7},act4:{step:5,choice:'audit',receipts:7},act5:{step:4,choice:'brokered',witnesses:7}};
+ assert.deepEqual(sharedCarryState({step:3,seen:1,choice:'paired'}),{step:1,seen:1,choice:null});
+ assert.deepEqual(sharedCarryState({step:1,seen:3,choice:'evil'}),{step:2,seen:3,choice:null});
+ assert.deepEqual(sharedCarryState({step:4,seen:3,choice:'public'}),{step:0,seen:0,choice:null});
+ for(const policy of ['public','paired']){
+  G.flags={kharuun:JSON.parse(JSON.stringify(settled))};G.zone='kharuun';G.mode='foot';G.credits=3000;G.journal=undefined;R.rpgLoad(undefined);ui.banner=noop;
+  mount();let green=createGreenCampaign();
+  const reloadBoth=()=>{const save=upgrade(JSON.parse(JSON.stringify({v:2,story:0,flags:G.flags,credits:G.credits,owned:['kestrel']})),{kestrel:1});green.dispose();unload();G.flags=save.flags;G.credits=save.credits;mount();green=createGreenCampaign();};
+  at('Talk to Route witness Ressa Darr');assert.ok(dialog.opts.some(o=>o.t===CARRY_OPTS.start));choose(CARRY_OPTS.start);
+  assert.equal(world.objective().title,'The Shared Carry');assert.match(world.objective().text,/Redscar/);G.flags.kharuun.act3.field=1;assert.equal(world.objective(),null,'active existing field survey retains guidance');delete G.flags.kharuun.act3.field;G.flags.kharuun.green={step:1};assert.equal(world.objective(),null,'active existing green inquiry retains guidance');delete G.flags.kharuun.green;
+  at('Read the canyon wash notice');let opt=dialog.opts.find(o=>o.t===CARRY_OPTS.redscar);assert.ok(opt.off,'real unfilled reserve cannot certify holding');opt.f();assert.equal(G.flags.kharuun.sharedCarry.seen,0);
+  assert.ok(water.fill().ok);assert.ok(water.pour('redscar',20).ok);assert.ok(water.tank('redscar')>=45);
+  at('Read the canyon wash notice');opt=dialog.opts.find(o=>o.t===CARRY_OPTS.redscar);assert.ok(!opt.off);me.x+=12;opt.f();assert.equal(G.flags.kharuun.sharedCarry.seen,0,'must remain within native interaction');
+  at('Read the canyon wash notice');choose(CARRY_OPTS.redscar);reloadBoth();assert.equal(G.flags.kharuun.sharedCarry.seen,1);assert.match(world.objective().text,/Glass Expanse/);
+  at('Inspect the salvage sorting register');assert.ok(dialog.opts.find(o=>o.t===CARRY_OPTS.glass).off);
+  assert.ok(water.pour('glass',20).ok);assert.ok(water.tank('glass')>=45);
+  at('Inspect the salvage sorting register');choose(CARRY_OPTS.glass);reloadBoth();assert.equal(G.flags.kharuun.sharedCarry.step,2);assert.match(world.objective().text,/Highwater Court/);
+  const before=G.credits,xp=R.rpgSave().xp;at('Talk to Civic Custodian Oren Vale');choose(CARRY_OPTS[policy]);reloadBoth();
+  assert.deepEqual(G.flags.kharuun.sharedCarry,{step:3,seen:3,choice:policy});assert.equal(G.credits,before+80);assert.equal(R.rpgSave().xp,xp+35);
+  for(const k of Object.keys(settled))assert.deepEqual(G.flags.kharuun[k],settled[k],k+' prior local state');
+  assert.equal(G.flags.granted['kharuun-shared-carry'],1);assert.ok(journal.unlocked('kharuun-shared-carry-'+policy));
+  for(const [k,value] of Object.entries(policy==='public'?{redscar_witness:8,glass_clerk:7,'kharuun-oren':5}:{redscar_witness:5,glass_clerk:5,'kharuun-oren':9})){assert.equal(G.flags.rel[k].seen['shared-carry'],1);assert.equal(G.flags.rel[k].v,value);}
+  // Both district witnesses recognize the actual recorded policy and no
+  // completed record can award money twice. The green campaign stays intact.
+  at('Read the canyon wash notice');assert.match(dialog.text,policy==='public'?/public holding-status report/:/independent dated readiness/);
+  at('Inspect the salvage sorting register');assert.match(dialog.text,policy==='public'?/public holding-status report/:/independent dated readiness/);
+  at('Talk to Civic Custodian Oren Vale');assert.ok(!dialog.opts.some(o=>o.t===CARRY_OPTS[policy]));assert.equal(G.credits,before+80);assert.equal(world.objective(),null);
+  assert.ok(!G.flags.kharuun.green,'activity doesn’t force the green campaign');
+  green.dispose();unload();
+ }
+}
+console.log('ok Shared Carry: actual two native tank deliveries, physical record guards, malformed-state recovery, both outcomes, unchanged prior acts, independent reward and persistent regional memory');
 const built=buildFrontier(),boxes=[...built.boxes,...MESAS.flatMap(m=>mesaBoxes(m)),...[...boulders(),...farBoulders()].filter(b=>b.s>1.1).map(b=>({x0:b.x-b.s*.72,x1:b.x+b.s*.72,z0:b.z-b.s*.72,z1:b.z+b.s*.72,y0:height(b.x,b.z)-1,y1:height(b.x,b.z)+b.s*.8}))];
 built.update(V3(0,900,0));assert.ok(built.groups.every(q=>q.mesh.visible!==q.silhouette.visible),'settlement silhouettes never disappear on approach');
 const clear=(x,z,r=.5)=>!boxes.some(b=>b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r&&b.y0<height(x,z)+1.8&&b.y1>height(x,z)+.15);

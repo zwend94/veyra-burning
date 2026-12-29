@@ -14,7 +14,7 @@ function model(id,path,name,builder) {
   const s=(x,y,z,w,h,d,c,o)=>m.add(root,ball,x,y,z,w,h,d,c,o);
   const c=(x,y,z,w,h,d,cl,o)=>m.add(root,cylinder,x,y,z,w,h,d,cl,o);
   builder({m,root,b,s,c});
-  const dest='assets/'+path;mkdirSync(dirname(dest),{recursive:true});writeFileSync(dest,m.encode());
+  const dest='assets/'+path;if(process.argv.includes('--quality-variants')===/witness-terminal-(medium|high)\.glb$/.test(path)){mkdirSync(dirname(dest),{recursive:true});writeFileSync(dest,m.encode());}
 }
 const pipe=(m,i,a,b,diameter,color)=>{
   const av=new T.Vector3(...a),bv=new T.Vector3(...b),d=bv.clone().sub(av),p=av.addScaledVector(d,.5);
@@ -172,11 +172,39 @@ model('kharuun-wind-ledge','environments/kharuun-wind-ledge.glb','Kharuun wind-c
     stone(x,.09+i%3*.029,z,.34+i%5*.14,.19+i%4*.085,.31+i%4*.138,i%2?0x9d654b:0xbe8c60,.3,i*.4,.18);
   }
 });
-model('witness-terminal','props/witness-terminal.glb','Quiet Works witness terminal',({m,root,b})=>{
+function witnessTerminal({m,root,b,c},tier=0){
   b(0,.098,0,.65,.196,.48,C.slate);
   b(0,.43,-.07,.27,.66,.23,C.dark);
   b(0,.78,.006,.64,.235,.51,C.silver,{rx:-.25});
   b(0,.903,.024,.52,.019,.34,C.glass,{rx:-.25});
   for(let i=0;i<3;i++) b(-.065,.914+i*.013,.13-i*.06,.29-i*.048,.009,.014,C.cool,{glow:true});
   b(.214,.91,-.04,.08,.031,.06,C.warm,{glow:true});
-});
+  if(tier>0){
+    // The original terminal serves the water-witness room and other public
+    // stations. Physical panel seams, screen surround and control clusters
+    // stay in its exact surveyed envelope; no new interaction or material.
+    for(const side of [-1,1]){
+      b(side*.276,.897,.018,.035,.018,.331,C.charcoal,{rx:-.25});
+      b(side*.099,.44,.058,.025,.34,.018,C.slate);
+      b(side*.202,.202,.14,.16,.012,.041,C.charcoal);
+    }
+    b(0,.43,.056,.18,.32,.018,C.silver);
+    b(0,.435,.068,.142,.25,.010,C.dark);
+    for(const z of [-.105,-.05,.005])b(.184,.903+.255*z+.018,z,.065,.01,.026,C.sea,{rx:-.25});
+    b(-.184,.925,.011,.047,.01,.026,C.warm,{glow:true,rx:-.25});
+    b(0,.935,.107,.40,.01,.018,C.cool,{glow:true,rx:-.25});
+    if(tier>1){
+      // Real recessed service grille, dial and individual keys, readable
+      // close to the original walking eye without screen textures.
+      for(const y of [.34,.39,.44,.49,.54])b(0,y,.076,.12,.016,.012,C.silver);
+      for(const side of [-1,1])for(const y of [.3,.57])b(side*.095,y,.075,.028,.028,.012,C.copper);
+      for(const [x,z] of [[-.16,-.09],[-.10,-.09],[-.04,-.09],[.02,-.09],[-.16,-.035],[-.10,-.035],[-.04,-.035],[.02,-.035]])
+        b(x,.903+.255*z+.023,z,.034,.014,.025,C.sea,{rx:-.25});
+      c(.24,.912,-.02,.055,.019,.055,C.slate,{rx:-.25});
+      b(.24,.931,-.025,.008,.006,.026,C.warm,{glow:true,rx:-.25});
+      for(const x of [-.22,.22])b(x,.215,-.15,.052,.037,.065,C.slate);
+    }
+  }
+}
+model('witness-terminal','props/witness-terminal.glb','Quiet Works witness terminal',b=>witnessTerminal(b));
+for(const [tier,label] of [[1,'medium'],[2,'high']])model('witness-terminal-'+label,'props/witness-terminal-'+label+'.glb','Quiet Works witness terminal',b=>witnessTerminal(b,tier));

@@ -15,7 +15,7 @@ import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLoc
 import { capitalDefinition } from './capital-catalog.js';
 
 export const SENTINEL_POSITION = Object.freeze([-6800,1800,-6200]);
-const builders = {sentinel:'ownedSentinel',wayfarer:'ownedWayfarer',bastion:'ownedBastion'};
+const builders = {sentinel:'ownedSentinel',wayfarer:'ownedWayfarer',bastion:'ownedBastion',resolute:'ownedResolute'};
 const offset=(p,x,y,z)=>Object.freeze([p[0]+x,p[1]+y,p[2]+z]);
 const anchors=Object.freeze({space:SENTINEL_POSITION,'kharuun-orbit':offset([KPOS.x,KPOS.y,KPOS.z],-9600,1800,9500),'elyndra-orbit':offset(ECENTER,-11200,2200,12800),'chandra-orbit':offset(CCENTER,-11600,2100,12400),'habes-orbit':offset(HPOS,-11600,2300,12300)});
 export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
@@ -30,9 +30,13 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
   const f = new THREE.Mesh(new THREE.PlaneGeometry(90,26),new THREE.MeshBasicMaterial({color:0x40c8d0,transparent:true,opacity:.13,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));
   f.position.set(x,y+13,z); group.add(f);
   boxes.push({x0:pos.x+x-46,x1:pos.x+x+46,y0:pos.y+y-1,y1:pos.y+y+28,z0:pos.z+z,z1:pos.z+z+1.5,foot:true});
-  const def = { type:'corvette', name:d.name+' • your ship', p:[...anchors[zone]], fac:'civil',blurb:'Your private corvette. Dock your ordinary spacecraft, visit the bridge or use the hangar.' };
+  const def = { type:d.tier, name:d.name+' • your ship', p:[...anchors[zone]], fac:'civil',blurb:`Your private ${d.tier}. Dock your ordinary spacecraft, visit the bridge or use the hangar.` };
   const cap = { id:CAPITAL_BERTH,ownedHull:id,name:def.name,type:d.tier,faction:'civil',group,fore:b.fore,aft:b.aft,boxes,defs:[],subs:[],dock:b.dock,pos,r:b.r,length:b.length,alive:true,shielded:false,locked:false,dying:0 };
   const pl = makeDockPlace(zone,CAPITAL_BERTH,cap,def,{folk:5,seed:831,lampColor:0x98e6d3});
+  // Extended shipboards use actual authored interior rectangles rather than
+  // the historical 160m corvette containment test. Old hulls are unchanged.
+  if(b.dock.areas)pl.contains=p=>b.dock.areas.some(a=>{const x=p.x-pos.x,y=p.y-pos.y,z=p.z-pos.z;return x>a.x0-1&&x<a.x1+1&&y>a.y0-4&&y<a.y1+1&&z>a.z0-1&&z<a.z1+1;});
+  if(b.dock.lamps)pl.lamps.push(...b.dock.lamps.map(([x,y,z,c])=>[x+pos.x,y+pos.y,z+pos.z,c]));
   // Existing standard rooms and corridors support a connected crowd graph.
   pl.links=linkNodes(pl.nodes,pl.boxes.filter(k=>Math.abs(k.y0-pl.y)<40),90);
   populate(pl);
@@ -82,7 +86,7 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
       const h={get zone(){return state.mode==='foot'?zone:'';},pos,r:3,label,f,remove(){}};
       state.handles.push(h);handles.push(h);
     };
-    add('briefCapitalHangar','Open your corvette hangar',onHangar);
+    add('briefCapitalHangar',`Open your ${current.cap.type} hangar`,onHangar);
     add('briefCapitalNav','Plot a capital passage',onNavigate);
     return true;
   }

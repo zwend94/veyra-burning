@@ -79,6 +79,25 @@ require('./lib.cjs').run(async p=>{
  const after=await snapshot();
  p.ok(before.credits===after.credits&&before.ship===after.ship&&equal(before.owned,after.owned)&&before.story===after.story&&equal(before.inventory,after.inventory),
    'whole walk/encounter preserves ownership/credits/story/inventory; ordinary route changed flags '+JSON.stringify(changed(before.flags,after.flags)));
+ // Optional explicitly consented follow-up: both native residents are
+ // approached via the same ordinary input, not a direct dialogue callback.
+ const policy=phone?'hold':'check',opts=await p.evaluate(()=>Crew.BEARING_OPTIONS),initialMoney=await p.evaluate(()=>VB.G.credits);
+ p.ok(await walk(g.actors[0],'Talk to Sefna Arel'),'ordinary mechanic follow-up approach');await acts();await press(opts.start);
+ p.ok(await p.evaluate(()=>Crew.bearingRecord().step===1),'only explicit mechanic consent opens the follow-up');await press('Leave');
+ p.ok(await walk(g.actors[1],'Talk to Ilan Oss'),'ordinary pilot follow-up approach');await acts();await press(opts.hear);
+ p.ok(await p.evaluate(()=>Crew.bearingRecord().step===2),'independent pilot account recorded');await press('Leave');
+ p.ok(await walk(g.actors[0],'Talk to Sefna Arel'),'ordinary return to mechanic');await acts();await press(opts[policy]);
+ const follow=await p.evaluate(async policy=>{const Rel=await import('/js/relations.js'),J=await import('/js/journal.js');return{record:Crew.bearingRecord(),sefna:Rel.value('sefna-arel'),ilan:Rel.value('ilan-oss'),entry:J.unlocked('cinder-bearing-'+policy),money:VB.G.credits,saved:Object.keys(localStorage).filter(k=>k.startsWith('veyra-burning-2-slot')).map(k=>JSON.parse(localStorage.getItem(k)))}},policy);
+ p.ok(follow.record.step===3&&follow.record.choice===policy&&follow.sefna===(policy==='check'?9:13)&&follow.ilan===(policy==='check'?13:9)&&follow.entry&&follow.money===initialMoney,'selected persistent contact outcome without a monetary reward');
+ p.ok(follow.saved.some(s=>s.flags?.rel?.['sefna-arel']?.seen?.['bearing:'+policy]===1&&s.flags?.rel?.['ilan-oss']?.seen?.['bearing:'+policy]===1),'actual format-2 save preserves both consenting contacts');await p.shot('cinder-bearing-'+tag);await press('Leave');
+ for(const [i,name] of [[0,'Sefna Arel'],[1,'Ilan Oss']]){
+  p.ok(await walk(g.actors[i],'Talk to '+name),'ordinary return to '+name);await acts();
+  const reply=await p.locator('.talk .say').textContent();p.ok((policy==='check'?/conditional|honest estimate/:/slot we could not use|slot can go/).test(reply),'actual remembered outcome from '+name);
+  for(let j=0;j<12&&await p.locator('.talk .next').isVisible();j++){const next=p.locator('.talk .next');if(phone)await next.tap();else await next.click();await run(.1);await wait(220);}
+  for(const t of Object.values(opts))p.ok(await p.locator('.talk .opts button').filter({hasText:t}).count()===0,'consent choice unavailable on revisit '+name);
+  await press('Leave');
+ }
+ p.ok(await p.evaluate(initialMoney=>VB.G.credits===initialMoney,initialMoney),'no repeat payout');
  // Reposition by ordinary walking to see the original non-symmetric cabin and bow.
  const front=await p.evaluate(()=>{const q=VB.G.places.find(x=>x.id==='cinder'),z=q.cap.pos.z+q.cap.dock.mouth[2]-35;return[q.cap.pos.x-20,q.y,z-28];});
  p.ok(await walk(front),'ordinary walk to safe forward viewing angle');

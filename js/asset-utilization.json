@@ -463,6 +463,46 @@
     "status": "Mounted",
     "locations": "Near-field high quality visual variant via asset-places.js; the original dockhand placement, collision and animation remain canonical."
   },
+  "listener-gate-medium": {
+    "status": "Mounted",
+    "locations": "Near-field medium visual variant via Halden Court native placement; original collision and route remain canonical."
+  },
+  "listener-gate-high": {
+    "status": "Mounted",
+    "locations": "Near-field high visual variant via Halden Court native placement; original collision and route remain canonical."
+  },
+  "zenith-crown-spire-medium": {
+    "status": "Mounted",
+    "locations": "Native Zenith-only near-field Medium crown merged into original two exterior material batches; original collision and route preserved."
+  },
+  "zenith-crown-spire-high": {
+    "status": "Mounted",
+    "locations": "Native Zenith-only near-field High crown merged into original two exterior material batches; original collision and route preserved."
+  },
+  "chandra-garden-arcade-medium": {
+    "status": "Mounted",
+    "locations": "Native bounded Chandra Ceramic Exchange and Highwater garden arcade tier; exact original collision/route, visual acceptance pending."
+  },
+  "chandra-garden-arcade-high": {
+    "status": "Mounted",
+    "locations": "Native bounded Chandra Ceramic Exchange and Highwater garden arcade tier; exact original collision/route, visual acceptance pending."
+  },
+  "market-vendor-medium": {
+    "status": "Mounted",
+    "locations": "Ashwater native market vendor visual tier, original scene placement/collision/rig; browser acceptance pending."
+  },
+  "market-vendor-high": {
+    "status": "Mounted",
+    "locations": "Ashwater native market vendor visual tier, original scene placement/collision/rig; browser acceptance pending."
+  },
+  "witness-terminal-medium": {
+    "status": "Mounted",
+    "locations": "Native near-field terminal variant through shared placement manager; source consumer Copper Ledger, exact original route/collider; visual acceptance pending."
+  },
+  "witness-terminal-high": {
+    "status": "Mounted",
+    "locations": "Native near-field terminal variant through shared placement manager; source consumer Copper Ledger, exact original route/collider; visual acceptance pending."
+  },
   "fauna-saltback": {
     "status": "Mounted",
     "locations": "Native planetary wildlife, Kharuun Ashwater scrub (source consumer; rendered acceptance pending)."

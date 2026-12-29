@@ -12,8 +12,24 @@ assert.ok(plan(['js/input.js']).browser.includes('live-functional-desktop'));
 assert.ok(!plan(['css/style.css']).browser.includes('live-desktop'));
 assert.ok(!plan(['css/style.css']).browser.includes('planet-travel'));
 assert.ok(plan(['assets/x.glb']).browser.includes('asset-showroom'));
+
+// Registered Cinder ordinary desktop/phone tests must not silently disappear
+// when its actual placement module, fixture, asset or shared loader changes.
+for (const path of ['js/cinder-crew.js','tests/cinder-crew.mjs','tests/cinder-crew-browser.cjs','tools/build-cinder-cast.mjs','assets/ships/crooked-lantern.glb','js/asset-library.js']) {
+  const p=plan([path]);
+  assert.equal(p.risk,'targeted',path);
+  assert.ok(p.browser.includes('cinder-crew-'),path+' native desktop/phone');
+  assert.ok(p.deterministic.includes('node-cinder-crew'),path+' deterministic actual native encounter');
+  assert.ok(!p.browser.includes('planet-travel'),path+' no unrelated campaign travel');
+}
+assert.ok(plan(['js/main.js']).browser.includes('cinder-crew-'),'shared broad smoke includes native Cinder');
+assert.ok(!plan(['css/style.css']).browser.includes('cinder-crew-'),'unrelated UI preserves targeted scope');
+
 assert.ok(plan(['js/saves.js']).browser.includes('opening-choice-torn'));
 assert.ok(plan(['js/zenith.js']).browser.includes('zenith-commercial'));
+for (const path of ['js/audio-mix.js','js/ambient-stories.js','js/prelude-cue-gate.js','js/cinematic-timeline.js','js/immersion-presentation.js','tests/prologue-motion.cjs','tests/audio-immersion.mjs']) {
+  const p=plan([path]); assert.equal(p.risk,'targeted',path); assert.ok(p.browser.includes('immersion-')&&p.browser.includes('prologue-motion-'),path); assert.ok(p.deterministic.includes('node-audio-immersion')&&p.deterministic.includes('node-immersion-presentation'),path);
+}
 assert.equal(plan(['README.md'],true).mode,'release');
 assert.equal(plan([]).mode,'runtime');
 
@@ -294,6 +310,12 @@ assert.ok(plan(['tests/wildlife-rhythms.mjs']).deterministic.includes('node-wild
 const qualityRow="LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);";
 assert.ok(registrationOnly('+++ b/tests/suite.cjs\n+'+qualityRow));
 assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+qualityRow.replace('300','30')));
+// The native case selection retains each real asset family and the regional economy route.
+for (const path of ['js/asset-quality.js','js/asset-places.js','assets/buildings/chandra-garden-arcade-high.glb','assets/props/witness-terminal-high.glb']) {
+  const p=plan([path]);for (const prefix of ['asset-quality-visual-','chandra-ceramic-quality-','kharuun-highwater-','kharuun-copper-interior-']) assert.ok(p.browser.includes(prefix),path+' '+prefix);
+}
+assert.ok(plan(['tests/local-work.cjs']).browser.includes('local-work-kharuun'));
+assert.ok(plan(['js/kh-shared-carry.js']).browser.includes('local-work-kharuun'));
 const qualityPlan=plan(['js/asset-quality.js','js/asset-places.js','tools/build-cast-assets.mjs','tools/build-cinder-cast.mjs','tools/build-kit-assets.mjs','tools/registry/quality-variants.mjs','tools/update-asset-manifest.mjs','tests/asset-quality-visual.cjs','tests/suite.cjs'],false,{registryOnly:true});
 assert.ok(qualityPlan.browser.includes('asset-quality-visual-')&&qualityPlan.browser.includes('budget-phone')&&qualityPlan.deterministic.includes('node-asset-library'));
 assert.notEqual(qualityPlan.risk,'broad');

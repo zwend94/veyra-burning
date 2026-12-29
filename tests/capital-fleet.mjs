@@ -26,7 +26,10 @@ registerOrbit({zone:'space',capitals:()=>caps,dockPolicy:(pl)=>({ok:pl.cap.facti
 const yard={id:'zenith',zone:'space'}, other={id:'halden',zone:'city'};
 const state={v:2,story:2,credits:200000,flags:{met:{intro:true}},owned:['kestrel'],ship:'kestrel',fleet:{kestrel:{wear:.6}},cargo:{ore:2},places:[],handles:[],zone:'space',mode:'foot',api:{dockedAt:()=>yard.id}};
 assert.equal(capitalOffer(state,'sentinel',other).listed,false);
-assert.equal(capitalOffer(state,'resolute',yard).listed,false);
+// The first frigate is now an actual native owned hull; all unimplemented
+// class designs remain excluded, exactly as the original invariant required.
+assert.equal(capitalOffer(state,'resolute',yard).listed,true);assert.equal(capitalOffer(state,'resolute',yard).price,350000);assert.equal(capitalOffer(state,'resolute',yard).ok,false);
+for(const id of Object.keys(CAPITAL_HULLS).filter(id=>!['sentinel','wayfarer','bastion','resolute'].includes(id)))assert.equal(capitalOffer(state,id,yard).listed,false,id+' remains registry-only');
 assert.equal(capitalOffer({...state,credits:10},'sentinel',yard).ok,false);
 assert.equal(buyCapital({...state,flags:{prologue:'chart'}},'sentinel',yard).ok,false);
 assert.equal(activeCapital(state),null);

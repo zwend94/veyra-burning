@@ -35,6 +35,48 @@ require('./lib.cjs').run(async p => {
   for (const id of ['glass', 'redscar', 'irongrave', 'reach']) { o = await at(id, 'kharuun', 'tank', id); good(o, id + ' tank'); }
   t = await use('tank', 'reach'); p.ok(/You carry \d+ litres/.test(t), 'the tank screen opens'); await view('tank-screen'); t = await press('pour-40'); p.ok(/40 litres in/.test(t || ''), 'water is poured: ' + (t || '').slice(0, 160)); await press('close'); await look('tank', 'reach'); await view('tank');
 
+  // Independent post-sitting fixture: use each existing native regional
+  // recovery point, then ordinary walking/action and real water-board UI.
+  // These regional starts are explicit; this does not claim flight replay.
+  const oldActs=await p.evaluate(()=>{VB.G.flags.kharuun={step:5,choice:'cut',act2:{step:6,choice:'deal'},act3:{step:6,choice:'local',evidence:7},act4:{step:5,choice:'audit',receipts:7},act5:{step:4,choice:'brokered',witnesses:7}};VB.G.flags.work={water:{tanks:{},load:0,at:0}};return JSON.stringify(VB.G.flags.kharuun);});
+  const opts=await p.evaluate(()=>import('/js/kh-shared-carry.js').then(m=>m.CARRY_OPTS)),policy=phone?'paired':'public';
+  const wait=ms=>p.waitForTimeout(ms),run=s=>p.sim(s,1/30),tap=async el=>{await el.waitFor({timeout:8000});await wait(220);if(phone)await el.tap();else await el.click();await run(.13);await wait(220);};
+  const action=async()=>{if(phone)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await run(.2);await wait(260);};
+  const readyTalk=async()=>{for(let i=0;i<12&&await p.locator('.talk .next').isVisible();i++)await tap(p.locator('.talk .next'));};
+  const selectTalk=async text=>{await readyTalk();await tap(p.locator('.talk .opts button').filter({hasText:text}));};
+  const startRegion=async id=>{await p.evaluate(id=>VB.spawnAt(id,'kharuun'),id);await p.settleScene();};
+  const ordinary=async(kind,id)=>{const result=await p.evaluate(async([kind,id])=>{
+   const {sites}=await import('/js/work-boards.js'),{height}=await import('/js/khland.js'),{solid}=await import('/js/world.js'),{boundedGroundPath}=await import('/js/surface-path.js');
+   const h=kind==='talk'?VB.G.handles.find(o=>o.zone==='kharuun'&&o.label===id):sites.find(o=>o.kind===kind&&o.id===id&&o.zone==='kharuun')?.handle;
+   if(!h)return {ok:false,why:'native handle missing',kind,id};
+   const start=[VB.P.pos.x,VB.P.pos.z],clear=(x,z)=>!solid(x,height(x,z)+1.1,z,.52,.75).length;
+   const goals=Array.from({length:16},(_,i)=>[h.pos.x+Math.sin(i*Math.PI/8)*1.8,h.pos.z+Math.cos(i*Math.PI/8)*1.8]).filter(q=>clear(...q)).sort((a,b)=>Math.hypot(a[0]-start[0],a[1]-start[1])-Math.hypot(b[0]-start[0],b[1]-start[1]));
+   let path=null;for(const goal of goals){path=boundedGroundPath(start,goal,{clear,center:[(start[0]+goal[0])/2,(start[1]+goal[1])/2],step:2,extent:Math.max(80,Math.abs(start[0]-goal[0])/2+50,Math.abs(start[1]-goal[1])/2+50)});if(path)break;}
+   if(!path)return {ok:false,why:'no surveyed path',kind,id,start};
+   let leg=1,frames=0;try{while(leg<path.length&&frames++<6500){const [x,z]=path[leg],d=Math.hypot(x-VB.P.pos.x,z-VB.P.pos.z);if(d<.6){leg++;continue;}B.face(x,VB.P.pos.y,z,.65);B.key('KeyW',true);VB.step(.05);if(frames%30===0)await new Promise(r=>setTimeout(r,0));}}
+   finally{B.key('KeyW',false);B.sim(.1);}
+   for(let i=0;i<12;i++){B.face(h.pos.x,VB.P.pos.y,h.pos.z,.65);VB.step(1/30);}
+   const expected=h.label,prompt=B.prompt().trim().replace(/^E\s+/,'');return {ok:leg===path.length&&prompt===expected,kind,id,expected,prompt,walked:Math.hypot(VB.P.pos.x-start[0],VB.P.pos.z-start[1])};
+  },[kind,id]);p.ok(result.ok,'ordinary local Shared Carry approach '+JSON.stringify(result));if(!result.ok)throw new Error('ordinary Shared Carry route failed: '+JSON.stringify(result));await action();};
+  await startRegion('redscar');
+  if(phone){const b=await p.locator('#tl-stick').boundingBox(),x=b.x+b.width*.5,y=b.y+b.height*.55,session=await p.context().newCDPSession(p),before=await p.evaluate(()=>VB.P.pos.toArray());await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-35}]});await run(.45);await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await session.detach();p.ok(await p.evaluate(before=>Math.hypot(VB.P.pos.x-before[0],VB.P.pos.z-before[2])>.2,before),'ordinary mobile joystick moves at Redscar recovery');}
+  await ordinary('talk','Talk to Route witness Ressa Darr');await selectTalk(opts.start);
+  p.ok(await p.evaluate(()=>VB.G.flags.kharuun.sharedCarry.step===1),'actual local contact starts optional water support');
+  await ordinary('talk','Read the canyon wash notice');await readyTalk();p.ok(await p.locator('.talk .opts button').filter({hasText:opts.redscar}).isDisabled(),'unfilled actual tank cannot certify readiness');await tap(p.locator('.talk header button'));
+  await startRegion('ashwater');await ordinary('pump','ashwater');p.ok(await p.evaluate(async()=> (await import('/js/local-work.js')).load()>85),'ordinary pump interaction actually fills carried water');
+  for(const [id,label] of [['redscar','Read the canyon wash notice'],['glass','Inspect the salvage sorting register']]){
+   await startRegion(id);await ordinary('tank',id);await p.waitForSelector('.sheeted');await tap(p.locator('.sheeted [data-k="pour-40"], .sheeted [data-k="pour-all"]').first());
+   p.ok(await p.evaluate(async id=>(await import('/js/local-work.js')).tank(id)>=45,id),'ordinary water board reaches holding reserve: '+id);await tap(p.locator('.sheeted [data-k="close"]'));
+   await ordinary('talk',label);await selectTalk(opts[id]);await view('shared-carry-'+id);
+  }
+  p.ok(await p.evaluate(()=>VB.G.flags.kharuun.sharedCarry.step===2),'both distinct real water observations recorded');
+  await startRegion('highwater-court');const before=await p.evaluate(()=>VB.G.credits);await ordinary('talk','Talk to Civic Custodian Oren Vale');await selectTalk(opts[policy]);await view('shared-carry-outcome');
+  const out=await p.evaluate(()=>{const {sharedCarry,...prior}=VB.G.flags.kharuun;return {sharedCarry,prior:JSON.stringify(Object.fromEntries(['step','choice','act2','act3','act4','act5'].map(k=>[k,prior[k]]))),credits:VB.G.credits,saved:Object.keys(localStorage).filter(k=>k.startsWith('veyra-burning-2-slot')).map(k=>JSON.parse(localStorage.getItem(k)))};});
+  p.ok(out.sharedCarry.step===3&&out.sharedCarry.choice===policy&&out.prior===oldActs&&out.credits===before+80,'real court choice, original settlement, exact bounded payment');
+  p.ok(out.saved.some(s=>s.flags?.kharuun?.sharedCarry?.choice===policy),'actual saved regional outcome');
+  await ordinary('talk','Talk to Civic Custodian Oren Vale');await readyTalk();p.ok(await p.locator('.talk .opts button').filter({hasText:opts[policy]}).count()===0,'completed activity cannot repeat');await tap(p.locator('.talk header button'));p.ok(await p.evaluate(before=>VB.G.credits===before+80,before),'revisit does not pay again');
+
+
   }
   if (does('worlds')) {
   for (const i of [0, 1, 2]) { o = await at('shattered-coast', 'elyndra', 'bed', i); good(o, 'reef bed ' + i); }

@@ -3,8 +3,9 @@
 // the hull's own materials. Models are leased only while merging; the merged
 // geometry is owned here and disposed beyond range, so nothing accumulates.
 // If a model fails to load the procedural hull stands as before.
-import { THREE, mats } from './core.js';
-import { acquireAsset } from './asset-library.js';
+import { THREE, G, mats } from './core.js';
+import { acquireAsset, assetManifest } from './asset-library.js';
+import { qualityAssetId, compatibleQualityAsset } from './asset-quality.js';
 import { retireGpuResource } from './gpu.js';
 import { ROLES, PAINT, hullFor } from './fleet-detail-data.js';
 
@@ -69,28 +70,62 @@ export function mergeDetail(hull, scenes) {
 }
 
 export const detailRange = cap => cap.r + 1500;
-export function createFleetDetail({ acquire = acquireAsset } = {}) {
+const CROWN = 'zenith-crown-spire';
+export function createFleetDetail({ acquire = acquireAsset, manifest = assetManifest, quality = () => G.quality } = {}) {
   const slots = new Map();
-  async function mount(cap, hull, slot) {
+  function retire(meshes) {
+    for (const mesh of meshes) { mesh.removeFromParent(); retireGpuResource(mesh.geometry); }
+  }
+  async function mount(cap, hull, slot, request, desired) {
     const scenes = new Map(), leases = [];
+    const current=()=>slots.get(cap)===slot&&slot.request===request;
+    let selected=desired;
     try {
+      // The crown is also used as a base fitting on other hulls; only the
+      // named civic station is eligible for its close-up detail variant.
+      if(desired&&desired!==CROWN){
+        const entries=await manifest().catch(()=>[]);
+        if(!compatibleQualityAsset(entries.find(a=>a.id===CROWN),entries.find(a=>a.id===desired)))selected=CROWN;
+      }
+      if(!current()||(slot.meshes.length&&slot.mounted===selected))return;
       const names = [...new Set(hull.rows.map(r => r[0]))];
-      const got = await Promise.allSettled(names.map(n => acquire(n)));
+      const got = await Promise.allSettled(names.map(n => acquire(n===CROWN&&selected?selected:n)));
       got.forEach((r, i) => { if (r.status === 'fulfilled') { leases.push(r.value); scenes.set(names[i], r.value.scene); } });
-      if (slots.get(cap) !== slot) return;
-      const merged = mergeDetail(hull, scenes);
+      if(!current())return;
+      if(selected&&selected!==CROWN&&!scenes.has(CROWN)){
+        // A failed upgrade never replaces a visible original/older tier. On
+        // initial approach only, use the canonical crown if detail is offline.
+        if(slot.meshes.length)return;
+        selected=CROWN;
+        try{const lease=await acquire(CROWN);leases.push(lease);scenes.set(CROWN,lease.scene);}catch{}
+      }
+      if(!current())return;
+      // Existing initial partial hull behavior is preserved. A live visual
+      // swap must not replace a complete station with a partial fitting set.
+      if(slot.meshes.length&&scenes.size!==names.length)return;
+      const merged = mergeDetail(hull, scenes), next=[];
       for (const part of ['fore', 'aft']) for (const [kind, geometry] of Object.entries(merged[part])) {
         const mesh = new THREE.Mesh(geometry, kind === 'glow' ? mats.glow : mats.hull);
         mesh.name = 'hull detail'; mesh.castShadow = false; mesh.userData.noShadow = true; mesh.userData.glow = kind === 'glow';
-        cap[part].add(mesh); slot.meshes.push(mesh);
+        if(selected&&scenes.has(CROWN))mesh.userData.fleetQualityVariant=selected;
+        next.push({part,mesh});
       }
+      const previous=slot.meshes;
+      // A complete new merged set is ready. Swap once; the same two material
+      // batches remain active, and the retired GPU buffers lose ownership.
+      for(const {part,mesh} of next)cap[part].add(mesh);
+      slot.meshes=next.map(n=>n.mesh);slot.mounted=selected&&scenes.has(CROWN)?selected:null;
+      retire(previous);
     } finally { for (const lease of leases) lease.release(); }
+  }
+  function begin(cap,hull,slot,target){
+    const request={};slot.request=request;slot.target=target;
+    slot.ready=mount(cap,hull,slot,request,target).catch(()=>{});
   }
   function drop(cap) {
     const slot = slots.get(cap);
     if (!slot) return;
-    slots.delete(cap);
-    for (const mesh of slot.meshes) { mesh.removeFromParent(); retireGpuResource(mesh.geometry); }
+    slots.delete(cap);retire(slot.meshes);
   }
   return {
     update(caps, eye) {
@@ -101,12 +136,12 @@ export function createFleetDetail({ acquire = acquireAsset } = {}) {
         const hull = hullFor(cap);
         if (!hull || !cap.fore || !cap.aft) continue;
         const distance = eye.distanceTo(cap.pos), range = detailRange(cap);
-        if (distance > range * 1.35) drop(cap);
-        else if (distance < range && !slots.has(cap)) {
-          const slot = { meshes: [] };
-          slots.set(cap, slot);
-          slot.ready = mount(cap, hull, slot).catch(() => {});
-        }
+        let slot=slots.get(cap);
+        if (distance > range * 1.35) {drop(cap);continue;}
+        const target=cap.id==='zenith'?qualityAssetId(CROWN,quality(),distance,slot?.target||CROWN):null;
+        if(distance<range&&!slot){
+          slot={meshes:[],mounted:undefined};slots.set(cap,slot);begin(cap,hull,slot,target);
+        }else if(slot&&slot.target!==target)begin(cap,hull,slot,target);
       }
     },
     drop,
