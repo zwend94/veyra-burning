@@ -1,0 +1,60 @@
+name: Asset architecture exact source review only
+on:
+  push:
+    branches: [diagnostic/asset379-visual-20261229]
+permissions:
+  contents: read
+jobs:
+  pinned-render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 28d3f1ac34830552d2debd3963f64ca2266cb01a
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Confirm source
+        run: |
+          test "$(git rev-parse HEAD)" = 28d3f1ac34830552d2debd3963f64ca2266cb01a
+          test "$(git rev-parse HEAD^{tree})" = 40b6f2dbb7b04a930dcf264f5f5f9154c4a1aa0b
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Exact fixed-camera tier evidence
+        run: |
+          set -o pipefail
+          mkdir -p ci-results
+          git log -1 --format='commit %H tree %T' > ci-results/source.txt
+          rc=0
+          for profile in desktop phone; do
+            result=0
+            timeout 760 node tests/asset-production-visual.cjs "$profile" --single=relief-shuttle 2>&1 | tee "ci-results/$profile.log" || result=$?
+            echo "$profile exit=$result" | tee -a ci-results/verdicts.txt
+            test "$result" -eq 0 || rc=1
+          done
+          cp tests/shots/production-* ci-results/ 2>/dev/null || true
+          git diff --exit-code || rc=1
+          exit "$rc"
+      - name: Preserve evidence independently of verdict
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: asset379-fixed-camera-exact-${{ github.run_attempt }}
+          path: ci-results/
+          retention-days: 7
