@@ -16,7 +16,8 @@ import {claimGround,groundRecord} from './vehicle-state.js';
 import {ROVER,buildRover,WHEEL_R} from './khrover.js';
 import {enterRover,removeVehicle} from './player.js';
 import {populate} from './crowd.js';
-import {acquireAsset,acquireRegional} from './asset-library.js';
+import {acquireAsset,acquireRegional,assetManifest} from './asset-library.js';
+import {qualityAssetId,compatibleQualityAsset} from './asset-quality.js';
 import {CHANDRA_SURFACE_VARIANTS} from './regional-asset-variants.js';
 import {setupChandraOrbit} from './chandra-orbit.js';
 import {buildChandraScene} from './chandra-scene.js';
@@ -77,18 +78,52 @@ function releaseCivic(region){
   civicSets.delete(region);for(const l of ticket.leases)l.release();
   if(scene?.civicFallbacks[region])scene.civicFallbacks[region].visible=true;
 }
+// Only the actual Votive residence building uses this existing tier
+// resolver. Keep the other three civic models and the original group
+// fallback intact; collision remains the authored scene boxes.
+function syncResidenceDetail(ticket,cam){
+  const r=ticket.residence;if(!r)return;
+  const id=r.slot.id;
+  const desired=qualityAssetId(id,G.quality,Math.hypot(cam.x-r.slot.x,cam.y-r.slot.y,cam.z-r.slot.z),r.wanted);
+  if(desired===r.wanted)return;
+  r.wanted=desired;const generation=++r.generation;
+  if(desired===r.selected)return;
+  const valid=()=>scene&&civicSets.get('votive')===ticket&&r.generation===generation;
+  assetManifest().then(entries=>{
+    if(!valid())return null;
+    const profile=entries.find(a=>a.id===desired),base=entries.find(a=>a.id===id);
+    if(!profile||!base||(desired!==id&&!compatibleQualityAsset(base,profile)))return null;
+    return acquireSurface(profile.id);
+  }).then(lease=>{
+    if(!lease)return;
+    if(!valid()){lease.release();return;}
+    const old=r.lease,index=ticket.leases.indexOf(old);
+    if(index<0){lease.release();return;}
+    lease.scene.position.copy(old.scene.position);lease.scene.scale.copy(old.scene.scale);
+    lease.scene.userData.assetVariantId=desired;
+    root.add(lease.scene);ticket.leases[index]=lease;r.lease=lease;r.selected=desired;
+    old.release();
+  }).catch(()=>{}); // Existing visible building remains if a variant is refused.
+}
 function syncCivicAssets(cam){
   if(!scene||!cam)return;
   for(const [region,centre] of Object.entries(civicCentres)){
     const d=cam.distanceTo(centre);
     if(d>240){releaseCivic(region);continue;}
-    if(d>190||civicSets.has(region))continue;
+    const existing=civicSets.get(region);
+    if(existing){if(region==='votive')syncResidenceDetail(existing,cam);continue;}
+    if(d>190)continue;
     const slots=scene.visualSlots.filter(q=>q.region===region),ticket={leases:[]};
     civicSets.set(region,ticket);
     Promise.allSettled(slots.map(async slot=>({slot,lease:await acquireSurface(slot.id)}))).then(results=>{
       const good=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
       if(!scene||civicSets.get(region)!==ticket||good.length!==slots.length){for(const {lease} of good)lease.release();return;}
-      for(const {slot,lease} of good){ticket.leases.push(lease);lease.scene.position.set(slot.x,slot.y,slot.z);lease.scene.scale.setScalar(slot.scale);root.add(lease.scene);}
+      for(const {slot,lease} of good){
+        ticket.leases.push(lease);lease.scene.position.set(slot.x,slot.y,slot.z);lease.scene.scale.setScalar(slot.scale);root.add(lease.scene);
+        if(region==='votive'&&slot.id==='residence-stack'){
+          lease.scene.userData.assetVariantId=slot.id;ticket.residence={slot,lease,selected:slot.id,wanted:slot.id,generation:0};
+        }
+      }
       scene.civicFallbacks[region].visible=false;
     });
   }
