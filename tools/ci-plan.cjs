@@ -136,7 +136,7 @@ const sharedLive=/^js\/(input|city|space|crowd|post|weather)\.js$/;
 const policyOnly = new Set(['.github/workflows/validation.yml','tools/ci-plan.cjs','tools/ci-schedule.cjs','tools/ci-verdict.cjs','tests/ci-verdict.cjs','tests/ci-plan.cjs','tools/check-doc-links.cjs','tests/doc-links.cjs']);
 const all = Object.keys(areas);
 const critical = /^(index\.html|manifest\.webmanifest|sw\.js|vercel\.json|js\/(main|core|player|saves|missions|universe|world)\.js$|js\/vendor\/|tests\/(suite|runner|lib|baseline)|\.github\/)/;
-const docs = f => /\.md$/i.test(f) && !f.startsWith('assets/');
+const docs = f => (/\.md$/i.test(f) && !f.startsWith('assets/')) || f.startsWith('wip/galactic-expansion/evidence/');
 const unique = x => [...new Set(x)];
 // Strictly recognize reviewed additive registration checkpoints. The ambient
 // checkpoint includes only its exact new jobs and an API snapshot inclusion;
