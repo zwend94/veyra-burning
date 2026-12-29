@@ -19,6 +19,7 @@ const routes=Object.freeze({
   wells:['kharuun','wells','Verdant Wells'],
   'aureate-terrace':['kharuun','aureate-terrace','Aureate Terrace'],
   'highwater-court':['kharuun','highwater-court','Highwater Court'],
+  sevenbridge:['chandra','chandra-sevenbridge','Sevenbridge'],
   'kite-harbour':['chandra-orbit','chandra-kite-harbour','Kite Harbour'],
   'pelagic-reef-overlook':['elyndra','pelagic-reef-overlook','Pelagic Reef Overlook'],
   'verdant-high-canopy':['elyndra','verdant-high-canopy','Verdant High Canopy'],

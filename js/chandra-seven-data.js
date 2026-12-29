@@ -87,7 +87,11 @@ export const PLACES = [
   { id: 'chandra-kilnside', name: 'Kilnside', at: [-130, 160], pad: [-52, 214], spawn: [-60, 196], ext: 120, folk: 7, blurb: 'The tileworks, and the smoke that half the ward votes about.' },
   { id: 'chandra-glasswood', name: 'The Glasswood', at: [424, 150], pad: [418, 190], spawn: [424, 178], ext: 60, folk: 0, blurb: 'A hill forest whose leaves hold the daylight for an hour after dusk.' },
 ];
+// The public city itself is an existing registered arrival. Keep its
+// map row tied to that place, rather than approximating with a sublocation.
+const mainTown=PLACES.find(p=>p.id==='chandra-sevenbridge');
 export const CHART = [
+  [mainTown.id,mainTown.name,mainTown.blurb,mainTown.at],
   ['seven-ward-hall', 'Ward Hall', 'Eight councillors, one clock, and a chair for borrowing.', [46.8, -18]], ['seven-playhouse', 'The Halcyon Playhouse', 'Three hundred seats and a prompter\u2019s box.', [129.6, -18]],
   ['seven-tileworks', 'Osk Tileworks', 'Three bottle kilns and forty kinds of white.', [-129.6, 134]], ['seven-letter-office', 'The Dead Letter Office', 'Where Chandra keeps what it could not deliver.', [75.6, 110]],
   ['seven-tram-hall', 'Tram Hall', 'The civic tram back to Votive, Lakecrest and Orchard Rise.', [-22, -180]], ['seven-clay-pits', 'The Clay Pits', 'Flooded workings west of the city, very quiet.', [-430, 30]],
