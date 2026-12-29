@@ -6,7 +6,7 @@ Branch `feature/cinematic-immersion`. The draft records the exact starting revis
 
 - **The Uncounted Run.** The orbital camera moves past the Measured Horizon and escorts. Quill crosses the deck on the existing walk clip. Ivo takes the dispatch in an authored reaction shot. Practical lighting follows the bridge activity. The launch cuts to the moving Finch before normal flight. The orbital and bridge beds use different synth profiles with the existing score on the bookends. At Ashwater, the relay operator walks over native terrain and the existing Send action produces a spatial Hush note and a restrained indicator response.
 - **The Convergence.** Odessa offers **View story scene: The blank arrival** after tutorial completion for eligible new players. The scene uses the native workshop, captioned staging, collision-checked rails and synchronized procedural cues. Choosing the cinematic grants no reward and leaves the original Arrivals conversation available.
-- **Sound and environmental captions.** Settings exposes separate music, ambience, dialogue, UI and effects level and mute. The presentation adapter samples current place and travel context at four hertz. Quiet visits surface local announcements, civilian exchanges and commerce. Outcome lines require the matching public or earned record. The supplied captions are unvoiced.
+- **Sound and environmental captions.** Settings exposes separate music, ambience, dialogue, UI and effects level and mute. The presentation adapter samples current place and travel context at four hertz. It uses registered landing pads, bridge consoles and reactor spots to switch orbital beds as the player walks. Quiet visits surface local announcements, civilian exchanges and commerce. Outcome lines require the matching public or earned record. The supplied captions are unvoiced.
 
 ## Interfaces and ownership
 
@@ -33,6 +33,8 @@ for (const device of ['desktop', 'phone']) {
   LIST.push(['prologue-motion-' + device, 'prologue-motion.cjs', device]);
 }
 ```
+
+Add the two new desktop/phone prefixes to the narrative browser selection in `tools/ci-plan.cjs` if the new jobs should also run under routine changed-file validation. The full tier picks them up from the registry.
 
 ## Verification
 
