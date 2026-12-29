@@ -5,6 +5,7 @@ import {Box3,Vector3,Quaternion,AnimationMixer,Raycaster,Group,DoubleSide} from 
 import {decodeHeroGLB,HERO_LIMITS,HERO_PATH} from '../js/hero-model.js';
 import {createPerformance} from '../js/hero-performance.js';
 import {decodeLibraryGLB,inspectLibraryGLB,createAssetLibrary,ASSET_LIMITS} from '../js/asset-library.js';
+import {inspectGltfAsset} from '../js/asset-gltf-profile.js';
 import {SETS,walkAssetRoom} from '../js/asset-showroom-sets.js';
 
 const root=new URL('../',import.meta.url);
@@ -51,6 +52,11 @@ for(const a of list){
   if(a.format==='webp'){
     assert.equal(f.toString('ascii',8,12),'WEBP');assert.ok(a.bytes<=24*1024);
     assert.match((a.sourceArchiveSha256??a.sourceSha256),/^[0-9a-f]{64}$/);assert.ok(a.downloadUrl&&a.licenseUrl);
+    continue;
+  }
+  if (a.profile==='gltf2') {
+    const {metrics}=inspectGltfAsset(f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength),a.category,a.qualityTier);
+    for (const [key,value] of Object.entries(metrics)) assert.equal(value,a[key],a.id+' '+key);
     continue;
   }
   const model=decodeLibraryGLB(f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength));
@@ -190,7 +196,7 @@ await assert.rejects(overBytes.listing(),/manifest byte limit/);
   assert.equal(broken.usage().bytes,0,'a failed load gives its reservation back');
   served.fail=false;(await broken.get(extended[1].id)).release();
   const shipped=createAssetLibrary({fetcher:fake,root:new URL('https://fixture.invalid/'),budget:{bytes:8*1024*1024,triangles:150000}});
-  const models=list.filter(a=>a.format==='glb');
+  const models=list.filter(a=>a.format==='glb'&&!a.textureSize); // Basis transcoding is covered by the browser fixture.
   assert.ok(models.length>64&&models.length<=ASSET_LIMITS.registry);
   // Shipped registry is larger than the concurrent resident cap. Actual
   // scene-sized windows exercise every real model under the unchanged mobile
@@ -395,15 +401,21 @@ assert.deepEqual(lib.usage(),{bytes:0,triangles:0,loading:0,queued:0});
  for(const [id,f] of Object.entries(ASSET_QUALITY)){
   const base=list.find(r=>r.id===id),models=[base,...[f.medium,f.high].map(i=>list.find(r=>r.id===i))];
   assert.ok(qualityAssetId(id,0,1)===id&&qualityAssetId(id,1,1)===f.medium&&qualityAssetId(id,2,1)===f.high);
-  assert.equal(qualityAssetId(id,3,1),f.high);assert.equal(qualityAssetId(id,3,f.range*1.10),f.high);
-  assert.equal(qualityAssetId(id,3,f.range*1.16),id);assert.equal(qualityAssetId(id,3,f.range*1.16,f.high),f.high);
-  assert.equal(qualityAssetId(id,3,f.range*1.36,f.high),id);
+  const ultra=f.ultra??f.high;
+  assert.equal(qualityAssetId(id,3,1),ultra);assert.equal(qualityAssetId(id,3,f.range*1.10),ultra);
+  assert.equal(qualityAssetId(id,3,f.range*1.16),id);assert.equal(qualityAssetId(id,3,f.range*1.16,ultra),ultra);
+  assert.equal(qualityAssetId(id,3,f.range*1.36,ultra),id);
   assert.equal(qualityAssetId(id,2,f.range+1),id);assert.equal(qualityAssetId(id,2,f.range+1,f.high),f.high);
   assert.equal(qualityAssetId(id,2,f.range*1.19,f.high),id);
   assert.ok(compatibleQualityAsset(base,models[1])&&compatibleQualityAsset(base,models[2]));
   assert.equal(compatibleQualityAsset(base,{...models[1],boundsM:[[0,0,0],[1,1,1]]}),false);
   assert.equal(compatibleQualityAsset(base,{...models[2],variantOf:'unrelated'}),false);
   assert.ok(models[0].triangles<models[1].triangles&&models[1].triangles<models[2].triangles);
+  if (f.ultra) {
+    const row=list.find(a=>a.id===f.ultra);
+    assert.ok(compatibleQualityAsset(base,row));assert.ok(row.triangles>models[2].triangles);
+  }
+  if(models.some(a=>a.profile==='gltf2'))continue;
   const decoded=models.map(a=>decodeLibraryGLB(asBuffer(bytes.get(a.path)),finishProfile(a)));
   const joints=m=>{const p=[];m.scene.traverse(o=>{if(o.isGroup)p.push([o.name,o.position.toArray(),o.parent?.name??null]);});return p;};
   const clips=m=>m.animations.map(c=>[c.name,c.duration,c.tracks.map(t=>[t.name,Array.from(t.times),Array.from(t.values)])]);
@@ -434,3 +446,48 @@ assert.deepEqual(lib.usage(),{bytes:0,triangles:0,loading:0,queued:0});
  assert.deepEqual(lib.usage(),{bytes:0,triangles:0,loading:0,queued:0});
  console.log('ok quality geometry, canonical bounds and exact animation tracks '+JSON.stringify(stats));
 }
+
+// Cancel one waiter without aborting the shared decode. Cancel the last
+// waiter of a pending fetch and recover using the exact same manifest ID.
+{
+  const url = new URL('https://cancel.invalid/');
+  let unblock, begin, requests = 0, pendingSignal;
+  const nextDownload = () => new Promise(resolve => { begin = resolve; });
+  const library = createAssetLibrary({ root: url, fetcher: async (address, {signal}) => {
+    if (address.pathname.endsWith('manifest.json')) return new Response(raw);
+    requests++;
+    pendingSignal = signal;
+    return new Promise((resolve, reject) => {
+      unblock = () => resolve(new Response(bytes.get(address.pathname.slice(1))));
+      signal.addEventListener('abort', () => reject(signal.reason), {once:true});
+      begin();
+    });
+  }});
+  const a = new AbortController(), b = new AbortController();
+  let started = nextDownload();
+  const first = library.get('witness-terminal',{signal:a.signal});
+  const second = library.get('witness-terminal',{signal:b.signal});
+  await started;
+  a.abort();
+  await assert.rejects(first,{name:'AbortError'});
+  assert.equal(pendingSignal.aborted,false);
+  unblock();
+  const lease = await second;
+  assert.equal(requests,1);
+  lease.release();
+  const c = new AbortController();
+  started = nextDownload();
+  const cancelled = library.get('witness-terminal',{signal:c.signal});
+  await started;
+  c.abort();
+  await assert.rejects(cancelled,{name:'AbortError'});
+  assert.ok(pendingSignal.aborted);
+  started = nextDownload();
+  const recovered = library.get('witness-terminal');
+  await started;
+  unblock();
+  (await recovered).release();
+  assert.deepEqual(library.usage(),{bytes:0,triangles:0,loading:0,queued:0});
+  assert.deepEqual(library.resources(),{gpuBytes:0,resident:0,leases:0});
+}
+console.log('ok   shared asset cancellation, retry and complete disposal');

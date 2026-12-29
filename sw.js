@@ -3,7 +3,7 @@
 const VERSION = 'v1';
 const CACHE = 'veyra-' + VERSION;
 const GLB_CACHE = 'veyra-glb-sha256-v1';
-const GLB_MAX = 256, GLB_BYTES = 256 * 1024;
+const GLB_MAX = 256, GLB_BYTES = 256 * 1024, GLB_RESPONSE_BYTES = 1024 * 1024;
 const GLB_PATH = /^\/assets\/[a-z-]+\/[a-z0-9-]+\.glb$/;
 const GLB_QUERY = /^\?sha256=([a-f0-9]{64})$/;
 let glbWrites = Promise.resolve();
@@ -77,7 +77,7 @@ async function networkFirst(req, url) {
 async function verifiedGLB(res,hash){
   if(!res||res.status!==200||res.type!=='basic'||!self.crypto?.subtle)return false;
   const advertised=Number(res.headers.get('content-length')||0);
-  if(advertised>GLB_BYTES)return false;
+  if(advertised>GLB_RESPONSE_BYTES)return false;
   const reader=res.clone().body?.getReader();
   if(!reader)return false;
   let bytes=0;const chunks=[];
@@ -85,14 +85,14 @@ async function verifiedGLB(res,hash){
     for(;;){
       const {value,done}=await reader.read();if(done)break;
       bytes+=value.byteLength;
-      if(bytes>GLB_BYTES){void reader.cancel();return false;}
+      if(bytes>GLB_RESPONSE_BYTES){void reader.cancel();return false;}
       chunks.push(value);
     }
     if(bytes<32)return false;
     const data=new Uint8Array(bytes);let offset=0;
     for(const chunk of chunks){data.set(chunk,offset);offset+=chunk.length;}
     const digest=new Uint8Array(await self.crypto.subtle.digest('SHA-256',data));
-    return Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')===hash;
+    return Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')===hash ? bytes : 0;
   }catch{return false;}finally{reader.releaseLock();}
 }
 async function versionedGLB(req,url,hash){
@@ -112,8 +112,9 @@ async function versionedGLB(req,url,hash){
     res=await old?.match(url.origin+url.pathname).catch(()=>null);
     if(!await verifiedGLB(res,hash))throw error;
   }
-  if(!await verifiedGLB(res,hash))return new Response('Asset content mismatch',{status:502});
-  if(cache&&req.cache!=='no-store'){
+  const verifiedBytes=await verifiedGLB(res,hash);
+  if(!verifiedBytes)return new Response('Asset content mismatch',{status:502});
+  if(cache&&verifiedBytes<=GLB_BYTES&&req.cache!=='no-store'){
     const copy=res.clone();
     const write=glbWrites.then(async()=>{
       // Keep the current and one prior verified version per pathname, bounded

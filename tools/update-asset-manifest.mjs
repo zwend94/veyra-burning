@@ -4,6 +4,8 @@ import {Box3,Vector3} from '../js/vendor/three/build/three.module.min.js';
 import {decodeLibraryGLB} from '../js/asset-library.js';
 import {decodeHeroGLB} from '../js/hero-model.js';
 import {collection} from './asset-registry.mjs';
+import { describeProductionAsset } from './asset-production.mjs';
+import { compatibleQualityAsset } from '../js/asset-quality.js';
 
 const modelUses={
   valechtunic:{title:'Valech civilian command prototype',facing:'+Z',use:'Provisional original crested civilian commander; review against character bible.'},
@@ -50,25 +52,37 @@ for(const file of existsSync(own)?readdirSync(own).filter(f=>f.endsWith('.mjs'))
   }
 }
 for(const [id,row] of Object.entries(added)){
-  const path='assets/'+row.path+'.glb',b=readFileSync(path),a=decodeLibraryGLB(b.buffer.slice(b.byteOffset,b.byteOffset+b.length));
-  const bounds=new Box3().setFromObject(a.scene),round=v=>v.toArray().map(n=>+n.toFixed(3));
-  const min=round(bounds.min),max=round(bounds.max);
+  const path='assets/'+row.path+'.glb',b=readFileSync(path);
+  let metrics, profile = {};
+  if(row.profile==='gltf2'){
+    if(!row.source||!existsSync(row.source)||!row.sourceUrl)throw Error('missing production authoring source: '+id);
+    metrics=await describeProductionAsset(b,row);
+    profile={profile:row.profile,category:row.category};
+  }else{
+    const a=decodeLibraryGLB(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));
+    const bounds=new Box3().setFromObject(a.scene),round=v=>v.toArray().map(n=>+n.toFixed(3));
+    metrics={triangles:a.triangles,draws:a.draws,dimensionsM:round(bounds.getSize(new Vector3())),
+      boundsM:[round(bounds.min),round(bounds.max)],animations:a.animations.map(c=>c.name)};
+    a.dispose();
+  }
+  const [min,max]=metrics.boundsM;
+  const base=row.variantOf&&assets.find(a=>a.id===row.variantOf);
   if(row.provenance){
     const p=row.provenance;
     if(p.license!=='CC0-1.0'||!p.creator||!p.attribution||!/^https:\/\//.test(p.licenseUrl)||!/^https:\/\//.test(p.downloadUrl)||!/^[0-9a-f]{64}$/.test(p.sourceSha256)||!Array.isArray(p.sourceFiles)||!p.sourceFiles.length)
       throw Error('external asset provenance incomplete: '+id);
   }
-  assets.push({id,path,format:'glb',title:row.title,family:row.family,facing:row.facing,use:row.use,
+  const asset={id,path,format:'glb',title:row.title,family:row.family,facing:row.facing,use:row.use,
     creator:'Veyra Burning contributors',license:'Apache-2.0',attribution:'Project LICENSE applies; no separate third-party credit.',
     ...(row.provenance??{}),source:row.source,sourceUrl:row.sourceUrl??('https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/'+row.source),
-    bytes:b.length,sha256:hash(b),triangles:a.triangles,draws:a.draws,dimensionsM:round(bounds.getSize(new Vector3())),
-    boundsM:[min,max],animations:a.animations.map(c=>c.name),
-    collision:row.collision===false?{type:'none'}:{type:'box',min,max,...(row.collision??{})},
+    bytes:b.length,sha256:hash(b),...metrics,...profile,
+    collision:row.profile==='gltf2'&&base?base.collision:row.collision===false?{type:'none'}:{type:'box',min,max,...(row.collision??{})},
     ...(row.variantOf?{variantOf:row.variantOf,qualityTier:row.qualityTier}:{}),
     lod:row.lod??'single level',
     optimization:row.optimization??'Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.',
-    status:row.status??'rendered in the workbench with software WebGL; physical-device acceptance pending'});
-  a.dispose();
+    status:row.status??'rendered in the workbench with software WebGL; physical-device acceptance pending'};
+  if(row.profile==='gltf2'&&row.variantOf&&!compatibleQualityAsset(base,asset))throw Error('incompatible production variant: '+id);
+  assets.push(asset);
 }
 // The one skinned close-up character: its own loader (js/hero-model.js), outside
 // the rigid library profile and never listed by the workbench.

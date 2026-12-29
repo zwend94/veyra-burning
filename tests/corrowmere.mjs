@@ -31,6 +31,7 @@ let line = '', opts = [], shop = '', saves = 0; const banners = [];
 Object.assign(G, { zone: 'habes', mode: 'foot', flags: {}, credits: 5000, player: { alive: true, pos: V3(), hp: 100, maxHp: 100, focus: 60, focusMax: 60 }, places: planet.regions(), handles, vehicles: [], ents: [] }); rpgLoad(); journalLoad();
 ui.choose = q => { opts = q.opts; line = [q.text].flat().join('\n'); }; ui.banner = (...a) => banners.push(a.join(' ')); ui.toast = noop;
 G.api = { save() { saves++; }, radio: noop, shop(id) { shop = id; }, heal(n) { G.player.hp = Math.min(G.player.maxHp, G.player.hp + n); }, placeAtPoint(x, y, z) { G.player.pos.set(x, y, z); }, interact(d) { const h = { ...d, remove() { handles.splice(handles.indexOf(h), 1); } }; handles.push(h); return h; }, removeEnts: noop };
+await (await import('../js/universe.js')).prepareZone('habes');
 planet.load(); const home = handles.length, tick = (dt = 1 / 60) => planet.campaign.update(dt), root = zoneRoot('habes').children.find(c => c.name === 'Corrowmere');
 tick(); assert.equal(root.children.length, 1, 'from Glassmere only the skyline is mounted'); assert.ok(root.children[0].visible);
 // The original Habes seabed is the sole native visible bottom at the former

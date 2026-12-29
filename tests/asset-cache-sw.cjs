@@ -32,6 +32,14 @@ function fetchIt(url,cache='default'){let response;events.fetch({request:{url,ca
  assert.equal((await fetchIt(third,'reload')).status,200);assert.equal((await c.keys()).length,256);
  const fresh=origin+'/assets/props/no-store.glb?sha256='+hash(bytes);
  assert.equal((await fetchIt(fresh,'no-store')).status,200);assert.equal(await c.match(fresh),undefined);
+ const large = Buffer.alloc(512*1024, 1);
+ bytes=large;
+ const production=origin+'/assets/ships/large.glb?sha256='+hash(bytes);
+ assert.equal((await fetchIt(production)).status,200,'larger production GLB verified online');
+ assert.equal(await c.match(production),undefined,'disk cache still bounded by original per-entry allowance');
+ bytes=Buffer.alloc(1024*1024+4, 1);
+ assert.equal((await fetchIt(origin+'/assets/ships/too-large.glb?sha256='+hash(bytes))).status,502);
+ bytes=Buffer.from(payload);bytes[bytes.length-1]^=1;bytes[bytes.length-2]^=1;
  assert.equal(fetchIt(origin+'/telemetry-config.json'),undefined);assert.equal(fetchIt(origin+'/speed-insights-config.json'),undefined);
  // Offline warming must not populate unchecked model bytes or monitoring JSON.
  let wait;events.message({data:{keep:[fresh,origin+'/speed-insights-config.json',origin+'/index.html']},waitUntil(p){wait=p;}});await wait;

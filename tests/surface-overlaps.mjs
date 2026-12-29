@@ -78,6 +78,7 @@ export function overlaps(root) {
 let bad = 0;
 for (const name of names) {
   const planet = [...uni.allPlanets()].find(p => p.id === name);
+  await uni.prepareZone(planet.zone);
   G.zone = planet.zone; if (planet.regions) G.places.push(...planet.regions()); planet.load();
   const hits = overlaps(world.zoneRoot(planet.zone)), area = hits.reduce((s, h) => s + h.area, 0);
   const over = area > (LIMIT[name] ?? 0); if (over) bad++;

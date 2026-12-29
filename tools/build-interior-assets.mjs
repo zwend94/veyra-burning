@@ -1,6 +1,7 @@
 // Two pieces for walk-in rooms: a bar with its back shelves, and a table set
 // with a hanging lamp. Warm, worn and lit from where people sit. Metres,
 // fronts +Z. node tools/build-interior-assets.mjs
+import { pathToFileURL } from 'node:url';
 import {writeFileSync} from 'node:fs';
 import {workshop,C,GLOW,METAL} from './asset-shapes.mjs';
 
@@ -37,7 +38,7 @@ function bar() {
   return k.w;
 }
 
-function tableSet(tier=0) {
+export function tableSet(tier=0) {
   const k=kit('table-set','Table, stools and hanging lamp',311),{p,lit,cup,bottle}=k;
   p.prism('y',p.ngon(0,0,.66,10),.72,.8,WOOD_B);
   p.prism('y',p.ngon(0,0,.07,6),.05,.72,IRON,{caps:[false,false],bucket:METAL});
@@ -68,7 +69,7 @@ function tableSet(tier=0) {
     for(const [x,z,c] of [[-.3,.1,STONE],[.34,-.15,0xd8c9a6],[.1,.36,STONE]])
       p.prism('y',p.ngon(x,z,.04,10),.904,.916,c,{caps:[false,false]});
   }
-  if(tier===2){
+  if(tier>=2){
     // Visible radial tabletop panel joinery, upholstered welt, stool bracing
     // and sculpted shade ribs retain the canonical silhouette and collision.
     for(let i=0;i<10;i++){
@@ -89,10 +90,32 @@ function tableSet(tier=0) {
       p.prism('y',p.ngon(x,z,.082,12),.801,.817,STONE,{caps:[false,true]});
     p.prism('y',p.ngon(.22,-.36,.115,12),.802,.842,WOOD_C,{caps:[false,true]});
   }
+  if(tier===3){
+    // Inlaid ceramic compass, ribbed drinkware and brass leg ferrules.
+    for(let i=0;i<36;i++){
+      const a=i*Math.PI/18,c=Math.cos(a),s=Math.sin(a);
+      const point=(r,o)=>[c*r-s*o,.805,s*r+c*o];
+      p.quad(point(.15,-.01),point(.30,-.01),point(.30,.01),point(.15,.01),i%3?BRASS:STONE,{both:true});
+    }
+    for(const [x,z] of [[-.3,.1],[.34,-.15],[.1,.36]]){
+      const cups=p.ngon(x,z,.046,24);
+      p.prism('y',cups,.827,.911,STONE,{caps:[false,false]});
+      p.prism('y',p.ngon(x,z,.049,24),.898,.911,BRASS,{caps:[false,false],bucket:METAL});
+    }
+    for(const [x,z] of [[-.98,.15],[.9,-.45],[.3,.96]])
+      for(const dx of [-.13,.13])for(const dz of [-.13,.13])
+        p.prism('y',p.ngon(x+dx,z+dz,.035,12),.025,.09,BRASS,{bucket:METAL});
+    for(let i=0;i<24;i++){
+      const a=i*Math.PI/12,x=Math.cos(a),z=Math.sin(a);
+      p.prism('y',p.ngon(x*.11,z*.11,.012,6),2.202,2.294,BRASS,{bucket:METAL,caps:[false,false]});
+    }
+  }
   return k.w;
 }
 
 const out=(path,w)=>writeFileSync(new URL('../assets/'+path,import.meta.url),w.encode());
-out('interiors/tavern-bar.glb',bar());
-out('interiors/table-set.glb',tableSet());
-for(const [tier,label] of [[1,'medium'],[2,'high']])out('interiors/table-set-'+label+'.glb',tableSet(tier));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  out('interiors/tavern-bar.glb',bar());
+  out('interiors/table-set.glb',tableSet());
+  for(const [tier,label] of [[1,'medium'],[2,'high']])out('interiors/table-set-'+label+'.glb',tableSet(tier));
+}

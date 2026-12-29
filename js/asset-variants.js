@@ -85,11 +85,11 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(${paint}),markMask*0.88);`);
   copy.customProgramCacheKey = () => original.customProgramCacheKey() + ':band:' + [start,end,above,paint].join(':');
 }
 
-export async function acquireAssetVariant(id, acquire, { quality = 'medium', listing, selectedQualityAsset } = {}) {
+export async function acquireAssetVariant(id, acquire, { quality = 'medium', listing, selectedQualityAsset, signal } = {}) {
   const variant = assetVariant(id);
   if (!variant) throw new Error('Unknown asset variant: ' + id);
   const sourceId = await sourceFor(variant, quality, listing, selectedQualityAsset);
-  const lease = await acquire(sourceId);
+  const lease = await acquire(sourceId,{signal});
   const materials = new Map();
   function disposeMaterials() {
     for (const material of materials.values()) material.dispose();

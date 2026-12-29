@@ -15,7 +15,7 @@ require('./lib.cjs').run(async p=>{
     const dock=G.places.find(q=>q.id==='marrowlight-exchange');if(!dock?.pads.length)throw Error('station missing');
     G.veh.pos.copy(habes.center);G.veh.pos.z+=habes.entryRadius-10;G.veh.vel.set(0,0,0);
     for(let i=0;i<3&&!G.crossing;i++)step(1/60);await settle();if(G.zone!=='habes')throw Error('descent failed');
-    VB.spawnAt('glassmere','habes');return {zone:G.zone,last:G.last};
+    await VB.spawnAt('glassmere','habes');return {zone:G.zone,last:G.last};
   });p.ok(travel.zone==='habes'&&travel.last==='glassmere','registered Habes chart travel and descent');await p.settleScene();await p.shot('habes-'+(touch?'touch':'desktop')+'-landing');
   const result=await p.evaluate(async()=>{const q=await PILOT,{POINTS,height}=await import('/js/habes-data.js'),at=k=>{const [x,z]=POINTS[k];return VB.P.pos.clone().set(x,height(x,z),z);};const target=at('regent');const done=()=>Math.hypot(VB.P.pos.x-target.x,VB.P.pos.z-target.z)<3;return q.walk(()=>target,done,180);});
   p.ok(result,'walked through the real royal avenue to the Regent');await p.shot('habes-'+(touch?'touch':'desktop')+'-palace');

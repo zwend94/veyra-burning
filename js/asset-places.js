@@ -25,7 +25,7 @@ export const collisionOf = entry => entry.collision?.type === 'box' ? [[...entry
 
 export function placeAssets({ parent, zone, rows, ground = () => 0, range = 240, acquire = acquireAsset, manifest = assetManifest, provide = addProvider, quality = () => G.quality }) {
   const group = new THREE.Group(); group.name = 'placed models'; parent.add(group);
-  const slots = rows.map(row => ({row, range:row.range||range, load:null, target:null, item:null,
+  const slots = rows.map(row => ({row, range:row.range||range, load:null, cancel:null, target:null, item:null,
     // Ground and collision stay canonical, even during visual streaming.
     detailY:ASSET_QUALITY[row.id]&&row.y==null?ground(...row.at):null}));
   let disposed = false;
@@ -40,7 +40,7 @@ export function placeAssets({ parent, zone, rows, ground = () => 0, range = 240,
     item.mixer?.stopAllAction();item.mixer?.uncacheRoot(item.lease.scene);
     item.lease.release();
   }
-  async function mount(slot, request, wanted) {
+  async function mount(slot, request, wanted, signal) {
     if (slot.load !== request) return false;
     const { row } = slot, entries=await manifest();
     const entry = entries.find(a => a.id === row.id);
@@ -52,12 +52,12 @@ export function placeAssets({ parent, zone, rows, ground = () => 0, range = 240,
     if(selected!==row.id&&!compatibleQualityAsset(entry,entries.find(a=>a.id===selected)))selected=row.id;
     if(slot.item?.id===selected)return true;
     let lease;
-    try{lease=await acquire(selected);}
+    try{lease=await acquire(selected,{signal});}
     catch(e){
       if(slot.load!==request||selected===row.id||slot.item)return false;
       // An unavailable detail on initial approach falls back to the original
       // model, never a different asset. A current original model is kept.
-      selected=row.id;lease=await acquire(selected);
+      selected=row.id;lease=await acquire(selected,{signal});
     }
     if (slot.load !== request) { lease.release(); return false; }
     const old=slot.item;
@@ -81,7 +81,7 @@ export function placeAssets({ parent, zone, rows, ground = () => 0, range = 240,
     return true;
   }
   function release(slot) {
-    slot.load=null;slot.target=null;
+    slot.cancel?.abort();slot.cancel=null;slot.load=null;slot.target=null;
     releaseItem(slot.item);slot.item=null;
   }
   return {
@@ -105,9 +105,10 @@ export function placeAssets({ parent, zone, rows, ground = () => 0, range = 240,
           if(slot.target!==wanted){
             // Invalidates an old asynchronous request before starting a new
             // one. Its eventual lease is released by mount's identity check.
-            slot.load=null;slot.target=wanted;
+            slot.cancel?.abort();slot.cancel=null;slot.load=null;slot.target=wanted;
             if(slot.item?.id!==wanted){
-              const request=Promise.resolve().then(()=>mount(slot,request,wanted)).catch(()=>false);
+              const controller=new AbortController();slot.cancel=controller;
+              const request=Promise.resolve().then(()=>mount(slot,request,wanted,controller.signal)).catch(()=>false);
               slot.load=request;
             }
           }

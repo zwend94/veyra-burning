@@ -1,5 +1,5 @@
 // Active surface and orbit definitions. Surface IDs and zone keys stay stable for existing saves.
-const planets = new Map(), orbits = new Map();
+const planets = new Map(), orbits = new Map(), runtimes = new Map();
 
 // A `celestial` entry also puts the planet in every other orbit's sky (celestial.js).
 export function registerPlanet(planet) {
@@ -11,6 +11,51 @@ export function registerOrbit(orbit) {
   if (zoneFor(orbit.zone)) throw new Error(`Zone already registered: ${orbit.zone}`);
   orbits.set(orbit.zone, orbit);
 }
+
+// The descriptor remains stable for charts, routing and saved places. An
+// importer prepares code only. All scene and gameplay handles belong to the
+// active mount and must be released on exit, including a partial mount.
+export function registerZoneRuntime(zone, importer) {
+  if (runtimes.has(zone)) throw new Error(`World runtime already registered: ${zone}`);
+  let pending, runtime, mounted = false;
+  runtimes.set(zone, () => {
+    if (runtime) return null;
+    pending ??= Promise.resolve().then(importer).then(module => {
+      if (typeof module?.load !== 'function' || typeof module?.unload !== 'function') {
+        throw new Error(`Invalid world runtime: ${zone}`);
+      }
+      runtime = module;
+    }).finally(() => { pending = null; });
+    return pending;
+  });
+  return Object.freeze({
+    load() {
+      if (mounted) return;
+      if (!runtime) throw new Error(`World runtime not prepared: ${zone}`);
+      try {
+        runtime.load();
+        mounted = true;
+      } catch (error) {
+        runtime.unload();
+        throw error;
+      }
+    },
+    unload() {
+      if (!mounted) return;
+      mounted = false;
+      runtime.unload();
+    },
+    relight(...args) { if (mounted) return runtime.relight?.(...args); },
+    campaign: Object.freeze({
+      update(dt) { if (mounted) runtime.campaign?.update?.(dt); },
+      objective() { if (mounted) return runtime.campaign?.objective?.(); },
+      marker() { if (mounted) return runtime.campaign?.marker?.(); },
+    }),
+  });
+}
+
+// Legacy zones and previously prepared modules enter synchronously.
+export const prepareZone = zone => runtimes.get(zone)?.() ?? null;
 
 export const orbitFor = zone => orbits.get(zone);
 export const zoneFor = zone => planets.get(zone) ?? orbitFor(zone);
