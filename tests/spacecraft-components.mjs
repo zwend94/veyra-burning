@@ -32,3 +32,34 @@ await assert.rejects(acquireSpacecraftAssembly('civilian', { acquire: async () =
 assert.equal(released - before, 1);
 await assert.rejects(acquireSpacecraftAssembly('missing', { acquire }));
 console.log('Spacecraft component leases verified');
+const { SPACECRAFT_DEMONSTRATIONS, acquireSpacecraftDemonstration } = await import('../js/spacecraft-demonstrations.js');
+assert.equal(Object.keys(SPACECRAFT_COMPONENTS).length, 12);
+assert.equal(Object.keys(SPACECRAFT_DEMONSTRATIONS).length, 6);
+for (const id of Object.keys(SPACECRAFT_DEMONSTRATIONS)) {
+  let disposed = 0;
+  const result = await acquireSpacecraftDemonstration(id, {
+    build: () => new THREE.Group(),
+    acquire: async recipe => {
+      assert.equal(recipe, id);
+      return {group: new THREE.Group(), release() { disposed++; }};
+    },
+  });
+  assert.equal(result.group.children.length, 1);
+  result.release(); result.release();
+  assert.equal(disposed, 1);
+}
+const { createAssetLibrary } = await import('../js/asset-library.js');
+const root = new URL('../', import.meta.url);
+const library = createAssetLibrary({ root, fetcher: async url => {
+  const bytes = await readFile(url);
+  return { ok: true, headers: { get: () => null }, text: async () => bytes.toString(),
+    arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length) };
+} });
+for (const id of Object.keys(SPACECRAFT_DEMONSTRATIONS)) {
+  const result = await acquireSpacecraftDemonstration(id, { acquire: recipe => acquireSpacecraftAssembly(recipe, { acquire: id => library.get(id) }) });
+  result.group.updateMatrixWorld(true);
+  assert.ok(new THREE.Box3().setFromObject(result.group).getSize(new THREE.Vector3()).length() > 0);
+  result.release();
+}
+assert.equal(library.usage().bytes, 0);
+assert.equal(library.usage().triangles, 0);
