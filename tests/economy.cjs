@@ -125,16 +125,31 @@ require('./lib.cjs').run(async p => {
   // escaped the Ibb form immediately after Marsh's alignment choice, before
   // the form reply or canonical nested Awakening could complete.
   await shut(); await p.evaluate(async () => { const G = VB.G, {freshAct1}=await import('/js/act1-state.js'); G.story = 0; G.rpg.align = 0; G.flags.act1=freshAct1(); VB.spawnAt('canopy'); VB.missions.start(3); });
-  // Use the same ordinary walking and Action path as opening-choice.cjs
-  // from the existing registered Canopy recovery, for both physical steps.
+  // The general pilot previously followed its camera-offset direction and
+  // stale links, stopping far from Marsh. Use the same actual live collision
+  // route and body-relative ordinary controls as the verified shop walk;
+  // keep the original 75 simulated-second limit and exact action assertion.
   await p.evaluate(()=>B.sim(.1));
-  await p.addScriptTag({path:require('node:path').join(__dirname,'pilot.js')});
-  await p.waitForFunction(()=>!!window.PILOT,null,{polling:50});
-  const speakChapter=async label=>p.evaluate(async label=>{const pilot=await PILOT,m=B.mk(),P=VB.P;
+  const speakChapter=async label=>p.evaluate(async label=>{
+   const {G,P}=VB,m=B.mk();
    if(!m)return {ok:false,why:'missing chapter marker',label};
    const exact=()=>B.prompt().replace(/^E\s+/,'').trim().toLowerCase()===label.toLowerCase()&&P.pos.distanceTo(m.pos)<4;
-   const reached=await pilot.walk(()=>m.pos,exact,75);if(reached){B.tap('KeyE');B.sim(.1);}
-   return {ok:reached&&VB.ui.isOpen(),label,prompt:B.prompt(),position:P.pos.toArray(),marker:m.pos.toArray()};
+   const {V3}=await import('/js/core.js'),{lineClear,groundAt}=await import('/js/world.js');
+   const {liveWalkRoute,walkTurn}=await import('/tests/ordinary-route-driver.js');
+   const pl=G.api.place('canopy'),goal={x:m.pos.x,y:groundAt(m.pos.x,m.pos.y+1.1,m.pos.z),z:m.pos.z};
+   const local=Math.hypot(goal.x-P.body.p.x,goal.z-P.body.p.z)<5;
+   const pts=local?[[goal.x,goal.y,goal.z]]:liveWalkRoute(pl.nodes,pl.links,P.body.p,goal,V3,lineClear);
+   if(!pts&&!exact())return{ok:false,why:'no connected currently clear Canopy route',label};
+   let leg=0,n=0;try{
+    while(!exact()&&leg<(pts?.length||0)&&n<1500&&P.alive&&G.mode==='foot'&&!G.frozen&&!VB.ui.isOpen()){
+     const [x,y,z]=pts[leg],d=Math.hypot(x-P.body.p.x,z-P.body.p.z);
+     if(d<.8){leg++;continue;}
+     B.look(walkTurn(P,G,x,z),0);B.key('KeyW',true);VB.step(.05);n++;
+     if(n%30===0)await new Promise(r=>setTimeout(r));
+    }
+   }finally{B.key('KeyW',false);B.key('ShiftLeft',false);}
+   const reached=exact();if(reached){B.tap('KeyE');B.sim(.1);}
+   return {ok:reached&&VB.ui.isOpen(),label,prompt:B.prompt(),position:P.pos.toArray(),marker:m.pos.toArray(),leg,waypoints:pts?.length||0,simulatedSeconds:n*.05};
   },label);
   const a0 = await state(); const delivery=await speakChapter('Talk to Marsh');
   p.ok(delivery.ok,'ordinary Canopy walk gives Marsh the crate '+JSON.stringify(delivery));if(!delivery.ok)throw new Error('Marsh was not reached from the registered Canopy checkpoint');

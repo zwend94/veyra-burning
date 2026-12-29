@@ -118,3 +118,20 @@ for(const touch of [false,true]){
  assert.ok(Math.hypot(P.pos.x-bowl.x,P.pos.z-bowl.z)>=1,'retains original resonance minimum distance');
  console.log('safe Glasshouse stance',P.pos.toArray(),'Marsh',marsh.x,marsh.y,marsh.z,'bowl',bowl.x,bowl.y,bowl.z);
 }
+
+// Ordinary Canopy recovery to Marsh from the registered spawn. The hosted
+// economy drive stopped over 120 m from the interaction. Check the actual
+// native geometry, not a synthetic arrival or a changed mission objective.
+{
+ const garden=G.places.find(pl=>pl.id==='canopy'),marsh=garden.npcs.find(n=>n.id==='marsh');
+ const spawn=garden.spots.spawn,pad=garden.pads[0],yaw=Math.atan2(pad.x-spawn.x,pad.z-spawn.z);
+ for(const touch of [false,true]){
+  start(spawn.x,spawn.y,spawn.z,yaw);
+  const points=liveWalkRoute(garden.nodes,garden.links,P.body.p,marsh,V3,W.lineClear);
+  assert.ok(points?.length,'Canopy has an ordinary live collision-clear route');
+  const reached=run(points,true,1500,.8,touch);
+  assert.equal(reached.i,points.length,'ordinary arrival reaches Marsh');
+  assert.ok(Math.hypot(P.pos.x-marsh.x,P.pos.z-marsh.z)<1.8,'Marsh is in interaction range');
+  console.log(touch?'touch-command':'desktop-command','Canopy spawn to Marsh',reached);
+ }
+}
