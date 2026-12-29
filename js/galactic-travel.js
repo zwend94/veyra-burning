@@ -11,7 +11,7 @@ export function createSkipDrive(geography, registry, corridors, hulls) {
   const outgoing = new Map();
   for (const edge of edges.values()) {
     const { from, to, distance, toll, chart, pack } = edge;
-    if (!isGalacticId(from) || !isGalacticId(to) || from === to || !positive(distance) ||
+    if (!geography.isRegisteredOrbit(from) || !geography.isRegisteredOrbit(to) || from === to || !positive(distance) ||
         !amount(toll) || (chart != null && !isGalacticId(chart)) ||
         (pack != null && !registry.registered(pack))) throw new Error(`Invalid skip corridor: ${edge.id}`);
     if (!outgoing.has(from)) outgoing.set(from, []);
@@ -33,7 +33,41 @@ export function createSkipDrive(geography, registry, corridors, hulls) {
       credits: edge.toll, minutes: Math.ceil(edge.distance / ship.unitsPerMinute) };
   }
 
+  function recover(saved, fallback, hull, charts = []) {
+    if (!orbit(fallback) || geography.get(fallback).pack != null) throw new Error('Skip recovery needs a base orbit');
+    if (saved?.version !== SKIP_STATE_VERSION) return { orbit: fallback, resume: null };
+    const edge = edges.get(saved.route);
+    if (!edge || edge.from !== saved.origin || edge.to !== saved.destination || !orbit(saved.origin)) {
+      return { orbit: fallback, resume: null };
+    }
+    const leg = calculate(edge, ships.get(hull), new Set(charts));
+    if (!leg || saved.hull !== hull || !positive(saved.remaining) || saved.remaining > leg.minutes) {
+      return { orbit: saved.origin, resume: null };
+    }
+    return { orbit: leg.from, resume: {
+      version: SKIP_STATE_VERSION, route: leg.route, origin: leg.from, destination: leg.to, hull, remaining: saved.remaining,
+    } };
+  }
+
   return Object.freeze({
+    begin(route, origin, hull, { energy, credits, charts = [] } = {}) {
+      const leg = calculate(edges.get(route), ships.get(hull), new Set(charts));
+      if (!leg || leg.from !== origin || !amount(energy) || !amount(credits) ||
+          energy < leg.energy || credits < leg.credits) return null;
+      return {
+        state: { version: SKIP_STATE_VERSION, route, origin, destination: leg.to, hull, remaining: leg.minutes },
+        debit: { energy: leg.energy, credits: leg.credits },
+      };
+    },
+    advance(saved, minutes, fallback, hull, charts = []) {
+      if (!amount(minutes)) throw new Error('Invalid skip elapsed time');
+      const { orbit: origin, resume } = recover(saved, fallback, hull, charts);
+      if (!resume) return { orbit: origin, state: null, arrived: false, elapsed: 0 };
+      const elapsed = Math.min(minutes, resume.remaining);
+      const remaining = resume.remaining - elapsed;
+      return remaining ? { orbit: origin, state: { ...resume, remaining }, arrived: false, elapsed }
+        : { orbit: resume.destination, state: null, arrived: true, elapsed };
+    },
     leg(route, ship, charts = []) {
       return calculate(edges.get(route), ships.get(ship), new Set(charts));
     },
@@ -68,22 +102,7 @@ export function createSkipDrive(geography, registry, corridors, hulls) {
       }
       return null;
     },
-    // A saved in-flight charge is already paid. Return to its trusted origin
-    // without re-charging, or explicitly recover to a known base orbital anchor.
-    recover(saved, fallback, hull, charts = []) {
-      if (!orbit(fallback) || geography.get(fallback).pack != null) throw new Error('Skip recovery needs a base orbit');
-      if (saved?.version !== SKIP_STATE_VERSION) return { orbit: fallback, resume: null };
-      const edge = edges.get(saved.route);
-      if (edge?.from !== saved.origin || edge?.to !== saved.destination || !orbit(saved.origin)) {
-        return { orbit: fallback, resume: null };
-      }
-      const leg = calculate(edge, ships.get(hull), new Set(charts));
-      if (!leg || saved.hull !== hull || !amount(saved.remaining) || saved.remaining > leg.minutes) {
-        return { orbit: saved.origin, resume: null };
-      }
-      return { orbit: leg.from, resume: {
-        version: SKIP_STATE_VERSION, route: leg.route, origin: leg.from, destination: leg.to, hull, remaining: saved.remaining,
-      } };
-    },
+    // A saved in-flight charge is already paid. Recovery never debits it again.
+    recover,
   });
 }

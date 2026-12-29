@@ -1,0 +1,206 @@
+import assert from 'node:assert/strict';
+import { createExpansionLeases, createExpansionRegistry } from '../js/galactic-expansions.js';
+import { BASE_WORLD_ZONES, createGalacticGeography, REGIONAL_TARGETS } from '../js/galactic-geography.js';
+import { createSkipDrive } from '../js/galactic-travel.js';
+import { createNarrativeRegistry, GALACTIC_STATE_KEY } from '../js/galactic-narrative.js';
+import { upgrade } from '../js/saves.js';
+
+const range = { min: '1.0.0', before: '2.0.0' };
+const chronology = { era: 'passage', start: 10, end: 200 };
+const req = id => ({ id, range });
+const manifest = (id, patch = {}) => ({
+  id, version: '1.2.0', status: 'released', release: { flag: `enable-${id}`, discoverable: true },
+  engine: range, required: [], optional: [], systems: [req('world-api')], chronology,
+  save: { version: 1, migrations: [], rollbackFloor: 1 },
+  budgets: { assetBytes: 28000, residentWorlds: 1, eventsPerTick: 4 },
+  tests: ['own-test'], hooks: [], assets: [], resources: [], planets: [], characters: [], campaigns: [], ...patch,
+});
+const policy = {
+  enabled: true, engineVersion: '1.5.0', systems: { 'world-api': '1.4.0' },
+  enabledFlags: ['enable-one', 'enable-two', 'enable-three', 'enable-four'],
+  accessible: ['one', 'two', 'three', 'four'],
+};
+const packs = [
+  manifest('one', { planets: ['world-one', 'world-spare'], characters: ['salma'], campaigns: ['first-file'] }),
+  manifest('two', { planets: ['world-two'], characters: ['veli'], campaigns: ['second-file'] }),
+  manifest('three', { required: [req('one')], campaigns: ['continuation'] }),
+  manifest('four', { status: 'release-candidate', planets: ['world-four'] }),
+];
+const onlyOne = createExpansionRegistry(packs, { ...policy, accessible: ['one'] });
+const both = createExpansionRegistry(packs, policy);
+const dormant = createExpansionRegistry(packs);
+assert.deepEqual(dormant.discoverable(), []);
+assert.ok(dormant.registered('one'));
+assert.equal(onlyOne.accessible('one'), true);
+assert.equal(onlyOne.accessible('two'), false);
+assert.equal(onlyOne.accessible('three'), false);
+assert.equal(both.accessible('three'), true);
+assert.equal(both.accessible('four'), false);
+assert.deepEqual(onlyOne.discoverable().map(p => p.id), ['one', 'two', 'three']);
+assert.equal(createExpansionRegistry(packs, { ...policy, accessible: ['three'] }).accessible('three'), false);
+assert.equal(createExpansionRegistry([manifest('one', { resources: ['candidate'] })], policy).accessible('one'), false);
+assert.equal(createExpansionRegistry([manifest('one', { resources: ['candidate'] })], {
+  ...policy, approvedResources: ['candidate'],
+}).accessible('one'), true);
+assert.throws(() => createExpansionRegistry([manifest('one', { required: [req('missing')] })]), /Missing expansion dependency/);
+assert.throws(() => createExpansionRegistry([manifest('one', { required: [req('two')] }), manifest('two', { version: '2.0.0' })]), /Incompatible expansion dependency/);
+assert.throws(() => createExpansionRegistry([manifest('one', { required: [req('two')] }), manifest('two', { required: [req('one')] })]), /Cyclic expansion dependency/);
+assert.throws(() => createExpansionRegistry([manifest('one', { optional: [req('two')] }), manifest('two', { version: '2.0.0' })], policy), /Incompatible optional expansion/);
+
+function node(id, kind, parent, extra = {}) {
+  return { id, kind, name: id, parent, ...extra };
+}
+const geography = [
+  node('galaxy', 'galaxy'), node('starter', 'region', 'galaxy'),
+  node('sector', 'sector', 'starter'), node('system', 'system', 'sector'),
+];
+for (const [id, bindings] of Object.entries(BASE_WORLD_ZONES)) {
+  geography.push(node(id, 'planet', 'system', { zone: bindings.surface }),
+    node(`${id}-anchor`, 'orbit', id, { zone: bindings.orbit }));
+}
+for (const [id, pack] of [['world-one', 'one'], ['world-spare', 'one'], ['world-two', 'two'], ['world-four', 'four']]) {
+  geography.push(node(id, 'planet', 'system', { pack, zone: id }),
+    node(`${id}-orbit`, 'orbit', id, { pack, zone: `${id}-orbit` }));
+}
+geography.push(node('upper-valley', 'surface-region', 'world-one-orbit', { pack: 'one' }),
+  node('sedge', 'settlement', 'upper-valley', { pack: 'one' }), node('well', 'location', 'sedge', { pack: 'one' }));
+const activeMap = createGalacticGeography(geography, onlyOne);
+assert.equal(activeMap.get('world-two-orbit'), undefined);
+assert.equal(activeMap.get('world-four-orbit'), undefined);
+assert.deepEqual(activeMap.ancestry('well').map(n => n.kind),
+  ['galaxy', 'region', 'sector', 'system', 'planet', 'orbit', 'surface-region', 'settlement', 'location']);
+assert.throws(() => createGalacticGeography([...geography, node('bad', 'system', 'well')], onlyOne), /Invalid geographic parent/);
+assert.equal(createGalacticGeography(geography, dormant).children('system').length, 5);
+
+const regions = [node('test-galaxy', 'galaxy')];
+const fiftyPacks = [];
+for (const [id, target] of Object.entries(REGIONAL_TARGETS)) {
+  const pack = `test-${id}`;
+  const worlds = Array.from({ length: target }, (_, i) => `${id}-world-${i + 1}`);
+  fiftyPacks.push(manifest(pack, { planets: worlds }));
+  regions.push(node(id, 'region', 'test-galaxy', { pack }),
+    node(`${id}-sector`, 'sector', id, { pack }), node(`${id}-system`, 'system', `${id}-sector`, { pack }));
+  for (const world of worlds) {
+    regions.push(node(world, 'planet', `${id}-system`, { pack }), node(`${world}-orbit`, 'orbit', world, { pack }));
+  }
+}
+const all = createExpansionRegistry(fiftyPacks, {
+  ...policy, accessible: fiftyPacks.map(p => p.id), enabledFlags: fiftyPacks.map(p => p.release.flag),
+});
+const bigMap = createGalacticGeography(regions, all);
+assert.equal(bigMap.children('test-galaxy').length, 10);
+assert.equal(fiftyPacks.reduce((total, p) => total + p.planets.filter(id => bigMap.get(id)).length, 0), 50);
+
+const corridors = [
+  { id: 'to-kharuun', from: 'veyra-anchor', to: 'kharuun-anchor', distance: 8, toll: 1 },
+  { id: 'from-kharuun', from: 'kharuun-anchor', to: 'world-one-orbit', distance: 5, toll: 2, chart: 'permit', pack: 'one' },
+  { id: 'direct', from: 'veyra-anchor', to: 'world-one-orbit', distance: 28, toll: 1, pack: 'one' },
+  { id: 'inactive', from: 'veyra-anchor', to: 'world-two-orbit', distance: 5, toll: 1, pack: 'two' },
+];
+const hull = { id: 'courier', class: 'civic', range: 14, energyPerUnit: 3, unitsPerMinute: 4 };
+const drive = createSkipDrive(activeMap, onlyOne, corridors, [hull]);
+assert.equal(drive.plan('veyra-anchor', 'world-one-orbit', 'courier'), null);
+assert.equal(drive.plan('veyra-anchor', 'world-two-orbit', 'courier'), null);
+assert.equal(drive.leg('direct', 'courier'), null);
+const route = drive.plan('veyra-anchor', 'world-one-orbit', 'courier', ['permit']);
+assert.deepEqual(route.legs.map(l => l.route), ['to-kharuun', 'from-kharuun']);
+assert.deepEqual([route.minutes, route.credits, route.energy], [4, 3, 39]);
+assert.equal(drive.begin('to-kharuun', 'veyra-anchor', 'courier', { credits: 1, energy: 23 }), null);
+const trip = drive.begin('to-kharuun', 'veyra-anchor', 'courier', { credits: 1, energy: 24 });
+assert.deepEqual(trip.debit, { energy: 24, credits: 1 });
+const moved = drive.advance(trip.state, 1, 'veyra-anchor', 'courier');
+const serialized = JSON.parse(JSON.stringify(moved.state));
+assert.equal(drive.recover(serialized, 'veyra-anchor', 'courier').resume.remaining, 1);
+assert.deepEqual(drive.advance(serialized, 2, 'veyra-anchor', 'courier'),
+  { orbit: 'kharuun-anchor', state: null, arrived: true, elapsed: 1 });
+const interrupted = drive.begin('from-kharuun', 'kharuun-anchor', 'courier', { credits: 2, energy: 20, charts: ['permit'] });
+const offline = createSkipDrive(createGalacticGeography(geography, dormant), dormant, corridors, [hull]);
+assert.deepEqual(offline.recover(interrupted.state, 'veyra-anchor', 'courier'), { orbit: 'kharuun-anchor', resume: null });
+
+const era = { id: 'passage', start: 10, end: 200, canon: 'provisional' };
+const person = (id, pack, patch = {}) => ({
+  id, pack, birth: 5, death: 100, beliefs: ['public-service'], ties: [], memberships: [],
+  availability: [], succession: [], ...patch,
+});
+const characterList = [
+  person('salma', 'one', { ties: [{ kind: 'mentor', to: 'veli', year: 20 }] }),
+  person('veli', 'two', { memberships: [{ institution: 'witnesses', role: 'clerk', start: 21, end: 75 }] }),
+];
+const branch = (id, to, when = {}, set = {}) => ({ id, to, when, set });
+const quest = (id, pack, start, cast, patch = {}) => ({
+  id, pack, start, end: start + 1, era: 'passage', replay: 'never', cast, requires: [], imports: [], regions: ['starter'],
+  defaults: { public: false }, entry: 'choice',
+  nodes: [
+    { id: 'choice', terminal: false, choices: [branch('publish', 'published', { public: false }, { public: true }), branch('hold', 'held')] },
+    { id: 'published', terminal: true, choices: [] }, { id: 'held', terminal: true, choices: [] },
+  ], ...patch,
+});
+const source = {
+  eras: [era], characters: characterList, campaigns: [
+    quest('first-file', 'one', 30, ['salma']),
+    quest('second-file', 'two', 55, ['veli'], { imports: [{ campaign: 'first-file', key: 'public', as: 'public' }] }),
+    quest('continuation', 'three', 70, [], { requires: ['first-file'] }),
+  ],
+};
+const narrative = createNarrativeRegistry(source, both, createGalacticGeography(geography, both));
+const narrativeOne = createNarrativeRegistry(source, onlyOne, activeMap);
+assert.equal(narrativeOne.campaign('second-file'), undefined);
+assert.deepEqual(narrativeOne.character('salma', 25).ties, []);
+assert.equal(narrative.character('salma', 25).ties[0].to, 'veli');
+assert.equal(narrative.character('veli', 20).memberships.length, 0);
+assert.equal(narrative.character('veli', 21).memberships[0].role, 'clerk');
+assert.equal(narrative.character('salma', 101), undefined);
+assert.throws(() => createNarrativeRegistry({ ...source,
+  campaigns: [quest('first-file', 'one', 110, ['salma'])],
+}, both, activeMap), /Character unavailable/);
+const baseFlags = { convergence: { done: ['cv_call'] }, unrelated: { value: 1 } };
+assert.equal(narrative.start(baseFlags, 'continuation'), null);
+const noImport = narrative.start(baseFlags, 'second-file');
+assert.equal(narrative.progress(noImport, 'second-file').variables.public, false);
+const running = narrative.start(baseFlags, 'first-file');
+assert.equal(narrative.choose(running, 'first-file', 'unknown'), null);
+const ending = narrative.choose(running, 'first-file', 'publish');
+assert.equal(narrative.progress(ending, 'first-file').completed, true);
+assert.equal(narrative.progress(narrative.start(ending, 'continuation'), 'continuation').variables.public, false);
+const continued = narrative.start(ending, 'second-file');
+assert.equal(narrative.progress(continued, 'second-file').variables.public, true);
+assert.equal(narrative.choose(continued, 'second-file', 'publish'), null);
+const oldSave = upgrade({ v: 2, story: 0, flags: { unrelated: true } }, {});
+assert.equal(oldSave.flags[GALACTIC_STATE_KEY], undefined);
+const saved = upgrade(JSON.parse(JSON.stringify({ v: 2, story: 0, flags: continued })), {});
+assert.deepEqual(saved.flags[GALACTIC_STATE_KEY], continued[GALACTIC_STATE_KEY]);
+assert.deepEqual(saved.flags.unrelated, baseFlags.unrelated);
+assert.equal(narrativeOne.progress(saved.flags, 'second-file'), null);
+assert.equal(narrative.progress(saved.flags, 'second-file').variables.public, true);
+assert.equal(narrative.start({ [GALACTIC_STATE_KEY]: { version: 2, campaigns: {} } }, 'first-file'), null);
+
+const events = [];
+let finish;
+const acquire = createExpansionLeases(onlyOne, async (id, { signal }) => {
+  events.push(`load:${id}`);
+  if (events.length === 1) await new Promise(resolve => { finish = resolve; });
+  if (signal.aborted) events.push('cancelled');
+  return { value: id, dispose: () => events.push(`dispose:${id}`) };
+});
+assert.equal(acquire('world-two'), null);
+assert.equal(acquire('world-four'), null);
+assert.deepEqual(events, []);
+const a = acquire('world-one');
+const b = acquire('world-one');
+assert.equal(acquire('world-spare'), null);
+await Promise.resolve();
+a.release();
+b.release();
+b.release();
+assert.equal(acquire('world-one'), null);
+finish();
+assert.deepEqual(await Promise.all([a.ready, b.ready]), [null, null]);
+assert.deepEqual(events, ['load:world-one', 'cancelled', 'dispose:world-one']);
+const c = acquire('world-spare');
+const d = acquire('world-spare');
+assert.deepEqual(await Promise.all([c.ready, d.ready]), ['world-spare', 'world-spare']);
+c.release();
+assert.equal(events.filter(e => e === 'dispose:world-spare').length, 0);
+d.release();
+assert.equal(events.filter(e => e === 'dispose:world-spare').length, 1);
+console.log('50 synthetic worlds, 10 regions, independent release gates, branching and Format-2 save continuity, skip recovery, and lazy lease disposal passed.');

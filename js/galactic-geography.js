@@ -67,6 +67,8 @@ export function createGalacticGeography(nodes, registry) {
   }
 
   return Object.freeze({
+    // Authoring validation can resolve dormant endpoints without making them visible.
+    isRegisteredOrbit: id => entities.get(id)?.kind === 'orbit',
     get(id) {
       const node = entities.get(id);
       return visible(node) ? node : undefined;
