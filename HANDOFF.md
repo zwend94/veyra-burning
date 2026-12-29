@@ -99,6 +99,8 @@ The dated checkpoints below remain historical source/evidence; their then-open P
 
 **Planet expansion:** Chandra's Sevenbridge (#289), Habes' Corrowmere (#287, draft) and the plans for Kharuun and Elyndra are in the [planet expansion handoff](docs/handoffs/PLANET_EXPANSION_HANDOFF.md).
 
+**Latest session handoff:** [docs/CODEX_HANDOFF_2026-12-29.md](docs/CODEX_HANDOFF_2026-12-29.md).
+
 ## Pull request dispositions
 
 | PR | Disposition |
