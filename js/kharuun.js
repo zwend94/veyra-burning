@@ -76,7 +76,7 @@ function paintKharuun(x,y,z,c){
  if(g>.01){const t=.65+.35*Math.sin(x*91+z*73+y*45);c.lerp(greenColor.copy(greenDark).lerp(greenLight,t),g*.88);}
  return light+g*.12;
 }
-function globe(){return createLocalGlobe(KR,center,{paint:paintKharuun,air:[.86,.62,.42],dusk:[.82,.3,.14],glow:[1.1,.7,.36]});}
+function globe(quality){return createLocalGlobe(KR,center,{paint:paintKharuun,air:[.86,.62,.42],dusk:[.82,.3,.14],glow:[1.1,.7,.36]},quality);}
 // The film owns this globe and shares it between its two views.
 export function makeKharuunBackdrop() {
   const backdrop = globe(); backdrop.position.set(0, 0, 0); return backdrop;
@@ -163,7 +163,7 @@ export function teardown() {
 }
 export function update(dt, cam) {
   if (!built) return;
-  models.update(dt, cam); scene.update(dt, cam, G.time); scene.water.visible = G.flags.kharuun?.step >= 5; // the line runs again
+  models.update(dt, cam); scene.update(dt, cam, G.time, G.quality); scene.water.visible = G.flags.kharuun?.step >= 5; // the line runs again
   tierGroundDealer?.update();
   if (G.prologueActive) return; // the earlier relay scene owns progression, not today's local campaign
   story.update(dt); act2.update(dt); act3.update(dt); act45.update(dt);greenCampaign?.update(dt,cam);

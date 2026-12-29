@@ -93,6 +93,7 @@ import { createSaves, stow, unstow } from './saves.js';
 import { tickBuffs, CAP, rpgState, itemCount, def as itemDef } from './rpg.js';
 import { rainMesh, updateWeather } from './weather.js';
 import { CinePass } from './post.js';
+import { graphicsLevel } from './graphics-quality.js';
 import { createPrologue, PROLOGUE_PILOT_LOOK } from './prologue.js';
 import { acquireAsset } from './asset-library.js';
 import { makeBridgeFilm } from './prologue-bridge.js';
@@ -124,6 +125,7 @@ let initialLoadingMs = 0;
 const SET = 'veyra-burning-set', cv = document.getElementById('view');
 const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
 Object.assign(G, store.get(SET) || { quality: matchMedia('(pointer:coarse)').matches ? 0 : 2 });
+G.quality = graphicsLevel(G.quality);
 G.mapFilter = { places: true, objectives: true, enemies: true, ...G.mapFilter };
 
 window.VBTelemetry?.setContext(() => ({zone:G.zone, quality:G.quality, mode:G.mode}));
@@ -164,9 +166,16 @@ function makeComposer() {
     composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), .4, .5, 1));
     composer.addPass(new OutputPass());
   }
-  lights.sun.shadow.mapSize.setScalar(G.quality > 1 ? 2048 : 1024); lights.sun.shadow.map?.dispose(); lights.sun.shadow.map = null; size();
+  const shadowSize = Math.min(renderer.capabilities.maxTextureSize, [1024, 1024, 2048, 3072][G.quality]);
+  if (lights.sun.shadow.mapSize.x !== shadowSize) {
+    lights.sun.shadow.mapSize.setScalar(shadowSize);
+    lights.sun.shadow.map?.dispose();
+    lights.sun.shadow.map = null;
+  }
+  orbitFor(G.zone)?.updateGlobeQuality?.();
+  size();
 }
-function size() { const w = innerWidth, h = innerHeight, r = Math.min(devicePixelRatio || 1, [1, 1.25, 1.75][G.quality]) * scale; cam.aspect = w / h; cam.updateProjectionMatrix(); renderer.setPixelRatio(r); renderer.setSize(w, h, false); if (composer) { composer.setPixelRatio(r); composer.setSize(w, h); } fxRoot.userData.h.value = h * r / 2 / Math.tan(cam.fov * Math.PI / 360); }
+function size() { const w = innerWidth, h = innerHeight, r = Math.min(devicePixelRatio || 1, [1, 1.25, 1.75, 2][G.quality]) * scale; cam.aspect = w / h; cam.updateProjectionMatrix(); renderer.setPixelRatio(r); renderer.setSize(w, h, false); if (composer) { composer.setPixelRatio(r); composer.setSize(w, h); } fxRoot.userData.h.value = h * r / 2 / Math.tan(cam.fov * Math.PI / 360); }
 addEventListener('resize', size);
 
 // ------------------------------------------------------------ places

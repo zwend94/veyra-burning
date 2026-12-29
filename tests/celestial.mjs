@@ -132,4 +132,22 @@ for (let i = 1; i <= 3; i++) {
   assert.equal(releases, i * 3);
 }
 
+// A live quality change replaces only active orbital resources.
+const varying = mountOrbitGlobe(localParent, quality => createLocalGlobe(30, V3(), kharuun.celestial, quality));
+const widths = [], triangles = [];
+G.quality = 0;
+varying.load();
+for (const quality of [0, 1, 2, 3]) {
+  G.quality = quality;
+  varying.updateQuality();
+  assert.equal(localParent.children.length, 1);
+  const [mesh] = localParent.children;
+  widths.push(mesh.material.uniforms.uMap.value.image.width);
+  triangles.push(mesh.geometry.index.count / 3);
+}
+assert.deepEqual(widths, [128, 192, 256, 384]);
+assert.deepEqual(triangles, [3380, 6480, 12500, 19220]);
+varying.unload();
+G.quality = 2;
+
 console.log('celestial: ok');

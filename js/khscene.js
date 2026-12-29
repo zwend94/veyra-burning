@@ -1,4 +1,5 @@
 import {indexStaticBatch} from './static-buffers.js';
+import {graphicsLevel} from './graphics-quality.js';
 import {buildGreen} from './khgreen-geometry.js';
 import { buildFrontier } from './khfrontier-geometry.js';
 // Kharuun's look: chunked terrain, rock and scrub, Ashwater and the landmarks, the sky and the dust. Everything made here is
@@ -63,9 +64,31 @@ function cloth() {
 }
 
 // ---------------------------------------------------------------- terrain: a quadtree of 32x32 tiles
-const ROOT = 6400, RX = -1800, RZ = -3200, N = 32, COL = { green: new THREE.Color(0x7c9a40), field: new THREE.Color(0x58782e), loam: new THREE.Color(0x8a5a38), sand: new THREE.Color(0xd8965c), pale: new THREE.Color(0xecbc82), pan: new THREE.Color(0xb0724a), road: new THREE.Color(0x8d5c40), rock: new THREE.Color(0x8c4a34), dust: new THREE.Color(0xc4835a) };
+const ROOT = 6400, RX = -1800, RZ = -3200, N = 32, V = (N + 1) ** 2, EDGE_VERTICES = 4 * N;
+const COL = { green: new THREE.Color(0x7c9a40), field: new THREE.Color(0x58782e), loam: new THREE.Color(0x8a5a38), sand: new THREE.Color(0xd8965c), pale: new THREE.Color(0xecbc82), pan: new THREE.Color(0xb0724a), road: new THREE.Color(0x8d5c40), rock: new THREE.Color(0x8c4a34), dust: new THREE.Color(0xc4835a) };
+// All tiles have the same skirt and triangle topology. Share the immutable
+// backing, while each tile has its own WebGL attribute and disposal lifetime.
+const rim = Array.from({length: EDGE_VERTICES}, (_, i) => {
+  const edge = Math.floor(i / N), j = i % N;
+  return [j, j * (N + 1) + N, V - 1 - j, (N - j) * (N + 1)][edge];
+});
+const tileIndex = new Uint16Array((N * N + EDGE_VERTICES) * 6);
+{
+  let at = 0;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const k = j * (N + 1) + i;
+    tileIndex.set([k, k + N + 1, k + 1, k + 1, k + N + 1, k + N + 2], at);
+    at += 6;
+  }
+  for (let i = 0; i < rim.length; i++) {
+    const next = (i + 1) % rim.length, k = rim[i], k2 = rim[next];
+    tileIndex.set([k, k2, V + i, k2, V + next, V + i], at);
+    at += 6;
+  }
+}
 function tileGeo(x0, z0, size) {
-  const step = size / N, V = (N + 1) * (N + 1), edge = 4 * N, pos = new Float32Array((V + edge) * 3), nor = new Int16Array((V + edge) * 3), col = new Uint16Array((V + edge) * 3), aS = new Float32Array(V + edge), idx = new Uint16Array(N*N*6+edge*6);let ii=0;
+  const step = size / N, total = V + EDGE_VERTICES;
+  const pos = new Float32Array(total * 3), nor = new Int16Array(total * 3), col = new Uint16Array(total * 3), aS = new Float32Array(total);
   const G = new Float32Array((N + 3) * (N + 3));
   for (let j = -1; j <= N + 1; j++) for (let i = -1; i <= N + 1; i++) G[(j + 1) * (N + 3) + i + 1] = height(x0 + i * step, z0 + j * step);
   const at = (i, j) => G[(j + 1) * (N + 3) + i + 1];
@@ -79,12 +102,16 @@ function tileGeo(x0, z0, size) {
     const gr = greenness(x, z) * (1 - road) * (1 - steep * .8); if (gr > 0) _c.lerp(COL.loam, gr * .5 * smooth(.4, .8, noise(x / 9, z / 9))).lerp(_landTint.copy(COL.field).lerp(COL.green, noise(x / 23 + 4, z / 23)), gr * .8);
     const sq = 1 - smooth(20, 52, Math.hypot(x - WELLS.x, z - WELLS.z)); if (sq > 0) _c.lerp(COL.pan, sq * .85).lerp(COL.road, sq * .35 * (1 - road));
     col[off]=Math.round(Math.min(1,_c.r)*65535);col[off+1]=Math.round(Math.min(1,_c.g)*65535);col[off+2]=Math.round(Math.min(1,_c.b)*65535); aS[k] = loose * (1 - town) * (1 - gr) * (1 - sq);
-    if(i<N&&j<N){idx[ii++]=k;idx[ii++]=k+N+1;idx[ii++]=k+1;idx[ii++]=k+1;idx[ii++]=k+N+1;idx[ii++]=k+N+2;}
   }
-  const rim = [];   // the outline, for a skirt that hides cracks between detail levels
-  for (let i = 0; i < N; i++) rim.push(i); for (let j = 0; j < N; j++) rim.push(j * (N + 1) + N); for (let i = N; i > 0; i--) rim.push(N * (N + 1) + i); for (let j = N; j > 0; j--) rim.push(j * (N + 1));
-  rim.forEach((k, n) => { const v = V + n; pos.set([pos[k * 3], pos[k * 3 + 1] - step * .8 - .5, pos[k * 3 + 2]], v * 3); nor.set(nor.subarray(k * 3, k * 3 + 3), v * 3); col.set(col.subarray(k * 3, k * 3 + 3), v * 3); aS[v] = aS[k]; const k2 = rim[(n + 1) % rim.length], v2 = V + (n + 1) % rim.length; idx[ii++]=k;idx[ii++]=k2;idx[ii++]=v;idx[ii++]=k2;idx[ii++]=v2;idx[ii++]=v; });
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal',new THREE.BufferAttribute(nor,3,true));g.setAttribute('color',new THREE.BufferAttribute(col,3,true)); g.setAttribute('aSand', new THREE.BufferAttribute(aS, 1)); g.setIndex(new THREE.BufferAttribute(idx,1)); g.computeBoundingSphere(); return g;
+  rim.forEach((k, n) => {
+    const v = V + n, src = k * 3, dest = v * 3;
+    pos.set(pos.subarray(src, src + 3), dest);
+    pos[dest + 1] = pos[src + 1] - step * .8 - .5;
+    nor.set(nor.subarray(src, src + 3), dest);
+    col.set(col.subarray(src, src + 3), dest);
+    aS[v] = aS[k];
+  });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal',new THREE.BufferAttribute(nor,3,true));g.setAttribute('color',new THREE.BufferAttribute(col,3,true)); g.setAttribute('aSand', new THREE.BufferAttribute(aS, 1)); g.setIndex(new THREE.BufferAttribute(tileIndex,1)); g.computeBoundingSphere(); return g;
 }
 function terrain(group, mat) {
   const tiles = new Map(); let frame = 0;
@@ -94,20 +121,43 @@ function terrain(group, mat) {
     return t;
   }
   return {
-    update(cam, budget = 3) {
+    update(cam, budget = 3, quality = 2) {
+      const minSize = quality === 0 ? 200 : 100, split = [.65, .75, .9, 1][quality];
       frame++; for (const t of tiles.values()) t.m.visible = false;
-      const show = t => { t.used = frame; t.m.visible = true; };
+      let requested = 0;
+      const touch = t => { if (t.used !== frame) { t.used = frame; requested++; } };
       const walk = (x0, z0, size) => {
         const dx = Math.max(x0 - cam.x, 0, cam.x - x0 - size), dz = Math.max(z0 - cam.z, 0, cam.z - z0 - size), d = Math.hypot(dx, dz, Math.max(0, cam.y - 20));
-        if (size > 100 && d < size * .9) {
+        const current = tile(x0, z0, size, true);
+        touch(current);
+        if (size > minSize && d < size * split) {
           const h = size / 2, kids = [[x0, z0], [x0 + h, z0], [x0, z0 + h], [x0 + h, z0 + h]];
-          let ready = true; for (const [a, b] of kids) if (!tile(a, b, h)) { if (budget > 0) { budget--; tile(a, b, h, true).used = frame; } else ready = false; }
+          let ready = true;
+          for (const [a, b] of kids) {
+            let child = tile(a, b, h);
+            if (!child && budget > 0) {
+              budget--;
+              child = tile(a, b, h, true);
+            }
+            if (child) touch(child);
+            else ready = false;
+          }
           if (ready) { for (const [a, b] of kids) walk(a, b, h); return; }
         }
-        show(tile(x0, z0, size, true));
+        current.m.visible = true;
       };
       walk(RX, RZ, ROOT);
-      if (tiles.size > 72) for (const [k, t] of tiles) if (frame - t.used > 80 && tiles.size > 58) { t.m.removeFromParent(); t.m.geometry.dispose(); tiles.delete(k); }
+      // Keep active subdivision parents as well as their visible children.
+      // Discard only off-route tiles beyond the small warm cache, oldest first.
+      const extra = tiles.size - requested - 16;
+      if (extra > 0) {
+        const cold = [...tiles].filter(([, t]) => t.used !== frame).sort(([, a], [, b]) => a.used - b.used);
+        for (const [key, t] of cold.slice(0, extra)) {
+          t.m.removeFromParent();
+          t.m.geometry.dispose();
+          tiles.delete(key);
+        }
+      }
     },
     count: () => tiles.size,
   };
@@ -407,8 +457,9 @@ export function buildScene() {
 
   // thorn scrub is only placed near the camera; the list is refilled as it moves
   const bushes = [...scrub(), ...farScrub()], tufts = new THREE.InstancedMesh(tuftGeo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }), 320); tufts.frustumCulled = false; own.push(tufts.material); group.add(tufts); const at = V3(1e9, 0, 0);
-  function refill(cam) {
-    let n = 0; for (const b of bushes) { if (n >= 320) break; if (Math.abs(b.x - cam.x) > 170 || Math.abs(b.z - cam.z) > 170) continue; _q.setFromAxisAngle(UP, b.yaw); tufts.setMatrixAt(n++, _m.compose(_p.set(b.x, height(b.x, b.z) - .05, b.z), _q, _s.setScalar(b.s))); }
+  function refill(cam, quality) {
+    const limit = [120, 220, 320, 320][quality];
+    let n = 0; for (const b of bushes) { if (n >= limit) break; if (Math.abs(b.x - cam.x) > 170 || Math.abs(b.z - cam.z) > 170) continue; _q.setFromAxisAngle(UP, b.yaw); tufts.setMatrixAt(n++, _m.compose(_p.set(b.x, height(b.x, b.z) - .05, b.z), _q, _s.setScalar(b.s))); }
     tufts.count = n; tufts.instanceMatrix.needsUpdate = true; at.copy(cam);
   }
 
@@ -421,17 +472,21 @@ export function buildScene() {
   const sky = skyDome(U); group.add(sky);
   const dust = dustCloud(); group.add(dust);
   const drift = V3();
+  let lastTier;
 
   return {
     group, boxes, lamps, water, ground,
-    update(dt, cam, time) {
-      ground.update(cam, 2); frontier.update(cam);green.update(cam);
+    update(dt, cam, time, quality = 2) {
+      const tier = graphicsLevel(quality);
+      ground.update(cam, 2, tier); frontier.update(cam);green.update(cam);
       reach.group.visible = Math.hypot(cam.x - REACH.x, cam.z - REACH.z) < 850;
       const near=Math.hypot(cam.x-WELLS.x,cam.z-WELLS.z)<1500;wg.visible=near;
       if(near){for(const m of spinners){m.visible=Math.hypot(m.position.x-cam.x,m.position.z-cam.z)<200;if(m.visible)m.rotation.x+=dt*m.userData.spin*(.8+.5*Math.sin(time*.31));}
         for(const s of wellSigns)s.visible=Math.hypot(s.position.x-cam.x,s.position.z-cam.z)<165;}
 
-      if (Math.hypot(cam.x - at.x, cam.z - at.z) > 24) refill(cam);
+      if (tier !== lastTier || Math.hypot(cam.x - at.x, cam.z - at.z) > 24) refill(cam, tier);
+      lastTier = tier;
+      dust.geometry.setDrawRange(0, [120, 240, 420, 420][tier]);
       M.cloth.userData.time.value = time; U.uTime.value = time;
       drift.x += dt * 3.2; drift.z += dt * 1.3;
       const wrap = v => ((v % 60) + 90) % 60 - 30; dust.position.set(cam.x, height(cam.x, cam.z), cam.z);

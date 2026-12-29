@@ -264,3 +264,24 @@ console.log('ok green precincts: three durable decisions, full acquisition, save
  const ordinary=new THREE.Group(),other=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial());ordinary.add(other);const release=compactAshwaterContact(ordinary);assert.ok(other.visible);release();other.geometry.dispose();other.material.dispose();
  console.log('ok Ashwater 39 → 3 rigid-joint draws, exact '+vertices+' vertices / normals / colors, all three named dialogue routes, bone texture and geometry release, unsupported layout fallback');
 }
+
+// Warm subdivision parents must survive at a stable camera, so the old
+// eviction interval cannot continually rebuild the same active terrain.
+{
+  const { buildScene } = await import('../js/khscene.js');
+  const scene = buildScene();
+  const eye = V3(1500, height(1500, 300) + 1.7, 300);
+  const tiles = () => scene.group.children.filter(o => o.geometry?.hasAttribute('aSand'));
+  for (let i = 0; i < 100; i++) scene.update(0, eye, 0, 2);
+  const warm = tiles();
+  assert.ok(warm.length > 60);
+  assert.equal(new Set(warm.map(o => o.geometry.index.array.buffer)).size, 1);
+  assert.equal(new Set(warm.map(o => o.geometry.index)).size, warm.length);
+  for (let i = 0; i < 180; i++) scene.update(0, eye, 0, 2);
+  assert.deepEqual(tiles(), warm, 'no allocation or eviction at a stable camera');
+  const highVisible = warm.filter(o => o.visible).length;
+  for (let i = 0; i < 100; i++) scene.update(0, eye, 0, 0);
+  assert.ok(tiles().filter(o => o.visible).length < highVisible, 'Low uses coarser terrain');
+  assert.ok(tiles().length < warm.length, 'the previous active tier is evicted');
+  scene.dispose();
+}

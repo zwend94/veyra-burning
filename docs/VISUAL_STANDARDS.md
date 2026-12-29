@@ -20,7 +20,7 @@ What the game must look like, and how a visual change is judged. Gathered from `
 
 ## How a visual change is judged
 
-1. It is checked at all three graphics settings: `node tests/quality.cjs`. A change that looks right at quality 2 can be broken at 1.
+1. It is checked at Low, Medium, High and Ultra using `node tests/quality.cjs`. Low, Medium and High retain their stored values. Ultra uses the High authored model family over a longer near-field range, higher orbital map and globe detail, greater skyline detail, a larger shadow map and more post-processing samples. WebGL remains the renderer.
 2. It stays inside the phone and desktop budgets in `tests/budget.cjs` (draw calls, triangles, geometries, textures, heap; values in `QA_REPORT.md`).
 3. Fixed scenes are captured and measured with `node tests/gfx.cjs <scene>`: screenshots plus brightness, contrast and draw calls, compared with `tests/baseline.json` (triangle growth over 25% fails).
 4. Before and after screenshots at desktop and phone size, and frames during movement, are looked at, not just taken. A visual improvement is not claimed without them.

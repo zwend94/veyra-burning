@@ -44,7 +44,7 @@ void main(){
 const _v = new THREE.Vector3();
 export class CinePass extends Pass {
   constructor(q) {
-    super(); this.mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, defines: { AO_TAPS: q > 1 ? 12 : 0, SHAFT_TAPS: q > 1 ? 22 : 12, SSR_STEPS: q > 1 ? 22 : 0 }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: FRAG,
+    super(); this.mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, defines: { AO_TAPS: q === 3 ? 20 : q === 2 ? 12 : 0, SHAFT_TAPS: q === 3 ? 32 : q === 2 ? 22 : 12, SSR_STEPS: q === 3 ? 32 : q === 2 ? 22 : 0 }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: FRAG,
       uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, uInvP: { value: null }, uCamW: { value: null }, uP: { value: null }, uSunV: { value: new THREE.Vector3() }, uSunW: { value: new THREE.Vector3() }, uSunCol: { value: new THREE.Color() }, uFogCol: { value: new THREE.Color() }, uRes: { value: new THREE.Vector2() }, uSunUv: { value: new THREE.Vector2() }, uShaft: { value: 0 }, uHaze: { value: 0 }, uAO: { value: 1 }, uSpeed: { value: 0 }, uNight: { value: 0 }, uTime: { value: 0 }, uWet: { value: 0 }, uRain: { value: 0 } } });
     this.quad = new FullScreenQuad(this.mat);
   }
