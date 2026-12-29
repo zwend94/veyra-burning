@@ -11,7 +11,7 @@ Save data stores these. Never rename or reorder them; add new ones at the end.
 | Job kind | Act | Title | Opens when |
 |---|---|---|---|
 | `cv_arrivals` | I | The Ship That Arrived | tutorial done: `G.story >= 1` |
-| `cv_kharuun` | II | Water, Signed For | `cv_arrivals` done |
+| `cv_kharuun` | II | Water, Signed For | `cv_arrivals` done; Warden Roun uses the shared open Ashwater standing point |
 | `cv_elyndra` | II | The Kept Observation | `cv_kharuun` done, any order with the next two |
 | `cv_chandra` | II | A Head Count | `cv_kharuun` done |
 | `cv_habes` | II | The Courtesy of the House | `cv_kharuun` done |

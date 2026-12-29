@@ -1,5 +1,7 @@
 # Ground transportation and the first Footings connection
 
+Runabout bay selection uses the closest actual counter within its authored activation area, including elevation. This preserves Legation, Anchorage and both Drain Road claim/recall points when compact-city activation radii overlap.
+
 For the current connected surface release, #58 and #78 are merged; #78 adds the 2,485 m Concord Road and four-district Dominion Quarter transit. The Footings survey below remains a separate deferred route design, not an implemented corridor. See [Metropolis](METROPOLIS.md) and [QA](../QA_REPORT.md).
 
 

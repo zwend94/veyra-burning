@@ -1208,6 +1208,10 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     // food stalls
     for (const [x, col] of [[-91, 0xc43a6a], [-55, 0x2b8a80], [-37, 0xd9861f], [17, 0x8a4ad0], [75, 0xc43a6a]]) stall(W, x, 13.2, PI, col);
     W.sign('FRIED THINGS', 7, '#ffb45e', -46, 5.4, 15.2, PI); W.sign('SWEET ICE', 6, '#6ff0e0', 75, 4.6, 11);
+    // Existing open awnings: customer paths face south, keeper faces the actual counter hatch.
+    for (const [name,x] of [['shopPierHearth',-91],['shopPierFried',-55],['shopPierPantry',-37],['shopPierPicnic',17],['shopPierIce',75]]) {
+      W.spot(name,x,9.7); W.spot(name+'Keeper',x,13.5); W.spot(name+'Door',x,5);
+    }
     for (const x of [-20, 36]) table(W, x, 8, 0.9);
 
     // observation wheel: the landmark turns, its solid rim and legs stay put

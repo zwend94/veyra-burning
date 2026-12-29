@@ -125,7 +125,7 @@ export function createAct3() {
   function marker(){
     const A=record(),n=step();if(!objective())return null;
     if(n===2||n===6&&A.field===1){const set=n===2?MARKS:SAMPLES, mask=n===2?A.evidence:A.samples,k=set.find((_,i)=>!((mask|0)&1<<i));return k?{pos:pos(Q[k]),label: n===2?'Ruin observation':'Field lamp'}:null;}
-    const spare=n===6&&A.lampPlan==='asked',q=spare?Q.market:n===3?Q.surveyor:n===5?SITES.well:Q.keeper;return {pos:pos(q),label:spare?'Perr Tann':n===3?'Surveyor Tev Dain':n===5?'Warden Hadda Roun':'Maera Kett'};
+    const spare=n===6&&A.lampPlan==='asked',q=spare?Q.market:n===3?Q.surveyor:n===5?SITES.warden:Q.keeper;return {pos:pos(q),label:spare?'Perr Tann':n===3?'Surveyor Tev Dain':n===5?'Warden Hadda Roun':'Maera Kett'};
   }
   return {
     hadda() {

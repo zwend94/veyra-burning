@@ -8,11 +8,12 @@ run(async p=>{
   });
   const travel=async(points)=>{
     const r=await p.go(async points=>{
+      const {walkTurn}=await import('/tests/ordinary-route-driver.js');
       let leg=0,n=0;
       while(VB.G.mode==='foot'&&leg<points.length&&n++<5000){
         const [x,z]=points[leg],dx=x-VB.P.pos.x,dz=z-VB.P.pos.z,d=Math.hypot(dx,dz);
         if(d<.8){leg++;continue;}
-        B.face(x,VB.P.pos.y,z,.65);B.key('KeyW',true);VB.step(.05);
+        B.look(walkTurn(VB.P,VB.G,x,z),0);B.key('KeyW',true);VB.step(.05);
         if(n%30===0)await new Promise(r=>setTimeout(r));
       }
       B.key('KeyW',false);return {legs:leg,mode:VB.G.mode,pos:VB.P.pos.toArray()};

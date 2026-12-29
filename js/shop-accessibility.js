@@ -13,6 +13,13 @@ export const HALL_SHOPS = [
   {id:'s_aureline_teas', anchor:'shopAurelineTeas', place:'canopy', name:'Aureline Teas', keeper:'Iria Venn', look:'marsh', spec:'food', mul:1.05, purse:400, buys:['food','drink'], stock:[['bitterleaf',8],['culvert_tea',8],['sunfruit',5],['glass_candy',6]], services:['food'], greeting:'The gardens are quiet this morning. Sit a while, or take a little of their warmth with you.'},
   {id:'s_the_drip', anchor:'shopTheDrip', place:'sump', name:'The Drip', keeper:'Tavi Rook', look:'brisk', spec:'food', mul:.95, purse:350, buys:['food','drink'], stock:[['smoked_eel',8],['dock_stout',8],['noodle_bowl',6],['night_coffee',6]], services:['food'], greeting:'Long shift? The hot food and bitter coffee are cheap today. No questions asked.'}
 ];
+export const PIER_SHOPS=[
+  {id:'s_pier_hearth',anchor:'shopPierHearth',place:'pier',name:'Harbour Hearth',keeper:'Anni Voss',look:'pim',spec:'food',mul:1,purse:250,buys:['food','drink'],stock:[['steam_bun',8],['saltroot_stew',6],['dock_stout',6],['bitterleaf',4]],services:['food'],greeting:'The pier is cold by the water. Take a hot bun or some stew before you head to the wheel.'},
+  {id:'s_pier_fried',anchor:'shopPierFried',place:'pier',name:'Fried Things Griddle',keeper:'Jori Vale',look:'cobb',spec:'food',mul:.95,purse:280,buys:['food','drink'],stock:[['smoked_eel',6],['steam_bun',5],['black_fizz',8],['saltroot_stew',4]],services:['food'],greeting:'The griddle is hot, and the queue moves fast. No need to wait for the show to finish.'},
+  {id:'s_pier_pantry',anchor:'shopPierPantry',place:'pier',name:'Fried Things Pantry',keeper:'Rin Hale',look:'marsh',spec:'food',mul:1.05,purse:280,buys:['food','drink'],stock:[['compass_pie',5],['noodle_bowl',7],['culvert_tea',6],['night_coffee',5]],services:['food'],greeting:'The griddle is next door; mine is the counter for a full meal and something warm to drink.'},
+  {id:'s_pier_picnic',anchor:'shopPierPicnic',place:'pier',name:'Moonlight Picnic',keeper:'Vera Linn',look:'pim',spec:'food',mul:1.1,purse:260,buys:['food','drink'],stock:[['compass_pie',5],['glass_candy',8],['sunfruit',6],['black_fizz',4]],services:['food'],greeting:'Something sweet for the show? My parcels are made for the promenade.'},
+  {id:'s_pier_ice',anchor:'shopPierIce',place:'pier',name:'Sweet Ice',keeper:'Eli Sorn',look:'cobb',spec:'food',mul:1.08,purse:260,buys:['food','drink'],stock:[['glass_candy',9],['black_fizz',6],['sunfruit',7],['culvert_tea',4]],services:['food'],greeting:'Chilled drinks and sweets, right here under the striped awning.'}
+];
 const halls = [];
 const vector = p => V3(p.x,p.y,p.z);
 function inReach(row) {
@@ -29,7 +36,7 @@ function release(row) {
   row.rig=null;
 }
 export function initHallShops(open, choose=opts=>ui.choose(opts)) {
-  for(const def of HALL_SHOPS) {
+  for(const def of [...HALL_SHOPS,...PIER_SHOPS]) {
     if(halls.some(row=>row.id===def.id)) continue;
     const pl=G.places.find(p=>p.id===def.place);
     const front=pl?.spots?.[def.anchor], keeper=pl?.spots?.[def.anchor+'Keeper'], door=pl?.spots?.[def.anchor+'Door'];

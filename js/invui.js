@@ -70,6 +70,8 @@ export function atShip() {
 
 export function inventory(body, redraw, view, { effect }) {
   style();
+  const capital=C.capitalLocker(), filters=capital?{...FILTERS,capital:'Corvette locker'}:FILTERS;
+  if(view.filter==='capital'&&!capital)view.filter='all';
   const s = R.rpgState(), filter = view.filter || 'all', sort = view.sort || 'kind';
   const done = (msg, good = true) => { view.msg = msg; view.bad = !good; view.armed = null; audio.sfx(good ? 'pickup' : 'deny'); redraw(); };
   const moved = (r, msg) => { if (r.ok) { applyStats(); G.api.save?.(); } done(r.ok ? msg : r.why, r.ok); };
@@ -87,7 +89,7 @@ export function inventory(body, redraw, view, { effect }) {
   const msg = $('span', `msg${view.bad ? ' no' : ''}`, top, view.msg || '');
   msg.setAttribute('aria-live', 'polite');
   const tabs = $('div', 'tabs', body);
-  for (const [k, name] of Object.entries(FILTERS)) button(tabs, name, 'btn seg', 'inv-f-' + k, () => { view.filter = k; view.armed = null; view.msg = ''; redraw(); }).setAttribute('aria-pressed', filter === k);
+  for (const [k, name] of Object.entries(filters)) button(tabs, name, 'btn seg', 'inv-f-' + k, () => { view.filter = k; view.armed = null; view.msg = ''; redraw(); }).setAttribute('aria-pressed', filter === k);
 
   const cards = [], search = () => { const q = find.value.trim().toLowerCase(); view.q = find.value; for (const [card, text] of cards) card.hidden = !!q && !text.includes(q); };
   find.oninput = search;
@@ -99,6 +101,7 @@ export function inventory(body, redraw, view, { effect }) {
   };
   const acts = card => card.querySelector('.acts') || $('div', 'acts', card);
   if (filter === 'locker') return locker(body, { make, acts, search, done, moved, view });
+  if (filter === 'capital') return locker(body, { make, acts, search, done, moved, view },capital);
 
   const list = rows().filter(r => filter === 'all' || (filter === 'worn' ? r.on : r.kind === filter)).sort(by[sort]);
   if (!list.length) return $('p', 'note', body, filter === 'hold' ? 'The hold is empty. Materials and trade goods ride in your ship.' : filter === 'worn' ? 'Nothing equipped.' : 'Nothing of that kind. Fights, jobs and merchants all hand things over.');
@@ -141,9 +144,12 @@ export function inventory(body, redraw, view, { effect }) {
 }
 
 // Pack on one side, the ship's locker on the other; each line moves one or the whole stack
-function locker(body, { make, acts, search, moved, view }) {
-  const here = atShip(), box = C.locker(), used = box.gear.length + box.bag.length;
-  if (!here) $('p', 'note', body, 'The locker is aboard your ship. Stand near it to move things.');
+function locker(body, { make, acts, search, moved, view }, capital=null) {
+  const type=capital?'capital':'locker', prefix=capital?'cl':'lk';
+  const access=()=>capital?C.capitalLocker()?.id===capital.id:atShip();
+  const here=access(),box=capital?capital.box:C.locker(),used=box.gear.length+box.bag.length;
+  if (capital) $('p','note',body,'Private corvette storage. Items stay with this hull; trade goods remain in the small ship hold.');
+  else if (!here) $('p', 'note', body, 'The locker is aboard your ship. Stand near it to move things.');
   const side = (title, entries, to, from, verb, pre) => {
     $('h3', '', body, title);
     if (!entries.length) return $('p', 'note', body, 'Nothing here.');
@@ -151,13 +157,14 @@ function locker(body, { make, acts, search, moved, view }) {
     for (const r of entries) {
       const card = make(grid, r), a = acts(card), ref = r.it ? { gear: r.it.uid } : { item: r.d.id };
       $('small', '', card, `${cap(R.RARITY[r.rarity])} ${(R.KINDS[r.d?.kind] || 'Gear').toLowerCase()}`);
-      const go = (n, text, key) => button(a, text, 'btn small', key, () => moved(atShip() ? C.transfer(from, to, ref, n) : { ok: false, why: 'Stand near your ship to move things' }, `${verb === 'Stow' ? 'Stowed' : 'Took'} ${r.name}`)).setAttribute('aria-disabled', !here);
+      const go = (n, text, key) => button(a, text, 'btn small', key, () => moved(access() ? C.transfer(from, to, ref, n) : { ok: false, why: capital?'Board this corvette to move its items':'Stand near your ship to move things' }, `${verb === 'Stow' ? 'Stowed' : 'Took'} ${r.name}`)).setAttribute('aria-disabled', !here);
       go(1, r.n > 1 ? `${verb} one` : verb, `${pre}-${r.key}`); if (r.n > 1) go(r.n, `${verb} all`, `${pre}all-${r.key}`);
     }
   };
   const stored = [...box.gear.map(it => ({ key: 'g' + it.uid, name: it.name, rarity: it.rarity, n: 1, it, d: R.def(it.id) })), ...box.bag.map(e => { const d = R.def(e.id); return { key: 'b' + e.id, name: d.name, rarity: d.rarity, n: e.n, d }; })];
-  side(`In the locker ${used}/${C.lockerCap()}`, stored, 'pack', 'locker', 'Take', 'lk-take');
-  side(`In the pack ${R.packUsed()}/${R.CAP}`, rows().filter(r => r.kind !== 'hold' && r.kind !== 'quest' && !r.on), 'locker', 'pack', 'Stow', 'lk-stow');
+  const title=capital?capital.name+' locker':'In the locker',capacity=capital?capital.capacity:C.lockerCap();
+  side(`${title} ${used}/${capacity}`, stored, 'pack', type, 'Take', prefix+'-take');
+  side(`In the pack ${R.packUsed()}/${R.CAP}`, rows().filter(r => r.kind !== 'hold' && r.kind !== 'quest' && !r.on), type, 'pack', 'Stow', prefix+'-stow');
   search();
 }
 

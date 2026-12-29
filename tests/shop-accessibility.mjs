@@ -45,14 +45,14 @@ const R=await import('../js/rpg.js'), C=await import('../js/commerce.js'), M=awa
 for(const world of ['veyra','kharuun','elyndra','chandra','habes'])await import('../js/'+world+'.js');
 let failures=0;const check=(name,condition)=>{console.log((condition?'ok ':'FAIL ')+name);if(!condition)failures++;};
 G.places=[];G.handles=[];G.zone='city';G.mode='foot';G.player={pos:V3(),alive:true};G.credits=20000;G.flags={};G.cargo={};G.mods=[];G.story=0;G.ship='kestrel';G.fleet={};R.rpgLoad(undefined);
-for(const d of DISTRICTS.filter(d=>['glass','canopy','sump'].includes(d.id))){
+for(const d of DISTRICTS.filter(d=>['glass','canopy','sump','pier'].includes(d.id))){
   const b=buildDistrict(d,{surfaceRoads:true});G.places.push({...d,...b,zone:'city'});
   W.addProvider('city',(_x,_z,_r,out)=>out.push(...b.boxes));
 }
 const open=[];let dialogue;H.initHallShops(id=>open.push(id),opts=>dialogue=opts);H.initHallShops(()=>{});
-const shops=H.hallShopCoverage();check('all four hall merchants and handles registered exactly once', shops.length===4&&G.handles.length===4);
+const shops=H.hallShopCoverage();check('all nine native commerce merchants and handles registered exactly once', shops.length===9&&G.handles.length===9);
 for(const row of shops){
-  const m=M.merchant(row.id),def=H.HALL_SHOPS.find(d=>d.id===row.id);
+  const m=M.merchant(row.id),def=[...H.HALL_SHOPS,...H.PIER_SHOPS].find(d=>d.id===row.id);
   check(row.id+' native entrance and counter path collision-free', W.lineClear(row.door.clone().add(V3(0,1,0)),row.front.clone().add(V3(0,1,0)))&&[row.door,row.front,row.keeper].every(p=>!W.solid(p.x,p.y+.9,p.z,.3,.85).length&&Math.abs(W.groundAt(p.x,p.y+.1,p.z)-p.y)<.55));
   G.player.pos.copy(row.door);dialogue=null;row.handle.f();check(row.id+' cannot activate from doorway',!dialogue);
   const body={p:row.door.clone(),v:V3(),w:.3,h:1.75,ground:true}, step=row.front.clone().sub(row.door).normalize().multiplyScalar(3);
@@ -60,7 +60,7 @@ for(const row of shops){
   check(row.id+' native kinematic ordinary walk reaches counter',body.p.distanceTo(row.front)<.8);
   G.player.pos.copy(body.p);H.updateHallShops(G.player.pos,.016);check(row.id+' keeper mounted on approach',H.hallShopCoverage().find(r=>r.id===row.id).loaded);
   row.handle.f();check(row.id+' distinct keeper dialogue',dialogue?.name===def.keeper&&dialogue?.text===def.greeting);dialogue?.opts?.[0]?.f?.();check(row.id+' existing shop route',open.at(-1)===row.id);
-  const sku={s_silk_spice:'sunfruit',s_prism_salvage:'scrap',s_aureline_teas:'bitterleaf',s_the_drip:'smoked_eel'}[row.id];
+  const sku={s_silk_spice:'sunfruit',s_prism_salvage:'scrap',s_aureline_teas:'bitterleaf',s_the_drip:'smoked_eel',s_pier_hearth:'steam_bun',s_pier_fried:'smoked_eel',s_pier_pantry:'noodle_bowl',s_pier_picnic:'sunfruit',s_pier_ice:'glass_candy'}[row.id];
   const entry=C.listing(row.id).find(e=>e.key===sku&&e.max>0);
   const balance=G.credits;const bought=entry&&C.buy(row.id,entry.key,1);check(row.id+' actual purchase and credit debit',bought?.ok&&G.credits===balance-bought.total);
   const offer=C.offers(row.id).find(o=>o.id===entry?.id&&o.ok);const sold=offer&&C.sell(row.id,offer.ref,1);check(row.id+' actual sale and credit receipt',sold?.ok&&G.credits===balance-bought.total+sold.total);

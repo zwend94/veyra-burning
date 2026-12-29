@@ -130,7 +130,7 @@ require('./lib.cjs').run(async p => {
   console.log('mast choice', JSON.stringify(choice));
   p.ok(choice.choice === 'rigged' && choice.step === 4, 'rigged the meter to read dry, no fight needed: ' + JSON.stringify(choice));
 
-  const hadda = { x: SITES.well.x + 4.2, z: SITES.well.z - 1.6 };
+  const hadda = SITES.warden;
   for (const [x, z] of [[-270, -380], [-150, -250], [20, -210], [96, -92], [70, 0], [34, 0]]) await driveTo(x, z, 9, 40);
   const d3 = await driveTo(hadda.x, hadda.z, 10);
   console.log('drove back to the well', JSON.stringify(d3));

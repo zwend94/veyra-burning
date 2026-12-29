@@ -530,7 +530,7 @@ function forfeitIndependentBonus() {
   if (job.keep) G.flags.trip.free = false;
 }
 function resumeJob(o) {
-  if (job || !o || !Object.hasOwn(JOBS, o.kind) || cv.spent(o.kind)) return;
+  if (job || !o || !Object.hasOwn(JOBS, o.kind) || openRoad.spent(o.kind) || cv.spent(o.kind) || turf.spent(o.kind)) return;
   job = run(makeJob(o.kind, Array.isArray(o.pos) ? V3(o.pos[0], o.pos[1], o.pos[2]) : undefined, o.seed), o.i | 0); job.free = freeAtResume(o);
   if (Number.isSafeInteger(o.reward) && o.reward >= 0) job.reward = o.reward;
   toast(`Still on the clock: ${job.title}. ${cur(job).text}`);

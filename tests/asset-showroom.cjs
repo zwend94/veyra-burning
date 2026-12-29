@@ -70,8 +70,20 @@ const content={'.html':'text/html','.js':'text/javascript','.css':'text/css','.w
       }
       assert.deepEqual(errors,[]);await page.close();
     }
-    process.stdout.write('Desktop/mobile screenshots and walking checks passed.\n');
+    process.stdout.write('Desktop/mobile screenshots and walking checks passed; releasing test resources.\n');
   } finally {
-    try{await browser?.close();}finally{await new Promise(r=>server.close(r));}
+    // All screenshot/input assertions are above. Stop accepting HTTP work and
+    // release this fixture's own remaining connections before Playwright
+    // shutdown; otherwise stale Chromium keep-alive requests can retain the
+    // runner even after both device walks finish. No assertion, runner limit
+    // or failure exit is relaxed; surface teardown failures explicitly.
+    const serverClosed=new Promise((resolve,reject)=>{
+      server.close(e=>e?reject(e):resolve());
+      server.closeAllConnections();
+    });
+    const closed=(label,promise)=>Promise.resolve(promise).then(()=>process.stdout.write(label+' closed.\n'));
+    const teardown=await Promise.allSettled([closed('Browser',browser?.close()),closed('Fixture HTTP server',serverClosed)]);
+    const failed=teardown.find(r=>r.status==='rejected');
+    if(failed)throw failed.reason;
   }
 })().catch(e=>{process.stderr.write(String(e)+'\n');process.exitCode=1;});
