@@ -11,6 +11,20 @@ const tube=(top,bottom,seg=10,open=true)=>new T.CylinderGeometry(top,bottom,1,se
 const lathe=(profile,seg=14)=>new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),seg);
 const block=new T.BoxGeometry(1,1,1);
 const BALL=ball(),SMALL=ball(6,4),HEAD=ball(14,11);
+// Original cloth relief: a folded, single-sided surface supported by the
+// existing garment, rather than a second layer of full hidden boxes.
+function drape(columns,rows){
+  const p=[],ix=[];
+  for(let j=0;j<=rows;j++)for(let i=0;i<=columns;i++){
+    const x=i/columns-.5,y=j/rows-.5,z=.20+.24*Math.cos(i*Math.PI)*(.85+.15*Math.cos(j*Math.PI/rows));
+    p.push(x,y,z);
+  }
+  for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){
+    const a=j*(columns+1)+i,b=a+1,c=a+columns+1,d=c+1;ix.push(a,b,d,a,d,c);
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return g;
+}
+const CANVAS_MED=drape(6,3),CANVAS_HIGH=drape(10,5);
 
 // Two tones blended by height, with a faint fixed grain so broad areas do not read as plastic.
 const shade=(low,high,y0,y1,grain=.035)=>(x,y,z)=>{
@@ -94,7 +108,7 @@ function figure(id,title,look,tier=0) {
   add(head,block,[0,-.008,.116],[.054,.0075,.012],C.lip);
   add(head,BALL,[0,-.02,.107],[.05,.014,.022],look.lower);
   look.head(add,head);
-  if(tier>0){
+  if(tier>0&&id==='dockhand'){
     // Original dockhand workwear: add readable construction and fastening
     // details to the same moving rigid nodes. No rig, clip, actor marks,
     // identity, facial palette or collision changes.
@@ -126,6 +140,38 @@ function figure(id,title,look,tier=0) {
       }
       for(const x of [-.075,0,.075])add(hips,block,[x,.285,-.25],[.025,.19,.018],0xa89362);
       for(const y of [.19,.235,.28,.325])add(hips,block,[.012,y,.137],[.025,.011,.009],0x493a28,{rz:.04});
+    }
+  }
+
+  if(tier>0&&id==='market-vendor'){
+    // An independent trader, not another freight worker. The palette and
+    // original head-wrap/berry coat/apron silhouette stay canonical.
+    const canvas=(x,y,z)=>new T.Color(0xb9a784).lerp(new T.Color(0xf1dfba),.48+.24*Math.cos(x*68)+.12*y);
+    add(hips,tier>1?CANVAS_HIGH:CANVAS_MED,[0,-.14,.157],[.186,.27,.008],canvas,{rx:-.1});
+    // Folded berry tunic edging, pocket flaps and a real rolled textile hem.
+    for(const s of [-1,1]){
+      add(hips,block,[s*.051,-.071,.168],[.068,.018,.008],0xe2cfaa,{rx:-.08});
+      add(hips,block,[s*.127,.31,.12],[.022,.21,.012],0xa96875,{rz:s*.14});
+    }
+    add(hips,tube(.209,.208,14),[0,-.323,0],[1,.018,.72],0xa96875);
+    // Real layered wrapped cloth with alternating teal bands around the
+    // existing head form; no added costume, changed face or material draw.
+    add(head,tube(.119,.117,14),[0,.181,-.008],[1,.022,1],0x4eaaa0,{rz:.055});
+    add(head,tube(.114,.118,14),[0,.204,-.008],[1,.017,1],0x205e60,{rz:-.075});
+    add(head,SMALL,[.071,.187,-.084],[.09,.045,.075],0x47978f,{rz:-.4});
+    if(tier>1){
+      // High gains smoother face and jaw above, sculpted cheek planes,
+      // diagonal textile creases and tactile brass/cloth seam construction.
+      for(const s of [-1,1]){
+        add(head,SMALL,[s*.067,.062,.091],[.061,.038,.043],shade(0x704836,0x966c55,.04,.09,.015),{rz:-s*.18});
+        add(head,SMALL,[s*.044,.083,.119],[.042,.011,.012],shade(0x6a4738,0x936a52,.07,.093,.02));
+        add(hips,block,[s*.075,-.19,.164],[.015,.14,.008],0x948066,{rx:-.1});
+        add(hips,block,[s*.076,.474,.144],[.065,.024,.008],0xf1a5bc,{rz:.18});
+        for(const y of [.17,.215,.26])add(hips,block,[s*.116,y,.137],[.037,.008,.008],0xd9a69b,{rz:s*.14});
+      }
+      add(head,tube(.107,.113,16),[0,.221,-.008],[1,.014,1],0x68b7ac,{rz:.09});
+      add(head,block,[.064,.184,.076],[.036,.035,.012],0xd9a441,{rz:-.25});
+      add(hips,block,[.025,.245,.143],[.037,.035,.012],0xb48e50,{metal:true,rz:-.72});
     }
   }
 
@@ -229,12 +275,13 @@ const vendor={coat:0x7d4a55,coatLow:0x58343d,collar:0xd8c9a6,seam:0x40262c,strap
     add(head,SMALL,[.07,.19,-.09],[.09,.1,.09],0x2f8f8a);
   }};
 
-const out=(path,bytes)=>{if(process.argv.includes('--quality-variants')===/dockhand-(medium|high)\.glb$/.test(path))writeFileSync(new URL('../assets/'+path,import.meta.url),bytes);};
+const out=(path,bytes)=>{if(process.argv.includes('--quality-variants')===/(?:dockhand|market-vendor)-(medium|high)\.glb$/.test(path))writeFileSync(new URL('../assets/'+path,import.meta.url),bytes);};
 out('characters/valech-command.glb',figure('valech-command','Commander Edrin Valech, shipboard',valech));
 out('characters/officer-quill.glb',figure('officer-quill','Officer Neri Quill',officer));
 out('characters/dockhand.glb',figure('dockhand','Dockhand',dockhand));
 for(const [tier,label] of [[1,'medium'],[2,'high']])out('characters/dockhand-'+label+'.glb',figure('dockhand','Dockhand',dockhand,tier));
 out('characters/market-vendor.glb',figure('market-vendor','Market vendor',vendor));
+for(const [tier,label] of [[1,'medium'],[2,'high']])out('characters/market-vendor-'+label+'.glb',figure('market-vendor','Market vendor',vendor,tier));
 
 // Regional civilian on the established rig, not a named story character.
 const surveyor={coat:0x776d50,coatLow:0x56503d,collar:0x485d5e,seam:0x393e37,strap:0x7ba49b,trousers:0x52544b,trouserLow:0x3e4037,

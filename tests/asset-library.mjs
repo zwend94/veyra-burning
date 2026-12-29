@@ -282,6 +282,22 @@ for(const [id,maxW] of [['glass-expanse-salvage',5],['redscar-wash-gauge',2],['i
  const a=list.find(x=>x.id===id);assert.ok(a.dimensionsM[0]<=maxW&&a.draws<=3&&a.bytes<=16*1024);
  assert.equal(a.collision.type,'none');
 }
+// The shared civic arcade has a stricter original regional 16 KiB / 3-draw
+// allowance. Verify every optional tier, and prove the actual added vertices
+// do not intrude into the established foot/carriage-height openings.
+{
+ const id='chandra-garden-arcade',baseEntry=list.find(x=>x.id===id);
+ const decoded=[];for(const name of [id,id+'-medium',id+'-high']){
+  const a=list.find(x=>x.id===name);assert.ok(a.dimensionsM[0]<=9&&a.draws<=3&&a.bytes<=16*1024);assert.equal(a.collision.type,'none');assert.deepEqual(a.boundsM,baseEntry.boundsM);
+  const f=await readFile(new URL('../'+a.path,import.meta.url)),m=decodeLibraryGLB(f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength));let parts=[];m.scene.traverse(o=>{if(o.isMesh)parts.push(o.geometry);});decoded.push({m,parts});
+ }
+ for(const variant of decoded.slice(1))for(const [i,g] of variant.parts.entries()){
+  const base=decoded[0].parts[i],pos=g.attributes.position,index=g.index,old=base.index,oldPos=base.attributes.position;
+  for(let k=0;k<old.count;k++){const a=old.getX(k),b=index.getX(k);assert.deepEqual([pos.getX(b),pos.getY(b),pos.getZ(b)],[oldPos.getX(a),oldPos.getY(a),oldPos.getZ(a)],'base triangle vertices unchanged within variant');}
+  for(let k=old.count;k<index.count;k++){const j=index.getX(k),x=pos.getX(j),y=pos.getY(j),z=pos.getZ(j);assert.ok(y>=4.029||([-3.6,0,3.6].some(c=>Math.abs(x-c)<=.34)&&z>=-1.961&&z<=-1.239),'new relief remains in existing column solid or >4m overhead');}
+ }
+ for(const {m} of decoded)m.dispose();console.log('ok   shared civic arcade tiers retain original geometry, 16 KiB cap and surveyed openings');
+}
 const regionalCast=list.find(x=>x.id==='kharuun-field-surveyor');
 assert.deepEqual(regionalCast.animations,['Idle','Walk','Consult','Work']);
 assert.ok(regionalCast.bytes<=256*1024&&regionalCast.triangles<=5000&&regionalCast.draws<=10);
