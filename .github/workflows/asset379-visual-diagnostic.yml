@@ -36,21 +36,32 @@ jobs:
           else
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
-      - name: Exact fixed-camera tier evidence
+      - name: Direct Ultra acquisition diagnostic only
         run: |
           set -o pipefail
           mkdir -p ci-results
           git log -1 --format='commit %H tree %T' > ci-results/source.txt
-          rc=0
-          for profile in desktop phone; do
-            result=0
-            timeout 760 node tests/asset-production-visual.cjs "$profile" --single=relief-shuttle 2>&1 | tee "ci-results/$profile.log" || result=$?
-            echo "$profile exit=$result" | tee -a ci-results/verdicts.txt
-            test "$result" -eq 0 || rc=1
-          done
-          cp tests/shots/production-* ci-results/ 2>/dev/null || true
-          git diff --exit-code || rc=1
-          exit "$rc"
+          cat > tests/asset379-probe.cjs <<'JS'
+          const { run } = require('./lib.cjs');
+          run(async p => {
+            p.on('console',m=>console.log('CONSOLE',m.type(),m.text()));
+            p.on('requestfailed',r=>console.log('REQUESTFAIL',r.url(),r.failure()));
+            p.on('response',r=>{if(/basis|ktx|meshopt|ultra/.test(r.url()))console.log('RESPONSE',r.status(),r.url())});
+            const r=await p.evaluate(async()=>{
+              const {acquireAsset,assetResources}=await import('/js/asset-library.js');
+              const before=assetResources();
+              try {
+                const lease=await Promise.race([acquireAsset('relief-shuttle-ultra'),new Promise((_,reject)=>setTimeout(()=>reject(Error('Direct probe timed out')),35000))]);
+                let maps=[];lease.scene.traverse(o=>{if(o.isMesh)maps.push({name:o.material.name,compressed:o.material.map?.isCompressedTexture??false,format:o.material.map?.format??null})});
+                lease.release();
+                return {before,after:assetResources(),maps,triangles:lease.triangles,draws:lease.draws};
+              } catch(e){return {error:String(e),stack:e?.stack,after:assetResources(),before};}
+            });
+            console.log('PROBE',JSON.stringify(r));
+            p.ok(!r.error && r.triangles===5640 && r.maps?.some(x=>x.compressed),'direct actual Ultra decoded with KTX2');
+          },{w:960,h:540}).catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          timeout 120 node tests/asset379-probe.cjs 2>&1 | tee ci-results/probe.log
       - name: Preserve evidence independently of verdict
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
