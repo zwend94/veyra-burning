@@ -54,7 +54,7 @@ for(const id of TIER_HULL_FIDELITY) {
 // acquired legacy garage car. Test both on the same production hull helper.
 const {LEGACY_SHIP_DETAIL_TYPES,LEGACY_CAR_FIDELITY,buildOwnedLegacyCar}=await import('../js/vehicle-legacy-models.js');
 // Independently measured native source 58ffb3da before installation of the legacy wrappers.
-const legacyOld={stiletto:2792,heron:1844,skycar:1500,wasp:2224};
+const legacyOld={stiletto:2792,heron:1844,skycar:1500,wasp:2224,finch:1140};
 const npcOriginal=trafficGeos().map(({lit,glow})=>[lit,glow].reduce((n,g)=>n+(g.index?.count||g.attributes.position.count)/3,0));
 // Runtime now installs the wrapper exactly once; use the actual mounted builder.
 function check(id,levels,baseline) {

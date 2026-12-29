@@ -233,6 +233,7 @@ jobs:
             ci-results/
             tests/shots/suite.json
             tests/shots/logs/
+            tests/shots/vehicle-fidelity-*.png
           if-no-files-found: ignore
           retention-days: 7
       - name: Verification limits

@@ -61,3 +61,19 @@ for(const id of ['nomad','titan']){
  record(id,levels);
 }
 console.log('21 actual registered/legacy ground factory model variants; wheel anchors & unique disposal preserved',JSON.stringify(results));
+
+// Actual live chassis quality swap keeps the existing wheel objects and full
+// group identity while releasing old native buffers exactly once.
+for(const [id,color] of rows.concat([['nomad',null],['titan',null]])){
+ const model=color===null?(G.quality=0,groundFor('kharuun',id).build()):buildRover(color,id,0);
+ const group=model.group,chassis=model.chassis,wheels=model.wheels.slice(),arrays=model.chassis.children.filter(x=>x.isMesh).map(x=>x.geometry);
+ const disposed=new Map(arrays.map(g=>[g,0]));for(const g of arrays)g.addEventListener('dispose',()=>disposed.set(g,disposed.get(g)+1));
+ assert.equal(model.setVisualQuality(2),true,id);assert.equal(model.group,group);assert.equal(model.chassis,chassis);assert.deepEqual(model.wheels,wheels);
+ assert.ok([...disposed.values()].every(n=>n===1),id+' old chassis disposed exactly once');
+ const replacement=chassis.children.filter(x=>x.isMesh).map(x=>x.geometry);assert.ok(replacement.every(g=>!disposed.has(g)));
+ assert.equal(model.setVisualQuality(2),false,id+' unchanged quality no rebuild');
+ for(const g of replacement){disposed.set(g,0);g.addEventListener('dispose',()=>disposed.set(g,disposed.get(g)+1));}
+ model.dispose();model.dispose();assert.ok([...disposed.values()].every(n=>n===1),id+' new chassis final dispose exactly once');
+ assert.equal(model.setVisualQuality(0),false,id+' disposed model cannot recreate');
+}
+console.log('PASS seven existing ground models live quality swap, wheel and group identity, exact disposal');

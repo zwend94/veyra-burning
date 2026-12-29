@@ -29,6 +29,7 @@ import { createDeadWeight } from './deadweight.js';
 import { hint } from './hints.js';
 import { RUMOURS, LINES, HUSH_LINES, CHOICES } from './lines.js';
 import { VEH } from './ships.js';
+import { cassiusVehicleRows, selectCassiusHull } from './vehicle-offer-policy.js';
 import * as R from './rpg.js';
 import * as Checks from './checks.js';
 import { bump, note, journalState } from './journal.js';
@@ -758,14 +759,13 @@ function odessaShop() {
 }
 function quillShop() { choose('Quill', `Arms. ${G.credits} cr`, 'Everything is tested. Some of it on purpose.', [upgradeOpt('blaster', quillShop, 'quill'), upgradeOpt('pack', quillShop, 'quill'), leave]); }
 function cassiusShop() {
-  const types = Object.keys(VEH).filter(k => VEH[k].price > 0 || G.owned.includes(k));
-  choose('Cassius', `Vehicles. ${G.credits} cr`, 'Kick the tyres. There are no tyres. Kick something.', [
-    ...types.map(k => {
-      const v = VEH[k], own = G.owned.includes(k), price = cost('cassius', v.price);
-      return { t: own ? `${v.name}${G.ship === k ? ' (current)' : ' (switch)'}` : `${v.name} (${price} cr)`, note: v.desc,
-        off: own ? G.ship === k : G.credits < price,
-        f: later(() => { if (own || spend(price)) { if (!own) G.owned.push(k); G.ship = k; G.api.setShip(k); G.api.save(); } cassiusShop(); }) };
-    }), leave], true);
+  const quote=k=>cost('cassius',VEH[k].price), rows=cassiusVehicleRows(G,VEH,G.places,quote);
+  choose('Cassius', `Vehicles. ${G.credits} cr`, 'Kick the tyres. There are no tyres. Ship contracts and city garages use different counters.', [
+    ...rows.map(row=>{
+      const k=row.id,v=VEH[k],t=row.garage?`${v.name} (city garage)`:row.owned?`${v.name}${row.current?' (current)':' (switch)'}`:`${v.name} (${row.price} cr)`;
+      return {t, note:[v.desc,row.why].filter(Boolean).join(' · '),off:!row.ok,
+        f:later(()=>{const result=selectCassiusHull(G,VEH,k,G.places,quote);if(result.ok){if(result.purchased)audio.sfx('buy');G.api.setShip(k);G.api.save();}else{audio.sfx('deny');toast(result.why,'info');}cassiusShop();})};
+    }),{t:'Open city garage',f:later(()=>G.api.hangar?.('garage'))},leave],true);
 }
 
 const trade = createTrade({ toast, leave,

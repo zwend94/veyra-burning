@@ -381,15 +381,15 @@ export function interaction() {
 let lastVisualQuality=null,lastVisualZone=null;
 // At the next real gameplay frame after a graphics setting or zone change,
 // swap only existing aircraft artwork. New spawn factories already use q.
-// Ground factories use the selected tier at mount; their separate wheel/rig
-// and disposal lifecycle is not rebuilt by this aircraft-only path.
-export function refreshAircraftVisualQuality() {
+// Ground types supply their own bounded in-place chassis swap; no wheels,
+// rider, parking, physics or persistent data are recreated.
+export function refreshVehicleVisualQuality() {
   const q=vehicleVisualQuality();let changed=0;
-  for(const v of G.vehicles)if(!v.ground&&v.zone===G.zone&&updateVehicleVisual(v.inner,v.type,v.visualLook,v.car,q))changed++;
+  for(const v of G.vehicles)if(v.zone===G.zone&&(v.ground?v.setVisualQuality?.(q):updateVehicleVisual(v.inner,v.type,v.visualLook,v.car,q)))changed++;
   return changed;
 }
 export function updatePlayer(dt) {
-  const q=vehicleVisualQuality();if(q!==lastVisualQuality||G.zone!==lastVisualZone){lastVisualQuality=q;lastVisualZone=G.zone;refreshAircraftVisualQuality();}
+  const q=vehicleVisualQuality();if(q!==lastVisualQuality||G.zone!==lastVisualZone){lastVisualQuality=q;lastVisualZone=G.zone;refreshVehicleVisualQuality();}
   P.since += dt; growth(dt); reportTick(dt); if (G.mode === 'fly' && G.veh) bump('flown', G.veh.vel.length() * dt); tickPowers(dt); if (!P.alive || G.mode !== 'foot') { stowBlade(dt); P.leap = null; } if (!P.alive) { if (G.mode === 'foot') animatePerson(rig, { speed: 0, dead: Math.min(1, P.deadT += dt * 1.5) }, dt); return; }
   if (G.mode === 'auto') { const s = auto, v = G.veh; s.t += dt; const u = clamp(s.t / s.T, 0, 1), e = u * u * (3 - 2 * u); s.cv.getPoint(e, v.pos); v.q.copy(s.q0).slerp(s.q, smooth(0, .75, e)); v.bank = damp(v.bank, 0, 4, dt); v.inner.rotation.set(0, 0, v.bank); sync(v); for (const f of v.flames) f.scale.set(f.userData.r * .6, f.userData.r * .6, f.userData.r * 2.4 * rand(.8, 1.1)); P.pos.copy(v.pos); P.vel.set(0, 0, 0); if (u >= 1) { auto = null; s.done(); } }
   else if (G.mode === 'fly') { skipTick(dt); fly(dt); if (G.veh) { P.pos.copy(G.veh.pos); P.vel.copy(G.veh.vel); P.r = G.veh.D.r * .55; if (rig.parent === G.veh.inner) animatePerson(rig, G.veh.type === 'wasp' ? { ride: true, speed: 0 } : { sit: true, speed: 0 }, dt); } }

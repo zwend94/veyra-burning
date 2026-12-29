@@ -88,12 +88,41 @@ console.log('Mule original gameplay data, four distinct native visual faces and 
 
 // Existing actual player vehicle instances retain all identity and state when
 // the quality setting changes. Only the two batched mesh geometries swap.
-const {makeVehicle,removeVehicle,refreshAircraftVisualQuality}=await import('../js/player.js');
+const {makeVehicle,removeVehicle,refreshVehicleVisualQuality}=await import('../js/player.js');
 G.zone='kharuun';G.quality=0;G.owned=['kestrel','mule'];
 const testV=makeVehicle('mule','kharuun',V3(0,m.rest,0),0,true);
 const ownInner=testV.inner,group=testV.group,flames=testV.flames.slice(),D=testV.D,box=testV.box,position=testV.pos.clone();
 const oldGeo=ownInner.userData.lit.geometry;testV.hull=.7*testV.hullMax;testV.shield=.5*testV.shieldMax;testV.missiles=3;
-G.quality=2;assert.ok(refreshAircraftVisualQuality()>=1);assert.equal(ownInner.userData.quality,2);assert.notEqual(ownInner.userData.lit.geometry,oldGeo);
+G.quality=2;assert.ok(refreshVehicleVisualQuality()>=1);assert.equal(ownInner.userData.quality,2);assert.notEqual(ownInner.userData.lit.geometry,oldGeo);
 assert.equal(testV.inner,ownInner);assert.equal(testV.group,group);assert.equal(testV.D,D);assert.equal(testV.box,box);assert.deepEqual(testV.flames,flames);assert.ok(testV.pos.equals(position));assert.equal(testV.hull,.7*testV.hullMax);assert.equal(testV.shield,.5*testV.shieldMax);assert.equal(testV.missiles,3);
-G.quality=0;refreshAircraftVisualQuality();assert.equal(ownInner.userData.lit.geometry,oldGeo);assert.equal(refreshAircraftVisualQuality(),0);removeVehicle(testV);
+G.quality=0;refreshVehicleVisualQuality();assert.equal(ownInner.userData.lit.geometry,oldGeo);assert.equal(refreshVehicleVisualQuality(),0);removeVehicle(testV);
 console.log('PASS actual mounted aircraft quality swap preserves instance, hull/shield, missiles, flames and collision');
+
+const {makeGround}=await import('../js/ground.js');
+const gv=makeGround('nomad','kharuun',V3(30,.74,-20),0),gBox=gv.box,gPos=gv.pos.clone(),gWheels=gv.wheels.slice(),gChassis=gv.chassis;
+const initialGround=gv.chassis.userData.lit.geometry;G.quality=2;assert.ok(refreshVehicleVisualQuality()>=1);
+assert.equal(gv.chassis,gChassis);assert.notEqual(gv.chassis.userData.lit.geometry,initialGround);assert.deepEqual(gv.wheels,gWheels);assert.equal(gv.box,gBox);assert.ok(gv.pos.equals(gPos));assert.ok(gv.parked);removeVehicle(gv);
+console.log('PASS actual mounted ground vehicle quality swap preserves parking, wheels and collision');
+
+
+// Cassius is based in Glass, not arbitrarily whichever shipyard the player last docked at.
+const {cassiusVehicleRows,selectCassiusHull}=await import('../js/vehicle-offer-policy.js');
+const cassiusState={owned:['kestrel','meridian'],ship:'kestrel',credits:100000,flags:{},fleet:{},mods:[]},sites=[{zone:'city',id:'glass'},{zone:'space',id:'zenith'}],quote=k=>VEH[k].price;
+const rows=cassiusVehicleRows(cassiusState,VEH,sites,quote);
+assert.ok(rows.find(x=>x.id==='mule').ok);assert.ok(!rows.find(x=>x.id==='sovereign').ok);assert.ok(!rows.find(x=>x.id==='vanguard').ok);assert.ok(rows.find(x=>x.id==='meridian').garage);
+const original=JSON.stringify(cassiusState);for(const id of ['meridian','viper','sovereign','vanguard','unknown'])assert.equal(selectCassiusHull(cassiusState,VEH,id,sites,quote).ok,false,id);assert.equal(JSON.stringify(cassiusState),original);
+assert.equal(selectCassiusHull(cassiusState,VEH,'mule',sites,quote).price,14000);assert.equal(cassiusState.ship,'mule');assert.equal(cassiusState.credits,86000);assert.deepEqual(cassiusState.owned,['kestrel','meridian','mule']);
+assert.equal(selectCassiusHull(cassiusState,VEH,'mule',sites,quote).ok,false);assert.equal(cassiusState.credits,86000);assert.equal(selectCassiusHull(cassiusState,VEH,'kestrel',sites,quote).purchased,false);assert.equal(cassiusState.credits,86000);
+console.log('PASS Cassius legacy dialogue uses actual shipyard eligibility and transactional acquisition; preserves prior records');
+// Actual conversation service calls the same policy rather than the old
+// unconditional debit/push path. Only the location and save are fixtures.
+const {missions:MM}=await import('../js/missions.js');
+Object.assign(G,{zone:'city',mode:'foot',story:99,flags:{},owned:['kestrel','meridian'],ship:'kestrel',credits:100000,fleet:{},mods:[],places:sites});
+let selectedShip=null,stored=0,dialog=null;
+G.api={...G.api,shopOf:()=>null,dockedAt:()=>'glass',place:id=>sites.find(p=>p.id===id),playerPos:()=>V3(),onFoot:()=>true,vehicle:()=>null,setShip:id=>selectedShip=id,save:()=>stored++,hangar:()=>{}};
+ui.choose=d=>{dialog=d;};ui.toast=noop;
+MM.talkTo('cassius');assert.ok(dialog?.opts.some(o=>o.t==='See vehicles'));dialog.opts.find(o=>o.t==='See vehicles').f();
+const aircar=dialog.opts.find(o=>o.t==='Meridian (city garage)'),restricted=dialog.opts.find(o=>o.t.startsWith('Sovereign')),mule=dialog.opts.find(o=>o.t.startsWith('Mule ('));
+assert.ok(aircar?.off&&restricted?.off&&!mule?.off);
+const oldBalance=G.credits;mule.f();assert.equal(selectedShip,'mule');assert.ok(stored===1&&G.credits<oldBalance&&G.owned.includes('mule'));
+assert.ok(dialog.opts.find(o=>o.t==='Open city garage'));console.log('PASS actual Cassius dialogue and public Mule purchase; restricted and garage options disabled');

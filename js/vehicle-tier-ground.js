@@ -7,7 +7,7 @@ import {registerGround,groundFor,makeOwnedGround,validGroundParking,recallOwnedG
 import {claimGround,groundRecord,parkGround} from './vehicle-state.js';
 import {enterRover,removeVehicle} from './player.js';
 import {ui} from './ui.js';
-import {authorTierGroundShell} from './vehicle-ground-fidelity.js';
+import {authorTierGroundShell,groundChassisQuality} from './vehicle-ground-fidelity.js';
 const ZONE='kharuun', CARTS=Object.keys(TIER_GROUND);
 export const TIER_YARD=Object.freeze([30,0,-15]);
 export const TIER_GROUND_HOME=Object.freeze({nomad:{pos:[34,.74,-24],yaw:0},titan:{pos:[28,.92,-34],yaw:0}});
@@ -23,10 +23,10 @@ export function purchaseTierGround(state,id,available){
  state.credits-=o.price;return true;
 }
 function buildGroundModel(id,q=G.quality){
- const D=TIER_GROUND[id],g=new THREE.Group(),k=new Kit(),heavy=id==='titan';
+ const D=TIER_GROUND[id],g=new THREE.Group(),heavy=id==='titan';
  const wheelR=heavy?.68:.58,axles=heavy?[-2.02,0,2.02]:[-1.67,1.67],side=heavy?1.37:1.15;
- authorTierGroundShell(k,id,q);
- const chassis=k.build({mat:mats.hull});g.add(chassis);
+ const makeChassis=level=>{const k=new Kit();authorTierGroundShell(k,id,level);return k.build({mat:mats.hull});};
+ const chassis=makeChassis(q);g.add(chassis);
  const tyre=new Kit(),w=heavy?.48:.38;
  tyre.cyl(0,0,0,wheelR,wheelR,w,0x1d2427,{seg:12});
  tyre.cyl(0,0,0,wheelR*.49,wheelR*.49,w+.02,0x768187,{seg:8});
@@ -36,7 +36,8 @@ function buildGroundModel(id,q=G.quality){
  delete base.userData.lit;delete base.userData.glow;
  const wheels=[];for(const z of axles)for(const s of [-1,1]){const a=base.clone(true);a.position.set(s*side,wheelR-D.rest,z);g.add(a);wheels.push(a);}
  let disposed=false;const geo=new Set();g.traverse(x=>{if(x.geometry)geo.add(x.geometry);});
- return {group:g,chassis,wheels,dispose(){if(disposed)return;disposed=true;for(const x of geo)x.dispose();}};
+ const swap=groundChassisQuality(chassis,geo,makeChassis,q);
+ return {group:g,chassis,wheels,setVisualQuality(next){return !disposed&&swap(next);},dispose(){if(disposed)return;disposed=true;for(const x of geo)x.dispose();}};
 }
 for(const id of CARTS){
  const D=TIER_GROUND[id];

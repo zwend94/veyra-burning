@@ -50,6 +50,8 @@ LIST.push(['node-civilian-depth','civilian-depth.mjs'],['halden-crowd-crossing-d
 LIST.push(['node-capital-worlds','capital-worlds.mjs'],['node-capital-fleet','capital-fleet.mjs'],['capital-fleet-desktop','capital-fleet.cjs','desktop'],['capital-fleet-phone','capital-fleet.cjs','phone'],['capital-corvettes-desktop','capital-corvettes.cjs','desktop'],['capital-corvettes-phone','capital-corvettes.cjs','phone']);
 LIST.push(['node-vehicle-tiers','vehicle-tiers.mjs'],['vehicle-tiers-desktop','vehicle-tiers-browser.cjs','desktop'],['vehicle-tiers-phone','vehicle-tiers-browser.cjs','phone']);
 LIST.push(['node-vehicle-tier-fidelity','vehicle-tier-fidelity.mjs'],['node-vehicle-tier-ground-fidelity','vehicle-ground-fidelity.mjs']);
+LIST.push(['node-vehicle-capital-fidelity','vehicle-capital-fidelity.mjs']);
+LIST.push(['vehicle-visual-fidelity-desktop','vehicle-visual-fidelity.cjs','desktop','300'],['vehicle-visual-fidelity-phone','vehicle-visual-fidelity.cjs','phone','300']);
 LIST.push(['node-asset-index','asset-index.mjs'],['node-public-exhibitions','public-exhibitions.mjs'],['public-exhibition-desktop','public-exhibition-browser.cjs','desktop'],['public-exhibition-phone','public-exhibition-browser.cjs','phone']);
 LIST.push(['node-hush-disciplines', 'hush-disciplines.mjs'], ['node-stillblade-forms','stillblade-forms.mjs'], ['node-act1-route','act1-route.mjs'], ['stillblade-forms-desktop','stillblade-forms.cjs'], ['stillblade-forms-touch','stillblade-forms.cjs','touch'],['act1-mentor','act1-chapters.cjs','mentor','300'],['act1-memories','act1-chapters.cjs','memories','300'],['act1-sanctuary','act1-chapters.cjs','sanctuary','300'],['act1-sanctuary-touch','act1-chapters.cjs','sanctuary','300','touch'],['act1-sanctuary-save','act1-chapters.cjs','sanctuary','300','resume'],['act1-malek','act1-chapters.cjs','malek','300'],['act1-malek-touch','act1-chapters.cjs','malek','300','touch'],['act1-malek-save','act1-chapters.cjs','malek','300','resume'],['act1-duels','act1-chapters.cjs','duels','300'],['act1-first-blade','act1-chapters.cjs','blade','300'],['act1-first-blade-touch','act1-chapters.cjs','blade','300','touch'], ['hush-revised-first','hush.cjs','1','300','revised'],['act1-chapter7-revised','campaign.cjs','7','420','revised'],['act1-chapter8-revised','campaign.cjs','8','420','revised']);
 LIST.push(['iron-meridian-docking-desktop','iron-meridian-docking.cjs','desktop','300'],['iron-meridian-docking-phone','iron-meridian-docking.cjs','touch','300']);
@@ -111,7 +113,7 @@ const jobs = selected.map(([name, file, ...a]) => {
     name, baseKey: g ? 'gfx' : name, retry: !g, slow: ['m6', 'm8', 'gfx-1', 'gfx-2', 'gfx-3', 'm7', 'm5'].includes(name),
     result: m ? ['mission', +m[1]] : g ? ['gfx', +g[1]] : null,
     expects: m ? [`campaign${m[1]}.json`] : g ? [`gfx-${g[1]}.json`, `gfx-${g[1]}.expect.json`] : [],
-    exec: () => runProc('node', argv, { timeoutMs: limit(argv), env }),
+    exec: () => runProc('node', argv, { timeoutMs: limit(argv), env: name.startsWith('vehicle-visual-fidelity-') ? {...env,VB_VEHICLE_BASE_SOURCE_ROOT:ROOT} : env }),
   };
 });
 
