@@ -1,14 +1,7 @@
 // Exercise actual safehouse, shared inventory and Format 2 state without a GPU.
 import assert from 'node:assert/strict';
-import { register } from 'node:module';
-register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,next) {
-  return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c);
-}`));
-const noop=()=>{},ctx=new Proxy({}, {get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10}):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop:noop}):k==='getImageData'?()=>({data:new Uint8ClampedArray(4)}):noop,set:(t,k,v)=>(t[k]=v,true)});
-const element=()=>({style:{},children:[],appendChild:noop,addEventListener:noop,setAttribute:noop,classList:{add:noop,remove:noop,toggle:noop},getContext:()=>ctx});
-globalThis.document={createElement:element,getElementById:element,body:element(),head:element(),addEventListener:noop};
-globalThis.window=globalThis;globalThis.addEventListener=noop;globalThis.removeEventListener=noop;
-globalThis.matchMedia=()=>({matches:false,addEventListener:noop});globalThis.innerWidth=1280;globalThis.innerHeight=720;
+import {doc} from './node-dom.mjs';
+const noop=()=>{};
 const {G}=await import('../js/core.js');
 const S=await import('../js/safehouse.js'), R=await import('../js/rpg.js'), I=await import('../js/inventory.js'), {upgrade}=await import('../js/saves.js');
 G.flags={};G.credits=9000;G.heat=0;
@@ -99,5 +92,39 @@ console.log('PASS: property ownership and price, protected equipment/quest items
   assert.deepEqual(S.ownedResidenceDirectory(),owned);assert.equal(JSON.stringify(G.flags),before);assert.equal(saves,writes);
   assert.equal(JSON.stringify(S.homes().own),shared);assert.equal(S.buyResidence('votive-apartment'),false);assert.equal(S.buyResidence('crownwater-residence'),false);assert.equal(G.credits,1800);
   assert.equal(saves,writes);assert.equal(owned.length,new Set(owned.map(q=>q.id)).size);
+  // Revisit the actual Votive residence handle after Continue. The old lease
+  // remains authoritative; the shared locker is now more than a medkit button.
+  const {THREE}=await import('../js/core.js'), {P,initPlayer}=await import('../js/player.js');
+  initPlayer(new THREE.PerspectiveCamera(),new THREE.Scene());G.player=P;P.alive=true;
+  Object.assign(G.api,{refresh:noop,effect:(k,v)=>k+': '+v});
+  const visit=createChandraCampaign(),handle=[...handles].find(q=>q.label==='Visit Votive residence');
+  assert.ok(handle);pos.copy(handle.pos);P.pos.copy(pos);
+  handle.f();
+  const pick=t=>{const o=dialog.opts.find(q=>q.t===t);assert.ok(o?.f,t);o.f();};
+  const get=k=>doc.uiRoot.all().find(e=>e.dataset.k===k);
+  const click=k=>{const b=get(k);assert.ok(b&&!b.disabled,k);b.click();};
+  const total=()=>R.itemCount('chit')+(S.homes().bag.find(e=>e.id==='chit')?.n||0);
+  const credits=G.credits,homeFlags=JSON.stringify(S.homes().own);
+  const gear=R.give('work_coat');assert.ok(gear);
+  assert.equal(R.addItem('chit',7),7);assert.equal(R.addItem('lamp_key',1),1);
+  const beforeTotal=total();
+  const deferred=dialog.opts.find(q=>q.t==='Open shared locker and wardrobe');
+  deferred.f();G.zone='elyndra';await Promise.resolve();assert.equal(get('tab-stash'),undefined,'departing before modal closes prevents stale opening');
+  G.zone='chandra';handle.f();pick('Open shared locker and wardrobe');await Promise.resolve();
+  assert.ok(get('tab-stash'));assert.ok(get('tab-wardrobe'));assert.equal(get('tab-travel'),undefined);assert.equal(get('tab-room'),undefined);
+  click('g'+gear.uid);click('Ichit');assert.equal(R.itemCount('chit'),0);assert.equal(total(),beforeTotal);
+  assert.ok(S.homes().gear.some(g=>g.id==='work_coat'));assert.equal(R.itemCount('lamp_key'),1);assert.equal(get('ilamp_key'),undefined);
+  click('tab-wardrobe');click('c-dock');assert.equal(S.homes().coat,'dock');
+  click('close');assert.ok(!G.frozen);assert.equal(G.credits,credits);assert.equal(JSON.stringify(S.homes().own),homeFlags);
+  const continued=unstow(createSaves({ls,ships:{kestrel:1}}).read(1),R.CAP,e=>R.def(e?.id)?.kind!=='quest');
+  assert.equal(continued.v,2);G.flags=continued.flags;G.credits=continued.credits;R.rpgLoad(continued.rpgx.rpg);journalLoad(continued.rpgx.journal);
+  assert.equal(S.homes().coat,'dock');assert.equal(total(),beforeTotal);assert.equal(G.flags.chandra.residence,true);
+  deferred.f();await Promise.resolve();assert.equal(get('tab-stash'),undefined,'old conversation cannot use new slot');
+  handle.f();pick('Open shared locker and wardrobe');await Promise.resolve();click('Tchit');
+  const index=S.homes().gear.findIndex(g=>g.id==='work_coat');assert.ok(index>=0);click('G'+index);
+  assert.equal(R.itemCount('chit'),7);assert.equal(total(),beforeTotal);assert.ok(R.rpgState().inventory.some(g=>g.id==='work_coat'));
+  click('close');handle.f();const stale=dialog.opts.find(q=>q.t==='Open shared locker and wardrobe');visit.dispose();stale.f();await Promise.resolve();assert.equal(get('tab-stash'),undefined,'disposed residence cannot reopen');
+  assert.equal(G.credits,credits);assert.equal(JSON.stringify(S.homes().own),homeFlags);
+  console.log('PASS: native Votive locker and wardrobe buttons, full gear/item transfers and protected mission items, no transport, stale/departed/disposed refusal, save/Continue and repeat retrieval without duplicate charges or ownership');
   console.log('PASS: native Crownwater and Votive purchases survive Format 2 and appear in the read-only portfolio without duplicate ownership, charges or new purchase paths');
 }

@@ -177,9 +177,13 @@ function visit(q) {
 export function goto(q) {
   ui.fade(true, .4).then(faded => { if (!faded) return; placePlayer(q.front.x, q.front.y, q.front.z, Math.atan2(q.ox, q.oz)); streamCity(P.pos, true); G.api.arrive(q.pl); ui.fade(false, .6); });
 }
-export function openHouse(q, tab = 'room') {
+// Legacy planetary leases use the shared wardrobe and inventory controls without
+// gaining the city-only transport or a second purchase authority.
+export function openResidenceAmenities(q) { return openHouse(q, 'stash', true); }
+export function openHouse(q, tab = 'room', amenitiesOnly = false) {
   if (G.mode !== 'foot') return;
-  const sh = openSheet({ title: q.name, tabs: q.pl.zone==='city'?TABS:{room:TABS.room,stash:TABS.stash,wardrobe:TABS.wardrobe,trophies:TABS.trophies}, tab, show: () => { side.scrollTop = body.scrollTop = 0; draw(); }, onClose: () => { applyCoat(); G.api.refresh(); G.api.save(); } }); if (!sh) return;
+  const tabs = amenitiesOnly ? {stash:TABS.stash,wardrobe:TABS.wardrobe} : q.pl.zone==='city'?TABS:{room:TABS.room,stash:TABS.stash,wardrobe:TABS.wardrobe,trophies:TABS.trophies};
+  const sh = openSheet({ title: q.name, tabs, tab, show: () => { side.scrollTop = body.scrollTop = 0; draw(); }, onClose: () => { applyCoat(); G.api.refresh(); G.api.save(); } }); if (!sh) return;
   const main = $('div', 'main', sh.box), side = $('div', 'side', main), body = $('div', 'body', main), h = homes();
   // The common sheet uses two fixed grid rows on narrow screens. A large
   // stash needs ordinary document flow inside the scrolling main region,
