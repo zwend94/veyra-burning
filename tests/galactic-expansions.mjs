@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import { createExpansionLeases, createExpansionRegistry } from '../js/galactic-expansions.js';
-import { BASE_WORLD_ZONES, createGalacticGeography, REGIONAL_TARGETS } from '../js/galactic-geography.js';
+import { createExpansionLeases, createExpansionRegistry, migrateExpansionState } from '../js/galactic-expansions.js';
+import { BASE_GALACTIC_NODES, BASE_WORLD_ZONES, createGalacticGeography, REGIONAL_TARGETS } from '../js/galactic-geography.js';
 import { createSkipDrive } from '../js/galactic-travel.js';
 import { createNarrativeRegistry, GALACTIC_STATE_KEY } from '../js/galactic-narrative.js';
 import { upgrade } from '../js/saves.js';
+import { createGalacticEvents } from '../js/galactic-events.js';
 
 const range = { min: '1.0.0', before: '2.0.0' };
 const chronology = { era: 'passage', start: 10, end: 200 };
@@ -30,6 +31,11 @@ const onlyOne = createExpansionRegistry(packs, { ...policy, accessible: ['one'] 
 const both = createExpansionRegistry(packs, policy);
 const dormant = createExpansionRegistry(packs);
 assert.deepEqual(dormant.discoverable(), []);
+const baseMap = createGalacticGeography(BASE_GALACTIC_NODES, dormant);
+for (const [id, { surface, orbit }] of Object.entries(BASE_WORLD_ZONES)) {
+  assert.equal(baseMap.get(id).zone, surface);
+  assert.equal(baseMap.get(`${id}-anchor`).zone, orbit);
+}
 assert.ok(dormant.registered('one'));
 assert.equal(onlyOne.accessible('one'), true);
 assert.equal(onlyOne.accessible('two'), false);
@@ -93,15 +99,19 @@ assert.equal(fiftyPacks.reduce((total, p) => total + p.planets.filter(id => bigM
 
 const corridors = [
   { id: 'to-kharuun', from: 'veyra-anchor', to: 'kharuun-anchor', distance: 8, toll: 1 },
-  { id: 'from-kharuun', from: 'kharuun-anchor', to: 'world-one-orbit', distance: 5, toll: 2, chart: 'permit', pack: 'one' },
+  { id: 'from-kharuun', from: 'kharuun-anchor', to: 'world-one-orbit', distance: 5, toll: 2, chart: 'permit', pack: 'one', classes: ['civic'] },
   { id: 'direct', from: 'veyra-anchor', to: 'world-one-orbit', distance: 28, toll: 1, pack: 'one' },
   { id: 'inactive', from: 'veyra-anchor', to: 'world-two-orbit', distance: 5, toll: 1, pack: 'two' },
 ];
 const hull = { id: 'courier', class: 'civic', range: 14, energyPerUnit: 3, unitsPerMinute: 4 };
-const drive = createSkipDrive(activeMap, onlyOne, corridors, [hull]);
+const drive = createSkipDrive(activeMap, onlyOne, corridors, [hull, { ...hull, id: 'other', class: 'other' }]);
+assert.equal(drive.leg('from-kharuun', 'other', ['permit']), null);
 assert.equal(drive.plan('veyra-anchor', 'world-one-orbit', 'courier'), null);
 assert.equal(drive.plan('veyra-anchor', 'world-two-orbit', 'courier'), null);
 assert.equal(drive.leg('direct', 'courier'), null);
+assert.throws(() => createSkipDrive(activeMap, onlyOne, [
+  { id: 'bad', from: 'unknown', to: 'veyra-anchor', distance: 1, toll: 0 },
+], [hull]), /Invalid skip corridor/);
 const route = drive.plan('veyra-anchor', 'world-one-orbit', 'courier', ['permit']);
 assert.deepEqual(route.legs.map(l => l.route), ['to-kharuun', 'from-kharuun']);
 assert.deepEqual([route.minutes, route.credits, route.energy], [4, 3, 39]);
@@ -203,4 +213,27 @@ c.release();
 assert.equal(events.filter(e => e === 'dispose:world-spare').length, 0);
 d.release();
 assert.equal(events.filter(e => e === 'dispose:world-spare').length, 1);
+const versioned = createExpansionRegistry([
+  manifest('one', { save: { version: 2, rollbackFloor: 1, migrations: ['new-receipt'] } }),
+], policy);
+const oldState = { version: 1, data: { receipt: false } };
+assert.equal(migrateExpansionState(versioned, 'one', oldState), null);
+const newState = migrateExpansionState(versioned, 'one', oldState, {
+  'new-receipt': data => { data.receipt = { public: data.receipt }; return data; },
+});
+assert.deepEqual(newState, { version: 2, data: { receipt: { public: false } } });
+assert.equal(oldState.data.receipt, false);
+assert.equal(migrateExpansionState(onlyOne, 'one', newState), null);
+
+const processEvents = createGalacticEvents([
+  { id: 'first-market', at: 1, pack: 'one', region: 'starter', kind: 'commerce' },
+  { id: 'survey-window', at: 2, pack: 'one', region: 'starter', kind: 'science' },
+  { id: 'other-window', at: 0, pack: 'two', region: 'starter', kind: 'science' },
+], onlyOne, activeMap, 1);
+assert.deepEqual(processEvents(baseFlags, [], 9), { flags: baseFlags, events: [] });
+const firstTick = processEvents(baseFlags, ['starter'], 9);
+assert.deepEqual(firstTick.events.map(e => e.id), ['first-market']);
+const secondTick = processEvents(firstTick.flags, ['starter', 'starter'], 9);
+assert.deepEqual(secondTick.events.map(e => e.id), ['survey-window']);
+assert.deepEqual(processEvents(secondTick.flags, ['starter'], 9).events, []);
 console.log('50 synthetic worlds, 10 regions, independent release gates, branching and Format-2 save continuity, skip recovery, and lazy lease disposal passed.');

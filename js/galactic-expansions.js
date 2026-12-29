@@ -73,7 +73,7 @@ export function createExpansionRegistry(manifests, policy = {}) {
         !lists.every(identifiers) || !isRecord(chronology) || !isGalacticId(chronology.era) ||
         !withinEra(chronology.start, chronology.end, chronology.start) || !Number.isSafeInteger(chronology.end) ||
         !isRecord(save) || !whole(save.version) || !whole(save.rollbackFloor) || save.rollbackFloor > save.version ||
-        !identifiers(save.migrations) || !isRecord(budgets) ||
+        !identifiers(save.migrations) || save.migrations.length !== save.version - save.rollbackFloor || !isRecord(budgets) ||
         !['assetBytes', 'residentWorlds', 'eventsPerTick'].every(key => whole(budgets[key])) ||
         (pack.status === 'released' && !pack.tests.length)) {
       throw new Error(`Invalid expansion manifest: ${id}`);
@@ -187,4 +187,21 @@ export function createExpansionLeases(registry, loadWorld) {
       },
     };
   };
+}
+
+// Versioned pack records are translated in isolation. An unsupported newer save
+// or a missing migration returns no usable state, leaving the input intact.
+export function migrateExpansionState(registry, id, saved, adapters = {}) {
+  if (!registry.accessible(id)) return null;
+  const schema = registry.registered(id).save;
+  if (!isRecord(saved) || !whole(saved.version) || !isRecord(saved.data) ||
+      saved.version < schema.rollbackFloor || saved.version > schema.version) return null;
+  let data = structuredClone(saved.data);
+  for (let n = saved.version; n < schema.version; n++) {
+    const migration = schema.migrations[n - schema.rollbackFloor];
+    if (!Object.hasOwn(adapters, migration) || typeof adapters[migration] !== 'function') return null;
+    data = adapters[migration](data);
+    if (!isRecord(data)) return null;
+  }
+  return { version: schema.version, data };
 }

@@ -10,10 +10,11 @@ export function createSkipDrive(geography, registry, corridors, hulls) {
   const ships = indexManifests(hulls, 'skip hull');
   const outgoing = new Map();
   for (const edge of edges.values()) {
-    const { from, to, distance, toll, chart, pack } = edge;
+    const { from, to, distance, toll, chart, pack, classes } = edge;
     if (!geography.isRegisteredOrbit(from) || !geography.isRegisteredOrbit(to) || from === to || !positive(distance) ||
         !amount(toll) || (chart != null && !isGalacticId(chart)) ||
-        (pack != null && !registry.registered(pack))) throw new Error(`Invalid skip corridor: ${edge.id}`);
+        (pack != null && !registry.registered(pack)) ||
+        (classes != null && (!Array.isArray(classes) || !classes.length || !classes.every(isGalacticId)))) throw new Error(`Invalid skip corridor: ${edge.id}`);
     if (!outgoing.has(from)) outgoing.set(from, []);
     outgoing.get(from).push(edge);
   }
@@ -26,7 +27,8 @@ export function createSkipDrive(geography, registry, corridors, hulls) {
   function calculate(edge, ship, knowledge) {
     if (!edge || !ship || !orbit(edge.from) || !orbit(edge.to) ||
         (edge.pack != null && !registry.accessible(edge.pack)) ||
-        (edge.chart != null && !knowledge.has(edge.chart)) || edge.distance > ship.range) return null;
+        (edge.chart != null && !knowledge.has(edge.chart)) ||
+        (edge.classes != null && !edge.classes.includes(ship.class)) || edge.distance > ship.range) return null;
     const energy = edge.distance * ship.energyPerUnit;
     if (!amount(energy)) return null;
     return { route: edge.id, from: edge.from, to: edge.to, energy,

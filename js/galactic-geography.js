@@ -13,6 +13,24 @@ export const BASE_WORLD_ZONES = copyManifest({
   habes: { surface: 'habes', orbit: 'habes-orbit' },
 });
 
+
+// Authoring hierarchy for the existing public starter routes. Its chart region
+// and sector IDs are neutral placeholders pending canonical assignments.
+export const BASE_GALACTIC_NODES = copyManifest([
+  { id: 'veyra-galaxy', kind: 'galaxy', name: 'Veyra Burning' },
+  { id: 'starter-routes', parent: 'veyra-galaxy', kind: 'region', name: 'Starting routes' },
+  { id: 'starter-sector', parent: 'starter-routes', kind: 'sector', name: 'Starter sector' },
+  ...Object.entries(BASE_WORLD_ZONES).flatMap(([id, { surface, orbit }]) => {
+    const name = id[0].toUpperCase() + id.slice(1);
+    const system = `${id}-system`;
+    return [
+      { id: system, parent: 'starter-sector', kind: 'system', name: `${name} system` },
+      { id, parent: system, kind: 'planet', name, zone: surface },
+      { id: `${id}-anchor`, parent: id, kind: 'orbit', name: `${name} orbit`, zone: orbit },
+    ];
+  }),
+]);
+
 const parentKinds = {
   galaxy: [], region: ['galaxy'], sector: ['region'], system: ['sector'],
   planet: ['system'], moon: ['system'], orbit: ['planet', 'moon'],
@@ -55,6 +73,14 @@ export function createGalacticGeography(nodes, registry) {
           !profileLists.every(key => Array.isArray(profile[key]) && profile[key].every(isGalacticId))) {
         throw new Error(`Invalid regional profile: ${node.id}`);
       }
+    }
+  }
+
+  for (const node of entities.values()) {
+    const parent = entities.get(node.parent);
+    if (parent?.pack != null && parent.pack !== node.pack &&
+        !registry.registered(node.pack)?.required.some(dep => dep.id === parent.pack)) {
+      throw new Error(`Geographic parent requires pack ${parent.pack}: ${node.id}`);
     }
   }
 

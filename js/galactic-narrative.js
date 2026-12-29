@@ -3,7 +3,7 @@ import { indexManifests, isGalacticId, isRecord, validateDependencies, withinEra
 export const GALACTIC_STATE_KEY = 'galacticContinuity';
 export const GALACTIC_STATE_VERSION = 1;
 const canon = new Set(['established', 'disputed', 'provisional', 'possible']);
-const relationships = new Set(['family', 'mentor', 'apprentice', 'personal', 'rival']);
+const relationships = new Set(['parent', 'family', 'mentor', 'apprentice', 'personal', 'rival']);
 const scalar = value => typeof value === 'boolean' || Number.isSafeInteger(value) ||
   (typeof value === 'string' && value.length <= 160);
 const variables = value => isRecord(value) && Object.entries(value).every(([key, val]) => isGalacticId(key) && scalar(val));
@@ -38,7 +38,8 @@ export function createNarrativeRegistry({ eras, history = [], characters, campai
     }
     for (const tie of ties) {
       if (!isRecord(tie) || tie.to === id || !relationships.has(tie.kind) ||
-          !activeAt(person, tie.year) || !activeAt(people.get(tie.to), tie.year)) {
+          !activeAt(person, tie.year) || !activeAt(people.get(tie.to), tie.year) ||
+          (tie.kind === 'parent' && people.get(tie.to).birth >= person.birth)) {
         throw new Error(`Invalid character relationship: ${id}`);
       }
     }
@@ -104,6 +105,15 @@ export function createNarrativeRegistry({ eras, history = [], characters, campai
         }
       }
     }
+    const inbound = new Map();
+    const terminals = [];
+    for (const node of nodes.values()) {
+      if (node.terminal) terminals.push(node.id);
+      for (const choice of node.choices) {
+        if (!inbound.has(choice.to)) inbound.set(choice.to, []);
+        inbound.get(choice.to).push(node.id);
+      }
+    }
     const visited = new Set();
     const stack = [story.entry];
     while (stack.length) {
@@ -112,7 +122,14 @@ export function createNarrativeRegistry({ eras, history = [], characters, campai
       visited.add(node.id);
       stack.push(...node.choices.map(choice => choice.to));
     }
-    if (visited.size !== nodes.size || ![...nodes.values()].some(node => node.terminal)) {
+    const reachableEnd = new Set();
+    while (terminals.length) {
+      const id = terminals.pop();
+      if (reachableEnd.has(id)) continue;
+      reachableEnd.add(id);
+      for (const prior of inbound.get(id) ?? []) terminals.push(prior);
+    }
+    if (visited.size !== nodes.size || reachableEnd.size !== nodes.size) {
       throw new Error(`Unreachable quest graph or ending: ${id}`);
     }
     graphs.set(id, nodes);
