@@ -4,14 +4,15 @@ const { execFileSync } = require('node:child_process');
 const { appendFileSync } = require('node:fs');
 const areas = {
   galactic: [],
+  territory: ['territory','liberation','saves'],
   wildlife: ['wildlife','planetary-wildlife-','wildlife-studies-','planet-travel'],
   ambient: ['npc-ambient-desktop','npc-ambient-phone'],
   ui: ['player-intelligence-desktop', 'player-intelligence-phone', 'mobile-ux-', 'mobile-flight-layout', 'onboarding-phone', 'onboarding-phone-wide'],
   travel: ['veyra-orbital-expansion-','veyra-orbital-views-','planet-travel', 'zenith-commercial', 'zenith-express-', 'zenith-pavilions-', 'zenith-visual-', 'chandra-travel', 'chandra-touch', 'elyndra-desktop', 'elyndra-phone', 'elyndra-second-tally-', 'habes-browser', 'habes-first-petition-', 'orbital-discovery-depth-','kharuun-copper-interior-'],
   city: ['connected-worlds-','surface-anchorage-glass','surface-collegium-anchorage','surface-glassway','glassway-walk','halden-sanctuary-','metro', 'surface-urban', 'urban-walk','footings'],
   civilian: ['halden-crowd-crossing-','local-crowd-desktop','local-crowd-phone','local-counter-desktop','local-counter-phone','local-work-dialogue-'],
-  narrative: ['iron-meridian-docking-','prologue-desktop', 'prologue-phone', 'convergence-', 'campaign-cinematics-', 'opening-choice-torn', 'opening-choice-signed', 'onboarding'],
-  capital: ['fleet-detail-desktop','fleet-detail-phone','capital-fleet-desktop','capital-fleet-phone','capital-corvettes-desktop','capital-corvettes-phone'],
+  narrative: ['iron-meridian-docking-','prologue-desktop', 'prologue-phone', 'convergence-', 'campaign-cinematics-', 'immersion-', 'prologue-motion-', 'open-road-desktop','open-muster-lifecycle','open-muster-desktop','open-muster-phone','opening-choice-torn', 'opening-choice-signed', 'onboarding'],
+  capital: ['fleet-detail-desktop','fleet-detail-phone','capital-fleet-desktop','capital-fleet-phone','capital-corvettes-desktop','capital-corvettes-phone','capital-locker-desktop','capital-locker-phone'],
   vehicles: ['vehicle-tiers-desktop','vehicle-tiers-phone'],
   orbitalArt: ['native-orbital-flight-desktop','native-orbital-flight-phone'],
   race: ['pod-race-desktop','pod-race-phone'],
@@ -19,18 +20,20 @@ const areas = {
   exhibitions: ['public-exhibition-desktop','public-exhibition-phone'],
   act1: ['act1-first-blade','act1-sanctuary-save','act1-malek-save','act1-duels','stillblade-forms-touch'],
   rpg: ['rpg-systems-desktop','rpg-systems-phone','shop','safehouse','residence-stash-','trade','economy'],
-  assets: ['fleet-detail-desktop','fleet-detail-phone','asset-showroom', 'asset-cache-', 'quality', 'budget-phone', 'budget-desktop'],
+  cinder: ['cinder-crew-','cinder-crew-desktop','cinder-crew-phone'],
+  assets: ['cinder-crew-','cinder-crew-desktop','cinder-crew-phone','fleet-detail-desktop','fleet-detail-phone','asset-showroom', 'asset-quality-visual-', 'asset-cache-', 'quality', 'budget-phone', 'budget-desktop'],
 };
 const groups = {
   galactic: /^(?:js\/galactic-(?:events|expansions|geography|narrative|travel)\.js|tests\/galactic-(?:expansions|resources|preservation|campaign-catalogue)\.mjs|docs\/data\/(?:external-resources|mission-conversion|galactic-campaign-catalogue)\.json|tools\/galactic-resource-check\.mjs|wip\/galactic-expansion\/prototypes\/(?:ink\.cjs|gltf\.mjs|package(?:-lock)?\.json))$/,
+  territory: /^(js\/(?:territory(?:-lines)?|liberation)\.js$|tests\/territory(?:-input)?\.)/,
   wildlife: /^(js\/(?:planetary-wildlife(?:-data)?|wildlife(?:-studies)?|work-boards)\.js$|tests\/(?:planetary-wildlife(?:-browser)?|wildlife(?:-studies(?:-browser)?|-rhythms)?)\.|tools\/(?:build-wildlife-assets|registry\/wildlife)\.mjs$|assets\/environments\/fauna-)/,
   ambient: /^(api\/npc-ambient\.js$|js\/npc-ambient(?:-schema)?\.js$|tests\/npc-ambient(?:-browser)?\.cjs$)/,
   ui: /^(css\/|js\/(ui|input|map|readability|destination-search|flight-hud|objective-tracker)|tests\/(mobile|touch|map|input|objective-tracker))/,
   travel: /^(js\/(space|orbit|universe|zenith|caps|capitals|celestial|veyra|kharuun|khdressing|elyndra|chandra|habes|fleet|vehicle)|tests\/(veyra-orbital|planet-|orbit|zenith|chandra|elyndra|habes|fleet|kharuun))/,
-  city: /^(js\/(city|district|metro|road|surface|transport|world|crowd|halden-sanctuary)|tests\/(metro|road|surface|urban|glassway|halden-sanctuary))/,
+  city: /^(js\/(city|district|metro|road|surface|transport|world|crowd|halden-sanctuary|apron-transit|urban-neighborhood)|tests\/(metro|road|surface|urban|glassway|halden-sanctuary|ordinary-route-|surface-driver))/,
   civilian: /^(js\/(civilian-routines|planetary-crowd|crowd|tamsin|cards|interiorlife|shop|missions|work-boards)|tests\/(halden-crowd-crossing|local-work|local-crowd|local-counter|civilian-depth|tamsin-followup|card-opponent|interior-service))/,
-  narrative: /^(js\/(mission|campaign|convergence|prologue|onboarding|saves|rpg|journal|dialogue|relation)|tests\/(mission|campaign|convergence|prologue|onboarding|opening|saves|character|relations))/,
-  capital: /^(js\/(capital|capitals|hangar|saves)|tests\/capital-(fleet|corvettes|worlds))/,
+  narrative: /^(js\/(mission|campaign|convergence|prologue|prelude-cue-gate|cinematic-timeline|audio(?:-|\.js)|ambient-stories|immersion-presentation|onboarding|saves|rpg|journal|dialogue|relation|open-muster|open-road)|tests\/(mission|campaign|convergence|prologue|audio-immersion|immersion-|onboarding|opening|saves|character|relations|open-muster|open-road))/,
+  capital: /^(js\/(capital|capitals|hangar|saves)|tests\/capital-(fleet|corvettes|worlds|locker))/,
   vehicles: /^(js\/(vehicle|fleet|garage|hangar|ships|kharuun)|tests\/vehicle-tier)/,
   orbitalArt: /^(js\/(planet-art|celestial-view)|tests\/native-orbital-)/,
   race: /^(js\/pod-race|tests\/pod-race)/,
@@ -38,7 +41,8 @@ const groups = {
   exhibitions: /^(asset-showroom\.html|js\/(public-exhibition|asset-index|asset-places|asset-showroom|ui)|tests\/(public-exhibition|asset-index))/,
   act1: /^(js\/(act1|hush|stillblade|melee|powers|missions|people|saves)|tests\/(act1|hush|stillblade))/,
   rpg: /^(js\/(rpg|catalog|item-families|equipment|inventory|invui|shop|merchants|safehouse|player|saves)|tests\/(rpg|equipment|commerce|residence-stash|safehouse))/,
-  assets: /^(assets\/|asset-showroom\.html|js\/(asset|gfx|post|weather|celestial|planet-art|city|world|zenith|fleet-detail|chandra|elyndra|habes|space|kharuun|people|crowd|equipment-appearance|static-buffers|rig-shadow)|tests\/(asset|budget|fleet-detail|gfx|quality|gpu-check))/,
+  cinder: /^(js\/cinder-crew\.js$|tools\/build-cinder-cast\.mjs$|tests\/cinder-crew(?:-browser)?\.)/,
+  assets: /^(tools\/(?:build-cast-assets|build-cinder-cast|build-kit-assets|registry\/quality-variants|update-asset-manifest)\.mjs$|assets\/|asset-showroom\.html|js\/(asset|gfx|post|weather|celestial|planet-art|city|world|zenith|fleet-detail|chandra|elyndra|habes|space|kharuun|people|crowd|equipment-appearance|static-buffers|rig-shadow|figure-buffer-pool)|tests\/(asset|budget|fleet-detail|gfx|quality|gpu-check|native-figure-buffers))/,
 };
 // Each feature is mapped to its existing deterministic dependencies, not a
 // universal Tier 1 run. Cross-system, persistence and unknown changes retain
@@ -49,11 +53,12 @@ const deterministic = {
   wildlife: ['node-planetary-wildlife','node-wildlife-studies','node-wildlife-rhythms','node-asset-library','node-asset-index','node-saves','node-universe'],
   ambient: ['node-npc-ambient'],
   ui: ['node-input-aim','node-objective-tracker','node-flight-hud','node-notification-priority','node-galactic-noir','node-mapdata','node-onboarding','node-destination-search','node-readability'],
+  territory: ['node-territory','node-commerce','node-saves','node-factions'],
   travel: ['node-veyra-orbital-expansion','node-fleet-detail','node-universe','node-five-worlds','node-orbital','node-orbit-facilities','node-orbital-expansion','node-celestial','node-zenith','node-vehicle-state','node-kharuun-','node-chandra','node-elyndra','node-habes','node-saves'],
-  city: ['node-halden-sanctuary','node-city-cache','node-road','node-bridge','node-surface-','node-metro','node-mapdata','node-liftmarks','node-deeplevels','node-interiors','node-rover'],
+  city: ['node-ordinary-route-diagnostic','node-halden-sanctuary','node-city-cache','node-road','node-bridge','node-surface-','node-metro','node-mapdata','node-liftmarks','node-deeplevels','node-interiors','node-rover'],
   civilian: ['node-local-work','node-civilian-depth','node-local-counter-context','node-interior-service-rounds','node-tamsin-followup','node-relations','node-cards','node-commerce','node-jobplay','node-factions'],
-  narrative: ['node-convergence','node-campaign-persistence','node-veyra-campaign','node-mission-cues','node-mission-cinematic-integration','node-campaign-cinematics','node-prologue','node-onboarding','node-relations','node-jobplay','node-jobflight','node-saves'],
-  capital: ['node-fleet-detail','node-capital-fleet','node-fleet','node-hangar','node-orbital','node-saves'],
+  narrative: ['node-convergence','node-open-road','node-open-muster','node-open-muster-native','node-campaign-persistence','node-veyra-campaign','node-mission-cues','node-mission-cinematic-integration','node-campaign-cinematics','node-audio-immersion','node-immersion-presentation','node-prologue','node-onboarding','node-relations','node-jobplay','node-jobflight','node-saves'],
+  capital: ['node-fleet-detail','node-capital-fleet','node-capital-locker','node-fleet','node-hangar','node-orbital','node-saves'],
   vehicles: ['node-vehicle-tiers','node-vehicle-state','node-fleet','node-rover','node-saves','node-hangar'],
   orbitalArt: ['node-native-orbital-art','node-celestial','node-universe','node-orbital','node-gpu-check'],
   race: ['node-pod-race','node-saves'],
@@ -61,7 +66,8 @@ const deterministic = {
   exhibitions: ['node-asset-index','node-public-exhibitions','node-asset-places','node-asset-library','node-zenith'],
   act1: ['node-act1-route','node-hush-disciplines','node-stillblade-forms','node-veyra-campaign','node-saves','node-prologue','node-mission-cues'],
   rpg: ['node-residence-stash','node-rpg-','node-equipment-appearance','node-catalog','node-items','node-commerce','node-econ','node-saves','node-relations'],
-  assets: ['node-galactic-resources','node-fleet-detail','node-asset-cache','node-asset-library','node-asset-places','node-asset-index','node-gpu-check','node-city-cache','node-metro','node-chandra','node-habes','node-elyndra','node-native-orbital-art','node-zenith'],
+  cinder: ['node-cinder-crew','node-asset-library','node-asset-places','node-asset-index'],
+  assets: ['node-galactic-resources','node-native-figure-buffers','node-cinder-crew','node-fleet-detail','node-asset-cache','node-asset-library','node-asset-places','node-asset-index','node-gpu-check','node-city-cache','node-metro','node-chandra','node-habes','node-elyndra','node-native-orbital-art','node-zenith'],
 };
 const dataChecks = {
   'js/lines.js': ['node-civilian-depth','node-veyra-campaign','node-mission-cues','node-onboarding'],
@@ -146,6 +152,8 @@ const registeredCheckpoint = "LIST.push(['node-residence-stash','residence-stash
 const planetaryStoryRegistration = "LIST.push(['habes-first-petition-desktop','habes-first-petition.cjs','desktop','300'],['habes-first-petition-phone','habes-first-petition.cjs','phone','300'],['elyndra-second-tally-desktop','elyndra-second-tally.cjs','desktop','300'],['elyndra-second-tally-phone','elyndra-second-tally.cjs','phone','300']);";
 const wildlifeRegistration = "LIST.push(['node-planetary-wildlife','planetary-wildlife.mjs'],['planetary-wildlife-desktop','planetary-wildlife-browser.cjs','desktop','300'],['planetary-wildlife-phone','planetary-wildlife-browser.cjs','phone','300']);";
 const wildlifeStudyRegistration = "LIST.push(['node-wildlife-studies','wildlife-studies.mjs'],['wildlife-studies-desktop','wildlife-studies-browser.cjs','desktop','300'],['wildlife-studies-phone','wildlife-studies-browser.cjs','phone','300']);";
+const graphicsSliceRegistration = Object.freeze(["+LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);","+LIST.push(['node-native-figure-buffers','native-figure-buffers.mjs']);","+LIST.push(['node-ordinary-route-diagnostic','ordinary-route-diagnostic.mjs']);"]);
+const qualityVariantRegistration = "LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);";
 const wildlifeRhythmRegistration = "LIST.push(['node-wildlife-rhythms','wildlife-rhythms.mjs'],['planetary-wildlife-expansion-desktop','planetary-wildlife-browser.cjs','desktop','expansion','300'],['planetary-wildlife-expansion-phone','planetary-wildlife-browser.cjs','phone','expansion','300']);";
 const ambientRegistrationPatch = Object.freeze(["+LIST.push(['node-npc-ambient','npc-ambient.cjs'],['npc-ambient-desktop','npc-ambient-browser.cjs','desktop','300'],['npc-ambient-phone','npc-ambient-browser.cjs','phone','300']);","-    if (selected.some(([name]) => name === 'node-gameplay-metrics')) files.push('api');","+    if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');"]);
 const galacticRegistrationPatch = Object.freeze([
@@ -156,7 +164,8 @@ const galacticRegistrationPatch = Object.freeze([
 const softwareSplitPatch = Object.freeze(["+const softwareBrowserOnly=args.includes('--software-browser-only');", "+  if (softwareBrowserOnly && (name === 'syntax' || name.startsWith('node-'))) return false;", "-const errors = args.filter(a => a.startsWith('-') && !['--json', '--accept', '--tier=1', '--tier=2', '--tier=3', '--software-release'].includes(a))", "+const errors = args.filter(a => a.startsWith('-') && !['--json', '--accept', '--tier=1', '--tier=2', '--tier=3', '--software-release', '--software-browser-only'].includes(a))", "+if (softwareBrowserOnly && !softwareRelease) errors.push('--software-browser-only requires --software-release');"]);
 function registrationOnly(diff) {
   const changed=diff.split('\n').filter(l=>/^[+-]/.test(l)&&!/^\+\+\+ |^--- /.test(l));
-  return (changed.length===1 && (changed[0]==='+'+registeredCheckpoint||changed[0]==='+'+planetaryStoryRegistration||changed[0]==='+'+wildlifeRegistration||changed[0]==='+'+wildlifeStudyRegistration||changed[0]==='+'+wildlifeRhythmRegistration))||
+  return (changed.length===1 && (changed[0]==='+'+registeredCheckpoint||changed[0]==='+'+planetaryStoryRegistration||changed[0]==='+'+wildlifeRegistration||changed[0]==='+'+wildlifeStudyRegistration||changed[0]==='+'+wildlifeRhythmRegistration||changed[0]==='+'+qualityVariantRegistration))||
+    (changed.length===graphicsSliceRegistration.length&&changed.every((line,i)=>line===graphicsSliceRegistration[i]))||
     (changed.length===ambientRegistrationPatch.length&&changed.every((line,i)=>line===ambientRegistrationPatch[i]))||
     (changed.length===galacticRegistrationPatch.length&&changed.every((line,i)=>line===galacticRegistrationPatch[i]))||
     (changed.length===softwareSplitPatch.length&&changed.every((line,i)=>line===softwareSplitPatch[i]));

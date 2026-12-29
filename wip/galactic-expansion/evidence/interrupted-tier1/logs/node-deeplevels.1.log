@@ -7,15 +7,15 @@ ok   clear of the Silt, its deck and piles
 ok   only floor and roof slabs meet the Undercroft
 note the Undercroft gap hook is applied
 ok   the Undercroft, culvert, hub, gallery, the Choir, Rag Row, the lifts, the Pipe Chapel, the Brass Hand and the Halden lift are walkable and roofed {"floor":[],"blocked":[],"open":[]}
-ok   sumpward: walk graph in one piece (32/32), no node or named person inside a wall 
+ok   sumpward: walk graph in one piece (32/32), no node or named person inside a wall
 ok   sumpward: 4968 triangles, 4 signs, 9 lamps, no pad, a codex entry
-ok   sumpward: floor under every spot 
-ok   cross: walk graph in one piece (26/26), no node or named person inside a wall 
+ok   sumpward: floor under every spot
+ok   cross: walk graph in one piece (26/26), no node or named person inside a wall
 ok   cross: 6070 triangles, 3 signs, 9 lamps, no pad, a codex entry
-ok   cross: floor under every spot 
-ok   stillwater: walk graph in one piece (17/17), no node or named person inside a wall 
+ok   cross: floor under every spot
+ok   stillwater: walk graph in one piece (17/17), no node or named person inside a wall
 ok   stillwater: 6802 triangles, 5 signs, 11 lamps, no pad, a codex entry
-ok   stillwater: floor under every spot 
+ok   stillwater: floor under every spot
 ok   eleven named folk placed
 ok   lift handles: Lift up to the Sump; Lift down to Sumpward Reach; Lift up to Keelside; Lift down to Sumpward Reach; Freight lift up to Halden Terrace; Freight lift down to Stillwater
 ok   Lift up to the Sump: handle at the car, top within 45 m of sump's arrival

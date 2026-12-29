@@ -108,7 +108,10 @@ export function urbanClear(x,z,radius=.45){
  if(z<CZ-80||z>CZ+80||Math.abs(x-CX)+radius>Math.min(urbanHalfWidth(z-radius),urbanHalfWidth(z+radius))-.15)return false;
  if(z+radius>=URBAN_RAMP.from[2]-.2&&z-radius<=URBAN_RAMP.end[2]+.2&&Math.abs(x-URBAN_RAMP.from[0])<=URBAN_RAMP.width/2+.2+radius)return false;
  const y=urbanY(z);
- return !urbanBoxes.some(b=>b.x0<x+radius&&b.x1>x-radius&&b.z0<z+radius&&b.z1>z-radius&&b.y0<y+3.4&&b.y1>y+.05);
+ // Walking uses the actual 1.8m character clearance plus a small margin.
+ // Vehicle routing retains its original 3.4m headroom and wider radius.
+ const headroom=radius>1?3.4:2;
+ return !urbanBoxes.some(b=>b.x0<x+radius&&b.x1>x-radius&&b.z0<z+radius&&b.z1>z-radius&&b.y0<y+headroom&&b.y1>y+.05);
 }
 function path(a,b,radius){return boundedGroundPath(a,b,{clear:(x,z)=>urbanClear(x,z,radius),center:cross,extent:100,step:2});}
 function aboveRamp(q){

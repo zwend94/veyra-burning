@@ -10,7 +10,7 @@ export const KPOS = { x: 26000, y: 1800, z: -9000 };
 export const KR = 2600;
 export const KTOP = 900;
 export const SITES = {
-  well: { x: 8, z: 0 }, spawn: { x: -28, z: 9 }, pad: { x: -52, z: 0 }, yard: { x: 22, z: -24 },
+  well: { x: 8, z: 0 }, warden: { x: 4, z: 6.5 }, spawn: { x: -28, z: 9 }, pad: { x: -52, z: 0 }, yard: { x: 22, z: -24 },
   wreck: { x: 440, z: -250 }, mast: { x: -390, z: -500 }, needle: { x: 620, z: 430 },
   // Verdant Wells: the square, its landing pad, the hill the terraces climb (the spring is on top), and the flume junction the outlaws tap
   wells: { x: 1500, z: 300 }, wpad: { x: 1412, z: 330 }, wspawn: { x: 1432, z: 312 }, spring: { x: 1900, z: 330 }, tap: { x: 1480, z: -140 },
