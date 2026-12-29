@@ -85,6 +85,14 @@ greenPress('Read Highwater Court maintenance record',1,'record');choose('Record 
 greenPress('Talk to Merchant representative Vela Norr',0,'contact');choose('File the checked Green Delivery Register');
 assert.equal(G.credits,4945);assert.equal(G.flags.kharuun.green.visits,1);greenPress('Talk to Merchant representative Vela Norr',0,'contact');assert.ok(!dialog.opts.some(x=>x.t.includes('Accept the daily')));
 for(let i=0;i<2;i++){const {id,name}=GREEN[i];greenPress('Browse '+name+' Provisions',i,'market');assert.equal(shop,id+'-supply');assert.equal(merchant(shop).place,id);assert.ok(surfaceFor('kharuun').chart().places.some(p=>p.id===id));}
+// Replay both original branches via the ordinary dialogue callbacks, without
+// changing the production decision, rewards or state authority.
+const beforeAlcove=JSON.parse(JSON.stringify(G.flags));
+greenPress('Talk to Merchant representative Vela Norr',0,'contact');choose('Keep the shaded public seating alcove');
+assert.equal(G.flags.kharuun.green.alcove,'seats');
+greenPress('Talk to Merchant representative Vela Norr',0,'contact');assert.match(dialog.text,/shaded public seat/);
+const seatsFlags=JSON.parse(JSON.stringify(G.flags));
+G.flags=beforeAlcove;
 greenPress('Talk to Merchant representative Vela Norr',0,'contact');choose('Reserve the alcove for cooperatively posted supplies');
 greenPress('Talk to Civic Custodian Oren Vale',1,'contact');choose('Set up a public engineering study bench');
 assert.equal(G.flags.kharuun.green.alcove,'supplies');assert.equal(G.flags.kharuun.green.court,'study');assert.equal(greenAct(G.flags.kharuun.green,'alcove','seats',4),null);assert.equal(greenAct({},'court','study',4),null);
@@ -111,6 +119,42 @@ for(const q of GREEN){const body={p:V3(q.spawn.x,q.y,q.spawn.z),v:V3(),w:.32,h:1
 // Actual measured public amenity routes from the common plaza, keeping
 // the owner's ordinary controller clear of merchant counters and walls.
 for(const [i,route] of [[0,[[0,34],[15,34],[25,34],[32,34]]],[1,[[-29,0],[-36,10],[-36,18],[-36,24],[-36,26]]]]){const q=GREEN[i],body={p:V3(q.x,q.y,q.z),v:V3(),w:.32,h:1.75,ground:true};for(const [x,z] of route)greenWalk(body,q.x+x,q.z+z);}
+// Actual approved canopy reuses the exact existing ceramic model; mount
+// through the production lease resolver along the same native route.
+{
+ const {readFile}=await import('node:fs/promises'),{THREE}=await import('../js/core.js'),
+  {placeAssets}=await import('../js/asset-places.js'),{GREEN_PLACES}=await import('../js/khdressing.js'),
+  {createAssetLibrary,acquireRegional}=await import('../js/asset-library.js'),
+  {KHARUUN_VARIANTS}=await import('../js/regional-asset-variants.js');
+ const lib=createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async u=>{const f=await readFile(new URL(u.pathname.slice(1),new URL('../',import.meta.url)));return{ok:true,json:async()=>JSON.parse(f.toString()),arrayBuffer:async()=>f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength)};}});
+ const a=GREEN[0],row=GREEN_PLACES.find(q=>q.id==='chandra-garden-arcade'&&q.at[0]===a.x+32&&q.at[1]===a.z+29);
+ assert.ok(row);assert.equal(row.range,42);assert.equal(row.boxes.length,3);
+ const bench=greenBoxes.find(b=>b.x0===a.x+32-3.6&&b.z0===a.z+29-1.1);
+ assert.ok(bench,'original public bench collision retained');
+ const region=acquireRegional(KHARUUN_VARIANTS,lib.get,{listing:lib.listing}),parent=new THREE.Group();
+ const native=placeAssets({parent,zone:'kharuun',rows:GREEN_PLACES,ground:height,manifest:lib.listing,acquire:async id=>{const l=await region(id);l.scene.userData.testVariant=l.variant?.id;return l;}});
+ const cam=V3(a.x+32,a.y+1.7,a.z+34);native.update(.1,cam);await native.ready;
+ const shade=native.group.children.find(o=>o.userData.placementId===row.id&&o.position.x===row.at[0]&&o.position.z===row.at[1]);
+ assert.ok(shade?.visible,'native canopy mounted above existing alcove');assert.equal(shade.userData.testVariant,KHARUUN_VARIANTS[row.id]);
+ let tris=0,draws=0;shade.traverse(o=>{if(o.isMesh){draws++;tris+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
+ assert.equal(draws,3);assert.equal(tris,216);
+ const bounds=new THREE.Box3().setFromObject(shade);assert.ok(bounds.min.x<bench.x0&&bounds.max.x>bench.x1&&bounds.min.z<bench.z0&&bounds.max.z>bench.z1,'shade covers original bench');
+ assert.ok(W.solid(row.at[0],a.y+1,row.at[1]-1.6,.2,.7).length,'actual central rear pier collision');
+ assert.equal(W.solid(row.at[0]+1.8,a.y+1,row.at[1]-1.6,.2,.7).length,0,'open pier passage');
+ const suppliesFlags=G.flags;
+ for(const [state,flags] of [['seats',seatsFlags],['supplies',suppliesFlags]]){
+  G.flags=flags;builtGreen.update(cam);
+  assert.equal(G.flags.kharuun.green.alcove,state);
+  assert.equal(builtGreen.groups[0].variants[0].visible,state==='seats');assert.equal(builtGreen.groups[0].variants[1].visible,state==='supplies');
+  const body={p:V3(a.x,a.y,a.z),v:V3(),w:.32,h:1.75,ground:true};
+  for(const [x,z] of [[0,34],[15,34],[25,34],[32,34],[32,31],[36,31],[36,34],[32,34]])greenWalk(body,a.x+x,a.z+z);
+  assert.equal(W.solid(row.at[0],a.y+.5,row.at[1],.32,.5).length>0,true,'original bench still solid in both allocations');
+ }
+ G.flags=suppliesFlags;
+ native.update(.1,V3(2500,500,2500));assert.equal(native.mounted,0);assert.equal(lib.usage().bytes,0);assert.equal(lib.usage().triangles,0);
+ native.dispose();assert.equal(parent.children.length,0);
+ console.log('Aureate actual shaded public alcove, both ordinary dialogue allocations, 216 triangles / 3 draws, eight-waypoint walk, collision and eviction passed');
+}
 boxGreen();floorGreen();builtGreen.roadMesh.geometry.dispose();for(const q of builtGreen.groups)q.g.traverse(o=>o.geometry?.dispose());for(const m of builtGreen.owned)m.dispose();
 console.log('ok green precincts: three durable decisions, full acquisition, save/reward protection, two discoveries, daily route, actual road/door collision and unchanged original regional states');
 
