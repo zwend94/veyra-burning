@@ -4,12 +4,15 @@
 import { THREE, G } from './core.js';
 import { STAR, sightings, skipSwell, paintMap } from './celestial.js';
 
-const FAR = 60000, HALO = 1.16;   // drawn inside the camera's far plane; HALO is the atmosphere's reach in radii
-const vertexShader = `uniform vec3 uDir; uniform float uSize,uExtent; varying vec3 w;
+const HALO = 1.16;   // atmosphere's reach in radii
+const vertexShader = `uniform vec3 uDir; uniform float uSize,uExtent; varying vec3 ray;
 void main(){float e=min(uSize*uExtent,.9),q=e/sqrt(1.-e*e);
  vec3 r=normalize(cross(uDir,abs(uDir.y)<.99?vec3(0.,1.,0.):vec3(1.,0.,0.))),u=cross(r,uDir);
- w=cameraPosition+uDir*${FAR.toFixed(1)}+(r*position.x+u*position.y)*q*${(FAR * 1.04).toFixed(1)};
- gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
+ ray=uDir+(r*position.x+u*position.y)*q*1.04;
+ // This background has no world depth. Project the ray at the far plane
+ // without adding/subtracting camera translation in world coordinates.
+ vec4 clip=projectionMatrix*vec4(mat3(viewMatrix)*ray,0.);
+ gl_Position=clip.xyww;}`;
 // Shared champagne/opal particulate bands, thin gaps and soft edges. No
 // texture, external map, extra remote draw, or change to planet collision.
 const ringGLSL=`
@@ -22,10 +25,10 @@ vec4 ringSample(float r,vec2 limits){
  return vec4(col,edge*gap*(.19+.53*clamp(ridges,0.,1.)));
 }`;
 // uSize is the sine of the angular radius; h is the ray's miss distance from the centre, in planet radii
-const fragmentShader = `uniform vec3 uDir,uSun,uAir,uDusk,uGlow; uniform float uSize,uExtent; uniform vec3 uAtmos,uRingNormal; uniform vec2 uRing; uniform sampler2D uMap; varying vec3 w;
+const fragmentShader = `uniform vec3 uDir,uSun,uAir,uDusk,uGlow; uniform float uSize,uExtent; uniform vec3 uAtmos,uRingNormal; uniform vec2 uRing; uniform sampler2D uMap; varying vec3 ray;
 ${ringGLSL}
 float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
-void main(){vec3 d=normalize(w-cameraPosition);float c=dot(d,uDir);vec3 side=d-uDir*c;float m=length(side),h=m/uSize,px=fwidth(h)+1e-4;
+void main(){vec3 d=normalize(ray);float c=dot(d,uDir);vec3 side=d-uDir*c;float m=length(side),h=m/uSize,px=fwidth(h)+1e-4;
  if(c<=0.||h>uExtent)discard;
  float disc=1.-smoothstep(1.-px,1.+px,h);vec3 col=vec3(0.);float halo=0.;
  if(disc>0.){float z=sqrt(max(0.,uSize*uSize-m*m));vec3 N=normalize(d*(c-z)-uDir);
