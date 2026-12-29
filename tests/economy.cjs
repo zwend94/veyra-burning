@@ -121,11 +121,48 @@ require('./lib.cjs').run(async p => {
   p.ok(await p.evaluate(h => VB.P.maxHp > h, hp0), 'fitting the coat raised maximum health');
 
   // ---- a dialogue choice, a finished chapter, and what they move
-  await shut(); await p.evaluate(() => { const G = VB.G; G.story = 0; G.rpg.align = 0; VB.spawnAt('canopy'); VB.missions.start(3); });
-  const a0 = await state(); await talk('canopy', 'marsh');
-  const chose = await pick('Find who burned it'); await shut(); await p.evaluate(() => B.sim(.3)); const a1 = await state();
+  // Explicit revised-route chapter-1 landing checkpoint. The old fixture
+  // escaped the Ibb form immediately after Marsh's alignment choice, before
+  // the form reply or canonical nested Awakening could complete.
+  await shut(); await p.evaluate(async () => { const G = VB.G, {freshAct1}=await import('/js/act1-state.js'); G.story = 0; G.rpg.align = 0; G.flags.act1=freshAct1(); VB.spawnAt('canopy'); VB.missions.start(3); });
+  // Use the same ordinary walking and Action path as opening-choice.cjs
+  // from the existing registered Canopy recovery, for both physical steps.
+  await p.evaluate(()=>B.sim(.1));
+  await p.addScriptTag({path:require('node:path').join(__dirname,'pilot.js')});
+  await p.waitForFunction(()=>!!window.PILOT,null,{polling:50});
+  const speakChapter=async label=>p.evaluate(async label=>{const pilot=await PILOT,m=B.mk(),P=VB.P;
+   if(!m)return {ok:false,why:'missing chapter marker',label};
+   const exact=()=>B.prompt().replace(/^E\s+/,'').trim().toLowerCase()===label.toLowerCase()&&P.pos.distanceTo(m.pos)<4;
+   const reached=await pilot.walk(()=>m.pos,exact,75);if(reached){B.tap('KeyE');B.sim(.1);}
+   return {ok:reached&&VB.ui.isOpen(),label,prompt:B.prompt(),position:P.pos.toArray(),marker:m.pos.toArray()};
+  },label);
+  const a0 = await state(); const delivery=await speakChapter('Talk to Marsh');
+  p.ok(delivery.ok,'ordinary Canopy walk gives Marsh the crate '+JSON.stringify(delivery));if(!delivery.ok)throw new Error('Marsh was not reached from the registered Canopy checkpoint');
+  p.ok(await p.evaluate(()=>VB.G.story===0&&!VB.G.flags.ibbForm&&!VB.G.flags.granted?.chapter0),'fresh chapter checkpoint has no pre-awarded delivery');
+  const chose = await pick('Find who burned it'); const a1 = await state();
   p.ok(chose && a1.align === -5, `a hard answer to Marsh moved alignment to ${a1.align}`);
-  p.ok(a1.standing.traders > a0.standing.traders && a1.inv.length > a0.inv.length, 'finishing chapter 1 moved standing and left gear');
+  const form=await pick('Tear it up'),reply=await pick('Delicious contraband');await p.evaluate(()=>B.sim(.3));
+  const formState=await p.evaluate(()=>({story:VB.G.story,choice:VB.G.flags.ibbForm,awakening:VB.G.flags.act1.awakeningStep,granted:!!VB.G.flags.granted?.chapter0,credits:VB.G.credits}));
+  p.ok(form&&reply&&formState.story===0&&formState.choice==='torn'&&formState.awakening===1&&!formState.granted&&formState.credits===a0.credits,'political choice opens but does not pay the delivery before Awakening '+JSON.stringify(formState));
+  if(!form||!reply||formState.awakening!==1)throw new Error('Canonical Marsh form was not completed');
+  // Preserve the actual physical bowl interaction rather than setting
+  // Hush or chapter flags.
+  const arrived=await speakChapter('Linger and listen');
+  p.ok(arrived.ok,'ordinary walk opens the Glasshouse Awakening '+JSON.stringify(arrived));if(!arrived.ok)throw new Error('Ordinary Awakening approach failed');
+  const heard=await pick('I hear something beneath it'),listened=await pick('Let the sound finish');await p.evaluate(()=>B.sim(.15));
+  p.ok(heard&&listened&&await p.evaluate(()=>VB.G.flags.act1.awake===1&&VB.G.flags.act1.awakeningStep===2&&VB.G.story===0),'actual listening reveals Hush without early chapter payment');
+  const pre=await p.evaluate(()=>({credits:VB.G.credits,traders:VB.G.rpg.standing.traders,gear:VB.G.rpg.inventory.map(i=>i.uid),kits:R.itemCount('repair_kit'),xp:VB.G.rpg.xp,chapterXp:R.XP.chapter}));
+  const push=await p.evaluate(()=>{
+   const {G,P}=VB,mk=B.mk();if(!mk||!G.flags.hush)return {ok:false,reason:'missing bowl marker or Hush'};
+   for(let i=0;i<8;i++){const dx=mk.pos.x-P.pos.x,dz=mk.pos.z-P.pos.z,target=Math.atan2(-dx,-dz),yaw=Math.atan2(Math.sin(target-P.camYaw),Math.cos(target-P.camYaw));B.look(-yaw/(.0022*G.sens),0);B.sim(.1);if(Math.abs(yaw)<.13)break;}
+   B.tap('KeyF');B.sim(.2);
+   return {ok:G.story===1&&G.flags.act1.firstPush===1,story:G.story,awake:G.flags.act1.awake,traders:G.rpg.standing.traders,credits:G.credits,gear:G.rpg.inventory.map(i=>i.uid),kits:R.itemCount('repair_kit'),xp:G.rpg.xp,grant:G.flags.granted?.chapter0};
+  });
+  const earned=await state(),newGear=push.gear?.filter(id=>!pre.gear.includes(id))||[];
+  p.ok(earned.standing.traders > a0.standing.traders && earned.inv.length > a0.inv.length, 'finishing chapter 1 moved standing and left gear');
+  p.ok(push.ok&&push.awake===1&&push.traders===pre.traders+4&&push.credits===pre.credits+400&&newGear.length>=1&&push.kits>=pre.kits+2&&push.xp>=pre.xp+pre.chapterXp&&push.grant===1,'canonical chapter payout, standing, earned gear, XP and gift '+JSON.stringify({pre,push,newGear}));
+  await p.evaluate(()=>B.sim(.5));const repeated=await p.evaluate(()=>({story:VB.G.story,credits:VB.G.credits,traders:VB.G.rpg.standing.traders,gear:VB.G.rpg.inventory.map(i=>i.uid)}));
+  p.ok(repeated.story===1&&repeated.credits===push.credits&&repeated.traders===push.traders&&JSON.stringify(repeated.gear)===JSON.stringify(push.gear),'completed delivery is not paid again on later ticks');
 
   // ---- cruelty and kindness in the street
   const person = i => p.evaluate(i => { VB.missions.crowdTalk({ name: 'Tester ' + i, species: 'human', job: 'docker', place: 'halden' }); }, i);

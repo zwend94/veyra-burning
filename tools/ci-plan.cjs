@@ -38,7 +38,7 @@ const groups = {
   exhibitions: /^(asset-showroom\.html|js\/(public-exhibition|asset-index|asset-places|asset-showroom|ui)|tests\/(public-exhibition|asset-index))/,
   act1: /^(js\/(act1|hush|stillblade|melee|powers|missions|people|saves)|tests\/(act1|hush|stillblade))/,
   rpg: /^(js\/(rpg|catalog|item-families|equipment|inventory|invui|shop|merchants|safehouse|player|saves)|tests\/(rpg|equipment|commerce|residence-stash|safehouse))/,
-  assets: /^(tools\/(?:build-cast-assets|build-cinder-cast|build-kit-assets|registry\/quality-variants|update-asset-manifest)\.mjs$|assets\/|asset-showroom\.html|js\/(asset|gfx|post|weather|celestial|planet-art|city|world|zenith|fleet-detail|chandra|elyndra|habes|space|kharuun|people|crowd|equipment-appearance|static-buffers|rig-shadow)|tests\/(asset|budget|fleet-detail|gfx|quality|gpu-check))/,
+  assets: /^(tools\/(?:build-cast-assets|build-cinder-cast|build-kit-assets|registry\/quality-variants|update-asset-manifest)\.mjs$|assets\/|asset-showroom\.html|js\/(asset|gfx|post|weather|celestial|planet-art|city|world|zenith|fleet-detail|chandra|elyndra|habes|space|kharuun|people|crowd|equipment-appearance|static-buffers|rig-shadow|figure-buffer-pool)|tests\/(asset|budget|fleet-detail|gfx|quality|gpu-check|native-figure-buffers))/,
 };
 // Each feature is mapped to its existing deterministic dependencies, not a
 // universal Tier 1 run. Cross-system, persistence and unknown changes retain
@@ -60,7 +60,7 @@ const deterministic = {
   exhibitions: ['node-asset-index','node-public-exhibitions','node-asset-places','node-asset-library','node-zenith'],
   act1: ['node-act1-route','node-hush-disciplines','node-stillblade-forms','node-veyra-campaign','node-saves','node-prologue','node-mission-cues'],
   rpg: ['node-residence-stash','node-rpg-','node-equipment-appearance','node-catalog','node-items','node-commerce','node-econ','node-saves','node-relations'],
-  assets: ['node-fleet-detail','node-asset-cache','node-asset-library','node-asset-places','node-asset-index','node-gpu-check','node-city-cache','node-metro','node-chandra','node-habes','node-elyndra','node-native-orbital-art','node-zenith'],
+  assets: ['node-native-figure-buffers','node-fleet-detail','node-asset-cache','node-asset-library','node-asset-places','node-asset-index','node-gpu-check','node-city-cache','node-metro','node-chandra','node-habes','node-elyndra','node-native-orbital-art','node-zenith'],
 };
 const dataChecks = {
   'js/lines.js': ['node-civilian-depth','node-veyra-campaign','node-mission-cues','node-onboarding'],

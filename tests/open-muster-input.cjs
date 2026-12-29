@@ -27,14 +27,27 @@ require('./lib.cjs').run(async p=>{
   const pad=await p.evaluate(()=>VB.G.vehicles.find(v=>v.owned).pos.toArray());p.ok(await walk(pad,'Board'),'ordinary walk to ship');await input('KeyE','act');await step(4.3);p.ok((await state()).mode==='fly','normal boarding/departure');
   await input('KeyM','map');const row=p.locator('.places li').filter({hasText:'The Writ'});p.ok(await row.count()===1,'exact native chart row');await click(row.getByRole('button',{name:/skip drive/i}));await p.evaluate(async()=>{for(let i=0;i<900&&VB.G.skip;i++){VB.step(1/60);if(i%30===0)await new Promise(r=>setTimeout(r,0));}});await step(.18);p.ok(await p.evaluate(()=>/Dock at The Writ/.test(B.prompt())),'actual allowed docking after earned checkpoint');await input('KeyE','act');await step(7);const arrived=await state();p.ok(arrived.alive&&arrived.mode==='foot'&&arrived.dock==='writ'&&arrived.mounts===1,'ordinary physical docking and disembarkation alive');
   await p.shot('muster-native-dock-'+tag);await measure('Writ dock');
+  const presentation=await p.evaluate(()=>{const pl=VB.G.places.find(q=>q.id==='writ');return {quality:VB.G.quality,rigs:VB.G.ents.filter(e=>e.kind==='troop'&&e.faction==='dominion'&&e.zone==='space'&&Math.abs(e.pos.x-pl.x)<45&&e.pos.z>pl.mouth.z-153&&e.pos.z<pl.mouth.z).map(e=>{let cast=0,proxy=0;e.group.traverse(o=>{if(o.isMesh&&o.castShadow)cast++;if(o.isMesh&&o.material?.colorWrite===false)proxy++;});return {name:e.name,cast,proxy};})};});
+  p.ok(presentation.rigs.some(e=>e.name==='Captain Orrin')&&presentation.rigs.every(e=>presentation.quality>0?e.cast===1&&e.proxy===1:e.proxy===0),'local exact quest rig shadows do not multiply draws/resources '+JSON.stringify(presentation));
+
   // The genuine dock save, not a synthetic localStorage mutation, must recover
   // the dynamically registered native berth prior to normal saved-place lookup.
   await p.reload({waitUntil:'commit'});await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000,polling:100});await click(p.getByRole('button',{name:/continue/i}).first());await step(.55);await pilot(true);
   const restored=await state();p.ok(restored.dock==='writ'&&restored.zone==='space'&&restored.alive&&restored.job==='The Writ'&&restored.mounts===1&&restored.m.broken,'actual Continue restores native Writ and the same live job, never Halden fallback');
   const officer=await p.evaluate(()=>VB.G.ents.find(e=>e.name==='Captain Orrin'&&e.alive)?.pos.toArray());p.ok(Array.isArray(officer),'real aboard character mounted');
-  // Walk the physical axial corridor rather than injecting position or taking
-  // the available story shortcut. The dialogue opens in proximity normally.
-  p.ok(await walk(officer),'walked ordinary deck corridor to Captain Orrin');await step(.5);
+  // Walk the physical authored nodes around the parked craft and through the
+  // axial doorway/corridor, not the optional Hadda shortcut or position injection.
+  // The captain opens her conversation through normal approach proximity.
+  const quietCrew=await p.evaluate(()=>{const pl=VB.G.places.find(q=>q.id==='writ');return VB.G.ents.filter(e=>e.kind==='troop'&&e.faction==='dominion'&&e.zone==='space'&&Math.abs(e.pos.x-pl.x)<45&&e.pos.z>pl.mouth.z-153&&e.pos.z<pl.mouth.z).map(e=>({name:e.name,calm:e.calm>0,angry:e.angry,alert:e.alert}));});
+  p.ok(quietCrew.some(e=>e.name==='Captain Orrin')&&quietCrew.every(e=>e.calm&&!e.angry&&!e.alert),'earned Warden-assisted corridor is quiet without preempting the authored choice');
+  const route=await p.evaluate(async()=>{const {deck}=await import('/js/open-muster.js'),pl=VB.G.places.find(q=>q.id==='writ');return [[13,22],[12,-8],[10,-26],[0,-28],[0,-45],[0,-56],[0,-68],[0,-80]].map(([x,z])=>deck(pl,x,z).toArray());});
+  let reached=true;
+  for(const node of route){if(!await walk(node)){reached=false;break;}if(await p.evaluate(()=>VB.ui.isOpen()))break;}
+  if(reached)reached=await walk(officer);
+  const arrival=await p.evaluate(async()=>({zone:VB.G.zone,mode:VB.G.mode,dock:VB.G.api.dockedAt(),pos:VB.P.pos.toArray(),captain:VB.G.ents.find(e=>e.name==='Captain Orrin')?.pos.toArray(),talk:document.querySelector('.talk')?.getAttribute('aria-label'),stalls:(await PILOT).T.stalls?.slice(-3)}));
+  p.ok(reached&&arrival.zone==='space'&&arrival.mode==='foot'&&arrival.dock==='writ'&&arrival.talk==='Captain Orrin','walked ordinary deck corridor to Captain Orrin '+JSON.stringify(arrival));
+  if(!reached||arrival.dock!=='writ'||arrival.talk!=='Captain Orrin')throw new Error('Writ ordinary body did not reach the actual captain dialogue; stop before dependent allocation checks');
+  await step(.5);
   p.ok(await choose(/Ask her to stand down/),'actual noncombat choice in the cabin');await step(1.4);
   const surrendered=await state();p.ok(surrendered.m.taken&&surrendered.align===Math.min(100,restored.align+4),'captain yielded through authored dialogue and alignment earned once, no damage injection');
   p.ok(await choose(/Open her holds to the city/),'ordinary final allocation choice');await step(2);await read();await step(1.3);

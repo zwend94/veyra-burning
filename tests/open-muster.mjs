@@ -10,7 +10,7 @@ const troop = (look, p) => { const e = { type: look, pos: p, alive: true, remove
 const bag = () => { const mine = []; return {
   interact: q => { const h = { ...q, remove() { const i = handles.indexOf(h); if (i >= 0) handles.splice(i, 1); } }; handles.push(h); mine.push(h); return h; },
   ships: (t, f, n, at) => Array.from({ length: n }, () => ({ type: t, faction: f, pos: at, alive: true })),
-  troops: (look, f, at) => at.map(p => troop(look, p)),
+  troops: (look, f, at, o) => at.map(p => Object.assign(troop(look, p),{faction:f,alert:!!o?.alert,angry:f!=='kindling',missionAngry:f!=='kindling'})),
   mount: t => { mine.push(t); return t; }, clear() { for (const t of mine.splice(0)) t.remove(); } }; };
 const H = { later: f => () => f?.(), toast() {}, uiOpen: () => false, running: () => H.kind, converse: (p, d) => { for (const q of p) assert.ok(q[0] && typeof q[1] === 'string' && q[1]); d?.(); }, choose: (who, sub, text, opts) => { assert.ok(text); menu = opts; },
   off: (p, x, y, z) => V3(p.x + x, p.y + y, p.z + z), posOf: () => V3(), npcMark: id => ({ zone: 'city', pos: V3(), label: id }),
@@ -89,13 +89,18 @@ const rest = ({ job, s, who }, { ending, talk }) => {
   G.flags.road.muster.broken = 1; const skip = H.makeJob('road_bridge').steps(); skip[0].start(); assert.ok(skip[0].tick(.1), 'a broken ship is not fought twice');
   G.zone = 'space'; G.mode = 'foot'; docked = 'writ'; G.places = [place]; at = V3(0, 0, 0);
   const b = s[1]; b.start(); b.tick(.2); const troops = b.d.all; assert.ok(troops.length >= 2 && troops.length <= 7); assert.ok(b.sub());
+  assert.equal(b.d.officer.faction,'dominion','original narrative identity remains');
+  assert.ok(b.d.officer.calm>0&&!b.d.officer.angry&&!b.d.officer.missionAngry&&!b.d.officer.alert,'captain is a quiet conversation actor before the choice');
+  if(who.includes('hadda'))assert.ok(troops.every(e=>e.calm>0&&!e.angry&&!e.missionAngry&&!e.alert),'earned Warden assistance opens the ordinary corridor without forced engagement');
+  else assert.ok(troops.slice(1).every(e=>e.angry&&e.missionAngry),'unassisted original guard encounter remains');
+
   // leaving the zone takes them; coming back brings them again
   for (const t of troops) t.removed = true; b.tick(.2); assert.ok(b.d.all && b.d.all !== troops);
   if (who.includes('hadda')) { handles.find(h => /water lock/.test(h.label)).f(); assert.ok(G.player.pos.lengthSq() > 0); }
   const o = b.d.officer; at = o.pos.clone(); assert.ok(!b.tick(.2));
   assert.ok(menu, 'she talks first'); o.hit(999, G.player); assert.ok(o.alive && o.hull === 260, 'not a target while talking');
   const priorAlign=R.rpgState().align;
-  if (talk) pick(/stand down/); else { pick(/Draw/); for (let i = 0; i < 20 && !M.read().taken; i++) o.hit(60, G.player); }
+  if (talk) pick(/stand down/); else { pick(/Draw/); assert.ok(b.d.all.every(e=>e.calm===0&&e.alert&&e.angry&&e.missionAngry),'authored confrontation choice restores ordinary original guard state'); for (let i = 0; i < 20 && !M.read().taken; i++) o.hit(60, G.player); }
   assert.ok(M.read().taken); assert.equal(lastSaved?.taken,true,'taken saved immediately');
   assert.equal(lastSaved?.align,talk?Math.min(100,priorAlign+4):priorAlign,'the peaceful earned choice is in the same saved checkpoint');
   assert.ok(o.alive && o.hull > 0 && o.faction === 'civil', 'beaten, not killed'); assert.ok(b.d.all.every(e => e.faction === 'civil'));
