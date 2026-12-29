@@ -156,7 +156,13 @@ try {
   c.advance(2);
   assert.equal(typeof audio.cue('dock'),'function','natural endings release capacity');
 
-  const remove = audio.registerEmitter({cue:'servoShift',position:() => [1,0,0],interval:.5});
+  // The independent ambience scheduler can legitimately create a panner at
+  // 5–10 fake seconds. Isolate that channel for the original strict emitter
+  // count, then verify its own early/late schedule separately below.
+  const ambienceWasMuted = audio.channels().ambience.muted;
+  audio.setChannel('ambience',{muted:true});
+  let emitterReads = 0;
+  const remove = audio.registerEmitter({cue:'servoShift',position:() => { emitterReads++; return [1,0,0]; },interval:.5});
   const emitters = Array.from({length:12},() => audio.registerEmitter({cue:'dock',position:[9,0,0]}));
   assert(emitters.slice(0,11).every(fn => typeof fn === 'function'));
   assert.equal(emitters[11],null,'world emitter registration is bounded');
@@ -164,11 +170,28 @@ try {
   let before = panners();
   c.advance(.6);
   assert.equal(panners(),before+1,'nearby emitter plays through the spatial mixer');
+  assert.equal(emitterReads,1,'the registered emitter supplies its position exactly once');
   remove();
   before = panners();
   c.advance(.6);
   assert.equal(panners(),before,'leaving a location stops its emitter');
+  assert.equal(emitterReads,1,'removed emitter is never polled again');
   for (const stop of emitters) stop?.();
+  audio.setChannel('ambience',{muted:ambienceWasMuted});
+  // Preserve coverage of the ambient scheduler instead of letting its
+  // independent random accent race the emitter assertion. Select both timing
+  // endpoints with the existing fake clock, without touching production audio.
+  for (const [profile,random,early,late] of [['city',0,4.9,.2],['elyndra',.999,5.2,4.9]]) {
+    const originalRandom = Math.random;
+    try { Math.random = () => random; audio.ambience(profile); }
+    finally { Math.random = originalRandom; }
+    const prior = panners();
+    c.advance(early);
+    assert.equal(panners(),prior,`${profile} accent waits for its scheduled interval`);
+    c.advance(late);
+    assert.equal(panners(),prior+1,`${profile} accent still plays independently after emitter removal`);
+    assert.equal(emitterReads,1,'independent accent never revives the removed emitter');
+  }
 
   audio.engine(true,.7,'bike');
   let loops = c.loops();
