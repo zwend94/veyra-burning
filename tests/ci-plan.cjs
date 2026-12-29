@@ -40,6 +40,8 @@ assert.ok(plan(['js/city.js']).browser.includes('footings'));
 assert.ok(plan(['js/capital-facility.js']).browser.includes('capital-fleet-phone'));
 assert.ok(plan(['tests/capital-corvettes.cjs']).browser.includes('capital-corvettes-phone'));
 assert.ok(plan(['js/vehicle-tier-ground.js']).browser.includes('vehicle-tiers-phone'));
+for(const path of ['js/vehicle-tier-models.js','tests/vehicle-visual-fidelity.cjs','tests/vehicle-ground-fidelity.mjs']){const changed=plan([path]);assert.ok(changed.browser.includes('vehicle-visual-fidelity-desktop'));assert.ok(changed.browser.includes('vehicle-visual-fidelity-phone'));assert.ok(changed.deterministic.includes('node-vehicle-tier-fidelity'));assert.ok(changed.deterministic.includes('node-vehicle-tier-ground-fidelity'));}
+
 assert.ok(plan(['js/public-exhibitions.js']).browser.includes('public-exhibition-phone'));
 
 // A gallery merge once dropped the readability settings and map typing guard.

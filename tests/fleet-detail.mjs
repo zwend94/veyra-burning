@@ -10,7 +10,7 @@ const noop=()=>{};
 const ctx=new Proxy({}, {get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10}):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop:noop}):k==='getImageData'?()=>({data:new Uint8ClampedArray(4)}):noop,set:(t,k,v)=>(t[k]=v,true)});
 globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};
 globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=noop;
-const {THREE,V3,Kit}=await import('../js/core.js');
+const {THREE,V3,Kit,G}=await import('../js/core.js');
 const {buildCapital}=await import('../js/capitals.js');
 const {buildZenith,zenithFlightPath,ZENITH_POS}=await import('../js/zenith.js');
 const {HULLS,PAINT,hullFor}=await import('../js/fleet-detail-data.js');
@@ -48,18 +48,25 @@ function complete(g) {
 }
 const authored={dreadnought:[86376,812.5006523074701],frigate:[15380,190.87430418995638],carrier:[86936,377.9695849017573],station:[81500,285.5770103895487],relay:[7496,36.675400542610234],wreck:[29888,248.81128361547297],tender:[33700,199.87496091306684],lighter:[29468,125.6950675245453],ownedSentinel:[30652,138.37449186898573],ownedWayfarer:[32812,140.5801770800574],ownedBastion:[33172,132.8993980422786]};
 let sourceBytes=0,packedBytes=0;
-function verifiedCapital(type) {
+// The three player-owned corvettes now have authored quality variants. Keep
+// the original exact triangle baseline for Low and independently assert exact
+// shipped counts for Medium/High; all other original types are unchanged.
+const ownedQualityTriangles={ownedSentinel:[30652,30844,31108],ownedWayfarer:[32812,33028,33220],ownedBastion:[33172,33460,33676]};
+function verifiedCapital(type, quality=G.quality) {
  const before=new WeakMap();let b;
  Kit.prototype.build=function(...args){const g=originalBuild.apply(this,args);g.traverse(m=>{if(m.geometry)before.set(m.geometry,complete(m.geometry));});return g;};
- try{b=buildCapital(type);}finally{Kit.prototype.build=originalBuild;}
+ const priorQuality=G.quality;
+ try{G.quality=quality;b=buildCapital(type);}finally{G.quality=priorQuality;Kit.prototype.build=originalBuild;}
  let src=0,packed=0,tris=0;
  for(const group of [b.fore,b.aft,b.spin])group?.traverse(m=>{const g=m.geometry;if(!g)return;const original=before.get(g),actual=complete(g);assert.ok(original,type+' actual source captured');assert.equal(actual.hash,original.hash,type+' complete vertex bytes and order invariant');assert.equal(actual.tri,original.tri);src+=original.bytes;packed+=actual.bytes;tris+=actual.tri;});
- assert.equal(tris,authored[type][0],type+' original triangle total');assert.equal(b.r,authored[type][1],type+' original collision radius');if(['dreadnought','carrier','wreck'].includes(type))assert.ok(packed<src,type+' actual compact storage');else assert.equal(packed,src,type+' repeated class keeps exact array-sharing format');sourceBytes+=src;packedBytes+=packed;return b;
+ const expected=ownedQualityTriangles[type]?.[quality]??authored[type][0];
+ assert.equal(tris,expected,type+' exact authored triangle total at quality '+quality);assert.equal(b.r,authored[type][1],type+' original collision radius');if(['dreadnought','carrier','wreck'].includes(type))assert.ok(packed<src,type+' actual compact storage');else assert.equal(packed,src,type+' repeated class keeps exact array-sharing format');sourceBytes+=src;packedBytes+=packed;return b;
 }
 const models={dreadnought:verifiedCapital('dreadnought'),frigate:verifiedCapital('frigate'),carrier:verifiedCapital('carrier'),
   corvette:verifiedCapital('ownedSentinel'),zenith:buildZenith()};
 assert.deepEqual(Object.keys(models).sort(),Object.keys(HULLS).sort());
-for(const type of ['station','relay','wreck','tender','lighter','ownedWayfarer','ownedBastion'])verifiedCapital(type);
+for(const type of ['station','relay','wreck','tender','lighter'])verifiedCapital(type);
+for(const type of Object.keys(ownedQualityTriangles))for(const quality of [0,1,2])if(type!=='ownedSentinel'||quality!==G.quality)verifiedCapital(type,quality);
 console.log('all original capital hulls exact immutable compact buffers',JSON.stringify({sourceBytes,packedBytes,saved:sourceBytes-packedBytes}));
 
 

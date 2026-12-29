@@ -3,8 +3,16 @@
 const touch=process.argv[2]==='phone',tag=touch?'phone':'desktop';
 require('./lib.cjs').run(async p=>{
  const press=async s=>{await (touch?p.tap(s):p.click(s));await p.waitForTimeout(220);};
+ const reveal=async target=>{const next=p.locator('.talk button.next');for(let i=0;i<12&&!await target.isVisible();i++){if(await next.isVisible())await press('.talk button.next');else await p.waitForTimeout(100);}if(!await target.isVisible())throw Error('Expected dialogue choice was not shown through ordinary controls');};
  const key=k=>press('[data-k="'+k+'"]'),open=async tab=>{await p.evaluate(tab=>VB.G.api.hangar(tab),tab);await p.waitForSelector('.sheeted');await p.waitForTimeout(260);};
  const ids=['vanguard','atlas','phantom','sovereign','leviathan','spectre'];
+ // Fixture arrival only; ordinary visible choices use the real NPC service.
+ await p.evaluate(()=>{const {G}=VB;G.story=99;G.credits=1000000;VB.spawnAt('glass','city');VB.missions.start();VB.missions.talkTo('cassius');});
+ await p.waitForSelector('.talk');await p.waitForTimeout(260);const see=p.getByRole('button',{name:/See vehicles/});await reveal(see);await press('button:has-text("See vehicles")');await reveal(p.getByRole('button',{name:/Mule \(/}));
+ p.ok(await p.getByRole('button',{name:/Meridian \(city garage\)/}).isDisabled(),'actual Cassius menu cannot sell an atmospheric garage craft as a ship');
+ p.ok(await p.getByRole('button',{name:/Sovereign/}).isDisabled(),'restricted orbital hull cannot be bought at the Glass counter');
+ p.ok(await p.getByRole('button',{name:/Mule \(/}).isEnabled(),'original public Mule remains available');
+ await p.shot('tier-'+tag+'-cassius-policy');await press('button:has-text("Leave")');
  await p.evaluate(()=>{const {G}=VB;G.story=99;G.flags.flown=1;G.credits=1000000;VB.spawnAt('zenith','space');VB.missions.start();});await p.sim(.5);
  await open('yard');
  for(const id of ids){
