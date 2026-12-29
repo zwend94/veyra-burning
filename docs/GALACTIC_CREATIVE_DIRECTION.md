@@ -56,6 +56,19 @@ This pass applied that test to its own drafts, and about twenty of the 76 core p
 - The Hush's ability list is a known, accepted resemblance ([canon index](lore/CANON.md#where-we-are-adjacent)). Give the fiction beneath it the weight.
 - The two outside visitors at the Convergence table stay exactly where the owner put them. No expansion gives their orders a history here.
 
+**Watch list.** These stand on ground that other stories have also used. Each has been moved away on purpose, and whoever drafts it must keep the distance.
+
+| Entry | Keep away from | What makes it ours |
+| --- | --- | --- |
+| Sceld's campaigns | The gifted alien strategist who reads a people through its art | A lifeboat hand from a small harbour. She reads maintenance, tides and tiredness, and wins by rescuing |
+| Houses of the High Loom | Ruling families who adopt talent | Belonging is worn. Your coat is patched by whoever will answer for you |
+| The Kept Company | Any merged or shared mind | Separate people who are never lonely, and what that does to them |
+| The Terms of Listening | A forgotten identity revealed to the player | The player's identity is never in doubt. The employer set the hunt for herself |
+| The Last Named Seat | A master overthrown by a chosen successor | Each new holder is a rescuer. Kindness is what keeps the harm going |
+| Use of an Ordinary Key | A dark lord's secret apprentice | A demolition worker who was lied to about empty buildings |
+| Shift of Borrowed Names | Numbered soldiers bred for war | Hired hands, ordinary people, one night |
+| A Survey With Passengers, Where the Seats Went | A lost expedition found with its descendants aboard | A farming village on land, and a door that decent people shut |
+
 ## Rubric
 
 Thirteen dimensions, each 0–100. A score describes what is written down, not what it might become.
@@ -130,10 +143,11 @@ Fixed points no writer may move: the Burning is thirty-one years before the base
 
 ### Playing the past
 
-Three frames, one per campaign, recorded as `frame`:
+Four frames, one per campaign, recorded as `frame` and set by era:
 
 - **present** — the player's own pilot, own kit, own save.
 - **memory** — an authored lead with borrowed kit, on the pattern the shipped prologue already uses. The pilot's inventory, level and ship are untouched. The campaign's outcome is stored as what the pilot learned.
+- **later** — the same arrangement for the two generations after the base game. Borrowed lead, borrowed kit, nothing written to the pilot. These are stories the pilot will never know.
 - **dual** — the pilot in the present and an authored lead in the past, in the same places.
 
 ## Companions
@@ -176,7 +190,7 @@ The game has three field companions today, one walking with the player at a time
 | Iva and Corrin Rael, Noem Vaska | The Lamp Line | The family. Stell Orr and Saia Rend inherit the wreckage |
 | Beenra Voss, Sor Kel | Houses Outside the Clock | Beenra is Perr Voss's grandchild: a family that goes out and looks |
 | Tavri Elt, Ro Senal | A Different Medium | Stillness and grief |
-| Hesper Lack | Dues Before Dawn | Likeable at twenty, alarming at seventy |
+| Hesper Lack | Dues Before Dawn | Likeable at twenty, alarming at ninety |
 
 ## The Hush in play
 
@@ -191,7 +205,7 @@ That last rule is what the ancient sagas are for. The people of the Seat thought
 
 ## What the game can already do
 
-Campaigns name mechanics by ID, and the catalogue refuses an ID that is not in this table. *Existing* ships today. *Extend* means a shipped module needs a reviewed addition. *New* means nobody has written it. Of thirty-four, four are new. That is the point of the table: the programme's ambition should go into places and people.
+Campaigns name mechanics by ID, and the catalogue refuses an ID that is not in this table. *Existing* ships today. *Extend* means a shipped module needs a reviewed addition. *New* means nobody has written it. Of thirty-five, four are new. That is the point of the table: the programme's ambition should go into places and people.
 
 | ID | What it is | State | Where | Note |
 | --- | --- | --- | --- | --- |
@@ -200,6 +214,7 @@ Campaigns name mechanics by ID, and the catalogue refuses an ID that is not in t
 | `hush-verbs` | Move, quiet, sense, lend | existing | [powers.js](../js/powers.js), [hush-disciplines.js](../js/hush-disciplines.js) | No campaign may add a verb |
 | `traversal-puzzles` | Push, Pull, Leap and counterweight rooms | existing | [powers.js](../js/powers.js), [veyra-campaign.js](../js/veyra-campaign.js), [missions.js](../js/missions.js) | Rooms per pack |
 | `starflight` | Flight, skips and approach | existing | [space.js](../js/space.js), [galactic-travel.js](../js/galactic-travel.js) | Lanes per pack |
+| `space-combat` | Fighters and raiders | existing | [space.js](../js/space.js), [combat.js](../js/combat.js), [orbit-battles.js](../js/orbit-battles.js) | Never more live craft than today's ceiling |
 | `escort-flight` | Escort | existing | [missions.js](../js/missions.js), [space.js](../js/space.js) | Use losses as outcomes, not only failure |
 | `boarding` | Dock, board, escape | existing | [orbital-boarding.js](../js/orbital-boarding.js), [interiors.js](../js/interiors.js) | Pack-owned ship interiors |
 | `capital-battle` | Capital ships | existing | [capitals.js](../js/capitals.js), [orbit-battles.js](../js/orbit-battles.js) | Stay inside the live craft ceiling |
@@ -245,7 +260,7 @@ Nothing below is authorised. Each item needs its own go-ahead and branch.
 | 1 | Owner reads the ten flagships and picks one slice | Everything else is guesswork until this happens | One sitting | — |
 | 2 | An isolated entry that can load one unreleased pack without touching a normal save | No expansion can be tested today | Medium | 1 |
 | 3 | Slice A, Lantern Section: `false-beacons`, formation hold | Strongest existing system, one new idea | Large | 2 |
-| 4 | Generalise the borrowed-kit gate out of the prologue | Eight or more campaigns are set in the past | Small, but touches shipped code | 2 |
+| 4 | Generalise the borrowed-kit gate out of the prologue | Fifty-one of the 76 core campaigns lend the player somebody else's hands | Small, but touches shipped code | 2 |
 | 5 | Slice B, Shift of Borrowed Names: `named-crew-loss`, `multiple-leads` | Shortest complete story | Medium | 4 |
 | 6 | `companion-leanings` and shipboard scenes, one follower | Proves depth before cost | Medium | 2 |
 | 7 | Slice C, The Terms of Listening | Proves a party story | Large | 6 |

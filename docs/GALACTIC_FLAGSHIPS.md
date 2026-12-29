@@ -1,6 +1,6 @@
 # Flagship campaigns and vertical slices
 
-Ten campaigns chosen to lead the [expansion programme](GALACTIC_CREATIVE_DIRECTION.md), and three slices specified closely enough to build. **All of it is [proposed].** No code exists for any of these. Full cast, missions, places, decisions and mechanics for each campaign are in the [catalogue data](data/galactic-campaign-catalogue.json) under the ID given here. This page holds what the data does not: the moment each one is built around, why it leads, and what it needs first.
+Ten campaigns chosen to lead the [expansion programme](GALACTIC_CREATIVE_DIRECTION.md), and three slices specified closely enough to build. **All of it is [proposed].** No code exists for any of these. Full cast, missions, places, decisions and mechanics for each campaign are in the [catalogue data](data/galactic-campaign-catalogue.json) under the ID given here. A slice reorders and shortens its campaign so that it stands alone in one sitting; where the two differ in sequence, the slice governs the first build. This page holds what the data does not: the moment each one is built around, why it leads, and what it needs first.
 
 ## The ten
 
@@ -15,9 +15,9 @@ Order is recommended build order. "New" counts mechanics nobody has written yet;
 | 5 | What Help Costs | `what-help-costs` | Ancient Hush | memory | 0 |
 | 6 | The Kindest Fleet | `the-beneficiary-list` | Ascendancy Chronicles | present | 1 |
 | 7 | The Last Named Seat | `the-last-named-seat` | Ancient Hush | memory | 0 |
-| 8 | The Lamp Line | `the-family-on-paper` | Generational Legacy | present | 1 |
-| 9 | Houses Outside the Clock | `houses-outside-the-clock` | The Abyss | present | 0 |
-| 10 | A Different Medium | `a-different-medium` | Extragalactic Contact | present | 1 |
+| 8 | The Lamp Line | `the-family-on-paper` | Generational Legacy | later | 2 |
+| 9 | Houses Outside the Clock | `houses-outside-the-clock` | The Abyss | later | 0 |
+| 10 | A Different Medium | `a-different-medium` | Extragalactic Contact | later | 1 |
 
 **1. Lantern Section.** *Ships are wrecking on lanes that were safe last year, and somebody is lighting the lamps that do it.* The moment: a storm, every beacon false, and six rescue craft switching on their own running lights and holding formation as a coastline. Marrable is not a monster. He knows the sea of space better than the people chasing him, he taught the youngest of them to read signals, and the lines did leave his family on a rock. It leads because the game already flies well, and because a rescue wing gives a reason to launch every single night.
 
@@ -114,7 +114,7 @@ The whole campaign in miniature. Thirty to forty minutes. Memory frame: the play
 | 3 | **First door.** Somebody knocks from the other side. It is not equipment. 40-2 says leave it. 31-9 has already put a shoulder to it. | `interact` with a companion holding the other side |
 | 4 | **The lockers.** Dry clothes, sewn names. Each of the four takes one. The player picks from three for Nel, and that name is used from now on in every line and subtitle. | `choose`, name token in captions |
 | 5 | **The gallery.** Cross above the furnace as the water reaches it. Steam, falling plate, thirty strangers holding a rope. Push props a beam. Pull brings a boat. | Push and Pull traversal, `escape` clock |
-| 6 | **Sera's order.** She was sent to bring back machines and has a working radio. She can still call it a success. | `converse`; opposition is an argument |
+| 6 | **Sera's order.** She was sent to bring back machines. Deck Controller Sull is on the speaking tube, dry and reasonable: those pumps serve forty thousand people. She can still call the night a success. | `converse`; opposition is an argument |
 | 7 | **The split.** Two routes. Send two of your four with the children. You will not see that route. You will hear it. | `multiple-leads` as audio only |
 | 8 | **One door.** Two hundred people on the far side, and a manual brace that needs weight on it. | Hold, with others stepping up |
 | 9 | **Morning.** A clerk with a dry coat asks for numbers. | Dialogue, last choice |
@@ -175,7 +175,7 @@ The opening third of the party campaign. Sixty to seventy-five minutes. Present 
 | **Jori Fael**, ship mechanic, was fourteen at the school | To hear someone say it was not the pupils' fault | Prove loyalty on request | Leaving and staying |
 | **Brother Anselm Coe**, cook, ran its kitchen | Forgiveness, but not to ask for it | Lie to a direct question. Nobody has asked one | Comfort and truth |
 
-Coe is new and provisional, and needs the usual name review.
+A fourth, the eel fisher Runi Sandor, joins after the slice. Coe and Runi are new and provisional, and need the usual name review.
 
 ### What the player does
 
