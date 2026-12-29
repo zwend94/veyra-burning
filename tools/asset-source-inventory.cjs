@@ -44,10 +44,30 @@ async function main() {
     if (/building|district|city|metro|interior|dressing|world|terrain|planet/.test(file)) return 'architecture or environment';
     return 'unclassified';
   }
+  // Reviewed source signatures: do not inflate the asset catalogue by counting
+  // controllers or whole-world scenes as independent reusable models. These are
+  // manual source classifications, not rendered or activation proof.
+  const reviewed = {
+    'js/asset-library.js#createAssetLibrary':['lease controller','Reference-counted acquisition and disposal; not a visual asset.'],
+    'js/metro.js#buildMetroPlaces':['native environment assembly','Constructs registered districts and activates shared metropolitan root; actual source models remain manifest IDs.'],
+    'js/districts.js#buildDistrict':['native environment assembly','Authored district builder couples scene geometry, collision, routes, merchant and portal metadata.'],
+    'js/chandra-scene.js#buildChandraScene':['native environment assembly','Terrain, civic geometry and owned materials; preserve world coordinates and lifecycle.'],
+    'js/chandra-seven-scene.js#createSevenScene':['native environment assembly','Sevenbridge scene owns streamed native geometry; not a reusable isolated kit.'],
+    'js/elyndra-scene.js#buildElyndraScene':['native environment assembly','Terrain, sky, settlement, collision and fallback lifetime.'],
+    'js/elyndra-reef-village-scene.js#buildReefVillage':['native environment subassembly','Native reef architecture contributes boxes to the owning environment; not standalone geometry metadata.'],
+    'js/elyndra.js#createElyndraDressing':['lease controller','Near-only prop placement and fallback restoration; models remain manifest identifiers.'],
+    'js/habes-scene.js#buildHabesScene':['native environment assembly','Habes native geography, civic geometry and private material lifetime.'],
+    'js/habes.js#createHabesDressing':['lease controller','Bounded proximity loading, fallback visibility and lease release.'],
+    'js/khscene.js#buildScene':['native environment assembly','Kharuun terrain, owned materials, settlement and collision batch.'],
+    'js/corrowmere-scene.js#createCorrowmereScene':['native environment assembly','Authored island routes, geometry and scene lifetime.'],
+    'js/corrowmere.js#createCorrowmere':['gameplay and scene controller','Local Corrowmere progression and scene orchestration; not a standalone model.'],
+  };
   const proceduralCandidates = [];
   for (const [file, source] of contents) {
     for (const match of source.matchAll(/export\s+(?:async\s+)?function\s+((?:build|make|create)[A-Z]\w*)\s*\(/g)) {
-      proceduralCandidates.push({id: `js/${file}#${match[1]}`, source: `js/${file}`, symbol: match[1], categoryHint: candidateCategory(file), classification: 'unreviewed candidate'});
+      const id=`js/${file}#${match[1]}`, review=reviewed[id];
+      proceduralCandidates.push({id, source: `js/${file}`, symbol: match[1], categoryHint: candidateCategory(file),
+        classification:review?.[0]||'unreviewed candidate', reviewed:!!review, reviewEvidence:review?.[1]||null});
     }
   }
   const declared = [];

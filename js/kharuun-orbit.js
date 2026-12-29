@@ -13,6 +13,8 @@ import { registerMerchant } from './merchants.js';
 import { ui } from './ui.js';
 import { operationStage, advanceOperation } from './orbital-ledger.js';
 import { orbitDressing } from './orbit-dressing.js';
+import { acquireRegional } from './asset-library.js';
+import { KHARUUN_VARIANTS } from './regional-asset-variants.js';
 import { KHARUUN_ORBIT_PLACES, COPPER_INTERIOR_PLACES } from './khdressing.js';
 import { note } from './journal.js';
 import { createWitnessRoute, REFINERY } from './kharuun-orbit-survey.js';
@@ -122,8 +124,9 @@ const boarding = createBoardingSite({ zone: KHARUUN_ORBIT, id:'red-lintel', titl
 export function registerKharuunOrbit(globe, options = {}) {
   const assets = {}, root = zoneRoot(KHARUUN_ORBIT);
   let ring, field, removeField, extraHandles = [], traffic = [], laneNext = 0;
-  const dressing = orbitDressing(KHARUUN_ORBIT, KHARUUN_ORBIT_PLACES);
-  const copperInterior = orbitDressing(KHARUUN_ORBIT, COPPER_INTERIOR_PLACES);
+  const acquire = acquireRegional(KHARUUN_VARIANTS);
+  const dressing = orbitDressing(KHARUUN_ORBIT, KHARUUN_ORBIT_PLACES, {acquire});
+  const copperInterior = orbitDressing(KHARUUN_ORBIT, COPPER_INTERIOR_PLACES, {acquire});
   function init({ linkNodes } = {}) {
     if (assets['dry-measure']) return;
     facility('dry-measure', 'Dry Measure', 'tender', P, dry, 205, 0x86dacc);

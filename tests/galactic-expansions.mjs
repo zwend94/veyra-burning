@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
-import { copyManifest, BASE_WORLD_IDS, createExpansionLeases, createExpansionRegistry, migrateExpansionState } from '../js/galactic-expansions.js';
+import { copyManifest, BASE_WORLD_IDS, createExpansionLeases, createExpansionRegistry, migrateExpansionState, createExpansionStateStore, GALACTIC_PACK_STATE_KEY } from '../js/galactic-expansions.js';
 import { BASE_GALACTIC_NODES, BASE_WORLD_ZONES, createGalacticGeography, REGIONAL_TARGETS } from '../js/galactic-geography.js';
 import { createSkipDrive } from '../js/galactic-travel.js';
 import { createNarrativeRegistry, GALACTIC_STATE_KEY } from '../js/galactic-narrative.js';
@@ -176,6 +176,59 @@ assert.throws(() => createNarrativeRegistry({ ...source,
 assert.throws(() => createNarrativeRegistry({ ...source,
   campaigns: [quest('first-file', null, 30, [])],
 }, dormant, baseMap), /Invalid campaign manifest/);
+// Region references must be registered and covered by mandatory, transitive
+// dependencies even when all packs are disabled. A valid ID is not enough.
+const regionalNodes = [node('galaxy', 'galaxy'), node('starter', 'region', 'galaxy'),
+  node('sector', 'sector', 'starter'), node('regional-galaxy', 'galaxy', null, { pack: 'one' }),
+  node('shared-region', 'region', 'regional-galaxy', { pack: 'two' }),
+  node('local-region', 'region', 'galaxy', { pack: 'three' }),
+];
+const regionalManifests = [
+  manifest('one'),
+  manifest('two', { required: [req('one')] }),
+  manifest('three', { required: [req('two')], campaigns: ['continuation'] }),
+];
+const regionStory = { eras: [era], characters: [], campaigns: [
+  quest('continuation', 'three', 70, [], { regions: ['starter', 'local-region', 'shared-region'] }),
+]};
+const regionalEnabled = createExpansionRegistry(regionalManifests, policy);
+const regionalDisabled = createExpansionRegistry(regionalManifests, { ...policy, accessible: ['two', 'three'] });
+const regionalMap = createGalacticGeography(regionalNodes, regionalEnabled);
+const disabledMap = createGalacticGeography(regionalNodes, regionalDisabled);
+assert.deepEqual(regionalMap.registeredRegionPacks('starter'), []);
+assert.deepEqual(disabledMap.registeredRegionPacks('shared-region'), ['two', 'one']);
+assert.equal(disabledMap.get('shared-region'), undefined);
+assert.equal(regionalMap.registeredRegionPacks('sector'), undefined);
+assert.equal(regionalMap.registeredRegionPacks('missing'), undefined);
+const validRegional = createNarrativeRegistry(regionStory, regionalEnabled, regionalMap);
+assert.ok(validRegional.campaign('continuation'));
+const validDisabled = createNarrativeRegistry(regionStory, regionalDisabled, disabledMap);
+assert.equal(validDisabled.campaign('continuation'), undefined);
+assert.equal(validDisabled.start({}, 'continuation'), null);
+const regionalProgress = validRegional.start({}, 'continuation');
+assert.ok(regionalProgress);
+assert.equal(validDisabled.progress(regionalProgress, 'continuation'), null);
+assert.equal(validRegional.progress(regionalProgress, 'continuation').node, 'choice');
+for (const missing of ['missing-region', 'sector']) {
+  assert.throws(() => createNarrativeRegistry({ ...regionStory, campaigns: [
+    quest('continuation', 'three', 70, [], { regions: [missing] }),
+  ]}, regionalEnabled, regionalMap), /Unknown campaign region/);
+}
+const foreignRegionNodes = [node('galaxy', 'galaxy'), node('starter', 'region', 'galaxy'),
+  node('foreign-region', 'region', 'galaxy', { pack: 'one' })];
+for (const dependencies of [{}, { optional: [req('one')] }]) {
+  const foreignRegistry = createExpansionRegistry([manifest('one'), manifest('three', {
+    campaigns: ['continuation'], ...dependencies,
+  })], policy);
+  const foreignMap = createGalacticGeography(foreignRegionNodes, foreignRegistry);
+  assert.throws(() => createNarrativeRegistry({ ...regionStory, campaigns: [
+    quest('continuation', 'three', 70, [], { regions: ['foreign-region'] }),
+  ]}, foreignRegistry, foreignMap), /Campaign region requires pack one/);
+}
+assert.throws(() => createNarrativeRegistry({ ...regionStory, campaigns: [
+  quest('base-mission', null, 70, [], { regions: ['shared-region'] }),
+]}, regionalEnabled, regionalMap), /Campaign region requires pack two/);
+
 const narrative = createNarrativeRegistry(source, both, createGalacticGeography(geography, both));
 const narrativeOne = createNarrativeRegistry(source, onlyOne, activeMap);
 assert.equal(narrativeOne.campaign('second-file'), undefined);
@@ -310,6 +363,65 @@ assert.equal(migrateExpansionState(versioned, 'one', oldState, {
 }), null);
 assert.deepEqual(migrateExpansionState(versioned, 'one', newState), newState);
 
+
+// Dormant pack-state fixture: two packs share a normal Format-2 save envelope
+// but are independently installed, updated, migrated, and rolled back.
+const packStateRegistry = createExpansionRegistry([
+  manifest('one', { save: { version: 2, rollbackFloor: 1, migrations: ['new-receipt'] } }),
+  manifest('two'),
+], policy);
+const store = createExpansionStateStore(packStateRegistry);
+const offlineStore = createExpansionStateStore(dormant);
+const oneStore = createExpansionStateStore(createExpansionRegistry([manifest('one', {
+  save: { version: 2, rollbackFloor: 1, migrations: ['new-receipt'] },
+})], policy));
+const futurePack = { version: 99, data: { opaque: ['future'] }, metadata: 'preserve' };
+const frozenFlags = copyManifest({
+  ...baseFlags,
+  [GALACTIC_PACK_STATE_KEY]: {
+    version: 1, envelopeMetadata: 'keep',
+    packs: { one: oldState, two: futurePack, 'unknown-pack': futurePack },
+  },
+});
+assert.equal(store.read(frozenFlags, 'one').status, 'unsupported');
+assert.equal(store.read(frozenFlags, 'two').status, 'unsupported');
+assert.equal(offlineStore.read(frozenFlags, 'one').status, 'unavailable');
+assert.equal(oneStore.read(frozenFlags, 'two').status, 'unavailable');
+let callbackCount = 0;
+const update = value => { callbackCount++; value.receipt.public = true; return value; };
+assert.equal(offlineStore.transact(frozenFlags, 'one', update, { initial: {} }), null);
+assert.equal(store.transact(frozenFlags, 'two', update, { initial: {} }), null);
+assert.equal(store.transact(frozenFlags, 'one', update, { initial: {} }), null);
+assert.equal(callbackCount, 0);
+const adapters = { 'new-receipt': data => ({ receipt: { public: data.receipt } }) };
+const dryRun = store.read(frozenFlags, 'one', adapters);
+assert.deepEqual(dryRun, { status: 'ready', version: 2, data: { receipt: { public: false } } });
+dryRun.data.receipt.public = true;
+assert.equal(store.read(frozenFlags, 'one', adapters).data.receipt.public, false);
+assert.equal(store.transact(frozenFlags, 'one', () => ({ cyclic: new Map() }), { adapters }), null);
+assert.equal(store.transact(frozenFlags, 'one', data => { data.receipt.public = true; throw Error('abandon'); }, { adapters }), null);
+const updated = store.transact(frozenFlags, 'one', update, { adapters });
+assert.equal(callbackCount, 1);
+assert.deepEqual(updated[GALACTIC_PACK_STATE_KEY].packs.one, { version: 2, data: { receipt: { public: true } } });
+assert.deepEqual(updated[GALACTIC_PACK_STATE_KEY].packs.two, futurePack);
+assert.deepEqual(updated[GALACTIC_PACK_STATE_KEY].packs['unknown-pack'], futurePack);
+assert.equal(updated[GALACTIC_PACK_STATE_KEY].envelopeMetadata, 'keep');
+assert.deepEqual(updated.convergence, baseFlags.convergence);
+assert.deepEqual(frozenFlags[GALACTIC_PACK_STATE_KEY].packs.one, oldState);
+const packRoundtrip = upgrade(JSON.parse(JSON.stringify({ v: 2, story: 0, flags: updated })), {});
+assert.deepEqual(packRoundtrip.flags[GALACTIC_PACK_STATE_KEY], updated[GALACTIC_PACK_STATE_KEY]);
+assert.equal(offlineStore.read(packRoundtrip.flags, 'one').status, 'unavailable');
+assert.equal(oneStore.read(packRoundtrip.flags, 'one').data.receipt.public, true);
+// An older pack cannot overwrite newer progress, even with an explicit seed.
+assert.equal(createExpansionStateStore(both).transact(packRoundtrip.flags, 'one', update, { initial: {} }), null);
+assert.deepEqual(store.read(baseFlags, 'one'), { status: 'missing' });
+assert.equal(store.transact(baseFlags, 'one', update), null);
+const freshPack = store.transact(baseFlags, 'two', data => ({ count: data.count + 1 }), { initial: { count: 0 } });
+assert.deepEqual(freshPack[GALACTIC_PACK_STATE_KEY].packs.two, { version: 1, data: { count: 1 } });
+assert.equal(baseFlags[GALACTIC_PACK_STATE_KEY], undefined);
+const futureEnvelope = { ...baseFlags, [GALACTIC_PACK_STATE_KEY]: { version: 99, packs: {} } };
+assert.equal(store.transact(futureEnvelope, 'one', update, { initial: {} }), null);
+assert.equal(futureEnvelope[GALACTIC_PACK_STATE_KEY].version, 99);
 
 const processEvents = createGalacticEvents([
   { id: 'first-market', at: 1, pack: 'one', region: 'starter', kind: 'commerce' },

@@ -61,7 +61,7 @@ function dress(s) { // the part that shows the state
 const town = id => W.TOWNS[id][0].replace(/^the/, 'The');
 const label = {
   wildlife: s => FIELD_STUDIES[s.zone].title + ": read field ledger",
-  stop: s => (round ? '' : `Take the Concord round from ${named(s.id)}`),
+  stop: s => (round ? 'Review the Concord round' : `Take the Concord round from ${named(s.id)}`),
   pump: () => { const n = W.load(); return n >= W.LOAD - 5 ? 'Your water tank is full' : n ? `Top up the water tank (${n} of ${W.LOAD})` : 'Fill a water tank to carry'; },
   tank: s => { const n = W.load(), v = W.tank(s.id); return `${town(s.id)}: tank ${W.tankWord(v)}, ${Math.round(v)} of ${W.LOAD}${n ? `. Pour some of your ${n}` : ''}`; },
   bed: s => { const b = W.bed(s.id); return `${W.BEDS[s.id]}: ${b.grow >= W.RIPE ? 'ready to cut' : b.day >= dayKey() ? 'tended today' : 'look it over'}`; },
@@ -87,6 +87,17 @@ export function buildWork(zone) {
 const dist = p => Math.hypot(P.pos.x - p.x, P.pos.z - p.z), stopOf = id => sites.find(s => s.kind === 'stop' && s.id === id);
 const clockText = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 function startRound(s) {
+  // Reviewing an active round is deliberately separate from starting a job:
+  // opening or leaving the board cannot reset its clock, drop or its reward.
+  if (round) {
+    const active = round, next = named(active.left[0]);
+    ui.choose({ name: 'The Concord round', sub: 'Delivery ledger',
+      text: `${active.hits} of ${W.STOPS.length} delivered. Next: ${next}. ${active.hits ? 'Elapsed: ' + clockText(active.t) + '.' : 'The clock starts at the first door.'}
+
+You can leave the round here. An unfinished round earns no payment or goodwill.`,
+      opts: [{ t: 'Continue round' }, { t: 'Cancel round', f: () => { if (round === active && G.zone === 'city' && G.mode === 'foot' && P.alive) stopRound('Concord round cancelled. You can begin another at any post.'); } }] });
+    return;
+  }
   if (G.api.busy?.()) return ui.toast('Finish the job you are on first', 'info');
   const near = W.STOPS.indexOf(s.id); round = W.newRound(near > 2 ? W.STOPS[4] : W.STOPS[0]);
   ui.toast(`The Concord round: ${W.STOPS.length} doors, starting at ${named(round.left[0])}. The clock starts at the first door.`, 'info'); audio.sfx('ui');
