@@ -9,11 +9,13 @@ Latest: Zenith #149 implemented/tested deterministically, browser/budgets pendin
 
 # Veyra Burning — master development roadmap
 
-One ambitious original, interconnected five-planet space-opera RPG. Expanded Universe-inspired political complexity, philosophical mystery, independent local campaigns, responsive flight and a living universe. Preserve original IP, established canon and Hush boundaries. Prioritize memorable playable depth, not more systems or planet count. [Current implementation](HANDOFF.md), [actual evidence](QA_REPORT.md), [detailed requirements and preserved decisions](docs/ROADMAP_REQUIREMENTS.md).
+**Owner supersession on 2026-12-29.** Veyra Burning is the permanent base game of an original modular galactic RPG. The [expansion architecture and rollout](docs/GALACTIC_EXPANSIONS.md) authorizes dormant foundations for at least 50 planetary worlds, original literary-inspired narrative design and reassessment of all major existing campaigns with content preservation. It supersedes the former long-term planet-count and future campaign-order constraints. Existing routing, saves, performance budgets, original-IP requirements and release gates govern the shipped game until an independently authorized activation.
+
+The permanent base game opens on five interconnected starting planets. Expanded Universe-inspired political complexity, philosophical mystery, independent local campaigns, responsive flight and a living universe. Preserve original IP, established canon and Hush boundaries. Prioritize memorable playable depth, not more systems or planet count. [Current implementation](HANDOFF.md), [actual evidence](QA_REPORT.md), [detailed requirements and preserved decisions](docs/ROADMAP_REQUIREMENTS.md).
 
 ## Master development sequence
 
-Owner-approved order preserved. Later [master amendment](docs/ROADMAP_AMENDMENT_2026-12-27_MASTER.md) supersedes earlier sequencing, and [five-world amendment](docs/ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md) authorizes parallel 10A–C implementation and 12 narrative design only. No premature Convergence. Status labels: **P** planned, **I** implemented on source branch, **M** integrated into main, **T** tested as identified in QA, **D** verified deployed revision (not a gameplay pass). No milestone is called complete solely because a slice is M/T/D.
+Owner-approved order preserved. Later [master amendment](docs/ROADMAP_AMENDMENT_2026-12-27_MASTER.md) supersedes earlier sequencing, and [five-world amendment](docs/ROADMAP_AMENDMENT_2026-12-27_FIVE_WORLDS.md) authorizes parallel 10A–C implementation and 12 narrative design only. The historical Convergence design-only restriction was superseded when its base-game implementation was authorized. The current owner directive authorizes a dormant conversion plan. Status labels: **P** planned, **I** implemented on source branch, **M** integrated into main, **T** tested as identified in QA, **D** verified deployed revision (not a gameplay pass). No milestone is called complete solely because a slice is M/T/D.
 
 | # | Milestone | Current status and remaining acceptance |
 |---|---|---|
@@ -38,7 +40,7 @@ Owner-approved order preserved. Later [master amendment](docs/ROADMAP_AMENDMENT_
 - Zenith five decks, isolated practice state and bounded gallery: M/T #105/#109, #111 I adds further asset fits. Assess future gameplay/asset PRs against [hub](docs/ZENITH_EXCHANGE.md) and [utilization ledger](docs/ASSET_UTILIZATION.md).
 - Permanent CI/CD #108 source checkpoint, not integrated; performance #115 and review-only #123; no weakening budget or mandatory tests. [Handoff](HANDOFF.md).
 - Flagship immersion #122 I: extend coherent playable districts and distinct local experiences while preserving roadmap limits and baseline. Prioritize first meaningful full playable experiences over counts.
-- No additional worlds until five satisfy environmental identity, inhabited density, independent campaign/optional activities, persistent consequences, transportation, original assets, mobile stability and rendered QA. This is an owner scope/quality emphasis, not a change to milestone ordering.
+- Apply the existing planetary quality gates to every proposed release. The owner authorizes parallel planning and dormant foundations for additional worlds and independent expansions.
 - Keep release/defect remediation, save compatibility, accessibility, incremental visual/navigation improvements and asset placement ongoing without postponing stability for new content.
 
 ## Detailed requirements and historical decisions
