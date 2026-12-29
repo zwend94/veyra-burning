@@ -1,0 +1,69 @@
+name: Touch control regressions exact baseline (review only)
+on:
+  push:
+    branches: [diagnostic/touch-control-regressions-20261229]
+permissions:
+  contents: read
+concurrency:
+  group: veyra-touch-controls-review-only
+  cancel-in-progress: false
+jobs:
+  ordinary-input:
+    name: Original touchfly and opentouch phone
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: a29058b3368669822b8cb178fe4e1464c2cdd6ea
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify current exact candidate
+        run: |
+          test "$(git rev-parse HEAD)" = "a29058b3368669822b8cb178fe4e1464c2cdd6ea"
+          git log -1 --format='commit %H, tree %T'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install existing pinned browser dependency
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Exercise original runtime and candidate route fixture
+        run: |
+          set -o pipefail
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          rc=0
+          node tests/touchfly.cjs 2>&1 | tee ci-results/touchfly.log || rc=$?
+          printf 'touchfly original exit: %s\n' "$rc" > ci-results/verdict.txt
+          second=0
+          node tests/opentouch.cjs phone 2>&1 | tee ci-results/opentouch.log || second=$?
+          printf 'opentouch original exit: %s\n' "$second" >> ci-results/verdict.txt
+          git diff --exit-code -- js css tests/touchfly.cjs tests/opentouch.cjs || rc=1
+          test "$rc" = 0 && test "$second" = 0
+      - name: Preserve actual success or failure evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: touch-controls-baseline-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/touchfly-*.png
+            tests/shots/opentouch-*.png
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Declare evidence scope
+        if: always()
+        run: echo 'Exact baseline original test files and assertions, software Chromium input simulation only, no physical hardware, no deployment.'
