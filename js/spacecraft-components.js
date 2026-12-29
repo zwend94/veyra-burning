@@ -13,6 +13,10 @@ export const SPACECRAFT_COMPONENTS = Object.freeze({
   drive: 'fleet-drive-cowl',
   gantry: 'fleet-gantry',
   dome: 'fleet-dome',
+  dockingArm: 'docking-arm',
+  cargoCrate: 'cargo-crate',
+  solarPanel: 'external-kaykit-solarpanel',
+  helm: 'station-helm',
 });
 
 // Rows use the fleet-detail coordinate convention, in metres. These fittings
