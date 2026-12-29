@@ -12,7 +12,7 @@
 // Veyra is a stack of decks without one terrain floor, so its walkable area is
 // a flood fill over the collision world from every district's own arrival spot.
 const fs = require('fs'), path = require('path');
-const WORLDS = { veyra: ['city', 'halden'], kharuun: ['kharuun', 'ashwater'], elyndra: ['elyndra', 'crownwater'], chandra: ['chandra', 'chandra-votive'], habes: ['habes', 'glassmere', 'lanthorn'] };
+const WORLDS = { veyra: ['city', 'halden'], kharuun: ['kharuun', 'ashwater'], elyndra: ['elyndra', 'crownwater'], chandra: ['chandra', 'chandra-votive', 'chandra-sevenbridge'], habes: ['habes', 'glassmere', 'lanthorn'] };
 // Further ids after the first are other places to stand: ground is measured from the nearest one, so regions that
 // mount only when a visitor is near are measured as they really are. Ids a build does not have are skipped.
 
@@ -70,7 +70,9 @@ async function survey([id, zone, first, ...more]) {
   const V3 = VB.cam.position.constructor;
 
   if (id !== 'veyra') {
-    const height = planet.terrain, S = 6; let edge = 200; const probe = (x, z) => { const p = new V3(x, height(x, z), z), m = G.mode; G.mode = 'fly'; planet.fence(p); G.mode = m; return Math.hypot(p.x - x, p.z - z) < .01; };
+    const height = planet.terrain, S = 6; let edge = 200; const held = (x, z, mode) => { const p = new V3(x, height(x, z), z), m = G.mode; G.mode = mode; planet.fence(p); G.mode = m; return Math.hypot(p.x - x, p.z - z) < .01; };
+    // A flyer's limit can be wider than a walker's, and a walker is put ashore from water: count dry ground a walker may stand on, and any water inside the flight limit.
+    const probe = (x, z) => held(x, z, 'fly') && (held(x, z, 'foot') || planet.landable?.(x, z) === false);
     const data = id === 'chandra' ? await import('/js/chandra-data.js') : id === 'elyndra' ? await import('/js/elyndra-geography.js') : null;
     const dry = (x, z) => id === 'chandra' ? !data.waterAt(x, z) : id === 'elyndra' ? height(x, z) > .3 && !data.hotGround(x, z) : id === 'habes' ? height(x, z) > -21 : true;
     let boundary = 0, walk = 0, served = 0; out.indoor = out.rooms = 0;
