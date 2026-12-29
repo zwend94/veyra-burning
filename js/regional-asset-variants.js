@@ -26,6 +26,18 @@ const finishes = {
     'Workshop matte': {tint:[.95,.83,.68],roughness:.91,metalness:.04},
     'Brushed metal': {tint:[.84,.76,.64],roughness:.84,metalness:.28},
   },
+  orbitalAlloy: {
+    'Workshop matte': {tint:[.77,.85,.9],roughness:.67,metalness:.12},
+    'Brushed metal': {tint:[.93,.96,.98],roughness:.48,metalness:.62},
+  },
+  orbitalFreight: {
+    'Workshop matte': {tint:[.95,.83,.65],roughness:.87,metalness:.06},
+    'Brushed metal': {tint:[.82,.82,.81],roughness:.73,metalness:.38},
+  },
+  reliefFittings: {
+    'Workshop matte': {tint:[.87,.96,.91],roughness:.59,metalness:.07},
+    'Brushed metal': {tint:[.76,.89,.91],roughness:.52,metalness:.46},
+  },
   rainService: {
     'Workshop matte': {tint:[.83,.84,.85],roughness:.85,metalness:.06},
     'Brushed metal': {tint:[.8,.84,.88],roughness:.62,metalness:.43},
@@ -33,14 +45,13 @@ const finishes = {
 };
 
 function regional(planet, finishesByAsset) {
-  if (!PLANET_VISUAL_PROFILES[planet]) throw errorForUnknownPlanet(planet);
+  if (!PLANET_VISUAL_PROFILES[planet]) throw new Error('Unknown visual profile: ' + planet);
   return Object.freeze(Object.fromEntries(Object.entries(finishesByAsset).map(([assetId,finish]) => {
     const id = planet + '/' + finish + '/' + assetId;
     registerAssetVariant({id, assetId, planet, materials: finishes[finish], finish});
     return [assetId, id];
   })));
 }
-function errorForUnknownPlanet(planet) { return new Error('Unknown visual profile: ' + planet); }
 
 export const CHANDRA_CIVIC_VARIANTS = regional('chandra', {
   'zenith-dining-booth':'civicCeramic', 'command-console':'researchCeramic',
@@ -57,4 +68,9 @@ export const HABES_VARIANTS = regional('habes', {
   'zenith-dining-booth':'courtBrass',
 });
 export const KHARUUN_VARIANTS = regional('kharuun', {'pump-skid':'desertService'});
-export const VEYRA_VARIANTS = regional('veyra', {'metro-transit-platform':'rainService'});
+export const VEYRA_VARIANTS = regional('veyra', {
+  'metro-transit-platform':'rainService',
+  'station-hub':'orbitalAlloy', 'station-ring':'orbitalAlloy',
+  'docking-arm':'orbitalFreight', 'hangar-bay':'orbitalFreight',
+  'cargo-tug':'orbitalFreight', 'relief-shuttle':'reliefFittings',
+});

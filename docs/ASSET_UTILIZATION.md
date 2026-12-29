@@ -1,5 +1,16 @@
 # Asset placement and utilization ledger
 
+## Regional variants and spacecraft fittings
+
+The [source inventory command](../tools/asset-source-inventory.cjs) combines manifest entries, placement ledger evidence and literal source references. It emits procedural factory candidates with review status. A source reference alone does not establish a native mount.
+
+[Regional variants](../js/regional-asset-variants.js) select authored material slots through the existing loader. Placement code keeps its source ID, transform, collision and animation, and bounds loading through the existing leases. The current native consumers include the Veyra orbital waystation and service craft, Chandra civic orbit, Habes public interiors, Elyndra surface props, the Kharuun Witness route and Veyra metro anchors.
+
+The [spacecraft fitting inventory](../js/spacecraft-components.js) uses registered asset IDs. Six configurations mount on unnamed host models in Zenith’s Grand Concourse and stream one display on approach. The demonstrations use existing procedural base hulls and one released lease per fitting. Their exhibition status is separate from native placements.
+
+The Chandra booth camera fixture records matched software WebGL images at [desktop baseline](evidence/asset-variants/chandra-civic-desktop-base.png), [desktop variant](evidence/asset-variants/chandra-civic-desktop-variant.png), [phone baseline](evidence/asset-variants/chandra-civic-phone-base.png) and [phone variant](evidence/asset-variants/chandra-civic-phone-variant.png). The same mount reports three draws and 654 triangles in every view. This fixture exercises model rendering at two viewport sizes. Physical-device and ordinary-input visual acceptance are pending.
+
+
 Production scope: #105 hub and #109 exhibits, plus #102/#106 batches registered in main (107 manifest records) and #111 native placements. The matrix is a source audit, not a rendered acceptance claim. Source references distinguish gameplay anchors, reserved/conditional plan references, and actual exhibit mounts. Before future asset PRs close, add a native consumer, a bounded Zenith exhibit or an explicit exception to this ledger. Zenith scale exhibits are representations, not new gameplay systems or collision geometry. Native placement remains a subsequent integration checkpoint.
 
 Status: **Mounted** = source consumer, with deterministic verification as appropriate (not universal rendered evidence); **Partial** = optional/fallback or plan reference requiring placement confirmation; **Exhibit** = mounted in a Zenith gallery with one local lease; **Pending** = no mounted consumer in current tree; **Exception** = retained legacy prototype; **Material** = texture row, outside GLB scope. Conditional source references are explicitly distinguished from verified exhibit mounts.

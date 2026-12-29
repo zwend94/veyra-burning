@@ -322,3 +322,48 @@ assert.ok(mat);let releasedFinish=0;mat.addEventListener('dispose',()=>releasedF
 pair[0].release();assert.equal(releasedFinish,0);
 pair[1].release();assert.equal(releasedFinish,1);
 console.log('ok   named native asset finishes: opt-in, same geometry/draws, shared material and final lease disposal');
+
+const { assetVariants, acquireRegional } = await import('../js/asset-library.js');
+const definitions = assetVariants();
+assert.equal(new Set(definitions.map(d=>d.id)).size,definitions.length);
+const meshes = scene => {
+  const result = [];
+  scene.traverse(object=>{if(object.isMesh)result.push(object);});
+  return result;
+};
+for(const definition of definitions){
+  const row=list.find(item=>item.id===definition.assetId);
+  assert.equal(row?.format,'glb',definition.id);
+  const acquire=acquireRegional({[row.id]:definition.id},lib.get);
+  const [base,first,second]=await Promise.all([lib.get(row.id),acquire(row.id),acquire(row.id)]);
+  const original=meshes(base.scene),a=meshes(first.scene),b=meshes(second.scene);
+  assert.equal(first.draws,base.draws);
+  assert.equal(first.triangles,base.triangles);
+  assert.equal(first.animations,base.animations);
+  assert.deepEqual(new Box3().setFromObject(first.scene),new Box3().setFromObject(base.scene));
+  const changed=new Set();
+  for(let i=0;i<a.length;i++){
+    assert.equal(a[i].geometry,original[i].geometry);
+    assert.equal(b[i].geometry,original[i].geometry);
+    const material=a[i].material,native=original[i].material,twin=b[i].material;
+    if(!Object.hasOwn(definition.materials,native.name)){
+      assert.equal(material,native);
+      continue;
+    }
+    changed.add(material);
+    assert.notEqual(material,native);
+    assert.notEqual(material,twin);
+    assert.deepEqual(material.color,twin.color);
+    assert.equal(material.roughness,twin.roughness);
+    assert.equal(material.onBeforeCompile,native.onBeforeCompile);
+    assert.ok(!material.color.equals(native.color)||material.roughness!==native.roughness);
+  }
+  assert.ok(changed.size,definition.id+' has authored material slots');
+  let disposed=0;
+  for(const material of changed)material.addEventListener('dispose',()=>disposed++);
+  first.release();first.release();
+  assert.equal(disposed,changed.size);
+  second.release();base.release();
+}
+assert.deepEqual(lib.usage(),{bytes:0,triangles:0,loading:0,queued:0});
+console.log('ok   regional variants: '+definitions.length+' validated sources, deterministic finishes, shared geometry and isolated disposal');

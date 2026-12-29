@@ -120,6 +120,8 @@ console.log('ok   placed models: clear spots, lazy mount, near-only drawing, col
 // Orbital scenery: clear of every hull, dock approach and mission point, and
 // it loads and unloads with its orbit.
 {
+  const { acquireRegional } = await import('../js/asset-library.js');
+  const { VEYRA_VARIANTS } = await import('../js/regional-asset-variants.js');
   const { VEYRA_ORBIT_PLACES, orbitDressing } = await import('../js/orbit-dressing.js');
   const { KHARUUN_ORBIT_PLACES } = await import('../js/khdressing.js');
   const { buildCapital } = await import('../js/capitals.js');
@@ -147,9 +149,12 @@ console.log('ok   placed models: clear spots, lazy mount, near-only drawing, col
     }
     providers.clear();
     const provideAny = (z, fn) => { providers.add(fn); return () => providers.delete(fn); };
+    const regional = acquireRegional(zone==='space'?VEYRA_VARIANTS:{}, library.get);
     const scene = orbitDressing(zone, rows, {
       acquire: async id => {
-        const lease = await library.get(id); lease.scene.name = id; return lease;
+        const lease = await regional(id); lease.scene.name = id;
+        if(zone==='space')assert.equal(lease.variant.id,VEYRA_VARIANTS[id]);
+        return lease;
       },
       manifest: library.listing, provide: provideAny,
     });
