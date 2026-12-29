@@ -1,8 +1,8 @@
 // A closed Kharuun race circuit, not a campaign vehicle or world teleport.
 // Distances and speeds share the existing damped ground vehicle convention.
 import {clamp,damp} from './core.js';
-import {cleanRaceRecord} from './pod-race-record.js';
-export {cleanRaceRecord} from './pod-race-record.js';
+import {cleanRaceRecord,CLUB_HEATS,qualifiesClubHeat} from './pod-race-record.js';
+export {cleanRaceRecord,CLUB_HEATS} from './pod-race-record.js';
 export const TRACK_LENGTH=640, LAPS=2, GATES=8, HALF_WIDTH=6, REWARD=180;
 export const RACERS=Object.freeze([
  {id:'cinder',name:'Cinder Kite',color:0xcb7540,trim:0xffca6a,max:48,boost:65,turn:5.0,accel:2.4,tank:2.6,width:2.3,nose:2.2,desc:'Balanced handling and acceleration'},
@@ -49,10 +49,25 @@ export function advanceRace(s,dt,input={}){
 }
 // Numeric bounds and sequential all-gate progression; incomplete/abandoned
 // races never touch save or economy. The one-time clean finish prize survives slots.
-export function finishRace(g,s){
- if(!s||s.recorded||s.phase!=='complete'||s.gates!==GATES*LAPS||s.distance!==TRACK_LENGTH*LAPS||!get(s.id)||!Number.isFinite(s.time)||!Number.isInteger(s.contacts)||s.contacts<0||s.time<15||s.time>7200)return null;
+export function finishRace(g,s,origin=g.flags){
+ if(g.flags!==origin||!s||s.recorded||s.phase!=='complete'||s.gates!==GATES*LAPS||s.distance!==TRACK_LENGTH*LAPS||!get(s.id)||!Number.isFinite(s.time)||!Number.isInteger(s.contacts)||s.contacts<0||s.time<15||s.time>7200)return null;
  s.recorded=true;const record=cleanRaceRecord(g.flags.ressaRace),ms=Math.round(s.time*1000),best=record.best[s.id]==null||ms<record.best[s.id];
  if(best)record.best[s.id]=ms;
  const reward=!record.rewarded&&s.contacts<=2?REWARD:0;if(reward){record.rewarded=true;g.credits+=reward;}
- g.flags.ressaRace=record;return {ms,best,reward,rank:rank(s),contacts:s.contacts};
+ const position=rank(s), league=record.league||[], row={id:s.id,ms,rank:position,contacts:s.contacts};
+ let club=null;
+ if(qualifiesClubHeat(league,row)){
+  const heat=CLUB_HEATS[league.length];league.push(row);record.league=league;
+  club={name:heat.name,progress:league.length,champion:league.length===CLUB_HEATS.length};
+ }
+ g.flags.ressaRace=record;return {ms,best,reward,rank:position,contacts:s.contacts,club};
+}
+
+// Progress is visible through the existing race selection/result labels; no
+// new gameplay mode, controls, price, repeat payout or separate save authority.
+export function clubStatus(raw,selected){
+ const league=cleanRaceRecord(raw).league||[], heat=CLUB_HEATS[league.length], rentals=league.map(row=>get(row.id).name);
+ const progress=league.length+'/'+CLUB_HEATS.length;
+ return heat ? {progress,champion:false,text:'Club '+progress+' · '+heat.name+': '+heat.rule+(league.some(row=>row.id===selected)?'. Choose another rental for this heat.':'')}
+  : {progress,champion:true,text:'Saltwind Club champion · '+progress+' · '+rentals.join(' / ')};
 }

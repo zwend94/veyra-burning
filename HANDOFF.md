@@ -1,6 +1,16 @@
 # Current verified takeover handoff — 2026-12-29
 
-**Current release, 17:21 CST:** #379 merged `24655174ec571f8e222d57bd686c2d65a078561d`, exact tree `2f608cd5a831daff57f23300e8756dbeb2fed5a8`, equal to the final reviewed candidate; public Vercel alias independently READY at that SHA. Final required 52634635180 passed and exact same runtime/fixed fixture 52633682828 passed all four desktop/phone tiers; physical-device/full ordinary-gameplay evidence remains open. #360/#376 Habes, #373 graphics, #366 shadow batching, #375 workshop, #372 base-game follow-up and #378 scoped phone evidence are integrated. No previous branch should be blindly re-merged. [Claude-ready pipeline handoff, all 55 playtests, and source-parity recovery](docs/BASE_GAME_IMPLEMENTATION_HANDOFF.md). Existing eager orbital facilities, Pier 215/210 draws, touch slider defects, performance/device verification and broader modular world/functional building coverage remain prioritized. Preserve exact existing requirements, no new active planets. No Claude/Codex session has been launched by Dot.
+## Gameplay integration checkpoint — 2026-12-29 17:52 CST
+
+21 independently reviewed gameplay PRs were squash-merged after exact required Integration and Acceptance passed. At this checkpoint main and public production READY matched `56c846617b8215040aa20417c632bc3fc4b5dc78`. Shipping #379 architecture and saves remain intact. Claude owns architecture redesign; Dot continues independent gameplay and verification. No milestone is closed solely by this batch. PT001 is excluded from the new remaining-playtest program; PT002–055 receive individual evidence and ownership audit in [the canonical playtest crosswalk](docs/BASE_GAME_IMPLEMENTATION_HANDOFF.md).
+
+- Milestones 1/11: Ilse/Tamsin persistent follow-ups, Votive wardrobe/locker, safe contacts, cross-world prices, Reef/Concord/Pelagic repeatable activity persistence.
+- Milestones 5/7/9/12: accessible objective tracker/chart, touch blur and stale action recovery, controller disconnect, Convergence refugee guidance and committed rescue/aid choices, original Broken Compass recruitment, mobile authored tutorial visibility.
+- Milestones 6/8/10: orbital discovery/standing-run and witness guidance, stage recovery and cleanup; Kharuun waystation observation, not a dockable interior.
+- Milestone 13: required CI and targeted browser/native evidence distinguish actual input software checks from hardware; no physical-device or whole-game resource pass. PT007 visual boost artifact, Pier 215/210 and full natural journeys remain open. PT049/PT053 actual Habes collision regressions reproduced on native source: visible geometry summit y108.2174 vs first Kestrel contact center y101.85 (6.3674m penetration); Aulren reservoir and Quiet Isle decorative pool walk-on-water. [Review-only reproduction evidence](https://github.com/zwend94/veyra-burning/tree/review-only/pt049-pt053-habes-collision-native/docs/evidence/pt049-pt053), no source fix claimed; Habes/Claude ownership dependency.
+
+
+**Historical release, 17:21 CST (superseded by the current gameplay checkpoint):** #379 merged `24655174ec571f8e222d57bd686c2d65a078561d`, exact tree `2f608cd5a831daff57f23300e8756dbeb2fed5a8`, equal to the final reviewed candidate; public Vercel alias independently READY at that SHA. Final required 52634635180 passed and exact same runtime/fixed fixture 52633682828 passed all four desktop/phone tiers; physical-device/full ordinary-gameplay evidence remains open. #360/#376 Habes, #373 graphics, #366 shadow batching, #375 workshop, #372 base-game follow-up and #378 scoped phone evidence are integrated. No previous branch should be blindly re-merged. [Claude-ready pipeline handoff, all 55 playtests, and source-parity recovery](docs/BASE_GAME_IMPLEMENTATION_HANDOFF.md). Existing eager orbital facilities, Pier 215/210 draws, touch slider defects, performance/device verification and broader modular world/functional building coverage remain prioritized. Preserve exact existing requirements, no new active planets. No Claude/Codex session has been launched by Dot.
 
 ## Broken Compass dialogue (PT008) checkpoint — 2026-12-29
 
@@ -12,7 +22,11 @@ Merged #386 at `50bb4313`: clearer natural Act I/II relief stakes and guidance; 
 
 ## New Hope relief persistence checkpoint — 2026-12-29
 
-`feature/convergence-relief-persistence`: actual native callback negative control reproduced the missing immediate donation save. The one optional medkit/+3 mercy now saves atomically with its receipt; a recorded rescue answer resumes rather than reopening the choice. Both rescue outcomes, with/without donation and empty pack, pass Format 2 restore and stale callback tests. No new job, reward, lock, or external architecture; hosted and ordinary-browser/device verification pending. [Evidence](docs/CONVERGENCE.md#new-hope-relief-persistence--2026-12-29).
+Merged #391 at `1594220`: actual native callback negative control reproduced the missing immediate donation save. The one optional medkit/+3 mercy now saves atomically with its receipt; a recorded rescue answer resumes rather than reopening the choice. Both rescue outcomes, with/without donation and empty pack, pass Format 2 restore and stale callback tests. No new job, reward, lock, or external architecture; hosted and ordinary-browser/device verification pending. [Evidence](docs/CONVERGENCE.md#new-hope-relief-persistence--2026-12-29).
+
+## Zenith terms persistence checkpoint — 2026-12-29
+
+`feature/convergence-table-verdict`: native actual table callbacks reproduced the absent finalized-verdict receipt. Unlimited negotiation until explicit close, validated saved final terms before acknowledgment, immediate Format 2 Continue resumes actual signatories and directs pilot to Comptroller Solo; stale rounds/sessions cannot revise the decision. Four original checkpoints, reward and all endings unchanged; current hosted/browser/device acceptance pending. See [Convergence](docs/CONVERGENCE.md#zenith-finalized-terms--2026-12-29).
 
 ## Historical asset pipeline and world streaming checkpoint (superseded by release above)
 
