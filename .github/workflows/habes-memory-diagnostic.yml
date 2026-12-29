@@ -1,0 +1,79 @@
+name: Habes phone memory diagnostic (review only)
+on:
+  push:
+    branches: [diagnostic/habes-memory-20261229]
+permissions:
+  contents: read
+concurrency:
+  group: veyra-habes-memory-review-only
+  cancel-in-progress: false
+jobs:
+  matched-phone-budget:
+    name: Original phone budget - ${{ matrix.label }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - label: main-4a04cef6
+            source: 4a04cef612e01963ebf121a4b6322e18e9abf1d4
+            tree: f599b71d168ca75e5a46ae357aa36d6f34473aff
+          - label: habes-D-be71d2e
+            source: be71d2e356b9a679997ca66337fd1710da9f90f2
+            tree: 53de880d88805ef14803d82954119db57881c9fd
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.source }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify exact runtime source
+        env:
+          EXPECTED_SOURCE: ${{ matrix.source }}
+          EXPECTED_TREE: ${{ matrix.tree }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          test "$(git rev-parse HEAD^{tree})" = "$EXPECTED_TREE"
+          git log -1 --format='commit %H, tree %T'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install existing pinned browser dependency
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Run the original phone budget sequence without modification
+        run: |
+          set -o pipefail
+          mkdir -p ci-results
+          rc=0
+          node tests/budget.cjs phone 2>&1 | tee ci-results/budget-phone.log || rc=$?
+          cp tests/shots/budget-phone.json ci-results/ || true
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          printf 'original budget exit code: %s\n' "$rc" > ci-results/verdict.txt
+          git diff --exit-code -- tests/budget.cjs tests/baseline.json || rc=1
+          exit "$rc"
+      - name: Preserve raw success or failure evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: habes-phone-memory-${{ matrix.label }}-${{ github.run_attempt }}
+          path: ci-results/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Verification scope
+        if: always()
+        run: echo 'Review-only unchanged phone budget sequence; hosted software WebGL, no forced GC, no hardware/device acceptance and no release decision. The original failure status is retained.' >> "$GITHUB_STEP_SUMMARY"
