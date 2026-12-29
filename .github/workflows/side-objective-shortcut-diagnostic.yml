@@ -45,6 +45,14 @@ jobs:
             // callback; the real UI offer is accepted by mouse, no injected job.
             await p.go(() => { VB.missions.talkTo('ledger'); return VB.ui.isOpen(); });
             await p.waitForTimeout(300);
+            // lib.cjs pauses RAF, so page the normal authored speech through
+            // its visible Next buttons, exactly as existing quest fixtures do.
+            for (let i=0;i<12;i++){
+              const next = p.locator('.talk button.next:visible').first();
+              if (!(await next.count())) break;
+              await next.click(); await p.waitForTimeout(100);
+            }
+            console.log('Visible Ledger options:',await p.locator('.talk button.opt:visible').allTextContents());
             const offer = p.locator('.talk button.opt').filter({hasText:/\(\d+ cr\)/}).first();
             await offer.waitFor({timeout:7000});
             await offer.click(); await p.waitForTimeout(300); await p.sim(.15);
