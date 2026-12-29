@@ -77,6 +77,60 @@ assert.equal(signs.size, W.SIGNS.length, 'every reading turns up'); assert.ok(!W
 assert.equal(new Set(W.SIGNS.map(s => s[1])).size, 5); for (const s of W.SIGNS) assert.ok(W.TREAT[s[1]]);
 fresh(); for (let d = D; d < D + 9; d++) for (const i in W.BEDS) W.tend(+i, W.reading(+i, d)[1] === 'feed' ? 'pick' : 'feed', d); assert.equal(W.reefHealth(), 0); assert.match(ambient('elyndra','shattered-coast',G.flags),/bare/); assert.equal(ambient('elyndra','crownwater',G.flags),null); assert.equal(hook('shattered-coast-stores'), 1.05, 'a neglected coast is dear'); assert.ok(!W.harvest(0).ok);
 
+// Real reef bed and native UI: the visible reading is a decision contract.
+// Midnight or a different Format-2 slot cannot silently change the question.
+{
+  fresh();
+  const {P,interaction}=await imp('player.js'), {ui}=await imp('ui.js'),
+    {surfaceFor,orbitFor,registerOrbit}=await imp('universe.js'),Board=await imp('work-boards.js'),
+    J=await imp('journal.js'),{createSaves,stow,unstow}=await imp('saves.js');
+  J.journalLoad();if(!orbitFor('space'))registerOrbit({zone:'space'});
+  const p=surfaceFor('elyndra'),oldApi=G.api,oldPlayer=G.player,oldToast=ui.toast,oldBanner=ui.banner,now=Date.now;
+  Object.assign(G,{zone:'elyndra',mode:'foot',places:p.regions(),handles:[],npcs:{},vehicles:[],ents:[]});P.alive=true;G.player=P;
+  const storage=new Map(),ls={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)},slots=createSaves({ls,ships:{kestrel:1}});
+  const snapshot=()=>stow({v:2,story:1,flags:G.flags,credits:G.credits,rpgx:{rpg:R.rpgSave(),journal:J.journalSave()}});
+  const reload=n=>{const s=unstow(createSaves({ls,ships:{kestrel:1}}).read(n),R.CAP,e=>R.def(e?.id)?.kind!=='quest');G.flags=s.flags;G.credits=s.credits;R.rpgLoad(s.rpgx.rpg);J.journalLoad(s.rpgx.journal);return s;};
+  const state=()=>JSON.stringify({flags:G.flags,credits:G.credits,rpg:R.rpgSave(),journal:J.journalSave()});
+  let activeSlot=1,saves=0;ui.toast=ui.banner=()=>{};
+  G.api={interact(o){const h={...o,remove(){G.handles=G.handles.filter(q=>q!==h);}};G.handles.push(h);return h;},playerPos:()=>P.pos,
+    save(){saves++;assert.ok(slots.write(activeSlot,snapshot()));},busy:()=>false,removeEnts(){},dockedAt:()=>null,shop(){},radio(){},heal(){}};
+  let day=D;while(W.reading(0,day)[1]===W.reading(0,day+1)[1])day++;
+  const find=k=>doc.uiRoot.all().find(q=>q.dataset.k===k),action=d=>find('act-'+W.reading(0,d)[1]);
+  try{
+    p.load();Board.updateWork(.5,P.pos);const site=Board.sites.find(q=>q.kind==='bed'&&q.id===0);assert.ok(site,'native North bed');
+    P.pos.copy(site.handle.pos);P.body.p.copy(site.pos);Date.now=()=>day*864e5+86399900;
+    const it=interaction();assert.match(it?.t,/North bed/i);it.f();
+    const old=action(day);assert.ok(old);assert.ok(doc.uiRoot.textContent.includes(W.reading(0,day)[0]));
+    const before=state();assert.ok(slots.write(2,snapshot()));Date.now=()=>(day+1)*864e5+100;old.click();
+    assert.equal(state(),before,'the answer to yesterday’s visible reading is not graded against today’s reading');
+    assert.equal(saves,0);assert.ok(doc.uiRoot.textContent.includes(W.reading(0,day+1)[0]));
+    const stale=action(day+1);activeSlot=2;reload(2);const other=state();stale.click();
+    assert.equal(state(),other,'the previous save slot cannot tend this bed');assert.equal(saves,0);
+    const correct=action(day+1);correct.click();assert.equal(G.credits,1035);assert.equal(R.rpgState().xp,15);
+    assert.deepEqual(W.bed(0),{grow:2,day:day+1});assert.equal(saves,1);
+    const actual=reload(2);assert.equal(actual.credits,1035);assert.equal(actual.flags.work.reef.beds[0].day,day+1);assert.equal(actual.rpgx.rpg.xp,15);
+    const after=state();correct.click();old.click();assert.equal(state(),after);assert.equal(saves,1);
+    find('close')?.click();
+    // Natural repeat visits over three more days bring the bed to harvest.
+    for(let d=day+2;d<=day+4;d++){
+      Date.now=()=>d*864e5+100;const next=interaction();assert.match(next?.t,/North bed/i);next.f();
+      const right=action(d);assert.ok(right);right.click();
+      if(d<day+4)find('close').click();
+    }
+    assert.equal(W.bed(0).grow,W.RIPE);assert.equal(R.rpgState().xp,60);
+    const oldHarvest=find('cut');assert.ok(oldHarvest);assert.ok(slots.write(1,snapshot()));
+    activeSlot=1;reload(1);const uncut=state(),priorSaves=saves;oldHarvest.click();
+    assert.equal(state(),uncut,'a harvest request from another slot cannot consume the ready bed');assert.equal(saves,priorSaves);
+    const harvest=find('cut');assert.ok(harvest);harvest.click();
+    assert.equal(W.bed(0).grow,2);assert.equal(G.credits,1260);assert.equal(R.rpgState().xp,100);
+    assert.equal(R.itemCount('botanicals'),2);assert.equal(R.itemCount('knit_gel'),1);assert.equal(saves,priorSaves+1);
+    const persisted=reload(1);assert.equal(persisted.flags.work.reef.beds[0].grow,2);
+    const cut=state();harvest.click();oldHarvest.click();assert.equal(state(),cut,'repeat callbacks do not award a second harvest');assert.equal(saves,priorSaves+1);
+    find('close').click();
+  }finally{Date.now=now;G.zone='space';Board.updateWork(0,P.pos);p.unload();ui.toast=oldToast;ui.banner=oldBanner;G.api=oldApi;G.player=oldPlayer;}
+  console.log('Reef tending: actual North bed interaction, visible UTC rollover/day decision, slot isolation, single rewards, XP, natural repeat visits and harvest, Format 2 persistence');
+}
+
 // ---- Chandra: one account settles each case, and either side can be right
 for (const [title, , claims, say] of W.CASES) { assert.equal(say.filter(s => s[3] === 2).length, 1, title); assert.equal(claims.length, 2); assert.ok(say.some(s => s[2] !== say.find(q => q[3] === 2)[2]), title + ' has something to weigh'); }
 fresh(); const sides = [0, 0], loud = [0, 0], titles = new Set();
