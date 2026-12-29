@@ -314,18 +314,51 @@ assert.ok(finished.removed&&!finished.group.parent&&!G.ents.includes(finished),'
 o.refresh();
 assert.equal(G.ents.length,0);
 o.ambient(station.pos,G.ents);
-// Two real dispatches on successive days exercise both branches and a
-// checkpoint reopen between the shuttle stamp and the receiving desk.
+// Two real dispatches exercise both branches with an immediate actual
+// save callback, withdrawal, stale offered day, an active midnight crossing,
+// and a full slot reopen between the shuttle stamp and receiving desk.
 const actualNow=Date.now;
-const baseDay=dayKey();
+const baseDay=dayKey(),countSave=G.api.save;
+const capturePassage=()=>stow({...save,flags:G.flags,credits:G.credits,cargo:G.cargo,
+ rpgx:{journal:journalSave(),rpg:rpgSave()}});
+G.api.save=()=>{countSave();assert.ok(createSaves({ls:storage,ships:VEH}).write(1,capturePassage()));};
+const savedPassage=()=>{
+ const got=createSaves({ls:storage,ships:VEH}).read(1);
+ assert.deepEqual(got.flags.habesPassage,G.flags.habesPassage);
+ assert.equal(got.credits,G.credits);
+ assert.equal(got.rpgx.rpg.xp,rpgSave().xp);
+ assert.deepEqual(got.rpgx.journal,journalSave());
+ assert.deepEqual(got.flags.rel,G.flags.rel);
+ return got;
+};
+const resumePassage=()=>{
+ const got=savedPassage();
+ G.flags=got.flags;G.credits=got.credits;G.cargo=got.cargo||{};
+ rpgLoad(got.rpgx.rpg);journalLoad(got.rpgx.journal);
+ return got;
+};
 try{
   for(let n=0;n<2;n++){
-    Date.now=()=> (baseDay+n)*86400000+60000;
+    const startDay=baseDay+n*3;Date.now=()=> (startDay-1)*86400000+60000;
     G.mode='foot';
     const board=handles.find(h=>h.label==='Ask about Open Passage Dispatch');
+    if(!n){
+      // Offer belongs to yesterday. A click after midnight must not take
+      // a different route behind the player's still-presented choice.
+      arrivalWalk(station,board);const stale=opts.find(q=>q.t.startsWith('Accept:')).f,prior=saves;
+      const before=JSON.stringify(capturePassage());
+      Date.now=()=>startDay*86400000+60000;stale();
+      assert.equal(saves,prior);assert.equal(JSON.stringify(capturePassage()),before);
+      arrivalWalk(station,board);opts.find(q=>q.t.startsWith('Accept:')).f();savedPassage();
+      arrivalWalk(station,board);const withdraw=opts.find(q=>q.t==='Withdraw dispatch').f;
+      const money=G.credits,xp=rpgSave().xp,withdrawSaves=saves;
+      withdraw();withdraw();assert.equal(saves,withdrawSaves+1);
+      assert.equal(G.flags.habesPassage.stage,0);assert.equal(G.credits,money);assert.equal(rpgSave().xp,xp);
+      assert.equal(o.operations.marker(),null);resumePassage();assert.equal(G.flags.habesPassage.stage,0);
+    }else Date.now=()=>startDay*86400000+60000;
     arrivalWalk(station,board);
-    const accept=opts.find(q=>q.t.startsWith('Accept:')).f;
-    accept();accept();
+    const accept=opts.find(q=>q.t.startsWith('Accept:')).f,acceptSaves=saves;
+    accept();accept();assert.equal(saves,acceptSaves+1);savedPassage();
     const active=G.flags.habesPassage;
     const route=active.day%2,receiver=[drift,yacht][route];
     assert.equal(active.stage,1);
@@ -339,27 +372,32 @@ try{
     o.update(1/60);
     const hail=handles.find(h=>h.label==='Hail the garden shuttle for transfer');
     assert.equal(hail.zone,HORBIT);
-    hail.f();assert.equal(G.flags.habesPassage.stage,1);
+    const hailSaves=saves;hail.f();assert.equal(G.flags.habesPassage.stage,1);assert.equal(saves,hailSaves);
     G.veh.vel.set(0,0,0);hail.f();hail.f();
-    assert.equal(G.flags.habesPassage.stage,2);
+    assert.equal(G.flags.habesPassage.stage,2);assert.equal(saves,hailSaves+1);savedPassage();
     o.ambient(hold.p,G.ents);
     assert.ok(!shuttle.habesTransfer&&!shuttle.dest.equals(hold.p),'shuttle resumes its lane after transfer');
-    assert.ok(createSaves({ls:storage,ships:VEH}).write(1,stow({...save,flags:G.flags,credits:G.credits,
-      rpgx:{journal:journalSave(),rpg:rpgSave()}})));
-    G.flags=createSaves({ls:storage,ships:VEH}).read(1).flags;
+    resumePassage();
     assert.equal(G.flags.habesPassage.stage,2);
+    if(!n)Date.now=()=> (startDay+1)*86400000+60000;
+    assert.equal(G.flags.habesPassage.day,startDay,'an active route keeps its original offered day past midnight');
     G.mode='foot';
     const desks=handles.filter(h=>h.label==='Civilian dispatch receiving desk');
+    const receivingSaves=saves;
     arrivalWalk([yacht,drift][route],desks[1-route]);
-    assert.equal(G.flags.habesPassage.stage,2,'wrong station cannot countersign');
+    assert.equal(G.flags.habesPassage.stage,2,'wrong station cannot countersign');assert.equal(saves,receivingSaves);
     arrivalWalk(receiver,desks[route]);
-    assert.equal(G.flags.habesPassage.stage,3);
+    assert.equal(G.flags.habesPassage.stage,3);assert.equal(saves,receivingSaves+1);resumePassage();
     arrivalWalk(station,board);
     const settle=opts.find(q=>q.t==='File the signed receipt').f;
-    const reward=G.credits;
+    const reward=G.credits,xp=rpgSave().xp,settleSaves=saves;
     settle();settle();accept();
-    assert.equal(G.credits,reward+[210,180][route]);
+    assert.equal(saves,settleSaves+1);assert.equal(G.credits,reward+[210,180][route]);assert.equal(rpgSave().xp,xp+45);
     assert.equal(G.flags.habesPassage.delivered,n+1);
+    assert.equal(G.flags.habesPassage.day,dayKey(),'settlement consumes the actual current day');
+    assert.ok(unlocked('habes-bonded-passage'));
+    const settled=resumePassage();assert.equal(settled.flags.habesPassage.delivered,n+1);
+    settle();assert.equal(saves,settleSaves+1);
     assert.equal(o.operations.marker(),null);
     arrivalWalk(station,board);
     assert.ok(!opts.some(q=>q.t.startsWith('Accept:')),'one payout per UTC day');
@@ -367,11 +405,7 @@ try{
   assert.equal(value('habes-ellin'),12);
   assert.ok(unlocked('habes-bonded-passage'));
   const settledCredits=G.credits;
-  assert.ok(createSaves({ls:storage,ships:VEH}).write(1,stow({...save,flags:G.flags,credits:G.credits,
-    rpgx:{journal:journalSave(),rpg:rpgSave()}})));
-  const settled=createSaves({ls:storage,ships:VEH}).read(1);
-  G.flags=settled.flags;G.credits=settled.credits;
-  journalLoad(settled.rpgx.journal);
+  resumePassage();
   assert.equal(G.flags.habesPassage.delivered,2);
   assert.equal(G.credits,settledCredits);
   assert.equal(value('habes-ellin'),12);
@@ -380,7 +414,8 @@ try{
   arrivalWalk(station,handles.find(h=>h.label==='Ask about Open Passage Dispatch'));
   assert.ok(!opts.some(q=>q.t.startsWith('Accept:')));
   assert.equal(o.operations.marker(),null);
-}finally{Date.now=actualNow;}
+  console.log('Habes Passage: immediate Format 2 callback saves, both actual routes, stale day, withdrawal, midnight continuation and current-day settlement, saved XP/credits/contact/Codex, duplicate refusal.');
+}finally{Date.now=actualNow;G.api.save=countSave;}
 let disposedInstances=0;
 const fleetMeshes=zoneRoot(HORBIT).children.find(group=>group.children.length===6&&group.children.every(mesh=>mesh.isInstancedMesh))?.children;
 assert.ok(fleetMeshes,'all three fleet classes mounted lit and glow instances');
