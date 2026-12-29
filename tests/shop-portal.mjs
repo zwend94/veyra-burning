@@ -57,7 +57,7 @@ const sites=pl.nativePortals;check('48 existing decorated shutters inventoried w
 const site=sites.find(s=>s.lot===0&&s.face===0);check('the exact existing public Grease & Gasket sign is present',site?.label==='GREASE & GASKET');
 const asV=q=>V3(q.x,q.y,q.z),outside=asV(site.outer),front=asV(site.front);
 check('native exterior collision and floor from outer approach to shutter',W.lineClear(outside.clone().add(V3(0,1,0)),front.clone().add(V3(0,1,0)))&&[outside,front].every(q=>!W.solid(q.x,q.y+.9,q.z,.36,.85).length&&Math.abs(W.groundAt(q.x,q.y+.1,q.z)-q.y)<.55));
-let opened=null,dialogue=null;const h=initPortalPrototype(id=>opened=id,d=>dialogue=d);const entranceCount=G.handles.length;check('33 retail plus seven lodging exterior portals and no permanent interior',h&&entranceCount===40&&!I.commerceInteriorView()&&M.merchant(PORTAL_SHOP)?.spot?.length===3);
+let opened=null,dialogue=null;const h=initPortalPrototype(id=>opened=id,d=>dialogue=d);const entranceCount=G.handles.length;check('33 retail plus seven lodging plus five dispatch exterior portals and no permanent interior',h&&entranceCount===45&&!I.commerceInteriorView()&&M.merchant(PORTAL_SHOP)?.spot?.length===3);
 const persistentRoots=W.roots.city.children.length, persistentRooms=I.roomList().length;
 function locate(p){P.placePlayer(p.x,p.y,p.z,0);cam.position.copy(P.P.pos);}
 function walk(to){
@@ -95,7 +95,7 @@ let visited=0,missing=0;
 for(const site of sites){
   const id=portalShopId(site),m=M.merchant(id),front=asV(site.front),outer=asV(site.outer);
   if(SERVICE_SHUTTERS.includes(site.label)){missing++;check('unimplemented service remains correctly unadvertised '+site.label+' '+id,!m&&!G.handles.some(q=>q.pos?.distanceTo(front)<.01));continue;}
-  if(id===PORTAL_SHOP||site.label==='NIGHT BUNKS')continue;
+  if(id===PORTAL_SHOP||site.label==='NIGHT BUNKS'||site.label==='PELL FREIGHT')continue;
   const h=G.handles.find(q=>q.pos?.distanceTo(front)<.01);
   locate(outer);check('actual exterior collision route to '+m?.name,!!h&&walk(front));
   const use=P.interaction();check('ordinary player chooses named entrance '+id,use?.t===h?.label);
@@ -111,8 +111,8 @@ for(const site of sites){
   check('actual exit movement and fade releases transient room '+id,walk(exit.pos)&&await P.interaction()?.f()===true&&!I.commerceInteriorView()&&I.roomList().length===persistentRooms&&G.handles.length===entranceCount&&W.roots.city.children.length===persistentRoots);
   visited++;
 }
-check('all 32 additional eligible retail shutters visited, 8 remaining specialty-service gaps explicitly excluded',visited===32&&missing===8);
-const ids=sites.filter(s=>!SERVICE_SHUTTERS.includes(s.label)&&s.label!=='NIGHT BUNKS').map(portalShopId);
+check('all 32 additional eligible retail shutters visited, 3 remaining specialty-service gaps explicitly excluded',visited===32&&missing===3);
+const ids=sites.filter(s=>!SERVICE_SHUTTERS.includes(s.label)&&s.label!=='NIGHT BUNKS'&&s.label!=='PELL FREIGHT').map(portalShopId);
 check('repeat storefront initialization creates no duplicate handles',initPortalPrototype(()=>{},()=>{})===h&&G.handles.length===entranceCount);
 check('every eligible outlet has its own stable unique merchant and keeper',new Set(ids).size===33&&new Set(ids.map(id=>M.merchant(id)?.keeper)).size===33);
 const records=JSON.stringify(Object.fromEntries(ids.map(id=>[id,G.flags.merch?.[id]])));
@@ -157,4 +157,64 @@ for(const site of sites.filter(s=>s.label==='NIGHT BUNKS')){
   lodgings++;
 }
 check('all seven true Night Bunks locations work and paid exactly once per confirmed rest',lodgings===7&&saveCalls===7&&paid===7*NIGHT_BUNK_PRICE);
+
+// Actual native entry/reception/exit for all five freight offices. The
+// mission-engine fixture supplies the existing district-arrival signal
+// after leaving the physical office; no synthetic inventory or payout.
+const {missions}=await import('../js/missions.js'),F=await import('../js/factions.js');
+let arrived=null,dispatches=0;G.story=99;G.rep=0;
+const centres=new Map(DISTRICTS.map(q=>[q.id,{...q,pos:V3((q.cx+.5)*320,q.y,(q.cz+.5)*320),zone:'city'}]));
+G.api=new Proxy({playerPos:()=>P.P.pos.clone(),onFoot:()=>true,dockedAt:()=>arrived,place:id=>centres.get(id),capital:()=>null,radio:noop,save(){disk.write(1,{...saveSnapshot(),job:missions.jobState()});}},{get:(t,k)=>k in t?t[k]:()=>null});
+ui.choose=o=>{dialogue=o;};ui.isOpen=()=>false;
+missions.start(0);const idAt=marker=>[...centres].find(([id,q])=>q.pos.distanceTo(marker?.pos||V3())<.01)?.[0];
+for(const site of sites.filter(s=>s.label==='PELL FREIGHT')){
+  const id=portalShopId(site),front=asV(site.front),outer=asV(site.outer),entrance=G.handles.find(q=>q.pos?.distanceTo(front)<.01);
+  check('dispatcher native doorway, no false merchant '+id,!!entrance&&!M.merchant(id));
+  locate(outer);check('actual walk to dispatch shutter '+id,walk(front)&&P.interaction()?.t===entrance.label);
+  check('ordinary fade enters furnished dispatch office '+id,await P.interaction()?.f()===true);
+  cam.position.copy(P.P.pos);I.updateInteriors(0);
+  let rm=I.commerceInteriorView(),desk=rm.transientHandles.find(q=>q.label.startsWith('Talk to ')),exit=rm.transientHandles.find(q=>/Out to/.test(q.label));
+  check('exact one office, receptionist and two native handles '+id,rm.kind==='dispatch'&&rm.def.vendor===null&&rm.rigs.length===1&&G.handles.length===entranceCount+2&&G.last==='halden');
+  check('physical dispatch desk collider and four crate colliders '+id,[[0,-3.4],[-5,-3],[5,-3],[-5,1.4],[5,1.4]].every(([x,z])=>W.solid(rm.x+x,rm.y+.3,rm.z+z,.25,.25).length));
+  check('ordinary walk to named dispatcher '+id,walk(desk.pos)&&P.interaction()?.t===desk.label);
+  const before=G.credits,cargo0=JSON.stringify(G.cargo);P.interaction()?.f();
+  check('actual dispatcher offers existing district courier quote '+id,dialogue?.opts?.some(o=>o.t==='Take the job')&&/Carry .* from .* to .* It pays \d+\./.test(dialogue.text));
+  if(!dispatches){
+    const stale=dialogue.opts.find(o=>o.t==='Take the job').f;
+    check('leave without accepting via actual native door',walk(exit.pos)&&await P.interaction()?.f()===true&&!I.commerceInteriorView());
+    stale();check('stale quote after leaving cannot create job or payment',!missions.jobTitle()&&G.credits===before);
+    check('reopen native dispatcher after declining quote',await entrance.f()===true);
+    cam.position.copy(P.P.pos);I.updateInteriors(0);
+    rm=I.commerceInteriorView();desk=rm.transientHandles.find(q=>q.label.startsWith('Talk to '));exit=rm.transientHandles.find(q=>/Out to/.test(q.label));
+    check('ordinary walk to reopened counter',walk(desk.pos));P.interaction()?.f();
+  }
+  const quote=+dialogue.text.match(/It pays (\d+)\./)?.[1],take=dialogue.opts.find(o=>o.t==='Take the job').f;
+  take();const accepted=missions.jobState(),initial=missions.jobObjective()?.text;
+  check('actual quoted job accepted once, no advance payment or cargo invention '+id,missions.jobTitle()==='Courier run'&&accepted.kind==='courier'&&accepted.reward===quote&&G.credits===before&&JSON.stringify(G.cargo)===cargo0);
+  check('ordinary on-accept format-2 slot contains exact quote and seed '+id,JSON.stringify(disk.read(1).job)===JSON.stringify(accepted));
+  take();P.interaction()?.f();check('busy dispatcher cannot replace active contract '+id,JSON.stringify(missions.jobState())===JSON.stringify(accepted)&&dialogue.text.includes('on the clock')&&!dialogue.opts.some(o=>o.t==='Take the job'));
+  check('leave office normally with accepted courier assignment '+id,walk(exit.pos)&&await P.interaction()?.f()===true&&!I.commerceInteriorView()&&G.handles.length===entranceCount&&I.roomList().length===persistentRooms);
+  const pickup=idAt(missions.markers().find(m=>m.kind==='job'));check('real job names authored pickup district '+id,!!pickup);
+  // The real job engine receives the same authored dockedAt event the
+  // game normally supplies on district arrival. This is not a flight test.
+  arrived=pickup;missions.update(.1);const delivery=idAt(missions.markers().find(m=>m.kind==='job'));
+  check('real first district arrival advances to different delivery district '+id,!!delivery&&pickup!==delivery&&missions.jobObjective()?.text.startsWith('Deliver')&&JSON.stringify(G.cargo)===cargo0);
+  if(!dispatches){
+    G.api.save();const saved=disk.read(1);check('existing courier delivery interruption intentionally rewinds to pickup',saved.job.i===0&&saved.job.reward===quote);
+    arrived=null;missions.start(0,saved);
+    check('ordinary resume recreates same quoted courier seed/reward and pickup stage',JSON.stringify(missions.jobState())===JSON.stringify(accepted)&&missions.jobObjective()?.text===initial&&idAt(missions.markers().find(m=>m.kind==='job'))===pickup);
+    arrived=pickup;missions.update(.1);check('pickup after reload returns to identical delivery district',idAt(missions.markers().find(m=>m.kind==='job'))===delivery);
+  }
+  const bonus=accepted.free?F.jobBonus(quote):0,tip=G.flags.tip?Math.round(quote*.05):0;
+  // Original courier jobs also grant bounded salvage scrap on completion.
+  // Check that existing reward contract, not an invented freight payload.
+  const hold=JSON.parse(cargo0),loot=R.JOBLOOT.courier.scrap*R.stat('lootMul',1),room=Math.max(0,R.cargoRoom());
+  arrived=delivery;missions.update(.1);const paidBalance=G.credits,paidCargo=JSON.stringify(G.cargo);
+  const scrap=(G.cargo.scrap||0)-(hold.scrap||0),otherKeys=new Set([...Object.keys(hold),...Object.keys(G.cargo)]);
+  otherKeys.delete('scrap');
+  check('existing mission engine pays exact quoted reward, governed bonus and native scrap only at completion '+id,!missions.jobTitle()&&paidBalance===before+quote+bonus+tip&&scrap>=Math.min(room,Math.floor(loot))&&scrap<=Math.min(room,Math.ceil(loot))&&[...otherKeys].every(k=>G.cargo[k]===hold[k]));
+  missions.update(.1);take();check('no duplicate reward or stale reacceptance after completion '+id,G.credits===paidBalance&&JSON.stringify(G.cargo)===paidCargo&&!missions.jobTitle()&&!disk.read(1).job);
+  arrived=null;dispatches++;
+}
+check('all five authentic dispatch offices operate, no temporary room retained',dispatches===5&&G.handles.length===entranceCount&&!I.commerceInteriorView());
 process.exitCode=fail?1:0;

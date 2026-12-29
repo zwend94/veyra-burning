@@ -735,8 +735,8 @@ function jobBoard() {
     { t: 'Bounty warrants and the pit', f: later(() => activities.board()) },
     leave], true);
 }
-const offerJob = (who, sub, line, j) => choose(who, sub, `${line} ${j.desc} It pays ${j.reward}.`, [
-  { t: 'Take the job', off: !!job, f: later(() => startJob(j)) }, { t: 'Not today', f: later() }]);
+const offerJob = (who, sub, line, j, valid = () => true) => choose(who, sub, `${line} ${j.desc} It pays ${j.reward}.`, [
+  { t: 'Take the job', off: !!job, f: later(() => { if (valid()) startJob(j); }) }, { t: 'Not today', f: later() }]);
 
 // ---------------------------------------------------------------- shops
 const TIERS = { laser: [800, 1900, 4200], shield: [700, 1700, 3800], engine: [900, 2100, 4500], missile: [600, 1500, 3400], blaster: [600, 1500, 3200], pack: [500, 1300, 2800] };
@@ -1180,6 +1180,19 @@ export const missions = {
   abandonJob() { if (!job) return; const q = job; if (cv.setAside(q.kind, jobState()?.i ?? 0)) { halt(q); job = null; audio.sfx('ui'); toast(`${q.title} set aside. It keeps its place, and Odessa keeps the file.`); G.api.save(); } else if (q.keep) { halt(q); job = null; q.drop(); audio.sfx('deny'); toast(`${q.title} dropped. Odessa will ask again.`, 'bad'); G.api.save(); } else endJob(false, `${q.title} dropped.`); },
   // Start one named time trial (js/trials.js)
   startTrial: id => startJob(makeJob('trial_' + id)),
+  // The native Pell Freight receptionist dispatches existing district courier
+  // jobs. One quote may be accepted once, only at its live physical counter;
+  // the ordinary start/checkpoint/reward authority stays exactly the same.
+  offerCourier(who, sub, near) {
+    if (typeof near !== 'function' || !near() || missions.hot()) return false;
+    if (job) { choose(who, sub, `You are on the clock: ${job.title}. Finish or drop it before we quote another courier run.`, [leave]); return false; }
+    const j=makeJob('courier');let accepted=false;
+    offerJob(who,sub,'We dispatch local courier work. Pick up at the named district and deliver at the destination.',j,()=>{
+      if(accepted||!near()||job||missions.hot())return false;
+      accepted=true;return true;
+    });
+    return true;
+  },
   // A step that must not be disturbed is running
   hot: () => [story, job, calling].some(q => q && cur(q).hot),
   fighting: () => [story, job, calling].some(q => q && cur(q).fight),   // the step under way is a fight that starts over when loaded

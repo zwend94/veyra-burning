@@ -79,5 +79,31 @@ require('./lib.cjs').run(async p=>{
   p.ok(await p.evaluate(q=>Math.hypot(VB.P.pos.x-q.x,VB.P.pos.z-q.z)<1&&!I.indoors()&&!VB.G.handles.some(h=>h.label==='Rest in a bunk'),bunk.front),'actual paid rest exit returns to the originating shutter and releases room');
   await p.evaluate(()=>VB.G.api.save());await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.click('text=Continue');await p.waitForTimeout(600);await pilot();await p.sim(.4);
   p.ok(await p.evaluate(cr=>VB.G.credits===cr-45&&VB.G.last==='halden'&&VB.G.lastZone==='city',beforeRest),'Continue preserves exact paid rest debit and normal Halden recovery');
+  // Third journey: the physical dispatch office offers the existing job.
+  // Only the initial outside position is fixture setup. Normal input
+  // accepts the quote, walks out and Continue restores its exact seed/pay.
+  const office=await p.evaluate(async()=>{
+    const q=VB.G.places.find(p=>p.id==='halden').nativePortals.find(p=>p.label==='PELL FREIGHT');
+    const {placePlayer}=await import('/js/player.js');placePlayer(q.outer.x,q.outer.y,q.outer.z,0);
+    return {front:q.front,cr:VB.G.credits,cargo:JSON.stringify(VB.G.cargo)};
+  });
+  await p.sim(.2);await walk(office.front);
+  p.ok((await p.evaluate(()=>B.prompt())).includes('Enter Pell Freight'),'actual native dispatch shutter reachable');
+  await use();await p.waitForFunction(()=>I.commerceInteriorView()?.kind==='dispatch'&&I.indoors()===I.commerceInteriorView(),null,{polling:50,timeout:5000});
+  await p.waitForTimeout(600);await p.sim(.3);
+  const dispatch=await p.evaluate(()=>{const r=I.commerceInteriorView(),desk=r.uses.find(u=>u.label.startsWith('Talk to ')),exit=r.spots.exit;return {label:desk.label,desk:{x:desk.pos.x,y:desk.pos.y,z:desk.pos.z},exit:{x:exit.x,y:exit.y,z:exit.z}};});
+  await p.shot(tag+'-pell-freight');await walk(dispatch.desk);
+  p.ok((await p.evaluate(()=>B.prompt())).includes(dispatch.label),'actual named dispatcher interaction reachable');
+  await use();await p.waitForTimeout(250);
+  for(let i=0;i<5&&!(await p.locator('.talk .opts button:has-text("Take the job")').isVisible());i++){if(await p.locator('.talk button.next').isVisible())await press('.talk button.next');else await p.waitForTimeout(250);}
+  const quoted=+(await p.locator('.talk .say').innerText()).match(/It pays (\d+)\./)?.[1];
+  await press('.talk .opts button:has-text("Take the job")');
+  const job=await p.evaluate(()=>VB.missions.jobState());
+  p.ok(job?.kind==='courier'&&job.reward===quoted&&await p.evaluate(o=>VB.G.credits===o.cr&&JSON.stringify(VB.G.cargo)===o.cargo,office),'actual quoted courier accepted without invented advanced pay or cargo');
+  await walk(dispatch.exit);await use();await p.waitForFunction(()=>!I.commerceInteriorView(),null,{polling:50,timeout:5000});await p.waitForTimeout(550);
+  p.ok(await p.evaluate(q=>Math.hypot(VB.P.pos.x-q.x,VB.P.pos.z-q.z)<1&&!I.indoors(),office.front),'actual exit returns to dispatcher shutter');
+  await p.evaluate(()=>VB.G.api.save());await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.click('text=Continue');await p.waitForTimeout(600);await pilot();await p.sim(.4);
+  p.ok(await p.evaluate(j=>JSON.stringify(VB.missions.jobState())===JSON.stringify(j)&&VB.missions.jobObjective()?.text.startsWith('Collect'),job),'Continue restores existing courier quote and pickup stage');
+
 
 },touch?{w:400,h:860,touch:true,tap:true}:{}).catch(e=>{console.error(e);process.exitCode=1;});
