@@ -12,6 +12,7 @@ import {registerResidence,visitRegisteredResidence} from './safehouse.js';
 import {grant} from './commerce.js';
 import {addXp,addStanding} from './rpg.js';
 import {note,CODEX} from './journal.js';
+import {carryMenu} from './kh-shared-carry.js';
 const ZONE='kharuun',day=()=>Math.floor(Date.now()/86400000);
 const actDone=()=>G.flags.kharuun?.act5?.step===4;
 const record=()=>greenState(G.flags.kharuun?.green);
@@ -33,7 +34,7 @@ export function createGreenCampaign(){
  const decision=(i,k,action,arg,fn)=>{if(!near(i,k))return false;const f=greenAct(record(),action,arg,G.flags.kharuun?.act5?.step);if(!f)return false;G.flags.kharuun.green=f;fn?.(f);G.api.save();return true;};
  const offer=(i,k,action,arg,t,fn)=>({t,f:()=>decision(i,k,action,arg,fn)});
  const dialog=(name,text,opts=[])=>ui.choose({name,sub:'The Common Step',text,opts:[...opts,{t:'Leave'}]});
- const reply=(i,text,opts=[])=>dialog(names[i],text,opts);
+ const reply=(i,text,opts=[])=>{const c=i===1?carryMenu('court',()=>near(1,'contact')):{text:'',opts:[]};return dialog(names[i],text+c.text,[...opts,...c.opts]);};
  const rel=(i,n,key)=>nudge(people[i],n,key);
  const outcomes={metered:'The basin retained corrected public metering.',brokered:'The basin now renews a witnessed delivery term.',freed:'The basin adopted local access with a maintenance obligation.'};
  function representative(){
