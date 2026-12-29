@@ -196,3 +196,50 @@ console.log('ok convergence: leads new players only, locks nothing, and every de
   }
   console.log('ok convergence: both Ashwater aid choices survive immediate Format 2 restore, with stale callbacks and original rewards unchanged');
 }
+
+// New Hope aid: donate once, restore before the response, then settle either
+// rescue branch and restore before its answer. Use actual runtime callbacks.
+{
+  const { G,V3 } = await imp('core.js'), { createConvergence } = await imp('convergence.js');
+  const R = await imp('rpg.js'), { value } = await imp('relations.js'), { createSaves } = await imp('saves.js');
+  const list=T.MARGIN.choice[2], job={kind:'cv_margin',seed:7,i:6};
+  for(const [i,donate,stock] of [[0,true,2],[1,false,2],[1,false,0]]) {
+    const disk=new Map(),ls={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v)};
+    let slots=createSaves({ls,ships:{kestrel:1}}),writes=0,pending;
+    G.flags={convergence:{v:1,done:C.KINDS.slice(0,5),picks:{elyndra:'sealed'}}};
+    G.rpg=null; while(R.itemCount('medkit')) R.takeItem('medkit'); if(stock)R.addItem('medkit',stock); const before=R.itemCount('medkit'), align=R.rpgState().align;
+    G.story=1; G.zone='habes-orbit'; G.mode='fly'; G.player={alive:true,pos:V3()}; G.credits=250;
+    G.api={save:()=>{writes++; assert.ok(slots.write(1,stow({v:2,story:1,flags:G.flags,rpg:R.rpgSave(),credits:G.credits,job})));}};
+    const advance=()=> (pending.advance||pending.opts[0].f)();
+    const enter=()=>{
+      const H={step:(text,o)=>({text,...o,d:{},done:false}),kill:()=>({}),
+        converse:(pages,on)=>{pending={text:pages[0][1],advance:on};},choose:(who,sub,text,opts)=>{pending={sub,text,opts};},later:f=>()=>f?.(),uiOpen:()=>false,npcMark:()=>({pos:V3()}),off:(p,x,y,z)=>V3().copy(p).add(V3(x,y,z))};
+      const campaign=createConvergence(H), def=campaign.jobs.cv_margin(), stages=def.steps(), s=stages[6];
+      assert.equal(stages.length,7); assert.equal(def.reward,700); assert.equal(def.xp,180);
+      s.tick(s,{},2);
+      for(let n=0;pending.sub!=='Your answer stays with this campaign' && pending.text!==list[i][3][0][1] && n<20;n++) advance();
+      return s;
+    };
+    const restore=()=>{slots=createSaves({ls,ships:{kestrel:1}});const r=slots.read(1);assert.equal(r.job.i,6);G.flags=r.flags;G.rpg=r.rpg;};
+    let step=enter(), gift=pending.opts.find(o=>o.t===T.MARGIN.medkit)?.f;
+    assert.equal(!!gift,stock>0,'donation neither required nor offered with an empty pack');
+    if(donate) {
+      gift(); assert.equal(writes,1,'donation saved immediately before its response'); assert.equal(R.itemCount('medkit'),before-1);
+      assert.equal(R.rpgState().align,align+3); assert.equal(C.readConvergence(G.flags).reliefGift,true);
+      gift(); assert.equal(R.itemCount('medkit'),before-1,'same stale callback cannot consume twice');
+      restore(); step=enter(); assert.ok(!pending.opts.some(o=>o.t===T.MARGIN.medkit),'donation cannot reappear after reload');
+      gift(); assert.equal(R.itemCount('medkit'),before-1);
+    }
+    const stale=pending.opts[1-i].f; pending.opts[i].f(); assert.equal(pending.text,list[i][3][0][1]);
+    assert.equal(C.readConvergence(G.flags).picks.rescue,list[i][0]); assert.equal(value('cv-brume'),30);
+    const oldResponse=pending.advance||pending.opts[0].f;
+    restore(); const resumed=enter(); assert.equal(pending.text,list[i][3][0][1],'continue the committed response, never reopen the choice');
+    const shown=pending; stale(); gift?.(); oldResponse(); assert.equal(pending,shown); assert.ok(!step.done && !resumed.done);
+    for(let n=0;!resumed.done&&n<10;n++)advance(); assert.ok(resumed.done);
+    assert.equal(writes,donate?2:1); assert.equal(G.credits,250); assert.equal(value('cv-brume'),30);
+    assert.equal(R.itemCount('medkit'),before-(donate?1:0)); assert.equal(R.rpgState().align,align+(donate?3:0));
+    assert.deepEqual(C.readConvergence(G.flags).done,C.KINDS.slice(0,5),'no premature completion or reward');
+  }
+  assert.equal(C.readConvergence({convergence:{v:1,reliefGift:'true'}}).reliefGift,undefined,'bad or absent optional record is ignored');
+  console.log('ok convergence: New Hope donation and both rescue choices survive Format 2 reload and stale callbacks');
+}

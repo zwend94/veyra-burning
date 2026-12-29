@@ -22,6 +22,7 @@ export function cleanConvergence(raw) {
   for (const k of KINDS) if (listed.includes(k) && NEEDS[k].every(n => s.done.includes(n))) s.done.push(k);
   for (const [k, values] of Object.entries(PICKS)) { const v = plain(raw.picks) && Object.hasOwn(raw.picks, k) ? raw.picks[k] : null; if (values.includes(v)) s.picks[k] = v; }
   if (raw.first === true) s.first = true;
+  if (raw.reliefGift === true) s.reliefGift = true;
   // chapters set aside half way, each with the step to come back to
   if (plain(raw.aside)) for (const k of KINDS) if (!s.done.includes(k) && Object.hasOwn(raw.aside, k) && Number.isInteger(raw.aside[k]) && raw.aside[k] >= 0 && raw.aside[k] < 40) (s.aside ||= {})[k] = raw.aside[k];
   if (s.done.includes('cv_lane') && RESOLUTIONS.includes(raw.resolution)) s.resolution = raw.resolution;
@@ -42,6 +43,10 @@ const put = (flags, s) => { flags.convergence = s; return true; };
 export const hear = flags => { const s = readConvergence(flags); return !s.heard && put(flags, { ...s, heard: true }); };
 export const lead = flags => { const s = readConvergence(flags); return !s.first && !s.done.length && put(flags, { ...s, first: true }); };
 export const setAside = (flags, kind, i) => { const s = readConvergence(flags); return openKinds(flags, 1).includes(kind) && put(flags, { ...s, aside: { ...s.aside, [kind]: i } }); };
+export function recordReliefGift(flags) {
+  const s = readConvergence(flags);
+  return !s.reliefGift && !s.picks.rescue && put(flags, { ...s, reliefGift: true });
+}
 export function pick(flags, key, value) {
   const s = readConvergence(flags);
   if (!Object.hasOwn(PICKS, key) || !PICKS[key].includes(value)) return false;
