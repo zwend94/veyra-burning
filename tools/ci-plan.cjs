@@ -28,7 +28,7 @@ const groups = {
   ambient: /^(api\/npc-ambient\.js$|js\/npc-ambient(?:-schema)?\.js$|tests\/npc-ambient(?:-browser)?\.cjs$)/,
   ui: /^(css\/|js\/(ui|input|map|readability|destination-search|flight-hud|objective-tracker)|tests\/(mobile|touch|map|input|objective-tracker))/,
   travel: /^(js\/(space|orbit|universe|zenith|caps|capitals|celestial|veyra|kharuun|khdressing|elyndra|chandra|habes|fleet|vehicle)|tests\/(veyra-orbital|planet-|orbit|zenith|chandra|elyndra|habes|fleet|kharuun))/,
-  city: /^(js\/(city|district|metro|road|surface|transport|world|crowd|halden-sanctuary)|tests\/(metro|road|surface|urban|glassway|halden-sanctuary))/,
+  city: /^(js\/(city|district|metro|road|surface|transport|world|crowd|halden-sanctuary)|tests\/(metro|road|surface|urban|glassway|halden-sanctuary|ordinary-route-))/,
   civilian: /^(js\/(civilian-routines|planetary-crowd|crowd|tamsin|cards|interiorlife|shop|missions|work-boards)|tests\/(halden-crowd-crossing|local-work|local-crowd|local-counter|civilian-depth|tamsin-followup|card-opponent|interior-service))/,
   narrative: /^(js\/(mission|campaign|convergence|prologue|prelude-cue-gate|cinematic-timeline|audio(?:-|\.js)|ambient-stories|immersion-presentation|onboarding|saves|rpg|journal|dialogue|relation|open-muster|open-road)|tests\/(mission|campaign|convergence|prologue|audio-immersion|immersion-|onboarding|opening|saves|character|relations|open-muster|open-road))/,
   capital: /^(js\/(capital|capitals|hangar|saves)|tests\/capital-(fleet|corvettes|worlds|locker|rest|resolute))/,
@@ -51,7 +51,7 @@ const deterministic = {
   ui: ['node-input-aim','node-objective-tracker','node-flight-hud','node-notification-priority','node-galactic-noir','node-mapdata','node-onboarding','node-destination-search','node-readability'],
   territory: ['node-territory','node-commerce','node-saves','node-factions'],
   travel: ['node-veyra-orbital-expansion','node-fleet-detail','node-universe','node-five-worlds','node-orbital','node-orbit-facilities','node-orbital-expansion','node-celestial','node-zenith','node-vehicle-state','node-kharuun-','node-chandra','node-elyndra','node-habes','node-saves'],
-  city: ['node-halden-sanctuary','node-city-cache','node-road','node-bridge','node-surface-','node-metro','node-mapdata','node-liftmarks','node-deeplevels','node-interiors','node-rover'],
+  city: ['node-ordinary-route-diagnostic','node-halden-sanctuary','node-city-cache','node-road','node-bridge','node-surface-','node-metro','node-mapdata','node-liftmarks','node-deeplevels','node-interiors','node-rover'],
   civilian: ['node-local-work','node-civilian-depth','node-local-counter-context','node-interior-service-rounds','node-tamsin-followup','node-relations','node-cards','node-commerce','node-jobplay','node-factions'],
   narrative: ['node-convergence','node-open-road','node-open-muster','node-open-muster-native','node-campaign-persistence','node-veyra-campaign','node-mission-cues','node-mission-cinematic-integration','node-campaign-cinematics','node-audio-immersion','node-immersion-presentation','node-prologue','node-onboarding','node-relations','node-jobplay','node-jobflight','node-saves'],
   capital: ['node-fleet-detail','node-capital-fleet','node-capital-locker','node-capital-rest','node-capital-resolute','node-fleet','node-hangar','node-orbital','node-saves'],
@@ -144,6 +144,8 @@ const unique = x => [...new Set(x)];
 // checkpoint includes only its exact new jobs and an API snapshot inclusion;
 // any other removal, assertion, runner/import change or ambiguous patch stays broad.
 const registeredCheckpoint = "LIST.push(['node-residence-stash','residence-stash.mjs'],['residence-stash-desktop','residence-stash.cjs','desktop'],['residence-stash-phone','residence-stash.cjs','phone'],['orbital-discovery-depth-desktop','orbital-discovery-depth.cjs','desktop'],['orbital-discovery-depth-phone','orbital-discovery-depth.cjs','phone']);";
+// Exact additive registrations only; gameplay sources still select travel and asset gates.
+const planetaryStoryRegistration = "LIST.push(['habes-first-petition-desktop','habes-first-petition.cjs','desktop','300'],['habes-first-petition-phone','habes-first-petition.cjs','phone','300'],['elyndra-second-tally-desktop','elyndra-second-tally.cjs','desktop','300'],['elyndra-second-tally-phone','elyndra-second-tally.cjs','phone','300']);";
 const wildlifeRegistration = "LIST.push(['node-planetary-wildlife','planetary-wildlife.mjs'],['planetary-wildlife-desktop','planetary-wildlife-browser.cjs','desktop','300'],['planetary-wildlife-phone','planetary-wildlife-browser.cjs','phone','300']);";
 const wildlifeStudyRegistration = "LIST.push(['node-wildlife-studies','wildlife-studies.mjs'],['wildlife-studies-desktop','wildlife-studies-browser.cjs','desktop','300'],['wildlife-studies-phone','wildlife-studies-browser.cjs','phone','300']);";
 const qualityVariantRegistration = "LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);";
@@ -153,7 +155,7 @@ const ambientRegistrationPatch = Object.freeze(["+LIST.push(['node-npc-ambient',
 const softwareSplitPatch = Object.freeze(["+const softwareBrowserOnly=args.includes('--software-browser-only');", "+  if (softwareBrowserOnly && (name === 'syntax' || name.startsWith('node-'))) return false;", "-const errors = args.filter(a => a.startsWith('-') && !['--json', '--accept', '--tier=1', '--tier=2', '--tier=3', '--software-release'].includes(a))", "+const errors = args.filter(a => a.startsWith('-') && !['--json', '--accept', '--tier=1', '--tier=2', '--tier=3', '--software-release', '--software-browser-only'].includes(a))", "+if (softwareBrowserOnly && !softwareRelease) errors.push('--software-browser-only requires --software-release');"]);
 function registrationOnly(diff) {
   const changed=diff.split('\n').filter(l=>/^[+-]/.test(l)&&!/^\+\+\+ |^--- /.test(l));
-  return (changed.length===1 && (changed[0]==='+'+registeredCheckpoint||changed[0]==='+'+wildlifeRegistration||changed[0]==='+'+wildlifeStudyRegistration||changed[0]==='+'+wildlifeRhythmRegistration||changed[0]==='+'+qualityVariantRegistration))||
+  return (changed.length===1 && (changed[0]==='+'+registeredCheckpoint||changed[0]==='+'+planetaryStoryRegistration||changed[0]==='+'+wildlifeRegistration||changed[0]==='+'+wildlifeStudyRegistration||changed[0]==='+'+wildlifeRhythmRegistration||changed[0]==='+'+qualityVariantRegistration))||
     (changed.length===ambientRegistrationPatch.length&&changed.every((line,i)=>line===ambientRegistrationPatch[i]))||
     (changed.length===softwareSplitPatch.length&&changed.every((line,i)=>line===softwareSplitPatch[i]));
 }

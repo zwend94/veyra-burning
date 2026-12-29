@@ -83,6 +83,17 @@ assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n-'+added+'\n+'+added));
 assert.ok(!registrationOnly('+++ b/tests/suite.cjs\n+'+added+'\n+const ignored = true;'));
 assert.equal(plan(['tests/suite.cjs','tools/ci-plan.cjs'],false,{registryOnly:true}).mode,'policy');
 assert.equal(plan(['tests/suite.cjs','tools/ci-plan.cjs']).risk,'broad');
+const storyRegistration = "LIST.push(['habes-first-petition-desktop','habes-first-petition.cjs','desktop','300'],['habes-first-petition-phone','habes-first-petition.cjs','phone','300'],['elyndra-second-tally-desktop','elyndra-second-tally.cjs','desktop','300'],['elyndra-second-tally-phone','elyndra-second-tally.cjs','phone','300']);";
+const storyDiff='+++ b/tests/suite.cjs\n+'+storyRegistration;
+assert.ok(registrationOnly(storyDiff));
+for(const diff of [storyDiff+'\n-// removed',storyDiff.replace('300','30'),storyDiff+'\n+assert(false);']) assert.ok(!registrationOnly(diff));
+const storyFiles=['tests/suite.cjs','tools/ci-plan.cjs','js/elyndra-archipelago-activity.js','js/elyndra-data.js','js/elyndra-second-tally.js','js/habes-court.js','js/habes-petition.js','tests/elyndra-second-tally.cjs','tests/habes-first-petition.cjs','tests/elyndra.mjs','tests/habes-court.mjs'];
+const storyPlan=plan(storyFiles,false,{registryOnly:registrationOnly(storyDiff)});
+assert.equal(storyPlan.risk,'targeted');
+for(const job of ['elyndra-second-tally-','habes-first-petition-','elyndra-desktop','elyndra-phone','habes-browser','planet-travel','budget-desktop','budget-phone','fleet-detail-desktop','fleet-detail-phone']) assert.ok(storyPlan.browser.includes(job),job);
+assert.ok(storyPlan.deterministic.includes('node-saves'));
+assert.equal(plan([...storyFiles,'js/main.js'],false,{registryOnly:true}).risk,'broad');
+
 assert.ok(plan(['js/safehouse.js']).deterministic.includes('node-residence-stash'));
 assert.ok(plan(['js/safehouse.js']).browser.includes('residence-stash-'));
 assert.ok(plan(['js/orbital-activities.js']).deterministic.includes('node-orbital-expansion'));
