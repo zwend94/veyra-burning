@@ -55,7 +55,47 @@ for(const road of FRONTIER_ROADS)for(const route of [road,[...road].reverse()]){
  driveGround(v,.05,{steer,throttle:d<15||Math.abs(steer)>.25?.35:.85});assert.ok(Math.abs(v.pos.y-v.D.rest-height(v.pos.x,v.pos.z))<.6);frames++;}
  assert.equal(i,route.length,'actual controller traverses '+route[0]+' to '+route.at(-1));console.log('ok road',route[0],route.at(-1),frames);removeVehicle(v);
 }
-const dest=FRONTIER.find(r=>r.id==='irongrave');const walker={p:V3(dest.x-24,0,dest.z+24),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<320;i++){walker.v.set(0,-.4,4);W.moveBody(walker,1/60);}assert.ok(walker.p.z>dest.z+44,'walk into public reclamation hall');assert.ok(surfaceFor('kharuun').chart().places.some(p=>p.id==='irongrave-reclamation'));const salvage=FRONTIER.find(r=>r.id==='glass'),sx=salvage.x+42,sz=salvage.z;const visitor={p:V3(sx,height(sx,sz+23),sz+23),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<320;i++){visitor.v.set(0,-.4,4);W.moveBody(visitor,1/60);}assert.ok(visitor.p.z>sz+43,'walk into Glass Expanse sorting shelter');assert.ok(surfaceFor('kharuun').chart().places.some(p=>p.id==='glass-sorting-shelter'));const canyon=FRONTIER.find(r=>r.id==='redscar'),cx=canyon.x+39,cz=canyon.z;const traveler={p:V3(cx,height(cx,cz-17),cz-17),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<260;i++){traveler.v.set(0,-.4,-4);W.moveBody(traveler,1/60);}assert.ok(traveler.p.z<cz-33,'walk into Redscar watch shelter');assert.ok(surfaceFor('kharuun').chart().places.some(p=>p.id==='redscar-wash-shelter'));rmBoxes();rmFloor();
+const dest=FRONTIER.find(r=>r.id==='irongrave');const walker={p:V3(dest.x-24,0,dest.z+24),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<320;i++){walker.v.set(0,-.4,4);W.moveBody(walker,1/60);}assert.ok(walker.p.z>dest.z+44,'walk into public reclamation hall');assert.ok(surfaceFor('kharuun').chart().places.some(p=>p.id==='irongrave-reclamation'));const salvage=FRONTIER.find(r=>r.id==='glass'),sx=salvage.x+42,sz=salvage.z;const visitor={p:V3(sx,height(sx,sz+23),sz+23),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<320;i++){visitor.v.set(0,-.4,4);W.moveBody(visitor,1/60);}assert.ok(visitor.p.z>sz+43,'walk into Glass Expanse sorting shelter');assert.ok(surfaceFor('kharuun').chart().places.some(p=>p.id==='glass-sorting-shelter'));const canyon=FRONTIER.find(r=>r.id==='redscar'),cx=canyon.x+39,cz=canyon.z;const traveler={p:V3(cx,height(cx,cz-17),cz-17),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<260;i++){traveler.v.set(0,-.4,-4);W.moveBody(traveler,1/60);}assert.ok(traveler.p.z<cz-33,'walk into Redscar watch shelter');assert.ok(surfaceFor('kharuun').chart().places.some(p=>p.id==='redscar-wash-shelter'));
+// The *actual* three named frontier fixtures now fit their public activity,
+// not generic scenery tens of metres away. Use native source leases, the
+// existing floor/body solver, and the original interaction handlers.
+{
+ const {readFile}=await import('node:fs/promises'),{THREE}=await import('../js/core.js'),{placeAssets,placedBoxes}=await import('../js/asset-places.js'),{FRONTIER_PLACES}=await import('../js/khdressing.js'),{createAssetLibrary,acquireRegional}=await import('../js/asset-library.js'),{KHARUUN_VARIANTS}=await import('../js/regional-asset-variants.js');
+ const lib=createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async u=>{const f=await readFile(new URL(u.pathname.slice(1),new URL('../',import.meta.url)));return{ok:true,json:async()=>JSON.parse(f.toString()),arrayBuffer:async()=>f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength)};}});
+ const manifest=await lib.listing(),regional=acquireRegional(KHARUUN_VARIANTS,lib.get,{listing:lib.listing}),parent=new THREE.Group();
+ const cases=[
+ ['glass-expanse-salvage',[498,-390],[482,-373],1,[487,-366],[[487,-387],[487,-378],[487,-374],[486,-373],[487,-373],[487,-366]],'Inspect the salvage sorting register',/household crates/,120,4876],
+ ['redscar-wash-gauge',[1165,-142],[1163,-212],3,[1159,-210],[[1159,-192],[1159,-204],[1159,-209],[1161,-210],[1159,-210]],'Read the canyon wash notice',/cannot promise conditions tomorrow/,144,5276],
+ ['irongrave-verifier-desk',[590,405],[557,386],3,[552,386],[[518,388],[540,388],[552,388],[554,386],[552,386]],'Talk to Yard verifier Cato Merr',/receipts disagree with the invoice/,120,4908],
+ ];
+ const rows=FRONTIER_PLACES.filter(q=>cases.some(c=>c[0]===q.id));assert.equal(rows.length,3);
+ G.flags={kharuun:{step:5,choice:'cut',act2:{step:6,choice:'deal'},act3:{step:6,choice:'local',evidence:7},act4:{step:2,receipts:7}}};G.credits=1000;R.rpgLoad(undefined);mount();
+ const native=placeAssets({parent,zone:'kharuun',rows,ground:height,manifest:lib.listing,acquire:async id=>{const l=await regional(id);assert.equal(l.sourceId,id);assert.equal(l.variant.id,KHARUUN_VARIANTS[id]);l.scene.userData.testVariant=l.variant.id;return l;}});
+ function walk(b,x,z){for(let i=0;i<1800;i++){const dx=x-b.p.x,dz=z-b.p.z,d=Math.hypot(dx,dz);if(d<.25)return;b.v.set(dx/d*4,-.25,dz/d*4);W.moveBody(b,Math.min(1/30,d/4));}assert.fail('frontier service blocked '+x+','+z+' from '+b.p.x+','+b.p.z);}
+ for(const [id,old,at,turn,anchor,route,label,line,tris,bytes] of cases){
+  const row=rows.find(q=>q.id===id),profile=manifest.find(a=>a.id===id);
+  assert.deepEqual(row.at,at);assert.equal(row.turn,turn);assert.equal(row.range,45);assert.deepEqual(row.boxes,[[...profile.boundsM[0],...profile.boundsM[1]]]);
+  assert.ok(Math.hypot(at[0]-anchor[0],at[1]-anchor[1])<Math.hypot(old[0]-anchor[0],old[1]-anchor[1]));
+  const [box]=placedBoxes(row.boxes,[...at.slice(0,1),height(...at),at[1]],turn);
+  assert.ok(!boxes.some(b=>b.x0<box.x1&&b.x1>box.x0&&b.z0<box.z1&&b.z1>box.z0&&b.y0<box.y1&&b.y1>box.y0+.35),'native exact fit');
+  const oldCollision=W.solid(old[0],height(...old)+.5,old[1],.2,.5).length;
+  native.update(.1,V3(anchor[0],1.7,anchor[1]));assert.equal(await native.ready,1);
+  const [obj]=native.group.children;assert.equal(obj.userData.placementId,id);assert.equal(obj.userData.assetVariantId,id);assert.equal(obj.userData.testVariant,KHARUUN_VARIANTS[id]);assert.deepEqual(obj.position.toArray(),[at[0],0,at[1]]);
+  assert.equal(W.solid(old[0],height(...old)+.5,old[1],.2,.5).length,oldCollision,'old decorative site gains no invisible obstruction');assert.ok(W.solid(at[0],.5,at[1],.2,.5).length);
+  let rendered=0,draws=0;const source=await lib.get(id),meshes=[],owned=new Set(),geos=new Set();
+  obj.traverse(m=>{if(m.isMesh){draws++;rendered+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3;meshes.push(m);geos.add(m.geometry);}});
+  source.scene.traverse(m=>{if(m.isMesh){const actual=meshes.find(q=>q.geometry===m.geometry&&q.material.name===m.material.name);assert.ok(actual);if(actual.material!==m.material)owned.add(actual.material);}});
+  assert.ok(owned.size);source.release();assert.equal(draws,3);assert.equal(rendered,tris);assert.equal(lib.usage().bytes,bytes);
+  const start=route[0],body={p:V3(start[0],height(...start),start[1]),v:V3(),w:.32,h:1.75,ground:true};for(const q of route.slice(1))walk(body,...q);
+  me.copy(body.p);const h=[...handles].find(o=>o.label===label);assert.ok(h&&me.distanceTo(h.pos)<.4);h.f();assert.match(dialog.text,line);
+  if(id==='irongrave-verifier-desk'){choose('Two undelivered containers were billed twice');assert.equal(G.flags.kharuun.act4.step,3);h.f();choose('Publish an audited, redacted account');assert.equal(G.flags.kharuun.act4.step,4);const disk=upgrade(JSON.parse(JSON.stringify({v:2,story:0,flags:G.flags,credits:G.credits,owned:['kestrel']})),{kestrel:1});assert.equal(disk.flags.kharuun.act4.choice,'audit');assert.equal(disk.flags.kharuun.act4.step,4);}
+  let gd=0,md=0;for(const g of geos)g.addEventListener('dispose',()=>gd++);for(const m of owned)m.addEventListener('dispose',()=>md++);
+  native.update(.1,V3(2500,500,2500));assert.equal(native.mounted,0);assert.equal(obj.parent,null);assert.equal(lib.usage().bytes,0);assert.equal(gd,geos.size);assert.equal(md,owned.size);assert.equal(W.solid(at[0],.5,at[1],.2,.5).length,0,'new fixture collider evicted');
+ }
+ native.dispose();assert.equal(parent.children.length,0);unload();
+ console.log('Three native frontier service fittings relocated beside real callbacks; ordinary walks, original inquiry save and complete lease/collider eviction PASS');
+}
+rmBoxes();rmFloor();
 
 // Exercise actual surface registration lifecycle rather than merely graph descriptors.
 G.flags={kharuun:{step:0}};G.zone='kharuun';G.mode='foot';G.places=surfaceFor('kharuun').regions();handles=new Set();surfaceFor('kharuun').load();const town=G.places.find(q=>q.id==='irongrave');const glass=G.places.find(q=>q.id==='glass'),red=G.places.find(q=>q.id==='redscar');assert.ok(red.people.length>0&&red.people.length<=12);assert.ok(glass.people.length>0&&glass.people.length<=12);assert.ok(town.people.length>0&&town.people.length<=12&&town.links.some(q=>q.length),'live shared frontier civilian graph');surfaceFor('kharuun').unload();assert.equal(town.people.length,0);assert.equal(glass.people.length,0);assert.equal(red.people.length,0);assert.equal(handles.size,0);assert.equal(roots.kharuun.children.length,0);
