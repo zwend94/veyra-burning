@@ -1,7 +1,9 @@
 // Original stillblade forms are fictional flat, resonant ribbons, not rods.
 // Shared game profiles: the default intentionally preserves the legacy blade.
+// Animation family: a variant reuses an existing hilt and pose set.
+const POSE = { listener: 'counterpoise', wardline: 'bolster', tally: 'cant', convergence: 'cant', vigil: 'duet' };
 const form = (id, name, item, desc, rarity, value, level, shape, p) => Object.freeze({
-  id, name, item, desc, rarity, value, level, shape: Object.freeze(shape),
+  id, pose: POSE[id] || id, name, item, desc, rarity, value, level, shape: Object.freeze(shape),
   profile: Object.freeze({ lightTime: 1, lightDmg: 1, heavyTime: 1, heavyDmg: 1, reach: 1, arc: 1,
     charge: 1, lunge: 1, deflect: 1, guardArc: .5, riposte: 1, chain: 3, cap: Infinity, rear: 0, ...p }),
 });
@@ -18,6 +20,18 @@ export const BLADE_FORMS = Object.freeze([
     { type: 'cant', len: 1.18, width: .69, curve: .065 }, { lightTime: .92, lightDmg: .91, heavyTime: .96, heavyDmg: .94, reach: 1.13, arc: .56, charge: .98, lunge: 1.1, deflect: 1.15, guardArc: .62, riposte: 1.35, cap: 1 }),
   form('ballast', 'Ballast Slab', 'Frame, Ballast Slab', 'A broad, weighty luminous sheet. Stronger heavy sweep, distinctly slower recovery and tight guard timing.', 3, 1600, 10,
     { type: 'slab', len: 1.28, width: 1.65, curve: -.025 }, { lightTime: 1.35, lightDmg: 1.18, heavyTime: 1.27, heavyDmg: 1.32, reach: 1.18, arc: 1.18, charge: 1.38, lunge: .67, deflect: .73, guardArc: .55, chain: 2 }),
+  form('ember', 'Hearth Ember', 'Frame, Hearth Ember', 'A dockhand\u2019s short ribbon, wrapped in warm cord. Slightly quicker and steadier than the common frame, with a little less reach.', 0, 160, 1,
+    { type: 'standard', len: .98, width: 1.06, skin: { m: 0xa8835c, wrap: 0x5a3a28 } }, { lightTime: .94, lightDmg: .97, heavyTime: .97, reach: .96, deflect: 1.06 }),
+  form('tally', 'Tallyman\u2019s Edge', 'Frame, Tallyman\u2019s Edge', 'A clerk\u2019s canted ribbon with a ledger-brass grip. Precise answers to a timed guard, a narrower sweep.', 1, 520, 5,
+    { type: 'cant', len: 1.05, width: .8, curve: .04, skin: { m: 0xc2a45a, wrap: 0x3a3430 } }, { lightTime: .95, reach: 1.05, arc: .72, deflect: 1.08, guardArc: .56, riposte: 1.18, cap: 2 }),
+  form('listener', 'Listener\u2019s Mast', 'Frame, Listener\u2019s Mast', 'A long counter-ribbon staff in pale ceramic. Sweeps both sides and punishes a rushed flank; slow to turn.', 3, 2100, 12,
+    { type: 'staff', len: .95, width: .95, rearLen: .8, skin: { m: 0xc9d4d2, wrap: 0x42524f } }, { lightTime: 1.08, lightDmg: .97, heavyTime: 1.1, heavyDmg: 1.14, reach: 1.02, arc: 1.2, charge: 1.1, lunge: .6, deflect: 1.05, guardArc: .42, rear: 70 }),
+  form('wardline', 'Wardline Brackets', 'Frame, Wardline Brackets', 'Heavy seawall brackets brace a broad guard. The most forgiving deflection of any frame; slow and short.', 3, 2300, 11,
+    { type: 'bracket', len: 1, width: 1.2, skin: { m: 0x6f7c86, wrap: 0x2a3036 } }, { lightTime: 1.1, heavyTime: 1.15, heavyDmg: 1.1, reach: .95, charge: 1.2, lunge: .85, deflect: 1.5, guardArc: .24 }),
+  form('convergence', 'Convergence Reed', 'Frame, Convergence Reed', 'A long canted reed tuned across every ring of the Convergence. Fast, far-reaching and merciless to a late guard.', 4, 6200, 16,
+    { type: 'cant', len: 1.32, width: .8, curve: .07, skin: { m: 0xe6dcc0, wrap: 0x30283a } }, { lightTime: .85, lightDmg: 1.08, heavyTime: .95, heavyDmg: 1.2, reach: 1.22, arc: .7, charge: .95, lunge: 1.2, deflect: 1.2, guardArc: .6, riposte: 1.6, cap: 2 }),
+  form('vigil', 'Vigil Refrain', 'Frame, Vigil Refrain', 'Twin ribbons in an unbroken refrain. The longest combo of any frame and the lowest cost per cut.', 4, 6800, 18,
+    { type: 'dual', len: .92, width: .95, skin: { m: 0xd7cfe0, wrap: 0x2f2a3c } }, { lightTime: .72, lightDmg: .96, heavyTime: .85, heavyDmg: 1.05, reach: .9, arc: 1.2, charge: .85, lunge: .85, deflect: .95, guardArc: .46, chain: 5 }),
 ]);
 export const FORM_BY_ID = Object.freeze(Object.fromEntries(BLADE_FORMS.map(f => [f.id, f])));
 export const FRAME_ID = f => 'blade_frame_' + f.id;
@@ -44,13 +58,28 @@ export function stepMastery(n, amount = 1) {
   return Math.min(MASTERY_LIMIT, masteryProgress(n) + Math.max(0, Math.min(1, amount | 0)));
 }
 
-// The Art Bible's amber/teal ribbon palette; neighboring material tones, never
-// color-coded morality. The violet Silencer visual remains reserved for NPCs.
+// Data-driven blade colors. `color` is the saturated glow; the core is always
+// rendered bright white. Reference hex values are visual starting points, not
+// canon. Colors are independent of frame and tier. `src` says how one is earned:
+// start, bench (a craft recipe at `at` with `cost`), tone (Tollo's lesson) or
+// mastery (reward). The violet NPC Silencer look stays distinct by its dark rig.
+export const OPENING = Object.freeze({ player: 0x39ff14, malek: 0xff2020 });
 export const BLADE_COLORS = Object.freeze([
-  Object.freeze({ id: 'amber', name: 'Foundry amber', color: 0xffb347, level: 1 }),
-  Object.freeze({ id: 'teal', name: 'Pale Listener teal', color: 0x8fe8df, level: 1, hush: true }),
-  Object.freeze({ id: 'copper', name: 'Copper glint', color: 0xf5ae79, level: 5 }),
-  Object.freeze({ id: 'opal', name: 'Cool opal', color: 0xbdebe8, level: 8 }),
-  Object.freeze({ id: 'gold', name: 'Milled brass', color: 0xffd184, level: 12 }),
-]);
-export const bladeColor = index => BLADE_COLORS[Number.isInteger(index) ? index : 0] || BLADE_COLORS[0];
+  ['amber', 'Foundry amber', 0xffb347, 'tone', {}],
+  ['cyan', 'Listener cyan', 0x22e8ff, 'tone', {}],
+  ['emerald', 'Emerald', OPENING.player, 'start', {}],
+  ['crimson', 'Crimson', OPENING.malek, 'bench', { at: 'quill', cost: 600, level: 5 }],
+  ['azure', 'Azure', 0x2f8cff, 'bench', { at: 'odessa', cost: 450, level: 3 }],
+  ['violet', 'Violet', 0xb44cff, 'bench', { at: 'grist', cost: 900, level: 8, hush: true }],
+  ['silver', 'Silver', 0xdfe6ff, 'bench', { at: 'quill', cost: 700, level: 7 }],
+  ['viridian', 'Viridian', 0x00b894, 'mastery', {}],
+].map(([id, name, color, src, o], i) => Object.freeze({ id, name, color, src, i, level: 1, ...o })));
+// Blade hues are cosmetic catalog rows for the shared workshop (js/workshop.js).
+export const COLOR_BY_ID = Object.freeze(Object.fromEntries(BLADE_COLORS.map(c => [c.id, c])));
+export const DEFAULT_COLOR = 'emerald';
+export const bladeColor = id => COLOR_BY_ID[typeof id === 'string' ? id : DEFAULT_COLOR] || COLOR_BY_ID[DEFAULT_COLOR];
+// Saves from before the id palette stored an index: amber, teal, copper, opal, gold.
+export const LEGACY_COLOR_IDS = Object.freeze(['amber', 'cyan', 'amber', 'silver', 'amber']);
+export const TIER_NAMES = Object.freeze(['Common', 'Uncommon', 'Rare', 'Exceptional', 'Legendary']);
+export const tierName = r => TIER_NAMES[r] || TIER_NAMES[0];
+export const tierRoman = r => ['I', 'II', 'III', 'IV', 'V'][r] || 'I';

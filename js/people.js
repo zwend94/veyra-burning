@@ -477,7 +477,7 @@ function gunGeo(k, lk) {
 
 // ---------------------------------------------------------------- stillblade
 // Origin at the grip, blade along +Z, ribbon flat in the YZ plane (edges at +-Y), same axes as the gun pivot.
-const BLADE_Z = 0.1, bladeCache = new Map();
+const BLADE_Z = 0.1, DEFAULT_BLADE = 0x39ff14, bladeCache = new Map();
 const additive = { vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false };
 const haloMat = new THREE.MeshBasicMaterial(additive), bladeMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
 // Flat strips along +Z. rows: [z, mid y, half width]; cols: across positions -1..1 with a colour each; plane 'x' stands them in XZ.
@@ -488,10 +488,10 @@ function sheets(rows, cols, plane) {
 }
 function bladeParts(color, len, shape = {}) {
   const type = shape.type || 'standard', width = shape.width ?? 1, curve = shape.curve ?? 0;
-  const key = color + '|' + len + (type === 'standard' ? '' : '|' + type + '|' + width + '|' + curve); let c = bladeCache.get(key); if (c) return c;
-  const m = 0x8a8f99, col = new THREE.Color(color), hot = col.clone().lerp(new THREE.Color(0xffffff), 0.6);
+  const sk = shape.skin || {}, key = color + '|' + len + (type === 'standard' ? '' : '|' + type + '|' + width + '|' + curve) + (shape.skin ? '|' + sk.m + '|' + sk.wrap : ''); let c = bladeCache.get(key); if (c) return c;
+  const m = sk.m ?? 0x8a8f99, wrap = sk.wrap ?? 0x2a2622, white = new THREE.Color(0xffffff), col = new THREE.Color(color), hot = col.clone().lerp(white, 0.6);
   const grip = new Kit(), stone = new Kit();
-  CY(grip, 0, 0, -0.02, 0.017, 0.019, 0.18, 0x2a2622, 6, { rx: PI / 2 }); B(grip, 0, 0, -0.045, 0.041, 0.041, 0.014, 0x6f4a34); B(grip, 0, 0, -0.118, 0.03, 0.03, 0.022, m);
+  CY(grip, 0, 0, -0.02, 0.017, 0.019, 0.18, wrap, 6, { rx: PI / 2 }); B(grip, 0, 0, -0.045, 0.041, 0.041, 0.014, 0x6f4a34); B(grip, 0, 0, -0.118, 0.03, 0.03, 0.022, m);
   B(grip, 0, 0, 0.075, 0.022, 0.076, 0.016, m); for (const y of [-0.031, 0.031]) B(grip, 0, y, 0.098, 0.014, 0.012, 0.04, m);
   GLOW(grip, 0, 0, 0.088, 0.008, 0.03, 0.008, color, 1.6);
   if (type === 'dual') {
@@ -514,9 +514,10 @@ function bladeParts(color, len, shape = {}) {
   // a broad ribbon with a slight sweep: [z, mid y, half width] as fractions of its length
   const rows = [[0, 0, 0.026], [0.14, 0.004, 0.044], [0.4, 0.012, 0.052], [0.66, 0.016, 0.05], [0.86, 0.012, 0.038], [1, -0.004, 0.002]].map(([z, y, h]) => [z * len, y + curve * z * z, h * width]);
   const k = (q, f) => [q.r * f, q.g * f, q.b * f];
-  const body = sheets(rows, [[-1, k(hot, 2)], [-0.62, k(col, 1.5)], [0, k(col, 0.7)], [0.62, k(col, 1.5)], [1, k(hot, 2)]]);
+  // bright white core, saturated coloured edges, identical at every graphics tier
+  const body = sheets(rows, [[-1, k(col, 1.15)], [-0.62, k(col, 1.7)], [0, k(white, 1.25)], [0.62, k(col, 1.7)], [1, k(col, 1.15)]]);
   // soft light around it, and a narrow cross sheet so it never vanishes edge on
-  const wide = rows.map(([z, y, h]) => [z, y, h * 2.4 + 0.012]), none = [0, 0, 0], soft = k(col, 0.34);
+  const wide = rows.map(([z, y, h]) => [z, y, h * 2.4 + 0.012]), none = [0, 0, 0], soft = k(col, 0.5);
   const halo = [sheets(wide, [[-1, none], [-0.4, soft], [0.4, soft], [1, none]]), sheets(wide, [[-1, none], [0, soft], [1, none]], 'x')];
   const merged = new THREE.BufferGeometry();
   for (const n of ['position', 'color', 'normal']) { const a = halo.map(g => g.attributes[n].array), out = new Float32Array(a[0].length + a[1].length); out.set(a[0]); out.set(a[1], a[0].length); merged.setAttribute(n, new THREE.BufferAttribute(out, 3)); }
@@ -564,7 +565,7 @@ function swingTrail(owner, color, len) {
 }
 export function buildBlade(opt = {}) {
   const shape = opt.shape || {}, type = shape.type || 'standard';
-  const len = opt.len ?? shape.len ?? 1.1, color = opt.color ?? 0xffb347, src = bladeParts(color, len, shape), g = new THREE.Group(), ud = g.userData;
+  const len = opt.len ?? shape.len ?? 1.1, color = opt.color ?? DEFAULT_BLADE, src = bladeParts(color, len, shape), g = new THREE.Group(), ud = g.userData;
   const part = n => { const o = new THREE.Group(); for (const m of src[n].children) { const c = new THREE.Mesh(m.geometry, m.material); c.castShadow = m.castShadow; c.receiveShadow = m.receiveShadow; o.add(c); } g.add(o); return o; };
   if (!opt.noGrip) part('grip');
   const rib = new THREE.Group(); g.add(rib); const stone = part('stone'); rib.position.z = BLADE_Z;
@@ -603,12 +604,12 @@ export function setHeroBlade(rig, form, color) {
   const key = form.id + '|' + color;
   if (rig.userData.bladeAppearance === key) return;
   // The untouched standard hero already has the same model, no rebuild.
-  if (!rig.userData.bladeAppearance && form.id === 'standard' && color === 0xffb347 && j.blade) { rig.userData.bladeAppearance = key; rig.userData.bladeForm = form.id; return; }
+  if (!rig.userData.bladeAppearance && form.id === 'standard' && color === DEFAULT_BLADE && !form.shape.skin && j.blade) { rig.userData.bladeAppearance = key; rig.userData.bladeForm = form.id; return; }
   disposeHeroBlade(rig);
   const fit = (fore, shape) => { const b = buildBlade({ color, shape }); b.position.set(0, -.305, .012); b.rotation.x = PI / 2; b.visible = false; fore.add(b); return b; };
   j.blade = fit(j.foreR, form.shape);
-  if (form.id === 'duet') j.bladeOff = fit(j.foreL, form.shape);
-  rig.userData.bladeAppearance = key; rig.userData.bladeForm = form.id;
+  if (form.shape.type === 'dual') j.bladeOff = fit(j.foreL, form.shape);
+  rig.userData.bladeAppearance = key; rig.userData.bladeForm = form.pose || form.id;
 }
 
 
