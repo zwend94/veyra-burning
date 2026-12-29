@@ -5,7 +5,6 @@
 export const ASSET_QUALITY=Object.freeze({
   'kharuun-hab':Object.freeze({range:36,medium:'kharuun-hab-medium',high:'kharuun-hab-high'}),
   'dockhand':Object.freeze({range:12,medium:'dockhand-medium',high:'dockhand-high'}),
-  'crooked-lantern':Object.freeze({range:30,medium:'crooked-lantern-medium',high:'crooked-lantern-high'}),
 });
 export function qualityAssetId(id,quality,distance,previous=id) {
   const family=ASSET_QUALITY[id];

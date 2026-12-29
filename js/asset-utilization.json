@@ -463,14 +463,6 @@
     "status": "Mounted",
     "locations": "Near-field high quality visual variant via asset-places.js; the original dockhand placement, collision and animation remain canonical."
   },
-  "crooked-lantern-medium": {
-    "status": "Mounted",
-    "locations": "Near-field medium quality visual variant via asset-places.js; the original crooked-lantern placement, collision and animation remain canonical."
-  },
-  "crooked-lantern-high": {
-    "status": "Mounted",
-    "locations": "Near-field high quality visual variant via asset-places.js; the original crooked-lantern placement, collision and animation remain canonical."
-  },
   "fauna-saltback": {
     "status": "Mounted",
     "locations": "Native planetary wildlife, Kharuun Ashwater scrub (source consumer; rendered acceptance pending)."

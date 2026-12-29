@@ -5,7 +5,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const phone=process.argv.includes('phone'),baseline=process.argv.includes('--baseline'),tag=(baseline?'baseline-':'')+(phone?'phone':'desktop');
 const subject=process.argv.find(s=>s.startsWith('--single='))?.slice(9);
-const subjects=['kharuun-hab','dockhand','crooked-lantern'];
+const subjects=['kharuun-hab','dockhand'];
 if(!subject){
  const {spawnSync}=require('node:child_process');
  let bad=0;
