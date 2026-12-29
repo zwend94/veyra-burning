@@ -60,3 +60,27 @@ const slot=upgrade(JSON.parse(JSON.stringify({v:2,story:0,flags:G.flags,owned:['
 dealer.dispose();assert.equal(G.vehicles.length,0);assert.equal(handles.size,0);G.flags=slot.flags;dealer=createTierGroundDealer();
 for(const id of Object.keys(TIER_GROUND)){const park=groundRecord(G.flags,'kharuun','tier-'+id).park;P.pos.copy(V3(...park.pos));dealer.update();assert.ok(G.vehicles.some(q=>q.type===id));}
 dealer.dispose();rm();rf();scene.dispose();assert.equal(handles.size,0);assert.ok(saves>=Object.keys(TIER_GROUND).length);console.log('All scoped tier catalogue/purchase, save, distinct geometry and actual ground lifecycle checks pass.');
+
+
+// Existing industrial hauler contract: visual detail may vary, but the price,
+// collision/landing fit, four fictional emitter records and original tier
+// remain exactly unchanged. No real weapon model or new combat subsystem.
+const {MULE_VISUAL_COMPONENTS}=await import('../js/mule-model.js');
+const m=VEH.mule;
+assert.deepEqual([m.price,m.r,m.rest,m.max,m.boost,m.accel,m.turn,m.hull,m.shield,m.hold,m.twin,m.missiles,m.seatY],[14000,7.2,2.6,75,170,1.3,1,260,160,6,2,14,.6]);
+assert.deepEqual(MULE_VISUAL_COMPONENTS.map(p=>[p.x,p.y,p.z]),m.guns);
+assert.equal(new Set(MULE_VISUAL_COMPONENTS.map(p=>p.id)).size,4);
+assert.deepEqual(m.engines,[[-4.7,-.1,-1.55,.62],[4.7,-.1,-1.55,.62],[-4.7,-.1,5.75,.72],[4.7,-.1,5.75,.72]]);
+const counts=[],hashes=[];
+for(const quality of [0,1,2]){
+ const g=buildShip('mule',{quality}),bbox=new THREE.Box3().setFromObject(g),lights=g.userData.glow.geometry.attributes.position;
+ assert.equal(g.userData.quality,quality);assert.equal(g.children.length,2);
+ assert.ok(bbox.min.y>=-2.601&&bbox.min.z>=-6.601&&bbox.max.z<=5.84&&bbox.max.x<=5.666&&bbox.min.x>=-5.666,JSON.stringify([bbox.min.toArray(),bbox.max.toArray()]));
+ const h=createHash('sha256');let t=0;g.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes.position;assert.ok(a.array.every(Number.isFinite));t+=(o.geometry.index?.count??a.count)/3;h.update(Buffer.from(a.array.buffer,a.array.byteOffset,a.array.byteLength));});
+ assert.ok(t<=6000);counts.push(t);hashes.push(h.digest('hex'));
+ // The four luminous stylized front faces are actually present in the
+ // batched production geometry at four separated existing game locations.
+ for(const p of MULE_VISUAL_COMPONENTS){let found=0;for(let i=0;i<lights.count;i++)if(Math.abs(lights.getX(i)-p.x)<.09&&Math.abs(lights.getY(i)-p.y)<.1&&Math.abs(lights.getZ(i)-p.z)<.10)found++;assert.ok(found>=6,`${p.id} visual face missing at quality ${quality}: ${found}`);}
+}
+assert.ok(counts[0]<counts[1]&&counts[1]<counts[2]);assert.equal(new Set(hashes).size,3);
+console.log('Mule original gameplay data, four distinct native visual faces and bounded quality triangle tiers',counts);

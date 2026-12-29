@@ -248,7 +248,7 @@ Neighbouring districts differ by hue and value at noon, dusk and night. Violet s
 | Pirate (Scrapper) | Mismatched parts |
 | Civil (freighter, barge, shuttle, skycar, Wasp) | Blunt, practical, operator stripes and lights |
 
-Ships face -Z; fighters stay under 6k triangles; origin and collision radius do not change. No X-wing layouts, ball-and-panel fighters or wedge capital ships. Every craft has a nav light scheme that shows its heading at night. Engine glow scales with throttle; damage shows as sparks, smoke and dark panels.
+Ships face -Z; fighters stay under 6k triangles; origin and collision radius do not change. For the Mule fidelity draft, the original industrial cargo silhouette, layered service armor, angular cab glazing, separate four stylized module faces, exposed cargo straps and engine/landing visual detail appear at all native quality tiers. Medium/High add bespoke surface depth rather than stronger gameplay statistics. Native verification is not a rendered acceptance claim. No X-wing layouts, ball-and-panel fighters or wedge capital ships. Every craft has a nav light scheme that shows its heading at night. Engine glow scales with throttle; damage shows as sparks, smoke and dark panels.
 
 ## 10. Animation and movement
 

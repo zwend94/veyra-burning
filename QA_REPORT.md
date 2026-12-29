@@ -1,3 +1,5 @@
+**Mule native visual fidelity (owner-reported, draft 2026-12-28):** actual `buildShip('mule')` emits four separately discernible stylized module faces at the four preexisting abstract game emitter records. The legacy mesh had 4,976 triangles/two batches; authored Low/Medium/High now 3,320/4,076/4,472 triangles/two batches, each genuinely different geometry and finite attributes. Native production geometry bounds remain within existing visual envelope, origin/radius/rest/price/engine anchors/cargo and fictional gameplay stats unchanged. `node tests/vehicle-tiers.mjs` passes all original native ownership/ground lifecycle cases and added Mule exact contract/geometry checks. No new real-world weapon engineering or gameplay system; no ordinary rendered desktop/mobile comparison or physical GPU result yet.
+
 ## Planetary flicker and vertex memory, draft (fix/planetary-render-performance)
 
 Browserless evidence only. No browser heap, frame time, draw call, screenshot or device result is claimed here, and the 200 MB ceiling is not shown to pass.

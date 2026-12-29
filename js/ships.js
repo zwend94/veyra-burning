@@ -1,8 +1,9 @@
 // Vehicles: stats, procedural hulls, traffic instances and the cockpit. All face -Z.
-import { THREE, Kit, C, mats, rng } from './core.js';
+import { THREE, G, Kit, C, mats, rng } from './core.js';
 import { PATTERNS } from './fleet.js';
 import {TIER_FLIGHT,TIER_AIRCARS} from './vehicle-tiers.js';
 import {mountTierBuilders} from './vehicle-tier-models.js';
+import {buildMuleBody} from './mule-model.js';
 
 const H = Math.PI / 2;
 const BK = 0x14151b, GL = 0x17323f, WHITE = 0xf2f0ea, RED = 0xff3b30, LAMP = 0xfff1cc;
@@ -257,51 +258,7 @@ build.heron = (k, [A, B, E, D]) => {
   skid(k, 0, -1.04, -2.9, -2.3, 0.9);
 };
 
-build.mule = (k, [A, B, E, D]) => {
-  const body = [[-4.6, 1.7, 0.9, -1.2], [-3.2, 2.5, 1.65, -1.5], [4.2, 2.5, 1.65, -1.5], [5.4, 2.0, 1.3, -1.1]];
-  hull(k, 0, body, A);
-  const nose = [[-6.3, 0.9, -0.2, -0.95], [-5.6, 1.35, 0.25, -1.1], [-4.6, 1.7, 0.9, -1.2]];
-  hull(k, 0, nose, B); topBand(k, 0, nose, -6.2, -4.7, -0.5, -0.2, E); topBand(k, 0, nose, -6.2, -4.7, 0.2, 0.5, E);
-  // wheelhouse
-  hull(k, 0, [[-4.9, 0.9, 0.95, 0.5], [-4.1, 1.35, 2.15, 0.9], [-2.4, 1.35, 2.2, 1.3], [-1.8, 1.0, 1.7, 1.4]], B);
-  for (const x of [-0.5, 0.5]) k.box(x, 1.62, -4.43, 0.82, 0.62, 0.08, C.window, { rx: -0.57, glow: 1.1 });
-  for (const s of [-1, 1]) {
-    k.box(s * 1.33, 1.75, -3.3, 0.06, 0.36, 1.1, C.window, { glow: 1.1 });
-    sideBand(k, 0, body, -3.0, 4.0, s, 0.62, 0.92, B); sideBand(k, 0, body, -3.0, 4.0, s, 0.05, 0.18, E);
-    for (let i = 0; i < 4; i++) k.box(s * 2.56, 0.05, -2.3 + i * 1.6, 0.12, 0.85, 1.25, i % 2 ? A : C.bone);
-    for (let i = 0; i < 5; i++) k.box(s * 2.62, -0.62, -1.0 + i * 0.42, 0.04, 0.5, 0.16, i % 2 ? BK : C.gold, { rx: 0.6 });
-    rod(k, s * 2.65, 0.75, 1.0, 0.1, 5.6, C.steel);
-    // chin guns
-    k.box(s * 1.9, -0.95, -4.2, 0.6, 0.55, 1.6, D); gun(k, s * 1.9, -0.9, -6.6, 1.8, 0.1, E);
-    // swivel pods
-    for (const [z, r, len] of [[-3.3, 0.62, 3.0], [3.7, 0.72, 3.3]]) {
-      const x = s * 4.7, cz = z + (z < 0 ? 0.25 : 0.4);
-      k.box(s * 3.3, 0.1, cz, 1.7, 0.45, 1.1, D); rod(k, s * 3.65, 0.1, cz, 0.45, 0.45, C.steel, { rx: 0, rz: H, seg: 10 });
-      const end = z < 0 ? -1.55 : 5.75, mid = end - r * 1.1 - len / 2 + 0.2;
-      k.cyl(x, -0.1, mid, r * 1.3, r * 1.3, len * 0.8, A, { rx: H, seg: 12 });
-      k.cyl(x, -0.1, mid - len * 0.48, r * 1.12, r * 1.3, len * 0.16, B, { rx: H, seg: 12 });
-      rod(k, x, -0.1, mid - len * 0.57, r * 0.92, 0.12, BK, { seg: 12 }); k.sph(x, -0.1, mid - len * 0.56, r * 0.7, r * 0.7, r * 0.9, C.steel);
-      k.tor(x, -0.1, mid - len * 0.56, r * 1.05, r * 0.11, C.steel, { seg: 14, rs: 5 });
-      rod(k, x, -0.1, mid - len * 0.18, r * 1.34, 0.35, E, { seg: 12 });
-      k.box(x, r * 1.25, mid, 0.5, 0.16, len * 0.55, D); vents(k, x, r * 1.34 + 0.01, mid - 0.5, 0.36, 4, 0.3, C.steel);
-      nozzle(k, x, -0.1, end, r, C.engine, 12);
-    }
-    skid(k, s * 1.8, -1.3, -3.0, -2.6, 1.4); skid(k, s * 1.8, -1.3, 3.4, -2.6, 1.4);
-    nozzle(k, s * 0.9, 0.1, 5.75, 0.36, C.engine, 8);
-    antenna(k, s * 1.9, 1.6, 3.9, 1.5, s > 0 ? RED : 0);
-  }
-  // dorsal turret
-  k.cyl(0, 1.85, 0, 1.05, 1.2, 0.45, D, { seg: 14 }); k.sph(0, 2.15, 0, 1.6, 1.3, 1.6, B); k.box(0, 2.7, -0.1, 1.3, 0.42, 1.0, B);
-  for (const s of [-1, 1]) gun(k, s * 0.45, 2.75, -2.4, 2.0, 0.085, E);
-  k.box(0, 2.93, 0.15, 0.3, 0.08, 0.3, C.kinGlow, { glow: 1.5 });
-  // strapped cargo
-  [[-1.1, 2.1, E], [0.1, 3.5, B], [1.15, 2.2, C.rust]].forEach(([x, z, c]) => {
-    k.box(x, 2.0, z, 1.0, 0.7, 1.2, c); for (const d of [-0.35, 0.35]) k.box(x, 2.0, z + d, 1.04, 0.74, 0.08, D);
-  });
-  greeble(k, 41, -1.3, 1.3, 1.63, -1.6, -1.0, 7, [D, C.steel]);
-  vents(k, 0, 1.67, 4.4, 1.8, 3, 0.25);
-  k.box(0, -1.55, 0.6, 2.8, 0.2, 5.5, D);
-};
+build.mule = (k, cols, paint, quality = 1) => buildMuleBody(k,cols,quality,{hull,nozzle,skid,C,BK,GL,LAMP,RED});
 
 build.skycar = (k, [A, B, E, D]) => {
   const low = [[-2.75, 0.45, -0.12, -0.36], [-2.0, 0.95, 0.06, -0.55], [1.6, 1.08, 0.02, -0.55], [2.45, 0.9, 0.05, -0.38]];
@@ -604,16 +561,17 @@ export function buildShip(type, opt = {}) {
   if (!build[type]) type = 'kestrel';
   const own = PLAYER[type], paint = own ? (((opt.paint | 0) % PAINT.length) + PAINT.length) % PAINT.length : 0, perm = own && PATTERNS[opt.pattern | 0]?.[1];
   const custom = own && (opt.colors || (opt.pattern | 0) > 0), cols = custom ? (base => perm.map(i => base[i]))(opt.colors ? [...opt.colors, PAINT[paint][3]] : PAINT[paint]) : PAINT[paint];
-  const key = custom ? type + ':' + cols.join(',') : type + paint;
+  const quality = type === 'mule' ? Math.max(0,Math.min(2,(opt.quality ?? G.quality ?? 1)|0)) : null;
+  const key = (custom ? type + ':' + cols.join(',') : type + paint) + (quality === null ? '' : ':q'+quality);
   let geo = cache.get(key);
   if (geo && custom) { cache.delete(key); cache.set(key, geo); }
   if (!geo) {
-    const k = new Kit(); build[type](k, cols, custom ? 1 : paint);
+    const k = new Kit(); build[type](k, cols, custom ? 1 : paint, quality ?? undefined);
     geo = { lit: k.litGeo(), glow: k.glowGeo(), custom }; cache.set(key, geo);
     if (custom) { const c = [...cache].filter(([, g]) => g.custom); if (c.length > CUSTOM) { const [k0, g0] = c[0]; cache.delete(k0); g0.lit.dispose(); g0.glow.dispose(); } }
   }
   const g = new THREE.Group(), lit = new THREE.Mesh(geo.lit, BIG[type] ? mats.hull : mats.lit), glow = new THREE.Mesh(geo.glow, mats.glow);
-  lit.castShadow = lit.receiveShadow = true; g.add(lit, glow); g.userData = { type, paint, lit, glow };
+  lit.castShadow = lit.receiveShadow = true; g.add(lit, glow); g.userData = { type, paint, lit, glow, ...(quality === null ? {} : {quality}) };
   return g;
 }
 
