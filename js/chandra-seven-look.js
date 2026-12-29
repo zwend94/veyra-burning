@@ -3,7 +3,7 @@
 // of six-storey houses costs a handful of boxes. Families are set per part.
 import { THREE } from './core.js';
 
-export const BAY = 3.6, SURF = { arch: 1, wide: 2, porthole: 3, tile: 4, pave: 5, roof: 6, wood: 7 };
+export const BAY = 3.6, SURF = { arch: 1, wide: 2, porthole: 3, tile: 4, pave: 5, roof: 6, wood: 7, lawn: 8, sett: 9 };
 const time = { value: 0 }; export const tickSeven = dt => { time.value = (time.value + dt) % 3600; };
 const NOISE = `
 float csH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -41,9 +41,11 @@ if(S>=1&&S<=3&&a.y<.5){
  float lit=step(id,fl<.5?.7:.27);vec3 lamp=mix(vec3(1.,.62,.28),vec3(1.,.80,.52),csH(vec2(fl,bay)))*(.55+.5*smoothstep(3.2,.4,h));csE=lamp*lit*glass*(1.-bar*.8)*(fl<.5?.85:.62);
  c=mix(wall,vec3(.66,.60,.50),rim);c=mix(c,room,glass);csR=mix(mix(.34,.62,seam*fine),.12,glass);csR=mix(csR,.55,rim);}
 else if(S==4){vec2 t=u/.3;vec2 tw=w/.3;float seam=max(csLine(fract(t.x),.03,tw.x),csLine(fract(t.y),.03,tw.y)),k=1.-smoothstep(.2,.9,max(tw.x,tw.y)),fire=csH(floor(t));vec2 g=fract(t)-.5;float ring=smoothstep(.05,.0,abs(length(g)-.3)-.05);c*=mix(1.,(.84+.28*fire)*(1.-.35*seam),k);c=mix(c,accent,ring*k*step(.62,csH(floor(t/2.)))*.7);csR=.28+.3*seam*k;}
-else if(S==5&&a.y>.7){vec2 t=u/vec2(1.8,.9);t.x+=.5*mod(floor(t.y),2.);vec2 tw=w/vec2(1.8,.9);float k=1.-smoothstep(.2,.9,max(tw.x,tw.y)),seam=max(csLine(fract(t.x),.008,tw.x),csLine(fract(t.y),.016,tw.y)),slab=csH(floor(t));c*=mix(1.,(.84+.26*slab)*(1.-.4*seam),k)*(.82+.34*wide);float wet=smoothstep(.58,.74,csF(csP.xz*.05+9.));c*=1.-.28*wet;csR=.78-.5*wet;}
+else if(S==5&&a.y>.7){vec2 t=u/vec2(1.8,.9);t.x+=.5*mod(floor(t.y),2.);vec2 tw=w/vec2(1.8,.9);float k=1.-smoothstep(.2,.9,max(tw.x,tw.y)),seam=max(csLine(fract(t.x),.008,tw.x),csLine(fract(t.y),.016,tw.y)),slab=csH(floor(t));c*=mix(1.,(.84+.26*slab)*(1.-.4*seam),k)*(.82+.34*wide);float wet=smoothstep(.58,.74,csF(csP.xz*.05+9.));c*=1.-.13*wet;csR=.78-.5*wet;}
 else if(S==6){float r=csP.y/.22+csP.x*.0;vec2 t=vec2((a.x>a.z?csP.z:csP.x)/.36,a.y>.95?csP.z/.4:r);t.x+=.5*mod(floor(t.y),2.);vec2 tw=vec2(w.x/.36,max(fwidth(csP.y)/.22,1e-3));float k=1.-smoothstep(.2,1.,max(tw.x,tw.y)),g=length(fract(t)-vec2(.5,1.));c*=mix(1.,(.8+.4*csH(floor(t)))*(1.-.35*smoothstep(.62,.72,g)),k)*(.88+.25*wide);csR=.4;}
 else if(S==7){float g=csV(vec2(u.x*1.3,u.y*16.))*.5+csV(vec2(u.x*14.,u.y*1.1))*.5;c*=mix(1.,.72+.5*g,1.-smoothstep(.03,.3,px))*(.9+.2*wide);csR=.6;}
+else if(S==8){float g=csV(u*2.3)*.55+csV(u*7.9)*.45;c*=mix(1.,.72+.56*g,1.-smoothstep(.05,.5,px))*(.8+.4*wide);c=mix(c,vec3(.42,.40,.24),smoothstep(.62,.8,csF(u*.16+3.))*.4);csR=.95;}
+else if(S==9&&a.y>.7){vec2 t=u/vec2(.62,.42);t.x+=.5*mod(floor(t.y),2.);vec2 tw=w/vec2(.62,.42);float k=1.-smoothstep(.2,.9,max(tw.x,tw.y)),seam=max(csLine(fract(t.x),.05,tw.x),csLine(fract(t.y),.07,tw.y));c*=mix(1.,(.76+.42*csH(floor(t)))*(1.-.45*seam),k)*(.84+.3*wide);csR=.6;}
 else{c*=.9+.2*wide;}
 diffuseColor.rgb=c;}`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=csR;')
@@ -74,7 +76,7 @@ export function sevenGroundMaterial() {
 vec3 turf=mix(vec3(.20,.27,.20),vec3(.33,.37,.27),n);turf=mix(turf,vec3(.45,.41,.33),smoothstep(.6,.84,d)*.45);
 vec3 heath=mix(vec3(.20,.15,.27),vec3(.36,.26,.43),d);vec3 c=mix(turf,heath,smoothstep(16.,44.,csP.y+16.*(d-.5)));
 vec3 rock=mix(vec3(.23,.20,.28),vec3(.42,.37,.44),csF(vec2(csP.y*.4+n*3.,dot(p,vec2(.05,.03)))));c=mix(c,rock,smoothstep(.16,.36,slope+.12*(d-.5)));
-c=mix(c,vec3(.55,.50,.47)*(.86+.28*fine),k.r);c=mix(c,mix(vec3(.50,.31,.22),vec3(.66,.50,.40),d),k.g*(1.-k.r));c=mix(c,vec3(.12,.20,.24),k.b*.6);
+{vec2 t=p/vec2(1.5,.75);t.x+=.5*mod(floor(t.y),2.);vec2 tw=w/vec2(1.5,.75);float q=1.-smoothstep(.2,.9,max(tw.x,tw.y)),seam=max(csLine(fract(t.x),.012,tw.x),csLine(fract(t.y),.024,tw.y));vec3 slab=vec3(.52,.47,.45)*(.86+.24*d)*mix(1.,(.82+.3*csH(floor(t)))*(1.-.42*seam),q);c=mix(c,slab,smoothstep(.25,.75,k.r));}c=mix(c,mix(vec3(.50,.31,.22),vec3(.66,.50,.40),d),k.g*(1.-k.r));c=mix(c,vec3(.12,.20,.24),k.b*.6);
 c*=1.+near*.32*(fine-.5);diffuseColor.rgb=c;}`);
   };
   m.customProgramCacheKey = () => 'sevenbridge-ground'; return m;

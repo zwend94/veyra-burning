@@ -29,8 +29,8 @@ export const bankOf = (u, v) => (v < -62 ? 0 : v > 91 ? 3 : u < 0 ? 1 : 2);
 // ------------------------------------------------------------ ways in and out: [u, v, height]
 export const AVENUE = [[125, 84], [152, 150], [150, 262], [112, 420], [46, 590], [0, 740], [0, 900], [0, 1226]]; // world x, z; follows the ground
 export const PATHS = [
-  [[266, -78, 4], [330, -66, 9], [392, -22, 18], [436, 44, 24], [446, 118, 26], [418, 186, 30]], // into the Glasswood
-  [[-266, 106, 4], [-330, 112, 3], [-392, 84, 0], [-430, 30, -2]], // to the clay pits
+  [[266, -78, 4], [294, -74, 4], [330, -66, 9], [392, -22, 18], [436, 44, 24], [446, 118, 26], [418, 186, 30]], // into the Glasswood
+  [[-266, 106, 4], [-294, 109, 4], [-330, 112, 3], [-392, 84, 0], [-430, 30, -2]], // to the clay pits
   [[446, 118, 26], [500, 150, 34], [540, 214, 40]],
 ];
 const seg = (run, u, v) => { let d = 1e9, y = 0; for (let i = 1; i < run.length; i++) { const [a, b, h = 0] = run[i - 1], [c, e, k = 0] = run[i], dx = c - a, dz = e - b, t = clamp(((u - a) * dx + (v - b) * dz) / (dx * dx + dz * dz), 0, 1), q = Math.hypot(u - a - dx * t, v - b - dz * t); if (q < d) { d = q; y = h + (k - h) * t; } } return [d, y]; };
@@ -76,9 +76,9 @@ export function ashore(p) {
 
 // ------------------------------------------------------------ who and what is where
 export const SPOTS = Object.freeze({
-  clerk: [50.4, 6.2], vote: [46, 8.4], berit: [-122, 152], nela: [-48, 40], cosimo: [118, 26], hestia: [-75, -20], anselm: [71, 129], wren: [413, 181], mirabel: [-80, -101], teodor: [-41, -190], jun: [-70, 5], tram: [-34, -176],
-  letters: [79, 131], prompter: [138, 30], tilework: [-138, 166], flat: [183.6, 76], notice: [-14, -140], plaque: [14, -118], ferrywoman: [-20, 74],
-  post1: [352, -52], post2: [440, 78], post3: [500, 146], glasstree: [543, 219], kilnmark: [-205, 178], highwater: [-262, -48], trapdoor: [140, 2], signal: [-430, 22],
+  clerk: [50.4, 6.2], vote: [46, 8.4], berit: [-122, 152], nela: [-48, 40], cosimo: [120, 22], hestia: [-75, -20], anselm: [71, 129], wren: [413, 181], mirabel: [-80, -101], teodor: [-41, -190], jun: [-70, 5], tram: [-34, -176],
+  letters: [79, 131], prompter: [138, 22.4], tilework: [-138, 166], flat: [183.6, 76], notice: [-14, -140], plaque: [14, -118], ferrywoman: [-20, 74],
+  post1: [352, -52], post2: [440, 78], post3: [500, 146], glasstree: [543, 219], kilnmark: [-205, 178], highwater: [-262, -48], trapdoor: [147, 22.4], signal: [-430, 22],
 });
 export const spotXZ = k => W(...SPOTS[k]);
 export const PLACES = [

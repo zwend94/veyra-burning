@@ -22,7 +22,7 @@ G.api={interact(o){const h={...o,remove(){handles.delete(h)}};handles.add(h);ret
 G.zone=ORBIT;G.mode='foot';G.player={alive:true};G.flags={untouched:true};G.credits=0;rpgLoad({});
 orbit.init({linkNodes});orbit.init({linkNodes});
 const places=[STATION,RESEARCH].map(id=>savedPlace(G.places,id,ORBIT));
-assert.ok(places.every(Boolean));assert.equal(G.places.filter(p=>p.zone===ORBIT).length,2);
+assert.ok(places.every(Boolean));assert.equal(G.places.filter(p=>p.zone===ORBIT).length,3);
 for(const p of places){
   assert.ok(dockDecision(p,{zone:ORBIT}).ok);
   const chart=orbit.chart().places.find(q=>q.id===p.id);assert.ok(chart.arrival.distanceTo(planet.center)>planet.entryRadius);

@@ -18,7 +18,7 @@ import { dayKey } from './contracts.js';
 import { populate, linkNodes } from './crowd.js';
 import { createSevenScene } from './chandra-seven-scene.js';
 import { ZONE, height } from './chandra-data.js';
-import { C, SPOTS, spotXZ, PLACES, BRIDGES, REACH, MOTIONS, PROMISES, PURSE, LETTERS, FINDS, TRAM, WALKED, bridgeAt, walkCross, walkPay, cleanSeven, promise, strike, deliver, woodAct, callVote, spent, votes, backers, sceneFor, canalAt, bankOf, BANKS } from './chandra-seven-data.js';
+import { C, SPOTS, spotXZ, PLACES, BRIDGES, REACH, MOTIONS, PROMISES, PURSE, LETTERS, FINDS, TRAM, WALKED, bridgeAt, walkCross, walkPay, cleanSeven, promise, strike, deliver, woodAct, callVote, spent, votes, backers, sceneFor, canalAt, bankOf, cityDist, BANKS } from './chandra-seven-data.js';
 
 const FARE = 12, ground = ([x, z]) => V3(x, height(x, z), z), at = k => ground(spotXZ(k));
 export const MARKET = 'chandra-lantern-stalls', TEA = 'chandra-mirabel-tea', TILES = 'chandra-osk-tiles', BOATS = 'chandra-quist-boats', FLAT = 'chandra-canal-flat';
@@ -194,7 +194,7 @@ export function createSevenbridge(root) {
     if (built && unlock('sevenbridge')) { addXp(XP.discovery, 'Sevenbridge'); note('Came to Sevenbridge, where the bridges were built by committee.'); }
     for (const d of PLACES) {
       const p = G.places.find(q => q.zone === ZONE && q.id === d.id); if (!p) continue; p.people = []; p.nodes = []; p.links = []; if (!built || !d.folk) continue;
-      const nodes = [], near = []; for (let x = p.x - d.ext; x <= p.x + d.ext; x += 12) for (let z = p.z - d.ext; z <= p.z + d.ext; z += 12) { if (canalAt(x, z) || bankOf(x - C[0], z - C[1]) !== bankOf(p.x - C[0], p.z - C[1])) continue; const y = height(x, z); if (Math.abs(y - p.y) > 6) continue; near.length = 0; scene.provide(x, z, 1.2, near); if (near.some(b => b.y0 < y + 1.7 && b.y1 > y + .1 && x > b.x0 - .9 && x < b.x1 + .9 && z > b.z0 - .9 && z < b.z1 + .9)) continue; nodes.push([x, y, z]); }
+      const nodes = [], near = []; for (let x = p.x - d.ext; x <= p.x + d.ext; x += 12) for (let z = p.z - d.ext; z <= p.z + d.ext; z += 12) { if (d.id !== PLACES[3].id && cityDist(x - C[0], z - C[1]) > 0 || canalAt(x, z) || bankOf(x - C[0], z - C[1]) !== bankOf(p.x - C[0], p.z - C[1])) continue; const y = height(x, z); if (Math.abs(y - p.y) > 6) continue; near.length = 0; scene.provide(x, z, 1.2, near); if (near.some(b => b.y0 < y + 1.7 && b.y1 > y + .1 && x > b.x0 - .9 && x < b.x1 + .9 && z > b.z0 - .9 && z < b.z1 + .9)) continue; nodes.push([x, y, z]); }
       p.nodes = nodes; p.links = linkNodes(nodes, scene.boxes(), 17); p.folk = d.folk; populate(p);
     }
   }
