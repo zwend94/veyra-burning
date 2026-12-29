@@ -86,16 +86,13 @@ import { HUB_DESKS, HUB_LIFTS, HUB_DISTRICTS, hubNodes, hubLamps, hubLiftAllowed
 import { fountainSlip } from './first-watch.js';
 import { openZenithGames, openZenithDirectory, openZenithCoverage, openZenithExhibit } from './zenith-ui.js';
 import { planetChartRow, chartTravel, chartDirections, INDOORS, CITY_FLOOR, placeLayer, standing, placeGeo, towers, connections, walkJoins, graph, plan } from './mapdata.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { createSaves, stow, unstow } from './saves.js';
 import { tickBuffs, CAP, rpgState, itemCount, def as itemDef } from './rpg.js';
 import { rainMesh, updateWeather } from './weather.js';
-import { CinePass } from './post.js';
 import { graphicsResources, sampleGraphicsFrame } from './graphics-diagnostics.js';
 import { placeSunShadow } from './shadow-anchor.js';
 import { renderProfile } from './render-profile.js';
+import { createGameComposer, drawGameComposer } from './game-composer.js';
 import { createPrologue, PROLOGUE_PILOT_LOOK } from './prologue.js';
 import { acquireAsset } from './asset-library.js';
 import { makeBridgeFilm } from './prologue-bridge.js';
@@ -103,7 +100,6 @@ import { createPreludeCueGate } from './prelude-cue-gate.js';
 import { createCampaignCinematics, allowedCinematicRail } from './campaign-cinematics.js';
 import { prologueCheckpoint, PROLOGUE_TITLE } from './prologue-state.js';
 import { stowBlade } from './melee.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 registerOrbit({
   zone: 'space', name: 'Veyra orbit', clearHeat: true,
@@ -167,24 +163,7 @@ function makeComposer() {
     composer.dispose();
   }
   composer = cine = null;
-  if (shaderTier > 0) {
-    // RenderPass writes the initial read target. CinePass writes and swaps
-    // the color-only target, then bloom and output read that color.
-    const colorTarget = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
-    composer = new EffectComposer(renderer, colorTarget);
-    const sceneTarget = composer.renderTarget2;
-    sceneTarget.depthBuffer = true;
-    sceneTarget.samples = shaderTier > 1 ? 4 : 0;
-    sceneTarget.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
-    composer.addPass(new RenderPass(scene, cam));
-    composer.addPass(cine = new CinePass(shaderTier));
-    const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .4, .5, 1);
-    for (const target of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) {
-      target.depthBuffer = false;
-    }
-    composer.addPass(bloom);
-    composer.addPass(new OutputPass());
-  }
+  if (shaderTier > 0) ({ composer, cine } = createGameComposer(renderer, scene, cam, shaderTier));
   const shadow = lights.sun.shadow;
   const extent = Math.min(shadowSize || 1, renderer.capabilities.maxTextureSize);
   lights.sun.castShadow = shadowSize > 0;
@@ -991,11 +970,8 @@ function draw() {
   if (cine) { const sp = !!orbitFor(G.zone), v = G.mode === 'fly' ? G.veh : null, day = smooth(-.08, .1, env.sunDir.value.y), low = 1 - .6 * smooth(.2, .7, env.sunDir.value.y); sunC.copy(lights.sun.color).multiplyScalar(sp ? .8 : day * low);
     cine.aim(cam, indoorPost({ sun: env.sunDir.value, sunCol: sunC, fogCol: env.fogCol, haze: sp ? 0 : 1, shaft: sp ? .45 : .9, night: sp ? 0 : env.night.value, wet: Math.max(env.wet, sp ? 0 : env.night.value * .3 * air.reflect), rain: env.rain, time: G.time % 1000, speed: v && down('boost') && v.boost > 0 ? Math.min(1, v.vel.length() / 260) : 0 })); } 
   prepareHaldenShadows();
-  if (composer) {
-    composer.readBuffer = composer.renderTarget2;
-    composer.writeBuffer = composer.renderTarget1;
-    composer.render();
-  } else renderer.render(scene, cam);
+  if (composer) drawGameComposer(composer);
+  else renderer.render(scene, cam);
 }
 function frame(t) {
   requestAnimationFrame(frame);
