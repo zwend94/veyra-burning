@@ -70,8 +70,24 @@ const go = k => pos.copy(V3(S.spotXZ(k)[0], D.height(...S.spotXZ(k)), S.spotXZ(k
   for (const m of ['close', 'keep']) { let s = S.cleanSeven({ step: 1 }); for (const [k, w] of m === 'close' ? [['hestia', 'a']] : [['cosimo', 'a']]) s = S.promise(s, k, w); const r = S.callVote(s, m); assert.equal(r.motion, m); const f = {}; applySevenTerms(f, r); applySevenTerms(f, r); assert.equal(Object.keys(f.econ.lasting).length, 2); } ok('The Borrowed Chair: bargaining, a finite purse, all three motions');
 }
 {
-  go('letters'); tick(); assert.ok(!handles.some(h => h.zone === 'chandra' && h.label.includes('satchel'))); press('anselm'); pick('Take the four'); press('letters', 'letters in your satchel'); assert.match(line, /thumbprint/); const c0 = G.credits;
-  press('mirabel'); pick('Offer an undelivered'); pick('scented'); assert.match(line, /somebody else/); assert.equal(st().letters, 0); for (const [k, t] of [['mirabel', 'ring stain'], ['berit', 'rattles'], ['cosimo', 'scented'], ['wren', 'thin one']]) { press(k); pick('Offer an undelivered'); pick(t); } assert.equal(st().letters, 15); assert.equal(G.credits, c0 + 480); press('anselm'); assert.equal(G.credits, c0 + 1000); press('anselm'); assert.equal(G.credits, c0 + 1000); ok('Dead Letters: wrong hands refused, four delivered, paid once');
+  go('letters'); tick(); assert.ok(!handles.some(h => h.zone === 'chandra' && h.label.includes('satchel')));
+  press('anselm'); const staleAccept=opts.find(o=>o.t.includes('Take the four')).f, acceptedAt=saves;
+  pick('Take the four');assert.equal(st().post,true);assert.equal(saves,acceptedAt+1);assert.equal(value('chandra-anselm',slots.read(1).flags),6);
+  staleAccept();assert.equal(saves,acceptedAt+1);reload();assert.equal(value('chandra-anselm'),6);staleAccept();assert.equal(saves,acceptedAt+1);
+  press('letters', 'letters in your satchel'); assert.match(line, /thumbprint/); const c0 = G.credits, xp0=G.rpg.xp;
+  press('mirabel'); pick('Offer an undelivered'); pick('scented'); assert.match(line, /somebody else/); assert.equal(st().letters, 0);assert.equal(G.credits,c0);assert.equal(G.rpg.xp,xp0);
+  for (const [i,[k,t]] of [['mirabel','ring stain'],['berit','rattles'],['cosimo','scented'],['wren','thin one']].entries()) {
+    const relationship=value('chandra-'+k),writes=saves,previousNotes=journalSave().log.filter(l=>/Delivered a letter/.test(l.text)).length;
+    press(k);const oldOffer=opts.find(o=>o.t.includes('Offer an undelivered')).f;pick('Offer an undelivered');const oldDelivery=opts.find(o=>o.t.includes(t)).f;
+    pick(t);assert.equal(saves,writes+1);assert.equal(G.credits,c0+120*(i+1));assert.equal(G.rpg.xp,xp0+45*(i+1));
+    const earned=slots.read(1);assert.equal(earned.credits,G.credits);assert.equal(earned.flags.sevenbridge.letters,st().letters);assert.equal(earned.rpgx.rpg.xp,G.rpg.xp);
+    assert.equal(value('chandra-'+k,earned.flags),Math.min(100,relationship+12));assert.equal(earned.rpgx.journal.log.filter(l=>/Delivered a letter/.test(l.text)).length,previousNotes+1);
+    const stable=JSON.stringify(snapshot());oldOffer();oldDelivery();assert.equal(JSON.stringify(snapshot()),stable);assert.equal(saves,writes+1);
+    reload();assert.equal(value('chandra-'+k),Math.min(100,relationship+12));assert.equal(G.rpg.xp,xp0+45*(i+1));
+    oldOffer();oldDelivery();assert.equal(saves,writes+1);press(k);assert.ok(!opts.some(o=>o.t.includes('Offer an undelivered')));
+  }
+  assert.equal(st().letters, 15); assert.equal(G.credits, c0 + 480); press('anselm'); assert.equal(G.credits, c0 + 1000); assert.equal(G.rpg.xp,xp0+330);reload();
+  press('anselm'); assert.equal(G.credits, c0 + 1000);assert.equal(G.rpg.xp,xp0+330);ok('Dead Letters: wrong hands refused; acceptance and each actual delivery persist XP, relationship, note and payment in one Format 2 save; no stale or repeated payment');
 }
 {
   press('wren'); pick('follow it up'); for (const k of ['post1', 'post2', 'post3']) press(k); assert.equal(st().wood.step, 2); press('post3'); const c0 = G.credits; press('glasstree'); pick('Just out for a walk'); assert.equal(st().wood.choice, 'keep'); assert.equal(G.credits, c0 + 260); press('glasstree'); assert.equal(opts.length, 1); press('wren'); assert.match(line, /seasonal/); assert.ok(unlocked('sevenbridge-goodnight')); assert.equal(S.woodAct({ wood: { step: 2, posts: 7 } }, 'choose', 'tell').wood.choice, 'tell'); ok('Three Times at Dusk: posts, the tree and both answers');
