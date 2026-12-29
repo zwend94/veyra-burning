@@ -47,11 +47,13 @@ export class Kit {
   constructor() { this.l = []; this.g = []; }
   // o: {rx,ry,rz, glow:number (emissive, 1-4), flat:true to disable tint jitter}
   add(geo, c, x, y, z, sx, sy, sz, o = {}) {
-    const g = geo.index ? geo.toNonIndexed() : geo, a = g.attributes.position.array, n = a.length;
+    const source = geo.index && (geo.attributes.position.isInterleavedBufferAttribute || geo.attributes.position.itemSize !== 3) ? geo.toNonIndexed() : geo;
+    const a = source.attributes.position.array, index = source.index?.array, n = index ? index.length * 3 : a.length;
     _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(o.rx || 0, o.ry || 0, o.rz || 0)), _s.set(sx, sy, sz));
     const out = new Float32Array(n), e = _m.elements, neg = sx * sy * sz < 0;
     for (let i = 0; i < n; i += 3) {
-      const X = a[i], Y = a[i + 1], Z = a[i + 2];
+      const j = index ? index[i / 3] * 3 : i;
+      const X = a[j], Y = a[j + 1], Z = a[j + 2];
       let k = i; if (neg) { const r = (i / 3) % 3; k = i + (r === 1 ? 3 : r === 2 ? -3 : 0); }
       out[k] = e[0] * X + e[4] * Y + e[8] * Z + e[12]; out[k + 1] = e[1] * X + e[5] * Y + e[9] * Z + e[13]; out[k + 2] = e[2] * X + e[6] * Y + e[10] * Z + e[14];
     }
@@ -102,15 +104,22 @@ export class Kit {
   // compact: colour in 16 bits and normals in 8, to save memory where a district carries a lot of detail
   static merge(list, compact, normals = true) {
     let n = 0; for (const e of list) n += e.p.length;
-    const pos = new Float32Array(n), col = new Float32Array(n); let k = 0;
-    for (const e of list) { pos.set(e.p, k); for (let i = 0; i < e.p.length; i += 3) { col[k + i] = e.r; col[k + i + 1] = e.g; col[k + i + 2] = e.b; } k += e.p.length; }
+    const pos = new Float32Array(n), col = compact ? new Uint16Array(n) : new Float32Array(n);
+    const encode = compact ? value => Math.round(Math.min(1, Math.fround(value)) * 65535) : value => value;
+    let k = 0;
+    for (const e of list) {
+      pos.set(e.p, k);
+      const r = encode(e.r), g = encode(e.g), b = encode(e.b);
+      const end = k + e.p.length;
+      for (; k < end; k += 3) { col[k] = r; col[k + 1] = g; col[k + 2] = b; }
+    }
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3, !!compact));
     if (normals) g.computeVertexNormals();
     if (compact) {
-      const nr = g.attributes.normal.array, ni = new Int8Array(nr.length), ci = new Uint16Array(col.length);
-      for (let i = 0; i < nr.length; i++) { ni[i] = Math.round(nr[i] * 127); ci[i] = Math.round(Math.min(1, col[i]) * 65535); }
-      g.setAttribute('normal', new THREE.BufferAttribute(ni, 3, true)); g.setAttribute('color', new THREE.BufferAttribute(ci, 3, true));
+      const nr = g.attributes.normal.array, ni = new Int8Array(nr.length);
+      for (let i = 0; i < nr.length; i++) ni[i] = Math.round(nr[i] * 127);
+      g.setAttribute('normal', new THREE.BufferAttribute(ni, 3, true));
     }
     if (list.some(e => e.s)) { const s = new Uint8Array(n / 3); let j = 0; for (const e of list) { s.fill(e.s || 0, j, j += e.p.length / 3); } g.setAttribute('surf', new THREE.BufferAttribute(s, 1)); }
     return g;

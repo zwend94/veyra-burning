@@ -8,24 +8,26 @@ Each row records an executable mission, local stage, or checkpoint. Identifiers 
 
 Keep original content registered in the base game. For proposed expansion reuse, use separate registered campaign/node IDs and a scoped adapter for eligible prior outcomes. Default to missing optional knowledge when a player has not completed a local arc. Preserve source route and reward keys, witness consent and Hush revelation gates on older saves and rollback. Reuse shared native APIs and test isolated fixtures before promotion.
 
+The treatment column follows the [creative direction](GALACTIC_CREATIVE_DIRECTION.md). *Preserve*: leave the shipped mission alone. *Enhance*: dialogue, staging or sound only. *Recontextualize*: a new way in, same evidence and result. *Expand*: one optional addition. *Side quest*: shorter and warmer. No treatment changes an ID, checkpoint, reward, choice or save field, and none is authorised for implementation.
+
 ## The Uncounted Run
 
 Proposed conversion campaign `the-uncounted-run-v2` in `base-game`. The memory is one chronological unit. Format-2 checkpoint recovery, fallback to Halden and borrowed-kit disposal precede any new scene activation.
 
-| Existing identifier and route | Native gameplay | Proposed narrative purpose |
-| --- | --- | --- |
-| `prologue:briefing` · Memory briefing | Bridge briefing, borrowed pilot controls | Record which workers authorized the journey before accepting the dispatch. |
-| `prologue:flight` · Relay shuttle flight | Follow two guide rings | Require a practice approach that keeps the courier within civilian escort distance. |
-| `prologue:battle` · Relay shuttle defence | Defend the relay shuttle | The protected courier carries a hearing date as well as a tally. |
-| `prologue:chart` · First Kharuun skip | Navigate to Kharuun and begin descent | Send the new pilot to a public clinic staging pad to learn landing priority. |
-| `prologue:landing` · Ashwater landing | Controlled descent, Land interaction | Introduce a pad crew responsible for closing the landing log. |
-| `prologue:walk` · Cross to the relay | Ground traversal with temporary practice kit | Use the walk to show how receiving staff live beyond the official boundary. |
-| `prologue:survey` · Inspect the abandoned tally | Interact with tally | Mark two entries as unconfirmed and leave their owners a correction channel. |
-| `prologue:defend` · Clear relay interference | Ground encounter and temporary Hush | The local keeper must remain free to append a dissenting dispatch. |
-| `prologue:confront` · Answer Lord Malek | Approach and dialogue transition | Give the memory pilot a clear obligation to protect the copy's custody. |
-| `prologue:duel` · The lost duel | Guard and strike for a scripted survival interval | Measure success by keeping civilian testimony available through departure. |
-| `prologue:listen` · Transmit the water manifest | Relay interaction and ground-to-bridge transition | Transmit a routing acknowledgment alongside the permitted figures so a receiver can later prove delivery. |
-| `prologue:debrief` · Valech debrief | Cinematic teardown, tutorial recovery | Log the difference between a dispatch and a receipt as a gap to investigate in the present. |
+| Existing identifier and route | Native gameplay | Treatment | Proposed narrative purpose |
+| --- | --- | --- | --- |
+| `prologue:briefing` · Memory briefing | Bridge briefing, borrowed pilot controls | Enhance | Somebody has counted the wells of the dry flats and left people out. Valech wants the page because it is proof; Mara wants it because she knows some of the names. |
+| `prologue:flight` · Relay shuttle flight | Follow two guide rings | Preserve | Leave as it is. It teaches flight in under two minutes. |
+| `prologue:battle` · Relay shuttle defence | Defend the relay shuttle | Enhance | The shuttle's crew keep talking through the fight, and one of them is nine minutes from the end of a double shift and would like to be alive for it. |
+| `prologue:chart` · First Kharuun skip | Navigate to Kharuun and begin descent | Preserve | Leave as it is. |
+| `prologue:landing` · Ashwater landing | Controlled descent, Land interaction | Enhance | The flats look empty until you are low enough to see lamps being put out, one house at a time, because a ship is coming. |
+| `prologue:walk` · Cross to the relay | Ground traversal with temporary practice kit | Preserve | Leave the quiet walk alone. Its restraint is the point. |
+| `prologue:survey` · Inspect the abandoned tally | Interact with tally | Preserve | Leave as it is. Finding the missing names is the strongest beat in the prologue. |
+| `prologue:defend` · Clear relay interference | Ground encounter and temporary Hush | Enhance | The raider is a local whose well is on the page. He thinks you have come to take it. |
+| `prologue:confront` · Answer Lord Malek | Approach and dialogue transition | Enhance | Malek is courteous. He asks for the page as if it were his umbrella, and offers the pilot a lift home. |
+| `prologue:duel` · The lost duel | Guard and strike for a scripted survival interval | Preserve | Leave as it is. Losing on purpose, for a reason, already works. |
+| `prologue:listen` · Transmit the water manifest | Relay interaction and ground-to-bridge transition | Preserve | Leave as it is. |
+| `prologue:debrief` · Valech debrief | Cinematic teardown, tutorial recovery | Recontextualize | End on the thing the pilot of this memory never learned: whether anybody received it. |
 
 Source [prologue.js](../js/prologue.js) · [prologue-state.js](../js/prologue-state.js) · [prologue-bridge.js](../js/prologue-bridge.js)
 
@@ -33,16 +35,16 @@ Source [prologue.js](../js/prologue.js) · [prologue-state.js](../js/prologue-st
 
 Proposed conversion campaign `veyra-duty-roster` in `base-game`. Legacy story indices, nested revised stages, contact options, awarded items and Halden default entry must pass together.
 
-| Existing identifier and route | Native gameplay | Proposed narrative purpose |
-| --- | --- | --- |
-| `story:0` · Grease and Gravity / Awakening | Board Kestrel, flight lesson, Canopy landing, Ibb form, optional nested first Push | Have Marsh share a simple rule for community custody, then make Ibb's case test that rule under pressure. |
-| `story:1` · The Broken Compass / The First Blade | Cantina talks, localized defence, optional first-blade gate | Let Tamsin seek a civilian liaison and make Tollo's instruction a disagreement about obligations. |
-| `story:2` · Break Atmosphere / The Mentor | Atmospheric transit, docking, briefing, optional Varro lesson | Give Varro a duty roster that records when a civilian passenger may refuse a lift. |
-| `story:3` · First Blood / The Dominion Hunter | Two-wave escort, optional relief pilot, optional dock duel | Test whether the squadron counts surviving vessels, people, and empty berths separately. |
-| `story:4` · Put Out Its Eyes / The Lost Sanctuary | Three relay encounters, optional Hush lever and custody route | Use the interruption to reveal which civilian routes relied on the relay logs, then let Tacet keep two inconsistent readings. |
-| `story:5` · Black Cargo / Forbidden Knowledge | Terminal interaction, heat recovery, witness/confidentiality choice | Separate transfer of physical access credentials from a protected record of their issuance. |
-| `story:6` · Belly of the Beast / The Apprentice | Native ship combat, docking, reactor interaction, escape timer, optional apprentice beat | Treat the apprentice's ability to make an independent decision as the resulting test of instruction. |
-| `story:7` · Meridian Falls / Lord Malek | Fleet battle, core encounter, optional communications and aftermath | Create a relay of accountability that starts after the carrier falls, with Malek retaining his own unresolved claim. |
+| Existing identifier and route | Native gameplay | Treatment | Proposed narrative purpose |
+| --- | --- | --- | --- |
+| `story:0` · Grease and Gravity / Awakening | Board Kestrel, flight lesson, Canopy landing, Ibb form, optional nested first Push | Enhance | You are carrying seedlings from the lowest dock to the highest garden, and Ibb wants a form for each one. Make the climb the first time the city takes your breath away. |
+| `story:1` · The Broken Compass / The First Blade | Cantina talks, localized defence, optional first-blade gate | Preserve | Leave as it is. A recruitment interrupted by the state is a good scene. |
+| `story:2` · Break Atmosphere / The Mentor | Atmospheric transit, docking, briefing, optional Varro lesson | Enhance | The first time above the licence line. Let the noise of the city stop, and let Varro notice you noticing. |
+| `story:3` · First Blood / The Dominion Hunter | Two-wave escort, optional relief pilot, optional dock duel | Enhance | The people on the haulers have never seen a sky. They describe it to each other on the open channel while you keep them alive under it. |
+| `story:4` · Put Out Its Eyes / The Lost Sanctuary | Three relay encounters, optional Hush lever and custody route | Enhance | With each dish down, a part of the city goes quiet that had been listened to for years. Ordinary people begin to talk. |
+| `story:5` · Black Cargo / Forbidden Knowledge | Terminal interaction, heat recovery, witness/confidentiality choice | Enhance | Walk into the Court as a delivery and out as the most wanted person in Veyra. The tension belongs in the lift. |
+| `story:6` · Belly of the Beast / The Apprentice | Native ship combat, docking, reactor interaction, escape timer, optional apprentice beat | Preserve | Leave as it is. The run out is the best timed sequence in the game. |
+| `story:7` · Meridian Falls / Lord Malek | Fleet battle, core encounter, optional communications and aftermath | Preserve | Leave as it is. |
 
 Source [missions.js](../js/missions.js) · [act1-campaign.js](../js/act1-campaign.js) · [act1-state.js](../js/act1-state.js) · [first-watch.js](../js/first-watch.js) · [mission-cues.js](../js/mission-cues.js)
 
@@ -50,15 +52,15 @@ Source [missions.js](../js/missions.js) · [act1-campaign.js](../js/act1-campaig
 
 Proposed conversion campaign `veyra-public-works` in `base-game`. Existing Act III branches, world access and deep hall traversal remain intact. No imported clue resolves an open Hush mystery.
 
-| Existing identifier and route | Native gameplay | Proposed narrative purpose |
-| --- | --- | --- |
-| `story:8` · After the Fire: The Dark Buoy | Tether arrival, conversation, Hollow encounter | Find a lamp keeper who maintains a practical agreement with workers still employed by the old office. |
-| `story:9` · After the Fire: The Hollow | Push/Pull plates, lesson and Anchorage relay | Teach how to record an unreliable observation before investigating an unreliable signature. |
-| `story:10` · After the Fire: Still Water | Push, Pull, counterweight and Leap traversal | Allow a maintenance apprentice to record an alternative reading of the same signal. |
-| `story:11` · After the Fire: The Counterweight | Foundry hall, Push/Pull mechanisms, cut and choose | Put the safe teaching under the control of people who maintain the channel. |
-| `story:12` · The Quiet War: The Drowning | Witness conversation and first district liberation route | Collect a local resident's testimony before promising a citywide response. |
-| `story:13` · The Quiet War: The Last Violet Flag | Second district liberation route and Court dialogue | Ask Hale to introduce a waitlist of civilian needs while the old office leaves its posts. |
-| `story:14` · The Quiet War: A Public Count | Counterweight encounter with eligible allies, Court hearing, independent receipt custody | Give each mandate one local service that residents can challenge on a defined date. |
+| Existing identifier and route | Native gameplay | Treatment | Proposed narrative purpose |
+| --- | --- | --- | --- |
+| `story:8` · After the Fire: The Dark Buoy | Tether arrival, conversation, Hollow encounter | Enhance | A buoy that should be broadcasting is not, on purpose. The person who switched it off has been alone long enough to be bad at doors. |
+| `story:9` · After the Fire: The Hollow | Push/Pull plates, lesson and Anchorage relay | Preserve | Leave as it is. The paired plates teach listening by doing it. |
+| `story:10` · After the Fire: Still Water | Push, Pull, counterweight and Leap traversal | Expand | Give the second hall one more room, older than its neighbours, where the way through is to stop trying. |
+| `story:11` · After the Fire: The Counterweight | Foundry hall, Push/Pull mechanisms, cut and choose | Enhance | The choice about who learns this should be asked by somebody who wants to learn it. |
+| `story:12` · The Quiet War: The Drowning | Witness conversation and first district liberation route | Preserve | Leave Vane's account exactly as approved. |
+| `story:13` · The Quiet War: The Last Violet Flag | Second district liberation route and Court dialogue | Enhance | Take the flag down in a district where people have grown used to it, and where one of them asks whether you brought another. |
+| `story:14` · The Quiet War: A Public Count | Counterweight encounter with eligible allies, Court hearing, independent receipt custody | Enhance | Levrin has kept one street safe by terrible means. The street comes to watch. |
 
 Source [veyra-campaign.js](../js/veyra-campaign.js) · [veyra-campaign-state.js](../js/veyra-campaign-state.js) · [veyra-campaign-rooms.js](../js/veyra-campaign-rooms.js) · [mission-cues.js](../js/mission-cues.js)
 
@@ -66,16 +68,16 @@ Source [veyra-campaign.js](../js/veyra-campaign.js) · [veyra-campaign-state.js]
 
 Proposed conversion campaign `common-carrier-arbitration` in `second-republic-common-carrier-arbitration`. Preserve the existing early base-game route, independent worlds, stage re-entry, duration and neutral routes. A dormant later conversion uses its own scoped choices and its own authoring ID.
 
-| Existing identifier and route | Native gameplay | Proposed narrative purpose |
-| --- | --- | --- |
-| `cv_arrivals` · The Ship That Arrived | Compare three posters, choose witness terms, retrieve tender recorder and choose hearing/joint | Begin with a ferry-dependent neighbourhood setting its own criteria for reopening a cancelled voyage. |
-| `cv_kharuun` · Water, Signed For | Ashwater inquiry, fallen-pod encounter and filter allocation | Ask a water co-op to decide who underwrites replacement filters when first accounts conflict. |
-| `cv_elyndra` · The Kept Observation | Six tide marks, buoy recording and protected/open decision | Let witnesses establish a brief correction window for navigational broadcasts. |
-| `cv_chandra` · A Head Count | Three resident interviews and Assembly decision | Audit a volunteer relief rota whose entries erase residents who cannot attend in person. |
-| `cv_habes` · The Courtesy of the House | Fictional orbital encounter, land at Glassmere, compare reception book and bill | Ask whose insurance applies when a passenger voyage misses a sheltered berth. |
-| `cv_margin` · The New Hope | Lamp sequence, freighter rendezvous, branching escort and care arrangement | Let the stranded vessel's quartermaster decide whether to request a public resupply or a private evacuation. |
-| `cv_table` · Terms at the Table | Zenith arrival, five witness interactions, amendable clause hearing | Convene an independent common-carrier arbitration whose jurisdiction ends at the passenger pier. |
-| `cv_lane` · The Next Departure | Fictional convoy crossing, conditional escort and arrival epilogue | Carry out a public demonstration of the compact and open a dispute channel on the first return fare. |
+| Existing identifier and route | Native gameplay | Treatment | Proposed narrative purpose |
+| --- | --- | --- | --- |
+| `cv_arrivals` · The Ship That Arrived | Compare three posters, choose witness terms, retrieve tender recorder and choose hearing/joint | Preserve | Leave as it is. Three posters and one ship is a real hook. Keep it as the first major campaign. |
+| `cv_kharuun` · Water, Signed For | Ashwater inquiry, fallen-pod encounter and filter allocation | Enhance | Two families have been told that the same water is theirs, by the same kind stranger. The filters will run out before the argument does. |
+| `cv_elyndra` · The Kept Observation | Six tide marks, buoy recording and protected/open decision | Enhance | The buoy recorded a ship calling for its tender long after the ship was supposed to be gone. Somebody on the shore has been answering it every night. |
+| `cv_chandra` · A Head Count | Three resident interviews and Assembly decision | Enhance | Three people swear they spoke to the missing apprentice, on the same evening, in different quarters. All three are being truthful. |
+| `cv_habes` · The Courtesy of the House | Fictional orbital encounter, land at Glassmere, compare reception book and bill | Preserve | Leave the shipped encounter. The bill is funny and the lead is clear. |
+| `cv_margin` · The New Hope | Lamp sequence, freighter rendezvous, branching escort and care arrangement | Preserve | Leave as it is. The lamp sequence and the silent freighter are the campaign's best adventure. |
+| `cv_table` · Terms at the Table | Zenith arrival, five witness interactions, amendable clause hearing | Enhance | Make it a dinner before it is a hearing. Everyone at the table has arrived with a grudge and an appetite. |
+| `cv_lane` · The Next Departure | Fictional convoy crossing, conditional escort and arrival epilogue | Enhance | Fly the first voyage nobody was forced to make. The passengers applaud the wrong moment. |
 
 Source [convergence-state.js](../js/convergence-state.js) · [convergence.js](../js/convergence.js) · [convergence-script.js](../js/convergence-script.js) · [mission-cues.js](../js/mission-cues.js)
 
@@ -83,20 +85,20 @@ Source [convergence-state.js](../js/convergence-state.js) · [convergence.js](..
 
 Proposed conversion campaign `lamplighters-appeal` in `lost-institutions-lamplighters-appeal`. Validate the twelve-job route, consent and independent endings. Keep this local route playable without a Veyra Act II or expansion completion requirement.
 
-| Existing identifier and route | Native gameplay | Proposed narrative purpose |
-| --- | --- | --- |
-| `ug1` · Names on the Wall | Three leads, yard encounter, rescue and three-way custody | Have the tally house distinguish an unexplained absence from a person declining to report for work. |
-| `ug2` · The Long Drain | Travel to rival territory in chosen order and compare ledgers | Let each crew file its own corrected account without ceding its access claim. |
-| `ug3` · Ledger of the Low | Three pressure readings and Sprat invitation | Make Sprat propose an explicit boundary for where his account can be used. |
-| `ug4` · A Seat at the Table | Parley and alternate allies | Require each backer to publish the limit of its rescue remit. |
-| `ug5` · The Quiet Works | Service route, papers or encounter, then disposition | Open a narrow public right to appeal with the least exposing evidence the player secured. |
-| `ug6` · Archivist Venn | Reading-room encounter plus release/detain | Hear a clerk explain how they would resign from a harmful process without surrendering the witness archive. |
-| `ug7` · Hear the Door | Push, Pull, Leap and custody choice | Test whether publication creates an obligation to teach every applicant or only those able to witness safely. |
-| `ug8` · Ground Truth | Pillar encounter, read meters, choose guard | Treat the watch as a rotating community duty whose authority ends with its shift. |
-| `ug9` · The Floor Votes | Footings scene and consent decision | Center the community's right to revise the rescue agreement through a witness review. |
-| `ug10` · Last Lift Down | Rigging/lift encounter and three access rules | Distinguish getting the final crew across from choosing who pays for future crossings. |
-| `ug11` · The Bell | Annex traverse, confrontation and three resolutions | Let the Floor define the first practical obligation after the decision. |
-| `ug12` · Floor and Sky | Boundary walk, discussions and epilogue | Give one resident the right to lodge a later repair appeal whatever the ending. |
+| Existing identifier and route | Native gameplay | Treatment | Proposed narrative purpose |
+| --- | --- | --- | --- |
+| `ug1` · Names on the Wall | Three leads, yard encounter, rescue and three-way custody | Preserve | Leave as it is. Names on a wall, and one still wet. |
+| `ug2` · The Long Drain | Travel to rival territory in chosen order and compare ledgers | Enhance | Two gangs each believe the other is taking people. Travel between them carrying proof that neither is. |
+| `ug3` · Ledger of the Low | Three pressure readings and Sprat invitation | Enhance | The pumps ran on nights when no one was there to run them. Sprat knows, because he was hiding behind one. |
+| `ug4` · A Seat at the Table | Parley and alternate allies | Preserve | Leave as it is. Choosing whose help to owe is already a strong decision. |
+| `ug5` · The Quiet Works | Service route, papers or encounter, then disposition | Preserve | Leave as it is. |
+| `ug6` · Archivist Venn | Reading-room encounter plus release/detain | Preserve | Leave Venn as she is. She is the best-argued antagonist in the shipped game and a model for the new ones. |
+| `ug7` · Hear the Door | Push, Pull, Leap and custody choice | Preserve | Leave as it is. Hessel's scene stays ambiguous and its wording is locked. |
+| `ug8` · Ground Truth | Pillar encounter, read meters, choose guard | Enhance | The pillar groans in a rhythm. Whoever keeps the watch will hear it for the rest of their life. |
+| `ug9` · The Floor Votes | Footings scene and consent decision | Enhance | Dannet's name would win the argument. He still counts lamps when he is frightened, and the room is full of lamps. |
+| `ug10` · Last Lift Down | Rigging/lift encounter and three access rules | Enhance | One lift, more people than it holds, and a crew member who has decided not to say so. |
+| `ug11` · The Bell | Annex traverse, confrontation and three resolutions | Preserve | Leave as it is. |
+| `ug12` · Floor and Sky | Boundary walk, discussions and epilogue | Enhance | Walk back up through every place you came down by, and find each one a little changed. |
 
 Source [underground.js](../js/underground.js) · [veyra-underground.js](../js/veyra-underground.js) · [veyra-campaign-state.js](../js/veyra-campaign-state.js) · [mission-cues.js](../js/mission-cues.js)
 
@@ -104,13 +106,13 @@ Source [underground.js](../js/underground.js) · [veyra-underground.js](../js/ve
 
 Proposed conversion campaign `kharuun-water-stewards` in `base-game`. All five acts preserve local evidence, outcome enums, transport and neutral access. Optional frontier callbacks continue on the existing local state.
 
-| Existing identifier and route | Native gameplay | Proposed narrative purpose |
-| --- | --- | --- |
-| `kharuun-main-1` · The Dry Line | Dustrunner, coupling salvage, wreck encounter, mast choice, well report | Give households a choice over who can contest meter errors once water returns. |
-| `kharuun-main-2` · The Price of Water | Canal travel, weir encounter or agreement, relay of terms | Give the repair crews an explicit claim to downtime and maintenance regardless of supplier. |
-| `kharuun-main-3` · What the Reach Remembers | Locate three marks, compare hypotheses, choose custody | Set up a public witness calendar so survey rights can expire when a claim fails. |
-| `kharuun-main-4` · Irongrave’s Ledger | Visit Glass/Redscar/Irongrave; choose audit, restitution or withdrawal | Return power to a receiving clerk who can reopen a case without traveling back to the district that charged them. |
-| `kharuun-main-5` · The Thirsting World | Travel to witnesses, convene a sitting, change settlement prices | Write a public review date into all three settlements and show the cost of keeping it. |
+| Existing identifier and route | Native gameplay | Treatment | Proposed narrative purpose |
+| --- | --- | --- | --- |
+| `kharuun-main-1` · The Dry Line | Dustrunner, coupling salvage, wreck encounter, mast choice, well report | Enhance | The well at Ashwater has gone from bitter to dry. Cross the flats for a coupling inside a wreck that something else has already found. |
+| `kharuun-main-2` · The Price of Water | Canal travel, weir encounter or agreement, relay of terms | Enhance | The woman who controls the weir grew up thirsty and has sworn never to be again. |
+| `kharuun-main-3` · What the Reach Remembers | Locate three marks, compare hypotheses, choose custody | Enhance | The survey marks point to a spring that is not there. The herders say it moves. They are right. |
+| `kharuun-main-4` · Irongrave’s Ledger | Visit Glass/Redscar/Irongrave; choose audit, restitution or withdrawal | Recontextualize | Follow a toll collector's own route, stop by stop, and arrive at the yard already knowing what each stop cost somebody. |
+| `kharuun-main-5` · The Thirsting World | Travel to witnesses, convene a sitting, change settlement prices | Enhance | Bring them all to one well at dusk and find out whether thirsty people can share. |
 
 Source [kharuun.js](../js/kharuun.js) · [khstory.js](../js/khstory.js) · [khact2.js](../js/khact2.js) · [khact3.js](../js/khact3.js) · [khact45.js](../js/khact45.js)
 
@@ -118,15 +120,15 @@ Source [kharuun.js](../js/kharuun.js) · [khstory.js](../js/khstory.js) · [khac
 
 Proposed conversion campaign `elyndra-witness-charter` in `base-game`. Preserve six registered site routes, charter state and paid rewards, repeatable surveys and later optional investigations.
 
-| Existing identifier and route | Native gameplay | Proposed narrative purpose |
-| --- | --- | --- |
-| `elyndra:0` · The Terms of Observation | Meet Sere and enter a local charter | Ask each new witness to decide where their first observation may be kept. |
-| `elyndra:1` · The Living Record | Travel to Verdant Reach, inspect study marker | Allow a ranger to mark a missed observation honestly so later researchers do not read absence as a zero. |
-| `elyndra:2` · A Licence to Take | Shattered Coast site and signed manifest interaction | Let residents challenge custody of a stamped salvage load without blocking commercial access. |
-| `elyndra:3` · Above the Rain | Skyroot transfer and research record | Record which reading had a calibration witness, and let later researchers judge either reading. |
-| `elyndra:4` · The Unassigned Stone | Walk the basin and operate field marker | Let site maintainers record a right to leave an object unattributed regardless of donor pressure. |
-| `elyndra:5` · The Pressure Gallery | Traverse protected approach and inspect read point | Show how a worker decides whether a confidential log can support a public maintenance notice. |
-| `elyndra:6` · The Right to Refuse | Return with recorded observations and choose preserve/licensed/sealed | Give stakeholders a bounded review after their first active decision on the three routes. |
+| Existing identifier and route | Native gameplay | Treatment | Proposed narrative purpose |
+| --- | --- | --- | --- |
+| `elyndra:0` · The Terms of Observation | Meet Sere and enter a local charter | Enhance | Crownwater floats, and on the day you arrive it has drifted somewhere it should not be able to. |
+| `elyndra:1` · The Living Record | Travel to Verdant Reach, inspect study marker | Enhance | Find the tidewings by following them. They nest where the maps show open sea. |
+| `elyndra:2` · A Licence to Take | Shattered Coast site and signed manifest interaction | Enhance | The wreck is stripped, licensed and still warm. |
+| `elyndra:3` · Above the Rain | Skyroot transfer and research record | Enhance | Climb above the rain for the first time and see that one star has a twin that the archive has never drawn. |
+| `elyndra:4` · The Unassigned Stone | Walk the basin and operate field marker | Preserve | Leave as it is. A stone that you are asked not to explain is exactly right. |
+| `elyndra:5` · The Pressure Gallery | Traverse protected approach and inspect read point | Expand | Make the pressure gallery a place to be afraid in: failing lamps, one bulkhead at a time, and a note from the last person who went. |
+| `elyndra:6` · The Right to Refuse | Return with recorded observations and choose preserve/licensed/sealed | Enhance | The Open Measure asks what you saw. Say it to the face of someone it will cost. |
 
 Source [elyndra-data.js](../js/elyndra-data.js) · [elyndra.js](../js/elyndra.js)
 
@@ -134,17 +136,17 @@ Source [elyndra-data.js](../js/elyndra-data.js) · [elyndra.js](../js/elyndra.js
 
 Proposed conversion campaign `chandra-public-works-docket` in `base-game`. Validate all four enacted combinations, distinct accountability callbacks, market effects and lower gate for neutral travel.
 
-| Existing identifier and route | Native gameplay | Proposed narrative purpose |
-| --- | --- | --- |
-| `chandra:0` · A Public Receipt: commission | Assembly interaction and carriage claim | Give claimants a safe way to prove an unserved request before filing a complaint. |
-| `chandra:1` · A Public Receipt: ministry copy | Ministry evidence conversation | Let the auditor acknowledge the limits of his office without waiving accountability. |
-| `chandra:2` · A Public Receipt: archive copy | Archive records interaction | Ask the keeper to separate conflict disclosure from authorization to name a household. |
-| `chandra:3` · A Public Receipt: college terms | College consultation and branch | Give people who disagree with a report a defined opportunity to respond. |
-| `chandra:4` · The Common Table: delegation | Accredited delegation conversation | Ask the delegation to file its authority in writing for the household services it speaks for. |
-| `chandra:5` · The Common Table: watershed | Garden records and watershed consultation | Provide a redacted operational baseline to the service staff regardless of how the case closes. |
-| `chandra:6` · The Common Table: proposal | Return to Assembly and select reform | Have the next scheduled date carry a specific service measure the public can question. |
-| `chandra:7` · The Open Ledger: witness | Public witness table conversation | Record at least one dissent before the clerk compiles a recommendation. |
-| `chandra:8` · The Open Ledger: ratification | Assembly sitting, local market and trust effects | Invite residents to document the next delivery at any lawful public counter. |
+| Existing identifier and route | Native gameplay | Treatment | Proposed narrative purpose |
+| --- | --- | --- | --- |
+| `chandra:0` · A Public Receipt: commission | Assembly interaction and carriage claim | Recontextualize | Someone has been paid to build a bridge that is not there. People have been walking to it for a year. |
+| `chandra:1` · A Public Receipt: ministry copy | Ministry evidence conversation | Side quest | A nervous official slips you a second page and hopes that you will not thank him. |
+| `chandra:2` · A Public Receipt: archive copy | Archive records interaction | Side quest | The archivist knows whose hand it is, and would much rather be asked than say so. |
+| `chandra:3` · A Public Receipt: college terms | College consultation and branch | Enhance | Publish and a guilty man falls on innocent people. Wait, and he has time to run. |
+| `chandra:4` · The Common Table: delegation | Accredited delegation conversation | Enhance | The delegation is charming, late and lying about one thing. Work out which over supper. |
+| `chandra:5` · The Common Table: watershed | Garden records and watershed consultation | Expand | Walk the watershed up to its source with a gardener who has never been that far, because there is a wall. |
+| `chandra:6` · The Common Table: proposal | Return to Assembly and select reform | Enhance | Choose between a watchdog with teeth and one that is trusted. Meet both candidates first. |
+| `chandra:7` · The Open Ledger: witness | Public witness table conversation | Recontextualize | The hall is full of people who were told that nobody would come. |
+| `chandra:8` · The Open Ledger: ratification | Assembly sitting, local market and trust effects | Enhance | Whatever you decided, walk home through the market and hear it argued about. |
 
 Source [chandra-data.js](../js/chandra-data.js) · [chandra-campaign.js](../js/chandra-campaign.js)
 
@@ -152,11 +154,11 @@ Source [chandra-data.js](../js/chandra-data.js) · [chandra-campaign.js](../js/c
 
 Proposed conversion campaign `habes-public-charter` in `base-game`. Preserve evidence masks, distinct market effects, no compulsory House ties and service continuation on closing.
 
-| Existing identifier and route | Native gameplay | Proposed narrative purpose |
-| --- | --- | --- |
-| `habes-main-1` · The Unwritten Seat | Accept public charter witness role, compare two evidence records, public opening | Set a limit to how long a difficult temporary vacancy can be hidden in a routine report. |
-| `habes-main-2` · The Price of Passage | Visit two estates/accounts, read evidence and propose compact | Separate maintenance and passenger obligations and ask travelers who paid twice to audit the continuing terms. |
-| `habes-main-3` · A Charter for Tomorrow | Registry vote, close public account, branch clauses change markets | Set the charter's first review around a measurable resident benefit. |
+| Existing identifier and route | Native gameplay | Treatment | Proposed narrative purpose |
+| --- | --- | --- | --- |
+| `habes-main-1` · The Unwritten Seat | Accept public charter witness role, compare two evidence records, public opening | Enhance | There is an empty line where an heir should be, and a whole palace has agreed to be polite about it. Be the first to be rude. |
+| `habes-main-2` · The Price of Passage | Visit two estates/accounts, read evidence and propose compact | Enhance | Two Houses have charged the same families for the same safe passage. Neither was there that night. |
+| `habes-main-3` · A Charter for Tomorrow | Registry vote, close public account, branch clauses change markets | Enhance | Three claimants, one chair, and the only one fit for it does not want it. |
 
 Source [habes-story.js](../js/habes-story.js) · [habes-data.js](../js/habes-data.js)
 
@@ -164,15 +166,15 @@ Source [habes-story.js](../js/habes-story.js) · [habes-data.js](../js/habes-dat
 
 Proposed conversion campaign `habes-renewal-record` in `generational-legacy-habes-renewal-record`. Carry main Habes policy forward without overriding it. Preserve all three axes of choice and four renewal outcomes.
 
-| Existing identifier and route | Native gameplay | Proposed narrative purpose |
-| --- | --- | --- |
-| `habes-court:1` · The Second Register: archive and sky log | Inspect archive and star almanac | Ask if the public copy failed through routine retirement of old records and keep rival accounts accessible. |
-| `habes-court:2` · The Second Register: the House claims | Two House conversations | Require each House to identify an affected service and actual delegated authority. |
-| `habes-court:3` · The compact marriage | Betrothal, refusal or carrying letters | Have the two participants define a private timetable separately from whatever the Houses sign. |
-| `habes-court:4` · The pilots’ claim | Interview harbor master, open ledger, propose seat/role/refuse | Let pilots apply their proposed remit first to a public berth appeal. |
-| `habes-court:5` · The order above Habes | Read order in Habes orbit | Introduce a civilian service interruption whose passengers can request a correction. |
-| `habes-court:6` · The unsigned order | Return the order to lectern and decide | Choose whether a current passenger incident needs a time-limited protective seal. |
-| `habes-court:7` · The renewal council | Council meeting and ending resolver | Require a named official to publish when the ruling takes administrative effect and give residents a neutral inquiry route. |
+| Existing identifier and route | Native gameplay | Treatment | Proposed narrative purpose |
+| --- | --- | --- | --- |
+| `habes-court:1` · The Second Register: archive and sky log | Inspect archive and star almanac | Enhance | The founding night has two star charts, and one of them shows a sky that night did not have. |
+| `habes-court:2` · The Second Register: the House claims | Two House conversations | Enhance | Dine with both sides on the same evening, and do not be caught between courses. |
+| `habes-court:3` · The compact marriage | Betrothal, refusal or carrying letters | Preserve | Leave as it is. Two people, two Houses and a letter. |
+| `habes-court:4` · The pilots’ claim | Interview harbor master, open ledger, propose seat/role/refuse | Enhance | The harbour pilots will not ask for a seat. They will simply stop, politely, at noon. |
+| `habes-court:5` · The order above Habes | Read order in Habes orbit | Enhance | A fleet moved on an order nobody signed. Find the ship still obeying it. |
+| `habes-court:6` · The unsigned order | Return the order to lectern and decide | Enhance | Opening the order will ruin someone who was trying to stop it. |
+| `habes-court:7` · The renewal council | Council meeting and ending resolver | Enhance | Every promise you made comes to the same dinner. |
 
 Source [habes-court.js](../js/habes-court.js) · [habes-data.js](../js/habes-data.js) · [habes-petition.js](../js/habes-petition.js)
 
@@ -180,13 +182,13 @@ Source [habes-court.js](../js/habes-court.js) · [habes-data.js](../js/habes-dat
 
 Proposed conversion campaign `veyra-companion-dossiers` in `base-game`. Preserve optionality, relationships and one-time awards. Separate companion influence from companion appearance and support.
 
-| Existing identifier and route | Native gameplay | Proposed narrative purpose |
-| --- | --- | --- |
-| `vc_tamsin` · Berth Four | Two leads, consent and potential final-fight support | Let a berth applicant document the refusal separately from the candidate chosen for relief. |
-| `vc_deke` · The Empty Roll | Two leads, carrier report and trust choice | Let Deke choose when the deck records a pilot's absence and when their family hears it. |
-| `vc_moth` · A Name Unfiled | Annex access, search, witness and custody choice | Let a subject correct their own record and decide whether a future clerk may look it up. |
-| `vc_vane` · Three of the Six Cuts | Three visits and method/custody conversation | Ask a workshop apprentice to identify one trace independently and keep misreadings as useful evidence. |
-| `ug_sprat` · The Name on the Other Side | Carry strongbox witness evidence to the lamp crew, choose filing | Let Sprat set a practical limit on disclosure for later service assignments. |
+| Existing identifier and route | Native gameplay | Treatment | Proposed narrative purpose |
+| --- | --- | --- | --- |
+| `vc_tamsin` · Berth Four | Two leads, consent and potential final-fight support | Enhance | Tamsin left someone on a dock once and has told the story wrongly ever since. |
+| `vc_deke` · The Empty Roll | Two leads, carrier report and trust choice | Enhance | Deke reads the names aloud. He gets one wrong on purpose, to see if you were listening. |
+| `vc_moth` · A Name Unfiled | Annex access, search, witness and custody choice | Preserve | Leave as it is. Moth's name is Moth's business. |
+| `vc_vane` · Three of the Six Cuts | Three visits and method/custody conversation | Enhance | Three students, three habits of one teacher. None of them can stand the other two. |
+| `ug_sprat` · The Name on the Other Side | Carry strongbox witness evidence to the lamp crew, choose filing | Preserve | Leave as it is. |
 
 Source [veyra-campaign.js](../js/veyra-campaign.js) · [veyra-underground.js](../js/veyra-underground.js) · [companions.js](../js/companions.js) · [companion-lines.js](../js/companion-lines.js) · [relations.js](../js/relations.js) · [mission-cues.js](../js/mission-cues.js)
 
@@ -194,10 +196,10 @@ Source [veyra-campaign.js](../js/veyra-campaign.js) · [veyra-underground.js](..
 
 Proposed conversion campaign `veyra-teaching-obligation` in `base-game`. Preserve opening route, memory kit separation and alternate legacy acquisition. No playable expansion is a prerequisite.
 
-| Existing identifier and route | Native gameplay | Proposed narrative purpose |
-| --- | --- | --- |
-| `hushQ:0` · What the Noise Hides | Collect echo observations, enter Hollow, gain stillblade, optional revised training | Use a mentor's trust to award a teaching obligation that survives the first successful lesson. |
-| `hushQ:1` · Three Quiet Rooms | Investigate Anchorage and Old Sorrow leads, return keepsakes. | Treat each item's owner as a possible teacher with the right to refuse a public retelling. |
+| Existing identifier and route | Native gameplay | Treatment | Proposed narrative purpose |
+| --- | --- | --- | --- |
+| `hushQ:0` · What the Noise Hides | Collect echo observations, enter Hollow, gain stillblade, optional revised training | Preserve | Leave as it is. The noise stops and a blade is there. Do not explain it. |
+| `hushQ:1` · Three Quiet Rooms | Investigate Anchorage and Old Sorrow leads, return keepsakes. | Expand | Each of the three rooms is quiet for a different reason, and one of them is quiet because someone is hiding. |
 
 Source [missions.js](../js/missions.js) · [act1-campaign.js](../js/act1-campaign.js) · [act1-state.js](../js/act1-state.js) · [hush-disciplines.js](../js/hush-disciplines.js)
 
@@ -205,11 +207,11 @@ Source [missions.js](../js/missions.js) · [act1-campaign.js](../js/act1-campaig
 
 Proposed conversion campaign `valech-receiving-copy` in `base-game`. Dispatch, contact and final custody are distinct beats. Local mandate and testimony outcomes coexist.
 
-| Existing identifier and route | Native gameplay | Proposed narrative purpose |
-| --- | --- | --- |
-| `arc.valech.receipt` · Unacknowledged cargo receipt | Read an optional workshop dispatch. | Make the receipt the player's first opportunity to choose between public and case-level access. |
-| `arc.valech.contact` · Relief relay | Anchorage callback scans the two receipts. | Allow the receiving crew to correct the allocation before it becomes a political talking point. |
-| `arc.valech.custody` · Evidence custody | Court testimony and four custody outcomes. | Make the remedy enforceable without amending the chosen government. |
+| Existing identifier and route | Native gameplay | Treatment | Proposed narrative purpose |
+| --- | --- | --- | --- |
+| `arc.valech.receipt` · Unacknowledged cargo receipt | Read an optional workshop dispatch. | Recontextualize | Moth finds a dead woman's handwriting on a crate that arrived last week. |
+| `arc.valech.contact` · Relief relay | Anchorage callback scans the two receipts. | Enhance | The relay operator has been waiting years for anyone to ask. |
+| `arc.valech.custody` · Evidence custody | Court testimony and four custody outcomes. | Enhance | Everybody who wants this has a decent reason, except the one with the best manners. |
 
 Source [valech-campaign.js](../js/valech-campaign.js) · [valech-state.js](../js/valech-state.js) · [veyra-campaign.js](../js/veyra-campaign.js) · [mission-cues.js](../js/mission-cues.js)
 
@@ -217,13 +219,13 @@ Source [valech-campaign.js](../js/valech-campaign.js) · [valech-state.js](../js
 
 Proposed conversion campaign `veyra-neighbourhood-work` in `base-game`. Preserve donor routes, payouts, expiry/reoffer behavior and branch-specific economics.
 
-| Existing identifier and route | Native gameplay | Proposed narrative purpose |
-| --- | --- | --- |
-| `quest_heist` · The assessor’s ledgers | Strongroom approach, retrieve records, then burn or sell | Give debtors a way to contest seized belongings with or without a surviving common copy. |
-| `quest_rescue` · Below the waterline | Traverse the pumping space, locate workers and divert water. | Give residents a chance to record which service was lost so they can request a repair later. |
-| `quest_investigation` · Thin medicine | Interview sources and compare receipts then decide how to expose findings. | Have a patient organization set the next independent sampling interval. |
-| `quest_escort` · The grain run | Fictional escort, route navigation and allocation. | Let grain recipients audit delivery weights without permission from their supplier. |
-| `quest_rivalry` · Beaten to it | Timed flight and rivalry outcomes. | Use the race result to negotiate a shared lane with open entry for new flyers. |
+| Existing identifier and route | Native gameplay | Treatment | Proposed narrative purpose |
+| --- | --- | --- | --- |
+| `quest_heist` · The assessor’s ledgers | Strongroom approach, retrieve records, then burn or sell | Preserve | Leave as it is. Burn them or sell them. |
+| `quest_rescue` · Below the waterline | Traverse the pumping space, locate workers and divert water. | Preserve | Leave as it is. |
+| `quest_investigation` · Thin medicine | Interview sources and compare receipts then decide how to expose findings. | Enhance | The thin medicine is being thinned by someone who is making it last. |
+| `quest_escort` · The grain run | Fictional escort, route navigation and allocation. | Preserve | Leave as it is. |
+| `quest_rivalry` · Beaten to it | Timed flight and rivalry outcomes. | Preserve | Leave as it is. It is quick, funny and has three good endings. |
 
 Source [quests.js](../js/quests.js) · [quest-lines.js](../js/quest-lines.js) · [mission-cues.js](../js/mission-cues.js)
 
@@ -231,12 +233,12 @@ Source [quests.js](../js/quests.js) · [quest-lines.js](../js/quest-lines.js) ·
 
 Proposed conversion campaign `kindling-duty-register` in `base-game`. Preserve faction standing and progression, before/after victory variants and independent Veyra government selection.
 
-| Existing identifier and route | Native gameplay | Proposed narrative purpose |
-| --- | --- | --- |
-| `fac_kin1` · Quiet Exit | Negotiation, purchase or encounter and family escort | Let the family choose an independent receiving contact. |
-| `fac_kin2` · The Commander’s Arithmetic | Fictional flight encounter and conditional cargo disposition | Give the maintenance crew an agreed minimum delivery and ask command to record the cost. |
-| `fac_kin3` · The Runner | Investigate contacts, recover evidence and choose a hearing party | Let a witness insist on recording the runner's own explanation before any decision. |
-| `fac_kin4` · After the Lid | Office encounter with pre/post win variants, three-way agreement | Name an ordinary duty each leadership model is responsible for after review. |
+| Existing identifier and route | Native gameplay | Treatment | Proposed narrative purpose |
+| --- | --- | --- | --- |
+| `fac_kin1` · Quiet Exit | Negotiation, purchase or encounter and family escort | Enhance | The Orrins have twenty minutes and a grandmother who will not leave without the clock. |
+| `fac_kin2` · The Commander’s Arithmetic | Fictional flight encounter and conditional cargo disposition | Preserve | Leave as it is. The arithmetic is the point. |
+| `fac_kin3` · The Runner | Investigate contacts, recover evidence and choose a hearing party | Enhance | The leak is someone everyone likes, and they did it for a reason that you would have. |
+| `fac_kin4` · After the Lid | Office encounter with pre/post win variants, three-way agreement | Preserve | Leave as it is. |
 
 Source [kindling.js](../js/kindling.js) · [factionlife.js](../js/factionlife.js) · [mission-cues.js](../js/mission-cues.js)
 
@@ -244,23 +246,23 @@ Source [kindling.js](../js/kindling.js) · [factionlife.js](../js/factionlife.js
 
 Proposed conversion campaign `world-service-cases` in `base-game`. Retain local state and discovery gates. Pack hooks read opted-in local outcomes through explicit adapters with safe defaults.
 
-| Existing identifier and route | Native gameplay | Proposed narrative purpose |
-| --- | --- | --- |
-| `fac_names` · Three Names | Court and Sump leads, reporting extent and Tamsin's response. | Let each surviving witness authorize a distinct part of the account. |
-| `crew_bowl` · The Second Bowl | Find bowl and sweeping book, make a choice with Ilse. | Ask Ilse to lead an exchange on whether borrowed objects can be returned with a disputed history. |
-| `road_seals` · Water Under Seal | Branching pickup and civilian delivery through existing chart. | Create a civic service promise that a delayed shipment can trigger for repairs. |
-| `journey` · A Light for the Long Way | Find parts, fly navigation legs and assess the local obstacle. | Introduce a route that the lamp keepers can reopen without a fleet escort. |
-| `khgreen` · The Common Step | Local inquiry and maintenance terms. | Let dry and green cooperatives share a service rota while retaining separate receipts. |
-| `kharuun:field-survey` · Wind Ledger Field Survey / The Spare Strips | Read three field lamps and decide a recipient for spare strips. | Tie a supply handover to the next public sample date. |
-| `elyndra:consultation` · The Unpublished Interval | Complete studies, collect two accounts, choose method or community custody. | Make a missing observation a teachable appeal of the report's claimed confidence. |
-| `elyndra:compact` · The Heat Between / The Basin Accord | Paired gauge, witness interviews, publication and custody choices. | Ask workers and citizens to agree on a local index that never identifies night-shift staff. |
-| `elyndra:second-tally` · The Second Tally | Travel to existing sites and verify readings and testimony. | Give fishers a binding correction channel before the next sampling window. |
-| `chandra:reflection` · Watershed Reflection Circuit | Visit three stops in order and reflect on evidence. | Let a caretaker give multiple valid interpretations of a seasonal datum after observation. |
-| `chandra:fold` · Hall of the Folded Sky | Western sites, scoped inquiry and readings. | Give caretakers control over when an outside observer can file a public description. |
-| `habes:independent-review` · Independent review | Accept review, inspect at Silverfall, return to registry. | Let the paid review formally close with no discrepancy, to teach the value of verifying an ordinary result. |
-| `habes:two-keys` · The Two Keys | Read Aulren, Tessivar and Silverfall copies, choose public service mediation. | Recast trusteeship training around who can refuse to certify an expense. |
-| `habes:invitation` · The Open Invitation | Liaison decision, hear the Houses, endorse a reception. | Give residents a right to decline being claimed as guests while keeping gallery entry public. |
-| `habes-court:8` · The First Petition | Hear two witnesses, rule, verify and file a practical public berth register. | Let a second harbor adopt one part of the local ruling only after a resident verifies it. |
+| Existing identifier and route | Native gameplay | Treatment | Proposed narrative purpose |
+| --- | --- | --- | --- |
+| `fac_names` · Three Names | Court and Sump leads, reporting extent and Tamsin's response. | Enhance | Three names on a berth list. One is alive and has built a very good life on nobody finding out. |
+| `crew_bowl` · The Second Bowl | Find bowl and sweeping book, make a choice with Ilse. | Preserve | Leave as it is. A small thing that matters. |
+| `road_seals` · Water Under Seal | Branching pickup and civilian delivery through existing chart. | Side quest | Forty seals, two worlds and a buyer who offers double at the halfway point. |
+| `journey` · A Light for the Long Way | Find parts, fly navigation legs and assess the local obstacle. | Expand | Relight one dark buoy and something far out answers it. Reuse as the quiet opening of the Lantern Section saga. |
+| `khgreen` · The Common Step | Local inquiry and maintenance terms. | Side quest | Two neighbours have not spoken since the pump broke, and each has the half that the other needs. |
+| `kharuun:field-survey` · Wind Ledger Field Survey / The Spare Strips | Read three field lamps and decide a recipient for spare strips. | Side quest | Three lamps on a ridge, one storm coming and strips enough for one roof. |
+| `elyndra:consultation` · The Unpublished Interval | Complete studies, collect two accounts, choose method or community custody. | Recontextualize | A scholar has left a gap in her report. She is hoping that somebody brave will ask. |
+| `elyndra:compact` · The Heat Between / The Basin Accord | Paired gauge, witness interviews, publication and custody choices. | Enhance | The hot springs are failing, and the fishing town and the bath town both know a secret about why. |
+| `elyndra:second-tally` · The Second Tally | Travel to existing sites and verify readings and testimony. | Side quest | A fisher insists that one island is missing. Take her to where it was. |
+| `chandra:reflection` · Watershed Reflection Circuit | Visit three stops in order and reflect on evidence. | Preserve | Leave as it is. A walk with something to think about. |
+| `chandra:fold` · Hall of the Folded Sky | Western sites, scoped inquiry and readings. | Expand | The hall repeats the last thing said in it. Somebody was here this morning. |
+| `habes:independent-review` · Independent review | Accept review, inspect at Silverfall, return to registry. | Preserve | Leave as it is. Sometimes nothing is wrong. |
+| `habes:two-keys` · The Two Keys | Read Aulren, Tessivar and Silverfall copies, choose public service mediation. | Enhance | A garden with two locks, one key and a great many opinions about the other. |
+| `habes:invitation` · The Open Invitation | Liaison decision, hear the Houses, endorse a reception. | Enhance | The gallery is open to everyone, and nobody from below has ever come. Find out who told them not to. |
+| `habes-court:8` · The First Petition | Hear two witnesses, rule, verify and file a practical public berth register. | Enhance | The first people to use the new rule are the last ones you expected, and they need it tonight. |
 
 ## Reusable content catalogue
 

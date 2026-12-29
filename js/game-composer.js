@@ -1,0 +1,33 @@
+import { DepthTexture, HalfFloatType, UnsignedIntType, Vector2, WebGLRenderTarget } from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { CinePass } from './post.js';
+
+export function createGameComposer(renderer, scene, camera, shaderTier) {
+  // RenderPass writes the initial read target. CinePass writes and swaps
+  // the color-only target, then bloom and output read that color.
+  const colorTarget = new WebGLRenderTarget(4, 4, { type: HalfFloatType, depthBuffer: false });
+  const composer = new EffectComposer(renderer, colorTarget);
+  const sceneTarget = composer.renderTarget2;
+  sceneTarget.depthBuffer = true;
+  sceneTarget.samples = shaderTier > 1 ? 4 : 0;
+  sceneTarget.depthTexture = new DepthTexture(4, 4, UnsignedIntType);
+  composer.addPass(new RenderPass(scene, camera));
+  const cine = new CinePass(shaderTier);
+  composer.addPass(cine);
+  const bloom = new UnrealBloomPass(new Vector2(256, 256), .4, .5, 1);
+  for (const target of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) {
+    target.depthBuffer = false;
+  }
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  return { composer, cine };
+}
+
+export function drawGameComposer(composer) {
+  composer.readBuffer = composer.renderTarget2;
+  composer.writeBuffer = composer.renderTarget1;
+  composer.render();
+}

@@ -25,7 +25,7 @@ const { cleanOrbitalOps, advanceOperation, operationStage, encounterCleared } = 
 
 const globe = new THREE.Group(), center = V3(26000, 1800, -9000);
 registerOrbit({ zone: 'space' });
-registerKharuunOrbit(globe);
+registerKharuunOrbit(() => globe);
 const kh = { zone: 'kharuun', orbit: KHARUUN_ORBIT, center, entryRadius: 3100, orbitArrival: center.clone().add(V3(0,0,4100)), depart() {}, arrive() {} };
 const ve = { zone: 'city', orbit: 'space', center: V3(0,-40500,0), entryRadius: 36500, orbitArrival: V3(0,-2700,0), depart() {}, arrive() {} };
 registerPlanet(ve); registerPlanet(kh);

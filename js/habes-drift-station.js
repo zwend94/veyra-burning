@@ -16,9 +16,9 @@ import { dayKey } from './contracts.js';
 import { cleanIsle } from './corrowmere-data.js';
 
 const at = (x, y, z) => [HPOS[0] + x, HPOS[1] + y, HPOS[2] + z], flat = { flat: true };
-export const DRIFT = { id: 'threadneedle-light', name: 'Threadneedle Light', type: 'tender', pos: V3(...at(-4600, 1200, 11200)), r: 240, desc: { blurb: 'The drift pilots\u2019 station: a lamp, a mess table and the oldest charts of the Lantern Drift.' } };
+export const DRIFT = { id: 'threadneedle-light', name: 'Threadneedle Light', type: 'tender', pos: V3(...at(-4600, 1200, 11200)), r: 240, desc: { blurb: 'Arrival supply and survey counters. The aft mess keeps the oldest charts of the Lantern Drift and the Pilots’ Thread flight course.' } };
 const P = DRIFT.pos, FLOOR = P.y - 49, STORE = 'threadneedle-stores', DAY_PAY = [['Gold', 62, 420], ['Silver', 85, 280], ['Bronze', 120, 170]];
-export const SPOT = { store: V3(P.x + 8, FLOOR, P.z - 59), keeper: V3(P.x + 3, FLOOR, P.z - 78), chart: V3(P.x - 9, FLOOR, P.z - 78) };
+export const SPOT = { store: V3(P.x - 18, FLOOR, P.z + 18), dispatch: V3(P.x + 15, FLOOR, P.z + 18), keeper: V3(P.x + 3, FLOOR, P.z - 78), chart: V3(P.x - 9, FLOOR, P.z - 78) };
 registerContact('habes-brae', 'Brae Corrow', 'Habes');
 registerMerchant({ id: STORE, who: STORE, name: 'Threadneedle Stores', spec: 'orbital', place: DRIFT.id, zone: HORBIT, world: 'habes', spot: SPOT.store.toArray(), faction: 'traders', mul: 1.02, purse: 1700, buys: ['utility', 'material', 'component', 'salvage'], stock: [['repair_kit', 5], ['shield_cell', 3], ['boost_charge', 6], ['circuit', 5], ['compass_pie', 4]], services: ['repair', 'craft'] });
 CODEX['threadneedle-light'] = { id: 'threadneedle-light', cat: 'places', title: 'Threadneedle Light', text: 'When the closed register was struck, the pilots lost their seat, their fees and their harbour. Nobody remembered to take the lamp. It has never been out.' };
@@ -51,7 +51,7 @@ export function dressDriftStation(K, add, boxes) {
 export function createDriftStation() {
   let handles = [], keeper = null, run = null, mounted = false;
   const state = () => (G.flags.habesThread = cleanThread(G.flags.habesThread));
-  const survey = createOrbitalOperations({ zone: HORBIT, dock: DRIFT.id, desk: DRIFT.name, counter: p => V3(p.pos.x - 6, p.y, p.pos.z - 59), peaceful: true,
+  const survey = createOrbitalOperations({ zone: HORBIT, dock: DRIFT.id, desk: DRIFT.name, counter: () => SPOT.dispatch, peaceful: true,
     contract: { id: 'lantern-buoy', title: 'A Lamp Adrift', name: 'Drifting lamp buoy', p: at(-7300, 900, 9900) },
     sites: [
       { id: 'drift-glass-seam', name: 'Lumen Seam', p: at(-6900, 1700, 13200), verb: 'Collect the lumen seam', xp: 45, material: 'lumen', units: 2, discovery: 'Lumen glass, blown thin by the Drift. The pilots leave the largest pieces as markers.' },
@@ -81,7 +81,7 @@ export function createDriftStation() {
     refresh() { survey.refresh(); stopRun(); },
     update(dt) { if (!mounted) return; survey.update(); if (keeper) { keeper.visible = G.player?.pos.distanceTo(keeper.position) < 120; if (keeper.visible && dt > 0) animatePerson(keeper, {}, dt); }
       if (!run) return; if (G.zone !== HORBIT || !G.player?.alive || G.skip) return stopRun('The gates go dark'); if (run.ring.next > 0) run.live = true; if (run.live) run.t += dt; if (run.ring.done) finish(); else if (run.t > 240) stopRun('The gates go dark'); },
-    marker: () => (run ? { pos: run.ring.pts[Math.min(run.ring.next, run.ring.pts.length - 1)], zone: HORBIT, kind: 'job', title: 'The Pilots\u2019 Thread', label: `Gate ${run.ring.next + 1} of ${run.ring.pts.length}${run.live ? ' \u00b7 ' + run.t.toFixed(0) + ' s' : ''}` } : survey.marker()),
+    raceMarker: () => (run ? { pos: run.ring.pts[Math.min(run.ring.next, run.ring.pts.length - 1)], zone: HORBIT, kind: 'job', title: 'The Pilots\u2019 Thread', label: `Gate ${run.ring.next + 1} of ${run.ring.pts.length}${run.live ? ' \u00b7 ' + run.t.toFixed(0) + ' s' : ''}` } : null),
     chart: () => survey.chart(),
   };
 }

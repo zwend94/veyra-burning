@@ -5,6 +5,7 @@ import { ui } from './ui.js';
 import * as R from './rpg.js';
 import { DISCIPLINE_BY_ID } from './hush-disciplines.js';
 import * as J from './journal.js';
+import {codexMapRule,codexMapRows,codexMapWaypoint} from './codex-map.js';
 import * as F from './factions.js';
 import * as Rel from './relations.js';
 import { applyStats, resetGrowth } from './player.js';
@@ -274,16 +275,28 @@ function gear(body, redraw,view) {
   }
 }
 
-function journal(body, redraw, view) {
+const canLocate=()=>!G.prologueActive&&G.player?.alive===true&&typeof G.api?.openMap==='function';
+function localCodexWaypoint(id,rows=codexMapRows(G.zone,G.places)){
+  return canLocate()?codexMapWaypoint(J.CODEX[id],G.zone,rows,J.unlocked(id)):null;
+}
+function journal(body, redraw, view, {locate}) {
   const pages = $('div', 'tabs', body);
   for (const [k, name] of Object.entries(PAGES)) button(pages, name, 'btn seg', 'page-' + k, () => { view.page = k; redraw(); }).setAttribute('aria-pressed', view.page === k);
   const card = (parent, title, text, cls = '') => { const c = $('div', 'card' + cls, parent); c.tabIndex = 0; $('b', '', c, title); if (text) $('p', '', c, text); return c; };
   if (view.page === 'codex') {
+    let localRows;
     for (const [id, name] of Object.entries(J.CATEGORIES)) {
       const got = J.entries(id), all = Object.values(J.CODEX).filter(e => e.cat === id).length;
       $('h3', '', body, `${name} ${got.length}/${all}`);
       if (!got.length) { $('p', 'note', body, 'Nothing recorded yet.'); continue; }
-      const list = $('div', 'list', body); for (const e of got) card(list, e.title, e.text);
+      const list = $('div', 'list', body); for (const e of got) {
+        const c=card(list,e.title,e.text);
+        if(canLocate()&&codexMapRule(e,G.zone)){
+          localRows??=codexMapRows(G.zone,G.places);
+          if(localCodexWaypoint(e.id,localRows))button(c,'Locate on map','btn small','codex-locate-'+e.id,()=>locate(e.id))
+            .setAttribute('aria-label','Locate '+e.title+' on map');
+        }
+      }
     }
   } else if (view.page === 'log') {
     const log = J.log().reverse();
@@ -316,6 +329,15 @@ export function openCharacter(onClose, opts) {
     onClose?.();
   };
   button(head, 'Close', 'btn small primary', 'close', close); closeScreen = close;
+  const locate=id=>{
+    if(screen!==el||!canLocate()||!codexMapRule(J.CODEX[id],G.zone))return;
+    const waypoint=localCodexWaypoint(id);
+    if(!waypoint)return;
+    close();
+    // Same native waypoint shape used by the map's Set waypoint action.
+    // Opening the map never grants travel or changes the player's position.
+    G.waypoint=waypoint;G.api.openMap();
+  };
   const tabs = $('div', 'tabs', box), body = $('div', 'body', box);
   const find = k => [...box.querySelectorAll('[data-k]')].find(e => e.dataset.k === k);
   const draw = () => {
@@ -324,7 +346,7 @@ export function openCharacter(onClose, opts) {
     pts.textContent = `${n} skill point${n === 1 ? '' : 's'}`; pts.classList.toggle('has', n > 0);
     for (const b of tabs.children) b.setAttribute('aria-pressed', b.dataset.k === 'tab-' + view.tab);
     body.textContent = '';
-    ({ hero, factions, skills, gear, journal, inventory })[view.tab](body, draw, view, { effect });
+    ({ hero, factions, skills, gear, journal, inventory })[view.tab](body, draw, view, { effect, locate });
     body.scrollTop = top;
     if (key) (find(key) || find('tab-' + view.tab))?.focus({ preventScroll: true });
   };

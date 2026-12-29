@@ -1,3 +1,34 @@
+## Integration sprint — 2026-12-29
+
+Local software-rendered runs, not physical-device evidence. #372 head `96c2785`: Acceptance and Integration validation green after fixing `tests/capital-worlds.mjs` (handle count 2→3 for the bunk; stub `interact` now keeps `pos`). Graphics reconciliation of #361+#370: `tests/suite.cjs --tier=1` with all 90 `node-*` jobs plus syntax passed 91/91, `tests/graphics-diagnostics.mjs` and `tests/quality.cjs` (four tiers, bloom/output release) passed. Hosted exact-head CI on #373: Integration, Acceptance and Plan green, browser jobs skipped by the plan. Not run: browser tier 2/3, hardware frame/heap measurements. #360 merged after `habes`, `habes-court`, `saves`, `veyra-orbital-expansion`, `capital-worlds` passed on the merge with main; its browser tests were skipped by the CI plan.
+
+## Owned corvette crew bunk — 2026-12-29
+
+New `js/capital-rest.js` (loaded on demand), a `briefCapitalBunk` spot in the three owned-corvette interiors (`js/capitals.js`) and a "Rest in your bunk" handle in `js/capital-facility.js`. Resting aboard a berthed corvette restores health, focus and pulse charges and saves, like a safehouse bed, with no cost and no time-of-day change; refused during a patrol search (`G.heat >= 1`), while flying or in a crossing. No new save state. The spot starts with `brief`, so it spawns no NPC; a straight walk from the axial corridor to it is clear in all three hulls (checked against collision boxes).
+- `node tests/capital-fleet.mjs`: bunk handle at its spot, deck/collision checks extended to the new spot, restore + single save, refusals (heat, flight); handle count 2→3 updated at five assertions.
+- `node tests/capital-fleet.cjs` (browser, local software render): 30 checks pass including a new ordinary-input walk to the bunk, prompt text and health restore; `node tests/capital-corvettes.cjs` 51 checks pass.
+- Not verified: physical device, hosted CI.
+
+## Standing orbital dispatch run — 2026-12-29
+
+Source change in `js/orbital-activities.js`, `js/orbital-ledger.js`, `js/saves.js`: once an orbit's manifest contract is settled, its desk offers one repeat standing run per UTC day at 40% of the original credits/XP and +1 standing (no module), at a day-rotated canister point clear of the story site. Applies to every orbit built by `createOrbitalOperations`. State: optional `G.flags.orbitalRuns[zone][id]` (day last begun, cleaned by `cleanOrbitalRuns` on load) plus a `<id>-run` stage in the existing `orbitalOps`; legacy saves are unaffected.
+- `node tests/veyra-orbital-expansion.mjs`: new block passes (offer after settle, begin, chart point, recover prompt follows the canister, single reduced payment, no second run same day, new day reposts, save cleaner rejects malformed entries). A mutation of the expected payout made it fail, confirming the assertions run.
+- `habes`, `kharuun-reach`, `saves`, `orbital`, `orbital-expansion` node suites pass; syntax check of all modules clean; `tests/orbital-discovery-depth.cjs` 25 checks pass locally.
+- `tests/veyra-orbital-browser.cjs` times out waiting for `.sheeted h2` identically on untouched main and on this change (local software-rendered Chromium; not caused by it, not a pass).
+- Not verified: ordinary-input browser play of the run (combat orbits spawn scrappers on approach), physical device. Hosted CI is the browser route.
+
+## Base-game completion audit: local baseline rerun — 2026-12-29
+
+Local Chromium (software rendering) on main `eacdb93` plus one test-only commit; local runs, not hosted CI, not physical-device evidence.
+- `tests/quests.cjs` heist, rescue, investigation, escort, rivalry: all pass (rivalry timed out only when run five-way in parallel; passes alone). The giver-does-not-re-offer baseline failure in HANDOFF no longer reproduces.
+- `tests/deeplevels.cjs`: 17 checks pass.
+- `tests/interiors.cjs`: the "eleven rooms" assertion was stale test drift (`roomList` also returns two campaign rooms); now counts non-campaign rooms and passes. Still failing, unchanged: the Ward garrison fight. A traced run shows the no-refill pilot bot dies in the first squad (trooper + bulwark) with two foes left; the test header says "Written, not yet run", so the scenario was never shown passable. Not a verified game defect; no balance change made.
+- Read-only source scan for player-facing stubs found only intentional gates and dialogue exits (e.g. Pale Derrick chart copy, "Price unavailable" guards); no new dead end confirmed. Remaining known gaps unchanged: two Keys Cut and one Steam Wash Halden shutters (no existing key-cutting or laundry mechanic to reuse).
+
+## Galactic creative direction, authoring data only — 2026-12-29
+
+[Creative direction](docs/GALACTIC_CREATIVE_DIRECTION.md#assessment-2026-12-29) and catalogue revision. No file under `js/` changed and no browser or play evidence exists or is claimed. `node tests/galactic-campaign-catalogue.mjs` (now also checking frames, places, scores, consolidation targets, source files, ten flagships and three slices) and `node tests/galactic-preservation.mjs` pass: 76 core campaigns, 197 acts and side stories, 11 films, 112 preserved missions, 8 live Convergence IDs, 80 cue IDs. Quality scores are AI reading judgements. The later closeout to Codex, including the [Lantern Section specification](docs/LANTERN_SECTION_SPEC.md), is also documents only: the eight tier-1 jobs selected for it pass, and nothing in it has been built or played.
+
 ## Takeover release and performance-policy evidence — 2026-12-29
 
 Owner's 07:56 CST takeover assigns the two exhausted Codex sessions to Dot, superseding previous exclusive Codex ownership (historical snapshots below retained). No new world activation, changed gameplay requirements or broadened acceptance exceptions. The first takeover evidence window records three verified merged entries since the overnight #358 baseline:

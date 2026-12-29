@@ -273,7 +273,7 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
     m.fragmentShader=m.fragmentShader.replace('a1*.14*(1.-.7*sink)+a2*.2+a3*.34','a1*.085*(1.-.7*sink)+a2*.12+a3*.18').replace(')*g*1.25',')*g*.78').replace('vec3(1.,.36,.18),vec3(.35,.68,.8)','vec3(.65,.38,.24),vec3(.30,.60,.82)').replace('vec3(1.,.4,.2),vec3(.4,.74,.9)','vec3(.68,.40,.26),vec3(.34,.65,.92)');
     o.material=m;backdropMaterials.push(m);
   });
-  const orbitKharuun = makeKharuunBackdrop(), wallKharuun = makeKharuunBackdrop();
+  const orbitKharuun = makeKharuunBackdrop(), wallKharuun = orbitKharuun.clone();
   orbitKharuun.scale.setScalar(.25); orbitKharuun.position.set(272, -295, 1050);
   wallKharuun.scale.setScalar(.049); wallKharuun.position.set(-19, 54, -267);
   wallVeyra.name = 'bridge-veyra'; wallKharuun.name = 'bridge-kharuun'; orbitVeyra.name = 'exterior-veyra'; orbitKharuun.name = 'exterior-kharuun';
@@ -560,6 +560,7 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
       hero?.dispose(); hero = acting = null; heroMounted = false; portrait.dispose();
       for(const q of formation){q.lease?.release();q.lease=null;}
       for(const m of backdropMaterials)m.dispose();
+      orbitKharuun.geometry.dispose(); orbitKharuun.material.dispose();
       for(const g of windowGeometries)g.dispose();
       for (const actor of actors) { actor.mixer.stopAllAction(); actor.mixer.uncacheRoot(actor.model); }
       for (const l of Object.values(interiorLeases ?? {})) l.release();

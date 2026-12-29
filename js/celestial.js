@@ -60,11 +60,16 @@ export function skipSwell(skip, orbit, id) {
 // function can colour a planet's local globe, so near and far agree. `write` turns linear colour into bytes.
 export function paintMap(celestial, width, color, write) {
   const height = width / 2, data = new Uint8Array(width * height * 4);
+  const cos = new Float64Array(width), sin = new Float64Array(width);
+  for (let i = 0; i < width; i++) {
+    const lon = ((i + .5) / width - .5) * Math.PI * 2;
+    cos[i] = Math.cos(lon);
+    sin[i] = Math.sin(lon);
+  }
   for (let j = 0, k = 0; j < height; j++) {
     const lat = ((j + .5) / height - .5) * Math.PI, y = Math.sin(lat), r = Math.cos(lat);
     for (let i = 0; i < width; i++, k += 4) {
-      const lon = ((i + .5) / width - .5) * Math.PI * 2;
-      const light = celestial.paint(Math.cos(lon) * r, y, Math.sin(lon) * r, color);
+      const light = celestial.paint(cos[i] * r, y, sin[i] * r, color);
       write(color, data, k);
       data[k + 3] = Math.round(Math.max(0, Math.min(1, light || 0)) * 255);
     }

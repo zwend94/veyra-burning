@@ -219,7 +219,7 @@ export function releaseCityChunks() {
   // of shared geometry/materials or renderer state is necessary here.
 }
 function* rebuild(cx, cz, R) {
-  const n = {}, order = []; for (const k in inst) n[k] = 0; const an = ADS.map(() => 0), dn = [0, 0], hn = [0, 0, 0], DR = G.quality === 0 ? -1 : G.quality === 1 ? 2 : 5;
+  const n = {}, order = []; for (const k in inst) n[k] = 0; const an = ADS.map(() => 0), dn = [0, 0], hn = [0, 0, 0], DR = [-1, 2, 5, 8][G.quality];
   for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) if (i * i + j * j <= R * R + 2) order.push([i * i + j * j, i, j]);
   order.sort((a, b) => a[0] - b[0]);
   for (const [d2, i, j] of order) chunk(cx + i, cz + j, d2 <= DR), (order.cnt = (order.cnt || 0) + 1) % 14 === 0 && (yield);
@@ -241,7 +241,7 @@ function* rebuild(cx, cz, R) {
   adMesh.forEach((m, k) => { m.count = an[k]; m.instanceMatrix.needsUpdate = true; });
 }
 export function streamCity(p, now = false) {
-  const R = G.quality === 0 ? 8 : G.quality === 1 ? 10 : 12, cx = Math.floor(p.x / CH), cz = Math.floor(p.z / CH), k = cx + ',' + cz + ',' + R;
+  const R = G.quality === 0 ? 8 : G.quality === 1 ? 10 : 12, cx = Math.floor(p.x / CH), cz = Math.floor(p.z / CH), k = cx + ',' + cz + ',' + G.quality;
   if (k !== last) { last = k; job = rebuild(cx, cz, R); }
   if (job) { do { if (job.next().done) { job = null; break; } } while (now); }
   floorMesh.position.set(p.x, FLOOR, p.z);

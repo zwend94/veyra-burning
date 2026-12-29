@@ -40,7 +40,14 @@ assert.equal(facility.purchase('sentinel',yard).ok,false);assert.equal(state.cre
 const {cap,pl}=facility.berth;
 assert.equal(pl.npcs.length,0,'bridge interaction does not spawn a conflicting named NPC');
 assert.equal(state.handles[0].pos.distanceTo(pl.spots.briefCapitalHangar),1);
-assert.equal(state.places.length,1);assert.equal(state.handles.length,2);
+{const bunk=state.handles.find(h=>h.label==='Rest in your bunk');assert.ok(bunk,'owned corvette has a crew bunk');assert.equal(bunk.pos.distanceTo(pl.spots.briefCapitalBunk),1);
+ const {restAboard}=await import('../js/capital-rest.js'),{ui}=await import('../js/ui.js'),{P}=await import('../js/player.js');
+ const was={fade:ui.fade,toast:ui.toast},saves=[];ui.fade=async()=>true;ui.toast=()=>{};G.api={...(G.api||{}),save:()=>saves.push(1)};
+ Object.assign(P,{hp:3,maxHp:100,focus:0,focusMax:50,charges:0,chargeMax:3});G.mode='foot';G.player={alive:true};G.crossing=false;G.prologueActive=false;
+ G.heat=1;assert.equal(restAboard(),false,'no rest while a patrol searches');assert.equal(P.hp,3);
+ G.heat=0;assert.equal(restAboard(),true);await new Promise(r=>setTimeout(r,20));assert.deepEqual([P.hp,P.focus,P.charges,saves.length],[100,50,3,1]);
+ G.mode='fly';assert.equal(restAboard(),false);G.mode='foot';Object.assign(ui,was);}
+assert.equal(state.places.length,1);assert.equal(state.handles.length,3);
 assert.equal(cap.group.parent,zoneRoot('space'));assert.equal(savedPlace(state.places,CAPITAL_BERTH,'space'),pl);
 assert.equal(dockDecision(pl,state).ok,true);assert.equal(dockDecision(pl,{...state,zone:'kharuun-orbit'}).ok,false);
 assert.equal(chartFacility(CAPITAL_BERTH,cap,CAPS[CAPITAL_BERTH]).id,CAPITAL_BERTH);
@@ -67,7 +74,7 @@ assert.equal(state.places.length,0);assert.equal(state.handles.length,0);assert.
 assert.equal(caps[CAPITAL_BERTH],undefined);assert.equal(CAPS[CAPITAL_BERTH],undefined);
 assert.equal(groundAt(p.x,p.y+2,p.z),-Infinity);
 facility.sync('space');assert.equal(state.places.length,1);assert.equal(activeCapital(state),'sentinel');
-facility.sync('space');assert.equal(state.places.length,1);assert.equal(state.handles.length,2);
+facility.sync('space');assert.equal(state.places.length,1);assert.equal(state.handles.length,3);
 const remoteCaps={};registerOrbit({zone:'kharuun-orbit',capitals:()=>remoteCaps});
 state.api.dockedAt=()=>CAPITAL_BERTH;
 assert.equal(facility.relocate('kharuun-orbit'),true);
@@ -89,7 +96,7 @@ const way=facility.berth;assert.ok(way.cap.name.startsWith('Wayfarer'));
 const inspectCorvette=({cap,pl},label)=>{
   const p=cap.pos;
   for(let z=-80;z<=48;z+=2){assert.equal(groundAt(p.x,p.y+2,p.z+z),p.y,label+' deck '+z);assert.ok(!solid(p.x,p.y+1.2,p.z+z,.45,.8).some(b=>!b.foot),label+' clear axial walk '+z);}
-  for(const key of ['briefCapitalHangar','briefCapitalNav']){const s=pl.spots[key];assert.equal(groundAt(s.x,s.y+2,s.z),s.y);assert.ok(!solid(s.x,s.y+1.2,s.z,.45,.8).some(b=>!b.foot));}
+  for(const key of ['briefCapitalHangar','briefCapitalNav','briefCapitalBunk']){const s=pl.spots[key];assert.equal(groundAt(s.x,s.y+2,s.z),s.y);assert.ok(!solid(s.x,s.y+1.2,s.z,.45,.8).some(b=>!b.foot));}
   let bytes=0,meshes=0;const seen=new Set();
   cap.group.traverse(o=>{if(!o.geometry)return;meshes++;for(const a of Object.values(o.geometry.attributes))if(!seen.has(a.array.buffer)){seen.add(a.array.buffer);bytes+=a.array.buffer.byteLength;}});
   assert.ok(meshes<=5&&bytes<8*1024*1024,label+' bounded geometry');
@@ -97,7 +104,7 @@ const inspectCorvette=({cap,pl},label)=>{
 };
 inspectCorvette(way,'Wayfarer');
 assert.equal(facility.deploy('sentinel',yard),true);assert.equal(activeCapital(state),'sentinel');assert.equal(way.cap.group.parent,null);
-assert.equal(state.credits,325000);assert.equal(state.places.length,1);assert.equal(state.handles.length,2);
+assert.equal(state.credits,325000);assert.equal(state.places.length,1);assert.equal(state.handles.length,3);
 state.api.dockedAt=()=>CAPITAL_BERTH;assert.equal(facility.relocate('kharuun-orbit'),true);
 G.zone='kharuun-orbit';state.zone='kharuun-orbit';const ky={id:'copper-ledger',zone:'kharuun-orbit'};
 state.api.dockedAt=()=>ky.id;
@@ -108,7 +115,7 @@ const bastion=facility.berth;assert.ok(bastion.cap.name.startsWith('Bastion'));a
 inspectCorvette(bastion,'Bastion');
 assert.equal(facility.deploy('sentinel',ky),true);assert.equal(bastion.cap.group.parent,null);
 assert.equal(activeCapital(state),'sentinel');assert.equal(capitalStoredLocation(state,'bastion'),'kharuun-orbit');
-assert.equal(state.credits,130000);assert.equal(state.places.length,1);assert.equal(state.handles.length,2);
+assert.equal(state.credits,130000);assert.equal(state.places.length,1);assert.equal(state.handles.length,3);
 assert.equal(cleanCapitalFleet(JSON.parse(JSON.stringify(state.flags.capitalFleet))).owned.bastion.zone,'kharuun-orbit');
 const extraCaps={};for(const zone of CAPITAL_ZONES.filter(z=>!['space','kharuun-orbit'].includes(z))){
   const local=extraCaps[zone]={};registerOrbit({zone,capitals:()=>local});
@@ -122,7 +129,7 @@ for(const origin of CAPITAL_ZONES){
   for(const destination of CAPITAL_ZONES.filter(z=>z!==origin)){
     assert.ok(facility.relocate(destination),origin+' → '+destination);
     state.zone=G.zone=destination;voyages++;
-    assert.equal(capitalLocation(state),destination);assert.equal(state.places.length,1);assert.equal(state.handles.length,2);
+    assert.equal(capitalLocation(state),destination);assert.equal(state.places.length,1);assert.equal(state.handles.length,3);
     const p=facility.berth.pl.pads[0];assert.equal(groundAt(p.x,p.y+2,p.z),p.y);
     if(destination!=='space')assert.equal(facility.chart(destination).id,CAPITAL_BERTH);
     assert.ok(facility.relocate(origin));state.zone=G.zone=origin;

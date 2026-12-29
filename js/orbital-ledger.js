@@ -19,6 +19,38 @@ export function cleanOrbitalOps(source) {
   }
   return out;
 }
+// Standing dispatch runs: once a contract is settled, its desk offers one repeat run per UTC day.
+// flags.orbitalRuns[zone][id] holds the day the run was last begun; the run's own stage lives in orbitalOps under `${id}-run`.
+export function cleanOrbitalRuns(source) {
+  const out = {};
+  if (!plain(source)) return out;
+  for (const zone of Object.keys(source).slice(0, 64)) {
+    if (!key(zone) || !plain(source[zone])) continue;
+    const records = {};
+    for (const id of Object.keys(source[zone]).slice(0, 128)) {
+      const d = source[zone][id];
+      if (key(id) && Number.isInteger(d) && d > 0 && d < 1e7) records[id] = d;
+    }
+    if (Object.keys(records).length) out[zone] = records;
+  }
+  return out;
+}
+export function runDay(flags, zone, id) {
+  const d = own(own(flags?.orbitalRuns, zone), id);
+  return Number.isInteger(d) && d > 0 ? d : 0;
+}
+// Begins today's run once the story contract is settled; false if already begun today or the contract is not settled.
+export function beginRun(flags, zone, contractId, runId, day) {
+  if (!plain(flags) || !key(zone) || !key(runId) || !Number.isInteger(day) || day <= 0) return false;
+  if (operationStage(flags, zone, contractId) !== 4 || runDay(flags, zone, runId) >= day) return false;
+  const ops = plain(flags.orbitalOps?.[zone]) ? flags.orbitalOps[zone] : null;
+  if (ops) delete ops[runId];
+  if (!advanceOperation(flags, zone, runId, 'accept')) return false;
+  const runs = plain(flags.orbitalRuns) ? flags.orbitalRuns : (flags.orbitalRuns = {});
+  if (!plain(own(runs, zone))) runs[zone] = {};
+  runs[zone][runId] = day;
+  return true;
+}
 export function operationStage(flags, zone, id) {
   const n = own(own(flags?.orbitalOps, zone), id);
   return valid(n) ? n : 0;

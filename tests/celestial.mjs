@@ -13,7 +13,7 @@ Object.assign(globalThis, { document: any(), window: globalThis, innerWidth: 960
 const { G, V3, THREE } = await import('../js/core.js');
 const { registerPlanet, registerOrbit, surfaceFor, chartedPlanetsFrom, orbitJump } = await import('../js/universe.js');
 const { STAR, celestialBodies, homeBody, sightings, apparentPoint, skipSwell, paintMap } = await import('../js/celestial.js');
-const { createCelestialView } = await import('../js/celestial-view.js');
+const { createCelestialView, createLocalGlobe, mountOrbitGlobe } = await import('../js/celestial-view.js');
 const { zoneRoot } = await import('../js/world.js');
 const { PC } = await import('../js/space.js');
 
@@ -105,5 +105,65 @@ for (const m of view.group.children) assert.ok(m.renderOrder > -100 && m.renderO
 registerPlanet({ id: 'testmoon', zone: 'testmoon', orbit: 'test-orbit', celestial: { ...third.celestial, position: V3(-19000, 4000, -30000), radius: 300 } });
 assert.ok(!sightings('test-orbit').some(s => s.id === 'testmoon'));
 assert.ok(sightings('space').some(s => s.id === 'testmoon'));
+
+// Local paint is lazy and each active orbit owns one disposable globe.
+const localParent = new THREE.Group();
+let builds = 0, releases = 0;
+const local = mountOrbitGlobe(localParent, () => {
+  builds++;
+  const globe = createLocalGlobe(30, V3(), kharuun.celestial);
+  for (const resource of [globe.geometry, globe.material, globe.material.uniforms.uMap.value]) {
+    resource.addEventListener('dispose', () => releases++);
+  }
+  return globe;
+});
+assert.equal(builds, 0);
+for (let i = 1; i <= 3; i++) {
+  assert.equal(local.load(), true);
+  assert.equal(local.load(), false);
+  assert.equal(localParent.children.length, 1);
+  const { geometry } = localParent.children[0];
+  assert.equal(geometry.index.count / 3, 12500, 'the original globe triangles are retained');
+  assert.deepEqual(Object.keys(geometry.attributes), ['position']);
+  local.unload();
+  local.unload();
+  assert.equal(localParent.children.length, 0);
+  assert.equal(builds, i);
+  assert.equal(releases, i * 3);
+}
+
+// A live quality change replaces only active orbital resources.
+const varying = mountOrbitGlobe(localParent, quality => createLocalGlobe(30, V3(), kharuun.celestial, quality));
+const widths = [], triangles = [];
+G.quality = 0;
+varying.load();
+for (const quality of [0, 1, 2, 3]) {
+  G.quality = quality;
+  varying.updateQuality();
+  assert.equal(localParent.children.length, 1);
+  const [mesh] = localParent.children;
+  widths.push(mesh.material.uniforms.uMap.value.image.width);
+  triangles.push(mesh.geometry.index.count / 3);
+}
+assert.deepEqual(widths, [128, 192, 256, 384]);
+assert.deepEqual(triangles, [3380, 6480, 12500, 19220]);
+varying.unload();
+// Remote disc maps change actual pixel backing in each preset and dispose
+// the prior map exactly once; the cached geometry, visibility and body
+// identity remain stable through quality changes.
+const {GRAPHICS_LABELS,graphicsLevel}=await import('../js/graphics-quality.js');
+assert.deepEqual(GRAPHICS_LABELS,['Low','Medium','High','Ultra']);
+for(const bad of [-1,4,NaN,'3',2.5,undefined])assert.equal(graphicsLevel(bad),2);
+const remote=view.group.children.find(m=>m.name==='celestial:kharuun'),remoteGeometry=remote.geometry;
+const remoteWidths=[];
+for(const q of [0,1,2,3,0]){
+ const prior=remote.material.uniforms.uMap.value;let released=0;prior.addEventListener('dispose',()=>released++);
+ G.quality=q;view.update('space',null);
+ const current=remote.material.uniforms.uMap.value;remoteWidths.push(current.image.width);
+ assert.equal(remote.geometry,remoteGeometry);assert.equal(released,prior===current?0:1);
+ assert.equal(current.image.data.byteLength,current.image.width*current.image.height*4);
+}
+assert.deepEqual(remoteWidths,[192,256,512,640,192]);
+G.quality = 2;
 
 console.log('celestial: ok');

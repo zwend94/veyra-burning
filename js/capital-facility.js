@@ -46,7 +46,7 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
 // Called before saved-place lookup and on zone entry/exit. Keeps one berth
 // alive iff the owning campaign is viewing its selected orbit; no resources
 // from persistent ownership are mounted in another planetary zone.
-export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CAPITAL_HOME_ZONE),onHangar=()=>{},onNavigate=()=>{},onClear=()=>{}}) {
+export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CAPITAL_HOME_ZONE),onHangar=()=>{},onNavigate=()=>{},onRest=()=>import('./capital-rest.js').then(m=>m.restAboard()),onClear=()=>{}}) {
   let current=null, handles=[], removeProvider=null, registry=null;
   function clear() {
     if (!current) return;
@@ -84,6 +84,7 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     };
     add('briefCapitalHangar','Open your corvette hangar',onHangar);
     add('briefCapitalNav','Plot a capital passage',onNavigate);
+    add('briefCapitalBunk','Rest in your bunk',onRest);
     return true;
   }
   function purchase(id,facility) {
