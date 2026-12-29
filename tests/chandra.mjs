@@ -9,7 +9,7 @@ const {G,V3,THREE}=await import('../js/core.js');
 const {NORTHERN_ROAD,NORTHERN_SITES,NORTHERN_LIMIT,NORTHERN_PAD,NORTHERN_SPAWN,NORTHERN_SPURS,NORTHERN_CIRCLE,northernWeight}=await import('../js/chandra-northern-data.js');
 const {WILD_ROAD,WILD_SPURS,WILD_SITES}=await import('../js/chandra-wilds-data.js');
 const {foldAct,foldState}=await import('../js/chandra-fold-state.js');
-const {ZONE,ORBIT,CAPITAL,STATION,SITES,STEPS,state,height,advance,REGIONAL_ROADS,REMOTE}=await import('../js/chandra-data.js');
+const {ZONE,ORBIT,CAPITAL,STATION,SITES,STEPS,state,height,advance,REGIONAL_ROADS,REMOTE,CIVIC_ASSETS,COLONNADE}=await import('../js/chandra-data.js');
 const {registerOrbit,surfaceFor,orbitFor,orbitJump,descentTarget,savedPlace,planetTransit}=await import('../js/universe.js');
 const {roots,solid,groundAt,moveBody}=await import('../js/world.js');
 const {makeNorthernRoadMask}=await import('../js/chandra-northern-scene.js');
@@ -19,7 +19,10 @@ const {ui}=await import('../js/ui.js');
 const {merchant}=await import('../js/merchants.js');
 const {createSaves}=await import('../js/saves.js');
 const {rpgLoad,rpgSave}=await import('../js/rpg.js');
-await import('../js/chandra.js');
+const {CERAMIC_PROP_ROWS,NORTH_PROP_ROWS,WILD_PROP_ROWS}=await import('../js/chandra.js');
+const {CHANDRA_SURFACE_VARIANTS}=await import('../js/regional-asset-variants.js');
+const {acquireRegional,assetVariant}=await import('../js/asset-library.js');
+const regionalSurface=acquireRegional(CHANDRA_SURFACE_VARIANTS);
 const p=surfaceFor(ZONE),o=orbitFor(ORBIT);
 assert.ok(p&&o);assert.equal(p.orbit,ORBIT);assert.equal(p.landable(315,45),false);assert.equal(p.landable(...SITES.pad),true);for(let a=0;a<Math.PI*2;a+=.1)assert.ok(height(315+100*Math.cos(a),45+100*Math.sin(a))>=-2.00001,'dry lake rim');
 registerOrbit({zone:'chandra-test-other'});assert.equal(orbitJump('chandra-test-other',p).zone,ORBIT);
@@ -137,10 +140,38 @@ G.flags=loaded.flags;story=createChandraCampaign();assert.equal(story.objective(
 G.flags={};G.vehicles=[];G.zone=ZONE;G.mode='foot';p.load();
 const before=roots[ZONE].children.length;
 async function waitModels(count,msg){for(let i=0;i<200&&roots[ZONE].children.length!==before+count;i++)await new Promise(r=>setTimeout(r,15));assert.equal(roots[ZONE].children.length,before+count,msg);}
+async function verifyStyledNative(id,instance){
+  const lease=await regionalSurface(id),recipe=assetVariant(CHANDRA_SURFACE_VARIANTS[id]);
+  const native=[];instance.traverse(o=>{if(o.isMesh)native.push(o);});
+  const materials=new Set();let matches=0;
+  lease.scene.traverse(o=>{
+    if(!o.isMesh)return;
+    const actual=native.find(m=>m.geometry===o.geometry&&m.material.name===o.material.name&&m.material.color.equals(o.material.color)&&m.material.roughness===o.material.roughness&&m.material.metalness===o.material.metalness);
+    assert.ok(actual,'native Chandra '+id+' geometry and finish match '+o.material.name);matches++;
+    if(Object.hasOwn(recipe.materials,o.material.name)){assert.notEqual(actual.material,o.material);materials.add(actual.material);}
+  });
+  assert.ok(matches&&materials.size,id+' isolated owned material present');
+  lease.release();return materials;
+}
+const styledCivic=CIVIC_ASSETS.filter(q=>CHANDRA_SURFACE_VARIANTS[q.id]);
+let civicStyledCount=0;
+let civicOwned=new Set(),civicReleased=0;
+function assertCivicReleased(){assert.equal(civicReleased,civicOwned.size,'prior civic region isolated materials released');civicOwned=new Set();civicReleased=0;}
+
+async function verifyCivic(predicate){
+ for(const q of styledCivic.filter(predicate)){
+   const instance=roots[ZONE].children.find(g=>g.position.x===q.x&&g.position.z===q.z);
+   assert.ok(instance,'native civic asset '+q.id+' mounted at authored site');
+   const owned=await verifyStyledNative(q.id,instance);for(const material of owned){civicOwned.add(material);material.addEventListener('dispose',()=>civicReleased++);}civicStyledCount++;
+ }
+}
 await waitModels(8,'capital leases and original fixtures mounted');
-p.campaign.update(0,V3(-330,0,185));await waitModels(8,'orchard loaded and capital released');
-p.campaign.update(0,V3(325,0,-248));await waitModels(6,'lakecrest loaded and orchard released');
-p.campaign.update(0,V3(0,0,40));await waitModels(8,'capital reload remains bounded');
+await verifyCivic(q=>q.x>=-200&&q.x<=200);
+const fixedColonnade=roots[ZONE].children.find(g=>g.position.x===COLONNADE.x&&g.position.z===COLONNADE.z);
+assert.ok(fixedColonnade);const fixedOwned=await verifyStyledNative('metro-civic-colonnade',fixedColonnade);let fixedReleased=0;for(const material of fixedOwned)material.addEventListener('dispose',()=>fixedReleased++);
+p.campaign.update(0,V3(-330,0,185));await waitModels(8,'orchard loaded and capital released');assertCivicReleased();await verifyCivic(q=>q.x<-200);
+p.campaign.update(0,V3(325,0,-248));await waitModels(6,'lakecrest loaded and orchard released');assertCivicReleased();await verifyCivic(q=>q.x>200);assert.equal(civicStyledCount,styledCivic.length);
+p.campaign.update(0,V3(0,0,40));await waitModels(8,'capital reload remains bounded');assertCivicReleased();
 const body={p:V3(0,0,118),v:V3(),w:.35,h:1.72,ground:true};
 function walk(x,z){for(let i=0;i<900;i++){const dx=x-body.p.x,dz=z-body.p.z,d=Math.hypot(dx,dz);if(d<.2)return;body.v.set(dx/d*3,-.2,dz/d*3);moveBody(body,Math.min(.3,d/3));}assert.fail('blocked walk '+x+','+z);}
 body.p.set(-18,0,107);walk(-18,104.5);walk(-18,106);body.p.set(0,0,118);
@@ -151,6 +182,21 @@ assert.equal(marketGroup.children.length,5,'native market arcade and ceramic sha
 assert.deepEqual(marketGroup.children.map(g=>g.userData.placementId).sort(),['chandra-garden-arcade','chandra-garden-arcade','market-arcade','table-set','table-set']);
 assert.ok(solid(45.2,.55,44,.35,.55).length>0,'shared furniture collision persists with model');assert.equal(solid(52,.65,45,.35,.6).length,0,'central conversation remains clear');
 p.campaign.update(.02,V3(0,0,118));assert.equal(marketGroup.children.length,0,'market lease groups release after leaving district');
+// Follow each preexisting ceramic/northern/western placement's own approach.
+const styledProps=[...CERAMIC_PROP_ROWS,...WILD_PROP_ROWS,...NORTH_PROP_ROWS].filter(q=>CHANDRA_SURFACE_VARIANTS[q.id]);
+for(const q of styledProps){
+  const [x,z]=q.at;let instance;
+  p.campaign.update(.02,V3(x,height(x,z),z));
+  for(let i=0;i<200;i++){
+    instance=marketGroup.children.find(g=>g.userData.placementId===q.id&&g.position.x===x&&g.position.z===z);
+    if(instance)break;await new Promise(r=>setTimeout(r,15));
+  }
+  assert.ok(instance,'native Chandra '+q.id+' at '+q.at);
+  const materials=await verifyStyledNative(q.id,instance);let released=0;for(const m of materials)m.addEventListener('dispose',()=>released++);
+  p.campaign.update(.02,V3(1600,0,1600));assert.equal(released,materials.size,'region material lease released '+q.id);
+}
+p.campaign.update(.02,V3(0,0,118));await waitModels(8,'capital recovered after regional approaches');
+console.log('native Chandra regional material fixtures',JSON.stringify({civic:civicStyledCount+1,surface:styledProps.length}));
 body.p.set(-142,0,12);walk(-142,-24);assert.ok(p.chart().places.some(q=>q.id==='chandra-public-forum'));body.p.set(52,0,45);walk(52,84);walk(0,84);walk(0,12);walk(125,12); // leave via the civic thoroughfare
 for(const road of REGIONAL_ROADS){
   body.p.set(road[0][0],height(...road[0]),road[0][1]);for(const [x,z] of road.slice(1))walk(x,z);
@@ -243,7 +289,7 @@ body.p.set(325,0,-248);walk(325,-253);walk(...SITES.culture);body.p.set(372,0,-1
  console.log('Actual Chandra circle movement, wrong order/reset, partial saves, abandonment/restart, stale callback, completion/relation/Codex and old field/galactic state pass.');
 
   for(const [site,q] of Object.entries(NORTHERN_SITES)){assert.ok(Math.hypot(...q)<NORTHERN_LIMIT,site);assert.ok(p.chart().places.some(m=>Math.abs(m.x-q[0])<.01&&Math.abs(m.z-q[1])<.01),site);}
- p.unload();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
+ p.unload();assert.equal(fixedReleased,fixedOwned.size,'fixed colonnade releases regional materials on departure');assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
 // Test a fresh load refusal before the separate late-load cancellation case:
 // an immediately unloaded earlier load can still hold an in-flight model in
 // the shared cache, making a subsequent mocked 404 nondeterministic.

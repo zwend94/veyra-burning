@@ -16,12 +16,14 @@ import {claimGround,groundRecord} from './vehicle-state.js';
 import {ROVER,buildRover,WHEEL_R} from './khrover.js';
 import {enterRover,removeVehicle} from './player.js';
 import {populate} from './crowd.js';
-import {acquireAsset} from './asset-library.js';
+import {acquireAsset,acquireRegional} from './asset-library.js';
+import {CHANDRA_SURFACE_VARIANTS} from './regional-asset-variants.js';
 import {setupChandraOrbit} from './chandra-orbit.js';
 import {buildChandraScene} from './chandra-scene.js';
 import {createChandraCampaign} from './chandra-campaign.js';
 import {ZONE,ORBIT,TOP,RADIUS,CENTER,CAPITAL,SITES,CHART,ROADS,REGIONAL_ROADS,REMOTE,DISPLAYS,COLONNADE,height,fence,waterAt,inBounds,leaveWater} from './chandra-data.js';
 const center=V3(...CENTER),root=zoneRoot(ZONE);
+const acquireSurface=acquireRegional(CHANDRA_SURFACE_VARIANTS);
 const owner={planet:ZONE,id:'civic-carriage'},home={pos:[-27,.74,112],yaw:0};
 const point=([x,z])=>V3(x,height(x,z),z);
 registerGround(ZONE,'civic-carriage',{spec:{...ROVER,name:'Civic Carriage'},build:()=>buildRover(0xc5d7c2),continuous:true,support:(x,z)=>inBounds(x,z)&&!waterAt(x,z)?height(x,z):null,animate:(v,speed,dt)=>{for(const w of v.wheels)w.rotation.x-=speed*dt/WHEEL_R;}});
@@ -62,7 +64,7 @@ function syncCivicAssets(cam){
     if(d>190||civicSets.has(region))continue;
     const slots=scene.visualSlots.filter(q=>q.region===region),ticket={leases:[]};
     civicSets.set(region,ticket);
-    Promise.allSettled(slots.map(async slot=>({slot,lease:await acquireAsset(slot.id)}))).then(results=>{
+    Promise.allSettled(slots.map(async slot=>({slot,lease:await acquireSurface(slot.id)}))).then(results=>{
       const good=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
       if(!scene||civicSets.get(region)!==ticket||good.length!==slots.length){for(const {lease} of good)lease.release();return;}
       for(const {slot,lease} of good){ticket.leases.push(lease);lease.scene.position.set(slot.x,slot.y,slot.z);lease.scene.scale.setScalar(slot.scale);root.add(lease.scene);}
@@ -73,7 +75,7 @@ function syncCivicAssets(cam){
 function load(){
   if(scene)return;scene=buildChandraScene();root.add(scene.group);
   removeBoxes=addProvider(ZONE,(x,z,r,out)=>{for(const b of scene.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);seven?.provide(x,z,r,out);});
-  removeFloor=setFloor(ZONE,height);wildProps=placeAssets({parent:root,zone:ZONE,rows:[...WILD_PROP_ROWS,...CERAMIC_PROP_ROWS,...NORTH_PROP_ROWS],ground:height});campaign=createChandraCampaign({claimCarriage:()=>{claim();mountCarriage();}});northern=createNorthernActivities(root);seven=createSevenbridge(root);mountCarriage();
+  removeFloor=setFloor(ZONE,height);wildProps=placeAssets({parent:root,zone:ZONE,rows:[...WILD_PROP_ROWS,...CERAMIC_PROP_ROWS,...NORTH_PROP_ROWS],ground:height,acquire:acquireSurface});campaign=createChandraCampaign({claimCarriage:()=>{claim();mountCarriage();}});northern=createNorthernActivities(root);seven=createSevenbridge(root);mountCarriage();
   const t=++token;
   // Approved modular models supplement the physical furnishing geometry; they
   // are visual only, mounted behind established collision volumes. A failure
@@ -82,7 +84,7 @@ function load(){
     acquireAsset(id).then(l=>{if(t!==token||!scene){l.release();return;}leases.push(l);l.scene.position.set(x,y+h,z);root.add(l.scene);}).catch(()=>{});
   }
   syncCivicAssets(point(SITES.arrival));
-  acquireAsset('metro-civic-colonnade').then(l=>{
+  acquireSurface('metro-civic-colonnade').then(l=>{
     if(t!==token||!scene){l.release();return;}
     leases.push(l);l.scene.position.set(COLONNADE.x,0,COLONNADE.z);root.add(l.scene);scene.colonnadeFallback.visible=false;
   }).catch(()=>{});
