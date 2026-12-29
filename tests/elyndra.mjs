@@ -303,14 +303,33 @@ G.mode='foot';G.player.pos.copy(office.pos);const before=G.credits;office.f();of
 const {readFile}=await import('node:fs/promises');const {createAssetLibrary}=await import('../js/asset-library.js');const {props}=await import('../js/elyndra.js');const base=new URL('../',import.meta.url);const lib=createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async u=>{const file=await readFile(new URL(u.pathname.slice(1),base));return{ok:true,json:async()=>JSON.parse(file.toString()),arrayBuffer:async()=>file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength)};}});
 const {COASTAL_PROPS,CINDER_PROPS}=await import('../js/elyndra.js'),{ARCHIPELAGO_PROPS}=await import('../js/elyndra-archipelago-scene.js');for(const q of [...props,...COASTAL_PROPS,...CINDER_PROPS,...ARCHIPELAGO_PROPS]){const lease=await lib.get(q.id);assert.ok(lease.triangles<10000);lease.release();assert.equal(lib.usage().bytes,0);}
 const staffRoot=new THREE.Group(),{createCoastalShift}=await import('../js/elyndra-shift.js'),staff=createCoastalShift(staffRoot);assert.equal(staffRoot.children.length,0);staff.update(.15,V3(59,8,122));assert.ok(staffRoot.children.length>0&&staffRoot.children.length<=2);staff.update(.15,V3(-700,18,673));assert.equal(staffRoot.children.length,0);staff.update(.15,V3(131,8,158));assert.ok(staffRoot.children.length>0&&staffRoot.children.length<=2);staff.dispose();assert.equal(staffRoot.children.length,0);assert.equal(G.handles.length,0);
-const cinderRoot=new THREE.Group(),{placeAssets}=await import('../js/asset-places.js'),cinderProviders=new Set(),cinderAssets=placeAssets({parent:cinderRoot,zone:ELYNDRA,rows:CINDER_PROPS,ground:groundHeight,acquire:lib.get,manifest:lib.listing,provide:(_z,f)=>{cinderProviders.add(f);return()=>cinderProviders.delete(f);}});
+const {acquireRegional}=await import('../js/asset-library.js');
+const {ELYNDRA_VARIANTS,ELYNDRA_SURFACE_VARIANTS}=await import('../js/regional-asset-variants.js');
+const acquireElyndraSurface=acquireRegional(ELYNDRA_SURFACE_VARIANTS,lib.get,{listing:lib.listing});
+async function surfaceNative(id){const lease=await acquireElyndraSurface(id);assert.equal(lease.variant?.id,ELYNDRA_SURFACE_VARIANTS[id]);lease.scene.userData.testVariant=lease.variant?.id;return lease;}
+const cinderRoot=new THREE.Group(),{placeAssets}=await import('../js/asset-places.js'),cinderProviders=new Set(),cinderAssets=placeAssets({parent:cinderRoot,zone:ELYNDRA,rows:CINDER_PROPS,ground:groundHeight,acquire:surfaceNative,manifest:lib.listing,provide:(_z,f)=>{cinderProviders.add(f);return()=>cinderProviders.delete(f);}});
 cinderAssets.update(.1,V3(-700,18,730));assert.equal(await cinderAssets.ready,4);assert.deepEqual(cinderAssets.group.children.map(o=>o.userData.placementId).sort(),['listener-chime','listener-gate','listener-practice','table-set']);
+for(const o of cinderAssets.group.children)assert.equal(o.userData.testVariant,o.userData.placementId==='table-set'?ELYNDRA_SURFACE_VARIANTS['table-set']:undefined,'sacred fixtures stay original');
 const cinderColl=[];for(const f of cinderProviders)f(-713,731,.32,cinderColl);assert.ok(cinderColl.length>0,'registered real chime collider');cinderAssets.update(.1,V3(98,8,65));assert.equal(cinderAssets.mounted,0);assert.equal(lib.usage().bytes,0);cinderAssets.dispose();assert.equal(cinderRoot.children.length,0);assert.equal(cinderProviders.size,0);
-const geoRoot=new THREE.Group(),geoProviders=new Set(),geoAssets=placeAssets({parent:geoRoot,zone:ELYNDRA,rows:ARCHIPELAGO_PROPS,ground:groundHeight,acquire:lib.get,manifest:lib.listing,provide:(_z,f)=>{geoProviders.add(f);return()=>geoProviders.delete(f);}});
+const geoRoot=new THREE.Group(),geoProviders=new Set(),geoAssets=placeAssets({parent:geoRoot,zone:ELYNDRA,rows:ARCHIPELAGO_PROPS,ground:groundHeight,acquire:surfaceNative,manifest:lib.listing,provide:(_z,f)=>{geoProviders.add(f);return()=>geoProviders.delete(f);}});
 for(const q of GEOGRAPHIC_SITES){geoAssets.update(.1,V3(q.x,q.y,q.z));await geoAssets.ready;assert.ok(geoAssets.mounted>=(q.kind==='reef'?3:2),'actual local field shelter, instrument and offshore skiff lease');assert.ok(geoAssets.group.children.some(o=>o.userData.placementId==='elyndra-field-canopy'));}
 geoAssets.update(.1,V3(0,8,0));assert.equal(geoAssets.mounted,0);assert.equal(lib.usage().bytes,0);geoAssets.dispose();assert.equal(geoRoot.children.length,0);assert.equal(geoProviders.size,0);
-const {acquireRegional}=await import('../js/asset-library.js');
-const {ELYNDRA_VARIANTS}=await import('../js/regional-asset-variants.js');
+// Production uses this same existing combined native placement resolver; all
+// eligible coastal, field, village and Cinder fixtures mount at authored sites.
+const nativeRows=[...COASTAL_PROPS,...CINDER_PROPS,...ARCHIPELAGO_PROPS],styledRows=nativeRows.filter(q=>ELYNDRA_SURFACE_VARIANTS[q.id]);
+const actualRoot=new THREE.Group(),providers=new Set(),actual=placeAssets({parent:actualRoot,zone:ELYNDRA,rows:nativeRows,ground:groundHeight,acquire:surfaceNative,manifest:lib.listing,provide:(_z,f)=>{providers.add(f);return()=>providers.delete(f);}});
+for(const q of styledRows){
+ const [x,z]=q.at;actual.update(.1,V3(x,q.y??groundHeight(x,z),z));await actual.ready;
+ const mounted=actual.group.children.find(o=>o.userData.placementId===q.id&&o.position.x===x&&o.position.z===z);
+ assert.ok(mounted,q.id+' native authored site '+q.at);assert.equal(mounted.userData.testVariant,ELYNDRA_SURFACE_VARIANTS[q.id]);
+ const source=await lib.get(q.id),meshes=[];mounted.traverse(o=>{if(o.isMesh)meshes.push(o);});
+ let changed=0;const owned=new Set();source.scene.traverse(o=>{if(!o.isMesh)return;const matching=meshes.find(m=>m.geometry===o.geometry&&m.material.name===o.material.name);assert.ok(matching,q.id+' shared source geometry');if(matching.material!==o.material){changed++;owned.add(matching.material);}});
+ assert.ok(changed,q.id+' region material actually changed');let released=0;for(const m of owned)m.addEventListener('dispose',()=>released++);
+ source.release();actual.update(.1,V3(2600,200,2600));assert.equal(actual.mounted,0);assert.equal(released,owned.size);assert.equal(lib.usage().bytes,0);
+}
+actual.dispose();assert.equal(actualRoot.children.length,0);assert.equal(providers.size,0);
+console.log('Elyndra native regional surface placements',styledRows.length);
+
 const acquireElyndra=acquireRegional(ELYNDRA_VARIANTS,lib.get,{listing:lib.listing});
 async function acquireNative(id){
  const lease=await acquireElyndra(id);
@@ -318,10 +337,17 @@ async function acquireNative(id){
  lease.scene.userData.testVariant=lease.variant.id;
  return lease;
 }
-const realScene=buildElyndraScene(),realRoot=new THREE.Group(),realDressing=createElyndraDressing(realRoot,realScene,acquireNative);
+const realScene=buildElyndraScene(),realRoot=new THREE.Group(),realDressing=createElyndraDressing(realRoot,realScene,surfaceNative);
 realDressing.update(V3(-6,8,-48));for(let i=0;i<100&&!realRoot.children.length;i++)await new Promise(r=>setTimeout(r,10));
 let actualMeshes=0;realRoot.traverse(o=>{if(o.isMesh)actualMeshes++;});assert.ok(actualMeshes>0&&lib.usage().bytes>0,'real approved GLB mounted in native room');
-assert.equal(realScene.fallbacks.get('crownwater-study-table').visible,false);realDressing.dispose();assert.equal(realRoot.children.length,0);assert.equal(lib.usage().bytes,0);assert.equal(realScene.fallbacks.get('crownwater-study-table').visible,true);realScene.dispose();
+assert.equal(realScene.fallbacks.get('crownwater-study-table').visible,false);
+const styledNearest=props.filter(q=>ELYNDRA_SURFACE_VARIANTS[q.id]);
+for(const q of styledNearest){
+ realDressing.update(V3(2600,200,2600));assert.equal(realRoot.children.length,0);assert.equal(lib.usage().bytes,0);
+ realDressing.update(V3(...q.p));for(let i=0;i<100&&!realRoot.children.length;i++)await new Promise(r=>setTimeout(r,10));
+ assert.equal(realRoot.children.length,1,q.id+' nearest native lease');assert.equal(realRoot.children[0].userData.testVariant,ELYNDRA_SURFACE_VARIANTS[q.id]);
+}
+console.log('Elyndra actual nearest surface fixtures',styledNearest.length);realDressing.dispose();assert.equal(realRoot.children.length,0);assert.equal(lib.usage().bytes,0);assert.equal(realScene.fallbacks.get('crownwater-study-table').visible,true);realScene.dispose();
 
 const {ELYNDRA_ORBIT_MODELS}=await import('../js/elyndra-orbit.js'),{orbitDressing}=await import('../js/orbit-dressing.js');
 const nativeOrbit=orbitDressing(EORBIT,ELYNDRA_ORBIT_MODELS,{acquire:acquireNative,manifest:lib.listing,provide:()=>()=>{}});
