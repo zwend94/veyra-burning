@@ -7,7 +7,7 @@ import { grantShip } from './vehicle-state.js';
 import { surfaceFor, orbitFor, descentTarget } from './universe.js';
 import { apparentPoint } from './celestial.js';
 import { dockDecision, orbitalFootDeck } from './orbit-facilities.js';
-import { makePerson, animatePerson, LOOKS, disposeHeroBlade } from './people.js';
+import { makePerson, animatePerson, LOOKS, disposeHeroBlade, setWorldHeroDetail, releaseWorldHeroDetail } from './people.js';
 import {syncEquipmentAppearance,disposeEquipment} from './equipment-appearance.js';
 import { inp, down, hit } from './input.js';
 import { bolt, explode, sparks, particle, shake, updateStreaks, streaks } from './fx.js';
@@ -45,7 +45,7 @@ export function initPlayer(camera, scene) { cam = camera; rig = makePerson({ ...
 // The hero in other colours: a new rig takes the old one's place
 export function dressHero(look = {}) {
   const old = rig, n = makePerson({ ...LOOKS.hero, ...look, blade: true }); n.position.copy(old.position); n.rotation.copy(old.rotation); n.visible = old.visible;
-  old.parent?.add(n); disposeEquipment(old); disposeHeroBlade(old); old.removeFromParent(); if (old.userData.cloth) old.userData.j.hips.children[0].geometry.dispose(); rig = P.rig = n; appearanceRev=-1; refreshEquipmentAppearance();
+  old.parent?.add(n); releaseWorldHeroDetail(old); disposeEquipment(old); disposeHeroBlade(old); old.removeFromParent(); if (old.userData.cloth) old.userData.j.hips.children[0].geometry.dispose(); rig = P.rig = n; appearanceRev=-1; refreshEquipmentAppearance();
 }
 P.hit = (dmg, own, dir) => {
   if (!P.alive || G.safe || G.mode === 'auto') return; if (own && P.dodge > 0) { if (!P.dodged) { P.dodged = true; ui.toast('Dodged', 'good'); } return; } P.since = 0; let ang = null;
@@ -376,7 +376,10 @@ export function interaction() {
   const pl = G.crowdPlace?.(); if (pl && G.zone === pl.zone && !named) for (const q of pl.people) if (!q.down && !q.in) consider(q, G.witness?.q === q ? 3 : 2.1, G.witness?.q === q ? -3 : .8, { t: G.witness?.q === q ? `Stop ${q.name}, who saw you` : `Talk to ${q.name}`, f: () => { q.talk = 6; G.api.talkCrowd(q); } });
   return best;
 }
+// The current visible world avatar gets only native render-detail changes.
+export function refreshPlayerVisualQuality(){if(rig)setWorldHeroDetail(rig,!G.prologueActive&&rig.visible?G.quality:0);}
 export function updatePlayer(dt) {
+  refreshPlayerVisualQuality();
   P.since += dt; growth(dt); reportTick(dt); if (G.mode === 'fly' && G.veh) bump('flown', G.veh.vel.length() * dt); tickPowers(dt); if (!P.alive || G.mode !== 'foot') { stowBlade(dt); P.leap = null; } if (!P.alive) { if (G.mode === 'foot') animatePerson(rig, { speed: 0, dead: Math.min(1, P.deadT += dt * 1.5) }, dt); return; }
   if (G.mode === 'auto') { const s = auto, v = G.veh; s.t += dt; const u = clamp(s.t / s.T, 0, 1), e = u * u * (3 - 2 * u); s.cv.getPoint(e, v.pos); v.q.copy(s.q0).slerp(s.q, smooth(0, .75, e)); v.bank = damp(v.bank, 0, 4, dt); v.inner.rotation.set(0, 0, v.bank); sync(v); for (const f of v.flames) f.scale.set(f.userData.r * .6, f.userData.r * .6, f.userData.r * 2.4 * rand(.8, 1.1)); P.pos.copy(v.pos); P.vel.set(0, 0, 0); if (u >= 1) { auto = null; s.done(); } }
   else if (G.mode === 'fly') { skipTick(dt); fly(dt); if (G.veh) { P.pos.copy(G.veh.pos); P.vel.copy(G.veh.vel); P.r = G.veh.D.r * .55; if (rig.parent === G.veh.inner) animatePerson(rig, G.veh.type === 'wasp' ? { ride: true, speed: 0 } : { sit: true, speed: 0 }, dt); } }
