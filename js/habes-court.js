@@ -88,7 +88,7 @@ export function createHabesCourt(){
  if(open()&&step()===0)commit('open',null,['A Crown Held in Trust','Part two: the second register']);
  handle('lectern','Read the archive copy of the founding charter',()=>{
    if(step()===1&&!(state().seen&1)){talk('Archive copy','The founding charter','Two signatures, Aulren and Tessivar, under the Crown\'s seal. But the ink of the margin has been scraped, and a third ruled line is still visible under the light.',[{t:'Note the scraped line',f:localCommit('lectern','read',0,null,()=>{note('The archive charter has a scraped third signature line.');})}]);return;}
-   if(step()===6){talk('Sena Rell','The unsigned order','You have the order that moved the fleet. Copy it into the public register, or seal it until the council has met. Either is lawful.',[{t:'Publish the order',f:()=>{commit('decide','publish',['The unsigned order','Published in the public register']);nudge('habes-sena',12,'court-order');}},{t:'Seal it until the council',f:()=>{commit('decide','quiet',['The unsigned order','Sealed until the council']);nudge('habes-mirren',10,'court-order');}}]);return;}
+   if(step()===6){talk('Sena Rell','The unsigned order','You have the order that moved the fleet. Copy it into the public register, or seal it until the council has met. Either is lawful.',[{t:'Publish the order',f:localCommit('lectern','decide','publish',['The unsigned order','Published in the public register'],()=>nudge('habes-sena',12,'court-order'))},{t:'Seal it until the council',f:localCommit('lectern','decide','quiet',['The unsigned order','Sealed until the council'],()=>nudge('habes-mirren',10,'court-order'))}]);return;}
    talk('Archive copy','The founding charter','The Crown\'s copy of the charter, open on its lectern for any resident to read.');
  },()=>open());
  handle('almanac','Read the observatory star almanac',()=>{
@@ -139,11 +139,12 @@ export function createHabesCourt(){
     if(p.step===2)for(const [id,t] of Object.entries(PETITION.ruling))opts.push(popt('council','rule',id,t,()=>{note('The First Petition: a practical berth rule was ordered.');ui.toast('Return to Odile to inspect the enacted register','info');}));
     talk('Witness clerk','The renewal council',ptext('council')||'The renewal has been closed. Ordinary residents retain the right to petition; speak with Odile about harbour matters.',opts);return;}
    if(step()!==7){talk('Witness clerk','The renewal council','The council cannot meet until every claim before it has been heard.');return;}
-   const e=courtEnding(state(),G.flags.habes?.choice);
+   const e=courtEnding(state(),G.flags.habes?.choice),flags=G.flags;
    talk('The renewal council',e.title,e.text,[{t:'Close the council',f:()=>{
+     if(flags!==G.flags||!near('council')||step()!==7)return;
      if(!grant({credits:2200,items:[['sunfruit',3]]},'habes-renewal-council').ok)return;
-     commit('council',null,[e.title,'+2200 credits']);addXp(400,'A Crown Held in Common');addStanding('traders',8);bump('jobs');note(e.title+': '+e.text);
-     nudge('habes-mirren',e.id==='quiet-crown'?20:8,'court-council');nudge('habes-sena',e.id==='third-seat'?20:8,'court-council');
+     commit('council',null,[e.title,'+2200 credits'],()=>{addXp(400,'A Crown Held in Common');addStanding('traders',8);bump('jobs');note(e.title+': '+e.text);
+       nudge('habes-mirren',e.id==='quiet-crown'?20:8,'court-council');nudge('habes-sena',e.id==='third-seat'?20:8,'court-council');});
    }}]);
  },()=>step()>=7);
  // Lasting marks in the audience hall and forecourt.
