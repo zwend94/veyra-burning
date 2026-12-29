@@ -218,32 +218,42 @@ for(const site of sites.filter(s=>s.label==='PELL FREIGHT')){
 }
 check('all five authentic dispatch offices operate, no temporary room retained',dispatches===5&&G.handles.length===entranceCount&&!I.commerceInteriorView());
 
-// Two actual Kettle Row corner-store shells, after the unchanged Halden
+// All ten actual Concord corner-store shells, after the unchanged Halden
 // fixture. The real Concord road floor/provider and native position chooser
 // remain authoritative. No extra permanent collision or asset lease.
 const Rows=await import('../js/concord-rows.js'),Network=await import('../js/surface-network.js');
-const rows=Rows.buildConcordRows(),kettle=rows.find(p=>p.id==='rows-kettle'),plan=Rows.PLANS.find(p=>p.n.id===kettle.id);
+const rows=Rows.buildConcordRows();
 G.places.push(...rows);Network.ensureSurfaceRoads();
-const central=M.merchant('s_rows_kettle'),centralBefore=JSON.stringify(central);
-check('only Kettle Row has the two explicit native kiosk anchors',kettle.nativeKiosks?.length===2&&rows.filter(p=>p.nativeKiosks).length===1);
+const centralIds=rows.map(p=>Rows.rowsShop(p.id).id),centralBefore=JSON.stringify(centralIds.map(id=>M.merchant(id)));
+check('each actual Concord row has two explicit native kiosk anchors',rows.length===5&&rows.every(p=>p.nativeKiosks?.length===2));
 const staticLayout=I.layout(Object.fromEntries(DISTRICTS.map(d=>[d.id,[(d.cx+.5)*320,(d.cz+.5)*320]])));
-check('both native kiosks safely separated from all reserved city room slots',kettle.nativeKiosks.every(s=>staticLayout.every(r=>Math.abs(r.x-s.front.x)>40||Math.abs(r.z-s.front.z)>40)));
+check('all ten native kiosks safely separated from all reserved city room slots',rows.every(p=>p.nativeKiosks.every(s=>staticLayout.every(r=>Math.abs(r.x-s.front.x)>40||Math.abs(r.z-s.front.z)>40))));
 initPortalPrototype(id=>opened=id,d=>dialogue=d);
-const kioskCount=G.handles.length;check('two new entrances added, existing 45 Halden portals preserved',kioskCount===entranceCount+2&&G.handles.filter(q=>q.label.startsWith('Enter Kettle Row')).length===2);
-const rootsBefore=W.roots.city.children.length,roomsBefore=I.roomList().length,idsBySide={west:'s_rows_kettle_bakery',east:'s_rows_kettle_tea'};
+const kioskCount=G.handles.length;check('ten Concord entrances, existing 45 Halden portals preserved',kioskCount===entranceCount+10&&G.handles.filter(q=>q.label.startsWith('Enter Kettle Row')).length===2);
+const rootsBefore=W.roots.city.children.length,roomsBefore=I.roomList().length,idsByRow={
+  'rows-tally':{west:'s_rows_tally_buns',east:'s_rows_tally_pantry'},
+  'rows-kettle':{west:'s_rows_kettle_bakery',east:'s_rows_kettle_tea'},
+  'rows-rivet':{west:'s_rows_rivet_salvage',east:'s_rows_rivet_supply'},
+  'rows-lamp':{west:'s_rows_lamp_workwear',east:'s_rows_lamp_outfitter'},
+  'rows-paper':{west:'s_rows_paper_lunch',east:'s_rows_paper_travel'}
+};
+const kioskIds=Object.values(idsByRow).flatMap(row=>Object.values(row));
+check('ten distinct merchant IDs, keeper names and inventory assortments',new Set(kioskIds).size===10&&new Set(kioskIds.map(id=>M.merchant(id)?.keeper)).size===10&&new Set(kioskIds.map(id=>M.merchant(id)?.stock.map(e=>e[0]).sort().join('|'))).size===10);
+const oldBakery=M.merchant('s_rows_kettle_bakery'),oldTea=M.merchant('s_rows_kettle_tea');
+check('released Kettle profiles preserve exact original stock, keeper, price and service',oldBakery.keeper==='Bren Hollin'&&oldBakery.mul===.98&&oldBakery.purse===350&&JSON.stringify(oldBakery.stock)===JSON.stringify([['steam_bun',8],['sunfruit',5],['glass_candy',5],['dock_stout',4]])&&oldTea.keeper==='Mina Serel'&&oldTea.mul===1.05&&oldTea.purse===350&&JSON.stringify(oldTea.stock)===JSON.stringify([['bitterleaf',8],['night_coffee',7],['culvert_tea',6],['compass_pie',4]])&&[oldBakery,oldTea].every(m=>m.spec==='food'&&m.place==='rows-kettle'&&m.services.join()==='food'));
 let kiosks=0;
-for(const site of kettle.nativeKiosks){
-  const id=idsBySide[site.side],m=M.merchant(id),front=asV(site.front),outer=asV(site.outer),model=plan.models.find(q=>q.id==='metro-corner-storefront'&&q.at[0]===site.front.x),h=G.handles.find(q=>q.pos?.distanceTo(front)<.01);
-  check('actual original solid storefront model and linked local merchant '+id,!!model&&m?.place===kettle.id&&model.at[2]+Math.cos(model.ry)*4.15===front.z&&model.at[0]===front.x&&W.solid(model.at[0],front.y+1,model.at[2],.36,.85).length>0);
+for(const row of rows)for(const site of row.nativeKiosks){
+  const plan=Rows.PLANS.find(p=>p.n.id===row.id),id=idsByRow[row.id][site.side],m=M.merchant(id),front=asV(site.front),outer=asV(site.outer),model=plan.models.find(q=>q.id==='metro-corner-storefront'&&q.at[0]===site.front.x),h=G.handles.find(q=>q.pos?.distanceTo(front)<.01);
+  check('actual original solid storefront model and linked local merchant '+id,!!model&&m?.place===row.id&&model.at[2]+Math.cos(model.ry)*4.15===front.z&&model.at[0]===front.x&&W.solid(model.at[0],front.y+1,model.at[2],.36,.85).length>0);
   check('native sloping street floor and unobstructed physical approach '+id,[outer,front].every(q=>Rows.rowsClear(q.x,q.z,.45)&&!W.solid(q.x,q.y+.9,q.z,.36,.85).length&&Math.abs(W.groundAt(q.x,q.y+.2,q.z)-q.y)<.15));
-  const recovery=kiosks===0?'rows-kettle':'halden';G.last=recovery;G.lastZone='city';
+  const recovery=kiosks%2===0?row.id:'halden';G.last=recovery;G.lastZone='city';
   locate(outer);check('remote shop cannot be entered outside actual proximity '+id,await h.f()===false&&!I.commerceInteriorView());
   check('ordinary kinematic approach selects native corner kiosk door '+id,walk(front)&&P.interaction()?.t===h.label);
   check('native fade opens actually furnished local shop '+id,await P.interaction()?.f()===true);
   cam.position.copy(P.P.pos);I.updateInteriors(0);const rm=I.commerceInteriorView();
-  check('one bounded room and accurate local home, unchanged save recovery '+id,rm.home===kettle.id&&rm.def.vendor===id&&rm.rigs.length===1&&I.roomList().length===roomsBefore+1&&G.handles.length===kioskCount+2&&G.last===recovery&&!G.places.includes(rm));
-  const counter=rm.transientHandles.find(q=>q.label==='Talk to '+m.keeper),exit=rm.transientHandles.find(q=>q.label==='Out to Kettle Row');
-  check('native keeper and correctly named Kettle Row exit '+id,!!exit&&walk(counter.pos)&&P.interaction()?.t===counter.label);
+  check('one bounded room and accurate local home, unchanged save recovery '+id,rm.home===row.id&&rm.def.vendor===id&&rm.rigs.length===1&&I.roomList().length===roomsBefore+1&&G.handles.length===kioskCount+2&&G.last===recovery&&!G.places.includes(rm));
+  const counter=rm.transientHandles.find(q=>q.label==='Talk to '+m.keeper),exit=rm.transientHandles.find(q=>q.label==='Out to '+row.name);
+  check('native keeper and correctly named local row exit '+id,!!exit&&walk(counter.pos)&&P.interaction()?.t===counter.label);
   P.interaction()?.f();opened=null;dialogue.opts[0].f();
   check('ordinary keeper dialogue opens only exact new local merchant '+id,dialogue.name===m.keeper&&opened===id);
   const before=G.credits,sku=m.stock[0][0],buy=C.buy(id,sku,1),offer=C.offers(id).find(o=>o.id===sku&&o.ok),sale=offer&&C.sell(id,offer.ref,1);
@@ -256,5 +266,5 @@ for(const site of kettle.nativeKiosks){
   opened=null;dialogue.opts[0].f();check('stale shop callback cannot open commerce after leaving '+id,opened===null);
   kiosks++;
 }
-check('both Kettle Row kiosks have separate working receipts; original Long Kettle unchanged',kiosks===2&&Object.values(idsBySide).every(id=>G.flags.merch[id])&&JSON.stringify(M.merchant('s_rows_kettle'))===centralBefore&&!G.flags.merch.s_rows_kettle);
+check('all ten native kiosks have separate receipts; five original central counters unchanged',kiosks===10&&kioskIds.every(id=>G.flags.merch[id])&&JSON.stringify(centralIds.map(id=>M.merchant(id)))===centralBefore&&centralIds.every(id=>!G.flags.merch[id]));
 process.exitCode=fail?1:0;

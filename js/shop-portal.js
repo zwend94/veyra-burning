@@ -62,7 +62,7 @@ export function initPortalPrototype(open,choose=o=>ui.choose(o)){
     },remove(){}};
     G.handles.push(handle);handles.set(id,handle);
   }
-  initKettleKiosks(open,choose);
+  initRowKiosks(open,choose);
   return handles.get(PORTAL_SHOP)||null;
 }
 
@@ -117,32 +117,51 @@ function initPellFreight(site,id){
 }
 
 
-// Kettle Row's two actual corner-store shells, independent of the existing
-// Long Kettle plaza counter. Ordinary retail stock and receipts stay in the
-// same commerce registry, with the same bounded native portal rooms.
-const kettleKiosks={
+// Real corner-store shells independent of the five existing plaza
+// counters. All stock and receipts use the established shared commerce
+// registry, with the same bounded native portal room.
+const rowKiosks={
+ 'rows-kettle':{
   west:{id:'s_rows_kettle_bakery',name:'Kettle Row Bakery',keeper:'Bren Hollin',look:'brisk',mul:.98,stock:[['steam_bun',8],['sunfruit',5],['glass_candy',5],['dock_stout',4]],greeting:'Hot buns and provisions for the climb. The Long Kettle serves a full meal in the plaza.'},
   east:{id:'s_rows_kettle_tea',name:'Kettle Row Tea & Provisions',keeper:'Mina Serel',look:'marsh',mul:1.05,stock:[['bitterleaf',8],['night_coffee',7],['culvert_tea',6],['compass_pie',4]],greeting:'Tea, coffee and something sweet for the road. All for sale, and I buy food and drink in return.'}
+ },
+ 'rows-tally':{
+  west:{id:'s_rows_tally_buns',name:'Tally Foot Buns & Parcels',keeper:'Jessa Norr',look:'brisk',mul:.97,stock:[['steam_bun',8],['smoked_eel',5],['sunfruit',6],['dock_stout',4]],greeting:'Provisions packed for an uphill shift. The breakfast counter in the plaza serves the early crews.'},
+  east:{id:'s_rows_tally_pantry',name:'Tally Foot Road Pantry',keeper:'Liran Oss',look:'marsh',mul:1,stock:[['saltroot_stew',6],['night_coffee',8],['black_fizz',5],['bitterleaf',6]],greeting:'The next stretch is a long one. Take a drink, something warm or a sealed meal.'}
+ },
+ 'rows-rivet':{
+  west:{id:'s_rows_rivet_salvage',name:'Rivet Street Reclaimed Parts',keeper:'Ilen Doss',look:'cobb',mul:.98,spec:'salvage',purse:900,buys:['material','salvage','utility','component'],stock:[['scrap',9],['dock_resin',6],['ore',7],['repair_kit',4]],greeting:'Sorted material and durable maintenance supplies. Actual repair work stays at the yard stores.'},
+  east:{id:'s_rows_rivet_supply',name:'Rivet Road Supply',keeper:'Ona Farrel',look:'cobb',mul:1.03,spec:'general',purse:850,buys:['material','component','utility'],stock:[['circuit',7],['weave_fibre',6],['boost_charge',4],['cool_gel',5]],greeting:'Tools and sealed supplies for the crews. Buy or sell parts here; no workshop service at this counter.'}
+ },
+ 'rows-lamp':{
+  west:{id:'s_rows_lamp_workwear',name:'Lampwright Workwear',keeper:'Reva Ell',look:'pim',mul:1.06,spec:'boutique',purse:1600,buys:['apparel','material','utility','trinket'],stock:[['work_boots',1],['dust_goggles',1],['weave_fibre',8],['lucky_chit',2]],greeting:'Practical footwear, goggles and fabric for the glassworkers.'},
+  east:{id:'s_rows_lamp_outfitter',name:'Lampwright Road Outfitters',keeper:'Nilo Serr',look:'pim',mul:1.1,spec:'boutique',purse:1600,buys:['apparel','material','utility','drink'],stock:[['pilot_visor',1],['duster',1],['soft_soles',1],['bitterleaf',5]],greeting:'Travel clothing, a visor and something warm for the long walk home.'}
+ },
+ 'rows-paper':{
+  west:{id:'s_rows_paper_lunch',name:"Paper Mile Copyist's Lunch",keeper:'Sari Tann',look:'brisk',mul:1,stock:[['compass_pie',6],['sunfruit',5],['culvert_tea',8],['glass_candy',5]],greeting:'Lunch parcels and tea for the copyists, visitors and commuters.'},
+  east:{id:'s_rows_paper_travel',name:'Paper Mile Traveller Supplies',keeper:'Oven Rell',look:'marsh',mul:1.04,spec:'general',purse:900,buys:['medical','utility','material','apparel'],stock:[['medkit',4],['cool_gel',5],['dust_goggles',1],['weave_fibre',6]],greeting:'Travel and first-aid supplies. Registration and legal forms are handled at the actual ministry, not here.'}
+ }
 };
-function initKettleKiosks(open,choose){
-  const pl=G.places.find(p=>p.id==='rows-kettle'&&p.zone==='city');
-  for(const site of pl?.nativeKiosks||[]){
-    const profile=kettleKiosks[site.side];if(!profile||handles.has(profile.id))continue;
-    const {id,name,keeper,look,mul,stock,greeting}=profile;
-    const front=V3(site.front.x,site.front.y,site.front.z),door={front,ox:Math.sin(site.yaw),oz:Math.cos(site.yaw)};
-    const m=merchant(id)||registerMerchant({id,who:id,world:'veyra',zone:'city',place:pl.id,name,keeper,spec:'food',stall:true,spot:front.toArray(),faction:'traders',mul,purse:350,buys:['food','drink'],stock,services:['food']});
-    const handle={get zone(){return G.mode==='foot'?'city':'';},footOnly:true,pos:front,r:2.4,label:'Enter '+name,async f(){
-      if(!near(front,2.4))return false;
-      return openCommerceInterior({...m,look},door,rm=>{
-        const counter=rm.uses.find(u=>u.label==='Talk to '+keeper);
-        const available=()=>counter&&commerceInteriorView()===rm&&near(counter.pos,counter.r);
-        if(!available())return;
-        choose({name:keeper,sub:name,text:greeting,opts:[
-          {t:'Browse wares',f:()=>{if(available())open(m.id);}},
-          {t:'Goodbye'}
-        ]});
-      });
-    },remove(){}};
-    G.handles.push(handle);handles.set(id,handle);
+function initRowKiosks(open,choose){
+  for(const pl of G.places.filter(p=>p.zone==='city'&&rowKiosks[p.id])){
+    for(const site of pl.nativeKiosks||[]){
+      const profile=rowKiosks[pl.id][site.side];if(!profile||handles.has(profile.id))continue;
+      const {id,name,keeper,look,mul,stock,greeting,spec='food',purse=350,buys=['food','drink']}=profile;
+      const front=V3(site.front.x,site.front.y,site.front.z),door={front,ox:Math.sin(site.yaw),oz:Math.cos(site.yaw)};
+      const m=merchant(id)||registerMerchant({id,who:id,world:'veyra',zone:'city',place:pl.id,name,keeper,spec,stall:true,spot:front.toArray(),faction:'traders',mul,purse,buys,stock,services:spec==='food'?['food']:[]});
+      const handle={get zone(){return G.mode==='foot'?'city':'';},footOnly:true,pos:front,r:2.4,label:'Enter '+name,async f(){
+        if(!near(front,2.4))return false;
+        return openCommerceInterior({...m,look},door,rm=>{
+          const counter=rm.uses.find(u=>u.label==='Talk to '+keeper);
+          const available=()=>counter&&commerceInteriorView()===rm&&near(counter.pos,counter.r);
+          if(!available())return;
+          choose({name:keeper,sub:name,text:greeting,opts:[
+            {t:'Browse wares',f:()=>{if(available())open(m.id);}},
+            {t:'Goodbye'}
+          ]});
+        });
+      },remove(){}};
+      G.handles.push(handle);handles.set(id,handle);
+    }
   }
 }

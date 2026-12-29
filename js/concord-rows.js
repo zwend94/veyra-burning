@@ -207,10 +207,10 @@ export function buildConcordRows() {
   return PLANS.map(p => {
     const { n } = p, y = rowY(n.cx), g = graph(p);
     const pl = { id: n.id, name: n.name, blurb: n.blurb, zone: 'city', x: n.cx, y, z: 0, pos: V3(n.cx, y, 0), reach: HALF, seed: n.seed, folk: n.folk, ...g, boxes: p.boxes, pads: [p.pad], npcs: [], lamps: p.lamps, parked: [], spots: { spawn: { x: n.cx + 2, y: rowY(n.cx + 2), z: 17 } } };
-    // The two existing corner-store shells in Kettle Row have solid
+    // The existing corner-store shells in each row have solid
     // fallback footprints. Record their actual front faces and clear street
     // approach; portal commerce uses this metadata without moving geometry.
-    if(n.id==='rows-kettle')pl.nativeKiosks=p.models.filter(m=>m.id==='metro-corner-storefront').map(m=>{
+    pl.nativeKiosks=p.models.filter(m=>m.id==='metro-corner-storefront').map(m=>{
       const [x,,z]=m.at,y=rowY(x),out=Math.cos(m.ry),point=distance=>({x,y,z:z+out*distance});
       return {side:z<0?'west':'east',front:point(4.15),outer:point(7.5),yaw:m.ry};
     });
