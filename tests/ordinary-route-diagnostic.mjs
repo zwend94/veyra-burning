@@ -101,3 +101,20 @@ for(const touch of [false,true]){
   assert.ok(Math.abs(urban.pos[1]-U.urbanY(U.URBAN.cz))<.7);
   console.log(touch?'touch-command':'desktop-command','corrected exact routes',shop,urban);
 }
+// The hosted economy fixture opened Listen from its permissive interaction
+// radius, behind Marsh. Prove the exact old cone and the corrected authored
+// stance using native coordinates, collision and ordinary movement.
+{
+ const garden=G.places.find(pl=>pl.id==='canopy'),marsh=garden.npcs.find(n=>n.id==='marsh'),stand=garden.spots.awakeningStand,bowl=garden.spots.awakeningBowl;
+ const facing=()=>Math.atan2(P.pos.x-bowl.x,P.pos.z-bowl.z);
+ const hitsMarsh=()=>{const dx=marsh.x-P.pos.x,dz=marsh.z-P.pos.z,d=Math.hypot(dx,dz),yaw=facing();
+   return d<=14&&Math.abs(marsh.y+1.1-P.pos.y)<=3&&-Math.sin(yaw)*dx-Math.cos(yaw)*dz>=d*Math.cos(Math.PI/6)&&W.lineClear(P.pos.clone().setY(P.pos.y+.4),V3(marsh.x,marsh.y+1.1,marsh.z));};
+ start(-1809.0610159612293,240,-1809.3131799419407,0);
+ assert.ok(hitsMarsh(),'actual logged old bowl approach aimed Push through Marsh');
+ const reached=run([stand.toArray?.()||[stand.x,stand.y,stand.z]],true,120,.28);
+ for(let i=0;i<5;i++)step();
+ assert.equal(reached.i,1);assert.ok(Math.hypot(P.pos.x-stand.x,P.pos.z-stand.z)<.7,'ordinary approach to authored listening stance');
+ assert.ok(!hitsMarsh(),'authored stance places Marsh behind the bowl-facing player');
+ assert.ok(Math.hypot(P.pos.x-bowl.x,P.pos.z-bowl.z)>=1,'retains original resonance minimum distance');
+ console.log('safe Glasshouse stance',P.pos.toArray(),'Marsh',marsh.x,marsh.y,marsh.z,'bowl',bowl.x,bowl.y,bowl.z);
+}

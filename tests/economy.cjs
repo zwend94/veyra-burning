@@ -139,11 +139,14 @@ require('./lib.cjs').run(async p => {
   const a0 = await state(); const delivery=await speakChapter('Talk to Marsh');
   p.ok(delivery.ok,'ordinary Canopy walk gives Marsh the crate '+JSON.stringify(delivery));if(!delivery.ok)throw new Error('Marsh was not reached from the registered Canopy checkpoint');
   p.ok(await p.evaluate(()=>VB.G.story===0&&!VB.G.flags.ibbForm&&!VB.G.flags.granted?.chapter0),'fresh chapter checkpoint has no pre-awarded delivery');
+  // The native walk can collect credits before the dialogue (e.g. a lost
+  // cargo find); check the dialogue's own transaction boundary, not pre-walk.
+  const arrivalState=await state();
   const chose = await pick('Find who burned it'); const a1 = await state();
-  p.ok(chose && a1.align === -5, `a hard answer to Marsh moved alignment to ${a1.align}`);
+  p.ok(chose && a1.align === -5 && a1.credits===arrivalState.credits, `a hard answer to Marsh moved alignment to ${a1.align}`);
   const form=await pick('Tear it up'),reply=await pick('Delicious contraband');await p.evaluate(()=>B.sim(.3));
   const formState=await p.evaluate(()=>({story:VB.G.story,choice:VB.G.flags.ibbForm,awakening:VB.G.flags.act1.awakeningStep,granted:!!VB.G.flags.granted?.chapter0,credits:VB.G.credits}));
-  p.ok(form&&reply&&formState.story===0&&formState.choice==='torn'&&formState.awakening===1&&!formState.granted&&formState.credits===a0.credits,'political choice opens but does not pay the delivery before Awakening '+JSON.stringify(formState));
+  p.ok(form&&reply&&formState.story===0&&formState.choice==='torn'&&formState.awakening===1&&!formState.granted&&formState.credits===a1.credits,'political choice opens but does not pay the delivery before Awakening '+JSON.stringify({form,reply,beforeChoiceCredits:a1.credits,arrivalCredits:arrivalState.credits,beforeWalkCredits:a0.credits,formState}));
   if(!form||!reply||formState.awakening!==1)throw new Error('Canonical Marsh form was not completed');
   // Preserve the actual physical bowl interaction rather than setting
   // Hush or chapter flags.
@@ -151,16 +154,41 @@ require('./lib.cjs').run(async p => {
   p.ok(arrived.ok,'ordinary walk opens the Glasshouse Awakening '+JSON.stringify(arrived));if(!arrived.ok)throw new Error('Ordinary Awakening approach failed');
   const heard=await pick('I hear something beneath it'),listened=await pick('Let the sound finish');await p.evaluate(()=>B.sim(.15));
   p.ok(heard&&listened&&await p.evaluate(()=>VB.G.flags.act1.awake===1&&VB.G.flags.act1.awakeningStep===2&&VB.G.story===0),'actual listening reveals Hush without early chapter payment');
+  // Listen is available across its interaction radius: the old approach
+  // stopped BEHIND Marsh, so Push hit him before resonating with the bowl.
+  // Stand on the authored listening spot (between Marsh and the bowl) using
+  // normal walking and the same body-relative look driver used by urban routes.
+  const stance=await p.evaluate(async()=>{
+    const {G,P}=VB,{walkTurn}=await import('/tests/ordinary-route-driver.js');
+    const stand=G.api.place('canopy').spots.awakeningStand,m=B.mk();
+    let n=0;try{while(Math.hypot(stand.x-P.body.p.x,stand.z-P.body.p.z)>.28&&n++<120){
+      B.look(walkTurn(P,G,stand.x,stand.z,1),0);B.key('KeyW',true);VB.step(.05);
+    }}finally{B.key('KeyW',false);}
+    B.sim(.25);const distance=Math.hypot(stand.x-P.body.p.x,stand.z-P.body.p.z);
+    return {ok:distance<.7&&P.alive&&G.mode==='foot',distance,position:P.pos.toArray(),bowl:m.pos.toArray()};
+  });
+  p.ok(stance.ok,'ordinary walk onto the authored safe listening stance '+JSON.stringify(stance));
+  if(!stance.ok)throw new Error('Actual bowl stance could not be reached');
   const pre=await p.evaluate(()=>({credits:VB.G.credits,traders:VB.G.rpg.standing.traders,gear:VB.G.rpg.inventory.map(i=>i.uid),kits:R.itemCount('repair_kit'),xp:VB.G.rpg.xp,chapterXp:R.XP.chapter}));
-  const push=await p.evaluate(()=>{
+  const push=await p.evaluate(async()=>{
    const {G,P}=VB,mk=B.mk();if(!mk||!G.flags.hush)return {ok:false,reason:'missing bowl marker or Hush'};
    for(let i=0;i<8;i++){const dx=mk.pos.x-P.pos.x,dz=mk.pos.z-P.pos.z,target=Math.atan2(-dx,-dz),yaw=Math.atan2(Math.sin(target-P.camYaw),Math.cos(target-P.camYaw));B.look(-yaw/(.0022*G.sens),0);B.sim(.1);if(Math.abs(yaw)<.13)break;}
+   // A civilian may pass through the cone; wait briefly with normal idle
+   // controls instead of clearing NPCs or cancelling their consequences.
+   const {eachPerson}=await import('/js/crowd.js'),{lineClear}=await import('/js/world.js'),{V3}=await import('/js/core.js');
+   function bystanders(){const hits=[],fx=-Math.sin(P.camYaw),fz=-Math.cos(P.camYaw);
+     eachPerson(q=>{const dx=q.x-P.pos.x,dz=q.z-P.pos.z,d=Math.hypot(dx,dz);
+       if(d<=14&&Math.abs(q.y+1.1-P.pos.y)<=3&&dx*fx+dz*fz>=d*Math.cos(Math.PI/6)&&lineClear(P.pos.clone().setY(P.pos.y+.4),V3(q.x,q.y+1.1,q.z)))hits.push(q.name);
+     });return hits;}
+   let near=bystanders();for(let i=0;near.length&&i<30;i++){B.sim(.1);near=bystanders();}
+   if(near.length)return {ok:false,reason:'civilian still in actual Push cone',near};
+   const harmBefore=G.rpg.stats['align.harm']||0;
    B.tap('KeyF');B.sim(.2);
-   return {ok:G.story===1&&G.flags.act1.firstPush===1,story:G.story,awake:G.flags.act1.awake,traders:G.rpg.standing.traders,credits:G.credits,gear:G.rpg.inventory.map(i=>i.uid),kits:R.itemCount('repair_kit'),xp:G.rpg.xp,grant:G.flags.granted?.chapter0};
+   return {harmBefore,harmAfter:G.rpg.stats['align.harm']||0,ok:G.story===1&&G.flags.act1.firstPush===1,story:G.story,awake:G.flags.act1.awake,traders:G.rpg.standing.traders,credits:G.credits,gear:G.rpg.inventory.map(i=>i.uid),kits:R.itemCount('repair_kit'),xp:G.rpg.xp,grant:G.flags.granted?.chapter0};
   });
   const earned=await state(),newGear=push.gear?.filter(id=>!pre.gear.includes(id))||[];
   p.ok(earned.standing.traders > a0.standing.traders && earned.inv.length > a0.inv.length, 'finishing chapter 1 moved standing and left gear');
-  p.ok(push.ok&&push.awake===1&&push.traders===pre.traders+4&&push.credits===pre.credits+400&&newGear.length>=1&&push.kits>=pre.kits+2&&push.xp>=pre.xp+pre.chapterXp&&push.grant===1,'canonical chapter payout, standing, earned gear, XP and gift '+JSON.stringify({pre,push,newGear}));
+  p.ok(push.ok&&push.awake===1&&push.harmAfter===push.harmBefore&&push.traders===pre.traders+4&&push.credits===pre.credits+400&&newGear.length>=1&&push.kits>=pre.kits+2&&push.xp>=pre.xp+pre.chapterXp&&push.grant===1,'canonical chapter payout, standing, earned gear, XP and gift '+JSON.stringify({pre,push,newGear}));
   await p.evaluate(()=>B.sim(.5));const repeated=await p.evaluate(()=>({story:VB.G.story,credits:VB.G.credits,traders:VB.G.rpg.standing.traders,gear:VB.G.rpg.inventory.map(i=>i.uid)}));
   p.ok(repeated.story===1&&repeated.credits===push.credits&&repeated.traders===push.traders&&JSON.stringify(repeated.gear)===JSON.stringify(push.gear),'completed delivery is not paid again on later ticks');
 
@@ -197,8 +225,8 @@ require('./lib.cjs').run(async p => {
   const load = async () => { await p.reload(); await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 }); await p.click('text=Continue'); await p.waitForTimeout(500); };
   await load();
   const after = await p.evaluate(() => ({ rpg: JSON.stringify(VB.G.rpg), cargo: JSON.stringify(VB.G.cargo), chose: JSON.stringify(VB.G.flags.chose), shop: JSON.stringify(VB.G.flags.shop), met: JSON.stringify(VB.G.flags.met) }));
-  const norm = s => { const o = JSON.parse(s); delete o.stats; return JSON.stringify(o); };
-  p.ok(norm(after.rpg) === norm(before.rpg), 'gear, alignment and standing survive a reload');
+  const {economySaveComparison:norm}=await import('./economy-save-comparison.js');
+  p.ok(norm(after.rpg) === norm(before.rpg), 'gear, alignment and standing survive a reload '+(norm(after.rpg)===norm(before.rpg)?'':JSON.stringify({before:JSON.parse(norm(before.rpg)),after:JSON.parse(norm(after.rpg))})));
   p.ok(after.cargo === before.cargo && after.chose === before.chose && after.shop === before.shop && after.met === before.met, 'materials, choices and vendor stock survive a reload');
 
   // ---- a save from before any of this

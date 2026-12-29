@@ -1,6 +1,7 @@
 // Real Act I mission runner, nested checkpoints, choice consequences and save
 // parser with explicit world/input fixtures. Browser input is tested separately.
 import assert from 'node:assert/strict';
+import {economySaveComparison} from './economy-save-comparison.js';
 import { register } from 'node:module';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){if(s==='three')return {url:${JSON.stringify(new URL('../js/vendor/three/build/three.module.min.js', import.meta.url).href)},shortCircuit:true};return n(s,c);}`));
 const noop=()=>{},any=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":any(),apply:()=>any(),construct:()=>any(),set:()=>true});
@@ -56,6 +57,27 @@ check('fresh-route Awakening follows the original Ibb choice, then real nested l
   assert.equal(G.flags.granted.chapter0,1);assert.ok(R.itemCount('repair_kit')>=before.kits+2);
   const earned={credits:G.credits,standing:R.rpgState().standing.traders,gear:R.rpgState().inventory.map(i=>i.uid),xp:R.rpgState().xp,kits:R.itemCount('repair_kit')};
   reload();M.update(.1);assert.equal(G.story,1);assert.equal(G.credits,earned.credits);assert.equal(R.rpgState().standing.traders,earned.standing);assert.deepEqual(R.rpgState().inventory.map(i=>i.uid),earned.gear);assert.equal(R.rpgState().xp,earned.xp);assert.equal(R.itemCount('repair_kit'),earned.kits);
+});
+check('civilian hit is a separate exact standing debit, not a smaller chapter reward',()=>{
+ reset(1,{act1:S.freshAct1()},0,true);
+ R.addStanding('traders',4);G.civHurt({name:'Marsh',x:0,y:0,z:0},false);
+ assert.equal(R.rpgState().standing.traders,3);assert.equal(R.rpgState().align,-2);
+ assert.equal(R.rpgState().stats['align.harm'],-2);
+});
+check('Format-2 economy compares full persistent gear and bag by identity after its intentional partition',()=>{
+ const {rpgSave,rpgLoad,give,addItem}=R;
+ reset(1,{act1:S.freshAct1()},0,true);
+ const visor=give('tally_visor'),coat=give('work_coat'),ship=give(R.rollItem('ship',5,2));
+ assert.ok(visor&&coat&&ship);
+ addItem('repair_kit',2);addItem('medkit',1);R.addStanding('traders',4);R.shift(-5,'fixture');
+ const before=rpgSave(),saved=JSON.parse(JSON.stringify(stow({v:2,story:1,flags:G.flags,rpgx:{rpg:before}})));
+ assert.ok(saved.flags.ext.gear.some(g=>g.uid===visor.uid));
+ unstow(saved,R.CAP,e=>R.def(e?.id)?.kind!=='quest');rpgLoad(saved.rpgx.rpg);
+ const after=rpgSave();
+ assert.notDeepEqual(after.inventory.map(g=>g.uid),before.inventory.map(g=>g.uid),'extension deliberately appends gear at restore');
+ assert.equal(economySaveComparison(after),economySaveComparison(before));
+ const tampered=structuredClone(after);tampered.standing.traders--;assert.notEqual(economySaveComparison(tampered),economySaveComparison(before));
+ tampered.standing.traders++;tampered.inventory[0].fx.hpMax=999;assert.notEqual(economySaveComparison(tampered),economySaveComparison(before));
 });
 check('First Blade reuses the original full Hush quest without duplicate markers or rewards',()=>{
   reset(1,{act1:{route:1,awake:1,firstPush:1},hush:1},3,true);M.talkTo('tamsin');talk();M.update(.1);
