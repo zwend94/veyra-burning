@@ -1,5 +1,0 @@
-page.evaluate: Error: Fixture button/state timeout
-    at wait (eval at evaluate (:291:30), <anonymous>:5:120)
-    at async eval (eval at evaluate (:291:30), <anonymous>:8:4)
-    at async <anonymous>:317:30
-    at /workspace/scratch/graphics/orbits.cjs:8:11

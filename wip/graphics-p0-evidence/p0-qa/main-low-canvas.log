@@ -1,3 +1,0 @@
-{"name":"main-low-canvas","renderer":{"zone":"city","mode":"foot","quality":0,"renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","timerQuery":true,"dpr":1},"fixture":"exact budget camera; explicit recovery hooks; no forced GC"}
-page.evaluate: Target page, context or browser has been closed
-    at /workspace/scratch/p0-qa/probe.cjs:50:28
