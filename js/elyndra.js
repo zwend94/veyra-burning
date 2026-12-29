@@ -131,7 +131,7 @@ function load(){if(scene)return;scene=buildElyndraScene();root.add(scene.group);
 
 
  compact=createElyndraCompact(root);coastalShift=createCoastalShift(root);cinderPractice=createCinderPractice();archipelagoActivity=createArchipelagoActivity(root);
- coastalProps=placeAssets({parent:root,zone:ELYNDRA,rows:[...COASTAL_PROPS,...CINDER_PROPS,...ARCHIPELAGO_PROPS],ground:groundHeight,acquire:acquireRegional(ELYNDRA_SURFACE_VARIANTS)});
+ coastalProps=placeAssets({parent:root,zone:ELYNDRA,rows:[...COASTAL_PROPS,...CINDER_PROPS,...ARCHIPELAGO_PROPS,...CONSERVATION_PROPS],ground:groundHeight,acquire:acquireRegional(ELYNDRA_SURFACE_VARIANTS)});
  for(const r of REGIONS){
  const town=G.places.find(q=>q.zone===ELYNDRA&&q.id===r.id);if(!town)continue;const nodes=[],wide=r.id==='crownwater'||r.id==='shattered-coast';
  // Quiet study settlements retain smaller public-court populations than
@@ -162,6 +162,14 @@ export const CINDER_PROPS=[
  {id:'listener-practice',at:[-685,730],y:17.90,range:38,solid:false},
  {id:'listener-chime',at:[-713,731],y:18,range:34,solid:true},
  {id:'table-set',at:[-714,737],y:18,range:28,solid:false}
+];
+// Verdant Reach's existing census blind retains its seats, central route
+// and register. Two inward-facing observation banks and the small public
+// register sit within surveyed side/counter envelopes, not in the sightline.
+export const CONSERVATION_PROPS=[
+ {id:'zenith-hub-observatory-console',at:[-629.2,-419.5],y:16,turn:1,range:30,boxes:[[-2.9,0,-.9,2.9,1.3,.9]]},
+ {id:'zenith-hub-observatory-console',at:[-614.8,-419.5],y:16,turn:3,range:30,boxes:[[-2.9,0,-.9,2.9,1.3,.9]]},
+ {id:'witness-terminal',at:[-622,-410],y:17.13,range:30,solid:false}
 ];
 export const COASTAL_PROPS=[
  {id:'command-console',at:[53.8,130],y:9.24,solid:false,range:24},
