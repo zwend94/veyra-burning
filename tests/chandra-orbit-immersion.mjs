@@ -131,8 +131,14 @@ removeParked();
 // map marker zone filtering and HUD job title fields at each live stage.
 const {operationStage}=await import('../js/orbital-ledger.js');
 const transitStage=()=>operationStage(G.flags,ORBIT,'transit-witness');
-const transit=marker('Read transit witness'),chartWitness=orbit.chart().places.find(q=>q.id==='chandra-witness');
-assert.ok(transit&&chartWitness&&transit.pos.equals(chartWitness.p));
+const transit=marker('Read transit witness'),witnessCard=()=>orbit.chart().places.find(q=>q.id==='chandra-witness'),relay=marker('Check the independent relay'),relayCard=()=>orbit.chart().places.find(q=>q.id==='chandra-relay');
+const chartWitness=witnessCard();assert.ok(transit&&chartWitness&&transit.pos.equals(chartWitness.p)&&transit.r===90);
+assert.ok(relay&&relay.pos.equals(relayCard().p)&&relay.r===90);
+assert.ok(witnessCard().blurb.includes('Accept the manifest at Parallax Station first.'));
+assert.equal(transit.zone,'');assert.equal(relay.zone,'');
+G.mode='fly';G.player.pos=player=transit.pos.clone();G.veh={zone:ORBIT,D:{space:true},pos:transit.pos.clone(),vel:V3()};orbit.update(0);
+assert.equal(transit.zone,'','unaccepted witness prompt must not claim an unavailable action');assert.equal(relay.zone,ORBIT);
+transit.f();assert.equal(transitStage(),0);
 const objective=(pos,label)=>{
  const m=orbit.operations.marker();
  assert.ok(m);assert.equal(m.zone,ORBIT);assert.equal(m.kind,'job');assert.equal(m.title,'Transit Witness');assert.equal(m.label,label);assert.ok(m.pos.equals(pos));
@@ -140,13 +146,15 @@ const objective=(pos,label)=>{
  assert.equal([m].filter(q=>q.zone==='space').length,0,'no cross-orbit marker');
  assert.deepEqual({title:m.title,text:m.label},{title:'Transit Witness',text:label},'same job fields as actual HUD');
 };
-const transitSave=()=>{
- assert.ok(disk.write(3,{v:2,story:4,last:STATION,lastZone:ORBIT,credits:G.credits,flags:G.flags}));
- const record=disk.read(3);G.flags=record.flags;G.credits=record.credits;
-};
+const {journalSave,journalLoad}=await import('../js/journal.js');
+const writeTransit=()=>assert.ok(disk.write(3,{v:2,story:4,last:STATION,lastZone:ORBIT,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave(),journal:journalSave()}}));
+let actionSaves=0;G.api.save=()=>{actionSaves++;writeTransit();};
+const reopenTransit=()=>{const record=disk.read(3);G.flags=record.flags;G.credits=record.credits;rpgLoad(record.rpgx.rpg);journalLoad(record.rpgx.journal);};
+const transitSave=()=>{writeTransit();reopenTransit();};
 G.mode='foot';docked=STATION;player=manifest.pos.clone();assert.equal(transitStage(),0);assert.equal(orbit.operations.marker(),null);
 const fundsBefore=G.credits;
 manifest.f();assert.equal(transitStage(),1);objective(transit.pos,'Transit witness');
+assert.equal(actionSaves,1);assert.equal(disk.read(3).flags.orbitalOps[ORBIT]['transit-witness'],1);assert.ok(witnessCard().blurb.includes('within 90 m at 48 m/s or less'));
 transitSave();assert.equal(transitStage(),1);objective(transit.pos,'Transit witness');
 // The urgent next race gate takes priority only while an actual Regatta
 // is active. Native ring fixture supplies gate progress (no browser flight).
@@ -173,14 +181,27 @@ objective(transit.pos,'Transit witness');
 transitSave();objective(transit.pos,'Transit witness');assert.equal(cleanKite(G.flags.chandraKite).won,1);
 const transitRewardBase=G.credits;G.player.pos=player=manifest.pos.clone();
 console.log('Active Regatta gate priority: actual dialogue start, native fixture gate progress, withdrawal and finish restore the original Transit Witness objective; race receipt and transit stage persisted');
-G.mode='fly';G.veh={zone:ORBIT,D:{space:true},pos:transit.pos.clone(),vel:V3(60,0,0)};
-transit.f();assert.equal(transitStage(),1);objective(transit.pos,'Transit witness');
-G.veh.vel.set(0,0,0);transit.f();assert.equal(transitStage(),3);objective(manifest.pos,'Parallax manifest desk');
-transitSave();assert.equal(transitStage(),3);objective(manifest.pos,'Parallax manifest desk');
+G.mode='fly';G.veh={zone:ORBIT,D:{space:true},pos:transit.pos.clone(),vel:V3(60,0,0)};orbit.update(0);assert.equal(transit.zone,ORBIT);
+const preScan=JSON.parse(JSON.stringify(G.flags)),beforeScan=actionSaves;
+transit.f();assert.equal(transitStage(),1);objective(transit.pos,'Transit witness');assert.equal(actionSaves,beforeScan);
+G.veh.vel.set(48,0,0);G.veh.pos.x+=85;transit.f();assert.equal(transitStage(),3);objective(manifest.pos,'Parallax manifest desk');
+assert.equal(transit.zone,'');assert.equal(actionSaves,beforeScan+1);assert.equal(disk.read(3).flags.orbitalOps[ORBIT]['transit-witness'],3);reopenTransit();
+assert.ok(witnessCard().blurb.includes('Return to the Parallax public manifest desk.'));
+// A valid saved intermediate stage already secured the witness; no reset,
+// no duplicated payout, and the same native scan recovers it after reopen.
+G.flags=preScan;G.flags.orbitalOps[ORBIT]['transit-witness']=2;transitSave();assert.equal(transitStage(),2);
+orbit.update(0);assert.equal(transit.zone,ORBIT);objective(transit.pos,'Transit witness');
+const beforeLegacy=actionSaves;transit.f();assert.equal(transitStage(),3);assert.equal(actionSaves,beforeLegacy+1);reopenTransit();assert.equal(transitStage(),3);objective(manifest.pos,'Parallax manifest desk');
 G.mode='foot';docked=STATION;player=manifest.pos.clone();manifest.f();manifest.f();
 assert.equal(transitStage(),4);assert.equal(G.credits,transitRewardBase+410);assert.equal(orbit.operations.marker(),null);
 transitSave();assert.equal(transitStage(),4);assert.equal(orbit.operations.marker(),null);manifest.f();assert.equal(G.credits,transitRewardBase+410);
-assert.equal(G.flags.untouched,true);
+assert.equal(G.flags.untouched,true);assert.ok(witnessCard().blurb.includes('No additional reward'));assert.equal(transit.zone,'');
+// Independent relay's actual callback and chart agree before and after discovery.
+G.mode='fly';G.veh.pos.copy(relay.pos);G.veh.vel.set(0,0,0);orbit.update(0);assert.equal(relay.zone,ORBIT);
+const relayXp=G.rpg.xp,relaySave=actionSaves;
+G.veh.vel.x=49;relay.f();assert.equal(actionSaves,relaySave);G.veh.vel.x=0;relay.f();relay.f();
+assert.equal(actionSaves,relaySave+1);assert.equal(relay.zone,'');assert.equal(operationStage(G.flags,ORBIT,'parallax-relay'),4);reopenTransit();assert.equal(G.rpg.xp,relayXp+40);assert.ok(relayCard().blurb.includes('no additional reward'));
+assert.ok(journalSave().log.some(q=>q.text.includes('Relay registry records ordinary passenger traffic.')));
 console.log('Parallax Transit Witness actual callbacks: active map/HUD marker at accept and return, save roundtrips, once-only reward and settled marker clearance');
 
 // Actual async GLBs mount, and every lease is disposed on zone unload.
@@ -191,6 +212,13 @@ for(let i=0;i<200;i++){
 }
 for(const p of places){const models=p.cap.group.children.find(o=>o.name==='chandra-civic-models');assert.equal(models.children.filter(c=>!c.visible).length,p.cap.fixtures.length);}
 orbit.unload();assert.equal(handles.size,0);
+// Retired callbacks cannot mutate live progression or open services after
+// disposal even at their former physical coordinates in the same orbit.
+const completedFlags=G.flags,completedCredits=G.credits,completedSaves=actionSaves;
+G.flags=JSON.parse(JSON.stringify(completedFlags));G.flags.orbitalOps[ORBIT]['transit-witness']=1;assert.equal(orbit.operations.marker(),null,'unmounted orbit has no active local objective');
+G.mode='fly';G.veh.pos.copy(transit.pos);G.veh.vel.set(0,0,0);transit.f();assert.equal(transitStage(),1,'retired witness cannot advance');
+G.mode='foot';docked=STATION;player=market.pos.clone();shop=null;market.f();assert.equal(shop,null,'retired public counter cannot open');
+assert.equal(G.credits,completedCredits);assert.equal(actionSaves,completedSaves);G.flags=completedFlags;
 assert.ok(places.every(p=>!p.cap.group.children.some(o=>o.name==='chandra-civic-models')));
 // All supported quality settings still acquire the same existing regional
 // counter family at the new local position, with independently released leases.
