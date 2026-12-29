@@ -122,7 +122,10 @@ function terrain(group, mat) {
   }
   return {
     update(cam, budget = 3, quality = 2) {
-      const minSize = quality === 0 ? 200 : 100, split = [.65, .75, .9, 1][quality];
+      // Keep the original near-ground sampling density at every quality: coarser
+      // Low tiles visibly diverged from the authoritative terrace collision.
+      // Quality changes only the distant subdivision radius.
+      const minSize = 100, split = [.65, .75, .9, 1][quality];
       frame++; for (const t of tiles.values()) t.m.visible = false;
       let requested = 0;
       const touch = t => { if (t.used !== frame) { t.used = frame; requested++; } };

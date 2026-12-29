@@ -148,6 +148,22 @@ for (const quality of [0, 1, 2, 3]) {
 assert.deepEqual(widths, [128, 192, 256, 384]);
 assert.deepEqual(triangles, [3380, 6480, 12500, 19220]);
 varying.unload();
+// Remote disc maps change actual pixel backing in each preset and dispose
+// the prior map exactly once; the cached geometry, visibility and body
+// identity remain stable through quality changes.
+const {GRAPHICS_LABELS,graphicsLevel}=await import('../js/graphics-quality.js');
+assert.deepEqual(GRAPHICS_LABELS,['Low','Medium','High','Ultra']);
+for(const bad of [-1,4,NaN,'3',2.5,undefined])assert.equal(graphicsLevel(bad),2);
+const remote=view.group.children.find(m=>m.name==='celestial:kharuun'),remoteGeometry=remote.geometry;
+const remoteWidths=[];
+for(const q of [0,1,2,3,0]){
+ const prior=remote.material.uniforms.uMap.value;let released=0;prior.addEventListener('dispose',()=>released++);
+ G.quality=q;view.update('space',null);
+ const current=remote.material.uniforms.uMap.value;remoteWidths.push(current.image.width);
+ assert.equal(remote.geometry,remoteGeometry);assert.equal(released,prior===current?0:1);
+ assert.equal(current.image.data.byteLength,current.image.width*current.image.height*4);
+}
+assert.deepEqual(remoteWidths,[192,256,512,640,192]);
 G.quality = 2;
 
 console.log('celestial: ok');
