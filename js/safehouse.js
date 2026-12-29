@@ -63,15 +63,19 @@ const stackable = d => !!d && B.PACKED.includes(d.kind) && d.kind !== 'quest';
 // save/load; the bound matches the packed-inventory integer transfer API.
 const put = (bag, id, n) => { const e = bag.find(q => q.id === id); if (e) e.n = Math.min(MAX_STASH_COUNT, e.n + n); else bag.push({ id, n }); };
 export const owned = id => homes().own.includes(id);
-// A read-only portfolio of the existing saved ownership registry. Display
-// labels come from the registered world, not a second ownership authority.
+// A read-only portfolio of existing ownership. The early planetary campaigns
+// own their two local leases directly in their original flags; include their
+// display records without adding them to the shared purchase/travel registry.
 export function ownedResidenceDirectory() {
   const own = homes().own;
-  return ALL_HOMES.filter(h => own.includes(h.id)).map(h => {
+  const directory = ALL_HOMES.filter(h => own.includes(h.id)).map(h => {
     const zone = h.zone || 'city', place = doors.find(d => d.id === h.id)?.pl?.name;
     const world = zone === 'space' ? 'Zenith Exchange · Veyra orbit' : surfaceFor(zone)?.name || (zone === 'city' ? 'Veyra' : zone.charAt(0).toUpperCase() + zone.slice(1));
     return { id: h.id, name: h.name, zone, world, place: place || null, price: h.price };
-  }).sort((a, b) => a.world.localeCompare(b.world) || a.name.localeCompare(b.name));
+  });
+  if (G.flags.elyndra?.residence === true) directory.push({ id: 'crownwater-residence', name: 'Crownwater residence', zone: 'elyndra', world: 'Elyndra', place: 'Crownwater', price: 900 });
+  if (G.flags.chandra?.residence === true) directory.push({ id: 'votive-apartment', name: 'Votive apartment', zone: 'chandra', world: 'Chandra', place: 'Votive Capital', price: 900 });
+  return directory.sort((a, b) => a.world.localeCompare(b.world) || a.name.localeCompare(b.name));
 }
 
 export const stashUsed = () => homes().gear.length + homes().bag.length;

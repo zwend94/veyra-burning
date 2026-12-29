@@ -63,3 +63,41 @@ assert.equal(S.takeGear(0),false);assert.equal(S.takeStored('chit',2),0);assert.
 assert.equal(S.takeGear('0'),false);assert.equal(S.takeGear(-1),false);
 state.inventory.pop();assert.equal(S.takeGear(0),true);assert.equal(S.stashUsed(),159);
 console.log('PASS: property ownership and price, protected equipment/quest items, invalid transfer atomicity, Format 2 high count, total bounds, full stash and pack, legal partial transfers');
+
+// The original surface leases remain owned by their local campaigns, not the
+// newer shared registry. Purchase both through their actual native handles,
+// then display them alongside shared homes from the persisted Format 2 slot.
+{
+  const {V3}=await import('../js/core.js'), {ui}=await import('../js/ui.js');
+  const {surfaceFor,registerOrbit,orbitFor}=await import('../js/universe.js'), {createChandraCampaign}=await import('../js/chandra-campaign.js');
+  const {journalSave,journalLoad}=await import('../js/journal.js'), {createSaves,stow,unstow}=await import('../js/saves.js');
+  await import('../js/elyndra.js');await import('../js/chandra.js');
+  if(!orbitFor('space'))registerOrbit({zone:'space'});
+  const storage=new Map(),ls={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)};let slots=createSaves({ls,ships:{kestrel:1}}),dialog,saves=0;
+  const handles=new Set(),pos=V3();
+  G.flags={elyndra:{residence:1},chandra:{residence:'true'}};G.credits=5000;R.rpgLoad();journalLoad();
+  assert.deepEqual(S.ownedResidenceDirectory(),[],'truthy malformed flags do not imply ownership');
+  G.flags={};Object.assign(G,{mode:'foot',player:{alive:true,pos},handles,ents:[],vehicles:[]});
+  assert.ok(S.buyResidence('halden'));const shared=JSON.stringify(S.homes().own);
+  ui.choose=x=>dialog=x;ui.toast=ui.banner=()=>{};
+  G.api={interact(d){const h={...d,remove(){handles.delete(h);}};handles.add(h);return h;},playerPos:()=>pos,
+    save(){saves++;assert.ok(slots.write(1,stow({v:2,story:1,flags:G.flags,credits:G.credits,rpgx:{rpg:R.rpgSave(),journal:journalSave()}})));},
+    removeEnts:noop,dockedAt:()=>null,shop:noop,heal:noop,radio:noop};
+  const buy=(label,option)=>{const h=[...handles].find(q=>q.label===label);assert.ok(h,label);pos.copy(h.pos);h.f();const o=dialog.opts.find(q=>q.t===option);assert.ok(o?.f,option);o.f();};
+  assert.deepEqual(S.ownedResidenceDirectory().map(q=>q.id),['halden']);
+  G.zone='elyndra';const ely=surfaceFor(G.zone);G.places=ely.regions();ely.load();
+  buy('Crownwater residence','Lease this residence — 900 cr');assert.ok(G.flags.elyndra.residence);assert.equal(G.credits,2700);ely.unload();
+  assert.deepEqual(S.ownedResidenceDirectory().map(q=>q.id).sort(),['crownwater-residence','halden']);
+  G.zone='chandra';G.places=surfaceFor(G.zone).regions();const chandra=createChandraCampaign();
+  buy('Visit Votive residence','Buy apartment (900)');assert.ok(G.flags.chandra.residence);assert.equal(G.credits,1800);chandra.dispose();
+  slots=createSaves({ls,ships:{kestrel:1}});const saved=unstow(slots.read(1),R.CAP,e=>R.def(e?.id)?.kind!=='quest');
+  G.flags=saved.flags;G.credits=saved.credits;R.rpgLoad(saved.rpgx.rpg);journalLoad(saved.rpgx.journal);assert.equal(G.credits,1800);
+  assert.ok(G.flags.elyndra.residence&&G.flags.chandra.residence);const before=JSON.stringify(G.flags),writes=saves;
+  const owned=S.ownedResidenceDirectory();assert.deepEqual(owned.map(q=>q.id),['votive-apartment','crownwater-residence','halden']);
+  assert.deepEqual(owned[0],{id:'votive-apartment',name:'Votive apartment',zone:'chandra',world:'Chandra',place:'Votive Capital',price:900});
+  assert.deepEqual(owned[1],{id:'crownwater-residence',name:'Crownwater residence',zone:'elyndra',world:'Elyndra',place:'Crownwater',price:900});
+  assert.deepEqual(S.ownedResidenceDirectory(),owned);assert.equal(JSON.stringify(G.flags),before);assert.equal(saves,writes);
+  assert.equal(JSON.stringify(S.homes().own),shared);assert.equal(S.buyResidence('votive-apartment'),false);assert.equal(S.buyResidence('crownwater-residence'),false);assert.equal(G.credits,1800);
+  assert.equal(saves,writes);assert.equal(owned.length,new Set(owned.map(q=>q.id)).size);
+  console.log('PASS: native Crownwater and Votive purchases survive Format 2 and appear in the read-only portfolio without duplicate ownership, charges or new purchase paths');
+}
