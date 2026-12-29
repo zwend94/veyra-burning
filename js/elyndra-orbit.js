@@ -17,6 +17,12 @@ import { CENTER,EORBIT } from './elyndra-data.js';
 const at=(x,y,z)=>[CENTER[0]+x,CENTER[1]+y,CENTER[2]+z];
 const assets={}, details={}, root=zoneRoot(EORBIT);
 const defs=[{id:'open-water-station',name:'Open Water Observatory',p:at(-2000,800,6900),type:'tender',blurb:'Public ocean-observation station, merchant counter and survey fleet dock.'},{id:'chart-assembly',name:'Chart Assembly',p:at(4200,-400,8500),type:'tender',blurb:'Independent survey archive and civilian supply depot.'}];
+// Existing public civilian hulls, with different work at the two native
+// research stations. Four distinct lane heights keep the capped traffic apart.
+const trafficRoutes={
+ 'open-water-station':[['freighter','Oceanographic tender'],['shuttle','Reef sample shuttle'],['barge','Instrument barge'],['shuttle','Coastal survey shuttle']],
+ 'chart-assembly':[['shuttle','Public archive courier'],['freighter','Survey freight'],['barge','Calibration barge'],['shuttle','Exchange passenger shuttle']],
+};
 for(const d of defs)registerMerchant({id:d.id+'-supply',name:d.name+' Supply',spec:'orbital',place:d.id,zone:EORBIT,world:'elyndra',spot:[d.p[0]+8,d.p[1]-49,d.p[2]-59],faction:'traders',purse:1400,buys:['material','utility','component','salvage'],stock:[['repair_kit',5],['shield_cell',3],['boost_charge',4],['circuit',6]],services:['repair','craft']});
 const survey=createOrbitalOperations({zone:EORBIT,dock:defs[0].id,desk:defs[0].name,counter:p=>V3(p.pos.x-10,p.y,p.pos.z+25),peaceful:true,contract:{id:'ocean-drift',title:'Ocean Drift',name:'Released sensor canister',p:at(-3700,700,9800)},sites:[{id:'cloud-reading',name:'Cloud Reading',p:at(2500,750,7800),verb:'Read the Cloud Reading',xp:45,discovery:'Wind records from the most recent passage; one instrument is out of calibration.'},{id:'reef-lens',name:'Reef Lens',p:at(-1800,-800,11400),verb:'Read the Reef Lens',xp:45,discovery:'Seafloor charts, published with vulnerable habitat coordinates withheld.'}],reward:{credits:540,xp:90,faction:'traders',standing:2},briefing:'A sensor canister drifted off the survey lane. Return its reading, not an interpretation.'});
 // The independent archive is a real public service, not a second survey
@@ -77,7 +83,25 @@ export function registerElyndraOrbit(makeGlobe){
  addProvider(EORBIT,(x,z,r,out)=>{if(Math.abs(x-pos.x)<220+r&&Math.abs(z-pos.z)<250+r)out.push(...boxes);});
  }}
  function load(){if(mounted)return;mounted=true;globe.load();survey.load();dressing.load();archiveDressing.load();handles.push(G.api.interact({zone:EORBIT,footOnly:true,pos:archiveAt,r:3.4,label:'Read Chart Assembly public archive',f:archiveDialog}));for(const d of defs){const pl=details[d.id],p=V3(pl.pos.x+8,pl.y,pl.pos.z-59);handles.push(G.api.interact({zone:EORBIT,footOnly:true,pos:p,r:3.4,label:'Browse '+d.name+' Supply',f:()=>{if(G.api.dockedAt()===d.id)G.api.shop(d.id+'-supply');}}));}}
- function unload(){if(!mounted)return;mounted=false;globe.unload();survey.unload();dressing.unload();archiveDressing.unload();if(archiveFallback)archiveFallback.visible=true;handles.forEach(h=>h.remove());handles=[];if(traffic.length)G.api.removeEnts(traffic);traffic=[];next=0;}
- function ambient(p,civ){if(G.prologueActive||civ.length>=4)return;traffic=traffic.filter(e=>e.alive&&G.ents.includes(e)&&!e.arrived);if(traffic.length>=4)return;const d=defs.find(q=>p.distanceToSquared(V3(...q.p))<2700**2);if(!d)return;const i=next++%2,source=V3(...d.p).add(V3(i?2100:-2100,450,830)),target=V3(...d.p).add(V3(i?-2300:2300,450,830));traffic.push(...G.api.spawnShips(i?'shuttle':'freighter','civil',1,source,{spread:0,dest:target,passive:true,name:i?'Survey shuttle':'Oceanographic tender',face:target}));}
- registerOrbit({zone:EORBIT,name:'Elyndra orbit',updateGlobeQuality:globe.updateQuality,chartTitle:'Space above Elyndra',clearHeat:true,init,load,unload,refresh(){survey.refresh();if(traffic.length)G.api.removeEnts(traffic);traffic=[];},ambient,capitals:()=>assets,update(_dt,cam){for(const c of Object.values(assets))c.group.visible=!cam||cam.distanceToSquared(c.pos)<4400**2;survey.update();dressing.update(_dt,cam);archiveDressing.update(_dt,cam);if(archiveFallback)archiveFallback.visible=!archiveDressing.placed?.mounted;},operations:{marker:()=>survey.marker()},chart:()=>({places:[...defs.map(d=>chartFacility(d.id,assets[d.id],d)).filter(Boolean),...survey.chart()],geo:{lanes:[defs.map(d=>[d.p[0],d.p[2]])]}})});
+ function clearTraffic(){const live=traffic.filter(e=>e.alive&&G.ents.includes(e));if(live.length)G.api.removeEnts(live);traffic=[];next=0;}
+ function unload(){if(!mounted)return;mounted=false;globe.unload();survey.unload();dressing.unload();archiveDressing.unload();if(archiveFallback)archiveFallback.visible=true;handles.forEach(h=>h.remove());handles=[];clearTraffic();}
+ function ambient(p,civ){
+  if(!mounted||G.prologueActive||G.zone!==EORBIT)return;
+  // The shared ambient pass normally removes arrived non-mission craft first.
+  // Also retire any still-listed local arrivals, never another system's actors.
+  const arrived=traffic.filter(e=>e.alive&&G.ents.includes(e)&&e.arrived);
+  if(arrived.length)G.api.removeEnts(arrived);
+  traffic=traffic.filter(e=>e.alive&&G.ents.includes(e));
+  if(civ.filter(e=>e.alive&&G.ents.includes(e)).length>=4||traffic.length>=4)return;
+  const d=defs.find(q=>p.distanceToSquared(V3(...q.p))<2700**2);if(!d)return;
+  const lanes=trafficRoutes[d.id],i=Array.from({length:lanes.length},(_,j)=>(next+j)%lanes.length).find(j=>!traffic.some(e=>e.elyndraLane===d.id+':'+j));
+  if(i==null)return;
+  next=(i+1)%lanes.length;
+  const [ship,name]=lanes[i],side=i%2?1:-1,y=450+i*110,source=V3(...d.p).add(V3(side*2100,y,830)),target=V3(...d.p).add(V3(-side*2300,y,830));
+  for(const e of G.api.spawnShips(ship,'civil',1,source,{spread:0,dest:target,passive:true,name,face:target})){
+   // G.api.spawnShips defaults to mission ownership. These are ambient.
+   e.mission=false;e.elyndraLane=d.id+':'+i;traffic.push(e);
+  }
+ }
+ registerOrbit({zone:EORBIT,name:'Elyndra orbit',updateGlobeQuality:globe.updateQuality,chartTitle:'Space above Elyndra',clearHeat:true,init,load,unload,refresh(){survey.refresh();clearTraffic();},ambient,capitals:()=>assets,update(_dt,cam){for(const c of Object.values(assets))c.group.visible=!cam||cam.distanceToSquared(c.pos)<4400**2;survey.update();dressing.update(_dt,cam);archiveDressing.update(_dt,cam);if(archiveFallback)archiveFallback.visible=!archiveDressing.placed?.mounted;},operations:{marker:()=>survey.marker()},chart:()=>({places:[...defs.map(d=>chartFacility(d.id,assets[d.id],d)).filter(Boolean),...survey.chart()],geo:{lanes:[defs.map(d=>[d.p[0],d.p[2]])]}})});
 }
