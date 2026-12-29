@@ -60,7 +60,7 @@ const walk=(start,points,radius=0)=>{
  return{body,distance,time};
 };
 assert.deepEqual(pl.pads.map(rel),[[0,0,40],[-24,0,35],[24,0,35]]);
-const reception=parent.children.find(q=>q.name==='Crown Ledger maintenance reception');assert.ok(reception&&reception.children.length===4);
+let reception=parent.children.find(q=>q.name==='Crown Ledger maintenance reception');assert.ok(reception&&reception.children.length===4);
 assert.ok(reception.children.every(q=>q.visible),'native fallbacks are visible before leases');
 let samples=0;for(const row of RECEPTION_ROWS){
  const [x0,y0,z0,x1,y1,z1]=row.box,x=pos.x+row.x,z=pos.z+row.z;
@@ -72,7 +72,7 @@ let samples=0;for(const row of RECEPTION_ROWS){
  }
 }
 assert.equal(samples,430);
-const shop=G.handles.find(h=>h.label.includes('Chandlery')),talk=G.handles.find(h=>h.label.includes('Meral'));
+let shop=G.handles.find(h=>h.label.includes('Chandlery')),talk=G.handles.find(h=>h.label.includes('Meral'));
 assert.deepEqual(rel(shop.pos),[-15,0,16]);assert.deepEqual(store.spot,shop.pos.toArray());assert.deepEqual(rel(talk.pos),[-23,0,18]);
 assert.equal(G.handles.filter(h=>h.label===shop.label).length,1);assert.equal(G.handles.filter(h=>h.label===talk.label).length,1);
 assert.ok(!G.handles.some(h=>h.pos.x===pos.x+8&&h.pos.z===pos.z-59||h.pos.x===pos.x-9&&h.pos.z===pos.z-72),'no stale relocated service handles');
@@ -82,23 +82,56 @@ assert.ok(shopRoute.distance<=23.3&&talkRoute.distance<=25.6&&between.distance<=
 const rear=walk(exit,[[0,-3],[0,-46],[0,-59],[-6,-59]],3);assert.ok(rear.distance<103);
 console.log('Crown Ledger native maintenance cluster',JSON.stringify({shop:[shopRoute.distance,shopRoute.time],steward:[talkRoute.distance,talkRoute.time],between:[between.distance,between.time],returnShop:returnShop.distance,returnTalk:returnTalk.distance,rear:rear.distance,samples}));
 assert.ok(!exp.chart().some(r=>r.id==='crown-transit-receipt'));
-const desk=G.handles.find(h=>h.label.includes('dispatch'));assert.deepEqual(rel(desk.pos),[-6,0,-59]);G.player.pos.copy(rear.body.p).y+=1.1;desk.f();assert.equal(operationStage(G.flags,'space','crown-transit-receipt'),1);
+let desk=G.handles.find(h=>h.label.includes('dispatch'));assert.deepEqual(rel(desk.pos),[-6,0,-59]);G.player.pos.copy(rear.body.p).y+=1.1;desk.f();assert.equal(operationStage(G.flags,'space','crown-transit-receipt'),1);
 const r=exp.chart().find(r=>r.id==='crown-transit-receipt');G.mode='fly';G.veh={D:{space:true},zone:'space',pos:r.p.clone(),vel:V3()};G.player.pos.copy(r.p);exp.update(.03,r.p);
 assert.equal(operationStage(G.flags,'space','crown-transit-receipt'),2);assert.equal(spawns,0,'peaceful dispatch never creates foes');
 const recover=G.handles.find(h=>h.label==='Recover the manifest');assert.ok(recover);recover.f();recover.f();assert.equal(operationStage(G.flags,'space','crown-transit-receipt'),3);
 G.mode='foot';G.player.pos.copy(rear.body.p).y+=1.1;desk.f();desk.f();assert.equal(G.credits,2420);assert.equal(operationStage(G.flags,'space','crown-transit-receipt'),4);
 assert.equal(cleanOrbitalOps(G.flags.orbitalOps).space['crown-transit-receipt'],4);
-// standing run: settled desks offer one repeat run a day at a smaller fee, saved and cleaned like the story record
-{const {dayKey}=await imp('contracts.js'),{cleanOrbitalRuns,runDay}=await imp('orbital-ledger.js'),RUN='crown-transit-receipt-run';
-desk.f();const take=dialog.opts.find(o=>o.t.startsWith('Take today'));assert.ok(take,'a settled desk offers today\'s standing run');
-const before=G.credits;take.f();assert.equal(operationStage(G.flags,'space',RUN),1);assert.equal(runDay(G.flags,'space',RUN),dayKey());
-const run=exp.chart().find(q=>q.id===RUN);assert.ok(run&&run.p.distanceTo(V3(4650,2150,350))>500,'the run canister drifts clear of the story site');
-G.mode='fly';G.veh={D:{space:true},zone:'space',pos:run.p.clone(),vel:V3()};G.player.pos.copy(run.p);exp.update(.03,run.p);assert.equal(operationStage(G.flags,'space',RUN),2);
-const rec=G.handles.find(h=>h.label==='Recover the manifest');assert.ok(rec.pos.distanceTo(run.p)<1,'the recovery prompt follows today\'s canister');rec.f();rec.f();assert.equal(operationStage(G.flags,'space',RUN),3);
-G.mode='foot';G.player.pos.copy(rear.body.p).y+=1.1;desk.f();desk.f();assert.equal(G.credits,before+Math.round(420*.4));assert.equal(operationStage(G.flags,'space',RUN),4);assert.equal(operationStage(G.flags,'space','crown-transit-receipt'),4);
-desk.f();assert.ok(!dialog.opts.some(o=>o.t.startsWith('Take today')),'one standing run a day');desk.f();assert.equal(G.credits,before+Math.round(420*.4),'no second payment');
-assert.deepEqual(cleanOrbitalRuns(G.flags.orbitalRuns),{space:{[RUN]:dayKey()}});assert.deepEqual(cleanOrbitalRuns({space:{'Bad Id':5,[RUN]:-1,x:'7'},'X':{a:3}}),{});
-G.flags.orbitalRuns.space[RUN]=dayKey()-1;desk.f();assert.ok(dialog.opts.some(o=>o.t.startsWith('Take today')),'a new day posts a new run');dialog=null;}
+// Standing run: UTC rollover must not move an accepted run, stale offers
+// cannot replace it, and a new acceptance rotates chart/marker/handle together.
+{const {dayKey}=await imp('contracts.js'),{cleanOrbitalRuns,runDay,beginRun}=await imp('orbital-ledger.js'),RUN='crown-transit-receipt-run';
+const {journalSave,journalLoad}=await imp('journal.js'),{zoneRoot}=await imp('world.js');
+const now=Date.now, DAY=864e5, day=dayKey()+1, offsets=[[820,0,-640],[-820,0,-640],[820,0,640],[-820,0,640]], priorSave=G.api.save;
+const memRun=new Map(),disk=createSaves({ls:{getItem:k=>memRun.get(k)??null,setItem:(k,v)=>memRun.set(k,v)},ships:VEH});
+let saves=0;
+G.api.save=()=>{saves++;assert.ok(disk.write(1,stow({v:2,story:1,ship:'kestrel',last:YARD_ID,lastZone:'space',credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave(),journal:journalSave()}})));};
+const restore=()=>{const saved=unstow(disk.read(1),CAP,e=>def(e?.id)?.kind!=='quest');G.flags=saved.flags;G.credits=saved.credits;rpgLoad(saved.rpgx.rpg);journalLoad(saved.rpgx.journal);};
+const expected=d=>V3(4650,2150,350).add(V3(...offsets[d%offsets.length]));
+try {
+Date.now=()=>day*DAY+1000;
+desk.f();const stale=dialog.opts.find(o=>o.t.startsWith('Take today'));assert.ok(stale,'a settled desk offers today\'s standing run');
+const before=G.credits;stale.f();assert.equal(saves,1);assert.equal(operationStage(G.flags,'space',RUN),1);assert.equal(runDay(G.flags,'space',RUN),day);
+const run=exp.chart().find(q=>q.id===RUN);assert.ok(run?.p.equals(expected(day)),'new day uses the accepted UTC day, not module initialization');
+assert.ok(exp.marker().pos.equals(run.p),'marker matches chart on acceptance');
+restore();Date.now=()=>(day+1)*DAY+1000;
+await placed.ready;exp.unload();assert.equal(G.handles.length,0);assert.equal(lib.usage().bytes,0);stale.f();assert.equal(saves,1,'unloaded dialog callback is inert');
+exp.load();assert.equal(G.handles.length,5);reception=parent.children.find(q=>q.name==='Crown Ledger maintenance reception');shop=G.handles.find(h=>h.label.includes('Chandlery'));talk=G.handles.find(h=>h.label.includes('Meral'));desk=G.handles.find(h=>h.label.includes('dispatch'));
+assert.equal(runDay(G.flags,'space',RUN),day);
+assert.equal(beginRun(G.flags,'space','crown-transit-receipt',RUN,day+1),false,'ledger rejects replacing unfinished dispatch on rollover');
+stale.f();assert.equal(saves,1,'stale callback cannot overwrite an unfinished run');
+assert.ok(exp.chart().find(q=>q.id===RUN).p.equals(run.p),'reload and UTC rollover retain the accepted site');
+assert.ok(exp.marker().pos.equals(run.p));
+G.mode='fly';G.veh={D:{space:true},zone:'space',pos:run.p.clone(),vel:V3()};G.player.pos.copy(run.p);exp.update(.03,run.p);
+assert.equal(operationStage(G.flags,'space',RUN),2);assert.equal(spawns,0,'standing peaceful dispatch has no foes');restore();
+const rec=G.handles.find(h=>h.label==='Recover the manifest');assert.ok(rec.pos.distanceTo(run.p)<1,'the recovery prompt follows the accepted canister');
+assert.ok(zoneRoot('space').children.some(g=>g.children.some(m=>m.visible&&m.position.equals(run.p))),'visible run beacon matches the accepted canister');
+rec.f();rec.f();assert.equal(saves,3);restore();assert.equal(operationStage(G.flags,'space',RUN),3);
+assert.ok(exp.marker().pos.equals(desk.pos),'return marker points to the actual counter');
+G.mode='foot';G.player.pos.copy(rear.body.p).y+=1.1;desk.f();assert.equal(saves,4);restore();
+assert.equal(G.credits,before+Math.round(420*.4));assert.equal(operationStage(G.flags,'space',RUN),4);assert.equal(operationStage(G.flags,'space','crown-transit-receipt'),4);
+assert.deepEqual(cleanOrbitalRuns(G.flags.orbitalRuns),{space:{[RUN]:day}});assert.deepEqual(cleanOrbitalRuns({space:{'Bad Id':5,[RUN]:-1,x:'7'},'X':{a:3}}),{});
+desk.f();assert.ok(dialog.opts.some(o=>o.t.startsWith('Take today')),'a new day posts a new run');
+stale.f();assert.equal(saves,4,'yesterday’s offer cannot accept today’s run');
+const take=dialog.opts.find(o=>o.t.startsWith('Take today'));take.f();take.f();assert.equal(saves,5,'one acceptance per day');
+const next=exp.chart().find(q=>q.id===RUN);assert.ok(next.p.equals(expected(day+1))&&!next.p.equals(run.p),'new day rotates the actual canister');
+G.mode='fly';G.veh.pos.copy(next.p);G.player.pos.copy(next.p);exp.update(.03,next.p);
+assert.equal(operationStage(G.flags,'space',RUN),2);assert.ok(exp.marker().pos.equals(next.p)&&rec.pos.equals(next.p));
+rec.f();G.mode='foot';G.player.pos.copy(rear.body.p).y+=1.1;desk.f();restore();
+assert.equal(G.credits,before+2*Math.round(420*.4));assert.equal(saves,8);
+assert.ok(exp.chart().find(q=>q.id==='crown-transit-receipt').p.equals(V3(4650,2150,350)),'the handle never mutates the original story site');
+desk.f();assert.ok(!dialog.opts.some(o=>o.t.startsWith('Take today')),'one standing run a day');desk.f();assert.equal(G.credits,before+2*Math.round(420*.4),'no second payment');
+} finally {Date.now=now;G.api.save=priorSave;dialog=null;}}
 G.player.pos.copy(shopRoute.body.p).y+=1.1;shop.f();assert.equal(opened,store.id);
 const quote=listing(opened).find(q=>q.id==='repair_kit'),funds=G.credits,kits=itemCount('repair_kit');
 assert.ok(quote?.ok);const bought=buy(opened,quote.key,1);assert.ok(bought.ok);assert.equal(G.credits,funds-bought.total);assert.equal(itemCount('repair_kit'),kits+1);

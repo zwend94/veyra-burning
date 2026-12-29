@@ -38,24 +38,29 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
   const salvage = { ...contract, pos: V3(...contract.p) };
   const prospects = sites.map(s => ({ ...s, pos: V3(...s.p) }));
   let office, handles = [], local = null, runBeacon = null, foes = [], friends = [], removeBoxes;
-  const runId = contract.id + '-run', runPos = V3(...contract.p).add(V3(...RUN_OFFSETS[dayKey() % RUN_OFFSETS.length]));
+  const runId = contract.id + '-run', runPos = V3();
+  const runPosition = () => {
+    const offset = RUN_OFFSETS[(runDay(G.flags, zone, runId) || dayKey()) % RUN_OFFSETS.length];
+    return runPos.set(salvage.pos.x + offset[0], salvage.pos.y + offset[1], salvage.pos.z + offset[2]);
+  };
   const stage = id => operationStage(G.flags, zone, id ?? contract.id);
   // the job in hand: the story contract until it is settled, then today's standing run if one is open
   const runOn = () => stage() === 4 && stage(runId) > 0 && stage(runId) < 4;
   const cur = () => runOn() ? runId : contract.id;
   const curStage = () => stage(cur());
-  const target = () => runOn() ? runPos : salvage.pos;
+  const target = () => runOn() ? runPosition() : salvage.pos;
   const activeFlight = () => !G.prologueActive && G.zone === zone && G.player?.alive && G.mode === 'fly' && G.veh?.zone === zone && G.veh.D.space && !G.skip && !G.crossing;
-  const standAt = () => !G.prologueActive && G.zone === zone && G.mode === 'foot' && G.player?.alive && near(G.player.pos, office, 4);
+  const standAt = () => !G.prologueActive && G.zone === zone && G.mode === 'foot' && G.player?.alive && !!office && near(G.player.pos, office, 4);
   const slowAt = site => activeFlight() && near(G.veh.pos, site === salvage ? target() : site.pos, 90) && G.veh.vel.length() <= 48;
   const message = text => ui.toast(text, 'info');
   const checkpoint = (action, id = contract.id) => advanceOperation(G.flags, zone, id, action);
   const recorded = () => prospects.filter(s => stage(s.id) === 4);
-  function startRun() {
-    if (!standAt()) return;
+  function startRun(offeredDay) {
+    if (!standAt() || runOn()) return;
+    if (offeredDay !== dayKey()) return message('The dispatch board has turned over. Check it again for today\'s run.');
     const permit = access?.(G);
     if (permit && !permit.ok) return message(permit.why);
-    if (!beginRun(G.flags, zone, contract.id, runId, dayKey())) return message('Today\'s standing run is already settled.');
+    if (!beginRun(G.flags, zone, contract.id, runId, offeredDay)) return message('Today\'s standing run is already settled.');
     G.api.save();
     G.api.radio(desk, peaceful ? 'Standing run posted. Approach the marked instrument and recover its record.' : 'Standing run posted. Scrappers sometimes work the lane; clear it, then recover the manifest.');
   }
@@ -85,9 +90,9 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
       const options=missionCueOption('orbit:'+contract.id,G);
       const count = recorded().length, rs = stage(runId), today = dayKey(), done = runDay(G.flags, zone, runId) >= today;
       if (rs === 3) return turnInRun();
-      if (rs === 1 || rs === 2) return G.api.radio(desk, rs === 2 ? 'The standing canister is clear. Slow beside it and bring the manifest back.' : 'Today\'s standing run is in your orbital chart. Reach the canister first.');
+      if (rs === 1 || rs === 2) return G.api.radio(desk, rs === 2 ? 'The standing canister is clear. Slow beside it and bring the manifest back.' : 'The standing run is in your orbital chart. Reach the canister first.');
       return ui.choose({name:desk,sub:'Manifest settled',text:`Your dispatch is settled. ${count} of ${prospects.length} local prospects recorded. The marked sites remain open to independent pilots. ${done ? 'Today\'s standing run is settled; the desk posts another tomorrow.' : 'The desk posts a standing run each day, at a smaller fee.'}`,
-        opts:[...options,...(done ? [] : [{t:'Take today\'s standing run',note:`${Math.round(reward.credits * RUN_SHARE)} credits`,f:startRun}]),{t:'Review survey archive',note:`${count}/${prospects.length} recorded`,f:archive},{t:'Leave'}]});
+        opts:[...options,...(done ? [] : [{t:'Take today\'s standing run',note:`${Math.round(reward.credits * RUN_SHARE)} credits`,f:()=>startRun(today)}]),{t:'Review survey archive',note:`${count}/${prospects.length} recorded`,f:archive},{t:'Leave'}]});
     }
     if (n === 3) {
       if (!checkpoint('turnIn')) return;
@@ -156,7 +161,7 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
     k.box(office.x, office.y + 1.27, office.z - 2.17, 1.55, .35, .12, 0x89e3dd, glow);
     local.add(k.build({ cast: false }));
     const rb = new Kit();
-    for (const ry of [0, Math.PI / 2]) rb.tor(runPos.x, runPos.y, runPos.z, 19, .58, 0xffb86d, { ry, seg: 20, rs: 5, ...glow });
+    for (const ry of [0, Math.PI / 2]) rb.tor(0, 0, 0, 19, .58, 0xffb86d, { ry, seg: 20, rs: 5, ...glow });
     runBeacon = rb.build({ cast: false, receive: false });
     local.add(runBeacon);
     zoneRoot(zone).add(local);
@@ -168,7 +173,7 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
       for (const b of solids) if (b.x0 < x + r && b.x1 > x - r && b.z0 < z + r && b.z1 > z - r) out.push(b);
     });
     handles = [G.api.interact({ zone: '', footOnly: true, pos: office, r: 3.4, label: '', f: contact }),
-      ...[salvage, ...prospects].map(q => G.api.interact({ zone: '', pos: q.pos, r: 90, label: q.verb ?? 'Recover the manifest', f: () => siteAction(q) }))];
+      ...[salvage, ...prospects].map(q => G.api.interact({ zone: '', pos: q.pos.clone(), r: 90, label: q.verb ?? 'Recover the manifest', f: () => siteAction(q) }))];
     syncHandles();
   }
   function unload() {
@@ -184,7 +189,10 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
     handles[0].zone = zone;
     handles[0].label = n === 3 ? 'Turn in the manifest' : n === 0 ? `Read ${desk} dispatch` : `Check ${desk} dispatch`;
     handles[1].pos.copy(target());
-    if (runBeacon) runBeacon.visible = runOn();
+    if (runBeacon) {
+      runBeacon.visible = runOn();
+      if (runBeacon.visible) runBeacon.position.copy(runPosition());
+    }
     handles[1].zone = curStage() === 2 && G.mode === 'fly' ? zone : '';
     prospects.forEach((s, i) => { handles[i + 2].zone = !stage(s.id) && G.mode === 'fly' ? zone : ''; });
   }
@@ -220,8 +228,9 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
       label: ['',peaceful?'Approach the survey beacon':'Clear interception lane','Recover manifest','Return manifest'][n] };
   }
   function chart() {
-    const run = runOn() ? [{ id: runId, name: salvage.name + ' (standing run)', x: runPos.x, y: runPos.y, z: runPos.z, p: runPos, layer: 'orbit', kind: 'place',
-      what: 'Standing run', blurb: `Today's canister. ${RECOVERY_HINT}`, skipRadius: 150, arrival: runPos.clone().add(V3(0, 18, 570)), heading: runPos }] : [];
+    const p = runOn() ? runPosition().clone() : null;
+    const run = p ? [{ id: runId, name: salvage.name + ' (standing run)', x: p.x, y: p.y, z: p.z, p, layer: 'orbit', kind: 'place',
+      what: 'Standing run', blurb: `The marked standing canister. ${RECOVERY_HINT}`, skipRadius: 150, arrival: p.clone().add(V3(0, 18, 570)), heading: p }] : [];
     return [...run, ...[salvage, ...prospects].filter(s => s !== salvage || stage()).map(s => ({
       id: s.id, name: s.name, x: s.pos.x, y: s.pos.y, z: s.pos.z, p: s.pos, layer: 'orbit', kind: 'place',
       ...(s === salvage ? manifestPresentation(stage(), peaceful, desk) : prospectPresentation(s, stage(s.id))),
