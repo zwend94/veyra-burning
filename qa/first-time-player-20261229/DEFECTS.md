@@ -61,6 +61,7 @@ Steps: play the prologue to the Kharuun landing and touch down about 50 m short 
 Expected: a Land prompt, or a line saying to move closer.
 Observed (PLAY): stopped at altitude 3, no prompt, E does nothing, no message; only the "Landing flats 53 m" marker. The radio line says "Slow for the landing prompt". Flying to within 8 m brought up "E Land" at once.
 SRC: js/prologue.js:22 and :201, the prompt exists only within 16 m horizontally.
+Reproduced on main 975fbba: about 35 m short, altitude 4, speed 3, no prompt (shots/main-landing-short.png).
 Shots: shots/pr-land.png, pr-walk.png
 
 ## QA-10 Low-medium: phone shop hides the Buy button below the fold
