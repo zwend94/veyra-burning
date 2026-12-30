@@ -73,10 +73,32 @@ C.coachDid('lift'); t = run(base({ story: 1, near: 'lift' }), 3); ok(t?.id !== '
 delete G.flags.tips.drive; t = run(base({ foot: false, driving: true }), 3, 'pad'); ok(t?.id === 'drive' && t.keys[0][0] === 'Left stick', 'first drive teaches movement without a disconnected tutorial');
 delete G.flags.tips.dock; t = run(base({ foot: false, flying: true, near: 'dock' }), 20, 'touch'); t = run(base({ foot: false, flying: true, near: 'dock' }), 3, 'touch');
 ok(G.flags.tips.dock > 0, 'docking tip is shown when the interaction is available'); C.coachDid('dock');
+ok(C.tipById('dock').text.touch[0][0] === 'Dock', 'touch Dock coach names the actual contextual Dock control');
 delete G.flags.tips.land; t = run(base({ foot: false, flying: true, near: 'land' }), 3, 'keys');
 ok(t?.id === 'land' && t.keys[0][0] === 'E', 'land tip follows the available prompt rather than being always visible'); C.coachDid('land');
 delete G.flags.tips.map; t = run(base({ city: false, local: true, story: 0 }), 20, 'touch'); t = run(base({ city: false, local: true, story: 0 }), 3, 'touch');
 ok(G.flags.tips.map > 0, 'independent local campaigns can show the map tip before Veyra chapter two');
+
+// Opening the default Hero tab is not spending a point. The existing
+// point state remains authoritative and the existing dismissal remains valid.
+for (const dev of ['keys','pad','touch']) {
+  fresh(); G.flags.tips = Object.fromEntries(C.tipIds().filter(i=>i!=='level').map(i=>[i,'done']));
+  const hasPoint = base({ story:1, points:true });
+  t = run(hasPoint,3,dev);
+  ok(t?.id==='level' && t.keys.flat().some(s=>s.includes('Skills')) && t.keys.flat().includes('Learn'), dev+' skill tip names actual Skills tab and Learn');
+  C.coachDid('char'); t = run(hasPoint,.3,dev);
+  ok(t?.id==='level' && G.flags.tips.level!=='done', dev+' opening Character alone does not master unspent skill point');
+  t = run(base({story:1,points:false}),.3,dev);
+  ok(t?.id!=='level' && G.flags.tips.level==='done', dev+' spending existing skill point completes hint');
+}
+fresh(); G.flags.tips = Object.fromEntries(C.tipIds().filter(i=>i!=='level').map(i=>[i,'done']));
+run(base({story:1,points:true}),3,'touch'); C.coachDismiss();
+ok(G.flags.tips.level==='done' && run(base({story:1,points:true}),5,'touch')?.id!=='level','explicit dismissal still preserves mastered/dismissed preference for the skill tip');
+fresh(); G.flags.tips = Object.fromEntries(C.tipIds().filter(i=>i!=='level').map(i=>[i,'done']));
+run(base({story:1,points:true}),3);run(base({story:1,points:true}),16);run(base({story:1,points:true}),4);
+ok(G.flags.tips.level===2,'unspent point retains original bounded second reminder');
+run(base({story:1,points:true}),16);
+ok(run(base({story:1,points:true}),5)?.id!=='level','unspent point does not exceed bounded reminders');
 
 // old saves
 G.flags = {}; G.story = 4; C.veteran(); ok(C.tipIds().every(i => G.flags.tips[i] === 'done'), 'a save from before the tips, past the opening, gets none of them');
