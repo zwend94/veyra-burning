@@ -1,0 +1,5 @@
+anch-air             {"draws":283,"ktris":1175,"geometries":204,"textures":43}
+page.evaluate: Target page, context or browser has been closed
+    at /home/claude/veyra-burning/tests/veyra-gfx.cjs:17:25 {
+  log: []
+}

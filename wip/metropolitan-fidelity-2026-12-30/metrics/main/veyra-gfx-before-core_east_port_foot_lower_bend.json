@@ -1,0 +1,38 @@
+{
+ "core-east": {
+  "draws": 309,
+  "ktris": 1137,
+  "geometries": 203,
+  "textures": 36
+ },
+ "port-air": {
+  "draws": 273,
+  "ktris": 1116,
+  "geometries": 195,
+  "textures": 43
+ },
+ "port-arrival": {
+  "draws": 209,
+  "ktris": 1117,
+  "geometries": 201,
+  "textures": 45
+ },
+ "rise-foot": {
+  "draws": 158,
+  "ktris": 974,
+  "geometries": 204,
+  "textures": 45
+ },
+ "rise-lower": {
+  "draws": 152,
+  "ktris": 1007,
+  "geometries": 218,
+  "textures": 45
+ },
+ "rise-bend": {
+  "draws": 313,
+  "ktris": 1140,
+  "geometries": 250,
+  "textures": 45
+ }
+}

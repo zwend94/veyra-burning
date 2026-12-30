@@ -1,0 +1,26 @@
+{
+ "rise-upper": {
+  "draws": 234,
+  "ktris": 1149,
+  "geometries": 185,
+  "textures": 41
+ },
+ "under": {
+  "draws": 254,
+  "ktris": 1109,
+  "geometries": 200,
+  "textures": 44
+ },
+ "glass-air": {
+  "draws": 326,
+  "ktris": 1179,
+  "geometries": 239,
+  "textures": 45
+ },
+ "core-night": {
+  "draws": 348,
+  "ktris": 1202,
+  "geometries": 242,
+  "textures": 45
+ }
+}
