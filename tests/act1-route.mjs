@@ -8,6 +8,8 @@ const noop=()=>{},any=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimit
 Object.assign(globalThis,{document:any(),window:globalThis,localStorage:{getItem:()=>null,setItem:noop,removeItem:noop},matchMedia:()=>({matches:false,addEventListener:noop}),requestAnimationFrame:noop,AudioContext:function(){return any();},addEventListener:noop});
 const {G,V3}=await import('../js/core.js'),{missions:M}=await import('../js/missions.js'),{ui}=await import('../js/ui.js');
 const S=await import('../js/act1-state.js'),R=await import('../js/rpg.js'),Rel=await import('../js/relations.js');
+const {registerOrbit,orbitFor}=await import('../js/universe.js');
+const {KHARUUN_ORBIT}=await import('../js/kharuun-orbit.js');if(!orbitFor(KHARUUN_ORBIT))registerOrbit({zone:KHARUUN_ORBIT,name:'Kharuun orbit'});
 const {upgrade,stow,unstow}=await import('../js/saves.js'),{journalLoad,journalSave,unlocked}=await import('../js/journal.js');
 let pending,handles,here,autosaves,foes,filmFinish,filmSeen=false; const me=V3(),player={pos:me,camYaw:0,focusMax:60,focus:0,alive:true,pushCd:0,pullCd:0};
 const sites=new Map(), people=new Map();
@@ -39,6 +41,27 @@ check('legacy saves are not forced onto the revised route; actual fresh start op
   reset(0,{},0,true);assert.equal(S.revisedAct1(G.flags),false);assert.match(M.objective().title,/Grease and Gravity/);
   reset(0,{},0,false);assert.equal(S.revisedAct1(G.flags),true);assert.match(M.objective().title,/Awakening/);assert.equal(M.chapter(0),'Grease and Gravity');
   assert.equal(M.chapter(7),'Meridian Falls');
+});
+check('Dead Weight objective distinguishes aboard, remote travel and reboarding after Format 2 restore',()=>{
+ const savedVeh=G.veh;
+ try{
+  for(let part=0;part<4;part++){
+   reset(0,{dw:part,flown:1},2,true);
+   const objective=()=>M.objective().sub;
+   const before=()=>[G.story,M.step(),G.flags.dw,G.credits,autosaves];
+   G.mode='foot';G.veh=null;assert.match(objective(),/Get back to your ship/);
+   const state=before();
+   G.mode='fly';G.veh={pos:V3(0,200,0),vel:V3()};
+   G.zone='space';assert.match(objective(),/Descend to Veyra/);
+   G.zone=KHARUUN_ORBIT;assert.match(objective(),/chart.*Veyra orbit/i);
+   G.zone='kharuun';assert.match(objective(),/Climb to orbit.*Veyra/i);
+   G.mode='foot';G.veh=null;assert.match(objective(),/Board your ship.*Veyra/);
+   assert.deepEqual(before(),state);
+   reload();G.zone='space';G.mode='fly';G.veh={pos:V3(0,200,0),vel:V3()};
+   assert.match(objective(),/Descend to Veyra/);
+   assert.equal(G.flags.dw,part);assert.equal(M.step(),2);
+  }
+ }finally{G.veh=savedVeh;}
 });
 check('fresh-route Awakening follows the original Ibb choice, then real nested listening and a facing-gated Push',()=>{
   reset(0,{act1:S.freshAct1()},3,true);M.talkTo('marsh');talk(/Tear it up/);M.update(.1);

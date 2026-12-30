@@ -207,9 +207,9 @@ export function createQuests(H) {
       });
       const dock = around('halden', npcOf('brannik'), 1)[0];
       return [board('Get to your ship: the barge is loaded'), run, setDown('Set down at Halden to meet the unloaders', 'halden', 'Halden Terrace'),
-        reach('Tell the unloaders where the grain goes', () => dock, 'Instruct the unloaders', 'Unloading dock', decide('Unloading foreman', 'Forty tonnes and two queues', 'Ngozi\'s market pays and keeps the stalls stocked. The soup line at the Sump pays in thanks.', [
-          ['market', 'Send it to the market', 'Paid. Cheaper at the stalls', [['Ngozi', 'Sensible. A share for you, and bread that costs what bread should.', 'Lovely.']]],
-          ['hungry', 'Send it to the soup line', 'Calm. No extra pay', [['Ngozi', 'Free. You said free, out loud, near my grain.', 'Have some soup.']]],
+        reach('Tell the unloaders where the grain goes', () => dock, 'Instruct the unloaders', 'Unloading dock', decide('Unloading foreman', 'Forty tonnes and two queues', 'Ngozi and Cobb can sell the grain and bring down their saltroot prices; there is extra pay for you. Or send it to the Sump: people who cannot afford a stall get a hot meal, and Moth and Vessa can lower their saltroot prices. There is no extra pay for that.', [
+          ['market', 'Send it to the market', 'Extra pay · Ngozi/Cobb saltroot −15%', [['Ngozi', 'Sensible. A share for you, and Cobb and I can afford to lower the saltroot price. I shall still be here next week.', 'Lovely.']]],
+          ['hungry', 'Send it to the soup line', 'No extra pay · Moth/Vessa saltroot −20%', [['Ngozi', 'Free. You said free, out loud, near my grain. Moth and Vessa will be able to sell saltroot for less; the soup line will be full tonight.', 'Have some soup.']]],
         ]))];
     }),
     // Rivalry: tag her in the air, make her yield, then decide what winning is for
