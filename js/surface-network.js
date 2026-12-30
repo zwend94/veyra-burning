@@ -7,7 +7,7 @@ import {bridgeCollider} from './bridge-collision.js';
 import {districtGroundPath} from './surface-path.js';
 import {urbanRoad,urbanY,URBAN_RAMP,URBAN,urbanMap,urbanMapArea,urbanRoadMap,urbanNear,urbanPath,urbanExit,ensureUrbanNeighborhood,updateUrbanNeighborhood,releaseUrbanNeighborhood} from './urban-neighborhood.js';
 import {GLASSWAY,GLASSWAY_RAMP,GLASSWAY_ANCHOR,GLASSWAY_PARKING,glasswayRampFootprint,glasswayMap,glasswayMapArea,glasswayRoadMap,glasswayNear,glasswayPath,glasswayExit,ensureGlassway,updateGlassway,releaseGlassway} from './compact-glassway.js';
-import {compactBoulevardPlan} from './connected-worlds-plan.js';
+import {compactBoulevardPlan,boulevardFronted} from './connected-worlds-plan.js';
 import {SURFACE_ROAD_PROPOSALS} from './surface-road-plan.js';
 import {METRO_ROADS,metroGround,BLOCK} from './metro-plan.js';
 import {ensureFabric,updateFabric,releaseFabric} from './metropolitan-fabric.js';
@@ -61,6 +61,7 @@ function railRow(r,side){
 }
 const overlapsRange=(a,b,lo,hi)=>Math.min(a,b)<=hi&&Math.max(a,b)>=lo;
 const openRail=(route,side,r0,r1)=>{
+ if(route.from==='anchorage'&&route.to==='glass'&&boulevardFronted(side,r0,r1))return true;
  if(route.from==='glass'&&route.to==='ward'&&side==='left'&&Math.abs(r0.center[0]+1600)<1&&Math.abs(r1.center[0]+1600)<1&&overlapsRange(r0.center[2],r1.center[2],-817,-814))return true;
  if(route.from==='Envoy Skyway'&&route.to==='Concord'&&side==='left'&&Math.abs(r0.center[0]+1320)<1&&Math.abs(r1.center[0]+1320)<1&&overlapsRange(r0.center[2],r1.center[2],-1388,-1372))return true;
  if(route.from==='concord'&&route.to==='collegium'&&Math.abs(r0.center[2]+1380)<1&&Math.abs(r1.center[2]+1380)<1&&overlapsRange(r0.center[0],r1.center[0],-1320,-1305))return true;

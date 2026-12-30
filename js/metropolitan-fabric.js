@@ -5,7 +5,7 @@ import { roots, addProvider } from './world.js';
 import { cityFacade, cityGlow } from './city.js';
 import { buildCompactSignBatches } from './compact-signs.js';
 import { acquireAsset } from './asset-library.js';
-import { UNDER, RISE, BALANCE, fabricNear } from './metropolitan-plan.js';
+import { UNDER, RISE, RISE_WALKS, BALANCE, fabricNear } from './metropolitan-plan.js';
 
 const unit = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), colour = new THREE.Color();
 let clear = null, mass = null, rims = null, street = null, epoch = 0;
@@ -46,10 +46,20 @@ function askTrees() {
   }).catch(() => {});
 }
 function dropTrees() { if (!street) return; street.epoch = ++epoch; street.asked = false; street.trees?.removeFromParent(); street.trees?.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); street.lease?.release(); street.trees = street.lease = null; }
+// Lets the districts' own crowds walk the rise. Their people, seeds and head count are untouched: nodes are only added, once.
+const joined = new WeakSet();
+function joinCrowds() {
+  for (const [id, walk] of Object.entries(RISE_WALKS)) {
+    const pl = G.places?.find(p => p.id === id && p.zone === 'city'); if (!pl?.nodes || !pl.links || joined.has(pl)) continue; joined.add(pl);
+    const near = pl.nodes.reduce((b, n, i) => { const d = Math.hypot(n[0] - walk.join[0], (n[1] - walk.join[1]) * 4, n[2] - walk.join[2]); return pl.links[i].length && d < b[0] ? [d, i] : b; }, [26, -1])[1];
+    let last = near; for (const n of walk.nodes) { const i = pl.nodes.push(n) - 1; pl.links.push([]); if (last >= 0) { pl.links[last].push(i); pl.links[i].push(last); } last = i; }
+  }
+}
 export function updateFabric(eye, quality = G.quality) {
   ensureFabric();
   const [x, y, z] = RISE.centre, d = Math.hypot(eye.x - x, eye.y - y, eye.z - z), core = Math.hypot(eye.x + 1500, eye.z + 1400);
   if (core < 3600) { if (!mass) buildMasses(); } else if (mass && core > 3900) dropMasses();
+  joinCrowds();
   const reach = quality === 0 ? 330 : 520;
   if (!street && d < reach) buildStreet(); else if (street && d > reach + 80) dropStreet();
   if (street && quality > 0 && d < 190) askTrees(); else if (street?.asked && (quality === 0 || d > 260)) dropTrees();

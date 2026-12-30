@@ -4,7 +4,7 @@ import { imp, root } from './node-dom.mjs';
 const { G, V3 } = await imp('core.js'), W = await imp('world.js'), C = await imp('city.js'), F = await imp('metropolitan-plan.js'), M = await imp('metropolitan-fabric.js');
 const { DISTRICTS, buildDistrict } = await imp('districts.js');
 const N = await imp('surface-network.js'), P = await imp('metro-plan.js'), FR = await imp('compact-frontage.js'), { driveGround, makeGround } = await imp('ground.js');
-await imp('apron-transit.js'); const { overlapBox } = await imp('road.js');
+const { linkNodes } = await imp('crowd.js'); await imp('apron-transit.js'); const { overlapBox } = await imp('road.js');
 const at = b => [b.x0, b.y0, b.z0, b.x1, b.y1, b.z1].map(n => Math.round(n)).join(','), report = { boxes: F.fabricBoxes.length };
 
 // ---------------- the seeded city and its air lanes (320 m grid lines, cars up to 18 m either side, at fixed heights)
@@ -32,6 +32,7 @@ for (const p of G.places) for (const b of F.fabricBoxes) {
   for (const q of p.pads || []) assert.ok(!(b.x0 < q.x + 16 && b.x1 > q.x - 16 && b.z0 < q.z + 16 && b.z1 > q.z - 16 && b.y1 > q.y - .5), `${p.id}: pad is open to the sky ${at(b)}`);
 }
 for (const s of P.parts.filter(p => p.solid && p.y >= 165 && p.y < 179)) { const b = P.boxOf(s); for (const f of F.fabricBoxes) if (f.y1 > 164.9 && overlapBox(f, b)) assert.fail('Tally Walk is clear of ' + at(f)); }
+for (const id of ['anchorage', 'glass']) { const p = G.places.find(q => q.id === id); p.links = linkNodes(p.nodes, p.boxes); }
 N.ensureSurfaceRoads();
 let sampled = 0; const near = [];
 for (const r of [...N.NETWORK_ROUTES, ...P.METRO_ROADS]) for (let i = 1; i < r.points.length; i++) {
@@ -41,7 +42,7 @@ for (const r of [...N.NETWORK_ROUTES, ...P.METRO_ROADS]) for (let i = 1; i < r.p
     for (const q of near) assert.ok(q.y1 < y - .4 || q.y0 > y + 5.2, `${r.from || r.name} road is clear at ${[x, y, z].map(Math.round)}: ${at(q)}`);
   }
 }
-for (let x = FR.FRONTAGE.x0; x < FR.FRONTAGE.x1; x += .7) for (let z = -1279; z < -1246.5; z += .7) { const y = FR.frontageSupport(x, z); if (!Number.isFinite(y)) continue; near.length = 0; F.fabricNear(x, z, .1, near); for (const q of near) assert.ok(q.y1 < y - .4 || q.y0 > y + 3, 'the market pavement is clear ' + at(q)); }
+for (let x = FR.FRONTAGE.x0; x < FR.FRONTAGE.x1; x += .7) for (let z = Math.abs(x + 1082) < 7 ? -1279 : -1269.5; z < -1246.5; z += .7) { const y = FR.frontageSupport(x, z); if (!Number.isFinite(y)) continue; near.length = 0; F.fabricNear(x, z, .1, near); for (const q of near) assert.ok(q.y1 < y - .4 || q.y0 > y + 3, 'the market pavement is clear ' + at(q)); }
 report.sampled = sampled;
 
 // ---------------- Market Rise is walked and driven, port to market and back, with the new walls in place
@@ -50,13 +51,22 @@ const walk = pts => { const b = { p: V3(...pts[0]), v: V3(), w: .35, h: 1.8, gro
 assert.ok(Math.abs(walk(rise) - 60) < .4); assert.ok(Math.abs(walk([...rise].reverse()) - 30) < .4);
 const drive = pts => { const [a, b] = pts, v = makeGround('apron-runabout', 'city', V3(a[0], a[1] + .74, a[2]), Math.atan2(-(b[0] - a[0]), -(b[2] - a[2]))); v.parked = false; let leg = 1; for (let n = 0; n < 9000 && leg < pts.length; n++) { const t = pts[leg], dx = t[0] - v.pos.x, dz = t[2] - v.pos.z, d = Math.hypot(dx, dz); if (d < 3.2) { leg++; continue; } const f = V3(0, 0, -1).applyQuaternion(v.q), steer = Math.max(-1, Math.min(1, Math.atan2(f.x * dz / d - f.z * dx / d, (f.x * dx + f.z * dz) / d) * 1.5)); driveGround(v, .05, { steer, throttle: d < 12 || Math.abs(steer) > .3 ? .3 : .7 }); } const p = v.pos.toArray().map(Math.round); v.group.removeFromParent(); G.vehicles = []; assert.equal(leg, pts.length, 'drove the rise; stopped at ' + p); };
 drive(rise); drive([...rise].reverse());
+// the new pavement: walked end to end beside the houses, both levels, and round the corner by the crossing
+{ const pts = [[-1095, 60, -1312], [-1089, F.paveUpper(-1089), -1303], [-1084, F.paveUpper(-1084), -1300.7], [-1020, F.paveUpper(-1020), -1300.7], [-1010, 52, -1306], [-1001, F.paveEast(-1306), -1306], [-1000.9, F.paveEast(-1254), -1254]]; assert.ok(Math.abs(walk(pts) - F.paveEast(-1254)) < .5); assert.ok(Math.abs(walk([...pts].reverse()) - 60) < .6); }
+// every crowd node has floor under it and nothing solid in it, and each chain joins its district
+for (const [id, w] of Object.entries(F.RISE_WALKS)) for (const [i, n] of w.nodes.entries()) {
+  assert.ok(Math.abs(W.groundAt(n[0], n[1] + .6, n[2]) - n[1]) < .2, `${id} walk ${i} has floor: ${n.map(v => v.toFixed(1))} ${W.groundAt(n[0], n[1] + .6, n[2])}`);
+  near.length = 0; F.fabricNear(n[0], n[2], .4, near); assert.ok(!near.some(b => b.y0 < n[1] + 1.8 && b.y1 > n[1] + .3), `${id} walk ${i} is clear`);
+  if (i) assert.ok(Math.hypot(n[0] - w.nodes[i - 1][0], n[2] - w.nodes[i - 1][2]) < 17);
+}
 // the new house fronts hold a walker who leans on them
-{ const b = { p: V3(-1045, F.riseUpper(-1045) + .3, -1304), v: V3(), w: .35, h: 1.8, ground: true }; for (let n = 0; n < 200; n++) { b.v.set(0, -.6, 4); W.moveBody(b, .05); } assert.ok(b.p.z < -1298, 'house fronts are solid'); }
+{ const b = { p: V3(-1045, F.paveUpper(-1045) + .3, -1304), v: V3(), w: .35, h: 1.8, ground: true }; for (let n = 0; n < 200; n++) { b.v.set(0, -.6, 4); W.moveBody(b, .05); } assert.ok(b.p.z < -1298, 'house fronts are solid'); }
 
 // ---------------- signs name things and never promise a way in; streaming builds, then gives everything back
 assert.ok(F.RISE.signs.length >= 12 && F.RISE.signs.every(s => s.text && [s.x, s.y, s.z, s.yaw].every(Number.isFinite)));
 globalThis.location ??= { href: root.href };
 M.updateFabric(V3(-1100, 40, -1255), 2); const s = M.fabricStats(); assert.ok(s.street && s.masses > 500); Object.assign(report, s);
+for (const id of ['anchorage', 'glass']) { const p = G.places.find(q => q.id === id), first = p.nodes.length - F.RISE_WALKS[id].nodes.length; assert.ok(p.links[first].some(i => i < first), `${id}'s crowd can reach the rise`); }
 assert.ok(s.massTriangles < 26000 && s.streetTriangles < 34000, `triangle allowance ${s.massTriangles} ${s.streetTriangles}`);
 M.updateFabric(V3(-1100, 40, -200), 2); assert.equal(M.fabricStats().street, false, 'street detail leaves with distance');
 M.updateFabric(V3(4000, 40, 4000), 2); assert.equal(M.fabricStats().masses, 0, 'masses leave with distance');

@@ -59,10 +59,14 @@ function understory(d) {
 }
 
 // ---------------------------------------------------------------- 2. Market Rise: the walk and drive from the port up to the Glass Market
-// Heights of the existing boulevard's three legs (COMPACT_BOULEVARD). It is not changed, only built up on both sides.
+// Heights of the existing boulevard's three legs (COMPACT_BOULEVARD). Its line and grades stay as surveyed; the plan there adds
+// the pavement in front of the houses.
 export const riseLower = x => 30 + (x + 1145) * 15 / 137;                   // the lower street, z -1252
 export const riseEast = z => 45 + (-1252 - z) * 7 / 56;                     // the turn, x -1008
 export const riseUpper = x => 52 + (-1008 - x) * 8 / 87;                    // the upper street, z -1308
+// The mitred bends tilt the edges a little against the centre line, so the pavements have heights of their own.
+export const paveUpper = x => 52 + Math.max(0, Math.min(1, (-1014 - x) / 87)) * 8;   // south side of the upper street
+export const paveEast = z => 45 + Math.max(0, Math.min(1, (-1246 - z) / 68)) * 7;    // outside of the turn
 export const LANE_TOP = 98, LANE_BOTTOM = -44;                              // air lanes cross the seam at 105 and 127 above, -53 and -75 below
 const blocks = [];                                                          // solid masses with lit storeys
 const pieces = [];                                                          // street-level detail; solid ones collide
@@ -76,7 +80,7 @@ const TEAL = 0x43e0d4, AMBER = 0xffb45e, PINK = 0xe85d9a, IRON = 0x33393f, CREAM
 // The window is a lit box with goods in it, set into the ground floor. No doors are drawn: these rooms cannot be entered.
 function shopfront(at, u0, u1, depth, r, look) {
   const w = u1 - u0, m = (u0 + u1) / 2, box = (u, y, v, a, h, b, c, o) => at(u, y, v, a, h, b, c, o);
-  box(m, .45, -.12, w, .9, .5, look.base);                                  // stall riser
+  box(m, -.05, -.12, w, 1.9, .5, look.base);                                  // stall riser
   box(m, 2.3, -depth, w, 2.8, .1, look.room, { glow: .55 });                // back wall, lamplit
   box(m, 3.62, -depth / 2, w, .12, depth, look.ceil); box(m, .9, -depth / 2, w, .08, depth, look.floor);
   box(m, 3.5, -depth * .45, w * .7, .07, .2, 0xfff0cf, { glow: 1.7 });
@@ -112,43 +116,81 @@ function house(at, w, look, r, trim, neon, name) {
 // Street frames: which way "out" points for each side of the rise. Turning a box a quarter swaps its width and depth.
 const frame = (x, y, z, face) => (u, h, v, a, b, c, col, o = {}) => face === 'N' ? put(x - u, y + h, z - v, a, b, c, col, { ...o, rx: o.rx ? -o.rx : 0 }) : face === 'S' ? put(x + u, y + h, z + v, a, b, c, col, o) : put(x - v, y + h, z + u, c, b, a, col, { ...o, rx: 0, rz: o.rx ? o.rx : 0 });
 
+const walls = [ // the shop windows are set back into the wall, so the fronts collide as one line
+  { x0: -1088, x1: -1015.5, y0: 30, y1: 66, z0: -1299, z1: -1297 }, { x0: -999, x1: -996, y0: 30, y1: 60, z0: -1321, z1: -1244 }, { x0: -1015.5, x1: -1014.4, y0: 30, y1: 56, z0: -1299, z1: -1284 },
+];
 const R = rng(2207);
 // The upper street's south side: four houses back to back with the frontage below
 for (const [i, [x0, x1, h, c]] of [[-1087, -1071, 21, 0x8f7f9c], [-1070, -1054, 27, 0x9c8a72], [-1053, -1037, 18, 0x5f8a88], [-1036, -1018, 24, 0xa8755f]].entries()) {
-  const m = (x0 + x1) / 2, y = riseUpper(x1), top = Math.min(LANE_TOP - 4, y + h);
+  const m = (x0 + x1) / 2, y = paveUpper(x1), top = Math.min(LANE_TOP - 4, y + h);
   block(x0, x1, -1299, -1281.5, y + 4.6, top, c); block(x0, x1, -1297, -1281.5, 8, y + 4.6, 0x4a5058);
-  put(m, y + .2, -1298.6, x1 - x0, .5 + (riseUpper(x0) - y), 2.2, 0x7b7f7a);
   block(x0 + 3, x1 - 3, -1296, -1285, top, top + 3.4, 0x5c646a); glowRim.push({ x: m, z: -1290.25, w: x1 - x0 + .3, d: 17.8, y0: top - .5, y1: top - .05, c: i & 1 ? PINK : TEAL });
-  house(frame(m, riseUpper(m) + .1, -1299, 'N'), x1 - x0, LOOKS[[1, 3, 0, 2][i]], R, IRON, [TEAL, PINK, AMBER, TEAL][i], ['RISE GLASSWORKS', 'NINE BOLTS CLOTH', 'STEPS GROCER', 'HINGE & LAMP'][i]);
+  house(frame(m, paveUpper(m) + .1, -1299, 'N'), x1 - x0, LOOKS[[1, 3, 0, 2][i]], R, IRON, [TEAL, PINK, AMBER, TEAL][i], ['RISE GLASSWORKS', 'NINE BOLTS CLOTH', 'STEPS GROCER', 'HINGE & LAMP'][i]);
 }
 // The turn: a taller terrace on the outside of the bend
 for (const [i, [z0, z1, h, c]] of [[-1321, -1302, 30, 0x4f6f86], [-1301, -1283, 38, 0x9a8468], [-1282, -1264, 33, 0x7b6a86], [-1263, -1244, 26, 0x6f8580]].entries()) {
-  const m = (z0 + z1) / 2, y = riseEast(Math.max(-1308, Math.min(-1252, m))), top = Math.min(LANE_TOP - 4, y + h);
+  const m = (z0 + z1) / 2, y = paveEast(m), top = Math.min(LANE_TOP - 4, y + h);
   block(-999, -984, z0, z1, y + 4.6, top, c); block(-997, -984, z0, z1, LANE_BOTTOM + 4, y + 4.6, 0x4a5058);
-  put(-998.4, y - .3, m, 2.6, 1, z1 - z0, 0x7b7f7a);
   block(-996, -987, z0 + 4, z1 - 4, top, Math.min(LANE_TOP, top + 4), 0x5c646a); glowRim.push({ x: -991.5, z: m, w: 15.3, d: z1 - z0 + .3, y0: top - .5, y1: top - .05, c: i & 1 ? AMBER : TEAL });
   house(frame(-999, y + .15, m, 'W'), z1 - z0, LOOKS[[2, 0, 1, 3][i]], R, IRON, [AMBER, TEAL, PINK, AMBER][i], ['BEND CHANDLERY', 'LONG TABLE STORES', 'PORTHOLE OPTICS', 'TARE & TWINE'][i]);
 }
 // The Tariff House: the port's own landmark, west of the gate. Weighed cargo is what pays for the market above it.
 {
   const x0 = -1240, x1 = -1158, z0 = -1317, z1 = -1246;
-  block(x0, x1, z0, z1, -40, 40, 0x8c8472); block(x0 + 5, x1 - 5, z0 + 5, z1 - 4, 40, 62, 0xa29a84);
-  block(x0 + 14, x1 - 14, z0 + 12, z1 - 10, 62, 80, 0x8f8a7c); block(x0 + 24, x1 - 24, z0 + 20, z1 - 18, 80, 93, 0xa29a84);
-  for (const [a, y, w, d] of [[0, 40, 82.6, 71.6], [0, 62, 72.6, 62.6], [0, 80, 54.6, 49.6], [0, 93, 34.6, 33.6]]) glowRim.push({ x: -1199 + a, z: (y === 40 ? -1281.5 : y === 62 ? -1281 : y === 80 ? -1280.5 : -1280.5), w, d, y0: y - .7, y1: y - .1, c: AMBER });
+  block(x0, x1, z0, z1, -40, 47, 0x8c8472); block(x0 + 5, x1 - 5, z0 + 5, z1 - 4, 47, 67, 0xa29a84);
+  block(x0 + 14, x1 - 14, z0 + 12, z1 - 10, 67, 82, 0x8f8a7c); block(x0 + 24, x1 - 24, z0 + 20, z1 - 18, 82, 93, 0xa29a84);
+  for (const [a, y, w, d] of [[0, 47, 82.6, 71.6], [0, 67, 72.6, 62.6], [0, 82, 54.6, 49.6], [0, 93, 34.6, 33.6]]) glowRim.push({ x: -1199 + a, z: (y === 47 ? -1281.5 : y === 67 ? -1281 : -1280.5), w, d, y0: y - .7, y1: y - .1, c: AMBER });
   const at = frame(-1199, 30, z1, 'S');
   // colonnade towards the pads: ten brass-footed piers, a deep lit hall behind them, scales and crates in the windows
   for (let k = 0; k <= 10; k++) { const u = -39 + k * 7.8; at(u, 7, .9, 1.5, 14, 1.8, 0xb7ab90); at(u, .7, .9, 2, 1.4, 2.3, BRASS); at(u, 14.3, .9, 2.2, .7, 2.5, 0x8c8472); at(u, 11.6, 1.95, .35, 1.6, .2, 0xffe2b0, { glow: 1.6 }); }
   at(0, 15.4, .9, 82, 1.6, 2.6, 0x9c927c); at(0, 14.75, 2.25, 80, .14, .1, AMBER, { glow: 1.5 });
   for (let k = 0; k < 10; k++) { const u = -35.1 + k * 7.8; at(u, 6.2, .08, 5.6, 9.6, .1, 0x2a3034); at(u, 5.6, .16, 5, 8, .06, k % 3 ? 0xffcf90 : 0x9fd8d0, { glow: k % 3 ? .6 : .45 }); for (let j = 0; j < 4; j++) at(u - 1.9 + j * 1.27, 5.6, .24, .12, 8.2, .1, IRON); at(u, 5.2, .24, 5.2, .14, .1, IRON); at(u, 1.1, .3, 5.4, 1.2, .5, 0x6f6654); at(u - 1.2, 2.3, .26, 1.5, 1.2, .08, [0x8a4a32, 0x2b6e73, BRASS][k % 3]); at(u + 1.1, 2.1, .26, 1.1, .8, .08, 0x6b5a44); }
-  signs.push({ at, u: 0, y: 18.4, v: .4, w: 34, text: 'TARIFF HOUSE', color: '#ffd9a0' }, { at, u: 0, y: 25.5, v: -3.6, w: 20, text: 'WEIGHED IN THE OPEN', color: '#6ff0e0' });
+  signs.push({ at, u: 0, y: 19.1, v: -3.5, w: 24, text: 'TARIFF HOUSE', color: '#ffd9a0' }, { at, u: 0, y: 15.4, v: 2.3, w: 10, text: 'WEIGHED IN THE OPEN', color: '#6ff0e0' });
   // the great balance on the roof, readable from any pad and from the Dominion's rail above
   put(-1199, 95.4, -1280.5, 7, 4.8, 7, 0x6f6654, { solid: true }); 
 }
-export const BALANCE = Object.freeze({ x: -1199, y: 50, z: -1249.6, r: 8.5 }); // a dial on the Tariff House's south face, not on the roof: the lanes are overhead
+export const BALANCE = Object.freeze({ x: -1199, y: 58.6, z: -1249.6, r: 7 }); // a dial on the Tariff House's south face, not on the roof: the lanes are overhead
 // Planted banks in the three-metre slots between the boulevard and the district decks
 const trees = [];
 for (let x = -1136; x < -1014; x += 10) { const y = riseLower(x + 10); put(x + 5, (y + 15.1) / 2, -1243, 9.8, y - 12.9, 4.8, 0x6d7470, { solid: true }); put(x + 5, y + 1.3, -1243, 9.4, .7, 4.2, (x / 10 | 0) & 1 ? 0x55713f : 0x6a7f46); if ((x / 10 | 0) & 1) trees.push([x + 5, y + 1, -1243]); else { put(x + 5, y + 2.9, -1243, .16, 3.4, .16, IRON); put(x + 5, y + 4.7, -1243, .7, .3, 3.2, 0xffe2b0, { glow: 1.5 }); } }
-for (let x = -1084; x < -1012; x += 10) { const y = riseUpper(x); put(x + 5, y - 8, -1316.9, 9.8, 18, 4.9, 0x5a5f6a, { solid: true }); put(x + 5, y + 1.3, -1316.9, 9.4, .7, 4.2, (x / 10 | 0) & 1 ? 0x6a7f46 : 0x55713f); if ((x / 10 | 0) & 1) trees.push([x + 5, y + 1.5, -1316.9]); }
+for (let x = -1084; x < -1012; x += 10) { const y = paveUpper(x); put(x + 5, y - 8, -1316.9, 9.8, 18, 4.9, 0x5a5f6a, { solid: true }); put(x + 5, y + 1.3, -1316.9, 9.4, .7, 4.2, (x / 10 | 0) & 1 ? 0x6a7f46 : 0x55713f); if ((x / 10 | 0) & 1) trees.push([x + 5, y + 1.5, -1316.9]); }
+
+// The corner where the turn meets the upper street, and party walls between the houses
+put(-1016.4, 48, -1291.5, 3.2, 24, 15, 0x6a5f58); put(-1016.4, 60.2, -1291.5, 3.8, .5, 15.6, BRASS);
+for (const x of [-1070.5, -1053.5, -1036.5]) put(x, paveUpper(x) + 2.4, -1297.6, 1.2, 9, 2.4, 0x4a4640);
+for (const z of [-1301.5, -1282.5, -1263.5]) put(-997.6, paveEast(z) + 2.4, z, 2.4, 9, 1.2, 0x4a4640);
+// What the shops have put out on the new pavement: stock, boards and seats, always against the wall
+const stock = (x, y, z, turn, r) => { const c = SALVAGE[Math.floor(r() * SALVAGE.length)], [a, b] = turn ? [.8, 1.7] : [1.7, .8]; put(x, y + .4, z, a, .9, b, c, { solid: true }); put(x, y + .9, z, a * .9, .12, b * .9, CREAM); for (let k = 0; k < 4; k++) { const o = (k - 1.5) * .38; put(x + (turn ? 0 : o), y + 1.06, z + (turn ? o : 0), .3, .24, .3, [0xc9763d, 0x7fae5a, 0xd9c15e, 0xb0463c][k]); } };
+for (const x of [-1082, -1064.5, -1047, -1030]) stock(x, paveUpper(x) - .1, -1299.5, false, R);
+for (const z of [-1312 + 2, -1296, -1277, -1256]) stock(-999.5, paveEast(z) - .1, z, true, R);
+// Lantern lines across the upper street, tied from the house fronts to poles in the planted bank
+for (const [i, x] of [-1079, -1062, -1045, -1028].entries()) {
+  const y = paveUpper(x), hue = [AMBER, TEAL, PINK, AMBER][i]; put(x, y + 4, -1316.4, .16, 7, .16, IRON); put(x, y + 7.4, -1316.4, .5, .2, .5, BRASS);
+  for (let k = 0; k <= 12; k++) { const t = k / 12, z = -1299.4 - 17 * t, h = y + 7.3 - 1.7 * (1 - (t * 2 - 1) ** 2); if (k) put(x, h + .25, z + .7, .05, .05, 1.45, IRON); put(x, h - .05, z, .3, .4, .3, k % 3 === 1 ? hue : 0xffdfa6, { glow: 1.6 }); }
+}
+// The lower street's older fronts get real windows, a flagged pavement and crossings to match
+const LOW = Math.atan(15 / 137);
+for (const [i, x] of [-1119, -1063, -1044].entries()) {
+  const f = frame(x, riseLower(x) - .1, -1269.95, 'S'), look = LOOKS[[2, 1, 0][i]], neon = [AMBER, TEAL, PINK][i];
+  for (const e of [-1, 0, 1]) shopfront(f, e * 4.5 - 2.1, e * 4.5 + 2.1, .95, R, e === 1 && i === 0 ? LOOKS[4] : look);
+  for (let k = 0; k <= 3; k++) f(-6.75 + k * 4.5, 1.9, -.4, .4, 4, 1, IRON);
+  f(0, 4.05, -.4, 14, .5, 1.3, IRON); f(0, 3.86, .3, 13.4, .1, .12, neon, { glow: 1.5 });
+  for (let k = 0; k < 11; k++) f(-6 + k * 1.2, 3.55, .75, 1.2, .1, 1.4, k & 1 ? CREAM : look.goods[i], { rx: .22 });
+  walls.push({ x0: x - 7, x1: x + 7, y0: riseLower(x - 7) - 1, y1: riseLower(x) + 4.3, z0: -1271.5, z1: -1269.7 });
+  signs.push({ at: f, u: 0, y: 4.9, v: .1, w: 7.5, text: ['WINCH & CO. SPARES', 'BRIGHTWORK GLASS', 'CORNER GREENS'][i], color: '#' + neon.toString(16) });
+}
+for (let x = -1132; x < -1026; x += 3) put(x, riseLower(x) + .035, -1264.4, .07, .02, 10.8, 0x6f6f66);
+for (const z of [-1268.2, -1261.4, -1259.2]) put(-1079, riseLower(-1079) + .035, z, 104 / Math.cos(LOW), .02, z === -1259.2 ? .35 : .07, z === -1259.2 ? 0xc8b888 : 0x6f6f66, { rz: LOW });
+for (const x0 of [-1096, -1034]) for (let k = 0; k < 6; k++) put(x0 + k * 1.1, riseLower(x0 + k * 1.1) + .035, -1252, .55, .02, 11, 0xd8d2bf, { rz: LOW });
+for (let k = 0; k < 6; k++) { const x = -1090 + k * 1.05; put(x + .5, riseUpper(x + .5) + .035, -1308, .55, .02, 11.2, 0xd8d2bf, { rz: -Math.atan(8 / 87) }); }
+// The retaining wall under the lower street, as the port sees it: buttresses, lamplit store niches, a painted service band
+for (let x = -1134; x < -1014; x += 10) {
+  const top = riseLower(x) + .6, h = top - 30; if (h < 1.4) continue;
+  put(x, 30 + h / 2, -1240.35, 1.1, h + .3, .7, 0x4f5753); if (h > 4) { const w = 6.4, n = Math.min(h - 1.6, 5); put(x + 5, 30.5 + n / 2, -1240.5, w, n, .12, 0x3a2f28, {}); put(x + 5, 30.5 + n - .3, -1240.35, w - .6, .14, .2, 0xffd59a, { glow: 1.5 }); put(x + 5, 30.7 + n, -1240.3, w + .5, .35, .5, 0x8c8472); for (let k = 0; k < 4; k++) { const ch = .8 + (k * 7 + x * 3 & 3) * .35; put(x + 2.8 + k * 1.45, 30.5 + ch / 2, -1240.25, 1.2, ch, .4, SALVAGE[(k + (x & 7)) % 6]); } }
+  put(x + 5, 30.35, -1240.4, 9, .3, .3, k5(x));
+}
+function k5(x) { return (x / 10 | 0) & 1 ? BRASS : 0x25272e; }
+signs.push({ x: -1062, y: 38.3, z: -1240.1, yaw: 0, w: 11, text: 'MARKET RISE  -  FOLLOW THE LAMPS', color: '#ffb45e' });
 // Two gates name the climb at its foot and its head
 for (const [x, y, z, span, c, a, b] of [[-1145, 30, -1242.6, 7.2, AMBER, 'MARKET RISE', 'THE ANCHORAGE'], [-1095, 60, -1318.2, 7.2, TEAL, 'GLASS MARKET', 'MARKET RISE']]) {
   for (const s of [-1, 1]) { put(x + s * span, y + 4.7, z, 1, 9.4, 1.6, 0x4a5058, { solid: true }); put(x + s * span, y + .7, z, 1.5, 1.4, 2.1, BRASS); put(x + s * (span - .55), y + 4.6, z, .1, 7, .5, c, { glow: 1.4 }); }
@@ -159,11 +201,18 @@ for (const [x, y, z, span, c, a, b] of [[-1145, 30, -1242.6, 7.2, AMBER, 'MARKET
 for (const [x, z] of [[-1225, -1312], [-1172, -1312], [-1225, -1250], [-1172, -1250], [-990, -1313], [-990, -1250]]) block(x - 5, x + 5, z - 4, z + 4, FLOOR, z < -1300 || x < -1100 ? -40 : LANE_BOTTOM + 4, 0x5c646a);
 
 export const RISE = Object.freeze({ blocks, pieces, signs: signs.map(s => { if (!s.at) return s; let q; const keep = pieces.length; s.at(s.u, s.y, s.v, 1, 1, .01, 0); q = pieces.pop(); if (pieces.length !== keep) throw Error('sign placement'); return { x: q.x, y: q.y, z: q.z, yaw: q.w === .01 ? -Math.PI / 2 : q.z < -1290 ? Math.PI : 0, w: s.w, text: s.text, color: s.color }; }), glow: glowRim, trees, centre: [-1112, 45, -1280] });
+// Walk nodes the ordinary district crowds may use once the rise is there: Anchorage's people take the lower street,
+// the Glass Market's the upper street and the turn. `join` is where each chain meets the district's own floor.
+const chain = (list, join) => ({ nodes: list, join });
+export const RISE_WALKS = Object.freeze({
+  anchorage: chain([[-1142, 30, -1206], [-1144, 30, -1222], [-1145, 30, -1238], [-1145, 30, -1247], [-1140, riseLower(-1140), -1256], ...Array.from({ length: 17 }, (_, i) => -1131 + i * 6).map(x => [x, riseLower(x), x > -1094 ? -1268.9 : -1262.6])], [-1140, 30, -1194]),
+  glass: chain([[-1095, 60, -1318], [-1095, 60, -1310], [-1088.6, paveUpper(-1088.6), -1303.4], ...Array.from({ length: 12 }, (_, i) => [-1084 + i * 6, paveUpper(-1084 + i * 6), -1300.9]), [-1006, 51.8, -1307], ...Array.from({ length: 9 }, (_, i) => [-1000.9, paveEast(-1304 + i * 6), -1304 + i * 6])], [-1095, 60, -1323.5]),
+});
 export const UNDER = UNDERSTORY.map(understory);
 
 // ---------------------------------------------------------------- solids
 const solidOf = b => ({ x0: b.x - b.w / 2, x1: b.x + b.w / 2, y0: b.y0, y1: b.y1, z0: b.z - b.d / 2, z1: b.z + b.d / 2 });
-export const fabricBoxes = [...UNDER.flatMap(u => [...u.hull, ...u.shacks]).map(solidOf), ...blocks.map(solidOf), ...pieces.filter(p => p.solid).map(p => solidOf({ ...p, y0: p.y - p.h / 2, y1: p.y + p.h / 2 }))];
+export const fabricBoxes = [...UNDER.flatMap(u => [...u.hull, ...u.shacks]).map(solidOf), ...blocks.map(solidOf), ...walls, ...pieces.filter(p => p.solid).map(p => solidOf({ ...p, y0: p.y - p.h / 2, y1: p.y + p.h / 2 }))];
 const SIZE = 40, grid = new Map();
 for (const b of fabricBoxes) for (let i = Math.floor(b.x0 / SIZE); i <= Math.floor(b.x1 / SIZE); i++) for (let j = Math.floor(b.z0 / SIZE); j <= Math.floor(b.z1 / SIZE); j++) { const k = i * 4096 + j; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(b); }
 export function fabricNear(x, z, r, out) {
