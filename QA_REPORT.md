@@ -1,3 +1,8 @@
+## Shattered Coast public sorting hall service
+
+- Negative control: existing actual walkable registered hall lacked a native service handle. Candidate `node tests/elyndra.mjs` passed the original entrance and exit with actual collision, contextual registered choice, exact shared scrap purchase/sale and outdoor stock, Format-2 write/read with unchanged charter, stale/remote/dead/disposed callbacks refused. Exact handle count moves 59→60; original lifecycle still zero handles on unload. Full existing Elyndra charter, commerce, asset, coastal routes and bounded traffic regressions passed.
+- One functional already-authored interior added. No geometry, inventory authority, rewards or rights changed. Zenith remains covered by existing shared commerce API; regional salvage custody is native only. Connected GitHub metadata/file reads and isolated source/native fixture; provider cost not reported, no generated assets or paid services. Ordinary rendered input and physical-device acceptance outstanding.
+
 ## Gameplay depth: remembered consequences (PR #425) — 2026-12-29
 
 Scope: persistent deeds and world remarks, build-dependent encounter approaches, friend assistance, market crises, warrant follow-ups, friend calls and the safehouse home table. Not merged or deployed.

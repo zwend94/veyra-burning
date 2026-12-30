@@ -1,5 +1,9 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Elyndra public sorting hall service
+
+The physically accessible Shattered Coast sorting hall now exposes the actual existing Shattered Coast Stores ledger, stock and sale terms, with explicit detached-salvage custody boundaries. Native entrance, interaction, exact buy/sell, Continue and stale/dead/remote/disposed guard tests pass, all previous charter state and geometry retained. See [Elyndra](docs/ELYNDRA.md#shattered-coast-public-sorting-hall-service) and [QA](QA_REPORT.md#shattered-coast-public-sorting-hall-service). One existing location gains real gameplay; ordinary browser and device verification outstanding.
+
 ## Gameplay depth: remembered consequences — 2026-12-29
 
 Branch `design/gameplay-depth`, draft PR #425. Not merged or deployed. Design and status: [docs/design/gameplay-depth](docs/design/gameplay-depth/README.md). Deeds (`js/deeds.js`, `js/deeds-veyra.js`), build approaches (`js/approaches.js`), helpers (`js/assist.js`), market crises (`js/crisis.js`), friends' requests (`js/calls.js`) and home parcels (`js/table.js`). Saves stay format 2; one optional table, `flags.deeds`. A new world adds rows through `registerDeeds`, `registerApproaches`, `registerHelper`, `registerCrisis`, `registerCall` and `registerTableItem`. Zenith coverage: exception — these read normal saves and add no sandbox state. Open: field cases (E8) and passengers (E9) need written content; ground surprises off Veyra (E10) belong on the lifecycle work in #424.
