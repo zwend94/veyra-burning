@@ -81,6 +81,8 @@ console.log('ok    package contract: retries, scope order, declared models, roll
 // Boot code must not reach what a world defers.
 const DEFERRED = {
   chandra: ['chandra-runtime', 'chandra-scene', 'chandra-seven', 'chandra-campaign', 'chandra-fold', 'chandra-narrative', 'chandra-northern-activities'],
+  habes: ['habes-runtime', 'habes-scene', 'habes-story', 'habes-court', 'habes-leisure', 'habes-kit', 'habes-palace', 'habes-regions', 'habes-terrain', 'habes-look', 'habes-waterfall',
+    'corrowmere', 'corrowmere-scene', 'corrowmere-kit', 'corrowmere-ground', 'corrowmere-look'],
 };
 {
   const dir = new URL('../js/', import.meta.url), names = new Set(readdirSync(dir)), seen = new Set(), queue = ['main.js'];
