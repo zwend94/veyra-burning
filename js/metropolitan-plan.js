@@ -4,6 +4,7 @@
 import { rng } from './core.js';
 import { roadHeight } from './road.js';
 import { ALL_COMPACT_PARCELS, compactBoulevardPlan } from './connected-worlds-plan.js';
+import { glassStreetBoxes } from './glass-streets-plan.js';
 
 const CELL = 320, FLOOR = -900;
 const cell = (cx, cz, y) => ({ x: (cx + .5) * CELL, z: (cz + .5) * CELL, y });
@@ -317,7 +318,7 @@ const solidOf = b => ({ x0: b.x - b.w / 2, x1: b.x + b.w / 2, y0: b.y0, y1: b.y1
 // Nobody parks or arrives on a ledge: a district's own deck is the only floor that counts as being there.
 export const fabricBoxes = [...UNDER.flatMap(u => [...u.hull, ...u.shacks]).map(b => ({ ...solidOf(b), noland: true })), ...blocks.map(solidOf), ...walls, ...pieces.filter(p => p.solid).map(p => solidOf({ ...p, y0: p.y - p.h / 2, y1: p.y + p.h / 2 }))];
 const SIZE = 40, grid = new Map();
-for (const b of fabricBoxes) for (let i = Math.floor(b.x0 / SIZE); i <= Math.floor(b.x1 / SIZE); i++) for (let j = Math.floor(b.z0 / SIZE); j <= Math.floor(b.z1 / SIZE); j++) { const k = i * 4096 + j; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(b); }
+for (const b of [...fabricBoxes, ...glassStreetBoxes]) for (let i = Math.floor(b.x0 / SIZE); i <= Math.floor(b.x1 / SIZE); i++) for (let j = Math.floor(b.z0 / SIZE); j <= Math.floor(b.z1 / SIZE); j++) { const k = i * 4096 + j; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(b); }
 export function fabricNear(x, z, r, out) {
   const i0 = Math.floor((x - r) / SIZE), i1 = Math.floor((x + r) / SIZE), j0 = Math.floor((z - r) / SIZE), j1 = Math.floor((z + r) / SIZE);
   for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const list = grid.get(i * 4096 + j); if (list) for (const b of list)
