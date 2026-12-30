@@ -41,7 +41,36 @@ const prim = {
   tor: {}, cyl: {},
 };
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = V3(), _s = V3(), _c = new THREE.Color();
-let jit = rng(7);
+// Tint jitter: the rng(7) stream with its state exposed. Deferred scenery can
+// step over the draws it used to make at boot and replay them when it mounts,
+// so neither it nor anything built after it changes colour.
+const TINT_STEP = 0x6D2B79F5;
+let tint = 7;
+const jit = () => { tint = (tint + TINT_STEP) >>> 0; let t = tint; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+export const tints = Object.freeze({
+  mark: () => tint,
+  skip(draws) { tint = (tint + Math.imul(draws, TINT_STEP)) >>> 0; },
+  replay(mark, build) { const now = tint; tint = mark; try { return build(); } finally { tint = now; } },
+});
+
+// Every primitive is written to its own array and merged once. Building a fleet
+// that way leaves tens of megabytes to collect, so inside scratchKits() they
+// share blocks that are reused by the next build and dropped after the load.
+// Only for a build that merges all its kits before it returns.
+const BLOCK = 1 << 18;
+let blocks = null, block = -1, filled = 0;
+export function scratchKits(build) {
+  if (block >= 0) return build();
+  if (!blocks) { blocks = []; queueMicrotask(() => { blocks = null; }); }
+  block = 0; filled = 0;
+  try { return build(); } finally { block = -1; }
+}
+function vertices(n) {
+  if (block < 0 || n > BLOCK) return new Float32Array(n);
+  if (filled + n > BLOCK) { block++; filled = 0; }
+  const all = blocks[block] ??= new Float32Array(BLOCK);
+  return all.subarray(filled, filled += n);
+}
 
 export class Kit {
   constructor() { this.l = []; this.g = []; }
@@ -50,7 +79,7 @@ export class Kit {
     const source = geo.index && (geo.attributes.position.isInterleavedBufferAttribute || geo.attributes.position.itemSize !== 3) ? geo.toNonIndexed() : geo;
     const a = source.attributes.position.array, index = source.index?.array, n = index ? index.length * 3 : a.length;
     _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(o.rx || 0, o.ry || 0, o.rz || 0)), _s.set(sx, sy, sz));
-    const out = new Float32Array(n), e = _m.elements, neg = sx * sy * sz < 0;
+    const out = vertices(n), e = _m.elements, neg = sx * sy * sz < 0;
     for (let i = 0; i < n; i += 3) {
       const j = index ? index[i / 3] * 3 : i;
       const X = a[j], Y = a[j + 1], Z = a[j + 2];
@@ -154,6 +183,9 @@ export class Kit {
   }
 }
 
+// A plain loop: a callback boxes every number, megabytes of garbage per hull.
+function above(a, limit) { for (let i = 0; i < a.length; i++) if (a[i] > limit) return true; return false; }
+
 // Lossless to the eye and less than half the bytes: normals in 8 bits, colour in 16. A batch with boosted colours (past 1)
 // uses half floats so nothing clips. Only for finished scenery: code that later reads these arrays as floats must use getX.
 // keepNormals: hulls that share float positions and normals between liveries pack their own colour only.
@@ -164,7 +196,7 @@ export function packSurface(geo, keepNormals = false) {
     geo.setAttribute('normal', new THREE.BufferAttribute(a, 3, true));
   }
   if (c?.array instanceof Float32Array) {
-    const from = c.array, a = new Uint16Array(from.length), boosted = from.some(v => v > 1);
+    const from = c.array, a = new Uint16Array(from.length), boosted = above(from, 1);
     for (let i = 0; i < a.length; i++) a[i] = boosted ? THREE.DataUtils.toHalfFloat(from[i]) : Math.round(Math.max(0, from[i]) * 65535);
     geo.setAttribute('color', boosted ? new THREE.Float16BufferAttribute(a, 3) : new THREE.BufferAttribute(a, 3, true));
   }
