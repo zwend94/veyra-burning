@@ -10,6 +10,13 @@ The following exact previous snapshots are retained as historical evidence, not 
 
 # Current verified takeover handoff — 2026-12-29
 
+## Named figures' hair, beards, collars and cuffs, 2026-12-30
+
+Ready to integrate: art only, 32 rebuilt GLBs (eight figures, four tiers) and the tools that build them. No runtime module changed. Evidence: [QA](QA_REPORT.md#named-figures-hair-beards-collars-and-cuffs--2026-12-30). Lessons and what is next: [character pipeline](docs/CHARACTER_PIPELINE.md).
+
+- **If `assets/manifest*.json` conflicts:** take either side, run `node tools/update-asset-manifest.mjs`, and commit the result. Do not merge rows by hand.
+- **Not done:** the crowd kit was not rebuilt with the new hair tools, and nothing was seen on a phone or a real graphics card.
+
 ## Architecture for ten Veyra districts, 2026-12-30
 
 `js/district-facades.js` (towers and halls) and `js/district-works.js` (prison, port, foundry, wreck, pier) give ten districts their own architecture while the camera is near. How it works, how to add a style and mistakes to avoid: [Urban kit](docs/URBAN_KIT.md#near-facades). Evidence: [QA, towers](QA_REPORT.md#near-facades-in-five-veyra-districts--2026-12-30) and [QA, the rest](QA_REPORT.md#near-facades-in-the-other-five-districts--2026-12-30).

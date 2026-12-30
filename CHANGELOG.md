@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased: tidier hair and cuffs on the named figures
+- Lord Malek, the hero, Odessa, Mara Tesk, Commander Varro, Brannik, Sable and Tamsin no longer show bare scalp between locks or stray spikes of hair and beard, and wide sleeves have an inner cuff at the wrist.
+- Every graphics setting has the change. Animation, saves and controls are unchanged.
+
 ## Unreleased: equipment finally looks like what it is
 - Headwear, visors, coats, armor, boots, backpacks, gloves and worn accessories each have their own distinct look now, shared between what you wear, the Gear-tab preview and the item's own icon.
 - Item ids, stats, slots, saves and purchases are unchanged.

@@ -1,4 +1,20 @@
 
+## Named figures' hair, beards, collars and cuffs — 2026-12-30
+
+Software Chromium in a 4-core container. No physical device or graphics card.
+
+| Check | Result |
+|---|---|
+| Browserless jobs, `suite.cjs --tier=1` | 158 of 158 |
+| Browser jobs: eight figures (all tiers, both hands present, no spikes), crowd people, talk, prologue on four screens, asset cache | 20 of 20, no retries |
+| `budget.cjs desktop`, alone | 84 of 84 rows |
+| `budget.cjs phone`, alone | 84 of 84 rows |
+| [Before and after](docs/asset-fidelity/characters/hair-cuffs.jpg), same camera and light, all eight | Looked at: scalp gaps, stray spikes and empty sleeves are gone |
+
+Integration reproduced the crowd palette bug in Blender 4.3.2 and verified that crop and knot meshes retain the HAIR slot at all four tiers. Literal RGB shade samples matched the named-figure builder. The shipped crowd GLBs were unchanged.
+
+Zenith: no exhibit added. The change repairs figures already placed in the game and adds no feature.
+
 ## Equipment art pipeline release — 2026-12-30
 
 #517 (eight equipment families in `js/equip-families.js`, shared item thumbnails in `js/icons.js`) and #519 (equipment-asset research, documentation only) merged to main as `739385224274205f7807c95ba9470760a78900ee` and `cb8b1dc5b0920b514f7b42110632621a52e922ab`. No Blender binary or `bpy` module was available in the implementing session (`which blender` and `python3 -c "import bpy"` both failed), so `tools/blender/craft.py` was not used; the engine's own procedural `Kit` built the families instead — see the lesson in [docs/CHARACTER_EQUIPMENT.md](docs/CHARACTER_EQUIPMENT.md).
@@ -115,7 +131,6 @@ Software Chromium in a cloud container. No physical device.
 - Looked at: converted against authored still poses on Odessa's rig. Motion was judged from the channel ranges, not watched.
 - After merging main with #502, which changes `js/crowd.js`: the in-game animation check passed again at both sizes.
 - Not rerun: frame budgets, crowd figures and the model check. No runtime module changed; the clip data went from 86 to 83 KB.
-
 
 ## Master integration candidate — #502
 

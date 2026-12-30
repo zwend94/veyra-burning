@@ -16,6 +16,9 @@ const VIEWS = {
   swing: [1.9, .62, .5, .5, 40, { s: { blade: 1 }, t: 1, swing: [0, .42] }], heavy: [1.9, .62, .5, .7, 40, { s: { blade: 1 }, t: 1, swing: ['heavy', .5] }],
   stagger: [1.75, .62, .5, .6, 38, { s: { blade: 1, stagger: 1 }, t: .6 }], talk: [1.3, .72, .66, -.3, 36, { s: { talk: 1 }, t: 1.6 }],
   dead: [2, .8, .1, .9, 40, { s: { dead: 1 }, t: 2 }],
+  // close enough to judge hair, beard and cuffs
+  crown: [.55, 1.09, .95, .5, 24, {}], nape: [.55, .95, .92, 2.6, 26, {}], beard: [.40, .855, .885, .45, 22, {}], jaw: [.40, .87, .885, 1.3, 22, {}], beardtalk: [.40, .855, .885, .45, 22, { pose: 'open' }],
+  cuffL: [.42, .70, 'handL', .9, 26, { s: { talk: 1 }, t: 1.6 }], cuffR: [.42, .70, 'handR', -.9, 26, { s: { talk: 1 }, t: 1.6 }], cuffblade: [.48, .85, 'handR', -.5, 28, { s: { blade: 1, block: 1 }, t: 1.2 }],
 };
 (async () => {
   fs.mkdirSync(out, { recursive: true });
@@ -39,7 +42,10 @@ const VIEWS = {
         rig.userData.figure?.pose?.(o.pose || null);
         for (let i = 0; i < Math.round((o.t || .6) * 60); i++) { VB.G.time += 1 / 60; People.animatePerson(rig, s, 1 / 60); }
         Math.random = rnd; VB.step(0); VB.P.rig.visible = false; C.crowd.visible = false;
-        const at = rig.position; cam.fov = fov; cam.position.set(at.x + Math.sin(ang) * dist * h, at.y + cy * h, at.z + Math.cos(ang) * dist * h);
+        const at = rig.position; if (typeof ty === 'string') { // a joint: look at the wrist from the given side
+          rig.updateWorldMatrix(true, true); const j = rig.userData.j, o2 = j[ty] || j['fore' + ty.slice(-1)], w = new V(0, j[ty] ? 0 : -.2, 0).applyMatrix4(o2.matrixWorld); cam.fov = fov; cam.near = .05; cam.position.set(w.x + Math.sin(ang) * dist * h, w.y + .22 * h * (cy - .5), w.z + Math.cos(ang) * dist * h); cam.lookAt(w); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); return;
+        }
+        cam.fov = fov; cam.position.set(at.x + Math.sin(ang) * dist * h, at.y + cy * h, at.z + Math.cos(ang) * dist * h);
         cam.lookAt(new V(at.x, at.y + ty * h, at.z)); cam.near = .05; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); rig.updateWorldMatrix(true, true);
       }, [VIEWS[name], info.height]);
       await p.evaluate(() => VB.draw()); await p.screenshot({ path: path.join(out, `${name}.png`) });
