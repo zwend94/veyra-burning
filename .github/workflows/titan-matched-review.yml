@@ -1,0 +1,78 @@
+name: Titan exact matched local-art review only
+on:
+  push:
+    branches: [diagnostic/titan-matched-art-20261230]
+permissions:
+  contents: read
+concurrency:
+  group: titan-matched-review-only
+  cancel-in-progress: false
+jobs:
+  matched:
+    name: Matched registered Titan software render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 80c2307416a612d7763db23e1da25c1cef6446cf
+          path: runtime
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify both immutable source trees and copy comparison harness only
+        run: |
+          cd runtime
+          test "$(git rev-parse HEAD)" = "80c2307416a612d7763db23e1da25c1cef6446cf"
+          test "$(git rev-parse HEAD^{tree})" = "09251f80f5808fce28bd5280cec6abcb5e6654ac"
+          test "$(git rev-parse 0b186acd19dddaa497da6d1cc8cf196c2e2cbc58^{tree})" = "c67c0bc2056ecf35db6dddcd21cd05f116a7af81"
+          git log -1 --format='commit %H, tree %T'
+          cp ../diagnostic/tools/titan-matched-review.cjs tests/titan-matched-review.cjs
+          cp ../diagnostic/tools/titan-matched-review.html tests/titan-matched-review.html
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install existing pinned browser dependency
+        working-directory: runtime
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Single matched model at desktop and phone profiles; preserve actual verdicts
+        working-directory: runtime
+        run: |
+          set -o pipefail
+          mkdir -p ../ci-results tests/shots
+          git log -1 --format='commit %H, tree %T' > ../ci-results/source.txt
+          rc=0
+          for profile in desktop phone; do
+            result=0
+            timeout 180 node tests/titan-matched-review.cjs "$profile" 2>&1 | tee "../ci-results/$profile.log" || result=$?
+            printf '%s exit=%s\n' "$profile" "$result" | tee -a ../ci-results/verdicts.txt
+            test "$result" -eq 0 || rc=1
+          done
+          cp tests/shots/titan-fidelity-*.png ../ci-results/ 2>/dev/null || true
+          git diff --exit-code -- . || rc=1
+          exit "$rc"
+      - name: Preserve actual raw matched screenshots and measurements
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: titan-matched-${{ github.run_attempt }}
+          path: ci-results/
+          if-no-files-found: warn
+          retention-days: 7
