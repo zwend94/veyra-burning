@@ -1,0 +1,56 @@
+name: Review only late character owner check recovery
+on:
+  pull_request:
+    branches: [review/455-late-tests-base]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  character-owner-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify exact test-only reconciliation
+        run: |
+          git checkout --detach f3b0e1c9281e868f99e3d34e661fa834ad71c5e1
+          test "$(git rev-parse HEAD^{tree})" = 9767c5fba2de5e544cacd2c9b40e93e1e7ac6089
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser test dependency
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Late exact owner Odessa and Malek tests
+        run: |
+          mkdir -p tests/shots
+          odessa=0
+          malek=0
+          node tests/character-models.cjs odessa > tests/shots/owner-odessa.log 2>&1 || odessa=$?
+          node tests/character-models.cjs lord-malek > tests/shots/owner-malek.log 2>&1 || malek=$?
+          cat tests/shots/owner-odessa.log tests/shots/owner-malek.log
+          echo "odessa=$odessa malek=$malek"
+          test "$odessa" = 0 && test "$malek" = 0
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: character-late-owner-checks-review-only
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
