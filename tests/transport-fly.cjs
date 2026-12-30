@@ -18,7 +18,7 @@ require('./lib.cjs').run(async p => {
   await p.settleScene?.(); await p.shot('transport-ore-lighter-flight');
   // land with the ordinary land command, then get out
   await p.evaluate(() => { VB.G.veh.vel.set(0, 0, 0); VB.G.veh.thr = 0; });
-  await p.evaluate(() => B.tap('KeyE')); await p.sim(1);   await p.sim(5); 
+  await p.evaluate(() => B.tap('KeyE')); await p.sim(1);   await p.sim(5);
   await p.evaluate(() => B.tap('KeyE')); await p.sim(.6);
   const out = await p.evaluate(() => ({ mode: VB.G.mode, still: VB.G.vehicles.some(v => v.D?.name === 'Ore lighter') }));
   p.ok(out.mode === 'foot' && out.still, 'landed, got out (' + out.mode + ')');

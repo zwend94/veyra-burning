@@ -49,7 +49,7 @@ reproduce the bytes.
 
 Same recipe, different rows. kenney.nl refuses automated requests (HTTP 403), so files come from
 the `shorepine/kenney` GitHub mirror at the commit pinned in `sources.mjs` (`KENNEY_COMMIT`);
-`kenney-lock.json` holds every file's SHA-256, size and URL. Kenney is CC0.
+`kenney-lock.json` holds every file's SHA-256, size and URL. Kenney is CC0. Creator-published [Car Kit](https://kenney-assets.itch.io/car-kit) and [Space Kit](https://kenney-assets.itch.io/space-kit) pages independently confirm Creative Commons Zero 1.0 and commercial use (checked 2026-12-30). The direct kenney.nl pages remain robots-blocked; hashes and pinned download paths are unchanged.
 
 1. Add a row to `KENNEY` (kit `car` or `space`, file name without `.glb`, title, use). Find file
    names by guessing from the kit page or trying `3d/<kit>/<name>.glb`; the mirror has no listing.
