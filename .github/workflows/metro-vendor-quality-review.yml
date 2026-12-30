@@ -1,0 +1,82 @@
+name: Review only - native Metro vendor fixed software views
+on:
+  push:
+    branches: [review/metro-vendor-quality-evidence-20261230]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  matched:
+    name: Matched ${{ matrix.device }} native vendor
+    if: github.event_name == 'push' || github.event.pull_request.head.ref == 'review/metro-vendor-quality-evidence-20261230'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '236a0264f5282d1cf8f6e903cb139a6b1ee32138'
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'bb06a466cac2dd6a6ca956cdd3bf010346fa3937'
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned browser
+        id: cache
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install existing pinned browser test dependency
+        working-directory: candidate
+        env:
+          CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Exact source pins and matched ordinary inputs
+        env:
+          DEVICE: ${{ matrix.device }}
+        run: |
+          set -eu
+          mkdir -p evidence
+          git -C candidate log -1 --format='candidate %H tree %T' | tee evidence/pins.txt
+          git -C baseline log -1 --format='baseline %H tree %T' | tee -a evidence/pins.txt
+          ln -s ../candidate/node_modules baseline/node_modules
+          cp candidate/tests/metro-vendor-visual.cjs baseline/tests/metro-vendor-visual.cjs
+          set +e
+          (cd baseline; timeout 500 node tests/metro-vendor-visual.cjs "$DEVICE" --baseline) > "evidence/baseline-$DEVICE.log" 2>&1
+          baseline_rc=$?
+          (cd candidate; timeout 500 node tests/metro-vendor-visual.cjs "$DEVICE") > "evidence/candidate-$DEVICE.log" 2>&1
+          candidate_rc=$?
+          set -e
+          cat evidence/*.log
+          echo "baseline=$baseline_rc candidate=$candidate_rc" | tee evidence/outcomes.txt
+          cp baseline/tests/shots/baseline-*-market-vendor-high.png evidence/ 2>/dev/null || true
+          cp candidate/tests/shots/*-market-vendor-high.png evidence/ 2>/dev/null || true
+          test "$baseline_rc" -eq 0 && test "$candidate_rc" -eq 0
+      - name: Preserve all matched evidence, even failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-market-vendor-${{ matrix.device }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Measurement boundary
+        if: always()
+        run: echo 'Hosted SwiftShader evidence, not physical-device FPS or hardware GPU acceptance.' >> "$GITHUB_STEP_SUMMARY"
