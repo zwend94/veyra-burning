@@ -81,6 +81,7 @@ console.log('ok    package contract: retries, scope order, declared models, roll
 // Boot code must not reach what a world defers.
 const DEFERRED = {
   chandra: ['chandra-runtime', 'chandra-scene', 'chandra-seven', 'chandra-campaign', 'chandra-fold', 'chandra-narrative', 'chandra-northern-activities'],
+  elyndra: ['elyndra-runtime', 'elyndra-scene', 'elyndra-archipelago-scene', 'elyndra-reef-village-scene', 'elyndra-look', 'elyndra-architecture', 'elyndra-studies', 'elyndra-compact', 'elyndra-shift', 'elyndra-cinder-practice', 'elyndra-archipelago-activity', 'elyndra-air-traffic'],
 };
 {
   const dir = new URL('../js/', import.meta.url), names = new Set(readdirSync(dir)), seen = new Set(), queue = ['main.js'];
