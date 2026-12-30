@@ -1,4 +1,5 @@
-import {buildReefVillage,VILLAGE_PROPS} from './elyndra-reef-village-scene.js';
+import {buildReefVillage} from './elyndra-reef-village-scene.js';
+export {ARCHIPELAGO_PROPS} from './elyndra-scene-data.js';
 import {VILLAGE_ROUTE,villageFootprint} from './elyndra-reef-village-data.js';
 // Bounded landscape dressing: terrain is the actual authored archipelago,
 // these native trails, shelters, woodlands and water-side platforms provide
@@ -9,12 +10,6 @@ import {GEOGRAPHIC_TRAILS,GEOGRAPHIC_SITES,geographicTrail,LAGOON_PLATFORM,ARCH_
 const C={ivory:0xddd9bd,seaglass:0x4e9292,green:0x46795c,teal:0x68c2bb,wood:0x77614b,basalt:0x433944,ash:0x65545a,amber:0xf2994d,dark:0x242733,stone:0xa69c83};
 const flat={flat:true};
 const roofPos=q=>[q.x+5,q.z+4];
-export const ARCHIPELAGO_PROPS=Object.freeze(GEOGRAPHIC_SITES.flatMap(q=>{
- const [x,z]=roofPos(q),sy=q.y;
- const terminal=q.kind==='reef'?'zenith-hub-observatory-console':q.kind==='forest'?'witness-terminal':q.kind==='salvage'?'glass-expanse-salvage':'pump-skid';
- return [{id:'elyndra-field-canopy',at:[x,z],y:sy,solid:false,range:42},
- {id:terminal,at:[x,z-.6],y:sy+(q.kind==='forest'?1.02:0),solid:false,range:32}];
-}).concat([{id:'elyndra-monitoring-skiff',at:[338,116],y:.44,solid:false,range:115}],VILLAGE_PROPS));
 function trailGeometry(renderedHeight){
  const g=new THREE.BufferGeometry(),a=[],uv=[],colors=[],c=new THREE.Color();
  const push=(p,u,v,col)=>{a.push(...p);uv.push(u,v);c.set(col);colors.push(c.r,c.g,c.b);};
