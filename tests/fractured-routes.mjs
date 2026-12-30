@@ -61,5 +61,30 @@ for(const [i,hearing] of ['local','joint'].entries()){
   assert.deepEqual(G.flags.courtStudy,study(hearing),'the existing story is untouched');
   assert.equal(G.story,1);assert.equal(G.credits,180);assert.equal(writes-prior,5);
 }
+// Neret's existing receipt recalls every chosen guarantee after a Format 2
+// round trip, but never grants a second reward or displays unfiled outcomes.
+{
+ const {ui}=await imp('ui.js');const originalChoose=ui.choose;let shown;
+ ui.choose=q=>{shown=q;};
+ const review=()=>{const o=F.keeperOptions(false).find(o=>o.t==='Passage between worlds');assert.ok(o);o.f();return [shown.text].flat().join(' ');};
+ try{
+  for(const hearing of ['local','joint'])for(let mask=0;mask<16;mask++){
+   reset();G.flags.courtStudy=study(hearing);
+   reload();const before=review();assert.match(before,/Visit a surface shop/);assert.ok(!before.includes('four crossings are guaranteed'));
+   for(const [i,id] of F.worlds.entries()){G.zone=id;assert.ok(F.counterAction(desk(id),F.ports[id].terms[(mask>>i)&1][0]));}
+   G.zone='city';reload();const pending=review();assert.equal(shown.opts[0].t,'File the four guarantees');assert.ok(!pending.includes('four crossings are guaranteed'));
+   assert.ok(F.filePassage());reload();
+   const flags=JSON.stringify(G.flags),saved=writes,credits=G.credits;
+   const receipt=review();assert.match(receipt,/four crossings are guaranteed/i);
+   for(const [i,id] of F.worlds.entries()){
+    const chosen=F.ports[id].terms[(mask>>i)&1],other=F.ports[id].terms[1-((mask>>i)&1)];
+    assert.ok(receipt.includes(F.ports[id].name)&&receipt.includes(chosen[1])&&receipt.includes(chosen[2]),id+' earned receipt');
+    assert.ok(!receipt.includes(other[1])&&!receipt.includes(other[2]),id+' unchosen term hidden');
+   }
+   assert.deepEqual(shown.opts.map(o=>o.t),['Leave']);assert.equal(G.credits,credits);assert.equal(writes,saved);assert.equal(JSON.stringify(G.flags),flags);
+  }
+ }finally{ui.choose=originalChoose;}
+ console.log('Neret completed passage receipt: all 32 earned combinations after Format 2; pending guidance, rewards and state unchanged');
+}
 console.log('Passage gating, four ports, filing reward and both Listener schools passed');
 process.exit(0);
