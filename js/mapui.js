@@ -9,6 +9,7 @@ import { UI_THEME as T, uiAlpha as alpha } from './ui-theme.js';
 import { clamp } from './core.js';
 import * as M from './mapdata.js';
 import { matchesDestination, normalizeSearch } from './destination-search.js';
+import { MISSION_FILTERS, filterAdmits, missionClass } from './mission-presentation.js';
 
 const KMAX = { city: 6, kharuun: 5, space: .9 }, NEAR = { city: 300, kharuun: 650, space: 7000 };
 const COL = { bg: { city: T.background, space: T.background, kharuun: T.surface }, deck: alpha(T.muted, .26), deckHi: alpha(T.text, .36), edge: alpha(T.text, .55),
@@ -19,7 +20,7 @@ const MODES = { foot: 'On foot', fly: 'Flying', drive: 'Driving', auto: 'Autopil
 export function mapScreen(o, kit) {
   const { $, button, sub, remove, fmtDist, BLIP, stack } = kit;
   if (stack.some(s => s.kind === 'map')) return;
-  const { zone, places = [], player, markers = [], travelLabel, filter = {}, onFilter, onWaypoint, onWaypointAt, onTravel, onClose, here = {}, geo = {}, route, viewing, planets = [], onViewPlanet } = o;
+  const { zone, places = [], player, markers = [], travelLabel, filter = {}, onFilter, onWaypoint, onWaypointAt, onTravel, onClose, here = {}, geo = {}, route, viewing, planets = [], onViewPlanet, missionPins = [], focusPin } = o;
   const s = sub('map', { label: 'Map' }), kind = M.mapKind(zone), space = kind === 'space', city = kind === 'city';
   const LAY = M.mapLayers(zone), multi = LAY.length > 1;
   const me = player ? { x: player.x, y: player.y ?? 0, z: player.z, layer: player.layer || M.layerOf(zone, player.y ?? 0) } : null;
@@ -41,6 +42,20 @@ export function mapScreen(o, kit) {
   let showPlanets = !!viewing;
   const ptab = button(fbox, 'Planets', 'btn seg', () => { showPlanets = !showPlanets; apply(); });
   ptab.title = 'Browse the planets without travelling';
+  // Missions tab: every currently offered mission, active destination and turn-in on this chart, filtered by class.
+  // Shapes: triangle = a mission to acquire, diamond = an active objective, square = a turn-in. Colour = class.
+  let showMissions = false, missionFilter = 'all';
+  const mtab = button(fbox, 'Missions', 'btn seg', () => { showMissions = !showMissions; apply(); });
+  mtab.title = 'Mission-givers, active objectives and turn-ins'; mtab.dataset.tab = 'missions';
+  const mrow = $('div', 'mission-filters', head); mrow.hidden = true;
+  mrow.setAttribute('role', 'group'); mrow.setAttribute('aria-label', 'Mission filters');
+  const mbtn = {};
+  for (const f of MISSION_FILTERS) mbtn[f.id] = button(mrow, f.label, 'btn seg', () => { missionFilter = f.id; apply(); });
+  const ROLE = { offer: 'Mission available', active: 'Active objective', turnin: 'Turn-in' };
+  const pinShown = m => showMissions && !viewing && filterAdmits(missionFilter, m.cls);
+  const pinCard = m => ({ ...m, name: m.title, what: `${ROLE[m.role]} \u00b7 ${missionClass(m.cls).label}`,
+    blurb: [m.giverName && `${m.role === 'offer' ? 'Offered by' : m.role === 'turnin' ? 'Report to' : 'Contact'}: ${m.giverName}`, m.text, m.status && `Status: ${m.status}`, m.place && `Location: ${m.place}`, m.role === 'active' && 'Tracked on the HUD while mission tracking is shown.'].filter(Boolean).join('. ') });
+  const pinRows = [];
   const groups = ['All', ...new Set(places.filter(p => p.kind === 'shop').map(p => p.group))], tbtn = {};
   let type = 'All';
   const tbox = $('div', 'filters types', head);
@@ -122,6 +137,13 @@ export function mapScreen(o, kit) {
     objectiveToggle.setAttribute('aria-expanded', String(available && objectivesOpen));
     objectiveList.hidden = !available || !objectivesOpen;
   }
+  const pinList = $('div', 'acts mission-pins', panel); pinList.setAttribute('role', 'group'); pinList.setAttribute('aria-label', 'Chart missions'); pinList.hidden = true;
+  for (const m of viewing ? [] : missionPins) {
+    if (!Number.isFinite(m.x) || !Number.isFinite(m.z)) continue;
+    const q = pinCard(m), b = button(pinList, `${ROLE[m.role]}: ${m.title}${m.giverName ? ' \u00b7 ' + m.giverName : ''}`, 'btn small', () => pick(q));
+    b.style.borderLeft = `4px solid ${missionClass(m.cls).color}`; b.dataset.mission = m.cls; b.dataset.role = m.role;
+    pinRows.push({ m, q, b });
+  }
   const card = $('div', 'pick', panel); card.hidden = true;
   const list = $('ul', 'places', panel);
   let sheet = 'peek';
@@ -182,6 +204,8 @@ export function mapScreen(o, kit) {
     if ([...objectiveRows].some(([m, { q }]) => q === sel && !shownMarker(m))) pick(null);
     showObjectiveList();
     for (const [k] of FILTERS) fbtn[k].setAttribute('aria-pressed', fl[k]);
+    mtab.setAttribute('aria-pressed', showMissions); mrow.hidden = !showMissions || !!viewing; for (const f of MISSION_FILTERS) mbtn[f.id].setAttribute('aria-pressed', f.id === missionFilter);
+    { let n = 0; for (const { m, q, b } of pinRows) { b.hidden = !pinShown(m); if (!b.hidden) n++; if (b.hidden && sel === q) pick(null); } pinList.hidden = !showMissions || !n; mrow.dataset.count = n; }
     for (const id in lbtn) lbtn[id].setAttribute('aria-pressed', id === layer);
     ptab.setAttribute('aria-pressed', showPlanets); prow.hidden = !showPlanets || !planets.length;
     for (const p of planets) pbtn.get(p.id)?.setAttribute('aria-pressed', viewing ? viewing.id === p.id : !!p.here);
@@ -279,7 +303,7 @@ export function mapScreen(o, kit) {
   let again = 0;
   function draw() {
     const vis = places.filter(shownPlace), vm = markers.filter(shownMarker), shops = vis.filter(p => p.kind === 'shop').length;
-    cv.dataset.marks = `${vis.length - shops} places, ${vm.length} objectives${shops ? `, ${shops} shops` : ''}`;
+    cv.dataset.marks = `${vis.length - shops} places, ${vm.length} objectives${shops ? `, ${shops} shops` : ''}`; cv.dataset.missions = String(pinRows.filter(r => pinShown(r.m)).length);
     cv.dataset.layer = layer; cv.dataset.zoom = view.k.toFixed(3);
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
     const dpr = Math.min(devicePixelRatio || 1, 2); if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
@@ -328,6 +352,16 @@ export function mapScreen(o, kit) {
       if (!same || rel(p) !== 'same') arrow(x, px + nr + 3, py - nr - 1, rel(p));
       x.globalAlpha = 1; pts.push([px, py, p, nr]);
       lab(px, py, p.name, on ? 90 : same ? 60 : 32, nr + 5, on ? COL.selection : same ? COL.text : alpha(T.text, .6));
+    }
+    // missions tab: acquire (triangle), active (diamond), turn-in (square), in the class colour
+    for (const { m, q } of pinRows) {
+      if (!pinShown(m)) continue;
+      const px = X(m.x), py = Y(m.z), col = missionClass(m.cls).color, same = onLayer(m), on = q === sel || q === hover; x.globalAlpha = same ? 1 : .55;
+      x.fillStyle = col; x.strokeStyle = on ? COL.text : COL.background; x.lineWidth = on ? 3 : 2; x.beginPath();
+      if (m.role === 'offer') { x.moveTo(px, py - 10); x.lineTo(px + 9, py + 7); x.lineTo(px - 9, py + 7); }
+      else if (m.role === 'turnin') x.rect(px - 7, py - 7, 14, 14);
+      else { x.moveTo(px, py - 9); x.lineTo(px + 8, py); x.lineTo(px, py + 9); x.lineTo(px - 8, py); }
+      x.closePath(); x.fill(); x.stroke(); x.globalAlpha = 1; pts.push([px, py, q, 16]); lab(px, py, m.title, 70, 14, col);
     }
     // objectives
     for (const m of vm) {
@@ -401,7 +435,11 @@ export function mapScreen(o, kit) {
 
   addEventListener('resize', onResize); function onResize() { layout(); }
   s.dispose = () => removeEventListener('resize', onResize);
-  apply(); layout(false); frame(); draw(); document.fonts?.ready.then(() => s.el.isConnected && draw());
+  // Opened from the journal: show the Missions tab on the chosen pin
+  if (focusPin) { const r = pinRows.find(r => r.m.id === focusPin); if (r) { showMissions = true; missionFilter = 'all'; } }
+  apply();
+  if (focusPin) { const r = pinRows.find(r => r.m.id === focusPin); if (r) pick(r.q, true); }
+  layout(false); frame(); draw(); document.fonts?.ready.then(() => s.el.isConnected && draw());
   cv.focus?.({ preventScroll: true });
 }
 

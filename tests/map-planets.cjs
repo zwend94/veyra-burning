@@ -26,7 +26,7 @@ require('./lib.cjs').run(async p => {
   const before = await state();
   await p.keyboard.press('KeyM'); await p.waitForTimeout(250); await p.sim(.1); await p.waitForTimeout(200);
   const a = await map();
-  p.ok(a.tabAfterShops.endsWith('Shops|Planets'), `Planets tab sits right of Shops ("${a.tabAfterShops}")`);
+  p.ok(a.tabAfterShops.includes('Shops|Planets'), `Planets tab sits right of Shops ("${a.tabAfterShops}")`);
   p.ok(a.planetRowHidden === true, 'the planet row starts hidden');
 
   await tapOrClick(p, '.map .filters button:text-is("Planets")'); await p.waitForTimeout(200);

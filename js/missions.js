@@ -44,6 +44,7 @@ import { createTierJobs } from './tierjobs.js';
 import { createCompanions } from './companions.js';
 import { createOrbitBattles } from './orbit-battles.js';
 import { createConvergence } from './convergence.js';
+import { classifyJob, classifyStory } from './mission-presentation.js';
 const { addXp, XP } = R;
 
 const HERO = 'Carnivorous';
@@ -1139,14 +1140,39 @@ export const missions = {
   markers() {
     const out = [];
     const quiet = untouched(); // its marker steps back: shown between chapters, below the campaign's own
-    for (const [q, kind] of [[quiet ? null : story, 'story'], [job, 'job'], [calling, 'hush']]) { if (kind==='hush' && story && cur(story).tag==='act1-blade-gate') continue; const m = q && cur(q).marker?.(); if (m) out.push({ ...m, kind }); }
-    const next = cv.waiting(); if (next) out.push({ ...next.marker(), kind: 'story' });
-    if (quiet && !job) { const m = cur(story).marker?.(); if (m) out.push({ ...m, kind: 'job' }); }
-    if (event) out.push({ zone: event.zone, pos: event.pos, label: event.label, kind: 'job' });
-    const sighted = sky.marker(); if (sighted) out.push(sighted);
+    for (const [q, kind] of [[quiet ? null : story, 'story'], [job, 'job'], [calling, 'hush']]) { if (kind==='hush' && story && cur(story).tag==='act1-blade-gate') continue; const m = q && cur(q).marker?.(); if (m) out.push({ ...m, kind, cls: kind === 'story' ? 'main' : kind === 'job' ? classifyJob(q.kind) : 'side' }); }
+    const next = cv.waiting(); if (next) out.push({ ...next.marker(), kind: 'story', cls: 'convergence' });
+    if (quiet && !job) { const m = cur(story).marker?.(); if (m) out.push({ ...m, kind: 'job', cls: 'main' }); }
+    if (event) out.push({ zone: event.zone, pos: event.pos, label: event.label, kind: 'job', cls: 'side' });
+    const sighted = sky.marker(); if (sighted) out.push({ cls: 'side', ...sighted });
     return out;
   },
   objective() { return story && !untouched() ? { title: act1Label(G.story,story.title,G.flags), text: G.story === 0 && story.i === 3 && G.mode === 'foot' && (!revisedAct1(G.flags) || !G.flags.act1.awakeningStep) ? 'Find Marsh at Canopy Gardens, lower beds' : cur(story).text, sub: cur(story).sub?.() || undefined, hint: G.mode === 'foot' ? null : hint(cur(story).hint) } : cv.waiting(); },
+  // Presentation class of what each HUD slot shows (js/mission-presentation.js); never read by progression
+  objectiveClass() { return story && !untouched() ? 'main' : classifyStory({ convergenceWaiting: !!cv.waiting() }); },
+  jobClass() { return job ? classifyJob(job.kind) : 'side'; },
+  jobKind: () => job?.kind || null,
+  // The authoritative read model behind the pause-menu journal and the map's Missions tab. Writes nothing.
+  // Each entry: { id, cls, title, text?, sub?, zone?, pos?, place?, giver?, giverName?, step?, steps?, turnIn? }
+  journal() {
+    const active = [], available = [], completed = [];
+    const at = (q, id, cls, o) => {
+      const m = q && cur(q).marker?.();
+      active.push({ id, cls, title: o.title, text: o.text, sub: o.sub, zone: m?.zone, pos: m?.pos, place: m?.label, step: q.i + 1, steps: q.list.length, turnIn: q.i >= q.list.length - 1 && !!m });
+    };
+    const offerAt = (id, cls, title, giver, extra = {}) => { const m = npcMark(giver); available.push({ id, cls, title, giver, giverName: NPC[giver]?.[0] || giver, zone: m.zone, pos: m.pos, place: NPC[giver]?.[1], ...extra }); };
+    if (G.prologueActive) return { active, available, completed };
+    if (story && !untouched()) at(story, 'story', 'main', missions.objective());
+    else if (story) { const m = cur(story).marker?.(); available.push({ id: 'story', cls: 'main', title: story.title, giver: null, giverName: m?.label || 'The campaign', zone: m?.zone, pos: m?.pos, place: cur(story).text }); }
+    if (job) at(job, 'job:' + job.kind, classifyJob(job.kind), missions.jobObjective());
+    const call = missions.callingObjective(); if (call) at(calling, 'hush', 'side', call);
+    for (const o of cv.offers()) offerAt('offer:' + o.kind, 'convergence', o.title, 'odessa', { sub: o.act, text: o.hint, busy: !!job });
+    for (const o of quests.offers()) if (job?.kind !== o.kind) offerAt('offer:' + o.kind, 'side', o.title, o.who, { busy: !!job });
+    for (let i = 0; i < G.story && i < STORY.length; i++) completed.push({ id: 'done:story:' + i, cls: 'main', title: STORY[i].title });
+    for (const o of cv.finished()) completed.push({ id: 'done:' + o.kind, cls: 'convergence', title: o.title, sub: o.act });
+    for (const o of quests.finished()) completed.push({ id: 'done:' + o.kind, cls: 'side', title: o.title });
+    return { active, available, completed };
+  },
   jobObjective() { return job ? { title: job.title, text: cur(job).text, sub: cur(job).sub?.() || undefined } : null; },
   // A job that crosses worlds, seen from a zone whose own campaign has the HUD; same shape as that campaign
   away: () => (job?.roams ? { objective: missions.jobObjective, marker: () => { const m = cur(job).marker?.(); return m?.zone === G.zone ? m : null; } } : null),

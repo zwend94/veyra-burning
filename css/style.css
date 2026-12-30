@@ -700,7 +700,7 @@ body.touch[data-mode="fly"] .flight-markers .mk:is(.k-story, .k-job) small { fon
     --flight-left-reserve: calc(var(--flight-move-x) + var(--flight-key) + 8px);
     --flight-right-reserve: calc(var(--flight-edge-r) + var(--flight-fire) + var(--flight-step) + 8px);
   }
-  body.touch[data-mode="fly"] :is(.tb[data-act="map"], .tb[data-act="menu"], .touch-more) { top: calc(8px + var(--safe-t)); }
+  body.touch[data-mode="fly"] :is(.tb[data-act="map"], .tb[data-act="menu"], .touch-more, .touch-missions) { top: calc(8px + var(--safe-t)); }
   body.touch[data-mode="fly"] #tl-thr {
     left: calc(var(--flight-edge-l) + var(--flight-stick) + 8px);
     bottom: calc(var(--flight-floor) + 12px); --h: 150px;
@@ -788,6 +788,7 @@ body.touch[data-mode="foot"][data-secondary="open"] .msgs .toasts {
   body.touch[data-mode="fly"] .tb[data-act="menu"] { right: calc(var(--flight-edge-r) + 70px); }
   body.touch[data-mode="fly"] .tb[data-act="map"] { right: calc(var(--flight-edge-r) + 117px); }
   body.touch[data-mode="fly"] .touch-more { right: calc(var(--flight-edge-r) + 164px); }
+  body.touch[data-mode="fly"] .touch-missions { right: calc(var(--flight-edge-r) + 211px); }
 }
 
 @media (orientation: portrait) {
@@ -953,3 +954,7 @@ body.touch[data-mode="fly"] .touch-missions { top: calc(96px + var(--safe-t)); r
 @media (orientation: landscape) and (max-height: 560px) {
   body.touch[data-mode="fly"] .touch-missions { top: calc(8px + var(--safe-t)); right: calc(var(--flight-edge-r) + 211px); }
 }
+/* Map Missions tab (js/mapui.js) */
+.map .mission-filters { display: flex; flex-wrap: wrap; gap: 4px; }
+.map .mission-pins { flex-wrap: wrap; max-height: 30vh; overflow-y: auto; }
+.map .mission-pins .btn { text-align: left; white-space: normal; }

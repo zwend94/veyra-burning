@@ -25,6 +25,7 @@ import { updateCompanions } from './companions.js';
 import { spawnShips, spawnTroops, removeEnts, clearZone, armCaps, updateCombat, addHeat, clearHeat, resumeHeat, hostile } from './combat.js';
 import { initCrowd, linkNodes, populate, addNamed, updateCrowd, prepareHaldenShadows, lineFor, active } from './crowd.js';
 import { claimEntityMarker } from './hud-markers.js';
+import { missionColorInt, missionTrackingVisible } from './mission-presentation.js';
 import { P, initPlayer, updatePlayer, camera, interaction, displayedInteraction, makeVehicle, resetAircraftForSpawn, dressHero, myShip, setShip, repair, placePlayer, hardFoot, enter, leadPoint, aimDir, skipTo, sync, setBox , WEAPONS, applyStats } from './player.js';
 import { inp, initInput, pollInput, hit, down, lock, releaseAll, clearEdges, releaseCinematicPointer, returnCinematicPointer } from './input.js';
 import { VEH } from './ships.js';
@@ -732,7 +733,24 @@ function orbitChart() {
     geo: { ...orbitGeo(), belt: { x: BELT.p.x, z: BELT.p.z, r: BELT.r, w: 700 }, spindle: { x: SPINDLE.x, z: SPINDLE.z, y: SPINDLE.y } },
   };
 }
-function openMap(viewId) { // viewId: another registered planet to browse remotely; the player's own position is never changed
+// The one read model for the journal and the map's Missions tab. The running world's own campaign step is added to
+// the engine's list; other worlds' campaigns report only while the player is on them. Read-only.
+function missionModel() {
+  const model = missions.journal();
+  const local = !prologue.active && localCampaignFor(G.zone);
+  const o = local?.objective?.();
+  if (o && !model.active.some(m => m.title === o.title)) { const k = local.marker?.(); model.active.unshift({ id: 'local:' + G.zone, cls: 'act', title: o.title, text: o.text, sub: o.sub, zone: k?.zone || G.zone, pos: k?.pos, place: k?.label }); }
+  return model;
+}
+function missionPinsFor(at) {
+  const out = [], pin = (m, role, status) => { if (!m.pos || m.zone !== G.zone) return; const q = at(m.pos); out.push({ id: m.id, cls: m.cls, role, title: m.title, giverName: m.giverName, text: m.text || m.sub, place: m.place, status, x: q.x, y: q.y, z: q.z, layer: q.layer }); };
+  const model = missionModel();
+  for (const m of model.active) pin(m, m.turnIn ? 'turnin' : 'active', m.turnIn ? 'Ready to report' : m.steps > 1 ? `Step ${m.step} of ${m.steps}` : 'In progress');
+  for (const m of model.available) pin(m, 'offer', m.busy ? 'Available after your current job' : 'Available');
+  return out;
+}
+function openMissions() { ui.missions({ model: missionModel(), here: G.zone, onMap: id => { ui.close(); G.frozen = false; audio.pause(false); openMap(undefined, id); } }); }
+function openMap(viewId, focusPin) { // viewId: another registered planet to browse remotely; the player's own position is never changed
   const view = typeof viewId === 'string' ? remoteView(viewId) : null;
   coachDid('map'); document.exitPointerLock?.(); G.frozen = true; audio.pause(true); const orbit = orbitFor(G.zone), sp = !!orbit, surface = surfaceFor(G.zone), surfaceChart = surface?.chart?.(), local = localCampaignFor(G.zone) && (missions.away() || localCampaignFor(G.zone)), pl = placeAt(P.pos), h = heading();
   const me = standing(G.zone, P.pos, pl, G.places), lay = q => placeLayer(G.zone, q, G.places);
@@ -801,11 +819,11 @@ function openMap(viewId) { // viewId: another registered planet to browse remote
       }
       ui.fade(false, .6);
     }, onClose: () => { G.frozen = false; audio.pause(false); clearEdges(); lock(); },
-    onViewPlanet: id => openMap(id ?? undefined), planets: planetRegistry(G.zone), ...(view || {}) });
+    onViewPlanet: id => openMap(id ?? undefined), planets: planetRegistry(G.zone), missionPins: view || prologue.active ? [] : missionPinsFor(at), focusPin, ...(view || {}) });
 }
 function openChar(opts) { if (prologue.active || ui.isOpen() || !P.alive) return; coachDid('char'); G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.(); openCharacter(() => { G.frozen = false; audio.pause(false); save(); lock(); clearEdges(); }, opts); }
 function openPause() { if (ui.isOpen()) return; G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.(); const back = () => { G.frozen = false; audio.pause(false); lock(); clearEdges(); }; let lit; const clutter = on => { if (!on) lit = beacon.visible; beacon.visible = on && lit; };
-  ui.pause({ onResume: back, onChar: prologue.active ? null : () => { G.frozen = false; openChar(); }, onSkipPrologue: prologue.active ? () => { back(); prologue.finish(); } : null, onRetryPrologue: prologue.active ? () => { back(); prologue.retry(); } : null, onPhoto: () => openPhoto({ camera: cam, canvas: cv, draw, relight: () => relight(0), clutter }, back), onMap: () => { G.frozen = false; openMap(); }, onAbandon: missions.jobTitle() ? () => { missions.abandonJob(); back(); } : null, onQuit: () => { save(); location.reload(); }, onChange: saveSet }); }
+  ui.pause({ onResume: back, onChar: prologue.active ? null : () => { G.frozen = false; openChar(); }, onSkipPrologue: prologue.active ? () => { back(); prologue.finish(); } : null, onRetryPrologue: prologue.active ? () => { back(); prologue.retry(); } : null, onPhoto: () => openPhoto({ camera: cam, canvas: cv, draw, relight: () => relight(0), clutter }, back), onMap: () => { G.frozen = false; openMap(); }, onMissions: prologue.active ? null : openMissions, onAbandon: missions.jobTitle() ? () => { missions.abandonJob(); back(); } : null, onQuit: () => { save(); location.reload(); }, onChange: saveSet }); }
 
 // ------------------------------------------------------------ HUD feed
 const foot0 = () => G.mode === 'foot' && G.zone === 'city';
@@ -829,17 +847,26 @@ function proj(p, o) { v4.copy(p).applyMatrix4(cam.matrixWorldInverse); const beh
 function hud(dt) {
   const v = G.mode === 'foot' ? null : G.veh, pl = placeAt(P.pos), W = innerWidth, H = innerHeight, h = heading(), ms = S.markers; ms.length = 0;
   const local = localCampaignFor(G.zone) && (missions.away() || localCampaignFor(G.zone)), zone = zoneFor(G.zone);
-  Object.assign(S, { mode: G.mode, health: P.hp, healthMax: P.maxHp, shield: v ? v.shield : 0, shieldMax: v ? v.shieldMax : 0, hull: v?.hull, hullMax: v?.hullMax, energy: v ? v.heat : P.energy, weapon: v ? null : WEAPONS[P.weapon].name, pack: P.pack, missiles: v?.D.missiles ? v.missiles : null, speed: v?.vel.length(), throttle: G.mode === 'drive' && v ? Math.min(1, Math.abs(v.thr) / v.D.max) : v?.thr /* the rover keeps a speed here, not a fraction */, alt: surfaceFlightAltitude(surfaceFor(G.zone), G.mode, v?.pos.y), boost: v?.boost, vehName: v?.D.name, credits: G.credits, heat: Math.ceil(G.heat), hidden: G.hidden, objective: prologue.active ? prologue.objective() : local ? null : missions.objective(), job: prologue.active ? null : local ? local.objective?.() : (missions.jobObjective() || missions.callingObjective()), zoneName: pl?.name || (local || orbitFor(G.zone) ? zone.name : P.pos.y < -250 ? 'The deep levels' : P.pos.y > 1600 ? 'Upper atmosphere' : 'Open sky'), heading: h, touch: inp.touch, dist: null });
+  Object.assign(S, { mode: G.mode, health: P.hp, healthMax: P.maxHp, shield: v ? v.shield : 0, shieldMax: v ? v.shieldMax : 0, hull: v?.hull, hullMax: v?.hullMax, energy: v ? v.heat : P.energy, weapon: v ? null : WEAPONS[P.weapon].name, pack: P.pack, missiles: v?.D.missiles ? v.missiles : null, speed: v?.vel.length(), throttle: G.mode === 'drive' && v ? Math.min(1, Math.abs(v.thr) / v.D.max) : v?.thr /* the rover keeps a speed here, not a fraction */, alt: surfaceFlightAltitude(surfaceFor(G.zone), G.mode, v?.pos.y), boost: v?.boost, vehName: v?.D.name, credits: G.credits, heat: Math.ceil(G.heat), hidden: G.hidden, objective: prologue.active ? prologue.objective() : local ? null : missions.objective(), job: prologue.active ? null : local ? local.objective?.() : (missions.jobObjective() || missions.callingObjective()), objectiveCls: prologue.active ? 'main' : local ? null : missions.objectiveClass(), jobCls: prologue.active ? 'side' : local ? (missions.away() ? missions.jobClass() : 'act') : missions.jobObjective() ? missions.jobClass() : 'side', zoneName: pl?.name || (local || orbitFor(G.zone) ? zone.name : P.pos.y < -250 ? 'The deep levels' : P.pos.y > 1600 ? 'Upper atmosphere' : 'Open sky'), heading: h, touch: inp.touch, dist: null });
   if(pl?.id===ZENITH_ID&&G.mode==='foot'){const d=hubDistrictAt(P.pos.y-pl.cap.pos.y);if(d)S.zoneName=d.name+' • Zenith';}
   const markedEntities = new Set();
-  const mk = (p, label, kind, color, entity, importance) => {
+  // cls names a mission class: it sets the diamond colour, and the global mission-tracking toggle hides it.
+  // Two objectives at the same spot are one diamond, drawn in the more important class.
+  const trackingOn = missionTrackingVisible(), claimed = [];
+  const mk = (p, label, kind, color, entity, importance, cls) => {
+    if (cls) {
+      if (!trackingOn) return;
+      if (claimed.some(c => c.cls !== undefined && c.p.distanceToSquared(p) < 2.25)) return;
+      claimed.push({ p, cls });
+      color = missionColorInt(cls);
+    }
     if (claimEntityMarker(markedEntities, entity, G.zone)) ms.push(proj(apparentPoint(G.zone, p, cam.position, seenAt), { label, kind, dist: p.distanceTo(P.pos), color, entity, importance }));
   };
   beacon.visible = false;
   let localObjective = null;
-  if (prologue.active) { for (const m of prologue.markers()) { S.dist ??= m.pos.distanceTo(P.pos); mk(v3.copy(m.pos).setY(m.pos.y + (G.mode === 'foot' ? 1.25 : 0)).clone(), m.label, m.kind || 'story', undefined, m.entity, 'objective'); } }
-  else if (local) { const m = local.marker?.(); if (m) { localObjective = m.pos; S.dist = m.pos.distanceTo(P.pos); mk(v3.set(m.pos.x, m.pos.y + (G.mode === 'foot' ? 2.2 : 0), m.pos.z).clone(), m.label, 'job', undefined, undefined, 'objective'); } }
-  else for (const m of missions.markers()) { if (!m?.pos) continue; if (m.zone === G.zone) { if (m.kind === 'story' || S.dist == null) S.dist = m.pos.distanceTo(P.pos); mk(v3.copy(m.pos).setY(m.pos.y + (G.mode === 'foot' ? 2.2 : 0)).clone(), m.label, shown(m.kind), undefined, m.entity?.alive&&!m.entity.removed&&m.entity.zone===G.zone?m.entity:undefined, 'objective'); if (m.kind === 'story' && G.mode !== 'foot' && G.zone === 'city') { beacon.visible = true; beacon.position.copy(m.pos); beacon.scale.set(6, 14, 6); } } else if (G.zone === 'city') mk(V3(P.pos.x, P.pos.y + 4000, P.pos.z - 900), G.mode === 'foot' ? 'Orbit: take your ship up' : 'Climb to orbit', shown(m.kind), undefined, undefined, 'objective'); else mk(G.zone !== 'space' && orbitFor(G.zone) ? surfaceFor('city').celestial.position : V3(P.pos.x * .8, -4500, P.pos.z * .8 - 300), G.zone === 'space' ? 'Descend to Veyra' : 'Skip to Veyra orbit', shown(m.kind), undefined, undefined, 'objective'); }
+  if (prologue.active) { for (const m of prologue.markers()) { S.dist ??= m.pos.distanceTo(P.pos); mk(v3.copy(m.pos).setY(m.pos.y + (G.mode === 'foot' ? 1.25 : 0)).clone(), m.label, m.kind || 'story', undefined, m.entity, 'objective', 'main'); } }
+  else if (local) { const m = local.marker?.(); if (m) { localObjective = m.pos; S.dist = m.pos.distanceTo(P.pos); mk(v3.set(m.pos.x, m.pos.y + (G.mode === 'foot' ? 2.2 : 0), m.pos.z).clone(), m.label, 'job', undefined, undefined, 'objective', missions.away() ? missions.jobClass() : 'act'); } }
+  else for (const m of missions.markers()) { if (!m?.pos) continue; if (m.zone === G.zone) { if (m.kind === 'story' || S.dist == null) S.dist = m.pos.distanceTo(P.pos); mk(v3.copy(m.pos).setY(m.pos.y + (G.mode === 'foot' ? 2.2 : 0)).clone(), m.label, shown(m.kind), undefined, m.entity?.alive&&!m.entity.removed&&m.entity.zone===G.zone?m.entity:undefined, 'objective', m.cls); if (m.kind === 'story' && G.mode !== 'foot' && G.zone === 'city') { beacon.visible = true; beacon.position.copy(m.pos); beacon.scale.set(6, 14, 6); } } else if (G.zone === 'city') mk(V3(P.pos.x, P.pos.y + 4000, P.pos.z - 900), G.mode === 'foot' ? 'Orbit: take your ship up' : 'Climb to orbit', shown(m.kind), undefined, undefined, 'objective', m.cls); else mk(G.zone !== 'space' && orbitFor(G.zone) ? surfaceFor('city').celestial.position : V3(P.pos.x * .8, -4500, P.pos.z * .8 - 300), G.zone === 'space' ? 'Descend to Veyra' : 'Skip to Veyra orbit', shown(m.kind), undefined, undefined, 'objective', m.cls); }
   if (foot0() && G.witness) mk(v3.set(G.witness.q.x, G.witness.q.y + 2.4, G.witness.q.z).clone(), 'Witness', 'enemy', undefined, undefined, 'objective');
   for (const m of prologue.active ? [] : [...postMarkers(), ...homeMarkers(), ...workMarkers()]) mk(v3.copy(m.pos).setY(m.pos.y + 3).clone(), m.label, m.kind);
   if (G.waypoint?.zone === G.zone) {
@@ -859,7 +886,7 @@ function hud(dt) {
   const op = !prologue.active && orbitFor(G.zone)?.operations?.marker();
   if (!prologue.active && op) {
     if (!S.job) S.job = { title: op.title, text: op.label };
-    mk(v3.copy(op.pos).setY(op.pos.y + (G.mode === 'foot' ? 2.2 : 0)).clone(), op.label, 'job', undefined, undefined, 'objective');
+    mk(v3.copy(op.pos).setY(op.pos.y + (G.mode === 'foot' ? 2.2 : 0)).clone(), op.label, 'job', undefined, undefined, 'objective', 'side');
   }
   const R = S.reticle; R.on = P.alive && (G.mode === 'foot' ? P.aim > .1 || true : G.mode === 'fly' && !!v.D.guns.length); R.hit = G.hitT > 0; R.spread = G.mode === 'foot' ? 4 + (1 - P.aim) * 8 : 2; R.stick = null;
   if (G.mode === 'fly' && v) { aimDir(v3).multiplyScalar(700).add(v.pos); const q = proj(v3, {}); R.x = q.x; R.y = q.y; if (!inp.touch) { const c = proj(v3.set(0, 0, -700).applyQuaternion(v.q).add(v.pos), {}); R.stick = { x: c.x, y: c.y }; } } else { R.x = W / 2; R.y = H / 2; }

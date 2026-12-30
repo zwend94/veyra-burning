@@ -18,6 +18,7 @@ import { notificationLane, notificationDuration } from './notifications.js';
 import { AIM_KEYS, aimKey, aimKeyLabel, setAimKey } from './input.js';
 import { bladeAvailable, hushAvailable, memoryKit } from './prologue-state.js';
 import { createMissionHud } from './mission-hud.js';
+import { journalScreen } from './mission-journal.js';
 import { missionPrefs } from './mission-presentation.js';
 import { loadReadability, saveReadability, applyReadability, uiMotionReduced } from './readability.js';
 
@@ -927,7 +928,7 @@ function models(category,onBack) {
   back.focus({ preventScroll: true });
 }
 
-function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onPhoto, onChar, onSkipPrologue, onRetryPrologue, onChange: cb } = {}) {
+function pause({ onResume, onMap, onMissions, onControls, onSettings, onAbandon, onQuit, onPhoto, onChar, onSkipPrologue, onRetryPrologue, onChange: cb } = {}) {
   if (stack.some(s => s.kind === 'pause')) return;
   if (cb) onChange = cb;
   const s = open('pause', { label: 'Paused' });
@@ -939,6 +940,7 @@ function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onP
   if (onMap) button(box, 'Map', 'btn', then(onMap));
   if (onChar) button(box, 'Character and pack', 'btn', then(onChar)); // the only way to the pack on a touch screen
   if (onPhoto) button(box, 'Photo mode', 'btn', then(onPhoto));
+  if (onMissions) button(box, 'Missions', 'btn', () => onMissions(s));
   button(box, 'Controls', 'btn', onControls || controls);
   button(box, 'Settings', 'btn', () => onSettings ? onSettings() : settings());
   if (onAbandon) button(box, 'Abandon job', 'btn', () => { remove(s); onAbandon(); onResume?.(); });
@@ -995,6 +997,7 @@ function dead({ text, onOk } = {}) {
 
 // ------------------------------------------------------------- map (the screen itself is mapui.js)
 function map(o = {}) { return mapScreen(o, { $, button, sub, remove, fmtDist, BLIP, stack }); }
+function missions(o) { return journalScreen(o, { $, button, sub, remove }); }
 
 // ------------------------------------------------------------- touch
 function buildTouch() {
@@ -1044,4 +1047,4 @@ function init(opts) {
   fadeEl = $('div', 'fade', document.body);
 }
 
-export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, covered: () => stack.some(s => s.kind === 'models'), models, toast, bundle, radio, banner, missionNotice, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map };
+export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, covered: () => stack.some(s => s.kind === 'models'), models, toast, bundle, radio, banner, missionNotice, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map, missions };
