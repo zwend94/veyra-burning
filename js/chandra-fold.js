@@ -27,12 +27,15 @@ const at=k=>V3(S[k][0],height(...S[k]),S[k][1]);
 const read=()=>foldState(G.flags.chandra?.fold),day=()=>Math.floor(Date.now()/86400000),ready=()=>G.flags.chandra?.step===9;
 const verdict={commons:'The hall belongs to public visitors; the custodians publish separate uncertainties.',supervised:'The hall opens by supervised visits, the observations remain public.',deferred:'The hall stays as it was pending an independent survey. No religious conclusion was entered.'};
 export function createFold(root){
- const handles=[],cast=[],ambient=[],near=k=>G.zone===WORLD&&G.mode==='foot'&&G.player?.alive!==false&&!G.prologueActive&&G.api.playerPos().distanceTo(at(k))<4.2;
+ let disposed=false;
+ const handles=[],cast=[],ambient=[],near=k=>!disposed&&G.zone===WORLD&&G.mode==='foot'&&G.player?.alive!==false&&!G.prologueActive&&G.api.playerPos().distanceTo(at(k))<4.2;
  const handle=(k,label,fn)=>{const h=G.api.interact({zone:WORLD,footOnly:true,pos:at(k),r:3.1,label,f:()=>{if(near(k))fn();}});handles.push(h);};
- const action=(k,kind,arg,on)=>{if(!near(k))return false;const s=foldAct(read(),kind,arg,G.flags.chandra?.step);if(!s)return false;G.flags.chandra.fold=s;on?.(s);G.api.save();return true;};
+ const action=(k,kind,arg,on)=>{if(!near(k)||(kind==='daily'&&arg!==day()))return false;const s=foldAct(read(),kind,arg,G.flags.chandra?.step);if(!s)return false;G.flags.chandra.fold=s;on?.(s);G.api.save();return true;};
  const reply=(name,sub,text,opts=[])=>ui.choose({name,sub,text,opts:[...opts,{t:'Leave'}]});
  const talk=(k,text,opts=[])=>reply(PEOPLE[k].name,k==='reader'?'Public field archive':k==='keeper'?'Keeper of the Folded Sky':'Independent field survey',text,opts);
- const yes=(k,kind,arg,t,fn)=>({t,f:()=>action(k,kind,arg,fn)});
+ // Actions apply to the exact local record and save that displayed the
+ // choice, not a newly loaded slot or a later version of its public hearing.
+ const yes=(k,kind,arg,t,fn)=>{const session=G.flags,record=session.chandra?.fold;return {t,f:()=>{if(G.flags===session&&session.chandra?.fold===record&&near(k))action(k,kind,arg,fn);}};};
  const rel=(k,n,key)=>nudge(PEOPLE[k].id,n,key);
  function reader(){
   const s=read();
@@ -81,5 +84,5 @@ export function createFold(root){
  for(const [site,bit,title,body] of [['cache',1,'Read the weathered field cache','A shallow niche holds a dry folded cloth and a modern route slip. Nothing dates the older stone.'],['rubbing',2,'Read the unmarked edge rubbing','A note records alternate positions for an old terrace. No tradition claims all of the marks.']])handle(site,title,()=>reply('Western uplands','Unmarked field record',body,ready()&&!(read().seen&bit)?[yes(site,'find',bit,'Record this unmarked observation',()=>{if(grant({credits:55},'chandra-fold-find-'+bit).ok)addXp(25,'Western field discovery');note(body);})]:[]));
  handle('market','Browse Margin Refuge Provisions',()=>G.api.shop(MARKET));
  handle('lodge','Visit Margin Refuge Lodge',()=>{const pl=G.places.find(p=>p.id==='chandra-orchard'&&p.zone===WORLD);if(pl)visitRegisteredResidence(HOME,pl,at('lodge'));});
- return {update(dt){for(const g of cast){const me=G.api.playerPos?.();g.visible=!!me&&g.position.distanceToSquared(me)<190**2;if(g.visible)animatePerson(g,{talk:0},dt);}for(const q of ambient){const me=G.api.playerPos?.();q.g.visible=!!me&&q.g.position.distanceToSquared(me)<130**2;if(q.g.visible){q.t=(q.t+dt)%24;const a=q.t<12?q.t:24-q.t,z=q.z+(a/12-.5)*q.span;q.g.position.set(q.x,height(q.x,z),z);q.g.rotation.y=q.t<12?Math.PI:0;animatePerson(q.g,{speed:.44},dt);}}},dispose(){for(const h of handles)h.remove();for(const g of [...cast,...ambient.map(q=>q.g)]){if(g.userData.cloth)g.userData.j?.hips?.children[0]?.geometry?.dispose();g.removeFromParent();}},objective(){const q=ready()?foldObjective(read()):null;return q?{title:q.title,text:q.text}:null;},marker(){const q=ready()?foldObjective(read()):null;return q?{pos:at(q.site),label:q.title}:null;}};
+ return {update(dt){for(const g of cast){const me=G.api.playerPos?.();g.visible=!!me&&g.position.distanceToSquared(me)<190**2;if(g.visible)animatePerson(g,{talk:0},dt);}for(const q of ambient){const me=G.api.playerPos?.();q.g.visible=!!me&&q.g.position.distanceToSquared(me)<130**2;if(q.g.visible){q.t=(q.t+dt)%24;const a=q.t<12?q.t:24-q.t,z=q.z+(a/12-.5)*q.span;q.g.position.set(q.x,height(q.x,z),z);q.g.rotation.y=q.t<12?Math.PI:0;animatePerson(q.g,{speed:.44},dt);}}},dispose(){disposed=true;for(const h of handles)h.remove();for(const g of [...cast,...ambient.map(q=>q.g)]){if(g.userData.cloth)g.userData.j?.hips?.children[0]?.geometry?.dispose();g.removeFromParent();}},objective(){const q=ready()?foldObjective(read()):null;return q?{title:q.title,text:q.text}:null;},marker(){const q=ready()?foldObjective(read()):null;return q?{pos:at(q.site),label:q.title}:null;}};
 }
