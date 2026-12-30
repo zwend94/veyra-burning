@@ -851,12 +851,14 @@ function hud(dt) {
   if(pl?.id===ZENITH_ID&&G.mode==='foot'){const d=hubDistrictAt(P.pos.y-pl.cap.pos.y);if(d)S.zoneName=d.name+' • Zenith';}
   const markedEntities = new Set();
   // cls names a mission class: it sets the diamond colour, and the global mission-tracking toggle hides it.
-  // Two objectives at the same spot are one diamond, drawn in the more important class.
+  // Only calls that pass a class (story, job, hush, local-campaign and orbital-operation objectives) are mission diamonds and
+  // follow the global toggle; waypoints, enemies, the witness and post/home/work markers are navigation aids and stay.
+  // Two objectives at the same spot are one diamond: the first one drawn keeps it (story markers are emitted first).
   const trackingOn = missionTrackingVisible(), claimed = [];
   const mk = (p, label, kind, color, entity, importance, cls) => {
     if (cls) {
       if (!trackingOn) return;
-      if (claimed.some(c => c.cls !== undefined && c.p.distanceToSquared(p) < 2.25)) return;
+      if (claimed.some(c => c.p.distanceToSquared(p) < 2.25)) return;
       claimed.push({ p, cls });
       color = missionColorInt(cls);
     }

@@ -35,7 +35,7 @@ require('./lib.cjs').run(async p => {
     await p.evaluate(() => VB.step(1 / 30)); const d0 = await diamonds();
     await p.keyboard.press('Semicolon'); await p.sim(.1);
     p.ok(await p.evaluate(() => document.querySelector('#hud .mt').hidden), 'semicolon hides mission panels');
-    p.ok(await diamonds() <= d0, 'semicolon hides objective diamonds'); const hiddenDiamonds = await diamonds();
+    p.ok(d0 > 0 && await diamonds() < d0, 'semicolon removes objective diamonds (' + d0 + ' before)'); const hiddenDiamonds = await diamonds();
     await p.keyboard.press('Semicolon'); await p.sim(.1);
     p.ok(!(await p.evaluate(() => document.querySelector('#hud .mt').hidden)), 'second semicolon restores panels');
     p.ok((await groups()).find(x => x.id === first).collapsed === before, 'individual collapse preference survives hide and restore');
