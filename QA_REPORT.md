@@ -1,4 +1,21 @@
 
+## World craft for Elyndra, Chandra and Habes (#513) — 2026-12-30
+
+Headless software WebGL; not physical-device acceptance. Run on the branch with
+`main` as of #511 merged in.
+
+- `node tests/suite.cjs --tier=1 node-`: 158 of 158 passed. An earlier run failed
+  `node-chandra`, which read only the base catalogue and counted the craft among
+  the market furnishings; the test now asks by ID and counts the set it guards.
+- `node tests/budget.cjs desktop` and `phone`: passed, limits unchanged.
+- `tools/forge/capture-native.cjs`: all twelve drew their base and High tiers at
+  their placements with no page errors. Medium was checked on the contact sheet
+  only.
+- CI on the pull request runs no browser suites, so these were run locally and
+  passed first time: `elyndra-desktop`, `elyndra-phone`, `chandra-travel`,
+  `chandra-touch`, `habes-browser`, `habes-browser-touch`, `habes-landmarks`
+  (desktop and touch) and `live-functional-desktop`.
+
 ## Sevenbridge memory: fixed on main's code, and the check replaced — 2026-12-30
 
 Software Chromium in a 4-core container and GitHub-hosted jobs. No physical device.
