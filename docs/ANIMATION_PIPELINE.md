@@ -1,0 +1,91 @@
+# Animation pipeline
+
+How authored animation is made, played and checked. The character models and their rig are in [CHARACTER_PIPELINE.md](CHARACTER_PIPELINE.md).
+
+## State
+
+| Who | Set | Clips |
+| --- | --- | --- |
+| Odessa (`PERFORMERS`) | named | `idle`, `shift`, `work`, `greet`, `talk`, `explain`, `sit`, `sitTalk`, `walk` |
+| Halden crowd (`CROWD_PLACES`) | civic | `civicIdle`, `civicWork`, `civicWave`, `civicTalk`, `civicWalk` |
+
+A prototype: nobody else is affected. In play Odessa stands, so her `walk` is checked by posing her rig. `sit` and `sitTalk` are checked in the game on a Slack Hawser patron who is given the set for the test only; no patron performs in play. Verification is software WebGL only; no phone or GPU has run it.
+
+## What a clip may move
+
+`js/anim-player.js` blends a clip over the procedural pose inside `animatePerson`, and after `posture()` for the crowd.
+
+- A clip writes the pelvis, spine, head, shoulders and elbows. It never keys a foot: the gait's leg solver runs afterwards and keeps feet planted or walking, so blending cannot slide them.
+- It never moves the person. Position, facing, collision, dialogue and timing stay with the game.
+- Aiming, blade stances, swings, stagger, casting, jumping, riding and death fade the layer out, and their poses are computed after it. Running fades it out too.
+- `walk` is played by the gait's own distance phase, and writes no pelvis channel.
+- The crowd draws hinges only, so a civic clip keys shoulder, elbow, lean and head turn. A hand on a satchel strap or folded in a robe stays where it is.
+
+## Blending and quality
+
+A change of clip starts from the pose on screen. Resting clips cross in 0.8 to 0.9 s, speech, gait and seat in 0.45 s (`FADES`). A rig hidden for more than half a second starts afresh.
+
+| Graphics | Performs within | Sampling |
+| --- | ---: | --- |
+| Low | 14 m | Whole frames; one resting and one talking clip |
+| Medium | 24 m | Blended frames, all clips |
+| High | 40 m | Same |
+| Ultra | 60 m | Same |
+
+Outside that range a person keeps the procedural pose. State is one small record per performer; there are no GPU resources, downloads or saved fields.
+
+## Free sources first
+
+Owner direction, 2026-12-30: for graphics work, find, adapt and integrate free, commercially usable assets before making them from scratch, without costing performance. Licences follow [the asset rules](../assets/CREDITS.md). So before authoring a new clip, look for one to retarget.
+
+First place to look: Quaternius' [Universal Animation Library](https://opengameart.org/content/universal-animation-library), free standard pack, CC0 1.0 (`License.txt` inside the zip). Read on 2026-12-30, zip sha256 `18ff1a7215f4852b320203e8aaf02a1578b5c8eef9027fbaedfcedc7b85a3ac2`.
+
+| Our need | Clips in the pack |
+| --- | --- |
+| Standing, talking | `Idle_Loop`, `Idle_Talking_Loop` |
+| Seated | `Sitting_Idle_Loop`, `Sitting_Talking_Loop`, `Sitting_Enter`, `Sitting_Exit` |
+| Walking | `Walk_Loop`, `Walk_Formal_Loop` |
+| Work | `Interact`, `PickUp_Table`, `Fixing_Kneeling` |
+
+None of it is in the repository or the game yet. It has a 53-bone skeleton, so it needs a retargeting step in `author.py` that does not exist: rotations mapped onto this rig's joints, feet, fingers and root motion dropped, and only hinges kept for the crowd. The output stays `js/anim-data.js`, so playback cost does not change with the source; its size grows with clip length. Add a credits row with the first imported clip.
+
+The pack has no clear match for the named set's hand-on-hip `shift`, its greeting or the crowd wave; keep the authored ones.
+
+## Authoring
+
+Needs Python 3.13 with `bpy==5.3.1` in a folder outside the repository. The game never loads Blender output other than `js/anim-data.js` (86 KB).
+
+```bash
+python tools/animation/author.py                  # clips.py -> js/anim-data.js, about 2 s
+python tools/animation/author.py --save DIR       # also write one editable .blend per clip
+python tools/animation/author.py --from DIR       # export hand-edited .blend files instead
+node tests/animation.mjs                          # rig fit, blending, feet, combat, crowd; no browser
+node tests/animation-live.cjs desktop             # in the game (or phone); pictures in tests/shots/anim-*.png
+```
+
+- **Rig compatibility.** The script reads the limb lengths from `js/people.js` and builds one Empty per joint with the game's names. Y is up and the rotation order matches three.js, so a number in Blender is the number the game applies. The test fails if the rig moves away from the data.
+- **Key poses** are in `tools/animation/clips.py`; Blender's auto-clamped Bezier curves, cyclic for loops, are sampled at 24 frames a second. The motion is original; none is captured or taken from a library.
+- **Hand edits** made with `--from` live only in `js/anim-data.js`. To keep them reproducible, move them back into `clips.py`.
+
+### Add a clip or a performer
+
+1. Add key poses to `NAMED` or `CROWD` in `clips.py` (`MASK` if it should leave channels alone) and run the script.
+2. Name it in a set in `SETS` in `anim-player.js`.
+3. For a named person add a row to `PERFORMERS` (rigs made by `addNamed`); for a crowd add the place to `CROWD_PLACES`. Another kind of rig attaches `createPerformer()` to `userData.perform`.
+4. Extend the two tests, and look at the pictures.
+
+## Lessons
+
+| What we saw | Cause | Do this |
+| --- | --- | --- |
+| A seam in a looping clip; an edited `.blend` exported differently | A duration that was not a whole number of frames | Keys are scaled onto whole frames; the script reports the rounded length |
+| An arm whipped between resting poses | One 0.4 s fade for everything, with an arm travelling 1.3 rad | Give resting clips a long fade and check degrees per frame, not only the final pose |
+| "Hand on hip" landed on the stomach | Guessed shoulder angles | Solve for the hand position on the joint hierarchy, then look at it |
+| The crowd picture showed no gesture | The talk timer had run out while the test did other things | Set the state again just before the picture |
+
+## Coverage and limits
+
+- **Zenith coverage:** exception. This is presentation on people already in the world, with no state to isolate.
+- **Not done:** other named people, interior patrons, other places' crowds, hands and wrists (the rig has none), props such as a slate in Odessa's hand (equipment geometry belongs to that work), a physical device.
+- **Ready to integrate:** the authoring scripts, the playback layer, and the Odessa and Halden prototypes, subject to the owner's approval.
+- **Still to do, none of it blocking the prototypes:** a look on a physical phone and GPU; interior patrons (the obvious use for `sit` and `sitTalk`); other named people; other places' crowds; more gestures.
