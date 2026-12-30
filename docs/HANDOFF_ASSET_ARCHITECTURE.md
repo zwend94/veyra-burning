@@ -10,7 +10,7 @@ Status: implemented on `claude/youthful-dijkstra-hsepkl`, not merged or deployed
 | --- | --- |
 | `js/world-lifecycle.js` | `createMountScope(name)` owns everything one visit creates. `own(resource, release)`, `adopt(promise, release)`, `child(name)`, `signal`, `dispose()`. Release is last in, first out and happens once; one failure does not stop the rest; a late arrival is released at once. `createRuntimeSlot(name, importer)` fetches code once, retries after failure and rolls back a failed mount. |
 | `js/universe.js` | `registerZoneRuntime(zone, importer)` runs a zone on a slot. The importer returns `{ load(scope), unload() }`. `prepareZone(zone)` returns null when there is nothing to wait for. |
-| `js/zone-session.js` | The one route between zones: prepare, leave, enter, settle. A stale request is void. A failed load returns the player to the zone they left. |
+| `js/zone-session.js` | The one route between zones: prepare, leave, enter, settle. A stale request is void. A failed load returns the player to the zone they left; a failed unload is reported and does not stop them leaving. `whenReady(zone, run, { failed })` hands faults to the caller's recovery. |
 | `js/render-service.js` | Renderer, composer, size, quality and dynamic resolution. The backend is passed in; `createWebGLBackend` is the only one. A WebGPU backend would implement `{ kind, renderer, pipeline(scene, camera, tier) }`. |
 | `js/hull-stream.js`, `js/hull-plans.js` | `reserveHull(type, pos)` gives dock, targets, size, collision and permanent fore, aft and spin anchors with no geometry. `mountHull(hull, scope)` fills the anchors. Plans are generated: run `node tools/build-hull-plans.mjs` after changing `js/capitals.js`; `node-orbit-stream` fails when they are stale. |
 | `js/orbit-stream.js` | `createOrbitFacilities({ zone, root })`: `define(spec)` at boot, `load()` and `unload()` with the orbit. `dress` runs once for collision and once per mount for meshes, so it must be repeatable. |
@@ -22,6 +22,8 @@ Status: implemented on `claude/youthful-dijkstra-hsepkl`, not merged or deployed
 - **Save-facing data stays at boot.** Places, docks, links, merchants, contacts and residences register before any save is read. Only meshes and scene code are deferred.
 - **Hull colours are exact.** Hulls draw paint variation from one shared random stream. `tints` in `js/core.js` steps over a deferred hull's draws and replays them at mount, so nothing built later changes colour.
 - **Veyra's fleet hulls** mount on the first climb to `space`, stay while the player is on Veyra or in its orbit, and are released on entering another world. Zenith stays resident.
+- **Waiting happens in flight.** A descent fetches its world before the screen fades and gives up after 15 seconds. Arriving in an orbit fetches the worlds below it early.
+- **A failed Continue cannot damage a save.** The session is sealed and the page reloads to the title.
 - **Building collision never waits for a model.**
 - **Package saves** still belong to `js/galactic-expansions.js`. Nothing here activates an expansion world.
 
@@ -31,6 +33,7 @@ Status: implemented on `claude/youthful-dijkstra-hsepkl`, not merged or deployed
 2. Move Chandra's surface scene behind `registerZoneRuntime`, as `elyndra.js` does.
 3. Give base worlds their own catalogs. The base game still acquires through the shared library.
 4. Check phone memory and arrival time on a physical device.
+5. Confirm in Safari and Firefox that a failed scene download can be retried without reloading the page. Chromium does.
 
 ## Dot corrective acceptance — Dec 29 17:12 CST
 

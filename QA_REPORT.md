@@ -7,6 +7,39 @@ Scope: original Convergence dialogue and objective clarity for the existing Act 
 
 Owner PLAYTEST-002 requires coherent dialogue, narration and story. Actual `missions.talkTo` callbacks in `tests/onboarding.mjs` pass Brannik where/why, Tamsin work and trust questions, return to invitation, deferral with no payout, saved checkpoint 2 after acceptance, post-encounter route naming launch/orbit/dock/Varro, original joined reward 300 and Format 2 Continue without duplicate payment. Existing Ibb torn/signed branches pass; `act1-route.mjs` and `campaign-persistence.mjs` pass. Native fixture uses its existing no-live-combatants stub; no new combat, browser, device or human narrative acceptance claimed.
 
+## Modular runtime, draft #424
+
+Baseline is main at `8dece14`, or the later main merged into the branch where stated. No physical device was available, so nothing here is phone frame rate, phone memory or real GPU evidence.
+
+**Native (Node).**
+- Places, docks, links, collision and paint of every deferred hull match main in all five orbits, except that Elyndra's hulls start with `castShadow` off; the frame loop already set that on the first frame.
+- Hull geometry held outside its orbit, before and after: Kharuun 16,084,736 → 0 bytes, Elyndra 6,102,288 → 0, Chandra 9,835,596 → 0, Habes 9,594,216 → 0. Veyra's orbit at boot: 31.3 → 2.8 MiB; Zenith is what remains.
+- 50 synthetic worlds travel through the game's own zone session: no imports or geometry at registration, one mounted at a time, every geometry disposed once, recovery from a failed import, a half-finished load and two cancellations. Isolated Format-2 records for 50 packages stay covered by `node-galactic-world-packages`.
+- PT049: the first Kestrel contact with the Silverfall cliff moves from y 101.02 to 111.82, against a drawn summit of 108.2. PT053: the Aulren and Quiet Isle pools can no longer be walked onto. Habes collision boxes rise from 916 to 1,613.
+
+**Software browser (Chromium, SwiftShader, 960x540, one run each).**
+
+| Measure | Main | Branch |
+| --- | ---: | ---: |
+| Scene geometry at boot | 139.8 MiB | 71.6 MiB |
+| Halden, on foot | 138.0 | 69.8 |
+| Cinder Dock (Veyra orbit) | 138.8 | 99.1 |
+| Copper Ledger (Kharuun orbit) | 139.0 | 86.2 |
+| Ashwater (Kharuun) | 152.8 | 84.6 |
+| Crownwater (Elyndra) | 146.0 | 77.8 |
+| Votive (Chandra) | 147.6 | 79.4 |
+| Glassmere (Habes) | 149.6 | 81.4 |
+| First arrival at Cinder Dock | 13 ms | 319 ms |
+| Arrival at Copper Ledger | 98 ms | 217 ms |
+| Arrival at Crownwater | 465 ms | 461 ms |
+
+- Arrival in an orbit is slower because its hulls are now built then. It happens under the existing fade.
+- Matched stills at eleven places show the same scene. Pixel differences are about the size of those between two runs of main; the one larger difference is a notification that had already closed.
+- `budget.cjs phone` passes with every limit unchanged. The Pier falls from 215 to 199 draws against 210: sixteen parked craft each drew an engine flame scaled to nothing.
+- `zone-recovery` covers a refused scene download, its retry, Continue into a deferred world after a reload, and a saved world that cannot be built.
+
+**Zenith.** No new exhibit. The change adds no gameplay, and Zenith already runs on the same hull, zone and asset services.
+
 ## Second gameplay integration and playtest evidence — 2026-12-29 18:22 CST
 
 The exact main/public production READY SHA was `8dece14b50bd1893f1f7d5ea704250535c820c52` at observation. The following 15 releases follow the earlier 21-release checkpoint. Required Integration and Acceptance passed on each exact final branch head. Software jobs in the ordinary required plan were skipped; individually requested review-only diagnostics below used exact pinned runtime, not hardware FPS or all-game performance.
