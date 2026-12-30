@@ -109,7 +109,7 @@ function lathe(pts, seg) { return new THREE.LatheGeometry(pts.map(p => new THREE
 // ---------------------------------------------------------------- dock module (walkable)
 // Bay x±45 z -35..35 h26, corridor to z -75 (x±4 h6), room z -75..-115 (x±22 h14). oz = bay centre, fy = floor.
 function buildDock(S, fy, oz, P, kind) {
-  const r = S.r, I = DOCKC, lamp = kind === 'meridian' ? 0xc4a4ff : 0xffca8a, accent = P.g;
+  const r = S.r, I = DOCKC, lamp = kind === 'meridian' ? 0xc4a4ff : 0xffca8a, accent = P.g, extended=kind==='owned-resolute';
   const deck = 0x5d574f, wall = 0x8d8475, dk = 0x3d3936, pale = 0xb5ab97;
   const solid = (x0, x1, y0, y1, z0, z1, c, o) => S.solid((x0 + x1) / 2, fy + (y0 + y1) / 2, oz + (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, c, o);
   const vis = (x, y, z, w, h, d, c, o) => S.box(x, fy + y, oz + z, w, h, d, c, o);
@@ -121,7 +121,9 @@ function buildDock(S, fy, oz, P, kind) {
   solid(-7, 7, -3, 0, -72, -38, deck); solid(-7, 7, 6, 9, -72, -38, dk);
   solid(-7, -4, 0, 6, -72, -38, wall); solid(4, 7, 0, 6, -72, -38, wall);
   solid(-25, 25, -3, 0, -118, -72, deck); solid(-25, 25, 14, 17, -118, -72, dk);
-  solid(-25, -22, 0, 14, -118, -72, wall); solid(22, 25, 0, 14, -118, -72, wall); solid(-22, 22, 0, 14, -118, -115, wall);
+  solid(-25, -22, 0, 14, -118, -72, wall); solid(22, 25, 0, 14, -118, -72, wall);
+  if(extended){solid(-22,-3,0,14,-118,-115,wall);solid(3,22,0,14,-118,-115,wall);solid(-3,3,5,14,-118,-115,wall);}
+  else solid(-22, 22, 0, 14, -118, -115, wall);
   solid(-22, -3, 0, 14, -75, -72, wall); solid(3, 22, 0, 14, -75, -72, wall); solid(-3, 3, 5, 14, -75, -72, wall);
   // door frames, both faces of each doorway wall
   for (const z of [-34.8, -38.2, -71.8, -75.2]) {
@@ -133,7 +135,7 @@ function buildDock(S, fy, oz, P, kind) {
   const tile = (x0, x1, z0, z1, s) => { for (let x = x0; x < x1 - 1; x += s) for (let z = z0; z < z1 - 1; z += s) vis(x + s / 2, 0.01, z + s / 2, Math.min(s, x1 - x) - 0.25, 0.04, Math.min(s, z1 - z) - 0.25, pick([0x67615a, 0x5f5a53, 0x6d665c, 0x57534e], r)); };
   tile(-45, 45, -35, 35, 7.5); tile(-4, 4, -72, -38, 4); tile(-22, 22, -115, -75, 5.5);
   for (const s of [-1, 1]) { for (let z = -34; z < -6; z += 4) glow(s * 3.6, 0.05, z, 0.22, 0.05, 2.4, C.gold, 1.2); for (let z = -70; z < -39; z += 3) glow(s * 3.55, 0.05, z, 0.18, 0.05, 1.8, lamp, 1.3); }
-  const pads = [[0, fy, oz + 10], [-24, fy, oz + 5], [24, fy, oz + 5]];
+  const pads = extended?[[0,fy,oz+10],[24,fy,oz+5]]:[[0, fy, oz + 10], [-24, fy, oz + 5], [24, fy, oz + 5]];
   for (const [px, , pz] of pads) {
     const z = pz - oz;
     S.tor(px, fy + 0.05, pz, 8.5, 0.22, C.gold, { rx: HALF, rs: 4, seg: 40 });
@@ -217,9 +219,11 @@ function buildDock(S, fy, oz, P, kind) {
     for (let y = 1; y < 5; y += 1.3) { vis(x, y, z, w + 0.3, 0.15, d + 0.3, pale); for (let u = -0.4; u <= 0.41; u += 0.16) vis(x + (w > d ? u * w : 0), y + 0.45, z + (w > d ? 0 : u * d), Math.min(w, 1.3) * 1.05, 0.5 + r() * 0.3, Math.min(d, 1.3) * 1.05, pick(cols, r)); }
   };
   const spots = {}, spot = (n, x, z, yaw) => { spots[n] = [x, fy, oz + z, yaw]; };
+  if(!extended){
   for (const x of [-15, -5, 5, 15]) console_(x, -112.6, 7, 2.2);
   glow(0, 8, -114.8, 30, 7, 0.3, 0x132c40, 1);
   for (let i = 0; i < 60; i++) glow((r() - 0.5) * 28, 5.2 + r() * 5.6, -114.6, 0.3 + r() * 2.4, 0.14, 0.08, pick([0x59d8ff, accent, C.gold], r), 1.5);
+  }
   if (kind === 'meridian') {
     // the reactor
     solid(-6, 6, 0, 0.45, -101, -89, P.b); solid(-4.5, 4.5, 0.45, 1.6, -99.5, -90.5, P.c);
@@ -241,6 +245,38 @@ function buildDock(S, fy, oz, P, kind) {
     for (const z of [-106, -98, -90]) for (const y of [0, 2]) { solid(-22, -18, y + 0.5, y + 0.9, z - 1.6, z + 1.6, dk); vis(-20, y + 1.02, z, 3.6, 0.24, 2.8, pick([C.teal, C.oxblood, C.sand], r)); vis(-21.3, y + 1.3, z, 0.8, 0.3, 2.2, C.cream); }
     for (const s of [-1, 1]) for (const x of [-3, 0, 3]) figures(x, -96 + s * 6.2, C.kinTrim);
     spot('varro', 0, -104, 0); spot('deke', -12, -84, HALF); spot('quartermaster', 16, -87, -HALF); spot('brief', 0, -86, Math.PI); spot('guardAct1Examiner', -12, -20, 0); spot('briefAct1MalekRelay', -7, -86, 0); spot('briefAct1MalekProjection', 0, -96, 0);
+  } else if (extended) {
+    // Resolute's genuine extra deck: first room is a working hangar office,
+    // followed by a walkable crew passage and a separate forward bridge.
+    // All furniture and hull collision use the existing native builder.
+    console_(-13,-95,5,2.4);console_(14,-91,5,2.4);
+    for(const z of [-106,-82])shelf(-20,z,2.2,5,[C.steel,C.teal,P.a,C.sand]);
+    solid(15,21,0,.75,-108,-102,P.c);vis(18,.9,-105,5.8,.28,5.8,P.b);
+    spot('briefCapitalHangar',-9.2,-95,Math.PI/2);
+    solid(-7,7,-3,0,-150,-118,deck);solid(-7,7,6,9,-150,-118,dk);
+    solid(-7,-4,0,6,-150,-118,wall);solid(4,7,0,6,-150,-118,wall);
+    solid(-26,26,-3,0,-216,-150,deck);solid(-26,26,14,17,-216,-150,dk);
+    solid(-26,-23,0,14,-216,-150,wall);solid(23,26,0,14,-216,-150,wall);
+    solid(-23,23,0,14,-216,-213,wall);solid(-23,-3,0,14,-150,-147,wall);solid(3,23,0,14,-150,-147,wall);solid(-3,3,5,14,-150,-147,wall);
+    tile(-4,4,-150,-118,4);tile(-23,23,-213,-150,6.5);
+    for(const z of [-114.8,-118.2,-146.8,-150.2]){
+      for(const x of [-3.5,3.5]){vis(x,2.6,z,.7,5.2,.4,P.t);glow(x,2.6,z,.12,4.3,.44,accent,1.6);}
+      vis(0,5.5,z,7.4,.8,.4,P.t);glow(0,5.95,z,5,.16,.4,accent,1.5);
+    }
+    for(let z=-145;z<=-122;z+=6){vis(0,5.7,z,7.6,.5,.7,pale);glow(0,5.82,z+2,2,.12,3.5,lamp,1.3);for(const x of [-3.5,3.5])glow(x,.06,z,.2,.04,3.4,accent,1.2);}
+    // The forward bridge is a distinct destination, with actual side seating,
+    // bunks, observation panels and route consoles, leaving an axial aisle.
+    for(const x of [-19,19])for(const z of [-165,-184]){solid(x-2,x+2,0,.68,z-3,z+3,P.c);vis(x,.82,z,3.8,.28,5.8,P.b);vis(x+Math.sign(x)*1.7,1.45,z,.5,1.1,5.8,P.t);}
+    for(const x of [-20,20]){solid(x-2,x+2,0,.72,-209,-201,P.a);vis(x,.88,-205,3.8,.28,7.8,C.teal);vis(x,1.03,-207.8,3.6,.14,1.7,C.cream);}
+    for(const z of [-160,-177,-198]){vis(0,13.7,z,44,.6,1.1,pale);for(const x of [-13,13]){vis(x,13.86,z,7,.24,4,dk);glow(x,13.66,z,5.8,.14,3.1,lamp,1.15);}}
+    for(const x of [-16,16]){console_(x,-193,7,2.6);console_(x,-207,7,2.6);}
+    glow(0,7,-212.8,38,5.5,.2,0x193749,1.15);
+    for(let x=-17;x<=17;x+=4){vis(x,7,-212.65,.25,5.6,.3,P.t);glow(x,6.3,-212.45,1.5,.16,.14,accent,1.5);}
+    for(const x of [-22.5,22.5])for(const z of [-158,-174,-189,-207]){vis(x,7,z,.35,4,7,dk);glow(x-Math.sign(x)*.26,7,z,.1,3.1,6.1,0x183c50,1.05);}
+    for(const z of [-160,-175,-190,-205])glow(0,.04,z,1.8,.04,8,accent,1.2);
+    spot('briefCapitalNav',10.2,-193,-Math.PI/2);
+    // The existing private-rest interaction uses a clear point beside the actual left bunk.
+    spot('briefCapitalBunk',-16.8,-202.5,Math.PI/2);
   } else if (kind === 'owned-sentinel') {
     // A compact owner-operated corvette: open bridge, communal seats,
     // bunk alcove and a maintenance bench. Keep the axial corridor clear.
@@ -320,12 +356,14 @@ function buildDock(S, fy, oz, P, kind) {
   S.greeble('-y', fy - 3, oz - 37, oz + 34, -46, 46, 110, 9, 2.4, [P.a, P.b, P.c]);
   S.greeble('y', fy + 17, oz - 117, oz - 73, -24, 24, 45, 7, 2, [P.a, P.b, P.c]);
   S.greeble('-y', fy - 3, oz - 117, oz - 73, -24, 24, 45, 7, 2, [P.a, P.b, P.c]);
-  S.windows('-z', oz - 118, -20, 20, fy + 4, fy + 10, 3, 2.8, 0.6, P.win, 1.4, 0.8);
+  if(!extended)S.windows('-z', oz - 118, -20, 20, fy + 4, fy + 10, 3, 2.8, 0.6, P.win, 1.4, 0.8);
   S.forest(-40, 40, fy - 5, oz - 30, oz + 25, 8, 16, -1);
   const nodes = [[0, 26], [-13, 22], [13, 22], [-34, -12], [34, -12], [-12, -8], [12, -8], [-10, -26], [10, -26], [0, -28], [0, -45], [0, -56], [0, -68], [0, -80], [-9, -84], [9, -84], [-9, -95], [9, -95], [-9, -105], [9, -105], [0, -106]].map(([x, z]) => [x, z + oz]);
+  if(extended)for(const [x,z] of [[0,-112],[0,-125],[0,-137],[0,-145],[0,-154],[-9,-160],[9,-160],[0,-176],[-9,-186],[9,-186],[10,-193],[0,-203]])nodes.push([x,z+oz]);
   return {
     mouth: [0, fy + 13, oz + 35], pads, floorY: fy, nodes, spots, out: [0, 0, 1],
-    bounds: { x0: -45, y0: fy, z0: oz - 115, x1: 45, y1: fy + 26, z1: oz + 35 },
+    bounds: { x0: -45, y0: fy, z0: oz - (extended?213:115), x1: 45, y1: fy + 26, z1: oz + 35 },
+    ...(extended?{areas:[[-45,45,-35,35,26],[-4,4,-72,-35,6],[-22,22,-115,-72,14],[-4,4,-150,-115,6],[-23,23,-213,-150,14]].map(([x0,x1,z0,z1,h])=>({x0,x1,z0:z0+oz,z1:z1+oz,y0:fy,y1:fy+h})),lamps:[[0,4,-132],[-13,10,-164],[13,10,-178],[-13,10,-201],[13,10,-201]].map(([x,y,z])=>[x,fy+y,z+oz,accent])}:{}),
   };
 }
 
@@ -906,7 +944,38 @@ function ownedBastion(quality){
   authorOwnedCapitalArt(S,'ownedBastion',P,quality);
   return S.out(230,dock);
 }
-const BUILD = { dreadnought, frigate, carrier, station, relay, wreck, tender, lighter, ownedSentinel, ownedWayfarer, ownedBastion };
+// Original Resolute stepped-keel support frigate: a long, terraced central
+// spine, broad lateral service shoulders and twin outboard drives. The
+// longer functional crew passage/forward bridge is authored in buildDock.
+// This is an original civilian support profile, not an NPC ship reskin.
+function ownedResolute(quality){
+  const S=new Ship(834,0),P={a:0x687988,b:0xb3c3c6,c:0x354752,t:0xba9a55,g:0x78d8bf,win:[0xcce8d9,0xf9df9e]};
+  S.dens=.55;
+  const dock=buildDock(S,0,78,P,'owned-resolute');
+  // Three longitudinal stepped plates, wholly outside the occupied deck.
+  S.solid(0,-17,-44,54,12,264,P.c);S.taper(0,-16,-174,44,12,48,.55,.55,P.a);S.col(0,-16,-174,40,12,48);
+  S.solid(0,35,-23,64,12,208,P.a);S.solid(0,46,-87,46,13,150,P.b);
+  S.taper(0,56,-144,32,13,54,.55,.6,P.a);S.col(0,56,-144,30,13,54);
+  S.solid(0,28,-158,52,14,65,P.a);S.taper(0,29,-183,48,12,30,.48,.6,P.b);S.col(0,29,-183,42,12,30);
+  S.windows('-z',-194,-18,18,25,32,3.5,3,.9,P.win,1.7,1.2);
+  for(const x of [-61,61]){
+    // Flat service shoulders are a different outline from the rounded
+    // Wayfarer pods, split Sentinel spines and Bastion exposed ribs.
+    S.solid(x,16,18,24,17,174,P.a);S.taper(x,18,-76,24,17,35,.55,.55,P.b);S.col(x,18,-76,22,17,35);
+    S.solid(x,29,8,29,8,126,P.b);S.bar([x,31,-57],[Math.sign(x)*31,40,-57],3.2,P.t);
+    S.bar([x,31,48],[Math.sign(x)*31,40,48],3.2,P.c);
+    S.windows(x<0?'-x':'x',x+Math.sign(x)*12.5,-56,88,14,23,4.5,5,.85,P.win,2.2,1.0);
+    for(const z of [-45,-4,37,78]){S.box(x,34,z,22,1.7,3.2,P.t);S.box(x,34.93,z,15,.16,.9,P.g,{glow:1.3});}
+    S.zcyl(x,-11,101,12,16,68,P.c,{seg:14});S.col(x,-11,101,31,31,68);
+    S.tor(x,-11,136,15,1.25,P.t,{seg:22,rs:5});S.zcyl(x,-11,139,10,10,3,P.g,{seg:16,glow:2});
+    S.bar([x,7,62],[x,-3,104],2.2,P.b);
+    S.greeble('y',33.1,-65,82,x-10,x+10,35,6,1.5,[P.a,P.b,P.c]);
+  }
+  S.box(0,52,-77,21,4,85,P.c);S.bar([0,54,-115],[0,54,-39],1.2,P.t,{glow:1});
+  S.cyl(0,58,-108,6,9,9,P.b,{seg:14});S.mast(0,63,-108,13,1,P.g);
+  return S.out(345,dock);
+}
+const BUILD = { dreadnought, frigate, carrier, station, relay, wreck, tender, lighter, ownedSentinel, ownedWayfarer, ownedBastion, ownedResolute };
 // Capital hulls are immutable in local coordinates; destruction animates their
 // groups, not their vertices. Keep every geometry/attribute and tint independent
 // for GPU disposal and appearance, but share byte-identical CPU position/normal
