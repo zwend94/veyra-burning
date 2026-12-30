@@ -77,7 +77,7 @@ LIST.push(['node-equipment-appearance','equipment-appearance.mjs'],['node-rpg-sy
 LIST.push(['node-native-orbital-art','native-orbital-art.mjs'],['native-orbital-flight-desktop','native-orbital-flight.cjs','desktop'],['native-orbital-flight-phone','native-orbital-flight.cjs','phone']);
 LIST.push(['node-mini-golf','mini-golf.mjs'],['mini-golf-desktop','mini-golf-browser.cjs','desktop'],['mini-golf-phone','mini-golf-browser.cjs','phone'],['mini-golf-round-desktop','mini-golf-round-browser.cjs','desktop','300'],['mini-golf-round-phone','mini-golf-round-browser.cjs','phone','300']);
 const env = { ...process.env, NODE_PATH: [path.join(ROOT, 'node_modules'), process.env.NODE_PATH].filter(Boolean).join(path.delimiter) };
-LIST.push(['node-world-lifecycle','world-lifecycle.mjs'],['node-zone-session','zone-session.mjs'],['node-render-service','render-service.mjs'],['node-orbit-stream','orbit-stream.mjs'],['node-asset-catalog','asset-catalog.mjs'],['node-building','building.mjs'],['zone-recovery','zone-recovery.cjs'],['node-habes-collision','habes-collision.mjs'],['node-world-packages-50','world-packages-50.mjs']);
+LIST.push(['node-world-lifecycle','world-lifecycle.mjs'],['node-zone-session','zone-session.mjs'],['node-render-service','render-service.mjs'],['node-orbit-stream','orbit-stream.mjs'],['node-asset-catalog','asset-catalog.mjs'],['node-building','building.mjs'],['zone-recovery','zone-recovery.cjs'],['node-habes-collision','habes-collision.mjs'],['node-world-packages-50','world-packages-50.mjs'],['node-planet-package','planet-package.mjs']);
 LIST.push(['node-galactic-world-packages','galactic-world-packages.mjs'], ...['desktop','phone'].map(profile =>
   ['asset-production-visual-'+profile,'asset-production-visual.cjs',profile,'300']));
 LIST.push(['node-galactic-expansions','galactic-expansions.mjs'],['node-galactic-resources','galactic-resources.mjs'],['node-galactic-preservation','galactic-preservation.mjs'],['node-galactic-campaign-catalogue','galactic-campaign-catalogue.mjs']);
@@ -149,7 +149,7 @@ const jobs = selected.map(([name, file, ...a]) => {
     if (selected.some(([name]) => name.startsWith('node-galactic-'))) for (const d of ['docs/data', 'tools/galactic-resource-check.mjs', 'assets']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => name === 'node-flight-hud') && !files.includes('css')) files.push('css');
     if (selected.some(([name]) => name === 'node-orbit-stream')) files.push('tools/build-hull-plans.mjs');
-    if (selected.some(([name]) => ['node-asset-catalog', 'node-building', 'node-character-lifetime'].includes(name)) && !files.includes('assets')) files.push('assets');
+    if (selected.some(([name]) => ['node-asset-catalog', 'node-planet-package', 'node-building', 'node-character-lifetime'].includes(name)) && !files.includes('assets')) files.push('assets');
     if (selected.some(([name]) => name === 'node-asset-forge')) for (const d of ['assets', 'tools']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => /^node-(asset-(shard|index|library)|galactic-)/.test(name))) for (const d of ['tools/asset-manifests.mjs', 'tools/registry/characters.mjs', 'assets']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => name === 'node-asset-cache' || name.startsWith('asset-cache-'))) files.push('sw.js');

@@ -30,7 +30,7 @@ import {registerGround,makeOwnedGround} from './ground.js';
 import {buildRover,ROVER,WHEEL_R} from './khrover.js';
 import {claimGround,groundRecord} from './vehicle-state.js';
 import {removeVehicle,placePlayer} from './player.js';
-import {storeItem,takeStored} from './safehouse.js';
+import {storeItem,takeStored,registerLeasedResidence} from './safehouse.js';
 import {linkNodes,populate} from './crowd.js';
 const root=zoneRoot(ELYNDRA),center=V3(...CENTER);
 const paint=orbitalPaint;
@@ -42,6 +42,7 @@ const save=()=>G.api.save(), today=()=>Math.floor(Date.now()/86400000), near=(p,
 const LOCAL_STOCK={salvage:[['medkit',4],['repair_kit',5],['boost_charge',2],['circuit',8],['scrap',12]]};
 const COMMODITIES={crownwater:{medgel:.9,lumen:1.18,silk:1.1},'verdant-reach':{medgel:1.2,filters:1.15,saltroot:1.05},'shattered-coast':{coolant:.82,lumen:.9,filters:1.12}};
 for(const r of REGIONS){if(COMMODITIES[r.id])registerMarket({who:r.id+'-stores',world:ELYNDRA,zone:ELYNDRA,place:r.id,name:r.name+' Stores',mul:COMMODITIES[r.id]});registerMerchant({id:r.id+'-stores',name:r.name+' Stores',spec:r.kind==='salvage'?'salvage':'general',goods:!!COMMODITIES[r.id],who:COMMODITIES[r.id]?r.id+'-stores':null,place:r.id,zone:ELYNDRA,world:ELYNDRA,spot:[r.x+17,r.y,r.z-10],faction:'traders',purse:750,mul:1.02,buys:['utility','material','salvage','component'],stock:LOCAL_STOCK[r.kind]||[['medkit',4],['repair_kit',3],['boost_charge',2],['circuit',4],['scrap',5]],services:['repair','craft']});}
+registerLeasedResidence({id:'crownwater-residence',name:'Crownwater residence',zone:ELYNDRA,place:'Crownwater',price:900,owned:flags=>flags.elyndra?.residence});
 const OWNER={planet:ELYNDRA,id:'tide-runner'},HOME={pos:[-10,8+ROVER.rest,25],yaw:0};
 registerGround(ELYNDRA,'tide-runner',{spec:{...ROVER,name:'Tiderunner',max:20,boost:32,bodyHeight:3.4},build:()=>buildRover(0x74a49a),support:(x,z)=>{const h=groundHeight(x,z);return h>1&&!hotGround(x,z)?h:NaN;},maxRise:.8,maxDrop:.9,animate:(v,s,dt)=>v.wheels.forEach(w=>w.rotation.x-=s*dt/WHEEL_R)});
 const leave={t:'Leave'};

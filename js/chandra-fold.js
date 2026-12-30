@@ -5,24 +5,14 @@ import {makePerson,animatePerson,LOOKS} from './people.js';
 import {ui} from './ui.js';
 import {grant} from './commerce.js';
 import {addXp,addStanding} from './rpg.js';
-import {note,CODEX} from './journal.js';
-import {registerContact,nudge} from './relations.js';
-import {registerMerchant} from './merchants.js';
-import {registerMarket,lasting} from './economy.js';
-import {registerResidence,visitRegisteredResidence} from './safehouse.js';
+import {note} from './journal.js';
+import {nudge} from './relations.js';
+import {lasting} from './economy.js';
+import {visitRegisteredResidence} from './safehouse.js';
 import {WILD_SITES as S} from './chandra-wilds-data.js';
 import {height} from './chandra-data.js';
 import {foldState,foldAct,foldObjective} from './chandra-fold-state.js';
-const WORLD='chandra',MARKET='chandra-margin-exchange',HOME='chandra-margin-lodge';
-const PEOPLE={reader:{id:'chandra-isha',name:'Archivist Isha Drenn',coat:0x74617e},keeper:{id:'chandra-lor',name:'Keeper Lor Harin',coat:0x574562},recorder:{id:'chandra-vel',name:'Surveyor Vel Tern',coat:0x956e80}};
-for(const q of Object.values(PEOPLE))registerContact(q.id,q.name,'Chandra');
-registerMarket({who:MARKET,world:WORLD,zone:WORLD,place:'chandra-orchard',name:'Margin Refuge Provisions',mul:{medgel:.93,botanicals:1.08,saltroot:.84}});
-registerMerchant({id:MARKET,who:MARKET,name:'Margin Refuge Provisions',place:'chandra-orchard',zone:WORLD,world:WORLD,spot:[S.market[0],height(...S.market),S.market[1]],spec:'general',goods:true,faction:'traders',purse:720,mul:1,buys:['utility','food','medical','material'],stock:[['quiet_salts',5],['medkit',4],['weave_fibre',5],['bitterleaf',3]],services:['food']});
-registerResidence({id:HOME,zone:WORLD,name:'Margin Refuge Lodge',price:1150,blurb:'A small stone lodging by the western walking path, with shared locker and rest.'});
-Object.assign(CODEX,{
- 'chandra-margin-grove':{id:'chandra-margin-grove',cat:'places',title:'Margin Grove',text:'An orchard field station beyond the western forest ridges. The civic archivists record contemporary practice and the margins of disputed copies.'},
- 'chandra-folded-sky':{id:'chandra-folded-sky',cat:'places',title:'Hall of the Folded Sky',text:'A living practice hall near weathered stone. The standing markers are not signed, and no contemporary custodian claims to have founded all of them.'}
-});
+import {WORLD,MARKET,HOME,PEOPLE} from './chandra-civic-catalog.js';
 const at=k=>V3(S[k][0],height(...S[k]),S[k][1]);
 const read=()=>foldState(G.flags.chandra?.fold),day=()=>Math.floor(Date.now()/86400000),ready=()=>G.flags.chandra?.step===9;
 const verdict={commons:'The hall belongs to public visitors; the custodians publish separate uncertainties.',supervised:'The hall opens by supervised visits, the observations remain public.',deferred:'The hall stays as it was pending an independent survey. No religious conclusion was entered.'};

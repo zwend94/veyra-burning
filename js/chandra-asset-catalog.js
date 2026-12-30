@@ -1,7 +1,6 @@
 // The Chandra surface package declares exactly its existing native asset consumers.
 // Boot records and procedural terrain/people remain separate. Mount-scoped
-// acquisition is enforced by the shared catalogue, with no new asset IDs.
-import { createAssetCatalog } from './asset-catalog.js';
+// acquisition is enforced by the planet package, with no new asset IDs.
 import { DISPLAYS, CIVIC_ASSETS } from './chandra-data.js';
 import { NORTHERN_CIRCLE } from './chandra-northern-data.js';
 
@@ -34,5 +33,3 @@ export const CHANDRA_SURFACE_ASSET_IDS=Object.freeze([...new Set([
   ...[...WILD_PROP_ROWS,...CERAMIC_PROP_ROWS,...NORTH_PROP_ROWS,...CULTURAL_PROP_ROWS].map(a=>a.id),
   'metro-civic-colonnade',
 ])].sort());
-const catalog=createAssetCatalog([{id:'chandra-surface',assets:CHANDRA_SURFACE_ASSET_IDS}]);
-export const openChandraSurfaceCatalog=options=>catalog.open('chandra-surface',options);
