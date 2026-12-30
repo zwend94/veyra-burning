@@ -695,6 +695,120 @@
       "lod": "ultra of four tiers sharing joints, bounds and seven draws",
       "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
       "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "market-vendor-medium",
+      "path": "assets/characters/market-vendor-medium.glb",
+      "format": "glb",
+      "title": "Market vendor — recovered medium candidate",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Held native-quality candidate for market-vendor; no automatic substitution or gameplay activation. Review-only explicit asset inspection.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cast-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/72f1678418f36e29c60c94a78143f9adb7ae11cc/tools/build-cast-assets.mjs",
+      "bytes": 137244,
+      "sha256": "f59b3af1ac29ed4984c13e0c2415a379b99ad75ccaa65afe2817e26e7b2f7be4",
+      "triangles": 4404,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.735,
+        0.33
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        [
+          0.286,
+          1.732,
+          0.175
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        "max": [
+          0.286,
+          1.732,
+          0.175
+        ]
+      },
+      "lod": "Recovered medium geometry for canonical market-vendor; pending scoped quality admission",
+      "optimization": "Original compact rigid jointed geometry and four unchanged authored clips; no external assets.",
+      "status": "Exception — recovered exact original, automatic quality selection intentionally disabled"
+    },
+    {
+      "id": "market-vendor-high",
+      "path": "assets/characters/market-vendor-high.glb",
+      "format": "glb",
+      "title": "Market vendor — recovered high candidate",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Held native-quality candidate for market-vendor; no automatic substitution or gameplay activation. Review-only explicit asset inspection.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cast-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/72f1678418f36e29c60c94a78143f9adb7ae11cc/tools/build-cast-assets.mjs",
+      "bytes": 165904,
+      "sha256": "431f4fae7ac8ff9efaf385856e0f832774c399beebff568471395caebaaec58a",
+      "triangles": 5348,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.735,
+        0.33
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        [
+          0.286,
+          1.732,
+          0.175
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        "max": [
+          0.286,
+          1.732,
+          0.175
+        ]
+      },
+      "lod": "Recovered high geometry for canonical market-vendor; pending scoped quality admission",
+      "optimization": "Original compact rigid jointed geometry and four unchanged authored clips; no external assets.",
+      "status": "Exception — recovered exact original, automatic quality selection intentionally disabled"
     }
   ]
 }
