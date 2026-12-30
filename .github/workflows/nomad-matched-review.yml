@@ -19,9 +19,9 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 5f4417bd1bbd4c7b6026bc417d8aaafde6d9805d
+          ref: 899e7998fd8d8c21e75c832d3802d6f9c4d8f949
           path: runtime
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -29,8 +29,8 @@ jobs:
       - name: Verify both immutable source trees and copy comparison harness only
         run: |
           cd runtime
-          test "$(git rev-parse HEAD)" = "5f4417bd1bbd4c7b6026bc417d8aaafde6d9805d"
-          test "$(git rev-parse HEAD^{tree})" = "8c54a79bbb312e25c6b574980e48ecf550a79c07"
+          test "$(git rev-parse HEAD)" = "899e7998fd8d8c21e75c832d3802d6f9c4d8f949"
+          test "$(git rev-parse HEAD^{tree})" = "5eae70a8331d33f0890a2376665270a351cb712f"
           test "$(git rev-parse 9a280a63872539c0898861130a747ce54f763828^{tree})" = "e72855b2cdf4040ea78da4c556c59d9e5a8ef8e1"
           git log -1 --format='commit %H, tree %T'
           cp ../diagnostic/tools/nomad-matched-review.cjs tests/nomad-matched-review.cjs
