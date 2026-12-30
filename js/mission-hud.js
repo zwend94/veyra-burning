@@ -22,14 +22,18 @@ export function createMissionHud(root, { $, button, show, coarse }, cards, prefs
     show(sec, false);
   }
   const placed = { obj: null, job: null };
+  // A card's own Hide is the group's collapse, so the header offers the way back
+  for (const key of ['obj', 'job']) cards[key].tracker.close?.addEventListener('click', () => { if (placed[key]) setCollapsed(placed[key], true); }, true);
   // desktop opens by default; a touch screen starts at the compact headings
   const isCollapsed = id => prefs.collapsed(id) ?? coarse.matches;
   function paintGroup(g) {
     const collapsed = isCollapsed(g.id), open = !collapsed && g.count > 0;
-    g.head.setAttribute('aria-expanded', String(open));
     g.sec.classList.toggle('collapsed', collapsed);
     g.head.setAttribute('aria-label', `${missionClass(g.id).label}: ${g.count} active objective${g.count === 1 ? '' : 's'}. ${collapsed ? 'Expand' : 'Collapse'}`);
-    for (const key of g.cards) cards[key].tracker.choose(open);
+    // an explicit player choice is final; otherwise the card keeps its default, and an authored lesson may open it
+    for (const key of g.cards) { const t = cards[key].tracker; if (prefs.collapsed(g.id) === null) t.base(!collapsed); else t.choose(open); }
+    // what the card actually shows (an authored lesson can open a compact default)
+    g.head.setAttribute('aria-expanded', String([...g.cards].some(k => !cards[k].panel.hidden)));
   }
   function setCollapsed(id, v) { prefs.setCollapsed(id, v); paintGroup(groups[id]); }
   // classes: { obj: 'main' | null, job: 'side' | null }; cheap when nothing changed

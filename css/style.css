@@ -930,19 +930,20 @@ body.touch .sigchip { left: 10px; bottom: auto; top: calc(92px + var(--safe-t, 0
 .mt-name { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .mt-n { flex: none; min-width: 16px; padding: 0 5px; border-radius: 8px; text-align: center; font-size: 12px; background: var(--mc); color: var(--noir-background); }
 .mt-chev { flex: none; width: 6px; height: 6px; border-right: 2px solid var(--mc); border-bottom: 2px solid var(--mc); transform: rotate(45deg) translate(-1px, -1px); transition: transform .12s; }
-.mt-g.collapsed .mt-chev { transform: rotate(-45deg); }
+.mt-head[aria-expanded="false"] .mt-chev { transform: rotate(-45deg); }
 .mt-body { display: flex; flex-direction: column; min-width: 0; }
-.mt-g.collapsed .mt-body { display: none; }
-.mt-g .obj, .mt-g .obj.job { min-width: 0; border-left: 0; padding: 2px 8px 6px 9px; background: transparent; overflow-wrap: anywhere; }
+.mt-g .obj, .mt-g .obj.job { min-width: 0; border-left: 0; background: transparent; }
+.mt-g .obj:not([data-flight-lesson="true"]) { padding: 2px 8px 6px 9px; overflow-wrap: anywhere; }
 .mt-g .obj em { color: var(--mc); }
-.mt-g .obj b { font-size: 15px; color: var(--mc); }
-.mt-g .obj p { font-size: 13px; }
+.mt-g .obj:not([data-flight-lesson="true"]) b { font-size: 15px; }
+.mt-g .obj b { color: var(--mc); }
+.mt-g .obj:not([data-flight-lesson="true"]) p { font-size: 13px; }
 .mt-g .obj small, .mt-g .obj .hint { overflow-wrap: anywhere; }
 .mt-g .objective-restore { display: none !important; }
 .mt-g .obj:not([data-flight-lesson="true"]) .objective-hide { display: none; }
 body.touch .mt-head { min-height: 32px; font-size: 12px; }
-body.touch .mt-g .obj b { font-size: 12px; }
-body.touch .mt-g .obj p { font-size: 12px; }
+body.touch .mt-g .obj:not([data-flight-lesson="true"]) b { font-size: 12px; }
+body.touch .mt-g .obj:not([data-flight-lesson="true"]) p { font-size: 12px; }
 /* Mobile Missions visibility button, immediately left of More */
 .touch-missions { font-size: 10px; line-height: 1.05; padding: 0; }
 .touch-missions[aria-pressed="false"] { border-style: dashed; }
@@ -958,3 +959,12 @@ body.touch[data-mode="fly"] .touch-missions { top: calc(96px + var(--safe-t)); r
 .map .mission-filters { display: flex; flex-wrap: wrap; gap: 4px; }
 .map .mission-pins { flex-wrap: wrap; max-height: 30vh; overflow-y: auto; }
 .map .mission-pins .btn { text-align: left; white-space: normal; }
+/* An authored first-flight lesson owns the corner: its group header steps aside so the card keeps its clear position */
+body.touch[data-mode="fly"] .mt-g:has(.obj[data-flight-lesson="true"]:not([hidden])) { border-left-width: 0; background: transparent; }
+body.touch[data-mode="fly"] .mt-g:has(.obj[data-flight-lesson="true"]:not([hidden])) .mt-head { display: none; }
+/* the lesson card is narrower under the 30% bound, so trim its spacing to keep it clear of the speed slider label */
+body.touch[data-mode="fly"] #hud .tl .obj[data-flight-lesson="true"] .hint { margin-top: 1px; gap: 1px 10px; }
+body.touch[data-mode="fly"] #hud .tl .obj[data-flight-lesson="true"] { row-gap: 0; }
+@media (orientation: landscape) and (max-height: 560px) {
+  body.touch[data-mode="fly"] #hud .tl:has(.obj[data-flight-lesson="true"]:not([hidden])) { top: calc(var(--flight-coach-top) - 4px); }
+}

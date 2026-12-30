@@ -173,14 +173,14 @@ function objectiveTracker(parent, panel, label, shortcut) {
   }
   // A player's explicit choice is sticky for this HUD's lifetime. Automatic
   // previews remain a desktop default, not a timer on an explicitly opened card.
-  let key = '', present = false, timer, preference = null, lesson = false;
+  let key = '', present = false, timer, preference = null, lesson = false, base = null; // base: the group's default when the player has made no choice
   function choose(expanded) { preference = expanded; paint(expanded); }
   function paint(expanded) {
     clearTimeout(timer);
     if (expanded && lesson) parent.dispatchEvent(new CustomEvent('objective-expand', { detail: panel }));
     show(panel, present && expanded); show(restore, present && !expanded);
     restore.setAttribute('aria-expanded', String(present && expanded));
-    if (present && expanded && preference === null && !lesson) timer = setTimeout(() => paint(false), 6500);
+    if (present && expanded && preference === null && base === null && !lesson) timer = setTimeout(() => paint(false), 6500);
   }
   parent.addEventListener('objective-expand', e => {
     // On touch, choosing one expanded card replaces the other, not a second
@@ -200,7 +200,7 @@ function objectiveTracker(parent, panel, label, shortcut) {
     if (lesson !== nextLesson) { lesson = nextLesson; panel.setAttribute('data-flight-lesson', String(lesson)); }
     // Distances and progress counters update every frame; only new instructions or an actual lesson transition trigger a preview.
     const next = value ? JSON.stringify([value.title, value.text, lesson]) : '';
-    if (next !== key) { key = next; txt(summary, value?.text || value?.title || ''); paint(present && (preference ?? (lesson || !coarse.matches))); }
+    if (next !== key) { key = next; txt(summary, value?.text || value?.title || ''); paint(present && (preference ?? (lesson || (base ?? !coarse.matches)))); }
     else if (!present) paint(false);
   };
   update.toggle = () => {
@@ -208,7 +208,8 @@ function objectiveTracker(parent, panel, label, shortcut) {
     choose(panel.hidden);
     return true;
   };
-  update.choose = choose; update.panel = panel; update.restore = restore;
+  update.base = v => { base = v; paint(present && (preference ?? (lesson || v))); };
+  update.close = close; update.choose = choose; update.panel = panel; update.restore = restore;
   return update;
 }
 
