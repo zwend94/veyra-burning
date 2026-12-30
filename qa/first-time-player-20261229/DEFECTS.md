@@ -4,7 +4,7 @@ Revision 0b186ac. Rechecked on main 50e4c5d: QA-02 and QA-07 reproduce (shots/ma
 Synthetic step: Ashwater, Crownwater, Lantern Market and Glassmere were entered with VB.spawnAt for a look only (shots/pl-*.png); all loaded without page errors. Evidence labels: PLAY = observed in the running game, CALC = deterministic check in the game page, SRC = inferred from source.
 Game time is stepped; pilot/walker automation dispatches ordinary input events. Software rendering, no performance claims.
 
-Priority order: QA-12, QA-02, QA-06, QA-07, QA-03, QA-04, QA-10, QA-08, QA-11, QA-01.
+Priority order: QA-12, QA-02, QA-06, QA-07, QA-13, QA-03, QA-04, QA-10, QA-08, QA-11, QA-01.
 
 ## QA-01 Low: edge-clamped markers can sit under HUD panels
 (Replaces an earlier High claim, RETRACTED: "ship spawns 47 degrees off the first guide ring, ring hidden". That heading came from the test tool's pointer movement steering the ship. With no pointer movement the heading error is 0 degrees and the ring is centred and visible, shots/k-dom.png.)
@@ -70,6 +70,14 @@ Shot: shots/ph-shop.png
 
 ## QA-11 Low: the talk prompt shows an internal id
 Observed (PLAY): "Talk to quill" (lowercase) in Halden; the dialogue header says "Quill".
+
+## QA-13 Medium: the phone Controls screen lists no touch controls
+Ticket overlap: none found (PT038 is tutorial scope).
+Steps: 390x844 touch viewport, title screen, Controls.
+Expected: the thumb sticks and on-screen buttons explained.
+Observed (PLAY): keyboard, mouse and gamepad rows only.
+SRC: the CONTROLS list in js/ui.js (main 975fbba) has no touch rows.
+Shot: shots/q-controls.png
 
 ## Watch items, not yet confirmed
 - Marsh can be reached only by going round; the marker gives no route cue (shots/d-marsh.png). Automated walker only.
