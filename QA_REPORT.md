@@ -32,6 +32,18 @@
   changed. Trial merge with #502 at `ad73b078` is in the integration note.
 - Browser playtests were not run on this branch, and no physical device.
 
+## Converted free clips (#523) — 2026-12-30
+
+Software Chromium in a cloud container. No physical device.
+
+- `node tests/suite.cjs --tier=1 node-`: 159 of 159 pass. `tests/animation.mjs` also checks that the converted clips are CC0 and shipped as `library.json` holds them.
+- `tests/animation-live.cjs`, desktop and phone viewports: pass, including `explain` in Odessa's real conversation and `sit` on a Slack Hawser patron.
+- `retarget.py` gave the same `library.json` twice; converting the authored data without the library left `js/anim-data.js` unchanged.
+- Looked at: converted against authored still poses on Odessa's rig. Motion was judged from the channel ranges, not watched.
+- After merging main with #502, which changes `js/crowd.js`: the in-game animation check passed again at both sizes.
+- Not rerun: frame budgets, crowd figures and the model check. No runtime module changed; the clip data went from 86 to 83 KB.
+
+
 ## Master integration candidate — #502
 
 | Source PR | Exact source head | Scope in the candidate |
@@ -43,6 +55,7 @@
 | #516 | `0a6dbfa20fc50e92274d82f966efaa0003a84acd` | Independent runtime checks and Sevenbridge memory handoff |
 
 Documentation conflicts were resolved by preserving evidence from both sources. The vendor authoring fixture now runs through Tier 1 with the asset group. Check the combined native city fingerprint, asset capacity and lifecycle, exact candidate Acceptance, and desktop/touch routes before release. The [prior #502 evidence](https://github.com/zwend94/veyra-burning/pull/502) includes the isolated touch pass and the earlier grouped peak failure. Production verification is pending a merge.
+
 ## Authored animation prototype (#514) — 2026-12-30
 
 Software Chromium in a cloud container. No physical device.
@@ -190,6 +203,19 @@ Software Chromium only; no physical device, no visual sign-off, performance budg
 ## Unified mission tracking HUD, map Missions tab and journal — 2026-12-30
 
 Software Chromium only; no physical device and no visual sign-off. Passing: `tests/mission-presentation.mjs` (13), `objective-tracker.cjs`, `mission-hud.cjs` desktop/phone/phone-wide (class colours, tracker 340x79 desktop, 117x134 expanded phone, 240x32 landscape: all within 30% x 40%; per-category collapse and persistence; `;` and the Missions button hide panels and diamonds and keep collapse; Missions button adjacent to More; no overlap with health, radar or touch controls; map tab filters and 6 pins; journal default view), `map.cjs`, `map-planets.cjs`, `desktop-edge-markers.cjs`, `flight-coach-visibility.cjs`, `mobile-ux.cjs` phone and phone-wide, `opening.cjs`. Existing tests changed on purpose: touch categories expand independently; the category header replaces the per-card restore button. Not verified (owner: live Convergence activation is not a blocker; folding those events into the top campaign tier is a follow-up): Convergence (pink) and act-world (blue) classes in live play, save reload and travel marker rebuild, performance budgets, 117 px portrait legibility, journal givers beyond story, Convergence, the five side quests and the current world's campaign. Presentation only: no save field, progression or reward changed; preferences are in localStorage `vb.mission-hud.v1`. Zenith coverage: exception, UI-only.
+
+## Hidden meshes were freed over and over — 2026-12-30
+
+Software Chromium, local container and GitHub-hosted. No physical device.
+
+`js/gpu.js` frees the graphics memory of meshes nobody can see. It forgot each one after freeing it, so it found and freed it again on every other sweep, in every world, for as long as the mesh stayed hidden. It now tracks a hidden mesh only while the renderer has it uploaded.
+
+- **Garbage from landing at Sevenbridge to the notice board** (touch, sampled): 17.3 MB before, 5.6 MB after.
+- **Touch peak against its unchanged 260 MB ceiling**, run alone, local: main 248, 257, 260; with the fix 235, 240, 248. GitHub-hosted: before 236 to 264, 2 of 7 failed; with the fix 236, 239, 247, 249, 249, 259, 0 of 6 failed. One reading 1 MB under the ceiling means a rare failure is still possible.
+- **Nothing extra stays uploaded:** draws, triangles, geometries and textures in Sevenbridge, and geometries after leaving, are identical to main on both sizes.
+- **Checks:** 159 of 159 `node-` jobs. `node-gpu-sweep` is new and fails on the old code. Hosted, first attempt: Sevenbridge desktop and touch, both budgets, orbital views, metro, Chandra travel, zone recovery, Elyndra desktop and Habes.
+
+**Tried and not kept.** Remembering the radar's size instead of asking the page: no change. Reusing the array in `solid()`: same boxes and speed, no less garbage. What is left is spread thinly over the HUD, crowd and radar.
 
 ## Recovered Foundry industrial haul-lane paint
 

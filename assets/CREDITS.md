@@ -16,6 +16,10 @@ Every file under `assets/` has a row below. A file without one is not used or re
 - The first asset in the main game also makes the line "All models, sound and music are generated in code" in `js/ui.js` untrue: change it then.
 - The models built from 3D Builds sources were designed for this project; their sources and STL exports are under `tools/cad/`. The isolated workbench uses a strict project-profile GLB loader without touching vendor code. A general third-party model loader, if required, is vendored by the lead only.
 
+## Converted data outside `assets/`
+
+Two animation clips (`sit`, `explain`) in `js/anim-data.js` are converted from Quaternius' [Universal Animation Library](https://opengameart.org/content/universal-animation-library) (standard pack, CC0-1.0, read 2026-12-30). The pack's files are not in the repository; `tools/animation/library.json` holds the converted numbers. See [ANIMATION_PIPELINE.md](../docs/ANIMATION_PIPELINE.md#free-sources-first).
+
 ## Assets
 
 The Relief Shuttle Medium/High/Ultra, Kharuun dwelling Ultra, table set Ultra and dockhand Ultra use original Veyra Burning geometry and original generated shuttle plating. The exact source, hashes and per-tier usage are recorded in the manifest. License Apache-2.0. [Production builder](../tools/build-asset-production.mjs) · [Tier registry](../tools/registry/production-tiers.mjs) · [Vendor decoder notices](../js/vendor/three/asset-loader-licenses/)
