@@ -27,6 +27,7 @@ export const ASSET_QUALITY=Object.freeze({
   'elyndra-field-canopy':Object.freeze({range:30,medium:'elyndra-field-canopy-medium',high:'elyndra-field-canopy-high'}),
   'kharuun-hab':Object.freeze({range:36,medium:'kharuun-hab-medium',high:'kharuun-hab-high',ultra:'kharuun-hab-ultra'}),
   'dockhand':Object.freeze({range:12,medium:'dockhand-medium',high:'dockhand-high',ultra:'dockhand-ultra'}),
+  'market-vendor':Object.freeze({range:12,medium:'market-vendor-medium',high:'market-vendor-high'}),
   'lord-malek':Object.freeze({range:18,medium:'lord-malek-medium',high:'lord-malek-high',ultra:'lord-malek-ultra'}),
   'carnivorous':Object.freeze({range:18,medium:'carnivorous-medium',high:'carnivorous-high',ultra:'carnivorous-ultra'}),
   'odessa':Object.freeze({range:18,medium:'odessa-medium',high:'odessa-high',ultra:'odessa-ultra'}),
