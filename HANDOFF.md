@@ -4,6 +4,13 @@
 
 Branch `design/gameplay-depth`, draft PR #425. Not merged or deployed. Design and status: [docs/design/gameplay-depth](docs/design/gameplay-depth/README.md). Deeds (`js/deeds.js`, `js/deeds-veyra.js`), build approaches (`js/approaches.js`), helpers (`js/assist.js`), market crises (`js/crisis.js`), friends' requests (`js/calls.js`) and home parcels (`js/table.js`). Saves stay format 2; one optional table, `flags.deeds`. A new world adds rows through `registerDeeds`, `registerApproaches`, `registerHelper`, `registerCrisis`, `registerCall` and `registerTableItem`. Zenith coverage: exception — these read normal saves and add no sandbox state. Open: field cases (E8) and passengers (E9) need written content; ground surprises off Veyra (E10) belong on the lifecycle work in #424.
 
+### Open before merging PR #425 — for the integration coordinator to decide
+
+Neither is fixed. Both come from review comments on the PR.
+
+1. **Phone shop screen:** the new crisis text and hand-over button have not been checked in a phone layout. Affects the merchant sheet (`js/shop.js`) for players on a phone while a crisis is open at that merchant. A separate playtest (#440) already found Buy below the scroll fold at 844×390, and these rows add more content to that sheet.
+2. **Merchant refusal:** `openCrises` and `relieve` (`js/crisis.js`) do not apply the merchant's refusal rule (`barred` in `js/commerce.js`). A player a merchant will not deal with can still hand over the crisis goods there and get the pay, standing and remembered deed. Decide whether a crisis is a deliberate exception or should be refused.
+
 ## Gameplay and playtest remediation checkpoint — 2026-12-29 19:29 CST
 
 Source baseline `404a4d0668caa8deae474364ddd681a22563ea74`; #450 was subsequently merged as `72cdd79` while this documentation was prepared. The exact release/evidence ledger is in [QA](QA_REPORT.md#fourth-gameplay-integration-and-playtest-evidence--2026-12-29-1929-cst); the dedicated auditor owns individual PT002–055 status and updates separately. PT001 is untouched. No production deployment assertion is made from source or hosted CI alone. Subsequent #453 ledger merged `d2391ebf`; #420 asset kit merged `c1c87a53`, exact gate [52653840290](https://github.com/zwend94/veyra-burning/actions/runs/52653840290), production READY per coordinator. Twenty families/60 authored GLBs are deliberately unplaced; original 174 rows unchanged, total 234/256. #451 generated-registry overlap requires owner reconciliation (expected 254/256), owner notified, not a release or runtime placement.
