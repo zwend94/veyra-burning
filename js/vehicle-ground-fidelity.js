@@ -218,19 +218,21 @@ export function authorTierGroundShell(k,id,q){
   if(q>=1)grille(k,0,.8,-2.24,.84,.4,q===2?6:3);
  }else{
   // Nomad: practical two-axle scout; sloped visor, exposed roof roll bars,
-  // shallow sample rack and lighter trail fenders.
+  // open sample tray with raised tapered dust walls and lighter trail fenders.
   k.wedge(0,.18,-.1,1.88,.68,4.45,.6,.80,color,{dy:.1,flat:true});
-  panel(k,0,.59,-1.56,1.69,.5,1.04,color,.71,.8);
+  panel(k,0,.59,-1.56,1.69,.5,1.04,color,.55,.68);
   k.wedge(0,.77,-1.05,1.5,.45,.12,.94,.76,GLASS,{dy:.03,flat:true});
   panel(k,0,.73,-.27,1.53,.38,1.72,GLASS,.85,.88);
   panel(k,0,.95,-.5,1.68,.17,1.73,DARK,.84,.94);
-  panel(k,0,.55,1.3,1.55,.38,1.61,0xb69361,.89,.87);
+  // Survey cargo lies below the raised weather guards, rather than
+  // the original visually solid slab. Same one tapered floor piece.
+  panel(k,0,.50,1.3,1.55,.27,1.61,0x756247,.89,.87);
   for(const s of S){
    for(const z of [-1.67,1.67])curveFender(k,s,z,1.15,.43,color,.71);
    beam(k,s*.76,.83,.18,.11,1.2,.12,DARK);
-   beam(k,s*.82,.31,1.29,.15,.7,1.55,0x9d8152);
+   panel(k,s*.76,.72,1.29,.23,.55,1.55,0xb69361,.52,.76);
    beam(k,s*.9,.19,-.44,.18,.17,1.21,STEEL);
-   if(q>=1){hatch(k,s*.42,.83,1.44,.49,.78,DARK);grille(k,s*.49,.88,-1.57,.43,.46,q===2?5:3);}
+   if(q>=1){hatch(k,s*.42,.668,1.44,.49,.78,DARK);grille(k,s*.49,.88,-1.57,.43,.46,q===2?5:3);}
    if(q===2)for(const z of [-1.02,.63,1.74])beam(k,s*1.12,.57,z,.08,.1,.19,STEEL);
   }
   beam(k,0,1.47,1.05,1.2,.1,.37,GLASS);k.cyl(-.72,1.63,.8,.035,.035,.75,DARK,{seg:5});
