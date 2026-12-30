@@ -272,16 +272,12 @@ const STORY = [
   { title: 'Break Atmosphere', reward: 500, steps: () => [
     goTo('Take a ship up to orbit', () => ({ zone: 'city', pos: off(posOf('halden'), 0, 1600, 0), label: 'Orbit' }), () => G.zone === 'space'),
     goTo('Dock at the Long Patience', () => ({ zone: 'space', pos: posOf('patience'), label: 'Long Patience' }), () => G.api.dockedAt() === 'patience'),
-    talk('varro', 'Report to Commander Varro', [
-      ['Varro', 'Tamsin sends me a pilot who smells of fried dough.', 'It was a long climb.'],
-      ['Varro', 'We are one carrier, a few dozen fighters and a great deal of stubbornness. The Dominion has the sky.', 'Do you have a kitchen?'],
-      ['Varro', 'We have rations.', 'Then the sky is not all they took.'],
-      ['Varro', 'Help me take it back. Start by seeing Deke. Try not to like him; he finds it encouraging.', 'Aye, Commander.']]),
+    step('Report to Commander Varro on the Long Patience', { talk: 'varro', marker: () => npcMark('varro'), onTalk: s => reportVarro(s) }),
   ] },
   { title: 'First Blood', reward: 900, steps: () => [
     talk('deke', 'Join Deke on the flight deck', [
-      ['Deke', 'Refugee haulers, three of them, limping in from the Sump lift. Lancets have noticed.', 'How many lancets?'],
-      ['Deke', 'Enough. You get three finches and my good wishes. The finches are better.', 'Keep lunch warm.']]),
+      ['Deke', 'Three civilian haulers are coming up from the Sump lift. Families have been waiting for a chance to leave the lower city; Varro has cleared sleeping space on this deck for them.', 'What happens when they arrive?'],
+      ['Deke', 'Our berth crews will receive them. When you are ready, launch from the Long Patience and follow the convoy marker. What matters is who comes back, not a score on a flight recorder.', 'I’ll meet them outside.']]),
     step('Launch and keep the refugee convoy alive', { cp: true, hot: true,
       marker: () => ({ zone: 'space', pos: off(posOf('patience'), 0, 40, -700), label: 'Convoy' }),
       tick: (s, b, dt) => {
@@ -305,8 +301,8 @@ const STORY = [
       },
       sub: s => (s.d.convoy ? `Wave ${s.d.wave} of 2. Haulers ${s.d.convoy.filter(e => e.alive).length}/3` : '') }),
     talk('deke', 'Return to the Long Patience and talk to Deke', [
-      ['Deke', 'Three hundred people are asleep on my hangar floor because of you.', 'Did any of them bring food?', 'haulers'],
-      ['Deke', 'One gave me a jar of pickles. It is for you. I ate two.', 'Traitor.']]),
+      ['Deke', 'The people who made it are settling in the hangar. The berth crew is taking names and finding places to sleep. We won’t claim a safe arrival for anyone we haven’t accounted for.', 'How can I help the arrivals?', 'haulers'],
+      ['Deke', 'One of the passengers left a jar of pickles for you. The gift is theirs, not the Kindling’s. I only tested one. Or two.', 'Tell them they’re welcome.']]),
   ] },
   { title: 'Put Out Its Eyes', reward: 1200, steps: () => [
     talk('varro', 'Get your orders from Varro', [
@@ -442,6 +438,29 @@ function pitch(s) {
     { t: 'Why should I trust the Kindling?', f: later(trust) },
     { t: 'Not yet.', f: later(() => toast('Tamsin will wait in the booth.')) },
   ]);
+  menu();
+}
+
+// A report at the actual carrier contact is a player conversation, not an
+// automatic transition. The original chapter still completes on acceptance.
+function reportVarro(s) {
+  const flags = G.flags;
+  let closed = false;
+  const live = () => !closed && !s.done && flags === G.flags;
+  const ask = pages => later(() => { if (live()) converse(pages, menu); });
+  const menu = () => {
+    if (!live()) return;
+    choose('Commander Varro', 'Long Patience · Flight deck', 'The water was good? Then Tamsin sent you. This carrier has become a place for people with nowhere safe to go. Deke is arranging the next refugee arrivals; he needs pilots who know Veyra.', [
+      { t: 'I’ll speak to Deke.', f: later(() => { if (!live()) return; closed = true; s.done = true; }) },
+      { t: 'Who needs the Long Patience?', f: ask([
+        ['Varro', 'People from the lower city. A family can have its papers in order and still find a berth closed. We try to keep a place ready even when it costs us.', 'What can a pilot do for them?'],
+        ['Varro', 'Ask Deke about the incoming haulers. The people aboard have names, not just a number on a dispatch.', 'I understand.']]) },
+      { t: 'Why did Tamsin send me?', f: ask([
+        ['Varro', 'She sent someone who knows what it costs to fly from one terrace to another. I spent years moving freight before I took command here. I don’t intend to forget who the freight was for.', 'What will Deke need from me?'],
+        ['Varro', 'He will explain the next job himself. You can speak to him when you’re ready, or look around the carrier first.', 'Let me decide.']]) },
+      { t: 'Not yet. I want to look around.', f: later(() => { if (!live()) return; closed = true; toast('Commander Varro will wait on the flight deck.'); }) },
+    ]);
+  };
   menu();
 }
 

@@ -10,7 +10,7 @@ import { on, addDamageMod } from './combat-events.js';
 import * as Rel from './relations.js';
 import * as R from './rpg.js';
 import { spots } from './factionlife.js';
-import { CREW, BOWL_MEMORY } from './companion-lines.js';
+import { CREW, BOWL_MEMORY, DEKE_WING_MEMORY } from './companion-lines.js';
 
 export const IDS = Object.keys(CREW);
 export const GAP = 25;          // seconds between lines
@@ -278,7 +278,7 @@ export function createCompanions(H) {
     choose(CREW[id].name, CREW[id].verb, greeting(id) || 'What do you need?', [
       st.wait ? { t: 'With me', f: later(() => { write().wait = false; waitAt = null; answer('come'); save(); }) } : { t: 'Wait here', f: later(() => { write().wait = true; waitAt = Object.assign(ent.b.p.clone(), { zone: G.zone }); answer('wait'); save(); }) },
       st.stance === 'close' ? { t: 'Go ahead', note: 'They lead', f: later(() => { write().stance = 'ahead'; save(); }) } : { t: 'Stay close', note: 'They follow', f: later(() => { write().stance = 'close'; save(); }) },
-      ...errand(id), ...bowlMemory(id),
+      ...errand(id), ...bowlMemory(id), ...wingMemory(id),
       { t: 'Head home', note: 'They go back to their post', f: later(() => dismiss('leave')) },
       { t: 'Leave', f: later() },
     ]);
@@ -293,6 +293,19 @@ export function createCompanions(H) {
     const n = G.npcs?.[id];
     if (n && G.mode === 'foot' && n.zone === G.zone && n.pos.distanceTo(G.player.pos) < 8) { twin(id); ent = spawn(id, n.pos); }
     answer('join', id); toast(`${CREW[id].name} is with you`, 'good'); save();
+  }
+
+  // Both ordinary post and field dialogue can acknowledge earned trust.
+  // Preserve campaign greetings, reject an old callback after slot/stage
+  // replacement, and never write relationship or reward state for revisiting.
+  function wingMemory(id) {
+    if (id !== 'deke' || !G.joined || G.prologueActive) return [];
+    const flags = G.flags, tier = Rel.stage(id, flags), who = read(flags).who;
+    if (!DEKE_WING_MEMORY[tier]) return [];
+    return [{ t: 'How is the wing?', note: 'A quiet word with Deke', f: later(() => {
+      if (G.flags !== flags || !G.joined || G.prologueActive || Rel.stage(id, flags) !== tier || read(flags).who !== who) return;
+      converse(DEKE_WING_MEMORY[tier]);
+    }) }];
   }
 
   // ------------------------------------------------ her errand: "The Second Bowl"
@@ -349,7 +362,7 @@ export function createCompanions(H) {
   function services(id, busy) {
     if (!CREW[id] || G.prologueActive || c().who === id) return [];
     const why = gate(id);
-    return [{ t: 'Walk with me', note: why || 'Comes along on foot', off: !!why, f: later(() => invite(id)) }, ...errand(id, busy), ...bowlMemory(id)];
+    return [{ t: 'Walk with me', note: why || 'Comes along on foot', off: !!why, f: later(() => invite(id)) }, ...errand(id, busy), ...bowlMemory(id), ...wingMemory(id)];
   }
   function greeting(id) { const d = id === 'ilse' && bowlChoice(); return d ? CREW.ilse[d] : undefined; }
 

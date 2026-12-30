@@ -73,10 +73,32 @@ C.coachDid('lift'); t = run(base({ story: 1, near: 'lift' }), 3); ok(t?.id !== '
 delete G.flags.tips.drive; t = run(base({ foot: false, driving: true }), 3, 'pad'); ok(t?.id === 'drive' && t.keys[0][0] === 'Left stick', 'first drive teaches movement without a disconnected tutorial');
 delete G.flags.tips.dock; t = run(base({ foot: false, flying: true, near: 'dock' }), 20, 'touch'); t = run(base({ foot: false, flying: true, near: 'dock' }), 3, 'touch');
 ok(G.flags.tips.dock > 0, 'docking tip is shown when the interaction is available'); C.coachDid('dock');
+ok(C.tipById('dock').text.touch[0][0] === 'Dock', 'touch Dock coach names the actual contextual Dock control');
 delete G.flags.tips.land; t = run(base({ foot: false, flying: true, near: 'land' }), 3, 'keys');
 ok(t?.id === 'land' && t.keys[0][0] === 'E', 'land tip follows the available prompt rather than being always visible'); C.coachDid('land');
 delete G.flags.tips.map; t = run(base({ city: false, local: true, story: 0 }), 20, 'touch'); t = run(base({ city: false, local: true, story: 0 }), 3, 'touch');
 ok(G.flags.tips.map > 0, 'independent local campaigns can show the map tip before Veyra chapter two');
+
+// Opening the default Hero tab is not spending a point. The existing
+// point state remains authoritative and the existing dismissal remains valid.
+for (const dev of ['keys','pad','touch']) {
+  fresh(); G.flags.tips = Object.fromEntries(C.tipIds().filter(i=>i!=='level').map(i=>[i,'done']));
+  const hasPoint = base({ story:1, points:true });
+  t = run(hasPoint,3,dev);
+  ok(t?.id==='level' && t.keys.flat().some(s=>s.includes('Skills')) && t.keys.flat().includes('Learn'), dev+' skill tip names actual Skills tab and Learn');
+  C.coachDid('char'); t = run(hasPoint,.3,dev);
+  ok(t?.id==='level' && G.flags.tips.level!=='done', dev+' opening Character alone does not master unspent skill point');
+  t = run(base({story:1,points:false}),.3,dev);
+  ok(t?.id!=='level' && G.flags.tips.level==='done', dev+' spending existing skill point completes hint');
+}
+fresh(); G.flags.tips = Object.fromEntries(C.tipIds().filter(i=>i!=='level').map(i=>[i,'done']));
+run(base({story:1,points:true}),3,'touch'); C.coachDismiss();
+ok(G.flags.tips.level==='done' && run(base({story:1,points:true}),5,'touch')?.id!=='level','explicit dismissal still preserves mastered/dismissed preference for the skill tip');
+fresh(); G.flags.tips = Object.fromEntries(C.tipIds().filter(i=>i!=='level').map(i=>[i,'done']));
+run(base({story:1,points:true}),3);run(base({story:1,points:true}),16);run(base({story:1,points:true}),4);
+ok(G.flags.tips.level===2,'unspent point retains original bounded second reminder');
+run(base({story:1,points:true}),16);
+ok(run(base({story:1,points:true}),5)?.id!=='level','unspent point does not exceed bounded reminders');
 
 // old saves
 G.flags = {}; G.story = 4; C.veteran(); ok(C.tipIds().every(i => G.flags.tips[i] === 'done'), 'a save from before the tips, past the opening, gets none of them');
@@ -177,5 +199,31 @@ ok(G.story===2 && G.joined && G.credits===300, 'Broken Compass completes with th
 const done=upgrade(JSON.parse(JSON.stringify({v:2,story:G.story,step:missions.step(),flags:G.flags,credits:G.credits,joined:G.joined})),VEH);
 G.flags=done.flags; missions.start(done.step); missions.update(.1);
 ok(G.story===2 && G.credits===300 && /orbit/i.test(missions.objective()?.text||''), 'Continue starts the original next chapter without duplicate payout');
+
+// PT020/PT045: original carrier report is interactive and its optional
+// questions/defer do not silently finish the chapter or award money.
+reset(2); G.joined=true; G.zone='space';
+const beforeDock=api.dockedAt; api.dockedAt=()=> 'patience';
+missions.start(0); missions.update(.1); missions.update(.1); missions.talkTo('varro');
+const reportClick=re=>{const p=pending;pending=null;const o=p?.opts.find(v=>re.test(v.t));ok(!!o,`Varro offers ${re}`);o?.f();};
+ok(/Tamsin sent you/.test(pending?.text||'')&&/Long Patience/.test(pending?.sub||''),'carrier report acknowledges the existing cantina introduction');
+reportClick(/Who needs the Long Patience/); reportClick(/pilot do for them/); reportClick(/I understand/);
+ok(/Deke/.test(pending?.text||''),'civilian stakes question returns to the same report');
+reportClick(/Why did Tamsin send me/); reportClick(/Deke need from me/); reportClick(/Let me decide/);
+const staleReport=pending?.opts.find(o=>/speak to Deke/.test(o.t))?.f;
+reportClick(/Not yet/); staleReport?.(); missions.update(.1);
+ok(G.story===2 && G.credits===0 && /Varro/.test(missions.objective()?.text||''),'defer and stale report action do not advance or pay');
+const reportSave=upgrade(JSON.parse(JSON.stringify({v:2,story:G.story,step:missions.step(),flags:G.flags,joined:G.joined,credits:G.credits})),VEH);
+G.flags=reportSave.flags; G.story=reportSave.story; G.credits=reportSave.credits; missions.start(reportSave.step); missions.update(.1); missions.update(.1); missions.talkTo('varro');
+const restoredReport=pending; staleReport?.(); ok(pending===restoredReport,'stale report does not affect restored interaction');
+reportClick(/speak to Deke/); missions.update(.1);
+ok(G.story===3 && G.credits===500 && /Deke/.test(missions.objective()?.text||''),'explicit report acceptance pays original chapter once and opens Deke');
+const carrierSave=upgrade(JSON.parse(JSON.stringify({v:2,story:G.story,step:missions.step(),flags:G.flags,joined:G.joined,credits:G.credits})),VEH);
+G.flags=carrierSave.flags; G.story=carrierSave.story; G.credits=carrierSave.credits; missions.start(carrierSave.step); missions.update(.1);
+ok(G.story===3 && G.credits===500,'Continue at next original chapter does not repay Varro');
+missions.talkTo('deke'); seen=talkThrough();
+ok(seen.some(p=>/civilian haulers/.test(p.text)) && seen.some(p=>/launch from the Long Patience.*convoy marker/.test(p.text)),'actual Deke briefing identifies the human reason and next player journey');
+missions.update(.1); ok(G.story===3 && missions.step()===1 && G.credits===500 && /convoy/.test(missions.objective()?.text||''),'original existing convoy checkpoint opens without its completion reward');
+api.dockedAt=beforeDock;
 
 console.log(fails ? `${fails} FAILED` : 'all passed'); process.exit(fails ? 1 : 0);

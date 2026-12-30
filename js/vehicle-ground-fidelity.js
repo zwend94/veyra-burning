@@ -28,13 +28,24 @@ function seat(k,x,y,z,c){
  panel(k,x,y+.3,z-.25,.43,.46,.16,c,.78,.86);
  panel(k,x,y+.6,z-.28,.29,.13,.15,DARK);
 }
-function cage(k,{top=1.98,we=1.7,c=STEEL,front=.78,back=-.9}={}){
+function frontierShade(k,{top=2.40,we=1.68,c=0x75685b,front=.78,back=-.9}={}){
+ // Two sloped sandcloth panels replace the old two thin rails. Four
+ // existing supports rise with the shade; its underside clears the actual
+ // seated player rig, front visor and the retained access from either side.
+ const rise=(top-1.95)/2;
  for(const s of S){
-  beam(k,s*we*.46,1.28,front,.07,top-.55,.095,c,{rx:-.11});
-  beam(k,s*we*.46,1.23,back,.075,top-.48,.095,c,{rx:.08});
-  beam(k,s*we*.46,top-.04,(front+back)/2,.1,.09,front-back+.11,c);
+  beam(k,s*we*.46,1.28+rise,front,.07,top-.55,.095,c,{rx:-.11});
+  beam(k,s*we*.46,1.23+rise,back,.075,top-.48,.095,c,{rx:.08});
+  k.taper(s*we*.25,top+.015,(front+back)/2,we*.53,.09,front-back-.05,.90,.94,s<0?0xc3a37c:0xb3956d,{rz:-s*.09,...F});
  }
  beam(k,0,top-.01,front,we,.09,.1,c);beam(k,0,top-.01,back,we,.09,.1,c);
+}
+function frontierFilter(k,q){
+ // Hood-mounted dust cartridge: same primitive budget as the old grille,
+ // but a raised tapered housing and distinct exposed rib assembly.
+ const n=q===2?6:3;
+ panel(k,0,1.145,1.43,.88,.14,.63,0x6c5742,.72,.80);
+ for(let i=1;i<=n;i++)beam(k,0,1.225,1.43-.315+i*.63/(n+1),.62,.055,.055,0x817f70,{rx:.09});
 }
 function curveFender(k,s,z,x,w,c,y=.79){
  // The three-dimensional ends taper: real curved-looking faceted fender
@@ -62,8 +73,8 @@ export function authorLocalRoverShell(k,variant,color,q){
  switch(variant){
  case 'dustrunner':{
   // Kharuun frontier: visibly repairable roll cage, open seats, strapped
-  // cargo bed and water drum, dark skids and weathered work panels.
-  cage(k,{we:1.68,top:1.95,c:0x75685b});
+  // cargo bed and water drum, a pitched sunshade and dust-filtration hood.
+  frontierShade(k);
   k.wedge(0,.83,1.48,1.6,.42,1.14,.61,.78,color,{dy:.09,flat:true});
   k.wedge(0,1.29,.91,1.5,.55,.075,1,.55,GLASS,{dy:-.04,flat:true});
   panel(k,0,.99,-1.06,1.72,.29,1.49,WOOD);
@@ -76,7 +87,7 @@ export function authorLocalRoverShell(k,variant,color,q){
   for(let i=0;i<3;i++)panel(k,-.52+i*.38,1.18,-1.04,.32,.37,1.23,[0x9c7d54,0xc79859,0x817860][i]);
   for(const z of [-1.62,-.48])beam(k,0,1.43,z,1.45,.055,.095,DARK);
   k.cyl(.74,1.4,-1.18,.22,.24,.66,0x8a6a4c,{seg:q===2?14:10});k.cyl(.74,1.77,-1.18,.1,.1,.1,STEEL,{seg:8});
-  if(q>=1){grille(k,0,1.13,1.43,.88,.63,q===2?6:3);hatch(k,-.3,1.4,-.92,.42,.47,STEEL);}
+  if(q>=1){frontierFilter(k,q);hatch(k,-.3,1.4,-.92,.42,.47,STEEL);}
   if(q===2){for(const s of S)for(const z of [-1.43,-.16,1.29])beam(k,s*1.07,.63,z,.07,.11,.29,0x665746);}
   marker(k,RED);break;
  }
@@ -192,34 +203,39 @@ export function authorTierGroundShell(k,id,q){
    beam(k,s*1.09,1.02,-.94,.08,.68,.14,DARK);
   }
   panel(k,0,1.45,-1.07,2.04,.24,1.89,DARK,.81,.93);
-  // Full two-part equipment enclosure; door pockets in the cargo bed.
-  panel(k,0,.83,1.25,2.12,.97,2.12,0x9d8e68,.81,.87);
-  panel(k,0,1.43,1.25,1.98,.16,1.97,color,.88,.94);
+  // Sealed expedition module: dust-shedding shoulders and a close-fitting
+  // cap seat the existing survey covers. The two-part count is unchanged.
+  panel(k,0,.885,1.25,2.12,1.07,2.12,0x9d8e68,.76,.81);
+  panel(k,0,1.48,1.25,1.98,.18,1.97,color,.88,.86);
   for(const s of S){
    for(const z of [-2.02,0,2.02])curveFender(k,s,z,1.37,.48,color,.83);
    beam(k,s*1.18,.85,1.22,.14,.54,2.05,DARK);
-   for(const z of [.53,1.73])beam(k,s*1.26,.85,z,.1,.42,.68,0x825f47);
+   // Existing door pockets become tapered, accessible-looking service
+   // lockers above the wheel arches, not hidden in the fender meshes.
+   for(const z of [.53,1.73])panel(k,s*1.15,1.18,z,.17,.32,.68,0x825f47,.67,.82);
    beam(k,s*1.21,.05,.04,.13,.15,3.67,STEEL);
    beam(k,s*1.06,.1,-.25,.2,.16,.78,DARK);
    if(q>=1){hatch(k,s*.57,1.6,1.19,.54,.79,DARK);grille(k,s*.65,1.57,-1.08,.32,.61,q===2?6:3);}
-   if(q===2){for(const z of [.61,1.78])beam(k,s*1.29,1.03,z,.065,.13,.22,STEEL);lamp(k,s*.81,1.5,-1.44,.09,.07,.08,LIGHT);}
+   if(q===2){for(const z of [.61,1.78])beam(k,s*1.235,1.21,z,.065,.13,.22,STEEL);lamp(k,s*.81,1.5,-1.44,.09,.07,.08,LIGHT);}
   }
   if(q>=1)grille(k,0,.8,-2.24,.84,.4,q===2?6:3);
  }else{
   // Nomad: practical two-axle scout; sloped visor, exposed roof roll bars,
-  // shallow sample rack and lighter trail fenders.
+  // open sample tray with raised tapered dust walls and lighter trail fenders.
   k.wedge(0,.18,-.1,1.88,.68,4.45,.6,.80,color,{dy:.1,flat:true});
-  panel(k,0,.59,-1.56,1.69,.5,1.04,color,.71,.8);
+  panel(k,0,.59,-1.56,1.69,.5,1.04,color,.55,.68);
   k.wedge(0,.77,-1.05,1.5,.45,.12,.94,.76,GLASS,{dy:.03,flat:true});
   panel(k,0,.73,-.27,1.53,.38,1.72,GLASS,.85,.88);
   panel(k,0,.95,-.5,1.68,.17,1.73,DARK,.84,.94);
-  panel(k,0,.55,1.3,1.55,.38,1.61,0xb69361,.89,.87);
+  // Survey cargo lies below the raised weather guards, rather than
+  // the original visually solid slab. Same one tapered floor piece.
+  panel(k,0,.50,1.3,1.55,.27,1.61,0x756247,.89,.87);
   for(const s of S){
    for(const z of [-1.67,1.67])curveFender(k,s,z,1.15,.43,color,.71);
    beam(k,s*.76,.83,.18,.11,1.2,.12,DARK);
-   beam(k,s*.82,.31,1.29,.15,.7,1.55,0x9d8152);
+   panel(k,s*.76,.72,1.29,.23,.55,1.55,0xb69361,.52,.76);
    beam(k,s*.9,.19,-.44,.18,.17,1.21,STEEL);
-   if(q>=1){hatch(k,s*.42,.83,1.44,.49,.78,DARK);grille(k,s*.49,.88,-1.57,.43,.46,q===2?5:3);}
+   if(q>=1){hatch(k,s*.42,.668,1.44,.49,.78,DARK);grille(k,s*.49,.88,-1.57,.43,.46,q===2?5:3);}
    if(q===2)for(const z of [-1.02,.63,1.74])beam(k,s*1.12,.57,z,.08,.1,.19,STEEL);
   }
   beam(k,0,1.47,1.05,1.2,.1,.37,GLASS);k.cyl(-.72,1.63,.8,.035,.035,.75,DARK,{seg:5});

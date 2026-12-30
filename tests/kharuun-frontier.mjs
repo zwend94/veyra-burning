@@ -56,6 +56,33 @@ for(const road of FRONTIER_ROADS)for(const route of [road,[...road].reverse()]){
  assert.equal(i,route.length,'actual controller traverses '+route[0]+' to '+route.at(-1));console.log('ok road',route[0],route.at(-1),frames);removeVehicle(v);
 }
 const dest=FRONTIER.find(r=>r.id==='irongrave');const walker={p:V3(dest.x-24,0,dest.z+24),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<320;i++){walker.v.set(0,-.4,4);W.moveBody(walker,1/60);}assert.ok(walker.p.z>dest.z+44,'walk into public reclamation hall');assert.ok(surfaceFor('kharuun').chart().places.some(p=>p.id==='irongrave-reclamation'));const salvage=FRONTIER.find(r=>r.id==='glass'),sx=salvage.x+42,sz=salvage.z;const visitor={p:V3(sx,height(sx,sz+23),sz+23),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<320;i++){visitor.v.set(0,-.4,4);W.moveBody(visitor,1/60);}assert.ok(visitor.p.z>sz+43,'walk into Glass Expanse sorting shelter');assert.ok(surfaceFor('kharuun').chart().places.some(p=>p.id==='glass-sorting-shelter'));const canyon=FRONTIER.find(r=>r.id==='redscar'),cx=canyon.x+39,cz=canyon.z;const traveler={p:V3(cx,height(cx,cz-17),cz-17),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<260;i++){traveler.v.set(0,-.4,-4);W.moveBody(traveler,1/60);}assert.ok(traveler.p.z<cz-33,'walk into Redscar watch shelter');assert.ok(surfaceFor('kharuun').chart().places.some(p=>p.id==='redscar-wash-shelter'));
+// One existing public building gains a real shared commerce service. Walk the
+// original entrance and invoke the native handle and its contextual choice.
+{
+ const C=await import('../js/commerce.js'),J=await import('../js/journal.js'),{createSaves,stow,unstow}=await import('../js/saves.js');
+ const prior={flags:G.flags,credits:G.credits,player:G.player,rpg:R.rpgSave(),journal:J.journalSave(),shop:G.api.shop};
+ G.flags={kharuun:{step:5,choice:'cut',act2:{step:6},act3:{step:6},act4:{step:5},act5:{step:4,choice:'brokered'}}};G.credits=5000;R.rpgLoad(undefined);mount();G.player={alive:true};
+ const opened=[];G.api.shop=id=>{opened.push(id);C.discover(id);};
+ const hall=[...handles].find(h=>h.label==='Inspect public reclamation counter');assert.ok(hall,'walkable public reclamation hall has a functional service');
+ const cato=[...handles].find(h=>h.label==='Talk to Yard verifier Cato Merr'),yard=[...handles].find(h=>h.label==='Browse Irongrave Supply');
+ assert.deepEqual([cato.pos.x,cato.pos.z],[dest.contact.x,dest.contact.z]);assert.deepEqual([yard.pos.x,yard.pos.z],[dest.market.x,dest.market.z]);
+ const body={p:V3(dest.x-24,height(dest.x-24,dest.z+24),dest.z+24),v:V3(),w:.32,h:1.75,ground:true};
+ for(let i=0;i<240;i++){body.v.set(0,-.4,4);W.moveBody(body,1/60);}
+ me.copy(body.p);assert.ok(me.distanceTo(hall.pos)<.3);hall.f();assert.equal(dialog.name,'Public Reclamation Hall');assert.match(dialog.text,/same stock/);
+ const option=dialog.opts.find(o=>o.t==='Browse the shared Irongrave supply register');assert.ok(option);assert.equal(opened.length,0);
+ me.copy(yard.pos);option.f();assert.equal(opened.length,0,'cannot use old hall prompt remotely');me.copy(body.p);G.player.alive=false;option.f();assert.equal(opened.length,0);G.player.alive=true;
+ option.f();assert.deepEqual(opened,['irongrave_supply']);
+ const quote=()=>C.listing('irongrave_supply').find(e=>e.id==='repair_kit'),before=quote(),money=G.credits,count=R.itemCount('repair_kit');
+ assert.ok(before.ok);const receipt=C.buy('irongrave_supply',before.key,1);assert.ok(receipt.ok);assert.equal(receipt.total,before.price);assert.equal(G.credits,money-receipt.total);assert.equal(R.itemCount('repair_kit'),count+1);assert.equal(quote().left,before.left-1);
+ me.copy(yard.pos);yard.f();assert.deepEqual(opened,['irongrave_supply','irongrave_supply']);const after=quote();
+ const slots=new Map(),disk=createSaves({ls:{getItem:k=>slots.get(k)??null,setItem:(k,v)=>slots.set(k,v)},ships:{kestrel:1}});
+ assert.ok(disk.write(1,stow({v:2,story:1,ship:'kestrel',last:'irongrave',lastZone:'kharuun',owned:['kestrel'],flags:G.flags,credits:G.credits,rpgx:{rpg:R.rpgSave(),journal:J.journalSave()}})));
+ const continued=unstow(disk.read(1),R.CAP,e=>R.def(e?.id)?.kind!=='quest');assert.ok(continued);G.flags=continued.flags;G.credits=continued.credits;R.rpgLoad(continued.rpgx.rpg);J.journalLoad(continued.rpgx.journal);
+ me.copy(body.p);option.f();assert.equal(opened.length,2,'old prompt rejected after Continue');assert.equal(quote().left,after.left);assert.equal(quote().price,after.price);assert.equal(R.itemCount('repair_kit'),count+1);assert.equal(G.credits,money-receipt.total);
+ hall.f();const renewed=dialog.opts.find(o=>o.t===option.t);renewed.f();assert.equal(opened.length,3);unload();renewed.f();hall.f();assert.equal(opened.length,3,'disposed service cannot reopen');
+ Object.assign(G,{flags:prior.flags,credits:prior.credits,player:prior.player});G.api.shop=prior.shop;R.rpgLoad(prior.rpg);J.journalLoad(prior.journal);
+ console.log('ok public reclamation hall native entrance, shared stock and Format-2 Continue; stale/dead/remote/disposed refusals');
+}
 // The *actual* three named frontier fixtures now fit their public activity,
 // not generic scenery tens of metres away. Use native source leases, the
 // existing floor/body solver, and the original interaction handlers.
@@ -304,6 +331,54 @@ console.log('ok green precincts: three durable decisions, full acquisition, save
     }
     const errors=results[0].map((y,i)=>Math.abs(y-height(x-12+Math.floor(i/25),z-12+i%25)));
     console.log('625 matched near floor ray samples all four presets',JSON.stringify({x,z,maxError:Math.max(...errors),meanError:errors.reduce((s,e)=>s+e,0)/625}));
+  }
+  // Native production civilian entities and the local campaign's actual
+  // lifecycle, using the full authored Kharuun scene boxes and terrain floor.
+  {
+    const W=await import('../js/world.js'),{spawnShips,removeEnts,updateCombat}=await import('../js/combat.js');
+    const {createSaves,stow,unstow}=await import('../js/saves.js'),{VEH}=await import('../js/ships.js');
+    const original={zone:G.zone,mode:G.mode,flags:G.flags,credits:G.credits,ents:G.ents,player:G.player,story:G.story,cam:G.cam,slow:G.slow,heat:G.heat,prologueActive:G.prologueActive,crossing:G.crossing};
+    const api=G.api,oldHandles=handles,rootCount=roots.kharuun.children.length,me=V3(GREEN[0].x,height(GREEN[0].x,GREEN[0].z)+1.1,GREEN[0].z);
+    Object.assign(G,{zone:'kharuun',mode:'foot',flags:structuredClone(original.flags),ents:[],player:{alive:true,pos:me},story:99,cam:{position:me},slow:1,heat:0,prologueActive:false,crossing:false});
+    handles=new Set();G.api={...api,spawnShips,removeEnts,playerPos:()=>me};const undoB=W.addProvider('kharuun',(x,z,r,out)=>{for(const b of scene.boxes)if(b.x1>x-r&&b.x0<x+r&&b.z1>z-r&&b.z0<z+r)out.push(b);}),undoF=W.setFloor('kharuun',height);
+    const traffic=createGreenCampaign(),civ=()=>G.ents.filter(e=>e.kind==='ship'&&e.faction==='civil'&&e.alive);
+    try{
+      traffic.update(.1,me);
+      assert.equal(civ().length,1,'native green precinct has visible passive regional traffic');
+      const {GREEN_TRAFFIC_ROUTES,greenTrafficRouteClear}=await import('../js/kh-green-traffic.js');
+      for(const route of GREEN_TRAFFIC_ROUTES)assert.ok(greenTrafficRouteClear(route),'full native terrain/box route clearance '+route.name);
+      const first=civ()[0],start=first.pos.clone(),seen=new Set(),removed=new Set();let peak=0,moved=false,arrived=false,peakDraws=0,peakTriangles=0;
+      for(let i=0;i<2400;i++){
+        updateCombat(.05);for(const e of civ()){seen.add(e);assert.ok(e.passive&&!e.mission&&!e.keep);if(e.arrived)arrived=true;if(e===first&&e.pos.distanceTo(start)>50)moved=true;
+          assert.equal(W.solid(e.pos.x,e.pos.y,e.pos.z,e.r).length,0,'native moving craft clear of terrain objects');
+          assert.ok(e.pos.y-height(e.pos.x,e.pos.z)>e.r,'native moving craft clear of terrain');
+        }
+        traffic.update(.05,me);peak=Math.max(peak,civ().length);
+        let draws=0,triangles=0;for(const e of civ())e.group.traverse(o=>{if(o.isMesh){draws++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
+        peakDraws=Math.max(peakDraws,draws);peakTriangles=Math.max(peakTriangles,triangles);
+        for(const e of seen)if(e.removed)removed.add(e);
+        assert.ok(civ().length<=2);assert.equal(new Set(civ().map(e=>e.type)).size,civ().length,'one craft per native lane');
+      }
+      assert.ok(moved&&arrived&&removed.size>0,'ordinary passive ship AI moves, reaches destination and local lifecycle retires it');
+      assert.deepEqual([...new Set([...seen].map(e=>e.type))].sort(),['freighter','shuttle']);
+      assert.equal(peak,2);assert.ok(peakDraws<=4);assert.ok(peakTriangles>0);
+      for(const e of removed)assert.ok(!e.group.parent&&!G.ents.includes(e),'retired group and native entity both detached');
+      // Load a different actual Format-2 flags object, even within Kharuun.
+      const store=new Map(),disk=createSaves({ls:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},ships:VEH});
+      assert.ok(disk.write(1,stow({v:2,story:1,ship:'kestrel',last:'aureate-terrace',lastZone:'kharuun',flags:G.flags,credits:G.credits})));
+      const previous=civ(),snapshot=disk.read(1);G.flags=unstow(snapshot,80).flags;traffic.update(.05,me);
+      assert.equal(civ().length,0);for(const e of previous)assert.ok(!e.group.parent);
+      // Respect existing civilian caps; a local generator must not add to a saturated zone.
+      const other=spawnShips('shuttle','civil',5,me.clone().add(V3(0,250,0)),{spread:0,passive:true});
+      traffic.update(.1,me);assert.equal(civ().length,5);removeEnts(other);
+      traffic.update(1,me);for(let i=0;i<15&&!civ().length;i++)traffic.update(1,me);assert.ok(civ().length>0);
+      traffic.update(.05,V3(0,0,0));assert.equal(civ().length,0,'leaving green precinct clears traffic without touching Ashwater');
+      traffic.update(.05,me);assert.ok(civ().length);G.zone='city';traffic.update(.05,me);assert.equal(civ().length,0,'departure clears local traffic');
+      G.zone='kharuun';G.prologueActive=true;traffic.update(.05,me);assert.equal(civ().length,0);G.prologueActive=false;
+      traffic.update(.05,me);assert.ok(civ().length);assert.equal(G.credits,original.credits);
+      console.log('PT030 actual native green district civilian route simulation',JSON.stringify({peak,peakDraws,peakTriangles,retired:removed.size,types:[...new Set([...seen].map(e=>e.type))],slotCleanup:true,departureCleanup:true}));
+    }finally{traffic.dispose();removeEnts(G.ents.slice());undoB();undoF();G.api=api;handles=oldHandles;Object.assign(G,original);}
+    assert.equal(roots.kharuun.children.length,rootCount,'actor lifecycle leaves no mounted groups after repeated travel and dispose');
   }
   scene.dispose();
 }

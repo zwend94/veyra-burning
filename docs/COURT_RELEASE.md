@@ -51,3 +51,11 @@ New scope is js/halden-sanctuary-story.js, halden-sanctuary dialogue/round compl
 
 ## 07:15 UTC · stacked story reconciliation
 This story branch retains exact e7975eaf source after the ordinary desktop trace proved the legacy camera-relative fixture left the physical Court; same corrected avatar-relative walking helper, original phone input and resource assertions, expanded story plus actual receiving route and Continue checks. All original runtime art preserved. Story-only proximity guards validate each participant/record location and existing passage endpoints; no off-site callback can advance progress. Format-2 real slot roundtrip passed. Both exact browser story routes remain pending; no claim of campaign completion.
+
+## Sivi's saved public-account reflection
+
+The existing Sivi witness review now distinguishes all three recorded publication findings and the later local or limited joint hearing. The original anonymous/public-only boundary remains the first statement; the additional lines only discuss public clerk records and do not reopen a choice, reveal a witness, grant rewards or alter relationship scores. Native actual review callbacks after Format-2 slot restore verify 18 consent/finding/hearing combinations, including the pre-hearing stage, no unearned review and no save writes. No new state or quest mechanism. Rendered ordinary play and physical-device acceptance for this localized text remain unverified.
+
+## Neret's completed passage receipt
+
+After filing the existing four world guarantees, Keeper Neret's existing Passage between worlds review now recalls the saved undertaking and its original authored consequence for each port on a separate short dialogue page. Before filing, the existing missing-world guidance and final consent remain unchanged. Completed review is read-only, displays no unchosen term, and makes no additional claim of a performed crossing beyond the existing filed guarantees. Native actual keeper-option callbacks after Format-2 round-trip cover all sixteen binary term combinations under both local and joint hearings, retaining the original reward and relationship behavior. No rendered or physical-device acceptance is claimed.

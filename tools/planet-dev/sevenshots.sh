@@ -1,8 +1,19 @@
 #!/usr/bin/env bash
-HERE="$(cd "$(dirname "$0")" && pwd)"
-cd "${REPO:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel)}" || exit 1
-A='seven-(avenue|station|tram-hall|long-canal|lantern-bridge|market|ward-hall|ward-chamber|playhouse|auditorium|kilns|tileworks)$'; B='seven-(letters|tea-house|canal-flat|kiln-canal|garden|glasswood|glass-tree|clay-pits|aerial|aerial-south|landing)$'
-[ -n "$1" ] && A="$1" && B="$2"
-timeout 285 node tests/chandra-gfx.cjs wa "only=$A" > /tmp/a.log 2>&1 &
-[ -n "$B" ] && timeout 285 node tests/chandra-gfx.cjs wb "only=$B" > /tmp/b.log 2>&1 &
-wait; cut -c1-150 /tmp/a.log; [ -n "$B" ] && cut -c1-150 /tmp/b.log
+source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)/common.sh"
+A='seven-(avenue|station|tram-hall|long-canal|lantern-bridge|market|ward-hall|ward-chamber|playhouse|auditorium|kilns|tileworks)$'
+B='seven-(letters|tea-house|canal-flat|kiln-canal|garden|glasswood|glass-tree|clay-pits|aerial|aerial-south|landing)$'
+if (( $# > 2 )); then echo 'Usage: sevenshots.sh [first regex [second regex]]' >&2; exit 2; fi
+if (( $# > 0 )); then A="$1"; B="${2:-}"; fi
+if [[ -z "$A" ]]; then echo 'First view regex must not be empty.' >&2; exit 2; fi
+run_child a.log timeout 285 node tests/chandra-gfx.cjs "$RUN_TAG-a" "only=$A"
+if [[ -n "$B" ]]; then
+  run_child b.log timeout 285 node tests/chandra-gfx.cjs "$RUN_TAG-b" "only=$B"
+fi
+status=0
+wait_children || status=$?
+cat "$WORK/a.log"
+if [[ -n "$B" ]]; then cat "$WORK/b.log"; fi
+if (( status == 0 )); then
+  printf 'Captures: %s/tests/shots/chandra-gfx-%s-*-desktop-*.png\n' "$ROOT" "$RUN_TAG"
+fi
+exit "$status"

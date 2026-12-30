@@ -159,7 +159,12 @@ assert.equal(bridge[0].shot, 'reveal');
 assert.equal(stinger.at(-1).shot, 'arrival');
 assert.match(stinger.find(p => p.shot === 'last').line, /both received before the pilot launched/);
 assert.match(stinger.find(p => p.shot === 'last').line, /could be the recorders/);
-assert.match(bridge.filter(p => p.who === VALECH).map(p => p.line).join(' '), /certify a delivery/);
+assert.match(bridge[0].line,/refugee evacuation convoy.*Dominion rule/);
+assert.match(bridge.find(p=>p.shot==='desk').line,/ready to receive.*hasn’t told us who has arrived/);
+assert.match(bridge.find(p=>p.shot==='vale').line,/do not know who reached safety.*my name on it, not Serrat’s/);
+assert.match(bridge.find(p=>p.shot==='dispatch').line,/Keelside lifts.*receiving crew/);
+assert.match(stinger.find(p=>p.shot==='late').line,/confirmed the people they received.*missing names/);
+assert.match(stinger.find(p=>p.shot==='reports').line,/confirmed evacuees.*Two different sets of hands/);
 const lens = [[1280, 800], [390, 844], [844, 390], [820, 1180]];
 const scenes = new Set();
 let maxDraws = 0, maxTriangles = 0;
@@ -546,6 +551,24 @@ const approachFlats=prelude.markers()[0].pos, horizontalGap=Math.hypot(inbound.p
 assert.ok(horizontalGap>300,`ordinary registered approach starts ${horizontalGap.toFixed(1)} m horizontally from the flats`);
 assert.ok(Math.abs(rotation.x)<.5,'arrival pitch is not a vertical dive');
 console.log(`ok    Ashwater registered entry offset ${horizontalGap.toFixed(1)} m horizontally, pitch ${rotation.x.toFixed(2)} rad; player still flying`);
+// QA-12: original low hover outside the authored 16m flats circle has no
+// Land prompt. Verify the actual objective at 53m and exact boundary without
+// changing the registered arrival or claiming an ordinary browser route.
+{
+ const pose=inbound.pos.clone(), pilot=P.pos.clone(), mark=prelude.markers()[0].pos;
+ const at=(dx,alt)=>{const x=mark.x+dx,z=mark.z;inbound.pos.set(x,height(x,z)+alt,z);P.pos.copy(inbound.pos);};
+ try {
+  at(53,3);assert.equal(prelude.interaction(),null);
+  assert.match(prelude.objective().sub,/53 m.*16 m/);
+  assert.match(prelude.objective().sub,/move closer/i);
+  at(16,3);assert.equal(prelude.interaction(),null,'exactly 16m remains outside original radius');
+  assert.match(prelude.objective().sub,/move closer/i);
+  at(15.9,3);assert.doesNotMatch(prelude.objective().sub,/move closer/i,'inside radius retains standard landing instruction');
+  at(53,180);assert.doesNotMatch(prelude.objective().sub,/move closer/i,'high approach retains shallow-descent guidance');
+  assert.equal(prelude.stage,'landing');
+ }finally{inbound.pos.copy(pose);P.pos.copy(pilot);}
+ console.log('ok    QA-12 low hover distance feedback at 53m/16m, unchanged boundary and high approach');
+}
 // Fly the actual registered high approach, through standard player controls.
 function flyAndLand() {
   const craft=G.veh, landing=prelude.markers()[0].pos;
@@ -612,7 +635,7 @@ const lookAt = p => {
   send('mousemove', {clientX:480,clientY:270,movementX:-Math.atan2(Math.sin(Math.atan2(-dx,-dz)-P.camYaw),Math.cos(Math.atan2(-dx,-dz)-P.camYaw))/.0022,movementY:0});
 };
 set('KeyW',true); until(()=>!!prelude.interaction(),()=>lookAt(prelude.markers()[0].pos),10); set('KeyW',false);
-prelude.interaction().f(); assert.match(dialog.text.join(' '),/slate/); dialog.opts[0].f(); dialog.onClose();
+prelude.interaction().f(); assert.match(dialog.text.join(' '),/slate.*families reached safety/); assert.match(dialog.text.join(' '),/won’t pretend a family is safe/); dialog.opts[0].f(); dialog.onClose();
 assert.equal(prelude.stage,'defend');
 assert.equal(prelude.interaction(), null, 'relay cannot be used during combat');
 assert.equal(prologueCheckpoint(disk.read(1)), 'defend');
@@ -678,7 +701,7 @@ set('ControlLeft', false);
 assert.equal(prologueCheckpoint(disk.read(1)), 'confront');
 prelude.retry();
 set('KeyW',true); until(()=>!!prelude.interaction(),()=>aimFoot(prelude.markers()[0].pos),10);set('KeyW',false);
-prelude.interaction().f();assert.match(dialog.text.join(' '),/Malek/);dialog.opts[0].f();dialog.onClose();
+prelude.interaction().f();assert.match(dialog.text.join(' '),/Malek/);assert.match(dialog.text.join(' '),/strangers running from the Dominion.*families deserve an answer/);dialog.opts[0].f();dialog.onClose();
 assert.equal(prelude.stage,'duel');
 assert.equal(prologueCheckpoint(disk.read(1)),'duel');
 prelude.retry();const protectedMalek=prelude.markers()[0].entity;
@@ -718,6 +741,7 @@ const indicator = roots.kharuun.getObjectByName('ashwater-listening-indicator');
 const idleColor = indicator.material.color.getHex();
 prelude.interaction().f();
 assert.match(dialog.text.join(' '), /Hush/);
+assert.match(dialog.text.join(' '),/refugees set out.*passenger is on the record, including those still waiting for confirmation/);
 assert.equal(receivedNotes.length, 1, 'opening the actual relay interaction plays one Hush cue');
 assert.equal(receivedNotes[0].name, 'sense');
 assert.ok(receivedNotes[0].position.equals(indicator.position), 'the note is located at the relay casing');

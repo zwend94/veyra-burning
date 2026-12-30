@@ -44,6 +44,17 @@ const descriptions={
  correct:'Publish the two ordinary clock readings with a correction that names no witness.',
  compare:'Send a limited comparison to another public passenger office; it must not carry a private witness name.'
 };
+// Sivi only speaks about the public filing, and never reopens the witness
+// decision. These are reflections of recorded outcomes, not new testimony.
+const siviFindings={
+ hold:' Neret says both readings remain in the register. I can return to the question without pretending I know the answer.',
+ correct:' The public correction names no witness. A clerk can see where the readings disagree without asking me to say more.',
+ compare:' An independent passenger office can compare the clocks. They need the receipts, not somebody else’s name.'
+};
+const siviHearings={
+ local:' The local hearing keeps the question here at Halden. No other office has to accept our answer.',
+ joint:' The limited joint comparison asks other offices for their public records. My boundary still stands.'
+};
 registerContact(NERET,'Keeper Neret','Veyra');
 registerContact(SIVI,'Sivi','Veyra');
 for(const [id,cat,title,description] of [
@@ -124,7 +135,7 @@ export function createCourtStudy(){
  function offerSivi(){
   const s=read(),opts=[];
   if(s.accepted&&!s.consent)opts.push({t:'Ask about the rescue launch',f:()=>ui.choose({name:'Sivi',sub:'Independent witness',text:['I helped check the chime at closing. I saw a launch return empty, but I cannot tell you what took place beyond the port. A keeper from another school says an open record is a duty. Neret says uncertainty is a duty too.','I will not put my name in a public packet. You may keep an anonymous observation here, or use only the public slips.'],opts:[{t:'Respect the boundary; keep an anonymous note',f:()=>commit('witness','anonymous')},{t:'Respect the refusal; use only public slips',f:()=>commit('witness','public-only')},{t:'Leave the question open'}]})});
-  if(s.consent)opts.push({t:'Review your witness boundary',f:()=>ui.choose({name:'Sivi',sub:'Listener student · '+stage(SIVI),text:(s.consent==='anonymous'?'You kept the observation without my name. I cannot say more than I saw.':'You accepted that I would not provide testimony. The public account must stand without me.')+(s.finding?' Neret has filed the account. I can keep learning without taking a side.':''),opts:[{t:'Thank you'}]})});
+  if(s.consent)opts.push({t:'Review your witness boundary',f:()=>ui.choose({name:'Sivi',sub:'Listener student · '+stage(SIVI),text:(s.consent==='anonymous'?'You kept the observation without my name. I cannot say more than I saw.':'You accepted that I would not provide testimony. The public account must stand without me.')+(siviFindings[s.finding]||'')+(siviHearings[s.hearing]||''),opts:[{t:'Thank you'}]})});
   return opts;
  }
  return {read,heard,offerNeret,offerSivi,update:sync,updateRoute,suspend(){remove();removeRoute();}};

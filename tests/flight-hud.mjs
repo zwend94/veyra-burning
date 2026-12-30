@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { flightMarkerPosition as project, scenicRegions, surfaceFlightAltitude } from '../js/flight-hud.js';
 import fs from 'node:fs';
-import { layoutHudMarkers, targetHudPosition } from '../js/hud-markers.js';
+import vm from 'node:vm';
+import { layoutHudMarkers, hudMarkersInPaintOrder, targetHudPosition } from '../js/hud-markers.js';
 const lanes = [
   {left:10, top:146, width:300, height:156}, // small portrait, More expanded
   {left:10, top:146, width:373, height:490},
@@ -82,3 +83,78 @@ for(const [width,height,touch,mobileFlight] of [[1280,800,false,false],[370,408,
 const spaced=Array.from({length:8},(_,i)=>make('Destination '+i,undefined,65+i*145,240,{kind:'place',dist:10+i*100})).reverse();
 assert.deepEqual(layoutHudMarkers(spaced,{width:1300,height:750}).map(x=>x.label),['Destination 0','Destination 1','Destination 2','Destination 3']);
 console.log('ok    4 secondary destinations prioritized by relevance/proximity, critical icons/locked target retained, non-overlapping shared label bounds');
+
+// Same projected center: retain the ranked labels and all marker identities,
+// but draw in the inverse order so a low-priority icon cannot cover a main
+// mission. Even a closer side marker must reserve below the purple story.
+const overlapMarkers=[
+  make('Nearby side','objective',300,180,{kind:'job',dist:10}),
+  make('Purple active','objective',300,180,{kind:'story',dist:300}),
+  make('Destination','waypoint',300,180,{kind:'way'}),
+  make('Locked','target',300,180,{kind:'enemy'}),
+  make('Scenic',undefined,300,180,{kind:'place'}),
+  make('',undefined,300,180,{kind:'enemy'}),
+];
+for(const opts of [{width:960,height:540},{width:390,height:844,touch:true},{width:448,height:322,touch:true,mobileFlight:true}]){
+  const source=JSON.stringify(overlapMarkers);
+  const ranked=layoutHudMarkers(overlapMarkers,opts), painted=hudMarkersInPaintOrder(overlapMarkers,opts);
+  assert.deepEqual(painted,ranked.slice().reverse(),'paint order changes neither reserved label rectangles nor icon destinations');
+  const n=painted.map(x=>x.label);
+  assert.ok(n.includes('Purple active')&&n.includes('Nearby side')&&n.includes('Destination')&&n.includes('Locked'),'all critical marker identities survive');
+  assert.ok(n.indexOf('Nearby side')<n.indexOf('Purple active')&&n.indexOf('Destination')<n.indexOf('Purple active'),'active story paints above nearer side and destination');
+  assert.equal(n.at(-1),'Locked','locked target remains highest in paint and label precedence');
+  const rects=painted.filter(x=>x.labelVisible).map(x=>x.rect);
+  for(let i=0;i<rects.length;i++) for(let j=0;j<i;j++) assert.ok(!hit(rects[i],rects[j]),'paint reversal preserves nonoverlapping label layout');
+  assert.equal(JSON.stringify(overlapMarkers),source,'source markers remain untouched');
+}
+console.log('ok    coincident active story paints on top of lower-priority symbols without losing locked target or label layout');
+
+// Actual UI presentation: only exact existing interaction prompts relabel the
+// mobile action. This deliberately does not grant permission or route input.
+{
+  const src = fs.readFileSync(new URL('../js/ui.js',import.meta.url),'utf8');
+  assert.ok(src.includes('function syncTouchFlightAction('),'touch flight action mirrors actual prompt');
+  const button={air:{},dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=v;},removeAttribute(k){delete this.attrs[k];}};
+  const H={flightControls:{action:button}},scope={H,txt:(e,v)=>{e.textContent=v;}};
+  const sync=vm.runInNewContext(src.slice(src.indexOf('function syncTouchFlightAction('),src.indexOf('function prompt(text)'))+';syncTouchFlightAction;',scope);
+  const check=(mode,prompt,visual,aria)=>{sync(mode,prompt);assert.equal(button.air.textContent,visual);assert.equal(button.attrs['aria-label'],aria);};
+  const wait='Land or dock when the interaction prompt appears';
+  check('fly','', 'Land',wait);
+  check('fly','Dock at Cinder Dock','Dock','Dock at Cinder Dock');
+  check('fly','Dock at Parallax Station','Dock','Dock at Parallax Station');
+  check('fly','Dock unavailable.','Land',wait);
+  check('fly','Requires reputation.','Land',wait);
+  check('fly','Land','Land','Land');
+  check('fly','Set down','Set down','Set down');assert.equal(button.dataset.flightActionLabel,'set-down');
+  check('foot','Talk to Odessa','Land',undefined);
+  check('drive','Get out','Land',undefined);
+  check('fly','', 'Land',wait);
+  assert.equal(button.disabled,undefined,'presentation never disables shared input');
+  console.log('ok    actual mobile action label mirrors existing Land/Set down/Dock prompt, context reset and refusal');
+}
+
+// Desktop edge arrows clear the actual occupied panel envelope while preserving
+// bearing, distance and primary retention. True in-frustum projection isn't moved.
+{
+  const occupied=[{left:16,right:350,top:14,bottom:132},{left:984,right:1264,top:555,bottom:704}];
+  const items=[
+    {id:'edge-story',x:1230,y:580,on:false,off:true,angle:.63,label:'Skip to Veyra orbit',kind:'story',importance:'objective',dist:26800},
+    {id:'edge-way',x:48,y:96,on:false,off:true,angle:-2.6,label:'Nearby route',kind:'way',importance:'waypoint',dist:43},
+    {id:'true',x:640,y:360,on:true,off:false,angle:0,label:'Real projection',kind:'story',importance:'objective',dist:301},
+  ];
+  const result=hudMarkersInPaintOrder(items,{width:1280,height:720,occupied});
+  const story=result.find(m=>m.id==='edge-story'),way=result.find(m=>m.id==='edge-way'),real=result.find(m=>m.id==='true');
+  const blocked=r=>occupied.some(q=>r.left<q.right-1&&r.right>q.left+1&&r.top<q.bottom-1&&r.bottom>q.top+1);
+  for(const m of [story,way]){
+    const original=items.find(q=>q.id===m.id);
+    assert(!blocked({left:m.x-14,right:m.x+14,top:m.y-14,bottom:m.y+14}),'desktop offscreen arrow clears occupied HUD panel');
+    assert(m.labelVisible&&m.rect&&!blocked(m.rect),'required offscreen label stays readable outside panel');
+    assert.equal(m.angle,original.angle);assert.equal(m.dist,original.dist);assert.equal(m.importance,original.importance);assert.equal(m.x,original.x);
+  }
+  assert.deepEqual([real.x,real.y],[640,360]);
+  const touch=hudMarkersInPaintOrder(items,{width:1280,height:720,touch:true,occupied}).find(m=>m.id==='edge-story');
+  assert.deepEqual([touch.x,touch.y],[1230,580],'mobile placement unaffected');
+  const noPanel=hudMarkersInPaintOrder([items[0]],{width:1280,height:720,occupied:[]})[0];
+  assert.deepEqual([noPanel.x,noPanel.y],[1230,580],'free original offscreen position remains unchanged');
+  console.log('ok    desktop already-offscreen arrows and labels avoid cached HUD obstacles without moving true projections or mobile markers');
+}

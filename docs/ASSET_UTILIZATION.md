@@ -28,6 +28,26 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 
 | Registry ID | State | Source / next intended use |
 |---|---|---|
+| `civilian-porter` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `civilian-elder` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `civilian-mechanic` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `civilian-scholar` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `civic-skycab` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `freight-hauler` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `crew-bus` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `kharuun-front-dwelling` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `kharuun-front-water` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `kharuun-front-salvage` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `kharuun-front-spice` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `frontage-residence` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `frontage-grocer` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `frontage-provisions` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `frontage-teahouse` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `frontage-repair` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `frontage-clothier` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `room-teahouse` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `room-workshop` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `room-quarters` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `valechtunic` | Exception | Canonical visual successor valech-command; legacy prototype only. |
 | `line-officer` | Exception | Canonical visual successor officer-quill; legacy prototype only. |
 | `measured-horizon` | Partial | Prologue fallback, retained for load resilience. prologue-bridge.js |
@@ -133,7 +153,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `chandra-garden-arcade-high` | Mounted | Five existing native arcades, 2,576 triangles/3 draws, ceramic arch relief and tiled cornice; new spans above 2.35m, original bench/routes and canonical bounds unchanged. |
 | `habes-reception-terrace` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
 | `elyndra-monitoring-skiff` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
-| `zenith-retail-counter` | Mounted | elyndra.js, habes-data.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
+| `zenith-retail-counter` | Mounted | elyndra.js, elyndra-orbit.js (Chart Assembly arrival supply, native saltExposure lease/collision; matched software desktop/touch and actual commerce verified), habes-data.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `zenith-restaurant-bar` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `zenith-dining-booth` | Mounted | habes-data.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `zenith-berth-suite` | Mounted | habes-data.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
@@ -191,6 +211,10 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `listener-hall-high` | Mounted | Near-field high visual variant via Halden Court native placement; original collision and route remain canonical. |
 | `zenith-crown-spire-medium` | Mounted | Native Zenith-only near-field Medium crown merged into original two exterior material batches; original collision and route preserved. |
 | `zenith-crown-spire-high` | Mounted | Native Zenith-only near-field High crown merged into original two exterior material batches; original collision and route preserved. |
+
+## Halden frontage kit (documented exception)
+
+`frontage-residence`, `frontage-grocer`, `frontage-provisions`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`, `room-teahouse`, `room-workshop`, `room-quarters`, the four `kharuun-front-*` bays, `civic-skycab`, `freight-hauler`, `crew-bus`, the four `civilian-*` people and their `-medium` and `-high` variants are registered but not mounted: they were produced for the redesigned architecture to place, without touching active gameplay or placement code. See the [frontage kit](asset-fidelity/frontage/README.md).
 
 ## Acceptance and expansion
 

@@ -291,3 +291,38 @@ console.log('ok convergence: leads new players only, locks nothing, and every de
   assert.equal(C.readConvergence({convergence:{v:1,tableClosed:true,picks:{passage:'standing'}}}).tableClosed,undefined,'malformed or premature receipt is ignored');
   console.log('ok convergence: native Zenith verdict renegotiation, finalized Format 2 restore, stale callbacks and no premature reward');
 }
+
+// The final arrival dialogue must honor whether thirty evacuees already
+// disembarked at Chandra. Exercise the actual Halden contact after Format 2.
+{
+  const {G,V3}=await imp('core.js'), {createConvergence}=await imp('convergence.js');
+  for (const rescue of ['berth','hold',undefined]) {
+    G.flags=save({convergence:{v:1,done:C.KINDS.slice(0,7),picks:{witness:'public',...(rescue?{rescue}:{})}}});
+    G.story=1; G.zone='city'; G.mode='foot'; G.player={alive:true,pos:V3()}; G.credits=250;
+    const before=JSON.stringify(G.flags); let pending,interact;
+    G.api={save:()=>assert.fail('reading passenger count cannot save an outcome')};
+    const mounts=[];
+    const H={step:(text,o)=>({text,...o,d:{},done:false}),kill:()=>({}),
+      converse:(pages,on)=>{pending={text:pages[0][1],advance:on};},
+      choose:(who,sub,text,opts)=>{pending={sub,text,opts};},later:f=>()=>f?.(),uiOpen:()=>false,
+      npcMark:()=>({pos:V3()}),off:(p,x,y,z)=>V3().copy(p).add(V3(x,y,z))};
+    const campaign=createConvergence(H), def=campaign.jobs.cv_lane(), stages=def.steps(), s=stages[2];
+    assert.equal(stages.length,3); assert.equal(def.reward,1200); assert.equal(def.xp,400);
+    s.start(s); s.tick(s,{mount:h=>mounts.push(h),interact:h=>{interact=h;return {remove(){}};}},0);
+    assert.equal(interact.label,'Talk to Wedge Antlers'); G.player.pos.copy(interact.pos); interact.f();
+    assert.deepEqual(pending.opts.map(o=>o.t),['How many so far?','Would you still have written that first line?']);
+    pending.opts[0].f();
+    if(rescue==='berth') {
+      assert.match(pending.text,/hundred and sixty here/i);
+      assert.match(pending.text,/thirty.*Chandra/i);
+    } else assert.match(pending.text,/hundred and ninety/i);
+    for(let n=0;n<5&&pending.sub!=='This is the ending of the campaign';n++)(pending.advance||pending.opts[0].f)();
+    assert.equal(pending.sub,'This is the ending of the campaign');
+    assert.deepEqual(pending.opts.slice(0,-1).map(o=>o.t),C.RESOLUTIONS.map(id=>T.LANE.endings[id][0]));
+    assert.deepEqual(pending.opts.slice(0,-1).filter(o=>!o.off).map(o=>o.t),C.eligible(C.readConvergence(G.flags).picks).map(id=>T.LANE.endings[id][0]));
+    pending.opts.at(-1).f();
+    assert.equal(s.done,false); assert.equal(G.credits,250); assert.equal(JSON.stringify(G.flags),before);
+    mounts.forEach(h=>h.remove());
+  }
+  console.log('ok convergence: Halden passenger tally reflects the saved Chandra relief choice, all endings and defer unchanged');
+}

@@ -204,6 +204,52 @@ assert.equal(actionSaves,relaySave+1);assert.equal(relay.zone,'');assert.equal(o
 assert.ok(journalSave().log.some(q=>q.text.includes('Relay registry records ordinary passenger traffic.')));
 console.log('Parallax Transit Witness actual callbacks: active map/HUD marker at accept and return, save roundtrips, once-only reward and settled marker clearance');
 
+// PT019: one existing passive Parallax liaison flight should be observable
+// from the previously measured representative fixed 750 m approach. Actual
+// mounted controller, hull, AI movement, solids and native teardown, no new actor.
+{
+  const {spawnShips:nativeSpawn,removeEnts:nativeRemove,updateCombat:nativeTick}=await import('../js/combat.js');
+  const oldEnts=G.ents,oldSpawn=G.api.spawnShips,oldRemove=G.api.removeEnts,oldSlow=G.slow,oldMode=G.mode,oldPos=G.player.pos.clone();
+  const funds=G.credits,originalFlags=JSON.stringify(G.flags),originalSaves=actionSaves;
+  G.ents=[];G.api.spawnShips=(...a)=>nativeSpawn(...a).map(e=>(e.mission=true,e));G.api.removeEnts=nativeRemove;G.slow=1;G.mode='foot';
+  const camera=new THREE.PerspectiveCamera(64.04,960/540,.1,40000),eye=P.clone().add(V3(.8,.34,1).normalize().multiplyScalar(750));
+  camera.position.copy(eye);camera.lookAt(P);camera.updateMatrixWorld(true);
+  const fr=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)),civ=()=>G.ents.filter(e=>e.kind==='ship'&&e.faction==='civil'&&e.alive);
+  G.player.pos.copy(eye);orbit.ambient(eye,civ());const liaison=civ().find(e=>e.name==='Liaison shuttle');
+  assert.ok(liaison&&liaison.type==='shuttle'&&liaison.passive&&!liaison.mission&&liaison.group.parent);
+  const start=liaison.pos.clone(),dest=liaison.dest.clone();assert.deepEqual(start.clone().sub(P).toArray(),[700,210,250]);assert.deepEqual(dest.clone().sub(P).toArray(),[-1100,210,250]);
+  const R=liaison.r,near=R+20,entry=p.mouth.clone(),approach=orbit.chart().places.find(q=>q.id===STATION).arrival;
+  let sampleCount=0,minHull=Infinity,minApproach=Infinity;
+  for(let j=0;j<=180;j++){
+    const pt=start.clone().lerp(dest,j/180);sampleCount++;
+    assert.equal(solid(pt.x,pt.y,pt.z,near,near).length,0,'surveyed liaison corridor clear of authored station solids');
+    minHull=Math.min(minHull,pt.distanceTo(P));
+    const axis=approach.clone().sub(entry),t=THREE.MathUtils.clamp(pt.clone().sub(entry).dot(axis)/axis.lengthSq(),0,1);
+    minApproach=Math.min(minApproach,pt.distanceTo(entry.clone().addScaledVector(axis,t)));
+  }
+  assert.ok(minHull>p.cap.r+R+20&&minApproach>VEH.kestrel.r+R+100,'physically separated station and published ordinary dock approach');
+  let peak=1;const seen=[];
+  for(let j=1;j<=140;j++){
+    nativeTick(.1);
+    if(j%30===0)orbit.ambient(eye,civ());
+    peak=Math.max(peak,civ().length);if(j%10===0&&fr.containsPoint(liaison.pos))seen.push(j/10);
+    assert.ok(solid(liaison.pos.x,liaison.pos.y,liaison.pos.z,near,near).length===0,'actual AI route remains physically clear');
+  }
+  assert.equal(peak,4);assert.equal(civ().length,4);assert.ok(seen.length&&seen.includes(14),'same 14-second measured approach sees liaison center');
+  assert.deepEqual(civ().map(e=>e.name),['Liaison shuttle','Ceramic freighter','Passenger shuttle','Embassy stores']);
+  const rolePositions=civ().filter(e=>e!==liaison).map(e=>[e.name,e.dest.clone().sub(P).toArray()]);
+  assert.deepEqual(rolePositions,[['Ceramic freighter',[-2400,560,950]],['Passenger shuttle',[2400,660,950]],['Embassy stores',[-2400,760,950]]]);
+  let t=14;while(!liaison.arrived&&t<150){nativeTick(.1);t+=.1;assert.equal(solid(liaison.pos.x,liaison.pos.y,liaison.pos.z,near,near).length,0);}
+  assert.ok(liaison.arrived&&liaison.pos.distanceTo(dest)<80,'native existing controller reaches the public liaison transit end');
+  // Same shared ambient arrival removal contract; no replacement authority.
+  nativeRemove(civ().filter(e=>e.arrived&&!e.mission));orbit.ambient(eye,civ());
+  assert.ok(!liaison.alive&&!liaison.group.parent&&civ().length<=4&&civ().some(e=>e.name==='Liaison shuttle'&&e!==liaison));
+  orbit.refresh();assert.equal(civ().length,0,'refresh releases local native flights');orbit.unload();assert.equal(G.ents.length,0);orbit.load();
+  G.ents=oldEnts;G.api.spawnShips=oldSpawn;G.api.removeEnts=oldRemove;G.slow=oldSlow;G.mode=oldMode;G.player.pos.copy(oldPos);
+  assert.equal(G.credits,funds);assert.equal(actionSaves,originalSaves);assert.equal(JSON.stringify(G.flags),originalFlags);
+  console.log('Parallax native liaison approach',JSON.stringify({sampleCount,minHull,minApproach,seen,peak,arrivalSeconds:t}));
+}
+
 // Actual async GLBs mount, and every lease is disposed on zone unload.
 for(let i=0;i<200;i++){
   const ready=places.every(p=>{const models=p.cap.group.children.find(o=>o.name==='chandra-civic-models');return models?.children.filter(c=>!c.visible).length===p.cap.fixtures.length;});

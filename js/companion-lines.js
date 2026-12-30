@@ -98,3 +98,17 @@ export const BOWL_MEMORY = {
     ['Keeper Ilse', 'I want to mind what I carry, not pretend it was never broken. When I walk with you I watch the space around myself first, while keeping you close.', 'I will remember.'],
   ],
 };
+
+
+// Optional, read-only relationship conversation; the ordinary campaign
+// greeting and combat support remain unchanged at both earned tiers.
+export const DEKE_WING_MEMORY = {
+  friend: [
+    ['Deke', 'Roll call. I count the wing twice. The new pilots think I am bad at numbers.', 'Do they know why?'],
+    ['Deke', 'They will. I would rather they all came home and never had to learn it.', 'So would I.'],
+  ],
+  confidant: [
+    ['Deke', 'When they made me the senior pilot I thought I ought to stop being frightened. Turns out you just get more names to worry about.', 'You do not have to pretend with me.'],
+    ['Deke', 'I know. That is why I can tell you. On a quiet day, a list of arrivals is my favourite thing to read.', 'Here is to another quiet day.'],
+  ],
+};

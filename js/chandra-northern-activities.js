@@ -43,10 +43,11 @@ const noticeText=(s,flags)=>{
 };
 
 export function createNorthernActivities(root){
- const handles=[],near=k=>G.zone===ZONE&&G.mode==='foot'&&G.player?.alive!==false&&!G.prologueActive&&G.api.playerPos().distanceTo(at(k))<4;
+ let disposed=false;
+ const handles=[],near=k=>!disposed&&G.zone===ZONE&&G.mode==='foot'&&G.player?.alive!==false&&!G.prologueActive&&G.api.playerPos().distanceTo(at(k))<4;
  const current=()=>northState(state(G.flags).northern),reflection=()=>cleanReflection(current().reflection);
  const reflAt=k=>{const [x,z]=REFLECTION_POINTS[k].at;return V3(x,height(x,z),z);};
- const reflNear=k=>G.zone===ZONE&&G.mode==='foot'&&G.player?.alive!==false&&!G.prologueActive&&G.api.playerPos().distanceTo(reflAt(k))<3.5;
+ const reflNear=k=>!disposed&&G.zone===ZONE&&G.mode==='foot'&&G.player?.alive!==false&&!G.prologueActive&&G.api.playerPos().distanceTo(reflAt(k))<3.5;
  const markerHandles=[];
  function practice(action,key,expected){
   if(['start','cancel'].includes(action)?!near('village'):!reflNear(key))return false;
@@ -78,11 +79,14 @@ export function createNorthernActivities(root){
  }
  function handle(k,label,fn){handles.push(G.api.interact({zone:ZONE,footOnly:true,pos:at(k),r:3.1,label,f:()=>{if(near(k))fn();}}));}
  function showObservation(k){
-   const [bit,title,content]=observations[k],s=current(),opts=[],flags=G.flags;
+   const [bit,title,content]=observations[k],s=current(),opts=[],flags=G.flags,recordAtOpen=state(flags).northern;
+   // A choice belongs to the public record and session that displayed it.
+   // A loaded slot or a replacement/reflection transition gets a new sheet.
+   const valid=()=>G.flags===flags&&near(k)&&state(flags).northern===recordAtOpen;
    if(!(s.seen&bit)){
     if(k==='village'){
-     opts.push({t:'Publish the public observations and route',f:()=>record(k,'public')},{t:'Publish observations; protect the fragile site',f:()=>record(k,'protected')});
-    }else opts.push({t:'Record this field observation',f:()=>record(k)});
+     opts.push({t:'Publish the public observations and route',f:()=>{if(valid())record(k,'public');}},{t:'Publish observations; protect the fragile site',f:()=>{if(valid())record(k,'protected');}});
+    }else opts.push({t:'Record this field observation',f:()=>{if(valid())record(k);}});
    }
    if(k==='village'){
     opts.push({t:NOTICE,note:'Public path and watershed terms',f:()=>{
@@ -93,9 +97,9 @@ export function createNorthernActivities(root){
       {t:'Leave'}
      ]});
     }});
-    opts.push({t:'Browse refuge supplies',f:()=>{if(near(k))G.api.shop(MERCHANT);}});
-    if(s.decision&&reflection().step===0)opts.push({t:REFLECTION_START,f:()=>practice('start')});
-    if(s.decision&&reflection().step===1){const active=state(G.flags).northern.reflection;opts.push({t:REFLECTION_CANCEL,note:'Clear the unfinished sequence; no reward',f:()=>practice('cancel',null,active)});}
+    opts.push({t:'Browse refuge supplies',f:()=>{if(valid())G.api.shop(MERCHANT);}});
+    if(s.decision&&reflection().step===0)opts.push({t:REFLECTION_START,f:()=>{if(valid())practice('start');}});
+    if(s.decision&&reflection().step===1){const active=state(G.flags).northern.reflection;opts.push({t:REFLECTION_CANCEL,note:'Clear the unfinished sequence; no reward',f:()=>{if(valid())practice('cancel',null,active);}});}
    }
    const extra=k==='village'&&s.decision?'\n\n'+reflectionBrief(reflection(),reflectionOrigin(G.flags)):'';
    const recap=s.seen&bit?(k==='village'&&s.decision?' '+civicAccount(s):' Your observation is already in the public ledger.'):'';
@@ -105,5 +109,5 @@ export function createNorthernActivities(root){
  for(const [k,[,title]] of Object.entries(observations))handle(k,k==='village'?'Talk to Mira Solen':'Inspect '+title,()=>showObservation(k));
  const g=makePerson({...LOOKS.rebel,coat:0x787385,coat2:0xaea1bb,trousers:0x38303c});
  g.position.copy(at('village')).add(V3(0,0,-1.15));g.visible=false;root.add(g);
- return {objective(){const q=reflectionObjective(reflection());return q?{title:q.title,text:q.text}:null;},marker(){const q=reflectionObjective(reflection());return q?{pos:reflAt(q.key),label:q.title}:null;},update(dt){syncReflection();const p=G.api.playerPos?.();g.visible=!!p&&g.position.distanceToSquared(p)<125**2;if(g.visible)animatePerson(g,{talk:0},dt);},dispose(){for(const h of handles)h.remove();if(g.userData.cloth)g.userData.j?.hips?.children[0]?.geometry?.dispose();g.removeFromParent();}};
+ return {objective(){const q=reflectionObjective(reflection());return q?{title:q.title,text:q.text}:null;},marker(){const q=reflectionObjective(reflection());return q?{pos:reflAt(q.key),label:q.title}:null;},update(dt){syncReflection();const p=G.api.playerPos?.();g.visible=!!p&&g.position.distanceToSquared(p)<125**2;if(g.visible)animatePerson(g,{talk:0},dt);},dispose(){disposed=true;for(const h of handles)h.remove();if(g.userData.cloth)g.userData.j?.hips?.children[0]?.geometry?.dispose();g.removeFromParent();}};
 }

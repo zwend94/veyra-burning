@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { register } from 'node:module';
 const stubs = { './world.js': 'groundAt,lineClear,moveBody,solid', './combat.js': 'hostile,route,walkable', './people.js': 'animatePerson', './fx.js': 'bolt,sparks,flash', './audio.js': 'audio', './factionlife.js': 'spots' };
 register('data:text/javascript,' + encodeURIComponent(`const S=${JSON.stringify(stubs)};export async function resolve(s,c,n){if(s==='three')return{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true};if(c.parentURL?.endsWith('/js/companions.js')&&S[s])return{url:'data:text/javascript,'+encodeURIComponent(S[s].split(',').map(x=>'export const '+x+(x==='spots'?'=()=>[[1,2,3]];':'=()=>{};')).join('')),shortCircuit:true};return n(s,c)}`));
-const { G, V3 } = await import('../js/core.js'), Rel = await import('../js/relations.js'), C = await import('../js/companions.js'), { CREW } = await import('../js/companion-lines.js'), { upgrade } = await import('../js/saves.js');
+const { G, V3 } = await import('../js/core.js'), Rel = await import('../js/relations.js'), C = await import('../js/companions.js'), { CREW } = await import('../js/companion-lines.js'), { upgrade, createSaves, stow, unstow } = await import('../js/saves.js');
 const fresh = () => { G.flags = {}; G.joined = false; G.story = 0; };
 
 fresh();
@@ -96,3 +96,27 @@ G.flags.crew = { done: { ilse: 'invalid-import' } }; assert.equal(C.bowlChoice()
 let support = C.bowlSupport(near, player, keeper);
 assert.deepEqual(support.targets.map(e => e.x), [1]); assert.equal(support.focus, 15); assert.equal(support.cooldown, 9);
 console.log('ok Second Bowl callbacks, both distinct outcomes, stale choice protection, settlement/reload, return dialogue and unchanged support budget');
+
+// The actual published companion service row, earned tier and real slot
+// reload, not a helper-only test. A read-only return never farms benefits.
+fresh();G.prologueActive=false;G.story=1;G.credits=750;saves=[];broadcasts=[];
+G.api={save:()=>saves.push(saveFlags()),radio:(...args)=>broadcasts.push(args)};
+const dekeRow=()=>fixture.services('deke').find(row=>row.t==='How is the wing?');
+const stored=new Map(),local={getItem:k=>stored.get(k)??null,setItem:(k,v)=>stored.set(k,v)};
+let slots=createSaves({ls:local,ships:{kestrel:{}}});
+const reloadDeke=()=>{slots=createSaves({ls:local,ships:{kestrel:{}}});const s=unstow(slots.read(1),100);G.flags=s.flags;G.joined=s.joined;G.credits=s.credits;};
+Rel.nudge('deke',10,'befriended');G.joined=true;assert.equal(dekeRow(),undefined,'ally is not yet a friend');
+Rel.nudge('deke',20,'earned-friend');G.joined=false;assert.equal(dekeRow(),undefined,'friendship cannot skip actual joining');
+G.joined=true;G.prologueActive=true;assert.equal(dekeRow(),undefined,'no companion memory in prologue');G.prologueActive=false;
+const first=dekeRow();assert.ok(first);let unchanged=JSON.stringify(G.flags);
+first.f();assert.match(dialog.pages[0][1],/count the wing twice/);assert.equal(JSON.stringify(G.flags),unchanged);assert.equal(G.credits,750);assert.equal(saves.length,0);
+const storeDeke=()=>assert.ok(slots.write(1,stow({v:2,story:1,credits:G.credits,joined:G.joined,ship:'kestrel',owned:['kestrel'],flags:G.flags})));
+storeDeke();reloadDeke();assert.equal(Rel.stage('deke'),'friend');
+dialog=null;first.f();assert.equal(dialog,null,'stale prior-slot friend callback cannot speak');
+let current=dekeRow();current.f();assert.match(dialog.pages[0][1],/count the wing twice/);
+Rel.nudge('deke',25,'earned-confidant');dialog=null;current.f();assert.equal(dialog,null,'stale lower-tier callback cannot speak');
+storeDeke();reloadDeke();assert.equal(Rel.stage('deke'),'confidant');unchanged=JSON.stringify(G.flags);
+let confidant=dekeRow();assert.ok(confidant);confidant.f();assert.match(dialog.pages[0][1],/senior pilot/);assert.equal(JSON.stringify(G.flags),unchanged);assert.equal(G.credits,750);assert.equal(saves.length,0);assert.equal(broadcasts.length,0);
+assert.equal(fixture.greet('deke'),undefined,'ordinary mission greeting stays authoritative');
+Rel.nudge('deke',-30,'falling-out');assert.equal(dekeRow(),undefined);dialog=null;confidant.f();assert.equal(dialog,null,'lost trust refuses old memory callback');
+console.log('ok Deke earned friend/confidant actual dialogue, old slot/stage refusal, Format2 reload, no reward or state writes');

@@ -7,6 +7,12 @@
 
 Milestone 10 was explicitly authorized in parallel by the owner on 2026-12-27. Merged PR #84 implements a playable, compact six-region archipelago and independent four-act campaign. It is an implementation checkpoint, not a declaration of full commercial-scale planetary completeness or device acceptance. Original names and silhouettes; no borrowed franchise order, powers, weapons or historical claims.
 
+### Crownwater public reading-room service (PT-028 / PT-017 slice)
+
+One existing accessible furnished Public Reading Hall now exposes the academy’s publication-terms study. Its physical copy shares the original outdoor station’s exact evidence and Sere’s existing one-time conclusion and payout; the original instrument is retained. No additional research state, reward or geometry. The keeper identifies both public reading locations.
+
+The native `tests/elyndra.mjs` regression first reproduced the missing hall interaction, then passed an actual 324-step walk through the existing north hall aisle, evidence requirement, existing 160-credit/55-XP study reward and service increment, Format-2 Continue, no duplicate reward through the outdoor copy, and refusal of dead, remote and obsolete-slot callbacks. Other local, campaign, asset and traffic cases remain passing. This is one functional building-service increment, not planetary completion or browser/device acceptance.
+
 ## Geography, people and activity
 
 | Region | Physical destination and gameplay |
@@ -21,6 +27,8 @@ Milestone 10 was explicitly authorized in parallel by the owner on 2026-12-27. M
 Each region has a flat landing pad, locally reachable merchant, public ferry desk (30 credits, parked ship remains where it was), named interlocutor and persistent observation. Reach on your own ship by normal landing, or use the ferry and call the owned ship to a dry pad. Map observations and the Floating Observatory share the same authored coordinates. The Tiderunner uses the existing shared ground registry, drive input, per-planet ownership and parking, and the modeled dry island floor. Unsupported edges/water are rejected; walking into open water returns the player to a safe regional quay. The pressure-gallery corridor is exempt and physically traversable.
 
 Shattered Coast reef tending uses the visible UTC-day reading: if midnight or a save-slot change occurs before a treatment or harvest click, the board refreshes before the player can decide. Previously a correct answer to the previous day's visible clue could deplete a bed (growth 1→0), consume the new day, and incorrectly award 10 credits instead of the 35-credit correct treatment. `node tests/local-work.mjs` reproduces that exact baseline failure and verifies the native North bed handle, updated clue, current-slot treatment, four successive correct days, single 120-credit harvest, item rewards, XP and Format-2 return; the rest of the five-world activity and resale tests remain unchanged. No new geometry or altered rewards. Zenith's existing activity/commerce coverage remains unchanged; reef-specific native ecology limits this board to Shattered Coast. Browser and physical-device verification of this correction remain pending.
+
+**Regional civilian atmosphere (PT023 partial):** six surveyed routes: Crownwater coastal supply freighter, Skyroot research shuttle, southern archive instrument barge, Verdant Reach conservation observer shuttle, Shattered Coast licensed salvage freighter and Silent Basin site survey shuttle use the existing passive flight controller above surveyed coastal/highland corridors. Native surface lifecycle admits at most two local aircraft and respects the five-civilian zone cap; local craft leave on arrival, regional/slot/zone transitions or disposal. No new player transport, missions or save records. Native route and actor measurements are in [QA](../QA_REPORT.md); ordinary hosted desktop flight and departure verified for Crownwater and Skyroot; additional three actual native routes verified, with representative new-region rendered confirmation pending. Ordinary touch and physical-device verification remain open.
 
 ## Original philosophical order and narrative
 
