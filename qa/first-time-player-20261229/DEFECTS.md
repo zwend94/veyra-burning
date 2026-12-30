@@ -1,6 +1,6 @@
 # Defect register (in progress)
 
-Revision 0b186ac.
+Revision 0b186ac. Rechecked on main 50e4c5d: QA-02 and QA-07 reproduce (shots/main-ph-flight.png); of prologue.js, main.js, missions.js, deadweight.js, saves.js, player.js, input.js and ui.js, only ui.js changed.
 Synthetic step: Ashwater, Crownwater, Lantern Market and Glassmere were entered with VB.spawnAt for a look only (shots/pl-*.png); all loaded without page errors. Evidence labels: PLAY = observed in the running game, CALC = deterministic check in the game page, SRC = inferred from source.
 Game time is stepped; pilot/walker automation dispatches ordinary input events. Software rendering, no performance claims.
 
