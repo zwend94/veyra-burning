@@ -1,8 +1,29 @@
+# Current verified handoff — 2026-12-30 equipment fidelity release
+
+**Release:** #517 (eight original equipment families — headwear, visors, coats, armor, boots, backpacks, gloves, accessories — plus shared, cached item thumbnails) and #519 (equipment-asset research, documentation only) merged to main at `739385224274205f7807c95ba9470760a78900ee` and `cb8b1dc5b0920b514f7b42110632621a52e922ab` respectively, after merging latest main into each branch first and re-verifying (clean, no conflicts). Vercel production READY alias `veyra-burning.vercel.app` confirmed at the #517 SHA (`dpl_GwKqjdG4AmF5bNqybN3Kd9i9YPRe`); production smoke check passed. [QA evidence](QA_REPORT.md#equipment-art-pipeline-release--2026-12-30).
+
+- Equipment overlays now call into eight shared procedural families (`js/equip-families.js`) instead of inline per-slot shapes in `js/equipment-appearance.js`; item ids, stats, slots, saves and purchase paths are unchanged, and the hero rig, the Gear-tab preview and the new item thumbnails (`js/icons.js`) all resolve appearance through the same existing `equipmentVisual()`/`syncEquipmentAppearance()` API. No Blender binary or `bpy` module was available in the implementing session, so the engine's existing `Kit` tool was used in place of `tools/blender/craft.py` — see the lesson recorded in [docs/CHARACTER_EQUIPMENT.md](docs/CHARACTER_EQUIPMENT.md).
+- Three equipment-asset research passes (quaternius.com's full catalog, and GitHub CC0 mirrors this repo already trusts) found no sci-fi-styled, wearable, CC0-licensed equipment pack; two rigged/skinned stylised-fantasy candidates are recorded in [docs/EXTERNAL_ASSET_LIBRARY.md](docs/EXTERNAL_ASSET_LIBRARY.md#equipment-and-wearable-candidates-for-a-future-rig-retarget-iteration-30-dec-2026) for a possible future rig-retarget task. Per owner decision, research stopped there; nothing was downloaded or wired in.
+- **Not yet done:** the five-world merchant/vendor art pass that would give each equipment family distinct per-world dressing beyond the existing per-origin palette, and a full `tests/suite.cjs --tier=2`/`--tier=3` run (left to CI per the risk-based testing policy, given the change's narrow blast radius).
+
+The following exact previous snapshots are retained as historical evidence, not current assignment, policy, queue or deployment.
+
 # Current verified takeover handoff — 2026-12-29
 
 ## Material pipeline, 2026-12-30
 
 Draft PR #515 (`feature/material-production`): original material recipes and three native examples, not merged or deployed. Merge steps for the integration coordinator are in the PR description. How to extend it, costs and limits: [material pipeline](docs/MATERIAL_PIPELINE.md). Open: owner visual review and physical devices.
+
+## Natural-environment assets, draft, 2026-12-30
+
+Branch `feature/natural-asset-production`, draft PR, not merged or deployed. Reusable generators for plants, rocks and formations in `js/natural-*.js`, with three native habitat placements (Kharuun scree, Chandra west orchard, Habes avenue gardens), one draw call per set. #502 has merged and main is merged in; the kits are not yet named by a planet package. Start with [docs/NATURAL_ASSETS.md](docs/NATURAL_ASSETS.md): it lists what is ready to merge, the coordinator's steps and what is not done (no fal/Magnific/Blender pass, no physical device).
+
+## Named figures' hair, beards, collars and cuffs, 2026-12-30
+
+Ready to integrate: art only, 32 rebuilt GLBs (eight figures, four tiers) and the tools that build them. No runtime module changed. Evidence: [QA](QA_REPORT.md#named-figures-hair-beards-collars-and-cuffs--2026-12-30). Lessons and what is next: [character pipeline](docs/CHARACTER_PIPELINE.md).
+
+- **If `assets/manifest*.json` conflicts:** take either side, run `node tools/update-asset-manifest.mjs`, and commit the result. Do not merge rows by hand.
+- **Not done:** the crowd kit was not rebuilt with the new hair tools, and nothing was seen on a phone or a real graphics card.
 
 ## Architecture for ten Veyra districts, 2026-12-30
 

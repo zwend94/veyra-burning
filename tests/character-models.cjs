@@ -30,7 +30,10 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
           const s = f.meshes[0].skeleton, own = s.bones.filter(o => Object.values(rig.userData.j).includes(o)).length, box = new (VB.cam.position.constructor)();
           T.animatePerson(rig, { speed: 5 }, .1); rig.updateWorldMatrix(true, true); s.update();
           let far = 0; for (const m of f.meshes) for (let i = 0; i < m.geometry.attributes.position.count; i += 7) { m.getVertexPosition(i, box); far = Math.max(far, box.length()); }
-          rows.push({ tier, ok, asset: f.asset, draws: f.meshes.length, listed: entry.draws, own, shared: f.meshes.every(m => m.skeleton === s), hidden: T.parts(rig).every(m => !m.visible), far, finite: Number.isFinite(far) });
+          // hands sit at the wrists (a figure once shipped a build without them), and nothing visible reaches the marked bounds alone: that drew a spike
+          const at = new T.V(), wrist = new T.V(), hands = ['L', 'R'].map(S => { wrist.set(0, -.30, 0).applyMatrix4(rig.userData.j['fore' + S].matrixWorld); let n = 0; for (const m of f.meshes) if (m.morphTargetDictionary) for (let i = 0; i < m.geometry.attributes.position.count; i++) if (m.localToWorld(m.getVertexPosition(i, at)).distanceTo(wrist) < .12) n++; return n; });
+          let spike = 0; for (const m of f.meshes) { const g = m.geometry, x = g.index, q = g.attributes.position, a = new T.V(), b = new T.V(); for (let i = 0; i < x.count; i += 3) { if (x.getX(i) === x.getX(i + 2)) continue; for (let k = 0; k < 3; k++) { a.fromBufferAttribute(q, x.getX(i + k)); b.fromBufferAttribute(q, x.getX(i + (k + 1) % 3)); if (a.y > 1.72 && b.y > 1.72) spike = Math.max(spike, Math.abs(a.y - b.y)); } } }
+          rows.push({ hands, spike, tier, ok, asset: f.asset, draws: f.meshes.length, listed: entry.draws, own, shared: f.meshes.every(m => m.skeleton === s), hidden: T.parts(rig).every(m => !m.visible), far, finite: Number.isFinite(far) });
         }
         const f = rig.userData.figure, open = f.meshes.find(m => m.morphTargetDictionary), key = open.morphTargetDictionary;
         f.pose('blink'); T.animatePerson(rig, {}, .05); const blink = open.morphTargetInfluences[key.blinkL]; f.pose(null);
@@ -41,10 +44,11 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
         VB.cam.position.add(new T.V(0, 0, 60)); const away = await T.until(rig, f => f.tier === 'low');
         T.drop(rig); VB.G.quality = before; VB.draw(); return { rows, instant, blink, mouth, away, through, restored: T.parts(rig).every(m => m.visible), figure: rig.userData.figure ?? null };
       }, id);
-      console.log(id, JSON.stringify(tiers.rows.map(r => [r.tier, r.draws, +r.far.toFixed(2)])));
+      console.log(id, JSON.stringify(tiers.rows.map(r => [r.tier, r.draws, +r.far.toFixed(2), r.hands, +r.spike.toFixed(3)])));
       assert.ok(tiers.instant, 'the built-in figure is on screen until the model arrives');
       for (const r of tiers.rows) {
         assert.ok(r.ok && r.hidden && r.shared && r.finite, `${id} ${r.tier} arrives and replaces the built-in parts`);
+        assert.ok(r.hands.every(n => n > 60), `${id} ${r.tier} has both hands at its wrists (${r.hands})`);
         assert.equal(r.draws, r.listed); assert.equal(r.own, 13, 'all 13 rig joints drive the skin'); assert.ok(r.far < 2.6, `${id} ${r.tier} skin stays with the body (${r.far})`);
       }
       assert.ok(tiers.blink > .95 && tiers.mouth > .15 && tiers.away, 'blink, speech and distance tier respond');
