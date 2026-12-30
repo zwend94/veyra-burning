@@ -6,14 +6,14 @@ const assert=require('node:assert/strict'), {open}=require('./lib.cjs');
  const [b,p]=await open({w:1280,h:800,init:[()=>localStorage.setItem('veyra-burning-set',JSON.stringify({quality:0,hints:true}))]});
  try{
   await p.getByRole('button',{name:'Begin story',exact:true}).click();
-  await p.waitForFunction(()=>VB.prologue.stage==='briefing');
+  await p.waitForFunction(()=>VB.prologue.stage==='briefing',null,{polling:100,timeout:15000});
   await p.evaluate(()=>{const k='veyra-burning-2-slot1',s=JSON.parse(localStorage.getItem(k));if(s.flags.prologue!=='briefing')throw Error('missing actual new story save');s.flags.prologue='landing';localStorage.setItem(k,JSON.stringify(s));});
   await p.reload({waitUntil:'commit'});
-  await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000});
+  await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
   await p.getByRole('button',{name:'Continue',exact:true}).click();
-  await p.waitForFunction(()=>VB.prologue.stage==='landing'&&VB.G.mode==='fly'&&!VB.G.crossing);
+  await p.waitForFunction(()=>VB.prologue.stage==='landing'&&VB.G.mode==='fly'&&!VB.G.crossing,null,{polling:100,timeout:30000});
   await p.addScriptTag({path:require('node:path').join(__dirname,'bot.js')});
-  await p.waitForFunction(()=>window.B?.inp);
+  await p.waitForFunction(()=>window.B?.inp,null,{polling:100,timeout:15000});
   await p.sim(.18);
   const before=await p.evaluate(async()=>{const {height}=await import('/js/khland.js');const v=VB.G.veh,m=VB.prologue.markers()[0].pos;return {alt:v.pos.y-height(v.pos.x,v.pos.z),distance:Math.hypot(v.pos.x-m.x,v.pos.z-m.z),hint:VB.G.hints,expanded:document.querySelector('.objective-restore[aria-label="Mission"]').getAttribute('aria-expanded')};});
   assert.ok(before.alt>100&&before.distance>100);assert.notEqual(before.hint,false);
@@ -51,5 +51,5 @@ const assert=require('node:assert/strict'), {open}=require('./lib.cjs');
   console.log('QA12 ordinary touchdown',JSON.stringify(landing));await p.shot('qa12-touchdown');
   assert.deepEqual([landing.stage,landing.mode,landing.parked,landing.saved],['walk','foot',true,'walk']);
   assert.ok(landing.rest<.1);assert.equal(landing.count,1,'one actual radio DOM update');assert.deepEqual(p.errs,[]);
- }finally{await b.close();}
+ }catch(e){console.log('QA12 diagnostic boot/title',JSON.stringify(await p.evaluate(()=>({boot:document.getElementById('boot')?.innerText??null,ready:!!window.VB,stage:window.VB?.prologue.stage??null,zone:window.VB?.G.zone??null,mode:window.VB?.G.mode??null,buttons:[...document.querySelectorAll('button')].filter(x=>!x.hidden&&x.getBoundingClientRect().width).slice(0,20).map(x=>x.innerText)})).catch(e=>String(e))));throw e;}finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
