@@ -45,9 +45,15 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `frontage-teahouse` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `frontage-repair` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `frontage-clothier` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `room-teahouse` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `room-workshop` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `room-quarters` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `room-teahouse` | Mounted | Parallax Station existing civic service concourse; left alcove facing main aisle; permanent original furniture/wall collision and near-only tiers. Original 1,143 triangles / 3 draws. |
+| `room-teahouse-medium` | Mounted | Native near-field compatible Medium at same original room envelope, 1,855 triangles / 3 draws. |
+| `room-teahouse-high` | Mounted | Native near-field compatible High at same original room envelope, 2,899 triangles / 3 draws. |
+| `room-workshop` | Mounted | Commonwater Observatory existing research service chamber; right alcove facing main aisle; preserved survey and dock paths. Original 853 triangles / 3 draws. |
+| `room-workshop-medium` | Mounted | Native near-field compatible Medium at same original room envelope, 1,727 triangles / 3 draws. |
+| `room-workshop-high` | Mounted | Native near-field compatible High at same original room envelope, 2,792 triangles / 3 draws. |
+| `room-quarters` | Mounted | Open Water Observatory existing crew service chamber; left alcove facing main aisle; no new residential rights or services. Original 1,029 triangles / 3 draws. |
+| `room-quarters-medium` | Mounted | Native near-field compatible Medium at same original room envelope, 1,920 triangles / 3 draws. |
+| `room-quarters-high` | Mounted | Native near-field compatible High at same original room envelope, 2,675 triangles / 3 draws. |
 | `valechtunic` | Exception | Canonical visual successor valech-command; legacy prototype only. |
 | `line-officer` | Exception | Canonical visual successor officer-quill; legacy prototype only. |
 | `measured-horizon` | Partial | Prologue fallback, retained for load resilience. prologue-bridge.js |
@@ -246,7 +252,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 
 ## Halden frontage kit (documented exception)
 
-`frontage-residence`, `frontage-grocer`, `frontage-provisions`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`, `room-teahouse`, `room-workshop`, `room-quarters`, the four `kharuun-front-*` bays, `civic-skycab`, `freight-hauler`, `crew-bus`, the four `civilian-*` people and their `-medium` and `-high` variants are registered but not mounted: they were produced for the redesigned architecture to place, without touching active gameplay or placement code. See the [frontage kit](asset-fidelity/frontage/README.md).
+`frontage-residence`, `frontage-grocer`, `frontage-provisions`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`, the four `kharuun-front-*` bays, `civic-skycab`, `freight-hauler`, `crew-bus`, the four `civilian-*` people and their `-medium` and `-high` variants are registered but not mounted: they were produced for the redesigned architecture to place, without touching active gameplay or placement code. See the [frontage kit](asset-fidelity/frontage/README.md). The three original room families and their six tiers now have scoped orbital service-chamber placements; native proof: `tests/orbital-service-rooms.mjs`. This is visual furnishing within existing playable facilities, not new shops, housing or services.
 
 ## Acceptance and expansion
 
