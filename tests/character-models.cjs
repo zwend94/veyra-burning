@@ -6,6 +6,17 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
 (async () => {
   const [b, p] = await open({ w: 640, h: 640, init: ["localStorage.setItem('veyra-burning-set', JSON.stringify({ quality: 2 }))"] });
   try {
+    p.on('console', message => { if (message.text().startsWith('LIFECYCLE')) console.log(message.text()); });
+    await p.evaluate(() => {
+      const telemetry = globalThis.VBTelemetry;
+      globalThis.VBTelemetry = {
+        ...telemetry,
+        capture(category, error, ...rest) {
+          if (category === 'asset-load') console.log('LIFECYCLE asset-load', error?.message);
+          return telemetry?.capture?.(category, error, ...rest);
+        }
+      };
+    });
     await p.startHalden(); await p.sim(.3);
     await p.evaluate(async () => {
       const People = await import('/js/people.js'), Library = await import('/js/asset-library.js'), Act = await import('/js/act1-canon.js'), Projection = await import('/js/act1-projection.js'), Quality = await import('/js/asset-quality.js');
@@ -56,7 +67,9 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
       assert.ok(tiers.restored && tiers.figure === null, 'release restores the built-in figure');
 
       const life = await p.evaluate(async id => {
-        const cold = async () => { await T.sleep(3200); VB.draw(); }, once = async () => { const rig = T.near(T.makePerson(T.looks[id])); const ok = await T.until(rig, f => f.tier === 'high'); VB.draw(); T.drop(rig); VB.draw(); return ok; };
+        const cold = async () => { await T.sleep(3200); VB.draw(); }, once = async () => { const rig = T.near(T.makePerson(T.looks[id])); const started = performance.now(); const ok = await T.until(rig, f => f.tier === 'high');
+          console.log('LIFECYCLE mount', JSON.stringify({ok, ms: Math.round(performance.now() - started), asset: rig.userData.figure.asset, resources: T.assetResources()}));
+          VB.draw(); T.drop(rig); VB.draw(); return ok; };
         VB.G.quality = 2; await once(); await cold(); const start = T.cost(); let ok = true; for (let i = 0; i < 6; i++) ok &&= await once(); await cold(); const end = T.cost();
         const early = T.near(T.makePerson(T.looks[id])); T.animatePerson(early, {}, 1 / 30); T.drop(early); await T.sleep(400); // released while loading
         const two = [0, 1].map(() => T.near(T.makePerson(T.looks[id]))); for (const r of two) await T.until(r, f => f.tier === 'high'); VB.draw();
