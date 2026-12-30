@@ -3,4 +3,4 @@
 import { HABES_MODELS } from './habes-data.js';
 import { HABES_CRAFT } from './craft-places.js';
 
-export const HABES_SURFACE_ASSET_IDS = Object.freeze([...new Set(HABES_MODELS.map(m => m.id), ...HABES_CRAFT.map(m => m.id))].sort());
+export const HABES_SURFACE_ASSET_IDS = Object.freeze([...new Set([...HABES_MODELS, ...HABES_CRAFT].map(m => m.id))].sort());

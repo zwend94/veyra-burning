@@ -39,4 +39,10 @@ for (const rows of Object.values(await import('../js/craft-places.js'))) {
     taken.push([row.id, boxes]);
   }
 }
+// A planet package leases only the IDs it declares: an undeclared row never draws.
+const craft = await import('../js/craft-places.js');
+for (const world of ['elyndra', 'chandra', 'habes']) {
+  const declared = new Set((await import(`../js/${world}-asset-catalog.js`))[world.toUpperCase() + '_SURFACE_ASSET_IDS']);
+  assert.deepEqual(craft[world.toUpperCase() + '_CRAFT'].map(r => r.id).filter(id => !declared.has(id)), [], world + ' declares every placed row');
+}
 console.log('craft models: ' + Object.keys(CRAFT).length + ' originals, three tiers each, all placed');
