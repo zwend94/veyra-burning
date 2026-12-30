@@ -1,0 +1,54 @@
+name: Glassway provisions matched review only
+on:
+  push:
+    branches: [review/glassway-provisions-matched]
+permissions:
+  contents: read
+jobs:
+  views:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: baseline
+            sha: 2ffd724667c60330af296d1290880a5afadf52f1
+            baseline: '1'
+          - label: candidate
+            sha: 98bbde7703b7e8fce4a3b530e3c0168c075e28af
+            baseline: '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Exact detached review tree
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/provisions" "${{ matrix.sha }}"
+          cp tests/review-glassway-provisions-quality.cjs "$RUNNER_TEMP/provisions/tests/"
+          cd "$RUNNER_TEMP/provisions"
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Ordinary approach and actual rendered tiers, counter and exit
+        shell: bash
+        env:
+          REVIEW_BASELINE: ${{ matrix.baseline }}
+        run: |
+          cd "$RUNNER_TEMP/provisions"
+          mkdir -p tests/shots/logs
+          git rev-parse HEAD HEAD^{tree} | tee tests/shots/logs/exact.txt
+          set -o pipefail
+          node tests/review-glassway-provisions-quality.cjs 2>&1 | tee tests/shots/logs/provisions.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: glassway-provisions-${{ matrix.label }}
+          path: ${{ runner.temp }}/provisions/tests/shots/
+          if-no-files-found: warn
