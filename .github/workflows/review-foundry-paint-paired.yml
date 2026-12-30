@@ -1,0 +1,57 @@
+name: Review-only Foundry paint paired evidence
+on:
+  push:
+    branches: ['review/foundry-haul-paint-paired']
+permissions:
+  contents: read
+jobs:
+  paired:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: review
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 8b578b8994ce916d0fef29781384adff07882d72
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 965c18cdd3a6a48bacf48ba12db4ad89654e4a14
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install existing pinned Chromium harness
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Exact baseline and candidate ordinary Foundry route
+        shell: bash
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set +e
+          mkdir -p /tmp/veyra-foundry-evidence
+          cp review/wip/review-foundry-paint/paired.cjs baseline/tests/_foundry-paint-review.cjs
+          cp review/wip/review-foundry-paint/paired.cjs candidate/tests/_foundry-paint-review.cjs
+          node baseline/tests/_foundry-paint-review.cjs "$PROFILE" 2>&1 | tee /tmp/veyra-foundry-evidence/baseline-$PROFILE.log
+          base=${PIPESTATUS[0]}
+          node candidate/tests/_foundry-paint-review.cjs "$PROFILE" --candidate 2>&1 | tee /tmp/veyra-foundry-evidence/candidate-$PROFILE.log
+          cand=${PIPESTATUS[0]}
+          printf 'baseline=%s candidate=%s\n' "$base" "$cand"
+          test "$base" -eq 0 && test "$cand" -eq 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: foundry-paint-pair-${{ matrix.profile }}
+          path: /tmp/veyra-foundry-evidence
+          if-no-files-found: error
