@@ -1,0 +1,112 @@
+name: Review only - Modular Kharuun and Chandra ordinary routes
+on:
+  push:
+    branches: [review/modular-502-kharuun-chandra-ordinary]
+permissions:
+  contents: read
+jobs:
+  paired:
+    name: Paired ${{ matrix.route }} ${{ matrix.device }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [kharuun-descent, chandra-flight, shared-carry, sevenbridge]
+        device: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: '34f1534eccecef256b051d26b002181745f4dac2'
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 'b77d94ff27137b79c2720dd1e55e7f64ff91d462'
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        if: matrix.route == 'shared-carry'
+        with:
+          ref: '6229ba282dfaa85c5ea086b9a887f9b503f198b4'
+          sparse-checkout: tests/review-shared-carry.cjs
+          sparse-checkout-cone-mode: false
+          path: original-fixture
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned browser
+        id: cache
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned test dependency
+        working-directory: candidate
+        env:
+          CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Exact matched existing ordinary route and diagnostics
+        env:
+          ROUTE: ${{ matrix.route }}
+          DEVICE: ${{ matrix.device }}
+        run: |
+          set -eu
+          mkdir -p evidence
+          git -C candidate log -1 --format='candidate %H tree %T' | tee evidence/pins.txt
+          git -C baseline log -1 --format='baseline %H tree %T' | tee -a evidence/pins.txt
+          ln -s ../candidate/node_modules baseline/node_modules
+          if [ "$ROUTE" = "shared-carry" ]; then
+            git -C original-fixture log -1 --format='original reviewed fixture %H tree %T' | tee -a evidence/pins.txt
+            cp original-fixture/tests/review-shared-carry.cjs candidate/tests/
+            cp original-fixture/tests/review-shared-carry.cjs baseline/tests/
+          fi
+          if [ "$ROUTE" = "chandra-flight" ]; then
+            node - <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          for(const arm of ['baseline','candidate']){
+            const path=arm+'/tests/native-orbital-flight.cjs',source=fs.readFileSync(path,'utf8');
+            const whole="[['elyndra','crownwater'],['chandra','chandra-votive'],['habes','glassmere']]";
+            assert.ok(source.includes(whole),'existing exact three-world flight loop');
+            fs.writeFileSync(arm+'/tests/review-chandra-flight.cjs',source.replace(whole,"[['chandra','chandra-votive']]"));
+          }
+          JS
+          fi
+          set +e
+          for arm in baseline candidate; do
+            case "$ROUTE" in
+              kharuun-descent) (cd "$arm"; timeout 500 node tests/kharuun-descent-hud.cjs "$DEVICE") > "evidence/$arm.log" 2>&1 ;;
+              chandra-flight) (cd "$arm"; timeout 500 node tests/review-chandra-flight.cjs "$DEVICE") > "evidence/$arm.log" 2>&1 ;;
+              shared-carry) (cd "$arm"; timeout 500 node tests/review-shared-carry.cjs "$DEVICE") > "evidence/$arm.log" 2>&1 ;;
+              sevenbridge) if [ "$DEVICE" = phone ]; then
+                  (cd "$arm"; timeout 500 node tests/chandra-seven-browser.cjs touch) > "evidence/$arm.log" 2>&1
+                else
+                  (cd "$arm"; timeout 500 node tests/chandra-seven-browser.cjs desktop) > "evidence/$arm.log" 2>&1
+                fi ;;
+            esac
+            rc=$?
+            echo "$arm=$rc" | tee -a evidence/outcomes.txt
+            cat "evidence/$arm.log"
+            mkdir -p "evidence/$arm"
+            cp "$arm"/tests/shots/*.png "evidence/$arm/" 2>/dev/null || true
+          done
+          set -e
+          grep -qx 'baseline=0' evidence/outcomes.txt && grep -qx 'candidate=0' evidence/outcomes.txt
+      - name: Preserve evidence even when a baseline or candidate fails
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: modular-502-${{ matrix.route }}-${{ matrix.device }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Measurement boundary
+        if: always()
+        run: echo 'Hosted SwiftShader only; no physical-device or hardware GPU claim. Original fixture stages are stated in the test source.' >> "$GITHUB_STEP_SUMMARY"
