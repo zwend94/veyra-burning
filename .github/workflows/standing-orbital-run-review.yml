@@ -1,13 +1,13 @@
-name: Review baseline mobile map list recovery
+name: Review ordinary standing orbital run
 on:
   push:
     branches: [review/standing-orbital-run-ordinary]
 permissions:
   contents: read
 jobs:
-  baseline-phone:
+  ordinary-phone:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -20,18 +20,16 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-1.55.1-chromium-Linux-ubuntu-24.04
       - run: |
-          cp tests/review-map-list-baseline.cjs /tmp/review-map-list-baseline.cjs
-          git checkout --detach b77d94ff27137b79c2720dd1e55e7f64ff91d462
-          cp /tmp/review-map-list-baseline.cjs tests/
+          git checkout --detach a341c738a8a9e7d61ef4c5ce95a62af923aec0e9
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           ./node_modules/.bin/playwright install --with-deps chromium
       - run: |
           set -o pipefail
           mkdir -p tests/shots/logs
           git rev-parse HEAD HEAD^{tree} | tee tests/shots/logs/exact.txt
-          timeout 360s node tests/review-map-list-baseline.cjs phone 2>&1 | tee tests/shots/logs/map-baseline.log
+          timeout 600s node tests/orbital-discovery-depth.cjs phone 2>&1 | tee tests/shots/logs/standing-run.log
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: exact-baseline-map-phone
+          name: standing-run-phone-clear
           path: tests/shots/
