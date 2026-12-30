@@ -501,6 +501,36 @@ assert.equal(tallySaved.flags.elyndra.secondTally.ending,'protect');assert.equal
 assert.equal(tallySaved.flags.elyndra.choice,'sealed');assert.ok(tallySaved.flags.convergence.done.includes('cv_elyndra'));
 console.log('Second Tally actual callbacks: wrong inference rejected, distinct evidence and policy, once-only reward, Codex and contact memory, independent campaign state, Format-2 save passed.');
 const fieldSaved=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags})),VEH);assert.equal(fieldSaved.flags.elyndra.archipelagoSurvey.reported,true);assert.equal(fieldSaved.flags.elyndra.archipelagoSurvey.choices['pelagic-reef-overlook'],'protected');assert.equal(fieldSaved.flags.elyndra.compact.accord,'review');assert.equal(fieldSaved.flags.elyndra.reefVillage.policy,'shared');assert.equal(fieldSaved.flags.elyndra.reefVillage.visits,1);
+// PT023: actual mounted surface lifecycle, not a new sky or traffic engine.
+{const {ELYNDRA_AIR_ROUTES,elyndraAirRouteClear}=await import('../js/elyndra-air-traffic.js');
+ const {spawnShips:nativeSpawn,removeEnts:nativeRemove,updateCombat:nativeTick}=await import('../js/combat.js');
+ const oldEnts=G.ents,oldSpawn=G.api.spawnShips,oldRemove=G.api.removeEnts,oldSlow=G.slow,oldMode=G.mode,oldPos=G.player.pos.clone();
+ const funds=G.credits,saveCount=saved,originalFlags=JSON.stringify(G.flags);
+ G.ents=[];G.api.spawnShips=(...args)=>nativeSpawn(...args).map(e=>(e.mission=true,e));G.api.removeEnts=nativeRemove;G.slow=1;G.mode='foot';
+ const crownCam=V3(0,15,0),highCam=V3(0,110,-1000);
+ G.player.pos.copy(crownCam);
+ assert.equal(ELYNDRA_AIR_ROUTES.length,3);for(const lane of ELYNDRA_AIR_ROUTES)assert.ok(elyndraAirRouteClear(lane),lane.id+' surveyed native terrain and solids');
+ const tick=(cam,n=14)=>{G.player.pos.copy(cam);for(let i=0;i<n;i++)p.campaign.update(1,cam);};
+ const owned=()=>G.ents.filter(e=>e.kind==='ship'&&e.faction==='civil'&&e.alive&&!e.mission);
+ tick(crownCam);const first=owned();assert.equal(first.length,2,'actual mounted coastal surface has two passive public air routes');
+ assert.deepEqual(new Set(first.map(e=>e.type)),new Set(['freighter','barge']));assert.ok(first.every(e=>e.passive&&!e.keep&&e.group.parent&&e.dest));
+ const referenced=new Set();let draws=0,triangles=0;for(const e of first)e.group.traverse(o=>{if(o.isMesh){draws++;const g=o.geometry;referenced.add(g);triangles+=(g.index?.count??g.attributes.position.count)/3;}});
+ const bytes=[...referenced].reduce((n,g)=>n+(g.index?.array.byteLength??0)+Object.values(g.attributes).reduce((x,a)=>x+a.array.byteLength,0),0);
+ assert.ok(draws>0&&triangles>0&&bytes>0);assert.ok(G.ents.length<=5);
+ let seconds=0;for(let i=0;i<1500&&!first.every(e=>e.arrived);i++){nativeTick(.2);seconds+=.2;}
+ assert.ok(first.every(e=>e.arrived&&e.pos.distanceTo(e.dest)<80),'real native flight controllers reach both surface destinations');
+ tick(crownCam,26);assert.ok(first.every(e=>!e.alive&&!e.group.parent));assert.equal(owned().length,2,'arrivals replaced within existing two 12-second posting intervals');
+ const oldPair=owned();tick(highCam,16);assert.ok(oldPair.every(e=>!e.alive&&!e.group.parent));assert.equal(owned().length,1);assert.equal(owned()[0].type,'shuttle');assert.equal(owned()[0].name,'Skyroot research shuttle');
+ const highFlight=owned()[0];let highSeconds=0;G.mode='fly';for(let i=0;i<1500&&!highFlight.arrived;i++){nativeTick(.2);highSeconds+=.2;}assert.ok(highFlight.arrived&&highFlight.pos.distanceTo(highFlight.dest)<80,'actual Skyroot shuttle arrives in atmosphere');
+ tick(highCam,14);assert.ok(!highFlight.alive&&!highFlight.group.parent);assert.equal(owned().length,1);const oldSlotFlight=owned()[0];G.flags=JSON.parse(JSON.stringify(G.flags));tick(highCam,1);assert.ok(!oldSlotFlight.alive&&!oldSlotFlight.group.parent,'changing loaded slot retires previous traffic immediately');
+ tick(highCam,14);assert.equal(owned().length,1);G.crossing=true;tick(highCam,1);assert.equal(owned().length,0,'crossing releases local traffic');G.crossing=false;tick(highCam,14);assert.equal(owned().length,1);p.refresh();assert.equal(G.ents.length,0,'refresh retires local surface ships');
+ const foreigners=G.api.spawnShips('shuttle','civil',4,V3(0,500,0),{spread:0,passive:true});foreigners.forEach(e=>e.mission=true);
+ tick(crownCam,20);assert.equal(G.ents.length,5);assert.equal(owned().length,1,'respects global civilian cap alongside unrelated actors');
+ p.unload();assert.equal(G.handles.length,0);assert.deepEqual(G.ents,foreigners,'surface unload removes only its local traffic');nativeRemove(foreigners);assert.equal(G.ents.length,0);
+ G.ents=oldEnts;G.api.spawnShips=oldSpawn;G.api.removeEnts=oldRemove;G.slow=oldSlow;G.mode=oldMode;G.player.pos.copy(oldPos);
+ assert.equal(G.credits,funds);assert.equal(saved,saveCount);assert.equal(JSON.stringify(G.flags),originalFlags);
+ console.log('Elyndra native air routes',JSON.stringify({lanes:ELYNDRA_AIR_ROUTES.length,peakLocal:2,peakGlobal:5,draws,triangles,referencedBytes:bytes,coastalArrivalSeconds:seconds,highlandArrivalSeconds:highSeconds}));
+}
 p.unload();assert.equal(G.handles.length,0);assert.equal(G.vehicles.length,0);assert.equal(crown.people.length,0);assert.equal(portTown.people.length,0);for(const town of quietTowns){assert.equal(town.people.length,0);assert.equal(town.links.length,0);}
 const loaded=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags})),VEH);assert.equal(loaded.flags.elyndra.step,7);assert.equal(loaded.flags.elyndra.choice,'sealed');assert.equal(loaded.lastZone,ELYNDRA);assert.equal(loaded.flags.hush,false);G.flags=loaded.flags;
 p.load();assert.equal(G.handles.length,58);assert.equal(p.campaign.objective(),null);p.unload();assert.equal(G.handles.length,0);
