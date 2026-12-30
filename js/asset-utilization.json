@@ -495,6 +495,14 @@
     "status": "Exception",
     "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
   },
+  "frontage-residence-medium": {
+    "status": "Exception",
+    "locations": "Registered quality variant; canonical placement still unplaced by design. No native usage claimed."
+  },
+  "frontage-residence-high": {
+    "status": "Exception",
+    "locations": "Registered quality variant; canonical placement still unplaced by design. No native usage claimed."
+  },
   "frontage-grocer": {
     "status": "Mounted",
     "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. Base model on Medium setting; Low uses procedural fallback."
@@ -508,8 +516,16 @@
     "locations": "Registered, not selected by native Veyra port-to-market tier policy; approved High/Ultra uses Medium-detail model. No mounted or rendered High-asset claim."
   },
   "frontage-provisions": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Existing Veyra Glassway Provisions real counter backing, js/compact-frontage.js; native optional far base at Medium/High, original Low skin, unchanged collision and merchant. 896 triangles / 3 draws."
+  },
+  "frontage-provisions-medium": {
+    "status": "Mounted",
+    "locations": "Native near-field Medium at same surveyed counter backing; ordinary software quality switching verified, prior stress fallback remains unresolved. 1,952 triangles / 3 draws."
+  },
+  "frontage-provisions-high": {
+    "status": "Mounted",
+    "locations": "Native near-field High/Ultra at same surveyed counter backing; ordinary software quality switching verified. 3,639 triangles / 3 draws."
   },
   "frontage-teahouse": {
     "status": "Mounted",
@@ -551,6 +567,14 @@
     "status": "Exception",
     "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
   },
+  "kharuun-front-dwelling-medium": {
+    "status": "Exception",
+    "locations": "Registered quality variant; canonical placement still unplaced by design. No native usage claimed."
+  },
+  "kharuun-front-dwelling-high": {
+    "status": "Exception",
+    "locations": "Registered quality variant; canonical placement still unplaced by design. No native usage claimed."
+  },
   "kharuun-front-water": {
     "status": "Mounted",
     "locations": "Redscar existing road-crew wash shelter (1154,-214.28); scale .7, original public aisle and roof/collision preserved. Wall-backed native lease, 42m range / 24m detail, scaled canonical collision; 1,104 triangles / 3 draws. #474."
@@ -578,6 +602,14 @@
   "kharuun-front-spice": {
     "status": "Exception",
     "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "kharuun-front-spice-medium": {
+    "status": "Exception",
+    "locations": "Registered quality variant; canonical placement still unplaced by design. No native usage claimed."
+  },
+  "kharuun-front-spice-high": {
+    "status": "Exception",
+    "locations": "Registered quality variant; canonical placement still unplaced by design. No native usage claimed."
   },
   "dominion-assembly-front": {
     "status": "Exhibit",

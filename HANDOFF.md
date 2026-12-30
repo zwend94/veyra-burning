@@ -260,3 +260,7 @@ The dated checkpoints below remain historical source/evidence; their then-open P
 
 - Roadmap and milestone status: [ROADMAP.md](ROADMAP.md). Evidence: [QA_REPORT.md](QA_REPORT.md).
 - Older handoffs and release history: [archive](docs/archive/). The previous live handoff is [HANDOFF_2026-12-28_pre-integration.md](docs/archive/HANDOFF_2026-12-28_pre-integration.md).
+
+## Glassway Provisions and complete original asset utilization classification
+
+#489 preserves the existing functional Glassway Provisions counter and original Low skin. Three authored #420 provisions source IDs are mapped: base at distance, Medium/High near. Source `98bbde77`; ordinary software review [52673046503](https://github.com/zwend94/veyra-burning/actions/runs/52673046503) passed repeated quality switching 0→1→0→1→2, single facade, actual merchant/exit and cleanup; previous stress-only Medium base fallback remains unresolved, not claimed fixed. No additional shop or property mechanics. The [QA evidence](QA_REPORT.md#glassway-provisions--bounded-facade-placement-and-420-ledger-closure) retains earlier misses. All 60 #420 IDs classified in [utilization](docs/ASSET_UTILIZATION.md): 44 mapped, 16 explicit Exceptions (7 unselected metro High, 9 unplaced residence/dwelling/spice). This is source mapping, not every model rendered in ordinary gameplay; physical-device acceptance remains open.
