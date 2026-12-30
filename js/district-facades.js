@@ -133,7 +133,7 @@ const STYLES = {
       for (const y of fine > 0 ? g.rows : g.upper ? [] : g.rows.slice(0, 2)) for (let i = 0; i < g.bays; i++) { const u = g.x(i), w = g.pitch * .45; g.run(u, w + .5, [[0, y + 2.2], [.42, y + 2.28], [.42, y + 2.4], [0, y + 2.62]], iron, ME, { ends: false }); if (fine > 0) g.box(u, w + .3, 0, .22, y + .02, y + .2, 0x5a4a34, MA, 'ft'); }
       for (const e of [-1, 1]) g.box(e * (g.w / 2 - .3), .75, 0, .28, g.foot, g.top - .4, 0x4a4030, MA, 'fs');
       // a bundle of pipes turning in to the wall at the top, with collars
-      const side = R() < .5 ? -1 : 1, bu = side * (g.w / 2 - 3.1); for (let k = 0; k < 2 + fine; k++) { const u = bu - side * k * .95, r = .42 - k * .08; g.busy.push([u, 1.1, 0, 999]); const top = g.top - 1.6 - k * 2.6, y0 = g.upper ? g.foot : 3.2, line = half(r, 3).map(([x, o]) => [x, o + .42]); g.post(u, line, y0, top, [rust, 0x6a6a5a, brass][k], ME, { top: true, under: true }); for (let y = y0 + 1.5 + k; y < top; y += 11) g.post(u, half(r + .1, 3).map(([x, o]) => [x, o + .42]), y, y + .3, iron, ME, { top: true }); }
+      const side = R() < .5 ? -1 : 1, bu = side * (g.w / 2 - 3.1); for (let k = 0; k < 3; k++) g.busy.push([bu - side * k * .95, 1.1, 0, 999]); for (let k = 0; k < 2 + fine; k++) { const u = bu - side * k * .95, r = .42 - k * .08; const top = g.top - 1.6 - k * 2.6, y0 = g.upper ? g.foot : 3.2, line = half(r, 3).map(([x, o]) => [x, o + .42]); g.post(u, line, y0, top, [rust, 0x6a6a5a, brass][k], ME, { top: true, under: true }); for (let y = y0 + 1.5 + k; y < top; y += 11) g.post(u, half(r + .1, 3).map(([x, o]) => [x, o + .42]), y, y + .3, iron, ME, { top: true }); }
       if (g.upper) { for (let i = 0; i < 2; i++) g.box((R() - .5) * g.w * .6, 1.8 + R() * 2, 0, .16, g.y0 + R() * 3, g.y0 + 2.4 + R() * 4, pick(sheet), ME, 'fst'); }
       else {
         // sheds: a lean-to roof, a lit window and two struts
@@ -144,7 +144,8 @@ const STYLES = {
           g.box(u, w, o - .02, o + .08, y - .14, y + .06, iron, ME, 'ftb');
         }
         // fire stairs: landings joined by slanting flights
-        if (R() < .6 && fine > 0) { const u = -side * (g.w / 2 - 3.4), n = Math.min(4, g.rows.length); g.busy.push([u, 4.2, 0, g.rows[n - 1] + 1.2]); for (let k = 0; k < n; k++) { const y = g.rows[k] - .1; g.box(u, 3.8, 0, 1.15, y, y + .1, iron, ME); g.box(u, 3.8, 1.1, 1.16, y + 1, y + 1.07, rust, ME, 'ft'); for (const e of [-1, 0, 1]) g.box(u + e * 1.85, .07, 1.1, 1.16, y + .1, y + 1, rust, ME, 'fs'); if (k < n - 1) { const s = k & 1 ? -1 : 1, a = u - s * 1.5, b = u + s * 1.5, yb = g.rows[k + 1] - .1, L = s > 0 ? [a, b] : [b, a], Y = s > 0 ? [y, yb] : [yb, y]; for (const o of [1.02, .45]) g.lit.face([g.at(L[0], Y[0], o), g.at(L[1], Y[1], o), g.at(L[1], Y[1] + .3, o), g.at(L[0], Y[0] + .3, o)], iron, ME); g.lit.face([g.at(L[0], Y[0] + .2, 1), g.at(L[1], Y[1] + .2, 1), g.at(L[1], Y[1] + .2, .45), g.at(L[0], Y[0] + .2, .45)], rust, ME); } } }
+        const stairs = R() < .6, su = -side * (g.w / 2 - 3.4), sn = Math.min(4, g.rows.length); if (stairs) g.busy.push([su, 4.2, 0, g.rows[sn - 1] + 1.2]);
+        if (stairs && fine > 0) { const u = su, n = sn; for (let k = 0; k < n; k++) { const y = g.rows[k] - .1; g.box(u, 3.8, 0, 1.15, y, y + .1, iron, ME); g.box(u, 3.8, 1.1, 1.16, y + 1, y + 1.07, rust, ME, 'ft'); for (const e of [-1, 0, 1]) g.box(u + e * 1.85, .07, 1.1, 1.16, y + .1, y + 1, rust, ME, 'fs'); if (k < n - 1) { const s = k & 1 ? -1 : 1, a = u - s * 1.5, b = u + s * 1.5, yb = g.rows[k + 1] - .1, L = s > 0 ? [a, b] : [b, a], Y = s > 0 ? [y, yb] : [yb, y]; for (const o of [1.02, .45]) g.lit.face([g.at(L[0], Y[0], o), g.at(L[1], Y[1], o), g.at(L[1], Y[1] + .3, o), g.at(L[0], Y[0] + .3, o)], iron, ME); g.lit.face([g.at(L[0], Y[0] + .2, 1), g.at(L[1], Y[1] + .2, 1), g.at(L[1], Y[1] + .2, .45), g.at(L[0], Y[0] + .2, .45)], rust, ME); } } }
         for (const s of [-1, 1]) g.box(g.door + s * 1.95, .42, 0, .28, 0, 3.4, rust, ME, 'fs');
         for (let i = 0; i < 2; i++) { const w = 2 + R() * 2.4, y = 6 + R() * (g.top - 12); g.box((R() - .5) * g.w * .7, w, 0, .12, y, y + 1.6 + R() * 1.6, pick(sheet), ME, 'fst'); }
         g.busy.push([g.w / 2 - 2.5, 1.4, 7.8, 17.2]); // the lit strip districts.js hangs there
@@ -189,7 +190,7 @@ function hall(id, m, lit, glow, look, R, fine) {
 
 // ------------------------------------------------------------ one district's worth, a wall at a time
 export const hasFacades = id => !!(STYLES[id] || WORKS[id]);
-export function* buildFacades(id, masses, quality) {
+export function* buildFacades(id, masses, quality, note) {
   const look = LOOKS[id], lit = pile(), glow = pile(), limit = CAP[quality], fine = quality > 0 ? 1 : 0, dressed = []; let left = 0, parts = 0, over = 0;
   for (const [i, m] of masses.entries()) {
     // a building that would pass the limit is left plain, so the total can be trusted
@@ -205,7 +206,7 @@ export function* buildFacades(id, masses, quality) {
   // the free parts come last, when they have most likely loaded. Their dice are their own: the buildings stay the same without them
   const kit = hasFittings(id) && fittings();
   if (kit) for (const [m, ctx, seed] of dressed) {
-    const L = batch(), E = batch(); fit(id, m, L, E, { ...ctx, R: rng(seed) }); const n = L.tris() + E.tris(); if (!n) continue;
+    const L = batch(), E = batch(); fit(id, m, L, E, { ...ctx, R: rng(seed), note }); const n = L.tris() + E.tris(); if (!n) continue;
     if (parts + n > FIT[quality]) over++; else { lit.add(L); glow.add(E); parts += n; }
     yield;
   }

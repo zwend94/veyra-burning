@@ -18,7 +18,7 @@
 ## Unreleased: architecture for ten Veyra districts
 - Up close, the Quiet Ward, the Anchorage, Ember Foundry, Keelside and Lantern Pier have buildings that suit them: a prison with leaning buttresses and a crowned watch tower, arched hangars and a folded concourse canopy, saw-tooth roofs and crucible galleries, lifeboats and patched shanties on the wreck, and carnival crowns on the booths.
 - Up close, the towers and halls of Glass Market, Sovereign Court, Canopy Gardens, the Sump and the Collegium now have their own architecture: bay windows and rooftop glasshouses, stepped buttresses and pinnacles, arcades with hanging gardens, pipes and hung sheds, pilasters and pediments.
-- Air conditioners, roller shutters, ducts, extractor fans, pipes, power cabinets and caged lamps now hang on the walls of the Sump, Glass Market, Keelside, Ember Foundry, the Anchorage and the Quiet Ward. They are converted from free CC0 models.
+- Air conditioners, roller shutters, ducts, pipes, power cabinets and caged lamps now hang on the walls of the Sump, Glass Market, Keelside, Ember Foundry, the Anchorage and the Quiet Ward. They are converted from free CC0 models and stay in place when the graphics setting changes.
 - The detail appears as you come near and is freed when you leave. Low graphics gets a lighter version.
 - Streets, doors, collision, saves and controls are unchanged.
 

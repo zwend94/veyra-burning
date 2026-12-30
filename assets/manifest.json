@@ -20,8 +20,8 @@
     },
     {
       "file": "manifest-wall-fittings.json",
-      "bytes": 35789,
-      "sha256": "808aad418555abfebedab94c7d854e44455e18e70b62d1c5516d759ada986f82"
+      "bytes": 32197,
+      "sha256": "830ba190a70241f5d4c955d2d4a879d7259b1beec4d1fc7d081612ae7bc017c1"
     },
     {
       "file": "manifest-workshop-props.json",
@@ -31,8 +31,8 @@
   ],
   "index": {
     "file": "catalogue-index.json",
-    "bytes": 4995,
-    "sha256": "8efa50f5454f9c9313d4f35a6eb36a250a81f49a11a343c820a059fcde42a837"
+    "bytes": 4984,
+    "sha256": "5c051f75a93f47368f5fd1ccab393a3a389188213ec171e63a5e145daf04270e"
   },
   "assets": [
     {

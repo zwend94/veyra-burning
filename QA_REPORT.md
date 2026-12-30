@@ -45,31 +45,32 @@ Zenith: no exhibit. Pure appearance/tooling change behind the existing equip/une
 
 ## Free building parts on Veyra's walls — 2026-12-30
 
-Software Chromium in a 4-core container. No physical device or graphics card, so nothing here is a speed result. Eight CC0 models are copied into the near facades of six districts.
+Software Chromium in a 4-core container. No physical device or graphics card, so nothing here is a speed result. Seven CC0 models are copied into the near facades of six districts. An eighth, an extractor fan, was removed from the change: thinned, its blades read as jagged shards.
 
-| District | Triangles in parts, High / Low | Street view, thousand triangles, before | After | Draws, before / after |
-|---|---|---|---|---|
-| Glass Market | 12,772 / 3,984 | 1,128 | 1,137 | 188 / 188 |
-| The Sump | 17,332 / 5,888 | 1,091 | 1,098 | 162 / 154 |
-| The Anchorage | 3,168 / 1,804 | 1,361 | 1,368 | 185 / 185 |
-| Ember Foundry | 12,952 / 8,236 | 870 | 892 | 105 / 105 |
-| The Quiet Ward | 8,600 / 5,848 | 894 | 900 | 89 / 89 |
-| Keelside | 11,736 / 5,332 | 955 | 985 | 110 / 110 |
+| District | Triangles in parts, High / Low | Triangle allowance, High / Low |
+|---|---|---|
+| Glass Market | 12,772 / 3,984 | 20,000 / 9,000 |
+| The Sump | 15,652 / 5,200 | 20,000 / 9,000 |
+| The Anchorage | 3,168 / 1,804 | 20,000 / 9,000 |
+| Ember Foundry | 8,752 / 5,716 | 20,000 / 9,000 |
+| The Quiet Ward | 8,600 / 5,848 | 20,000 / 9,000 |
+| Keelside | 11,736 / 5,332 | 20,000 / 9,000 |
 
-From `budget.cjs desktop`; the limit is 1,460. Crowd, traffic and how far the city has streamed move a view by some thousands of triangles and a few draws between runs, which is why some views fall.
-
-| Check | Result |
+| Check, on the merged tree with main through #533 | Result |
 |---|---|
-| `budget.cjs desktop` and `phone`, each alone | 84 of 84 rows each |
+| `budget.cjs desktop` and `phone`, each alone | Pass: 84 rows `ok` and exit 0 on each. Run before the unhung fan's file and catalogue row were deleted, which changes nothing drawn |
 | Browserless jobs, `suite.cjs --tier=1 node-` | @NODE@ |
-| Browser jobs in and between these districts | @BROWSER@ |
-| [Close pictures of each part](docs/asset-fidelity/buildings/wall-fittings.jpg), High by day | Looked at; also High at night and Low by day |
+| Browser jobs `quality`, `surface-anchorage-glass`, `surface-glassway`, `glassway-walk`, `urban-walk`, `zone-recovery`, `shop-portal-desktop`, `shop-portal-phone`, `footings`, `metro`, `gfx-1` to `gfx-3` | @BROWSER@ |
+| [Each part at High](docs/asset-fidelity/buildings/wall-fittings.jpg); [Low before and after, phone size](docs/asset-fidelity/buildings/wall-fittings-low.jpg) | Matched cameras from `tools/fittings/capture.cjs`; desktop size also looked at |
+| Independent `visual-critic` review against the nine Low items | Seven hung parts: PASS on items 1–7 and 9, item 8 not applicable. Marginal: faint slats on the large Sump shutter, and the thin dark pipe. Motion, Medium and Ultra not judged |
 
-A first placement put the Anchorage's street at 1,418, because Glass Market's walls stand in the same view. Fewer air conditioners there brought it down.
+Found and fixed in the final review:
 
-`node-district-facades` now also checks that a half-loaded kit is refused and tried again, that no lease is kept, that the buildings are the same with and without the parts, that every part is used, and that each district stays within `FIT`.
+- Changing graphics quality moved parts (10 of 14 Low placements in Glass Market stood elsewhere on High). A higher tier now only adds; `node-district-facades` checks it, and failed on the old code.
+- The first review failed items 1, 3, 4 and 6: the mill duct read as a timber beam, flat cabinet doors showed shading wedges, brown shutters read as wooden hatches, and the fan as jagged shards. The duct, cabinet and shutter paint were corrected; the fan was removed.
+- `node-district-facades` now also checks that a district dressed before the parts arrive is rebuilt with them and the bare meshes freed.
 
-Merging in later main (#515 materials, #520 habitats) needed no change to this feature; two pre-existing tests needed updating for it, both fixed, not weakened: `node-asset-shard` now expects the new `manifest-wall-fittings.json` shard in its fixed list and count; `node-metropolitan-fabric` now waits for this feature's background kit load to settle before capturing its own lease baseline, exactly as it already waits at the end of the same block, since district streaming near the Anchorage or Glass Market now starts that load. `suite.cjs --tier=1 node-` passed 163 of 165 before these two fixes (both real, not flaky) and is being repeated in full after them.
+Pull requests run only static and deterministic checks in CI; the browser jobs above ran here. Not run: the rest of the hosted software browser list, physical devices and graphics cards.
 
 Zenith: no exhibit. These are scenery on their own districts' walls, with no feature to try.
 

@@ -4336,15 +4336,6 @@
       "scope": "Building part converted from modular_airduct_rectangular_01 by tools/build-wall-fittings.mjs; this item only."
     },
     {
-      "assetId": "wall-fan",
-      "resourceId": "poly-haven",
-      "kind": "source-file",
-      "assetLicense": "CC0-1.0",
-      "licenseUrl": "https://polyhaven.com/license",
-      "credit": "Riley Queen / Poly Haven",
-      "scope": "Building part converted from modular_airduct_circular_01 by tools/build-wall-fittings.mjs; this item only."
-    },
-    {
       "assetId": "wall-pipe",
       "resourceId": "poly-haven",
       "kind": "source-file",

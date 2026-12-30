@@ -60,7 +60,7 @@ authorized their use. No paid call was made.
 | Tool | Actual result |
 |---|---|
 | Blender 4.2.23 LTS | Downloaded from download.blender.org (sha256 checked), run headless: 36 production GLBs through `tools/intake/blender.py`. |
-| Poly Haven public API | 12 CC0 models at 1k, pinned by sha256 in `tools/intake/polyhaven-lock.json`; 8 building parts pinned in `tools/fittings/polyhaven-lock.json`. |
+| Poly Haven public API | 12 CC0 models at 1k, pinned by sha256 in `tools/intake/polyhaven-lock.json`; 7 building parts pinned in `tools/fittings/polyhaven-lock.json`. |
 | Three.js 3D Viewer `learn_threejs` | Returns r181 basics; the game vendors r170. Nothing adopted from it. |
 | Meshy skill | Needs a browser sign-in this session does not have; not used. |
 | fal, Magnific | No tools exposed to this session; not used. |

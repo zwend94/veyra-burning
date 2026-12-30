@@ -1527,10 +1527,6 @@
     "status": "Mounted",
     "locations": "Copied into near facades: climbing the Sump's tenements and along the Foundry's rolling mill; 118 triangles / 1 draws."
   },
-  "wall-fan": {
-    "status": "Mounted",
-    "locations": "Copied into near facades: in windows of the Sump and on the rolling mill's outer walls; 420 triangles / 1 draws."
-  },
   "wall-pipe": {
     "status": "Mounted",
     "locations": "Copied into near facades: risers up the rolling mill's outer walls; 90 triangles / 2 draws."

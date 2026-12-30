@@ -7,10 +7,19 @@ const { G, V3 } = await imp('core.js'), { DISTRICTS, buildDistrict } = await imp
 const { createAssetLibrary } = await imp('asset-library.js'), root = new URL('../', import.meta.url), library = createAssetLibrary({ root, fetcher: async url => new Response(await readFile(new URL(url.pathname, root))) });
 const print = process.argv.includes('--print'), all = (id, masses, q) => { const job = F.buildFacades(id, masses, q); let r, n = 0; do { r = job.next(); n++; } while (!r.done); return { ...r.value, steps: n - 1 }; };
 // the free parts: a failed load leaves the buildings standing, a later one is tried again, and nothing stays leased
-assert.equal(await W.loadFittings(id => id === 'wall-fan' ? Promise.reject(Error('offline')) : library.get(id)), null, 'half a kit is no kit'); assert.equal(library.resources().leases, 0, 'a failed load keeps no lease');
+assert.equal(await W.loadFittings(id => id === 'wall-pipe' ? Promise.reject(Error('offline')) : library.get(id)), null, 'half a kit is no kit'); assert.equal(library.resources().leases, 0, 'a failed load keeps no lease');
 const plain = new Map(DISTRICTS.filter(d => W.hasFittings(d.id)).map(d => [d.id, all(d.id, buildDistrict(d, { surfaceRoads: true }).masses, 2)])); assert.equal(plain.size, 6);
 for (const [id, t] of plain) assert.ok(t.bare && !t.parts && t.tris, id + ' stands without the parts');
-const kit = await W.loadFittings(library.get), used = new Set(); assert.deepEqual([...kit.keys()], W.FITTINGS); assert.deepEqual(library.resources(), { gpuBytes: 0, resident: 0, leases: 0 }, 'the parts are read and let go');
+// a district dressed while the parts are still on their way stays up bare, and is rebuilt with them once they arrive
+const loading = W.loadFittings(library.get);
+{ const def = DISTRICTS.find(d => d.id === 'glass'), built = buildDistrict(def, { surfaceRoads: true }), pl = { id: def.id, zone: 'city', x: (def.cx + .5) * 320, y: def.y, z: (def.cz + .5) * 320, ...built }, eye = V3(pl.x, pl.y + 5, pl.z);
+  G.zone = 'city'; G.quality = 2; G.places = [pl]; const before = pl.group.children.length;
+  F.updateFacades(eye, true); assert.equal(F.facadeStats()[0].parts, 0, 'built before the parts arrive');
+  const bare = pl.group.children.at(-1); let freed = 0; bare.children.forEach(o => o.geometry.addEventListener('dispose', () => freed++));
+  await loading; F.updateFacades(eye, true);
+  assert.ok(F.facadeStats()[0].parts > 0, 'rebuilt with the parts'); assert.equal(freed, bare.children.length, 'the bare meshes are freed'); assert.equal(pl.group.children.length, before + 1, 'one set of facades, not two');
+  F.releaseFacades(); assert.equal(pl.group.children.length, before); }
+const kit = await loading, used = new Set(); assert.deepEqual([...kit.keys()], W.FITTINGS); assert.deepEqual(library.resources(), { gpuBytes: 0, resident: 0, leases: 0 }, 'the parts are read and let go');
 for (const [name, part] of kit) Object.defineProperty(part, 'tris', { get: (t => () => { used.add(name); return t; })(part.tris) });
 const styled = DISTRICTS.filter(d => F.hasFacades(d.id)), built = new Map(DISTRICTS.map(d => [d.id, buildDistrict(d, { surfaceRoads: true })]));
 assert.ok(styled.length >= 10, 'ten districts have a style');
@@ -41,6 +50,12 @@ for (const d of styled) {
   });
 }
 for (const [id, t] of plain) { const full = all(id, built.get(id).masses, 2); assert.equal(full.tris - full.parts, t.tris, id + ' has the same buildings with and without the parts'); }
+// a higher tier only adds parts: none moves or changes colour. The mill's duct runs cover the same length in more pieces
+for (const id of plain.keys()) {
+  const stands = q => { const list = [], job = F.buildFacades(id, built.get(id).masses, q, (name, at, _, how) => { if (how.lay !== 'along') list.push([name, ...at.map(v => v.toFixed(2)), how.col].join()); }); while (!job.next().done); return list; };
+  const high = new Set(stands(2)), moved = stands(0).filter(p => !high.has(p));
+  assert.deepEqual(moved, [], id + ': every part seen on Low stands in the same place above it');
+}
 assert.deepEqual([...used].sort(), [...W.FITTINGS].sort(), 'every part stands somewhere');
 // streaming: one wall a frame, one district's meshes, all of it freed
 G.zone = 'city'; G.quality = 2; G.places = DISTRICTS.map(d => ({ id: d.id, zone: 'city', x: (d.cx + .5) * 320, y: d.y, z: (d.cz + .5) * 320, ...built.get(d.id) }));

@@ -6,7 +6,6 @@ const fit = (source, parts, detail, title, use, { small = .1, every = 1 } = {}) 
 export const FITTINGS = {
   'wall-aircon': fit('exterior_aircon_unit', ['exterior_aircon_unit'], 190, 'Wall air conditioner', 'Cooling units under upper windows.', { small: .2, every: 3 }),
   'wall-duct': fit('modular_airduct_rectangular_01', ['modular_airduct_rectangular_01_tripple_01'], 60, 'Air duct', 'Straight ducts up walls and over roofs.'),
-  'wall-fan': fit('modular_airduct_circular_01', ['modular_airduct_rectangular_vent_fan'], 150, 'Extractor fan', 'Fans on plant walls and roof housings.'),
   'wall-pipe': fit('modular_industrial_pipes_01', ['modular_industrial_pipes_01_pipe02'], 90, 'Flanged pipe', 'Process pipes on plant walls.'),
   'wall-shutter': fit('rollershutter_window_01', ['rollershutter_window_01'], 552, 'Wide roller shutter', 'Closed shop windows and goods hatches.'),
   'wall-shutter-small': fit('rollershutter_window_03', ['rollershutter_window_03'], 560, 'Roller shutter', 'Shuttered single windows.'),

@@ -561,13 +561,12 @@ Built by `tools/forge/civic.mjs` through `tools/build-forge-assets.mjs`; outline
 
 ## CC0 building parts on Veyra's near facades
 
-Eight Poly Haven models copied by `js/wall-fittings.js` into each district's own two meshes, so a copy adds triangles and no draw. How they are built and placed: [fittings](../tools/fittings/README.md).
+Seven Poly Haven models, copied by `js/wall-fittings.js` into each district's own two meshes, so a copy adds triangles and no draw. How they are built and placed: [fittings](../tools/fittings/README.md).
 
 | Asset | Status | Native placement |
 |---|---|---|
 | `wall-aircon` | Mounted | Copied into near facades: under windows in the Sump and Glass Market, on Keelside shanties and the Anchorage terminal; 796 triangles / 2 draws. |
 | `wall-duct` | Mounted | Copied into near facades: climbing the Sump's tenements and along the Foundry's rolling mill; 118 triangles / 1 draws. |
-| `wall-fan` | Mounted | Copied into near facades: in windows of the Sump and on the rolling mill's outer walls; 420 triangles / 1 draws. |
 | `wall-pipe` | Mounted | Copied into near facades: risers up the rolling mill's outer walls; 90 triangles / 2 draws. |
 | `wall-shutter` | Mounted | Copied into near facades: closed shops and windows in Glass Market and the Sump; 80 triangles / 1 draws. |
 | `wall-shutter-small` | Mounted | Copied into near facades: closed windows in the Sump and on Keelside shanties; 104 triangles / 1 draws. |

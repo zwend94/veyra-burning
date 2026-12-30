@@ -147,44 +147,6 @@
    }
   ]
  },
- "modular_airduct_circular_01": {
-  "authors": [
-   "Riley Queen"
-  ],
-  "entry": "modular_airduct_circular_01_1k.gltf",
-  "files": [
-   {
-    "path": "modular_airduct_circular_01_1k.gltf",
-    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modular_airduct_circular_01/modular_airduct_circular_01_1k.gltf",
-    "sha256": "7087958648acaa201fb3f1900e1ff61c2bfed7372f648346b4dc70d92b618274",
-    "bytes": 26467
-   },
-   {
-    "path": "textures/modular_airduct_circular_01_arm_1k.jpg",
-    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_airduct_circular_01/modular_airduct_circular_01_arm_1k.jpg",
-    "sha256": "98bf68e4768aafc6303ddd1fa69cacad153a074c1b8af189356b41152793f0d6",
-    "bytes": 620251
-   },
-   {
-    "path": "textures/modular_airduct_circular_01_diff_1k.jpg",
-    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_airduct_circular_01/modular_airduct_circular_01_diff_1k.jpg",
-    "sha256": "cff727bb5d96a91e955cc62f800d30d6f717092232358962dcf3ce803ba6cf01",
-    "bytes": 542554
-   },
-   {
-    "path": "textures/modular_airduct_circular_01_nor_gl_1k.jpg",
-    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_airduct_circular_01/modular_airduct_circular_01_nor_gl_1k.jpg",
-    "sha256": "209c47b9e18cd62bc08780a6c684c228d87201e5c2e35809f600c38e40934332",
-    "bytes": 317118
-   },
-   {
-    "path": "modular_airduct_circular_01.bin",
-    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/modular_airduct_circular_01/modular_airduct_circular_01.bin",
-    "sha256": "80418c8aed92c97b6149b51124d47ccfa0619a77234449687f29377833293f2d",
-    "bytes": 485456
-   }
-  ]
- },
  "modular_industrial_pipes_01": {
   "authors": [
    "Jorge Camacho"
