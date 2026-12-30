@@ -749,7 +749,7 @@ function missionPinsFor(at) {
   for (const m of model.available) pin(m, 'offer', m.busy ? 'Available after your current job' : 'Available');
   return out;
 }
-function openMissions() { ui.missions({ model: missionModel(), here: G.zone, onMap: id => { ui.close(); G.frozen = false; audio.pause(false); openMap(undefined, id); } }); }
+function openMissions() { ui.missions({ model: missionModel(), here: G.zone, isCollapsed: id => ui.missionCollapsed(id), onMap: id => { ui.close(); G.frozen = false; audio.pause(false); openMap(undefined, id); } }); }
 function openMap(viewId, focusPin) { // viewId: another registered planet to browse remotely; the player's own position is never changed
   const view = typeof viewId === 'string' ? remoteView(viewId) : null;
   coachDid('map'); document.exitPointerLock?.(); G.frozen = true; audio.pause(true); const orbit = orbitFor(G.zone), sp = !!orbit, surface = surfaceFor(G.zone), surfaceChart = surface?.chart?.(), local = localCampaignFor(G.zone) && (missions.away() || localCampaignFor(G.zone)), pl = placeAt(P.pos), h = heading();

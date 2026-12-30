@@ -999,6 +999,7 @@ function dead({ text, onOk } = {}) {
 // ------------------------------------------------------------- map (the screen itself is mapui.js)
 function map(o = {}) { return mapScreen(o, { $, button, sub, remove, fmtDist, BLIP, stack }); }
 function missions(o) { return journalScreen(o, { $, button, sub, remove }); }
+const missionCollapsed = id => H?.mt ? H.mt.isCollapsed(id) : !!missionPrefs.collapsed(id);
 
 // ------------------------------------------------------------- touch
 function buildTouch() {
@@ -1024,7 +1025,7 @@ function buildTouch() {
   more.setAttribute('aria-label','More touch controls'); more.setAttribute('aria-expanded','false');
   const missionsBtn = button(t, 'Missions', 'tb touch-missions', () => { H.mt.toggleAll(); paintMissionsBtn(); });
   const paintMissionsBtn = () => { const on = missionPrefs.visible(); missionsBtn.setAttribute('aria-pressed', String(on)); missionsBtn.classList.toggle('dim', !on); missionsBtn.setAttribute('aria-label', on ? 'Hide mission tracking' : 'Show mission tracking'); };
-  paintMissionsBtn();
+  paintMissionsBtn(); missionPrefs.onChange(paintMissionsBtn); // the journal and the key can change it too
   document.body.dataset.secondary = 'closed';
 
 }
@@ -1048,4 +1049,4 @@ function init(opts) {
   fadeEl = $('div', 'fade', document.body);
 }
 
-export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, covered: () => stack.some(s => s.kind === 'models'), models, toast, bundle, radio, banner, missionNotice, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map, missions };
+export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, covered: () => stack.some(s => s.kind === 'models'), models, toast, bundle, radio, banner, missionNotice, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map, missions, missionCollapsed };

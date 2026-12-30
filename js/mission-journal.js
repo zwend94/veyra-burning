@@ -36,7 +36,7 @@ export function journalScreen(o, kit) {
     if (kind !== 'completed') {
       const a = $('div', 'acts', li), onChart = m.pos && m.zone === here;
       if (onChart && o.onMap) button(a, 'Show on map', 'btn small', () => o.onMap(m.id));
-      if (kind === 'active') { const g = missionPrefs.collapsed(m.cls); button(a, g ? 'Expand in HUD' : 'Collapse in HUD', 'btn small', () => { missionPrefs.setCollapsed(m.cls, !g); paint(); }); }
+      if (kind === 'active') { const g = o.isCollapsed ? o.isCollapsed(m.cls) : !!missionPrefs.collapsed(m.cls); button(a, g ? 'Expand in HUD' : 'Collapse in HUD', 'btn small', () => { missionPrefs.setCollapsed(m.cls, !g); paint(); }); }
     }
   }
   function paint() {

@@ -32,9 +32,10 @@ export function createMissionHud(root, { $, button, show, coarse }, cards, prefs
     g.head.setAttribute('aria-label', `${missionClass(g.id).label}: ${g.count} active objective${g.count === 1 ? '' : 's'}. ${collapsed ? 'Expand' : 'Collapse'}`);
     // an explicit player choice is final; otherwise the card keeps its default, and an authored lesson may open it
     for (const key of g.cards) { const t = cards[key].tracker; if (prefs.collapsed(g.id) === null) t.base(!collapsed); else t.choose(open); }
-    // what the card actually shows (an authored lesson can open a compact default)
-    g.head.setAttribute('aria-expanded', String([...g.cards].some(k => !cards[k].panel.hidden)));
+    shownState(g);
   }
+  // what the card actually shows: an authored lesson or the card's own timer can change it without a class change
+  function shownState(g) { const v = String([...g.cards].some(k => !cards[k].panel.hidden)); if (g.shown !== v) { g.shown = v; g.head.setAttribute('aria-expanded', v); } }
   function setCollapsed(id, v) { prefs.setCollapsed(id, v); paintGroup(groups[id]); }
   // classes: { obj: 'main' | null, job: 'side' | null }; cheap when nothing changed
   function sync(classes) {
@@ -46,17 +47,20 @@ export function createMissionHud(root, { $, button, show, coarse }, cards, prefs
       placed[key] = cls; dirty = true;
       if (cls) { const g = groups[cls], c = cards[key]; g.body.append(c.restore, c.panel); g.cards.add(key); g.count = g.cards.size; }
     }
-    if (!dirty) return;
+    if (!dirty) { for (const g of Object.values(groups)) if (g.count) shownState(g); return; }
     for (const g of Object.values(groups)) { txt(g.n, String(g.count)); show(g.sec, g.count > 0); paintGroup(g); }
   }
   const txt = (el, v) => { if (el.textContent !== v) el.textContent = v; };
   const apply = () => { wrap.hidden = !prefs.visible(); wrap.classList.toggle('off', !prefs.visible()); };
-  prefs.onChange(apply); apply();
+  // any change of preference (header, journal, global toggle) repaints every group
+  prefs.onChange(() => { apply(); for (const g of Object.values(groups)) paintGroup(g); }); apply();
   return {
     sync,
     // The card shortcuts (Y, L) toggle the group their card sits in
     toggleCard(key) { const cls = placed[key]; if (!cls) return false; setCollapsed(cls, !isCollapsed(cls)); return true; },
     toggleAll() { return prefs.toggleVisible(); },
+    // effective collapse state, for the journal's button label (null choice = the device default)
+    isCollapsed,
     classOf: key => placed[key],
     wrap, groups,
   };
