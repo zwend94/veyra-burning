@@ -1,8 +1,9 @@
 import {northernArchitecture,makeNorthernRoadMask} from './chandra-northern-scene.js';
 import {northernGrid,northernWeight,TERRAIN_SEGMENTS,TERRAIN_SIZE} from './chandra-northern-data.js';
-import {WILD_ROAD,WILD_SPURS} from './chandra-wilds-data.js';
+import {WILD_ROAD,WILD_SPURS,WILD_SITES} from './chandra-wilds-data.js';
 import {wildArchitecture,violetTerrainMaterial} from './chandra-wilds.js';
 import {THREE,G,V3,Kit,rng,smooth,mats} from './core.js';
+import {createNaturalSet,fillPatch} from './natural-scatter.js';
 import {height,rawHeight,ROADS,REGIONAL_ROADS,VENUES,SITES,DISPLAYS,COLONNADE,REMOTE,roadDist,CIVIC_ASSETS} from './chandra-data.js';
 const C={ivory:0xf0e3cb, stone:0xc4b59b, bronze:0x937950, teal:0x547c79, leaf:0x587354, road:0x6b607a, glass:0x527a80, rim:0xf0deca};
 const flat={flat:true}, glow={flat:true,glow:1.4};
@@ -254,6 +255,7 @@ export function buildChandraScene(){
   const waterGeo=new THREE.CircleGeometry(100,64);waterGeo.rotateX(-Math.PI/2);
   const waterMat=new THREE.MeshStandardMaterial({color:0x685f8a,roughness:.28,metalness:.14,transparent:true,opacity:.92});
   const water=new THREE.Mesh(waterGeo,waterMat);water.position.set(315,-3,45);group.add(water);privateMats.push(waterMat);
+  const nat=createNaturalSet('chandra',{quality:G.quality??2,seed:23});group.add(nat.group);
   const visualSlots=[],kits={votive:new Kit(),orchard:new Kit(),lakecrest:new Kit()};
   for(const a of CIVIC_ASSETS){
     const y=height(a.x,a.z)+(a.lift||0),region=a.x<-200?'orchard':a.x>200?'lakecrest':'votive',fk=kits[region];
@@ -285,11 +287,22 @@ export function buildChandraScene(){
 
   for(const s of [-1,1])for(let i=0;i<7;i++){
     const x=s*(195+r()*170),z=-130+r()*250,y=height(x,z);
-    if(y<0)continue;K.cyl(x,y+2,z,.22,.3,4,0x67513b,{seg:6,...flat});crownTree(x,y+3.6,z,3.2,4.2,C.leaf);
+    if(y<0)continue;
+    // The west orchard (x<0) is grown by the natural kit; the lakeward side keeps its old trees.
+    if(s<0){nat.add('tree',i%2?'inkspire':'shadecrown',x,y,z,.95+(i%3)*.07,i*1.7,.5);continue;}
+    K.cyl(x,y+2,z,.22,.3,4,0x67513b,{seg:6,...flat});crownTree(x,y+3.6,z,3.2,4.2,C.leaf);
   }
   block(SITES.shore[0],height(...SITES.shore),SITES.shore[1]-3,3,1,1,C.teal);
   crown.dispose();
   wildArchitecture(K,boxes,r);northernArchitecture(K,boxes);
+  // Orchard understory: from its own stream, kept off roads, named sites, civic assets and every collision box.
+  const orchardClear=(x,z,pad)=>height(x,z)>.8&&roadDist(x,z)>13&&!CIVIC_ASSETS.some(a=>Math.hypot(a.x-x,a.z-z)<12+pad)&&!Object.values(WILD_SITES).some(([a,b])=>Math.hypot(a-x,b-z)<18)&&!boxes.some(b=>x>b.x0-pad&&x<b.x1+pad&&z>b.z0-pad&&z<b.z1+pad);
+  const understory=fillPatch(nat,{seed:7741,cx:-280,cz:-5,rx:85,rz:125,ground:height,clear:orchardClear,plan:[
+    {family:'formation',names:['shadowspire','basaltcolumns'],n:3,s:[.8,1.2],pad:16},{family:'tree',names:['shadecrown','inkspire'],n:12,s:[.85,1.15],pad:9},
+    {family:'shrub',names:['ashfern','lanternberry'],n:26,s:[.8,1.2],pad:3.4},{family:'rock',names:['slate','paleboulder'],n:14,s:[.6,1],pad:3},
+    {family:'plant',names:['ribbonreed','slatefrond'],n:44,s:[.8,1.2],pad:2.2},{family:'cover',names:['moss','violetgrass'],n:80,s:[.9,1.3],pad:1.4}]});
+  // formations are big enough to bump into: one box inside each foot, as the wild architecture gives its slabs
+  for(const f of understory)if(f.family==='formation'){const w=(f.name==='shadowspire'?1.5:2.1)*f.s;boxes.push({x0:f.x-w,x1:f.x+w,y0:f.y-1,y1:f.y+(f.name==='shadowspire'?7:3.6)*f.s,z0:f.z-w,z1:f.z+w});}
   const civicMat=mats.lit.clone();civicMat.roughness=.80;civicMat.metalness=.09;
   civicMat.onBeforeCompile=s=>{
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vStone;varying vec3 vSurf;').replace('#include <begin_vertex>','#include <begin_vertex>\nvStone=position;vSurf=objectNormal;');
@@ -305,13 +318,13 @@ export function buildChandraScene(){
   for(let i=0;i<sp.count;i++)lo.clone().lerp(hi,Math.max(0,Math.min(1,sp.getY(i)/1800))).toArray(sc,i*3);
   sky.geometry.setAttribute('color',new THREE.BufferAttribute(sc,3));sky.renderOrder=-3;group.add(sky);privateMats.push(sky.material);
   const uplandHemi=new THREE.Color(0xaea1d2),uplandGround=new THREE.Color(0x534761),uplandFog=new THREE.Color(0x887aaf);
-  function update(cam){if(cam)sky.position.copy(cam);}
+  function update(cam){if(cam){sky.position.copy(cam);nat.setQuality(G.quality??2);nat.update(cam);}}
   function light(env,lights,scene){
     lights.dir.set(.56,.81,-.2).normalize();const wild=Math.max(northernWeight(sky.position.x,sky.position.z),smooth(340,440,-sky.position.x)*(1-smooth(95,150,sky.position.z)));
     lights.sun.color.set(0xffeed7);lights.sun.intensity=2.22-.28*wild;
     lights.hemi.color.set(0xd9d2e9).lerp(uplandHemi,wild);lights.hemi.groundColor.set(0x746f72).lerp(uplandGround,wild);lights.hemi.intensity=.90+.06*wild;
     scene.fog.color.set(0xc8b8c9).lerp(uplandFog,wild);scene.fog.density=.00055+.00063*wild;scene.environmentIntensity=.35;return 1;
   }
-  function dispose(){group.removeFromParent();group.traverse(o=>o.geometry?.dispose());for(const m of privateMats)m.dispose();roadMask.dispose();}
+  function dispose(){nat.dispose();group.removeFromParent();group.traverse(o=>o.geometry?.dispose());for(const m of privateMats)m.dispose();roadMask.dispose();}
   return {group,boxes,colonnadeFallback,civicFallbacks,visualSlots,update,light,dispose};
 }
