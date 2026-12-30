@@ -31,11 +31,11 @@ const TEXT = {
   landing: ['Approach Ashwater’s marked flats.', 'Slow down and fly toward the open sand south of Ashwater with a shallow forward descent. Use Land once the prompt appears.', 'Speed slider, Down, Land', 'S, C, E', 'Left stick down, B, X', 'thr down act'],
   touchdown: ['Wait for touchdown on Ashwater’s flats.', 'The landing computer is bringing the ship down. You will disembark once safely on the sand.'],
   walk: ['Cross the sand to the relay.', 'Mara’s loaned stillblade is in your hand. The quiet answers for a moment. Follow the amber marker.', 'Left thumb, drag to look', 'W A S D, mouse', 'Left stick, right stick', ''],
-  survey: ['Inspect the abandoned tally.', 'The missing names were not recorded as missing. Look at the well keeper’s slate.', 'Use', 'E', 'X', 'act'],
+  survey: ['Inspect the erased passenger tally.', 'The evacuation record has an erased arrival mark. Check the well keeper’s slate to see what is missing.', 'Use', 'E', 'X', 'act'],
   confront: ['Speak to Lord Malek.', 'The old master has come for the manifest. Approach him to answer.', 'Use', 'E', 'X', 'act'],
   duel: ['Hold out against Lord Malek.', 'Defend the civilian copy. Block and strike to buy Mara time, even against a superior opponent.', 'Swap, Aim, Fire', 'Q, keyboard aim / right mouse, Fire', 'LB, LT, RT', 'aim fire'],
   defend: ['Clear the ground raider and the gun drone.', 'The relay cannot answer while the raider and drone are jamming it.', 'Fire, Swap, Push, Pull', 'Q: swap, F/R: Push/Pull, Aim/Fire', 'LB: swap, Y / right stick click, LT / RT', 'aim fire down'],
-  listen: ['Transmit the water manifest.', 'Get close to the relay console, then use it.', 'Use', 'E', 'X', 'act'],
+  listen: ['Transmit the refugee manifest.', 'Get close to the relay console, then use it.', 'Use', 'E', 'X', 'act'],
 };
 // The first minutes on foot: what is in your hand and what the two Hush controls do, per device.
 const KIT_TIP = {
@@ -97,7 +97,7 @@ export function createPrologue(engine) {
       rings = G.api.ringSet(GATES.map(q => V3(...q)));
       shuttleAt(V3(...GATES[0]).add(V3(-75, 6, -115)), 2050);
       ui.banner(PROLOGUE_TITLE, 'Veyra high orbit · An earlier run', 'narrative');
-      radio(GUIDE, 'Ivo, you’re on the uncounted run. Ashwater needs the receipt before dawn. Take the short line through the amber rings.');
+      radio(GUIDE, 'Ivo, Ashwater needs the refugee passenger list before dawn. Stay with the relay shuttle and follow the amber rings.');
     } else if (stage === 'battle') {
       if (!ships.length) shuttleAt(V3(...GATES[1]).add(V3(-74, 8, -160)), 2050);
       const v = G.veh;
@@ -115,7 +115,7 @@ export function createPrologue(engine) {
       ui.banner('Kharuun', 'South of Ashwater · Before dawn', 'narrative');
       radio(GUIDE, 'We’re down. That’s my loaned ribbon in your hand. Try Push or Pull if the quiet answers; neither belongs to you yet.');
     } else if (stage === 'survey') {
-      radio(GUIDE, 'The slate is still here. Ivo, look at what they left blank.');
+      radio(GUIDE, 'The receiving slate is still here, Ivo. Someone erased an arrival mark. Come and look.');
     } else if (stage === 'defend') {
       const points = [[10, 90], [36, 94]].map(ground);
       targets = G.api.spawnTroops(['thug', 'wisp'], 'pirate', points, { alert: false });
@@ -209,12 +209,12 @@ export function createPrologue(engine) {
           if(promptOpen || stage !== (surveying?'survey':'confront'))return;
           promptOpen=true;
           ui.choose({name:surveying?GUIDE:'Lord Malek',sub:surveying?'Ashwater · An unanswered count':'Ashwater · An old debt',text:surveying?[
-            'Mara turns the slate. Four marks are full; the fifth was rubbed out. The empty relief crates carry the same mark.',
-            '“You used to listen for things nobody could hear, Ivo. Why take a courier’s work?”',
-            '“I was good at obeying the wrong people. I can deliver a receipt without deciding whose name belongs on it.”'
+            'Mara turns the slate. Four arrival marks are visible; the fifth was rubbed out. The abandoned relief crates bear that mark. Nothing here tells us whether those families reached safety.',
+            '“You left your old life, Ivo. Why risk so much for families you don’t even know?”',
+            '“I used to obey the wrong people. I won’t pretend a family is safe until someone here says they are.”'
           ]:[
-            '“Once you stood beside me and called restraint a weakness. I remember your talent, Serrat. Why waste it on a water tally?”',
-            '“Because I learned how easily an orderly ledger can hide an empty home.”',
+            '“Once you stood beside me and called restraint a weakness. I remember your talent, Serrat. Why waste it on strangers running from the Dominion?”',
+            '“Because I learned what happens when people disappear and the orders still look tidy. Their families deserve an answer.”',
             'Malek draws his stillblade. “Then let us see whether that conviction has survived the years.” Mara moves the manifest behind the relay.'
           ],opts:[{t:surveying?'Keep the tally open':'Stand between Malek and the relay',f:()=>check(surveying?'readTally':'challenge')}],onClose:()=>{promptOpen=false;}});
           document.exitPointerLock?.();
@@ -227,8 +227,8 @@ export function createPrologue(engine) {
         promptOpen = true; groundFilm?.beginListening();
         ui.choose({ name: GUIDE, sub: 'Ashwater relay', text: [
           'The green lamp stays dark, but a thin note hangs inside the casing. Your palm feels it before your ears do.',
-          '“The well workers call that the Hush,” Mara says. “Don’t ask me what it is. We still have to tell them somebody’s coming.”',
-          'You send the names from Mara’s copy. Each return lamp blinks. The borrowed ribbon is gone; the quiet has receded. For tonight, every one of them is counted.',
+          '“The well workers call that the Hush,” Mara says. “Don’t ask me what it is. We still have to tell the receiving crew which refugees set out.”',
+          'You send the names from Mara’s copy. Each return lamp blinks. The borrowed ribbon is gone; the quiet has receded. Now every passenger is on the record, including those still waiting for confirmation.',
         ], opts: [{ t: 'Transmit and close the relay', f: () => check('transmit') }],
           onClose: () => { promptOpen = false; groundFilm?.cancelListening(); },
         });
