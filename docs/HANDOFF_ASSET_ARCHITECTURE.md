@@ -1,4 +1,36 @@
-# Asset pipeline and world architecture handoff to Dot
+# Asset pipeline and world architecture handoff
+
+## Modular runtime, draft PR #424
+
+Status: implemented on `claude/youthful-dijkstra-hsepkl`, not merged or deployed. Evidence is in [QA_REPORT.md](../QA_REPORT.md#modular-runtime-draft-424). Everything below this section is the #379 record.
+
+### Contracts
+
+| Module | Contract |
+| --- | --- |
+| `js/world-lifecycle.js` | `createMountScope(name)` owns everything one visit creates. `own(resource, release)`, `adopt(promise, release)`, `child(name)`, `signal`, `dispose()`. Release is last in, first out and happens once; one failure does not stop the rest; a late arrival is released at once. `createRuntimeSlot(name, importer)` fetches code once, retries after failure and rolls back a failed mount. |
+| `js/universe.js` | `registerZoneRuntime(zone, importer)` runs a zone on a slot. The importer returns `{ load(scope), unload() }`. `prepareZone(zone)` returns null when there is nothing to wait for. |
+| `js/zone-session.js` | The one route between zones: prepare, leave, enter, settle. A stale request is void. A failed load returns the player to the zone they left. |
+| `js/render-service.js` | Renderer, composer, size, quality and dynamic resolution. The backend is passed in; `createWebGLBackend` is the only one. A WebGPU backend would implement `{ kind, renderer, pipeline(scene, camera, tier) }`. |
+| `js/hull-stream.js`, `js/hull-plans.js` | `reserveHull(type, pos)` gives dock, targets, size, collision and permanent fore, aft and spin anchors with no geometry. `mountHull(hull, scope)` fills the anchors. Plans are generated: run `node tools/build-hull-plans.mjs` after changing `js/capitals.js`; `node-orbit-stream` fails when they are stale. |
+| `js/orbit-stream.js` | `createOrbitFacilities({ zone, root })`: `define(spec)` at boot, `load()` and `unload()` with the orbit. `dress` runs once for collision and once per mount for meshes, so it must be repeatable. |
+| `js/asset-catalog.js` | `createAssetCatalog(packages).open(id)` leases only the canonical assets a package or its dependencies declare. `addManifestShard(rows)` in `js/asset-library.js` adds a package's own rows; the 256-row limit applies to each shard. |
+| `js/building.js` | `defineBuilding` holds identity, placement and collision. `mountBuilding` streams exterior and near-range interior rows through `placeAssets`, with stand-ins. Used on Habes (`habes-runtime.js`) and Kharuun (`kharuun-buildings.js`). |
+
+### Decisions
+
+- **Save-facing data stays at boot.** Places, docks, links, merchants, contacts and residences register before any save is read. Only meshes and scene code are deferred.
+- **Hull colours are exact.** Hulls draw paint variation from one shared random stream. `tints` in `js/core.js` steps over a deferred hull's draws and replays them at mount, so nothing built later changes colour.
+- **Veyra's fleet hulls** mount on the first climb to `space`, stay while the player is on Veyra or in its orbit, and are released on entering another world. Zenith stays resident.
+- **Building collision never waits for a model.**
+- **Package saves** still belong to `js/galactic-expansions.js`. Nothing here activates an expansion world.
+
+### Next
+
+1. **Story modules for Kharuun, Elyndra and Chandra are still in the boot closure,** because they register records that saves need. Move these registrations to data modules first, as `habes-catalog.js` did, in coordination with the gameplay owner: merchants in `khact2`, `khact3`, `khstory`; merchant, market, contact and residence in `khgreen-campaign`; codex, market, merchant and residence in `elyndra-compact` and `chandra-fold`; market and merchant in `chandra-campaign`; market and residence in `chandra-seven`; contact, market and merchant in `chandra-northern-activities`; contact and merchant in `chandra-kite-harbour` and `habes-drift-station`; contact in `habes-passage`; codex in `habes-court-state`.
+2. Move Chandra's surface scene behind `registerZoneRuntime`, as `elyndra.js` does.
+3. Give base worlds their own catalogs. The base game still acquires through the shared library.
+4. Check phone memory and arrival time on a physical device.
 
 ## Dot corrective acceptance — Dec 29 17:12 CST
 
