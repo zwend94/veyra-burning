@@ -11,6 +11,8 @@ Proposals only. No contract, registry or save format is changed here.
 | R5 | Optional save tables | E4, E5, E7, E8 | `saves.js` `TABLES` is shared | Add `crisis`, `cases`, `calls` as optional plain tables; extend `bounty` and `homes` with optional fields. Format stays 2 |
 | R6 | A residence "table" slot | E7 | `safehouse.js` owns the room sheet | A registered provider of rows, as `registerResidence` already does for rooms |
 
+PR #424 is changing world mount and release (`js/world-lifecycle.js`); R3 belongs on top of it.
+
 **Order:** R1 first (cheap, unblocks most), then R2 and R5, then R4 and R6. R3 is the only one that needs real design.
 
 **Constraints to carry over:** phone 210 draws / 1460k triangles / 550 geometries / 85 textures / 260 MiB (from the base-game handoff); no parallel quest, dialogue or save engine; original IP and the Hush revelation limits.
