@@ -39,6 +39,7 @@ The owner approved the MakeHuman source on 2026-12-30, first for Malek, Carnivor
 
 - `outfit(person)` turns the person's existing seed, job and species into a mask of modules (`WEAR`), a build and colours. It draws no numbers from the layout's random stream, so nobody moves.
 - One mesh holds every module. The vertex alpha is `slot + 16 * module`; the shader drops the modules a person does not wear and colours the rest by slot. Thirteen joints are posed in the vertex shader from the 11 numbers crowd code already produces.
+- Crowd builder colours encode a tint slot by their palette direction. The shared hair builder uses the crowd palette's midpoint shade along the hair direction so blended strands keep the HAIR slot.
 - There are four instanced meshes whatever the crowd size: far (Low), middle (Medium), near (High for 6 people or Ultra for 10, at those graphics settings only) and one shadow caster that is only counted during the shadow pass. People outside the camera's view are not sent.
 - A simple stand-in is drawn until the kit streams in. After 20 seconds without an active street the models are given back.
 

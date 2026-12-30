@@ -51,7 +51,12 @@ class Head:
     beard_on, age, under, sideburn = True, 1.0, .42, 0  # sideburn: height to which the beard climbs before the ear and thins into the hair
     def _tone(self, pal, rng, dark, lift=1.0):
         """A clump's colour: near its neighbours', now and then half way to the dark tone. Wider steps read as stripes."""
-        return (pal['hair'] * rng.uniform(.88, 1.06) if rng.random() > dark else (pal['hair'] + pal['hair_dark']) / 2 * rng.uniform(.95, 1.15)) * lift
+        if rng.random() > dark:
+            return pal['hair'] * rng.uniform(.88, 1.06) * lift
+        mid = pal.get('hair_mid')
+        if mid is None:
+            mid = (pal['hair'] + pal['hair_dark']) / 2
+        return mid * rng.uniform(.95, 1.15) * lift
     HAIRLINE = [(0, .215), (.30, .245), (.58, .315), (.80, .20), (.98, -.02), (1.14, -.26), (1.28, -.38), (1.42, -.12), (1.62, .0), (1.85, -.04), (2.02, -.30), (2.25, -.58), (2.7, -.80), (PI, -.86)]
     def hairline(self, a): return interp(self.HAIRLINE, np.abs(a))[..., 0]
     def hair_swept_knot(self, pal, D, whorl=(0, .36, -1.0), knot=True, floor=0):
