@@ -678,6 +678,13 @@ const CONTROLS = [
   ['Flying', [['Mouse', 'Steer'], ['W / S', 'Throttle'], ['A / D', 'Roll'], ['Double tap A or D', 'Barrel roll, dodges shots'], ['Gamepad D-pad down, Roll button', 'Barrel roll toward the stick or A / D'], ['Shift', 'Boost'], ['Space / C', 'Rise and sink'], ['Left mouse or Left Ctrl', 'Guns'], ['Q or right mouse', 'Missile'], ['R or Tab', 'Target'], ['V', 'Cockpit view'], ['X', 'Flip'], ['E', 'Land, dock or exit'], ['J', 'Skip drive'], ['B', 'Use a hull patch kit'], ['Y', 'Show or hide mission objective'], ['L', 'Show or hide side objective']]],
 ];
 
+const TOUCH_CONTROLS = [
+  ['On foot', [['Left thumb', 'Move'], ['Drag the right side', 'Look around'], ['Boost', 'Hold to sprint'], ['Jump', 'Jump; hold in the air for the boost pack'], ['Use', 'Talk, board or interact when a prompt appears'], ['Ship', 'Call your ship when available'], ['Fire / Aim', 'Use or aim the equipped weapon'], ['Swap', 'Switch available weapons'], ['More', 'Additional available actions, including Down for a dash']]],
+  ['Flying', [['Left thumb', 'Steer'], ['Speed slider', 'Set throttle; it stays where you leave it'], ['Up / Down', 'Rise or descend'], ['Boost', 'Hold for a burst'], ['Target', 'Select a target'], ['Fire / Missile', 'Use the ship controls when available'], ['Land / Dock', 'Use the action when its prompt appears'], ['More', 'Roll, Flip and available additional controls']]],
+  ['Driving', [['Left thumb', 'Drive and steer'], ['Speed slider', 'Set cruising speed'], ['Use', 'Get out when stopped']]],
+  ['Navigation and menus', [['Map', 'Open the chart, choose a local waypoint or available travel option'], ['Menu', 'Pause, open Controls, Settings or Character and pack when available'], ['Mission / Side objective', 'Tap to expand; Hide collapses the card'], ['More', 'Show or hide secondary on-screen actions']]],
+];
+
 function page(kind, title) {
   const s = sub(kind, { label: title });
   const box = $('div', 'plate sheet', s.el);
@@ -691,12 +698,12 @@ function controls() {
   const { body, back } = page('controls', 'Controls');
   body.tabIndex = 0;
   const cols = $('div', 'cols', body);
-  for (const [h, rows] of CONTROLS) {
+  for (const [h, rows] of (coarse.matches ? TOUCH_CONTROLS : CONTROLS)) {
     const c = $('section', '', cols); $('h3', '', c, h);
     const dl = $('dl', '', c);
     for (const [k, v] of rows) { $('dt', '', dl, h === 'On foot' && k === 'Right mouse' ? 'Right mouse or ' + aimKeyLabel() : k); $('dd', '', dl, v); }
   }
-  $('p', 'note', body, 'Esc pauses. A gamepad works too. On touch screens, the left thumb moves and the right side looks. In flight the left thumb steers and the Speed slider beside it sets the throttle, which stays where you leave it.');
+  $('p', 'note', body, coarse.matches ? 'You can use the left thumb and a second on-screen control together. Some actions appear only when the relevant vehicle, activity or ability is available.' : 'Esc pauses. A gamepad works too. On touch screens, the left thumb moves and the right side looks. In flight the left thumb steers and the Speed slider beside it sets the throttle, which stays where you leave it.');
   back.focus({ preventScroll: true });
 }
 function settings(arg) {
