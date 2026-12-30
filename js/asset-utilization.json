@@ -400,16 +400,40 @@
     "locations": "Dominion Quarter, Kharuun, Elyndra, Chandra and Veyra orbit: near-field high detail within 9 m, 1,772 triangles / 3 draws; original `cargo-crate` placement, collision and envelope unchanged."
   },
   "room-teahouse": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Parallax Station existing civic service concourse; left alcove facing main aisle; permanent original furniture/wall collision and near-only tiers. Original 1,143 triangles / 3 draws."
+  },
+  "room-teahouse-medium": {
+    "status": "Mounted",
+    "locations": "Native near-field compatible Medium at same original room envelope, 1,855 triangles / 3 draws."
+  },
+  "room-teahouse-high": {
+    "status": "Mounted",
+    "locations": "Native near-field compatible High at same original room envelope, 2,899 triangles / 3 draws."
   },
   "room-workshop": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Commonwater Observatory existing research service chamber; right alcove facing main aisle; preserved survey and dock paths. Original 853 triangles / 3 draws."
+  },
+  "room-workshop-medium": {
+    "status": "Mounted",
+    "locations": "Native near-field compatible Medium at same original room envelope, 1,727 triangles / 3 draws."
+  },
+  "room-workshop-high": {
+    "status": "Mounted",
+    "locations": "Native near-field compatible High at same original room envelope, 2,792 triangles / 3 draws."
   },
   "room-quarters": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Open Water Observatory existing crew service chamber; left alcove facing main aisle; no new residential rights or services. Original 1,029 triangles / 3 draws."
+  },
+  "room-quarters-medium": {
+    "status": "Mounted",
+    "locations": "Native near-field compatible Medium at same original room envelope, 1,920 triangles / 3 draws."
+  },
+  "room-quarters-high": {
+    "status": "Mounted",
+    "locations": "Native near-field compatible High at same original room envelope, 2,675 triangles / 3 draws."
   },
   "frontage-residence": {
     "status": "Exception",
