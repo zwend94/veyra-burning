@@ -3,7 +3,7 @@
 // terrain or the world's seeded layout: the caller places instances where its old geometry stood.
 import { THREE } from './core.js';
 import { HABITATS } from './natural-habitats.js';
-import { makeNatural, LODS, triangles } from './natural-kit.js';
+import { makeNatural, LODS, triangles, stream } from './natural-kit.js';
 
 const UP = new THREE.Vector3(0, 1, 0), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
 const QD = [.7, .85, 1, 1.2], VARIANTS = [1, 2, 2, 3];
@@ -11,11 +11,11 @@ const h2 = (x, z) => { let h = (Math.imul(Math.round(x * 8), 374761393) + Math.i
 
 export function createNaturalSet(habitatId, { quality = 2, seed = 1, shadow = false } = {}) {
   const hab = HABITATS[habitatId]; if (!hab) throw new Error('habitat ' + habitatId);
-  const q = Math.max(0, Math.min(3, quality | 0)), reach = QD[q], nv = VARIANTS[q];
+  let q = Math.max(0, Math.min(3, quality | 0)), reach = QD[q], nv = VARIANTS[q];
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, metalness: 0, side: THREE.DoubleSide });
   const group = new THREE.Group(); group.name = 'natural-' + habitatId;
   const groups = new Map(), geos = new Map();   // key -> { family, name, variant, items[], meshes[LODS], assigned[] }
-  let last = null, disposed = false, built = false;
+  let last = null, disposed = false;
 
   const geo = (g, lod) => { const k = g.key + ':' + lod; let v = geos.get(k); if (!v) geos.set(k, v = makeNatural(g.family, hab[g.family][g.name], seed * 131 + g.variant * 17 + g.salt, lod, q)); return v; };
 
@@ -24,7 +24,7 @@ export function createNaturalSet(habitatId, { quality = 2, seed = 1, shadow = fa
     if (!hab[family]?.[name]) throw new Error(`habitat ${habitatId} has no ${family} ${name}`);
     const variant = Math.floor(h2(x, z) * nv), key = family + ':' + name + ':' + variant;
     let g = groups.get(key); if (!g) groups.set(key, g = { key, family, name, variant, salt: name.length * 7 + family.length, items: [], meshes: new Array(LODS).fill(null), lod: [] });
-    g.items.push(x, y, z, s, yaw, tone); built = false;
+    g.items.push(x, y, z, s, yaw, tone);
   }
   function mesh(g, lod) {
     if (g.meshes[lod]) return g.meshes[lod];
@@ -44,6 +44,15 @@ export function createNaturalSet(habitatId, { quality = 2, seed = 1, shadow = fa
       for (let l = 0; l < LODS; l++) { const m = g.meshes[l]; if (!m) continue; m.count = counts[l]; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.visible = counts[l] > 0; }
     }
   }
+  // A new quality regenerates geometry on the next update; the placed instances stay. Variants are chosen per
+  // instance, so they are re-chosen too.
+  function setQuality(n) {
+    n = Math.max(0, Math.min(3, n | 0)); if (n === q || disposed) return; q = n; reach = QD[q]; nv = VARIANTS[q];
+    const items = [...groups.values()].map(g => ({ family: g.family, name: g.name, it: g.items }));
+    for (const g of groups.values()) for (const m of g.meshes) if (m) { m.dispose(); m.removeFromParent(); }
+    for (const v of geos.values()) v.dispose(); geos.clear(); groups.clear(); last = null;
+    for (const { family, name, it } of items) for (let i = 0; i < it.length; i += 6) add(family, name, it[i], it[i + 1], it[i + 2], it[i + 3], it[i + 4], it[i + 5]);
+  }
   // What is on screen now, for tests and budgets.
   function stats() {
     let draws = 0, tris = 0, instances = 0, placed = 0;
@@ -55,5 +64,23 @@ export function createNaturalSet(habitatId, { quality = 2, seed = 1, shadow = fa
     for (const g of groups.values()) for (const m of g.meshes) if (m) { m.dispose(); m.removeFromParent(); }
     for (const v of geos.values()) v.dispose(); geos.clear(); groups.clear(); material.dispose(); group.removeFromParent();
   }
-  return { group, add, update, stats, dispose, habitat: hab, quality: q, get built() { return built; } };
+  return { group, add, update, setQuality, stats, dispose, habitat: hab, get quality() { return q; } };
+}
+
+// Fill a patch with understory around what is already there. `plan` lists { family, name, n, s:[min,max], pad }:
+// each placement needs `clear(x, z, pad)` to be true, and the patch's own `ground(x, z)` gives its height.
+// Draws only from its own seeded stream, so the world's layout is never disturbed.
+export function fillPatch(set, { seed = 1, cx, cz, rx, rz = rx, ground, clear = () => true, plan }) {
+  const r = stream(seed), placed = [];
+  for (const { family, name, n, s = [.9, 1.1], pad = 1.2, drop = 0, names } of plan) {
+    let got = 0;
+    for (let tries = 0; got < n && tries < n * 12; tries++) {
+      const a = r() * 6.2832, d = Math.sqrt(r()), x = cx + Math.cos(a) * d * rx, z = cz + Math.sin(a) * d * rz;
+      if (!clear(x, z, pad) || placed.some(q => Math.hypot(q.x - x, q.z - z) < (q.pad + pad) * .5)) continue;
+      const k = names ? names[Math.floor(r() * names.length)] : name;
+      const sc = s[0] + (s[1] - s[0]) * r(), yaw = r() * 6.2832, y = ground(x, z) - drop;
+      set.add(family, k, x, y, z, sc, yaw, r()); placed.push({ family, name: k, x, y, z, s: sc, pad }); got++;
+    }
+  }
+  return placed;
 }

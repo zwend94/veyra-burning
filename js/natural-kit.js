@@ -51,7 +51,7 @@ function blob(m, o) {
     const ux = src[i * 3], uy = src[i * 3 + 1], uz = src[i * 3 + 2], d = 1 + rough * (vn(ux * freq + 9, uy * freq + 9, uz * freq + 9, seed) * 2 - 1);
     let py = uy * d * ry; if (strata) { const k = strata / ry, q = Math.round(py * k) / k; py = lerp(py, q, .55); }
     const lx = ux * d * rx, lz = uz * d * rz, t = clamp((uy + 1) / 2 + (vn(ux * 3, uy * 3, uz * 3, seed + 5) - .5) * .3);
-    let c = mix(lo, hi, t); if (bands) { const b = Math.floor((py / ry + 1) * bands * .5); c = mix(c, bands2(o, b), .45); }
+    let c = mix(lo, hi, t); if (bands) { const b = Math.floor((py / ry + 1) * bands * .5); c = mix(c, bands2(o, b), .75); }
     return [[x + lx * cy + lz * sy, y + py, z - lx * sy + lz * cy], uy, c];
   };
   const n = src.length / 9;
@@ -134,7 +134,7 @@ export function tree(c, seed, lod, q) {
     tube(m, [[at[0], at[1], at[2], R0 * .3], [at[0] + Math.cos(a) * L * .55, at[1] + L * up * .6, at[2] + Math.sin(a) * L * .55, R0 * .22], [at[0] + Math.cos(a) * L, at[1] + L * up, at[2] + Math.sin(a) * L, R0 * .08]], Math.max(3, sides - 2), bark0, bark1, seed + i, .05);
   }
   crownFor(m, c.crown, r, [0, H * .3, 0], top, size, lod, q, seed);
-  if (c.underlay && lod < 2) for (const u of c.underlay) { const n = count(u.n, lod, q, 1); for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + seed; blob(m, { x: Math.cos(a) * u.d * size, y: u.y * size, z: Math.sin(a) * u.d * size, rx: u.r * size, ry: u.r * size * .6, rz: u.r * size, detail: Math.max(0, 1 - lod), rough: .3, seed: seed + 40 + i, lo: col(u.color), hi: mix(col(u.color), [1, 1, 1], .25), floor: -.2 }); } }
+  if (c.underlay && lod < 2) for (const u of c.underlay) { const n = count(u.n, lod, q, 1); for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + seed; blob(m, { x: Math.cos(a) * u.d * size, y: u.y * size, z: Math.sin(a) * u.d * size, rx: u.r * size, ry: u.r * size * .6, rz: u.r * size, detail: Math.max(0, 1 - lod), rough: .3, seed: seed + 40 + i, lo: col(u.color), hi: col(u.color).map(v => v * 1.5), floor: -.2 }); } }
   return m.build();
 }
 
@@ -169,7 +169,7 @@ export function plant(c, seed, lod, q) {
 }
 
 export function rock(c, seed, lod, q) {
-  const r = stream(seed * 17 + 7), m = new Mesh(), size = sizeOf(c.size || [.8, 1.3], r), lo = ramp(c.tone, 0), hi = ramp(c.tone, 1), bandA = ramp(c.tone, .35), bandB = ramp(c.tone, .65), d = detailOf(c.detail ?? 2, lod, q);
+  const r = stream(seed * 17 + 7), m = new Mesh(), size = sizeOf(c.size || [.8, 1.3], r), lo = ramp(c.tone, 0), hi = ramp(c.tone, 1), bandA = ramp(c.tone, .12), bandB = ramp(c.tone, .88), d = detailOf(c.detail ?? 2, lod, q);
   const one = (x, z, rr, s, flat) => blob(m, { x, z, y: rr * .12, rx: rr * (1 + r() * .3), ry: rr * (c.squash ?? .7) * flat, rz: rr * (1 + r() * .3), detail: d, rough: c.rough ?? .28, seed: seed + s, lo, hi, strata: c.strata ? c.strata : 0, bands: c.strata ? c.strata : 0, bandA, bandB, yaw: r() * 6.2832, floor: -.55, freq: c.freq || 1.7 });
   one(0, 0, size, 1, 1);
   if (c.cluster && lod < 3) for (let i = 0; i < count(c.cluster, lod, q, 1); i++) { const a = i * 2.2 + seed; one(Math.cos(a) * size * 1.15, Math.sin(a) * size * 1.15, size * (.28 + r() * .26), 2 + i, .9); }
