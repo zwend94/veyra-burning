@@ -46,6 +46,19 @@ On phone the masonry and plate changes read at play distance; the booth leather 
 
 Software WebGL, one fixed view each, `materialDetail.amount` 0 against 1: [pictures](evidence/material-production/desktop-before-after.jpg), [desktop](evidence/material-production/desktop.json), [phone](evidence/material-production/phone.json). Draws, triangles, geometry and texture counts are equal within each pair and under the existing ceilings. Because both sides of a pair run this branch, the pairs do not show the atlas itself: it is one added GPU texture. No physical device, frame-rate or full-route claim.
 
+## Status for integration
+
+**Ready to integrate, after hosted CI passes and the owner approves the look:** the recipes, the shared atlas with tiers and disposal, the three assignments above, and the tests `node-material-library` and `tests/material-production.cjs`. They ship together in one PR (#515); merge steps are in its description.
+
+**Still to work on, none of it blocking this PR:**
+
+1. Hosted CI result, including `budget-desktop` and `budget-phone`. Not confirmed when this was written.
+2. Physical phone and desktop check: look, frame rate and the one-time layer bake. Only software WebGL was used.
+3. Booth leather barely reads on phone. Raising `FAMILY_LOOK.leather.albedo` or a smaller region `scale` are the first things to try, with new before and after pictures.
+4. Glass, fabric and pavement have recipes and no placement.
+5. `tests/material-production.cjs` is not registered in `tests/suite.cjs` or the CI path plan, so hosted CI does not run it. Run it by hand after changes.
+6. The shared urban kit does not use this atlas.
+
 ## Mistakes, so they are not repeated
 
 - One model material can cover very different parts. The booth's `Workshop matte` is upholstery and table top, and leather grain turned the table into speckled stone.
