@@ -104,7 +104,7 @@ function joinCrowds() {
   }
 }
 // The crowd is moved to wherever the player looks, which would pour a whole district into one street: past this many
-// people the rise stops taking newcomers until some have walked on.
+// people the rise takes nobody new out of sight until some have walked on. Those already nearby may still walk in.
 const busy = new Map(), CROWD = 26; let counted = 0;
 function paceCrowds() {
   if (Math.abs(G.time - counted) < .5) return; counted = G.time;
