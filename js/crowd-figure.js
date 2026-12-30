@@ -3,6 +3,7 @@
 // hair and headgear a person wears, dyes them, blends the face and build, and
 // bends hips, knees, shoulders and elbows from the angles crowd.js works out.
 // Three detail levels and one shadow caster: at most four draws for a crowd.
+// Other worlds swap a few garments for their own (tools/character/worlds.py): same modules, same triangles, same draws.
 import { THREE, G, rng, pick, clamp } from './core.js';
 import { acquireAsset } from './asset-library.js';
 import { characterManifest } from './character-shard.js';
@@ -17,7 +18,7 @@ const HAIR = [0x1a1412, 0x2a1c14, 0x4a2f1e, 0x6a4426, 0x8a3f22, 0xb08a5a, 0x8d88
 
 // ---------------------------------------------------------------- what a person wears
 // Drawn from the person's own stream, so the crowd's seeded names, routes and coats stay where they were.
-export function outfit(a) {
+export function outfit(a, world) {
   let h = 2166136261; for (const c of `${a.name}|${a.job}|${a.h}|${a.ph}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619); const r = rng(h >>> 0), W = WEAR, job = a.job || '', is = re => re.test(job);
   const soft = r() < .5 ? .6 + r() * .4 : r() * .25, broad = soft > .5 ? r() * .35 - .15 : r() * 1.1 - .15, robot = a.sp === 'automaton', human = a.sp === 'human', uniform = !!a.uniform; let m = robot ? W.lantern : W.face;
   if (a.sp === 'horned') m |= W.horns; if (a.sp === 'crested') m |= W.crest; if (a.sp === 'finned') m |= W.fins;
@@ -35,7 +36,22 @@ export function outfit(a) {
   if (!(m & (W.hood | W.apron)) && r() < .13) m |= W.cape; else if (!(m & W.hood) && r() < .27) m |= W.scarf;
   if (haul && !(m & W.cape) && r() < .8) m |= W.pack; else if (!(m & W.robe) && r() < (carry ? .85 : .16)) m |= W.satchel;
   if (!robot && !(m & (W.hood | W.scarf | W.cape))) m |= W.collar;
-  const old = r() < .22; return { mask: m, soft, broad, hair: old ? HAIR[6 + (r() * 2 | 0)] : HAIR[r() * 6 | 0], accent: pick(ACCENT, r), stance: r() * 4 | 0, seed: r() };
+  const old = r() < .22, o = { mask: m, soft, broad, hair: old ? HAIR[6 + (r() * 2 | 0)] : HAIR[r() * 6 | 0], accent: pick(ACCENT, r), stance: r() * 4 | 0, seed: r() }; return LOCAL[world] ? local(o, a, LOCAL[world], rng((h ^ 0x9e3779b9) >>> 0)) : o;
+}
+// What a world adds to that: how likely its own garments are, and the colours of its trim. A uniform stays a uniform.
+const LOCAL = {
+  kharuun: { swaps: ['hood', 'cap', 'cape', 'tunic'], hood: .42, cap: .38, cape: .34, coat: ['tunic', .55], dyes: [0xc4562a, 0xd9a441, 0x8a4a2c, 0x5f7a4a, 0xe0cfa8] },
+  elyndra: { swaps: ['longcoat', 'hood', 'cap', 'cape'], hood: .24, cap: .36, cape: .26, coat: ['longcoat', .55], dyes: [0x2b6e73, 0xd9a441, 0x3f7d8c, 0xe6e0cc, 0x5b7a52] },
+  chandra: { swaps: ['robe', 'longcoat', 'cap', 'cape'], hood: 0, cap: .30, cape: .30, coat: ['longcoat', .60], dyes: [0xd8cfb8, 0x4a5a78, 0xb88a3a, 0x6f7a46, 0x8fa6a0] },
+  habes: { swaps: ['robe', 'collar', 'cap', 'cape'], hood: 0, cap: .34, cape: .26, coat: null, dyes: [0xd9b24a, 0x3b3f7a, 0x3f8a68, 0x8a2f4a, 0xefe6d2] },
+};
+function local(o, a, w, r) {
+  const W = WEAR, human = a.sp === 'human', robot = a.sp === 'automaton'; let m = o.mask; const dye = pick(w.dyes, r), hood = r(), cap = r(), cape = r(), coat = r(); o.accent = dye; if (a.uniform) return o;
+  if (human && m & W.hood && hood >= w.hood) m = m & ~W.hood | W.crop; // nobody's own cloth here: bare-headed, with hair
+  if (human && hood < w.hood) m = m & ~(W.cap | W.cape | W.scarf | W.collar | W.crop | W.knot | W.bob) | W.hood; else if ((human || a.sp === 'finned') && cap < w.cap) m |= W.cap;
+  if (!(m & (W.hood | W.apron)) && cape < w.cape) m = m & ~(W.scarf | W.collar | W.pack | W.satchel) | W.cape;
+  if (w.coat && !a.robe && !(m & W.apron) && coat < w.coat[1]) m = m & ~(W.jacket | W.longcoat | W.tunic) | W[w.coat[0]];
+  if (!robot && !(m & (W.hood | W.scarf | W.cape))) m |= W.collar; o.mask = m; return o;
 }
 // Until the kit has streamed in, the built-in figure stands in, cut to the same joints and modules.
 const STAND_IN = { human: WEAR.face, horned: WEAR.horns, crested: WEAR.crest, finned: WEAR.fins, automaton: WEAR.lantern };
@@ -68,6 +84,15 @@ function unpack(scene) {
     S[i * 4] = names[a.skinIndex.getX(i)]; S[i * 4 + 1] = names[a.skinIndex.getY(i)]; S[i * 4 + 2] = a.skinWeight.getX(i) * 255 + .5; for (const k of [0, 1]) v.fromBufferAttribute(mesh.geometry.morphAttributes.position[k], i).multiply(scale).toArray(F[k], i * 3);
   }
   return geometryOf(P, N, D, S, F[0], F[1], new Uint16Array(mesh.geometry.index.array));
+}
+
+// A world's own garments in place of the kit's: every triangle of a swapped module goes, the pack's follow at the end.
+export function dressed(kit, pack) {
+  const code = g => g.attributes.aDye.array, k = kit.index.array, own = new Set(), used = new Map(), index = []; for (let i = 3, d = code(pack); i < d.length; i += 4) own.add(d[i] >> 4);
+  for (let i = 0, d = code(kit); i < k.length; i += 3) if (!own.has(d[k[i] * 4 + 3] >> 4)) for (let j = i; j < i + 3; j++) { if (!used.has(k[j])) used.set(k[j], used.size); index.push(used.get(k[j])); }
+  const n = used.size, from = [...used.keys()]; for (const i of pack.index.array) index.push(i + n);
+  const join = name => { const a = kit.attributes[name], b = pack.attributes[name], z = a.itemSize, out = new a.array.constructor((n + b.count) * z); for (let i = 0; i < n; i++) for (let q = 0; q < z; q++) out[i * z + q] = a.array[from[i] * z + q]; out.set(b.array, n * z); return out; };
+  return geometryOf(join('position'), join('normal'), join('aDye'), join('aSkin'), join('aSoft'), join('aBroad'), new Uint16Array(index));
 }
 
 // The caster is the coarse model less whatever lies inside another outline: one index list over the same vertices.
@@ -123,7 +148,7 @@ const FIELDS = ['aLegs', 'aArms', 'aLook', 'aTint', 'aForm'], KEEP = 20, WAIT = 
 // quality: [radius and most people at medium detail, then at close detail]
 const REACH = [[13, 24, 0, 0], [20, 32, 0, 0], [22, 32, 8.5, 6], [30, 56, 10, 10]];
 export function createCrowdFigures(root, max) {
-  const { lit, depth } = materials(), first = standIn(), levels = {}, stock = { low: { g: first } }, person = { m: new Float32Array(16), v: new Float32Array(20) }; let shade = 0;
+  const { lit, depth } = materials(), first = standIn(), levels = {}, stock = { low: { g: first } }, packs = {}, person = { m: new Float32Array(16), v: new Float32Array(20) }; let shade = 0, world = null;
   function level(name, n, shadow) {
     const m = new THREE.InstancedMesh(shell(first, n), lit, n); m.name = 'townsfolk-' + name; m.frustumCulled = false; m.count = 0; m.castShadow = shadow; m.receiveShadow = !shadow; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.customDepthMaterial = depth;
     // The caster draws only in the shadow pass, once for everyone, whatever detail they are seen in.
@@ -140,26 +165,33 @@ export function createCrowdFigures(root, max) {
   }
   function want(tier) { // one request at a time per tier; a failure is asked again after a while
     const s = stock[tier] ??= {}; s.used = G.time; if (s.g && s.g !== first || s.busy || G.time < (s.retry || 0)) return s.g; s.busy = true;
-    const id = tier === 'low' ? 'townsfolk' : ASSET_QUALITY.townsfolk[tier];
-    void (async () => { let lease; try { await characterManifest(); lease = await acquireAsset(id); if (stock[tier] === s) s.g = unpack(lease.scene); } catch { s.retry = G.time + WAIT; } finally { lease?.release(); s.busy = false; } })(); return s.g;
+    load(s, tier === 'low' ? 'townsfolk' : ASSET_QUALITY.townsfolk[tier], () => stock[tier] === s); return s.g;
+  }
+  function load(s, id, live) { void (async () => { let lease; try { await characterManifest(); lease = await acquireAsset(id); if (live()) s.g = unpack(lease.scene); } catch { s.retry = G.time + WAIT; } finally { lease?.release(); s.busy = false; } })(); }
+  // The kit in this world's clothes. Until its garments are here, or if they never come, people wear the kit's own.
+  function here(tier) {
+    const g = want(tier); if (!world || !g || g === first) return g; const p = packs[tier] ??= {}; if (p.kit === g) return p.worn;
+    if (!p.g) { if (!p.busy && G.time >= (p.retry || 0)) { p.busy = true; load(p, tier === 'low' ? 'folk-' + world : ASSET_QUALITY['folk-' + world][tier], () => packs[tier] === p); } return g; }
+    p.kit = g; return p.worn = dressed(g, p.g);
   }
   // Last frame's view, opened by a good margin so that nobody is missing from the edge of a turning camera.
   const eye = new THREE.Vector3(), look = new THREE.Vector3(); let wide = -1;
   function view() { const c = G.cam; if (!c?.isPerspectiveCamera) { wide = -1; return; } c.getWorldPosition(eye); c.getWorldDirection(look); const t = Math.tan(c.fov * Math.PI / 360) / c.zoom; wide = Math.cos(Math.min(Math.PI, Math.atan(Math.hypot(t, t * c.aspect)) + .38)); }
   const seen = (x, y, z, far) => far < 5 || (x - eye.x) * look.x + (y + .9 - eye.y) * look.y + (z - eye.z) * look.z > wide * Math.hypot(x - eye.x, y + .9 - eye.y, z - eye.z);
   const api = {
-    levels, get ready() { return stock.low.g !== first; }, get tier() { return api.detail(); },
+    levels, get world() { return packs.low?.worn && levels.far.g === packs.low.worn ? world : null; }, get ready() { return stock.low.g !== first; }, get tier() { return api.detail(); },
     detail() { const q = G.quality ?? 2; return q < 2 ? 'medium' : q === 3 && !lowMemoryAssets() ? 'ultra' : 'high'; },
-    begin(dt) {
-      time.value = (time.value + dt) % 3600; const q = clamp(G.quality ?? 2, 0, 3), near = api.detail(), low = want('low'), mid = want('medium') || low, close = REACH[q][2] ? want(near) || mid : mid; for (const k in levels) levels[k].n = 0; shade = 0; view();
+    begin(dt, place) {
+      if (world !== (LOCAL[place] ? place : null)) { world = LOCAL[place] ? place : null; for (const k in packs) delete packs[k]; } // the levels let go of the old clothes below
+      time.value = (time.value + dt) % 3600; const q = clamp(G.quality ?? 2, 0, 3), near = api.detail(), low = here('low'), mid = here('medium') || low, close = REACH[q][2] ? here(near) || mid : mid; for (const k in levels) levels[k].n = 0; shade = 0; view();
       show('far', low); show('shade', low); show('mid', mid); show('near', close); api.reach = REACH[q];
-      for (const k of ['high', 'ultra']) if (stock[k]?.g && G.time - stock[k].used > KEEP && levels.near.g !== stock[k].g) delete stock[k]; // close detail nobody has needed for a while
+      for (const k of ['high', 'ultra']) if (stock[k]?.g && G.time - stock[k].used > KEEP && levels.near.g !== stock[k].g && levels.near.g !== packs[k]?.worn) { delete stock[k]; delete packs[k]; } // close detail nobody has needed for a while
     },
     // Nobody about: after a while the streamed models go, and the stand-in waits for the next street.
-    rest() { if (!api.ready || G.time - stock.low.used < KEEP) return; for (const k in levels) { levels[k].m.count = levels[k].n = 0; levels[k].m.visible = false; show(k, first); } shade = 0; for (const k in stock) if (k !== 'low') delete stock[k]; stock.low = { g: first }; },
+    rest() { if (!api.ready || G.time - stock.low.used < KEEP) return; for (const k in levels) { levels[k].m.count = levels[k].n = 0; levels[k].m.visible = false; show(k, first); } shade = 0; for (const k in stock) if (k !== 'low') delete stock[k]; for (const k in packs) delete packs[k]; stock.low = { g: first }; },
     // One person: where they stand, how they are bent, what they wear.
     add(a, x, y, z, yaw, pitch, h, pose, far) {
-      const fit = a.kit ??= outfit(a), [r1, n1, r0, n0] = api.reach, L = levels, on = seen(x, y, z, far), ready = stock.low.g !== first, keep = a.seen === 'near' ? 1.2 : 1, l = ready && far < r0 * keep && on && L.near.n < n0 ? L.near : ready && far < r1 * (a.seen === 'mid' ? 1.1 : 1) && on && L.mid.n < n1 ? L.mid : L.far; a.seen = l === L.near ? 'near' : l === L.mid ? 'mid' : 'far';
+      const fit = a.kit ??= outfit(a, world), [r1, n1, r0, n0] = api.reach, L = levels, on = seen(x, y, z, far), ready = stock.low.g !== first, keep = a.seen === 'near' ? 1.2 : 1, l = ready && far < r0 * keep && on && L.near.n < n0 ? L.near : ready && far < r1 * (a.seen === 'mid' ? 1.1 : 1) && on && L.mid.n < n1 ? L.mid : L.far; a.seen = l === L.near ? 'near' : l === L.mid ? 'mid' : 'far';
       const e = person.m, v = person.v, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), s = Math.sin(pitch);
       e[0] = cy * h; e[1] = 0; e[2] = -sy * h; e[4] = sy * s * h; e[5] = cp * h; e[6] = cy * s * h; e[8] = sy * cp * h; e[9] = -s * h; e[10] = cy * cp * h; e[12] = x; e[13] = y; e[14] = z; e[15] = 1;
       v[0] = pose[0]; v[1] = pose[1]; v[2] = pose[2]; v[3] = pose[3]; v[4] = pose[4]; v[5] = pose[5]; v[6] = pose[6]; v[7] = pose[7];

@@ -34,6 +34,13 @@ export const rows = Object.fromEntries([
     lod: `${label} of four tiers sharing joints, bounds, twenty-four modules, two face and build targets and one draw`,
     optimization: 'Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.', status: 'Native instanced crowd; acceptance tracked in QA_REPORT.md',
   }]),
+  ...[['kharuun', 'Kharuun', 'wound head cloth, wide sun hat, long dust mantle and lapped tunic'], ['elyndra', 'Elyndra', 'oilskin with storm cape, peaked rain hood, storm hat and pointed shawl'], ['chandra', 'Chandra', 'pleated civic gown, open-sided tabard, round cap and pleated mantle'], ['habes', 'Habes', 'flounced bell gown, standing fan collar, tall court hat and stiff mantle']].flatMap(([id, name, what]) => TIERS.map((label, qualityTier) => [`folk-${id}${qualityTier ? '-' + label : ''}`, {
+    ...(qualityTier ? { variantOf: `folk-${id}` } : {}), qualityTier, category: 'character', profile: 'gltf2', path: `characters/folk-${id}${qualityTier ? '-' + label : ''}`,
+    family: 'cast', title: `${name} clothing${qualityTier ? ' — ' + label : ''}`, facing: '+Z', use: `The crowds of ${name}: ${what}, worn in place of the townsfolk kit's own.`, collision: false,
+    source: 'tools/character/worlds.py', sourceUrl: 'https://github.com/zwend94/veyra-burning/blob/main/tools/character/worlds.py', provenance,
+    lod: `${label} of four tiers; replaces four kit modules at the same triangle share and adds no draw`,
+    optimization: 'Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.', status: 'Native instanced crowd clothing; acceptance tracked in QA_REPORT.md',
+  }])),
   // Compact rigid merchant variants, not skinned hero models. The original
   // generator is pinned; the native Metro consumer admits one replacement.
   ...['medium','high'].map(label => [`market-vendor-${label}`, {

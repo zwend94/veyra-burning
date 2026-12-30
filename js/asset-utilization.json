@@ -1119,6 +1119,70 @@
     "status": "Mounted",
     "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as townsfolk"
   },
+  "folk-kharuun": {
+    "status": "Mounted",
+    "locations": "crowd.js, every Kharuun crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending"
+  },
+  "folk-kharuun-medium": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as folk-kharuun"
+  },
+  "folk-kharuun-high": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-kharuun"
+  },
+  "folk-kharuun-ultra": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-kharuun"
+  },
+  "folk-elyndra": {
+    "status": "Mounted",
+    "locations": "crowd.js, every Elyndra crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending"
+  },
+  "folk-elyndra-medium": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as folk-elyndra"
+  },
+  "folk-elyndra-high": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-elyndra"
+  },
+  "folk-elyndra-ultra": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-elyndra"
+  },
+  "folk-chandra": {
+    "status": "Mounted",
+    "locations": "crowd.js, every Chandra crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending"
+  },
+  "folk-chandra-medium": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as folk-chandra"
+  },
+  "folk-chandra-high": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-chandra"
+  },
+  "folk-chandra-ultra": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-chandra"
+  },
+  "folk-habes": {
+    "status": "Mounted",
+    "locations": "crowd.js, every Habes crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending"
+  },
+  "folk-habes-medium": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as folk-habes"
+  },
+  "folk-habes-high": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-habes"
+  },
+  "folk-habes-ultra": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-habes"
+  },
   "market-vendor-medium": {
     "status": "Partial",
     "locations": "Exact original Apache-2.0 geometry; bounded native Metro two-material replacement at the existing Legation anchor as High fallback; native source verified, separate rendered Medium and physical-device acceptance pending."

@@ -1873,11 +1873,11 @@
       ],
       "source": "tools/character/townsfolk.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
-      "bytes": 29856,
-      "sha256": "d571a272a947ee48976e778a2734130b9345367049763e44bb234fd7ec68bc65",
+      "bytes": 29660,
+      "sha256": "a62eb8fd07c8a06e5e570852544726b3d3e3ccec0fc9a66f944700bd90f4bf98",
       "triangles": 1433,
       "draws": 1,
-      "geometryBytes": 59106,
+      "geometryBytes": 58974,
       "textureBytes": 0,
       "textureSize": 0,
       "boundsM": [
@@ -1930,11 +1930,11 @@
       ],
       "source": "tools/character/townsfolk.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
-      "bytes": 68988,
-      "sha256": "5bcd382df29d34d17bb76b26f1d34494ab370cfabea17f08ca638d310910afb9",
-      "triangles": 4292,
+      "bytes": 69020,
+      "sha256": "e4b062738cb90bf0d94da25ac5ba0ec80ad2382ad784c99cac24901f09ad33fd",
+      "triangles": 4290,
       "draws": 1,
-      "geometryBytes": 161708,
+      "geometryBytes": 161696,
       "textureBytes": 0,
       "textureSize": 0,
       "boundsM": [
@@ -1988,11 +1988,11 @@
       ],
       "source": "tools/character/townsfolk.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
-      "bytes": 153076,
-      "sha256": "71cbfd48f46bb485dad2d313441cf2dd757319cae6d509369cb0c150086ab4f6",
-      "triangles": 11159,
+      "bytes": 152832,
+      "sha256": "86ee26208467c28e66b79cac3288cb470281f212a236e5262ddbf6da26447b83",
+      "triangles": 11194,
       "draws": 1,
-      "geometryBytes": 380670,
+      "geometryBytes": 380704,
       "textureBytes": 0,
       "textureSize": 0,
       "boundsM": [
@@ -2046,11 +2046,11 @@
       ],
       "source": "tools/character/townsfolk.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
-      "bytes": 340704,
-      "sha256": "9b28420eb6707311e9b52e2af0f396803ee7e6141118aa34de1dd5d0b56417ab",
-      "triangles": 26479,
+      "bytes": 347064,
+      "sha256": "f21b75a83d6015d60052f94a66b6888143ec2c6d407237b83d7df5e172bdab7b",
+      "triangles": 27107,
       "draws": 1,
-      "geometryBytes": 874662,
+      "geometryBytes": 900078,
       "textureBytes": 0,
       "textureSize": 0,
       "boundsM": [
@@ -2081,6 +2081,930 @@
       "lod": "ultra of four tiers sharing joints, bounds, twenty-four modules, two face and build targets and one draw",
       "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
       "status": "Native instanced crowd; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "folk-kharuun",
+      "path": "assets/characters/folk-kharuun.glb",
+      "format": "glb",
+      "title": "Kharuun clothing",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The crowds of Kharuun: wound head cloth, wide sun hat, long dust mantle and lapped tunic, worn in place of the townsfolk kit's own.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/worlds.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/worlds.py",
+      "bytes": 9332,
+      "sha256": "83076d23c0306e5130151108d7597f905006a4a10e2fa705d37382ee31b3fdda",
+      "triangles": 187,
+      "draws": 1,
+      "geometryBytes": 8862,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.292,
+          0.414,
+          -0.265
+        ],
+        [
+          0.292,
+          1.86,
+          0.294
+        ]
+      ],
+      "dimensionsM": [
+        0.584,
+        1.446,
+        0.559
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "qualityTier": 0,
+      "lod": "low of four tiers; replaces four kit modules at the same triangle share and adds no draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd clothing; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "folk-kharuun-medium",
+      "path": "assets/characters/folk-kharuun-medium.glb",
+      "format": "glb",
+      "title": "Kharuun clothing — medium",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The crowds of Kharuun: wound head cloth, wide sun hat, long dust mantle and lapped tunic, worn in place of the townsfolk kit's own.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/worlds.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/worlds.py",
+      "bytes": 13324,
+      "sha256": "435a4fe404559438bda3a92d58d398c5d848e1a83228fe12f378a354f0f6b80f",
+      "triangles": 468,
+      "draws": 1,
+      "geometryBytes": 18028,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.292,
+          0.414,
+          -0.265
+        ],
+        [
+          0.292,
+          1.86,
+          0.294
+        ]
+      ],
+      "dimensionsM": [
+        0.584,
+        1.446,
+        0.559
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "folk-kharuun",
+      "qualityTier": 1,
+      "lod": "medium of four tiers; replaces four kit modules at the same triangle share and adds no draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd clothing; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "folk-kharuun-high",
+      "path": "assets/characters/folk-kharuun-high.glb",
+      "format": "glb",
+      "title": "Kharuun clothing — high",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The crowds of Kharuun: wound head cloth, wide sun hat, long dust mantle and lapped tunic, worn in place of the townsfolk kit's own.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/worlds.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/worlds.py",
+      "bytes": 23016,
+      "sha256": "d5322acab18faac467f2663f80ef3226a6632ac5a9afa0eaaafa3cef169a9bae",
+      "triangles": 1219,
+      "draws": 1,
+      "geometryBytes": 42554,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.292,
+          0.414,
+          -0.265
+        ],
+        [
+          0.292,
+          1.86,
+          0.294
+        ]
+      ],
+      "dimensionsM": [
+        0.584,
+        1.446,
+        0.559
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "folk-kharuun",
+      "qualityTier": 2,
+      "lod": "high of four tiers; replaces four kit modules at the same triangle share and adds no draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd clothing; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "folk-kharuun-ultra",
+      "path": "assets/characters/folk-kharuun-ultra.glb",
+      "format": "glb",
+      "title": "Kharuun clothing — ultra",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The crowds of Kharuun: wound head cloth, wide sun hat, long dust mantle and lapped tunic, worn in place of the townsfolk kit's own.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/worlds.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/worlds.py",
+      "bytes": 49552,
+      "sha256": "e35cdb39fb8b474001ee405fd8a25d18f16d7dbab2ec2ae4579f7269fe17020b",
+      "triangles": 3382,
+      "draws": 1,
+      "geometryBytes": 110576,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.292,
+          0.414,
+          -0.265
+        ],
+        [
+          0.292,
+          1.86,
+          0.294
+        ]
+      ],
+      "dimensionsM": [
+        0.584,
+        1.446,
+        0.559
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "folk-kharuun",
+      "qualityTier": 3,
+      "lod": "ultra of four tiers; replaces four kit modules at the same triangle share and adds no draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd clothing; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "folk-elyndra",
+      "path": "assets/characters/folk-elyndra.glb",
+      "format": "glb",
+      "title": "Elyndra clothing",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The crowds of Elyndra: oilskin with storm cape, peaked rain hood, storm hat and pointed shawl, worn in place of the townsfolk kit's own.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/worlds.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/worlds.py",
+      "bytes": 8532,
+      "sha256": "e445c9088bd0ad05fd12375d5c112ef81d6e4d57c53fcdefa5195b7b272884ea",
+      "triangles": 164,
+      "draws": 1,
+      "geometryBytes": 7404,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.289,
+          0.5,
+          -0.261
+        ],
+        [
+          0.289,
+          1.842,
+          0.219
+        ]
+      ],
+      "dimensionsM": [
+        0.578,
+        1.342,
+        0.48
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "qualityTier": 0,
+      "lod": "low of four tiers; replaces four kit modules at the same triangle share and adds no draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd clothing; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "folk-elyndra-medium",
+      "path": "assets/characters/folk-elyndra-medium.glb",
+      "format": "glb",
+      "title": "Elyndra clothing — medium",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The crowds of Elyndra: oilskin with storm cape, peaked rain hood, storm hat and pointed shawl, worn in place of the townsfolk kit's own.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/worlds.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/worlds.py",
+      "bytes": 13108,
+      "sha256": "d0fe93715489797300834e192c20186635bd01b1128a1167daa546b876feb135",
+      "triangles": 488,
+      "draws": 1,
+      "geometryBytes": 17928,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.289,
+          0.5,
+          -0.261
+        ],
+        [
+          0.289,
+          1.842,
+          0.219
+        ]
+      ],
+      "dimensionsM": [
+        0.578,
+        1.342,
+        0.48
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "folk-elyndra",
+      "qualityTier": 1,
+      "lod": "medium of four tiers; replaces four kit modules at the same triangle share and adds no draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd clothing; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "folk-elyndra-high",
+      "path": "assets/characters/folk-elyndra-high.glb",
+      "format": "glb",
+      "title": "Elyndra clothing — high",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The crowds of Elyndra: oilskin with storm cape, peaked rain hood, storm hat and pointed shawl, worn in place of the townsfolk kit's own.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/worlds.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/worlds.py",
+      "bytes": 22920,
+      "sha256": "ce3a16ed65c629eb7c51f68196051cff715c491f3148b2cf3f2283b6d3862376",
+      "triangles": 1273,
+      "draws": 1,
+      "geometryBytes": 43010,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.289,
+          0.5,
+          -0.261
+        ],
+        [
+          0.289,
+          1.842,
+          0.219
+        ]
+      ],
+      "dimensionsM": [
+        0.578,
+        1.342,
+        0.48
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "folk-elyndra",
+      "qualityTier": 2,
+      "lod": "high of four tiers; replaces four kit modules at the same triangle share and adds no draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd clothing; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "folk-elyndra-ultra",
+      "path": "assets/characters/folk-elyndra-ultra.glb",
+      "format": "glb",
+      "title": "Elyndra clothing — ultra",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The crowds of Elyndra: oilskin with storm cape, peaked rain hood, storm hat and pointed shawl, worn in place of the townsfolk kit's own.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/worlds.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/worlds.py",
+      "bytes": 48432,
+      "sha256": "e7fdf5a133fbe80aeb9dc9661d977b70e75881c6e7dcf4ca957158c9b3ce6872",
+      "triangles": 3527,
+      "draws": 1,
+      "geometryBytes": 112766,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.289,
+          0.5,
+          -0.261
+        ],
+        [
+          0.289,
+          1.842,
+          0.219
+        ]
+      ],
+      "dimensionsM": [
+        0.578,
+        1.342,
+        0.48
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "folk-elyndra",
+      "qualityTier": 3,
+      "lod": "ultra of four tiers; replaces four kit modules at the same triangle share and adds no draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd clothing; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "folk-chandra",
+      "path": "assets/characters/folk-chandra.glb",
+      "format": "glb",
+      "title": "Chandra clothing",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The crowds of Chandra: pleated civic gown, open-sided tabard, round cap and pleated mantle, worn in place of the townsfolk kit's own.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/worlds.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/worlds.py",
+      "bytes": 9088,
+      "sha256": "ba4606980dd77048c8cba669cf04805ee7cfcd59c05c47817cc5cf18513945cf",
+      "triangles": 186,
+      "draws": 1,
+      "geometryBytes": 8548,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.299,
+          0.075,
+          -0.251
+        ],
+        [
+          0.299,
+          1.803,
+          0.236
+        ]
+      ],
+      "dimensionsM": [
+        0.598,
+        1.728,
+        0.487
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "qualityTier": 0,
+      "lod": "low of four tiers; replaces four kit modules at the same triangle share and adds no draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd clothing; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "folk-chandra-medium",
+      "path": "assets/characters/folk-chandra-medium.glb",
+      "format": "glb",
+      "title": "Chandra clothing — medium",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The crowds of Chandra: pleated civic gown, open-sided tabard, round cap and pleated mantle, worn in place of the townsfolk kit's own.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/worlds.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/worlds.py",
+      "bytes": 13264,
+      "sha256": "4a307f61c503da941ddf1f3496172416a2d60a92691221802c08f0df334e58b3",
+      "triangles": 488,
+      "draws": 1,
+      "geometryBytes": 18676,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.299,
+          0.075,
+          -0.251
+        ],
+        [
+          0.299,
+          1.803,
+          0.236
+        ]
+      ],
+      "dimensionsM": [
+        0.598,
+        1.728,
+        0.487
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "folk-chandra",
+      "qualityTier": 1,
+      "lod": "medium of four tiers; replaces four kit modules at the same triangle share and adds no draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd clothing; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "folk-chandra-high",
+      "path": "assets/characters/folk-chandra-high.glb",
+      "format": "glb",
+      "title": "Chandra clothing — high",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The crowds of Chandra: pleated civic gown, open-sided tabard, round cap and pleated mantle, worn in place of the townsfolk kit's own.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/worlds.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/worlds.py",
+      "bytes": 22636,
+      "sha256": "2d6d83342280233926e6102bf674729b3036e823c54b2ef905cdbf3d690ac9fc",
+      "triangles": 1272,
+      "draws": 1,
+      "geometryBytes": 44632,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.299,
+          0.075,
+          -0.251
+        ],
+        [
+          0.299,
+          1.803,
+          0.236
+        ]
+      ],
+      "dimensionsM": [
+        0.598,
+        1.728,
+        0.487
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "folk-chandra",
+      "qualityTier": 2,
+      "lod": "high of four tiers; replaces four kit modules at the same triangle share and adds no draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd clothing; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "folk-chandra-ultra",
+      "path": "assets/characters/folk-chandra-ultra.glb",
+      "format": "glb",
+      "title": "Chandra clothing — ultra",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The crowds of Chandra: pleated civic gown, open-sided tabard, round cap and pleated mantle, worn in place of the townsfolk kit's own.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/worlds.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/worlds.py",
+      "bytes": 45992,
+      "sha256": "e26d532c8e2b45427a9ba69ac8eb40f2a20f66fff5c2fd70bd14d4d0e320d434",
+      "triangles": 3391,
+      "draws": 1,
+      "geometryBytes": 111774,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.299,
+          0.075,
+          -0.251
+        ],
+        [
+          0.299,
+          1.803,
+          0.236
+        ]
+      ],
+      "dimensionsM": [
+        0.598,
+        1.728,
+        0.487
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "folk-chandra",
+      "qualityTier": 3,
+      "lod": "ultra of four tiers; replaces four kit modules at the same triangle share and adds no draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd clothing; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "folk-habes",
+      "path": "assets/characters/folk-habes.glb",
+      "format": "glb",
+      "title": "Habes clothing",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The crowds of Habes: flounced bell gown, standing fan collar, tall court hat and stiff mantle, worn in place of the townsfolk kit's own.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/worlds.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/worlds.py",
+      "bytes": 8772,
+      "sha256": "158c1b2853329a29c6a05da1904696642f0e41b31ea145eb506b41393c3d7d61",
+      "triangles": 165,
+      "draws": 1,
+      "geometryBytes": 7894,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.332,
+          0.075,
+          -0.276
+        ],
+        [
+          0.332,
+          1.864,
+          0.285
+        ]
+      ],
+      "dimensionsM": [
+        0.664,
+        1.789,
+        0.561
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "qualityTier": 0,
+      "lod": "low of four tiers; replaces four kit modules at the same triangle share and adds no draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd clothing; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "folk-habes-medium",
+      "path": "assets/characters/folk-habes-medium.glb",
+      "format": "glb",
+      "title": "Habes clothing — medium",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The crowds of Habes: flounced bell gown, standing fan collar, tall court hat and stiff mantle, worn in place of the townsfolk kit's own.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/worlds.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/worlds.py",
+      "bytes": 11748,
+      "sha256": "4a31f78b55643ac5a40868a562210499114719aaf31629b047d43b315290e6e1",
+      "triangles": 395,
+      "draws": 1,
+      "geometryBytes": 15522,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.332,
+          0.075,
+          -0.276
+        ],
+        [
+          0.332,
+          1.864,
+          0.285
+        ]
+      ],
+      "dimensionsM": [
+        0.664,
+        1.789,
+        0.561
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "folk-habes",
+      "qualityTier": 1,
+      "lod": "medium of four tiers; replaces four kit modules at the same triangle share and adds no draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd clothing; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "folk-habes-high",
+      "path": "assets/characters/folk-habes-high.glb",
+      "format": "glb",
+      "title": "Habes clothing — high",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The crowds of Habes: flounced bell gown, standing fan collar, tall court hat and stiff mantle, worn in place of the townsfolk kit's own.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/worlds.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/worlds.py",
+      "bytes": 19596,
+      "sha256": "c8aa0c7750bf6c66e1e775fb25654d0ad2459ab99fe64cc76e12b1f170833967",
+      "triangles": 1033,
+      "draws": 1,
+      "geometryBytes": 36818,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.332,
+          0.075,
+          -0.276
+        ],
+        [
+          0.332,
+          1.864,
+          0.285
+        ]
+      ],
+      "dimensionsM": [
+        0.664,
+        1.789,
+        0.561
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "folk-habes",
+      "qualityTier": 2,
+      "lod": "high of four tiers; replaces four kit modules at the same triangle share and adds no draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd clothing; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "folk-habes-ultra",
+      "path": "assets/characters/folk-habes-ultra.glb",
+      "format": "glb",
+      "title": "Habes clothing — ultra",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The crowds of Habes: flounced bell gown, standing fan collar, tall court hat and stiff mantle, worn in place of the townsfolk kit's own.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/worlds.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/worlds.py",
+      "bytes": 37740,
+      "sha256": "67c659cceb382380e0b95bbaa4fd7d97adfd478c6d5b41972e4e6e6daa56aa1c",
+      "triangles": 2631,
+      "draws": 1,
+      "geometryBytes": 89306,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.332,
+          0.075,
+          -0.276
+        ],
+        [
+          0.332,
+          1.864,
+          0.285
+        ]
+      ],
+      "dimensionsM": [
+        0.664,
+        1.789,
+        0.561
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "folk-habes",
+      "qualityTier": 3,
+      "lod": "ultra of four tiers; replaces four kit modules at the same triangle share and adds no draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd clothing; acceptance tracked in QA_REPORT.md"
     },
     {
       "id": "market-vendor-medium",
