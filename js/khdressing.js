@@ -13,8 +13,10 @@ export const ASHWATER_PLACES = Object.freeze([
   p('kharuun-hab', -48, 26, 1),
   p('kharuun-hab', 32, -46),
   p('kharuun-stall', -12, 14, 2),
-  p('market-vendor', -12, 16, 2, { clip: 'Idle', range: 90 }),
-  p('dockhand', -45, -13, 1, { clip: 'Idle', range: 90 }),
+  // Existing unnamed animated figures, not Nim or any named cast member.
+  // Preserve the original resident/worker slot and exact prior collider.
+  p('civilian-elder', -12, 16, 2, { clip: 'Idle', range: 90, boxes:[[-.286,-.003,-.155,.286,1.732,.175]] }),
+  p('civilian-mechanic', -45, -13, 1, { clip: 'Idle', range: 90, boxes:[[-.286,-.003,-.265,.286,1.72,.176]] }),
   p('tavern-bar', 35, -34),
   p('table-set', 34, -18),
   p('table-set', 33, -27),
@@ -62,6 +64,8 @@ export const FRONTIER_PLACES = Object.freeze([
   p('kharuun-field-surveyor', 1092, -148, 1, {solid:false,clip:'Consult',range:90}),
   p('kharuun-scrub', 1080, -196, 0, {solid:false,range:130}),
   p('cargo-crate', 507,410, 2, {range:140}),
+  // A single near-only unnamed worker beside the existing freight alcove.
+  p('civilian-porter', 504,410, 1, {clip:'Work',range:24}),
   p('pump-skid', 582,405, 1, {range:150}),
   p('irongrave-verifier-desk', 557,386, 3, {boxes:[[-.74,0,-.44,.74,1.57,.44]],range:45}),
   // Authored working counter fronts fit inside the original walkable
@@ -78,6 +82,9 @@ export const GREEN_PLACES=Object.freeze([
  p('table-set',1946,540,1,{range:125}),
  p('command-console',1644,518,0,{range:110}),
  p('command-console',1935,540,0,{range:110}),
+ // A single unnamed reader beyond the existing public record prompt, not
+ // another contact or mission giver; near-only jointed model lease.
+ p('civilian-scholar',1971,548,3,{clip:'Consult',range:24}),
  p('deck-lamp',1577,541,0,{range:125}),
  p('deck-lamp',1876,560,0,{range:125}),
  // Aureate's existing campaign-chosen seating/supply alcove is actually
