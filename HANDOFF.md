@@ -34,7 +34,7 @@ Mistakes already made, so they are not repeated:
 
 ## Craft for Elyndra, Chandra and Habes, PR #513 — 2026-12-30
 
-Twelve original Blender models, three tiers each, placed by rows in `js/craft-places.js`; see the [placement ledger](docs/ASSET_UTILIZATION.md#original-craft-for-elyndra-chandra-and-habes) and [QA](QA_REPORT.md). Draft, for the integration coordinator. To add more: model in `tools/blender/worlds.py`, list in `tools/blender/sources.mjs` and `js/asset-quality.js`, build, run `tools/forge/capture-bench.cjs`, solve a spot with `tools/forge/find-spots.cjs`, then capture it with `tools/forge/capture-native.cjs`. Mistake to avoid: placed rows stream from the player's camera, so stand the player beside a model before judging that it failed to load. Not tried on a physical device.
+Twelve original Blender models, three tiers each, placed by rows in `js/craft-places.js`; see the [placement ledger](docs/ASSET_UTILIZATION.md#original-craft-for-elyndra-chandra-and-habes) and [QA](QA_REPORT.md). Merge steps, including how to reconcile with #502: [integration note](docs/handoffs/WORLD_CRAFT_INTEGRATION.md). To add more: model in `tools/blender/worlds.py`, list in `tools/blender/sources.mjs` and `js/asset-quality.js`, build, run `tools/forge/capture-bench.cjs`, solve a spot with `tools/forge/find-spots.cjs`, then capture it with `tools/forge/capture-native.cjs`. Mistake to avoid: placed rows stream from the player's camera, so stand the player beside a model before judging that it failed to load. Not tried on a physical device.
 
 ## Asset catalogues and CC0 props, PR #499 — 2026-12-30
 
