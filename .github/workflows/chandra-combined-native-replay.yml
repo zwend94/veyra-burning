@@ -1,0 +1,60 @@
+name: Exact combined Chandra native and registry order replay (review only)
+on:
+  push:
+    branches: [diagnostic/chandra-combined-native-parity-replay]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 06ee6d1d52fe65c4a02ae979c814fbd45d5e7652
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exact baseline ordered boot registry
+        run: |
+          test "$(git rev-parse HEAD)" = "06ee6d1d52fe65c4a02ae979c814fbd45d5e7652"
+          cat > /tmp/chandra-registry-review.mjs <<'EOF'
+          import {register} from 'node:module';
+          register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
+          const noop=()=>{},any=()=>new Proxy(function(){},{get:(_t,k)=>k===Symbol.toPrimitive?()=>'' : any(),apply:()=>any(),set:()=>true});
+          Object.assign(globalThis,{document:any(),window:globalThis,addEventListener:noop,matchMedia:()=>({matches:false,addEventListener:noop})});
+          const {G}=await import('../js/core.js');await import('../js/chandra.js');
+          const {merchant,merchants}=await import('../js/merchants.js'),{worldMarkets}=await import('../js/economy.js'),{PEOPLE,knownContacts}=await import('../js/relations.js'),{CODEX}=await import('../js/journal.js'),{surfaceFor}=await import('../js/universe.js'),{ownedResidenceDirectory}=await import('../js/safehouse.js');
+          const ids=PEOPLE.filter(id=>id.startsWith('chandra-')),flags={rel:Object.fromEntries(ids.map(id=>[id,{v:5}]))};
+          const old=G.flags;G.flags={homes:{own:['chandra-canal-flat']},chandra:{residence:true}};
+          const p=surfaceFor('chandra'),records={merchants:merchants().filter(m=>m.zone==='chandra'),markets:worldMarkets('chandra'),contactOrder:ids,contacts:knownContacts(flags).filter(c=>c.id.startsWith('chandra-')),codex:Object.values(CODEX).filter(c=>/^chandra-|^sevenbridge/.test(c.id)),residences:ownedResidenceDirectory().filter(c=>c.zone==='chandra'),places:p.regions().map(r=>({id:r.id,x:r.x,y:r.y,z:r.z,pads:r.pads.map(q=>q.toArray()),spawn:r.spots.spawn.toArray()})),chart:p.chart().places.map(r=>r.id)};
+          G.flags=old;console.log(JSON.stringify(records,null,2));
+          EOF
+          cp /tmp/chandra-registry-review.mjs tests/chandra-registry-review.mjs
+          node tests/chandra-registry-review.mjs > /tmp/chandra-registry-before.json
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 8f80d4fb4caca91c74fdfc9fd6b540a4d5b22750
+          persist-credentials: false
+      - name: Exact composition ordered boot registry and native lifecycle
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "8f80d4fb4caca91c74fdfc9fd6b540a4d5b22750"
+          mkdir -p ci-results
+          cp /tmp/chandra-registry-review.mjs tests/chandra-registry-review.mjs
+          node tests/chandra-registry-review.mjs > /tmp/chandra-registry-after.json
+          cp /tmp/chandra-registry-{before,after}.json ci-results/
+          diff -u /tmp/chandra-registry-before.json /tmp/chandra-registry-after.json
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          node tests/chandra.mjs 2>&1 | tee ci-results/chandra-native.log
+          node tests/chandra-seven.mjs 2>&1 | tee ci-results/seven-native.log
+          node tests/asset-catalog.mjs 2>&1 | tee ci-results/asset-catalog.log
+          node tests/world-lifecycle.mjs 2>&1 | tee ci-results/world-lifecycle.log
+      - name: Preserve native and registry parity evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chandra-combined-native-parity-${{ github.run_attempt }}
+          path: ci-results/
+          retention-days: 7
