@@ -1,4 +1,8 @@
 
+## #499 reconciled with main after #505 and #506 — 2026-12-30 13:25 UTC
+
+Merge `b4589588`, software WebGL. All 156 Node jobs passed, including #504's `node-asset-catalogue-capacity`. Browser jobs passed cleanly: `asset-cache-desktop`, `asset-cache-phone`, `prologue-desktop`, `prologue-phone`, `prologue-phone-wide`, `metro`, `live-functional-desktop`, `live-functional-phone`, `mini-golf-phone`, `crowd-figures-desktop`, `crowd-figures-phone`, `character-lord-malek`, `character-tamsin`. No physical device.
+
 ## Asset catalogue capacity contract — 2,562 metadata entries
 
 - Standalone `node tests/asset-catalogue-capacity.mjs` executes the actual manifest loader, authenticated shard fetch/size/digest checks and transactional shard registration. Exact main `b77d94ff` independent scratch proof: 256 real base rows + nine 256-row synthetic metadata shards + one 2-row shard = 2,562 distinct IDs. Largest file 297,030 bytes (below 1 MiB), all shards at or below 256 entries. No production assets or limits changed.
