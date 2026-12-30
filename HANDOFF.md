@@ -8,7 +8,7 @@ Still open: journal givers beyond story, Convergence, the five side quests, Ngoz
 
 ## Asset catalogues and CC0 props, PR #499 — 2026-12-30
 
-Branch `claude/festive-dirac-rqpms3`, not merged or deployed; **Dot integrates**. It now also holds main through #506, #504's capacity regression, four original Blender craft and three more Forge detail sets. **Start with the [intake handoff](docs/handoffs/ASSET_INTAKE_HANDOFF.md)** for state, evidence and merge steps.
+Merged through PR #499 on the owner's instruction of 2026-12-30; the production deployment record follows in [QA](QA_REPORT.md). It also carries #504's capacity regression, four original Blender craft and three more Forge detail sets. **Start with the [intake handoff](docs/handoffs/ASSET_INTAKE_HANDOFF.md)** for state, evidence and what to build next.
 
 ## Historical asset recovery and native vendor follow-up (#491 / #496)
 

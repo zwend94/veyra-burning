@@ -1,9 +1,9 @@
 # Handoff: asset catalogues, Forge second pass and CC0 prop intake (PR #499)
 
-Branch `claude/festive-dirac-rqpms3`, PR #499. **Not merged, not deployed.** Dot
-integrates. Updated 2026-12-30.
+PR #499, merged on the owner's instruction of 2026-12-30. The production
+deployment record is in [QA](../../QA_REPORT.md). Updated 2026-12-30.
 
-## What is on the branch
+## What it delivered
 
 | Part | State |
 |---|---|
@@ -20,19 +20,9 @@ Pictures: [craft at three tiers](../asset-fidelity/craft/tiers-bench.jpg),
 [fixtures at three tiers](../asset-fidelity/craft/forge-fixtures-bench.jpg).
 The three fixtures have bench pictures only; no in-game matched view was taken.
 
-## To finish integration, in order
+## Still open
 
-1. `git fetch origin main && git merge origin/main`. If `assets/manifest*.json`
-   or `catalogue-index.json` conflict, take either side and run
-   `node tools/update-asset-manifest.mjs` and
-   `node tools/update-asset-utilization.mjs`. Never edit them by hand.
-2. `node tests/suite.cjs --tier=1 node-`, then the browser jobs listed in
-   [QA](../../QA_REPORT.md) for any system the merge touched.
-3. Wait for CI "Acceptance" on the final head. CI runs no browser tests on PRs.
-4. Look at it on a real phone if you have one; if not, say so.
-5. Mark #499 ready and merge. **A merge to `main` deploys production.** Then
-   confirm the Vercel alias is READY at the merged SHA and record it in
-   [QA](../../QA_REPORT.md), [HANDOFF](../../HANDOFF.md) and the changelog.
+Nothing has been tried on a phone or other physical device.
 
 Where to look in the game: `VB.spawnAt('ashwater')`, the courier at (-70, 6),
 the truck at (-24, 31), the cabin at (-30, -34). In the Footings

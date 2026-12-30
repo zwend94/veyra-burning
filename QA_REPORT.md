@@ -1,4 +1,12 @@
 
+## #499 pre-merge check with #509 — 2026-12-30 14:23 UTC
+
+`main` moved to `bad15368` (#509) after the last run, so it was merged in
+(`65877909`). On that tree: `--tier=1 node-` 157 of 157, and `--tier=2`
+`mission-live`, `mission-hud` (desktop, phone, phone-wide), `metro`, `footings`,
+both live-functional and both budget jobs, 10 of 10, all first time. Software
+WebGL; no physical device.
+
 ## #499 original craft and fixture tiers — 2026-12-30 13:45 UTC
 
 Software WebGL only (SwiftShader); no phone or other physical device.
