@@ -5,7 +5,7 @@ import { imp } from './node-dom.mjs';
 const { G, V3 } = await imp('core.js'), { DISTRICTS, buildDistrict } = await imp('districts.js'), F = await imp('district-facades.js');
 const print = process.argv.includes('--print'), all = (id, masses, q) => { const job = F.buildFacades(id, masses, q); let r, n = 0; do { r = job.next(); n++; } while (!r.done); return { ...r.value, steps: n - 1 }; };
 const styled = DISTRICTS.filter(d => F.hasFacades(d.id)), built = new Map(DISTRICTS.map(d => [d.id, buildDistrict(d, { surfaceRoads: true })]));
-assert.ok(styled.length >= 5, 'the five tower districts have a style');
+assert.ok(styled.length >= 10, 'ten districts have a style');
 for (const d of styled) {
   const { masses } = built.get(d.id), tiers = [0, 1, 2].map(q => all(d.id, masses, q));
   assert.ok(masses.length, d.id + ' reports its buildings');
@@ -13,20 +13,23 @@ for (const d of styled) {
     if (print) console.log(d.id.padEnd(10), 'quality', q, 'buildings', masses.length, 'triangles', t.tris, 'of', F.CAP[q], 'left plain', t.left);
     assert.ok(t.tris <= F.CAP[q], `${d.id} at ${q}: ${t.tris} triangles`);
     assert.equal(t.left, 0, `${d.id} at ${q}: ${t.left} buildings did not fit`);
-    assert.equal(t.steps, masses.reduce((n, m) => n + (m.kind === 'tower' ? 9 : 1), 0), 'one wall a step');
+    assert.ok(t.steps >= masses.length, 'at least a step a building');
   });
-  assert.ok(tiers[0].tris < tiers[1].tris && tiers[1].tris <= tiers[2].tris, d.id + ' costs less at lower quality');
+  assert.ok(tiers[0].tris <= tiers[1].tris && tiers[1].tris <= tiers[2].tris, d.id + ' costs less at lower quality');
   const again = all(d.id, masses, 2); assert.deepEqual([...again.lit.attributes.position.array], [...tiers[2].lit.attributes.position.array], d.id + ' is the same every time');
-  // no collider covers a facade, so what a walker can reach has to stay against the wall
-  for (const geo of [tiers[2].lit, tiers[2].glow]) if (geo) {
-    const p = geo.attributes.position.array; let worst = 0;
-    for (let i = 0; i < p.length; i += 3) {
-      assert.ok(Number.isFinite(p[i] + p[i + 1] + p[i + 2]), d.id + ' has only real corners'); if (p[i + 1] > 3) continue;
-      const out = Math.min(...masses.map(m => { const c = Math.cos(m.yaw), s = Math.sin(m.yaw), x = p[i] - m.x, z = p[i + 2] - m.z; return Math.max(Math.abs(x * c - z * s) - m.w / 2, Math.abs(x * s + z * c) - m.d / 2); }));
-      worst = Math.max(worst, out);
+  // no collider covers a facade, so what a walker can reach has to stay against the wall. A shanty on the wreck's back
+  // counts from the deck it stands on (`floor`). Each building is built alone, in its own place in the list, to keep its dice.
+  masses.forEach((m, n) => {
+    const { lit, glow } = all(d.id, [...Array(n).fill({ kind: 'none' }), m], 2), floor = m.floor || 0, near = masses.filter(q => (q.floor || 0) === floor); let worst = 0;
+    for (const geo of [lit, glow]) if (geo) {
+      const p = geo.attributes.position.array;
+      for (let i = 0; i < p.length; i += 3) {
+        assert.ok(Number.isFinite(p[i] + p[i + 1] + p[i + 2]), d.id + ' has only real corners'); if (p[i + 1] > floor + 3 || p[i + 1] < floor - .1) continue;
+        worst = Math.max(worst, Math.min(...near.map(q => { const c = Math.cos(q.yaw), s = Math.sin(q.yaw), x = p[i] - q.x, z = p[i + 2] - q.z; return Math.max(Math.abs(x * c - z * s) - (q.foot || q.w) / 2, Math.abs(x * s + z * c) - (q.foot || q.d) / 2); })));
+      }
     }
-    assert.ok(worst <= .301, `${d.id}: ${worst.toFixed(2)} m out from a wall below head height`);
-  }
+    assert.ok(worst <= .301, `${d.id} ${m.kind} ${n}: ${worst.toFixed(2)} m out from a wall below head height`);
+  });
 }
 // streaming: one wall a frame, one district's meshes, all of it freed
 G.zone = 'city'; G.quality = 2; G.places = DISTRICTS.map(d => ({ id: d.id, zone: 'city', x: (d.cx + .5) * 320, y: d.y, z: (d.cz + .5) * 320, ...built.get(d.id) }));

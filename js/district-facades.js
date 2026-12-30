@@ -2,100 +2,16 @@
 // Built when the camera comes near a district, one wall a frame, and freed when it leaves, so the permanent
 // district meshes, their memory and every distant view stay as they were. Visual only: no colliders, walk nodes or
 // layout random numbers. Below 3 m nothing stands more than 0.3 m from its wall. Each district costs two draws.
-// The buildings to dress come from buildDistrict (`masses`); docs/URBAN_KIT.md says how to add a style.
+// The buildings to dress come from buildDistrict (`masses`). Towers and halls are styled here, districts made of other
+// pieces in district-works.js; docs/URBAN_KIT.md says how to add a style.
 import { THREE, G, rng } from './core.js';
 import { LOOKS } from './looks.js';
 import { urbanMaterial, glazing, SURF } from './urban.js';
+import { batch, pile, wallOf, shapes, shade, half } from './facade-parts.js';
+import { WORKS } from './district-works.js';
 
-const PI = Math.PI, H = PI / 2;
 // By quality: how far from a district's centre its buildings are dressed, and the most triangles it may spend.
 export const REACH = [250, 330, 420, 420], CAP = [20000, 40000, 40000, 40000];
-
-// ------------------------------------------------------------ geometry
-// Flat-shaded quads and triangles with shared corners, in the attributes urbanMaterial reads.
-const c3 = new THREE.Color();
-function batch() {
-  const pos = [], nor = [], col = [], sur = [], idx = [];
-  return {
-    tris: () => idx.length / 3,
-    // corners in order round the face, seen from outside
-    face(pts, hex, surf, k = 1) {
-      const [a, b] = pts, c = pts[2], n = pos.length / 3;
-      const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-      let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; const l = Math.hypot(x, y, z); if (l < 1e-7) return;
-      x /= l; y /= l; z /= l; c3.set(hex);
-      for (const p of pts) { pos.push(p[0], p[1], p[2]); nor.push(x, y, z); col.push(c3.r * k, c3.g * k, c3.b * k); sur.push(surf); }
-      for (let i = 1; i < pts.length - 1; i++) idx.push(n, n + i, n + i + 1);
-    },
-    packed: () => ({ position: Float32Array.from(pos), normal: Int8Array.from(nor, v => Math.round(v * 127)), color: Uint16Array.from(col, v => Math.round(Math.min(1, v) * 65535)), surf: Uint8Array.from(sur), index: idx }),
-  };
-}
-
-// Finished buildings of one district, kept packed and joined once at the end.
-function pile() {
-  const parts = []; let verts = 0, corners = 0;
-  return {
-    tris: () => corners / 3,
-    add(b) { const p = b.packed(); if (!p.index.length) return; p.at = verts; verts += p.surf.length; corners += p.index.length; parts.push(p); },
-    geometry() {
-      if (!corners) return null;
-      const g = new THREE.BufferGeometry(), put = (name, size, Type, norm) => { const a = new Type(verts * size); for (const p of parts) a.set(p[name], p.at * size); g.setAttribute(name, new THREE.BufferAttribute(a, size, norm)); };
-      put('position', 3, Float32Array, false); put('normal', 3, Int8Array, true); put('color', 3, Uint16Array, true); put('surf', 1, Uint8Array, false);
-      const index = verts > 65535 ? new Uint32Array(corners) : new Uint16Array(corners); let k = 0; for (const p of parts) for (const i of p.index) index[k++] = i + p.at;
-      g.setIndex(new THREE.BufferAttribute(index, 1)); g.computeBoundingSphere(); return g;
-    },
-  };
-}
-
-// One wall seen from the street: u runs along it, y up, o out of it. `half` is the distance from the building's centre.
-function wallOf(lit, glow, m, f, half) {
-  const yaw = m.yaw + f * H, c = Math.round(Math.cos(yaw)), s = Math.round(Math.sin(yaw));
-  const at = (u, y, o) => { const z = half + o; return [m.x + u * c + z * s, y, m.z - u * s + z * c]; };
-  const W = {
-    at,
-    // box standing on the wall, without the face that touches it. parts: f front, s sides, t top, b underside
-    box(u, w, o0, o1, y0, y1, col, surf = 1, parts = 'fstb') {
-      const a = u - w / 2, b = u + w / 2;
-      if (parts.includes('f')) lit.face([at(a, y0, o1), at(b, y0, o1), at(b, y1, o1), at(a, y1, o1)], col, surf);
-      if (parts.includes('s')) { lit.face([at(b, y0, o1), at(b, y0, o0), at(b, y1, o0), at(b, y1, o1)], col, surf); lit.face([at(a, y0, o0), at(a, y0, o1), at(a, y1, o1), at(a, y1, o0)], col, surf); }
-      if (parts.includes('t')) lit.face([at(a, y1, o1), at(b, y1, o1), at(b, y1, o0), at(a, y1, o0)], col, surf);
-      if (parts.includes('b')) lit.face([at(a, y0, o0), at(b, y0, o0), at(b, y0, o1), at(a, y0, o1)], col, surf);
-    },
-    // outline [out, y] from bottom to top, drawn along the wall. mitre: runs on round the corner to meet the next wall's (-1 or 1: at that end only)
-    run(u, w, line, col, surf = 1, { mitre = false, ends = !mitre } = {}) {
-      for (let i = 0; i < line.length - 1; i++) {
-        const [o, y] = line[i], [q, z] = line[i + 1], a = mitre === true || mitre === -1 ? 1 : 0, b = mitre === true || mitre === 1 ? 1 : 0;
-        lit.face([at(u - w / 2 - o * a, y, o), at(u + w / 2 + o * b, y, o), at(u + w / 2 + q * b, z, q), at(u - w / 2 - q * a, z, q)], col, surf);
-      }
-      if (ends && line.length > 2) for (const s of [-1, 1]) { const p = line.map(([o, y]) => at(u + s * w / 2, y, o)); lit.face(s > 0 ? p : p.reverse(), col, surf); }
-    },
-    // plan [along, out] from left to right, standing from y0 to y1
-    post(u, plan, y0, y1, col, surf = 1, { top = false, under = false, list = lit, k = 1, taper = 1 } = {}) {
-      for (let i = 0; i < plan.length - 1; i++) { const [a, o] = plan[i], [b, q] = plan[i + 1]; list.face([at(u + a, y0, o), at(u + b, y0, q), at(u + b * taper, y1, q * taper), at(u + a * taper, y1, o * taper)], col, surf, k); }
-      if (top) list.face(plan.map(([a, o]) => at(u + a * taper, y1, o * taper)), col, surf, k);
-      if (under) list.face([...plan].reverse().map(([a, o]) => at(u + a, y0, o)), col, surf, k);
-    },
-    // arch of n stones over an opening of width w whose curve springs at y; rise 1 is round, more is pointed
-    arch(u, w, y, t, o0, o1, col, surf = 1, n = 6, rise = 1, back = false) {
-      const r = w / 2, p = (k, R) => { const a = PI - PI * k / n, x = Math.cos(a), q = Math.sin(a); return [u + x * R, y + (rise > 1 ? (1 - Math.abs(x) ** 1.35) * R * rise : q * R)]; };
-      for (let i = 0; i < n; i++) {
-        const a = p(i, r), b = p(i + 1, r), c = p(i, r + t), d = p(i + 1, r + t);
-        lit.face([at(a[0], a[1], o1), at(b[0], b[1], o1), at(d[0], d[1], o1), at(c[0], c[1], o1)], col, surf);
-        lit.face([at(a[0], a[1], o0), at(b[0], b[1], o0), at(b[0], b[1], o1), at(a[0], a[1], o1)], col, surf);
-        if (back) lit.face([at(c[0], c[1], o1), at(d[0], d[1], o1), at(d[0], d[1], o0), at(c[0], c[1], o0)], col, surf);
-      }
-    },
-    pane(u, w, o, y0, y1, col, k = 1) { glow.face([at(u - w / 2, y0, o), at(u + w / 2, y0, o), at(u + w / 2, y1, o), at(u - w / 2, y1, o)], col, 0, k); },
-    lamp(u, w, o0, o1, y0, y1, col, k = 1.2) {
-      const a = u - w / 2, b = u + w / 2, q = (...p) => glow.face(p, col, 0, k);
-      q(at(a, y0, o1), at(b, y0, o1), at(b, y1, o1), at(a, y1, o1)); q(at(b, y0, o1), at(b, y0, o0), at(b, y1, o0), at(b, y1, o1)); q(at(a, y0, o0), at(a, y0, o1), at(a, y1, o1), at(a, y1, o0));
-    },
-  };
-  return W;
-}
-
-const shade = (hex, k) => [16, 8, 0].reduce((a, b) => a | Math.min(255, Math.round(((hex >> b) & 255) * k)) << b, 0);
-const half = (r, n, k = 1) => Array.from({ length: n + 1 }, (_, i) => { const a = PI - PI * i / n; return [Math.cos(a) * r, Math.sin(a) * r * k]; }); // half a round column
 
 // ------------------------------------------------------------ the building's own numbers
 // The window grid is the one districts.js draws: bays of about 3.6 m, storeys of 3.8 or 4.4 m, sills 0.25 or 0.1 m above the floor line.
@@ -257,26 +173,29 @@ const STYLES = {
 
 // Halls (the walk-in places): each style's cornice and corner piers, at a height nobody can walk into.
 function hall(id, m, lit, glow, look, R, fine) {
-  const col = { glass: 0x8fd8d4, court: 0x4a4954, canopy: 0xf6efdc, sump: 0x8a4a28, collegium: 0xe6d6b0 }[id], surf = id === 'sump' ? ME : id === 'glass' ? PA : MA, top = m.h + .6;
+  const col = { glass: 0x8fd8d4, court: 0x4a4954, canopy: 0xf6efdc, sump: 0x8a4a28, collegium: 0xe6d6b0, ward: 0x55536a }[id], surf = id === 'sump' ? ME : id === 'glass' ? PA : MA, top = m.h + .6;
   for (let f = 0; f < 4; f++) {
     const w = f & 1 ? m.d : m.w, g = wallOf(lit, glow, m, f, (f & 1 ? m.w : m.d) / 2);
-    const line = { glass: [[.1, 6], [.3, 6.2], [1, top], [1, top + .5], [.4, top + .6]], court: [[.2, 5.9], [.8, 6.4], [.8, top + .3], [.2, top + 1.2]], canopy: [[1.3, top - .5], [1.3, top - .3], [-.3, top + 1]], sump: [[0, 6.3], [.5, 6.5], [.5, top + .4], [.1, top + .4]], collegium: [[.2, 6], [.35, 6.2], [.35, 6.6], [1, 6.9], [1, top + .2], [.2, top + .5]] }[id];
+    const line = { glass: [[.1, 6], [.3, 6.2], [1, top], [1, top + .5], [.4, top + .6]], court: [[.2, 5.9], [.8, 6.4], [.8, top + .3], [.2, top + 1.2]], canopy: [[1.3, top - .5], [1.3, top - .3], [-.3, top + 1]], sump: [[0, 6.3], [.5, 6.5], [.5, top + .4], [.1, top + .4]], collegium: [[.2, 6], [.35, 6.2], [.35, 6.6], [1, 6.9], [1, top + .2], [.2, top + .5]], ward: [[.1, 5.6], [.9, 6.4], [.9, top + .2], [.3, top + 1.4], [-.4, top + 1.4]] }[id];
     const c = id === 'canopy' ? 0x3f8f78 : col, sf = id === 'canopy' ? PA : surf;
     if (f) g.run(0, w, line, c, sf, { mitre: true }); else for (const e of [-1, 1]) g.run(e * (w / 4 + 2.8), w / 2 - 5.6, line, c, sf, { mitre: e, ends: true }); // the name board hangs in the middle
     for (const e of [-1, 1]) g.box(e * (w / 2 - .4), 1.1, 0, .28, 0, 6.2, col, surf, 'fs');
-    if (f && fine > 0) for (const e of f & 1 ? [-1, 0, 1] : [-1, 1]) { const u = e * 8, y = 3.75; if (id === 'canopy') g.arch(u, 3.2, y - .1, .3, 0, .28, col, surf, 6); else if (id === 'court') g.arch(u, 3.2, y - .1, .3, 0, .4, col, surf, 6, 1.3); else for (const s of [-1, 1]) g.box(u + s * 1.75, .3, 0, .26, 1.4, 4, col, surf, 'fs'); }
+    if (f && fine > 0) for (const e of f & 1 ? [-1, 0, 1] : [-1, 1]) { const u = e * 8, y = 3.75; if (id === 'canopy') g.arch(u, 3.2, y - .1, .3, 0, .28, col, surf, 6); else if (id === 'court' || id === 'ward') g.arch(u, 3.2, y - .1, .3, 0, .4, col, surf, 6, 1.3); else for (const s of [-1, 1]) g.box(u + s * 1.75, .3, 0, .26, 1.4, 4, col, surf, 'fs'); }
   }
 }
 
 // ------------------------------------------------------------ one district's worth, a wall at a time
-export const hasFacades = id => !!STYLES[id];
+export const hasFacades = id => !!(STYLES[id] || WORKS[id]);
 export function* buildFacades(id, masses, quality) {
   const look = LOOKS[id], lit = pile(), glow = pile(), limit = CAP[quality], fine = quality > 0 ? 1 : 0; let left = 0;
   for (const [i, m] of masses.entries()) {
     // a building that would pass the limit is left plain, so the total can be trusted
     const L = batch(), E = batch(), R = rng(look.seed * 31 + i * 977);
     if (m.kind === 'hall') { if (!m.open) hall(id, m, L, E, look, R, fine); }
-    else for (const face of faces(id, m, L, E).map(g => Object.assign(g, { lit: L, glow: E, out: (g.f & 1 ? g.upper ? m.w2 : m.w : g.upper ? m.d2 : m.d) / 2 }))) { STYLES[id](m, [face], R, look, fine); yield; }
+    else if (WORKS[id]?.[m.kind]) {
+      const wall = f => ({ ...wallOf(L, E, m, f, (f & 1 ? m.w : m.d) / 2), w: f & 1 ? m.d : m.w });
+      yield* WORKS[id][m.kind](m, { ...shapes(L, E, m), wall, lit: L, glow: E, R, fine, look });
+    } else if (m.kind === 'tower' && STYLES[id]) for (const face of faces(id, m, L, E).map(g => Object.assign(g, { lit: L, glow: E, out: (g.f & 1 ? g.upper ? m.w2 : m.w : g.upper ? m.d2 : m.d) / 2 }))) { STYLES[id](m, [face], R, look, fine); yield; }
     if (lit.tris() + glow.tris() + L.tris() + E.tris() > limit) left++; else { lit.add(L); glow.add(E); }
     yield;
   }
@@ -291,7 +210,7 @@ export function releaseFacades() { for (const id of [...live.keys()]) drop(id); 
 export function updateFacades(eye, now = false) {
   const q = Math.min(3, G.quality), reach = REACH[q];
   for (const pl of G.places) {
-    if (pl.zone !== 'city' || !pl.masses?.length || !STYLES[pl.id]) continue;
+    if (pl.zone !== 'city' || !pl.masses?.length || !hasFacades(pl.id)) continue;
     const d = Math.hypot(pl.x - eye.x, (pl.y - eye.y) * 1.4, pl.z - eye.z), e = live.get(pl.id);
     if (e && (d > reach + 50 || e.quality !== q)) { drop(pl.id); continue; }
     if (!e && d < reach) live.set(pl.id, { quality: q, job: buildFacades(pl.id, pl.masses, q), pl });

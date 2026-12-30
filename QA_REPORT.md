@@ -1,4 +1,31 @@
 
+## Near facades in the other five districts — 2026-12-30
+
+Software Chromium in a 4-core container. No physical device or graphics card, so nothing here is a speed result. "Before" is the game without any near facades.
+
+| Street view, desktop | Draws before | Draws after | Thousand triangles before | After | Triangles built, High / Low |
+|---|---|---|---|---|---|
+| The Quiet Ward | 85 | 89 | 845 | 888 | 6,518 / 5,846 |
+| The Anchorage | 188 | 191 | 1,343 | 1,344 | 4,322 / 2,746 |
+| Ember Foundry | 104 | 107 | 851 | 871 | 3,156 / 2,988 |
+| Keelside | 107 | 110 | 952 | 958 | 11,642 / 9,134 |
+| Lantern Pier | 186 | 196 | 1,122 | 1,136 | 1,589 / 1,397 |
+
+The first two pairs include shadow passes and the moving crowd, so they differ a little between any two runs.
+
+| Check | Result |
+|---|---|
+| `budget.cjs desktop` and `phone`, each alone | 84 of 84 rows each |
+| Browserless jobs, `suite.cjs --tier=1 node-` | 159 of 159 |
+| Browser jobs in and between the districts | 13 of 14 first time. `metro` was **flaky**: failed once, passed on retry |
+| [Before and after](docs/asset-fidelity/buildings/district-works.jpg), High by day, same camera | Looked at; also Low by day and High at night |
+
+**The `metro` failure.** Run alone, it failed 1 of 6 times on this branch, then 0 of 12 with extra logging, against 0 of 12 on main. In both failures every key after the claim prompt did nothing. Making the browser drop the mouse capture at that point on plain main gives the same three failed checks, because the game then opens the pause sheet. That is the likely cause, but the drop was not seen in a failing run. The test is unchanged.
+
+`node-district-facades` now covers ten districts. It measures the 0.3 m rule building by building, and from the deck for shanties that stand on the wreck.
+
+Zenith: no exhibit. This is scenery tied to its own districts, with no feature to try.
+
 ## Near facades in five Veyra districts — 2026-12-30
 
 Software Chromium in a 4-core container. No physical device or graphics card, so nothing here is a speed result.

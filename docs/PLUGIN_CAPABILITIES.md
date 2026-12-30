@@ -75,8 +75,8 @@ with `--check`. No plugin generator or paid service was used.
 ### Veyra district facades — 2026-12-30
 
 The registry's six street-front bays are Halden's own style and a fixed size, so
-they do not fit these towers' window grids. The architecture is code in `js/district-facades.js`, because it must follow each
-tower's size and share the district's one material. fal and Magnific: no tools
+they do not fit these towers' window grids. The architecture is code in `js/district-facades.js` and `js/district-works.js`, because it must follow each
+building's size and share the district's one material. fal and Magnific: no tools
 exposed to this session; not used. No paid service was called.
 
 ## Historical audit — 2026-12-27
