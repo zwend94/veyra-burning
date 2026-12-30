@@ -6,6 +6,10 @@
 ## Unreleased: craft for the Kharuun districts
 - An ore lighter and assay bench at Irongrave, a skimmer on the Glass Expanse, a wash station at Redscar, a survey crawler and tent at the Forgotten Reach, a civic skiff at Highwater Court and a seed library at Aureate Terrace. All are solid scenery.
 
+## Unreleased: Odessa and the Halden street move with more life
+- Odessa now rests her weight, puts a hand on her hip, checks her work, greets you and gestures while talking.
+- People near you in Halden look about, work, wave and talk with their hands.
+- Controls, combat, saves and collision are unchanged.
 ## Unreleased: craft, buildings and fittings on Elyndra, Chandra and Habes
 - Each world gains a ship, a vehicle, a building and a fitting of its own: a tide skiff, survey cart, laboratory and specimen bench at Crownwater; a courier, pod runner, reading kiosk and archive desk at the Votive Forum; a court barge, carriage, tea pavilion and petition table around Glassmere.
 - All are solid. The reading kiosk and tea pavilion are open and can be walked into.
@@ -122,7 +126,6 @@
 - #126 (`e2c1df7`): compact mobile notification/feed, credits and objective/telemetry separation.
 - Actual scoped checks passed. Vercel quota still blocks production; see [current QA](QA_REPORT.md).
 
-
 ## 2026-12-27: later integrated release-stamp and fixture corrections
 
 - #110 exact Sentry release/environment config and #117 activation evidence documentation; production activation staged, not verified deployed. #113 Marsh opening-choice fixture/canonical display name is latest observed main `586a4cf`. Verified READY production remains `57ea0f4`; do not conflate merges and deployment.
@@ -142,7 +145,6 @@
 - #94 `947326d`: Chandra civic reconstruction, academy, campaign choices and Commonwater/Parallax orbit. #91 `8fb89f6`: twelve-cycle immersive narrative, optional decisions, flight navigation, relationship roster and commerce improvements.
 - #78 `8529389`: four contiguous Dominion Quarter districts, Concord Road to Halden, lifts, tram and landmark visual placements. Three safe procedural visual fallbacks retained; unapproved Tacet history remains outside canon.
 - See [QA_REPORT.md](QA_REPORT.md) for exact integrated test evidence; rendered/device checks remain explicitly outstanding. Production and rollback evidence: [release checkpoints](docs/RELEASE_CHECKPOINTS.md).
-
 
 ## 2026-12-27: taller flight Speed slider, Roll and Flip on the right (#93)
 
