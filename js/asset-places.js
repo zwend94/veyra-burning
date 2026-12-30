@@ -23,6 +23,8 @@ export function restHeight(ground, x, z, box) {
 export const footprint = entry => [[...entry.boundsM[0], ...entry.boundsM[1]]];
 export const collisionOf = entry => entry.collision?.type === 'box' ? [[...entry.collision.min, ...entry.collision.max]] : [];
 
+// Rows may also carry scale, onMount(scene,row) and onRelease(row); onRelease
+// runs when the row holds no model again, not on a quality swap.
 export function placeAssets({ parent, zone, rows, ground = () => 0, range = 240, acquire = acquireAsset, manifest = assetManifest, provide = addProvider, quality = () => G.quality }) {
   const group = new THREE.Group(); group.name = 'placed models'; parent.add(group);
   const slots = rows.map(row => ({row, range:row.range||range, load:null, cancel:null, target:null, item:null,
@@ -42,7 +44,9 @@ export function placeAssets({ parent, zone, rows, ground = () => 0, range = 240,
   }
   async function mount(slot, request, wanted, signal) {
     if (slot.load !== request) return false;
-    const { row } = slot, entries=await manifest();
+    const { row } = slot;
+    let entries=manifest();
+    if(entries?.then)entries=await entries; // a local table needs no extra turn
     const entry = entries.find(a => a.id === row.id);
     if (!entry || slot.load !== request) return false;
     const [x, z] = row.at;
@@ -64,6 +68,7 @@ export function placeAssets({ parent, zone, rows, ground = () => 0, range = 240,
     lease.scene.userData.placementId=row.id;
     lease.scene.userData.assetVariantId=selected;
     lease.scene.position.set(x, y, z); lease.scene.rotation.y = (row.turn || 0) * QUARTER;
+    if(row.scale)lease.scene.scale.setScalar(row.scale);
     if(row.displaySize){const span=Math.max(...entry.dimensionsM);if(span>0)lease.scene.scale.setScalar(row.displaySize/span);}
     lease.scene.visible = slot.near;
     let mixer = null, action=null;
@@ -78,11 +83,14 @@ export function placeAssets({ parent, zone, rows, ground = () => 0, range = 240,
     group.add(lease.scene);
     slot.item={id:selected,lease,mixer,action,boxes};
     releaseItem(old);
+    row.onMount?.(lease.scene,row);
     return true;
   }
   function release(slot) {
     slot.cancel?.abort();slot.cancel=null;slot.load=null;slot.target=null;
-    releaseItem(slot.item);slot.item=null;
+    const held=slot.item;slot.item=null;
+    releaseItem(held);
+    if(held)slot.row.onRelease?.(slot.row);
   }
   return {
     group,

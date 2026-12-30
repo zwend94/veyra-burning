@@ -72,6 +72,7 @@ LIST.push(['node-equipment-appearance','equipment-appearance.mjs'],['node-rpg-sy
 LIST.push(['node-native-orbital-art','native-orbital-art.mjs'],['native-orbital-flight-desktop','native-orbital-flight.cjs','desktop'],['native-orbital-flight-phone','native-orbital-flight.cjs','phone']);
 LIST.push(['node-mini-golf','mini-golf.mjs'],['mini-golf-desktop','mini-golf-browser.cjs','desktop'],['mini-golf-phone','mini-golf-browser.cjs','phone'],['mini-golf-round-desktop','mini-golf-round-browser.cjs','desktop','300'],['mini-golf-round-phone','mini-golf-round-browser.cjs','phone','300']);
 const env = { ...process.env, NODE_PATH: [path.join(ROOT, 'node_modules'), process.env.NODE_PATH].filter(Boolean).join(path.delimiter) };
+LIST.push(['node-world-lifecycle','world-lifecycle.mjs'],['node-zone-session','zone-session.mjs'],['node-render-service','render-service.mjs'],['node-orbit-stream','orbit-stream.mjs'],['node-asset-catalog','asset-catalog.mjs'],['node-building','building.mjs'],['zone-recovery','zone-recovery.cjs'],['node-habes-collision','habes-collision.mjs'],['node-world-packages-50','world-packages-50.mjs']);
 LIST.push(['node-galactic-world-packages','galactic-world-packages.mjs'], ...['desktop','phone'].map(profile =>
   ['asset-production-visual-'+profile,'asset-production-visual.cjs',profile,'300']));
 LIST.push(['node-galactic-expansions','galactic-expansions.mjs'],['node-galactic-resources','galactic-resources.mjs'],['node-galactic-preservation','galactic-preservation.mjs'],['node-galactic-campaign-catalogue','galactic-campaign-catalogue.mjs']);
@@ -141,6 +142,9 @@ const jobs = selected.map(([name, file, ...a]) => {
     const files = needsBrowser ? ['index.html', 'telemetry-config.json', 'asset-showroom.html', 'css', 'js', 'assets', 'tests'] : needsAssets ? ['js', 'assets', 'tests'] : ['js', 'tests'];
     if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');
     if (selected.some(([name]) => name.startsWith('node-galactic-'))) for (const d of ['docs/data', 'tools/galactic-resource-check.mjs', 'assets']) if (!files.includes(d)) files.push(d);
+    if (selected.some(([name]) => name === 'node-flight-hud') && !files.includes('css')) files.push('css');
+    if (selected.some(([name]) => name === 'node-orbit-stream')) files.push('tools/build-hull-plans.mjs');
+    if (selected.some(([name]) => ['node-asset-catalog', 'node-building'].includes(name)) && !files.includes('assets')) files.push('assets');
     if (selected.some(([name]) => name === 'node-asset-cache' || name.startsWith('asset-cache-'))) files.push('sw.js');
     if (selected.some(([name]) => name === 'node-galactic-noir')) for (const f of ['index.html','css','manifest.webmanifest','icon.svg']) if (!files.includes(f)) files.push(f);
     for (const d of files) fs.cpSync(path.join(ROOT, d), path.join(SNAP, d), { recursive: true, filter: f => !f.endsWith('shots') });

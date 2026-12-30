@@ -35,10 +35,13 @@ for(const p of places){
   for(const q of [[0,48],[0,5],[0,-5],[0,-43],[0,-60],[0,-76]])walk(...q);
   assert.equal(groundAt(body.p.x,body.p.y+1,body.p.z),p.y);
   assert.equal(solid(body.p.x,body.p.y+1,body.p.z,.35,.7).length,0);
-  let triangles=0,draws=0;p.cap.group.traverse(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;}});
-  assert.ok(triangles<120000&&draws<25); // existing dock acceptance, unchanged
 }
 orbit.load();
+for(const p of places){
+  let triangles=0,draws=0;p.cap.group.traverse(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;}});
+  assert.ok(draws>0,'the hull streams in with its orbit');
+  assert.ok(triangles<120000&&draws<25); // existing dock acceptance, unchanged
+}
 const marker=(label)=>[...handles].find(h=>h.label===label);
 const desk=marker('Compare Commonwater orbital survey');assert.ok(desk);
 player=desk.pos.clone();docked=STATION;desk.f();assert.equal(G.credits,0);

@@ -19,6 +19,8 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await p.waitForFunction(() => window.B?.inp, null, { polling: 50 });
     if (touch) await p.addScriptTag({ path: path.join(__dirname, 'touchbot.js') });
   };
+  // Kharuun's scene is fetched on arrival.
+  const onKharuun = () => p.waitForFunction(() => VB.G.zone === 'kharuun' && VB.G.mode === 'foot', null, { polling: 50, timeout: 15000 });
   const click = loc => touch ? loc.tap() : loc.click();
   const btn = name => p.getByRole('button', { name, exact: true });
   const local = (n = 1) => p.evaluate(i => JSON.parse(localStorage.getItem('veyra-burning-2-slot' + i)), n);
@@ -240,6 +242,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
 
     await reload(); await click(btn('Continue'));
     await bot();
+    await onKharuun();
     assert.equal(await stage(), 'walk');
     assert.equal(await p.evaluate(() => VB.G.zone), 'kharuun');
     assert.equal(await p.evaluate(async()=>{const {memoryKit}=await import('/js/prologue-state.js');return memoryKit(VB.G)&&VB.P.focus===VB.P.focusMax&&VB.P.weapon===3;}),true,'Continue restores the borrowed kit with the stillblade drawn');
@@ -277,7 +280,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await pressAction('push', 'KeyF'); await p.sim(.3);
     const pushed = await raider();
     assert.ok(pushed.hull < beforePush.hull, 'Push hurts and throws the raider: ' + JSON.stringify([beforePush, pushed]));
-    await reload(); await click(btn('Continue')); await bot(); await p.sim(.12);
+    await reload(); await click(btn('Continue')); await bot(); await onKharuun(); await p.sim(.12);
     assert.equal(await stage(), 'defend');
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.mk.k-enemy')].filter(e=>!e.hidden).length),2,'save/reload recreates exactly two indicators');
     await pressAction('missile', 'KeyQ');

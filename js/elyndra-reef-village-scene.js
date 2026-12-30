@@ -2,15 +2,9 @@
 // roofs, sheltered public rooms and native durable surveyed collision.
 import {THREE,Kit} from './core.js';
 import {REEF_VILLAGE,VILLAGE_SPOTS} from './elyndra-reef-village-data.js';
+export {VILLAGE_PROPS} from './elyndra-scene-data.js';
 const C={stone:0xe1d8b8,porcelain:0xe9e1c7,deep:0x29475a,blue:0x456f81,green:0x5faaa4,glass:0x8fc4bf,wood:0x95714d,bronze:0xc6a06b,plant:0x688e64};
 const O={flat:true};
-export const VILLAGE_PROPS=Object.freeze([
- {id:'holo-table',at:[341.5,226],y:21,solid:false,range:42},
- {id:'zenith-hub-observatory-console',at:[383,215.5],y:21,solid:false,range:38},
- {id:'table-set',at:[375.5,242.5],y:21,solid:false,range:38},
- {id:'table-set',at:[368.5,243],y:21,solid:false,range:38},
- {id:'cargo-crate',at:[384,244],y:21,solid:false,range:33}
-]);
 export function buildReefVillage(mineral,boxes){
  const k=new Kit(),Y=REEF_VILLAGE.y,outer=new Kit();
  const box=(x,y,z,w,h,d,c,solid=true)=>{k.box(x,y,z,w,h,d,c,O);if(solid)boxes.push({x0:x-w/2,x1:x+w/2,y0:y-h/2,y1:y+h/2,z0:z-d/2,z1:z+d/2});};

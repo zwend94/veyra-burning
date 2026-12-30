@@ -107,7 +107,7 @@ fresh(); for (let d = D; d < D + 9; d++) for (const i in W.BEDS) W.tend(+i, W.re
 {
   fresh();
   const {P,interaction}=await imp('player.js'), {ui}=await imp('ui.js'),
-    {surfaceFor,orbitFor,registerOrbit}=await imp('universe.js'),Board=await imp('work-boards.js'),
+    {surfaceFor,orbitFor,registerOrbit,prepareZone}=await imp('universe.js'),Board=await imp('work-boards.js'),
     J=await imp('journal.js'),{createSaves,stow,unstow}=await imp('saves.js');
   J.journalLoad();if(!orbitFor('space'))registerOrbit({zone:'space'});
   const p=surfaceFor('elyndra'),oldApi=G.api,oldPlayer=G.player,oldToast=ui.toast,oldBanner=ui.banner,now=Date.now;
@@ -122,7 +122,7 @@ fresh(); for (let d = D; d < D + 9; d++) for (const i in W.BEDS) W.tend(+i, W.re
   let day=D;while(W.reading(0,day)[1]===W.reading(0,day+1)[1])day++;
   const find=k=>doc.uiRoot.all().find(q=>q.dataset.k===k),action=d=>find('act-'+W.reading(0,d)[1]);
   try{
-    p.load();Board.updateWork(.5,P.pos);const site=Board.sites.find(q=>q.kind==='bed'&&q.id===0);assert.ok(site,'native North bed');
+    await prepareZone('elyndra');p.load();Board.updateWork(.5,P.pos);const site=Board.sites.find(q=>q.kind==='bed'&&q.id===0);assert.ok(site,'native North bed');
     P.pos.copy(site.handle.pos);P.body.p.copy(site.pos);Date.now=()=>day*864e5+86399900;
     const it=interaction();assert.match(it?.t,/North bed/i);it.f();
     const old=action(day);assert.ok(old);assert.ok(doc.uiRoot.textContent.includes(W.reading(0,day)[0]));

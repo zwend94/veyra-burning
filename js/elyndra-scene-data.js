@@ -1,0 +1,18 @@
+// Scene rows the eager Elyndra module needs before its scene code is prepared.
+import {GEOGRAPHIC_SITES} from './elyndra-archipelago.js';
+
+export const VILLAGE_PROPS=Object.freeze([
+ {id:'holo-table',at:[341.5,226],y:21,solid:false,range:42},
+ {id:'zenith-hub-observatory-console',at:[383,215.5],y:21,solid:false,range:38},
+ {id:'table-set',at:[375.5,242.5],y:21,solid:false,range:38},
+ {id:'table-set',at:[368.5,243],y:21,solid:false,range:38},
+ {id:'cargo-crate',at:[384,244],y:21,solid:false,range:33}
+]);
+
+const roofPos=q=>[q.x+5,q.z+4];
+export const ARCHIPELAGO_PROPS=Object.freeze(GEOGRAPHIC_SITES.flatMap(q=>{
+ const [x,z]=roofPos(q),sy=q.y;
+ const terminal=q.kind==='reef'?'zenith-hub-observatory-console':q.kind==='forest'?'witness-terminal':q.kind==='salvage'?'glass-expanse-salvage':'pump-skid';
+ return [{id:'elyndra-field-canopy',at:[x,z],y:sy,solid:false,range:42},
+ {id:terminal,at:[x,z-.6],y:sy+(q.kind==='forest'?1.02:0),solid:false,range:32}];
+}).concat([{id:'elyndra-monitoring-skiff',at:[338,116],y:.44,solid:false,range:115}],VILLAGE_PROPS));

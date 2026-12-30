@@ -21,18 +21,22 @@ export function indexStaticBatch(geometry) {
   let count = 0;
   function hash(i) {
     let h = 2166136261;
-    for (const { words, size } of attrs)
+    for (let q = 0; q < attrs.length; q++) {
+      const words = attrs[q].words, size = attrs[q].size;
       for (let j = 0; j < size; j++) h = Math.imul(h ^ words[i * size + j], 16777619);
-    return h >>> 0;
+    }
+    return h & (cap - 1); // the slot, a small integer: the whole hash would be boxed per vertex
   }
   function equal(i, k) {
-    for (const { words, size } of attrs)
+    for (let q = 0; q < attrs.length; q++) {
+      const words = attrs[q].words, size = attrs[q].size;
       for (let j = 0; j < size; j++)
         if (words[i * size + j] !== words[k * size + j]) return false;
+    }
     return true;
   }
   for (let i = 0; i < n; i++) {
-    let s = hash(i) & (cap - 1);
+    let s = hash(i);
     while (slots[s] && !equal(i, rows[slots[s] - 1])) s = (s + 1) & (cap - 1);
     if (!slots[s]) { rows[count] = i; slots[s] = ++count; }
     index[i] = slots[s] - 1;

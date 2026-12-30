@@ -96,10 +96,13 @@ class Ship {
   out(length, dock = null) {
     let R = 0;
     const groups = [this.F, this.A].map(k => this.group(k));
-    for (const g of groups) for (const m of g.children) { const a = m.geometry.attributes.position.array; for (let i = 0; i < a.length; i += 3) R = Math.max(R, a[i] * a[i] + a[i + 1] * a[i + 1] + a[i + 2] * a[i + 2]); }
+    for (const g of groups) for (const m of g.children) R = Math.max(R, reach2(m.geometry.attributes.position.array));
     return { fore: groups[0], aft: groups[1], boxes: this.boxes, subs: this.subs, dock, length, r: Math.sqrt(R) };
   }
 }
+
+// Largest squared distance from the origin, without boxing a number per vertex.
+function reach2(a) { let r = 0; for (let i = 0; i < a.length; i += 3) { const d = a[i] * a[i] + a[i + 1] * a[i + 1] + a[i + 2] * a[i + 2]; if (d > r) r = d; } return r; }
 
 function lathe(pts, seg) { return new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg); }
 

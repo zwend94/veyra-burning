@@ -22,7 +22,7 @@ require('./lib.cjs').run(async p=>{
   const lim=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMB:260}:{draws:225,ktris:1460,geometries:540,textures:100,heapMB:245};
   p.ok(Object.keys(lim).every(k=>s[k]!=null&&s[k]<=lim[k]),'unchanged strict '+n+' '+JSON.stringify(s));
  };
- await p.evaluate(()=>{VB.G.flags.elyndra={step:7,choice:'sealed',surveys:63,service:6};VB.G.credits=5000;VB.spawnAt('crownwater','elyndra');});await p.settleScene();
+ await p.evaluate(async()=>{VB.G.flags.elyndra={step:7,choice:'sealed',surveys:63,service:6};VB.G.credits=5000;await VB.spawnAt('crownwater','elyndra');});await p.settleScene();
  const S=await p.evaluate(()=>import('/js/elyndra-shift.js').then(m=>m.SHIFT_SPOTS));
  if(phone){const b=await p.locator('#tl-stick').boundingBox(),x=b.x+b.width*.5,y=b.y+b.height*.55,cdp=await p.context().newCDPSession(p),old=await p.evaluate(()=>VB.P.pos.toArray());await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-35}]});await run(.45);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();p.ok(await p.evaluate(old=>Math.hypot(VB.P.pos.x-old[0],VB.P.pos.z-old[2])>.2,old),'ordinary visible mobile joystick moves on Crownwater quay');}
  const q=(x,z)=>[x,8,z],origin=[[-29,25],[-8,28],[29,33],[56,38],[86,46],[98,49],[98,44],[117,44],[117,49],[117,69],[117,89],[117,111],[116,115]].map(a=>q(...a));
