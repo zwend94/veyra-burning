@@ -242,7 +242,7 @@ export function buildHabesScene(){
  const gardenClear=(x,z,pad)=>Math.abs(x)>9&&roadDistance(x,z)>9&&!inPool(x,z)&&!boxes.some(b=>x>b.x0-pad&&x<b.x1+pad&&z>b.z0-pad&&z<b.z1+pad)&&!H.nat.trees.some(t=>Math.hypot(t.x-x,t.z-z)<3+pad*.5)&&!H.nat.beds.some(b=>Math.abs(b.x-x)<b.w/2+pad&&Math.abs(b.z-z)<b.d/2+pad);
  fillPatch(nat,{seed:5521,cx:0,cz:60,rx:72,rz:34,ground:height,clear:gardenClear,plan:[
   {family:'cover',names:['lawn','clover'],n:90,s:[.9,1.3],pad:1.4},{family:'shrub',names:['boxwood','flowering'],n:12,s:[.9,1.15],pad:3.4},
-  {family:'plant',names:['lily','irisbed'],n:14,s:[.9,1.2],pad:2.2},{family:'rock',names:['rivered','jadestained'],n:6,s:[.5,.8],pad:3}]});
+  {family:'plant',names:['lily','irisbed'],n:14,s:[.9,1.2],pad:2.2},{family:'rock',names:['rivered','jadestained','stoneScan','mossStones'],n:8,s:[.5,.8],pad:3}]});
  const stone=habesStone(),leaf=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:0});ownedMaterials.push(stone,leaf);
  const roadK=K,seen=new Set();
  for(const line of ROADS)if(!DIRECT_ROADS.includes(line))for(let j=1;j<line.length;j++){

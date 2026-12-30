@@ -20,6 +20,9 @@ export const HABITATS = {
     },
     rock: {
       sandstone: { kind: 'rock', size: [.7, 1.3], squash: .68, rough: .26, strata: 6, cluster: 2, detail: 2, tone: [0x6e3f33, 0xa35a42, 0xc6845c, 0xdca878] },
+      scanRidge: { kind: 'rock', scan: 'rock_07', size: [.9, 1.5], grade: .5, tone: [0x6e3f33, 0xa35a42, 0xc6845c, 0xdca878] },
+      scanTumble: { kind: 'rock', scan: 'rock_09', size: [.8, 1.3], grade: .5, tone: [0x6e3f33, 0xa35a42, 0xc6845c, 0xdca878] },
+      scanBoulders: { kind: 'rock', scan: 'namaqualand_boulders_01', size: [1.2, 2.2], grade: .5, tone: [0x70453a, 0xa65f45, 0xc98a62, 0xdfae80] },
       caprock: { kind: 'rock', size: [.9, 1.4], squash: .85, rough: .22, strata: 5, detail: 2, tone: [0x7a4838, 0xb06a48, 0xd08c62], cap: [0xc9a56a, 0xe6cb94] },
     },
     formation: {
@@ -49,6 +52,9 @@ export const HABITATS = {
     },
     rock: {
       slate: { kind: 'rock', size: [.7, 1.3], squash: .6, rough: .2, strata: 7, cluster: 2, detail: 1, tone: [0x2a2c3a, 0x4a4a60, 0x6e6a84, 0x9a90b0] },
+      moonA: { kind: 'rock', scan: 'moon_rock_01', size: [.8, 1.4], grade: .7, tone: [0x2a2c3a, 0x4a4a60, 0x6e6a84, 0x9a90b0] },
+      moonB: { kind: 'rock', scan: 'moon_rock_03', size: [.8, 1.4], grade: .7, tone: [0x2a2c3a, 0x4a4a60, 0x6e6a84, 0x9a90b0] },
+      moonC: { kind: 'rock', scan: 'moon_rock_05', size: [.8, 1.4], grade: .7, tone: [0x2a2c3a, 0x4a4a60, 0x6e6a84, 0x9a90b0] },
       paleboulder: { kind: 'rock', size: [.8, 1.3], squash: .75, rough: .24, strata: 4, detail: 2, tone: [0x7c7088, 0xa89aaa, 0xd0c0cc] },
     },
     formation: {
@@ -81,6 +87,8 @@ export const HABITATS = {
     },
     rock: {
       rivered: { kind: 'rock', size: [.7, 1.3], squash: .62, rough: .12, strata: 0, cluster: 2, detail: 2, tone: [0x6d6b63, 0x8a8478, 0xa8a294] },
+      stoneScan: { kind: 'rock', scan: 'stone_01', size: [.8, 1.3], grade: .85, tone: [0x5c5a52, 0x8a8478, 0xa8a294] },
+      mossStones: { kind: 'rock', scan: 'rock_moss_set_02', size: [1, 1.7], grade: .25, tone: [0x4e5a54, 0x7a847a, 0xa6b0a0] },
       jadestained: { kind: 'rock', size: [.8, 1.3], squash: .7, rough: .16, strata: 3, detail: 2, tone: [0x4e5a54, 0x7a847a, 0xa6b0a0] },
     },
     formation: {

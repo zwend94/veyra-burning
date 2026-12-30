@@ -3,6 +3,7 @@
 // same flat-shaded, vertex-coloured BufferGeometry every time. No textures, no materials, no game state.
 // Regional looks are recipes in natural-habitats.js; placing and drawing them is natural-scatter.js.
 import { THREE } from './core.js';
+import { SCANS } from './natural-scans.js';
 
 export const FAMILIES = ['tree', 'shrub', 'plant', 'rock', 'formation', 'cover'];
 export const LODS = 4;
@@ -168,7 +169,24 @@ export function plant(c, seed, lod, q) {
   return m.build();
 }
 
+// A rock taken from a CC0 Poly Haven scan (natural-scans.js, made by tools/natural/polyhaven-scans.py): its own shape and
+// baked colour at four LODs, graded toward the habitat's `tone` ramp so each world keeps its palette.
+const b64 = (s, T) => { const b = Uint8Array.from(atob(s), ch => ch.charCodeAt(0)); return new T(b.buffer, 0, b.length / T.BYTES_PER_ELEMENT); };
+const decoded = new Map();
+function scanData(id, lod) {
+  const k = id + ':' + lod; let d = decoded.get(k); if (d) return d;
+  const sc = SCANS[id]; if (!sc) throw new Error('natural scan ' + id); const L = sc.lods[lod];
+  decoded.set(k, d = { P: b64(L.p, Int16Array), C: b64(L.c, Uint8Array), I: b64(L.i, Uint16Array), scale: sc.scale }); return d;
+}
+function scanGeo(c, seed, lod, q) {
+  const r = stream(seed * 29 + 13), m = new Mesh(), size = sizeOf(c.size || [.8, 1.3], r), yaw = r() * 6.2832, d = scanData(c.scan, Math.max(0, Math.min(3, lod + (q < 1 ? 1 : 0)))), k = d.scale / 32767 * size, cy = Math.cos(yaw), sy = Math.sin(yaw), grade = c.grade ?? .55;
+  const v = i => { const x = d.P[i * 3] * k, y = d.P[i * 3 + 1] * k, z = d.P[i * 3 + 2] * k; return [x * cy + z * sy, y - .04 * size, -x * sy + z * cy]; };
+  const colour = i => { const sr = d.C[i * 3] / 255, sg = d.C[i * 3 + 1] / 255, sb = d.C[i * 3 + 2] / 255, lum = .2126 * sr + .7152 * sg + .0722 * sb, own = [sr ** 2.2, sg ** 2.2, sb ** 2.2]; return mix(own, ramp(c.tone, clamp(lum * 1.7)), grade); };
+  for (let t = 0; t < d.I.length; t += 3) { const a = d.I[t], b = d.I[t + 1], e = d.I[t + 2]; m.tri(v(a), v(b), v(e), colour(a), colour(b), colour(e)); }
+  return m.build();
+}
 export function rock(c, seed, lod, q) {
+  if (c.scan) return scanGeo(c, seed, lod, q);
   const r = stream(seed * 17 + 7), m = new Mesh(), size = sizeOf(c.size || [.8, 1.3], r), lo = ramp(c.tone, 0), hi = ramp(c.tone, 1), bandA = ramp(c.tone, .12), bandB = ramp(c.tone, .88), d = detailOf(c.detail ?? 2, lod, q);
   const one = (x, z, rr, s, flat) => blob(m, { x, z, y: rr * .12, rx: rr * (1 + r() * .3), ry: rr * (c.squash ?? .7) * flat, rz: rr * (1 + r() * .3), detail: d, rough: c.rough ?? .28, seed: seed + s, lo, hi, strata: c.strata ? c.strata : 0, bands: c.strata ? c.strata : 0, bandA, bandB, yaw: r() * 6.2832, floor: -.55, freq: c.freq || 1.7 });
   one(0, 0, size, 1, 1);

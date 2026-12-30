@@ -299,7 +299,7 @@ export function buildChandraScene(){
   const orchardClear=(x,z,pad)=>height(x,z)>.8&&roadDist(x,z)>13&&!CIVIC_ASSETS.some(a=>Math.hypot(a.x-x,a.z-z)<12+pad)&&!Object.values(WILD_SITES).some(([a,b])=>Math.hypot(a-x,b-z)<18)&&!boxes.some(b=>x>b.x0-pad&&x<b.x1+pad&&z>b.z0-pad&&z<b.z1+pad);
   const understory=fillPatch(nat,{seed:7741,cx:-280,cz:-5,rx:85,rz:125,ground:height,clear:orchardClear,plan:[
     {family:'formation',names:['shadowspire','basaltcolumns'],n:3,s:[.8,1.2],pad:16},{family:'tree',names:['shadecrown','inkspire'],n:12,s:[.85,1.15],pad:9},
-    {family:'shrub',names:['ashfern','lanternberry'],n:26,s:[.8,1.2],pad:3.4},{family:'rock',names:['slate','paleboulder'],n:14,s:[.6,1],pad:3},
+    {family:'shrub',names:['ashfern','lanternberry'],n:26,s:[.8,1.2],pad:3.4},{family:'rock',names:['slate','paleboulder','moonA','moonB','moonC'],n:16,s:[.6,1],pad:3},
     {family:'plant',names:['ribbonreed','slatefrond'],n:44,s:[.8,1.2],pad:2.2},{family:'cover',names:['moss','violetgrass'],n:80,s:[.9,1.3],pad:1.4}]});
   // formations are big enough to bump into: one box inside each foot, as the wild architecture gives its slabs
   for(const f of understory)if(f.family==='formation'){const w=(f.name==='shadowspire'?1.5:2.1)*f.s;boxes.push({x0:f.x-w,x1:f.x+w,y0:f.y-1,y1:f.y+(f.name==='shadowspire'?7:3.6)*f.s,z0:f.z-w,z1:f.z+w});}

@@ -457,7 +457,11 @@ export function buildScene() {
   // 'kharuun') instead of the old lumps and fans. Collision below still reads the whole stones list.
   const nat = createNaturalSet('kharuun', { quality: 2, seed: 17 }); group.add(nat.group);
   const inScree = b => Math.hypot(b.x - SCREE.x, b.z - SCREE.z) < SCREE.r;
-  for (const b of stones) if (inScree(b)) nat.add('rock', b.s > 1.7 ? 'caprock' : 'sandstone', b.x, height(b.x, b.z) + b.s * .05, b.z, b.s * .8, b.yaw, b.tone);
+  for (const b of stones) if (inScree(b)) {
+    // big stones are CC0 Poly Haven scans (natural-scans.js), small ones the generated sandstone
+    const name = b.s > 2.4 ? 'scanBoulders' : b.s > 1.2 ? ['scanRidge', 'scanTumble'][b.v % 2] : b.s > .9 ? 'caprock' : 'sandstone';
+    nat.add('rock', name, b.x, height(b.x, b.z) + b.s * .05, b.z, b.s * (name === 'scanBoulders' ? .45 : .8), b.yaw, b.tone);
+  }
   for (let v = 0; v < 3; v++) {
     const list = stones.filter(b => b.v === v && !inScree(b)), m = new THREE.InstancedMesh(boulderGeo(91 + v * 7), M.rock, list.length);
     list.forEach((b, i) => { const y = height(b.x, b.z); _q.setFromAxisAngle(UP, b.yaw); m.setMatrixAt(i, _m.compose(_p.set(b.x, y + b.s * .22, b.z), _q, _s.setScalar(b.s))); m.setColorAt(i, _c.copy(tints[Math.floor(b.tone * 3)]).multiplyScalar(.85 + b.tone * .3)); });
