@@ -63,7 +63,13 @@ export const FRONTIER_PLACES = Object.freeze([
   p('kharuun-scrub', 1080, -196, 0, {solid:false,range:130}),
   p('cargo-crate', 507,410, 2, {range:140}),
   p('pump-skid', 582,405, 1, {range:150}),
-  p('irongrave-verifier-desk', 557,386, 3, {boxes:[[-.74,0,-.44,.74,1.57,.44]],range:45})
+  p('irongrave-verifier-desk', 557,386, 3, {boxes:[[-.74,0,-.44,.74,1.57,.44]],range:45}),
+  // Authored working counter fronts fit inside the original walkable
+  // service shelters, backed against the actual rear walls and facing the
+  // public aisles. Scale matches the clear roof; canonical boxes are scaled
+  // with the visual. No fake doorway, alternative merchant or new room.
+  p('kharuun-front-salvage', 487,-362.805, 2, {scale:.8,boxes:[[-1.36,0,-.4,1.36,4.64,.72]],range:42}),
+  p('kharuun-front-water', 1154,-214.28, 0, {scale:.7,boxes:[[-1.19,0,-.35,1.19,4.165,.63]],range:42})
 ]);
 // Native green civic interiors use the already approved original project
 // furniture and observation fixtures through the same near lease manager.
