@@ -44,7 +44,12 @@ To add a module: write its function in `townsfolk.py` and its colours in `TONE`,
 
 ## The fast loop
 
-Needs Python with `bpy==5.3.1` and `pillow`, the unpacked MPFB `data` folder, and a folder with the Node packages `@gltf-transform/core`, `@gltf-transform/extensions`, `@gltf-transform/functions`, `meshoptimizer`, `gltf-validator` and `basis_universal`. Nothing here ships to players.
+Pictures and checks (`crowd`, `tiers`, `shoot`, `check`) need only Playwright, Node and Python with `pillow`. Building needs three things, none of which ships to players:
+
+- **Blender as a Python module:** Python 3.13 with `bpy==5.3.1`, `numpy` and `pillow`.
+- **The approved source data:** the `data` folder of the MPFB 2.0.18 add-on from [extensions.blender.org](https://extensions.blender.org/add-ons/mpfb/) (zip SHA-256 `c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad`). Check it before building: `python tools/character/inputs.py DATA out.json` must match [makehuman-inputs.json](asset-fidelity/characters/makehuman-inputs.json) exactly.
+- **Node packages in a folder outside the repository:** `@gltf-transform/core`, `extensions` and `functions` 4.5.1, `meshoptimizer` 0.23.0, `gltf-validator` 2.0.0-dev.3.10 and `basis_universal` 1.16.4-1. Its `bin/basisu` may need `chmod +x`.
+
 
 ```bash
 export CHAR_PY=python MPFB_DATA=/path/to/data VEYRA_ASSET_TOOLS=/path/to/tools CHAR_WORK=/tmp/characters
@@ -116,7 +121,7 @@ A named figure costs 6 or 7 draws; the kit has no textures and costs at most 3 d
 
 ## Next
 
-1. Phone and GPU checks. None has been done.
+1. Live site, independent visual review, and phone and GPU checks. None has been done; the order is in [HANDOFF.md](../HANDOFF.md).
 2. Next figures: Varro (`LOOKS.varro`, already in `capture.cjs`), then Mara Tesk (probably the `operator` rig in `js/prologue.js`; confirm first). Commander Valech already has `valech-hero`; replace it only with something better.
 3. More townsfolk modules: gloves, skirts and shorter coats, tools in the hand, and clothing particular to each world.
 4. Polish: Low hairlines on named figures, Malek's crown strands, Odessa's ears on Low and Medium, the player's shoulder plate, and the front strip of the kit's robes, which dips into the cloth at Low and Medium.

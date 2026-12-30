@@ -45,7 +45,7 @@ Branch `claude/festive-dirac-rqpms3`, not merged or deployed. Shared generators 
 
 ## Characters, PR #505 — 2026-12-30
 
-**Owner of this work:** the session on `claude/friendly-noether-jixm47`. The project owner gave it both implementation and integration of this task on 2026-12-30. Everything needed to continue is in [CHARACTER_PIPELINE.md](docs/CHARACTER_PIPELINE.md); its [lessons table](docs/CHARACTER_PIPELINE.md#lessons) is worth reading before touching any streamed model or browser test.
+**State:** #505 is integrated into main by the project owner's instruction of 2026-12-30, given before an independent visual review or any phone check. The session that built it has ended and **the next agent owns this work**. Workflow, tool set-up, measurements and [lessons](docs/CHARACTER_PIPELINE.md#lessons) are in [CHARACTER_PIPELINE.md](docs/CHARACTER_PIPELINE.md); read the lessons before touching a streamed model or a browser test. Test results are in [QA](QA_REPORT.md).
 
 **What changed**
 - Every generated person in every crowd now comes from one Blender-built kit with faces, hands and 24 pieces of clothing and hair (`js/crowd-figure.js`, `townsfolk*.glb`). `js/crowd.js` still decides where people are and what they do.
@@ -62,16 +62,19 @@ Branch `claude/festive-dirac-rqpms3`, not merged or deployed. Shared generators 
 | Module boundaries (#502) | `crowd-figure.js` imports `core.js`, the asset modules and `crowdParts` from `people.js`. It must not import `crowd.js` |
 | District budgets | Halden's street view fell by about 15 draws. That room is not a reserve: the Zenith market is still within about 1% of the triangle limit |
 
-**To take this live** (this session ran out of usage before merging; nothing is merged or deployed yet)
+**First jobs for the next agent, in order**
 
-1. Open [#505](https://github.com/zwend94/veyra-burning/pull/505) and check that CI passed on its **latest** commit. If it did not, start from the first failure; do not rerun hoping for green.
-2. Run `git fetch origin main` and merge main into the branch if it moved. For conflicts in `assets/manifest*.json`, take either side, run `node tools/update-asset-manifest.mjs`, and commit the result. For `tests/asset-library.mjs`, keep the check of each list against 256.
-3. If the merge touched `js/crowd*.js`, `js/people.js`, any asset list or a district, rerun `tools/character/preview.sh check`, `crowd-figures.cjs desktop` and `phone`, `character-models.cjs` for `tamsin`, `brannik` and `sable`, and `budget.cjs desktop` and `phone` (run the budgets alone).
-4. Have someone who did not build it look at the pictures: `docs/asset-fidelity/characters/townsfolk.jpg` and `tamsin-brannik-sable.jpg`, or make fresh ones with `preview.sh crowd street`. This independent review has **not** been done.
-5. Mark the pull request ready and merge it into main. That starts the production deployment by itself; do not start another.
-6. Check that Vercel shows READY for the merge commit, then play it: walk Halden Terrace, talk to Tamsin and Brannik, visit Sable in the Sump, and try Low and High graphics. Record the result in `QA_REPORT.md` and change "Unreleased" in `CHANGELOG.md`.
+1. Confirm the production deployment for the #505 merge commit is READY on Vercel. Merging starts it by itself; do not start another unless it failed for a reason you have read.
+2. Play it on the live site: walk Halden Terrace, talk to Tamsin and Brannik, visit Sable in the Sump, stand in the busiest group, and try Low, Medium and High graphics. Watch for people who stay as the simple stand-in figures, missing clothes, or errors in the console.
+3. Look at the pictures with fresh eyes ([townsfolk](docs/asset-fidelity/characters/townsfolk.jpg), [Tamsin, Brannik and Sable](docs/asset-fidelity/characters/tamsin-brannik-sable.jpg)); nobody who did not build them has reviewed them. Fix only what players would notice.
+4. Try a real phone. If it is slow, lower the numbers in `REACH` in `js/crowd-figure.js` first: they set how far, and for how many people, the finer models are used.
+5. Record the results in `QA_REPORT.md`, and the release in `CHANGELOG.md`, in your next pull request.
 
-To undo it, revert the merge commit. Saves hold nothing new, so old and new saves work either way.
+**Known blemishes:** jagged hairlines at Low; the front strip of robes dips into the cloth on some builds at Low and Medium; small gaps at the back waist of long coats. The fixes belong in `tools/character/townsfolk.py`, then `preview.sh town` and `preview.sh crowd street`.
+
+**Branches:** start new work from the latest main. `feature/character-fidelity-pipeline` (#455) is already in main through #476 and #482; keep it as a record and do not merge it again.
+
+To undo it, revert the merge commit. It is one commit on main and saves hold nothing new, so old and new saves work either way.
 
 **Next:** Varro, Mara Tesk, then more clothing for each world. The kit's 24 module places are all used; read the pipeline note before adding one. No phone or GPU has run any of this.
 
