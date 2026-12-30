@@ -1,0 +1,16 @@
+arrivals             {"draws":244,"ktris":1190,"geometries":190,"textures":41}
+gate-square          {"draws":199,"ktris":1227,"geometries":205,"textures":44}
+port-low             {"draws":230,"ktris":1186,"geometries":206,"textures":45}
+port-air             {"draws":258,"ktris":1182,"geometries":197,"textures":45}
+port-arrival         {"draws":204,"ktris":1208,"geometries":202,"textures":46}
+arcade               {"draws":134,"ktris":1094,"geometries":207,"textures":46}
+forecourt            {"draws":187,"ktris":1200,"geometries":203,"textures":47}
+rise-foot            {"draws":165,"ktris":1075,"geometries":178,"textures":37}
+rise-lower           {"draws":146,"ktris":1099,"geometries":177,"textures":37}
+rise-bend            {"draws":296,"ktris":1225,"geometries":239,"textures":41}
+rise-upper           {"draws":232,"ktris":1251,"geometries":265,"textures":46}
+core-east            {"draws":279,"ktris":1171,"geometries":209,"textures":36}
+under                {"draws":249,"ktris":1200,"geometries":213,"textures":44}
+glass-air            {"draws":305,"ktris":1266,"geometries":251,"textures":45}
+core-night           {"draws":325,"ktris":1265,"geometries":251,"textures":46}
+ALL

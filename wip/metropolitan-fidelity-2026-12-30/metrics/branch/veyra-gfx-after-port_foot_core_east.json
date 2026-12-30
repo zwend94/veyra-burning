@@ -1,0 +1,26 @@
+{
+ "core-east": {
+  "draws": 311,
+  "ktris": 1160,
+  "geometries": 204,
+  "textures": 36
+ },
+ "port-air": {
+  "draws": 279,
+  "ktris": 1151,
+  "geometries": 200,
+  "textures": 45
+ },
+ "port-arrival": {
+  "draws": 215,
+  "ktris": 1152,
+  "geometries": 206,
+  "textures": 47
+ },
+ "rise-foot": {
+  "draws": 163,
+  "ktris": 1009,
+  "geometries": 209,
+  "textures": 47
+ }
+}

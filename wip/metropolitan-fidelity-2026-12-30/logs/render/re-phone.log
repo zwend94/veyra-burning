@@ -1,0 +1,12 @@
+first  {"draws":155,"geometries":202,"textures":34,"heap":215,"models":0,"plain":149,"street":true,"leases":3}
+ok    away 1 {"zone":"space","street":false,"models":0,"cloth":0}
+back   {"draws":155,"geometries":181,"textures":28,"heap":215,"models":0,"plain":149,"street":true,"leases":3}
+ok    away 2 {"zone":"space","street":false,"models":0,"cloth":0}
+back   {"draws":155,"geometries":183,"textures":28,"heap":215,"models":0,"plain":149,"street":true,"leases":3}
+ok    away 3 {"zone":"space","street":false,"models":0,"cloth":0}
+back   {"draws":155,"geometries":272,"textures":28,"heap":215,"models":0,"plain":149,"street":true,"leases":3}
+ok    the street and its models come back each time
+FAIL  geometries settle: 202,181,183,272
+FAIL  a craft 3 m each way clears the street from the port to the market (100 touches)
+people on the rise at once, most seen in 50 s: 59
+ok    no page errors
