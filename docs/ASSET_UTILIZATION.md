@@ -24,6 +24,8 @@ The Chandra booth camera fixture records matched software WebGL images at [deskt
 
 Production scope: #105 hub and #109 exhibits, plus #102/#106 batches registered in main (107 manifest records) and #111 native placements. The matrix is a source audit, not a rendered acceptance claim. Source references distinguish gameplay anchors, reserved/conditional plan references, and actual exhibit mounts. Before future asset PRs close, add a native consumer, a bounded Zenith exhibit or an explicit exception to this ledger. Zenith scale exhibits are representations, not new gameplay systems or collision geometry. Native placement remains a subsequent integration checkpoint.
 
+**Recovered historical native quality candidates (not active tiers).** Four exact Apache-2.0 GLBs are recovered from immutable source checkpoints [vendor 72f16784](https://github.com/zwend94/veyra-burning/commit/72f1678418f36e29c60c94a78143f9adb7ae11cc) and [witness 29560861](https://github.com/zwend94/veyra-burning/commit/2956086102b354d12b28ad3939376dda7079891b). The base catalogue has 256 entries and existing character shard 14, each within the unchanged 256 per-file limit. No automatic model quality substitution or new placement. Actual compact decoder, exact hashes, canonical dimensions/collision/animation, explicit leases and disposal pass; the current Copper four-model room remains 1353/1601/1845/1845 triangles over L/M/H/U, 10 draws, below 2000/12. New witness detail would exceed the current room cap at High; vendor remains unselected until scoped metro/character admission and actual visual evidence. Current existing hero/metro/placement tests remain intact. These are catalogued exceptions, not shipped player-facing fidelity improvements.
+
 Status: **Mounted** = source consumer, with deterministic verification as appropriate (not universal rendered evidence); **Partial** = optional/fallback or plan reference requiring placement confirmation; **Exhibit** = mounted in a Zenith gallery with one local lease; **Pending** = no mounted consumer in current tree; **Exception** = retained legacy prototype; **Material** = texture row, outside GLB scope. Conditional source references are explicitly distinguished from verified exhibit mounts.
 
 | Registry ID | State | Source / next intended use |
@@ -96,6 +98,8 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `terrace-runabout` | Partial | Main source: js/metro.js; verify actual mount on combined tree. |
 | `kharuun-wind-ledge` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `witness-terminal` | Mounted | elyndra.js, kharuun-orbit-survey.js, khdressing.js — Copper Ledger water-witness desk (actual hosted desktop/phone mounts verified #175) |
+| `witness-terminal-medium` | Exception | Exact historical Apache-2.0 candidate; no automatic quality substitution. Copper stall High + this Medium reaches 2001 triangles vs 2000 cap. |
+| `witness-terminal-high` | Exception | Exact historical Apache-2.0 candidate; no automatic quality substitution. Copper stall High + this High reaches 2289 triangles vs 2000 cap. |
 | `valech-command` | Mounted | prologue-bridge.js (source consumer; stands in when valech-hero cannot load) |
 | `lord-malek` | Mounted | act1-canon.js MALEK_LOOK through character-models.js: prologue visitor and duel, Act I audience projection; software WebGL verified, physical device pending |
 | `lord-malek-medium` | Mounted | Near-field medium quality of lord-malek; same joints, bounds and draw count |
@@ -140,7 +144,9 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `cargo-tug` | Mounted | khdressing.js, orbit-dressing.js (source consumer; rendered verification outstanding); Crown Ledger Yard (native Veyra placement; rendered acceptance pending) |
 | `relief-shuttle` | Mounted | khdressing.js, orbit-dressing.js (source consumer; rendered verification outstanding); Crown Ledger Yard (native Veyra placement; rendered acceptance pending) |
 | `dockhand` | Mounted | khdressing.js (source consumer; rendered verification outstanding); Crown Ledger Yard (native Veyra placement; rendered acceptance pending) |
-| `market-vendor` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `market-vendor` | Partial | Existing Veyra metro decorative vendor anchors (source consumer); former Ashwater slot now civilian elder, bounded showroom available. Current rendered vendor proof pending. |
+| `market-vendor-medium` | Exception | Exact historical Apache-2.0 candidate in character catalogue shard; no automatic substitution or native mount acceptance. |
+| `market-vendor-high` | Exception | Exact historical Apache-2.0 candidate in character catalogue shard; no automatic substitution or native mount acceptance. |
 | `tavern-bar` | Mounted | khdressing.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `table-set` | Mounted | Native Kharuun 5, Chandra 3, Elyndra 3 quality-aware public furniture placements; original Low, existing regional finishes and colliders. Other showroom/metro/Zenith consumers unchanged. |
 | `table-set-medium` | Mounted | Authored 12m Medium visual furniture joinery, seat and lamp relief; 785 triangles / 3 draws, same canonical envelope. |
