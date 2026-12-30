@@ -72,6 +72,17 @@ function vertices(n) {
   return all.subarray(filled, filled += n);
 }
 
+// computeVertexNormals for loose triangles, straight to 8 bits: the same values
+// (its float32 steps included) without the four times larger array it would leave behind.
+function flatNormals8(p) {
+  const out = new Int8Array(p.length), f = Math.fround;
+  for (let i = 0; i < p.length; i += 9) {
+    const bx = p[i + 3], by = p[i + 4], bz = p[i + 5], ax = p[i + 6] - bx, ay = p[i + 7] - by, az = p[i + 8] - bz, cx = p[i] - bx, cy = p[i + 1] - by, cz = p[i + 2] - bz;
+    const x = f(ay * cz - az * cy), y = f(az * cx - ax * cz), z = f(ax * cy - ay * cx), k = 1 / (Math.sqrt(x * x + y * y + z * z) || 1);
+    out[i] = out[i + 3] = out[i + 6] = Math.round(f(x * k) * 127); out[i + 1] = out[i + 4] = out[i + 7] = Math.round(f(y * k) * 127); out[i + 2] = out[i + 5] = out[i + 8] = Math.round(f(z * k) * 127);
+  }
+  return out;
+}
 export class Kit {
   constructor() { this.l = []; this.g = []; }
   // o: {rx,ry,rz, glow:number (emissive, 1-4), flat:true to disable tint jitter}
@@ -144,12 +155,8 @@ export class Kit {
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3, !!compact));
-    if (normals) g.computeVertexNormals();
-    if (compact) {
-      const nr = g.attributes.normal.array, ni = new Int8Array(nr.length);
-      for (let i = 0; i < nr.length; i++) ni[i] = Math.round(nr[i] * 127);
-      g.setAttribute('normal', new THREE.BufferAttribute(ni, 3, true));
-    }
+    if (compact) g.setAttribute('normal', new THREE.BufferAttribute(flatNormals8(pos), 3, true));
+    else if (normals) g.computeVertexNormals();
     if (list.some(e => e.s)) { const s = new Uint8Array(n / 3); let j = 0; for (const e of list) { s.fill(e.s || 0, j, j += e.p.length / 3); } g.setAttribute('surf', new THREE.BufferAttribute(s, 1)); }
     return g;
   }

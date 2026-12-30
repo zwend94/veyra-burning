@@ -26,7 +26,7 @@ export function initCrowd(scene) {
 export function linkNodes(nodes, boxes, maxD = 62, clearance = .45, candidates = null) {
   const L = nodes.map(() => []), o = V3(), d = V3();
   const fat = boxes.map(b => ({ x0: b.x0 - clearance, x1: b.x1 + clearance, y0: b.y0, y1: b.y1, z0: b.z0 - clearance, z1: b.z1 + clearance }));
-  const test=(i,j)=>{ const a = nodes[i], b = nodes[j]; if (Math.abs(a[1] - b[1]) > .7) return; o.set(a[0], a[1] + .8, a[2]); d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const D = d.length(); if (D > maxD || D < .5) return; d.divideScalar(D); if (rayBoxes(o, d, D, fat) >= D) { L[i].push(j); L[j].push(i); } };
+  const test=(i,j)=>{ const a = nodes[i], b = nodes[j]; if (Math.abs(a[1] - b[1]) > .7) return; const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], D = Math.sqrt(dx * dx + dy * dy + dz * dz); if (D > maxD || D < .5) return; o.set(a[0], a[1] + .8, a[2]); d.set(dx, dy, dz).divideScalar(D); if (rayBoxes(o, d, D, fat) >= D) { L[i].push(j); L[j].push(i); } };
   for(let i=0;i<nodes.length;i++){
     if(candidates){for(const j of candidates[i])if(j>i)test(i,j);}
     else for(let j=i+1;j<nodes.length;j++)test(i,j);
