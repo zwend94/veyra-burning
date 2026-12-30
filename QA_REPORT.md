@@ -1,3 +1,16 @@
+## Gameplay depth: remembered consequences (PR #425) — 2026-12-29
+
+Scope: persistent deeds and world remarks, build-dependent encounter approaches, friend assistance, market crises, warrant follow-ups, friend calls and the safehouse home table. Not merged or deployed.
+
+Verified:
+- Node checks pass after merging main: deeds, approaches, assist, crisis, calls (new), plus saves, factions, relations, commerce, bonds, econ, territory, orbit-battles, local-counter-context, civilian-depth, tamsin-followup, rpg, jobplay, onboarding, convergence, campaign-persistence.
+- Hosted SwiftShader Chromium: `depth` (counter remark, crisis hand-over, home-table parcel, friend call, journal entry, build approach on the gas leak), `economy` and `safehouse` pass.
+
+Not verified or outstanding:
+- No physical-device play and no performance-budget run. No art or geometry was added.
+- The `bounty` browser check fails on this branch and identically on main (run 52649039194), so it does not verify the warrant record change; node checks cover it only in part.
+- E8 and E9 are not built (they need written content). E10 is not built and belongs with the lifecycle work in PR #424.
+
 ## Convergence refugee-aid opening and Ashwater decision — 2026-12-29
 
 Scope: original Convergence dialogue and objective clarity for the existing Act I and II rescue/aid route; no new job, system, locks, canonical IDs, or reward changes. A native callback regression on the existing Ashwater aid checkpoint reproduced a previously committed choice being offered again after immediate Format-2 reopen; the idempotent contact receipts could then disagree with a replacement choice. The correction uses the existing fixed-response guard for the `kharuun` decision. Negative control by removing just that guard extension exits 1 (the original outcome was replaced by the choice prompt). Corrected `node tests/convergence.mjs` passes both aid outcomes, immediate save/load, stale callback refusal, original relationship deltas, six stable steps and original 500-credit/180-XP job values; also validates 3,072 choice combinations, all five endings and 78 conversations. `node tests/campaign-persistence.mjs`, `node tests/onboarding.mjs`, and `git diff --check` pass. Native callback/state tests only; new ordinary browser/device acceptance not performed. The native Zenith table continues using the same saved decisions; no new sandbox or fixture is required.
