@@ -2,7 +2,7 @@
 // on top of the rigid finish in surface-finish.js. One texture array shared by every user: no extra
 // draw call, pass or geometry. The last material to be disposed frees the texture.
 import * as T from './vendor/three/build/three.module.min.js';
-import { FAMILIES, bakeAtlas } from './material-recipes.js';
+import { FAMILIES, bakeLayer } from './material-recipes.js';
 
 // Metres covered by one tile (one number, or [across, up]) and how strongly each channel is applied.
 // Masonry and industrial tiles are whole multiples of the sandstone and hull finish cells, so joints coincide.
@@ -41,17 +41,22 @@ export function setMaterialTier(quality) {
 }
 export const atlasSize = tier => tier > 0 ? 256 : 128;
 
-const atlases = new Map(); // size -> { texture, users }
-export const atlasStats = () => [...atlases].map(([size, a]) => ({ size, users: a.users }));
-function acquireAtlas(size) {
+// Layers bake on first use, so a model never waits for families it does not wear.
+const atlases = new Map(); // size -> { texture, users, baked }
+export const atlasStats = () => [...atlases].map(([size, a]) => ({ size, users: a.users, baked: [...a.baked] }));
+function acquireAtlas(size, family) {
   let atlas = atlases.get(size);
   if (!atlas) {
-    const texture = new T.DataArrayTexture(bakeAtlas(size), size, size, FAMILIES.length);
+    const texture = new T.DataArrayTexture(new Uint8Array(size * size * 4 * FAMILIES.length), size, size, FAMILIES.length);
     texture.name = 'material-atlas-' + size;
     texture.wrapS = texture.wrapT = T.RepeatWrapping;
     texture.magFilter = T.LinearFilter; texture.minFilter = T.LinearMipmapLinearFilter;
-    texture.generateMipmaps = true; texture.anisotropy = 4; texture.needsUpdate = true;
-    atlases.set(size, atlas = { texture, users: 0 });
+    texture.generateMipmaps = true; texture.anisotropy = 4;
+    atlases.set(size, atlas = { texture, users: 0, baked: new Set() });
+  }
+  if (!atlas.baked.has(family)) {
+    bakeLayer(family, size, atlas.texture.image.data, FAMILIES.indexOf(family) * size * size * 4);
+    atlas.baked.add(family); atlas.texture.needsUpdate = true;
   }
   atlas.users++;
   return atlas;
@@ -70,7 +75,7 @@ export function applyMaterial(material, family, region = 'veyra', shared = mater
   if (!look || !place) throw new Error('Unknown material family or region: ' + family + '/' + region);
   if (!material.isMeshStandardMaterial || material.userData.materialFamily) return material;
   const [across, up] = [look.metres].flat().length > 1 ? look.metres : [look.metres, look.metres];
-  const size = atlasSize(materialDetail.tier), atlas = acquireAtlas(size);
+  const size = atlasSize(materialDetail.tier), atlas = acquireAtlas(size, family);
   material.userData.materialFamily = family;
   const released = () => { material.removeEventListener('dispose', released); releaseAtlas(size); };
   material.addEventListener('dispose', released);
@@ -88,7 +93,7 @@ varying vec3 vMatP; uniform mediump sampler2DArray vMatAtlas; uniform float vMat
   vec3 n=abs(cross(dFdx(vMatP),dFdy(vMatP)));
   vec2 u=n.y>max(n.x,n.z)?vMatP.xz:(n.x>n.z?vMatP.zy:vMatP.xy);
   vMat=(texture(vMatAtlas,vec3(u/vec2(${num(across * place.scale)},${num(up * place.scale)}),${num(FAMILIES.indexOf(family))})).rgb*2.-1.)*vMatAmount*vMatShared;
-  ${dark ? 'vMat*=1.-smoothstep(.12,.35,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)));' : ''}
+  ${dark ? 'vMat*=1.-smoothstep(.3,.55,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)));' : ''}
   diffuseColor.rgb*=(1.+vMat.r*${num(look.albedo * place.wear)})*mix(vec3(1.),vec3(${place.tint.map(num)}),vMatAmount*vMatShared);
 }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>

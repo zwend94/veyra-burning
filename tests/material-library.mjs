@@ -80,6 +80,9 @@ for (const a of rows.filter(a => M.MATERIAL_SETS[a.variantOf || a.id])) {
 assert.deepEqual([...covered].sort(), Object.keys(M.MATERIAL_SETS).sort(), 'every set reaches a real model');
 assert.equal(textures.size, 1, 'one shared atlas');
 assert.equal(M.atlasStats()[0].size, 256);
+assert.deepEqual(M.atlasStats()[0].baked.sort(), ['industrial', 'leather', 'masonry', 'metal'], 'only worn families bake');
+{ const t = [...textures][0].image, at = FAMILIES.indexOf('masonry') * 256 * 256 * 4;
+  assert.deepEqual(t.data.subarray(at, at + 256 * 256 * 4), bakeLayer('masonry', 256)); }
 for (const d of live.slice(0, -1)) d.dispose();
 assert.equal(gone, 0);
 live.at(-1).dispose(); live.at(-1).dispose();

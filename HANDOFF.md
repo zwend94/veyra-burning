@@ -1,5 +1,9 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Material pipeline, 2026-12-30
+
+Branch `feature/material-production`: original material recipes and three native examples, not merged or deployed. How to extend it, costs and limits: [material pipeline](docs/MATERIAL_PIPELINE.md). Open: owner visual review and hosted CI.
+
 ## Sevenbridge memory, 2026-12-30
 
 Main had the problem, so it did not come from #502. Branch `claude/sevenbridge-memory` fixes it and replaces the check. It supersedes #507, which holds temporary diagnostic commits and must not be merged. Evidence and wrong turns: [QA](QA_REPORT.md#sevenbridge-memory-fixed-on-mains-code-and-the-check-replaced--2026-12-30).
