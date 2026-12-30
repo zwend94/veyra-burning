@@ -1,0 +1,91 @@
+name: QA04 ordinary first-board baseline (review only)
+on:
+  push:
+    branches: [diagnostic/qa04-first-board-20261230]
+permissions:
+  contents: read
+jobs:
+  orbital-comparison:
+    name: First Kestrel approach ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        profile: [desktop]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c30bb527d88d63e182b4e59ce2eacb56ae451486
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Verify exact source and real first-board approach
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "c30bb527d88d63e182b4e59ce2eacb56ae451486"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          cat > tests/qa04-first-board-review-only.cjs <<'EOF'
+          const {open}=require('./lib.cjs'),assert=require('node:assert/strict'),path=require('path');
+          (async()=>{
+            const[b,p]=await open({w:1280,h:720});
+            try{
+              await p.startHalden(); await p.waitForTimeout(250);
+              for(const f of ['bot.js','pilot.js'])await p.addScriptTag({path:path.join(__dirname,f)});
+              await p.waitForFunction(()=>B.inp,null,{polling:50});
+              const dialogue=await p.evaluate(async()=>{const r=await(await PILOT).play(1,60000,120,()=>/Board the Kestrel/.test(B.obj()));return {done:r.done,now:r.now,log:r.log};});
+              console.log('DIALOGUE',JSON.stringify(dialogue));
+              assert(dialogue.done,'ordinary Odessa dialogue reaches Board the Kestrel');
+              const report=await p.evaluate(async()=>{
+                const {G,P,missions}=VB,pilot=await PILOT,player=await import('/js/player.js');
+                const ship=G.vehicles.find(v=>v.type===G.ship&&v.owned&&v.parked);
+                if(!ship)throw Error('owned parked ship absent');
+                const dist=()=>Math.hypot(ship.pos.x-P.pos.x,ship.pos.z-P.pos.z);
+                const samples=[],read=()=>{const direct=player.interaction(),r=ship.D.r*.6+2.6,pl=G.crowdPlace?.();return {distance:dist(),radius:r,shipY:ship.pos.y,bodyY:P.body.p.y,yaw:P.camYaw,prompt:B.prompt(),selected:direct?.t,crowd:pl?.people.filter(q=>!q.down&&!q.in&&Math.hypot(q.x-P.pos.x,q.z-P.pos.z)<2.1).map(q=>({name:q.name,distance:Math.hypot(q.x-P.pos.x,q.z-P.pos.z),dy:q.y-P.body.p.y})),objective:B.obj(),step:missions.step(),mode:G.mode,flown:G.flags.flown??0};};
+                await pilot.walk(()=>ship.pos,()=>dist()<7,35);
+                pilot.free();
+                for(let i=0;i<35&&dist()>2.0;i++){
+                  B.face(ship.pos.x,ship.pos.y,ship.pos.z,.65);
+                  B.key('KeyW',true); B.sim(.1); samples.push(read());
+                  if(samples.at(-1).distance<=samples.at(-1).radius&&samples.at(-1).selected?.startsWith('Talk to ')&&samples.at(-1).crowd?.some(q=>samples.at(-1).selected.includes(q.name)))break;
+                }
+                B.key('KeyW',false);B.sim(.04);
+                return {samples,final:read()};
+              });
+              console.log('APPROACH',JSON.stringify(report));
+              await p.shot('qa04-first-board');
+              assert(report.samples.length>0,'walked normal input toward owned Kestrel');
+              assert.equal(p.errs.length,0);
+            }finally{await b.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          EOF
+          node tests/qa04-first-board-review-only.cjs 2>&1 | tee ci-results/qa04.log
+          git diff --exit-code -- js css assets
+      - name: Preserve actual screenshot and sample evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qa04-baseline-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/qa04-*.png
+          retention-days: 7
