@@ -212,8 +212,9 @@ export function openHouse(q, tab = 'room', amenitiesOnly = false) {
       $('h3', '', body, `On the table (${post.length})`);
       if (!post.length) $('p', 'note', body, 'Nothing yet. People know where you sleep.');
       for (const item of post) {
+        const session = G.flags;
         const box = $('div', 'card', body); $('b', '', box, item.from); $('p', '', box, item.note);
-        button(box, item.reward ? 'Take it' : 'Read and put away', 'btn small', 'table-' + item.key, () => { const r = claimPost(item.key); audio.sfx(r.ok ? 'pickup' : 'deny'); if (r.ok) G.api.save(); else ui.toast(r.why, 'bad'); draw(); });
+        button(box, item.reward ? 'Take it' : 'Read and put away', 'btn small', 'table-' + item.key, () => { if (G.flags !== session) return; const r = claimPost(item.key); audio.sfx(r.ok ? 'pickup' : 'deny'); if (r.ok) G.api.save(); else ui.toast(r.why, 'bad'); draw(); });
       }
       $('h3', '', body, 'Bed');
       const sleep = (t, words) => { sh.close(); ui.fade(true, .6).then(faded => { if (!faded) return; env.t = t; P.hp = P.maxHp; P.focus = P.focusMax; P.charges = P.chargeMax ?? 3; G.api.save(); ui.fade(false, 1.2); ui.toast(words, 'good'); }); };

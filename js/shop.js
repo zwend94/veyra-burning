@@ -95,8 +95,9 @@ export function openShop(mid, tab) {
     if (v.deed === undefined) v.deed = remark({ world: m.world || 'veyra', place: m.place, speaker: m.who, voice: 'counter' });
     if (v.deed) $('p', 'note counter-deed', body, v.deed);
     for (const c of openCrises(mid)) {
+      const session = G.flags;
       $('p', 'note counter-crisis', body, `${c.ask} ${c.n} ${E.GOODS[c.good].name} at cost pays ${c.pay} cr, less than the best buyer. You hold ${c.have}.`);
-      const b = button(body, `Hand over ${c.n} ${E.GOODS[c.good].name} at cost`, 'btn small', 'crisis-' + c.event, () => commit(relieve(mid, c.event), r => r.text));
+      const b = button(body, `Hand over ${c.n} ${E.GOODS[c.good].name} at cost`, 'btn small', 'crisis-' + c.event, () => { if (G.flags === session) commit(relieve(mid, c.event), r => r.text); });
       b.disabled = c.have < c.n;
     }
     // The same economy events that set live commodity prices are useful

@@ -117,7 +117,7 @@ export function createOrbitBattles(H) {
           d.low = true;
           // a friend patches the ship once, when it is needed; otherwise the usual warning
           const helper = helperFor('sky', {}, G.flags);
-          if (helper?.effect === 'repair') { G.api.repair(); G.api.radio(helper.name, helper.line); } else say(spec.low, spec.cap, true);
+          if (helper?.effect === 'repair') { v.hull = v.hullMax; G.api.radio(helper.name, helper.line); } else say(spec.low, spec.cap, true);
         }
         d.clock += dt; if (spec.hot(d)) crossfire(d.all, dt); spec.run(s, b, dt); return false;
       },

@@ -45,8 +45,9 @@ function board({ $, button, openSheet }, audio, G, onClose) {
     const call = callFrom(c.id);
     if (call) {
       $('p', 'note call', top, call.ask);
-      const give = button(top, `Bring ${call.n} ${call.name} (you hold ${call.have})`, 'btn small', 'call-give', () => { const r = answer(c.id, 'give'); done(r, r.line); }); give.disabled = !call.canGive;
-      const own = button(top, `${call.own.t} [${call.ownWhy}]`, 'btn small', 'call-own', () => { const r = answer(c.id, 'own'); done(r, r.line); }); own.disabled = !call.canOwn;
+      const shown = { key: call.key, flags: G.flags };
+      const give = button(top, `Bring ${call.n} ${call.name} (you hold ${call.have})`, 'btn small', 'call-give', () => { const r = answer(c.id, 'give', shown); done(r, r.line); }); give.disabled = !call.canGive;
+      const own = button(top, `${call.own.t} [${call.ownWhy}]`, 'btn small', 'call-own', () => { const r = answer(c.id, 'own', shown); done(r, r.line); }); own.disabled = !call.canOwn;
     }
     button(top, 'Back to everyone', 'btn small', 'back', () => { who = null; said = ''; draw(); });
     const gifts = giftList(c.id);

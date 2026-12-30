@@ -20,13 +20,16 @@ export function callFrom(person, flags = G.flags) {
   const c = table.find(q => q.person === person && v >= AT[q.stage] && !recorded(key(q), flags));
   if (!c) return null;
   const have = R.itemCount(c.item);
-  return { ...c, name: R.def(c.item)?.name || c.item, have, canGive: have >= c.n, canOwn: Checks.met(c.own.need), ownWhy: Checks.tag(c.own.need) };
+  return { ...c, key: key(c), name: R.def(c.item)?.name || c.item, have, canGive: have >= c.n, canOwn: Checks.met(c.own.need), ownWhy: Checks.tag(c.own.need) };
 }
 // way: 'give' (hand over what they asked for) or 'own'
 export const settled = (person, flags = G.flags) => table.filter(c => c.person === person).map(c => [c, recorded(key(c), flags)])
   .filter(([, r]) => r).map(([c, r]) => (r.value === 'own' ? c.own.after : c.after)).pop() || null;
-export function answer(person, way) {
+// shown: { key, flags } as they were when the choice was drawn, so a kept button cannot settle a later request or another save
+export function answer(person, way, shown) {
+  if (way !== 'give' && way !== 'own') return { ok: false, why: 'Nothing is waiting' };
   const c = callFrom(person); if (!c) return { ok: false, why: 'Nothing is waiting' };
+  if (shown && (shown.key !== c.key || shown.flags !== G.flags)) return { ok: false, why: 'That request has moved on' };
   if (way === 'own' ? !c.canOwn : !c.canGive) return { ok: false, why: way === 'own' ? `Needs ${c.ownWhy}` : `Needs ${c.n} ${c.name}` };
   const r = grant({ credits: c.reward.credits || 0, items: c.reward.items || [] }, key(c));
   if (!r.ok) return r;

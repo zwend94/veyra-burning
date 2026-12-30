@@ -44,3 +44,12 @@ D.record('warrant.pier', 'talk'); assert.ok(T.claim(T.waiting()[0].key).ok);
 D.record('warrant.pier', 'pay'); assert.deepEqual(T.waiting(), []);
 fresh(); Rel.nudge('tamsin', 40, 'x'); R.addItem('medkit', 2); assert.ok(C.answer('tamsin', 'give').ok); assert.match(C.settled('tamsin'), /two/);
 console.log('table: kept choices ok');
+
+// a kept button cannot settle the next request, another save, or an unknown way
+fresh(); Rel.nudge('moth', 60, 'x'); R.addItem('glass_candy', 3); R.addItem('weave_fibre', 3);
+const shown = { key: C.callFrom('moth').key, flags: G.flags };
+assert.ok(!C.answer('moth', 'bogus').ok);
+assert.ok(C.answer('moth', 'give', shown).ok);
+assert.ok(!C.answer('moth', 'give', shown).ok); assert.equal(R.itemCount('weave_fibre'), 3);
+assert.ok(!C.answer('moth', 'give', { key: C.callFrom('moth').key, flags: {} }).ok); assert.equal(R.itemCount('weave_fibre'), 3);
+console.log('calls: stale choices refused');
