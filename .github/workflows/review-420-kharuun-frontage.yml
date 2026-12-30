@@ -1,0 +1,70 @@
+name: Review-only paired Kharuun native frontages
+on:
+  pull_request:
+    branches: [review/420-kharuun-frontage-snapshot]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  paired-frontages:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, phone]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Preserve fixture outside source pins
+        run: cp wip/review-420-frontage/paired.cjs /tmp/paired-frontages.cjs
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser dependency
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: One matched base and candidate run, preserve failures
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          mkdir -p /tmp/frontage-evidence
+          rc=0
+          for tag in baseline candidate; do
+            if [ "$tag" = baseline ]; then pin=db9b6593b2e0383f5fc3f9afab9c658e15018cec; else pin=f8441917152efd30b9ec02c10df5886784b832b4; fi
+            git checkout --detach "$pin"
+            test "$(git rev-parse HEAD)" = "$pin"
+            echo "$tag $pin $PROFILE"
+            cp /tmp/paired-frontages.cjs tests/review-paired-frontages.cjs
+            mkdir -p tests/shots
+            if [ "$tag" = candidate ] && [ "$PROFILE" = desktop ]; then
+              node tests/asset-places.mjs > /tmp/frontage-evidence/native.log 2>&1 || rc=1
+              cat /tmp/frontage-evidence/native.log
+            fi
+            node tests/review-paired-frontages.cjs "$tag" "$PROFILE" > "/tmp/frontage-evidence/$tag-$PROFILE.log" 2>&1 || rc=1
+            cat "/tmp/frontage-evidence/$tag-$PROFILE.log"
+            cp -a tests/shots/frontage-* /tmp/frontage-evidence/ 2>/dev/null || true
+          done
+          test "$rc" = 0
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frontage-pair-${{ matrix.profile }}
+          path: /tmp/frontage-evidence/
+          if-no-files-found: ignore
+          retention-days: 7
