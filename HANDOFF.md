@@ -1,5 +1,9 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Forge detail variants, draft — 2026-12-30
+
+Branch `claude/festive-dirac-rqpms3`, not merged or deployed. Shared generators in `tools/forge` make Medium and High variants of ten placed models; [the record](docs/asset-fidelity/forge/README.md) covers use, costs and limits. The Dominion Quarter's triangle allowance leaves no room for detailed corner shops, which needs an owner decision. **Taking over: start with the [Forge handoff](docs/handoffs/FORGE_HANDOFF.md).** Next: the tower podium and transit platform, the largest plain shapes left at street level in the Dominion Quarter.
+
 ## Gameplay and playtest remediation checkpoint — 2026-12-29 19:29 CST
 
 Source baseline `404a4d0668caa8deae474364ddd681a22563ea74`; #450 was subsequently merged as `72cdd79` while this documentation was prepared. The exact release/evidence ledger is in [QA](QA_REPORT.md#fourth-gameplay-integration-and-playtest-evidence--2026-12-29-1929-cst); the dedicated auditor owns individual PT002–055 status and updates separately. PT001 is untouched. No production deployment assertion is made from source or hosted CI alone. Subsequent #453 ledger merged `d2391ebf`; #420 asset kit merged `c1c87a53`, exact gate [52653840290](https://github.com/zwend94/veyra-burning/actions/runs/52653840290), production READY per coordinator. Twenty families/60 authored GLBs are deliberately unplaced; original 174 rows unchanged, total 234/256. #451 generated-registry overlap requires owner reconciliation (expected 254/256), owner notified, not a release or runtime placement.
