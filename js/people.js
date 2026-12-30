@@ -592,7 +592,13 @@ export function buildBlade(opt = {}) {
 
 // Only per-instance trail buffers are disposable. Cached blade/hilt geometry
 // remains shared by every rig and bounded to the finite form/palette choices.
-export function disposeHeroBlade(rig) {
+// Skinned hero models register here (character-models.js), so this module stays
+// free of loading and works alone in tests and tools.
+let dresser = null;
+export const setFigureDresser = fn => { dresser = fn; };
+// Everything a rig owns beyond the shared templates: its blade and its streamed model.
+export function disposeHeroBlade(rig) { dropBlade(rig); rig?.userData?.figure?.release(); }
+function dropBlade(rig) {
   const j = rig?.userData?.j; if (!j) return;
   for (const b of [j.blade, j.bladeOff]) if (b) {
     b.traverse(m => { if (m.userData?.ownedBladeTrail) m.geometry.dispose(); }); b.removeFromParent();
@@ -605,7 +611,7 @@ export function setHeroBlade(rig, form, color) {
   if (rig.userData.bladeAppearance === key) return;
   // The untouched standard hero already has the same model, no rebuild.
   if (!rig.userData.bladeAppearance && form.id === 'standard' && color === DEFAULT_BLADE && !form.shape.skin && j.blade) { rig.userData.bladeAppearance = key; rig.userData.bladeForm = form.id; return; }
-  disposeHeroBlade(rig);
+  dropBlade(rig);
   const fit = (fore, shape) => { const b = buildBlade({ color, shape }); b.position.set(0, -.305, .012); b.rotation.x = PI / 2; b.visible = false; fore.add(b); return b; };
   j.blade = fit(j.foreR, form.shape);
   if (form.shape.type === 'dual') j.bladeOff = fit(j.foreL, form.shape);
@@ -664,6 +670,7 @@ export function makePerson(look = LOOKS.hero) {
   }
   if (src.holstered) { const h = src.holstered.clone(); hips.add(h); g.userData.holstered = h; h.visible = !gun.visible; }
   g.userData.j = j; g.userData.look = lk;
+  lk.model ??= FIGURES.get(look); if (lk.model) g.userData.figure = dresser?.(g) ?? null;
   animatePerson(g, {}, 0);
   return g;
 }
@@ -892,7 +899,8 @@ export function animatePerson(g, s, dt) {
 
   root.rotation.x = -fall * PI / 2;
   root.position.y = fall * (lk.pack ? 0.25 : 0.14) * sc;
-  if (ud.cloth) drape(ud.cloth, j, st, dt, fall);
+  if (ud.cloth && !ud.figure?.active) drape(ud.cloth, j, st, dt, fall);
+  ud.figure?.update(st, dt);
 }
 
 // ---------------------------------------------------------------- crowd (instanced; near-white so instance colour tints)
@@ -966,3 +974,7 @@ export const LOOKS = {
   ames: base({ species: 'automaton', skin: 0xc8bfa4, coat: 0x8a3a30, coat2: 0xc9973f, glow: 0x7ad8c0, height: 1.8 }),
   contact: base({ skin: 0xb07c5c, hair: 0x1a1412, coat: 0x3d4650, coat2: 0x59606a, trousers: 0x2c3038, hat: 'hood', hatColor: 0x4a5560, scarf: 0x8a4a32, tails: true, glove: 0x23242a, height: 1.75 }),
 };
+// People with a streamed figure. The model belongs to the person, not to the look:
+// many townsfolk borrow these looks in other colours and stay as they are.
+const FIGURES = new Map([[LOOKS.odessa, 'odessa']]);
+export const heroLook = change => ({ ...LOOKS.hero, ...change, model: 'carnivorous' });

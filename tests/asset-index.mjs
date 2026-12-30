@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {readManifests} from '../tools/asset-manifests.mjs';
 import {assetCatalogue,browseAssets,ASSET_CATEGORIES} from '../js/asset-index.js';
-const rows=JSON.parse(await readFile(new URL('../assets/manifest.json',import.meta.url),'utf8')).assets;
+const rows=readManifests().assets;
 const ledger=JSON.parse(await readFile(new URL('../js/asset-utilization.json',import.meta.url),'utf8'));
 const index=assetCatalogue(rows,ledger);
 assert.equal(index.length,rows.filter(x=>x.format==='glb').length);

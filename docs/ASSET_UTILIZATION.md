@@ -57,6 +57,18 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `kharuun-wind-ledge` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `witness-terminal` | Mounted | elyndra.js, kharuun-orbit-survey.js, khdressing.js — Copper Ledger water-witness desk (actual hosted desktop/phone mounts verified #175) |
 | `valech-command` | Mounted | prologue-bridge.js (source consumer; stands in when valech-hero cannot load) |
+| `lord-malek` | Mounted | act1-canon.js MALEK_LOOK through character-models.js: prologue visitor and duel, Act I audience projection; software WebGL verified, physical device pending |
+| `lord-malek-medium` | Mounted | Near-field medium quality of lord-malek; same joints, bounds and draw count |
+| `lord-malek-high` | Mounted | Near-field high quality of lord-malek; same joints, bounds and draw count |
+| `lord-malek-ultra` | Mounted | Near-field ultra quality of lord-malek; same joints, bounds and draw count |
+| `carnivorous` | Mounted | player.js heroLook through character-models.js: the player on foot, gear preview and the prologue pilot (recoloured); software WebGL verified, physical device pending |
+| `carnivorous-medium` | Mounted | Near-field medium quality of carnivorous; same joints, bounds and draw count |
+| `carnivorous-high` | Mounted | Near-field high quality of carnivorous; same joints, bounds and draw count |
+| `carnivorous-ultra` | Mounted | Near-field ultra quality of carnivorous; same joints, bounds and draw count |
+| `odessa` | Mounted | crowd.js Halden Terrace contact through people.js FIGURES; software WebGL verified, physical device pending |
+| `odessa-medium` | Mounted | Near-field medium quality of odessa; same joints, bounds and draw count |
+| `odessa-high` | Mounted | Near-field high quality of odessa; same joints, bounds and draw count |
+| `odessa-ultra` | Mounted | Near-field ultra quality of odessa; same joints, bounds and draw count |
 | `valech-hero` | Mounted | prologue-bridge.js opening cinematic; rendered desktop and phone with software WebGL |
 | `officer-quill` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
 | `receipt-returns` | Mounted | kharuun-orbit-survey.js, prologue-bridge.js (source consumer; rendered verification outstanding) |
