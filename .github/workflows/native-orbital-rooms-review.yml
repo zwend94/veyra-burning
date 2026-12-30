@@ -1,7 +1,7 @@
-name: Review only — native orbital room ordinary paired routes
+name: Review only — remaining native orbital room entrances
 on:
   push:
-    branches: [review/native-orbital-rooms-ordinary]
+    branches: [review/native-orbital-rooms-entrance]
 permissions:
   contents: read
 jobs:
@@ -11,12 +11,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - side: baseline
-            device: phone
-            ref: 903776c4a34f37d03d53e78652b4d2707a1c902f
-          - side: baseline
-            device: desktop
-            ref: 903776c4a34f37d03d53e78652b4d2707a1c902f
           - side: candidate
             device: phone
             ref: f8ce4d9114e00c0a9cbe1ebf19d17c124f1ac823
