@@ -76,7 +76,7 @@ function privateLocker(id,write=false){
 // Pure read: opening the pack does not create a record or change save data.
 export function capitalLocker(){
   const id=capitalLockerAccess(G);
-  return id?{id,name:capitalDefinition(id).name,capacity:capitalLockerCapacity(id),box:privateLocker(id)}:null;
+  return id?{id,name:capitalDefinition(id).name,tier:capitalDefinition(id).tier,capacity:capitalLockerCapacity(id),box:privateLocker(id)}:null;
 }
 // stored gear from a save has no uid until something looks at it
 function box(name,capitalId) {
@@ -339,7 +339,7 @@ export const transfer = (from, to, ref, n = 1) => tx(() => {
   if (!BOXES.includes(from) || !BOXES.includes(to) || from === to) return no('Nowhere to move it');
   if (!whole(n)) return no('Not a quantity');
   const privateMove=from==='capital'||to==='capital',capitalId=privateMove?capitalLockerAccess(G):null;
-  if(privateMove&&(!capitalId||(from!=='pack'&&to!=='pack')))return no('Board your active corvette to move items between its locker and your pack');
+  if(privateMove&&(!capitalId||(from!=='pack'&&to!=='pack')))return no('Board your active capital vessel to move items between its locker and your pack');
   const s = R.rpgState(), src = from === 'pack' ? null : box(from,capitalId), dst = to === 'pack' ? null : box(to,capitalId);
   if (ref?.gear != null) {
     const it = (src ? src.gear : s.inventory).find(g => g.uid === ref.gear);
@@ -353,7 +353,7 @@ export const transfer = (from, to, ref, n = 1) => tx(() => {
   const d = R.def(ref?.item); if (!d || !(B.PACKED.includes(d.kind) || held(d))) return no('Cannot be moved');
   if (dst && d.kind === 'quest') return no('Quest items stay with you');
   if (dst && held(d)) return no('Materials and goods ride in the hold');
-  if(to==='capital'&&inBox(dst,d.id)+n>CAPITAL_LOCKER_MAX_COUNT)return no('That corvette locker stack is full');
+  if(to==='capital'&&inBox(dst,d.id)+n>CAPITAL_LOCKER_MAX_COUNT)return no('That capital locker stack is full');
   if (n > (src ? inBox(src, d.id) : R.itemCount(d.id))) return no('You do not have that many');
   if (!dst) { if (!receive(d, d, n)) return no(held(d) ? 'Hold full' : 'Pack full'); }
   else { if (!hasLine(dst, d.id) && full(to, dst, capitalId)) return no(`The ${to} is full`); addLine(dst.bag, d.id, n); }

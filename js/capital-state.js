@@ -8,10 +8,10 @@ export const CAPITAL_HOME_ZONE = 'space';
 export const CAPITAL_ZONES = Object.freeze(['space','kharuun-orbit','elyndra-orbit','chandra-orbit','habes-orbit']);
 export const capitalOrbitName=zone=>({space:'Veyra','kharuun-orbit':'Kharuun','elyndra-orbit':'Elyndra','chandra-orbit':'Chandra','habes-orbit':'Habes'}[zone]||'Unknown');
 // Only actual playable implementations may be listed.
-export const CAPITAL_AVAILABLE = Object.freeze(['sentinel','wayfarer','bastion']);
+export const CAPITAL_AVAILABLE = Object.freeze(['sentinel','wayfarer','bastion','resolute']);
 // Personal storage slots, not freight capacity. The available hull registry
 // remains the only ownership authority; no locker can commission a vessel.
-const LOCKER_SLOTS=Object.freeze({sentinel:32,wayfarer:48,bastion:40});
+const LOCKER_SLOTS=Object.freeze({sentinel:32,wayfarer:48,bastion:40,resolute:64});
 export const capitalLockerCapacity=id=>Object.hasOwn(LOCKER_SLOTS,id)?LOCKER_SLOTS[id]:0;
 export const CAPITAL_LOCKER_MAX_COUNT=9999;
 const plain = v => v != null && typeof v === 'object' && !Array.isArray(v);

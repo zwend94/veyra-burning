@@ -1,5 +1,7 @@
 # External asset acquisition and visual-fidelity intake
 
+Resource priority, registry use, licence and provenance rules and the justification required when a suitable free resource is bypassed are in [AGENTS.md](../AGENTS.md#free-resource-first-development-policy). This file holds the source records and candidate tables that policy points to.
+
 Owner assignment 2026-12-27; base c548b474. Selective acquisition complements the existing asset registry, #111 native placements, [Art Bible](ART_BIBLE.md), [asset utilization](ASSET_UTILIZATION.md), [asset integration](ASSET_INTEGRATION.md), and [plugin capabilities](PLUGIN_CAPABILITIES.md). No bulk imports, paid generation, or automatic adoption of mirrors.
 
 ## Verified source registry

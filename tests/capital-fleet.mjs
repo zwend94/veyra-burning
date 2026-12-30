@@ -26,7 +26,7 @@ registerOrbit({zone:'space',capitals:()=>caps,dockPolicy:(pl)=>({ok:pl.cap.facti
 const yard={id:'zenith',zone:'space'}, other={id:'halden',zone:'city'};
 const state={v:2,story:2,credits:200000,flags:{met:{intro:true}},owned:['kestrel'],ship:'kestrel',fleet:{kestrel:{wear:.6}},cargo:{ore:2},places:[],handles:[],zone:'space',mode:'foot',api:{dockedAt:()=>yard.id}};
 assert.equal(capitalOffer(state,'sentinel',other).listed,false);
-assert.equal(capitalOffer(state,'resolute',yard).listed,false);
+assert.equal(capitalOffer(state,'resolute',yard).listed,true);assert.equal(capitalOffer(state,'resolute',yard).ok,false,'listed authored frigate remains unaffordable at 200000');
 assert.equal(capitalOffer({...state,credits:10},'sentinel',yard).ok,false);
 assert.equal(buyCapital({...state,flags:{prologue:'chart'}},'sentinel',yard).ok,false);
 assert.equal(activeCapital(state),null);
@@ -40,13 +40,39 @@ assert.equal(facility.purchase('sentinel',yard).ok,false);assert.equal(state.cre
 const {cap,pl}=facility.berth;
 assert.equal(pl.npcs.length,0,'bridge interaction does not spawn a conflicting named NPC');
 assert.equal(state.handles[0].pos.distanceTo(pl.spots.briefCapitalHangar),1);
-{const bunk=state.handles.find(h=>h.label==='Rest in your bunk');assert.ok(bunk,'owned corvette has a crew bunk');assert.equal(bunk.pos.distanceTo(pl.spots.briefCapitalBunk),1);
+const oldBunk=state.handles.find(h=>h.label==='Rest in your bunk');
+{const bunk=oldBunk;assert.ok(bunk,'owned corvette has a crew bunk');assert.equal(bunk.pos.distanceTo(pl.spots.briefCapitalBunk),1);
  const {restAboard}=await import('../js/capital-rest.js'),{ui}=await import('../js/ui.js'),{P}=await import('../js/player.js');
- const was={fade:ui.fade,toast:ui.toast},saves=[];ui.fade=async()=>true;ui.toast=()=>{};G.api={...(G.api||{}),save:()=>saves.push(1)};
- Object.assign(P,{hp:3,maxHp:100,focus:0,focusMax:50,charges:0,chargeMax:3});G.mode='foot';G.player={alive:true};G.crossing=false;G.prologueActive=false;
- G.heat=1;assert.equal(restAboard(),false,'no rest while a patrol searches');assert.equal(P.hp,3);
- G.heat=0;assert.equal(restAboard(),true);await new Promise(r=>setTimeout(r,20));assert.deepEqual([P.hp,P.focus,P.charges,saves.length],[100,50,3,1]);
- G.mode='fly';assert.equal(restAboard(),false);G.mode='foot';Object.assign(ui,was);}
+ const was={fade:ui.fade,toast:ui.toast},oldApi=state.api,oldPlayer=state.player,oldHeat=state.heat,oldFight=state.fight,oldSkip=state.skip;
+ let saves=[],fades=[],resolveFade=null,busy=false,dock=CAPITAL_BERTH;
+ ui.fade=on=>{fades.push(on);return on?new Promise(r=>{resolveFade=r;}):Promise.resolve(true);};ui.toast=()=>{};
+ state.api={...state.api,dockedAt:()=>dock,busy:()=>busy,save:()=>saves.push({flags:state.flags,player:state.player,zone:state.zone})};
+ state.player=P;state.heat=0;state.fight=0;state.skip=null;
+ const origin=state.flags,spot=pl.spots.briefCapitalBunk,reset=()=>{Object.assign(P,{alive:true,hp:3,maxHp:100,focus:0,focusMax:50,charges:0,chargeMax:3,since:12});P.pos.copy(spot);},vitals=()=>[P.hp,P.focus,P.charges];
+ const flush=async(on=true)=>{assert.ok(resolveFade);const f=resolveFade;resolveFade=null;f(on);await new Promise(r=>setTimeout(r,0));};
+ reset();const ledger=()=>JSON.stringify([state.flags,state.credits,state.cargo,state.ship,state.fleet,state.last,state.lastZone]);const before=ledger();
+ const refuse=async label=>{assert.equal(await bunk.f(),false,label);assert.deepEqual(vitals(),[3,0,0],label);assert.equal(saves.length,0,label);assert.equal(resolveFade,null,label);};
+ assert.equal(restAboard(),false,'direct unbound call cannot rest');
+ for(const [label,apply,undo] of [
+  ['patrol hunting',()=>state.heat=1,()=>state.heat=0],['any wanted heat',()=>state.heat=.4,()=>state.heat=0],
+  ['actively working',()=>busy=true,()=>busy=false],['fight',()=>state.fight=1,()=>state.fight=0],['recent damage',()=>P.since=2,()=>P.since=12],
+  ['remote deck',()=>P.pos.x+=20,()=>P.pos.copy(spot)],['wrong berth',()=>dock='cinder',()=>dock=CAPITAL_BERTH],
+  ['flight',()=>state.mode='fly',()=>state.mode='foot'],['dead',()=>P.alive=false,()=>P.alive=true],['crossing',()=>state.crossing=true,()=>state.crossing=false],
+  ['pending skip',()=>state.skip={},()=>state.skip=null],['prologue',()=>state.prologueActive=true,()=>state.prologueActive=false]
+ ]){apply();await refuse(label);undo();}
+ // Native actual bunk callback captures before the first lazy import.
+ const pre=bunk.f();state.flags={...origin};assert.equal(await pre,false,'slot switched during import');assert.equal(resolveFade,null);assert.equal(saves.length,0);state.flags=origin;
+ assert.equal(await bunk.f(),true);state.flags={...origin};const fadeCount=fades.length;await flush();assert.equal(fades.length,fadeCount,'stale slot must not change the new fade');assert.deepEqual(vitals(),[3,0,0],'same hull/zone but replacement slot cannot refill');assert.equal(saves.length,0);state.flags=origin;
+ assert.equal(await bunk.f(),true);state.flags={slot2:true};state.zone='city';dock='halden';P.pos.set(0,0,0);await flush();assert.deepEqual(vitals(),[3,0,0]);assert.equal(saves.length,0,'old fade cannot save replacement slot/world');state.flags=origin;state.zone='space';dock=CAPITAL_BERTH;reset();
+ assert.equal(await bunk.f(),true);const nextPlayer={alive:true,hp:9,maxHp:100,focus:2,focusMax:50,charges:0,chargeMax:3,since:12,pos:spot.clone()};state.player=nextPlayer;await flush();assert.deepEqual([nextPlayer.hp,nextPlayer.focus,nextPlayer.charges],[9,2,0]);assert.deepEqual(vitals(),[3,0,0]);assert.equal(saves.length,0);state.player=P;
+ assert.equal(await bunk.f(),true);state.places.splice(state.places.indexOf(pl),1);await flush();assert.deepEqual(vitals(),[3,0,0]);assert.equal(saves.length,0,'removed mounted berth cannot save');state.places.push(pl);
+ for(const [label,apply,undo] of [['moved after offer',()=>P.pos.x+=20,()=>P.pos.copy(spot)],['job after offer',()=>busy=true,()=>busy=false],['recent damage after offer',()=>P.since=2,()=>P.since=12]]){assert.equal(await bunk.f(),true);apply();await flush();assert.deepEqual(vitals(),[3,0,0],label);assert.equal(saves.length,0);undo();}
+ assert.equal(await bunk.f(),true);await flush(false);assert.deepEqual(vitals(),[3,0,0]);assert.equal(saves.length,0,'cancelled fade cannot rest');
+ assert.equal(await bunk.f(),true);assert.equal(await bunk.f(),false,'duplicate pending rest refused');await flush();assert.deepEqual([P.hp,P.focus,P.charges,saves.length],[100,50,3,1]);assert.equal(saves[0].flags,origin);assert.equal(saves[0].player,P);assert.equal(saves[0].zone,'space');assert.equal(ledger(),before,'valid rest preserves fleet, inventory and recovery position');
+ assert.equal(await bunk.f(),false,'full rested vitals cannot duplicate save');assert.equal(saves.length,1);
+ state.api=oldApi;state.player=oldPlayer;state.heat=oldHeat;state.fight=oldFight;state.skip=oldSkip;Object.assign(ui,was);
+ console.log('ok private bunk live mount and exact request across import/fade, stale slot/player/world/mount and unsafe state denied, valid refill and single save');
+}
 assert.equal(state.places.length,1);assert.equal(state.handles.length,3);
 assert.equal(cap.group.parent,zoneRoot('space'));assert.equal(savedPlace(state.places,CAPITAL_BERTH,'space'),pl);
 assert.equal(dockDecision(pl,state).ok,true);assert.equal(dockDecision(pl,{...state,zone:'kharuun-orbit'}).ok,false);
@@ -74,6 +100,7 @@ assert.equal(state.places.length,0);assert.equal(state.handles.length,0);assert.
 assert.equal(caps[CAPITAL_BERTH],undefined);assert.equal(CAPS[CAPITAL_BERTH],undefined);
 assert.equal(groundAt(p.x,p.y+2,p.z),-Infinity);
 facility.sync('space');assert.equal(state.places.length,1);assert.equal(activeCapital(state),'sentinel');
+assert.equal(oldBunk.f(),false,'obsolete mounted bunk handle cannot act after remount of same hull');
 facility.sync('space');assert.equal(state.places.length,1);assert.equal(state.handles.length,3);
 const remoteCaps={};registerOrbit({zone:'kharuun-orbit',capitals:()=>remoteCaps});
 state.api.dockedAt=()=>CAPITAL_BERTH;

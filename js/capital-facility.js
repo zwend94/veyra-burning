@@ -11,11 +11,11 @@ import { HPOS } from './habes-data.js';
 import { buildCapital } from './capitals.js';
 import { makeDockPlace, chartFacility } from './orbit-facilities.js';
 import { linkNodes, populate } from './crowd.js';
-import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, CAPITAL_ZONES } from './capital-state.js';
+import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, CAPITAL_ZONES, capitalLockerAccess } from './capital-state.js';
 import { capitalDefinition } from './capital-catalog.js';
 
 export const SENTINEL_POSITION = Object.freeze([-6800,1800,-6200]);
-const builders = {sentinel:'ownedSentinel',wayfarer:'ownedWayfarer',bastion:'ownedBastion'};
+const builders = {sentinel:'ownedSentinel',wayfarer:'ownedWayfarer',bastion:'ownedBastion',resolute:'ownedResolute'};
 const offset=(p,x,y,z)=>Object.freeze([p[0]+x,p[1]+y,p[2]+z]);
 const anchors=Object.freeze({space:SENTINEL_POSITION,'kharuun-orbit':offset([KPOS.x,KPOS.y,KPOS.z],-9600,1800,9500),'elyndra-orbit':offset(ECENTER,-11200,2200,12800),'chandra-orbit':offset(CCENTER,-11600,2100,12400),'habes-orbit':offset(HPOS,-11600,2300,12300)});
 export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
@@ -30,9 +30,12 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
   const f = new THREE.Mesh(new THREE.PlaneGeometry(90,26),new THREE.MeshBasicMaterial({color:0x40c8d0,transparent:true,opacity:.13,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));
   f.position.set(x,y+13,z); group.add(f);
   boxes.push({x0:pos.x+x-46,x1:pos.x+x+46,y0:pos.y+y-1,y1:pos.y+y+28,z0:pos.z+z,z1:pos.z+z+1.5,foot:true});
-  const def = { type:'corvette', name:d.name+' • your ship', p:[...anchors[zone]], fac:'civil',blurb:'Your private corvette. Dock your ordinary spacecraft, visit the bridge or use the hangar.' };
+  const def = { type:d.tier, name:d.name+' • your ship', p:[...anchors[zone]], fac:'civil',blurb:`Your private ${d.tier}. Dock your ordinary spacecraft, visit the bridge or use the hangar.` };
   const cap = { id:CAPITAL_BERTH,ownedHull:id,name:def.name,type:d.tier,faction:'civil',group,fore:b.fore,aft:b.aft,boxes,defs:[],subs:[],dock:b.dock,pos,r:b.r,length:b.length,alive:true,shielded:false,locked:false,dying:0 };
   const pl = makeDockPlace(zone,CAPITAL_BERTH,cap,def,{folk:5,seed:831,lampColor:0x98e6d3});
+  // Only the extended authored deck opts into actual room/corridor rectangles.
+  if(b.dock.areas)pl.contains=p=>b.dock.areas.some(a=>{const x=p.x-pos.x,y=p.y-pos.y,z=p.z-pos.z;return x>a.x0-1&&x<a.x1+1&&y>a.y0-4&&y<a.y1+1&&z>a.z0-1&&z<a.z1+1;});
+  if(b.dock.lamps)pl.lamps.push(...b.dock.lamps.map(([x,y,z,c])=>[x+pos.x,y+pos.y,z+pos.z,c]));
   // Existing standard rooms and corridors support a connected crowd graph.
   pl.links=linkNodes(pl.nodes,pl.boxes.filter(k=>Math.abs(k.y0-pl.y)<40),90);
   populate(pl);
@@ -46,7 +49,7 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
 // Called before saved-place lookup and on zone entry/exit. Keeps one berth
 // alive iff the owning campaign is viewing its selected orbit; no resources
 // from persistent ownership are mounted in another planetary zone.
-export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CAPITAL_HOME_ZONE),onHangar=()=>{},onNavigate=()=>{},onRest=()=>import('./capital-rest.js').then(m=>m.restAboard()),onClear=()=>{}}) {
+export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CAPITAL_HOME_ZONE),onHangar=()=>{},onNavigate=()=>{},onRest=request=>import('./capital-rest.js').then(m=>request.valid()?m.restAboard(request):false),onClear=()=>{}}) {
   let current=null, handles=[], removeProvider=null, registry=null;
   function clear() {
     if (!current) return;
@@ -82,9 +85,17 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
       const h={get zone(){return state.mode==='foot'?zone:'';},pos,r:3,label,f,remove(){}};
       state.handles.push(h);handles.push(h);
     };
-    add('briefCapitalHangar','Open your corvette hangar',onHangar);
+    add('briefCapitalHangar',`Open your ${current.cap.type} hangar`,onHangar);
     add('briefCapitalNav','Plot a capital passage',onNavigate);
-    add('briefCapitalBunk','Rest in your bunk',onRest);
+    const mounted=current;
+    add('briefCapitalBunk','Rest in your bunk',()=>{
+      const flags=state.flags,player=state.player,point=mounted.pl.spots.briefCapitalBunk;
+      // Bind this exact live mount and request before the asynchronous import.
+      const valid=()=>current===mounted&&state.flags===flags&&state.player===player&&state.zone===zone&&capitalLockerAccess(state)===mounted.id&&state.places.includes(mounted.pl)&&point===mounted.pl.spots.briefCapitalBunk&&!state.skip&&
+        player?.pos&&[player.pos.x,player.pos.y,player.pos.z,point.x,point.y,point.z].every(Number.isFinite)&&Math.hypot(player.pos.x-point.x,player.pos.y-point.y,player.pos.z-point.z)<=4;
+      if(!valid())return false;
+      return onRest({state,flags,zone,player,cap:mounted.cap,point,valid});
+    });
     return true;
   }
   function purchase(id,facility) {

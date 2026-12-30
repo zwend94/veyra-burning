@@ -1,6 +1,6 @@
 # Animation pipeline
 
-How authored animation is made, played and checked. The character models and their rig are in [CHARACTER_PIPELINE.md](CHARACTER_PIPELINE.md).
+How authored animation is made, played and checked. The character models and their rig are in [CHARACTER_PIPELINE.md](CHARACTER_PIPELINE.md). Clips must meet items 8 and 9 of the [Low minimum fidelity](VISUAL_STANDARDS.md#low-minimum-fidelity-permanent) at Low.
 
 ## State
 

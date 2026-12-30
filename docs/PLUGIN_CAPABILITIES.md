@@ -1,6 +1,6 @@
 # Plugin and production capability registry
 
-The mandatory policy is [AGENTS.md](../AGENTS.md#mandatory-plugin-first-workflow). Discover relevant integrations before implementation in every session and worker. Prefer suitable fal/Magnific generation for new high-quality assets and Figma for interfaces, while reusing validated existing assets and preserving native integration. No unapproved spending or credentials in source. A listed tool is not demonstrated output.
+The mandatory policy is [AGENTS.md](../AGENTS.md#mandatory-plugin-first-workflow), which sits at level 3 of the [free-resource-first policy](../AGENTS.md#free-resource-first-development-policy). This file is the level 3 evidence ledger; resource priority, registries and paid-spend authorization are defined there. Discover relevant integrations before implementation in every session and worker. Prefer suitable fal/Magnific generation for new high-quality assets and Figma for interfaces, while reusing validated existing assets and preserving native integration. No unapproved spending or credentials in source. A listed tool is not demonstrated output.
 
 ## Current non-destructive audit — 2026-12-28
 

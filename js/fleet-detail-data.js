@@ -84,5 +84,6 @@ export const HULLS = Object.freeze({
 });
 // The corvette layout is fitted to the Sentinel's shape only (210 m); another
 // corvette stays bare until it has rows of its own, so nothing floats.
-export const hullFor = cap => cap.id === 'zenith' ? HULLS.zenith :
+// The original 345m player-owned Resolute is not the NPC frigate shape.
+export const hullFor = cap => cap.ownedHull === 'resolute' ? null : cap.id === 'zenith' ? HULLS.zenith :
   cap.type === 'corvette' && cap.length !== 210 ? null : HULLS[cap.type] || null;

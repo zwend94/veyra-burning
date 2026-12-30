@@ -51,6 +51,12 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
   const target = () => runOn() ? runPosition() : salvage.pos;
   const activeFlight = () => !G.prologueActive && G.zone === zone && G.player?.alive && G.mode === 'fly' && G.veh?.zone === zone && G.veh.D.space && !G.skip && !G.crossing;
   const standAt = () => !G.prologueActive && G.zone === zone && G.mode === 'foot' && G.player?.alive && !!office && near(G.player.pos, office, 4);
+  // A deferred dispatch/menu choice belongs to the loaded desk and save
+  // session that offered it, even when Continue returns to the same position.
+  const localChoice = action => {
+    const flags=G.flags,mounted=local;
+    return () => { if (mounted && local===mounted && G.flags===flags && !G.crossing && standAt()) action(); };
+  };
   const slowAt = site => activeFlight() && near(G.veh.pos, site === salvage ? target() : site.pos, 90) && G.veh.vel.length() <= 48;
   const message = text => ui.toast(text, 'info');
   const checkpoint = (action, id = contract.id) => advanceOperation(G.flags, zone, id, action);
@@ -81,7 +87,7 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
     return ui.choose({name:desk,sub:'Survey archive',
       text:[`${pages.length} of ${prospects.length} local prospects recorded. ${remaining ? 'The unrecorded locations remain open to independent pilots; their findings are yours to discover.' : 'Every local finding is in your archive, and every site remains charted.'}`,
         ...pages.map(s => `${s.name}: ${s.discovery}`)],
-      opts:[{t:'Back to dispatch',f:contact},{t:'Leave'}]});
+      opts:[{t:'Back to dispatch',f:localChoice(contact)},{t:'Leave'}]});
   }
   function contact() {
     if (!standAt()) return;
@@ -92,7 +98,7 @@ export function createOrbitalOperations({ zone, dock, counter, desk, contract, s
       if (rs === 3) return turnInRun();
       if (rs === 1 || rs === 2) return G.api.radio(desk, rs === 2 ? 'The standing canister is clear. Slow beside it and bring the manifest back.' : 'The standing run is in your orbital chart. Reach the canister first.');
       return ui.choose({name:desk,sub:'Manifest settled',text:`Your dispatch is settled. ${count} of ${prospects.length} local prospects recorded. The marked sites remain open to independent pilots. ${done ? 'Today\'s standing run is settled; the desk posts another tomorrow.' : 'The desk posts a standing run each day, at a smaller fee.'}`,
-        opts:[...options,...(done ? [] : [{t:'Take today\'s standing run',note:`${Math.round(reward.credits * RUN_SHARE)} credits`,f:()=>startRun(today)}]),{t:'Review survey archive',note:`${count}/${prospects.length} recorded`,f:archive},{t:'Leave'}]});
+        opts:[...options,...(done ? [] : [{t:'Take today\'s standing run',note:`${Math.round(reward.credits * RUN_SHARE)} credits`,f:localChoice(()=>startRun(today))}]),{t:'Review survey archive',note:`${count}/${prospects.length} recorded`,f:localChoice(archive)},{t:'Leave'}]});
     }
     if (n === 3) {
       if (!checkpoint('turnIn')) return;
