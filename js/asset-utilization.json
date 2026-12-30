@@ -1030,5 +1030,149 @@
   "zenith-dining-booth-high": {
     "status": "Mounted",
     "locations": "Footings public seating and Habes: near-field high detail within 14 m, 5,518 triangles / 3 draws; original `zenith-dining-booth` placement, collision and envelope unchanged."
+  },
+  "workshop-tool-chest": {
+    "status": "Mounted",
+    "locations": "Footings [-124.6,105.4]; 900 triangles / 2 draws."
+  },
+  "workshop-tool-chest-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-tool-chest` at Footings [-124.6,105.4]; 2,299 triangles / 2 draws."
+  },
+  "workshop-tool-chest-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-tool-chest` at Footings [-124.6,105.4]; 4,200 triangles / 2 draws."
+  },
+  "workshop-generator": {
+    "status": "Mounted",
+    "locations": "Footings [-111.2,105.3], [-19.2,5.4]; 899 triangles / 2 draws."
+  },
+  "workshop-generator-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-generator` at Footings [-111.2,105.3], [-19.2,5.4]; 2,300 triangles / 2 draws."
+  },
+  "workshop-generator-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-generator` at Footings [-111.2,105.3], [-19.2,5.4]; 4,199 triangles / 2 draws."
+  },
+  "workshop-rack": {
+    "status": "Mounted",
+    "locations": "Footings [-126.4,105.5]; 900 triangles / 2 draws."
+  },
+  "workshop-rack-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-rack` at Footings [-126.4,105.5]; 2,300 triangles / 2 draws."
+  },
+  "workshop-rack-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-rack` at Footings [-126.4,105.5]; 4,200 triangles / 2 draws."
+  },
+  "workshop-welding-cart": {
+    "status": "Mounted",
+    "locations": "Footings [-112.6,105.4]; 899 triangles / 2 draws."
+  },
+  "workshop-welding-cart-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-welding-cart` at Footings [-112.6,105.4]; 2,300 triangles / 2 draws."
+  },
+  "workshop-welding-cart-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-welding-cart` at Footings [-112.6,105.4]; 4,200 triangles / 2 draws."
+  },
+  "workshop-trolley": {
+    "status": "Mounted",
+    "locations": "Footings [-114.2,105.2]; 900 triangles / 2 draws."
+  },
+  "workshop-trolley-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-trolley` at Footings [-114.2,105.2]; 2,300 triangles / 2 draws."
+  },
+  "workshop-trolley-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-trolley` at Footings [-114.2,105.2]; 4,200 triangles / 2 draws."
+  },
+  "workshop-barrel": {
+    "status": "Mounted",
+    "locations": "Footings [-21.9,7.2]; 900 triangles / 2 draws."
+  },
+  "workshop-barrel-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-barrel` at Footings [-21.9,7.2]; 2,300 triangles / 2 draws."
+  },
+  "workshop-barrel-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-barrel` at Footings [-21.9,7.2]; 2,682 triangles / 2 draws."
+  },
+  "workshop-crate": {
+    "status": "Mounted",
+    "locations": "Footings [-122.2,105.3]; 900 triangles / 1 draws."
+  },
+  "workshop-crate-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-crate` at Footings [-122.2,105.3]; 2,300 triangles / 1 draws."
+  },
+  "workshop-crate-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-crate` at Footings [-122.2,105.3]; 4,200 triangles / 1 draws."
+  },
+  "workshop-jerrycan": {
+    "status": "Mounted",
+    "locations": "Footings [-110.3,105.4], [23.4,-23.8]; 899 triangles / 2 draws."
+  },
+  "workshop-jerrycan-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-jerrycan` at Footings [-110.3,105.4], [23.4,-23.8]; 2,299 triangles / 2 draws."
+  },
+  "workshop-jerrycan-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-jerrycan` at Footings [-110.3,105.4], [23.4,-23.8]; 4,199 triangles / 2 draws."
+  },
+  "workshop-stool": {
+    "status": "Mounted",
+    "locations": "Footings [-124.6,104.4]; 899 triangles / 2 draws."
+  },
+  "workshop-stool-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-stool` at Footings [-124.6,104.4]; 2,299 triangles / 2 draws."
+  },
+  "workshop-stool-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-stool` at Footings [-124.6,104.4]; 4,200 triangles / 2 draws."
+  },
+  "workshop-radio": {
+    "status": "Mounted",
+    "locations": "Footings [-30,38]; 899 triangles / 2 draws."
+  },
+  "workshop-radio-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-radio` at Footings [-30,38]; 2,299 triangles / 2 draws."
+  },
+  "workshop-radio-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-radio` at Footings [-30,38]; 4,199 triangles / 2 draws."
+  },
+  "quarters-lounge-chair": {
+    "status": "Mounted",
+    "locations": "Footings [21.4,43.6]; 900 triangles / 2 draws."
+  },
+  "quarters-lounge-chair-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `quarters-lounge-chair` at Footings [21.4,43.6]; 2,300 triangles / 2 draws."
+  },
+  "quarters-lounge-chair-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `quarters-lounge-chair` at Footings [21.4,43.6]; 4,200 triangles / 2 draws."
+  },
+  "quarters-sofa": {
+    "status": "Mounted",
+    "locations": "Footings [20.6,41.4]; 900 triangles / 1 draws."
+  },
+  "quarters-sofa-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `quarters-sofa` at Footings [20.6,41.4]; 2,300 triangles / 1 draws."
+  },
+  "quarters-sofa-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `quarters-sofa` at Footings [20.6,41.4]; 2,728 triangles / 1 draws."
   }
 }

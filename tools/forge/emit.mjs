@@ -59,7 +59,9 @@ const RAYS = Array.from({ length: 40 }, (_, i) => {
 
 // Colour, normal and occlusion for every corner. `reach` is how far, in metres,
 // a neighbouring part still darkens a surface.
-export function bake(mesh, { reach = 1.6, grime = .22, floor = null, seed = 'forge' } = {}) {
+// `shared` reuses one occlusion sample for corners at the same place facing the
+// same way, which dense imported meshes are full of. Forge recipes leave it off.
+export function bake(mesh, { reach = 1.6, grime = .22, floor = null, seed = 'forge', shared = false } = {}) {
   const faces = mesh.faces.map(f => {
     const raw = normalOf(f.p), size = Math.hypot(...raw);
     return size > 1e-9 ? { ...f, n: mul(raw, 1 / size), w: size * (f.soft ? 1e-4 : 1) } : null;
@@ -69,24 +71,31 @@ export function bake(mesh, { reach = 1.6, grime = .22, floor = null, seed = 'for
   for (const f of faces) for (const p of f.p) { const k = f.g + ':' + key(p); if (!near.has(k)) near.set(k, []); near.get(k).push(f); }
   const blocked = occluder(faces.filter(f => f.m !== GLOW).flatMap(f => f.p.slice(2).map((_, i) => [f.p[0], f.p[i + 1], f.p[i + 2]])));
   const ys = faces.flatMap(f => f.p.map(p => p[1])), low = floor ?? Math.min(...ys), tall = Math.max(...ys) - low || 1;
-  const rnd = stream(seed), panels = new Map();
+  const rnd = stream(seed), panels = new Map(), sampled = new Map();
   for (const f of faces) {
     if (!panels.has(f.g)) panels.set(f.g, .955 + rnd() * .09);
     const mid = mul(f.p.reduce(add, [0, 0, 0]), 1 / f.p.length), limit = Math.cos(f.crease * Math.PI / 180) - 1e-6;
-    f.v = f.p.map(p => {
+    // `cc` is a colour per corner, for imported models sampled from a texture.
+    f.v = f.p.map((p, corner) => {
+      const paint = f.cc?.[corner] ?? f.c;
       const beside = near.get(f.g + ':' + key(p)).filter(o => o === f || dot(o.n, f.n) >= limit);
       const n = unit(beside.reduce((s, o) => add(s, mul(o.n, o.w)), [0, 0, 0]));
-      if (!f.ao) return { p, n, c: f.c };
+      if (!f.ao) return { p, n, c: paint };
       const s = unit(cross(n, Math.abs(n[1]) > .9 ? [1, 0, 0] : [0, 1, 0])), t = cross(n, s);
       // Start a little inside the face, so a part standing on the corner
       // darkens it instead of blacking it out.
-      const from = add(lerp(p, mid, .12), mul(f.n, .006));
-      let open = 0;
-      for (const [x, y, z] of RAYS) if (!blocked(from, add(add(mul(s, x), mul(t, y)), mul(n, z)), reach)) open++;
+      const from = shared ? add(p, mul(n, .006)) : add(lerp(p, mid, .12), mul(f.n, .006));
+      const spot = shared && key(p) + ':' + n.map(v => Math.round(v * 8)).join();
+      let open = shared ? sampled.get(spot) : undefined;
+      if (open === undefined) {
+        open = 0;
+        for (const [x, y, z] of RAYS) if (!blocked(from, add(add(mul(s, x), mul(t, y)), mul(n, z)), reach)) open++;
+        if (shared) sampled.set(spot, open);
+      }
       const light = .42 + .58 * (open / RAYS.length) ** .8;
       const dirt = 1 - grime * (1 - Math.min(1, (p[1] - low) / tall * 1.8)) * (n[1] < -.4 ? 1.2 : .8);
       const lift = 1 + .22 * f.wear;
-      return { p, n, c: f.c.map(v => Math.min(1, v * light * dirt * lift * panels.get(f.g) + .02 * f.wear)) };
+      return { p, n, c: paint.map(v => Math.min(1, v * light * dirt * lift * panels.get(f.g) + .02 * f.wear)) };
     });
   }
   return faces;

@@ -8,11 +8,13 @@ import { manifestFiles, readManifests, readShard } from '../tools/asset-manifest
 import { rows as characters } from '../tools/registry/characters.mjs';
 
 const base = readShard('manifest.json').assets, shard = readShard('manifest-characters.json').assets, ids = Object.keys(characters);
-assert.deepEqual(manifestFiles(), ['manifest.json', 'manifest-characters.json', 'manifest-forge-detail.json']);
+assert.deepEqual(manifestFiles(), ['manifest.json', 'manifest-characters.json', 'manifest-forge-detail.json', 'manifest-workshop-props.json']);
 assert.deepEqual(shard.map(a => a.id), ids, 'every character row is in the shard, in order');
 assert.ok(!base.some(a => ids.includes(a.id)), 'and none is in the base manifest');
 const detail = readShard('manifest-forge-detail.json').assets;
-assert.equal(readManifests().assets.length, base.length + shard.length + detail.length);
+const props = readShard('manifest-workshop-props.json').assets;
+assert.equal(readManifests().assets.length, base.length + shard.length + detail.length + props.length);
+assert.ok(props.every(a => !a.variantOf || props.some(b => b.id === a.variantOf)), 'prop tiers stay in the prop catalogue');
 assert.ok(detail.every(a => a.variantOf && base.some(b => b.id === a.variantOf)), 'every detail row stands in for a base model');
 for (const rows of [base, shard]) assert.ok(rows.length <= ASSET_LIMITS.registry);
 for (const a of shard.filter(a => a.variantOf)) {

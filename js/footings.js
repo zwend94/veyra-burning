@@ -163,8 +163,21 @@ const seatingBoxes=Object.freeze([
 export const FOOTINGS_SEATING=Object.freeze([[31.5,27],[31,32]].map(at=>Object.freeze({
  id:'zenith-dining-booth',at,turn:3,range:30,boxes:seatingBoxes
 })));
-let place = null, highWater = null, golfKiosk = null, publicSeating = null; const golfCam=V3();
-export const suspendFootGolf=()=>{golfKiosk?.suspend();publicSeating?.suspend();};
+// Workshop gear and a waiting corner (CC0 props, tools/intake), each against an
+// existing wall, stall or crate and off the walk lines. [id, x, z, quarter turns, height].
+export const FOOTINGS_PROPS=Object.freeze([
+ // Repair bench along the front of the Ratchet shack, either side of its door.
+ ['workshop-crate',-122.2,105.3,0],['workshop-trolley',-114.2,105.2,0],
+ ['workshop-rack',-126.4,105.5,2],['workshop-tool-chest',-124.6,105.4,2],['workshop-stool',-124.6,104.4,0],
+ ['workshop-welding-cart',-112.6,105.4,2],['workshop-generator',-111.2,105.3,2],['workshop-jerrycan',-110.3,105.4,1],
+ // Stores beside the trade stalls; a set on the west crate.
+ ['workshop-generator',-19.2,5.4,1],['workshop-barrel',-21.9,7.2,0],
+ ['workshop-jerrycan',23.4,-23.8,0],['workshop-radio',-30,38,0,1.4],
+ // Somewhere to wait for a round at the golf kiosk.
+ ['quarters-sofa',20.6,41.4,1],['quarters-lounge-chair',21.4,43.6,1],
+].map(([id,x,z,turn,up=0])=>Object.freeze({id,at:Object.freeze([x,z]),turn,up,range:34})));
+let place = null, highWater = null, golfKiosk = null, publicSeating = null, props = null; const golfCam=V3();
+export const suspendFootGolf=()=>{golfKiosk?.suspend();publicSeating?.suspend();props?.suspend();};
 
 const cutSupply = () => G.flags.ug?.ch === 12 && G.flags.ug.ending === 'floor';
 export function buildFootings({seatingAcquire,seatingManifest}={}) {
@@ -181,6 +194,9 @@ export function buildFootings({seatingAcquire,seatingManifest}={}) {
   publicSeating?.dispose();
   publicSeating=placeAssets({parent:roots.city,zone:'city',rows:FOOTINGS_SEATING.map(q=>({...q,at:[X+q.at[0],Z+q.at[1]],y:pl.y})),acquire:seatingAcquire,manifest:seatingManifest});
   publicSeating.group.name='Footings public dining seating';
+  props?.dispose();
+  props=placeAssets({parent:roots.city,zone:'city',rows:FOOTINGS_PROPS.map(q=>({...q,at:[X+q.at[0],Z+q.at[1]],y:pl.y+q.up}))});
+  props.group.name='Footings workshop props';
   return (place = pl);
 }
 
@@ -239,6 +255,7 @@ export function updateFootings(cam, dt) {
   if (!place) return;
   golfKiosk?.update(dt,golfCam.set(cam.x-place.x-26,cam.y-place.y,cam.z-place.z-39));
   publicSeating?.update(dt,cam);
+  props?.update(dt,cam);
   highWater.visible = G.flags.ug?.ch === 12 && G.flags.ug.ending === 'bell';
   for (const b of boards) b.visible = b.position.distanceTo(cam) < 300;
   place.group.visible = cam.y < -640 && Math.hypot(cam.x - place.x, cam.z - place.z) < 600;

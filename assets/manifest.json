@@ -12,12 +12,17 @@
       "file": "manifest-forge-detail.json",
       "bytes": 24023,
       "sha256": "2d432619473a4d0c9fd7005d709aef9624d2910b8b67918d5f8e9f48543792d0"
+    },
+    {
+      "file": "manifest-workshop-props.json",
+      "bytes": 131384,
+      "sha256": "dfdc9d14939fa0cf7bbce5da773cd3577d2955dbe6bf1a62595a93989be60321"
     }
   ],
   "index": {
     "file": "catalogue-index.json",
-    "bytes": 649,
-    "sha256": "4c96a3ebc6c04ce872239bc5a275848d03c14bf8d91571cffeb827feb8690fc5"
+    "bytes": 1519,
+    "sha256": "de9d5931167dac16d67f71e4a6544def179fc8ae991e296b95753209adb7c7cc"
   },
   "assets": [
     {

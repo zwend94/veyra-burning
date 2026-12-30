@@ -187,3 +187,21 @@ Four follow-up original creature GLBs (Dune raker, Terrace sieve, Reef comb, Min
 **Listener and Zenith quality geometry.** The two Listener landmark and Zenith crown-spire tier pairs are original project Apache-2.0 geometry from the existing `tools/build-landmark-assets.mjs` and `tools/build-fleet-assets.mjs` builders, no imported mesh or texture.
 
 **Recovered held quality candidates.** Original Apache-2.0 contributor geometry only: market-vendor Medium/High from [exact historical generator](https://github.com/zwend94/veyra-burning/blob/72f1678418f36e29c60c94a78143f9adb7ae11cc/tools/build-cast-assets.mjs); witness-terminal Medium/High from [exact historical generator](https://github.com/zwend94/veyra-burning/blob/2956086102b354d12b28ad3939376dda7079891b/tools/build-asset-library.mjs). These exact binaries are catalogued as exceptions, not automatic gameplay quality replacements. No outside mesh, texture, audio or provider generation.
+
+<!-- CC0 props taken in by tools/build-intake-assets.mjs; exact source files and hashes in tools/intake/polyhaven-lock.json. -->
+**Poly Haven props (CC0).** Each file is a Blender-simplified copy of the named model with its texture colour sampled into vertices; `-medium` and `-high` files of the same name are its detail tiers. Poly Haven assets are CC0 and need no credit; we credit Poly Haven and the authors anyway.
+
+| File | Title | Author | Licence | Source page | Added |
+|---|---|---|---|---|---|
+| `props/workshop-tool-chest.glb` | Workshop tool chest | Yann Kervran, John Hutcheson / Poly Haven | CC0-1.0 | [metal_tool_chest](https://polyhaven.com/a/metal_tool_chest) | 2026-12-30 |
+| `props/workshop-generator.glb` | Portable generator | James Ray Cock / Poly Haven | CC0-1.0 | [portable_generator](https://polyhaven.com/a/portable_generator) | 2026-12-30 |
+| `props/workshop-rack.glb` | Worn storage rack | Luca B / Poly Haven | CC0-1.0 | [worn_metal_rack](https://polyhaven.com/a/worn_metal_rack) | 2026-12-30 |
+| `props/workshop-welding-cart.glb` | Welding cart | Georgii Gorbunov / Poly Haven | CC0-1.0 | [portable_welding_cart](https://polyhaven.com/a/portable_welding_cart) | 2026-12-30 |
+| `props/workshop-trolley.glb` | Storage trolley | Jule Bielitz / Poly Haven | CC0-1.0 | [industrial_storage_cart](https://polyhaven.com/a/industrial_storage_cart) | 2026-12-30 |
+| `props/workshop-barrel.glb` | Steel drum | Jorge Camacho / Poly Haven | CC0-1.0 | [Barrel_01](https://polyhaven.com/a/Barrel_01) | 2026-12-30 |
+| `props/workshop-crate.glb` | Weathered stores crate | Jack Mavar / Poly Haven | CC0-1.0 | [old_military_crate](https://polyhaven.com/a/old_military_crate) | 2026-12-30 |
+| `props/workshop-jerrycan.glb` | Fuel can | Sean Buckley / Poly Haven | CC0-1.0 | [metal_jerrycan](https://polyhaven.com/a/metal_jerrycan) | 2026-12-30 |
+| `props/workshop-stool.glb` | Shop stool | Ulan Cabanilla / Poly Haven | CC0-1.0 | [metal_stool_01](https://polyhaven.com/a/metal_stool_01) | 2026-12-30 |
+| `props/workshop-radio.glb` | Field transceiver | Mateusz Sadek / Poly Haven | CC0-1.0 | [vintage_radio_transceiver](https://polyhaven.com/a/vintage_radio_transceiver) | 2026-12-30 |
+| `props/quarters-lounge-chair.glb` | Lounge chair | Kuutti Siitonen / Poly Haven | CC0-1.0 | [mid_century_lounge_chair](https://polyhaven.com/a/mid_century_lounge_chair) | 2026-12-30 |
+| `props/quarters-sofa.glb` | Two-seat sofa | Kirill Sannikov / Poly Haven | CC0-1.0 | [sofa_02](https://polyhaven.com/a/sofa_02) | 2026-12-30 |
