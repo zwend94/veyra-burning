@@ -34,8 +34,24 @@ Shot: shots/d-board.png
 ## QA-05 Low: on foot, the objective marker can sit under the objective card
 Observed (PLAY): at Halden arrival "Odessa 21 m" is behind the card (shots/d-halden.png). Same family as QA-01.
 
+## QA-06 High: a street mugging kills a new player during the first delivery
+Ticket overlap: none found. PT016/PT017 ask for more activity, not protection.
+Steps: finish Odessa, fly to Canopy, look for Marsh on foot.
+Expected: no lethal side fight during the first delivery, before combat is taught.
+Observed (PLAY, one run; the encounter is random): "Street mugging" began during the delivery. Health 100 to 30 on first reaching Marsh, 15 after the dialogue, then death at the next objective without firing. Respawn 180 m away, 20 cr fee. The fire/aim tip appeared only once the fight was on.
+SRC: js/missions.js newEvent() and events() hold encounters only for steps marked hot.
+Shots: shots/d-marsh4.png, d-after-marsh.png, d-death.png, d-respawn.png
+
+## QA-07 High: "Set waypoint" on a nearby destination does nothing
+Ticket overlap: PT044 (destination discoverability), not this defect.
+Steps: at Halden Terrace, open the map, Shops, Set waypoint on "Hot Broth" (43 m).
+Expected: a marker to follow.
+Observed (PLAY/CALC): the "Waypoint: Hot Broth" message shows, no marker is drawn and G.waypoint is already null.
+SRC: js/main.js:885 clears any waypoint within 150 m, which covers the district's nearest shops.
+Shot: shots/d-map-shops.png
+
 ## Watch items, not yet confirmed
-- Marsh marker points through a building from a natural landing spot; no route cue (shots/d-marsh.png). Automated walker only.
+- Marsh can be reached only by going round; the marker gives no route cue (shots/d-marsh.png). Automated walker only.
 - Phone map: level filter column covers map labels; under one destination visible in the list (shots/ph-map.png).
 
 ## Worked
