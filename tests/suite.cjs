@@ -27,8 +27,9 @@ LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','
 LIST.push(['node-asset-forge','asset-forge.mjs']);
 LIST.push(['node-orbital-service-rooms','orbital-service-rooms.mjs']);
 LIST.push(['node-cinder-crew','cinder-crew.mjs'],['cinder-crew-desktop','cinder-crew-browser.cjs','desktop'],['cinder-crew-phone','cinder-crew-browser.cjs','phone']);
+LIST.push(['node-crowd-outfits','crowd-outfits.mjs'],['crowd-figures-desktop','crowd-figures.cjs','desktop'],['crowd-figures-phone','crowd-figures.cjs','phone']);
 LIST.push(['node-asset-shard','asset-shard.mjs'],['node-character-lifetime','character-lifetime.mjs']);
-LIST.push(...['lord-malek','carnivorous','odessa','tamsin','brannik'].map(who => ['character-'+who,'character-models.cjs',who]));
+LIST.push(...['lord-malek','carnivorous','odessa','tamsin','brannik','sable'].map(who => ['character-'+who,'character-models.cjs',who]));
 LIST.push(['node-asset-places','asset-places.mjs'],['node-asset-cache','asset-cache-sw.cjs'],...['desktop','phone'].map(n=>['asset-cache-'+n,'asset-cache.cjs',n]),['kharuun-copper-interior-desktop','kharuun-copper-interior.cjs','desktop'],['kharuun-copper-interior-phone','kharuun-copper-interior.cjs','phone']);
 LIST.push(['node-telemetry','telemetry.cjs'],['node-gameplay-metrics','gameplay-metrics.cjs'],['gameplay-metrics-desktop','gameplay-metrics-browser.cjs','desktop','300'],['gameplay-metrics-phone','gameplay-metrics-browser.cjs','phone','300']);
 LIST.push(['node-npc-ambient','npc-ambient.cjs'],['npc-ambient-desktop','npc-ambient-browser.cjs','desktop','300'],['npc-ambient-phone','npc-ambient-browser.cjs','phone','300']);

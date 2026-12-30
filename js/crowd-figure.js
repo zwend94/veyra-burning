@@ -140,7 +140,7 @@ export function createCrowdFigures(root, max) {
   function want(tier) { // one request at a time per tier; a failure is asked again after a while
     const s = stock[tier] ??= {}; s.used = G.time; if (s.g && s.g !== first || s.busy || G.time < (s.retry || 0)) return s.g; s.busy = true;
     const id = tier === 'low' ? 'townsfolk' : ASSET_QUALITY.townsfolk[tier];
-    void (async () => { let lease; try { await characterManifest(); lease = await acquireAsset(id); s.g = unpack(lease.scene); } catch { s.retry = G.time + WAIT; } finally { lease?.release(); s.busy = false; } })(); return s.g;
+    void (async () => { let lease; try { await characterManifest(); lease = await acquireAsset(id); if (stock[tier] === s) s.g = unpack(lease.scene); } catch { s.retry = G.time + WAIT; } finally { lease?.release(); s.busy = false; } })(); return s.g;
   }
   // Last frame's view, opened by a good margin so that nobody is missing from the edge of a turning camera.
   const eye = new THREE.Vector3(), look = new THREE.Vector3(); let wide = -1;
@@ -154,6 +154,8 @@ export function createCrowdFigures(root, max) {
       show('far', low); show('shade', low); show('mid', mid); show('near', close); api.reach = REACH[q];
       for (const k of ['high', 'ultra']) if (stock[k]?.g && G.time - stock[k].used > KEEP && levels.near.g !== stock[k].g) delete stock[k]; // close detail nobody has needed for a while
     },
+    // Nobody about: after a while the streamed models go, and the stand-in waits for the next street.
+    rest() { if (!api.ready || G.time - stock.low.used < KEEP) return; for (const k in levels) { levels[k].m.count = levels[k].n = 0; levels[k].m.visible = false; show(k, first); } shade = 0; for (const k in stock) if (k !== 'low') delete stock[k]; stock.low = { g: first }; },
     // One person: where they stand, how they are bent, what they wear.
     add(a, x, y, z, yaw, pitch, h, pose, far) {
       const fit = a.kit ??= outfit(a), [r1, n1, r0, n0] = api.reach, L = levels, on = seen(x, y, z, far), ready = stock.low.g !== first, keep = a.seen === 'near' ? 1.2 : 1, l = ready && far < r0 * keep && on && L.near.n < n0 ? L.near : ready && far < r1 * (a.seen === 'mid' ? 1.1 : 1) && on && L.mid.n < n1 ? L.mid : L.far; a.seen = l === L.near ? 'near' : l === L.mid ? 'mid' : 'far';

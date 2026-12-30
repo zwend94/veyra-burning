@@ -10,7 +10,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -21,7 +23,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -32,7 +36,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -43,7 +49,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -51,7 +59,9 @@
    "sha256": "202ff036e39abea154e0896ad34641184c5e8b77610dca9e1e8e4ce4a5db1bc4",
    "usedBy": [
     "carnivorous",
-    "lord-malek"
+    "lord-malek",
+    "sable",
+    "townsfolk"
    ]
   },
   {
@@ -59,7 +69,8 @@
    "sha256": "75bf330b96d0036c46f779ed003782c7380c77dd06c14fd80f1fa20a5093fee1",
    "usedBy": [
     "odessa",
-    "tamsin"
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -70,7 +81,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -78,7 +91,9 @@
    "sha256": "ea12455c7a85e7b3b5e6e4882b4b68823a00bcaef4ea048cc49be452a139c1bc",
    "usedBy": [
     "carnivorous",
-    "lord-malek"
+    "lord-malek",
+    "sable",
+    "townsfolk"
    ]
   },
   {
@@ -86,7 +101,8 @@
    "sha256": "4df3e61e843c2d3381ef534e90d347b6b8ea763428d69eba8ef2ed5ab0affb8c",
    "usedBy": [
     "odessa",
-    "tamsin"
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -96,7 +112,8 @@
     "brannik",
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "townsfolk"
    ]
   },
   {
@@ -104,7 +121,9 @@
    "sha256": "4f05b61b39266801b0a333c208d274ff109250fe9e4512c486a455806878e15c",
    "usedBy": [
     "brannik",
-    "lord-malek"
+    "lord-malek",
+    "sable",
+    "townsfolk"
    ]
   },
   {
@@ -112,7 +131,9 @@
    "sha256": "e0d5ec5e213b88719def0f43ddaa7107796fc02f7447e2b2f140d9fe513a6ac8",
    "usedBy": [
     "brannik",
-    "lord-malek"
+    "lord-malek",
+    "sable",
+    "townsfolk"
    ]
   },
   {
@@ -121,7 +142,9 @@
    "usedBy": [
     "brannik",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -132,7 +155,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -143,7 +168,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -154,7 +181,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -165,7 +194,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -176,7 +207,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -187,7 +220,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -198,7 +233,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -209,7 +246,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -220,7 +259,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -231,7 +272,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -242,7 +285,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -253,7 +298,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -264,7 +311,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -275,7 +324,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -286,7 +337,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -297,7 +350,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -308,7 +363,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -319,7 +376,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -329,7 +388,9 @@
     "brannik",
     "carnivorous",
     "lord-malek",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -338,7 +399,8 @@
    "usedBy": [
     "brannik",
     "carnivorous",
-    "lord-malek"
+    "lord-malek",
+    "townsfolk"
    ]
   },
   {
@@ -347,21 +409,25 @@
    "usedBy": [
     "brannik",
     "carnivorous",
-    "lord-malek"
+    "lord-malek",
+    "townsfolk"
    ]
   },
   {
    "file": "data/targets/eyebrows/eyebrows-trans-up.target.gz",
    "sha256": "fdaf3fb2ee5d1790202ede605d097e7666567237f1ab62a90729f72df0c16c52",
    "usedBy": [
-    "odessa"
+    "odessa",
+    "sable",
+    "townsfolk"
    ]
   },
   {
    "file": "data/targets/eyes/l-eye-bag-incr.target.gz",
    "sha256": "45bd5a9415b7da13e42fb1b8f33e8023d2948cdfa27e40cf393496e827d754b4",
    "usedBy": [
-    "lord-malek"
+    "lord-malek",
+    "townsfolk"
    ]
   },
   {
@@ -369,14 +435,17 @@
    "sha256": "516b10048290ce14704b8ff372f1e2f2367545ccdd2057c7b4f97f166fd2ff55",
    "usedBy": [
     "brannik",
-    "lord-malek"
+    "lord-malek",
+    "sable",
+    "townsfolk"
    ]
   },
   {
    "file": "data/targets/eyes/r-eye-bag-incr.target.gz",
    "sha256": "552483d9b4cd846d5bc864e6866d8bc9db79fdf44233cb30be2d084e5d4373d0",
    "usedBy": [
-    "lord-malek"
+    "lord-malek",
+    "townsfolk"
    ]
   },
   {
@@ -384,14 +453,17 @@
    "sha256": "b53bacabd4b07a5fbe90e28dcb09b4a8f8f727682bdd27dfb124db5211d3cf89",
    "usedBy": [
     "brannik",
-    "lord-malek"
+    "lord-malek",
+    "sable",
+    "townsfolk"
    ]
   },
   {
    "file": "data/targets/forehead/forehead-temple-decr.target.gz",
    "sha256": "5d14ac1b6b557a019f047a36af2685e03891c1d8e79ffd00030285bb45ecbdab",
    "usedBy": [
-    "lord-malek"
+    "lord-malek",
+    "townsfolk"
    ]
   },
   {
@@ -400,7 +472,9 @@
    "usedBy": [
     "brannik",
     "carnivorous",
-    "lord-malek"
+    "lord-malek",
+    "sable",
+    "townsfolk"
    ]
   },
   {
@@ -410,7 +484,8 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -418,7 +493,9 @@
    "sha256": "a4ff15dbcda4164e823c7a6f00c234cc62cb136b1c568198c7980bf9f2d358f2",
    "usedBy": [
     "brannik",
-    "lord-malek"
+    "lord-malek",
+    "sable",
+    "townsfolk"
    ]
   },
   {
@@ -426,14 +503,16 @@
    "sha256": "ddec139b27d1f9b7a90f6474450c56897a4e417334af083e87e988fdf94ca343",
    "usedBy": [
     "lord-malek",
-    "odessa"
+    "odessa",
+    "townsfolk"
    ]
   },
   {
    "file": "data/targets/head/head-scale-vert-decr.target.gz",
    "sha256": "64e86d59a469eeeb0201026880bcd6ebb0cbd590a74b179f58efa879b3772f6c",
    "usedBy": [
-    "carnivorous"
+    "carnivorous",
+    "townsfolk"
    ]
   },
   {
@@ -447,21 +526,24 @@
    "file": "data/targets/macrodetails/african-female-young.target.gz",
    "sha256": "1147ae55ecb0f66bade3f45176b3af187e265878322db172ad1090e9f3108e84",
    "usedBy": [
-    "odessa"
+    "odessa",
+    "townsfolk"
    ]
   },
   {
    "file": "data/targets/macrodetails/african-male-young.target.gz",
    "sha256": "05ed84d6df36e788cdfa8da0be15376850524b960cf2f17f3e592b9cf7d21c85",
    "usedBy": [
-    "carnivorous"
+    "carnivorous",
+    "townsfolk"
    ]
   },
   {
    "file": "data/targets/macrodetails/asian-male-young.target.gz",
    "sha256": "0928ed8b9f08f60afb9884cf9e9f33a939ed3a85d7f136de9ccc88a76981d6d7",
    "usedBy": [
-    "carnivorous"
+    "carnivorous",
+    "townsfolk"
    ]
   },
   {
@@ -469,7 +551,8 @@
    "sha256": "123cb7758c86aa2aa71d80ea0c8f5f4b3e96f394180edc1682e34720c4949df6",
    "usedBy": [
     "brannik",
-    "lord-malek"
+    "lord-malek",
+    "townsfolk"
    ]
   },
   {
@@ -477,7 +560,8 @@
    "sha256": "ffe69537e53148edff2776204ba48cf3bf1f3cbc72966592c8a562ab80b07333",
    "usedBy": [
     "carnivorous",
-    "lord-malek"
+    "lord-malek",
+    "townsfolk"
    ]
   },
   {
@@ -485,7 +569,9 @@
    "sha256": "e23ce571fde4469264a520c5631f19b8a75f20a2bb0a56d315ca7fbeb683d19f",
    "usedBy": [
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -494,14 +580,16 @@
    "usedBy": [
     "brannik",
     "carnivorous",
-    "lord-malek"
+    "lord-malek",
+    "townsfolk"
    ]
   },
   {
    "file": "data/targets/macrodetails/universal-female-old-averagemuscle-averageweight.target.gz",
    "sha256": "e592836eee975b83de976b30a04444a36c1f4da7abe8c7c910e751926f040a7e",
    "usedBy": [
-    "odessa"
+    "odessa",
+    "sable"
    ]
   },
   {
@@ -509,7 +597,9 @@
    "sha256": "30046c85a461249824548d5319d74c16392842a1ee00ca9a4485ea3eeb06e2e8",
    "usedBy": [
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -517,7 +607,8 @@
    "sha256": "3721ecc3f7a6af1d7c22ef20c709b1d37402445b3d203fe31e762b12356b59a6",
    "usedBy": [
     "brannik",
-    "lord-malek"
+    "lord-malek",
+    "townsfolk"
    ]
   },
   {
@@ -526,7 +617,8 @@
    "usedBy": [
     "brannik",
     "carnivorous",
-    "lord-malek"
+    "lord-malek",
+    "townsfolk"
    ]
   },
   {
@@ -534,7 +626,9 @@
    "sha256": "5c760f5bd32c6f7a0c3298840dcad2bc4a20eaf5dd167a7a548553d5c0e1f5d5",
    "usedBy": [
     "brannik",
-    "lord-malek"
+    "lord-malek",
+    "sable",
+    "townsfolk"
    ]
   },
   {
@@ -543,7 +637,8 @@
    "usedBy": [
     "carnivorous",
     "odessa",
-    "tamsin"
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -552,7 +647,8 @@
    "usedBy": [
     "brannik",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "townsfolk"
    ]
   },
   {
@@ -560,7 +656,8 @@
    "sha256": "01d4f0c2889b43d3b97e4c7c6179d1217214a7caa0073db36d09b2b4b6edcf18",
    "usedBy": [
     "carnivorous",
-    "lord-malek"
+    "lord-malek",
+    "townsfolk"
    ]
   },
   {
@@ -571,14 +668,17 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
    "file": "data/targets/mouth/mouth-upperlip-volume-decr.target.gz",
    "sha256": "b2f940f8187112ee233ddfcdfb4a025fa01ee878b17dc44c64971c96583e7caf",
    "usedBy": [
-    "lord-malek"
+    "lord-malek",
+    "townsfolk"
    ]
   },
   {
@@ -589,7 +689,9 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -598,7 +700,8 @@
    "usedBy": [
     "brannik",
     "carnivorous",
-    "lord-malek"
+    "lord-malek",
+    "townsfolk"
    ]
   },
   {
@@ -607,7 +710,9 @@
    "usedBy": [
     "brannik",
     "carnivorous",
-    "lord-malek"
+    "lord-malek",
+    "sable",
+    "townsfolk"
    ]
   },
   {
@@ -615,7 +720,8 @@
    "sha256": "58498fbb0b77572e90bf4fd50ca30f4cb6c402a5720b0161b26a8497f897ded6",
    "usedBy": [
     "lord-malek",
-    "tamsin"
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -623,7 +729,8 @@
    "sha256": "49f63b72f04f637ed38061acce579c0948d29175d949bf21e6bfed354c0a10bf",
    "usedBy": [
     "brannik",
-    "lord-malek"
+    "lord-malek",
+    "townsfolk"
    ]
   },
   {
@@ -631,7 +738,9 @@
    "sha256": "95d8dc4a3589bbb6105191abc6e3cae47c3c424ce189b5f0a611dc098806060d",
    "usedBy": [
     "odessa",
-    "tamsin"
+    "sable",
+    "tamsin",
+    "townsfolk"
    ]
   },
   {
@@ -639,7 +748,9 @@
    "sha256": "63d297c237e7054a1ea700b83454ef508bf5f42ba8f2eb6bc1eb747ad261f34b",
    "usedBy": [
     "carnivorous",
-    "lord-malek"
+    "lord-malek",
+    "sable",
+    "townsfolk"
    ]
   },
   {
@@ -650,7 +761,8 @@
     "carnivorous",
     "lord-malek",
     "odessa",
-    "tamsin"
+    "tamsin",
+    "townsfolk"
    ]
   }
  ]

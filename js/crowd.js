@@ -16,7 +16,7 @@ import { routinePlan, supportsCivilianRoutines, seedCivilianRoutine, nextCivilia
 import { remark } from './deeds.js';
 import './deeds-veyra.js';
 
-const MAX = 230, SP = ['human', 'horned', 'crested', 'finned', 'automaton'], root = new THREE.Group(); let figures; export const crowdRoot = root;
+const MAX = 230, SP = ['human', 'horned', 'crested', 'finned', 'automaton'], root = new THREE.Group(); let figures; export const crowdRoot = root, crowdFigures = () => figures;
 // The same complexions the named cast has (LOOKS): dyed once now, where the old heads were tinted twice.
 const SKIN = { human: [0xe0b08c, 0xb98562, 0x8a5a3e, 0x5f3d2c, 0xf0c8a8], horned: [0x9c5a44, 0xc08a58, 0x7d5648, 0xb8785a], crested: [0x8d9478, 0x8fb0a0, 0xa59a86, 0x9c8468], finned: [0x6f98a0, 0x8a9ab8, 0x9a8fb0, 0x5f8f86], automaton: [0xb0a898, 0x8f959c, 0xc4895a] };
 const COAT = [0x6a4a3c, 0x3f5a60, 0x8a6a48, 0x5a3b4a, 0x9a8a70, 0x44505a, 0xa04a30, 0x6f7a58, 0xb58a50, 0x35404a, 0xc9b896], LEG = [0x2f3038, 0x45403c, 0x3a4650, 0x57493c];
@@ -180,7 +180,7 @@ export function updateCrowd(p, dt) {
     posture(a, v, h, a.robe); // the hips drop as the legs part; a fallen body swings back about the feet
     figures.add(a, a.x, a.y - gone - .83 * h * (1 - Math.cos(step)) * .8 + .13 * st, a.z, a.yaw, -tip, h, pose, Math.hypot(cam.x - a.x, cam.y - a.y - 1, cam.z - a.z));
   }
-  if (pl) figures.end();
+  if (pl) figures.end(); else figures?.rest();
   for (const id in G.npcs) { const q = G.npcs[id]; const d = q.pos.distanceTo(p); q.group.visible = q.zone === G.zone && d < (q.pos.y < -250 ? 70 : 160) && !q.hidden; if (!q.group.visible) { q.group.userData.figure?.suspend?.(); clearRigShadow(q.group); q.haldenShadowBatch=false; continue; } q.talk = Math.max(0, q.talk - dt); const near = d < 7; const ty = near ? Math.atan2(p.x - q.pos.x, p.z - q.pos.z) : q.yaw; q.group.rotation.y += angDelta(q.group.rotation.y, clamp(angDelta(q.yaw, ty), -1.3, 1.3) + q.yaw) * Math.min(1, dt * 4); q.hurt = Math.max(0, q.hurt - dt); animatePerson(q.group, { speed: 0, talk: q.talk > 0, stagger: q.hurt > 0 }, dt);
     // Deep named actors are frequently close together in the sun's shadow map;
     // batch their exact posed shadow triangles without changing color geometry.

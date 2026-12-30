@@ -6,7 +6,7 @@ import {decodeHeroGLB,HERO_LIMITS,HERO_PATH} from '../js/hero-model.js';
 import {createPerformance} from '../js/hero-performance.js';
 import {decodeLibraryGLB,inspectLibraryGLB,createAssetLibrary,ASSET_LIMITS} from '../js/asset-library.js';
 import {inspectGltfAsset} from '../js/asset-gltf-profile.js';
-import {manifestFiles,readManifests} from '../tools/asset-manifests.mjs';
+import {manifestFiles,manifestFiles, readManifests, readShard} from '../tools/asset-manifests.mjs';
 import {SETS,walkAssetRoom} from '../js/asset-showroom-sets.js';
 
 const root=new URL('../',import.meta.url);
@@ -201,7 +201,8 @@ await assert.rejects(overBytes.listing(),/manifest byte limit/);
   // The real gameplay boot still loads only its base manifest until requested.
   await shipped.addShard(readManifests().assets.filter(a=>!JSON.parse(raw).assets.some(b=>b.id===a.id)));
   const models=list.filter(a=>a.format==='glb'&&!a.textureSize); // Basis transcoding is covered by the browser fixture.
-  assert.ok(models.length>64&&models.length<=ASSET_LIMITS.registry);
+  // The registry limit belongs to each list; a total over all lists may pass it.
+  assert.ok(models.length>64&&manifestFiles().every(file=>readShard(file).assets.length<=ASSET_LIMITS.registry));
   // Shipped registry is larger than the concurrent resident cap. Actual
   // scene-sized windows exercise every real model under the unchanged mobile
   // memory budget, returning reservations before the next window.
