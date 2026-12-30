@@ -925,6 +925,7 @@ export function step(dt) {
   relight(title ? 0 : dt);
   for (const p of G.places) if (p.cap) { const on = G.zone === p.zone && G.mode === 'foot' && inside(p, P.pos); if (p.sh !== on) { p.sh = on; for (const o of [p.cap.fore, p.cap.aft]) o.traverse(m => { if (m.isMesh) m.castShadow = on&&!m.userData.noShadow; }); } }
   if (!title && !prologue.active) updateWork(dt, cam.position);
+  for (const v of G.vehicles) for (const f of v.flames) f.visible = f.scale.z > .01;   // an engine at rest costs no draw
   if (!title) { hud(dt); if (playing && !prologue.active && G.time % 2 < dt) syncContracts(); }
 }
 // Sky, fog, exposure and the sun for the camera and the hour as they are now; photo mode calls it while the world is frozen
