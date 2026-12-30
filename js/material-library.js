@@ -11,7 +11,7 @@ export const FAMILY_LOOK = Object.freeze({
   metal: { metres: 1.0, albedo: .22, rough: .22, relief: .004 },
   glass: { metres: 1.6, albedo: .08, rough: .10, relief: .002 },
   fabric: { metres: .5, albedo: .22, rough: .10, relief: .006 },
-  leather: { metres: .7, albedo: .34, rough: .22, relief: .014 },
+  leather: { metres: .7, albedo: .45, rough: .22, relief: .014 },
   pavement: { metres: 2.0, albedo: .32, rough: .14, relief: .024 },
   industrial: { metres: [6.4, 7], albedo: .20, rough: .20, relief: .004 },
 });

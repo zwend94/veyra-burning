@@ -49,7 +49,7 @@ An assignment follows the asset, so every placement of these three wears it, as 
 
 ## Evidence
 
-On phone the masonry and plate changes read at play distance; the booth leather does not.
+On phone all three read at play distance. The booth is the subtlest on desktop (2.7% of pixels) and reads as worn patches on phone (3.3%).
 
 Software WebGL, one fixed view each, `materialDetail.amount` 0 against 1: [pictures](evidence/material-production/desktop-before-after.jpg), [desktop](evidence/material-production/desktop.json), [phone](evidence/material-production/phone.json). Draws, triangles, geometry and texture counts are equal within each pair and under the existing ceilings. Because both sides of a pair run this branch, the pairs do not show the atlas itself: it is one added GPU texture. No physical device, frame-rate or full-route claim.
 
@@ -61,12 +61,15 @@ Software WebGL, one fixed view each, `materialDetail.amount` 0 against 1: [pictu
 
 1. Hosted browser jobs (`budget-desktop`, `budget-phone`) run only on a manual dispatch and were not run. Both passed locally under software WebGL on `589725a` (`node tests/budget.cjs desktop` and `phone`, 84 checks each, exit 0).
 2. Physical phone and desktop check: look, frame rate, the one-time layer bake and the moment a scan replaces its recipe. Only software WebGL was used.
-3. Booth leather does not read on phone. A larger `SCANS.leather.metres` or stronger `FAMILY_LOOK.leather.albedo` are the first things to try, with new before and after pictures.
+3. Booth end panels look slightly speckled close up on desktop. Lower the leather relief grain in `tools/materials/pack-cc0.py` if the owner dislikes it.
 4. Glass, fabric and pavement have recipes and no placement.
-5. `tests/material-production.cjs` is not registered in `tests/suite.cjs` or the CI path plan, so hosted CI does not run it. Run it by hand after changes.
+5. `material-production-desktop` and `material-production-phone` are registered in the suite and CI plan. Like other browser jobs they run only on a manual dispatch.
 6. The shared urban kit does not use this atlas.
 
 ## Mistakes, so they are not repeated
+
+- **A scan with only fine grain does not read at play distance.** The booth leather changed 0% of phone pixels although the shader was applied: a few-millimetre grain averages to its mean in the mip chain. Stronger `albedo` did not help. Catch it with the changed-pixel share that `tools/materials/compare-sheet.py` prints; fix it with broad patches (`WEAR` in the packer).
+- **A suite time limit arrives as a test argument.** `tests/suite.cjs` passes the trailing `'300'` to the script; a script that reads it as a filter checks nothing and passes.
 
 - One model material can cover very different parts. The booth's `Workshop matte` is upholstery and table top, and leather grain turned the table into speckled stone.
 - A second joint grid over the finish reads as a fault. Make the tile a whole multiple of the finish cell.

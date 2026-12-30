@@ -2,13 +2,16 @@
 // light and geometry, only materialDetail.amount differs. Also checks the budget ceilings and that leaving
 // releases the atlas with its models. node tests/material-production.cjs [desktop|phone] [scene]
 const path = require('node:path'), fs = require('node:fs'), { open } = require('./lib.cjs');
-const phone = process.argv.includes('phone'), tag = phone ? 'phone' : 'desktop', only = process.argv[3];
+const phone = process.argv.includes('phone'), tag = phone ? 'phone' : 'desktop';
+// A trailing number is the suite's time limit, not a scene.
+const only = /^\d*$/.test(process.argv[3] || '') ? '' : process.argv[3];
 const LIMIT = phone ? { draws: 210, ktris: 1460, geometries: 550, textures: 85, heapMB: 260 } : { draws: 225, ktris: 1460, geometries: 540, textures: 100, heapMB: 245 };
 (async () => {
   const [b, p] = await open({ w: phone ? 390 : 960, h: phone ? 844 : 540, touch: phone, tap: phone });
   const rows = []; let bad = 0;
   const ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; };
   const scenes = ['masonry', 'booth', 'freighter'].filter(n => !only || n === only);
+  ok(scenes.length > 0, 'known scene ' + (only || 'all'));
   try {
     await p.startHalden();
     for (const name of scenes) {

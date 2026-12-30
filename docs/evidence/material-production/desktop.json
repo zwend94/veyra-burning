@@ -23,14 +23,14 @@
       "ktris": 439,
       "geometries": 90,
       "textures": 33,
-      "heapMB": 189.8
+      "heapMB": 202.2
     },
     "after": {
       "draws": 120,
       "ktris": 439,
       "geometries": 90,
       "textures": 33,
-      "heapMB": 189.8
+      "heapMB": 202.2
     }
   },
   {
@@ -48,25 +48,25 @@
             "metal"
           ],
           "scanned": [
-            "metal",
-            "leather"
+            "leather",
+            "metal"
           ]
         }
       ]
     },
     "before": {
       "draws": 115,
-      "ktris": 972,
+      "ktris": 973,
       "geometries": 87,
       "textures": 43,
-      "heapMB": 189.8
+      "heapMB": 202.2
     },
     "after": {
       "draws": 115,
-      "ktris": 972,
+      "ktris": 973,
       "geometries": 87,
       "textures": 43,
-      "heapMB": 189.8
+      "heapMB": 202.2
     }
   },
   {
@@ -94,15 +94,15 @@
       "draws": 115,
       "ktris": 1334,
       "geometries": 84,
-      "textures": 27,
-      "heapMB": 189.8
+      "textures": 34,
+      "heapMB": 202.2
     },
     "after": {
       "draws": 115,
       "ktris": 1334,
       "geometries": 84,
-      "textures": 27,
-      "heapMB": 189.8
+      "textures": 34,
+      "heapMB": 202.2
     }
   }
 ]
