@@ -1,8 +1,9 @@
-// Draws and streams the metropolitan fabric (metropolitan-plan.js). The big masses are two instanced draws that share the
-// city's own facade shader; Market Rise's street detail is one merged pair and one sign atlas, built only when near.
+// Draws and streams the metropolitan fabric (metropolitan-plan.js). The big masses and their lights join the city's own
+// instanced towers, so they cost no draw of their own; Market Rise's street detail is merged into two halves and one sign
+// atlas, built only when near.
 import { THREE, G, Kit, V3, mats } from './core.js';
 import { roots, addProvider } from './world.js';
-import { cityFacade, cityGlow } from './city.js';
+import { standing } from './city.js';
 import { routinePlan } from './civilian-routines.js';
 import { buildCompactSignBatches } from './compact-signs.js';
 import { acquireAsset } from './asset-library.js';
@@ -10,30 +11,39 @@ import { ASSET_QUALITY } from './asset-quality.js';
 import { UNDER, RISE, RISE_WALKS, BALANCE, fabricNear } from './metropolitan-plan.js';
 
 const unit = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), colour = new THREE.Color();
-let clear = null, mass = null, rims = null, cloth = null, street = null, epoch = 0;
+let clear = null, cloth = null, street = null, epoch = 0;
+const row = (kind, b) => [kind, b.x, b.y0, b.z, b.w, b.y1 - b.y0, b.d, b.c];
+const masses = [...RISE.blocks, ...UNDER.flatMap(u => u.hull), ...UNDER.flatMap(u => u.shacks)], lights = [...RISE.glow, ...UNDER.flatMap(u => u.glow)], hangings = UNDER.flatMap(u => u.dressing);
+standing.push(...masses.map(b => row('box', b)), ...lights.map(b => row('glow', b)));
 export function ensureFabric() { clear ||= addProvider('city', fabricNear); }
-function instanced(list, material, boost = 1) {
-  const mesh = new THREE.InstancedMesh(unit, material, list.length);
-  list.forEach((b, i) => { mesh.setMatrixAt(i, m4.makeScale(b.w, b.y1 - b.y0, b.d).setPosition(b.x, b.y0, b.z)); mesh.setColorAt(i, colour.set(b.c).multiplyScalar(boost)); });
-  mesh.computeBoundingSphere(); mesh.matrixAutoUpdate = false; roots.city.add(mesh); return mesh;
+function buildCloth() {
+  cloth = new THREE.InstancedMesh(unit, mats.lit, hangings.length); cloth.name = 'Metropolitan fabric awnings';
+  hangings.forEach((b, i) => { cloth.setMatrixAt(i, m4.makeScale(b.w, b.y1 - b.y0, b.d).setPosition(b.x, b.y0, b.z)); cloth.setColorAt(i, colour.set(b.c)); });
+  cloth.computeBoundingSphere(); cloth.matrixAutoUpdate = false; roots.city.add(cloth);
 }
-function buildMasses() {
-  mass = instanced([...RISE.blocks, ...UNDER.flatMap(u => u.hull), ...UNDER.flatMap(u => u.shacks)], cityFacade); mass.name = 'Metropolitan fabric masses';
-  rims = instanced([...RISE.glow, ...UNDER.flatMap(u => u.glow)], cityGlow, 1.7); rims.name = 'Metropolitan fabric lights';
-  cloth = instanced(UNDER.flatMap(u => u.dressing), mats.lit); cloth.name = 'Metropolitan fabric awnings';
+const dropCloth = () => { cloth?.removeFromParent(); cloth?.dispose(); cloth = null; };
+// Painted and lit surfaces in one call: a vertex with no alpha is a lamp or a lit window, and shines instead of taking light.
+const paint = mats.lit.clone(); paint.name = 'Market Rise paint';
+paint.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n float lamp = 1. - vColor.a; vec3 lampColour = diffuseColor.rgb * lamp; diffuseColor.rgb *= vColor.a;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += lampColour;'); };
+paint.customProgramCacheKey = () => 'market-rise-paint';
+function painted(kit) {
+  const parts = [[kit.l, 1], [kit.g, 0]].filter(([l]) => l.length).map(([l, a]) => [Kit.merge(l, false), a]), n = parts.reduce((t, [g]) => t + g.attributes.position.count, 0);
+  const pos = new Float32Array(n * 3), nor = new Int8Array(n * 3), col = new Uint16Array(n * 4), half = THREE.DataUtils.toHalfFloat; let v = 0;
+  for (const [g, a] of parts) { const p = g.attributes.position, c = g.attributes.color.array, q = g.attributes.normal.array; pos.set(p.array, v * 3); for (let i = 0; i < p.count; i++) { for (let k = 0; k < 3; k++) { nor[(v + i) * 3 + k] = Math.round(q[i * 3 + k] * 127); col[(v + i) * 4 + k] = half(c[i * 3 + k]); } col[(v + i) * 4 + 3] = half(a); } v += p.count; }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3, true)); geo.setAttribute('color', new THREE.Float16BufferAttribute(col, 4));
+  const mesh = new THREE.Mesh(geo, paint); mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; return mesh;
 }
-const dropMasses = () => { for (const m of [mass, rims, cloth]) if (m) { m.removeFromParent(); m.dispose(); } mass = rims = cloth = null; };
 function buildStreet() {
-  const k = new Kit(), { x, y, z, r } = BALANCE;
-  for (const p of RISE.pieces) k.box(p.x, p.y, p.z, p.w, p.h, p.d, p.c, { flat: true, glow: p.glow, rx: p.rx, rz: p.rz });
+  const k = new Kit(), upper = new Kit(), { x, y, z, r } = BALANCE; // two halves, so a view of one end does not draw the other
+  for (const p of RISE.pieces) (p.z < -1282 || p.x > -1003 ? upper : k).box(p.x, p.y, p.z, p.w, p.h, p.d, p.c, { flat: true, glow: p.glow, rx: p.rx, rz: p.rz });
   k.tor(x, y, z, r, .55, 0xb0863f, { flat: true, rs: 6, seg: 36 }); k.tor(x, y, z + .2, r - 1.1, .16, 0xffb45e, { glow: 1.5, rs: 4, seg: 36 });
   k.box(x, y + 1.5, z + .3, r * 1.5, .45, .4, 0xb0863f, { flat: true, rz: .12 }); k.box(x, y - .4, z + .2, .6, r * 1.3, .4, 0xb0863f, { flat: true });
   for (const s of [-1, 1]) { const px = x + s * r * .7, py = y + 1.5 + s * .75; k.box(px, py - 1.6, z + .3, .1, 3.2, .1, 0xe0c890, { flat: true }); k.cyl(px, py - 3.3, z + .5, 1.7, 1.1, .5, 0xd8b465, { flat: true, seg: 12 }); }
   const group = new THREE.Group(); group.name = 'Market Rise';
-  group.add(k.build({ compact: true, cast: false, staticBuffers: true }));
+  group.add(painted(k), painted(upper));
   if (typeof document !== 'undefined') for (const s of buildCompactSignBatches(RISE.signs.map(s => ({ ...s, options: { ratio: 7, bg: '#14181d', frame: false } })))) { s.userData.owned = true; group.add(s); }
   const p = new Kit(); for (const b of RISE.stand) p.box(b.x, b.y, b.z, b.w, b.h, b.d, b.c, { flat: true, glow: b.glow, rx: b.rx });
-  const plain = p.build({ compact: true, cast: false, staticBuffers: true }); plain.name = 'Market Rise plain fronts'; group.add(plain);
+  const plain = painted(p); plain.name = 'Market Rise plain fronts'; group.add(plain);
   roots.city.add(group); street = { group, plain, leases: [], loaded: 0, asked: false, tier: 0, epoch: ++epoch };
 }
 function dropStreet() {
@@ -99,14 +109,13 @@ function paceCrowds() {
 export function updateFabric(eye, quality = G.quality) {
   ensureFabric();
   const [x, y, z] = RISE.centre, d = Math.hypot(eye.x - x, eye.y - y, eye.z - z), core = Math.hypot(eye.x + 1500, eye.z + 1400);
-  if (core < 3600) { if (!mass) buildMasses(); } else if (mass && core > 3900) dropMasses();
-  if (cloth) cloth.visible = quality > 0 && core < 1300; // awnings and washing are too small to read from further off
+  if (quality > 0 && core < 1000) { if (!cloth) buildCloth(); } else if (cloth && (quality === 0 || core > 1150)) dropCloth(); // awnings and washing are too small to read from further off
   joinCrowds(); if (street) paceCrowds();
   const reach = quality === 0 ? 330 : 520;
   if (!street && d < reach) buildStreet(); else if (street && d > reach + 80) dropStreet();
   if (street?.asked && (quality === 0 || d > 300 || street.tier !== quality)) dropModels();
   if (street && !street.asked && quality > 0 && d < 230) { street.tier = quality; askModels(quality); }
 }
-export function releaseFabric() { dropStreet(); dropMasses(); clear?.(); clear = null; }
+export function releaseFabric() { dropStreet(); dropCloth(); clear?.(); clear = null; }
 const triangles = o => { let n = 0; o?.traverse(m => { if (m.isMesh) n += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); }); return Math.round(n); };
-export const fabricStats = () => ({ masses: mass?.count || 0, lights: rims?.count || 0, massTriangles: triangles(mass) + triangles(rims) + triangles(cloth), street: !!street, streetTriangles: triangles(street?.group), models: street?.loaded || 0, modelDraws: street?.models?.children.length || 0 });
+export const fabricStats = () => ({ masses: masses.length, lights: lights.length, massTriangles: (masses.length + lights.length) * 12 + triangles(cloth), cloth: cloth?.count || 0, street: !!street, streetTriangles: triangles(street?.group), models: street?.loaded || 0, modelDraws: street?.models?.children.length || 0 });

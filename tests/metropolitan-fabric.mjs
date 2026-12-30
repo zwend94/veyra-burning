@@ -81,6 +81,8 @@ assert.ok(s.massTriangles < 46000 && s.streetTriangles < 34000, `triangle allowa
   M.updateFabric(V3(-1100, 40, -1255), 0); assert.equal(assetResources().leases, 0, 'nothing is held on the lowest setting'); globalThis.fetch = web; report.models = kinds;
   for (const p of F.RISE.props) { near.length = 0; F.fabricNear(p.at[0], p.at[2] + .3, .2, near); assert.ok(near.some(b => b.y0 <= 30 && b.y1 > 32), `${p.id} is solid whether or not its model has arrived`); } }
 M.updateFabric(V3(-1100, 40, -200), 2); assert.equal(M.fabricStats().street, false, 'street detail leaves with distance');
-M.updateFabric(V3(4000, 40, 4000), 2); assert.equal(M.fabricStats().masses, 0, 'masses leave with distance');
-M.updateFabric(V3(-1100, 40, -1255), 0); M.releaseFabric(); assert.deepEqual([M.fabricStats().masses, M.fabricStats().street], [0, false], 'released');
+M.updateFabric(V3(4000, 40, 4000), 2); assert.equal(M.fabricStats().cloth, 0, 'awnings leave with distance');
+{ const rows = C.standing.splice(0), drawn = (x, z) => { C.releaseCityChunks(); C.streamCity(V3(x, 40, z), true); return C.cityDrawn(); }, bare = drawn(-1100, -1255); C.standing.push(...rows); const full = drawn(-1100, -1255);
+  assert.equal(full.box - bare.box, s.masses, 'every mass is drawn with the skyline'); assert.equal(full.glow - bare.glow, s.lights); const away = drawn(9000, 9000); C.standing.splice(0); assert.deepEqual(away, drawn(9000, 9000), 'and none of them far away'); C.standing.push(...rows); report.skyline = full; }
+M.updateFabric(V3(-1100, 40, -1255), 0); M.releaseFabric(); assert.deepEqual([M.fabricStats().cloth, M.fabricStats().street], [0, false], 'released');
 console.log('ok    metropolitan fabric', JSON.stringify(report));
