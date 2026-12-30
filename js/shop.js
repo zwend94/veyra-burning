@@ -1,5 +1,7 @@
 // The merchant screen, the same for every shop, stall, trader and cantina. Money and goods only move through commerce.js
 import { counterGreeting, counterMarketNews } from './civilian-routines.js';
+import { remark } from './deeds.js';
+import './deeds-veyra.js';
 // (and rpg.js craft at a bench); this file shows them and says why something cannot be had.
 import { G } from './core.js';
 import { audio } from './audio.js';
@@ -88,6 +90,9 @@ export function openShop(mid, tab) {
   function localContext(body) {
     const greeting = counterGreeting(m, G.flags, visited, R.rpgState().standing[m.faction] || 0);
     if (greeting) $('p', 'note counter-greeting', body, greeting);
+    // picked once per visit, so a redraw does not change or use up the remark
+    if (v.deed === undefined) v.deed = remark({ world: m.world || 'veyra', place: m.place, speaker: m.who, voice: 'counter' });
+    if (v.deed) $('p', 'note counter-deed', body, v.deed);
     // The same economy events that set live commodity prices are useful
     // information before a deal. Match the registered market identity, not
     // its display location (Ngozi's counter and market have different ids).
