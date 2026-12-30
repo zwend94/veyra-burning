@@ -31,6 +31,57 @@ Software Chromium in a 4-core container and GitHub-hosted jobs. No physical devi
 - Letting the browser draw during the walk was tried for the hosted spike and made it worse. An idle page showed the real cause: when memory grows, first check whether it grows with nothing running.
 - Copying a branch's files onto a newer main nearly undid #508 to #510. Apply the branch's own diff instead.
 
+## #499 pre-merge check with #508 and #510 — 2026-12-30 14:33 UTC
+
+`main` moved again to `969a15b1`, merged as `77b16df8`. On that tree:
+`--tier=1 node-` 157 of 157; `--tier=2` 27 of 27, all first time: both
+`crowd-figures` and `crowd-worlds`, `character-*`, `prologue-*`, both
+`asset-cache`, both budget jobs, `footings`, `metro`, `mission-live` and both
+live-functional jobs. CI Acceptance passed. Software WebGL; no physical device.
+
+## #499 pre-merge check with #509 — 2026-12-30 14:23 UTC
+
+`main` moved to `bad15368` (#509) after the last run, so it was merged in
+(`65877909`). On that tree: `--tier=1 node-` 157 of 157, and `--tier=2`
+`mission-live`, `mission-hud` (desktop, phone, phone-wide), `metro`, `footings`,
+both live-functional and both budget jobs, 10 of 10, all first time. Software
+WebGL; no physical device.
+
+## #499 original craft and fixture tiers — 2026-12-30 13:45 UTC
+
+Software WebGL only (SwiftShader); no phone or other physical device.
+
+- `node tests/suite.cjs --tier=1 node-` at `9a6071dd`: 156 of 157. `node-elyndra`
+  failed on both tries: its stand-in loader could not resolve a retail counter
+  tier to the family's regional finish. Fixed in the test (`13156e55`), with the
+  same assertions; the job then passed on its own.
+- `--tier=2`, 7 of 7 first time at `9a6071dd`: `metro`, `footings`,
+  `live-functional-desktop`, `live-functional-phone`, `budget-desktop`,
+  `budget-phone`, `asset-cache-desktop`.
+- `--tier=2` at `60e4827b`: `kharuun`, `kharuun2`, `kharuun-copper-interior-desktop`,
+  `kharuun-copper-interior-phone`, `asset-showroom`, both budgets passed.
+  `footings` **failed on both tries** (vendor purchase, then the player died on
+  the walk back in the pump job) while asset builds were loading the machine. It
+  then passed alone, and again in the run above. Treat it as timing-sensitive
+  under load, not proven so.
+- `--tier=2` at `56bbcf9e` for the other places showing the bar and counter, 10
+  of 10 first time: `zenith-commercial` (desktop and touch), `elyndra-desktop`,
+  `elyndra-phone`, `chandra-travel`, `chandra-touch`, `habes-browser` (desktop
+  and touch), `habes-landmarks` (desktop and touch).
+- Builders: `build-craft-assets`, `build-intake-assets` and `build-forge-assets`
+  reproduce the committed bytes (`--check`).
+- Looked at: the four craft in game at Low and High, and every tier of all seven
+  new families on a bench. The three fixtures were not viewed in game.
+
+## #499 reconciled with main after #505 and #506 — 2026-12-30 13:25 UTC
+
+Merge `b4589588`, software WebGL. All 156 Node jobs passed, including #504's `node-asset-catalogue-capacity`. Browser jobs passed cleanly: `asset-cache-desktop`, `asset-cache-phone`, `prologue-desktop`, `prologue-phone`, `prologue-phone-wide`, `metro`, `live-functional-desktop`, `live-functional-phone`, `mini-golf-phone`, `crowd-figures-desktop`, `crowd-figures-phone`, `character-lord-malek`, `character-tamsin`. No physical device.
+
+## Asset catalogue capacity contract — 2,562 metadata entries
+
+- Standalone `node tests/asset-catalogue-capacity.mjs` executes the actual manifest loader, authenticated shard fetch/size/digest checks and transactional shard registration. Exact main `b77d94ff` independent scratch proof: 256 real base rows + nine 256-row synthetic metadata shards + one 2-row shard = 2,562 distinct IDs. Largest file 297,030 bytes (below 1 MiB), all shards at or below 256 entries. No production assets or limits changed.
+- Concurrent duplicate shard publication also refused exactly once; existing-ID collision, same-shard duplicate, row-count overflow (257), byte-size overflow and oversized descriptor all rejected; catalogue unchanged after every rejection. Before demand, 11 JSON requests and zero binary requests, resident models, leases, loading, queued work or geometry bytes. One explicit original witness-terminal GLB request decoded its exact 96 triangles; release returned resident, leases and GPU bytes to zero. Limits remain 64 resident models, 256 leases and 4 concurrent loads. This proves metadata capacity, not 2,562 authored/placed assets, GPU throughput or physical-device performance. Contributed as #504; registered with the suite as `node-asset-catalogue-capacity` when #499 took it in, where it passes unchanged against the partitioned loader.
+
 ## Mission tracking follow-up: live classes, compact headings and journal givers — 2026-12-30
 
 Software Chromium only; no physical device, no visual sign-off, performance budgets not re-measured. New `tests/mission-live.cjs` (registered as `mission-live`): Elyndra, Chandra and Habes show a blue Acts group and diamond at their defaults; Kharuun does at campaign step 1 (step 0 has no objective); Odessa's first chapter is offered under Convergence; a running `cv_kharuun` chapter shows a pink group, diamond and journal entry in Halden, stays pink after travel to Kharuun and after save and reload; map Missions filters partition All, narrow the pins, a pin shows name, status and location and sets the waypoint, and "Show on map" opens the chart on that mission's pin; reading the journal changes no saved flag and display preferences are not in a save slot. `tests/mission-presentation.mjs` (19) adds tier precedence and the shared-destination rule; `tests/mission-hud.cjs` adds portrait headings (compact names, none clipped at 390 px, touch rows at least 32 px). Also run, no failures printed: `mission-hud` desktop/phone/phone-wide, `mobile-ux` phone/phone-wide, `map`, `map-planets`, `desktop-edge-markers`, `flight-coach-visibility`, `opening`, `objective-tracker`, `mapdata`, syntax check. Journal now also lists Ngozi's Water Under Seal, City Beneath chapters, a personal quest and Veyra's After the Fire when their own dialogue conditions hold. Not verified: the wider browser suite beyond the CI plan, any non-software rendering. Release: #509 merged to main; post-merge Integration validation and Acceptance passed; the Vercel production deployment (`dpl_Hi9aKBeQq2hQkmEyCodVyARoAQkJ`) is READY on the production aliases and its commit is the #509 merge commit.
@@ -95,6 +146,14 @@ Not verified or outstanding:
 - Exact original #425 strict-refusal test: independent actual native Brannik sheet (traders −60) hides crisis and refuses normally; retained friendly quote after standing changes refuses without saving or mutation. Injected failure after debit/credit/deed/standing rolls back exact state and five object identities; valid friendly callback consumes five Saltroot, pays 110 once and saves once. Invalid/insufficient/stale/duplicate covered. Medical exception retained, no implicit humanitarian override.
 - Exact owner head `7f2f8114` [52661861570](https://github.com/zwend94/veyra-burning/actions/runs/52661861570), [artifact 18203998518](https://github.com/zwend94/veyra-burning/actions/runs/52661861570/artifacts/18203998518): landscape phone 844×390 `crisis-phone` passed, seeded active cargo/event and directly opened shop; real raw touch relief/Close and Continue, one receipt. Not an ordinary merchant approach or hardware evidence. Earlier exact `645a1e1d` [52660498782](https://github.com/zwend94/veyra-burning/actions/runs/52660498782), [artifact 18203965621](https://github.com/zwend94/veyra-burning/actions/runs/52660498782/artifacts/18203965621): valid seeded Moth relationship and cargo, ordinary desktop movement, Character/Factions/Gifts menu and displayed friend request, raw pointer, 612→962 credits, three candy consumed, three fibre untouched, relation 60→66 and one deed; actual Close/reload/Continue and only next request, no duplicate. Calls/contacts blobs unchanged by owner convergence; screenshots not independently pixel-inspected, software desktop, not newly replayed on the combined tree.
 - Required exact combined gate remains release coordinator responsibility. No new device budget, rendered parity or unseeded full campaign claim. E8/E9 not implemented; E10 off-world content/acceptance not established by lifecycle integration. Existing baseline bounty-browser failure remains documented.
+
+## Partitioned asset catalogues and Forge second pass — 2026-12-30
+
+- Cause of the 256/256 stop: `ASSET_LIMITS.registry` is a per-file validation bound, not a memory or index limit, and every production row was in one file. At about 1.6 KB a row the 1 MiB file bound would stop a raised cap near 660 rows. The limits are unchanged.
+- `tests/asset-catalogues.mjs` (new, software, synthetic): 41 catalogues and 5,121 rows beside a full base file. Start-up reads the base file only; one partitioned asset reads the index and one catalogue; cross-catalogue quality pairs, duplicate refusal, offline retry and zero leases after release pass.
+- In the running game (software WebGL, desktop size, quality 2), `tools/forge/capture-native.cjs` drew base and High for the station hub, ring, hangar, docking arm, cargo tug and dining booth with High coming from `manifest-forge-detail.json`; no page errors. `tests/character-models.cjs` and `tests/asset-showroom.cjs` passed.
+- The metro come-and-go check in that script failed when a non-metro scene was captured last, on the earlier commit too. The script now captures metro scenes last; the check passes (20 leases before and after).
+- Not measured: phone or physical device, network cost on a real connection. Rows of a visited catalogue are not released until the page closes.
 
 ## Forge detail variants — 2026-12-30
 
@@ -1323,3 +1382,7 @@ Recovered historical source 8fb7135446e5b18ab713a073110ddccd10568590 into #494, 
 ## Lift Nine original model plates (inert evidence)
 
 The current optional trail is unchanged. The original free-plan Magnific prints remain held without a commercial grant; no provider generation or image reuse. Two actual offline 480×270 model studies were rendered with Blender 4.3.2 CPU from manifest-verified Apache-2.0 project GLBs, inspected at native and final compact sizes, exact image hashes and reproduction commands recorded in [the evidence](docs/evidence/first-watch-original-render/README.md). Initial offline denoise capability and camera-framing issues corrected; final plates clean and HUD-free, representative rather than canonical. No UI, model registry, story state, runtime loading, playable improvement or physical-device claim. Keep inert until an independently authorized story-media path and layout acceptance exist.
+
+## CC0 prop intake — 2026-12-30
+
+Branch `claude/festive-dirac-rqpms3`, software WebGL only. All 153 Node jobs passed. Browser jobs `footings`, `budget-phone`, `budget-desktop`, `mini-golf-desktop` and `asset-showroom` passed. `interiors` was FLAKY on the Ward garrison health check; unmodified `main` showed the same flake, so it is pre-existing and not a clean pass. The twelve props loaded in the running game at High and Low without page or GL errors. Owed before merge and not run: live-functional (both profiles), metro, asset-cache, mini-golf-phone, prologue. No physical device.

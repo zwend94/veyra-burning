@@ -360,3 +360,78 @@ The scientific spacecraft [desktop](evidence/asset-variants/scientific-spacecraf
 **Lakecrest Cultural Court native exhibition furnishing.** The existing 23 × 17m pavilion hosts the Loan Exhibition inspection in *A Seat at the Shore*. Two original chart-display `holo-table` GLBs at [318,-250] and [332,-250], plus two existing ceramic-finished `table-set` visitor discussion furnishings at [318,-244] and [332,-244], serve that existing public purpose. No new model, materials, room geometry, activity logic or plot changes. All four placements were clear of original solid geometry, and their native near lease uses 32m range with existing eviction. Native High: 12 draws, 4,870 triangles, six shared geometry objects, two source GLBs totalling 57,284 bytes, bounded material copies. The original five-metre central public aisle and west approach around the existing rear wall/colonnade are preserved. Actual player-body routes to the host and both viewer sides, two loan decisions via real callbacks and persistent one-time reward, collision, region finish, selected model profiles and distance eviction are verified in `tests/chandra.mjs`. No current browser render or physical-device claim.
 
 **Verdant Reach Conservation Blind.** Existing public tidewing census shelter (22 × 18 m viewing deck) now has two full-width marine-finished observation banks facing inward at [-629.2,16,-419.5] and [-614.8,16,-419.5] and an existing marine witness terminal on the central register counter [-622,17.13,-410]. The original benches, central sightline, flock behavior, plot and field-register callback remain unchanged. Exact source-model footprints were sampled clear of original scene collision, with explicit low bank footprint boxes and no duplicate terminal collision. Native 30m placement leases mount three original fixtures: 792 triangles, eight draws, five shared geometry objects and two source GLBs totalling 18,976 bytes. Native test walks both side viewer approaches and central register from the original access path, reads untouched register text, verifies the original daily census pays once and persists after format-2 save roundtrip, then evicts all bank/terminal leases, owned materials, geometry and bank collision. Existing combined native regional test covers 23 styled surface placements; no new asset, material, quest, room, wildlife or commerce definition. No new browser-rendered or physical-device evidence claimed.
+
+## CC0 workshop and waiting-corner props
+
+Twelve Poly Haven CC0 models, simplified by `tools/build-intake-assets.mjs`, stand in the Footings: a repair bench along the Ratchet shack front, stores beside the trade stalls and a seat by the golf kiosk. Each is boxed, clear of every solid and leaves every walking link open (`tests/intake-props.mjs`). Positions are metres from the district centre.
+
+| Asset | Status | Native placement |
+|---|---|---|
+| `workshop-tool-chest` | Mounted | Footings [-124.6,105.4]; 900 triangles / 2 draws. |
+| `workshop-tool-chest-medium` | Mounted | Near-field detail of `workshop-tool-chest` at Footings [-124.6,105.4]; 2,299 triangles / 2 draws. |
+| `workshop-tool-chest-high` | Mounted | Near-field detail of `workshop-tool-chest` at Footings [-124.6,105.4]; 4,200 triangles / 2 draws. |
+| `workshop-generator` | Mounted | Footings [-111.2,105.3], [-19.2,5.4]; 899 triangles / 2 draws. |
+| `workshop-generator-medium` | Mounted | Near-field detail of `workshop-generator` at Footings [-111.2,105.3], [-19.2,5.4]; 2,300 triangles / 2 draws. |
+| `workshop-generator-high` | Mounted | Near-field detail of `workshop-generator` at Footings [-111.2,105.3], [-19.2,5.4]; 4,199 triangles / 2 draws. |
+| `workshop-rack` | Mounted | Footings [-126.4,105.5]; 900 triangles / 2 draws. |
+| `workshop-rack-medium` | Mounted | Near-field detail of `workshop-rack` at Footings [-126.4,105.5]; 2,300 triangles / 2 draws. |
+| `workshop-rack-high` | Mounted | Near-field detail of `workshop-rack` at Footings [-126.4,105.5]; 4,200 triangles / 2 draws. |
+| `workshop-welding-cart` | Mounted | Footings [-112.6,105.4]; 899 triangles / 2 draws. |
+| `workshop-welding-cart-medium` | Mounted | Near-field detail of `workshop-welding-cart` at Footings [-112.6,105.4]; 2,300 triangles / 2 draws. |
+| `workshop-welding-cart-high` | Mounted | Near-field detail of `workshop-welding-cart` at Footings [-112.6,105.4]; 4,200 triangles / 2 draws. |
+| `workshop-trolley` | Mounted | Footings [-114.2,105.2]; 900 triangles / 2 draws. |
+| `workshop-trolley-medium` | Mounted | Near-field detail of `workshop-trolley` at Footings [-114.2,105.2]; 2,300 triangles / 2 draws. |
+| `workshop-trolley-high` | Mounted | Near-field detail of `workshop-trolley` at Footings [-114.2,105.2]; 4,200 triangles / 2 draws. |
+| `workshop-barrel` | Mounted | Footings [-21.9,7.2]; 900 triangles / 2 draws. |
+| `workshop-barrel-medium` | Mounted | Near-field detail of `workshop-barrel` at Footings [-21.9,7.2]; 2,300 triangles / 2 draws. |
+| `workshop-barrel-high` | Mounted | Near-field detail of `workshop-barrel` at Footings [-21.9,7.2]; 2,682 triangles / 2 draws. |
+| `workshop-crate` | Mounted | Footings [-122.2,105.3]; 900 triangles / 1 draws. |
+| `workshop-crate-medium` | Mounted | Near-field detail of `workshop-crate` at Footings [-122.2,105.3]; 2,300 triangles / 1 draws. |
+| `workshop-crate-high` | Mounted | Near-field detail of `workshop-crate` at Footings [-122.2,105.3]; 4,200 triangles / 1 draws. |
+| `workshop-jerrycan` | Mounted | Footings [-110.3,105.4], [23.4,-23.8]; 899 triangles / 2 draws. |
+| `workshop-jerrycan-medium` | Mounted | Near-field detail of `workshop-jerrycan` at Footings [-110.3,105.4], [23.4,-23.8]; 2,299 triangles / 2 draws. |
+| `workshop-jerrycan-high` | Mounted | Near-field detail of `workshop-jerrycan` at Footings [-110.3,105.4], [23.4,-23.8]; 4,199 triangles / 2 draws. |
+| `workshop-stool` | Mounted | Footings [-124.6,104.4]; 899 triangles / 2 draws. |
+| `workshop-stool-medium` | Mounted | Near-field detail of `workshop-stool` at Footings [-124.6,104.4]; 2,299 triangles / 2 draws. |
+| `workshop-stool-high` | Mounted | Near-field detail of `workshop-stool` at Footings [-124.6,104.4]; 4,200 triangles / 2 draws. |
+| `workshop-radio` | Mounted | Footings [-30,38]; 899 triangles / 2 draws. |
+| `workshop-radio-medium` | Mounted | Near-field detail of `workshop-radio` at Footings [-30,38]; 2,299 triangles / 2 draws. |
+| `workshop-radio-high` | Mounted | Near-field detail of `workshop-radio` at Footings [-30,38]; 4,199 triangles / 2 draws. |
+| `quarters-lounge-chair` | Mounted | Footings [21.4,43.6]; 900 triangles / 2 draws. |
+| `quarters-lounge-chair-medium` | Mounted | Near-field detail of `quarters-lounge-chair` at Footings [21.4,43.6]; 2,300 triangles / 2 draws. |
+| `quarters-lounge-chair-high` | Mounted | Near-field detail of `quarters-lounge-chair` at Footings [21.4,43.6]; 4,200 triangles / 2 draws. |
+| `quarters-sofa` | Mounted | Footings [20.6,41.4]; 900 triangles / 1 draws. |
+| `quarters-sofa-medium` | Mounted | Near-field detail of `quarters-sofa` at Footings [20.6,41.4]; 2,300 triangles / 1 draws. |
+| `quarters-sofa-high` | Mounted | Near-field detail of `quarters-sofa` at Footings [20.6,41.4]; 2,728 triangles / 1 draws. |
+
+## Original settlement craft
+
+Modelled in Blender by `tools/blender/craft.py`, built by `tools/build-craft-assets.mjs`.
+
+| Asset | Status | Native placement |
+|---|---|---|
+| `ashwater-supply-skiff` | Mounted | Ashwater, [-70,6], west of the landing pad; 1,112 triangles / 3 draws. |
+| `ashwater-supply-skiff-medium` | Mounted | Near-field detail of `ashwater-supply-skiff` at Ashwater, [-70,6], west of the landing pad; 1,644 triangles / 3 draws. |
+| `ashwater-supply-skiff-high` | Mounted | Near-field detail of `ashwater-supply-skiff` at Ashwater, [-70,6], west of the landing pad; 4,404 triangles / 3 draws. |
+| `ashwater-sand-hauler` | Mounted | Ashwater, [-24,31]; 1,560 triangles / 3 draws. |
+| `ashwater-sand-hauler-medium` | Mounted | Near-field detail of `ashwater-sand-hauler` at Ashwater, [-24,31]; 2,596 triangles / 3 draws. |
+| `ashwater-sand-hauler-high` | Mounted | Near-field detail of `ashwater-sand-hauler` at Ashwater, [-24,31]; 8,408 triangles / 3 draws. |
+| `ashwater-field-cabin` | Mounted | Ashwater, [-30,-34]; 640 triangles / 3 draws. |
+| `ashwater-field-cabin-medium` | Mounted | Near-field detail of `ashwater-field-cabin` at Ashwater, [-30,-34]; 1,544 triangles / 3 draws. |
+| `ashwater-field-cabin-high` | Mounted | Near-field detail of `ashwater-field-cabin` at Ashwater, [-30,-34]; 3,952 triangles / 3 draws. |
+| `field-repair-station` | Mounted | Footings, [-130,105.4], beside the Ratchet shack; 264 triangles / 3 draws. |
+| `field-repair-station-medium` | Mounted | Near-field detail of `field-repair-station` at Footings, [-130,105.4], beside the Ratchet shack; 1,016 triangles / 3 draws. |
+| `field-repair-station-high` | Mounted | Near-field detail of `field-repair-station` at Footings, [-130,105.4], beside the Ratchet shack; 3,080 triangles / 3 draws. |
+
+## Forge detail for shared fixtures
+
+Built by `tools/forge/civic.mjs` through `tools/build-forge-assets.mjs`; outline and draw count match the originals.
+
+| Asset | Status | Native placement |
+|---|---|---|
+| `dominion-envoy-residence-high` | Mounted | Near-field detail of `dominion-envoy-residence` where that model already stands; 5,888 triangles / 3 draws. |
+| `dominion-envoy-residence-medium` | Mounted | Near-field detail of `dominion-envoy-residence` where that model already stands; 2,170 triangles / 3 draws. |
+| `tavern-bar-high` | Mounted | Near-field detail of `tavern-bar` where that model already stands; 6,982 triangles / 3 draws. |
+| `tavern-bar-medium` | Mounted | Near-field detail of `tavern-bar` where that model already stands; 2,494 triangles / 3 draws. |
+| `zenith-retail-counter-high` | Mounted | Near-field detail of `zenith-retail-counter` where that model already stands; 6,434 triangles / 3 draws. |
+| `zenith-retail-counter-medium` | Mounted | Near-field detail of `zenith-retail-counter` where that model already stands; 2,566 triangles / 3 draws. |

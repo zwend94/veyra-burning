@@ -1,0 +1,3451 @@
+{
+  "version": 1,
+  "unit": "metre",
+  "up": "+Y",
+  "assets": [
+    {
+      "id": "workshop-tool-chest",
+      "path": "assets/props/workshop-tool-chest.glb",
+      "format": "glb",
+      "title": "Workshop tool chest",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Drawered tool chest beside service bays and market repair pitches.",
+      "creator": "Yann Kervran, John Hutcheson / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_tool_chest/metal_tool_chest_1k.gltf",
+      "sourceSha256": "2f66fbb723cd52382f73daec184b68d9b36842a488ecaf120e5c3a6354e9dea4",
+      "sourceFiles": [
+        {
+          "filename": "metal_tool_chest_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_tool_chest/metal_tool_chest_1k.gltf",
+          "sha256": "2f66fbb723cd52382f73daec184b68d9b36842a488ecaf120e5c3a6354e9dea4",
+          "bytes": 12256
+        },
+        {
+          "filename": "metal_tool_chest.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_tool_chest/metal_tool_chest.bin",
+          "sha256": "c2bde4e96af4aad171e57e00ff78f0aa9e3b603286a2c74cd6d7c2a20c487342",
+          "bytes": 434496
+        },
+        {
+          "filename": "textures/metal_tool_chest_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_tool_chest/metal_tool_chest_nor_gl_1k.jpg",
+          "sha256": "bc5a4009a544a9504849b951afd984d6ac7c5adb0d43c5a08c0a834f8e811a01",
+          "bytes": 604781
+        },
+        {
+          "filename": "textures/metal_tool_chest_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_tool_chest/metal_tool_chest_arm_1k.jpg",
+          "sha256": "d5552ee63ac9bc53527ee1bf19bcbd31d8424bcc15fe9861f79bba917e857828",
+          "bytes": 755794
+        },
+        {
+          "filename": "textures/metal_tool_chest_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_tool_chest/metal_tool_chest_diff_1k.jpg",
+          "sha256": "da37ba2a8d064637c7206cb091597275986e788ce379bee58a96c949cce06511",
+          "bytes": 552016
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/metal_tool_chest",
+      "bytes": 49172,
+      "sha256": "f83303f826e8f4d3750902b811e9daabd7cc2d6bc72b75912d3f9e863e35d61e",
+      "triangles": 900,
+      "draws": 2,
+      "geometryBytes": 70080,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.343,
+          0,
+          -0.204
+        ],
+        [
+          0.343,
+          0.652,
+          0.204
+        ]
+      ],
+      "dimensionsM": [
+        0.685,
+        0.652,
+        0.407
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.343,
+          0,
+          -0.204
+        ],
+        "max": [
+          0.343,
+          0.652,
+          0.204
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-tool-chest-medium",
+      "path": "assets/props/workshop-tool-chest-medium.glb",
+      "format": "glb",
+      "title": "Workshop tool chest — medium detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field medium detail for workshop-tool-chest inside the identical envelope.",
+      "creator": "Yann Kervran, John Hutcheson / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_tool_chest/metal_tool_chest_1k.gltf",
+      "sourceSha256": "2f66fbb723cd52382f73daec184b68d9b36842a488ecaf120e5c3a6354e9dea4",
+      "sourceFiles": [
+        {
+          "filename": "metal_tool_chest_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_tool_chest/metal_tool_chest_1k.gltf",
+          "sha256": "2f66fbb723cd52382f73daec184b68d9b36842a488ecaf120e5c3a6354e9dea4",
+          "bytes": 12256
+        },
+        {
+          "filename": "metal_tool_chest.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_tool_chest/metal_tool_chest.bin",
+          "sha256": "c2bde4e96af4aad171e57e00ff78f0aa9e3b603286a2c74cd6d7c2a20c487342",
+          "bytes": 434496
+        },
+        {
+          "filename": "textures/metal_tool_chest_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_tool_chest/metal_tool_chest_nor_gl_1k.jpg",
+          "sha256": "bc5a4009a544a9504849b951afd984d6ac7c5adb0d43c5a08c0a834f8e811a01",
+          "bytes": 604781
+        },
+        {
+          "filename": "textures/metal_tool_chest_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_tool_chest/metal_tool_chest_arm_1k.jpg",
+          "sha256": "d5552ee63ac9bc53527ee1bf19bcbd31d8424bcc15fe9861f79bba917e857828",
+          "bytes": 755794
+        },
+        {
+          "filename": "textures/metal_tool_chest_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_tool_chest/metal_tool_chest_diff_1k.jpg",
+          "sha256": "da37ba2a8d064637c7206cb091597275986e788ce379bee58a96c949cce06511",
+          "bytes": 552016
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/metal_tool_chest",
+      "bytes": 116428,
+      "sha256": "d4b35b40cf812019d04b8ad6c6e2fca9ea36d543fa84601ac20032d6bd085995",
+      "triangles": 2299,
+      "draws": 2,
+      "geometryBytes": 178458,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.343,
+          0,
+          -0.204
+        ],
+        [
+          0.343,
+          0.652,
+          0.204
+        ]
+      ],
+      "dimensionsM": [
+        0.685,
+        0.652,
+        0.407
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.343,
+          0,
+          -0.204
+        ],
+        "max": [
+          0.343,
+          0.652,
+          0.204
+        ]
+      },
+      "variantOf": "workshop-tool-chest",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; workshop-tool-chest remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-tool-chest-high",
+      "path": "assets/props/workshop-tool-chest-high.glb",
+      "format": "glb",
+      "title": "Workshop tool chest — high detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field high detail for workshop-tool-chest inside the identical envelope.",
+      "creator": "Yann Kervran, John Hutcheson / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_tool_chest/metal_tool_chest_1k.gltf",
+      "sourceSha256": "2f66fbb723cd52382f73daec184b68d9b36842a488ecaf120e5c3a6354e9dea4",
+      "sourceFiles": [
+        {
+          "filename": "metal_tool_chest_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_tool_chest/metal_tool_chest_1k.gltf",
+          "sha256": "2f66fbb723cd52382f73daec184b68d9b36842a488ecaf120e5c3a6354e9dea4",
+          "bytes": 12256
+        },
+        {
+          "filename": "metal_tool_chest.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_tool_chest/metal_tool_chest.bin",
+          "sha256": "c2bde4e96af4aad171e57e00ff78f0aa9e3b603286a2c74cd6d7c2a20c487342",
+          "bytes": 434496
+        },
+        {
+          "filename": "textures/metal_tool_chest_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_tool_chest/metal_tool_chest_nor_gl_1k.jpg",
+          "sha256": "bc5a4009a544a9504849b951afd984d6ac7c5adb0d43c5a08c0a834f8e811a01",
+          "bytes": 604781
+        },
+        {
+          "filename": "textures/metal_tool_chest_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_tool_chest/metal_tool_chest_arm_1k.jpg",
+          "sha256": "d5552ee63ac9bc53527ee1bf19bcbd31d8424bcc15fe9861f79bba917e857828",
+          "bytes": 755794
+        },
+        {
+          "filename": "textures/metal_tool_chest_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_tool_chest/metal_tool_chest_diff_1k.jpg",
+          "sha256": "da37ba2a8d064637c7206cb091597275986e788ce379bee58a96c949cce06511",
+          "bytes": 552016
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/metal_tool_chest",
+      "bytes": 198260,
+      "sha256": "44cd56a18434e0977cd3754bfd5e67409bd229e9cd7e964634166450073d8628",
+      "triangles": 4200,
+      "draws": 2,
+      "geometryBytes": 320328,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.343,
+          0,
+          -0.204
+        ],
+        [
+          0.343,
+          0.652,
+          0.204
+        ]
+      ],
+      "dimensionsM": [
+        0.685,
+        0.652,
+        0.407
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.343,
+          0,
+          -0.204
+        ],
+        "max": [
+          0.343,
+          0.652,
+          0.204
+        ]
+      },
+      "variantOf": "workshop-tool-chest",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; workshop-tool-chest remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-generator",
+      "path": "assets/props/workshop-generator.glb",
+      "format": "glb",
+      "title": "Portable generator",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Back-up power beside stalls, pads and service bays.",
+      "creator": "James Ray Cock / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/portable_generator/portable_generator_1k.gltf",
+      "sourceSha256": "d5afe27834f824dfe753391713c45be03479e8100831f320796030531f61b848",
+      "sourceFiles": [
+        {
+          "filename": "portable_generator_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/portable_generator/portable_generator_1k.gltf",
+          "sha256": "d5afe27834f824dfe753391713c45be03479e8100831f320796030531f61b848",
+          "bytes": 10130
+        },
+        {
+          "filename": "textures/portable_generator_spec_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_spec_1k.jpg",
+          "sha256": "acf30e81c367898eb846f353d77e404f6831ac23bf071e0e718fddb8881b86cb",
+          "bytes": 23119
+        },
+        {
+          "filename": "textures/portable_generator_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_nor_gl_1k.jpg",
+          "sha256": "8a868edab1a2f5ffa50b2b1680c2c342491b3eeeac443734178c445c7286c25d",
+          "bytes": 818829
+        },
+        {
+          "filename": "textures/portable_generator_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_diff_1k.jpg",
+          "sha256": "32acc300105a2df2290d872889b24e1b29ff1ca2c56c0a0cf8fbba0c5966a063",
+          "bytes": 755079
+        },
+        {
+          "filename": "textures/portable_generator_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_arm_1k.jpg",
+          "sha256": "10236e967baddd90ec7d4ab68969b06fb419f98782a2796db94edc0249b0dad2",
+          "bytes": 887711
+        },
+        {
+          "filename": "portable_generator.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/portable_generator/portable_generator.bin",
+          "sha256": "fb7dcfedec1331ad541569e4ca8d4157284b2164084b7fe5a97928d4abc0ea2d",
+          "bytes": 939572
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/portable_generator",
+      "bytes": 51008,
+      "sha256": "649beb16f96cbd7f55dea7137d6598bbf85478dc6d711572127d2978b6073158",
+      "triangles": 899,
+      "draws": 2,
+      "geometryBytes": 70074,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.408,
+          0,
+          -0.282
+        ],
+        [
+          0.408,
+          0.577,
+          0.282
+        ]
+      ],
+      "dimensionsM": [
+        0.817,
+        0.577,
+        0.564
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.408,
+          0,
+          -0.282
+        ],
+        "max": [
+          0.408,
+          0.577,
+          0.282
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-generator-medium",
+      "path": "assets/props/workshop-generator-medium.glb",
+      "format": "glb",
+      "title": "Portable generator — medium detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field medium detail for workshop-generator inside the identical envelope.",
+      "creator": "James Ray Cock / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/portable_generator/portable_generator_1k.gltf",
+      "sourceSha256": "d5afe27834f824dfe753391713c45be03479e8100831f320796030531f61b848",
+      "sourceFiles": [
+        {
+          "filename": "portable_generator_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/portable_generator/portable_generator_1k.gltf",
+          "sha256": "d5afe27834f824dfe753391713c45be03479e8100831f320796030531f61b848",
+          "bytes": 10130
+        },
+        {
+          "filename": "textures/portable_generator_spec_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_spec_1k.jpg",
+          "sha256": "acf30e81c367898eb846f353d77e404f6831ac23bf071e0e718fddb8881b86cb",
+          "bytes": 23119
+        },
+        {
+          "filename": "textures/portable_generator_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_nor_gl_1k.jpg",
+          "sha256": "8a868edab1a2f5ffa50b2b1680c2c342491b3eeeac443734178c445c7286c25d",
+          "bytes": 818829
+        },
+        {
+          "filename": "textures/portable_generator_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_diff_1k.jpg",
+          "sha256": "32acc300105a2df2290d872889b24e1b29ff1ca2c56c0a0cf8fbba0c5966a063",
+          "bytes": 755079
+        },
+        {
+          "filename": "textures/portable_generator_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_arm_1k.jpg",
+          "sha256": "10236e967baddd90ec7d4ab68969b06fb419f98782a2796db94edc0249b0dad2",
+          "bytes": 887711
+        },
+        {
+          "filename": "portable_generator.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/portable_generator/portable_generator.bin",
+          "sha256": "fb7dcfedec1331ad541569e4ca8d4157284b2164084b7fe5a97928d4abc0ea2d",
+          "bytes": 939572
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/portable_generator",
+      "bytes": 123608,
+      "sha256": "eb1ba639d2058b56cfdf8af1c558b6326386f7e6c77e8ba6e2907de9de4200a1",
+      "triangles": 2300,
+      "draws": 2,
+      "geometryBytes": 179304,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.408,
+          0,
+          -0.282
+        ],
+        [
+          0.408,
+          0.577,
+          0.282
+        ]
+      ],
+      "dimensionsM": [
+        0.817,
+        0.577,
+        0.564
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.408,
+          0,
+          -0.282
+        ],
+        "max": [
+          0.408,
+          0.577,
+          0.282
+        ]
+      },
+      "variantOf": "workshop-generator",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; workshop-generator remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-generator-high",
+      "path": "assets/props/workshop-generator-high.glb",
+      "format": "glb",
+      "title": "Portable generator — high detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field high detail for workshop-generator inside the identical envelope.",
+      "creator": "James Ray Cock / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/portable_generator/portable_generator_1k.gltf",
+      "sourceSha256": "d5afe27834f824dfe753391713c45be03479e8100831f320796030531f61b848",
+      "sourceFiles": [
+        {
+          "filename": "portable_generator_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/portable_generator/portable_generator_1k.gltf",
+          "sha256": "d5afe27834f824dfe753391713c45be03479e8100831f320796030531f61b848",
+          "bytes": 10130
+        },
+        {
+          "filename": "textures/portable_generator_spec_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_spec_1k.jpg",
+          "sha256": "acf30e81c367898eb846f353d77e404f6831ac23bf071e0e718fddb8881b86cb",
+          "bytes": 23119
+        },
+        {
+          "filename": "textures/portable_generator_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_nor_gl_1k.jpg",
+          "sha256": "8a868edab1a2f5ffa50b2b1680c2c342491b3eeeac443734178c445c7286c25d",
+          "bytes": 818829
+        },
+        {
+          "filename": "textures/portable_generator_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_diff_1k.jpg",
+          "sha256": "32acc300105a2df2290d872889b24e1b29ff1ca2c56c0a0cf8fbba0c5966a063",
+          "bytes": 755079
+        },
+        {
+          "filename": "textures/portable_generator_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_generator/portable_generator_arm_1k.jpg",
+          "sha256": "10236e967baddd90ec7d4ab68969b06fb419f98782a2796db94edc0249b0dad2",
+          "bytes": 887711
+        },
+        {
+          "filename": "portable_generator.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/portable_generator/portable_generator.bin",
+          "sha256": "fb7dcfedec1331ad541569e4ca8d4157284b2164084b7fe5a97928d4abc0ea2d",
+          "bytes": 939572
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/portable_generator",
+      "bytes": 219664,
+      "sha256": "8008ed4bd484a2c8144c892cb9cc8b6001ff95b7c73b2d6dda4c62a297821aeb",
+      "triangles": 4199,
+      "draws": 2,
+      "geometryBytes": 327378,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.408,
+          0,
+          -0.282
+        ],
+        [
+          0.408,
+          0.577,
+          0.282
+        ]
+      ],
+      "dimensionsM": [
+        0.817,
+        0.577,
+        0.564
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.408,
+          0,
+          -0.282
+        ],
+        "max": [
+          0.408,
+          0.577,
+          0.282
+        ]
+      },
+      "variantOf": "workshop-generator",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; workshop-generator remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-rack",
+      "path": "assets/props/workshop-rack.glb",
+      "format": "glb",
+      "title": "Worn storage rack",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Open shelving behind trade and repair pitches.",
+      "creator": "Luca B / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/worn_metal_rack/worn_metal_rack_1k.gltf",
+      "sourceSha256": "e757448bd448460ecb6c7218e7857c8d071f271e3cdc2bd013ca63d824c0c308",
+      "sourceFiles": [
+        {
+          "filename": "worn_metal_rack_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/worn_metal_rack/worn_metal_rack_1k.gltf",
+          "sha256": "e757448bd448460ecb6c7218e7857c8d071f271e3cdc2bd013ca63d824c0c308",
+          "bytes": 2796
+        },
+        {
+          "filename": "textures/worn_metal_rack_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/worn_metal_rack/worn_metal_rack_nor_gl_1k.jpg",
+          "sha256": "3222c47e6fac0d103afec06b8a53476828777f5282d6703266010ecf587ad49e",
+          "bytes": 435767
+        },
+        {
+          "filename": "textures/worn_metal_rack_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/worn_metal_rack/worn_metal_rack_diff_1k.jpg",
+          "sha256": "295c2d48ad55289fed76b7438513520cadd94516639ab8ffd8790ffe7c903dbb",
+          "bytes": 604202
+        },
+        {
+          "filename": "textures/worn_metal_rack_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/worn_metal_rack/worn_metal_rack_arm_1k.jpg",
+          "sha256": "b3523f947b3ebd960d508361bb323cec5a959d0b7043a8a7118ffab781925a65",
+          "bytes": 696941
+        },
+        {
+          "filename": "worn_metal_rack.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/worn_metal_rack/worn_metal_rack.bin",
+          "sha256": "b8cfa4138b7c0e0e69738c6f24dec7fecdc2f336f524312db48167816776fd13",
+          "bytes": 269400
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/worn_metal_rack",
+      "bytes": 44600,
+      "sha256": "671cf50cfcd1a7bf507678b573df15a2645dc2807d41f0d83c1ac96ccce06502",
+      "triangles": 900,
+      "draws": 2,
+      "geometryBytes": 70176,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.458,
+          0,
+          -0.3
+        ],
+        [
+          0.458,
+          1.9,
+          0.3
+        ]
+      ],
+      "dimensionsM": [
+        0.915,
+        1.9,
+        0.6
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.458,
+          0,
+          -0.3
+        ],
+        "max": [
+          0.458,
+          1.9,
+          0.3
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-rack-medium",
+      "path": "assets/props/workshop-rack-medium.glb",
+      "format": "glb",
+      "title": "Worn storage rack — medium detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field medium detail for workshop-rack inside the identical envelope.",
+      "creator": "Luca B / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/worn_metal_rack/worn_metal_rack_1k.gltf",
+      "sourceSha256": "e757448bd448460ecb6c7218e7857c8d071f271e3cdc2bd013ca63d824c0c308",
+      "sourceFiles": [
+        {
+          "filename": "worn_metal_rack_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/worn_metal_rack/worn_metal_rack_1k.gltf",
+          "sha256": "e757448bd448460ecb6c7218e7857c8d071f271e3cdc2bd013ca63d824c0c308",
+          "bytes": 2796
+        },
+        {
+          "filename": "textures/worn_metal_rack_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/worn_metal_rack/worn_metal_rack_nor_gl_1k.jpg",
+          "sha256": "3222c47e6fac0d103afec06b8a53476828777f5282d6703266010ecf587ad49e",
+          "bytes": 435767
+        },
+        {
+          "filename": "textures/worn_metal_rack_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/worn_metal_rack/worn_metal_rack_diff_1k.jpg",
+          "sha256": "295c2d48ad55289fed76b7438513520cadd94516639ab8ffd8790ffe7c903dbb",
+          "bytes": 604202
+        },
+        {
+          "filename": "textures/worn_metal_rack_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/worn_metal_rack/worn_metal_rack_arm_1k.jpg",
+          "sha256": "b3523f947b3ebd960d508361bb323cec5a959d0b7043a8a7118ffab781925a65",
+          "bytes": 696941
+        },
+        {
+          "filename": "worn_metal_rack.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/worn_metal_rack/worn_metal_rack.bin",
+          "sha256": "b8cfa4138b7c0e0e69738c6f24dec7fecdc2f336f524312db48167816776fd13",
+          "bytes": 269400
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/worn_metal_rack",
+      "bytes": 96076,
+      "sha256": "12e4a764c4e59fc8e1f39b7a3b6d85aa975f5df407a9327ab949f3a4a8d8dc2a",
+      "triangles": 2300,
+      "draws": 2,
+      "geometryBytes": 178656,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.458,
+          0,
+          -0.3
+        ],
+        [
+          0.458,
+          1.9,
+          0.3
+        ]
+      ],
+      "dimensionsM": [
+        0.915,
+        1.9,
+        0.6
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.458,
+          0,
+          -0.3
+        ],
+        "max": [
+          0.458,
+          1.9,
+          0.3
+        ]
+      },
+      "variantOf": "workshop-rack",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; workshop-rack remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-rack-high",
+      "path": "assets/props/workshop-rack-high.glb",
+      "format": "glb",
+      "title": "Worn storage rack — high detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field high detail for workshop-rack inside the identical envelope.",
+      "creator": "Luca B / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/worn_metal_rack/worn_metal_rack_1k.gltf",
+      "sourceSha256": "e757448bd448460ecb6c7218e7857c8d071f271e3cdc2bd013ca63d824c0c308",
+      "sourceFiles": [
+        {
+          "filename": "worn_metal_rack_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/worn_metal_rack/worn_metal_rack_1k.gltf",
+          "sha256": "e757448bd448460ecb6c7218e7857c8d071f271e3cdc2bd013ca63d824c0c308",
+          "bytes": 2796
+        },
+        {
+          "filename": "textures/worn_metal_rack_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/worn_metal_rack/worn_metal_rack_nor_gl_1k.jpg",
+          "sha256": "3222c47e6fac0d103afec06b8a53476828777f5282d6703266010ecf587ad49e",
+          "bytes": 435767
+        },
+        {
+          "filename": "textures/worn_metal_rack_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/worn_metal_rack/worn_metal_rack_diff_1k.jpg",
+          "sha256": "295c2d48ad55289fed76b7438513520cadd94516639ab8ffd8790ffe7c903dbb",
+          "bytes": 604202
+        },
+        {
+          "filename": "textures/worn_metal_rack_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/worn_metal_rack/worn_metal_rack_arm_1k.jpg",
+          "sha256": "b3523f947b3ebd960d508361bb323cec5a959d0b7043a8a7118ffab781925a65",
+          "bytes": 696941
+        },
+        {
+          "filename": "worn_metal_rack.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/worn_metal_rack/worn_metal_rack.bin",
+          "sha256": "b8cfa4138b7c0e0e69738c6f24dec7fecdc2f336f524312db48167816776fd13",
+          "bytes": 269400
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/worn_metal_rack",
+      "bytes": 179564,
+      "sha256": "2d9829c7d713f932b3e5eac844fa16abf854eae405171516bc1166f5f1bd5ac1",
+      "triangles": 4200,
+      "draws": 2,
+      "geometryBytes": 326688,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.458,
+          0,
+          -0.3
+        ],
+        [
+          0.458,
+          1.9,
+          0.3
+        ]
+      ],
+      "dimensionsM": [
+        0.915,
+        1.9,
+        0.6
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.458,
+          0,
+          -0.3
+        ],
+        "max": [
+          0.458,
+          1.9,
+          0.3
+        ]
+      },
+      "variantOf": "workshop-rack",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; workshop-rack remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-welding-cart",
+      "path": "assets/props/workshop-welding-cart.glb",
+      "format": "glb",
+      "title": "Welding cart",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Repair crews’ gas cart at service bays.",
+      "creator": "Georgii Gorbunov / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/portable_welding_cart/portable_welding_cart_1k.gltf",
+      "sourceSha256": "2ee1f60ab9985755bd4a18bd6296bbfa60939909ffce802b6fd0dcbac3e6e113",
+      "sourceFiles": [
+        {
+          "filename": "portable_welding_cart_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/portable_welding_cart/portable_welding_cart_1k.gltf",
+          "sha256": "2ee1f60ab9985755bd4a18bd6296bbfa60939909ffce802b6fd0dcbac3e6e113",
+          "bytes": 4797
+        },
+        {
+          "filename": "textures/portable_welding_cart_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_welding_cart/portable_welding_cart_nor_gl_1k.jpg",
+          "sha256": "1ed87f8854486f3ba5fd426b1947584cdae3374e27f441ef46ef513fbfbc39a2",
+          "bytes": 469656
+        },
+        {
+          "filename": "textures/portable_welding_cart_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_welding_cart/portable_welding_cart_diff_1k.jpg",
+          "sha256": "3efec798f2f63c7dc68bd22deee74d12de0453195ee7f568f9e171d848624208",
+          "bytes": 705644
+        },
+        {
+          "filename": "textures/portable_welding_cart_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_welding_cart/portable_welding_cart_arm_1k.jpg",
+          "sha256": "6b5036f5ff4d8aa1b25da4aeb504a92d1a29373e22299080b3186b6385b6504d",
+          "bytes": 756251
+        },
+        {
+          "filename": "portable_welding_cart.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/portable_welding_cart/portable_welding_cart.bin",
+          "sha256": "b5b073932eeb1d39f9b33893d5b96432e24a067000db8a15e53a0508516700a6",
+          "bytes": 864348
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/portable_welding_cart",
+      "bytes": 52524,
+      "sha256": "5fc0ffb23cbf1a45a1a9e8b8af969a3528a14ea5c1034d596f21c4245d6b4c28",
+      "triangles": 899,
+      "draws": 2,
+      "geometryBytes": 70122,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.419,
+          0,
+          -0.327
+        ],
+        [
+          0.419,
+          1.562,
+          0.327
+        ]
+      ],
+      "dimensionsM": [
+        0.838,
+        1.562,
+        0.654
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.419,
+          0,
+          -0.327
+        ],
+        "max": [
+          0.419,
+          1.562,
+          0.327
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-welding-cart-medium",
+      "path": "assets/props/workshop-welding-cart-medium.glb",
+      "format": "glb",
+      "title": "Welding cart — medium detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field medium detail for workshop-welding-cart inside the identical envelope.",
+      "creator": "Georgii Gorbunov / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/portable_welding_cart/portable_welding_cart_1k.gltf",
+      "sourceSha256": "2ee1f60ab9985755bd4a18bd6296bbfa60939909ffce802b6fd0dcbac3e6e113",
+      "sourceFiles": [
+        {
+          "filename": "portable_welding_cart_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/portable_welding_cart/portable_welding_cart_1k.gltf",
+          "sha256": "2ee1f60ab9985755bd4a18bd6296bbfa60939909ffce802b6fd0dcbac3e6e113",
+          "bytes": 4797
+        },
+        {
+          "filename": "textures/portable_welding_cart_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_welding_cart/portable_welding_cart_nor_gl_1k.jpg",
+          "sha256": "1ed87f8854486f3ba5fd426b1947584cdae3374e27f441ef46ef513fbfbc39a2",
+          "bytes": 469656
+        },
+        {
+          "filename": "textures/portable_welding_cart_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_welding_cart/portable_welding_cart_diff_1k.jpg",
+          "sha256": "3efec798f2f63c7dc68bd22deee74d12de0453195ee7f568f9e171d848624208",
+          "bytes": 705644
+        },
+        {
+          "filename": "textures/portable_welding_cart_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_welding_cart/portable_welding_cart_arm_1k.jpg",
+          "sha256": "6b5036f5ff4d8aa1b25da4aeb504a92d1a29373e22299080b3186b6385b6504d",
+          "bytes": 756251
+        },
+        {
+          "filename": "portable_welding_cart.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/portable_welding_cart/portable_welding_cart.bin",
+          "sha256": "b5b073932eeb1d39f9b33893d5b96432e24a067000db8a15e53a0508516700a6",
+          "bytes": 864348
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/portable_welding_cart",
+      "bytes": 125024,
+      "sha256": "def8d6bde88c86f3a5d530ee9b4cf18ccfef2c9431c96dc13114b9d987064a2b",
+      "triangles": 2300,
+      "draws": 2,
+      "geometryBytes": 179352,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.419,
+          0,
+          -0.327
+        ],
+        [
+          0.419,
+          1.562,
+          0.327
+        ]
+      ],
+      "dimensionsM": [
+        0.838,
+        1.562,
+        0.654
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.419,
+          0,
+          -0.327
+        ],
+        "max": [
+          0.419,
+          1.562,
+          0.327
+        ]
+      },
+      "variantOf": "workshop-welding-cart",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; workshop-welding-cart remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-welding-cart-high",
+      "path": "assets/props/workshop-welding-cart-high.glb",
+      "format": "glb",
+      "title": "Welding cart — high detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field high detail for workshop-welding-cart inside the identical envelope.",
+      "creator": "Georgii Gorbunov / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/portable_welding_cart/portable_welding_cart_1k.gltf",
+      "sourceSha256": "2ee1f60ab9985755bd4a18bd6296bbfa60939909ffce802b6fd0dcbac3e6e113",
+      "sourceFiles": [
+        {
+          "filename": "portable_welding_cart_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/portable_welding_cart/portable_welding_cart_1k.gltf",
+          "sha256": "2ee1f60ab9985755bd4a18bd6296bbfa60939909ffce802b6fd0dcbac3e6e113",
+          "bytes": 4797
+        },
+        {
+          "filename": "textures/portable_welding_cart_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_welding_cart/portable_welding_cart_nor_gl_1k.jpg",
+          "sha256": "1ed87f8854486f3ba5fd426b1947584cdae3374e27f441ef46ef513fbfbc39a2",
+          "bytes": 469656
+        },
+        {
+          "filename": "textures/portable_welding_cart_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_welding_cart/portable_welding_cart_diff_1k.jpg",
+          "sha256": "3efec798f2f63c7dc68bd22deee74d12de0453195ee7f568f9e171d848624208",
+          "bytes": 705644
+        },
+        {
+          "filename": "textures/portable_welding_cart_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/portable_welding_cart/portable_welding_cart_arm_1k.jpg",
+          "sha256": "6b5036f5ff4d8aa1b25da4aeb504a92d1a29373e22299080b3186b6385b6504d",
+          "bytes": 756251
+        },
+        {
+          "filename": "portable_welding_cart.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/portable_welding_cart/portable_welding_cart.bin",
+          "sha256": "b5b073932eeb1d39f9b33893d5b96432e24a067000db8a15e53a0508516700a6",
+          "bytes": 864348
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/portable_welding_cart",
+      "bytes": 220936,
+      "sha256": "d938dcad2e815badd62a2395f32e4e0c1937ae39a3f853bbb13e2587301ac7ad",
+      "triangles": 4200,
+      "draws": 2,
+      "geometryBytes": 327480,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.419,
+          0,
+          -0.327
+        ],
+        [
+          0.419,
+          1.562,
+          0.327
+        ]
+      ],
+      "dimensionsM": [
+        0.838,
+        1.562,
+        0.654
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.419,
+          0,
+          -0.327
+        ],
+        "max": [
+          0.419,
+          1.562,
+          0.327
+        ]
+      },
+      "variantOf": "workshop-welding-cart",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; workshop-welding-cart remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-trolley",
+      "path": "assets/props/workshop-trolley.glb",
+      "format": "glb",
+      "title": "Storage trolley",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Goods trolley at loading points.",
+      "creator": "Jule Bielitz / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/industrial_storage_cart/industrial_storage_cart_1k.gltf",
+      "sourceSha256": "f420b66b2e56513542b9598f038eb5f5ce120746735997807e58552049884043",
+      "sourceFiles": [
+        {
+          "filename": "industrial_storage_cart_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/industrial_storage_cart/industrial_storage_cart_1k.gltf",
+          "sha256": "f420b66b2e56513542b9598f038eb5f5ce120746735997807e58552049884043",
+          "bytes": 2878
+        },
+        {
+          "filename": "textures/industrial_storage_cart_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_storage_cart/industrial_storage_cart_nor_gl_1k.jpg",
+          "sha256": "a4fcd4309516e6005b5f3636399bd801df72fc75986831fad9cc5c31b737070a",
+          "bytes": 567119
+        },
+        {
+          "filename": "textures/industrial_storage_cart_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_storage_cart/industrial_storage_cart_diff_1k.jpg",
+          "sha256": "7e779d7f7385307ebb332aec41bafff10c21972aaf92382f30cacb16957e7d37",
+          "bytes": 553691
+        },
+        {
+          "filename": "textures/industrial_storage_cart_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_storage_cart/industrial_storage_cart_arm_1k.jpg",
+          "sha256": "956ee8d02021aba0b5fdbf393029b0aaabd7d29076caa3a5678e394f79adcca1",
+          "bytes": 849352
+        },
+        {
+          "filename": "industrial_storage_cart.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/industrial_storage_cart/industrial_storage_cart.bin",
+          "sha256": "ae46bc3aceda8234515054b3b4595db14e7eb72148100b5c2cafe1de7393410c",
+          "bytes": 664580
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/industrial_storage_cart",
+      "bytes": 47248,
+      "sha256": "ccf044fe399dbdb7ebabc0b0aac3c76bcff698ec99702d2526e9af5c922be033",
+      "triangles": 900,
+      "draws": 2,
+      "geometryBytes": 70152,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.802,
+          0,
+          -0.551
+        ],
+        [
+          0.802,
+          1.378,
+          0.551
+        ]
+      ],
+      "dimensionsM": [
+        1.603,
+        1.378,
+        1.103
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.802,
+          0,
+          -0.551
+        ],
+        "max": [
+          0.802,
+          1.378,
+          0.551
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-trolley-medium",
+      "path": "assets/props/workshop-trolley-medium.glb",
+      "format": "glb",
+      "title": "Storage trolley — medium detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field medium detail for workshop-trolley inside the identical envelope.",
+      "creator": "Jule Bielitz / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/industrial_storage_cart/industrial_storage_cart_1k.gltf",
+      "sourceSha256": "f420b66b2e56513542b9598f038eb5f5ce120746735997807e58552049884043",
+      "sourceFiles": [
+        {
+          "filename": "industrial_storage_cart_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/industrial_storage_cart/industrial_storage_cart_1k.gltf",
+          "sha256": "f420b66b2e56513542b9598f038eb5f5ce120746735997807e58552049884043",
+          "bytes": 2878
+        },
+        {
+          "filename": "textures/industrial_storage_cart_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_storage_cart/industrial_storage_cart_nor_gl_1k.jpg",
+          "sha256": "a4fcd4309516e6005b5f3636399bd801df72fc75986831fad9cc5c31b737070a",
+          "bytes": 567119
+        },
+        {
+          "filename": "textures/industrial_storage_cart_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_storage_cart/industrial_storage_cart_diff_1k.jpg",
+          "sha256": "7e779d7f7385307ebb332aec41bafff10c21972aaf92382f30cacb16957e7d37",
+          "bytes": 553691
+        },
+        {
+          "filename": "textures/industrial_storage_cart_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_storage_cart/industrial_storage_cart_arm_1k.jpg",
+          "sha256": "956ee8d02021aba0b5fdbf393029b0aaabd7d29076caa3a5678e394f79adcca1",
+          "bytes": 849352
+        },
+        {
+          "filename": "industrial_storage_cart.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/industrial_storage_cart/industrial_storage_cart.bin",
+          "sha256": "ae46bc3aceda8234515054b3b4595db14e7eb72148100b5c2cafe1de7393410c",
+          "bytes": 664580
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/industrial_storage_cart",
+      "bytes": 112812,
+      "sha256": "0e2226bcc7d5e3ef73034f130238f5325802d784c237fb69e5a63c59ab4fdc46",
+      "triangles": 2300,
+      "draws": 2,
+      "geometryBytes": 179376,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.802,
+          0,
+          -0.551
+        ],
+        [
+          0.802,
+          1.378,
+          0.551
+        ]
+      ],
+      "dimensionsM": [
+        1.603,
+        1.378,
+        1.103
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.802,
+          0,
+          -0.551
+        ],
+        "max": [
+          0.802,
+          1.378,
+          0.551
+        ]
+      },
+      "variantOf": "workshop-trolley",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; workshop-trolley remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-trolley-high",
+      "path": "assets/props/workshop-trolley-high.glb",
+      "format": "glb",
+      "title": "Storage trolley — high detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field high detail for workshop-trolley inside the identical envelope.",
+      "creator": "Jule Bielitz / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/industrial_storage_cart/industrial_storage_cart_1k.gltf",
+      "sourceSha256": "f420b66b2e56513542b9598f038eb5f5ce120746735997807e58552049884043",
+      "sourceFiles": [
+        {
+          "filename": "industrial_storage_cart_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/industrial_storage_cart/industrial_storage_cart_1k.gltf",
+          "sha256": "f420b66b2e56513542b9598f038eb5f5ce120746735997807e58552049884043",
+          "bytes": 2878
+        },
+        {
+          "filename": "textures/industrial_storage_cart_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_storage_cart/industrial_storage_cart_nor_gl_1k.jpg",
+          "sha256": "a4fcd4309516e6005b5f3636399bd801df72fc75986831fad9cc5c31b737070a",
+          "bytes": 567119
+        },
+        {
+          "filename": "textures/industrial_storage_cart_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_storage_cart/industrial_storage_cart_diff_1k.jpg",
+          "sha256": "7e779d7f7385307ebb332aec41bafff10c21972aaf92382f30cacb16957e7d37",
+          "bytes": 553691
+        },
+        {
+          "filename": "textures/industrial_storage_cart_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_storage_cart/industrial_storage_cart_arm_1k.jpg",
+          "sha256": "956ee8d02021aba0b5fdbf393029b0aaabd7d29076caa3a5678e394f79adcca1",
+          "bytes": 849352
+        },
+        {
+          "filename": "industrial_storage_cart.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/industrial_storage_cart/industrial_storage_cart.bin",
+          "sha256": "ae46bc3aceda8234515054b3b4595db14e7eb72148100b5c2cafe1de7393410c",
+          "bytes": 664580
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/industrial_storage_cart",
+      "bytes": 204192,
+      "sha256": "e22ad7031e4cbc5120c6b5ef950888a346572e8c3c65a48145e31c99d48093be",
+      "triangles": 4200,
+      "draws": 2,
+      "geometryBytes": 326448,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.802,
+          0,
+          -0.551
+        ],
+        [
+          0.802,
+          1.378,
+          0.551
+        ]
+      ],
+      "dimensionsM": [
+        1.603,
+        1.378,
+        1.103
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.802,
+          0,
+          -0.551
+        ],
+        "max": [
+          0.802,
+          1.378,
+          0.551
+        ]
+      },
+      "variantOf": "workshop-trolley",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; workshop-trolley remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-barrel",
+      "path": "assets/props/workshop-barrel.glb",
+      "format": "glb",
+      "title": "Steel drum",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Fluid drum at loading points.",
+      "creator": "Jorge Camacho / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Barrel_01/Barrel_01_1k.gltf",
+      "sourceSha256": "e084945dedd6a3379c6f3e97842cac89df7169797707e123a5e5b42c135d6888",
+      "sourceFiles": [
+        {
+          "filename": "Barrel_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Barrel_01/Barrel_01_1k.gltf",
+          "sha256": "e084945dedd6a3379c6f3e97842cac89df7169797707e123a5e5b42c135d6888",
+          "bytes": 2711
+        },
+        {
+          "filename": "Barrel_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/Barrel_01/Barrel_01.bin",
+          "sha256": "fe8369c1ac796059b62a091c0db7367dc420aa2cee212672e48f991f4208da98",
+          "bytes": 81756
+        },
+        {
+          "filename": "textures/Barrel_01_explosive_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_explosive_diff_1k.jpg",
+          "sha256": "a7e5a7b03bbe0c9c56bf1ac09b24121a5d19148428e9e6eac326c803fc297098",
+          "bytes": 179308
+        },
+        {
+          "filename": "textures/Barrel_01_explosive_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_explosive_nor_gl_1k.jpg",
+          "sha256": "fa4750d64c6f568c8de3e36bc631348710329cf2d6d9c8c87bd2e47a96bc4fcb",
+          "bytes": 185578
+        },
+        {
+          "filename": "textures/Barrel_01_explosive_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_explosive_arm_1k.jpg",
+          "sha256": "eab507df7719f0e7a3615bd22bb7bc0c09fed83bfc44e72a51451f8069c2d374",
+          "bytes": 243594
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/Barrel_01",
+      "bytes": 52092,
+      "sha256": "d1b81a1d9eb9f30479c66033bd0774a818bbaeb2d0f73333dc60ec06c09d2103",
+      "triangles": 900,
+      "draws": 2,
+      "geometryBytes": 70128,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.282,
+          0,
+          -0.282
+        ],
+        [
+          0.282,
+          0.88,
+          0.282
+        ]
+      ],
+      "dimensionsM": [
+        0.563,
+        0.88,
+        0.563
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.282,
+          0,
+          -0.282
+        ],
+        "max": [
+          0.282,
+          0.88,
+          0.282
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-barrel-medium",
+      "path": "assets/props/workshop-barrel-medium.glb",
+      "format": "glb",
+      "title": "Steel drum — medium detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field medium detail for workshop-barrel inside the identical envelope.",
+      "creator": "Jorge Camacho / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Barrel_01/Barrel_01_1k.gltf",
+      "sourceSha256": "e084945dedd6a3379c6f3e97842cac89df7169797707e123a5e5b42c135d6888",
+      "sourceFiles": [
+        {
+          "filename": "Barrel_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Barrel_01/Barrel_01_1k.gltf",
+          "sha256": "e084945dedd6a3379c6f3e97842cac89df7169797707e123a5e5b42c135d6888",
+          "bytes": 2711
+        },
+        {
+          "filename": "Barrel_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/Barrel_01/Barrel_01.bin",
+          "sha256": "fe8369c1ac796059b62a091c0db7367dc420aa2cee212672e48f991f4208da98",
+          "bytes": 81756
+        },
+        {
+          "filename": "textures/Barrel_01_explosive_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_explosive_diff_1k.jpg",
+          "sha256": "a7e5a7b03bbe0c9c56bf1ac09b24121a5d19148428e9e6eac326c803fc297098",
+          "bytes": 179308
+        },
+        {
+          "filename": "textures/Barrel_01_explosive_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_explosive_nor_gl_1k.jpg",
+          "sha256": "fa4750d64c6f568c8de3e36bc631348710329cf2d6d9c8c87bd2e47a96bc4fcb",
+          "bytes": 185578
+        },
+        {
+          "filename": "textures/Barrel_01_explosive_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_explosive_arm_1k.jpg",
+          "sha256": "eab507df7719f0e7a3615bd22bb7bc0c09fed83bfc44e72a51451f8069c2d374",
+          "bytes": 243594
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/Barrel_01",
+      "bytes": 119572,
+      "sha256": "d3ea9c194f4a083bd4e2cc5ec1d6e6a2154128579fa4c843ef6e9e298d389a35",
+      "triangles": 2300,
+      "draws": 2,
+      "geometryBytes": 175800,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.282,
+          0,
+          -0.282
+        ],
+        [
+          0.282,
+          0.88,
+          0.282
+        ]
+      ],
+      "dimensionsM": [
+        0.563,
+        0.88,
+        0.563
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.282,
+          0,
+          -0.282
+        ],
+        "max": [
+          0.282,
+          0.88,
+          0.282
+        ]
+      },
+      "variantOf": "workshop-barrel",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; workshop-barrel remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-barrel-high",
+      "path": "assets/props/workshop-barrel-high.glb",
+      "format": "glb",
+      "title": "Steel drum — high detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field high detail for workshop-barrel inside the identical envelope.",
+      "creator": "Jorge Camacho / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Barrel_01/Barrel_01_1k.gltf",
+      "sourceSha256": "e084945dedd6a3379c6f3e97842cac89df7169797707e123a5e5b42c135d6888",
+      "sourceFiles": [
+        {
+          "filename": "Barrel_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Barrel_01/Barrel_01_1k.gltf",
+          "sha256": "e084945dedd6a3379c6f3e97842cac89df7169797707e123a5e5b42c135d6888",
+          "bytes": 2711
+        },
+        {
+          "filename": "Barrel_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/Barrel_01/Barrel_01.bin",
+          "sha256": "fe8369c1ac796059b62a091c0db7367dc420aa2cee212672e48f991f4208da98",
+          "bytes": 81756
+        },
+        {
+          "filename": "textures/Barrel_01_explosive_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_explosive_diff_1k.jpg",
+          "sha256": "a7e5a7b03bbe0c9c56bf1ac09b24121a5d19148428e9e6eac326c803fc297098",
+          "bytes": 179308
+        },
+        {
+          "filename": "textures/Barrel_01_explosive_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_explosive_nor_gl_1k.jpg",
+          "sha256": "fa4750d64c6f568c8de3e36bc631348710329cf2d6d9c8c87bd2e47a96bc4fcb",
+          "bytes": 185578
+        },
+        {
+          "filename": "textures/Barrel_01_explosive_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_01/Barrel_01_explosive_arm_1k.jpg",
+          "sha256": "eab507df7719f0e7a3615bd22bb7bc0c09fed83bfc44e72a51451f8069c2d374",
+          "bytes": 243594
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/Barrel_01",
+      "bytes": 136008,
+      "sha256": "03893d938208eb25d7a326d077cfd8a57f095250c2a037e80560622399473a4a",
+      "triangles": 2682,
+      "draws": 2,
+      "geometryBytes": 203964,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.282,
+          0,
+          -0.282
+        ],
+        [
+          0.282,
+          0.88,
+          0.282
+        ]
+      ],
+      "dimensionsM": [
+        0.563,
+        0.88,
+        0.563
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.282,
+          0,
+          -0.282
+        ],
+        "max": [
+          0.282,
+          0.88,
+          0.282
+        ]
+      },
+      "variantOf": "workshop-barrel",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; workshop-barrel remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-crate",
+      "path": "assets/props/workshop-crate.glb",
+      "format": "glb",
+      "title": "Weathered stores crate",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Stacked surplus stores.",
+      "creator": "Jack Mavar / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/old_military_crate/old_military_crate_1k.gltf",
+      "sourceSha256": "ef4b69dca61542c4d724c4807233161129150220695742b5137ed65d8d2e1f24",
+      "sourceFiles": [
+        {
+          "filename": "old_military_crate_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/old_military_crate/old_military_crate_1k.gltf",
+          "sha256": "ef4b69dca61542c4d724c4807233161129150220695742b5137ed65d8d2e1f24",
+          "bytes": 10126
+        },
+        {
+          "filename": "textures/old_military_crate_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_nor_gl_1k.jpg",
+          "sha256": "88935171626be79c4a44d0c52a33bc8d88b7b232ae48157d639a9ada0ab6e92b",
+          "bytes": 742682
+        },
+        {
+          "filename": "textures/old_military_crate_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_diff_1k.jpg",
+          "sha256": "9e74a72787364fee09a450e442db97a687d237051e98f8ed709af516434e895d",
+          "bytes": 709506
+        },
+        {
+          "filename": "textures/old_military_crate_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_arm_1k.jpg",
+          "sha256": "7b3a94f18f15783d9940fe4bd25316e8daffd0bdcbdfbe3e234b3cbb636bf5da",
+          "bytes": 704105
+        },
+        {
+          "filename": "old_military_crate.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/old_military_crate/old_military_crate.bin",
+          "sha256": "80eb5ad690aaa6f4f401df0f8e323666bf8f3f9943c7cb703eb37002f5084ce1",
+          "bytes": 329004
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/old_military_crate",
+      "bytes": 50008,
+      "sha256": "d91cede6f6105d55c495fb5db77ce2a473529175de1d0dcc6f02b7042f0c7fa6",
+      "triangles": 900,
+      "draws": 1,
+      "geometryBytes": 70200,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.908,
+          0,
+          -0.487
+        ],
+        [
+          0.908,
+          0.3,
+          0.487
+        ]
+      ],
+      "dimensionsM": [
+        1.815,
+        0.3,
+        0.974
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.908,
+          0,
+          -0.487
+        ],
+        "max": [
+          0.908,
+          0.3,
+          0.487
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-crate-medium",
+      "path": "assets/props/workshop-crate-medium.glb",
+      "format": "glb",
+      "title": "Weathered stores crate — medium detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field medium detail for workshop-crate inside the identical envelope.",
+      "creator": "Jack Mavar / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/old_military_crate/old_military_crate_1k.gltf",
+      "sourceSha256": "ef4b69dca61542c4d724c4807233161129150220695742b5137ed65d8d2e1f24",
+      "sourceFiles": [
+        {
+          "filename": "old_military_crate_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/old_military_crate/old_military_crate_1k.gltf",
+          "sha256": "ef4b69dca61542c4d724c4807233161129150220695742b5137ed65d8d2e1f24",
+          "bytes": 10126
+        },
+        {
+          "filename": "textures/old_military_crate_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_nor_gl_1k.jpg",
+          "sha256": "88935171626be79c4a44d0c52a33bc8d88b7b232ae48157d639a9ada0ab6e92b",
+          "bytes": 742682
+        },
+        {
+          "filename": "textures/old_military_crate_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_diff_1k.jpg",
+          "sha256": "9e74a72787364fee09a450e442db97a687d237051e98f8ed709af516434e895d",
+          "bytes": 709506
+        },
+        {
+          "filename": "textures/old_military_crate_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_arm_1k.jpg",
+          "sha256": "7b3a94f18f15783d9940fe4bd25316e8daffd0bdcbdfbe3e234b3cbb636bf5da",
+          "bytes": 704105
+        },
+        {
+          "filename": "old_military_crate.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/old_military_crate/old_military_crate.bin",
+          "sha256": "80eb5ad690aaa6f4f401df0f8e323666bf8f3f9943c7cb703eb37002f5084ce1",
+          "bytes": 329004
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/old_military_crate",
+      "bytes": 122012,
+      "sha256": "9e95d5ba658aab2e4d23dc63a4e3755744aa81d7103add10bccd4483498b8465",
+      "triangles": 2300,
+      "draws": 1,
+      "geometryBytes": 179352,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.908,
+          0,
+          -0.487
+        ],
+        [
+          0.908,
+          0.3,
+          0.487
+        ]
+      ],
+      "dimensionsM": [
+        1.815,
+        0.3,
+        0.974
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.908,
+          0,
+          -0.487
+        ],
+        "max": [
+          0.908,
+          0.3,
+          0.487
+        ]
+      },
+      "variantOf": "workshop-crate",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; workshop-crate remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-crate-high",
+      "path": "assets/props/workshop-crate-high.glb",
+      "format": "glb",
+      "title": "Weathered stores crate — high detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field high detail for workshop-crate inside the identical envelope.",
+      "creator": "Jack Mavar / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/old_military_crate/old_military_crate_1k.gltf",
+      "sourceSha256": "ef4b69dca61542c4d724c4807233161129150220695742b5137ed65d8d2e1f24",
+      "sourceFiles": [
+        {
+          "filename": "old_military_crate_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/old_military_crate/old_military_crate_1k.gltf",
+          "sha256": "ef4b69dca61542c4d724c4807233161129150220695742b5137ed65d8d2e1f24",
+          "bytes": 10126
+        },
+        {
+          "filename": "textures/old_military_crate_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_nor_gl_1k.jpg",
+          "sha256": "88935171626be79c4a44d0c52a33bc8d88b7b232ae48157d639a9ada0ab6e92b",
+          "bytes": 742682
+        },
+        {
+          "filename": "textures/old_military_crate_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_diff_1k.jpg",
+          "sha256": "9e74a72787364fee09a450e442db97a687d237051e98f8ed709af516434e895d",
+          "bytes": 709506
+        },
+        {
+          "filename": "textures/old_military_crate_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/old_military_crate/old_military_crate_arm_1k.jpg",
+          "sha256": "7b3a94f18f15783d9940fe4bd25316e8daffd0bdcbdfbe3e234b3cbb636bf5da",
+          "bytes": 704105
+        },
+        {
+          "filename": "old_military_crate.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/old_military_crate/old_military_crate.bin",
+          "sha256": "80eb5ad690aaa6f4f401df0f8e323666bf8f3f9943c7cb703eb37002f5084ce1",
+          "bytes": 329004
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/old_military_crate",
+      "bytes": 217316,
+      "sha256": "17b72dec6dac75f7515e1ace6ee505cdd0330924d1b77719e256997c3badbbed",
+      "triangles": 4200,
+      "draws": 1,
+      "geometryBytes": 327432,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.908,
+          0,
+          -0.487
+        ],
+        [
+          0.908,
+          0.3,
+          0.487
+        ]
+      ],
+      "dimensionsM": [
+        1.815,
+        0.3,
+        0.974
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.908,
+          0,
+          -0.487
+        ],
+        "max": [
+          0.908,
+          0.3,
+          0.487
+        ]
+      },
+      "variantOf": "workshop-crate",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; workshop-crate remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-jerrycan",
+      "path": "assets/props/workshop-jerrycan.glb",
+      "format": "glb",
+      "title": "Fuel can",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Loose fuel cans beside generators and craft.",
+      "creator": "Sean Buckley / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_jerrycan/metal_jerrycan_1k.gltf",
+      "sourceSha256": "7ae6f2aa0b7f35e38baa89c1c243312848391a9d1c0e67acf02aa7dac32599ff",
+      "sourceFiles": [
+        {
+          "filename": "metal_jerrycan_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_jerrycan/metal_jerrycan_1k.gltf",
+          "sha256": "7ae6f2aa0b7f35e38baa89c1c243312848391a9d1c0e67acf02aa7dac32599ff",
+          "bytes": 2793
+        },
+        {
+          "filename": "textures/metal_jerrycan_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan/metal_jerrycan_nor_gl_1k.jpg",
+          "sha256": "88dd8f6566cc5faa8fee658777115b518642508f23ffa1917128dba9539ae14d",
+          "bytes": 885424
+        },
+        {
+          "filename": "textures/metal_jerrycan_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan/metal_jerrycan_diff_1k.jpg",
+          "sha256": "64781939c4b3f739c52c335d26473def75d736173f3cc11a50ac2876d511d123",
+          "bytes": 673499
+        },
+        {
+          "filename": "textures/metal_jerrycan_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan/metal_jerrycan_arm_1k.jpg",
+          "sha256": "fda20dd47d809fd5bd4cd29cd11e77fc2de97bd35569a7efb51fbf78705e659c",
+          "bytes": 988166
+        },
+        {
+          "filename": "metal_jerrycan.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_jerrycan/metal_jerrycan.bin",
+          "sha256": "d84ce2528b28a477c5309fc289a50a3deb61287265a787bd728e639c5230408c",
+          "bytes": 484676
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/metal_jerrycan",
+      "bytes": 50844,
+      "sha256": "899b062e9585b7dbbad1dcb16f7233912ac5a0ae481fa6dcab8656ac7645eb29",
+      "triangles": 899,
+      "draws": 2,
+      "geometryBytes": 70122,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.175,
+          0,
+          -0.086
+        ],
+        [
+          0.175,
+          0.455,
+          0.086
+        ]
+      ],
+      "dimensionsM": [
+        0.35,
+        0.455,
+        0.172
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.175,
+          0,
+          -0.086
+        ],
+        "max": [
+          0.175,
+          0.455,
+          0.086
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-jerrycan-medium",
+      "path": "assets/props/workshop-jerrycan-medium.glb",
+      "format": "glb",
+      "title": "Fuel can — medium detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field medium detail for workshop-jerrycan inside the identical envelope.",
+      "creator": "Sean Buckley / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_jerrycan/metal_jerrycan_1k.gltf",
+      "sourceSha256": "7ae6f2aa0b7f35e38baa89c1c243312848391a9d1c0e67acf02aa7dac32599ff",
+      "sourceFiles": [
+        {
+          "filename": "metal_jerrycan_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_jerrycan/metal_jerrycan_1k.gltf",
+          "sha256": "7ae6f2aa0b7f35e38baa89c1c243312848391a9d1c0e67acf02aa7dac32599ff",
+          "bytes": 2793
+        },
+        {
+          "filename": "textures/metal_jerrycan_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan/metal_jerrycan_nor_gl_1k.jpg",
+          "sha256": "88dd8f6566cc5faa8fee658777115b518642508f23ffa1917128dba9539ae14d",
+          "bytes": 885424
+        },
+        {
+          "filename": "textures/metal_jerrycan_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan/metal_jerrycan_diff_1k.jpg",
+          "sha256": "64781939c4b3f739c52c335d26473def75d736173f3cc11a50ac2876d511d123",
+          "bytes": 673499
+        },
+        {
+          "filename": "textures/metal_jerrycan_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan/metal_jerrycan_arm_1k.jpg",
+          "sha256": "fda20dd47d809fd5bd4cd29cd11e77fc2de97bd35569a7efb51fbf78705e659c",
+          "bytes": 988166
+        },
+        {
+          "filename": "metal_jerrycan.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_jerrycan/metal_jerrycan.bin",
+          "sha256": "d84ce2528b28a477c5309fc289a50a3deb61287265a787bd728e639c5230408c",
+          "bytes": 484676
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/metal_jerrycan",
+      "bytes": 120856,
+      "sha256": "940db9c8e96de0d726d7dc7038af1f2e3daa9b1108cf6142a76bfacc95a69456",
+      "triangles": 2299,
+      "draws": 2,
+      "geometryBytes": 179322,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.175,
+          0,
+          -0.086
+        ],
+        [
+          0.175,
+          0.455,
+          0.086
+        ]
+      ],
+      "dimensionsM": [
+        0.35,
+        0.455,
+        0.172
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.175,
+          0,
+          -0.086
+        ],
+        "max": [
+          0.175,
+          0.455,
+          0.086
+        ]
+      },
+      "variantOf": "workshop-jerrycan",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; workshop-jerrycan remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-jerrycan-high",
+      "path": "assets/props/workshop-jerrycan-high.glb",
+      "format": "glb",
+      "title": "Fuel can — high detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field high detail for workshop-jerrycan inside the identical envelope.",
+      "creator": "Sean Buckley / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_jerrycan/metal_jerrycan_1k.gltf",
+      "sourceSha256": "7ae6f2aa0b7f35e38baa89c1c243312848391a9d1c0e67acf02aa7dac32599ff",
+      "sourceFiles": [
+        {
+          "filename": "metal_jerrycan_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_jerrycan/metal_jerrycan_1k.gltf",
+          "sha256": "7ae6f2aa0b7f35e38baa89c1c243312848391a9d1c0e67acf02aa7dac32599ff",
+          "bytes": 2793
+        },
+        {
+          "filename": "textures/metal_jerrycan_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan/metal_jerrycan_nor_gl_1k.jpg",
+          "sha256": "88dd8f6566cc5faa8fee658777115b518642508f23ffa1917128dba9539ae14d",
+          "bytes": 885424
+        },
+        {
+          "filename": "textures/metal_jerrycan_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan/metal_jerrycan_diff_1k.jpg",
+          "sha256": "64781939c4b3f739c52c335d26473def75d736173f3cc11a50ac2876d511d123",
+          "bytes": 673499
+        },
+        {
+          "filename": "textures/metal_jerrycan_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan/metal_jerrycan_arm_1k.jpg",
+          "sha256": "fda20dd47d809fd5bd4cd29cd11e77fc2de97bd35569a7efb51fbf78705e659c",
+          "bytes": 988166
+        },
+        {
+          "filename": "metal_jerrycan.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_jerrycan/metal_jerrycan.bin",
+          "sha256": "d84ce2528b28a477c5309fc289a50a3deb61287265a787bd728e639c5230408c",
+          "bytes": 484676
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/metal_jerrycan",
+      "bytes": 212856,
+      "sha256": "c85dc3c0c3877a67f64b9bd9c2489662b6c1047ca5723d5a7931dd1176b380a1",
+      "triangles": 4199,
+      "draws": 2,
+      "geometryBytes": 327450,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.175,
+          0,
+          -0.086
+        ],
+        [
+          0.175,
+          0.455,
+          0.086
+        ]
+      ],
+      "dimensionsM": [
+        0.35,
+        0.455,
+        0.172
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.175,
+          0,
+          -0.086
+        ],
+        "max": [
+          0.175,
+          0.455,
+          0.086
+        ]
+      },
+      "variantOf": "workshop-jerrycan",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; workshop-jerrycan remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-stool",
+      "path": "assets/props/workshop-stool.glb",
+      "format": "glb",
+      "title": "Shop stool",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Seat at repair benches and counters.",
+      "creator": "Ulan Cabanilla / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_stool_01/metal_stool_01_1k.gltf",
+      "sourceSha256": "e69a99778cacbbf0a2447971d8917a2463b411cdd2a50ff2c53c2230b4c43881",
+      "sourceFiles": [
+        {
+          "filename": "metal_stool_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_stool_01/metal_stool_01_1k.gltf",
+          "sha256": "e69a99778cacbbf0a2447971d8917a2463b411cdd2a50ff2c53c2230b4c43881",
+          "bytes": 2790
+        },
+        {
+          "filename": "textures/metal_stool_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_stool_01/metal_stool_01_nor_gl_1k.jpg",
+          "sha256": "55d71cb01dd9afba245d4513728ce0cde8b112d5a7e1695a68578445c7b02b82",
+          "bytes": 667394
+        },
+        {
+          "filename": "textures/metal_stool_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_stool_01/metal_stool_01_diff_1k.jpg",
+          "sha256": "d11949df1f0c59b5a85145395703a2aa7617e76b80759a5ef80b09e1798acb3d",
+          "bytes": 617390
+        },
+        {
+          "filename": "textures/metal_stool_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_stool_01/metal_stool_01_arm_1k.jpg",
+          "sha256": "eb13e80e9fe232d022b4136e817d4590a7279d8da327d35e525e1aa4cf30e334",
+          "bytes": 783046
+        },
+        {
+          "filename": "metal_stool_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_stool_01/metal_stool_01.bin",
+          "sha256": "a57dae498990e7b56cba33b64721d1d0b940ca6352248de149740cd4678d451d",
+          "bytes": 216340
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/metal_stool_01",
+      "bytes": 51440,
+      "sha256": "4f0585f914337a81f7bd525e1b172c78b75ac893c90e4af2a0e68b709e13d491",
+      "triangles": 899,
+      "draws": 2,
+      "geometryBytes": 69954,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.176,
+          0,
+          -0.177
+        ],
+        [
+          0.176,
+          0.883,
+          0.177
+        ]
+      ],
+      "dimensionsM": [
+        0.352,
+        0.883,
+        0.354
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.176,
+          0,
+          -0.177
+        ],
+        "max": [
+          0.176,
+          0.883,
+          0.177
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-stool-medium",
+      "path": "assets/props/workshop-stool-medium.glb",
+      "format": "glb",
+      "title": "Shop stool — medium detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field medium detail for workshop-stool inside the identical envelope.",
+      "creator": "Ulan Cabanilla / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_stool_01/metal_stool_01_1k.gltf",
+      "sourceSha256": "e69a99778cacbbf0a2447971d8917a2463b411cdd2a50ff2c53c2230b4c43881",
+      "sourceFiles": [
+        {
+          "filename": "metal_stool_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_stool_01/metal_stool_01_1k.gltf",
+          "sha256": "e69a99778cacbbf0a2447971d8917a2463b411cdd2a50ff2c53c2230b4c43881",
+          "bytes": 2790
+        },
+        {
+          "filename": "textures/metal_stool_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_stool_01/metal_stool_01_nor_gl_1k.jpg",
+          "sha256": "55d71cb01dd9afba245d4513728ce0cde8b112d5a7e1695a68578445c7b02b82",
+          "bytes": 667394
+        },
+        {
+          "filename": "textures/metal_stool_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_stool_01/metal_stool_01_diff_1k.jpg",
+          "sha256": "d11949df1f0c59b5a85145395703a2aa7617e76b80759a5ef80b09e1798acb3d",
+          "bytes": 617390
+        },
+        {
+          "filename": "textures/metal_stool_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_stool_01/metal_stool_01_arm_1k.jpg",
+          "sha256": "eb13e80e9fe232d022b4136e817d4590a7279d8da327d35e525e1aa4cf30e334",
+          "bytes": 783046
+        },
+        {
+          "filename": "metal_stool_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_stool_01/metal_stool_01.bin",
+          "sha256": "a57dae498990e7b56cba33b64721d1d0b940ca6352248de149740cd4678d451d",
+          "bytes": 216340
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/metal_stool_01",
+      "bytes": 121656,
+      "sha256": "6ed030349fd2c26797178b47d63d4d26f24586df1cae6832402c1d3c31d39e45",
+      "triangles": 2299,
+      "draws": 2,
+      "geometryBytes": 179106,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.176,
+          0,
+          -0.177
+        ],
+        [
+          0.176,
+          0.883,
+          0.177
+        ]
+      ],
+      "dimensionsM": [
+        0.352,
+        0.883,
+        0.354
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.176,
+          0,
+          -0.177
+        ],
+        "max": [
+          0.176,
+          0.883,
+          0.177
+        ]
+      },
+      "variantOf": "workshop-stool",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; workshop-stool remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-stool-high",
+      "path": "assets/props/workshop-stool-high.glb",
+      "format": "glb",
+      "title": "Shop stool — high detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field high detail for workshop-stool inside the identical envelope.",
+      "creator": "Ulan Cabanilla / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_stool_01/metal_stool_01_1k.gltf",
+      "sourceSha256": "e69a99778cacbbf0a2447971d8917a2463b411cdd2a50ff2c53c2230b4c43881",
+      "sourceFiles": [
+        {
+          "filename": "metal_stool_01_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_stool_01/metal_stool_01_1k.gltf",
+          "sha256": "e69a99778cacbbf0a2447971d8917a2463b411cdd2a50ff2c53c2230b4c43881",
+          "bytes": 2790
+        },
+        {
+          "filename": "textures/metal_stool_01_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_stool_01/metal_stool_01_nor_gl_1k.jpg",
+          "sha256": "55d71cb01dd9afba245d4513728ce0cde8b112d5a7e1695a68578445c7b02b82",
+          "bytes": 667394
+        },
+        {
+          "filename": "textures/metal_stool_01_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_stool_01/metal_stool_01_diff_1k.jpg",
+          "sha256": "d11949df1f0c59b5a85145395703a2aa7617e76b80759a5ef80b09e1798acb3d",
+          "bytes": 617390
+        },
+        {
+          "filename": "textures/metal_stool_01_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_stool_01/metal_stool_01_arm_1k.jpg",
+          "sha256": "eb13e80e9fe232d022b4136e817d4590a7279d8da327d35e525e1aa4cf30e334",
+          "bytes": 783046
+        },
+        {
+          "filename": "metal_stool_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_stool_01/metal_stool_01.bin",
+          "sha256": "a57dae498990e7b56cba33b64721d1d0b940ca6352248de149740cd4678d451d",
+          "bytes": 216340
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/metal_stool_01",
+      "bytes": 212860,
+      "sha256": "5c0abb42ba82bded9d6c504976b340660379f3af96cbdb959abdc117e75a5087",
+      "triangles": 4200,
+      "draws": 2,
+      "geometryBytes": 326856,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.176,
+          0,
+          -0.177
+        ],
+        [
+          0.176,
+          0.883,
+          0.177
+        ]
+      ],
+      "dimensionsM": [
+        0.352,
+        0.883,
+        0.354
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.176,
+          0,
+          -0.177
+        ],
+        "max": [
+          0.176,
+          0.883,
+          0.177
+        ]
+      },
+      "variantOf": "workshop-stool",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; workshop-stool remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-radio",
+      "path": "assets/props/workshop-radio.glb",
+      "format": "glb",
+      "title": "Field transceiver",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Operator’s set on benches and counters.",
+      "creator": "Mateusz Sadek / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_radio_transceiver/vintage_radio_transceiver_1k.gltf",
+      "sourceSha256": "556b668305968576b00d9f809070cb6b193b62d30c39e46b8c05cc34911757c3",
+      "sourceFiles": [
+        {
+          "filename": "vintage_radio_transceiver_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_radio_transceiver/vintage_radio_transceiver_1k.gltf",
+          "sha256": "556b668305968576b00d9f809070cb6b193b62d30c39e46b8c05cc34911757c3",
+          "bytes": 25848
+        },
+        {
+          "filename": "textures/vintage_radio_transceiver_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_nor_gl_1k.jpg",
+          "sha256": "2f8136500d3a82cdab92efb12f6871656b4f6f920aa85f639156ba22c97b2ce4",
+          "bytes": 575198
+        },
+        {
+          "filename": "textures/vintage_radio_transceiver_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_diff_1k.jpg",
+          "sha256": "a730d1fa041bdead966ed04d501638de839ebde0163a64becac2132d9268bfe6",
+          "bytes": 754292
+        },
+        {
+          "filename": "textures/vintage_radio_transceiver_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_arm_1k.jpg",
+          "sha256": "86e404440f9ccea0d6d554810bb5d98d4d7c6052271a97c82180238f1d0b6450",
+          "bytes": 943816
+        },
+        {
+          "filename": "textures/vintage_radio_transceiver_accessories_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_accessories_nor_gl_1k.jpg",
+          "sha256": "0d64ee0718c78f49ad5ef9a13c4eddb92afa9a9dd0f52da1c5bd5778e1367d6b",
+          "bytes": 591038
+        },
+        {
+          "filename": "textures/vintage_radio_transceiver_accessories_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_accessories_diff_1k.jpg",
+          "sha256": "54b544c6fd2e478ae75e1e5ac0361d95c423b6be393819e6df8965e119d53c3a",
+          "bytes": 739039
+        },
+        {
+          "filename": "textures/vintage_radio_transceiver_accessories_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_accessories_arm_1k.jpg",
+          "sha256": "c3aa2b5f4bfe0fbc7409556b400b2159edb14d6b77cd14e501c6b875144db362",
+          "bytes": 932225
+        },
+        {
+          "filename": "vintage_radio_transceiver.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/vintage_radio_transceiver/vintage_radio_transceiver.bin",
+          "sha256": "392976de8f78517141a42c8a4685463c8db508d3ce4ac04e7235d6a5374c0de1",
+          "bytes": 1740024
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/vintage_radio_transceiver",
+      "bytes": 50420,
+      "sha256": "85c3de179c52fd79b1c1bb04da2f244f502f8a0f99fe60a481144393bd5bb7fe",
+      "triangles": 899,
+      "draws": 2,
+      "geometryBytes": 69954,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.287,
+          0,
+          -0.207
+        ],
+        [
+          0.287,
+          0.434,
+          0.207
+        ]
+      ],
+      "dimensionsM": [
+        0.574,
+        0.434,
+        0.413
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.287,
+          0,
+          -0.207
+        ],
+        "max": [
+          0.287,
+          0.434,
+          0.207
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-radio-medium",
+      "path": "assets/props/workshop-radio-medium.glb",
+      "format": "glb",
+      "title": "Field transceiver — medium detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field medium detail for workshop-radio inside the identical envelope.",
+      "creator": "Mateusz Sadek / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_radio_transceiver/vintage_radio_transceiver_1k.gltf",
+      "sourceSha256": "556b668305968576b00d9f809070cb6b193b62d30c39e46b8c05cc34911757c3",
+      "sourceFiles": [
+        {
+          "filename": "vintage_radio_transceiver_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_radio_transceiver/vintage_radio_transceiver_1k.gltf",
+          "sha256": "556b668305968576b00d9f809070cb6b193b62d30c39e46b8c05cc34911757c3",
+          "bytes": 25848
+        },
+        {
+          "filename": "textures/vintage_radio_transceiver_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_nor_gl_1k.jpg",
+          "sha256": "2f8136500d3a82cdab92efb12f6871656b4f6f920aa85f639156ba22c97b2ce4",
+          "bytes": 575198
+        },
+        {
+          "filename": "textures/vintage_radio_transceiver_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_diff_1k.jpg",
+          "sha256": "a730d1fa041bdead966ed04d501638de839ebde0163a64becac2132d9268bfe6",
+          "bytes": 754292
+        },
+        {
+          "filename": "textures/vintage_radio_transceiver_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_arm_1k.jpg",
+          "sha256": "86e404440f9ccea0d6d554810bb5d98d4d7c6052271a97c82180238f1d0b6450",
+          "bytes": 943816
+        },
+        {
+          "filename": "textures/vintage_radio_transceiver_accessories_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_accessories_nor_gl_1k.jpg",
+          "sha256": "0d64ee0718c78f49ad5ef9a13c4eddb92afa9a9dd0f52da1c5bd5778e1367d6b",
+          "bytes": 591038
+        },
+        {
+          "filename": "textures/vintage_radio_transceiver_accessories_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_accessories_diff_1k.jpg",
+          "sha256": "54b544c6fd2e478ae75e1e5ac0361d95c423b6be393819e6df8965e119d53c3a",
+          "bytes": 739039
+        },
+        {
+          "filename": "textures/vintage_radio_transceiver_accessories_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_accessories_arm_1k.jpg",
+          "sha256": "c3aa2b5f4bfe0fbc7409556b400b2159edb14d6b77cd14e501c6b875144db362",
+          "bytes": 932225
+        },
+        {
+          "filename": "vintage_radio_transceiver.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/vintage_radio_transceiver/vintage_radio_transceiver.bin",
+          "sha256": "392976de8f78517141a42c8a4685463c8db508d3ce4ac04e7235d6a5374c0de1",
+          "bytes": 1740024
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/vintage_radio_transceiver",
+      "bytes": 123208,
+      "sha256": "6a4d36b0f3b4832f4ea6fe287bad6f9535577dc1d5b01a20f228dc8ca57bd7e8",
+      "triangles": 2299,
+      "draws": 2,
+      "geometryBytes": 179178,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.287,
+          0,
+          -0.207
+        ],
+        [
+          0.287,
+          0.434,
+          0.207
+        ]
+      ],
+      "dimensionsM": [
+        0.574,
+        0.434,
+        0.413
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.287,
+          0,
+          -0.207
+        ],
+        "max": [
+          0.287,
+          0.434,
+          0.207
+        ]
+      },
+      "variantOf": "workshop-radio",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; workshop-radio remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "workshop-radio-high",
+      "path": "assets/props/workshop-radio-high.glb",
+      "format": "glb",
+      "title": "Field transceiver — high detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field high detail for workshop-radio inside the identical envelope.",
+      "creator": "Mateusz Sadek / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_radio_transceiver/vintage_radio_transceiver_1k.gltf",
+      "sourceSha256": "556b668305968576b00d9f809070cb6b193b62d30c39e46b8c05cc34911757c3",
+      "sourceFiles": [
+        {
+          "filename": "vintage_radio_transceiver_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_radio_transceiver/vintage_radio_transceiver_1k.gltf",
+          "sha256": "556b668305968576b00d9f809070cb6b193b62d30c39e46b8c05cc34911757c3",
+          "bytes": 25848
+        },
+        {
+          "filename": "textures/vintage_radio_transceiver_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_nor_gl_1k.jpg",
+          "sha256": "2f8136500d3a82cdab92efb12f6871656b4f6f920aa85f639156ba22c97b2ce4",
+          "bytes": 575198
+        },
+        {
+          "filename": "textures/vintage_radio_transceiver_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_diff_1k.jpg",
+          "sha256": "a730d1fa041bdead966ed04d501638de839ebde0163a64becac2132d9268bfe6",
+          "bytes": 754292
+        },
+        {
+          "filename": "textures/vintage_radio_transceiver_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_arm_1k.jpg",
+          "sha256": "86e404440f9ccea0d6d554810bb5d98d4d7c6052271a97c82180238f1d0b6450",
+          "bytes": 943816
+        },
+        {
+          "filename": "textures/vintage_radio_transceiver_accessories_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_accessories_nor_gl_1k.jpg",
+          "sha256": "0d64ee0718c78f49ad5ef9a13c4eddb92afa9a9dd0f52da1c5bd5778e1367d6b",
+          "bytes": 591038
+        },
+        {
+          "filename": "textures/vintage_radio_transceiver_accessories_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_accessories_diff_1k.jpg",
+          "sha256": "54b544c6fd2e478ae75e1e5ac0361d95c423b6be393819e6df8965e119d53c3a",
+          "bytes": 739039
+        },
+        {
+          "filename": "textures/vintage_radio_transceiver_accessories_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_radio_transceiver/vintage_radio_transceiver_accessories_arm_1k.jpg",
+          "sha256": "c3aa2b5f4bfe0fbc7409556b400b2159edb14d6b77cd14e501c6b875144db362",
+          "bytes": 932225
+        },
+        {
+          "filename": "vintage_radio_transceiver.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/vintage_radio_transceiver/vintage_radio_transceiver.bin",
+          "sha256": "392976de8f78517141a42c8a4685463c8db508d3ce4ac04e7235d6a5374c0de1",
+          "bytes": 1740024
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/vintage_radio_transceiver",
+      "bytes": 216588,
+      "sha256": "5b6dfad5ce34adae999374664736970ad7e462607b6bb6f39a2d814643a5788b",
+      "triangles": 4199,
+      "draws": 2,
+      "geometryBytes": 327426,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.287,
+          0,
+          -0.207
+        ],
+        [
+          0.287,
+          0.434,
+          0.207
+        ]
+      ],
+      "dimensionsM": [
+        0.574,
+        0.434,
+        0.413
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.287,
+          0,
+          -0.207
+        ],
+        "max": [
+          0.287,
+          0.434,
+          0.207
+        ]
+      },
+      "variantOf": "workshop-radio",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; workshop-radio remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "quarters-lounge-chair",
+      "path": "assets/props/quarters-lounge-chair.glb",
+      "format": "glb",
+      "title": "Lounge chair",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Seating in public waiting corners and quarters.",
+      "creator": "Kuutti Siitonen / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/mid_century_lounge_chair/mid_century_lounge_chair_1k.gltf",
+      "sourceSha256": "47c5769ee4dfa350e2506a6a76d8ef58a1e1060344acda35c503ddff46645d26",
+      "sourceFiles": [
+        {
+          "filename": "mid_century_lounge_chair_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/mid_century_lounge_chair/mid_century_lounge_chair_1k.gltf",
+          "sha256": "47c5769ee4dfa350e2506a6a76d8ef58a1e1060344acda35c503ddff46645d26",
+          "bytes": 2884
+        },
+        {
+          "filename": "textures/mid_century_lounge_chair_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/mid_century_lounge_chair/mid_century_lounge_chair_nor_gl_1k.jpg",
+          "sha256": "4bb4b325e4478f5d9063e4e061cf34bc6ccc3067abda608c1548c4a367f50397",
+          "bytes": 648960
+        },
+        {
+          "filename": "textures/mid_century_lounge_chair_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/mid_century_lounge_chair/mid_century_lounge_chair_diff_1k.jpg",
+          "sha256": "ae1f80e964426b49f70b402403c444a655bdaa363d8d43fee5b57fcb3b492c54",
+          "bytes": 627298
+        },
+        {
+          "filename": "textures/mid_century_lounge_chair_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/mid_century_lounge_chair/mid_century_lounge_chair_arm_1k.jpg",
+          "sha256": "9fa5fa4af5306576a3a27886767feec5431f41d94df9119f2ccced8f0b024f1a",
+          "bytes": 636493
+        },
+        {
+          "filename": "mid_century_lounge_chair.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/mid_century_lounge_chair/mid_century_lounge_chair.bin",
+          "sha256": "26346cdc548ad74b1b6db5734c8c231c3c740656b012de2cc3bbc2b3b975200c",
+          "bytes": 171384
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/mid_century_lounge_chair",
+      "bytes": 52912,
+      "sha256": "154e8fe410a9cf6d0e9a0c3a9aeecdb17d8d801f0a00d30c480df79ec2355910",
+      "triangles": 900,
+      "draws": 2,
+      "geometryBytes": 70200,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.504,
+          0,
+          -0.595
+        ],
+        [
+          0.504,
+          1.169,
+          0.595
+        ]
+      ],
+      "dimensionsM": [
+        1.009,
+        1.169,
+        1.19
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.504,
+          0,
+          -0.595
+        ],
+        "max": [
+          0.504,
+          1.169,
+          0.595
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "quarters-lounge-chair-medium",
+      "path": "assets/props/quarters-lounge-chair-medium.glb",
+      "format": "glb",
+      "title": "Lounge chair — medium detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field medium detail for quarters-lounge-chair inside the identical envelope.",
+      "creator": "Kuutti Siitonen / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/mid_century_lounge_chair/mid_century_lounge_chair_1k.gltf",
+      "sourceSha256": "47c5769ee4dfa350e2506a6a76d8ef58a1e1060344acda35c503ddff46645d26",
+      "sourceFiles": [
+        {
+          "filename": "mid_century_lounge_chair_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/mid_century_lounge_chair/mid_century_lounge_chair_1k.gltf",
+          "sha256": "47c5769ee4dfa350e2506a6a76d8ef58a1e1060344acda35c503ddff46645d26",
+          "bytes": 2884
+        },
+        {
+          "filename": "textures/mid_century_lounge_chair_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/mid_century_lounge_chair/mid_century_lounge_chair_nor_gl_1k.jpg",
+          "sha256": "4bb4b325e4478f5d9063e4e061cf34bc6ccc3067abda608c1548c4a367f50397",
+          "bytes": 648960
+        },
+        {
+          "filename": "textures/mid_century_lounge_chair_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/mid_century_lounge_chair/mid_century_lounge_chair_diff_1k.jpg",
+          "sha256": "ae1f80e964426b49f70b402403c444a655bdaa363d8d43fee5b57fcb3b492c54",
+          "bytes": 627298
+        },
+        {
+          "filename": "textures/mid_century_lounge_chair_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/mid_century_lounge_chair/mid_century_lounge_chair_arm_1k.jpg",
+          "sha256": "9fa5fa4af5306576a3a27886767feec5431f41d94df9119f2ccced8f0b024f1a",
+          "bytes": 636493
+        },
+        {
+          "filename": "mid_century_lounge_chair.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/mid_century_lounge_chair/mid_century_lounge_chair.bin",
+          "sha256": "26346cdc548ad74b1b6db5734c8c231c3c740656b012de2cc3bbc2b3b975200c",
+          "bytes": 171384
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/mid_century_lounge_chair",
+      "bytes": 124540,
+      "sha256": "6a0583c850120692128118841ac5f190f9663d75ee636e5895ecbda16961dc7a",
+      "triangles": 2300,
+      "draws": 2,
+      "geometryBytes": 179352,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.504,
+          0,
+          -0.595
+        ],
+        [
+          0.504,
+          1.169,
+          0.595
+        ]
+      ],
+      "dimensionsM": [
+        1.009,
+        1.169,
+        1.19
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.504,
+          0,
+          -0.595
+        ],
+        "max": [
+          0.504,
+          1.169,
+          0.595
+        ]
+      },
+      "variantOf": "quarters-lounge-chair",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; quarters-lounge-chair remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "quarters-lounge-chair-high",
+      "path": "assets/props/quarters-lounge-chair-high.glb",
+      "format": "glb",
+      "title": "Lounge chair — high detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field high detail for quarters-lounge-chair inside the identical envelope.",
+      "creator": "Kuutti Siitonen / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/mid_century_lounge_chair/mid_century_lounge_chair_1k.gltf",
+      "sourceSha256": "47c5769ee4dfa350e2506a6a76d8ef58a1e1060344acda35c503ddff46645d26",
+      "sourceFiles": [
+        {
+          "filename": "mid_century_lounge_chair_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/mid_century_lounge_chair/mid_century_lounge_chair_1k.gltf",
+          "sha256": "47c5769ee4dfa350e2506a6a76d8ef58a1e1060344acda35c503ddff46645d26",
+          "bytes": 2884
+        },
+        {
+          "filename": "textures/mid_century_lounge_chair_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/mid_century_lounge_chair/mid_century_lounge_chair_nor_gl_1k.jpg",
+          "sha256": "4bb4b325e4478f5d9063e4e061cf34bc6ccc3067abda608c1548c4a367f50397",
+          "bytes": 648960
+        },
+        {
+          "filename": "textures/mid_century_lounge_chair_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/mid_century_lounge_chair/mid_century_lounge_chair_diff_1k.jpg",
+          "sha256": "ae1f80e964426b49f70b402403c444a655bdaa363d8d43fee5b57fcb3b492c54",
+          "bytes": 627298
+        },
+        {
+          "filename": "textures/mid_century_lounge_chair_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/mid_century_lounge_chair/mid_century_lounge_chair_arm_1k.jpg",
+          "sha256": "9fa5fa4af5306576a3a27886767feec5431f41d94df9119f2ccced8f0b024f1a",
+          "bytes": 636493
+        },
+        {
+          "filename": "mid_century_lounge_chair.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/mid_century_lounge_chair/mid_century_lounge_chair.bin",
+          "sha256": "26346cdc548ad74b1b6db5734c8c231c3c740656b012de2cc3bbc2b3b975200c",
+          "bytes": 171384
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/mid_century_lounge_chair",
+      "bytes": 217572,
+      "sha256": "583d970f9c16192b9f6ecd315e5bff03e7596809f5b6c28667fb851c65922c81",
+      "triangles": 4200,
+      "draws": 2,
+      "geometryBytes": 327432,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.504,
+          0,
+          -0.595
+        ],
+        [
+          0.504,
+          1.169,
+          0.595
+        ]
+      ],
+      "dimensionsM": [
+        1.009,
+        1.169,
+        1.19
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.504,
+          0,
+          -0.595
+        ],
+        "max": [
+          0.504,
+          1.169,
+          0.595
+        ]
+      },
+      "variantOf": "quarters-lounge-chair",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; quarters-lounge-chair remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "quarters-sofa",
+      "path": "assets/props/quarters-sofa.glb",
+      "format": "glb",
+      "title": "Two-seat sofa",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Seating in public waiting corners and quarters.",
+      "creator": "Kirill Sannikov / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sofa_02/sofa_02_1k.gltf",
+      "sourceSha256": "5df114209f9b956ccd4831eaeef469a81339ab371d0056eb6d5d29eee08eb431",
+      "sourceFiles": [
+        {
+          "filename": "sofa_02_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sofa_02/sofa_02_1k.gltf",
+          "sha256": "5df114209f9b956ccd4831eaeef469a81339ab371d0056eb6d5d29eee08eb431",
+          "bytes": 4183
+        },
+        {
+          "filename": "textures/sofa_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_diff_1k.jpg",
+          "sha256": "4ff65c782578b52eee89cb96cc4e258ce1b6848e1a7655019af1f7207c749840",
+          "bytes": 86514
+        },
+        {
+          "filename": "textures/sofa_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_arm_1k.jpg",
+          "sha256": "f2813f32cd9ec42a9080590d0953ac9e272d9baa0b22fdb5910bf325157393c6",
+          "bytes": 121752
+        },
+        {
+          "filename": "textures/sofa_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_nor_gl_1k.jpg",
+          "sha256": "c97a359703a8ce1cee62cbd9dc4013b611d821afb7769810983b464ebc5d0cfe",
+          "bytes": 139858
+        },
+        {
+          "filename": "sofa_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/sofa_02/sofa_02.bin",
+          "sha256": "cb337e03211be0309afa1ded2b6cbb2d402c0f794aaf8828fba559d27a42d3f5",
+          "bytes": 74864
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/sofa_02",
+      "bytes": 47088,
+      "sha256": "5a8a9a5638f550af770073894990489fa2af02410387bca46e65c61f65231d21",
+      "triangles": 900,
+      "draws": 1,
+      "geometryBytes": 69600,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.904,
+          0,
+          -0.409
+        ],
+        [
+          0.904,
+          0.709,
+          0.409
+        ]
+      ],
+      "dimensionsM": [
+        1.807,
+        0.709,
+        0.818
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.904,
+          0,
+          -0.409
+        ],
+        "max": [
+          0.904,
+          0.709,
+          0.409
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "quarters-sofa-medium",
+      "path": "assets/props/quarters-sofa-medium.glb",
+      "format": "glb",
+      "title": "Two-seat sofa — medium detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field medium detail for quarters-sofa inside the identical envelope.",
+      "creator": "Kirill Sannikov / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sofa_02/sofa_02_1k.gltf",
+      "sourceSha256": "5df114209f9b956ccd4831eaeef469a81339ab371d0056eb6d5d29eee08eb431",
+      "sourceFiles": [
+        {
+          "filename": "sofa_02_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sofa_02/sofa_02_1k.gltf",
+          "sha256": "5df114209f9b956ccd4831eaeef469a81339ab371d0056eb6d5d29eee08eb431",
+          "bytes": 4183
+        },
+        {
+          "filename": "textures/sofa_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_diff_1k.jpg",
+          "sha256": "4ff65c782578b52eee89cb96cc4e258ce1b6848e1a7655019af1f7207c749840",
+          "bytes": 86514
+        },
+        {
+          "filename": "textures/sofa_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_arm_1k.jpg",
+          "sha256": "f2813f32cd9ec42a9080590d0953ac9e272d9baa0b22fdb5910bf325157393c6",
+          "bytes": 121752
+        },
+        {
+          "filename": "textures/sofa_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_nor_gl_1k.jpg",
+          "sha256": "c97a359703a8ce1cee62cbd9dc4013b611d821afb7769810983b464ebc5d0cfe",
+          "bytes": 139858
+        },
+        {
+          "filename": "sofa_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/sofa_02/sofa_02.bin",
+          "sha256": "cb337e03211be0309afa1ded2b6cbb2d402c0f794aaf8828fba559d27a42d3f5",
+          "bytes": 74864
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/sofa_02",
+      "bytes": 110444,
+      "sha256": "6510a0d6ee06628c41ead35630a90b7e2f445daa787540d1feb3e96ee1f555cc",
+      "triangles": 2300,
+      "draws": 1,
+      "geometryBytes": 174792,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.904,
+          0,
+          -0.409
+        ],
+        [
+          0.904,
+          0.709,
+          0.409
+        ]
+      ],
+      "dimensionsM": [
+        1.807,
+        0.709,
+        0.818
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.904,
+          0,
+          -0.409
+        ],
+        "max": [
+          0.904,
+          0.709,
+          0.409
+        ]
+      },
+      "variantOf": "quarters-sofa",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; quarters-sofa remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "quarters-sofa-high",
+      "path": "assets/props/quarters-sofa-high.glb",
+      "format": "glb",
+      "title": "Two-seat sofa — high detail",
+      "family": "workshop-prop",
+      "facing": "+Z",
+      "use": "Near-field high detail for quarters-sofa inside the identical envelope.",
+      "creator": "Kirill Sannikov / Poly Haven",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Poly Haven and its authors credited voluntarily.",
+      "licenseUrl": "https://polyhaven.com/license",
+      "downloadUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sofa_02/sofa_02_1k.gltf",
+      "sourceSha256": "5df114209f9b956ccd4831eaeef469a81339ab371d0056eb6d5d29eee08eb431",
+      "sourceFiles": [
+        {
+          "filename": "sofa_02_1k.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sofa_02/sofa_02_1k.gltf",
+          "sha256": "5df114209f9b956ccd4831eaeef469a81339ab371d0056eb6d5d29eee08eb431",
+          "bytes": 4183
+        },
+        {
+          "filename": "textures/sofa_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_diff_1k.jpg",
+          "sha256": "4ff65c782578b52eee89cb96cc4e258ce1b6848e1a7655019af1f7207c749840",
+          "bytes": 86514
+        },
+        {
+          "filename": "textures/sofa_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_arm_1k.jpg",
+          "sha256": "f2813f32cd9ec42a9080590d0953ac9e272d9baa0b22fdb5910bf325157393c6",
+          "bytes": 121752
+        },
+        {
+          "filename": "textures/sofa_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_nor_gl_1k.jpg",
+          "sha256": "c97a359703a8ce1cee62cbd9dc4013b611d821afb7769810983b464ebc5d0cfe",
+          "bytes": 139858
+        },
+        {
+          "filename": "sofa_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/sofa_02/sofa_02.bin",
+          "sha256": "cb337e03211be0309afa1ded2b6cbb2d402c0f794aaf8828fba559d27a42d3f5",
+          "bytes": 74864
+        }
+      ],
+      "source": "tools/build-intake-assets.mjs",
+      "sourceUrl": "https://polyhaven.com/a/sofa_02",
+      "bytes": 128440,
+      "sha256": "c007e0f9f4a49197381a3d10e56ce953d8ee6f9cfa97b378b160bedf06c8d87b",
+      "triangles": 2728,
+      "draws": 1,
+      "geometryBytes": 206856,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.904,
+          0,
+          -0.409
+        ],
+        [
+          0.904,
+          0.709,
+          0.409
+        ]
+      ],
+      "dimensionsM": [
+        1.807,
+        0.709,
+        0.818
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.904,
+          0,
+          -0.409
+        ],
+        "max": [
+          0.904,
+          0.709,
+          0.409
+        ]
+      },
+      "variantOf": "quarters-sofa",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; quarters-sofa remains canonical",
+      "optimization": "Simplified in Blender; texture colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    }
+  ]
+}

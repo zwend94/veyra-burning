@@ -13,7 +13,7 @@ export function dockingArm(k, c, d) {
   const spans = [[0, 2], [2.8, 9], [9.8, 16], [16.8, 21.7]];
   spans.forEach(([a, b], s) => t.drum('z', 0, 0, [a, 1.6], [b, 1.6], n, (q, i) => {
     const side = i === 0 || i === n / 2, tone = i % 4 === 2 ? c.hullB : c.hull;
-    if (!side || !s) return s ? plates(q, 1, d > 1 ? 2 : 1, tone, { odd: c.hullB }) : k.face(q, c.dark);
+    if (!side || !s) return s ? plates(q, 1, d > 1 ? 2 : 1, tone, { odd: c.hullB }) : k.face(q, i % 2 ? c.trim : c.hullB);
     // One long window strip in each bay, in a flat raised frame.
     const lo = .16, hi = .84, across = (u0, u1) => cell(q, u0, u1, 0, 1);
     plates(across(0, lo), 1, 1, c.trim); plates(across(hi, 1), 1, 1, c.trim);
@@ -26,8 +26,10 @@ export function dockingArm(k, c, d) {
     if (d > 1) for (let i = 0; i < 12; i++) { const a = Math.PI * (i + .5) / 6; k.lathe('z', Math.cos(a) * 1.78, Math.sin(a) * 1.78, [[z - .05, .07], [z + .85, .07]], c.steel, { n: 6, m: METAL }); }
   }
   flange(k, 'z', 0, 0, 0, .35, 1.95, 1.5, c.dark, round);
+  // Blanked inboard end: bulkhead, door seal and door.
+  for (const [r, z, colour] of [[1.52, .06, c.hullB], [.98, .025, c.hazard], [.8, 0, c.hull]]) k.face(Array.from({ length: round }, (_, i) => { const a = -Math.PI * 2 * i / round; return [Math.cos(a) * r, Math.sin(a) * r, z]; }), colour);
   // Service runs and hand rails between the hoops.
-  for (const [a, r, colour] of [[.9, .09, c.trim], [1.05, .06, c.second], [2.2, .09, c.accent], [4.1, .11, c.steel], [5.3, .11, c.steel]])
+  for (const [a, r, colour] of [[1.0, .11, c.trim], [2.2, .09, c.accent], [4.1, .11, c.steel], [5.3, .11, c.steel]])
     k.pipe([[Math.cos(a) * 1.7, Math.sin(a) * 1.7, .3], [Math.cos(a) * 1.7, Math.sin(a) * 1.7, 21.8]], r, colour, { n: 6, m: MATTE });
   k.both(() => { for (const [a, b] of spans.slice(1)) {
     const at = (r, z) => [Math.cos(1.25) * r, Math.sin(1.25) * r, z], gaps = d > 1 ? 4 : 1, posts = Array.from({ length: gaps + 1 }, (_, i) => a + .3 + (b - a - .6) * i / gaps);
@@ -82,9 +84,16 @@ export function stationHub(k, c, d) {
   // Belt with running lamps and thruster quads.
   k.lathe('y', 0, 0, [[-1.05, 9], [-1, 9.9], [-.75, 10.2], [.75, 10.2], [1, 9.9], [1.05, 9]], c.trim, { n: round, caps: [false, false], crease: 30 });
   for (let i = 0; i < 16; i++) k.within(k.at(0, 0, 0, Math.PI * (i + .5) / 8), () => {
-    if (i % 4 === 1 || i % 4 === 2) { k.box(10.05, 10.32, -.5, .5, -1.1, 1.1, c.dark, { cut: .08 }); lamp(10.3, 10.36, -.12, .12, -.8, .8, i % 4 === 1 ? c.cool : c.warm); }
+    if (i % 4 === 1 || i % 4 === 2) { k.box(10.05, 10.32, -.5, .5, -1.1, 1.1, c.dark, { cut: d > 1 ? .08 : 0, open: ['-x'] }); lamp(10.3, 10.36, -.12, .12, -.8, .8, i % 4 === 1 ? c.cool : c.warm); }
     // Rib from belt to shoulder on both decks.
-    if (i % 2) for (const s of [1, -1]) k.box(8.9, 9.42, Math.min(s, s * 5.6), Math.max(s, s * 5.6), -.16, .16, c.iron, { cut: .07, open: ['-x'], m: METAL });
+    if (i % 2) for (const s of [1, -1]) k.box(8.8, 9.45, Math.min(s, s * 5.34), Math.max(s, s * 5.34), -.3, .3, c.trim, { cut: d > 1 ? .07 : 0, open: ['-x'] });
+  });
+  // Four radiator vanes between the ports: the hub reads as a cross from above.
+  for (let i = 0; i < 4; i++) k.within(k.at(0, 0, 0, Math.PI * (i + .5) / 2), () => {
+    if (d > 1) for (const y of [-2.6, 2.6]) metal(8.9, 11, y - .18, y + .18, -.18, .18, c.iron, { open: ['-x', '+x'] });
+    k.box(d > 1 ? 10.9 : 8.9, 13.4, -3.8, 3.8, -.1, .1, c.hull);
+    if (d > 1) for (const y of [-2.6, 0, 2.6]) k.box(10.95, 13.45, y - .28, y + .28, -.17, .17, c.iron);
+    else for (const z of [-.13, .13]) k.face([[11, -.35, z], [13.3, -.35, z], [13.3, .35, z], [11, .35, z]].map((p, j, q) => z > 0 ? p : q[3 - j]), c.iron);
   });
   // Upper deck, glazed control room and roof.
   k.lathe('y', 0, 0, [[10, 6.3], [10.05, 4]], c.deck, { n: round, caps: [false, false] });
@@ -93,7 +102,7 @@ export function stationHub(k, c, d) {
   k.lathe('y', 0, 0, [[12.1, 3.55], [12.12, 3.95], [12.4, 3.95], [12.75, 2.9], [13, 1.2]], c.accent, { n: round, crease: 30, caps: [false, true] });
   const deck = 6 * .95; if (d > 1) t.rail(Array.from({ length: 25 }, (_, i) => [Math.cos(Math.PI * i / 12) * deck, 10.75, Math.sin(Math.PI * i / 12) * deck]), Array.from({ length: 12 }, (_, i) => { const a = Math.PI * i / 6; return [[Math.cos(a) * deck, 10.75, Math.sin(a) * deck], [Math.cos(a) * deck, 10, Math.sin(a) * deck]]; }), .05);
   // Mast.
-  k.lathe('y', 0, 0, [[12.95, .7], [13.5, .55], [13.8, .3], [21, .14]], c.steel, { n: t.sides(12), m: METAL, crease: 30 });
+  k.lathe('y', 0, 0, [[12.95, .85], [13.5, .72], [13.8, .46], [21, .26]], c.steel, { n: t.sides(12), m: METAL, crease: 30 });
   metal(-2.5, 2.5, 17.5, 17.72, -.11, .11, c.iron, { cut: .05 }); metal(-.1, .1, 15.8, 16, -1.7, 1.7, c.iron, { cut: .05 });
   k.both(() => { k.pipe([[.2, 16.2, 0], [2.3, 17.5, 0]], .05, c.steel, { n: 5 }); k.pipe([[2.35, 17.6, 0], [2.35, 19.6, 0]], .05, c.steel, { n: 5 }); });
   if (d > 1) { t.dish(0, 15.9, 1.75, 1.2, .9); t.dish(0, 14.2, -1.0, .9, -.9); } lamp(-.28, .28, 21, 21.5, -.28, .28, c.port);
@@ -102,7 +111,7 @@ export function stationHub(k, c, d) {
   k.lathe('y', 0, 0, [[-10, 6.3], [-10.05, 2.5]].reverse(), c.deck, { n: round, caps: [false, false] });
   k.lathe('y', 0, 0, [[-16, 1.6], [-15.85, 1.9], [-15.2, 2.5], [-10, 2.5]], c.iron, { n: round / 2, m: METAL, crease: 30 });
   for (const y of d > 1 ? [-11.2, -13.7] : [-12.4]) k.lathe('y', 0, 0, [[y - .16, 2.4], [y - .14, 2.8], [y + .14, 2.8], [y + .16, 2.4]], c.trim, { n: round / 2, caps: [false, false], crease: 30 });
-  for (let i = 0; i < 4; i++) k.within(k.at(0, 0, 0, Math.PI * (i + .5) / 2), () => { t.tank('y', 4.2, 0, -14.6, -10, 1.5, i % 2 ? c.hull : c.second, d > 1 ? 16 : 6); k.pipe([[2.4, -14.9, 0], [4.2, -14.9, 0], [4.2, -14.5, 0]], .12, c.steel, { n: 6 }); });
+  for (let i = 0; i < 4; i++) k.within(k.at(0, 0, 0, Math.PI * (i + .5) / 2), () => { t.tank('y', 4.2, 0, -14.6, -10, 1.5, i % 2 ? c.hull : c.second, d > 1 ? 16 : 6); if (d > 1) k.pipe([[2.4, -14.9, 0], [4.2, -14.9, 0], [4.2, -14.5, 0]], .12, c.steel, { n: 6 }); });
   k.lathe('y', 0, 0, [[-15.6, 2.3], [-15.35, 2.44]], c.cool, { n: round / 2, m: GLOW, caps: [false, false] });
   // Ports.
   for (let i = 0; i < 4; i++) k.within(k.at(0, 0, 0, Math.PI * i / 2), () => {
@@ -175,10 +184,10 @@ export function habitatRing(k, c, d) {
   // Rooftop plant: lift head, skylight, aerial.
   for (const [a, w, tall, colour] of [[-.26, .8, .06, c.accent], [.27, .8, .06, c.second]]) k.within(k.at(0, 0, 0, a), () => { k.box(-w, w, H - .1, H + tall, R - 2.1, R - 1.1, colour, { cut: .03, open: ['-y'] }); });
   // Spoke: lift tube inside an open girder, flared where it meets the ring.
-  t.truss(11.3 + .042, 35.9, .9, -.9, .9, d > 1 ? 9 : 4, .07);
+  t.truss(11.3 + .09, 35.9, .9, -.9, .9, d > 1 ? 9 : 4, .15);
   metal(-1, 1, -1, 1, 11.3, 11.75, c.iron, { cut: .08 });
-  k.lathe('z', 0, 0, [[11.7, .62], [36, .62]], c.hullB, { n: t.sides(12), caps: [false, false] });
-  for (let i = 0; i < (d > 1 ? 5 : 3); i++) { const z = 14 + i * (d > 1 ? 4.4 : 8.8); flange(k, 'z', 0, 0, z, z + .5, .8, .6, c.second, t.sides(12)); k.lathe('z', 0, 0, [[z + 1.3, .64], [z + 2.3, .64]], c.cool, { n: t.sides(12), m: GLOW, caps: [false, false] }); }
+  k.lathe('z', 0, 0, [[11.7, .7], [36, .7]], c.hull, { n: t.sides(12), caps: [false, false] });
+  for (let i = 0; i < (d > 1 ? 5 : 3); i++) { const z = 14 + i * (d > 1 ? 4.4 : 8.8); flange(k, 'z', 0, 0, z, z + .5, .8, .6, c.second, t.sides(12)); k.lathe('z', 0, 0, [[z + 1.3, .73], [z + 2.3, .73]], c.cool, { n: t.sides(12), m: GLOW, caps: [false, false] }); }
   k.lathe('z', 0, 0, [[33.6, 1.1], [34, 1.35], [35.2, 1.6], [36.1, 2.5]], r => r === 1 ? c.hull : c.trim, { n: t.sides(20), crease: 25, caps: [true, false] });
 }
 
@@ -206,19 +215,23 @@ export function hangarBay(k, c, d) {
       skin(wall(0, 1.9), 2, 1, c.dark, { odd: c.second }); pane(cell(wall(1.9, 3.6), .12, .88, 0, 1), { border: .12, deep: .1, frame: c.trim, lit: i % 2 ? c.cool : null });
       k.face(cell(wall(1.9, 3.6), 0, .12, 0, 1), c.hullB); k.face(cell(wall(1.9, 3.6), .88, 1, 0, 1), c.hullB);
       skin(wall(3.6, 6.9), 2, 1, c.hullB); k.face(wall(6.9, 7.2), c.dark); k.face(wall(7.2, 7.45), c.warm, { m: GLOW }); i === 2 ? louvres(wall(7.45, 9.8), 6) : skin(wall(7.45, 9.8), 1, 1, c.dark);
-      skin(hull(-.02, 2.2), 1, 1, c.trim); plates(hull(2.2, 6.4), 2, 2, i % 2 ? c.hull : c.hullB, { odd: c.second }); i === 1 ? louvres(hull(6.4, 10.4), 7, c.iron) : skin(hull(6.4, 10.4), 1, 2, c.hull);
-      metal(-11.75, -11.2, 0, 9.8, a - .2, a + .2, c.iron, { cut: .08, open: ['-x', '-y', '+y'] });
-      metal(12.2, 12.6, -.02, 10.5, a - .18, a + .18, c.iron, { cut: .08, open: ['-x', '-y'] });
+      skin(hull(-.02, 2.2), 1, 1, c.trim); plates(hull(2.2, 6.4), 2, 2, i % 2 ? c.hull : c.hullB, { odd: c.second }); if (i === 1) louvres(hull(6.4, 10.4), 7, c.iron); else {
+        skin(hull(6.4, 7.5), 1, 1, c.hull); k.face(hull(7.5, 8.9), c.dark); skin(hull(8.9, 10.4), 1, 1, c.hull);
+        for (let j = 0; j < 4; j++) k.face(right(12.345, 7.75, 8.65, a + .5 + j * 1.05, a + 1.2 + j * 1.05), (i + j) % 3 ? c.warm : c.cool, { m: GLOW });
+      }
+      metal(-11.75, -11.2, 0, 9.8, a - .2, a + .2, c.iron, { cut: d > 1 ? .08 : 0, open: ['-x', '-y', '+y'] });
+      metal(12.2, 12.6, -.02, 10.5, a - .18, a + .18, c.iron, { cut: d > 1 ? .08 : 0, open: ['-x', '-y'] });
     }
+    k.box(12.3, 12.55, 6.25, 6.6, -9.6, 9.4, c.trim, { open: ['-x'] });
     metal(11.9, 12.6, -.02, 10.55, 9.3, 10, c.iron, { cut: .12, open: ['-y'] });
-    k.pipe([[-11.45, 8.2, -9.5], [-11.45, 8.2, 9.6]], .14, c.second, { n: 6 }); k.pipe([[-11.5, 8.6, -9.5], [-11.5, 8.6, 9.6]], .09, c.accent, { n: 6 });
+    k.pipe([[-11.45, 8.2, -9.5], [-11.45, 8.2, 9.6]], .14, c.second, { n: 6 }); if (d > 1) k.pipe([[-11.5, 8.6, -9.5], [-11.5, 8.6, 9.6]], .09, c.accent, { n: 6 });
     t.tank('z', 12.2, 1.4, -6.5, 5.5, .38, c.hullB);
   });
   // Rear wall, control gallery and stair.
   for (let i = 0; i < 4; i++) { const a = -11.7 + i * 5.85; skin(facing(a, a + 5.85, 0, 4.4, 9.6), 2, 1, c.dark, { odd: c.second }); skin(facing(a, a + 5.85, 7.4, 9.8, 9.6), 1, 1, c.hullB); glazing(facing(a, a + 5.85, 4.7, 7.4, 9.6), d + 1, { border: .16, deep: .14, frame: c.hullB, lit: i === 1 ? c.warm : i === 2 ? c.cool : null }); }
   k.box(-11.7, 11.7, 4.42, 4.7, 7.5, 9.7, c.iron, { cut: .05, open: ['-x', '+x', '+z'] });
   k.box(-11.7, 11.7, 4.46, 4.62, 7.42, 7.52, c.hazard, { open: ['-x', '+x', '+z'] });
-  const posts = d > 1 ? 9 : 5; for (const y of [5.2, 5.75]) if (d > 1 || y > 5.5) t.rail([[-11.6, y, 7.6], [11.6, y, 7.6]], y > 5.5 ? Array.from({ length: posts }, (_, i) => { const x = -11.2 + 22.4 * i / (posts - 1); return [[x, y, 7.6], [x, 4.7, 7.6]]; }) : []);
+  const posts = d > 1 ? 9 : 3; for (const y of [5.2, 5.75]) if (d > 1 || y > 5.5) t.rail([[-11.6, y, 7.6], [11.6, y, 7.6]], y > 5.5 ? Array.from({ length: posts }, (_, i) => { const x = -11.2 + 22.4 * i / (posts - 1); return [[x, y, 7.6], [x, 4.7, 7.6]]; }) : []);
   for (const x of [-7, 0, 7]) metal(x - .14, x + .14, 0, 4.45, 7.7, 7.98, c.iron, { cut: .04, open: ['-y', '+y'] });
   // Rear of the hull.
   for (let i = 0; i < 4; i++) { const a = -12.32 + i * 6.16; skin(front(a, a + 6.16, -.02, 4.2, 9.75), 2, 1, i % 2 ? c.hull : c.hullB, { odd: c.second }); i === 1 || i === 2 ? glazing(front(a, a + 6.16, 4.2, 7.4, 9.75), d + 1, { border: .22, deep: .15, frame: c.hull, lit: i === 1 ? c.warm : null }) : louvres(front(a, a + 6.16, 4.2, 7.4, 9.75), 6, c.iron); skin(front(a, a + 6.16, 7.4, 10.4, 9.75), 1, 1, c.hullB); }
@@ -231,9 +244,15 @@ export function hangarBay(k, c, d) {
   }
   k.both(() => metal(10.6, 10.9, 8.75, 9.1, -8.8, 7.2, c.steel, { cut: .04 }));
   k.box(-10.8, 10.8, 8.5, 9, 2.6, 3.1, c.hazard, { cut: .06 }); k.box(-5.6, -4.2, 8, 8.55, 2.35, 3.35, c.dark, { cut: .08 });
-  k.pipe([[-4.9, 8, 2.85], [-4.9, 6.6, 2.85]], .04, c.steel, { n: 5 }); k.box(-5.1, -4.7, 6.2, 6.6, 2.7, 3, c.hazard, { cut: .06 });
+  if (d > 1) { k.pipe([[-4.9, 8, 2.85], [-4.9, 6.6, 2.85]], .04, c.steel, { n: 5 }); k.box(-5.1, -4.7, 6.2, 6.6, 2.7, 3, c.hazard, { cut: .06 }); }
   for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const q = above(-12.32 + i * 6.16, -6.16 + i * 6.16, 10.42, -9.6 + j * 6.45, -3.15 + j * 6.45); i === 1 && j === 1 ? louvres(q, 8, c.iron) : skin(q, 2, 1, i === j ? c.trim : (i + j) % 2 ? c.hull : c.hullB); }
   for (const x of [-6.16, 0, 6.16]) metal(x - .16, x + .16, 10.38, 10.6, -9.6, 9.9, c.iron, { cut: .05, open: ['-y'] });
+  // Roof paint: warning edge over the mouth, a bay mark and two vent grilles.
+  const roof = (x0, x1, z0, z1, colour) => k.face(above(x0, x1, 10.45, z0, z1), colour, { ao: false });
+  for (let x = d > 1 ? -11.4 : -9.8; x < 11; x += d > 1 ? 2.8 : 5.6) roof(x, x + (d > 1 ? 1.4 : 2.8), -9.4, -8.5, c.hazard);
+  for (const [a, b] of [[-4.6, -4.1], [4.1, 4.6]]) { roof(a, b, -6.6, -4, c.hazard); roof(a, b, 4, 6.6, c.hazard); }
+  for (const [a, b] of [[-4.1, -2], [2, 4.1]]) { roof(a, b, -6.6, -6.1, c.hazard); roof(a, b, 6.1, 6.6, c.hazard); }
+  for (const x of [-9.6, 7]) for (let i = 0; i < (d > 1 ? 4 : 2); i++) roof(x, x + 2.6, -1.8 + i * (d > 1 ? .95 : 1.9), -1.25 + i * (d > 1 ? .95 : 1.9), c.dark);
   // Mouth: braced posts, lintel, sign, warning bars and field edge.
   k.both(s => {
     k.box(11.4, 12.6, -.02, 10.6, -10.6, -9.6, c.trim, { cut: .16, open: ['-y'] });
@@ -245,7 +264,7 @@ export function hangarBay(k, c, d) {
   for (const x of [-8, -6, 6, 8]) lamp(x - .5, x + .5, 9.27, 9.33, -10.2, -9.9, c.pale);
   metal(-11.4, 11.4, -.01, .04, -10.5, -9.6, c.iron, { cut: .02 }); lamp(-11.3, 11.3, .03, .06, -9.95, -9.75, c.cool);
   // Stores along the walls, clear of the pad.
-  k.box(-11, -8.4, .02, 1.3, 7.9, 9.4, c.second, { cut: .06 }); k.box(-10.8, -9.2, 1.3, 2.3, 8, 9.2, c.accent, { cut: .06 }); k.box(8.6, 10.9, .02, 1.6, 7.9, 9.4, c.hullB, { cut: .06 });
+  k.box(-11, -8.4, .02, 1.3, 7.9, 9.4, c.second, { cut: d > 1 ? .06 : 0 }); k.box(-10.8, -9.2, 1.3, 2.3, 8, 9.2, c.accent, { cut: d > 1 ? .06 : 0 }); k.box(8.6, 10.9, .02, 1.6, 7.9, 9.4, c.hullB, { cut: d > 1 ? .06 : 0 });
   for (const [x, z] of [[-10.6, 4.6], [-10.6, 5.8], [10.4, 3.4]]) t.tank('y', x, z, .02, 1.7, .5, c.trim, d > 1 ? 14 : 6);
   k.box(9.3, 10.9, .02, .95, -5.6, -2.6, c.iron, { cut: .05 }); k.box(9.2, 11, .95, 1.05, -5.7, -2.5, c.wood, { cut: .02 }); lamp(10.7, 10.95, 1.05, 1.7, -4.8, -3.6, c.cool);
 }

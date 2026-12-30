@@ -4,7 +4,14 @@
 // resolver and budget. Quality 0 never requests a detail variant.
 import { lowMemoryAssets } from './asset-budget.js';
 
+// CC0 props (tools/intake/sources.mjs): [id, metres within which detail is drawn].
+const PROPS=[['workshop-tool-chest',12],['workshop-generator',16],['workshop-rack',16],['workshop-welding-cart',12],
+  ['workshop-trolley',12],['workshop-barrel',12],['workshop-crate',12],['workshop-jerrycan',9],['workshop-stool',9],
+  ['workshop-radio',9],['quarters-lounge-chair',12],['quarters-sofa',12]];
+// Original Blender craft (tools/blender/sources.mjs): same shape.
+const CRAFT=[['ashwater-supply-skiff',70],['ashwater-sand-hauler',45],['ashwater-field-cabin',55],['field-repair-station',18]];
 export const ASSET_QUALITY=Object.freeze({
+  ...Object.fromEntries([...PROPS,...CRAFT].map(([id,range])=>[id,Object.freeze({range,medium:id+'-medium',high:id+'-high'})])),
   // Forge variants (tools/build-forge-assets.mjs).
   'cargo-tug':Object.freeze({range:90,medium:'cargo-tug-medium',high:'cargo-tug-high'}),
   'elyndra-monitoring-skiff':Object.freeze({range:45,medium:'elyndra-monitoring-skiff-medium',high:'elyndra-monitoring-skiff-high'}),
@@ -16,6 +23,9 @@ export const ASSET_QUALITY=Object.freeze({
   'transit-stop':Object.freeze({range:24,medium:'transit-stop-medium',high:'transit-stop-high'}),
   'zenith-dining-booth':Object.freeze({range:14,medium:'zenith-dining-booth-medium',high:'zenith-dining-booth-high'}),
   'cargo-crate':Object.freeze({range:9,medium:'cargo-crate-medium',high:'cargo-crate-high'}),
+  'tavern-bar':Object.freeze({range:22,medium:'tavern-bar-medium',high:'tavern-bar-high'}),
+  'zenith-retail-counter':Object.freeze({range:30,medium:'zenith-retail-counter-medium',high:'zenith-retail-counter-high'}),
+  'dominion-envoy-residence':Object.freeze({range:70,medium:'dominion-envoy-residence-medium',high:'dominion-envoy-residence-high'}),
   'residence-stack':Object.freeze({range:36,medium:'residence-stack-medium',high:'residence-stack-high'}),
   'ruin-arch':Object.freeze({range:38,medium:'ruin-arch-medium',high:'ruin-arch-high'}),
   'kharuun-stall':Object.freeze({range:18,medium:'kharuun-stall-medium',high:'kharuun-stall-high'}),

@@ -13,7 +13,7 @@ export function diningBooth(k, c, d) {
     k.box(1.15, 1.9, 0, .1, -1.54, .54, c.dark, { cut: .02, open: ['-y'] }); k.box(1.08, 1.94, .1, .4, -1.61, .61, c.hullB, { cut: .04 });
     metal(1.075, 1.095, .33, .36, -1.5, .5, c.trim, {}); lamp(1.14, 1.16, .05, .08, -1.45, .45, c.sign);
     t.cushion(1.11, 1.74, .4, .57, -1.24, .57, c.cloth, 5, 'z');
-    k.box(1.84, 2, .4, 1.3, -1.61, .61, c.hullB, { cut: .045 }); metal(1.82, 1.985, 1.3, 1.35, -1.6, .6, c.trim, { cut: .02 });
+    k.box(1.84, 1.975, .4, 1.3, -1.61, .61, c.hullB, { cut: .045 }); k.inset(right(1.975, .5, 1.2, -1.44, .44), -.025, .05, shade(c.accent, .75), { frame: c.trim, wall: c.trim }); metal(1.82, 1.985, 1.3, 1.35, -1.6, .6, c.trim, { cut: .02 });
     t.cushion(1.66, 1.86, .56, 1.3, -1.24, .57, c.accent, d > 1 ? 9 : 8, 'z');
     k.box(1.62, 1.99, .4, 1.34, .54, .608, c.hull, { cut: .025 });
     // Rail posts with collars.
@@ -22,6 +22,11 @@ export function diningBooth(k, c, d) {
   // Back: panelled base, channelled rest.
   k.box(-2, 2, 0, .42, -1.5, -1.27, c.hullB, { cut: .03, open: ['-y'] }); t.cushion(-1.62, 1.62, .42, 1.0, -1.46, -1.26, c.accent, d > 1 ? 14 : 12);
   k.box(-2, 2, .4, 1.02, -1.52, -1.44, c.hull, { cut: .02 }); metal(-1.98, 1.98, 1.0, 1.04, -1.53, -1.3, c.trim, { cut: .015 });
+  k.within(p => [-p[0], p[1], -p[2]], () => {
+    const n = d > 1 ? 4 : 3, s = 3.6 / n;
+    for (let i = 0; i < n; i++) k.inset(front(-1.8 + i * s + .06, -1.8 + (i + 1) * s - .06, .5, .93, 1.522), -.028, .04, shade(c.accent, .75), { frame: c.trim, wall: c.trim });
+    k.face(front(-1.8, 1.8, .2, .235, 1.503), c.sign, { m: GLOW });
+  });
   // Table: rounded slab with a metal band, column and foot.
   const slab = (y, i, r = .2) => { const out = [], w = .815 - i, z = .825 - i, s = d > 1 ? 5 : 2; for (const [cx, cz, a] of [[w - r, z - r, 0], [-w + r, z - r, 1], [-w + r, -z + r, 2], [w - r, -z + r, 3]]) for (let j = 0; j <= s; j++) { const q = Math.PI / 2 * (a + j / s); out.push([cx + Math.cos(q) * r, y, -.42 + cz + Math.sin(q) * r]); } return out; };
   k.loft([slab(.745, .05), slab(.76, .012), slab(.79, .012)], c.trim, { m: METAL, crease: 40, caps: [true, false], flip: true });
@@ -55,18 +60,21 @@ export function transitCase(k, c, d) {
   // Stiffening ribs on every wall and stacking ribs on the lid.
   const ribs = d > 1 ? [-.4, -.09, .06, .4] : [-.4, .4];
   for (const [q, len] of [[front(-.46, .46, .13, .48, .385), 4], [[...front(-.46, .46, .13, .48, -.385)].map(p => [-p[0], p[1], p[2]]), 4], [right(.585, .13, .48, -.27, .27), 2], [right(.585, .13, .48, -.27, .27).map(p => [-p[0], p[1], -p[2]]), 2]])
-    for (let i = 0; i < len; i++) k.inset(cell(q, i / len + .015, (i + 1) / len - .015, 0, 1), .012, .02, shade(body, .86), { frame: body, wall: shade(body, .8) });
+    for (let i = 0; i < len; i++) k.inset(cell(q, i / len + .03, (i + 1) / len - .03, 0, 1), -.011, 0, shade(body, .9), { wall: shade(body, .6) });
   for (const x of ribs) k.box(x - .03, x + .03, .765, .795, -.3, .3, lid, { cut: .01, open: ['-y'] });
   // Corner castings.
   for (const x of [-1, 1]) for (const z of [-1, 1]) for (const [y0, y1] of [[.065, .17], [.68, .79]]) metal(x > 0 ? .5 : -.6, x > 0 ? .6 : -.5, y0, y1, z > 0 ? .3 : -.4, z > 0 ? .4 : -.3, c.iron, { cut: .025 });
   // Webbing with ratchets.
   for (const x of [-.27, .25]) {
-    k.box(x - .032, x + .032, .79, .802, -.4, .4, strap, {}); for (const z of [-.406, .4]) k.box(x - .032, x + .032, .06, .8, z, z + .006, strap, {});
-    metal(x - .045, x + .045, .6, .69, .4, .412, c.steel, { cut: .005 }); if (d > 1) k.pipe([[x - .04, .65, .404], [x + .04, .65, .404]], .008, c.dark, { n: 5 });
+    k.box(x - .032, x + .032, .772, .789, -.4, .4, strap, {}); for (const [z0, z1] of [[-.406, -.384], [.384, .401]]) k.box(x - .032, x + .032, .066, .789, z0, z1, strap, {});
+    metal(x - .045, x + .045, .6, .69, .399, .412, c.steel, { cut: .005 }); if (d > 1) k.pipe([[x - .04, .65, .404], [x + .04, .65, .404]], .008, c.dark, { n: 5 });
   }
+  // Stencilled hazard block on the lower wall, between the webs.
+  k.face(front(-.16, .14, .22, .42, .4), c.dark);
+  for (let i = 0; i < 3; i++) { const x = -.14 + i * .09; k.face([[x, .25, .4025], [x + .045, .25, .4025], [x + .1, .39, .4025], [x + .055, .39, .4025]], c.hazard); }
   // Latches, folding handles, label and state lamp.
   for (const x of d > 1 ? [-.42, -.01, .42] : [-.42, .42]) { metal(x - .035, x + .035, .49, .61, .395, .408, c.steel, { cut: .005 }); if (d > 1) metal(x - .018, x + .018, .5, .57, .4, .412, c.dark, { cut: .004 }); }
-  k.both(() => { k.box(.58, .59, .28, .44, -.15, .15, c.dark, { cut: .004 }); k.pipe([[.588, .4, -.11], [.6, .36, -.1], [.6, .36, .1], [.588, .4, .11]], .006, c.steel, { n: 5 }); });
+  k.both(() => { k.box(.58, .598, .28, .44, -.15, .15, c.dark, { cut: .004 }); k.pipe([[.596, .4, -.11], [.6, .36, -.1], [.6, .36, .1], [.596, .4, .11]], .006, c.steel, { n: 5 }); });
   k.box(.33, .47, .635, .73, .38, .394, c.dark, { cut: .006 }); lamp(.345, .395, .665, .7, .39, .397, c.warm); k.face(front(.41, .455, .66, .705, .3945), c.starboard, { m: GLOW });
   k.face(front(-.2, -.03, .635, .735, .3862), 0xd8cfb4); for (let i = 0; i < (d > 1 ? 4 : 2); i++) k.face(front(-.19, -.19 + .06 + t.rnd() * .08, .715 - i * .022, .727 - i * .022, .3872), c.dark);
   // Exact envelope: lifting lugs carry the published height and width.
