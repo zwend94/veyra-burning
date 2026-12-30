@@ -11,7 +11,8 @@
 // their regional finishes; the catalogue lives and dies with the mount.
 //
 // mount({ scope, root, acquire, catalog, parts }) builds the surface, gives scope
-// everything it creates and returns { update, objective, marker, relight }.
+// everything it creates and returns { update, objective, marker, relight, refresh }.
+// refresh() follows every arrival and every restored save in the same world.
 import { acquireRegional } from './asset-library.js';
 import { createAssetCatalog } from './asset-catalog.js';
 import { registerZoneRuntime } from './universe.js';
@@ -53,6 +54,7 @@ export function registerPlanetRuntime(zone, { modules, assets = [], variants = {
       },
       unload() { live = null; },
       relight: (...args) => live?.relight?.(...args),
+      refresh: () => live?.refresh?.(),
       campaign: {
         update: (...args) => live?.update?.(...args),
         objective: () => live?.objective?.(),
@@ -62,7 +64,7 @@ export function registerPlanetRuntime(zone, { modules, assets = [], variants = {
   });
   return Object.freeze({
     get mounted() { return !!slot.mounted; },
-    load: slot.load, unload: slot.unload, relight: slot.relight, campaign: slot.campaign,
+    load: slot.load, unload: slot.unload, relight: slot.relight, refresh: slot.refresh, campaign: slot.campaign,
     usage: () => catalog?.usage() ?? NOTHING,
     // A separate handle on the same declared models, for tools and checks.
     openCatalog: options => catalogue.open(name, options),

@@ -7,14 +7,13 @@ import {ELYNDRA_SURFACE_VARIANTS} from './regional-asset-variants.js';
 import {placeAssets} from './asset-places.js';
 import {props,COASTAL_PROPS,CINDER_PROPS,CONSERVATION_PROPS} from './elyndra-asset-catalog.js';
 import {ARCHIPELAGO_PROPS} from './elyndra-scene-data.js';
-import {flags,refreshSurface} from './elyndra.js';
 import {OWNER,HOME} from './elyndra-catalog.js';
 import {createArchipelagoActivity} from './elyndra-archipelago-activity.js';
 import {createCinderPractice} from './elyndra-cinder-practice.js';
 import {createCoastalShift} from './elyndra-shift.js';
 import {createElyndraCompact} from './elyndra-compact.js';
 import {createElyndraAirTraffic} from './elyndra-air-traffic.js';
-import {ELYNDRA,REGIONS,CAMPAIGN,groundHeight,spawnPoint,npcPoint,researchPoint,region,progress,dailySurvey,dailySurveyDue,rank,consultationStage,startConsultation,consultationWitness,concludeConsultation} from './elyndra-data.js';
+import {ELYNDRA,REGIONS,CAMPAIGN,cleanElyndra,groundHeight,spawnPoint,npcPoint,researchPoint,region,progress,dailySurvey,dailySurveyDue,rank,consultationStage,startConsultation,consultationWitness,concludeConsultation} from './elyndra-data.js';
 import {sidePoint,studyFor,readStudy,studied,submitted,submitStudy,charterAftermath} from './elyndra-studies.js';
 import {makePerson,animatePerson,LOOKS} from './people.js';
 import {grant,spend} from './commerce.js';
@@ -27,6 +26,8 @@ import {removeVehicle,placePlayer} from './player.js';
 import {storeItem,takeStored} from './safehouse.js';
 import {linkNodes,populate} from './crowd.js';
 
+let cachedFlags,record;
+function flags(){if(cachedFlags!==G.flags||!record||G.flags.elyndra!==record){cachedFlags=G.flags;record=G.flags.elyndra=cleanElyndra(G.flags.elyndra);}return record;}
 function removePerson(g){if(g.userData.cloth)g.userData.j?.hips?.children[0]?.geometry?.dispose();g.removeFromParent();}
 // Select the nearest local prop rather than the first region in registration
 // order. One lease maximum, 100m activation / 150m release and small hysteresis.
@@ -129,7 +130,7 @@ function transit(r){if(!near([r.x-15,r.y,r.z+10]))return;dialogue('Public ferry 
 function dropRover(){if(rover){removeVehicle(rover);rover=null;}}
 function addHandle(pos,label,f){handles.push(G.api.interact({zone:ELYNDRA,footOnly:true,pos:V3(...pos),r:3.1,label,f}));}
  // Owned first, so the recovered rover is released last.
- scope.own(()=>{refreshSurface(null);dropRover();});
+ scope.own(dropRover);cachedFlags=null;
  scene=parts.scene.buildElyndraScene();scope.own(()=>{const last=scene;scene=null;last.dispose();});root.add(scene.group);
  scope.own(setFloor(ELYNDRA,groundHeight));
  scope.own(addProvider(ELYNDRA,(x,z,r,out)=>{for(const b of scene.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);}));
@@ -162,7 +163,6 @@ function addHandle(pos,label,f){handles.push(G.api.interact({zone:ELYNDRA,footOn
  const airTraffic=scope.own(createElyndraAirTraffic());
  const coastalProps=scope.own(placeAssets({parent:root,zone:ELYNDRA,rows:[...COASTAL_PROPS,...CINDER_PROPS,...ARCHIPELAGO_PROPS,...CONSERVATION_PROPS],ground:groundHeight,acquire}));
  scope.own(()=>{for(const p of G.places.filter(q=>q.zone===ELYNDRA)){p.people=[];p.nodes=[];p.links=[];}});
- refreshSurface(()=>{airTraffic.refresh();dropRover();});
  for(const r of REGIONS){
  const town=G.places.find(q=>q.zone===ELYNDRA&&q.id===r.id);if(!town)continue;const nodes=[],wide=r.id==='crownwater'||r.id==='shattered-coast';
  // Quiet study settlements retain smaller public-court populations than
@@ -192,5 +192,5 @@ function update(dt,cam){if(!scene)return;scene.update(cam,G.time);const f=flags(
 function objective(){const s=CAMPAIGN[flags().step];if(s)return {title:s.title,text:s.text};const active=compact?.objective();if(active)return {title:active.title,text:active.text};const f=flags(),id=consultationStage(f);if(!id){const q=coastalShift?.objective()||cinderPractice?.objective()||archipelagoActivity?.objective();return q?{title:q.title,text:q.text}:null;}const r=region(id);return{title:'The Unpublished Interval',text:r.act===0?'Return to Sere with both accounts.':submitted(f,id)?'Ask '+r.person+' about the missing interval.':'Read and submit the '+r.name+' field study, then consult '+r.person+'.'};}
 function marker(){const f=flags(),s=CAMPAIGN[f.step];if(s){const r=region(s.region);return{pos:V3(...(r.act===0?npcPoint(r):researchPoint(r))),label:s.title};}const active=compact?.marker();if(active)return active;const id=consultationStage(f);if(!id)return coastalShift?.marker()||cinderPractice?.marker()||archipelagoActivity?.marker()||null;const r=region(id);return{pos:V3(...(r.act===0||studied(f,id)?npcPoint(r):sidePoint(r))),label:'The Unpublished Interval'};}
 function relight(env,lights,scene3,low){const a=env.t*Math.PI*2;env.sunDir.value.set(Math.sin(a)*.78,Math.cos(a)*.6+.1,.55).normalize();const sun=Math.max(.08,env.sunDir.value.y);env.night.value=1-Math.max(0,Math.min(1,(sun-.08)*3));lights.dir.copy(env.sunDir.value);if(lights.dir.y<.14)lights.dir.y=.14,lights.dir.normalize();lights.sun.color.setHex(0xfff3db);lights.sun.intensity=.4+2.4*sun;lights.hemi.color.setHex(0xdef6ff);lights.hemi.groundColor.setHex(0x326859);lights.hemi.intensity=.8+.6*sun;env.fogCol.setHex(0x9ec9c9);scene3.fog.color.copy(env.fogCol);scene3.fog.density=.00055;scene3.environmentIntensity=.45;return 1;}
- return {update,objective,marker,relight};
+ return {update,objective,marker,relight,refresh(){cachedFlags=null;airTraffic.refresh();dropRover();}};
 }

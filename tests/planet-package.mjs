@@ -82,5 +82,52 @@ console.log('ok    package contract: retries, scope order, declared models, roll
 const DEFERRED = {
   kharuun: ['kharuun-runtime', 'khscene', 'khgreen-geometry', 'khfrontier-geometry', 'khreach-geometry', 'khwells', 'khstory', 'khact2', 'khact3', 'khact45',
     'khgreen-campaign', 'khgreen-state', 'kh-shared-carry', 'kh-cast-render', 'kh-green-traffic'],
+  habes: ['habes-runtime', 'habes-scene', 'habes-story', 'habes-court', 'habes-leisure', 'habes-kit', 'habes-palace', 'habes-regions', 'habes-terrain', 'habes-look', 'habes-waterfall',
+    'corrowmere', 'corrowmere-scene', 'corrowmere-kit', 'corrowmere-ground', 'corrowmere-look'],
   chandra: ['chandra-runtime', 'chandra-scene', 'chandra-seven', 'chandra-campaign', 'chandra-fold', 'chandra-narrative', 'chandra-northern-activities'],
   elyndra: ['elyndra-runtime', 'elyndra-scene', 'elyndra-archipelago-scene', 'elyndra-reef-village-scene', 'elyndra-look', 'elyndra-architecture', 'elyndra-studies', 'elyndra-compact', 'elyndra-shift', 'elyndra-cinder-practice', 'elyndra-archipelago-activity', 'elyndra-air-traffic'],
+};
+{
+  const dir = new URL('../js/', import.meta.url), names = new Set(readdirSync(dir)), seen = new Set(), queue = ['main.js'];
+  while (queue.length) {
+    const file = queue.pop();
+    if (seen.has(file) || !names.has(file)) continue;
+    seen.add(file);
+    const source = readFileSync(new URL(file, dir), 'utf8');
+    for (const [, target] of source.matchAll(/(?:^|[;\n])\s*(?:import|export)\s*(?:[\w*${}\s,]+?\s*from\s*)?['"]\.\/([^'"]+)['"]/g)) queue.push(target);
+  }
+  assert.ok(seen.size > 200, 'the walk found the game');
+  for (const [world, files] of Object.entries(DEFERRED)) for (const file of files) {
+    assert.ok(names.has(file + '.js'), file);
+    assert.ok(!seen.has(file + '.js'), `${world}: ${file}.js is loaded at boot`);
+  }
+}
+console.log('ok    deferred world code stays out of the boot graph');
+
+// Every merchant, market, contact, residence and Codex record a save can name
+// exists before any world is mounted, and mounting adds none.
+for (const world of ['veyra', 'kharuun', 'elyndra', 'chandra', 'habes']) await import(`../js/${world}.js`);
+const { merchants } = await import('../js/merchants.js'), { MARKETS } = await import('../js/economy.js');
+const { CODEX } = await import('../js/journal.js'), { knownContacts } = await import('../js/relations.js');
+const { residenceIds } = await import('../js/safehouse.js'), { surfaceFor } = await import('../js/universe.js');
+const everyone = new Proxy({}, { get: () => ({ v: 5, seen: {} }), has: () => true, getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }) });
+const records = () => JSON.stringify([merchants().map(m => m.id), MARKETS.map(m => m.who), Object.keys(CODEX), knownContacts({ rel: everyone }).map(c => c.id), residenceIds()]);
+G.places = []; G.handles = []; G.flags = {}; G.ships = []; G.ents = []; G.vehicles = []; G.owned = ['kestrel']; G.mods = []; G.cargo = {}; G.player = { alive: true, pos: V3() }; G.quality = 1;
+G.api = { interact(o) { const h = { ...o, remove() { const i = G.handles.indexOf(h); if (i >= 0) G.handles.splice(i, 1); } }; G.handles.push(h); return h; }, removeEnts() {}, save() {}, radio() {}, dockedAt() {}, playerPos: () => V3() };
+const atBoot = records();
+assert.ok(JSON.parse(atBoot).every(list => list.length > 3));
+for (const world of Object.keys(DEFERRED)) {
+  const planet = surfaceFor(world);
+  await prepareZone(world);
+  assert.equal(records(), atBoot, `${world}: fetching its code added a save-facing record`);
+  const before = [roots[world].children.length, G.handles.length, G.vehicles.length];
+  for (let i = 0; i < 3; i++) {
+    planet.load(); planet.campaign.update(1 / 60, V3(0, 2, 0));
+    assert.ok(roots[world].children.length > before[0]);
+    planet.unload();
+    assert.deepEqual([roots[world].children.length, G.handles.length, G.vehicles.length], before, `${world}: visit ${i} left something behind`);
+  }
+  assert.equal(records(), atBoot, `${world}: a visit added a save-facing record`);
+}
+console.log('ok    shipped worlds: save-facing records complete at boot, visits leave nothing');
+process.exit(0);
