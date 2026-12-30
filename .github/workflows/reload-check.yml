@@ -1,0 +1,33 @@
+name: TEMPORARY 425 reload check
+on:
+  push:
+    branches: [review/425-reload-check]
+permissions:
+  contents: read
+jobs:
+  reload:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+          mkdir -p tests/shots
+      - name: Reviewer script unchanged
+        run: node tests/reload-repro.cjs && echo REPRO=pass || echo REPRO=fail
+      - name: Same script, waits poll by timer
+        run: node tests/reload-fixed.cjs && echo FIXED=pass || echo FIXED=fail
+      - name: Same save on this branch
+        run: node tests/reload-same-save.cjs tests/shots/review-425-friend-evidence.json && echo BRANCH=pass || echo BRANCH=fail
+      - name: Same save on main
+        run: |
+          git worktree add ../main-copy origin/main
+          cp tests/reload-same-save.cjs ../main-copy/tests/
+          NODE_PATH="$PWD/node_modules" node ../main-copy/tests/reload-same-save.cjs "$PWD/tests/shots/review-425-friend-evidence.json" && echo MAIN=pass || echo MAIN=fail
