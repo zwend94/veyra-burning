@@ -25,11 +25,11 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 98580,
-      "sha256": "99822df41106bed47600287290648c48974ba19a896dedcce727de2ee17a282c",
+      "bytes": 99156,
+      "sha256": "9f3f3207c18ec250189a67800df371f6377304171f1513dccd4ec9991be965a6",
       "triangles": 4748,
       "draws": 7,
-      "geometryBytes": 220540,
+      "geometryBytes": 223940,
       "textureBytes": 109248,
       "textureSize": 128,
       "boundsM": [
@@ -40,13 +40,13 @@
         ],
         [
           0.449,
-          1.776,
+          1.771,
           0.209
         ]
       ],
       "dimensionsM": [
         0.898,
-        1.775,
+        1.77,
         0.429
       ],
       "animations": [],
@@ -82,11 +82,11 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 143940,
-      "sha256": "5d0a4129fd9014112c5178b3e58ba28ad1dbdd7a802d2043407608b52236183f",
-      "triangles": 7146,
+      "bytes": 144404,
+      "sha256": "7d418876a1ef9a58173df78b71fd97884ca7df813c6b0d55a3187eaa5974a500",
+      "triangles": 7144,
       "draws": 7,
-      "geometryBytes": 366812,
+      "geometryBytes": 373248,
       "textureBytes": 371392,
       "textureSize": 256,
       "boundsM": [
@@ -97,13 +97,13 @@
         ],
         [
           0.449,
-          1.776,
+          1.771,
           0.209
         ]
       ],
       "dimensionsM": [
         0.898,
-        1.775,
+        1.77,
         0.429
       ],
       "animations": [],
@@ -140,11 +140,11 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 336716,
-      "sha256": "b8780dde637efa54822ef3df906dd8221bdbfbf91ddcef2efb327243dcd366d5",
-      "triangles": 12844,
+      "bytes": 340116,
+      "sha256": "268ad98da6a55233b109106be5ae478c3fae33c62f0fe5466dc82a6cf7b708e5",
+      "triangles": 12845,
       "draws": 7,
-      "geometryBytes": 918824,
+      "geometryBytes": 938558,
       "textureBytes": 1398176,
       "textureSize": 256,
       "boundsM": [
@@ -155,13 +155,13 @@
         ],
         [
           0.449,
-          1.776,
+          1.771,
           0.209
         ]
       ],
       "dimensionsM": [
         0.898,
-        1.775,
+        1.77,
         0.429
       ],
       "animations": [],
@@ -198,11 +198,11 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 947400,
-      "sha256": "e7ebbbc432108dd0cbd24a558d8b884fce8152741a1eb1e0c767991ebc236cef",
-      "triangles": 44694,
+      "bytes": 942904,
+      "sha256": "389553b21c13bb02316a8f96f71cf923861b2d130b3337b58df29c86604d260b",
+      "triangles": 44697,
       "draws": 7,
-      "geometryBytes": 2490968,
+      "geometryBytes": 2475830,
       "textureBytes": 5592480,
       "textureSize": 512,
       "boundsM": [
@@ -213,13 +213,13 @@
         ],
         [
           0.449,
-          1.776,
+          1.771,
           0.209
         ]
       ],
       "dimensionsM": [
         0.898,
-        1.775,
+        1.77,
         0.429
       ],
       "animations": [],
@@ -256,18 +256,18 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 91060,
-      "sha256": "b8c93fd635a3e5ff2c09a79942294c609b6ce6b62e21636724a2111037341a72",
-      "triangles": 4747,
+      "bytes": 90992,
+      "sha256": "658a448c44edff84f144d2a75c514d588f2405014834430c9284c698f9e2b69a",
+      "triangles": 4748,
       "draws": 7,
-      "geometryBytes": 202982,
+      "geometryBytes": 202908,
       "textureBytes": 109248,
       "textureSize": 128,
       "boundsM": [
         [
-          -0.453,
+          -0.454,
           0.001,
-          -0.267
+          -0.27
         ],
         [
           0.454,
@@ -276,9 +276,9 @@
         ]
       ],
       "dimensionsM": [
-        0.907,
+        0.908,
         1.784,
-        0.468
+        0.471
       ],
       "animations": [],
       "profile": "gltf2",
@@ -313,18 +313,18 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 134500,
-      "sha256": "68e0ff44ff5b9a12696846da99a4faf1cfc33950fa5ddcacb1611b3ffea2c355",
-      "triangles": 7143,
+      "bytes": 134092,
+      "sha256": "e23144f67cf99bebe51200ccc996a2ee11916271ac4a2fd0b175b959fac1a368",
+      "triangles": 7148,
       "draws": 7,
-      "geometryBytes": 332834,
+      "geometryBytes": 332516,
       "textureBytes": 371392,
       "textureSize": 256,
       "boundsM": [
         [
-          -0.453,
+          -0.454,
           0.001,
-          -0.267
+          -0.27
         ],
         [
           0.454,
@@ -333,9 +333,9 @@
         ]
       ],
       "dimensionsM": [
-        0.907,
+        0.908,
         1.784,
-        0.468
+        0.471
       ],
       "animations": [],
       "profile": "gltf2",
@@ -371,18 +371,18 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 285948,
-      "sha256": "4ed271b1de88691cbccfe884f4da03a398a923fc219f4240e017c3902a6166db",
-      "triangles": 12847,
+      "bytes": 285844,
+      "sha256": "350cbc21fca3c0de611bbf21bace97d5662a791cb54a029df285b31fdb41cd22",
+      "triangles": 12848,
       "draws": 7,
-      "geometryBytes": 716750,
+      "geometryBytes": 716156,
       "textureBytes": 1398176,
       "textureSize": 256,
       "boundsM": [
         [
-          -0.453,
+          -0.454,
           0.001,
-          -0.267
+          -0.27
         ],
         [
           0.454,
@@ -391,9 +391,9 @@
         ]
       ],
       "dimensionsM": [
-        0.907,
+        0.908,
         1.784,
-        0.468
+        0.471
       ],
       "animations": [],
       "profile": "gltf2",
@@ -429,18 +429,18 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 836912,
-      "sha256": "a289aaa643cc757148b4a8ab61293fe2a859105dc07fe04b2389bc6efdb26f70",
+      "bytes": 837680,
+      "sha256": "ff3b4693f3ace6c40d3532bf18e5b77fa8bee7476ca71b84824665455f9d6a9d",
       "triangles": 44696,
       "draws": 7,
-      "geometryBytes": 1952076,
+      "geometryBytes": 1951584,
       "textureBytes": 5592480,
       "textureSize": 512,
       "boundsM": [
         [
-          -0.453,
+          -0.454,
           0.001,
-          -0.267
+          -0.27
         ],
         [
           0.454,
@@ -449,9 +449,9 @@
         ]
       ],
       "dimensionsM": [
-        0.907,
+        0.908,
         1.784,
-        0.468
+        0.471
       ],
       "animations": [],
       "profile": "gltf2",
@@ -487,28 +487,28 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 92044,
-      "sha256": "bb2d2283db45fb7c87996d498033a96df8c524bc6d8742e110d841149fc7e64e",
+      "bytes": 92176,
+      "sha256": "6dd064b718f8b6ba58e3da1c05720513415603a299e6bdf2a236fa4099af2a17",
       "triangles": 4748,
       "draws": 7,
-      "geometryBytes": 201468,
+      "geometryBytes": 201148,
       "textureBytes": 109248,
       "textureSize": 128,
       "boundsM": [
         [
-          -0.448,
+          -0.449,
           0.001,
           -0.198
         ],
         [
-          0.447,
-          1.799,
+          0.449,
+          1.794,
           0.201
         ]
       ],
       "dimensionsM": [
-        0.895,
-        1.798,
+        0.898,
+        1.793,
         0.399
       ],
       "animations": [],
@@ -544,28 +544,28 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 132960,
-      "sha256": "25f224a5f40c340d50003ce64a7484ad494636a69cab3854806b7d9ec0e37377",
-      "triangles": 7147,
+      "bytes": 132480,
+      "sha256": "f62b96195ba9f2f519f0bf5c2b1ffc637269bb800f41d76a17406bace4cd91a0",
+      "triangles": 7148,
       "draws": 7,
-      "geometryBytes": 325850,
+      "geometryBytes": 325176,
       "textureBytes": 371392,
       "textureSize": 256,
       "boundsM": [
         [
-          -0.448,
+          -0.449,
           0.001,
           -0.198
         ],
         [
-          0.447,
-          1.799,
+          0.449,
+          1.794,
           0.201
         ]
       ],
       "dimensionsM": [
-        0.895,
-        1.798,
+        0.898,
+        1.793,
         0.399
       ],
       "animations": [],
@@ -602,28 +602,28 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 284076,
-      "sha256": "e54cc2f5506817af0b7cd99e6fb98e623080b8e592921df704a16b8e911d5cb2",
-      "triangles": 12847,
+      "bytes": 285152,
+      "sha256": "64963be1196a0ac27554cc45a42a933440f32afaf7059f10ae5aca4bf5a732f8",
+      "triangles": 12846,
       "draws": 7,
-      "geometryBytes": 704450,
+      "geometryBytes": 705212,
       "textureBytes": 1398176,
       "textureSize": 256,
       "boundsM": [
         [
-          -0.448,
+          -0.449,
           0.001,
           -0.198
         ],
         [
-          0.447,
-          1.799,
+          0.449,
+          1.794,
           0.201
         ]
       ],
       "dimensionsM": [
-        0.895,
-        1.798,
+        0.898,
+        1.793,
         0.399
       ],
       "animations": [],
@@ -660,28 +660,28 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 739924,
-      "sha256": "cde1eaf66e32977e89e9949ec85cc7990e4168ff9a00dc6ddfb03ef50d6b3aec",
-      "triangles": 36822,
+      "bytes": 765548,
+      "sha256": "2d6858274e50c938566eb924296148db2ceb09c9ab34e26b8153a193fca12d21",
+      "triangles": 38583,
       "draws": 7,
-      "geometryBytes": 1702928,
+      "geometryBytes": 1760078,
       "textureBytes": 5592480,
       "textureSize": 512,
       "boundsM": [
         [
-          -0.448,
+          -0.449,
           0.001,
           -0.198
         ],
         [
-          0.447,
-          1.799,
+          0.449,
+          1.794,
           0.201
         ]
       ],
       "dimensionsM": [
-        0.895,
-        1.798,
+        0.898,
+        1.793,
         0.399
       ],
       "animations": [],
@@ -718,29 +718,29 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 92144,
-      "sha256": "896a721a8fc8490ce5c25bf9a8cbe000768048e6112c4ed5d8ade92756b2deac",
-      "triangles": 4747,
+      "bytes": 91964,
+      "sha256": "c5f541383a49edfd7fb20e9410c23fab78e7c49b92a3185a5aba355891ae3774",
+      "triangles": 4749,
       "draws": 7,
-      "geometryBytes": 201938,
+      "geometryBytes": 201950,
       "textureBytes": 109248,
       "textureSize": 128,
       "boundsM": [
         [
-          -0.446,
+          -0.449,
           0.001,
-          -0.182
+          -0.185
         ],
         [
-          0.446,
-          1.806,
+          0.449,
+          1.802,
           0.201
         ]
       ],
       "dimensionsM": [
-        0.892,
-        1.805,
-        0.383
+        0.898,
+        1.801,
+        0.386
       ],
       "animations": [],
       "profile": "gltf2",
@@ -775,29 +775,29 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 132436,
-      "sha256": "795afdfaf70cc89d2afcc1bc84d96444e9725a28da2777dc9dc3851d23e3669a",
-      "triangles": 7144,
+      "bytes": 132352,
+      "sha256": "a3debc4680eedb436979a42ab9f7fb23d819318df9bee55232b0f06295dde7b5",
+      "triangles": 7146,
       "draws": 7,
-      "geometryBytes": 325756,
+      "geometryBytes": 326332,
       "textureBytes": 371392,
       "textureSize": 256,
       "boundsM": [
         [
-          -0.446,
+          -0.449,
           0.001,
-          -0.182
+          -0.185
         ],
         [
-          0.446,
-          1.806,
+          0.449,
+          1.802,
           0.201
         ]
       ],
       "dimensionsM": [
-        0.892,
-        1.805,
-        0.383
+        0.898,
+        1.801,
+        0.386
       ],
       "animations": [],
       "profile": "gltf2",
@@ -833,29 +833,29 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 278048,
-      "sha256": "885148a92a154af1ba3958972282caee1d9d38c98bbe7c3cd30e4e15e330b09a",
-      "triangles": 12845,
+      "bytes": 279508,
+      "sha256": "4e709be15ca5836871ee72994168a4fb6a7027f35f8dc6eb997a9ee89caf0a3c",
+      "triangles": 12848,
       "draws": 7,
-      "geometryBytes": 700906,
+      "geometryBytes": 704020,
       "textureBytes": 1398176,
       "textureSize": 256,
       "boundsM": [
         [
-          -0.446,
+          -0.449,
           0.001,
-          -0.182
+          -0.185
         ],
         [
-          0.446,
-          1.806,
+          0.449,
+          1.802,
           0.201
         ]
       ],
       "dimensionsM": [
-        0.892,
-        1.805,
-        0.383
+        0.898,
+        1.801,
+        0.386
       ],
       "animations": [],
       "profile": "gltf2",
@@ -891,29 +891,29 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 811400,
-      "sha256": "f60b9cb91e076ec1f2505852130d83cf5043c2e34b721ae82c1e31f474084373",
-      "triangles": 42882,
+      "bytes": 831812,
+      "sha256": "8cb5974acccdddce8142d9f0ce56cc4f03a21faa02e0c8246d28d48af4079a0c",
+      "triangles": 44243,
       "draws": 7,
-      "geometryBytes": 1865840,
+      "geometryBytes": 1911518,
       "textureBytes": 5592480,
       "textureSize": 512,
       "boundsM": [
         [
-          -0.446,
+          -0.449,
           0.001,
-          -0.182
+          -0.185
         ],
         [
-          0.446,
-          1.806,
+          0.449,
+          1.802,
           0.201
         ]
       ],
       "dimensionsM": [
-        0.892,
-        1.805,
-        0.383
+        0.898,
+        1.801,
+        0.386
       ],
       "animations": [],
       "profile": "gltf2",
@@ -949,11 +949,11 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 87592,
-      "sha256": "cd803b43065f4cda27d0e940f9766d4a862eb74591339169d8ed55f982b3caea",
-      "triangles": 4745,
+      "bytes": 87432,
+      "sha256": "931a3825003d6bef0af3686fa7624720d49d2709b97389f16c4ed40c0ebde286",
+      "triangles": 4746,
       "draws": 6,
-      "geometryBytes": 222370,
+      "geometryBytes": 222544,
       "textureBytes": 109248,
       "textureSize": 128,
       "boundsM": [
@@ -963,15 +963,15 @@
           -0.155
         ],
         [
-          0.441,
-          1.846,
-          0.254
+          0.442,
+          1.847,
+          0.255
         ]
       ],
       "dimensionsM": [
-        0.883,
-        1.845,
-        0.409
+        0.884,
+        1.846,
+        0.41
       ],
       "animations": [],
       "profile": "gltf2",
@@ -1006,11 +1006,11 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 120472,
-      "sha256": "484f860c724a039a387ebf986ebafc5d6c65b162f4178785903a41544b3c071c",
-      "triangles": 7149,
+      "bytes": 120712,
+      "sha256": "da78b4855766f6581aab1cf87e3d43bdb0b9c8df3dfc7596cf009bfbb6753544",
+      "triangles": 7150,
       "draws": 6,
-      "geometryBytes": 364870,
+      "geometryBytes": 364876,
       "textureBytes": 371392,
       "textureSize": 256,
       "boundsM": [
@@ -1020,15 +1020,15 @@
           -0.155
         ],
         [
-          0.441,
-          1.846,
-          0.254
+          0.442,
+          1.847,
+          0.255
         ]
       ],
       "dimensionsM": [
-        0.883,
-        1.845,
-        0.409
+        0.884,
+        1.846,
+        0.41
       ],
       "animations": [],
       "profile": "gltf2",
@@ -1064,11 +1064,11 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 262844,
-      "sha256": "8f66656abe60ea663357ce2212033a8c8a654bf3e6f8c23f5b8a24c67882a403",
-      "triangles": 12848,
+      "bytes": 262740,
+      "sha256": "1054876fc297d95a26790c7f3e37742b3aa3c270d964332e82bef545e6ce7570",
+      "triangles": 12849,
       "draws": 6,
-      "geometryBytes": 824048,
+      "geometryBytes": 824090,
       "textureBytes": 1398176,
       "textureSize": 256,
       "boundsM": [
@@ -1078,15 +1078,15 @@
           -0.155
         ],
         [
-          0.441,
-          1.846,
-          0.254
+          0.442,
+          1.847,
+          0.255
         ]
       ],
       "dimensionsM": [
-        0.883,
-        1.845,
-        0.409
+        0.884,
+        1.846,
+        0.41
       ],
       "animations": [],
       "profile": "gltf2",
@@ -1122,11 +1122,11 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 645964,
-      "sha256": "76cd6db86c01cbf1ae0327b34d913891dbca9d2f48bf55b52f4682c776dab122",
-      "triangles": 34734,
+      "bytes": 646220,
+      "sha256": "35b9a0a8cfc0f1a65be33dd3856a7f151924abb649a3475fa56c6aece855544a",
+      "triangles": 34735,
       "draws": 6,
-      "geometryBytes": 1766144,
+      "geometryBytes": 1766222,
       "textureBytes": 5592480,
       "textureSize": 512,
       "boundsM": [
@@ -1136,15 +1136,15 @@
           -0.155
         ],
         [
-          0.441,
-          1.846,
-          0.254
+          0.442,
+          1.847,
+          0.255
         ]
       ],
       "dimensionsM": [
-        0.883,
-        1.845,
-        0.409
+        0.884,
+        1.846,
+        0.41
       ],
       "animations": [],
       "profile": "gltf2",
@@ -1180,28 +1180,28 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 92224,
-      "sha256": "bfc0ceb90ae672d29fe1020a4935d848f89fa03e52104851dc95563d14e9d05c",
-      "triangles": 4747,
+      "bytes": 90484,
+      "sha256": "f1f4e5b2102ec48a1ede0bd0bd744561084d35f27906fdff74958d1f71a45774",
+      "triangles": 4714,
       "draws": 7,
-      "geometryBytes": 202226,
+      "geometryBytes": 198640,
       "textureBytes": 109248,
       "textureSize": 128,
       "boundsM": [
         [
-          -0.446,
+          -0.449,
           0.001,
           -0.212
         ],
         [
-          0.446,
-          1.805,
+          0.449,
+          1.803,
           0.201
         ]
       ],
       "dimensionsM": [
-        0.892,
-        1.804,
+        0.898,
+        1.802,
         0.413
       ],
       "animations": [],
@@ -1237,28 +1237,28 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 131416,
-      "sha256": "c54b4d10647bb3389e44c35b7229a442874f1145d06815bc24c457836ff0e17c",
-      "triangles": 7145,
+      "bytes": 130572,
+      "sha256": "cf46f40ff52a65e4380716c93b1a2da3c7512e340dc16d49f590fd5e0ed91e32",
+      "triangles": 7147,
       "draws": 7,
-      "geometryBytes": 321078,
+      "geometryBytes": 323074,
       "textureBytes": 371392,
       "textureSize": 256,
       "boundsM": [
         [
-          -0.446,
+          -0.449,
           0.001,
           -0.212
         ],
         [
-          0.446,
-          1.805,
+          0.449,
+          1.803,
           0.201
         ]
       ],
       "dimensionsM": [
-        0.892,
-        1.804,
+        0.898,
+        1.802,
         0.413
       ],
       "animations": [],
@@ -1295,28 +1295,28 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 274468,
-      "sha256": "3944af68f1dee3640c8a8b37d60fbbb7cb4bd7977ed230aca3f59b587edbf87f",
-      "triangles": 12847,
+      "bytes": 275140,
+      "sha256": "a3377402b26ba0d8a87ad43baff9eddf37b7d3891ca4fffdd2d618ac2f9268b5",
+      "triangles": 12846,
       "draws": 7,
-      "geometryBytes": 694414,
+      "geometryBytes": 696532,
       "textureBytes": 1398176,
       "textureSize": 256,
       "boundsM": [
         [
-          -0.446,
+          -0.449,
           0.001,
           -0.212
         ],
         [
-          0.446,
-          1.805,
+          0.449,
+          1.803,
           0.201
         ]
       ],
       "dimensionsM": [
-        0.892,
-        1.804,
+        0.898,
+        1.802,
         0.413
       ],
       "animations": [],
@@ -1353,28 +1353,28 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 827816,
-      "sha256": "2204159ccffc6f12c19009f4939782cd4f79ef9b32d1a93ab29d5b795e87d30c",
-      "triangles": 44697,
+      "bytes": 819352,
+      "sha256": "20dd3a76ed3ecf894f8e6b278e710619fb81fb5e11694ecebe4e32dbab0864b7",
+      "triangles": 44696,
       "draws": 7,
-      "geometryBytes": 1905210,
+      "geometryBytes": 1898076,
       "textureBytes": 5592480,
       "textureSize": 512,
       "boundsM": [
         [
-          -0.446,
+          -0.449,
           0.001,
           -0.212
         ],
         [
-          0.446,
-          1.805,
+          0.449,
+          1.803,
           0.201
         ]
       ],
       "dimensionsM": [
-        0.892,
-        1.804,
+        0.898,
+        1.802,
         0.413
       ],
       "animations": [],
@@ -1411,29 +1411,29 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 88216,
-      "sha256": "fee086ebca946f3aa7380f0a076c9ac177497015bad5e53faed892be17751905",
+      "bytes": 88064,
+      "sha256": "6916b6757851337e4d0d6937cc5a23775c9e95526f18ed692cf808f41ad477d2",
       "triangles": 4748,
       "draws": 7,
-      "geometryBytes": 197368,
+      "geometryBytes": 197228,
       "textureBytes": 109248,
       "textureSize": 128,
       "boundsM": [
         [
-          -0.446,
+          -0.449,
           0.001,
           -0.219
         ],
         [
-          0.446,
+          0.449,
           1.801,
-          0.205
+          0.207
         ]
       ],
       "dimensionsM": [
-        0.892,
+        0.898,
         1.8,
-        0.424
+        0.426
       ],
       "animations": [],
       "profile": "gltf2",
@@ -1468,29 +1468,29 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 125688,
-      "sha256": "87639f90a3de8e4c12a2d37f6c59f00cf92a6ca68ad6d2ce479308b3a7c95445",
-      "triangles": 7145,
+      "bytes": 124852,
+      "sha256": "7e58bbecb95640283a0b9e9fb46dc7e163f89ce310fe45addc9f79663e195cdb",
+      "triangles": 7146,
       "draws": 7,
-      "geometryBytes": 320738,
+      "geometryBytes": 320404,
       "textureBytes": 371392,
       "textureSize": 256,
       "boundsM": [
         [
-          -0.446,
+          -0.449,
           0.001,
           -0.219
         ],
         [
-          0.446,
+          0.449,
           1.801,
-          0.205
+          0.207
         ]
       ],
       "dimensionsM": [
-        0.892,
+        0.898,
         1.8,
-        0.424
+        0.426
       ],
       "animations": [],
       "profile": "gltf2",
@@ -1526,29 +1526,29 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 274612,
-      "sha256": "48609a32a657c5ac9e299ad4fe9fa176ee9de547980498b2f09282234dbee012",
-      "triangles": 12845,
+      "bytes": 272212,
+      "sha256": "8f50f492974020e193c910aeb0af3a65b2df09d848c3d2b7deec5c8e8de99609",
+      "triangles": 12847,
       "draws": 7,
-      "geometryBytes": 699438,
+      "geometryBytes": 696894,
       "textureBytes": 1398176,
       "textureSize": 256,
       "boundsM": [
         [
-          -0.446,
+          -0.449,
           0.001,
           -0.219
         ],
         [
-          0.446,
+          0.449,
           1.801,
-          0.205
+          0.207
         ]
       ],
       "dimensionsM": [
-        0.892,
+        0.898,
         1.8,
-        0.424
+        0.426
       ],
       "animations": [],
       "profile": "gltf2",
@@ -1584,29 +1584,29 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 812952,
-      "sha256": "fd831991fcfe2ff172f98f90488037184825f94452e1e10c4d769e22523f5254",
-      "triangles": 43585,
+      "bytes": 806752,
+      "sha256": "b764e3a59de9ad7ae7ee48c8fa46b88a814e3649218313d93d283c16e685ebdb",
+      "triangles": 43586,
       "draws": 7,
-      "geometryBytes": 1902870,
+      "geometryBytes": 1902948,
       "textureBytes": 5592480,
       "textureSize": 512,
       "boundsM": [
         [
-          -0.446,
+          -0.449,
           0.001,
           -0.219
         ],
         [
-          0.446,
+          0.449,
           1.801,
-          0.205
+          0.207
         ]
       ],
       "dimensionsM": [
-        0.892,
+        0.898,
         1.8,
-        0.424
+        0.426
       ],
       "animations": [],
       "profile": "gltf2",
@@ -1642,27 +1642,27 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 93916,
-      "sha256": "0e60a0197cb6774f6ecc515618026b5d1bc48480a1f56f8f3bfb5a3cf51a2e95",
-      "triangles": 4747,
+      "bytes": 93624,
+      "sha256": "f4192d4e001b9a5711e9ab639f68c87d370627415fa2528efead4a9e34d81e12",
+      "triangles": 4746,
       "draws": 7,
-      "geometryBytes": 206386,
+      "geometryBytes": 206452,
       "textureBytes": 109248,
       "textureSize": 128,
       "boundsM": [
         [
-          -0.446,
+          -0.449,
           0.001,
           -0.152
         ],
         [
-          0.446,
+          0.449,
           1.802,
           0.201
         ]
       ],
       "dimensionsM": [
-        0.892,
+        0.898,
         1.801,
         0.353
       ],
@@ -1699,27 +1699,27 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 134520,
-      "sha256": "68bb44db5ed3f2dbe3722daaebd48e613a8f7a40b4b4cb61e43411eaa1ded565",
-      "triangles": 7145,
+      "bytes": 133848,
+      "sha256": "1e6100e6f049e85b7829f9ea82d40257fe56b605bb3d4b3107c2f9414a586412",
+      "triangles": 7147,
       "draws": 7,
-      "geometryBytes": 331134,
+      "geometryBytes": 331002,
       "textureBytes": 371392,
       "textureSize": 256,
       "boundsM": [
         [
-          -0.446,
+          -0.449,
           0.001,
           -0.152
         ],
         [
-          0.446,
+          0.449,
           1.802,
           0.201
         ]
       ],
       "dimensionsM": [
-        0.892,
+        0.898,
         1.801,
         0.353
       ],
@@ -1757,27 +1757,27 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 278760,
-      "sha256": "095d684fe130fe561685a5a93439f279894deaf86a60a3eca8f78470b501f0a4",
-      "triangles": 12846,
+      "bytes": 279524,
+      "sha256": "7b859dc9bb51b54da8cdc128ef26fef121d2a7ea72a2aebe5d25ac2729eab3df",
+      "triangles": 12848,
       "draws": 7,
-      "geometryBytes": 703748,
+      "geometryBytes": 705788,
       "textureBytes": 1398176,
       "textureSize": 256,
       "boundsM": [
         [
-          -0.446,
+          -0.449,
           0.001,
           -0.152
         ],
         [
-          0.446,
+          0.449,
           1.802,
           0.201
         ]
       ],
       "dimensionsM": [
-        0.892,
+        0.898,
         1.801,
         0.353
       ],
@@ -1815,27 +1815,27 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 831728,
-      "sha256": "c8304dc1ab5125b238b115f7b7515c35cb04e4343304d6db592453959d4d3596",
+      "bytes": 827668,
+      "sha256": "64eacc217efd1265782cd667354ced5689541ec1e1d1f108bfd7600a4ce9d7ca",
       "triangles": 44696,
       "draws": 7,
-      "geometryBytes": 1914024,
+      "geometryBytes": 1913268,
       "textureBytes": 5592480,
       "textureSize": 512,
       "boundsM": [
         [
-          -0.446,
+          -0.449,
           0.001,
           -0.152
         ],
         [
-          0.446,
+          0.449,
           1.802,
           0.201
         ]
       ],
       "dimensionsM": [
-        0.892,
+        0.898,
         1.801,
         0.353
       ],
