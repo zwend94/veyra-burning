@@ -51,7 +51,7 @@ require('./lib.cjs').run(async p=>{
  },{setup,baseline});
  console.log('LAMP_STALL_FIXED',JSON.stringify(result));
  p.ok(result.ordinaryBase===(baseline?21000:16800)&&result.ordinaryDetail===(baseline?0:5348)&&result.alive&&result.mode==='foot'&&result.quality===2,'real native model submitted during ordinary High camera');
- if(!baseline)p.ok(result.visible===9,'all nine detail primitives visible in fixed camera frustum');
+ if(!baseline)p.ok(result.visible===2,'both exact material batches visible in fixed camera frustum');
  p.ok(result.stats.assetTriangles-result.stats.kitTriangles<=90000&&result.stats.kitTriangles<=18000,'original native Metro allowances');
  p.ok(Object.entries(limits).every(([k,max])=>result[k]!=null&&result[k]<=max),'original device ceilings '+JSON.stringify(limits));
  await p.screenshot({path:path.join(__dirname,'shots',tag+'-market-vendor-high.png')});

@@ -145,8 +145,8 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `relief-shuttle` | Mounted | khdressing.js, orbit-dressing.js (source consumer; rendered verification outstanding); Crown Ledger Yard (native Veyra placement; rendered acceptance pending) |
 | `dockhand` | Mounted | khdressing.js (source consumer; rendered verification outstanding); Crown Ledger Yard (native Veyra placement; rendered acceptance pending) |
 | `market-vendor` | Partial | Existing Veyra metro decorative vendor anchors (source consumer); former Ashwater slot now civilian elder, bounded showroom available. Current rendered vendor proof pending. |
-| `market-vendor-medium` | Partial | Exact original Apache-2.0 geometry; bounded native Metro replacement at the existing Legation anchor as High fallback, rendered/device acceptance pending. |
-| `market-vendor-high` | Partial | Exact original Apache-2.0 geometry; bounded native Metro High replacement at the existing Tacet Lamp Stall anchor, rendered/device acceptance pending. |
+| `market-vendor-medium` | Partial | Exact original Apache-2.0 geometry; bounded native Metro two-material replacement at the existing Legation anchor as High fallback, rendered/device acceptance pending. |
+| `market-vendor-high` | Partial | Exact original Apache-2.0 geometry; bounded native Metro two-material High replacement at the existing Tacet Lamp Stall anchor, rendered/device acceptance pending. |
 | `tavern-bar` | Mounted | khdressing.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `table-set` | Mounted | Native Kharuun 5, Chandra 3, Elyndra 3 quality-aware public furniture placements; original Low, existing regional finishes and colliders. Other showroom/metro/Zenith consumers unchanged. |
 | `table-set-medium` | Mounted | Authored 12m Medium visual furniture joinery, seat and lamp relief; 785 triangles / 3 draws, same canonical envelope. |
