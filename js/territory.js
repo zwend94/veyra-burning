@@ -2,6 +2,7 @@
 // Dominion now and then comes to take it back, and a defence that is failed or ignored costs one post
 // (js/liberation.js holds the posts). State is G.flags.turf = { arr, since, lost, held, officer, threat, next }.
 // The schedule runs on jobs finished and seconds played, never on the clock on the wall.
+import { helperFor, thin } from './assist.js';
 import { G, V3, Kit, rng } from './core.js';
 import { roots } from './world.js';
 import * as R from './rpg.js';
@@ -155,7 +156,10 @@ export function createTerritory(H) {
           }
           if (arr === 'cell') b.troops('rebel', 'kindling', around(mid, 2, rr, 3, 9), { alert: false, escort: true });
           radio(i ? 'Dominion control' : 'Tamsin', i ? 'Second section, go. Bring the heavy.' : relay ? 'That relay is how the street hears. Do not let them have the woman running it.' : 'One of ours is caught out in the open. Get them under a roof.');
-          return b.troops(waves[i], 'dominion', around(mid, waves[i].length, rr, 14, 30));
+          // a friend who knows this district thins the first section, and says so
+          const helper = i ? null : helperFor('defence', { place: town }), looks = helper?.effect === 'thin' ? thin(waves[i]) : waves[i];
+          if (looks !== waves[i]) radio(helper.name, helper.line);
+          return b.troops(looks, 'dominion', around(mid, looks.length, rr, 14, 30));
         },
       });
       const inner = k.tick;

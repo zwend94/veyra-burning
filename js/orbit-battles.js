@@ -3,6 +3,7 @@ import { G, V3, rand } from './core.js';
 import { flash, explode, bolt } from './fx.js';
 import * as R from './rpg.js';
 import { priceHooks } from './commerce.js';
+import { helperFor } from './assist.js';
 import { dayKey } from './contracts.js';
 import { KINDS, SPOTS, HAULERS, WRECK, RADIO, STREET, HELD, SHUT } from './orbit-battle-lines.js';
 
@@ -103,7 +104,10 @@ export function createOrbitBattles(H) {
         if (out.end) return (d.outro -= dt) <= 0;
         if (!d.on) {
           if (G.zone !== 'space' || !flying() || P.pos.distanceTo(at) > 900) return false;
-          d.on = true; engaged = { kind, flags: G.flags }; spec.begin(s, b); return false;
+          d.on = true; engaged = { kind, flags: G.flags }; spec.begin(s, b);
+          const helper = helperFor('sky', {}, G.flags);
+          if (helper?.effect === 'repair') { G.api.repair(); G.api.radio(helper.name, helper.line); }
+          return false;
         }
         const far = G.zone !== 'space' || d.all.some(e => e.removed);
         if (far || P.pos.distanceTo(d.focus || at) > 2200) {
