@@ -330,7 +330,7 @@ const zones = createZoneSession({ state: G, onError: reportWorldLoad, hooks: {
 } });
 function reportWorldLoad(zone, error, quiet = false) {
   globalThis.VBTelemetry?.capture('world-load', error);
-  if (!quiet) ui.toast(`Could not load ${zoneFor(zone)?.name ?? zone}. Please try again.`, 'bad');
+  if (!quiet) ui.toast(`Could not load ${zoneFor(zone)?.name ?? zone}. ${error?.code === 'world-import-exhausted' ? 'Reload the game to retry.' : 'Please try again.'}`, 'bad');
 }
 function spawnAt(id, savedZone) {
   haldenSanctuary?.cancel();

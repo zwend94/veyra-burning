@@ -39,11 +39,12 @@ import { createMountScope, createRuntimeSlot } from '../js/world-lifecycle.js';
 }
 { // cold, preparing, ready, mounted; retry after a failed import; rollback after a failed load
   let imports = 0, mounts = 0, unloads = 0, released = 0, fail = true;
+  const attempts = [];
   const module = {
     load(scope) { scope.own(() => released++); if (fail) throw new Error('scene failed'); mounts++; },
     unload() { unloads++; },
   };
-  const slot = createRuntimeSlot('slot', async () => { if (++imports === 1) throw new Error('offline'); return module; });
+  const slot = createRuntimeSlot('slot', async attempt => { attempts.push(attempt); if (++imports === 1) throw new Error('offline'); return module; });
   assert.equal(slot.state, 'cold'); assert.throws(() => slot.load(), /not prepared/);
   const first = slot.prepare(); assert.equal(slot.state, 'preparing'); assert.equal(slot.prepare(), first);
   await assert.rejects(first, /offline/); assert.equal(slot.state, 'cold');
@@ -53,7 +54,23 @@ import { createMountScope, createRuntimeSlot } from '../js/world-lifecycle.js';
   fail = false;
   for (let i = 0; i < 10; i++) { slot.load(); slot.load(); assert.equal(slot.mounted, module); slot.unload(); slot.unload(); }
   assert.equal(mounts, 10); assert.equal(unloads, 11); assert.equal(released, 11); assert.equal(slot.state, 'ready');
+  assert.deepEqual(attempts, [0, 1], 'one canonical import, one failed-import retry; no re-import after load failure or unload');
   const invalid = createRuntimeSlot('invalid', async () => ({}));
   await assert.rejects(invalid.prepare(), /Invalid world runtime/);
+}
+{ // exhausted document-local failures never manufacture an unbounded request loop
+  const attempts = [];
+  const slot = createRuntimeSlot('offline zone', async attempt => { attempts.push(attempt); throw new Error('offline'); });
+  for (let i = 0; i < 2; i++) {
+    const pending = slot.prepare(); assert.equal(slot.prepare(), pending);
+    await assert.rejects(pending, /offline/);
+    assert.equal(slot.state, 'cold');
+  }
+  const exhausted = e => e.code === 'world-import-exhausted' && /reload to retry/.test(e.message) && e.cause?.message === 'offline';
+  await assert.rejects(slot.prepare(), exhausted);
+  await assert.rejects(slot.prepare(), exhausted);
+  assert.deepEqual(attempts, [0, 1, 2], 'exactly three requests; later prepares instruct reload without another import');
+  assert.equal(slot.state, 'cold'); assert.equal(slot.mounted, null);
+  assert.throws(() => slot.load(), /not prepared/);
 }
 console.log('world lifecycle: scopes, late arrivals, slots, retry and rollback ok');
