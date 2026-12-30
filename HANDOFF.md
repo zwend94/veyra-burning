@@ -1,5 +1,9 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Asset catalogues and CC0 props, PR #499 — 2026-12-30
+
+Branch `claude/festive-dirac-rqpms3`, not merged or deployed. **Start with the [intake handoff](docs/handoffs/ASSET_INTAKE_HANDOFF.md)**: what is done, the browser jobs still owed and the merge steps.
+
 ## Historical asset recovery and native vendor follow-up (#491 / #496)
 
 #491 recovered four exact original market-vendor and witness-terminal Medium/High GLBs from `72f16784` and `29560861` as catalogue exceptions. The base256/256 and character shard14/256 limits and independent source/license/geometry/lease evidence remain unchanged. The two witness candidates are still held: the Copper High witness would exceed its original 2000 triangle cap. Preserve that hold and the Ashwater elder replacement.
