@@ -697,6 +697,930 @@
       "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
     },
     {
+      "id": "tamsin",
+      "path": "assets/characters/tamsin.glb",
+      "format": "glb",
+      "title": "Tamsin",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The yard mechanic at her Halden station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 92952,
+      "sha256": "78e8c3e892f6c7f8c33579f1f2364a521545ad23912e3a41a646496083455d41",
+      "triangles": 4747,
+      "draws": 7,
+      "geometryBytes": 201966,
+      "textureBytes": 109248,
+      "textureSize": 128,
+      "boundsM": [
+        [
+          -0.446,
+          0.001,
+          -0.182
+        ],
+        [
+          0.446,
+          1.797,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.892,
+        1.796,
+        0.383
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "qualityTier": 0,
+      "lod": "low of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "tamsin-medium",
+      "path": "assets/characters/tamsin-medium.glb",
+      "format": "glb",
+      "title": "Tamsin — medium",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The yard mechanic at her Halden station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 133508,
+      "sha256": "00b7272e3614b6c22ddfb98f4c3af4d4c1b7e7cc0e6b21ecc92710a04e4d333a",
+      "triangles": 7144,
+      "draws": 7,
+      "geometryBytes": 325800,
+      "textureBytes": 371392,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.446,
+          0.001,
+          -0.182
+        ],
+        [
+          0.446,
+          1.797,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.892,
+        1.796,
+        0.383
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "tamsin",
+      "qualityTier": 1,
+      "lod": "medium of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "tamsin-high",
+      "path": "assets/characters/tamsin-high.glb",
+      "format": "glb",
+      "title": "Tamsin — high",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The yard mechanic at her Halden station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 279648,
+      "sha256": "e37b136e7e329e014e7f3992b0c5b1847a40b10d781c71c368b9502aa28e692d",
+      "triangles": 12845,
+      "draws": 7,
+      "geometryBytes": 700618,
+      "textureBytes": 1398176,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.446,
+          0.001,
+          -0.182
+        ],
+        [
+          0.446,
+          1.797,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.892,
+        1.796,
+        0.383
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "tamsin",
+      "qualityTier": 2,
+      "lod": "high of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "tamsin-ultra",
+      "path": "assets/characters/tamsin-ultra.glb",
+      "format": "glb",
+      "title": "Tamsin — ultra",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The yard mechanic at her Halden station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 815080,
+      "sha256": "119799a3ae6ba64d0336c867c4eb06594037e9ddcdda3920a21133500da08cf6",
+      "triangles": 42882,
+      "draws": 7,
+      "geometryBytes": 1865840,
+      "textureBytes": 5592480,
+      "textureSize": 512,
+      "boundsM": [
+        [
+          -0.446,
+          0.001,
+          -0.182
+        ],
+        [
+          0.446,
+          1.797,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.892,
+        1.796,
+        0.383
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "tamsin",
+      "qualityTier": 3,
+      "lod": "ultra of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "brannik",
+      "path": "assets/characters/brannik.glb",
+      "format": "glb",
+      "title": "Brannik",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The horned smith at his station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 88392,
+      "sha256": "1cbb3f589f6cda5797818ba8d9670b244a3639cf4c01db0b39233f7276da764b",
+      "triangles": 4746,
+      "draws": 6,
+      "geometryBytes": 222432,
+      "textureBytes": 109248,
+      "textureSize": 128,
+      "boundsM": [
+        [
+          -0.442,
+          0.001,
+          -0.155
+        ],
+        [
+          0.441,
+          1.846,
+          0.254
+        ]
+      ],
+      "dimensionsM": [
+        0.883,
+        1.845,
+        0.409
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "qualityTier": 0,
+      "lod": "low of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "brannik-medium",
+      "path": "assets/characters/brannik-medium.glb",
+      "format": "glb",
+      "title": "Brannik — medium",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The horned smith at his station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 121516,
+      "sha256": "fbf06e909748d0b1132e60fb498f6e807a9cc06d3451e35e1d4cbdca41d0bbbe",
+      "triangles": 7149,
+      "draws": 6,
+      "geometryBytes": 364758,
+      "textureBytes": 371392,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.442,
+          0.001,
+          -0.155
+        ],
+        [
+          0.441,
+          1.846,
+          0.254
+        ]
+      ],
+      "dimensionsM": [
+        0.883,
+        1.845,
+        0.409
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "brannik",
+      "qualityTier": 1,
+      "lod": "medium of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "brannik-high",
+      "path": "assets/characters/brannik-high.glb",
+      "format": "glb",
+      "title": "Brannik — high",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The horned smith at his station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 264076,
+      "sha256": "663ef67c6a8c4a853b309d5990a6c7d3e0c3a704b9b31052931552c1e40fc8a8",
+      "triangles": 12848,
+      "draws": 6,
+      "geometryBytes": 823976,
+      "textureBytes": 1398176,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.442,
+          0.001,
+          -0.155
+        ],
+        [
+          0.441,
+          1.846,
+          0.254
+        ]
+      ],
+      "dimensionsM": [
+        0.883,
+        1.845,
+        0.409
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "brannik",
+      "qualityTier": 2,
+      "lod": "high of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "brannik-ultra",
+      "path": "assets/characters/brannik-ultra.glb",
+      "format": "glb",
+      "title": "Brannik — ultra",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The horned smith at his station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 649604,
+      "sha256": "b51d8544c04625da77e444bfbdabefd3f6ba85de062a93c7c9d338ae43348c91",
+      "triangles": 34734,
+      "draws": 6,
+      "geometryBytes": 1766144,
+      "textureBytes": 5592480,
+      "textureSize": 512,
+      "boundsM": [
+        [
+          -0.442,
+          0.001,
+          -0.155
+        ],
+        [
+          0.441,
+          1.846,
+          0.254
+        ]
+      ],
+      "dimensionsM": [
+        0.883,
+        1.845,
+        0.409
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "brannik",
+      "qualityTier": 3,
+      "lod": "ultra of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "sable",
+      "path": "assets/characters/sable.glb",
+      "format": "glb",
+      "title": "Sable",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The Sump medic at her table and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 92896,
+      "sha256": "b83a096d0b56ede8f89f26b399d9ccf62852a620ad09afc9b93f209a2c240b7b",
+      "triangles": 4747,
+      "draws": 7,
+      "geometryBytes": 202170,
+      "textureBytes": 109248,
+      "textureSize": 128,
+      "boundsM": [
+        [
+          -0.446,
+          0.001,
+          -0.212
+        ],
+        [
+          0.446,
+          1.799,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.892,
+        1.798,
+        0.413
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "qualityTier": 0,
+      "lod": "low of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "sable-medium",
+      "path": "assets/characters/sable-medium.glb",
+      "format": "glb",
+      "title": "Sable — medium",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The Sump medic at her table and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 132372,
+      "sha256": "ea4d1a2bfb95ad60c25a42a984c0dae1e68c232c2de566c921dba1f4b3016771",
+      "triangles": 7146,
+      "draws": 7,
+      "geometryBytes": 321056,
+      "textureBytes": 371392,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.446,
+          0.001,
+          -0.212
+        ],
+        [
+          0.446,
+          1.799,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.892,
+        1.798,
+        0.413
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "sable",
+      "qualityTier": 1,
+      "lod": "medium of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "sable-high",
+      "path": "assets/characters/sable-high.glb",
+      "format": "glb",
+      "title": "Sable — high",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The Sump medic at her table and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 275920,
+      "sha256": "0f341f75f94af1a859f8f7cd952419ed8f3d86e04884b3a171892ba7a585d9aa",
+      "triangles": 12845,
+      "draws": 7,
+      "geometryBytes": 694114,
+      "textureBytes": 1398176,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.446,
+          0.001,
+          -0.212
+        ],
+        [
+          0.446,
+          1.799,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.892,
+        1.798,
+        0.413
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "sable",
+      "qualityTier": 2,
+      "lod": "high of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "sable-ultra",
+      "path": "assets/characters/sable-ultra.glb",
+      "format": "glb",
+      "title": "Sable — ultra",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The Sump medic at her table and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 830456,
+      "sha256": "1e5ca915ab71c836e170acdea38b8d4a238f822769233bc90a3ecfac1e3cec2b",
+      "triangles": 44697,
+      "draws": 7,
+      "geometryBytes": 1905246,
+      "textureBytes": 5592480,
+      "textureSize": 512,
+      "boundsM": [
+        [
+          -0.446,
+          0.001,
+          -0.212
+        ],
+        [
+          0.446,
+          1.799,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.892,
+        1.798,
+        0.413
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "sable",
+      "qualityTier": 3,
+      "lod": "ultra of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "townsfolk",
+      "path": "assets/characters/townsfolk.glb",
+      "format": "glb",
+      "title": "Townsfolk kit",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Every walking person of every crowd: js/crowd-figure.js draws all of them from this one mesh, each showing their own modules.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/townsfolk.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
+      "bytes": 29824,
+      "sha256": "5c535c2cfecbb6a6d683155c1bf4a8ceab6ff47355077478d3e854d8d6b9b3eb",
+      "triangles": 1431,
+      "draws": 1,
+      "geometryBytes": 58962,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.306,
+          0.001,
+          -0.271
+        ],
+        [
+          0.306,
+          1.874,
+          0.238
+        ]
+      ],
+      "dimensionsM": [
+        0.612,
+        1.873,
+        0.509
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "qualityTier": 0,
+      "lod": "low of four tiers sharing joints, bounds, twenty-four modules, two face and build targets and one draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "townsfolk-medium",
+      "path": "assets/characters/townsfolk-medium.glb",
+      "format": "glb",
+      "title": "Townsfolk kit — medium",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Every walking person of every crowd: js/crowd-figure.js draws all of them from this one mesh, each showing their own modules.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/townsfolk.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
+      "bytes": 69412,
+      "sha256": "98ff68eaad260ccb6119d2a4fccdc30e8acdc9aab9f7c3ff723b0e7ffccb0fa8",
+      "triangles": 4296,
+      "draws": 1,
+      "geometryBytes": 161644,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.306,
+          0.001,
+          -0.271
+        ],
+        [
+          0.306,
+          1.874,
+          0.238
+        ]
+      ],
+      "dimensionsM": [
+        0.612,
+        1.873,
+        0.509
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "townsfolk",
+      "qualityTier": 1,
+      "lod": "medium of four tiers sharing joints, bounds, twenty-four modules, two face and build targets and one draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "townsfolk-high",
+      "path": "assets/characters/townsfolk-high.glb",
+      "format": "glb",
+      "title": "Townsfolk kit — high",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Every walking person of every crowd: js/crowd-figure.js draws all of them from this one mesh, each showing their own modules.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/townsfolk.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
+      "bytes": 153828,
+      "sha256": "438883c9fb961a865bdc3eb28c99297ce8f63405c5354fb6b573a3b2413b7e67",
+      "triangles": 11187,
+      "draws": 1,
+      "geometryBytes": 381806,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.306,
+          0.001,
+          -0.271
+        ],
+        [
+          0.306,
+          1.874,
+          0.238
+        ]
+      ],
+      "dimensionsM": [
+        0.612,
+        1.873,
+        0.509
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "townsfolk",
+      "qualityTier": 2,
+      "lod": "high of four tiers sharing joints, bounds, twenty-four modules, two face and build targets and one draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "townsfolk-ultra",
+      "path": "assets/characters/townsfolk-ultra.glb",
+      "format": "glb",
+      "title": "Townsfolk kit — ultra",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Every walking person of every crowd: js/crowd-figure.js draws all of them from this one mesh, each showing their own modules.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/townsfolk.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
+      "bytes": 340136,
+      "sha256": "ddfa34ac5032faeb661995a3bea6c41c977a05bc4008f78b000ac7e14b8d91dd",
+      "triangles": 26437,
+      "draws": 1,
+      "geometryBytes": 873046,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.306,
+          0.001,
+          -0.271
+        ],
+        [
+          0.306,
+          1.874,
+          0.238
+        ]
+      ],
+      "dimensionsM": [
+        0.612,
+        1.873,
+        0.509
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "townsfolk",
+      "qualityTier": 3,
+      "lod": "ultra of four tiers sharing joints, bounds, twenty-four modules, two face and build targets and one draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd; acceptance tracked in QA_REPORT.md"
+    },
+    {
       "id": "market-vendor-medium",
       "path": "assets/characters/market-vendor-medium.glb",
       "format": "glb",

@@ -23,18 +23,18 @@ const WIDTH = { POSITION: 3, NORMAL: 3, COLOR_0: 4, TEXCOORD_0: 2, JOINTS_0: 4, 
 
 function read(name) {
   const doc = JSON.parse(readFileSync(join(work, name + '.json'))), file = readFileSync(join(work, name + '.bin')), take = ([at, size], T = Float32Array) => new T(file.buffer.slice(file.byteOffset + at, file.byteOffset + at + size));
-  return { ...doc, primitives: doc.primitives.map(p => ({ mesh: p.mesh, material: p.material, index: take(p.indices, Uint32Array), data: Object.fromEntries(Object.keys(WIDTH).map(k => [k, take(p[k], KIND[k])])), targets: p.targets.map(t => take(t)) })) };
+  return { ...doc, primitives: doc.primitives.map(p => ({ mesh: p.mesh, material: p.material, index: take(p.indices, Uint32Array), data: Object.fromEntries(Object.keys(WIDTH).map(k => [k, take(p[k], KIND[k])])), targets: p.targets.map(t => take(t)), lock: p.lock ? take(p.lock, Uint8Array) : null })) };
 }
 function compact(p) {
   const map = new Map(); p.index = p.index.map(i => map.get(i) ?? (map.set(i, map.size), map.size - 1)); const old = [...map.keys()];
   const pick = (a, w) => { const b = new a.constructor(old.length * w); old.forEach((v, i) => { for (let k = 0; k < w; k++) b[i * w + k] = a[v * w + k]; }); return b; };
-  for (const k in p.data) p.data[k] = pick(p.data[k], WIDTH[k]); p.targets = p.targets.map(t => pick(t, 3));
+  for (const k in p.data) p.data[k] = pick(p.data[k], WIDTH[k]); p.targets = p.targets.map(t => pick(t, 3)); p.lock &&= pick(p.lock, 1);
 }
 function thin(doc) {
   const size = p => p.index.length / 3, total = doc.primitives.reduce((n, p) => n + size(p), 0), fixed = doc.primitives.reduce((n, p) => n + (kept(p, doc.tier) ? size(p) : 0), 0), ratio = (LIMIT[doc.tier] - fixed) / (total - fixed); let worst = 0;
   if (ratio < 1) for (const p of doc.primitives) if (!kept(p, doc.tier)) {
     const n = p.data.POSITION.length / 3, extra = new Float32Array(n * 6), { NORMAL: N, COLOR_0: C } = p.data; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { extra[i * 6 + k] = N[i * 3 + k]; extra[i * 6 + 3 + k] = C[i * 4 + k] / 65535; }
-    const goal = Math.floor(size(p) * ratio) * 3, [index, error] = MeshoptSimplifier.simplifyWithAttributes(p.index, p.data.POSITION, 3, extra, 6, [.15, .15, .15, .5, .5, .5], null, goal, .2, ['Prune']); p.index = index; worst = Math.max(worst, error);
+    const goal = Math.floor(size(p) * ratio) * 3, [index, error] = MeshoptSimplifier.simplifyWithAttributes(p.index, p.data.POSITION, 3, extra, 6, [.15, .15, .15, .5, .5, .5], p.lock, goal, .2, ['Prune']); p.index = index; worst = Math.max(worst, error);
   }
   doc.primitives.forEach(compact); return worst;
 }

@@ -61,10 +61,11 @@ mobile.update(objective); side.update(job); check(mobile, false); check(side, fa
 mobile.restore.onclick(); check(mobile, true); check(side, false);
 expire(); check(mobile, true);
 mobile.update({ ...objective, text: 'Speak with the pilot' }); check(mobile, true);
-side.restore.onclick(); check(mobile, false); check(side, true);
-mobile.update({ ...objective, text: 'Find the clerk' }); check(mobile, false); check(side, true);
+// Categories expand independently on touch: opening one never closes the other.
+side.restore.onclick(); check(mobile, true); check(side, true);
+mobile.update({ ...objective, text: 'Find the clerk' }); check(mobile, true); check(side, true);
 side.update({ ...job, text: 'Return to the ship' }); check(side, true);
-mobile.restore.onclick(); check(mobile, true); check(side, false);
+mobile.close.onclick(); check(mobile, false); mobile.restore.onclick(); check(mobile, true); check(side, true);
 side.update(null); check(side, false, false);
 mobile.close.onclick(); check(mobile, false);
 assert.equal(timers.size, 0);
@@ -85,14 +86,14 @@ tutorial.restore.onclick(); check(tutorial, true);
 tutorial.update(objective, false); check(tutorial, true); assert.equal(tutorial.panel.attrs['data-flight-lesson'], 'false');
 // Expanding the side card is itself an explicit choice, not overwritten by
 // another coached step appearing on the mission card.
-extra.restore.onclick(); check(tutorial, false); check(extra, true);
-tutorial.update(lesson, true); check(tutorial, false); check(extra, true);
+extra.restore.onclick(); check(tutorial, true); check(extra, true);
+tutorial.update(lesson, true); check(tutorial, true); check(extra, false); // an authored lesson still takes the space itself
 const noLesson = tracker(owner(), 'Mission');
 noLesson.update({ ...objective, hint: { keys: [] } }, true); check(noLesson, false);
 const noFlight = tracker(owner(), 'Mission');
 noFlight.update(lesson); check(noFlight, false);
 assert.equal(timers.size, 0);
-console.log('ok    automatic previews, persistent explicit choices, instruction updates, touch exclusivity, absence/reappearance, authored flight lesson and input isolation (presentation only)');
+console.log('ok    automatic previews, persistent explicit choices, instruction updates, independent touch categories, absence/reappearance, authored flight lesson and input isolation (presentation only)');
 
 // Execute the actual capture-phase keydown registration using a Node
 // EventTarget. Existing tracker controls and modal callback are the real
@@ -110,7 +111,7 @@ assert.equal(mobile.restore.attrs['aria-keyshortcuts'], undefined);
 const dispatcher = new EventTarget(); dispatcher.tagName = 'DIV';
 const state = { mode:'foot', player:{alive:true}, frozen:false, skip:false, crossing:false };
 const modalStack = [], doc = {activeElement:null};
-Object.assign(ctx, { G:state, H:{trackJob:secondary.update,trackObjective:primary.update}, hudEl:{hidden:false}, stack:modalStack, document:doc,
+Object.assign(ctx, { G:state, H:{trackJob:secondary.update,trackObjective:primary.update,mt:{toggleCard:k=>(k==='obj'?primary.update:secondary.update).toggle(),toggleAll:()=>true}}, toast(){}, hudEl:{hidden:false}, stack:modalStack, document:doc,
   addEventListener:(...args)=>dispatcher.addEventListener(...args), performance:{now:()=>1000} });
 vm.runInContext(source.slice(source.indexOf('function objectiveShortcut('),source.indexOf('let padOn = false,')),ctx);
 const press = (code='KeyL',fields={}) => {

@@ -25,11 +25,11 @@ const device=process.argv[2]||'desktop', touch=device!=='desktop', [w,h]=sizes[d
     await p.skipStory(); await p.sim(.2);
     assert.equal(await p.evaluate(()=>VB.G.mode),'foot');
     if(touch){
-      const mission=p.locator('button[aria-label="Mission"]');
+      const mission=p.locator('.mt-g[data-mission="main"] .mt-head'); // the category header is the mission card's show/hide control
       assert.equal(await mission.getAttribute('aria-expanded'),'false');
       assert.ok(await mission.isVisible()); await click(mission);
       assert.equal(await mission.getAttribute('aria-expanded'),'true');
-      await click(p.getByRole('button',{name:'Collapse mission'}));
+      await click(mission); assert.equal(await mission.getAttribute('aria-expanded'),'false'); // the category header collapses it again
       const more=p.getByRole('button',{name:'More touch controls'});
       assert.equal(await more.getAttribute('aria-expanded'),'false');
       await click(more); assert.equal(await more.getAttribute('aria-expanded'),'true');

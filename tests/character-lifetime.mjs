@@ -16,6 +16,8 @@ globalThis.fetch=async (u,options={})=>{
 };globalThis.VBTelemetry={capture:(where,e)=>console.log(where,e.message)};
 const {G,THREE,V3}=await import('../js/core.js'),{roots}=await import('../js/world.js'),{DISTRICTS,buildDistrict}=await import('../js/districts.js'),{addNamed,initCrowd,updateCrowd}=await import('../js/crowd.js'),{disposeHeroBlade}=await import('../js/people.js'),{assetResources}=await import('../js/asset-library.js');await import('../js/character-models.js');
 const d=DISTRICTS.find(q=>q.id==='halden'),b=buildDistrict(d,{surfaceRoads:true}),pl={id:d.id,zone:'city',x:(d.cx+.5)*320,y:d.y,z:(d.cz+.5)*320,folk:d.folk,seed:11,...b};roots.city.add(b.group);addNamed(pl);
+// The lease counts below are Odessa's alone: her neighbours with figures of their own keep their built-in ones here.
+for(const [id,m] of Object.entries(G.npcs))if(id!=='odessa')m.group.userData.figure?.release();
 const scene=new THREE.Scene();scene.add(roots.city);initCrowd(scene);const n=G.npcs.odessa,near=n.pos.clone().add(V3(0,0,3)),far=n.pos.clone().add(V3(0,0,300));const cam=new THREE.PerspectiveCamera(60,1,.1,1000);cam.position.copy(near).add(V3(0,1.6,0));cam.lookAt(n.pos);Object.assign(G,{cam,places:[],zone:'city',mode:'foot',flags:{},time:2,quality:0,player:null});const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const read=()=>({visible:n.group.visible,active:n.group.userData.figure?.active,asset:n.group.userData.figure?.asset,meshes:n.group.userData.figure?.meshes.length,resources:assetResources()});
 const figure=n.group.userData.figure;

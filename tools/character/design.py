@@ -28,4 +28,28 @@ def odessa(human, head, pal, D):
     for s in 'LR': out += P.sleeve(s, pal, D, .92, trim='cloth') + P.boots(s, pal, D)
     out += P.belt(S, pal, D) + P.pouches(S, pal, D) + P.tally_rods(S, pal, D, -.72) + P.trousers(human, pal, D) + head.hair_swept_knot(pal, D) + head.eyes(pal, D) + [head.mouth_bag()]
     return [p for p in out if p], [head.brows(pal, {**D, 'brow': D['brow'] or 9, 'brow_size': 1 if D['brow'] else 1.5})]
-DESIGNS = {'lord-malek': lord_malek, 'carnivorous': carnivorous, 'odessa': odessa}
+def tamsin(human, head, pal, D):
+    """The yard mechanic: short slate work jacket with ochre trim, patch pockets, gloves, pouches, goggles on the brow, red ponytail."""
+    neck = lambda a, y: head.neck(np.asarray(a), np.asarray(y)); narrow = [(y, rx * (1 - .12 * np.exp(-((y - 1.07) / .10) ** 2) + .07 * np.exp(-((y - .91) / .09) ** 2)), rz, cz) for y, rx, rz, cz in P.COAT]
+    coat, S = P.tailcoat(pal, D, .93, .20, hem=.855, lap=False, trim='cloth', table=narrow); out = [*coat] + P.open_front(S, pal, D) + P.stand_collar(neck, pal, D) + P.chest_pockets(S, pal, D)
+    for s in 'LR': out += P.sleeve(s, pal, D, .90, trim='cloth') + P.boots(s, pal, D) + P.bracer(s, pal, D, 1.02, .188, .250)
+    out += P.belt(S, pal, D) + P.pouches(S, pal, D, ((1.05, .955), (-1.05, .955), (2.1, .950))) + P.tally_rods(S, pal, D, -1.55) + P.trousers(human, pal, D)
+    out += head.hair_ponytail(pal, D, pal['trim']) + head.brow_goggles(pal, D, pal['metal'], pal['lens'], pal['belt']) + head.eyes(pal, D) + [head.mouth_bag()]
+    return [p for p in out if p], [head.brows(pal, {**D, 'brow': D['brow'] or 9, 'brow_size': .9 if D['brow'] else 1.4})]
+def brannik(human, head, pal, D):
+    """The horned smith: rolled shirt sleeves on bare forearms, a riveted leather apron, a hammer at the hip."""
+    broad = [(y, rx * (1 + .06 * np.exp(-((y - 1.34) / .09) ** 2) + .05 * np.exp(-((y - 1.05) / .12) ** 2)), rz * (1 + .10 * np.exp(-((y - 1.15) / .2) ** 2)), cz) for y, rx, rz, cz in P.COAT]
+    neck = lambda a, y: head.neck(np.asarray(a), np.asarray(y)); coat, S = P.tailcoat(pal, D, 1.14, .10, hem=.85, lap=False, trim='cloth', table=broad); out = [*coat] + P.open_front(S, pal, D) + P.stand_collar(neck, pal, D, .75, 1.470, 1.505)
+    for s in 'LR': out += P.rolled_sleeve(s, pal, D, 1.12) + P.bare_forearm(s, pal, D, 1.16, 1.12) + P.bracer(s, pal, D, 1.13, .170, .236) + P.boots(s, pal, D)
+    out += P.apron(S, pal, D) + P.hammer(S, pal, D) + P.pouches(S, pal, D, ((1.25, .945), (-2.0, .945), (2.2, .945))) + P.trousers(human, pal, D)
+    out += head.horns(D, pal['bone'], pal['bone_dark']) + head.eyes(pal, D) + [head.mouth_bag()]
+    return [p for p in out if p], [head.brows(pal, {**D, 'brow': D['brow'] or 11, 'brow_size': 1.15 if D['brow'] else 1.8})]
+def sable(human, head, pal, D):
+    """The Sump medic: long black tailcoat edged and lined in dark red, red waist sash, black gloves, long loose hair."""
+    neck = lambda a, y: head.neck(np.asarray(a), np.asarray(y)); narrow = [(y, rx * (1 - .14 * np.exp(-((y - 1.07) / .10) ** 2) + .06 * np.exp(-((y - .90) / .10) ** 2)), rz, cz) for y, rx, rz, cz in P.COAT]
+    coat, S = P.tailcoat(pal, D, .93, .26, hem=.50, lap=False, trim='cloth', table=narrow); out = [*coat] + P.open_front(S, pal, D) + P.stand_collar(neck, pal, D, .62, 1.480, 1.548)
+    for s in 'LR': out += P.sleeve(s, pal, D, .90, trim='cloth') + P.boots(s, pal, D) + P.bracer(s, pal, D, 1.05, .180, .250)
+    out += P.waist_sash(S, pal, D) + P.pouches(S, pal, D, ((-1.30, .945), (-1.85, .945))) + P.buttons(S, pal, D, 3, .52, -.52, 1.10, 1.30) + P.trousers(human, pal, D)
+    out += head.hair_long(pal, D, S) + head.eyes(pal, D) + [head.mouth_bag()]
+    return [p for p in out if p], [head.brows(pal, {**D, 'brow': D['brow'] or 9, 'brow_size': .9 if D['brow'] else 1.4})]
+DESIGNS = {'sable': sable, 'lord-malek': lord_malek, 'carnivorous': carnivorous, 'odessa': odessa, 'tamsin': tamsin, 'brannik': brannik}
