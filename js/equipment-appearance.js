@@ -1,7 +1,12 @@
 // Original articulated, low-poly equipment overlays on the existing character
 // joints. One resolver is used by the actual hero and the live equipment model.
 // No per-frame geometry, no separate skeleton, no global shared geometry disposal.
+// The eight equipment families (headwear, visors, coats, armor, boots,
+// backpacks, gloves, accessories) are authored once in equip-families.js and
+// shared with icons.js, so the rig, the Gear-tab preview and item thumbnails
+// all draw the same source model for a given item.
 import {Kit,mats} from './core.js';
+import * as F from './equip-families.js';
 export const BODY_EQUIPMENT=['head','visor','neck','coat','hands','legs','boots','back','mainhand','offhand','ring','charm','relic','utility','blade','grip','frame','gun'];
 export const EQUIPMENT_PALETTES={
   veyra:[0x5b4c64,0xb4947f,0x8be4e9],
@@ -35,48 +40,21 @@ function attach(rig,p){
  const accent=(k,x,y,z,w,h,d)=>k.box(x,y,z,w,h,d,E,{flat:true});
  // The body meshes remain animated and collidable; armor is fitted outside
  // the neutral limb silhouettes and does not change the physical capsule.
- if(slot==='head')make('head',k=>{
-  if(v===0){k.sph(0,.17,-.016,.155,.145,.15,A,{seg:12});k.box(0,.13,-.09,.22,.115,.08,B);}
-  if(v===1){k.taper(0,.18,-.014,.255,.17,.245,.78,.8,A);for(const s of [-1,1])k.box(s*.111,.09,-.003,.055,.16,.16,B);}
-  if(v===2){k.taper(0,.192,-.01,.27,.12,.24,.45,.7,A);k.box(0,.13,-.10,.23,.14,.095,B);}
-  accent(k,0,.207,.105,.045,.012,.014);
- });
- if(slot==='visor')make('head',k=>{
-  if(v===0){k.box(0,.15,.109,.21,.048,.025,A);k.box(0,.151,.126,.17,.029,.012,B);accent(k,0,.15,.137,.10,.012,.007);}
-  if(v===1){for(const s of [-1,1]){k.box(s*.057,.145,.125,.085,.064,.035,A);accent(k,s*.057,.145,.144,.06,.033,.008);}}
-  if(v===2){k.taper(0,.122,.132,.195,.11,.055,.76,.9,A);accent(k,0,.155,.165,.14,.012,.008);}
- });
- if(slot==='coat')make('torso',k=>{
-  if(v===0){k.taper(0,.31,.105,.30,.34,.105,.75,.85,A);k.box(0,.28,.174,.15,.12,.024,B);}
-  if(v===1){for(const s of [-1,1]){k.taper(s*.086,.32,.116,.145,.31,.09,.7,.8,A);k.box(s*.08,.22,.168,.08,.065,.014,B);}k.box(0,.38,.159,.032,.16,.02,B);}
-  if(v===2){k.taper(0,.36,.095,.322,.23,.11,.53,.8,A);for(const y of [.17,.23,.29])k.box(0,y,.145,.24,.041,.023,B);}
-  accent(k,0,.455,.145,.08,.012,.012);
- });
- if(slot==='coat'&&v!==1)for(const S of ['L','R'])make('arm'+S,k=>{k.taper(0,-.041,0,.20,.13,.19,.7,.8,B);accent(k,0,-.03,.10,.07,.025,.012);});
- if(slot==='hands')for(const S of ['L','R'])make('fore'+S,k=>{k.cyl(0,-.204,0,.063,.065,.14,A,{seg:8});k.box(0,-.205,.06,.085,.09,.026,B);accent(k,0,-.217,.077,.04,.016,.008);});
+ // Apparel slots draw from the eight shared families in equip-families.js.
+ if(slot==='head')make('head',k=>F.headwear(k,v,A,B,E));
+ if(slot==='visor')make('head',k=>F.visor(k,v,A,B,E));
+ if(slot==='coat')make('torso',k=>F.coatTorso(k,v,A,B,E));
+ if(slot==='coat'&&v!==1)for(const S of ['L','R'])make('arm'+S,k=>F.coatSleeve(k,v,A,B,E));
+ if(slot==='hands')for(const S of ['L','R'])make('fore'+S,k=>F.glove(k,v,A,B,E));
  if(slot==='legs')for(const S of ['L','R']){
-  make('leg'+S,k=>{k.taper(0,-.17,.055,.15,.23,.08,.82,.75,A);k.box(0,-.23,.102,.09,.055,.014,B);});
-  if(v!==1)make('shin'+S,k=>{k.box(0,-.16,.065,.115,.19,.052,A);accent(k,0,-.08,.097,.045,.012,.008);});
+  make('leg'+S,k=>F.legThigh(k,v,A,B,E));
+  if(v!==1)make('shin'+S,k=>F.legShin(k,v,A,B,E));
  }
- if(slot==='boots')for(const S of ['L','R'])make('foot'+S,k=>{
-  k.taper(0,-.055,.044,.15,.13,.265,.78,.8,A);k.box(0,-.113,.043,.155,.025,.26,B);
-  if(v===1)k.box(0,-.052,.124,.122,.048,.10,B);else if(v===2)accent(k,0,-.045,.18,.085,.02,.012);
- });
- if(slot==='back')make('torso',k=>{
-  if(v===0){k.taper(0,.31,-.24,.29,.32,.15,.70,.82,A);k.box(0,.35,-.33,.19,.14,.04,B);}
-  if(v===1){for(const s of [-1,1])k.cyl(s*.078,.29,-.225,.068,.074,.29,A,{seg:10});k.box(0,.39,-.30,.19,.1,.04,B);}
-  if(v===2){k.taper(0,.29,-.24,.36,.38,.10,.50,.85,A);k.box(0,.44,-.303,.20,.075,.04,B);}
-  accent(k,0,.224,-.32,.10,.017,.012);
- });
- if(slot==='neck'||slot==='charm'||slot==='relic')make('torso',k=>{
-  const y=slot==='neck'?.48:slot==='charm'?.42:.28,x=slot==='relic'?.105:0;
-  k.tor(x,y,.133,.036+v*.008,.011,B,{seg:10,rs:4});
-  k.sph(x,y,.153,.035,.047,.022,A,{seg:8});accent(k,x,y,.167,.02,.021,.008);
- });
- if(slot==='ring')make('foreL',k=>{k.tor(.027,-.294,.025,.022,.006,B,{seg:9,rs:4});accent(k,.027,-.280,.04,.018,.015,.012);});
- if(slot==='offhand'||slot==='utility')make('foreL',k=>{
-  k.box(0,-.145,.074,.105,.125,.052,A);k.taper(0,-.15,.109,.087,.095,.032,.75,.85,B);accent(k,0,-.12,.133,.065,.028,.008);
- });
+ if(slot==='boots')for(const S of ['L','R'])make('foot'+S,k=>F.boots(k,v,A,B,E));
+ if(slot==='back')make('torso',k=>F.backpack(k,v,A,B,E));
+ if(slot==='neck'||slot==='charm'||slot==='relic')make('torso',k=>F.pendant(k,v,A,B,E,slot));
+ if(slot==='ring')make('foreL',k=>F.ring(k,v,A,B,E));
+ if(slot==='offhand'||slot==='utility')make('foreL',k=>F.pouch(k,v,A,B,E));
  // These are original fictional external module housings, not realistic weapon construction.
  if(slot==='mainhand')make('hips',k=>{k.box(-.17,-.04,-.005,.055,.13,.062,A);accent(k,-.203,-.03,.012,.012,.079,.023);});
  if(slot==='gun'||slot==='mainhand')make('gun',k=>{k.box(.028,.01,-.06,.04,.045,.11,A);accent(k,.051,.02,-.065,.009,.022,.06);});
