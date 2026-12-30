@@ -25,11 +25,11 @@ try{
   await p.sim(.15); await p.waitForTimeout(240);
   const quit=await check('Quit to title','quit-checkpoint-note');
   await Promise.all([p.waitForNavigation({waitUntil:'domcontentloaded'}),phone?quit.tap():quit.click()]);
-  await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000});
+  await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
   await p.waitForTimeout(240);
   const resume=await check('Continue','continue-checkpoint-note');
   if(phone) await resume.tap(); else await resume.click();
-  await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen(),null,{timeout:15000});
+  await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen(),null,{polling:50,timeout:15000});
   assert.deepEqual(await p.evaluate(snap),before);
   assert.equal(p.errs.length,0); console.log('PASS actual pause/quit/Continue, saved checkpoint and campaign snapshot unchanged');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
