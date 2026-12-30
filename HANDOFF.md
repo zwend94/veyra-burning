@@ -66,14 +66,15 @@ Coordinator follow-up: #425 E1–E7 has merged as #468 `59bd33c8`. Forge #451 is
 
 Branch `claude/festive-dirac-rqpms3`, not merged or deployed. Shared generators in `tools/forge` make Medium and High variants of ten placed models; [the record](docs/asset-fidelity/forge/README.md) covers use, costs and limits. The Dominion Quarter's triangle allowance leaves no room for detailed corner shops, which needs an owner decision. **Taking over: start with the [Forge handoff](docs/handoffs/FORGE_HANDOFF.md).** Next: the tower podium and transit platform, the largest plain shapes left at street level in the Dominion Quarter.
 
-## Characters, PR #505 — 2026-12-30
+## Characters, PR #508 — 2026-12-30
 
-**State:** #505 is integrated into main by the project owner's instruction of 2026-12-30, given before an independent visual review or any phone check. The session that built it has ended and **the next agent owns this work**. Workflow, tool set-up, measurements and [lessons](docs/CHARACTER_PIPELINE.md#lessons) are in [CHARACTER_PIPELINE.md](docs/CHARACTER_PIPELINE.md); read the lessons before touching a streamed model or a browser test. Test results are in [QA](QA_REPORT.md).
+**State:** #505 is in main (merge commit `8470c49`) and its production deployment reached READY. #508 follows it, integrated by the project owner's instruction of 2026-12-30. This entry was written before the merge, so confirm its production deployment on Vercel. How to build and check: [CHARACTER_PIPELINE.md](docs/CHARACTER_PIPELINE.md); read its [lessons](docs/CHARACTER_PIPELINE.md#lessons) before touching a streamed model or a browser test. Results: [QA](QA_REPORT.md).
 
-**What changed**
-- Every generated person in every crowd now comes from one Blender-built kit with faces, hands and 24 pieces of clothing and hair (`js/crowd-figure.js`, `townsfolk*.glb`). `js/crowd.js` still decides where people are and what they do.
-- Tamsin, Brannik and Sable have sculpted, animated figures like Malek, the player and Odessa.
-- `tools/character/preview.sh` builds, shows and checks characters in one command each.
+**What changed in #508**
+- An independent review failed the crowds and figures merged in #505: claw hands, holes between clothes, skirts torn at a run, hard-edged hair. The crowd kit and all named figures were rebuilt from source to fix these. That reviewer has not seen the repairs.
+- Commander Varro and Mara Tesk are sculpted, animated figures.
+- Crowds on Kharuun, Elyndra, Chandra and Habes, and on their stations, wear their own cut of clothes, for the same triangles and draws.
+- The prologue now releases Mara's model when it ends.
 
 **If you work next to this**
 
@@ -85,21 +86,14 @@ Branch `claude/festive-dirac-rqpms3`, not merged or deployed. Shared generators 
 | Module boundaries (#502) | `crowd-figure.js` imports `core.js`, the asset modules and `crowdParts` from `people.js`. It must not import `crowd.js` |
 | District budgets | Halden's street view fell by about 15 draws. That room is not a reserve: the Zenith market is still within about 1% of the triangle limit |
 
-**First jobs for the next agent, in order**
+**Next, in order**
 
-1. Confirm the production deployment for the #505 merge commit is READY on Vercel. Merging starts it by itself; do not start another unless it failed for a reason you have read.
-2. Play it on the live site: walk Halden Terrace, talk to Tamsin and Brannik, visit Sable in the Sump, stand in the busiest group, and try Low, Medium and High graphics. Watch for people who stay as the simple stand-in figures, missing clothes, or errors in the console.
-3. Look at the pictures with fresh eyes ([townsfolk](docs/asset-fidelity/characters/townsfolk.jpg), [Tamsin, Brannik and Sable](docs/asset-fidelity/characters/tamsin-brannik-sable.jpg)); nobody who did not build them has reviewed them. Fix only what players would notice.
-4. Try a real phone. If it is slow, lower the numbers in `REACH` in `js/crowd-figure.js` first: they set how far, and for how many people, the finer models are used.
-5. Record the results in `QA_REPORT.md`, and the release in `CHANGELOG.md`, in your next pull request.
+1. If another branch conflicts with the character list (54 of 256 rows), take both registry files and run `node tools/update-asset-manifest.mjs`; do not merge manifests by hand.
+2. Try a real phone and a GPU. Neither has run any of this. If it is slow, lower `REACH` in `js/crowd-figure.js` first.
+3. Walk the live site: Halden Terrace, Varro on the Long Patience, Mara in the prologue, and one street on each world. Watch for people who stay as the simple stand-ins.
+4. Then the [next figures and polish](docs/CHARACTER_PIPELINE.md#next).
 
-**Known blemishes:** jagged hairlines at Low; the front strip of robes dips into the cloth on some builds at Low and Medium; small gaps at the back waist of long coats. The fixes belong in `tools/character/townsfolk.py`, then `preview.sh town` and `preview.sh crowd street`.
-
-**Branches:** start new work from the latest main. `feature/character-fidelity-pipeline` (#455) is already in main through #476 and #482; keep it as a record and do not merge it again.
-
-To undo it, revert the merge commit. It is one commit on main and saves hold nothing new, so old and new saves work either way.
-
-**Next:** Varro, Mara Tesk, then more clothing for each world. The kit's 24 module places are all used; read the pipeline note before adding one. No phone or GPU has run any of this.
+**Branches:** start from the latest main. #455 and #505 are finished; do not reopen them. To undo #508, revert its merge commit: saves hold nothing new.
 
 ## Gameplay and playtest remediation checkpoint — 2026-12-29 19:29 CST
 

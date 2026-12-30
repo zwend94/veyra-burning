@@ -52,4 +52,20 @@ def sable(human, head, pal, D):
     out += P.waist_sash(S, pal, D) + P.pouches(S, pal, D, ((-1.30, .945), (-1.85, .945))) + P.buttons(S, pal, D, 3, .52, -.52, 1.10, 1.30) + P.trousers(human, pal, D)
     out += head.hair_long(pal, D, S) + head.eyes(pal, D) + [head.mouth_bag()]
     return [p for p in out if p], [head.brows(pal, {**D, 'brow': D['brow'] or 9, 'brow_size': .9 if D['brow'] else 1.4})]
-DESIGNS = {'sable': sable, 'lord-malek': lord_malek, 'carnivorous': carnivorous, 'odessa': odessa, 'tamsin': tamsin, 'brannik': brannik}
+def varro(human, head, pal, D):
+    """The commander: a lapped sand greatcoat with service buttons, rust collar edge and sash, one rust shoulder plate, cropped silver hair."""
+    neck = lambda a, y: head.neck(np.asarray(a), np.asarray(y)); cut = [(y, rx * (1 - .07 * np.exp(-((y - 1.07) / .10) ** 2) + .05 * np.exp(-((y - .90) / .10) ** 2)), rz, cz) for y, rx, rz, cz in P.COAT]
+    coat, S = P.tailcoat(pal, D, .99, .16, hem=.44, trim='cloth', table=cut); out = [*coat] + P.stand_collar(neck, pal, D, .40, 1.480, 1.540)
+    if D['tier']: out += P.buttons(S, pal, D)
+    for s in 'LR': out += P.sleeve(s, pal, D, .96, trim='cloth') + P.boots(s, pal, D) + P.bracer(s, pal, D, 1.06, .185, .250)
+    out += P.pauldron('R', pal, D, 2, ticks=False, size=.92) + P.epaulette('L', S, pal, D) + P.waist_sash(S, pal, D, knot=-.62) + P.trousers(human, pal, D) + head.hair_crop(pal, D, crown=(.30, .55, -.78), body=.009, reach=.24, wide=.72) + head.eyes(pal, D) + [head.mouth_bag()]
+    return [p for p in out if p], [head.brows(pal, {**D, 'brow': D['brow'] or 9, 'brow_size': 1 if D['brow'] else 1.5})]
+def mara(human, head, pal, D):
+    """The relay operator: a sea-green field jacket with patch pockets, a sand scarf, jaw-length hair under a headset, a slate on the forearm."""
+    neck = lambda a, y: head.neck(np.asarray(a), np.asarray(y)); narrow = [(y, rx * (1 - .10 * np.exp(-((y - 1.07) / .10) ** 2) + .07 * np.exp(-((y - .91) / .09) ** 2)), rz, cz) for y, rx, rz, cz in P.COAT]
+    coat, S = P.tailcoat(pal, D, .94, .16, hem=.78, lap=False, trim='cloth', table=narrow); out = [*coat] + P.open_front(S, pal, D) + P.scarf(neck, S, pal, D) + P.chest_pockets(S, pal, D)
+    for s in 'LR': out += P.sleeve(s, pal, D, .92, trim='cloth') + P.boots(s, pal, D)
+    out += P.forearm_slate('L', pal, D) + P.belt(S, pal, D) + P.pouches(S, pal, D, ((1.05, .955), (-1.15, .955), (-1.75, .950))) + P.trousers(human, pal, D)
+    out += head.hair_long(pal, D, S, end=1.515) + head.headset(pal, D) + head.eyes(pal, D) + [head.mouth_bag()]
+    return [p for p in out if p], [head.brows(pal, {**D, 'brow': D['brow'] or 9, 'brow_size': .95 if D['brow'] else 1.4})]
+DESIGNS = {'varro': varro, 'mara': mara, 'sable': sable, 'lord-malek': lord_malek, 'carnivorous': carnivorous, 'odessa': odessa, 'tamsin': tamsin, 'brannik': brannik}

@@ -142,8 +142,10 @@ function dress(rig) {
     const wind = clamp(Math.abs(st.v) / 6, 0, 1) * (1 - dead);
     for (const [S, side] of [['L', 1], ['R', -1]]) {
       dir.set(0, -1, 0).applyQuaternion(j['leg' + S].quaternion); const forward = Math.atan2(dir.z, -dir.y), flap = Math.sin(t * 9 + side) * .05 * wind, front = worn.extra['tailF' + S], back = worn.extra['tailB' + S];
-      if (front) front.rotation.set(damp(front.rotation.x, -Math.max(forward * .92, -.04) + flap, 16, dt), 0, side * .03 * wind);
-      if (back) back.rotation.set(damp(back.rotation.x, Math.max(-forward * .8, 0) + wind * .22 + flap, 12, dt), 0, 0);
+      // A swinging thigh pushes its panel at once; only the fall back is lazy. Easing both ways lets the leg run ahead and through the cloth.
+      const push = -Math.max(forward * 1.04, -.04), drag = Math.max(-forward * .8, 0) + wind * .22;
+      if (front) front.rotation.set(Math.min(damp(front.rotation.x, push + flap, 16, dt), push), 0, side * .03 * wind);
+      if (back) back.rotation.set(Math.max(damp(back.rotation.x, drag + flap, 12, dt), -forward * .8), 0, 0);
     }
   }
   return figure;

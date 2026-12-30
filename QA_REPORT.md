@@ -87,6 +87,20 @@ Scope: original Convergence dialogue and objective clarity for the existing Act 
 
 Owner PLAYTEST-002 requires coherent dialogue, narration and story. Actual `missions.talkTo` callbacks in `tests/onboarding.mjs` pass Brannik where/why, Tamsin work and trust questions, return to invitation, deferral with no payout, saved checkpoint 2 after acceptance, post-encounter route naming launch/orbit/dock/Varro, original joined reward 300 and Format 2 Continue without duplicate payment. Existing Ibb torn/signed branches pass; `act1-route.mjs` and `campaign-persistence.mjs` pass. Native fixture uses its existing no-live-combatants stub; no new combat, browser, device or human narrative acceptance claimed.
 
+## Crowd repairs, Varro, Mara Tesk and clothing by world, PR #508 — 2026-12-30
+
+Local software WebGL and Node only; no phone or GPU has run it, and "phone" below means the phone profile in a desktop browser. Before and after: [crowd repairs](docs/asset-fidelity/characters/townsfolk-repairs.jpg), [Varro and Mara Tesk](docs/asset-fidelity/characters/varro-mara.jpg). In the running game: [each world's clothes](docs/asset-fidelity/characters/worlds.jpg).
+
+- **Check of the merged #505:** its seven browser suites passed again before any change. A reviewer who had not built the models failed them on looks: claw hands, holes between clothes, skirts torn at a run, hard-edged hair. The author of the repairs confirmed the fixes in pictures; the reviewer has not seen them.
+- **Browserless:** all 150 tests pass.
+- **Budgets:** 84 of 84 checks on each profile. Highest desktop: 203 of 225 draws, 1,444k of 1,460k triangles, 227.9 of 245 MB heap. Highest phone: 185 of 210 draws, 1,416k of 1,460k triangles, 189.8 of 260 MB. Draws and triangles are level with #505; heap samples vary between runs.
+- **Clothing by world:** `crowd-worlds.cjs` (new, both profiles) walks one street on each world: four meshes, triangles for each person within 1% of Veyra's, a blocked download still leaves dressed people, and Veyra's kit returns afterwards. It also visits a station above Kharuun, Chandra and Habes. At Ultra, three rounds of all four worlds and Halden gave 27,107 to 27,310 triangles, at most 16,889 vertices, no WebGL error and no growing geometry count.
+- **Named figures:** `character-models.cjs` passes for all eight. New checks: Varro talks on the Long Patience, Mara walks at Ashwater and her model is released when the prologue ends, and no thigh shows through a skirt at a run. These place the player directly; they are not ordinary travel.
+- **Also passing:** `talk`, `npc`, `halden-crowd-crossing phone`, `local-crowd-routines`, `prologue` and `prologue-motion` on both profiles, `crowd-figures` on both profiles.
+- **Two tests that failed by chance, corrected:** `crowd-figures` compared two views of a wandering crowd; it now looks at the sky and requires nobody to be sent. `character-models carnivorous` allowed one request for the character list, but the player and the crowd may each make one; it failed on main too. It now allows two and requires that nothing asks again.
+- **Known blemishes:** combed-looking strands close up at Ultra on Odessa, Malek and Mara; the join between Malek's beard and collar; small gaps at some elbow cuffs.
+- **Zenith coverage:** exception. Existing people look different; no gameplay is added. The station's own crowd uses the repaired kit.
+
 ## Townsfolk kit, Tamsin, Brannik and Sable, PR #505 — 2026-12-30
 
 Software WebGL and Node only; no phone or GPU has run it. Integrated by the owner's instruction. This entry makes no claim about the production deployment, which the next agent verifies. [Before and after](docs/asset-fidelity/characters/townsfolk.jpg), [the three named figures](docs/asset-fidelity/characters/tamsin-brannik-sable.jpg).
