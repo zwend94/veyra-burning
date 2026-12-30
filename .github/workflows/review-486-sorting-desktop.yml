@@ -1,0 +1,48 @@
+name: Review 486 and 481 sorting hall desktop
+on:
+  push:
+    branches: [review/486-481-sorting-desktop-20261230]
+permissions:
+  contents: read
+jobs:
+  sorting:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify exact shared pointer and Elyndra source
+        run: |
+          test "$(git rev-parse HEAD^)" = 5868dc387baf63d4e529f9fd91ba56452defb97d
+          test "$(git rev-parse HEAD:js/input.js)" = 1e5bed2b80d42b6e51b1c851035faa4af04942fe
+          test "$(git rev-parse HEAD:js/elyndra.js)" = eb9336760f0cd717f1c8e7f3347fadf40ae76a86
+          test "$(git diff --name-only HEAD^ HEAD -- js)" = js/elyndra.js
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned Chromium
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Actual sorting hall desktop raw pointer, sale, return and Continue
+        run: node tests/review-486-sorting-desktop.cjs desktop
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: sorting-hall-desktop
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
