@@ -24,6 +24,10 @@ The existing furnished, north-door Irongrave Public Reclamation Hall now offers 
 
 Native `node tests/kharuun-frontier.mjs` first reproduced the missing hall handle, then verified its original entrance using 240 collision-solver walking steps, native interaction and choice, shared stock/actual charged price and one received item, Format-2 write/Continue, and rejection of remote, dead, prior-session and disposed callbacks. Existing campaign, regional movement, fitting leases and green-region traffic tests also passed on the reconciled tree. Browser/physical-device evidence for this specific new prompt is not claimed.
 
+### Glass Expanse and Redscar public supply services (frontier follow-up)
+
+The existing signed Glass Expanse sorting shelter and Redscar wash-watch shelter now offer their own regional supply register alongside the original household-privacy and dated-wash notices. Each is the same existing market as its respective outdoor counter, with its own current stock, quotes and standing conditions; no duplicate merchant, campaign state, asset or reward. Together with Irongrave this advances the previously measured local accessible public spaces from one functional service to three of four; the original decorative industrial landmarks remain excluded. This is not universal storefront coverage. The original shelters, entrances, chart rows and field/campaign interactions remain unchanged. Native verification and ordinary/browser limitations are in [QA](../QA_REPORT.md#frontier-shelter-supply-services).
+
 ## The campaign: "The Thirsting World" (provisional title, five acts)
 
 A planet defined by water scarcity, caught between Dominion metering, Verdant Wells' leverage over everyone downstream, and something old under the sand that the Hush remembers and the Dominion would rather it didn't.
