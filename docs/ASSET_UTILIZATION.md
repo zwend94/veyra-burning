@@ -379,3 +379,22 @@ Twelve Poly Haven CC0 models, simplified by `tools/build-intake-assets.mjs`, sta
 | `quarters-sofa` | Mounted | Footings [20.6,41.4]; 900 triangles / 1 draws. |
 | `quarters-sofa-medium` | Mounted | Near-field detail of `quarters-sofa` at Footings [20.6,41.4]; 2,300 triangles / 1 draws. |
 | `quarters-sofa-high` | Mounted | Near-field detail of `quarters-sofa` at Footings [20.6,41.4]; 2,728 triangles / 1 draws. |
+
+## Original settlement craft
+
+Modelled in Blender by `tools/blender/craft.py`, built by `tools/build-craft-assets.mjs`.
+
+| Asset | Status | Native placement |
+|---|---|---|
+| `ashwater-supply-skiff` | Mounted | Ashwater, [-70,6], west of the landing pad; 1,112 triangles / 3 draws. |
+| `ashwater-supply-skiff-medium` | Mounted | Near-field detail of `ashwater-supply-skiff` at Ashwater, [-70,6], west of the landing pad; 1,644 triangles / 3 draws. |
+| `ashwater-supply-skiff-high` | Mounted | Near-field detail of `ashwater-supply-skiff` at Ashwater, [-70,6], west of the landing pad; 4,404 triangles / 3 draws. |
+| `ashwater-sand-hauler` | Mounted | Ashwater, [-24,31]; 1,560 triangles / 3 draws. |
+| `ashwater-sand-hauler-medium` | Mounted | Near-field detail of `ashwater-sand-hauler` at Ashwater, [-24,31]; 2,596 triangles / 3 draws. |
+| `ashwater-sand-hauler-high` | Mounted | Near-field detail of `ashwater-sand-hauler` at Ashwater, [-24,31]; 8,408 triangles / 3 draws. |
+| `ashwater-field-cabin` | Mounted | Ashwater, [-30,-34]; 640 triangles / 3 draws. |
+| `ashwater-field-cabin-medium` | Mounted | Near-field detail of `ashwater-field-cabin` at Ashwater, [-30,-34]; 1,544 triangles / 3 draws. |
+| `ashwater-field-cabin-high` | Mounted | Near-field detail of `ashwater-field-cabin` at Ashwater, [-30,-34]; 3,952 triangles / 3 draws. |
+| `field-repair-station` | Mounted | Footings, [-130,105.4], beside the Ratchet shack; 264 triangles / 3 draws. |
+| `field-repair-station-medium` | Mounted | Near-field detail of `field-repair-station` at Footings, [-130,105.4], beside the Ratchet shack; 1,016 triangles / 3 draws. |
+| `field-repair-station-high` | Mounted | Near-field detail of `field-repair-station` at Footings, [-130,105.4], beside the Ratchet shack; 3,080 triangles / 3 draws. |

@@ -18,7 +18,8 @@ const { linkNodes } = await import('../js/crowd.js');
 const lock = JSON.parse(readFileSync(new URL('../tools/intake/polyhaven-lock.json', import.meta.url)));
 const listed = new Map(readManifests().assets.map(a => [a.id, a]));
 const placed = new Set(FOOTINGS_PROPS.map(q => q.id));
-assert.deepEqual([...placed].sort(), Object.keys(SOURCES).sort(), 'every imported prop stands somewhere in the game');
+assert.ok(Object.keys(SOURCES).every(id => placed.has(id)), 'every imported prop stands somewhere in the game');
+assert.ok([...placed].every(id => listed.has(id)), 'and every placement names a listed model');
 for (const [id, item] of Object.entries(SOURCES)) {
   const base = listed.get(id), source = lock[item.source];
   assert.ok(base && source, id + ' is listed and pinned');

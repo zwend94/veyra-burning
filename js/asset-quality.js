@@ -8,8 +8,10 @@ import { lowMemoryAssets } from './asset-budget.js';
 const PROPS=[['workshop-tool-chest',12],['workshop-generator',16],['workshop-rack',16],['workshop-welding-cart',12],
   ['workshop-trolley',12],['workshop-barrel',12],['workshop-crate',12],['workshop-jerrycan',9],['workshop-stool',9],
   ['workshop-radio',9],['quarters-lounge-chair',12],['quarters-sofa',12]];
+// Original Blender craft (tools/blender/sources.mjs): same shape.
+const CRAFT=[['ashwater-supply-skiff',70],['ashwater-sand-hauler',45],['ashwater-field-cabin',55],['field-repair-station',18]];
 export const ASSET_QUALITY=Object.freeze({
-  ...Object.fromEntries(PROPS.map(([id,range])=>[id,Object.freeze({range,medium:id+'-medium',high:id+'-high'})])),
+  ...Object.fromEntries([...PROPS,...CRAFT].map(([id,range])=>[id,Object.freeze({range,medium:id+'-medium',high:id+'-high'})])),
   // Forge variants (tools/build-forge-assets.mjs).
   'cargo-tug':Object.freeze({range:90,medium:'cargo-tug-medium',high:'cargo-tug-high'}),
   'elyndra-monitoring-skiff':Object.freeze({range:45,medium:'elyndra-monitoring-skiff-medium',high:'elyndra-monitoring-skiff-high'}),

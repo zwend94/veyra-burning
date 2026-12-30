@@ -167,7 +167,7 @@ export const FOOTINGS_SEATING=Object.freeze([[31.5,27],[31,32]].map(at=>Object.f
 // existing wall, stall or crate and off the walk lines. [id, x, z, quarter turns, height].
 export const FOOTINGS_PROPS=Object.freeze([
  // Repair bench along the front of the Ratchet shack, either side of its door.
- ['workshop-crate',-122.2,105.3,0],['workshop-trolley',-114.2,105.2,0],
+ ['workshop-crate',-122.2,105.3,0],['workshop-trolley',-114.2,105.2,0],['field-repair-station',-130,105.4,2],
  ['workshop-rack',-126.4,105.5,2],['workshop-tool-chest',-124.6,105.4,2],['workshop-stool',-124.6,104.4,0],
  ['workshop-welding-cart',-112.6,105.4,2],['workshop-generator',-111.2,105.3,2],['workshop-jerrycan',-110.3,105.4,1],
  // Stores beside the trade stalls; a set on the west crate.

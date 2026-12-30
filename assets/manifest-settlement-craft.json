@@ -1,0 +1,711 @@
+{
+  "version": 1,
+  "unit": "metre",
+  "up": "+Y",
+  "assets": [
+    {
+      "id": "ashwater-supply-skiff",
+      "path": "assets/ships/ashwater-supply-skiff.glb",
+      "format": "glb",
+      "title": "Ashwater supply skiff",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Small courier set down on the hardpan beside the Ashwater landing pad.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 24048,
+      "sha256": "fdc412a2d41377d4d8dee3bfd9a4dce3b16f131aab5a037ce9eec88b15ece3a2",
+      "triangles": 1112,
+      "draws": 3,
+      "geometryBytes": 33336,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -3.108,
+          0,
+          -4.345
+        ],
+        [
+          3.108,
+          4.95,
+          4.345
+        ]
+      ],
+      "dimensionsM": [
+        6.216,
+        4.95,
+        8.69
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.108,
+          0,
+          -4.345
+        ],
+        "max": [
+          3.108,
+          4.95,
+          4.345
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ashwater-supply-skiff-medium",
+      "path": "assets/ships/ashwater-supply-skiff-medium.glb",
+      "format": "glb",
+      "title": "Ashwater supply skiff — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for ashwater-supply-skiff inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 38580,
+      "sha256": "57f6b8a131e0588eddbe48c62f410a2f364b8fc18f7ff7693f00020d73756c96",
+      "triangles": 1644,
+      "draws": 3,
+      "geometryBytes": 56424,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -3.108,
+          0,
+          -4.345
+        ],
+        [
+          3.108,
+          4.95,
+          4.345
+        ]
+      ],
+      "dimensionsM": [
+        6.216,
+        4.95,
+        8.69
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.108,
+          0,
+          -4.345
+        ],
+        "max": [
+          3.108,
+          4.95,
+          4.345
+        ]
+      },
+      "variantOf": "ashwater-supply-skiff",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; ashwater-supply-skiff remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ashwater-supply-skiff-high",
+      "path": "assets/ships/ashwater-supply-skiff-high.glb",
+      "format": "glb",
+      "title": "Ashwater supply skiff — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for ashwater-supply-skiff inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 69600,
+      "sha256": "942d0a8f5307a8e2061f3bebc0c27dc63254a0f5c268549fc8882098d4a84d23",
+      "triangles": 4404,
+      "draws": 3,
+      "geometryBytes": 120384,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -3.108,
+          0,
+          -4.345
+        ],
+        [
+          3.108,
+          4.95,
+          4.345
+        ]
+      ],
+      "dimensionsM": [
+        6.216,
+        4.95,
+        8.69
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.108,
+          0,
+          -4.345
+        ],
+        "max": [
+          3.108,
+          4.95,
+          4.345
+        ]
+      },
+      "variantOf": "ashwater-supply-skiff",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; ashwater-supply-skiff remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ashwater-sand-hauler",
+      "path": "assets/vehicles/ashwater-sand-hauler.glb",
+      "format": "glb",
+      "title": "Ashwater sand hauler",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Six-wheeled settlement truck parked on Ashwater’s working edge.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 37432,
+      "sha256": "a787e1e36054e36de70c29be870c41ab2a2f4eca29d051de566d7aa47ad692f3",
+      "triangles": 1560,
+      "draws": 3,
+      "geometryBytes": 56424,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.41,
+          0,
+          -2.59
+        ],
+        [
+          1.41,
+          3.288,
+          2.59
+        ]
+      ],
+      "dimensionsM": [
+        2.82,
+        3.288,
+        5.18
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.41,
+          0,
+          -2.59
+        ],
+        "max": [
+          1.41,
+          3.288,
+          2.59
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ashwater-sand-hauler-medium",
+      "path": "assets/vehicles/ashwater-sand-hauler-medium.glb",
+      "format": "glb",
+      "title": "Ashwater sand hauler — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for ashwater-sand-hauler inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 60232,
+      "sha256": "6efd7775ec6233c4e4f5d73dd53e715aa388807409473160eefc159f259fb941",
+      "triangles": 2596,
+      "draws": 3,
+      "geometryBytes": 95040,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.41,
+          0,
+          -2.59
+        ],
+        [
+          1.41,
+          3.288,
+          2.59
+        ]
+      ],
+      "dimensionsM": [
+        2.82,
+        3.288,
+        5.18
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.41,
+          0,
+          -2.59
+        ],
+        "max": [
+          1.41,
+          3.288,
+          2.59
+        ]
+      },
+      "variantOf": "ashwater-sand-hauler",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; ashwater-sand-hauler remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ashwater-sand-hauler-high",
+      "path": "assets/vehicles/ashwater-sand-hauler-high.glb",
+      "format": "glb",
+      "title": "Ashwater sand hauler — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for ashwater-sand-hauler inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 137520,
+      "sha256": "d55b5f81f1c69d2d0b20111a978ffbf06d40ee2bcc4d2c6d4bf91ec079933ddb",
+      "triangles": 8408,
+      "draws": 3,
+      "geometryBytes": 249840,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.41,
+          0,
+          -2.59
+        ],
+        [
+          1.41,
+          3.288,
+          2.59
+        ]
+      ],
+      "dimensionsM": [
+        2.82,
+        3.288,
+        5.18
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.41,
+          0,
+          -2.59
+        ],
+        "max": [
+          1.41,
+          3.288,
+          2.59
+        ]
+      },
+      "variantOf": "ashwater-sand-hauler",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; ashwater-sand-hauler remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ashwater-field-cabin",
+      "path": "assets/buildings/ashwater-field-cabin.glb",
+      "format": "glb",
+      "title": "Ashwater field cabin",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Bolted pressure cabin for the settlement’s water crews.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 23336,
+      "sha256": "2f998ed8e5cf0b5333191cd45750e937f97b43eb39d1996fa8ce8706bba259bd",
+      "triangles": 640,
+      "draws": 3,
+      "geometryBytes": 31392,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.995,
+          0,
+          -2.075
+        ],
+        [
+          2.995,
+          4.172,
+          2.075
+        ]
+      ],
+      "dimensionsM": [
+        5.99,
+        4.172,
+        4.15
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.995,
+          0,
+          -2.075
+        ],
+        "max": [
+          2.995,
+          4.172,
+          2.075
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ashwater-field-cabin-medium",
+      "path": "assets/buildings/ashwater-field-cabin-medium.glb",
+      "format": "glb",
+      "title": "Ashwater field cabin — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for ashwater-field-cabin inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 55076,
+      "sha256": "f30009fc4500ca4ff60d6ddebe1d9f025b66762cf3db19906c4db3c4ac51bc11",
+      "triangles": 1544,
+      "draws": 3,
+      "geometryBytes": 80712,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.995,
+          0,
+          -2.075
+        ],
+        [
+          2.995,
+          4.172,
+          2.075
+        ]
+      ],
+      "dimensionsM": [
+        5.99,
+        4.172,
+        4.15
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.995,
+          0,
+          -2.075
+        ],
+        "max": [
+          2.995,
+          4.172,
+          2.075
+        ]
+      },
+      "variantOf": "ashwater-field-cabin",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; ashwater-field-cabin remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "ashwater-field-cabin-high",
+      "path": "assets/buildings/ashwater-field-cabin-high.glb",
+      "format": "glb",
+      "title": "Ashwater field cabin — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for ashwater-field-cabin inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 68460,
+      "sha256": "dca6b0427f3f187f4613713556d54a96e2c01d8007f44a828fb21ee47ef450f1",
+      "triangles": 3952,
+      "draws": 3,
+      "geometryBytes": 115392,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.995,
+          0,
+          -2.075
+        ],
+        [
+          2.995,
+          4.172,
+          2.075
+        ]
+      ],
+      "dimensionsM": [
+        5.99,
+        4.172,
+        4.15
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.995,
+          0,
+          -2.075
+        ],
+        "max": [
+          2.995,
+          4.172,
+          2.075
+        ]
+      },
+      "variantOf": "ashwater-field-cabin",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; ashwater-field-cabin remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "field-repair-station",
+      "path": "assets/interiors/field-repair-station.glb",
+      "format": "glb",
+      "title": "Field repair station",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Bench, tool board and locker in the Footings repair corner.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 13012,
+      "sha256": "10e040c902f0a60d00f20d13422cb36ea97e6afcebf327307320fb593fd8b560",
+      "triangles": 264,
+      "draws": 3,
+      "geometryBytes": 14256,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.48,
+          0,
+          -0.405
+        ],
+        [
+          1.48,
+          2.14,
+          0.405
+        ]
+      ],
+      "dimensionsM": [
+        2.96,
+        2.14,
+        0.81
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.48,
+          0,
+          -0.405
+        ],
+        "max": [
+          1.48,
+          2.14,
+          0.405
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "field-repair-station-medium",
+      "path": "assets/interiors/field-repair-station-medium.glb",
+      "format": "glb",
+      "title": "Field repair station — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for field-repair-station inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 42224,
+      "sha256": "db82edc3a3c0689f2aee77dae161591dd97a293343a8591cd3896b70673f009d",
+      "triangles": 1016,
+      "draws": 3,
+      "geometryBytes": 57456,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.48,
+          0,
+          -0.405
+        ],
+        [
+          1.48,
+          2.14,
+          0.405
+        ]
+      ],
+      "dimensionsM": [
+        2.96,
+        2.14,
+        0.81
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.48,
+          0,
+          -0.405
+        ],
+        "max": [
+          1.48,
+          2.14,
+          0.405
+        ]
+      },
+      "variantOf": "field-repair-station",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; field-repair-station remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "field-repair-station-high",
+      "path": "assets/interiors/field-repair-station-high.glb",
+      "format": "glb",
+      "title": "Field repair station — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for field-repair-station inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 55188,
+      "sha256": "92e1573f20db4d8dc6066d2b3eaf821e08673243ae792444f27fdd963637abee",
+      "triangles": 3080,
+      "draws": 3,
+      "geometryBytes": 89232,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.48,
+          0,
+          -0.405
+        ],
+        [
+          1.48,
+          2.14,
+          0.405
+        ]
+      ],
+      "dimensionsM": [
+        2.96,
+        2.14,
+        0.81
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.48,
+          0,
+          -0.405
+        ],
+        "max": [
+          1.48,
+          2.14,
+          0.405
+        ]
+      },
+      "variantOf": "field-repair-station",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; field-repair-station remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    }
+  ]
+}

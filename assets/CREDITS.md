@@ -221,3 +221,11 @@ Four follow-up original creature GLBs (Dune raker, Terrace sieve, Reef comb, Min
 | `props/workshop-radio.glb` | Field transceiver | Mateusz Sadek / Poly Haven | CC0-1.0 | [vintage_radio_transceiver](https://polyhaven.com/a/vintage_radio_transceiver) | 2026-12-30 |
 | `props/quarters-lounge-chair.glb` | Lounge chair | Kuutti Siitonen / Poly Haven | CC0-1.0 | [mid_century_lounge_chair](https://polyhaven.com/a/mid_century_lounge_chair) | 2026-12-30 |
 | `props/quarters-sofa.glb` | Two-seat sofa | Kirill Sannikov / Poly Haven | CC0-1.0 | [sofa_02](https://polyhaven.com/a/sofa_02) | 2026-12-30 |
+
+<!-- Original Blender models. -->
+| File | Title | Author | Licence | Source page | Added |
+|---|---|---|---|---|---|
+| `ships/ashwater-supply-skiff.glb` | Ashwater supply skiff (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/craft.py) | 2026-12-30 |
+| `vehicles/ashwater-sand-hauler.glb` | Ashwater sand hauler (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/craft.py) | 2026-12-30 |
+| `buildings/ashwater-field-cabin.glb` | Ashwater field cabin (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/craft.py) | 2026-12-30 |
+| `interiors/field-repair-station.glb` | Field repair station (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/craft.py) | 2026-12-30 |
