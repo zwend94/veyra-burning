@@ -10,6 +10,10 @@ The following exact previous snapshots are retained as historical evidence, not 
 
 # Current verified takeover handoff — 2026-12-29
 
+## Natural-environment assets, draft, 2026-12-30
+
+Branch `feature/natural-asset-production`, draft PR, not merged or deployed. Reusable generators for plants, rocks and formations in `js/natural-*.js`, with three native habitat placements (Kharuun scree, Chandra west orchard, Habes avenue gardens), one draw call per set. #502 has merged and main is merged in; the kits are not yet named by a planet package. Start with [docs/NATURAL_ASSETS.md](docs/NATURAL_ASSETS.md): it lists what is ready to merge, the coordinator's steps and what is not done (no fal/Magnific/Blender pass, no physical device).
+
 ## Named figures' hair, beards, collars and cuffs, 2026-12-30
 
 Ready to integrate: art only, 32 rebuilt GLBs (eight figures, four tiers) and the tools that build them. No runtime module changed. Evidence: [QA](QA_REPORT.md#named-figures-hair-beards-collars-and-cuffs--2026-12-30). Lessons and what is next: [character pipeline](docs/CHARACTER_PIPELINE.md).

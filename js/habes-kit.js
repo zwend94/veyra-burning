@@ -10,7 +10,7 @@ export const HC={ivory:0xe9dfc6,stone:0xd8ccb0,shade:0xbcae8f,brass:0xc49a4c,jad
 const o={flat:true};
 
 export function habesKit(boxes,K=new Kit()){
- const N=new Kit();let far=false;
+ let N=new Kit();let far=false;const nat={trees:[],beds:[]};
  const crown=(x,y,z,w,h,d,c)=>N.add(far?ICO0:ICO1,c,x,y,z,w,h,d,o);
  const solid=(x0,x1,y0,y1,z0,z1)=>boxes.push({x0,x1,y0,y1,z0,z1});
  const box=(x,y,z,w,h,d,c,s=true,opt=o)=>{K.box(x,y,z,w,h,d,c,opt);if(s)solid(x-w/2,x+w/2,y-h/2,y+h/2,z-d/2,z+d/2);};
@@ -81,6 +81,9 @@ export function habesKit(boxes,K=new Kit()){
    crown(x,g+5*sz,z,5*sz,3.6*sz,5*sz,leaf);crown(x+1.3*sz,g+4.2*sz,z+.6*sz,3.4*sz,2.6*sz,3.4*sz,kind==='bloom'?HC.blossom:HC.leafDark);if(!far&&kind!=='orchard')crown(x-1.1*sz,g+4.5*sz,z-.9*sz,3.6*sz,2.8*sz,3.6*sz,leaf);
    solid(x-.35*sz,x+.35*sz,g,g+3,z-.35*sz,z+.35*sz);
  }
+ // The natural kit grows these instead (natural-habitats.js 'habes'): the same collision box is recorded, nothing is drawn here.
+ function nativeTree(x,g,z,kind='broad',sc=1,ry=0){nat.trees.push({x,g,z,kind,sc,ry});const real=N;N=new Kit();tree(x,g,z,kind,sc,ry);N=real;}
+ function nativeBed(x,g,z,w,d,c){nat.beds.push({x,g,z,w,d,c});}
  function rock(x,y,z,w,h,d,c=HC.rock,s=true){N.add(ICO1,c,x,y,z,w,h,d,o);if(s)solid(x-w*.38,x+w*.38,y-h*.45,y+h*.4,z-d*.38,z+d*.38);}
  const R=rng(9137);
  // Collision for one yawed, tapered slab: axis-aligned tiles in height bands,
@@ -105,5 +108,5 @@ export function habesKit(boxes,K=new Kit()){
    // Tiles buried wholly inside another tile add nothing.
    boxes.push(...rockBoxes.filter((a,i)=>!rockBoxes.some((b,j)=>i!==j&&within(a,b)&&(j<i||!within(b,a)))));
  }
- return {cliff,K,N,R,setFar:v=>{far=v;},box,block,column,villa,dome,tower,lamp,statue,fountain,hedge,bed,balustrade,tree,rock,solid};
+ return {cliff,K,N,nat,nativeTree,nativeBed,R,setFar:v=>{far=v;},box,block,column,villa,dome,tower,lamp,statue,fountain,hedge,bed,balustrade,tree,rock,solid};
 }
