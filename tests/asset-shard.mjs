@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { ASSET_LIMITS, createAssetLibrary } from '../js/asset-library.js';
-import { compatibleQualityAsset } from '../js/asset-quality.js';
+import { ASSET_QUALITY, compatibleQualityAsset, qualityAssetId } from '../js/asset-quality.js';
 import { manifestFiles, readManifests, readShard } from '../tools/asset-manifests.mjs';
 import { rows as characters } from '../tools/registry/characters.mjs';
 
@@ -27,6 +27,25 @@ assert.equal((await lib.listing()).length, base.length + shard.length);
 await assert.rejects(lib.addShard(shard), /asset id/, 'a repeat is refused');
 assert.equal((await lib.listing()).length, base.length + shard.length, 'and changes nothing');
 const prop = await lib.get('witness-terminal'); prop.release();
+// Exact held archive candidates use the existing compact loader but never
+// auto-select in any current quality tier. No new automatic requests/caps.
+const held=[
+ ['witness-terminal-medium','witness-terminal','18b82ecb103fbbff91cab00d4fb807519b119ac779ff00133f95e0e341ec0020',252,2],
+ ['witness-terminal-high','witness-terminal','d5abdd3566e0ea88cff58042c522e251bf419a5a77d46e44130c524403636d56',540,2],
+ ['market-vendor-medium','market-vendor','f59b3af1ac29ed4984c13e0c2415a379b99ad75ccaa65afe2817e26e7b2f7be4',4404,9],
+ ['market-vendor-high','market-vendor','431f4fae7ac8ff9efaf385856e0f832774c399beebff568471395caebaaec58a',5348,9],
+];
+for(const [id,canonical,sha256,triangles,draws] of held){
+ const rows=await lib.listing(),row=rows.find(a=>a.id===id),original=rows.find(a=>a.id===canonical);
+ assert.equal(row.sha256,sha256);assert.equal(row.license,'Apache-2.0');
+ assert.equal(row.triangles,triangles);assert.equal(row.draws,draws);
+ for(const key of ['boundsM','dimensionsM','collision','animations'])assert.deepEqual(row[key],original[key],id+' '+key);
+ assert.equal(row.variantOf,undefined,'not an active variant relationship');
+ assert.equal(ASSET_QUALITY[canonical],undefined);
+ for(let q=0;q<4;q++)assert.equal(qualityAssetId(canonical,q,0),canonical);
+ const candidate=await lib.get(id);assert.equal(candidate.triangles,triangles);assert.equal(candidate.draws,draws);candidate.release();
+}
+
 assert.deepEqual(lib.resources(), { gpuBytes: 0, resident: 0, leases: 0 });
 
 // A base manifest filled to its limit still takes the characters, and more after them.
