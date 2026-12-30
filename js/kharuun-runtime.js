@@ -2,7 +2,7 @@
 // chart, places and save-facing records stay in kharuun.js and its catalogues.
 import { G, V3 } from './core.js';
 import { addProvider, setFloor } from './world.js';
-import { height, SITES } from './khland.js';
+import { height, SITES, axisDist, EDGE } from './khland.js';
 import { FRONTIER } from './khfrontier-data.js';
 import { GREEN } from './khgreen-data.js';
 import { createStory } from './khstory.js';
@@ -16,6 +16,7 @@ import { claimGround, groundRecord } from './vehicle-state.js';
 import { ROVER_HOME } from './khrover.js';
 import { createTierGroundDealer } from './vehicle-tier-ground.js';
 import { placeAssets } from './asset-places.js';
+import {mountTransport} from './transport-runtime.js';
 import { buildingSite, ASHWATER_HAB, KHARUUN_OPEN_PLACES } from './kharuun-buildings.js';
 import { populate, linkNodes } from './crowd.js';
 import { ui } from './ui.js';
@@ -53,6 +54,7 @@ export function mount({ scope, root, acquire, parts }) {
     for (const b of boxes) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b);
   }));
   scope.own(setFloor('kharuun', height));
+  const transport = scope.own(mountTransport({ zone: 'kharuun', rows: KHARUUN_CRAFT, ground: height, support: (x, z) => axisDist(x, z) <= EDGE ? height(x, z) : null, acquire }));
   const models = scope.own(placeAssets({ parent: root, zone: 'kharuun', rows: KHARUUN_OPEN_PLACES, ground: height, acquire }));
   const habitat = buildingSite(ASHWATER_HAB, { parent: () => root, ground: height, acquire });
   scope.own(habitat, h => h.unload());
@@ -70,7 +72,7 @@ export function mount({ scope, root, acquire, parts }) {
   if (hasRover(F)) { spawnRover(); syncRoverPrompts(); }
   return {
     update(dt, cam) {
-      models.update(dt, cam); habitat.update(dt, cam); scene.update(dt, cam, G.time, G.quality); scene.water.visible = G.flags.kharuun?.step >= 5; // the line runs again
+      models.update(dt, cam); transport.update(dt, cam); habitat.update(dt, cam); scene.update(dt, cam, G.time, G.quality); scene.water.visible = G.flags.kharuun?.step >= 5; // the line runs again
       tierGroundDealer.update();
       if (G.prologueActive) return; // the earlier relay scene owns progression, not today's local campaign
       story.update(dt); act2.update(dt); act3.update(dt); act45.update(dt);greenCampaign.update(dt,cam);

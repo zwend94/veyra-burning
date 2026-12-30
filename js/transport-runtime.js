@@ -1,0 +1,171 @@
+// Promotes registered transport models standing in a planet's placement rows into live, drivable
+// vehicles when the player is near, and hands them back to the instanced static row when they are
+// left alone. Movement, boarding, exit, parking and save records are the existing ground.js,
+// player.js and vehicle-state.js; this file adds only the contract-driven access menu and the
+// promote / demote lifecycle. A zone calls mountTransport() once with its rows and terrain support.
+import { G, THREE } from './core.js';
+import { acquireAsset } from './asset-library.js';
+import { registerGround, groundFor, makeGround, makeOwnedGround, recordGroundParking } from './ground.js';
+import { groundRecord, claimGround } from './vehicle-state.js';
+import { removeVehicle, enterRover } from './player.js';
+import { spend } from './commerce.js';
+import { addHeat } from './combat.js';
+import { ui } from './ui.js';
+import { transportFor, transportSpec, transportEconomy, inZone, setPromoted, isPromoted, rowKey, COMMANDEER_HEAT } from './transport.js';
+import './transport-catalog.js';
+
+export const PROMOTE_RANGE = 46, DEMOTE_RANGE = 110, INSPECT_RANGE = 14, MAX_LIVE = 4;
+const QUARTER = Math.PI / 2;
+const typeOf = id => 'transport-' + id;
+const talk = (name, sub, text, opts = []) => ui.choose({ name, sub, text, opts: [...opts, { t: 'Leave' }] });
+const clock = () => G.flags.econ?.clock || 0;
+const say = (m, k = 'info') => ui.toast(m, k);
+
+// Models arrive asynchronously; ground.js builds synchronously. A lease is staged here just before makeGround.
+const staged = new Map();
+function registerType(zone, id, support) {
+  const e = transportFor(id), type = typeOf(id);
+  if (groundFor(zone, type)) return type;
+  const spec = transportSpec(e), hover = e.movement === 'hover', base = spec.rest;
+  registerGround(zone, type, {
+    spec, maxRise: .7, maxDrop: .9, support,
+    build() {
+      const lease = staged.get(id); staged.delete(id);
+      const group = new THREE.Group(), inner = new THREE.Group();
+      group.add(inner);
+      lease.scene.position.set(0, -spec.rest, 0);
+      lease.scene.rotation.y = e.facing === '+Z' ? Math.PI : 0;
+      lease.scene.visible = true; inner.add(lease.scene);
+      return { group, inner, seatY: spec.seatY, dispose() { lease.release(); }, clock: 0, hoverBase: base, hover };
+    },
+    // Hover craft ride a little above the road and breathe; wheeled craft stay planted.
+    animate(v, speed, dt) { if (!v.hover) return; v.clock += dt; v.inner.position.y = .06 + Math.sin(v.clock * 2.4) * .03 + Math.min(.12, Math.abs(speed) * .004); },
+  });
+  return type;
+}
+
+export function mountTransport({ zone, planet = zone, rows, support, ground = () => 0, acquire = acquireAsset, owner = id => ({ planet, id: typeOf(id) }) }) {
+  const mine = rows.filter(r => r.transport && transportFor(r.id) && inZone(transportFor(r.id), zone));
+  const live = new Map();      // rowKey -> { row, v, handle, rent? }
+  const loading = new Set();
+  const inspect = new Map();   // rowKey -> handle for stand-ins that explain why they cannot be driven
+  let disposed = false;
+  const yawOf = row => (row.turn || 0) * QUARTER + (transportFor(row.id).facing === '+Z' ? 0 : 0);
+  // placeAssets turns a model by row.turn quarter turns about +Y; ground.js drives toward -Z.
+  const poseOf = row => ({ pos: [row.at[0], (row.y ?? ground(...row.at)) + 0, row.at[1]], yaw: yawOf(row) });
+  const floorOf = row => { const s = support(row.at[0], row.at[1]); return Number.isFinite(s) ? s : (row.y ?? ground(...row.at)); };
+
+  const ownedHere = id => groundRecord(G.flags, planet, typeOf(id))?.type === typeOf(id);
+
+  function menu(entry, e) {
+    const { row, v } = entry, eco = transportEconomy(e), own = ownedHere(row.id), a = e.access;
+    const board = () => { setPromoted(row, true); entry.driven = true; enterRover(v); };
+    const opts = [];
+    if (own) {
+      opts.push({ t: 'Board', f: board });
+      opts.push({ t: `Sell for ${eco.sale} cr`, f: () => sell(entry, e, eco) });
+      return talk(e.title, 'Your vehicle', `${eco.purpose}. Parked where you left it; it will be here when you return.`, opts);
+    }
+    if (a.mode === 'borrow') opts.push({ t: 'Borrow', f: () => { entry.leased = 'borrow'; board(); say(`Borrowed the ${e.title}. It goes back where it was when you leave it.`); } });
+    if (a.mode === 'rent') opts.push({ t: `Hire for ${eco.rent} cr (${eco.rentMinutes} min)`, off: G.credits < eco.rent, f: () => { if (!spend(eco.rent)) return say('Not enough credits.'); entry.leased = 'rent'; entry.until = clock() + eco.rentMinutes * 60; board(); } });
+    if (a.mode === 'purchase') opts.push({ t: `Buy for ${eco.price} cr`, off: G.credits < eco.price, f: () => buy(entry, e, eco) });
+    if (a.mode === 'commandeer') opts.push({ t: 'Take it', f: () => { entry.leased = 'taken'; addHeat?.(COMMANDEER_HEAT); board(); say(`You took the ${e.title} without asking.`, 'warn'); } });
+    return talk(e.title, `${e.cls.replace(/-/g, ' ')} · tier ${e.tier}`, eco.purpose + (a.mode === 'rent' ? '. Hire returns to its stand when time runs out.' : a.mode === 'borrow' ? '. Local use is free.' : a.mode === 'commandeer' ? '. Nobody here will hand it over.' : '.'), opts);
+  }
+  function buy(entry, e, eco) {
+    const { row } = entry;
+    if (ownedHere(row.id)) return;
+    if (!spend(eco.price)) return say('Not enough credits.');
+    claimGround(G.flags, planet, typeOf(row.id), typeOf(row.id));
+    // The live entity becomes the owned one: same body, now with a record, so parking persists.
+    entry.v.groundOwner = owner(row.id); entry.v.owned = true; entry.leased = null;
+    say(`Bought the ${e.title}.`, 'good'); G.api.save?.();
+    setPromoted(row, true); entry.driven = true; enterRover(entry.v);
+  }
+  function sell(entry, e, eco) {
+    const { row, v } = entry;
+    delete G.flags[planet].ground[typeOf(row.id)];
+    v.groundOwner = null; v.owned = false; G.credits += eco.sale;
+    say(`Sold the ${e.title} for ${eco.sale} cr.`, 'good'); G.api.save?.();
+    demote(entry);
+  }
+
+  async function promote(row) {
+    const k = rowKey(row), e = transportFor(row.id);
+    if (loading.has(k) || live.has(k) || isPromoted(row) || live.size + loading.size >= MAX_LIVE) return;
+    loading.add(k);
+    let lease;
+    try { lease = await acquire(row.id); } catch { loading.delete(k); return; }
+    loading.delete(k);
+    if (disposed || live.has(k)) { lease.release(); return; }
+    const type = registerType(zone, row.id, support);
+    staged.set(row.id, lease);
+    const [x, z] = row.at, y = floorOf(row) + transportSpec(e).rest;
+    let v;
+    try { v = makeGround(type, zone, new THREE.Vector3(x, y, z), yawOf(row)); } catch { staged.delete(row.id); lease.release(); return; }
+    v.transportRow = row;
+    setPromoted(row, true);
+    const entry = { row, v, handle: null };
+    entry.handle = G.api.interact({ zone, pos: v.pos, r: 4, footOnly: true, label: `Board the ${e.title}`, f: () => menu(entry, e) });
+    live.set(k, entry);
+  }
+  function demote(entry) {
+    const { row, v } = entry;
+    entry.handle?.remove();
+    if (G.veh === v) return;                // never pull the seat from under the player
+    live.delete(rowKey(row));
+    if (v.groundOwner && ownedHere(row.id)) { recordGroundParking(v); }
+    removeVehicle(v);
+    setPromoted(row, ownedHere(row.id));   // owned craft keep their own entity; others return to the static row
+  }
+
+  // Owned craft come back as live entities at their saved parking, whatever the player's distance.
+  function restoreOwned() {
+    for (const row of mine) {
+      if (!ownedHere(row.id) || live.has(rowKey(row))) continue;
+      const type = registerType(zone, row.id, support);
+      acquire(row.id).then(lease => {
+        if (disposed || live.has(rowKey(row))) { lease.release(); return; }
+        staged.set(row.id, lease);
+        const v = makeOwnedGround(type, zone, owner(row.id), poseOf(row));
+        if (!v) { staged.delete(row.id); lease.release(); return; }
+        const entry = { row, v, handle: null }, e = transportFor(row.id);
+        entry.handle = G.api.interact({ zone, pos: v.pos, r: 4, footOnly: true, label: `Board your ${e.title}`, f: () => menu(entry, e) });
+        setPromoted(row, true); live.set(rowKey(row), entry);
+      }).catch(() => {});
+    }
+  }
+
+  function explain(row) {
+    const e = transportFor(row.id), k = rowKey(row);
+    if (inspect.has(k)) return;
+    const text = !e.live ? `The ${e.title} is out of service here. It cannot be hired yet.` : e.access.why;
+    inspect.set(k, G.api.interact({ zone, pos: new THREE.Vector3(row.at[0], floorOf(row) + 1, row.at[1]), r: 5, footOnly: true, label: `Inspect the ${e.title}`, f: () => talk(e.title, e.access.mode === 'story' ? 'Story vehicle' : 'Not for hire', text) }));
+  }
+
+  restoreOwned();
+  return {
+    live: () => [...live.values()].map(x => x.v),
+    update(dt, cam) {
+      if (disposed || !cam) return;
+      for (const row of mine) {
+        const e = transportFor(row.id), d = Math.hypot(row.at[0] - cam.x, row.at[1] - cam.z), k = rowKey(row);
+        const drivable = e.live && ['ground', 'hover'].includes(e.movement) && !['restricted', 'story'].includes(e.access.mode);
+        if (drivable) { if (d < PROMOTE_RANGE) promote(row); }
+        else if (d < INSPECT_RANGE) explain(row);
+        else if (inspect.has(k)) { inspect.get(k).remove(); inspect.delete(k); }
+      }
+      for (const entry of [...live.values()]) {
+        const { v, row } = entry;
+        if (G.veh === v) { entry.driven = true; continue; }
+        // Hire and borrow end when the vehicle is out of the player's hands; it then returns to its stand.
+        const expired = entry.leased === 'rent' ? clock() > entry.until : !!entry.leased && entry.driven;
+        const far = Math.hypot(v.pos.x - cam.x, v.pos.z - cam.z) > DEMOTE_RANGE;
+        if (v.groundOwner) { if (entry.driven) { recordGroundParking(v); entry.driven = false; } continue; }
+        if (expired || far) demote(entry);
+      }
+    },
+    suspend() { for (const entry of [...live.values()]) { entry.handle?.remove(); if (G.veh !== entry.v) { removeVehicle(entry.v); setPromoted(entry.row, false); } } live.clear(); for (const h of inspect.values()) h.remove(); inspect.clear(); },
+    dispose() { if (disposed) return; this.suspend(); disposed = true; },
+  };
+}
