@@ -1051,3 +1051,41 @@ Independent #440 ordinary desktop observation: 53 m from Landing flats at altitu
 ## QA-08 — Dead Weight return objective
 
 Independent first-player QA [#440](https://github.com/zwend94/veyra-burning/pull/440) observed “Get back to your ship” while already aboard in Veyra and Kharuun orbit. Exact base `50e4c5d`: native actual mission-runner objective against original `deadweight.js` reproduces the incorrect Veyra-orbit instruction. Existing four persisted chapter-0 Dead Weight substeps now distinguish foot in Veyra, remote foot/boarding, Veyra orbit descent, remote orbit chart/skip and remote surface climb. Native `tests/act1-route.mjs` passes all four checkpoint objectives and Format-2 restart with original step/flags, no writes, credits or progression mutation, and all existing Act I checks. Only authored sub-instruction changed; existing flight mode, mission mechanics, travel and controls remain untouched. No ordinary rendered or hardware evidence claimed for this correction.
+
+## Modular runtime, draft #424
+
+Baseline is main at `8dece14`, or the later main merged into the branch where stated. No physical device was available, so nothing here is phone frame rate, phone memory or real GPU evidence.
+
+**Native (Node).**
+- Places, docks, links, collision and paint of every deferred hull match main in all five orbits, except that Elyndra's hulls start with `castShadow` off; the frame loop already set that on the first frame.
+- Hull geometry held outside its orbit, before and after: Kharuun 16,084,736 → 0 bytes, Elyndra 6,102,288 → 0, Chandra 9,835,596 → 0, Habes 9,594,216 → 0. Veyra's orbit at boot: 31.3 → 2.8 MiB; Zenith is what remains.
+- 50 synthetic worlds travel through the game's own zone session: no imports or geometry at registration, one mounted at a time, every geometry disposed once, recovery from a failed import, a half-finished load and two cancellations. Isolated Format-2 records for 50 packages stay covered by `node-galactic-world-packages`.
+- PT049: the first Kestrel contact with the Silverfall cliff moves from y 101.02 to 111.82, against a drawn summit of 108.2. PT053: the Aulren and Quiet Isle pools can no longer be walked onto. Habes collision boxes rise from 916 to 1,613; a fixed step at Glassmere takes 0.8 ms either way, and a query at the summit rises from about 2 to 4.5 µs (software browser).
+
+**Software browser (Chromium, SwiftShader, 960x540, one run each).**
+
+| Measure | Main | Branch |
+| --- | ---: | ---: |
+| Scene geometry at boot | 139.8 MiB | 71.6 MiB |
+| Halden, just after the prologue | 138.0 | 98.3 |
+| Halden, back from another world | 140.3 | 72.2 |
+| Cinder Dock (Veyra orbit) | 138.8 | 99.1 |
+| Copper Ledger (Kharuun orbit) | 139.0 | 86.2 |
+| Ashwater (Kharuun) | 152.8 | 84.6 |
+| Crownwater (Elyndra) | 146.0 | 77.8 |
+| Votive (Chandra) | 147.6 | 79.4 |
+| Glassmere (Habes) | 149.6 | 81.4 |
+| Arrival at Cinder Dock from Halden after the prologue | 19 ms | 15 ms |
+| Arrival at Cinder Dock from Elyndra, four visits | 12–15 ms | 218–256 ms |
+| Arrival at Copper Ledger | 97 ms | 207 ms |
+| Arrival at Crownwater | 462 ms | 436 ms |
+
+- Arrival in an orbit is slower because its hulls are now built then. It happens under the existing fade.
+- Matched stills at eleven places show the same scene. Pixel differences are about the size of those between two runs of main; the one larger difference is a notification that had already closed.
+- `budget.cjs phone` passes with every limit unchanged. The Pier falls from 215 to 199 draws against 210: sixteen parked craft each drew an engine flame scaled to nothing.
+- `open-muster-desktop` is unstable at its unchanged 245 MB heap ceiling, on main as well as here. Nine runs each, three at a time: main was over it in 6, this branch in 8. After garbage collection at the same point the branch holds 162 MB and main 175, so the excess is uncollected garbage. The browser rounds this reading and it depends on when collection runs. Treat this check as not passed for either; the ceiling was not changed.
+- `veyra-orbital-expansion-desktop` fails at "ordinary shop approach" (Crown Ledger Chandlery). Main fails at the same step; not caused or fixed here.
+- Ordinary routes pass on the first try: `native-orbital-flight` desktop and phone (approach and landing in streamed orbits), `habes-orbit-touch` (dock, depart, Continue), `cinder-crew-phone`, `iron-meridian-docking-phone`, `planet-travel` (interrupted fade), `prologue` desktop, phone and tablet, and `live-functional-phone`. An ordinary Kestrel flight at the Silverfall summit has not been filmed.
+- `zone-recovery` covers a refused scene download, its retry, Continue into a deferred world after a reload, and a saved world that cannot be built.
+
+**Zenith.** No new exhibit. The change adds no gameplay, and Zenith already runs on the same hull, zone and asset services.
