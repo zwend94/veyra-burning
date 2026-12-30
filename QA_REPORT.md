@@ -33,6 +33,19 @@ Software Chromium in a 4-core container and GitHub-hosted jobs. No physical devi
 - Letting the browser draw during the walk was tried for the hosted spike and made it worse. An idle page showed the real cause: when memory grows, first check whether it grows with nothing running.
 - Copying a branch's files onto a newer main nearly undid #508 to #510. Apply the branch's own diff instead.
 
+## #499 production deployment — 2026-12-30 14:51 UTC
+
+- Squash-merged to `main` as `6669c485` on the owner's instruction.
+- Vercel `dpl_FEWjpiJp6vkRD7CLkz5Ucko2bHcR`: READY, production, commit
+  `6669c485`, aliased to `veyra-burning.vercel.app`.
+- `Veyra production smoke` (run 52773121335, dispatched by hand): passed. It has
+  no earlier runs, so Vercel does not appear to send the event it waits for.
+- Live bytes matched the commit for 94 changed and key files, 74 GLBs among
+  them. `assets/CREDITS.md` is not served because `.vercelignore` drops `*.md`.
+- Headless software-WebGL load of the live site: the courier, hauler, cabin and
+  repair station each drew their High tier, with no page errors or failed
+  requests. This is not physical-device acceptance.
+
 ## #499 pre-merge check with #508 and #510 — 2026-12-30 14:33 UTC
 
 `main` moved again to `969a15b1`, merged as `77b16df8`. On that tree:
