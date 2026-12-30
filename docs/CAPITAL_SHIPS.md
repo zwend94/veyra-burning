@@ -28,6 +28,10 @@ Each entry has a distinct intended silhouette, fictional handling profile, capac
 5. G — Crew recruitment and assignments, bridge/nav, personal quarters/customization, cargo, repairs, crew quarters, persistent relocation and recovery across all five registered orbits, faction/civilian fleet commitments and existing missions. Reuse shared records, chart and transition state; no duplicate engine.
 6. H — Actual desktop/mobile/gamepad input, exterior/interior/hangar screenshots, save migration, resource lifecycle and unchanged thresholds (including physical hardware where required). Keep Vercel preview/quota status distinct from acceptance.
 
+### Private bunk recovery guard
+
+The existing owned-corvette bunk remains free and restores health, focus and pulse charges before saving. It now requires the actual active mounted private hull and its original bunk, living foot presence, no pending transition/opening/skip, no active job, fight or wanted heat, and at least six seconds since damage. The request belongs to the exact mount, player, save slot and point captured before the lazy import and revalidated on fade completion. Remote, full-health, stale, canceled or duplicate requests cannot refill or save; a stale slot cannot change the replacement slot's fade. No new berth, costs, inventory, clock, health schema or movement rights. [Native verification and ordinary evidence status](../QA_REPORT.md#private-bunk-session-safety).
+
 ## Ledger
 - Phase A: source registry and spec checkpoint, 15 designs.
 - Phase B / first Phase C slice: Sentinel only. Cinder Dock and Zenith shipyard offer the 150,000 cr purchase and retain the ordinary active small craft, fittings, cargo and wear. Purchase mounts one private corvette at a reserved Veyra orbital approach; normal chart, dock computer, pad, walking, bridge and hangar interactions use the existing world. Format-2 optional capitalFleet records restore the berth before saved-place lookup; leaving Veyra orbit unmounts geometry/handles, returning remounts. No upkeep debits or capital propulsion yet; a fixed berth is not mobile headquarters.
