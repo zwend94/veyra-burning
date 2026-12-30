@@ -136,3 +136,6 @@ Three thin native shapes share the existing static batch, no extra collider, ass
 **Zenith coverage.** Reasoned native exception: everything here is civic life on Chandra, and nothing starts or ends at Zenith.
 
 **Canon.** All names, plays and verse are original. No one in the city knows anything about the Hush.
+
+### Watershed common-table civic response
+Mira’s existing field-keeper interaction now recognizes the recorded public-route or protected-site decision and earned relationship; the choice-specific common-table notice explains the shared refuge, public observations, and right to disagree, without disclosing the vulnerable location. Before decision the notice has no completed outcome. Returning after the existing reflection circuit acknowledges its recorded completion. Notice and back/leave callbacks are read-only and scoped to the same loaded slot and nearby existing keeper. No new signage mesh, asset, quest, price, reward, journal entry or save field; PT016 civilian response is advanced, PT018 architectural/physical signage acceptance remains separate.
