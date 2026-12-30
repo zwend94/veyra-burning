@@ -47,7 +47,7 @@ const {open}=require('./lib.cjs');
   const fadeOn=()=>p.waitForFunction(()=>document.querySelector('.fade')?.classList.contains('on'),null,{polling:20,timeout:3000});
   const measure=async scene=>{await p.shot('private-rest-'+tag+'-'+scene);const m=await p.evaluate(()=>{VB.draw();const i=VB.renderer.info;return {draws:i.render.calls,ktris:Math.round(i.render.triangles/1000),geometries:i.memory.geometries,textures:i.memory.textures,heapMiB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null};});const limits=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMiB:260}:{draws:225,ktris:1460,geometries:540,textures:100,heapMiB:245};console.log('unchanged native resource '+scene,JSON.stringify({m,limits}));for(const k of Object.keys(limits))if(m[k]==null||m[k]>limits[k])violations.push({scene,metric:k,actual:m[k],limit:limits[k]});};
   await walkBunk();await measure('actual-bunk');
-  let before=await status();assert.equal(before.busy,false);assert.ok(!before.heat&&!before.fight);
+  let before=await status();console.log('actual peaceful bunk eligibility',JSON.stringify({heat:before.heat,fight:before.fight,busy:before.busy,since:before.since}));assert.equal(before.busy,false);assert.ok(before.heat<=0 && before.fight<=0,'exact runtime peaceful predicate; fight timer becomes negative while no foes');
   console.log('controlled injured vitals',JSON.stringify(await injury()));
   if(!baseline){
   await action();await fadeOn();
