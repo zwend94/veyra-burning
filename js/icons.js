@@ -1,4 +1,42 @@
 // One small drawn mark per item subcategory, coloured by the rarity class of whatever holds it (currentColor). Pure DOM.
+// For gear in one of the eight equipment families, a reproducible thumbnail is rendered from the same Kit model the
+// rig and the Gear-tab preview use (equip-families.js via equipment-appearance.js's resolver), cached by look so a
+// given item id is drawn once. Falls back to the flat glyph below wherever WebGL, or the item's family, is unavailable.
+import {THREE,Kit,mats} from './core.js';
+import {FAMILY_OF_SLOT,drawIcon} from './equip-families.js';
+import {equipmentVisual} from './equipment-appearance.js';
+let gl; // undefined: not tried; false: unavailable; object: ready
+function thumbRenderer(){
+ if(gl!==undefined)return gl;
+ try{
+  const canvas=document.createElement('canvas');
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+  renderer.setSize(96,96,false);
+  const scene=new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff,0x302838,2.3));
+  const key=new THREE.DirectionalLight(0xfff2da,1.7);key.position.set(2.2,3,2.4);scene.add(key);
+  const fill=new THREE.DirectionalLight(0x8fc8ea,.8);fill.position.set(-2,1.4,-1.6);scene.add(fill);
+  gl={renderer,scene,camera:new THREE.PerspectiveCamera(30,1,.02,10)};
+ }catch{gl=false;}
+ return gl;
+}
+const THUMBS=new Map();
+function thumbnail(slot,p){
+ if(THUMBS.has(p.key))return THUMBS.get(p.key);
+ const r=thumbRenderer();let url=null;
+ if(r)try{
+  const k=new Kit();drawIcon(k,slot,p.variant,p.base,p.trim,p.glow);
+  const group=k.build({mat:mats.lit,cast:false});r.scene.add(group);
+  const box=new THREE.Box3().setFromObject(group),size=box.getSize(new THREE.Vector3()),centre=box.getCenter(new THREE.Vector3());
+  const radius=Math.max(.05,size.length()/2);
+  r.camera.position.set(centre.x+radius*1.5,centre.y+radius*1.1,centre.z+radius*1.9);
+  r.camera.near=Math.max(.01,radius*.1);r.camera.far=radius*8;r.camera.updateProjectionMatrix();r.camera.lookAt(centre);
+  r.renderer.clear();r.renderer.render(r.scene,r.camera);
+  url=r.renderer.domElement.toDataURL('image/png');
+  group.traverse(o=>{if(o.isMesh)o.geometry.dispose();});group.removeFromParent();
+ }catch{url=null;}
+ THUMBS.set(p.key,url);return url;
+}
 const P = {
   stillblade: 'M4 20L15 9l4-6 2 2-6 4L4 20zM6 14l4 4', weapon: 'M3 8h16v4h-6l-2 7H7l2-7H3z', apparel: 'M8 4l4 3 4-3 5 4-3 3v10H6V11L3 8z', ship: 'M12 2l4 9 6 6-7-1-3 6-3-6-7 1 6-6z',
   medical: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z', food: 'M3 11h18c0 6-4 9-9 9s-9-3-9-9zM8 8V4M12 8V3M16 8V4', drink: 'M6 4h12l-2 16H8zM7 10h10', utility: 'M8 2h8v4h2v15H6V6h2zM9 13h6',
@@ -25,6 +63,11 @@ const SLOT_GLYPHS={
  grip:'M9 2h6v20H9zM9 5h6M9 9h6M9 13h6M9 17h6'
 };
 export function icon(def) {
+  const slot=def?.kind==='gear'?def.slot:null,family=slot&&FAMILY_OF_SLOT[slot];
+  if(family){
+   const p=equipmentVisual({id:def.id,rarity:def.rarity||0,uid:0},slot,def),url=p&&thumbnail(slot,p);
+   if(url){const span=document.createElement('span');span.className='ico ico-equip';span.setAttribute('aria-hidden','true');span.style.backgroundImage=`url(${url})`;return span;}
+  }
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
   svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'ico'); svg.setAttribute('aria-hidden', 'true');
   path.setAttribute('d', (def?.kind==='gear'&&SLOT_GLYPHS[def.slot])||P[def?.kind === 'module' ? 'module' : def?.sub] || P.material); path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'currentColor'); path.setAttribute('stroke-width', '1.6'); path.setAttribute('stroke-linejoin', 'round'); path.setAttribute('stroke-linecap', 'round');

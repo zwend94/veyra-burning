@@ -14,4 +14,17 @@ export const SOURCES = {
   'workshop-radio': prop('vintage_radio_transceiver', 'Field transceiver', 'Operator’s set on benches and counters.', { range: 9 }),
   'quarters-lounge-chair': prop('mid_century_lounge_chair', 'Lounge chair', 'Seating in public waiting corners and quarters.'),
   'quarters-sofa': prop('sofa_02', 'Two-seat sofa', 'Seating in public waiting corners and quarters.'),
+  // Public places on Elyndra, Chandra, Habes and Kharuun (rows in js/craft-places.js).
+  'shore-lantern': prop('wooden_lantern_01', 'Timber lantern', 'Practical light beside the tide workings.'),
+  'shore-bucket': prop('wooden_bucket_01', 'Wooden pail', 'Sample pail at the tide benches.', { range: 9 }),
+  'shore-basket': prop('wicker_basket_02', 'Woven basket', 'Gathering basket at the tide benches.', { range: 9, high: 3900 }),
+  'court-bench': prop('outdoor_table_chair_set_01', 'Court table and chairs', 'Public seating in civic courts.'),
+  'court-planter': prop('planter_box_01', 'Court planter', 'Planting box beside public seating.'),
+  'court-stool': prop('folding_wooden_stool', 'Folding stool', 'Spare seat at reading desks.', { range: 9 }),
+  'house-table': prop('round_wooden_table_01', 'Round table', 'Household table in hospitality courts.'),
+  'house-vase': prop('brass_vase_01', 'Brass vase', 'Ceremonial brass on household tables.', { range: 9, high: 3900 }),
+  'house-tea-set': prop('tea_set_01', 'Tea service', 'Service set out for guests.', { range: 9, high: 3900 }),
+  'basin-cask': prop('wine_barrel_01', 'Banded cask', 'Water cask at the basin workings.'),
+  'basin-pot': prop('brass_pot_01', 'Copper pot', 'Cooking pot by the survey camps.', { range: 9 }),
+  'basin-hand-truck': prop('hand_truck', 'Hand truck', 'Sack truck at the freight shelters.'),
 };

@@ -1,6 +1,7 @@
 // Authored animation on the real rig: the Blender data fits the joints, clips blend without jumps,
 // feet and combat poses are exactly the game's own, and the crowd layer is bounded.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
 const tURL = new URL('../js/vendor/three/build/three.module.min.js', import.meta.url).href;
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:${JSON.stringify(tURL)},shortCircuit:true}:next(s,c)}`));
@@ -28,6 +29,11 @@ for (const [name, c] of Object.entries(CLIPS)) {
     if (ch === 'py') assert.ok(list.every(x => x <= 0 || name.startsWith('sit')), name + ' pelvis only dips when standing');
   }
 }
+
+// Converted clips: from a stated free licence, and shipped exactly as library.json holds them.
+{ const lib = JSON.parse(readFileSync(new URL('../tools/animation/library.json', import.meta.url), 'utf8'));
+  assert.equal(lib.source.license, 'CC0-1.0'); assert.ok(lib.source.url && Object.keys(lib.clips).length);
+  for (const [name, { from, ...clip }] of Object.entries(lib.clips)) assert.deepEqual(CLIPS[name], clip, `${name} is not the converted ${from}: run author.py`); }
 
 // A scripted life on the named rig, beside an identical rig without the layer.
 const script = [['idle', 36, {}], ['greet and talk', 10, { talk: true }], ['idle again', 4, {}], ['walk', 4, { speed: 1.4 }], ['stop', 2, {}], ['run', 3, { speed: 5 }], ['sit', 5, { sit: true }], ['sit talking', 6, { sit: true, talk: true }], ['stand', 3, {}]];
