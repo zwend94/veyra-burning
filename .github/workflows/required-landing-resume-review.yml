@@ -1,0 +1,119 @@
+name: Exact #466 required-ground resume only (review only)
+on:
+  push:
+    branches: [diagnostic/466-required-ground-resume]
+permissions:
+  contents: read
+jobs:
+  orbital-comparison:
+    name: Required landing checkpoint real network failure/retry ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        profile: [desktop]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ada6279f16f39e6ad7accf97ecb484571a469800
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Real required landing checkpoint failure and active retry
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "ada6279f16f39e6ad7accf97ecb484571a469800"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          cat > tests/required-landing-resume-review.cjs <<'EOF'
+          const assert=require('node:assert/strict'),{open}=require('./lib.cjs');
+          (async()=>{
+            const[b,p]=await open({w:1280,h:800,init:[()=>localStorage.setItem('veyra-burning-set',JSON.stringify({quality:0}))]});
+            const btn=name=>p.getByRole('button',{name,exact:true}),slot='veyra-burning-2-slot1';
+            const disk=()=>p.evaluate(slot=>localStorage.getItem(slot),slot);
+            const state=()=>p.evaluate(()=>({stage:VB.prologue.stage,mode:VB.G.mode,zone:VB.G.zone,alive:VB.P.alive,crossing:!!VB.G.crossing,open:VB.ui.isOpen(),credits:VB.G.credits,story:VB.G.story,last:VB.G.last,lastZone:VB.G.lastZone}));
+            const reload=async()=>{await p.reload({waitUntil:'commit'});await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.waitForTimeout(240);};
+            const activeLanding=()=>p.waitForFunction(()=>VB.prologue.stage==='landing'&&VB.G.zone==='kharuun'&&VB.G.mode==='fly'&&!VB.ui.isOpen(),null,{polling:50,timeout:20000});
+            let deny=true,requests=[];
+            try{
+              // Obtain a real Format-2 save from ordinary launch, then use a bounded
+              // valid landing-stage fixture. No synthetic live-world placement.
+              await btn('Begin story').click();await p.waitForTimeout(240);await btn('Skip briefing').click();
+              await p.waitForFunction(()=>VB.prologue.stage==='flight'&&VB.G.mode==='fly'&&!VB.ui.isOpen(),null,{polling:50,timeout:15000});
+              await reload();
+              const original=JSON.parse(await disk());
+              assert.equal(original.v,2);assert.equal(original.flags.prologue,'flight');assert.equal(original.story,0);
+              const seeded=await p.evaluate(async({slot,original})=>{
+                const {prologueCheckpoint}=await import('/js/prologue-state.js');
+                const v={...original,flags:{...original.flags,prologue:'landing'}};
+                if(prologueCheckpoint(v)!=='landing')throw Error('invalid landing fixture');
+                localStorage.setItem(slot,JSON.stringify(v));
+                return {stage:prologueCheckpoint(v),credits:v.credits,story:v.story,last:v.last,lastZone:v.lastZone};
+              },{slot,original});
+              console.log('VALID LANDING FIXTURE',JSON.stringify(seeded));
+              await p.route('**/js/khscene.js*',r=>{requests.push({url:r.request().url(),deny});return deny?r.abort():r.continue();});
+              await reload();
+              const raw=await disk();
+              assert.equal(JSON.parse(raw).flags.prologue,'landing');
+              await btn('Continue').click();
+              await p.waitForFunction(()=>VB.G.mode==='title'&&document.querySelector('.title'),null,{polling:50,timeout:15000});
+              await btn('Continue').waitFor({timeout:15000});await p.waitForTimeout(300);
+              const failed=await state(), errors=await p.locator('.toast').allTextContents();
+              console.log('REQUIRED DENIAL',JSON.stringify({requests,state:failed,rawUnchanged:await disk()===raw,errors}));
+              assert.equal(requests.length,1);
+              assert.equal(failed.mode,'title');assert.equal(failed.stage,null);
+              assert.equal(await disk(),raw,'failed necessary-world Continue preserves exact slot bytes');
+              assert(errors.some(t=>/Could not load Kharuun/.test(t)));
+              await p.shot('required-landing-denial');
+              deny=false;const n=requests.length;
+              await btn('Continue').click();
+              let retryError=null;try{await activeLanding();}catch(e){retryError=e;}
+              const recovered=await state(), currentErrors=await p.locator('.toast').allTextContents();
+              console.log('SAME PAGE RETRY',JSON.stringify({requestDelta:requests.length-n,requests,state:recovered,rawUnchanged:await disk()===raw,errors:currentErrors,timeout:!!retryError}));
+              await p.shot('required-landing-retry');
+              if(retryError){
+                assert.equal(await disk(),raw,'failed retry preserves exact slot bytes');
+                // Different document is a diagnostic control, not a passing same-page retry.
+                const controlStart=requests.length;await reload();await btn('Continue').click();let freshError=null;
+                try{await activeLanding();}catch(e){freshError=e;}
+                console.log('FRESH DOCUMENT RETRY CONTROL',JSON.stringify({requestDelta:requests.length-controlStart,requests,state:await state(),errors:await p.locator('.toast').allTextContents(),timeout:!!freshError}));
+                await p.shot('required-landing-fresh-document');
+                throw retryError;
+              }
+              const after=JSON.parse(await disk());
+              assert.equal(after.flags.prologue,'landing');assert.equal(after.credits,original.credits);assert.equal(after.story,original.story);assert.equal(after.step,original.step);assert.equal(after.last,original.last);assert.equal(after.lastZone,original.lastZone);assert.deepEqual(after.owned,original.owned);assert.deepEqual(after.rpgx,original.rpgx);
+              assert.equal(recovered.alive,true);assert.equal(requests.length-n,1);assert.equal(p.errs.length,0);
+              console.log('PASS required scene denial retains exact save; same-page actual Continue retry restores live landing and progress');
+            }finally{await b.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          EOF
+          node tests/required-landing-resume-review.cjs 2>&1 | tee ci-results/required-landing.log
+          git diff --exit-code -- js css assets
+      - name: Preserve failure and retry captures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: required-landing-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/required-landing-*.png
+          retention-days: 7
