@@ -105,7 +105,11 @@ export function filePassage(){
 const speak=(sub,text,opts)=>ui.choose({name:'Keeper Neret',sub,text,opts});
 function passage(){
   const s=readPassage(G.flags);
-  if(s.filed||!worlds.every(id=>s.terms[id]))return speak('Passage between worlds','The filing asks who sails next time, and on what terms. '+nextStop(s),[{t:'Leave'}]);
+  if(s.filed)return speak('Passage between worlds · filed receipt',worlds.map((id,i)=>{
+    const port=ports[id],term=port.terms.find(([code])=>code===s.terms[id]);
+    return (i===0?nextStop(s)+' ':'')+port.name+' · '+term[1]+'. '+term[2];
+  }),[{t:'Leave'}]);
+  if(!worlds.every(id=>s.terms[id]))return speak('Passage between worlds','The filing asks who sails next time, and on what terms. '+nextStop(s),[{t:'Leave'}]);
   const joint=filing(G.flags)==='joint';
   speak('The four undertakings',worlds.map(id=>ports[id].terms.find(([c])=>c===s.terms[id])[1]).join(' · ')+'. None of the four counted the people aboard until somebody asked.',[
     {t:'File the four guarantees',note:(joint?'Free traders +6 · 180 cr · two hull patch kits':'Kindling +6 · Dominion −3 · 180 cr · two medkits'),f:()=>{if(!filePassage())ui.toast('The register has changed. Speak to the keeper again.','info');}},
