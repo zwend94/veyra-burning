@@ -10,6 +10,18 @@
 | #516 | `0a6dbfa20fc50e92274d82f966efaa0003a84acd` | Independent runtime checks and Sevenbridge memory handoff |
 
 Documentation conflicts were resolved by preserving evidence from both sources. The vendor authoring fixture now runs through Tier 1 with the asset group. Check the combined native city fingerprint, asset capacity and lifecycle, exact candidate Acceptance, and desktop/touch routes before release. The [prior #502 evidence](https://github.com/zwend94/veyra-burning/pull/502) includes the isolated touch pass and the earlier grouped peak failure. Production verification is pending a merge.
+## Authored animation prototype (#514) — 2026-12-30
+
+Software Chromium in a cloud container. No physical device.
+
+- `node tests/suite.cjs --tier=1 node-`: 159 of 159 pass. It ran while the clips were still being tuned; `tests/animation.mjs` passes on the final data.
+- `tests/animation.mjs`: feet within 6 mm of the procedural gait through every state (measured under 0.001 mm), aim, blade, swing, death, ride and jump poses unchanged, no wrist inside the trunk, crowd state one record a person.
+- `tests/animation-live.cjs`, desktop and phone viewports: the real Talk prompt gives greet, talk, explain, then her own routine; resting changes at most 4.0 degrees and the greeting 8.7 degrees in a thirtieth of a second; ankles on the floor; crowd still four meshes; crowd update 0.39 ms with the layer and 0.31 ms without on desktop, 0.34 and 0.32 on phone.
+- `tests/budget.cjs` desktop and phone: every row passes unchanged ceilings (84 ok lines each, exit 0); `street:halden` 203 draws on desktop and 184 on phone.
+- `tests/crowd-figures.cjs` desktop and phone, and `tests/character-models.cjs odessa`: pass.
+- Seated, same test, both viewports: a real Slack Hawser patron given the set for the test only rests and talks on the stool; ankles and pelvis stay where the game put them (under 0.001 mm), no wrist inside the trunk, at most 2.2 degrees a frame. Pictured clear of the table.
+- Hosted run [52778405442](https://github.com/zwend94/veyra-burning/actions/runs/52778405442) on `1efb4efc`: deterministic validation and acceptance pass. Pull-request runs skip browser jobs.
+- Not run: the rest of the browser suite selected by `tools/ci-plan.cjs` (it needs a manual dispatch), physical devices, a GPU.
 ## World craft for Elyndra, Chandra and Habes (#513) — 2026-12-30
 
 Headless software WebGL; not physical-device acceptance. Run on the branch with

@@ -3,6 +3,7 @@ import { THREE, G, V3, rng, pick, clamp, angDelta, rand } from './core.js';
 import { roots, solid } from './world.js';
 import { makePerson, animatePerson, LOOKS } from './people.js';
 import { createCrowdFigures, WEAR } from './crowd-figure.js';
+import { PERFORMERS, createPerformer, crowdPerform } from './anim-player.js';
 import { NAMES, JOBS, LINES } from './lines.js';
 import { localCrowdProfile, regionalWorkGreeting } from './planetary-crowd.js';
 import { mats } from './core.js';
@@ -64,7 +65,7 @@ export function populate(pl) {
   }
 }
 export function addNamed(pl) {
-  for (const n of pl.npcs) { if (G.npcs[n.id]?.group) continue; const g = makePerson(LOOKS[n.id] || LOOKS.rebel); g.position.set(n.x, n.y, n.z); g.rotation.y = n.yaw || 0; roots[pl.zone].add(g); G.npcs[n.id] = { id: n.id, group: g, pos: V3(n.x, n.y, n.z), yaw: n.yaw || 0, place: pl.id, zone: pl.zone, talk: 0 }; armNamed(G.npcs[n.id]); }
+  for (const n of pl.npcs) { if (G.npcs[n.id]?.group) continue; const g = makePerson(LOOKS[n.id] || LOOKS.rebel); g.position.set(n.x, n.y, n.z); g.rotation.y = n.yaw || 0; roots[pl.zone].add(g); G.npcs[n.id] = { id: n.id, group: g, pos: V3(n.x, n.y, n.z), yaw: n.yaw || 0, place: pl.id, zone: pl.zone, talk: 0 }; armNamed(G.npcs[n.id]); if (PERFORMERS[n.id]) g.userData.perform = createPerformer(PERFORMERS[n.id]); }
 }
 let scareT = 0; const sp = V3();
 export function scare(p) { sp.copy(p); scareT = 7; }
@@ -125,6 +126,7 @@ function posture(a, v, h, robe) {
     else if (!v && still === 2 && k < 0) { arm = -.62 + Math.sin(t * .7 + a.ox * 9) * .03; elbow = -1.38; } // reading something held
     pose[4 + i] = arm; pose[5 + i] = elbow;
   }
+  a.strap = bag && !panic && !down;
   pose[8] = down ? 0 : a.hurt > 0 ? -.4 : v > 3 ? .18 : .03; pose[9] = a.talk > 0 ? 0 : Math.sin(t * .5 + ph * .01 + a.ox * 7) * .35 * (v ? .3 : 1); pose[10] = a.talk > 0 ? Math.abs(Math.sin(t * 8.3 + Math.sin(t * 2.7) * 1.4)) : 0;
 }
 export let active = null; const near = [], fwd = V3();
@@ -196,8 +198,9 @@ export function updateCrowd(p, dt) {
       a.x += sx * dt; a.z += sz * dt; a.y += (tgt[1] - a.y) * Math.min(1, dt * 2);
     }
     a.ph += dt * v * 3.4; const h = a.h * .985, step = Math.sin(a.ph) * (v > 0 ? Math.min(.95, .28 + v * .17) : 0), st = Math.sin(tip), cam = G.cam.position;
-    posture(a, v, h, a.robe); // the hips drop as the legs part; a fallen body swings back about the feet
-    figures.add(a, a.x, a.y - gone - .83 * h * (1 - Math.cos(step)) * .8 + .13 * st, a.z, a.yaw, -tip, h, pose, Math.hypot(cam.x - a.x, cam.y - a.y - 1, cam.z - a.z));
+    const far = Math.hypot(cam.x - a.x, cam.y - a.y - 1, cam.z - a.z);
+    posture(a, v, h, a.robe); crowdPerform(pl.id, a, pose, v, dt, far); // the hips drop as the legs part; a fallen body swings back about the feet
+    figures.add(a, a.x, a.y - gone - .83 * h * (1 - Math.cos(step)) * .8 + .13 * st, a.z, a.yaw, -tip, h, pose, far);
   }
   if (pl) figures.end(); else figures?.rest();
   for (const id in G.npcs) { const q = G.npcs[id]; const d = q.pos.distanceTo(p); q.group.visible = q.zone === G.zone && d < (q.pos.y < -250 ? 70 : 160) && !q.hidden; if (!q.group.visible) { q.group.userData.figure?.suspend?.(); clearRigShadow(q.group); q.haldenShadowBatch=false; continue; } q.talk = Math.max(0, q.talk - dt); const near = d < 7; const ty = near ? Math.atan2(p.x - q.pos.x, p.z - q.pos.z) : q.yaw; q.group.rotation.y += angDelta(q.group.rotation.y, clamp(angDelta(q.yaw, ty), -1.3, 1.3) + q.yaw) * Math.min(1, dt * 4); q.hurt = Math.max(0, q.hurt - dt); animatePerson(q.group, { speed: 0, talk: q.talk > 0, stagger: q.hurt > 0 }, dt);
