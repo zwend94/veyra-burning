@@ -5,8 +5,8 @@
   "shards": [
     {
       "file": "manifest-characters.json",
-      "bytes": 40175,
-      "sha256": "a337fbe8d3ab0f79019e5996b97a7d84731d624af3a99311648b09ad34ab4b7d"
+      "bytes": 49213,
+      "sha256": "5cceab8cf282b4e9bf30db78aaa3629330ae485008fe16b856c84a1cb4d9d6ae"
     }
   ],
   "assets": [

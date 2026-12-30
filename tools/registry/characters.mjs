@@ -23,6 +23,7 @@ export const rows = Object.fromEntries([
   ...figure('carnivorous', 'Carnivorous', 'The player character on foot, the gear preview and the prologue pilot; driven by the shared people.js joints, recoloured by the wardrobe.'),
   ...figure('odessa', 'Odessa Pell', 'The shipwright at her Halden Terrace station and in conversation; driven by the shared people.js joints.'),
   ...figure('tamsin', 'Tamsin', 'The yard mechanic at her Halden station and in conversation; driven by the shared people.js joints.'),
+  ...figure('brannik', 'Brannik', 'The horned smith at his station and in conversation; driven by the shared people.js joints.'),
   // Recovered compact rigid assets, NOT skinned hero variants or active quality
   // targets. The exact archived generator and source are pinned in provenance.
   ...['medium','high'].map(label => [`market-vendor-${label}`, {

@@ -117,6 +117,10 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `tamsin-medium` | Mounted | Near-field medium quality of tamsin; same joints, bounds and draw count |
 | `tamsin-high` | Mounted | Near-field high quality of tamsin; same joints, bounds and draw count |
 | `tamsin-ultra` | Mounted | Near-field ultra quality of tamsin; same joints, bounds and draw count |
+| `brannik` | Mounted | crowd.js named contact through people.js FIGURES; software WebGL verified, physical device pending |
+| `brannik-medium` | Mounted | Near-field medium quality of brannik; same joints, bounds and draw count |
+| `brannik-high` | Mounted | Near-field high quality of brannik; same joints, bounds and draw count |
+| `brannik-ultra` | Mounted | Near-field ultra quality of brannik; same joints, bounds and draw count |
 | `valech-hero` | Mounted | prologue-bridge.js opening cinematic; rendered desktop and phone with software WebGL |
 | `officer-quill` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
 | `receipt-returns` | Mounted | kharuun-orbit-survey.js, prologue-bridge.js (source consumer; rendered verification outstanding) |

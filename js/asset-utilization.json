@@ -1039,6 +1039,22 @@
     "status": "Mounted",
     "locations": "Near-field ultra quality of tamsin; same joints, bounds and draw count"
   },
+  "brannik": {
+    "status": "Mounted",
+    "locations": "crowd.js named contact through people.js FIGURES; software WebGL verified, physical device pending"
+  },
+  "brannik-medium": {
+    "status": "Mounted",
+    "locations": "Near-field medium quality of brannik; same joints, bounds and draw count"
+  },
+  "brannik-high": {
+    "status": "Mounted",
+    "locations": "Near-field high quality of brannik; same joints, bounds and draw count"
+  },
+  "brannik-ultra": {
+    "status": "Mounted",
+    "locations": "Near-field ultra quality of brannik; same joints, bounds and draw count"
+  },
   "market-vendor-medium": {
     "status": "Exception",
     "locations": "Exact historical Apache-2.0 candidate in character catalogue shard; no automatic substitution or native mount acceptance."

@@ -928,6 +928,237 @@
       "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
     },
     {
+      "id": "brannik",
+      "path": "assets/characters/brannik.glb",
+      "format": "glb",
+      "title": "Brannik",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The horned smith at his station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 88392,
+      "sha256": "1cbb3f589f6cda5797818ba8d9670b244a3639cf4c01db0b39233f7276da764b",
+      "triangles": 4746,
+      "draws": 6,
+      "geometryBytes": 222432,
+      "textureBytes": 109248,
+      "textureSize": 128,
+      "boundsM": [
+        [
+          -0.442,
+          0.001,
+          -0.155
+        ],
+        [
+          0.441,
+          1.846,
+          0.254
+        ]
+      ],
+      "dimensionsM": [
+        0.883,
+        1.845,
+        0.409
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "qualityTier": 0,
+      "lod": "low of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "brannik-medium",
+      "path": "assets/characters/brannik-medium.glb",
+      "format": "glb",
+      "title": "Brannik — medium",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The horned smith at his station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 121516,
+      "sha256": "fbf06e909748d0b1132e60fb498f6e807a9cc06d3451e35e1d4cbdca41d0bbbe",
+      "triangles": 7149,
+      "draws": 6,
+      "geometryBytes": 364758,
+      "textureBytes": 371392,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.442,
+          0.001,
+          -0.155
+        ],
+        [
+          0.441,
+          1.846,
+          0.254
+        ]
+      ],
+      "dimensionsM": [
+        0.883,
+        1.845,
+        0.409
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "brannik",
+      "qualityTier": 1,
+      "lod": "medium of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "brannik-high",
+      "path": "assets/characters/brannik-high.glb",
+      "format": "glb",
+      "title": "Brannik — high",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The horned smith at his station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 264076,
+      "sha256": "663ef67c6a8c4a853b309d5990a6c7d3e0c3a704b9b31052931552c1e40fc8a8",
+      "triangles": 12848,
+      "draws": 6,
+      "geometryBytes": 823976,
+      "textureBytes": 1398176,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.442,
+          0.001,
+          -0.155
+        ],
+        [
+          0.441,
+          1.846,
+          0.254
+        ]
+      ],
+      "dimensionsM": [
+        0.883,
+        1.845,
+        0.409
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "brannik",
+      "qualityTier": 2,
+      "lod": "high of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "brannik-ultra",
+      "path": "assets/characters/brannik-ultra.glb",
+      "format": "glb",
+      "title": "Brannik — ultra",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The horned smith at his station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 649604,
+      "sha256": "b51d8544c04625da77e444bfbdabefd3f6ba85de062a93c7c9d338ae43348c91",
+      "triangles": 34734,
+      "draws": 6,
+      "geometryBytes": 1766144,
+      "textureBytes": 5592480,
+      "textureSize": 512,
+      "boundsM": [
+        [
+          -0.442,
+          0.001,
+          -0.155
+        ],
+        [
+          0.441,
+          1.846,
+          0.254
+        ]
+      ],
+      "dimensionsM": [
+        0.883,
+        1.845,
+        0.409
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "brannik",
+      "qualityTier": 3,
+      "lod": "ultra of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
       "id": "market-vendor-medium",
       "path": "assets/characters/market-vendor-medium.glb",
       "format": "glb",
