@@ -1,4 +1,8 @@
 
+## Kenney vehicles and speeders: fifteen native placements — 2026-12-30
+
+Software Chromium (SwiftShader) in the cloud container, no physical device. `node tools/forge/capture-native.cjs` for all fifteen placements: every base and, for the seven Car Kit models, high-detail shot drew the expected model with no GL error and no page errors (`tests/shots/forge-native-*.png`). Looked at each: the first Irongrave miner skiff stood under a shelter and was moved to [500,374]. `node tests/intake-props.mjs`, `craft-models.mjs`, `asset-places.mjs`, `asset-library.mjs`, `asset-shard.mjs`, `material-library.mjs` and `galactic-resources.mjs` pass. Not run: browser suites (left to CI), phone budgets, any physical device.
+
 ## Material pipeline: three native placements — 2026-12-30
 
 Software Chromium in the cloud container. `node tests/material-production.cjs` and `... phone`: three placements each, equal draws, triangles, geometry and textures between matched views, under the existing ceilings, atlas freed after leaving, no page errors. `node tests/material-library.mjs` passes. Repeated with the four CC0 scans loaded, same results, and again after adding wear patches to the leather layer (suite jobs `material-production-desktop` and `-phone` pass). `node tests/budget.cjs desktop` and `phone` pass on `589725a` (84 checks each, exit 0). Physical devices and frame rate not run. Pictures and limits: [material pipeline](docs/MATERIAL_PIPELINE.md#evidence).

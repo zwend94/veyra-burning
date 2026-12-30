@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased: parked vehicles and speeders in four worlds
+- Vans, a flatbed, a box truck, a tractor, a refuse truck, a taxi, a circuit racer and eight hover speeders now stand at public places on Elyndra, Chandra, Habes and Kharuun. They are scenery with collision; nothing about driving, garages, saves or controls changes.
+
 ## Unreleased: surface materials
 - The Ashwater dwelling shows dressed masonry, dining booths show leather and brushed metal, and the Cinder Dock freighter shows riveted service plate. Shapes, saves and controls are unchanged.
 

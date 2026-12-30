@@ -8,7 +8,7 @@ import { register } from 'node:module';
 register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){if(s==='three')return {url:${JSON.stringify(new URL('../js/vendor/three/build/three.module.min.js', import.meta.url).href)},shortCircuit:true};return n(s,c)}`));
 const noop = () => {}, any = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => '' : any(), apply: () => any(), set: () => true, construct: () => any() });
 Object.assign(globalThis, { document: any(), addEventListener: noop, matchMedia: () => ({ matches: false, addEventListener: noop }), localStorage: { getItem: () => null, setItem: noop } });
-const { SOURCES } = await import('../tools/intake/sources.mjs');
+const { SOURCES, KENNEY, KENNEY_COMMIT } = await import('../tools/intake/sources.mjs');
 const { readManifests } = await import('../tools/asset-manifests.mjs');
 const { ASSET_QUALITY, compatibleQualityAsset } = await import('../js/asset-quality.js');
 const { G } = await import('../js/core.js');
@@ -40,6 +40,23 @@ for (const [id, item] of Object.entries(SOURCES)) {
   }
 }
 
+// Kenney vehicles: pinned to the mirror commit, CC0, files match the manifest, tiers where cut, and each one stands in a world.
+const klock = JSON.parse(readFileSync(new URL('../tools/intake/kenney-lock.json', import.meta.url)));
+const everyRow = Object.values(await import('../js/craft-places.js')).flat();
+for (const [id, item] of Object.entries(KENNEY)) {
+  const base = listed.get(id), source = klock[id];
+  assert.ok(base && source, id + ' is listed and pinned');
+  assert.equal(base.license, 'CC0-1.0', id);
+  assert.ok(source.files.every(f => f.url.startsWith('https://raw.githubusercontent.com/shorepine/kenney/' + KENNEY_COMMIT + '/3d/')), id + ' comes from the pinned mirror commit');
+  assert.equal(base.sourceSha256, source.files.find(f => f.path === source.entry).sha256, id + ' names the pinned source');
+  assert.equal(base.facing, item.facing, id + ' facing');
+  assert.ok(everyRow.some(r => r.id === id), id + ' stands in a world');
+  const tiers = item.tiers ? [base, listed.get(id + '-medium'), listed.get(id + '-high')] : [base];
+  if (item.tiers) { assert.equal(ASSET_QUALITY[id].range, item.range, id + ' range'); let n = 0; for (const a of tiers.slice(1)) { assert.ok(compatibleQualityAsset(base, a), id + ' ' + a.id + ' stands in'); assert.ok(a.triangles > (n || base.triangles)); n = a.triangles; } }
+  else assert.ok(!ASSET_QUALITY[id] && !listed.has(id + '-medium'), id + ' is a single tier');
+  for (const a of tiers) assert.equal(createHash('sha256').update(readFileSync(new URL('../assets/' + a.path.replace(/^assets\//, ''), import.meta.url))).digest('hex'), a.sha256, a.id + ' matches its manifest');
+}
+
 const place = buildFootings(), boxes = place.boxes, taken = FOOTINGS_SEATING.flatMap(q => placedBoxes(q.boxes, [place.x + q.at[0], place.y, place.z + q.at[1]], q.turn));
 const hit = (a, b) => b.x1 > a.x0 && b.x0 < a.x1 && b.z1 > a.z0 && b.z0 < a.z1 && b.y1 > a.y0 + .05 && b.y0 < a.y1;
 const solid = [];
@@ -51,4 +68,4 @@ for (const q of FOOTINGS_PROPS) {
 const before = linkNodes(place.nodes, boxes), after = linkNodes(place.nodes, [...boxes, ...solid]);
 const lost = before.flatMap((l, i) => l.filter(j => !after[i].includes(j)));
 assert.equal(lost.length, 0, 'no walking link runs through a prop');
-console.log('intake props: ' + Object.keys(SOURCES).length + ' sources, ' + FOOTINGS_PROPS.length + ' Footings and ' + worlds.length + ' world placements, ' + before.reduce((n, l) => n + l.length, 0) / 2 + ' walking links kept');
+console.log('intake props: ' + Object.keys(KENNEY).length + ' Kenney vehicles, ' + Object.keys(SOURCES).length + ' sources, ' + FOOTINGS_PROPS.length + ' Footings and ' + worlds.length + ' world placements, ' + before.reduce((n, l) => n + l.length, 0) / 2 + ' walking links kept');

@@ -20,11 +20,11 @@ const SCENES = {
   'ashwater-field-cabin': { spawn: ['ashwater'], row: [-30, -34], eye: [-2.5, 2.6, 9.5], aim: [0, 1.7, 0] },
   'field-repair-station': { spawn: ['footings'], local: [-130, 105.4], eye: [1.6, 2.1, -4.2], aim: [0, 1.1, 0] },
   // Elyndra, Chandra and Habes craft, at their rows in js/craft-places.js; offsets turn with the row.
-  ...Object.fromEntries(Object.entries({ crownwater: ['elyndra', ['elyndra-tide-skiff', 9, 5, 11], ['elyndra-survey-cart', 4.5, 2.8, 5.5], ['elyndra-tide-lab', 6, 3.4, 10], ['elyndra-sample-bench', 1.6, 2, 4.5]],
-    'chandra-votive': ['chandra', ['chandra-civic-courier', 8, 4.5, 10], ['chandra-pod-runner', 4, 2.4, 5], ['chandra-reading-kiosk', 5, 3, 9], ['chandra-archive-desk', 1.4, 2, 4]],
-    glassmere: ['habes', ['habes-court-carriage', 4.5, 2.8, 5.5]], 'tessivar-quay': ['habes', ['habes-court-barge', 10, 5, 11]], silverfall: ['habes', ['habes-tea-pavilion', 6, 3.2, 9]], 'quiet-isle': ['habes', ['habes-petition-table', 2.2, 2.2, 3.6]],
-    irongrave: ['kharuun', ['kharuun-ore-lighter', 8, 4.5, 10], ['kharuun-assay-bench', 1.4, 2, 4]], glass: ['kharuun', ['kharuun-glass-skimmer', 4.5, 2.6, 5]],
-    redscar: ['kharuun', ['kharuun-wash-shelter', 6, 3.4, 9]], reach: ['kharuun', ['kharuun-reach-crawler', 4.5, 2.8, 5.5], ['kharuun-survey-tent', 5, 3, 8]],
+  ...Object.fromEntries(Object.entries({ crownwater: ['elyndra', ['elyndra-tide-skiff', 9, 5, 11], ['elyndra-survey-cart', 4.5, 2.8, 5.5], ['ground-courier-van', 6, 3, 9], ['speeder-wing', 5, 2.6, 8], ['elyndra-tide-lab', 6, 3.4, 10], ['elyndra-sample-bench', 1.6, 2, 4.5]],
+    'chandra-votive': ['chandra', ['chandra-civic-courier', 8, 4.5, 10], ['chandra-pod-runner', 4, 2.4, 5], ['ground-delivery-box', 7, 3.4, 10], ['speeder-runabout', 5, 2.6, 8], ['chandra-reading-kiosk', 5, 3, 9], ['chandra-archive-desk', 1.4, 2, 4]],
+    glassmere: ['habes', ['habes-court-carriage', 4.5, 2.8, 5.5], ['ground-street-taxi', 6, 3, 9], ['ground-field-tractor', 5.5, 3.2, 8], ['ground-circuit-racer', 6, 2.6, 9]], 'tessivar-quay': ['habes', ['habes-court-barge', 10, 5, 11], ['speeder-dart', 5, 2.4, 7]], silverfall: ['habes', ['habes-tea-pavilion', 6, 3.2, 9]], 'quiet-isle': ['habes', ['habes-petition-table', 2.2, 2.2, 3.6]],
+    irongrave: ['kharuun', ['kharuun-ore-lighter', 8, 4.5, 10], ['kharuun-assay-bench', 1.4, 2, 4], ['ground-flatbed', 6, 3, 9], ['speeder-miner', 5.5, 2.8, 8], ['speeder-freighter', 5.5, 2.8, 8]], glass: ['kharuun', ['kharuun-glass-skimmer', 4.5, 2.6, 5], ['speeder-twin', 7, 3, 9]],
+    redscar: ['kharuun', ['kharuun-wash-shelter', 6, 3.4, 9]], reach: ['kharuun', ['kharuun-reach-crawler', 4.5, 2.8, 5.5], ['speeder-heavy', 7, 3, 9], ['kharuun-survey-tent', 5, 3, 8]],
     'highwater-court': ['kharuun', ['kharuun-court-skiff', 7, 4, 9]], 'aureate-terrace': ['kharuun', ['kharuun-seed-rack', 1.4, 2, 4]],
     'crownwater#props': ['elyndra', ['shore-lantern', .7, .9, 1.4], ['shore-bucket', .8, 1, 1.5], ['shore-basket', .6, .8, 1]], 'chandra-votive#props': ['chandra', ['court-bench', 2, 1.6, 2.8], ['court-planter', 1, 1, 1.8], ['court-stool', .8, 1, 1.5]],
     'glassmere#props': ['habes', ['house-table', 1.4, 1.8, 2.6], ['house-tea-set', .5, .8, 1.1], ['house-vase', .6, 1, 1.4]], 'irongrave#props': ['kharuun', ['basin-cask', 1.2, 1.4, 2.2], ['basin-pot', .6, .8, 1], ['basin-hand-truck', 1.2, 1.5, 2.4]] })
@@ -38,7 +38,8 @@ run(async p => {
   for (const [id, s] of Object.entries(SCENES).sort((a, b) => (a[1].metro != null) - (b[1].metro != null))) {
     if (only.length && !only.includes(id)) continue;
     await p.evaluate(spawn => VB.spawnAt(...spawn), s.spawn); await p.settleScene();
-    for (const tier of ['base', 'detail']) {
+    // Space Kit speeders are a single tier (tools/intake/sources.mjs KENNEY): nothing to compare.
+    for (const tier of id.startsWith('speeder-') ? ['base'] : ['base', 'detail']) {
       const seen = await p.evaluate(async ({ id, s, tier }) => {
         const { G, cam, env, scene, renderer } = VB, { V3 } = await import('/js/core.js');
         const metro = await import('/js/metro.js'), { orbitFor } = await import('/js/universe.js'), foot = await import('/js/footings.js');

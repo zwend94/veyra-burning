@@ -1,4 +1,10 @@
-# Current verified handoff — 2026-12-30 equipment fidelity release
+# Current verified handoff — 2026-12-30 vehicles batch
+
+## Kenney vehicles and speeders, draft PR, 2026-12-30
+
+Fifteen CC0 Kenney models (seven Car Kit ground vehicles in three tiers, eight Space Kit speeders in one) from the pinned `shorepine/kenney` mirror, built by the existing intake pipeline (`tools/intake`, now with a `KENNEY` table), registered in `manifest-ground-vehicles.json`, and parked by rows in `js/craft-places.js` on Elyndra, Chandra, Habes and Kharuun. Recipe, lessons and mistakes: [intake README](tools/intake/README.md#kenney-vehicles-the-kenney-table). Evidence: [QA](QA_REPORT.md#kenney-vehicles-and-speeders-fifteen-native-placements--2026-12-30). **Not done:** Veyra and Footings placements, driving or garage use of these models, wheel animation, a recolour pass for world palettes, any physical device.
+
+# Previous: equipment fidelity release
 
 **Release:** #517 (eight original equipment families — headwear, visors, coats, armor, boots, backpacks, gloves, accessories — plus shared, cached item thumbnails) and #519 (equipment-asset research, documentation only) merged to main at `739385224274205f7807c95ba9470760a78900ee` and `cb8b1dc5b0920b514f7b42110632621a52e922ab` respectively, after merging latest main into each branch first and re-verifying (clean, no conflicts). Vercel production READY alias `veyra-burning.vercel.app` confirmed at the #517 SHA (`dpl_GwKqjdG4AmF5bNqybN3Kd9i9YPRe`); production smoke check passed. [QA evidence](QA_REPORT.md#equipment-art-pipeline-release--2026-12-30).
 
