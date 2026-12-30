@@ -12,19 +12,28 @@ jobs:
       fail-fast: false
       matrix:
         device: [desktop, phone]
+        arm: [baseline, candidate]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 5
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Confirm exact runtime and review-only changes
         run: |
-          test "$(git rev-parse HEAD~2)" = 90381d16b1c2c81ec546e7a8ce20e7a4155263c1
+          test "$(git rev-parse HEAD~3)" = 90381d16b1c2c81ec546e7a8ce20e7a4155263c1
           test "$(git rev-parse 90381d16b1c2c81ec546e7a8ce20e7a4155263c1^{tree})" = 3bd5c8fc21adfa9bf12be7decb05d493e651a857
           git diff --exit-code 90381d16b1c2c81ec546e7a8ce20e7a4155263c1 HEAD -- js assets docs index.html css HANDOFF.md QA_REPORT.md ROADMAP.md
+          test "$(git rev-parse 90381d16b1c2c81ec546e7a8ce20e7a4155263c1^)" = b9cae978bcfd8242b9f34d925e0a94e266353bc0
+          cp tests/review-private-rest.cjs /tmp/review-private-rest.cjs
+          if [ '${{ matrix.arm }}' = baseline ]; then
+            git checkout --detach b9cae978bcfd8242b9f34d925e0a94e266353bc0
+          else
+            git checkout --detach 90381d16b1c2c81ec546e7a8ce20e7a4155263c1
+          fi
+          cp /tmp/review-private-rest.cjs tests/review-private-rest.cjs
           node --check tests/review-private-rest.cjs
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         id: pw
@@ -42,11 +51,11 @@ jobs:
             ./node_modules/.bin/playwright install --with-deps chromium
           fi
       - name: Ordinary bunk approach, actual rest and Continue with stale fade control
-        run: node tests/review-private-rest.cjs ${{ matrix.device }}
+        run: node tests/review-private-rest.cjs ${{ matrix.device }} ${{ matrix.arm }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: private-rest-${{ matrix.device }}
+          name: private-rest-${{ matrix.arm }}-${{ matrix.device }}
           path: tests/shots/
           if-no-files-found: ignore
           retention-days: 7

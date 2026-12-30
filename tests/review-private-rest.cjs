@@ -2,7 +2,7 @@
 // controlled injured vitals and replacement flags test the real delayed fade,
 // not combat or a natural second-slot menu journey.
 const assert=require('node:assert/strict'),path=require('node:path');
-const phone=process.argv.includes('phone'),tag=phone?'phone':'desktop';
+const phone=process.argv.includes('phone'),baseline=process.argv.includes('baseline'),tag=(baseline?'baseline-':'candidate-')+(phone?'phone':'desktop'),violations=[];
 const {open}=require('./lib.cjs');
 (async()=>{
  const [b,p]=await open({w:phone?844:1280,h:phone?390:800,touch:phone,tap:phone});
@@ -45,10 +45,11 @@ const {open}=require('./lib.cjs');
   const injury=async()=>p.evaluate(()=>{VB.P.hp=Math.max(1,Math.floor(VB.P.maxHp*.2));VB.P.focus=5;VB.P.charges=0;VB.P.chargeT=0;VB.P.since=12;return {hp:VB.P.hp,focus:VB.P.focus,charges:VB.P.charges};});
   const action=async()=>{if(phone)await click(p.locator('[data-act="act"]'));else{await p.keyboard.press('KeyE');await p.sim(.1);}};
   const fadeOn=()=>p.waitForFunction(()=>document.querySelector('.fade')?.classList.contains('on'),null,{polling:20,timeout:3000});
-  const measure=async scene=>{await p.shot('private-rest-'+tag+'-'+scene);const m=await p.evaluate(()=>{VB.draw();const i=VB.renderer.info;return {draws:i.render.calls,ktris:Math.round(i.render.triangles/1000),geometries:i.memory.geometries,textures:i.memory.textures,heapMiB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null};});const limits=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMiB:260}:{draws:225,ktris:1460,geometries:540,textures:100,heapMiB:245};console.log('unchanged native resource '+scene,JSON.stringify({m,limits}));assert.ok(Object.keys(limits).every(k=>m[k]!=null&&m[k]<=limits[k]));};
+  const measure=async scene=>{await p.shot('private-rest-'+tag+'-'+scene);const m=await p.evaluate(()=>{VB.draw();const i=VB.renderer.info;return {draws:i.render.calls,ktris:Math.round(i.render.triangles/1000),geometries:i.memory.geometries,textures:i.memory.textures,heapMiB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null};});const limits=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMiB:260}:{draws:225,ktris:1460,geometries:540,textures:100,heapMiB:245};console.log('unchanged native resource '+scene,JSON.stringify({m,limits}));for(const k of Object.keys(limits))if(m[k]==null||m[k]>limits[k])violations.push({scene,metric:k,actual:m[k],limit:limits[k]});};
   await walkBunk();await measure('actual-bunk');
   let before=await status();assert.equal(before.busy,false);assert.ok(!before.heat&&!before.fight);
   console.log('controlled injured vitals',JSON.stringify(await injury()));
+  if(!baseline){
   await action();await fadeOn();
   // Reproduce actual async fade while changing only the flags object. Current
   // fixtures do not use a manual callback or write the replacement to storage.
@@ -59,12 +60,14 @@ const {open}=require('./lib.cjs');
   // A true slot switch owns its own fade. This isolated fixture did not run
   // beginPrepared, so explicitly restore its seeded flags and clear the overlay.
   await p.evaluate(async()=>{VB.G.flags=window.restOrigin;delete window.restOrigin;await VB.ui.fade(false,0);});await wait(250);
+  }
   await p.sim(.15);await injury();before=await status();assert.equal(before.busy,false);
   await action();await fadeOn();await p.waitForFunction(()=>VB.P.hp===VB.P.maxHp&&VB.P.focus===VB.P.focusMax&&VB.P.charges===(VB.P.chargeMax??3),null,{polling:50,timeout:5000});await wait(1400);
   const after=await status();assert.deepEqual(after.vitals,after.max);assert.deepEqual(ledger(after),ledger(origin));assert.notEqual(after.raw,before.raw,'actual save emitted');assert.ok(after.savedAt!=null);console.log('actual valid rest and save',JSON.stringify({before:before.vitals,after:after.vitals,save:[before.savedAt,after.savedAt],ledger:ledger(after)}));
-  await p.sim(.1);await action();await wait(750);const again=await status();assert.equal(again.savedAt,after.savedAt,'already-rested action cannot save again');assert.equal(again.raw,after.raw,'already-rested no duplicate save');assert.deepEqual(again.vitals,again.max);
+  if(!baseline){await p.sim(.1);await action();await wait(750);const again=await status();assert.equal(again.savedAt,after.savedAt,'already-rested action cannot save again');assert.equal(again.raw,after.raw,'already-rested no duplicate save');assert.deepEqual(again.vitals,again.max);}
   await p.reload({waitUntil:'commit'});await boot();await cont();const restored=await status();assert.deepEqual(ledger(restored),ledger(after),'actual Continue retains the private berth, active hull and ordinary ship/cargo/credits');
-  assert.equal(await p.evaluate(()=>!!VB.G.flags.restReviewOnly),false);await p.shot('private-rest-'+tag+'-continue');await walkBunk();
+  assert.equal(await p.evaluate(()=>!!VB.G.flags.restReviewOnly),false);await p.shot('private-rest-'+tag+'-continue');await walkBunk();await measure('continued-bunk');
   assert.deepEqual(p.errs,[]);console.log('actual Continue and ordinary bunk accessible',JSON.stringify({ledger:ledger(restored),vitals:restored.vitals,errors:p.errs}));
+  console.log('strict original resource violations (no waiver)',JSON.stringify(violations));assert.deepEqual(violations,[],'strict original resource ceilings must pass');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
