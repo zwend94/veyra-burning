@@ -9,7 +9,6 @@ const R = (id, title, cls, tier, size, facing, zones, access, parking, extra = {
   registerTransport({ id, title, cls, tier, size, facing, zones, access, parking, ...extra });
 const ALL = '*', GROUND = 'persist';
 const RAIL_NOT_YET = 'Scheduled carriages are boarded at metro stations; they are not driven.';
-const NEEDS_LANES = 'Veyra city traffic lanes promote vehicles from instanced traffic; not built yet (docs/TRANSPORT.md, R1).';
 const NEEDS_HULLS = 'Landed craft need promotion onto an existing VEH hull for flight (docs/TRANSPORT.md, R3).';
 
 // ---- Surface ground and hover craft: playable now (ground.js) ---------------------------------
@@ -36,11 +35,13 @@ R('kharuun-reach-crawler', 'Reach crawler', 'cargo-hauler', 2, [2.6, 3.1, 3.5], 
 R('ashwater-sand-hauler', 'Sand hauler', 'cargo-hauler', 1, [2.8, 3.3, 5.2], '+Z', ['kharuun'], { mode: 'rent' }, 'return',
   { live: false, reason: 'Placed in the Ashwater settlement frame; promotion needs that place transform (docs/TRANSPORT.md, R2).' });
 
-// ---- Veyra city traffic models: classified, promotion not built ---------------------------------
-R('terrace-runabout', 'Terrace runabout', 'ground-car', 1, [2.2, 1.6, 4], '-Z', ['city'], { mode: 'rent' }, 'return', { live: false, reason: NEEDS_LANES });
-R('civic-skycab', 'Civic skycab', 'air-taxi', 1, [2.6, 2.9, 4.8], '-Z', ['city'], { mode: 'rent' }, 'return', { live: false, reason: NEEDS_LANES });
-R('freight-hauler', 'Street freight hauler', 'hover-hauler', 1, [3, 2.5, 6.2], '-Z', ['city'], { mode: 'rent' }, 'return', { live: false, reason: NEEDS_LANES });
-R('crew-bus', 'Crew transit bus', 'public-transit', 1, [3.2, 3.3, 7.1], '-Z', ['city'], { mode: 'rent' }, 'return', { live: false, reason: NEEDS_LANES });
+// ---- Veyra city: lane cars are promoted (transport-city.js); the Tariff House and cab-rank props are baked
+// into the district builder with fixed colliders, so they say why they stay put (docs/TRANSPORT.md, R1b).
+const BAKED = 'Baked into the district with fixed colliders; promotion needs the prop builder to expose a hide hook (docs/TRANSPORT.md, R1b).';
+R('terrace-runabout', 'Terrace runabout', 'ground-car', 1, [2.2, 1.6, 4], '-Z', ['city'], { mode: 'rent' }, 'return', { traffic: { npc: true, cap: 9 } });
+R('civic-skycab', 'Civic skycab', 'air-taxi', 1, [2.6, 2.9, 4.8], '-Z', ['city'], { mode: 'restricted', why: 'The cab rank runs on a licensed rota. Hail a cab from the traffic overhead instead.' }, 'none', { live: false, reason: BAKED });
+R('freight-hauler', 'Street freight hauler', 'hover-hauler', 1, [3, 2.5, 6.2], '-Z', ['city'], { mode: 'restricted', why: 'Waiting for the Tariff House scales; its driver is on shift and the load is under seal.' }, 'none', { live: false, reason: BAKED });
+R('crew-bus', 'Crew transit bus', 'public-transit', 1, [3.2, 3.3, 7.1], '-Z', ['city'], { mode: 'restricted', why: 'The crew bus runs the stop-to-stop service. Board it at the stop, not from the forecourt.' }, 'none', { live: false, reason: BAKED });
 R('monorail-car', 'Monorail car', 'rail-transit', 1, [10.5, 3, 2.4], '+Z', ['city'], { mode: 'restricted', why: RAIL_NOT_YET }, 'none', { live: false, reason: 'Rides are scheduled; seats and doors are not modelled (docs/TRANSPORT.md, R5).' });
 
 // ---- Landed craft, barges and spacecraft: explicit policy, flight through VEH hulls --------------

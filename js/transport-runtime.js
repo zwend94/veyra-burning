@@ -73,10 +73,10 @@ export function mountTransport({ zone, planet = zone, rows, support, ground = ()
   const loading = new Set();
   const inspect = new Map();   // rowKey -> handle for stand-ins that explain why they cannot be driven
   let disposed = false;
-  const yawOf = row => (row.turn || 0) * QUARTER + (transportFor(row.id).facing === '+Z' ? 0 : 0);
+  const yawOf = row => row.yaw ?? (row.turn || 0) * QUARTER;
   // placeAssets turns a model by row.turn quarter turns about +Y; ground.js drives toward -Z.
   const poseOf = row => ({ pos: [row.at[0], (row.y ?? ground(...row.at)) + 0, row.at[1]], yaw: yawOf(row) });
-  const floorOf = row => { const s = support(row.at[0], row.at[1]); return Number.isFinite(s) ? s : (row.y ?? ground(...row.at)); };
+  const floorOf = row => { if (row.y != null && row.fixedY) return row.y; const s = support(row.at[0], row.at[1], (row.y ?? 0) + 2); return Number.isFinite(s) ? s : (row.y ?? ground(...row.at)); };
 
   const ownedHere = id => groundRecord(G.flags, planet, typeOf(id))?.type === typeOf(id);
 
@@ -131,11 +131,12 @@ export function mountTransport({ zone, planet = zone, rows, support, ground = ()
     const entry = { row, v, handle: null };
     entry.handle = G.api.interact({ zone, pos: v.pos, r: 4, footOnly: true, label: `Board the ${e.title}`, f: () => menu(entry, e) });
     live.set(k, entry);
+    return entry;
   }
   function demote(entry) {
     const { row, v } = entry;
-    entry.handle?.remove();
-    if (G.veh === v) return;                // never pull the seat from under the player
+    if (G.veh === v) return;
+    entry.handle?.remove(); row.onRelease?.();                // never pull the seat from under the player
     live.delete(rowKey(row));
     if (v.groundOwner && ownedHere(row.id)) { recordGroundParking(v); }
     removeVehicle(v);
@@ -169,6 +170,8 @@ export function mountTransport({ zone, planet = zone, rows, support, ground = ()
   restoreOwned();
   return {
     live: () => [...live.values()].map(x => x.v),
+    // Offer a vehicle that is not a placed row (a lane car) as a drivable one. onRelease runs when it is handed back.
+    adopt(row) { if (disposed || !transportFor(row.id) || [...live.values()].some(e => e.row.adopted)) return false; const r = { ...row, transport: true, adopted: true }; row.onTake?.(); promote(r).then(e => { if (!e) r.onRelease?.(); else if (live.get(rowKey(r))) live.get(rowKey(r)).adopted = true; }); return true; },
     update(dt, cam) {
       if (disposed || !cam) return;
       for (const row of mine) {
@@ -183,7 +186,7 @@ export function mountTransport({ zone, planet = zone, rows, support, ground = ()
         if (G.veh === v) { entry.driven = true; continue; }
         // Hire and borrow end when the vehicle is out of the player's hands; it then returns to its stand.
         const expired = entry.leased === 'rent' ? clock() > entry.until : !!entry.leased && entry.driven;
-        const far = Math.hypot(v.pos.x - cam.x, v.pos.z - cam.z) > DEMOTE_RANGE;
+        const far = Math.hypot(v.pos.x - cam.x, v.pos.z - cam.z) > (entry.adopted && !entry.leased ? 24 : DEMOTE_RANGE);
         if (v.groundOwner) { if (entry.driven) { recordGroundParking(v); entry.driven = false; } continue; }
         if (expired || far) demote(entry);
       }
