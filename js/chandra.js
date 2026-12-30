@@ -1,4 +1,5 @@
 import './chandra-seven-catalog.js';
+import { CHANDRA_CRAFT } from './craft-places.js';
 import {SEVEN_ROADS,PLACES as SEVEN_PLACES,CHART as SEVEN_CHART,W as sevenPoint} from './chandra-seven-data.js';
 import {createNorthernActivities} from './chandra-northern-activities.js';
 import {NORTHERN_ROAD,NORTHERN_SPURS,NORTHERN_PAD,NORTHERN_SPAWN,NORTHERN_CIRCLE,NORTHERN_SITES} from './chandra-northern-data.js';
@@ -126,7 +127,7 @@ function load(scope){
   acquireSurface=acquireRegional(CHANDRA_SURFACE_VARIANTS,catalog.acquire);
   scene=buildChandraScene();root.add(scene.group);
   removeBoxes=addProvider(ZONE,(x,z,r,out)=>{for(const b of scene.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);seven?.provide(x,z,r,out);});
-  removeFloor=setFloor(ZONE,height);wildProps=placeAssets({parent:root,zone:ZONE,rows:[...WILD_PROP_ROWS,...CERAMIC_PROP_ROWS,...NORTH_PROP_ROWS,...CULTURAL_PROP_ROWS],ground:height,acquire:acquireSurface});campaign=createChandraCampaign({claimCarriage:()=>{claim();mountCarriage();}});northern=createNorthernActivities(root);seven=createSevenbridge(root);mountCarriage();
+  removeFloor=setFloor(ZONE,height);wildProps=placeAssets({parent:root,zone:ZONE,rows:[...WILD_PROP_ROWS,...CERAMIC_PROP_ROWS,...NORTH_PROP_ROWS,...CULTURAL_PROP_ROWS,...CHANDRA_CRAFT],ground:height,acquire:acquireSurface});campaign=createChandraCampaign({claimCarriage:()=>{claim();mountCarriage();}});northern=createNorthernActivities(root);seven=createSevenbridge(root);mountCarriage();
   const t=++token;
   // Approved modular models supplement the physical furnishing geometry; they
   // are visual only, mounted behind established collision volumes. A failure
