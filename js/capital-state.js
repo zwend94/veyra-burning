@@ -143,6 +143,10 @@ export const CAPITAL_LOCKER_MAX_COUNT=9999;
 const plain = v => v != null && typeof v === 'object' && !Array.isArray(v);
 const own = (o,k) => plain(o) && Object.hasOwn(o,k) ? o[k] : undefined;
 
+// How far from its home anchor a helm may leave the ship, in metres on the station plane.
+export const CAPITAL_MOOR_RANGE=1200;
+const mooringOf=v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&(v[0]||v[1])&&Math.hypot(...v)<=CAPITAL_MOOR_RANGE+1?[v[0],v[1]]:null;
+
 export function cleanCapitalFleet(value) {
   const owned = {};
   for (const id of Object.keys(CAPITAL_HULLS)) {
@@ -161,13 +165,22 @@ export function cleanCapitalFleet(value) {
   const selected=CAPITAL_AVAILABLE.includes(active)&&Object.hasOwn(owned,active)?active:fallback;
   const zone=selected?(CAPITAL_ZONES.includes(own(value,'zone'))?own(value,'zone'):owned[selected].zone||CAPITAL_HOME_ZONE):CAPITAL_HOME_ZONE;
   if(selected){delete owned[selected].zone;if(zone!==CAPITAL_HOME_ZONE)owned[selected].zone=zone;}
-  return {owned,active:selected,...(zone!==CAPITAL_HOME_ZONE?{zone}:{})};
+  // A mooring belongs to the orbit it was flown in; a berth that fell back home drops it.
+  const mooring=selected===active&&(own(value,'zone')??CAPITAL_HOME_ZONE)===zone&&mooringOf(own(value,'mooring'));
+  return {owned,active:selected,...(zone!==CAPITAL_HOME_ZONE?{zone}:{}),...(mooring?{mooring:[...mooring]}:{})};
 }
 export const capitalFleet = state => cleanCapitalFleet(own(state?.flags,'capitalFleet'));
 export function activeCapital(state) {
   return capitalFleet(state).active;
 }
 export const capitalLocation=state=>capitalFleet(state).zone||CAPITAL_HOME_ZONE;
+export const capitalMooring=state=>capitalFleet(state).mooring||[0,0];
+export function moorCapital(state,x,z) {
+  if(!plain(state?.flags)||!activeCapital(state)||![x,z].every(Number.isFinite)||Math.hypot(x,z)>CAPITAL_MOOR_RANGE)return false;
+  const next=capitalFleet(state),at=[Math.round(x),Math.round(z)];
+  if(at[0]||at[1])next.mooring=at;else delete next.mooring;
+  state.flags.capitalFleet=next;return true;
+}
 // Require a live, locally mounted owned berth and ordinary foot access.
 // No remote ownership, map location, prologue or small-craft inventory
 // qualifies. The engine's actual dockedAt query verifies the foot position.
@@ -192,7 +205,7 @@ export function cleanCapitalLockers(value, fleet) {
 }
 export function relocateCapital(state,zone) {
   if(!plain(state?.flags)||!CAPITAL_ZONES.includes(zone)||!activeCapital(state)||zone===capitalLocation(state))return false;
-  const next=capitalFleet(state),h=next.owned[next.active];delete next.zone;delete h.zone;delete h.meal;delete h.harvest;h.wear=Math.min(9,(h.wear||0)+1);if(zone!==CAPITAL_HOME_ZONE){next.zone=zone;next.owned[next.active].zone=zone;}state.flags.capitalFleet=next;return true;
+  const next=capitalFleet(state),h=next.owned[next.active];delete next.mooring;delete next.zone;delete h.zone;delete h.meal;delete h.harvest;h.wear=Math.min(9,(h.wear||0)+1);if(zone!==CAPITAL_HOME_ZONE){next.zone=zone;next.owned[next.active].zone=zone;}state.flags.capitalFleet=next;return true;
 }
 export const capitalYard=facility=>!!ORBITS.get(facility?.zone)?.yards.includes(facility.id);
 export const capitalStoredLocation=(state,id)=>capitalFleet(state).owned[id]?.zone||CAPITAL_HOME_ZONE;
@@ -203,7 +216,7 @@ export function capitalDeploymentOffer(state,id,facility){
 }
 export function deployCapital(state,id,facility){
   const offer=capitalDeploymentOffer(state,id,facility);if(!offer.ok||!plain(state?.flags))return false;
-  const f=capitalFleet(state);f.active=id;delete f.zone;if(f.owned[id].zone)f.zone=f.owned[id].zone;state.flags.capitalFleet=f;return true;
+  const f=capitalFleet(state);f.active=id;delete f.mooring;delete f.zone;if(f.owned[id].zone)f.zone=f.owned[id].zone;state.flags.capitalFleet=f;return true;
 }
 
 export function capitalOffer(state, id, facility) {
@@ -221,7 +234,7 @@ export function buyCapital(state,id,facility) {
   if (!offer.ok || !plain(state?.flags)) return { ...offer,ok:false };
   const next = capitalFleet(state);
   next.owned[id] = { owned:true,...(facility.zone!==CAPITAL_HOME_ZONE?{zone:facility.zone}:{}) };
-  next.active = id;delete next.zone;if(facility.zone!==CAPITAL_HOME_ZONE)next.zone=facility.zone;
+  next.active = id;delete next.mooring;delete next.zone;if(facility.zone!==CAPITAL_HOME_ZONE)next.zone=facility.zone;
   state.credits -= offer.price;
   state.flags.capitalFleet = next;
   return offer;

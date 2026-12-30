@@ -13,6 +13,9 @@ The owner requires capital ships, and all later orbital and capital-fleet work, 
 
 `node tests/capital-roadmap.mjs` holds these.
 
+## Helm control
+A player aboard can take the conn from an authored bridge helm, or from the navigation console on every hull. The ordinary walk controls (keys, pad or touch stick) drive thrusters, look input turns the outside camera, and Use holds the position. The ship moves on a flat station plane within 1,200 m of its berth anchor, clear of the orbit's other hulls and worlds, with its heading fixed because deck collision is axis-aligned. The parked craft rides along, the berth is rebuilt where the ship stops, and the optional `capitalFleet.mooring` pair keeps it through Continue until a passage or another hull is deployed. Speed and response follow the hull's skip-drive profile and length. `node tests/capital-helm.mjs` covers all fifteen hulls. Desktop keys were checked in a local software-rendered browser; pad and touch input have not been.
+
 ## Audit and continuity
 - Existing NPC craft are independent: Iron Meridian, Vigil, Censure, Long Patience, Cinder Dock, Old Sorrow, Dry Measure, Red Lintel and other registered orbital destinations remain as authored. Preserve their missions and docking access. The Measured Horizon is Valech's story ship, not an owner-available duplicate.
 - `capitals.js` contains authored procedural exterior and dock geometry, including real walkable hangars, corridors and rooms; `space.js` and registered planetary orbits create their geometry and collision providers. `orbit-facilities.js` derives translated places and chart approaches. Reuse these; do not attach capital hulls to small-ship `VEH` surface-pad physics.
