@@ -33,7 +33,7 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
   boxes.push({x0:pos.x+x-46,x1:pos.x+x+46,y0:pos.y+y-1,y1:pos.y+y+28,z0:pos.z+z,z1:pos.z+z+1.5,foot:true});
   const def = { type:d.tier, name:d.name+' • your ship', p:[...anchors[zone]], fac:'civil',blurb:`Your private ${d.tier}. Dock your ordinary spacecraft, visit the bridge or use the hangar.` };
   const cap = { id:CAPITAL_BERTH,ownedHull:id,name:def.name,type:d.tier,faction:'civil',group,fore:b.fore,aft:b.aft,boxes,defs:[],subs:[],dock:b.dock,pos,r:b.r,length:b.length,alive:true,shielded:false,locked:false,dying:0 };
-  const pl = makeDockPlace(zone,CAPITAL_BERTH,cap,def,{folk:5,seed:831,lampColor:0x98e6d3});
+  const pl = makeDockPlace(zone,CAPITAL_BERTH,cap,def,{folk:b.dock.rooms?6+b.dock.rooms.length*2:5,seed:831,lampColor:0x98e6d3});
   // Only the extended authored deck opts into actual room/corridor rectangles.
   if(b.dock.areas)pl.contains=p=>b.dock.areas.some(a=>{const x=p.x-pos.x,y=p.y-pos.y,z=p.z-pos.z;return x>a.x0-1&&x<a.x1+1&&y>a.y0-4&&y<a.y1+1&&z>a.z0-1&&z<a.z1+1;});
   if(b.dock.lamps)pl.lamps.push(...b.dock.lamps.map(([x,y,z,c])=>[x+pos.x,y+pos.y,z+pos.z,c]));

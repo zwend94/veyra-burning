@@ -240,6 +240,34 @@ export function buildDeck(S, dock, plan, P) {
     },
   };
 
+  // Fittings every room shares. The aisle and the lane to the service spot (at cz) stay open.
+  const dress = (kind, { half, h, a, b, cz }) => {
+    const len = b - a;
+    for (const s of [-1, 1]) {
+      glow(s * (half - .45), 1.15, cz, .1, .14, len - 2, accent, 1.1);
+      vis(s * (half - .5), h - 2.4, cz, .5, .5, len - 1, P.t);
+      S.zcyl(s * (half - 2.6), fy + h - 1.1, oz + cz, .45, .45, len - 1, s < 0 ? C.rust : C.steel, { seg: 8 });
+      vis(s * 4.3, .035, cz, .22, .05, len - 2, P.t);
+    }
+    vis(0, .02, cz, 7.4, .04, len - 2, 0x4a4640);
+    if (kind === 'bridge') return;
+    // corner fittings: a locker bank forward, a planted tub aft
+    for (const s of [-1, 1]) {
+      const x = s * (half - 2);
+      solid(x - 1.2, x + 1.2, 0, 3.4, a, a + 2.4, DARK);
+      for (const u of [-.6, .6]) { vis(x + u, 1.75, a + 2.45, 1, 3, .08, P.a); glow(x + u, 2.4, a + 2.52, .3, .1, .04, accent, 1.4); }
+      solid(x - 1.2, x + 1.2, 0, 1, b - 2.4, b, P.c);
+      S.sph(x, fy + 1.8, oz + b - 1.2, 2.2, 1.8, 2.2, pick(LEAF));
+    }
+    if (!['medbay', 'operations', 'lounge', 'quarters', 'observatory'].includes(kind)) return;
+    // working tables with stools between the walls and the aisle, at both ends
+    for (const q of [a + 7, b - 7]) for (const s of [-1, 1]) {
+      const x = s * Math.min(half * .42, half - 9);
+      table(x, q, 3.6, 1.8); seat(x - 2.6, q, P.a); seat(x + 2.6, q, P.a);
+      glow(x, 1.16, q, 1.2, .08, .8, accent, 1.2);
+    }
+  };
+
   // Lane from the corridor mouth of buildDock's first room to the chain.
   for (const z of [-112, -116]) node(0, z);
   area(-4, 4, -119, -114, 6);
@@ -274,6 +302,7 @@ export function buildDeck(S, dock, plan, P) {
     }
     for (const x of [-1, 1]) for (let q = a + 4; q < bIn - 2; q += 10) { vis(x * (half - .4), h / 2, q, .8, h, .8, PALE); glow(x * (half - .86), Math.min(8, h - 3), q, .14, Math.min(6, h - 6), .3, accent, 1.4); }
     FURNISH[kind]({ half, h, a, b: bIn, cz });
+    dress(kind, { half, h, a, b: bIn, cz });
     for (let q = bIn - 3; q > a + 2; q -= 11) node(0, q);
     node(0, a + 2);
     // one pair of walkers' nodes each side of the service lane, clear of furniture
