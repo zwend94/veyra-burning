@@ -6,4 +6,4 @@ Method: local static copy of the revision, headless Chromium (SwiftShader, softw
 Game time is stepped with VB.step; no hardware performance is claimed. Production URL not reachable from this environment.
 The private claude.ai page was not tested (it needs a signed-in browser).
 
-Findings register: in progress.
+Findings: [DEFECTS.md](DEFECTS.md).
