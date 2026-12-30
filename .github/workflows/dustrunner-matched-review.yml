@@ -1,0 +1,78 @@
+name: Dustrunner exact matched local-art review only
+on:
+  push:
+    branches: [diagnostic/dustrunner-matched-art-20261230]
+permissions:
+  contents: read
+concurrency:
+  group: dustrunner-matched-review-only
+  cancel-in-progress: false
+jobs:
+  matched:
+    name: Matched registered Dustrunner software render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: f096d94e2227c57dbcb2654e1c44413521beca49
+          path: runtime
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify both immutable source trees and copy comparison harness only
+        run: |
+          cd runtime
+          test "$(git rev-parse HEAD)" = "f096d94e2227c57dbcb2654e1c44413521beca49"
+          test "$(git rev-parse HEAD^{tree})" = "9b4600bf46f1c23ac116f9e6178df3c4385b2d75"
+          test "$(git rev-parse 5a932823e614a3895c998c9586c57651a5a81d01^{tree})" = "64be373a1e0f9f0105b25db98d6da668f6941946"
+          git log -1 --format='commit %H, tree %T'
+          cp ../diagnostic/tools/dustrunner-matched-review.cjs tests/dustrunner-matched-review.cjs
+          cp ../diagnostic/tools/dustrunner-matched-review.html tests/dustrunner-matched-review.html
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install existing pinned browser dependency
+        working-directory: runtime
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Single matched model at desktop and phone profiles; preserve actual verdicts
+        working-directory: runtime
+        run: |
+          set -o pipefail
+          mkdir -p ../ci-results tests/shots
+          git log -1 --format='commit %H, tree %T' > ../ci-results/source.txt
+          rc=0
+          for profile in desktop phone; do
+            result=0
+            timeout 180 node tests/dustrunner-matched-review.cjs "$profile" 2>&1 | tee "../ci-results/$profile.log" || result=$?
+            printf '%s exit=%s\n' "$profile" "$result" | tee -a ../ci-results/verdicts.txt
+            test "$result" -eq 0 || rc=1
+          done
+          cp tests/shots/dustrunner-fidelity-*.png ../ci-results/ 2>/dev/null || true
+          git diff --exit-code -- . || rc=1
+          exit "$rc"
+      - name: Preserve actual raw matched screenshots and measurements
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dustrunner-matched-${{ github.run_attempt }}
+          path: ci-results/
+          if-no-files-found: warn
+          retention-days: 7
