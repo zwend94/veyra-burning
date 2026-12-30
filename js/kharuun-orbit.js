@@ -16,7 +16,8 @@ import { operationStage, advanceOperation } from './orbital-ledger.js';
 import { orbitDressing } from './orbit-dressing.js';
 import { acquireRegional } from './asset-library.js';
 import { KHARUUN_VARIANTS } from './regional-asset-variants.js';
-import { KHARUUN_ORBIT_PLACES, COPPER_INTERIOR_PLACES } from './khdressing.js';
+import { KHARUUN_ORBIT_PLACES } from './khdressing.js';
+import { buildingSite, COPPER_LEDGER_INTERIOR } from './kharuun-buildings.js';
 import { note } from './journal.js';
 import { createWitnessRoute, REFINERY } from './kharuun-orbit-survey.js';
 import { addXp } from './rpg.js';
@@ -161,7 +162,7 @@ export function registerKharuunOrbit(makeGlobe, options = {}) {
   const acquire = acquireRegional(KHARUUN_VARIANTS);
   const dressing = orbitDressing(KHARUUN_ORBIT, KHARUUN_ORBIT_PLACES, {acquire});
   const waystationContact=createWaystationContact(()=>dressing.placed);
-  const copperInterior = orbitDressing(KHARUUN_ORBIT, COPPER_INTERIOR_PLACES, {acquire});
+  const copperInterior = buildingSite(COPPER_LEDGER_INTERIOR, {acquire});
   function init({ linkNodes } = {}) {
     if (assets['dry-measure']) return;
     const facility = (id, name, type, pos, data, radius, lampColor, extra = {}) => facilities.define({

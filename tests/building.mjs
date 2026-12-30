@@ -53,16 +53,18 @@ for (let cycle = 0; cycle < 10; cycle++) {
     const parent = new THREE.Group(), rows = [...definition.exterior, ...definition.interior];
     const site = buildingSite(definition, { parent: () => parent, ground: height, acquire: regional, manifest: library.listing, provide, quality: () => quality });
     site.load(); site.load();
-    const [x, z] = definition.at, stands = parent.children.filter(o => o.isMesh);
+    const [x, z] = definition.at, shell = parent.children[0], stands = [...shell.children];
     assert.equal(stands.length, rows.length);
     const before = solid(x, z);
     assert.ok(before.length, 'solid before any model');
     site.update(0, { x, y: definition.y, z: z + 500 });
     assert.equal(await site.mounted.ready, 0);
+    assert.equal(shell.visible, false, 'a stand-in is not a distant shell');
     site.update(0, { x, y: definition.y + 1.7, z: z + 3 });
+    assert.ok(shell.visible && stands.every(o => o.visible), 'stand-ins cover the wait');
     assert.equal(await site.mounted.ready, rows.length);
     assert.ok(stands.every(o => !o.visible));
-    const models = parent.children.filter(o => o.isGroup).flatMap(o => o.children);
+    const models = parent.children.filter(o => o.isGroup && o !== shell).flatMap(o => o.children);
     assert.deepEqual(models.map(o => o.userData.placementId).sort(), rows.map(r => r.id).sort());
     for (const r of rows) {
       const m = models.find(o => o.userData.placementId === r.id);

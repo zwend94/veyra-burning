@@ -36,27 +36,36 @@ export const COPPER_LEDGER_INTERIOR = defineBuilding({
 });
 
 // load/update/unload in the shape of orbitDressing. A reload starts clean.
+// Stand-ins show only where the model itself would, never as a distant shell.
 export function buildingSite(definition, { parent = () => zoneRoot(definition.zone), ...options } = {}) {
-  let scope = null, mounted = null;
+  let scope = null, mounted = null, stands = null;
+  const [x, z] = definition.at, reach = definition.interior.length ? definition.interiorRange : 240;
   return {
     get mounted() { return mounted; },
     load() {
       if (scope) return;
       scope = createMountScope(definition.id);
-      const group = parent(), material = new THREE.MeshStandardMaterial({ color: 0x8a6a52, roughness: .9 });
+      const group = parent();
+      stands = new THREE.Group(); stands.visible = false; group.add(stands);
+      scope.own(stands, s => s.removeFromParent());
+      const material = new THREE.MeshStandardMaterial({ color: 0x8a6a52, roughness: .9 });
       scope.own(material);
       const fallbacks = new Map([...definition.exterior, ...definition.interior].map((row, i) => {
         const [x0, y0, z0, x1, y1, z1] = solidOf(row);
         const geometry = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
         const mesh = new THREE.Mesh(geometry, material);
         mesh.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-        group.add(mesh);
+        stands.add(mesh);
         scope.own(mesh, () => { mesh.removeFromParent(); geometry.dispose(); });
         return [row.fallback ?? row.id, mesh];
       }));
       mounted = mountBuilding(definition, { ...options, parent: group, scope, fallbacks });
     },
-    update(dt, eye) { mounted?.update(dt, eye); },
-    unload() { scope?.dispose(); scope = mounted = null; },
+    update(dt, eye) {
+      if (!mounted || !eye) return;
+      stands.visible = Math.hypot(eye.x - x, eye.y - definition.y, eye.z - z) < reach;
+      mounted.update(dt, eye);
+    },
+    unload() { scope?.dispose(); scope = mounted = stands = null; },
   };
 }
