@@ -1,7 +1,7 @@
 import {readFileSync,writeFileSync,readdirSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {Box3,Vector3} from '../js/vendor/three/build/three.module.min.js';
-import {ASSET_LIMITS,decodeLibraryGLB} from '../js/asset-library.js';
+import {ASSET_LIMITS,CATALOGUE_FILE,CATALOGUE_INDEX,decodeLibraryGLB} from '../js/asset-library.js';
 import {decodeHeroGLB} from '../js/hero-model.js';
 import {collection} from './asset-registry.mjs';
 import { describeProductionAsset } from './asset-production.mjs';
@@ -47,7 +47,7 @@ const added={...collection.added},taken=new Set([...assets.map(a=>a.id),...Objec
 const own=new URL('./registry/',import.meta.url);
 for(const file of existsSync(own)?readdirSync(own).filter(f=>f.endsWith('.mjs')).sort():[]){
   const {rows:listed,shard}=await import(new URL(file,own));
-  if(shard&&!/^[a-z]+$/.test(shard))throw Error('shard name: '+shard);
+  if(shard&&!CATALOGUE_FILE.test('manifest-'+shard+'.json'))throw Error('shard name: '+shard);
   for(const [id,row] of Object.entries(listed)){
     if(taken.has(id))throw Error('asset id registered twice: '+id+' ('+file+')');
     taken.add(id);added[id]=row;if(shard)shardOf.set(id,shard);
@@ -125,11 +125,16 @@ assets.push({id:'kharuun-packed-sand',path:sand,format:'webp',title:'Kharuun pac
   optimization:'Resampled 1024 to 256 Lanczos and encoded WebP q78; one lightweight sRGB colour map.',
   status:'integrated in isolated showroom; browser acceptance pending'});
 // A registry file may export `shard`: its rows then get a manifest of their own.
-const save=(name,rows,shards=[])=>{
-  const text=JSON.stringify({version:1,unit:'metre',up:'+Y',...(shards.length?{shards}:{}),assets:rows},null,2)+'\n';
+const save=(name,rows,shards=[],index=null)=>{
+  const text=JSON.stringify({version:1,unit:'metre',up:'+Y',...(shards.length?{shards}:{}),...(index?{index}:{}),assets:rows},null,2)+'\n';
   if(rows.length>ASSET_LIMITS.registry||Buffer.byteLength(text)>ASSET_LIMITS.manifestBytes)throw Error('manifest limit: '+name+' has '+rows.length+' rows');
   writeFileSync('assets/'+name,text);
   return {file:name,bytes:Buffer.byteLength(text),sha256:hash(text)};
 };
-const shards=Array.from(new Set(shardOf.values()),name=>save('manifest-'+name+'.json',assets.filter(a=>shardOf.get(a.id)===name)));
-save('manifest.json',assets.filter(a=>!shardOf.has(a.id)),shards);
+const names=[...new Set(shardOf.values())].sort();
+const shards=names.map(name=>save('manifest-'+name+'.json',assets.filter(a=>shardOf.get(a.id)===name)));
+// Where each partitioned ID lives, so the game need not read catalogues to find it.
+const listed=JSON.stringify({version:1,catalogues:Object.fromEntries(names.map(name=>['manifest-'+name+'.json',assets.filter(a=>shardOf.get(a.id)===name).map(a=>a.id)]))})+'\n';
+if(Buffer.byteLength(listed)>ASSET_LIMITS.manifestBytes)throw Error('catalogue index limit');
+writeFileSync('assets/'+CATALOGUE_INDEX,listed);
+save('manifest.json',assets.filter(a=>!shardOf.has(a.id)),shards,{file:CATALOGUE_INDEX,bytes:Buffer.byteLength(listed),sha256:hash(listed)});

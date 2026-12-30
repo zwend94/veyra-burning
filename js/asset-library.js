@@ -11,6 +11,9 @@ import { finishProfile, canFinish, applyRigidFinish } from './surface-finish.js'
 const CAP=256*1024,MAX_NODES=48,WIDTH={SCALAR:1,VEC3:3,VEC4:4},MATERIALS=3;
 // A larger manifest is metadata only. Models remain lazy and ref-counted;
 // cap both resident distinct models and clone leases (including in-flight loads).
+// Partitioned catalogues are `manifest-<planet or family>[-<scope>].json`.
+export const CATALOGUE_FILE=/^manifest-[a-z]+(?:-[a-z]+)*[.]json$/;
+export const CATALOGUE_INDEX='catalogue-index.json';
 export const ASSET_LIMITS=Object.freeze({registry:256,manifestBytes:1024*1024,resident:64,leases:256,concurrentLoads:4,loadTimeoutMs:30000});
 const MiB=1024*1024;
 // Tighter than the resident count alone on phones and low-memory devices. Counts
@@ -194,7 +197,9 @@ export function mergeManifestShard(base,shard){
 
 export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget(),renderer=()=>null}={}) {
   const entries=new Map(),waiting=[],held={bytes:0,triangles:0};
-  let manifest,sharded,leases=0,loading=0,gpuBytes=0;
+  let manifest,sharded,byId,where,leases=0,loading=0,gpuBytes=0;
+  const catalogues=new Map();
+  const assetsRoot=new URL('assets/',root);
   // Cancel queued downloads before they take a slot. An active parse keeps
   // its reservation until its worker returns and any late result is disposed.
   async function inTurn(work, signal){
@@ -221,17 +226,67 @@ export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget(
     })().catch(e=>{manifest=null;throw e;});
     return manifest;
   }
-  async function listing() {
+  // Passing the IDs about to be used loads the catalogues that hold them. A
+  // catalogue that cannot be fetched is left out, so a caller falls back.
+  async function listing(ids) {
     const {assets:base}=await baseListing();
+    if(ids)await ensure(ids).catch(()=>{});
     return sharded??base;
   }
-  async function addShard(rows) {
-    const {assets:base}=await baseListing();
-    // The accumulated catalogue is already validated. Apply the per-shard
-    // limits only to the incoming rows and publish atomically after cloning.
+  // The accumulated catalogue is already validated. Apply the per-shard limits
+  // only to the incoming rows and publish atomically after cloning.
+  function publish(base,rows) {
     const prior=sharded??base;
     mergeManifestShard(prior,rows);
-    sharded=[...prior,...structuredClone(rows)];
+    const added=structuredClone(rows);
+    sharded=[...prior,...added];
+    if(byId)for(const a of added)byId.set(a.id,a);
+  }
+  async function addShard(rows) {
+    publish((await baseListing()).assets,rows);
+  }
+  const find=async id=>{
+    const {assets:base}=await baseListing();
+    byId??=new Map((sharded??base).map(a=>[a.id,a]));
+    return byId.get(id);
+  };
+  // One download per catalogue, shared by everyone waiting; failure is forgotten.
+  function loadCatalogue(file) {
+    let pending=catalogues.get(file);
+    if(!pending){
+      pending=(async()=>{
+        const v=await baseListing(),descriptor=v.shards?.find(row=>row.file===file);
+        ok(descriptor,'unknown asset catalogue');
+        const rows=await fetchManifestShard(assetsRoot,descriptor,fetcher);
+        // Rows handed to addShard earlier are not added a second time.
+        const known=new Set((sharded??v.assets).map(a=>a.id));
+        if(!rows.every(a=>known.has(a.id)))publish(v.assets,rows);
+      })().catch(e=>{catalogues.delete(file);throw e;});
+      catalogues.set(file,pending);
+    }
+    return pending;
+  }
+  // Which catalogue holds an ID. Fetched once, and only when an ID is missing.
+  function index() {
+    return where??=(async()=>{
+      const {index:descriptor}=await baseListing();
+      if(!descriptor)return new Map();
+      const v=await fetchListed(assetsRoot,descriptor,fetcher,descriptor.file===CATALOGUE_INDEX);
+      ok(v?.version===1&&v.catalogues&&typeof v.catalogues==='object','asset catalogue index');
+      return new Map(Object.entries(v.catalogues).flatMap(([file,ids])=>ids.map(id=>[id,file])));
+    })().catch(e=>{where=null;throw e;});
+  }
+  async function ensure(ids) {
+    const missing=[];
+    for(const id of ids)if(id&&!await find(id))missing.push(id);
+    if(!missing.length)return;
+    const at=await index();
+    await Promise.all([...new Set(missing.map(id=>at.get(id)).filter(Boolean))].map(loadCatalogue));
+  }
+  // Every declared catalogue, for tools that list the whole library.
+  async function loadAll() {
+    const {shards=[]}=await baseListing();
+    await Promise.all(shards.map(row=>loadCatalogue(row.file)));
   }
   function finish(entry) {
     entry.decoded?.dispose();
@@ -239,7 +294,8 @@ export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget(
   }
   async function load(entry,id) {
     const signal = AbortSignal.any([entry.controller.signal, AbortSignal.timeout(ASSET_LIMITS.loadTimeoutMs)]);
-    const info=(await listing()).find(a=>a.id===id&&a.format==='glb');
+    await ensure([id]);
+    const info=[await find(id)].find(a=>a?.format==='glb');
     signal.throwIfAborted();
     ok(info&&/^assets\/[a-z-]+\/[a-z0-9-]+\.glb$/.test(info.path)&&HASH.test(info.sha256),'unknown model or path');
     const standard=info.profile==='gltf2';
@@ -325,7 +381,7 @@ export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget(
     }catch(error){release();throw error;}
   }
   const shardDescriptor = async name => (await baseListing()).shards?.find(row => row.file === name);
-  return {get,listing,addShard,shardDescriptor,usage:()=>({...held,loading,queued:waiting.length}),resources:()=>({gpuBytes,resident:entries.size,leases})};
+  return {get,listing,addShard,shardDescriptor,loadCatalogue,loadAll,usage:()=>({...held,loading,queued:waiting.length}),resources:()=>({gpuBytes,resident:entries.size,leases})};
 }
 let assetRenderer;
 export function setAssetRenderer(renderer){assetRenderer=renderer;}
@@ -335,13 +391,16 @@ export const acquireAsset=(id,options)=>library.get(id,options).catch(e=>{
   if(!options?.signal?.aborted)globalThis.VBTelemetry?.capture('asset-load',e);
   throw e;
 });
-export const assetManifest=()=>library.listing();
+export const assetManifest=ids=>library.listing(ids);
+export const loadAssetCatalogue=file=>library.loadCatalogue(file);
+export const loadAssetCatalogues=()=>library.loadAll();
 export const addManifestShard=rows=>library.addShard(rows);
 export const manifestShardDescriptor=name=>library.shardDescriptor(name);
 
-export async function fetchManifestShard(root, descriptor, fetcher=fetch) {
+// A file the base manifest names, taken only at its exact size and digest.
+async function fetchListed(root,descriptor,fetcher,named) {
   const {file,bytes,sha256}=descriptor ?? {};
-  ok(/^manifest-[a-z]+[.]json$/.test(file)&&Number.isSafeInteger(bytes)&&bytes>0&&bytes<=ASSET_LIMITS.manifestBytes&&HASH.test(sha256),'manifest shard descriptor');
+  ok(named&&Number.isSafeInteger(bytes)&&bytes>0&&bytes<=ASSET_LIMITS.manifestBytes&&HASH.test(sha256),'manifest shard descriptor');
   const url=new URL(file,root);
   url.searchParams.set('sha256',sha256);
   const checked=async cache=>{
@@ -351,12 +410,14 @@ export async function fetchManifestShard(root, descriptor, fetcher=fetch) {
     ok(await matchesAssetHash(data,sha256),'manifest digest mismatch');
     return JSON.parse(new TextDecoder().decode(data));
   };
-  let shard;
-  try{shard=await checked('default');}
+  try{return await checked('default');}
   catch(error){
     if(!/manifest (?:digest|size) mismatch/.test(error.message))throw error;
-    shard=await checked('reload');
+    return checked('reload');
   }
+}
+export async function fetchManifestShard(root, descriptor, fetcher=fetch) {
+  const shard=await fetchListed(root,descriptor,fetcher,CATALOGUE_FILE.test(descriptor?.file));
   ok(shard?.version===1&&Array.isArray(shard.assets),'manifest shard version');
   return shard.assets;
 }

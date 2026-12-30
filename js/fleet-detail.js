@@ -84,7 +84,7 @@ export function createFleetDetail({ acquire = acquireAsset, manifest = assetMani
       // The crown is also used as a base fitting on other hulls; only the
       // named civic station is eligible for its close-up detail variant.
       if(desired&&desired!==CROWN){
-        const entries=await manifest().catch(()=>[]);
+        const entries=await manifest([CROWN,desired]).catch(()=>[]);
         if(!compatibleQualityAsset(entries.find(a=>a.id===CROWN),entries.find(a=>a.id===desired)))selected=CROWN;
       }
       if(!current()||(slot.meshes.length&&slot.mounted===selected))return;

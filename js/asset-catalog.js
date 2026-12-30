@@ -88,7 +88,7 @@ export function createAssetCatalog(packages, { acquire = acquireAsset, manifest 
         permits(asset) {
           const canonical = canonicalAssetId(asset);
           if (allowed.has(canonical)) return true;
-          return manifest().then(rows => allowed.has(rows.find(row => row.id === canonical)?.variantOf));
+          return manifest([canonical]).then(rows => allowed.has(rows.find(row => row.id === canonical)?.variantOf));
         },
       });
       if (signal?.aborted) close();
