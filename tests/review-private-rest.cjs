@@ -29,7 +29,8 @@ const {open}=require('./lib.cjs');
    const v=await p.evaluate(async()=>{
     const p=VB.G.places.find(q=>q.id==='owned-capital-berth'),c=p.cap.pos,initial=VB.P.pos.toArray(),h=VB.G.handles.find(h=>h.label==='Rest in your bunk'&&h.zone===VB.G.zone);
     if(!h)return {ok:false,why:'real bunk absent'};
-    const steps=[[0,15],[0,-5],[0,-30],[0,-48],[0,-65],[0,-88],[-8,-98],[-14,-98],[-16,-98]].map(([x,z])=>[c.x+x,c.z+z]);
+    const spot=p.spots.briefCapitalBunk.clone().sub(c);
+    const steps=[[0,15],[0,-5],[0,-30],[0,-48],[0,-65],[-9.2,-65],[-10,-67],[spot.x+2,spot.z]].map(([x,z])=>[c.x+x,c.z+z]);
     let walked=0,frames=0;
     try{for(const [x,z] of steps){while(frames++<5000&&VB.P.alive&&VB.G.mode==='foot'&&!VB.ui.isOpen()){
       const dx=x-VB.P.pos.x,dz=z-VB.P.pos.z,d=Math.hypot(dx,dz);if(d<.55)break;

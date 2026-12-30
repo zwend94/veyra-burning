@@ -16,13 +16,13 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Confirm exact runtime and review-only changes
         run: |
-          test "$(git rev-parse HEAD~1)" = 90381d16b1c2c81ec546e7a8ce20e7a4155263c1
+          test "$(git rev-parse HEAD~2)" = 90381d16b1c2c81ec546e7a8ce20e7a4155263c1
           test "$(git rev-parse 90381d16b1c2c81ec546e7a8ce20e7a4155263c1^{tree})" = 3bd5c8fc21adfa9bf12be7decb05d493e651a857
           git diff --exit-code 90381d16b1c2c81ec546e7a8ce20e7a4155263c1 HEAD -- js assets docs index.html css HANDOFF.md QA_REPORT.md ROADMAP.md
           node --check tests/review-private-rest.cjs
