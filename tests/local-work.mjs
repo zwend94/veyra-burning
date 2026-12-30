@@ -169,7 +169,7 @@ for (let d = D + 1; d < D + 12; d++) W.rule(1 - W.verdictOf(W.petitionOf(d)), d)
 {
   fresh();
   const { P, interaction } = await imp('player.js'), { ui } = await imp('ui.js'),
-    { surfaceFor, orbitFor, registerOrbit } = await imp('universe.js'), Board = await imp('work-boards.js'),
+    { surfaceFor, orbitFor, registerOrbit, prepareZone } = await imp('universe.js'), Board = await imp('work-boards.js'),
     J = await imp('journal.js'), {createSaves,stow,unstow} = await imp('saves.js');
   J.journalLoad(); if(!orbitFor('space'))registerOrbit({zone:'space'});
   const p=surfaceFor('chandra'), oldApi=G.api, oldPlayer=G.player, oldToast=ui.toast, oldBanner=ui.banner, now=Date.now;
@@ -184,7 +184,7 @@ for (let d = D + 1; d < D + 12; d++) W.rule(1 - W.verdictOf(W.petitionOf(d)), d)
   const old=W.petitionOf(day), next=W.petitionOf(day+1), claim=c=>doc.uiRoot.all().find(q=>q.dataset.k==='rule-'+W.verdictOf(c));
   const state=()=>JSON.stringify({credits:G.credits,flags:G.flags,rpg:R.rpgSave(),journal:J.journalSave()});
   try {
-    p.load();Board.buildWork('chandra');const site=Board.sites.find(q=>q.kind==='stand');assert.ok(site);P.pos.copy(site.handle.pos);P.body.p.copy(site.pos);
+    await prepareZone('chandra');p.load();Board.buildWork('chandra');const site=Board.sites.find(q=>q.kind==='stand');assert.ok(site);P.pos.copy(site.handle.pos);P.body.p.copy(site.pos);
     Date.now=()=>day*864e5+86399900;
     const it=interaction();assert.match(it?.t,/petition/i);it.f();
     const oldClaim=claim(old);assert.equal(oldClaim.textContent,old.claims[W.verdictOf(old)]);assert.ok(doc.uiRoot.textContent.includes(old.title));

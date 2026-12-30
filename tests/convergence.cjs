@@ -21,7 +21,7 @@ require('./lib.cjs').run(async p => {
         throw Error('a conversation did not end: ' + document.querySelector('.talk').innerText);
       },
       fly(q) { const v = G.vehicles.find(v => v.type === G.ship); if (G.mode === 'foot') { VB.enter(v); W.run(.1); } G.veh.pos.copy(q); G.veh.vel.set(0, 0, 0); G.veh.thr = 0; P.pos.copy(q); },
-      async stand(q) { const z = G.zone; if (G.mode !== 'foot') { VB.spawnAt({ city: 'halden', space: 'zenith', kharuun: 'ashwater', elyndra: 'crownwater', chandra: 'chandra-votive', habes: 'glassmere' }[z]); await wait(60); W.run(.2); } if (q) G.api.placeAtPoint(q.x + 1, q.y + .3, q.z + 1.2); W.run(.15); },
+      async stand(q) { const z = G.zone; if (G.mode !== 'foot') { await VB.spawnAt({ city: 'halden', space: 'zenith', kharuun: 'ashwater', elyndra: 'crownwater', chandra: 'chandra-votive', habes: 'glassmere' }[z]); await wait(60); W.run(.2); } if (q) G.api.placeAtPoint(q.x + 1, q.y + .3, q.z + 1.2); W.run(.15); },
       async chapter(kind) { // play one chapter to its end
         const n = G.flags.convergence?.done?.length || 0, seen = []; let stuck = 0;
         for (let i = 0; i < 400; i++) {
@@ -31,7 +31,7 @@ require('./lib.cjs').run(async p => {
           if (to || away) { // the next hop, as the hint on screen says
             const word = to?.[1] || to?.[2], home = { Kharuun: 'kharuun', Elyndra: 'elyndra', Chandra: 'chandra', Habes: 'habes', Veyra: 'city' };
             if (away) { await W.stand(); W.fly(P.pos); VB.setZone(G.zone === 'city' ? 'space' : G.zone + '-orbit'); }
-            else if (/^Fly at/.test(s)) { VB.spawnAt({ kharuun: 'ashwater', elyndra: 'crownwater', chandra: 'chandra-votive', habes: 'glassmere', city: 'halden' }[home[word]]); await wait(250); }
+            else if (/^Fly at/.test(s)) { await VB.spawnAt({ kharuun: 'ashwater', elyndra: 'crownwater', chandra: 'chandra-votive', habes: 'glassmere', city: 'halden' }[home[word]]); await wait(250); }
             else VB.setZone(home[word] === 'city' ? 'space' : home[word] + '-orbit');
             G.zone !== 'city' && W.run(.4); W.run(.2); continue;
           }

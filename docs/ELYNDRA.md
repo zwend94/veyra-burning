@@ -15,7 +15,7 @@ The native `tests/elyndra.mjs` regression first reproduced the missing hall inte
 
 ### Shattered Coast public sorting-hall service
 
-The existing furnished sorting hall at the registered chart location now provides the port's actual shared salvage/supply counter. Its public collection shelves are for already detached salvage and supplies, not for claims on the protected wreck. The same Shattered Coast Stores stock, prices, refusal and sale rules apply inside and at the original outdoor merchant. No new market, rights, charter state, geometry, reward or save authority. This adds one functional existing interior; not full region or world parity. Native movement, exact commerce and persistence evidence is recorded in [QA](../QA_REPORT.md#shattered-coast-public-sorting-hall-service).
+The existing furnished sorting hall at the registered chart location now provides the port's actual shared salvage/supply counter. Its public collection shelves are for already detached salvage and supplies, not for claims on the protected wreck. The same Shattered Coast Stores stock, prices, refusal and sale rules apply inside and at the original outdoor merchant. No new market, rights, charter state, geometry, reward or save authority. This adds one functional existing interior; not full region or world parity. Native movement, exact commerce and persistence evidence is recorded in [QA](../QA_REPORT.md#three-native-public-supply-services).
 
 ## Geography, people and activity
 
