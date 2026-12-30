@@ -217,16 +217,16 @@ export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget(
       ok(v?.version===1&&Array.isArray(v.assets)&&v.assets.length<=ASSET_LIMITS.registry,'manifest version or count');
       const ids=new Set();
       for(const a of v.assets){ok(a&&typeof a.id==='string'&&a.id.length>0&&a.id.length<=80&&!ids.has(a.id),'manifest asset id');ids.add(a.id);}
-      return v.assets;
+      return v;
     })().catch(e=>{manifest=null;throw e;});
     return manifest;
   }
   async function listing() {
-    const base=await baseListing();
+    const {assets:base}=await baseListing();
     return sharded??base;
   }
   async function addShard(rows) {
-    const base=await baseListing();
+    const {assets:base}=await baseListing();
     // The accumulated catalogue is already validated. Apply the per-shard
     // limits only to the incoming rows and publish atomically after cloning.
     const prior=sharded??base;
@@ -324,7 +324,8 @@ export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget(
         release(){if(released)return;scene.removeFromParent();try{decoded.disposeInstance?.(scene);}finally{release();}}};
     }catch(error){release();throw error;}
   }
-  return {get,listing,addShard,usage:()=>({...held,loading,queued:waiting.length}),resources:()=>({gpuBytes,resident:entries.size,leases})};
+  const shardDescriptor = async name => (await baseListing()).shards?.find(row => row.file === name);
+  return {get,listing,addShard,shardDescriptor,usage:()=>({...held,loading,queued:waiting.length}),resources:()=>({gpuBytes,resident:entries.size,leases})};
 }
 let assetRenderer;
 export function setAssetRenderer(renderer){assetRenderer=renderer;}
@@ -336,6 +337,29 @@ export const acquireAsset=(id,options)=>library.get(id,options).catch(e=>{
 });
 export const assetManifest=()=>library.listing();
 export const addManifestShard=rows=>library.addShard(rows);
+export const manifestShardDescriptor=name=>library.shardDescriptor(name);
+
+export async function fetchManifestShard(root, descriptor, fetcher=fetch) {
+  const {file,bytes,sha256}=descriptor ?? {};
+  ok(/^manifest-[a-z]+[.]json$/.test(file)&&Number.isSafeInteger(bytes)&&bytes>0&&bytes<=ASSET_LIMITS.manifestBytes&&HASH.test(sha256),'manifest shard descriptor');
+  const url=new URL(file,root);
+  url.searchParams.set('sha256',sha256);
+  const checked=async cache=>{
+    const response=await fetcher(url,{cache,signal:AbortSignal.timeout(ASSET_LIMITS.loadTimeoutMs)});
+    ok(response.ok,'manifest shard unavailable');
+    const data=await readAssetBytes(response,bytes);
+    ok(await matchesAssetHash(data,sha256),'manifest digest mismatch');
+    return JSON.parse(new TextDecoder().decode(data));
+  };
+  let shard;
+  try{shard=await checked('default');}
+  catch(error){
+    if(!/manifest (?:digest|size) mismatch/.test(error.message))throw error;
+    shard=await checked('reload');
+  }
+  ok(shard?.version===1&&Array.isArray(shard.assets),'manifest shard version');
+  return shard.assets;
+}
 
 // Variants use the same bounded, reference-counted model leases as native assets.
 export { registerAssetVariant, assetVariant, assetVariants } from './asset-variants.js';

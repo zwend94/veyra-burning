@@ -189,7 +189,8 @@ function options(keep=false){
   shown=browseAssets(index,category.value,subtype.value);modelSelect.replaceChildren(new Option('Select a model',''));for(const x of shown)modelSelect.add(new Option(x.title,x.id));
 }
 async function setupCatalogue(){
-  const [rows,ledger]=await Promise.all([fullManifest(),fetch(new URL('js/asset-utilization.json',assetRoot)).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+  const [{rows,complete},ledger]=await Promise.all([fullManifest(),fetch(new URL('js/asset-utilization.json',assetRoot)).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+  document.body.dataset.catalogue=complete?'complete':'base-only';
   index=assetCatalogue(rows,ledger);updateOptions(category,ASSET_CATEGORIES.filter(c=>browseAssets(index,c).length),'All categories');
   const requested=settings.get('category');if(requested&&ASSET_CATEGORIES.includes(requested))category.value=requested;
   options();
