@@ -37,6 +37,14 @@ export function registerResidence(def) {
       !Number.isSafeInteger(def.price) || def.price <= 0 || ALL_HOMES.some(h=>h.id===def.id)) return false;
   ALL_HOMES.push(Object.freeze({...def}));return true;
 }
+// A home whose world keeps the lease in its own flag. It is listed with the
+// rest once owned(flags) is true, and never joins the shared purchase or travel.
+const LEASED = [];
+export function registerLeasedResidence({ id, name, zone, place, price, owned }) {
+  if (!/^[a-z][a-z0-9_-]{0,63}$/.test(id) || typeof owned !== 'function' || [...ALL_HOMES, ...LEASED].some(h => h.id === id)) return false;
+  LEASED.push(Object.freeze({ id, name, zone, place, price, owned })); return true;
+}
+export const residenceIds = () => [...ALL_HOMES, ...LEASED].map(h => h.id);
 export function visitRegisteredResidence(id,pl,front) {
   const h=ALL_HOMES.find(h=>h.id===id&&h.zone===pl?.zone);
   if(!h||G.zone!==pl.zone||G.mode!=='foot'||!G.player?.alive||!front||G.player.pos.distanceTo(front)>4.2)return false;
@@ -74,8 +82,9 @@ export function ownedResidenceDirectory() {
     const world = zone === 'space' ? 'Zenith Exchange · Veyra orbit' : surfaceFor(zone)?.name || (zone === 'city' ? 'Veyra' : zone.charAt(0).toUpperCase() + zone.slice(1));
     return { id: h.id, name: h.name, zone, world, place: place || null, price: h.price };
   });
-  if (G.flags.elyndra?.residence === true) directory.push({ id: 'crownwater-residence', name: 'Crownwater residence', zone: 'elyndra', world: 'Elyndra', place: 'Crownwater', price: 900 });
-  if (G.flags.chandra?.residence === true) directory.push({ id: 'votive-apartment', name: 'Votive apartment', zone: 'chandra', world: 'Chandra', place: 'Votive Capital', price: 900 });
+  for (const { id, name, zone, place, price, owned } of LEASED) {
+    if (owned(G.flags) === true) directory.push({ id, name, zone, world: surfaceFor(zone)?.name || zone, place, price });
+  }
   return directory.sort((a, b) => a.world.localeCompare(b.world) || a.name.localeCompare(b.name));
 }
 
