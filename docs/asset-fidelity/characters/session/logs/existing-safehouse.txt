@@ -1,0 +1,14 @@
+ok    five city doors with wall and ground, plus separately registered orbital residence {"city":[{"id":"sump","stand":true,"wall":true},{"id":"halden","stand":true,"wall":true},{"id":"anchorage","stand":true,"wall":true},{"id":"canopy","stand":true,"wall":true},{"id":"glass","stand":true,"wall":true}],"ids":["anchorage","canopy","glass","halden","sump","zenith"],"zenith":true}
+ok    the door says what it is and offers the room {"prompt":"ERoom over the Bakery, for sale","name":"Room over the Bakery"}
+ok    buying charges once and opens the room {"own":true,"cr":18600,"open":true,"frozen":true}
+ok    gear and stacks go in and come out {"kits":2,"chits":7,"wornKept":true,"packGear":1,"chitsAfter":0,"used":2,"back":true,"chitsOne":1,"end":{"gear":1,"chits":7,"kits":2,"pack":1}}
+ok    store all leaves only what is worn, and nothing is lost
+ok    the coat changes and locked coats stay locked {"locked":true,"on":true,"look":5204548,"hooks":32,"shut":true,"inScene":true,"blade":true,"frozen":false}
+ok    travel to a room that is not owned is off, and closing resumes play
+ok    an owned street door fades into its room {"y":6001.1}
+ok    the back door leads to the other room {"place":"sump","d":0,"cr":18600}
+ok    sleep heals and moves the clock {"hp":100,"max":100,"t":0.8}
+ok    no hiding in a room while wanted
+ok    rooms, stash and coat are there after a reload {"same":true,"look":5204548,"was":"{\"own\":[\"halden\",\"sump\"],\"gear\":[{\"id\":\"salvage_coat\",\"slot\":\"coat\",\"name\":\"Masterwork Grist's Apron\",\"rarity\":2,\"fx\":{\"lootMul\":0.3,\"hpMax\":28.687,\"hpRegen\":3.463},\"desc\":\"Never washed. Finds things anyway.\"}],\"bag\":[{\"id\":\"chit\",\"n\":7},{\"id\":\"medkit\",\"n\":2}],\"coat\":\"garden\"}","now":"{\"own\":[\"halden\",\"sump\"],\"gear\":[{\"id\":\"salvage_coat\",\"slot\":\"coat\",\"name\":\"Masterwork Grist's Apron\",\"rarity\":2,\"fx\":{\"lootMul\":0.3,\"hpMax\":28.687,\"hpRegen\":3.463},\"desc\":\"Never washed. Finds things anyway.\"}],\"bag\":[{\"id\":\"chit\",\"n\":7},{\"id\":\"medkit\",\"n\":2}],\"coat\":\"garden\"}"}
+ok    nonsense in a save is dropped {"own":["halden"],"gear":[],"bag":[{"id":"medkit","n":3}],"coat":"rust"}
+ok    no page errors

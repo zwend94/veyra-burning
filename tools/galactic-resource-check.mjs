@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { readManifests } from './asset-manifests.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -208,7 +209,7 @@ export function formatAssetCredits(assetOrigins, manifest) {
 async function main(args) {
   const readJson = async path => JSON.parse(await readFile(new URL(path, ROOT), 'utf8'));
   const registry = await readJson('docs/data/external-resources.json');
-  const manifest = await readJson('assets/manifest.json');
+  const manifest = readManifests();
   const errors = [...checkResourceRegistry(registry), ...checkAssetProvenance(registry, manifest)];
   if (!errors.length) errors.push(...await checkAssetBytes(registry.assetOrigins, manifest));
   if (errors.length) throw new Error(errors.join('\n'));

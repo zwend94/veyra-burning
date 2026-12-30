@@ -1,0 +1,19 @@
+ok  twelve original frames across five tiers reuse six hilt geometries and register as equipment
+ok  default exact legacy profile and distinct gameplay trade-offs
+ok  frame equipment keeps grip and keystone independent and respects story/level
+ok  the production merchants and Odessa bench expose actual forms; recipes obey unlocks
+ok  mastery awards bounded progress per landed action, colors need ownership
+ok  Format-2 extension round-trips new form and components; old saves retain standard
+model standard meshes 6 triangle vertices 606
+model duet meshes 6 triangle vertices 678
+model counterpoise meshes 10 triangle vertices 1092
+model bolster meshes 14 triangle vertices 1350
+model cant meshes 6 triangle vertices 714
+model ballast meshes 6 triangle vertices 750
+model ember meshes 6 triangle vertices 606
+model tally meshes 6 triangle vertices 714
+model listener meshes 10 triangle vertices 1092
+model wardline meshes 14 triangle vertices 1350
+model convergence meshes 6 triangle vertices 714
+model vigil meshes 6 triangle vertices 678
+ok  real animated rig builds twelve distinct procedural silhouettes and swaps without retained instance trails

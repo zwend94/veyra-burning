@@ -1,0 +1,31 @@
+"""Character designs: which modules a recipe wears, and how densely each tier builds them."""
+import numpy as np
+import parts as P
+TIERS = [
+    dict(tier=0, round=18, high=9, front=4, front_high=5, strap=8, skirt=4, panel=8, dot=5, arm_round=9, arm_long=8, plate=6, plate_high=3, sash=2, boot=4, foot=5, foot_round=8, leg=6, cap=18, cap_rows=5, locks=[], lock_steps=4, lock_seg=3, knot=0, beard=14, beard_size=1.2, brow=0, eye=6),
+    dict(tier=1, round=22, high=11, front=5, front_high=7, strap=9, skirt=5, panel=10, dot=6, arm_round=11, arm_long=10, plate=7, plate_high=4, sash=2, boot=5, foot=6, foot_round=9, leg=7, cap=26, cap_rows=6, locks=[(16, .02, .020, .0030)], lock_steps=5, lock_seg=3, knot=4, beard=50, beard_size=1.2, brow=0, eye=8),
+    dict(tier=2, round=30, high=14, front=7, front_high=9, strap=12, skirt=7, panel=14, dot=6, arm_round=14, arm_long=17, plate=9, plate_high=5, sash=3, boot=9, foot=9, foot_round=12, leg=12, cap=36, cap_rows=8, locks=[(30, .0, .0145, .0024), (22, .0, .0130, .0024)], lock_steps=6, lock_seg=4, knot=6, beard=180, beard_size=1.1, brow=0, eye=12),
+    dict(tier=3, round=48, high=24, front=9, front_high=14, strap=20, skirt=11, panel=24, dot=9, arm_round=20, arm_long=32, plate=15, plate_high=7, sash=4, boot=14, foot=14, foot_round=16, leg=16, cap=44, cap_rows=9, locks=[(50, .0, .0125, .0017), (44, .0, .0110, .0017), (36, .0, .0100, .0017)], lock_steps=8, lock_seg=4, knot=8, beard=330, beard_size=1.0, brow=24, eye=20),
+]
+def lord_malek(human, head, pal, D):
+    coat, S = P.tailcoat(pal, D); neck = lambda a, y: head.neck(np.asarray(a), np.asarray(y)); out = [*coat]
+    if D['tier']: out += P.buttons(S, pal, D)
+    if D['tier'] >= 2: out += P.measure_ticks(S, pal, D)
+    for s in 'LR': out += P.sleeve(s, pal, D) + P.boots(s, pal, D)
+    out += P.pauldron('L', pal, D) + P.epaulette('R', S, pal, D) + P.belt(S, pal, D) + P.tally_rods(S, pal, D) + P.sash(S, pal, D) + P.trousers(human, pal, D) + P.collar(human, neck, pal, D)
+    out += head.hair_swept_knot(pal, D) + head.eyes(pal, D) + [head.mouth_bag()]; face = head.beard(pal, D) + ([head.brows(pal, D)] if D['brow'] else [])
+    return [p for p in out if p], face
+def carnivorous(human, head, pal, D):
+    """The pilot: open flight jacket, wound scarf, lift pack, one plated shoulder."""
+    neck = lambda a, y: head.neck(np.asarray(a), np.asarray(y)); coat, S = P.tailcoat(pal, D, .97, .30, hem=.66, lap=False, trim='cloth'); out = [*coat] + P.open_front(S, pal, D) + P.scarf(neck, S, pal, D) + P.boost_pack(S, pal, D)
+    for s in 'LR': out += P.sleeve(s, pal, D, .97, trim='cloth') + P.boots(s, pal, D)
+    out += P.pauldron('L', pal, D, 2, ticks=False, size=.80) + P.belt(S, pal, D) + P.pouches(S, pal, D) + P.trousers(human, pal, D) + head.hair_crop(pal, D) + head.eyes(pal, D) + [head.mouth_bag()]
+    return [p for p in out if p], [head.brows(pal, {**D, 'brow': D['brow'] or 9, 'brow_size': 1 if D['brow'] else 1.7})]
+def odessa(human, head, pal, D):
+    """The shipwright: long teal work coat open over a cream shirt, rust scarf, silver knot, belt of small tools."""
+    neck = lambda a, y: head.neck(np.asarray(a), np.asarray(y)); narrow = [(y, rx * (1 - .10 * np.exp(-((y - 1.08) / .10) ** 2) + .05 * np.exp(-((y - .90) / .10) ** 2)), rz, cz) for y, rx, rz, cz in P.COAT]
+    coat, S = P.tailcoat(pal, D, .93, .22, hem=.56, lap=False, trim='cloth', table=narrow); out = [*coat] + P.open_front(S, pal, D) + P.scarf(neck, S, pal, D)
+    for s in 'LR': out += P.sleeve(s, pal, D, .92, trim='cloth') + P.boots(s, pal, D)
+    out += P.belt(S, pal, D) + P.pouches(S, pal, D) + P.tally_rods(S, pal, D, -.72) + P.trousers(human, pal, D) + head.hair_swept_knot(pal, D) + head.eyes(pal, D) + [head.mouth_bag()]
+    return [p for p in out if p], [head.brows(pal, {**D, 'brow': D['brow'] or 9, 'brow_size': 1 if D['brow'] else 1.5})]
+DESIGNS = {'lord-malek': lord_malek, 'carnivorous': carnivorous, 'odessa': odessa}
