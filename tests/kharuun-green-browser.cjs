@@ -18,7 +18,7 @@ require('./lib.cjs').run(async p=>{
   const lim=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMB:260}:{draws:225,ktris:1460,geometries:540,textures:100,heapMB:245};
   p.ok(Object.keys(lim).every(k=>s[k]!=null&&s[k]<=lim[k]),'unchanged strict '+n+' '+JSON.stringify(s));
  };
- await p.evaluate(()=>{VB.G.flags.kharuun={step:5,choice:'cut',act2:{step:6,choice:'deal'},act3:{step:6,choice:'local',evidence:7},act4:{step:5,choice:'audit',receipts:7},act5:{step:4,choice:'brokered',witnesses:7}};VB.G.credits=5000;VB.spawnAt('aureate-terrace','kharuun');});await p.settleScene();
+ await p.evaluate(async()=>{VB.G.flags.kharuun={step:5,choice:'cut',act2:{step:6,choice:'deal'},act3:{step:6,choice:'local',evidence:7},act4:{step:5,choice:'audit',receipts:7},act5:{step:4,choice:'brokered',witnesses:7}};VB.G.credits=5000;await VB.spawnAt('aureate-terrace','kharuun');});await p.settleScene();
  const {GREEN,GREEN_ROADS}=await p.evaluate(()=>import('/js/khgreen-data.js').then(m=>({GREEN:m.GREEN,GREEN_ROADS:m.GREEN_ROADS})));
  const xy=q=>[q.x,q.z],a=GREEN[0],b=GREEN[1];
  if(phone){const v=await p.locator('#tl-stick').boundingBox(),x=v.x+v.width*.5,y=v.y+v.height*.55,cdp=await p.context().newCDPSession(p),old=await p.evaluate(()=>VB.P.pos.toArray());await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-35}]});await run(.45);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();p.ok(await p.evaluate(old=>Math.hypot(VB.P.pos.x-old[0],VB.P.pos.z-old[2])>.2,old),'actual visible mobile joystick in Aureate arriving plaza');}
