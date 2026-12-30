@@ -15,6 +15,7 @@ import { audio } from './audio.js';
 import * as P from './metro-plan.js';
 import { ASSET_QUALITY, qualityAssetId, compatibleQualityAsset } from './asset-quality.js';
 import { characterManifest } from './character-shard.js';
+import { mergeGeometries } from './vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LANDMARKS, landmarkModel, fitTransform } from './metro-landmarks.js';
 
 export const METRO_NAMES = { anwe: 'Registrar Anwe', sarrow: 'Speaker Sarrow', ilse: 'Keeper Ilse', quellan: 'Envoy Quellan' };
@@ -138,23 +139,60 @@ let listed = null, entries = null;
 const manifestIds = () => listed ??= assetManifest().then(a => entries = new Map(a.map(e => [e.id,e]))).catch(() => new Map());
 function swapOut(s) {
   const had = !!s.inst; dropDetail(s);
-  if (s.inst) { s.inst.removeFromParent(); s.inst.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); s.inst = null; }
+  if (s.inst) { disposeInstances(s.inst); s.inst = null; }
   s.lease?.release(); s.lease = null; s.pending = false; s.vendorManifestDenied = false; s.vendorDetailWanted = false; s.cost=0; s.epoch = (s.epoch || 0) + 1;
   if (had) buildPlaceholders();
 }
-// Each primitive of the model becomes one instanced mesh over all of that slot's anchors
+// Release only private batch geometry; the model lease still owns all original
+// geometry and regional material instances shared with other consumers.
+function disposeInstances(group) {
+  group.removeFromParent();
+  group.traverse(o => { if (o.isInstancedMesh) { o.dispose(); if (o.userData.metroVendorBatch) o.geometry.dispose(); } });
+}
+// These surveyed keeper copies have always been static in the Metro; the
+// separate library actor still retains its original joints and animation clips.
+// Bake the same node transforms into private indexed geometry, grouping by the
+// exact leased material object. This replaces nine draws with two per vendor
+// group without changing its triangle count, lighting or material properties.
+function vendorBatches(parts) {
+  const byMaterial = new Map(), merged = [];
+  try {
+    for (const o of parts) {
+      if (Array.isArray(o.material) || !o.geometry.index || o.material.transparent || o.isSkinnedMesh) return null;
+      // The compact vendor hierarchy is translation-only. Do not normalize
+      // authored normals by applying an identity normal matrix to the clone;
+      // preserve every original normal/color bit and transform only positions.
+      const e = o.matrixWorld.elements;
+      if (e[0] !== 1 || e[5] !== 1 || e[10] !== 1 || e[15] !== 1 || [1,2,3,4,6,7,8,9,11].some(i => e[i] !== 0)) return null;
+      const list = byMaterial.get(o.material) || [], geometry = o.geometry.clone();
+      byMaterial.set(o.material, list);
+      geometry.attributes.position.applyMatrix4(o.matrixWorld); list.push(geometry);
+    }
+    for (const [material, geometries] of byMaterial) {
+      const geometry = mergeGeometries(geometries);
+      if (!geometry) return null;
+      merged.push({geometry, material, matrixWorld:new THREE.Matrix4(), owned:true});
+    }
+    return merged;
+  } finally {
+    for (const list of byMaterial.values()) for (const g of list) g.dispose();
+    if (merged.length !== byMaterial.size) for (const o of merged) o.geometry.dispose();
+  }
+}
+// Each primitive of other models becomes one instanced mesh over all anchors.
 function instances(scene, anchors, slot, entry) {
-  const group = new THREE.Group(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V3(0, 1, 0);
-  scene.updateMatrixWorld(true);
-  scene.traverse(o => {
-    if (!o.isMesh) return;
+  const group = new THREE.Group(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V3(0, 1, 0), parts = [];
+  scene.updateMatrixWorld(true); scene.traverse(o => { if (o.isMesh) parts.push(o); });
+  const submissions = slot === 'market-vendor' ? vendorBatches(parts) || parts : parts;
+  for (const o of submissions) {
     const inst = new THREE.InstancedMesh(o.geometry, o.material, anchors.length);
+    if (o.owned) inst.userData.metroVendorBatch = true;
     anchors.forEach((p, i) => {
       const {scale,offset}=fitTransform(slot,p,entry.boundsM); q.setFromAxisAngle(up,p.ry||0);
       m.compose(V3(...p.at).add(V3(...offset).applyQuaternion(q)),q,V3(...scale)).multiply(o.matrixWorld); inst.setMatrixAt(i,m);
     });
     inst.computeBoundingSphere(); group.add(inst);
-  });
+  }
   return group;
 }
 // The copy of each model nearest the eye is drawn from its authored detail variant, one lease a slot:
@@ -176,7 +214,7 @@ function dropDetail(s) {
       }
       inst.setMatrixAt(n.i, m); inst.instanceMatrix.needsUpdate = true;
     }
-    n.group.removeFromParent(); n.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); });
+    disposeInstances(n.group);
   }
   n.lease?.release();
 }

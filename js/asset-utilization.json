@@ -1025,10 +1025,10 @@
   },
   "market-vendor-medium": {
     "status": "Partial",
-    "locations": "Exact original Apache-2.0 geometry; bounded native Metro replacement at the existing Legation anchor as High fallback, rendered/device acceptance pending."
+    "locations": "Exact original Apache-2.0 geometry; bounded native Metro two-material replacement at the existing Legation anchor as High fallback, rendered/device acceptance pending."
   },
   "market-vendor-high": {
     "status": "Partial",
-    "locations": "Exact original Apache-2.0 geometry; bounded native Metro High replacement at the existing Tacet Lamp Stall anchor, rendered/device acceptance pending."
+    "locations": "Exact original Apache-2.0 geometry; bounded native Metro two-material High replacement at the existing Tacet Lamp Stall anchor, rendered/device acceptance pending."
   }
 }
