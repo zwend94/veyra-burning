@@ -83,6 +83,10 @@ exposed to this session; not used. No paid service was called.
 
 fal and Magnific were not among this session's tools, and no paid generation was approved (Meshy needs spend), so the twelve models were authored in the already approved Blender 4.2.23 LTS route (`tools/blender/worlds.py`). No provider output, credits or account access to report. The eight Kharuun models that followed the same day (`tools/blender/kharuun.py`) took the same route. Twelve furnishings then came from Poly Haven (CC0) through `tools/intake/`; its API and file downloads answered from this session, while kenney.nl, poly.pizza and itch.io refused (403).
 
+## Capital fleet run — 2026-12-30 (PR #531)
+
+fal, Magnific and Blender were not available to this session; no paid call was made. Ship interiors and fittings are native geometry ([justification](ASSET_UTILIZATION.md#free-resource-justification-capital-fittings)). Subagents: two Haiku scouts for history and free assets, one `visual-critic` review of Low-quality captures.
+
 ## Historical audit — 2026-12-27
 
 The following records preserve prior evidence. They are not current connection/balance/quota assertions. The former procedural-first policy is superseded by root AGENTS.md; validation requirements remain binding.

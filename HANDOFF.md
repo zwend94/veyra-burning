@@ -10,6 +10,13 @@ The following exact previous snapshots are retained as historical evidence, not 
 
 # Current verified takeover handoff — 2026-12-29
 
+## Capital fleet and civilian orbits, PR #531, draft, 2026-12-30
+
+Branch `claude/quirky-clarke-h9oy3x`; not merged or deployed. Implemented and integrated on the branch: the eleven remaining capital hulls (all fifteen now playable), shipboard crew, stores and upkeep, helm control, and a civilian station package in each of the five orbits. Start with [capital ships](docs/CAPITAL_SHIPS.md) and [orbit packages](docs/FLEET_ORBIT.md#civilian-orbit-packages-all-five-orbits); evidence in [QA](QA_REPORT.md#capital-fleet-and-civilian-orbits--2026-12-30).
+
+- **Integrator:** `js/main.js`, `js/universe.js` (`extendOrbit`), `tests/suite.cjs` and `tools/ci-plan.cjs` are shared files.
+- **Not done:** owner visual review, pad input, physical phone, `gfx.cjs`.
+
 ## Material pipeline, 2026-12-30
 
 Draft PR #515 (`feature/material-production`): original material recipes and three native examples, not merged or deployed. Merge steps for the integration coordinator are in the PR description. How to extend it, costs and limits: [material pipeline](docs/MATERIAL_PIPELINE.md). Open: owner visual review and physical devices.

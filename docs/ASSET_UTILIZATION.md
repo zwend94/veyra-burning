@@ -408,6 +408,25 @@ Twelve Poly Haven CC0 models, simplified by `tools/build-intake-assets.mjs`, sta
 | `quarters-sofa-medium` | Mounted | Near-field detail of `quarters-sofa` at Footings [20.6,41.4]; 2,300 triangles / 1 draws. |
 | `quarters-sofa-high` | Mounted | Near-field detail of `quarters-sofa` at Footings [20.6,41.4]; 2,728 triangles / 1 draws. |
 
+## Capital ship decks, hulls and orbit counters (documented exception)
+
+Eleven capital hulls (`js/capital-hulls.js`), their rooms (`js/capital-deck.js`) and the register desk and shop counter of the five civilian orbit stations (`js/orbit-content.js`) are native `Kit` geometry. They reuse the walkable owned-ship hangar, the station hulls and the orbit, merchant and docking registries; no new asset file is added.
+
+### Free-resource justification: capital fittings
+
+Level 1 (reuse of native systems) for everything with an existing owner, level 5 (native geometry) for the fittings. Nothing was downloaded.
+
+| Considered | Licence evidence | Why not used |
+|---|---|---|
+| Registered `cargo-crate`, `-medium`, `-high` | `assets/manifest.json`, Apache-2.0 | 3 draws each; a hold or warehouse needs many crates of differing size, while deck crates merge into the hull's own buffers |
+| Registered `street-tree` | `assets/manifest.json`, Apache-2.0 | a Halden street tree; one draw and an asset lease per plant against beds that otherwise add no draws |
+| Registered `chandra-garden-arcade` | `assets/manifest.json`, Apache-2.0 | a Chandra civic structure, not a shipboard planter |
+| [Kenney Space Kit](https://opengameart.org/content/space-kit-remade) | CC0 stated on that page; the licence inside the archive was not checked | modular station and vehicle pieces; the rooms need furniture built to authored collision and walking lanes, in each hull's own palette |
+| [Quaternius Ultimate Modular Sci-Fi](https://quaternius.com/packs/ultimatemodularscifi.html) | CC0 on the creator's pack page | environment props needing conversion and a lease per type; same collision and palette reasons |
+| [Poly Haven planter box](https://polyhaven.com/a/planter_box_01) and [medical box](https://polyhaven.com/a/medical_box) | CC0 ([terms](https://polyhaven.com/license)) | textured, worn workshop style that does not match a ship interior, with textures to pay for per model |
+
+A later art pass may replace individual fittings with registered GLBs where the draw and texture budgets allow.
+
 ## Original settlement craft
 
 Modelled in Blender by `tools/blender/craft.py`, built by `tools/build-craft-assets.mjs`.

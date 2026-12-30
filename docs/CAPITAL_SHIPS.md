@@ -16,6 +16,18 @@ The owner requires capital ships, and all later orbital and capital-fleet work, 
 ## Helm control
 A player aboard can take the conn from an authored bridge helm, or from the navigation console on every hull. The ordinary walk controls (keys, pad or touch stick) drive thrusters, look input turns the outside camera, and Use holds the position. The ship moves on a flat station plane within 1,200 m of its berth anchor, clear of the orbit's other hulls and worlds, with its heading fixed because deck collision is axis-aligned. The parked craft rides along, the berth is rebuilt where the ship stops, and the optional `capitalFleet.mooring` pair keeps it through Continue until a passage or another hull is deployed. Speed and response follow the hull's skip-drive profile and length. `node tests/capital-helm.mjs` covers all fifteen hulls. Desktop keys were checked in a local software-rendered browser; pad and touch input have not been.
 
+## The fifteen playable hulls
+All fifteen catalogue designs are on sale at public shipyards. The three corvettes and the Resolute keep their earlier geometry, byte for byte. The other eleven are one silhouette and one deck plan each in [capital-hulls.js](../js/capital-hulls.js), furnished by [capital-deck.js](../js/capital-deck.js) behind the shared walkable hangar, with a bridge, quarters and the civilian services of their plan.
+
+| Feature | Implementation |
+| --- | --- |
+| Purchase order | Cruiser needs a frigate, carrier a cruiser, dreadnought a carrier (`CAPITAL_REQUIRES` in [capital-state.js](../js/capital-state.js)) |
+| Rooms and services | [capital-services.js](../js/capital-services.js): crew hire and posts, warehouse, stores, workshop, medbay, livery and upkeep |
+| Saves | Optional fields under Format-2 `capitalFleet`; older saves load unchanged |
+| Zenith coverage | Reasoned native exception: purchase uses the public shipyard interface; the walkable interiors are orbital places and are not duplicated in a sandbox |
+
+`node tests/capital-hulls.mjs` checks class length, buffer bounds, clear approach, a walk to every service, and that nothing the exterior draws reaches into a room. `node tests/capital-large.cjs desktop|phone` drives one cruiser through purchase, boarding, storage, the helm, a passage, Continue and departure with ordinary input.
+
 ## Audit and continuity
 - Existing NPC craft are independent: Iron Meridian, Vigil, Censure, Long Patience, Cinder Dock, Old Sorrow, Dry Measure, Red Lintel and other registered orbital destinations remain as authored. Preserve their missions and docking access. The Measured Horizon is Valech's story ship, not an owner-available duplicate.
 - `capitals.js` contains authored procedural exterior and dock geometry, including real walkable hangars, corridors and rooms; `space.js` and registered planetary orbits create their geometry and collision providers. `orbit-facilities.js` derives translated places and chart approaches. Reuse these; do not attach capital hulls to small-ship `VEH` surface-pad physics.
@@ -24,7 +36,7 @@ A player aboard can take the conn from an authored bridge helm, or from the navi
 - Prior master step 6 commitments include wider civilian/faction capital catalogue, mobile headquarters, resource sites, public and gated facilities, boarding/interiors, faction mission continuity, capital encounters, exploration, fleet/commerce/progression and independent access. These remain requirements; existing NPC content is not counted as new ownership.
 - Zenith coverage: the capital purchase/ownership interface belongs at a public shipyard, including Zenith where feasible. The physical capital interior is a native orbital exception, never a second duplicate or a campaign-save-writing sandbox.
 
-## Catalogue (design registry, not completed ships)
+## Catalogue
 | Class | Models | Starting price |
 |---|---|---:|
 | Corvette | Sentinel, Wayfarer, Bastion | 150,000 cr |
@@ -33,7 +45,7 @@ A player aboard can take the conn from an authored bridge helm, or from the navi
 | Carrier | Sanctuary, Ark, Citadel | 1,500,000 cr |
 | Dreadnought | Colossus, Dominion, Eternity | 3,000,000 cr |
 
-Each entry has a distinct intended silhouette, fictional handling profile, capacity, operating cost, maker, role and deck plan. The registry does not imply a real-time handling implementation, rendered model or playable interior. Only verified runtime entries may be sold.
+Each entry has a distinct silhouette, fictional handling profile, capacity, operating cost, maker, role and deck plan. Only hulls with a runtime may be sold (`CAPITAL_AVAILABLE`); all fifteen have one. The ledger below records how the earlier slices got there.
 
 ## Delivery sequence and acceptance
 1. A — Catalogue, continuity, asset audit/spec.
