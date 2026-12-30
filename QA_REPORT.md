@@ -1256,9 +1256,9 @@ Recovered historical source 8fb7135446e5b18ab713a073110ddccd10568590 into #494, 
 
 The current optional trail is unchanged. The original free-plan Magnific prints remain held without a commercial grant; no provider generation or image reuse. Two actual offline 480×270 model studies were rendered with Blender 4.3.2 CPU from manifest-verified Apache-2.0 project GLBs, inspected at native and final compact sizes, exact image hashes and reproduction commands recorded in [the evidence](docs/evidence/first-watch-original-render/README.md). Initial offline denoise capability and camera-framing issues corrected; final plates clean and HUD-free, representative rather than canonical. No UI, model registry, story state, runtime loading, playable improvement or physical-device claim. Keep inert until an independently authorized story-media path and layout acceptance exist.
 
-## Planet packages and transition memory, draft #502
+## Planet packages and transition memory, #502
 
-Local container results on 2026-12-30, software Chromium (SwiftShader), four cores. No physical device was available. Not merged or deployed.
+Local container results on 2026-12-30, software Chromium (SwiftShader), four cores. No physical device was available. Release and deployment results are in the #502 description.
 
 **Boot.** The static closure of `js/main.js` went from 348 modules and 4,796,355 bytes (main at `8b578b8`) to 341 and 4,644,837. Save-facing registrations (merchants, markets, contacts, residences, codex, grounds, vehicles, orbits) were dumped in order before and after: identical except three Chandra codex entries that now carry their own map row.
 
@@ -1277,6 +1277,26 @@ Terrain and walk-graph functions and packed normals were compared with the previ
 
 **Browser.** 22 of 22 targeted jobs passed on their first attempt: zone recovery, Elyndra desktop and phone, Habes browser (desktop, touch, orbit touch), `chandra-seven-browser` (desktop, touch), Chandra travel, local work, Kharuun Copper interior, planet map, prologue, native orbital flight, Convergence recovery, residence stash, RPG systems, Open Muster lifecycle, local counters, and the phone and desktop budgets. `chandra-seven-browser` had been FLAKY earlier on this branch (251 MB against the 245 MB desktop ceiling, passed on retry), before the garbage reduction. The ceiling was not changed. The first 19 ran before the tank-gauge fix, on `d05b19a4` or its ancestors within this branch; the last three on `642b2d62`.
 
-**Node.** 152 of 152 registered `node-` jobs passed, none flaky, on `642b2d62`.
+**Saves and Continue.** Main and this branch each wrote a save in all four worlds with campaign progress and an unknown flag, plus one Format-1 save. Both builds then continued both sets after a page reload. Zone, place, position, credits, interaction count, vehicles and the next written save were identical, so a save also survives going back to main.
+
+**What a player meets.** At eight arrival points across the five worlds, collision boxes, walk graphs and interaction handles matched main exactly.
+
+**Refused downloads.** `zone-recovery` now also refuses a file that a world's runtime imports itself: the player stays put and the retry arrives. The same held for nested files on Elyndra, Chandra and Habes in Chromium. Safari and Firefox are untested.
+
+**Independent review** found one defect, fixed before release: `js/elyndra.js` had lost its `ui` import, so stepping into deep water or either caldera threw. `node-elyndra` now walks into all three and fails without the import; in the browser all three match main. An undeclared-name scan of every `js/` module is clean.
+
+**Node.** 152 of 152 registered `node-` jobs passed, none flaky, on `3f46c4a9`; GitHub Integration and Acceptance passed on the same commit. The globe painter change after it has had only the focused checks named below.
+
+**Browser rerun, one check open.** On `3f46c4a9`, 4 of 6 jobs passed. `chandra-seven-browser` failed its heap budget on both tries, 298 MB desktop (ceiling 245) and 286 MB touch (ceiling 260), with the Node suite running beside it. The earlier 22 of 22 included a pass of the same jobs. The same route, probed on main and here:
+
+| Reading at Sevenbridge, desktop | Main | This branch |
+| --- | --- | --- |
+| Live after forced collection (every sample) | 179 MB | 179 MB |
+| Unforced, one browser at a time | 265, 241, 234 MB | 246, 264, 251 MB |
+| Unforced, two browsers at once | 254, 305 MB | 244, 271 MB |
+
+The check counts garbage the browser has not collected yet, so both versions cross the ceiling by chance. This branch retains nothing extra, but the samples do not show it is better either. The ceiling was not changed and the check is not passing reliably.
+
+**Globe painting.** The climb from Veyra to Chandra created 1,413 MB of short-lived memory, about 970 MB of it painting Veyra's globe. The noise functions no longer allocate, and the trip creates 561 MB. All seven painters give bit-identical output over 60,000 points. This did not settle the heap check above.
 
 **Zenith.** Exception: this adds no gameplay feature.

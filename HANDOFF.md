@@ -77,9 +77,30 @@ Independent released gameplay advances include mobile authored guidance, player-
 Architecture coordination: #417 (planet workbench, tooling only) and #420 (18 frontage assets, no placements) are external drafts and not merged. Their file ownership has been acknowledged in PR comments. No claim of started or completed shared renderer/world redesign. Habes art/architecture owners retain collision/streaming and shared asset registration: [precise signs, NPC and greenhouse art handoff](https://github.com/zwend94/veyra-burning/pull/405#issuecomment-8204469226); actual PT049/PT053 native repro [artifact](https://github.com/zwend94/veyra-burning/tree/review-only/pt049-pt053-habes-collision-native/docs/evidence/pt049-pt053) still open. PT005 central lift absent; front native walking routes pass, Crown collision requires architecture clearance. PT025 swimming requires shared movement/water contract. No new worlds activated.
 
 
-## Modular runtime — planet packages, draft #502, 2026-12-30
+## Modular runtime — planet packages, #502, 2026-12-30
 
-Branch `claude/youthful-dijkstra-hsepkl`. Not merged or deployed. Kharuun, Elyndra, Chandra and Habes share `js/planet-package.js`; worlds are listed in `js/worlds.js`; save-facing records sit in `*-catalog.js` files that load at boot. New world content belongs in those files, not in `main.js`. [Contracts and next steps](docs/HANDOFF_ASSET_ARCHITECTURE.md), [evidence](QA_REPORT.md#planet-packages-and-transition-memory-draft-502).
+**Ownership.** On 2026-12-30 the owner gave integration and implementation of this work to the session on `claude/youthful-dijkstra-hsepkl`. This replaces the earlier "Dot integrates #502" rule. Every other open PR keeps its own owner.
+
+**State at the 2026-12-30 usage checkpoint.** #502 is a draft: not merged, not deployed. Deterministic checks and independent review are done. One thing blocks release: the Sevenbridge heap check (`chandra-seven-browser`) crosses its ceiling by chance, on main as well as here.
+
+**Resume here.**
+1. Merge main into the branch and wait for CI on the new head.
+2. Settle the heap check. Live memory is 179 MB on both versions; the rest is uncollected garbage. About 21 MB of it is dropped buffers whose source is not traced yet. While walking the town, the largest sources are `updateCrowd` (`js/crowd.js`, also edited by #505), `interaction` (`js/player.js`), `animatePerson` and `drawRadar`. Reduce those, or ask the owner to decide. Do not raise the ceiling.
+3. Then take #502 out of draft, merge, and confirm the production alias serves the merge. Before this work production was `dpl_qc1w5ZiBS9TqBAWq5AKxHv6ZiGYc`, which is the rollback target if nothing else has shipped since.
+4. Next architecture work: deferred orbits, the first item under "Next" in the linked contracts.
+
+**What changed.** Kharuun, Elyndra, Chandra and Habes share `js/planet-package.js`. Worlds are listed in `js/worlds.js`. Anything a save can name sits in a `*-catalog.js` that loads at boot; story, people and scenery load on first visit from `*-runtime.js`. [Contracts, and what to do if your work touches them](docs/HANDOFF_ASSET_ARCHITECTURE.md), [evidence](QA_REPORT.md#planet-packages-and-transition-memory-502).
+
+**Open PRs, trial-merged against this branch on 2026-12-30** (textual conflicts only; nothing was run on the merged trees):
+
+| PR | Conflict | What to do |
+| --- | --- | --- |
+| #495, #500, #501, #503, #504 | none | Take main and rerun your own checks. #495 also edits `main.js`: worlds are now imported through `js/worlds.js`. |
+| #497 | `HANDOFF.md`, `QA_REPORT.md` | Keep both sections. It already conflicted with main before this. |
+| #499 | one line in `tools/ci-plan.cjs` | The `assets` list needs both `node-planet-package` and `node-asset-catalogues`. `createAssetCatalog` already passes IDs to `assetManifest`. Releasing a world's rows when it unmounts belongs in `registerPlanetRuntime`'s scope and is not built. |
+| #505 | the imports at the top of `js/crowd.js` | Take yours, but keep this branch's `linkNodes`: it gives the same links with far less garbage. |
+
+**Watch for.** `node --check` does not notice a name whose import was left behind when a module is split. That broke Elyndra's shoreline guard here until review caught it. Run ESLint `no-undef` over `js/` after moving code.
 
 ## Modular runtime — #466 integrated, Chandra follow-up, 2026-12-30
 

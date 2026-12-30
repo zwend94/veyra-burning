@@ -1,6 +1,6 @@
 # Asset pipeline and world architecture handoff
 
-## Modular runtime (#424, #466, #475; planet packages in draft #502)
+## Modular runtime (#424, #466, #475, #502)
 
 Status: combined successor [#466](https://github.com/zwend94/veyra-burning/pull/466) merged as `a4aa178e`; original #424 branch is preserved. Evidence is in [QA_REPORT.md](../QA_REPORT.md#combined-architecture-successor-466--verified-source-release-pending). Everything below this section is the #379 record.
 
@@ -33,6 +33,8 @@ These contracts apply on main after the #466 release. Refresh current main and c
 | Add or dress a station | Use `define(spec)` in that orbit's facilities. `dress` must be repeatable. Release what you create through the scope. |
 | Add a merchant, contact, residence, codex entry or anything a save names | Register it in that world's `*-catalog.js`, which loads at boot. `node-planet-package` fails if fetching or mounting a world adds one. |
 | Add a planet | Write one content module that calls `registerPlanetRuntime`, `registerPlanet` and `registerOrbit`, import its catalogues, and append it to `js/worlds.js`. The made-up planet in `tests/planet-package.mjs` is a complete small example. |
+| Add or change a globe painter | No closures, arrays or spreads per sample. Painting one globe takes millions of noise samples. |
+| Move code between modules | Run an undeclared-name check (ESLint `no-undef`) over `js/`. `node --check` passes a file whose import was left behind. |
 | Add an enterable building | Use `defineBuilding` and `mountBuilding`. |
 | Add scenery, story or an activity to a remote world | Put it behind that world's `*-runtime.js` and add the file to `DEFERRED` in `tests/planet-package.mjs`. Declare new models in its `*-asset-catalog.js`, or `acquire` refuses them. |
 | Write a function that runs per terrain sample, per walk link or per vertex | Use indexed loops over rows and return numbers. Iterators, destructuring and `Math.hypot` allocate, and one arrival makes hundreds of thousands of calls. |
