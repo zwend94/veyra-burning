@@ -1,0 +1,432 @@
+{
+ "exterior_aircon_unit": {
+  "authors": [
+   "Monsta3D"
+  ],
+  "entry": "exterior_aircon_unit_1k.gltf",
+  "files": [
+   {
+    "path": "exterior_aircon_unit_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/exterior_aircon_unit/exterior_aircon_unit_1k.gltf",
+    "sha256": "f19d85c76948903047c2846068aeaa376d5e956a410675268cb6cb6aac5d97c2",
+    "bytes": 9634
+   },
+   {
+    "path": "textures/exterior_aircon_unit_01_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/exterior_aircon_unit/exterior_aircon_unit_01_nor_gl_1k.jpg",
+    "sha256": "e5a6f3c135b942d6efe62a24496c575d03f6a4316188efe65079035d7faf1c38",
+    "bytes": 472088
+   },
+   {
+    "path": "textures/exterior_aircon_unit_01_opacity_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/exterior_aircon_unit/exterior_aircon_unit_01_opacity_1k.jpg",
+    "sha256": "c19feb434c2b01923fbb3e16ace3aa6d9cb16b05c2a5c479ad237759b2d331d6",
+    "bytes": 333675
+   },
+   {
+    "path": "textures/exterior_aircon_unit_rusted_01_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/exterior_aircon_unit/exterior_aircon_unit_rusted_01_arm_1k.jpg",
+    "sha256": "51c103926b118bf00b902826001db802b15755c6eefa12b00afa24c60d7b341b",
+    "bytes": 673246
+   },
+   {
+    "path": "textures/exterior_aircon_unit_01_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/exterior_aircon_unit/exterior_aircon_unit_01_arm_1k.jpg",
+    "sha256": "14671920f716691dc3b8940432f7aba5c469e3b466441ff8ad500de92d3178fb",
+    "bytes": 651293
+   },
+   {
+    "path": "textures/exterior_aircon_unit_02_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/exterior_aircon_unit/exterior_aircon_unit_02_arm_1k.jpg",
+    "sha256": "1cdfa2d1c938c3af61a5f06510b0d94aeddddd4bdc1832008b3826240dd1535d",
+    "bytes": 484026
+   },
+   {
+    "path": "textures/exterior_aircon_unit_rusted_02_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/exterior_aircon_unit/exterior_aircon_unit_rusted_02_arm_1k.jpg",
+    "sha256": "6ac4cfca6a8d8bec6ef1ff756652eb1f36b780d1ff7d70d9cb3e0f7fe1faf271",
+    "bytes": 605557
+   },
+   {
+    "path": "exterior_aircon_unit.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/exterior_aircon_unit/exterior_aircon_unit.bin",
+    "sha256": "b4b9ad082bdaa8f8b437bc14d9981caeaf318334499d4bf65d616fb2ec0c5ca8",
+    "bytes": 494784
+   },
+   {
+    "path": "textures/exterior_aircon_unit_02_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/exterior_aircon_unit/exterior_aircon_unit_02_nor_gl_1k.jpg",
+    "sha256": "864c0fb1e55aff910d826a8c1f6a2ad459f7db0124b5846445d466cabf0cadf5",
+    "bytes": 942230
+   },
+   {
+    "path": "textures/exterior_aircon_unit_rusted_01_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/exterior_aircon_unit/exterior_aircon_unit_rusted_01_nor_gl_1k.jpg",
+    "sha256": "14f105cda9172290be2e8b23b8e895099b65e222619850af3b13105901d922e2",
+    "bytes": 583620
+   },
+   {
+    "path": "textures/exterior_aircon_unit_rusted_01_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/exterior_aircon_unit/exterior_aircon_unit_rusted_01_diff_1k.jpg",
+    "sha256": "a8771db98ed7f3d46ce48fd70867f58a74a2530666c339f8dcc14f3e5de86d0b",
+    "bytes": 606076
+   },
+   {
+    "path": "textures/exterior_aircon_unit_01_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/exterior_aircon_unit/exterior_aircon_unit_01_diff_1k.jpg",
+    "sha256": "2ae5005b4836d2c91d1e712d9acf425c7dcc4973b7c0fc6f23da9afaa6381da6",
+    "bytes": 506664
+   },
+   {
+    "path": "textures/exterior_aircon_unit_rusted_02_opacity_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/exterior_aircon_unit/exterior_aircon_unit_rusted_02_opacity_1k.jpg",
+    "sha256": "a86bcaf9c4858cf250fd67c9a0ee362504454b9972ff6e1ac44e38bac3213421",
+    "bytes": 357558
+   },
+   {
+    "path": "textures/exterior_aircon_unit_rusted_02_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/exterior_aircon_unit/exterior_aircon_unit_rusted_02_nor_gl_1k.jpg",
+    "sha256": "3af4716b42812b742577594c7a0a342accd79925f02037c152b1da1c5831bb78",
+    "bytes": 947477
+   }
+  ]
+ },
+ "modular_airduct_rectangular_01": {
+  "authors": [
+   "James Ray Cock"
+  ],
+  "entry": "modular_airduct_rectangular_01_1k.gltf",
+  "files": [
+   {
+    "path": "modular_airduct_rectangular_01_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modular_airduct_rectangular_01/modular_airduct_rectangular_01_1k.gltf",
+    "sha256": "61468e734df89c1a84f6aa5f2f60ea2d1486d927f640d1912bdc929be7673643",
+    "bytes": 37157
+   },
+   {
+    "path": "textures/modular_airduct_rectangular_01_parts01_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_airduct_rectangular_01/modular_airduct_rectangular_01_parts01_nor_gl_1k.jpg",
+    "sha256": "e659e0dbe8ec88e33d2578fdb59af3b5aec308957914a6847ce076fe16e8c3c5",
+    "bytes": 63936
+   },
+   {
+    "path": "textures/modular_airduct_rectangular_01_parts02_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_airduct_rectangular_01/modular_airduct_rectangular_01_parts02_nor_gl_1k.jpg",
+    "sha256": "b41b75e92307d9c37433dd27766eb3328aa09394bf4bf501e6a42da80bbf3010",
+    "bytes": 88121
+   },
+   {
+    "path": "textures/modular_airduct_rectangular_01_parts02_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_airduct_rectangular_01/modular_airduct_rectangular_01_parts02_diff_1k.jpg",
+    "sha256": "e17a732494acf18dc4f1d9518a1297758d1437acad7d98110a4550a537428b17",
+    "bytes": 158760
+   },
+   {
+    "path": "modular_airduct_rectangular_01.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modular_airduct_rectangular_01/modular_airduct_rectangular_01.bin",
+    "sha256": "9cd2aef6a787922571a9b4830dd3fd57ba5b535db88b9980ecf9a255a59aa2a6",
+    "bytes": 1795116
+   },
+   {
+    "path": "textures/modular_airduct_rectangular_01_parts01_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_airduct_rectangular_01/modular_airduct_rectangular_01_parts01_arm_1k.jpg",
+    "sha256": "8225a69b7a5cb20e0e091899955b5765c82cdea781ffd28da51d7a5cc3d12ddd",
+    "bytes": 247732
+   },
+   {
+    "path": "textures/modular_airduct_rectangular_01_parts02_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_airduct_rectangular_01/modular_airduct_rectangular_01_parts02_arm_1k.jpg",
+    "sha256": "718ee754ffb882cff87d3470b641b94d6c09ed62a51fe81575149321cf104278",
+    "bytes": 188686
+   },
+   {
+    "path": "textures/modular_airduct_rectangular_01_parts01_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_airduct_rectangular_01/modular_airduct_rectangular_01_parts01_diff_1k.jpg",
+    "sha256": "b86936922be53c2a4591bbdd88a0d63fcc7583bb534ce9fc569d5be3fb9306c0",
+    "bytes": 187245
+   }
+  ]
+ },
+ "modular_airduct_circular_01": {
+  "authors": [
+   "Riley Queen"
+  ],
+  "entry": "modular_airduct_circular_01_1k.gltf",
+  "files": [
+   {
+    "path": "modular_airduct_circular_01_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modular_airduct_circular_01/modular_airduct_circular_01_1k.gltf",
+    "sha256": "7087958648acaa201fb3f1900e1ff61c2bfed7372f648346b4dc70d92b618274",
+    "bytes": 26467
+   },
+   {
+    "path": "textures/modular_airduct_circular_01_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_airduct_circular_01/modular_airduct_circular_01_arm_1k.jpg",
+    "sha256": "98bf68e4768aafc6303ddd1fa69cacad153a074c1b8af189356b41152793f0d6",
+    "bytes": 620251
+   },
+   {
+    "path": "textures/modular_airduct_circular_01_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_airduct_circular_01/modular_airduct_circular_01_diff_1k.jpg",
+    "sha256": "cff727bb5d96a91e955cc62f800d30d6f717092232358962dcf3ce803ba6cf01",
+    "bytes": 542554
+   },
+   {
+    "path": "textures/modular_airduct_circular_01_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_airduct_circular_01/modular_airduct_circular_01_nor_gl_1k.jpg",
+    "sha256": "209c47b9e18cd62bc08780a6c684c228d87201e5c2e35809f600c38e40934332",
+    "bytes": 317118
+   },
+   {
+    "path": "modular_airduct_circular_01.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/modular_airduct_circular_01/modular_airduct_circular_01.bin",
+    "sha256": "80418c8aed92c97b6149b51124d47ccfa0619a77234449687f29377833293f2d",
+    "bytes": 485456
+   }
+  ]
+ },
+ "modular_industrial_pipes_01": {
+  "authors": [
+   "Jorge Camacho"
+  ],
+  "entry": "modular_industrial_pipes_01_1k.gltf",
+  "files": [
+   {
+    "path": "modular_industrial_pipes_01_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_1k.gltf",
+    "sha256": "455d3a0fe95b7900a08cbebb23cfb2c341672fcb67ae7355d776e53cfa3d0688",
+    "bytes": 15014
+   },
+   {
+    "path": "textures/modular_industrial_pipes_01_group02_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group02_arm_1k.jpg",
+    "sha256": "4c65dcb651a3d345517fa93ad7c6e48f2388f4e8bb347446f70317c16049867b",
+    "bytes": 898932
+   },
+   {
+    "path": "textures/modular_industrial_pipes_01_group01_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group01_diff_1k.jpg",
+    "sha256": "c0233f66b18e3374dfbbb8c8078a41f6571a0809d3eb14dd9d3c332265cfde7b",
+    "bytes": 553576
+   },
+   {
+    "path": "textures/modular_industrial_pipes_01_group02_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group02_nor_gl_1k.jpg",
+    "sha256": "84a43ca11a4f1ac84f7fc8336a4e9b7b333d30c13e540f3ff42e662dc6f91b53",
+    "bytes": 725187
+   },
+   {
+    "path": "modular_industrial_pipes_01.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modular_industrial_pipes_01/modular_industrial_pipes_01.bin",
+    "sha256": "2e11e1a7dabd56b1e158364f48b0b388bf316fcab61a01274740db75dbafa448",
+    "bytes": 515160
+   },
+   {
+    "path": "textures/modular_industrial_pipes_01_group01_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group01_nor_gl_1k.jpg",
+    "sha256": "ed4728fde567efe420e3a6e1bdc4238b26c2782218737c7e2de88eeca1e91fb2",
+    "bytes": 674568
+   },
+   {
+    "path": "textures/modular_industrial_pipes_01_group01_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group01_arm_1k.jpg",
+    "sha256": "7fff7d4604491eeb7531ad5f7520517015c72ec7316d1e865d62f23f976dfed6",
+    "bytes": 860825
+   },
+   {
+    "path": "textures/modular_industrial_pipes_01_group02_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modular_industrial_pipes_01/modular_industrial_pipes_01_group02_diff_1k.jpg",
+    "sha256": "ef8a75c402a8871903dcaa147b023d57c640d0de4c7a8acdfdee822861656a92",
+    "bytes": 580676
+   }
+  ]
+ },
+ "rollershutter_window_01": {
+  "authors": [
+   "MP"
+  ],
+  "entry": "rollershutter_window_01_1k.gltf",
+  "files": [
+   {
+    "path": "rollershutter_window_01_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rollershutter_window_01/rollershutter_window_01_1k.gltf",
+    "sha256": "fc80494f223d65c4c62ff3b163f8e51dd8d4d769ae1ad183383c0b6139495f42",
+    "bytes": 4991
+   },
+   {
+    "path": "textures/rollershutter_window_01_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_window_01/rollershutter_window_01_arm_1k.jpg",
+    "sha256": "2b13244dbcfa52dde2475bc6a5b088789ec96600e980d2048504a16cc302844b",
+    "bytes": 592481
+   },
+   {
+    "path": "rollershutter_window_01.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rollershutter_window_01/rollershutter_window_01.bin",
+    "sha256": "a866c874c77c0f7600cd79b0af502d5f6333257e6ee86a2f00c4752ef50e2fbb",
+    "bytes": 54432
+   },
+   {
+    "path": "textures/rollershutter_window_01_graffiti_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_window_01/rollershutter_window_01_graffiti_diff_1k.jpg",
+    "sha256": "6e8abb45823ad3eb125df82e5d3468151a703aee90a4a812ff34d7e9c32fcb8d",
+    "bytes": 660597
+   },
+   {
+    "path": "textures/rollershutter_window_01_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_window_01/rollershutter_window_01_nor_gl_1k.jpg",
+    "sha256": "3acc1e7a93e2dcc8b64fac3a8d6342e4af7ca67b2823178460418a535812ebeb",
+    "bytes": 360410
+   },
+   {
+    "path": "textures/rollershutter_window_01_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_window_01/rollershutter_window_01_diff_1k.jpg",
+    "sha256": "485d89e887227324c40479a7f759d733cfa4206493f3bbe2170e8dfbc69ae1dd",
+    "bytes": 563314
+   }
+  ]
+ },
+ "rollershutter_window_03": {
+  "authors": [
+   "MP"
+  ],
+  "entry": "rollershutter_window_03_1k.gltf",
+  "files": [
+   {
+    "path": "rollershutter_window_03_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rollershutter_window_03/rollershutter_window_03_1k.gltf",
+    "sha256": "fe535ae92674b69d333b398888a2296bd4435ade730977a6b0c9fbe76fa47ed0",
+    "bytes": 4779
+   },
+   {
+    "path": "textures/rollershutter_window_03_graffiti_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_window_03/rollershutter_window_03_graffiti_diff_1k.jpg",
+    "sha256": "4dd93b4320b5b03847efe3533d1dc2be3c5822e382562759b77cfb542886bef2",
+    "bytes": 671532
+   },
+   {
+    "path": "textures/rollershutter_window_03_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_window_03/rollershutter_window_03_diff_1k.jpg",
+    "sha256": "1c2e778c96ae91d68a33ce1f0a10a0cf069225dc3ba1b89d8217626d90106a91",
+    "bytes": 562613
+   },
+   {
+    "path": "textures/rollershutter_window_03_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_window_03/rollershutter_window_03_nor_gl_1k.jpg",
+    "sha256": "e60a7651a8091c46b9e346220c1a5c7de7b94609aba5d1c9f88be56b9251a7c8",
+    "bytes": 372610
+   },
+   {
+    "path": "textures/rollershutter_window_03_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rollershutter_window_03/rollershutter_window_03_arm_1k.jpg",
+    "sha256": "7c32432cb7208250e8196410a35d791e69aaedd0784d49dc2cd8e2b521c79409",
+    "bytes": 625599
+   },
+   {
+    "path": "rollershutter_window_03.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rollershutter_window_03/rollershutter_window_03.bin",
+    "sha256": "1fc1fa40be768a333a10172e0e95480b05064f3e71dd0cff92fb5850c7210a00",
+    "bytes": 46240
+   }
+  ]
+ },
+ "utility_box_02": {
+  "authors": [
+   "James Ray Cock"
+  ],
+  "entry": "utility_box_02_1k.gltf",
+  "files": [
+   {
+    "path": "utility_box_02_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/utility_box_02/utility_box_02_1k.gltf",
+    "sha256": "d3f87ce0852709498602f6a096be99a9e13f0ac2619f99edcebad9e89f9faf00",
+    "bytes": 2764
+   },
+   {
+    "path": "textures/utility_box_02_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/utility_box_02/utility_box_02_diff_1k.jpg",
+    "sha256": "78a0c93b1d8d394beee5989c0d3470a9c8c4e902f708acf3c11cd4edafbe08b1",
+    "bytes": 553096
+   },
+   {
+    "path": "textures/utility_box_02_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/utility_box_02/utility_box_02_arm_1k.jpg",
+    "sha256": "f85575f891c97354d2fff11d5d0e2bc5f7d3aeab853ff3d75100c30c177a9cc5",
+    "bytes": 720694
+   },
+   {
+    "path": "textures/utility_box_02_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/utility_box_02/utility_box_02_nor_gl_1k.jpg",
+    "sha256": "e7c85b37fa5420591b6fa5dcef7875c927c8dc51f38c39c5844d53284ef37c74",
+    "bytes": 552902
+   },
+   {
+    "path": "utility_box_02.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/utility_box_02/utility_box_02.bin",
+    "sha256": "0f0a3f8ecc0358e36e97120aa752c2456a78bf922671e6f77e402b0aa58ecfce",
+    "bytes": 199784
+   }
+  ]
+ },
+ "industrial_wall_lamp": {
+  "authors": [
+   "Kuutti Siitonen"
+  ],
+  "entry": "industrial_wall_lamp_1k.gltf",
+  "files": [
+   {
+    "path": "industrial_wall_lamp_1k.gltf",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/industrial_wall_lamp/industrial_wall_lamp_1k.gltf",
+    "sha256": "5a2c0d8bdb52fe168727f4200818ac0c2adbded32f0b9dc09cfe224249f9e266",
+    "bytes": 5800
+   },
+   {
+    "path": "textures/industrial_wall_lamp_emissive_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_emissive_1k.jpg",
+    "sha256": "cf80eeeb6fec87499fb8444f554eae62e471ad79f8906d6fd693d7fde53b012f",
+    "bytes": 62349
+   },
+   {
+    "path": "textures/industrial_wall_lamp_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_nor_gl_1k.jpg",
+    "sha256": "427bafa2f14d9f81a5949507d5d6915bfb4b70a8e5e5076a3a18c7de49b3d78b",
+    "bytes": 673018
+   },
+   {
+    "path": "textures/industrial_wall_lamp_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_diff_1k.jpg",
+    "sha256": "e0f824b7e639fceb7ca5b7b7f67a8168bc53db184b818770126167d16d424b2e",
+    "bytes": 669629
+   },
+   {
+    "path": "textures/industrial_wall_lamp_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_arm_1k.jpg",
+    "sha256": "70adef2921bfcf985f951f9f85fca8dbfb63dc84535613c3872684fea65ab025",
+    "bytes": 753080
+   },
+   {
+    "path": "textures/industrial_wall_lamp_glass_nor_gl_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_glass_nor_gl_1k.jpg",
+    "sha256": "73ce4f34d90aee29db9a5e301934c0642bf89136353d7e400f63db1c2f99f345",
+    "bytes": 585913
+   },
+   {
+    "path": "textures/industrial_wall_lamp_glass_diff_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_glass_diff_1k.jpg",
+    "sha256": "215457a5d41ae5d999e94f4ea0f424ff769940e71e1449ce712f35687e33af67",
+    "bytes": 316099
+   },
+   {
+    "path": "textures/industrial_wall_lamp_glass_arm_1k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_lamp/industrial_wall_lamp_glass_arm_1k.jpg",
+    "sha256": "a3ba7f76ff395ada04a804b94f4f2f506bc994336189916d2a414173e2360069",
+    "bytes": 570850
+   },
+   {
+    "path": "industrial_wall_lamp.bin",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/industrial_wall_lamp/industrial_wall_lamp.bin",
+    "sha256": "d0a6a08b5e2e83ff8d6eb61bb5daa74654b4ff8d9c634348c87f83dbda4837a2",
+    "bytes": 141492
+   }
+  ]
+ }
+}

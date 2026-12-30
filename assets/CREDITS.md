@@ -265,3 +265,17 @@ Four follow-up original creature GLBs (Dune raker, Terrace sieve, Reef comb, Min
 | `vehicles/habes-court-carriage.glb` | Habes court carriage (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/worlds.py) | 2026-12-30 |
 | `buildings/habes-tea-pavilion.glb` | Habes tea pavilion (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/worlds.py) | 2026-12-30 |
 | `interiors/habes-petition-table.glb` | Habes petition table (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/worlds.py) | 2026-12-30 |
+
+<!-- CC0 building parts built by tools/build-wall-fittings.mjs; exact source files and hashes in tools/fittings/polyhaven-lock.json. -->
+**Poly Haven building parts (CC0).** Each file is named pieces of one model, simplified in Blender with texture colour averaged over each face. No credit is required; we credit the authors anyway.
+
+| File | Title | Author | Licence | Source page | Added |
+|---|---|---|---|---|---|
+| `buildings/wall-aircon.glb` | Wall air conditioner | Monsta3D / Poly Haven | CC0-1.0 | [exterior_aircon_unit](https://polyhaven.com/a/exterior_aircon_unit) | 2026-12-30 |
+| `buildings/wall-duct.glb` | Air duct | James Ray Cock / Poly Haven | CC0-1.0 | [modular_airduct_rectangular_01](https://polyhaven.com/a/modular_airduct_rectangular_01) | 2026-12-30 |
+| `buildings/wall-fan.glb` | Extractor fan | Riley Queen / Poly Haven | CC0-1.0 | [modular_airduct_circular_01](https://polyhaven.com/a/modular_airduct_circular_01) | 2026-12-30 |
+| `buildings/wall-pipe.glb` | Flanged pipe | Jorge Camacho / Poly Haven | CC0-1.0 | [modular_industrial_pipes_01](https://polyhaven.com/a/modular_industrial_pipes_01) | 2026-12-30 |
+| `buildings/wall-shutter.glb` | Wide roller shutter | MP / Poly Haven | CC0-1.0 | [rollershutter_window_01](https://polyhaven.com/a/rollershutter_window_01) | 2026-12-30 |
+| `buildings/wall-shutter-small.glb` | Roller shutter | MP / Poly Haven | CC0-1.0 | [rollershutter_window_03](https://polyhaven.com/a/rollershutter_window_03) | 2026-12-30 |
+| `buildings/wall-cabinet.glb` | Power cabinet | James Ray Cock / Poly Haven | CC0-1.0 | [utility_box_02](https://polyhaven.com/a/utility_box_02) | 2026-12-30 |
+| `buildings/wall-lamp.glb` | Caged wall lamp | Kuutti Siitonen / Poly Haven | CC0-1.0 | [industrial_wall_lamp](https://polyhaven.com/a/industrial_wall_lamp) | 2026-12-30 |

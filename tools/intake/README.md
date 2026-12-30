@@ -33,5 +33,6 @@ reproduce the bytes.
   triangle allows. Choose models whose shape carries them; flat printed surfaces
   convert badly.
 - Triangle targets: 900, 2,300 and 4,200. Small loose parts are dropped first.
+- Building parts have their own list, lock and builder: [tools/fittings](../fittings/README.md).
 - Only Poly Haven is wired in. Another source needs its own licence check and
   lock entries; `update-asset-manifest.mjs` accepts CC0 only.

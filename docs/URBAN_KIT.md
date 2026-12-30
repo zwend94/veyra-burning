@@ -79,6 +79,8 @@ All optional; absent means Halden's behaviour.
 
 **Add another kind of building:** call `mass(kind, F, x, z, w, d, foot, top)` where `districts.js` builds it, without drawing a random number. Then add a generator of that name under the district in `WORKS`. `K.wall(f)` gives a wall to build on, `K.bar` a beam between two points and `K.ring` a turned shape. Set `foot` if it stands on a wider solid base, and `floor` if people walk at its height.
 
+**Free building parts** (air conditioners, ducts, shutters and more) are ready to be copied onto these walls: [how to continue](../tools/fittings/README.md).
+
 **Mistakes already made here:**
 
 - Repeated small parts (hoods, pipe collars, arches, railings) cost far more than large ones. The Sump first came to 51,000 triangles. Print the count before looking at pictures.

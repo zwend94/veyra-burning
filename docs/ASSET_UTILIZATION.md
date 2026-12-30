@@ -478,3 +478,18 @@ Built by `tools/forge/civic.mjs` through `tools/build-forge-assets.mjs`; outline
 | `tavern-bar-medium` | Mounted | Near-field detail of `tavern-bar` where that model already stands; 2,494 triangles / 3 draws. |
 | `zenith-retail-counter-high` | Mounted | Near-field detail of `zenith-retail-counter` where that model already stands; 6,434 triangles / 3 draws. |
 | `zenith-retail-counter-medium` | Mounted | Near-field detail of `zenith-retail-counter` where that model already stands; 2,566 triangles / 3 draws. |
+
+## CC0 building parts, not placed yet
+
+Eight Poly Haven models thinned for near facades on Veyra. The [handoff](../tools/fittings/README.md) says how to place them.
+
+| Asset | Status | Native placement |
+|---|---|---|
+| `wall-aircon` | Exception | Unplaced: waiting for the near facades to copy it onto walls; 796 triangles / 2 draws. |
+| `wall-duct` | Exception | Unplaced: waiting for the near facades to copy it onto walls; 118 triangles / 1 draws. |
+| `wall-fan` | Exception | Unplaced: waiting for the near facades to copy it onto walls; 420 triangles / 1 draws. |
+| `wall-pipe` | Exception | Unplaced: waiting for the near facades to copy it onto walls; 90 triangles / 2 draws. |
+| `wall-shutter` | Exception | Unplaced: waiting for the near facades to copy it onto walls; 80 triangles / 1 draws. |
+| `wall-shutter-small` | Exception | Unplaced: waiting for the near facades to copy it onto walls; 104 triangles / 1 draws. |
+| `wall-cabinet` | Exception | Unplaced: waiting for the near facades to copy it onto walls; 332 triangles / 2 draws. |
+| `wall-lamp` | Exception | Unplaced: waiting for the near facades to copy it onto walls; 344 triangles / 2 draws. |
