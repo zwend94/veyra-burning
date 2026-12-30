@@ -42,6 +42,10 @@ Mistakes already made, so they are not repeated:
 - **`VB.spawnAt` is async.** Await it and give the zone about 300 ms, or the HUD still shows the previous world (this made Kharuun look broken while it was only slow).
 - **A running job is saved as kind, seed and checkpoint.** `missions.start(story, { job: { kind, seed, i } })` resumes one for tests; `cv.spent()` rejects a chapter whose prerequisites are not in `G.flags.convergence.done`.
 
+## Asset batches ready to integrate — 2026-12-30
+
+Branch `claude/festive-dirac-handoff` carries the two batches below plus a fix for Habes craft that `main` stopped drawing after #502. #513 and #502 are merged. Integration steps, open work and how to make the next batch: [combined handoff](docs/handoffs/ASSET_BATCHES_HANDOFF.md). Its browser checks have not been run.
+
 ## Free props for the public places — 2026-12-30
 
 Twelve CC0 Poly Haven models stand on Elyndra, Chandra, Habes and Kharuun; stacked on #521. By the owner's instruction of 2026-12-30, graphics work takes commercially usable free assets before modelling from scratch: [intake recipe](tools/intake/README.md), [integration note](docs/handoffs/FREE_PROPS_INTEGRATION.md). Mistake caught here: a finder run cannot see a neighbour that has not streamed in (a bucket landed inside a bench); `tests/craft-models.mjs` now refuses overlapping rows.

@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased: Habes craft visible again
+- The court barge, court carriage, tea pavilion and petition table on Habes had stopped appearing; they show again.
+
 ## Unreleased: furnishings for public places
 - A lantern, pail and basket at Crownwater; a table with chairs, a planter and a folding stool at the Votive Forum; a round table with a tea service and a brass vase at Silverfall Retreat; a cask, copper pot and hand truck around Kharuun's districts. All are converted from free CC0 models.
 

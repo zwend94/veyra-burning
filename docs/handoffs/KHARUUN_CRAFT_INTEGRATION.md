@@ -6,17 +6,8 @@ changes.
 
 ## Merge order
 
-#513, which this is built on, is merged, and `main` is merged back into this
-branch.
-
-1. Confirm CI is green and there is no conflict; if `main` has moved, merge it
-   in and regenerate any conflicting generated file with
-   `node tools/update-asset-manifest.mjs` and
-   `node tools/update-asset-utilization.mjs`.
-2. Squash-merge, then run `Veyra production smoke` by hand.
-
-This branch also regenerates `js/asset-utilization.json`, which #513 had left
-without its craft rows.
+Delivered with the other batch: follow
+[the combined handoff](ASSET_BATCHES_HANDOFF.md).
 
 ## With #502
 

@@ -1,4 +1,14 @@
 
+## Combined asset batches and the Habes fix — 2026-12-30
+
+- Habes craft on `main` after #502: `capture-native` drew nothing for the court
+  barge and tea pavilion. After the declaration fix all seven Habes rows drew
+  base and High, no page errors. A new `craft-models` check failed before it.
+- On the combined tree with `main` through #502 and #514: Node suite 161/161;
+  `budget desktop` and `budget phone` exit 0, no limit changed. #519 (docs
+  only) was merged afterwards.
+- Browser playtests and physical devices: not run.
+
 ## Free props for the public places — 2026-12-30
 
 - `intake-props`: 24 sources, each placed. `craft-models` and `asset-places`
