@@ -15,8 +15,8 @@ if (!cache) throw Error('usage: BLENDER=... node tools/build-intake-assets.mjs C
 const lock = JSON.parse(readFileSync(new URL('./intake/polyhaven-lock.json', import.meta.url)));
 const script = fileURLToPath(new URL('./intake/blender.py', import.meta.url));
 let differ = 0;
-for (const [id, { source }] of Object.entries(SOURCES)) {
+for (const [id, { source, high }] of Object.entries(SOURCES)) {
   if (only.length && !only.includes(id)) continue;
-  differ += await writeTiers(id, 'props', blenderJson(script, [resolve(cache, source, lock[source].entry)]), { check });
+  differ += await writeTiers(id, 'props', blenderJson(script, [resolve(cache, source, lock[source].entry), ...(high ? [high] : [])]), { check });
 }
 if (differ) process.exitCode = 1;

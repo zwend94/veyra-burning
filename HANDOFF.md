@@ -44,6 +44,18 @@ Mistakes already made, so they are not repeated:
 - **`VB.spawnAt` is async.** Await it and give the zone about 300 ms, or the HUD still shows the previous world (this made Kharuun look broken while it was only slow).
 - **A running job is saved as kind, seed and checkpoint.** `missions.start(story, { job: { kind, seed, i } })` resumes one for tests; `cv.spent()` rejects a chapter whose prerequisites are not in `G.flags.convergence.done`.
 
+## Asset batches ready to integrate — 2026-12-30
+
+Branch `claude/festive-dirac-handoff` carries the two batches below plus a fix for Habes craft that `main` stopped drawing after #502. #513 and #502 are merged. Integration steps, open work and how to make the next batch: [combined handoff](docs/handoffs/ASSET_BATCHES_HANDOFF.md). Its browser checks have not been run.
+
+## Free props for the public places — 2026-12-30
+
+Twelve CC0 Poly Haven models stand on Elyndra, Chandra, Habes and Kharuun; stacked on #521. By the owner's instruction of 2026-12-30, graphics work takes commercially usable free assets before modelling from scratch: [intake recipe](tools/intake/README.md), [integration note](docs/handoffs/FREE_PROPS_INTEGRATION.md). Mistake caught here: a finder run cannot see a neighbour that has not streamed in (a bucket landed inside a bench); `tests/craft-models.mjs` now refuses overlapping rows.
+
+## Craft for the Kharuun districts — 2026-12-30
+
+Eight more original models (`tools/blender/kharuun.py`) stand at Irongrave, the Glass Expanse, Redscar, the Forgotten Reach and the green cities; stacked on #513. Merge order and conflicts: [integration note](docs/handoffs/KHARUUN_CRAFT_INTEGRATION.md). `tools/forge/find-spots.cjs` now applies the placement test's margins and refuses a spot whose front is hidden.
+
 ## Craft for Elyndra, Chandra and Habes, PR #513 — 2026-12-30
 
 Twelve original Blender models, three tiers each, placed by rows in `js/craft-places.js`; see the [placement ledger](docs/ASSET_UTILIZATION.md#original-craft-for-elyndra-chandra-and-habes) and [QA](QA_REPORT.md). Merge steps, including how to reconcile with #502: [integration note](docs/handoffs/WORLD_CRAFT_INTEGRATION.md). To add more: model in `tools/blender/worlds.py`, list in `tools/blender/sources.mjs` and `js/asset-quality.js`, build, run `tools/forge/capture-bench.cjs`, solve a spot with `tools/forge/find-spots.cjs`, then capture it with `tools/forge/capture-native.cjs`. Mistake to avoid: placed rows stream from the player's camera, so stand the player beside a model before judging that it failed to load. Not tried on a physical device.
