@@ -1,0 +1,52 @@
+name: Review Shared Carry ordinary input and persistence
+on:
+  push:
+    branches: [review/shared-carry-493-ordinary]
+permissions:
+  contents: read
+jobs:
+  shared-carry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Confirm exact candidate and diagnostic-only changes
+        run: |
+          test "$(git rev-parse HEAD~1)" = cb0a7c41f83b8e1f2da022c2b066f3660969d636
+          test "$(git rev-parse cb0a7c41f83b8e1f2da022c2b066f3660969d636^{tree})" = c55a0c5eeb11d82d5b8c949c98e95b4456dd0b0a
+          git diff --exit-code cb0a7c41f83b8e1f2da022c2b066f3660969d636 HEAD -- js assets docs index.html css HANDOFF.md QA_REPORT.md ROADMAP.md
+          node --check tests/review-shared-carry.cjs
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned Chromium
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Actual local water-board input, independent decision and Continue
+        run: node tests/review-shared-carry.cjs ${{ matrix.device }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: shared-carry-${{ matrix.device }}
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
