@@ -878,6 +878,9 @@ function services(id) {
 // ---------------------------------------------------------------- world events
 // Street encounters on foot (js/encounters.js); they wait for no story step marked hot
 const encounters = createEncounters({ step, bag, kill, converse, sway, stands, worth, calm: () => !(story && cur(story).hot) });
+// The original Canopy delivery checkpoint also contains the revised first
+// Hush lesson. Neither needs unasked random street work interrupting it.
+const firstDelivery = () => G.story === 0 && story?.i === 3;
 function newEvent() {
   const p = G.api.playerPos(); let a = rand(0, 6.283);
   if (G.zone === 'city') {
@@ -886,8 +889,8 @@ function newEvent() {
     // 24 m off in the first direction with somewhere to stand: not in a wall, not past an edge
     const at = a => off(p, Math.cos(a) * 24, 0, Math.sin(a) * 24); let n = 0; while (n < 16 && !G.api.footing(at(a + n * .3927))) n++; if (n > 15) return; a += n * .3927;
     const enc = encounters.roll(p, a);
-    if (enc) { event = enc; toast(enc.shout); return; }
-    event = { zone: 'city', pos: at(a), r: 12, ttl: 60, label: 'Mugging', make: c => ({ title: 'Street mugging', kind: 'mugging', reward: worth(90, 300),
+    if (enc) { event = { ...enc, street: true }; toast(enc.shout); return; }
+    event = { zone: 'city', street: true, pos: at(a), r: 12, ttl: 60, label: 'Mugging', make: c => ({ title: 'Street mugging', kind: 'mugging', reward: worth(90, 300),
       steps: () => [kill('Break up the mugging', { zone: 'city', range: 40, at: () => c, label: 'Muggers', spawn: b => b.troops('thug', 'pirate', around(c, 3, 3), { mix: true }) })] }) };
     toast('A shout nearby: someone is being mugged.');
   } else {
@@ -906,13 +909,15 @@ function newEvent() {
   }
 }
 function events(dt) {
+  if (event?.street && firstDelivery()) { event = null; return; }
   if (event) {
     event.ttl -= dt;
     if (G.zone !== event.zone || event.ttl <= 0 || (event.guard && !event.guard())) event = null;
     else if (G.api.playerPos().distanceTo(event.pos) < event.r) { const e = event; event = null; startJob(e.make(e.pos)); }
     return;
   }
-  if (job || ui.isOpen() || (story && cur(story).hot) || (calling && cur(calling).hot)) return;
+  if (job || ui.isOpen() || (story && cur(story).hot) || (calling && cur(calling).hot) ||
+      (firstDelivery() && G.zone === 'city' && G.api.onFoot())) return;
   if ((timer -= dt) <= 0) { timer = rand(60, 140); newEvent(); }
 }
 
