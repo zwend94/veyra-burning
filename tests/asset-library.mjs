@@ -6,7 +6,8 @@ import {decodeHeroGLB,HERO_LIMITS,HERO_PATH} from '../js/hero-model.js';
 import {createPerformance} from '../js/hero-performance.js';
 import {decodeLibraryGLB,inspectLibraryGLB,createAssetLibrary,ASSET_LIMITS} from '../js/asset-library.js';
 import {inspectGltfAsset} from '../js/asset-gltf-profile.js';
-import {manifestFiles,readManifests} from '../tools/asset-manifests.mjs';
+import {manifestFiles,readManifests,readShard} from '../tools/asset-manifests.mjs';
+import {CATALOGUE_INDEX} from '../js/asset-library.js';
 import {SETS,walkAssetRoom} from '../js/asset-showroom-sets.js';
 
 const root=new URL('../',import.meta.url);
@@ -15,7 +16,7 @@ assert.equal(new Set(list.map(a=>a.id)).size,list.length);
 assert.equal(new Set(list.map(a=>a.path)).size,list.length);
 assert.ok(list.some(a=>a.license==='CC0-1.0')&&list.some(a=>a.animations?.length));
 const all=await readdir(new URL('assets/',root),{recursive:true,withFileTypes:true});
-const payloads=all.filter(x=>x.isFile()&&x.name!=='CREDITS.md'&&!manifestFiles().includes(x.name))
+const payloads=all.filter(x=>x.isFile()&&x.name!=='CREDITS.md'&&x.name!==CATALOGUE_INDEX&&!manifestFiles().includes(x.name))
   .map(x=>'assets/'+x.parentPath.split('/assets/').at(-1)+'/'+x.name).sort();
 assert.deepEqual(payloads,list.map(a=>a.path).sort(),'all assets budgeted and credited');
 const bytes=new Map();
@@ -105,6 +106,7 @@ let requests=0,fail=false;
 const fake=async url=>{
   const path=url.pathname.slice(1);requests++;
   if(path==='assets/manifest.json')return {ok:true,json:async()=>JSON.parse(raw)};
+  if(path==='assets/'+CATALOGUE_INDEX)return new Response(await readFile(new URL(path,root)));
   const f=bytes.get(path);return {ok:!!f&&!fail,arrayBuffer:async()=>f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength)};
 };
 const lib=createAssetLibrary({fetcher:fake,root:new URL('https://fixture.invalid/')});
@@ -201,7 +203,8 @@ await assert.rejects(overBytes.listing(),/manifest byte limit/);
   // The real gameplay boot still loads only its base manifest until requested.
   await shipped.addShard(readManifests().assets.filter(a=>!JSON.parse(raw).assets.some(b=>b.id===a.id)));
   const models=list.filter(a=>a.format==='glb'&&!a.textureSize); // Basis transcoding is covered by the browser fixture.
-  assert.ok(models.length>64&&models.length<=ASSET_LIMITS.registry);
+  // The registry limit belongs to each list; a total over all lists may pass it.
+  assert.ok(models.length>64&&manifestFiles().every(file=>readShard(file).assets.length<=ASSET_LIMITS.registry));
   // Shipped registry is larger than the concurrent resident cap. Actual
   // scene-sized windows exercise every real model under the unchanged mobile
   // memory budget, returning reservations before the next window.

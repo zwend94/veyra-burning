@@ -44,12 +44,14 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/ART_BIBLE.md](ART_BIBLE.md)
 - [docs/ASSET_INTEGRATION.md](ASSET_INTEGRATION.md)
 - [World and asset architecture handoff](HANDOFF_ASSET_ARCHITECTURE.md) — lifecycle, streaming, catalog and building contracts, then the #379 record.
+- [Natural-environment assets](NATURAL_ASSETS.md) — draft: plant, rock and formation generators, three habitat kits, evidence, what is ready for integration and what is not.
 - [Forge handoff](handoffs/FORGE_HANDOFF.md) — draft #451: state, open items, the trial merge with #424 and traps.
 - [docs/asset-fidelity/forge/README.md](asset-fidelity/forge/README.md) — procedural detail variants: how to build and add them, costs, pictures and limits.
 - [docs/ASSET_LIBRARY_HANDOFF.md](ASSET_LIBRARY_HANDOFF.md)
 - [docs/ASSET_PRODUCTION_BACKLOG.md](ASSET_PRODUCTION_BACKLOG.md)
 - [docs/ASSET_UTILIZATION.md](ASSET_UTILIZATION.md)
 - [docs/CHARACTER_PIPELINE.md](CHARACTER_PIPELINE.md) — Blender character pipeline, evidence and handoff.
+- [docs/ANIMATION_PIPELINE.md](ANIMATION_PIPELINE.md) — Blender-authored animation: clips, playback rules, quality and checks.
 - [docs/AUTOMATION_COORDINATION.md](AUTOMATION_COORDINATION.md)
 - [docs/BROWSER_VERIFICATION.md](BROWSER_VERIFICATION.md)
 - [docs/CAMPAIGN_CINEMATICS.md](CAMPAIGN_CINEMATICS.md)
@@ -108,6 +110,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 ## Historical evidence and archival context (not current directives)
 
 - [docs/archive/CI_SOURCE_QA_2026-12-27.md](archive/CI_SOURCE_QA_2026-12-27.md) — CI source QA record, 2026-12-27 (archived evidence).
+- [docs/handoffs/ASSET_BATCHES_HANDOFF.md](handoffs/ASSET_BATCHES_HANDOFF.md) — asset batches of 2026-12-30: what is ready, how to integrate and how to make the next one.
 - [docs/handoffs/PLANET_EXPANSION_HANDOFF.md](handoffs/PLANET_EXPANSION_HANDOFF.md) — planet expansion handoff to Dot and Codex: what is finished, and the plans for Kharuun and Elyndra.
 - [docs/handoffs/PERF187_HANDOFF.md](handoffs/PERF187_HANDOFF.md) — PERF-187 handoff; live only while its recovery branch is open.
 - [docs/handoffs/METROPOLITAN_FIDELITY_HANDOFF.md](handoffs/METROPOLITAN_FIDELITY_HANDOFF.md) — handoff for Market Rise, the Arrivals Walk and the city beneath the districts (#452): state, code map, decisions, evidence and next steps.

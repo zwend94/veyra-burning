@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#888"><canvas id=c width=1500 height=900></canvas>
+<script type=importmap>{"imports":{"three":"/js/vendor/three/build/three.module.min.js"}}</script>
+<script type=module>
+import * as THREE from 'three';
+import {makeNatural,FAMILIES} from '/js/natural-kit.js';
+import {HABITATS} from '/js/natural-habitats.js';
+const r=new THREE.WebGLRenderer({canvas:c,antialias:true});r.setSize(1500,900,false);r.setClearColor(0x9fb0c0);
+const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x555566,1.4));const d=new THREE.DirectionalLight(0xfff0d8,2.2);d.position.set(5,9,4);sc.add(d);
+const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide});
+const q=new URLSearchParams(location.search),hid=q.get('h')||'kharuun',fam=q.get('f')||'tree',lods=(q.get('lods')||'0,1,2,3').split(',').map(Number);
+const hab=HABITATS[hid],names=Object.keys(hab[fam]),sp={tree:11,formation:11,rock:5,shrub:4,plant:2.6,cover:2.2}[fam];
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStandardMaterial({color:0x6a6a60}));ground.rotation.x=-Math.PI/2;sc.add(ground);
+names.forEach((n,i)=>{for(let k=0;k<4;k++){const m=new THREE.Mesh(makeNatural(fam,hab[fam][n],i*3+1+(k>=lods.length?0:0),lods[k],2),mat);m.position.set(k*sp,0,i*sp*1.4);sc.add(m);}});
+const cx=1.5*sp,cz=(names.length-1)*sp*.7,cam=new THREE.PerspectiveCamera(34,1500/900,.1,500);
+const dist=sp*(fam==='tree'||fam==='formation'?4.2:4.6);cam.position.set(cx,dist*.55,cz+dist);cam.lookAt(cx,sp*.25,cz);
+r.render(sc,cam);document.title='done';
+</script>

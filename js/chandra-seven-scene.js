@@ -1,7 +1,7 @@
 // Sevenbridge as built: ground, canals, bridges, streets, open halls and the
 // Glasswood. One coarse skyline from far off; the rest mounts in stages on
 // approach and is released behind the visitor. Older Chandra is untouched.
-import { THREE, Kit, rng } from './core.js';
+import { THREE, Kit, rng, freeBuffer, scratchKits } from './core.js';
 import { sevenMaterial, sevenWater, sevenGroundMaterial, SURF as S } from './chandra-seven-look.js';
 import { C, STREET, WATER, BED, CITY, CANALS, BRIDGES, BRIDGE_HALF, REACH, AVENUE, PATHS, FLATS, SPOTS, bridgeAt, inCanal, cityDist, pathDist, avenueDist } from './chandra-seven-data.js';
 import { height } from './chandra-data.js';
@@ -207,18 +207,20 @@ const SHAPES = {
 };
 
 // ---------------------------------------------------------------- ground, water and what lies past it
+// A typed array that grows, so a mesh of unknown size is not first held as boxed numbers.
+function grown(Type, size) { let a = new Type(size); return { n: 0, push3(x, y, z) { if (this.n + 3 > a.length) { const b = new Type(a.length * 2); b.set(a); freeBuffer(a.buffer); a = b; } a[this.n] = x; a[this.n + 1] = y; a[this.n + 2] = z; this.n += 3; }, done(As = Type) { const out = new As(this.n); out.set(a.subarray(0, this.n)); freeBuffer(a.buffer); return out; } }; }
 const TILE = 34, U0 = -680, V0 = -605, NU = 40, NV = 37;
 function groundMesh(coarse, material) {
-  const pos = [], nor = [], col = [], idx = [], H = (u, v) => ground(u, v), inside = (u, v, m) => u > CITY.u0 + m && u < CITY.u1 - m && v > CITY.v0 + m && v < CITY.v1 - m, plan = new Int8Array(NU * NV);
+  const pos = grown(Float32Array, 1 << 16), nor = grown(Int8Array, 1 << 16), col = grown(Uint8Array, 1 << 16), idx = grown(Uint32Array, 1 << 17), byte = q => Math.round(Math.max(0, Math.min(1, q)) * 255), H = (u, v) => ground(u, v), inside = (u, v, m) => u > CITY.u0 + m && u < CITY.u1 - m && v > CITY.v0 + m && v < CITY.v1 - m, plan = new Int8Array(NU * NV);
   for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const u = U0 + i * TILE, v = V0 + j * TILE, mu = u + TILE / 2, mv = v + TILE / 2; if (inside(u, v, .5) && inside(u + TILE, v + TILE, .5)) { plan[i * NV + j] = coarse ? 1 : 0; continue; } const c = H(mu, mv), bend = Math.abs(c - (H(u, v) + H(u + TILE, v) + H(u, v + TILE) + H(u + TILE, v + TILE)) / 4), near = Math.min(pathDist(mu, mv), avenueDist(C[0] + mu, C[1] + mv)); plan[i * NV + j] = coarse ? 1 : near < 26 || cityDist(mu, mv) < 24 ? 6 : bend > 3 ? 4 : bend > 1 ? 3 : 2; }
   const at = (i, j) => (i < 0 || j < 0 || i >= NU || j >= NV ? 0 : plan[i * NV + j]);
   for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) {
-    const n = at(i, j); if (!n) continue; const u0 = U0 + i * TILE, v0 = V0 + j * TILE, s = TILE / n, base = pos.length / 3, id = (a, b) => base + b * (n + 1) + a;
-    const put = (a, b, drop = 0) => { const u = u0 + a * s, v = v0 + b * s, e = 1.4, y = H(u, v), city = inside(u, v, .2), gx = city ? 0 : (H(u + e, v) - H(u - e, v)) / (2 * e), gz = city ? 0 : (H(u, v + e) - H(u, v - e)) / (2 * e), l = Math.hypot(gx, 1, gz), near = Math.min(pathDist(u, v), avenueDist(C[0] + u, C[1] + v) - 1.6), clay = Math.max(0, 1 - Math.max(0, Math.hypot(u + 430, v - 20) - 30) / 26); pos.push(C[0] + u, (city ? (coarse ? STREET - .1 : STREET - 1) : y - (near < 5 ? .1 : 0)) - drop, C[1] + v); nor.push(-gx / l, 1 / l, -gz / l); col.push(coarse && city ? .5 : Math.max(0, Math.min(1, (5.4 - near) / 1.6)), clay, 0); };
-    for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) put(a, b); for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) idx.push(id(a, b), id(a, b + 1), id(a + 1, b), id(a + 1, b), id(a, b + 1), id(a + 1, b + 1));
-    for (const [di, dj, cell] of [[0, -1, k => [k, 0]], [1, 0, k => [n, k]], [0, 1, k => [n - k, n]], [-1, 0, k => [0, n - k]]]) { if (at(i + di, j + dj) === n) continue; const low = pos.length / 3; for (let k = 0; k <= n; k++) put(...cell(k), 8); for (let k = 0; k < n; k++) { const p = id(...cell(k)), q = id(...cell(k + 1)); idx.push(p, q, low + k, q, low + k + 1, low + k); } }
+    const n = at(i, j); if (!n) continue; const u0 = U0 + i * TILE, v0 = V0 + j * TILE, s = TILE / n, base = pos.n / 3, id = (a, b) => base + b * (n + 1) + a;
+    const put = (a, b, drop = 0) => { const u = u0 + a * s, v = v0 + b * s, e = 1.4, y = H(u, v), city = inside(u, v, .2), gx = city ? 0 : (H(u + e, v) - H(u - e, v)) / (2 * e), gz = city ? 0 : (H(u, v + e) - H(u, v - e)) / (2 * e), l = Math.hypot(gx, 1, gz), near = Math.min(pathDist(u, v), avenueDist(C[0] + u, C[1] + v) - 1.6), clay = Math.max(0, 1 - Math.max(0, Math.hypot(u + 430, v - 20) - 30) / 26); pos.push3(C[0] + u, (city ? (coarse ? STREET - .1 : STREET - 1) : y - (near < 5 ? .1 : 0)) - drop, C[1] + v); nor.push3(Math.round(-gx / l * 127), Math.round(1 / l * 127), Math.round(-gz / l * 127)); col.push3(byte(coarse && city ? .5 : Math.max(0, Math.min(1, (5.4 - near) / 1.6))), byte(clay), 0); };
+    for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) put(a, b); for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) { idx.push3(id(a, b), id(a, b + 1), id(a + 1, b)); idx.push3(id(a + 1, b), id(a, b + 1), id(a + 1, b + 1)); };
+    for (const [di, dj, cell] of [[0, -1, k => [k, 0]], [1, 0, k => [n, k]], [0, 1, k => [n - k, n]], [-1, 0, k => [0, n - k]]]) { if (at(i + di, j + dj) === n) continue; const low = pos.n / 3; for (let k = 0; k <= n; k++) put(...cell(k), 8); for (let k = 0; k < n; k++) { const p = id(...cell(k)), q = id(...cell(k + 1)); idx.push3(p, q, low + k); idx.push3(q, low + k + 1, low + k); } }
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(Int8Array.from(nor, q => Math.round(q * 127)), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(Uint8Array.from(col, q => Math.round(Math.max(0, Math.min(1, q)) * 255)), 3, true)); g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos.done(), 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor.done(), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(col.done(), 3, true)); g.setIndex(new THREE.BufferAttribute(idx.done(pos.n / 3 > 65535 ? Uint32Array : Uint16Array), 1));
   const m = new THREE.Mesh(g, material); m.receiveShadow = !coarse; m.name = coarse ? 'Sevenbridge far ground' : 'Sevenbridge ground'; return m;
 }
 // Country beyond every fence: a cheap ring of hills, so neither the old district nor the valley ends at a cut edge.
@@ -235,7 +237,8 @@ export function createSevenScene(root) {
   const CELL = 48, index = () => { cells = new Map(); for (const b of boxes) for (let i = Math.floor(b.x0 / CELL); i <= Math.floor(b.x1 / CELL); i++) for (let j = Math.floor(b.z0 / CELL); j <= Math.floor(b.z1 / CELL); j++) { const k = i * 4096 + j; let l = cells.get(k); if (!l) cells.set(k, l = []); l.push(b); } };
   { far = new THREE.Group(); const K = new Kit(); far.add(groundMesh(true, land)); const block = (u, v, w, d, h, c) => K.box(C[0] + u, STREET + h / 2, C[1] + v, w, h, d, c, flat); let n = 0; for (const v of [-97, -133, -169, -29, 14, 58, 126, 180]) for (const u of [-202, -130, 130, 202]) block(u, v, 66, 22, 17 + (n * 5 % 9), FACE[n++ % 8]); block(47, 11, 36, 43, 14, T.white); K.box(C[0] + 47, STREET + 22, C[1] + 5, 9, 26, 9, T.white, flat); K.taper(C[0] + 47, STREET + 44, C[1] + 5, 10, 14, 10, .05, .05, T.jade, flat); K.taper(C[0] + 130, STREET + 22, C[1] + 14, 34, 12, 34, .3, .3, T.jade, flat); for (const [u, v] of [[-182, 168], [-205, 148], [-196, 196]]) K.cyl(C[0] + u, STREET + 11, C[1] + v, 2.4, 7, 22, T.brick, { seg: 9, flat: true }); far.add(K.build({ compact: true, staticBuffers: true, cast: false })); group.add(far); }
   const outer = outland(land); group.add(outer);
-  function step() {
+  function step() { scratchKits(stage); }
+  function stage() {
     const name = STAGES[++stageN], sub = o => (detail.add(o), o);
     if (name === 'ground') { detail = new THREE.Group(); detail.visible = false; group.add(detail); boxes = []; built ??= sevenMaterial(); water ??= sevenWater(); leaf ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 }); sub(groundMesh(false, land)); const parts = CANALS.map(c => { const g = new THREE.PlaneGeometry(c.u1 - c.u0, c.v1 - c.v0); g.rotateX(-Math.PI / 2); g.translate(C[0] + (c.u0 + c.u1) / 2, WATER, C[1] + (c.v0 + c.v1) / 2); return g; }); for (const g of parts) { const m = new THREE.Mesh(g, water); m.receiveShadow = false; sub(m); } return; }
     if (name === 'plants') {

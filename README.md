@@ -44,7 +44,8 @@ Progress is saved in browser-local Format-2 slots. The live, private development
 | E | Interact; browse a stall |
 | B, 5, 6 (gamepad D-pad left for the first; numbered buttons on touch) | Use what is on quick slots 1 to 3 (first holds medkits unless you change it) |
 | H | Call your ship |
-| M | Map |
+| M | Map (Missions tab: mission-givers, objectives, turn-ins) |
+| ; | Show or hide mission tracking (HUD panels and objective diamonds). On touch, use the Missions button left of More |
 | I | Character screen and pack (gamepad: Guide or touchpad button; touch: Hero, or Character and pack in the pause menu) |
 | Esc or P | Pause |
 

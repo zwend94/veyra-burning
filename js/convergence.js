@@ -452,6 +452,9 @@ export function createConvergence(H) {
     return { title: 'The Convergence', text: !n ? 'Talk to Odessa at her Halden workshop' : l.length > 1 ? 'Choose the next world with Odessa' : `Ask Odessa about “${T.TITLE[l[0]][0]}”`, sub: running() ? 'After your current job' : route('city') || (n ? undefined : 'Or see Brannik at the Broken Compass, or go anywhere you like'), marker: () => way('city', npcMark('odessa').pos, 'Odessa') };
   };
   return {
+    // Chapters Odessa would offer now, and those finished: read-only, for the journal and the map
+    offers: () => (G.prologueActive ? [] : open().filter(k => k !== running()).map(k => ({ kind: k, title: T.TITLE[k][0], act: T.TITLE[k][1], hint: T.TITLE[k][2] }))),
+    finished: () => C.readConvergence(G.flags).done.filter(k => T.TITLE[k]).map(k => ({ kind: k, title: T.TITLE[k][0], act: T.TITLE[k][1] })),
     guides: () => C.guides(G.flags), unheard: () => C.guides(G.flags) && !C.readConvergence(G.flags).heard,
     // Dropped at the job board, a chapter keeps its place
     setAside(kind, i) { asked = C.readConvergence(G.flags).done.length; return C.setAside(G.flags, kind, i); },

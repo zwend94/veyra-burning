@@ -40,7 +40,7 @@ export function assetVariants() { return [...variants.values()]; }
 // a family-specific contract for animation targets and clips.
 async function sourceFor(variant, quality, listing, selectedQualityAsset) {
   if (selectedQualityAsset) {
-    const rows = await listing();
+    const rows = await listing([variant.assetId, selectedQualityAsset]);
     if (!compatibleQualityAsset(rows.find(r => r.id === variant.assetId), rows.find(r => r.id === selectedQualityAsset))) {
       throw new Error('Incompatible authored quality asset for variant ' + variant.id);
     }
@@ -48,7 +48,7 @@ async function sourceFor(variant, quality, listing, selectedQualityAsset) {
   }
   const replacement = Object.hasOwn(variant.geometryByQuality, quality) ? variant.geometryByQuality[quality] : null;
   if (!replacement) return variant.assetId;
-  const rows = await listing();
+  const rows = await listing([variant.assetId, replacement]);
   const original = rows.find(row => row.id === variant.assetId);
   const alternate = rows.find(row => row.id === replacement);
   if (original?.format !== 'glb' || alternate?.format !== 'glb' ||

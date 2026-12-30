@@ -5,21 +5,19 @@ import { roots } from './world.js';
 import { height,SITES } from './khland.js';
 import { FRONTIER as F } from './khfrontier-data.js';
 import { makePerson,LOOKS,animatePerson } from './people.js';
-import { registerMerchant } from './merchants.js';
-import { registerMarket,lasting } from './economy.js';
-import { registerContact,nudge } from './relations.js';
+import { lasting } from './economy.js';
+import { nudge } from './relations.js';
 import { grant } from './commerce.js';
 import * as R from './rpg.js';
 import { note } from './journal.js';
 import {carryMenu,carryObjective,CARRY_TITLE} from './kh-shared-carry.js';
 import {GREEN} from './khgreen-data.js';
+import {FRONTIER_NAMES as names,FRONTIER_IDS as ids} from './kharuun-catalog.js';
 const work=[
  {title:'A name on the salvage',brief:'A returned crate bears a household tag. Ask the registry before deciding what may be copied.',finding:'The label records a household name and an inventory number; no owner authorized publication.',choices:['File the inventory number alone','Return the tag to the clerk unread'],lines:['The public ledger can identify the crate without identifying its household.','The clerk will keep the sealed household tag with the returns.'],after:['The sorting clerk has pinned a receipt with the inventory number only. The household line is blank.','The seal is intact in the private returns ledger; the public shelf records only the returned crate.']},
  {title:'Before the next wash',brief:'The road crew needs a dry-weather observation. Read the canyon gauge and recommend whose copy should be kept.',finding:'The wash gauge reads below the warning mark today. The next crossing is not guaranteed.',choices:['Post the observed reading at the supply stall','Keep a dated copy with the route witness'],lines:['A dated public reading goes beside the supply stall.','The route witness retains the dated reading for the next comparison.'],after:['A dated chalk mark at the supply stall shows the last observation, not a promise that the crossing is safe.','The witness keeps the dated reading in the route book beside the older wash observations.']},
  {title:'The reclaimed shelves',brief:'One lot of spare fittings was returned. Check its receipt and decide how to identify the stock.',finding:'The fittings were returned in usable condition. Their past allocation is not a present ownership claim.',choices:['List the parts available for local repair','Reserve them for the next public maintenance inventory'],lines:['The local repair inventory lists the returned parts.','The public maintenance inventory retains the returned fittings.'],after:['The repair foreman has entered the fittings on the public shelf list. No new debt is attached.','The returned fittings are entered in the next public maintenance inventory rather than the private account.']}
 ];
-const names=['Salvage clerk Lio Venn','Route witness Ressa Darr','Yard verifier Cato Merr'];
-const ids=['glass_clerk','redscar_witness','irongrave_verifier'];
 const lines=[
  'The old freight docket says six containers departed. The arrival docket records four; the two remaining containers were held for a cancelled crossing, not delivered.',
  'The Redscar wash register confirms the late crossing and two returned containers. The crossing log cannot establish who collected the fee.',
@@ -35,11 +33,6 @@ const endings={
  brokered:['Broker water under a witnessed term','An agreed term governs deliveries; a neutral clerk records renewals and objections.'],
  freed:['Recognize free local access with a maintenance obligation','Community maintenance replaces the disputed fee; communities still account for every shared delivery.']
 };
-for(let i=0;i<F.length;i++){
- const r=F[i];registerContact(ids[i],names[i],'Kharuun');
- registerMarket({who:r.id+'_supply',world:'kharuun',zone:'kharuun',place:r.id,name:r.name+' Supply',mul:[{lumen:.72,filters:1.12,coolant:1.25},{saltroot:1.28,filters:1.18,spice:.88},{coolant:.78,filters:.82,lumen:1.08}][i]});
- registerMerchant({id:r.id+'_supply',who:r.id+'_supply',name:r.name+' Supply',spec:'salvage',goods:true,place:r.id,zone:'kharuun',world:'kharuun',spot:[r.market.x,0,r.market.z],faction:'traders',mul:1,purse:600,buys:['food','drink','medical','material','component'],stock:i===0?[['steam_bun',5],['culvert_tea',5],['coag_spray',3],['repair_kit',3],['scrap',10],['circuit',5]]:i===1?[['steam_bun',8],['culvert_tea',12],['coag_spray',4],['repair_kit',3]]:[['steam_bun',5],['culvert_tea',5],['coag_spray',3],['repair_kit',7],['circuit',5]]});
-}
 const pos=q=>V3(q.x,height(q.x,q.z),q.z), k=()=>G.flags.kharuun, a=()=>k()?.act4, b=()=>k()?.act5;
  // The existing local settlements have different maintenance priorities.
  // Posted prices reflect bounded assistance through the shared market

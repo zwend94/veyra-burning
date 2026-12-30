@@ -23,26 +23,26 @@ const WIDTH = { POSITION: 3, NORMAL: 3, COLOR_0: 4, TEXCOORD_0: 2, JOINTS_0: 4, 
 
 function read(name) {
   const doc = JSON.parse(readFileSync(join(work, name + '.json'))), file = readFileSync(join(work, name + '.bin')), take = ([at, size], T = Float32Array) => new T(file.buffer.slice(file.byteOffset + at, file.byteOffset + at + size));
-  return { ...doc, primitives: doc.primitives.map(p => ({ mesh: p.mesh, material: p.material, index: take(p.indices, Uint32Array), data: Object.fromEntries(Object.keys(WIDTH).map(k => [k, take(p[k], KIND[k])])), targets: p.targets.map(t => take(t)) })) };
+  return { ...doc, primitives: doc.primitives.map(p => ({ mesh: p.mesh, material: p.material, index: take(p.indices, Uint32Array), data: Object.fromEntries(Object.keys(WIDTH).map(k => [k, take(p[k], KIND[k])])), targets: p.targets.map(t => take(t)), lock: p.lock ? take(p.lock, Uint8Array) : null })) };
 }
 function compact(p) {
   const map = new Map(); p.index = p.index.map(i => map.get(i) ?? (map.set(i, map.size), map.size - 1)); const old = [...map.keys()];
   const pick = (a, w) => { const b = new a.constructor(old.length * w); old.forEach((v, i) => { for (let k = 0; k < w; k++) b[i * w + k] = a[v * w + k]; }); return b; };
-  for (const k in p.data) p.data[k] = pick(p.data[k], WIDTH[k]); p.targets = p.targets.map(t => pick(t, 3));
+  for (const k in p.data) p.data[k] = pick(p.data[k], WIDTH[k]); p.targets = p.targets.map(t => pick(t, 3)); p.lock &&= pick(p.lock, 1);
 }
 function thin(doc) {
   const size = p => p.index.length / 3, total = doc.primitives.reduce((n, p) => n + size(p), 0), fixed = doc.primitives.reduce((n, p) => n + (kept(p, doc.tier) ? size(p) : 0), 0), ratio = (LIMIT[doc.tier] - fixed) / (total - fixed); let worst = 0;
   if (ratio < 1) for (const p of doc.primitives) if (!kept(p, doc.tier)) {
     const n = p.data.POSITION.length / 3, extra = new Float32Array(n * 6), { NORMAL: N, COLOR_0: C } = p.data; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { extra[i * 6 + k] = N[i * 3 + k]; extra[i * 6 + 3 + k] = C[i * 4 + k] / 65535; }
-    const goal = Math.floor(size(p) * ratio) * 3, [index, error] = MeshoptSimplifier.simplifyWithAttributes(p.index, p.data.POSITION, 3, extra, 6, [.15, .15, .15, .5, .5, .5], null, goal, .2, ['Prune']); p.index = index; worst = Math.max(worst, error);
+    const goal = Math.floor(size(p) * ratio) * 3, [index, error] = MeshoptSimplifier.simplifyWithAttributes(p.index, p.data.POSITION, 3, extra, 6, [.15, .15, .15, .5, .5, .5], p.lock, goal, .2, ['Prune']); p.index = index; worst = Math.max(worst, error);
   }
   doc.primitives.forEach(compact); return worst;
 }
 function box(doc) { const b = [[1e9, 1e9, 1e9], [-1e9, -1e9, -1e9]]; for (const p of doc.primitives) p.data.POSITION.forEach((v, i) => { b[0][i % 3] = Math.min(b[0][i % 3], v); b[1][i % 3] = Math.max(b[1][i % 3], v); }); return b; }
-function pin(doc, [lo, hi]) {          // the quality resolver needs identical bounds: clamp, then stretch the outermost vertex
-  let move = 0; for (const p of doc.primitives) p.data.POSITION.forEach((v, i, a) => { const w = Math.min(hi[i % 3], Math.max(lo[i % 3], v)); move = Math.max(move, Math.abs(v - w)); a[i] = w; });
-  for (let k = 0; k < 3; k++) for (const [want, sign] of [[lo, -1], [hi, 1]]) { let best = [-1e9]; for (const p of doc.primitives) for (let i = k; i < p.data.POSITION.length; i += 3) if (p.data.POSITION[i] * sign > best[0]) best = [p.data.POSITION[i] * sign, p.data.POSITION, i]; move = Math.max(move, Math.abs(best[1][best[2]] - want[k])); best[1][best[2]] = want[k]; }
-  return move;
+function pin(doc, [lo, hi]) {          // the quality resolver needs identical bounds: one triangle without area marks the corners
+  // (stretching the outermost vertex instead drew a spike on every swept head: 13 mm on Odessa and Malek)
+  const p = doc.primitives.find(p => p.mesh === 'body') || doc.primitives[0], add = (a, w, own) => { const b = new a.constructor(a.length + 2 * w); b.set(a); for (let i = 0; i < 2; i++) for (let k = 0; k < w; k++) b[a.length + i * w + k] = own ? [lo, hi][i][k] : a[k]; return b; };
+  for (const k in p.data) p.data[k] = add(p.data[k], WIDTH[k], k === 'POSITION'); p.targets = p.targets.map(t => add(t, 3)); if (p.lock) p.lock = add(p.lock, 1); const n = p.data.POSITION.length / 3; p.index = Uint32Array.from([...p.index, n - 2, n - 1, n - 2]);  // reorder drops vertices no triangle names
 }
 function ktx2(png, colour) { const file = png.replace('.png', '.ktx2'); execFileSync(basisu, ['-ktx2', '-mipmap', '-comp_level', '2', '-q', colour ? '200' : '180', ...(colour ? [] : ['-linear', '-no_selector_rdo', '-no_endpoint_rdo']), '-file', png, '-output_file', file], { stdio: 'ignore' }); return readFileSync(file); }
 
@@ -70,5 +70,5 @@ async function write(doc) {
 }
 function invert(m) { const r = [m[0], m[4], m[8], 0, m[1], m[5], m[9], 0, m[2], m[6], m[10], 0, 0, 0, 0, 1], t = [m[12], m[13], m[14]]; for (let i = 0; i < 3; i++) r[12 + i] = -(r[i] * t[0] + r[4 + i] * t[1] + r[8 + i] * t[2]); return r; }
 
-const docs = TIERS.map(t => read(`${id}-${t}`)), errors = docs.map(thin), bounds = box(docs[0]).map((b, k) => b.map(v => (k ? Math.ceil : Math.floor)(v * 1000) / 1000)); // whole millimetres, so rounding never splits the tiers
-for (const [i, doc] of docs.entries()) { const moved = pin(doc, bounds), triangles = doc.primitives.reduce((n, p) => n + p.index.length / 3, 0); console.log(JSON.stringify({ title, tier: TIERS[i], triangles, simplifyError: +errors[i].toFixed(4), boundsMoveMm: +(moved * 1000).toFixed(2), ...await write(doc) })); }
+const docs = TIERS.map(t => read(`${id}-${t}`)), errors = docs.map(thin), bounds = docs.map(box).reduce((a, b) => [0, 1].map(k => a[k].map((v, i) => Math[k ? 'max' : 'min'](v, b[k][i])))).map((b, k) => b.map(v => (k ? Math.ceil : Math.floor)(v * 1000) / 1000)); // whole millimetres, so rounding never splits the tiers
+for (const [i, doc] of docs.entries()) { pin(doc, bounds); const triangles = doc.primitives.reduce((n, p) => n + p.index.length / 3, 0); console.log(JSON.stringify({ title, tier: TIERS[i], triangles, simplifyError: +errors[i].toFixed(4), ...await write(doc) })); }

@@ -39,6 +39,7 @@ node tests/live.cjs desktop     # the game on its own frame loop in real time: l
 node tests/story.cjs 0 3        # chapters 0-2 by shortcut; also 3 5, 5 7, 6 9 (run segments in parallel)
 node tests/hush.cjs 1           # a Hush quest (1 or 2) through input
 node tests/budget.cjs phone     # draw calls, triangles, GPU objects and heap against ceilings; also desktop
+node tools/heap-probe.cjs         # memory at Sevenbridge, raw and after a forced collection; --buffers lists dropped arrays by source
 # Also: deadweight, deeps, trade, duel, photo, opentouch (touch opening by size), quests <heist|rescue|investigation|escort|rivalry>
 # One per system: blade, hushpowers, loose, liberation, checks, talk, finds, economy, encounters, hijack, npc, map, saves, character
 # Registered travel boundaries and lifecycle: node tests/planet-travel.cjs
@@ -90,9 +91,9 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **What a save holds.** `snapshot` in `js/main.js` writes it. `begin` copies the `FIELDS` list back into `G` and applies `step`, `job`, `hstep`, `heat` and `t`; `rpgx` (role-playing and journal) goes through `rpgui.js`. `G.flags` is saved whole, so new persistent state belongs there; a flag holding a table is listed in `TABLES` in `js/saves.js`, and `upgrade` there cleans optional fields.
 
-**District looks.** `looks.js` holds per-district art settings and `urban.js` the shared parts that read them (`docs/URBAN_KIT.md`). Visual only: no colliders, nodes or layout random numbers.
+**District looks.** `looks.js` holds per-district art settings and `urban.js` the shared parts that read them; `district-facades.js` and `district-works.js` build near-only architecture, and `city.js` streams it (`docs/URBAN_KIT.md`). Visual only: no colliders, nodes or layout random numbers.
 
-**Smaller modules.** `activities.js` joins `arena.js` (the breakers' pit, `G.flags.arena`) and `bounties.js` (warrants, `G.flags.bounty`). `cards.js` is the card game, `trials.js` the time trials, `safehouse.js` the bought rooms and stash (`G.flags.homes`), `garage.js` kept cars (`G.flags.garage`), `silencer.js` the adept-hunter that `combat.js` sends at wanted level 5, and `gpu.js` frees GPU memory of off-screen meshes for `weather.js`.
+**Smaller modules.** `activities.js` joins `arena.js` (the breakers' pit, `G.flags.arena`) and `bounties.js` (warrants, `G.flags.bounty`). `cards.js` is the card game, `trials.js` the time trials, `safehouse.js` the bought rooms and stash (`G.flags.homes`), `garage.js` kept cars (`G.flags.garage`), `silencer.js` the adept-hunter that `combat.js` sends at wanted level 5, and `gpu.js` frees GPU memory of off-screen meshes for `weather.js`. It tells what is uploaded by the renderer's own `dispose` listener (`_listeners` in three.js r170), so check `node-gpu-sweep` when upgrading three.js.
 
 **Damage to the player.** Everything goes through `P.hit(dmg, own, dir)`. Shots pass the shooter as `own` and miss while `P.dodge > 0` (barrel roll, dash); crashes pass `null`, so dodging does not stop them.
 
@@ -132,7 +133,7 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **Interiors** (`interiors.js`, `interiorlife.js`): eleven sealed rooms at y 6000 over their districts (three cantinas, two shops, an apartment behind each safehouse door, the Ward garrison), `under` places entered by street doors. While indoors the city's top-level objects are hidden; `indoorLight` (end of `relight`) and `indoorPost` (around `cine.aim` options) remove sun, fog and weather. Clearing the garrison calls `liberation.js takePost('ward', 2)`.
 
-**Kharuun.** `khland.js` supplies terrain, collision height and the playable boundary. `khscene.js` owns scene resources, `khrover.js` describes the Dustrunner, and `khstory.js`, `khact2.js`, `khact3.js` and `khact45.js` own the local acts. On main, `kharuun.js` registers its settlements, environment lifecycle and local campaign update, objective and marker hooks. The registered local campaign suspends Veyra mission updates for the active zone. Local progress remains under `G.flags.kharuun`. See [Kharuun’s design](KHARUUN.md) for content and [browser verification](BROWSER_VERIFICATION.md) for applicable checks.
+**Kharuun.** `khland.js` supplies terrain, collision height and the playable boundary. `khscene.js` owns scene resources, `khrover.js` describes the Dustrunner, and `khstory.js`, `khact2.js`, `khact3.js` and `khact45.js` own the local acts. `kharuun.js` registers routing, chart, regions and the orbit through the planet package (`planet-package.js`); `kharuun-runtime.js` mounts the scene, acts, rover and collision on first descent; save-facing records are in `kharuun-carry-catalog.js`, `kharuun-green-catalog.js` and `kharuun-catalog.js`; surface leases are declared in `kharuun-asset-catalog.js`. The registered local campaign suspends Veyra mission updates for the active zone. Local progress remains under `G.flags.kharuun`. See [Kharuun’s design](KHARUUN.md) for content and [browser verification](BROWSER_VERIFICATION.md) for applicable checks.
 
 The Undercroft (`deeps.js`, `deepslife.js`) is an `under` place with no pad (`home: 'silt'`), reached by a stair from the Silt; `padAt` in `main.js` falls back to the home place's pad. `finds.js`, `loose.js` and `missions.js` each check `under` to keep street events, finds and loose objects out of such places (deep levels and interiors are `under` places too).
 

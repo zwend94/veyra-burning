@@ -67,7 +67,7 @@ export function openZenithExhibit(e){
   }
   sh.start();
   if(e.demonstration)return;
-  assetManifest().then(rows=>{record=rows.find(r=>r.id===e.id);failed=!record;if(sh.el.isConnected)draw();}).catch(()=>{failed=true;if(sh.el.isConnected)draw();});
+  assetManifest([e.id]).then(rows=>{record=rows.find(r=>r.id===e.id);failed=!record;if(sh.el.isConnected)draw();}).catch(()=>{failed=true;if(sh.el.isConnected)draw();});
 }
 export function openZenithCoverage(){
   const tabs=Object.fromEntries(HUB_DISTRICTS.map(d=>[d.id,d.name]));

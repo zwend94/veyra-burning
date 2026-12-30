@@ -113,6 +113,46 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `odessa-medium` | Mounted | Near-field medium quality of odessa; same joints, bounds and draw count |
 | `odessa-high` | Mounted | Near-field high quality of odessa; same joints, bounds and draw count |
 | `odessa-ultra` | Mounted | Near-field ultra quality of odessa; same joints, bounds and draw count |
+| `tamsin` | Mounted | crowd.js named contact through people.js FIGURES; software WebGL verified, physical device pending |
+| `tamsin-medium` | Mounted | Near-field medium quality of tamsin; same joints, bounds and draw count |
+| `tamsin-high` | Mounted | Near-field high quality of tamsin; same joints, bounds and draw count |
+| `tamsin-ultra` | Mounted | Near-field ultra quality of tamsin; same joints, bounds and draw count |
+| `brannik` | Mounted | crowd.js named contact through people.js FIGURES; software WebGL verified, physical device pending |
+| `brannik-medium` | Mounted | Near-field medium quality of brannik; same joints, bounds and draw count |
+| `brannik-high` | Mounted | Near-field high quality of brannik; same joints, bounds and draw count |
+| `brannik-ultra` | Mounted | Near-field ultra quality of brannik; same joints, bounds and draw count |
+| `sable` | Mounted | crowd.js named contact through people.js FIGURES; software WebGL verified, physical device pending |
+| `sable-medium` | Mounted | Near-field medium quality of sable; same joints, bounds and draw count |
+| `sable-high` | Mounted | Near-field high quality of sable; same joints, bounds and draw count |
+| `sable-ultra` | Mounted | Near-field ultra quality of sable; same joints, bounds and draw count |
+| `varro` | Mounted | capitals.js bridge station through people.js FIGURES; software WebGL verified, physical device pending |
+| `varro-medium` | Mounted | Near-field medium quality of varro; same joints, bounds and draw count |
+| `varro-high` | Mounted | Near-field high quality of varro; same joints, bounds and draw count |
+| `varro-ultra` | Mounted | Near-field ultra quality of varro; same joints, bounds and draw count |
+| `mara` | Mounted | prologue.js relay operator through people.js FIGURES; software WebGL verified, physical device pending |
+| `mara-medium` | Mounted | Near-field medium quality of mara; same joints, bounds and draw count |
+| `mara-high` | Mounted | Near-field high quality of mara; same joints, bounds and draw count |
+| `mara-ultra` | Mounted | Near-field ultra quality of mara; same joints, bounds and draw count |
+| `townsfolk` | Mounted | crowd.js, every street crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending |
+| `townsfolk-medium` | Mounted | crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as townsfolk |
+| `townsfolk-high` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as townsfolk |
+| `townsfolk-ultra` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as townsfolk |
+| `folk-kharuun` | Mounted | crowd.js, every Kharuun crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending |
+| `folk-kharuun-medium` | Mounted | crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as folk-kharuun |
+| `folk-kharuun-high` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-kharuun |
+| `folk-kharuun-ultra` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-kharuun |
+| `folk-elyndra` | Mounted | crowd.js, every Elyndra crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending |
+| `folk-elyndra-medium` | Mounted | crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as folk-elyndra |
+| `folk-elyndra-high` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-elyndra |
+| `folk-elyndra-ultra` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-elyndra |
+| `folk-chandra` | Mounted | crowd.js, every Chandra crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending |
+| `folk-chandra-medium` | Mounted | crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as folk-chandra |
+| `folk-chandra-high` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-chandra |
+| `folk-chandra-ultra` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-chandra |
+| `folk-habes` | Mounted | crowd.js, every Habes crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending |
+| `folk-habes-medium` | Mounted | crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as folk-habes |
+| `folk-habes-high` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-habes |
+| `folk-habes-ultra` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-habes |
 | `valech-hero` | Mounted | prologue-bridge.js opening cinematic; rendered desktop and phone with software WebGL |
 | `officer-quill` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
 | `receipt-returns` | Mounted | kharuun-orbit-survey.js, prologue-bridge.js (source consumer; rendered verification outstanding) |
@@ -145,8 +185,8 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `relief-shuttle` | Mounted | khdressing.js, orbit-dressing.js (source consumer; rendered verification outstanding); Crown Ledger Yard (native Veyra placement; rendered acceptance pending) |
 | `dockhand` | Mounted | khdressing.js (source consumer; rendered verification outstanding); Crown Ledger Yard (native Veyra placement; rendered acceptance pending) |
 | `market-vendor` | Partial | Existing Veyra metro decorative vendor anchors (source consumer); former Ashwater slot now civilian elder, bounded showroom available. Current rendered vendor proof pending. |
-| `market-vendor-medium` | Exception | Exact historical Apache-2.0 candidate in character catalogue shard; no automatic substitution or native mount acceptance. |
-| `market-vendor-high` | Exception | Exact historical Apache-2.0 candidate in character catalogue shard; no automatic substitution or native mount acceptance. |
+| `market-vendor-medium` | Partial | Exact original Apache-2.0 geometry; bounded native Metro two-material replacement at the existing Legation anchor as High fallback; native source verified, separate rendered Medium and physical-device acceptance pending. |
+| `market-vendor-high` | Mounted | Exact original Apache-2.0 geometry; bounded native Metro two-material High replacement at the existing Tacet Lamp Stall anchor, ordinary desktop/touch software render and original scene ceilings passed; physical-device acceptance pending. |
 | `tavern-bar` | Mounted | khdressing.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `table-set` | Mounted | Native Kharuun 5, Chandra 3, Elyndra 3 quality-aware public furniture placements; original Low, existing regional finishes and colliders. Other showroom/metro/Zenith consumers unchanged. |
 | `table-set-medium` | Mounted | Authored 12m Medium visual furniture joinery, seat and lamp relief; 785 triangles / 3 draws, same canonical envelope. |
@@ -320,3 +360,197 @@ The scientific spacecraft [desktop](evidence/asset-variants/scientific-spacecraf
 **Lakecrest Cultural Court native exhibition furnishing.** The existing 23 × 17m pavilion hosts the Loan Exhibition inspection in *A Seat at the Shore*. Two original chart-display `holo-table` GLBs at [318,-250] and [332,-250], plus two existing ceramic-finished `table-set` visitor discussion furnishings at [318,-244] and [332,-244], serve that existing public purpose. No new model, materials, room geometry, activity logic or plot changes. All four placements were clear of original solid geometry, and their native near lease uses 32m range with existing eviction. Native High: 12 draws, 4,870 triangles, six shared geometry objects, two source GLBs totalling 57,284 bytes, bounded material copies. The original five-metre central public aisle and west approach around the existing rear wall/colonnade are preserved. Actual player-body routes to the host and both viewer sides, two loan decisions via real callbacks and persistent one-time reward, collision, region finish, selected model profiles and distance eviction are verified in `tests/chandra.mjs`. No current browser render or physical-device claim.
 
 **Verdant Reach Conservation Blind.** Existing public tidewing census shelter (22 × 18 m viewing deck) now has two full-width marine-finished observation banks facing inward at [-629.2,16,-419.5] and [-614.8,16,-419.5] and an existing marine witness terminal on the central register counter [-622,17.13,-410]. The original benches, central sightline, flock behavior, plot and field-register callback remain unchanged. Exact source-model footprints were sampled clear of original scene collision, with explicit low bank footprint boxes and no duplicate terminal collision. Native 30m placement leases mount three original fixtures: 792 triangles, eight draws, five shared geometry objects and two source GLBs totalling 18,976 bytes. Native test walks both side viewer approaches and central register from the original access path, reads untouched register text, verifies the original daily census pays once and persists after format-2 save roundtrip, then evicts all bank/terminal leases, owned materials, geometry and bank collision. Existing combined native regional test covers 23 styled surface placements; no new asset, material, quest, room, wildlife or commerce definition. No new browser-rendered or physical-device evidence claimed.
+
+## CC0 workshop and waiting-corner props
+
+Twelve Poly Haven CC0 models, simplified by `tools/build-intake-assets.mjs`, stand in the Footings: a repair bench along the Ratchet shack front, stores beside the trade stalls and a seat by the golf kiosk. Each is boxed, clear of every solid and leaves every walking link open (`tests/intake-props.mjs`). Positions are metres from the district centre.
+
+| Asset | Status | Native placement |
+|---|---|---|
+| `workshop-tool-chest` | Mounted | Footings [-124.6,105.4]; 900 triangles / 2 draws. |
+| `workshop-tool-chest-medium` | Mounted | Near-field detail of `workshop-tool-chest` at Footings [-124.6,105.4]; 2,299 triangles / 2 draws. |
+| `workshop-tool-chest-high` | Mounted | Near-field detail of `workshop-tool-chest` at Footings [-124.6,105.4]; 4,200 triangles / 2 draws. |
+| `workshop-generator` | Mounted | Footings [-111.2,105.3], [-19.2,5.4]; 899 triangles / 2 draws. |
+| `workshop-generator-medium` | Mounted | Near-field detail of `workshop-generator` at Footings [-111.2,105.3], [-19.2,5.4]; 2,300 triangles / 2 draws. |
+| `workshop-generator-high` | Mounted | Near-field detail of `workshop-generator` at Footings [-111.2,105.3], [-19.2,5.4]; 4,199 triangles / 2 draws. |
+| `workshop-rack` | Mounted | Footings [-126.4,105.5]; 900 triangles / 2 draws. |
+| `workshop-rack-medium` | Mounted | Near-field detail of `workshop-rack` at Footings [-126.4,105.5]; 2,300 triangles / 2 draws. |
+| `workshop-rack-high` | Mounted | Near-field detail of `workshop-rack` at Footings [-126.4,105.5]; 4,200 triangles / 2 draws. |
+| `workshop-welding-cart` | Mounted | Footings [-112.6,105.4]; 899 triangles / 2 draws. |
+| `workshop-welding-cart-medium` | Mounted | Near-field detail of `workshop-welding-cart` at Footings [-112.6,105.4]; 2,300 triangles / 2 draws. |
+| `workshop-welding-cart-high` | Mounted | Near-field detail of `workshop-welding-cart` at Footings [-112.6,105.4]; 4,200 triangles / 2 draws. |
+| `workshop-trolley` | Mounted | Footings [-114.2,105.2]; 900 triangles / 2 draws. |
+| `workshop-trolley-medium` | Mounted | Near-field detail of `workshop-trolley` at Footings [-114.2,105.2]; 2,300 triangles / 2 draws. |
+| `workshop-trolley-high` | Mounted | Near-field detail of `workshop-trolley` at Footings [-114.2,105.2]; 4,200 triangles / 2 draws. |
+| `workshop-barrel` | Mounted | Footings [-21.9,7.2]; 900 triangles / 2 draws. |
+| `workshop-barrel-medium` | Mounted | Near-field detail of `workshop-barrel` at Footings [-21.9,7.2]; 2,300 triangles / 2 draws. |
+| `workshop-barrel-high` | Mounted | Near-field detail of `workshop-barrel` at Footings [-21.9,7.2]; 2,682 triangles / 2 draws. |
+| `workshop-crate` | Mounted | Footings [-122.2,105.3]; 900 triangles / 1 draws. |
+| `workshop-crate-medium` | Mounted | Near-field detail of `workshop-crate` at Footings [-122.2,105.3]; 2,300 triangles / 1 draws. |
+| `workshop-crate-high` | Mounted | Near-field detail of `workshop-crate` at Footings [-122.2,105.3]; 4,200 triangles / 1 draws. |
+| `workshop-jerrycan` | Mounted | Footings [-110.3,105.4], [23.4,-23.8]; 899 triangles / 2 draws. |
+| `workshop-jerrycan-medium` | Mounted | Near-field detail of `workshop-jerrycan` at Footings [-110.3,105.4], [23.4,-23.8]; 2,299 triangles / 2 draws. |
+| `workshop-jerrycan-high` | Mounted | Near-field detail of `workshop-jerrycan` at Footings [-110.3,105.4], [23.4,-23.8]; 4,199 triangles / 2 draws. |
+| `workshop-stool` | Mounted | Footings [-124.6,104.4]; 899 triangles / 2 draws. |
+| `workshop-stool-medium` | Mounted | Near-field detail of `workshop-stool` at Footings [-124.6,104.4]; 2,299 triangles / 2 draws. |
+| `workshop-stool-high` | Mounted | Near-field detail of `workshop-stool` at Footings [-124.6,104.4]; 4,200 triangles / 2 draws. |
+| `workshop-radio` | Mounted | Footings [-30,38]; 899 triangles / 2 draws. |
+| `workshop-radio-medium` | Mounted | Near-field detail of `workshop-radio` at Footings [-30,38]; 2,299 triangles / 2 draws. |
+| `workshop-radio-high` | Mounted | Near-field detail of `workshop-radio` at Footings [-30,38]; 4,199 triangles / 2 draws. |
+| `quarters-lounge-chair` | Mounted | Footings [21.4,43.6]; 900 triangles / 2 draws. |
+| `quarters-lounge-chair-medium` | Mounted | Near-field detail of `quarters-lounge-chair` at Footings [21.4,43.6]; 2,300 triangles / 2 draws. |
+| `quarters-lounge-chair-high` | Mounted | Near-field detail of `quarters-lounge-chair` at Footings [21.4,43.6]; 4,200 triangles / 2 draws. |
+| `quarters-sofa` | Mounted | Footings [20.6,41.4]; 900 triangles / 1 draws. |
+| `quarters-sofa-medium` | Mounted | Near-field detail of `quarters-sofa` at Footings [20.6,41.4]; 2,300 triangles / 1 draws. |
+| `quarters-sofa-high` | Mounted | Near-field detail of `quarters-sofa` at Footings [20.6,41.4]; 2,728 triangles / 1 draws. |
+
+## Original settlement craft
+
+Modelled in Blender by `tools/blender/craft.py`, built by `tools/build-craft-assets.mjs`.
+
+| Asset | Status | Native placement |
+|---|---|---|
+| `ashwater-supply-skiff` | Mounted | Ashwater, [-70,6], west of the landing pad; 1,112 triangles / 3 draws. |
+| `ashwater-supply-skiff-medium` | Mounted | Near-field detail of `ashwater-supply-skiff` at Ashwater, [-70,6], west of the landing pad; 1,644 triangles / 3 draws. |
+| `ashwater-supply-skiff-high` | Mounted | Near-field detail of `ashwater-supply-skiff` at Ashwater, [-70,6], west of the landing pad; 4,404 triangles / 3 draws. |
+| `ashwater-sand-hauler` | Mounted | Ashwater, [-24,31]; 1,560 triangles / 3 draws. |
+| `ashwater-sand-hauler-medium` | Mounted | Near-field detail of `ashwater-sand-hauler` at Ashwater, [-24,31]; 2,596 triangles / 3 draws. |
+| `ashwater-sand-hauler-high` | Mounted | Near-field detail of `ashwater-sand-hauler` at Ashwater, [-24,31]; 8,408 triangles / 3 draws. |
+| `ashwater-field-cabin` | Mounted | Ashwater, [-30,-34]; 640 triangles / 3 draws. |
+| `ashwater-field-cabin-medium` | Mounted | Near-field detail of `ashwater-field-cabin` at Ashwater, [-30,-34]; 1,544 triangles / 3 draws. |
+| `ashwater-field-cabin-high` | Mounted | Near-field detail of `ashwater-field-cabin` at Ashwater, [-30,-34]; 3,952 triangles / 3 draws. |
+| `field-repair-station` | Mounted | Footings, [-130,105.4], beside the Ratchet shack; 264 triangles / 3 draws. |
+| `field-repair-station-medium` | Mounted | Near-field detail of `field-repair-station` at Footings, [-130,105.4], beside the Ratchet shack; 1,016 triangles / 3 draws. |
+| `field-repair-station-high` | Mounted | Near-field detail of `field-repair-station` at Footings, [-130,105.4], beside the Ratchet shack; 3,080 triangles / 3 draws. |
+
+## Original craft for Elyndra, Chandra and Habes
+
+Modelled in `tools/blender/worlds.py`; rows and collision boxes in `js/craft-places.js`.
+
+| Asset | Status | Native placement |
+|---|---|---|
+| `elyndra-tide-skiff` | Mounted | Crownwater, [-55,26], south-west of the landing pad; 948 triangles / 3 draws. |
+| `elyndra-tide-skiff-medium` | Mounted | Near-field detail of `elyndra-tide-skiff` at Crownwater, [-55,26], south-west of the landing pad; 2,184 triangles / 3 draws. |
+| `elyndra-tide-skiff-high` | Mounted | Near-field detail of `elyndra-tide-skiff` at Crownwater, [-55,26], south-west of the landing pad; 6,148 triangles / 3 draws. |
+| `elyndra-survey-cart` | Mounted | Crownwater, [-34,18]; 1,028 triangles / 3 draws. |
+| `elyndra-survey-cart-medium` | Mounted | Near-field detail of `elyndra-survey-cart` at Crownwater, [-34,18]; 2,416 triangles / 3 draws. |
+| `elyndra-survey-cart-high` | Mounted | Near-field detail of `elyndra-survey-cart` at Crownwater, [-34,18]; 6,064 triangles / 3 draws. |
+| `elyndra-tide-lab` | Mounted | Crownwater working court, [96,50]; 664 triangles / 3 draws. |
+| `elyndra-tide-lab-medium` | Mounted | Near-field detail of `elyndra-tide-lab` at Crownwater working court, [96,50]; 1,700 triangles / 3 draws. |
+| `elyndra-tide-lab-high` | Mounted | Near-field detail of `elyndra-tide-lab` at Crownwater working court, [96,50]; 5,112 triangles / 3 draws. |
+| `elyndra-sample-bench` | Mounted | Crownwater, [102,47], beside the laboratory; 164 triangles / 3 draws. |
+| `elyndra-sample-bench-medium` | Mounted | Near-field detail of `elyndra-sample-bench` at Crownwater, [102,47], beside the laboratory; 1,496 triangles / 3 draws. |
+| `elyndra-sample-bench-high` | Mounted | Near-field detail of `elyndra-sample-bench` at Crownwater, [102,47], beside the laboratory; 5,656 triangles / 3 draws. |
+| `chandra-civic-courier` | Mounted | Votive Forum, [-20,150], beside the landing pad; 976 triangles / 3 draws. |
+| `chandra-civic-courier-medium` | Mounted | Near-field detail of `chandra-civic-courier` at Votive Forum, [-20,150], beside the landing pad; 2,662 triangles / 3 draws. |
+| `chandra-civic-courier-high` | Mounted | Near-field detail of `chandra-civic-courier` at Votive Forum, [-20,150], beside the landing pad; 7,446 triangles / 3 draws. |
+| `chandra-pod-runner` | Mounted | Votive Forum, [-34,110]; 1,080 triangles / 3 draws. |
+| `chandra-pod-runner-medium` | Mounted | Near-field detail of `chandra-pod-runner` at Votive Forum, [-34,110]; 2,032 triangles / 3 draws. |
+| `chandra-pod-runner-high` | Mounted | Near-field detail of `chandra-pod-runner` at Votive Forum, [-34,110]; 5,032 triangles / 3 draws. |
+| `chandra-reading-kiosk` | Mounted | Votive Forum, [-20,8]; 780 triangles / 3 draws. |
+| `chandra-reading-kiosk-medium` | Mounted | Near-field detail of `chandra-reading-kiosk` at Votive Forum, [-20,8]; 2,192 triangles / 3 draws. |
+| `chandra-reading-kiosk-high` | Mounted | Near-field detail of `chandra-reading-kiosk` at Votive Forum, [-20,8]; 4,896 triangles / 3 draws. |
+| `chandra-archive-desk` | Mounted | Votive Forum, [62,-10], before the Hall of Records; 284 triangles / 3 draws. |
+| `chandra-archive-desk-medium` | Mounted | Near-field detail of `chandra-archive-desk` at Votive Forum, [62,-10], before the Hall of Records; 1,776 triangles / 3 draws. |
+| `chandra-archive-desk-high` | Mounted | Near-field detail of `chandra-archive-desk` at Votive Forum, [62,-10], before the Hall of Records; 5,164 triangles / 3 draws. |
+| `habes-court-barge` | Mounted | Tessivar Quay, [414,292]; 1,484 triangles / 3 draws. |
+| `habes-court-barge-medium` | Mounted | Near-field detail of `habes-court-barge` at Tessivar Quay, [414,292]; 3,872 triangles / 3 draws. |
+| `habes-court-barge-high` | Mounted | Near-field detail of `habes-court-barge` at Tessivar Quay, [414,292]; 8,064 triangles / 3 draws. |
+| `habes-court-carriage` | Mounted | Glassmere gardens, [30,78]; 948 triangles / 3 draws. |
+| `habes-court-carriage-medium` | Mounted | Near-field detail of `habes-court-carriage` at Glassmere gardens, [30,78]; 2,360 triangles / 3 draws. |
+| `habes-court-carriage-high` | Mounted | Near-field detail of `habes-court-carriage` at Glassmere gardens, [30,78]; 7,248 triangles / 3 draws. |
+| `habes-tea-pavilion` | Mounted | Silverfall Retreat, [373,-312]; 872 triangles / 3 draws. |
+| `habes-tea-pavilion-medium` | Mounted | Near-field detail of `habes-tea-pavilion` at Silverfall Retreat, [373,-312]; 2,212 triangles / 3 draws. |
+| `habes-tea-pavilion-high` | Mounted | Near-field detail of `habes-tea-pavilion` at Silverfall Retreat, [373,-312]; 5,112 triangles / 3 draws. |
+| `habes-petition-table` | Mounted | Quiet Isle, [-340,340], before the petition lodge; 288 triangles / 3 draws. |
+| `habes-petition-table-medium` | Mounted | Near-field detail of `habes-petition-table` at Quiet Isle, [-340,340], before the petition lodge; 1,372 triangles / 3 draws. |
+| `habes-petition-table-high` | Mounted | Near-field detail of `habes-petition-table` at Quiet Isle, [-340,340], before the petition lodge; 4,000 triangles / 3 draws. |
+
+## Original craft for the Kharuun districts
+
+Eight original Blender models placed by rows in `js/craft-places.js`, which join
+`KHARUUN_PLACES`.
+
+| ID | Status | Native use |
+|---|---|---|
+| `kharuun-ore-lighter` | Mounted | Irongrave, [532,426], beside the workings; 980 triangles / 3 draws. |
+| `kharuun-ore-lighter-medium` | Mounted | Near-field detail of `kharuun-ore-lighter` at Irongrave, [532,426], beside the workings; 2,656 triangles / 3 draws. |
+| `kharuun-ore-lighter-high` | Mounted | Near-field detail of `kharuun-ore-lighter` at Irongrave, [532,426], beside the workings; 7,312 triangles / 3 draws. |
+| `kharuun-assay-bench` | Mounted | Irongrave, [566,394], under the service shelter; 204 triangles / 3 draws. |
+| `kharuun-assay-bench-medium` | Mounted | Near-field detail of `kharuun-assay-bench` at Irongrave, [566,394], under the service shelter; 1,780 triangles / 3 draws. |
+| `kharuun-assay-bench-high` | Mounted | Near-field detail of `kharuun-assay-bench` at Irongrave, [566,394], under the service shelter; 5,444 triangles / 3 draws. |
+| `kharuun-glass-skimmer` | Mounted | Glass Expanse, [428,-416], by the salvage flats; 716 triangles / 3 draws. |
+| `kharuun-glass-skimmer-medium` | Mounted | Near-field detail of `kharuun-glass-skimmer` at Glass Expanse, [428,-416], by the salvage flats; 1,436 triangles / 3 draws. |
+| `kharuun-glass-skimmer-high` | Mounted | Near-field detail of `kharuun-glass-skimmer` at Glass Expanse, [428,-416], by the salvage flats; 3,228 triangles / 3 draws. |
+| `kharuun-wash-shelter` | Mounted | Redscar Canyon, [1130,-146]; 416 triangles / 3 draws. |
+| `kharuun-wash-shelter-medium` | Mounted | Near-field detail of `kharuun-wash-shelter` at Redscar Canyon, [1130,-146]; 1,244 triangles / 3 draws. |
+| `kharuun-wash-shelter-high` | Mounted | Near-field detail of `kharuun-wash-shelter` at Redscar Canyon, [1130,-146]; 3,608 triangles / 3 draws. |
+| `kharuun-reach-crawler` | Mounted | Forgotten Reach approach, [760,-624]; 888 triangles / 3 draws. |
+| `kharuun-reach-crawler-medium` | Mounted | Near-field detail of `kharuun-reach-crawler` at Forgotten Reach approach, [760,-624]; 2,024 triangles / 3 draws. |
+| `kharuun-reach-crawler-high` | Mounted | Near-field detail of `kharuun-reach-crawler` at Forgotten Reach approach, [760,-624]; 5,376 triangles / 3 draws. |
+| `kharuun-survey-tent` | Mounted | Forgotten Reach approach, [768,-665]; 392 triangles / 3 draws. |
+| `kharuun-survey-tent-medium` | Mounted | Near-field detail of `kharuun-survey-tent` at Forgotten Reach approach, [768,-665]; 804 triangles / 3 draws. |
+| `kharuun-survey-tent-high` | Mounted | Near-field detail of `kharuun-survey-tent` at Forgotten Reach approach, [768,-665]; 1,804 triangles / 3 draws. |
+| `kharuun-court-skiff` | Mounted | Highwater Court, [1891,602], beside the orchard; 992 triangles / 3 draws. |
+| `kharuun-court-skiff-medium` | Mounted | Near-field detail of `kharuun-court-skiff` at Highwater Court, [1891,602], beside the orchard; 2,544 triangles / 3 draws. |
+| `kharuun-court-skiff-high` | Mounted | Near-field detail of `kharuun-court-skiff` at Highwater Court, [1891,602], beside the orchard; 6,380 triangles / 3 draws. |
+| `kharuun-seed-rack` | Mounted | Aureate Terrace, [1628,572]; 184 triangles / 3 draws. |
+| `kharuun-seed-rack-medium` | Mounted | Near-field detail of `kharuun-seed-rack` at Aureate Terrace, [1628,572]; 1,528 triangles / 3 draws. |
+| `kharuun-seed-rack-high` | Mounted | Near-field detail of `kharuun-seed-rack` at Aureate Terrace, [1628,572]; 4,796 triangles / 3 draws. |
+
+## Free props for the public places
+
+Twelve CC0 Poly Haven models converted by `tools/build-intake-assets.mjs`, placed
+by rows in `js/craft-places.js`.
+
+| ID | Status | Native use |
+|---|---|---|
+| `shore-lantern` | Mounted | Crownwater, [100,54]; 899 triangles / 2 draws. |
+| `shore-lantern-medium` | Mounted | Near-field detail of `shore-lantern`: Crownwater, [100,54]; 2,300 triangles / 2 draws. |
+| `shore-lantern-high` | Mounted | Near-field detail of `shore-lantern`: Crownwater, [100,54]; 4,200 triangles / 2 draws. |
+| `shore-bucket` | Mounted | Crownwater, [103,45]; 900 triangles / 2 draws. |
+| `shore-bucket-medium` | Mounted | Near-field detail of `shore-bucket`: Crownwater, [103,45]; 2,300 triangles / 2 draws. |
+| `shore-bucket-high` | Mounted | Near-field detail of `shore-bucket`: Crownwater, [103,45]; 4,199 triangles / 2 draws. |
+| `shore-basket` | Mounted | Crownwater, [99,46]; 900 triangles / 1 draws. |
+| `shore-basket-medium` | Mounted | Near-field detail of `shore-basket`: Crownwater, [99,46]; 2,300 triangles / 1 draws. |
+| `shore-basket-high` | Mounted | Near-field detail of `shore-basket`: Crownwater, [99,46]; 3,900 triangles / 1 draws. |
+| `court-bench` | Mounted | Votive Forum, [-24,14]; 900 triangles / 2 draws. |
+| `court-bench-medium` | Mounted | Near-field detail of `court-bench`: Votive Forum, [-24,14]; 2,300 triangles / 2 draws. |
+| `court-bench-high` | Mounted | Near-field detail of `court-bench`: Votive Forum, [-24,14]; 4,200 triangles / 2 draws. |
+| `court-planter` | Mounted | Votive Forum, [-15,14]; 900 triangles / 1 draws. |
+| `court-planter-medium` | Mounted | Near-field detail of `court-planter`: Votive Forum, [-15,14]; 2,300 triangles / 1 draws. |
+| `court-planter-high` | Mounted | Near-field detail of `court-planter`: Votive Forum, [-15,14]; 4,200 triangles / 1 draws. |
+| `court-stool` | Mounted | Votive Forum, [59,-10]; 899 triangles / 1 draws. |
+| `court-stool-medium` | Mounted | Near-field detail of `court-stool`: Votive Forum, [59,-10]; 2,300 triangles / 1 draws. |
+| `court-stool-high` | Mounted | Near-field detail of `court-stool`: Votive Forum, [59,-10]; 4,200 triangles / 1 draws. |
+| `house-table` | Mounted | Silverfall Retreat, [367,-312]; 900 triangles / 1 draws. |
+| `house-table-medium` | Mounted | Near-field detail of `house-table`: Silverfall Retreat, [367,-312]; 2,300 triangles / 1 draws. |
+| `house-table-high` | Mounted | Near-field detail of `house-table`: Silverfall Retreat, [367,-312]; 4,200 triangles / 1 draws. |
+| `house-tea-set` | Mounted | On the round table at Silverfall Retreat, [367,-312]; 900 triangles / 2 draws. |
+| `house-tea-set-medium` | Mounted | Near-field detail of `house-tea-set`: On the round table at Silverfall Retreat, [367,-312]; 2,300 triangles / 2 draws. |
+| `house-tea-set-high` | Mounted | Near-field detail of `house-tea-set`: On the round table at Silverfall Retreat, [367,-312]; 3,900 triangles / 2 draws. |
+| `house-vase` | Mounted | Silverfall Retreat, [374,-309]; 898 triangles / 1 draws. |
+| `house-vase-medium` | Mounted | Near-field detail of `house-vase`: Silverfall Retreat, [374,-309]; 2,300 triangles / 1 draws. |
+| `house-vase-high` | Mounted | Near-field detail of `house-vase`: Silverfall Retreat, [374,-309]; 3,899 triangles / 1 draws. |
+| `basin-cask` | Mounted | Irongrave, [540,428]; 900 triangles / 2 draws. |
+| `basin-cask-medium` | Mounted | Near-field detail of `basin-cask`: Irongrave, [540,428]; 2,299 triangles / 2 draws. |
+| `basin-cask-high` | Mounted | Near-field detail of `basin-cask`: Irongrave, [540,428]; 4,200 triangles / 2 draws. |
+| `basin-pot` | Mounted | Reach survey camp, [772,-660]; 900 triangles / 2 draws. |
+| `basin-pot-medium` | Mounted | Near-field detail of `basin-pot`: Reach survey camp, [772,-660]; 2,300 triangles / 2 draws. |
+| `basin-pot-high` | Mounted | Near-field detail of `basin-pot`: Reach survey camp, [772,-660]; 3,760 triangles / 2 draws. |
+| `basin-hand-truck` | Mounted | Irongrave service shelter, [558,396]; 899 triangles / 2 draws. |
+| `basin-hand-truck-medium` | Mounted | Near-field detail of `basin-hand-truck`: Irongrave service shelter, [558,396]; 2,299 triangles / 2 draws. |
+| `basin-hand-truck-high` | Mounted | Near-field detail of `basin-hand-truck`: Irongrave service shelter, [558,396]; 4,200 triangles / 2 draws. |
+
+## Forge detail for shared fixtures
+
+Built by `tools/forge/civic.mjs` through `tools/build-forge-assets.mjs`; outline and draw count match the originals.
+
+| Asset | Status | Native placement |
+|---|---|---|
+| `dominion-envoy-residence-high` | Mounted | Near-field detail of `dominion-envoy-residence` where that model already stands; 5,888 triangles / 3 draws. |
+| `dominion-envoy-residence-medium` | Mounted | Near-field detail of `dominion-envoy-residence` where that model already stands; 2,170 triangles / 3 draws. |
+| `tavern-bar-high` | Mounted | Near-field detail of `tavern-bar` where that model already stands; 6,982 triangles / 3 draws. |
+| `tavern-bar-medium` | Mounted | Near-field detail of `tavern-bar` where that model already stands; 2,494 triangles / 3 draws. |
+| `zenith-retail-counter-high` | Mounted | Near-field detail of `zenith-retail-counter` where that model already stands; 6,434 triangles / 3 draws. |
+| `zenith-retail-counter-medium` | Mounted | Near-field detail of `zenith-retail-counter` where that model already stands; 2,566 triangles / 3 draws. |

@@ -9,17 +9,51 @@ export function cornerShop(k, c, d) {
   const t = kit(k, c, d, 'corner-shop'), { plates, pane, lamp, metal, shade } = t;
   const tones = [c.second, c.cloth, c.accent, 0x9a5a4a, 0x4f7f7a, 0xc9b98a];
   // Floor, ceiling, and the two back walls inside and out.
-  for (let i = 0, n = d > 1 ? 6 : 3; i < n; i++) for (let j = 0; j < n; j++) { const s = 7.4 / n; k.inset(above(-3.7 + i * s, -3.7 + (i + 1) * s, .012, -3.7 + j * s, -3.7 + (j + 1) * s), .008, .02, shade((i + j) % 2 ? c.deck : c.hull, 1.05), { frame: c.seam }); }
+  if (d < 2) k.face(above(-3.7, 3.7, .001, -3.7, 3.7), c.seam);
+  for (let i = 0, n = d > 1 ? 6 : 3; i < n; i++) for (let j = 0; j < n; j++) {
+    const s = 7.4 / n, x = -3.7 + i * s, z = -3.7 + j * s, tone = shade((i + j) % 2 ? c.deck : c.hull, 1.05);
+    if (d > 1) k.inset(above(x, x + s, .012, z, z + s), .008, .02, tone, { frame: c.seam }); else k.face(above(x + .02, x + s - .02, .006, z + .02, z + s - .02), tone);
+  }
   k.face(below(-3.7, 3.7, 4.16, -3.7, 3.7), c.hullB);
   for (const x of d > 1 ? [-2.3, 0, 2.3] : [-1.6, 1.6]) { k.box(x - .5, x + .5, 4.06, 4.17, -2.9, 3.1, c.dark, { cut: .03 }); lamp(x - .38, x + .38, 4.03, 4.07, -2.75, 2.95, c.pale); }
   k.box(-3.97, -3.7, 0, 4.3, -3.97, 4, c.hullB, { cut: .06, open: ['-y', '+y'] }); k.box(-3.7, 4, 0, 4.3, -3.97, -3.7, c.hullB, { cut: .06, open: ['-y', '+y', '-x'] });
-  const back = [[[4, .1, -4], [-4, .1, -4], [-4, 4.2, -4], [4, 4.2, -4]], [[-4, .1, -4], [-4, .1, 4], [-4, 4.2, 4], [-4, 4.2, -4]]];
-  for (const [i, w] of back.entries()) {
-    // Outer cladding drawn in from the face so the envelope holds.
-    const q = w.map(p => p.map((v, a) => a === (i ? 0 : 2) ? -3.9775 : v)); plates(cell(q, .01, .99, .1, .98), 6, 3, c.hull, { odd: c.accent });
-    k.box(...(i ? [-4, -3.9, .02, .42, -3.98, 3.98] : [-3.98, 3.98, .02, .42, -4, -3.9]), c.dark, { cut: .03 });
-  }
+  // The two closed elevations: cladding below, lit high windows above, and a
+  // service door on one side against a hoarding on the other. Only 3 cm of
+  // depth is free outside the wall, so these read by colour and layering.
+  for (const side of [0, 1]) k.within(side ? p => [-p[2], p[1], p[0]] : p => [-p[0], p[1], -p[2]], () => {
+    const at = (x0, x1, y0, y1, z, colour, o) => k.face(front(x0, x1, y0, y1, z), colour, o), glow = { m: GLOW };
+    plates(front(-3.9, 3.9, .44, 2.75, 3.9775), 6, 2, c.hull, { odd: c.accent, rise: .012 });
+    at(-3.9, 3.9, 2.82, 4.14, 3.978, c.dark);
+    for (const x of [-2.5, 0, 2.5]) {
+      at(x - .95, x + .95, 3.02, 3.86, 3.985, c.trim); at(x - .87, x + .87, 3.1, 3.78, 3.99, shade(c.warm, .72), glow);
+      for (const u of [-.3, .28]) at(x + u, x + u + .05, 3.1, 3.78, 3.995, c.dark);
+    }
+    for (const x of [-3.9, 3.66]) k.box(x, x + .24, .42, 4.2, 3.97, 4, c.trim, { open: ['-z'] });
+    at(-3.66, 3.66, 2.76, 2.86, 3.996, c.sign, glow);
+    const x = side ? -1.9 : 1.5;
+    if (side) {
+      at(x - 1.25, x + 1.25, .72, 2.52, 3.992, c.trim); at(x - 1.16, x + 1.16, .81, 2.43, 3.9955, 0x161c24);
+      at(x - 1.02, x - .3, .95, 2.29, 3.999, c.accent, glow); t.glyphs(front(x - .15, x + 1.05, 1.05, 2.25, 3.999), 4, c.pale, { fill: .5, odd: c.warm });
+    } else {
+      at(x - .72, x + .72, .42, 2.52, 3.992, c.dark); at(x - .6, x + .6, .42, 2.38, 3.9955, c.accent);
+      at(x - .42, x + .42, 1.55, 2.12, 3.999, c.cool, glow); at(x + .3, x + .44, 1.08, 1.24, 3.999, c.pale);
+      at(x - .5, x + .5, 2.56, 2.66, 3.999, c.warm, glow);
+    }
+    // Vent grille and its trunking up to the roof line.
+    const v = side ? 1.25 : -1.25; // trunking runs up between two windows
+    at(v - .7, v + .7, 1.1, 2.1, 3.992, c.dark);
+    for (let i = 0; i < 4; i++) at(v - .6, v + .6, 1.2 + i * .22, 1.3 + i * .22, 3.996, c.steel, { m: METAL });
+    k.box(v - .1, v + .1, 2.1, 4.2, 3.97, 4, c.iron, { m: METAL, open: ['-z'] });
+    k.box(-3.98, 3.98, .02, .42, 3.9, 4, c.dark, { cut: .03 });
+  });
   // Stock along both back walls, behind the solid wall line by a hand's width.
+  // Same rhythm as kit goods(), without the sides nobody can tell apart.
+  const stock = (x0, x1, y, z0, z1, h) => {
+    for (let x = x0 + .04; x < x1 - .1;) {
+      const w = Math.min(x1 - x - .02, (.13 + t.rnd() * .2) * 2), top = y + h * (.5 + t.rnd() * .42), tone = shade(tones[Math.floor(t.rnd() * tones.length)], .8 + t.rnd() * .35), z = z1 - .03 - t.rnd() * .05;
+      k.face(front(x, x + w, y, top, z), tone); k.face(above(x, x + w, top, z0 + .03, z), tone); x += w + .03 + t.rnd() * .05;
+    }
+  };
   for (const turn of [0, 1]) k.within(turn ? p => [p[2], p[1], -p[0]] : p => p, () => {
     const spans = [[-3.45, -1.2], [-1.05, 1.2], [1.35, 3.55]];
     for (const [a, b] of spans) {
@@ -27,7 +61,7 @@ export function cornerShop(k, c, d) {
       for (const x of [a, b - .06]) metal(x, x + .06, .4, 3.1, -3.7, -3.36, c.trim, { cut: .02, open: ['-y', '+y', '-z'] });
       k.box(a, b, .02, .46, -3.7, -3.34, c.hullB, { cut: .03, open: ['-y', '-z'] }); k.box(a, b, 3.05, 3.2, -3.7, -3.3, c.hull, { cut: .03, open: ['-z'] });
       lamp(a + .1, b - .1, 3.0, 3.05, -3.45, -3.38, c.pale);
-      for (const y of [.46, 1.1, 1.72, 2.36]) { if (y > .5) metal(a + .05, b - .05, y - .04, y, -3.69, -3.37, c.trim, { open: ['-x', '+x', '-z'] }); t.goods(a + .08, b - .08, y, -3.68, -3.38, .5, tones); }
+      for (const y of [.46, 1.1, 1.72, 2.36]) { if (y > .5) metal(a + .05, b - .05, y - .04, y, -3.69, -3.37, c.trim, { open: ['-x', '+x', '-z'] }); if (d > 1) t.goods(a + .08, b - .08, y, -3.68, -3.38, .5, tones); else stock(a + .08, b - .08, y, -3.68, -3.38, .5); }
       if (d > 1) k.face(cell(lit, 0, 1, .985, 1), c.sign, { m: GLOW });
     }
   });
@@ -54,6 +88,8 @@ export function cornerShop(k, c, d) {
     metal(-.65, 3.55, 3.62, 3.74, 3.78, 3.92, c.trim, { cut: .02 }); lamp(-.5, 3.4, 3.57, 3.62, 3.8, 3.9, c.warm);
     for (let i = 0; i < (d > 1 ? 4 : 2); i++) metal(-.6 + i * .09, -.54 + i * .09, .05, 3.6, 3.5 - (i % 2) * .16, 3.86, c.iron, { cut: .015 });
     k.face(front(-.65, 3.55, 3.74, 4.2, 3.84), c.dark);
+    for (let i = 0; i < 4; i++) { const x = -.5 + i * 1; k.face(front(x, x + .9, 3.82, 4.1, 3.846), shade(c.sign, .6), { m: GLOW }); }
+    t.glyphs(front(.56, 2.36, 3.87, 4.05, 3.851), 1, c.pale);
     // Fascia: stepped cornice, sign band, brackets and edge light.
     plates(front(-3.92, 3.92, 4.46, 4.9, 3.976), 8, 1, c.hull, { odd: c.accent });
     lamp(-3.775, 3.775, 4.35, 4.405, 3.99, edge, c.sign);
@@ -100,7 +136,8 @@ export function transitShelter(k, c, d) {
   // Bench: slats on cast legs with arm rests.
   const slats = d > 1 ? 5 : 3;
   for (let i = 0; i < slats; i++) { const s = .5 / slats; k.box(-2.5, .7, .62, .68, -.85 + i * s + .008, -.85 + (i + 1) * s - .008, i % 2 ? c.wood : c.second, { cut: .014 }); }
-  if (d > 1) for (const y of [.86, .98]) k.box(-2.5, .7, y, y + .08, -.9, -.86, c.wood, { cut: .012 });
+  for (const y of d > 1 ? [.86, .98] : [.92]) k.box(-2.5, .7, y, y + .08, -.9, -.86, c.wood, { cut: .012 });
+  for (const x of [-2.2, -.9, .4]) k.box(x - .03, x + .03, .58, 1.04, -.875, -.835, c.dark, { cut: .012 });
   for (const x of [-2.2, -.9, .4]) {
     k.box(x - .05, x + .05, .1, .62, -.76, -.46, c.dark, { cut: .03, open: ['-y'] }); k.box(x - .04, x + .04, .56, .63, -.86, -.34, c.dark, { cut: .02 }); k.box(x - .13, x + .13, .1, .14, -.8, -.42, c.dark, { cut: .015 });
     k.pipe([[x, .66, -.8], [x, .92, -.78], [x, .94, -.45], [x, .66, -.38]], .022, c.steel, { n: 6 });
@@ -114,4 +151,12 @@ export function transitShelter(k, c, d) {
   for (let i = 0; i + 1 < stops.length; i++) { const [a, b] = [stops[i], stops[i + 1]]; k.face([[a[0], a[1] - .012, -.873], [b[0], b[1] - .012, -.873], [b[0], b[1] + .012, -.873], [a[0], a[1] + .012, -.873]], c.hazard, { m: GLOW }); }
   for (const [x, y] of stops) k.face(front(x - .025, x + .025, y - .025, y + .025, -.87), c.pale, { m: GLOW });
   k.box(1.3, 2.75, 2.42, 2.5, -1.02, -.78, c.accent, { cut: .025 });
+  // Seen from the pavement behind: an accent band on the glass and a lit
+  // poster on the back of the route board.
+  k.within(p => [-p[0], p[1], -p[2]], () => {
+    k.face(front(-1.085, 2.675, 1.32, 1.46, .979), c.accent); k.face(front(-1.085, 2.675, 1.22, 1.27, .979), c.pale);
+    k.face(front(-2.62, -1.43, .68, 2.34, 1.004), c.steel, { m: METAL }); k.face(front(-2.55, -1.5, .75, 2.27, 1.008), 0x14222a);
+    k.face(front(-2.45, -1.6, 1.45, 2.17, 1.012), c.cool, { m: GLOW }); k.face(front(-2.45, -2.0, 1.62, 1.98, 1.016), c.accent, { m: GLOW });
+    t.glyphs(front(-2.45, -1.6, .88, 1.32, 1.012), d > 1 ? 3 : 2, c.pale);
+  });
 }

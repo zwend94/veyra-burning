@@ -1,16 +1,8 @@
 // Six optional field studies, one per community. The evidence must be read at
 // its own physical station before an observation can be submitted to the local keeper.
 import { REGIONS } from './elyndra-data.js';
-export const STUDIES=[
- {title:'Terms of publication',question:'Two community records agree about the tide, but one contains a private berth address. What can the academy publish?',evidence:'The twin records agree to within one mark. One witness withheld permission to publish their address.',answers:['Publish the address with both readings','Publish the method and anonymised readings','Discard both observations'],right:1,report:'The academy publishes a method anyone can reproduce, without exposing the witness.'},
- {title:'Tidewing census',question:'The flight log records six adults and two young tidewings. How many birds should count toward the total?',evidence:'The ranger’s plate records six adult tidewings and two juveniles in one flock. The juveniles are counted separately by age.',answers:['Six; juveniles do not count','Ten; add two expected migrants','Eight; retain age categories'],right:2,report:'The ranger records the eight observed animals, with the two young retained as their own category.'},
- {title:'The spare claim',question:'The wreck receipt bears seal 17. Which licence permits moving only a loose fragment without taking the hull?',evidence:'The fragment receipt bears seal 17. Seal 12 is a survey-only permit; 23 claims a whole wreck without local consent.',answers:['Seal 17, fragment only','Seal 12, entire wreck','Seal 23, unrestricted removal'],right:0,report:'The harbour retains ownership of the wreck. Only the already detached fragment moves.'},
- {title:'A channel in balance',question:'The intake reads six measures. The lower garden needs four and the upper basin needs two. How much is unallocated?',evidence:'Intake 6, lower garden 4, upper basin 2. The surplus calculation counts both communities.',answers:['Two; ignore the upper basin','Zero; both commitments exhaust the flow','Six; the intake is unclaimed'],right:1,report:'Both downstream commitments remain recorded. The reserve is explicitly zero.'},
- {title:'The missing maker',question:'The rubbing proves the same cut appears on three stones. What does it establish about who cut them?',evidence:'Three different surfaces show the same repeated notch. No dated inscription, seal or author is present.',answers:['A specific ancient order built them','The notch identifies the Hush','The repeated cut, not the maker'],right:2,report:'The surveyor publishes the repeated feature and leaves authorship unassigned.'},
- {title:'Pressure witness',question:'The outer witness and the inner witness read 4 and 3 at the same time. What belongs in the public register?',evidence:'Outer witness 4; inner witness 3. An observer notes a possible calibration fault but has not established it.',answers:['Both readings and their one-unit difference','A fabricated average without uncertainty','The outer reading alone'],right:0,report:'The register preserves both readings. A calibration check, not a historical claim, is commissioned.'}
-];
-export const sidePoint=r=>[r.x-31,r.y,r.z+27];
-export const studyFor=r=>STUDIES[r.act];
+export {STUDIES,sidePoint,studyFor} from './elyndra-map-data.js';
+import {STUDIES} from './elyndra-map-data.js';
 export function readStudy(f,id){const i=REGIONS.findIndex(r=>r.id===id);if(i<0)return false;const bit=1<<i;f.sideRead|=bit;return true;}
 export const studied=(f,id)=>!!(f.sideRead&(1<<REGIONS.findIndex(r=>r.id===id)));
 export const submitted=(f,id)=>!!(f.sideDone&(1<<REGIONS.findIndex(r=>r.id===id)));

@@ -3,6 +3,32 @@
 // byte-for-byte unchanged, and the index preserves original triangle order.
 import * as THREE from 'three';
 
+// Building geometry throws away several times what it keeps. Left to the
+// collector, that sits in memory for minutes: hand it back at once instead.
+// Only for a buffer nothing will read again. Older browsers simply collect it.
+export const freeBuffer = buffer => { if (buffer.byteLength > 4096) buffer.transfer?.(0); };
+// change() compacts a geometry only the caller holds; the arrays it replaced are freed.
+export function freeReplaced(geometry, change) {
+  const before = Object.values(geometry.attributes).map(a => a.array.buffer);
+  change(geometry);
+  const kept = new Set([...Object.values(geometry.attributes), geometry.index].map(a => a?.array.buffer));
+  for (const b of before) if (!kept.has(b)) freeBuffer(b);
+  return geometry;
+}
+
+// Hulls of one type share arrays. Each geometry that holds them is counted, and
+// the last to be dropped frees them; a geometry never held is left alone.
+const users = new WeakMap(), held = new WeakMap();
+export function holdArrays(geometry) {
+  if (held.has(geometry)) return;
+  const list = [...new Set([...Object.values(geometry.attributes), geometry.index].filter(Boolean).map(a => a.array.buffer))];
+  held.set(geometry, list); for (const b of list) users.set(b, (users.get(b) || 0) + 1);
+}
+export function dropArrays(geometry) {
+  for (const b of held.get(geometry) ?? []) { const n = users.get(b) - 1; users.set(b, n); if (!n) freeBuffer(b); }
+  held.delete(geometry);
+}
+
 export function indexStaticBatch(geometry) {
   const n = geometry.attributes.position?.count || 0;
   if (geometry.index || n < 1000 || n % 3 !== 0 || geometry.groups.length) return geometry;
@@ -41,10 +67,11 @@ export function indexStaticBatch(geometry) {
     if (!slots[s]) { rows[count] = i; slots[s] = ++count; }
     index[i] = slots[s] - 1;
   }
+  freeBuffer(slots.buffer);
   const stride = attrs.reduce((sum, { array, size }) => sum + array.BYTES_PER_ELEMENT * size, 0);
   const short = count <= 65536;
   // Avoid a larger buffer or a negligible saving. Scratch arrays are temporary.
-  if (stride * count + n * (short ? 2 : 4) >= stride * n * .98) return geometry;
+  if (stride * count + n * (short ? 2 : 4) >= stride * n * .98) { freeBuffer(rows.buffer); freeBuffer(index.buffer); return geometry; }
   for (const { name, a, array, words, size } of attrs) {
     const compact = new array.constructor(count * size);
     const out = array.BYTES_PER_ELEMENT === 4 ? new Uint32Array(compact.buffer) : compact;
@@ -55,5 +82,6 @@ export function indexStaticBatch(geometry) {
     geometry.setAttribute(name, replacement);
   }
   geometry.setIndex(new THREE.BufferAttribute(short ? new Uint16Array(index) : index, 1));
+  freeBuffer(rows.buffer); if (short) freeBuffer(index.buffer);
   return geometry;
 }

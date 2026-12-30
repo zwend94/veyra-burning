@@ -4,6 +4,7 @@
 // (tests/asset-places.mjs holds them to that).
 import { waystation } from './orbit-dressing.js';
 import { KPOS } from './khland.js';
+import { KHARUUN_CRAFT } from './craft-places.js';
 
 const p = (id, x, z, turn = 0, more) => Object.freeze({ id, at: [x, z], turn, ...more });
 export const ASHWATER_PLACES = Object.freeze([
@@ -25,6 +26,11 @@ export const ASHWATER_PLACES = Object.freeze([
   p('pump-skid', 36, -28, 1, { range: 130 }),
   p('deck-lamp', -39, 12, 0, { range: 150 }),
   p('deck-lamp', -41.5, -13.5, 0, { range: 150 }),
+  // Original craft (tools/blender): the courier set down west of the pad, the
+  // settlement truck with its field bench, and the water crews' cabin.
+  p('ashwater-supply-skiff', -70, 6, 1, { range: 260 }),
+  p('ashwater-sand-hauler', -24, 31, 1, { range: 180 }),
+  p('ashwater-field-cabin', -30, -34, 0, { range: 220 }),
   p('kharuun-scrub', -20, 48, 0, { solid: false, range: 130 }),
   p('kharuun-scrub', 44, 40, 0, { solid: false, range: 130 }),
   p('kharuun-scrub', -60, -24, 0, { solid: false, range: 130 }),
@@ -99,7 +105,7 @@ export const GREEN_PLACES=Object.freeze([
  p('table-set',1940,616,0,{range:33,boxes:[[-1.192,0,-.662,1.112,1,1.172]]}),
  p('street-tree',1955,614,0,{range:38})
 ]);
-export const KHARUUN_PLACES = Object.freeze([...ASHWATER_PLACES, ...REACH_PLACES, ...WILD_PLACES,...FRONTIER_PLACES,...GREEN_PLACES]);
+export const KHARUUN_PLACES = Object.freeze([...ASHWATER_PLACES, ...REACH_PLACES, ...WILD_PLACES,...FRONTIER_PLACES,...GREEN_PLACES,...KHARUUN_CRAFT]);
 
 // In orbit: a waystation off the lanes, and craft waiting beside the two docks.
 const at = (x, y, z) => [KPOS.x + x, KPOS.y + y, KPOS.z + z];

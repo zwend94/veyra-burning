@@ -165,6 +165,9 @@ export function createOpenRoad(H) {
   const muster = createOpenMuster(H);
   let tick = 0, calm = 0;
   return {
+    // Read-only, for the journal: Ngozi's chapter while it is open or being worked, and once it has ended
+    offers: () => (open() && !G.prologueActive ? [{ kind: 'road_seals', title: 'Water Under Seal', who: 'ngozi', hint: 'Forty cistern seals for Ashwater, on Kharuun' }] : []),
+    finished: () => (road().end ? [{ kind: 'road_seals', title: 'Water Under Seal' }] : []),
     jobs: { ...jobs, ...muster.jobs }, spent:musterSpent, deeds: { road_seals: [0], ...muster.deeds },
     services: (id, busy) => [...(id === 'ngozi' && open() ? [{ t: road().way ? 'The seals for Ashwater' : 'Ask about work off-world', note: 'Water Under Seal', off: busy, f: later(offer) }] : []), ...muster.services(id, busy)],
     greet: id => muster.greet(id) ?? (id === 'ngozi' ? GREET[road().end] : undefined),
