@@ -135,6 +135,10 @@ Settled on `claude/touch-memory`: `js/gpu.js` no longer frees hidden meshes over
 
 Independent #478 desktop test observed trusted pointer events redirected to the locked view canvas after normal dialogue→shop; keyboard purchase worked, touch complete buy/sell/Continue worked. The scoped input correction refuses new lock requests when gameplay is inactive and relinquishes late captures, restoring only an explicit close request. Native input regression and exact combined ordinary desktop raw purchase/sale, return and Continue pass (QA links). No change to commerce, cinematics or other modality controls.
 
+## Private bunk session safety
+
+Historical private-rest guard recovered on the existing actual mounted bunk, preserving original corvettes and forthcoming independent hulls. Current native reproduction exposed stale fade refilling/saving a replacement slot in another zone; revised actual bunk callback binds mount, player, save and location before lazy import and after fade, refuses unsafe/remote/rested and duplicate requests. Exact native fleet and locker tests pass. Ordinary input verification pending. [Evidence](QA_REPORT.md#private-bunk-session-safety).
+
 ## Shared Carry historical recovery
 
 Recovered authored post-sitting optional Kharuun support inquiry from `a719d84e` on current shared public shelters and green campaign. Both real native water-round transactions and reporting policies, exact Format-2 state/log, one reward, separate relationships/Codex, stale/dead/remote/disposed refusal and original commerce/collision tests pass. Actual desktop/public and landscape touch/paired routes also pass ordinary local controls, two tank receipts, partial and completed Continue and no duplicate (declared regional recovery fixtures, not full unseeded flight/campaign). All six sampled ordinary view resource rows pass unchanged ceilings. [Scope and precise evidence](docs/KHARUUN.md#the-shared-carry--regional-reserve-activity). No new mission framework, travel gate, stock, terrain, asset or save schema.

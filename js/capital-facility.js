@@ -11,7 +11,7 @@ import { HPOS } from './habes-data.js';
 import { buildCapital } from './capitals.js';
 import { makeDockPlace, chartFacility } from './orbit-facilities.js';
 import { linkNodes, populate } from './crowd.js';
-import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, CAPITAL_ZONES } from './capital-state.js';
+import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, CAPITAL_ZONES, capitalLockerAccess } from './capital-state.js';
 import { capitalDefinition } from './capital-catalog.js';
 
 export const SENTINEL_POSITION = Object.freeze([-6800,1800,-6200]);
@@ -46,7 +46,7 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
 // Called before saved-place lookup and on zone entry/exit. Keeps one berth
 // alive iff the owning campaign is viewing its selected orbit; no resources
 // from persistent ownership are mounted in another planetary zone.
-export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CAPITAL_HOME_ZONE),onHangar=()=>{},onNavigate=()=>{},onRest=()=>import('./capital-rest.js').then(m=>m.restAboard()),onClear=()=>{}}) {
+export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CAPITAL_HOME_ZONE),onHangar=()=>{},onNavigate=()=>{},onRest=request=>import('./capital-rest.js').then(m=>request.valid()?m.restAboard(request):false),onClear=()=>{}}) {
   let current=null, handles=[], removeProvider=null, registry=null;
   function clear() {
     if (!current) return;
@@ -84,7 +84,15 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     };
     add('briefCapitalHangar','Open your corvette hangar',onHangar);
     add('briefCapitalNav','Plot a capital passage',onNavigate);
-    add('briefCapitalBunk','Rest in your bunk',onRest);
+    const mounted=current;
+    add('briefCapitalBunk','Rest in your bunk',()=>{
+      const flags=state.flags,player=state.player,point=mounted.pl.spots.briefCapitalBunk;
+      // Bind this exact live mount and request before the asynchronous import.
+      const valid=()=>current===mounted&&state.flags===flags&&state.player===player&&state.zone===zone&&capitalLockerAccess(state)===mounted.id&&state.places.includes(mounted.pl)&&point===mounted.pl.spots.briefCapitalBunk&&!state.skip&&
+        player?.pos&&[player.pos.x,player.pos.y,player.pos.z,point.x,point.y,point.z].every(Number.isFinite)&&Math.hypot(player.pos.x-point.x,player.pos.y-point.y,player.pos.z-point.z)<=4;
+      if(!valid())return false;
+      return onRest({state,flags,zone,player,cap:mounted.cap,point,valid});
+    });
     return true;
   }
   function purchase(id,facility) {
