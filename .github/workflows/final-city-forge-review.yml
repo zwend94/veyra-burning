@@ -1,0 +1,72 @@
+name: Final city Forge paired review only
+on:
+  push:
+    branches: [review/final-joint-city-budgets]
+permissions:
+  contents: read
+jobs:
+  paired:
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [phone, desktop]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Exact native comparison trees
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/baseline" 59bd33c8990fc388b392abe32cc83055ccc8b23f
+          git worktree add --detach "$RUNNER_TEMP/candidate" ffa22d2339c87fa45e145fabc63d35ffe5baf376
+          cp "$RUNNER_TEMP/candidate/tests/veyra-gfx.cjs" "$RUNNER_TEMP/baseline/tests/"
+          cp tests/review-combined-market-rise-route.cjs "$RUNNER_TEMP/candidate/tests/"
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+          for d in baseline candidate; do
+            ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/$d/node_modules"
+          done
+      - name: Paired unchanged budget and matched two fixed views, candidate ordinary route
+        shell: bash
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          OUT="$RUNNER_TEMP/evidence"
+          mkdir -p "$OUT"
+          set +e
+          bad=0
+          for d in baseline candidate; do
+            cd "$RUNNER_TEMP/$d"
+            mkdir -p "$OUT/$d"
+            git rev-parse HEAD HEAD^{tree} | tee "$OUT/$d/exact.txt"
+            set -o pipefail
+            timeout 300s node tests/budget.cjs "$PROFILE" 2>&1 | tee "$OUT/$d/budget.log"
+            rc=$?; echo "$d budget exit=$rc" | tee -a "$OUT/verdicts.txt"; if ((rc)); then bad=1; fi
+            timeout 180s node tests/veyra-gfx.cjs "$d" "$PROFILE" 'rise-foot|arcade' 2>&1 | tee "$OUT/$d/fixed.log"
+            rc=$?; echo "$d fixed exit=$rc" | tee -a "$OUT/verdicts.txt"; if ((rc)); then bad=1; fi
+            cp -r tests/shots "$OUT/$d/" || true
+          done
+          cd "$RUNNER_TEMP/candidate"
+          if [ "$PROFILE" = phone ]; then
+            timeout 300s node tests/review-combined-market-rise-route.cjs anchorage-glass touch 2>&1 | tee "$OUT/candidate/route.log"
+          else
+            timeout 300s node tests/review-combined-market-rise-route.cjs anchorage-glass 2>&1 | tee "$OUT/candidate/route.log"
+          fi
+          rc=$?; echo "candidate ordinary route exit=$rc" | tee -a "$OUT/verdicts.txt"; if ((rc)); then bad=1; fi
+          cp -r tests/shots "$OUT/candidate/" || true
+          cat "$OUT/verdicts.txt"
+          exit "$bad"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: final-city-forge-${{ matrix.profile }}
+          path: ${{ runner.temp }}/evidence/
+          if-no-files-found: warn
