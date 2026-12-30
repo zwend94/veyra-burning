@@ -1,9 +1,9 @@
 import {G,THREE,V3,Kit} from './core.js';
 import {zoneRoot,addProvider} from './world.js';
-import {buildCapital} from './capitals.js';
+import {createOrbitFacilities} from './orbit-stream.js';
 import {mountOrbitGlobe} from './celestial-view.js';
 import {registerOrbit} from './universe.js';
-import {makeDockPlace,chartFacility} from './orbit-facilities.js';
+import {chartFacility} from './orbit-facilities.js';
 import {registerMerchant} from './merchants.js';
 import {grant} from './commerce.js';
 import {addXp,stand} from './rpg.js';
@@ -26,33 +26,32 @@ const contract='transit-witness', discovery='parallax-relay';
 registerMerchant({id:'chandra-parallax-store',who:'chandra-parallax-store',name:'Parallax Chandlery',spec:'orbital',place:STATION,zone:ORBIT,world:ZONE,faction:'traders',spot:counter.toArray(),mul:1,purse:1400,buys:['utility','component','material'],stock:[['repair_kit',5],['shield_cell',4],['boost_charge',4],['circuit',8],['dock_resin',5]],services:['repair','craft']});
 
 export function setupChandraOrbit(makeGlobe,populate){
-  const assets={},root=zoneRoot(ORBIT);const harbour=createKiteHarbour(),globe=mountOrbitGlobe(root,makeGlobe);let handles=[],ships=[],models=[],next=0,generation=0,witnessHandle=null,relayHandle=null;
+  const root=zoneRoot(ORBIT),facilities=createOrbitFacilities({zone:ORBIT,root}),assets=facilities.capitals;const harbour=createKiteHarbour(),globe=mountOrbitGlobe(root,makeGlobe);let handles=[],ships=[],models=[],next=0,generation=0,witnessHandle=null,relayHandle=null;
   const stage=()=>operationStage(G.flags,ORBIT,contract);
   const action=(a,id=contract)=>advanceOperation(G.flags,ORBIT,id,a);
   function init({linkNodes}={}){
     if(assets[STATION])return;
+    let flotillaBoxes;
     for(const [id,name,p,def,research] of [
       [STATION,'Parallax Station',stationPos,data,false],
       [RESEARCH,'Commonwater Observatory',researchPos,observatory,true],
       [KITE.id,KITE.name,KITE.pos,KITE.desc,false]
     ]){
-    const b=buildCapital('tender'),group=new THREE.Group();
-    group.position.copy(p);group.add(b.fore,b.aft);root.add(group);group.traverse(o=>o.castShadow=false);
-    const boxes=b.boxes.map(q=>({...q,x0:q.x0+p.x,x1:q.x1+p.x,y0:q.y0+p.y,y1:q.y1+p.y,z0:q.z0+p.z,z1:q.z1+p.z}));
-    const [mx,,mz]=b.dock.mouth,fy=b.dock.floorY;
-    boxes.push({x0:p.x+mx-44,x1:p.x+mx+44,y0:p.y+fy-1,y1:p.y+fy+27,z0:p.z+mz,z1:p.z+mz+1.4,foot:true});
-    let fixtures;if(id===KITE.id){
-      const K=new Kit(),solid=[],put=q=>boxes.push({x0:p.x+q.x0,x1:p.x+q.x1,y0:p.y+q.y0,y1:p.y+q.y1,z0:p.z+q.z0,z1:p.z+q.z1});
-      dressKiteHarbour(K,(x,y,z,w,h,d,c)=>{K.box(x,y,z,w,h,d,c,{flat:true});solid.push({x0:x-w/2,x1:x+w/2,y0:y-h/2,y1:y+h/2,z0:z-d/2,z1:z+d/2});},solid);solid.forEach(put);group.add(K.build({compact:true,cast:false}));
-    }else fixtures=civicDressing({group,pos:p,boxes,research});
-    const cap=assets[id]={id,name,type:'tender',faction:'civil',group,pos:p,r:240,boxes,fixtures,fore:b.fore,aft:b.aft,dock:b.dock,defs:[],subs:[],alive:true,dying:0};
-    const pl=makeDockPlace(ORBIT,id,cap,def,{folk:research?6:12,lampColor:0xb0e4d9});
-    pl.links=linkNodes?linkNodes(pl.nodes,boxes,90):pl.nodes.map(()=>[]);if(linkNodes)populate?.(pl);G.places.push(pl);
-    addProvider(ORBIT,(x,z,r,out)=>{if(Math.abs(x-p.x)<240+r&&Math.abs(z-p.z)<250+r)out.push(...boxes);});
+    let fixtures;
+    const dress=id===KITE.id?({kit,boxes,pos})=>{
+      const solid=[],put=q=>boxes.push({x0:pos.x+q.x0,x1:pos.x+q.x1,y0:pos.y+q.y0,y1:pos.y+q.y1,z0:pos.z+q.z0,z1:pos.z+q.z1});
+      dressKiteHarbour(kit,(x,y,z,w,h,d,c)=>{kit.box(x,y,z,w,h,d,c,{flat:true});solid.push({x0:x-w/2,x1:x+w/2,y0:y-h/2,y1:y+h/2,z0:z-d/2,z1:z+d/2});},solid);solid.forEach(put);
+    }:({group,pos,boxes})=>{
+      fixtures=civicDressing({group,pos,boxes,research});
+      if(id!==RESEARCH)return;
+      // Scenery beside the observatory; its boxes have their own provider below.
+      const flotilla=civicFlotilla(pos);flotilla.group.position.set(0,0,0);group.add(flotilla.group);flotillaBoxes??=flotilla.boxes;
+    };
+    const {cap}=facilities.define({id,name,type:'tender',pos:p,data:def,radius:240,reach:[240,250],dress,kit:{compact:true,cast:false},
+      links:linkNodes,populate,place:{folk:research?6:12,lampColor:0xb0e4d9}});
+    cap.fixtures=fixtures;
     }
-    const flotilla=civicFlotilla(researchPos);assets[RESEARCH].group.add(flotilla.group);
-    flotilla.group.position.sub(researchPos);
-    addProvider(ORBIT,(x,z,r,out)=>{for(const b of flotilla.boxes)if(b.x1>x-r&&b.x0<x+r&&b.z1>z-r&&b.z0<z+r)out.push(b);});
+    addProvider(ORBIT,(x,z,r,out)=>{for(const b of flotillaBoxes)if(b.x1>x-r&&b.x0<x+r&&b.z1>z-r&&b.z0<z+r)out.push(b);});
   }
   const activeFoot=(p,id=STATION)=>!G.prologueActive&&G.zone===ORBIT&&G.mode==='foot'&&G.player?.alive&&G.api.playerPos().distanceTo(p)<4.2&&G.api.dockedAt()===id;
   const flying=()=>!G.prologueActive&&G.zone===ORBIT&&G.mode==='fly'&&G.player?.alive&&G.veh?.zone===ORBIT&&G.veh.D?.space&&!G.skip&&!G.crossing;
@@ -72,7 +71,7 @@ export function setupChandraOrbit(makeGlobe,populate){
     syncPrompts();
   }
   function load(){
-    if(!globe.load())return;harbour.load();const current=++generation;
+    if(!globe.load())return;facilities.load();harbour.load();const current=++generation;
     // Private owned capital berths share the chart/docking registry, but
     // civic dressing belongs only to native facilities with authored fixtures.
     models=Object.values(assets).filter(cap=>Array.isArray(cap.fixtures)).map(cap=>mountCivicModels(cap.group,cap.fixtures));
@@ -110,7 +109,7 @@ export function setupChandraOrbit(makeGlobe,populate){
   }
   let markerGroup;
   function unload(){generation++;witnessHandle=relayHandle=null;harbour.unload();for(const m of models)m.dispose();models=[];for(const h of handles)h.remove();handles=[];if(ships.length)G.api.removeEnts(ships);ships=[];next=0;
-    globe.unload();
+    facilities.unload();globe.unload();
     markerGroup?.removeFromParent();markerGroup?.traverse(o=>o.geometry?.dispose());markerGroup=null;
   }
   const site=(id,name,p,blurb)=>({id,name,x:p.x,y:p.y,z:p.z,p,layer:'orbit',kind:'place',ship:true,blurb,skipRadius:80,arrival:p.clone().add(V3(0,0,700))});
