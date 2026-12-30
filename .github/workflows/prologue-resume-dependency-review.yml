@@ -1,0 +1,131 @@
+name: #424 prologue resume dependency review (review only)
+on:
+  push:
+    branches: [diagnostic/424-prologue-resume-dependency-replay]
+permissions:
+  contents: read
+jobs:
+  orbital-comparison:
+    name: Flight and landing checkpoint network failure ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        profile: [desktop]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 0351c4cef3ee39b1488de905943d5d7451d42813
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Exact prologue resume with real failed Kharuun scene request
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "0351c4cef3ee39b1488de905943d5d7451d42813"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          cat > tests/prologue-resume-dependency-review.cjs <<'EOF'
+          // Existing prologue fixture's input-only flight, battle, chart, descent.
+          // No state seeding or direct checkpoint setting. Stop before touchdown/ground.
+          const assert=require('node:assert/strict'),path=require('node:path'),{open}=require('./lib.cjs');
+          (async()=>{
+            const[b,p]=await open({w:1280,h:800,init:[()=>localStorage.setItem('veyra-burning-set',JSON.stringify({quality:0}))]});
+            let deny=false,requests=0;
+            const btn=name=>p.getByRole('button',{name,exact:true}),stage=()=>p.evaluate(()=>VB.prologue.stage),disk=()=>p.evaluate(()=>localStorage.getItem('veyra-burning-2-slot1'));
+            const state=()=>p.evaluate(()=>({stage:VB.prologue.stage,mode:VB.G.mode,zone:VB.G.zone,alive:VB.P.alive,crossing:!!VB.G.crossing,open:VB.ui.isOpen()}));
+            const reload=async()=>{await p.reload({waitUntil:'commit'});await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await p.waitForTimeout(240);};
+            const bot=async()=>{await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>window.B?.inp,null,{polling:50});};
+            const runUntil=(which,modes,budget)=>p.evaluate(async({which,modes,budget})=>{
+              const V=VB.P.pos.constructor,pause=()=>new Promise(r=>setTimeout(r,0)),stop=()=>{for(const k of ['KeyW','KeyS','KeyD','KeyA','ShiftLeft'])B.key(k,false);B.mouse(0,false);B.mouse(2,false);};
+              let t=0,targetUsed=false;
+              for(;t<budget&&modes.includes(VB.prologue.stage)&&VB.P.alive;t+=.06){
+                const q=VB.prologue.markers()[0];
+                if(which==='rings'||which==='descend'){if(q&&VB.G.veh&&!VB.G.skip&&!VB.G.crossing)B.flyTo(q.pos,which==='rings'?.48:.85);}
+                else if(which==='dogfight'){
+                  const v=VB.G.veh,e=VB.G.ents.filter(e=>e.alive&&/^Rake /.test(e.name)).sort((a,b)=>a.pos.distanceTo(v.pos)-b.pos.distanceTo(v.pos))[0];
+                  if(e){const d=e.pos.distanceTo(v.pos),at=e.pos.clone().addScaledVector(e.vel,d/1050);B.flyTo(at,.35);if(!targetUsed){B.tap('KeyR');targetUsed=true;}const forward=new V(0,0,-1).applyQuaternion(v.q);B.mouse(0,forward.dot(at.clone().sub(v.pos).normalize())>.986);}
+                }
+                B.sim(.06);if(Math.round(t/.06)%5===0) await pause();
+              }
+              stop();return{t,stage:VB.prologue.stage,zone:VB.G.zone,alive:VB.P.alive};
+            },{which,modes,budget});
+            const failedResume=async(label)=>{
+              const initial=await disk(),save=JSON.parse(initial);
+              assert.equal(save.flags.prologue,label);
+              deny=true; const n=requests;
+              await reload();
+              const raw=await disk(); assert.equal(JSON.parse(raw).flags.prologue,label);
+              await btn('Continue').click();
+              await p.waitForFunction(()=>VB.G.mode==='title'&&document.querySelector('.title'),null,{polling:50,timeout:15000});
+              await btn('Continue').waitFor({timeout:15000});
+              await p.waitForTimeout(300);
+              const denied=await state();
+              console.log('DENIED '+label+' '+JSON.stringify({requests:requests-n,state:denied,saveUnchanged:await disk()===raw,visibleError:await p.locator('.toast').allTextContents()}));
+              assert(requests>n,'the cold checkpoint attempted the real Kharuun scene request');
+              assert.equal(denied.mode,'title','actual current code refuses resume');
+              assert.equal(await disk(),raw,'failed resume leaves save byte-for-byte unchanged');
+              await p.shot('resume-dependency-'+label+'-failure');
+              deny=false; const retryBefore=requests;
+              await btn('Continue').click();
+              await p.waitForFunction(label=>VB.prologue.stage===label&&VB.G.mode==='fly'&&!VB.ui.isOpen(),label,{polling:50,timeout:20000});
+              console.log('RETRY '+label+' '+JSON.stringify({requests:requests-retryBefore,state:await state()}));
+              assert(requests>retryBefore,'active retry fetched scene code again');
+              await p.waitForTimeout(250);await p.shot('resume-dependency-'+label+'-retry');
+            };
+            try{
+              await btn('Begin story').click();await p.waitForTimeout(240);
+              await btn('Skip briefing').click();
+              await p.waitForFunction(()=>VB.prologue.stage==='flight'&&VB.G.mode==='fly'&&!VB.ui.isOpen(),null,{polling:50,timeout:15000});
+              assert.equal((await state()).zone,'space');
+              await p.route('**/js/khscene.js*',r=>{requests++;return deny?r.abort():r.continue();});
+              await failedResume('flight');
+              assert.equal((await state()).zone,'space','flight resumes in Veyra orbit, not Kharuun');
+              await bot();await p.sim(.12);
+              const rings=await runUntil('rings',['flight'],26);console.log('RINGS',JSON.stringify(rings));assert.equal(rings.stage,'battle');
+              const dog=await runUntil('dogfight',['battle'],84);console.log('BATTLE',JSON.stringify(dog));assert.equal(dog.stage,'chart');
+              await p.evaluate(()=>{B.tap('KeyM');B.sim(.06);});await p.waitForTimeout(300);
+              const kh=p.locator('.map .places li').filter({has:p.locator('b',{hasText:/^Kharuun$/})});
+              await kh.getByRole('button',{name:/skip drive/i}).click();
+              assert.equal(await p.evaluate(()=>VB.G.skip?.name),'Kharuun');
+              await p.evaluate(async()=>{for(let i=0;i<300&&VB.G.skip;i++){B.sim(.05);if(i%20===0)await new Promise(r=>setTimeout(r,0));}});
+              assert.equal((await state()).zone,'kharuun-orbit');
+              const descent=await runUntil('descend',['chart'],42);console.log('DESCENT',JSON.stringify(descent));assert.equal(descent.stage,'landing');
+              assert.equal((await state()).zone,'kharuun');
+              await failedResume('landing');
+              assert.equal((await state()).zone,'kharuun');
+              assert.equal(p.errs.length,0);
+              console.log('PASS observed flight wrongly depends on ground scene; landing correctly depends on it; active retry restores both valid saved checkpoints');
+            }finally{await b.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          EOF
+          node tests/prologue-resume-dependency-review.cjs 2>&1 | tee ci-results/prologue-resume.log
+          git diff --exit-code -- js css assets
+      - name: Preserve actual checkpoint captures and failure evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: prologue-resume-dependency-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/resume-dependency-*.png
+          retention-days: 7
