@@ -18,7 +18,7 @@ require('./lib.cjs').run(async p=>{
  ];
  const approach=spec=>p.evaluate(async spec=>{
    const {G,P}=VB,{solid,groundAt,lineClear}=await import('/js/world.js'),{placePlayer}=await import('/js/player.js'),V=P.pos.constructor;
-   VB.spawnAt(spec.place,spec.zone); for(let i=0;i<30;i++)VB.step(1/30);
+   await VB.spawnAt(spec.place,spec.zone); for(let i=0;i<30;i++)VB.step(1/30);
    const h=spec.npc?G.npcs[spec.npc]:G.handles.find(h=>h.zone===spec.zone&&h.label===spec.label);
    if(!h?.pos)return {ok:false,why:'missing mounted handle',labels:G.handles.filter(h=>h.zone===spec.zone).map(h=>h.label).slice(0,80)};
    const label=spec.npc?'Talk to '+h.name:spec.label, target=h.pos;

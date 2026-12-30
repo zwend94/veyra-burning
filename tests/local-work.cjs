@@ -5,7 +5,7 @@ require('./lib.cjs').run(async p => {
   // spawn, let the place settle, build its boards and look at one
   const at = (place, zone, kind, id) => p.evaluate(async ([place, zone, kind, id]) => {
     const { G, P, step, env } = VB, W = await import('/js/work-boards.js'), { solid, groundAt } = await import('/js/world.js'), { placePlayer } = await import('/js/player.js');
-    env.t = .3; env.force = 0; VB.spawnAt(place, zone); for (let i = 0; i < 12; i++) { step(1 / 30); await new Promise(r => setTimeout(r, 10)); }
+    env.t = .3; env.force = 0; await VB.spawnAt(place, zone); for (let i = 0; i < 12; i++) { step(1 / 30); await new Promise(r => setTimeout(r, 10)); }
     const s = W.sites.find(q => q.kind === kind && (id == null || q.id === id)); if (!s) return { built: W.sites.map(q => q.kind + ':' + q.id) };
     const spawn = P.pos.clone(), dx = spawn.x - s.pos.x, dz = spawn.z - s.pos.z, L = Math.hypot(dx, dz) || 1, x = s.pos.x + dx / L * 2.2, z = s.pos.z + dz / L * 2.2, y = groundAt(x, s.pos.y + 1, z);
     placePlayer(x, y, z, Math.atan2(dx, dz)); for (let i = 0; i < 20; i++) step(1 / 30);

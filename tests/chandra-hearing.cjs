@@ -37,7 +37,7 @@ const touch=process.argv[2]==='touch', choice=touch?'record':'evening';
   await p.evaluate(async()=>{
    const {advance}=await import('/js/chandra-data.js');
    for(const [s,a] of [['assembly','accept'],['ministry','inspect'],['archive','verify'],['university','publish'],['embassy','listen'],['garden','compare'],['assembly','review'],['civic','witness'],['assembly','ratify']])if(!advance(VB.G.flags,s,a))throw Error('fixture advance failed '+s);
-   VB.spawnAt('chandra-votive','chandra');VB.step(.15);
+   await VB.spawnAt('chandra-votive','chandra');VB.step(.15);
   });
   await p.waitForFunction(()=>!VB.G.crossing,null,{polling:100,timeout:20000});await p.sim(.2);await bot();
   await talk('Rill Venn','market','Ask why the chair is empty');

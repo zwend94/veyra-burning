@@ -63,7 +63,7 @@ async function survey([id, zone, first, ...more]) {
         }
       } });
   };
-  const anchors = [first, ...more].map(q => places.find(p => p.id === q)).filter(Boolean), stand = async a => { VB.spawnAt(a.id, a.zone); for (let i = 0; i < 300 && G.crossing; i++) await wait(20); for (let i = 0; i < 20; i++) VB.step(1 / 30); };
+  const anchors = [first, ...more].map(q => places.find(p => p.id === q)).filter(Boolean), stand = async a => { await VB.spawnAt(a.id, a.zone); for (let i = 0; i < 300 && G.crossing; i++) await wait(20); for (let i = 0; i < 20; i++) VB.step(1 / 30); };
   const mine = (a, x, z) => anchors.length < 2 || anchors.every(b => (b.x - x) ** 2 + (b.z - z) ** 2 >= (a.x - x) ** 2 + (a.z - z) ** 2);
   const crowds = new Map(), count = () => { for (const p of places) crowds.set(p.id, Math.max(crowds.get(p.id) || 0, p.people?.length || 0)); };
   const near = (x, z, y, r) => handles.some(h => (h.pos.x - x) ** 2 + (h.pos.z - z) ** 2 < r * r && (y == null || Math.abs(h.pos.y - y) < 12));
