@@ -209,8 +209,8 @@ function shell(p, t, detail, { wall, trim, holes }) {
   box(-1.62, 1.62, 3.06, 3.24, 0, .2, trim, { open: ['-z'], bevel: .03 });
   rect(-1.6, 1.6, 2.99, 3.06, .012, P.ink);
   // Cornice: fixes the envelope at x ±1.7, top 6.68, back -0.5.
-  box(-1.7, 1.7, 6.54, 6.68, -.5, .3, P.dark, { open: ['-z'] });
-  box(-1.64, 1.64, 6.36, 6.54, -.5, .18, trim, { open: ['-z', '+y'] });
+  box(-1.7, 1.7, 6.54, 6.68, -.5, .3, P.dark);
+  box(-1.64, 1.64, 6.36, 6.54, -.5, .18, trim, { open: ['+y'] });
   if (detail) for (let i = 0; i < 9; i++) { const x = -1.44 + i*.36; box(x - .05, x + .05, 6.24, 6.36, 0, .15, P.stone, { open: ['-z', '+y'] }); }
   for (const x of [-1.5, 1.5]) {
     box(x - .1, x + .1, .34, 6.36, 0, .1, trim, { open: ['-z', '-y', '+y'] });
@@ -465,8 +465,8 @@ export const BAYS = {
     p.quad([-2.6,3.5,0],[2.6,3.5,0],[2.6,3.5,-.61],[-2.6,3.5,-.61], P.dark);
     for (const s of [-1, 1]) p.quad(...(s < 0 ? [[-2.6,0,-.61],[-2.6,0,0],[-2.6,3.5,0],[-2.6,3.5,-.61]] : [[2.6,0,0],[2.6,0,-.61],[2.6,3.5,-.61],[2.6,3.5,0]]), wall);
     // Cornice fixes the envelope: x ±2.7, top 3.74, back -0.61.
-    box(-2.7, 2.7, 3.6, 3.74, -.61, .24, P.dark, { open: ['-z'] });
-    box(-2.64, 2.64, 3.44, 3.6, -.61, .14, P.teal, { open: ['-z', '+y'] });
+    box(-2.7, 2.7, 3.6, 3.74, -.61, .24, P.dark);
+    box(-2.64, 2.64, 3.44, 3.6, -.61, .14, P.teal, { open: ['+y'] });
     for (const x of [-2.5, -.12, 2.5]) box(x - .11, x + .11, 0, 3.44, 0, .12, P.slate, { open: ['-z', '-y', '+y'] });
     // Window bay: a display of jars and hung goods.
     shopInterior(t, p, detail, left, (x0, x1) => {
