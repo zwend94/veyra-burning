@@ -32,19 +32,19 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `civilian-elder` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `civilian-mechanic` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `civilian-scholar` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `civic-skycab` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `freight-hauler` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `crew-bus` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `civic-skycab` | Mounted | Veyra port gate square, cab rank, js/metropolitan-plan.js. |
+| `freight-hauler` | Mounted | Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
+| `crew-bus` | Mounted | Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
 | `kharuun-front-dwelling` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `kharuun-front-water` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `kharuun-front-salvage` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `kharuun-front-spice` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `frontage-residence` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `frontage-grocer` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `frontage-grocer` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
 | `frontage-provisions` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `frontage-teahouse` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `frontage-repair` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `frontage-clothier` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `frontage-teahouse` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
+| `frontage-repair` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
+| `frontage-clothier` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
 | `room-teahouse` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `room-workshop` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `room-quarters` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
@@ -69,8 +69,8 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `road-deck` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
 | `road-junction` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
 | `road-pylon` | Partial | Main source: js/metro-landmarks.js; verify actual mount on combined tree. |
-| `transit-stop` | Partial | Plan reference; actual native fitting remains to confirm.  |
-| `street-tree` | Partial | Main source: js/chandra-data.js, js/metro-plan.js, js/metro.js; verify actual mount on combined tree. |
+| `transit-stop` | Partial | Plan reference; actual native fitting remains to confirm; Anchorage Arrivals Walk and gate square, js/metropolitan-plan.js. |
+| `street-tree` | Partial | Main source: js/chandra-data.js, js/metro-plan.js, js/metro.js, js/metropolitan-fabric.js (Market Rise banks); verify actual mount on combined tree. |
 | `ruin-arch` | Mounted | Actual Forgotten Reach trail native L/M/H (1,312/1,544/1,640 triangles, three draws, 39,540/48,612/53,028B; canonical 15.17×8.55×2m bounds and six-metre aperture unchanged). Authored original upper lintel relief and pier masonry; exact two-pier collision, native quality swaps, far original and lease eviction tested. Browser/physical verification outstanding. |
 | `ruin-wall` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `ruin-column` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
@@ -171,7 +171,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `zenith-wing` | Mounted | fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending) |
 | `zenith-keel` | Mounted | fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending) |
 | `zenith-concourse-barrier` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
-| `metro-sidewalk-service` | Mounted | Dominion Quarter sidewalks (metro-plan.js); also the Undercurrent/Meridian gallery, zenith-exhibits.js |
+| `metro-sidewalk-service` | Mounted | Dominion Quarter sidewalks (metro-plan.js); also the Undercurrent/Meridian gallery, zenith-exhibits.js; Anchorage Arrivals Walk and gate square, js/metropolitan-plan.js. |
 | `metro-transit-platform` | Mounted | elyndra.js; Dominion Quarter tram platforms (metro-plan.js) |
 | `metro-corner-storefront` | Mounted | Dominion Quarter corner shelters (metro-plan.js); also the Grand Concourse, zenith-exhibits.js |
 | `metro-civic-colonnade` | Mounted | chandra.js; Dominion Quarter arcades (metro-plan.js) |
@@ -211,10 +211,30 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `listener-hall-high` | Mounted | Near-field high visual variant via Halden Court native placement; original collision and route remain canonical. |
 | `zenith-crown-spire-medium` | Mounted | Native Zenith-only near-field Medium crown merged into original two exterior material batches; original collision and route preserved. |
 | `zenith-crown-spire-high` | Mounted | Native Zenith-only near-field High crown merged into original two exterior material batches; original collision and route preserved. |
+| `cargo-tug-medium` | Mounted | Veyra and Kharuun orbital waystations and lanes: near-field medium detail within 90 m, 3,916 triangles / 3 draws; original `cargo-tug` placement, collision and envelope unchanged. |
+| `cargo-tug-high` | Mounted | Veyra and Kharuun orbital waystations and lanes: near-field high detail within 90 m, 10,050 triangles / 3 draws; original `cargo-tug` placement, collision and envelope unchanged. |
+| `elyndra-monitoring-skiff-medium` | Mounted | Elyndra archipelago and orbit: near-field medium detail within 45 m, 2,362 triangles / 3 draws; original `elyndra-monitoring-skiff` placement, collision and envelope unchanged. |
+| `elyndra-monitoring-skiff-high` | Mounted | Elyndra archipelago and orbit: near-field high detail within 45 m, 5,484 triangles / 3 draws; original `elyndra-monitoring-skiff` placement, collision and envelope unchanged. |
+| `docking-arm-medium` | Mounted | Veyra and Kharuun waystations: near-field medium detail within 110 m, 3,370 triangles / 3 draws; original `docking-arm` placement, collision and envelope unchanged. |
+| `docking-arm-high` | Mounted | Veyra and Kharuun waystations: near-field high detail within 110 m, 9,208 triangles / 3 draws; original `docking-arm` placement, collision and envelope unchanged. |
+| `station-hub-medium` | Mounted | Veyra and Kharuun waystations and the Veyra depot: near-field medium detail within 130 m, 3,394 triangles / 3 draws; original `station-hub` placement, collision and envelope unchanged. |
+| `station-hub-high` | Mounted | Veyra and Kharuun waystations and the Veyra depot: near-field high detail within 130 m, 9,230 triangles / 3 draws; original `station-hub` placement, collision and envelope unchanged. |
+| `station-ring-medium` | Mounted | Veyra and Kharuun waystations: near-field medium detail within 110 m, 3,332 triangles / 3 draws; original `station-ring` placement, collision and envelope unchanged. |
+| `station-ring-high` | Mounted | Veyra and Kharuun waystations: near-field high detail within 110 m, 8,018 triangles / 3 draws; original `station-ring` placement, collision and envelope unchanged. |
+| `hangar-bay-medium` | Mounted | Veyra and Kharuun waystations: near-field medium detail within 90 m, 2,518 triangles / 3 draws; original `hangar-bay` placement, collision and envelope unchanged. |
+| `hangar-bay-high` | Mounted | Veyra and Kharuun waystations: near-field high detail within 90 m, 6,838 triangles / 3 draws; original `hangar-bay` placement, collision and envelope unchanged. |
+| `metro-corner-storefront-medium` | Mounted | Dominion Quarter districts (js/metro.js), only where the district allowance has room; within 34 m, 2,814 triangles / 3 draws; original `metro-corner-storefront` placement, collision and envelope unchanged. |
+| `metro-corner-storefront-high` | Partial | Dominion Quarter districts (js/metro.js), wired but not shown: the district allowance has no room at any shop; within 34 m, 9,220 triangles / 3 draws; original `metro-corner-storefront` placement, collision and envelope unchanged. |
+| `transit-stop-medium` | Mounted | Dominion Quarter and Chandra, nearest shelter only in the Quarter: near-field medium detail within 24 m, 1,136 triangles / 3 draws; original `transit-stop` placement, collision and envelope unchanged. |
+| `transit-stop-high` | Mounted | Dominion Quarter and Chandra, nearest shelter only in the Quarter: near-field high detail within 24 m, 3,590 triangles / 3 draws; original `transit-stop` placement, collision and envelope unchanged. |
+| `zenith-dining-booth-medium` | Mounted | Footings public seating and Habes: near-field medium detail within 14 m, 2,446 triangles / 3 draws; original `zenith-dining-booth` placement, collision and envelope unchanged. |
+| `zenith-dining-booth-high` | Mounted | Footings public seating and Habes: near-field high detail within 14 m, 5,518 triangles / 3 draws; original `zenith-dining-booth` placement, collision and envelope unchanged. |
+| `cargo-crate-medium` | Mounted | Dominion Quarter, Kharuun, Elyndra, Chandra and Veyra orbit: near-field medium detail within 9 m, 992 triangles / 3 draws; original `cargo-crate` placement, collision and envelope unchanged. |
+| `cargo-crate-high` | Mounted | Dominion Quarter, Kharuun, Elyndra, Chandra and Veyra orbit: near-field high detail within 9 m, 1,772 triangles / 3 draws; original `cargo-crate` placement, collision and envelope unchanged. |
 
 ## Halden frontage kit (documented exception)
 
-`frontage-residence`, `frontage-grocer`, `frontage-provisions`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`, `room-teahouse`, `room-workshop`, `room-quarters`, the four `kharuun-front-*` bays, `civic-skycab`, `freight-hauler`, `crew-bus`, the four `civilian-*` people and their `-medium` and `-high` variants are registered but not mounted: they were produced for the redesigned architecture to place, without touching active gameplay or placement code. See the [frontage kit](asset-fidelity/frontage/README.md).
+Four street bays (`frontage-grocer`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`), `freight-hauler`, `crew-bus` and `civic-skycab` stand on Veyra's port-to-market street (table above). `frontage-residence`, `frontage-provisions`, `room-teahouse`, `room-workshop`, `room-quarters`, the four `kharuun-front-*` bays, the four `civilian-*` people and their `-medium` and `-high` variants are registered but not mounted: they were produced for the redesigned architecture to place, without touching active gameplay or placement code. See the [frontage kit](asset-fidelity/frontage/README.md).
 
 ## Acceptance and expansion
 

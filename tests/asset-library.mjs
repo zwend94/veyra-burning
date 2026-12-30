@@ -217,7 +217,8 @@ for(const [id,s] of Object.entries(SETS)){
   const [x,z]=s.camera;assert.deepEqual(walkAssetRoom(s,x,z,0,0),[x,z]);
 }
 // Each modular prop has a strict project profile and separately owned collision.
-const modular=list.filter(a=>a.family?.endsWith('-modular'));
+// Near-field variants answer to the tier budgets instead (js/asset-budget.js).
+const modular=list.filter(a=>a.family?.endsWith('-modular')&&!a.variantOf);
 assert.equal(modular.length,14);
 for(const a of modular){
   assert.ok(a.bytes<=32*1024&&a.triangles<=1500&&a.draws<=3);
