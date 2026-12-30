@@ -17,4 +17,12 @@ export const CRAFT = {
   'habes-court-carriage': { folder: 'vehicles', category: 'spacecraft', range: 40, title: 'Habes court carriage', use: 'Canopied electric carriage waiting on a garden road.' },
   'habes-tea-pavilion': { folder: 'buildings', category: 'building', range: 55, title: 'Habes tea pavilion', use: 'Hexagonal garden pavilion with a low tea table.' },
   'habes-petition-table': { folder: 'interiors', category: 'interior', range: 16, title: 'Habes petition table', use: 'Scribe’s low table with seal box, scrolls and lantern.' },
+  'kharuun-ore-lighter': { folder: 'ships', category: 'spacecraft', range: 80, title: 'Irongrave ore lighter', use: 'Freight lighter set down at the Irongrave workings.' },
+  'kharuun-glass-skimmer': { folder: 'vehicles', category: 'spacecraft', range: 40, title: 'Glass Expanse skimmer', use: 'One-seat sled parked by the salvage flats.' },
+  'kharuun-wash-shelter': { folder: 'buildings', category: 'building', range: 55, title: 'Redscar wash station', use: 'Rammed-earth wash station with a copper roof.' },
+  'kharuun-assay-bench': { folder: 'interiors', category: 'interior', range: 16, title: 'Irongrave assay bench', use: 'Balance, sample trays and crucible furnace.' },
+  'kharuun-reach-crawler': { folder: 'vehicles', category: 'spacecraft', range: 45, title: 'Reach survey crawler', use: 'Tracked survey crawler at the Forgotten Reach.' },
+  'kharuun-survey-tent': { folder: 'buildings', category: 'building', range: 55, title: 'Reach survey tent', use: 'Patched canvas survey tent on an iron frame.' },
+  'kharuun-court-skiff': { folder: 'ships', category: 'spacecraft', range: 70, title: 'Highwater court skiff', use: 'Slim civic skiff waiting in the green terraces.' },
+  'kharuun-seed-rack': { folder: 'interiors', category: 'interior', range: 16, title: 'Aureate seed library', use: 'Seed drawers and sprouting trays under a grow lamp.' },
 };

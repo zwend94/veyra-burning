@@ -3060,6 +3060,67 @@
       ],
       "approvedBy": "Repository owner",
       "approvalScope": "The 71 data files listed with digests in docs/asset-fidelity/characters/makehuman-inputs.json, for the Lord Malek, Carnivorous, Odessa, Tamsin, Brannik and Sable figures and the townsfolk crowd kit. Other files and all add-on program code need separate approval."
+    },
+    {
+      "id": "poly-haven",
+      "name": "Poly Haven",
+      "sourceUrl": "https://polyhaven.com/a/sand_01",
+      "repositoryUrl": null,
+      "version": "sand_01 1K diffuse source SHA-256 a73b90eaa6d675ef57e7d48a8cf23e1f412e353ab2e29cf73930b8ecd4e76875; twenty-four glTF 1k models pinned file by file in tools/intake/polyhaven-lock.json",
+      "category": "asset-source",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "commercialUse": "permitted",
+      "attribution": "No credit required by CC0; retain source credit and license in the project ledger.",
+      "redistribution": "CC0 assets can be redistributed; trademarks, third-party rights and site/API terms require separate checks.",
+      "dependencies": [],
+      "compatibility": {
+        "relevance": "One established Kharuun texture and future item-level material leads",
+        "maintenance": "Website reviewed 2026-12-29; release cadence unverified.",
+        "licenseScope": "Pinned license evidence or terms captured for the stated use; other versions and mixed files require review.",
+        "browser": "Converted outputs only; native loader remains authoritative.",
+        "three": "Existing conversion and native r170 profile gates apply.",
+        "mobile": "Require rendered desktop and physical-phone evidence for each new asset.",
+        "integration": "Item hashes and licence evidence required per source; asset licence is separate from site/API terms.",
+        "performance": "Props: 900 / 2,300 / 4,200 triangle tiers, at most two draws each, no textures.",
+        "memory": "Veyra peak memory unmeasured.",
+        "security": "Validate original item rights, hashes and converted profile before loading.",
+        "transitiveBurden": "Runtime package graph not required for this reference.",
+        "overlap": "Native registry plus manifest inventory owns this scope.",
+        "maintainability": "Preserve native ownership; recheck new versions and source scope.",
+        "versionStability": "Website policy can change; recheck exact terms and retain item hashes.",
+        "documentation": "Creator or institution documentation linked.",
+        "timeSaved": "Existing workflow reuse; incremental saving not timed."
+      },
+      "intendedApplication": "One Kharuun texture, twelve converted Footings props, twelve public-place props on four worlds and future item-level leads",
+      "disposition": "asset-source",
+      "catalogue": "approved",
+      "stage": "approval",
+      "integrationStatus": "integrated",
+      "verificationStatus": "integration-verified",
+      "securityReviewStatus": "integration-approved",
+      "responsibleWorker": "External resource integration (Worker D)",
+      "decisionReason": "Converted, pinned CC0 items only. Downloads happen at authoring time through tools/intake/fetch.mjs; the game never calls Poly Haven.",
+      "evidence": [
+        "https://polyhaven.com/a/sand_01",
+        "https://polyhaven.com/license"
+      ],
+      "history": [
+        {
+          "date": "2026-12-29",
+          "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        },
+        {
+          "date": "2026-12-30",
+          "event": "Owner authorized assets from free resources; twelve models taken in, converted, placed and verified in software WebGL."
+        },
+        {
+          "date": "2026-12-30",
+          "event": "Twelve more 1k models taken in for public places, on the owner instruction of 2026-12-30 to prioritize free commercially usable assets."
+        }
+      ],
+      "approvalScope": "The kharuun-packed-sand WebP conversion and the Footings prop conversions of Barrel_01, industrial_storage_cart, metal_jerrycan, metal_stool_01, metal_tool_chest, mid_century_lounge_chair, old_military_crate, portable_generator, portable_welding_cart, sofa_02, vintage_radio_transceiver, worn_metal_rack. Further items need their own pinned hashes and origin rows; no live API use in the game.",
+      "approvedBy": "Repository owner, 2026-12-30 session instruction to add assets from free resources; integration delegated to the session lead"
     }
   ],
   "assetOrigins": [
@@ -3988,6 +4049,330 @@
       "licenseUrl": "https://docs.ambientcg.com/license/",
       "credit": "Lennart Demes / ambientCG",
       "scope": "Packed material atlas layer for three native placements; current scope only."
+    },
+    {
+      "assetId": "shore-lantern",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from wooden_lantern_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "shore-lantern-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from wooden_lantern_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "shore-lantern-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from wooden_lantern_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "shore-bucket",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from wooden_bucket_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "shore-bucket-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from wooden_bucket_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "shore-bucket-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from wooden_bucket_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "shore-basket",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Kuutti Siitonen / Poly Haven",
+      "scope": "Public-place prop converted from wicker_basket_02 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "shore-basket-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Kuutti Siitonen / Poly Haven",
+      "scope": "Public-place prop converted from wicker_basket_02 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "shore-basket-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Kuutti Siitonen / Poly Haven",
+      "scope": "Public-place prop converted from wicker_basket_02 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "court-bench",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from outdoor_table_chair_set_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "court-bench-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from outdoor_table_chair_set_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "court-bench-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from outdoor_table_chair_set_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "court-planter",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from planter_box_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "court-planter-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from planter_box_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "court-planter-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from planter_box_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "court-stool",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Ulan Cabanilla / Poly Haven",
+      "scope": "Public-place prop converted from folding_wooden_stool by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "court-stool-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Ulan Cabanilla / Poly Haven",
+      "scope": "Public-place prop converted from folding_wooden_stool by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "court-stool-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Ulan Cabanilla / Poly Haven",
+      "scope": "Public-place prop converted from folding_wooden_stool by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "house-table",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Ulan Cabanilla / Poly Haven",
+      "scope": "Public-place prop converted from round_wooden_table_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "house-table-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Ulan Cabanilla / Poly Haven",
+      "scope": "Public-place prop converted from round_wooden_table_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "house-table-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Ulan Cabanilla / Poly Haven",
+      "scope": "Public-place prop converted from round_wooden_table_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "house-tea-set",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock, Rico Cilliers, Jurita Burger / Poly Haven",
+      "scope": "Public-place prop converted from tea_set_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "house-tea-set-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock, Rico Cilliers, Jurita Burger / Poly Haven",
+      "scope": "Public-place prop converted from tea_set_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "house-tea-set-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock, Rico Cilliers, Jurita Burger / Poly Haven",
+      "scope": "Public-place prop converted from tea_set_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "house-vase",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Rico Cilliers / Poly Haven",
+      "scope": "Public-place prop converted from brass_vase_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "house-vase-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Rico Cilliers / Poly Haven",
+      "scope": "Public-place prop converted from brass_vase_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "house-vase-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Rico Cilliers / Poly Haven",
+      "scope": "Public-place prop converted from brass_vase_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "basin-cask",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from wine_barrel_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "basin-cask-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from wine_barrel_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "basin-cask-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from wine_barrel_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "basin-pot",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Rico Cilliers / Poly Haven",
+      "scope": "Public-place prop converted from brass_pot_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "basin-pot-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Rico Cilliers / Poly Haven",
+      "scope": "Public-place prop converted from brass_pot_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "basin-pot-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Rico Cilliers / Poly Haven",
+      "scope": "Public-place prop converted from brass_pot_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "basin-hand-truck",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Mutanzom3D / Poly Haven",
+      "scope": "Public-place prop converted from hand_truck by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "basin-hand-truck-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Mutanzom3D / Poly Haven",
+      "scope": "Public-place prop converted from hand_truck by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "basin-hand-truck-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Mutanzom3D / Poly Haven",
+      "scope": "Public-place prop converted from hand_truck by tools/build-intake-assets.mjs; this item and its quality tiers only."
     }
   ]
 }

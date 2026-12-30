@@ -1,7 +1,7 @@
 # Handoff: asset catalogues, Forge second pass and CC0 prop intake (PR #499)
 
-PR #499, merged on the owner's instruction of 2026-12-30. The production
-deployment record is in [QA](../../QA_REPORT.md). Updated 2026-12-30.
+PR #499, merged (`6669c485`) and deployed to production on the owner's
+instruction of 2026-12-30. Record in [QA](../../QA_REPORT.md). Updated 2026-12-30.
 
 ## What it delivered
 

@@ -3,6 +3,21 @@
 ## Unreleased: surface materials
 - The Ashwater dwelling shows dressed masonry, dining booths show leather and brushed metal, and the Cinder Dock freighter shows riveted service plate. Shapes, saves and controls are unchanged.
 
+## Unreleased: architecture for ten Veyra districts
+- Up close, the Quiet Ward, the Anchorage, Ember Foundry, Keelside and Lantern Pier have buildings that suit them: a prison with leaning buttresses and a crowned watch tower, arched hangars and a folded concourse canopy, saw-tooth roofs and crucible galleries, lifeboats and patched shanties on the wreck, and carnival crowns on the booths.
+- Up close, the towers and halls of Glass Market, Sovereign Court, Canopy Gardens, the Sump and the Collegium now have their own architecture: bay windows and rooftop glasshouses, stepped buttresses and pinnacles, arcades with hanging gardens, pipes and hung sheds, pilasters and pediments.
+- The detail appears as you come near and is freed when you leave. Low graphics gets a lighter version.
+- Streets, doors, collision, saves and controls are unchanged.
+
+## Unreleased: Habes craft visible again
+- The court barge, court carriage, tea pavilion and petition table on Habes had stopped appearing; they show again.
+
+## Unreleased: furnishings for public places
+- A lantern, pail and basket at Crownwater; a table with chairs, a planter and a folding stool at the Votive Forum; a round table with a tea service and a brass vase at Silverfall Retreat; a cask, copper pot and hand truck around Kharuun's districts. All are converted from free CC0 models.
+
+## Unreleased: craft for the Kharuun districts
+- An ore lighter and assay bench at Irongrave, a skimmer on the Glass Expanse, a wash station at Redscar, a survey crawler and tent at the Forgotten Reach, a civic skiff at Highwater Court and a seed library at Aureate Terrace. All are solid scenery.
+
 ## Unreleased: Odessa and the Halden street move with more life
 - Odessa now rests her weight, puts a hand on her hip, checks her work, greets you and gestures while talking.
 - People near you in Halden look about, work, wave and talk with their hands.
@@ -124,7 +139,6 @@
 - #126 (`e2c1df7`): compact mobile notification/feed, credits and objective/telemetry separation.
 - Actual scoped checks passed. Vercel quota still blocks production; see [current QA](QA_REPORT.md).
 
-
 ## 2026-12-27: later integrated release-stamp and fixture corrections
 
 - #110 exact Sentry release/environment config and #117 activation evidence documentation; production activation staged, not verified deployed. #113 Marsh opening-choice fixture/canonical display name is latest observed main `586a4cf`. Verified READY production remains `57ea0f4`; do not conflate merges and deployment.
@@ -144,7 +158,6 @@
 - #94 `947326d`: Chandra civic reconstruction, academy, campaign choices and Commonwater/Parallax orbit. #91 `8fb89f6`: twelve-cycle immersive narrative, optional decisions, flight navigation, relationship roster and commerce improvements.
 - #78 `8529389`: four contiguous Dominion Quarter districts, Concord Road to Halden, lifts, tram and landmark visual placements. Three safe procedural visual fallbacks retained; unapproved Tacet history remains outside canon.
 - See [QA_REPORT.md](QA_REPORT.md) for exact integrated test evidence; rendered/device checks remain explicitly outstanding. Production and rollback evidence: [release checkpoints](docs/RELEASE_CHECKPOINTS.md).
-
 
 ## 2026-12-27: taller flight Speed slider, Roll and Flip on the right (#93)
 

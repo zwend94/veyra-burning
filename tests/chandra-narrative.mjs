@@ -7,6 +7,7 @@ Object.assign(globalThis,{fetch:async url=>new Response(await readFile(url)),doc
 const {G,V3}=await import('../js/core.js');
 const {SITES,ZONE,CAPITAL,height,advance,state}=await import('../js/chandra-data.js');
 const {createChandraCampaign}=await import('../js/chandra-campaign.js');
+const {createFold}=await import('../js/chandra-fold.js');
 const {narrativeOffers,narrativeAdvance,narrativeObjective,narrativeCues,narrativeAftermath}=await import('../js/chandra-narrative.js');
 const {cinematicDefinition}=await import('../js/campaign-cinematics.js');
 const {cinematicSeen,markCinematicSeen}=await import('../js/cinematic-state.js');
@@ -23,7 +24,7 @@ const start=(a,b)=>{G.flags={unrelated:{safe:true}};G.zone=ZONE;G.mode='foot';G.
 const press=(label,site)=>{player=V3(SITES[site][0],height(...SITES[site]),SITES[site][1]);let h=[...handles].find(h=>h.label===label);assert.ok(h,label);h.f();};
 const choose=(name)=>{const o=dialog.opts.find(o=>o.t===name);assert.ok(o,name);dialog=null;o.f?.();return o.f;};
 for(const [response,reform,academy,culture,hearing] of [['publish','review','annotate','shared','evening'],['mediate','sunset','safeguard','rotate','record']]){
-  start(response,reform);let story=createChandraCampaign();
+  start(response,reform);let story=createChandraCampaign(createFold);
   press('Talk to Professor Neris Aven','university');choose('Investigate the Listening Margin');
   assert.equal(story.objective().title,'The Empty Margin');
   assert.equal(narrativeObjective(state(G.flags),SITES).site,'academy');
@@ -67,7 +68,7 @@ for(const [response,reform,academy,culture,hearing] of [['publish','review','ann
   const loaded=disk.read(1);assert.equal(loaded.flags.chandra.immersion.academy.choice,academy);assert.equal(loaded.flags.chandra.immersion.culture.choice,culture);assert.equal(loaded.flags.chandra.immersion.hearing.choice,hearing);assert.ok(cinematicSeen(loaded.flags,'chandra.hearing.'+hearing));assert.equal(loaded.flags.unrelated.safe,true);
   assert.ok(cinematicSeen(loaded.flags,'chandra.academy.'+academy));
   story.dispose();assert.equal(handles.size,0);
-  G.flags=loaded.flags;story=createChandraCampaign();assert.equal(story.objective(),null);
+  G.flags=loaded.flags;story=createChandraCampaign(createFold);assert.equal(story.objective(),null);
   press('Talk to Professor Neris Aven','university');assert.ok(!dialog.opts.some(o=>o.t==='Investigate the Listening Margin'));
   assert.ok(!dialog.opts.some(o=>o.t===cue.t));
   press('Talk to Rill Venn','market');assert.ok(!dialog.opts.some(o=>o.t==='Ask why the chair is empty'));assert.match(dialog.text,hearing==='evening'?/second hearing notice/:/testimony form/);

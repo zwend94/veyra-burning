@@ -25,7 +25,7 @@ LIST.push(['mission-live', 'mission-live.cjs'], ['node-mission-presentation', 'm
 LIST.push(['node-deeds', 'deeds.mjs'], ['node-approaches', 'approaches.mjs'], ['node-assist', 'assist.mjs'], ['node-crisis', 'crisis.mjs'], ['node-calls', 'calls.mjs'], ['depth', 'depth.cjs'], ['crisis-phone', 'crisis-phone.cjs']);
 LIST.push(['foes', 'foes.cjs'], ['node-fractured-routes', 'fractured-routes.mjs'], ['fractured-routes', 'fractured-routes.cjs'], ['node-first-watch', 'first-watch.mjs'], ['first-watch', 'first-watch.cjs'], ['first-watch-touch', 'first-watch.cjs', 'touch']);
 LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);
-LIST.push(['node-asset-forge','asset-forge.mjs']);
+LIST.push(['node-asset-forge','asset-forge.mjs'],['node-vendor-generator','vendor-generator-recovery.mjs']);
 LIST.push(['node-orbital-service-rooms','orbital-service-rooms.mjs']);
 LIST.push(['node-cinder-crew','cinder-crew.mjs'],['cinder-crew-desktop','cinder-crew-browser.cjs','desktop'],['cinder-crew-phone','cinder-crew-browser.cjs','phone']);
 LIST.push(...['desktop','phone'].map(n=>['material-production-'+n,'material-production.cjs',n,'300']));
@@ -38,7 +38,7 @@ LIST.push(['node-telemetry','telemetry.cjs'],['node-gameplay-metrics','gameplay-
 LIST.push(['node-npc-ambient','npc-ambient.cjs'],['npc-ambient-desktop','npc-ambient-browser.cjs','desktop','300'],['npc-ambient-phone','npc-ambient-browser.cjs','phone','300']);
 // Living Galaxy work (docs/LIVING_GALAXY.md)
 LIST.push(['node-territory','territory.mjs'],['territory','territory.cjs','300'],['territory-input-desktop','territory-input.cjs','desktop','300'],['territory-input-phone','territory-input.cjs','phone','300']);
-LIST.push(['node-district-looks','district-looks.mjs'],['node-open-road','open-road.mjs'],['node-convergence','convergence.mjs'],['convergence-desktop','convergence.cjs'],['convergence-refuse-desktop','convergence.cjs','refuse'],['convergence-recover','convergence-recover.cjs'],['convergence-play-desktop','convergence-play.cjs','until=cv_kharuun','secs=300'],['convergence-play-phone','convergence-play.cjs','phone','b','until=cv_kharuun','secs=300'],['open-road-desktop','open-road.cjs'],['node-open-muster','open-muster.mjs'],['node-open-muster-native','open-muster-native.mjs'],['open-muster-lifecycle','open-muster.cjs'],['open-muster-desktop','open-muster-input.cjs','desktop'],['open-muster-phone','open-muster-input.cjs','phone'],['node-signatures','signatures.mjs'],['signatures-desktop','signatures.cjs'],['node-companions','companions.mjs'],['companions-desktop','companions.cjs'],['node-orbit-battles','orbit-battles.mjs'],['orbit-battles-desktop','orbit-battles.cjs']);
+LIST.push(['node-district-looks','district-looks.mjs'],['node-district-facades','district-facades.mjs'],['node-open-road','open-road.mjs'],['node-convergence','convergence.mjs'],['convergence-desktop','convergence.cjs'],['convergence-refuse-desktop','convergence.cjs','refuse'],['convergence-recover','convergence-recover.cjs'],['convergence-play-desktop','convergence-play.cjs','until=cv_kharuun','secs=300'],['convergence-play-phone','convergence-play.cjs','phone','b','until=cv_kharuun','secs=300'],['open-road-desktop','open-road.cjs'],['node-open-muster','open-muster.mjs'],['node-open-muster-native','open-muster-native.mjs'],['open-muster-lifecycle','open-muster.cjs'],['open-muster-desktop','open-muster-input.cjs','desktop'],['open-muster-phone','open-muster-input.cjs','phone'],['node-signatures','signatures.mjs'],['signatures-desktop','signatures.cjs'],['node-companions','companions.mjs'],['companions-desktop','companions.cjs'],['node-orbit-battles','orbit-battles.mjs'],['orbit-battles-desktop','orbit-battles.cjs']);
 LIST.push(['node-metropolitan-fabric', 'metropolitan-fabric.mjs'], ['node-concord-rows', 'concord-rows.mjs'], ['node-drain-road', 'drain-road.mjs'], ['node-bonds', 'bonds.mjs'], ['node-local-work', 'local-work.mjs'],['local-work-dialogue-desktop','local-work-dialogue.cjs','desktop'],['local-work-dialogue-phone','local-work-dialogue.cjs','phone'], ...['city', 'kharuun', 'worlds'].map(k => ['local-work-' + k, 'local-work.cjs', k, '300']));
 LIST.push(['local-work-city-phone', 'local-work.cjs', 'city', 'phone', '300']);
 LIST.push(['node-veyra-orbital-expansion','veyra-orbital-expansion.mjs'],['veyra-orbital-expansion-desktop','veyra-orbital-browser.cjs','desktop'],['veyra-orbital-expansion-phone','veyra-orbital-browser.cjs','phone'],['veyra-orbital-views-desktop','veyra-orbital-views.cjs','desktop'],['veyra-orbital-views-phone','veyra-orbital-views.cjs','phone']);
@@ -49,6 +49,7 @@ LIST.push(['node-audio-immersion','audio-immersion.mjs'], ['node-immersion-prese
 for (const device of ['desktop','phone']) { LIST.push(['immersion-'+device,'immersion-browser.cjs',device],['prologue-motion-'+device,'prologue-motion.cjs',device]); }
 LIST.push(...['desktop','phone'].map(n=>['map-planets-'+n,'map-planets.cjs',n]));
 LIST.push(['node-graphics-diagnostics', 'graphics-diagnostics.mjs']);
+LIST.push(['node-gpu-sweep', 'gpu-sweep.mjs']);
 LIST.push(['node-surface-overlaps','surface-overlaps.mjs'],['node-pack-surface','pack-surface.mjs']);
 LIST.push(['node-five-worlds','five-worlds.mjs'], ['node-metro-anchor-equivalence','metro-anchor-equivalence.mjs']);
 LIST.push(['node-ordinary-route-diagnostic','ordinary-route-diagnostic.mjs']);
@@ -81,7 +82,7 @@ LIST.push(['node-equipment-appearance','equipment-appearance.mjs'],['node-rpg-sy
 LIST.push(['node-native-orbital-art','native-orbital-art.mjs'],['native-orbital-flight-desktop','native-orbital-flight.cjs','desktop'],['native-orbital-flight-phone','native-orbital-flight.cjs','phone']);
 LIST.push(['node-mini-golf','mini-golf.mjs'],['mini-golf-desktop','mini-golf-browser.cjs','desktop'],['mini-golf-phone','mini-golf-browser.cjs','phone'],['mini-golf-round-desktop','mini-golf-round-browser.cjs','desktop','300'],['mini-golf-round-phone','mini-golf-round-browser.cjs','phone','300']);
 const env = { ...process.env, NODE_PATH: [path.join(ROOT, 'node_modules'), process.env.NODE_PATH].filter(Boolean).join(path.delimiter) };
-LIST.push(['node-world-lifecycle','world-lifecycle.mjs'],['node-zone-session','zone-session.mjs'],['node-render-service','render-service.mjs'],['node-orbit-stream','orbit-stream.mjs'],['node-asset-catalog','asset-catalog.mjs'],['node-building','building.mjs'],['zone-recovery','zone-recovery.cjs'],['node-habes-collision','habes-collision.mjs'],['node-world-packages-50','world-packages-50.mjs']);
+LIST.push(['node-world-lifecycle','world-lifecycle.mjs'],['node-zone-session','zone-session.mjs'],['node-render-service','render-service.mjs'],['node-orbit-stream','orbit-stream.mjs'],['node-asset-catalog','asset-catalog.mjs'],['node-building','building.mjs'],['zone-recovery','zone-recovery.cjs'],['node-habes-collision','habes-collision.mjs'],['node-world-packages-50','world-packages-50.mjs'],['node-planet-package','planet-package.mjs']);
 LIST.push(['node-galactic-world-packages','galactic-world-packages.mjs'], ...['desktop','phone'].map(profile =>
   ['asset-production-visual-'+profile,'asset-production-visual.cjs',profile,'300']));
 LIST.push(['node-galactic-expansions','galactic-expansions.mjs'],['node-galactic-resources','galactic-resources.mjs'],['node-galactic-preservation','galactic-preservation.mjs'],['node-galactic-campaign-catalogue','galactic-campaign-catalogue.mjs']);
@@ -152,11 +153,12 @@ const jobs = selected.map(([name, file, ...a]) => {
     if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');
     if (selected.some(([name]) => name.startsWith('node-galactic-'))) for (const d of ['docs/data', 'tools/galactic-resource-check.mjs', 'assets']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => name === 'node-flight-hud') && !files.includes('css')) files.push('css');
-    if (selected.some(([name]) => name === 'node-orbit-stream' || name === 'node-freed-buffers')) files.push('tools/build-hull-plans.mjs');
-    if (selected.some(([name]) => ['node-asset-catalog', 'node-building', 'node-character-lifetime'].includes(name)) && !files.includes('assets')) files.push('assets');
-    if (selected.some(([name]) => name === 'node-asset-forge')) for (const d of ['assets', 'tools']) if (!files.includes(d)) files.push(d);
+    if (selected.some(([name]) => ['node-orbit-stream', 'node-freed-buffers', 'node-gpu-sweep'].includes(name))) files.push('tools/build-hull-plans.mjs');
+    if (selected.some(([name]) => ['node-asset-catalog', 'node-planet-package', 'node-building', 'node-character-lifetime'].includes(name)) && !files.includes('assets')) files.push('assets');
+    if (selected.some(([name]) => name === 'node-asset-forge' || name === 'node-vendor-generator')) for (const d of ['assets', 'tools']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => /^node-(asset-(shard|index|library)|galactic-)/.test(name))) for (const d of ['tools/asset-manifests.mjs', 'tools/registry/characters.mjs', 'assets']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => name === 'node-asset-cache' || name.startsWith('asset-cache-'))) files.push('sw.js');
+    if (selected.some(([name]) => name === 'node-animation') && !files.includes('tools')) files.push('tools/animation/library.json');
     if (selected.some(([name]) => name === 'node-galactic-noir')) for (const f of ['index.html','css','manifest.webmanifest','icon.svg']) if (!files.includes(f)) files.push(f);
     for (const d of files) fs.cpSync(path.join(ROOT, d), path.join(SNAP, d), { recursive: true, filter: f => !f.endsWith('shots') });
     fs.mkdirSync(SHOTS, { recursive: true });

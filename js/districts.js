@@ -25,6 +25,12 @@ import {surfaceCuts,cutRailCollider,cutRailVisual} from './surface-rails.js';
 import { LOOKS } from './looks.js';
 import { createKit, urbanMaterial, glazing, signMesh, poolMesh, SURF, LEAVES } from './urban.js';
 
+// Recovered from f63e42ed's industrial wayfinding sketch. The original
+// x8 route crossed current pipes/crates and a pad; this surveyed aisle is
+// only paint, away from the landing circles and existing solid equipment.
+export const FOUNDRY_HAUL_PAINT=Object.freeze([24,28].flatMap(x=>Array.from({length:29},(_,i)=>Object.freeze({
+  x,z:-36+i*4,width:.7,length:2.6,color:i&1?0xe0b040:0xd8d0bc
+}))));
 const PI = Math.PI, H = PI / 2;
 const quad = new THREE.PlaneGeometry(1, 1).toNonIndexed();
 const gem = new THREE.IcosahedronGeometry(0.5, 0);
@@ -75,6 +81,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   const K = new Kit(), group = new THREE.Group();
   group.position.set(ox, oy, oz);
   const boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], parked = [], signs = [],signSpecs=[], nativeCounters=[], nativePortals=[];
+  const masses = []; // where the towers and halls stand, for district-facades.js; positions are local to the group
   const compact=ALL_COMPACT_PARCELS[id]?.cell,atlasSigns=compact&&def.cx===compact[0]&&def.cz===compact[1];
   const pk = a => a[Math.floor(R() * a.length) % a.length];
   const between = (a, b) => a + R() * (b - a);
@@ -134,6 +141,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     return F;
   }
   const W = frame(0, 0);
+  const mass = (kind, F, x, z, w, d, y, h, o) => masses.push({ kind, x: F.at(x, z)[0], z: F.at(x, z)[1], yaw: F.yaw, w, d, y, h, ...o }); // y foot, h top; o.foot: width of a wider solid base; o.floor: the deck it stands on
   // hull geometry; small primitives go to a detail group, and detail + signs are listed in userData.far for main.js to cull by distance
   function addHull() { const b = K.build({ mat: U ? urbanMaterial(look) : mats.hull, glow: U && glazing(), compact: !!U, split: 3, staticBuffers: true, pack: true }); group.add(b); group.userData.detail = b.userData.detail;
     if(atlasSigns){const batched=buildCompactSignBatches(signSpecs);for(const m of batched){group.add(m);signs.push(m);}group.userData.signAtlas={labels:signSpecs.length,meshes:batched.length};}
@@ -261,6 +269,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   function tower(F, w, d, h, lot) {
     const wall = pk(S.walls), trim = id === 'court' ? 0x55536a : id === 'canopy' ? S.trim : pk(S.walls);
     const low = h * between(0.55, 0.75), w2 = w * between(0.62, 0.82), d2 = d * between(0.62, 0.82);
+    const doors = []; masses.push({ kind: 'tower', x: F.at(0, 0)[0], z: F.at(0, 0)[1], yaw: F.yaw, w, d, w2, d2, low, h, wall, trim, doors });
     F.col(0, 0, w, d, 0, low); F.col(0, 0, w2, d2, low, h);
     F.b(0, 0, w, d, 0, low, wall, sf('masonry')); F.b(0, 0, w2, d2, low, h, wall, sf('masonry'));
     F.b(0, 0, w + 0.3, d + 0.3, 0, 0.45, 0x35302e); F.b(0, 0, w + 0.5, d + 0.5, 4.4, 4.9, trim);
@@ -290,7 +299,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
         }
       }
       // street level: shuttered door, awning, pipework
-      const out = (f & 1 ? w : d) / 2, fwid = f & 1 ? d : w, dx = between(-fwid / 4, fwid / 4);
+      const out = (f & 1 ? w : d) / 2, fwid = f & 1 ? d : w, dx = between(-fwid / 4, fwid / 4); doors.push(dx);
       g.b(dx, out + 0.05, 3.2, 0.1, 0, 3.2, 0x26242a); g.b(dx, out + 0.12, 3.6, 0.08, 3.2, 3.45, S.glow, { glow: 1.2 });
       if (id !== 'court') {
         g.b(dx, out + 0.7, 4.6, 1.4, 3.6, 3.8, pk([0xc4562a, 0x2b6e73, 0xd9a441, 0x6b1f24, 0x4a2f48]));
@@ -330,6 +339,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   // Walk-in hall, 30 x 26 x 7 with a 6 x 5 doorway on +z
   function hall(F, name, color, o = {}) {
     const wall = o.wall ?? pk(S.walls), inner = o.inner ?? 0x8a7a6c, trim = S.trim;
+    masses.push({ kind: 'hall', x: F.at(0, 0)[0], z: F.at(0, 0)[1], yaw: F.yaw, w: 30, d: 26, h: 7, wall, trim, open: !!o.glassRoof });
     F.solid(0, -12.7, 30, 0.6, 0, 7, wall, sf('masonry'));
     for (const e of [-1, 1]) {
       F.solid(e * 14.7, 0, 0.6, 26, 0, 7, wall, sf('masonry')); F.solid(e * 9, 12.7, 12, 0.6, 0, 7, wall, sf('masonry'));
@@ -705,7 +715,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   // ------------------------------------------------------------ places with their own ground plan
   function finish(pads) {
     addHull();
-    return { group, boxes, pads: pads.map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z })), nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, folk: S.folk };
+    return { group, boxes, pads: pads.map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z })), nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, masses, folk: S.folk };
   }
   // stepped keel and the pillar down to the city floor
   function keel(w, d) {
@@ -750,6 +760,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     for (const [x, z] of [[-66, -70], [-66, 30], [-66, 98], [66, -54], [52, 52], [0, -55], [0, 112]]) mast(x, z);
 
     // control tower
+    mass('terminal', W, 0, -96, 22, 14, 0, 5); mass('control', W, 0, -96, 7, 7, 5, 34); mass('concourse', W, -78.5, 0, 13, 160, 8, 8.6);
     W.solid(0, -96, 22, 14, 0, 5, 0x55606a); W.b(0, -96, 22.6, 14.6, 5, 5.5, S.trim);
     for (let x = -8; x <= 8; x += 4) if (x) W.win(x, 2.6, -88.94, 2.6, 2, pk(S.win), 0, { glow: 0.9 });
     W.b(0, -88.9, 3, 0.1, 0, 3.4, 0x1c1e24); W.b(0, -88.85, 3.4, 0.08, 3.4, 3.65, AMBER, { glow: 1.4 });
@@ -788,6 +799,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     // hangars, open to the west
     [[-30, '1'], [26, '2']].forEach(([z, num]) => {
       const F = frame(96, z, 3);
+      mass('hangar', F, 0, 0, 40, 36, 0, 13);
       F.solid(0, -17.6, 40, 0.8, 0, 13, 0x5a646c);
       for (const e of [-1, 1]) {
         F.solid(e * 19.6, 0, 0.8, 36, 0, 13, 0x5a646c); F.b(e * 19.6, 18.05, 1, 0.1, 0, 3, 0xd9861f); F.b(e * 19.6, 18.12, 0.3, 0.05, 3, 11, AMBER, { glow: 1.2 });
@@ -825,6 +837,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
 
     // fuel farm and pipe runs
     for (const x of [-100, -78, -56]) {
+      mass('tank', W, x, -104, 13, 13, 0, 13);
       W.cyl(x, 6.5, -104, 7.6, 7.6, 13, 0xc8c4b8, { seg: 14 }); W.add(dome, 0x9a968c, x, 13, -104, 15.2, 5, 15.2); W.col(x, -104, 13, 13, 0, 14.5);
       for (const y of [1, 8.5]) W.cyl(x, y, -104, 7.75, 7.75, 0.7, 0xd9861f, { seg: 14 });
       W.b(x, -96.3, 0.5, 0.3, 1.5, 12.5, TEAL, { glow: 1.1 }); W.cyl(x + 3, 5.4, -93, 0.45, 0.45, 8, 0x8a5230, { rx: H, seg: 6 });
@@ -1027,6 +1040,9 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
       P.col(0, 119.7, 239.6, 0.3, 0, 1.1); P.b(0, 119.7, 239.6, 0.16, 1, 1.12, S.rail); P.b(0, 119.7, 239.6, 0.08, 0.55, 0.63, S.rail);
       for (let x = -116; x <= 116; x += 8) P.b(x, 119.7, 0.16, 0.2, 0, 1.05, IRON);
     }
+    // Authored industrial lane edges share the existing batched deck mesh.
+    // Above the thin deck seams; no collider, road or gameplay change.
+    for(const m of FOUNDRY_HAUL_PAINT) W.add(quad,m.color,m.x,.048,m.z,m.width,m.length,1,{rx:-H});
     const pads = [[0, 90], [-62, 90], [62, 90]];
     for (const [x, z] of pads) {
       W.cyl(x, 0.035, z, 14.6, 14.6, 0.05, 0x343236, { seg: 28 }); W.add(padRing, EMBER, x, 0.08, z, 1, 1, 1, { rx: H, glow: 1.2 }); W.add(padRing, OCHRE, x, 0.07, z, 0.55, 0.55, 0.25, { rx: H });
@@ -1034,7 +1050,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
 
     // crucible towers
     for (const x of [-12, 28, 68]) {
-      const z = -92;
+      const z = -92; mass('crucible', W, x, z, 17, 17, 0, 30);
       W.cyl(x, 1.5, z, 10.5, 11, 3, IRON, { seg: 12 }); W.cyl(x, 14, z, 7.5, 9.5, 22, RUST, { seg: 12 }); W.cyl(x, 27.5, z, 9, 7.5, 5, IRON, { seg: 12 });
       for (const y of [8, 16]) W.cyl(x, y, z, 9.6 - y * 0.08, 9.7 - y * 0.08, 1, IRON, { seg: 12 });
       W.cyl(x, 30.1, z, 7.6, 7.6, 0.3, EMBER, { seg: 12, glow: 1.5 }); W.cyl(x, 23, z, 8.05, 8.15, 0.5, EMBER, { seg: 12, glow: 1 });
@@ -1042,7 +1058,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
       W.b(x, z + 10.9, 4, 0.4, 0, 3.2, IRON); W.b(x, z + 11.15, 2.4, 0.15, 0, 2, HOT, { glow: 1.8 });
       W.add(gem, 0x6a625c, x + 2, 34, z, 7, 5, 7); W.add(gem, 0x7a726a, x + 5, 39, z - 2, 9, 6, 9, { ry: 1 });
     }
-    for (const x of [-98, -76]) { W.cyl(x, 24, -100, 2.6, 4, 48, 0x6a3a2a, { seg: 10 }); W.col(x, -100, 6.5, 6.5, 0, 48); for (const y of [16, 32, 47]) W.cyl(x, y, -100, 4.1 - y * 0.028, 4.1 - y * 0.028, 1.2, IRON, { seg: 10 }); W.add(gem, 0xff4a3a, x, 49.4, -100, 1.2, 1.2, 1.2, { glow: 2.2 }); W.add(gem, 0x7a726a, x + 2, 54, -100, 7, 5, 7); }
+    for (const x of [-98, -76]) { mass('stack', W, x, -100, 6.5, 6.5, 0, 48); W.cyl(x, 24, -100, 2.6, 4, 48, 0x6a3a2a, { seg: 10 }); W.col(x, -100, 6.5, 6.5, 0, 48); for (const y of [16, 32, 47]) W.cyl(x, y, -100, 4.1 - y * 0.028, 4.1 - y * 0.028, 1.2, IRON, { seg: 10 }); W.add(gem, 0xff4a3a, x, 49.4, -100, 1.2, 1.2, 1.2, { glow: 2.2 }); W.add(gem, 0x7a726a, x + 2, 54, -100, 7, 5, 7); }
 
     // slag channels: low curbs either side of a glowing bed
     const curb = (x, z, w, d) => W.solid(x, z, w, d, 0, 0.4, IRON);
@@ -1065,6 +1081,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     W.spot('pour', 52, 0);
 
     // rolling mill: a long shed open at both ends
+    mass('mill', W, -46, -2, 36, 100, 0, 14);
     for (const e of [-1, 1]) {
       const x = -46 + e * 17;
       W.solid(x, -2, 1, 100, 0, 14, 0x5a4a44); W.b(x, -2, 1.2, 100.1, 0, 1.2, IRON);
@@ -1086,6 +1103,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
 
     // ore hoppers, heaps and the conveyor into the mill
     for (const z of [-44, -18, 8]) {
+      mass('hopper', W, -96, z, 10, 10, 0, 13);
       for (const a of [-1, 1]) for (const b of [-1, 1]) W.solid(-96 + a * 4, z + b * 4, 0.8, 0.8, 0, 9, STEEL);
       W.solid(-96, z, 10, 10, 9, 13, RUST); W.b(-96, z, 10.4, 10.4, 12.4, 13.2, OCHRE); W.add(tapered, IRON, -96, 7, z, 9, 4, 9, { rz: PI });
       W.add(tapered, 0x4a342c, -96, 1.2, z, 6, 2.4, 6); W.col(-96, z, 4.4, 4.4, 0, 2);
@@ -1095,6 +1113,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     for (const [x, z] of [[-106, 30], [-96, 36], [-108, 44]]) { W.add(tapered, 0x4a342c, x, 1.6, z, 9, 3.2, 8, { ry: x }); W.col(x, z, 6, 5.5, 0, 2.6); W.col(x, z, 8, 7, 0, 1.2); }
 
     // shift office
+    mass('office', W, -98, 66, 20, 14, 0, 6);
     W.solid(-98, 66, 20, 14, 0, 6, 0x6a5a48); W.b(-98, 66, 21, 15, 6, 6.5, IRON); W.b(-87.95, 66, 0.1, 2.4, 0, 3, 0x1c1a1c); W.b(-87.9, 66, 0.1, 2.8, 3, 3.25, EMBER, { glow: 1.4 });
     for (const z of [61.5, 70.5]) W.win(-87.93, 2.6, z, 4, 2, 0xffc070, H, { glow: 0.9 });
     for (let x = -105; x <= -91; x += 4.6) W.win(x, 2.6, 73.07, 2.8, 1.8, pk(S.win), 0, { glow: 0.8 });
@@ -1186,6 +1205,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     // arcade row
     ['RING TOSS', 'DICE', 'WIN A FISH', 'DARTS', 'LUCKY SEVENS'].forEach((name, i) => {
       const x = -28 + i * 16, col = [PINK, TEAL, AMBER][i % 3], wall = S.walls[i % 4], css = ['#ff6ab4', '#6ff0e0', '#ffb45e'][i % 3];
+      mass('booth', W, x, -41.5, 11.2, 8.6, 0, 4.9, { wall, col, crown: i !== 2 }); // the row's own board shows above the middle booth
       W.solid(x, -45.6, 11, 0.5, 0, 4.6, wall); for (const e of [-1, 1]) { W.solid(x + e * 5.25, -42, 0.5, 7, 0, 4.6, wall); W.b(x + e * 5.25, -38.45, 0.3, 0.12, 0, 4.6, col, { glow: 1.3 }); }
       for (let k = 0; k < 7; k++) W.b(x - 4.8 + k * 1.6, -41.5, 1.6, 8.6, 4.6, 4.9, k & 1 ? 0xf0e0d0 : wall);
       W.col(x, -41.5, 11.2, 8.6, 4.6, 4.9);
@@ -1201,6 +1221,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     W.spot('arcade', 4, -30);
 
     // open-air stage
+    mass('stage', W, 123, 0, 23, 43, 0, 11.75);
     W.solid(110.5, 0, 3, 36, 0, 0.5, 0x5a3a48); W.solid(123, 0, 22, 40, 0, 1, 0x6a4458); W.add(quad, 0x7a5266, 123, 1.01, 0, 22, 40, 1, { rx: -H });
     W.b(111.95, 0, 0.15, 40, 0.75, 0.9, AMBER, { glow: 1.6 });
     for (const x of [113, 133]) for (const z of [-20.5, 20.5]) W.solid(x, z, 0.8, 0.8, 0, 11, DARK);
@@ -1374,7 +1395,8 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     ground(0, 0, 196, 196, 0x969eaa, 0.03); ground(0, 108, 14, 24, DARK, 0.035);
     for (const e of [-1, 1]) { ground(e * 24, 10, 0.4, 56, 0xd8d0bc, 0.045); ground(0, 10 + e * 28, 48, 0.4, 0xd8d0bc, 0.05); ground(0, 56 + e * 3, 90, 0.3, 0xd9a441, 0.055); }
     // the outer wall, with the single gate to the south
-    const wall = (x, z, w, d) => { W.solid(x, z, w, d, 0, 9, WALL); W.b(x, z, w + 0.4, d + 0.4, 9, 9.4, DARK); W.b(x, z, w + 0.5, d + 0.5, 7.6, 7.85, V, { glow: 1 }); };
+    mass('gate', W, 0, 100, 19.4, 5, 0, 13); mass('eye', W, 0, -22, 7, 7, 3, 28, { foot: 14 });
+    const wall = (x, z, w, d) => { mass('wall', W, x, z, w, d, 0, 9); W.solid(x, z, w, d, 0, 9, WALL); W.b(x, z, w + 0.4, d + 0.4, 9, 9.4, DARK); W.b(x, z, w + 0.5, d + 0.5, 7.6, 7.85, V, { glow: 1 }); };
     wall(0, -100, 202, 2); for (const e of [-1, 1]) { wall(e * 100, 0, 2, 198); wall(e * 54, 100, 90, 2); W.solid(e * 8.2, 100, 3, 5, 0, 13, DARK); W.add(gem, V, e * 8.2, 14.4, 100, 1.4, 2.4, 1.4, { glow: 2 }); banner(W, e * 14, 8.6, 101.1, 0, 6); banner(W, e * 30, 8.6, 101.1, 0, 6); }
     W.b(0, 100, 13.4, 3, 9.4, 12, DARK); W.col(0, 100, 13.4, 3, 9.4, 12); W.sign('THE QUIET WARD\nBE CALM. BE COUNTED.', 12, '#c9b0ff', 0, 10.7, 101.6, 0, { ratio: 4 });
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) { watch(sx * 100, sz * 100); W.add(unit, V, sx * 84, 10, sz * 84, 1.4, 0.2, 40, { ry: sx * sz * PI / 4, rx: sz * 0.42, glow: 0.45 }); }
@@ -1386,6 +1408,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     // cell blocks: eight cells each; one door in each stands open
     [[-78, -6, 1, 'A', 6], [78, -6, 3, 'B', 1], [0, -82, 0, 'C', 4]].forEach(([x, z, dir, name, open]) => {
       const F = frame(x, z, dir);
+      mass('block', F, 0, -1, 49, 8, 7, 13);
       F.solid(0, -5, 49, 1, 0, 6.4, DARK);
       for (let i = 0; i <= 8; i++) F.solid(-24 + i * 6, -1, 0.5, 7.4, 0, 6.4, WALL);
       for (let i = 0; i < 8; i++) {
@@ -1426,6 +1449,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     for (let x = 36; x < 104; x += 11) ground(x, 27, 9, 4, 0x2a211c, 0.06);
     // midships: a walkable promenade, z -18..18, torn open in three places per side
     ground(0, 0, 80, 34, 0xa46a4c, 0.07);
+    mass('hull', W, 0, 0, 80, 36, 0, 13); mass('stern', W, 70, 0, 44, 36, 0, 16); mass('funnel', W, 62, 0, 14, 2, 16, 27);
     for (const e of [-1, 1]) {
       for (const [x0, x1] of [[-40, -31], [-23, -5], [5, 23], [31, 40]]) {
         const cx = (x0 + x1) / 2, w = x1 - x0;
@@ -1469,6 +1493,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     for (const x of [-39.8, 39.8]) { W.col(x, 0, 0.3, 36, 13, 14.1); W.b(x, 0, 0.14, 36, 14, 14.12, S.rail); }
     function shack(x, z, w, d, y = 0, face = 1) {
       const col = pk(S.walls), h = between(3, 4.2), two = y === 0 && R() < 0.35;
+      mass('shack', W, x, z, w, d, y, y + h, { col, face, two, floor: y });
       W.solid(x, z, w, d, y, y + h, col);
       for (let i = -w / 2 + 0.6; i < w / 2; i += 1.7) W.b(x + i, z, 0.16, d + 0.12, y, y + h, 0x4a3a32);
       W.add(unit, pk([RUST, 0x55585e, 0x6a6a4a]), x, y + h + 0.3, z, w + 0.9, 0.18, d + 0.9, { rx: between(-0.08, 0.08), rz: between(-0.05, 0.05) }); W.col(x, z, w, d, y + h, y + h + 0.3);
@@ -1656,13 +1681,14 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     W.b(x - 0.6, z, 0.7, 16, 6, 10.4, 0x222026); W.b(x - 0.6, z, 0.8, 16.2, 10.4, 10.7, S.glow, { glow: 1.1 });
   }
   function watch(x, z) {
+    mass('watch', W, x, z, 3, 3, 0, 18);
     W.solid(x, z, 3, 3, 0, 18, 0x2b2b35); W.b(x, z, 8, 8, 18, 21, 0x34343f); W.b(x, z, 8.2, 8.2, 19, 19.8, S.glow, { glow: 1.3 });
     W.b(x, z, 6, 6, 21, 22, 0x25252e); W.add(gem, S.glow, x, 24, z, 2, 3.4, 2, { glow: 2 });
   }
 
   addHull();
   const pads = [[136, 0], [-136, 0], [0, 136], [0, -136]].map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z }));
-  return { group, boxes, pads, nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, folk: S.folk };
+  return { group, boxes, pads, nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, masses, folk: S.folk };
 }
 
 const unit = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();

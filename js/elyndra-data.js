@@ -21,7 +21,9 @@ const mix=(a,b,t)=>a+(b-a)*t;
 export function region(id){return REGIONS.find(r=>r.id===id);}
 export function groundHeight(x,z){
  let h=-29;
- for(const r of REGIONS){const d=Math.hypot(x-r.x,z-r.z), cap=1-smooth((d-90)/150), rise=1-smooth((d-85)/230);
+ for(let i=0;i<REGIONS.length;i++){
+  const r=REGIONS[i],dx=x-r.x,dz=z-r.z;if(Math.abs(dx)>=315||Math.abs(dz)>=315)continue; // open sea
+  const d=Math.hypot(dx,dz), cap=1-smooth((d-90)/150), rise=1-smooth((d-85)/230);
   const rough=(Math.sin(x*.027)*Math.cos(z*.023)+Math.sin((x+z)*.013))*4;
   let island=-29+(r.peak+29)*rise+rough*rise;island=mix(island,r.y,cap);
   if(r.kind==='archive') {const q=Math.hypot(x-(r.x+30),z-(r.z+38));island=mix(island,-14,1-smooth((q-7)/40));}
