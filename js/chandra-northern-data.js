@@ -15,7 +15,7 @@ export const NORTHERN_CHART=[
 ];
 export const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 const bell=(x,z,cx,cz,sx,sz)=>Math.exp(-(((x-cx)/sx)**2+((z-cz)/sz)**2));
-export function northernWeight(x,z){return ease((-z-280)/245)*ease((Math.hypot(x,z)-475)/180);}
+export function northernWeight(x,z){return z>=-280?0:ease((-z-280)/245)*ease((Math.hypot(x,z)-475)/180);}
 export function northernHeight(x,z,h,road){
  const w=northernWeight(x,z);if(!w)return h;
  const mountain=118*bell(x,z,-340,-590,140,180)+92*bell(x,z,65,-570,125,155)+78*bell(x,z,-690,-420,105,145)+95*bell(x,z,538,-290,150,120);

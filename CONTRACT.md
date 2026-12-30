@@ -74,7 +74,7 @@ One registry, one pathway: nothing else changes credits or possessions when some
 
 ## Planetary registration
 
-Main uses `registerPlanet(planet)` in `js/universe.js`. Each entry has a unique surface `zone`, an `id` and `name`, and an `orbit` zone. `center` and `entryRadius` define the physical descent boundary. `top` defines the launch altitude. `point`, `skipRadius`, optional `heading`, and `body` supply the map and skip-drive data. A map point can differ from the physical centre.
+Main uses `registerPlanet(planet)` in `js/universe.js`. Each entry has a unique surface `zone`, an `id` and `name`, and an `orbit` zone. `center` and `entryRadius` define the physical descent boundary. `top` defines the launch altitude. `point`, `skipRadius`, optional `heading`, and `body` supply the map and skip-drive data. A map point can differ from the physical centre. The surface itself comes from `registerPlanetRuntime` in `js/planet-package.js`, and the module is listed in `js/worlds.js`; see the [world contracts](docs/HANDOFF_ASSET_ARCHITECTURE.md#contracts).
 
 - `surfaceFor(zone)` resolves a surface. `destinationsFrom(orbit)` lists the destinations registered for that orbit. `descentTarget(orbit, pos)` resolves a physical boundary in that orbit.
 - `arrive` and `depart` receive `{ v, e, changeZone, banner }`. Content sets the ship position and orientation, switches zone through `changeZone`, and supplies its arrival banner. Shared code completes the transition and reparents the vehicle.

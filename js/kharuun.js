@@ -1,46 +1,34 @@
 import { paintDesert as orbitalPaint } from './planet-art.js';
 import { createLocalGlobe } from './celestial-view.js';
 import {GREEN} from './khgreen-data.js';
-import {createGreenCampaign} from './khgreen-campaign.js';
+import './kharuun-carry-catalog.js';
+import './kharuun-green-catalog.js';
+import {LIVE} from './kharuun-catalog.js';
 import { FRONTIER } from './khfrontier-data.js';
-import { createAct45 } from './khact45.js';
-// Kharuun, the desert frontier world: the one thing main.js imports to use it. Builds the ground scene and its story
-// lazily on arrival, tears both down on departure, and answers the handful of questions the engine needs about it.
+// Kharuun, the desert frontier world: the one thing main.js imports to use it. Routing, chart, places and orbit;
+// everything that exists only while the surface is mounted is in kharuun-runtime.js.
 import * as THREE from 'three';
 import { G, V3 } from './core.js';
-import { roots, addProvider, setFloor } from './world.js';
 import { height, noise, SITES, KPOS, KR, KTOP, fence, ROADS, MESAS } from './khland.js';
-import { createStory } from './khstory.js';
-import { createAct3 } from './khact3.js';
 import { REACH_SITES as REACH } from './khreach-data.js';
-import { createAct2 } from './khact2.js';
-import { enterRover, removeVehicle } from './player.js';
-import { makeOwnedGround, recallOwnedGround } from './ground.js';
-import { claimGround, groundRecord } from './vehicle-state.js';
-import { ROVER_HOME } from './khrover.js';
-import {createTierGroundDealer,tierGroundMap} from './vehicle-tier-ground.js';
-let tierGroundDealer=null;
-import { registerPlanet, registerZoneRuntime } from './universe.js';
-import { acquireRegional } from './asset-library.js';
+import './khrover.js';
+import {tierGroundMap} from './vehicle-tier-ground.js';
+import { registerPlanet } from './universe.js';
+import { registerPlanetRuntime } from './planet-package.js';
+import { KHARUUN_SURFACE_ASSET_IDS } from './kharuun-asset-catalog.js';
 import { KHARUUN_VARIANTS } from './regional-asset-variants.js';
-import { placeAssets } from './asset-places.js';
-import { buildingSite, ASHWATER_HAB, KHARUUN_OPEN_PLACES } from './kharuun-buildings.js';
 import { kharuunGround } from './mapdata.js';
-import { ui } from './ui.js';
 import { populate,linkNodes } from './crowd.js';
 import { KHARUUN_ORBIT, registerKharuunOrbit } from './kharuun-orbit.js';
 
-let boxes = [], scene = null, story = null, act2 = null, act3 = null, act45 = null, greenCampaign=null, built = false, rover = null, boardHandle = null, recallHandle = null;
-const ROVER_OWNER = { planet: 'kharuun', id: 'dustrunner' };
-let removeBoxes, removeFloor, models = null, habitat = null;
-
-// The story modules register save records, so they load with the game. The
-// scene code is fetched on the first descent, or behind the prologue briefing.
-let buildScene = null;
-const runtime = registerZoneRuntime('kharuun', async attempt => {
-  ({ buildScene } = await (attempt ? import(`./khscene.js?vb-retry=${attempt}`) : import('./khscene.js')));
-  return { load: ensureBuilt, unload: teardown };
+const surface = registerPlanetRuntime('kharuun', {
+  modules: {
+    runtime: s => import(`./kharuun-runtime.js${s}`),
+    scene: s => import(`./khscene.js${s}`),
+  },
+  assets: KHARUUN_SURFACE_ASSET_IDS, variants: KHARUUN_VARIANTS,
 });
+export const kharuunSurfaceAssetUsage = surface.usage, openKharuunSurfaceCatalog = surface.openCatalog;
 const center = V3(KPOS.x, KPOS.y, KPOS.z);
 registerPlanet({
   id: 'kharuun', name: 'Kharuun', zone: 'kharuun', orbit: KHARUUN_ORBIT, top: KTOP, terrain: height, fence, localSky: true, flightHandles: false,
@@ -49,8 +37,8 @@ registerPlanet({
   body: { x: KPOS.x, z: KPOS.z, r: KR, color: 'rgba(214,170,110,.42)' },
   celestial: { position: center, radius: KR, air: [.86, .62, .42], dusk: [.82, .3, .14], glow: [1.1, .7, .36], paint: paintKharuun },
   blurb: 'A dry frontier world. Skip to the edge of the air, then dive.',
-  load: runtime.load, unload: runtime.unload, regions, chart,
-  campaign: { update, objective, marker }, relight,
+  load: surface.load, unload: surface.unload, regions, chart,
+  campaign: surface.campaign, relight: (...a) => surface.relight(...a) ?? 1,
   arrive({ v, e, changeZone, banner }) {
     changeZone('kharuun');
     const kp = pad();
@@ -98,6 +86,7 @@ function chart() {
   const gl=FRONTIER.find(r=>r.id==='glass'),gx=gl.x+42,gz=gl.z+39,gy=height(gx,gz);places.push({id:'glass-sorting-shelter',name:'Salvage Sorting Shelter',blurb:'Returned fragments are sorted and recorded before collection.',x:gx,y:gy,z:gz,layer:'surface',kind:'place',noTaxi:true,p:V3(gx,gy,gz)});
   const rd=FRONTIER.find(r=>r.id==='redscar'),rx=rd.x+39,rz=rd.z-33,ry=height(rx,rz);places.push({id:'redscar-wash-shelter',name:'Public Wash Watch Shelter',blurb:'A shaded public pause for local road conditions.',x:rx,y:ry,z:rz,layer:'surface',kind:'place',noTaxi:true,p:V3(rx,ry,rz)});
   for(const q of GREEN){const p=V3(q.x,q.y,q.z);places.push({id:q.id,name:q.name,blurb:q.blurb,x:p.x,y:p.y,z:p.z,p,layer:'surface',kind:'place',noTaxi:true});}
+  const rover = LIVE.rover;
   if (rover?.parked) places.push({ id: 'ground:dustrunner', name: 'Your Dustrunner', x: rover.pos.x, y: rover.pos.y,
     z: rover.pos.z, layer: 'surface', blurb: 'Your parked ground vehicle.', kind: 'place', noTaxi: true, p: rover.pos.clone() });
   places.push(...tierGroundMap());
@@ -120,67 +109,3 @@ function regions() {
     ...GREEN.map((r,i)=>({...place(r.id,r.name,r.blurb,V3(r.x,r.y,r.z),V3(r.pad.x,r.y,r.pad.z),V3(r.spawn.x,r.y,r.spawn.z),920+i),reach:68})),
   ];
 }
-
-function spawnRover() {
-  claimGround(G.flags, ROVER_OWNER.planet, ROVER_OWNER.id, 'rover');
-  rover = makeOwnedGround('rover', 'kharuun', ROVER_OWNER, ROVER_HOME);
-  if (!rover) return;
-  G.flags.kharuun.rover = true; // earlier format-2 saves still understand the key
-  rover.rover = true;
-  boardHandle = G.api.interact({ zone: 'kharuun', pos: rover.pos.clone(), r: rover.D.r * .7 + 2.6,
-    label: 'Board the Dustrunner', f: () => enterRover(rover) });
-  recallHandle = G.api.interact({ zone: 'kharuun', pos: V3(22, 0, -24), r: 3.3,
-    label: 'Recall your ground vehicle', f: () => {
-      if (recallOwnedGround(rover, ROVER_HOME)) { G.api.save(); ui.toast('Dustrunner returned to the yard.', 'good'); }
-      else ui.toast('The yard is not clear yet.', 'info');
-    } });
-}
-const hasRover = F => F.rover === true || groundRecord(G.flags, ROVER_OWNER.planet, ROVER_OWNER.id)?.type === 'rover';
-function syncRoverPrompts() {
-  if (!rover || !boardHandle || !recallHandle) return;
-  if (rover.parked) boardHandle.pos.copy(rover.pos); else boardHandle.pos.set(1e6, 0, 1e6);
-  if (rover.parked && Math.hypot(rover.pos.x - ROVER_HOME.pos[0], rover.pos.z - ROVER_HOME.pos[2]) > 8) recallHandle.pos.set(22, 0, -24);
-  else recallHandle.pos.set(1e6, 0, 1e6);
-}
-export function ensureBuilt() {
-  if (built) return; built = true;
-  scene = buildScene(); roots.kharuun.add(scene.group); boxes = scene.boxes;
-  removeBoxes = addProvider('kharuun', (x, z, r, out) => {
-    for (const b of boxes) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b);
-  });
-  removeFloor = setFloor('kharuun', height);
-  const acquire = acquireRegional(KHARUUN_VARIANTS);
-  models = placeAssets({ parent: roots.kharuun, zone: 'kharuun', rows: KHARUUN_OPEN_PLACES, ground: height, acquire });
-  habitat = buildingSite(ASHWATER_HAB, { parent: () => roots.kharuun, ground: height, acquire }); habitat.load();
-  greenCampaign=createGreenCampaign();
-  act2 = createAct2(); act3 = createAct3(); act45=createAct45(); story = createStory({ hadda: () => {const prev=act3?.hadda() || act2?.hadda(), next=act45?.hadda();return next?{text:next.text,opts:[...next.opts,...(prev?.opts||[])]}:prev;} });
-  for(const id of ['irongrave','glass','redscar']){const town=G.places.find(q=>q.zone==='kharuun'&&q.id===id);if(!town)continue;const r=FRONTIER.find(q=>q.id===id),nodes=[];for(let x=id==='redscar'?18:id==='glass'?12:-24;x<=(id==='redscar'?42:id==='glass'?42:12);x+=6)for(let z=id==='redscar'?-37:22;z<=(id==='redscar'?-13:46);z+=6){const a=r.x+x,b=r.z+z,y=height(a,b);if(!boxes.some(q=>a>=q.x0-.9&&a<=q.x1+.9&&b>=q.z0-.9&&b<=q.z1+.9&&q.y0<y+1.4&&q.y1>y+.1))nodes.push([a,y,b]);}town.nodes=nodes;town.links=linkNodes(nodes,boxes,13);town.folk=3;populate(town);}
-  for(const r of GREEN){const t=G.places.find(q=>q.id===r.id&&q.zone==='kharuun');if(!t)continue;const nodes=[];for(let x=-18;x<=18;x+=6)for(let z=-8;z<=25;z+=6){const a=r.x+x,b=r.z+z,y=height(a,b);if(!boxes.some(q=>a>=q.x0-.85&&a<=q.x1+.85&&b>=q.z0-.85&&b<=q.z1+.85&&q.y0<y+1.4&&q.y1>y+.1))nodes.push([a,y,b]);}t.nodes=nodes;t.links=linkNodes(nodes,boxes,13);t.folk=3;populate(t);}
-  const F = G.flags.kharuun ||= { step: 0 };
-  tierGroundDealer=createTierGroundDealer();tierGroundDealer.update();
-  if (hasRover(F)) { spawnRover(); syncRoverPrompts(); }
-}
-export function teardown() {
-  if (!built) return; built = false;
-  for(const p of G.places.filter(q=>q.zone==='kharuun')){p.people=[];p.nodes=[];p.links=[];}
-  tierGroundDealer?.dispose();tierGroundDealer=null;
-  removeBoxes(); removeFloor(); models?.dispose(); models = null; habitat?.unload(); habitat = null;
-  greenCampaign?.dispose();greenCampaign=null;
-  story?.dispose(); story = null; act2?.dispose(); act2 = null; act3?.dispose(); act3 = null; act45?.dispose(); act45=null; scene?.dispose(); scene = null; boxes = [];
-  boardHandle?.remove(); boardHandle = null; recallHandle?.remove(); recallHandle = null; if (rover) { removeVehicle(rover); rover = null; }
-}
-export function update(dt, cam) {
-  if (!built) return;
-  models.update(dt, cam); habitat.update(dt, cam); scene.update(dt, cam, G.time, G.quality); scene.water.visible = G.flags.kharuun?.step >= 5; // the line runs again
-  tierGroundDealer?.update();
-  if (G.prologueActive) return; // the earlier relay scene owns progression, not today's local campaign
-  story.update(dt); act2.update(dt); act3.update(dt); act45.update(dt);greenCampaign?.update(dt,cam);
-  const F = G.flags.kharuun;
-  if (hasRover(F) && (!rover || !G.vehicles.includes(rover))) { boardHandle?.remove(); recallHandle?.remove(); spawnRover(); }
-  syncRoverPrompts();
-}
-// Sun, fog and sky for the hour; returns the exposure to use. Shares env (city.js) so day and night stay one clock.
-export function relight(env, lights, scene3, low) { return built ? scene.light(env, lights, scene3, low) : 1; }
-export function objective() { return built ? story.objective() || act2.objective() || act45.objective() || act3.objective() || greenCampaign?.objective() : null; }
-export function marker() { return built ? story.marker() || act2.marker() || act45.marker() || act3.marker() || greenCampaign?.marker() : null; }
-export function lamps() { return scene ? scene.lamps : []; }

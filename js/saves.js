@@ -22,6 +22,13 @@ export const OLD = 'veyra-burning-1', SLOT = 'veyra-burning-2-slot', LAST = 'vey
 const SLOTS = [1, 2, 3], STASH = 160, key = n => SLOT + n, bak = n => SLOT + n + '-backup', hurt = n => SLOT + n + '-damaged';
 const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const TABLES = ['deeds', 'met', 'shop', 'chose', 'checks', 'drift', 'posts', 'homes', 'garage', 'cards', 'trials', 'silt', 'deeps', 'quests', 'econ', 'trip', 'contracts', 'ext', 'locker', 'merch', 'looks', 'granted', 'ug', 'fac', 'rel', 'arc', 'tips', 'kharuun', 'veyra', 'zenithSim', 'elyndra', 'act1', 'fracturedRoutes', 'convergence', 'turf', 'capitalLockers', 'road', 'stillblade']; // flags that hold a table: anything else there would break the code that writes to them
+// A world's catalogue adds its own optional table here. clean(table) returns the
+// table to restore; builds without that world keep the flag untouched.
+const WORLD_TABLES = new Map();
+export function registerSavedTable(name, clean) {
+  if (typeof clean !== 'function' || TABLES.includes(name)) throw new Error(`Invalid or repeated saved table: ${name}`);
+  TABLES.push(name); WORLD_TABLES.set(name, clean);
+}
 
 // Builds from before the catalog drop the slots and pack items they do not know. They keep unknown flags, so those
 // belongings are moved (never copied) into flags.ext when a save is made and moved back when it is played.
@@ -181,6 +188,7 @@ export function upgrade(o, ships) {
     if (groundRecord(s.flags, 'kharuun', 'dustrunner')?.type === 'rover') fixed.rover = true;
   }
   if (plain(s.flags?.elyndra)) { const e=cleanElyndra(s.flags.elyndra); if ('ground' in e) e.ground=cleanGroundRecords(e.ground); s.flags.elyndra=e; }
+  for (const [name, clean] of WORLD_TABLES) if (plain(s.flags?.[name])) { const e = clean(s.flags[name]); if (plain(e)) s.flags[name] = e; else delete s.flags[name]; }
   if (plain(s.flags?.veyra) && 'ground' in s.flags.veyra) s.flags.veyra = {...s.flags.veyra,ground:cleanGroundRecords(s.flags.veyra.ground)};
   for (const f of ['upgrades', 'cargo']) if (s[f]) s[f] = Object.fromEntries(Object.entries(s[f]).filter(([, v]) => Number.isFinite(v)));
   if ('heat' in s) { if (Number.isFinite(s.heat)) s.heat = Math.max(0, Math.min(5, s.heat)); else delete s.heat; } // wanted level: optional, and not worth losing a save over
