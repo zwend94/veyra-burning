@@ -14,8 +14,11 @@ Not merged and not deployed. Evidence is software WebGL only; no phone or GPU ha
 
 ### What blocks a merge
 
-1. **Source approval (owner).** The base body comes from MakeHuman data in the MPFB 2.0.18 package. The existing approval covers only the Valech model, so the source is filed as `pending` and `tests/galactic-resources.mjs` fails on purpose. The request covers only the files in [makehuman-inputs.json](asset-fidelity/characters/makehuman-inputs.json). An agent must not approve this or relabel the source.
-2. **Asset row limit (coordination).** The manifest allows 256 rows. Main has 234, #451 adds 20 and this branch adds 12, which makes 266. The release coordinator asked that the three not be combined, and that nobody raises the limit, until an order or a partition is agreed with the owners of #451 and #424. `addManifestShard` in #424 is the likely route, but its review reports open defects at the limit. For this reason the branch has not merged current main. It conflicts there only in `CHANGELOG.md`, `HANDOFF.md` and `QA_REPORT.md` (keep both sides), but GitHub will not run CI until that is resolved. The manifest merges as text; regenerate it anyway after the merge.
+**Asset row limit (coordination).** The manifest allows 256 rows. Main has 234, #451 adds 20 and this branch adds 12, which makes 266. The release coordinator asked that the three not be combined, and that nobody raises the limit, until an order or a partition is agreed with the owners of #451 and #424. `addManifestShard` in #424 is the likely route, but its review reports open defects at the limit. For this reason the branch has not merged current main. It conflicts there only in `CHANGELOG.md`, `HANDOFF.md` and `QA_REPORT.md` (keep both sides), but GitHub will not run CI until that is resolved. The manifest merges as text; regenerate it anyway after the merge.
+
+### Source approval
+
+The owner approved the MakeHuman source on 2026-12-30 for these three figures and the 71 files in [makehuman-inputs.json](asset-fidelity/characters/makehuman-inputs.json). A new figure, or a recipe that reads another file, needs a new owner approval. An agent must not extend the scope itself.
 
 ## How it works
 
@@ -75,11 +78,10 @@ Draws are per figure without weapons. The old built-in figures used 13 to 15 dra
 
 ## Next
 
-1. Get the owner's decision on the MakeHuman source.
-2. Agree the order or partition for the asset rows with #451 and #424, then merge main and regenerate the manifest once.
-3. Run the independent visual review and the phone checks. Neither has been done. The Three.js plugin's scene viewer was also not used; only its reference guide was.
-4. Polish: Malek's crown strands end bluntly; Low hairlines are jagged; Odessa's ears flatten on Low and Medium; the player's shoulder plate stands slightly off the sleeve.
-5. Continue the queue:
+1. Agree the order or partition for the asset rows with #451 and #424, then merge main and regenerate the manifest once.
+2. Run the independent visual review and the phone checks. Neither has been done. The Three.js plugin's scene viewer was also not used; only its reference guide was.
+3. Polish: Malek's crown strands end bluntly; Low hairlines are jagged; Odessa's ears flatten on Low and Medium; the player's shoulder plate stands slightly off the sleeve.
+4. Continue the queue. Ask the owner to extend the source approval to each figure first:
 
 | Order | Figure | Notes |
 | --- | --- | --- |

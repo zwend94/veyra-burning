@@ -2,7 +2,7 @@
 
 ## Character pipeline, draft #455 — 2026-12-30
 
-Lord Malek, the player and Odessa have sculpted, streamed figures on `feature/character-fidelity-pipeline`. Not merged or deployed. Two things block it: the owner's approval of the MakeHuman source, and an agreed order for asset rows with #451 and #424 (together they pass the 256-row limit). Start at [CHARACTER_PIPELINE.md](docs/CHARACTER_PIPELINE.md), which has the build commands, open work and the queue for the next figures.
+Lord Malek, the player and Odessa have sculpted, streamed figures on `feature/character-fidelity-pipeline`. Not merged or deployed. The owner approved its MakeHuman source for these three figures on 2026-12-30. One thing still blocks it: an agreed order for asset rows with #451 and #424 (together they pass the 256-row limit). Start at [CHARACTER_PIPELINE.md](docs/CHARACTER_PIPELINE.md), which has the build commands, open work and the queue for the next figures.
 
 ## Gameplay and playtest remediation checkpoint — 2026-12-29 18:50 CST
 

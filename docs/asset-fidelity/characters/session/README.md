@@ -8,7 +8,7 @@ Working files from the 2026-12-30 session, kept for whoever takes over. Start wi
 | `logs/character-*.txt` | `tests/character-models.cjs` for each figure |
 | `logs/existing-*.txt` | Existing playtests run with the new figures. An empty log passed without printing. |
 | `logs/native-all.txt` | Every browserless test, one line each |
-| `logs/native-galactic-resources-FAILS-pending-approval.txt` | The one expected failure |
+| `logs/native-galactic-resources-FAILS-pending-approval.txt` | The one failure in that run. It passes since the owner approved the source later the same day. |
 | `probes/holo.cjs`, `probes/leak.cjs` | One-off browser probes: the audience projection close up, and projection mounts over time. `node holo.cjs OUT.png`, `node leak.cjs` |
 | `probes/describe.mjs` | Prints a figure's four tiers. Run from the repository root: `node docs/asset-fidelity/characters/session/probes/describe.mjs odessa` |
 

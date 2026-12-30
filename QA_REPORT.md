@@ -11,7 +11,7 @@ Owner PLAYTEST-002 requires coherent dialogue, narration and story. Actual `miss
 
 Three skinned figures (Lord Malek, Carnivorous, Odessa) on the shared `people.js` rig. Branch evidence only: not merged, not deployed. [Raw logs](docs/asset-fidelity/characters/session/README.md), [pipeline and handoff](docs/CHARACTER_PIPELINE.md).
 
-- **Native:** 128 of 129 browserless tests pass. `galactic-resources.mjs` fails on purpose until the owner approves the MakeHuman source. All 12 GLBs meet the existing character budgets with no glTF validator errors.
+- **Native:** all 129 browserless tests pass. `galactic-resources.mjs` failed by design until the owner approved the MakeHuman source for these three figures; the test is unchanged. All 12 GLBs meet the existing character budgets with no glTF validator errors.
 - **Software browser (SwiftShader):**
   - `character-models.cjs` passes for each figure: all four tiers, skin following the 13 joints, blink and speech, Low beyond 18 m, handover without a gap, and no geometry, texture or lease growth over six repeat mounts. For Malek it also covers the projection, a spawned duellist and a failed load.
   - Existing playtests pass: prologue desktop, Act I Malek audience, blade, safehouse, phone budget, phone asset cache, stillblade forms and workshop.
