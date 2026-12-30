@@ -12,9 +12,14 @@ How Veyra's hero characters are built in Blender, streamed into the game and che
 
 Not merged and not deployed. Evidence is software WebGL only; no phone or GPU has run these models.
 
-### What blocks a merge
+### Asset list partition
 
-**Asset row limit (coordination).** The manifest allows 256 rows. Main has 234, #451 adds 20 and this branch adds 12, which makes 266. The release coordinator asked that the three not be combined, and that nobody raises the limit, until an order or a partition is agreed with the owners of #451 and #424. `addManifestShard` in #424 is the likely route, but its review reports open defects at the limit. For this reason the branch has not merged current main. It conflicts there only in `CHANGELOG.md`, `HANDOFF.md` and `QA_REPORT.md` (keep both sides), but GitHub will not run CI until that is resolved. The manifest merges as text; regenerate it anyway after the merge.
+The owner decided on 2026-12-30 that the asset list must be partitioned. The character rows now have their own file, `assets/manifest-characters.json`, with the same limits as the base list (256 rows, 1 MiB). No limit was raised.
+
+- The base list is the same as on main: 234 rows, or 254 with #451. The character list has 12.
+- `js/character-shard.js` adds the character rows through `addManifestShard` the first time a character model is needed. `js/asset-library.js` is the exact file from review PR #461, which corrects #424, so all three branches agree.
+- If the character list cannot be downloaded, the built-in figures stay and everything else still loads. The figure asks again every 8 seconds.
+- A registry file in `tools/registry/` gets its own list by exporting `shard`. Tools and tests read every list through `tools/asset-manifests.mjs`.
 
 ### Source approval
 
@@ -78,7 +83,7 @@ Draws are per figure without weapons. The old built-in figures used 13 to 15 dra
 
 ## Next
 
-1. Agree the order or partition for the asset rows with #451 and #424, then merge main and regenerate the manifest once.
+1. Get the #424 owner to confirm the shared shard function, then the owner's decision to merge.
 2. Run the independent visual review and the phone checks. Neither has been done. The Three.js plugin's scene viewer was also not used; only its reference guide was.
 3. Polish: Malek's crown strands end bluntly; Low hairlines are jagged; Odessa's ears flatten on Low and Medium; the player's shoulder plate stands slightly off the sleeve.
 4. Continue the queue. Ask the owner to extend the source approval to each figure first:

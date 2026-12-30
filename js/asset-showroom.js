@@ -1,5 +1,6 @@
 import * as T from './vendor/three/build/three.module.min.js';
 import {acquireAsset,assetManifest,setAssetRenderer} from './asset-library.js';
+import {fullManifest} from './character-shard.js';
 import {assetCatalogue,browseAssets,ASSET_CATEGORIES} from './asset-index.js';
 import {SETS,walkAssetRoom} from './asset-showroom-sets.js';
 
@@ -188,7 +189,7 @@ function options(keep=false){
   shown=browseAssets(index,category.value,subtype.value);modelSelect.replaceChildren(new Option('Select a model',''));for(const x of shown)modelSelect.add(new Option(x.title,x.id));
 }
 async function setupCatalogue(){
-  const [rows,ledger]=await Promise.all([assetManifest(),fetch(new URL('js/asset-utilization.json',assetRoot)).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+  const [rows,ledger]=await Promise.all([fullManifest(),fetch(new URL('js/asset-utilization.json',assetRoot)).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
   index=assetCatalogue(rows,ledger);updateOptions(category,ASSET_CATEGORIES.filter(c=>browseAssets(index,c).length),'All categories');
   const requested=settings.get('category');if(requested&&ASSET_CATEGORIES.includes(requested))category.value=requested;
   options();

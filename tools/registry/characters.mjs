@@ -17,6 +17,7 @@ const figure = (id, title, use) => TIERS.map((label, qualityTier) => [qualityTie
   optimization: 'Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.',
   status: 'Native skinned figure; acceptance tracked in QA_REPORT.md',
 }]);
+export const shard = 'characters'; // assets/manifest-characters.json, added by js/character-shard.js
 export const rows = Object.fromEntries([
   ...figure('lord-malek', 'Lord Malek', 'Prologue visitor and duellist, and the Act I audience projection; driven by the shared people.js joints.'),
   ...figure('carnivorous', 'Carnivorous', 'The player character on foot, the gear preview and the prologue pilot; driven by the shared people.js joints, recoloured by the wardrobe.'),

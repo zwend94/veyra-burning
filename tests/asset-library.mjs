@@ -6,15 +6,16 @@ import {decodeHeroGLB,HERO_LIMITS,HERO_PATH} from '../js/hero-model.js';
 import {createPerformance} from '../js/hero-performance.js';
 import {decodeLibraryGLB,inspectLibraryGLB,createAssetLibrary,ASSET_LIMITS} from '../js/asset-library.js';
 import {inspectGltfAsset} from '../js/asset-gltf-profile.js';
+import {manifestFiles,readManifests} from '../tools/asset-manifests.mjs';
 import {SETS,walkAssetRoom} from '../js/asset-showroom-sets.js';
 
 const root=new URL('../',import.meta.url);
-const raw=await readFile(new URL('assets/manifest.json',root),'utf8'),list=JSON.parse(raw).assets;
+const raw=await readFile(new URL('assets/manifest.json',root),'utf8'),list=readManifests().assets;
 assert.equal(new Set(list.map(a=>a.id)).size,list.length);
 assert.equal(new Set(list.map(a=>a.path)).size,list.length);
 assert.ok(list.some(a=>a.license==='CC0-1.0')&&list.some(a=>a.animations?.length));
 const all=await readdir(new URL('assets/',root),{recursive:true,withFileTypes:true});
-const payloads=all.filter(x=>x.isFile()&&x.name!=='CREDITS.md'&&x.name!=='manifest.json')
+const payloads=all.filter(x=>x.isFile()&&x.name!=='CREDITS.md'&&!manifestFiles().includes(x.name))
   .map(x=>'assets/'+x.parentPath.split('/assets/').at(-1)+'/'+x.name).sort();
 assert.deepEqual(payloads,list.map(a=>a.path).sort(),'all assets budgeted and credited');
 const bytes=new Map();

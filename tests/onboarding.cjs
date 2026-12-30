@@ -34,6 +34,7 @@ const sizes = { phone: [390, 844], 'phone-wide': [844, 390] };
   const advance = seconds => page.evaluate(s => B.sim(s), seconds);
   const contains = async text => await tip.isVisible() && (await tip.innerText()).includes(text);
   try {
+    await require('./controls-guide.cjs')(page,Boolean(w));
     if (w) {
       if (process.env.VB_ONBOARDING_SHOTS === '1') await page.shot(`takeover-title-${mobile}`);
       const titleButton = await button('Begin story').boundingBox();

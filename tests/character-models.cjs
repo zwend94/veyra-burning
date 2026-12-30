@@ -78,6 +78,14 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
       assert.deepEqual(dyed, { cloth: true, skin: true, metal: true, plain: true, errors: 0 }, 'the wardrobe recolours one figure without touching the shared one');
       const own = await p.evaluate(async () => { for (let i = 0; i < 200 && !VB.P.rig.userData.figure?.active; i++) { VB.step(1 / 60); await T.sleep(20); } return VB.P.rig.userData.figure?.asset; });
       assert.match(own || '', /^carnivorous/, 'the player walks in the model');
+      // The character manifest itself is out of reach at boot, then comes back.
+      const [b2, q] = await open({ w: 320, h: 320, init: ["window.listDown = true; window.listAsks = 0; const real = window.fetch; window.fetch = (u, o) => { if (/manifest-characters/.test(String(u?.url ?? u))) { window.listAsks++; if (window.listDown) return Promise.reject(new TypeError('offline')); } return real(u, o); }"] });
+      try {
+        await q.startHalden();
+        const run = (s, until) => q.evaluate(async ([s, until]) => { const f = () => VB.P.rig.userData.figure; for (let i = 0; i < s * 30 && !(until && f().active); i++) { VB.step(1 / 30); await new Promise(r => setTimeout(r, 4)); } return { active: f().active, asks: listAsks, crate: (await (await import('/js/asset-library.js')).assetManifest()).some(a => a.id === 'witness-terminal') }; }, [s, until]);
+        const down = await run(3); assert.deepEqual([down.active, down.asks, down.crate], [false, 1, true], 'without the character list the built-in hero walks and everything else still loads');
+        await q.evaluate(() => { listDown = false; }); assert.equal((await run(40, true)).active, true, 'and the model arrives once the list is back');
+      } finally { await b2.close(); }
     }
     if (WHO !== 'lord-malek') { console.log('ok character models', WHO); return; }
     const holo = await p.evaluate(async () => {

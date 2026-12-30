@@ -6,6 +6,7 @@ import { buildShip } from './ships.js';
 import { carNear } from './city.js';
 import { explode, sparks, smoke, flash } from './fx.js';
 import { audio } from './audio.js';
+import { orbitFor } from './universe.js';
 
 const NAME = 'Second Helping', WHO = 'Captain Ibb';
 const LINE = 400, TOWER = 190, WRECK = 280;            // she drifts along x = LINE toward the tower whose face is at z = TOWER
@@ -66,7 +67,14 @@ export function createDeadWeight({ step, stages, off, banner = () => {} }) {
   const say = (t, who = WHO) => G.api.radio(who, t);
   const flying = () => !G.api.onFoot() && !!G.veh && G.zone === 'city', far = () => (W ? W.pos.distanceTo(G.player.pos) : 1e9);
   const lines = (s, n, t) => { if ((s.d.said ||= {})[n]) return; s.d.said[n] = 1; say(t); };
-  const back = () => (flying() ? '' : 'Get back to your ship');
+  const back = () => {
+    if (flying()) return '';
+    if (G.zone === 'city') return 'Get back to your ship';
+    if (!G.veh || !['fly', 'auto'].includes(G.mode)) return 'Board your ship and return to Veyra';
+    if (G.zone === 'space') return 'Descend to Veyra to rejoin the Second Helping';
+    if (orbitFor(G.zone)) return 'Open the chart and skip to Veyra orbit';
+    return 'Climb to orbit, then use the chart to return to Veyra';
+  };
   const mark = () => ({ zone: 'city', pos: W ? W.pos.clone() : V3(LINE, height(START[0]), START[0]), label: NAME });
   const need = n => { if (!W) build(n); };
   const wrecked = s => { if (W.pos.z > WRECK) return false; s.failed = 'She clipped the tower. Take it again.'; return true; };

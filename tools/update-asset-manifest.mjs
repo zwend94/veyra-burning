@@ -1,7 +1,7 @@
 import {readFileSync,writeFileSync,readdirSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {Box3,Vector3} from '../js/vendor/three/build/three.module.min.js';
-import {decodeLibraryGLB} from '../js/asset-library.js';
+import {ASSET_LIMITS,decodeLibraryGLB} from '../js/asset-library.js';
 import {decodeHeroGLB} from '../js/hero-model.js';
 import {collection} from './asset-registry.mjs';
 import { describeProductionAsset } from './asset-production.mjs';
@@ -43,12 +43,14 @@ const assets=rows.map(({id,path})=>{
 // Phase 2 collection: compact profile, one registry row each. Another
 // workstream adds its own file, tools/registry/<name>.mjs, exporting `rows` in
 // the same shape, so parallel branches do not edit the same lines.
-const added={...collection.added},taken=new Set([...assets.map(a=>a.id),...Object.keys(added)]);
+const added={...collection.added},taken=new Set([...assets.map(a=>a.id),...Object.keys(added)]),shardOf=new Map();
 const own=new URL('./registry/',import.meta.url);
 for(const file of existsSync(own)?readdirSync(own).filter(f=>f.endsWith('.mjs')).sort():[]){
-  for(const [id,row] of Object.entries((await import(new URL(file,own))).rows)){
+  const {rows:listed,shard}=await import(new URL(file,own));
+  if(shard&&!/^[a-z]+$/.test(shard))throw Error('shard name: '+shard);
+  for(const [id,row] of Object.entries(listed)){
     if(taken.has(id))throw Error('asset id registered twice: '+id+' ('+file+')');
-    taken.add(id);added[id]=row;
+    taken.add(id);added[id]=row;if(shard)shardOf.set(id,shard);
   }
 }
 for(const [id,row] of Object.entries(added)){
@@ -116,4 +118,11 @@ assets.push({id:'kharuun-packed-sand',path:sand,format:'webp',title:'Kharuun pac
   bytes:sandBytes.length,sha256:hash(sandBytes),width:256,height:256,use:'Tiling colour for Kharuun equipment forecourt and sand paths.',
   optimization:'Resampled 1024 to 256 Lanczos and encoded WebP q78; one lightweight sRGB colour map.',
   status:'integrated in isolated showroom; browser acceptance pending'});
-writeFileSync('assets/manifest.json',JSON.stringify({version:1,unit:'metre',up:'+Y',assets},null,2)+'\n');
+// A registry file may export `shard`: its rows then get a manifest of their own.
+const save=(name,rows)=>{
+  const text=JSON.stringify({version:1,unit:'metre',up:'+Y',assets:rows},null,2)+'\n';
+  if(rows.length>ASSET_LIMITS.registry||Buffer.byteLength(text)>ASSET_LIMITS.manifestBytes)throw Error('manifest limit: '+name+' has '+rows.length+' rows');
+  writeFileSync('assets/'+name,text);
+};
+save('manifest.json',assets.filter(a=>!shardOf.has(a.id)));
+for(const name of new Set(shardOf.values()))save('manifest-'+name+'.json',assets.filter(a=>shardOf.get(a.id)===name));

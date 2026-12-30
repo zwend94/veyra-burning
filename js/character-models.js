@@ -4,16 +4,18 @@
 // which stay in place as the immediate and failed-load figure.
 import { THREE, G, clamp, damp, smooth } from './core.js';
 import { acquireAsset, assetManifest } from './asset-library.js';
+import { characterManifest } from './character-shard.js';
 import { ASSET_QUALITY, compatibleQualityAsset, qualityAssetId } from './asset-quality.js';
 import { setFigureDresser } from './people.js';
 
-const TIERS = ['low', 'medium', 'high', 'ultra'], RECHECK = .5, WARM_MS = 3000, IDENTITY = new THREE.Matrix4();
+const TIERS = ['low', 'medium', 'high', 'ultra'], RECHECK = .5, RETRY = 8, WARM_MS = 3000, IDENTITY = new THREE.Matrix4();
 const eye = new THREE.Vector3(), dir = new THREE.Vector3(), JOINT = /^(?:hips|torso|head|(?:arm|fore|leg|shin|foot)[LR])$/;
 // Resting faces: added to every expression, never past a full morph.
 const TEMPER = { 'lord-malek': { browDown: .16, press: .10 } };
 const POSES = { blink: { blinkL: 1, blinkR: 1 }, open: { open: .75, wide: .1 }, smile: { smile: .8, browUp: .25 }, round: { round: 1, open: .25 }, frown: { frown: .8, browDown: .7 } };
 
 async function resolve(id, wanted) {
+  await characterManifest();
   if (wanted === id) return id;
   const list = await assetManifest(), base = list.find(a => a.id === id), variant = list.find(a => a.id === wanted);
   return compatibleQualityAsset(base, variant) ? wanted : id;
@@ -85,7 +87,10 @@ function dress(rig) {
           if (gone || mine.signal.aborted) { lease.release(); return; }
           const next = wear(rig, lease); worn?.remove(); worn = next; asset = name; show(false);
         }
-      } catch { if (lease && worn?.lease !== lease) lease.release(); } // the figure already on screen stays; the next tier change asks again
+      } catch { // the figure already on screen stays; ask again in a while
+        if (lease && worn?.lease !== lease) lease.release();
+        if (!gone && abort === mine) { target = asset; wait = RETRY; }
+      }
       finally { if (abort === mine) abort = null; }
     })();
   }

@@ -69,6 +69,10 @@ Historical workbench screenshots: `docs/asset-fidelity/prologue-shots.jpg`. They
 | Desks and plant | `command-console`, `station-helm`, `station-twin`, `station-compact`, `holo-table`, `command-chair`, `cargo-crate`, `pump-skid` | Screens face +Z. |
 | Kharuun | `kharuun-hab`, `kharuun-condenser`, `kharuun-stall`, `kharuun-scrub`, `kharuun-wind-ledge` | Massing and dressing; build collision to suit the site. |
 
+## Halden frontage kit
+
+Six street-front bays with recessed, stocked interiors and medium and high detail: `frontage-residence`, `frontage-grocer`, `frontage-provisions`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`. Furnished rooms: `room-teahouse`, `room-workshop`, `room-quarters`. Kharuun fronts: `kharuun-front-dwelling`, `-water`, `-salvage`, `-spice`. Civilian craft: `civic-skycab`, `freight-hauler`, `crew-bus`. Civilians: `civilian-porter`, `civilian-elder`, `civilian-mechanic`, `civilian-scholar`. Envelopes, swaps, costs and renders: [frontage kit](asset-fidelity/frontage/README.md). Not placed in the game yet.
+
 ## Metropolis kit
 
 | Id | Size (m) | How to place it |
@@ -135,7 +139,7 @@ Figures are about 4,300 triangles and 9 draws each. Use them for named or nearby
 2. Add `tools/registry/<your-area>.mjs` exporting `rows`, keyed by id: `{path, family, title, facing, source, use}` (see `tools/asset-registry.mjs`).
 3. Add the rows to `assets/CREDITS.md`, run `node tools/update-asset-manifest.mjs`, then `node tests/asset-library.mjs`.
 
-Ids must be unique; the builder stops on a repeat. If `assets/manifest.json` conflicts on merge, take either side and run the builder again.
+Ids must be unique; the builder stops on a repeat. A registry file that exports `shard` gets its own list, `assets/manifest-<name>.json`, which its consumer adds with `addManifestShard`; see [the character example](CHARACTER_PIPELINE.md#asset-list-partition). If `assets/manifest.json` conflicts on merge, take either side and run the builder again.
 
 ## What to watch
 

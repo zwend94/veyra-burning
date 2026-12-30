@@ -204,6 +204,40 @@ function objectiveTracker(parent, panel, label, shortcut) {
   return update;
 }
 
+// Desktop edge arrows use actual panel bounds. Observe the four persistent
+// HUD panel sizes once; viewport/visibility changes refresh the cached
+// rectangles, never forcing layout reads in the marker frame loop.
+function desktopEdgeObstacles(panels) {
+  if (coarse.matches || typeof ResizeObserver !== 'function') return () => [];
+  let boxes = [], width = 0, height = 0;
+  const refresh = () => {
+    width = innerWidth; height = innerHeight;
+    boxes = document.hidden || coarse.matches ? [] : panels.map(e => {
+      const r = e.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 ? { left: r.left, right: r.right, top: r.top, bottom: r.bottom } : null;
+    }).filter(Boolean);
+  };
+  const observer = new ResizeObserver(refresh);
+  panels.forEach(e => observer.observe(e));
+  observer.observe(hudEl); // fixed viewport root changes even when panels keep their sizes
+  addEventListener('resize', refresh);
+  addEventListener('pageshow', refresh);
+  document.addEventListener('visibilitychange', refresh);
+  const dispose = event => {
+    if (event.persisted) return; // a cached page resumes with its observer
+    observer.disconnect();
+    removeEventListener('resize', refresh);
+    removeEventListener('pageshow', refresh);
+    document.removeEventListener('visibilitychange', refresh);
+    removeEventListener('pagehide', dispose);
+  };
+  addEventListener('pagehide', dispose);
+  refresh();
+  // Only a changed viewport key can force one immediate snapshot before
+  // the observer/resize event arrives; stable frame dimensions read cache.
+  return (w,h) => { if (w !== width || h !== height) refresh(); return boxes; };
+}
+
 function buildHud() {
   const h = hudEl, o = {};
   o.vig = $('div', 'vig', h);
@@ -247,6 +281,7 @@ function buildHud() {
   o.thr = bar(br, 'Throttle', 'thr'); o.bst = bar(br, 'Boost', 'bst'); o.pack = bar(br, 'Pack', 'bst'); o.gun = bar(br, 'Gun heat', 'gun');
   o.blade = $('span', 'bld', o.gun.r); show(o.blade, false);
   o.combo = $('span', 'combo', o.blade); o.cpips = [0, 1, 2, 3].map(() => $('i', '', o.combo)); o.guard = $('b', '', o.blade, 'Block');
+  o.edgeObstacles = desktopEdgeObstacles([tl,tr,bl,br]);
   return o;
 }
 
@@ -440,7 +475,7 @@ function hud(s) {
     const p=lane?flightMarkerPosition(m,lane):null;
     return {...m,x:p?p.x:clamp(m.x,28,W-28),y:p?p.y:clamp(m.y,28,Ht-28),off:p?p.off:!m.on,angle:p?p.angle:m.angle||0};
   });
-  const ms=hudMarkersInPaintOrder(projected,{width:bounds.width,height:bounds.height,touch,mobileFlight,target:tpos?.rect});
+  const ms=hudMarkersInPaintOrder(projected,{width:bounds.width,height:bounds.height,touch,mobileFlight,target:tpos?.rect,occupied:touch?[]:o.edgeObstacles(W,Ht)});
   for(let i=0;i<ms.length;i++){
     const m=ms[i],e=marker(i);show(e,true);
     if(e._k!==m.kind){e._k=m.kind;e.className='mk k-'+m.kind;e._c=null;e._s&&delete e._s.transform;}
@@ -678,6 +713,13 @@ const CONTROLS = [
   ['Flying', [['Mouse', 'Steer'], ['W / S', 'Throttle'], ['A / D', 'Roll'], ['Double tap A or D', 'Barrel roll, dodges shots'], ['Gamepad D-pad down, Roll button', 'Barrel roll toward the stick or A / D'], ['Shift', 'Boost'], ['Space / C', 'Rise and sink'], ['Left mouse or Left Ctrl', 'Guns'], ['Q or right mouse', 'Missile'], ['R or Tab', 'Target'], ['V', 'Cockpit view'], ['X', 'Flip'], ['E', 'Land, dock or exit'], ['J', 'Skip drive'], ['B', 'Use a hull patch kit'], ['Y', 'Show or hide mission objective'], ['L', 'Show or hide side objective']]],
 ];
 
+const TOUCH_CONTROLS = [
+  ['On foot', [['Left thumb', 'Move'], ['Drag the right side', 'Look around'], ['Boost', 'Hold to sprint'], ['Jump', 'Jump; hold in the air for the boost pack'], ['Use', 'Talk, board or interact when a prompt appears'], ['Ship', 'Call your ship when available'], ['Fire / Aim', 'Use or aim the equipped weapon'], ['Swap', 'Switch available weapons'], ['More', 'Additional available actions, including Down for a dash']]],
+  ['Flying', [['Left thumb', 'Steer'], ['Speed slider', 'Set throttle; it stays where you leave it'], ['Up / Down', 'Rise or descend'], ['Boost', 'Hold for a burst'], ['Target', 'Select a target'], ['Fire / Missile', 'Use the ship controls when available'], ['Land / Dock', 'Use the action when its prompt appears'], ['More', 'Roll, Flip and available additional controls']]],
+  ['Driving', [['Left thumb', 'Drive and steer'], ['Speed slider', 'Set cruising speed'], ['Use', 'Get out when stopped']]],
+  ['Navigation and menus', [['Map', 'Open the chart, choose a local waypoint or available travel option'], ['Menu', 'Pause, open Controls, Settings or Character and pack when available'], ['Mission / Side objective', 'Tap to expand; Hide collapses the card'], ['More', 'Show or hide secondary on-screen actions']]],
+];
+
 function page(kind, title) {
   const s = sub(kind, { label: title });
   const box = $('div', 'plate sheet', s.el);
@@ -691,12 +733,12 @@ function controls() {
   const { body, back } = page('controls', 'Controls');
   body.tabIndex = 0;
   const cols = $('div', 'cols', body);
-  for (const [h, rows] of CONTROLS) {
+  for (const [h, rows] of (coarse.matches ? TOUCH_CONTROLS : CONTROLS)) {
     const c = $('section', '', cols); $('h3', '', c, h);
     const dl = $('dl', '', c);
     for (const [k, v] of rows) { $('dt', '', dl, h === 'On foot' && k === 'Right mouse' ? 'Right mouse or ' + aimKeyLabel() : k); $('dd', '', dl, v); }
   }
-  $('p', 'note', body, 'Esc pauses. A gamepad works too. On touch screens, the left thumb moves and the right side looks. In flight the left thumb steers and the Speed slider beside it sets the throttle, which stays where you leave it.');
+  $('p', 'note', body, coarse.matches ? 'You can use the left thumb and a second on-screen control together. Some actions appear only when the relevant vehicle, activity or ability is available.' : 'Esc pauses. A gamepad works too. On touch screens, the left thumb moves and the right side looks. In flight the left thumb steers and the Speed slider beside it sets the throttle, which stays where you leave it.');
   back.focus({ preventScroll: true });
 }
 function settings(arg) {
@@ -839,7 +881,11 @@ function title({ canContinue, slots: list, onRestore, onNew, onPrologue, onConti
   $('p', 'tag', s.el, 'You run cargo through Veyra’s Dominion sky. Beneath the city’s noise, there’s a quiet people call the Hush.');
   const nav = $('nav', '', s.el);
   const go = fn => () => { remove(s); fn?.(); };
-  if (canContinue) button(nav, 'Continue', 'btn primary', go(onContinue));
+  if (canContinue) {
+    const resume = button(nav, 'Continue', 'btn primary', go(onContinue));
+    const note = $('p', 'resume-note', nav, 'Continue resumes at your last saved checkpoint, not your exact position.');
+    note.id = 'continue-checkpoint-note'; resume.setAttribute('aria-describedby', note.id);
+  }
   const pick = (head, empty, fn) => slots({ title: head, list: list(), empty, onPick: o => {
     const start = () => { clear(); fn?.(o.n); };
     if (o.broken && !empty) {
@@ -889,7 +935,11 @@ function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onP
   if (onAbandon) button(box, 'Abandon job', 'btn', () => { remove(s); onAbandon(); onResume?.(); });
   if (onRetryPrologue) button(box, 'Restart prologue checkpoint', 'btn', then(onRetryPrologue));
   if (onSkipPrologue) button(box, 'Skip to Halden Terrace', 'btn', then(onSkipPrologue));
-  if (onQuit) button(box, 'Quit to title', 'btn', then(onQuit));
+  if (onQuit) {
+    const quit = button(box, 'Quit to title', 'btn', then(onQuit));
+    const note = $('p', 'resume-note', box, 'Continue resumes at your last saved checkpoint, not your exact position.');
+    note.id = 'quit-checkpoint-note'; quit.setAttribute('aria-describedby', note.id);
+  }
   focusFirst(box);
 }
 
