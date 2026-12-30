@@ -968,3 +968,12 @@ body.touch[data-mode="fly"] #hud .tl .obj[data-flight-lesson="true"] { row-gap: 
 @media (orientation: landscape) and (max-height: 560px) {
   body.touch[data-mode="fly"] #hud .tl:has(.obj[data-flight-lesson="true"]:not([hidden])) { top: calc(var(--flight-coach-top) - 4px); }
 }
+
+/* Portrait phones: the tracker is 30% of the width (under 150 px below 500 px), so headings use their compact name */
+.mt-compact { display: none; }
+@media (max-width: 499px) {
+  .mt-full { display: none; }
+  .mt-compact { display: inline; }
+  .mt-head { gap: 4px; padding-left: 5px; padding-right: 5px; }
+  .mt-n { min-width: 14px; padding: 0 4px; }
+}
