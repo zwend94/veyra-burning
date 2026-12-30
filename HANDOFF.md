@@ -50,6 +50,11 @@ Merged through PR #499 (`6669c485`) on the owner's instruction of 2026-12-30 and
 
 **Not tested:** any physical device, Safari, Firefox, or a normal Chrome 140 window with a real mouse.
 
+## Foundry recovered paint-only art
+
+Isolated restoration from historical `f63e42ed` of a single industrial aisle motif, adapted to existing actual clear Foundry work-deck coordinates (no stale whole-district restoration). 58 native batched marks add 116 triangles and no district mesh/draw or collision metadata change. [Exact paired ordinary desktop/phone route and before/after evidence](QA_REPORT.md#recovered-foundry-industrial-haul-lane-paint) passed existing strict software limits and visual review. Other old Court/Canopy/Ward/Keelside art remains unreviewed and is not part of this slice. Root owns final exact merge/deployment; no physical hardware claim.
+
+
 ## Historical asset recovery and native vendor follow-up (#491 / #496)
 
 #491 recovered four exact original market-vendor and witness-terminal Medium/High GLBs from `72f16784` and `29560861` as catalogue exceptions. The base256/256 and character shard14/256 limits and independent source/license/geometry/lease evidence remain unchanged. The two witness candidates are still held: the Copper High witness would exceed its original 2000 triangle cap. Preserve that hold and the Ashwater elder replacement.
