@@ -1,5 +1,13 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Master integration candidate — #502
+
+The existing #502 branch combines the planet packages, Foundry aisle paint from #500, vendor authoring recovery from #503 and release evidence from #512 and #516. Each source head is preserved in the candidate's ancestry. Required acceptance and affected browser routes must pass on the combined tree before production integration. See [the integration ledger](QA_REPORT.md#master-integration-candidate--502).
+
+- #513 World Craft is held at its author's CI/ready gate. Its written handoff lists the planet-package changes needed to keep craft visible after integration.
+- #514 animation and #515 materials remain with their authors pending hosted coverage and owner approval. #515 also requires visual approval.
+- #495 Resolute needs ordinary purchase, boarding and locker checks. #497 private rest and #501 standing orbital dispatch need ordinary input and Continue evidence. Keep those branches available to their owners.
+
 ## Sevenbridge memory, 2026-12-30
 
 [#511](https://github.com/zwend94/veyra-burning/pull/511) merged as `0bf2958ecac4eda72d0423f787ccefa1a6d41370`. Exact production deployment, Acceptance and software memory evidence are in [QA](QA_REPORT.md#sevenbridge-memory-fixed-on-mains-code-and-the-check-replaced--2026-12-30). #507 is closed with its temporary Chromium diagnostic in branch history. #504 is closed because #499 shipped its byte-identical fixture and registered it in CI.

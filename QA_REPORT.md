@@ -1,4 +1,16 @@
 
+## Master integration candidate — #502
+
+| Source PR | Exact source head | Scope in the candidate |
+|---|---|---|
+| #502 | `988460fe1f27c34c645e37f443e43c0726d8dde4` | Surface packages and native recovery, with the bounded Fold retry and exact Votive catalogue requests |
+| #500 | `20275c7904d840d94243c686c0b53dc5c3669db5` | Surveyed 58-quad Foundry aisle paint and exact city buffer assertions |
+| #503 | `3cc53eb19af343be88fe1c2c9e292be452b5c3bf` | Original vendor authoring and byte-exact regeneration fixture |
+| #512 | `e6b3afa4709c534926233190ab4764d2c88d7513` | #499 production and asset intake evidence |
+| #516 | `0a6dbfa20fc50e92274d82f966efaa0003a84acd` | Independent runtime checks and Sevenbridge memory handoff |
+
+Documentation conflicts were resolved by preserving evidence from both sources. The vendor authoring fixture now runs through Tier 1 with the asset group. Check the combined native city fingerprint, asset capacity and lifecycle, exact candidate Acceptance, and desktop/touch routes before release. The [prior #502 evidence](https://github.com/zwend94/veyra-burning/pull/502) includes the isolated touch pass and the earlier grouped peak failure. Production verification is pending a merge.
+
 ## Sevenbridge memory: fixed on main's code, and the check replaced — 2026-12-30
 
 Software Chromium in a 4-core container and GitHub-hosted jobs. No physical device.
