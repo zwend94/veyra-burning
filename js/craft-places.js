@@ -2,7 +2,9 @@
 // Elyndra, Chandra, Habes and Kharuun's outer districts. Spots come from tools/forge/find-spots.cjs; `boxes` are
 // local [x0,y0,z0,x1,y1,z1] where a model is not one solid block. The props (shore-,
 // court-, house-, basin-) are converted CC0 models (tools/intake).
-const at = (id, x, z, range, more) => Object.freeze({ id, at: [x, z], range, ...more });
+import { withTransport } from './transport-catalog.js';
+// Registered transport rows also stand down while their vehicle is promoted to a live entity.
+const at = (id, x, z, range, more) => withTransport(Object.freeze({ id, at: [x, z], range, ...more }));
 const square = (x, z, half, y0, y1) => [x - half, y0, z - half, x + half, y1, z + half];
 const around = (count, radius, turn, make) => Array.from({ length: count }, (_, i) => {
   const a = i * Math.PI * 2 / count + turn;
