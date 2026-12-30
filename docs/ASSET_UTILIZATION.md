@@ -125,6 +125,14 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `sable-medium` | Mounted | Near-field medium quality of sable; same joints, bounds and draw count |
 | `sable-high` | Mounted | Near-field high quality of sable; same joints, bounds and draw count |
 | `sable-ultra` | Mounted | Near-field ultra quality of sable; same joints, bounds and draw count |
+| `varro` | Mounted | capitals.js bridge station through people.js FIGURES; software WebGL verified, physical device pending |
+| `varro-medium` | Mounted | Near-field medium quality of varro; same joints, bounds and draw count |
+| `varro-high` | Mounted | Near-field high quality of varro; same joints, bounds and draw count |
+| `varro-ultra` | Mounted | Near-field ultra quality of varro; same joints, bounds and draw count |
+| `mara` | Mounted | prologue.js relay operator through people.js FIGURES; software WebGL verified, physical device pending |
+| `mara-medium` | Mounted | Near-field medium quality of mara; same joints, bounds and draw count |
+| `mara-high` | Mounted | Near-field high quality of mara; same joints, bounds and draw count |
+| `mara-ultra` | Mounted | Near-field ultra quality of mara; same joints, bounds and draw count |
 | `townsfolk` | Mounted | crowd.js, every street crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending |
 | `townsfolk-medium` | Mounted | crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as townsfolk |
 | `townsfolk-high` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as townsfolk |

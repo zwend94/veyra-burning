@@ -25,6 +25,8 @@ export const rows = Object.fromEntries([
   ...figure('tamsin', 'Tamsin', 'The yard mechanic at her Halden station and in conversation; driven by the shared people.js joints.'),
   ...figure('brannik', 'Brannik', 'The horned smith at his station and in conversation; driven by the shared people.js joints.'),
   ...figure('sable', 'Sable', 'The Sump medic at her table and in conversation; driven by the shared people.js joints.'),
+  ...figure('varro', 'Commander Varro', 'The commander at her station aboard the Long Patience and in conversation; driven by the shared people.js joints.'),
+  ...figure('mara', 'Mara Tesk', 'The relay operator at Ashwater through the prologue; driven by the shared people.js joints.'),
   ...TIERS.map((label, qualityTier) => [qualityTier ? `townsfolk-${label}` : 'townsfolk', {
     ...(qualityTier ? { variantOf: 'townsfolk' } : {}), qualityTier, category: 'character', profile: 'gltf2', path: `characters/townsfolk${qualityTier ? '-' + label : ''}`,
     family: 'cast', title: `Townsfolk kit${qualityTier ? ' — ' + label : ''}`, facing: '+Z', use: 'Every walking person of every crowd: js/crowd-figure.js draws all of them from this one mesh, each showing their own modules.', collision: false,

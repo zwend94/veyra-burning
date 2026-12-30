@@ -1071,6 +1071,38 @@
     "status": "Mounted",
     "locations": "Near-field ultra quality of sable; same joints, bounds and draw count"
   },
+  "varro": {
+    "status": "Mounted",
+    "locations": "capitals.js bridge station through people.js FIGURES; software WebGL verified, physical device pending"
+  },
+  "varro-medium": {
+    "status": "Mounted",
+    "locations": "Near-field medium quality of varro; same joints, bounds and draw count"
+  },
+  "varro-high": {
+    "status": "Mounted",
+    "locations": "Near-field high quality of varro; same joints, bounds and draw count"
+  },
+  "varro-ultra": {
+    "status": "Mounted",
+    "locations": "Near-field ultra quality of varro; same joints, bounds and draw count"
+  },
+  "mara": {
+    "status": "Mounted",
+    "locations": "prologue.js relay operator through people.js FIGURES; software WebGL verified, physical device pending"
+  },
+  "mara-medium": {
+    "status": "Mounted",
+    "locations": "Near-field medium quality of mara; same joints, bounds and draw count"
+  },
+  "mara-high": {
+    "status": "Mounted",
+    "locations": "Near-field high quality of mara; same joints, bounds and draw count"
+  },
+  "mara-ultra": {
+    "status": "Mounted",
+    "locations": "Near-field ultra quality of mara; same joints, bounds and draw count"
+  },
   "townsfolk": {
     "status": "Mounted",
     "locations": "crowd.js, every street crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending"

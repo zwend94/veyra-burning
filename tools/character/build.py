@@ -78,7 +78,7 @@ def corner_normals(V, T, smooth_=True, weld=True):
 def ao(P, N, tree, rays=28, far=.12):
     rng = np.random.default_rng(3); g = np.arange(rays) + .5; ph = np.arccos(1 - g / rays); th = PI2 * g * .618034; L = np.stack([np.sin(ph) * np.cos(th), np.sin(ph) * np.sin(th), np.cos(ph)], 1); out = np.zeros(len(P)); wt = L[:, 2] / L[:, 2].sum()
     for i, (p, n) in enumerate(zip(P, N)):
-        a = np.cross(n, [0, 1, 0] if abs(n[1]) < .9 else [1, 0, 0]); a /= np.linalg.norm(a) + 1e-9; D = L @ np.stack([a, np.cross(n, a), n]); o = Vector(p + n * .0022); s = 0
+        a = np.cross(n, [0, 1, 0] if abs(n[1]) < .9 else [1, 0, 0]); a /= np.linalg.norm(a) + 1e-9; D = L @ np.stack([a, np.cross(n, a), n]); o = Vector(p + n * .0065); s = 0  # clear of the finer cut of the same cloth, which otherwise blackens corners lying in a fold
         for d, w in zip(D.tolist(), wt): r = tree.ray_cast(o, d, far)[3]; s += w if r is None else w * (r / far) ** .7
         out[i] = s
     return out
