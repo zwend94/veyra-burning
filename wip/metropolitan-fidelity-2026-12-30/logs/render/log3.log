@@ -1,0 +1,5 @@
+page.evaluate: Target crashed
+    at /home/claude/veyra-burning/tests/veyra-gfx.cjs:17:25 {
+  log: [],
+  name: 'Error'
+}

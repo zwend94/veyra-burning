@@ -81,11 +81,11 @@
   },
   "transit-stop": {
     "status": "Partial",
-    "locations": "Plan reference; actual native fitting remains to confirm."
+    "locations": "Plan reference; actual native fitting remains to confirm; Anchorage Arrivals Walk and gate square, js/metropolitan-plan.js."
   },
   "street-tree": {
     "status": "Partial",
-    "locations": "Main source: js/chandra-data.js, js/metro-plan.js, js/metro.js; verify actual mount on combined tree."
+    "locations": "Main source: js/chandra-data.js, js/metro-plan.js, js/metro.js, js/metropolitan-fabric.js (Market Rise banks); verify actual mount on combined tree."
   },
   "ruin-arch": {
     "status": "Mounted",
@@ -256,16 +256,16 @@
     "locations": "Cinder Dock pilot interaction, original native animated GLB (cinder-crew.js)."
   },
   "civic-skycab": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Veyra port gate square, cab rank, js/metropolitan-plan.js."
   },
   "freight-hauler": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js."
   },
   "crew-bus": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js."
   },
   "civilian-porter": {
     "status": "Exception",
@@ -416,24 +416,24 @@
     "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
   },
   "frontage-grocer": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
   },
   "frontage-provisions": {
     "status": "Exception",
     "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
   },
   "frontage-teahouse": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
   },
   "frontage-repair": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
   },
   "frontage-clothier": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
   },
   "kharuun-front-dwelling": {
     "status": "Exception",
@@ -757,7 +757,7 @@
   },
   "metro-sidewalk-service": {
     "status": "Mounted",
-    "locations": "Dominion Quarter sidewalks (metro-plan.js); also the Undercurrent/Meridian gallery, zenith-exhibits.js"
+    "locations": "Dominion Quarter sidewalks (metro-plan.js); also the Undercurrent/Meridian gallery, zenith-exhibits.js; Anchorage Arrivals Walk and gate square, js/metropolitan-plan.js."
   },
   "metro-transit-platform": {
     "status": "Mounted",

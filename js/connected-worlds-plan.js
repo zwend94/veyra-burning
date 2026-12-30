@@ -28,11 +28,30 @@ export const COMPACT_BOULEVARD=Object.freeze({
 // bridge collider touching a side face (which can lift/stall feet at seams).
 // Taper both ends away from original district openings and road turns.
 import {roadPlan} from './road.js';
+// Market Rise (metropolitan-plan.js): a three-metre pavement in front of the houses on the turn and the upper street.
+// The deck grows, tapering at both ends; where it is full width the house fronts stand where the rail would.
+const RISE_PAVEMENT=3;
+const ramp=(v,lo,hi)=>Math.max(0,Math.min(1,(v-lo)/3,(hi-v)/3));
+function risePavement(r){
+ const [x,,z]=r.center,upper=Math.abs(z+1308)<.001&&x<-1008.001,turn=!upper&&Math.abs(x+1008)<.001&&z<-1252.001;
+ if(!upper&&!turn)return null;
+ const k=upper?2:0,side=r.left[k]>r.right[k]?'left':'right',along=r[side][upper?0:2];
+ return {side,k,amount:upper?ramp(along,-1084,-1013):ramp(along,-1313,-1247)};
+}
+function pavedRow(r){const f=risePavement(r);if(!f?.amount)return r;
+ // Grow along the row's own line: at the mitred bends that keeps every height on the surveyed carriageway as it was.
+ const e=[...r[f.side]],o=r[f.side==='left'?'right':'left'],t=RISE_PAVEMENT*f.amount/(e[f.k]-o[f.k]);
+ for(const i of [0,2])e[i]+=(r[f.side][i]-o[i])*t;return {...r,[f.side]:e};
+}
+// Rail is replaced by the house fronts only between two full-width rows.
+export function boulevardFronted(side,a,b){
+ return [a,b].every(r=>{const [x,,z]=r.center,upper=Math.abs(z+1308)<.001&&x<-1008.001,turn=!upper&&Math.abs(x+1008)<.001&&z<-1252.001;if(!upper&&!turn)return false;const k=upper?2:0;if((r.left[k]>r.right[k]?'left':'right')!==side)return false;return Math.abs(r[side][k]-r.center[k]-6-RISE_PAVEMENT)<.01;});
+}
 export function compactBoulevardPlan(points=COMPACT_BOULEVARD.points){
  const path=[...points.slice(0,2),...[-1138,-1020].map(x=>[x,30+(x+1145)*15/137,-1252]),...points.slice(2)];
  const p=roadPlan(path,{halfWidth:6,maxStep:2});
  const rows=p.rows.map(r=>{
-   if(Math.abs(r.center[2]+1252)>.001)return r;
+   if(Math.abs(r.center[2]+1252)>.001)return pavedRow(r);
    const x=r.center[0],extra=22*Math.max(0,Math.min(1,(x+1134)/7,(-1024-x)/7));
    if(!extra)return r;
    const side=r.left[2]<r.right[2]?'left':'right',edge=[...r[side]];edge[2]-=extra;

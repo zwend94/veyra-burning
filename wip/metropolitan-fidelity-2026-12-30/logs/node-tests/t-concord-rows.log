@@ -1,0 +1,2 @@
+THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.
+{"boxes":489,"checked":46494,"driven":3720,"near":{"triangles":54112,"models":8,"far":5940},"people":[94,101,79,86,86]}

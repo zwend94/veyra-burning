@@ -1,0 +1,8 @@
+460	true	fix/qa12-landing-radio	5befc4dc	2026-12-30T01:53:05Z	QA12: one landing reminder outside the flats when the mission card is collapsed
+459	true	review/zone-session-stale-rejection-424	0351c4ce	2026-12-30T01:52:16Z	Review-only #424: guard obsolete zone preparation failure callbacks
+458	true	fix/sevenbridge-coplanar-surfaces	1b4f8a58	2026-12-30T01:51:24Z	Fix streamed Sevenbridge coplanar surface flickering
+455	true	feature/character-fidelity-pipeline	2fe6f0d7	2026-12-30T01:50:49Z	Sculpted characters: Malek, the player and Odessa, with a Blender pipeline
+452	true	feature/veyra-metropolitan-fidelity	28611968	2026-12-30T01:47:30Z	Veyra metropolitan fidelity: Market Rise and an inhabited city under the core districts
+451	true	claude/festive-dirac-rqpms3	c65cc828	2026-12-30T01:45:03Z	Forge: near-field detail for ten station pieces, shops and craft
+425	true	design/gameplay-depth	a0dfe0b7	2026-12-30T01:50:02Z	Gameplay depth: remembered consequences, build approaches, friends and follow-ups
+424	true	claude/youthful-dijkstra-hsepkl	45c5aeab	2026-12-30T01:51:04Z	Modular runtime: worlds and orbital stations load on arrival

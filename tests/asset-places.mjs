@@ -671,3 +671,39 @@ console.log('ok   orbital scenery: clear of hulls and missions, solid, released 
  scene.dispose();assert.equal(parent.children.length,0);assert.equal(providers.size,0);
  console.log('Ashwater real stall native quality/collision/finish/eviction PASS',JSON.stringify(profiles.map(a=>[a.id,a.triangles,a.draws,a.bytes])));
 }
+
+// Original #420 unnamed resident/worker figures use actual native site rows.
+{
+ const rows=KHARUUN_PLACES.filter(r=>r.id.startsWith('civilian-'));
+ assert.deepEqual(rows.map(r=>r.id).sort(),['civilian-elder','civilian-mechanic','civilian-porter','civilian-scholar']);
+ const previous={'civilian-elder':'market-vendor','civilian-mechanic':'dockhand'};
+ for(const row of rows.filter(r=>previous[r.id])){
+   const prior=manifest.find(e=>e.id===previous[row.id]);assert.deepEqual(row.boxes,[[...prior.collision.min,...prior.collision.max]]);
+ }
+ let q=0, acquired=[];
+ const scene=placeAssets({provide,parent,zone:'kharuun',rows,ground:height,quality:()=>q,manifest:library.listing,
+   acquire:async(id,opts)=>{const lease=await acquireKharuun(id,opts);acquired.push({id,clips:lease.animations.map(c=>c.name)});return lease;}});
+ const pose=o=>{const a=[];o.traverse(n=>{if(n!==o)a.push(...n.position.toArray(),...n.quaternion.toArray(),...n.scale.toArray());});return a;};
+ for(const row of rows){
+   const [x,z]=row.at,camera={x,y:height(x,z)+1.7,z:z+4},base=manifest.find(e=>e.id===row.id);
+   let canonical=null;
+   for(q of [0,1,2,3]){
+     scene.update(.1,camera);await scene.ready;
+     const o=scene.group.children.find(m=>m.position.x===x&&m.position.z===z);
+     const id=row.id+['','-medium','-high','-high'][q],entry=manifest.find(e=>e.id===id);
+     assert.equal(o?.userData.placementId,row.id);assert.equal(o?.userData.assetVariantId,id);
+     assert.ok(acquired.some(a=>a.id===id&&a.clips.includes(row.clip)),'actual selected asset includes authored role clip');
+     let draws=0,tris=0;o.traverse(m=>{if(m.isMesh){draws++;tris+=(m.geometry.index?.count||m.geometry.attributes.position.count)/3;}});
+     assert.equal(draws,9);assert.equal(tris,entry.triangles);
+     const first=pose(o);scene.update(.39,camera);const second=pose(o);
+     assert.ok(first.some((n,i)=>Math.abs(n-second[i])>1e-5),'authored role clip actually animates in native placement '+row.id);
+     const boxes=[];for(const f of providers)f(x,z,.1,boxes);
+     const expected=placedBoxes(row.boxes||[[...base.collision.min,...base.collision.max]],[x,o.position.y,z],row.turn)[0];
+     assert.deepEqual(boxes,[expected]);if(canonical)assert.deepEqual(boxes[0],canonical);canonical=boxes[0];
+     assert.ok(scene.mounted<=2,'one role outside Ashwater; two existing slots inside');
+   }
+   scene.update(.1,{x:2000,y:0,z:2000});assert.equal(scene.mounted,0);assert.equal(library.usage().bytes,0);
+ }
+ scene.dispose();assert.equal(providers.size,0);assert.equal(parent.children.length,0);
+ console.log('ok four native ambient role families: exact tier, clip animation, canonical collider and all leases released');
+}

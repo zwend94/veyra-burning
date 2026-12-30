@@ -23,6 +23,7 @@ Six interchangeable street-front bays with recessed, stocked interiors, and thre
 State: draft, nothing merged, deployed or placed. Branch `feature/halden-frontage-kit`, pull request #420.
 
 - **Manifest room.** This kit adds 60 rows; the shared manifest holds 234 of the loader's 256. Before adding more, move packages to their own manifest rows as draft #424 proposes (`addManifestShard`), or raise the limit deliberately.
+- **First placement.** Grocer, tea house, repair and cloth bays, the hauler and the bus stand on [Market Rise](../../URBAN_DENSIFICATION.md) with plan-owned collision; the rest wait.
 - **Placement order.** Start with one slice outside the Dominion Quarter, with plan-owned collision, and measure frame cost and resident memory there.
 - **Still open.** Physical device check; walkable collision for the room sets; a movement and collision adapter before any craft is driven; the people are not yet used by any crowd or routine.
 - **Rebuild.** Run the builder named in each section, then `node tools/update-asset-manifest.mjs` and `node tests/asset-library.mjs`.

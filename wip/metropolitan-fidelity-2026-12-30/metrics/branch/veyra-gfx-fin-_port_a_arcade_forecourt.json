@@ -1,0 +1,26 @@
+{
+ "port-air": {
+  "draws": 258,
+  "ktris": 1182,
+  "geometries": 197,
+  "textures": 45
+ },
+ "port-arrival": {
+  "draws": 204,
+  "ktris": 1208,
+  "geometries": 202,
+  "textures": 46
+ },
+ "arcade": {
+  "draws": 134,
+  "ktris": 1094,
+  "geometries": 207,
+  "textures": 46
+ },
+ "forecourt": {
+  "draws": 187,
+  "ktris": 1200,
+  "geometries": 203,
+  "textures": 47
+ }
+}

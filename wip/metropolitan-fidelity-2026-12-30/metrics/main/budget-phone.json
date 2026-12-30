@@ -1,0 +1,44 @@
+{
+ "street:halden": {
+  "draws": 206,
+  "ktris": 954,
+  "geometries": 194,
+  "textures": 23,
+  "heapMB": 242.2
+ },
+ "street:glass": {
+  "draws": 210,
+  "ktris": 886,
+  "geometries": 176,
+  "textures": 22,
+  "heapMB": 242.2
+ },
+ "street:anchorage": {
+  "draws": 189,
+  "ktris": 935,
+  "geometries": 177,
+  "textures": 28,
+  "heapMB": 242.2
+ },
+ "street:pier": {
+  "draws": 215,
+  "ktris": 863,
+  "geometries": 185,
+  "textures": 29,
+  "heapMB": 242.2
+ },
+ "street:collegium": {
+  "draws": 124,
+  "ktris": 799,
+  "geometries": 191,
+  "textures": 33,
+  "heapMB": 242.2
+ },
+ "street:legation": {
+  "draws": 155,
+  "ktris": 859,
+  "geometries": 191,
+  "textures": 33,
+  "heapMB": 242.2
+ }
+}
