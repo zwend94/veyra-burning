@@ -59,6 +59,7 @@ A new world needs one entry in `profiles.mjs`. A profile only sets the baked loo
 ## Limits
 
 - Phones at the default quality see no change. That is deliberate: it keeps the phone budget where it was.
+- The Dominion Quarter has a fixed triangle allowance, and its ordinary models nearly fill it. Detail takes only what they leave, so **the corner shop almost always shows the original there**: High fits at none of the three shops, and Medium at one, from some angles. Of the four transit shelters, High fits at three; at Medium graphics only one shows detail. Seeing the shops needs about 9,000 more triangles of allowance, which is the owner's decision.
 - In the Dominion Quarter only the nearest copy of each model is drawn in detail. The shops in the Concord rows use their own loader and still show the original.
 - The corner shop's shelves stand 33 cm in front of the existing wall collision, so a player pressed against the back wall overlaps them.
 - The hangar bay original was see-through from outside, because its walls had one side. The variants have an outer skin, so it closes up as you approach.

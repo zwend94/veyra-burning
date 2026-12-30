@@ -12,8 +12,7 @@ const SCENES = {
   'hangar-bay': { spawn: ['cinder', 'space'], at: [1150, 390, -650], eye: [9, 9, 33], aim: [0, 4.5, 0] },
   'docking-arm': { spawn: ['cinder', 'space'], at: [1150, 420, -606], eye: [18, 6, 44], aim: [0, 0, 20] },
   'cargo-tug': { spawn: ['cinder', 'space'], at: [1159, 417, -558], eye: [14, 6, 17], aim: [0, 0, 0] },
-  'metro-corner-storefront': { spawn: ['concord'], metro: 0, eye: [7.5, 2, 10.5], aim: [-.4, 2.1, 0] },
-  'transit-stop': { spawn: ['concord'], metro: 0, eye: [-3, 1.9, 6.2], aim: [.2, 1.3, 0] },
+  'transit-stop': { spawn: ['legation'], metro: 2, eye: [-3, 1.9, 6.2], aim: [.2, 1.3, 0] },
   'zenith-dining-booth': { spawn: ['footings'], footings: 1, eye: [-3.4, 2.4, 2.2], aim: [0, .7, 0] },
 };
 run(async p => {
@@ -34,18 +33,20 @@ run(async p => {
         env.t = .3; env.force = 0;
         const shown = () => { let n = null; scene.traverseVisible(o => { if (!n && o.userData.assetVariantId && o.userData.placementId === id && o.position.distanceTo(V3(...at)) < .5) n = o.userData.assetVariantId; }); return n; };
         VB.step(0);
-        let model = null;
+        let model = null, was = '', still = 0;
+        const detail = id + '-high';
         for (let i = 0; i < 160; i++) {
           cam.position.copy(eye); cam.lookAt(aim); cam.updateMatrixWorld();
           if (s.metro != null) { // the resolver reads the eye, so the original is held by looking from further off
             const from = tier === 'base' ? eye.clone().add(V3(0, 70, 0)) : eye; metro.updateMetro(from, .6, 2);
-            const have = metro.metroStats(); model = have.details.includes(id + '-high') ? id + '-high' : have.assetSlots.includes(id) ? id : null;
+            const have = metro.metroStats(); model = have.details.find(v => v.startsWith(id + '-')) || (have.assetSlots.includes(id) ? id : null);
+            const key = JSON.stringify([have.assetSlots, have.details]); still = key === was ? still + 1 : 0; was = key; if (still < 10) model = null;
           } else {
             G.quality = tier === 'base' ? 0 : 2;
             if (s.footings) foot.updateFootings(cam.position, 0); else orbitFor(G.zone)?.update?.(0, cam.position);
             model = shown(); G.quality = 2;
           }
-          if (model === (tier === 'base' ? id : id + '-high')) break;
+          if (model === (tier === 'base' ? id : detail)) break;
           await new Promise(r => setTimeout(r, 40));
         }
         scene.updateMatrixWorld(true); renderer.info.reset(); VB.draw();

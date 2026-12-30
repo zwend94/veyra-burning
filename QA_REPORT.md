@@ -3,10 +3,12 @@
 Ten models, twenty new GLBs, one change to `js/metro.js`. [Costs, pictures and limits](docs/asset-fidelity/forge/README.md).
 
 - `tests/asset-forge.mjs` (new): repeatable geometry, original bounds, material slots, tier selection, phone tier unchanged. `build-forge-assets.mjs --check`: all twenty files match their source byte for byte.
-- `tools/forge/capture-native.cjs`, software WebGL at desktop size, quality 2: original and High drawn at eight real placements with no GL or page errors. In the Dominion Quarter, detail came and went three times; every hidden instance returned and the lease count matched the start.
+- `tools/forge/capture-native.cjs`, software WebGL at desktop size, quality 2: original and High drawn at seven real placements with no GL or page errors. In the Dominion Quarter, detail came and went three times; every hidden instance returned and the lease count matched the start.
 - The first CI run failed one job of 134: `mini-golf` pinned the cost of the original dining booths, and the High booths now draw up close. It now pins the original at Low and the High file separately, including release and collision.
 - Two other test fixtures changed: the Elyndra stub now finds a detail variant's finish by its original id, as the game does, and the 32 KiB modular-prop check covers originals only, because variants have their own tier budgets.
-- Not done: physical devices, the frame cost of the new variants, and the Medium tier in the running game. The Elyndra skiff and cargo crate were checked on the bench only.
+- Review of #451 found that detail copies in the Dominion Quarter were drawn outside its triangle allowance and missing from `metroStats()`. They are now counted, step down to Medium or the original when they do not fit, and never displace a model. `tests/metro.mjs` walks up to and away from each shop, shelter and a crate twice at both tiers, checking the caps, exact counts, leases and restored instances. The caps are unchanged. The corner shop therefore mostly shows its original.
+- Browser checks run by hand in software WebGL, this branch against main. `native-orbital-flight` desktop passes. `budget` phone and desktop fail on main and here on the same single view, Pier (215 of 210 and 231 of 225 draw calls). `asset-quality-visual` desktop fails on main and here on the listener hall (up to 248 draw calls).
+- Not done: physical devices, the frame cost of the new variants, and the Medium tier in the running game. The Elyndra skiff, corner shop and cargo crate were checked on the bench only.
 
 ## Convergence refugee-aid opening and Ashwater decision — 2026-12-29
 

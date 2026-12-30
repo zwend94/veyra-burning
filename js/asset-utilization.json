@@ -701,11 +701,11 @@
   },
   "metro-corner-storefront-medium": {
     "status": "Mounted",
-    "locations": "Dominion Quarter districts, nearest shop only (js/metro.js): near-field medium detail within 34 m, 2,814 triangles / 3 draws; original `metro-corner-storefront` placement, collision and envelope unchanged."
+    "locations": "Dominion Quarter districts (js/metro.js), only where the district allowance has room; within 34 m, 2,814 triangles / 3 draws; original `metro-corner-storefront` placement, collision and envelope unchanged."
   },
   "metro-corner-storefront-high": {
-    "status": "Mounted",
-    "locations": "Dominion Quarter districts, nearest shop only (js/metro.js): near-field high detail within 34 m, 9,220 triangles / 3 draws; original `metro-corner-storefront` placement, collision and envelope unchanged."
+    "status": "Partial",
+    "locations": "Dominion Quarter districts (js/metro.js), wired but not shown: the district allowance has no room at any shop; within 34 m, 9,220 triangles / 3 draws; original `metro-corner-storefront` placement, collision and envelope unchanged."
   },
   "zenith-dining-booth-medium": {
     "status": "Mounted",
