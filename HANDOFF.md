@@ -2,7 +2,7 @@
 
 ## Joint city/Forge successor — independent review
 
-#469 Forge is released independently as `db9b6593`; #471 remains an unmerged candidate for city fidelity, with owner #452 handoff and archive retained. Original combined tested runtime `ffa22d23`, exact required green and paired phone standard budget/ordinary drive PASS; desktop counterpart matched pictures and ordinary drive PASS but both full budget arms hit the identical external 300-second timeout; run one dedicated candidate-only standard desktop check with longer process allowance. See [independent evidence](QA_REPORT.md#integrated-metropolitan-candidate--independent-combined-evidence), [owner handoff](docs/handoffs/METROPOLITAN_FIDELITY_HANDOFF.md) and unchanged two-return diagnostic. Closed historical Pier draw violation on phone is independently 199/210 after architecture; no physical-device or repeated High return OOM claim. Keep current city scope decorative and existing services functional; no new interior/shop count.
+#469 Forge is released independently as `db9b6593`; #471 remains an unmerged candidate for city fidelity, with owner #452 handoff and archive retained. Original combined tested runtime `ffa22d23`, exact required green and paired phone standard budget/ordinary drive PASS; desktop counterpart matched pictures and ordinary drive PASS but both full budget arms hit the identical external 300-second timeout; the dedicated prior city exact run52667651894 passed 75/75 at 223/225 peak draws. Character #476 is now released at903776c4; whole combined standard profiles must pass on the reconciled candidate, no prior city-only budget claim. See [independent evidence](QA_REPORT.md#integrated-metropolitan-candidate--independent-combined-evidence), [owner handoff](docs/handoffs/METROPOLITAN_FIDELITY_HANDOFF.md) and unchanged two-return diagnostic. Closed historical Pier draw violation on phone is independently 199/210 after architecture; no physical-device or repeated High return OOM claim. Keep current city scope decorative and existing services functional; no new interior/shop count.
 
 ## Gameplay depth: remembered consequences — 2026-12-29
 
@@ -21,6 +21,10 @@ The isolated E1–E7 successor retains the exact #425 owner head `7f2f8114966843
 Coordinator follow-up: #425 E1–E7 has merged as #468 `59bd33c8`. Forge #451 is independently reconciled onto that main in the #469 successor; the original owner checkpoint is retained. Duet still owns #452 and that city branch is not part of this release. Native acceptance and the affected independent standard budgets remain explicit gates; no district or scene ceiling increased. See the scoped QA evidence and PR.
 
 Branch `claude/festive-dirac-rqpms3`, not merged or deployed. Shared generators in `tools/forge` make Medium and High variants of ten placed models; [the record](docs/asset-fidelity/forge/README.md) covers use, costs and limits. The Dominion Quarter's triangle allowance leaves no room for detailed corner shops, which needs an owner decision. **Taking over: start with the [Forge handoff](docs/handoffs/FORGE_HANDOFF.md).** Next: the tower podium and transit platform, the largest plain shapes left at street level in the Dominion Quarter.
+
+## Character pipeline, draft #455 — 2026-12-30
+
+Lord Malek, the player and Odessa have sculpted, streamed figures on `feature/character-fidelity-pipeline`. Not merged or deployed. The owner approved its MakeHuman source for these three figures on 2026-12-30. Its asset rows now sit in their own list, as the owner asked, so it no longer competes with #451 for room. It shares the shard function with #424 and #461, whose release the owner still holds. Start at [CHARACTER_PIPELINE.md](docs/CHARACTER_PIPELINE.md), which has the build commands, open work and the queue for the next figures.
 
 ## Gameplay and playtest remediation checkpoint — 2026-12-29 19:29 CST
 
