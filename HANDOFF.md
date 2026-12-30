@@ -1,5 +1,10 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Foundry recovered paint-only art
+
+Isolated restoration from historical `f63e42ed` of a single industrial aisle motif, adapted to existing actual clear Foundry work-deck coordinates (no stale whole-district restoration). 58 native batched marks add 116 triangles and no district mesh/draw or collision metadata change. [Exact paired ordinary desktop/phone route and before/after evidence](QA_REPORT.md#recovered-foundry-industrial-haul-lane-paint) passed existing strict software limits and visual review. Other old Court/Canopy/Ward/Keelside art remains unreviewed and is not part of this slice. Root owns final exact merge/deployment; no physical hardware claim.
+
+
 ## Historical asset recovery (#491, held catalogue candidates)
 
 Four exact original market-vendor and witness-terminal Medium/High GLBs recovered from `72f16784` and `29560861` as explicit catalogue exceptions only. Current base256/256, character shard14/256; original source provenance, hashes, loader, canonical envelope, clips, explicit leases and zero-retention checked, all six affected native suites passed. No automatic quality mapping, scenery/actor changes or cap changes. Copper High witness would exceed unchanged local 2000 triangles and current metro vendor detail lacks room under its existing allowance. Next: a separately approved local admission design plus matched ordinary desktop/mobile evidence; don't activate candidates indiscriminately. [Exact QA](QA_REPORT.md#historical-quality-asset-recovery--catalogue-only-491). Current candidate awaits final mandatory gate; no player-facing deployment assertion.
@@ -277,3 +282,7 @@ The dated checkpoints below remain historical source/evidence; their then-open P
 ## Glassway Provisions and complete original asset utilization classification
 
 #489 preserves the existing functional Glassway Provisions counter and original Low skin. Three authored #420 provisions source IDs are mapped: base at distance, Medium/High near. Source `98bbde77`; ordinary software review [52673046503](https://github.com/zwend94/veyra-burning/actions/runs/52673046503) passed repeated quality switching 0→1→0→1→2, single facade, actual merchant/exit and cleanup; previous stress-only Medium base fallback remains unresolved, not claimed fixed. No additional shop or property mechanics. The [QA evidence](QA_REPORT.md#glassway-provisions--bounded-facade-placement-and-420-ledger-closure) retains earlier misses. All 60 #420 IDs classified in [utilization](docs/ASSET_UTILIZATION.md): 44 mapped, 16 explicit Exceptions (7 unselected metro High, 9 unplaced residence/dwelling/spice). This is source mapping, not every model rendered in ordinary gameplay; physical-device acceptance remains open.
+
+## Cinder Bearing Held — recovered optional NPC depth
+
+#494 restores the original unmerged 8fb71354 local consent follow-up in existing Cinder Dock. Both voluntary departure terms use existing persistent relationships and one Codex/note, with no credit, campaign, faction, vehicle or asset changes. Current native/ordinary desktop+phone source4a8bda97 has exact required 5/5 and actual software browser2/2 PASS, including real Continue/revisit and zero duplicate outcome, unchanged strict resource ceilings, prior #415 read-only passenger context, and native stale same-location save callbacks. See [exact QA](QA_REPORT.md#cinder-dock--a-bearing-held-voluntary-crew-story) and [Cinder scope](docs/CINDER_CREW.md#a-bearing-held--restored-local-optional-story). Physical-device/production acceptance separate.
