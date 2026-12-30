@@ -34,6 +34,9 @@ exports.open = async (o = {}) => {
   const p = await b.newPage({ viewport: { width: o.w || 960, height: o.h || 540 }, deviceScaleFactor: o.dpr || 1, hasTouch: !!o.tap }); // o.dpr: 2 for pictures people will look at; o.tap: real touch events, so p.tap works
   p.errs = []; p.on('pageerror', e => { p.errs.push(e.stack); console.log('PAGEERR', e.stack); }); pages.push(p);
   if (!o.live) await p.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+  // Headless Chromium 140, which CI pins, sends itself over 100,000 empty mouse events a second while the page holds the
+  // pointer: about 55 MB a second of browser memory. A job that measures memory and does not use the mouse leaves it free.
+  if (o.freePointer) await p.addInitScript(() => { Element.prototype.requestPointerLock = () => {}; });
   for (const f of o.init || []) await p.addInitScript(f); // o.init: scripts that must run before the game's own
   // o.touch: report a coarse pointer, so the game builds its touch buttons
   if (o.touch) await p.addInitScript(() => { const mm = matchMedia.bind(window); window.matchMedia = q => /pointer:\s*coarse/.test(q) ? { matches: true, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} } : mm(q); });

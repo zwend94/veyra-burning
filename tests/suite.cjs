@@ -73,7 +73,7 @@ LIST.push(['node-hush-disciplines', 'hush-disciplines.mjs'], ['node-stillblade-f
 LIST.push(['iron-meridian-docking-desktop','iron-meridian-docking.cjs','desktop','300'],['iron-meridian-docking-phone','iron-meridian-docking.cjs','touch','300']);
 // Full revised fresh-route acceptance is opt-in via direct act1-full.cjs;
 // routine suites retain bounded chapter-specific jobs rather than repeating it.
-LIST.push(['node-native-figure-buffers','native-figure-buffers.mjs']);
+LIST.push(['node-native-figure-buffers','native-figure-buffers.mjs'],['node-freed-buffers','freed-buffers.mjs']);
 LIST.push(['node-native-vehicle-buffers','native-vehicle-buffers.mjs']);
 LIST.push(['node-equipment-appearance','equipment-appearance.mjs'],['node-rpg-systems','rpg-systems.mjs'],['node-rpg-acquisition','rpg-acquisition.mjs'],['node-rpg-survey','rpg-survey.mjs'],['rpg-systems-desktop','rpg-systems-browser.cjs','desktop'],['rpg-systems-phone','rpg-systems-browser.cjs','phone']);
 LIST.push(['node-native-orbital-art','native-orbital-art.mjs'],['native-orbital-flight-desktop','native-orbital-flight.cjs','desktop'],['native-orbital-flight-phone','native-orbital-flight.cjs','phone']);
@@ -150,7 +150,7 @@ const jobs = selected.map(([name, file, ...a]) => {
     if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');
     if (selected.some(([name]) => name.startsWith('node-galactic-'))) for (const d of ['docs/data', 'tools/galactic-resource-check.mjs', 'assets']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => name === 'node-flight-hud') && !files.includes('css')) files.push('css');
-    if (selected.some(([name]) => name === 'node-orbit-stream')) files.push('tools/build-hull-plans.mjs');
+    if (selected.some(([name]) => name === 'node-orbit-stream' || name === 'node-freed-buffers')) files.push('tools/build-hull-plans.mjs');
     if (selected.some(([name]) => ['node-asset-catalog', 'node-building', 'node-character-lifetime'].includes(name)) && !files.includes('assets')) files.push('assets');
     if (selected.some(([name]) => name === 'node-asset-forge')) for (const d of ['assets', 'tools']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => /^node-(asset-(shard|index|library)|galactic-)/.test(name))) for (const d of ['tools/asset-manifests.mjs', 'tools/registry/characters.mjs', 'assets']) if (!files.includes(d)) files.push(d);

@@ -1,4 +1,36 @@
 
+## Sevenbridge memory: fixed on main's code, and the check replaced — 2026-12-30
+
+Software Chromium in a 4-core container and GitHub-hosted jobs. No physical device.
+
+**The problem was main's.** `chandra-seven-browser` read memory once at the notice board without forcing a collection (245 MB desktop, 260 MB touch). The town holds about 180 MB. The rest was garbage, so main read anywhere from 209 to 322 MB on desktop, run alone.
+
+**The fix.** Arrays used only while building geometry are now freed at once. Before, flying from Halden to Sevenbridge dropped 99.9 MB of them.
+
+**The check now (owner-approved).** It polls the peak from launch to the notice board, then reads live memory after a forced collection. Scene limits are unchanged. Three runs each, alone, on main including #508 to #510:
+
+| MB | Ceiling | Main | With the fix |
+|---|---|---|---|
+| Live, desktop | 190 | 180 | 181 |
+| Live, touch | 190 | 176 | 176 |
+| Peak, desktop | 280 | 260, 308, 318 | 243, 248, 264 |
+| Peak, touch | 260 | 269, 300, 300 | 249, 249, 254 |
+
+- Main fails 5 of 6 runs and the fix passes 6 of 6. A planted 15 MB leak also fails it (live 195).
+- GitHub-hosted, with the fix, 1 run: desktop live 181, peak 269; touch live 176, peak 260. **Touch sits exactly on its ceiling there**, so expect an occasional hosted failure by a few MB. The ceiling was not raised.
+- Live is held 55 to 70 MB tighter than the old ceilings. The desktop peak ceiling is above the old 245, because a peak is always at least as high as one reading; the highest seen with the fix is 270.
+- A peak still depends on timing, so main can pass by luck. Judge a peak failure by running the job alone.
+
+**The hosted spike was the browser, not the game.** On GitHub the desktop peak first read 486 to 999 MB, nearly all browser objects. CI pins headless Chromium 140. While a page holds the mouse pointer, that version sent itself 341,668 input events in three idle seconds, and memory rose 55 MB a second. Every mouse event the page received had zero movement. Releasing the pointer stopped it, and capturing it again restarted it. Chromium 159 does not do this. The job steers with keys, so it now runs with the pointer free (`freePointer` in `tests/lib.cjs`). Not tested: a real Chrome 140 window with a real mouse.
+
+**Unchanged output.** All 154 selected Tier 1 jobs pass. Sevenbridge's geometry, instances and 2,334 collision boxes hash the same as before the change (`015c882ae33a62dd`). 20,000 ray and sphere queries on a test road give the same answers. `node-freed-buffers` fails if a buffer still in use is freed.
+
+**Mistakes worth knowing.**
+- Sevenbridge's city chunks looked like the main cause and were not. Trace first: `node tools/heap-probe.cjs --buffers`.
+- Reusing the minimap's gradient made its memory slightly worse, so it was taken out.
+- Letting the browser draw during the walk was tried for the hosted spike and made it worse. An idle page showed the real cause: when memory grows, first check whether it grows with nothing running.
+- Copying a branch's files onto a newer main nearly undid #508 to #510. Apply the branch's own diff instead.
+
 ## #499 pre-merge check with #508 and #510 — 2026-12-30 14:33 UTC
 
 `main` moved again to `969a15b1`, merged as `77b16df8`. On that tree:

@@ -3,13 +3,14 @@
 // and spin anchors, dock, targets, size and collision, from generated plans.
 // mountHull() fills the anchors; the owning scope empties them again.
 import { THREE, scratchKits, tints } from './core.js';
+import { dropArrays } from './static-buffers.js';
 import { buildCapital } from './capitals.js';
 import { HULL_PLANS } from './hull-plans.js';
 
 const PARTS = ['fore', 'aft', 'spin'];
 export function releaseMesh(object) {
   object.removeFromParent();
-  object.traverse(o => o.geometry?.dispose());
+  object.traverse(o => { if (o.geometry) { o.geometry.dispose(); dropArrays(o.geometry); } });
 }
 export function reserveHull(type, pos) {
   const plan = HULL_PLANS[type];
