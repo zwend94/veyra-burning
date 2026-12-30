@@ -29,7 +29,7 @@ The owner approved the MakeHuman source on 2026-12-30 for these three figures an
 
 - `js/character-models.js` dresses an ordinary `js/people.js` rig. The rig's own joints become the bones of the streamed skin, so existing walking, combat and talking poses, collision and blades work unchanged and there are no clips.
 - The built-in figure stays on screen until the model arrives, and also if it fails to load.
-- Tiers follow the existing quality resolver: the chosen tier within 18 m, Low beyond. A released model stays leased for 3 seconds so a handover does not load it twice.
+- Tiers follow the existing quality resolver: the chosen tier within 18 m, Low beyond. A released model stays leased for 3 seconds so a handover does not load it twice. A person hidden for 10 seconds gives their model back until they are in view again; the player keeps theirs.
 - The model belongs to a person, not a look. `heroLook()` and `FIGURES` in `people.js` choose it. Townsfolk that copy the hero's or Odessa's look keep the built-in figure.
 - Wardrobe colours: each part carries a colour slot in its vertex alpha. `TINT` in `character-models.js` maps the slots to look keys, in the same order as `tint` in the recipe.
 - Faces have blink, speech, brow, smile and frown shapes, fewer on Low and Medium. Hands have a grip shape.

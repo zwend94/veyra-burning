@@ -18,8 +18,9 @@ Three skinned figures (Lord Malek, Carnivorous, Odessa) on the shared `people.js
   - Before and after captures use the same camera, for [Malek](docs/asset-fidelity/characters/lord-malek.jpg), [Carnivorous](docs/asset-fidelity/characters/carnivorous.jpg) and [Odessa](docs/asset-fidelity/characters/odessa.jpg).
 - **Asset list partition:** `asset-shard.mjs` covers a full base list plus the character list, refused repeats, the unchanged per-file limit, retry and one shared download. In the browser, the player keeps the built-in figure when the character list is unreachable and changes to the model once it returns. A trial merge with #451 (`c65cc828`) gives 254 base and 12 character rows; its asset tests and the player's character test pass.
 - **After the partition and merge of main:** the three character tests, prologue desktop, Act I Malek, blade, safehouse, phone budget, asset cache, stillblade forms and workshop, asset showroom and public exhibition playtests pass.
+- **Odessa at her own station:** she wears the model and speaks there. When the player leaves, her model is put away within 15 seconds (resident models drop from 9 to 3), and it returns when the player does.
 - **Physical device:** none. Frame time and phone memory are unmeasured.
-- **Not done:** independent visual review, prologue on phone, a full playtest combined with #451 and #424, and a check that Odessa in her own Terrace station (rather than a test rig) shows the model.
+- **Not done:** independent visual review, prologue on phone and a full playtest combined with #451 and #424.
 - **Known blemishes:** jagged Low hairlines, flattened Low and Medium ears on Odessa, blunt crown strands on Malek.
 - **Zenith coverage:** exception. The figures change how existing people look and add no gameplay.
 

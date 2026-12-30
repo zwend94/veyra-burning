@@ -8,7 +8,7 @@ import { characterManifest } from './character-shard.js';
 import { ASSET_QUALITY, compatibleQualityAsset, qualityAssetId } from './asset-quality.js';
 import { setFigureDresser } from './people.js';
 
-const TIERS = ['low', 'medium', 'high', 'ultra'], RECHECK = .5, RETRY = 8, WARM_MS = 3000, IDENTITY = new THREE.Matrix4();
+const TIERS = ['low', 'medium', 'high', 'ultra'], RECHECK = .5, RETRY = 8, WARM_MS = 3000, HIDDEN_MS = 10000, IDENTITY = new THREE.Matrix4();
 const eye = new THREE.Vector3(), dir = new THREE.Vector3(), JOINT = /^(?:hips|torso|head|(?:arm|fore|leg|shin|foot)[LR])$/;
 // Resting faces: added to every expression, never past a full morph.
 const TEMPER = { 'lord-malek': { browDown: .16, press: .10 } };
@@ -71,12 +71,24 @@ function wear(rig, lease) {
   };
 }
 
+const shown = o => { while (o.parent && o.visible) o = o.parent; return o.visible && !!o.isScene; };
+// The player steps in and out of vehicles, so that model is never put away.
+const KEPT = new Set(['carnivorous']);
+
 function dress(rig) {
   const ud = rig.userData, { j, look } = ud, id = look.model; if (!ASSET_QUALITY[id]) return null;
   const parts = Object.keys(j).filter(k => JOINT.test(k)).flatMap(k => j[k].children.filter(c => c.isMesh)), temper = TEMPER[id] || {}, value = {};
-  let worn = null, asset = null, target = null, abort = null, gone = false, wait = 0, pose = null, blink = 1.5 + Math.random() * 2, dart = 0, gazeX = 0, gazeY = 0;
+  let worn = null, asset = null, target = null, abort = null, gone = false, wait = 0, pose = null, blink = 1.5 + Math.random() * 2, dart = 0, gazeX = 0, gazeY = 0, seen = 0, watch = 0;
   const show = on => { for (const p of parts) p.visible = on; };
+  // Someone left behind is hidden and no longer updated, so a timer puts their
+  // model away; the next update after they are back in view asks for it again.
+  function putAway() {
+    watch = 0; if (gone || !worn && !abort) return;
+    if (!shown(rig) && performance.now() - seen >= HIDDEN_MS) { abort?.abort(); abort = null; worn?.remove(); worn = asset = target = null; wait = 0; show(true); }
+    else watch = setTimeout(putAway, HIDDEN_MS / 4);
+  }
   function request(wanted) {
+    if (!KEPT.has(id)) watch ||= setTimeout(putAway, HIDDEN_MS);
     abort?.abort(); const mine = abort = new AbortController(); target = wanted;
     void (async () => {
       let lease = null;
@@ -99,7 +111,7 @@ function dress(rig) {
     // Holds one named expression, for close-ups and tests; null returns to acting.
     pose(name) { pose = POSES[name] || null; if (pose) for (const k in value) value[k] = 0; },
     update(st, dt) {
-      if (gone) return;
+      if (gone) return; seen = performance.now();
       if (dt > 0 && (wait -= dt) <= 0) { // a rig is posed once before it is placed; wait for a real frame
         wait = RECHECK; rig.getWorldPosition(eye); const d = G.cam ? eye.distanceTo(G.cam.position) : 0, wanted = qualityAssetId(id, G.quality, d, target || id);
         if (wanted !== target) request(wanted);
@@ -107,7 +119,7 @@ function dress(rig) {
       if (!worn) return;
       act(st, dt);
     },
-    release() { if (gone) return; gone = true; abort?.abort(); worn?.remove(); worn = null; show(true); if (ud.figure === figure) delete ud.figure; },
+    release() { if (gone) return; gone = true; clearTimeout(watch); abort?.abort(); worn?.remove(); worn = null; show(true); if (ud.figure === figure) delete ud.figure; },
   };
   function act(st, dt) {
     const dead = smooth(.1, .6, st.dead), t = st.t, want = { ...temper };
