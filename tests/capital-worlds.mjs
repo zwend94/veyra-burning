@@ -30,7 +30,7 @@ for(const zone of [...CAPITAL_ZONES.slice(1),'space']){
   assert.equal(capitalLocation(G),zone);const {cap,pl}=facility.berth;
   assert.equal(cap.group.parent,zoneRoot(zone));assert.equal(findOrbitalCapital(CAPITAL_BERTH,zone).asset,cap);
   assert.equal(G.places.filter(p=>p.id===CAPITAL_BERTH).length,1);assert.equal(G.places.filter(p=>p.id!==CAPITAL_BERTH).length,initialCount);
-  assert.equal(G.handles.length,3);assert.equal(dockDecision(pl,G).ok,true);
+  assert.equal(G.handles.length,4);assert.ok(G.handles.some(h=>h.label==="Open the ship's office"));assert.equal(dockDecision(pl,G).ok,true);
   const p=pl.pads[0];assert.equal(groundAt(p.x,p.y+2,p.z),p.y);
   for(const planet of destinationsFrom(zone))assert.ok(cap.pos.distanceTo(planet.center)>planet.entryRadius+1800);
   for(const c of Object.values(orbitFor(zone).capitals()))if(c!==cap)assert.ok(cap.pos.distanceTo(c.pos)>(c.r||500)+1800);

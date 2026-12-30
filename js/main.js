@@ -502,7 +502,7 @@ async function crossing(route) {
 function openCapitalNavigation() {
   const from=capitalLocation(G),targets=chartedPlanetsFrom(from).map(p=>p.orbit).filter(z=>z!==from&&CAPITAL_ZONES.includes(z));
   if(!targets.length||G.zone!==from||G.mode!=='foot'||placeAt(P.pos)?.id!==CAPITAL_BERTH)return;
-  const tier=ownedCapital.berth?.cap.type==='frigate'?'frigate':'corvette';
+  const tier=ownedCapital.berth?.cap.type||'ship';
   ui.choose({name:'Capital navigation',sub:'Bridge passage',text:`The ${tier} carries your docked spacecraft. Choose a registered private berth; there is no reward or cabin fee.`,opts:[
     ...targets.map(target=>({t:'Jump to '+orbitFor(target).name,f:()=>{setTimeout(()=>travelOwnedCapital(target),0);}})),
     {t:'Remain here'}
@@ -531,7 +531,7 @@ async function travelOwnedCapital(target) {
     v.zone=target;v.pos.set(pad.x,pad.y+v.D.rest,pad.z);v.vel.set(0,0,0);v.thr=0;
     zoneRoot(target).add(v.group);sync(v);setBox(v);
     placePlayer(point.x,point.y,point.z,0);G.last=CAPITAL_BERTH;G.lastZone=target;save();
-    ui.banner(orbitFor(target).name,`Private ${old.cap.type==='frigate'?'frigate':'corvette'} passage complete`);return true;
+    ui.banner(orbitFor(target).name,`Private ${old.cap.type} passage complete`);return true;
   }catch(error){
     if(relocated&&G.flags===origin.flags){
       // A destination lifecycle failure must not strand the player, ship or

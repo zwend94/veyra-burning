@@ -45,11 +45,11 @@ check('all native merchant IDs and stock rows are valid',new Set(allWorlds.map(m
 check('at least 30 merchants', all.length >= 30, `${all.length}`);
 const places = {}; for (const m of all) (places[m.place] ||= []).push(m.id);
 console.log(`     ${all.length} merchants: ` + Object.entries(places).map(([p, l]) => `${p} ${l.length}`).join(', '));
-const DISTRICTS = 'halden glass court canopy sump anchorage hollow foundry pier collegium ward keelside silt deeps footings sumpward cross stillwater tether drift skein earshot cinder patience zenith concord tacet legation crown-ledger'.split(' ');
+const DISTRICTS = 'halden glass court canopy sump anchorage hollow foundry pier collegium ward keelside silt deeps footings sumpward cross stillwater tether drift skein earshot cinder patience zenith concord tacet legation crown-ledger owned-capital-berth'.split(' ');
 check('every accessible district has one, and no place is made up', DISTRICTS.every(p => places[p]) && Object.keys(places).every(p => DISTRICTS.includes(p)), DISTRICTS.filter(p => !places[p]).join());
 const shelvesOf = all.map(m => m.stock.map(e => e[0]).sort().join());
 check('every merchant has its own assortment', new Set(shelvesOf).size === all.length && all.every(m => m.stock.length >= 3));
-check('space merchants are marked as such', all.every(m => m.zone === (['cinder', 'patience', 'zenith', 'crown-ledger'].includes(m.place) ? 'space' : 'city')));
+check('space merchants are marked as such', all.every(m => m.zone === (['cinder', 'patience', 'zenith', 'crown-ledger', 'owned-capital-berth'].includes(m.place) ? 'space' : 'city')));
 check('new stalls carry a keeper and an s_ id', all.filter(m => m.stall).length >= 8 && all.every(m => m.stall === m.id.startsWith('s_') && m.who === m.id && (!m.stall || m.keeper)));
 // This was originally Veyra-only. Regional #142 expands the same economy;
 // retain the exact original six identities AND require a bijection across

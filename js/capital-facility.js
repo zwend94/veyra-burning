@@ -11,17 +11,18 @@ import { HPOS } from './habes-data.js';
 import { buildCapital } from './capitals.js';
 import { makeDockPlace, chartFacility } from './orbit-facilities.js';
 import { linkNodes, populate } from './crowd.js';
-import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, CAPITAL_ZONES, capitalLockerAccess } from './capital-state.js';
+import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, CAPITAL_ZONES, capitalLockerAccess, capitalPaint } from './capital-state.js';
 import { capitalDefinition } from './capital-catalog.js';
+import { builderName } from './capital-hulls.js';
+import { createCapitalServices, paintCapitalHull } from './capital-services.js';
 
 export const SENTINEL_POSITION = Object.freeze([-6800,1800,-6200]);
-const builders = {sentinel:'ownedSentinel',wayfarer:'ownedWayfarer',bastion:'ownedBastion',resolute:'ownedResolute'};
 const offset=(p,x,y,z)=>Object.freeze([p[0]+x,p[1]+y,p[2]+z]);
 const anchors=Object.freeze({space:SENTINEL_POSITION,'kharuun-orbit':offset([KPOS.x,KPOS.y,KPOS.z],-9600,1800,9500),'elyndra-orbit':offset(ECENTER,-11200,2200,12800),'chandra-orbit':offset(CCENTER,-11600,2100,12400),'habes-orbit':offset(HPOS,-11600,2300,12300)});
 export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
-  const d = capitalDefinition(id), builder = builders[id];
-  if (!d || typeof builder !== 'string'||!CAPITAL_ZONES.includes(zone)) return null;
-  const b = buildCapital(builder), pos = V3(...anchors[zone]), group = new THREE.Group();
+  const d = capitalDefinition(id);
+  if (!d||!CAPITAL_ZONES.includes(zone)) return null;
+  const b = buildCapital(builderName(id)), pos = V3(...anchors[zone]), group = new THREE.Group();
   group.position.copy(pos); group.add(b.fore,b.aft);
   group.traverse(m => { m.castShadow = false; });
   const boxes = b.boxes.map(k => ({...k,x0:k.x0+pos.x,x1:k.x1+pos.x,y0:k.y0+pos.y,y1:k.y1+pos.y,z0:k.z0+pos.z,z1:k.z1+pos.z}));
@@ -39,7 +40,9 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
   // Existing standard rooms and corridors support a connected crowd graph.
   pl.links=linkNodes(pl.nodes,pl.boxes.filter(k=>Math.abs(k.y0-pl.y)<40),90);
   populate(pl);
-  return { id,cap,def,pl,dispose() {
+  // Older decks have no office marker of their own; it sits beside the first room's starboard console.
+  pl.spots.briefCapitalOffice ||= V3(pos.x+x+9.2,pl.y,pos.z+z-115);
+  return { id,cap,def,pl,palette:b.palette,dispose() {
     group.removeFromParent();
     group.traverse(o=>{o.geometry?.dispose();});
     f.material.dispose();
@@ -88,6 +91,12 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     add('briefCapitalHangar',`Open your ${current.cap.type} hangar`,onHangar);
     add('briefCapitalNav','Plot a capital passage',onNavigate);
     const mounted=current;
+    const aboard=createCapitalServices({hull:id,cap:mounted.cap,pl:mounted.pl,palette:mounted.palette,state,
+      live:()=>current===mounted&&state.zone===zone&&state.mode==='foot'&&capitalLockerAccess(state)===mounted.id});
+    for(const [key,[label,f]] of Object.entries(aboard.services))if(mounted.pl.spots[key])add(key,label,f);
+    const paint=capitalPaint(state,id);
+    if(paint!=='yard')paintCapitalHull(mounted.cap,mounted.palette.a,paint);
+    aboard.muster();
     add('briefCapitalBunk','Rest in your bunk',()=>{
       const flags=state.flags,player=state.player,point=mounted.pl.spots.briefCapitalBunk;
       // Bind this exact live mount and request before the asynchronous import.
