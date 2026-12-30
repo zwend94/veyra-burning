@@ -5,6 +5,9 @@
 - In the Dominion Quarter, detail appears only where the district's existing triangle allowance has room. Its corner shops mostly keep their original look for now.
 - Low graphics, saves, collision and controls are unchanged.
 
+## Unreleased: Halden frontage kit (assets only)
+- Six new street-front bays with stocked interiors, three furnished room sets, four Kharuun street fronts, three civilian hover craft and four civilians, each with three detail levels, are in the model library. No place in the game uses them yet.
+
 ## The Convergence (merged 2026-12-28)
 
 - A new first campaign after the tutorial: five acts and eight chapters across Veyra, Kharuun, Elyndra, Chandra and Habes, with eleven recorded decisions and five endings.

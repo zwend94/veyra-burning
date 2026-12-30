@@ -132,3 +132,29 @@ console.log('ok    coincident active story paints on top of lower-priority symbo
   assert.equal(button.disabled,undefined,'presentation never disables shared input');
   console.log('ok    actual mobile action label mirrors existing Land/Set down/Dock prompt, context reset and refusal');
 }
+
+// Desktop edge arrows clear the actual occupied panel envelope while preserving
+// bearing, distance and primary retention. True in-frustum projection isn't moved.
+{
+  const occupied=[{left:16,right:350,top:14,bottom:132},{left:984,right:1264,top:555,bottom:704}];
+  const items=[
+    {id:'edge-story',x:1230,y:580,on:false,off:true,angle:.63,label:'Skip to Veyra orbit',kind:'story',importance:'objective',dist:26800},
+    {id:'edge-way',x:48,y:96,on:false,off:true,angle:-2.6,label:'Nearby route',kind:'way',importance:'waypoint',dist:43},
+    {id:'true',x:640,y:360,on:true,off:false,angle:0,label:'Real projection',kind:'story',importance:'objective',dist:301},
+  ];
+  const result=hudMarkersInPaintOrder(items,{width:1280,height:720,occupied});
+  const story=result.find(m=>m.id==='edge-story'),way=result.find(m=>m.id==='edge-way'),real=result.find(m=>m.id==='true');
+  const blocked=r=>occupied.some(q=>r.left<q.right-1&&r.right>q.left+1&&r.top<q.bottom-1&&r.bottom>q.top+1);
+  for(const m of [story,way]){
+    const original=items.find(q=>q.id===m.id);
+    assert(!blocked({left:m.x-14,right:m.x+14,top:m.y-14,bottom:m.y+14}),'desktop offscreen arrow clears occupied HUD panel');
+    assert(m.labelVisible&&m.rect&&!blocked(m.rect),'required offscreen label stays readable outside panel');
+    assert.equal(m.angle,original.angle);assert.equal(m.dist,original.dist);assert.equal(m.importance,original.importance);assert.equal(m.x,original.x);
+  }
+  assert.deepEqual([real.x,real.y],[640,360]);
+  const touch=hudMarkersInPaintOrder(items,{width:1280,height:720,touch:true,occupied}).find(m=>m.id==='edge-story');
+  assert.deepEqual([touch.x,touch.y],[1230,580],'mobile placement unaffected');
+  const noPanel=hudMarkersInPaintOrder([items[0]],{width:1280,height:720,occupied:[]})[0];
+  assert.deepEqual([noPanel.x,noPanel.y],[1230,580],'free original offscreen position remains unchanged');
+  console.log('ok    desktop already-offscreen arrows and labels avoid cached HUD obstacles without moving true projections or mobile markers');
+}
