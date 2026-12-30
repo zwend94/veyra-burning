@@ -7,15 +7,19 @@ import { G, THREE } from './core.js';
 import { acquireAsset } from './asset-library.js';
 import { registerGround, groundFor, makeGround, makeOwnedGround, recordGroundParking } from './ground.js';
 import { groundRecord, claimGround } from './vehicle-state.js';
-import { removeVehicle, enterRover } from './player.js';
+import { removeVehicle, enterRover as boardRover, P } from './player.js';
 import { spend } from './commerce.js';
 import { addHeat } from './combat.js';
 import { ui } from './ui.js';
+import { env } from './city.js';
 import { transportFor, transportSpec, transportEconomy, inZone, setPromoted, isPromoted, rowKey, COMMANDEER_HEAT } from './transport.js';
 import './transport-catalog.js';
 
 export const PROMOTE_RANGE = 46, DEMOTE_RANGE = 110, INSPECT_RANGE = 14, MAX_LIVE = 4;
 const QUARTER = Math.PI / 2;
+// Closed cabs would show the rider through the roof; open hover craft keep the visible rider.
+const CLOSED = new Set(['ground-car', 'utility-vehicle', 'cargo-hauler', 'public-transit']);
+function enterRover(v) { boardRover(v); const e = transportFor(v.type.slice(10)); if (e && CLOSED.has(e.cls)) P.rig.visible = false; }
 const typeOf = id => 'transport-' + id;
 const talk = (name, sub, text, opts = []) => ui.choose({ name, sub, text, opts: [...opts, { t: 'Leave' }] });
 const clock = () => G.flags.econ?.clock || 0;
@@ -23,6 +27,21 @@ const say = (m, k = 'info') => ui.toast(m, k);
 
 // Models arrive asynchronously; ground.js builds synchronously. A lease is staged here just before makeGround.
 const staged = new Map();
+// Art Bible section 9 and the shared palette: civil craft show their heading at night (warm window light
+// forward, civil-tech cyan behind), engine glow follows throttle, no violet (Dominion only) and no red (damage).
+export const LIGHTS = Object.freeze({ head: 0xffd79a, engine: 0x59d8ff });
+const glowMat = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .0, depthWrite: false, toneMapped: false });
+function addLights(inner, e, spec) {
+  const [w, , l] = e.size, y = spec.bodyHeight * .3 - spec.rest, hover = e.movement === 'hover';
+  const head = glowMat(LIGHTS.head), tail = glowMat(LIGHTS.engine), g = new THREE.SphereGeometry(.13, 8, 6);
+  const pairs = [];
+  for (const sx of [-1, 1]) {
+    const f = new THREE.Mesh(g, head); f.position.set(sx * w * .32, y + .25, -l * .5); inner.add(f);
+    const r = new THREE.Mesh(g, tail); r.position.set(sx * w * .3, y + .2, l * .5); r.scale.setScalar(hover ? 1.8 : 1); inner.add(r);
+    pairs.push(f, r);
+  }
+  return { head, tail, geometry: g };
+}
 function registerType(zone, id, support) {
   const e = transportFor(id), type = typeOf(id);
   if (groundFor(zone, type)) return type;
@@ -36,10 +55,14 @@ function registerType(zone, id, support) {
       lease.scene.position.set(0, -spec.rest, 0);
       lease.scene.rotation.y = e.facing === '+Z' ? Math.PI : 0;
       lease.scene.visible = true; inner.add(lease.scene);
-      return { group, inner, seatY: spec.seatY, dispose() { lease.release(); }, clock: 0, hoverBase: base, hover };
+      const lights = addLights(inner, e, spec);
+      return { group, inner, seatY: spec.seatY, lights, dispose() { lease.release(); lights.head.dispose(); lights.tail.dispose(); lights.geometry.dispose(); }, clock: 0, hoverBase: base, hover };
     },
     // Hover craft ride a little above the road and breathe; wheeled craft stay planted.
-    animate(v, speed, dt) { if (!v.hover) return; v.clock += dt; v.inner.position.y = .06 + Math.sin(v.clock * 2.4) * .03 + Math.min(.12, Math.abs(speed) * .004); },
+    animate(v, speed, dt) {
+      const lit = Math.min(1, env.night.value), moving = Math.min(1, Math.abs(v.thr || 0) / (v.D.max || 1));
+      v.lights.head.opacity = .15 + lit * .85; v.lights.tail.opacity = .25 + moving * .75;
+      if (!v.hover) return; v.clock += dt; v.inner.position.y = .06 + Math.sin(v.clock * 2.4) * .03 + Math.min(.12, Math.abs(speed) * .004); },
   });
   return type;
 }

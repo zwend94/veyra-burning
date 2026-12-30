@@ -10,6 +10,10 @@ A catalog row names a model, its class, tier (1 common, 2 professional, 3 elite,
 
 Placed models stay instanced static rows (`asset-places.js`, distance-streamed, shared leases). Within 46 m of the player a registered row is promoted to a live ground entity (`makeGround`) and the static row stands down through its `when()` hook; at most four are live. Unowned vehicles are returned (entity removed, lease released, row restored) when far (110 m), when a borrowed or taken vehicle is left, or when a hire ends. Owned vehicles are rebuilt on zone entry at their saved parking and are never demoted. Leaving the zone releases everything.
 
+## Visual standards (Art Bible section 9 and shared palette)
+
+Promoted vehicles carry two warm head lamps (`#ffd79a`, lit by `env.night`) and two civil-tech tail or engine glows (`#59d8ff`, brighter with throttle), as emissive spheres with no scene lights, so heading reads at night and the mobile budget is untouched. Violet (Dominion) and red (damage and obstruction) are never used. Hover craft bob and bank through `ground.js`; closed cabs hide the rider so no figure shows through the roof. Checked by `tests/transport.cjs` (colours, lamp state, rider) and the `transport-night-taxi` capture. **Not yet met:** the Kenney paint is toy-saturated and not recoloured to each world's palette (Habes ivory, jade, brass, indigo; Kharuun ochre and plate; Elyndra pale stone and green; Chandra ceramic), operator stripes are the model's own, and the lamp look was only checked in a daylight frame. Recolour per world is the first art task; do it in the intake step so tiers stay in step.
+
 ## Status
 
 | Class | Models | State |

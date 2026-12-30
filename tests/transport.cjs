@@ -29,6 +29,13 @@ require('./lib.cjs').run(async p => {
   const boarded = await p.evaluate(() => ({ mode: VB.G.mode, cr: VB.G.credits, type: VB.G.veh?.type }));
   p.ok(boarded.mode === 'drive' && boarded.type === 'transport-ground-street-taxi', 'hired taxi boarded');
   p.ok(boarded.cr < before, 'hire charged credits');
+  p.ok(await p.evaluate(() => VB.P.rig.visible === false), 'closed cab hides the rider (no figure through the roof)');
+  // visual standard (Art Bible section 9): lamps show heading at night, glow follows throttle, palette-safe colours
+  await p.evaluate(() => { VB.env.night.value = 1; });
+  const lamps = await p.evaluate(async () => { const { LIGHTS } = await import('/js/transport-runtime.js'); VB.G.veh.groundDef.animate(VB.G.veh, 0, .016); const l = VB.G.veh.lights; return { head: l.head.opacity, tail: l.tail.opacity, c: [LIGHTS.head, LIGHTS.engine] }; });
+  p.ok(lamps.head > .9 && lamps.c[0] === 0xffd79a && lamps.c[1] === 0x59d8ff, 'night: warm head lamps lit, palette colours only (no violet, no red)');
+  await p.settleScene?.(); await p.shot('transport-night-taxi'); await p.evaluate(() => { VB.env.night.value = 0; });
+  await p.evaluate(() => { VB.env.night.value = 0; });
   // 3. drive with input
   const start = await p.evaluate(() => VB.G.veh.pos.clone());
   await p.evaluate(() => B.key('KeyW', true));
