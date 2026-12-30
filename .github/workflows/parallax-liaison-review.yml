@@ -1,0 +1,122 @@
+name: Parallax liaison approach visibility (review only)
+on:
+  push:
+    branches: [review/parallax-liaison-approach]
+permissions:
+  contents: read
+jobs:
+  orbital-comparison:
+    name: Pinned Parallax approach with existing liaison route
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c808137bac47840efffb1cc863e0164dd5ed0b63
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Exact current real orbital station/planet captures
+        env:
+          PROFILE: desktop
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "c808137bac47840efffb1cc863e0164dd5ed0b63"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          cat > tests/orbital-parity-review-only.cjs <<'EOF'
+          // Read-only actual registered exterior visual fixture. Controlled recovery/ship
+          // launch then real camera framing, not ordinary interplanetary flight or hardware timing.
+          const fs=require('fs'),path=require('path'),{open}=require('./lib.cjs');
+          const phone=process.argv[2]==='phone',tag=phone?'phone':'desktop',rows=[];
+          const sites=[['chandra','chandra-parallax']];
+          (async()=>{
+            const[b,p]=await open({w:phone?844:960,h:phone?390:540,touch:phone,tap:phone});
+            try{
+              await p.startHalden();
+              for(const [world,siteId] of sites){
+                const setup=await p.evaluate(async ([world,siteId])=>{
+                  const{G,P,cam}=VB,{surfaceFor,orbitFor}=await import('/js/universe.js'),{V3,THREE}=await import('/js/core.js');
+                  const planet=surfaceFor(world),orbit=orbitFor(planet.orbit);
+                  G.story=99;G.flags.flown=1;G.flags.orbit=1;VB.missions.start();
+                  await VB.spawnAt(siteId,planet.orbit);
+                  for(let i=0;i<15;i++)VB.step(1/30);
+                  const site=G.places.find(q=>q.zone===planet.orbit&&q.id===siteId);
+                  if(!site?.cap||!site?.pads?.length)throw Error('No actual dockable recovery site '+siteId);
+                  const craft=G.vehicles.find(v=>v.owned);VB.enter(craft);
+                  for(let i=0;i<300&&G.mode!=='fly';i++)VB.step(1/30);
+                  if(G.mode!=='fly'||G.zone!==planet.orbit)throw Error('Launch did not settle '+world+'/'+G.mode+'/'+G.zone);
+                  const target=site.cap.pos.clone(),dir=V3(.8,.34,1).normalize(),eye=target.clone().addScaledVector(dir,750),v=G.veh;
+                  v.pos.copy(eye).addScaledVector(dir,80);v.vel.set(0,0,0);v.thr=0;
+                  v.q.setFromRotationMatrix(new THREE.Matrix4().lookAt(v.pos,target,V3(0,1,0)));
+                  // 14 simulated seconds equal dwell at each existing station;
+                  // let ordinary ambient spawns/streamed leases settle without fake actors.
+                  for(let i=0;i<420;i++){VB.step(1/30);if(i%8===0)await new Promise(r=>setTimeout(r,18));}
+                  if(G.mode!=='fly'||G.zone!==planet.orbit||!P.alive)throw Error('Flight left expected zone '+world);
+                  window.orbitParity={world,siteId};
+                  const facilities=G.places.filter(q=>q.zone===planet.orbit&&q.cap).map(q=>({id:q.id,name:q.name,pads:q.pads?.length??0,type:q.cap.type,pos:q.cap.pos.toArray()}));
+                  const caps=Object.entries(orbit.capitals?.()||{}).map(([id,c])=>({id,name:c.name,type:c.type,alive:c.alive,pos:c.pos?.toArray()}));
+                  const chart=(orbit.chart?.()?.places||[]).map(q=>({id:q.id,name:q.name,kind:q.kind}));
+                  return{world,zone:G.zone,site:site.id,quality:G.quality,facilities,caps,chart,registeredRadius:planet.celestial?.radius};
+                },[world,siteId]);
+                console.log('REGISTRY '+JSON.stringify(setup));
+                const captures=[];
+                for(const kind of ['station']){
+                  const frame=await p.evaluate(async kind=>{
+                    const{G,P,cam,renderer}=VB,{surfaceFor,orbitFor}=await import('/js/universe.js'),{zoneRoot}=await import('/js/world.js'),{V3,THREE}=await import('/js/core.js');
+                    const{world,siteId}=window.orbitParity,planet=surfaceFor(world),site=G.places.find(q=>q.zone===planet.orbit&&q.id===siteId),root=zoneRoot(G.zone),orbit=orbitFor(G.zone);
+                    let target,eye;
+                    if(kind==='station'){target=site.cap.pos.clone();eye=target.clone().addScaledVector(V3(.8,.34,1).normalize(),750);}
+                    else{target=planet.celestial.position.clone();eye=target.clone().addScaledVector(V3(.08,.2,1).normalize(),planet.celestial.radius*3.1);}
+                    cam.position.copy(eye);cam.lookAt(target);cam.updateMatrixWorld();VB.draw();
+                    const fr=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+                    const civ=G.ents.filter(e=>e.zone===G.zone&&e.alive&&e.kind==='ship'&&e.faction==='civil');
+                    const actors=civ.map(e=>{e.group.updateMatrixWorld(true);let visibleMeshes=0;e.group.traverse(o=>{if(o.isMesh&&o.visible&&fr.intersectsObject(o))visibleMeshes++;});return{name:e.name,type:e.type,passive:e.passive,mission:!!e.mission,visibleCenter:fr.containsPoint(e.pos),visibleMeshes,distance:Math.round(eye.distanceTo(e.pos))};});
+                    const visibleCaps=Object.entries(orbit.capitals?.()||{}).filter(([id,c])=>c.alive&&c.group?.visible&&fr.containsPoint(c.pos)).map(([id])=>id);
+                    let instancedMeshes=0,instanceSlots=0,placementMeshes=0;
+                    root.traverseVisible(o=>{if(o.isInstancedMesh){instancedMeshes++;instanceSlots+=o.count;}if(o.userData?.placementId)placementMeshes++;});
+                    const i=renderer.info;
+                    return {kind,world,zone:G.zone,quality:G.quality,camera:eye.toArray(),target:target.toArray(),distance:eye.distanceTo(target),radius:planet.celestial.radius,fov:cam.fov,far:cam.far,flight:G.mode,draws:i.render.calls,triangles:i.render.triangles,geometries:i.memory.geometries,textures:i.memory.textures,jsHeapMiB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null,visibleCaps,liveCivilianCount:civ.length,actors,instancedMeshes,instanceSlots,placementMeshes};
+                  },kind);
+                  console.log('VIEW '+JSON.stringify(frame));captures.push(frame);
+                  await p.screenshot({path:path.join(__dirname,'shots',`orbit-parity-${tag}-${world}-${kind}.png`)});
+                }
+                rows.push({setup,captures});
+                const f=captures[0],liaison=f.actors.find(a=>a.name==='Liaison shuttle');
+                if(f.liveCivilianCount!==4||!liaison?.visibleCenter||!liaison.visibleMeshes||!liaison.passive||liaison.mission)throw Error('Existing liaison not visible/passive or cap changed '+JSON.stringify(f));
+                const limits={draws:225,triangles:1460000,geometries:540,textures:100,jsHeapMiB:245};if(Object.keys(limits).some(k=>f[k]==null||f[k]>limits[k]))throw Error('Strict desktop rendering budget '+JSON.stringify(f));
+              }
+              if(p.errs.length)throw Error('Uncaught page errors: '+p.errs.length);
+            }finally{fs.writeFileSync('ci-results/orbit-parity.json',JSON.stringify(rows,null,2));await b.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          EOF
+          rc=0
+          node tests/orbital-parity-review-only.cjs "$PROFILE" 2>&1 | tee ci-results/orbit-parity.log || rc=$?
+          git diff --exit-code -- js css assets || rc=1
+          test "$rc" = 0
+      - name: Preserve actual captures and metrics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: parallax-liaison-approach-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/orbit-parity-*.png
+          retention-days: 7
