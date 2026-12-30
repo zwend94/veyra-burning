@@ -93,4 +93,7 @@ const { open } = require('./lib.cjs');
     assert.equal(p.errs.length,0);
     console.log('ok    mobile flight four viewports, expanded controls, orbit and simultaneous touches');
   }finally{await b.close()}
+  // Fresh authored flight coaching is an additional actual-input geometry regression.
+  const guideCoach=require('./flight-coach-visibility.cjs');
+  for(const profile of ['wide','portrait']) await guideCoach(profile);
 })().catch(e=>{console.error(e);process.exit(1)});
