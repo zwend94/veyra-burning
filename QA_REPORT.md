@@ -11,6 +11,10 @@ Headless software WebGL; not physical-device acceptance. Run on the branch with
 - `tools/forge/capture-native.cjs`: all twelve drew their base and High tiers at
   their placements with no page errors. Medium was checked on the contact sheet
   only.
+- CI on the pull request runs no browser suites, so these were run locally and
+  passed first time: `elyndra-desktop`, `elyndra-phone`, `chandra-travel`,
+  `chandra-touch`, `habes-browser`, `habes-browser-touch`, `habes-landmarks`
+  (desktop and touch) and `live-functional-desktop`.
 
 ## Sevenbridge memory: fixed on main's code, and the check replaced — 2026-12-30
 

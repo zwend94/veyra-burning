@@ -42,8 +42,19 @@ and keep the `CHANDRA_CRAFT` import above it.
 
 Tried against #502 at `988460fe`: `chandra`, `elyndra`, the three `habes` tests,
 `craft-models`, `planet-package` and `asset-places` passed, and the models drew
-in all three worlds. Its browser suites were not run on that combination.
+in all three worlds. Its browser suites were not run on that combination. Its
+later commits up to `ad73b078` touch none of the conflicted code.
 
-## Still open
+## Ready to integrate
 
-Nothing has been tried on a physical device.
+All twelve models, their three detail tiers, placements and collision.
+
+## Still to be worked on
+
+None of this blocks the merge.
+
+- Nothing has been tried on a physical device.
+- Medium tiers were checked on a contact sheet, not captured in the game.
+- The craft are scenery: none has a prompt, a job or a flyable or drivable
+  form.
+- A further Kharuun batch is being modelled for its own pull request.
