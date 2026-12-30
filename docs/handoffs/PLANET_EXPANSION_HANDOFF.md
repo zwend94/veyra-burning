@@ -2,18 +2,18 @@
 
 **Goal, set by the owner:** bring Habes, Chandra, Kharuun and Elyndra closer to Veyra's size, density and finish, weakest first, with real things to do in every new region. The owner asked to wrap up after Chandra, so Kharuun and Elyndra are planned here and not started.
 
-**Limits still in force:** the owner's permission to merge covers #289 only. Merge nothing else, deploy nothing and spend nothing without the owner's word. No force pushes and no empty commits.
+**Update, 2026-12-30:** #286, #287 and #289 are all on main (merged from the owner's account on 2026-12-29), and later pull requests have built on both planets since, so read main before relying on a detail here. The figures below were measured before those merges.
+
+**Limits still in force:** Merge nothing, deploy nothing and spend nothing without the owner's word. No force pushes and no empty commits.
 
 ## State
 
 | Work | Where | State |
 |---|---|---|
-| Chandra: Sevenbridge and Kite Harbour | [#289](https://github.com/zwend94/veyra-burning/pull/289) `feature/chandra-expansion` | Finished. The owner allowed the merge if there were no conflicts with main |
-| Habes: Corrowmere and Threadneedle Light | [#287](https://github.com/zwend94/veyra-burning/pull/287) `feature/habes-corrowmere` | Finished draft, waiting for review. **Not** covered by the merge permission |
-| Inventory tool, parity table, local tools | [#286](https://github.com/zwend94/veyra-burning/pull/286) `feature/planet-inventory` | Finished draft, waiting for review. Tools and documents only |
+| Chandra: Sevenbridge and Kite Harbour | [#289](https://github.com/zwend94/veyra-burning/pull/289) `feature/chandra-expansion` | Merged as `4b4aa73` |
+| Habes: Corrowmere and Threadneedle Light | [#287](https://github.com/zwend94/veyra-burning/pull/287) `feature/habes-corrowmere` | Merged as `886461c` |
+| Inventory tool, parity table, local tools | [#286](https://github.com/zwend94/veyra-burning/pull/286) `feature/planet-inventory` | Merged as `1d101a0`, without the local tools, which followed in `tools/planet-dev/` |
 | Kharuun, Elyndra | this file | Planned, no branch, no code |
-
-#287, #286 and #289 all add rows near the top of `CHANGELOG.md`, `QA_REPORT.md` and `tests/suite.cjs`. If one conflicts after another lands, keep both sides.
 
 ## Measured so far
 
@@ -43,7 +43,7 @@ From `tools/planet-inventory.cjs` in #286, first visit, software browser.
 7. Fixed cameras for before and after, then the inventory.
 
 Traps already paid for:
-- Stack ground layers at least 2.5 cm apart. After #285, `tests/surface-overlaps.mjs` measures this, but only what is mounted at the planet's first arrival point. Use `overlaps.sh` in #286 to measure a streamed region. Sevenbridge went from 26,136 m² to 266 m², mostly hidden backs.
+- Stack ground layers at least 2.5 cm apart. After #285, `tests/surface-overlaps.mjs` measures this, but only what is mounted at the planet's first arrival point. Use `tools/planet-dev/overlaps.sh` to measure a streamed region. Sevenbridge went from 26,136 m² to 266 m², mostly hidden backs.
 - `performance.memory` is cached in the headless browser. Use `Runtime.getHeapUsage` over CDP after a collection.
 - The shared pilot's route search is slow over a large town. Steer corner to corner instead.
 - Do not run more than two headless browsers at once in a small container; the third gets killed.
@@ -76,7 +76,7 @@ Traps already paid for:
 
 ## Local files
 
-Nothing is left uncommitted. The scripts that lived only in the worker's container are in #286 under `tools/planet-dev/`, with a short README. Before and after pictures are in the owner's project folder, not in the repository: 97 baseline views, 24 of Habes and 25 of Chandra. The fixed cameras that made them are in `tests/habes-gfx.cjs` (#287) and `tests/chandra-gfx.cjs` (#289), so they can be made again.
+Nothing is left uncommitted. The scripts that lived only in the worker's container are under `tools/planet-dev/`, with a short README. Before and after pictures are in the owner's project folder, not in the repository: 97 baseline views, 24 of Habes and 25 of Chandra. The fixed cameras that made them are in `tests/habes-gfx.cjs` (#287) and `tests/chandra-gfx.cjs` (#289), so they can be made again.
 
 ## Not verified by anyone yet
 
