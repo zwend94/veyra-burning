@@ -1,4 +1,16 @@
 
+## Kharuun district craft — 2026-12-30
+
+- `craft-models`: 24 originals, three tiers each, all placed. `asset-places`
+  passed, including walls, prompts, roads and other models for the new rows.
+- All eight captured in the game drawing the base and High tiers at their
+  placements, no page errors. Medium was checked on the contact sheet only.
+- Two placement faults were found and fixed: the finder's prompt margin was
+  looser than the test's, and the survey tent stood hidden behind a shelter.
+- Node suite 158/158; `budget desktop` and `budget phone` exit 0, no limit
+  changed. Trial merge with #502 at `ad73b078` is in the integration note.
+- Browser playtests were not run on this branch, and no physical device.
+
 ## World craft for Elyndra, Chandra and Habes (#513) — 2026-12-30
 
 Headless software WebGL; not physical-device acceptance. Run on the branch with

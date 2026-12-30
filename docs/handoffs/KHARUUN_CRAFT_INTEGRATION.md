@@ -16,6 +16,14 @@ This branch is stacked on #513 and uses its tools and `js/craft-places.js`.
    `assets/manifest*.json` or `assets/catalogue-index.json` conflict.
 4. Confirm CI, squash-merge, then run `Veyra production smoke` by hand.
 
+## With #502
+
+Tried against #502 at `ad73b078`: the only conflicts were the ones #513's note
+already covers. #502 derives Kharuun's asset IDs from `KHARUUN_PLACES`, so these
+rows need no extra declaration. With the conflicted files taken from #502,
+`craft-models`, `asset-places`, `planet-package` and in-game captures of the
+lighter, tent and skiff passed.
+
 ## Ready to integrate
 
 All eight models, their three detail tiers, placements and collision. The rows
