@@ -7,6 +7,7 @@ import { createLocalGlobe } from './celestial-view.js';
 // Content registration only. The surface story, people and activities arrive
 // with elyndra-runtime.js on the first descent.
 import {G,V3} from './core.js';
+import {ui} from './ui.js';
 import {groundAt} from './world.js';
 import {registerPlanet} from './universe.js';
 import {registerPlanetRuntime} from './planet-package.js';

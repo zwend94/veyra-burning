@@ -82,6 +82,7 @@ export function mount({scope,root,acquire:acquireSurface,catalog,parts}){
       });
     }
   }
+  let seven=null;
   scene=parts.scene.buildChandraScene();scope.own(()=>{const last=scene;scene=null;last.dispose();});root.add(scene.group);
   scope.own(addProvider(ZONE,(x,z,r,out)=>{for(const b of scene.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);seven?.provide(x,z,r,out);}));
   scope.own(setFloor(ZONE,height));
@@ -89,7 +90,7 @@ export function mount({scope,root,acquire:acquireSurface,catalog,parts}){
   const wildProps=scope.own(placeAssets({parent:root,zone:ZONE,rows:[...WILD_PROP_ROWS,...CERAMIC_PROP_ROWS,...NORTH_PROP_ROWS,...CULTURAL_PROP_ROWS],ground:height,acquire:acquireSurface}));
   const campaign=scope.own(createChandraCampaign({claimCarriage:()=>{claim();mountCarriage();}}));
   const northern=scope.own(createNorthernActivities(root));
-  let seven=scope.own(parts.seven.createSevenbridge(root),q=>{seven=null;q.dispose();});
+  seven=scope.own(parts.seven.createSevenbridge(root),q=>{seven=null;q.dispose();});
   scope.own(()=>{dropCarriagePrompts();if(carriage)removeVehicle(carriage);carriage=null;});
   mountCarriage();
   // Approved modular models supplement the physical furnishing geometry; they
