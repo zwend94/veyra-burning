@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: architecture for five Veyra districts
+- Up close, the towers and halls of Glass Market, Sovereign Court, Canopy Gardens, the Sump and the Collegium now have their own architecture: bay windows and rooftop glasshouses, stepped buttresses and pinnacles, arcades with hanging gardens, pipes and hung sheds, pilasters and pediments.
+- The detail appears as you come near and is freed when you leave. Low graphics gets a lighter version.
+- Streets, doors, collision, saves and controls are unchanged.
+
 ## Unreleased: settlement craft and closer fixtures
 - Ashwater has a parked courier west of the landing pad, a six-wheeled settlement truck and a water crews' cabin; the Footings gain a field repair station beside the Ratchet shack. All are solid and gain detail up close at Medium and High graphics.
 - At Medium and High, bars, civic and shop counters and the Dominion legation residence gain real detail when you come near.

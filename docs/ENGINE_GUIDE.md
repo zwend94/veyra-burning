@@ -91,7 +91,7 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **What a save holds.** `snapshot` in `js/main.js` writes it. `begin` copies the `FIELDS` list back into `G` and applies `step`, `job`, `hstep`, `heat` and `t`; `rpgx` (role-playing and journal) goes through `rpgui.js`. `G.flags` is saved whole, so new persistent state belongs there; a flag holding a table is listed in `TABLES` in `js/saves.js`, and `upgrade` there cleans optional fields.
 
-**District looks.** `looks.js` holds per-district art settings and `urban.js` the shared parts that read them (`docs/URBAN_KIT.md`). Visual only: no colliders, nodes or layout random numbers.
+**District looks.** `looks.js` holds per-district art settings and `urban.js` the shared parts that read them; `district-facades.js` builds near-only architecture and `city.js` streams it (`docs/URBAN_KIT.md`). Visual only: no colliders, nodes or layout random numbers.
 
 **Smaller modules.** `activities.js` joins `arena.js` (the breakers' pit, `G.flags.arena`) and `bounties.js` (warrants, `G.flags.bounty`). `cards.js` is the card game, `trials.js` the time trials, `safehouse.js` the bought rooms and stash (`G.flags.homes`), `garage.js` kept cars (`G.flags.garage`), `silencer.js` the adept-hunter that `combat.js` sends at wanted level 5, and `gpu.js` frees GPU memory of off-screen meshes for `weather.js`.
 

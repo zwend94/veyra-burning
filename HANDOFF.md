@@ -1,5 +1,12 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Architecture for five Veyra districts, 2026-12-30
+
+`js/district-facades.js` gives the towers and halls of Glass Market, Sovereign Court, Canopy Gardens, the Sump and the Collegium their own architecture while the camera is near. How it works, how to add a style and mistakes to avoid: [Urban kit](docs/URBAN_KIT.md#near-facades). Evidence: [QA](QA_REPORT.md#near-facades-in-five-veyra-districts--2026-12-30).
+
+- **Still to do:** the Ward, Anchorage, Keelside, Foundry and Pier. They are built from other pieces than `tower` and `hall`, so `districts.js` must first record those pieces in `masses`.
+- **If a triangle budget fails in the city:** lower `CAP` in that module. A building that does not fit is left plain, and `node-district-facades` then says so.
+
 ## Sevenbridge memory, 2026-12-30
 
 Main had the problem, so it did not come from #502. Branch `claude/sevenbridge-memory` fixes it and replaces the check. It supersedes #507, which holds temporary diagnostic commits and must not be merged. Evidence and wrong turns: [QA](QA_REPORT.md#sevenbridge-memory-fixed-on-mains-code-and-the-check-replaced--2026-12-30).

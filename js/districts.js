@@ -75,6 +75,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   const K = new Kit(), group = new THREE.Group();
   group.position.set(ox, oy, oz);
   const boxes = [], nodes = [], npcs = [], spots = {}, lamps = [], parked = [], signs = [],signSpecs=[], nativeCounters=[], nativePortals=[];
+  const masses = []; // where the towers and halls stand, for district-facades.js; positions are local to the group
   const compact=ALL_COMPACT_PARCELS[id]?.cell,atlasSigns=compact&&def.cx===compact[0]&&def.cz===compact[1];
   const pk = a => a[Math.floor(R() * a.length) % a.length];
   const between = (a, b) => a + R() * (b - a);
@@ -261,6 +262,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   function tower(F, w, d, h, lot) {
     const wall = pk(S.walls), trim = id === 'court' ? 0x55536a : id === 'canopy' ? S.trim : pk(S.walls);
     const low = h * between(0.55, 0.75), w2 = w * between(0.62, 0.82), d2 = d * between(0.62, 0.82);
+    const doors = []; masses.push({ kind: 'tower', x: F.at(0, 0)[0], z: F.at(0, 0)[1], yaw: F.yaw, w, d, w2, d2, low, h, wall, trim, doors });
     F.col(0, 0, w, d, 0, low); F.col(0, 0, w2, d2, low, h);
     F.b(0, 0, w, d, 0, low, wall, sf('masonry')); F.b(0, 0, w2, d2, low, h, wall, sf('masonry'));
     F.b(0, 0, w + 0.3, d + 0.3, 0, 0.45, 0x35302e); F.b(0, 0, w + 0.5, d + 0.5, 4.4, 4.9, trim);
@@ -290,7 +292,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
         }
       }
       // street level: shuttered door, awning, pipework
-      const out = (f & 1 ? w : d) / 2, fwid = f & 1 ? d : w, dx = between(-fwid / 4, fwid / 4);
+      const out = (f & 1 ? w : d) / 2, fwid = f & 1 ? d : w, dx = between(-fwid / 4, fwid / 4); doors.push(dx);
       g.b(dx, out + 0.05, 3.2, 0.1, 0, 3.2, 0x26242a); g.b(dx, out + 0.12, 3.6, 0.08, 3.2, 3.45, S.glow, { glow: 1.2 });
       if (id !== 'court') {
         g.b(dx, out + 0.7, 4.6, 1.4, 3.6, 3.8, pk([0xc4562a, 0x2b6e73, 0xd9a441, 0x6b1f24, 0x4a2f48]));
@@ -330,6 +332,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   // Walk-in hall, 30 x 26 x 7 with a 6 x 5 doorway on +z
   function hall(F, name, color, o = {}) {
     const wall = o.wall ?? pk(S.walls), inner = o.inner ?? 0x8a7a6c, trim = S.trim;
+    masses.push({ kind: 'hall', x: F.at(0, 0)[0], z: F.at(0, 0)[1], yaw: F.yaw, w: 30, d: 26, h: 7, wall, trim, open: !!o.glassRoof });
     F.solid(0, -12.7, 30, 0.6, 0, 7, wall, sf('masonry'));
     for (const e of [-1, 1]) {
       F.solid(e * 14.7, 0, 0.6, 26, 0, 7, wall, sf('masonry')); F.solid(e * 9, 12.7, 12, 0.6, 0, 7, wall, sf('masonry'));
@@ -705,7 +708,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
   // ------------------------------------------------------------ places with their own ground plan
   function finish(pads) {
     addHull();
-    return { group, boxes, pads: pads.map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z })), nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, folk: S.folk };
+    return { group, boxes, pads: pads.map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z })), nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, masses, folk: S.folk };
   }
   // stepped keel and the pillar down to the city floor
   function keel(w, d) {
@@ -1662,7 +1665,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
 
   addHull();
   const pads = [[136, 0], [-136, 0], [0, 136], [0, -136]].map(([x, z]) => ({ x: ox + x, y: oy, z: oz + z }));
-  return { group, boxes, pads, nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, folk: S.folk };
+  return { group, boxes, pads, nodes, npcs, spots, lamps, parked, nativeCounters, nativePortals, masses, folk: S.folk };
 }
 
 const unit = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();

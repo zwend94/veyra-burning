@@ -1,4 +1,30 @@
 
+## Near facades in five Veyra districts — 2026-12-30
+
+Software Chromium in a 4-core container. No physical device or graphics card, so nothing here is a speed result.
+
+| Street view, desktop | Draws before | Draws after | Thousand triangles before | After |
+|---|---|---|---|---|
+| Glass Market | 185 | 188 | 1,072 | 1,129 |
+| Sovereign Court | 146 | 154 | 1,038 | 1,142 |
+| Canopy Gardens | 134 | 139 | 994 | 1,090 |
+| The Sump | 157 | 162 | 1,006 | 1,090 |
+| The Collegium | 124 | 126 | 1,089 | 1,110 |
+
+The counts include shadow passes and the moving crowd, so a few draws or triangles differ between any two runs.
+
+| Check | Result |
+|---|---|
+| `budget.cjs desktop` and `phone`, each alone | 84 of 84 rows each |
+| Browserless jobs, `suite.cjs --tier=1 node-` | 159 of 159, with the new `node-district-facades` |
+| Browser jobs in and between these districts | 14 of 14, no retries |
+| Building time in Node, worst single step | About 11 ms; one step a frame |
+| [Before and after](docs/asset-fidelity/buildings/district-facades.jpg), High, same camera | Looked at; also Low by day and High at night |
+
+`node-district-facades` checks the triangle limits, that every building fits, that the result is the same each time, that nothing below 3 m stands more than 0.3 m from a wall, and that leaving frees the geometry.
+
+Zenith: no exhibit. This is scenery tied to its own districts, with no feature to try.
+
 ## Sevenbridge memory: fixed on main's code, and the check replaced — 2026-12-30
 
 Software Chromium in a 4-core container and GitHub-hosted jobs. No physical device.
