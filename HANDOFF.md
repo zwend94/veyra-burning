@@ -16,6 +16,10 @@
 
 `feature/broken-compass-dialogue` rewrites the original four-step cantina chapter around the Kindling’s local stakes, Brannik/Tamsin’s offer and natural optional questions about work/trust; deferral remains safe and the exact Long Patience/Varro docking route is stated before departure. Native onboarding/Act I route/campaign persistence pass (legacy checkpoint/reward preserved); current ordinary browser and human narrative acceptance remain open. No quest or combat mechanic changes.
 
+## Long Patience player-led briefing transition (PT020/PT045) — 2026-12-29
+
+`feature/long-patience-transition`: original Varro carrier report references Tamsin and civilian stakes; two optional questions and safe deferral lead to the existing Deke convoy briefing, which names the refugee purpose and next player action. Native actual callbacks and Format 2 Continue preserve original 500-credit report and next convoy checkpoint without premature payout. Debrief no longer claims every passenger arrived regardless of outcome; no combat or visual scene changes. Ordinary browser/human acceptance and PT039 visual work remain open.
+
 ## Convergence refugee-aid checkpoint — 2026-12-29
 
 Merged #386 at `50bb4313`: clearer natural Act I/II relief stakes and guidance; fixes immediate save/reload reopening the already-recorded Ashwater choice with inconsistent relationship consequences. Native Convergence (3,072 combinations), campaign persistence and onboarding pass; negative control reproduces the defect. Existing IDs, five endings, rewards and unlocked local campaigns remain unchanged. Original exact-head validation 52637955998 succeeded; new ordinary browser/physical play remains pending. See [Convergence](docs/CONVERGENCE.md#status-and-evidence) and [QA](QA_REPORT.md).
