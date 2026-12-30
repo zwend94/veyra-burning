@@ -1,12 +1,12 @@
-// An independent orbital environment for Kharuun. The water tender is
-// persistent so its model-derived dock can be used by save recovery and the
-// shared hangar; activity meshes and handles mount for this orbit only.
+// An independent orbital environment for Kharuun. Places, docks and collision
+// are registered at boot for save recovery and the shared hangar; hulls,
+// activity meshes and handles mount for this orbit only.
 import { G, THREE, V3, Kit, rng } from './core.js';
 import { zoneRoot, addProvider } from './world.js';
-import { buildCapital } from './capitals.js';
+import { createOrbitFacilities } from './orbit-stream.js';
 import { registerOrbit } from './universe.js';
 import { mountOrbitGlobe } from './celestial-view.js';
-import { makeDockPlace, chartFacility } from './orbit-facilities.js';
+import { chartFacility } from './orbit-facilities.js';
 import { createOrbitalOperations } from './orbital-activities.js';
 import { createBoardingSite } from './orbital-boarding.js';
 import { KPOS, KR } from './khland.js';
@@ -16,7 +16,8 @@ import { operationStage, advanceOperation } from './orbital-ledger.js';
 import { orbitDressing } from './orbit-dressing.js';
 import { acquireRegional } from './asset-library.js';
 import { KHARUUN_VARIANTS } from './regional-asset-variants.js';
-import { KHARUUN_ORBIT_PLACES, COPPER_INTERIOR_PLACES } from './khdressing.js';
+import { KHARUUN_ORBIT_PLACES } from './khdressing.js';
+import { buildingSite, COPPER_LEDGER_INTERIOR } from './kharuun-buildings.js';
 import { note } from './journal.js';
 import { createWitnessRoute, REFINERY } from './kharuun-orbit-survey.js';
 import { addXp } from './rpg.js';
@@ -130,8 +131,8 @@ function industrialField() {
   boxes.push(cube(hauler,40,6,52),cube(clock,7,24,7));
   return {group,boxes,dispose(){group.removeFromParent();geo.dispose();mat.dispose();group.children.slice(1).forEach(g=>g.traverse(m=>m.geometry?.dispose()));}};
 }
-function copperExterior(group, boxes) {
-  const k = new Kit(), plain={flat:true};
+function copperExterior({ kit: k, boxes }) {
+  const plain={flat:true};
   for (const side of [-1, 1]) {
     // Broad upright louvers and orange radiators distinguish this fixed station
     // from the six-tank Dry Measure tender while reusing the proven dock floor.
@@ -142,58 +143,41 @@ function copperExterior(group, boxes) {
     k.box(x,117,-55,8,3,60,0x9ee3d0,{flat:true,glow:1.4});
     boxes.push({x0:COPPER.x+x-3,x1:COPPER.x+x+3,y0:COPPER.y+15,y1:COPPER.y+115,z0:COPPER.z-133,z1:COPPER.z+23});
   }
-  group.add(k.build({cast:false,receive:false}));
+}
+// The shared station's visual ring has no model boxes. Supply bounded
+// local collision coverage, well above the public docking approach.
+function ringCollision({ boxes, pos }) {
+  for(let i=0;i<48;i++){
+    const a=i*Math.PI/24,x=pos.x+215*Math.cos(a),z=pos.z+215*Math.sin(a);
+    boxes.push({x0:x-17,x1:x+17,y0:pos.y+20,y1:pos.y+60,z0:z-17,z1:z+17});
+  }
 }
 
 const boarding = createBoardingSite({ zone: KHARUUN_ORBIT, id:'red-lintel', title:'Red Lintel', loot:'spent_core', xp:90,
   guards:[[-7,-78],[8,-93]], locker:[-2,-91] });
 
 export function registerKharuunOrbit(makeGlobe, options = {}) {
-  const assets = {}, root = zoneRoot(KHARUUN_ORBIT), globe = mountOrbitGlobe(root, makeGlobe);
+  const root = zoneRoot(KHARUUN_ORBIT), facilities = createOrbitFacilities({ zone: KHARUUN_ORBIT, root }), assets = facilities.capitals, globe = mountOrbitGlobe(root, makeGlobe);
   let ring, field, removeField, extraHandles = [], traffic = [], laneNext = 0;
   const acquire = acquireRegional(KHARUUN_VARIANTS);
   const dressing = orbitDressing(KHARUUN_ORBIT, KHARUUN_ORBIT_PLACES, {acquire});
   const waystationContact=createWaystationContact(()=>dressing.placed);
-  const copperInterior = orbitDressing(KHARUUN_ORBIT, COPPER_INTERIOR_PLACES, {acquire});
+  const copperInterior = buildingSite(COPPER_LEDGER_INTERIOR, {acquire});
   function init({ linkNodes } = {}) {
     if (assets['dry-measure']) return;
+    const facility = (id, name, type, pos, data, radius, lampColor, extra = {}) => facilities.define({
+      id, name, type, pos, data, radius, lampColor, reach: [Math.max(220, radius), Math.max(250, radius)],
+      links: linkNodes, populate: options.populate, place: { folk: 0 }, ...extra });
     facility('dry-measure', 'Dry Measure', 'tender', P, dry, 205, 0x86dacc);
     facility('red-lintel', 'Red Lintel', 'lighter', V3(...at(4250, 740, 9500)), wreck, 150, 0xb89469);
-    facility(COPPER_STATION, 'Copper Ledger Station', 'tender', COPPER, copper, 240, 0x90e2d2);
-    facility(REFINERY,'Sundial Works','station',SUNDIAL,sundial,520,0xe9bd84);
-
-    function facility(id, name, type, pos, data, radius, lampColor) {
-      const b = buildCapital(type), group = new THREE.Group();
-      group.position.copy(pos); group.add(b.fore, b.aft); if(b.spin)group.add(b.spin); root.add(group);
-      group.traverse(o => { o.castShadow = false; });
-      const boxes = b.boxes.map(q => ({ ...q, x0:q.x0+pos.x, x1:q.x1+pos.x, y0:q.y0+pos.y, y1:q.y1+pos.y, z0:q.z0+pos.z, z1:q.z1+pos.z }));
-      const [mx, , mz] = b.dock.mouth, fy = b.dock.floorY;
-      boxes.push({ x0: pos.x + mx - 44, x1: pos.x + mx + 44, y0: pos.y + fy - 1, y1: pos.y + fy + 27, z0: pos.z + mz, z1: pos.z + mz + 1.4, foot: true });
-      const field = new THREE.Mesh(new THREE.PlaneGeometry(89, 26), new THREE.MeshBasicMaterial({ color: lampColor, transparent: true, opacity: .11, side: THREE.DoubleSide, depthWrite: false }));
-      field.position.set(mx, fy + 13, mz); group.add(field);
-      if (id === COPPER_STATION) copperExterior(group, boxes);
-      if (id === REFINERY) {
-        // The shared station's visual ring has no model boxes. Supply bounded
-        // local collision coverage, well above the public docking approach.
-        for(let i=0;i<48;i++){
-          const a=i*Math.PI/24,x=pos.x+215*Math.cos(a),z=pos.z+215*Math.sin(a);
-          boxes.push({x0:x-17,x1:x+17,y0:pos.y+20,y1:pos.y+60,z0:z-17,z1:z+17});
-        }
-      }
-      const c = assets[id] = { id, name, type, faction: 'civil', group, pos, r: radius, boxes, fore: b.fore, aft: b.aft, dock: b.dock, defs: [], subs: [], alive: true, dying: 0 };
-      const place = makeDockPlace(KHARUUN_ORBIT, id, c, data, { folk: id === COPPER_STATION ? 10 : id===REFINERY ? 12 : 0, lampColor });
-      place.links = linkNodes ? linkNodes(place.nodes, boxes, 90) : place.nodes.map(() => []);
-      if(id===REFINERY)place.npcs=[]; // generic station IDs belong to Veyra
-      if(place.folk && linkNodes) options.populate?.(place);
-      G.places.push(place);
-      // Static registered dock; available during boot's terminal placement.
-      addProvider(KHARUUN_ORBIT, (x, z, r, out) => {
-        if (Math.abs(x - pos.x) < Math.max(220,radius) + r && Math.abs(z - pos.z) < Math.max(250,radius) + r) out.push(...boxes);
-      });
-    }
+    facility(COPPER_STATION, 'Copper Ledger Station', 'tender', COPPER, copper, 240, 0x90e2d2,
+      { place: { folk: 10 }, dress: copperExterior, kit: { cast: false, receive: false } });
+    facility(REFINERY, 'Sundial Works', 'station', SUNDIAL, sundial, 520, 0xe9bd84,
+      { place: { folk: 12 }, dress: ringCollision, npcs: [] }); // generic station IDs belong to Veyra
   }
   function load() {
     if (ring) return;
+    facilities.load();
     globe.load();
     const geometry = new THREE.RingGeometry(KR * 1.31, KR * 1.49, 96);
     const material = new THREE.MeshBasicMaterial({ color: 0xc19270, transparent: true, opacity: .17, side: THREE.DoubleSide, depthWrite: false });
@@ -221,6 +205,7 @@ export function registerKharuunOrbit(makeGlobe, options = {}) {
     extraHandles.forEach(h=>h.remove()); extraHandles=[];
     if(traffic.length)G.api.removeEnts(traffic);traffic=[];laneNext=0;
     removeField?.();removeField=null;field?.dispose();field=null;
+    facilities.unload();
     globe.unload();
     ring?.removeFromParent(); ring?.geometry.dispose(); ring?.material.dispose(); ring = null;
   }
