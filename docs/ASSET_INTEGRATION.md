@@ -143,7 +143,27 @@ Figures are about 4,300 triangles and 9 draws each. Use them for named or nearby
 2. Add `tools/registry/<your-area>.mjs` exporting `rows`, keyed by id: `{path, family, title, facing, source, use}` (see `tools/asset-registry.mjs`).
 3. Add the rows to `assets/CREDITS.md`, run `node tools/update-asset-manifest.mjs`, then `node tests/asset-library.mjs`.
 
-Ids must be unique; the builder stops on a repeat. A registry file that exports `shard` gets its own list, `assets/manifest-<name>.json`, which its consumer adds with `addManifestShard`; see [the character example](CHARACTER_PIPELINE.md#asset-list-partition). If `assets/manifest.json` conflicts on merge, take either side and run the builder again.
+Ids must be unique; the builder stops on a repeat.
+
+### Partitioned catalogues: the registration contract
+
+The base manifest is full (256 of 256 rows) and stays that way. New production rows go in a catalogue of their own.
+
+- **Register** in your own `tools/registry/<name>.mjs` and export `shard`, named `<planet or family>[-<scope>]` in lower case: `kharuun-props`, `veyra-orbit-vehicles`. It may be a function of the row, to keep some rows in the base list (see `tools/registry/forge.mjs`). Then run `node tools/update-asset-manifest.mjs`. Never edit the generated files.
+- **Generated:** `assets/manifest-<shard>.json`, its digest in the base manifest, and `assets/catalogue-index.json`, which maps each partitioned ID to its file.
+- **Using an ID** needs nothing new. `acquireAsset`, `placeAssets`, package catalogues and quality tiers load the one catalogue that holds it. The index is read only when an ID is not already in memory.
+- **Reading rows yourself:** pass the IDs, `assetManifest([id, variantId])`. A bare `assetManifest()` returns only what is already loaded, so code that caches that list will miss partitioned rows (`js/metro.js`, `js/concord-rows.js` and `js/chandra.js` still do).
+- **Limits** are unchanged and apply per file: 256 rows and 1 MiB. Split a catalogue that would pass them. Resident models, leases, bytes and triangles keep their own limits.
+- **Quality tiers** may live in a different catalogue from the model they stand in for.
+- IDs never change when a row moves between catalogues, so saves are unaffected.
+- **Not yet done:** rows of a visited catalogue stay in memory until the page closes.
+
+## Imported CC0 props
+
+Twelve Poly Haven models are converted by Blender into the same textureless
+profile, with Medium and High tiers, in `manifest-workshop-props`. The
+[intake record](../tools/intake/README.md) has the commands, how to add one and
+what the conversion loses. They stand in the Footings (`FOOTINGS_PROPS`).
 
 ## What to watch
 

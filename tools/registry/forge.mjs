@@ -1,5 +1,9 @@
 // Near-field variants built by tools/build-forge-assets.mjs. The original asset
 // id stays canonical for placement, collision and saves.
+// Partitioned catalogue for every variant that is only drawn through loaders
+// that ask for it by id. The metro, Concord and Chandra still read the base list.
+const IN_BASE = new Set(['metro-corner-storefront', 'transit-stop', 'cargo-crate', 'dominion-envoy-residence']);
+export const shard = row => IN_BASE.has(row.variantOf) ? undefined : 'forge-detail';
 const label = ['low', 'medium', 'high'];
 const made = (variantOf, folder, family, category, title, facing, use) => [1, 2].map(qualityTier => [variantOf + '-' + label[qualityTier], {
   variantOf, qualityTier, category, profile: 'gltf2', path: folder + '/' + variantOf + '-' + label[qualityTier], family, facing,
@@ -30,4 +34,10 @@ export const rows = Object.fromEntries([
     'Existing public seating; channelled upholstery, laid table and lamp rail.'),
   ...made('cargo-crate', 'props', 'furniture', 'interior', 'Cargo crate', '+Z',
     'Existing crates in hangars, markets and holds; moulded case with castings, latches and webbing.'),
+  ...made('tavern-bar', 'interiors', 'rpg-interiors', 'interior', 'Tavern bar and shelves', '+Z',
+    'Existing bars in Ashwater and on the Zenith; framed counter panels, rail, tap tower and stocked shelves.'),
+  ...made('zenith-retail-counter', 'interiors', 'zenith-modular', 'interior', 'Zenith retail counter', '+Z',
+    'Existing civic and commercial counters; fluted piers, glazed vitrines of goods, till and sample trays.'),
+  ...made('dominion-envoy-residence', 'buildings', 'dominion-landmark', 'building', 'Envoy residence', '+Z',
+    'Existing legation residence; fluted colonnade, framed windows, doors, cornices and a planted roof terrace.'),
 ]);

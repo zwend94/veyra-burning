@@ -26,6 +26,8 @@ const read = async url => {
   return { ok: true, json: async () => JSON.parse(f.toString()), arrayBuffer: async () => f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength) };
 };
 const library = createAssetLibrary({ fetcher: read, root: new URL('https://fixture.invalid/'), budget: { bytes: 8 * 1024 * 1024, triangles: 150000 } });
+// Placed rows may live in any catalogue; load them all, as placeAssets would.
+await library.loadAll();
 const manifest = await library.listing();
 
 const {buildFrontier}=await import('../js/khfrontier-geometry.js');

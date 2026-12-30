@@ -23,6 +23,10 @@ Mistakes already made, so they are not repeated:
 - **`VB.spawnAt` is async.** Await it and give the zone about 300 ms, or the HUD still shows the previous world (this made Kharuun look broken while it was only slow).
 - **A running job is saved as kind, seed and checkpoint.** `missions.start(story, { job: { kind, seed, i } })` resumes one for tests; `cv.spent()` rejects a chapter whose prerequisites are not in `G.flags.convergence.done`.
 
+## Asset catalogues and CC0 props, PR #499 — 2026-12-30
+
+Merged through PR #499 on the owner's instruction of 2026-12-30; the production deployment record follows in [QA](QA_REPORT.md). It also carries #504's capacity regression, four original Blender craft and three more Forge detail sets. **Start with the [intake handoff](docs/handoffs/ASSET_INTAKE_HANDOFF.md)** for state, evidence and what to build next.
+
 ## Historical asset recovery and native vendor follow-up (#491 / #496)
 
 #491 recovered four exact original market-vendor and witness-terminal Medium/High GLBs from `72f16784` and `29560861` as catalogue exceptions. The base256/256 and character shard14/256 limits and independent source/license/geometry/lease evidence remain unchanged. The two witness candidates are still held: the Copper High witness would exceed its original 2000 triangle cap. Preserve that hold and the Ashwater elder replacement.

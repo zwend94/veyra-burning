@@ -882,7 +882,9 @@ const {ELYNDRA_VARIANTS,ELYNDRA_SURFACE_VARIANTS}=await import('../js/regional-a
 // fixture's local licensed GLB resolver; verify native mount and eviction.
 const {orbitDressing:makeArchiveDressing}=await import('../js/orbit-dressing.js');
 const archiveAcquire=acquireRegional(ELYNDRA_VARIANTS,lib.get,{listing:lib.listing});
-const archiveNative=makeArchiveDressing(EORBIT,[CHART_ARCHIVE_ROW,CHART_SUPPLY_ROW],{acquire:async id=>{const l=await archiveAcquire(id);assert.equal(l.variant.id,ELYNDRA_VARIANTS[id]);l.scene.userData.testVariant=l.variant.id;return l;},manifest:lib.listing});
+// A quality tier keeps its family's regional finish, as acquireRegional does.
+const {ASSET_QUALITY:tiers}=await import('../js/asset-quality.js'),familyOf=id=>Object.keys(tiers).find(k=>[tiers[k].medium,tiers[k].high].includes(id))??id;
+const archiveNative=makeArchiveDressing(EORBIT,[CHART_ARCHIVE_ROW,CHART_SUPPLY_ROW],{acquire:async id=>{const l=await archiveAcquire(id);assert.equal(l.variant.id,ELYNDRA_VARIANTS[familyOf(id)]);l.scene.userData.testVariant=l.variant.id;return l;},manifest:lib.listing});
 archiveNative.load();archiveNative.update(.1,V3((archiveX+supplyX)/2,archiveY,(archiveZ+supplyZ)/2));assert.equal(await archiveNative.placed.ready,2);
 const actualArchive=archiveNative.placed.group.children.find(o=>o.userData.placementId==='command-console'),actualSupply=archiveNative.placed.group.children.find(o=>o.userData.placementId==='zenith-retail-counter');assert.ok(actualArchive&&actualSupply);assert.deepEqual(actualArchive.position.toArray(),[archiveX,archiveY,archiveZ]);assert.deepEqual(actualSupply.position.toArray(),[supplyX,supplyY,supplyZ]);assert.equal(actualSupply.userData.testVariant,ELYNDRA_VARIANTS['zenith-retail-counter']);
 const supplyBounds=new THREE.Box3().setFromObject(actualSupply);assert.ok(supplyBounds.min.x>=supplyX-4.5001&&supplyBounds.max.x<=supplyX+4.5001&&supplyBounds.min.y>=supplyY-.0001&&supplyBounds.max.y<=supplyY+4.0001&&supplyBounds.min.z>=supplyZ-2.0001&&supplyBounds.max.z<=supplyZ+1.1001);

@@ -7,6 +7,7 @@ import {createPerformance} from '../js/hero-performance.js';
 import {decodeLibraryGLB,inspectLibraryGLB,createAssetLibrary,ASSET_LIMITS} from '../js/asset-library.js';
 import {inspectGltfAsset} from '../js/asset-gltf-profile.js';
 import {manifestFiles,readManifests,readShard} from '../tools/asset-manifests.mjs';
+import {CATALOGUE_INDEX} from '../js/asset-library.js';
 import {SETS,walkAssetRoom} from '../js/asset-showroom-sets.js';
 
 const root=new URL('../',import.meta.url);
@@ -15,7 +16,7 @@ assert.equal(new Set(list.map(a=>a.id)).size,list.length);
 assert.equal(new Set(list.map(a=>a.path)).size,list.length);
 assert.ok(list.some(a=>a.license==='CC0-1.0')&&list.some(a=>a.animations?.length));
 const all=await readdir(new URL('assets/',root),{recursive:true,withFileTypes:true});
-const payloads=all.filter(x=>x.isFile()&&x.name!=='CREDITS.md'&&!manifestFiles().includes(x.name))
+const payloads=all.filter(x=>x.isFile()&&x.name!=='CREDITS.md'&&x.name!==CATALOGUE_INDEX&&!manifestFiles().includes(x.name))
   .map(x=>'assets/'+x.parentPath.split('/assets/').at(-1)+'/'+x.name).sort();
 assert.deepEqual(payloads,list.map(a=>a.path).sort(),'all assets budgeted and credited');
 const bytes=new Map();
@@ -105,6 +106,7 @@ let requests=0,fail=false;
 const fake=async url=>{
   const path=url.pathname.slice(1);requests++;
   if(path==='assets/manifest.json')return {ok:true,json:async()=>JSON.parse(raw)};
+  if(path==='assets/'+CATALOGUE_INDEX)return new Response(await readFile(new URL(path,root)));
   const f=bytes.get(path);return {ok:!!f&&!fail,arrayBuffer:async()=>f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength)};
 };
 const lib=createAssetLibrary({fetcher:fake,root:new URL('https://fixture.invalid/')});
