@@ -6,6 +6,8 @@
 - All twelve captured in the game drawing base and High, no page errors. Medium
   was checked on the contact sheet only.
 - Fixed before commit: a pail and a table sharing space with a neighbour.
+- Node suite 158/158; `budget desktop` and `budget phone` exit 0, no limit
+  changed.
 - Browser playtests and physical devices: not run.
 
 ## Kharuun district craft — 2026-12-30

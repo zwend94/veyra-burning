@@ -6,8 +6,8 @@ format, budget limit or shared runtime module changes.
 
 ## Merge order
 
-Stacked on #521, which is stacked on #513. Merge #513, then #521, then this.
-After each squash merge, merge `origin/main` into this branch; regenerate
+Stacked on #521; #513 below it is merged. Merge #521, then this.
+After that squash merge, merge `origin/main` into this branch; regenerate
 conflicting generated files with `node tools/update-asset-manifest.mjs` and
 `node tools/update-asset-utilization.mjs`. With #502, the conflicts and their
 resolution are those in [the #513 note](WORLD_CRAFT_INTEGRATION.md).
