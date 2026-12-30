@@ -36,14 +36,18 @@ for (const id of Object.keys(HABITATS)) {
   const rec = hab.tree[Object.keys(hab.tree)[0]], t = q => { const g = makeNatural('tree', rec, 3, 0, q), n = triangles(g); g.dispose(); return n; };
   ok(t(0) < t(2) && t(2) < t(3), `${id}: quality 0 < 2 < 3 in triangles (${t(0)}, ${t(2)}, ${t(3)})`);
 }
-// the instanced set: LOD by distance, cull beyond the last, one draw per used group and LOD, everything freed
+// the batched set: every kind and LOD in one mesh, LOD by distance, cull beyond the last, all of it freed
 const set = createNaturalSet('chandra', { quality: 2, seed: 4 });
 for (let i = 0; i < 60; i++) set.add('tree', i % 2 ? 'inkspire' : 'shadecrown', (i % 10) * 12, 0, Math.floor(i / 10) * 12, 1, i, i / 60);
+for (let i = 0; i < 20; i++) set.add('rock', 'slate', i * 9, 0, 80, 1, i, .5);
 set.update({ x: 0, y: 0, z: 0 }, true); const near = set.stats();
-ok(near.placed === 60 && near.instances > 0 && near.draws <= 12, `set draws ${near.instances} instances in ${near.draws} calls`);
+ok(near.placed === 80 && near.instances > 0 && near.draws === 1, `set shows ${near.instances} of ${near.placed} instances in ${near.draws} draw call`);
+ok(set.group.children.length === 1 && set.group.children[0].isBatchedMesh, 'the whole set is a single batched mesh');
+const farTris = near.tris; set.update({ x: 0, y: 0, z: 0 }, true);
 set.update({ x: 9000, y: 0, z: 9000 }, true); ok(set.stats().instances === 0 && set.stats().draws === 0, 'everything beyond the last distance is culled');
-set.update({ x: 0, y: 0, z: 0 }, true); const again = set.stats(); ok(again.tris === near.tris, 'returning gives the same triangles');
+set.update({ x: 0, y: 0, z: 0 }, true); ok(set.stats().tris === farTris, 'returning gives the same triangles');
+set.setQuality(0); set.update({ x: 0, y: 0, z: 0 }, true); ok(set.stats().tris < farTris && set.stats().placed === 80, `quality 0 keeps every instance and lowers triangles (${set.stats().tris} < ${farTris})`);
 const mesh = set.group.children[0]; let freed = 0; mesh.geometry.addEventListener('dispose', () => freed++);
-set.dispose(); ok(freed === 1 && set.group.children.length === 0 && set.stats().groups === 0, 'dispose frees geometry and meshes');
+set.dispose(); ok(freed === 1 && set.group.children.length === 0 && set.stats().placed === 0, 'dispose frees the batch and empties the set');
 let threw = false; try { createNaturalSet('chandra').add('tree', 'nothing', 0, 0, 0); } catch { threw = true; } ok(threw, 'an unknown kind is refused');
 process.exit(bad ? 1 : 0);
