@@ -165,19 +165,20 @@ for (const [i, [z0, z1, h, c]] of [[-1321, -1302, 30, 0x4f6f86], [-1301, -1283, 
   at(0, 28.6, -3.7, 17.6, 17.2, .5, 0xc4b796); at(0, 28.6, -3.42, 15.6, 15.2, .1, 0x3a3630); at(0, 37.6, -3.3, 19, .9, 1.4, 0xb7ab90); at(0, 19.6, -3.3, 19, .9, 1.4, 0xb7ab90);
   // the forecourt closes the drop between the port's edge and the colonnade
   put(-1199, 26.4, -1243, 82, 7.2, 6.2, 0x9c927c, { solid: true });
+  put(-1155.4, 26.4, -1243, 5.3, 7.2, 6.2, 0x9c927c, { solid: true }); put(-1136.55, 27, -1243, 1.4, 8.2, 6.2, 0x8c8472, { solid: true }); // and the slots either side of the gate
   for (const x of [-1232, -1215, -1183, -1166]) { put(x, 30.45, -1242.4, 5, .9, 1.6, 0x6d7470, { solid: true }); put(x, 31.05, -1242.4, 4.6, .6, 1.2, 0x5f7d4a); }
 }
 export const BALANCE = Object.freeze({ x: -1199, y: 58.6, z: -1249.6, r: 7 }); // a dial on the Tariff House's south face, not on the roof: the lanes are overhead
 // The Underrise arcade: below the lower street, facing the port, the retaining wall is a row of open trades. The bays come
 // from the street-front kit; `stand` is the plain version drawn until they load and on the lowest setting.
 const props = [], stand = [];
-const show = (x, y, z, w, h, d, c, o = {}) => stand.push({ x, y, z, w, h, d, c, ...o });
+const show = (x, y, z, w, h, d, c, o = {}) => stand.push({ x, y, z, w, h, d, c, id: props.at(-1).id, ...o }); // each plain piece stands in for the model just placed
 export const ARCADE = Object.freeze({ x0: -1086, x1: -1036, bays: 15, pitch: 3.2, z: -1241.35, front: -1240.5 });
 {
   const kinds = ['frontage-repair', 'frontage-grocer', 'frontage-teahouse', 'frontage-grocer', 'frontage-repair', 'frontage-teahouse', 'frontage-clothier'], tint = [0x4a4f54, 0x5a4636, 0x3f5a5a, 0x5a4636, 0x4a4f54, 0x3f5a5a, 0x6a4a5a];
   for (let k = 0; k < ARCADE.bays; k++) {
     const x = ARCADE.x0 + 1 + (k + .5) * ARCADE.pitch, c = tint[k % 7], z = ARCADE.z; props.push({ id: kinds[k % 7], at: [x, 30, z], ry: 0 });
-    show(x, 33.3, z - .4, 3.2, 6.6, .2, c); show(x, 31.7, z - .25, 2.5, 2.4, .1, 0xffcf90, { glow: .6 }); show(x, 30.45, z + .3, 2.5, .9, .5, 0x6a5a48); show(x, 33.2, z + .3, 3, .12, 1, [0xb8465a, 0xd9a441, 0x3f8a8a][k % 3], { rx: .2 }); show(x, 35, z - .25, 1.6, 1.4, .1, 0xffd9a0, { glow: .5 });
+    show(x, 33.3, z - .4, 3.2, 6.6, .2, c); show(x, 31.7, z - .25, 2.5, 2.4, .1, 0xffcf90, { glow: .6 }); show(x, 30.45, z + .3, 2.5, .9, .5, 0x6a5a48); for (const u of [-.75, 0, .75]) show(x + u, 31.9 + (k + u * 4) % 2 * .3, z - .12, .5, .5, .16, [0xc9763d, 0x3f8a8a, 0xb0463c, 0x7fae5a][(k * 3 + u * 4 + 3) % 4]); show(x, 33.2, z + .3, 3, .12, 1, [0xb8465a, 0xd9a441, 0x3f8a8a][k % 3], { rx: .2 }); show(x, 35, z - .25, 1.6, 1.4, .1, 0xffd9a0, { glow: .5 });
   }
   // what stands on the Tariff House forecourt: two haulers waiting for the scales and the crew bus
   for (const [id, x, w, h, l, c] of [['freight-hauler', -1223.5, 3, 2.55, 6.16, 0xa8794a], ['crew-bus', -1199, 3.2, 3.3, 7.13, 0x5f8a88], ['freight-hauler', -1174.5, 3, 2.55, 6.16, 0x8a5f4a]]) {
@@ -206,12 +207,15 @@ export const ARRIVALS = Object.freeze({ x: -1114.5, half: 4, bays: [[-1188, -116
       if (k < n && k % 4 === 3 && !crossing) planter(x + half - 1.2, z + step / 2, 1.6, 2.6);
     }
   }
-  for (const [z, a, b] of [[-1024, 'GLASS MARKET  -  FOLLOW THE LAMPS', 'BERTHS 5 AND 6'], [-1068, 'SCALES AND TARIFF  -  AHEAD', 'BERTHS 3 AND 4'], [-1124, 'MARKET RISE  -  AHEAD', 'BERTHS 1 AND 2'], [-1168, 'MARKET RISE  -  LEFT AT THE TOWER', 'THE ANCHORAGE  -  ALL BERTHS']])
+  for (const [z, a, b] of [[-1024, 'GLASS MARKET  -  FOLLOW THE LAMPS', 'LANDING BERTHS  -  EITHER SIDE'], [-1068, 'SCALES AND TARIFF  -  AHEAD', 'LANDING BERTHS  -  EITHER SIDE'], [-1124, 'MARKET RISE  -  AHEAD', 'LANDING BERTHS  -  EITHER SIDE'], [-1168, 'MARKET RISE  -  LEFT AT THE TOWER', 'THE ANCHORAGE  -  ALL BERTHS']])
     signs.push({ x, y: y + 3.1, z: z + .2, yaw: 0, w: 6, text: a, color: '#ffd9a0' }, { x, y: y + 3.1, z: z - .2, yaw: Math.PI, w: 6, text: b, color: '#6ff0e0' });
   // lamps set in the deck lead on from the last bay, past the tower, to the gate
   for (const [a, b, n] of [[[-1114.5, -1191], [-1137, -1203], 9], [[-1137, -1203], [-1145, -1236], 11]]) for (let k = 0; k < n; k++) { const t = (k + .5) / n; put(a[0] + (b[0] - a[0]) * t, y + .03, a[1] + (b[1] - a[1]) * t, .7, .04, .7, k % 3 ? 0xffdfa6 : TEAL, { glow: 1.4 }); }
   // the square before the gate: seats and trees either side of the way through, and the crew bus stop
   for (const [px, pz] of [[-1153.5, -1234], [-1153.5, -1212], [-1134.5, -1232]]) planter(px, pz, 2.6, 2.6);
+  for (const pz of [-1232, -1214]) { // the cab rank
+    props.push({ id: 'civic-skycab', at: [-1161, y, pz], ry: 0 }); walls.push({ x0: -1162.4, x1: -1159.6, y0: y, y1: y + 2.8, z0: pz - 2.5, z1: pz + 2.5 }); show(-1161, y + .8, pz, 2.4, .9, 4.6, 0xd9a441); show(-1161, y + 1.8, pz, 2, 1.1, 2.6, 0x3a4a52);
+  }
   props.push({ id: 'transit-stop', at: [-1154, y, -1223], ry: Math.PI / 2 }); walls.push({ x0: -1155.3, x1: -1154.4, y0: y, y1: y + 2.9, z0: -1226.2, z1: -1219.8 }); show(-1155.1, y + 1.3, -1223, .12, 2.6, 6.2, 0x7fb0ac); show(-1154, y + 2.8, -1223, 2.4, .14, 6.4, 0x2f6f70);
 }
 // Planted banks in the three-metre slots between the boulevard and the district decks

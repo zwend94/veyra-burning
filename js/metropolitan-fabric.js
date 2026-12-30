@@ -33,6 +33,12 @@ function painted(kit) {
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3, true)); geo.setAttribute('color', new THREE.Float16BufferAttribute(col, 4));
   const mesh = new THREE.Mesh(geo, paint); mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; return mesh;
 }
+// The plain version of every model that is not there: all of them at first and on low, only the missing ones after a load.
+function standIn(on, loaded) {
+  if (on.plain) { on.plain.removeFromParent(); on.plain.geometry.dispose(); on.plain = null; }
+  const k = new Kit(); let n = 0; for (const b of RISE.stand) if (!loaded.has(b.id)) { k.box(b.x, b.y, b.z, b.w, b.h, b.d, b.c, { flat: true, glow: b.glow, rx: b.rx }); n++; }
+  if (n) { on.plain = painted(k); on.plain.name = 'Market Rise plain fronts'; on.group.add(on.plain); }
+}
 function buildStreet() {
   const k = new Kit(), upper = new Kit(), { x, y, z, r } = BALANCE; // two halves, so a view of one end does not draw the other
   for (const p of RISE.pieces) (p.z < -1282 || p.x > -1003 ? upper : k).box(p.x, p.y, p.z, p.w, p.h, p.d, p.c, { flat: true, glow: p.glow, rx: p.rx, rz: p.rz });
@@ -42,18 +48,16 @@ function buildStreet() {
   const group = new THREE.Group(); group.name = 'Market Rise';
   group.add(painted(k), painted(upper));
   if (typeof document !== 'undefined') for (const s of buildCompactSignBatches(RISE.signs.map(s => ({ ...s, options: { ratio: 7, bg: '#14181d', frame: false } })))) { s.userData.owned = true; group.add(s); }
-  const p = new Kit(); for (const b of RISE.stand) p.box(b.x, b.y, b.z, b.w, b.h, b.d, b.c, { flat: true, glow: b.glow, rx: b.rx });
-  const plain = painted(p); plain.name = 'Market Rise plain fronts'; group.add(plain);
-  roots.city.add(group); street = { group, plain, leases: [], loaded: 0, asked: false, tier: 0, epoch: ++epoch };
+  roots.city.add(group); street = { group, plain: null, leases: [], loaded: 0, asked: false, tier: 0, tries: 0, again: 0, epoch: ++epoch }; standIn(street, new Set());
 }
 function dropStreet() {
-  if (!street) return; epoch++; dropModels();
+  if (!street) return; epoch++; if (street.asked) dropModels();
   street.group.removeFromParent(); street.group.traverse(o => { if (!o.isMesh) return; o.geometry.dispose(); if (o.userData.owned) { o.material.map.dispose(); o.material.dispose(); } }); street = null;
 }
 // Library models on this street: trees on the banks, the arcade's shop bays, vehicles at the scales. Loaded only when near at
 // medium and above, then merged by material, so seven models cost three draws. The first lease with each material is held
-// for as long as it is drawn; the others go straight back. A model that fails to load leaves the plain fronts standing.
-const MODELS = [['street-tree', RISE.trees.map((t, i) => ({ at: t, ry: i * 2.1, size: V3(1.15, 1 + i % 3 * .16, 1.15) }))], ...[...new Set(RISE.props.map(p => p.id))].map(id => [id, RISE.props.filter(p => p.id === id)])];
+// for as long as it is drawn; the others go straight back. A model that fails to load leaves its own plain version standing.
+const MODELS = [...[...new Set(RISE.props.map(p => p.id))].map(id => [id, RISE.props.filter(p => p.id === id)]), ['street-tree', RISE.trees.map((t, i) => ({ at: t, ry: i * 2.1, size: V3(1.15, 1 + i % 3 * .16, 1.15) }))]]; // shop fronts first: the first model to bring a material sets its finish
 const v3 = new THREE.Vector3(), ONE = V3(1, 1, 1);
 function mergeParts(parts) {
   let nv = 0, ni = 0; for (const { geo } of parts) { nv += geo.attributes.position.count; ni += geo.index.count; }
@@ -81,12 +85,12 @@ async function askModels(quality) {
     }
     const models = new THREE.Group(); models.name = 'Market Rise models';
     for (const { material, parts } of sets.values()) { const m = new THREE.Mesh(mergeParts(parts), material); m.matrixAutoUpdate = false; models.add(m); }
-    mine.group.add(models); mine.models = models; mine.leases = [...held]; mine.loaded = ready.length; mine.plain.visible = ready.length < MODELS.length;
+    mine.group.add(models); mine.models = models; mine.leases = [...held]; mine.loaded = ready.length; standIn(mine, new Set(ready.map(g => g.id))); if (ready.length < MODELS.length && mine.tries++ < 3) mine.again = performance.now() + 20000;
   } catch { held.clear(); } finally { for (const { lease } of ready) if (!mine.leases.includes(lease)) lease.release(); }
 }
 function dropModels() {
   if (!street) return; street.epoch = ++epoch; street.asked = false; street.models?.removeFromParent(); street.models?.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
-  for (const l of street.leases) l.release(); street.models = null; street.leases = []; street.loaded = 0; street.plain.visible = true;
+  for (const l of street.leases) l.release(); street.models = null; street.leases = []; street.loaded = 0; street.again = 0; standIn(street, new Set());
 }
 // Lets the districts' own crowds walk the rise. Their people, seeds and head count are untouched: nodes are only added, once.
 const joined = new WeakSet();
@@ -113,9 +117,9 @@ export function updateFabric(eye, quality = G.quality) {
   joinCrowds(); if (street) paceCrowds();
   const reach = quality === 0 ? 330 : 520;
   if (!street && d < reach) buildStreet(); else if (street && d > reach + 80) dropStreet();
-  if (street?.asked && (quality === 0 || d > 380 || street.tier !== quality)) dropModels();
+  if (street?.asked && (quality === 0 || d > 380 || street.tier !== quality || street.again && performance.now() > street.again)) dropModels(); // a model that failed is asked for again, three times at most
   if (street && !street.asked && quality > 0 && d < 310) { street.tier = quality; askModels(quality); }
 }
 export function releaseFabric() { dropStreet(); dropCloth(); clear?.(); clear = null; }
 const triangles = o => { let n = 0; o?.traverse(m => { if (m.isMesh) n += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); }); return Math.round(n); };
-export const fabricStats = () => ({ masses: masses.length, lights: lights.length, massTriangles: (masses.length + lights.length) * 12 + triangles(cloth), cloth: cloth?.count || 0, street: !!street, streetTriangles: triangles(street?.group), models: street?.loaded || 0, modelDraws: street?.models?.children.length || 0 });
+export const fabricStats = () => ({ masses: masses.length, lights: lights.length, massTriangles: (masses.length + lights.length) * 12 + triangles(cloth), cloth: cloth?.count || 0, street: !!street, streetTriangles: triangles(street?.group), models: street?.loaded || 0, plain: (street?.plain?.geometry.attributes.position.count || 0) / 36, modelDraws: street?.models?.children.length || 0 });

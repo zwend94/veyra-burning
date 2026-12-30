@@ -1,6 +1,7 @@
 // The metropolitan fabric: clear of lanes, roads, pads, the seeded city and every walkable place; streamed and released.
 import assert from 'node:assert/strict';
 import { imp, root } from './node-dom.mjs';
+let missing = null; const disk = globalThis.fetch; globalThis.fetch = async u => missing && String(u).includes(missing) ? { ok: false } : disk(u); // before the asset library is loaded, which keeps the first one it sees
 const { G, V3 } = await imp('core.js'), W = await imp('world.js'), C = await imp('city.js'), F = await imp('metropolitan-plan.js'), M = await imp('metropolitan-fabric.js');
 const { DISTRICTS, buildDistrict } = await imp('districts.js');
 const N = await imp('surface-network.js'), P = await imp('metro-plan.js'), FR = await imp('compact-frontage.js'), { driveGround, makeGround } = await imp('ground.js');
@@ -81,10 +82,11 @@ for (const id of ['anchorage', 'glass']) { const p = G.places.find(q => q.id ===
 assert.ok(F.fabricBoxes.slice(0, F.UNDER.flatMap(u => [...u.hull, ...u.shacks]).length).every(b => b.noland), 'a ledge never counts as arriving at the district above');
 assert.ok(s.massTriangles < 46000 && s.streetTriangles < 34000, `triangle allowance ${s.massTriangles} ${s.streetTriangles}`);
 // the street-front bays, vehicles and trees load once each, change detail with the setting, and are all given back
-{ const { readFile } = await import('node:fs/promises'), web = globalThis.fetch; globalThis.fetch = async u => { u = new URL(u); assert.equal(u.protocol, 'file:'); u.search = ''; return new Response(await readFile(u)); };
-  const { assetResources } = await imp('asset-library.js'), wait = async n => { for (let i = 0; i < 100 && M.fabricStats().models < n; i++) await new Promise(r => setTimeout(r, 50)); assert.equal(M.fabricStats().models, n); }, kinds = new Set(F.RISE.props.map(p => p.id)).size + 1;
+{ const { assetResources } = await imp('asset-library.js'), wait = async n => { for (let i = 0; i < 100 && M.fabricStats().models < n; i++) await new Promise(r => setTimeout(r, 50)); assert.equal(M.fabricStats().models, n); }, kinds = new Set(F.RISE.props.map(p => p.id)).size + 1;
   for (const q of [2, 1]) { M.updateFabric(V3(-1100, 40, -1255), q); await wait(kinds); assert.ok(assetResources().leases > 0 && assetResources().leases <= 3, 'only the leases whose materials are drawn are held'); assert.ok(M.fabricStats().modelDraws <= 3, 'seven models in three draws'); assert.ok(M.fabricStats().streetTriangles < 70000, 'street with its models'); }
-  M.updateFabric(V3(-1100, 40, -1255), 0); assert.equal(assetResources().leases, 0, 'nothing is held on the lowest setting'); globalThis.fetch = web; report.models = kinds;
+  // one missing file leaves only its own plain version, and the rest still arrive
+  { missing = 'crew-bus'; M.updateFabric(V3(-1100, 40, -1255), 0); M.updateFabric(V3(-1100, 40, -1255), 1); await wait(kinds - 1); assert.equal(M.fabricStats().plain, F.RISE.stand.filter(b => b.id === 'crew-bus').length); missing = null; }
+  M.updateFabric(V3(-1100, 40, -1255), 0); assert.equal(assetResources().leases, 0, 'nothing is held on the lowest setting'); report.models = kinds;
   for (const p of F.RISE.props) { near.length = 0; F.fabricNear(p.at[0], p.at[2], .6, near); assert.ok(near.some(b => b.y0 <= 30 && b.y1 > 31), `${p.id} is solid whether or not its model has arrived`); } }
 M.updateFabric(V3(-1100, 40, -200), 2); assert.equal(M.fabricStats().street, false, 'street detail leaves with distance');
 M.updateFabric(V3(4000, 40, 4000), 2); assert.equal(M.fabricStats().cloth, 0, 'awnings leave with distance');

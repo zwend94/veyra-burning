@@ -9,6 +9,9 @@ const V = process.env.VB_VIEWS ? JSON.parse(fs.readFileSync(process.env.VB_VIEWS
   ["core-east", "glass", 0.12, [-600, 330, -1000], [-1500, 140, -1400]],
   ["port-air", "anchorage", 0.12, [-930, 140, -930], [-1120, 35, -1120]],
   ["port-arrival", "anchorage", 0.12, [-1140, 32.2, -1130], [-1185, 52, -1260]],
+  ["arrivals", "anchorage", 0.12, [-1112, 32.2, -1008], [-1116, 33, -1060]],
+  ["gate-square", "anchorage", 0.12, [-1127, 33, -1198], [-1152, 32.5, -1234]],
+  ["port-low", "anchorage", 0.12, [-1060, 48, -1010], [-1130, 32, -1130]],
   ["rise-foot", "anchorage", 0.12, [-1145, 32, -1222], [-1080, 42, -1262]],
   ["arcade", "anchorage", 0.12, [-1092, 32, -1235.2], [-1062, 33.2, -1241.5]],
   ["forecourt", "anchorage", 0.12, [-1156, 32.2, -1234.5], [-1195, 33.5, -1244]],
@@ -35,7 +38,7 @@ const V = process.env.VB_VIEWS ? JSON.parse(fs.readFileSync(process.env.VB_VIEWS
       for (let i = 0; i < 24; i++) step(1 / 30);
       const aim = () => { env.t = t; cam.position.copy(e); cam.lookAt(...look); cam.updateMatrixWorld(true); };
       aim(); streamCity(e, true); updateSurfaceRoads(e, G.quality); aim();
-      for (let i = 0; i < 2; i++) { VB.draw(); aim(); await wait(500); } // library models arrive between draws
+      for (let i = 0; i < 6; i++) { step(1 / 30); updateSurfaceRoads(e, G.quality); VB.draw(); aim(); await wait(700); } // library models arrive between draws
       VB.draw(); const image = renderer.domElement.toDataURL('image/png'), i = renderer.info; return { image, draws: i.render.calls, ktris: Math.round(i.render.triangles / 1000), geometries: i.memory.geometries, textures: i.memory.textures };
     }, [place, t, eye, look]);
     fs.writeFileSync(path.join(shots, `veyra-gfx-${tag}${phone ? '-phone' : ''}-${name}.png`), Buffer.from(out[name].image.split(',')[1], 'base64')); delete out[name].image;
