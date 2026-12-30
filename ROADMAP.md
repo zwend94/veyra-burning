@@ -15,6 +15,12 @@ The permanent base game opens on five interconnected starting planets. Expanded 
 
 ## Master development sequence
 
+**Gameplay and playtest remediation checkpoint — 2026-12-29 19:29 CST.**
+
+Source snapshot `404a4d0668caa8deae474364ddd681a22563ea74`; subsequent #450 merged as `72cdd79` during documentation. Eight local releases since 18:50 (including #450): Neret's four filed guarantees, landscape coach visibility, Ashwater near-ground approach feedback, Grain Run consequences and obsolete-callback refusal, mobile Controls guide, Dead Weight return navigation and offscreen desktop marker clearance; these advance existing milestones 1/5/9/11/12/13 without adding requirements. See [exact QA](QA_REPORT.md#fourth-gameplay-integration-and-playtest-evidence--2026-12-29-1929-cst) and the separately maintained [54-ticket ledger](docs/BASE_GAME_IMPLEMENTATION_HANDOFF.md). Owner PT001 remains excluded. Current production deployment and physical-device acceptance are separate.
+
+Actual bounded software-browser evidence adds Parallax and Aulren purchases/persistence, but Votive residence remains a partial retrieval fixture; no whole-world accessibility completion. Open Water's actual ordinary service path and saved reward passed, yet strict phone memory failed 326.2 MiB / 260 MiB; resource acceptance remains P0 and no budget changed. The owner controls #424 architecture review-only and merge, including a reproducible stale deferred-rejection callback contract risk; #425 depth/shared encounter architecture is still independently owned. No new worlds activated, no competing renderer or data architecture and no alteration of the master roadmap.
+
 **Gameplay and playtest remediation checkpoint — 2026-12-29 18:50 CST.**
 
 51 independently reviewed gameplay PRs and four checkpoint/ledger PRs have merged from the 17:29 starting main. Public production verified READY at `50e4c5d557c7539e188ee5a51a7b79dc8e59a073` at this capture. The [18:29 individual 54-ticket register](docs/BASE_GAME_IMPLEMENTATION_HANDOFF.md) (merged #428 at 0d3b3f2e) excludes PT001 and records original-scope acceptance separately from partial/blocked work and physical-device evidence. Subsequent scope acceptance of the actual six-region Elyndra air traffic and three registered Kharuun desert variants is being assessed against the original wording by the single ledger owner; do not infer full world/vehicle catalogue coverage.
