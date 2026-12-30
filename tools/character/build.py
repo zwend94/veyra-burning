@@ -103,6 +103,7 @@ def assemble(h, H, pal, tier, uvs, carrier, skin_design, occluder):
         if bare_skin: moving, S, uv = True, {k: np.zeros((len(V), 3)) for k in morphs}, p.uv
         C = np.column_stack([C, np.full(len(C), 1 - slot(C, pal) / 15)])  # the slot rides in the unused vertex alpha
         N, fn = corner_normals(V, T, p.smooth)
+        if hasattr(p, 'N'): N = p.N  # hair is shaded by the head it lies on, not by each clump's own section
         if N is None: V, C, uv, W, N, T = V[T].reshape(-1, 3), C[T].reshape(-1, 4), uv[T].reshape(-1, 2), {k: w[T].ravel() for k, w in W.items()}, np.repeat(fn, 3, 0), np.arange(len(T) * 3).reshape(-1, 3)
         put('face' if moving else 'body', mat, V, T, N, C, uv, W, S, getattr(p, 'lock', None))
     # skin: head and hands reduced separately, faces inside the mouth coloured by hand
@@ -110,7 +111,9 @@ def assemble(h, H, pal, tier, uvs, carrier, skin_design, occluder):
     for faces, uv, count, inn in ((H.head_faces[bare], uv_head[bare], hd, inner), (H.hand_faces, uv_hand, hn, None)):
         ids, inv = np.unique(h.F[faces], return_inverse=True); V = h.V[ids]; keep = np.zeros(len(V))
         if inn is not None: d = np.minimum(np.linalg.norm(V - e, axis=1), np.linalg.norm(V - e * [-1, 1, 1], axis=1)); keep = np.clip(np.exp(-(d / .030) ** 2) + np.exp(-(np.linalg.norm((V - m) / [1.3, 1, 1], axis=1) / .030) ** 2) + (np.exp(-(np.linalg.norm(V[:, None] - H.ears[None], axis=2).min(1) / .026) ** 4) * H.keep_ears if H.keep_ears else 0) + H.keep_skull * smooth(1.69, 1.72, V[:, 1]), 0, 1)
-        P, T, U = reduced(V, inv.reshape(-1, 4), uv, count, keep, [.35, .8, 2, 3][tier]); N, _ = corner_normals(P, T); get = carrier.at(P, N); w = get(h.weights); W = {n: w[:, i] for i, n in enumerate(h.joints)}; S = {k: get(h.shapes[k]) for k in morphs}
+        P, T, U = reduced(V, inv.reshape(-1, 4), uv, count, keep, [.35, .8, 2, 3][tier]); N, _ = corner_normals(P, T); get = carrier.at(P, N); w = get(h.weights)
+        W = {n: w[:, i] for i, n in enumerate(h.joints)}; S = {k: get(h.shapes[k]) for k in morphs}
+        if inn is not None: P = H.sunk(P, [.009, .007, .003, 0][tier])
         print('   ', TIER[tier], 'skin', len(T), 'of', count, flush=True)
         # split vertices along UV seams
         key = np.concatenate([T.reshape(-1, 1), np.round(U.reshape(-1, 2) * 8192).astype(int)], 1); uq, first, back = np.unique(key, axis=0, return_index=True, return_inverse=True); src = uq[:, 0]; UV = U.reshape(-1, 2)[first]; plain = UV[:, 0] > .90; plain &= UV[:, 1] > .85; col = np.ones((len(src), 3))
@@ -161,7 +164,7 @@ def main():
     p = argparse.ArgumentParser(); p.add_argument('id'); p.add_argument('--data', required=True); p.add_argument('--out', required=True); p.add_argument('--tiers', default='0,1,2,3'); p.add_argument('--blend', action='store_true'); p.add_argument('--keep-maps', action='store_true', help='reuse the PNG maps of an earlier run')
     a = p.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else None); t0 = time.time(); say = lambda *x: print(f'[{time.time() - t0:5.1f}s]', *x, flush=True)
     recipe = json.load(open(os.path.join(HERE, 'recipes', a.id + '.json'))); os.makedirs(a.out, exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True)
-    h = Human(a.data, recipe); heads.Head.HAIRLINE = recipe.get('hairline', heads.Head.HAIRLINE); H = heads.Head(h, recipe['seed']); H.beard_on, H.age, H.under = recipe.get('beard', True), recipe.get('age', 1.0), recipe.get('under_hair', .42); H.freckles, H.keep_ears, H.head_detail = recipe.get('freckles', 0), recipe.get('keep_ears', 0), recipe.get('head_detail', 1); H.keep_skull = recipe.get('keep_skull', 0); H.ears = np.array([h.V[np.linalg.norm(h.target('ears/%s-ear-scale-incr' % s), axis=1) > .02].mean(0) for s in 'lr']) if H.keep_ears else None; pal = {k: lin(int(v, 16)) for k, v in recipe['palette'].items()}; SLOTS.update({k: i + 1 for i, g in enumerate(recipe.get('tint', [])) for k in ([g] if isinstance(g, str) else g)}); GLOVES[:] = [pal['glove']] if 'glove' in pal else []; make = design.DESIGNS[a.id]
+    h = Human(a.data, recipe); heads.Head.HAIRLINE = recipe.get('hairline', heads.Head.HAIRLINE); H = heads.Head(h, recipe['seed']); H.beard_on, H.age, H.under, H.sideburn = recipe.get('beard', True), recipe.get('age', 1.0), recipe.get('under_hair', .42), recipe.get('sideburn', 0); H.freckles, H.keep_ears, H.head_detail = recipe.get('freckles', 0), recipe.get('keep_ears', 0), recipe.get('head_detail', 1); H.keep_skull = recipe.get('keep_skull', 0); H.ears = np.array([h.V[np.linalg.norm(h.target('ears/%s-ear-scale-incr' % s), axis=1) > .02].mean(0) for s in 'lr']) if H.keep_ears else None; pal = {k: lin(int(v, 16)) for k, v in recipe['palette'].items()}; SLOTS.update({k: i + 1 for i, g in enumerate(recipe.get('tint', [])) for k in ([g] if isinstance(g, str) else g)}); GLOVES[:] = [pal['glove']] if 'glove' in pal else []; make = design.DESIGNS[a.id]
     f = h.F[h.groups['helper-l-eye']]; v = h.V[np.unique(f)]; H.eye_r = np.ptp(v[:, 0]) / 2; full, face = make(h, H, pal, design.TIERS[2]); say('fitted')
     WORLD.update(bind_pose());
     for b, (parent, t) in BONES.items():

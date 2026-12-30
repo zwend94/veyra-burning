@@ -4,6 +4,7 @@
 // (tests/asset-places.mjs holds them to that).
 import { waystation } from './orbit-dressing.js';
 import { KPOS } from './khland.js';
+import { KHARUUN_CRAFT } from './craft-places.js';
 
 const p = (id, x, z, turn = 0, more) => Object.freeze({ id, at: [x, z], turn, ...more });
 export const ASHWATER_PLACES = Object.freeze([
@@ -104,7 +105,7 @@ export const GREEN_PLACES=Object.freeze([
  p('table-set',1940,616,0,{range:33,boxes:[[-1.192,0,-.662,1.112,1,1.172]]}),
  p('street-tree',1955,614,0,{range:38})
 ]);
-export const KHARUUN_PLACES = Object.freeze([...ASHWATER_PLACES, ...REACH_PLACES, ...WILD_PLACES,...FRONTIER_PLACES,...GREEN_PLACES]);
+export const KHARUUN_PLACES = Object.freeze([...ASHWATER_PLACES, ...REACH_PLACES, ...WILD_PLACES,...FRONTIER_PLACES,...GREEN_PLACES,...KHARUUN_CRAFT]);
 
 // In orbit: a waystation off the lanes, and craft waiting beside the two docks.
 const at = (x, y, z) => [KPOS.x + x, KPOS.y + y, KPOS.z + z];

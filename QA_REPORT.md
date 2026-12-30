@@ -1,4 +1,40 @@
 
+## Named figures' hair, beards, collars and cuffs — 2026-12-30
+
+Software Chromium in a 4-core container. No physical device or graphics card.
+
+| Check | Result |
+|---|---|
+| Browserless jobs, `suite.cjs --tier=1` | 158 of 158 |
+| Browser jobs: eight figures (all tiers, both hands present, no spikes), crowd people, talk, prologue on four screens, asset cache | 20 of 20, no retries |
+| `budget.cjs desktop`, alone | 84 of 84 rows |
+| `budget.cjs phone`, alone | 84 of 84 rows |
+| [Before and after](docs/asset-fidelity/characters/hair-cuffs.jpg), same camera and light, all eight | Looked at: scalp gaps, stray spikes and empty sleeves are gone |
+
+Integration reproduced the crowd palette bug in Blender 4.3.2 and verified that crop and knot meshes retain the HAIR slot at all four tiers. Literal RGB shade samples matched the named-figure builder. The shipped crowd GLBs were unchanged.
+
+Zenith: no exhibit added. The change repairs figures already placed in the game and adds no feature.
+
+## Equipment art pipeline release — 2026-12-30
+
+#517 (eight equipment families in `js/equip-families.js`, shared item thumbnails in `js/icons.js`) and #519 (equipment-asset research, documentation only) merged to main as `739385224274205f7807c95ba9470760a78900ee` and `cb8b1dc5b0920b514f7b42110632621a52e922ab`. No Blender binary or `bpy` module was available in the implementing session (`which blender` and `python3 -c "import bpy"` both failed), so `tools/blender/craft.py` was not used; the engine's own procedural `Kit` built the families instead — see the lesson in [docs/CHARACTER_EQUIPMENT.md](docs/CHARACTER_EQUIPMENT.md).
+
+| Check | Result |
+|---|---|
+| `node tests/equipment-appearance.mjs` | pass, 25 test meshes disposed (same count as before the change) |
+| `node tests/rpg-systems-browser.cjs desktop` | 20/20 ok, including `gear fits device {"over":0,"offenders":[]}`, no page errors |
+| `node tests/rpg-systems-browser.cjs phone` | 20/20 ok, same |
+| Full `js/*.js` syntax sweep (`node --check --input-type=module`) | clean |
+| `node tools/check-doc-links.cjs` | pass on both PRs |
+| Hosted Integration/Acceptance on the merge commit | [run 52839191768](https://github.com/zwend94/veyra-burning/actions/runs/52839191768) passed |
+| Vercel production | READY `dpl_GwKqjdG4AmF5bNqybN3Kd9i9YPRe` at this exact SHA; alias `veyra-burning.vercel.app` confirmed via the Vercel API; [production smoke run 52840230467](https://github.com/zwend94/veyra-burning/actions/runs/52840230467) passed |
+
+Software browser and rendering diagnostics were skipped: both are optional, manual-dispatch-only jobs (`.github/workflows/validation.yml`), not required merge checks, so the skip is expected policy, not a bypass. No physical device or hardware FPS claim. All tests above ran against the branch after merging latest main into it, to confirm no regression against the newer engine/content changes that had landed in the meantime.
+
+Three equipment-asset research passes (the full quaternius.com catalog, and the GitHub CC0 mirrors this repo already trusts) found no sci-fi-styled, wearable, CC0-licensed equipment pack. Two rigged/skinned stylised-fantasy candidates (Quaternius "Modular Character Outfits – Fantasy", KayKit "Character Pack: Adventures") are recorded in [docs/EXTERNAL_ASSET_LIBRARY.md](docs/EXTERNAL_ASSET_LIBRARY.md#equipment-and-wearable-candidates-for-a-future-rig-retarget-iteration-30-dec-2026) as leads for a possible future rig-retarget task; nothing was downloaded or wired in, per owner decision to stop research there.
+
+Zenith: no exhibit. Pure appearance/tooling change behind the existing equip/unequip API; no new shared economy state.
+
 ## Near facades in the other five districts — 2026-12-30
 
 Software Chromium in a 4-core container. No physical device or graphics card, so nothing here is a speed result. "Before" is the game without any near facades.
@@ -52,6 +88,50 @@ The counts include shadow passes and the moving crowd, so a few draws or triangl
 
 Zenith: no exhibit. This is scenery tied to its own districts, with no feature to try.
 
+## Combined asset batches and the Habes fix — 2026-12-30
+
+- Habes craft on `main` after #502: `capture-native` drew nothing for the court
+  barge and tea pavilion. After the declaration fix all seven Habes rows drew
+  base and High, no page errors. A new `craft-models` check failed before it.
+- On the combined tree with `main` through #502 and #514: Node suite 161/161;
+  `budget desktop` and `budget phone` exit 0, no limit changed. #519 (docs
+  only) was merged afterwards.
+- Browser playtests and physical devices: not run.
+
+## Free props for the public places — 2026-12-30
+
+- `intake-props`: 24 sources, each placed. `craft-models` and `asset-places`
+  passed; `galactic-resource-check`: 57 records, 129 asset origins.
+- All twelve captured in the game drawing base and High, no page errors. Medium
+  was checked on the contact sheet only.
+- Fixed before commit: a pail and a table sharing space with a neighbour.
+- Node suite 158/158; `budget desktop` and `budget phone` exit 0, no limit
+  changed.
+- Browser playtests and physical devices: not run.
+
+## Kharuun district craft — 2026-12-30
+
+- `craft-models`: 24 originals, three tiers each, all placed. `asset-places`
+  passed, including walls, prompts, roads and other models for the new rows.
+- All eight captured in the game drawing the base and High tiers at their
+  placements, no page errors. Medium was checked on the contact sheet only.
+- Two placement faults were found and fixed: the finder's prompt margin was
+  looser than the test's, and the survey tent stood hidden behind a shelter.
+- Node suite 158/158; `budget desktop` and `budget phone` exit 0, no limit
+  changed. Trial merge with #502 at `ad73b078` is in the integration note.
+- Browser playtests were not run on this branch, and no physical device.
+
+## Converted free clips (#523) — 2026-12-30
+
+Software Chromium in a cloud container. No physical device.
+
+- `node tests/suite.cjs --tier=1 node-`: 159 of 159 pass. `tests/animation.mjs` also checks that the converted clips are CC0 and shipped as `library.json` holds them.
+- `tests/animation-live.cjs`, desktop and phone viewports: pass, including `explain` in Odessa's real conversation and `sit` on a Slack Hawser patron.
+- `retarget.py` gave the same `library.json` twice; converting the authored data without the library left `js/anim-data.js` unchanged.
+- Looked at: converted against authored still poses on Odessa's rig. Motion was judged from the channel ranges, not watched.
+- After merging main with #502, which changes `js/crowd.js`: the in-game animation check passed again at both sizes.
+- Not rerun: frame budgets, crowd figures and the model check. No runtime module changed; the clip data went from 86 to 83 KB.
+
 ## Master integration candidate — #502
 
 | Source PR | Exact source head | Scope in the candidate |
@@ -63,6 +143,7 @@ Zenith: no exhibit. This is scenery tied to its own districts, with no feature t
 | #516 | `0a6dbfa20fc50e92274d82f966efaa0003a84acd` | Independent runtime checks and Sevenbridge memory handoff |
 
 Documentation conflicts were resolved by preserving evidence from both sources. The vendor authoring fixture now runs through Tier 1 with the asset group. Check the combined native city fingerprint, asset capacity and lifecycle, exact candidate Acceptance, and desktop/touch routes before release. The [prior #502 evidence](https://github.com/zwend94/veyra-burning/pull/502) includes the isolated touch pass and the earlier grouped peak failure. Production verification is pending a merge.
+
 ## Authored animation prototype (#514) — 2026-12-30
 
 Software Chromium in a cloud container. No physical device.
@@ -211,6 +292,19 @@ Software Chromium only; no physical device, no visual sign-off, performance budg
 
 Software Chromium only; no physical device and no visual sign-off. Passing: `tests/mission-presentation.mjs` (13), `objective-tracker.cjs`, `mission-hud.cjs` desktop/phone/phone-wide (class colours, tracker 340x79 desktop, 117x134 expanded phone, 240x32 landscape: all within 30% x 40%; per-category collapse and persistence; `;` and the Missions button hide panels and diamonds and keep collapse; Missions button adjacent to More; no overlap with health, radar or touch controls; map tab filters and 6 pins; journal default view), `map.cjs`, `map-planets.cjs`, `desktop-edge-markers.cjs`, `flight-coach-visibility.cjs`, `mobile-ux.cjs` phone and phone-wide, `opening.cjs`. Existing tests changed on purpose: touch categories expand independently; the category header replaces the per-card restore button. Not verified (owner: live Convergence activation is not a blocker; folding those events into the top campaign tier is a follow-up): Convergence (pink) and act-world (blue) classes in live play, save reload and travel marker rebuild, performance budgets, 117 px portrait legibility, journal givers beyond story, Convergence, the five side quests and the current world's campaign. Presentation only: no save field, progression or reward changed; preferences are in localStorage `vb.mission-hud.v1`. Zenith coverage: exception, UI-only.
 
+## Hidden meshes were freed over and over — 2026-12-30
+
+Software Chromium, local container and GitHub-hosted. No physical device.
+
+`js/gpu.js` frees the graphics memory of meshes nobody can see. It forgot each one after freeing it, so it found and freed it again on every other sweep, in every world, for as long as the mesh stayed hidden. It now tracks a hidden mesh only while the renderer has it uploaded.
+
+- **Garbage from landing at Sevenbridge to the notice board** (touch, sampled): 17.3 MB before, 5.6 MB after.
+- **Touch peak against its unchanged 260 MB ceiling**, run alone, local: main 248, 257, 260; with the fix 235, 240, 248. GitHub-hosted: before 236 to 264, 2 of 7 failed; with the fix 236, 239, 247, 249, 249, 259, 0 of 6 failed. One reading 1 MB under the ceiling means a rare failure is still possible.
+- **Nothing extra stays uploaded:** draws, triangles, geometries and textures in Sevenbridge, and geometries after leaving, are identical to main on both sizes.
+- **Checks:** 159 of 159 `node-` jobs. `node-gpu-sweep` is new and fails on the old code. Hosted, first attempt: Sevenbridge desktop and touch, both budgets, orbital views, metro, Chandra travel, zone recovery, Elyndra desktop and Habes.
+
+**Tried and not kept.** Remembering the radar's size instead of asking the page: no change. Reusing the array in `solid()`: same boxes and speed, no less garbage. What is left is spread thinly over the HUD, crowd and radar.
+
 ## Recovered Foundry industrial haul-lane paint
 
 - The historical street-art sketch `f63e42ed` was not blindly restored. Current native Foundry geometry identified original x8 lane conflicts with crates, pipe supports and landing circle; only two surveyed paint-only edges x24/x28, z−36…76 were authored using existing deck batch. 58 marks, +116 triangles, exact 8 district meshes unchanged (13464→13580 triangles) and all collision/navigation/interaction/parked/pad/lamp metadata fingerprint unchanged `5b745817b08fdac4adf98f22d93553f37a014194d176b1c8ad99ece119c7e543`. Existing `node tests/district-looks.mjs` passes, extended to check all new indexed triangles, clear solid equipment and pad envelopes.
@@ -305,7 +399,6 @@ Ten models, twenty new GLBs, one change to `js/metro.js`. [Costs, pictures and l
 ## Convergence refugee-aid opening and Ashwater decision — 2026-12-29
 
 Scope: original Convergence dialogue and objective clarity for the existing Act I and II rescue/aid route; no new job, system, locks, canonical IDs, or reward changes. A native callback regression on the existing Ashwater aid checkpoint reproduced a previously committed choice being offered again after immediate Format-2 reopen; the idempotent contact receipts could then disagree with a replacement choice. The correction uses the existing fixed-response guard for the `kharuun` decision. Negative control by removing just that guard extension exits 1 (the original outcome was replaced by the choice prompt). Corrected `node tests/convergence.mjs` passes both aid outcomes, immediate save/load, stale callback refusal, original relationship deltas, six stable steps and original 500-credit/180-XP job values; also validates 3,072 choice combinations, all five endings and 78 conversations. `node tests/campaign-persistence.mjs`, `node tests/onboarding.mjs`, and `git diff --check` pass. Native callback/state tests only; new ordinary browser/device acceptance not performed. The native Zenith table continues using the same saved decisions; no new sandbox or fixture is required.
-
 
 ## PT008 original Broken Compass dialogue — 2026-12-29
 
@@ -491,8 +584,6 @@ Held and in progress at snapshot: #402 purple marker actual rendered overlap cor
 ## Convergence Zenith finalized terms persistence — 2026-12-29
 
 Actual native table callback negative control against original runtime failed the final-decision receipt assertion (undefined versus true). Corrected `tests/convergence.mjs` verifies freely renegotiating all three clauses before close, rejecting stale prior-round close, exactly one saved validated receipt before acknowledgment, immediate Format 2 restore of the same signed count and Comptroller Solo guidance, stale session callbacks and direct closed-clause mutation rejected. Original 4 checkpoints/500 credits/180 XP, 3,072 combinations and five endings preserved; no premature payout, campaign lock or completion. Native convergence, campaign persistence and onboarding pass; no new ordinary browser/physical confidence claim.
-
-
 
 ## Release verification #379 — 2026-12-29 17:21 CST
 
@@ -875,9 +966,7 @@ Source baseline exact hosted artifact [52405081105 / shard 4](https://github.com
 
 **18:06 split verified asset families:** exact #282 corrected Cinder phone passes; desktop raw 256.5 MB at all tiers including canonical Low fails strict 245 MB. Precise used/backing: initial Halden 82.76/163.83 MB; q0 64.57/163.35; q2 56.43/159.87; return 40.96/159.60; previous passing prototype q0 69.38/163.35, q2 57.67/159.93. No demonstrated retained asset allocation from new variants; still no pass/waiver. Worker B exact proven-core `b83a6e64` preserves the previously actual desktop/phone verified dwelling + dockhand and defers detailed freighter at full recoverable `6972cd31`. Combined candidate restores canonical Cinder at every tier, retains original Cinder ordinary desktop/phone registration and all strict native budget assertions, and tests exact 7,126 tris/13 draws/212,608 bytes with both actors/handles. Variant-specific native visual test now exercises only the two shipped families; full failed freighter evidence remains #282. Focused cinder-crew, asset-library, asset-places, asset-index pass. No new full-suite run until final integrated gate. #280 separate nave strict overdraw baseline 230, High candidate 246–248 (>210/225), gate and Crown actual passes; leave nave unmerged and isolate verified families.
 
-
 **17:59 release:** #275 source `ca6a7522` all exact selected checks passed ([52406175608](https://github.com/zwend94/veyra-burning/actions/runs/52406175608)), desktop Chandra 36.9s and actual phone touch 36.4s. Merged main `a9cc2948410c0676de4ab3aaedf1c958b429e2da` whose full tree equals the source. Vercel production alias READY and public release stamp exact, homepage HTTP 200; private Site v52 fallback updated and same audience, four proxy tests/build pass (unauthenticated direct private status unavailable). #272 actual desktop and phone First Petition (48.3/23.1s) passed; wider prior unrelated economy/shop/metro failures on old source remain tracked. The new combined release candidate still requires its own applicable gates.
-
 
 **17:46 candidate correction:** native Cinder simultaneous budget exposed an over-cap aggregate in the prototype High freighter. Source #271 `6972cd31` reauthors efficient native panel relief/ribs without changing original Low, actor models or collision. Actual native deterministic totals at each tier: 7,126 / 7,286 / 7,432 triangles, 212,608 / 216,128 / 219,728 bytes and 13 draws; all remain within original limits. Combined native Cinder, asset-library, asset-places, asset-index and diff check passed. Earlier combined full deterministic 111/111 at `c54413c` remains source evidence, not a new release verdict. Corrected renderer/browser proof #282 and final integrated Acceptance pending. Keep draft.
 
@@ -887,7 +976,6 @@ Source baseline exact hosted artifact [52405081105 / shard 4](https://github.com
 - Sentry read-only diagnosis found three historical unresolved error groups in prior 24h, latest 06:35 UTC. Readability error was stamped with older #185 production revision, no new current failure established.
 - Kharuun Warden route: downloaded exact failed desktop Convergence artifact; it ended on the final Warden objective with player perched at y3 near cistern, and the retry passed. Actual current native collider sampling proved the old direct approach from landing and the family camp crossed the raised cistern. Relocate the existing Warden a few metres to the open southwest side via one shared point, align native NPC and Acts II–V plus Convergence markers. No quest or save IDs, rewards, world geometry or collision changed. New deterministic fixture drives the actual player-body collider from landing, camp and east road using authored geometry and conservative registered model footprints; all three reach at ground level, and the old landing route fails as expected. Existing `asset-places.mjs`, `kharuun-state.mjs`, `kharuun-reach.mjs`, `kharuun-frontier.mjs`, `convergence.mjs`, `saves.mjs` passed; ordinary hosted keyboard/touch gameplay remains pending. Zenith map/transport remains unaffected (native surface exception).
 - Exact Iron Meridian artifact: both desktop attempts were terminated by runner at 170 seconds during the first approach evaluation; phone passed actual four-generator ordinary docking, intact mission, save/Continue and successful return. Timeout source remains under review; no gate, timer or assertion changed.
-
 
 ### Economy baseline investigation
 
@@ -980,16 +1068,13 @@ Software rendering (SwiftShader) in a cloud container; no physical device.
 - Targeted Tier 1 syntax, commerce, saves, Zenith and asset library **5/5** passed (24.603s) before final entrance-door assembly; final actual Zenith deterministic suite passed again. Commerce all passed including unique stocks and anti-arbitrage. No baseline change.
 - Browser executable absent at Playwright configured location and system Chrome; no new installation attempts. Exact before/after desktop/phone screenshots and front/rear actual input fixture prepared; all remain pending. See docs/ZENITH_EXCHANGE.md. No visual judgement or full-station completion claim.
 
-
 ## 7:35 PM CST checkpoint — late owner corrections
 - Opening #145 exact before/after desktop and phone screenshot comparison [52201943156](https://github.com/zwend94/veyra-burning/actions/runs/52201943156) **4/4 successful**; artifacts 18013215705, 18011723536, 18012561932, 18011964350. Tested model mounting, deck and Skip→flight, no page errors. Required source PR workflow 52201903546 was still running; no deployed claim.
 - #146 exact corrected Chromium style check [52202460723](https://github.com/zwend94/veyra-burning/actions/runs/52202460723) passed at 390×844, 320×568, 844×390, 568×320; landing label 59px instead of 90px, full title/distance readable, enemy/desktop/foot styles unchanged. Required 52202174340 remains pending. #147 stacked closing deterministic pass, rendered evidence pending.
 - Zenith source [#149](https://github.com/zwend94/veyra-burning/pull/149) `f7837bdba3d0377434a1bcb919b2a6b5d770d496`: batched exterior/dock ribs, panoramic details, atrium floor/ceiling inlay and signage, five material identities, eleven existing retail GLB copies in three draws and a single lease. Local `node tests/zenith.mjs` passed: 7 draws unchanged, 7,198→10,682 triangles (<12,000), 359 unchanged collision boxes, five decks and eight lifts, 99/99 actual lease releases; existing 26 civilians retained. [Exact before/after and strict budget](https://github.com/zwend94/veyra-burning/actions/runs/52203075907) running. Not merged/deployed. Remaining richer animated civilian behaviors, full real-device gameplay, greater visual fidelity and screenshot review.
 - Owner requested a separate bounded opening sprint beginning at 7:40 CST, source PR immediately then 10 min implementation + 5 verification/integration/deployment; consolidate #145/#146/#147 and applicable Act I, temporary ground stillblade/Hush loss and intended rediscovery, old saves/skip/retry. Preserve #149 separate; no unverified merge. Sync Site after every verified release; existing eight-hour sync retained and CI event instructions updated.
 
-
 7:36 PM correction: #149 source `f86b21445713f821b9a761f1b693c34831566b21`. First desktop and phone candidate fixtures demonstrated an actual visibility bug: central aisle is 40m from the retail counters, so the 38m lease radius excluded the batch. Fixed by reserving one of the four existing slots for a grouped retail lease on the actual Exchange floor within 65m of a bay. Verified local `node tests/zenith.mjs` pass, actual central aisle model group 11 instances / 3 draws, 101/101 releases; static 7 draws / 10682 triangles and 359 colliders unchanged. Initial phone strict budget passed, desktop pending; exact corrected hosted comparison and both budgets [52203415155](https://github.com/zwend94/veyra-burning/actions/runs/52203415155) queued. Earlier failed browser evidence retained.
-
 
 [Exact source commits, checks and unresolved gates](docs/DUET_TAKEOVER_2026-12-27.md). [Measured architecture evidence](docs/ARCHITECTURAL_ASSESSMENT_2026-12-27.md). Main production hash smoke and Sentry event verified; #140 mandatory check still running at last observation. SwiftShader FPS diagnostic only; gameplay/resource gates unchanged. Below retains earlier historical evidence.
 
@@ -1032,7 +1117,6 @@ Snapshot 2026-12-27 22:22 UTC. Only observed results count. [Historical QA](docs
 
 - #108 exact standalone CI [52171922320](https://github.com/zwend94/veyra-burning/actions/runs/52171922320), synthetic tree `01a81859b8c355fe46df689646de6cc6000288d2` matches source b5d2716. Static fixtures and 59/59 Tier 1 passed in 86.531s; Tier 2 28/33 failed: phone heap 326.2/347.1 MB on two tries (>260), desktop budget and Zenith timed out twice each (170s), original live phone and desktop failed both tries. No baseline changes. This proves CI rejects failures; it is not an eligible green release. GitHub REST main branch protection returned protected:false, enforcement off; repository admin settings require authentication and connector cannot set the rule.
 - Compact metropolis direction: masterplan and code-backed read-only survey on [#122](https://github.com/zwend94/veyra-burning/pull/122) identify nine occupied proposed parcels and adjacent seeded roofs up to y455; no relocated geometry or new traversal/visual acceptance.
-
 
 - [52169043154](https://github.com/zwend94/veyra-burning/actions/runs/52169043154) tested exact combined review runtime `3f3fed9` / tree `d4a289199a94ff4d11198e8746be4f9e7b0564ed`. Original live phone **FAIL** 1.3 FPS, movement 0.30 m/1.5 s; desktop **FAIL** 0.6 FPS, movement 0.21 m/1.5 s. Readback/pause/resume failures; zero page errors. This is an actual failed mandatory test, not a waiver due merely to missing infrastructure.
 - [52169920479](https://github.com/zwend94/veyra-burning/actions/runs/52169920479) diagnostic on review-only #123: SwiftShader median simulation 0.6/1.3 ms (phone/desktop); warmed complete frame 452/4,229 ms. GPU fence completion dominates, shadows and resolution contribute; no GLB requests in sampled scene, no forced GC, not a full-world profile. See [#123 evidence](https://github.com/zwend94/veyra-burning/pull/123).
@@ -1085,8 +1169,6 @@ Living Civilizations refined `d81aa185` [hosted exact evidence 52187769040](http
 Source #108 6ded0e2 (main-only Vercel, Sentry stamp, CI); #115 d37bef9 (prior exact desktop/phone 69/69 budgets and real-loop functional pass, Footings run 52191030788 candidate complete vs baseline no offer; exact named prompt correction); #132 ce3cca9 (worker handoff, actual Glass/Canopy central native input, local counters, cards/Tamsin/hospitality; earlier exact resource failures and later A/B passes retained above). Combined source candidate must pass deterministic, functional input/navigation, strict unchanged resource, Footings and representative living tests. No raw software FPS gate substitution; no deployment claim. Prior #108 52183655819 had 59/59 deterministic, 28/33 browser; timeouts and flaky modal/onboarding findings remain historical evidence; stage and click-through fixes transferred.
 
 #128 first Sentinel slice source 1d46606 hosted 52185416261 verified actual ordinary desktop and phone-sized control purchase, normal orbital docking, bridge access, small-craft restoration, Continue and unload; phone pilot walking used keyboard, native hardware not claimed. Current candidate defaults and measured resource thresholds pending; all other 14 designs remain registry-only, no release claim.
-
-
 
 ### Independent exact source evidence — 00:51 UTC
 - #108 6ded0e2 / 52192554476: 196 static modules; 61/61 deterministic, 33/33 browser; merged 00b9246. No production claim.
@@ -1158,13 +1240,11 @@ Exact I [52190597908](https://github.com/zwend94/veyra-burning/actions/runs/5219
 ### Act I current-source deterministic and actual recovery acceptance — 00:12 UTC
 Exact P source `a4eda6ce9260f5368825f233798646595cd342d6`, tree `fa3597e7726e47554b5a86ac9039ac7b5458ede2`, latest reconciled main `ef98fcf26fc01b6acc2e99b161b3bb4ca516d8dd`: consolidated `node tests/suite.cjs --tier=1 node- --json` **64/64**, 65.33 seconds, no failures/unavailable. Exact O [52192591006](https://github.com/zwend94/veyra-burning/actions/runs/52192591006) actual Continue recovery **2/2**, resolving the paused-RAF fixture issue: real sanctuary after Push, then Pull/archive and Continue retaining choice and original single payout; real Malek skipped/unanswered presentation Continue (does not reopen cinematic), explicit question gives actual standing, scene actor disposed and Continue retains decision/standing and original fleet objective without reward duplication. Zero page errors. P differs from O only full ordinary-input test pilot/source docs; no additional game runtime change. P [52192901484](https://github.com/zwend94/veyra-burning/actions/runs/52192901484) current full campaign path in progress using corrected input recognition and authentic save segments. N [52192441292](https://github.com/zwend94/veyra-burning/actions/runs/52192441292) earlier pilot remains pending. Full fresh eight-chapter acceptance still not achieved. Do not merge diagnostic/audit refs or claim production/hardware acceptance.
 
-
 ### Act I checkpoints R–S — late mission and fresh input diagnostics
 
 Exact R `7188fd6e173272da74c6e9cbf135a8c67718c0b5` late chapter browser [52193568652](https://github.com/zwend94/veyra-burning/actions/runs/52193568652): complete **Mission 7 passed** its original shield-generator flight, dock, deck fight, two-stage named apprentice, reactor charge and escape using normal input only; 328 simulated seconds, one recovered death, all authored history flags, zero uncaught errors. Staged prior history is not a single-save campaign completion. Complete Mission 8 **failed** at cinematic transmission (22 simulated seconds, cinematic UI open, player alive, no page errors); generic driver sends E exclusively for menus, but the actual cinematic UI advances via primary button/Enter. S uses actual primary button clicks and advances a frozen cinematic as the production frame loop does, never simulates gameplay during other freezes.
 
 Whole fresh P [52192901484](https://github.com/zwend94/veyra-burning/actions/runs/52192901484) failed at chapter-zero bowl despite corrected input prompt matching; after ordinary opening flight, landing, crate delivery and walking, the real end state had `G.frozen=true`, no open UI, player alive, zero page errors. Root cause not yet proven. S `bd97dee55e1369e93f8269d0be37c1db5dbdc656` adds read-only freeze-owner tracing and a bounded orphan detection failure (no forced unfreeze). Fresh and late8 retest is review-only; the unmodified authentic N generated save (SHA256 `8c6e4bc065c2b01bfc639ccfe050d962664a8978e12e38f48837033db12af7b7`) is independently undergoing real Settings Import/Continue [52194256344](https://github.com/zwend94/veyra-burning/actions/runs/52194256344). No runtime change from P and its exact deterministic 64/64, no merge/deploy, no hardware claim.
-
 
 ### Act I checkpoint T — actual Glasshouse screenshot and full finale acceptance
 
@@ -1172,13 +1252,11 @@ Preserved N fresh path rendered screenshot `act1-full-0-4.png`, [artifact 180091
 
 Exact S [52194809408, job 161402662712](https://github.com/zwend94/veyra-burning/actions/runs/52194809408/job/161402662712): **complete revised Mission 8 passed** with actual input, 193 game seconds, zero deaths, no uncaught errors. Varro briefing, actual cinematic pages, explicit Malek response, original fleet screen/core, return flight to Varro, aftermath and `story=8`, `won=true`, all revised flags verified. Observed cinematic freeze/restore and both map freeze/restore call families correctly paired. This and the prior full Mission 7 pass establish the complete local late chapters; both began with staged prior history, not a fresh all-eight continuity result. No hardware claim, no merge/deploy.
 
-
 ### Act I checkpoint U — authenticated ordinary same-save chapters 1–4 passed
 
 T exact-source workflow [52195303579](https://github.com/zwend94/veyra-burning/actions/runs/52195303579), first genuine Settings Import/Continue step **passed**. Unmodified original N save (authentic original opening flight, landing, crate delivery) restored original 250 cr and `awakeningStep:1`; the normal-input driver then completed chapters 1–4 in 446 simulated seconds, with two recovered deaths. Inspected downloaded [artifact 18010411930](https://github.com/zwend94/veyra-burning/actions/runs/52195303579/artifacts/18010411930) JSON and rendered screenshot: earned flags include actual Awakening/Push, `commonFrame`, cut, guard, amber tone, mentor choice and named hunter; story=4, credits 3961, blade=1 and hushQ=1. Actual exported Format-2 save SHA256 `4c74e595ba1d234a87d6d5366db31022632782ce0e497aec13b9caee85adf2a0`, chapter 4. Screenshot shows real player on Patience with 3961 cr and Lost Sanctuary next objective. This is continuity from a genuinely played opening checkpoint, not manufactured chapter state. Actual Continue and all first-segment assertions passed; final no-page-error log pending entire running job. Same exact exported save is currently continuing through chapter 8 on the workflow; no full all-eight claim yet. Independent fresh-to-4 run still pending.
 
 S fresh diagnostic separately confirmed the original stall at `openSheet`→`openShop`, visible screen `The Glasshouse`, no cinematic. Historical P/N/S failures preserved, T correction is test-only, not a gameplay freeze override.
-
 
 ### Act I checkpoint V — same fresh player's chapters 5–7 earned, final continuation
 
@@ -1190,13 +1268,11 @@ T independent no-import fresh path [artifact 18011547092](https://github.com/zwe
 
 Reconciled main `00b9246470ed4a3e31f71f1a9377ba758eee20cc`; no game runtime, asset, CSS or entrypoint diff relative to preceding Act I source (exact `git diff --exit-code ORIG_HEAD -- js assets css index.html`). Preserved both CI and Act I documentation and test registration histories. New #108 path planner, deployment-policy and functional-policy deterministic checks passed. `node --experimental-vm-modules tools/check-modules.cjs`: **202 static modules pass**. Exact reconciled executable tree `node tests/suite.cjs --tier=1 node- --json`: **64/64 pass**, 68,548ms; zero failed/unavailable/interrupted and no baseline update. First invocation of static checker without required `--experimental-vm-modules` was rejected by Node; reran with the repository's documented command, no source fix needed. V actual same-save final chapter in progress; the reconciled game runtime is byte-identical. No branch preview/deploy by Act I worker.
 
-
 ### Act I checkpoint X — complete authentic fresh-player history and actual final Continue PASS
 
 Exact-source [V 52197985053, job 161412913425](https://github.com/zwend94/veyra-burning/actions/runs/52197985053/job/161412913425) **PASS**. SHA256-checked original T chapter7 export `ef293d0acf37cc524f555b69707f881dde64cae668de16bb1735e32412179f82` imported through real Settings and Continue, with 10725 credits and all earned history intact. Actual ordinary Sump departure, orbital ascent/dock at Patience, Varro briefing, actual cinematic, saved refusal of Malek, original fleet screen/core, return and Varro aftermath completed in **230 simulated game seconds**, zero deaths. Final `story=8`, `won=true`, `hushQ=1`, `blade=1`, credits21520, all authored flags present: awake, firstPush, commonFrame, bladeCut, bladeGuard, amber tone, mentor listen, hunter, sanctuaryPush, sanctuaryPull, custody, evidence sealed, apprentice, Malek refuse/encounter, aftermath. All three final assertions pass, zero uncaught page errors. Actual export and actual Continue verify unchanged progress/choices/reward. Downloaded [artifact 18010842790](https://github.com/zwend94/veyra-burning/actions/runs/52197985053/artifacts/18010842790) independently confirms final save SHA256 `94563bce4fe60f4dd0fa56b4d1c35cd3d4a9b4ef5345e8f1a243dee354d7561d`; rendered Patience post-campaign screenshot inspected, HUD 21520 credits, talk prompt, controls restored.
 
 Combined authentic N→T→V player history covers all eight Act I chapters from a real fresh game, with ordinary input only after normal opening skip and actual supported save transfers; no fabricated story flags, scripted defeats, reward injection or scene jumps. Three recovered deaths in intermediate segments and zero in finale. This is **same-character campaign acceptance across actual Continue checkpoints**, not uninterrupted no-import or live hardware/full mobile acceptance. Preserve independent T no-import deep-city flight timeout in checkpoint V and prior driver failures. Exact current-main W 64/64 determinant, 202 static modules; W and this docs-only checkpoint are game-runtime byte-identical to V. Await coordinator's independent integrated release gates. No merge/deploy by this worker.
-
 
 ### Dec 28 01:04 UTC — current Act I/RPG reconciliation
 #131 exact final `78121b1` reconciled with released main 00b9246: authentic single-player history across normal Save/Continue from opening through all eight chapters; final story=8/won=true, 21,520 credits, saved decisions and one-time rewards, zero new page errors (52197985053). #136 exact freeze remains 392 functional definitions; 230 new acquired through native merchants, 175 visible attachments, 20 ship fittings, 35 consumables. Both strict device 69/69 and native phone rendered walkthrough 52192832649, desktop and deterministic correction 52194220358 pass. This reconciliation changes no game runtime/asset files, includes the #108 CI infrastructure and test-only Act I driver/docs. Current combined release against #140 requires its own verification; no merge, production or physical-hardware claim.

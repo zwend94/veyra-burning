@@ -13,6 +13,7 @@ from mathutils import Matrix, Vector
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from worlds import MODELS as WORLD_MODELS
+from kharuun import MODELS as KHARUUN_MODELS
 
 MATTE, METAL, GLOW = 0, 1, 2
 
@@ -232,7 +233,7 @@ def locker_bench(m):
     m.tube((-.2, .5, .1), .2, .34, 'y', CANVAS, level=2, bevel=.03)
 
 MODELS = {'ashwater-supply-skiff': supply_skiff, 'ashwater-sand-hauler': sand_hauler,
-          'ashwater-field-cabin': field_cabin, 'field-repair-station': locker_bench, **WORLD_MODELS}
+          'ashwater-field-cabin': field_cabin, 'field-repair-station': locker_bench, **WORLD_MODELS, **KHARUUN_MODELS}
 
 name, out = sys.argv[sys.argv.index('--') + 1:][:2]
 result = {}

@@ -10,7 +10,7 @@ join() { for p in "$@"; do wait "$p" || { echo "a background step failed" >&2; e
 figure() { "$py" "$here/build.py" "$1" --data "${MPFB_DATA:?}" --out "$work" && node "$here/compile.mjs" "$1" "$work"; }
 town() { "$py" "$here/townsfolk.py" --data "${MPFB_DATA:?}" --out "$work/town" --tiers "${1:-0,1,2,3}" && node "$here/compile-townsfolk.mjs" "$work/town" assets/characters; }
 case $1 in
-  build) shift; for id in "$@"; do figure "$id"; done; node tools/update-asset-manifest.mjs ;;
+  build) shift; pids=(); for id in "$@"; do figure "$id" > "$work/build-$id.log" 2>&1 & pids+=($!); [ ${#pids[@]} -lt 4 ] || { join "${pids[@]}"; pids=(); }; done; join "${pids[@]}"; node tools/update-asset-manifest.mjs ;;
   town) town "$2"; node tools/update-asset-manifest.mjs ;;
   worlds) shift; list=("$@"); [ ${#list[@]} -gt 0 ] || list=(kharuun elyndra chandra habes); pids=()
     for w in "${list[@]}"; do ("$py" "$here/townsfolk.py" --data "${MPFB_DATA:?}" --out "$work/town" --pack "$w" && node "$here/compile-townsfolk.mjs" "$work/town" assets/characters "$w") > "$work/world-$w.log" 2>&1 & pids+=($!); done; join "${pids[@]}"; node tools/update-asset-manifest.mjs

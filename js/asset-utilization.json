@@ -1407,6 +1407,102 @@
     "status": "Mounted",
     "locations": "Near-field detail of `habes-petition-table` at Quiet Isle, [-340,340], before the petition lodge; 4,000 triangles / 3 draws."
   },
+  "kharuun-ore-lighter": {
+    "status": "Mounted",
+    "locations": "Irongrave, [532,426], beside the workings; 980 triangles / 3 draws."
+  },
+  "kharuun-ore-lighter-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `kharuun-ore-lighter` at Irongrave, [532,426], beside the workings; 2,656 triangles / 3 draws."
+  },
+  "kharuun-ore-lighter-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `kharuun-ore-lighter` at Irongrave, [532,426], beside the workings; 7,312 triangles / 3 draws."
+  },
+  "kharuun-glass-skimmer": {
+    "status": "Mounted",
+    "locations": "Glass Expanse, [428,-416], by the salvage flats; 716 triangles / 3 draws."
+  },
+  "kharuun-glass-skimmer-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `kharuun-glass-skimmer` at Glass Expanse, [428,-416], by the salvage flats; 1,436 triangles / 3 draws."
+  },
+  "kharuun-glass-skimmer-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `kharuun-glass-skimmer` at Glass Expanse, [428,-416], by the salvage flats; 3,228 triangles / 3 draws."
+  },
+  "kharuun-wash-shelter": {
+    "status": "Mounted",
+    "locations": "Redscar Canyon, [1130,-146]; 416 triangles / 3 draws."
+  },
+  "kharuun-wash-shelter-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `kharuun-wash-shelter` at Redscar Canyon, [1130,-146]; 1,244 triangles / 3 draws."
+  },
+  "kharuun-wash-shelter-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `kharuun-wash-shelter` at Redscar Canyon, [1130,-146]; 3,608 triangles / 3 draws."
+  },
+  "kharuun-assay-bench": {
+    "status": "Mounted",
+    "locations": "Irongrave, [566,394], under the service shelter; 204 triangles / 3 draws."
+  },
+  "kharuun-assay-bench-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `kharuun-assay-bench` at Irongrave, [566,394], under the service shelter; 1,780 triangles / 3 draws."
+  },
+  "kharuun-assay-bench-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `kharuun-assay-bench` at Irongrave, [566,394], under the service shelter; 5,444 triangles / 3 draws."
+  },
+  "kharuun-reach-crawler": {
+    "status": "Mounted",
+    "locations": "Forgotten Reach approach, [760,-624]; 888 triangles / 3 draws."
+  },
+  "kharuun-reach-crawler-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `kharuun-reach-crawler` at Forgotten Reach approach, [760,-624]; 2,024 triangles / 3 draws."
+  },
+  "kharuun-reach-crawler-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `kharuun-reach-crawler` at Forgotten Reach approach, [760,-624]; 5,376 triangles / 3 draws."
+  },
+  "kharuun-survey-tent": {
+    "status": "Mounted",
+    "locations": "Forgotten Reach approach, [768,-665]; 392 triangles / 3 draws."
+  },
+  "kharuun-survey-tent-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `kharuun-survey-tent` at Forgotten Reach approach, [768,-665]; 804 triangles / 3 draws."
+  },
+  "kharuun-survey-tent-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `kharuun-survey-tent` at Forgotten Reach approach, [768,-665]; 1,804 triangles / 3 draws."
+  },
+  "kharuun-court-skiff": {
+    "status": "Mounted",
+    "locations": "Highwater Court, [1891,602], beside the orchard; 992 triangles / 3 draws."
+  },
+  "kharuun-court-skiff-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `kharuun-court-skiff` at Highwater Court, [1891,602], beside the orchard; 2,544 triangles / 3 draws."
+  },
+  "kharuun-court-skiff-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `kharuun-court-skiff` at Highwater Court, [1891,602], beside the orchard; 6,380 triangles / 3 draws."
+  },
+  "kharuun-seed-rack": {
+    "status": "Mounted",
+    "locations": "Aureate Terrace, [1628,572]; 184 triangles / 3 draws."
+  },
+  "kharuun-seed-rack-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `kharuun-seed-rack` at Aureate Terrace, [1628,572]; 1,528 triangles / 3 draws."
+  },
+  "kharuun-seed-rack-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `kharuun-seed-rack` at Aureate Terrace, [1628,572]; 4,796 triangles / 3 draws."
+  },
   "wall-aircon": {
     "status": "Exception",
     "locations": "Unplaced: waiting for the near facades to copy it onto walls; 796 triangles / 2 draws."
@@ -1582,5 +1678,149 @@
   "quarters-sofa-high": {
     "status": "Mounted",
     "locations": "Near-field detail of `quarters-sofa` at Footings [20.6,41.4]; 2,728 triangles / 1 draws."
+  },
+  "shore-lantern": {
+    "status": "Mounted",
+    "locations": "Crownwater, [100,54]; 899 triangles / 2 draws."
+  },
+  "shore-lantern-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `shore-lantern`: Crownwater, [100,54]; 2,300 triangles / 2 draws."
+  },
+  "shore-lantern-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `shore-lantern`: Crownwater, [100,54]; 4,200 triangles / 2 draws."
+  },
+  "shore-bucket": {
+    "status": "Mounted",
+    "locations": "Crownwater, [103,45]; 900 triangles / 2 draws."
+  },
+  "shore-bucket-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `shore-bucket`: Crownwater, [103,45]; 2,300 triangles / 2 draws."
+  },
+  "shore-bucket-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `shore-bucket`: Crownwater, [103,45]; 4,199 triangles / 2 draws."
+  },
+  "shore-basket": {
+    "status": "Mounted",
+    "locations": "Crownwater, [99,46]; 900 triangles / 1 draws."
+  },
+  "shore-basket-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `shore-basket`: Crownwater, [99,46]; 2,300 triangles / 1 draws."
+  },
+  "shore-basket-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `shore-basket`: Crownwater, [99,46]; 3,900 triangles / 1 draws."
+  },
+  "court-bench": {
+    "status": "Mounted",
+    "locations": "Votive Forum, [-24,14]; 900 triangles / 2 draws."
+  },
+  "court-bench-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `court-bench`: Votive Forum, [-24,14]; 2,300 triangles / 2 draws."
+  },
+  "court-bench-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `court-bench`: Votive Forum, [-24,14]; 4,200 triangles / 2 draws."
+  },
+  "court-planter": {
+    "status": "Mounted",
+    "locations": "Votive Forum, [-15,14]; 900 triangles / 1 draws."
+  },
+  "court-planter-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `court-planter`: Votive Forum, [-15,14]; 2,300 triangles / 1 draws."
+  },
+  "court-planter-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `court-planter`: Votive Forum, [-15,14]; 4,200 triangles / 1 draws."
+  },
+  "court-stool": {
+    "status": "Mounted",
+    "locations": "Votive Forum, [59,-10]; 899 triangles / 1 draws."
+  },
+  "court-stool-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `court-stool`: Votive Forum, [59,-10]; 2,300 triangles / 1 draws."
+  },
+  "court-stool-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `court-stool`: Votive Forum, [59,-10]; 4,200 triangles / 1 draws."
+  },
+  "house-table": {
+    "status": "Mounted",
+    "locations": "Silverfall Retreat, [367,-312]; 900 triangles / 1 draws."
+  },
+  "house-table-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `house-table`: Silverfall Retreat, [367,-312]; 2,300 triangles / 1 draws."
+  },
+  "house-table-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `house-table`: Silverfall Retreat, [367,-312]; 4,200 triangles / 1 draws."
+  },
+  "house-vase": {
+    "status": "Mounted",
+    "locations": "Silverfall Retreat, [374,-309]; 898 triangles / 1 draws."
+  },
+  "house-vase-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `house-vase`: Silverfall Retreat, [374,-309]; 2,300 triangles / 1 draws."
+  },
+  "house-vase-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `house-vase`: Silverfall Retreat, [374,-309]; 3,899 triangles / 1 draws."
+  },
+  "house-tea-set": {
+    "status": "Mounted",
+    "locations": "On the round table at Silverfall Retreat, [367,-312]; 900 triangles / 2 draws."
+  },
+  "house-tea-set-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `house-tea-set`: On the round table at Silverfall Retreat, [367,-312]; 2,300 triangles / 2 draws."
+  },
+  "house-tea-set-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `house-tea-set`: On the round table at Silverfall Retreat, [367,-312]; 3,900 triangles / 2 draws."
+  },
+  "basin-cask": {
+    "status": "Mounted",
+    "locations": "Irongrave, [540,428]; 900 triangles / 2 draws."
+  },
+  "basin-cask-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `basin-cask`: Irongrave, [540,428]; 2,299 triangles / 2 draws."
+  },
+  "basin-cask-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `basin-cask`: Irongrave, [540,428]; 4,200 triangles / 2 draws."
+  },
+  "basin-pot": {
+    "status": "Mounted",
+    "locations": "Reach survey camp, [772,-660]; 900 triangles / 2 draws."
+  },
+  "basin-pot-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `basin-pot`: Reach survey camp, [772,-660]; 2,300 triangles / 2 draws."
+  },
+  "basin-pot-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `basin-pot`: Reach survey camp, [772,-660]; 3,760 triangles / 2 draws."
+  },
+  "basin-hand-truck": {
+    "status": "Mounted",
+    "locations": "Irongrave service shelter, [558,396]; 899 triangles / 2 draws."
+  },
+  "basin-hand-truck-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `basin-hand-truck`: Irongrave service shelter, [558,396]; 2,299 triangles / 2 draws."
+  },
+  "basin-hand-truck-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `basin-hand-truck`: Irongrave service shelter, [558,396]; 4,200 triangles / 2 draws."
   }
 }

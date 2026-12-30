@@ -5,8 +5,8 @@
   "shards": [
     {
       "file": "manifest-characters.json",
-      "bytes": 123226,
-      "sha256": "a83aa47f5c7a68c471fda003a3549b687d9c1b89deab83acb12f40b40b6a2757"
+      "bytes": 123214,
+      "sha256": "45f0b5c2a1a489cd88108d16a6020d341173e0c6aaff272584a96c1514b90516"
     },
     {
       "file": "manifest-forge-detail.json",
@@ -15,8 +15,8 @@
     },
     {
       "file": "manifest-settlement-craft.json",
-      "bytes": 80827,
-      "sha256": "9c9792c470ad892face79601f80601ae3d07baa51442147b30b425c7f1f64ddd"
+      "bytes": 121103,
+      "sha256": "d4013b78aeb40d6245e308d1c9555b0746a6f53c4b1f3e41fb0bf0bd7e1dcdbd"
     },
     {
       "file": "manifest-wall-fittings.json",
@@ -25,14 +25,14 @@
     },
     {
       "file": "manifest-workshop-props.json",
-      "bytes": 131384,
-      "sha256": "dfdc9d14939fa0cf7bbce5da773cd3577d2955dbe6bf1a62595a93989be60321"
+      "bytes": 263007,
+      "sha256": "baab137e9e5cd9285353ee17265e6ebca89ee8a30a1795cb59fc987296d09f6a"
     }
   ],
   "index": {
     "file": "catalogue-index.json",
-    "bytes": 3687,
-    "sha256": "38c2ccacc88309476c08e189ffac3c434b2f9b212322b0b83606cc5c11ae8293"
+    "bytes": 4995,
+    "sha256": "8efa50f5454f9c9313d4f35a6eb36a250a81f49a11a343c820a059fcde42a837"
   },
   "assets": [
     {

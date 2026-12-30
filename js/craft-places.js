@@ -1,6 +1,7 @@
-// Where the original Blender craft (tools/blender/worlds.py) stand on Elyndra,
-// Chandra and Habes. Spots come from tools/forge/find-spots.cjs; `boxes` are
-// local [x0,y0,z0,x1,y1,z1] where a model is not one solid block.
+// Where the original Blender craft (tools/blender/worlds.py, kharuun.py) stand on
+// Elyndra, Chandra, Habes and Kharuun's outer districts. Spots come from tools/forge/find-spots.cjs; `boxes` are
+// local [x0,y0,z0,x1,y1,z1] where a model is not one solid block. The props (shore-,
+// court-, house-, basin-) are converted CC0 models (tools/intake).
 const at = (id, x, z, range, more) => Object.freeze({ id, at: [x, z], range, ...more });
 const square = (x, z, half, y0, y1) => [x - half, y0, z - half, x + half, y1, z + half];
 const around = (count, radius, turn, make) => Array.from({ length: count }, (_, i) => {
@@ -19,16 +20,40 @@ export const ELYNDRA_CRAFT = Object.freeze([
   at('elyndra-survey-cart', -34, 18, 120),
   at('elyndra-tide-lab', 96, 50, 200),
   at('elyndra-sample-bench', 102, 47, 60),
+  at('shore-lantern', 100, 54, 80),
+  at('shore-bucket', 103, 45, 60),
+  at('shore-basket', 99, 46, 60),
 ]);
 export const CHANDRA_CRAFT = Object.freeze([
   at('chandra-civic-courier', -20, 150, 220),
   at('chandra-pod-runner', -34, 110, 120, { turn: 1 }),
   at('chandra-reading-kiosk', -20, 8, 200, { boxes: KIOSK }),
   at('chandra-archive-desk', 62, -10, 60),
+  at('court-bench', -24, 14, 80),
+  at('court-planter', -15, 14, 80),
+  at('court-stool', 59, -10, 60),
 ]);
 export const HABES_CRAFT = Object.freeze([
   at('habes-court-barge', 414, 292, 220),
   at('habes-court-carriage', 30, 78, 120, { turn: 1 }),
   at('habes-tea-pavilion', 373, -312, 200, { boxes: TEA }),
   at('habes-petition-table', -340, 340, 60),
+  at('house-table', 367, -312, 80),
+  // On the table top.
+  at('house-tea-set', 367, -312, 60, { y: 1.004, solid: false }),
+  at('house-vase', 374, -309, 60),
+]);
+// Irongrave, the Glass Expanse, Redscar, the Forgotten Reach and the green cities.
+export const KHARUUN_CRAFT = Object.freeze([
+  at('kharuun-ore-lighter', 532, 426, 220, { turn: 0 }),
+  at('kharuun-assay-bench', 566, 394, 60, { turn: 0 }),
+  at('kharuun-glass-skimmer', 428, -416, 120, { turn: 1 }),
+  at('kharuun-wash-shelter', 1130, -146, 200, { turn: 0 }),
+  at('kharuun-reach-crawler', 760, -624, 140, { turn: 1 }),
+  at('kharuun-survey-tent', 768, -665, 180, { turn: 0 }),
+  at('kharuun-court-skiff', 1891, 602, 220, { turn: 1 }),
+  at('kharuun-seed-rack', 1628, 572, 60, { turn: 0 }),
+  at('basin-cask', 540, 428, 80),
+  at('basin-pot', 772, -660, 60),
+  at('basin-hand-truck', 558, 396, 80),
 ]);

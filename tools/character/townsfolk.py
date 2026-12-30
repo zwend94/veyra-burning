@@ -30,6 +30,8 @@ TONE = dict(coat=(COAT, 1), lining=(COAT, .34), seam=(COAT, .66), cuff=(COAT, .7
             boot=(LEATHER, (.060, .040, .030)), boot_top=(LEATHER, (.095, .065, .045)), sole=(LEATHER, (.018, .015, .013)), pack=(LEATHER, (.17, .125, .075)), roll=(ACCENT, .62), stock=(OWN, (.07, .07, .08)), dark=(LEATHER, (.035, .034, .038)),
             horn=(OWN, (.62, .52, .38)), horn_tip=(OWN, (.20, .15, .11)), frill=(ACCENT, .95), frill_in=(SKIN, .62), shell=(SKIN, 1), shell_dark=(SKIN, .40), lamp=(GLOW, (1.0, .52, .16)))
 _r = np.random.default_rng(12); PAL = {k: unit(_r.uniform(.15, 1, 3)) for k in TONE}; PAL['iris'] = np.array([.09, .055, .03]); KEYS = list(TONE); AXES = np.array([PAL[k] for k in KEYS])
+# Mix the shades along one palette axis so dye() still recognizes the hair slot.
+PAL['hair_mid'] = PAL['hair'] * ((TONE['hair'][1] + TONE['hair_dark'][1]) / 2)
 
 def dye(C):
     """Split builder colours (a palette axis times a shade) into slot colour and slot number."""
