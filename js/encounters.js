@@ -6,6 +6,9 @@ import { G, V3 } from './core.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import * as R from './rpg.js';
+import * as Checks from './checks.js';
+import { approachesFor } from './approaches.js';
+import { record } from './deeds.js';
 
 const CHANCE = .6;                 // share of city events that are encounters while any is eligible
 const rep = f => R.rpgState().standing[f] || 0;
@@ -96,19 +99,23 @@ export function createEncounters(H) {
     start: (s, b) => {
       const h = b.interact({ zone: 'city', pos: c, label, r: 3, f: () => {
         document.exitPointerLock?.();
-        ui.choose({ name: who, sub: '', text: say, opts: opts.map(o => {
-          const full = !!o.item && !R.itemFits(o.item);
-          return { t: o.cost ? `${o.t} (${o.cost} cr)` : o.t, note: full ? 'Pack full' : o.note, off: full || o.cost > G.credits, f: () => {
-          if (!G.handles.includes(h) || o.cost > G.credits) return;
+        ui.choose({ name: who, sub: '', text: say, opts: [...approachOpts(ctx), ...opts].map(o => {
+          const full = !!o.item && !R.itemFits(o.item), locked = !!o.need && !Checks.met(o.need);
+          return { t: o.cost ? `${o.t} (${o.cost} cr)` : o.t, note: full ? 'Pack full' : o.need ? `[${Checks.tag(o.need)}]` : o.note, off: locked || full || o.cost > G.credits, f: () => {
+          if (!G.handles.includes(h) || locked || o.cost > G.credits) return;
           h.remove();
           if (o.cost) { G.credits -= o.cost; ctx.bonus = -ctx.reward; audio.sfx('buy'); }
           const why = o.run?.();
-          if (why) s.failed = why; else s.done = true;
+          if (why) s.failed = why; else { if (o.deed) ctx.deed = o.deed; s.done = true; }
         } };
         }) });
       } });
     },
   });
+  // The ways this encounter opens to a particular build; asked for once per conversation
+  const approachOpts = ctx => (ctx.approaches || []).map(a => ({ t: a.t, need: a.need, deed: a.key, run: () => {
+    ctx.win = () => { stands(a.stands); if (a.sway) sway(a.sway); };
+  } }));
   // Something that walks the district's own paths until it is caught
   const chase = (text, c, label, secs, why) => {
     let h;
@@ -256,28 +263,28 @@ export function createEncounters(H) {
       weight: c => (c.night ? DW({ pier: 3, canopy: 1, keelside: 1, silt: 1 })(c) : 0),
       base: 60, dist: 140, win: () => stands([['traders', 1]]),
       steps: c => [gather('Light the lanterns', around(c, 5, 5), 'Unlit lantern')] },
-    { id: 'toll', label: 'Gangway toll', title: 'Gangway toll', shout: 'Someone is charging people to walk down their own street.',
+    { id: 'toll', talks: true, label: 'Gangway toll', title: 'Gangway toll', shout: 'Someone is charging people to walk down their own street.',
       weight: c => DW({ keelside: 2.5, foundry: 1.5, silt: 1, drift: 2 })(c) * (rep('syndicate') >= 25 ? .5 : 1),
       base: 90, dist: 200,
       steps: (c, v, x) => [decide(x, 'Deal with the toll', c, 'Toll collector', 'Collector', 'This gangway is ours today. The family pays, or they sleep on the other side of it.', [
-        { t: 'Pay the toll for the family', note: 'Calm', cost: 45, run: () => { x.win = () => { stands([['traders', 2]]); sway(3); }; } },
-        { t: 'Clear them off the gangway', note: 'Fight', run: () => { x.win = () => { stands([['traders', 3], ['syndicate', -3]]); sway(1); }; x.add(fight('Clear the collectors off', c, 'Collectors', 'thug', 'pirate', 3, 4)); } },
-        { t: 'Ask for a share of the takings', note: 'Fury', run: () => { x.bonus = 40; x.win = () => { stands([['syndicate', 3], ['traders', -3]]); sway(-4); }; } },
+        { t: 'Pay the toll for the family', deed: 'paid', note: 'Calm', cost: 45, run: () => { x.win = () => { stands([['traders', 2]]); sway(3); }; } },
+        { t: 'Clear them off the gangway', deed: 'cleared', note: 'Fight', run: () => { x.win = () => { stands([['traders', 3], ['syndicate', -3]]); sway(1); }; x.add(fight('Clear the collectors off', c, 'Collectors', 'thug', 'pirate', 3, 4)); } },
+        { t: 'Ask for a share of the takings', deed: 'shared', note: 'Fury', run: () => { x.bonus = 40; x.win = () => { stands([['syndicate', 3], ['traders', -3]]); sway(-4); }; } },
         { t: 'Walk on', run: () => 'You let the toll stand.' }])] },
-    { id: 'wallet', label: 'Dropped wallet', title: 'Dropped wallet', shout: 'A fat wallet is lying in the walkway, and nobody has noticed yet.',
+    { id: 'wallet', talks: true, label: 'Dropped wallet', title: 'Dropped wallet', shout: 'A fat wallet is lying in the walkway, and nobody has noticed yet.',
       weight: c => (c.night ? .4 : 1) * DW({ canopy: 2, collegium: 2, glass: 1, halden: .4, skein: 2 })(c),
       base: 35, dist: 100,
       steps: (c, v, x) => [decide(x, 'Look at the wallet', c, 'Wallet', 'Wallet', 'Credits, a ferry stub and a child\'s drawing. The name on the stub is someone nearby.', [
-        { t: 'Find the owner', note: 'Calm', run: () => { x.win = () => { stands([['traders', 2]]); sway(3); }; x.add(gather('Return the wallet to its owner', spots(c, 1, 14, 40), 'Owner')); } },
-        { t: 'Keep it', note: 'Fury', run: () => { x.bonus = 55; x.win = () => { stands([['traders', -2]]); sway(-4); }; } }])] },
-    { id: 'informer', label: 'Informer\'s slate', title: 'The list', shout: 'A man in a hurry has dropped a slate full of names.',
+        { t: 'Find the owner', deed: 'returned', note: 'Calm', run: () => { x.win = () => { stands([['traders', 2]]); sway(3); }; x.add(gather('Return the wallet to its owner', spots(c, 1, 14, 40), 'Owner')); } },
+        { t: 'Keep it', deed: 'kept', note: 'Fury', run: () => { x.bonus = 55; x.win = () => { stands([['traders', -2]]); sway(-4); }; } }])] },
+    { id: 'informer', talks: true, label: 'Informer\'s slate', title: 'The list', shout: 'A man in a hurry has dropped a slate full of names.',
       weight: c => (G.freeHere ? 0 : 1) * DW({ court: 2, halden: .8, anchorage: .8, earshot: 3 })(c) * (c.night ? 1.5 : 1),
       base: 100, dist: 250,
       steps: (c, v, x) => [decide(x, 'Read the slate', c, 'Slate', 'Slate', 'Names, addresses and who meets whom. Somebody would pay for this. Somebody else would be saved by it.', [
-        { t: 'Take it to the Kindling', note: 'Calm', run: () => { x.win = () => { stands([['kindling', 4]]); sway(1); }; x.add(gather('Leave it at the Kindling drop', spots(c, 1, 14, 40), 'Drop')); } },
-        { t: 'Sell it to the Dominion', note: 'Fury', run: () => { x.bonus = 70; x.win = () => { stands([['dominion', 4]]); sway(-5); }; } },
-        { t: 'Wipe it', note: 'Calm', run: () => { x.bonus = -Math.round(x.reward / 2); x.win = () => sway(3); } }])] },
-    { id: 'dice', label: 'Crooked dice', title: 'Crooked dice', shout: 'A boy is losing his wages at a dice table, very fast.',
+        { t: 'Take it to the Kindling', deed: 'kindling', note: 'Calm', run: () => { x.win = () => { stands([['kindling', 4]]); sway(1); }; x.add(gather('Leave it at the Kindling drop', spots(c, 1, 14, 40), 'Drop')); } },
+        { t: 'Sell it to the Dominion', deed: 'sold', note: 'Fury', run: () => { x.bonus = 70; x.win = () => { stands([['dominion', 4]]); sway(-5); }; } },
+        { t: 'Wipe it', deed: 'wiped', note: 'Calm', run: () => { x.bonus = -Math.round(x.reward / 2); x.win = () => sway(3); } }])] },
+    { id: 'dice', talks: true, label: 'Crooked dice', title: 'Crooked dice', shout: 'A boy is losing his wages at a dice table, very fast.',
       weight: c => DW({ pier: 2.5, sump: 1.5, glass: .8, drift: 1 })(c) * (c.night ? 1.5 : .8),
       base: 80, dist: 150,
       steps: (c, v, x) => [decide(x, 'Watch the dice table', c, 'Dice table', 'Dice runner', 'Play, watch or go. The dice and I are old friends.', [
@@ -320,11 +327,19 @@ export function createEncounters(H) {
   // The event that waits for the player at p; its job is made when they walk into it
   const build = (e, p) => ({ zone: 'city', pos: p, r: 12, ttl: 60, label: e.label, kind: e.id, guard: calm, shout: e.shout,
     make: c => {
-      const v = e.variant?.(), x = { reward: worth(e.base, e.dist), bonus: 0, win: null };
-      return { title: e.title, kind: e.id, reward: x.reward, bonus: () => x.bonus, win: () => (x.win ? x.win() : e.win?.(v)), steps: () => {
-        const list = [], tie = leash(c);
+      const v = e.variant?.(), where = G.api.dockedAt?.() || null, x = { reward: worth(e.base, e.dist), bonus: 0, win: null, deed: null };
+      const win = () => { if (x.win) x.win(); else e.win?.(v); if (x.deed) record('enc.' + e.id, x.deed, where); };
+      return { title: e.title, kind: e.id, reward: x.reward, bonus: () => x.bonus, win, steps: () => {
+        const list = [], tie = leash(c), ways = approachesFor(e.id);
         x.add = (...l) => list.push(...l.map(tie));
-        x.add(...e.steps(c, v, x));
+        x.deed = null;
+        if (e.talks) { x.approaches = ways; x.add(...e.steps(c, v, x)); }
+        // an encounter with no conversation gets one only for a pilot it has something to offer
+        else if (ways.some(a => Checks.met(a.need))) {
+          x.approaches = ways;
+          x.add(decide(x, 'Decide how to handle it', c, e.label, e.title, e.shout, [
+            { t: 'Handle it the usual way', run: () => { x.approaches = []; x.add(...e.steps(c, v, x)); } }]));
+        } else x.add(...e.steps(c, v, x));
         return list;
       } };
     } });
