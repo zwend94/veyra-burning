@@ -67,6 +67,11 @@ authorized their use. No paid call was made.
 
 kenney.nl and poly.pizza refused requests (HTTP 403) from this environment.
 
+Resumed the same day for original production: Blender 4.2.23 LTS modelled four
+craft (`tools/blender/craft.py`, 12 GLBs) and the Forge generators made six
+more (`tools/forge/civic.mjs`). Both builders reproduce their committed bytes
+with `--check`. No plugin generator or paid service was used.
+
 ## Historical audit — 2026-12-27
 
 The following records preserve prior evidence. They are not current connection/balance/quota assertions. The former procedural-first policy is superseded by root AGENTS.md; validation requirements remain binding.

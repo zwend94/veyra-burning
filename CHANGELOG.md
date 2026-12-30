@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: settlement craft and closer fixtures
+- Ashwater has a parked courier west of the landing pad, a six-wheeled settlement truck and a water crews' cabin; the Footings gain a field repair station beside the Ratchet shack. All are solid and gain detail up close at Medium and High graphics.
+- At Medium and High, bars, civic and shop counters and the Dominion legation residence gain real detail when you come near.
+- Low graphics, saves and controls are unchanged.
+
 ## Unreleased: people in the street
 - Everyone in the streets now has a real face, hands and layered clothes: long coats, robes, aprons, capes, scarves, hoods, packs, caps, and several hairstyles and beards. Horned, crested, finned and lantern-headed people have their own features.
 - People differ in build as well as in colour, and those in working trades dress for them.
