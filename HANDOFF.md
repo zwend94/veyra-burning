@@ -49,7 +49,7 @@ Branch `claude/festive-dirac-rqpms3`, not merged or deployed. Shared generators 
 
 ## Characters, PR #508 — 2026-12-30
 
-**State:** #505 is in main (merge commit `8470c49`) and its production deployment reached READY. #508 follows it as a draft for the integration coordinator (Dot). It is not merged, and merging needs the owner's approval. How to build and check: [CHARACTER_PIPELINE.md](docs/CHARACTER_PIPELINE.md); read its [lessons](docs/CHARACTER_PIPELINE.md#lessons) before touching a streamed model or a browser test. Results: [QA](QA_REPORT.md).
+**State:** #505 is in main (merge commit `8470c49`) and its production deployment reached READY. #508 follows it, integrated by the project owner's instruction of 2026-12-30. This entry was written before the merge, so confirm its production deployment on Vercel. How to build and check: [CHARACTER_PIPELINE.md](docs/CHARACTER_PIPELINE.md); read its [lessons](docs/CHARACTER_PIPELINE.md#lessons) before touching a streamed model or a browser test. Results: [QA](QA_REPORT.md).
 
 **What changed in #508**
 - An independent review failed the crowds and figures merged in #505: claw hands, holes between clothes, skirts torn at a run, hard-edged hair. The crowd kit and all named figures were rebuilt from source to fix these. That reviewer has not seen the repairs.
@@ -69,7 +69,7 @@ Branch `claude/festive-dirac-rqpms3`, not merged or deployed. Shared generators 
 
 **Next, in order**
 
-1. Integrate #508. New rows are only in the character list (54 of 256). If the manifests conflict, take both registry files and run `node tools/update-asset-manifest.mjs`.
+1. If another branch conflicts with the character list (54 of 256 rows), take both registry files and run `node tools/update-asset-manifest.mjs`; do not merge manifests by hand.
 2. Try a real phone and a GPU. Neither has run any of this. If it is slow, lower `REACH` in `js/crowd-figure.js` first.
 3. Walk the live site: Halden Terrace, Varro on the Long Patience, Mara in the prologue, and one street on each world. Watch for people who stay as the simple stand-ins.
 4. Then the [next figures and polish](docs/CHARACTER_PIPELINE.md#next).

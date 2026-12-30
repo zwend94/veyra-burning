@@ -137,7 +137,7 @@ Also: all tiers of a figure need the same bounds, draw count and joints, and `co
 | --- | ---: | ---: | ---: | ---: |
 | Triangles, named figures | 4,746 to 4,748 | 7,144 to 7,149 | 12,844 to 12,848 | 34,734 to 44,697 |
 | Triangles, townsfolk kit (every module) | 1,433 | 4,290 | 11,194 | 27,107 |
-| Same, in a world's own clothes | 1,430 to 1,433 | 4,290 to 4,292 | 11,194 to 11,229 | not measured in play |
+| Same, in a world's own clothes | 1,430 to 1,433 | 4,290 to 4,292 | 11,194 to 11,229 | 27,174 to 27,310 |
 | File, KiB, named figures | 86 to 97 | 119 to 141 | 258 to 330 | 634 to 931 |
 | File, KiB, townsfolk kit | 29 | 67 | 149 | 339 |
 | File, KiB, one world's clothes | 8 to 9 | 11 to 13 | 19 to 22 | 37 to 48 |

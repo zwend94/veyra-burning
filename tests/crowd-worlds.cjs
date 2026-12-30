@@ -28,6 +28,12 @@ run(async p => {
     p.ok(at.drawn > 0 && at.meshes === 4 && at.error === 0, `${world}: ${at.drawn} of ${at.people} people drawn by the same four meshes`);
     for (const k of ['far', 'mid']) p.ok(Math.abs(at.tris[k] - home.tris[k]) <= home.tris[k] * .01, `${world} ${k}: ${at.tris[k]} triangles a person, ${home.tris[k]} on Veyra`);
   }
+  for (const [world, dock] of [['kharuun', 'sundial-works'], ['chandra', 'chandra-parallax'], ['habes', 'marrowlight-exchange']]) { // a station dresses like the world it circles
+    await p.evaluate(async ([dock, zone]) => { await VB.spawnAt(dock, zone); }, [dock, world + '-orbit']);
+    await p.waitForFunction(world => { turn(); return VB.G.zone === world + '-orbit' && C.active?.zone === VB.G.zone && F.world === world; }, world, { timeout: 60000, polling: 60 });
+    const at = await p.evaluate(() => ({ ...look(), tris: tris().far, meshes: C.crowdRoot.children.length })); if (shots) await p.screenshot({ path: `${shots}/${world}-station.png` });
+    p.ok(at.drawn > 0 && at.meshes === 4 && Math.abs(at.tris - home.tris.far) <= home.tris.far * .01, `${dock}: ${at.drawn} of ${at.people} people in the clothes of ${world}, ${at.tris} triangles each`);
+  }
   const back = await p.evaluate(async () => { await VB.spawnAt('halden', 'city'); for (let i = 0; i < 30; i++) { turn(); await new Promise(r => setTimeout(r, 20)); } return { world: F.world, tris: tris(), shared: F.levels.far.g === F.levels.shade.g }; });
   p.ok(back.world === null && back.tris.far === home.tris.far && back.tris.mid === home.tris.mid && back.shared, 'back on Veyra the kit returns and the borrowed clothes are gone');
 }, options).catch(e => { console.error(e); process.exit(1); });
