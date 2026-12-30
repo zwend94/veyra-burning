@@ -46,7 +46,7 @@ jobs:
           mkdir -p /tmp/frontage-evidence
           rc=0
           for tag in baseline candidate; do
-            if [ "$tag" = baseline ]; then pin=db9b6593b2e0383f5fc3f9afab9c658e15018cec; else pin=f8441917152efd30b9ec02c10df5886784b832b4; fi
+            if [ "$tag" = baseline ]; then pin=903776c4a34f37d03d53e78652b4d2707a1c902f; else pin=dc9dcd1fcb11db3097d08128e5f505875478476f; fi
             git checkout --detach "$pin"
             test "$(git rev-parse HEAD)" = "$pin"
             echo "$tag $pin $PROFILE"
