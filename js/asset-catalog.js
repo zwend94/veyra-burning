@@ -3,8 +3,10 @@
 import { acquireAsset, assetManifest } from './asset-library.js';
 import { assetVariant } from './asset-variants.js';
 import { ASSET_QUALITY } from './asset-quality.js';
-import { isGalacticId, validateDependencies } from './galactic-expansions.js';
 import { createMountScope } from './world-lifecycle.js';
+
+// The galactic modules stay dormant, so base modules keep their own ID rule.
+export const isCatalogId = value => typeof value === 'string' && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(value) && value.length <= 80;
 
 // The canonical ID behind a regional finish or a quality tier.
 export function canonicalAssetId(id) {
@@ -51,15 +53,25 @@ export function createScopedAcquire({ scope, acquire, permits, signal: outer, la
 export function createAssetCatalog(packages, { acquire = acquireAsset, manifest = assetManifest } = {}) {
   const records = new Map(), owners = new Map();
   for (const { id, assets = [], depends = [] } of packages) {
-    if (!isGalacticId(id) || records.has(id)) throw new Error(`Invalid or duplicate package: ${id}`);
+    if (!isCatalogId(id) || records.has(id)) throw new Error(`Invalid or duplicate package: ${id}`);
     for (const asset of assets) {
-      if (!isGalacticId(asset)) throw new Error(`Invalid asset in package ${id}: ${asset}`);
+      if (!isCatalogId(asset)) throw new Error(`Invalid asset in package ${id}: ${asset}`);
       if (owners.has(asset)) throw new Error(`Asset owned twice: ${asset}`);
       owners.set(asset, id);
     }
     records.set(id, Object.freeze({ id, assets: Object.freeze([...assets]), depends: Object.freeze([...depends]) }));
   }
-  validateDependencies(records, record => record.depends, 'package');
+  const checked = new Set(), visiting = new Set();
+  function check(id) {
+    if (checked.has(id)) return;
+    if (visiting.has(id)) throw new Error(`Cyclic package dependency: ${id}`);
+    if (!records.has(id)) throw new Error(`Missing package dependency: ${id}`);
+    visiting.add(id);
+    for (const dependency of records.get(id).depends) check(dependency);
+    visiting.delete(id);
+    checked.add(id);
+  }
+  for (const id of records.keys()) check(id);
   function declared(id, into = new Set()) {
     const record = records.get(id);
     for (const asset of record.assets) into.add(asset);

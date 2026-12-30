@@ -4,20 +4,20 @@
 import { placeAssets } from './asset-places.js';
 import { addProvider } from './world.js';
 import { createMountScope } from './world-lifecycle.js';
-import { isGalacticId } from './galactic-expansions.js';
+import { isCatalogId } from './asset-catalog.js';
 
 const finite = (list, n) => Array.isArray(list) && list.length === n && list.every(Number.isFinite);
 
 export function defineBuilding({ id, zone, at, y = 0, turn = 0, exterior = [], interior = [], interiorRange, collision = [] }) {
   const need = (test, what) => { if (!test) throw new Error(`Invalid building ${id}: ${what}`); };
-  need(isGalacticId(id), 'id');
+  need(isCatalogId(id), 'id');
   need(typeof zone === 'string' && zone, 'zone');
   need(finite(at, 2) && Number.isFinite(y) && Number.isInteger(turn), 'placement');
   need(Array.isArray(exterior) && Array.isArray(interior) && exterior.length + interior.length, 'rows');
   need(!interior.length || interiorRange > 0, 'interior range');
   need(Array.isArray(collision) && collision.every(b => finite(b, 6) && b[0] < b[3] && b[1] < b[4] && b[2] < b[5]), 'collision');
   const rows = list => Object.freeze(list.map(row => {
-    need(isGalacticId(row?.id) && finite(row.at, 2), 'row');
+    need(isCatalogId(row?.id) && finite(row.at, 2), 'row');
     return Object.freeze({ ...row, at: Object.freeze([...row.at]) });
   }));
   return Object.freeze({ id, zone, at: Object.freeze([...at]), y, turn, exterior: rows(exterior), interior: rows(interior),
