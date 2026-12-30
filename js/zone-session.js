@@ -21,7 +21,8 @@ export function createZoneSession({ state, hooks, onError = () => {}, describe =
     turn++;
     if (!changed) return arrive(z, false);
     hooks.depart(from);
-    describe(from)?.unload?.();
+    // A cleanup fault is reported; it must not strand the player here.
+    try { describe(from)?.unload?.(); } catch (error) { onError(from, error, true); }
     try { arrive(z, true); } catch (error) {
       try { describe(z)?.unload?.(); } catch (cleanup) { onError(z, cleanup, true); }
       arrive(from, true);
@@ -29,13 +30,21 @@ export function createZoneSession({ state, hooks, onError = () => {}, describe =
     }
   }
   // Run now if the code is present, otherwise when it arrives and the
-  // request still stands. Resolves to what run returned, or false.
+  // request still stands. Resolves to what run returned, or false. failed()
+  // handles a fault in the code or in run; without it a fault in run throws.
   function whenReady(z, run, { valid = () => true, failed } = {}) {
+    const attempt = () => {
+      try { return run(); } catch (error) {
+        onError(z, error);
+        if (!failed) throw error;
+        failed(error); return false;
+      }
+    };
     const pending = prepare(z);
-    if (!pending) return run();
+    if (!pending) return attempt();
     const from = state.zone, asked = turn;
     return pending.then(
-      () => state.zone === from && turn === asked && valid() ? run() : false,
+      () => state.zone === from && turn === asked && valid() ? attempt() : false,
       error => { onError(z, error); failed?.(error); return false; });
   }
   function block(z, error) { blocked.set(z, clock() + cooldown); onError(z, error); }
@@ -43,10 +52,12 @@ export function createZoneSession({ state, hooks, onError = () => {}, describe =
     enter, whenReady, block,
     request: (z, options) => whenReady(z, () => enter(z), options),
     // For callers that hold their own fade or crossing lock while they wait.
-    async prepare(z) {
+    async prepare(z, { limit = 15000 } = {}) {
       const pending = prepare(z);
       if (!pending) return true;
-      try { await pending; return true; } catch (error) { block(z, error); return false; }
+      let timer;
+      const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error(`${z} took too long to load`)), limit); });
+      try { await Promise.race([pending, late]); return true; } catch (error) { block(z, error); return false; } finally { clearTimeout(timer); }
     },
     blocked: z => clock() < (blocked.get(z) ?? 0),
   });

@@ -10,6 +10,7 @@ globalThis.addEventListener = () => {};
 const { G, THREE } = await import('../js/core.js');
 const { addProvider, solid } = await import('../js/world.js');
 const { registerZoneRuntime, prepareZone } = await import('../js/universe.js');
+const { createZoneSession } = await import('../js/zone-session.js');
 
 const N = 50;
 const geometries = new Set(), providers = new Set(), handles = new Set(), visits = new Map();
@@ -58,23 +59,24 @@ assert.deepEqual(made, { imports: 0, geometries: 0, providers: 0, handles: 0, di
 assert.deepEqual(usage(), [0, 0, 0]);
 
 const mounted = () => worlds.filter(w => w.lifecycle.mounted).length;
-const solids = world => { G.zone = world.zone; return solid(world.i * 10, 1, 0, 1).length; };
-let current = null, wanted = null, entries = 0;
+const solids = world => { const zone = G.zone; G.zone = world.zone; try { return solid(world.i * 10, 1, 0, 1).length; } finally { G.zone = zone; } };
+G.zone = 'home';
+const reported = [], hooks = { depart() {}, mount() {}, settled() {} };
+const session = createZoneSession({ state: G, hooks, prepare: prepareZone, onError: (zone, error) => reported.push(error.message),
+  describe: zone => worlds.find(w => w.zone === zone)?.lifecycle });
+let entries = 0;
 function leave() {
-  if (!current) return;
-  const last = current; current = null;
-  last.lifecycle.unload(); last.lifecycle.unload();
+  const last = worlds.find(w => w.zone === G.zone); if (!last) return;
+  session.enter('home'); last.lifecycle.unload();
   assert.equal(mounted(), 0);
   assert.deepEqual(usage(), [0, 0, 0], 'exit returns to baseline: ' + last.zone);
   assert.equal(solids(last), 0);
 }
-// Travel as the game does it: leave, prepare the code, mount only if the
-// traveller still wants that world when it arrives.
+// Travel by the game's own route. False when the request failed or went stale.
 async function enter(world) {
-  wanted = world; leave();
-  await prepareZone(world.zone);
-  if (wanted !== world) return false;
-  world.lifecycle.load(); world.lifecycle.load(); current = world; entries++;
+  if (await session.request(world.zone) === false) return false;
+  world.lifecycle.load(); entries++;
+  assert.equal(G.zone, world.zone);
   assert.equal(mounted(), 1, 'at most one world mounted');
   assert.deepEqual(usage(), [world.i % 3 + 1, 1, world.i % 4 + 1], 'own resources only: ' + world.zone);
   assert.equal(solids(world), 1);
@@ -93,11 +95,13 @@ for (let i = route.length - 1; i > 0; i--) { const j = roll(i + 1); [route[i], r
 for (let i = 0; i < 100; i++) route.push(worlds[roll(N)]);
 for (const world of route) await enter(world);
 leave();
+// Asking for the world you are in refreshes it and mounts nothing.
+const mounts = 200 - route.filter((world, i) => world === route[i - 1]).length;
 assert.equal(entries, 200);
 assert.equal(made.imports, 50, 'revisits import nothing again');
 assert.ok(worlds.every(w => w.imports === 1 && visits.get(w.zone) >= 2));
-assert.equal([...visits.values()].reduce((a, b) => a + b, 0), 200);
-assert.equal(made.providers, 200);
+assert.equal([...visits.values()].reduce((a, b) => a + b, 0), mounts);
+assert.equal(made.providers, mounts);
 assert.equal(made.disposals, made.geometries);
 
 // Faults need a cold slot, so each uses a world registered for it.
@@ -125,12 +129,11 @@ function fresh(label) {
   worlds.push(world);
   return world;
 }
-// Import failure: nothing built, the previous world is gone, retry enters.
+// Import failure: nothing built, the traveller stays put, retry enters.
 const badImport = fresh('bad-import'); badImport.failImport = true;
 await enter(worlds[0]);
-await assert.rejects(enter(badImport), /import synthetic-bad-import/);
-current = null;
-assert.equal(mounted(), 0); assert.deepEqual(usage(), [0, 0, 0]);
+assert.equal(await enter(badImport), false); assert.deepEqual(reported.splice(0), ['import synthetic-bad-import']);
+assert.equal(G.zone, worlds[0].zone); assert.equal(mounted(), 1); assert.equal(solids(worlds[0]), 1);
 assert.throws(() => badImport.lifecycle.load(), /not prepared/);
 assert.equal(await enter(badImport), true); assert.equal(badImport.imports, 2); leave();
 // Load failing halfway: geometry and provider already made are rolled back.

@@ -46,4 +46,23 @@ const took = () => log.splice(0);
   assert.deepEqual(took(), ['depart city', 'unload city', 'mount reef', 'load reef', 'unload reef', 'mount city', 'load city', 'refresh city', 'settled city true']);
   broken = null; zones.enter('reef'); assert.equal(state.zone, 'reef');
 }
+{ // a world that fails to unload still lets the player leave it
+  log.length = errors.length = 0; const { unload } = worlds.reef;
+  worlds.reef.unload = () => { log.push('unload reef'); throw new Error('stuck'); };
+  zones.enter('city'); worlds.reef.unload = unload;
+  assert.equal(state.zone, 'city'); assert.deepEqual(errors.splice(0), [['reef', 'stuck', true]]);
+  assert.deepEqual(took(), ['depart reef', 'unload reef', 'mount city', 'load city', 'refresh city', 'settled city true']);
+}
+{ // work that fails after the wait, or with no wait, reaches the caller's recovery
+  const seen = [], failed = e => seen.push(e.message), run = () => { throw new Error('start'); };
+  assert.equal(zones.whenReady('reef', run, { failed }), false);
+  ready.delete('reef'); const later = zones.whenReady('reef', run, { failed }); waiting.reef.ok(); assert.equal(await later, false);
+  assert.deepEqual(seen, ['start', 'start']); assert.deepEqual(errors.splice(0), [['reef', 'start', false], ['reef', 'start', false]]);
+  assert.throws(() => zones.whenReady('reef', run), /start/); assert.equal(state.zone, 'city'); errors.length = 0;
+}
+{ // a stalled download does not hold a crossing for ever
+  ready.delete('reef'); assert.equal(await zones.prepare('reef', { limit: 5 }), false);
+  assert.match(errors.splice(0)[0][1], /too long/); assert.equal(zones.blocked('reef'), true);
+  waiting.reef.ok(); assert.equal(await zones.prepare('reef', { limit: 5 }), true, 'the late code is used next time');
+}
 console.log('zone session: order, stale requests, retry, cooldown and rollback ok');

@@ -59,7 +59,7 @@ import { device } from './hints.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { RADIO, ADDRESS } from './lines.js';
-import { allPlanets, allOrbits, chartedPlanetsFrom, orbitJump, localCampaignFor, orbitFor, registerOrbit, surfaceFor, zoneFor, findPlace, savedPlace, planetTransit } from './universe.js';
+import { allPlanets, allOrbits, chartedPlanetsFrom, orbitJump, localCampaignFor, orbitFor, registerOrbit, surfaceFor, zoneFor, findPlace, savedPlace, planetTransit, destinationsFrom, prepareZone } from './universe.js';
 import { planetRegistry, remoteView } from './map-remote.js';
 import { apparentPoint } from './celestial.js';
 import { createCelestialView } from './celestial-view.js';
@@ -251,7 +251,7 @@ G.api = {
   arriveOrbit(v, target) {
     const route = orbitJump(G.zone, target);
     if (!route || (G.prologueActive && (prologue.stage !== 'chart' || target.zone !== 'kharuun')) || G.veh !== v || G.mode !== 'fly' || !P.alive || !v.D.space || v.zone !== G.zone || G.crossing) return false;
-    zones.enter(route.zone);
+    try { zones.enter(route.zone); } catch (error) { zones.block(route.zone, error); return false; }
     v.zone = route.zone; zoneRoot(route.zone).add(v.group);
     ui.banner(orbitFor(route.zone).name, 'Continue toward the planet to descend');
     return true;
@@ -322,6 +322,9 @@ const zones = createZoneSession({ state: G, onError: reportWorldLoad, hooks: {
     denT = 1;
     dens.clear();
     audio.ambience(z);
+    // Fetch the worlds below while the player is still up here. A failure is
+    // left for the descent itself, which reports it and can retry.
+    if (changed) for (const planet of destinationsFrom(z)) prepareZone(planet.zone)?.catch(() => {});
     if (changed && gameplayMetrics.active) { gameplayMetrics.scene(z); gameplayMetrics.load(performance.now() - zoneStarted); }
   },
 } });
@@ -461,10 +464,10 @@ async function crossing(route) {
   G.crossing = true;
   let faded = false;
   try {
+    // Wait for the world's code in flight, never behind a black screen.
+    if (!await zones.prepare(route.zone) || G.veh !== v || G.zone !== from || G.mode !== 'fly' || !P.alive) return false;
     audio.sfx('skip', { vol: .5 });
     faded = await ui.fade(true, .35);
-    if (!faded) return false;
-    if (!await zones.prepare(route.zone)) return false;
     // A respawn, landing or a different craft during the fade invalidates it.
     if (!faded || G.veh !== v || G.zone !== from || G.mode !== 'fly' || !P.alive) return false;
     if (route.launchClamp != null) v.pos.y = route.launchClamp;
@@ -992,7 +995,11 @@ function begin(fresh, n, withPrologue = false) {
   const start = () => beginPrepared(nextSlot, s, sceneCheckpoint, fresh && withPrologue);
   if (!zone) return start();
   startingCampaign = true;
-  const started = zones.whenReady(zone, start, { failed: showTitle });
+  // Once the save is unpacked, only a fresh page clears it from the game. It
+  // is sealed first, so a half-restored state never reaches the disk.
+  const failed = () => { if (playing) { sealed = true; setTimeout(() => location.reload(), 1200); } else showTitle(); };
+  const started = zones.whenReady(zone, start, { failed });
+  if (started?.then) ui.toast(`Loading ${zoneFor(zone)?.name ?? zone}`, 'info');
   if (typeof started?.finally !== 'function') { startingCampaign = false; return started; }
   return started.finally(() => { startingCampaign = false; });
 }

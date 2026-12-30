@@ -20,4 +20,20 @@ require('./lib.cjs').run(async p => {
   await p.waitForFunction(() => VB.G.zone === 'elyndra' && VB.G.mode === 'foot', null, { polling: 100, timeout: 30000 });
   const back = await state();
   p.ok(JSON.stringify(back) === JSON.stringify(there), 'Continue restores the same place and purse ' + JSON.stringify(back));
+  // The saved world downloads but cannot be built: the save is untouched and
+  // the title returns, ready to try again.
+  const slot = suffix => p.evaluate(k => localStorage.getItem('veyra-burning-2-slot1' + k), suffix), saved = () => slot('');
+  await p.unroute('**/js/elyndra-scene.js*');
+  await p.route('**/js/elyndra-scene.js*', r => r.fulfill({ contentType: 'text/javascript', body: 'export function buildElyndraScene(){throw new Error("scene fault");}' }));
+  const title = async () => { await p.waitForFunction(() => window.VB && !document.getElementById('boot') && VB.G.mode === 'title', null, { polling: 100, timeout: 90000 }); await p.getByRole('button', { name: 'Continue', exact: true }).waitFor({ timeout: 15000 }); };
+  await p.reload(); await title();
+  const disk = await saved(), loads = await p.evaluate(() => (window.firstPage = 1));
+  await p.getByRole('button', { name: 'Continue', exact: true }).click();
+  await p.waitForFunction(() => !window.firstPage, null, { polling: 100, timeout: 90000 }); await title();
+  p.ok(loads === 1 && disk.length > 50 && await saved() === disk && await slot('-backup') === disk, 'a failed restore leaves the save and its backup intact and returns to the title');
+  await p.unroute('**/js/elyndra-scene.js*'); await p.reload(); await title();
+  await p.getByRole('button', { name: 'Continue', exact: true }).click();
+  await p.waitForFunction(() => VB.G.zone === 'elyndra' && VB.G.mode === 'foot', null, { polling: 100, timeout: 30000 });
+  const mended = await state();
+  p.ok(JSON.stringify(mended) === JSON.stringify(there), 'the same save continues once the world builds ' + JSON.stringify(mended));
 }, { w: 960, h: 540 }).catch(e => { console.error(e); process.exit(1); });

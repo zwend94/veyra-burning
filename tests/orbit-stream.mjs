@@ -25,7 +25,7 @@ assert.equal(await readFile(new URL('../js/hull-plans.js', import.meta.url), 'ut
 
 G.quality = 2; G.places = []; G.zone = 'stream-test';
 const root = zoneRoot('stream-test'), meshes = () => { const list = []; root.traverse(o => { if (o.isMesh) list.push(o); }); return list; };
-const signature = () => meshes().map(m => [m.geometry.attributes.position.count, [...m.geometry.attributes.color?.array.slice(0, 60) ?? []]]);
+const paint = m => [m.geometry.attributes.position.count, [...m.geometry.attributes.color?.array ?? []]], signature = () => meshes().map(paint);
 for (const [i, type] of HULL_TYPES.filter(t => HULL_PLANS[t].dock).entries()) {
   const facilities = createOrbitFacilities({ zone: 'stream-test', root }), pos = V3(5000 * i, 100, 0), before = tints.mark();
   let dressed = 0, finished = 0;
@@ -56,6 +56,8 @@ for (const [i, type] of HULL_TYPES.filter(t => HULL_PLANS[t].dock).entries()) {
     assert.equal(tints.mark(), after, 'mounting does not shift later scenery tints');
     const now = signature();
     first ??= now;
+    const boot = []; for (const part of ['fore', 'aft']) hull[part].traverse(o => { if (o.isMesh) boot.push(paint(o)); });
+    if (!visit) assert.deepEqual([cap.fore, cap.aft].flatMap(o => { const l = []; o.traverse(m => { if (m.isMesh) l.push(paint(m)); }); return l; }), boot, `${type}: painted as it was at boot`);
     assert.deepEqual(now, first, `${type}: visit ${visit} looks the same`);
     assert.equal(place.sh, false);
     assert(meshes().every(m => !m.castShadow));
@@ -98,9 +100,9 @@ for (const [i, type] of HULL_TYPES.filter(t => HULL_PLANS[t].dock).entries()) {
     assert.equal(count(c), 0); assert.deepEqual([c.r, c.length, c.defs], [hull.r || hull.length / 2, hull.length, JSON.parse(JSON.stringify(hull.subs))]);
     assert.equal(!!c.spin, !!hull.spin); assert.equal(c.boxes.length, hull.boxes.length + (hull.dock ? 1 : 0));
   }
-  caps.vigil.fore.position.set(1, 2, 3);
+  caps.vigil.fore.position.set(1, 2, 3); caps.vigil.alive = caps.vigil.group.visible = false;
   for (let i = 0; i < 2; i++) { loadSpaceHulls(); loadSpaceHulls(); assert(fleet.every(c => count(c) >= 2)); releaseSpaceHulls(); releaseSpaceHulls(); assert(fleet.every(c => count(c) === 0)); }
-  assert.deepEqual(caps.vigil.fore.position.toArray(), [1, 2, 3]);
+  assert.deepEqual([caps.vigil.fore.position.toArray(), caps.vigil.alive, caps.vigil.group.visible], [[1, 2, 3], false, false], 'a destroyed hull stays destroyed');
 }
 console.log('orbit stream: plans, collision, tint, 10-visit cleanup and rollback ok');
 process.exit(0);
