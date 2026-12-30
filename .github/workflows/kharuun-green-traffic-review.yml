@@ -1,0 +1,85 @@
+name: Review only — Kharuun green traffic
+on:
+  push:
+    branches: [review/kharuun-green-traffic-evidence]
+permissions:
+  contents: read
+jobs:
+  green-traffic:
+    name: Exact-pair Kharuun green traffic desktop evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Prepare exact two source trees
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+          BEFORE: c2bf02f51ae7a1998496da5bdc2dff63a5052501
+          AFTER: a11ff41916473c088e1a97bc3a2812e06c262b4f
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+          mkdir -p review-evidence
+          for spec in "before:$BEFORE" "after:$AFTER"; do
+            kind=${spec%%:*}
+            pin=${spec#*:}
+            git cat-file -e "$pin^{commit}"
+            tree="$RUNNER_TEMP/kharuun-traffic-$kind"
+            git worktree add --detach "$tree" "$pin"
+            test "$(git -C "$tree" rev-parse HEAD)" = "$pin"
+            cp tests/kharuun-green-traffic-review.cjs "$tree/tests/kharuun-green-traffic-review.cjs"
+            ln -s "$GITHUB_WORKSPACE/node_modules" "$tree/node_modules"
+            printf '%s %s\n' "$kind" "$pin" >> review-evidence/sources.txt
+          done
+      - name: Matched desktop ordinary walk, traffic and cleanup
+        run: |
+          set +e
+          rc=0
+          for kind in before after; do
+            tree="$RUNNER_TEMP/kharuun-traffic-$kind"
+            export KHARUUN_REVIEW_SOURCE="$(git -C "$tree" rev-parse HEAD)"
+            (cd "$tree" && node tests/kharuun-green-traffic-review.cjs "$kind") 2>&1 | tee "review-evidence/$kind.log"
+            result=${PIPESTATUS[0]}
+            cp "$tree"/tests/shots/kharuun-traffic-review-* review-evidence/ 2>/dev/null || true
+            if [ "$result" -ne 0 ]; then rc=1; fi
+          done
+          node - <<'JS' || rc=1
+          const fs=require('node:fs'),a=require('node:assert/strict'),crypto=require('node:crypto');
+          const [b,n]=['before','after'].map(k=>JSON.parse(fs.readFileSync('review-evidence/kharuun-traffic-review-'+k+'.json')));
+          a.equal(b.source,'c2bf02f51ae7a1998496da5bdc2dff63a5052501');a.equal(n.source,'a11ff41916473c088e1a97bc3a2812e06c262b4f');
+          a.deepEqual(b.pose,n.pose,'matched fixed camera');a.ok(b.ordinary.ok&&n.ordinary.ok);a.ok(Math.hypot(b.ordinary.pos[0]-n.ordinary.pos[0],b.ordinary.pos[2]-n.ordinary.pos[2])<2,'matched ordinary route');
+          a.equal(b.peak,0);a.equal(n.peak,2);a.ok(n.visible.length===2&&n.visible.every(e=>e.attached&&e.meshes>0));a.ok(n.safe&&n.clear&&n.localClear&&n.departed);
+          a.ok(!n.shaderErrors.length&&!n.pageErrors.length);
+          a.notEqual(...['before','after'].map(k=>crypto.createHash('sha256').update(fs.readFileSync('review-evidence/kharuun-traffic-review-'+k+'.png')).digest('hex')));
+          const limits={draws:225,triangles:1460000,geometries:540,textures:100,jsHeapMiB:245};
+          console.log('Exact-pair ordinary gameplay counters:',JSON.stringify({before:b.gameplay,after:n.gameplay,limits}));
+          for(const k of Object.keys(limits))a.ok(n.gameplay[k]!=null&&n.gameplay[k]<=limits[k],'existing ordinary desktop limit '+k);
+          console.log('Fixed camera counters:',JSON.stringify({before:b.render,after:n.render}));
+          JS
+          exit "$rc"
+      - name: Preserve evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: kharuun-green-traffic-matched-review
+          path: review-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+      - if: always()
+        run: echo 'Review only. Registered Highwater native recovery and ordinary ground walking, fixed software WebGL capture. No hardware or original docking/flight input claim. Never merge this branch.' >> "$GITHUB_STEP_SUMMARY"
