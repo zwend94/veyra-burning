@@ -195,7 +195,6 @@ export function mergeManifestShard(base,shard){
 export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget(),renderer=()=>null}={}) {
   const entries=new Map(),waiting=[],held={bytes:0,triangles:0};
   let manifest,sharded,leases=0,loading=0,gpuBytes=0;
-  const shardRows=[];
   // Cancel queued downloads before they take a slot. An active parse keeps
   // its reservation until its worker returns and any late result is disposed.
   async function inTurn(work, signal){
@@ -224,13 +223,15 @@ export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget(
   }
   async function listing() {
     const base=await baseListing();
-    if(!shardRows.length)return base;
-    return sharded??=mergeManifestShard(base,shardRows);
+    return sharded??base;
   }
   async function addShard(rows) {
     const base=await baseListing();
-    mergeManifestShard(mergeManifestShard(base,shardRows),rows);
-    shardRows.push(...structuredClone(rows));sharded=null;
+    // The accumulated catalogue is already validated. Apply the per-shard
+    // limits only to the incoming rows and publish atomically after cloning.
+    const prior=sharded??base;
+    mergeManifestShard(prior,rows);
+    sharded=[...prior,...structuredClone(rows)];
   }
   function finish(entry) {
     entry.decoded?.dispose();
