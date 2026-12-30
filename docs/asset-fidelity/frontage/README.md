@@ -47,6 +47,16 @@ For comparison, the models they can replace: `facade-bay` 344 triangles and 11 K
 |---|---|---|
 | ![tea house](room-teahouse.png) | ![workshop](room-workshop.png) | ![quarters](room-quarters.png) |
 
+## In the game
+
+The same five positions, camera and hour in a local copy of the game, software WebGL: the existing `facade-bay` and `facade-bay-shop` above, the kit at high detail below. The row was added by a capture script for these two pictures only; no placement is committed. Frame cost on a device has not been measured.
+
+![existing bays in game](game-before.jpg)
+
+![frontage kit in game](game-after.jpg)
+
+These five take about 1,844 triangles before and 12,206 after at high detail (about 4,600 at base), at three draws each both times.
+
 ## Renders
 
 Matched camera and light, software WebGL in a headless browser, not the game page and not a physical device.
