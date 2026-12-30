@@ -209,8 +209,9 @@ function objectiveTracker(parent, panel, label, shortcut) {
 // rectangles, never forcing layout reads in the marker frame loop.
 function desktopEdgeObstacles(panels) {
   if (coarse.matches || typeof ResizeObserver !== 'function') return () => [];
-  let boxes = [];
+  let boxes = [], width = 0, height = 0;
   const refresh = () => {
+    width = innerWidth; height = innerHeight;
     boxes = document.hidden || coarse.matches ? [] : panels.map(e => {
       const r = e.getBoundingClientRect();
       return r.width > 0 && r.height > 0 ? { left: r.left, right: r.right, top: r.top, bottom: r.bottom } : null;
@@ -218,6 +219,7 @@ function desktopEdgeObstacles(panels) {
   };
   const observer = new ResizeObserver(refresh);
   panels.forEach(e => observer.observe(e));
+  observer.observe(hudEl); // fixed viewport root changes even when panels keep their sizes
   addEventListener('resize', refresh);
   addEventListener('pageshow', refresh);
   document.addEventListener('visibilitychange', refresh);
@@ -231,7 +233,9 @@ function desktopEdgeObstacles(panels) {
   };
   addEventListener('pagehide', dispose);
   refresh();
-  return () => boxes;
+  // Only a changed viewport key can force one immediate snapshot before
+  // the observer/resize event arrives; stable frame dimensions read cache.
+  return (w,h) => { if (w !== width || h !== height) refresh(); return boxes; };
 }
 
 function buildHud() {
@@ -471,7 +475,7 @@ function hud(s) {
     const p=lane?flightMarkerPosition(m,lane):null;
     return {...m,x:p?p.x:clamp(m.x,28,W-28),y:p?p.y:clamp(m.y,28,Ht-28),off:p?p.off:!m.on,angle:p?p.angle:m.angle||0};
   });
-  const ms=hudMarkersInPaintOrder(projected,{width:bounds.width,height:bounds.height,touch,mobileFlight,target:tpos?.rect,occupied:touch?[]:o.edgeObstacles()});
+  const ms=hudMarkersInPaintOrder(projected,{width:bounds.width,height:bounds.height,touch,mobileFlight,target:tpos?.rect,occupied:touch?[]:o.edgeObstacles(W,Ht)});
   for(let i=0;i<ms.length;i++){
     const m=ms[i],e=marker(i);show(e,true);
     if(e._k!==m.kind){e._k=m.kind;e.className='mk k-'+m.kind;e._c=null;e._s&&delete e._s.transform;}
