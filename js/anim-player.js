@@ -4,7 +4,8 @@
 import { THREE, G, clamp, damp, lerp, smooth } from './core.js';
 import { CHANNELS, CLIPS } from './anim-data.js';
 
-export const FADE = .4;
+// Seconds to cross into a clip: unhurried between resting poses, quick into speech, gait and seat.
+export const FADE = .45, FADES = { idle: .9, shift: .9, work: .9, civicIdle: .8, civicWork: .8 };
 // Low, medium, high, ultra: how near the camera a person must be to perform. Low also holds frames and skips variety.
 export const RANGE = [14, 24, 40, 60];
 // Who performs: the prototype is one named person and the crowd of one place.
@@ -26,7 +27,7 @@ export function createTrack() {
     reset() { name = null; amount.fill(0); },
     step(next, dt, phase = null, held = false) {
       if (next !== name) { fromValue.set(value); fromAmount.set(amount); fade = name === null || !(dt > 0) ? 1 : 0; name = next; t = 0; } else t += dt;
-      fade = Math.min(1, fade + dt / FADE);
+      fade = Math.min(1, fade + dt / (FADES[next] ?? FADE));
       const k = smooth(0, 1, fade), c = CLIPS[name], at = phase ?? t / c.s, f = (c.loop ? at - Math.floor(at) : clamp(at, 0, 1)) * c.n;
       const i = Math.min(Math.floor(f), c.loop ? c.n - 1 : c.n), j = c.loop ? (i + 1) % c.n : Math.min(i + 1, c.n), u = held ? 0 : f - i;
       for (let q = 0; q < N; q++) {

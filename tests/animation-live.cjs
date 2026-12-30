@@ -81,7 +81,7 @@ run(async p => {
   p.ok(street.states <= street.people && street.statesAfter <= street.people, `animation state is one small record a person at most (${street.states}, then ${street.statesAfter} of ${street.people})`);
   p.ok(street.ms - street.msOff < 1, `crowd update ${street.ms} ms with the layer, ${street.msOff} ms without`);
   p.ok(!!street.clipAfter, 'Odessa performs again after being left and revisited');
-  await p.evaluate(() => { if (!window.who) return; T.front(3); VB.step(1 / 30); const c = VB.cam, a = who.yaw + .4; c.fov = 40; c.position.set(who.x + Math.sin(a) * 2.6, who.y + 1.5, who.z + Math.cos(a) * 2.6); c.lookAt(who.x, who.y + 1.1, who.z); c.updateProjectionMatrix(); c.updateMatrixWorld(); document.body.classList.add('anim-shot'); VB.P.rig.visible = false; T.C.updateCrowd(VB.P.pos, 0); VB.draw(); });
+  await p.evaluate(() => { if (!window.who) return; T.front(3); who.talk = 6; for (let i = 0; i < 90; i++) VB.step(1 / 30); const c = VB.cam, a = who.yaw + .4; c.fov = 40; c.position.set(who.x + Math.sin(a) * 2.6, who.y + 1.5, who.z + Math.cos(a) * 2.6); c.lookAt(who.x, who.y + 1.1, who.z); c.updateProjectionMatrix(); c.updateMatrixWorld(); document.body.classList.add('anim-shot'); VB.P.rig.visible = false; T.C.updateCrowd(VB.P.pos, 0); VB.draw(); });
   await p.locator('canvas').first().screenshot({ path: `tests/shots/anim-${name}-crowd.png` });
   // the seated pair, on her own rig at her own bay (nobody sits there in play, so this is posed)
   for (const [label, state, angle] of [['sit', { sit: true }, 1.1], ['sit-talk', { sit: true, talk: true }, .5], ['walk', { speed: 1.4 }, 1.3]]) {
