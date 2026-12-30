@@ -4,7 +4,7 @@ import {register} from 'node:module';
 register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,n){if(s==='three')return {url:${JSON.stringify(new URL('../js/vendor/three/build/three.module.min.js',import.meta.url).href)},shortCircuit:true};return n(s,c)}`));
 const noop=()=>{},any=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=> '':any(),apply:()=>any(),set:()=>true,construct:()=>any()});
 Object.assign(globalThis,{document:any(),addEventListener:noop,matchMedia:()=>({matches:false,addEventListener:noop}),localStorage:{getItem:()=>null,setItem:noop}});
-const {THREE,V3}=await import('../js/core.js'),{buildCapital}=await import('../js/capitals.js'),{createAssetLibrary}=await import('../js/asset-library.js'),{placeAssets,placedBoxes,collisionOf}=await import('../js/asset-places.js'),{createCinderCrew,cinderCrewRows,CINDER_CREW}=await import('../js/cinder-crew.js');
+const {G,THREE,V3}=await import('../js/core.js'),{buildCapital}=await import('../js/capitals.js'),{createAssetLibrary}=await import('../js/asset-library.js'),{placeAssets,placedBoxes,collisionOf}=await import('../js/asset-places.js'),{createCinderCrew,cinderCrewRows,CINDER_CREW}=await import('../js/cinder-crew.js');
 const root=new URL('../',import.meta.url),fetcher=async url=>{const f=await readFile(new URL(url.pathname.slice(1),root));return{ok:true,json:async()=>JSON.parse(f.toString()),arrayBuffer:async()=>f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength)};};
 const lib=createAssetLibrary({fetcher,root:new URL('https://fixture.invalid/'),budget:{bytes:8*1024*1024,triangles:150000}}),list=await lib.listing(),parent=new THREE.Group();
 const b=buildCapital('station'),pos=V3(400,300,-1400),p={id:'cinder',y:pos.y+b.dock.floorY,cap:{pos,dock:b.dock}};
@@ -51,6 +51,30 @@ for(const [i,h] of handles.entries()){
  h.f();assert.equal(lastChoice.name,CINDER_CREW[i].name);assert.equal(lastChoice.opts.length,3);
  lastChoice.opts[0].f();assert.equal(lastChoice.text,CINDER_CREW[i].topics[0][1]);assert.deepEqual(lastChoice.opts.at(-1),{t:'Leave'});
 }
-foot=false;encounter.update(.016,eye);assert.deepEqual(handles.map(h=>h.zone),['','']);assert.equal(encounter.mounted.mounted,1);
+// The actual existing First Watch trail and Format 2 slots drive the
+// civilian pilot's earned narrative context. His topic remains read-only.
+const F=await import('../js/first-watch.js'),R=await import('../js/rpg.js'),{ui}=await import('../js/ui.js'),{audio}=await import('../js/audio.js'),{createSaves,stow}=await import('../js/saves.js');
+let dock='cinder',manifestChoice,writes=0;ui.choose=o=>{manifestChoice=o;};ui.toast=noop;audio.sfx=noop;
+const pilot=handles.find(h=>h.label==='Talk to Ilan Oss'),topic=()=>lastChoice.opts.find(o=>/Lift Nine passenger record/.test(o.t));
+let lastTopic=null;
+for(const [publicCopy,credits] of [[true,120],[false,260]]) {
+ const disk=new Map(),ls={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v)};
+ let slots=createSaves({ls,ships:{kestrel:1}});
+ Object.assign(G,{zone:'space',mode:'foot',player:{alive:true},flags:{},credits:0,story:1,cargo:{},mods:[],fleet:{},ship:'kestrel',api:{dockedAt:()=>dock,save(){writes++;assert.ok(slots.write(1,stow({v:2,flags:G.flags,story:G.story,credits:G.credits,rpg:R.rpgSave()})));}}});
+ R.rpgLoad(undefined);
+ const restore=()=>{slots=createSaves({ls,ships:{kestrel:1}});const s=slots.read(1);G.flags=s.flags;G.credits=s.credits;G.rpg=s.rpg;};
+ pilot.f();assert.equal(topic(),undefined,'no unearned trail hint');
+ const priorWrites=writes;
+ dock='halden';F.fountainSlip();manifestChoice.opts[0].f(); dock='cinder';pilot.f();assert.ok(topic(),'earned passenger record topic');
+ let old=topic().f;old();assert.match(lastChoice.text,/Zenith.*visitor directory/i);assert.equal(writes,priorWrites+1,'guidance is read-only');
+ restore();pilot.f();const shown=lastChoice;old();assert.equal(lastChoice,shown,'old slot callback cannot replace restored dialogue');
+ dock='zenith';F.census(300);dock='cinder';pilot.f();topic().f();assert.match(lastChoice.text,/Sallow.*Cinder Dock/i);assert.equal(G.credits,0);
+ F.manifestOptions('bar')[0].f();manifestChoice.opts[publicCopy?0:1].f();assert.equal(G.credits,credits);
+ restore();pilot.f();topic().f();assert.match(lastChoice.text,publicCopy?/public.*names.*private/i:/only copy.*families/i);
+ assert.equal(G.flags.watchPublic,publicCopy);assert.equal(G.credits,credits);assert.equal(writes,priorWrites+3,'only the original three trail actions save');
+ lastTopic=topic().f;
+}
+console.log('Cinder crew: earned Lift Nine guidance follows actual prior actions and both Format 2 outcomes, no fresh payouts');
+foot=false;encounter.update(.016,eye);const closed=lastChoice;lastTopic();assert.equal(lastChoice,closed,'off-foot stale callback is ignored');assert.deepEqual(handles.map(h=>h.zone),['','']);assert.equal(encounter.mounted.mounted,1);
 encounter.unload();encounter.unload();assert.equal(handles.length,0);assert.equal(providers.size,0);assert.equal(parent.children.length,0);assert.deepEqual(lib.usage(),{bytes:0,triangles:0,loading:0,queued:0});
 console.log('Cinder crew: real GLB assets, clear floor/pads, actual prompts/dialogues, complete lifecycle; '+JSON.stringify(stats.map(a=>({id:a.id,draws:a.draws,triangles:a.triangles,bytes:a.bytes}))));

@@ -19,6 +19,18 @@ export const CINDER_CREW = Object.freeze([
    ['Does Sefna ever agree with you?','Only when I say the engines should cool before we leave. If you value your ship, find someone who tells you no before the instruments do.'],
   ]},
 ].map(Object.freeze));
+// Read the already-earned First Watch trail, never start or settle it here.
+// Cinder's own freight bar remains the sole decision contact.
+function liftNineLine(flags) {
+ if(flags?.watchSlip!==true)return null;
+ if(flags.granted?.watchManifest){
+  if(flags.watchPublic===true)return 'The public count is up, and the names stay private. Someone can point to the missing people without telling every passing clerk who was aboard. That is worth keeping.';
+  if(flags.watchPublic===false)return 'The only copy went to the families. They get to decide who reads it. A freighter captain should not be selling the names of people who trusted a passage.';
+  return 'Sallow says the record has been settled. I will leave the terms to the people who know them.';
+ }
+ if(flags.watchChart===true)return 'Sallow keeps the freight bar right here on Cinder Dock. Show him the corrected passenger count; he is the one who can explain what the families need from the record.';
+ return 'Take the fountain rubbing to a Zenith visitor directory. Compare the passenger total, not the number of hulls. Then bring the corrected record back to Sallow at Cinder Dock.';
+}
 export function cinderCrewRows(p) {
  if(p?.id!=='cinder'||!p.cap?.dock?.mouth)return [];
  const x=p.cap.pos.x,z=p.cap.pos.z+p.cap.dock.mouth[2]-35,y=p.y;
@@ -32,9 +44,13 @@ export function createCinderCrew({getPlace=()=>G.places.find(p=>p.zone==='space'
  onFoot=()=>G.zone==='space'&&G.mode==='foot',choose=options=>ui.choose(options)}={}) {
  let mounted=null,handles=[];
  function speak(c,body=c.greeting){
-  const h=handles.find(h=>h.id===c.id);
-  if(!onFoot()||h?.handle.zone!=='space')return;
-  choose({name:c.name,sub:c.role,text:body,opts:[...c.topics.map(([t,line])=>({t,f:()=>speak(c,line)})),{t:'Leave'}]});
+  const h=handles.find(h=>h.id===c.id),flags=G.flags,lease=mounted;
+  const active=()=>onFoot()&&h?.handle.zone==='space'&&flags===G.flags&&lease===mounted&&handles.includes(h);
+  if(!active())return;
+  const extra=c.id==='ilan-oss'&&liftNineLine(flags)?[{t:'Ask about the Lift Nine passenger record.',f:()=>{
+   if(!active())return; const line=liftNineLine(flags); if(line)speak(c,line);
+  }}]:[];
+  choose({name:c.name,sub:c.role,text:body,opts:[...c.topics.map(([t,line])=>({t,f:()=>{if(active())speak(c,line)}})),...extra,{t:'Leave'}]});
  }
  function load(){
   if(mounted)return;
