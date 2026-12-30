@@ -3,9 +3,8 @@
 // here is required. The choice is kept as a deed (flags.deeds) and the helped counter remembers it in its prices.
 import { G } from './core.js';
 import * as E from './economy.js';
-import * as R from './rpg.js';
-import { record, recorded, registerDeeds } from './deeds.js';
-import { priceHooks } from './commerce.js';
+import { recorded, registerDeeds } from './deeds.js';
+import { merchantRefusal, priceHooks, settleRelief } from './commerce.js';
 
 const table = [];
 // { event, at: merchant id, good, n, ask, thanks, stands, title, counter, street, world, place }
@@ -16,18 +15,17 @@ const done = (c, flags) => !!recorded('crisis.' + c.event, flags);
 const have = id => (Object.hasOwn(G.cargo || {}, id) ? G.cargo[id] : 0);
 // what this counter is asking for right now
 export function openCrises(mid, flags = G.flags) {
+  if (merchantRefusal(mid)) return [];
   const on = new Set(E.active(flags).map(e => e.id));
   return table.filter(c => c.at === mid && on.has(c.event) && !done(c, flags)).map(c => ({ ...c, pay: E.GOODS[c.good].base * c.n, have: have(c.good) }));
 }
-export function relieve(mid, event) {
+export function relieve(mid, event, session = G.flags) {
+  if (session !== G.flags) return { ok: false, why: 'This counter is no longer open' };
+  const refusal = merchantRefusal(mid);
+  if (refusal) return { ok: false, why: refusal };
   const c = openCrises(mid).find(q => q.event === event);
   if (!c) return { ok: false, why: 'Nobody here is asking for that now' };
-  if (c.have < c.n) return { ok: false, why: `Needs ${c.n} ${E.GOODS[c.good].name} in the hold` };
-  if (!(G.cargo[c.good] -= c.n)) delete G.cargo[c.good];
-  G.credits += c.pay;
-  record('crisis.' + event, 'relieved', c.place);
-  for (const [f, n] of c.stands) R.addStanding(f, n);
-  return { ok: true, total: c.pay, text: c.thanks };
+  return settleRelief(mid, c);
 }
 
 registerDeeds(flags => table.filter(c => done(c, flags)).map(c => ({ id: 'crisis.' + c.event, world: c.world, place: c.place, rank: 3, title: c.title, counter: c.counter, street: c.street })));

@@ -97,7 +97,7 @@ export function openShop(mid, tab) {
     for (const c of openCrises(mid)) {
       const session = G.flags;
       $('p', 'note counter-crisis', body, `${c.ask} ${c.n} ${E.GOODS[c.good].name} at cost pays ${c.pay} cr, less than the best buyer. You hold ${c.have}.`);
-      const b = button(body, `Hand over ${c.n} ${E.GOODS[c.good].name} at cost`, 'btn small', 'crisis-' + c.event, () => { if (G.flags === session) commit(relieve(mid, c.event), r => r.text); });
+      const b = button(body, `Hand over ${c.n} ${E.GOODS[c.good].name} at cost`, 'btn small', 'crisis-' + c.event, () => { if (G.flags === session) commit(relieve(mid, c.event, session), r => r.text); });
       b.disabled = c.have < c.n;
     }
     // The same economy events that set live commodity prices are useful

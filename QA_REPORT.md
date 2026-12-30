@@ -7,6 +7,10 @@ Verified:
 - Hosted SwiftShader Chromium: `depth` (counter remark, crisis hand-over, home-table parcel, friend call, journal entry, build approach on the gas leak), `economy` and `safehouse` pass. Also `liberation`, `trade`, `shop` (all variants), `territory`, `orbit-battles-desktop`, and on head 04757b95 `encounters` and `shop-portal-desktop` pass (run 52653968222, 52653206806).
 - Flaky: on the earlier head a1a19a5b `encounters` failed both tries on the dice "call out" standing check, and `shop-portal-desktop` failed once before passing on retry. Main at 404a4d06 also failed the same dice check on its first try and passed on retry (run 52653971363), so it is not specific to this branch.
 
+Convergence checkpoint:
+- `node tests/crisis.mjs` covers friendly relief, enemy refusal, essential medical exception, stale save identity, invalid event, duplicate refusal, and induced rollback after cargo, credits, deed and standing have changed. Existing commerce rules and Format-2 shape are retained.
+- Added `crisis-phone` at 844×390 for real touch on the seeded active Sable Clinic sheet, exact at-cost delivery, one receipt, and Continue. The first local Chromium launch timed out while loading the initial page before any assertion. Exact-head hosted results are tracked on the PR.
+
 Not verified or outstanding:
 - No physical-device play and no performance-budget run. No art or geometry was added.
 - The `bounty` browser check fails on this branch and identically on main (run 52649039194), so it does not verify the warrant record change; node checks cover it only in part.

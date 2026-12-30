@@ -4,12 +4,9 @@
 
 Branch `design/gameplay-depth`, draft PR #425. Not merged or deployed. Design and status: [docs/design/gameplay-depth](docs/design/gameplay-depth/README.md). Deeds (`js/deeds.js`, `js/deeds-veyra.js`), build approaches (`js/approaches.js`), helpers (`js/assist.js`), market crises (`js/crisis.js`), friends' requests (`js/calls.js`) and home parcels (`js/table.js`). Saves stay format 2; one optional table, `flags.deeds`. A new world adds rows through `registerDeeds`, `registerApproaches`, `registerHelper`, `registerCrisis`, `registerCall` and `registerTableItem`. Zenith coverage: exception — these read normal saves and add no sandbox state. Open: field cases (E8) and passengers (E9) need written content; ground surprises off Veyra (E10) belong on the lifecycle work in #424.
 
-### Open before merging PR #425 — for the integration coordinator to decide
+### PR #425 integration check
 
-Neither is fixed. Both come from review comments on the PR.
-
-1. **Phone shop screen:** the new crisis text and hand-over button have not been checked in a phone layout. Affects the merchant sheet (`js/shop.js`) for players on a phone while a crisis is open at that merchant. A separate playtest (#440) already found Buy below the scroll fold at 844×390, and these rows add more content to that sheet.
-2. **Merchant refusal:** `openCrises` and `relieve` (`js/crisis.js`) do not apply the merchant's refusal rule (`barred` in `js/commerce.js`). A player a merchant will not deal with can still hand over the crisis goods there and get the pay, standing and remembered deed. Decide whether a crisis is a deliberate exception or should be refused.
+Crisis quotes and fulfillment follow ordinary merchant eligibility, including the existing essential-service exception. Cargo, credits, deeds and standing settle together through the commerce transaction. Targeted landscape touch coverage is in `tests/crisis-phone.cjs`. See [QA](QA_REPORT.md#gameplay-depth-remembered-consequences-pr-425--2026-12-29) for evidence and outstanding device acceptance.
 
 ## Gameplay and playtest remediation checkpoint — 2026-12-29 19:29 CST
 
