@@ -1,8 +1,39 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Sevenbridge memory, 2026-12-30
+
+[#511](https://github.com/zwend94/veyra-burning/pull/511) merged as `0bf2958ecac4eda72d0423f787ccefa1a6d41370`. Exact production deployment, Acceptance and software memory evidence are in [QA](QA_REPORT.md#sevenbridge-memory-fixed-on-mains-code-and-the-check-replaced--2026-12-30). #507 is closed with its temporary Chromium diagnostic in branch history. #504 is closed because #499 shipped its byte-identical fixture and registered it in CI.
+
+- `chandra-seven-browser` checks live memory after collection (190 MB) and the trip's peak (280 MB desktop, 260 MB touch). An isolated run is required for diagnosing a peak-only failure.
+- Geometry builders can release dead working arrays via `freeBuffer` and `freeReplaced`. Shared hull arrays use `holdArrays` and `dropArrays`. Run `node-freed-buffers`.
+- Browser memory jobs that steer without the mouse can pass `freePointer: true` to avoid the pinned Chromium's idle pointer-event flood.
+
 ## Mission tracking — remaining follow-up (2026-12-30)
 
-Unified mission HUD, objective diamonds, map Missions tab and pause-menu journal are in (see [QA](QA_REPORT.md#unified-mission-tracking-hud-map-missions-tab-and-journal--2026-12-30)). Owner decision: live Convergence activation is not a blocker for this change. **Follow-up:** the live Convergence events (`cv_*` jobs and `cv.waiting()` in `js/convergence.js`) must be folded into the highest-tier mission/objective campaign type, so they present with the top campaign class rather than depending on separate class precedence in `js/mission-presentation.js` (`classifyJob`, `classifyStory`); until then their pink colouring is unit-tested only, not seen in live play. Also open: act-world (blue) live check, narrow-portrait short headings, journal givers beyond story/Convergence/five side quests, and tests for map pin shapes, filters and "Show on map" focus. Owner confirmed global hide removes only class-tagged mission objectives, never waypoints, enemies or the witness.
+The unified mission HUD, diamonds, map Missions tab and pause-menu journal are in; the follow-up closed live Convergence and Act classification, portrait-phone headings, wider journal givers and the map/reload/travel checks (evidence in [QA](QA_REPORT.md#mission-tracking-follow-up-live-classes-compact-headings-and-journal-givers--2026-12-30)). Convergence is the highest tier: it wins any destination it shares (`MISSION_PRECEDENCE`, `dedupeDestinations` in `js/mission-presentation.js`, applied to the diamonds in `main.js`) and any slot it occupies. Owner confirmed global hide removes only class-tagged mission objectives, never waypoints, enemies or the witness.
+
+### Outstanding and where to look if this needs fixing
+
+Shipped in #506 and #509 (production deployment READY and serving the #509 merge commit; no physical-device evidence). Open, in the order worth doing:
+
+1. **Journal givers not listed.** `missions.journal()` reads eligibility from `quests.offers()`, `convergence.offers()`, `openRoad.offers()`, `below.next/personal`, `veyra.personal/ready`. Not covered: factions (`factionlife.js` `services()`), crew/companions (`companions.js`), territory (`territory.js`), couriers and Veyra companion arcs. None expose a read-only eligibility test; add `offers()/finished()` beside the module's own dialogue condition (as `open-road.js` does) rather than re-deriving rules in `missions.js`. Never advertise something the giver would refuse.
+2. **Kharuun step 0.** `kharuun.js` `objective()` is null at campaign step 0, so the Acts group is empty at Ashwater until step 1. Engine behaviour, not changed by this work; `tests/mission-live.cjs` sets step 1 to check blue.
+3. **Turn-in role is a heuristic**: the last step of a mission that has a marker (`missions.journal()` `turnIn`). A mission with a separate report step after its last marker shows as a plain active diamond.
+4. **Convergence tier decision.** Interpreted as "Convergence wins every shared destination and keeps its own pink class and filter" (`MISSION_PRECEDENCE`, `dedupeDestinations` in `js/mission-presentation.js`, applied in `main.js` where the markers loop is). If the owner meant "fold Convergence into the Main campaign class", change `classifyJob`/`classifyStory`, the `Convergence` entry of `MISSION_FILTERS` and the pink in `MISSION_CLASSES`, and update `tests/mission-presentation.mjs`, `mission-hud.cjs` and `mission-live.cjs`.
+5. **Not verified.** Physical phones and tablets, performance budgets (`tests/budget.cjs`), the wider browser suite beyond what CI plans, any non-software rendering. Portrait phones show compact headings below 500 px wide (`.mt-compact` in `css/style.css`); legibility on real screens is unchecked.
+6. **Global hide scope (owner confirmed).** `;` and the Missions button remove only class-tagged mission objectives (calls to `mk()` in `main.js` that pass a class). Waypoints, enemies, the witness and post/home/work markers always show.
+
+Mistakes already made, so they are not repeated:
+
+- **Node tests stub the DOM.** The HUD builder called `style.setProperty`, which the Node DOM stubs in `node-hangar`, `node-deeplevels`, `node-interiors`, `node-metro` and `node-shop-portal` do not have; CI failed on #506 while every browser test passed. Guard new DOM calls in `ui.js`/`mission-hud.js` (`style?.setProperty?.`), and before pushing run `node tests/suite.cjs --tier=1 node- --json` (153 jobs, about five minutes). `--tier=1` alone runs only the syntax job and looks green.
+- **Tests that name a control.** `mobile-ux.cjs` and `flight-coach-visibility.cjs` looked for the per-card `.objective-restore` / "Mission" button; the category header (`.mt-g[data-mission="main"] .mt-head`) now owns collapse. Search `tests/` for the old selector when moving a control.
+- **Map and journal buttons ignore clicks for about 180 ms after opening.** Tests need a real `waitForTimeout(400)`, not `p.sim`.
+- **`VB.spawnAt` is async.** Await it and give the zone about 300 ms, or the HUD still shows the previous world (this made Kharuun look broken while it was only slow).
+- **A running job is saved as kind, seed and checkpoint.** `missions.start(story, { job: { kind, seed, i } })` resumes one for tests; `cv.spent()` rejects a chapter whose prerequisites are not in `G.flags.convergence.done`.
+
+## Asset catalogues and CC0 props, PR #499 — 2026-12-30
+
+Merged through PR #499 on the owner's instruction of 2026-12-30; the production deployment record follows in [QA](QA_REPORT.md). It also carries #504's capacity regression, four original Blender craft and three more Forge detail sets. **Start with the [intake handoff](docs/handoffs/ASSET_INTAKE_HANDOFF.md)** for state, evidence and what to build next.
 
 ## Historical asset recovery and native vendor follow-up (#491 / #496)
 
@@ -47,14 +78,15 @@ Coordinator follow-up: #425 E1–E7 has merged as #468 `59bd33c8`. Forge #451 is
 
 Branch `claude/festive-dirac-rqpms3`, not merged or deployed. Shared generators in `tools/forge` make Medium and High variants of ten placed models; [the record](docs/asset-fidelity/forge/README.md) covers use, costs and limits. The Dominion Quarter's triangle allowance leaves no room for detailed corner shops, which needs an owner decision. **Taking over: start with the [Forge handoff](docs/handoffs/FORGE_HANDOFF.md).** Next: the tower podium and transit platform, the largest plain shapes left at street level in the Dominion Quarter.
 
-## Characters, PR #505 — 2026-12-30
+## Characters, PR #508 — 2026-12-30
 
-**State:** #505 is integrated into main by the project owner's instruction of 2026-12-30, given before an independent visual review or any phone check. The session that built it has ended and **the next agent owns this work**. Workflow, tool set-up, measurements and [lessons](docs/CHARACTER_PIPELINE.md#lessons) are in [CHARACTER_PIPELINE.md](docs/CHARACTER_PIPELINE.md); read the lessons before touching a streamed model or a browser test. Test results are in [QA](QA_REPORT.md).
+**State:** #505 is in main (merge commit `8470c49`) and its production deployment reached READY. #508 follows it, integrated by the project owner's instruction of 2026-12-30. This entry was written before the merge, so confirm its production deployment on Vercel. How to build and check: [CHARACTER_PIPELINE.md](docs/CHARACTER_PIPELINE.md); read its [lessons](docs/CHARACTER_PIPELINE.md#lessons) before touching a streamed model or a browser test. Results: [QA](QA_REPORT.md).
 
-**What changed**
-- Every generated person in every crowd now comes from one Blender-built kit with faces, hands and 24 pieces of clothing and hair (`js/crowd-figure.js`, `townsfolk*.glb`). `js/crowd.js` still decides where people are and what they do.
-- Tamsin, Brannik and Sable have sculpted, animated figures like Malek, the player and Odessa.
-- `tools/character/preview.sh` builds, shows and checks characters in one command each.
+**What changed in #508**
+- An independent review failed the crowds and figures merged in #505: claw hands, holes between clothes, skirts torn at a run, hard-edged hair. The crowd kit and all named figures were rebuilt from source to fix these. That reviewer has not seen the repairs.
+- Commander Varro and Mara Tesk are sculpted, animated figures.
+- Crowds on Kharuun, Elyndra, Chandra and Habes, and on their stations, wear their own cut of clothes, for the same triangles and draws.
+- The prologue now releases Mara's model when it ends.
 
 **If you work next to this**
 
@@ -66,21 +98,14 @@ Branch `claude/festive-dirac-rqpms3`, not merged or deployed. Shared generators 
 | Module boundaries (#502) | `crowd-figure.js` imports `core.js`, the asset modules and `crowdParts` from `people.js`. It must not import `crowd.js` |
 | District budgets | Halden's street view fell by about 15 draws. That room is not a reserve: the Zenith market is still within about 1% of the triangle limit |
 
-**First jobs for the next agent, in order**
+**Next, in order**
 
-1. Confirm the production deployment for the #505 merge commit is READY on Vercel. Merging starts it by itself; do not start another unless it failed for a reason you have read.
-2. Play it on the live site: walk Halden Terrace, talk to Tamsin and Brannik, visit Sable in the Sump, stand in the busiest group, and try Low, Medium and High graphics. Watch for people who stay as the simple stand-in figures, missing clothes, or errors in the console.
-3. Look at the pictures with fresh eyes ([townsfolk](docs/asset-fidelity/characters/townsfolk.jpg), [Tamsin, Brannik and Sable](docs/asset-fidelity/characters/tamsin-brannik-sable.jpg)); nobody who did not build them has reviewed them. Fix only what players would notice.
-4. Try a real phone. If it is slow, lower the numbers in `REACH` in `js/crowd-figure.js` first: they set how far, and for how many people, the finer models are used.
-5. Record the results in `QA_REPORT.md`, and the release in `CHANGELOG.md`, in your next pull request.
+1. If another branch conflicts with the character list (54 of 256 rows), take both registry files and run `node tools/update-asset-manifest.mjs`; do not merge manifests by hand.
+2. Try a real phone and a GPU. Neither has run any of this. If it is slow, lower `REACH` in `js/crowd-figure.js` first.
+3. Walk the live site: Halden Terrace, Varro on the Long Patience, Mara in the prologue, and one street on each world. Watch for people who stay as the simple stand-ins.
+4. Then the [next figures and polish](docs/CHARACTER_PIPELINE.md#next).
 
-**Known blemishes:** jagged hairlines at Low; the front strip of robes dips into the cloth on some builds at Low and Medium; small gaps at the back waist of long coats. The fixes belong in `tools/character/townsfolk.py`, then `preview.sh town` and `preview.sh crowd street`.
-
-**Branches:** start new work from the latest main. `feature/character-fidelity-pipeline` (#455) is already in main through #476 and #482; keep it as a record and do not merge it again.
-
-To undo it, revert the merge commit. It is one commit on main and saves hold nothing new, so old and new saves work either way.
-
-**Next:** Varro, Mara Tesk, then more clothing for each world. The kit's 24 module places are all used; read the pipeline note before adding one. No phone or GPU has run any of this.
+**Branches:** start from the latest main. #455 and #505 are finished; do not reopen them. To undo #508, revert its merge commit: saves hold nothing new.
 
 ## Gameplay and playtest remediation checkpoint — 2026-12-29 19:29 CST
 
@@ -114,26 +139,13 @@ Architecture coordination: #417 (planet workbench, tooling only) and #420 (18 fr
 
 ## Modular runtime — planet packages, #502, 2026-12-30
 
-**Ownership.** On 2026-12-30 the owner gave integration and implementation of this work to the session on `claude/youthful-dijkstra-hsepkl`. This replaces the earlier "Dot integrates #502" rule. Every other open PR keeps its own owner.
+**Ownership.** The integration coordinator is verifying the completed implementation on its existing branch, `claude/youthful-dijkstra-hsepkl`. Other PRs keep their implementation owners.
 
-**State at the 2026-12-30 usage checkpoint.** #502 is a draft: not merged, not deployed. Deterministic checks and independent review are done. One thing blocks release: the Sevenbridge heap check (`chandra-seven-browser`) crosses its ceiling by chance, on main as well as here.
+**Release prerequisites.** After #511, reconcile mandatory Acceptance with exact-tree Sevenbridge and zone-recovery evidence before merging #502. The conflict resolution keeps #502's direct packed normals alongside #511's other array releases, and retains #499's catalogue and capacity fixtures. Verify the production alias against the merge SHA. The preceding production deployment is `dpl_7PRqfnuEymX4FshToCc1hGbA7nC1`.
 
-**Resume here.**
-1. Main was merged in on 2026-12-30 (#505, #506). Merge it again if it has moved, and wait for CI on the new head.
-2. The heap check is not caused by this branch: main has it too. Readings, a partial fix and an owner decision are in [#507](https://github.com/zwend94/veyra-burning/pull/507), which replaces the earlier advice here to start with Sevenbridge's city chunks. The owner has said not to merge #502 while the check is open. If #507 merges first, keep both sides in `js/core.js`, `tests/suite.cjs` and `tools/ci-plan.cjs`.
-3. Then take #502 out of draft, merge, and confirm the production alias serves the merge. Before this work production was `dpl_qc1w5ZiBS9TqBAWq5AKxHv6ZiGYc`, which is the rollback target if nothing else has shipped since.
-4. Next architecture work: deferred orbits, the first item under "Next" in the linked contracts.
+**Scope.** Kharuun, Elyndra, Chandra and Habes share `js/planet-package.js`. Worlds register through `js/worlds.js`. Save-facing records are loaded from each `*-catalog.js` at boot. First visits load story, people and scenery from `*-runtime.js`. [Contracts](docs/HANDOFF_ASSET_ARCHITECTURE.md) and [QA](QA_REPORT.md#planet-packages-and-transition-memory-502) cover registration, leases and Continue.
 
-**What changed.** Kharuun, Elyndra, Chandra and Habes share `js/planet-package.js`. Worlds are listed in `js/worlds.js`. Anything a save can name sits in a `*-catalog.js` that loads at boot; story, people and scenery load on first visit from `*-runtime.js`. [Contracts, and what to do if your work touches them](docs/HANDOFF_ASSET_ARCHITECTURE.md), [evidence](QA_REPORT.md#planet-packages-and-transition-memory-502).
-
-**Open PRs, trial-merged against this branch on 2026-12-30** (textual conflicts only; nothing was run on the merged trees):
-
-| PR | Conflict | What to do |
-| --- | --- | --- |
-| #495, #500, #501, #503, #504 | none | Take main and rerun your own checks. #495 also edits `main.js`: worlds are now imported through `js/worlds.js`. |
-| #497 | `HANDOFF.md`, `QA_REPORT.md` | Keep both sections. It already conflicted with main before this. |
-| #499 | one line in `tools/ci-plan.cjs` | The `assets` list needs both `node-planet-package` and `node-asset-catalogues`. `createAssetCatalog` already passes IDs to `assetManifest`. Releasing a world's rows when it unmounts belongs in `registerPlanetRuntime`'s scope and is not built. |
-| #505 | the imports at the top of `js/crowd.js` | Take yours, but keep this branch's `linkNodes`: it gives the same links with far less garbage. |
+**Follow-up ownership.** #500 and #503 retain their scoped recovery branches. #497 and #501 still need ordinary input and Continue evidence. #495 still needs ordinary desktop and touch verification and the locker wording handoff. Deferred orbits, shard metadata release and physical-device checks are outside this surface milestone.
 
 **Watch for.** `node --check` does not notice a name whose import was left behind when a module is split. That broke Elyndra's shoreline guard here until review caught it. Run ESLint `no-undef` over `js/` after moving code.
 

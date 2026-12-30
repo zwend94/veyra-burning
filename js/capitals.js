@@ -1,7 +1,7 @@
 // Large space objects: warships, the carrier, Cinder Dock, relays, the wreck and asteroids.
 import { G, THREE, C, Kit, mats, rng, pick, V3 } from './core.js';
 import { authorOwnedCapitalArt } from './vehicle-capital-art.js';
-import { indexStaticBatch } from './static-buffers.js';
+import { freeBuffer, freeReplaced, holdArrays, indexStaticBatch } from './static-buffers.js';
 
 const TAU = Math.PI * 2, HALF = Math.PI / 2;
 const DOM = { a: 0x40404e, b: 0x5a586c, c: 0x2c2c38, t: C.domTrim, g: C.domGlow, win: [0xcdb8ff, 0xf0e8ff, 0xa06bff, 0xcdb8ff, C.window] };
@@ -932,7 +932,7 @@ function shareHullArrays(type, model) {
           const b = new Uint32Array(prior.buffer, prior.byteOffset, prior.length);
           let j = 0;
           while (j < a.length && a[j] === b[j]) j++;
-          if (j === a.length) { attribute.array = prior; continue; }
+          if (j === a.length) { attribute.array = prior; if (prior !== array) freeBuffer(array.buffer); continue; }
         }
         slots.set(key, new WeakRef(array));
       }
@@ -947,8 +947,9 @@ function shareHullArrays(type, model) {
 const UNIQUE_STATIC_HULLS=new Set(['dreadnought','carrier','wreck']);
 export function buildCapital(type, quality=G.quality) {
   const model = BUILD[type](quality);
-  if(UNIQUE_STATIC_HULLS.has(type))for(const g of [model.fore,model.aft,model.spin])g?.traverse(m=>{if(m.geometry)indexStaticBatch(m.geometry);});
+  if(UNIQUE_STATIC_HULLS.has(type))for(const g of [model.fore,model.aft,model.spin])g?.traverse(m=>{if(m.geometry)freeReplaced(m.geometry,indexStaticBatch);});
   shareHullArrays(type, model);
+  for (const g of [model.fore, model.aft, model.spin]) g?.traverse(m => { if (m.geometry) holdArrays(m.geometry); });
   return model;
 }
 

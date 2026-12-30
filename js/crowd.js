@@ -138,7 +138,7 @@ export function updateCrowd(p, dt) {
     pl.people.forEach((a,i)=>seedCivilianRoutine(plan,a,i));
   }
   const drawn = G.flags.blade && G.player?.weapon === 3 && G.mode === 'foot' && !G.safe; let idx = 0; active = pl;
-  root.visible = !!pl; near.length = 0; if (pl) figures.begin(dt);
+  root.visible = !!pl; near.length = 0; if (pl) figures.begin(dt, pl.zone);
   if (pl && !pl.cap) { G.cam.getWorldDirection(fwd); for (let i = 0; i < pl.nodes.length; i++) { const q = pl.nodes[i], dx = q[0] - p.x, dz = q[2] - p.z, d = Math.hypot(dx, dz); if (pl.links[i].length && !pl.full?.has(i) && d < 84 && (d > 66 || (d > 14 && dx * fwd.x + dz * fwd.z < 0) || G.time < 1)) near.push(i); } }
   if(plan)prepareCrowdSpacing(plan,pl.people);
   if (pl) for (const a of pl.people) {

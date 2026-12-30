@@ -65,8 +65,8 @@ def body_weights(P):
     return w
 def tail_weights(P, th, top=.93, bottom=.50):
     """Coat skirts: four hinged panels blended round the hem, so front and back follow the legs separately."""
-    y = P[..., 1].ravel(); th = np.angle(np.exp(1j * np.broadcast_to(th, P.shape[:-1]).ravel())); k = 1 - smooth(top - .20, top + .02, y)
-    back = smooth(1.0, 2.2, np.abs(th)); left = (th > 0) * 1.0
+    y = P[..., 1].ravel(); th = np.angle(np.exp(1j * np.broadcast_to(th, P.shape[:-1]).ravel())); k = 1 - smooth(top - .07, top + .02, y)
+    back = smooth(1.45, 2.45, np.abs(th)); left = (th > 0) * 1.0
     return {'hips': 1 - k, 'tailFL': k * (1 - back) * left, 'tailBL': k * back * left, 'tailFR': k * (1 - back) * (1 - left), 'tailBR': k * back * (1 - left)}
 
 def strap(material, surf, path, width, color, weights, thick=.004, steps=24, across=3, crown=.0015, lift=.002, taper=None, shift=0.0):
@@ -417,6 +417,13 @@ def chest_pockets(S, pal, D, a=.56, y=1.24):
         out.append(strap('cloth', S, [(s * (a - .26), y - .045), (s * (a + .26), y - .045)], .078, pal['seam'], body_weights, thick=.008, steps=max(6, D['strap'] // 2), across=2, lift=.004))
         out.append(strap('cloth', S, [(s * (a - .28), y + .002), (s * (a + .28), y + .002)], .024, pal['trim'], body_weights, thick=.012, steps=max(6, D['strap'] // 2), across=2, lift=.004))
         p = S(s * a, y - .004, .018); out.append(dome('metal', p, S.normal(s * a, y - .004), .0075, .0045, pal['button'], body_weights(np.repeat(p[None], 3 * D['dot'] + 1, 0)), D['dot']))
+    return out
+
+def forearm_slate(side, pal, D):
+    """A receiving slate strapped along the forearm: dark frame, lit face, two bands."""
+    s = 1 if side == 'L' else -1; f = on_fore(side); m = np.eye(4); m[:3, :3] = axis_rot((0, 1, 0), s * PI / 2); m[:3, 3] = [s * .050, -.105, .004]; m = f @ m; n = m.copy(); n[:3, 3] = m[:3, 3] + m[:3, 2] * .0065; w = 'fore' + side
+    out = [box('leather', m, (.074, .125, .014), pal['belt'], w, .1), box('eye', n, (.056, .098, .005), pal['lens'], w, .1)]
+    for t in (.065, .145): out.append(tube('leather', f, [(t - .008, .049, .050, 0, 0), (t - .006, .0525, .0535, 0, 0), (t + .006, .0525, .0535, 0, 0), (t + .008, .049, .050, 0, 0)], D['arm_round'], pal['belt'], w))
     return out
 
 # ------------------------------------------------------------------ hair

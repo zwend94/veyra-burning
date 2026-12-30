@@ -39,6 +39,7 @@ node tests/live.cjs desktop     # the game on its own frame loop in real time: l
 node tests/story.cjs 0 3        # chapters 0-2 by shortcut; also 3 5, 5 7, 6 9 (run segments in parallel)
 node tests/hush.cjs 1           # a Hush quest (1 or 2) through input
 node tests/budget.cjs phone     # draw calls, triangles, GPU objects and heap against ceilings; also desktop
+node tools/heap-probe.cjs         # memory at Sevenbridge, raw and after a forced collection; --buffers lists dropped arrays by source
 # Also: deadweight, deeps, trade, duel, photo, opentouch (touch opening by size), quests <heist|rescue|investigation|escort|rivalry>
 # One per system: blade, hushpowers, loose, liberation, checks, talk, finds, economy, encounters, hijack, npc, map, saves, character
 # Registered travel boundaries and lifecycle: node tests/planet-travel.cjs

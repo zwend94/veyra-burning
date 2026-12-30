@@ -1,5 +1,6 @@
 // Character rigs: lofted people with smoothed normals, one mesh per joint, procedural animation.
 import { THREE, G, Kit, V3, clamp, lerp, damp, smooth } from './core.js';
+import { freeBuffer, freeReplaced } from './static-buffers.js';
 import { createFigureBufferPool } from './figure-buffer-pool.js';
 
 const PI = Math.PI, TAU = PI * 2;
@@ -76,6 +77,7 @@ function soften(g) {
     const l = Math.hypot(x, y, z);
     if (l > 1e-10) { nm[v * 3] = x / l; nm[v * 3 + 1] = y / l; nm[v * 3 + 2] = z / l; }
   }
+  freeBuffer(face.buffer); freeBuffer(unit.buffer);
   return g;
 }
 
@@ -635,8 +637,8 @@ function geos(lk) {
     // All template attributes are immutable after normals are authored.
     // The hero's animated hip mesh is cloned below before its first write.
     // Sharing only backing arrays retains independently owned GPU objects.
-    if(meta.lit)figureBuffers.intern(meta.lit.geometry);
-    if(meta.glow)figureBuffers.intern(meta.glow.geometry);
+    if(meta.lit)freeReplaced(meta.lit.geometry,figureBuffers.intern);
+    if(meta.glow)freeReplaced(meta.glow.geometry,figureBuffers.intern);
     // Kit exposes convenience references to its child meshes. Rig templates are
     // cloned: Object3D.copy JSON-serializes userData, including the entire geometry
     // of each referenced mesh. Discard these temporary references, not the children.
@@ -957,7 +959,8 @@ export const LOOKS = {
   hale: base({ officer: true, robe: true, stern: true, skin: 0xe2bfa4, hair: 0xc9c6c0, coat: 0x34303f, coat2: 0x8f8aa0, trousers: 0x23232b, sash: 0xa06bff, collar: 0x8f8aa0, glove: 0x2b2b35, height: 1.87, build: 0.96 }),
   moth: base({ species: 'finned', skin: 0x9a8fb0, fin: 0xd8cbe0, coat: 0x55545e, coat2: 0x3a3944, trousers: 0x33323a, hat: 'hood', hatColor: 0x6a6470, poncho: 0x6a6470, height: 1.69, build: 0.92, hairStyle: -1 }),
   grist: base({ species: 'horned', skin: 0x7d5648, coat: 0x4a4440, coat2: 0x8a4a32, vest: 0x5a3a2a, pad: 0x7d8590, padSide: 'R', trousers: 0x34302c, beard: true, hair: 0x1c1614, stern: true, build: 1.18, height: 1.93, hairStyle: -1 }),
-  varro: base({ skin: 0xa9714f, hair: 0x9d9890, hairStyle: 0, beard: true, coat: 0xb7a58a, coat2: 0xc4562a, trousers: 0x40424a, sash: 0xc4562a, pad: 0xc4562a, padSide: 'R', tails: true, glove: 0x4b3527, height: 1.86, build: 1.05 }),
+  mara: base({ skin: 0x875a3c, hair: 0x302b25, hairStyle: 2, coat: 0x4a6e68, coat2: 0x83908a, trousers: 0x453c34, scarf: 0xd0a05b, height: 1.72, build: .94, pouches: true }),
+  varro: base({ skin: 0xa9714f, hair: 0x9d9890, hairStyle: 0, coat: 0xb7a58a, coat2: 0xc4562a, trousers: 0x40424a, sash: 0xc4562a, pad: 0xc4562a, padSide: 'R', tails: true, glove: 0x4b3527, height: 1.86, build: 1.05 }),
   deke: base({ skin: 0xd8a47c, hair: 0x4a2f1c, hairStyle: 1, coat: 0xc4762f, coat2: 0xe8dcc0, trousers: 0xb06a2c, hat: 'goggles', lens: 0xffa53d, scarf: 0x2b6e73, patch: 0xe8dcc0, pouches: true, glove: 0x332a24, height: 1.8 }),
   quartermaster: base({ species: 'crested', skin: 0x9c8468, coat: 0x8b7a5c, coat2: 0xc4562a, apron: 0x45484f, trousers: 0x3c3a36, pouches: true, build: 1.1, height: 1.78 }),
   hob: base({ species: 'horned', skin: 0xb8785a, coat: 0x8a4a32, coat2: 0xe8dcc0, apron: 0xd8d0bc, bare: true, trousers: 0x3a3634, hairStyle: -1, build: 1.2, height: 1.66 }),
@@ -976,5 +979,5 @@ export const LOOKS = {
 };
 // People with a streamed figure. The model belongs to the person, not to the look:
 // many townsfolk borrow these looks in other colours and stay as they are.
-const FIGURES = new Map([[LOOKS.odessa, 'odessa'], [LOOKS.tamsin, 'tamsin'], [LOOKS.brannik, 'brannik'], [LOOKS.sable, 'sable']]);
+const FIGURES = new Map([[LOOKS.odessa, 'odessa'], [LOOKS.tamsin, 'tamsin'], [LOOKS.brannik, 'brannik'], [LOOKS.sable, 'sable'], [LOOKS.varro, 'varro'], [LOOKS.mara, 'mara']]);
 export const heroLook = change => ({ ...LOOKS.hero, ...change, model: 'carnivorous' });

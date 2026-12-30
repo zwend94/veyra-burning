@@ -1,7 +1,7 @@
-import { indexStaticBatch } from './static-buffers.js';
+import { freeBuffer, freeReplaced, indexStaticBatch } from './static-buffers.js';
 // Shared kernel: global state, maths, procedural mesh kit, materials.
 import * as THREE from 'three';
-export { THREE };
+export { THREE, freeBuffer };
 
 export const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -61,7 +61,7 @@ const BLOCK = 1 << 18;
 let blocks = null, block = -1, filled = 0;
 export function scratchKits(build) {
   if (block >= 0) return build();
-  if (!blocks) { blocks = []; queueMicrotask(() => { blocks = null; }); }
+  if (!blocks) { blocks = []; queueMicrotask(() => { for (const b of blocks) freeBuffer(b.buffer); blocks = null; }); }
   block = 0; filled = 0;
   try { return build(); } finally { block = -1; }
 }
@@ -173,14 +173,15 @@ export class Kit {
       for (const q of this.l) (small(q.p) ? dL : L).push(q);
       for (const q of this.g) (small(q.p) ? dG : Gl).push(q);
     }
+    const finish = geo => freeReplaced(geo, () => { if (o.staticBuffers) indexStaticBatch(geo); if (o.pack) packSurface(geo, o.pack === 'color'); });
     const fill = (g, lit, glow) => {
-      if (lit.length) { const geo = Kit.merge(lit, o.compact); if (o.staticBuffers) indexStaticBatch(geo); if (o.pack) packSurface(geo, o.pack === 'color'); const m = new THREE.Mesh(geo, o.mat || mats.lit); m.castShadow = o.cast !== false && !(o.compact && g !== grp); m.receiveShadow = o.receive !== false; g.add(m); g.userData.lit = m; }
+      if (lit.length) { const geo = finish(Kit.merge(lit, o.compact)); const m = new THREE.Mesh(geo, o.mat || mats.lit); m.castShadow = o.cast !== false && !(o.compact && g !== grp); m.receiveShadow = o.receive !== false; g.add(m); g.userData.lit = m; }
       if (glow.length) {
         const mat = o.glow || mats.glow;
         // Static unlit meshes never use vertex normals (no environment map,
         // animation or collision raycast). Keep normals for every other caller.
         const normals = !(o.staticBuffers && mat.isMeshBasicMaterial && !mat.envMap);
-        const geo = Kit.merge(glow, false, normals); if (o.staticBuffers) indexStaticBatch(geo); if (o.pack) packSurface(geo, o.pack === 'color');
+        const geo = finish(Kit.merge(glow, false, normals));
         const m = new THREE.Mesh(geo, mat); g.add(m); g.userData.glow = m;
       }
     };

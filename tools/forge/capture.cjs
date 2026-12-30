@@ -6,8 +6,9 @@ const root = path.join(__dirname, '..', '..'), arg = (k, d) => process.argv.find
 const id = process.argv[2], W = +arg('w', 960), H = +arg('h', 600), dark = !process.argv.includes('--light');
 const types = { '.html': 'text/html', '.js': 'text/javascript' };
 (async () => {
-  const { rows } = await import('../registry/forge.mjs'), listed = JSON.parse(fs.readFileSync(path.join(root, 'assets/manifest.json'))).assets;
-  const base = listed.find(a => a.id === id), entries = arg('tiers', 'base,medium,high').split(',').map(t => t === 'base' ? base : { ...rows[id + '-' + t], path: 'assets/' + rows[id + '-' + t].path + '.glb', format: 'glb', boundsM: base.boundsM });
+  // Any asset with detail tiers, from whichever catalogue lists it.
+  const { readManifests } = await import('../asset-manifests.mjs'), listed = readManifests().assets;
+  const base = listed.find(a => a.id === id), entries = arg('tiers', 'base,medium,high').split(',').map(t => t === 'base' ? base : listed.find(a => a.id === id + '-' + t));
   const views = arg('views', '-.8,.42,-1,1;.95,.5,.9,1').split(';').map(v => v.split(',').map(Number));
   const srv = await new Promise(done => { const s = http.createServer((q, r) => fs.readFile(path.join(root, decodeURIComponent(q.url.split('?')[0])), (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': types[path.extname(q.url.split('?')[0])] || 'application/octet-stream' }); r.end(e ? '' : d); })).listen(0, '127.0.0.1', () => done(s)); });
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });

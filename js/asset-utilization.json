@@ -399,46 +399,6 @@
     "status": "Mounted",
     "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending)"
   },
-  "cargo-tug-medium": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun orbital waystations and lanes: near-field medium detail within 90 m, 3,916 triangles / 3 draws; original `cargo-tug` placement, collision and envelope unchanged."
-  },
-  "cargo-tug-high": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun orbital waystations and lanes: near-field high detail within 90 m, 10,050 triangles / 3 draws; original `cargo-tug` placement, collision and envelope unchanged."
-  },
-  "docking-arm-medium": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun waystations: near-field medium detail within 110 m, 3,370 triangles / 3 draws; original `docking-arm` placement, collision and envelope unchanged."
-  },
-  "docking-arm-high": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun waystations: near-field high detail within 110 m, 9,208 triangles / 3 draws; original `docking-arm` placement, collision and envelope unchanged."
-  },
-  "station-hub-medium": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun waystations and the Veyra depot: near-field medium detail within 130 m, 3,394 triangles / 3 draws; original `station-hub` placement, collision and envelope unchanged."
-  },
-  "station-hub-high": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun waystations and the Veyra depot: near-field high detail within 130 m, 9,230 triangles / 3 draws; original `station-hub` placement, collision and envelope unchanged."
-  },
-  "station-ring-medium": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun waystations: near-field medium detail within 110 m, 3,332 triangles / 3 draws; original `station-ring` placement, collision and envelope unchanged."
-  },
-  "station-ring-high": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun waystations: near-field high detail within 110 m, 8,018 triangles / 3 draws; original `station-ring` placement, collision and envelope unchanged."
-  },
-  "hangar-bay-medium": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun waystations: near-field medium detail within 90 m, 2,518 triangles / 3 draws; original `hangar-bay` placement, collision and envelope unchanged."
-  },
-  "hangar-bay-high": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun waystations: near-field high detail within 90 m, 6,838 triangles / 3 draws; original `hangar-bay` placement, collision and envelope unchanged."
-  },
   "transit-stop-medium": {
     "status": "Mounted",
     "locations": "Dominion Quarter and Chandra, nearest shelter only in the Quarter: near-field medium detail within 24 m, 1,136 triangles / 3 draws; original `transit-stop` placement, collision and envelope unchanged."
@@ -939,14 +899,6 @@
     "status": "Mounted",
     "locations": "chandra.js; Dominion Quarter arcades (metro-plan.js); Halden Concord Road approach exhibit"
   },
-  "elyndra-monitoring-skiff-medium": {
-    "status": "Mounted",
-    "locations": "Elyndra archipelago and orbit: near-field medium detail within 45 m, 2,362 triangles / 3 draws; original `elyndra-monitoring-skiff` placement, collision and envelope unchanged."
-  },
-  "elyndra-monitoring-skiff-high": {
-    "status": "Mounted",
-    "locations": "Elyndra archipelago and orbit: near-field high detail within 45 m, 5,484 triangles / 3 draws; original `elyndra-monitoring-skiff` placement, collision and envelope unchanged."
-  },
   "metro-corner-storefront-medium": {
     "status": "Mounted",
     "locations": "Dominion Quarter districts (js/metro.js), only where the district allowance has room; within 34 m, 2,814 triangles / 3 draws; original `metro-corner-storefront` placement, collision and envelope unchanged."
@@ -955,13 +907,13 @@
     "status": "Partial",
     "locations": "Dominion Quarter districts (js/metro.js), wired but not shown: the district allowance has no room at any shop; within 34 m, 9,220 triangles / 3 draws; original `metro-corner-storefront` placement, collision and envelope unchanged."
   },
-  "zenith-dining-booth-medium": {
+  "dominion-envoy-residence-medium": {
     "status": "Mounted",
-    "locations": "Footings public seating and Habes: near-field medium detail within 14 m, 2,446 triangles / 3 draws; original `zenith-dining-booth` placement, collision and envelope unchanged."
+    "locations": "Near-field detail of `dominion-envoy-residence` where that model already stands; 2,170 triangles / 3 draws."
   },
-  "zenith-dining-booth-high": {
+  "dominion-envoy-residence-high": {
     "status": "Mounted",
-    "locations": "Footings public seating and Habes: near-field high detail within 14 m, 5,518 triangles / 3 draws; original `zenith-dining-booth` placement, collision and envelope unchanged."
+    "locations": "Near-field detail of `dominion-envoy-residence` where that model already stands; 5,888 triangles / 3 draws."
   },
   "valech-hero": {
     "status": "Mounted",
@@ -1071,6 +1023,38 @@
     "status": "Mounted",
     "locations": "Near-field ultra quality of sable; same joints, bounds and draw count"
   },
+  "varro": {
+    "status": "Mounted",
+    "locations": "capitals.js bridge station through people.js FIGURES; software WebGL verified, physical device pending"
+  },
+  "varro-medium": {
+    "status": "Mounted",
+    "locations": "Near-field medium quality of varro; same joints, bounds and draw count"
+  },
+  "varro-high": {
+    "status": "Mounted",
+    "locations": "Near-field high quality of varro; same joints, bounds and draw count"
+  },
+  "varro-ultra": {
+    "status": "Mounted",
+    "locations": "Near-field ultra quality of varro; same joints, bounds and draw count"
+  },
+  "mara": {
+    "status": "Mounted",
+    "locations": "prologue.js relay operator through people.js FIGURES; software WebGL verified, physical device pending"
+  },
+  "mara-medium": {
+    "status": "Mounted",
+    "locations": "Near-field medium quality of mara; same joints, bounds and draw count"
+  },
+  "mara-high": {
+    "status": "Mounted",
+    "locations": "Near-field high quality of mara; same joints, bounds and draw count"
+  },
+  "mara-ultra": {
+    "status": "Mounted",
+    "locations": "Near-field ultra quality of mara; same joints, bounds and draw count"
+  },
   "townsfolk": {
     "status": "Mounted",
     "locations": "crowd.js, every street crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending"
@@ -1087,6 +1071,70 @@
     "status": "Mounted",
     "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as townsfolk"
   },
+  "folk-kharuun": {
+    "status": "Mounted",
+    "locations": "crowd.js, every Kharuun crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending"
+  },
+  "folk-kharuun-medium": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as folk-kharuun"
+  },
+  "folk-kharuun-high": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-kharuun"
+  },
+  "folk-kharuun-ultra": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-kharuun"
+  },
+  "folk-elyndra": {
+    "status": "Mounted",
+    "locations": "crowd.js, every Elyndra crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending"
+  },
+  "folk-elyndra-medium": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as folk-elyndra"
+  },
+  "folk-elyndra-high": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-elyndra"
+  },
+  "folk-elyndra-ultra": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-elyndra"
+  },
+  "folk-chandra": {
+    "status": "Mounted",
+    "locations": "crowd.js, every Chandra crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending"
+  },
+  "folk-chandra-medium": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as folk-chandra"
+  },
+  "folk-chandra-high": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-chandra"
+  },
+  "folk-chandra-ultra": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-chandra"
+  },
+  "folk-habes": {
+    "status": "Mounted",
+    "locations": "crowd.js, every Habes crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending"
+  },
+  "folk-habes-medium": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as folk-habes"
+  },
+  "folk-habes-high": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-habes"
+  },
+  "folk-habes-ultra": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-habes"
+  },
   "market-vendor-medium": {
     "status": "Partial",
     "locations": "Exact original Apache-2.0 geometry; bounded native Metro two-material replacement at the existing Legation anchor as High fallback; native source verified, separate rendered Medium and physical-device acceptance pending."
@@ -1094,5 +1142,269 @@
   "market-vendor-high": {
     "status": "Mounted",
     "locations": "Exact original Apache-2.0 geometry; bounded native Metro two-material High replacement at the existing Tacet Lamp Stall anchor, ordinary desktop/touch software render and original scene ceilings passed; physical-device acceptance pending."
+  },
+  "cargo-tug-medium": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun orbital waystations and lanes: near-field medium detail within 90 m, 3,916 triangles / 3 draws; original `cargo-tug` placement, collision and envelope unchanged."
+  },
+  "cargo-tug-high": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun orbital waystations and lanes: near-field high detail within 90 m, 10,050 triangles / 3 draws; original `cargo-tug` placement, collision and envelope unchanged."
+  },
+  "docking-arm-medium": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations: near-field medium detail within 110 m, 3,370 triangles / 3 draws; original `docking-arm` placement, collision and envelope unchanged."
+  },
+  "docking-arm-high": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations: near-field high detail within 110 m, 9,208 triangles / 3 draws; original `docking-arm` placement, collision and envelope unchanged."
+  },
+  "station-hub-medium": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations and the Veyra depot: near-field medium detail within 130 m, 3,394 triangles / 3 draws; original `station-hub` placement, collision and envelope unchanged."
+  },
+  "station-hub-high": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations and the Veyra depot: near-field high detail within 130 m, 9,230 triangles / 3 draws; original `station-hub` placement, collision and envelope unchanged."
+  },
+  "station-ring-medium": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations: near-field medium detail within 110 m, 3,332 triangles / 3 draws; original `station-ring` placement, collision and envelope unchanged."
+  },
+  "station-ring-high": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations: near-field high detail within 110 m, 8,018 triangles / 3 draws; original `station-ring` placement, collision and envelope unchanged."
+  },
+  "hangar-bay-medium": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations: near-field medium detail within 90 m, 2,518 triangles / 3 draws; original `hangar-bay` placement, collision and envelope unchanged."
+  },
+  "hangar-bay-high": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations: near-field high detail within 90 m, 6,838 triangles / 3 draws; original `hangar-bay` placement, collision and envelope unchanged."
+  },
+  "tavern-bar-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `tavern-bar` where that model already stands; 2,494 triangles / 3 draws."
+  },
+  "tavern-bar-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `tavern-bar` where that model already stands; 6,982 triangles / 3 draws."
+  },
+  "elyndra-monitoring-skiff-medium": {
+    "status": "Mounted",
+    "locations": "Elyndra archipelago and orbit: near-field medium detail within 45 m, 2,362 triangles / 3 draws; original `elyndra-monitoring-skiff` placement, collision and envelope unchanged."
+  },
+  "elyndra-monitoring-skiff-high": {
+    "status": "Mounted",
+    "locations": "Elyndra archipelago and orbit: near-field high detail within 45 m, 5,484 triangles / 3 draws; original `elyndra-monitoring-skiff` placement, collision and envelope unchanged."
+  },
+  "zenith-dining-booth-medium": {
+    "status": "Mounted",
+    "locations": "Footings public seating and Habes: near-field medium detail within 14 m, 2,446 triangles / 3 draws; original `zenith-dining-booth` placement, collision and envelope unchanged."
+  },
+  "zenith-dining-booth-high": {
+    "status": "Mounted",
+    "locations": "Footings public seating and Habes: near-field high detail within 14 m, 5,518 triangles / 3 draws; original `zenith-dining-booth` placement, collision and envelope unchanged."
+  },
+  "zenith-retail-counter-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `zenith-retail-counter` where that model already stands; 2,566 triangles / 3 draws."
+  },
+  "zenith-retail-counter-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `zenith-retail-counter` where that model already stands; 6,434 triangles / 3 draws."
+  },
+  "ashwater-supply-skiff": {
+    "status": "Mounted",
+    "locations": "Ashwater, [-70,6], west of the landing pad; 1,112 triangles / 3 draws."
+  },
+  "ashwater-supply-skiff-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ashwater-supply-skiff` at Ashwater, [-70,6], west of the landing pad; 1,644 triangles / 3 draws."
+  },
+  "ashwater-supply-skiff-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ashwater-supply-skiff` at Ashwater, [-70,6], west of the landing pad; 4,404 triangles / 3 draws."
+  },
+  "ashwater-sand-hauler": {
+    "status": "Mounted",
+    "locations": "Ashwater, [-24,31]; 1,560 triangles / 3 draws."
+  },
+  "ashwater-sand-hauler-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ashwater-sand-hauler` at Ashwater, [-24,31]; 2,596 triangles / 3 draws."
+  },
+  "ashwater-sand-hauler-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ashwater-sand-hauler` at Ashwater, [-24,31]; 8,408 triangles / 3 draws."
+  },
+  "ashwater-field-cabin": {
+    "status": "Mounted",
+    "locations": "Ashwater, [-30,-34]; 640 triangles / 3 draws."
+  },
+  "ashwater-field-cabin-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ashwater-field-cabin` at Ashwater, [-30,-34]; 1,544 triangles / 3 draws."
+  },
+  "ashwater-field-cabin-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ashwater-field-cabin` at Ashwater, [-30,-34]; 3,952 triangles / 3 draws."
+  },
+  "field-repair-station": {
+    "status": "Mounted",
+    "locations": "Footings, [-130,105.4], beside the Ratchet shack; 264 triangles / 3 draws."
+  },
+  "field-repair-station-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `field-repair-station` at Footings, [-130,105.4], beside the Ratchet shack; 1,016 triangles / 3 draws."
+  },
+  "field-repair-station-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `field-repair-station` at Footings, [-130,105.4], beside the Ratchet shack; 3,080 triangles / 3 draws."
+  },
+  "workshop-tool-chest": {
+    "status": "Mounted",
+    "locations": "Footings [-124.6,105.4]; 900 triangles / 2 draws."
+  },
+  "workshop-tool-chest-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-tool-chest` at Footings [-124.6,105.4]; 2,299 triangles / 2 draws."
+  },
+  "workshop-tool-chest-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-tool-chest` at Footings [-124.6,105.4]; 4,200 triangles / 2 draws."
+  },
+  "workshop-generator": {
+    "status": "Mounted",
+    "locations": "Footings [-111.2,105.3], [-19.2,5.4]; 899 triangles / 2 draws."
+  },
+  "workshop-generator-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-generator` at Footings [-111.2,105.3], [-19.2,5.4]; 2,300 triangles / 2 draws."
+  },
+  "workshop-generator-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-generator` at Footings [-111.2,105.3], [-19.2,5.4]; 4,199 triangles / 2 draws."
+  },
+  "workshop-rack": {
+    "status": "Mounted",
+    "locations": "Footings [-126.4,105.5]; 900 triangles / 2 draws."
+  },
+  "workshop-rack-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-rack` at Footings [-126.4,105.5]; 2,300 triangles / 2 draws."
+  },
+  "workshop-rack-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-rack` at Footings [-126.4,105.5]; 4,200 triangles / 2 draws."
+  },
+  "workshop-welding-cart": {
+    "status": "Mounted",
+    "locations": "Footings [-112.6,105.4]; 899 triangles / 2 draws."
+  },
+  "workshop-welding-cart-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-welding-cart` at Footings [-112.6,105.4]; 2,300 triangles / 2 draws."
+  },
+  "workshop-welding-cart-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-welding-cart` at Footings [-112.6,105.4]; 4,200 triangles / 2 draws."
+  },
+  "workshop-trolley": {
+    "status": "Mounted",
+    "locations": "Footings [-114.2,105.2]; 900 triangles / 2 draws."
+  },
+  "workshop-trolley-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-trolley` at Footings [-114.2,105.2]; 2,300 triangles / 2 draws."
+  },
+  "workshop-trolley-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-trolley` at Footings [-114.2,105.2]; 4,200 triangles / 2 draws."
+  },
+  "workshop-barrel": {
+    "status": "Mounted",
+    "locations": "Footings [-21.9,7.2]; 900 triangles / 2 draws."
+  },
+  "workshop-barrel-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-barrel` at Footings [-21.9,7.2]; 2,300 triangles / 2 draws."
+  },
+  "workshop-barrel-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-barrel` at Footings [-21.9,7.2]; 2,682 triangles / 2 draws."
+  },
+  "workshop-crate": {
+    "status": "Mounted",
+    "locations": "Footings [-122.2,105.3]; 900 triangles / 1 draws."
+  },
+  "workshop-crate-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-crate` at Footings [-122.2,105.3]; 2,300 triangles / 1 draws."
+  },
+  "workshop-crate-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-crate` at Footings [-122.2,105.3]; 4,200 triangles / 1 draws."
+  },
+  "workshop-jerrycan": {
+    "status": "Mounted",
+    "locations": "Footings [-110.3,105.4], [23.4,-23.8]; 899 triangles / 2 draws."
+  },
+  "workshop-jerrycan-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-jerrycan` at Footings [-110.3,105.4], [23.4,-23.8]; 2,299 triangles / 2 draws."
+  },
+  "workshop-jerrycan-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-jerrycan` at Footings [-110.3,105.4], [23.4,-23.8]; 4,199 triangles / 2 draws."
+  },
+  "workshop-stool": {
+    "status": "Mounted",
+    "locations": "Footings [-124.6,104.4]; 899 triangles / 2 draws."
+  },
+  "workshop-stool-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-stool` at Footings [-124.6,104.4]; 2,299 triangles / 2 draws."
+  },
+  "workshop-stool-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-stool` at Footings [-124.6,104.4]; 4,200 triangles / 2 draws."
+  },
+  "workshop-radio": {
+    "status": "Mounted",
+    "locations": "Footings [-30,38]; 899 triangles / 2 draws."
+  },
+  "workshop-radio-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-radio` at Footings [-30,38]; 2,299 triangles / 2 draws."
+  },
+  "workshop-radio-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `workshop-radio` at Footings [-30,38]; 4,199 triangles / 2 draws."
+  },
+  "quarters-lounge-chair": {
+    "status": "Mounted",
+    "locations": "Footings [21.4,43.6]; 900 triangles / 2 draws."
+  },
+  "quarters-lounge-chair-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `quarters-lounge-chair` at Footings [21.4,43.6]; 2,300 triangles / 2 draws."
+  },
+  "quarters-lounge-chair-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `quarters-lounge-chair` at Footings [21.4,43.6]; 4,200 triangles / 2 draws."
+  },
+  "quarters-sofa": {
+    "status": "Mounted",
+    "locations": "Footings [20.6,41.4]; 900 triangles / 1 draws."
+  },
+  "quarters-sofa-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `quarters-sofa` at Footings [20.6,41.4]; 2,300 triangles / 1 draws."
+  },
+  "quarters-sofa-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `quarters-sofa` at Footings [20.6,41.4]; 2,728 triangles / 1 draws."
   }
 }

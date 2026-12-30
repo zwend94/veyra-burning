@@ -25,6 +25,11 @@ export const ASHWATER_PLACES = Object.freeze([
   p('pump-skid', 36, -28, 1, { range: 130 }),
   p('deck-lamp', -39, 12, 0, { range: 150 }),
   p('deck-lamp', -41.5, -13.5, 0, { range: 150 }),
+  // Original craft (tools/blender): the courier set down west of the pad, the
+  // settlement truck with its field bench, and the water crews' cabin.
+  p('ashwater-supply-skiff', -70, 6, 1, { range: 260 }),
+  p('ashwater-sand-hauler', -24, 31, 1, { range: 180 }),
+  p('ashwater-field-cabin', -30, -34, 0, { range: 220 }),
   p('kharuun-scrub', -20, 48, 0, { solid: false, range: 130 }),
   p('kharuun-scrub', 44, 40, 0, { solid: false, range: 130 }),
   p('kharuun-scrub', -60, -24, 0, { solid: false, range: 130 }),

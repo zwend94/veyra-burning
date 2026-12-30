@@ -45,7 +45,7 @@ export function placeAssets({ parent, zone, rows, ground = () => 0, range = 240,
   async function mount(slot, request, wanted, signal) {
     if (slot.load !== request) return false;
     const { row } = slot;
-    let entries=manifest();
+    let entries=manifest([row.id,wanted]);
     if(entries?.then)entries=await entries; // a local table needs no extra turn
     const entry = entries.find(a => a.id === row.id);
     if (!entry || slot.load !== request) return false;
