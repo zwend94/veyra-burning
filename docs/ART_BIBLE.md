@@ -321,6 +321,8 @@ Keep the existing compact mobile peripheral HUD, collapsible objectives and seco
 
 **Parity rule:** every tier keeps the same composition, palette and gameplay information. A higher tier adds finish and actual authored model fidelity where variants are registered, never an object the player needs. Model envelope, orientation, placement ID, collision and named animation clips remain identical; detail is streamed only at close range and removed on downgrade or departure.
 
+**Low minimum.** Quality 0 is a finished game at reduced cost, not a placeholder. Its permanent, owner-approved fidelity floor and the validation rules for every asset are in [VISUAL_STANDARDS.md](VISUAL_STANDARDS.md#low-minimum-fidelity-permanent).
+
 ## 15. Prohibited
 
 Untextured primitives standing in for finished things (faceted-ball trees are the current example); flat single-colour areas over about 100 square metres at play distance; uniform plastic shine; bloom that eats shapes; repeated identical towers side by side; empty decks with no purpose; franchise look-alikes; clutter that hides routes or enemies; a hard visual jump at the city-to-space crossing.
