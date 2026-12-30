@@ -20,7 +20,14 @@ Not merged or deployed. Presentation only: no mission progression, Format-2 save
 6. Narrow phone: shorten the group heading (use `MISSION_CLASSES[id].short`) under ~150 px; check physical landscape notch and tablet widths. Hit areas are 32 px on touch.
 7. Perf: no measurement taken. The model is built only on map/journal open and the per-frame work is one cached `sync()` plus a small `claimed` array in `mk()`; run `budget-phone`/`budget-desktop`.
 8. Docs: README controls (`;` hides mission tracking) and QA_REPORT evidence are still to add once CI is green; CHANGELOG entry at release. Zenith coverage: exception, UI-only, no gameplay state.
-9. An independent Haiku review was launched; its result was not collected. Treat any findings as open.
+9. Independent Haiku review (read-only, claims NOT yet verified by me; check each against the code):
+   - Journal "Collapse/Expand in HUD" calls `missionPrefs.setCollapsed` but `mission-hud.js` only repaints on visibility change, so the HUD group stays as it was until a card changes class. Fix: repaint all groups in the `prefs.onChange` handler.
+   - On touch the HUD defaults to collapsed, but `collapsed()` returns null, so the journal button reads "Collapse in HUD" and the first press does nothing visible. Use the effective state.
+   - The mobile `Missions` button (`ui.js` near `paintMissionsBtn`) repaints only on its own click; toggling from the journal leaves `aria-pressed`/dim stale. Subscribe it to `prefs.onChange`.
+   - Global hide only removes class-tagged diamonds; `mk()` calls without a class (post/home/work markers, witness, `G.waypoint`, flight/orbit markers) stay. Decide which count as mission diamonds.
+   - Comment in `main.js` `mk()` says the more important class wins a shared spot, but the code is first-come and `c.cls !== undefined` is always true. Fix the comment or the logic.
+   - Test gaps: `flight-coach-visibility` clip now measures `.mt-body`, not `.tl`; `mission-hud.cjs` `diamonds() <= d0` should require a drop when `d0 > 0`; `map-planets` `includes` no longer proves Planets is right of Shops; the `objective-tracker` shortcut test stubs `H.mt`; no test asserts map pin shapes, map filtering, "Show on map" focus, Convergence precedence in `objectiveClass`, or that saves/progression are untouched. Legibility at 117 px is untested.
+   - Reviewer confirmed the new read paths (`quests.offers/finished`, `convergence offers/finished`, `missions.journal`) write no flags; it did not audit `sky.marker` or `npcMark`.
 
 ## Historical asset recovery and native vendor follow-up (#491 / #496)
 
