@@ -45,12 +45,12 @@ const KIT_TIP = {
 };
 
 export function createPrologue(engine) {
-  let stage = null, ships = [], targets = [], rings = null, relay = null, operator = null, groundFilm = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null, landingCraft = null, visitor = null, duelTime=0, duelContacts=0, defeatTime=0;
+  let stage = null, ships = [], targets = [], rings = null, relay = null, operator = null, groundFilm = null, removeCollision = null, promptOpen = false, origin, outbound = false, closeFilm = null, landingCraft = null, landingAdvice = false, visitor = null, duelTime=0, duelContacts=0, defeatTime=0;
   const clearVisitor = () => { if (!visitor) return; visitor.removeFromParent(); disposeHeroBlade(visitor); if (visitor.userData.cloth) visitor.userData.j.hips.children[0]?.geometry.dispose(); visitor = null; };
   const dispose = () => {
     duelTime=duelContacts=defeatTime=0; clearVisitor(); closeFilm?.(); closeFilm = null;
     if (ships.length || targets.length) G.api.removeEnts([...ships, ...targets]);
-    ships = []; targets = []; rings?.remove(); rings = null; promptOpen = false; outbound = false; landingCraft = null;
+    ships = []; targets = []; rings?.remove(); rings = null; promptOpen = false; outbound = false; landingCraft = null; landingAdvice = false;
     removeCollision?.(); removeCollision = null;
     groundFilm?.dispose(); groundFilm = null;
     if (operator) { operator.removeFromParent(); if (operator.userData.cloth) operator.userData.j.hips.children[0].geometry.dispose(); operator = null; }
@@ -246,6 +246,13 @@ export function createPrologue(engine) {
         return;
       }
       if (stage === 'battle' && defeated(targets)) { targets = []; return check('raiders'); }
+      if (stage === 'landing' && G.zone === 'kharuun' && G.mode === 'fly' && landingCraft && G.veh === landingCraft && !landingAdvice && G.hints !== false) {
+        const p = landingCraft.pos;
+        if (!landingNear(p) && p.y - height(p.x, p.z) <= 30) {
+          landingAdvice = true;
+          radio(GUIDE, 'Move closer to the Landing flats marker. Enter its 16 m circle and use Land when it appears.');
+        }
+      }
       if (stage === 'landing' && G.mode === 'foot' && landingCraft?.parked && G.veh == null && landingCraft.zone === G.zone && landingNear(landingCraft.pos)) {
         landingCraft = null;
         return check('landed');

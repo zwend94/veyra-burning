@@ -1,6 +1,6 @@
 // Local render-only set. No registered zone, campaign objects, save fields or extra post-processing target.
 import { THREE, Kit, V3, rng } from './core.js';
-import { animatePerson, LOOKS, makePerson } from './people.js';
+import { animatePerson, disposeHeroBlade, makePerson, heroLook } from './people.js';
 import { makeVeyraBackdrop } from './space.js';
 import { makeKharuunBackdrop } from './kharuun.js';
 import { buildShip } from './ships.js';
@@ -296,7 +296,7 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
   const quill = makePerson({ skin: 0x613d34, hair: 0x163537, hairStyle: 2, coat: 0x62665b, coat2: 0xc1a775, height: 1.77, trousers: 0x443734, build: .96 });
   quill.name = 'quill'; quill.position.set(1.23, .105, -2.57); quill.rotation.y = -.36;
   // Match dressHero's look exactly so both rigs share the existing geometry cache.
-  const ivo = makePerson({ ...LOOKS.hero, ...PROLOGUE_PILOT_LOOK, blade: true });
+  const ivo = makePerson(heroLook({ ...PROLOGUE_PILOT_LOOK, blade: true }));
   ivo.name = 'ivo-serrat'; ivo.position.set(.60, 0, -2.08); ivo.rotation.y = -.41; ivo.visible = false;
   bridge.add(vale, quill, ivo);
   const camera = new THREE.PerspectiveCamera(42, 1, .035, 5600);
@@ -567,7 +567,7 @@ export function makeBridgeFilm({ loadExterior, loadCaptain = loadExterior && loa
       interiorLeases = null; actors = []; catalogReturns = null; interiorMounted = false;
       for (const m of [room, hull, cuff, badge, pouch, dispatch, veyraReturn, wellReturn]) m.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
       for (const p of sky) { p.geometry.dispose(); p.material.dispose(); }
-      for (const p of [vale, quill, ivo]) if (p.userData.cloth) p.userData.j.hips.children[0].geometry.dispose();
+      disposeHeroBlade(ivo); for (const p of [vale, quill, ivo]) if (p.userData.cloth) p.userData.j.hips.children[0].geometry.dispose();
       battle?.dispose(); battle=null;
       fleet.clear(); bridge.clear(); outside.clear();
     },

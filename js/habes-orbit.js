@@ -3,8 +3,9 @@ import { orbitDressing } from './orbit-dressing.js';
 // chart navigation. No combat encounter or allegiance gate.
 import {G,THREE,V3,Kit,rng,mats} from './core.js';
 import {zoneRoot,addProvider} from './world.js';
-import {buildCapital} from './capitals.js';
-import {makeDockPlace,chartFacility} from './orbit-facilities.js';
+import {createOrbitFacilities} from './orbit-stream.js';
+import {HULL_PLANS} from './hull-plans.js';
+import {chartFacility} from './orbit-facilities.js';
 import {registerOrbit} from './universe.js';
 import {registerMerchant} from './merchants.js';
 import {advanceOperation,operationStage} from './orbital-ledger.js';
@@ -45,15 +46,13 @@ function reception(add, point, origin) {
 }
 const dispose=g=>{g?.removeFromParent();g?.traverse(o=>o.geometry?.dispose());};
 export function registerHabesOrbit(globeFactory,{populate}={}){
- const root=zoneRoot(HORBIT),assets={},royal=royalHull(true);const drift=createDriftStation();let globe=null,handles=[],beacon=null,traffic=[],serial=0,mists=null,fleet=null,dropFleet=null;
+ const root=zoneRoot(HORBIT),royal=royalHull(true),facilities=createOrbitFacilities({zone:HORBIT,root}),assets=facilities.capitals;const drift=createDriftStation();let globe=null,handles=[],beacon=null,traffic=[],serial=0,mists=null,fleet=null,dropFleet=null;
  const dressing=orbitDressing(HORBIT,[{id:'relief-shuttle',at:[P.x-650,P.z-250],y:P.y+180,turn:1,range:2100},{id:'relief-shuttle',at:[Y.x+650,Y.z-250],y:Y.y+180,turn:3,range:2100}]);
- function facility(id,name,type,pos,data,r){
-  const b=buildCapital(type),g=new THREE.Group();g.position.copy(pos);g.add(b.fore,b.aft);
-  const boxes=b.boxes.map(q=>({...q,x0:q.x0+pos.x,x1:q.x1+pos.x,y0:q.y0+pos.y,y1:q.y1+pos.y,z0:q.z0+pos.z,z1:q.z1+pos.z}));
-  const [mx,,mz]=b.dock.mouth,fy=b.dock.floorY;
-  boxes.push({x0:pos.x+mx-44,x1:pos.x+mx+44,y0:pos.y+fy-1,y1:pos.y+fy+27,z0:pos.z+mz,z1:pos.z+mz+1.4,foot:true});
+ // Ornament beyond the shared hull: boxes register once, meshes per mount.
+ function dress(id,type,{kit:K,boxes,pos}){
+  const fy=HULL_PLANS[type].dock.floorY;
   // Original exterior ornament, safely clear of the proven hangar geometry.
-  const K=new Kit(),o={flat:true};
+  const o={flat:true};
   // Royal architecture grows out of the hull, never beside it: a terraced
   // crown on the spine, flanking galleries and towers, brass ring bands.
   const add=(x,y,z,w,h,d,c)=>{K.box(x,y,z,w,h,d,c,o);boxes.push({x0:pos.x+x-w/2,x1:pos.x+x+w/2,y0:pos.y+y-h/2,y1:pos.y+y+h/2,z0:pos.z+z-d/2,z1:pos.z+z+d/2});};
@@ -94,11 +93,11 @@ export function registerHabesOrbit(globeFactory,{populate}={}){
     }
     K.box(0,fy+.035,-90,4,.07,18,0xb29a62,o);
   }
-  g.add(K.build({cast:false}));g.traverse(o=>{o.castShadow=false;if(o.isMesh&&o.material===mats.hull)o.material=royal;});root.add(g);
-  const c=assets[id]={id,name,type,faction:'civil',group:g,pos,r,boxes,fore:b.fore,aft:b.aft,dock:b.dock,defs:[],subs:[],alive:true,dying:0};
-  const place=makeDockPlace(HORBIT,id,c,data,{folk:id===PALACE?8:id===DRIFT.id?6:3,lampColor:0xf2d69c,seed:id===PALACE?783:id===DRIFT.id?785:784});
-  G.places.push(place);addProvider(HORBIT,(x,z,r,out)=>{if(Math.abs(x-pos.x)<r+260&&Math.abs(z-pos.z)<r+250)out.push(...boxes);});
-  return place;
+ }
+ const royalise=group=>group.traverse(o=>{if(o.isMesh&&o.material===mats.hull)o.material=royal;});
+ function facility(id,name,type,pos,data,r){
+  return facilities.define({id,name,type,pos,data,radius:r,reach:[260,250],dress:ctx=>dress(id,type,ctx),kit:{cast:false},finish:royalise,
+    place:{folk:id===PALACE?8:id===DRIFT.id?6:3,lampColor:0xf2d69c,seed:id===PALACE?783:id===DRIFT.id?785:784}}).place;
  }
  function init({linkNodes}={}){
   if(assets[PALACE])return;
@@ -128,7 +127,7 @@ export function registerHabesOrbit(globeFactory,{populate}={}){
   traffic=[];
  }
  function load(){
-  if(globe)return;globe=globeFactory();root.add(globe);dressing.load();drift.load();passage.load();
+  if(globe)return;facilities.load();globe=globeFactory();root.add(globe);dressing.load();drift.load();passage.load();
   mists=buildHabesMists(V3(...HPOS));root.add(mists);fleet=buildRoyalFleet(FLEET);root.add(fleet.group);
   dropFleet=addProvider(HORBIT,(x,z,r,out)=>{for(const b of fleet.boxes)if(b.x1>x-r&&b.x0<x+r&&b.z1>z-r&&b.z0<z+r)out.push(b);});
   const K=new Kit();K.tor(F.x,F.y,F.z,22,.9,0xd3bf76,{seg:24,rs:5,glow:1.3,flat:true});K.tor(F.x,F.y,F.z,22,.9,0x76bcb5,{ry:Math.PI/2,seg:20,rs:5,glow:1.5,flat:true});
@@ -153,7 +152,7 @@ export function registerHabesOrbit(globeFactory,{populate}={}){
     G.api.interact({zone:HORBIT,pos:F,r:90,label:'Read passenger clock',f:()=>{if(G.zone!==HORBIT||G.mode!=='fly'||G.prologueActive||!G.player?.alive||G.veh?.zone!==HORBIT||!G.veh.D.space||G.veh.pos.distanceTo(F)>=90||G.veh.vel.length()>48)return;if(advanceOperation(G.flags,HORBIT,'passenger-clock','collect')){note('Marrowlight clock: an ordinary passenger transit receipt.');G.api.save();ui.banner('Clock read','Return to the witness desk');}}})
   ];
  }
- function unload(){passage.unload();drift.unload();dropFleet?.();dropFleet=null;fleet?.dispose();fleet=null;if(mists){mists.removeFromParent();mists.userData.dispose();mists=null;}if(globe?.userData.dispose){globe.removeFromParent();globe.userData.dispose();globe=null;}dressing.unload();handles.forEach(h=>h.remove());handles=[];dispose(beacon);beacon=null;if(globe){globe.removeFromParent();globe.geometry?.dispose();globe.material?.dispose();globe=null;}clearTraffic();}
+ function unload(){passage.unload();drift.unload();dropFleet?.();dropFleet=null;fleet?.dispose();fleet=null;if(mists){mists.removeFromParent();mists.userData.dispose();mists=null;}if(globe?.userData.dispose){globe.removeFromParent();globe.userData.dispose();globe=null;}dressing.unload();facilities.unload();handles.forEach(h=>h.remove());handles=[];dispose(beacon);beacon=null;if(globe){globe.removeFromParent();globe.geometry?.dispose();globe.material?.dispose();globe=null;}clearTraffic();}
  const courtStep=()=>cleanCourt(G.flags?.habesCourt).step;
  function chart(){
   const step=courtStep();

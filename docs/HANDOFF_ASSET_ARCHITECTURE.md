@@ -1,4 +1,55 @@
-# Asset pipeline and world architecture handoff to Dot
+# Asset pipeline and world architecture handoff
+
+## Modular runtime, draft PR #424
+
+Status: combined successor [#466](https://github.com/zwend94/veyra-burning/pull/466) merged as `a4aa178e`; original #424 branch is preserved. Evidence is in [QA_REPORT.md](../QA_REPORT.md#combined-architecture-successor-466--verified-source-release-pending). Everything below this section is the #379 record.
+
+### Contracts
+
+| Module | Contract |
+| --- | --- |
+| `js/world-lifecycle.js` | `createMountScope(name)` owns everything one visit creates. `own(resource, release)`, `adopt(promise, release)`, `child(name)`, `signal`, `dispose()`. Release is last in, first out and happens once; one failure does not stop the rest; a late arrival is released at once. `createRuntimeSlot(name, importer)` passes attempt 0 for the canonical module, then 1/2 after failed import; the three existing lazy surfaces use deterministic same-origin retry URLs only on failure. After three failures explicitly reload the game; success reuses the runtime, failed mount rolls back to ready. |
+| `js/universe.js` | `registerZoneRuntime(zone, importer)` runs a zone on a slot. The importer accepts the bounded failed-import attempt and returns `{ load(scope), unload() }`. `prepareZone(zone)` returns null when there is nothing to wait for. |
+| `js/zone-session.js` | The one route between zones: prepare, leave, enter, settle. A stale request is void on both fulfillment and rejection. Failed destination mount rolls back partial hook resources and runtime, restores the prior zone and returns the original error; failed cleanup is reported without stranding the player. `whenReady(zone, run, { failed })` hands faults to the caller's recovery. |
+| `js/render-service.js` | Renderer, composer, size, quality and dynamic resolution. The backend is passed in; `createWebGLBackend` is the only one. A WebGPU backend would implement `{ kind, renderer, pipeline(scene, camera, tier) }`. |
+| `js/hull-stream.js`, `js/hull-plans.js` | `reserveHull(type, pos)` gives dock, targets, size, collision and permanent fore, aft and spin anchors with no geometry. `mountHull(hull, scope)` fills the anchors. Plans are generated: run `node tools/build-hull-plans.mjs` after changing `js/capitals.js`; `node-orbit-stream` fails when they are stale. |
+| `js/orbit-stream.js` | `createOrbitFacilities({ zone, root })`: `define(spec)` at boot, `load()` and `unload()` with the orbit. `dress` runs once for collision and once per mount for meshes, so it must be repeatable. |
+| `js/asset-catalog.js` | `createAssetCatalog(packages).open(id)` leases only the canonical assets a package or its dependencies declare. `addManifestShard(rows)` in `js/asset-library.js` adds a package's own rows; the 256-row and 1 MiB limits apply to each shard, not their validated union. Duplicate IDs across any shard or the base are rejected before publishing new rows. Combined metadata adds no resident models until a package acquires them; all existing lease and memory limits still apply. |
+| `js/building.js` | `defineBuilding` holds identity, placement and collision. `mountBuilding` streams exterior and near-range interior rows through `placeAssets`, with stand-ins. Used on Habes (`habes-runtime.js`) and Kharuun (`kharuun-buildings.js`). |
+
+### If your work touches these systems
+
+These contracts apply on main after the #466 release. Refresh current main and coordinator ownership for each follow-up.
+
+| If you | Then |
+| --- | --- |
+| Change zone in `js/main.js` | Use `zones.whenReady`, `zones.prepare` or `zones.enter`, never a zone's own `load` and `unload`. |
+| Write a test that travels | `await` the arrival (`VB.spawnAt`). In Node, `await prepareZone(zone)` before `load()`. Kharuun, Elyndra and Habes surfaces fetch code on first entry in #466; Chandra adopts the same contract plus independently prepared Sevenbridge runtime in consolidated candidate #475. After a reload and Continue, wait for `G.zone` before reading state. |
+| Read a hull's meshes | They exist only while its orbit is mounted. Dock, targets, size, collision and the `fore`, `aft` and `spin` anchors are always there. Attach extras to an anchor. |
+| Change a hull in `js/capitals.js` | Run `node tools/build-hull-plans.mjs` and commit `js/hull-plans.js`. |
+| Add or dress a station | Use `define(spec)` in that orbit's facilities. `dress` must be repeatable. Release what you create through the scope. |
+| Add a merchant, contact, residence, codex entry or anything a save names | Register it in code that loads at boot, not in a deferred scene module. |
+| Add an enterable building | Use `defineBuilding` and `mountBuilding`. |
+| Add scenery to Kharuun or Elyndra | Put meshes in the scene modules, and keep heavy imports out of `kharuun.js` and `elyndra.js`. |
+
+### Decisions
+
+- **Save-facing data stays at boot.** Places, docks, links, merchants, contacts and residences register before any save is read. Only meshes and scene code are deferred.
+- **Hull colours are exact.** Hulls draw paint variation from one shared random stream. `tints` in `js/core.js` steps over a deferred hull's draws and replays them at mount, so nothing built later changes colour.
+- **Veyra's fleet hulls** mount on the first climb to `space`, stay while the player is on Veyra or in its orbit, and are released on entering another world. Zenith stays resident.
+- **Waiting happens in flight.** A descent fetches its world before the screen fades and gives up after 15 seconds. Arriving in an orbit fetches the worlds below it early.
+- **A failed Continue cannot damage a save.** An import refusal returns to the title without save mutation; a failed built-scene restore seals the session and reloads. Only landing/ground historical checkpoints require Kharuun before Continue; orbit and films are independent.
+- **Streamed hulls build in reused scratch buffers** (`scratchKits` in `core.js`), so arriving in an orbit leaves little garbage. Use it only for a build that merges all its kits before returning.
+- **Building collision never waits for a model.**
+- **Package saves** still belong to `js/galactic-expansions.js`. Nothing here activates an expansion world.
+
+### Next
+
+1. **Story modules for Kharuun, Elyndra and Chandra are still in the boot closure,** because they register records that saves need. Move these registrations to data modules first, as `habes-catalog.js` did, in coordination with the gameplay owner: merchants in `khact2`, `khact3`, `khstory`; merchant, market, contact and residence in `khgreen-campaign`; codex, market, merchant and residence in `elyndra-compact` and `chandra-fold`; market and merchant in `chandra-campaign`; contact, market and merchant in `chandra-northern-activities`; contact and merchant in `chandra-kite-harbour` and `habes-drift-station`; contact in `habes-passage`; codex in `habes-court-state`.
+2. Chandra's existing surface scene and Sevenbridge city runtime are deferred in consolidated #475. Sevenbridge's unchanged stable catalog is registered in `js/chandra-seven-catalog.js` on boot; independent canonical-first retry, raw save protection, ordinary routes and exact ordered registration parity verified [QA](../QA_REPORT.md#chandra-save-facing-catalogue-and-scoped-surface-assets--consolidated-475). Exact final integration pending.
+3. Chandra is the first base-world surface with a production scoped catalogue in consolidated #475 (`js/chandra-asset-catalog.js` declares current canonical IDs only; uses shared library and closes on mount disposal). Migrate other base worlds incrementally under owner coordination.
+4. Check phone memory and arrival time on a physical device.
+5. Confirm in Safari and Firefox the bounded same-document retry proven under refused network imports in Chromium for Kharuun and Elyndra; separate Habes browser failure path remains untested.
 
 ## Dot corrective acceptance — Dec 29 17:12 CST
 

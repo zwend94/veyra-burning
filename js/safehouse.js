@@ -1,5 +1,6 @@
 // Safehouses: rooms to buy behind a door in several districts. One stash shared by all of them, a wardrobe, a trophy wall,
 // a bed, and a way from one owned door to another. State is G.flags.homes = { own, bag, gear, coat }, so saves keep it.
+import { waiting, claim as claimPost } from './table.js';
 import { THREE, G, V3, Kit, mats } from './core.js';
 import { roots, raycast, groundAt, solid } from './world.js';
 import { env, streamCity } from './city.js';
@@ -207,6 +208,14 @@ export function openHouse(q, tab = 'room', amenitiesOnly = false) {
     room() {
       $('h3', '', side, 'The room'); $('p', 'note', side, q.blurb);
       $('p', 'note', side, `Health ${Math.ceil(P.hp)} of ${P.maxHp}. Stash ${stashUsed()} of ${STASH}.`);
+      const post = waiting();
+      $('h3', '', body, `On the table (${post.length})`);
+      if (!post.length) $('p', 'note', body, 'Nothing yet. People know where you sleep.');
+      for (const item of post) {
+        const session = G.flags;
+        const box = $('div', 'card', body); $('b', '', box, item.from); $('p', '', box, item.note);
+        button(box, item.reward ? 'Take it' : 'Read and put away', 'btn small', 'table-' + item.key, () => { if (G.flags !== session) return; const r = claimPost(item.key); audio.sfx(r.ok ? 'pickup' : 'deny'); if (r.ok) G.api.save(); else ui.toast(r.why, 'bad'); draw(); });
+      }
       $('h3', '', body, 'Bed');
       const sleep = (t, words) => { sh.close(); ui.fade(true, .6).then(faded => { if (!faded) return; env.t = t; P.hp = P.maxHp; P.focus = P.focusMax; P.charges = P.chargeMax ?? 3; G.api.save(); ui.fade(false, 1.2); ui.toast(words, 'good'); }); };
       const acts = $('div', 'sw', body);

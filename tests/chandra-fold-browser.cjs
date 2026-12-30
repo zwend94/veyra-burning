@@ -18,7 +18,7 @@ require('./lib.cjs').run(async p=>{
   const lim=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMB:260}:{draws:225,ktris:1460,geometries:540,textures:100,heapMB:245};
   p.ok(Object.keys(lim).every(k=>s[k]!=null&&s[k]<=lim[k]),'unchanged strict '+n+' '+JSON.stringify(s));
  };
- await p.evaluate(()=>{VB.G.flags.chandra={step:9,response:'mediate',reform:'sunset'};VB.G.credits=5000;VB.spawnAt('chandra-orchard','chandra');});await p.settleScene();
+ await p.evaluate(()=>{VB.G.flags.chandra={step:9,response:'mediate',reform:'sunset'};VB.G.credits=5000;return VB.spawnAt('chandra-orchard','chandra');});await p.settleScene();
  const {WILD_SITES:S,WILD_ROAD:R}=await p.evaluate(()=>import('/js/chandra-wilds-data.js').then(m=>({WILD_SITES:m.WILD_SITES,WILD_ROAD:m.WILD_ROAD})));
  if(phone){const b=await p.locator('#tl-stick').boundingBox(),x=b.x+b.width*.5,y=b.y+b.height*.55,cdp=await p.context().newCDPSession(p),old=await p.evaluate(()=>VB.P.pos.toArray());await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-35}]});await run(.45);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();p.ok(await p.evaluate(old=>Math.hypot(VB.P.pos.x-old[0],VB.P.pos.z-old[2])>.2,old),'actual visible mobile joystick at Orchard');}
  // Walk around the open public hall and along the marked spur.

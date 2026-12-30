@@ -34,7 +34,7 @@ const { createSaves, upgrade } = await import('../js/saves.js');
 const { createPrologue } = await import('../js/prologue.js');
 const { claimEntityMarker } = await import('../js/hud-markers.js');
 const { VALECH, FLAGSHIP, BRIDGE_ASSETS, bridgeScript, makeBridgeFilm } = await import('../js/prologue-bridge.js');
-const { prologueCheckpoint, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
+const { prologueCheckpoint, prologueRequiredZone, advancePrologue, defeated, PROLOGUE_TITLE, STAGES, memoryKit, hushAvailable, bladeAvailable } = await import('../js/prologue-state.js');
 const { ui } = await import('../js/ui.js');
 const { caps } = await import('../js/space.js');
 const { bolt } = await import('../js/fx.js');
@@ -69,6 +69,8 @@ assert.deepEqual(combined.flags.orbitalOps, { 'kharuun-orbit': { 'water-manifest
 disk.write(2, make({}, { story: 5, step: 2, credits: 812 }));
 assert.equal(advancePrologue('flight', 'transmit'), 'flight');
 for (const stage of STAGES) {
+  const expectedZone = ['landing', 'walk', 'survey', 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
+  assert.equal(prologueRequiredZone(stage), expectedZone, `only actual ground or surface-flight checkpoints require Kharuun: ${stage}`);
   const state={prologueActive:true,zone:'kharuun',mode:'foot',flags:{prologue:stage}};
   const expected=['walk','survey','defend','confront','duel'].includes(stage);
   assert.equal(memoryKit(state),expected); assert.equal(hushAvailable(state),expected); assert.equal(bladeAvailable(state),expected);
@@ -101,10 +103,10 @@ const removeBoxes = addProvider('kharuun', (x, z, r, out) => {
 const oldZone = G.zone; G.zone = 'kharuun';
 for (let z = 86; z <= 112; z += .5) assert.equal(solid(22, height(22, z) + .9, z, .46, .91).length, 0, 'clear walk outside established settlement collision');
 G.zone = oldZone;
-let ring, film, arrivedPlanet, filmCloses = 0, finish = 0;
+let ring, film, arrivedPlanet, filmCloses = 0, finish = 0, landingAdvice = 0;
 const clean = () => { hardFoot(); clearZone(); resetAircraftForSpawn(); releaseAll(); Object.assign(P, { alive: true, energy: 0, cd: 0, hp: 100, weapon: 0, dodge: 0 }); };
 G.api = {
-  placeAt: () => null, recoveryPlace: () => null, radio: noop,
+  placeAt: () => null, recoveryPlace: () => null, radio: (speaker, line) => { if (speaker === 'Mara Tesk' && /Move closer to the Landing flats marker/.test(line)) landingAdvice++; },
   ringSet(pts) { ring = { pts, next: 0, done: false, remove() { ring = null; } }; return ring; },
   spawnShips, spawnTroops, removeEnts,
   arriveOrbit(v, p) { const route = orbitJump(G.zone, p); if (!route || !prelude.active) return false; v.zone = G.zone = route.zone; return true; },
@@ -558,7 +560,16 @@ console.log(`ok    Ashwater registered entry offset ${horizontalGap.toFixed(1)} 
  const pose=inbound.pos.clone(), pilot=P.pos.clone(), mark=prelude.markers()[0].pos;
  const at=(dx,alt)=>{const x=mark.x+dx,z=mark.z;inbound.pos.set(x,height(x,z)+alt,z);P.pos.copy(inbound.pos);};
  try {
+  at(53,180);prelude.update(.016);assert.equal(landingAdvice,0,'no radio during high approach');
+  at(15.9,3);prelude.update(.016);assert.equal(landingAdvice,0,'no radio inside circle');
   at(53,3);assert.equal(prelude.interaction(),null);
+  G.hints=false;prelude.update(.016);assert.equal(landingAdvice,0,'respect optional hints off');G.hints=true;
+  G.crossing=true;prelude.update(.016);assert.equal(landingAdvice,0,'no radio while crossing');G.crossing=false;
+  P.alive=false;prelude.update(.016);assert.equal(landingAdvice,0,'no radio while dead');P.alive=true;
+  G.mode='auto';prelude.update(.016);assert.equal(landingAdvice,0,'no radio during auto landing');G.mode='fly';
+  G.veh=null;prelude.update(.016);assert.equal(landingAdvice,0,'no radio without current craft');G.veh=inbound;
+  prelude.update(.016);assert.equal(landingAdvice,1,'low hover gives one contextual radio');
+  for(let i=0;i<30;i++)prelude.update(.016);assert.equal(landingAdvice,1,'repeated low hover stays silent');
   assert.match(prelude.objective().sub,/53 m.*16 m/);
   assert.match(prelude.objective().sub,/move closer/i);
   at(16,3);assert.equal(prelude.interaction(),null,'exactly 16m remains outside original radius');
@@ -610,6 +621,13 @@ prelude.start(descentSave); // test the new checkpoint independently
 assert.equal(G.mode,'fly');
 assert.equal(prelude.stage,'landing');
 assert.ok(G.veh === G.vehicles.find(v=>v.zone==='kharuun'&&!v.parked));
+{
+ const craft=G.veh, pose=craft.pos.clone(), pilot=P.pos.clone(), mark=prelude.markers()[0].pos, before=landingAdvice;
+ const x=mark.x+53,z=mark.z;craft.pos.set(x,height(x,z)+3,z);P.pos.copy(craft.pos);
+ prelude.update(.016);assert.equal(landingAdvice,before+1,'new landing attempt permits one reminder');
+ prelude.update(.016);assert.equal(landingAdvice,before+1);
+ craft.pos.copy(pose);P.pos.copy(pilot);
+}
 flyAndLand();
 prelude.start('walk'); // older saves still restore their grounded checkpoint
 assert.equal(memoryKit(G),true);

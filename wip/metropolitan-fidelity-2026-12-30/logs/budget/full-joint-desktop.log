@@ -1,0 +1,84 @@
+ok    desktop default quality 2, expected 2
+ok    Zenith hangar loaded bounded actual GLB dressing
+ok    Zenith dining loaded bounded actual GLB dressing
+ok    Zenith market0 loaded bounded actual GLB dressing
+ok    Zenith market5 loaded bounded actual GLB dressing
+ok    Zenith hub-bench loaded bounded actual GLB dressing
+ok    Zenith hub-contracts loaded bounded actual GLB dressing
+ok    Zenith hub-coverage loaded bounded actual GLB dressing
+ok    desktop street:halden              draws  218  ktris  1323  geo  196  tex  37  heap 227.9MB
+ok    desktop street:glass               draws  201  ktris  1209  geo  174  tex  37  heap 227.9MB
+ok    desktop street:court               draws  165  ktris  1146  geo  173  tex  41  heap 227.9MB
+ok    desktop street:canopy              draws  149  ktris  1091  geo  174  tex  42  heap 227.9MB
+ok    desktop street:sump                draws  172  ktris  1079  geo  147  tex  34  heap 227.9MB
+ok    desktop street:anchorage           draws  202  ktris  1348  geo  179  tex  42  heap 227.9MB
+ok    desktop street:hollow              draws  101  ktris   775  geo   85  tex  27  heap 227.9MB
+ok    desktop street:foundry             draws  124  ktris   897  geo  103  tex  29  heap 227.9MB
+ok    desktop street:pier                draws  223  ktris  1229  geo  168  tex  36  heap 227.9MB
+ok    desktop street:collegium           draws  145  ktris  1206  geo  173  tex  42  heap 227.9MB
+ok    desktop street:ward                draws  100  ktris   878  geo  153  tex  42  heap 227.9MB
+ok    desktop street:keelside            draws  128  ktris  1118  geo  107  tex  30  heap 227.9MB
+ok    desktop street:tether              draws  153  ktris   701  geo   99  tex  31  heap 227.9MB
+ok    desktop street:drift               draws  103  ktris   682  geo   79  tex  29  heap 227.9MB
+ok    desktop street:skein               draws  167  ktris   774  geo  113  tex  28  heap 227.9MB
+ok    desktop street:earshot             draws  135  ktris   648  geo   90  tex  30  heap 227.9MB
+ok    desktop street:silt                draws  131  ktris   725  geo  105  tex  28  heap 227.9MB
+ok    desktop street:deeps               draws  184  ktris   695  geo  143  tex  31  heap 227.9MB
+ok    desktop street:sumpward            draws  146  ktris   847  geo  112  tex  32  heap 227.9MB
+ok    desktop street:cross               draws  200  ktris   697  geo  157  tex  40  heap 227.9MB
+ok    desktop street:stillwater          draws  216  ktris   694  geo  175  tex  39  heap 227.9MB
+ok    desktop street:hawser              draws  146  ktris    84  geo  111  tex  21  heap 227.9MB
+ok    desktop street:kettles             draws  140  ktris    85  geo  111  tex  20  heap 227.9MB
+ok    desktop street:drip                draws  142  ktris    77  geo  111  tex  20  heap 227.9MB
+ok    desktop street:gristshed           draws   90  ktris    70  geo   59  tex  20  heap 227.9MB
+ok    desktop street:cobbspares          draws   87  ktris    62  geo   58  tex  20  heap 227.9MB
+ok    desktop street:home_sump           draws   60  ktris    48  geo   34  tex  19  heap 227.9MB
+ok    desktop street:home_halden         draws   62  ktris    50  geo   36  tex  19  heap 227.9MB
+ok    desktop street:home_anchorage      draws   60  ktris    46  geo   34  tex  19  heap 227.9MB
+ok    desktop street:home_canopy         draws   60  ktris    47  geo   34  tex  19  heap 227.9MB
+ok    desktop street:home_glass          draws   62  ktris    50  geo   36  tex  19  heap 227.9MB
+ok    desktop street:garrison            draws  120  ktris    63  geo   66  tex  20  heap 227.9MB
+ok    desktop street:counterhall         draws   64  ktris    46  geo   71  tex  19  heap 227.9MB
+ok    desktop street:quietannex          draws   60  ktris    45  geo   67  tex  19  heap 227.9MB
+ok    desktop street:footings            draws  187  ktris  1005  geo  176  tex  31  heap 227.9MB
+ok    desktop street:concord             draws  173  ktris  1102  geo  185  tex  38  heap 227.9MB
+ok    desktop street:tacet               draws  151  ktris   954  geo  189  tex  38  heap 227.9MB
+ok    desktop street:legation            draws  201  ktris  1268  geo  223  tex  39  heap 227.9MB
+ok    desktop street:rows-tally          draws  172  ktris  1043  geo  163  tex  27  heap 227.9MB
+ok    desktop street:rows-kettle         draws  166  ktris  1041  geo  166  tex  27  heap 227.9MB
+ok    desktop street:rows-rivet          draws  172  ktris   963  geo  165  tex  27  heap 227.9MB
+ok    desktop street:rows-lamp           draws  170  ktris   962  geo  163  tex  27  heap 227.9MB
+ok    desktop street:rows-paper          draws  167  ktris   941  geo  161  tex  27  heap 227.9MB
+ok    desktop street:drain-road          draws  133  ktris   681  geo  142  tex  32  heap 227.9MB
+ok    desktop hangar:dry-measure         draws   60  ktris    96  geo   73  tex  24  heap 227.9MB
+ok    desktop hangar:copper-ledger       draws   76  ktris   109  geo   82  tex  24  heap 227.9MB
+ok    desktop hangar:sundial-works       draws   80  ktris   176  geo   86  tex  24  heap 227.9MB
+ok    desktop chandra:assembly           draws  128  ktris   112  geo  117  tex  24  heap 227.9MB
+ok    desktop chandra:academy            draws   85  ktris    97  geo   92  tex  24  heap 227.9MB
+ok    desktop chandra:culture            draws  107  ktris   101  geo  108  tex  24  heap 227.9MB
+ok    desktop chandra:shore              draws   83  ktris   106  geo   86  tex  24  heap 227.9MB
+ok    desktop hangar:parallax            draws   79  ktris   114  geo   87  tex  25  heap 227.9MB
+ok    desktop hangar:commonwater         draws   74  ktris    94  geo   82  tex  25  heap 227.9MB
+ok    desktop habes-palace               draws   59  ktris    54  geo   71  tex  25  heap 227.9MB
+ok    desktop habes-retreat              draws   59  ktris    54  geo   71  tex  25  heap 227.9MB
+ok    desktop hangar:marrowlight         draws   79  ktris   126  geo   85  tex  24  heap 227.9MB
+ok    desktop hold:red-lintel            draws   65  ktris    75  geo   81  tex  25  heap 227.9MB
+ok    desktop zenith:hangar              draws  184  ktris  1420  geo  157  tex  26  heap 227.9MB
+ok    desktop zenith:dining              draws  174  ktris  1416  geo  157  tex  26  heap 227.9MB
+ok    desktop zenith:market0             draws  184  ktris  1420  geo  157  tex  26  heap 227.9MB
+ok    desktop zenith:market5             draws  176  ktris  1414  geo  156  tex  26  heap 227.9MB
+ok    desktop zenith:hub-bench           draws  179  ktris  1411  geo  157  tex  26  heap 227.9MB
+ok    desktop zenith:hub-contracts       draws  181  ktris  1410  geo  157  tex  26  heap 227.9MB
+ok    desktop zenith:hub-coverage        draws  187  ktris  1412  geo  160  tex  26  heap 227.9MB
+ok    desktop fly:skyline-dusk           draws  138  ktris   868  geo  164  tex  41  heap 227.9MB
+ok    desktop fly:orbit                  draws   93  ktris  1233  geo  107  tex  24  heap 227.9MB
+ok    desktop fly:kharuun-orbit          draws   48  ktris    57  geo   77  tex  25  heap 227.9MB
+ok    desktop fly:copper-ledger-orbit    draws   44  ktris    43  geo   73  tex  25  heap 227.9MB
+ok    desktop fly:chandra-parallax-orbit draws   46  ktris    55  geo   77  tex  25  heap 227.9MB
+ok    desktop fly:chandra-observatory-orbit draws   43  ktris    44  geo   74  tex  25  heap 227.9MB
+ok    desktop fly:chandra-surface        draws   68  ktris   114  geo   93  tex  25  heap 227.9MB
+ok    desktop fly:habes-orbit            draws   47  ktris    77  geo   78  tex  24  heap 227.9MB
+ok    desktop fly:habes-surface          draws   89  ktris   194  geo  100  tex  33  heap 227.9MB
+ok    desktop fly:sundial-orbit          draws   53  ktris   106  geo   82  tex  25  heap 227.9MB
+ok    desktop fly:spindle                draws  150  ktris  1359  geo  136  tex  26  heap 227.9MB
+ok    desktop no page errors

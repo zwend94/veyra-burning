@@ -2,6 +2,13 @@
   "version": 1,
   "unit": "metre",
   "up": "+Y",
+  "shards": [
+    {
+      "file": "manifest-characters.json",
+      "bytes": 31120,
+      "sha256": "72887f9c35bd7f838b64e471dc55d826618e7b1689f2fb164613c880e5adef60"
+    }
+  ],
   "assets": [
     {
       "id": "valechtunic",
@@ -11058,6 +11065,110 @@
       "lod": "Near-field quality 2 variant; original crooked-lantern remains canonical",
       "optimization": "Original profile, same material/draw count, authored relief and geometry, indexed vertex colours; loaded only within bounded quality range.",
       "status": "Native near-field quality consumer; rendered acceptance tracked separately"
+    },
+    {
+      "id": "witness-terminal-medium",
+      "path": "assets/props/witness-terminal-medium.glb",
+      "format": "glb",
+      "title": "Quiet Works witness terminal — recovered medium candidate",
+      "family": "quiet-works",
+      "facing": "+Z",
+      "use": "Held native-quality candidate for witness-terminal; no automatic substitution or gameplay activation. Review-only explicit asset inspection.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-asset-library.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/2956086102b354d12b28ad3939376dda7079891b/tools/build-asset-library.mjs",
+      "bytes": 21816,
+      "sha256": "18b82ecb103fbbff91cab00d4fb807519b119ac779ff00133f95e0e341ec0020",
+      "triangles": 252,
+      "draws": 2,
+      "dimensionsM": [
+        0.65,
+        0.957,
+        0.552
+      ],
+      "boundsM": [
+        [
+          -0.325,
+          0,
+          -0.27
+        ],
+        [
+          0.325,
+          0.957,
+          0.282
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.325,
+          0,
+          -0.27
+        ],
+        "max": [
+          0.325,
+          0.957,
+          0.282
+        ]
+      },
+      "lod": "Recovered medium geometry for canonical witness-terminal; pending scoped quality admission",
+      "optimization": "Original compact indexed vertex-colour geometry; no external assets.",
+      "status": "Exception — recovered exact original, automatic quality selection intentionally disabled"
+    },
+    {
+      "id": "witness-terminal-high",
+      "path": "assets/props/witness-terminal-high.glb",
+      "format": "glb",
+      "title": "Quiet Works witness terminal — recovered high candidate",
+      "family": "quiet-works",
+      "facing": "+Z",
+      "use": "Held native-quality candidate for witness-terminal; no automatic substitution or gameplay activation. Review-only explicit asset inspection.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-asset-library.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/2956086102b354d12b28ad3939376dda7079891b/tools/build-asset-library.mjs",
+      "bytes": 42628,
+      "sha256": "d5abdd3566e0ea88cff58042c522e251bf419a5a77d46e44130c524403636d56",
+      "triangles": 540,
+      "draws": 2,
+      "dimensionsM": [
+        0.65,
+        0.957,
+        0.552
+      ],
+      "boundsM": [
+        [
+          -0.325,
+          0,
+          -0.27
+        ],
+        [
+          0.325,
+          0.957,
+          0.282
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.325,
+          0,
+          -0.27
+        ],
+        "max": [
+          0.325,
+          0.957,
+          0.282
+        ]
+      },
+      "lod": "Recovered high geometry for canonical witness-terminal; pending scoped quality admission",
+      "optimization": "Original compact indexed vertex-colour geometry; no external assets.",
+      "status": "Exception — recovered exact original, automatic quality selection intentionally disabled"
     },
     {
       "id": "fauna-saltback",

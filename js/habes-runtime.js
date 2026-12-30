@@ -1,5 +1,6 @@
 import { acquireRegional } from './asset-library.js';
 import { HABES_VARIANTS } from './regional-asset-variants.js';
+import { defineBuilding, mountBuilding } from './building.js';
 import { G, THREE, V3 } from './core.js';
 import { zoneRoot, addProvider, setFloor } from './world.js';
 import { smoothstep } from './celestial.js';
@@ -15,28 +16,21 @@ import { tickHabesLook } from './habes-look.js';
 const root=zoneRoot(HZONE);
 // The centralized luxury kits are instances only when nearby. Failed or
 // budget-refused asset requests leave the authored static furnishings intact.
+const HABES_BUILDINGS=HABES_MODELS.map(m=>{
+ const at=[m.at[0],m.at[2]];
+ return defineBuilding({id:m.id,zone:HZONE,at,y:m.at[1],exterior:[{id:m.id,at,y:m.at[1],turn:0,scale:m.scale,range:55}]});
+});
 export function createHabesDressing(group,acquire=acquireRegional(HABES_VARIANTS),fallbacks=new Map()){
- const slots=new Map();let dead=false;
+ const desired=new Set(),unshadowed=scene=>scene.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
+ // The rows carry their own height and no library collision (habes-scene owns
+ // it), so the local model table is all the placement needs.
+ const mounts=HABES_BUILDINGS.map(b=>mountBuilding(b,{parent:group,acquire,fallbacks,manifest:()=>HABES_MODELS,onMount:unshadowed,when:row=>desired.has(row.id)}));
  function update(p){
-  if(dead)return;const near=HABES_MODELS.map(m=>({m,d:p.distanceToSquared(V3(...m.at))})).filter(q=>q.d<55**2).sort((a,b)=>a.d-b.d).slice(0,2);
-  const desired=new Set(near.map(q=>q.m.id));
-  for(const [id,s] of slots)if(!desired.has(id)){s.lease?.release();if(fallbacks.has(id))fallbacks.get(id).visible=true;slots.delete(id);}
-  for(const {m} of near)if(!slots.has(m.id)){
-   const s={lease:null};slots.set(m.id,s);
-   Promise.resolve().then(async()=>{
-    if(slots.get(m.id)!==s)return;
-    const lease=await acquire(m.id);
-    if(slots.get(m.id)!==s){lease.release();return;}
-    s.lease=lease;
-    lease.scene.position.set(...m.at);
-    lease.scene.scale.setScalar(m.scale);
-    lease.scene.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
-    group.add(lease.scene);
-    if(fallbacks.has(m.id))fallbacks.get(m.id).visible=false;
-   }).catch(()=>{});
-  }
+  desired.clear();
+  for(const q of HABES_MODELS.map(m=>({m,d:p.distanceToSquared(V3(...m.at))})).filter(q=>q.d<55**2).sort((a,b)=>a.d-b.d).slice(0,2))desired.add(q.m.id);
+  for(const mount of mounts)mount.update(0,p);
  }
- return {update,dispose(){dead=true;for(const [id,s] of slots){s.lease?.release();if(fallbacks.has(id))fallbacks.get(id).visible=true;}slots.clear();}};
+ return {update,dispose(){for(const mount of mounts)mount.dispose();}};
 }
 let scene=null,story=null,court=null,isle=null,dressing=null,removeBoxes=null,removeFloor=null;
 export function load(){

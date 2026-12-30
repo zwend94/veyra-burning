@@ -7,7 +7,7 @@ import { grantShip } from './vehicle-state.js';
 import { surfaceFor, orbitFor, descentTarget } from './universe.js';
 import { apparentPoint } from './celestial.js';
 import { dockDecision, orbitalFootDeck } from './orbit-facilities.js';
-import { makePerson, animatePerson, LOOKS, disposeHeroBlade } from './people.js';
+import { makePerson, animatePerson, disposeHeroBlade, heroLook } from './people.js';
 import {syncEquipmentAppearance,disposeEquipment} from './equipment-appearance.js';
 import { inp, down, hit } from './input.js';
 import { bolt, explode, sparks, particle, shake, updateStreaks, streaks } from './fx.js';
@@ -40,11 +40,11 @@ export const P = {
 };
 G.player = P; Object.defineProperty(P, 'health', { get: () => P.hp });
 let rig, cam, dash, cockpitOn = false, appearanceRev=-1; export const camS = { d: 3.6, side: .55, fov: 62, q: new THREE.Quaternion(), p: V3() };
-export function initPlayer(camera, scene) { cam = camera; rig = makePerson({ ...LOOKS.hero, blade: true }); scene.add(rig); P.rig = rig; appearanceRev=-1; dash = cockpit(); dash.visible = false; cam.add(dash); cam.add(streaks); }
+export function initPlayer(camera, scene) { cam = camera; rig = makePerson(heroLook({ blade: true })); scene.add(rig); P.rig = rig; appearanceRev=-1; dash = cockpit(); dash.visible = false; cam.add(dash); cam.add(streaks); }
 
 // The hero in other colours: a new rig takes the old one's place
 export function dressHero(look = {}) {
-  const old = rig, n = makePerson({ ...LOOKS.hero, ...look, blade: true }); n.position.copy(old.position); n.rotation.copy(old.rotation); n.visible = old.visible;
+  const old = rig, n = makePerson(heroLook({ ...look, blade: true })); n.position.copy(old.position); n.rotation.copy(old.rotation); n.visible = old.visible;
   old.parent?.add(n); disposeEquipment(old); disposeHeroBlade(old); old.removeFromParent(); if (old.userData.cloth) old.userData.j.hips.children[0].geometry.dispose(); rig = P.rig = n; appearanceRev=-1; refreshEquipmentAppearance();
 }
 P.hit = (dmg, own, dir) => {

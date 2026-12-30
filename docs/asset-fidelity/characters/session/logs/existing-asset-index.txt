@@ -1,0 +1,1 @@
+PASS all 183 GLBs automatically classified; newly registered model appears without tab or hardcoded registration
