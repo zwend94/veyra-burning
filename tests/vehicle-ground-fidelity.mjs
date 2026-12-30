@@ -60,6 +60,31 @@ for(const id of ['nomad','titan']){
  const levels=[0,1,2].map(q=>{G.quality=q;return measured(id,def.build(),axles,def.spec.half,def.spec.parkHeight)});
  record(id,levels);
 }
+// PT031: one actual quest-granted desert rover, not an illustrative new model.
+const previousDustrunner=[['0564d0fabffe',1984,93312],['12544e509610',2056,101088],['c20b984b0953',2180,114480]];
+const previousSiblings={apron:['32360681c8af','d56c264d9b17','75151f291dd4'],tiderunner:['afe06e205cd3','c4f8b0907fea','e8d1c8e6e825'],'civic-carriage':['4d95f135e954','e6d99d84c4c8','9b9f72d23527'],glassmere:['5560d35f8caf','427554b3b20e','62cd02770fae'],nomad:['7971c49cafca','cd1508f4b48b','d2e5d0ac6f8b'],titan:['e3fa7f7f930a','86f98f9f305d','8567786f540a']};
+for(const [id,hashes] of Object.entries(previousSiblings))assert.deepEqual(results[id].map(r=>r.sha),hashes,'unaffected registered sibling geometry '+id);
+const {makePerson,animatePerson,LOOKS}=await import('../js/people.js'),driver=makePerson(LOOKS.hero);
+driver.position.set(0,ROVER.seatY-.55,.3);driver.rotation.y=Math.PI;
+for(let i=0;i<120;i++)animatePerson(driver,{sit:true,speed:0},1/60);
+driver.updateMatrixWorld(true);const seatedTop=new THREE.Box3().setFromObject(driver).max.y;
+for(const [q,[oldHash,tris,bytes]] of previousDustrunner.entries()){
+ G.quality=q;const instance=groundFor('kharuun','rover').build(),b=new THREE.Box3().setFromObject(instance.group);
+ const roof=instance.chassis.userData.lit.geometry.attributes.position;
+ let minRoof=Infinity,verts=0;
+ for(let i=0;i<roof.count;i++){
+  const x=roof.getX(i),y=roof.getY(i),z=roof.getZ(i);
+  if(Math.abs(x)<.7&&Math.abs(z)<.9&&y>2.20&&y<2.55){minRoof=Math.min(minRoof,y);verts++;}
+ }
+ assert.ok(verts>=8&&minRoof>seatedTop+.08,'new actual raised shade clears the posed seated hero');
+ const measuredRover=measured('registered Dustrunner',instance,originalWheels,ROVER.half,ROVER.parkHeight);
+ assert.equal(measuredRover.hash.slice(0,12),results.dustrunner[q].sha,'live registered factory uses exact updated shell');
+ assert.notEqual(measuredRover.hash.slice(0,12),oldHash,'authored silhouette actually differs');
+ assert.deepEqual([measuredRover.triangles,measuredRover.draws,measuredRover.bytes],[tris,8,bytes],'exact prior native cost in each tier');
+ for(const [actual,expected] of [[b.min.toArray(),[-1.2951,-.025,-2.23]],[b.max.toArray(),[1.2951,3.395,2.23]]])
+  assert.ok(actual.every((v,i)=>Math.abs(v-expected[i])<.0001),'exact existing outer body envelope');
+}
+console.log('PT031 actual deployed Dustrunner shade, seated-rig clearance, exact 3-tier native cost and bounds, all sibling hashes unchanged');
 console.log('21 actual registered/legacy ground factory model variants; wheel anchors & unique disposal preserved',JSON.stringify(results));
 
 // Actual live chassis quality swap keeps the existing wheel objects and full
