@@ -62,7 +62,7 @@ for(const id of ['nomad','titan']){
 }
 // PT031: one actual quest-granted desert rover, not an illustrative new model.
 const previousDustrunner=[['0564d0fabffe',1984,93312],['12544e509610',2056,101088],['c20b984b0953',2180,114480]];
-const previousSiblings={dustrunner:['7020a9231963','eb90327be493','568bf192a20e'],apron:['32360681c8af','d56c264d9b17','75151f291dd4'],tiderunner:['afe06e205cd3','c4f8b0907fea','e8d1c8e6e825'],'civic-carriage':['4d95f135e954','e6d99d84c4c8','9b9f72d23527'],glassmere:['5560d35f8caf','427554b3b20e','62cd02770fae'],titan:['e3fa7f7f930a','86f98f9f305d','8567786f540a']};
+const previousSiblings={dustrunner:['7020a9231963','eb90327be493','568bf192a20e'],apron:['32360681c8af','d56c264d9b17','75151f291dd4'],tiderunner:['afe06e205cd3','c4f8b0907fea','e8d1c8e6e825'],'civic-carriage':['4d95f135e954','e6d99d84c4c8','9b9f72d23527'],glassmere:['5560d35f8caf','427554b3b20e','62cd02770fae'],nomad:['976928579bae','9cce589a83e8','925944f1c40d']};
 for(const [id,hashes] of Object.entries(previousSiblings))assert.deepEqual(results[id].map(r=>r.sha),hashes,'unaffected registered sibling geometry '+id);
 const {makePerson,animatePerson,LOOKS}=await import('../js/people.js'),driver=makePerson(LOOKS.hero);
 driver.position.set(0,ROVER.seatY-.55,.3);driver.rotation.y=Math.PI;
@@ -101,7 +101,25 @@ for(const [q,[oldHash,tris,bytes]] of oldNomad.entries()){
  assert.deepEqual([actual.triangles,actual.draws,actual.bytes],[tris,6,bytes],'exact old native Nomad cost');
  for(const [a,e] of [[b.min.toArray(),[-1.42,-.7625,-2.35]],[b.max.toArray(),[1.42,2.005,2.35]]])assert.ok(a.every((v,i)=>Math.abs(v-e[i])<.0001),'exact old Nomad major envelope');
 }
-console.log('PT031 Nomad raised tapered survey tray, exact native cost and body envelope, same other six hashes');
+console.log('PT031 Nomad raised tapered survey tray, exact native cost and body envelope preserved');
+// Titan: existing purchased heavy expedition rover, no new registry or handling.
+const oldTitan=[['e3fa7f7f930a',1788,85104,1.57],['86f98f9f305d',1980,105840,1.6655],['8567786f540a',2160,125280,1.6655]];
+const titan=groundFor('kharuun','titan');
+assert.equal(titan.spec.seatY,1.65);assert.deepEqual(titan.spec.half,[1.77,3.25]);
+const titanAxles=[-2.02,0,2.02].flatMap(z=>[-1,1].map(s=>[s*1.37,.68-titan.spec.rest,z]));
+for(const [q,[oldHash,tris,bytes,top]] of oldTitan.entries()){
+ G.quality=q;const instance=titan.build(),b=new THREE.Box3().setFromObject(instance.group);
+ const verts=instance.chassis.userData.lit.geometry.attributes.position;
+ let lockers=0;for(let i=0;i<verts.count;i++){const x=Math.abs(verts.getX(i)),y=verts.getY(i),z=verts.getZ(i);if(x>1.04&&x<1.25&&y>1.01&&y<1.35&&((z>.18&&z<.88)||(z>1.38&&z<2.08)))lockers++;}
+ assert.ok(lockers>=16,'actual service compartments rise above .955m upper fender plane');
+ if(q>=1){let coverBase=0;for(let i=0;i<verts.count;i++){const x=Math.abs(verts.getX(i)),y=verts.getY(i),z=verts.getZ(i);if(x>.25&&x<.86&&z>.78&&z<1.6&&Math.abs(y-1.565)<.001)coverBase++;}
+  assert.ok(coverBase>=8,'roof sample covers touch 1.570 top cap');}
+ const actual=measured('registered Titan',instance,titanAxles,titan.spec.half,titan.spec.parkHeight);
+ assert.equal(actual.hash.slice(0,12),results.titan[q].sha);assert.notEqual(actual.hash.slice(0,12),oldHash);
+ assert.deepEqual([actual.triangles,actual.draws,actual.bytes],[tris,8,bytes],'exact old native Titan cost');
+ for(const [a,e] of [[b.min.toArray(),[-1.64,-.9425,-2.7082033]],[b.max.toArray(),[1.64,top,2.7082033]]])assert.ok(a.every((v,i)=>Math.abs(v-e[i])<.0001),'exact old Titan tier envelope');
+}
+console.log('PT031 Titan real tapered expedition enclosure and elevated lockers, exact native cost and bounds, other six hashes unchanged');
 console.log('21 actual registered/legacy ground factory model variants; wheel anchors & unique disposal preserved',JSON.stringify(results));
 
 // Actual live chassis quality swap keeps the existing wheel objects and full
