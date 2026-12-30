@@ -7,43 +7,30 @@ Scope: original Convergence dialogue and objective clarity for the existing Act 
 
 Owner PLAYTEST-002 requires coherent dialogue, narration and story. Actual `missions.talkTo` callbacks in `tests/onboarding.mjs` pass Brannik where/why, Tamsin work and trust questions, return to invitation, deferral with no payout, saved checkpoint 2 after acceptance, post-encounter route naming launch/orbit/dock/Varro, original joined reward 300 and Format 2 Continue without duplicate payment. Existing Ibb torn/signed branches pass; `act1-route.mjs` and `campaign-persistence.mjs` pass. Native fixture uses its existing no-live-combatants stub; no new combat, browser, device or human narrative acceptance claimed.
 
-## Modular runtime, draft #424
+## Fourth gameplay integration and playtest evidence — 2026-12-29 19:29 CST
 
-Baseline is main at `8dece14`, or the later main merged into the branch where stated. No physical device was available, so nothing here is phone frame rate, phone memory or real GPU evidence.
+Exact source snapshot `404a4d0668caa8deae474364ddd681a22563ea74`; #450 then merged `72cdd79` during documentation. No production/hardware verification inferred. The original master roadmap, budgets, test thresholds and separately maintained playtest register remain unchanged.
 
-**Native (Node).**
-- Places, docks, links, collision and paint of every deferred hull match main in all five orbits, except that Elyndra's hulls start with `castShadow` off; the frame loop already set that on the first frame.
-- Hull geometry held outside its orbit, before and after: Kharuun 16,084,736 → 0 bytes, Elyndra 6,102,288 → 0, Chandra 9,835,596 → 0, Habes 9,594,216 → 0. Veyra's orbit at boot: 31.3 → 2.8 MiB; Zenith is what remains.
-- 50 synthetic worlds travel through the game's own zone session: no imports or geometry at registration, one mounted at a time, every geometry disposed once, recovery from a failed import, a half-finished load and two cancellations. Isolated Format-2 records for 50 packages stay covered by `node-galactic-world-packages`.
-- PT049: the first Kestrel contact with the Silverfall cliff moves from y 101.02 to 111.82, against a drawn summit of 108.2. PT053: the Aulren and Quiet Isle pools can no longer be walked onto. Habes collision boxes rise from 916 to 1,613; a fixed step at Glassmere takes 0.8 ms either way, and a query at the summit rises from about 2 to 4.5 µs (software browser).
+| PR | Merged SHA | Exact required gate | Verified scope |
+| --- | --- | --- | --- |
+| [#441](https://github.com/zwend94/veyra-burning/pull/441) | `975fbba2` | [52648803492](https://github.com/zwend94/veyra-burning/actions/runs/52648803492) | Neret recalls only the actual four filed terms/consequences; 32 native actual saved choices/callbacks, no reward/state mutation |
+| [#444](https://github.com/zwend94/veyra-burning/pull/444) | `c87d5ace` | [52650332437](https://github.com/zwend94/veyra-burning/actions/runs/52650332437) | QA02 actual portrait/wide flight coach separation; final wide [52650355081](https://github.com/zwend94/veyra-burning/actions/runs/52650355081), actual torus/reticle/Speed visible, 44px Hide; native touch first ring 2.94 simulated seconds, alive, zero errors. [Matched screenshots](https://github.com/zwend94/veyra-burning/actions/runs/52650355081/artifacts/18198343536) |
+| [#446](https://github.com/zwend94/veyra-burning/pull/446) | `4bd1c8e5` | [52650059412](https://github.com/zwend94/veyra-burning/actions/runs/52650059412) | QA12 actual 1280×800 desktop software browser [52650669990](https://github.com/zwend94/veyra-burning/actions/runs/52650669990): valid seeded landing checkpoint plus controlled 53m/3m hover only. Actual HUD move closer/16m radius, no premature Land; ordinary input to Land at 15.544m, auto and living parked/foot at 4.14 sim s, terrain delta ≈0, zero errors. [Before/after evidence](https://github.com/zwend94/veyra-burning/actions/runs/52650669990/artifacts/18199386700); initial [52650250435](https://github.com/zwend94/veyra-burning/actions/runs/52650250435) pre-HUD-update fixture failure retained. Not unseeded approach or hardware. |
+| [#447](https://github.com/zwend94/veyra-burning/pull/447) | `4f3c284` | [52650574004](https://github.com/zwend94/veyra-burning/actions/runs/52650574004) | Grain Run Market extra pay and Ngozi/Cobb saltroot −15%; Soup no extra pay and Moth/Vessa saltroot −20%; actual native both callbacks, standing/sway, saved return. No new ordinary convoy run. |
+| [#449](https://github.com/zwend94/veyra-burning/pull/449) | `bbb2b7d5` | [52651192941](https://github.com/zwend94/veyra-burning/actions/runs/52651192941) | QA13 [52651216179](https://github.com/zwend94/veyra-burning/actions/runs/52651216179) actual 390×844 coarse touch title guide, real touch scroll/Back; desktop keyboard/mouse/gamepad and configurable aim/Y/L unchanged. [Portrait](https://github.com/zwend94/veyra-burning/actions/runs/52651216179/artifacts/18197994995), [desktop](https://github.com/zwend94/veyra-burning/actions/runs/52651216179/artifacts/18199057777); zero errors. |
+| [#443](https://github.com/zwend94/veyra-burning/pull/443) | `7a683be9` | [52651153170](https://github.com/zwend94/veyra-burning/actions/runs/52651153170) | QA08 four existing Dead Weight stored substeps native actual objective/Format-2 restores: ship aboard vs foot and Veyra descent/remote chart/ascent; exact runtime/test unchanged through QA reconciliation; no new browser or gameplay-mechanics claim. |
+| [#448](https://github.com/zwend94/veyra-burning/pull/448) | `404a4d06` | [52651921352](https://github.com/zwend94/veyra-burning/actions/runs/52651921352) | Actual native stale sibling changed Market bonus 500→0 on old source, stale-slot completion also failed. Fixed guard preserves both real outcomes, Not yet, old sibling/repeat, replaced Format2 slot, new run/restarted step, original lasting vendor effects. No changed reward/state schema or rendered convoy claim. |
+| [#450](https://github.com/zwend94/veyra-burning/pull/450) | `72cdd79` (after snapshot) | [52653641543](https://github.com/zwend94/veyra-burning/actions/runs/52653641543) | QA01 final [52653684013](https://github.com/zwend94/veyra-burning/actions/runs/52653684013) actual deterministic projected marker HUD: both edge labels/arrows clear 1280×720 and 960×540, unchanged angle/distance and true in-frustum icon, actual Y collapse restores newly clear original position. Earlier baseline [52652720375](https://github.com/zwend94/veyra-burning/actions/runs/52652720375) overlap and first candidate resize failure [52653216030](https://github.com/zwend94/veyra-burning/actions/runs/52653216030) retained. [Final screenshot/logs](https://github.com/zwend94/veyra-burning/actions/runs/52653684013/artifacts/18200228618), zero errors. Not ordinary full travel or physical device. |
 
-**Software browser (Chromium, SwiftShader, 960x540, one run each).**
+[#453 separate ticket ledger](https://github.com/zwend94/veyra-burning/pull/453) merged `d2391ebf`; [#420 asset kit](https://github.com/zwend94/veyra-burning/pull/420) exact head `b8d30b5c`, merged `c1c87a53`, required [52653840290](https://github.com/zwend94/veyra-burning/actions/runs/52653840290) green and production READY per coordinator. Twenty authored families/60 GLBs are deliberately **unplaced**; 174 existing registry rows preserved, 234/256 total. Independent disposable rebuild reproduced original and 60 new GLB files plus manifest byte-identically. Generated utilization projection remains historically stale (rebuild adds 141/removes 93 lines; not runtime effect). #451 overlaps generated registry (expected 254/256 only after safe owner reconciliation); owner asked to regenerate merged union [comment](https://github.com/zwend94/veyra-burning/pull/451#issuecomment-8206147123), no merge or gameplay coverage claimed.
 
-| Measure | Main | Branch |
-| --- | ---: | ---: |
-| Scene geometry at boot | 139.8 MiB | 71.6 MiB |
-| Halden, just after the prologue | 138.0 | 98.3 |
-| Halden, back from another world | 140.3 | 72.2 |
-| Cinder Dock (Veyra orbit) | 138.8 | 99.1 |
-| Copper Ledger (Kharuun orbit) | 139.0 | 86.2 |
-| Ashwater (Kharuun) | 152.8 | 84.6 |
-| Crownwater (Elyndra) | 146.0 | 77.8 |
-| Votive (Chandra) | 147.6 | 79.4 |
-| Glassmere (Habes) | 149.6 | 81.4 |
-| Arrival at Cinder Dock from Halden after the prologue | 19 ms | 15 ms |
-| Arrival at Cinder Dock from Elyndra, four visits | 12–15 ms | 218–256 ms |
-| Arrival at Copper Ledger | 97 ms | 207 ms |
-| Arrival at Crownwater | 462 ms | 436 ms |
+**Independent diagnostics on exact shipping source (not newly implemented features):**
 
-- Arrival in an orbit is slower because its hulls are now built then. It happens under the existing fade.
-- Matched stills at eleven places show the same scene. Pixel differences are about the size of those between two runs of main; the one larger difference is a notification that had already closed.
-- `budget.cjs phone` passes with every limit unchanged. The Pier falls from 215 to 199 draws against 210: sixteen parked craft each drew an engine flame scaled to nothing.
-- `open-muster-desktop` is unstable at its unchanged 245 MB heap ceiling, on main as well as here. Nine runs each, three at a time: main was over it in 6, this branch in 8. After garbage collection at the same point the branch holds 162 MB and main 175, so the excess is uncollected garbage. The browser rounds this reading and it depends on when collection runs. Treat this check as not passed for either; the ceiling was not changed.
-- `veyra-orbital-expansion-desktop` fails at "ordinary shop approach" (Crown Ledger Chandlery). Main fails at the same step; not caused or fixed here.
-- Ordinary routes pass on the first try: `native-orbital-flight` desktop and phone (approach and landing in streamed orbits), `habes-orbit-touch` (dock, depart, Continue), `cinder-crew-phone`, `iron-meridian-docking-phone`, `planet-travel` (interrupted fade), `prologue` desktop, phone and tablet, and `live-functional-phone`. An ordinary Kestrel flight at the Silverfall summit has not been filmed.
-- `zone-recovery` covers a refused scene download, its retry, Continue into a deferred world after a reload, and a saved world that cannot be built.
-
-**Zenith.** No new exhibit. The change adds no gameplay, and Zenith already runs on the same hull, zone and asset services.
+- Parallax exact `1bba92e95`, [52651019706](https://github.com/zwend94/veyra-burning/actions/runs/52651019706), [evidence](https://github.com/zwend94/veyra-burning/actions/runs/52651019706/artifacts/18198413910): actual desktop and touch purchase/receipt inspected; Continue restored saved state. Paused framebuffer was stale, so restored visual scene not verified.
+- Aulren exact `7a683be9`, [52653018425](https://github.com/zwend94/veyra-burning/actions/runs/52653018425), [evidence](https://github.com/zwend94/veyra-burning/actions/runs/52653018425/artifacts/18198929637): actual desktop purchase, gameplay and saved state passed.
+- Votive exact `1bba92e95`, [52650914346](https://github.com/zwend94/veyra-burning/actions/runs/52650914346) [evidence](https://github.com/zwend94/veyra-burning/actions/runs/52650914346/artifacts/18198553141) and [52651320859](https://github.com/zwend94/veyra-burning/actions/runs/52651320859) [evidence](https://github.com/zwend94/veyra-burning/actions/runs/52651320859/artifacts/18200226159): actual purchase, keyboard stored gear/chit and wardrobe, Continue/re-entry. Retrieval partial; locator hitbox discrepancy and stale fixture UID not established physical-pointer defects. No blanket residence acceptance.
+- **P0 Open Water:** exact `7a683be9`, ordinary landscape touch [52652783957](https://github.com/zwend94/veyra-burning/actions/runs/52652783957), [evidence](https://github.com/zwend94/veyra-burning/actions/runs/52652783957/artifacts/18199753964). Existing Observatory stage0 recovery, walk/accept/Board/chart/skip/scan/recover/return Dock/turn-in, stage4 actual 540cr/90XP/traders+2, Continue restored station/journal/outcome and actual draw correct camera/root. Functional PASS; strict phone acceptance **FAIL coarse JS heap 326.2 MiB versus 260 MiB**, 62 draws, 94,118 triangles, 117 geometries, 28 textures. Software only; no physical-device evidence, no independent GPU/native memory attribution. Low 200 MiB target unchanged and non-universal. [Owner follow-up](https://github.com/zwend94/veyra-burning/pull/424#issuecomment-8205871115) assigns this exact bounded route to #424 lifecycle/streaming owner. Never merge diagnostic branch.
+- **#424 review-only owner authority:** [stale deferred rejection contract finding](https://github.com/zwend94/veyra-burning/pull/424#issuecomment-8206003545) on exact `f489850f`: fulfillment verifies originating zone, turn and validity; rejected old deferred request still calls obsolete error/failure callbacks after moving to B in exact-function stub. Actual forced reload not established, startingCampaign lock may preclude. Require active rejection/recovery and stale rejection/no side-effects controls plus ordinary interrupted transition; owner retains merge/deploy authority. #425 owns adjacent encounters/crowd/depth; QA06 random early encounter remains owner coordination, no combat mechanic change or confirmed ongoing regression beyond original #440 one run. QA03 recovery semantics, QA04 boarding priority, QA07 nearby waypoint, QA11 display mapping remain separate review items.
 
 ## Third gameplay integration and playtest evidence — 2026-12-29 18:50 CST
 
@@ -1064,3 +1051,41 @@ Independent #440 ordinary desktop observation: 53 m from Landing flats at altitu
 ## QA-08 — Dead Weight return objective
 
 Independent first-player QA [#440](https://github.com/zwend94/veyra-burning/pull/440) observed “Get back to your ship” while already aboard in Veyra and Kharuun orbit. Exact base `50e4c5d`: native actual mission-runner objective against original `deadweight.js` reproduces the incorrect Veyra-orbit instruction. Existing four persisted chapter-0 Dead Weight substeps now distinguish foot in Veyra, remote foot/boarding, Veyra orbit descent, remote orbit chart/skip and remote surface climb. Native `tests/act1-route.mjs` passes all four checkpoint objectives and Format-2 restart with original step/flags, no writes, credits or progression mutation, and all existing Act I checks. Only authored sub-instruction changed; existing flight mode, mission mechanics, travel and controls remain untouched. No ordinary rendered or hardware evidence claimed for this correction.
+
+## Modular runtime, draft #424
+
+Baseline is main at `8dece14`, or the later main merged into the branch where stated. No physical device was available, so nothing here is phone frame rate, phone memory or real GPU evidence.
+
+**Native (Node).**
+- Places, docks, links, collision and paint of every deferred hull match main in all five orbits, except that Elyndra's hulls start with `castShadow` off; the frame loop already set that on the first frame.
+- Hull geometry held outside its orbit, before and after: Kharuun 16,084,736 → 0 bytes, Elyndra 6,102,288 → 0, Chandra 9,835,596 → 0, Habes 9,594,216 → 0. Veyra's orbit at boot: 31.3 → 2.8 MiB; Zenith is what remains.
+- 50 synthetic worlds travel through the game's own zone session: no imports or geometry at registration, one mounted at a time, every geometry disposed once, recovery from a failed import, a half-finished load and two cancellations. Isolated Format-2 records for 50 packages stay covered by `node-galactic-world-packages`.
+- PT049: the first Kestrel contact with the Silverfall cliff moves from y 101.02 to 111.82, against a drawn summit of 108.2. PT053: the Aulren and Quiet Isle pools can no longer be walked onto. Habes collision boxes rise from 916 to 1,613; a fixed step at Glassmere takes 0.8 ms either way, and a query at the summit rises from about 2 to 4.5 µs (software browser).
+
+**Software browser (Chromium, SwiftShader, 960x540, one run each).**
+
+| Measure | Main | Branch |
+| --- | ---: | ---: |
+| Scene geometry at boot | 139.8 MiB | 71.6 MiB |
+| Halden, just after the prologue | 138.0 | 98.3 |
+| Halden, back from another world | 140.3 | 72.2 |
+| Cinder Dock (Veyra orbit) | 138.8 | 99.1 |
+| Copper Ledger (Kharuun orbit) | 139.0 | 86.2 |
+| Ashwater (Kharuun) | 152.8 | 84.6 |
+| Crownwater (Elyndra) | 146.0 | 77.8 |
+| Votive (Chandra) | 147.6 | 79.4 |
+| Glassmere (Habes) | 149.6 | 81.4 |
+| Arrival at Cinder Dock from Halden after the prologue | 19 ms | 15 ms |
+| Arrival at Cinder Dock from Elyndra, four visits | 12–15 ms | 218–256 ms |
+| Arrival at Copper Ledger | 97 ms | 207 ms |
+| Arrival at Crownwater | 462 ms | 436 ms |
+
+- Arrival in an orbit is slower because its hulls are now built then. It happens under the existing fade.
+- Matched stills at eleven places show the same scene. Pixel differences are about the size of those between two runs of main; the one larger difference is a notification that had already closed.
+- `budget.cjs phone` passes with every limit unchanged. The Pier falls from 215 to 199 draws against 210: sixteen parked craft each drew an engine flame scaled to nothing.
+- `open-muster-desktop` is unstable at its unchanged 245 MB heap ceiling, on main as well as here. Nine runs each, three at a time: main was over it in 6, this branch in 8. After garbage collection at the same point the branch holds 162 MB and main 175, so the excess is uncollected garbage. The browser rounds this reading and it depends on when collection runs. Treat this check as not passed for either; the ceiling was not changed.
+- `veyra-orbital-expansion-desktop` fails at "ordinary shop approach" (Crown Ledger Chandlery). Main fails at the same step; not caused or fixed here.
+- Ordinary routes pass on the first try: `native-orbital-flight` desktop and phone (approach and landing in streamed orbits), `habes-orbit-touch` (dock, depart, Continue), `cinder-crew-phone`, `iron-meridian-docking-phone`, `planet-travel` (interrupted fade), `prologue` desktop, phone and tablet, and `live-functional-phone`. An ordinary Kestrel flight at the Silverfall summit has not been filmed.
+- `zone-recovery` covers a refused scene download, its retry, Continue into a deferred world after a reload, and a saved world that cannot be built.
+
+**Zenith.** No new exhibit. The change adds no gameplay, and Zenith already runs on the same hull, zone and asset services.
