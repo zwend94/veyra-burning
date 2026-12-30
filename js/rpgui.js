@@ -5,6 +5,8 @@ import { ui } from './ui.js';
 import * as R from './rpg.js';
 import { DISCIPLINE_BY_ID } from './hush-disciplines.js';
 import * as J from './journal.js';
+import { deeds } from './deeds.js';
+import './deeds-veyra.js';
 import {codexMapRule,codexMapRows,codexMapWaypoint} from './codex-map.js';
 import * as F from './factions.js';
 import * as Rel from './relations.js';
@@ -305,6 +307,10 @@ function journal(body, redraw, view, {locate}) {
   for (const [k, name] of Object.entries(PAGES)) button(pages, name, 'btn seg', 'page-' + k, () => { view.page = k; redraw(); }).setAttribute('aria-pressed', view.page === k);
   const card = (parent, title, text, cls = '') => { const c = $('div', 'card' + cls, parent); c.tabIndex = 0; $('b', '', c, title); if (text) $('p', '', c, text); return c; };
   if (view.page === 'codex') {
+    const known = deeds(G.flags);
+    $('h3', '', body, 'What they say about you');
+    if (!known.length) $('p', 'note', body, 'Nothing yet. What you do out there will be noticed.');
+    else { const list = $('div', 'list deeds', body); for (const d of known) card(list, d.title, d.counter || d.street || ''); }
     let localRows;
     for (const [id, name] of Object.entries(J.CATEGORIES)) {
       const got = J.entries(id), all = Object.values(J.CODEX).filter(e => e.cat === id).length;

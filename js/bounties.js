@@ -3,6 +3,7 @@
 import { G, V3, rng, clamp } from './core.js';
 import { audio } from './audio.js';
 import * as Checks from './checks.js';
+import { record } from './deeds.js';
 import { journalState } from './journal.js';
 
 export const COOL = 360; // seconds of played time before a closed slot posts again
@@ -60,7 +61,7 @@ export function createBounties(H) {
 
   function job(i) {
     const s = bountyState(), t = target(i, s), reward = pay(i, t), bribe = Math.round(reward * 1.25 / 5) * 5, pl = where(t);
-    let mode = 'force', been = false;
+    let mode = 'force', been = false, paid = false;
     // once the player has reached the district, going far from it lets the target slip
     const gone = st => {
       const p = G.api.playerPos(), d = G.zone === 'city' ? flat(p, pl.pos) : Infinity;
@@ -119,7 +120,7 @@ export function createBounties(H) {
             { t: 'Take them in by force', f: later(() => fight(st, b)) },
             { t: `Take their money and walk away (${bribe} cr)`, note: 'Fury. No hunter rank', f: later(() => { settle('bribe'); toast(`${t.name} pays up and melts into the crowd.`); }) },
             ...(t.need ? [{ t: 'Come quietly. It goes better for you', note: `[${Checks.tag(t.need)}]`, off: !Checks.met(t.need), f: later(() => { settle('talk'); toast(`${t.name} holds out both wrists.`); }) }] : []),
-            ...(t.pay ? [{ t: `Settle what they owe and walk them in (${t.pay} cr)`, note: 'Calm', off: G.credits < t.pay, f: later(() => { if (G.credits < t.pay || d.over || d.fight) return; G.credits -= t.pay; settle('talk'); toast(`${t.name} comes quietly.`); }) }] : []),
+            ...(t.pay ? [{ t: `Settle what they owe and walk them in (${t.pay} cr)`, note: 'Calm', off: G.credits < t.pay, f: later(() => { if (G.credits < t.pay || d.over || d.fight) return; G.credits -= t.pay; paid = true; settle('talk'); toast(`${t.name} comes quietly.`); }) }] : []),
             leave]);
         } });
       }
@@ -127,10 +128,11 @@ export function createBounties(H) {
     };
     return {
       title: `Warrant: ${t.name}`, reward, desc: `${t.crime} Last seen in ${pl.name}.`,
-      steps: () => { mode = 'force'; been = false; return [lead(), confront()]; },
+      steps: () => { mode = 'force'; been = paid = false; return [lead(), confront()]; },
       bonus: () => (mode === 'bribe' ? bribe - reward : 0),
       win: () => {
         const st = bountyState(); st.c[i]++; st.until[i] = now() + COOL;
+        record('warrant.' + t.district, mode === 'talk' && paid ? 'pay' : mode);
         if (mode === 'bribe') { sway(-4); stands([['traders', -4], ['syndicate', 3]]); return; }
         st.won++;
         if (mode === 'talk') sway(3);

@@ -1,5 +1,17 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Gameplay depth: remembered consequences — 2026-12-29
+
+Branch `design/gameplay-depth`, draft PR #425. Not merged or deployed. Design and status: [docs/design/gameplay-depth](docs/design/gameplay-depth/README.md). Deeds (`js/deeds.js`, `js/deeds-veyra.js`), build approaches (`js/approaches.js`), helpers (`js/assist.js`), market crises (`js/crisis.js`), friends' requests (`js/calls.js`) and home parcels (`js/table.js`). Saves stay format 2; one optional table, `flags.deeds`. A new world adds rows through `registerDeeds`, `registerApproaches`, `registerHelper`, `registerCrisis`, `registerCall` and `registerTableItem`. Zenith coverage: exception — these read normal saves and add no sandbox state. Open: field cases (E8) and passengers (E9) need written content; ground surprises off Veyra (E10) belong on the lifecycle work in #424.
+
+### PR #425 integration check
+
+Crisis quotes and fulfillment follow ordinary merchant eligibility, including the existing essential-service exception. Cargo, credits, deeds and standing settle together through the commerce transaction. Targeted landscape touch coverage is in `tests/crisis-phone.cjs`. See [QA](QA_REPORT.md#gameplay-depth-remembered-consequences-pr-425--2026-12-29) for evidence and outstanding device acceptance.
+
+### Coordinated release candidate — 2026-12-29 20:25 CST
+
+The isolated E1–E7 successor retains the exact #425 owner head `7f2f81149668433cd7ac70b04765b15adf445c60` and #466 main `a4aa178e59a00b2003f9401615c357b0c069e6a8`; their source-union tree is `27d345668f3b5a5655cb824aca68af5f74fac8d7` before these evidence notes. All owner gameplay and architecture blobs remain intact. Independent combined native crisis, calls/table, deeds, saves, onboarding, commerce, zone-session and world-lifecycle pass. Prior actual seeded Moth ordinary-input and owner landscape crisis-sheet touch/Continue evidence is retained with its exact limitations in QA. E8/E9 still need authored content; E10 needs off-world encounter acceptance despite the architecture release. This candidate is not yet merged/deployed; physical-device/performance and existing bounty browser evidence remain outstanding.
+
 ## Gameplay and playtest remediation checkpoint — 2026-12-29 19:29 CST
 
 Source baseline `404a4d0668caa8deae474364ddd681a22563ea74`; #450 was subsequently merged as `72cdd79` while this documentation was prepared. The exact release/evidence ledger is in [QA](QA_REPORT.md#fourth-gameplay-integration-and-playtest-evidence--2026-12-29-1929-cst); the dedicated auditor owns individual PT002–055 status and updates separately. PT001 is untouched. No production deployment assertion is made from source or hosted CI alone. Subsequent #453 ledger merged `d2391ebf`; #420 asset kit merged `c1c87a53`, exact gate [52653840290](https://github.com/zwend94/veyra-burning/actions/runs/52653840290), production READY per coordinator. Twenty families/60 authored GLBs are deliberately unplaced; original 174 rows unchanged, total 234/256. #451 generated-registry overlap requires owner reconciliation (expected 254/256), owner notified, not a release or runtime placement.
