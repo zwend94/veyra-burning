@@ -1,0 +1,68 @@
+name: Review only — exact paired Open Muster desktop architecture memory
+on:
+  push:
+    branches: [review/open-muster-final-paired]
+permissions:
+  contents: read
+jobs:
+  open-muster:
+    name: Exact ordinary Open Muster desktop (${{ matrix.side }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - side: baseline
+            ref: f4e909a925d455cd0b31fc91705aacf76befce22
+          - side: candidate
+            ref: ada6279f16f39e6ad7accf97ecb484571a469800
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install existing fixture browser
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Exact unchanged open-muster-desktop fixture and 245 MiB ceiling
+        env:
+          PIN: ${{ matrix.ref }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$PIN"
+          mkdir -p review-evidence
+          git log -1 --format='%H %T' > review-evidence/source.txt
+          git hash-object tests/open-muster-input.cjs > review-evidence/fixture-blob.txt
+          test "$(cat review-evidence/fixture-blob.txt)" = 12e619e278381b951138bc6b1a858d2dc731517a
+          set +e
+          timeout 525 node tests/open-muster-input.cjs desktop 2>&1 | tee review-evidence/open-muster-desktop.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          printf '%s\n' "$rc" > review-evidence/actual-exit.txt
+          find tests/shots -maxdepth 1 -type f -name 'muster-*-desktop.png' -exec cp {} review-evidence/ \; 2>/dev/null || true
+          exit "$rc"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: open-muster-desktop-${{ matrix.side }}
+          path: review-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+      - if: always()
+        run: echo 'Review-only exact ordinary desktop software fixture, no forced-GC, 245MiB ceiling unchanged. Actual test exit is propagated. Never merge this branch.' >> "$GITHUB_STEP_SUMMARY"
