@@ -17,6 +17,7 @@ Software Chromium in a 4-core container and GitHub-hosted jobs. No physical devi
 | Peak, touch | 260 | 269, 300, 300 | 249, 249, 254 |
 
 - Main fails 5 of 6 runs and the fix passes 6 of 6. A planted 15 MB leak also fails it (live 195).
+- GitHub-hosted, with the fix, 1 run: desktop live 181, peak 269; touch live 176, peak 260. **Touch sits exactly on its ceiling there**, so expect an occasional hosted failure by a few MB. The ceiling was not raised.
 - Live is held 55 to 70 MB tighter than the old ceilings. The desktop peak ceiling is above the old 245, because a peak is always at least as high as one reading; the highest seen with the fix is 270.
 - A peak still depends on timing, so main can pass by luck. Judge a peak failure by running the job alone.
 
