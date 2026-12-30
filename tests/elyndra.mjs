@@ -501,6 +501,36 @@ assert.equal(tallySaved.flags.elyndra.secondTally.ending,'protect');assert.equal
 assert.equal(tallySaved.flags.elyndra.choice,'sealed');assert.ok(tallySaved.flags.convergence.done.includes('cv_elyndra'));
 console.log('Second Tally actual callbacks: wrong inference rejected, distinct evidence and policy, once-only reward, Codex and contact memory, independent campaign state, Format-2 save passed.');
 const fieldSaved=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags})),VEH);assert.equal(fieldSaved.flags.elyndra.archipelagoSurvey.reported,true);assert.equal(fieldSaved.flags.elyndra.archipelagoSurvey.choices['pelagic-reef-overlook'],'protected');assert.equal(fieldSaved.flags.elyndra.compact.accord,'review');assert.equal(fieldSaved.flags.elyndra.reefVillage.policy,'shared');assert.equal(fieldSaved.flags.elyndra.reefVillage.visits,1);
+// PT023: actual mounted surface lifecycle, not a new sky or traffic engine.
+{const {ELYNDRA_AIR_ROUTES,elyndraAirRouteClear}=await import('../js/elyndra-air-traffic.js');
+ const {spawnShips:nativeSpawn,removeEnts:nativeRemove,updateCombat:nativeTick}=await import('../js/combat.js');
+ const oldEnts=G.ents,oldSpawn=G.api.spawnShips,oldRemove=G.api.removeEnts,oldSlow=G.slow,oldMode=G.mode,oldPos=G.player.pos.clone();
+ const funds=G.credits,saveCount=saved,originalFlags=JSON.stringify(G.flags);
+ G.ents=[];G.api.spawnShips=(...args)=>nativeSpawn(...args).map(e=>(e.mission=true,e));G.api.removeEnts=nativeRemove;G.slow=1;G.mode='foot';
+ const crownCam=V3(0,15,0),highCam=V3(0,110,-1000);
+ G.player.pos.copy(crownCam);
+ assert.equal(ELYNDRA_AIR_ROUTES.length,3);for(const lane of ELYNDRA_AIR_ROUTES)assert.ok(elyndraAirRouteClear(lane),lane.id+' surveyed native terrain and solids');
+ const tick=(cam,n=14)=>{G.player.pos.copy(cam);for(let i=0;i<n;i++)p.campaign.update(1,cam);};
+ const owned=()=>G.ents.filter(e=>e.kind==='ship'&&e.faction==='civil'&&e.alive&&!e.mission);
+ tick(crownCam);const first=owned();assert.equal(first.length,2,'actual mounted coastal surface has two passive public air routes');
+ assert.deepEqual(new Set(first.map(e=>e.type)),new Set(['freighter','barge']));assert.ok(first.every(e=>e.passive&&!e.keep&&e.group.parent&&e.dest));
+ const referenced=new Set();let draws=0,triangles=0;for(const e of first)e.group.traverse(o=>{if(o.isMesh){draws++;const g=o.geometry;referenced.add(g);triangles+=(g.index?.count??g.attributes.position.count)/3;}});
+ const bytes=[...referenced].reduce((n,g)=>n+(g.index?.array.byteLength??0)+Object.values(g.attributes).reduce((x,a)=>x+a.array.byteLength,0),0);
+ assert.ok(draws>0&&triangles>0&&bytes>0);assert.ok(G.ents.length<=5);
+ let seconds=0;for(let i=0;i<1500&&!first.every(e=>e.arrived);i++){nativeTick(.2);seconds+=.2;}
+ assert.ok(first.every(e=>e.arrived&&e.pos.distanceTo(e.dest)<80),'real native flight controllers reach both surface destinations');
+ tick(crownCam,26);assert.ok(first.every(e=>!e.alive&&!e.group.parent));assert.equal(owned().length,2,'arrivals replaced within existing two 12-second posting intervals');
+ const oldPair=owned();tick(highCam,16);assert.ok(oldPair.every(e=>!e.alive&&!e.group.parent));assert.equal(owned().length,1);assert.equal(owned()[0].type,'shuttle');assert.equal(owned()[0].name,'Skyroot research shuttle');
+ const highFlight=owned()[0];let highSeconds=0;G.mode='fly';for(let i=0;i<1500&&!highFlight.arrived;i++){nativeTick(.2);highSeconds+=.2;}assert.ok(highFlight.arrived&&highFlight.pos.distanceTo(highFlight.dest)<80,'actual Skyroot shuttle arrives in atmosphere');
+ tick(highCam,14);assert.ok(!highFlight.alive&&!highFlight.group.parent);assert.equal(owned().length,1);const oldSlotFlight=owned()[0];G.flags=JSON.parse(JSON.stringify(G.flags));tick(highCam,1);assert.ok(!oldSlotFlight.alive&&!oldSlotFlight.group.parent,'changing loaded slot retires previous traffic immediately');
+ tick(highCam,14);assert.equal(owned().length,1);G.crossing=true;tick(highCam,1);assert.equal(owned().length,0,'crossing releases local traffic');G.crossing=false;tick(highCam,14);assert.equal(owned().length,1);p.refresh();assert.equal(G.ents.length,0,'refresh retires local surface ships');
+ const foreigners=G.api.spawnShips('shuttle','civil',4,V3(0,500,0),{spread:0,passive:true});foreigners.forEach(e=>e.mission=true);
+ tick(crownCam,20);assert.equal(G.ents.length,5);assert.equal(owned().length,1,'respects global civilian cap alongside unrelated actors');
+ p.unload();assert.equal(G.handles.length,0);assert.deepEqual(G.ents,foreigners,'surface unload removes only its local traffic');nativeRemove(foreigners);assert.equal(G.ents.length,0);
+ G.ents=oldEnts;G.api.spawnShips=oldSpawn;G.api.removeEnts=oldRemove;G.slow=oldSlow;G.mode=oldMode;G.player.pos.copy(oldPos);
+ assert.equal(G.credits,funds);assert.equal(saved,saveCount);assert.equal(JSON.stringify(G.flags),originalFlags);
+ console.log('Elyndra native air routes',JSON.stringify({lanes:ELYNDRA_AIR_ROUTES.length,peakLocal:2,peakGlobal:5,draws,triangles,referencedBytes:bytes,coastalArrivalSeconds:seconds,highlandArrivalSeconds:highSeconds}));
+}
 p.unload();assert.equal(G.handles.length,0);assert.equal(G.vehicles.length,0);assert.equal(crown.people.length,0);assert.equal(portTown.people.length,0);for(const town of quietTowns){assert.equal(town.people.length,0);assert.equal(town.links.length,0);}
 const loaded=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags})),VEH);assert.equal(loaded.flags.elyndra.step,7);assert.equal(loaded.flags.elyndra.choice,'sealed');assert.equal(loaded.lastZone,ELYNDRA);assert.equal(loaded.flags.hush,false);G.flags=loaded.flags;
 p.load();assert.equal(G.handles.length,58);assert.equal(p.campaign.objective(),null);p.unload();assert.equal(G.handles.length,0);
@@ -566,7 +596,7 @@ positionCheck();
 
 // Chart Assembly's advertised public archive is independently reachable
 // before accepting Ocean Drift and uses only existing earned prospect state.
-const {CHART_ARCHIVE_ROW}=await import('../js/elyndra-orbit.js');
+const {CHART_ARCHIVE_ROW,CHART_SUPPLY_ROW}=await import('../js/elyndra-orbit.js');
 const archiveId='chart-assembly-comparison',archivePlace=G.places.find(q=>q.zone===EORBIT&&q.id==='chart-assembly');
 const archiveHandle=()=>G.handles.find(h=>h.label==='Read Chart Assembly public archive');
 const archiveCenter=archivePlace.cap.pos,archivePad=archivePlace.pads[0],archiveHull=VEH.kestrel;
@@ -607,6 +637,40 @@ const staleMark=options.find(o=>o.t==='Mark Cloud Reading').f;G.docked='open-wat
 archiveContact.f();options.find(o=>o.t==='Mark Cloud Reading').f();
 assert.equal(G.waypoint.zone,EORBIT);assert.equal(G.waypoint.label,'Cloud Reading');assert.ok(G.waypoint.pos.equals(orb.chart().places.find(q=>q.id==='cloud-reading').p));
 assert.equal(saved,archiveBefore);assert.equal(G.credits,archiveCredits);assert.equal(G.rpg.xp,archiveXp);assert.ok(!unlocked(archiveId));
+// Chart Assembly's existing supply service uses the opposite arrival corner,
+// matching the new registered Zenith module's native collider and shop spot.
+const chartSupply=G.handles.find(h=>h.label==='Browse Chart Assembly Supply'),chartMerchant=merchant('chart-assembly-supply');
+assert.ok(chartSupply&&chartMerchant);assert.deepEqual(chartMerchant.spot,chartSupply.pos.toArray());
+assert.deepEqual([chartSupply.pos.x-archiveCenter.x,chartSupply.pos.y,chartSupply.pos.z-archiveCenter.z],[14,archivePlace.y,18]);
+assert.deepEqual(chartMerchant.stock,[['repair_kit',5],['shield_cell',3],['boost_charge',4],['circuit',6]]);
+assert.deepEqual(chartMerchant.services,['repair','craft']);assert.equal(chartMerchant.purse,1400);
+assert.equal(G.handles.filter(h=>h.label===chartSupply.label).length,1);
+assert.ok(!G.handles.some(h=>h.pos.x===archiveCenter.x+8&&h.pos.z===archiveCenter.z-59),'no stale old service handle');
+const [supplyX,supplyZ]=CHART_SUPPLY_ROW.at,supplyY=CHART_SUPPLY_ROW.y;
+const supplyBox=q=>q.x0===supplyX-4.5&&q.x1===supplyX+4.5&&q.y0===supplyY&&q.y1===supplyY+4&&q.z0===supplyZ-2&&q.z1===supplyZ+1.1;
+assert.equal(archivePlace.boxes.filter(supplyBox).length,1);assert.ok(archivePlace.cap.group.getObjectByName('Chart Assembly supply fallback').visible);
+let supplySamples=0;
+for(let dx=-4.5;dx<=4.5;dx+=.5)for(let dz=-2;dz<=1.1;dz+=.5){
+ const x=supplyX+dx,z=supplyZ+dz;supplySamples++;assert.equal(groundAt(x,supplyY+.2,z),supplyY);
+ const solids=solid(x,supplyY+.5,z,.25,.49);
+ assert.ok(solids.some(supplyBox));assert.ok(!solids.some(q=>q.y1>supplyY+.03&&!supplyBox(q)),'registered retail envelope has no overlap');
+}
+assert.equal(supplySamples,133);
+const walkThrough=(start,parts,r=3)=>{let point=start,distance=0,time=0;for(let i=0;i<parts.length;i++){const [x,z]=parts[i],w=archiveWalk(point,V3(archiveCenter.x+x,archivePlace.y,archiveCenter.z+z),i===parts.length-1?r:0);point=w.body.p;distance+=w.distance;time+=w.time;}return{point,distance,time};};
+const oldWay=walkThrough(archiveExit,[[-8,24],[0,20],[0,-46],[0,-59],[8,-59]]);
+const newWay=walkThrough(archiveExit,[[-8,24],[14,18]]);
+const returnWay=walkThrough(newWay.point,[[-8,24],[archiveExit.x-archiveCenter.x,archiveExit.z-archiveCenter.z]],0);
+assert.ok(oldWay.distance>100&&newWay.distance<37&&returnWay.distance<37&&newWay.distance<oldWay.distance*.35);
+G.player.pos.copy(newWay.point).y+=1.1;G.docked='open-water-station';shop=null;chartSupply.f();assert.equal(shop,null,'not on Chart Assembly');
+G.docked='chart-assembly';chartSupply.f();assert.equal(shop,'chart-assembly-supply');
+const {listing,buy}=await import('../js/commerce.js'),{itemCount}=await import('../js/rpg.js');
+const quote=listing(shop).find(q=>q.id==='repair_kit'),supplyFunds=G.credits,supplyItems=itemCount('repair_kit');assert.ok(quote?.ok);
+const gotBefore=G.flags.merch?.[shop]?.got?.[quote.key]??0,receipt=buy(shop,quote.key,1);assert.ok(receipt.ok);
+assert.equal(G.credits,supplyFunds-receipt.total);assert.equal(itemCount('repair_kit'),supplyItems+1);assert.equal(G.flags.merch[shop].got[quote.key],gotBefore+1);
+assert.ok(fieldDisk.write(2,stow({v:2,story:1,ship:'kestrel',last:'chart-assembly',lastZone:EORBIT,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave(),journal:journalSave()}})));
+const supplySave=unstow(fieldDisk.read(2),CAP,e=>def(e?.id)?.kind!=='quest');G.flags=supplySave.flags;G.credits=supplySave.credits;rpgLoad(supplySave.rpgx.rpg);journalLoad(supplySave.rpgx.journal);
+assert.equal(supplySave.last,'chart-assembly');assert.equal(G.flags.merch[shop].got[quote.key],gotBefore+1);assert.equal(G.credits,supplyFunds-receipt.total);assert.equal(itemCount('repair_kit'),supplyItems+1);
+console.log('Chart Assembly retail native walker',JSON.stringify({before:[oldWay.distance,oldWay.time],after:[newWay.distance,newWay.time],return:[returnWay.distance,returnWay.time],supplySamples}));
 unparkArchive();
 console.log('Chart Assembly native archive walker',JSON.stringify({walk:[archiveArrival.distance,archiveArrival.time],return:[archiveReturn.distance,archiveReturn.time],footprintSamples:archiveSamples}));
 // This native walker uses the same first side exit formula and parked
@@ -644,6 +708,7 @@ const dispatchSaved=saved;office.f();assert.equal(operationStage(G.flags,EORBIT,
 const dispatchReload=()=>upgrade(JSON.parse(JSON.stringify({v:2,story:1,ship:'kestrel',last:'open-water-station',lastZone:EORBIT,flags:G.flags})),VEH).flags;
 G.flags=dispatchReload();assert.equal(operationStage(G.flags,EORBIT,'ocean-drift'),1);
 orb.unload();assert.equal(G.handles.length,0);orb.load();orb.refresh();office=officeHandle();positionCheck();
+const currentDeskPos=G.player.pos.clone(),currentDock=G.docked;G.docked='chart-assembly';G.player.pos.copy(chartSupply.pos);shop=null;chartSupply.f();assert.equal(shop,null,'retired store callback cannot open after remount');G.docked=currentDock;G.player.pos.copy(currentDeskPos);
 const supply=G.handles.find(h=>h.label==='Browse Open Water Observatory Supply');
 assert.deepEqual([supply.pos.x-center.x,supply.pos.z-center.z],[8,-59]);
 const rearRoute=stationWalk(exit,[[0,-3],[0,-46],[0,-59],[8,-59]],3);assert.ok(rearRoute.distance<105);
@@ -728,10 +793,13 @@ const {ELYNDRA_VARIANTS,ELYNDRA_SURFACE_VARIANTS}=await import('../js/regional-a
 // Use the same registered row and actual orbitDressing path with the
 // fixture's local licensed GLB resolver; verify native mount and eviction.
 const {orbitDressing:makeArchiveDressing}=await import('../js/orbit-dressing.js');
-const archiveNative=makeArchiveDressing(EORBIT,[CHART_ARCHIVE_ROW],{acquire:acquireRegional(ELYNDRA_VARIANTS,lib.get,{listing:lib.listing}),manifest:lib.listing});
-archiveNative.load();archiveNative.update(.1,V3(archiveX,archiveY,archiveZ));assert.equal(await archiveNative.placed.ready,1);
-const actualArchive=archiveNative.placed.group.children[0];assert.ok(actualArchive);assert.equal(actualArchive.userData.placementId,'command-console');assert.deepEqual(actualArchive.position.toArray(),[archiveX,archiveY,archiveZ]);assert.ok(lib.usage().bytes>0);
-archiveNative.update(.1,V3(archiveX+80,archiveY,archiveZ));assert.equal(archiveNative.placed.mounted,0);assert.equal(lib.usage().bytes,0);assert.equal(actualArchive.parent,null);archiveNative.unload();assert.equal(archiveNative.placed,null);
+const archiveAcquire=acquireRegional(ELYNDRA_VARIANTS,lib.get,{listing:lib.listing});
+const archiveNative=makeArchiveDressing(EORBIT,[CHART_ARCHIVE_ROW,CHART_SUPPLY_ROW],{acquire:async id=>{const l=await archiveAcquire(id);assert.equal(l.variant.id,ELYNDRA_VARIANTS[id]);l.scene.userData.testVariant=l.variant.id;return l;},manifest:lib.listing});
+archiveNative.load();archiveNative.update(.1,V3((archiveX+supplyX)/2,archiveY,(archiveZ+supplyZ)/2));assert.equal(await archiveNative.placed.ready,2);
+const actualArchive=archiveNative.placed.group.children.find(o=>o.userData.placementId==='command-console'),actualSupply=archiveNative.placed.group.children.find(o=>o.userData.placementId==='zenith-retail-counter');assert.ok(actualArchive&&actualSupply);assert.deepEqual(actualArchive.position.toArray(),[archiveX,archiveY,archiveZ]);assert.deepEqual(actualSupply.position.toArray(),[supplyX,supplyY,supplyZ]);assert.equal(actualSupply.userData.testVariant,ELYNDRA_VARIANTS['zenith-retail-counter']);
+const supplyBounds=new THREE.Box3().setFromObject(actualSupply);assert.ok(supplyBounds.min.x>=supplyX-4.5001&&supplyBounds.max.x<=supplyX+4.5001&&supplyBounds.min.y>=supplyY-.0001&&supplyBounds.max.y<=supplyY+4.0001&&supplyBounds.min.z>=supplyZ-2.0001&&supplyBounds.max.z<=supplyZ+1.1001);
+const supplyManifest=(await lib.listing()).find(a=>a.id==='zenith-retail-counter');assert.deepEqual([supplyManifest.triangles,supplyManifest.draws,supplyManifest.bytes],[810,3,16536]);assert.ok(lib.usage().bytes>0);
+archiveNative.update(.1,V3(archiveX+80,archiveY,archiveZ));assert.equal(archiveNative.placed.mounted,0);assert.equal(lib.usage().bytes,0);assert.equal(actualArchive.parent,null);assert.equal(actualSupply.parent,null);archiveNative.unload();assert.equal(archiveNative.placed,null);
 console.log('Chart Assembly: aboard-only public prospect waypoints, once-only persisted comparison, actual native console lease and eviction');
 
 const acquireElyndraSurface=acquireRegional(ELYNDRA_SURFACE_VARIANTS,lib.get,{listing:lib.listing});
