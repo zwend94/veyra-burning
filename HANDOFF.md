@@ -2,7 +2,7 @@
 
 ## Forge detail variants, draft — 2026-12-30
 
-Branch `claude/festive-dirac-rqpms3`, not merged or deployed. Shared generators in `tools/forge` make Medium and High variants of ten placed models; [the record](docs/asset-fidelity/forge/README.md) covers use, costs and limits. The Dominion Quarter's triangle allowance leaves no room for detailed corner shops, which needs an owner decision. Next: the tower podium and transit platform, the largest plain shapes left at street level in the Dominion Quarter.
+Branch `claude/festive-dirac-rqpms3`, not merged or deployed. Shared generators in `tools/forge` make Medium and High variants of ten placed models; [the record](docs/asset-fidelity/forge/README.md) covers use, costs and limits. The Dominion Quarter's triangle allowance leaves no room for detailed corner shops, which needs an owner decision. **Taking over: start with the [Forge handoff](docs/handoffs/FORGE_HANDOFF.md).** Next: the tower podium and transit platform, the largest plain shapes left at street level in the Dominion Quarter.
 
 ## Gameplay and playtest remediation checkpoint — 2026-12-29 19:29 CST
 

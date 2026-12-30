@@ -1,0 +1,54 @@
+diff --git a/docs/DOCUMENTATION_INDEX.md b/docs/DOCUMENTATION_INDEX.md
+index 67f19bec..aabc12e7 100644
+--- a/docs/DOCUMENTATION_INDEX.md
++++ b/docs/DOCUMENTATION_INDEX.md
+@@ -43,6 +43,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
+ 
+ - [docs/ART_BIBLE.md](ART_BIBLE.md)
+ - [docs/ASSET_INTEGRATION.md](ASSET_INTEGRATION.md)
++- [docs/asset-fidelity/forge/README.md](asset-fidelity/forge/README.md) — procedural detail variants: how to build and add them, costs, pictures and limits.
+ - [World and asset architecture handoff](HANDOFF_ASSET_ARCHITECTURE.md) — lifecycle, streaming, catalog and building contracts, then the #379 record.
+ - [docs/ASSET_LIBRARY_HANDOFF.md](ASSET_LIBRARY_HANDOFF.md)
+ - [docs/ASSET_PRODUCTION_BACKLOG.md](ASSET_PRODUCTION_BACKLOG.md)
+diff --git a/tests/suite.cjs b/tests/suite.cjs
+index 5123a9ef..1fdee029 100644
+--- a/tests/suite.cjs
++++ b/tests/suite.cjs
+@@ -23,6 +23,7 @@ const LIST = [['syntax'], ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => ['m' + n, 'campai
+ LIST.push(['node-campaign-persistence', 'campaign-persistence.mjs']);
+ LIST.push(['foes', 'foes.cjs'], ['node-fractured-routes', 'fractured-routes.mjs'], ['fractured-routes', 'fractured-routes.cjs'], ['node-first-watch', 'first-watch.mjs'], ['first-watch', 'first-watch.cjs'], ['first-watch-touch', 'first-watch.cjs', 'touch']);
+ LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);
++LIST.push(['node-asset-forge','asset-forge.mjs']);
+ LIST.push(['node-cinder-crew','cinder-crew.mjs'],['cinder-crew-desktop','cinder-crew-browser.cjs','desktop'],['cinder-crew-phone','cinder-crew-browser.cjs','phone']);
+ LIST.push(['node-asset-places','asset-places.mjs'],['node-asset-cache','asset-cache-sw.cjs'],...['desktop','phone'].map(n=>['asset-cache-'+n,'asset-cache.cjs',n]),['kharuun-copper-interior-desktop','kharuun-copper-interior.cjs','desktop'],['kharuun-copper-interior-phone','kharuun-copper-interior.cjs','phone']);
+ LIST.push(['node-telemetry','telemetry.cjs'],['node-gameplay-metrics','gameplay-metrics.cjs'],['gameplay-metrics-desktop','gameplay-metrics-browser.cjs','desktop','300'],['gameplay-metrics-phone','gameplay-metrics-browser.cjs','phone','300']);
+@@ -142,6 +143,7 @@ const jobs = selected.map(([name, file, ...a]) => {
+     const files = needsBrowser ? ['index.html', 'telemetry-config.json', 'asset-showroom.html', 'css', 'js', 'assets', 'tests'] : needsAssets ? ['js', 'assets', 'tests'] : ['js', 'tests'];
+     if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');
+     if (selected.some(([name]) => name.startsWith('node-galactic-'))) for (const d of ['docs/data', 'tools/galactic-resource-check.mjs', 'assets']) if (!files.includes(d)) files.push(d);
++    if (selected.some(([name]) => name === 'node-asset-forge')) for (const d of ['assets', 'tools']) if (!files.includes(d)) files.push(d);
+     if (selected.some(([name]) => name === 'node-flight-hud') && !files.includes('css')) files.push('css');
+     if (selected.some(([name]) => name === 'node-orbit-stream')) files.push('tools/build-hull-plans.mjs');
+     if (selected.some(([name]) => ['node-asset-catalog', 'node-building'].includes(name)) && !files.includes('assets')) files.push('assets');
+diff --git a/tools/ci-plan.cjs b/tools/ci-plan.cjs
+index 5b17c323..999ac528 100644
+--- a/tools/ci-plan.cjs
++++ b/tools/ci-plan.cjs
+@@ -46,7 +46,7 @@ const groups = {
+   act1: /^(js\/(act1|hush|stillblade|melee|powers|missions|people|saves)|tests\/(act1|hush|stillblade))/,
+   rpg: /^(js\/(rpg|catalog|item-families|equipment|inventory|invui|shop|merchants|safehouse|player|saves)|tests\/(rpg|equipment|commerce|residence-stash|safehouse))/,
+   cinder: /^(js\/cinder-crew\.js$|tools\/build-cinder-cast\.mjs$|tests\/cinder-crew(?:-browser)?\.)/,
+-  assets: /^(js\/(?:asset-catalog|building)\.js$|tests\/(?:asset-catalog|building)\.mjs$|tools\/(?:build-asset-production|asset-production|build-orbital-assets|build-interior-assets|build-cast-assets|build-cinder-cast|build-kit-assets|registry\/(?:quality-variants|production-tiers)|update-asset-manifest)\.mjs$|assets\/|asset-showroom\.html|js\/(asset|gfx|post|game-composer|graphics-diagnostics|render-profile|shadow-anchor|weather|celestial|planet-art|city|world|zenith|fleet-detail|chandra|elyndra|habes|space|kharuun|people|crowd|equipment-appearance|static-buffers|rig-shadow|figure-buffer-pool)|tests\/(asset|budget|fleet-detail|gfx|graphics-diagnostics|quality|gpu-check|native-figure-buffers))/,
++  assets: /^(js\/(?:asset-catalog|building)\.js$|tests\/(?:asset-catalog|building)\.mjs$|tools\/forge\/|tools\/(?:build-forge-assets|registry\/forge|build-asset-production|asset-production|build-orbital-assets|build-interior-assets|build-cast-assets|build-cinder-cast|build-kit-assets|registry\/(?:quality-variants|production-tiers)|update-asset-manifest)\.mjs$|assets\/|asset-showroom\.html|js\/(asset|gfx|post|game-composer|graphics-diagnostics|render-profile|shadow-anchor|weather|celestial|planet-art|city|world|zenith|fleet-detail|chandra|elyndra|habes|space|kharuun|people|crowd|equipment-appearance|static-buffers|rig-shadow|figure-buffer-pool)|tests\/(asset|budget|fleet-detail|gfx|graphics-diagnostics|quality|gpu-check|native-figure-buffers))/,
+ };
+ // Each feature is mapped to its existing deterministic dependencies, not a
+ // universal Tier 1 run. Cross-system, persistence and unknown changes retain
+@@ -73,7 +73,7 @@ const deterministic = {
+   act1: ['node-act1-route','node-hush-disciplines','node-stillblade-forms','node-veyra-campaign','node-saves','node-prologue','node-mission-cues'],
+   rpg: ['node-residence-stash','node-rpg-','node-equipment-appearance','node-catalog','node-items','node-commerce','node-econ','node-saves','node-relations'],
+   cinder: ['node-cinder-crew','node-asset-library','node-asset-places','node-asset-index'],
+-  assets: ['node-asset-catalog','node-building','node-galactic-world-packages','node-galactic-resources','node-native-figure-buffers','node-native-vehicle-buffers','node-cinder-crew','node-fleet-detail','node-asset-cache','node-asset-library','node-asset-places','node-asset-index','node-gpu-check','node-graphics-diagnostics','node-city-cache','node-metro','node-chandra','node-chandra-seven','node-habes','node-corrowmere','node-elyndra','node-native-orbital-art','node-zenith'],
++  assets: ['node-asset-catalog','node-building','node-galactic-world-packages','node-galactic-resources','node-native-figure-buffers','node-native-vehicle-buffers','node-cinder-crew','node-fleet-detail','node-asset-cache','node-asset-library','node-asset-forge','node-asset-places','node-asset-index','node-gpu-check','node-graphics-diagnostics','node-city-cache','node-metro','node-chandra','node-chandra-seven','node-habes','node-corrowmere','node-elyndra','node-native-orbital-art','node-zenith'],
+ };
+ const dataChecks = {
+   'js/lines.js': ['node-civilian-depth','node-veyra-campaign','node-mission-cues','node-onboarding'],
