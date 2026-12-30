@@ -47,17 +47,20 @@ export function createZoneSession({ state, hooks, onError = () => {}, describe =
       () => state.zone === from && turn === asked && valid() ? attempt() : false,
       error => { onError(z, error); failed?.(error); return false; });
   }
+  async function waitFor(z, pending, { limit = 15000 } = {}) {
+    let timer;
+    const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error(`${z} took too long to load`)), limit); });
+    try { await Promise.race([pending, late]); return true; } catch (error) { block(z, error); return false; } finally { clearTimeout(timer); }
+  }
   function block(z, error) { blocked.set(z, clock() + cooldown); onError(z, error); }
   return Object.freeze({
     enter, whenReady, block,
     request: (z, options) => whenReady(z, () => enter(z), options),
     // For callers that hold their own fade or crossing lock while they wait.
-    async prepare(z, { limit = 15000 } = {}) {
+    // True at once when the code is present, otherwise a promise of success.
+    prepare(z, options) {
       const pending = prepare(z);
-      if (!pending) return true;
-      let timer;
-      const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error(`${z} took too long to load`)), limit); });
-      try { await Promise.race([pending, late]); return true; } catch (error) { block(z, error); return false; } finally { clearTimeout(timer); }
+      return pending ? waitFor(z, pending, options) : true;
     },
     blocked: z => clock() < (blocked.get(z) ?? 0),
   });

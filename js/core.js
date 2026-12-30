@@ -164,6 +164,9 @@ export class Kit {
   }
 }
 
+// A plain loop: a callback boxes every number, megabytes of garbage per hull.
+function above(a, limit) { for (let i = 0; i < a.length; i++) if (a[i] > limit) return true; return false; }
+
 // Lossless to the eye and less than half the bytes: normals in 8 bits, colour in 16. A batch with boosted colours (past 1)
 // uses half floats so nothing clips. Only for finished scenery: code that later reads these arrays as floats must use getX.
 // keepNormals: hulls that share float positions and normals between liveries pack their own colour only.
@@ -174,7 +177,7 @@ export function packSurface(geo, keepNormals = false) {
     geo.setAttribute('normal', new THREE.BufferAttribute(a, 3, true));
   }
   if (c?.array instanceof Float32Array) {
-    const from = c.array, a = new Uint16Array(from.length), boosted = from.some(v => v > 1);
+    const from = c.array, a = new Uint16Array(from.length), boosted = above(from, 1);
     for (let i = 0; i < a.length; i++) a[i] = boosted ? THREE.DataUtils.toHalfFloat(from[i]) : Math.round(Math.max(0, from[i]) * 65535);
     geo.setAttribute('color', boosted ? new THREE.Float16BufferAttribute(a, 3) : new THREE.BufferAttribute(a, 3, true));
   }

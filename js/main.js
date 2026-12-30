@@ -464,7 +464,8 @@ async function crossing(route) {
   let faded = false;
   try {
     // Wait for the world's code in flight, never behind a black screen.
-    if (!await zones.prepare(route.zone) || G.veh !== v || G.zone !== from || G.mode !== 'fly' || !P.alive) return false;
+    const ready = zones.prepare(route.zone);
+    if (ready !== true && (!await ready || G.veh !== v || G.zone !== from || G.mode !== 'fly' || !P.alive)) return false;
     audio.sfx('skip', { vol: .5 });
     faded = await ui.fade(true, .35);
     // A respawn, landing or a different craft during the fade invalidates it.
