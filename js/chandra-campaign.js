@@ -1,4 +1,3 @@
-import {createFold} from './chandra-fold.js';
 import {G,V3} from './core.js';
 import {zoneRoot} from './world.js';
 import {makePerson,animatePerson,LOOKS} from './people.js';
@@ -54,7 +53,7 @@ export function applyChandraMarketTerms(flags,f){
  lasting(flags,'chandra-public-record','chandra-ceramics','lumen',f.response==='publish'?.92:.97);
  lasting(flags,'chandra-public-reform','chandra-lakecrest-market','medgel',f.reform==='review'?.97:.92);
 }
-export function createChandraCampaign(hooks={}){
+export function createChandraCampaign(createFold,hooks={}){
   const root=zoneRoot(ZONE), cast=[], handles=[],fold=createFold(root);applyChandraMarketTerms(G.flags,state(G.flags));
   const near=(pos)=>G.zone===ZONE&&G.mode==='foot'&&G.player?.alive!==false&&G.api.playerPos().distanceTo(pos)<4.2;
   const interact=(site,label,fn)=>{

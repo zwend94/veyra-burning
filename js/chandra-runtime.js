@@ -43,7 +43,7 @@ export function mount({scope,root,acquire:acquireSurface,catalog,parts}){
     r.wanted=desired;const generation=++r.generation;
     if(desired===r.selected)return;
     const valid=()=>scene&&civicSets.get('votive')===ticket&&r.generation===generation;
-    assetManifest().then(entries=>{
+    assetManifest([id,desired]).then(entries=>{
       if(!valid())return null;
       const profile=entries.find(a=>a.id===desired),base=entries.find(a=>a.id===id);
       if(!profile||!base||(desired!==id&&!compatibleQualityAsset(base,profile)))return null;
@@ -88,7 +88,7 @@ export function mount({scope,root,acquire:acquireSurface,catalog,parts}){
   scope.own(setFloor(ZONE,height));
   scope.own(()=>{for(const region of [...civicSets.keys()])releaseCivic(region);});
   const wildProps=scope.own(placeAssets({parent:root,zone:ZONE,rows:[...WILD_PROP_ROWS,...CERAMIC_PROP_ROWS,...NORTH_PROP_ROWS,...CULTURAL_PROP_ROWS],ground:height,acquire:acquireSurface}));
-  const campaign=scope.own(createChandraCampaign({claimCarriage:()=>{claim();mountCarriage();}}));
+  const campaign=scope.own(createChandraCampaign(parts.fold.createFold,{claimCarriage:()=>{claim();mountCarriage();}}));
   const northern=scope.own(createNorthernActivities(root));
   seven=scope.own(parts.seven.createSevenbridge(root),q=>{seven=null;q.dispose();});
   scope.own(()=>{dropCarriagePrompts();if(carriage)removeVehicle(carriage);carriage=null;});

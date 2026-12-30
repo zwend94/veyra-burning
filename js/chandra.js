@@ -40,6 +40,7 @@ const surface=registerPlanetRuntime(ZONE,{
     runtime:s=>import(`./chandra-runtime.js${s}`),
     scene:s=>import(`./chandra-scene.js${s}`),
     seven:s=>import(`./chandra-seven.js${s}`),
+    fold:s=>import(`./chandra-fold.js${s}`),
   },
   assets:CHANDRA_SURFACE_ASSET_IDS,variants:CHANDRA_SURFACE_VARIANTS,
 });

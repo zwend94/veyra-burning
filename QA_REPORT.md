@@ -1414,7 +1414,7 @@ Terrain and walk-graph functions and packed normals were compared with the previ
 
 **What a player meets.** At eight arrival points across the five worlds, collision boxes, walk graphs and interaction handles matched main exactly.
 
-**Refused downloads.** `zone-recovery` now also refuses a file that a world's runtime imports itself: the player stays put and the retry arrives. The same held for nested files on Elyndra, Chandra and Habes in Chromium. Safari and Firefox are untested.
+**Refused downloads.** [Reconciled software run](https://github.com/zwend94/veyra-burning/actions/runs/52775907396) passed the Sevenbridge, Elyndra, Habes and Kharuun routes but failed the Chandra retry twice on pinned Chromium 140. A refusal of the static Fold import remained cached when retrying its parent. The package now loads Fold as a managed campaign dependency using its own bounded retry URL. The route still refuses that exact module and asserts rollback, a second request with the expected URL and arrival. Votive quality lookups now request the exact IDs from #499's shard loader. Safari and Firefox are untested.
 
 **Independent review** found one defect, fixed before release: `js/elyndra.js` had lost its `ui` import, so stepping into deep water or either caldera threw. `node-elyndra` now walks into all three and fails without the import; in the browser all three match main. An undeclared-name scan of every `js/` module is clean.
 
