@@ -1,0 +1,62 @@
+name: Review only — Forge exact native placement tiers
+on:
+  push:
+    branches: [review/forge-nearfield-architecture]
+permissions:
+  contents: read
+jobs:
+  placed:
+    name: Existing station and booth fixed cameras, Low Medium High
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{runner.os}}-ubuntu-24.04
+      - name: Prepare exact source and existing software browser
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+          PIN: cd3d633d0a2e21e998c9b48ce693e770e9ec2107
+        run: |
+          set -euxo pipefail
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+          tree="$RUNNER_TEMP/forge-exact"
+          git worktree add --detach "$tree" "$PIN"
+          test "$(git -C "$tree" rev-parse HEAD)" = "$PIN"
+          test "$(git -C "$tree" rev-parse HEAD^{tree})" = 57b5553c0dff444964c09d6951efe77f758a8d10
+          cp tools/forge/capture-native-review.cjs "$tree/tools/forge/"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$tree/node_modules"
+          mkdir -p review-evidence
+          git -C "$tree" log -1 --format='%H %T' > review-evidence/source.txt
+      - name: Native Low Medium High station and booth captures
+        run: |
+          set +e
+          tree="$RUNNER_TEMP/forge-exact"
+          (cd "$tree" && timeout 420 node tools/forge/capture-native-review.cjs station-hub hangar-bay zenith-dining-booth) 2>&1 | tee review-evidence/capture.log
+          rc=${PIPESTATUS[0]}
+          printf '%s\n' "$rc" > review-evidence/actual-exit.txt
+          cp "$tree"/tests/shots/forge-native* review-evidence/ 2>/dev/null || true
+          exit "$rc"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: forge-native-exact-placement-review
+          path: review-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+      - if: always()
+        run: echo 'Review only, identical native placement cameras, actual asset IDs and raw software render counters; not physical device or standard city budget. Never merge this branch.' >> "$GITHUB_STEP_SUMMARY"
