@@ -10,7 +10,6 @@ import * as THREE from 'three';
 import { G, V3 } from './core.js';
 import { roots, addProvider, setFloor } from './world.js';
 import { height, noise, SITES, KPOS, KR, KTOP, fence, ROADS, MESAS } from './khland.js';
-import { buildScene } from './khscene.js';
 import { createStory } from './khstory.js';
 import { createAct3 } from './khact3.js';
 import { REACH_SITES as REACH } from './khreach-data.js';
@@ -21,7 +20,7 @@ import { claimGround, groundRecord } from './vehicle-state.js';
 import { ROVER_HOME } from './khrover.js';
 import {createTierGroundDealer,tierGroundMap} from './vehicle-tier-ground.js';
 let tierGroundDealer=null;
-import { registerPlanet } from './universe.js';
+import { registerPlanet, registerZoneRuntime } from './universe.js';
 import { acquireRegional } from './asset-library.js';
 import { KHARUUN_VARIANTS } from './regional-asset-variants.js';
 import { placeAssets } from './asset-places.js';
@@ -35,6 +34,13 @@ let boxes = [], scene = null, story = null, act2 = null, act3 = null, act45 = nu
 const ROVER_OWNER = { planet: 'kharuun', id: 'dustrunner' };
 let removeBoxes, removeFloor, models = null;
 
+// The story modules register save records, so they load with the game. The
+// scene code is fetched on the first descent, or behind the prologue briefing.
+let buildScene = null;
+const runtime = registerZoneRuntime('kharuun', async () => {
+  ({ buildScene } = await import('./khscene.js'));
+  return { load: ensureBuilt, unload: teardown };
+});
 const center = V3(KPOS.x, KPOS.y, KPOS.z);
 registerPlanet({
   id: 'kharuun', name: 'Kharuun', zone: 'kharuun', orbit: KHARUUN_ORBIT, top: KTOP, terrain: height, fence, localSky: true, flightHandles: false,
@@ -43,7 +49,7 @@ registerPlanet({
   body: { x: KPOS.x, z: KPOS.z, r: KR, color: 'rgba(214,170,110,.42)' },
   celestial: { position: center, radius: KR, air: [.86, .62, .42], dusk: [.82, .3, .14], glow: [1.1, .7, .36], paint: paintKharuun },
   blurb: 'A dry frontier world. Skip to the edge of the air, then dive.',
-  load: ensureBuilt, unload: teardown, regions, chart,
+  load: runtime.load, unload: runtime.unload, regions, chart,
   campaign: { update, objective, marker }, relight,
   arrive({ v, e, changeZone, banner }) {
     changeZone('kharuun');

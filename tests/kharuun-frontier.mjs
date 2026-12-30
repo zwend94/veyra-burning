@@ -42,7 +42,7 @@ built.update(V3(0,900,0));assert.ok(built.groups.every(q=>q.mesh.visible!==q.sil
 const clear=(x,z,r=.5)=>!boxes.some(b=>b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r&&b.y0<height(x,z)+1.8&&b.y1>height(x,z)+.15);
 for(const region of FRONTIER){for(const q of [region.pad,region.spawn,region.contact,region.receipt,region.market]){assert.ok(axisDist(q.x,q.z)<EDGE-60);assert.ok(clear(q.x,q.z,q===region.pad?8:.5),region.id+' '+JSON.stringify(q));}}
 for(const route of FRONTIER_ROADS){for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i];const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2);for(let j=0;j<=n;j++){const x=a[0]+(b[0]-a[0])*j/n,z=a[1]+(b[1]-a[1])*j/n;assert.ok(clear(x,z,2.2),'road '+x+','+z);}}}
-await import('../js/kharuun.js');const {surfaceFor}=await import('../js/universe.js');assert.equal(surfaceFor('kharuun').regions().length,8);assert.deepEqual(surfaceFor('kharuun').regions().slice(0,6).map(q=>q.id),['ashwater','wells','reach','glass','redscar','irongrave']);
+await import('../js/kharuun.js');const {surfaceFor,prepareZone}=await import('../js/universe.js');await prepareZone('kharuun');assert.equal(surfaceFor('kharuun').regions().length,8);assert.deepEqual(surfaceFor('kharuun').regions().slice(0,6).map(q=>q.id),['ashwater','wells','reach','glass','redscar','irongrave']);
 console.log('ok three remedies and endings, persisted receipts and witnesses, payout once and six previous surface regions retained plus two green districts');
 // Actual shared ground controller on the three surveyed connecting spurs.
 const W=await import('../js/world.js');await import('../js/khrover.js');
