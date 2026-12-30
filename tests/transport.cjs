@@ -17,6 +17,7 @@ require('./lib.cjs').run(async p => {
   const prompt = await p.evaluate(() => VB.G.handles.map(h => h.label).filter(l => /Street taxi/.test(l)));
   p.ok(prompt.length === 1, 'one boarding prompt: ' + prompt.join('|'));
   // 2. hire it through the real menu
+  p.ok(await p.evaluate(async () => { const t = (await import('/js/player.js')).interaction()?.t || ''; return !/^Take the/.test(t); }), 'no generic free "Take the" prompt bypasses the access menu');
   await p.evaluate(async () => { VB.G.credits = 5000; const h = VB.G.handles.find(h => /Street taxi/.test(h.label)); VB.P.body.p.copy(VB.G.vehicles.find(v => v.type === 'transport-ground-street-taxi').pos).y += 1; VB.P.pos.copy(VB.P.body.p); h.f(); });
   await p.waitForTimeout(300);
   const reveal = async () => { for (let i = 0; i < 6 && !(await p.locator('.talk .opts').isVisible()); i++) { await p.waitForTimeout(220); const n = p.locator('.talk .next'); if (await n.isVisible()) await n.click(); } };

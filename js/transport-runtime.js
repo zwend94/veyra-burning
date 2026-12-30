@@ -7,7 +7,7 @@ import { G, THREE } from './core.js';
 import { acquireAsset } from './asset-library.js';
 import { registerGround, groundFor, makeGround, makeOwnedGround, recordGroundParking } from './ground.js';
 import { groundRecord, claimGround } from './vehicle-state.js';
-import { removeVehicle, enterRover as boardRover, P } from './player.js';
+import { removeVehicle, enterRover as boardRover, enter as boardFlyer, makeVehicle, P } from './player.js';
 import { spend } from './commerce.js';
 import { addHeat } from './combat.js';
 import { ui } from './ui.js';
@@ -19,7 +19,7 @@ export const PROMOTE_RANGE = 46, DEMOTE_RANGE = 110, INSPECT_RANGE = 14, MAX_LIV
 const QUARTER = Math.PI / 2;
 // Closed cabs would show the rider through the roof; open hover craft keep the visible rider.
 const CLOSED = new Set(['ground-car', 'utility-vehicle', 'cargo-hauler', 'public-transit']);
-function enterRover(v) { boardRover(v); const e = transportFor(v.type.slice(10)); if (e && CLOSED.has(e.cls)) P.rig.visible = false; }
+function enterRover(v) { if (!v.ground) { v.taken = true; return boardFlyer(v); } boardRover(v); const e = transportFor(v.type.slice(10)); if (e && CLOSED.has(e.cls)) P.rig.visible = false; }
 const typeOf = id => 'transport-' + id;
 const talk = (name, sub, text, opts = []) => ui.choose({ name, sub, text, opts: [...opts, { t: 'Leave' }] });
 const clock = () => G.flags.econ?.clock || 0;
@@ -66,6 +66,14 @@ function registerType(zone, id, support) {
   });
   return type;
 }
+
+// A landed craft flies on an existing civil hull's handling (system.ship), resized to the model it wears.
+function flyerSpec(e, tier) {
+  const [w, h, l] = e.size, k = { 1: 1, 2: 1.12, 3: 1.25 }[tier];
+  return { name: e.title, r: +(Math.max(w, l) * .6).toFixed(2), rest: +(h * .45).toFixed(2), cam: +(9 + l * 1.6).toFixed(1),
+    max: Math.round(55 * k), boost: Math.round(100 * k), engines: [[-w * .25, 0, l * .5, .55], [w * .25, 0, l * .5, .55]], guns: [], desc: 'Hired civil craft.' };
+}
+export const isFlyer = e => e?.movement === 'fly' && e.live && !!e.system?.ship && ['borrow', 'rent'].includes(e.access.mode);
 
 export function mountTransport({ zone, planet = zone, rows, support, ground = () => 0, acquire = acquireAsset, owner = id => ({ planet, id: typeOf(id) }) }) {
   const mine = rows.filter(r => r.transport && transportFor(r.id) && inZone(transportFor(r.id), zone));
@@ -121,12 +129,20 @@ export function mountTransport({ zone, planet = zone, rows, support, ground = ()
     try { lease = await acquire(row.id); } catch { loading.delete(k); return; }
     loading.delete(k);
     if (disposed || live.has(k)) { lease.release(); return; }
-    const type = registerType(zone, row.id, support);
-    staged.set(row.id, lease);
-    const [x, z] = row.at, y = floorOf(row) + transportSpec(e).rest;
+    const [x, z] = row.at;
     let v;
-    try { v = makeGround(type, zone, new THREE.Vector3(x, y, z), yawOf(row)); } catch { staged.delete(row.id); lease.release(); return; }
-    v.transportRow = row;
+    if (isFlyer(e)) {
+      const fs = flyerSpec(e, e.tier), model = new THREE.Group();
+      lease.scene.position.set(0, -fs.rest, 0); lease.scene.rotation.y = e.facing === '+Z' ? Math.PI : 0; lease.scene.visible = true; model.add(lease.scene);
+      try { v = makeVehicle(e.system.ship, zone, new THREE.Vector3(x, floorOf(row) + fs.rest, z), yawOf(row), false, null, { spec: fs, model }); } catch { lease.release(); return; }
+      v.lease = lease; v.taken = true;
+    } else {
+      const type = registerType(zone, row.id, support);
+      staged.set(row.id, lease);
+      const y = floorOf(row) + transportSpec(e).rest;
+      try { v = makeGround(type, zone, new THREE.Vector3(x, y, z), yawOf(row)); } catch { staged.delete(row.id); lease.release(); return; }
+    }
+    v.transportRow = row; v.gated = true; // entry only through the access menu, never the generic "Take the" prompt
     setPromoted(row, true);
     const entry = { row, v, handle: null };
     entry.handle = G.api.interact({ zone, pos: v.pos, r: 4, footOnly: true, label: `Board the ${e.title}`, f: () => menu(entry, e) });
@@ -139,7 +155,7 @@ export function mountTransport({ zone, planet = zone, rows, support, ground = ()
     entry.handle?.remove(); row.onRelease?.();                // never pull the seat from under the player
     live.delete(rowKey(row));
     if (v.groundOwner && ownedHere(row.id)) { recordGroundParking(v); }
-    removeVehicle(v);
+    removeVehicle(v); v.lease?.release();
     setPromoted(row, ownedHere(row.id));   // owned craft keep their own entity; others return to the static row
   }
 
@@ -153,6 +169,7 @@ export function mountTransport({ zone, planet = zone, rows, support, ground = ()
         staged.set(row.id, lease);
         const v = makeOwnedGround(type, zone, owner(row.id), poseOf(row));
         if (!v) { staged.delete(row.id); lease.release(); return; }
+        v.gated = true;
         const entry = { row, v, handle: null }, e = transportFor(row.id);
         entry.handle = G.api.interact({ zone, pos: v.pos, r: 4, footOnly: true, label: `Board your ${e.title}`, f: () => menu(entry, e) });
         setPromoted(row, true); live.set(rowKey(row), entry);
@@ -176,7 +193,7 @@ export function mountTransport({ zone, planet = zone, rows, support, ground = ()
       if (disposed || !cam) return;
       for (const row of mine) {
         const e = transportFor(row.id), d = Math.hypot(row.at[0] - cam.x, row.at[1] - cam.z), k = rowKey(row);
-        const drivable = e.live && ['ground', 'hover'].includes(e.movement) && !['restricted', 'story'].includes(e.access.mode);
+        const drivable = (e.live && ['ground', 'hover'].includes(e.movement) && !['restricted', 'story'].includes(e.access.mode)) || isFlyer(e);
         if (drivable) { if (d < PROMOTE_RANGE) promote(row); }
         else if (d < INSPECT_RANGE) explain(row);
         else if (inspect.has(k)) { inspect.get(k).remove(); inspect.delete(k); }
@@ -191,7 +208,7 @@ export function mountTransport({ zone, planet = zone, rows, support, ground = ()
         if (expired || far) demote(entry);
       }
     },
-    suspend() { for (const entry of [...live.values()]) { entry.handle?.remove(); if (G.veh !== entry.v) { removeVehicle(entry.v); setPromoted(entry.row, false); } } live.clear(); for (const h of inspect.values()) h.remove(); inspect.clear(); },
+    suspend() { for (const entry of [...live.values()]) { entry.handle?.remove(); if (G.veh !== entry.v) { removeVehicle(entry.v); entry.v.lease?.release(); setPromoted(entry.row, false); } } live.clear(); for (const h of inspect.values()) h.remove(); inspect.clear(); },
     dispose() { if (disposed) return; this.suspend(); disposed = true; },
   };
 }

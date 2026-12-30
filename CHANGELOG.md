@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased: drivable transport
-- The vans, trucks, taxi, racer and hover speeders standing on Elyndra, Chandra, Habes and Kharuun can now be used: walk up and board. Depending on the vehicle you borrow it, hire it for fifteen minutes, buy it (it stays parked where you leave it and comes back after you travel), or take it. Landed craft, barges and story vehicles tell you why they are not for use. Saves are unchanged.
+- The vans, trucks, taxi, racer and hover speeders standing on Elyndra, Chandra, Habes and Kharuun can now be used: walk up and board. Depending on the vehicle you borrow it, hire it for fifteen minutes, buy it (it stays parked where you leave it and comes back after you travel), or take it. Landed craft, barges and story vehicles tell you why they are not for use. Saves are unchanged. In Veyra's metro quarter you can hire a lane car you stand beside, and on Kharuun the ore lighter and court skiff can be hired and flown.
 
 ## Unreleased: parked vehicles and speeders in four worlds
 - Vans, a flatbed, a box truck, a tractor, a refuse truck, a taxi, a circuit racer and eight hover speeders now stand at public places on Elyndra, Chandra, Habes and Kharuun. They are scenery with collision; nothing about driving, garages, saves or controls changes.

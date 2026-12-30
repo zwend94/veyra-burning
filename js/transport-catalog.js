@@ -47,8 +47,8 @@ R('monorail-car', 'Monorail car', 'rail-transit', 1, [10.5, 3, 2.4], '+Z', ['cit
 // ---- Landed craft, barges and spacecraft: explicit policy, flight through VEH hulls --------------
 R('chandra-civic-courier', 'Civic courier', 'passenger-shuttle', 1, [5.7, 4.1, 7.7], '+Z', ['chandra'], { mode: 'restricted', why: 'Public courier on the civic pad: boarded by ticket at the pad desk, not flown by visitors.' }, 'none', { live: false, reason: NEEDS_HULLS, system: { ship: 'shuttle' } });
 R('habes-court-barge', 'Court barge', 'barge', 2, [4.4, 4.7, 11], '+Z', ['habes'], { mode: 'restricted', why: 'The court barge belongs to the regency and sails on petition days only.' }, 'none', { live: false, reason: NEEDS_HULLS, system: { ship: 'barge' } });
-R('kharuun-ore-lighter', 'Ore lighter', 'barge', 1, [5.7, 4.1, 8.8], '+Z', ['kharuun'], { mode: 'rent' }, 'return', { live: false, reason: NEEDS_HULLS, system: { ship: 'freighter' } });
-R('kharuun-court-skiff', 'Court skiff', 'air-taxi', 2, [2.7, 3.5, 7.7], '+Z', ['kharuun'], { mode: 'rent' }, 'return', { live: false, reason: NEEDS_HULLS, system: { ship: 'shuttle' } });
+R('kharuun-ore-lighter', 'Ore lighter', 'barge', 1, [5.7, 4.1, 8.8], '+Z', ['kharuun'], { mode: 'rent' }, 'return', { system: { ship: 'freighter' } });
+R('kharuun-court-skiff', 'Court skiff', 'air-taxi', 2, [2.7, 3.5, 7.7], '+Z', ['kharuun'], { mode: 'rent' }, 'return', { system: { ship: 'shuttle' } });
 R('elyndra-tide-skiff', 'Tide skiff', 'barge', 1, [5.7, 5.2, 9.1], '+Z', ['elyndra'], { mode: 'restricted', why: 'Hauled out on keel blocks for repair; the quay crew will not launch it.' }, 'none');
 R('ashwater-supply-skiff', 'Supply skiff', 'civilian-spacecraft', 1, [6.2, 5, 8.7], '+Z', ['kharuun'], { mode: 'restricted', why: 'Settlement supply craft; its pilot is waiting on the Ashwater pad.' }, 'none', { live: false, reason: NEEDS_HULLS, system: { ship: 'shuttle' } });
 R('relay-courier', 'Relay courier', 'civilian-spacecraft', 1, [5.2, 1.7, 6.5], '-Z', ALL, { mode: 'story', why: 'Dispatch craft of the opening relay rescue; it leaves with the scene.' }, 'none');

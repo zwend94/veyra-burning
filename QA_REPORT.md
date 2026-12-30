@@ -1,5 +1,6 @@
 
 ## Universal interactive transport — 2026-12-30
+R1 and R3 additions, software-rendered Chromium: `tests/transport-city.cjs` PASS (lane car lent, held slot, hired and driven 61 m on the Veyra deck, hire expiry returned it, crew bus refusal) and `tests/transport-fly.cjs` PASS (Kharuun ore lighter promoted onto the freighter hull, hired, flown 94 m at 25 m/s, landed, exited, handed back). Landing was exercised on open ground only; pads, docking and phone budgets are not covered.
 PASS software-rendered Chromium (SwiftShader), `node tests/transport.cjs` on Habes: taxi promoted, hired, driven 75 m by input, hire expiry handed it back, dart racer bought, parking recorded, zone leave and return rebuilt it at the saved parking, court barge shows its refusal, no page errors. PASS `node tests/transport.mjs` (39 models classified, 20 drivable, 12 explicit refusals, 33 native types audited). Not run: Elyndra, Chandra, Kharuun browser runs (same runtime, own terrain adapters), phone budgets, hardware GPU, physical devices.
 
 ## Kenney vehicles and speeders: fifteen native placements — 2026-12-30
