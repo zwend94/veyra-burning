@@ -24,6 +24,12 @@ export function createZoneSession({ state, hooks, onError = () => {}, describe =
     // A cleanup fault is reported; it must not strand the player here.
     try { describe(from)?.unload?.(); } catch (error) { onError(from, error, true); }
     try { arrive(z, true); } catch (error) {
+      // The destination may already own hook resources even when its load
+      // never completed. Depart while it still owns state, just as on a
+      // normal transition, before unloading its runtime and recovering.
+      if (state.zone === z) {
+        try { hooks.depart(z); } catch (cleanup) { onError(z, cleanup, true); }
+      }
       try { describe(z)?.unload?.(); } catch (cleanup) { onError(z, cleanup, true); }
       arrive(from, true);
       throw error;
