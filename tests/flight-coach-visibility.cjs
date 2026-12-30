@@ -35,10 +35,10 @@ async function verifyGuideCoach(tag='wide'){
    const clear=s=>{assert.ok(s.alive&&s.hintVisible&&s.hideVisible&&s.ret&&s.marker&&s.speedLabel&&/Speed slider/.test(s.text),'actual lesson and Hide visible '+JSON.stringify(s));assert.ok(!s.coveredRing&&!s.coveredReticle&&!s.coveredMarker&&!s.bannerOverCard&&!s.controlsOverCard.length,'actual ring/reticle/marker/banner and touch controls stay clear '+JSON.stringify(s));};
    clear(first);clear(later);
    await p.locator('.tl .obj:not(.job) .objective-hide').tap();await p.sim(.1);
-   assert.ok(await p.locator('.objective-restore[aria-label="Mission"]').isVisible(),'manual Hide preserves restoration control');
+   assert.ok(await p.locator('.mt-g[data-mission="main"] .mt-head[aria-expanded="false"]').isVisible(),'manual Hide preserves a restoration control (the category header)');
    await p.waitForTimeout(300);await p.sim(.1);
    assert.ok(await p.locator('.tl .obj:not(.job)').isHidden(),'lesson never overrides explicit Hide');
-   await p.locator('.objective-restore[aria-label="Mission"]').tap();await p.sim(.1);
+   await p.locator('.mt-g[data-mission="main"] .mt-head').tap();await p.sim(.1);
    clear(await state('restored'));
    // Use the normal touch controller to fly toward the real first ring.
    for(const f of ['bot.js','touchbot.js'])await p.addScriptTag({path:path.join(__dirname,f)});

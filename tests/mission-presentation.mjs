@@ -1,0 +1,20 @@
+// Node check: shared mission classes, palette, filters and preferences (no browser). node tests/mission-presentation.mjs
+import { MISSION_CLASSES, MISSION_ORDER, MISSION_FILTERS, filterAdmits, classifyJob, classifyStory, missionColor, missionColorInt, createMissionPrefs, PREFS_KEY } from '../js/mission-presentation.js';
+let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
+ok(missionColor('main') === '#B78AFF' && missionColor('act') === '#60A5FA' && missionColor('convergence') === '#F472B6' && missionColor('side') === '#E9C46A', 'the four class colours');
+ok(missionColor('nonsense') === '#E9C46A' && missionColorInt('main') === 0xB78AFF, 'unknown classes fall back to side; integer colours for markers');
+ok(classifyJob('cv_kharuun') === 'convergence' && classifyJob('quest_heist') === 'side' && classifyJob(undefined) === 'side', 'convergence jobs are cv_*; everything else is side');
+ok(classifyStory({ convergenceWaiting: true }) === 'convergence' && classifyStory() === 'main', 'Convergence takes precedence over the generic campaign class');
+ok(MISSION_ORDER.join() === 'main,act,convergence,side' && Object.isFrozen(MISSION_CLASSES), 'stable order, frozen table');
+ok(MISSION_FILTERS.map(f => f.label).join('|') === 'All|Campaigns|Acts|Convergence|Side Missions', 'filters: All, Campaigns, Acts, Convergence, Side Missions');
+ok(filterAdmits('all', 'act') && filterAdmits('acts', 'act') && !filterAdmits('acts', 'main') && filterAdmits('side', 'side') && !filterAdmits('campaigns', 'convergence'), 'filters admit their own class only');
+const box = () => { const m = new Map(); return { m, getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
+let st = box(), p = createMissionPrefs(st);
+ok(p.visible() && p.collapsed('main') === null, 'defaults: visible, no collapse choice');
+p.setCollapsed('side', true); p.setVisible(false); p.setVisible(true);
+ok(p.collapsed('side') === true && p.visible(), 'hiding and restoring keeps individual collapse');
+const q = createMissionPrefs(st); ok(q.collapsed('side') === true, 'preferences survive a reload');
+ok(!createMissionPrefs({ getItem: () => 'junk', setItem() {} }).snapshot().hidden && createMissionPrefs({ getItem: () => JSON.stringify({ hidden: 1, collapsed: { x: true, main: 'y' } }), setItem() {} }).snapshot().hidden === false, 'damaged storage is ignored');
+ok(createMissionPrefs({ getItem() { throw new Error('denied'); }, setItem() { throw new Error('full'); } }).toggleVisible() === false, 'unavailable storage still works for the page');
+ok(!JSON.stringify([...st.m.values()]).includes('story') && PREFS_KEY.startsWith('vb.'), 'preferences hold presentation only, never mission progress');
+process.exit(bad ? 1 : 0);

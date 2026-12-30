@@ -1,5 +1,9 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Mission tracking — remaining follow-up (2026-12-30)
+
+Unified mission HUD, objective diamonds, map Missions tab and pause-menu journal are in (see [QA](QA_REPORT.md#unified-mission-tracking-hud-map-missions-tab-and-journal--2026-12-30)). Owner decision: live Convergence activation is not a blocker for this change. **Follow-up:** the live Convergence events (`cv_*` jobs and `cv.waiting()` in `js/convergence.js`) must be folded into the highest-tier mission/objective campaign type, so they present with the top campaign class rather than depending on separate class precedence in `js/mission-presentation.js` (`classifyJob`, `classifyStory`); until then their pink colouring is unit-tested only, not seen in live play. Also open: act-world (blue) live check, narrow-portrait short headings, journal givers beyond story/Convergence/five side quests, and tests for map pin shapes, filters and "Show on map" focus. Owner confirmed global hide removes only class-tagged mission objectives, never waypoints, enemies or the witness.
+
 ## Historical asset recovery and native vendor follow-up (#491 / #496)
 
 #491 recovered four exact original market-vendor and witness-terminal Medium/High GLBs from `72f16784` and `29560861` as catalogue exceptions. The base256/256 and character shard14/256 limits and independent source/license/geometry/lease evidence remain unchanged. The two witness candidates are still held: the Copper High witness would exceed its original 2000 triangle cap. Preserve that hold and the Ashwater elder replacement.
