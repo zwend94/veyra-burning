@@ -4,6 +4,10 @@
 - Lord Malek, the hero, Odessa, Mara Tesk, Commander Varro, Brannik, Sable and Tamsin no longer show bare scalp between locks or stray spikes of hair and beard, and wide sleeves have an inner cuff at the wrist.
 - Every graphics setting has the change. Animation, saves and controls are unchanged.
 
+## Unreleased: equipment finally looks like what it is
+- Headwear, visors, coats, armor, boots, backpacks, gloves and worn accessories each have their own distinct look now, shared between what you wear, the Gear-tab preview and the item's own icon.
+- Item ids, stats, slots, saves and purchases are unchanged.
+
 ## Unreleased: architecture for ten Veyra districts
 - Up close, the Quiet Ward, the Anchorage, Ember Foundry, Keelside and Lantern Pier have buildings that suit them: a prison with leaning buttresses and a crowned watch tower, arched hangars and a folded concourse canopy, saw-tooth roofs and crucible galleries, lifeboats and patched shanties on the wreck, and carnival crowns on the booths.
 - Up close, the towers and halls of Glass Market, Sovereign Court, Canopy Gardens, the Sump and the Collegium now have their own architecture: bay windows and rooftop glasshouses, stepped buttresses and pinnacles, arcades with hanging gardens, pipes and hung sheds, pilasters and pediments.

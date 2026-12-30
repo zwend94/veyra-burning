@@ -15,6 +15,26 @@ Integration reproduced the crowd palette bug in Blender 4.3.2 and verified that 
 
 Zenith: no exhibit added. The change repairs figures already placed in the game and adds no feature.
 
+## Equipment art pipeline release — 2026-12-30
+
+#517 (eight equipment families in `js/equip-families.js`, shared item thumbnails in `js/icons.js`) and #519 (equipment-asset research, documentation only) merged to main as `739385224274205f7807c95ba9470760a78900ee` and `cb8b1dc5b0920b514f7b42110632621a52e922ab`. No Blender binary or `bpy` module was available in the implementing session (`which blender` and `python3 -c "import bpy"` both failed), so `tools/blender/craft.py` was not used; the engine's own procedural `Kit` built the families instead — see the lesson in [docs/CHARACTER_EQUIPMENT.md](docs/CHARACTER_EQUIPMENT.md).
+
+| Check | Result |
+|---|---|
+| `node tests/equipment-appearance.mjs` | pass, 25 test meshes disposed (same count as before the change) |
+| `node tests/rpg-systems-browser.cjs desktop` | 20/20 ok, including `gear fits device {"over":0,"offenders":[]}`, no page errors |
+| `node tests/rpg-systems-browser.cjs phone` | 20/20 ok, same |
+| Full `js/*.js` syntax sweep (`node --check --input-type=module`) | clean |
+| `node tools/check-doc-links.cjs` | pass on both PRs |
+| Hosted Integration/Acceptance on the merge commit | [run 52839191768](https://github.com/zwend94/veyra-burning/actions/runs/52839191768) passed |
+| Vercel production | READY `dpl_GwKqjdG4AmF5bNqybN3Kd9i9YPRe` at this exact SHA; alias `veyra-burning.vercel.app` confirmed via the Vercel API; [production smoke run 52840230467](https://github.com/zwend94/veyra-burning/actions/runs/52840230467) passed |
+
+Software browser and rendering diagnostics were skipped: both are optional, manual-dispatch-only jobs (`.github/workflows/validation.yml`), not required merge checks, so the skip is expected policy, not a bypass. No physical device or hardware FPS claim. All tests above ran against the branch after merging latest main into it, to confirm no regression against the newer engine/content changes that had landed in the meantime.
+
+Three equipment-asset research passes (the full quaternius.com catalog, and the GitHub CC0 mirrors this repo already trusts) found no sci-fi-styled, wearable, CC0-licensed equipment pack. Two rigged/skinned stylised-fantasy candidates (Quaternius "Modular Character Outfits – Fantasy", KayKit "Character Pack: Adventures") are recorded in [docs/EXTERNAL_ASSET_LIBRARY.md](docs/EXTERNAL_ASSET_LIBRARY.md#equipment-and-wearable-candidates-for-a-future-rig-retarget-iteration-30-dec-2026) as leads for a possible future rig-retarget task; nothing was downloaded or wired in, per owner decision to stop research there.
+
+Zenith: no exhibit. Pure appearance/tooling change behind the existing equip/unequip API; no new shared economy state.
+
 ## Near facades in the other five districts — 2026-12-30
 
 Software Chromium in a 4-core container. No physical device or graphics card, so nothing here is a speed result. "Before" is the game without any near facades.
