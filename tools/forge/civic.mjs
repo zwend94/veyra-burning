@@ -124,7 +124,7 @@ export function retailCounter(k, c, d) {
 }
 
 // ---- envoy residence (tools/build-landmark-assets.mjs) ---------------------
-const D = { dom: 0x2b2b35, domMid: 0x45455a, domEdge: 0x8f8aa0, violet: 0xa06bff, cream: 0xcfc6ba, glass: 0x2b3f52, green: 0x47634b, warm: 0xffcf98 };
+const D = { dom: 0x2b2b35, domMid: 0x45455a, domEdge: 0x8f8aa0, violet: 0xa06bff, cream: 0xe3dce3, glass: 0x25465a, green: 0x4f6b45, warm: 0xffcf98 };
 
 export function envoyResidence(k, c, d) {
   const t = kit(k, c, d, 'envoy-residence'), { lamp, metal } = t, n = t.sides(16), B = blocks(k);
@@ -173,9 +173,12 @@ export function envoyResidence(k, c, d) {
     B(s * 5.53, 1.35, z, .06, 1.8, .7, D.glass, { m: METAL });
     for (const [y, h] of [[1.25, .1], [3.15, .1]]) B(s * 5.56, y, z, .1, h, .9, D.domEdge, { cut: .015 });
   }
-  // Roof terrace: posts and rails, planters with shrubs.
-  for (let i = 0; i <= (d > 1 ? 24 : 12); i++) { const x = -5.94 + i * (11.88 / (d > 1 ? 24 : 12)); metal(x - .03, x + .03, 4.35, 5.2, 1.87, 1.93, D.domEdge, {}); }
-  metal(-6, 6, 5.17, 5.25, 1.83, 1.97, D.domEdge, { cut: .02 }); metal(-5.95, 5.95, 4.75, 4.79, 1.88, 1.92, D.domEdge, {});
+  // Roof terrace: the panelled parapet with coping and posts, then planters.
+  B(0, 4.35, 1.9, 12, .84, .1, D.domEdge, { cut: .012, m: METAL });
+  metal(-6, 6, 5.17, 5.25, 1.83, 1.97, D.domEdge, { cut: .02 });
+  for (let i = 0; i < 6; i++) k.inset(front(-5.9 + i * 1.98, -5.9 + i * 1.98 + 1.86, 4.45, 5.1, 1.951), -.014, .07, D.domEdge, { m: METAL, frame: D.domEdge, wall: D.domMid });
+  for (let i = 0; i <= 6; i++) { const x = -5.94 + i * 1.98; metal(x - .05, x + .05, 4.35, 5.17, 1.93, 1.97, D.domEdge, { cut: .012 }); }
+  if (d > 1) for (let i = 0; i < 6; i++) B(-4.95 + i * 1.98, 4.62, 1.957, .5, .3, .012, D.dom, { m: METAL });
   for (const x of [-5.2, 5.2]) {
     B(x, 4.35, .6, 1.2, .7, 1.6, D.domMid, { cut: .08 }); B(x, 5.0, .6, 1.28, .08, 1.68, D.domEdge, { cut: .02 });
     for (const [dx, dz, r] of [[-.22, -.4, .36], [.2, .1, .42], [-.1, .5, .3]].slice(0, d > 1 ? 3 : 2))

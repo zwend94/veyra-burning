@@ -909,11 +909,11 @@
   },
   "dominion-envoy-residence-medium": {
     "status": "Mounted",
-    "locations": "Near-field detail of `dominion-envoy-residence` where that model already stands; 2,078 triangles / 3 draws."
+    "locations": "Near-field detail of `dominion-envoy-residence` where that model already stands; 2,170 triangles / 3 draws."
   },
   "dominion-envoy-residence-high": {
     "status": "Mounted",
-    "locations": "Near-field detail of `dominion-envoy-residence` where that model already stands; 5,638 triangles / 3 draws."
+    "locations": "Near-field detail of `dominion-envoy-residence` where that model already stands; 5,888 triangles / 3 draws."
   },
   "valech-hero": {
     "status": "Mounted",

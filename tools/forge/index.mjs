@@ -21,5 +21,5 @@ export const GENERATORS = {
   'cargo-crate': { build: transitCase, profile: 'veyra', reach: .3, minCut: .02 },
   'tavern-bar': { build: tavernBar, profile: 'veyra', reach: .5, grime: .14, minCut: .045 },
   'zenith-retail-counter': { build: retailCounter, profile: 'zenith', reach: .8, grime: .1, minCut: .045 },
-  'dominion-envoy-residence': { build: envoyResidence, profile: 'veyra', reach: 1.4, grime: .1, minCut: .05 },
+  'dominion-envoy-residence': { build: envoyResidence, profile: 'veyra', reach: .7, grime: .03, minCut: .05 },
 };

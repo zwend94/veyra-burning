@@ -405,8 +405,8 @@ Built by `tools/forge/civic.mjs` through `tools/build-forge-assets.mjs`; outline
 
 | Asset | Status | Native placement |
 |---|---|---|
-| `dominion-envoy-residence-high` | Mounted | Near-field detail of `dominion-envoy-residence` where that model already stands; 5,638 triangles / 3 draws. |
-| `dominion-envoy-residence-medium` | Mounted | Near-field detail of `dominion-envoy-residence` where that model already stands; 2,078 triangles / 3 draws. |
+| `dominion-envoy-residence-high` | Mounted | Near-field detail of `dominion-envoy-residence` where that model already stands; 5,888 triangles / 3 draws. |
+| `dominion-envoy-residence-medium` | Mounted | Near-field detail of `dominion-envoy-residence` where that model already stands; 2,170 triangles / 3 draws. |
 | `tavern-bar-high` | Mounted | Near-field detail of `tavern-bar` where that model already stands; 6,982 triangles / 3 draws. |
 | `tavern-bar-medium` | Mounted | Near-field detail of `tavern-bar` where that model already stands; 2,494 triangles / 3 draws. |
 | `zenith-retail-counter-high` | Mounted | Near-field detail of `zenith-retail-counter` where that model already stands; 6,434 triangles / 3 draws. |
