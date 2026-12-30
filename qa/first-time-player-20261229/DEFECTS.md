@@ -4,13 +4,13 @@ Revision 0b186ac. Rechecked on main 50e4c5d: QA-02 and QA-07 reproduce (shots/ma
 Synthetic step: Ashwater, Crownwater, Lantern Market and Glassmere were entered with VB.spawnAt for a look only (shots/pl-*.png); all loaded without page errors. Evidence labels: PLAY = observed in the running game, CALC = deterministic check in the game page, SRC = inferred from source.
 Game time is stepped; pilot/walker automation dispatches ordinary input events. Software rendering, no performance claims.
 
-Priority order: QA-12, QA-02, QA-06, QA-07, QA-13, QA-03, QA-04, QA-10, QA-08, QA-11, QA-01.
+Priority order: QA-12, QA-06, QA-07, QA-13, QA-03, QA-04, QA-10, QA-08, QA-11, QA-01. QA-02 needs no work (owner's call).
 
 ## QA-01 Low: edge-clamped markers can sit under HUD panels
 (Replaces an earlier High claim, RETRACTED: "ship spawns 47 degrees off the first guide ring, ring hidden". That heading came from the test tool's pointer movement steering the ship. With no pointer movement the heading error is 0 degrees and the ring is centred and visible, shots/k-dom.png.)
 Observed (PLAY): a marker that lands bottom right is drawn under the speed panel ("Skip to Veyra orbit", shots/d-kharuun.png); on foot "Odessa 21 m" sat behind the objective card (shots/d-halden.png). In the Sump, lift markers are drawn over the credits box (shots/cn-sump2.png, reached with a synthetic spawn).
 
-## QA-02 High: on a phone the flight objective card covers the ring and the reticle
+## QA-02 Low, no work needed (owner's call, Dec 29): on a phone the flight objective card covers the ring and the reticle
 Ticket overlap: regression or incomplete acceptance around PT002/PT038 (#392 keeps the touch coach open).
 Landscape only: in 390x844 portrait the ring is clear (shots/pt-flight.png).
 Steps: 844x390 touch viewport, new game, Skip briefing.
