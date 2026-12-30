@@ -1,0 +1,37 @@
+name: Chandra production asset catalogue native acquisition and disposal (review only)
+on:
+  push:
+    branches: [diagnostic/chandra-local-asset-catalog-native-20261230]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 977ca30fbe2ec0d7ed8533e4c520dc02d9d1cd6a
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exact production scope and shared catalogue contracts
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "977ca30fbe2ec0d7ed8533e4c520dc02d9d1cd6a"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          node --check --input-type=module < js/chandra.js
+          node --check --input-type=module < js/chandra-asset-catalog.js
+          node tests/chandra.mjs 2>&1 | tee ci-results/chandra-native.log
+          node tests/chandra-seven.mjs 2>&1 | tee ci-results/seven-native.log
+          node tests/asset-catalog.mjs 2>&1 | tee ci-results/asset-catalog.log
+          node tests/world-lifecycle.mjs 2>&1 | tee ci-results/world-lifecycle.log
+      - name: Preserve exact native proof
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chandra-asset-catalog-native-${{ github.run_attempt }}
+          path: ci-results/
+          retention-days: 7
