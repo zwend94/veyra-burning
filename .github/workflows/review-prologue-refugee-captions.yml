@@ -1,0 +1,55 @@
+name: REVIEW ONLY prologue refugee captions
+on:
+  push:
+    branches: [review/prologue-refugee-captions-20261230]
+permissions:
+  contents: read
+jobs:
+  travel:
+    name: Actual new game dialogue captions (software)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      REVIEW_BASE: acfd9d7217dc0cf5ad7eb695b2f0937f08bd43b2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Confirm exact runtime pin and no source changes
+        run: |
+          git log -1 --format='%H %T' "$REVIEW_BASE"
+          git diff --name-only "$REVIEW_BASE" HEAD
+          test "$(git diff --name-only "$REVIEW_BASE" HEAD | sort | tr '\n' ' ')" = '.github/workflows/review-prologue-refugee-captions.yml tests/review-prologue-refugee-captions.cjs '
+          git diff --check "$REVIEW_BASE" HEAD
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install exact existing browser fixture dependency
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Ordinary touch captions and skip before flight
+        run: node tests/review-prologue-refugee-captions.cjs
+      - name: Preserve screenshots and layout measurements including partial failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: review-prologue-refugee-captions
+          path: tests/shots/review-prologue-*
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Evidence limitations
+        if: always()
+        run: echo 'Fresh new game, hosted SwiftShader browser and actual touch buttons; stops at flight, not physical hardware, no PT001 actions. REVIEW ONLY, never merge.' >> "$GITHUB_STEP_SUMMARY"
