@@ -76,6 +76,26 @@ require('./lib.cjs').run(async p=>{
  await press('Why is the ship built like that?');
  p.ok(await p.locator('.talk .say').textContent().then(t=>/cargo boxes are not twins/.test(t)),'mechanic explains original asymmetric craft');
  await press('Leave');await verifyDialogue(mechanicBefore,await snapshot(),'mechanic conversation');
+ // The optional consent sequence uses the real local dialogue choices.
+ // Desktop and phone exercise opposite outcomes; no injected relation flags.
+ const bearing=()=>p.evaluate(async()=>{
+  const Rel=await import('/js/relations.js'),J=await import('/js/journal.js');
+  return {record:Crew.bearingRecord(),sefna:Rel.value('sefna-arel'),ilan:Rel.value('ilan-oss'),codex:['check','hold'].filter(v=>J.unlocked('cinder-bearing-'+v)),credits:VB.G.credits,story:VB.G.story,log:J.journalSave().log.filter(v=>/Crooked Lantern crew/.test(v.text)).length};
+ });
+ const original=await bearing(),choice=phone?'hold':'check';
+ p.ok(original.record.step===0&&original.codex.length===0,'passive original dialogue does not create consent or unlock a result');
+ await acts();await press('Offer to speak with Ilan about the departure');
+ p.ok((await bearing()).record.step===1,'actual mechanic invitation saves the first voluntary step');
+ await press('Leave');
+ p.ok(await walk(g.actors[1],'Talk to Ilan Oss'),'ordinary walk to pilot for actual freight discussion');
+ await acts();await press('Ask what the freight can afford to wait for');
+ p.ok((await bearing()).record.step===2,'actual pilot discussion earns the choice');
+ await press('Leave');
+ p.ok(await walk(g.actors[0],'Talk to Sefna Arel'),'ordinary return to the mechanic for terms');
+ await acts();await press(phone?'Ask them to leave the departure slot open':'Offer a conditional departure after Sefna');
+ const settled=await bearing();
+ p.ok(settled.record.step===3&&settled.record.choice===choice&&settled.sefna===(phone?13:9)&&settled.ilan===(phone?9:13)&&settled.codex.length===1&&settled.codex[0]===choice&&settled.log===1&&settled.credits===original.credits&&settled.story===original.story,'actual voluntary terms persist once without currency or story change '+JSON.stringify(settled));
+ await p.shot('cinder-bearing-'+choice+'-'+tag);await press('Leave');
  const after=await snapshot();
  p.ok(before.credits===after.credits&&before.ship===after.ship&&equal(before.owned,after.owned)&&before.story===after.story&&equal(before.inventory,after.inventory),
    'whole walk/encounter preserves ownership/credits/story/inventory; ordinary route changed flags '+JSON.stringify(changed(before.flags,after.flags)));
@@ -88,6 +108,22 @@ require('./lib.cjs').run(async p=>{
  const stats=await p.evaluate(()=>{VB.draw();const i=VB.renderer.info;return{draws:i.render.calls,ktris:Math.round(i.render.triangles/1000),geometries:i.memory.geometries,textures:i.memory.textures,heapMB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null};});
  const limits=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMB:260}:{draws:225,ktris:1460,geometries:540,textures:100,heapMB:245};
  p.ok(Object.keys(limits).every(k=>stats[k]!=null&&stats[k]<=limits[k]),'unchanged strict resources '+JSON.stringify(stats));
+ // The choice already saves through the real existing callback. Reload and
+ // choose Continue via ordinary UI (no synthetic write or injected flags).
+ await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000,polling:100});
+ await wait(250);const resume=p.getByRole('button',{name:'Continue',exact:true});await resume.waitFor({timeout:15000});await(phone?resume.tap():resume.click());await wait(500);await run(.4);
+ await p.waitForFunction(()=>{VB.step(1/30);return VB.G.mode==='foot'&&!VB.G.crossing&&!VB.ui.isOpen()&&VB.G.api.dockedAt()==='cinder'},null,{timeout:30000,polling:50});
+ await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>window.B?.inp,null,{timeout:10000,polling:50});
+ await p.addScriptTag({path:path.join(__dirname,'pilot.js')});await p.evaluate(async()=>{window.Crew=await import('/js/cinder-crew.js');window.World=await import('/js/world.js');});
+ await run(.5);
+ p.ok(await p.evaluate(()=>VB.G.mode==='foot'&&VB.G.api.dockedAt()==='cinder'),'actual Continue restores Cinder Dock');
+ p.ok(equal(settled,await bearing()),'actual Continue restores the chosen terms, relationship values and single journal/Codex result');
+ for(const pt of g.path.slice(0,-1))p.ok(await walk(pt),'ordinary re-entry to Cinder service recess');
+ p.ok(await walk(g.actors[0],'Talk to Sefna Arel'),'actual mechanic interaction still available after Continue');
+ await acts();const next=p.locator('.talk .next');if(await next.isVisible()){await wait(250);await(phone?next.tap():next.click());await run(.1);await wait(250);}
+ p.ok(await p.locator('.talk .say').textContent().then(t=>phone?/did not take a slot/i.test(t):/conditional/i.test(t)),'mechanic remembers actual saved voluntary outcome');
+ p.ok(await p.locator('.talk .opts button').filter({hasText:/Offer to speak|Offer a conditional departure|Ask them to leave the departure/}).count()===0,'completed choice cannot be repeated');
+ await press('Leave');p.ok(equal(settled,await bearing()),'revisit preserves single outcome');
  for(const pt of [g.path[2],g.path[1],g.path[0]])p.ok(await walk(pt),'return to public landing');
  const pad=await p.evaluate(()=>VB.G.vehicles.find(v=>v.owned).pos.toArray());
  p.ok(await walk(pad,'Board'),'ordinary ship boarding stays available');await acts();await run(5);

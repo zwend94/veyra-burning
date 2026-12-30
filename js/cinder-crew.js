@@ -1,10 +1,12 @@
-// One optional original civilian vignette, native to Cinder Dock. No save,
-// faction, currency, mission or player-vehicle changes; private freighter is
-// a stationary working asset, not an available pad or purchasable vessel.
+// Optional original civilian vignette and local consent follow-up at Cinder Dock.
+// Passive dialogue is read-only; relationship events use the existing Format-2
+// authority, without currency, mission, faction or vehicle ownership changes.
 import {G,V3} from './core.js';
 import {zoneRoot} from './world.js';
 import {placeAssets} from './asset-places.js';
 import {ui} from './ui.js';
+import * as Rel from './relations.js';
+import { CODEX, note, unlock } from './journal.js';
 export const CINDER_CREW = Object.freeze([
  {id:'sefna-arel',name:'Sefna Arel',role:'Independent dock mechanic',x:-18,z:-19,turn:1,range:25,
   greeting:'The Lantern is waiting for a bearing. Ilan wants to make departure before the next inspection bell. I want the bearing to survive departure. We are both being unreasonable, according to Ilan.',
@@ -19,6 +21,29 @@ export const CINDER_CREW = Object.freeze([
    ['Does Sefna ever agree with you?','Only when I say the engines should cool before we leave. If you value your ship, find someone who tells you no before the instruments do.'],
   ]},
 ].map(Object.freeze));
+// Existing relationship history owns this optional, voluntary local agreement.
+const MECHANIC='sefna-arel',PILOT='ilan-oss';
+export const BEARING_OPTIONS=Object.freeze({
+ start:'Offer to speak with Ilan about the departure',
+ hear:'Ask what the freight can afford to wait for',
+ check:'Offer a conditional departure after Sefna’s check',
+ hold:'Ask them to leave the departure slot open'
+});
+const RESULT={
+ check:{sefna:'Ilan keeps the schedule conditional until I can stand by the bearing. If it is not right, I say no. Thank you for not calling waiting a failure.',ilan:'The freight agent has an honest estimate, not a promised departure. Sefna has the last word. I can live with that.',summary:'The Crooked Lantern crew agreed to a conditional departure estimate, subject to Sefna’s own repair check.'},
+ hold:{sefna:'We did not take a slot we could not use. The ship stays here until we both agree it is ready. I respect someone who leaves the next move to us.',ilan:'The departure slot can go to someone else. I would rather negotiate another time than explain a promise I cannot keep.',summary:'The Crooked Lantern crew kept the current departure slot open and will negotiate another time together.'}
+};
+for(const c of CINDER_CREW)Rel.registerContact(c.id,c.name,'Veyra');
+for(const [id,r] of Object.entries(RESULT)){
+ const key='cinder-bearing-'+id;
+ CODEX[key]={id:key,cat:'places',title:'A Bearing Held · '+(id==='check'?'Conditional departure':'Open slot'),text:r.summary};
+}
+export function bearingRecord(flags=G.flags){
+ const which=['check','hold'].find(c=>flags?.rel?.[MECHANIC]?.seen?.['bearing:'+c]===1||flags?.rel?.[PILOT]?.seen?.['bearing:'+c]===1);
+ if(which)return {step:3,choice:which};
+ const start=flags?.rel?.[MECHANIC]?.seen?.['bearing:asked']===1;
+ return {step:start?(flags?.rel?.[PILOT]?.seen?.['bearing:heard']===1?2:1):0,choice:null};
+}
 // Read the already-earned First Watch trail, never start or settle it here.
 // Cinder's own freight bar remains the sole decision contact.
 function liftNineLine(flags) {
@@ -41,16 +66,51 @@ export function cinderCrewRows(p) {
 }
 export function createCinderCrew({getPlace=()=>G.places.find(p=>p.zone==='space'&&p.id==='cinder'),
  parent=()=>zoneRoot('space'),place=placeAssets,interact=h=>G.api.interact(h),
- onFoot=()=>G.zone==='space'&&G.mode==='foot',choose=options=>ui.choose(options)}={}) {
+ onFoot=()=>G.zone==='space'&&G.mode==='foot',choose=options=>ui.choose(options),
+ playerPos=()=>G.api?.playerPos?.(),save=()=>G.api?.save?.()}={}) {
  let mounted=null,handles=[];
- function speak(c,body=c.greeting){
+ function speak(c,body){
   const h=handles.find(h=>h.id===c.id),flags=G.flags,lease=mounted;
   const active=()=>onFoot()&&h?.handle.zone==='space'&&flags===G.flags&&lease===mounted&&handles.includes(h);
   if(!active())return;
-  const extra=c.id==='ilan-oss'&&liftNineLine(flags)?[{t:'Ask about the Lift Nine passenger record.',f:()=>{
-   if(!active())return; const line=liftNineLine(flags); if(line)speak(c,line);
-  }}]:[];
-  choose({name:c.name,sub:c.role,text:body,opts:[...c.topics.map(([t,line])=>({t,f:()=>{if(active())speak(c,line)}})),...extra,{t:'Leave'}]});
+  // Mutating choices require the original loaded contact, save session and
+  // physical range at press-time. A same-place Continue replaces G.flags.
+  const closeEnough=()=>{
+   const at=playerPos();
+   return active()&&G.player?.alive===true&&!G.crossing&&!G.prologueActive&&
+     at&&h.handle.pos.distanceTo(at)<4;
+  };
+  function agree(action){
+   if(!closeEnough())return;
+   const r=bearingRecord(flags);
+   if(c.id===MECHANIC&&action==='start'&&!r.step){
+    Rel.nudge(MECHANIC,0,'bearing:asked',flags);save();
+    return speak(c,'Ask Ilan what the freight agent needs. I will not promise a departure we cannot safely make. No replacement part or payment is being asked of you.');
+   }
+   if(c.id===PILOT&&action==='hear'&&r.step===1){
+    Rel.nudge(PILOT,0,'bearing:heard',flags);save();
+    return speak(c,'The agent needs an honest estimate, not another firm promise. Tell Sefna I can keep it conditional, or give up the slot. The decision to leave is ours.');
+   }
+   if(c.id===MECHANIC&&r.step===2&&Object.hasOwn(RESULT,action)){
+    const isCheck=action==='check';
+    Rel.nudge(MECHANIC,isCheck?9:13,'bearing:'+action,flags);
+    Rel.nudge(PILOT,isCheck?13:9,'bearing:'+action,flags);
+    unlock('cinder-bearing-'+action);note(RESULT[action].summary);save();
+    return speak(c,RESULT[action].sefna);
+   }
+  }
+  const r=bearingRecord(flags),opts=c.topics.map(([t,line])=>({t,f:()=>{if(active())speak(c,line)}}));
+  if(c.id===PILOT&&liftNineLine(flags))opts.push({t:'Ask about the Lift Nine passenger record.',f:()=>{
+   if(!active())return;const line=liftNineLine(flags);if(line)speak(c,line);
+  }});
+  const add=action=>opts.push({t:BEARING_OPTIONS[action],f:()=>agree(action)});
+  if(c.id===MECHANIC){
+   if(!r.step)add('start');
+   if(r.step===2){add('check');add('hold');}
+  }else if(c.id===PILOT&&r.step===1)add('hear');
+  const remembered=r.choice?RESULT[r.choice][c.id===MECHANIC?'sefna':'ilan']:null;
+  const context=c.id===MECHANIC&&r.step===1?'I am still waiting to hear what Ilan’s freight schedule actually requires.':c.id===MECHANIC&&r.step===2?'We can offer a conditional estimate, or let the slot go. Neither means we leave before I know the ship is ready.':c.id===PILOT&&r.step===2?'I have told you what the freight can wait for. Sefna and I can settle the estimate together.':null;
+  choose({name:c.name,sub:c.role,text:body??remembered??context??c.greeting,opts:[...opts,{t:'Leave'}]});
  }
  function load(){
   if(mounted)return;
