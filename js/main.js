@@ -1,4 +1,5 @@
 import { surfaceFinish } from './surface-finish.js';
+import { setMaterialTier } from './material-library.js';
 import {createPublicExhibition} from './public-exhibitions.js';
 // Boot, places, engine services, HUD feed, main loop.
 import { THREE, G, V3, Kit, clamp, rand, pick, smooth, angDelta } from './core.js';
@@ -126,7 +127,7 @@ let initialLoadingMs = 0;
 const SET = 'veyra-burning-set', cv = document.getElementById('view');
 const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
 Object.assign(G, store.get(SET) || { quality: matchMedia('(pointer:coarse)').matches ? 0 : 2 });
-G.quality = graphicsLevel(G.quality);
+G.quality = graphicsLevel(G.quality); setMaterialTier(G.quality);
 G.mapFilter = { places: true, objectives: true, enemies: true, ...G.mapFilter };
 
 window.VBTelemetry?.setContext(() => ({zone:G.zone, quality:G.quality, mode:G.mode}));
@@ -299,7 +300,7 @@ const saves = {
   },
 };
 const showTitle = () => ui.title({ canContinue: !!disk.recent(), slots: disk.list, onRestore: n => { const ok = disk.restore(n); setTimeout(showTitle, 0); return ok; }, onNew: n => begin(true, n), onPrologue: n => begin(true, n, true), onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
-const saveSet = changed => { store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey, anonymousMetrics: G.anonymousMetrics === true }); gameplayMetrics.consent(G.anonymousMetrics === true); audio.setVolume(G.volume); if (changed === 'quality' || G._q !== G.quality) { G._q = G.quality; view.reset(); } };
+const saveSet = changed => { setMaterialTier(G.quality); store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey, anonymousMetrics: G.anonymousMetrics === true }); gameplayMetrics.consent(G.anonymousMetrics === true); audio.setVolume(G.volume); if (changed === 'quality' || G._q !== G.quality) { G._q = G.quality; view.reset(); } };
 let zoneStarted = 0;
 const zones = createZoneSession({ state: G, onError: reportWorldLoad, hooks: {
   depart(from) {

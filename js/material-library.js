@@ -1,0 +1,115 @@
+// Assigns the baked families (material-recipes.js) to named materials of approved native models,
+// on top of the rigid finish in surface-finish.js. One texture array shared by every user: no extra
+// draw call, pass or geometry. The last material to be disposed frees the texture.
+import * as T from './vendor/three/build/three.module.min.js';
+import { FAMILIES, bakeAtlas } from './material-recipes.js';
+
+// Metres covered by one tile and how strongly each channel is applied.
+export const FAMILY_LOOK = Object.freeze({
+  masonry: { metres: 2.4, albedo: .34, rough: .12, relief: .030 },
+  metal: { metres: 1.0, albedo: .22, rough: .22, relief: .004 },
+  glass: { metres: 1.6, albedo: .08, rough: .10, relief: .002 },
+  fabric: { metres: .5, albedo: .22, rough: .10, relief: .006 },
+  leather: { metres: .7, albedo: .30, rough: .22, relief: .010 },
+  pavement: { metres: 2.0, albedo: .32, rough: .14, relief: .024 },
+  industrial: { metres: 2.8, albedo: .36, rough: .20, relief: .022 },
+});
+// Regional variation is uniforms only: tile size, wear strength and a slight cast.
+export const REGIONS = Object.freeze({
+  veyra: { scale: 1, wear: 1, tint: [1, 1, 1] },
+  kharuun: { scale: 1.15, wear: 1.2, tint: [1.05, .99, .92] },
+  elyndra: { scale: 1, wear: .8, tint: [.95, 1.01, 1.04] },
+  chandra: { scale: .9, wear: .7, tint: [1.03, 1, .96] },
+  habes: { scale: .9, wear: .6, tint: [1.04, 1.01, .95] },
+  zenith: { scale: 1, wear: .65, tint: [.98, .99, 1.03] },
+});
+// Approved placements only, by canonical asset id then material name. Quality variants of an id
+// inherit it. Lit screens, glass and cast are excluded by construction.
+export const MATERIAL_SETS = Object.freeze({
+  'kharuun-hab': { region: 'kharuun', materials: { 'Workshop matte': 'masonry' } },
+  'zenith-dining-booth': { region: 'zenith', materials: { 'Workshop matte': 'leather', 'Brushed metal': 'metal' } },
+  'crooked-lantern': { region: 'veyra', materials: { 'Workshop matte': 'industrial', 'Brushed metal': 'metal' } },
+});
+
+// amount is the A/B switch; tier follows the graphics quality. Phone keeps colour and roughness only.
+export const materialDetail = { amount: { value: 1 }, relief: { value: 1 }, tier: 2 };
+export function setMaterialTier(quality) {
+  materialDetail.tier = quality;
+  materialDetail.relief.value = quality > 0 ? 1 : 0;
+}
+export const atlasSize = tier => tier > 0 ? 256 : 128;
+
+const atlases = new Map(); // size -> { texture, users }
+export const atlasStats = () => [...atlases].map(([size, a]) => ({ size, users: a.users }));
+function acquireAtlas(size) {
+  let atlas = atlases.get(size);
+  if (!atlas) {
+    const texture = new T.DataArrayTexture(bakeAtlas(size), size, size, FAMILIES.length);
+    texture.name = 'material-atlas-' + size;
+    texture.wrapS = texture.wrapT = T.RepeatWrapping;
+    texture.magFilter = T.LinearFilter; texture.minFilter = T.LinearMipmapLinearFilter;
+    texture.generateMipmaps = true; texture.anisotropy = 4; texture.needsUpdate = true;
+    atlases.set(size, atlas = { texture, users: 0 });
+  }
+  atlas.users++;
+  return atlas;
+}
+function releaseAtlas(size) {
+  const atlas = atlases.get(size);
+  if (!atlas || --atlas.users) return;
+  atlases.delete(size);
+  atlas.texture.dispose();
+}
+
+const num = n => Number(n).toFixed(5);
+// shared: the finish's own amount uniform, so a cinematic that suspends the finish suspends this too.
+export function applyMaterial(material, family, region = 'veyra', shared = materialDetail.amount) {
+  const look = FAMILY_LOOK[family], place = REGIONS[region];
+  if (!look || !place) throw new Error('Unknown material family or region: ' + family + '/' + region);
+  if (!material.isMeshStandardMaterial || material.userData.materialFamily) return material;
+  const size = atlasSize(materialDetail.tier), atlas = acquireAtlas(size);
+  material.userData.materialFamily = family;
+  const released = () => { material.removeEventListener('dispose', released); releaseAtlas(size); };
+  material.addEventListener('dispose', released);
+  const previous = material.onBeforeCompile, previousKey = material.customProgramCacheKey;
+  material.onBeforeCompile = (s, r) => {
+    previous.call(material, s, r);
+    Object.assign(s.uniforms, { vMatAtlas: { value: atlas.texture }, vMatAmount: materialDetail.amount,
+      vMatShared: shared, vMatRelief: materialDetail.relief });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMatP;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMatP=transformed;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vMatP; uniform mediump sampler2DArray vMatAtlas; uniform float vMatAmount, vMatShared, vMatRelief; vec3 vMat=vec3(0.);`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+{ // one fetch, projected on the dominant face, in model metres
+  vec3 n=abs(cross(dFdx(vMatP),dFdy(vMatP)));
+  vec2 u=n.y>max(n.x,n.z)?vMatP.xz:(n.x>n.z?vMatP.zy:vMatP.xy);
+  vMat=(texture(vMatAtlas,vec3(u/${num(look.metres * place.scale)},${num(FAMILIES.indexOf(family))})).rgb*2.-1.)*vMatAmount*vMatShared;
+  diffuseColor.rgb*=(1.+vMat.r*${num(look.albedo * place.wear)})*mix(vec3(1.),vec3(${place.tint.map(num)}),vMatAmount*vMatShared);
+}`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+roughnessFactor=clamp(roughnessFactor+vMat.g*${num(look.rough * place.wear)},.05,1.);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{ // relief from the baked height, faded out before it can shimmer
+  float k=vMatRelief*${num(look.relief)}*(1.-smoothstep(10.,32.,length(vViewPosition)));
+  if(k>0.){ vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition); float hx=dFdx(vMat.b)*k, hy=dFdy(vMat.b)*k;
+    vec3 r1=cross(py,normal), r2=cross(normal,px); float det=dot(px,r1);
+    normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2)); } }`);
+  };
+  material.customProgramCacheKey = () => previousKey.call(material) + ':mat1:' + family + ':' + region;
+  material.needsUpdate = true;
+  return material;
+}
+
+// Called once per decoded model, so every placement and lease shares the result.
+export function applyMaterialSet(scene, info, shared) {
+  const set = MATERIAL_SETS[info?.variantOf || info?.id];
+  if (!set) return;
+  scene.traverse(object => {
+    if (!object.isMesh) return;
+    for (const material of [object.material].flat()) {
+      const family = set.materials[material.name];
+      if (family) applyMaterial(material, family, set.region, shared);
+    }
+  });
+}
