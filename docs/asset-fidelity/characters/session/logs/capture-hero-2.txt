@@ -1,0 +1,1 @@
+{"who":"hero","quality":3,"renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","height":1.8,"zone":"city","at":[284,0,160],"draws":8,"tris":44707,"geometry":1316758,"tier":"ultra","asset":"carnivorous-ultra","memory":{"geometries":234,"textures":50}}
