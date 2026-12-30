@@ -305,5 +305,53 @@ console.log('ok green precincts: three durable decisions, full acquisition, save
     const errors=results[0].map((y,i)=>Math.abs(y-height(x-12+Math.floor(i/25),z-12+i%25)));
     console.log('625 matched near floor ray samples all four presets',JSON.stringify({x,z,maxError:Math.max(...errors),meanError:errors.reduce((s,e)=>s+e,0)/625}));
   }
+  // Native production civilian entities and the local campaign's actual
+  // lifecycle, using the full authored Kharuun scene boxes and terrain floor.
+  {
+    const W=await import('../js/world.js'),{spawnShips,removeEnts,updateCombat}=await import('../js/combat.js');
+    const {createSaves,stow,unstow}=await import('../js/saves.js'),{VEH}=await import('../js/ships.js');
+    const original={zone:G.zone,mode:G.mode,flags:G.flags,credits:G.credits,ents:G.ents,player:G.player,story:G.story,cam:G.cam,slow:G.slow,heat:G.heat,prologueActive:G.prologueActive,crossing:G.crossing};
+    const api=G.api,oldHandles=handles,rootCount=roots.kharuun.children.length,me=V3(GREEN[0].x,height(GREEN[0].x,GREEN[0].z)+1.1,GREEN[0].z);
+    Object.assign(G,{zone:'kharuun',mode:'foot',flags:structuredClone(original.flags),ents:[],player:{alive:true,pos:me},story:99,cam:{position:me},slow:1,heat:0,prologueActive:false,crossing:false});
+    handles=new Set();G.api={...api,spawnShips,removeEnts,playerPos:()=>me};const undoB=W.addProvider('kharuun',(x,z,r,out)=>{for(const b of scene.boxes)if(b.x1>x-r&&b.x0<x+r&&b.z1>z-r&&b.z0<z+r)out.push(b);}),undoF=W.setFloor('kharuun',height);
+    const traffic=createGreenCampaign(),civ=()=>G.ents.filter(e=>e.kind==='ship'&&e.faction==='civil'&&e.alive);
+    try{
+      traffic.update(.1,me);
+      assert.equal(civ().length,1,'native green precinct has visible passive regional traffic');
+      const {GREEN_TRAFFIC_ROUTES,greenTrafficRouteClear}=await import('../js/kh-green-traffic.js');
+      for(const route of GREEN_TRAFFIC_ROUTES)assert.ok(greenTrafficRouteClear(route),'full native terrain/box route clearance '+route.name);
+      const first=civ()[0],start=first.pos.clone(),seen=new Set(),removed=new Set();let peak=0,moved=false,arrived=false,peakDraws=0,peakTriangles=0;
+      for(let i=0;i<2400;i++){
+        updateCombat(.05);for(const e of civ()){seen.add(e);assert.ok(e.passive&&!e.mission&&!e.keep);if(e.arrived)arrived=true;if(e===first&&e.pos.distanceTo(start)>50)moved=true;
+          assert.equal(W.solid(e.pos.x,e.pos.y,e.pos.z,e.r).length,0,'native moving craft clear of terrain objects');
+          assert.ok(e.pos.y-height(e.pos.x,e.pos.z)>e.r,'native moving craft clear of terrain');
+        }
+        traffic.update(.05,me);peak=Math.max(peak,civ().length);
+        let draws=0,triangles=0;for(const e of civ())e.group.traverse(o=>{if(o.isMesh){draws++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
+        peakDraws=Math.max(peakDraws,draws);peakTriangles=Math.max(peakTriangles,triangles);
+        for(const e of seen)if(e.removed)removed.add(e);
+        assert.ok(civ().length<=2);assert.equal(new Set(civ().map(e=>e.type)).size,civ().length,'one craft per native lane');
+      }
+      assert.ok(moved&&arrived&&removed.size>0,'ordinary passive ship AI moves, reaches destination and local lifecycle retires it');
+      assert.deepEqual([...new Set([...seen].map(e=>e.type))].sort(),['freighter','shuttle']);
+      assert.equal(peak,2);assert.ok(peakDraws<=4);assert.ok(peakTriangles>0);
+      for(const e of removed)assert.ok(!e.group.parent&&!G.ents.includes(e),'retired group and native entity both detached');
+      // Load a different actual Format-2 flags object, even within Kharuun.
+      const store=new Map(),disk=createSaves({ls:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},ships:VEH});
+      assert.ok(disk.write(1,stow({v:2,story:1,ship:'kestrel',last:'aureate-terrace',lastZone:'kharuun',flags:G.flags,credits:G.credits})));
+      const previous=civ(),snapshot=disk.read(1);G.flags=unstow(snapshot,80).flags;traffic.update(.05,me);
+      assert.equal(civ().length,0);for(const e of previous)assert.ok(!e.group.parent);
+      // Respect existing civilian caps; a local generator must not add to a saturated zone.
+      const other=spawnShips('shuttle','civil',5,me.clone().add(V3(0,250,0)),{spread:0,passive:true});
+      traffic.update(.1,me);assert.equal(civ().length,5);removeEnts(other);
+      traffic.update(1,me);for(let i=0;i<15&&!civ().length;i++)traffic.update(1,me);assert.ok(civ().length>0);
+      traffic.update(.05,V3(0,0,0));assert.equal(civ().length,0,'leaving green precinct clears traffic without touching Ashwater');
+      traffic.update(.05,me);assert.ok(civ().length);G.zone='city';traffic.update(.05,me);assert.equal(civ().length,0,'departure clears local traffic');
+      G.zone='kharuun';G.prologueActive=true;traffic.update(.05,me);assert.equal(civ().length,0);G.prologueActive=false;
+      traffic.update(.05,me);assert.ok(civ().length);assert.equal(G.credits,original.credits);
+      console.log('PT030 actual native green district civilian route simulation',JSON.stringify({peak,peakDraws,peakTriangles,retired:removed.size,types:[...new Set([...seen].map(e=>e.type))],slotCleanup:true,departureCleanup:true}));
+    }finally{traffic.dispose();removeEnts(G.ents.slice());undoB();undoF();G.api=api;handles=oldHandles;Object.assign(G,original);}
+    assert.equal(roots.kharuun.children.length,rootCount,'actor lifecycle leaves no mounted groups after repeated travel and dispose');
+  }
   scene.dispose();
 }
