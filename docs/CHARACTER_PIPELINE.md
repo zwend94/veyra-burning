@@ -2,6 +2,8 @@
 
 How Veyra's people are built in Blender, streamed into the game and checked. New here? Read [the fast loop](#the-fast-loop) and [lessons](#lessons), then the section for what you are changing.
 
+A character, clothing or equipment change must meet the [Low minimum fidelity](VISUAL_STANDARDS.md#low-minimum-fidelity-permanent) and its validation rules.
+
 ## State
 
 | Figure | Where players see it | Pull request |

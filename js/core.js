@@ -27,7 +27,7 @@ export const C = {
 export const G = {
   zone: 'city', mode: 'title', time: 0, dt: 0, paused: true,
   ents: [], vehicles: [], places: [], talk: {}, npcs: {},
-  credits: 250, heat: 0, rep: 0, story: 0, joined: false, flags: {},
+  credits: 0, heat: 0, rep: 0, story: 0, joined: false, flags: {},
   upgrades: { laser: 0, shield: 0, engine: 0, missile: 0, blaster: 0, pack: 0 },
   cargo: {}, owned: ['kestrel'], ship: 'kestrel', paint: 0,
   player: null, veh: null, waypoint: null, quality: 2, sens: 1, invert: false, volume: 0.7,

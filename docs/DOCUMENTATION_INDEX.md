@@ -86,6 +86,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/METROPOLIS.md](METROPOLIS.md)
 - [docs/MODULAR_ZENITH_METROPOLIS_ASSETS.md](MODULAR_ZENITH_METROPOLIS_ASSETS.md)
 - [docs/PLUGIN_CAPABILITIES.md](PLUGIN_CAPABILITIES.md) — mandatory routing, actual checks/failures and invocation ledger
+- [Free-resource-first policy](../AGENTS.md#free-resource-first-development-policy) — resource priority, registries, acceptance for free resources and justification for bypassing them
 - [Session tool and skill inventory](PLUGIN_INVENTORY.md) — discovery snapshot; recheck live availability
 - [docs/PROLOGUE_HANDOFF.md](PROLOGUE_HANDOFF.md)
 - [docs/ROADMAP_REQUIREMENTS.md](ROADMAP_REQUIREMENTS.md)

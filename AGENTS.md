@@ -2,6 +2,8 @@
 
 Start here with [HANDOFF.md](HANDOFF.md) and [CLAUDE.md](CLAUDE.md) (short current rules). Fetch actual main and the task's existing PR; never infer release status from an old document.
 
+Before choosing any asset, tool, plugin or service, follow the [free-resource-first development policy](#free-resource-first-development-policy).
+
 Read only the relevant sections identified by the [documentation index](docs/DOCUMENTATION_INDEX.md): [roadmap](ROADMAP.md), [QA](QA_REPORT.md), [workflow/testing](AGENT_WORKFLOW.md), [engine guide](docs/ENGINE_GUIDE.md), [contract](CONTRACT.md), planetary/canon/art or asset specifications as applicable. Historical archives are evidence, not instructions.
 
 For current owner assignments and cross-platform handoff, read [coordination register](docs/DEVELOPMENT_COORDINATION.md). For production tooling, use the [validated plugin capabilities](docs/PLUGIN_CAPABILITIES.md).
@@ -35,13 +37,72 @@ Follow the [usage-aware checkpoint protocol](docs/USAGE_CHECKPOINT_PROTOCOL.md) 
 - Update the authoritative document in place, keep the change minimal, and do not duplicate content across documents. Historical records stay in `docs/archive/` or Git history.
 - Do not record the current main SHA in a document. A commit cannot name its own hash, so a recorded SHA is behind as soon as it merges. Name main by reference and cite only the merge commits a change itself introduces.
 
+## Free-resource-first development policy
+
+Authoritative resource-selection rule for every session (current, future or resumed), delegated agent, coordinator and development pipeline. It applies to every asset, texture, model, audio file, library, tool, plugin, MCP server, skill and service that a change would use or add. [CLAUDE.md](CLAUDE.md), [visual standards](docs/VISUAL_STANDARDS.md), [external asset library](docs/EXTERNAL_ASSET_LIBRARY.md), [plugin capabilities](docs/PLUGIN_CAPABILITIES.md) and the production pipeline documents refer here and do not restate it.
+
+### Resource priority
+
+Work down the list. Move to the next level only when the level above cannot meet the requirement, and record why under [justification](#justification-for-bypassing-a-free-resource).
+
+1. **Reuse** suitable existing game assets, libraries and tooling: registered assets in `assets/manifest.json` and `assets/CREDITS.md`, existing native systems in `js/`, and the outputs of the existing builders (`tools/blender/`, `tools/forge/`, `tools/intake/`).
+2. **Search free sources**: free asset libraries, open-source software and public GitHub repositories, under the licence and provenance rules below. Start with the [registries](#registries-consult-first-expand-when-useful).
+3. **Discover free tools**: plugins, MCP servers, skills and tools that are free or usable within a published free allowance. The [plugin-first routing](#mandatory-plugin-first-workflow) applies at this level.
+4. **Adapt and improve** existing resources, including those from levels 2 and 3, with Blender, Three.js-compatible tooling and the established pipelines: [asset integration](docs/ASSET_INTEGRATION.md), [material pipeline](docs/MATERIAL_PIPELINE.md), [character pipeline](docs/CHARACTER_PIPELINE.md), [animation pipeline](docs/ANIMATION_PIPELINE.md) and the [asset utilization ledger](docs/ASSET_UTILIZATION.md).
+5. **Create original assets** with native builders or procedural code when levels 1 to 4 cannot meet the requirement.
+6. **Paid resources** only with explicit owner authorization recorded in the task or PR. This covers paid tiers, paid asset packs, metered generation or processing beyond a free allowance, subscriptions and infrastructure. Assessing a paid provider through catalog, pricing or account reads is not spend and does not need authorization. Submitting a metered job does.
+
+### Registries (consult first, expand when useful)
+
+Before any external search, read the existing record and do not repeat a recorded search unless the entry is stale or the requirement has changed. Record the recheck when you do repeat one.
+
+- `assets/manifest.json` and [assets/CREDITS.md](assets/CREDITS.md): registered game assets, licences and provenance (level 1).
+- [docs/ASSET_UTILIZATION.md](docs/ASSET_UTILIZATION.md): native placements, documented exceptions and their owners.
+- [tools/external-assets.json](tools/external-assets.json) and [external asset library](docs/EXTERNAL_ASSET_LIBRARY.md): pinned free sources, licence evidence and candidate packs (level 2).
+- `tools/intake/*-lock.json`: pinned, hash-checked downloads.
+- [plugin capabilities](docs/PLUGIN_CAPABILITIES.md) invocation ledger and [plugin inventory](docs/PLUGIN_INVENTORY.md): tools and skills, with their evidence. The inventory is a discovery snapshot, not proof of authentication.
+
+When you verify a useful free resource, add it to the matching registry in the same change: a source to `tools/external-assets.json` or the candidate table, a tool or skill to the ledger with date, sanitized arguments, result and cost (`not reported` or `$0 verified`). Use one registry per fact. Do not copy records into several places.
+
+### Acceptance applies to free resources
+
+A free resource must pass the same standards as an original asset. Nothing is relaxed because it is free, and nothing is raised for it either.
+
+- **Licence and provenance.** Read the licence on the creator's or source's own page, and for each asset rather than each repository. Repository-level or mirror claims, search snippets and listings are not clearance. Record creator, pack, pinned URL or commit, licence evidence and SHA-256. Reject non-commercial, unclear or incompatible licences. Use only the licences that [assets/CREDITS.md](assets/CREDITS.md) allows. Bulk imports, bulk clones and automatic adoption of mirrors are not permitted. No protected franchise designs, names, dialogue or music ([CONTRACT.md](CONTRACT.md), [Art Bible](docs/ART_BIBLE.md) §1 and §15).
+- **Fidelity.** The [Low minimum fidelity](docs/VISUAL_STANDARDS.md#low-minimum-fidelity-permanent) nine items and the [validation rules](docs/VISUAL_STANDARDS.md#validation-for-asset-and-visual-changes) apply in full, with matched captures and independent review. A free asset that fails them is fixed or rejected, as an original would be.
+- **Performance.** The mandatory ceilings in `tests/budget.cjs`, `tests/gfx.cjs` and the registry limits in [asset integration](docs/ASSET_INTEGRATION.md) apply unchanged. Do not raise a limit to fit a resource.
+- **Compatibility.** Metres, Y up, the existing scale and facing rules, collision through registered providers, lease and disposal lifecycle, procedural fallback on failure, and no change to the save format.
+- **Verification.** Run the same tests as for original work: the asset's own tests (`tests/asset-library.mjs`, `tests/asset-places.mjs` where registered) and the relevant budget and graphics checks. Record actual results. Do not claim a check that did not run.
+
+### Justification for bypassing a free resource
+
+When a level 1 to 3 resource was suitable for the requirement and the change does not use it, or when no suitable free resource was found, the change records a short justification. Record it in the asset's entry in [docs/ASSET_UTILIZATION.md](docs/ASSET_UTILIZATION.md), or in the PR body under the heading `Free-resource justification`. Each justification names:
+
+- the resource or resources considered, with the source URL or registry entry and the licence evidence;
+- the specific reason it was not used: licence, format or loader limit, triangle or texture budget, fidelity, compatibility, or an unverified access or tool;
+- the level chosen and the evidence for it.
+
+A PR that bypasses a suitable free resource without this justification does not meet the policy. A failed access attempt is recorded as that and is not a reason to skip a source.
+
+### Relationship to the plugin-first workflow
+
+The [mandatory plugin-first workflow](#mandatory-plugin-first-workflow) is the level 3 routing inside this policy and does not override it. Where the two appear to conflict:
+
+- Reuse (level 1) comes before any generation, and assessment of a free route comes before original authoring.
+- Assessing fal or Magnific is permitted. A metered generation job from either is level 6 and needs owner authorization. Magnific's free allowance is level 3 and must be recorded as such.
+- A blocked or unsuitable provider is recorded with its error, and the work moves to the next level with the justification above. An approval is requested only when the alternative materially changes the requested result.
+
+### Delegation and sessions
+
+Every brief includes this policy and the registry check in its plugin preflight. Workers consult the registries before research and return any newly verified free resource in their report, so the lead can record it. Workers do not edit a registry outside their allowed files, and the lead owns integration.
+
 ## Mandatory plugin-first workflow
 
 Applies to every future session, resumed session, coordinator, automation and delegated worker in this repository. Before implementation, discover the current task's relevant installed plugins, MCP tools and skills; read their applicable instructions and check [capabilities and invocation evidence](docs/PLUGIN_CAPABILITIES.md). The [inventory snapshot](docs/PLUGIN_INVENTORY.md) is a discovery aid, never proof of current availability or authentication. Use live discovery; if it is unavailable, record the limitation. Do not probe unrelated private services.
 
 | Task | Required first route |
 |---|---|
-| New or improved high-quality game art, textures, characters, props, environments, animation or 3D | Inspect existing asset registry, then assess fal and Magnific for suitable generation/editing before authoring assets. Follow provider skills, original-IP/provenance rules and existing native integration gates. |
+| New or improved high-quality game art, textures, characters, props, environments, animation or 3D | Follow the [free-resource-first policy](#free-resource-first-development-policy): reuse registered assets and registries, then free sources and free tools. Assess fal and Magnific for suitable generation/editing (catalog and pricing reads are not spend); submit a metered job only with owner authorization. Follow provider skills, original-IP/provenance rules and existing native integration gates. |
 | Interface, screen, component, layout or interaction design | Figma for design/context/prototyping and implementation guidance; retain the existing game UI architecture. |
 | Error, crash, performance incident or production diagnostic | Sentry for relevant issues, traces, logs and releases, alongside local reproduction. |
 | Production status or release verification | Vercel for exact deployment, READY status, source SHA, alias and relevant logs; keep source validation separate from deployed verification. |

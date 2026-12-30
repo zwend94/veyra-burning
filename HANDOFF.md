@@ -1,12 +1,14 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
-## Universal interactive transport, draft PR #530, 2026-12-30
+## Universal interactive transport, open PR #530, 2026-12-30
 
-`js/transport.js` (contract), `js/transport-catalog.js` (39 models classified, 12 with explicit refusals), `js/transport-runtime.js` (promotion of placed rows to drivable `ground.js` entities; borrow, hire, buy, sell, take), mounted from the four planet runtimes. Verified: `tests/transport.mjs` (audit) and `tests/transport.cjs` (software Chromium on Habes: promotion, hire, drive 75 m, expiry, purchase, parking, leave and return restores the owned craft, refusal prompt, no page errors). Not verified: other three planets' browser runs, phone budgets, physical devices, a full tier-2 run (CI). Next: R1 to R5 in [docs/TRANSPORT.md](docs/TRANSPORT.md).
+Reconciled the existing `claude/sweet-galileo-1xreti` branch (previous head `033fb054`) with main through funding hotfix #534. Changelog conflict preserves both features; neither funding nor transport behavior was altered. Native `tests/transport.mjs` and `tests/playtest-funding.mjs` passed on the combined working tree. Previous author evidence and remaining R-items are in [transport](docs/TRANSPORT.md) and [QA](QA_REPORT.md#universal-interactive-transport--2026-12-30). The 39 classified rows include 21 live ground/hover models, 20 placed drivable ground/hover instances, 15 restricted/story entries and 33 separately audited native types (counts overlap; not additive). Author also tested two hireable flyers and a metro lane car. The branch is not integrated or deployed.
 
-## Kenney vehicles and speeders, draft PR, 2026-12-30
+**Remaining acceptance:** finish regional paint and moving-vehicle fidelity (including wheel animation), review all touched assets against the current nine-item Low standard, measure matched desktop/phone budgets and ordinary controls, persistence, transitions and lifecycle. Resolve R1b/R2/R4/R5 and access-policy questions without changing established story restrictions. Earlier rendered results are not a clean exact-head acceptance. No paid asset work authorized. Preserve #527 and #531 until #530 is verified and integrated.
 
-Fifteen CC0 Kenney models (seven Car Kit ground vehicles in three tiers, eight Space Kit speeders in one) from the pinned `shorepine/kenney` mirror, built by the existing intake pipeline (`tools/intake`, now with a `KENNEY` table), registered in `manifest-ground-vehicles.json`, and parked by rows in `js/craft-places.js` on Elyndra, Chandra, Habes and Kharuun. Recipe, lessons and mistakes: [intake README](tools/intake/README.md#kenney-vehicles-the-kenney-table). Evidence: [QA](QA_REPORT.md#kenney-vehicles-and-speeders-fifteen-native-placements--2026-12-30). **Not done:** Veyra and Footings placements, driving or garage use of these models, wheel animation, a recolour pass for world palettes, any physical device.
+## Kenney vehicles and speeders, PR #530, 2026-12-30
+
+Fifteen CC0 Kenney models (seven Car Kit ground vehicles in three tiers, eight Space Kit speeders in one) from a pinned `shorepine/kenney` mirror, built through the existing intake pipeline and registered in `manifest-ground-vehicles.json`. Recipe: [intake README](tools/intake/README.md#kenney-vehicles-the-kenney-table). Existing placements on Elyndra, Chandra, Habes and Kharuun now have transport adapters where supported. Evidence: [QA](QA_REPORT.md#kenney-vehicles-and-speeders-fifteen-native-placements--2026-12-30). The prior authored captures predate the latest visual requirements; do not claim Low acceptance without matched captures and independent review.
 
 # Previous: equipment fidelity release
 

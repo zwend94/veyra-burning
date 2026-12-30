@@ -2,6 +2,8 @@
 
 The forge turns a short authored recipe into Medium and High versions of a model the game already places. The original stays canonical: phones keep loading it, and placement, collision, saves and draw count do not change. The variants use the existing registry (fourteen in the `forge-detail` catalogue, six in the base list), the resolver in `js/asset-quality.js` and the existing leases.
 
+The canonical original is the Low model, so it must meet the [Low minimum fidelity](../../VISUAL_STANDARDS.md#low-minimum-fidelity-permanent) and its validation rules. Medium and High variants are judged against the same rules, with the extra detail allowed above.
+
 ## Results
 
 Pictures from the running game at real placements, same eye and frame settings: [native.jpg](native.jpg). Original, Medium and High side by side through the game's own decoders: [tiers.jpg](tiers.jpg). All are software WebGL (SwiftShader). No physical device was used.

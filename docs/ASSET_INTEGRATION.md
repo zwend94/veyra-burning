@@ -22,6 +22,8 @@ lease.release();
 
 ## Authored graphics quality (native near-field variants)
 
+Every registered model and variant must meet the [Low minimum fidelity](VISUAL_STANDARDS.md#low-minimum-fidelity-permanent) and its validation rules.
+
 The settings are not a model LOD alias: the base library GLBs are byte-identical at Low, and explicitly registered Medium/High detail variants provide actual additional geometry within the original visual/collision envelope. The first supported native families are:
 
 | Canonical asset | Low / Medium / High triangles | Draws per tier | Detail entry radius |

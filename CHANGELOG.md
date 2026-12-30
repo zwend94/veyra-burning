@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased: playtest funding hotfix
+- New games start with zero credits; existing saves keep their balance.
+- Odessa's dialogue menu offers "Claim 1,000,000 credits" once per save. The claim sets a save flag and the option is hidden afterwards.
+- Arrival Provisions at Zenith Station has a "Playtest funding" tab with "Reset funding eligibility", which clears the flag so the claim can be made again.
+- `FUNDING_HOTFIX` in `js/playtest-funding.js` switches both options off. Set it to `false` before release. Saves, controls and other menus are unchanged.
+
 ## Unreleased: drivable transport
 - The vans, trucks, taxi, racer and hover speeders standing on Elyndra, Chandra, Habes and Kharuun can now be used: walk up and board. Depending on the vehicle you borrow it, hire it for fifteen minutes, buy it (it stays parked where you leave it and comes back after you travel), or take it. Landed craft, barges and story vehicles tell you why they are not for use. Saves are unchanged. In Veyra's metro quarter you can hire a lane car you stand beside, and on Kharuun the ore lighter and court skiff can be hired and flown.
 
