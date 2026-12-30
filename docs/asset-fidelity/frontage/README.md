@@ -22,12 +22,12 @@ Six interchangeable street-front bays with recessed, stocked interiors, and thre
 
 | Asset | Triangles: base / medium / high | Kilobytes: base / medium / high | Draws |
 |---|---|---|---|
-| `frontage-residence` | 684 / 1,340 / 1,966 | 20 / 34 / 49 | 3 |
-| `frontage-grocer` | 950 / 1,902 / 3,178 | 26 / 47 / 73 | 3 |
-| `frontage-provisions` | 892 / 1,948 / 3,635 | 24 / 47 / 79 | 3 |
-| `frontage-teahouse` | 956 / 1,743 / 2,494 | 25 / 41 / 56 | 3 |
-| `frontage-repair` | 762 / 1,314 / 2,054 | 21 / 33 / 48 | 3 |
-| `frontage-clothier` | 1,258 / 1,932 / 2,514 | 31 / 45 / 55 | 3 |
+| `frontage-residence` | 688 / 1,344 / 1,970 | 20 / 34 / 49 | 3 |
+| `frontage-grocer` | 954 / 1,906 / 3,182 | 26 / 47 / 73 | 3 |
+| `frontage-provisions` | 896 / 1,952 / 3,639 | 24 / 47 / 79 | 3 |
+| `frontage-teahouse` | 960 / 1,747 / 2,498 | 25 / 41 / 56 | 3 |
+| `frontage-repair` | 766 / 1,318 / 2,058 | 21 / 33 / 48 | 3 |
+| `frontage-clothier` | 1,262 / 1,936 / 2,518 | 31 / 45 / 55 | 3 |
 
 For comparison, the models they can replace: `facade-bay` 344 triangles and 11 KB, `facade-bay-shop` 406 and 12 KB, `storefront-provisions` 174 and 7 KB.
 
@@ -64,6 +64,18 @@ The existing `kharuun-hab` (192 triangles) is a freestanding round dwelling, so 
 
 ![Kharuun street fronts, high detail](kharuun-after.png)
 
+## Civilian street craft
+
+`civic-skycab`, `freight-hauler` and `crew-bus` (`tools/build-civilian-vehicles.mjs`): hover craft with open glazing onto seats or cargo. Nose toward -Z, skids at y=0. Envelopes (width x height x length, m): `civic-skycab` 2.6 x 2.856 x 4.76, `freight-hauler` 3 x 2.55 x 6.16, `crew-bus` 3.2 x 3.307 x 7.13. Exteriors and visible seating only: no walkable interior, flight or driving definition. The manifest box is the model's bounds. Detail resolves within 40 m.
+
+| Asset | Triangles: base / medium / high | Kilobytes: base / medium / high | Draws |
+|---|---|---|---|
+| `civic-skycab` | 780 / 1,508 / 2,236 | 17 / 29 / 42 | 3 |
+| `freight-hauler` | 872 / 1,864 / 2,580 | 19 / 36 / 50 | 3 |
+| `crew-bus` | 1,384 / 2,560 / 3,700 | 28 / 48 / 68 | 3 |
+
+![cab, hauler and bus, high detail](vehicles.png)
+
 ## In the game
 
 The same five positions, camera and hour in a local copy of the game, software WebGL: the existing `facade-bay` and `facade-bay-shop` above, the kit at high detail below. The row was added by a capture script for these two pictures only; no placement is committed. Frame cost on a device has not been measured.
@@ -72,7 +84,7 @@ The same five positions, camera and hour in a local copy of the game, software W
 
 ![frontage kit in game](game-after.jpg)
 
-These five take about 1,844 triangles before and 12,206 after at high detail (about 4,600 at base), at three draws each both times.
+These five take about 1,844 triangles before and 12,226 after at high detail (about 4,630 at base), at three draws each both times.
 
 ## Renders
 
