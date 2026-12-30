@@ -1,0 +1,97 @@
+name: QA02 fresh guide ring baseline (review only)
+on:
+  push:
+    branches: [diagnostic/qa02-landscape-baseline-20261230]
+permissions:
+  contents: read
+jobs:
+  guide-baseline:
+    name: Guide ring real geometry baseline ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        profile: [wide, portrait]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 50e4c5d557c7539e188ee5a51a7b79dc8e59a073
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Actual fresh prologue guide-ring bounds
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "50e4c5d557c7539e188ee5a51a7b79dc8e59a073"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          cat > tests/qa02-review-only.cjs <<'EOF'
+          // Fresh actual prologue start, no flight steering or PT001 interactions.
+          // Geometric overlap only: project the real guide torus and inspect DOM bounds.
+          const {open}=require('./lib.cjs');
+          const wide=process.argv[2]==='wide',tag=wide?'wide':'portrait';
+          (async()=>{
+           const[b,p]=await open({w:wide?844:390,h:wide?390:844,touch:true,tap:true,init:[()=>localStorage.setItem('veyra-burning-set',JSON.stringify({quality:0}))]});
+           async function state(label){
+             const z=await p.evaluate(async()=>{
+               const {THREE}=await import('/js/core.js'),pnt=VB.prologue.markers().find(m=>m.label==='Guide ring')?.pos;if(!pnt)throw Error('actual prologue Guide ring marker missing');
+               VB.draw();VB.scene.updateMatrixWorld(true);VB.cam.updateMatrixWorld(true);
+               let ring=null;VB.scene.traverse(o=>{if(o.isMesh&&o.geometry.type==='TorusGeometry'&&o.position.distanceTo(pnt)<.1)ring=o;});if(!ring)throw Error('actual ring mesh missing');
+               const v=new THREE.Vector3(),a=ring.geometry.attributes.position;let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+               for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i);ring.localToWorld(v).project(VB.cam);const x=(v.x+1)*innerWidth/2,y=(1-v.y)*innerHeight/2;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
+               const rect=e=>{if(!e||!e.offsetParent)return null;const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom];};
+               const panel=document.querySelector('.tl .obj:not(.job)'),card=rect(panel),ret=rect(document.querySelector('.ret'));
+               const mark=[...document.querySelectorAll('.flight-markers .mk:not([hidden])')].find(el=>el.innerText.includes('Guide ring'));
+               const marker=rect(mark?.querySelector('span')),hint=rect(panel.querySelector('.hint')),hide=rect(panel.querySelector('.objective-hide')),banner=rect(document.querySelector('.banner.subtitle:not([hidden])'));
+               const overlap=(a,b)=>a&&b&&Math.min(a[2],b[2])-Math.max(a[0],b[0])>1&&Math.min(a[3],b[3])-Math.max(a[1],b[1])>1;
+               const controls=[...document.querySelectorAll('.tb,#tl-thr,#tl-stick i')].filter(e=>e.offsetParent).map(e=>[e.dataset.act||e.id||'stick',rect(e)]);
+               const ringRect=[x0,y0,x1,y1];return {viewport:[innerWidth,innerHeight],stage:VB.prologue.stage,alive:VB.P.alive,card,ret,marker,hint,hide,banner,ring:ringRect,text:panel.innerText,clip:rect(panel.parentElement),coveredRing:!!overlap(card,ringRect),coveredReticle:!!overlap(card,ret),coveredMarker:!!overlap(card,marker),bannerOverCard:!!overlap(banner,card),controlsOverCard:controls.filter(([,r])=>overlap(card,r)).map(([id])=>id)};
+             });console.log(label+' '+JSON.stringify(z));await p.shot('qa02-baseline-'+tag+'-'+label);return z;
+           }
+           try{
+             await p.getByRole('button',{name:'Begin story',exact:true}).tap();
+             await p.getByRole('button',{name:'Skip briefing',exact:true}).waitFor({timeout:15000});
+             await p.waitForTimeout(230);await p.getByRole('button',{name:'Skip briefing',exact:true}).tap();
+             await p.waitForFunction(()=>VB.prologue.stage==='flight'&&!VB.ui.isOpen(),null,{timeout:15000,polling:50});
+             await p.sim(.2);await p.waitForTimeout(500);
+             const first=await state('initial');await p.waitForTimeout(8000);await p.sim(.2);const later=await state('later');
+             if(!first.alive||!later.alive||!later.hint||!later.hide||!later.ret||!later.marker||!/Speed slider/.test(later.text)||p.errs.length)throw Error('fresh guide baseline fixture requirements failed');
+             if(wide?!(later.coveredRing&&later.coveredReticle):later.coveredRing||later.coveredReticle)throw Error('QA02 expected baseline geometry does not reproduce');
+             console.log('Actual guide-ring repro confirmed '+tag+'; no game movement or state mutation');
+           }finally{await b.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          EOF
+          rc=0
+          node tests/qa02-review-only.cjs "$PROFILE" 2>&1 | tee ci-results/qa02-baseline.log || rc=$?
+          git diff --exit-code -- js css assets || rc=1
+          test "$rc" = 0
+      - name: Preserve actual captures and metrics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qa02-baseline-${{ matrix.profile }}-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/qa02-baseline-*.png
+          retention-days: 7
