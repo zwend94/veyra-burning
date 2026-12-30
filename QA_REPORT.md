@@ -1,4 +1,26 @@
 
+## #499 original craft and fixture tiers — 2026-12-30 13:45 UTC
+
+Software WebGL only (SwiftShader); no phone or other physical device.
+
+- `node tests/suite.cjs --tier=1 node-` at `9a6071dd`: 156 of 157. `node-elyndra`
+  failed on both tries: its stand-in loader could not resolve a retail counter
+  tier to the family's regional finish. Fixed in the test (`13156e55`), with the
+  same assertions; the job then passed on its own.
+- `--tier=2`, 7 of 7 first time at `9a6071dd`: `metro`, `footings`,
+  `live-functional-desktop`, `live-functional-phone`, `budget-desktop`,
+  `budget-phone`, `asset-cache-desktop`.
+- `--tier=2` at `60e4827b`: `kharuun`, `kharuun2`, `kharuun-copper-interior-desktop`,
+  `kharuun-copper-interior-phone`, `asset-showroom`, both budgets passed.
+  `footings` **failed on both tries** (vendor purchase, then the player died on
+  the walk back in the pump job) while asset builds were loading the machine. It
+  then passed alone, and again in the run above. Treat it as timing-sensitive
+  under load, not proven so.
+- Builders: `build-craft-assets`, `build-intake-assets` and `build-forge-assets`
+  reproduce the committed bytes (`--check`).
+- Looked at: the four craft in game at Low and High, and every tier of all seven
+  new families on a bench. The three fixtures were not viewed in game.
+
 ## #499 reconciled with main after #505 and #506 — 2026-12-30 13:25 UTC
 
 Merge `b4589588`, software WebGL. All 156 Node jobs passed, including #504's `node-asset-catalogue-capacity`. Browser jobs passed cleanly: `asset-cache-desktop`, `asset-cache-phone`, `prologue-desktop`, `prologue-phone`, `prologue-phone-wide`, `metro`, `live-functional-desktop`, `live-functional-phone`, `mini-golf-phone`, `crowd-figures-desktop`, `crowd-figures-phone`, `character-lord-malek`, `character-tamsin`. No physical device.
