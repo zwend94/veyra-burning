@@ -20,7 +20,8 @@ Three skinned figures (Lord Malek, Carnivorous, Odessa) on the shared `people.js
 - **After the partition and merge of main:** the three character tests, prologue desktop, Act I Malek, blade, safehouse, phone budget, asset cache, stillblade forms and workshop, asset showroom and public exhibition playtests pass.
 - **Odessa at her own station:** she wears the model and speaks there. When the player leaves, her model is put away within 15 seconds (resident models drop from 9 to 3), and it returns when the player does.
 - **Physical device:** none. Frame time and phone memory are unmeasured.
-- **Not done:** independent visual review, prologue on phone and a full playtest combined with #451 and #424.
+- **Hosted browser run on `6726142c`:** phone budget, both phone prologue runs, Carnivorous and Odessa passed. Malek was flaky: "three more projections leave nothing behind" counted 211 geometries against 210, then passed on retry. This was not a leak. One blade part shared by every Malek reaches the graphics card only when first in view, and his idle pose starts at random, so it could arrive after the baseline. The test now draws every part before the baseline; the comparison is still exact. Eight local runs matched, with no growth over 12 further projections. The hosted run has not been repeated.
+- **Not done:** independent visual review and a full playtest combined with #451 and #424.
 - **Known blemishes:** jagged Low hairlines, flattened Low and Medium ears on Odessa, blunt crown strands on Malek.
 - **Zenith coverage:** exception. The figures change how existing people look and add no gameplay.
 

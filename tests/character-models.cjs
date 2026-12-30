@@ -104,11 +104,11 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
     if (WHO !== 'lord-malek') { console.log('ok character models', WHO); return; }
     const holo = await p.evaluate(async () => {
       const at = VB.P.pos.clone(); VB.cam.position.copy(at).add(new T.V(-3, 5.5, 5)); VB.cam.updateMatrixWorld();
-      const mount = async () => { const shown = T.mountMalek(at, VB.P.rig.parent);
+      const mount = async warm => { const shown = T.mountMalek(at, VB.P.rig.parent);
       for (let i = 0; i < 400 && !shown.rig.userData.figure.active; i++) { shown.update(1 / 30); await T.sleep(20); }
-      const f = shown.rig.userData.figure, flat = f.meshes.length > 0 && f.meshes.every(m => m.material.isMeshBasicMaterial && m.material.transparent); VB.draw(); shown.remove(); VB.draw(); return flat; };
+      const f = shown.rig.userData.figure, flat = f.meshes.length > 0 && f.meshes.every(m => m.material.isMeshBasicMaterial && m.material.transparent); if (warm) shown.group.traverse(o => { o.frustumCulled = false; }); VB.draw(); shown.remove(); VB.draw(); return flat; };
       const cold = async () => { await T.sleep(3200); VB.draw(); };
-      await mount(); await mount(); await cold(); const start = T.cost(); await mount(); await mount(); const flat = await mount(); await cold(); return { flat, start, end: T.cost() }; // the first mounts also fill the game's shared blade templates
+      await mount(true); await mount(true); await cold(); const start = T.cost(); await mount(); await mount(); const flat = await mount(); await cold(); return { flat, start, end: T.cost() }; // the first mounts fill the shared blade templates and draw every part, since his idle pose starts at random and can keep one out of view
     });
     assert.ok(holo.flat, 'the audience projection keeps its projected light'); assert.deepEqual(holo.end, holo.start, 'three more projections leave nothing behind');
     const duel = await p.evaluate(async () => {
