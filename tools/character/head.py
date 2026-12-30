@@ -3,7 +3,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from human import UPPER, bind_pose, unit
-from parts import PI, Part, grid_quads, interp, lock, merge_locks, sheet, smooth, dome, tube, lin
+from parts import PI, Part, box, grid_quads, interp, lock, merge_locks, sheet, smooth, dome, tube, lin
 
 def tris(Q): Q = np.asarray(Q); a = Q[:, [0, 1, 2]]; b = Q[:, [0, 2, 3]]; return np.concatenate([a, b[Q[:, 2] != Q[:, 3]]])
 def tree(V, Q): return BVHTree.FromPolygons([Vector(v) for v in V], [list(dict.fromkeys(q)) for q in np.asarray(Q).tolist()])
@@ -51,22 +51,24 @@ class Head:
     beard_on, age, under = True, 1.0, .42
     HAIRLINE = [(0, .215), (.30, .245), (.58, .315), (.80, .20), (.98, -.02), (1.14, -.26), (1.28, -.38), (1.42, -.12), (1.62, .0), (1.85, -.04), (2.02, -.30), (2.25, -.58), (2.7, -.80), (PI, -.86)]
     def hairline(self, a): return interp(self.HAIRLINE, np.abs(a))[..., 0]
-    def hair_swept_knot(self, pal, D):
+    def hair_swept_knot(self, pal, D, whorl=(0, .36, -1.0), knot=True, floor=0):
         """Hair drawn straight back from the hairline into a clasped knot."""
-        K = unit(np.array([0, .36, -1.0])); rng = np.random.default_rng(11); out = []
+        K = unit(np.array(whorl, float)); rng = np.random.default_rng(11); out = []
         dirs = lambda a, e: np.stack([np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)], -1)
         def slerp(d0, t): w = np.arccos(np.clip(np.sum(d0 * K, -1, keepdims=True), -1, .9999)); return (np.sin((1 - t) * w) * d0 + np.sin(t * w) * K) / np.sin(w)
         n = D['cap']; a = np.linspace(-PI, PI, n, endpoint=False); d0 = dirs(a, self.hairline(a)); T = np.linspace(0, .97, D['cap_rows']); lift = lambda t, d: (.0030 + .009 * np.sin(PI * np.clip(t * .95, 0, 1)) ** .8 * smooth(-.1, .7, d[..., 1]))
         rows = [];
-        for t in T: d = slerp(d0, t); rows.append(self.skull(d, lift(t, d) * smooth(-.02, .10, t) - .003 * (t == 0)))
+        for t in T: d = slerp(d0, t); rows.append(self.skull(d, lift(t, d) * smooth(-.02, .10, t) - .003 * (t == 0) + floor * (.55 + .45 * smooth(0, .12, t))))
         P = np.stack(rows); ridge = 1 + .08 * np.sin(a * 41)[None] * np.ones(len(T))[:, None]; col = pal['hair'][None, None] * (.72 + .22 * smooth(0, .3, T))[:, None, None] * ridge[..., None]
         cap = sheet('hair', P, col.reshape(-1, 3), 'head', closed=True, flip=False); self._out(cap); L = np.repeat(T, n + 1) * .22; cap.uv = np.stack([np.tile(np.linspace(0, 1, n + 1) * n / 7, len(T)), L * 5], 1); out.append(cap)
+        if floor: cap.lock = (cap.V[:, 2] > self.C[2] + .030) & (cap.V[:, 1] > self.C[1] + .012)  # the simplifier may not dent the hairline into the forehead
         ls = []
         for layer, (cnt, t0, w, th) in enumerate(D['locks']):
             for i in range(cnt):
                 x = (i + .5 * (layer % 2) + rng.uniform(-.25, .25)) / cnt * 2 * PI - PI; e = float(self.hairline(np.array(x))); d = dirs(np.array(x), np.array(e))[None]; s0 = t0 + rng.uniform(-.012, .05); s1 = min(1, .93 + rng.uniform(0, .07)); t = np.linspace(s0, s1, D['lock_steps'])[:, None]
-                dd = slerp(d, t); sway = np.cross(dd, K) * (rng.uniform(-.05, .05) * np.sin(PI * (t - s0) / (s1 - s0))); dd = unit(dd + sway); tt = t[:, 0]; pts = self.skull(dd, lift(tt, dd) * smooth(-.03, .10, tt) + .0003 + .0008 * layer + .0007 * rng.random()); pts[0] -= unit(pts[0] - self.C) * .003
+                dd = slerp(d, t); sway = np.cross(dd, K) * (rng.uniform(-.05, .05) * np.sin(PI * (t - s0) / (s1 - s0))); dd = unit(dd + sway); tt = t[:, 0]; pts = self.skull(dd, lift(tt, dd) * smooth(-.03, .10, tt) + .0003 + .0008 * layer + .0007 * rng.random() + floor * .8); pts[0] -= unit(pts[0] - self.C) * .003
                 c = pal['hair'] * rng.uniform(.80, 1.06) if rng.random() > .14 else pal['hair_dark'] * rng.uniform(1.0, 1.3); ls.append(lock(pts, pts - self.C, w * rng.uniform(.8, 1.2) * (1 if abs(x) < 2.3 else .8), th, D['lock_seg'], c, rng.random(), tip=.45, root=.10))
+        if not knot: out.append(merge_locks(ls, 'head')) if ls else None; return out
         # knot
         c = self.skull(K, .020); fwd = K; up = unit(np.array([0, 1, 0]) - fwd * fwd[1]); right = np.cross(up, fwd); m = np.eye(4); m[:3, :3] = np.stack([right, -fwd, np.cross(right, -fwd)], 1); m[:3, 3] = c + fwd * .030; r = .031; rr = [(0, .3), (.18, .74), (.42, 1), (.68, .96), (.88, .62), (1, .1)]
         out.append(tube('hair', m, [(z * r * 1.9 - r * .95 - .0, q * r, q * r * .92, 0, 0) for z, q in rr][::1], D['dot'] + 4, pal['hair'] * .8, 'head', close=(True, True)))
@@ -88,6 +90,85 @@ class Head:
             sweep = np.array([.16, 0, 0]) * smooth(.2, .8, dd[:, 2:3]) + np.cross(dd, K) * rng.uniform(-.16, .16); dd = unit(dd + sweep * q); lift = full(dd) * (.55 + .45 * np.sin(PI * (.15 + .75 * q[:, 0]))) + .0045 * q[:, 0] ** 2 * rng.uniform(.2, 1.3) + .0012; lift[0] = full(dd[:1])[0] * .45; pts = self.skull(dd, lift)
             c = pal['hair'] * rng.uniform(.85, 1.35) if rng.random() > .2 else pal['hair_dark'] * rng.uniform(1.0, 1.7); side = 1 - .35 * (abs(x) > 1.0) * (abs(x) < 2.2); ls.append(lock(pts, pts - self.C, wide * rng.uniform(.75, 1.2) * side, .0034, [3, 3, 4, 4][D['tier']], c, rng.random(), tip=.12, root=.4))
         out.append(merge_locks(ls, 'head')); return out
+    def hair_ponytail(self, pal, D, tie, whorl=(0, .62, -.80), drop=.215, back=.075, spread=.034, strands=True):
+        """Hair swept back to a high tie, falling as one tail; optional loose strands before the ears."""
+        out = self.hair_swept_knot(pal, D, whorl, knot=False, floor=.0062); K = unit(np.array(whorl, float)); c = self.skull(K, .016); rng = np.random.default_rng(29); tier = D['tier']
+        P0 = c; P1 = c + K * .075 + [0, .012, -.010]; P2 = c + [0, -drop * .45, -back - .012]; P3 = c + [0, -drop, -back + .022]
+        def spine(t): t = t[:, None]; return (1 - t) ** 3 * P0 + 3 * t * (1 - t) ** 2 * P1 + 3 * t * t * (1 - t) * P2 + t ** 3 * P3
+        steps = [6, 7, 9, 12][tier]; t = np.linspace(0, 1, steps); S = spine(t); T = unit(np.gradient(S, axis=0)); B = unit(np.cross(T, [1, 0, 0])); A = np.cross(B, T); fat = np.interp(t, [0, .10, .35, .7, 1], [.45, .72, 1, .78, .12]) * spread
+        ls = []; count = [9, 16, 30, 56][tier]; wide = [.017, .0135, .0105, .0080][tier]
+        for i in range(count):
+            a = i * 2.39996; r = np.sqrt((i + .5) / count); end = rng.uniform(.82, 1.0); q = t * end; Sq = spine(q); f = np.interp(q, t, fat) * r * (1 + .12 * np.sin(q * 7 + a)); off = A * (np.cos(a) * f * 1.15)[:, None] + B * (np.sin(a) * f * .85)[:, None]; pts = Sq + off
+            col = pal['hair'] * rng.uniform(.82, 1.22) if rng.random() > .18 else pal['hair_dark'] * rng.uniform(1.0, 1.4); ls.append(lock(pts, off + B * .002, wide * rng.uniform(.8, 1.2), wide * .42, [3, 3, 4, 4][tier], col, rng.random(), tip=.10, root=.55))
+        ls.append(lock(S[: steps - 1], B[: steps - 1], spread * .62, spread * .52, [5, 6, 7, 10][tier], pal['hair'] * .72, .3, tip=.15, root=.3))
+        if strands:
+            for s in (1, -1):
+                for k in range([1, 2, 3, 5][tier]):
+                    a0 = s * (.80 + .06 * k + rng.uniform(-.02, .02)); e0 = float(self.hairline(np.array(a0))) + .10; q = np.linspace(0, 1, [4, 5, 7, 9][tier]); a = a0 + s * .26 * q; e = e0 - (e0 + .46 + .05 * k) * q; d = np.stack([np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)], -1); pts = self.skull(d, .004 + .007 * np.sin(PI * q * .9) + .001 * k); ls.append(lock(pts, pts - self.C, [.0062, .0050, .0038, .0030][tier], .0016, 3, pal['hair'] * rng.uniform(.85, 1.2), rng.random(), tip=.10, root=.6))
+        out.append(merge_locks(ls, 'head')); up = unit(np.cross([1, 0, 0], K)); right = np.cross(up, K); m = np.eye(4); m[:3, :3] = np.stack([right, -K, np.cross(right, -K)], 1); m[:3, 3] = c + K * .020
+        out.append(tube('leather', m, [(-.011, .014, .014, 0, 0), (-.010, .0205, .0205, 0, 0), (.010, .0215, .0215, 0, 0), (.011, .015, .015, 0, 0)], D['dot'] + 4, tie, 'head')); return out
+
+    def hair_long(self, pal, D, coat, end=1.315):
+        """Long loose hair: swept back off the face, then falling behind the shoulders to the blades.
+        The fall follows the head above the collar and the back below it, so turning never drags it through a shoulder."""
+        out = self.hair_swept_knot(pal, D, (0, .50, -.87), knot=False, floor=.009); tier = D['tier']; rng = np.random.default_rng(41)
+        def column(a, q, lift, low):
+            """One fall of hair at angle a; q 0..1 runs from the crown down to height `low`."""
+            s = np.sign(a) or 1.0; aa = abs(a); top = q < .45; k = np.clip(q / .45, 0, 1); j = np.clip((q - .45) / .55, 0, 1)
+            el = .95 - 1.20 * k; d = np.stack([np.sin(a) * np.cos(el), np.sin(el), np.cos(a) * np.cos(el) + 0 * el], -1); P = self.skull(d, lift + .008)
+            y0 = self.skull(np.array([np.sin(a) * np.cos(-.25), np.sin(-.25), np.cos(a) * np.cos(-.25)]), lift + .008); th = s * (aa + (PI - aa) * .62 * smooth(0, .8, j)); y = y0[1] + (low - y0[1]) * j
+            back = coat(th, np.minimum(y, 1.474), .016 + lift); back[:, 1] = y; m = smooth(0, .75, j)[:, None]; start = np.tile(y0, (len(q), 1)); start[:, 1] = y; F = start * (1 - m) + back * m
+            return np.where(top[:, None], P, F)
+        def weights(P): k = smooth(1.44, 1.58, P[..., 1].ravel()); return {'head': k, 'torso': 1 - k}
+        n = [11, 15, 23, 35][tier]; rows = [8, 10, 14, 20][tier]; q = np.linspace(0, 1, rows); edge = 1.22
+        angles = np.linspace(edge, 2 * PI - edge, n); angles = np.where(angles > PI, angles - 2 * PI, angles)
+        lows = [end + .075 * (1 - smooth(1.3, 2.9, abs(a))) + .012 * np.sin(i * 2.7) for i, a in enumerate(angles)]
+        S = np.stack([column(a, q, .0, low) for a, low in zip(angles, lows)], 1)[::-1]; col = np.array([pal['hair'] * (.62 + .10 * np.sin(i * 1.9)) for i in range(n)]); col = np.tile(col, (rows, 1))
+        for flip in (False, True):
+            part = sheet('hair', S - (0 if not flip else np.array([0, 0, -.004])), col, weights(S), flip=flip); c = part.V[part.Q].mean(1)
+            nn = np.cross(part.V[part.Q[:, 1]] - part.V[part.Q[:, 0]], part.V[part.Q[:, 2]] - part.V[part.Q[:, 0]])
+            if (np.sum(nn * (c - [0, 0, self.C[2]]) * [1, 0, 1]) < 0) != flip: part.Q = part.Q[:, ::-1]
+            out.append(part)
+        ls = []; count = [16, 30, 58, 110][tier]; wide = [.024, .019, .0135, .0095][tier]
+        for i in range(count):
+            u = (i + .5 + rng.uniform(-.3, .3)) / count; a = edge - .10 + (2 * PI - 2 * edge + .20) * u; a = a - 2 * PI if a > PI else a
+            low = end + .085 * (1 - smooth(1.3, 2.9, abs(a))) + rng.uniform(-.028, .030); t = np.linspace(rng.uniform(0, .10), 1, [6, 8, 11, 16][tier]); pts = column(a, t, .002 + .006 * rng.random(), low); pts[:, 0] += .004 * np.sin(t * 9 + i) * t
+            nrm = (pts - [0, 0, self.C[2]]) * [1, 0, 1]; c = pal['hair'] * rng.uniform(.9, 1.5) if rng.random() > .25 else pal['hair_dark'] * rng.uniform(1.0, 1.6); v = lock(pts, nrm + [0, .001, 0], wide * rng.uniform(.8, 1.2), .0028, [3, 3, 4, 4][tier], c, rng.random(), tip=.10, root=.5); ls.append(v)
+        for s in (1, -1):  # one long strand before each ear
+            for k in range([1, 2, 3, 4][tier]):
+                t = np.linspace(0, 1, [6, 7, 9, 12][tier]); a = s * (.86 + .10 * k); e = .42 - .55 * np.clip(t / .5, 0, 1); d = np.stack([np.sin(a + s * .25 * t) * np.cos(e), np.sin(e), np.cos(a + s * .25 * t) * np.cos(e)], -1); pts = self.skull(d, .006 + .002 * k); j = np.clip((t - .5) / .5, 0, 1); pts[:, 1] -= .105 * j; pts[:, 0] += s * .004 * j
+                ls.append(lock(pts, pts - self.C, [.013, .011, .0085, .0065][tier], .0022, 3, pal['hair'] * rng.uniform(.95, 1.4), rng.random(), tip=.08, root=.6))
+        hair = merge_locks(ls, 'head'); hair.W = weights(hair.V); out.append(hair); return out
+
+    def brow_goggles(self, pal, D, frame, lens, strap, rise=.056):
+        """Work goggles pushed up on the brow: a strap round the skull and two framed lenses."""
+        e, _ = self.marks(); n = [24, 30, 42, 64][D['tier']]; a = np.linspace(-PI, PI, n, endpoint=False); front = np.arcsin(np.clip((e[1] + rise - self.C[1]) / .100, -.9, .9)); el = front + (-.02 - front) * smooth(1.0, 2.9, np.abs(a))
+        lift = .0058 + .0125 * smooth(.45, 1.15, np.abs(a)); rows = []
+        for de, l in ((-.085, -.003), (-.072, .0035), (.072, .0035), (.085, -.003)):
+            ee = el + de; d = np.stack([np.sin(a) * np.cos(ee), np.sin(ee), np.cos(a) * np.cos(ee)], -1); rows.append(self.skull(d, lift + l))
+        band = sheet('leather', np.stack(rows), strap, 'head', closed=True); self._out(band); out = [band]
+        for s in (1, -1):
+            aa, ee = s * .34, front; d = np.array([np.sin(aa) * np.cos(ee), np.sin(ee), np.cos(aa) * np.cos(ee)]); p = self.skull(d, .0085); N = unit(d * [1, .55, 1]); up = unit(np.array([0, 1, 0]) - N * N[1]); right = np.cross(up, N); m = np.eye(4); m[:3, :3] = np.stack([right, -N, np.cross(right, -N)], 1); m[:3, 3] = p; seg = [8, 10, 14, 22][D['tier']]
+            out.append(tube('metal', m, [(-.006, .0245, .0215, 0, 0), (.006, .0255, .0225, 0, 0), (.0125, .0225, .0195, 0, 0), (.0135, .0185, .0155, 0, 0), (.009, .0178, .0150, 0, 0)], seg, frame, 'head'))
+            out.append(dome('eye', p + N * .009, N, .0170, .0055, lens, 'head', seg))
+        out.append(box('metal', self._on(front, .011), (.016, .007, .006), frame, 'head')); return out
+    def _on(self, el, lift):
+        d = np.array([0, np.sin(el), np.cos(el)]); m = np.eye(4); m[:3, :3] = np.stack([[1, 0, 0], [0, np.cos(el), -np.sin(el)], d], 1); m[:3, 3] = self.skull(d, lift); return m
+
+    def horns(self, D, bone, dark, size=1.0, az=1.02, el=.62, path=((0, 0, 0), (.055, .016, -.004), (.090, .062, .006), (.082, .122, .034)), radius=.024):
+        """A pair of ridged horns rooted on the skull, swept out, up and a little forward."""
+        out = []; rows = [8, 11, 17, 33][D['tier']]; seg = [7, 8, 12, 20][D['tier']]
+        for s in (1, -1):
+            d = np.array([s * np.sin(az) * np.cos(el), np.sin(el), np.cos(az) * np.cos(el)]); base = self.skull(d, -.010); P = base + np.array(path, float) * [s, 1, 1] * size
+            t = np.linspace(0, 1, rows)[:, None]; C = (1 - t) ** 3 * P[0] + 3 * t * (1 - t) ** 2 * P[1] + 3 * t * t * (1 - t) * P[2] + t ** 3 * P[3]; T = unit(np.gradient(C, axis=0)); A = unit(np.cross(T, [0, 0, 1])); B = np.cross(T, A); tt = t[:, 0]
+            ridge = 1 + (.17 * np.abs(np.sin(tt * PI * 8)) ** .5 - .11) * (1 - tt) * (D['tier'] >= 2); r = radius * size * (1 - .93 * tt ** 1.15) * ridge; ang = np.arange(seg) / seg * 2 * PI
+            V = C[:, None] + A[:, None] * (np.cos(ang)[None] * r[:, None])[..., None] + B[:, None] * (np.sin(ang)[None] * r[:, None] * .86)[..., None]
+            col = dark[None] + (bone - dark)[None] * smooth(0, .55, tt)[:, None]; col = col * (.72 + .28 * (ridge > 1.0))[:, None] if D['tier'] >= 2 else col; col = np.repeat(col[:, None], seg, 1)
+            part = sheet('ceramic', V, col.reshape(-1, 3), 'head', closed=True); q = part.Q; mid = part.V[q].mean(1); axis = C[np.argmin(np.linalg.norm(mid[:, None] - C[None], axis=2), axis=1)]
+            if np.sum(np.cross(part.V[q[:, 1]] - part.V[q[:, 0]], part.V[q[:, 2]] - part.V[q[:, 0]]) * (mid - axis)) < 0: part.Q = q[:, ::-1]
+            out.append(part)
+        return out
+
     def _out(self, part):
         n = np.cross(part.V[part.Q[:, 1]] - part.V[part.Q[:, 0]], part.V[part.Q[:, 2]] - part.V[part.Q[:, 0]]); c = part.V[part.Q].mean(1) - self.C
         if np.sum(n * c) < 0: part.Q = part.Q[:, ::-1]

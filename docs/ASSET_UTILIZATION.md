@@ -113,6 +113,22 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `odessa-medium` | Mounted | Near-field medium quality of odessa; same joints, bounds and draw count |
 | `odessa-high` | Mounted | Near-field high quality of odessa; same joints, bounds and draw count |
 | `odessa-ultra` | Mounted | Near-field ultra quality of odessa; same joints, bounds and draw count |
+| `tamsin` | Mounted | crowd.js named contact through people.js FIGURES; software WebGL verified, physical device pending |
+| `tamsin-medium` | Mounted | Near-field medium quality of tamsin; same joints, bounds and draw count |
+| `tamsin-high` | Mounted | Near-field high quality of tamsin; same joints, bounds and draw count |
+| `tamsin-ultra` | Mounted | Near-field ultra quality of tamsin; same joints, bounds and draw count |
+| `brannik` | Mounted | crowd.js named contact through people.js FIGURES; software WebGL verified, physical device pending |
+| `brannik-medium` | Mounted | Near-field medium quality of brannik; same joints, bounds and draw count |
+| `brannik-high` | Mounted | Near-field high quality of brannik; same joints, bounds and draw count |
+| `brannik-ultra` | Mounted | Near-field ultra quality of brannik; same joints, bounds and draw count |
+| `sable` | Mounted | crowd.js named contact through people.js FIGURES; software WebGL verified, physical device pending |
+| `sable-medium` | Mounted | Near-field medium quality of sable; same joints, bounds and draw count |
+| `sable-high` | Mounted | Near-field high quality of sable; same joints, bounds and draw count |
+| `sable-ultra` | Mounted | Near-field ultra quality of sable; same joints, bounds and draw count |
+| `townsfolk` | Mounted | crowd.js, every street crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending |
+| `townsfolk-medium` | Mounted | crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as townsfolk |
+| `townsfolk-high` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as townsfolk |
+| `townsfolk-ultra` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as townsfolk |
 | `valech-hero` | Mounted | prologue-bridge.js opening cinematic; rendered desktop and phone with software WebGL |
 | `officer-quill` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
 | `receipt-returns` | Mounted | kharuun-orbit-survey.js, prologue-bridge.js (source consumer; rendered verification outstanding) |

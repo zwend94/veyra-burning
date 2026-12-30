@@ -60,6 +60,7 @@ def skin(H, uv_head, uv_hand, inner, pal, size=1024):
     tint(np.clip(g(.042, m[1] + .040, .022, .020) * (.7 + .5 * mot) + g(0, m[1] + .034, .014, .012) * .9 + ear * .55 + hand * .30 * np.clip(fbm(P, 140, 8) + .2, 0, 1), 0, 1), [1.02, .72, .66])
     tint(g(e[0], e[1] - .013, .017, .0075) * (.35 + .40 * H.age) + g(e[0], e[1] + .008, .018, .007) * .5, [.80, .64, .66]); tint(g(.022, m[1] + .028, .008, .016) * .35, [.84, .70, .66])
     spots = smooth(.52, .62, fbm(P, 210, 31, 1)) * smooth(-.2, .4, fbm(P, 30, 12)); tint(spots * .55 * H.age * np.maximum(smooth(1.66, 1.70, y), hand), [.70, .58, .50])
+    if getattr(H, 'freckles', 0): tint(smooth(.30, .55, fbm(P, 330, 71, 1)) * np.maximum(g(.030, e[1] - .020, .026, .014), g(0, e[1] - .012, .022, .014)) * H.freckles, [.72, .55, .42])
     lips = lip * face * (np.abs(y - m[1]) < .022); tint(np.clip(lips, 0, 1) * .85, [.80, .52, .52]); seam = np.exp(-((y - m[1] - .0012) / .0014) ** 2) * (x < .027) * lips; tint(seam, [.45, .30, .30])
     # lids and lash line hug the eyeball
     d = np.minimum(np.linalg.norm(P - e, axis=-1), np.linalg.norm(P - e * [-1, 1, 1], axis=-1)); r = getattr(H, 'eye_r', .0155); tint((1 - smooth(r + .0005, r + .0032, d)) * face * (z > .05), [.34, .24, .22])
