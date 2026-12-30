@@ -47,7 +47,7 @@ const {open}=require('./lib.cjs');
   const key=k=>visibleClick(p.locator('[data-k="'+k+'"]'));
   const pre=await read();await key('row-scrap');await key('do-buy');const bought=await read();
   assert.equal(bought.credits,pre.credits-pre.buy);assert.equal(bought.n,pre.n+1);assert.equal(bought.stock,pre.stock-1);
-  await key('tab-sell');await key('row-steam_bun');await key('do-sell');const sold=await read();
+  await key('tab-sell');await key('row-cscrap');await key('do-sell');const sold=await read();
   assert.equal(sold.credits,bought.credits+bought.sell);assert.equal(sold.n,pre.n);assert.equal(sold.stock,bought.stock);
   console.log('actual shared merchant receipt',JSON.stringify({pre,bought,sold}));await p.shot('sorting-hall-'+device+'-receipt');
   await key('close');await p.sim(.25);await walk(start);await p.shot('sorting-hall-'+device+'-return');

@@ -12,14 +12,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Confirm exact candidate and only diagnostic files
         run: |
           git diff --exit-code 7653ad8c4a40968112d1d965c7118d13ec57ffed HEAD -- js assets docs index.html
-          test "$(git rev-parse HEAD^)" = 7653ad8c4a40968112d1d965c7118d13ec57ffed
+          test "$(git rev-parse HEAD~2)" = 7653ad8c4a40968112d1d965c7118d13ec57ffed
           test "$(git rev-parse 7653ad8c4a40968112d1d965c7118d13ec57ffed^{tree})" = eff2bb98fb01104a1a3b276e64da7f40517bef32
       - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
         id: pw
