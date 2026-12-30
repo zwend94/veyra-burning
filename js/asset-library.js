@@ -182,9 +182,20 @@ export function decodeLibraryGLB(buffer,profile=null) {
   return {scene:nodes[0],animations,triangles,draws,dispose(){if(disposed)return;disposed=true;for(const g of geometries)g.dispose();for(const m of made.values())m.dispose();}};
 }
 
+// A package's own manifest rows. Each shard stays inside the one-manifest
+// limits and may not reuse an ID already listed.
+export function mergeManifestShard(base,shard){
+  ok(Array.isArray(shard)&&shard.length<=ASSET_LIMITS.registry&&
+    new TextEncoder().encode(JSON.stringify(shard)).byteLength<=ASSET_LIMITS.manifestBytes,'manifest shard limit');
+  const ids=new Set(base.map(a=>a.id));
+  for(const a of shard){ok(a&&typeof a.id==='string'&&a.id.length>0&&a.id.length<=80&&!ids.has(a.id),'manifest asset id');ids.add(a.id);}
+  return [...base,...shard];
+}
+
 export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget(),renderer=()=>null}={}) {
   const entries=new Map(),waiting=[],held={bytes:0,triangles:0};
-  let manifest,leases=0,loading=0,gpuBytes=0;
+  let manifest,sharded,leases=0,loading=0,gpuBytes=0;
+  const shardRows=[];
   // Cancel queued downloads before they take a slot. An active parse keeps
   // its reservation until its worker returns and any late result is disposed.
   async function inTurn(work, signal){
@@ -199,7 +210,7 @@ export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget(
     try{signal.throwIfAborted();return await work();}
     finally{const next=waiting.shift();if(next)next();else loading--;}
   }
-  async function listing() {
+  async function baseListing() {
     manifest??=(async()=>{
       const signal=AbortSignal.timeout(ASSET_LIMITS.loadTimeoutMs);
       const r=await fetcher(new URL('assets/manifest.json',root),{signal});ok(r.ok,'manifest unavailable');
@@ -210,6 +221,16 @@ export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget(
       return v.assets;
     })().catch(e=>{manifest=null;throw e;});
     return manifest;
+  }
+  async function listing() {
+    const base=await baseListing();
+    if(!shardRows.length)return base;
+    return sharded??=mergeManifestShard(base,shardRows);
+  }
+  async function addShard(rows) {
+    const base=await baseListing();
+    mergeManifestShard(mergeManifestShard(base,shardRows),rows);
+    shardRows.push(...structuredClone(rows));sharded=null;
   }
   function finish(entry) {
     entry.decoded?.dispose();
@@ -302,7 +323,7 @@ export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget(
         release(){if(released)return;scene.removeFromParent();try{decoded.disposeInstance?.(scene);}finally{release();}}};
     }catch(error){release();throw error;}
   }
-  return {get,listing,usage:()=>({...held,loading,queued:waiting.length}),resources:()=>({gpuBytes,resident:entries.size,leases})};
+  return {get,listing,addShard,usage:()=>({...held,loading,queued:waiting.length}),resources:()=>({gpuBytes,resident:entries.size,leases})};
 }
 let assetRenderer;
 export function setAssetRenderer(renderer){assetRenderer=renderer;}
@@ -313,6 +334,7 @@ export const acquireAsset=(id,options)=>library.get(id,options).catch(e=>{
   throw e;
 });
 export const assetManifest=()=>library.listing();
+export const addManifestShard=rows=>library.addShard(rows);
 
 // Variants use the same bounded, reference-counted model leases as native assets.
 export { registerAssetVariant, assetVariant, assetVariants } from './asset-variants.js';
