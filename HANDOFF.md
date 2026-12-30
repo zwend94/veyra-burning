@@ -9,7 +9,9 @@ The existing #502 branch combines the planet packages, Foundry aisle paint from 
 - #495 Resolute needs ordinary purchase, boarding and locker checks. #497 private rest and #501 standing orbital dispatch need ordinary input and Continue evidence. Keep those branches available to their owners.
 ## Authored animation prototype, 2026-12-30
 
-Branch `feature/animation-production`, draft PR #514, not merged or deployed. Odessa and the Halden crowd play Blender-authored clips over the shared rig; see [ANIMATION_PIPELINE.md](docs/ANIMATION_PIPELINE.md) for use, limits and next steps. Stopped there on purpose: expanding to more people needs the owner to ask.
+#514 is merged into main. Odessa and the Halden crowd play Blender-authored clips over the shared rig; see [ANIMATION_PIPELINE.md](docs/ANIMATION_PIPELINE.md) for use, limits and next steps. Stopped there on purpose: expanding to more people needs the owner to ask.
+
+Merged by #523: `tools/animation/retarget.py` converts clips from a CC0 pack; `sit` and `explain` are converted, the rest stay authored.
 
 ## Sevenbridge memory, 2026-12-30
 

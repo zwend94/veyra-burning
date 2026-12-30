@@ -1,4 +1,16 @@
 
+## Converted free clips (#523) — 2026-12-30
+
+Software Chromium in a cloud container. No physical device.
+
+- `node tests/suite.cjs --tier=1 node-`: 159 of 159 pass. `tests/animation.mjs` also checks that the converted clips are CC0 and shipped as `library.json` holds them.
+- `tests/animation-live.cjs`, desktop and phone viewports: pass, including `explain` in Odessa's real conversation and `sit` on a Slack Hawser patron.
+- `retarget.py` gave the same `library.json` twice; converting the authored data without the library left `js/anim-data.js` unchanged.
+- Looked at: converted against authored still poses on Odessa's rig. Motion was judged from the channel ranges, not watched.
+- After merging main with #502, which changes `js/crowd.js`: the in-game animation check passed again at both sizes.
+- Not rerun: frame budgets, crowd figures and the model check. No runtime module changed; the clip data went from 86 to 83 KB.
+
+
 ## Master integration candidate — #502
 
 | Source PR | Exact source head | Scope in the candidate |
@@ -10,6 +22,7 @@
 | #516 | `0a6dbfa20fc50e92274d82f966efaa0003a84acd` | Independent runtime checks and Sevenbridge memory handoff |
 
 Documentation conflicts were resolved by preserving evidence from both sources. The vendor authoring fixture now runs through Tier 1 with the asset group. Check the combined native city fingerprint, asset capacity and lifecycle, exact candidate Acceptance, and desktop/touch routes before release. The [prior #502 evidence](https://github.com/zwend94/veyra-burning/pull/502) includes the isolated touch pass and the earlier grouped peak failure. Production verification is pending a merge.
+
 ## Authored animation prototype (#514) — 2026-12-30
 
 Software Chromium in a cloud container. No physical device.
