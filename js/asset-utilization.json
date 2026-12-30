@@ -399,46 +399,6 @@
     "status": "Mounted",
     "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending)"
   },
-  "cargo-tug-medium": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun orbital waystations and lanes: near-field medium detail within 90 m, 3,916 triangles / 3 draws; original `cargo-tug` placement, collision and envelope unchanged."
-  },
-  "cargo-tug-high": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun orbital waystations and lanes: near-field high detail within 90 m, 10,050 triangles / 3 draws; original `cargo-tug` placement, collision and envelope unchanged."
-  },
-  "docking-arm-medium": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun waystations: near-field medium detail within 110 m, 3,370 triangles / 3 draws; original `docking-arm` placement, collision and envelope unchanged."
-  },
-  "docking-arm-high": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun waystations: near-field high detail within 110 m, 9,208 triangles / 3 draws; original `docking-arm` placement, collision and envelope unchanged."
-  },
-  "station-hub-medium": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun waystations and the Veyra depot: near-field medium detail within 130 m, 3,394 triangles / 3 draws; original `station-hub` placement, collision and envelope unchanged."
-  },
-  "station-hub-high": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun waystations and the Veyra depot: near-field high detail within 130 m, 9,230 triangles / 3 draws; original `station-hub` placement, collision and envelope unchanged."
-  },
-  "station-ring-medium": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun waystations: near-field medium detail within 110 m, 3,332 triangles / 3 draws; original `station-ring` placement, collision and envelope unchanged."
-  },
-  "station-ring-high": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun waystations: near-field high detail within 110 m, 8,018 triangles / 3 draws; original `station-ring` placement, collision and envelope unchanged."
-  },
-  "hangar-bay-medium": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun waystations: near-field medium detail within 90 m, 2,518 triangles / 3 draws; original `hangar-bay` placement, collision and envelope unchanged."
-  },
-  "hangar-bay-high": {
-    "status": "Mounted",
-    "locations": "Veyra and Kharuun waystations: near-field high detail within 90 m, 6,838 triangles / 3 draws; original `hangar-bay` placement, collision and envelope unchanged."
-  },
   "transit-stop-medium": {
     "status": "Mounted",
     "locations": "Dominion Quarter and Chandra, nearest shelter only in the Quarter: near-field medium detail within 24 m, 1,136 triangles / 3 draws; original `transit-stop` placement, collision and envelope unchanged."
@@ -939,14 +899,6 @@
     "status": "Mounted",
     "locations": "chandra.js; Dominion Quarter arcades (metro-plan.js); Halden Concord Road approach exhibit"
   },
-  "elyndra-monitoring-skiff-medium": {
-    "status": "Mounted",
-    "locations": "Elyndra archipelago and orbit: near-field medium detail within 45 m, 2,362 triangles / 3 draws; original `elyndra-monitoring-skiff` placement, collision and envelope unchanged."
-  },
-  "elyndra-monitoring-skiff-high": {
-    "status": "Mounted",
-    "locations": "Elyndra archipelago and orbit: near-field high detail within 45 m, 5,484 triangles / 3 draws; original `elyndra-monitoring-skiff` placement, collision and envelope unchanged."
-  },
   "metro-corner-storefront-medium": {
     "status": "Mounted",
     "locations": "Dominion Quarter districts (js/metro.js), only where the district allowance has room; within 34 m, 2,814 triangles / 3 draws; original `metro-corner-storefront` placement, collision and envelope unchanged."
@@ -954,14 +906,6 @@
   "metro-corner-storefront-high": {
     "status": "Partial",
     "locations": "Dominion Quarter districts (js/metro.js), wired but not shown: the district allowance has no room at any shop; within 34 m, 9,220 triangles / 3 draws; original `metro-corner-storefront` placement, collision and envelope unchanged."
-  },
-  "zenith-dining-booth-medium": {
-    "status": "Mounted",
-    "locations": "Footings public seating and Habes: near-field medium detail within 14 m, 2,446 triangles / 3 draws; original `zenith-dining-booth` placement, collision and envelope unchanged."
-  },
-  "zenith-dining-booth-high": {
-    "status": "Mounted",
-    "locations": "Footings public seating and Habes: near-field high detail within 14 m, 5,518 triangles / 3 draws; original `zenith-dining-booth` placement, collision and envelope unchanged."
   },
   "valech-hero": {
     "status": "Mounted",
@@ -1024,11 +968,67 @@
     "locations": "Near-field ultra quality of odessa; same joints, bounds and draw count"
   },
   "market-vendor-medium": {
-    "status": "Exception",
-    "locations": "Exact historical Apache-2.0 candidate in character catalogue shard; no automatic substitution or native mount acceptance."
+    "status": "Partial",
+    "locations": "Exact original Apache-2.0 geometry; bounded native Metro two-material replacement at the existing Legation anchor as High fallback; native source verified, separate rendered Medium and physical-device acceptance pending."
   },
   "market-vendor-high": {
-    "status": "Exception",
-    "locations": "Exact historical Apache-2.0 candidate in character catalogue shard; no automatic substitution or native mount acceptance."
+    "status": "Mounted",
+    "locations": "Exact original Apache-2.0 geometry; bounded native Metro two-material High replacement at the existing Tacet Lamp Stall anchor, ordinary desktop/touch software render and original scene ceilings passed; physical-device acceptance pending."
+  },
+  "cargo-tug-medium": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun orbital waystations and lanes: near-field medium detail within 90 m, 3,916 triangles / 3 draws; original `cargo-tug` placement, collision and envelope unchanged."
+  },
+  "cargo-tug-high": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun orbital waystations and lanes: near-field high detail within 90 m, 10,050 triangles / 3 draws; original `cargo-tug` placement, collision and envelope unchanged."
+  },
+  "docking-arm-medium": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations: near-field medium detail within 110 m, 3,370 triangles / 3 draws; original `docking-arm` placement, collision and envelope unchanged."
+  },
+  "docking-arm-high": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations: near-field high detail within 110 m, 9,208 triangles / 3 draws; original `docking-arm` placement, collision and envelope unchanged."
+  },
+  "station-hub-medium": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations and the Veyra depot: near-field medium detail within 130 m, 3,394 triangles / 3 draws; original `station-hub` placement, collision and envelope unchanged."
+  },
+  "station-hub-high": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations and the Veyra depot: near-field high detail within 130 m, 9,230 triangles / 3 draws; original `station-hub` placement, collision and envelope unchanged."
+  },
+  "station-ring-medium": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations: near-field medium detail within 110 m, 3,332 triangles / 3 draws; original `station-ring` placement, collision and envelope unchanged."
+  },
+  "station-ring-high": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations: near-field high detail within 110 m, 8,018 triangles / 3 draws; original `station-ring` placement, collision and envelope unchanged."
+  },
+  "hangar-bay-medium": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations: near-field medium detail within 90 m, 2,518 triangles / 3 draws; original `hangar-bay` placement, collision and envelope unchanged."
+  },
+  "hangar-bay-high": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations: near-field high detail within 90 m, 6,838 triangles / 3 draws; original `hangar-bay` placement, collision and envelope unchanged."
+  },
+  "elyndra-monitoring-skiff-medium": {
+    "status": "Mounted",
+    "locations": "Elyndra archipelago and orbit: near-field medium detail within 45 m, 2,362 triangles / 3 draws; original `elyndra-monitoring-skiff` placement, collision and envelope unchanged."
+  },
+  "elyndra-monitoring-skiff-high": {
+    "status": "Mounted",
+    "locations": "Elyndra archipelago and orbit: near-field high detail within 45 m, 5,484 triangles / 3 draws; original `elyndra-monitoring-skiff` placement, collision and envelope unchanged."
+  },
+  "zenith-dining-booth-medium": {
+    "status": "Mounted",
+    "locations": "Footings public seating and Habes: near-field medium detail within 14 m, 2,446 triangles / 3 draws; original `zenith-dining-booth` placement, collision and envelope unchanged."
+  },
+  "zenith-dining-booth-high": {
+    "status": "Mounted",
+    "locations": "Footings public seating and Habes: near-field high detail within 14 m, 5,518 triangles / 3 draws; original `zenith-dining-booth` placement, collision and envelope unchanged."
   }
 }

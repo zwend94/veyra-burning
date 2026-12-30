@@ -43,7 +43,8 @@ globalThis.document = doc; globalThis.window = globalThis; const keys = []; glob
 globalThis.innerWidth = 1280; globalThis.innerHeight = 720; globalThis.requestAnimationFrame = noop; globalThis.cancelAnimationFrame = noop; globalThis.devicePixelRatio = 1; globalThis.localStorage = { getItem: () => null, setItem: noop };
 Object.defineProperty(globalThis, 'navigator', { value: { getGamepads: () => [], userAgent: 'node' }, configurable: true });
 const {readFile}=await import('node:fs/promises');
-globalThis.fetch=async url=>{const u=new URL(url);assert.equal(u.protocol,'file:');const b=await readFile(u);return {ok:true,text:async()=>b.toString(),arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)};};
+const vendorBinaryRequests=[];
+globalThis.fetch=async url=>{const u=new URL(url);assert.equal(u.protocol,'file:');if(/market-vendor-(medium|high)[.]glb$/.test(u.pathname))vendorBinaryRequests.push(u.pathname.split('/').at(-1));const b=await readFile(u);return {ok:true,text:async()=>b.toString(),arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)};};
 const imp = p => import(new URL('js/' + p, root));
 const {G,V3,THREE}=await imp('core.js'),W=await imp('world.js');
 const P=await imp('metro-plan.js'),M=await imp('metro.js');
@@ -126,6 +127,102 @@ for(let i=0;i<8;i++)M.updateMetro(centre,1,0);assert.equal(M.metroStats().near,5
 
 // Run production lazy acquisition through the repository loader, not a mock GLB.
 globalThis.location={href:root.href};
+// Recovered vendor detail: actual native Tacet anchor, blocked metadata and
+// retry, real submitted counts and exact unaffected base matrices.
+{
+ const {assetResources,acquireRegional}=await imp('asset-library.js'),{VEYRA_VARIANTS}=await imp('regional-asset-variants.js'),anchors=P.parts.filter(p=>p.slot==='market-vendor'&&p.at),p=anchors.find(p=>p.d==='tacet');
+ assert.equal(anchors.length,5);assert.equal(anchors.at(-1),p);
+ const eye=V3(...p.at).add(V3(0,2,0)),away=eye.clone().add(V3(0,25,0)),far=V3(20000,30,20000);
+ const find=name=>W.roots.city.getObjectByName(name),base=()=>find('market-vendor-base'),detail=()=>find('market-vendor-detail');
+ const geometry=(g)=>g?.children.reduce((n,o)=>n+o.count*(o.geometry.index?.count??o.geometry.attributes.position.count)/3,0)??0;
+ const matrices=g=>g.children.map(o=>Array.from({length:o.count},(_,i)=>{const m=new THREE.Matrix4();o.getMatrixAt(i,m);return m.toArray()}));
+ const bytes=g=>g.index.array.byteLength+Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,0);
+ const watch=g=>g.children.map(o=>{const record={disposed:0};o.geometry.addEventListener('dispose',()=>record.disposed++);return record;});
+ async function verifyBatch(group,id){
+   const lease=await acquireRegional(VEYRA_VARIANTS)(id);
+   try{
+     lease.scene.updateMatrixWorld(true);const source=new Map();
+     lease.scene.traverse(o=>{if(o.isMesh){const list=source.get(o.material.name)||[];list.push(o);source.set(o.material.name,list);}});
+     assert.equal(source.size,2);assert.equal(group.children.length,2);
+     let backing=0;
+     for(const o of group.children){
+       assert.ok(o.userData.metroVendorBatch);const originals=source.get(o.material.name);assert.ok(originals?.length);
+       const mat=originals[0].material;
+       for(const key of ['flatShading','roughness','metalness','opacity','transparent','side','vertexColors'])assert.equal(o.material[key],mat[key],id+' same material '+key);
+       assert.deepEqual(o.material.color?.toArray(),mat.color?.toArray());
+       let v=0,index=0;const g=o.geometry;
+       for(const original of originals){
+         const a=original.geometry,src=a.attributes.position,c=g.attributes.position;
+         assert.deepEqual(Object.keys(g.attributes).sort(),Object.keys(a.attributes).sort());
+         for(let j=0;j<src.count;j++){
+           const expected=V3(src.getX(j),src.getY(j),src.getZ(j)).applyMatrix4(original.matrixWorld);
+           assert.deepEqual([c.getX(v+j),c.getY(v+j),c.getZ(v+j)],expected.toArray().map(Math.fround),id+' exact transformed position');
+         }
+         for(const [name,attr] of Object.entries(a.attributes))if(name!=='position'){
+           assert.deepEqual(g.attributes[name].array.slice(v*attr.itemSize,(v+attr.count)*attr.itemSize),attr.array,id+' exact '+name);
+         }
+         for(let j=0;j<a.index.count;j++)assert.equal(g.index.getX(index+j),v+a.index.getX(j),id+' exact indexed triangle');
+         v+=src.count;index+=a.index.count;
+       }
+       assert.equal(v,g.attributes.position.count);assert.equal(index,g.index.count);
+       assert.equal(bytes(g),originals.reduce((n,x)=>n+bytes(x.geometry),0),'no enlarged merged backing');
+       backing+=bytes(g);
+     }
+     return backing;
+   }finally{lease.release();}
+ }
+ const collision=()=>JSON.stringify(anchors.map(a=>W.solid(a.at[0],a.at[1]+.7,a.at[2],1,1).map(b=>[b.x0,b.x1,b.y0,b.y1,b.z0,b.z1])));
+ const settle=async(eye,q)=>{let was='';for(let i=0,same=0;i<200&&same<10;i++){M.updateMetro(eye,.6,q);await new Promise(r=>setTimeout(r,15));const m=M.metroStats(),key=JSON.stringify([m.assetSlots,m.details,m.assetTriangles,assetResources().loading,assetResources().queued,assetResources().leases]);same=key===was?same+1:0;was=key;}return M.metroStats();};
+ const actualFetch=globalThis.fetch,requests=[];let offline=true;
+ globalThis.fetch=async (url,options)=>{
+   const u=new URL(url);if(u.pathname.endsWith('/manifest-characters.json')){requests.push('metadata');assert.ok(u.searchParams.has('sha256'));if(offline)throw Error('fixture offline');}
+   return actualFetch(url,options);
+ };
+ try{
+   const before=await settle(eye,2);assert.ok(base(),'canonical five vendor anchors mounted at the actual native Tacet eye');
+   assert.equal(geometry(base()),21000);assert.equal(detail(),undefined);assert.equal(requests.filter(r=>r==='metadata').length,1,'failed shard is not retried each frame');assert.deepEqual(vendorBinaryRequests,[],'no detail binary fetched before shard validation');
+   const original=matrices(base()),solids=collision(),baseOwned=watch(base()),baseBytes=await verifyBatch(base(),'market-vendor');assert.equal(original.length,2);assert.ok(original.every(m=>m.length===5));assert.ok(before.assetTriangles-before.kitTriangles<=90000);
+   offline=false;
+   await settle(away,2);
+   assert.equal(detail(),undefined);
+   const high=await settle(eye,2);
+   assert.ok(high.details.includes('market-vendor-high'),'exact recovered High keeper admitted at surveyed Tacet anchor '+JSON.stringify(high));
+   assert.equal(requests.filter(r=>r==='metadata').length,2);assert.ok(vendorBinaryRequests.includes('market-vendor-high.glb'));
+   assert.equal(detail().children.length,2);const highOwned=watch(detail()),highBytes=await verifyBatch(detail(),'market-vendor-high');
+   assert.equal(geometry(base()),16800);assert.equal(geometry(detail()),5348);
+   assert.deepEqual(matrices(base()),original.map(m=>m.slice(0,4)));
+   assert.deepEqual(matrices(detail()),original.map(m=>[m[4]]));
+   assert.equal(collision(),solids);assert.ok(high.assetTriangles-high.kitTriangles<=90000);
+   assert.equal(high.assetTriangles,before.assetTriangles+1148,'exact incremental submitted cost at the same settled native eye');
+   const highLeases=assetResources().leases;
+   const restored=await settle(away,2);
+   assert.equal(detail(),undefined);assert.equal(geometry(base()),21000);assert.deepEqual(highOwned.map(r=>r.disposed),[1,1]);assert.deepEqual(baseOwned.map(r=>r.disposed),[0,0]);
+   assert.deepEqual(matrices(base()),original);assert.equal(collision(),solids);
+   const again=await settle(eye,2);assert.ok(again.details.includes('market-vendor-high'));assert.equal(assetResources().leases,highLeases);
+   assert.deepEqual(matrices(base()),original.map(m=>m.slice(0,4)));assert.deepEqual(matrices(detail()),original.map(m=>[m[4]]));
+   // Approach another already-instanced keeper. This exercises moving a non-last
+   // index rather than simply decrementing the number of submitted instances.
+   const next=V3(...anchors[1].at).add(V3(0,2,0)),other=await settle(next,2);
+   assert.ok(other.details.includes('market-vendor-medium'),'actual existing Legation anchor admits Medium fallback in High within remaining room');
+   assert.equal(geometry(base()),16800);assert.equal(geometry(detail()),4404);const mediumOwned=watch(detail()),mediumBytes=await verifyBatch(detail(),'market-vendor-medium');
+   assert.deepEqual(matrices(base()),original.map(m=>[m[0],m[4],m[2],m[3]]),'non-last anchor compacts by moving only the last matrix');
+   assert.deepEqual(matrices(detail()),original.map(m=>[m[1]]));assert.equal(collision(),solids);
+   assert.ok(other.assetTriangles-other.kitTriangles<=90000&&other.kitTriangles<=18000);
+   assert.ok(vendorBinaryRequests.includes('market-vendor-medium.glb'));
+   const returnHigh=await settle(eye,2);
+   assert.ok(returnHigh.details.includes('market-vendor-high'));assert.deepEqual(mediumOwned.map(r=>r.disposed),[1,1]);assert.deepEqual(matrices(base()),original.map(m=>m.slice(0,4)),'non-last compaction reverses before the next anchor');
+   assert.deepEqual(matrices(detail()),original.map(m=>[m[4]]));
+   // The existing 45k Medium-wide admission may refuse this entire base slot;
+   // it must neither fake a detail nor breach the cap. Shard remains metadata only.
+   const medium=await settle(eye,1);assert.ok(medium.assetTriangles-medium.kitTriangles<=45000);
+   if(detail()){assert.ok(medium.details.includes('market-vendor-medium'));assert.equal(geometry(base()),16800);assert.equal(geometry(detail()),4404);}
+   else if(base())assert.equal(geometry(base()),21000);
+   const low=await settle(eye,0);assert.ok(!base()&&!detail());assert.deepEqual(baseOwned.map(r=>r.disposed),[1,1]);assert.deepEqual(low.assetSlots,[]);assert.deepEqual(low.details,[]);
+   await settle(far,2);assert.ok(!base()&&!detail());M.releaseMetro();
+   assert.equal(assetResources().leases,0);assert.equal(assetResources().resident,0);
+   report.vendorDetail={baseline:before.assetTriangles,high:high.assetTriangles,incremental:1148,medium:medium.details,highFallback:other.details,restored:restored.assetTriangles,leases:highLeases,requests,vendorBinaryRequests,privateBacking:{base:baseBytes,medium:mediumBytes,high:highBytes}};
+ }finally{globalThis.fetch=actualFetch;}
+}
 for(const id of ['dom-assembly-entrance','tacet-gate','dom-standard']){
  const p=P.parts.find(p=>p.slot===id&&p.at), eye=V3(...p.at).add(V3(0,2,0));
  const end=Date.now()+4000;

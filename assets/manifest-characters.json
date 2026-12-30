@@ -700,10 +700,10 @@
       "id": "market-vendor-medium",
       "path": "assets/characters/market-vendor-medium.glb",
       "format": "glb",
-      "title": "Market vendor — recovered medium candidate",
+      "title": "Market vendor — medium detail",
       "family": "cast",
       "facing": "+Z",
-      "use": "Held native-quality candidate for market-vendor; no automatic substitution or gameplay activation. Review-only explicit asset inspection.",
+      "use": "Optional existing Metro decorative keeper detail; the canonical anchor and collider are unchanged.",
       "creator": "Veyra Burning contributors",
       "license": "Apache-2.0",
       "attribution": "Project LICENSE applies; no separate third-party credit.",
@@ -749,18 +749,20 @@
           0.175
         ]
       },
-      "lod": "Recovered medium geometry for canonical market-vendor; pending scoped quality admission",
+      "variantOf": "market-vendor",
+      "qualityTier": 1,
+      "lod": "Near-field quality medium; replaces one canonical instance within the existing triangle allowance",
       "optimization": "Original compact rigid jointed geometry and four unchanged authored clips; no external assets.",
-      "status": "Exception — recovered exact original, automatic quality selection intentionally disabled"
+      "status": "Exact original recovered geometry; Metro replacement, rendered acceptance tracked separately"
     },
     {
       "id": "market-vendor-high",
       "path": "assets/characters/market-vendor-high.glb",
       "format": "glb",
-      "title": "Market vendor — recovered high candidate",
+      "title": "Market vendor — high detail",
       "family": "cast",
       "facing": "+Z",
-      "use": "Held native-quality candidate for market-vendor; no automatic substitution or gameplay activation. Review-only explicit asset inspection.",
+      "use": "Optional existing Metro decorative keeper detail; the canonical anchor and collider are unchanged.",
       "creator": "Veyra Burning contributors",
       "license": "Apache-2.0",
       "attribution": "Project LICENSE applies; no separate third-party credit.",
@@ -806,9 +808,11 @@
           0.175
         ]
       },
-      "lod": "Recovered high geometry for canonical market-vendor; pending scoped quality admission",
+      "variantOf": "market-vendor",
+      "qualityTier": 2,
+      "lod": "Near-field quality high; replaces one canonical instance within the existing triangle allowance",
       "optimization": "Original compact rigid jointed geometry and four unchanged authored clips; no external assets.",
-      "status": "Exception — recovered exact original, automatic quality selection intentionally disabled"
+      "status": "Exact original recovered geometry; Metro replacement, rendered acceptance tracked separately"
     }
   ]
 }

@@ -14,6 +14,8 @@ import { ui } from './ui.js';
 import { audio } from './audio.js';
 import * as P from './metro-plan.js';
 import { ASSET_QUALITY, qualityAssetId, compatibleQualityAsset } from './asset-quality.js';
+import { characterManifest } from './character-shard.js';
+import { mergeGeometries } from './vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LANDMARKS, landmarkModel, fitTransform } from './metro-landmarks.js';
 
 export const METRO_NAMES = { anwe: 'Registrar Anwe', sarrow: 'Speaker Sarrow', ilse: 'Keeper Ilse', quellan: 'Envoy Quellan' };
@@ -137,55 +139,134 @@ let listed = null, entries = null;
 const manifestIds = () => listed ??= assetManifest().then(a => entries = new Map(a.map(e => [e.id,e]))).catch(() => new Map());
 function swapOut(s) {
   const had = !!s.inst; dropDetail(s);
-  if (s.inst) { s.inst.removeFromParent(); s.inst.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); s.inst = null; }
-  s.lease?.release(); s.lease = null; s.pending = false; s.cost=0; s.epoch = (s.epoch || 0) + 1;
+  if (s.inst) { disposeInstances(s.inst); s.inst = null; }
+  s.lease?.release(); s.lease = null; s.pending = false; s.vendorManifestDenied = false; s.vendorDetailWanted = false; s.cost=0; s.epoch = (s.epoch || 0) + 1;
   if (had) buildPlaceholders();
 }
-// Each primitive of the model becomes one instanced mesh over all of that slot's anchors
+// Release only private batch geometry; the model lease still owns all original
+// geometry and regional material instances shared with other consumers.
+function disposeInstances(group) {
+  group.removeFromParent();
+  group.traverse(o => { if (o.isInstancedMesh) { o.dispose(); if (o.userData.metroVendorBatch) o.geometry.dispose(); } });
+}
+// These surveyed keeper copies have always been static in the Metro; the
+// separate library actor still retains its original joints and animation clips.
+// Bake the same node transforms into private indexed geometry, grouping by the
+// exact leased material object. This replaces nine draws with two per vendor
+// group without changing its triangle count, lighting or material properties.
+function vendorBatches(parts) {
+  const byMaterial = new Map(), merged = [];
+  try {
+    for (const o of parts) {
+      if (Array.isArray(o.material) || !o.geometry.index || o.material.transparent || o.isSkinnedMesh) return null;
+      // The compact vendor hierarchy is translation-only. Do not normalize
+      // authored normals by applying an identity normal matrix to the clone;
+      // preserve every original normal/color bit and transform only positions.
+      const e = o.matrixWorld.elements;
+      if (e[0] !== 1 || e[5] !== 1 || e[10] !== 1 || e[15] !== 1 || [1,2,3,4,6,7,8,9,11].some(i => e[i] !== 0)) return null;
+      const list = byMaterial.get(o.material) || [], geometry = o.geometry.clone();
+      byMaterial.set(o.material, list);
+      geometry.attributes.position.applyMatrix4(o.matrixWorld); list.push(geometry);
+    }
+    for (const [material, geometries] of byMaterial) {
+      const geometry = mergeGeometries(geometries);
+      if (!geometry) return null;
+      merged.push({geometry, material, matrixWorld:new THREE.Matrix4(), owned:true});
+    }
+    return merged;
+  } finally {
+    for (const list of byMaterial.values()) for (const g of list) g.dispose();
+    if (merged.length !== byMaterial.size) for (const o of merged) o.geometry.dispose();
+  }
+}
+// Each primitive of other models becomes one instanced mesh over all anchors.
 function instances(scene, anchors, slot, entry) {
-  const group = new THREE.Group(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V3(0, 1, 0);
-  scene.updateMatrixWorld(true);
-  scene.traverse(o => {
-    if (!o.isMesh) return;
+  const group = new THREE.Group(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V3(0, 1, 0), parts = [];
+  scene.updateMatrixWorld(true); scene.traverse(o => { if (o.isMesh) parts.push(o); });
+  const submissions = slot === 'market-vendor' ? vendorBatches(parts) || parts : parts;
+  for (const o of submissions) {
     const inst = new THREE.InstancedMesh(o.geometry, o.material, anchors.length);
+    if (o.owned) inst.userData.metroVendorBatch = true;
     anchors.forEach((p, i) => {
       const {scale,offset}=fitTransform(slot,p,entry.boundsM); q.setFromAxisAngle(up,p.ry||0);
       m.compose(V3(...p.at).add(V3(...offset).applyQuaternion(q)),q,V3(...scale)).multiply(o.matrixWorld); inst.setMatrixAt(i,m);
     });
     inst.computeBoundingSphere(); group.add(inst);
-  });
+  }
   return group;
 }
 // The copy of each model nearest the eye is drawn from its authored detail variant, one lease a slot:
-// its instance shrinks to nothing and the variant stands on the same anchor. Collision never changes.
+// Its instance normally shrinks to nothing and the variant stands on the same anchor.
+// The recovered market vendor instead removes one submitted instance; collision never changes.
 const GONE = new THREE.Matrix4().makeScale(0, 0, 0);
 function dropDetail(s) {
   const n = s.detail; if (!n) return;
   s.detail = null;
   if (n.group) {
-    for (const [inst, m] of n.hidden) { inst.setMatrixAt(n.i, m); inst.instanceMatrix.needsUpdate = true; }
-    n.group.removeFromParent(); n.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); });
+    for (const [inst, m, last] of n.hidden) {
+      if (n.compact) {
+        // Restore the last active slot before putting this anchor back. The
+        // original bounding sphere remains conservative throughout the swap.
+        if (n.i !== last) {
+          const moved = new THREE.Matrix4(); inst.getMatrixAt(n.i, moved); inst.setMatrixAt(last, moved);
+        }
+        inst.count = last + 1;
+      }
+      inst.setMatrixAt(n.i, m); inst.instanceMatrix.needsUpdate = true;
+    }
+    disposeInstances(n.group);
   }
   n.lease?.release();
+}
+// Metadata only: the compact vendor variants live beside the character
+// catalogue. A failed request falls back to the base and retries on approach,
+// not on every frame. No GLB is requested until normal detail admission.
+let vendorManifestPending = null;
+function requestVendorDetails(s) {
+  if (s.vendorManifestDenied || vendorManifestPending) return;
+  const epoch = s.epoch || 0;
+  vendorManifestPending = characterManifest().then(() => assetManifest()).then(rows => {
+    for (const row of rows) if (row.id === 'market-vendor-medium' || row.id === 'market-vendor-high') entries?.set(row.id, row);
+    if (!entries?.has('market-vendor-medium') || !entries?.has('market-vendor-high')) throw Error('vendor quality metadata unavailable');
+  }).catch(() => {
+    if ((s.epoch || 0) === epoch && s.vendorDetailWanted) s.vendorManifestDenied = true;
+  }).finally(() => { vendorManifestPending = null; });
 }
 function tickDetail(slot, s, eye, quality, settled) {
   const model = landmarkModel(slot), family = ASSET_QUALITY[model];
   if (!s.inst || !family) return;
   let i = 0, d = Infinity;
   s.anchors.forEach((p, k) => { const q = Math.hypot(p.at[0] - eye.x, p.at[1] - eye.y, p.at[2] - eye.z); if (q < d) { d = q; i = k; } });
-  // The best tier that fits in what the models leave of the general allowance; detail never pushes one
-  // out. The shrunken instance is still submitted, so a copy costs its whole triangle count on top.
+  // The best tier that fits in what the models leave of the general allowance; detail never pushes one out.
+  // All other families still charge full detail triangles. For this vendor alone the replaced
+  // base instance is actually removed from submissions, so reserve only the incremental triangles.
   const want = qualityAssetId(model, quality, d, s.detail?.id), room = capOf(false, quality) - spent(false) + (s.detail?.cost || 0);
-  const id = want !== model && [want, family.medium].find(v => compatibleQualityAsset(entries?.get(model), entries?.get(v)) && entries.get(v).triangles <= room);
+  const compact = slot === 'market-vendor', base = entries?.get(model);
+  if (compact) {
+    s.vendorDetailWanted = want !== model;
+    if (!s.vendorDetailWanted) s.vendorManifestDenied = false;
+    else if (!entries?.has(want)) requestVendorDetails(s);
+  }
+  const detailCost = entry => entry.triangles - (compact ? base.triangles : 0);
+  const id = want !== model && [want, family.medium].find(v => compatibleQualityAsset(base, entries?.get(v)) && detailCost(entries.get(v)) <= room);
   if (!id) { dropDetail(s); return; }
   if (s.detail?.id === id && s.detail.i === i) return;
   dropDetail(s);
   if (!settled) return; // models still arriving have first call on the room
-  const entry = entries.get(id), n = s.detail = { id, i, hidden: [], cost: entry.triangles };
+  const entry = entries.get(id), n = s.detail = { id, i, hidden: [], compact, cost: detailCost(entry) };
   acquireMetroAsset(id).then(lease => {
     if (s.detail !== n || !s.inst) { lease.release(); return; }
     n.lease = lease; n.group = instances(lease.scene, [s.anchors[i]], slot, entry); root.add(n.group);
-    for (const inst of s.inst.children) { const m = new THREE.Matrix4(); inst.getMatrixAt(i, m); n.hidden.push([inst, m]); inst.setMatrixAt(i, GONE); inst.instanceMatrix.needsUpdate = true; }
+    if (compact) n.group.name = 'market-vendor-detail';
+    for (const inst of s.inst.children) {
+      const m = new THREE.Matrix4(), last = inst.count - 1;
+      inst.getMatrixAt(i, m); n.hidden.push([inst, m, last]);
+      if (compact) {
+        if (i !== last) { const moved = new THREE.Matrix4(); inst.getMatrixAt(last, moved); inst.setMatrixAt(i, moved); }
+        inst.count = last;
+      } else inst.setMatrixAt(i, GONE);
+      inst.instanceMatrix.needsUpdate = true;
+    }
   }).catch(() => { if (s.detail === n) n.cost = 0; }); // the original stays; tried again once the player has left and returned
 }
 // How close the nearest copy must be before a model is fetched; small pieces wait longer
@@ -222,7 +303,9 @@ function tickSlots(eye, quality) {
       if (epoch !== (s.epoch || 0)) { lease?.release(); return; }
       s.pending = false;
       if (!lease) { s.cost=0; s.failed = !deferred; return; }
-      s.lease=lease; s.inst = instances(lease.scene, anchors, id, entry); root.add(s.inst);
+      s.lease=lease; s.inst = instances(lease.scene, anchors, id, entry);
+      if (id === 'market-vendor') s.inst.name = 'market-vendor-base';
+      root.add(s.inst);
       buildPlaceholders();
     }).catch(() => { if (epoch === (s.epoch || 0)) { swapOut(s); s.failed = true; } });
   }

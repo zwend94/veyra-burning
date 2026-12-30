@@ -195,7 +195,7 @@ export function mergeManifestShard(base,shard){
   return [...base,...shard];
 }
 
-export function createAssetLibrary({fetcher=fetch,root=ROOT,budget=memoryBudget(),renderer=()=>null}={}) {
+export function createAssetLibrary({fetcher=(...a)=>fetch(...a),root=ROOT,budget=memoryBudget(),renderer=()=>null}={}) {
   const entries=new Map(),waiting=[],held={bytes:0,triangles:0};
   let manifest,sharded,byId,where,leases=0,loading=0,gpuBytes=0;
   const catalogues=new Map();
