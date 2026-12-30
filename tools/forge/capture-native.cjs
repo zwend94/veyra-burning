@@ -50,9 +50,26 @@ run(async p => {
         return { model, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, gl: renderer.getContext().getError() };
       }, { id, s, tier });
       (report.scenes[id] ??= {})[tier] = seen;
+      p.ok(seen.model === (tier === 'base' ? id : id + '-high') && !seen.gl, `${id} ${tier}: drew ${seen.model}`);
       await p.evaluate(() => { document.querySelectorAll('body > *:not(canvas)').forEach(n => { n.style.visibility = 'hidden'; }); });
       await p.screenshot({ path: path.join(out, `forge-native-${id}-${tier}.png`) });
     }
+  }
+  if (!only.length || only.some(id => SCENES[id]?.metro != null)) {
+    // Walking away puts the shared instances back and gives up the leases.
+    const left = await p.evaluate(async () => {
+      const { V3 } = await import('/js/core.js'), metro = await import('/js/metro.js'), { assetResources } = await import('/js/asset-library.js');
+      const at = VB.cam.position.clone(), far = at.clone().add(V3(0, 70, 0)), wait = () => new Promise(r => setTimeout(r, 60));
+      // Traffic shares the root but never hides a car at this quality.
+      const hidden = () => { let n = 0; VB.scene.traverse(o => { if (o.isInstancedMesh && o.parent?.parent?.name === 'dominion-quarter') for (let i = 0; i < o.count; i++) if (o.instanceMatrix.array[i * 16 + 5] === 0) n++; }); return n; };
+      metro.updateMetro(far, .6, 2); await wait(); const leases = assetResources().leases;
+      const seen = []; let during = 0;
+      for (let i = 0; i < 3; i++) { for (let j = 0; j < 40 && !metro.metroStats().details.length; j++) { metro.updateMetro(at, .6, 2); await wait(); } seen.push(metro.metroStats().details.length); during = hidden(); metro.updateMetro(far, .6, 2); await wait(); }
+      const after = metro.metroStats().details.length, left = hidden(), held = assetResources().leases;
+      metro.updateMetro(at, .6, 0); const low = metro.metroStats().details.length;
+      return { seen, after, during, left, low, leases, held, unloaded: assetResources().leases };
+    });
+    report.release = left; p.ok(left.seen.every(n => n > 0) && left.during > 0 && !left.after && !left.left && left.held === left.leases && !left.low, 'metro detail comes and goes: ' + JSON.stringify(left));
   }
   report.errors = errors.slice(0, 5);
   fs.writeFileSync(path.join(out, 'forge-native.json'), JSON.stringify(report, null, 1)); console.log(JSON.stringify(report));

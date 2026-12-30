@@ -1,5 +1,9 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Forge detail variants, draft — 2026-12-30
+
+Branch `claude/festive-dirac-rqpms3`, not merged or deployed. Shared generators in `tools/forge` make Medium and High variants of eight placed models; [the record](docs/asset-fidelity/forge/README.md) covers use, costs and limits. It overlaps the open frontage draft (#420) in the generated manifest and utilization files: rerun `tools/update-asset-manifest.mjs` and `tools/update-asset-utilization.mjs` after merging either. Next: the station ring and hangar bay, which now look plain beside the hub.
+
 ## Gameplay and playtest remediation checkpoint — 2026-12-29 18:22 CST
 
 36 independently reviewed gameplay PRs and two checkpoint/ledger PRs were merged from the 17:29 starting main. Public production was independently READY at `8dece14b50bd1893f1f7d5ea704250535c820c52` during this snapshot. Current #405-derived [54-ticket register](docs/BASE_GAME_IMPLEMENTATION_HANDOFF.md) explicitly excludes PT001; the dedicated audit owner updates individual acceptance and ownership every 30 minutes. No original roadmap order, stable IDs, release gates or budget limits were changed.

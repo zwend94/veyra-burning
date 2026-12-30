@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: closer detail on stations, shops and working craft
+- At Medium and High graphics, eight existing models gain real detail when you come near: the cargo tug, docking arm, station hub, Elyndra survey skiff, transit shelter, corner shop, dining booth and cargo crate.
+- Corner shops in the Dominion Quarter now have stocked shelves, lit windows and signs.
+- Low graphics, saves, collision and controls are unchanged.
+
 ## The Convergence (merged 2026-12-28)
 
 - A new first campaign after the tutorial: five acts and eight chapters across Veyra, Kharuun, Elyndra, Chandra and Habes, with eleven recorded decisions and five endings.
