@@ -28,13 +28,24 @@ function seat(k,x,y,z,c){
  panel(k,x,y+.3,z-.25,.43,.46,.16,c,.78,.86);
  panel(k,x,y+.6,z-.28,.29,.13,.15,DARK);
 }
-function cage(k,{top=1.98,we=1.7,c=STEEL,front=.78,back=-.9}={}){
+function frontierShade(k,{top=2.40,we=1.68,c=0x75685b,front=.78,back=-.9}={}){
+ // Two sloped sandcloth panels replace the old two thin rails. Four
+ // existing supports rise with the shade; its underside clears the actual
+ // seated player rig, front visor and the retained access from either side.
+ const rise=(top-1.95)/2;
  for(const s of S){
-  beam(k,s*we*.46,1.28,front,.07,top-.55,.095,c,{rx:-.11});
-  beam(k,s*we*.46,1.23,back,.075,top-.48,.095,c,{rx:.08});
-  beam(k,s*we*.46,top-.04,(front+back)/2,.1,.09,front-back+.11,c);
+  beam(k,s*we*.46,1.28+rise,front,.07,top-.55,.095,c,{rx:-.11});
+  beam(k,s*we*.46,1.23+rise,back,.075,top-.48,.095,c,{rx:.08});
+  k.taper(s*we*.25,top+.015,(front+back)/2,we*.53,.09,front-back-.05,.90,.94,s<0?0xc3a37c:0xb3956d,{rz:-s*.09,...F});
  }
  beam(k,0,top-.01,front,we,.09,.1,c);beam(k,0,top-.01,back,we,.09,.1,c);
+}
+function frontierFilter(k,q){
+ // Hood-mounted dust cartridge: same primitive budget as the old grille,
+ // but a raised tapered housing and distinct exposed rib assembly.
+ const n=q===2?6:3;
+ panel(k,0,1.145,1.43,.88,.14,.63,0x6c5742,.72,.80);
+ for(let i=1;i<=n;i++)beam(k,0,1.225,1.43-.315+i*.63/(n+1),.62,.055,.055,0x817f70,{rx:.09});
 }
 function curveFender(k,s,z,x,w,c,y=.79){
  // The three-dimensional ends taper: real curved-looking faceted fender
@@ -62,8 +73,8 @@ export function authorLocalRoverShell(k,variant,color,q){
  switch(variant){
  case 'dustrunner':{
   // Kharuun frontier: visibly repairable roll cage, open seats, strapped
-  // cargo bed and water drum, dark skids and weathered work panels.
-  cage(k,{we:1.68,top:1.95,c:0x75685b});
+  // cargo bed and water drum, a pitched sunshade and dust-filtration hood.
+  frontierShade(k);
   k.wedge(0,.83,1.48,1.6,.42,1.14,.61,.78,color,{dy:.09,flat:true});
   k.wedge(0,1.29,.91,1.5,.55,.075,1,.55,GLASS,{dy:-.04,flat:true});
   panel(k,0,.99,-1.06,1.72,.29,1.49,WOOD);
@@ -76,7 +87,7 @@ export function authorLocalRoverShell(k,variant,color,q){
   for(let i=0;i<3;i++)panel(k,-.52+i*.38,1.18,-1.04,.32,.37,1.23,[0x9c7d54,0xc79859,0x817860][i]);
   for(const z of [-1.62,-.48])beam(k,0,1.43,z,1.45,.055,.095,DARK);
   k.cyl(.74,1.4,-1.18,.22,.24,.66,0x8a6a4c,{seg:q===2?14:10});k.cyl(.74,1.77,-1.18,.1,.1,.1,STEEL,{seg:8});
-  if(q>=1){grille(k,0,1.13,1.43,.88,.63,q===2?6:3);hatch(k,-.3,1.4,-.92,.42,.47,STEEL);}
+  if(q>=1){frontierFilter(k,q);hatch(k,-.3,1.4,-.92,.42,.47,STEEL);}
   if(q===2){for(const s of S)for(const z of [-1.43,-.16,1.29])beam(k,s*1.07,.63,z,.07,.11,.29,0x665746);}
   marker(k,RED);break;
  }
