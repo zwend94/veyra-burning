@@ -15,9 +15,45 @@ require('./lib.cjs').run(async p=>{
   await p.evaluate(()=>{B.tap('KeyM');B.sim(.2)});await wait(250);
   await p.waitForSelector('.map',{timeout:7000});
  };
+ // Phone destinations are a real scrollable bottom sheet. A selected card
+ // may reduce the peek list height, so use the visible sheet expander and
+ // ordinary touch swipes; never force a covered Playwright locator.
+ const touchDestination=async name=>{
+  const inspect=()=>p.evaluate(name=>{
+   const panel=document.querySelector('.map .panel-list'),list=panel?.querySelector('.places'),row=[...(list?.querySelectorAll('li')||[])].find(el=>el.querySelector('b')?.textContent===name);
+   const rect=el=>{const q=el?.getBoundingClientRect();return q?{left:q.left,right:q.right,top:q.top,bottom:q.bottom,width:q.width,height:q.height}:null;};
+   if(!row||!list||!panel)return {missing:name};
+   const pr=rect(panel),lr=rect(list),rr=rect(row);
+   const clipped={left:Math.max(0,pr.left,lr.left),right:Math.min(innerWidth,pr.right,lr.right),top:Math.max(0,pr.top,lr.top),bottom:Math.min(innerHeight,pr.bottom,lr.bottom)};
+   let hit=null;
+   for(const el of [row.querySelector('b'),row.querySelector('.lvl')]){
+    const z=rect(el);if(!z)continue;
+    const x=(z.left+z.right)/2,y=(z.top+z.bottom)/2,top=document.elementFromPoint(x,y);
+    if(x>=clipped.left&&x<=clipped.right&&y>=clipped.top&&y<=clipped.bottom&&el.contains(top)){hit={x,y};break;}
+   }
+   return {sheet:panel.dataset.sheet,clipped,row:rr,scrollTop:list.scrollTop,scrollHeight:list.scrollHeight,clientHeight:list.clientHeight,hit};
+  },name);
+  let v=await inspect();console.log('TOUCH MAP target',name,JSON.stringify(v));
+  for(let i=0;!v.hit&&v.sheet!=='open'&&i<2;i++){await p.locator('.map .grip').tap();await wait(250);v=await inspect();}
+  if(!v.hit){
+   const cdp=await p.context().newCDPSession(p);
+   try {
+    for(let i=0;i<12&&!v.hit;i++){
+     const q=v.clipped;if(!q||q.bottom-q.top<25||q.right-q.left<20)break;
+     const down=(v.row.top+v.row.bottom)/2>(q.top+q.bottom)/2,x=(q.left+q.right)/2,from=down?q.bottom-8:q.top+8,to=down?q.top+8:q.bottom-8;
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:from}]});
+     for(let n=1;n<=6;n++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:from+(to-from)*n/6}]});await wait(35);}
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await wait(250);v=await inspect();
+    }
+   }finally{await cdp.detach();}
+  }
+  console.log('TOUCH MAP final',name,JSON.stringify(v));
+  if(!v.hit){await p.shot('phone-map-list-obstruction');throw Error('ordinary visible list touch unavailable '+name+' '+JSON.stringify(v));}
+  await p.touchscreen.tap(v.hit.x,v.hit.y);await wait(220);
+ };
  const pick=async name=>{
-  let sel=`.map .places li:has(b:text-is("${name}")) .lvl`;
-  await tap(sel);
+  if(phone)await touchDestination(name);
+  else {let sel=`.map .places li:has(b:text-is("${name}")) .lvl`;await tap(sel);}
   return p.evaluate(()=>document.querySelector('.map .pick')?.innerText.replace(/\s+/g,' '));
  };
  const closeMap=()=>tap('.map header .top button:text-is("Close")');
