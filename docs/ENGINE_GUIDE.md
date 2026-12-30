@@ -93,7 +93,7 @@ Traps when writing more of these, each of which has produced a wrong conclusion 
 
 **District looks.** `looks.js` holds per-district art settings and `urban.js` the shared parts that read them (`docs/URBAN_KIT.md`). Visual only: no colliders, nodes or layout random numbers.
 
-**Smaller modules.** `activities.js` joins `arena.js` (the breakers' pit, `G.flags.arena`) and `bounties.js` (warrants, `G.flags.bounty`). `cards.js` is the card game, `trials.js` the time trials, `safehouse.js` the bought rooms and stash (`G.flags.homes`), `garage.js` kept cars (`G.flags.garage`), `silencer.js` the adept-hunter that `combat.js` sends at wanted level 5, and `gpu.js` frees GPU memory of off-screen meshes for `weather. It tells what is uploaded by the renderer's own `dispose` listener (`_listeners` in three.js r170), so check `node-gpu-sweep` when upgrading three.js.js`.
+**Smaller modules.** `activities.js` joins `arena.js` (the breakers' pit, `G.flags.arena`) and `bounties.js` (warrants, `G.flags.bounty`). `cards.js` is the card game, `trials.js` the time trials, `safehouse.js` the bought rooms and stash (`G.flags.homes`), `garage.js` kept cars (`G.flags.garage`), `silencer.js` the adept-hunter that `combat.js` sends at wanted level 5, and `gpu.js` frees GPU memory of off-screen meshes for `weather.js`. It tells what is uploaded by the renderer's own `dispose` listener (`_listeners` in three.js r170), so check `node-gpu-sweep` when upgrading three.js.
 
 **Damage to the player.** Everything goes through `P.hit(dmg, own, dir)`. Shots pass the shooter as `own` and miss while `P.dodge > 0` (barrel roll, dash); crashes pass `null`, so dodging does not stop them.
 

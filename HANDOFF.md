@@ -7,7 +7,6 @@ Main had the problem, so it did not come from #502. Branch `claude/sevenbridge-m
 - **The check:** `chandra-seven-browser` limits live memory after a forced collection (190 MB) and the trip's peak (280 desktop, 260 touch). If live fails, something is being kept. If only the peak fails, run the job alone before believing it.
 - **If you build geometry:** hand back working arrays with `freeBuffer` or `freeReplaced` in `js/static-buffers.js`, only when nothing will read them again. Meshes that share arrays go through `holdArrays` and `dropArrays`. Run `node-freed-buffers`.
 - **If you measure memory in a browser job** that does not use the mouse, pass `freePointer: true`; the Chromium that CI pins floods a page that holds the pointer.
-- **Touch margin:** the hidden-mesh fix in `js/gpu.js` lowers the touch peak by about 10 MB, and 6 of 6 hosted runs pass. This settles the "touch memory limit" item in the runtime handoff that #502 carries. [Evidence](QA_REPORT.md#hidden-meshes-were-freed-over-and-over--2026-12-30).
 - **#502 needs this first.** It still has main's dropped arrays, so it can fail the new check. Merge this, then main into #502, keeping both sides in `js/core.js`, `tests/suite.cjs` and `tools/ci-plan.cjs`, and run `node-freed-buffers` and `node-orbit-stream`.
 
 ## Mission tracking — remaining follow-up (2026-12-30)
@@ -33,6 +32,10 @@ Mistakes already made, so they are not repeated:
 - **`VB.spawnAt` is async.** Await it and give the zone about 300 ms, or the HUD still shows the previous world (this made Kharuun look broken while it was only slow).
 - **A running job is saved as kind, seed and checkpoint.** `missions.start(story, { job: { kind, seed, i } })` resumes one for tests; `cv.spent()` rejects a chapter whose prerequisites are not in `G.flags.convergence.done`.
 
+## Craft for Elyndra, Chandra and Habes, PR #513 — 2026-12-30
+
+Twelve original Blender models, three tiers each, placed by rows in `js/craft-places.js`; see the [placement ledger](docs/ASSET_UTILIZATION.md#original-craft-for-elyndra-chandra-and-habes) and [QA](QA_REPORT.md). Merge steps, including how to reconcile with #502: [integration note](docs/handoffs/WORLD_CRAFT_INTEGRATION.md). To add more: model in `tools/blender/worlds.py`, list in `tools/blender/sources.mjs` and `js/asset-quality.js`, build, run `tools/forge/capture-bench.cjs`, solve a spot with `tools/forge/find-spots.cjs`, then capture it with `tools/forge/capture-native.cjs`. Mistake to avoid: placed rows stream from the player's camera, so stand the player beside a model before judging that it failed to load. Not tried on a physical device.
+
 ## Asset catalogues and CC0 props, PR #499 — 2026-12-30
 
 Merged through PR #499 on the owner's instruction of 2026-12-30; the production deployment record follows in [QA](QA_REPORT.md). It also carries #504's capacity regression, four original Blender craft and three more Forge detail sets. **Start with the [intake handoff](docs/handoffs/ASSET_INTAKE_HANDOFF.md)** for state, evidence and what to build next.
@@ -46,6 +49,10 @@ Merged through PR #499 on the owner's instruction of 2026-12-30; the production 
 ## Metropolitan release and final evidence reconciliation
 
 #469 Forge is released independently as `db9b6593`; #452 was merged independently at `35ca44a891a7aeffea09818cb8dd1f4ec0d22426`; exact city/crowd/runtime parity to the verified #471 is established. #471 now contains only the remaining strict re-entry fixture, generated utilization reconciliation and independent evidence. Owner handoff and archive are retained. Original combined tested runtime `ffa22d23`, exact required green and paired phone standard budget/ordinary drive PASS; desktop counterpart matched pictures and ordinary drive PASS but both full budget arms hit the identical external 300-second timeout; the dedicated prior city exact run52667651894 passed 75/75 at 223/225 peak draws. Character #476 released at903776c4; exact combined candidate2ffd7246 [52669128422](https://github.com/zwend94/veyra-burning/actions/runs/52669128422) passed all75 standard rows on both software phone (peak200/210 draws) and desktop (218/225 draws). Latest main reconciliation retains the independently verified Kharuun #474 and pointer #486 leaves with no city/character renderer changes; fresh mandatory exact gate required. No hardware or repeated High return pass. See [independent evidence](QA_REPORT.md#integrated-metropolitan-candidate--independent-combined-evidence), [owner handoff](docs/handoffs/METROPOLITAN_FIDELITY_HANDOFF.md) and unchanged two-return diagnostic. Closed historical Pier draw violation on phone is independently 199/210 after architecture; no physical-device or repeated High return OOM claim. Keep current city scope decorative and existing services functional; no new interior/shop count.
+## Touch memory margin at Sevenbridge, 2026-12-30
+
+Settled on `claude/touch-memory`: `js/gpu.js` no longer frees hidden meshes over and over, so the touch peak passes its unchanged ceiling in 6 of 6 hosted runs. This closes the "touch memory limit" item in the runtime handoff that #502 carries. [Evidence](QA_REPORT.md#hidden-meshes-were-freed-over-and-over--2026-12-30).
+
 ## Shared desktop commerce pointer handoff
 
 Independent #478 desktop test observed trusted pointer events redirected to the locked view canvas after normal dialogue→shop; keyboard purchase worked, touch complete buy/sell/Continue worked. The scoped input correction refuses new lock requests when gameplay is inactive and relinquishes late captures, restoring only an explicit close request. Native input regression and exact combined ordinary desktop raw purchase/sale, return and Continue pass (QA links). No change to commerce, cinematics or other modality controls.
