@@ -195,8 +195,21 @@ export function createSevenbridge(root) {
   }
   const notices = () => { const s = state(); talk('Station Square notices', 'Sevenbridge', [s.step === 2 ? `RESOLVED BY THE WARD: ${MOTIONS[s.motion].t}.` : 'THE WARD IS TIED. A stranger is sought. Apply at Ward Hall, Stage Island. Cushion provided.', 'HALCYON PLAYHOUSE. A prompter needed nightly. Must be able to whisper loudly.', 'LETTER OFFICE, Kilnside. If you are expecting nothing, please call in.', 'GLASSWOOD. The hill is NOT faulty. Signed, the Ranger.', 'THE WALK: see the brass tablet by the fountain.', `Pinned below, "Four things nobody looks at". You have looked at ${bits(s.finds) || 'none'}.`].join('\n\n')); };
 
+  // Mirabel hears the ward's public decision from the people who sit at her
+  // counter. The private letter is her own memory, only after delivery.
+  function mirabelTalk() {
+    const s = state(), welcome = 'Sit anywhere. If you do not know what you want, that is a perfectly good order and I have a cup for it.';
+    const civic = s.step === 2 ? {
+      close: 'Since the kilns closed, the canal is clear. I miss the kiln shift at this counter. Some families have moved; their usual cups are still up there on the shelf.',
+      hours: 'We used to serve kiln hands at midnight. Now I pour for the playhouse crowd when the fires go out at dusk. Everybody gets a turn at the good seats.',
+      keep: 'The filter towers are humming and the kiln hands still come for tea. I wash less dust off the outside tables, though not nearly as little as the makers promised.',
+    }[s.motion] : '';
+    const letter = s.post && (s.letters >> LETTERS.indexOf('mirabel') & 1) ? 'I keep that letter folded beside the till. Sometimes a thank-you takes years to arrive. Yours did not.' : '';
+    talk(WHO.mirabel, sub('The Upstream Tea House', 'mirabel'), [welcome, civic, letter].filter(Boolean).join('\n\n'), [{ t: 'Browse the menu', f: here('mirabel', () => G.api.shop(TEA)) }, ...letterOpts('mirabel')]);
+  }
+
   person('clerk', WHO.ottoline, 'quill', 0x44617f, 0xe9dfca, Math.PI, clerk); person('berit', WHO.berit, 'brannik', 0x7c4a34, 0xe3e6e2, Math.PI, () => lobby('berit')); person('nela', WHO.nela, 'tamsin', 0x2f5f63, 0xdcc081, Math.PI / 2, () => lobby('nela')); person('cosimo', WHO.cosimo, 'cassius', 0x6e2f3c, 0xdcc081, Math.PI, () => lobby('cosimo')); person('hestia', WHO.hestia, 'odessa', 0x6e5673, 0xe9dfca, Math.PI, () => lobby('hestia'));
-  person('anselm', WHO.anselm, 'fennimore', 0x55705f, 0xefe6d2, Math.PI, anselm); person('wren', WHO.wren, 'pim', 0x3f7d72, 0x9fe6ff, 0, wren); person('mirabel', WHO.mirabel, 'ilse', 0x3f7d72, 0xe9dfca, 0, () => talk(WHO.mirabel, sub('The Upstream Tea House', 'mirabel'), 'Sit anywhere. If you do not know what you want, that is a perfectly good order and I have a cup for it.', [{ t: 'Browse the menu', f: here('mirabel', () => G.api.shop(TEA)) }, ...letterOpts('mirabel')])); person('tram', WHO.teodor, 'ossel', 0xc87a50, 0xe9dfca, Math.PI / 2, () => tram(at('tram')));
+  person('anselm', WHO.anselm, 'fennimore', 0x55705f, 0xefe6d2, Math.PI, anselm); person('wren', WHO.wren, 'pim', 0x3f7d72, 0x9fe6ff, 0, wren); person('mirabel', WHO.mirabel, 'ilse', 0x3f7d72, 0xe9dfca, 0, mirabelTalk); person('tram', WHO.teodor, 'ossel', 0xc87a50, 0xe9dfca, Math.PI / 2, () => tram(at('tram')));
   handle(at('vote'), 'Sit in the ninth chair', chair); handle(at('letters'), 'Read the letters in your satchel', satchel, () => state().post && state().letters !== 15); handle(at('prompter'), 'Take the prompter\u2019s stool', prompter); handle(at('notice'), 'Read the square\u2019s notices', notices); handle(at('plaque'), 'Read the bridge tablet', plaque);
   handle(at('jun'), 'Browse the Lantern Market', () => G.api.shop(MARKET)); handle(at('tilework'), 'Browse Osk Tileworks', () => G.api.shop(TILES)); handle(at('ferrywoman'), 'Browse Quist Boats', () => G.api.shop(BOATS));
   handle(at('flat'), 'Visit Last Light Flat', p => { const pl = G.places.find(q => q.zone === ZONE && q.id === PLACES[0].id); if (pl) visitRegisteredResidence(FLAT, pl, p); });

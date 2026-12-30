@@ -92,4 +92,31 @@ const Z=await imp('zenith.js'),z=Z.zenithPoint('marketDirectory').add(new THREE.
 assert.ok(!atHeight(Z.buildZenith().boxes,z.x,z.y,z.z),'existing Zenith directory approach has player clearance');
 console.log('Fractured Routes: receipts ordered, both public hearings one-time, existing native transit anchors clear');
 console.log('Court story: old/malformed saves, six consent-verdict combinations, refusal and repeat protection, actual register route pass');
+// Sivi's existing read-only review must acknowledge the actual ending, without
+// revealing a refused or anonymous witness or changing the saved relationship.
+{
+ const {G}=await imp('core.js'),{ui}=await imp('ui.js');
+ const originalChoose=ui.choose;let dialog;ui.choose=q=>{dialog=q;};
+ const findingLines={hold:/both readings remain/,correct:/public correction names no witness/,compare:/independent passenger office/};
+ const hearingLines={local:/local hearing/,joint:/limited joint comparison/};
+ try {
+  for(const consent of ['anonymous','public-only'])for(const finding of ['hold','correct','compare'])for(const hearing of [null,'local','joint']){
+   const current={heard:true,accepted:true,consent,record:true,finding,introduced:!!hearing,anchorage:!!hearing,zenith:!!hearing,hearing};
+   assert.ok(disk.write(1,{v:2,story:3,credits:77,flags:{courtStudy:current}}));
+   const resumed=disk.read(1);G.flags=resumed.flags;G.story=resumed.story;G.credits=resumed.credits;
+   const before=JSON.stringify(G.flags);let writes=0;G.api={save:()=>{writes++;}};
+   const study=C.createCourtStudy(),opt=study.offerSivi().find(o=>o.t==='Review your witness boundary');assert.ok(opt);
+   opt.f();
+   assert.equal(dialog.name,'Sivi');assert.deepEqual(dialog.opts.map(o=>o.t),['Thank you']);
+   assert.match(dialog.text,consent==='anonymous'?/without my name/:/would not provide testimony/);
+   assert.match(dialog.text,findingLines[finding]);
+   if(hearing)assert.match(dialog.text,hearingLines[hearing]);
+   else assert.doesNotMatch(dialog.text,/local hearing|limited joint comparison/);
+   assert.equal(JSON.stringify(G.flags),before);assert.equal(G.credits,77);assert.equal(G.story,3);assert.equal(writes,0);
+   study.suspend();
+  }
+  G.flags={};assert.equal(C.createCourtStudy().offerSivi().length,0,'no unearned review');
+ } finally {ui.choose=originalChoose;}
+ console.log('Court Sivi review: 18 actual saved consent/finding/hearing paths acknowledge outcomes without writes; no unearned review');
+}
 console.log(`Listening Court: native connected route, preserved landing pads; ${draws} GLB draws / ${tri} tris / ${bytes} bytes; all leases evicted; repeatable and interruptible quiet intervals pass`);process.exit(0);

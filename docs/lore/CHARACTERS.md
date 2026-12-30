@@ -30,6 +30,8 @@ Dock-clerk's daughter, recruited into the network at nineteen when a berth she w
 
 One of his missiles is called Gerald (`js/missions.js:343`) **[canon]**. Flew freight for the Authority before the Burning and has never once said what he saw from a hold. **Wants:** his wing to come back. **Fears:** being the senior pilot, which he now is. **Contradiction:** devoted to Varro and the only person who will tell her the arithmetic. **Personal quest:** the finch pilots he has lost, and a name he will not add to the list because adding it makes it true. **Arc:** friendship; a late loyalty test where Varro is wrong. **Romance:** available, warm, uncomplicated, and he will say something unbearable at the wrong moment.
 
+**Shipped companion dialogue:** after real Kindling membership, Deke has a distinct optional read-only wing conversation for friend and confidant relationships through the existing post and field companion dialogue rows. Ally, unjoined and stale-slot/stage callbacks do not disclose either conversation; no additional reward or combat-support change. The existing native companion service callback and Format-2 slot test verify the two earned tiers. Ordinary rendered field interaction and long personal quest remain separate acceptance scope.
+
 ### Moth — Sump fixer
 > "The Sump fixer. Looking is free, looking twice is a consultation." (`js/journal.js:15`) **[canon]**
 

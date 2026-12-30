@@ -99,7 +99,7 @@ const {ui}=await import('../js/ui.js');let options=[],dialogueText='',saved=0,sh
 const {rpgLoad}=await import('../js/rpg.js');const {upgrade}=await import('../js/saves.js');const {VEH}=await import('../js/ships.js');
 G.flags={hush:false,kharuun:{step:5}};G.story=0;G.credits=2000;G.zone=ELYNDRA;G.mode='foot';G.handles=[];G.vehicles=[];G.player={alive:true,pos:V3()};rpgLoad();
 G.api={interact(h){const hh={...h,remove(){G.handles.splice(G.handles.indexOf(hh),1);}};G.handles.push(hh);return hh;},save(){saved++;},radio:noop,heal:noop,shop:id=>shop=id};
-G.places.push(...p.regions());p.load();assert.equal(G.handles.length,58);for(const label of ['Observe the eastern practice court','Observe the western chime','File a Cinder practice observation'])assert.ok(G.handles.some(h=>h.label===label));for(const label of ['Talk to Cartographer Ria Lom','Talk to Warden Tal Vesk','Talk to Surveyor Ivo Sel','Talk to Thermal Keeper Dana Myr','Record the lagoon depth'])assert.ok(G.handles.some(h=>h.label===label));const crown=G.places.find(q=>q.id==='crownwater');assert.ok(crown.people.length>0&&crown.people.length<=15&&crown.links.some(l=>l.length),'bounded live civilian walk graph');const seen=new Set([crown.nodes.findIndex(q=>q[0]===18&&q[2]===23)]),todo=[...seen];assert.ok(todo[0]>=0);for(let i=0;i<todo.length;i++)for(const j of crown.links[todo[i]])if(!seen.has(j)){seen.add(j);todo.push(j);}assert.ok([...seen].some(j=>Math.hypot(crown.nodes[j][0]-59,crown.nodes[j][2]-122)<6),'shared graph connects specimen annex');assert.ok([...seen].some(j=>Math.hypot(crown.nodes[j][0]-131,crown.nodes[j][2]-158)<6),'shared graph connects crew court');const portTown=G.places.find(q=>q.id==='shattered-coast');assert.ok(portTown.people.length>0&&portTown.people.length<=12,'working port civilian population');const quietTowns=G.places.filter(q=>q.zone===ELYNDRA&&!['crownwater','shattered-coast'].includes(q.id));assert.equal(quietTowns.length,4);for(const town of quietTowns){assert.ok(town.people.length>0&&town.people.length<=8&&town.links.some(l=>l.length),town.id+' has a small public-court crowd');for(const [i,links] of town.links.entries())for(const j of links){const a=town.nodes[i],b=town.nodes[j];assert.ok(links.length&&town.links[j].includes(i));for(let f=0;f<=1;f+=.25){const x=a[0]+(b[0]-a[0])*f,z=a[2]+(b[2]-a[2])*f;assert.ok(Math.abs(groundHeight(x,z)-a[1])<.08);assert.equal(solid(x,a[1]+1,z,1.8,.75).length,0);}}for(const q of town.people){assert.ok(Math.abs(groundHeight(q.x,q.z)-q.y)<.08);assert.ok(Math.hypot(q.x-(town.x-49),q.z-town.z)>24);}}const apply=(label,choice)=>{const h=G.handles.find(h=>h.label===label);assert.ok(h,label);G.player.pos.copy(h.pos).y+=1.1;options=[];h.f();if(choice){const c=options.find(q=>q.t===choice);assert.ok(c,`option ${choice}`);c.f();}};
+G.places.push(...p.regions());p.load();assert.equal(G.handles.length,59);for(const label of ['Observe the eastern practice court','Observe the western chime','File a Cinder practice observation'])assert.ok(G.handles.some(h=>h.label===label));for(const label of ['Talk to Cartographer Ria Lom','Talk to Warden Tal Vesk','Talk to Surveyor Ivo Sel','Talk to Thermal Keeper Dana Myr','Record the lagoon depth'])assert.ok(G.handles.some(h=>h.label===label));const crown=G.places.find(q=>q.id==='crownwater');assert.ok(crown.people.length>0&&crown.people.length<=15&&crown.links.some(l=>l.length),'bounded live civilian walk graph');const seen=new Set([crown.nodes.findIndex(q=>q[0]===18&&q[2]===23)]),todo=[...seen];assert.ok(todo[0]>=0);for(let i=0;i<todo.length;i++)for(const j of crown.links[todo[i]])if(!seen.has(j)){seen.add(j);todo.push(j);}assert.ok([...seen].some(j=>Math.hypot(crown.nodes[j][0]-59,crown.nodes[j][2]-122)<6),'shared graph connects specimen annex');assert.ok([...seen].some(j=>Math.hypot(crown.nodes[j][0]-131,crown.nodes[j][2]-158)<6),'shared graph connects crew court');const portTown=G.places.find(q=>q.id==='shattered-coast');assert.ok(portTown.people.length>0&&portTown.people.length<=12,'working port civilian population');const quietTowns=G.places.filter(q=>q.zone===ELYNDRA&&!['crownwater','shattered-coast'].includes(q.id));assert.equal(quietTowns.length,4);for(const town of quietTowns){assert.ok(town.people.length>0&&town.people.length<=8&&town.links.some(l=>l.length),town.id+' has a small public-court crowd');for(const [i,links] of town.links.entries())for(const j of links){const a=town.nodes[i],b=town.nodes[j];assert.ok(links.length&&town.links[j].includes(i));for(let f=0;f<=1;f+=.25){const x=a[0]+(b[0]-a[0])*f,z=a[2]+(b[2]-a[2])*f;assert.ok(Math.abs(groundHeight(x,z)-a[1])<.08);assert.equal(solid(x,a[1]+1,z,1.8,.75).length,0);}}for(const q of town.people){assert.ok(Math.abs(groundHeight(q.x,q.z)-q.y)<.08);assert.ok(Math.hypot(q.x-(town.x-49),q.z-town.z)>24);}}const apply=(label,choice)=>{const h=G.handles.find(h=>h.label===label);assert.ok(h,label);G.player.pos.copy(h.pos).y+=1.1;options=[];h.f();if(choice){const c=options.find(q=>q.t===choice);assert.ok(c,`option ${choice}`);c.f();}};
 // Skyroot's actual observation chamber now contains a separate instrument
 // on each side of its existing notice. Mount through the same native surface
 // placement resolver and walk the actual original route into the chamber.
@@ -214,6 +214,35 @@ apply('Talk to '+REGIONS[0].person,'Compare the Forgotten Reach hearing');
 assert.ok(dialogueText.includes('revocable loan'));options.find(q=>q.t==='Return to the charter').f();
 assert.equal(G.flags.elyndra.choice,'sealed');assert.equal(G.flags.kharuun.act3.choice,'shared');
 G.flags.kharuun=originalK;
+// The former empty public reading hall uses the actual study's existing
+// evidence and single payout. Preserve the outside field station, and exercise
+// the original entrance, native choices and Format-2 Continue transaction.
+{
+ const R=await import('../js/rpg.js'),J=await import('../js/journal.js'),{createSaves,stow,unstow}=await import('../js/saves.js');
+ const prior={flags:G.flags,credits:G.credits,rpg:R.rpgSave(),journal:J.journalSave(),saved};
+ G.flags=JSON.parse(JSON.stringify(prior.flags));G.flags.elyndra.sideRead=0;G.flags.elyndra.sideDone=0;
+ const r=REGIONS[0],st=studyFor(r),hall=G.handles.find(h=>h.label==='Read the public study copy');
+ assert.ok(hall,'walkable public reading hall offers its publication study');
+ const outdoor=G.handles.find(h=>h.label==='Study: '+st.title);assert.ok(outdoor);assert.deepEqual(outdoor.pos.toArray(),sidePoint(r));
+ const walker={p:V3(0,8,-30),v:V3(),w:.32,h:1.75,ground:true};
+ for(let i=0;i<324;i++){walker.v.set(0,-.8,-5);moveBody(walker,1/60);}assert.ok(walker.p.distanceTo(hall.pos)<.2);
+ apply('Talk to '+r.person);assert.ok(!options.some(q=>q.t==='Present field study: '+st.title),'reading prerequisite intact');
+ G.player.pos.set(0,9.1,-30);hall.f();assert.equal(G.flags.elyndra.sideRead,0);G.player.pos.copy(walker.p).y+=1.1;G.player.alive=false;hall.f();assert.equal(G.flags.elyndra.sideRead,0);G.player.alive=true;
+ hall.f();assert.match(dialogueText,/withheld permission/);assert.equal(G.flags.elyndra.sideRead,1);assert.equal(G.credits,prior.credits);
+ const opt=options.find(o=>o.t==='Record this reading');assert.ok(opt);opt.f();
+ const diskMap=new Map(),disk=createSaves({ls:{getItem:k=>diskMap.get(k)??null,setItem:(k,v)=>diskMap.set(k,v)},ships:VEH});
+ const snapshot=()=>stow({v:2,story:1,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,credits:G.credits,flags:G.flags,rpgx:{rpg:R.rpgSave(),journal:J.journalSave()}});
+ const restore=()=>{const v=unstow(disk.read(1),R.CAP,e=>R.def(e?.id)?.kind!=='quest');G.flags=v.flags;G.credits=v.credits;R.rpgLoad(v.rpgx.rpg);J.journalLoad(v.rpgx.journal);};
+ assert.ok(disk.write(1,snapshot()));
+ apply('Talk to '+r.person,'Present field study: '+st.title);let answer=options.find(o=>o.t===st.answers[st.right]);assert.ok(answer);const cr=G.credits,xp=R.rpgSave().xp,service=G.flags.elyndra.service;
+ G.player.pos.x+=100;answer.f();assert.equal(G.flags.elyndra.sideDone,0);G.player.pos.x-=100;
+ restore();answer.f();assert.equal(G.flags.elyndra.sideDone,0);assert.equal(G.credits,cr);
+ apply('Talk to '+r.person,'Present field study: '+st.title);answer=options.find(o=>o.t===st.answers[st.right]);answer.f();assert.equal(G.flags.elyndra.sideDone,1);assert.equal(G.credits,cr+160);assert.equal(R.rpgSave().xp,xp+55);assert.equal(G.flags.elyndra.service,service+1);
+ assert.ok(disk.write(1,snapshot()));restore();assert.equal(G.credits,cr+160);assert.equal(G.flags.elyndra.sideDone,1);assert.equal(G.flags.elyndra.service,service+1);
+ apply('Study: '+st.title,'Record this reading');apply('Talk to '+r.person);assert.ok(!options.some(q=>q.t==='Present field study: '+st.title));answer.f();assert.equal(G.credits,cr+160);assert.equal(G.flags.elyndra.sideDone,1);
+ G.flags=prior.flags;G.credits=prior.credits;R.rpgLoad(prior.rpg);J.journalLoad(prior.journal);saved=prior.saved;
+ console.log('Crownwater public study copy: actual original door, physical evidence and single original keeper reward, Format-2 Continue and stale/dead/remote refusal passed');
+}
 for(const r of REGIONS){const st=studyFor(r);apply('Study: '+st.title,'Record this reading');apply('Talk to '+r.person,'Present field study: '+st.title);const bad=options.find(q=>q.t===st.answers[(st.right+1)%3]);assert.ok(bad);bad.f();assert.equal((G.flags.elyndra.sideDone>>r.act)&1,0);apply('Talk to '+r.person,'Present field study: '+st.title);options.find(q=>q.t===st.answers[st.right]).f();assert.equal((G.flags.elyndra.sideDone>>r.act)&1,1);}
 // Native Verdant blind: the real notice and flock census use the same
 // existing path and state, with two field-grade observation banks and the
@@ -509,7 +538,7 @@ const fieldSaved=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',l
  G.ents=[];G.api.spawnShips=(...args)=>nativeSpawn(...args).map(e=>(e.mission=true,e));G.api.removeEnts=nativeRemove;G.slow=1;G.mode='foot';
  const crownCam=V3(0,15,0),highCam=V3(0,110,-1000);
  G.player.pos.copy(crownCam);
- assert.equal(ELYNDRA_AIR_ROUTES.length,3);for(const lane of ELYNDRA_AIR_ROUTES)assert.ok(elyndraAirRouteClear(lane),lane.id+' surveyed native terrain and solids');
+ assert.equal(ELYNDRA_AIR_ROUTES.length,6);for(const lane of ELYNDRA_AIR_ROUTES)assert.ok(elyndraAirRouteClear(lane),lane.id+' surveyed native terrain and solids');
  const tick=(cam,n=14)=>{G.player.pos.copy(cam);for(let i=0;i<n;i++)p.campaign.update(1,cam);};
  const owned=()=>G.ents.filter(e=>e.kind==='ship'&&e.faction==='civil'&&e.alive&&!e.mission);
  tick(crownCam);const first=owned();assert.equal(first.length,2,'actual mounted coastal surface has two passive public air routes');
@@ -524,6 +553,34 @@ const fieldSaved=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',l
  const highFlight=owned()[0];let highSeconds=0;G.mode='fly';for(let i=0;i<1500&&!highFlight.arrived;i++){nativeTick(.2);highSeconds+=.2;}assert.ok(highFlight.arrived&&highFlight.pos.distanceTo(highFlight.dest)<80,'actual Skyroot shuttle arrives in atmosphere');
  tick(highCam,14);assert.ok(!highFlight.alive&&!highFlight.group.parent);assert.equal(owned().length,1);const oldSlotFlight=owned()[0];G.flags=JSON.parse(JSON.stringify(G.flags));tick(highCam,1);assert.ok(!oldSlotFlight.alive&&!oldSlotFlight.group.parent,'changing loaded slot retires previous traffic immediately');
  tick(highCam,14);assert.equal(owned().length,1);G.crossing=true;tick(highCam,1);assert.equal(owned().length,0,'crossing releases local traffic');G.crossing=false;tick(highCam,14);assert.equal(owned().length,1);p.refresh();assert.equal(G.ents.length,0,'refresh retires local surface ships');
+ // Move from the already verified coastal pair into three underserved
+ // regions, keeping suitable passing craft and admitting the local role
+ // inside the same two-actor budget, with actual controller arrivals.
+ const extraRegions=[
+  [V3(-670,16,-460),'Verdant Reach conservation observer','shuttle'],
+  [V3(670,6,-440),'Shattered Coast licensed salvage freighter','freighter'],
+  [V3(-730,18,570),'Silent Basin site survey shuttle','shuttle']
+ ],extraEvidence=[];
+ let localPeak=0;
+ for(const [cam,name,type] of extraRegions){
+  tick(crownCam,26);assert.equal(owned().length,2);
+  const previous=owned();tick(cam,26);
+  const craft=owned().find(e=>e.name===name);assert.ok(craft&&craft.type===type&&craft.passive&&!craft.mission&&!craft.keep&&craft.group.parent,'regional native role appears on ordinary proximity transition: '+name);
+  assert.ok(previous.some(e=>!e.alive&&!e.group.parent),'old distant route released on regional transition');localPeak=Math.max(localPeak,owned().length);
+  let elapsed=0,meshDraws=0,pairTriangles=0;const geo=new Set();
+  for(const e of owned())e.group.traverse(o=>{if(o.isMesh){meshDraws++;geo.add(o.geometry);pairTriangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
+  const pairBytes=[...geo].reduce((n,g)=>n+(g.index?.array.byteLength??0)+Object.values(g.attributes).reduce((x,a)=>x+a.array.byteLength,0),0),r=VEH[type].r+4;
+  for(let i=0;i<1500&&!craft.arrived;i++){
+   nativeTick(.2);elapsed+=.2;assert.ok(owned().length<=2);
+   const pt=craft.pos;assert.equal(solid(pt.x,pt.y,pt.z,r,r).length,0,'actual regional AI aircraft clears authored solids');
+   for(const [x,z] of [[0,0],[r,0],[-r,0],[0,r],[0,-r]])assert.ok(pt.y>groundHeight(pt.x+x,pt.z+z)+r,'actual regional AI aircraft clears terrain');
+  }
+  assert.ok(craft.arrived&&craft.pos.distanceTo(craft.dest)<80,'actual controller completes '+name);
+  tick(cam,40);assert.ok(!craft.alive&&!craft.group.parent,'arrived regional craft detached');
+  assert.ok(owned().some(e=>e.name===name&&e!==craft),'regional role replenishes: '+name);localPeak=Math.max(localPeak,owned().length);
+  extraEvidence.push({name,type,seconds:elapsed,active:owned().length,pairDraws:meshDraws,pairTriangles,pairBytes});p.refresh();assert.equal(G.ents.length,0);
+ }
+ assert.equal(localPeak,2);console.log('Additional Elyndra regional air routes',JSON.stringify({extraEvidence,localPeak}));
  const foreigners=G.api.spawnShips('shuttle','civil',4,V3(0,500,0),{spread:0,passive:true});foreigners.forEach(e=>e.mission=true);
  tick(crownCam,20);assert.equal(G.ents.length,5);assert.equal(owned().length,1,'respects global civilian cap alongside unrelated actors');
  p.unload();assert.equal(G.handles.length,0);assert.deepEqual(G.ents,foreigners,'surface unload removes only its local traffic');nativeRemove(foreigners);assert.equal(G.ents.length,0);
@@ -533,7 +590,7 @@ const fieldSaved=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',l
 }
 p.unload();assert.equal(G.handles.length,0);assert.equal(G.vehicles.length,0);assert.equal(crown.people.length,0);assert.equal(portTown.people.length,0);for(const town of quietTowns){assert.equal(town.people.length,0);assert.equal(town.links.length,0);}
 const loaded=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags})),VEH);assert.equal(loaded.flags.elyndra.step,7);assert.equal(loaded.flags.elyndra.choice,'sealed');assert.equal(loaded.lastZone,ELYNDRA);assert.equal(loaded.flags.hush,false);G.flags=loaded.flags;
-p.load();assert.equal(G.handles.length,58);assert.equal(p.campaign.objective(),null);p.unload();assert.equal(G.handles.length,0);
+p.load();assert.equal(G.handles.length,59);assert.equal(p.campaign.objective(),null);p.unload();assert.equal(G.handles.length,0);
 assert.equal(p.landable(1300,1300,groundHeight(1300,1300)),false);assert.equal(p.landable(0,0,8),true);
 console.log('Additional coastal shift callback, daily and relationship save guards, all four furnished annex routes and approved assets passed.');
 console.log('Actual charter callbacks, local reward, companion, residence, merchants, unload/reload and format-2 recovery passed.');

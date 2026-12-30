@@ -203,17 +203,20 @@ export function authorTierGroundShell(k,id,q){
    beam(k,s*1.09,1.02,-.94,.08,.68,.14,DARK);
   }
   panel(k,0,1.45,-1.07,2.04,.24,1.89,DARK,.81,.93);
-  // Full two-part equipment enclosure; door pockets in the cargo bed.
-  panel(k,0,.83,1.25,2.12,.97,2.12,0x9d8e68,.81,.87);
-  panel(k,0,1.43,1.25,1.98,.16,1.97,color,.88,.94);
+  // Sealed expedition module: dust-shedding shoulders and a close-fitting
+  // cap seat the existing survey covers. The two-part count is unchanged.
+  panel(k,0,.885,1.25,2.12,1.07,2.12,0x9d8e68,.76,.81);
+  panel(k,0,1.48,1.25,1.98,.18,1.97,color,.88,.86);
   for(const s of S){
    for(const z of [-2.02,0,2.02])curveFender(k,s,z,1.37,.48,color,.83);
    beam(k,s*1.18,.85,1.22,.14,.54,2.05,DARK);
-   for(const z of [.53,1.73])beam(k,s*1.26,.85,z,.1,.42,.68,0x825f47);
+   // Existing door pockets become tapered, accessible-looking service
+   // lockers above the wheel arches, not hidden in the fender meshes.
+   for(const z of [.53,1.73])panel(k,s*1.15,1.18,z,.17,.32,.68,0x825f47,.67,.82);
    beam(k,s*1.21,.05,.04,.13,.15,3.67,STEEL);
    beam(k,s*1.06,.1,-.25,.2,.16,.78,DARK);
    if(q>=1){hatch(k,s*.57,1.6,1.19,.54,.79,DARK);grille(k,s*.65,1.57,-1.08,.32,.61,q===2?6:3);}
-   if(q===2){for(const z of [.61,1.78])beam(k,s*1.29,1.03,z,.065,.13,.22,STEEL);lamp(k,s*.81,1.5,-1.44,.09,.07,.08,LIGHT);}
+   if(q===2){for(const z of [.61,1.78])beam(k,s*1.235,1.21,z,.065,.13,.22,STEEL);lamp(k,s*.81,1.5,-1.44,.09,.07,.08,LIGHT);}
   }
   if(q>=1)grille(k,0,.8,-2.24,.84,.4,q===2?6:3);
  }else{
