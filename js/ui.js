@@ -881,7 +881,11 @@ function title({ canContinue, slots: list, onRestore, onNew, onPrologue, onConti
   $('p', 'tag', s.el, 'You run cargo through Veyra’s Dominion sky. Beneath the city’s noise, there’s a quiet people call the Hush.');
   const nav = $('nav', '', s.el);
   const go = fn => () => { remove(s); fn?.(); };
-  if (canContinue) button(nav, 'Continue', 'btn primary', go(onContinue));
+  if (canContinue) {
+    const resume = button(nav, 'Continue', 'btn primary', go(onContinue));
+    const note = $('p', 'resume-note', nav, 'Continue resumes at your last saved checkpoint, not your exact position.');
+    note.id = 'continue-checkpoint-note'; resume.setAttribute('aria-describedby', note.id);
+  }
   const pick = (head, empty, fn) => slots({ title: head, list: list(), empty, onPick: o => {
     const start = () => { clear(); fn?.(o.n); };
     if (o.broken && !empty) {
@@ -931,7 +935,11 @@ function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onP
   if (onAbandon) button(box, 'Abandon job', 'btn', () => { remove(s); onAbandon(); onResume?.(); });
   if (onRetryPrologue) button(box, 'Restart prologue checkpoint', 'btn', then(onRetryPrologue));
   if (onSkipPrologue) button(box, 'Skip to Halden Terrace', 'btn', then(onSkipPrologue));
-  if (onQuit) button(box, 'Quit to title', 'btn', then(onQuit));
+  if (onQuit) {
+    const quit = button(box, 'Quit to title', 'btn', then(onQuit));
+    const note = $('p', 'resume-note', box, 'Continue resumes at your last saved checkpoint, not your exact position.');
+    note.id = 'quit-checkpoint-note'; quit.setAttribute('aria-describedby', note.id);
+  }
   focusFirst(box);
 }
 
