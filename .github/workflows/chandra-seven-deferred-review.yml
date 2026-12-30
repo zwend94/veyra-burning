@@ -1,0 +1,119 @@
+name: Sevenbridge deferred catalogue and runtime acceptance (review only)
+on:
+  push:
+    branches: [diagnostic/chandra-seven-deferred-catalog-20261230]
+permissions:
+  contents: read
+jobs:
+  orbital-comparison:
+    name: Sevenbridge catalogue and lifecycle ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        profile: [native, desktop, touch, cold-retry]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: e06cf44d73cfdca0d6fca859f2ff93346d929160
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned Chromium
+        if: matrix.profile != 'native'
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser
+        if: matrix.profile != 'native'
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Exact native catalogue, Chandra and Sevenbridge lifecycles
+        if: matrix.profile == 'native'
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "e06cf44d73cfdca0d6fca859f2ff93346d929160"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          for f in js/chandra.js js/chandra-seven.js js/chandra-seven-catalog.js; do node --check --input-type=module < "$f" || exit; done
+          node tests/chandra.mjs 2>&1 | tee ci-results/chandra-native.log
+          node tests/chandra-seven.mjs 2>&1 | tee ci-results/seven-native.log
+          node tests/residence-stash.mjs 2>&1 | tee ci-results/residence-native.log
+      - name: Existing Sevenbridge ordinary walking, dialogue, budget, save and orbital route
+        if: matrix.profile == 'desktop' || matrix.profile == 'touch'
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "e06cf44d73cfdca0d6fca859f2ff93346d929160"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          node tests/chandra-seven-browser.cjs "$PROFILE" 2>&1 | tee ci-results/seven-browser.log
+      - name: Cold stable catalogue and two isolated real module failures
+        if: matrix.profile == 'cold-retry'
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "e06cf44d73cfdca0d6fca859f2ff93346d929160"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          cat > tests/chandra-seven-cold-retry-review.cjs <<'EOF'
+          const assert=require('node:assert/strict'),{open}=require('./lib.cjs');
+          (async()=>{
+            const[b,p]=await open({w:960,h:540});
+            const state=()=>p.evaluate(async()=>{
+              const{G,P}=VB,{zoneRoot}=await import('/js/world.js');VB.step(.05);
+              const root=zoneRoot('chandra');
+              return {zone:G.zone,last:G.last,lastZone:G.lastZone,mode:G.mode,alive:P.alive,credits:G.credits,root:root.children.length,mounts:root.children.filter(c=>['Votive civic district','Sevenbridge'].includes(c.name)).map(c=>c.name).sort(),handles:G.handles.filter(h=>h.zone==='chandra').map(h=>h.label).sort()};
+            });
+            const travel=()=>p.evaluate(()=>Promise.resolve(VB.spawnAt('chandra-votive','chandra')).then(r=>r!==false));
+            const raw=()=>p.evaluate(()=>localStorage.getItem('veyra-burning-2-slot1'));
+            let denyScene=true,denySeven=true;const requests=[];
+            try{
+              const cold=await p.evaluate(async()=>{
+                const{merchant}=await import('/js/merchants.js'),{knownContacts}=await import('/js/relations.js'),{CODEX}=await import('/js/journal.js'),{surfaceFor,savedPlace}=await import('/js/universe.js'),{worldMarkets}=await import('/js/economy.js'),{ownedResidenceDirectory}=await import('/js/safehouse.js');
+                const paths=performance.getEntriesByType('resource').map(e=>new URL(e.name).pathname),old=VB.G.flags;
+                let residence;try{VB.G.flags={homes:{own:['chandra-canal-flat']}};residence=ownedResidenceDirectory().find(r=>r.id==='chandra-canal-flat');}finally{VB.G.flags=old;}
+                return {runtimeFetches:paths.filter(x=>/\/chandra-(scene|seven|seven-scene|northern-scene|wilds)\.js$/.test(x)),catalogLoaded:paths.some(x=>/\/chandra-seven-catalog\.js$/.test(x)),stock:merchant('chandra-lantern-stalls')?.stock,market:worldMarkets('chandra').some(m=>m.who==='chandra-lantern-stalls'),contact:knownContacts({rel:{'chandra-ottoline':{v:5}}}).find(c=>c.id==='chandra-ottoline')?.name,residence:residence&&{id:residence.id,price:residence.price},codex:!!CODEX['sevenbridge-first-white'],recovery:savedPlace(VB.G.places,'chandra-sevenbridge','chandra')?.id};
+              });
+              console.log('COLD CATALOG',JSON.stringify(cold));
+              assert.deepEqual(cold.runtimeFetches,[]);assert(cold.catalogLoaded&&cold.market&&cold.codex);assert.equal(cold.contact,'Ottoline Crake');assert.deepEqual(cold.residence,{id:'chandra-canal-flat',price:2100});assert.equal(cold.recovery,'chandra-sevenbridge');assert(cold.stock.some(([id,n])=>id==='glass_candy'&&n===8));
+              await p.startHalden();const before=await state(),saved=await raw();
+              await p.route('**/js/chandra-scene.js*',r=>{requests.push({module:'scene',query:new URL(r.request().url()).search,deny:denyScene});return denyScene?r.abort():r.continue();});
+              await p.route('**/js/chandra-seven.js*',r=>{requests.push({module:'seven',query:new URL(r.request().url()).search,deny:denySeven});return denySeven?r.abort():r.continue();});
+              assert.equal(await travel(),false);assert.deepEqual(await state(),before);assert.equal(await raw(),saved);
+              console.log('FIRST FAILURE',JSON.stringify(requests));assert.deepEqual(requests,[{module:'scene',query:'',deny:true}]);
+              denyScene=false;assert.equal(await travel(),false);assert.deepEqual(await state(),before);assert.equal(await raw(),saved);
+              console.log('SECOND FAILURE',JSON.stringify(requests));assert.deepEqual(requests,[{module:'scene',query:'',deny:true},{module:'scene',query:'?vb-retry=1',deny:false},{module:'seven',query:'',deny:true}]);
+              denySeven=false;assert(await travel());const there=await state();
+              console.log('RETRY',JSON.stringify({requests,there}));
+              assert.deepEqual(requests,[{module:'scene',query:'',deny:true},{module:'scene',query:'?vb-retry=1',deny:false},{module:'seven',query:'',deny:true},{module:'seven',query:'?vb-retry=1',deny:false}]);
+              assert.equal(there.zone,'chandra');assert(there.alive&&there.mounts.includes('Votive civic district')&&there.mounts.includes('Sevenbridge'));await p.shot('seven-catalog-retry');
+              await p.evaluate(()=>VB.spawnAt('halden','city'));const exit=await state();assert.equal(exit.root,before.root);assert.deepEqual(exit.mounts,[]);assert.deepEqual(exit.handles,before.handles);assert.equal(p.errs.length,0);
+              console.log('PASS cold save-facing catalogue, canonical first imports, failed scene and failed Seven runtime independent retry, successful scene retained and exact departure cleanup');
+            }finally{await b.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          EOF
+          node tests/chandra-seven-cold-retry-review.cjs 2>&1 | tee ci-results/seven-cold-retry.log
+          git diff --exit-code -- js css assets
+      - name: Preserve exact evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: seven-deferred-${{ matrix.profile }}-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/sevenbridge-*.png
+            tests/shots/seven-catalog-*.png
+          retention-days: 7
