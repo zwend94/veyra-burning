@@ -1,4 +1,12 @@
 
+## #499 pre-merge check with #508 and #510 — 2026-12-30 14:33 UTC
+
+`main` moved again to `969a15b1`, merged as `77b16df8`. On that tree:
+`--tier=1 node-` 157 of 157; `--tier=2` 27 of 27, all first time: both
+`crowd-figures` and `crowd-worlds`, `character-*`, `prologue-*`, both
+`asset-cache`, both budget jobs, `footings`, `metro`, `mission-live` and both
+live-functional jobs. CI Acceptance passed. Software WebGL; no physical device.
+
 ## #499 pre-merge check with #509 — 2026-12-30 14:23 UTC
 
 `main` moved to `bad15368` (#509) after the last run, so it was merged in
