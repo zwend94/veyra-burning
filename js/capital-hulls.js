@@ -132,7 +132,7 @@ const EXTERIOR = {
     for (const [z, r] of [[-130, 17], [-230, 21], [-340, 15]]) {
       mass(0, 29, z - r, z + r, r * 2.4, 4, P.c);
       S.sph(0, 31, z, r * 2, r * 1.2, r * 2, 0x3f7a5a, { glow: .5 }); S.tor(0, 31, z, r, .9, P.t, { rx: HALF, seg: 32, rs: 5 });
-      S.tor(0, 31, z, r, .5, P.t, { seg: 32, rs: 4 });
+      S.tor(0, 31, z, r, .5, P.t, { seg: 32, rs: 4, arc: Math.PI }); // upper half only: the rooms are below
     }
     deckGreeble(-19, -480, 0, -28, 28, 30, 7, false);
     S.mast(0, 40, -440, 26, 1, P.g);
@@ -277,8 +277,9 @@ const EXTERIOR = {
     mass(0, -24, z0, 20, 74, 24, P.a); mass(0, -40, z0 + 80, -20, 26, 14, P.c);
     for (let z = -110; z > z0 + 60; z -= 190) {
       mass(0, 34, z - 46, z + 46, 100, 8, P.a);
-      S.sph(0, 40, z, 82, 52, 82, 0x3f7a58, { glow: .45 });
-      S.tor(0, 40, z, 41, 1.8, P.t, { rx: HALF, seg: 48, rs: 5 }); S.tor(0, 40, z, 41, 1.2, P.t, { seg: 48, rs: 5 }); S.tor(0, 40, z, 41, 1.2, P.t, { ry: HALF, seg: 48, rs: 5 });
+      // habitats ride above the deck ceilings, their upright ribs ending at the dome's waist
+      S.sph(0, 50, z, 82, 52, 82, 0x3f7a58, { glow: .45 });
+      S.tor(0, 50, z, 41, 1.8, P.t, { rx: HALF, seg: 48, rs: 5 }); S.tor(0, 50, z, 41, 1.2, P.t, { seg: 48, rs: 5, arc: Math.PI }); S.tor(0, 50, z, 41, 1.2, P.t, { ry: HALF, seg: 48, rs: 5, arc: Math.PI });
       S.tor(0, 6, z - 95, 120, 7, P.b, { seg: 44, rs: 6 }); S.tor(0, 6, z - 95, 120, 1.4, P.g, { seg: 44, rs: 3, glow: 1.7 });
       for (let i = 0; i < 4; i++) { const t = i / 4 * TAU + .79; S.bar([Math.cos(t) * 52, 6 + Math.sin(t) * 52, z - 95], [Math.cos(t) * 113, 6 + Math.sin(t) * 113, z - 95], 4, P.c); }
     }
@@ -291,6 +292,9 @@ const EXTERIOR = {
   },
 };
 
+// Lets a test watch what the exterior draws: rings and domes carry no collision box to check.
+export const hullProbe = { exterior: null };
+
 export function plannedHull(id, Ship, buildDock) {
   const plan = PLANS[id], L = capitalDefinition(id).length, P = plan.P;
   const S = new Ship(plan.seed, -Math.round(L * .28));
@@ -298,6 +302,7 @@ export function plannedHull(id, Ship, buildDock) {
   S.dens = Math.min(.55, 210 / L);
   const dock = buildDeck(S, buildDock(S, 0, 30, P, 'owned-deck'), plan, P);
   const hullFrom = S.boxes.length;
+  hullProbe.exterior?.(S, dock);
   EXTERIOR[id](S, P, kit(S, P, L));
   dock.hullFrom = hullFrom;
   const model = S.out(L, dock);

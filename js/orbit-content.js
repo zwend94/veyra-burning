@@ -50,9 +50,20 @@ export function installOrbitPackage(pkg) {
   const [desk, counter] = counters(station.hull, pos), data = { blurb: station.blurb };
   const dress = ({ kit, boxes, pos: o }) => {
     for (const [p, w, c] of [[desk, 2.4, 0x9fd8c8], [counter, 3, 0xd9b77a]]) {
-      const x = p.x - o.x, y = p.y - o.y, z = p.z - o.z - 1.6;
-      kit.box(x, y + .55, z, w, 1.1, .8, 0x4a505a, { flat: true });
-      kit.box(x, y + 1.16, z, w * .7, .1, .5, c, { flat: true, glow: 1.2 });
+      const x = p.x - o.x, y = p.y - o.y, z = p.z - o.z - 1.6, box = (dx, dy, dz, bw, bh, bd, col, opt) => kit.box(x + dx, y + dy, z + dz, bw, bh, bd, col, opt || { flat: true });
+      // a panelled front under an overhanging top
+      box(0, .1, 0, w, .2, .7, 0x24282e); box(0, .62, 0, w - .15, .84, .68, 0x4a505a); box(0, 1.1, .06, w + .25, .12, .98, 0x8d8475);
+      for (let u = -w / 2 + .45; u < w / 2 - .2; u += .75) box(u, .62, .36, .55, .6, .04, 0x5d626b);
+      box(0, .98, .36, w - .3, .05, .03, c, { glow: 1.4 });
+      if (p === desk) {
+        box(-.45, 1.38, -.1, .1, .45, .1, 0x24282e); box(-.45, 1.68, -.08, .9, .56, .08, 0x24282e, { rx: -.2 }); box(-.45, 1.68, -.03, .76, .42, .02, c, { glow: 1.2, rx: -.2 });
+        box(.55, 1.2, .1, .7, .09, .5, 0xd7c9a8, { rx: .12 }); box(.55, 1.26, .1, .04, .05, .5, 0x6e4f66);
+      } else {
+        for (const u of [-1.4, 1.4]) box(u, 2.1, -.3, .1, 2, .1, 0x24282e);
+        box(0, 3.05, -.3, 3, .42, .12, 0x24282e); box(0, 3.05, -.22, 2.6, .12, .03, c, { glow: 1.5 });
+        for (const [u, h, col] of [[-1.15, .42, 0x9a5438], [-.7, .28, 0x2f6b75], [.55, .2, 0xc0a878], [1.15, .36, 0x6e4f66]]) { box(u, 1.16 + h / 2, -.05, .34, h, .34, col); box(u, 1.18 + h, -.05, .24, .05, .24, 0x24282e); }
+        kit.cyl(x - .2, y + 1.3, z + .15, .13, .11, .28, 0x8a9f9e, { flat: true, seg: 8 });
+      }
       boxes.push({ x0: p.x - w / 2, x1: p.x + w / 2, y0: p.y, y1: p.y + 1.1, z0: p.z - 2, z1: p.z - 1.2 });
     }
   };

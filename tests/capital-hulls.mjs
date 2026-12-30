@@ -7,7 +7,7 @@ const { G, V3 } = await imp('core.js'), { buildCapital } = await imp('capitals.j
 const { buildSpace, caps, CAPS } = await imp('space.js');
 const { createCapitalFacility } = await imp('capital-facility.js');
 const S = await imp('capital-state.js'), { CAPITAL_HULLS } = await imp('capital-catalog.js');
-const { PLANNED_HULLS, PLANS, builderName } = await imp('capital-hulls.js');
+const { PLANNED_HULLS, PLANS, builderName, hullProbe } = await imp('capital-hulls.js');
 const { registerOrbit } = await imp('universe.js');
 const { groundAt, solid, moveBody } = await imp('world.js');
 const { hullFor } = await imp('fleet-detail-data.js');
@@ -18,6 +18,29 @@ assert.equal(ids.length, 15);
 assert.deepEqual([...S.CAPITAL_AVAILABLE], ids, 'every catalogue hull has a runtime');
 assert.equal(PLANNED_HULLS.length, 11);
 assert.equal(new Set(PLANNED_HULLS.map(id => PLANS[id].rooms.join())).size, 11, 'each planned hull has its own deck plan');
+
+// Every drawn exterior triangle, rings and domes included, stays out of the walkable rooms.
+for (const id of PLANNED_HULLS) {
+  let inside = 0, drawn = 0;
+  hullProbe.exterior = (ship, dock) => {
+    for (const kit of [ship.F, ship.A]) {
+      const add = kit.add.bind(kit);
+      kit.add = (...args) => {
+        add(...args);
+        const p = (args[8]?.glow ? kit.g : kit.l).at(-1).p;
+        for (let i = 0; i < p.length; i += 9) {
+          const lo = [0, 1, 2].map(j => Math.min(p[i + j], p[i + 3 + j], p[i + 6 + j])), hi = [0, 1, 2].map(j => Math.max(p[i + j], p[i + 3 + j], p[i + 6 + j]));
+          drawn++;
+          if (dock.areas.some(a => lo[0] < a.x1 - .3 && hi[0] > a.x0 + .3 && lo[1] < a.y1 - .3 && hi[1] > a.y0 + .3 && lo[2] < a.z1 - .3 && hi[2] > a.z0 + .3)) inside++;
+        }
+      };
+    }
+  };
+  buildCapital(builderName(id), 2);
+  assert.ok(drawn > 1000, id + ' exterior was watched');
+  assert.equal(inside, 0, id + ' exterior triangles inside a room');
+}
+hullProbe.exterior = null;
 
 registerOrbit({ zone: 'space', name: 'Veyra orbit', capitals: () => caps, dockPolicy: pl => ({ ok: pl.cap.faction === 'civil' }) });
 buildSpace();
