@@ -1,0 +1,65 @@
+name: Review only — Chart Assembly ordinary purchase
+on:
+  push:
+    branches: [review/chart-assembly-purchase-only]
+permissions:
+  contents: read
+jobs:
+  purchase:
+    name: Exact candidate ordinary purchase
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Prepare exact candidate
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+          CANDIDATE: 66b2f4cbf7fa0782635c5d422a423357f27a0f36
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+          git cat-file -e "$CANDIDATE^{commit}"
+          tree="$RUNNER_TEMP/chart-purchase"
+          git worktree add --detach "$tree" "$CANDIDATE"
+          test "$(git -C "$tree" rev-parse HEAD)" = "$CANDIDATE"
+          cp tests/chart-assembly-purchase-review.cjs "$tree/tests/"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$tree/node_modules"
+          mkdir -p review-evidence
+          echo "$CANDIDATE" > review-evidence/source.txt
+      - name: Candidate desktop and landscape touch ordinary purchase only
+        run: |
+          set +e
+          rc=0
+          tree="$RUNNER_TEMP/chart-purchase"
+          export CHART_REVIEW_SOURCE="$(git -C "$tree" rev-parse HEAD)"
+          for device in desktop phone; do
+            (cd "$tree" && node tests/chart-assembly-purchase-review.cjs "$device") 2>&1 | tee "review-evidence/$device.log"
+            result=${PIPESTATUS[0]}
+            cp "$tree"/tests/shots/chart-purchase-* review-evidence/ 2>/dev/null || true
+            if [ "$result" -ne 0 ]; then rc=1; fi
+          done
+          exit "$rc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: chart-assembly-purchase-review
+          path: review-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+      - if: always()
+        run: echo 'Review only, exact candidate, registered dock fixture, ordinary mouse/touch game interaction and synthetic save. Not physical hardware.' >> "$GITHUB_STEP_SUMMARY"
