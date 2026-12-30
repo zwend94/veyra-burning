@@ -1,5 +1,8 @@
 // Trade in play: news on the radio and what happens to a loaded ship on the way (buying and selling is shop.js, the
 // price board its Prices tab). The numbers are in economy.js; this joins them to the game through G.api and the helpers missions.js passes in.
+import { crises } from './crisis.js';
+import { recorded } from './deeds.js';
+import { merchant } from './merchants.js';
 import { G } from './core.js';
 import { audio } from './audio.js';
 import * as E from './economy.js';
@@ -53,7 +56,12 @@ export function createTrade(H) {
     lasting: (key, who, good, mul) => E.lasting(G.flags, key, who, good, mul),
     update(dt) {
       const r = E.tick(G.flags, dt, Math.random);
-      for (const e of r.started) queue.push(e.radio); for (const e of r.ended) queue.push([e.radio[0], e.over]);
+      for (const e of r.started) {
+        queue.push(e.radio);
+        // and whoever is short because of it gets a word in
+        const need = crises().find(c => c.event === e.id);
+        if (need && !recorded('crisis.' + e.id)) queue.push([merchant(need.at)?.name || 'Somebody', need.ask]);
+      } for (const e of r.ended) queue.push([e.radio[0], e.over]);
       // news waits for a quiet moment rather than talking over the story
       if ((heard -= dt) <= 0 && queue.length && calm()) { heard = HEAR; G.api.radio(...queue.shift()); }
       look(dt);
