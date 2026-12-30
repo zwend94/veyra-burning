@@ -1,5 +1,12 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Architecture for ten Veyra districts, 2026-12-30
+
+`js/district-facades.js` (towers and halls) and `js/district-works.js` (prison, port, foundry, wreck, pier) give ten districts their own architecture while the camera is near. How it works, how to add a style and mistakes to avoid: [Urban kit](docs/URBAN_KIT.md#near-facades). Evidence: [QA, towers](QA_REPORT.md#near-facades-in-five-veyra-districts--2026-12-30) and [QA, the rest](QA_REPORT.md#near-facades-in-the-other-five-districts--2026-12-30).
+
+- **Not covered:** Halden Terrace has its own permanent kit, and the Hollow has no look to build from. The seeded city between districts is unchanged.
+- **If a triangle budget fails in the city:** lower `CAP` in `js/district-facades.js`. A building that does not fit is left plain, and `node-district-facades` then says so.
+
 ## Master integration candidate — #502
 
 The existing #502 branch combines the planet packages, Foundry aisle paint from #500, vendor authoring recovery from #503 and release evidence from #512 and #516. Each source head is preserved in the candidate's ancestry. Required acceptance and affected browser routes must pass on the combined tree before production integration. See [the integration ledger](QA_REPORT.md#master-integration-candidate--502).
