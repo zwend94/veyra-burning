@@ -13,6 +13,7 @@ import {attuneEquipped} from './rpg.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
 import * as P from './metro-plan.js';
+import { ASSET_QUALITY, qualityAssetId, compatibleQualityAsset } from './asset-quality.js';
 import { LANDMARKS, landmarkModel, fitTransform } from './metro-landmarks.js';
 
 export const METRO_NAMES = { anwe: 'Registrar Anwe', sarrow: 'Speaker Sarrow', ilse: 'Keeper Ilse', quellan: 'Envoy Quellan' };
@@ -132,10 +133,10 @@ function unloadDistrict(d) {
 }
 
 // ---------------- library models
-let listed = null;
-const manifestIds = () => listed ??= assetManifest().then(a => new Map(a.map(e => [e.id,e]))).catch(() => new Map());
+let listed = null, entries = null;
+const manifestIds = () => listed ??= assetManifest().then(a => entries = new Map(a.map(e => [e.id,e]))).catch(() => new Map());
 function swapOut(s) {
-  const had = !!s.inst;
+  const had = !!s.inst; dropDetail(s);
   if (s.inst) { s.inst.removeFromParent(); s.inst.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); s.inst = null; }
   s.lease?.release(); s.lease = null; s.pending = false; s.cost=0; s.epoch = (s.epoch || 0) + 1;
   if (had) buildPlaceholders();
@@ -155,18 +156,55 @@ function instances(scene, anchors, slot, entry) {
   });
   return group;
 }
+// The copy of each model nearest the eye is drawn from its authored detail variant, one lease a slot:
+// its instance shrinks to nothing and the variant stands on the same anchor. Collision never changes.
+const GONE = new THREE.Matrix4().makeScale(0, 0, 0);
+function dropDetail(s) {
+  const n = s.detail; if (!n) return;
+  s.detail = null;
+  if (n.group) {
+    for (const [inst, m] of n.hidden) { inst.setMatrixAt(n.i, m); inst.instanceMatrix.needsUpdate = true; }
+    n.group.removeFromParent(); n.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); });
+  }
+  n.lease?.release();
+}
+function tickDetail(slot, s, eye, quality, settled) {
+  const model = landmarkModel(slot), family = ASSET_QUALITY[model];
+  if (!s.inst || !family) return;
+  let i = 0, d = Infinity;
+  s.anchors.forEach((p, k) => { const q = Math.hypot(p.at[0] - eye.x, p.at[1] - eye.y, p.at[2] - eye.z); if (q < d) { d = q; i = k; } });
+  // The best tier that fits in what the models leave of the general allowance; detail never pushes one
+  // out. The shrunken instance is still submitted, so a copy costs its whole triangle count on top.
+  const want = qualityAssetId(model, quality, d, s.detail?.id), room = capOf(false, quality) - spent(false) + (s.detail?.cost || 0);
+  const id = want !== model && [want, family.medium].find(v => compatibleQualityAsset(entries?.get(model), entries?.get(v)) && entries.get(v).triangles <= room);
+  if (!id) { dropDetail(s); return; }
+  if (s.detail?.id === id && s.detail.i === i) return;
+  dropDetail(s);
+  if (!settled) return; // models still arriving have first call on the room
+  const entry = entries.get(id), n = s.detail = { id, i, hidden: [], cost: entry.triangles };
+  acquireMetroAsset(id).then(lease => {
+    if (s.detail !== n || !s.inst) { lease.release(); return; }
+    n.lease = lease; n.group = instances(lease.scene, [s.anchors[i]], slot, entry); root.add(n.group);
+    for (const inst of s.inst.children) { const m = new THREE.Matrix4(); inst.getMatrixAt(i, m); n.hidden.push([inst, m]); inst.setMatrixAt(i, GONE); inst.instanceMatrix.needsUpdate = true; }
+  }).catch(() => { if (s.detail === n) n.cost = 0; }); // the original stays; tried again once the player has left and returned
+}
 // How close the nearest copy must be before a model is fetched; small pieces wait longer
 const RANGE = { 'metro-sidewalk-service': 150, 'dom-assembly-entrance': 180, 'tacet-gate': 180, 'dom-standard': 140, 'market-vendor': 110, 'table-set': 130, 'cargo-crate': 140, 'bulkhead-door': 160, 'deck-lamp': 180, 'street-tree': 260 };
 // The metropolis kit has its own triangle allowance on top of the other models', so neither crowds out the other
 const KIT = id => id.startsWith('metro-'), KIT_CAP = 18000;
-const spent = kit => [...slots].reduce((n,[id,s])=>n+(KIT(id)===kit?s.cost||0:0),0);
+const capOf = (kit, quality) => kit ? KIT_CAP : quality === 1 ? 45000 : 90000;
+const spentModels = kit => [...slots].reduce((n,[id,s])=>n+(KIT(id)===kit?s.cost||0:0),0);
+// Detail copies, the kit's included, are charged to the general allowance.
+const spent = kit => spentModels(kit) + (kit ? 0 : [...slots.values()].reduce((n, s) => n + (s.detail?.cost || 0), 0));
 function tickSlots(eye, quality) {
-  let cost=spent(false);
+  const settled=![...slots.values()].some(s=>s.pending);
+  let cost=spentModels(false);
   if(quality===1 && cost>45000)for(const [id,s] of [...slots].reverse()){if(cost<=45000)break;if(KIT(id))continue;cost-=s.cost||0;if(s.lease||s.pending)swapOut(s);}
   for (const [id, s] of slots) {
     const anchors = s.anchors;
     const d = Math.min(...anchors.map(p => Math.hypot(p.at[0] - eye.x, p.at[2] - eye.z, p.at[1] - eye.y)));
     const range = RANGE[id] || 300;
+    tickDetail(id, s, eye, quality, settled);
     if (quality === 0 || d > range + 120) { if (s.lease || s.pending) swapOut(s); continue; }
     if (LANDMARKS[id]?.keepProcedural || d > range || s.lease || s.pending || s.failed || !anchors.length || typeof location === 'undefined') continue;
     s.pending = true; const epoch = s.epoch || 0;
@@ -174,9 +212,12 @@ function tickSlots(eye, quality) {
     manifestIds().then(ids => {
       if(epoch!==(s.epoch||0))return null;
       entry=ids.get(landmarkModel(id)); if(!entry)return null;
-      const cost=(entry.triangles||0)*anchors.length, kit=KIT(id), cap=kit?KIT_CAP:quality===1?45000:90000;
-      if(cost>45000 || spent(kit)+cost>cap){deferred=true;return null;}
-      s.cost=cost; return acquireMetroAsset(entry.id);
+      const cost=(entry.triangles||0)*anchors.length, kit=KIT(id), cap=capOf(kit,quality);
+      if(cost>45000 || spentModels(kit)+cost>cap){deferred=true;return null;}
+      s.cost=cost;
+      // A model arriving takes its room back from detail; the next tick picks tiers that fit.
+      for(const o of slots.values()){if(spent(kit)<=cap)break;dropDetail(o);}
+       return acquireMetroAsset(entry.id);
     }).then(lease => {
       if (epoch !== (s.epoch || 0)) { lease?.release(); return; }
       s.pending = false;
@@ -422,6 +463,7 @@ export function updateMetro(eye, dt, quality = G.quality) {
 export const metroStats = () => ({
   near: near.size, skyline: !!skyline,
   assetSlots: [...slots].filter(([,s])=>s.inst).map(([id])=>id),
+  details: [...slots.values()].filter(s=>s.detail?.group).map(s=>s.detail.id),
   assetTriangles: spent(false)+spent(true), kitTriangles: spent(true),
   meshes: (() => { let n = 0; root.traverse(o => { if (o.isMesh) n++; }); return n; })(),
   triangles: (() => { let n = 0; root.traverse(o => { if (o.isMesh) n += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); }); return Math.round(n); })(),
