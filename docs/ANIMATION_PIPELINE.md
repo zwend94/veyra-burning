@@ -70,4 +70,5 @@ node tests/animation-live.cjs desktop             # in the game (or phone); pict
 
 - **Zenith coverage:** exception. This is presentation on people already in the world, with no state to isolate.
 - **Not done:** other named people, interior patrons, other places' crowds, hands and wrists (the rig has none), props such as a slate in Odessa's hand (equipment geometry belongs to that work), a physical device.
-- **Next:** interior patrons are the obvious use for `sit` and `sitTalk`.
+- **Ready to integrate:** the authoring scripts, the playback layer, and the Odessa and Halden prototypes, subject to the owner's approval.
+- **Still to do, none of it blocking the prototypes:** a look on a physical phone and GPU; interior patrons (the obvious use for `sit` and `sitTalk`); other named people; other places' crowds; more gestures.
