@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased: Market Rise and the city beneath the districts
+- The road from the Anchorage up to the Glass Market is now a street: houses and shop fronts, a pavement, lanterns, gates, planted banks, a customs house with a great balance on its face, and people walking it.
+- Under the street, facing the port, fifteen open trades fill what was a blank wall; haulers and a crew bus wait at the scales.
+- Seven districts now stand on lit city blocks with a lower city built on their ledges, instead of on thin columns.
+- Roads, landing pads, missions, places and saves are unchanged.
+
 ## Unreleased: Halden frontage kit (assets only)
 - Six new street-front bays with stocked interiors, three furnished room sets, four Kharuun street fronts, three civilian hover craft and four civilians, each with three detail levels, are in the model library. No place in the game uses them yet.
 

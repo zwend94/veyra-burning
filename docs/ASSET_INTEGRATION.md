@@ -71,7 +71,7 @@ Historical workbench screenshots: `docs/asset-fidelity/prologue-shots.jpg`. They
 
 ## Halden frontage kit
 
-Six street-front bays with recessed, stocked interiors and medium and high detail: `frontage-residence`, `frontage-grocer`, `frontage-provisions`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`. Furnished rooms: `room-teahouse`, `room-workshop`, `room-quarters`. Kharuun fronts: `kharuun-front-dwelling`, `-water`, `-salvage`, `-spice`. Civilian craft: `civic-skycab`, `freight-hauler`, `crew-bus`. Civilians: `civilian-porter`, `civilian-elder`, `civilian-mechanic`, `civilian-scholar`. Envelopes, swaps, costs and renders: [frontage kit](asset-fidelity/frontage/README.md). Not placed in the game yet.
+Six street-front bays with recessed, stocked interiors and medium and high detail: `frontage-residence`, `frontage-grocer`, `frontage-provisions`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`. Furnished rooms: `room-teahouse`, `room-workshop`, `room-quarters`. Kharuun fronts: `kharuun-front-dwelling`, `-water`, `-salvage`, `-spice`. Civilian craft: `civic-skycab`, `freight-hauler`, `crew-bus`. Civilians: `civilian-porter`, `civilian-elder`, `civilian-mechanic`, `civilian-scholar`. Envelopes, swaps, costs and renders: [frontage kit](asset-fidelity/frontage/README.md). Four shop bays, the hauler and the bus stand on Veyra's port-to-market street; the rest are not placed yet.
 
 ## Metropolis kit
 

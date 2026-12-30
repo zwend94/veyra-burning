@@ -74,6 +74,12 @@ M.updateFabric(V3(-1100, 40, -1255), 2); const s = M.fabricStats(); assert.ok(s.
 for (const id of ['anchorage', 'glass']) { const p = G.places.find(q => q.id === id), first = p.nodes.length - F.RISE_WALKS[id].nodes.length; assert.ok(p.links[first].some(i => i < first), `${id}'s crowd can reach the rise`); assert.equal(p.links.length, p.nodes.length); if (routinePlan(p)) assert.equal(routinePlan(p).links.length, p.nodes.length, 'a routine map made earlier knows the new nodes'); }
 assert.ok(F.fabricBoxes.slice(0, F.UNDER.flatMap(u => [...u.hull, ...u.shacks]).length).every(b => b.noland), 'a ledge never counts as arriving at the district above');
 assert.ok(s.massTriangles < 46000 && s.streetTriangles < 34000, `triangle allowance ${s.massTriangles} ${s.streetTriangles}`);
+// the street-front bays, vehicles and trees load once each, change detail with the setting, and are all given back
+{ const { readFile } = await import('node:fs/promises'), web = globalThis.fetch; globalThis.fetch = async u => { u = new URL(u); assert.equal(u.protocol, 'file:'); u.search = ''; return new Response(await readFile(u)); };
+  const { assetResources } = await imp('asset-library.js'), wait = async n => { for (let i = 0; i < 100 && M.fabricStats().models < n; i++) await new Promise(r => setTimeout(r, 50)); assert.equal(M.fabricStats().models, n); }, kinds = new Set(F.RISE.props.map(p => p.id)).size + 1;
+  for (const q of [2, 1]) { M.updateFabric(V3(-1100, 40, -1255), q); await wait(kinds); assert.equal(assetResources().leases, kinds); assert.ok(M.fabricStats().streetTriangles < 62000, 'street with its models'); }
+  M.updateFabric(V3(-1100, 40, -1255), 0); assert.equal(assetResources().leases, 0, 'nothing is held on the lowest setting'); globalThis.fetch = web; report.models = kinds;
+  for (const p of F.RISE.props) { near.length = 0; F.fabricNear(p.at[0], p.at[2] + .3, .2, near); assert.ok(near.some(b => b.y0 <= 30 && b.y1 > 32), `${p.id} is solid whether or not its model has arrived`); } }
 M.updateFabric(V3(-1100, 40, -200), 2); assert.equal(M.fabricStats().street, false, 'street detail leaves with distance');
 M.updateFabric(V3(4000, 40, 4000), 2); assert.equal(M.fabricStats().masses, 0, 'masses leave with distance');
 M.updateFabric(V3(-1100, 40, -1255), 0); M.releaseFabric(); assert.deepEqual([M.fabricStats().masses, M.fabricStats().street], [0, false], 'released');

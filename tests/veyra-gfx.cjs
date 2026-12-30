@@ -10,6 +10,8 @@ const V = process.env.VB_VIEWS ? JSON.parse(fs.readFileSync(process.env.VB_VIEWS
   ["port-air", "anchorage", 0.12, [-930, 140, -930], [-1120, 35, -1120]],
   ["port-arrival", "anchorage", 0.12, [-1140, 32.2, -1130], [-1185, 52, -1260]],
   ["rise-foot", "anchorage", 0.12, [-1145, 32, -1222], [-1080, 42, -1262]],
+  ["arcade", "anchorage", 0.12, [-1092, 32, -1235.2], [-1062, 33.2, -1241.5]],
+  ["forecourt", "anchorage", 0.12, [-1156, 32.2, -1234.5], [-1195, 33.5, -1244]],
   ["rise-lower", "anchorage", 0.12, [-1110, 36, -1252], [-1010, 50, -1262]],
   ["rise-bend", "glass", 0.12, [-1012, 47, -1256], [-1050, 58, -1330]],
   ["rise-upper", "glass", 0.12, [-1016, 54.8, -1306], [-1090, 62, -1306]],

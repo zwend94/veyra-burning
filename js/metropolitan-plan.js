@@ -168,9 +168,32 @@ for (const [i, [z0, z1, h, c]] of [[-1321, -1302, 30, 0x4f6f86], [-1301, -1283, 
   for (const x of [-1232, -1215, -1183, -1166]) { put(x, 30.45, -1242.4, 5, .9, 1.6, 0x6d7470, { solid: true }); put(x, 31.05, -1242.4, 4.6, .6, 1.2, 0x5f7d4a); }
 }
 export const BALANCE = Object.freeze({ x: -1199, y: 58.6, z: -1249.6, r: 7 }); // a dial on the Tariff House's south face, not on the roof: the lanes are overhead
+// The Underrise arcade: below the lower street, facing the port, the retaining wall is a row of open trades. The bays come
+// from the street-front kit; `stand` is the plain version drawn until they load and on the lowest setting.
+const props = [], stand = [];
+const show = (x, y, z, w, h, d, c, o = {}) => stand.push({ x, y, z, w, h, d, c, ...o });
+export const ARCADE = Object.freeze({ x0: -1086, x1: -1036, bays: 15, pitch: 3.2, z: -1241.35, front: -1240.5 });
+{
+  const kinds = ['frontage-repair', 'frontage-grocer', 'frontage-teahouse', 'frontage-grocer', 'frontage-repair', 'frontage-teahouse', 'frontage-clothier'], tint = [0x4a4f54, 0x5a4636, 0x3f5a5a, 0x5a4636, 0x4a4f54, 0x3f5a5a, 0x6a4a5a];
+  for (let k = 0; k < ARCADE.bays; k++) {
+    const x = ARCADE.x0 + 1 + (k + .5) * ARCADE.pitch, c = tint[k % 7], z = ARCADE.z; props.push({ id: kinds[k % 7], at: [x, 30, z], ry: 0 });
+    show(x, 33.3, z - .4, 3.2, 6.6, .2, c); show(x, 31.7, z - .25, 2.5, 2.4, .1, 0xffcf90, { glow: .6 }); show(x, 30.45, z + .3, 2.5, .9, .5, 0x6a5a48); show(x, 33.2, z + .3, 3, .12, 1, [0xb8465a, 0xd9a441, 0x3f8a8a][k % 3], { rx: .2 }); show(x, 35, z - .25, 1.6, 1.4, .1, 0xffd9a0, { glow: .5 });
+  }
+  // what stands on the Tariff House forecourt: two haulers waiting for the scales and the crew bus
+  for (const [id, x, w, h, l, c] of [['freight-hauler', -1223.5, 3, 2.55, 6.16, 0xa8794a], ['crew-bus', -1199, 3.2, 3.3, 7.13, 0x5f8a88], ['freight-hauler', -1174.5, 3, 2.55, 6.16, 0x8a5f4a]]) {
+    props.push({ id, at: [x, 30, -1242.1], ry: Math.PI / 2 }); walls.push({ x0: x - l / 2 - .1, x1: x + l / 2 + .1, y0: 30, y1: 30 + h, z0: -1242.1 - w / 2, z1: -1242.1 + w / 2 });
+    show(x, 30.8, -1242.1, l, .8, w * .92, c); show(x - l * .3, 30 + h * .62, -1242.1, l * .34, h * .6, w * .8, 0x3a4a52); show(x + l * .16, 30 + h * .55, -1242.1, l * .5, h * .4, w * .8, c);
+  }
+}
 // Planted banks in the three-metre slots between the boulevard and the district decks
 const trees = [];
-for (let x = -1136; x < -1014; x += 10) { const y = riseLower(x + 10); put(x + 5, (y + 15.1) / 2, -1243, 9.8, y - 12.9, 4.8, 0x6d7470, { solid: true }); put(x + 5, y + 1.3, -1243, 9.4, .7, 4.2, (x / 10 | 0) & 1 ? 0x55713f : 0x6a7f46); if ((x / 10 | 0) & 1) trees.push([x + 5, y + 1, -1243]); else { put(x + 5, y + 2.9, -1243, .16, 3.4, .16, IRON); put(x + 5, y + 4.7, -1243, .7, .3, 3.2, 0xffe2b0, { glow: 1.5 }); } }
+const inArcade = x => x >= ARCADE.x0 && x < ARCADE.x1;
+for (let x = -1136; x < -1014; x += 10) {
+  const y = riseLower(x + 10);
+  if (!inArcade(x)) put(x + 5, (y + 15.1) / 2, -1243, 9.8, y - 12.9, 4.8, 0x6d7470, { solid: true });
+  else { put(x + 5, (y + 15.1) / 2, -1243.7, 10, y - 12.9, 3.4, 0x6d7470); put(x + 5, (y + 37.9) / 2, -1241.3, 10, y - 35.6, 1.4, 0x8c8472); walls.push({ x0: x, x1: x + 10, y0: 15, y1: y + 1.1, z0: -1245.4, z1: ARCADE.front }); }
+  put(x + 5, y + 1.3, -1243, 9.4, .7, 4.2, (x / 10 | 0) & 1 ? 0x55713f : 0x6a7f46); if ((x / 10 | 0) & 1) trees.push([x + 5, y + 1, -1243]); else { put(x + 5, y + 2.9, -1243, .16, 3.4, .16, IRON); put(x + 5, y + 4.7, -1243, .7, .3, 3.2, 0xffe2b0, { glow: 1.5 }); }
+}
 for (let x = -1084; x < -1012; x += 10) { const y = paveUpper(x); put(x + 5, y - 8, -1316.9, 9.8, 18, 4.9, 0x5a5f6a, { solid: true }); put(x + 5, y + 1.3, -1316.9, 9.4, .7, 4.2, (x / 10 | 0) & 1 ? 0x6a7f46 : 0x55713f); if ((x / 10 | 0) & 1) trees.push([x + 5, y + 1.5, -1316.9]); }
 
 // The corner where the turn meets the upper street, and party walls between the houses
@@ -232,7 +255,7 @@ for (const [x, h, c, plain] of [[-1119, 15, 0x7d7362, 0], [-1101, 21, 0x4d6460, 
 }
 // The retaining wall under the lower street, as the port sees it: buttresses, lamplit store niches, a painted service band
 for (let x = -1134; x < -1014; x += 10) {
-  const top = riseLower(x) + .6, h = top - 30; if (h < 1.4) continue;
+  const top = riseLower(x) + .6, h = top - 30; if (h < 1.4 || inArcade(x + 2)) continue;
   if (h > 3.5) { put(x, 30 + h / 2, -1240.4, 1, h, .6, 0x868c84); put(x, 30 + h, -1240.4, 1.5, .4, .9, 0xb7ab90); } if (h > 4) { const w = 6.4, n = Math.min(h - 1.6, 5); put(x + 5, 30.5 + n / 2, -1240.5, w, n, .12, 0x3a2f28, {}); put(x + 5, 30.5 + n - .3, -1240.35, w - .6, .14, .2, 0xffd59a, { glow: 1.5 }); put(x + 5, 30.7 + n, -1240.3, w + .5, .35, .5, 0x8c8472); for (let k = 0; k < 4; k++) { const ch = .8 + (k * 7 + x * 3 & 3) * .35; put(x + 2.8 + k * 1.45, 30.5 + ch / 2, -1240.25, 1.2, ch, .4, SALVAGE[(k + (x & 7)) % 6]); } }
   put(x + 5, 30.35, -1240.4, 9, .3, .3, k5(x));
 }
@@ -247,7 +270,7 @@ for (const [x, y, z, span, c, a, b] of [[-1145, 30, -1242.6, 7.2, AMBER, 'MARKET
 // The rise stands on piers of its own, placed outside the lanes that run under the seam
 for (const [x, z] of [[-1225, -1312], [-1172, -1312], [-1225, -1250], [-1172, -1250], [-990, -1313], [-990, -1250]]) block(x - 5, x + 5, z - 4, z + 4, FLOOR, z < -1300 || x < -1100 ? -40 : LANE_BOTTOM + 4, 0x5c646a);
 
-export const RISE = Object.freeze({ blocks, pieces, signs: signs.map(s => { if (!s.at) return s; let q; const keep = pieces.length; s.at(s.u, s.y, s.v, 1, 1, .01, 0); q = pieces.pop(); if (pieces.length !== keep) throw Error('sign placement'); return { x: q.x, y: q.y, z: q.z, yaw: q.w === .01 ? -Math.PI / 2 : q.z < -1290 ? Math.PI : 0, w: s.w, text: s.text, color: s.color }; }), glow: glowRim, trees, centre: [-1112, 45, -1280] });
+export const RISE = Object.freeze({ blocks, pieces, signs: signs.map(s => { if (!s.at) return s; let q; const keep = pieces.length; s.at(s.u, s.y, s.v, 1, 1, .01, 0); q = pieces.pop(); if (pieces.length !== keep) throw Error('sign placement'); return { x: q.x, y: q.y, z: q.z, yaw: q.w === .01 ? -Math.PI / 2 : q.z < -1290 ? Math.PI : 0, w: s.w, text: s.text, color: s.color }; }), glow: glowRim, trees, props, stand, centre: [-1112, 45, -1280] });
 // Walk nodes the ordinary district crowds may use once the rise is there: Anchorage's people take the lower street,
 // the Glass Market's the upper street and the turn. `join` is where each chain meets the district's own floor.
 const chain = (list, join) => ({ nodes: list, join });

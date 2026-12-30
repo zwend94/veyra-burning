@@ -23,6 +23,18 @@ Six constructed street buildings have solid facades, setbacks, shopfront bays, r
 
 Render: reuse one streamed road mesh, variable-width strip triangles, exact support/collision, two compact local meshes for lit/glow building components; release on leaving range/zone. Node fixture saw 26 solid boxes, 1,548 neighborhood triangles in two meshes, road mesh peak 9,334 triangles at phone range/13,250 desktop, and about 6.77 MB retained deck-collider allocation (forced GC). These are **not** renderer budget, screenshot or live gameplay acceptance. Independent QA exposed downward pavement normals, pedestrian under-ramp vehicle collision/parking, obstacle/parking map routes and browser fixture streaming/interaction issues; corrected with deterministic regressions and explicit named browser checkpoint limits. See QA_REPORT.md.
 
+## Third playable checkpoint: Market Rise and the understory (Anchorage to Glass Market, compact layout)
+
+Draft pull request #452, source checked in Node and looked at in software WebGL only. The compact boulevard from Anchorage (y 30) to the Glass Market (y 60) keeps its line, width of carriageway and grades. What stands around it is new.
+
+- **The understory.** Seven core districts (Anchorage, Glass Market, Collegium and the four of the Dominion Quarter) now stand on lit city blocks with ledges and built-on lower dwellings, down to y -900, instead of a slab on thin columns. Hue follows the district above; the ledge dwellings are the same salvage everywhere. Nothing rises above a deck, enters an air lane or touches a seeded tower, and a ledge never counts as arriving at the district above it (`noland`).
+- **Market Rise.** The upper street and the outside of the turn gain a 3 m pavement and eight houses with lit, set-back shop windows. The Tariff House, with its dial, stands west of the port gate on a forecourt that closes the drop there. Old seam houses get matching windows, cornices and balconies. Gates, lanterns, planted banks, parapet lamps and crossings run the length of the climb. No door is drawn where there is no room to enter.
+- **The Underrise arcade.** Fifteen shop bays under the lower street face the port, using `frontage-grocer`, `frontage-teahouse`, `frontage-repair` and `frontage-clothier`; two `freight-hauler` and one `crew-bus` stand at the Tariff House. They load near the street on medium and above (medium-detail files on high). A plain drawn version stands until they arrive and always on low, and collision is the same in every case.
+- **People.** The Anchorage and Glass Market crowds may walk the rise. Head counts are unchanged, and no more than 26 newcomers are sent to the street at a time.
+- **Ownership.** Data and collision are in `js/metropolitan-plan.js`; drawing and streaming in `js/metropolitan-fabric.js`, called by the surface network. Street detail is built within 520 m (330 m on low), the masses within 3,600 m, and everything is released beyond that.
+
+Checks: `node tests/metropolitan-fabric.mjs` covers lanes, seeded towers, pads, roads, walking and driving both ways, 1,360 walks that must not end in a fall, crowd nodes, model leases and release. `node tests/veyra-gfx.cjs <tag>` takes the fixed before and after views. Hardware frame rate, a natural played journey and touch play remain open.
+
 ## Acceptance on hardware-ready checkout
 
 Run inherited gates in HANDOFF.md and these new tests:

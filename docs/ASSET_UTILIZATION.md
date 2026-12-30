@@ -33,18 +33,18 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `civilian-mechanic` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `civilian-scholar` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `civic-skycab` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `freight-hauler` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `crew-bus` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `freight-hauler` | Mounted | Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
+| `crew-bus` | Mounted | Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
 | `kharuun-front-dwelling` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `kharuun-front-water` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `kharuun-front-salvage` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `kharuun-front-spice` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `frontage-residence` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `frontage-grocer` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `frontage-grocer` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
 | `frontage-provisions` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `frontage-teahouse` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `frontage-repair` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `frontage-clothier` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `frontage-teahouse` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
+| `frontage-repair` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
+| `frontage-clothier` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
 | `room-teahouse` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `room-workshop` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `room-quarters` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
@@ -70,7 +70,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `road-junction` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
 | `road-pylon` | Partial | Main source: js/metro-landmarks.js; verify actual mount on combined tree. |
 | `transit-stop` | Partial | Plan reference; actual native fitting remains to confirm.  |
-| `street-tree` | Partial | Main source: js/chandra-data.js, js/metro-plan.js, js/metro.js; verify actual mount on combined tree. |
+| `street-tree` | Partial | Main source: js/chandra-data.js, js/metro-plan.js, js/metro.js, js/metropolitan-fabric.js (Market Rise banks); verify actual mount on combined tree. |
 | `ruin-arch` | Mounted | Actual Forgotten Reach trail native L/M/H (1,312/1,544/1,640 triangles, three draws, 39,540/48,612/53,028B; canonical 15.17×8.55×2m bounds and six-metre aperture unchanged). Authored original upper lintel relief and pier masonry; exact two-pier collision, native quality swaps, far original and lease eviction tested. Browser/physical verification outstanding. |
 | `ruin-wall` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `ruin-column` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
@@ -214,7 +214,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 
 ## Halden frontage kit (documented exception)
 
-`frontage-residence`, `frontage-grocer`, `frontage-provisions`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`, `room-teahouse`, `room-workshop`, `room-quarters`, the four `kharuun-front-*` bays, `civic-skycab`, `freight-hauler`, `crew-bus`, the four `civilian-*` people and their `-medium` and `-high` variants are registered but not mounted: they were produced for the redesigned architecture to place, without touching active gameplay or placement code. See the [frontage kit](asset-fidelity/frontage/README.md).
+Four street bays (`frontage-grocer`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`), `freight-hauler` and `crew-bus` stand on Veyra's port-to-market street (table above). `frontage-residence`, `frontage-provisions`, `room-teahouse`, `room-workshop`, `room-quarters`, the four `kharuun-front-*` bays, `civic-skycab`, the four `civilian-*` people and their `-medium` and `-high` variants are registered but not mounted: they were produced for the redesigned architecture to place, without touching active gameplay or placement code. See the [frontage kit](asset-fidelity/frontage/README.md).
 
 ## Acceptance and expansion
 
