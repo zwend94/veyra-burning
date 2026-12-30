@@ -31,7 +31,7 @@ const groups = {
   wildlife: /^(js\/(?:planetary-wildlife(?:-data)?|wildlife(?:-studies)?|work-boards)\.js$|tests\/(?:planetary-wildlife(?:-browser)?|wildlife(?:-studies(?:-browser)?|-rhythms)?)\.|tools\/(?:build-wildlife-assets|registry\/wildlife)\.mjs$|assets\/environments\/fauna-)/,
   ambient: /^(api\/npc-ambient\.js$|js\/npc-ambient(?:-schema)?\.js$|tests\/npc-ambient(?:-browser)?\.cjs$)/,
   ui: /^(css\/|js\/(ui|input|map|readability|destination-search|flight-hud|objective-tracker)|tests\/(mobile|touch|map|input|objective-tracker))/,
-  travel: /^(tools\/build-hull-plans\.mjs$|js\/(space|orbit|universe|world-lifecycle|zone-session|render-service|hull-plans|zenith|caps|capitals|celestial|veyra|kharuun|khdressing|elyndra|chandra|habes|fleet|vehicle)|tests\/(world-lifecycle|zone-session|render-service|veyra-orbital|planet-|orbit|zenith|chandra|elyndra|habes|fleet|kharuun))/,
+  travel: /^(tools\/build-hull-plans\.mjs$|js\/(space|orbit|universe|world-lifecycle|zone-session|render-service|hull-plans|hull-stream|zenith|caps|capitals|celestial|veyra|kharuun|khdressing|elyndra|chandra|habes|fleet|vehicle)|tests\/(world-lifecycle|zone-session|render-service|veyra-orbital|planet-|orbit|zenith|chandra|elyndra|habes|fleet|kharuun))/,
   city: /^(js\/(city|district|metro|road|surface|transport|world|crowd|halden-sanctuary|apron-transit|urban-neighborhood)|tests\/(metro|road|surface|urban|glassway|halden-sanctuary|ordinary-route-|surface-driver))/,
   portal: /^(js\/shop-portal\.js$|tests\/shop-portal(?:-browser)?\.)/,
   storefront: /^(js\/(?:shop-accessibility|storefronts|districts|merchants|commerce|shop|saves|player|people|world)\.js$|tests\/shop-accessibility(?:-browser)?\.)/,

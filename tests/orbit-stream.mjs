@@ -26,10 +26,10 @@ assert.equal(await readFile(new URL('../js/hull-plans.js', import.meta.url), 'ut
 G.quality = 2; G.places = []; G.zone = 'stream-test';
 const root = zoneRoot('stream-test'), meshes = () => { const list = []; root.traverse(o => { if (o.isMesh) list.push(o); }); return list; };
 const signature = () => meshes().map(m => [m.geometry.attributes.position.count, [...m.geometry.attributes.color?.array.slice(0, 60) ?? []]]);
-for (const [i, type] of HULL_TYPES.entries()) {
+for (const [i, type] of HULL_TYPES.filter(t => HULL_PLANS[t].dock).entries()) {
   const facilities = createOrbitFacilities({ zone: 'stream-test', root }), pos = V3(5000 * i, 100, 0), before = tints.mark();
   let dressed = 0, finished = 0;
-  const { cap, place } = facilities.define({ id: type, name: type, type, pos, data: {}, radius: 200, lampColor: 0x336699,
+  const { cap, place } = facilities.define({ id: type, name: type, type, pos, data: {}, radius: 200, lampColor: 0x336699, reach: [900, 900],
     dress({ kit, boxes, pos: p }) { dressed++; kit.box(0, 200, 0, 4, 4, 4, 0xffffff); boxes.push({ x0: p.x - 2, x1: p.x + 2, y0: p.y + 198, y1: p.y + 202, z0: -2, z1: 2 }); },
     finish() { finished++; } });
   const after = tints.mark();
@@ -77,11 +77,30 @@ for (const [i, type] of HULL_TYPES.entries()) {
   facilities.define({ id: 'faulty', name: 'Faulty', type: 'lighter', pos: V3(), data: {}, radius: 1, dress() { if (fail) throw new Error('dress failed'); } });
   assert.throws(() => facilities.define({ id: 'whole', name: 'Again', type: 'lighter', pos: V3(), data: {} }), /already defined/);
   assert.throws(() => facilities.define({ id: 'other', name: 'Other', type: 'unlisted', pos: V3(), data: {} }), /No hull plan/);
+  assert.throws(() => facilities.define({ id: 'other', name: 'Other', type: 'relay', pos: V3(), data: {} }), /no dock/);
   fail = true; const mark = tints.mark();
   assert.throws(() => facilities.load(), /dress failed/);
   assert.equal(facilities.mounted, false); assert.equal(meshes().length, 0); assert.equal(tints.mark(), mark);
   fail = false; facilities.load(); assert(meshes().length > 0);
   facilities.unload(); assert.equal(meshes().length, 0);
+}
+// Veyra's own fleet uses the same hulls: nothing is built before the first
+// ascent, and a destroyed hull's anchors keep their pose across a remount.
+{
+  globalThis.document = { createElement: () => ({ getContext: () => new Proxy({}, { get: (t, k) => k === 'measureText' ? () => ({ width: 1 }) : /Gradient/.test(String(k)) ? () => ({ addColorStop() {} }) : () => {}, set: () => true }) }), getElementById: () => null };
+  const { buildSpace, loadSpaceHulls, releaseSpaceHulls, caps, CAPS } = await import('../js/space.js');
+  buildSpace();
+  const count = c => { let n = 0; for (const o of [c.fore, c.aft, c.spin]) o?.traverse(m => { if (m.isMesh) n++; }); return n; };
+  const fleet = Object.values(caps).filter(c => c.id !== 'zenith');
+  assert.equal(fleet.length, Object.keys(CAPS).length - 1);
+  for (const c of fleet) {
+    const hull = tints.replay(0, () => buildCapital(c.type));
+    assert.equal(count(c), 0); assert.deepEqual([c.r, c.length, c.defs], [hull.r || hull.length / 2, hull.length, JSON.parse(JSON.stringify(hull.subs))]);
+    assert.equal(!!c.spin, !!hull.spin); assert.equal(c.boxes.length, hull.boxes.length + (hull.dock ? 1 : 0));
+  }
+  caps.vigil.fore.position.set(1, 2, 3);
+  for (let i = 0; i < 2; i++) { loadSpaceHulls(); loadSpaceHulls(); assert(fleet.every(c => count(c) >= 2)); releaseSpaceHulls(); releaseSpaceHulls(); assert(fleet.every(c => count(c) === 0)); }
+  assert.deepEqual(caps.vigil.fore.position.toArray(), [1, 2, 3]);
 }
 console.log('orbit stream: plans, collision, tint, 10-visit cleanup and rollback ok');
 process.exit(0);

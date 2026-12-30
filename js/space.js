@@ -1,7 +1,9 @@
 // Orbit above Veyra: planet, stations, capital ships, asteroid belt.
 import { THREE, G, V3, rng, clamp, mats, rand } from './core.js';
 import { roots, addProvider } from './world.js';
-import { buildCapital, asteroidGeos } from './capitals.js';
+import { asteroidGeos } from './capitals.js';
+import { reserveHull, mountHull } from './hull-stream.js';
+import { createMountScope } from './world-lifecycle.js';
 import { env } from './city.js';
 import { explode, flash, sparks } from './fx.js';
 import { buildOrbit, updateOrbit } from './orbittraffic.js';
@@ -73,12 +75,29 @@ export const rocks = [];
 // Library exterior fittings for the hulls and Zenith, built only near the camera.
 export const fleetDetail = createFleetDetail();
 
+// Hull meshes for every faction ship and station except Zenith. They mount on
+// the first entry to this orbit and stay until the player leaves for another
+// world, so climbing and landing at Veyra does not rebuild them.
+const hulls = [];
+let hullScope = null;
+export function loadSpaceHulls() {
+  if (hullScope) return;
+  const scope = createMountScope('space hulls');
+  try { for (const hull of hulls) mountHull(hull, scope); } catch (error) { scope.dispose(); throw error; }
+  hullScope = scope;
+}
+export function releaseSpaceHulls() { hullScope?.dispose(); hullScope = null; }
+function zenithHull(pos) {
+  const b = buildZenith(), group = new THREE.Group(), at = k => ({ x0: k.x0 + pos.x, x1: k.x1 + pos.x, y0: k.y0 + pos.y, y1: k.y1 + pos.y, z0: k.z0 + pos.z, z1: k.z1 + pos.z, foot: k.foot });
+  group.position.copy(pos); group.add(b.fore, b.aft); group.traverse(m => { m.castShadow = false; });
+  return { ...b, group, anchors: { fore: b.fore, aft: b.aft }, boxes: b.boxes.map(at) };
+}
+
 export function buildSpace() {
   for (const id in CAPS) {
-    const d = CAPS[id], b = id === 'zenith' ? buildZenith() : buildCapital(d.type), g = new THREE.Group(), pos = V3(...d.p); g.position.copy(pos); g.add(b.fore, b.aft); if (b.spin) g.add(b.spin); root.add(g);
-    for (const o of [b.fore, b.aft, b.spin]) o?.traverse(m => { m.castShadow = false; });
-    const boxes = b.boxes.map(k => ({ x0: k.x0 + pos.x, x1: k.x1 + pos.x, y0: k.y0 + pos.y, y1: k.y1 + pos.y, z0: k.z0 + pos.z, z1: k.z1 + pos.z, foot: k.foot }));
-    caps[id] = { id, name: d.name, type: d.type, faction: d.fac, group: g, fore: b.fore, aft: b.aft, spin: b.spin, boxes, defs: b.subs, subs: [], dock: b.dock, pos, r: b.r || b.length / 2, length: b.length, alive: true, shielded: false, locked: false, dying: 0 };
+    const d = CAPS[id], pos = V3(...d.p), b = id === 'zenith' ? zenithHull(pos) : reserveHull(d.type, pos), g = b.group, boxes = b.boxes; root.add(g);
+    if (id !== 'zenith') hulls.push(b);
+    caps[id] = { id, name: d.name, type: d.type, faction: d.fac, group: g, fore: b.anchors.fore, aft: b.anchors.aft, spin: b.anchors.spin, boxes, defs: b.subs, subs: [], dock: b.dock, pos, r: b.r || b.length / 2, length: b.length, alive: true, shielded: false, locked: false, dying: 0 };
     if (b.dock) {     // force field across the bay mouth, plus an invisible wall for people on foot
       const m = b.dock.mouth, f = new THREE.Mesh(new THREE.PlaneGeometry(90, 26), new THREE.MeshBasicMaterial({ color: d.fac === 'dominion' ? 0x7a4aff : d.fac === 'kindling' ? 0xffa040 : 0x40c8d0, transparent: true, opacity: .13, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })); f.position.set(m[0], b.dock.floorY + 13, m[2]); g.add(f);
       boxes.push({ x0: pos.x + m[0] - 46, x1: pos.x + m[0] + 46, y0: pos.y + b.dock.floorY - 1, y1: pos.y + b.dock.floorY + 28, z0: pos.z + m[2], z1: pos.z + m[2] + 1.5, foot: true });
