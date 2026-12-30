@@ -57,7 +57,7 @@ async function main() {
     'js/elyndra-reef-village-scene.js#buildReefVillage':['native environment subassembly','Native reef architecture contributes boxes to the owning environment; not standalone geometry metadata.'],
     'js/elyndra-runtime.js#createElyndraDressing':['lease controller','Near-only prop placement and fallback restoration; models remain manifest identifiers.'],
     'js/habes-scene.js#buildHabesScene':['native environment assembly','Habes native geography, civic geometry and private material lifetime.'],
-    'js/habes.js#createHabesDressing':['lease controller','Bounded proximity loading, fallback visibility and lease release.'],
+    'js/habes-runtime.js#createHabesDressing':['lease controller','Bounded proximity loading, fallback visibility and lease release.'],
     'js/khscene.js#buildScene':['native environment assembly','Kharuun terrain, owned materials, settlement and collision batch.'],
     'js/corrowmere-scene.js#createCorrowmereScene':['native environment assembly','Authored island routes, geometry and scene lifetime.'],
     'js/corrowmere.js#createCorrowmere':['gameplay and scene controller','Local Corrowmere progression and scene orchestration; not a standalone model.'],
