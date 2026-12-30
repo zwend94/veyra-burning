@@ -1,5 +1,9 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Universal interactive transport, draft PR #530, 2026-12-30
+
+`js/transport.js` (contract), `js/transport-catalog.js` (39 models classified, 12 with explicit refusals), `js/transport-runtime.js` (promotion of placed rows to drivable `ground.js` entities; borrow, hire, buy, sell, take), mounted from the four planet runtimes. Verified: `tests/transport.mjs` (audit) and `tests/transport.cjs` (software Chromium on Habes: promotion, hire, drive 75 m, expiry, purchase, parking, leave and return restores the owned craft, refusal prompt, no page errors). Not verified: other three planets' browser runs, phone budgets, physical devices, a full tier-2 run (CI). Next: R1 to R5 in [docs/TRANSPORT.md](docs/TRANSPORT.md).
+
 ## Kenney vehicles and speeders, draft PR, 2026-12-30
 
 Fifteen CC0 Kenney models (seven Car Kit ground vehicles in three tiers, eight Space Kit speeders in one) from the pinned `shorepine/kenney` mirror, built by the existing intake pipeline (`tools/intake`, now with a `KENNEY` table), registered in `manifest-ground-vehicles.json`, and parked by rows in `js/craft-places.js` on Elyndra, Chandra, Habes and Kharuun. Recipe, lessons and mistakes: [intake README](tools/intake/README.md#kenney-vehicles-the-kenney-table). Evidence: [QA](QA_REPORT.md#kenney-vehicles-and-speeders-fifteen-native-placements--2026-12-30). **Not done:** Veyra and Footings placements, driving or garage use of these models, wheel animation, a recolour pass for world palettes, any physical device.

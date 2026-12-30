@@ -1,4 +1,7 @@
 
+## Universal interactive transport — 2026-12-30
+PASS software-rendered Chromium (SwiftShader), `node tests/transport.cjs` on Habes: taxi promoted, hired, driven 75 m by input, hire expiry handed it back, dart racer bought, parking recorded, zone leave and return rebuilt it at the saved parking, court barge shows its refusal, no page errors. PASS `node tests/transport.mjs` (39 models classified, 20 drivable, 12 explicit refusals, 33 native types audited). Not run: Elyndra, Chandra, Kharuun browser runs (same runtime, own terrain adapters), phone budgets, hardware GPU, physical devices.
+
 ## Kenney vehicles and speeders: fifteen native placements — 2026-12-30
 
 Software Chromium (SwiftShader) in the cloud container, no physical device. `node tools/forge/capture-native.cjs` for all fifteen placements: every base and, for the seven Car Kit models, high-detail shot drew the expected model with no GL error and no page errors (`tests/shots/forge-native-*.png`). Looked at each: the first Irongrave miner skiff stood under a shelter and was moved to [500,374]. `node tests/intake-props.mjs`, `craft-models.mjs`, `asset-places.mjs`, `asset-library.mjs`, `asset-shard.mjs`, `material-library.mjs` and `galactic-resources.mjs` pass. Not run: browser suites (left to CI), phone budgets, any physical device.

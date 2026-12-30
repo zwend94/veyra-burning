@@ -1,0 +1,29 @@
+# Universal interactive transport
+
+One contract (`js/transport.js`), one catalog (`js/transport-catalog.js`) and one runtime (`js/transport-runtime.js`) make every transport model in the asset library either drivable or explicitly not. Movement, boarding, exit, parking and save records are the existing `ground.js`, `player.js` and `vehicle-state.js`; nothing is saved beyond `G.flags[planet].ground[id]` records (Format 2 unchanged). Audit: `node tests/transport.mjs`. Playtest: `node tests/transport.cjs`.
+
+## Contract
+
+A catalog row names a model, its class, tier (1 common, 2 professional, 3 elite, as in [VEHICLE_TIERS](VEHICLE_TIERS.md)), real size, facing, zones, access policy and parking. Class templates give speed, handling, hull, hold, seats, price and economic purpose; tier scales them. Access modes: `borrow` (free, returns to its stand when left), `rent` (flat hire for 15 minutes of play, then returns), `purchase` (claims a ground record; parks and persists; sells at 45%), `commandeer` (free, raises heat where the engine has heat), `restricted` and `story` (never driven; "Inspect" explains why). A row that cannot run yet carries `live:false` and a reason; its prompt says it is out of service. To add a vehicle: one catalog row and a placement row. To add a world: place rows and call `mountTransport({zone, rows, support})` once, as the four planet runtimes do.
+
+## Promotion lifecycle
+
+Placed models stay instanced static rows (`asset-places.js`, distance-streamed, shared leases). Within 46 m of the player a registered row is promoted to a live ground entity (`makeGround`) and the static row stands down through its `when()` hook; at most four are live. Unowned vehicles are returned (entity removed, lease released, row restored) when far (110 m), when a borrowed or taken vehicle is left, or when a hire ends. Owned vehicles are rebuilt on zone entry at their saved parking and are never demoted. Leaving the zone releases everything.
+
+## Status
+
+| Class | Models | State |
+|---|---|---|
+| Ground and hover (utility, cargo, car, racer, hoverbike, landspeeder, hover-hauler) | 20 placed on Elyndra, Chandra, Habes, Kharuun (`ashwater-sand-hauler` excepted) | **Playable**: promotion, boarding, driving, hire, borrow, buy, sell, take, parking, persistence |
+| Landed craft, barges, shuttles, civilian spacecraft, capital vessel, monorail | 12 | **Explicit refusal** or out-of-service prompt; no silent inert model |
+| Native hulls, garage cars, tier ground, capital ships (33 types) | audited only | Already interactive through `fleet.js`, `garage.js`, `hangar.js`, `ground.js`, capital system |
+
+## Needs research (R-items)
+
+- **R1 Veyra city traffic.** `terrace-runabout`, `civic-skycab`, `freight-hauler`, `crew-bus` ride lanes in `metro.js`/surface traffic, not placement rows. Promotion needs a lane-vehicle hook (pick the nearest instanced lane car, freeze its lane slot, hand over a pose). Read `metro.js`, `surface-network.js` and `ships.js` `carSpec`; reuse the garage car physics for air-taxi class.
+- **R2 Place-frame placements.** `ashwater-sand-hauler` is positioned in the Ashwater settlement frame; promotion needs that transform.
+- **R3 Landed craft flying.** Placed craft (`kharuun-ore-lighter`, `kharuun-court-skiff`, civic courier, supply skiff) should promote onto an existing `VEH` hull (`system.ship` in the catalog) so the existing flight, landing and hangar systems fly them; needs a model-swap hook in `makeVehicle`, plus pad bookkeeping.
+- **R4 NPC traffic promotion.** `kh-green-traffic.js`, `elyndra-air-traffic.js` and `orbittraffic.js` spawn passive `VEH` ships through `spawnShips`; nearby ones should be offered as hire or commandeer targets. Needs the entity-to-ownership handoff and a heat rule per faction.
+- **R5 Public transit.** `monorail-car` and `crew-bus` need scheduled stops, a boarding-as-passenger mode (no steering) and fares through `commerce.spend`. Seats and doors are not modelled.
+- **Commandeer consequences** outside Veyra's city: heat exists only there; other planets need an owner-set rule (fine, reputation, or none).
+- **Wheel and hover animation, recolour to world palettes, sound, headlights**: art and audio passes using the existing Kenney and Quaternius pipeline; physical-device performance for four live vehicles per zone.

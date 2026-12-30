@@ -1,12 +1,13 @@
 // Transport contract audit: every transport model has a class, tier, access policy and a verdict.
 import assert from 'node:assert/strict';
-import { readManifests } from '../tools/asset-manifests.mjs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { transportEntries, transportFor, transportSpec, transportEconomy, CLASSES, ACCESS_MODES } from '../js/transport.js';
 import { NATIVE } from '../js/transport-catalog.js';
 import { ELYNDRA_CRAFT, CHANDRA_CRAFT, HABES_CRAFT, KHARUUN_CRAFT } from '../js/craft-places.js';
 import { TIER_FLIGHT, TIER_GROUND } from '../js/vehicle-tiers.js';
 
-const assets = readManifests().assets;
+const dir = new URL('../assets/', import.meta.url);
+const assets = readdirSync(dir).filter(n => /^manifest(-[a-z0-9-]+)?\.json$/.test(n)).flatMap(n => JSON.parse(readFileSync(new URL(n, dir))).assets ?? []);
 const byId = new Map(assets.map(a => [a.id, a]));
 const entries = transportEntries();
 
