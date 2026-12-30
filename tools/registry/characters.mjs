@@ -25,15 +25,22 @@ export const rows = Object.fromEntries([
   ...figure('tamsin', 'Tamsin', 'The yard mechanic at her Halden station and in conversation; driven by the shared people.js joints.'),
   ...figure('brannik', 'Brannik', 'The horned smith at his station and in conversation; driven by the shared people.js joints.'),
   ...figure('sable', 'Sable', 'The Sump medic at her table and in conversation; driven by the shared people.js joints.'),
-  // Recovered compact rigid assets, NOT skinned hero variants or active quality
-  // targets. The exact archived generator and source are pinned in provenance.
+  ...TIERS.map((label, qualityTier) => [qualityTier ? `townsfolk-${label}` : 'townsfolk', {
+    ...(qualityTier ? { variantOf: 'townsfolk' } : {}), qualityTier, category: 'character', profile: 'gltf2', path: `characters/townsfolk${qualityTier ? '-' + label : ''}`,
+    family: 'cast', title: `Townsfolk kit${qualityTier ? ' — ' + label : ''}`, facing: '+Z', use: 'Every walking person of every crowd: js/crowd-figure.js draws all of them from this one mesh, each showing their own modules.', collision: false,
+    source: 'tools/character/townsfolk.py', sourceUrl: 'https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py', provenance,
+    lod: `${label} of four tiers sharing joints, bounds, twenty-four modules, two face and build targets and one draw`,
+    optimization: 'Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.', status: 'Native instanced crowd; acceptance tracked in QA_REPORT.md',
+  }]),
+  // Compact rigid merchant variants, not skinned hero models. The original
+  // generator is pinned; the native Metro consumer admits one replacement.
   ...['medium','high'].map(label => [`market-vendor-${label}`, {
-    path: `characters/market-vendor-${label}`, family:'cast', facing:'+Z',
-    title:`Market vendor — recovered ${label} candidate`,
-    use:'Held native-quality candidate for market-vendor; no automatic substitution or gameplay activation. Review-only explicit asset inspection.',
+    path: `characters/market-vendor-${label}`, family:'cast', facing:'+Z', variantOf:'market-vendor', qualityTier:label==='medium'?1:2,
+    title:`Market vendor — ${label} detail`,
+    use:'Optional existing Metro decorative keeper detail; the canonical anchor and collider are unchanged.',
     source:'tools/build-cast-assets.mjs', sourceUrl:'https://github.com/zwend94/veyra-burning/blob/72f1678418f36e29c60c94a78143f9adb7ae11cc/tools/build-cast-assets.mjs',
-    lod:`Recovered ${label} geometry for canonical market-vendor; pending scoped quality admission`,
+    lod:`Near-field quality ${label}; replaces one canonical instance within the existing triangle allowance`,
     optimization:'Original compact rigid jointed geometry and four unchanged authored clips; no external assets.',
-    status:'Exception — recovered exact original, automatic quality selection intentionally disabled',
+    status:'Exact original recovered geometry; Metro replacement, rendered acceptance tracked separately',
   }]),
 ]);

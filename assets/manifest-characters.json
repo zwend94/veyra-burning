@@ -1390,13 +1390,244 @@
       "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
     },
     {
+      "id": "townsfolk",
+      "path": "assets/characters/townsfolk.glb",
+      "format": "glb",
+      "title": "Townsfolk kit",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Every walking person of every crowd: js/crowd-figure.js draws all of them from this one mesh, each showing their own modules.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/townsfolk.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
+      "bytes": 29256,
+      "sha256": "d25b0f74884984dda6d92995dd685f236c98a75a09659e8955ea67663daaee1c",
+      "triangles": 1416,
+      "draws": 1,
+      "geometryBytes": 58388,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.306,
+          0.001,
+          -0.271
+        ],
+        [
+          0.306,
+          1.874,
+          0.238
+        ]
+      ],
+      "dimensionsM": [
+        0.612,
+        1.873,
+        0.509
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "qualityTier": 0,
+      "lod": "low of four tiers sharing joints, bounds, twenty-four modules, two face and build targets and one draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "townsfolk-medium",
+      "path": "assets/characters/townsfolk-medium.glb",
+      "format": "glb",
+      "title": "Townsfolk kit — medium",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Every walking person of every crowd: js/crowd-figure.js draws all of them from this one mesh, each showing their own modules.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/townsfolk.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
+      "bytes": 66140,
+      "sha256": "9c00bd2a4ee0c55a8f2e737aa3983cc3c02a8ad26f6d3e30286d78ac31f287e6",
+      "triangles": 3877,
+      "draws": 1,
+      "geometryBytes": 153542,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.306,
+          0.001,
+          -0.271
+        ],
+        [
+          0.306,
+          1.874,
+          0.238
+        ]
+      ],
+      "dimensionsM": [
+        0.612,
+        1.873,
+        0.509
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "townsfolk",
+      "qualityTier": 1,
+      "lod": "medium of four tiers sharing joints, bounds, twenty-four modules, two face and build targets and one draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "townsfolk-high",
+      "path": "assets/characters/townsfolk-high.glb",
+      "format": "glb",
+      "title": "Townsfolk kit — high",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Every walking person of every crowd: js/crowd-figure.js draws all of them from this one mesh, each showing their own modules.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/townsfolk.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
+      "bytes": 150560,
+      "sha256": "a683326be6124f513c52302a0a0d2d5a3cc6db2955bd7a8e05c96a9c785c12e3",
+      "triangles": 10693,
+      "draws": 1,
+      "geometryBytes": 372330,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.306,
+          0.001,
+          -0.271
+        ],
+        [
+          0.306,
+          1.874,
+          0.238
+        ]
+      ],
+      "dimensionsM": [
+        0.612,
+        1.873,
+        0.509
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "townsfolk",
+      "qualityTier": 2,
+      "lod": "high of four tiers sharing joints, bounds, twenty-four modules, two face and build targets and one draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "townsfolk-ultra",
+      "path": "assets/characters/townsfolk-ultra.glb",
+      "format": "glb",
+      "title": "Townsfolk kit — ultra",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Every walking person of every crowd: js/crowd-figure.js draws all of them from this one mesh, each showing their own modules.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/townsfolk.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
+      "bytes": 329740,
+      "sha256": "4d95baae4a287cb0d600ecaed63e27c9bc601f270819c38f283155625f3ee707",
+      "triangles": 25534,
+      "draws": 1,
+      "geometryBytes": 849236,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.306,
+          0.001,
+          -0.271
+        ],
+        [
+          0.306,
+          1.874,
+          0.238
+        ]
+      ],
+      "dimensionsM": [
+        0.612,
+        1.873,
+        0.509
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "townsfolk",
+      "qualityTier": 3,
+      "lod": "ultra of four tiers sharing joints, bounds, twenty-four modules, two face and build targets and one draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd; acceptance tracked in QA_REPORT.md"
+    },
+    {
       "id": "market-vendor-medium",
       "path": "assets/characters/market-vendor-medium.glb",
       "format": "glb",
-      "title": "Market vendor — recovered medium candidate",
+      "title": "Market vendor — medium detail",
       "family": "cast",
       "facing": "+Z",
-      "use": "Held native-quality candidate for market-vendor; no automatic substitution or gameplay activation. Review-only explicit asset inspection.",
+      "use": "Optional existing Metro decorative keeper detail; the canonical anchor and collider are unchanged.",
       "creator": "Veyra Burning contributors",
       "license": "Apache-2.0",
       "attribution": "Project LICENSE applies; no separate third-party credit.",
@@ -1442,18 +1673,20 @@
           0.175
         ]
       },
-      "lod": "Recovered medium geometry for canonical market-vendor; pending scoped quality admission",
+      "variantOf": "market-vendor",
+      "qualityTier": 1,
+      "lod": "Near-field quality medium; replaces one canonical instance within the existing triangle allowance",
       "optimization": "Original compact rigid jointed geometry and four unchanged authored clips; no external assets.",
-      "status": "Exception — recovered exact original, automatic quality selection intentionally disabled"
+      "status": "Exact original recovered geometry; Metro replacement, rendered acceptance tracked separately"
     },
     {
       "id": "market-vendor-high",
       "path": "assets/characters/market-vendor-high.glb",
       "format": "glb",
-      "title": "Market vendor — recovered high candidate",
+      "title": "Market vendor — high detail",
       "family": "cast",
       "facing": "+Z",
-      "use": "Held native-quality candidate for market-vendor; no automatic substitution or gameplay activation. Review-only explicit asset inspection.",
+      "use": "Optional existing Metro decorative keeper detail; the canonical anchor and collider are unchanged.",
       "creator": "Veyra Burning contributors",
       "license": "Apache-2.0",
       "attribution": "Project LICENSE applies; no separate third-party credit.",
@@ -1499,9 +1732,11 @@
           0.175
         ]
       },
-      "lod": "Recovered high geometry for canonical market-vendor; pending scoped quality admission",
+      "variantOf": "market-vendor",
+      "qualityTier": 2,
+      "lod": "Near-field quality high; replaces one canonical instance within the existing triangle allowance",
       "optimization": "Original compact rigid jointed geometry and four unchanged authored clips; no external assets.",
-      "status": "Exception — recovered exact original, automatic quality selection intentionally disabled"
+      "status": "Exact original recovered geometry; Metro replacement, rendered acceptance tracked separately"
     }
   ]
 }
