@@ -25,10 +25,11 @@ Veyra Burning is not short of systems. It is short of **connections between them
 
 | # | Finding | Evidence | Player effect |
 | --- | --- | --- | --- |
-| A1 | The emergent layer lives on Veyra. Street encounters, warrants, the pit, district defence and the find survey are all scoped to the city zone. | `encounters.js:33,57`, `bounties.js` `mark`/`gone`, `arena.js:51`, `territory.js:259`, `finds.js:152` | Four of five worlds go quiet once their authored work is done. |
+| A1 | The emergent layer lives on Veyra. Random events come from `missions.js`, which returns early in any zone that owns a local campaign; street encounters, warrants, the pit, district defence and the find survey are also scoped to the city. Other worlds have authored repeat work (water round, reef tending, standing run, wildlife), not surprises. | `missions.js` `update` (`localCampaignFor`), `newEvent`, `arena.js:51`, `territory.js:259`, `finds.js:152` | Off Veyra, nothing unplanned happens on the ground. |
 | A2 | Warrants cycle a fixed roster of three per tier (`ROSTER[i][closed % length]`). | `js/bounties.js` | The fourth visit to a slot is the first target again. |
 | A3 | Relationships change prices and favours. Encounters and warrants read faction standing at most, not who you know. | `encounters.js:11`, `bonds.js`, `commerce.js` | Friends rarely change what happens to you. |
 | A4 | Homes hold things and show trophies, but nothing comes to the player there. | `js/safehouse.js` | Property is storage, not an investment. |
+| A7 | Street encounters offer Calm, Fury, pay and fight choices, but none open because of your build. Skill, specialisation and standing checks exist and are used by warrants. | `js/encounters.js` (no `Checks`), `js/bounties.js`, `js/checks.js` | A Hush adept and a gunhand meet the street the same way. |
 | A5 | XP and credits are the main reward of repeat work. | `XP.job`, `local-work.js` `PAR` | Rewards raise numbers more often than they open options. |
 | A6 | A player's past choices are recorded in many separate flags (`flags.quests`, `flags.arc`, `flags.rel`, per-world records), with no shared list of "things the world can mention". | `quests.js`, `kindling.js`, `relations.js` | Consequences stay inside the story that made them. |
 
