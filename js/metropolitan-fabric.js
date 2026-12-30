@@ -34,34 +34,49 @@ function buildStreet() {
   if (typeof document !== 'undefined') for (const s of buildCompactSignBatches(RISE.signs.map(s => ({ ...s, options: { ratio: 7, bg: '#14181d', frame: false } })))) { s.userData.owned = true; group.add(s); }
   const p = new Kit(); for (const b of RISE.stand) p.box(b.x, b.y, b.z, b.w, b.h, b.d, b.c, { flat: true, glow: b.glow, rx: b.rx });
   const plain = p.build({ compact: true, cast: false, staticBuffers: true }); plain.name = 'Market Rise plain fronts'; group.add(plain);
-  roots.city.add(group); street = { group, plain, leases: [], loaded: new Set(), asked: false, tier: 0, epoch: ++epoch };
+  roots.city.add(group); street = { group, plain, leases: [], loaded: 0, asked: false, tier: 0, epoch: ++epoch };
 }
 function dropStreet() {
   if (!street) return; epoch++; dropModels();
   street.group.removeFromParent(); street.group.traverse(o => { if (!o.isMesh) return; o.geometry.dispose(); if (o.userData.owned) { o.material.map.dispose(); o.material.dispose(); } }); street = null;
 }
-// Library models on this street: trees on the banks, the arcade's shop bays, vehicles at the scales. One instanced set per
-// model, leased only when near at medium and above. Each stands alone: if one fails, its plain version simply stays.
-const turn = a => m4.compose(V3(...a.at), q4.setFromAxisAngle(V3(0, 1, 0), a.ry), a.size || V3(1, 1, 1));
+// Library models on this street: trees on the banks, the arcade's shop bays, vehicles at the scales. Loaded only when near at
+// medium and above, then merged by material, so seven models cost three draws. The first lease with each material is held
+// for as long as it is drawn; the others go straight back. A model that fails to load leaves the plain fronts standing.
 const MODELS = [['street-tree', RISE.trees.map((t, i) => ({ at: t, ry: i * 2.1, size: V3(1.15, 1 + i % 3 * .16, 1.15) }))], ...[...new Set(RISE.props.map(p => p.id))].map(id => [id, RISE.props.filter(p => p.id === id)])];
-const detailOf = (id, quality) => quality > 1 && ASSET_QUALITY[id]?.medium || id;
-function askModels(quality) {
-  if (street.asked || typeof location === 'undefined') return; street.asked = true; const mine = street, at = ++epoch; mine.epoch = at; mine.leases = []; mine.models = new THREE.Group(); mine.group.add(mine.models);
-  const live = () => street === mine && mine.epoch === at;
-  for (const [id, places] of MODELS) {
-    let held = null; const want = detailOf(id, quality);
-    acquireAsset(want).catch(e => { if (want === id || !live()) throw e; return acquireAsset(id); }).then(lease => {
-      held = lease; if (!live()) { held = null; lease.release(); return; }
-      lease.scene.updateMatrixWorld(true); const set = [];
-      lease.scene.traverse(o => { if (!o.isMesh) return; const inst = new THREE.InstancedMesh(o.geometry, o.material, places.length); places.forEach((p, i) => inst.setMatrixAt(i, turn(p).multiply(o.matrixWorld))); inst.computeBoundingSphere(); set.push(inst); });
-      mine.models.add(...set); mine.leases.push(lease); held = null; mine.loaded.add(id);
-      if (mine.plain) mine.plain.visible = !RISE.props.every(p => mine.loaded.has(p.id));
-    }).catch(() => held?.release());
+const v3 = new THREE.Vector3(), ONE = V3(1, 1, 1);
+function mergeParts(parts) {
+  let nv = 0, ni = 0; for (const { geo } of parts) { nv += geo.attributes.position.count; ni += geo.index.count; }
+  const pos = new Float32Array(nv * 3), col = new Uint16Array(nv * 4), idx = new Uint32Array(ni); let v = 0, k = 0;
+  for (const { geo, matrix } of parts) {
+    const { position: p, color: c } = geo.attributes, ix = geo.index.array;
+    for (let i = 0; i < p.count; i++) v3.fromBufferAttribute(p, i).applyMatrix4(matrix).toArray(pos, (v + i) * 3);
+    col.set(c.array, v * 4); for (let i = 0; i < ix.length; i++) idx[k++] = ix[i] + v; v += p.count;
   }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('color', new THREE.BufferAttribute(col, 4, true)); out.setIndex(new THREE.BufferAttribute(idx, 1)); out.computeBoundingSphere(); return out;
+}
+async function askModels(quality) {
+  if (typeof location === 'undefined') return; street.asked = true; const mine = street, at = ++epoch; mine.epoch = at;
+  const live = () => street === mine && mine.epoch === at;
+  const got = await Promise.all(MODELS.map(async ([id, places]) => { // the medium file on high, the base file otherwise or if that one fails
+    const want = quality > 1 && ASSET_QUALITY[id]?.medium || id;
+    try { return { id, places, lease: await acquireAsset(want).catch(e => { if (want === id || !live()) throw e; return acquireAsset(id); }) }; } catch { return null; }
+  }));
+  const ready = got.filter(Boolean), sets = new Map(), held = new Set();
+  try {
+    if (!live()) return;
+    for (const { places, lease } of ready) {
+      lease.scene.updateMatrixWorld(true);
+      lease.scene.traverse(o => { if (!o.isMesh) return; const key = o.material.name; if (!sets.has(key)) { sets.set(key, { material: o.material, parts: [] }); held.add(lease); } for (const p of places) sets.get(key).parts.push({ geo: o.geometry, matrix: m4.clone().compose(V3(...p.at), q4.setFromAxisAngle(V3(0, 1, 0), p.ry), p.size || ONE).multiply(o.matrixWorld) }); });
+    }
+    const models = new THREE.Group(); models.name = 'Market Rise models';
+    for (const { material, parts } of sets.values()) { const m = new THREE.Mesh(mergeParts(parts), material); m.matrixAutoUpdate = false; models.add(m); }
+    mine.group.add(models); mine.models = models; mine.leases = [...held]; mine.loaded = ready.length; mine.plain.visible = ready.length < MODELS.length;
+  } catch { held.clear(); } finally { for (const { lease } of ready) if (!mine.leases.includes(lease)) lease.release(); }
 }
 function dropModels() {
-  if (!street) return; street.epoch = ++epoch; street.asked = false; street.models?.removeFromParent(); street.models?.traverse(o => { if (o.isInstancedMesh) o.dispose(); });
-  for (const l of street.leases || []) l.release(); street.models = null; street.leases = []; street.loaded.clear(); if (street.plain) street.plain.visible = true;
+  if (!street) return; street.epoch = ++epoch; street.asked = false; street.models?.removeFromParent(); street.models?.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
+  for (const l of street.leases) l.release(); street.models = null; street.leases = []; street.loaded = 0; street.plain.visible = true;
 }
 // Lets the districts' own crowds walk the rise. Their people, seeds and head count are untouched: nodes are only added, once.
 const joined = new WeakSet();
@@ -85,7 +100,7 @@ export function updateFabric(eye, quality = G.quality) {
   ensureFabric();
   const [x, y, z] = RISE.centre, d = Math.hypot(eye.x - x, eye.y - y, eye.z - z), core = Math.hypot(eye.x + 1500, eye.z + 1400);
   if (core < 3600) { if (!mass) buildMasses(); } else if (mass && core > 3900) dropMasses();
-  if (cloth) cloth.visible = quality > 0;
+  if (cloth) cloth.visible = quality > 0 && core < 1300; // awnings and washing are too small to read from further off
   joinCrowds(); if (street) paceCrowds();
   const reach = quality === 0 ? 330 : 520;
   if (!street && d < reach) buildStreet(); else if (street && d > reach + 80) dropStreet();
@@ -94,4 +109,4 @@ export function updateFabric(eye, quality = G.quality) {
 }
 export function releaseFabric() { dropStreet(); dropMasses(); clear?.(); clear = null; }
 const triangles = o => { let n = 0; o?.traverse(m => { if (m.isMesh) n += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); }); return Math.round(n); };
-export const fabricStats = () => ({ masses: mass?.count || 0, lights: rims?.count || 0, massTriangles: triangles(mass) + triangles(rims) + triangles(cloth), street: !!street, streetTriangles: triangles(street?.group), models: street?.loaded.size || 0 });
+export const fabricStats = () => ({ masses: mass?.count || 0, lights: rims?.count || 0, massTriangles: triangles(mass) + triangles(rims) + triangles(cloth), street: !!street, streetTriangles: triangles(street?.group), models: street?.loaded || 0, modelDraws: street?.models?.children.length || 0 });
