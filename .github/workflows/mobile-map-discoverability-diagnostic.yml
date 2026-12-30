@@ -1,0 +1,103 @@
+name: Mobile map initial discoverability (review only)
+on:
+  push:
+    branches: [diagnostic/mobile-map-discoverability-20261230]
+permissions:
+  contents: read
+jobs:
+  ordinary-mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: a990f681ef9a99765bdddd3b0f5557623770ebe0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Initial phone filter and real map touch controls
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "a990f681ef9a99765bdddd3b0f5557623770ebe0"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          cat > tests/mobile-map-discoverability-review-only.cjs <<'EOF'
+          require('./lib.cjs').run(async p=>{
+            const state=()=>p.evaluate(()=>({zone:VB.G.zone,pos:VB.P.pos.toArray(),waypoint:VB.G.waypoint?.label,open:VB.ui.isOpen()}));
+            const mapOpen=async()=>{await p.locator('[data-act="map"]').tap();await p.sim(.15);await p.waitForTimeout(250);};
+            const measure=sel=>p.evaluate(sel=>{
+              const el=document.querySelector(sel), r=el.getBoundingClientRect(), parent=el.closest('.filters')||el.closest('.panel-list');
+              const cr=parent.getBoundingClientRect(), a=Math.max(r.left,cr.left,0), b=Math.min(r.right,cr.right,innerWidth), t=Math.max(r.top,cr.top,0), d=Math.min(r.bottom,cr.bottom,innerHeight);
+              const x=(a+b)/2,y=(t+d)/2,w=Math.max(0,b-a),h=Math.max(0,d-t);
+              return {text:el.textContent,rect:{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height},container:{left:cr.left,right:cr.right,top:cr.top,bottom:cr.bottom,scrollLeft:parent.scrollLeft,clientWidth:parent.clientWidth,scrollWidth:parent.scrollWidth},visibleWidth:w,visibleHeight:h,point:[x,y],hit:w>0&&h>0&&!!el.contains(document.elementFromPoint(x,y))};
+            },sel);
+            const initial=await state(); await mapOpen();
+            p.ok(await p.locator('.map').count(),'ordinary touch Map opens current chart');
+            // Initial element geometry and actual point before any locator auto-scroll.
+            const planetsSel='.map .filters:not(.types):not(.planets) button:last-child';
+            const initialPlanets=await measure(planetsSel); console.log('INITIAL PLANETS',JSON.stringify(initialPlanets));
+            await p.screenshot({path:'tests/shots/mobile-map-initial.png'});
+            const planetsRow=p.locator('.map .filters.planets'); let direct=false;
+            if(initialPlanets.hit){await p.touchscreen.tap(...initialPlanets.point);await p.waitForTimeout(200);direct=await planetsRow.isVisible();}
+            p.ok(direct,'Planets selectable from actual visible initial touch point, without locator auto-scroll');
+            if(!direct){console.log('DIAGNOSTIC: no initial Planet hit or direct selection; continue via existing locator to exercise downstream chart');await p.locator(planetsSel).tap();await p.waitForTimeout(200);}
+            const display=await p.go(()=>[...document.querySelectorAll('.map .filters.planets button')].map(b=>({name:b.textContent,here:b.classList.contains('me')})));
+            p.ok(display.length===5&&display.filter(d=>d.here).length===1,'all five registered planets shown, exactly current planet marked');
+            const remote=display.find(d=>!d.here);
+            await p.locator('.map .filters.planets button').filter({hasText:remote.name}).tap();await p.waitForTimeout(250);await p.sim(.1);
+            const browse=await p.go(()=>({remote:document.querySelector('.map .viewing')?.textContent,actions:[...document.querySelectorAll('.map .places li button,.map .pick button')].map(b=>b.textContent),zone:VB.G.zone,pos:VB.P.pos.toArray()}));
+            p.ok(browse.remote?.includes(remote.name)&&browse.remote.includes('no travel')&&browse.zone===initial.zone&&JSON.stringify(browse.pos)===JSON.stringify(initial.pos)&&!browse.actions.some(t=>/Set waypoint|taxi|Skip drive/i.test(t)),'remote browsing has no travel/waypoint and no movement');
+            await p.locator('.map .viewing button').tap();await p.waitForTimeout(250);await p.sim(.1);
+            p.ok(await p.locator('.map .viewing').isHidden(),'ordinary Back to my location restores local chart');
+            // Current objective selector added by #387.
+            const obj=await measure('.map .objective-list-toggle'); console.log('INITIAL OBJECTIVE BUTTON',JSON.stringify(obj));
+            let objectiveTap=false;
+            if(obj.hit){await p.touchscreen.tap(...obj.point);await p.waitForTimeout(160);objectiveTap=await p.locator('.map .objective-list').isVisible();}
+            p.ok(objectiveTap,'current objective list opens by initial actual touch point');
+            if(!objectiveTap){await p.locator('.map .objective-list-toggle').tap();await p.waitForTimeout(160);}
+            const objectiveButton=p.locator('.map .objective-list button:visible').first();
+            const objectiveLabel=(await objectiveButton.textContent()).replace(/^(Active|Side): /,'');
+            await objectiveButton.tap();await p.waitForTimeout(200);
+            p.ok(await p.locator('.map .pick').isVisible(),'ordinary touch opens disclosed existing objective card');
+            await p.locator('.map .pick button:text-is("Set waypoint")').tap();await p.waitForTimeout(200);
+            const objectiveState=await state();p.ok(!objectiveState.open&&objectiveState.waypoint===objectiveLabel&&objectiveState.zone===initial.zone,'objective selection sets existing waypoint and closes map');
+            // Existing ordinary destination selection via authorized local search.
+            await mapOpen();
+            const search=p.getByRole('searchbox',{name:'Find destination in current filters'});
+            await search.fill('Glass Market');
+            p.ok(JSON.stringify(await p.locator('.map .places li:visible b').allTextContents())===JSON.stringify(['Glass Market']),'typed search finds existing destination only');
+            await p.locator('.map .places li:visible button:text-is("Set waypoint")').tap();await p.waitForTimeout(200);
+            const dest=await state();p.ok(!dest.open&&dest.zone===initial.zone&&dest.waypoint==='Glass Market','ordinary touch local destination selection sets exact waypoint and closes map');
+          },{w:390,h:844,dpr:2,touch:true,tap:true}).catch(e=>{console.error(e);process.exit(1)});
+          EOF
+          rc=0
+          node tests/mobile-map-discoverability-review-only.cjs 2>&1 | tee ci-results/mobile-map.log || rc=$?
+          git diff --exit-code -- js css || rc=1
+          printf 'phone=%s\n' "$rc" > ci-results/verdict.txt
+          test "$rc" = 0
+      - name: Preserve diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mobile-map-discoverability-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/mobile-map-initial.png
+          retention-days: 7
