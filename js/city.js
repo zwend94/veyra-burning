@@ -9,6 +9,7 @@ import { orbitFor } from './universe.js';
 import { STAR } from './celestial.js';
 import { liftLane } from './metro-plan.js';
 import { cityCellReserved } from './city-reservations.js';
+import { updateFacades, releaseFacades } from './district-facades.js';
 
 export const CH = 320, FLOOR = -900, TOP = 5200;
 const root = roots.city;
@@ -217,7 +218,7 @@ const _m = new THREE.Matrix4(), _c = new THREE.Color(), _q = new THREE.Quaternio
 let last = '', job = null;
 export const cityStreamPending = () => !!job;
 export function releaseCityChunks() {
-  cache.clear(); detailCache.clear(); last = ''; job = null;
+  cache.clear(); detailCache.clear(); last = ''; job = null; releaseFacades();
   // Meshes are shared across zones and rebuilt in-place on return; no disposal
   // of shared geometry/materials or renderer state is necessary here.
 }
@@ -252,6 +253,7 @@ export function streamCity(p, now = false) {
   if (k !== last) { last = k; job = rebuild(cx, cz, R); }
   if (job) { do { if (job.next().done) { job = null; break; } } while (now); }
   floorMesh.position.set(p.x, FLOOR, p.z);
+  updateFacades(p, now);
 }
 
 // ------------------------------------------------------------ traffic

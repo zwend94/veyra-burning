@@ -1,4 +1,57 @@
 
+## Near facades in the other five districts — 2026-12-30
+
+Software Chromium in a 4-core container. No physical device or graphics card, so nothing here is a speed result. "Before" is the game without any near facades.
+
+| Street view, desktop | Draws before | Draws after | Thousand triangles before | After | Triangles built, High / Low |
+|---|---|---|---|---|---|
+| The Quiet Ward | 85 | 89 | 845 | 888 | 6,518 / 5,846 |
+| The Anchorage | 188 | 191 | 1,343 | 1,344 | 4,322 / 2,746 |
+| Ember Foundry | 104 | 107 | 851 | 871 | 3,156 / 2,988 |
+| Keelside | 107 | 110 | 952 | 958 | 11,642 / 9,134 |
+| Lantern Pier | 186 | 196 | 1,122 | 1,136 | 1,589 / 1,397 |
+
+The first two pairs include shadow passes and the moving crowd, so they differ a little between any two runs.
+
+| Check | Result |
+|---|---|
+| `budget.cjs desktop` and `phone`, each alone | 84 of 84 rows each |
+| Browserless jobs, `suite.cjs --tier=1 node-` | 159 of 159 |
+| Browser jobs in and between the districts | 13 of 14 first time. `metro` was **flaky**: failed once, passed on retry |
+| [Before and after](docs/asset-fidelity/buildings/district-works.jpg), High by day, same camera | Looked at; also Low by day and High at night |
+
+**The `metro` failure.** Run alone, it failed 1 of 6 times on this branch, then 0 of 12 with extra logging, against 0 of 12 on main. In both failures every key after the claim prompt did nothing. Making the browser drop the mouse capture at that point on plain main gives the same three failed checks, because the game then opens the pause sheet. That is the likely cause, but the drop was not seen in a failing run. The test is unchanged.
+
+`node-district-facades` now covers ten districts. It measures the 0.3 m rule building by building, and from the deck for shanties that stand on the wreck.
+
+Zenith: no exhibit. This is scenery tied to its own districts, with no feature to try.
+
+## Near facades in five Veyra districts — 2026-12-30
+
+Software Chromium in a 4-core container. No physical device or graphics card, so nothing here is a speed result.
+
+| Street view, desktop | Draws before | Draws after | Thousand triangles before | After |
+|---|---|---|---|---|
+| Glass Market | 185 | 188 | 1,072 | 1,129 |
+| Sovereign Court | 146 | 154 | 1,038 | 1,142 |
+| Canopy Gardens | 134 | 139 | 994 | 1,090 |
+| The Sump | 157 | 162 | 1,006 | 1,090 |
+| The Collegium | 124 | 126 | 1,089 | 1,110 |
+
+The counts include shadow passes and the moving crowd, so a few draws or triangles differ between any two runs.
+
+| Check | Result |
+|---|---|
+| `budget.cjs desktop` and `phone`, each alone | 84 of 84 rows each |
+| Browserless jobs, `suite.cjs --tier=1 node-` | 159 of 159, with the new `node-district-facades` |
+| Browser jobs in and between these districts | 14 of 14, no retries |
+| Building time in Node, worst single step | About 11 ms; one step a frame |
+| [Before and after](docs/asset-fidelity/buildings/district-facades.jpg), High, same camera | Looked at; also Low by day and High at night |
+
+`node-district-facades` checks the triangle limits, that every building fits, that the result is the same each time, that nothing below 3 m stands more than 0.3 m from a wall, and that leaving frees the geometry.
+
+Zenith: no exhibit. This is scenery tied to its own districts, with no feature to try.
+
 ## Combined asset batches and the Habes fix — 2026-12-30
 
 - Habes craft on `main` after #502: `capture-native` drew nothing for the court
