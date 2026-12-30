@@ -25,7 +25,7 @@ Mistakes already made, so they are not repeated:
 
 ## Asset catalogues and CC0 props, PR #499 — 2026-12-30
 
-Merged through PR #499 on the owner's instruction of 2026-12-30; the production deployment record follows in [QA](QA_REPORT.md). It also carries #504's capacity regression, four original Blender craft and three more Forge detail sets. **Start with the [intake handoff](docs/handoffs/ASSET_INTAKE_HANDOFF.md)** for state, evidence and what to build next.
+Merged through PR #499 (`6669c485`) on the owner's instruction of 2026-12-30 and deployed to production; see [QA](QA_REPORT.md#499-production-deployment--2026-12-30-1451-utc). It also carries #504's capacity regression, four original Blender craft and three more Forge detail sets. **Start with the [intake handoff](docs/handoffs/ASSET_INTAKE_HANDOFF.md)** for state, evidence and what to build next.
 
 ## Historical asset recovery and native vendor follow-up (#491 / #496)
 
