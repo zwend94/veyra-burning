@@ -49,7 +49,9 @@ run(async p => {
   r = await p.evaluate(() => { T.n.talk = 14; return T.watch(12); }); seenAll.push(r); await picture('explain', .8); p.ok(r.clips.includes('explain'), 'a long talk turns to explaining: ' + r.clips.join(' > '));
   await p.evaluate(() => { T.n.talk = 0; });
   const worst = k => Math.max(...seenAll.map(r => r[k]));
-  p.ok(worst('turn') < .14, `no joint turns more than ${(worst('turn') * 180 / Math.PI).toFixed(1)} degrees in a thirtieth of a second`);
+  const rest = Math.max(...seenAll.slice(0, 3).map(r => r.turn));
+  p.ok(rest < .09, `resting clips change unhurriedly: at most ${(rest * 180 / Math.PI).toFixed(1)} degrees in a thirtieth of a second`);
+  p.ok(worst('turn') < .17, `and a greeting, the quickest thing she does, at most ${(worst('turn') * 180 / Math.PI).toFixed(1)}`);
   p.ok(worst('foot') < .03, `ankles stay on the floor (worst ${(worst('foot') * 1000).toFixed(0)} mm)`);
   p.ok(worst('wrist') <= 0, 'no wrist inside the trunk');
 
