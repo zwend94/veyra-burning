@@ -7,7 +7,7 @@ import { acquireAsset, assetManifest } from './asset-library.js';
 import { ASSET_QUALITY, compatibleQualityAsset, qualityAssetId } from './asset-quality.js';
 import { setFigureDresser } from './people.js';
 
-const TIERS = ['low', 'medium', 'high', 'ultra'], RECHECK = .5, IDENTITY = new THREE.Matrix4();
+const TIERS = ['low', 'medium', 'high', 'ultra'], RECHECK = .5, WARM_MS = 3000, IDENTITY = new THREE.Matrix4();
 const eye = new THREE.Vector3(), dir = new THREE.Vector3(), JOINT = /^(?:hips|torso|head|(?:arm|fore|leg|shin|foot)[LR])$/;
 // Resting faces: added to every expression, never past a full morph.
 const TEMPER = { 'lord-malek': { browDown: .16, press: .10 } };
@@ -39,7 +39,9 @@ function wear(rig, lease) {
   }
   return {
     meshes, extra, faces: meshes.filter(m => m.morphTargetDictionary),
-    remove() { for (const m of meshes) m.removeFromParent(); for (const k in extra) extra[k].removeFromParent(); skeleton.dispose(); own.forEach(m => m.dispose()); lease.release(); },
+    // One rig often hands over to another of the same person (visitor to duellist),
+    // so the model stays warm for a moment instead of loading twice.
+    remove() { for (const m of meshes) m.removeFromParent(); for (const k in extra) extra[k].removeFromParent(); skeleton.dispose(); own.forEach(m => m.dispose()); setTimeout(() => lease.release(), WARM_MS); },
   };
 }
 
