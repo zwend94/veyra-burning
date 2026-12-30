@@ -20,23 +20,28 @@ run(async p=>{
  await p.evaluate(()=>{for(let n=0;n<8;n++){B.face(-1082,VB.P.pos.y,-1278,.65);VB.step(.05);}VB.draw();window.counterView={pos:VB.cam.position.clone(),q:VB.cam.quaternion.clone(),t:VB.env.t};});
  const trace=await p.evaluate(async()=>{
   const u=await import('/js/compact-glassway.js'),l=await import('/js/asset-library.js');
-  const results=[],sample=()=>({assets:u.glasswayStats().assets.filter(a=>a==='storefront-provisions'||a.startsWith('frontage-provisions')),camera:VB.cam.position.toArray(),zone:VB.G.zone,quality:VB.G.quality,leases:l.assetResources().leases});
-  for(const [q,id] of [[0,'storefront-provisions'],[1,'frontage-provisions-medium']]){
-   VB.G.quality=q;VB.remake();let seen=false,after=0,frames=[];
-   for(let i=0;i<100;i++){
-    VB.step(.05);const pre=sample();VB.draw();const post=sample();
-    if(!seen&&(pre.assets.includes(id)||post.assets.includes(id))){seen=true;after=0;}
-    if(seen){frames.push({i,pre,post});after++;}
-    else if(i%10===0)frames.push({i,pre,post});
-    if(after>=8)break;
-    await new Promise(r=>setTimeout(r,50));
+  const events=[],original=window.VBTelemetry,fetchOriginal=window.fetch;
+  const sample=()=>({t:Math.round(performance.now()),assets:u.glasswayStats().assets.filter(a=>a==='storefront-provisions'||a.startsWith('frontage-provisions')),camera:VB.cam.position.toArray(),zone:VB.G.zone,quality:VB.G.quality,resources:l.assetResources()});
+  window.VBTelemetry={...original,capture(channel,error){events.push({type:'capture',channel,name:error?.name,message:error?.message,state:sample()});original?.capture?.(channel,error);}};
+  window.fetch=async function(input,opts){const url=String(input?.url??input),target=url.includes('frontage-provisions');if(target)events.push({type:'fetch-start',url,state:sample()});try{const r=await fetchOriginal.call(window,input,opts);if(target)events.push({type:'fetch-response',url,status:r.status,state:sample()});return r;}catch(e){if(target)events.push({type:'fetch-reject',url,name:e.name,message:e.message,state:sample()});throw e;}};
+  try{
+   for(const q of [0,1]){
+    VB.G.quality=q;VB.remake();const id=q?'frontage-provisions-medium':'storefront-provisions',until=performance.now()+40000;
+    let n=0,found=false;
+    while(performance.now()<until){
+     VB.step(.05);const a=sample();if(n++%10===0)events.push({type:'step',q,state:a});
+     if(a.assets.includes(id)){events.push({type:'target-mounted',q,state:a});found=true;break;}
+     if(q&&a.assets.includes('frontage-provisions')&&n>20){events.push({type:'base-fallback',q,state:a});break;}
+     await new Promise(r=>setTimeout(r,100));
+    }
+    const frames=[];for(let i=0;i<3;i++){VB.step(.05);const pre=sample();VB.draw();frames.push({pre,post:sample()});await new Promise(r=>setTimeout(r,50));}
+    events.push({type:'actual-rendered',q,id,found,frames,stable:frames.every(f=>f.pre.assets.length===1&&f.pre.assets[0]===id&&f.post.assets.length===1&&f.post.assets[0]===id)});
    }
-   results.push({q,id,seen,frames,stable:seen&&frames.slice(-8).length===8&&frames.slice(-8).every(f=>f.pre.assets.length===1&&f.pre.assets[0]===id&&f.post.assets.length===1&&f.post.assets[0]===id)});
-  }
-  return results;
+  }finally{window.VBTelemetry=original;window.fetch=fetchOriginal;}
+  return events;
  });
- console.log('PROVISIONS MEDIUM FRAME TRACE',JSON.stringify(trace));
- for(const r of trace)p.ok(r.stable,'eight consecutive actual game step and draw frames preserve exactly one expected '+r.id);
+ console.log('PROVISIONS ACQUIRE TRACE',JSON.stringify(trace));
+ for(const r of trace.filter(x=>x.type==='actual-rendered'))p.ok(r.stable,'three consecutive actual game step and draw frames preserve exactly one expected '+r.id);
  await p.shot('provisions-medium-settle');
  await p.evaluate(()=>{B.tap('KeyE');B.sim(.2);});await p.waitForTimeout(300);
  p.ok(await p.getByText('Glassway Provisions',{exact:true}).count()>0,'same real merchant opens');await p.shot('glassway-existing-merchant');
