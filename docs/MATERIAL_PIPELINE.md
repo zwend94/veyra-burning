@@ -2,6 +2,8 @@
 
 Original surface materials for decoded native models. Render only: no geometry, collision, placement, save or gameplay change, no extra draw call or pass, no paid or generated asset. Four layers are CC0 scans; the rest are recipes.
 
+Every material must keep the model at Low within the [Low minimum fidelity](VISUAL_STANDARDS.md#low-minimum-fidelity-permanent) and its validation rules.
+
 ## Sourcing: free first
 
 Owner direction, 2026-12-30: before authoring a surface, look for a free, commercially usable one and adapt it. CC0 libraries (ambientCG, Poly Haven) come first; a recipe is the fallback where none fits or no placement justifies a file.
