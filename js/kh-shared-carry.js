@@ -5,16 +5,13 @@ import {tank,tankWord} from './local-work.js';
 import {grant} from './commerce.js';
 import {nudge} from './relations.js';
 import {addXp} from './rpg.js';
-import {CODEX,note,unlock} from './journal.js';
+import {note,unlock} from './journal.js';
 import {ui} from './ui.js';
 import {greenState} from './khgreen-state.js';
+import {CARRY_TITLE,CARRY_CHOICES as CHOICES,CARRY_REPORTS as REPORTS} from './kharuun-carry-catalog.js';
 
-export const CARRY_TITLE='The Shared Carry';
-const CHOICES=['public','paired'],SITES={redscar:1,glass:2};
-const REPORTS={
- public:'The two towns post a public holding-status report. It is dated and explicitly does not promise a future crossing. Highwater can plan its next support visit without taking control of either tank.',
- paired:'The towns keep their independent dated readiness entries. The court receives only the shared availability signal, leaving each town to decide its next support visit.'
-};
+export {CARRY_TITLE};
+const SITES={redscar:1,glass:2};
 export const CARRY_OPTS={
  start:'Offer to check the two water-round reserves',
  redscar:'Record Redscar’s observed holding reserve',
@@ -22,7 +19,6 @@ export const CARRY_OPTS={
  public:'Post a shared public readiness report',
  paired:'Keep paired local readiness records'
 };
-for(const choice of CHOICES){const id='kharuun-shared-carry-'+choice;CODEX[id]={id,cat:'places',title:CARRY_TITLE+' · '+(choice==='public'?'Public report':'Paired records'),text:REPORTS[choice]};}
 const active=()=>G.flags.kharuun?.act5?.step===4;
 const onFoot=()=>G.zone==='kharuun'&&G.mode==='foot'&&G.player?.alive===true&&!G.prologueActive;
 export function sharedCarryState(raw){
