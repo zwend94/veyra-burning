@@ -105,7 +105,8 @@ const DEFERRED = {
 console.log('ok    deferred world code stays out of the boot graph');
 
 // Every merchant, market, contact, residence and Codex record a save can name
-// exists before any world is mounted, and mounting adds none.
+// exists before any world is mounted, and mounting adds none. A visit also may
+// not add geometry or materials to what the visit before it left cached.
 for (const world of ['veyra', 'kharuun', 'elyndra', 'chandra', 'habes']) await import(`../js/${world}.js`);
 const { merchants } = await import('../js/merchants.js'), { MARKETS } = await import('../js/economy.js');
 const { CODEX } = await import('../js/journal.js'), { knownContacts } = await import('../js/relations.js');
@@ -121,10 +122,16 @@ for (const world of Object.keys(DEFERRED)) {
   await prepareZone(world);
   assert.equal(records(), atBoot, `${world}: fetching its code added a save-facing record`);
   const before = [roots[world].children.length, G.handles.length, G.vehicles.length];
+  let cached = null;
   for (let i = 0; i < 3; i++) {
     planet.load(); planet.campaign.update(1 / 60, V3(0, 2, 0));
     assert.ok(roots[world].children.length > before[0]);
+    const live = new Set();
+    roots[world].traverse(o => { for (const r of [o.geometry, o.material].flat()) if (r && !live.has(r)) { live.add(r); r.addEventListener('dispose', () => live.delete(r)); } });
+    assert.ok(live.size > 50, `${world}: nothing was built`);
     planet.unload();
+    if (cached) assert.deepEqual([...live].filter(r => !cached.has(r)).map(r => r.type), [], `${world}: visit ${i} left new geometry or materials undisposed`);
+    cached = live;
     assert.deepEqual([roots[world].children.length, G.handles.length, G.vehicles.length], before, `${world}: visit ${i} left something behind`);
   }
   assert.equal(records(), atBoot, `${world}: a visit added a save-facing record`);
