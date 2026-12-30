@@ -208,9 +208,10 @@ console.log('ok    Ashwater recovery bay validated against actual scene collisio
 
 // Actual local world lifecycle: legacy ownership migrates, parked marker follows
 // the record, and leave/re-enter does not duplicate the vehicle or board handle.
-const K = await import('../js/kharuun.js');
+await import('../js/kharuun.js');
 const { surfaceFor, prepareZone } = await import('../js/universe.js');
 await prepareZone('kharuun');
+const surface = surfaceFor('kharuun');
 const { recordGroundParking, syncGround, setGroundBox } = await import('../js/ground.js');
 const { removeEnts } = await import('../js/combat.js');
 G.flags = { kharuun: { step: 5, rover: true } }; G.handles = []; G.zone = 'kharuun'; G.mode = 'foot'; G.ents = [];
@@ -218,7 +219,7 @@ G.api = {
   interact(o) { const h = { ...o, pos: V3().copy(o.pos), remove() { G.handles = G.handles.filter(x => x !== h); } }; G.handles.push(h); return h; },
   removeEnts, save: () => { saves++; },
 };
-K.ensureBuilt(); K.ensureBuilt();
+surface.load(); surface.load();
 const liveRover = () => G.vehicles.filter(v => v.groundOwner?.id === 'dustrunner');
 assert.equal(liveRover().length, 1);
 const restored=liveRover()[0], transient={group:new THREE.Group(),owned:true};
@@ -233,11 +234,11 @@ const parkedAt = [20, 0, -34], rv = liveRover()[0];
 rv.pos.set(...parkedAt); syncGround(rv); setGroundBox(rv);
 assert.ok(recordGroundParking(rv), 'clear yard parking is accepted');
 assert.deepEqual(surfaceFor('kharuun').chart().places.find(p => p.id === 'ground:dustrunner').p.toArray(), parkedAt);
-K.teardown();
+surface.unload();
 assert.equal(liveRover().length, 0);
 assert.equal(G.handles.length, 0);
 G.flags = JSON.parse(JSON.stringify(G.flags));
-K.ensureBuilt();
+surface.load();
 assert.equal(liveRover().length, 1);
 assert.deepEqual(liveRover()[0].pos.toArray(), parkedAt);
 const recall = G.handles.find(h => h.label === 'Recall your ground vehicle');
@@ -245,7 +246,7 @@ assert.ok(recall && recall.pos.x < 100, 'recall is present while rover is away')
 recall.f();
 assert.deepEqual(liveRover()[0].pos.toArray(), ROVER_HOME.pos);
 assert.deepEqual(groundRecord(G.flags, 'kharuun', 'dustrunner').park.pos, ROVER_HOME.pos);
-K.teardown(); assert.equal(G.handles.length, 0);
+surface.unload(); assert.equal(G.handles.length, 0);
 console.log('ok    actual Kharuun lifecycle restores one rover, map location and recall, then releases it');
 
 // Hold targets equal so this proves actual registered pickup ratings, not

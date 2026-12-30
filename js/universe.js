@@ -27,8 +27,9 @@ export function registerZoneRuntime(zone, importer) {
     load: slot.load,
     unload: slot.unload,
     relight(...args) { return slot.mounted?.relight?.(...args); },
+    refresh() { slot.mounted?.refresh?.(); },
     campaign: Object.freeze({
-      update(dt) { slot.mounted?.campaign?.update?.(dt); },
+      update(...args) { slot.mounted?.campaign?.update?.(...args); },
       objective() { return slot.mounted?.campaign?.objective?.(); },
       marker() { return slot.mounted?.campaign?.marker?.(); },
     }),

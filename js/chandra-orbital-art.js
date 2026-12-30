@@ -5,7 +5,7 @@ import {paintChandra as formerArt} from './planet-art.js';
 import {smoothstep as s} from './celestial.js';
 const mix=(a,b,t)=>a+(b-a)*t,fract=x=>x-Math.floor(x);
 const hash=(x,y,z)=>fract(Math.sin(x*141.73+y*189.21+z*81.73)*43758.5453);
-function n(x,y,z){const a=Math.floor(x),b=Math.floor(y),c=Math.floor(z),u=s(0,1,fract(x)),v=s(0,1,fract(y)),w=s(0,1,fract(z));const r=(dy,dz)=>mix(hash(a,b+dy,c+dz),hash(a+1,b+dy,c+dz),u);return mix(mix(r(0,0),r(1,0),v),mix(r(0,1),r(1,1),v),w);}
+function n(x,y,z){const a=Math.floor(x),b=Math.floor(y),c=Math.floor(z),u=s(0,1,fract(x)),v=s(0,1,fract(y)),w=s(0,1,fract(z));const p=a+1,q=b+1,r=c+1;return mix(mix(mix(hash(a,b,c),hash(p,b,c),u),mix(hash(a,q,c),hash(p,q,c),u),v),mix(mix(hash(a,b,r),hash(p,b,r),u),mix(hash(a,q,r),hash(p,q,r),u),v),w);}
 const rgb=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255].map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
 const pale=rgb(0xd7b795),stone=rgb(0x786281),shadow=rgb(0x443151),grove=rgb(0x594368),sea=rgb(0x514668),deep=rgb(0x322c46),shore=rgb(0x9b839d),haze=rgb(0xc5b0cc),low=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t));
 export function paintChandraHighlands(x,y,z,c){

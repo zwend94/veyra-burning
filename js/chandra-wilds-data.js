@@ -16,6 +16,9 @@ export function wildHeight(x,z,h,road){
  h+=w*(22*bell(x,z,-505,-85,92)+24*bell(x,z,-375,-325,90)+14*bell(x,z,-518,-260,55)-7*bell(x,z,-431,-100,46));
  const near=smooth((road-5)/22);
  h=h*(.72+.28*near);
- for(const [cx,cz,e,rad] of WILD_PLAZAS)h=h+(e-h)*(1-smooth((Math.hypot(x-cx,z-cz)-10)/(rad-10)));
+ for(let i=0;i<WILD_PLAZAS.length;i++){
+  const q=WILD_PLAZAS[i],cx=q[0],cz=q[1],e=q[2],rad=q[3];if(Math.abs(x-cx)>=rad||Math.abs(z-cz)>=rad)continue;
+  h=h+(e-h)*(1-smooth((Math.hypot(x-cx,z-cz)-10)/(rad-10)));
+ }
  return h;
 }
