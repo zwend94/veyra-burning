@@ -4,7 +4,8 @@ Scope: persistent deeds and world remarks, build-dependent encounter approaches,
 
 Verified:
 - Node checks pass after merging main: deeds, approaches, assist, crisis, calls (new), plus saves, factions, relations, commerce, bonds, econ, territory, orbit-battles, local-counter-context, civilian-depth, tamsin-followup, rpg, jobplay, onboarding, convergence, campaign-persistence.
-- Hosted SwiftShader Chromium: `depth` (counter remark, crisis hand-over, home-table parcel, friend call, journal entry, build approach on the gas leak), `economy` and `safehouse` pass.
+- Hosted SwiftShader Chromium: `depth` (counter remark, crisis hand-over, home-table parcel, friend call, journal entry, build approach on the gas leak), `economy` and `safehouse` pass. Also `liberation`, `trade`, `shop` (all variants), `territory`, `orbit-battles-desktop`, and on head 04757b95 `encounters` and `shop-portal-desktop` pass (run 52653968222, 52653206806).
+- Flaky: on the earlier head a1a19a5b `encounters` failed both tries on the dice "call out" standing check, and `shop-portal-desktop` failed once before passing on retry.
 
 Not verified or outstanding:
 - No physical-device play and no performance-budget run. No art or geometry was added.
