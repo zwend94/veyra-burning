@@ -13,7 +13,11 @@ assert.deepEqual(shard.map(a => a.id), ids, 'every character row is in the shard
 assert.ok(!base.some(a => ids.includes(a.id)), 'and none is in the base manifest');
 assert.equal(readManifests().assets.length, base.length + shard.length);
 for (const rows of [base, shard]) assert.ok(rows.length <= ASSET_LIMITS.registry);
-for (const a of shard.filter(a => a.variantOf)) assert.ok(compatibleQualityAsset(shard.find(b => b.id === a.variantOf), a), a.id + ' pairs with its base in the same shard');
+for (const a of shard.filter(a => a.variantOf)) {
+ const originals = a.variantOf === 'market-vendor' ? base : shard;
+ assert.ok(compatibleQualityAsset(originals.find(b => b.id === a.variantOf), a), a.id + ' pairs with its canonical base');
+}
+assert.deepEqual(shard.filter(a => a.variantOf && base.some(b => b.id === a.variantOf)).map(a => a.id),['market-vendor-medium','market-vendor-high'],'only the approved rigid vendor family crosses shards');
 
 const root = new URL('https://fixture.invalid/'), json = assets => new Response(JSON.stringify({ version: 1, assets }));
 const make = (rows = base) => createAssetLibrary({ root, budget: { bytes: 24 << 20, triangles: 400000 }, fetcher: async url => url.pathname === '/assets/manifest.json' ? json(rows)
@@ -27,8 +31,8 @@ assert.equal((await lib.listing()).length, base.length + shard.length);
 await assert.rejects(lib.addShard(shard), /asset id/, 'a repeat is refused');
 assert.equal((await lib.listing()).length, base.length + shard.length, 'and changes nothing');
 const prop = await lib.get('witness-terminal'); prop.release();
-// Exact held archive candidates use the existing compact loader but never
-// auto-select in any current quality tier. No new automatic requests/caps.
+// The exact archive binaries remain unchanged. Witness terminals remain held;
+// only the rigid vendor has an approved bounded native quality relationship.
 const held=[
  ['witness-terminal-medium','witness-terminal','18b82ecb103fbbff91cab00d4fb807519b119ac779ff00133f95e0e341ec0020',252,2],
  ['witness-terminal-high','witness-terminal','d5abdd3566e0ea88cff58042c522e251bf419a5a77d46e44130c524403636d56',540,2],
@@ -40,9 +44,16 @@ for(const [id,canonical,sha256,triangles,draws] of held){
  assert.equal(row.sha256,sha256);assert.equal(row.license,'Apache-2.0');
  assert.equal(row.triangles,triangles);assert.equal(row.draws,draws);
  for(const key of ['boundsM','dimensionsM','collision','animations'])assert.deepEqual(row[key],original[key],id+' '+key);
- assert.equal(row.variantOf,undefined,'not an active variant relationship');
- assert.equal(ASSET_QUALITY[canonical],undefined);
- for(let q=0;q<4;q++)assert.equal(qualityAssetId(canonical,q,0),canonical);
+ if(canonical==='market-vendor'){
+   assert.equal(row.variantOf,canonical);assert.ok(compatibleQualityAsset(original,row));
+   assert.equal(qualityAssetId(canonical,0,0),canonical);
+   assert.equal(qualityAssetId(canonical,row.qualityTier,0),id);
+   assert.equal(qualityAssetId(canonical,3,0),'market-vendor-high');
+ }else{
+   assert.equal(row.variantOf,undefined,'not an active variant relationship');
+   assert.equal(ASSET_QUALITY[canonical],undefined);
+   for(let q=0;q<4;q++)assert.equal(qualityAssetId(canonical,q,0),canonical);
+ }
  const candidate=await lib.get(id);assert.equal(candidate.triangles,triangles);assert.equal(candidate.draws,draws);candidate.release();
 }
 
