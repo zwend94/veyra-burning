@@ -194,7 +194,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 
 ## Halden frontage kit (documented exception)
 
-`frontage-residence`, `frontage-grocer`, `frontage-provisions`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier` and their `-medium` and `-high` variants are registered but not mounted: they were produced for the redesigned architecture to place, without touching active gameplay or placement code. See the [frontage kit](asset-fidelity/frontage/README.md).
+`frontage-residence`, `frontage-grocer`, `frontage-provisions`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`, `room-teahouse`, `room-workshop`, `room-quarters` and their `-medium` and `-high` variants are registered but not mounted: they were produced for the redesigned architecture to place, without touching active gameplay or placement code. See the [frontage kit](asset-fidelity/frontage/README.md).
 
 ## Acceptance and expansion
 

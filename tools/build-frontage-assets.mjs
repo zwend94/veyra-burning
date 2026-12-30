@@ -8,7 +8,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { workshop, C, GLOW, METAL } from './asset-shapes.mjs';
 
-const P = { dark:0x24262e, steel:0x66727c, cream:0xc9bda0, rust:0x8a4a32, teal:0x2b6e73, ember:0xc25a30,
+export const P = { dark:0x24262e, steel:0x66727c, cream:0xc9bda0, rust:0x8a4a32, teal:0x2b6e73, ember:0xc25a30,
   window:0xffd79a, amber:0xd9a441, brick:0x8a7668, brickDeep:0x6f5a4f, stone:0xa79a86, slate:0x5d6b6e,
   wood:0x6b4a30, woodPale:0x96704a, leaf:0x4f7a4a, leafPale:0x74995c, clay:0xa9603f, paper:0xe6d3a8,
   indigo:0x39455f, moss:0x5d6b52, rose:0x9a5560, ink:0x17191f, brass:0xb08a3a, sack:0xa28e68 };
@@ -16,7 +16,7 @@ const P = { dark:0x24262e, steel:0x66727c, cream:0xc9bda0, rust:0x8a4a32, teal:0
 // Small deterministic stream: the same bay always stocks the same shelves.
 const stream = seed => () => (seed = (seed * 48271) % 2147483647) / 2147483647;
 
-function tools(p, detail, seed) {
+export function tools(p, detail, seed) {
   const rnd = stream(seed);
   const rect = (x0, x1, y0, y1, z, col, bucket, both) =>
     p.quad([x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z], col, { bucket, both });
@@ -198,6 +198,9 @@ function tools(p, detail, seed) {
 function shell(p, t, detail, { wall, trim, holes }) {
   const { box, rect } = t;
   t.wall(-1.6, 1.6, 0, 6.4, holes, wall);
+  // Closed back and roof: a bay can stand free or end a row.
+  p.quad([1.6,0,-.5],[-1.6,0,-.5],[-1.6,6.4,-.5],[1.6,6.4,-.5], wall, { shade: .8 });
+  p.quad([-1.6,6.4,0],[1.6,6.4,0],[1.6,6.4,-.5],[-1.6,6.4,-.5], P.dark);
   for (const s of [-1, 1]) p.quad(...(s < 0 ? [[-1.6,0,-.5],[-1.6,0,0],[-1.6,6.4,0],[-1.6,6.4,-.5]] : [[1.6,0,0],[1.6,0,-.5],[1.6,6.4,-.5],[1.6,6.4,0]]), wall);
   // Plinth is broken at doorways by the caller's openings reaching the floor.
   box(-1.66, -1.36, 0, .34, -.5, .14, P.dark, { open: ['-y', '-z'] });
@@ -458,6 +461,8 @@ export const BAYS = {
     const { box, rect, glow, metal } = t, wall = 0x76694f;
     const left = [-2.3, -.3, .9, 2.56], right = [.06, 2.3, .0, 2.62];
     t.wall(-2.6, 2.6, 0, 3.5, [left, right], wall);
+    p.quad([2.6,0,-.61],[-2.6,0,-.61],[-2.6,3.5,-.61],[2.6,3.5,-.61], wall, { shade: .8 });
+    p.quad([-2.6,3.5,0],[2.6,3.5,0],[2.6,3.5,-.61],[-2.6,3.5,-.61], P.dark);
     for (const s of [-1, 1]) p.quad(...(s < 0 ? [[-2.6,0,-.61],[-2.6,0,0],[-2.6,3.5,0],[-2.6,3.5,-.61]] : [[2.6,0,0],[2.6,0,-.61],[2.6,3.5,-.61],[2.6,3.5,0]]), wall);
     // Cornice fixes the envelope: x ±2.7, top 3.74, back -0.61.
     box(-2.7, 2.7, 3.6, 3.74, -.61, .24, P.dark, { open: ['-z'] });

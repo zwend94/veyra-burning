@@ -1,6 +1,6 @@
 # Halden frontage kit
 
-Six interchangeable street-front bays with recessed, stocked interiors. Built by `tools/build-frontage-assets.mjs`; registry rows in `tools/registry/frontage.mjs`. Original geometry, Apache-2.0 project license, no textures, no generated or third-party source. Nothing in the game places them yet.
+Six interchangeable street-front bays with recessed, stocked interiors, and three furnished room sets. Built by `tools/build-frontage-assets.mjs` and `tools/build-room-assets.mjs`; registry rows in `tools/registry/frontage.mjs`. Original geometry, Apache-2.0 project license, no textures, no generated or third-party source. Nothing in the game places them yet.
 
 ## Integration
 
@@ -13,7 +13,7 @@ Six interchangeable street-front bays with recessed, stocked interiors. Built by
 
 - Front faces +Z, origin on the ground at the middle, bays tile every 3.2 m along X.
 - Acquire the base id. Near-field detail comes from `acquireAssetVariant` or `placeAssets` (ranges in `js/asset-quality.js`: 26 to 28 m); quality 0 never requests it.
-- The backs are open: place them against a wall or in a closed row.
+- Backs and roofs are closed, plain and unlit; bays can end a row.
 - The manifest collision box is the model's bounds. Recesses are visual, not walkable.
 - Each instance costs three draws. For long streets, instance or merge per bay type.
 - They take the existing `urban` surface finish.
@@ -22,16 +22,30 @@ Six interchangeable street-front bays with recessed, stocked interiors. Built by
 
 | Asset | Triangles: base / medium / high | Kilobytes: base / medium / high | Draws |
 |---|---|---|---|
-| `frontage-residence` | 680 / 1,336 / 1,962 | 19 / 34 / 48 | 3 |
-| `frontage-grocer` | 946 / 1,898 / 3,174 | 25 / 47 / 72 | 3 |
-| `frontage-provisions` | 888 / 1,944 / 3,631 | 24 / 47 / 79 | 3 |
-| `frontage-teahouse` | 952 / 1,739 / 2,490 | 25 / 41 / 56 | 3 |
-| `frontage-repair` | 758 / 1,310 / 2,050 | 20 / 33 / 48 | 3 |
-| `frontage-clothier` | 1,254 / 1,928 / 2,510 | 30 / 45 / 55 | 3 |
+| `frontage-residence` | 684 / 1,340 / 1,966 | 20 / 34 / 49 | 3 |
+| `frontage-grocer` | 950 / 1,902 / 3,178 | 26 / 47 / 73 | 3 |
+| `frontage-provisions` | 892 / 1,948 / 3,635 | 24 / 47 / 79 | 3 |
+| `frontage-teahouse` | 956 / 1,743 / 2,494 | 25 / 41 / 56 | 3 |
+| `frontage-repair` | 762 / 1,314 / 2,054 | 21 / 33 / 48 | 3 |
+| `frontage-clothier` | 1,258 / 1,932 / 2,514 | 31 / 45 / 55 | 3 |
 
 For comparison, the models they can replace: `facade-bay` 344 triangles and 11 KB, `facade-bay-shop` 406 and 12 KB, `storefront-provisions` 174 and 7 KB.
 
 **This matters for the Dominion Quarter.** `js/metro.js` caps library triangles per district view, and it is already close to that cap. Swapping these into the Legation shop row raises its cost: measure with `node tests/metro.mjs` and the phone budget before doing it. The existing ids are untouched, so merging this kit changes nothing on screen.
+
+## Room sets
+
+`room-teahouse`, `room-workshop` and `room-quarters` (`tools/build-room-assets.mjs`): a floor, three inward walls, beams and furniture, open toward +Z and overhead. 6 x 4.4 x 3.2 m, origin on the floor at the middle, floor boards at y=0.012. Walls are single-sided, so a camera outside sees in. No collision in the manifest: build boxes from the walls and furniture. Detail levels resolve within 14 m.
+
+| Asset | Triangles: base / medium / high | Kilobytes: base / medium / high | Draws |
+|---|---|---|---|
+| `room-teahouse` | 1,143 / 1,855 / 2,899 | 26 / 40 / 60 | 3 |
+| `room-workshop` | 853 / 1,727 / 2,792 | 20 / 37 / 56 | 3 |
+| `room-quarters` | 1,029 / 1,920 / 2,675 | 25 / 42 / 57 | 3 |
+
+| Tea house | Workshop | Quarters |
+|---|---|---|
+| ![tea house](room-teahouse.png) | ![workshop](room-workshop.png) | ![quarters](room-quarters.png) |
 
 ## Renders
 

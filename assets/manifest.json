@@ -3860,6 +3860,396 @@
       "status": "Placed on capital hulls and Zenith by js/fleet-detail.js; software-WebGL checked; physical-device acceptance pending"
     },
     {
+      "id": "room-teahouse",
+      "path": "assets/interiors/room-teahouse.glb",
+      "format": "glb",
+      "title": "Tea house room set",
+      "family": "rpg-interiors",
+      "facing": "+Z open",
+      "use": "Furnished 6 x 4.4 m room: counter, urns, tables, stove and cushion platform. Consumer builds collision from the furniture.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-room-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-room-assets.mjs",
+      "bytes": 26992,
+      "sha256": "47d1991b3d959daa39a4656a74f8b7d41efa9edf1080398e8bfa8fa99ec0a460",
+      "triangles": 1143,
+      "draws": 3,
+      "dimensionsM": [
+        6,
+        3.2,
+        4.4
+      ],
+      "boundsM": [
+        [
+          -3,
+          0,
+          -2.2
+        ],
+        [
+          3,
+          3.2,
+          2.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "room-teahouse-medium",
+      "path": "assets/interiors/room-teahouse-medium.glb",
+      "format": "glb",
+      "title": "Tea house room set — medium detail",
+      "family": "rpg-interiors",
+      "facing": "+Z open",
+      "use": "Near-field medium detail for room-teahouse inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-room-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-room-assets.mjs",
+      "bytes": 40948,
+      "sha256": "b60827ec1fd7c879cdbc2eac9f59ddfce1d1d88c8e99bd6918e0252199af15bc",
+      "triangles": 1855,
+      "draws": 3,
+      "dimensionsM": [
+        6,
+        3.2,
+        4.4
+      ],
+      "boundsM": [
+        [
+          -3,
+          0,
+          -2.2
+        ],
+        [
+          3,
+          3.2,
+          2.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "room-teahouse",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; room-teahouse remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "room-teahouse-high",
+      "path": "assets/interiors/room-teahouse-high.glb",
+      "format": "glb",
+      "title": "Tea house room set — high detail",
+      "family": "rpg-interiors",
+      "facing": "+Z open",
+      "use": "Near-field high detail for room-teahouse inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-room-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-room-assets.mjs",
+      "bytes": 61056,
+      "sha256": "3523303900c494f18a00546ecb55ecc4a8d60cae4a67e29b63d461e74539fad4",
+      "triangles": 2899,
+      "draws": 3,
+      "dimensionsM": [
+        6,
+        3.2,
+        4.4
+      ],
+      "boundsM": [
+        [
+          -3,
+          0,
+          -2.2
+        ],
+        [
+          3,
+          3.2,
+          2.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "room-teahouse",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; room-teahouse remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "room-workshop",
+      "path": "assets/interiors/room-workshop.glb",
+      "format": "glb",
+      "title": "Workshop room set",
+      "family": "rpg-interiors",
+      "facing": "+Z open",
+      "use": "Furnished 6 x 4.4 m room: bench, tool board, racking, engine hoist and drums. Consumer builds collision from the furniture.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-room-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-room-assets.mjs",
+      "bytes": 20608,
+      "sha256": "a8a570be413fc7fd4e7b732e2c42293bf2c596578db0955561802b682399f13e",
+      "triangles": 853,
+      "draws": 3,
+      "dimensionsM": [
+        6,
+        3.2,
+        4.4
+      ],
+      "boundsM": [
+        [
+          -3,
+          0,
+          -2.2
+        ],
+        [
+          3,
+          3.2,
+          2.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "room-workshop-medium",
+      "path": "assets/interiors/room-workshop-medium.glb",
+      "format": "glb",
+      "title": "Workshop room set — medium detail",
+      "family": "rpg-interiors",
+      "facing": "+Z open",
+      "use": "Near-field medium detail for room-workshop inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-room-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-room-assets.mjs",
+      "bytes": 37776,
+      "sha256": "313e67e96c34fff59145bac2268b7e914fd0375b3e3216de46c6480fee9829de",
+      "triangles": 1727,
+      "draws": 3,
+      "dimensionsM": [
+        6,
+        3.2,
+        4.4
+      ],
+      "boundsM": [
+        [
+          -3,
+          0,
+          -2.2
+        ],
+        [
+          3,
+          3.2,
+          2.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "room-workshop",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; room-workshop remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "room-workshop-high",
+      "path": "assets/interiors/room-workshop-high.glb",
+      "format": "glb",
+      "title": "Workshop room set — high detail",
+      "family": "rpg-interiors",
+      "facing": "+Z open",
+      "use": "Near-field high detail for room-workshop inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-room-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-room-assets.mjs",
+      "bytes": 57652,
+      "sha256": "c5d2827c9c4395cf5aa97bf8818be3b0f4b96e9c72a63c0b3577be0dba66f3f2",
+      "triangles": 2792,
+      "draws": 3,
+      "dimensionsM": [
+        6,
+        3.2,
+        4.4
+      ],
+      "boundsM": [
+        [
+          -3,
+          0,
+          -2.2
+        ],
+        [
+          3,
+          3.2,
+          2.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "room-workshop",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; room-workshop remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "room-quarters",
+      "path": "assets/interiors/room-quarters.glb",
+      "format": "glb",
+      "title": "Living quarters room set",
+      "family": "rpg-interiors",
+      "facing": "+Z open",
+      "use": "Furnished 6 x 4.4 m room: bunks, lockers, table, window and rug. Consumer builds collision from the furniture.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-room-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-room-assets.mjs",
+      "bytes": 25628,
+      "sha256": "86139b5d0232d4ea6509be287907e1e9702cd31369ca48bc9fe017afeaf65a8b",
+      "triangles": 1029,
+      "draws": 3,
+      "dimensionsM": [
+        6,
+        3.2,
+        4.4
+      ],
+      "boundsM": [
+        [
+          -3,
+          0,
+          -2.2
+        ],
+        [
+          3,
+          3.2,
+          2.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "room-quarters-medium",
+      "path": "assets/interiors/room-quarters-medium.glb",
+      "format": "glb",
+      "title": "Living quarters room set — medium detail",
+      "family": "rpg-interiors",
+      "facing": "+Z open",
+      "use": "Near-field medium detail for room-quarters inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-room-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-room-assets.mjs",
+      "bytes": 43120,
+      "sha256": "8e378bb5975f46cefea0257a25f670adf9179d61fffc0eae52d771a42c21270c",
+      "triangles": 1920,
+      "draws": 3,
+      "dimensionsM": [
+        6,
+        3.2,
+        4.4
+      ],
+      "boundsM": [
+        [
+          -3,
+          0,
+          -2.2
+        ],
+        [
+          3,
+          3.2,
+          2.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "room-quarters",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; room-quarters remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "room-quarters-high",
+      "path": "assets/interiors/room-quarters-high.glb",
+      "format": "glb",
+      "title": "Living quarters room set — high detail",
+      "family": "rpg-interiors",
+      "facing": "+Z open",
+      "use": "Near-field high detail for room-quarters inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-room-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-room-assets.mjs",
+      "bytes": 58616,
+      "sha256": "75defe1ad4f0b5193eeacf8b0340b506072106260e2036f3c17b83c68116a05b",
+      "triangles": 2675,
+      "draws": 3,
+      "dimensionsM": [
+        6,
+        3.2,
+        4.4
+      ],
+      "boundsM": [
+        [
+          -3,
+          0,
+          -2.2
+        ],
+        [
+          3,
+          3.2,
+          2.2
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "room-quarters",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; room-quarters remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
       "id": "frontage-residence",
       "path": "assets/buildings/frontage-residence.glb",
       "format": "glb",
@@ -3872,9 +4262,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-frontage-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
-      "bytes": 19860,
-      "sha256": "758da085e29f063d3b2d21e6db26a5656196a556d72e5db968961870dc632d2a",
-      "triangles": 680,
+      "bytes": 20044,
+      "sha256": "3bdb6e239ae2221b3725d13fedace3e4a96cdb330981b65eb910720a0907e0f0",
+      "triangles": 684,
       "draws": 3,
       "dimensionsM": [
         3.4,
@@ -3924,9 +4314,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-frontage-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
-      "bytes": 34812,
-      "sha256": "3b8c55311d3f7da81a3fb77fd0dbc401854c1b0771ff743d8f7e5a958e3af647",
-      "triangles": 1336,
+      "bytes": 34996,
+      "sha256": "0c0862532991274841a460fbb7adc6762245572fa41050df56bcf3aea0d3c062",
+      "triangles": 1340,
       "draws": 3,
       "dimensionsM": [
         3.4,
@@ -3978,9 +4368,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-frontage-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
-      "bytes": 49632,
-      "sha256": "0c81226e950ce4721c8dddc3e86ba7564f20dc8d5cd25ec218a55de071f19c16",
-      "triangles": 1962,
+      "bytes": 49816,
+      "sha256": "3cbb60ffd3ce3561988466440ca794c7e927cbbb06450ec32da537caa2487c7c",
+      "triangles": 1966,
       "draws": 3,
       "dimensionsM": [
         3.4,
@@ -4032,9 +4422,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-frontage-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
-      "bytes": 25932,
-      "sha256": "8fcad1c34447f7c4daadc0a37a5dbe6359432e5e9d86bf1e52e38d39f38a01d4",
-      "triangles": 946,
+      "bytes": 26116,
+      "sha256": "4ed9211d3515cdb85758b3abe6509d20732af1a20cc859143f3835b748e01c93",
+      "triangles": 950,
       "draws": 3,
       "dimensionsM": [
         3.4,
@@ -4084,9 +4474,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-frontage-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
-      "bytes": 48052,
-      "sha256": "39ab27510eb6ba96843c42e7c13850b955db1dc6f3b7b4e478c2e167f1de4064",
-      "triangles": 1898,
+      "bytes": 48236,
+      "sha256": "d0d7ca4044a52223e0b0d551543dfaa0b16c16fc13928ebf405e9ce2ea9b84a0",
+      "triangles": 1902,
       "draws": 3,
       "dimensionsM": [
         3.4,
@@ -4138,9 +4528,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-frontage-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
-      "bytes": 74072,
-      "sha256": "def49a70f92bbabe538056ff97c02f28626ed320d3cba075b0a153a2eb1992a2",
-      "triangles": 3174,
+      "bytes": 74256,
+      "sha256": "5c6a6d67c435fae5690fde4b70331a769d05d29dcd9b682894f68e8a85be5f92",
+      "triangles": 3178,
       "draws": 3,
       "dimensionsM": [
         3.4,
@@ -4192,9 +4582,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-frontage-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
-      "bytes": 24660,
-      "sha256": "c91ec5ea78edb7d11c22079932cf1e185c80656145af0a9a2258f06a4e525005",
-      "triangles": 888,
+      "bytes": 24844,
+      "sha256": "73a800f32756225f2f5a4dc74c2220a65fcab315445a2b4a91cf1468081a52be",
+      "triangles": 892,
       "draws": 3,
       "dimensionsM": [
         5.4,
@@ -4244,9 +4634,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-frontage-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
-      "bytes": 48408,
-      "sha256": "2274a134f03a7c66c253d3c82a21e662c948262e6b91c64518df78f12d8df6d6",
-      "triangles": 1944,
+      "bytes": 48592,
+      "sha256": "b4157a747091e4b72c74ff11564ec1cfbb70de257aca0bed20cb18959a06dd2a",
+      "triangles": 1948,
       "draws": 3,
       "dimensionsM": [
         5.4,
@@ -4298,9 +4688,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-frontage-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
-      "bytes": 80976,
-      "sha256": "380877ecc78aafc65de7ce34e7ae6745a5006774cae12ae346c0669b77a2231d",
-      "triangles": 3631,
+      "bytes": 81160,
+      "sha256": "252fdf86ea6822f5dc46b6b33726a46c06e3b8def5af82342889edb9f7efb16a",
+      "triangles": 3635,
       "draws": 3,
       "dimensionsM": [
         5.4,
@@ -4352,9 +4742,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-frontage-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
-      "bytes": 25340,
-      "sha256": "1e4491825c18125d2046fe35b517e082a3ce191ab6db05e6b69cc68dc6514ba4",
-      "triangles": 952,
+      "bytes": 25524,
+      "sha256": "0132fa42d4e41d7ecda2921651d3d5ea260ea30b5511d3024fab96bf1aad972a",
+      "triangles": 956,
       "draws": 3,
       "dimensionsM": [
         3.4,
@@ -4404,9 +4794,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-frontage-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
-      "bytes": 41780,
-      "sha256": "3f9d2e6c33fafea4515729d7599e7ddfad7f292116c599ae88c37f958d9cfa0f",
-      "triangles": 1739,
+      "bytes": 41964,
+      "sha256": "a3f859a94f4077c7f2d5843baa9aec55ad11ea337f493c28925e8cadcb793dd7",
+      "triangles": 1743,
       "draws": 3,
       "dimensionsM": [
         3.4,
@@ -4458,9 +4848,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-frontage-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
-      "bytes": 57572,
-      "sha256": "9cba7c6595102d12a97442b95755863a90151f4b9e8bf098c19328e7757ca4a4",
-      "triangles": 2490,
+      "bytes": 57756,
+      "sha256": "6b12537e2598410cbb1b0145eeb89c1f311590299cd37c663a985a42b3e30143",
+      "triangles": 2494,
       "draws": 3,
       "dimensionsM": [
         3.4,
@@ -4512,9 +4902,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-frontage-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
-      "bytes": 20932,
-      "sha256": "3d6b4ceeb76a0d0d527f568a7829bc7391f84dbfc3199e2fbe2c9083ff5c4bb6",
-      "triangles": 758,
+      "bytes": 21116,
+      "sha256": "b8192f00cb0ff2da430ba491e6fd5deba1fe0445cef6ce91e13a3642e893d0f1",
+      "triangles": 762,
       "draws": 3,
       "dimensionsM": [
         3.4,
@@ -4564,9 +4954,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-frontage-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
-      "bytes": 33448,
-      "sha256": "81eba057fde52c917224186c19fef771f3e9493092414419a9658700e5025594",
-      "triangles": 1310,
+      "bytes": 33632,
+      "sha256": "a01e4a7607ced0fe654c4f16de345a83c9cc37180ef559c0f56501d34cc74c73",
+      "triangles": 1314,
       "draws": 3,
       "dimensionsM": [
         3.4,
@@ -4618,9 +5008,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-frontage-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
-      "bytes": 48892,
-      "sha256": "a38bd9bba085b6897b007827a7d33bd5ff862d0286b86ee43a79af37442ab493",
-      "triangles": 2050,
+      "bytes": 49076,
+      "sha256": "1e515f6b7097393168ed3791f40f480d07517799ba423df219986f1e3c1d2b10",
+      "triangles": 2054,
       "draws": 3,
       "dimensionsM": [
         3.4,
@@ -4672,9 +5062,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-frontage-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
-      "bytes": 31176,
-      "sha256": "77a130c6dcafe6e4a3e3ae35ddf3da043579cf1d3ff47113937b9b4a0bbee8f0",
-      "triangles": 1254,
+      "bytes": 31360,
+      "sha256": "4257d6a0bd5ba925bf0cd83a5f6e1eeed29c27e3f7614e7fd087b33e9b4aac37",
+      "triangles": 1258,
       "draws": 3,
       "dimensionsM": [
         3.4,
@@ -4724,9 +5114,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-frontage-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
-      "bytes": 45984,
-      "sha256": "bfcb0dda5e1076ded3dc313da32f7e023897d309efa7ccc8f4db8c33d221bbd1",
-      "triangles": 1928,
+      "bytes": 46168,
+      "sha256": "5e1032f3472751e360373816ed499cf4a28ae0a0d417720054e1e66d4b91c941",
+      "triangles": 1932,
       "draws": 3,
       "dimensionsM": [
         3.4,
@@ -4778,9 +5168,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-frontage-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
-      "bytes": 56560,
-      "sha256": "b1a4cdf4fe0329620c6db9a495602e9da69d2483270b8fa17646044af95c83f6",
-      "triangles": 2510,
+      "bytes": 56744,
+      "sha256": "df595dab2a65ec415426dea2c0410591e0d458ab81fc3ddbd4329f5f1e664854",
+      "triangles": 2514,
       "draws": 3,
       "dimensionsM": [
         3.4,
