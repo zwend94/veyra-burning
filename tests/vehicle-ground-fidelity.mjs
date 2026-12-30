@@ -95,6 +95,7 @@ for(const [q,[oldHash,tris,bytes]] of oldNomad.entries()){
  const verts=instance.chassis.userData.lit.geometry.attributes.position;
  let guards=0;for(let i=0;i<verts.count;i++){const x=verts.getX(i),y=verts.getY(i),z=verts.getZ(i);if(Math.abs(x)>.65&&Math.abs(x)<.9&&y>.90&&y<1.03&&z>.7&&z<1.9)guards++;}
  assert.ok(guards>=8,'raised tray side guards are real geometry behind cabin');
+ if(q>=1){let seatedHatch=0;for(let i=0;i<verts.count;i++){const x=Math.abs(verts.getX(i)),y=verts.getY(i),z=verts.getZ(i);if(x>.15&&x<.67&&z>1.0&&z<1.9&&Math.abs(y-.633)<.001)seatedHatch++;}assert.ok(seatedHatch>=8,'sample covers sit into tray floor rather than float above it');}
  const actual=measured('registered Nomad',instance,nomadAxles,nomad.spec.half,nomad.spec.parkHeight);
  assert.equal(actual.hash.slice(0,12),results.nomad[q].sha);assert.notEqual(actual.hash.slice(0,12),oldHash);
  assert.deepEqual([actual.triangles,actual.draws,actual.bytes],[tris,6,bytes],'exact old native Nomad cost');
