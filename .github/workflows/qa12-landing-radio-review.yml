@@ -1,0 +1,40 @@
+name: QA12 review only
+on:
+  push:
+    branches: [review/qa12-landing-radio]
+permissions:
+  contents: read
+jobs:
+  ordinary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Detached candidate
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/qa12" 5befc4dc1440b53f917238618d053a09e45f7208
+          cp tests/review-qa12-landing-radio.cjs "$RUNNER_TEMP/qa12/tests/"
+          cd "$RUNNER_TEMP/qa12"
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Ordinary checkpoint flight, collapsed radio and touchdown
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/qa12"
+          git rev-parse HEAD HEAD^{tree}
+          mkdir -p tests/shots/logs
+          set -o pipefail
+          node tests/review-qa12-landing-radio.cjs 2>&1 | tee tests/shots/logs/qa12.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: qa12-ordinary
+          path: ${{ runner.temp }}/qa12/tests/shots/
+          if-no-files-found: warn
