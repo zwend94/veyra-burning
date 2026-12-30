@@ -66,6 +66,9 @@ for (const [id, w] of Object.entries(F.RISE_WALKS)) for (const [i, n] of w.nodes
   clear([-1130, 30, -1200], [-1130, 30, -1015], 5, 'service lane'); clear([F.ARRIVALS.x - .8, 30, -1018], [F.ARRIVALS.x - .8, 30, -1199], 1.2, 'under the roof');
   for (const q of Object.values(p.spots)) { const c = Array.isArray(q) ? q : [q.x, q.y, q.z]; near.length = 0; F.fabricNear(c[0], c[2], 2, near); assert.ok(!near.some(b => b.y1 > 30.3 && b.y0 < 33), 'named places are clear'); }
   for (const v of p.parked || []) { near.length = 0; F.fabricNear(v.x ?? v[0], v.z ?? v[2], 3, near); assert.ok(!near.some(q => q.y1 > 30.3 && q.y0 < 33), 'parked craft are clear'); } }
+// the planted corners at both ends of the lower pavement are a safety edge: past them the pavement tapers away over the drop. Road to pavement stays open beside each.
+{ const edge = F.RISE.pieces.filter(p => p.solid && Math.abs(p.w - 1) < .01 && p.h === 14 && p.z < -1258); assert.equal(edge.length, 14); for (const p of edge) assert.ok(p.y + p.h / 2 > F.riseLower(p.x) + .9, 'taller than a step');
+  for (const [out, on] of [[[-1130, F.riseLower(-1130), -1254], [-1120, F.riseLower(-1120), -1263]], [[-1027, F.riseLower(-1027), -1254], [-1036, F.riseLower(-1036), -1263]]]) { walk([out, on]); walk([on, out]); } }
 // nobody walks off the rise: straight walks in sixteen directions from all along it never end in a fall
 { let walks = 0; for (const [k, r] of compactBoulevardPlan().rows.entries()) for (let a = k % 2; a < 16; a += 2) {
   const b = { p: V3(r.center[0], r.center[1] + .05, r.center[2]), v: V3(), w: .35, h: 1.8, ground: true }, vx = Math.cos(a * Math.PI / 8) * 6, vz = Math.sin(a * Math.PI / 8) * 6; let y = b.p.y; walks++;
