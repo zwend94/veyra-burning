@@ -65,9 +65,9 @@ const tag=`chart-review-${version}-${phone?'phone':'desktop'}`,out=path.join(__d
    await p.evaluate(()=>{B.tap('KeyE');B.sim(.2);});
    await p.waitForFunction(()=>[...document.querySelectorAll('.sheeted h2')].some(el=>el.offsetParent&&el.textContent.trim()==='Chart Assembly Supply'),null,{timeout:10000});
    const before=await p.evaluate(async()=>{const R=await import('/js/rpg.js');return {credits:VB.G.credits,items:R.itemCount('repair_kit'),used:B.used};});
-   const row=p.locator('.shop .row').filter({hasText:/Repair kit/i}).first();await row.waitFor({timeout:5000});
+   const row=p.locator('.sheeted.shop [data-k="row-repair_kit"]');await row.waitFor({timeout:5000});
    await (phone?row.tap():row.click());
-   const buy=p.locator('.shop .acts [data-k="do-buy"]').first();await buy.waitFor({timeout:5000});
+   const buy=p.locator('.sheeted.shop [data-k="do-buy"]');await buy.waitFor({timeout:5000});
    await (phone?buy.tap():buy.click());
    const after=await p.evaluate(async()=>{const R=await import('/js/rpg.js');return {credits:VB.G.credits,items:R.itemCount('repair_kit'),used:B.used};});
    assert.ok(after.credits<before.credits&&after.items===before.items+1,'ordinary shop purchase did not complete');
