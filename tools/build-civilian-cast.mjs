@@ -30,8 +30,8 @@ export const LOOKS = {
   'civilian-elder': { title: 'Lower-city elder', coat:0x6a5568,coatLow:0x483a48,collar:0xb7a58a,seam:0x32283a,strap:0xb7a58a,trousers:0x45414c,trouserLow:0x302d36,
     skin:0xa87a62,skinLow:0x7c5744,sclera:0xb8a594,iris:0x2a2320,brow:0xa9a49c,lower:0x855446,
     torso(add,h){
-      add(h,tube(.165,.29,14),[0,-.3,0],[1,.52,.72],0x574557);                             // long coat
-      add(h,tube(.292,.292,14),[0,-.555,0],[1,.02,.72],0xb7a58a);
+      add(h,tube(.165,.29,14),[0,-.24,0],[1,.4,.72],0x574557);                             // long coat
+      add(h,tube(.292,.292,14),[0,-.445,0],[1,.02,.72],0xb7a58a);
       add(h,tube(.11,.23,12),[0,.5,-.005],[1,.15,.8],0x7a6a58);                            // shoulder mantle
       add(h,block,[0,.12,.135],[.012,.55,.012],0x32283a);
       add(h,block,[-.2,-.06,.02],[.07,.2,.2],0x6b4a30); add(h,block,[-.02,.22,.128],[.026,.56,.012],0x4a3322,{rz:.72});
@@ -40,7 +40,7 @@ export const LOOKS = {
       add(head,block,[0,-.035,.108],[.075,.05,.03],0xbdb7ad); },
     detail(add,{hips,fore},tier){ for (const k of ['R','L']) add(fore[k],tube(.045,.045),[0,-.215,0],[1,.035,1],0xb7a58a);
       add(hips,block,[-.238,-.05,.02],[.012,.09,.14],0x8a6a44); add(hips,small,[.05,.45,.132],[.035,.035,.016],0xd9a441,{metal:true});
-      if (tier>1) { row(add,hips,8,i=>[0,-.12+i*.07,.146],[.022,.022,.01],0xc2a772); row(add,hips,9,i=>[-.16+i*.04,-.5,.196-Math.abs(i-4)*.008],[.022,.028,.008],0xd9c9a0);
+      if (tier>1) { row(add,hips,8,i=>[0,-.06+i*.062,.146],[.022,.022,.01],0xc2a772); row(add,hips,9,i=>[-.16+i*.04,-.39,.198-Math.abs(i-4)*.008],[.022,.028,.008],0xd9c9a0);
         row(add,hips,4,i=>[.075+i*.02,.47-i*.012,.135],[.012,.05,.008],0x9c4a3c); } } },
   'civilian-mechanic': { title: 'Street mechanic', coat:0xa4582f,coatLow:0x763d22,collar:0x2d3940,seam:0x4a2716,strap:0x2d3940,trousers:0xa4582f,trouserLow:0x5e3420,
     skin:0xc09070,skinLow:0x8e644b,sclera:0xc0ac9a,iris:0x25323a,brow:0x5a3520,lower:0x915a4a,work:true,patch:'L',patchColour:0x6ff0e0,
@@ -61,7 +61,7 @@ export const LOOKS = {
   'civilian-scholar': { title: 'Collegium clerk', coat:0xcfc3a4,coatLow:0xa99d80,collar:0x2f6f66,seam:0x8a7f66,strap:0x2f6f66,trousers:0x4a4f62,trouserLow:0x333747,
     skin:0x6a4232,skinLow:0x4a2e22,sclera:0x99877a,iris:0x140b07,brow:0x17100c,lower:0x5a3129,
     torso(add,h){
-      add(h,tube(.163,.235,14),[0,-.25,0],[1,.42,.7],0xbfb294);                            // coat tails
+      add(h,tube(.163,.235,14),[0,-.22,0],[1,.34,.7],0xbfb294);                            // coat tails
       add(h,tube(.165,.165,14),[0,.05,0],[1,.1,.72],0x2f6f66);                             // sash
       add(h,block,[.06,-.12,.14],[.05,.26,.012],0x2f6f66,{rz:.08});
       for (const x of [-.075,.075]) add(h,block,[x,.33,.13],[.05,.44,.012],0x2f6f66,{rz:x*-1.1});
@@ -72,7 +72,7 @@ export const LOOKS = {
       for (const x of [-.045,.045]) add(head,tube(.027,.027,10),[x,.094,.13],[1,.008,1],0xd9a441,{rx:Math.PI/2}); add(head,block,[0,.098,.131],[.034,.006,.006],0xd9a441); },
     detail(add,{hips,fore},tier){ for (const k of ['R','L']) add(fore[k],tube(.043,.045),[0,-.2,0],[1,.06,1],0x2f6f66);
       add(hips,small,[0,.05,.135],[.06,.06,.02],0xd9a441,{metal:true}); add(hips,block,[-.2,.02,.05],[.04,.12,.09],0x4a3322);
-      if (tier>1) { row(add,hips,7,i=>[0,.14+i*.055,.134],[.016,.016,.01],0xd9a441); row(add,hips,9,i=>[-.14+i*.035,-.44,.155-Math.abs(i-4)*.007],[.018,.022,.008],0x2f6f66);
+      if (tier>1) { row(add,hips,7,i=>[0,.14+i*.055,.134],[.016,.016,.01],0xd9a441); row(add,hips,9,i=>[-.14+i*.035,-.36,.163-Math.abs(i-4)*.007],[.018,.022,.008],0x2f6f66);
         row(add,hips,3,i=>[.245,.03+i*.07,.05],[.01,.02,.2],0xd9a441); } } },
 };
 

@@ -3820,7 +3820,7 @@
       "source": "tools/build-civilian-cast.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-cast.mjs",
       "bytes": 131104,
-      "sha256": "ebc21fc23b6f83aa71a30e22160d49415c3291e1db631fa427fc1005485d11c6",
+      "sha256": "bf149f3202dfb8d586e31934c06708c1d25ed86b8cc69558993d818e18d7f287",
       "triangles": 4340,
       "draws": 9,
       "dimensionsM": [
@@ -3877,7 +3877,7 @@
       "source": "tools/build-civilian-cast.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-cast.mjs",
       "bytes": 134624,
-      "sha256": "e71144d39ddfe84a4003f9b275407b000b7a0e874e7596d5559f18c0b7ec10f3",
+      "sha256": "b4e1b2aa9f8b2e88591668cb1845541375b8ad83321d2a89bf91a51bee2165a2",
       "triangles": 4436,
       "draws": 9,
       "dimensionsM": [
@@ -3936,7 +3936,7 @@
       "source": "tools/build-civilian-cast.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-cast.mjs",
       "bytes": 164604,
-      "sha256": "cff222adf4c7992e149e84c223b881383bd6619634b99fb42c18a0b76de29227",
+      "sha256": "e5a53281cad6c4297e227b70d0012dc71f69829d8f31609a22a506c540e93f75",
       "triangles": 5248,
       "draws": 9,
       "dimensionsM": [
@@ -4170,7 +4170,7 @@
       "source": "tools/build-civilian-cast.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-cast.mjs",
       "bytes": 130360,
-      "sha256": "4c913f5713c7d3fe750aed463ee5f9f97488d91b1350425f51748c5d7746ed8a",
+      "sha256": "41ac1707572098884435913307745f79fb7ce1db1f3d209b4550dd90a66edd10",
       "triangles": 4184,
       "draws": 9,
       "dimensionsM": [
@@ -4227,7 +4227,7 @@
       "source": "tools/build-civilian-cast.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-cast.mjs",
       "bytes": 133880,
-      "sha256": "747b6e323934b6efe12f1d8f410b185afbd60b75e2e74cfdd276301d3cd5d8b8",
+      "sha256": "6898d9ed9e51257c58aa4c5807562d3a7a6107ac43c9d895f293b9ce72c1b46a",
       "triangles": 4280,
       "draws": 9,
       "dimensionsM": [
@@ -4286,7 +4286,7 @@
       "source": "tools/build-civilian-cast.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-cast.mjs",
       "bytes": 162180,
-      "sha256": "34e8d1d0b42ba75b5928a533c542677d0c7bb56b12e4bdb1f54fbaf77793b992",
+      "sha256": "3c344f3c3f30fe4f713c50c9f1d1969827d5fc44bdbdc358c83dd23fede629d5",
       "triangles": 5068,
       "draws": 9,
       "dimensionsM": [

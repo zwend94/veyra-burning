@@ -87,7 +87,7 @@ The existing `kharuun-hab` (192 triangles) is a freestanding round dwelling, so 
 
 ## Civilians
 
-`civilian-porter`, `civilian-elder`, `civilian-mechanic` and `civilian-scholar` (`tools/build-civilian-cast.mjs`): unnamed townspeople on the same jointed rig as `dockhand` and `market-vendor`, told apart by outline first. The porter and mechanic have `Work`, the other two `Offer`; all have `Idle`, `Walk` and `Consult`. Use them for nearby people and keep procedural rigs for crowds: each costs nine draws. Detail resolves within 12 m.
+`civilian-porter`, `civilian-elder`, `civilian-mechanic` and `civilian-scholar` (`tools/build-civilian-cast.mjs`): unnamed townspeople on the same jointed rig as `dockhand` and `market-vendor`, told apart by outline first. The porter and mechanic have `Work`, the other two `Offer`; all have `Idle`, `Walk` and `Consult`. Use them for nearby people and keep procedural rigs for crowds: each costs nine draws. The long coats of the elder and clerk are rigid, so a leg passes through the hem at full stride, as with `market-vendor`. Detail resolves within 12 m.
 
 | Asset | Triangles: base / medium / high | Kilobytes: base / medium / high | Draws |
 |---|---|---|---|
