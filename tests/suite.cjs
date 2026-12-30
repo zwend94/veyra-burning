@@ -30,6 +30,7 @@ LIST.push(['node-orbital-service-rooms','orbital-service-rooms.mjs']);
 LIST.push(['node-cinder-crew','cinder-crew.mjs'],['cinder-crew-desktop','cinder-crew-browser.cjs','desktop'],['cinder-crew-phone','cinder-crew-browser.cjs','phone']);
 LIST.push(['node-crowd-outfits','crowd-outfits.mjs'],['crowd-figures-desktop','crowd-figures.cjs','desktop'],['crowd-figures-phone','crowd-figures.cjs','phone'],['crowd-worlds-desktop','crowd-worlds.cjs','desktop'],['crowd-worlds-phone','crowd-worlds.cjs','phone']);
 LIST.push(['node-asset-shard','asset-shard.mjs'],['node-character-lifetime','character-lifetime.mjs']);
+LIST.push(['node-animation','animation.mjs']);
 LIST.push(...['lord-malek','carnivorous','odessa','tamsin','brannik','sable','varro','mara'].map(who => ['character-'+who,'character-models.cjs',who]));
 LIST.push(['node-asset-places','asset-places.mjs'],['node-asset-cache','asset-cache-sw.cjs'],...['desktop','phone'].map(n=>['asset-cache-'+n,'asset-cache.cjs',n]),['kharuun-copper-interior-desktop','kharuun-copper-interior.cjs','desktop'],['kharuun-copper-interior-phone','kharuun-copper-interior.cjs','phone']);
 LIST.push(['node-telemetry','telemetry.cjs'],['node-gameplay-metrics','gameplay-metrics.cjs'],['gameplay-metrics-desktop','gameplay-metrics-browser.cjs','desktop','300'],['gameplay-metrics-phone','gameplay-metrics-browser.cjs','phone','300']);
