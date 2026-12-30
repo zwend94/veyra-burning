@@ -16,7 +16,7 @@ Veyra Burning is not short of systems. It is short of **connections between them
 | Factions | Four factions, four ranks, two memberships at most, hostility, amends | `js/factions.js` |
 | Money | Trade goods, price drift and memory, eight market events, cargo risk, customs, pirates | `js/economy.js` |
 | Shared price bridge | `priceHooks` lets friends, local work, side stories, sky battles and held districts move prices, clamped to ±15% | `js/commerce.js:116-117` |
-| Emergent | About twenty street encounter types, nine named bounty warrants, breakers' pit, district defence | `js/encounters.js`, `js/bounties.js`, `js/arena.js`, `js/territory.js` |
+| Emergent | 26 street encounter types, nine named bounty warrants, breakers' pit, district defence | `js/encounters.js`, `js/bounties.js`, `js/arena.js`, `js/territory.js` |
 | Repeatables | Concord round, water round, reef tending, daily standing run, time trials with ghosts, pod race | `js/local-work.js`, `js/orbital-activities.js`, `js/trials.js` |
 | Ownership | Safehouses with stash, wardrobe and trophy wall; ships, paint and modules; vehicles | `js/safehouse.js`, `js/hangar.js` |
 | Discovery | Journal, codex, achievements, echoes, crates, roof tags | `js/journal.js`, `js/finds.js` |
@@ -25,7 +25,7 @@ Veyra Burning is not short of systems. It is short of **connections between them
 
 | # | Finding | Evidence | Player effect |
 | --- | --- | --- | --- |
-| A1 | The emergent layer lives on Veyra. Random events come from `missions.js`, which returns early in any zone that owns a local campaign; street encounters, warrants, the pit, district defence and the find survey are also scoped to the city. Other worlds have authored repeat work (water round, reef tending, standing run, wildlife), not surprises. | `missions.js` `update` (`localCampaignFor`), `newEvent`, `arena.js:51`, `territory.js:259`, `finds.js:152` | Off Veyra, nothing unplanned happens on the ground. |
+| A1 | The emergent layer lives on Veyra. Random events come from `missions.js`, which returns early in any zone that owns a local campaign; street encounters, warrants, the pit, district defence and the find survey are also scoped to the city. Other worlds have authored repeat work (water round, reef tending, standing run, wildlife), not surprises on the ground. | `missions.js` `update` (`localCampaignFor`), `newEvent`, `arena.js:51`, `territory.js:259`, `finds.js:152` | Off Veyra, nothing unplanned happens on the ground. In the other worlds' orbits, see the possible defect in [04](04-enhancements.md). |
 | A2 | Warrants cycle a fixed roster of three per tier (`ROSTER[i][closed % length]`). | `js/bounties.js` | The fourth visit to a slot is the first target again. |
 | A3 | Relationships change prices and favours. Encounters and warrants read faction standing at most, not who you know. | `encounters.js:11`, `bonds.js`, `commerce.js` | Friends rarely change what happens to you. |
 | A4 | Homes hold things and show trophies, but nothing comes to the player there. | `js/safehouse.js` | Property is storage, not an investment. |

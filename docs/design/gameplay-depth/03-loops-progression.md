@@ -33,6 +33,29 @@
 
 No new currency, no new level cap, no upkeep.
 
+## Ownership, trade and craft as personal investment
+
+| Possession | Today | Design direction (no new system) |
+| --- | --- | --- |
+| Home | Storage, wardrobe, trophies | The place things reach you (E7) |
+| Ship | Paint, modules, numbers | Who you have carried, and who flies beside you (E9, E3) |
+| Workshop and recipes | Items and fittings | A crisis or a friend asks for something only a made item solves (an E4 or E6 variant) |
+| Cargo | Margin | A choice about who goes short (E4) |
+
+A separate profession tree is not proposed: Star Wars Galaxies shows interdependent professions are costly to keep balanced ([02](02-research.md)), and this is a single-player game.
+
+## Five worlds, five habits
+
+The setting of each world is already built. These say what kind of choice it should ask, using work that exists.
+
+| World | Its question | Existing anchor | Used by |
+| --- | --- | --- | --- |
+| Veyra | Who controls the street? | Liberation, warrants, encounters | E1-E5 |
+| Kharuun | Who gets the water? | Water round, Ashwater | E8, E10 |
+| Elyndra | What should be charted? | Reef tending, pilots | E8, E9 |
+| Chandra | Whose voice counts? | Civic work, petition | E6, E10 |
+| Habes | What does a title owe? | Court work, contacts | E6, E10 |
+
 ## The journey
 
 | Time | What should happen | Player learns | Depends on |
