@@ -61,7 +61,7 @@ Not verified or outstanding:
 - Cause of the 256/256 stop: `ASSET_LIMITS.registry` is a per-file validation bound, not a memory or index limit, and every production row was in one file. At about 1.6 KB a row the 1 MiB file bound would stop a raised cap near 660 rows. The limits are unchanged.
 - `tests/asset-catalogues.mjs` (new, software, synthetic): 41 catalogues and 5,121 rows beside a full base file. Start-up reads the base file only; one partitioned asset reads the index and one catalogue; cross-catalogue quality pairs, duplicate refusal, offline retry and zero leases after release pass.
 - In the running game (software WebGL, desktop size, quality 2), `tools/forge/capture-native.cjs` drew base and High for the station hub, ring, hangar, docking arm, cargo tug and dining booth with High coming from `manifest-forge-detail.json`; no page errors. `tests/character-models.cjs` and `tests/asset-showroom.cjs` passed.
-- The metro come-and-go check in that script fails when a non-metro scene is captured last, on the earlier commit too; run with the transit stop it passes (20 leases before and after).
+- The metro come-and-go check in that script failed when a non-metro scene was captured last, on the earlier commit too. The script now captures metro scenes last; the check passes (20 leases before and after).
 - Not measured: phone or physical device, network cost on a real connection. Rows of a visited catalogue are not released until the page closes.
 
 ## Forge detail variants — 2026-12-30

@@ -19,7 +19,8 @@ run(async p => {
   const errors = []; p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   const report = { renderer: await rendererName(p), scenes: {} };
   await p.evaluate(() => { VB.G.story = 99; VB.G.flags.orbit = 1; VB.G.flags.flown = 1; VB.missions.start(); VB.G.quality = 2; VB.configureGraphics({ shaderTier: 1, shadowSize: 1024, pixelRatio: 2 }); });
-  for (const [id, s] of Object.entries(SCENES)) {
+  // Metro scenes go last: the release check below starts from where the camera was left.
+  for (const [id, s] of Object.entries(SCENES).sort((a, b) => (a[1].metro != null) - (b[1].metro != null))) {
     if (only.length && !only.includes(id)) continue;
     await p.evaluate(spawn => VB.spawnAt(...spawn), s.spawn); await p.settleScene();
     for (const tier of ['base', 'detail']) {
