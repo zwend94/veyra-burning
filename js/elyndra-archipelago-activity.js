@@ -12,6 +12,7 @@ import {note,CODEX,unlock} from './journal.js';
 import {registerContact,nudge} from './relations.js';
 import {GEOGRAPHIC_SITES,LAGOON_PLATFORM} from './elyndra-archipelago.js';
 import {FIELD_IDS,cleanArchipelagoSurvey,archipelagoAct} from './elyndra-archipelago-state.js';
+import {dailySurveyDue,dailySurvey} from './elyndra-data.js';
 const WORLD='elyndra';
 const villagePeople={
  hall:{id:'elyndra-nera-sen',name:'Assembly Keeper Nera Sen',coat:0x9db79d,topic:'Tide Assembly Hall'},
@@ -32,7 +33,7 @@ for(const [ending,id] of Object.entries(SECOND_TALLY.codex))CODEX[id]={id,cat:'p
 const tallyRead=()=>cleanSecondTally(G.flags.elyndra?.secondTally);
 const point=q=>V3(q.x,q.y,q.z),read=()=>cleanArchipelagoSurvey(G.flags.elyndra?.archipelagoSurvey);
 export function createArchipelagoActivity(root){
- const handles=[],actors=[];
+ const handles=[],actors=[];let disposed=false;
  const near=q=>G.zone===WORLD&&G.mode==='foot'&&G.player?.alive&&!G.prologueActive&&G.player.pos.distanceTo(point(q))<4.15;
  const action=(q,k,id,v,fn)=>{if(!near(q))return false;const s=archipelagoAct(read(),k,id,v);if(!s)return false;G.flags.elyndra.archipelagoSurvey=s;fn?.(s);if(k==='observe'||k==='platform')unlock(q.id);G.api.save();return true;};
  // Older completed observation records predate their registered Codex unlock.
@@ -64,11 +65,21 @@ export function createArchipelagoActivity(root){
  handle(platform,'Record the lagoon depth',()=>{
   const observed=read().platform;restoreObservation(platform,observed);
   const opts=observed?[]:[{t:'Enter the tidal depth observation',f:()=>action(platform,'platform',null,null,()=>{if(grant({credits:70},'elyndra-lagoon-depth').ok)addXp(25,'Lagoon depth observation');note('Pelagic Lagoon: protected shallows observed from the physical floating platform.');ui.toast('Lagoon observation recorded','good');})}];
+  // The platform is another physical place to complete the existing
+  // Crownwater daily survey, not a second daily reward or state authority.
+  const day=today(),flags=G.flags,regional=flags.elyndra;
+  const due=observed&&regional&&dailySurveyDue(regional,'crownwater',day);
+  if(due){
+   for(const [t,line] of [["Record today's lagoon survey method",'The public tide method is recorded at the lagoon platform without naming private witnesses.'],["Record today's observation consent",'The lagoon survey keeps unconsented identities out of the public tide account.']])opts.push({t,f:()=>{
+    if(disposed||G.flags!==flags||today()!==day||!near(platform)||!read().platform||!dailySurvey(G.flags.elyndra,'crownwater',day))return;
+    grant({credits:65});addXp(20,'Daily field survey');note('Crownwater: '+line);G.api.save();ui.banner('Survey recorded','+65 credits · +20 XP');
+   }});
+  }
   if(tallyRead().step===1){
    for(const [id,t] of Object.entries(SECOND_TALLY.reading))opts.push(tallyOpt(platform,'read',id,t,()=>{note('The Second Tally: the lagoon register records two times but one source.');ui.toast('First account recorded · Shattered East Watch','good');}));
    opts.push({t:SECOND_TALLY.badReading,f:()=>{if(near(platform)&&tallyRead().step===1)choose(p,'Both lines carry the same source tag. The times differ, not the identity of the instrument. Keep those facts separate.');}});
   }
-  choose(p,section('The marked shallows shelter a living reef; the outer channel is visibly deeper. The register retains the observation without revealing private research coordinates.',tallyText('platform')),opts);
+  choose(p,section('The marked shallows shelter a living reef; the outer channel is visibly deeper. The register retains the observation without revealing private research coordinates.'+(due?' Today you can file the Crownwater daily tide survey here instead of the academy register. It is one survey across both locations.':''),tallyText('platform')),opts);
  });
  const villageDo=(q,a,v,after)=>{if(!near(q))return false;const st=reefVillageAct(villageRead(),a,v,today());if(!st)return false;G.flags.elyndra.reefVillage=st;after?.(st);G.api.save();return true;};
  const villageOption=(q,a,v,t,after)=>({t,f:()=>villageDo(q,a,v,after)});
@@ -96,7 +107,7 @@ export function createArchipelagoActivity(root){
  const remove=q=>{if(q.g){if(q.g.userData.cloth)q.g.userData.j?.hips?.children[0]?.geometry?.dispose();q.g.removeFromParent();q.g=null;}};
  return{
   update(dt,cam){if(!cam)return;for(const q of actors){const d=q.pos.distanceToSquared(cam);if(d>75**2){remove(q);continue;}if(!q.g&&d<48**2){q.g=makePerson({...LOOKS.rebel,coat:q.p.coat,coat2:0xc2b7a1,trousers:0x303b41});q.g.position.copy(q.pos);root.add(q.g);}if(q.g){q.g.visible=d<52**2;if(q.g.visible)animatePerson(q.g,{talk:0},dt);}}},
-  dispose(){for(const h of handles)h.remove();for(const q of actors)remove(q);},
+  dispose(){disposed=true;for(const h of handles)h.remove();for(const q of actors)remove(q);},
   objective(){const t=tallyObjective(tallyRead());if(t?.site){const q=t.site==='platform'?LAGOON_PLATFORM:t.site==='ivo'?GEOGRAPHIC_SITES[2]:VILLAGE_SPOTS.hall;return{site:q,title:SECOND_TALLY.title,text:t.text};}const v=villageRead();if(v.step){const q=v.step===1?VILLAGE_SPOTS.lab:v.step===2?VILLAGE_SPOTS.kitchen:VILLAGE_SPOTS.hall;return{site:q,title:'Pelagic terrace duty',text:'Walk to '+q.name+' to '+(v.step===1?'record the reading.':v.step===2?'choose how to allocate the lockers.':'file both observations.')};}const s=read();if(!s.count||s.reported)return null;const q=s.count===FIELD_IDS.length?GEOGRAPHIC_SITES[0]:GEOGRAPHIC_SITES.find(q=>!s.choices[q.id]);return{site:q,title:'Elyndra geographic field map',text:s.count===FIELD_IDS.length?'Return to Cartographer Ria Lom to file the four observations.':'Follow the '+q.name+' trail or fly near its coast and land on safe solid ground.'};},
   marker(){const a=this.objective();return a?{pos:point(a.site),label:a.title}:null;}
  };

@@ -489,6 +489,8 @@ assert.equal(prologueCheckpoint(disk.read(1)), 'chart');
 assert.equal(prelude.permits('space', 'city'), false);
 assert.equal(prelude.permits('space', 'kharuun'), false);
 assert.equal(prelude.permits(destinationOrbit, 'kharuun'), true);
+assert.match(prelude.objective().text,/Open the chart.*Kharuun/,'outbound travel starts with the chart');
+assert.match(prelude.objective().hint.keys[0][0],/Skip drive/);
 assert.equal(prelude.arrived(), false, 'arrival can only complete in the registered surface zone');
 // Simulate a future orbital registry that already mounted a subsystem before
 // this prologue entered. Neither direct damage nor normal projectiles may touch it.
@@ -513,7 +515,13 @@ P.pos.add(V3(4300, 0, 0)); prelude.update(.03);
 assert.ok(P.pos.distanceTo(resetAt) < 2000, 'chart cannot wander away along Veyra orbit');
 const jump = orbitJump('space', planet);
 skipTo(planet.point, planet.skipRadius, planet.name, jump.heading, jump.arrival, planet);
+const jumpingObjective=prelude.objective();
 until(() => G.zone === destinationOrbit && !G.skip, noop, 7);
+assert.match(prelude.objective().text,/Fly toward Kharuun/,'arrival in Kharuun orbit must not tell the pilot to skip again');
+assert.match(prelude.objective().hint.keys[0][0],/W \/ S/);
+assert.doesNotMatch(prelude.objective().hint.keys[0][0],/Skip drive/);
+inp.touch=true; assert.match(prelude.objective().hint.keys[0][0],/Speed slider/); inp.touch=false;
+assert.match(jumpingObjective.text,/Skip drive to Kharuun in progress/); assert.equal(jumpingObjective.hint,null);
 assert.ok(P.pos.distanceTo(destination) < planet.entryRadius + 3500, 'registered Kharuun skip moves the leash to the descent envelope');
 assert.equal(descentTarget('space', destination), null);
 until(() => arrivedPlanet === planet, () => follow(destination, .85), 35);
@@ -532,6 +540,12 @@ assert.deepEqual([G.veh.hull,G.veh.shield], inboundHealth);
 assert.ok(inbound.pos.y-height(inbound.pos.x,inbound.pos.z)>500);
 assert.equal(prelude.interaction(), null, 'far above the flats cannot land or get out');
 assert.equal(prelude.markers()[0].label, 'Landing flats');
+assert.match(prelude.objective().text,/Ashwater.*marked flats/,'surface arrival advises marked flats rather than another orbital action');
+assert.match(prelude.objective().sub,/slope|shallow/i,'guide a forward approach without changing flight physics');
+const approachFlats=prelude.markers()[0].pos, horizontalGap=Math.hypot(inbound.pos.x-approachFlats.x,inbound.pos.z-approachFlats.z);
+assert.ok(horizontalGap>300,`ordinary registered approach starts ${horizontalGap.toFixed(1)} m horizontally from the flats`);
+assert.ok(Math.abs(rotation.x)<.5,'arrival pitch is not a vertical dive');
+console.log(`ok    Ashwater registered entry offset ${horizontalGap.toFixed(1)} m horizontally, pitch ${rotation.x.toFixed(2)} rad; player still flying`);
 // Fly the actual registered high approach, through standard player controls.
 function flyAndLand() {
   const craft=G.veh, landing=prelude.markers()[0].pos;
@@ -547,6 +561,8 @@ function flyAndLand() {
   assert.equal(G.mode,'auto','player-requested physical landing path is used');
   assert.equal(craft.parked,false);
   assert.equal(prelude.stage,'landing','landing cannot advance before touchdown');
+  assert.match(prelude.objective().text,/Wait for touchdown/,'autopilot landing does not ask for a second action');
+  assert.equal(prelude.objective().hint,null);
   until(()=>prelude.stage==='walk', noop, 5);
   assert.equal(G.mode,'foot'); assert.equal(craft.parked,true); assert.equal(G.veh,null);
   assert.equal(P.weapon,3,'touchdown draws the borrowed stillblade with no input');

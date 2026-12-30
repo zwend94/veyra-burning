@@ -365,9 +365,39 @@ body.p.set(372,0,-191);walk(...SITES.lakecrestMarket);assert.ok(p.chart().places
  body.p.set(NORTHERN_ROAD[0][0],height(...NORTHERN_ROAD[0]),NORTHERN_ROAD[0][1]);
  for(const q of NORTHERN_ROAD.slice(1))walk(...q);
  // Native wilderness interactions, exact one-time rewards and disk state.
+ const commonNotice='Read the common-table notice';
+ const notice=(match,notMatch)=>{
+  const snapshot=JSON.stringify({flags:G.flags,credits:G.credits,rpg:rpgSave(),journal:G.journal});
+  const oldSave=G.api.save;let writes=0;G.api.save=()=>writes++;
+  try {
+   choose(commonNotice);assert.equal(dialog.sub,'Common-table notice');assert.match(dialog.text,match);if(notMatch)assert.doesNotMatch(dialog.text,notMatch);
+   const text=dialog.text;choose('Back to Mira');assert.equal(dialog.name,'Mira Solen');
+   assert.equal(JSON.stringify({flags:G.flags,credits:G.credits,rpg:rpgSave(),journal:G.journal}),snapshot,'notice/return is read-only');assert.equal(writes,0);return text;
+  }finally{G.api.save=oldSave;}
+ };
+ let expiredNotice=null;
  for(const [k,label,option] of [['ridge','Inspect Amethyst Ridge','Record this field observation'],['shelter','Inspect Slate Hollow','Record this field observation'],['village','Talk to Mira Solen','Publish observations; protect the fragile site']]){
   const q=NORTHERN_SITES[k];player=V3(q[0],height(...q),q[1]);const h=[...handles].find(h=>h.label===label);
-  assert.ok(h,label);const prior=G.credits;h.f();choose(option);assert.equal(G.credits,prior+45);h.f();
+  assert.ok(h,label);const prior=G.credits;h.f();
+  if(k==='village'){
+   notice(/visitors have not yet agreed/,/You asked that|completed ground/);
+   const original=structuredClone(G.flags),rpgBefore=rpgSave(),journalBefore=structuredClone(G.journal);
+   choose('Publish the public observations and route');assert.equal(G.credits,prior+45);
+   assert.equal(G.flags.chandra.northern.decision,'public');h.f();assert.match(dialog.text,/observations and approach be published/);
+   const publicText=notice(/Both are recorded for public review/,/without advertising/);
+   assert.ok(disk.write(2,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));
+   G.flags=disk.read(2).flags;h.f();assert.equal(notice(/Both are recorded for public review/),publicText,'public notice from actual saved decision');
+   expiredNotice=dialog.opts.find(o=>o.t===commonNotice).f;
+   // Return to the unchanged prechoice fixture for the original protected route.
+   G.flags=original;G.credits=prior;rpgLoad(rpgBefore);G.journal=journalBefore;h.f();
+  }
+  choose(option);assert.equal(G.credits,prior+45);h.f();
+  if(k==='village'){
+   assert.match(dialog.text,/without advertising the fragile site/);
+   assert.match(dialog.text,/There you are again/);
+   const staleState=dialog;expiredNotice();assert.equal(dialog,staleState,'stale notice cannot open another saved slot');
+   notice(/restriction are recorded.*public refuge and its marked path remain open/,/approach be published/);
+  }
   assert.ok(!dialog.opts.some(o=>o.t===option));assert.equal(G.credits,prior+45);
   p.campaign.update(.02,player);const placed=roots[ZONE].children.find(g=>g.name==='placed models');
   const id={ridge:'ruin-stela',shelter:'listener-chime',village:'cargo-crate'}[k];
@@ -391,6 +421,12 @@ body.p.set(372,0,-191);walk(...SITES.lakecrestMarket);assert.ok(p.chart().places
  assert.equal(G.flags.chandra.northern.seen,7);assert.equal(G.flags.chandra.northern.decision,'protected');choose('Browse refuge supplies');assert.equal(shop,'chandra-watershed-provisions');
  assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));
  assert.deepEqual(disk.read(1).flags.chandra.northern,{seen:7,decision:'protected'});
+ const protectedFlags=G.flags;G.flags=disk.read(1).flags;
+ player=V3(NORTHERN_SITES.village[0],height(...NORTHERN_SITES.village),NORTHERN_SITES.village[1]);
+ [...handles].find(h=>h.label==='Talk to Mira Solen').f();
+ notice(/without advertising the fragile site/,/approach be published/);G.flags=protectedFlags;
+ console.log('Actual Watershed predecision/public/protected civic notice, both saved choices, changed relationship greeting, read-only return and stale-slot refusal pass.');
+
  // Physical reflection puzzle: old observed sites/choice remain and actual
  // leased circle colliders leave all three distinct marked approaches clear.
  const {REFLECTION_POINTS,REFLECTION_START,REFLECTION_CANCEL,REFLECTION_CODEX,reflectionAct,reflectionOrigin,cleanReflection}=await import('../js/chandra-reflection.js');
@@ -437,7 +473,7 @@ body.p.set(372,0,-191);walk(...SITES.lakecrestMarket);assert.ok(p.chart().places
  const h=[...handles].find(h=>h.label===REFLECTION_POINTS.sky.label);assert.equal(h.zone,'');h.f();assert.equal(G.credits,cr+90);
  const {reflection,...keptNorthern}=G.flags.chandra.northern;assert.equal(JSON.stringify(keptNorthern),oldNorthern);assert.equal(G.flags.chandra.step,oldStep);assert.equal(JSON.stringify(G.flags.convergence),oldCv);
  assert.ok(p.chart().places.some(q=>q.id==='chandra-reflection-circle'));
- player=V3(NORTHERN_SITES.village[0],height(...NORTHERN_SITES.village),NORTHERN_SITES.village[1]);mira.f();assert.match(dialog.text,/marked complete/);assert.ok(!dialog.opts.some(o=>[REFLECTION_START,REFLECTION_CANCEL].includes(o.t)));stale();assert.equal(G.flags.chandra.northern.reflection.step,2);assert.equal(G.credits,cr+90);
+ player=V3(NORTHERN_SITES.village[0],height(...NORTHERN_SITES.village),NORTHERN_SITES.village[1]);mira.f();assert.match(dialog.text,/marked complete/);assert.ok(!dialog.opts.some(o=>[REFLECTION_START,REFLECTION_CANCEL].includes(o.t)));notice(/completed ground, shade and sky observation/,/approach be published/);stale();assert.equal(G.flags.chandra.northern.reflection.step,2);assert.equal(G.credits,cr+90);
  assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));assert.equal(disk.read(1).flags.chandra.northern.reflection.step,2);G.quality=circleQuality;
  console.log('Actual Chandra circle movement, wrong order/reset, partial saves, abandonment/restart, stale callback, completion/relation/Codex and old field/galactic state pass.');
 

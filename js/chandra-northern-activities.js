@@ -5,7 +5,7 @@ import {G,V3} from './core.js';
 import {height,state} from './chandra-data.js';
 import {NORTHERN_SITES as S} from './chandra-northern-data.js';
 import {makePerson,animatePerson,LOOKS} from './people.js';
-import {registerContact,nudge} from './relations.js';
+import {registerContact,nudge,stage} from './relations.js';
 import {registerMerchant} from './merchants.js';
 import {registerMarket} from './economy.js';
 import {grant} from './commerce.js';
@@ -29,6 +29,19 @@ export function northState(raw){
  if(safe.decision&&Object.hasOwn(r,'reflection'))safe.reflection=cleanReflection(r.reflection);return safe;
 }
 CODEX[REFLECTION_CODEX]={id:REFLECTION_CODEX,cat:'places',title:'The Watershed observation circuit',text:'Caretakers practice ground, shade and open sky in a deliberate sequence. Their contemporary public exercise makes no claim about the older stones or the origin of the Hush.'};
+const NOTICE='Read the common-table notice';
+const civicAccount=s=>s.decision==='public'
+ ? 'You asked that the observations and approach be published. Both are recorded for public review; publication is not permission to disturb the stone.'
+ : s.decision==='protected'
+ ? 'You asked that the observations be published without advertising the fragile site. Both the reading and the restriction are recorded. The public refuge and its marked path remain open.'
+ : '';
+const noticeText=(s,flags)=>{
+ const basis='Watershed Hamlet · Public refuge. Visitors may consult the seasonal path and watershed ledger at the common table. Leave an observation in your own words; another visitor may record a disagreement. Public records explain the caretaker’s decision, not a claim of ownership.';
+ const completed=cleanReflection(s.reflection).step===2?' Your completed ground, shade and sky observation is retained in the practice record.':'';
+ const familiar=['ally','friend','confidant'].includes(stage(KEEPER,flags))?' Mira recognises your contribution and will hear your account again; the same notice remains open to other visitors.':'';
+ return basis+(s.decision?' '+civicAccount(s):' The visitors have not yet agreed how to publish the observation.')+completed+familiar;
+};
+
 export function createNorthernActivities(root){
  const handles=[],near=k=>G.zone===ZONE&&G.mode==='foot'&&G.player?.alive!==false&&!G.prologueActive&&G.api.playerPos().distanceTo(at(k))<4;
  const current=()=>northState(state(G.flags).northern),reflection=()=>cleanReflection(current().reflection);
@@ -64,21 +77,32 @@ export function createNorthernActivities(root){
   note(content);G.api.save();return true;
  }
  function handle(k,label,fn){handles.push(G.api.interact({zone:ZONE,footOnly:true,pos:at(k),r:3.1,label,f:()=>{if(near(k))fn();}}));}
- for(const [k,[bit,title,content]] of Object.entries(observations))handle(k,k==='village'?'Talk to Mira Solen':'Inspect '+title,()=>{
-   const s=current(),opts=[];
+ function showObservation(k){
+   const [bit,title,content]=observations[k],s=current(),opts=[],flags=G.flags;
    if(!(s.seen&bit)){
     if(k==='village'){
      opts.push({t:'Publish the public observations and route',f:()=>record(k,'public')},{t:'Publish observations; protect the fragile site',f:()=>record(k,'protected')});
     }else opts.push({t:'Record this field observation',f:()=>record(k)});
    }
    if(k==='village'){
+    opts.push({t:NOTICE,note:'Public path and watershed terms',f:()=>{
+     if(G.flags!==flags||!near(k))return;
+     const saved=northState(flags.chandra?.northern);
+     ui.choose({name:'Watershed Hamlet',sub:'Common-table notice',text:noticeText(saved,flags),opts:[
+      {t:'Back to Mira',f:()=>{if(G.flags===flags&&near(k))showObservation(k);}},
+      {t:'Leave'}
+     ]});
+    }});
     opts.push({t:'Browse refuge supplies',f:()=>{if(near(k))G.api.shop(MERCHANT);}});
     if(s.decision&&reflection().step===0)opts.push({t:REFLECTION_START,f:()=>practice('start')});
     if(s.decision&&reflection().step===1){const active=state(G.flags).northern.reflection;opts.push({t:REFLECTION_CANCEL,note:'Clear the unfinished sequence; no reward',f:()=>practice('cancel',null,active)});}
    }
    const extra=k==='village'&&s.decision?'\n\n'+reflectionBrief(reflection(),reflectionOrigin(G.flags)):'';
-   ui.choose({name:k==='village'?'Mira Solen':title,sub:k==='village'?'Watershed field keeper':'Public field observation',text:content+(s.seen&bit?' Your observation is already in the public ledger.':'')+extra,opts:[...opts,{t:'Leave'}]});
- });
+   const recap=s.seen&bit?(k==='village'&&s.decision?' '+civicAccount(s):' Your observation is already in the public ledger.'):'';
+   const greeting=k==='village'&&s.decision?('Mira looks up from the common table. '+(['ally','friend','confidant'].includes(stage(KEEPER,flags))?'There you are again. The ledger is still on the table.':'The visitor ledger is still open.')):content;
+   ui.choose({name:k==='village'?'Mira Solen':title,sub:k==='village'?'Watershed field keeper':'Public field observation',text:greeting+recap+extra,opts:[...opts,{t:'Leave'}]});
+ }
+ for(const [k,[,title]] of Object.entries(observations))handle(k,k==='village'?'Talk to Mira Solen':'Inspect '+title,()=>showObservation(k));
  const g=makePerson({...LOOKS.rebel,coat:0x787385,coat2:0xaea1bb,trousers:0x38303c});
  g.position.copy(at('village')).add(V3(0,0,-1.15));g.visible=false;root.add(g);
  return {objective(){const q=reflectionObjective(reflection());return q?{title:q.title,text:q.text}:null;},marker(){const q=reflectionObjective(reflection());return q?{pos:reflAt(q.key),label:q.title}:null;},update(dt){syncReflection();const p=G.api.playerPos?.();g.visible=!!p&&g.position.distanceToSquared(p)<125**2;if(g.visible)animatePerson(g,{talk:0},dt);},dispose(){for(const h of handles)h.remove();if(g.userData.cloth)g.userData.j?.hips?.children[0]?.geometry?.dispose();g.removeFromParent();}};

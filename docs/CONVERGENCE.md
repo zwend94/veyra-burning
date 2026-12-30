@@ -35,6 +35,7 @@ All are ordinary jobs in the `missions.js` runner with `roams: true`, so they wo
            varrow: spared|driven,      rescue: berth|hold,
            passage: standing|temporary, custody: copies|local,
            oversight: rotating|house },
+  tableClosed: true,                            // optional: all three chosen terms finalized at Zenith
   reliefGift: true,                             // optional: New Hope medkit already donated
   first: true,                                  // only on saves whose tutorial ended with this campaign present
   aside: { job kind: step },                    // only while a chapter is set aside
@@ -76,6 +77,10 @@ The existing first two chapters now state the refugee evacuation, missing passen
 ## New Hope relief persistence — 2026-12-29
 
 Act III now saves the existing optional one-medkit donation and its +3 mercy effect before the acknowledgement. Declining or lacking a medkit leaves both rescue choices available. The committed berth/hold response resumes on Continue instead of opening a second vote; relationship, inventory, chapter rewards and all five existing endings remain unchanged. The new optional `reliefGift` field is cleaned as true-only; older saves remain valid and an unrecorded historical gift cannot be inferred. Native actual-callback/Format 2 evidence in QA; ordinary browser and physical-device verification pending.
+
+## Zenith finalized terms — 2026-12-29
+
+The original three-clause sitting permits unlimited reconsideration before closure. Closing now records a validated optional `tableClosed` receipt before acknowledging the signed world count and explicitly directing the pilot to Comptroller Solo. Continue at the existing table checkpoint resumes that acknowledgment rather than asking for a second agreement. Stale round/session callbacks cannot revise committed clauses; all original ending paths remain valid. No retrospective inference for older saves, reward or campaign lock. Actual native callback/Format 2 verification in QA; ordinary browser/physical evidence pending.
 
 ## Status and evidence
 

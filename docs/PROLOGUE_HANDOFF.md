@@ -17,6 +17,10 @@ The original isolated prologue is preserved. The owner’s later amendment super
 
 **Begin story** is the sole new-story entry. The original direct Halden route remains accessible through the explicit pause-menu skip, not a competing title option. **Continue** resumes the active slot, including the beginning of either cinematic beat. **Skip briefing** launches straight into the existing flight lesson; **Skip closing scene** enters Halden. The cinematic panels have stationary framing under reduced motion and native focus/buttons; there is no timed decision. During the prologue, Pause offers **Restart prologue checkpoint** and **Skip to Halden Terrace**; defeat offers a free retry. Ship, ground, Kharuun scene and campaign cycle use existing engine routines. The prologue uses the existing game effects without a new score or permanent map location.
 
+## Phase-specific Kharuun guidance — 2026-12-29
+
+The historical lesson retains its existing Kharuun-only chart travel scope and does not restrict subsequent Convergence/free-play campaigns. The chart checkpoint has distinct instructions while awaiting jump, jumping and already in Kharuun orbit, so the player is never told to skip again after the jump. The marked flats and automatic touchdown have appropriate slow-forward approach and wait text without new mechanics or stage IDs. The real existing registered arrival in the native harness is horizontally displaced 395.0 m from the marked flats with −0.40 rad pitch; player remains aboard until actual touchdown. PT026 cinematic quality and new ordinary browser/device checks are not yet closed.
+
 ## Art and integration seam
 
 Phase II adds a Veyra reveal, convoy, independently moving camera rails, closer dispatch and private-return staging, an arrival above Kharuun and expressive cast motion. Both original Veyra and Kharuun planet visuals are borrowed as render-only clones without moving their registered celestial/orbital objects or disposing shared geometry. The film uses the existing renderer; simulation does not run behind it. Original environmental space/interior ambience is used under the scene, with no new music or protected sound.

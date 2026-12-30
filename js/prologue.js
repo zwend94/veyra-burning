@@ -25,8 +25,11 @@ export { PROLOGUE_PILOT_LOOK } from './prologue-bridge.js';
 const TEXT = {
   flight: ['Follow the two guide rings.', 'Mara: keep the relay shuttle in sight. The first ring is marked on your view.', 'Speed slider, left thumb', 'W / S, mouse', 'Left stick up/down, right stick', 'thr'],
   battle: ['Defend the relay shuttle.', 'Take your time lining up the lone raider.', 'Target, Fire, Boost', 'R, Ctrl or left click, Shift', 'Y, RT, RB', 'target fire boost'],
-  chart: ['Open the chart and skip to Kharuun.', 'After the skip, follow the Kharuun marker. Descent starts automatically as you approach.', 'Map → Kharuun → Skip drive', 'M or J → Kharuun → Skip drive', 'Back → Kharuun → Skip drive', 'map'],
-  landing: ['Fly down to the landing marker.', 'Slow down, descend over the marked flats, then use Land to touch down and get out.', 'Speed slider, Down, Land', 'S, C, E', 'Left stick down, B, X', 'thr down act'],
+  chart: ['Open the chart and skip to Kharuun.', 'Kharuun is the destination for this relay run. Select its chart entry, then Skip drive.', 'Map → Kharuun → Skip drive', 'M or J → Kharuun → Skip drive', 'Back → Kharuun → Skip drive', 'map'],
+  jumping: ['Skip drive to Kharuun in progress.', 'Wait for arrival in Kharuun orbit; the next leg is flown normally.'],
+  approach: ['Fly toward Kharuun to enter its atmosphere.', 'Jump complete. Steer toward the planet marker and keep flying forward; descent starts automatically as you approach. No second jump is needed.', 'Speed slider, left thumb', 'W / S, mouse', 'Left stick up/down, right stick', 'thr'],
+  landing: ['Approach Ashwater’s marked flats.', 'Slow down and fly toward the open sand south of Ashwater with a shallow forward descent. Use Land once the prompt appears.', 'Speed slider, Down, Land', 'S, C, E', 'Left stick down, B, X', 'thr down act'],
+  touchdown: ['Wait for touchdown on Ashwater’s flats.', 'The landing computer is bringing the ship down. You will disembark once safely on the sand.'],
   walk: ['Cross the sand to the relay.', 'Mara’s loaned stillblade is in your hand. The quiet answers for a moment. Follow the amber marker.', 'Left thumb, drag to look', 'W A S D, mouse', 'Left stick, right stick', ''],
   survey: ['Inspect the abandoned tally.', 'The missing names were not recorded as missing. Look at the well keeper’s slate.', 'Use', 'E', 'X', 'act'],
   confront: ['Speak to Lord Malek.', 'The old master has come for the manifest. Approach him to answer.', 'Use', 'E', 'X', 'act'],
@@ -104,10 +107,10 @@ export function createPrologue(engine) {
       radio(GUIDE, 'One contact, no call sign. It’s between us and the drop. Take your time, then get it off our shuttle.');
     } else if (stage === 'chart') {
       G.api.removeEnts(ships); ships = []; G.target = null;
-      radio(VALECH, 'A ready lamp means it can answer. It does not mean it answered. Keep the count open.');
+      radio(VALECH, 'A ready lamp means it can answer. It does not mean it answered. Keep the count open; use the chart to jump to Kharuun.');
     } else if (stage === 'landing') {
       ui.banner('Kharuun', 'South of Ashwater · Before dawn', 'narrative');
-      radio(GUIDE, 'Take us down over the flats. Slow down for the marked landing spot and use Land when ready. The relay is just ahead.');
+      radio(GUIDE, 'We’re south of Ashwater. Keep the nose toward the marked flats and come down gradually over the open sand. Slow for the landing prompt; the relay is just ahead.');
     } else if (stage === 'walk') {
       ui.banner('Kharuun', 'South of Ashwater · Before dawn', 'narrative');
       radio(GUIDE, 'We’re down. That’s my loaned ribbon in your hand. Try Push or Pull if the quiet answers; neither belongs to you yet.');
@@ -303,10 +306,14 @@ export function createPrologue(engine) {
     },
     objective() {
       if (!stage || !TEXT[stage]) return null;
-      const [text, sub, touch, keys, pad, coach] = TEXT[stage];
+      // The historical chart checkpoint spans the jump and the ordinary
+      // approach. Describe the actual current leg rather than asking twice.
+      const lesson = stage === 'chart' ? (G.skip?.name === 'Kharuun' ? 'jumping' : G.zone === engine.destinationOrbit() ? 'approach' : 'chart')
+        : stage === 'landing' && G.mode === 'auto' ? 'touchdown' : stage;
+      const [text, sub, touch, keys, pad, coach] = TEXT[lesson];
       const chapter = STAGES.indexOf(stage);
-      return { title: PROLOGUE_TITLE, text, sub: `Scene ${chapter + 1} of ${STAGES.length} · ${sub}`, hint: G.hints === false ? null : {
-        keys: [[({ touch, keys: keys.replace('keyboard aim', aimKeyLabel()), pad })[device()], stage === 'chart' ? 'Chart and jump' : 'Controls']], coach,
+      return { title: PROLOGUE_TITLE, text, sub: `Scene ${chapter + 1} of ${STAGES.length} · ${sub}`, hint: G.hints === false || !keys ? null : {
+        keys: [[({ touch, keys: keys.replace('keyboard aim', aimKeyLabel()), pad })[device()], lesson === 'chart' ? 'Chart and jump' : 'Controls']], coach,
       } };
     },
   };

@@ -13,7 +13,7 @@ import { createImmersionPresentation } from './immersion-presentation.js';
 import { mapScreen } from './mapui.js';
 import { coachDismiss } from './coach.js';
 import { flightMarkerPosition } from './flight-hud.js';
-import { layoutHudMarkers, targetHudPosition } from './hud-markers.js';
+import { hudMarkersInPaintOrder, targetHudPosition } from './hud-markers.js';
 import { notificationLane, notificationDuration } from './notifications.js';
 import { AIM_KEYS, aimKey, aimKeyLabel, setAimKey } from './input.js';
 import { bladeAvailable, hushAvailable, memoryKit } from './prologue-state.js';
@@ -78,8 +78,22 @@ function moveFocus(s, d) {
   l[i < 0 ? 0 : (i + d + l.length) % l.length].focus();
 }
 
+// Live desktop shortcut only; modal L still belongs to the map's level
+// control. This changes the existing side-card preference, not mission state.
+function sideObjectiveShortcut(e) {
+  const editable = el => el?.isContentEditable || el?.closest?.('input,textarea,select,[contenteditable="true"]');
+  if (e.code !== 'KeyL' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat || e.isComposing ||
+      editable(e.target) || editable(document.activeElement) || coarse.matches ||
+      !hudEl || hudEl.hidden || !G.player?.alive || G.frozen || G.crossing || G.skip ||
+      !['foot', 'fly', 'drive'].includes(G.mode)) return false;
+  if (!H?.trackJob?.toggle()) return false;
+  e.preventDefault(); e.stopPropagation();
+  return true;
+}
 addEventListener('keydown', e => {
-  const s = stack[stack.length - 1]; if (!s || e.ctrlKey || e.metaKey || e.altKey) return;
+  const s = stack[stack.length - 1];
+  if (!s) { sideObjectiveShortcut(e); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   e.stopPropagation();
   if (e.code === 'Tab') return;
   // Text entry in the map is not a flight/map hotkey. Keep Escape as the usual back action.
@@ -136,13 +150,18 @@ function bar(parent, name, kind) {
   return { r, l, f, v, set(frac, val) { sty(f, 'transform', `scaleX(${clamp(frac || 0, 0, 1).toFixed(3)})`); if (val != null) txt(v, val); cls(r, 'low', frac < 0.3); } };
 }
 // Presentation only: mission state, markers and rewards never depend on this tracker.
-function objectiveTracker(parent, panel, label) {
+function objectiveTracker(parent, panel, label, shortcut) {
   const restore = button(parent, label, 'btn small objective-restore', () => choose(true));
   restore.setAttribute('aria-label', label);
   const summary = $('span','objective-summary',restore);
   parent.insertBefore(restore, panel);
   const close = button(panel, 'Hide', 'btn small objective-hide', () => choose(false));
   close.setAttribute('aria-label', 'Collapse ' + label.toLowerCase());
+  if (shortcut && !coarse.matches) {
+    restore.setAttribute('aria-keyshortcuts', shortcut);
+    close.setAttribute('aria-keyshortcuts', shortcut);
+    restore.title = close.title = shortcut + ': Show or hide side objective';
+  }
   // A player's explicit choice is sticky for this HUD's lifetime. Automatic
   // previews remain a desktop default, not a timer on an explicitly opened card.
   let key = '', present = false, timer, preference = null, lesson = false;
@@ -164,7 +183,7 @@ function objectiveTracker(parent, panel, label) {
     for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'mousemove', 'touchstart', 'touchmove', 'touchend', 'click', 'keydown', 'keyup'])
       el.addEventListener(type, e => e.stopPropagation());
   }
-  return (value, touchFlight = false) => {
+  const update = (value, touchFlight = false) => {
     present = !!value;
     // The authored first-flight lesson is the only coach text during this
     // step. Show it until the step ends, unless the player chose to hide it.
@@ -175,6 +194,12 @@ function objectiveTracker(parent, panel, label) {
     if (next !== key) { key = next; txt(summary, value?.text || value?.title || ''); paint(present && (preference ?? (lesson || !coarse.matches))); }
     else if (!present) paint(false);
   };
+  update.toggle = () => {
+    if (!present) return false;
+    choose(panel.hidden);
+    return true;
+  };
+  return update;
 }
 
 function buildHud() {
@@ -194,7 +219,7 @@ function buildHud() {
   o.obj = $('div', 'plate obj', tl); o.otitle = $('b', '', o.obj); o.otext = $('p', '', o.obj); o.osub = $('small', '', o.obj); o.odist = $('em', '', o.obj); o.ohint = $('span', 'hint', o.obj);
   o.job = $('div', 'plate obj job', tl); o.jtitle = $('b', '', o.job); o.jtext = $('p', '', o.job); o.jsub = $('small', '', o.job);
   o.trackObjective = objectiveTracker(tl, o.obj, 'Mission');
-  o.trackJob = objectiveTracker(tl, o.job, 'Side objective');
+  o.trackJob = objectiveTracker(tl, o.job, 'Side objective', 'L');
   // a tip for a new player (coach.js); tapping or clicking it puts it away for good
   o.tip = $('div', 'plate tip', tl); o.tip.hidden = true; o.tip.setAttribute('role', 'status'); o.tipk = $('span', 'hint', o.tip); o.tipx = button(o.tip, 'Got it', 'tipx', () => { if (o.tip.dataset.id === 'memory-kit') o.tipDone = o.tip._k; else coachDismiss(); show(o.tip, false); });
   o.tipx.tabIndex = -1; o.tipx.setAttribute('aria-label', 'Hide this tip');
@@ -413,7 +438,7 @@ function hud(s) {
     const p=lane?flightMarkerPosition(m,lane):null;
     return {...m,x:p?p.x:clamp(m.x,28,W-28),y:p?p.y:clamp(m.y,28,Ht-28),off:p?p.off:!m.on,angle:p?p.angle:m.angle||0};
   });
-  const ms=layoutHudMarkers(projected,{width:bounds.width,height:bounds.height,touch,mobileFlight,target:tpos?.rect});
+  const ms=hudMarkersInPaintOrder(projected,{width:bounds.width,height:bounds.height,touch,mobileFlight,target:tpos?.rect});
   for(let i=0;i<ms.length;i++){
     const m=ms[i],e=marker(i);show(e,true);
     if(e._k!==m.kind){e._k=m.kind;e.className='mk k-'+m.kind;e._c=null;e._s&&delete e._s.transform;}
@@ -631,8 +656,8 @@ function choose({ name, sub: subtitle, text, opts = [], onClose, wide, ambientCo
 
 // ------------------------------------------------------------- menus
 const CONTROLS = [
-  ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['C', 'Dash and dodge'], ['Hold Space in air', 'Boost pack'], ['Left mouse or Left Ctrl', 'Fire. Stillblade: strike, hold for a heavy cut'], ['Right mouse', 'Aim. Stillblade: block, just before a shot lands to deflect it'], ['1 2 3 or Q', 'Sidearm, scattergun, longbolt'], ['4 or Q', 'Stillblade'], ['F / R', 'The Hush: push / pull'], ['Space twice', 'The Hush: leap'], ['T', 'The Hush: cast the chosen power, once learned'], ['Z', 'The Hush: next power'], ['Gamepad Y / right stick click', 'The Hush: push / pull'], ['Gamepad RB / D-pad right', 'The Hush: cast / next power'], ['I, gamepad Guide or touchpad', 'Character screen'], ['G', 'Pulse charge'], ['B or gamepad D-pad left', 'Use a medkit'], ['E', 'Interact'], ['H', 'Call your ship'], ['M', 'Map']]],
-  ['Flying', [['Mouse', 'Steer'], ['W / S', 'Throttle'], ['A / D', 'Roll'], ['Double tap A or D', 'Barrel roll, dodges shots'], ['Gamepad D-pad down, Roll button', 'Barrel roll toward the stick or A / D'], ['Shift', 'Boost'], ['Space / C', 'Rise and sink'], ['Left mouse or Left Ctrl', 'Guns'], ['Q or right mouse', 'Missile'], ['R or Tab', 'Target'], ['V', 'Cockpit view'], ['X', 'Flip'], ['E', 'Land, dock or exit'], ['J', 'Skip drive'], ['B', 'Use a hull patch kit']]],
+  ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['C', 'Dash and dodge'], ['Hold Space in air', 'Boost pack'], ['Left mouse or Left Ctrl', 'Fire. Stillblade: strike, hold for a heavy cut'], ['Right mouse', 'Aim. Stillblade: block, just before a shot lands to deflect it'], ['1 2 3 or Q', 'Sidearm, scattergun, longbolt'], ['4 or Q', 'Stillblade'], ['F / R', 'The Hush: push / pull'], ['Space twice', 'The Hush: leap'], ['T', 'The Hush: cast the chosen power, once learned'], ['Z', 'The Hush: next power'], ['Gamepad Y / right stick click', 'The Hush: push / pull'], ['Gamepad RB / D-pad right', 'The Hush: cast / next power'], ['I, gamepad Guide or touchpad', 'Character screen'], ['G', 'Pulse charge'], ['B or gamepad D-pad left', 'Use a medkit'], ['E', 'Interact'], ['H', 'Call your ship'], ['M', 'Map'], ['L', 'Show or hide side objective']]],
+  ['Flying', [['Mouse', 'Steer'], ['W / S', 'Throttle'], ['A / D', 'Roll'], ['Double tap A or D', 'Barrel roll, dodges shots'], ['Gamepad D-pad down, Roll button', 'Barrel roll toward the stick or A / D'], ['Shift', 'Boost'], ['Space / C', 'Rise and sink'], ['Left mouse or Left Ctrl', 'Guns'], ['Q or right mouse', 'Missile'], ['R or Tab', 'Target'], ['V', 'Cockpit view'], ['X', 'Flip'], ['E', 'Land, dock or exit'], ['J', 'Skip drive'], ['B', 'Use a hull patch kit'], ['L', 'Show or hide side objective']]],
 ];
 
 function page(kind, title) {
