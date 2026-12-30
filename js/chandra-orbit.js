@@ -1,6 +1,7 @@
 import {G,THREE,V3,Kit} from './core.js';
 import {zoneRoot,addProvider} from './world.js';
 import {createOrbitFacilities} from './orbit-stream.js';
+import {orbitalServiceRooms} from './orbital-service-rooms.js';
 import {mountOrbitGlobe} from './celestial-view.js';
 import {registerOrbit} from './universe.js';
 import {chartFacility} from './orbit-facilities.js';
@@ -27,6 +28,7 @@ registerMerchant({id:'chandra-parallax-store',who:'chandra-parallax-store',name:
 
 export function setupChandraOrbit(makeGlobe,populate){
   const root=zoneRoot(ORBIT),facilities=createOrbitFacilities({zone:ORBIT,root}),assets=facilities.capitals;const harbour=createKiteHarbour(),globe=mountOrbitGlobe(root,makeGlobe);let handles=[],ships=[],models=[],next=0,generation=0,witnessHandle=null,relayHandle=null;
+  const rooms=orbitalServiceRooms(ORBIT,[[STATION,stationPos],[RESEARCH,researchPos]]);
   const stage=()=>operationStage(G.flags,ORBIT,contract);
   const action=(a,id=contract)=>advanceOperation(G.flags,ORBIT,id,a);
   function init({linkNodes}={}){
@@ -42,7 +44,7 @@ export function setupChandraOrbit(makeGlobe,populate){
       const solid=[],put=q=>boxes.push({x0:pos.x+q.x0,x1:pos.x+q.x1,y0:pos.y+q.y0,y1:pos.y+q.y1,z0:pos.z+q.z0,z1:pos.z+q.z1});
       dressKiteHarbour(kit,(x,y,z,w,h,d,c)=>{kit.box(x,y,z,w,h,d,c,{flat:true});solid.push({x0:x-w/2,x1:x+w/2,y0:y-h/2,y1:y+h/2,z0:z-d/2,z1:z+d/2});},solid);solid.forEach(put);
     }:({group,pos,boxes})=>{
-      fixtures=civicDressing({group,pos,boxes,research});
+      const drawRoom=boxes.length===0;fixtures=civicDressing({group,pos,boxes,research});rooms.dress(id,{group,pos,boxes,draw:drawRoom});
       if(id!==RESEARCH)return;
       // Scenery beside the observatory; its boxes have their own provider below.
       const flotilla=civicFlotilla(pos);flotilla.group.position.set(0,0,0);group.add(flotilla.group);flotillaBoxes??=flotilla.boxes;
@@ -71,7 +73,7 @@ export function setupChandraOrbit(makeGlobe,populate){
     syncPrompts();
   }
   function load(){
-    if(!globe.load())return;facilities.load();harbour.load();const current=++generation;
+    if(!globe.load())return;facilities.load();rooms.load();harbour.load();const current=++generation;
     // Private owned capital berths share the chart/docking registry, but
     // civic dressing belongs only to native facilities with authored fixtures.
     models=Object.values(assets).filter(cap=>Array.isArray(cap.fixtures)).map(cap=>mountCivicModels(cap.group,cap.fixtures));
@@ -109,7 +111,7 @@ export function setupChandraOrbit(makeGlobe,populate){
   }
   let markerGroup;
   function unload(){generation++;witnessHandle=relayHandle=null;harbour.unload();for(const m of models)m.dispose();models=[];for(const h of handles)h.remove();handles=[];if(ships.length)G.api.removeEnts(ships);ships=[];next=0;
-    facilities.unload();globe.unload();
+    rooms.unload();facilities.unload();globe.unload();
     markerGroup?.removeFromParent();markerGroup?.traverse(o=>o.geometry?.dispose());markerGroup=null;
   }
   const site=(id,name,p,blurb)=>({id,name,x:p.x,y:p.y,z:p.z,p,layer:'orbit',kind:'place',ship:true,blurb,skipRadius:80,arrival:p.clone().add(V3(0,0,700))});
@@ -128,7 +130,7 @@ export function setupChandraOrbit(makeGlobe,populate){
     for(const e of G.api.spawnShips(['shuttle','freighter','shuttle','barge'][i],'civil',1,src,{spread:0,dest:dst,passive:true,name:['Liaison shuttle','Ceramic freighter','Passenger shuttle','Embassy stores'][i],face:dst})){e.mission=false;ships.push(e);}
   }
   registerOrbit({zone:ORBIT,name:'Chandra orbit',updateGlobeQuality:globe.updateQuality,clearHeat:true,chartTitle:'Space above Chandra',init,load,unload,chart,ambient,capitals:()=>assets,
-    update(_dt,cam){harbour.update(_dt);syncPrompts();if(cam)for(const cap of Object.values(assets))cap.group.visible=cam.distanceToSquared(cap.pos)<4400**2;},
+    update(_dt,cam){harbour.update(_dt);rooms.update(_dt,cam);syncPrompts();if(cam)for(const cap of Object.values(assets))cap.group.visible=cam.distanceToSquared(cap.pos)<4400**2;},
     refresh(){harbour.refresh();if(ships.length)G.api.removeEnts(ships);ships=[];},
     operations:{marker(){if(!markerGroup||G.prologueActive)return null;return harbour.raceMarker() ?? (witnessOpen()?{pos:witness,zone:ORBIT,kind:'job',title:'Transit Witness',label:'Transit witness'}:stage()===3?{pos:desk,zone:ORBIT,kind:'job',title:'Transit Witness',label:'Parallax manifest desk'}:harbour.marker());}}});
 }

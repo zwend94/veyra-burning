@@ -28,26 +28,58 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 
 | Registry ID | State | Source / next intended use |
 |---|---|---|
-| `civilian-porter` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `civilian-elder` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `civilian-mechanic` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `civilian-scholar` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `civic-skycab` | Mounted | Veyra port gate square, cab rank, js/metropolitan-plan.js. |
-| `freight-hauler` | Mounted | Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
-| `crew-bus` | Mounted | Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
+| `civilian-porter` | Mounted | Irongrave freight alcove (504,410); bounded 24m near-only Work; scenic only. Animated lease, unchanged role/collision; 4,264 triangles / 9 draws. #487. |
+| `civilian-porter-medium` | Mounted | Irongrave freight alcove (504,410); bounded 24m near-only Work; scenic only. Native verified Medium tier, 4,300 triangles / 9 draws; same collision. |
+| `civilian-porter-high` | Mounted | Irongrave freight alcove (504,410); bounded 24m near-only Work; scenic only. Native verified High/Ultra tier, 5,220 triangles / 9 draws; same collision. |
+| `civilian-elder` | Mounted | Ashwater existing unnamed market figure (-12,16), same Idle, location and collider; scenic only. Animated lease, unchanged role/collision; 4,340 triangles / 9 draws. #487. |
+| `civilian-elder-medium` | Mounted | Ashwater existing unnamed market figure (-12,16), same Idle, location and collider; scenic only. Native verified Medium tier, 4,436 triangles / 9 draws; same collision. |
+| `civilian-elder-high` | Mounted | Ashwater existing unnamed market figure (-12,16), same Idle, location and collider; scenic only. Native verified High/Ultra tier, 5,248 triangles / 9 draws; same collision. |
+| `civilian-mechanic` | Mounted | Ashwater existing pump-side worker (-45,-13), same Idle, location and collider; scenic only. Animated lease, unchanged role/collision; 4,448 triangles / 9 draws. #487. |
+| `civilian-mechanic-medium` | Mounted | Ashwater existing pump-side worker (-45,-13), same Idle, location and collider; scenic only. Native verified Medium tier, 4,520 triangles / 9 draws; same collision. |
+| `civilian-mechanic-high` | Mounted | Ashwater existing pump-side worker (-45,-13), same Idle, location and collider; scenic only. Native verified High/Ultra tier, 5,380 triangles / 9 draws; same collision. |
+| `civilian-scholar` | Mounted | Highwater public record (1971,548); bounded 24m near-only Consult; scenic only. Animated lease, unchanged role/collision; 4,184 triangles / 9 draws. #487. |
+| `civilian-scholar-medium` | Mounted | Highwater public record (1971,548); bounded 24m near-only Consult; scenic only. Native verified Medium tier, 4,280 triangles / 9 draws; same collision. |
+| `civilian-scholar-high` | Mounted | Highwater public record (1971,548); bounded 24m near-only Consult; scenic only. Native verified High/Ultra tier, 5,068 triangles / 9 draws; same collision. |
+| `civic-skycab` | Mounted | Veyra port gate square, cab rank, js/metropolitan-plan.js. Base model on Medium setting; Low uses procedural fallback. |
+| `civic-skycab-medium` | Mounted | Same Veyra port-to-market native placement; High/Ultra select this approved Medium-detail lease, 1,508 triangles / 3 draws. Existing bounds, budget and fallback retained. |
+| `civic-skycab-high` | Exception | Registered, not selected by native Veyra port-to-market tier policy; approved High/Ultra uses Medium-detail model. No mounted or rendered High-asset claim. |
+| `freight-hauler` | Mounted | Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js. Base model on Medium setting; Low uses procedural fallback. |
+| `freight-hauler-medium` | Mounted | Same Veyra port-to-market native placement; High/Ultra select this approved Medium-detail lease, 1,864 triangles / 3 draws. Existing bounds, budget and fallback retained. |
+| `freight-hauler-high` | Exception | Registered, not selected by native Veyra port-to-market tier policy; approved High/Ultra uses Medium-detail model. No mounted or rendered High-asset claim. |
+| `crew-bus` | Mounted | Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js. Base model on Medium setting; Low uses procedural fallback. |
+| `crew-bus-medium` | Mounted | Same Veyra port-to-market native placement; High/Ultra select this approved Medium-detail lease, 2,560 triangles / 3 draws. Existing bounds, budget and fallback retained. |
+| `crew-bus-high` | Exception | Registered, not selected by native Veyra port-to-market tier policy; approved High/Ultra uses Medium-detail model. No mounted or rendered High-asset claim. |
 | `kharuun-front-dwelling` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `kharuun-front-water` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `kharuun-front-salvage` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `kharuun-front-water` | Mounted | Redscar existing road-crew wash shelter (1154,-214.28); scale .7, original public aisle and roof/collision preserved. Wall-backed native lease, 42m range / 24m detail, scaled canonical collision; 1,104 triangles / 3 draws. #474. |
+| `kharuun-front-water-medium` | Mounted | Redscar existing road-crew wash shelter (1154,-214.28); scale .7, original public aisle and roof/collision preserved. Native verified Medium tier, 2,132 triangles / 3 draws; same collision. |
+| `kharuun-front-water-high` | Mounted | Redscar existing road-crew wash shelter (1154,-214.28); scale .7, original public aisle and roof/collision preserved. Native verified High/Ultra tier, 2,798 triangles / 3 draws; same collision. |
+| `kharuun-front-salvage` | Mounted | Glass Expanse existing sorting-shelter rear wall; facing real public aisle (487,-362.805). Scale .8, existing shelter/merchant unchanged. Wall-backed native lease, 42m range / 24m detail, scaled canonical collision; 600 triangles / 3 draws. #474. |
+| `kharuun-front-salvage-medium` | Mounted | Glass Expanse existing sorting-shelter rear wall; facing real public aisle (487,-362.805). Scale .8, existing shelter/merchant unchanged. Native verified Medium tier, 1,062 triangles / 3 draws; same collision. |
+| `kharuun-front-salvage-high` | Mounted | Glass Expanse existing sorting-shelter rear wall; facing real public aisle (487,-362.805). Scale .8, existing shelter/merchant unchanged. Native verified High/Ultra tier, 1,834 triangles / 3 draws; same collision. |
 | `kharuun-front-spice` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `frontage-residence` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `frontage-grocer` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
+| `frontage-grocer` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. Base model on Medium setting; Low uses procedural fallback. |
+| `frontage-grocer-medium` | Mounted | Same Veyra port-to-market native placement; High/Ultra select this approved Medium-detail lease, 1,906 triangles / 3 draws. Existing bounds, budget and fallback retained. |
+| `frontage-grocer-high` | Exception | Registered, not selected by native Veyra port-to-market tier policy; approved High/Ultra uses Medium-detail model. No mounted or rendered High-asset claim. |
 | `frontage-provisions` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `frontage-teahouse` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
-| `frontage-repair` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
-| `frontage-clothier` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
-| `room-teahouse` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `room-workshop` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
-| `room-quarters` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `frontage-teahouse` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. Base model on Medium setting; Low uses procedural fallback. |
+| `frontage-teahouse-medium` | Mounted | Same Veyra port-to-market native placement; High/Ultra select this approved Medium-detail lease, 1,747 triangles / 3 draws. Existing bounds, budget and fallback retained. |
+| `frontage-teahouse-high` | Exception | Registered, not selected by native Veyra port-to-market tier policy; approved High/Ultra uses Medium-detail model. No mounted or rendered High-asset claim. |
+| `frontage-repair` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. Base model on Medium setting; Low uses procedural fallback. |
+| `frontage-repair-medium` | Mounted | Same Veyra port-to-market native placement; High/Ultra select this approved Medium-detail lease, 1,318 triangles / 3 draws. Existing bounds, budget and fallback retained. |
+| `frontage-repair-high` | Exception | Registered, not selected by native Veyra port-to-market tier policy; approved High/Ultra uses Medium-detail model. No mounted or rendered High-asset claim. |
+| `frontage-clothier` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. Base model on Medium setting; Low uses procedural fallback. |
+| `frontage-clothier-medium` | Mounted | Same Veyra port-to-market native placement; High/Ultra select this approved Medium-detail lease, 1,936 triangles / 3 draws. Existing bounds, budget and fallback retained. |
+| `frontage-clothier-high` | Exception | Registered, not selected by native Veyra port-to-market tier policy; approved High/Ultra uses Medium-detail model. No mounted or rendered High-asset claim. |
+| `room-teahouse` | Mounted | Parallax Station existing civic service concourse; left alcove facing main aisle; permanent original furniture/wall collision and near-only tiers. Original 1,143 triangles / 3 draws. |
+| `room-teahouse-medium` | Mounted | Native near-field compatible Medium at same original room envelope, 1,855 triangles / 3 draws. |
+| `room-teahouse-high` | Mounted | Native near-field compatible High at same original room envelope, 2,899 triangles / 3 draws. |
+| `room-workshop` | Mounted | Commonwater Observatory existing research service chamber; right alcove facing main aisle; preserved survey and dock paths. Original 853 triangles / 3 draws. |
+| `room-workshop-medium` | Mounted | Native near-field compatible Medium at same original room envelope, 1,727 triangles / 3 draws. |
+| `room-workshop-high` | Mounted | Native near-field compatible High at same original room envelope, 2,792 triangles / 3 draws. |
+| `room-quarters` | Mounted | Open Water Observatory existing crew service chamber; left alcove facing main aisle; no new residential rights or services. Original 1,029 triangles / 3 draws. |
+| `room-quarters-medium` | Mounted | Native near-field compatible Medium at same original room envelope, 1,920 triangles / 3 draws. |
+| `room-quarters-high` | Mounted | Native near-field compatible High at same original room envelope, 2,675 triangles / 3 draws. |
 | `valechtunic` | Exception | Canonical visual successor valech-command; legacy prototype only. |
 | `line-officer` | Exception | Canonical visual successor officer-quill; legacy prototype only. |
 | `measured-horizon` | Partial | Prologue fallback, retained for load resilience. prologue-bridge.js |
@@ -246,7 +278,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 
 ## Halden frontage kit (documented exception)
 
-Four street bays (`frontage-grocer`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`), `freight-hauler`, `crew-bus` and `civic-skycab` stand on Veyra's port-to-market street (table above). `frontage-residence`, `frontage-provisions`, `room-teahouse`, `room-workshop`, `room-quarters`, the four `kharuun-front-*` bays, the four `civilian-*` people and their `-medium` and `-high` variants are registered but not mounted: they were produced for the redesigned architecture to place, without touching active gameplay or placement code. See the [frontage kit](asset-fidelity/frontage/README.md).
+Four street bays (`frontage-grocer`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`), `freight-hauler`, `crew-bus` and `civic-skycab` stand on Veyra's port-to-market street. Their base and Medium files are native-mapped (14 IDs); Low retains procedural fallback, High/Ultra choose Medium, and all seven High files remain registered but unselected. #474's accepted wall-backed Kharuun frontage is exactly (`kharuun-front-water`, `kharuun-front-salvage`), not the rejected earlier standalone four-front experiment; #487's four ambient civilian role families are native placements, not additional interactive NPCs. Three original room families and six tier files now furnish Parallax, Commonwater and Open Water Observatory; native and ordinary software evidence: [#485](https://github.com/zwend94/veyra-burning/pull/485). `frontage-residence`, `frontage-provisions`, `kharuun-front-dwelling` and `kharuun-front-spice` and their tier files remain registered but unplaced. See the [frontage kit](asset-fidelity/frontage/README.md). No added shop, property, or civilian interaction rights are implied by these placements.
 
 ## Acceptance and expansion
 

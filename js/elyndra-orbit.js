@@ -1,6 +1,7 @@
 import { acquireRegional } from './asset-library.js';
 import { ELYNDRA_VARIANTS } from './regional-asset-variants.js';
 import { orbitDressing } from './orbit-dressing.js';
+import { orbitalServiceRooms } from './orbital-service-rooms.js';
 // Elyndra's independent orbit uses the common facility, chart and orbit operation interfaces.
 import { G, THREE, V3, Kit } from './core.js';
 import { zoneRoot } from './world.js';
@@ -68,12 +69,15 @@ export function registerElyndraOrbit(makeGlobe){
  const dressing=orbitDressing(EORBIT,ELYNDRA_ORBIT_MODELS,{acquire}),archiveDressing=orbitDressing(EORBIT,[CHART_ARCHIVE_ROW,CHART_SUPPLY_ROW],{acquire});
  const showing=row=>archiveDressing.placed?.group.children.some(m=>m.visible&&m.userData.placementId===row.id&&m.position.x===row.at[0]&&m.position.y===row.y&&m.position.z===row.at[1]);
  const facilities=createOrbitFacilities({zone:EORBIT,root,capitals:assets});
+ const rooms=orbitalServiceRooms(EORBIT,defs.map(d=>[d.id,d.p]));
  // Station ornament beyond the shared hull: boxes register once, meshes per mount.
  function dress(id,{kit:k,boxes,group,pos}){
+  const drawRoom=boxes.length===0;
   for(const s of [-1,1]){k.box(s*126,18,-55,5,58,116,0x728b86);for(let j=0;j<5;j++)k.box(s*126,20+j*8,-55,6,1,118,0x77c9c2);}
   for(const s of [-1,1])boxes.push({x0:pos.x+s*126-3,x1:pos.x+s*126+3,y0:pos.y-11,y1:pos.y+47,z0:pos.z-113,z1:pos.z+3});
   // One collision envelope independent of optional native model lease. Its
   // fallback is visible on missing/evicted loads, never a second usable desk.
+  rooms.dress(id,{group,boxes,pos,draw:drawRoom});
   if(id!==archiveDock)return;
   const x=CHART_ARCHIVE_ROW.at[0],y=CHART_ARCHIVE_ROW.y,z=CHART_ARCHIVE_ROW.at[1];
   boxes.push({x0:x-.7,x1:x+.7,y0:y,y1:y+1.4,z0:z-.262,z1:z+.366});
@@ -93,13 +97,13 @@ export function registerElyndraOrbit(makeGlobe){
    links:linkNodes,place:{folk:0,lampColor:0x8ae3d5},kit:{cast:false,receive:false},dress:ctx=>dress(d.id,ctx)});
   archiveFallback=supplyFallback=null;
  }
- function load(){if(mounted)return;mounted=true;const current=++generation;facilities.load();globe.load();survey.load();dressing.load();archiveDressing.load();handles.push(G.api.interact({zone:EORBIT,footOnly:true,pos:archiveAt,r:3.4,label:'Read Chart Assembly public archive',f:archiveDialog}));for(const d of defs){const p=V3(...supplySpot(d));handles.push(G.api.interact({zone:EORBIT,footOnly:true,pos:p,r:3.4,label:'Browse '+d.name+' Supply',f:()=>{
+ function load(){if(mounted)return;mounted=true;const current=++generation;facilities.load();rooms.load();globe.load();survey.load();dressing.load();archiveDressing.load();handles.push(G.api.interact({zone:EORBIT,footOnly:true,pos:archiveAt,r:3.4,label:'Read Chart Assembly public archive',f:archiveDialog}));for(const d of defs){const p=V3(...supplySpot(d));handles.push(G.api.interact({zone:EORBIT,footOnly:true,pos:p,r:3.4,label:'Browse '+d.name+' Supply',f:()=>{
    if(G.api.dockedAt()!==d.id)return;
    if(d.id===archiveDock&&(!mounted||current!==generation||G.prologueActive||G.zone!==EORBIT||G.mode!=='foot'||!G.player?.alive||G.player.pos.distanceTo(p)>=3.8))return;
    G.api.shop(d.id+'-supply');
   }}));}}
  function clearTraffic(){const live=traffic.filter(e=>e.alive&&G.ents.includes(e));if(live.length)G.api.removeEnts(live);traffic=[];next=0;}
- function unload(){if(!mounted)return;mounted=false;globe.unload();survey.unload();dressing.unload();archiveDressing.unload();handles.forEach(h=>h.remove());handles=[];clearTraffic();facilities.unload();archiveFallback=supplyFallback=null;}
+ function unload(){if(!mounted)return;mounted=false;globe.unload();survey.unload();dressing.unload();archiveDressing.unload();handles.forEach(h=>h.remove());handles=[];clearTraffic();rooms.unload();facilities.unload();archiveFallback=supplyFallback=null;}
  function ambient(p,civ){
   if(!mounted||G.prologueActive||G.zone!==EORBIT)return;
   // The shared ambient pass normally removes arrived non-mission craft first.
@@ -118,5 +122,5 @@ export function registerElyndraOrbit(makeGlobe){
    e.mission=false;e.elyndraLane=d.id+':'+i;traffic.push(e);
   }
  }
- registerOrbit({zone:EORBIT,name:'Elyndra orbit',updateGlobeQuality:globe.updateQuality,chartTitle:'Space above Elyndra',clearHeat:true,init,load,unload,refresh(){survey.refresh();clearTraffic();},ambient,capitals:()=>assets,update(_dt,cam){for(const c of Object.values(assets))c.group.visible=!cam||cam.distanceToSquared(c.pos)<4400**2;survey.update();dressing.update(_dt,cam);archiveDressing.update(_dt,cam);if(archiveFallback)archiveFallback.visible=!showing(CHART_ARCHIVE_ROW);if(supplyFallback)supplyFallback.visible=!showing(CHART_SUPPLY_ROW);},operations:{marker:()=>survey.marker()},chart:()=>({places:[...defs.map(d=>chartFacility(d.id,assets[d.id],d)).filter(Boolean),...survey.chart()],geo:{lanes:[defs.map(d=>[d.p[0],d.p[2]])]}})});
+ registerOrbit({zone:EORBIT,name:'Elyndra orbit',updateGlobeQuality:globe.updateQuality,chartTitle:'Space above Elyndra',clearHeat:true,init,load,unload,refresh(){survey.refresh();clearTraffic();},ambient,capitals:()=>assets,update(_dt,cam){for(const c of Object.values(assets))c.group.visible=!cam||cam.distanceToSquared(c.pos)<4400**2;survey.update();dressing.update(_dt,cam);archiveDressing.update(_dt,cam);rooms.update(_dt,cam);if(archiveFallback)archiveFallback.visible=!showing(CHART_ARCHIVE_ROW);if(supplyFallback)supplyFallback.visible=!showing(CHART_SUPPLY_ROW);},operations:{marker:()=>survey.marker()},chart:()=>({places:[...defs.map(d=>chartFacility(d.id,assets[d.id],d)).filter(Boolean),...survey.chart()],geo:{lanes:[defs.map(d=>[d.p[0],d.p[2]])]}})});
 }
