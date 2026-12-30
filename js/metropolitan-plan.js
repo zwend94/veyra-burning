@@ -21,11 +21,14 @@ export const UNDERSTORY = Object.freeze([
   { id: 'legation', ...cell(-5, -4, 180), ...DOMINION, seed: 859 },
 ]);
 export const UNDER_HALF = 112;           // the understory keeps this far from the cell centre, well clear of the air lanes on the cell edges
+const CLOTH = [0xb8465a, 0xd9a441, 0x3f8a8a, 0xd8cdb2, 0x7a4a7a, 0xc4562a];
 const SALVAGE = [0x9a5f3c, 0x7a6a4c, 0x4f6f6a, 0xa8794a, 0x6b4a3c, 0x5f7a80];
 function understory(d) {
-  const r = rng(d.seed), hull = [], shacks = [], glow = [], pick = l => l[Math.floor(r() * l.length)];
+  const r = rng(d.seed), hull = [], shacks = [], dressing = [], glow = [], pick = l => l[Math.floor(r() * l.length)];
   const mass = (x, y0, y1, z, w, dz, c) => hull.push({ x: d.x + x, y0, y1, z: d.z + z, w, d: dz, c });
   const rim = (x, y, z, w, dz, c, h = .7) => glow.push({ x: d.x + x, y0: y, y1: y + h, z: d.z + z, w, d: dz, c });
+  // a ledge's edge light, in lengths with dark gaps where someone has let it go out
+  const broken = (x, y, z, w, dz, c) => { for (const ax of [0, 1]) for (const e of [-1, 1]) { const L = ax ? dz : w; let u = -L / 2; while (u < L / 2 - 2) { const len = Math.min(L / 2 - u, 9 + r() * 26); if (r() < .72) glow.push({ x: d.x + x + (ax ? e * w / 2 : u + len / 2), y0: y, y1: y + .45, z: d.z + z + (ax ? u + len / 2 : e * dz / 2), w: ax ? .5 : len - .6, d: ax ? len - .6 : .5, c }); u += len; } } };
   const roof = d.y - (d.y === 180 ? 17 : 10.2); // the quarter has a service street at 166 with its own slab beneath
   // a broad core down to the old city, with a collar where each layer was added
   mass(0, FLOOR, roof, 0, 62, 62, d.hull[0]);
@@ -39,24 +42,34 @@ function understory(d) {
       if (y0 === FLOOR) break;
       // the ledge: a broad plate, its lit edge, and what people have built on it
       const W = Math.min(98, w + 8), Z = Math.min(98, dz + 8), nw = w * (.62 + r() * .14), nd = dz * (.62 + r() * .14);
-      mass(cx, y0 - 2.4, y0, cz, W, Z, d.hull[1]); rim(cx, y0 - 1.7, cz, W + .5, Z + .5, d.rim);
+      mass(cx, y0 - 2.4, y0, cz, W, Z, d.hull[1]); broken(cx, y0 - 1.6, cz, W + .5, Z + .5, d.rim);
       y1 = y0 - 2.4; w = nw; dz = nd;
       if (t < tiers - 1) { // a second, lower ledge round the narrower tier carries the shanties
-        const ly = y1 - 16 - r() * 10; mass(cx, ly - 1.6, ly, cz, W - 4, Z - 4, 0x4a4238); rim(cx, ly - 1, cz, W - 3.6, Z - 3.6, 0xffa040, .4);
+        const ly = y1 - 16 - r() * 10; mass(cx, ly - 1.6, ly, cz, W - 4, Z - 4, 0x4a4238); broken(cx, ly - 1, cz, W - 3.6, Z - 3.6, 0xffa040); const built = [];
         for (let k = 0; k < 22; k++) {
           const side = Math.floor(r() * 4), s = side < 2 ? 1 : -1, sw = 5 + r() * 6, sh = 4 + r() * 8, along = (r() - .5) * ((side % 2 ? Z : W) - sw - 8);
           const out = ((side % 2 ? W - w : Z - dz) / 2 - 2) / 2, x = side % 2 ? s * (w / 2 + out) : along, z = side % 2 ? along : s * (dz / 2 + out), dep = Math.max(3, out * 1.5);
-          const bw = side % 2 ? dep : sw, bd = side % 2 ? sw : dep; shacks.push({ x: d.x + cx + x, y0: ly, y1: ly + sh, z: d.z + cz + z, w: bw, d: bd, c: pick(SALVAGE) });
+          const bw = side % 2 ? dep : sw, bd = side % 2 ? sw : dep;
+          if (built.some(b => Math.abs(b[0] - x) < (b[2] + bw) / 2 + .4 && Math.abs(b[1] - z) < (b[3] + bd) / 2 + .4)) continue; built.push([x, z, bw, bd]);
+          const X = d.x + cx + x, Z0 = d.z + cz + z, far = r();
+          if (far < .4) shacks.push({ x: X + (r() - .5) * 1.2, y0: ly + sh, y1: ly + sh + 2.6 + r() * 3, z: Z0 + (r() - .5) * 1.2, w: bw * .68, d: bd * .68, c: pick(SALVAGE) });   // built on top
+          else if (far < .6) shacks.push({ x: X, y0: ly + sh, y1: ly + sh + 6 + r() * 7, z: Z0, w: .5, d: .5, c: 0x3a3e44 });                                                       // a mast
+          else if (far < .8) { shacks.push({ x: X + 1, y0: ly + sh, y1: ly + sh + 1.7, z: Z0, w: 1.9, d: 1.9, c: 0x8a6a4a }); }                                                      // a cistern
+          // awnings lean out over the ledge, washing and trade cloths hang below it
+          const oX = side % 2 ? s : 0, oZ = side % 2 ? 0 : s; dressing.push({ x: X + oX * (dep / 2 + .8), y0: ly + 2.7, y1: ly + 2.9, z: Z0 + oZ * (dep / 2 + .8), w: oX ? 1.8 : bw * .9, d: oZ ? 1.8 : bd * .9, c: pick(CLOTH) });
+          if (r() < .5) dressing.push({ x: d.x + cx + (side % 2 ? s * (W / 2 - 1.7) : x), y0: ly - 4 - r() * 9, y1: ly - 1.6, z: d.z + cz + (side % 2 ? z : s * (Z / 2 - 1.7)), w: oX ? .15 : 2.4, d: oZ ? .15 : 2.4, c: pick(CLOTH) });
+          shacks.push({ x: d.x + cx + x, y0: ly, y1: ly + sh, z: d.z + cz + z, w: bw, d: bd, c: pick(SALVAGE) });
           if (r() < .55) glow.push({ x: d.x + cx + x, y0: ly + sh * .45, y1: ly + sh * .45 + 1.1, z: d.z + cz + z, w: bw + .3, d: bd + .3, c: r() < .75 ? 0xffb45e : 0x43e0d4 });
         }
       }
     }
     // a lantern under the hanging quarters, so the depth is readable at night
+    for (let k = 0; k < 7; k++) { const L = 8 + r() * 34, u = (r() - .5) * 70, v = (r() < .5 ? -1 : 1) * (26 + r() * 14), foot = hull.at(-1).y0; dressing.push({ x: d.x + cx + (k & 1 ? u : v), y0: foot - L, y1: foot, z: d.z + cz + (k & 1 ? v : u), w: .45, d: .45, c: 0x2c3036 }); }
     if (i >= 2) { const last = hull.at(-1); rim(cx, last.y0 - 9, cz, 3, 3, d.rim, 9); }
   }
   // covered ways between the quarters
   for (const s of [-1, 1]) for (const ax of [0, 1]) { const y = roof - 26 - r() * 18; mass(ax ? s * 62 : 0, y, y + 6, ax ? 0 : s * 62, ax ? 11 : 50, ax ? 50 : 11, d.hull[2]); rim(ax ? s * 62 : 0, y + 2.2, ax ? 0 : s * 62, ax ? 11.3 : 50, ax ? 50 : 11.3, 0xffd79a, 1.3); }
-  return { id: d.id, hull, shacks, glow };
+  return { id: d.id, hull, shacks, dressing, glow };
 }
 
 // ---------------------------------------------------------------- 2. Market Rise: the walk and drive from the port up to the Glass Market
@@ -144,12 +157,15 @@ for (const [i, [z0, z1, h, c]] of [[-1321, -1302, 30, 0x4f6f86], [-1301, -1283, 
   for (const [a, y, w, d] of [[0, 47, 82.6, 71.6], [0, 67, 72.6, 62.6], [0, 82, 54.6, 49.6], [0, 93, 34.6, 33.6]]) glowRim.push({ x: -1199 + a, z: (y === 47 ? -1281.5 : y === 67 ? -1281 : -1280.5), w, d, y0: y - .7, y1: y - .1, c: AMBER });
   const at = frame(-1199, 30, z1, 'S');
   // colonnade towards the pads: ten brass-footed piers, a deep lit hall behind them, scales and crates in the windows
-  for (let k = 0; k <= 10; k++) { const u = -39 + k * 7.8; at(u, 7, .9, 1.5, 14, 1.8, 0xb7ab90); at(u, .7, .9, 2, 1.4, 2.3, BRASS); at(u, 14.3, .9, 2.2, .7, 2.5, 0x8c8472); at(u, 11.6, 1.95, .35, 1.6, .2, 0xffe2b0, { glow: 1.6 }); }
-  at(0, 15.4, .9, 82, 1.6, 2.6, 0x9c927c); at(0, 14.75, 2.25, 80, .14, .1, AMBER, { glow: 1.5 });
+  for (let k = 0; k <= 10; k++) { const u = -39 + k * 7.8; at(u, 7, .9, 1.5, 14, 1.8, 0xb7ab90, { solid: true }); at(u, .7, .9, 2, 1.4, 2.3, BRASS); at(u, 14.3, .9, 2.2, .7, 2.5, 0x8c8472); at(u, 11.6, 1.95, .35, 1.6, .2, 0xffe2b0, { glow: 1.6 }); }
+  at(0, 15.4, .9, 82, 1.6, 2.6, 0x9c927c, { solid: true }); at(0, 14.75, 2.25, 80, .14, .1, AMBER, { glow: 1.5 });
   for (let k = 0; k < 10; k++) { const u = -35.1 + k * 7.8; at(u, 6.2, .08, 5.6, 9.6, .1, 0x2a3034); at(u, 5.6, .16, 5, 8, .06, k % 3 ? 0xffcf90 : 0x9fd8d0, { glow: k % 3 ? .6 : .45 }); for (let j = 0; j < 4; j++) at(u - 1.9 + j * 1.27, 5.6, .24, .12, 8.2, .1, IRON); at(u, 5.2, .24, 5.2, .14, .1, IRON); at(u, 1.1, .3, 5.4, 1.2, .5, 0x6f6654); at(u - 1.2, 2.3, .26, 1.5, 1.2, .08, [0x8a4a32, 0x2b6e73, BRASS][k % 3]); at(u + 1.1, 2.1, .26, 1.1, .8, .08, 0x6b5a44); }
-  signs.push({ at, u: 0, y: 19.1, v: -3.5, w: 24, text: 'TARIFF HOUSE', color: '#ffd9a0' }, { at, u: 0, y: 15.4, v: 2.3, w: 10, text: 'WEIGHED IN THE OPEN', color: '#6ff0e0' });
-  // the great balance on the roof, readable from any pad and from the Dominion's rail above
-  put(-1199, 95.4, -1280.5, 7, 4.8, 7, 0x6f6654, { solid: true }); 
+  signs.push({ at, u: 0, y: 44.5, v: -9.7, w: 27, text: 'TARIFF HOUSE', color: '#ffd9a0' }, { at, u: 0, y: 15.4, v: 2.3, w: 10, text: 'WEIGHED IN THE OPEN', color: '#6ff0e0' });
+  // the dial's own stone: a sunk panel in a stepped surround
+  at(0, 28.6, -3.7, 17.6, 17.2, .5, 0xc4b796); at(0, 28.6, -3.42, 15.6, 15.2, .1, 0x3a3630); at(0, 37.6, -3.3, 19, .9, 1.4, 0xb7ab90); at(0, 19.6, -3.3, 19, .9, 1.4, 0xb7ab90);
+  // the forecourt closes the drop between the port's edge and the colonnade
+  put(-1199, 26.4, -1243, 82, 7.2, 6.2, 0x9c927c, { solid: true });
+  for (const x of [-1232, -1215, -1183, -1166]) { put(x, 30.45, -1242.4, 5, .9, 1.6, 0x6d7470, { solid: true }); put(x, 31.05, -1242.4, 4.6, .6, 1.2, 0x5f7d4a); }
 }
 export const BALANCE = Object.freeze({ x: -1199, y: 58.6, z: -1249.6, r: 7 }); // a dial on the Tariff House's south face, not on the roof: the lanes are overhead
 // Planted banks in the three-metre slots between the boulevard and the district decks
@@ -158,7 +174,7 @@ for (let x = -1136; x < -1014; x += 10) { const y = riseLower(x + 10); put(x + 5
 for (let x = -1084; x < -1012; x += 10) { const y = paveUpper(x); put(x + 5, y - 8, -1316.9, 9.8, 18, 4.9, 0x5a5f6a, { solid: true }); put(x + 5, y + 1.3, -1316.9, 9.4, .7, 4.2, (x / 10 | 0) & 1 ? 0x6a7f46 : 0x55713f); if ((x / 10 | 0) & 1) trees.push([x + 5, y + 1.5, -1316.9]); }
 
 // The corner where the turn meets the upper street, and party walls between the houses
-put(-1016.4, 48, -1291.5, 3.2, 24, 15, 0x6a5f58); put(-1016.4, 60.2, -1291.5, 3.8, .5, 15.6, BRASS);
+put(-1016.4, 48, -1291.5, 3.2, 24, 15, 0x6a5f58, { solid: true }); put(-1016.4, 60.2, -1291.5, 3.8, .5, 15.6, BRASS);
 for (const x of [-1070.5, -1053.5, -1036.5]) put(x, paveUpper(x) + 2.4, -1297.6, 1.2, 9, 2.4, 0x4a4640);
 for (const z of [-1301.5, -1282.5, -1263.5]) put(-997.6, paveEast(z) + 2.4, z, 2.4, 9, 1.2, 0x4a4640);
 // What the shops have put out on the new pavement: stock, boards and seats, always against the wall
@@ -185,10 +201,39 @@ for (let x = -1132; x < -1026; x += 3) put(x, riseLower(x) + .035, -1264.4, .07,
 for (const z of [-1268.2, -1261.4, -1259.2]) put(-1079, riseLower(-1079) + .035, z, 104 / Math.cos(LOW), .02, z === -1259.2 ? .35 : .07, z === -1259.2 ? 0xc8b888 : 0x6f6f66, { rz: LOW });
 for (const x0 of [-1096, -1034]) for (let k = 0; k < 6; k++) put(x0 + k * 1.1, riseLower(x0 + k * 1.1) + .035, -1252, .55, .02, 11, 0xd8d2bf, { rz: LOW });
 for (let k = 0; k < 6; k++) { const x = -1090 + k * 1.05; put(x + .5, riseUpper(x + .5) + .035, -1308, .55, .02, 11.2, 0xd8d2bf, { rz: -Math.atan(8 / 87) }); }
+// Planted corners close the slots where a pavement tapers back to the carriageway: a walker who strays meets a wall, not the drop
+const corner = (x0, x1, z0, z1, y) => { const x = (x0 + x1) / 2, z = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0; put(x, y - 5.8, z, w, 14, d, 0x6d7470, { solid: true }); put(x, y + 1.35, z, w - .16, .5, Math.max(.3, d - .3), 0x5f7d4a); };
+corner(-1018.4, -1016.7, -1300, -1299, 52.3); corner(-1016.7, -1014.4, -1301.7, -1299, 52.3);
+for (let k = 0; k < 7; k++) { // both ends of the market pavement
+  const edge = -1258 - 22 * (k + .15) / 7;
+  corner(-1134 + k, -1133 + k, -1280, edge, riseLower(-1133 + k)); corner(-1025 - k, -1024 - k, -1280, edge, riseLower(-1024 - k));
+}
+for (const [x, y, z0, z1] of [[-1145, 30, -1243.6, -1239.7], [-1095, 60, -1320.3, -1316.6]]) for (const s of [-1, 1]) put(x + s * 6.95, y - .1, (z0 + z1) / 2, 1.7, 1.8, z1 - z0, 0x8c8472, { solid: true });
+// Posts and lamps on the parapets, a kerb and flags on the new pavement, drains and patches in the road
+for (const [k, r] of DECK.rows.entries()) {
+  if (k % 4 || k < 6 || k > DECK.rows.length - 6) continue;
+  for (const side of ['left', 'right']) {
+    const e = r[side], [cx, , cz] = r.center, ox = e[0] - cx, oz = e[2] - cz, wide = Math.hypot(ox, oz); if (wide > 8.7) continue;   // open fronts carry no rail; bends are left clean
+    if (Math.abs(ox) > .01 && Math.abs(oz) > .01 && wide > 6.9) continue;
+    put(e[0], e[1] + .72, e[2], .42, 1.5, .42, 0x39474c); put(e[0], e[1] + 1.5, e[2], .56, .12, .56, BRASS); if (k % 8 === 0) put(e[0], e[1] + 1.7, e[2], .26, .3, .26, 0xffdfa6, { glow: 1.6 });
+  }
+}
+const UP = Math.atan((paveUpper(-1080) - paveUpper(-1022)) / 58), TURN = Math.atan((paveEast(-1306) - paveEast(-1254)) / 52), midU = roadHeight(DECK, -1051, -1302), midT = roadHeight(DECK, -1002, -1280);
+put(-1051, midU + .05, -1302, 60 / Math.cos(UP), .1, .34, 0xc4bda8, { rz: -UP }); put(-1002, midT + .05, -1280, .34, .1, 54 / Math.cos(TURN), 0xc4bda8, { rx: TURN });
+for (let x = -1080; x < -1021; x += 2.5) put(x, roadHeight(DECK, x, -1300.5) + .025, -1300.5, .07, .02, 2.9, 0x6f6f66);
+for (let z = -1306; z < -1253; z += 2.5) put(-1000.5, roadHeight(DECK, -1000.5, z) + .025, z, 2.9, .02, .07, 0x6f6f66);
+for (const [x, z, w, d, rz, rx] of [[-1118, -1249, 5, 2.6, LOW, 0], [-1060, -1255, 7, 2.2, LOW, 0], [-1040, -1249.5, 3, 3, LOW, 0], [-1030, -1310.5, 6, 2.4, -UP, 0], [-1066, -1305, 4, 2.6, -UP, 0], [-1010.5, -1270, 2.4, 6, 0, TURN], [-1005.5, -1290, 2.6, 4, 0, TURN]]) put(x, roadHeight(DECK, x, z) + .02, z, w, .02, d, 0x3f4d54, { rz, rx });
+for (const [x, z] of [[-1100, -1257.4], [-1050, -1257.4], [-1070, -1302.6], [-1040, -1302.6]]) { const y = roadHeight(DECK, x, z); for (let k = 0; k < 5; k++) put(x - .6 + k * .3, y + .04, z, .12, .05, .7, 0x20262a); }
+// The market's first houses get cornices, sills and balconies, so old and new read as one street
+for (const [x, h, c, plain] of [[-1119, 15, 0x7d7362, 0], [-1101, 21, 0x4d6460, 1], [-1082, 11, 0x5f5975, 1], [-1063, 24, 0x7d7565, 0], [-1044, 18, 0x566a6d, 1]]) {
+  const y = x === -1082 ? riseLower(x) : riseLower(x + 7), f = frame(x, y, -1271, 'S'); f(0, h - .5, .35, 14.6, .9, .8, c); f(0, h - 1.3, .2, 14.4, .25, .5, c);
+  if (!plain) continue;
+  for (let level = 6; level < h - 1.5; level += 4) { f(0, level - 1.35, .18, 14.2, .22, .4, c); for (const off of [-6, -2, 2, 6]) { f(off, level - 1, .22, 3, .16, .5, CREAM); f(off, level + .95, .16, 3, .2, .34, c); if ((off + level + x) % 3 === 0) { f(off, level - 1, .8, 3.2, .14, 1.4, IRON); f(off, level - .5, 1.45, 3.2, .85, .07, 0x3f4a50); f(off - .6, level - .7, 1.1, 1.2, .5, .4, 0x5f7d4a); } } }
+}
 // The retaining wall under the lower street, as the port sees it: buttresses, lamplit store niches, a painted service band
 for (let x = -1134; x < -1014; x += 10) {
   const top = riseLower(x) + .6, h = top - 30; if (h < 1.4) continue;
-  put(x, 30 + h / 2, -1240.35, 1.1, h + .3, .7, 0x4f5753); if (h > 4) { const w = 6.4, n = Math.min(h - 1.6, 5); put(x + 5, 30.5 + n / 2, -1240.5, w, n, .12, 0x3a2f28, {}); put(x + 5, 30.5 + n - .3, -1240.35, w - .6, .14, .2, 0xffd59a, { glow: 1.5 }); put(x + 5, 30.7 + n, -1240.3, w + .5, .35, .5, 0x8c8472); for (let k = 0; k < 4; k++) { const ch = .8 + (k * 7 + x * 3 & 3) * .35; put(x + 2.8 + k * 1.45, 30.5 + ch / 2, -1240.25, 1.2, ch, .4, SALVAGE[(k + (x & 7)) % 6]); } }
+  if (h > 3.5) { put(x, 30 + h / 2, -1240.4, 1, h, .6, 0x868c84); put(x, 30 + h, -1240.4, 1.5, .4, .9, 0xb7ab90); } if (h > 4) { const w = 6.4, n = Math.min(h - 1.6, 5); put(x + 5, 30.5 + n / 2, -1240.5, w, n, .12, 0x3a2f28, {}); put(x + 5, 30.5 + n - .3, -1240.35, w - .6, .14, .2, 0xffd59a, { glow: 1.5 }); put(x + 5, 30.7 + n, -1240.3, w + .5, .35, .5, 0x8c8472); for (let k = 0; k < 4; k++) { const ch = .8 + (k * 7 + x * 3 & 3) * .35; put(x + 2.8 + k * 1.45, 30.5 + ch / 2, -1240.25, 1.2, ch, .4, SALVAGE[(k + (x & 7)) % 6]); } }
   put(x + 5, 30.35, -1240.4, 9, .3, .3, k5(x));
 }
 function k5(x) { return (x / 10 | 0) & 1 ? BRASS : 0x25272e; }
@@ -214,7 +259,8 @@ export const UNDER = UNDERSTORY.map(understory);
 
 // ---------------------------------------------------------------- solids
 const solidOf = b => ({ x0: b.x - b.w / 2, x1: b.x + b.w / 2, y0: b.y0, y1: b.y1, z0: b.z - b.d / 2, z1: b.z + b.d / 2 });
-export const fabricBoxes = [...UNDER.flatMap(u => [...u.hull, ...u.shacks]).map(solidOf), ...blocks.map(solidOf), ...walls, ...pieces.filter(p => p.solid).map(p => solidOf({ ...p, y0: p.y - p.h / 2, y1: p.y + p.h / 2 }))];
+// Nobody parks or arrives on a ledge: a district's own deck is the only floor that counts as being there.
+export const fabricBoxes = [...UNDER.flatMap(u => [...u.hull, ...u.shacks]).map(b => ({ ...solidOf(b), noland: true })), ...blocks.map(solidOf), ...walls, ...pieces.filter(p => p.solid).map(p => solidOf({ ...p, y0: p.y - p.h / 2, y1: p.y + p.h / 2 }))];
 const SIZE = 40, grid = new Map();
 for (const b of fabricBoxes) for (let i = Math.floor(b.x0 / SIZE); i <= Math.floor(b.x1 / SIZE); i++) for (let j = Math.floor(b.z0 / SIZE); j <= Math.floor(b.z1 / SIZE); j++) { const k = i * 4096 + j; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(b); }
 export function fabricNear(x, z, r, out) {
