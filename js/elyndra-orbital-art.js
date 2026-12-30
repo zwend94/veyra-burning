@@ -5,7 +5,7 @@ import {paintElyndra as old} from './planet-art.js';
 import {smoothstep as s} from './celestial.js';
 const mix=(a,b,t)=>a+(b-a)*t,fract=x=>x-Math.floor(x);
 const hash=(x,y,z)=>fract(Math.sin(x*127.7+y*281.7+z*79.3)*43758.5453);
-function n(x,y,z){const a=Math.floor(x),b=Math.floor(y),c=Math.floor(z),u=s(0,1,fract(x)),v=s(0,1,fract(y)),w=s(0,1,fract(z));const r=(dy,dz)=>mix(hash(a,b+dy,c+dz),hash(a+1,b+dy,c+dz),u);return mix(mix(r(0,0),r(1,0),v),mix(r(0,1),r(1,1),v),w);}
+function n(x,y,z){const a=Math.floor(x),b=Math.floor(y),c=Math.floor(z),u=s(0,1,fract(x)),v=s(0,1,fract(y)),w=s(0,1,fract(z));const p=a+1,q=b+1,r=c+1;return mix(mix(mix(hash(a,b,c),hash(p,b,c),u),mix(hash(a,q,c),hash(p,q,c),u),v),mix(mix(hash(a,b,r),hash(p,b,r),u),mix(hash(a,q,r),hash(p,q,r),u),v),w);}
 const rgb=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255].map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),low=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t));
 const deep=rgb(0x102f3f),sea=rgb(0x236b76),reef=rgb(0x68b1ad),coast=rgb(0x93b192),forest=rgb(0x315f4d),green=rgb(0x548267),mineral=rgb(0x393438),ash=rgb(0x79564a),lava=rgb(0xe78d47),cloud=rgb(0xc1d8cd);
 export function paintElyndraBasins(x,y,z,c){

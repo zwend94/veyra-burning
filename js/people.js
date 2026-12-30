@@ -795,6 +795,8 @@ export function animatePerson(g, s, dt) {
     ax = lerp(ax, 0.25 * side, buckle * (1 - fall)); ax = lerp(ax, -0.1, fall); az = lerp(az, side * (side > 0 ? 1.25 : 0.7), fall); ex = lerp(ex, side > 0 ? -0.7 : -0.25, buckle);
     arm.rotation.set(ax, 0, az); fore.rotation.set(ex, 0, 0);
   }
+  // authored performance (anim-player.js), for rigs that have one; combat, aiming and the legs below are unaffected
+  ud.perform?.apply(g, s, st, dt);
 
   // melee: stance, twist and knock-back over the free pose
   const bl = st.blade * alive, blk = st.block * alive, stag = st.stag * alive, cast = st.cast * alive, mel = Math.max(bl, blk, st.sw * alive);

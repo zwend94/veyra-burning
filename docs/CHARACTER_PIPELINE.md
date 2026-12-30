@@ -26,7 +26,7 @@ The owner approved the MakeHuman source on 2026-12-30, first for Malek, Carnivor
 
 ## How the named figures work
 
-- `js/character-models.js` dresses an ordinary `js/people.js` rig. The rig's own joints become the bones of the streamed skin, so existing walking, combat and talking poses, collision and blades work unchanged and there are no clips.
+- `js/character-models.js` dresses an ordinary `js/people.js` rig. The rig's own joints become the bones of the streamed skin, so existing walking, combat and talking poses, collision and blades work unchanged, and a model carries no clips of its own (authored performances drive the joints: [ANIMATION_PIPELINE.md](ANIMATION_PIPELINE.md)).
 - The built-in figure stays on screen until the model arrives, and also if it fails to load.
 - Tiers follow the existing quality resolver: the chosen tier within 18 m, Low beyond. A released model stays leased for 3 seconds so a handover does not load it twice.
 - The model belongs to a person, not a look. `heroLook()` and `FIGURES` in `people.js` choose it. A generated person who copies a named look never wears that person's model.

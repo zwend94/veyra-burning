@@ -3,6 +3,7 @@
   'use strict';
   const channels = new Set(['uncaught','rejection','webgl-init','asset-load','development-test']);
   const zones = new Set(['city','space','footings','deeps','silt','kharuun','kharuun-orbit','elyndra','elyndra-orbit','chandra','chandra-orbit','habes','habes-orbit']);
+  const named = c => zones.has(c.zone) || (c.registered === true && /^[a-z][a-z0-9-]{0,39}$/.test(c.zone)); // a shipped world's own zone
   const modes = new Set(['title','foot','fly','drive','flight','ground','ship','car','orbit']);
   const maxEvents = 8, pending = [], sent = new Set(), handled = new WeakSet();
   let sdk, config, context = () => ({}), disabled = false, attempts = 0;
@@ -11,7 +12,7 @@
   function contextTags() {
     try {
       const c = context() || {};
-      return {zone: zones.has(c.zone) ? c.zone : 'other', quality: [0,1,2].includes(c.quality) ? String(c.quality) : 'unknown',
+      return {zone: named(c) ? c.zone : 'other', quality: [0,1,2].includes(c.quality) ? String(c.quality) : 'unknown',
         mode: modes.has(c.mode) ? c.mode : 'other'};
     } catch { return {zone:'other',quality:'unknown',mode:'other'}; }
   }
