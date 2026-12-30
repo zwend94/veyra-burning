@@ -1,0 +1,34 @@
+// Friends' requests and the home table. node tests/calls.mjs
+import assert from 'node:assert/strict';
+import { imp } from './node-dom.mjs';
+const { G } = await imp('core.js'), R = await imp('rpg.js'), Rel = await imp('relations.js'), C = await imp('calls.js'), T = await imp('table.js'), D = await imp('deeds.js');
+await imp('deeds-veyra.js'); await imp('crisis.js');
+const fresh = () => { G.flags = {}; G.credits = 0; G.cargo = {}; G.rpg = null; R.rpgState().bag.length = 0; };
+
+for (const c of C.calls()) {
+  assert.ok(R.def(c.item), 'no item ' + c.item);
+  for (const [id] of c.reward.items || []) assert.ok(R.def(id), 'no item ' + id);
+}
+for (const p of ['tamsin', 'deke', 'moth', 'sprat']) assert.equal(C.calls().filter(c => c.person === p).length, 2, p);
+
+fresh();
+assert.equal(C.callFrom('moth'), null, 'strangers ask nothing');
+Rel.nudge('moth', 32, 'x');
+let c = C.callFrom('moth'); assert.equal(c.stage, 'friend'); assert.ok(!c.canGive && !c.canOwn);
+assert.ok(!C.answer('moth', 'give').ok); assert.ok(C.callFrom('moth'), 'declining or failing leaves it waiting');
+R.addItem('glass_candy', 3);
+const r = C.answer('moth', 'give'); assert.ok(r.ok, r.why); assert.equal(R.itemCount('glass_candy'), 0); assert.equal(G.credits, 350);
+assert.equal(C.callFrom('moth'), null, 'paid once');
+assert.ok(D.deeds(G.flags).some(d => d.id === 'call.moth.friend'));
+
+// the home table
+fresh();
+assert.deepEqual(T.waiting(), []);
+for (const row of T.tableItems()) for (const [id] of row.reward?.items || []) assert.ok(R.def(id), 'no item ' + id);
+D.record('warrant.glass', 'talk'); 
+const post = T.waiting(); assert.equal(post.length, 1); assert.equal(post[0].from, 'Rivet Annagh');
+assert.ok(T.claim(post[0].key).ok); assert.equal(R.itemCount('circuit'), 1);
+assert.deepEqual(T.waiting(), [], 'claimed once'); assert.ok(!T.claim(post[0].key).ok);
+D.record('warrant.glass', 'bribe'); assert.equal(T.waiting()[0].reward, undefined, 'a bribe leaves only a note');
+assert.equal(new Set(T.tableItems().filter(q => q.id.startsWith('warrant.')).map(q => q.id)).size, 9);
+console.log('calls and table: ok');

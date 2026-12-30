@@ -2,6 +2,7 @@
 import * as Rel from './relations.js';
 import { bondOf, BONDS, courier, giftList, give, giftsGiven, favor, askFavor, perkText, rankWith } from './bonds.js';
 import { merchant } from './merchants.js';
+import { callFrom, answer } from './calls.js';
 
 export function openContacts(onClose) {
   // the character screen that asked for this has to close first
@@ -28,7 +29,7 @@ function board({ $, button, openSheet }, audio, G, onClose) {
       const grid = $('div', 'list', body);
       for (const c of people.filter(c => c.world === sh.tab)) {
         const card = $('div', 'card' + (rankWith(c.id) >= 2 ? ' on' : ''), grid), head = $('b', '', card); $('span', '', head, c.name); $('span', '', head, standing(c));
-        const f = favor(c.id); $('small', '', card, f?.ok ? 'Has a favor ready for you' : f?.why && rankWith(c.id) >= 2 ? f.why : rankWith(c.id) >= 2 ? `Benefit: ${perkText(c.id)}` : 'A gift is a good beginning');
+        const f = favor(c.id); if (callFrom(c.id)) $('small', 'call', card, 'Is asking something of you'); $('small', '', card, f?.ok ? 'Has a favor ready for you' : f?.why && rankWith(c.id) >= 2 ? f.why : rankWith(c.id) >= 2 ? `Benefit: ${perkText(c.id)}` : 'A gift is a good beginning');
         button(card, 'Open', 'btn small', 'who-' + c.id, () => { who = c.id; said = ''; draw(); });
       }
     });
@@ -40,6 +41,12 @@ function board({ $, button, openSheet }, audio, G, onClose) {
     const shops = b.shops.map(id => merchant(id)?.name).filter(Boolean); if (shops.length) $('small', '', top, `${rank ? 'Better prices' : 'Friends pay less'} at ${shops.join(' and ')}`);
     if (b.kept) { const m = merchant(b.kept[0]); if (m) $('small', '', top, `${m.name} keeps something back for friends`); }
     if (f) { const k = button(top, f.name, 'btn small', 'favor', () => { const r = askFavor(c.id); done(r, r.line); }); k.disabled = !f.ok; if (!f.ok) $('small', '', top, f.why); }
+    const call = callFrom(c.id);
+    if (call) {
+      $('p', 'note call', top, call.ask);
+      const give = button(top, `Bring ${call.n} ${call.name} (you hold ${call.have})`, 'btn small', 'call-give', () => { const r = answer(c.id, 'give'); done(r, r.line); }); give.disabled = !call.canGive;
+      const own = button(top, `${call.own.t} [${call.ownWhy}]`, 'btn small', 'call-own', () => { const r = answer(c.id, 'own'); done(r, r.line); }); own.disabled = !call.canOwn;
+    }
     button(top, 'Back to everyone', 'btn small', 'back', () => { who = null; said = ''; draw(); });
     const gifts = giftList(c.id);
     $('p', 'note', body, gifts.length ? `Give something from your pack. Each kind of gift counts once${fee ? `, and the courier from here takes ${fee} cr` : ''}. ${giftsGiven(c.id)} given so far.` : 'Nothing in your pack that would do as a gift.');
