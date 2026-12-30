@@ -92,4 +92,60 @@ assert.equal((await library.listing()).length, rows.length + 1);
 const pack = createAssetCatalog([{ id: 'fixture', assets: ['fixture-crate'] }], io).open('fixture');
 assert.ok((await pack.acquire('fixture-crate')).scene);
 pack.close(); empty();
-console.log('asset catalogs: scoped declarations, dependencies, ten open/close cycles, cancellation, late release and manifest shards');
+// The registry cap is per shard, not the combined metadata catalogue. Keep
+// actual model loads lazy and the scope/lease budgets unchanged across packs.
+const before = await library.listing();
+const makeShard = name => Array.from({ length: 130 }, (_, i) => ({ ...source, id: `${name}-${i}` }));
+const aRows = makeShard('pack-a'), bRows = makeShard('pack-b'), cRows = makeShard('pack-c');
+await Promise.all([library.addShard(aRows), library.addShard(bRows)]);
+assert.equal((await library.listing()).length, before.length + 260);
+await library.addShard(cRows);
+const combined = await library.listing();
+assert.equal(combined.length, before.length + 390);
+assert.equal(new Set(combined.map(row => row.id)).size, combined.length);
+assert.deepEqual(combined.slice(0, before.length), before);
+assert.equal(library.usage().bytes, 0);
+empty();
+// The published rows are snapshots, not references to caller-owned metadata.
+aRows[0].id = 'mutated-input';
+assert.ok(combined.some(row => row.id === 'pack-a-0'));
+assert.ok(!(await library.listing()).some(row => row.id === 'mutated-input'));
+const combinedCatalog = createAssetCatalog([
+  { id: 'pack-a', assets: ['pack-a-0'] },
+  { id: 'pack-b', assets: ['pack-b-0'] },
+  { id: 'pack-c', assets: ['pack-c-0'] },
+], io);
+const packA = combinedCatalog.open('pack-a'), packB = combinedCatalog.open('pack-b'), packC = combinedCatalog.open('pack-c');
+const modelA = await packA.acquire('pack-a-0');
+await packB.acquire('pack-b-0');
+await assert.rejects(packA.acquire('pack-c-0'), /outside package pack-a/);
+const resident = library.resources(), usage = library.usage();
+// Failed submissions are transactional, even when a duplicate is late in a
+// shard or in another simultaneously registered shard and a model is leased.
+await assert.rejects(library.addShard([{ ...source, id: 'not-published' }, { ...source, id: 'pack-b-0' }]), /manifest asset id/);
+await assert.rejects(library.addShard([{ ...source, id: source.id }]), /manifest asset id/);
+await assert.rejects(library.addShard([{ ...source, id: 'same-shard' }, { ...source, id: 'same-shard' }]), /manifest asset id/);
+await assert.rejects(library.addShard(Array.from({ length: ASSET_LIMITS.registry + 1 }, (_, i) => ({ id: 'oversize-' + i }))), /manifest shard limit/);
+await assert.rejects(library.addShard([{ id: 'oversize-bytes', metadata: 'é'.repeat(ASSET_LIMITS.manifestBytes / 2) }]), /manifest shard limit/);
+assert.deepEqual(await library.listing(), combined);
+assert.deepEqual(library.resources(), resident);
+assert.deepEqual(library.usage(), usage);
+assert.ok(modelA.scene);
+const contested = [{ ...source, id: 'contested' }];
+const results = await Promise.allSettled([library.addShard(contested), library.addShard(contested)]);
+assert.equal(results.filter(result => result.status === 'fulfilled').length, 1);
+assert.match(results.find(result => result.status === 'rejected').reason.message, /manifest asset id/);
+assert.equal((await library.listing()).length, combined.length + 1);
+const modelC = await packC.acquire('pack-c-0');
+assert.ok(modelC.scene);
+assert.equal(library.resources().resident, 3);
+packB.close();
+assert.equal(library.resources().resident, 2);
+assert.equal(library.resources().leases, 2);
+assert.equal(library.resources().gpuBytes, resident.gpuBytes);
+assert.equal(library.usage().bytes, usage.bytes);
+assert.ok(modelA.scene && modelC.scene);
+packA.close(); packC.close();
+assert.deepEqual(library.usage(), { bytes: 0, triangles: 0, loading: 0, queued: 0 });
+empty();
+console.log('asset catalogs: scoped declarations, dependencies, ten open/close cycles, cancellation, late release and manifest shards (390+ unique added rows, transactional rejection and lease isolation)');
