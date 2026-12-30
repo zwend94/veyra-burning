@@ -1,0 +1,121 @@
+name: Main objective explicit HUD lifetime (review only)
+on:
+  push:
+    branches: [diagnostic/main-objective-keyboard-20261230]
+permissions:
+  contents: read
+jobs:
+  objective-lifetime:
+    name: Mission manual visibility ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: cb93f3a35cb4ad30f3c7ba127caff42b4d4ea427
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Exact current ordinary mission controls
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "cb93f3a35cb4ad30f3c7ba127caff42b4d4ea427"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          cat > tests/objective-lifetime-review-only.cjs <<'EOF'
+          // Actual rendered mission control taps/clicks and ordinary input-driven early opening.
+          const path=require('path'),{run}=require('./lib.cjs');
+          const phone=process.argv[2]==='phone',tag=phone?'phone':'desktop';
+          run(async p=>{
+            if(phone) await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
+            await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
+            const state=()=>p.go(()=>{
+              const panel=document.querySelector('.tl .obj:not(.job)'),restore=document.querySelector('.objective-restore[aria-label="Mission"]');
+              const ob=VB.missions.objective();
+              return {title:ob?.title,text:ob?.text,sub:ob?.sub||'',panel:!panel.hidden,restore:!restore.hidden,visiblePanel:!!panel.offsetParent,visibleRestore:!!restore.offsetParent,summary:restore.querySelector('.objective-summary').textContent,aria:restore.getAttribute('aria-expanded'),renderText:panel.querySelector('p').innerText,renderSub:panel.querySelector('small').innerText,ui:VB.ui.isOpen(),alive:VB.P.alive};
+            });
+            const activate=async sel=>{const l=p.locator(sel);await l.waitFor({state:'visible'});if(phone)await l.tap();else await l.click();await p.sim(.2);};
+            const pressY=async()=>{await p.keyboard.press('KeyY');await p.sim(.2);};
+            const hide=()=>phone?activate('.tl .obj:not(.job) .objective-hide'):pressY();
+            const restore=()=>phone?activate('.objective-restore[aria-label="Mission"]'):pressY();
+            const check=(s,open,label)=>p.ok(s.panel===open&&s.restore===!open&&s.aria===String(open)&&s.ui===false&&(open?s.visiblePanel:s.visibleRestore)&&s.summary===s.text&&s.renderText===s.text,label+' '+JSON.stringify(s));
+            const play=async re=>p.evaluate(async re=>(await PILOT).play(1,120000,500,()=>new RegExp(re).test(B.obj())),re);
+            await p.sim(.2);
+            let start=await state();p.ok(/Odessa/.test(start.text),'fresh Halden actual objective');
+            if(!phone){
+              const lock=await p.go(()=>{const e=document.querySelector('.tl .obj:not(.job) .objective-hide'),b=e.getBoundingClientRect(),top=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return {pointerLock:document.pointerLockElement?.id||null,hit:top?.id||top?.className,shortcut:e.getAttribute('aria-keyshortcuts'),label:e.textContent};});
+              console.log('desktop actual pointer capture and visible control cue '+JSON.stringify(lock));
+              p.ok(lock.shortcut==='Y'&&lock.label.includes('Y'),'desktop advertises the actual primary keyboard shortcut');
+              if(start.panel)await hide();
+              check(await state(),false,'actual Y collapses primary card');
+              await restore();
+            }else if(!start.panel)await restore();
+            check(await state(),true,'manual main card expanded');
+            await p.shot('objective-lifetime-'+tag+'-expanded');
+            await hide();check(await state(),false,'actual manual Hide collapses main card');
+            if(phone)await activate('.tb[data-act="map"]');else{await p.keyboard.press('KeyM');await p.sim(.2);}
+            await p.locator('.map header').waitFor({state:'visible'});
+            p.ok((await state()).ui,'actual Map opened');
+            // Existing modal guard ignores actions within the first 180ms.
+            await p.waitForTimeout(230);
+            await activate('.map header button:text-is("Close")');
+            await p.waitForFunction(()=>!VB.ui.isOpen(),null,{timeout:6000,polling:50});
+            await p.sim(.2);
+            check(await state(),false,'manual Hide preserved after map close');
+            let r=await play('Board the Kestrel');await p.sim(.15);p.ok(r.done&&r.deaths===0,'ordinary input advances to Board the Kestrel');
+            let current=await state();p.ok(current.text!==start.text,'naturally changed objective instructions');
+            check(current,false,'manual Hide preserved across actual mission progression');
+            await p.shot('objective-lifetime-'+tag+'-hidden-next');
+            await restore();check(await state(),true,'manual Restore opens current instruction');
+            await p.waitForTimeout(6900);await p.sim(.15);
+            check(await state(),true,'manual Restore beyond automatic 6.5s preview timeout');
+            r=await play('hold alongside');await p.sim(.1);p.ok(r.done&&r.deaths===0,'ordinary input boards and reaches hold-alongside lesson');
+            current=await state();check(current,true,'manual Restore persists across next natural instruction');
+            r=await play('Holding: [1-9][0-9]?%');await p.sim(.1);let count=await state();
+            p.ok(r.done&&r.deaths===0&&count.text===current.text&&count.sub!==current.sub&&/Holding:/.test(count.sub),'ordinary flight changes visible objective progress counter '+JSON.stringify(count));
+            check(count,true,'manual Restore preserved while actual progress counter updates');
+            p.ok(count.renderSub===count.sub,'HUD renders actual changing counter');
+            await p.shot('objective-lifetime-'+tag+'-counter');
+            await hide();check(await state(),false,'actual Hide during flight still works');
+            await p.sim(.3);check(await state(),false,'Hide stays across counter update');
+            console.log('PT002 ordinary rendered controls complete; save persistence not required or asserted');
+          },{w:phone?390:1280,h:phone?844:720,touch:phone,tap:phone}).catch(e=>{console.error(e);process.exitCode=1});
+          EOF
+          rc=0
+          node tests/objective-tracker.cjs 2>&1 | tee ci-results/native.log || rc=$?
+          node tests/objective-lifetime-review-only.cjs "$PROFILE" 2>&1 | tee ci-results/objective-lifetime.log || rc=$?
+          git diff --exit-code -- js css assets || rc=1
+          test "$rc" = 0
+      - name: Preserve actual captures and metrics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: objective-lifetime-${{ matrix.profile }}-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/objective-lifetime-*.png
+          retention-days: 7
