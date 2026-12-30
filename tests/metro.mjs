@@ -145,6 +145,34 @@ for(const id of ['metro-transit-platform','metro-sidewalk-service','metro-civic-
  assert.ok(used.assetTriangles-used.kitTriangles<=45000&&used.kitTriangles<=18000,'over an allowance at '+id);
  M.updateMetro(V3(20000,30,20000),1,2);
 }
+// Near-field detail counts towards the same allowances, never costs a model its place, and leaves cleanly.
+{
+ const [rows,{assetResources}]=await Promise.all([imp('asset-library.js').then(m=>m.assetManifest()),imp('asset-library.js')]),cost=id=>rows.find(a=>a.id===id).triangles;
+ const models=ids=>ids.reduce((n,id)=>n+cost(landmarkModel(id))*P.parts.filter(p=>p.slot===id&&p.at).length,0);
+ const shrunk=()=>{let n=0;W.roots.city.getObjectByName('dominion-quarter').traverse(o=>{if(o.isInstancedMesh)for(let i=0;i<o.count;i++)if(o.instanceMatrix.array[i*16+5]===0)n++;});return n;};
+ const settle=async(eye,q)=>{let was='';for(let i=0,same=0;i<200&&same<8;i++){M.updateMetro(eye,.6,q);await new Promise(r=>setTimeout(r,15));const m=M.metroStats(),key=JSON.stringify([m.assetSlots,m.details,m.assetTriangles]);same=key===was?same+1:0;was=key;}return M.metroStats();};
+ report.detail=[];
+ for(const quality of [1,2])for(const p of P.parts.filter(p=>['metro-corner-storefront','transit-stop','cargo-crate'].includes(p.slot)&&p.at&&!(p.slot==='cargo-crate'&&P.parts.find(q=>q.slot===p.slot&&q.at)!==p))){
+  const slot=p.slot,eye=V3(...p.at).add(V3(0,2,0)),away=eye.clone().add(V3(0,70,0)),cap=quality===1?45000:90000;
+  const plain=await settle(away,quality),resident=assetResources().leases;assert.deepEqual(plain.details,[]);
+  for(let pass=0;pass<2;pass++){
+   const close=await settle(eye,quality);
+   // The best tier the room allows, and the original only where not even Medium fits.
+   const left=cap-(close.assetTriangles-close.kitTriangles),shown=close.details.find(id=>id.startsWith(slot+'-'));
+   if(quality===2&&shown!==slot+'-high')assert.ok(left+(shown?cost(shown):0)<cost(slot+'-high'),'High left out with room to spare at '+slot);
+   if(!shown)assert.ok(left<cost(slot+'-medium'),'detail left out with room to spare at '+slot);
+   assert.ok(plain.assetSlots.every(id=>close.assetSlots.includes(id)),'detail displaces no model');
+   assert.equal(close.assetTriangles,models(close.assetSlots)+close.details.reduce((n,id)=>n+cost(id),0),'every detail triangle is counted');
+   assert.ok(close.kitTriangles<=18000&&close.assetTriangles-close.kitTriangles<=cap,'over an allowance at '+slot+' '+JSON.stringify(close));
+   assert.ok(shrunk()>=3*close.details.length&&assetResources().leases===resident+close.assetSlots.length-plain.assetSlots.length+close.details.length,'one lease a detail copy');
+   if(!pass)report.detail.push([quality,slot,close.details,close.kitTriangles,close.assetTriangles-close.kitTriangles]);
+   const back=await settle(away,quality);
+   assert.deepEqual([back.details,back.assetTriangles,shrunk(),assetResources().leases],[[],models(back.assetSlots),0,resident+back.assetSlots.length-plain.assetSlots.length],'detail leaves cleanly');
+  }
+  M.updateMetro(V3(20000,30,20000),1,2);
+ }
+ assert.ok(report.detail.some(r=>r[0]===2&&r[2].includes('transit-stop-high'))&&report.detail.some(r=>r[2].includes('metro-corner-storefront-medium')),'detail appears where there is room');
+}
 // Each reused surface model must mount through the real metropolitan stream,
 // retain its canonical instanced geometry, keep its region finish and dispose
 // only the variant materials on eviction. Do not replace the authored plan.

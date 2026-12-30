@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: closer detail on stations, shops and working craft
+- At Medium and High graphics, ten existing models gain real detail when you come near: the cargo tug, docking arm, station hub, habitat ring, hangar bay, Elyndra survey skiff, transit shelter, corner shop, dining booth and cargo crate.
+- In the Dominion Quarter, detail appears only where the district's existing triangle allowance has room. Its corner shops mostly keep their original look for now.
+- Low graphics, saves, collision and controls are unchanged.
+
 ## Unreleased: Halden frontage kit (assets only)
 - Six new street-front bays with stocked interiors, three furnished room sets, four Kharuun street fronts, three civilian hover craft and four civilians, each with three detail levels, are in the model library. No place in the game uses them yet.
 

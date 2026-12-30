@@ -43,6 +43,10 @@ Actual hosted matched evidence at runtime source `1cc8753` and baseline `23ffc9a
 
 Preflight (2026-12-28 22:56 UTC): fal's live read-only image-to-3D model search returned Seed3D 3.0 and Hunyuan 3D v3.6 (the latter $1.30 image-to-3D/$1.40 text-to-3D per job); free-availability query returned Unknown tool. Magnific live start returned Free tier and 3D generation discoverable, but it does not establish a free shape-preserving rig/clip workflow. The narrow GLB loader requires existing bounds, material groups, animation nodes and validated economy; an unverified externally generated mesh would change the exact original asset and require costly retopology/retargeting. The owner-authorized native original builders were therefore used directly, preserving identity/mesh performance; no source upload, generated provider job, spend or credits consumed. Existing #223 finish applies by canonical asset family across all tiers; no invented plugin output.
 
+### Forge variants
+
+Ten more models have Medium and High variants made by the shared generators in `tools/forge`: cargo tug, Elyndra monitoring skiff, docking arm, station hub, habitat ring, hangar bay, corner store shell, transit shelter, Zenith dining booth and cargo crate. [The forge record](asset-fidelity/forge/README.md) has the costs, pictures, limits and the steps for adding a model. The Dominion Quarter draws its models as shared instances, so `js/metro.js` swaps in detail for the nearest copy of each only, inside the district's existing triangle allowance; ordinary models always come first.
+
 ## Prologue bridge and flagship
 
 | Id | Where it goes | Notes |
