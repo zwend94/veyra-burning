@@ -1,7 +1,7 @@
 
 ## Sevenbridge heap check: main has the problem, partly fixed — 2026-12-30
 
-Software Chromium in a 4-core container, plus one GitHub-hosted run. No physical device. `chandra-seven-browser` allows 245 MB on desktop and 260 MB on touch at the notice board, read without forcing a collection. The ceilings were not changed.
+Software Chromium in a 4-core container, plus one GitHub-hosted run. No physical device. `chandra-seven-browser` allowed 245 MB on desktop and 260 MB on touch at the notice board, read without forcing a collection. The owner replaced that reading on 2026-12-30; the new check is below.
 
 **Main fails it by chance.** After a forced collection the town holds 179 MB every time (JavaScript 51, buffers 118, browser 10). The rest of a reading is garbage, so the result depends on when the browser last collected.
 
@@ -13,7 +13,22 @@ Software Chromium in a 4-core container, plus one GitHub-hosted run. No physical
 | At the notice board, touch (ceiling 260), two browsers at once (2 pairs) | 298, 310 | 242, 258 |
 | GitHub-hosted job, desktop / touch (1 run each) | 189 / 242, pass | 228 / 245, pass |
 
-**Not fully fixed.** The peak is 29 to 64 MB lower and the worst reading fell from 322 to 268. The check can still fail: alone, 3 of 8 readings were over 245 here against 2 of 8 on main. Main reads lower when its own buffer churn happens to trigger a collection just before the reading; without the churn the browser collects less often. What is left is ordinary JavaScript garbage (up to about 50 MB) and canvas and page objects (about 20 MB), spread over many small sources.
+**The old check could still fail.** The peak is 29 to 64 MB lower and the worst reading fell from 322 to 268. Alone, 3 of 8 readings were over 245 here against 2 of 8 on main. Main reads lower when its own buffer churn happens to trigger a collection just before the reading; without the churn the browser collects less often. What is left is ordinary JavaScript garbage (up to about 50 MB) and canvas and page objects (about 20 MB), spread over many small sources.
+
+**The check now (owner-approved).** It polls memory from launch to the notice board for the peak, then forces a collection for the live figure. Scene limits are unchanged.
+
+| MB | Ceiling | Main | This change |
+|---|---|---|---|
+| Live, desktop | 190 | 179–180 (7 runs) | 179–181 (7) |
+| Live, touch | 190 | 175–176 (7) | 175–176 (7) |
+| Peak, desktop, alone | 280 | 296, 316, 317 | 260, 261, 266, 270 |
+| Peak, desktop, two browsers at once | 280 | 265, 270, 270, 271 | 241, 243, 244, 252 |
+| Peak, touch, alone | 260 | 255, 268, 298 | 233, 239, 248, 249 |
+| Peak, touch, two browsers at once | 260 | 299, 304, 312, 317 | 247, 250, 250, 252 |
+
+- It fails on main's code (peak 296) and on a planted 15 MB leak (live 195), which the old reading could not reliably see.
+- Live is held 55 to 70 MB tighter than the old ceilings. Touch keeps 260, now for the whole trip. The desktop peak ceiling is 280, above the old 245, because a peak is always at least as high as one reading and this change reaches 270.
+- The peak still varies with timing: main can pass on desktop when two browsers share the machine. Judge a peak failure by running the job alone.
 
 **What was wasted.** Flying from Halden to Sevenbridge dropped 99.9 MB of typed arrays; 37.9 MB after the hull and city changes, before figures and shared hulls were added. Sources: merging and indexing kits, one-off and shared orbit hulls, figure templates, interior batches.
 

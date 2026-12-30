@@ -2,9 +2,9 @@
 
 ## Sevenbridge heap check, 2026-12-30
 
-Main has the problem, so it does not come from #502. Branch `claude/sevenbridge-heap` lowers the trip's peak from 281–322 MB to 252–258, but `chandra-seven-browser` can still read over 245 on desktop. Evidence and wrong turns: [QA](QA_REPORT.md#sevenbridge-heap-check-main-has-the-problem-partly-fixed--2026-12-30).
+Main has the problem, so it does not come from #502. Branch `claude/sevenbridge-heap` lowers the trip's peak from 281–322 MB to 252–258, and `chandra-seven-browser` now measures what matters. Evidence and wrong turns: [QA](QA_REPORT.md#sevenbridge-heap-check-main-has-the-problem-partly-fixed--2026-12-30).
 
-- **Owner decision needed.** The check reads one unforced moment, so it mostly measures when the browser last collected. A steadier check would read live memory after a forced collection (179 MB today) and the peak over the trip. That changes an acceptance check, so it was not done. Hosted browser jobs are advisory; both main and this branch passed there.
+- **The check changed, with owner approval.** It now limits live memory after a forced collection (190 MB) and the peak over the trip (280 desktop, 260 touch), instead of one unforced reading. Main fails it when run alone; this branch passes. If the peak fails, run the job alone before believing it. If live fails, something is being kept.
 - **If you build geometry:** hand back working arrays with `freeBuffer` or `freeReplaced` in `js/static-buffers.js`, only when nothing will read them again. Meshes that share arrays go through `holdArrays` and `dropArrays`. Run `node-freed-buffers`.
 - **#502** changes `js/core.js`, `js/people.js`, `js/capitals.js` and `js/hull-stream.js` too. Whichever merges second must keep both sides, then run `node-freed-buffers` and `node-orbit-stream`. The #502 handoff's suggestion to start with the city chunks is superseded by this section.
 
