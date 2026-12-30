@@ -32,8 +32,7 @@ R('chandra-pod-runner', 'Pod runner', 'ground-car', 1, [2.1, 2.6, 3.4], '+Z', AL
 R('habes-court-carriage', 'Court carriage', 'ground-car', 2, [2.3, 3.2, 3.9], '+Z', ALL, { mode: 'rent' }, 'return');
 R('kharuun-glass-skimmer', 'Glass skimmer', 'hoverbike', 1, [2.1, 2.4, 4.1], '+Z', ALL, { mode: 'purchase' }, GROUND);
 R('kharuun-reach-crawler', 'Reach crawler', 'cargo-hauler', 2, [2.6, 3.1, 3.5], '+Z', ALL, { mode: 'rent' }, 'return');
-R('ashwater-sand-hauler', 'Sand hauler', 'cargo-hauler', 1, [2.8, 3.3, 5.2], '+Z', ['kharuun'], { mode: 'rent' }, 'return',
-  { live: false, reason: 'Placed in the Ashwater settlement frame; promotion needs that place transform (docs/TRANSPORT.md, R2).' });
+R('ashwater-sand-hauler', 'Sand hauler', 'cargo-hauler', 1, [2.8, 3.3, 5.2], '+Z', ['kharuun'], { mode: 'rent' }, 'return');
 
 // ---- Veyra city: lane cars are promoted (transport-city.js); the Tariff House and cab-rank props are baked
 // into the district builder with fixed colliders, so they say why they stay put (docs/TRANSPORT.md, R1b).

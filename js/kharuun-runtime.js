@@ -17,7 +17,6 @@ import { ROVER_HOME } from './khrover.js';
 import { createTierGroundDealer } from './vehicle-tier-ground.js';
 import { placeAssets } from './asset-places.js';
 import { mountTransport } from './transport-runtime.js';
-import { KHARUUN_CRAFT } from './craft-places.js';
 import { buildingSite, ASHWATER_HAB, KHARUUN_OPEN_PLACES } from './kharuun-buildings.js';
 import { populate, linkNodes } from './crowd.js';
 import { ui } from './ui.js';
@@ -55,7 +54,7 @@ export function mount({ scope, root, acquire, parts }) {
     for (const b of boxes) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b);
   }));
   scope.own(setFloor('kharuun', height));
-  const transport = scope.own(mountTransport({ zone: 'kharuun', rows: KHARUUN_CRAFT, ground: height, support: (x, z) => axisDist(x, z) <= EDGE ? height(x, z) : null, acquire }));
+  const transport = scope.own(mountTransport({ zone: 'kharuun', rows: KHARUUN_OPEN_PLACES, ground: height, support: (x, z) => axisDist(x, z) <= EDGE ? height(x, z) : null, acquire }));
   const models = scope.own(placeAssets({ parent: root, zone: 'kharuun', rows: KHARUUN_OPEN_PLACES, ground: height, acquire }));
   const habitat = buildingSite(ASHWATER_HAB, { parent: () => root, ground: height, acquire });
   scope.own(habitat, h => h.unload());
