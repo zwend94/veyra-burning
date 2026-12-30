@@ -77,7 +77,7 @@ for(const [id,row] of Object.entries(added)){
     ...(row.provenance??{}),source:row.source,sourceUrl:row.sourceUrl??('https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/'+row.source),
     bytes:b.length,sha256:hash(b),...metrics,...profile,
     collision:row.profile==='gltf2'&&base?base.collision:row.collision===false?{type:'none'}:{type:'box',min,max,...(row.collision??{})},
-    ...(row.variantOf?{variantOf:row.variantOf,qualityTier:row.qualityTier}:{}),
+    ...(row.variantOf?{variantOf:row.variantOf,qualityTier:row.qualityTier}:row.profile==='gltf2'?{qualityTier:row.qualityTier}:{}),
     lod:row.lod??'single level',
     optimization:row.optimization??'Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.',
     status:row.status??'rendered in the workbench with software WebGL; physical-device acceptance pending'};
