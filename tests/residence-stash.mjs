@@ -62,7 +62,7 @@ console.log('PASS: property ownership and price, protected equipment/quest items
 // then display them alongside shared homes from the persisted Format 2 slot.
 {
   const {V3}=await import('../js/core.js'), {ui}=await import('../js/ui.js');
-  const {surfaceFor,registerOrbit,orbitFor}=await import('../js/universe.js'), {createChandraCampaign}=await import('../js/chandra-campaign.js');
+  const {surfaceFor,registerOrbit,orbitFor,prepareZone}=await import('../js/universe.js'), {createChandraCampaign}=await import('../js/chandra-campaign.js');
   const {journalSave,journalLoad}=await import('../js/journal.js'), {createSaves,stow,unstow}=await import('../js/saves.js');
   await import('../js/elyndra.js');await import('../js/chandra.js');
   if(!orbitFor('space'))registerOrbit({zone:'space'});
@@ -78,7 +78,7 @@ console.log('PASS: property ownership and price, protected equipment/quest items
     removeEnts:noop,dockedAt:()=>null,shop:noop,heal:noop,radio:noop};
   const buy=(label,option)=>{const h=[...handles].find(q=>q.label===label);assert.ok(h,label);pos.copy(h.pos);h.f();const o=dialog.opts.find(q=>q.t===option);assert.ok(o?.f,option);o.f();};
   assert.deepEqual(S.ownedResidenceDirectory().map(q=>q.id),['halden']);
-  G.zone='elyndra';const ely=surfaceFor(G.zone);G.places=ely.regions();ely.load();
+  G.zone='elyndra';const ely=surfaceFor(G.zone);G.places=ely.regions();await prepareZone(G.zone);ely.load();
   buy('Crownwater residence','Lease this residence — 900 cr');assert.ok(G.flags.elyndra.residence);assert.equal(G.credits,2700);ely.unload();
   assert.deepEqual(S.ownedResidenceDirectory().map(q=>q.id).sort(),['crownwater-residence','halden']);
   G.zone='chandra';G.places=surfaceFor(G.zone).regions();const chandra=createChandraCampaign();
