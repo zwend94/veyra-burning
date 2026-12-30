@@ -49,10 +49,16 @@ export function cargoTug(k, c, d) {
     t.container(1.12, d > 1 ? 3.593 : 3.6, -1.5, 1.3, z, z + 2.9, tone);
     for (const a of [z + .55, z + 2.15]) {
       k.box(.8, 1.2, -1.2, 1.0, a, a + .24, c.dark, { cut: .04 });
-      metal(1.0, 3.1, 1.3, 1.37, a + .04, a + .2, c.steel, { cut: .02 }); metal(1.0, 3.1, -1.57, -1.5, a + .04, a + .2, c.steel, { cut: .02 });
+      // Yoke from the keel over the pod, with a claw down its outer face.
+      metal(0, 3.6, 1.27, 1.45, a - .02, a + .26, c.iron, { cut: .03, open: ['-x'] });
+      k.box(3.5, 3.6, .25, 1.27, a + .01, a + .23, c.hazard, { cut: .03, open: ['+y'] });
+      metal(1.0, 3.1, -1.57, -1.5, a + .04, a + .2, c.steel, { cut: .02 });
       if (d > 1) for (const y of [-.8, .6]) k.lathe('z', 1.0, y, [[a - .06, .08], [a + .3, .08]], c.steel, { n: 8, m: METAL });
     }
   });
+  // Dorsal keel tying the crew block, the yokes and the engine block together.
+  metal(-.2, .2, 1.36, 1.62, -2.2, 5.3, c.hullB, { cut: .06 });
+  for (const z of [-1.9, .5, 1.4, 3.8]) metal(-.11, .11, .3, 1.4, z, z + .22, c.iron, { open: ['-y', '+y'] });
   // Engine block.
   const eng = [section(4.95, 1.6, -1.0, 1.1, { low: .4, high: .4 }), section(5.45, 2.52, -1.4, 1.6, { low: .6, high: .55 }),
     section(7.35, 2.6, -1.4, 1.6, { low: .6, high: .55 }), section(8.0, 2.1, -1.15, 1.3, { low: .5, high: .5 })];
@@ -85,7 +91,7 @@ export function surveySkiff(k, c, d) {
   k.loft(hull, (r, s) => r >= 1 && r <= 4 && [1, 3, 7].includes(s) ? null : s === 5 || s === 4 || s === 6 ? c.trim : r === 0 && s === 1 ? c.hullB : c.hull, { crease: 28 });
   for (let r = 1; r <= 4; r++) {
     plates(flank(hull, r, 1), 4, 2, c.hull, { odd: c.hullB });
-    for (const s of [3, 7]) { const q = flank(hull, r, s); plates(cell(q, 0, 1, s === 3 ? .0 : .62, s === 3 ? .38 : 1), 2, 1, c.hull); plates(cell(q, 0, 1, s === 3 ? .38 : 0, s === 3 ? 1 : .62), 2, 1, c.accent); }
+    for (const s of [3, 7]) { const q = flank(hull, r, s); plates(cell(q, s === 3 ? 0 : .62, s === 3 ? .38 : 1, 0, 1), 1, 2, c.hull); plates(cell(q, s === 3 ? .38 : 0, s === 3 ? 1 : .62, 0, 1), 1, 2, c.accent); }
   }
   // Bow: rub rail, observation ports, mooring eye.
   for (const x of [-.95, -.32, .32, .95]) pane([[x + .27, -.12, -4], [x - .27, -.12, -4], [x - .27, .1, -4], [x + .27, .1, -4]], { border: .04, deep: .05, frame: c.second });
@@ -95,7 +101,7 @@ export function surveySkiff(k, c, d) {
   k.loft(house, (r, s) => (r === 0 && s === 1) || (r === 2 && [1, 3, 7].includes(s)) ? null : s === 1 || s === 0 || s === 2 ? c.accent : c.hull, { crease: 28 });
   const wind = flank(house, 0, 1); for (let i = 0, n = d > 1 ? 5 : 3; i < n; i++) pane(cell(wind, i / n, (i + 1) / n, .08, .96), { border: .04, deep: .04, frame: c.accent });
   k.face(cell(wind, 0, 1, 0, .08), c.accent); k.face(cell(wind, 0, 1, .96, 1), c.accent); plates(flank(house, 2, 1), 3, 2, c.accent);
-  for (const s of [3, 7]) { const q = flank(house, 2, s), a = s === 3 ? [.12, .86] : [.14, .88]; k.face(cell(q, 0, 1, 0, a[0]), c.hull); k.face(cell(q, 0, 1, a[1], 1), c.hull); for (let i = 0; i < 3; i++) { const u = cell(q, 0, 1, a[0], a[1]); pane(cell(u, i / 3, (i + 1) / 3, 0, 1), { border: .045, deep: .035, frame: c.hull, lit: i === 1 ? c.warm : null }); } }
+  for (const s of [3, 7]) { const q = flank(house, 2, s), a = s === 3 ? [.1, .92] : [.08, .9]; k.face(cell(q, 0, a[0], 0, 1), c.hull); k.face(cell(q, a[1], 1, 0, 1), c.hull); const u = cell(q, a[0], a[1], 0, 1); for (let i = 0; i < 3; i++) pane(cell(u, 0, 1, i / 3, (i + 1) / 3), { border: .06, deep: .035, frame: c.hull, lit: i === 1 ? c.warm : null }); }
   k.box(-1.24, 1.24, .845, .875, -2.3, -2.1, c.trim, { cut: .012 });
   // Roof gear stays at or below the published height.
   k.lathe('y', -.55, -1.4, [[.85, .22], [.875, .24], [.9, .16]], c.hull, { n: t.sides(16), crease: 60 }); metal(.3, .85, .86, .89, -1.7, -1.2, c.dark, { cut: .01 }); lamp(.42, .5, .88, .9, -1.0, -.92, c.port);
@@ -104,7 +110,7 @@ export function surveySkiff(k, c, d) {
     const pod = [section(-2.35, .2, -.2, 0, { low: .07, high: .07, x: 3.4 }), section(-2.0, .45, -.28, .05, { low: .1, high: .1, x: 3.4 }), section(-1.2, .55, -.3, .06, { low: .1, high: .1, x: 3.4 }), section(1.9, .55, -.3, .06, { low: .1, high: .1, x: 3.4 }), section(2.75, .3, -.22, .02, { low: .08, high: .08, x: 3.4 })];
     k.loft(pod, (r, i) => r === 2 && i === 1 ? null : r === -1 ? c.glass : i >= 4 && i <= 6 ? c.trim : r === 0 ? c.second : c.accent, { crease: 35 });
     plates(flank(pod, 2, 1), 2, 5, c.accent, { odd: c.hull });
-    for (const z of [-1.15, .85]) k.loft([[2.2, .16, .06], [2.98, .1, .03]].map(([x, w, h]) => [[x, .02 + h, z - w * 2], [x, .02 + h, z + w * 2], [x, .02 - h, z + w * 3], [x, .02 - h, z - w * 3]]), c.hullB, { crease: 30, caps: [false, false], flip: true });
+    for (const z of [-1.15, .85]) k.loft([[2.2, .28, .075], [2.98, .2, .05]].map(([x, w, h]) => [[x, .02 + h, z - w * 2], [x, .02 + h, z + w * 2], [x, .02 - h, z + w * 3], [x, .02 - h, z - w * 3]]), c.hullB, { crease: 30, caps: [false, false], flip: true });
     k.box(3.02, 3.78, .05, .2, -1.95, -.85, c.dark, { cut: .04, m: METAL }); for (const z of d > 1 ? [-1.72, -1.4, -1.08] : [-1.4]) k.lathe('y', 3.4, z, [[.2, .13], [.225, .13], [.23, .09], [.21, .02]], c.glass, { n: t.sides(14), m: METAL, caps: [false, true] });
     lamp(3.14, 3.66, .075, .11, 1.25, 1.55, c.cool); lamp(3.9, 3.945, -.14, -.08, -.6, .9, s > 0 ? c.starboard : c.port);
     k.box(3.9, 3.95, -.2, -.02, -.8, 1.1, c.dark, { cut: .01, open: ['-x'] });
