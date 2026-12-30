@@ -1,0 +1,134 @@
+name: Chandra three-milestone exact composition (review only)
+on:
+  push:
+    branches: [diagnostic/chandra-three-milestone-composition]
+permissions:
+  contents: read
+jobs:
+  orbital-comparison:
+    name: Chandra combined native and fixed-view scope ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        profile: [native, desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 8f80d4fb4caca91c74fdfc9fd6b540a4d5b22750
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned Chromium
+        if: matrix.profile != 'native'
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser
+        if: matrix.profile != 'native'
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Exact baseline save catalogue order and data
+        if: matrix.profile == 'native'
+        run: |
+          cat > /tmp/chandra-registry-review.mjs <<'EOF'
+          import {register} from 'node:module';
+          register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,next){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:next(s,c)}`));
+          const noop=()=>{},any=()=>new Proxy(function(){},{get:(_t,k)=>k===Symbol.toPrimitive?()=>'' : any(),apply:()=>any(),set:()=>true});
+          Object.assign(globalThis,{document:any(),window:globalThis,addEventListener:noop,matchMedia:()=>({matches:false,addEventListener:noop})});
+          const {G}=await import('../js/core.js');await import('../js/chandra.js');
+          const {merchant,merchants}=await import('../js/merchants.js'),{worldMarkets}=await import('../js/economy.js'),{PEOPLE,knownContacts}=await import('../js/relations.js'),{CODEX}=await import('../js/journal.js'),{surfaceFor}=await import('../js/universe.js'),{ownedResidenceDirectory}=await import('../js/safehouse.js');
+          const ids=PEOPLE.filter(id=>id.startsWith('chandra-')),flags={rel:Object.fromEntries(ids.map(id=>[id,{v:5}]))};
+          const old=G.flags;G.flags={homes:{own:['chandra-canal-flat']},chandra:{residence:true}};
+          const p=surfaceFor('chandra'),records={merchants:merchants().filter(m=>m.zone==='chandra'),markets:worldMarkets('chandra'),contactOrder:ids,contacts:knownContacts(flags).filter(c=>c.id.startsWith('chandra-')),codex:Object.values(CODEX).filter(c=>/^chandra-|^sevenbridge/.test(c.id)),residences:ownedResidenceDirectory().filter(c=>c.zone==='chandra'),places:p.regions().map(r=>({id:r.id,x:r.x,y:r.y,z:r.z,pads:r.pads.map(q=>q.toArray()),spawn:r.spots.spawn.toArray()})),chart:p.chart().places.map(r=>r.id)};
+          G.flags=old;console.log(JSON.stringify(records,null,2));
+          EOF
+          mkdir -p ci-results
+          # Baseline and corrected scene adapters share the same registered records.
+          git checkout --detach 06ee6d1d52fe65c4a02ae979c814fbd45d5e7652
+          cp /tmp/chandra-registry-review.mjs tests/chandra-registry-review.mjs
+          node tests/chandra-registry-review.mjs > /tmp/chandra-registry-before.json
+          git checkout --detach 8f80d4fb4caca91c74fdfc9fd6b540a4d5b22750
+          cp /tmp/chandra-registry-review.mjs tests/chandra-registry-review.mjs
+          node tests/chandra-registry-review.mjs > /tmp/chandra-registry-after.json
+          diff -u /tmp/chandra-registry-before.json /tmp/chandra-registry-after.json
+          cp /tmp/chandra-registry-{before,after}.json ci-results/
+      - name: Exact combined native asset leases and scene/campaign checks
+        if: matrix.profile == 'native'
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "8f80d4fb4caca91c74fdfc9fd6b540a4d5b22750"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          node tests/chandra.mjs 2>&1 | tee ci-results/chandra-native.log
+          node tests/chandra-seven.mjs 2>&1 | tee ci-results/seven-native.log
+          node tests/asset-catalog.mjs 2>&1 | tee ci-results/asset-catalog.log
+          node tests/world-lifecycle.mjs 2>&1 | tee ci-results/world-lifecycle.log
+      - name: Exact affected fixed budget views and actual lease scope lifecycle
+        if: matrix.profile != 'native'
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "8f80d4fb4caca91c74fdfc9fd6b540a4d5b22750"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          cat > tests/chandra-scoped-budget-review.cjs <<'EOF'
+          const assert=require('node:assert/strict'),{open,rendererName}=require('./lib.cjs');
+          const LIMITS = {
+            phone: { draws: 210, ktris: 1460, geometries: 550, textures: 85, heapMB: 260 }, // worst measured: 168, 1214, 457, 68, 215
+            desktop: { draws: 225, ktris: 1460, geometries: 540, textures: 100, heapMB: 245 }, // worst measured: 185, 1214, 444, 82, 202
+          };
+          const KEYS = ['draws', 'ktris', 'geometries', 'textures', 'heapMB'];
+          const PASSES = [['phone', { w: 844, h: 390, touch: true }, 0], ['desktop', { w: 960, h: 540 }, 2]];
+          
+          const chandraView=(p,site)=>p.evaluate(async site=>{
+            const {P,cam,renderer}=VB,{SITES,height}=await import('/js/chandra-data.js'),{placePlayer}=await import('/js/player.js');
+            const id=site==='academy'?'chandra-orchard':site==='culture'?'chandra-lakecrest':'chandra-votive';
+            await VB.spawnAt(id,'chandra');const [x,z]=SITES[site],y=height(x,z);placePlayer(x,y,z,0);
+            for(let i=0;i<25;i++){VB.step(1/30);await new Promise(r=>setTimeout(r,35));}
+            cam.position.set(x+4,y+3,z+6);cam.lookAt(x,y+2,z-8);cam.updateMatrixWorld();VB.draw();
+            return {draws:renderer.info.render.calls,ktris:Math.round(renderer.info.render.triangles/1000),geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,heapMB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null};
+          },site);
+          
+          (async()=>{
+           const profile=process.argv[2],entry=PASSES.find(([n])=>n===profile);
+           if(!entry)throw Error('bad profile');const [name,o,q]=entry;const[b,p]=await open(o);
+           try{
+            await p.startHalden();await p.waitForTimeout(400);assert.equal(await p.evaluate(()=>VB.G.quality),q);
+            const before=await p.evaluate(async()=>{const{zoneRoot}=await import('/js/world.js'),{chandraSurfaceAssetUsage}=await import('/js/chandra.js'),{assetResources}=await import('/js/asset-library.js');return {root:zoneRoot('chandra').children.length,scope:chandraSurfaceAssetUsage(),global:assetResources()};});
+            console.log('BEFORE',JSON.stringify({renderer:await rendererName(p),name,q,before}));assert.deepEqual(before.scope,{leases:0,bytes:0,assets:[]});
+            for(const site of ['assembly','academy','culture','shore']){
+              const metrics=await chandraView(p,site);
+              const status=await p.evaluate(async()=>{const {chandraSurfaceAssetUsage,CHANDRA_SURFACE_ASSET_IDS}=await import('/js/chandra.js'),{canonicalAssetId}=await import('/js/asset-catalog.js');const u=chandraSurfaceAssetUsage();return {usage:u,allDeclared:u.assets.every(id=>CHANDRA_SURFACE_ASSET_IDS.includes(canonicalAssetId(id))),zone:VB.G.zone,last:VB.G.last};});
+              const over=KEYS.filter(k=>!(Number.isFinite(metrics[k])&&metrics[k]<=LIMITS[name][k]));console.log('VIEW',JSON.stringify({site,metrics,status,over}));assert.deepEqual(over,[],site+' strict unchanged Chandra budget');assert.equal(status.zone,'chandra');assert(status.allDeclared&&status.usage.leases>0&&status.usage.bytes>0);await p.shot('chandra-scoped-'+name+'-'+site);
+            }
+            await p.evaluate(()=>VB.spawnAt('halden','city'));await p.settleScene();await p.sim(.5);
+            const after=await p.evaluate(async()=>{const{zoneRoot}=await import('/js/world.js'),{chandraSurfaceAssetUsage}=await import('/js/chandra.js'),{assetResources}=await import('/js/asset-library.js');const r=zoneRoot('chandra');return{root:r.children.length,mounts:r.children.filter(c=>['Votive civic district','Sevenbridge'].includes(c.name)).map(c=>c.name),scope:chandraSurfaceAssetUsage(),global:assetResources()};});
+            console.log('AFTER',JSON.stringify(after));assert.equal(after.root,before.root);assert.deepEqual(after.mounts,[]);assert.deepEqual(after.scope,{leases:0,bytes:0,assets:[]});assert.equal(p.errs.length,0);console.log('PASS all exact camera ceilings unchanged; scoped leases only from declared canonical assets and return to zero on normal departure');
+           }finally{await b.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          EOF
+          node tests/chandra-scoped-budget-review.cjs "$PROFILE" 2>&1 | tee ci-results/chandra-scoped-budget.log
+          git diff --exit-code -- js css assets
+      - name: Preserve exact native and budget evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chandra-combined-${{ matrix.profile }}-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/chandra-scoped-*.png
+          retention-days: 7
