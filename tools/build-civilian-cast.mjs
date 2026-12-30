@@ -24,7 +24,7 @@ export const LOOKS = {
     },
     head(add,head){ add(head,ball,[0,.17,-.004],[.24,.09,.25],0x6c5a44); add(head,block,[0,.157,.122],[.16,.018,.07],0x55462f,{rx:.16}); add(head,small,[0,.075,-.055],[.205,.15,.13],0x1c120c); },
     detail(add,{hips,leg,head},tier){ for (const k of ['R','L']) add(leg[k],block,[0,-.3,.076],[.09,.11,.02],0x54442f);
-      add(hips,block,[0,.22,-.332],[.2,.14,.02],0x6f5334); 
+      add(hips,block,[0,.22,-.332],[.2,.14,.02],0x6f5334);
       if (tier>1) { row(add,hips,6,i=>[-.14+i*.056,.34,-.33],[.026,.012,.012],0xd2bd88); row(add,hips,5,i=>[-.12+i*.06,.035,.122],[.022,.052,.012],0x8a6a44);
         for (const x of [-.135,.135]) row(add,hips,7,i=>[x,.1+i*.065,.14],[.02,.01,.008],0xc2a772); row(add,head,5,i=>[-.06+i*.03,.19,.11],[.012,.012,.014],0x3d3122); } } },
   'civilian-elder': { title: 'Lower-city elder', coat:0x6a5568,coatLow:0x483a48,collar:0xb7a58a,seam:0x32283a,strap:0xb7a58a,trousers:0x45414c,trouserLow:0x302d36,
