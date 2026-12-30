@@ -185,8 +185,36 @@ export const ARCADE = Object.freeze({ x0: -1086, x1: -1036, bays: 15, pitch: 3.2
     show(x, 30.8, -1242.1, l, .8, w * .92, c); show(x - l * .3, 30 + h * .62, -1242.1, l * .34, h * .6, w * .8, 0x3a4a52); show(x + l * .16, 30 + h * .55, -1242.1, l * .5, h * .4, w * .8, c);
   }
 }
-// Planted banks in the three-metre slots between the boulevard and the district decks
 const trees = [];
+// ---------------------------------------------------------------- 3. the Arrivals Walk: a roofed way from the landing pads to the foot of the rise
+// It runs between the two columns of pads, beside the marked service lane, and opens at each line where people already cross.
+export const ARRIVALS = Object.freeze({ x: -1114.5, half: 4, bays: [[-1188, -1168], [-1160, -1124], [-1116, -1068], [-1060, -1024]] });
+{
+  const y = 30, { x, half, bays } = ARRIVALS, sails = [0xd8cdb2, 0x2f8f8a, 0xd8cdb2, 0xc4562a], bench = (px, pz, ry) => {
+    props.push({ id: 'metro-sidewalk-service', at: [px, y, pz], ry }); walls.push({ x0: px - .8, x1: px + .8, y0: y, y1: y + 1.2, z0: pz - 2.2, z1: pz + 2.2 }); show(px, y + .45, pz, .7, .12, 3.6, 0x8a6a4a); show(px, y + .2, pz, .5, .4, 3, 0x59636a);
+  };
+  const planter = (px, pz, w, d) => { put(px, y + .4, pz, w, .8, d, 0x8c8472, { solid: true }); put(px, y + .85, pz, w - .3, .3, d - .3, 0x5f7d4a); put(px, y + .08, pz, w + .16, .16, d + .16, BRASS); trees.push([px, y + .85, pz]); };
+  for (const [z0, z1] of bays) {
+    const n = Math.round((z1 - z0) / 4), step = (z1 - z0) / n;
+    for (const s of [-1, 1]) { put(x + s * half, y + 3.75, (z0 + z1) / 2, .26, .34, z1 - z0 + .6, 0x2f6f70); put(x + s * (half - .22), y + 3.55, (z0 + z1) / 2, .08, .08, z1 - z0 - .4, 0xffe2b0, { glow: 1.5 }); put(x + s * (half + .4), y + .02, (z0 + z1) / 2, .18, .03, z1 - z0 + 7, BRASS); }
+    for (let k = 0; k <= n; k++) {
+      const z = z0 + k * step, crossing = z + step / 2 > -1184 && z + step / 2 < -1168; // the port's people cut across the first bay here
+      put(x, y + 3.98, z, half * 2 + 1, .2, .26, IRON);
+      if (k % 2 === 0 || k === n) for (const s of [-1, 1]) { put(x + s * half, y + 1.8, z, .26, 3.6, .26, IRON, { solid: true }); put(x + s * half, y + .3, z, .5, .6, .5, BRASS); }
+      if (k < n && k % 4 !== 3) put(x, y + 4.1 + (k & 1) * .12, z + step / 2, half * 2 + .7, .08, step - .35, sails[k % 4], { solid: true, rx: k & 1 ? .05 : -.05 });   // one bay in four is open to the sky
+      if (k < n && k % 4 === 1 && !crossing) bench(x + half - 1.1, z + step / 2, -Math.PI / 2);
+      if (k < n && k % 4 === 3 && !crossing) planter(x + half - 1.2, z + step / 2, 1.6, 2.6);
+    }
+  }
+  for (const [z, a, b] of [[-1024, 'GLASS MARKET  -  FOLLOW THE LAMPS', 'BERTHS 5 AND 6'], [-1068, 'SCALES AND TARIFF  -  AHEAD', 'BERTHS 3 AND 4'], [-1124, 'MARKET RISE  -  AHEAD', 'BERTHS 1 AND 2'], [-1168, 'MARKET RISE  -  LEFT AT THE TOWER', 'THE ANCHORAGE  -  ALL BERTHS']])
+    signs.push({ x, y: y + 3.1, z: z + .2, yaw: 0, w: 6, text: a, color: '#ffd9a0' }, { x, y: y + 3.1, z: z - .2, yaw: Math.PI, w: 6, text: b, color: '#6ff0e0' });
+  // lamps set in the deck lead on from the last bay, past the tower, to the gate
+  for (const [a, b, n] of [[[-1114.5, -1191], [-1137, -1203], 9], [[-1137, -1203], [-1145, -1236], 11]]) for (let k = 0; k < n; k++) { const t = (k + .5) / n; put(a[0] + (b[0] - a[0]) * t, y + .03, a[1] + (b[1] - a[1]) * t, .7, .04, .7, k % 3 ? 0xffdfa6 : TEAL, { glow: 1.4 }); }
+  // the square before the gate: seats and trees either side of the way through, and the crew bus stop
+  for (const [px, pz] of [[-1153.5, -1234], [-1153.5, -1212], [-1134.5, -1232]]) planter(px, pz, 2.6, 2.6);
+  props.push({ id: 'transit-stop', at: [-1154, y, -1223], ry: Math.PI / 2 }); walls.push({ x0: -1155.3, x1: -1154.4, y0: y, y1: y + 2.9, z0: -1226.2, z1: -1219.8 }); show(-1155.1, y + 1.3, -1223, .12, 2.6, 6.2, 0x7fb0ac); show(-1154, y + 2.8, -1223, 2.4, .14, 6.4, 0x2f6f70);
+}
+// Planted banks in the three-metre slots between the boulevard and the district decks
 const inArcade = x => x >= ARCADE.x0 && x < ARCADE.x1;
 for (let x = -1136; x < -1014; x += 10) {
   const y = riseLower(x + 10);

@@ -113,8 +113,8 @@ export function updateFabric(eye, quality = G.quality) {
   joinCrowds(); if (street) paceCrowds();
   const reach = quality === 0 ? 330 : 520;
   if (!street && d < reach) buildStreet(); else if (street && d > reach + 80) dropStreet();
-  if (street?.asked && (quality === 0 || d > 300 || street.tier !== quality)) dropModels();
-  if (street && !street.asked && quality > 0 && d < 230) { street.tier = quality; askModels(quality); }
+  if (street?.asked && (quality === 0 || d > 380 || street.tier !== quality)) dropModels();
+  if (street && !street.asked && quality > 0 && d < 310) { street.tier = quality; askModels(quality); }
 }
 export function releaseFabric() { dropStreet(); dropCloth(); clear?.(); clear = null; }
 const triangles = o => { let n = 0; o?.traverse(m => { if (m.isMesh) n += (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); }); return Math.round(n); };

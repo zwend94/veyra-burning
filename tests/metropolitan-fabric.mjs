@@ -28,7 +28,7 @@ G.api = { interact(o) { const h = { ...o, remove() { G.handles.splice(G.handles.
 G.places = DISTRICTS.map(d => ({ ...d, ...buildDistrict(d, { surfaceRoads: true }), x: (d.cx + .5) * 320, z: (d.cz + .5) * 320, zone: 'city' }));
 for (const p of G.places) for (const b of p.boxes) W.addProvider('city', (x, z, r, out) => { if (b.x0 < x + r && b.x1 > x - r && b.z0 < z + r && b.z1 > z - r) out.push(b); });
 for (const p of G.places) for (const b of F.fabricBoxes) {
-  if (b.x1 > p.x - 119 && b.x0 < p.x + 119 && b.z1 > p.z - 119 && b.z0 < p.z + 119) assert.ok(b.y1 <= p.y - 9, `${p.id}: stays under the deck ${at(b)}`);
+  if (b.x1 > p.x - 119 && b.x0 < p.x + 119 && b.z1 > p.z - 119 && b.z0 < p.z + 119) assert.ok(b.y1 <= p.y - 9 || (p.id === 'anchorage' && b.y0 >= p.y - .01), `${p.id}: stays under the deck, or stands on the port's own floor ${at(b)}`);
   for (const q of p.pads || []) assert.ok(!(b.x0 < q.x + 16 && b.x1 > q.x - 16 && b.z0 < q.z + 16 && b.z1 > q.z - 16 && b.y1 > q.y - .5), `${p.id}: pad is open to the sky ${at(b)}`);
 }
 for (const s of P.parts.filter(p => p.solid && p.y >= 165 && p.y < 179)) { const b = P.boxOf(s); for (const f of F.fabricBoxes) if (f.y1 > 164.9 && overlapBox(f, b)) assert.fail('Tally Walk is clear of ' + at(f)); }
@@ -59,6 +59,12 @@ for (const [id, w] of Object.entries(F.RISE_WALKS)) for (const [i, n] of w.nodes
   near.length = 0; F.fabricNear(n[0], n[2], .4, near); assert.ok(!near.some(b => b.y0 < n[1] + 1.8 && b.y1 > n[1] + .3), `${id} walk ${i} is clear`);
   if (i) assert.ok(Math.hypot(n[0] - w.nodes[i - 1][0], n[2] - w.nodes[i - 1][2]) < 17);
 }
+// the Arrivals Walk leaves every line the port's own crowd walks open, the marked service lane clear, and a clear way through itself
+{ const p = G.places.find(q => q.id === 'anchorage'), clear = (a, b, r, why) => { const L = Math.hypot(b[0] - a[0], b[2] - a[2]); for (let t = 0; t <= L; t += .5) { const x = a[0] + (b[0] - a[0]) * t / L, z = a[2] + (b[2] - a[2]) * t / L; near.length = 0; F.fabricNear(x, z, r, near); const hit = near.find(q => q.y0 < 31.8 && q.y1 > 30.3); assert.ok(!hit, `${why} ${[x, z].map(Math.round)}: ${hit && at(hit)}`); } };
+  for (const [i, links] of p.links.entries()) for (const j of links) if (j > i) clear(p.nodes[i], p.nodes[j], .4, 'port crowd line');
+  clear([-1130, 30, -1200], [-1130, 30, -1015], 5, 'service lane'); clear([F.ARRIVALS.x - .8, 30, -1018], [F.ARRIVALS.x - .8, 30, -1199], 1.2, 'under the roof');
+  for (const q of Object.values(p.spots)) { const c = Array.isArray(q) ? q : [q.x, q.y, q.z]; near.length = 0; F.fabricNear(c[0], c[2], 2, near); assert.ok(!near.some(b => b.y1 > 30.3 && b.y0 < 33), 'named places are clear'); }
+  for (const v of p.parked || []) { near.length = 0; F.fabricNear(v.x ?? v[0], v.z ?? v[2], 3, near); assert.ok(!near.some(q => q.y1 > 30.3 && q.y0 < 33), 'parked craft are clear'); } }
 // nobody walks off the rise: straight walks in sixteen directions from all along it never end in a fall
 { let walks = 0; for (const [k, r] of compactBoulevardPlan().rows.entries()) for (let a = k % 2; a < 16; a += 2) {
   const b = { p: V3(r.center[0], r.center[1] + .05, r.center[2]), v: V3(), w: .35, h: 1.8, ground: true }, vx = Math.cos(a * Math.PI / 8) * 6, vz = Math.sin(a * Math.PI / 8) * 6; let y = b.p.y; walks++;
@@ -77,7 +83,7 @@ assert.ok(s.massTriangles < 46000 && s.streetTriangles < 34000, `triangle allowa
 // the street-front bays, vehicles and trees load once each, change detail with the setting, and are all given back
 { const { readFile } = await import('node:fs/promises'), web = globalThis.fetch; globalThis.fetch = async u => { u = new URL(u); assert.equal(u.protocol, 'file:'); u.search = ''; return new Response(await readFile(u)); };
   const { assetResources } = await imp('asset-library.js'), wait = async n => { for (let i = 0; i < 100 && M.fabricStats().models < n; i++) await new Promise(r => setTimeout(r, 50)); assert.equal(M.fabricStats().models, n); }, kinds = new Set(F.RISE.props.map(p => p.id)).size + 1;
-  for (const q of [2, 1]) { M.updateFabric(V3(-1100, 40, -1255), q); await wait(kinds); assert.ok(assetResources().leases > 0 && assetResources().leases <= 3, 'only the leases whose materials are drawn are held'); assert.ok(M.fabricStats().modelDraws <= 3, 'seven models in three draws'); assert.ok(M.fabricStats().streetTriangles < 62000, 'street with its models'); }
+  for (const q of [2, 1]) { M.updateFabric(V3(-1100, 40, -1255), q); await wait(kinds); assert.ok(assetResources().leases > 0 && assetResources().leases <= 3, 'only the leases whose materials are drawn are held'); assert.ok(M.fabricStats().modelDraws <= 3, 'seven models in three draws'); assert.ok(M.fabricStats().streetTriangles < 70000, 'street with its models'); }
   M.updateFabric(V3(-1100, 40, -1255), 0); assert.equal(assetResources().leases, 0, 'nothing is held on the lowest setting'); globalThis.fetch = web; report.models = kinds;
   for (const p of F.RISE.props) { near.length = 0; F.fabricNear(p.at[0], p.at[2] + .3, .2, near); assert.ok(near.some(b => b.y0 <= 30 && b.y1 > 32), `${p.id} is solid whether or not its model has arrived`); } }
 M.updateFabric(V3(-1100, 40, -200), 2); assert.equal(M.fabricStats().street, false, 'street detail leaves with distance');

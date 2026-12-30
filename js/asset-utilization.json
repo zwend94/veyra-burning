@@ -81,7 +81,7 @@
   },
   "transit-stop": {
     "status": "Partial",
-    "locations": "Plan reference; actual native fitting remains to confirm."
+    "locations": "Plan reference; actual native fitting remains to confirm; Anchorage Arrivals Walk and gate square, js/metropolitan-plan.js."
   },
   "street-tree": {
     "status": "Partial",
@@ -89,7 +89,7 @@
   },
   "ruin-arch": {
     "status": "Mounted",
-    "locations": "Actual Forgotten Reach trail native L/M/H (1,312/1,544/1,640 triangles, three draws, 39,540/48,612/53,028B; canonical 15.17×8.55×2m bounds and six-metre aperture unchanged). Authored original upper lintel relief and pier masonry; exact two-pier collision, native quality swaps, far original and lease eviction tested. Browser/physical verification outstanding."
+    "locations": "khdressing.js (source consumer; rendered verification outstanding)"
   },
   "ruin-wall": {
     "status": "Mounted",
@@ -105,7 +105,7 @@
   },
   "kharuun-windpump": {
     "status": "Mounted",
-    "locations": "Native Ashwater waterworks khdressing.js at -46,-18; original Low with Turn clip and canonical collision."
+    "locations": "khdressing.js (source consumer; rendered verification outstanding)"
   },
   "kharuun-cistern": {
     "status": "Mounted",
@@ -157,7 +157,7 @@
   },
   "table-set": {
     "status": "Mounted",
-    "locations": "Native Kharuun 5, Chandra 3, Elyndra 3 quality-aware public furniture placements; original Low, existing regional finishes and colliders. Other showroom/metro/Zenith consumers unchanged.; Halden public gallery"
+    "locations": "chandra-data.js, khdressing.js, zenith-commercial.js (source consumer; rendered verification outstanding); Halden public gallery"
   },
   "corridor-section": {
     "status": "Exhibit",
@@ -197,7 +197,7 @@
   },
   "kharuun-stall": {
     "status": "Mounted",
-    "locations": "Ashwater and Copper Ledger public store (original Copper Ledger rendered desktop/phone #175). Authored native L/M/H canopy seams, bracing and trade-counter relief: 545/793/1,037 triangles, two draws, 12,980/17,924/22,664B. Original bounds, full collision, frontier finish, routes and all four Copper fixtures retained; High total 1,845 tris/10 draws/61,136B remains under original limits. Repeated native quality/far fallback and lease eviction tested; no new rendered/hardware claim."
+    "locations": "khdressing.js — Ashwater and Copper Ledger public store (Copper Ledger rendered desktop/phone #175)"
   },
   "kharuun-scrub": {
     "status": "Mounted",
@@ -213,7 +213,7 @@
   },
   "command-console": {
     "status": "Mounted",
-    "locations": "Existing civic and scientific sites; Elyndra Skyroot public observation chamber uses two independent, inward-facing reading consoles in clear side alcoves at (36,-1026) and (48,-1026). Existing notice/central aisle preserved, native marine finish and one shared leased geometry source. Drowned Archive's dry public pressure shelter now uses two marine consoles on the original surveyed witness benches at (671,632) and (681,632), original notice, approach, bench collision and protected submerged gallery unchanged. Both actual native models share one 40,172B source (2,008 triangles/6 draws); combined region + existing nearest pump + new fixtures 104,028 tris/30 draws, within original limits; all lease eviction and unchanged callback state verified, rendered evidence pending."
+    "locations": "chandra-data.js (source consumer; rendered verification outstanding)"
   },
   "station-helm": {
     "status": "Partial",
@@ -254,34 +254,6 @@
   "ilan-oss": {
     "status": "Mounted",
     "locations": "Cinder Dock pilot interaction, original native animated GLB (cinder-crew.js)."
-  },
-  "civic-skycab": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "freight-hauler": {
-    "status": "Mounted",
-    "locations": "Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js."
-  },
-  "crew-bus": {
-    "status": "Mounted",
-    "locations": "Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js."
-  },
-  "civilian-porter": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "civilian-elder": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "civilian-mechanic": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "civilian-scholar": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
   },
   "compact-port-upper": {
     "status": "Partial",
@@ -342,58 +314,6 @@
   "zenith-keel": {
     "status": "Mounted",
     "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending)"
-  },
-  "room-teahouse": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "room-workshop": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "room-quarters": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "frontage-residence": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "frontage-grocer": {
-    "status": "Mounted",
-    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
-  },
-  "frontage-provisions": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "frontage-teahouse": {
-    "status": "Mounted",
-    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
-  },
-  "frontage-repair": {
-    "status": "Mounted",
-    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
-  },
-  "frontage-clothier": {
-    "status": "Mounted",
-    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
-  },
-  "kharuun-front-dwelling": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "kharuun-front-water": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "kharuun-front-salvage": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "kharuun-front-spice": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
   },
   "dominion-assembly-front": {
     "status": "Exhibit",
@@ -464,12 +384,12 @@
     "locations": "Grand Concourse — zenith-exhibits.js; Native reuse assessed separately."
   },
   "residence-stack": {
-    "status": "Mounted",
-    "locations": "Actual Votive residential exterior (Chandra); native L/M/H 1,604/1,940/2,156 triangles, three draws, 29,868/36,388/40,556 B, original box/scale/region finish. Authored window lintels, stone eaves and balcony framing. Actual four-model High civic group 3,934 tris/11 draws/75,848B; unchanged other civic leases, far canonical, canceled pending fetch and all regional disposal tested. Existing apartment route, purchase, rest and stash pass; new software-rendered/physical evidence pending."
+    "status": "Partial",
+    "locations": "Main source: js/chandra-data.js; verify actual mount on combined tree."
   },
   "market-arcade": {
-    "status": "Mounted",
-    "locations": "Actual Chandra Ceramic Exchange open three-stall market at (52,24.8); original Low retained; Zenith exhibit unchanged."
+    "status": "Exhibit",
+    "locations": "Grand Concourse — zenith-exhibits.js; Native reuse assessed separately."
   },
   "dominion-assembly-portal-fit": {
     "status": "Mounted",
@@ -512,12 +432,12 @@
     "locations": "Irongrave yard working edge, khdressing.js; Zenith exhibit."
   },
   "elyndra-field-canopy": {
-    "status": "Mounted",
-    "locations": "Native archipelago field observation shelters, ARCHIPELAGO_PROPS; canonical Low, open footprint, existing surveyed pier collision."
+    "status": "Exhibit",
+    "locations": "Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending."
   },
   "chandra-garden-arcade": {
-    "status": "Mounted",
-    "locations": "Original Low native Chandra Ceramic Exchange and Kharuun Highwater Court; Aureate Terrace actual shaded public seating/supply alcove at (1672,574) uses existing oasis ceramic finish and three rear pier collision boxes. 216 triangles/3 draws; original routes and both allocations retained.; Halden public gallery"
+    "status": "Exhibit",
+    "locations": "Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending.; Halden public gallery"
   },
   "habes-reception-terrace": {
     "status": "Exhibit",
@@ -526,54 +446,6 @@
   "elyndra-monitoring-skiff": {
     "status": "Exhibit",
     "locations": "Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending."
-  },
-  "listener-cell-medium": {
-    "status": "Mounted",
-    "locations": "Native Halden and Chandra ceremonial chamber, six stone capital collars and segmented overhead joinery; 1,754 triangles/3 draws, unchanged sacred arrangement."
-  },
-  "listener-cell-high": {
-    "status": "Mounted",
-    "locations": "Native Halden and Chandra near-field chamber adds lower overhead alloy collars, 1,874 triangles/3 draws, original 9.808 × 4.1 × 9.808 m bounds."
-  },
-  "chandra-garden-arcade-medium": {
-    "status": "Mounted",
-    "locations": "Five existing 30m near-field ceramic civic arcades; authored curved arches and trim, 944 triangles/3 draws, unchanged canonical bounds and pier collision."
-  },
-  "chandra-garden-arcade-high": {
-    "status": "Mounted",
-    "locations": "Five existing native arcades, 2,576 triangles/3 draws, ceramic arch relief and tiled cornice; new spans above 2.35m, original bench/routes and canonical bounds unchanged."
-  },
-  "table-set-medium": {
-    "status": "Mounted",
-    "locations": "Authored 12m Medium visual furniture joinery, seat and lamp relief; 785 triangles / 3 draws, same canonical envelope."
-  },
-  "table-set-high": {
-    "status": "Mounted",
-    "locations": "Authored 12m High stool and table detail, hanging lamp ribs and dishes; 1,669 triangles / 3 draws, same canonical envelope and original collision."
-  },
-  "kharuun-windpump-medium": {
-    "status": "Mounted",
-    "locations": "Native 48m near-field Medium visual, 1,220 triangles and 3 draws; retained Turn animation phase and exact footprint."
-  },
-  "kharuun-windpump-high": {
-    "status": "Mounted",
-    "locations": "Native 48m near-field High visual, 1,784 triangles and 3 draws; decorative lattice/trim geometry with exact Turn clip and unchanged collision."
-  },
-  "market-arcade-medium": {
-    "status": "Mounted",
-    "locations": "Native near-field Medium market (2,896 tris / 3 draws), cabinet relief, shelf fascia, signs and canopy joinery; original footprint and collision."
-  },
-  "market-arcade-high": {
-    "status": "Mounted",
-    "locations": "Native near-field High market (4,456 tris / 3 draws), added display jars/shelf fittings and joinery; original accessible footprint and collision."
-  },
-  "elyndra-field-canopy-medium": {
-    "status": "Mounted",
-    "locations": "Authored near-field Medium canopy geometry, marine ribs/column detail; unchanged canonical footprint and 3 draws."
-  },
-  "elyndra-field-canopy-high": {
-    "status": "Mounted",
-    "locations": "Authored near-field High marine drainage channels and joinery, unchanged canonical footprint and 3 draws."
   },
   "kharuun-hab-medium": {
     "status": "Mounted",
@@ -673,7 +545,7 @@
   },
   "zenith-retail-counter": {
     "status": "Mounted",
-    "locations": "elyndra.js, elyndra-orbit.js (Chart Assembly arrival supply, native saltExposure lease/collision; matched software desktop/touch and actual commerce verified), habes-data.js, zenith-commercial.js (source consumer; rendered verification outstanding)"
+    "locations": "elyndra.js, habes-data.js, zenith-commercial.js (source consumer; rendered verification outstanding)"
   },
   "zenith-restaurant-bar": {
     "status": "Mounted",
@@ -701,7 +573,7 @@
   },
   "metro-sidewalk-service": {
     "status": "Mounted",
-    "locations": "Dominion Quarter sidewalks (metro-plan.js); also the Undercurrent/Meridian gallery, zenith-exhibits.js"
+    "locations": "Dominion Quarter sidewalks (metro-plan.js); also the Undercurrent/Meridian gallery, zenith-exhibits.js; Anchorage Arrivals Walk and gate square, js/metropolitan-plan.js."
   },
   "metro-transit-platform": {
     "status": "Mounted",
@@ -726,5 +598,85 @@
   "kharuun-packed-sand": {
     "status": "Material",
     "locations": "Texture registry; not a GLB placement."
+  },
+  "frontage-residence": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "frontage-grocer": {
+    "status": "Mounted",
+    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
+  },
+  "frontage-provisions": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "frontage-teahouse": {
+    "status": "Mounted",
+    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
+  },
+  "frontage-repair": {
+    "status": "Mounted",
+    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
+  },
+  "frontage-clothier": {
+    "status": "Mounted",
+    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
+  },
+  "room-teahouse": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "room-workshop": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "room-quarters": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "kharuun-front-dwelling": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "kharuun-front-water": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "kharuun-front-salvage": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "kharuun-front-spice": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "civic-skycab": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "freight-hauler": {
+    "status": "Mounted",
+    "locations": "Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js."
+  },
+  "crew-bus": {
+    "status": "Mounted",
+    "locations": "Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js."
+  },
+  "civilian-porter": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "civilian-elder": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "civilian-mechanic": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "civilian-scholar": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
   }
 }

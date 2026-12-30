@@ -69,7 +69,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `road-deck` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
 | `road-junction` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
 | `road-pylon` | Partial | Main source: js/metro-landmarks.js; verify actual mount on combined tree. |
-| `transit-stop` | Partial | Plan reference; actual native fitting remains to confirm.  |
+| `transit-stop` | Partial | Plan reference; actual native fitting remains to confirm; Anchorage Arrivals Walk and gate square, js/metropolitan-plan.js. |
 | `street-tree` | Partial | Main source: js/chandra-data.js, js/metro-plan.js, js/metro.js, js/metropolitan-fabric.js (Market Rise banks); verify actual mount on combined tree. |
 | `ruin-arch` | Mounted | Actual Forgotten Reach trail native L/M/H (1,312/1,544/1,640 triangles, three draws, 39,540/48,612/53,028B; canonical 15.17×8.55×2m bounds and six-metre aperture unchanged). Authored original upper lintel relief and pier masonry; exact two-pier collision, native quality swaps, far original and lease eviction tested. Browser/physical verification outstanding. |
 | `ruin-wall` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
@@ -171,7 +171,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `zenith-wing` | Mounted | fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending) |
 | `zenith-keel` | Mounted | fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending) |
 | `zenith-concourse-barrier` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
-| `metro-sidewalk-service` | Mounted | Dominion Quarter sidewalks (metro-plan.js); also the Undercurrent/Meridian gallery, zenith-exhibits.js |
+| `metro-sidewalk-service` | Mounted | Dominion Quarter sidewalks (metro-plan.js); also the Undercurrent/Meridian gallery, zenith-exhibits.js; Anchorage Arrivals Walk and gate square, js/metropolitan-plan.js. |
 | `metro-transit-platform` | Mounted | elyndra.js; Dominion Quarter tram platforms (metro-plan.js) |
 | `metro-corner-storefront` | Mounted | Dominion Quarter corner shelters (metro-plan.js); also the Grand Concourse, zenith-exhibits.js |
 | `metro-civic-colonnade` | Mounted | chandra.js; Dominion Quarter arcades (metro-plan.js) |
