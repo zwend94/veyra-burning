@@ -9,9 +9,11 @@ import { LOOKS } from './looks.js';
 import { urbanMaterial, glazing, SURF } from './urban.js';
 import { batch, pile, wallOf, shapes, shade, half } from './facade-parts.js';
 import { WORKS } from './district-works.js';
+import { fit, fittings, hasFittings, loadFittings } from './wall-fittings.js';
 
 // By quality: how far from a district's centre its buildings are dressed, and the most triangles it may spend.
-export const REACH = [250, 330, 420, 420], CAP = [20000, 40000, 40000, 40000];
+// FIT is the separate allowance for the free parts of wall-fittings.js.
+export const REACH = [250, 330, 420, 420], CAP = [20000, 40000, 40000, 40000], FIT = [9000, 20000, 20000, 20000];
 
 // ------------------------------------------------------------ the building's own numbers
 // The window grid is the one districts.js draws: bays of about 3.6 m, storeys of 3.8 or 4.4 m, sills 0.25 or 0.1 m above the floor line.
@@ -20,7 +22,7 @@ function faces(id, m, lit, glow) {
   for (let f = 0; f < 4; f++) for (const upper of [false, true]) {
     const w = f & 1 ? (upper ? m.d2 : m.d) : (upper ? m.w2 : m.w), depth = f & 1 ? (upper ? m.w2 : m.w) : (upper ? m.d2 : m.d), y0 = upper ? m.low + 1.5 : 6, y1 = (upper ? m.h : m.low) - 1.5;
     const bays = Math.floor((w - 2) / 3.6), pitch = (w - 2) / bays, rows = []; for (let y = y0; y < y1 - 1.8; y += step) rows.push(y);
-    out.push({ ...wallOf(lit, glow, m, f, depth / 2), f, upper, w, bays, pitch, step, winH, rows, x: i => -w / 2 + 1 + pitch * (i + .5), y0, y1, top: upper ? m.h : m.low, foot: upper ? m.low + .6 : 4.9, door: m.doors[f] });
+    out.push({ ...wallOf(lit, glow, m, f, depth / 2), f, upper, w, bays, pitch, busy: [], step, winH, rows, x: i => -w / 2 + 1 + pitch * (i + .5), y0, y1, top: upper ? m.h : m.low, foot: upper ? m.low + .6 : 4.9, door: m.doors[f] });
   }
   return out;
 }
@@ -44,7 +46,7 @@ const STYLES = {
       grid(g, tile, { plan: [[-.3, 0], [0, .5], [.3, 0]], sill: .16, sillCol: g.upper ? rose : pale, surf: PA });
       const stacks = g.upper ? [Math.floor(g.bays / 2)] : g.bays > 5 ? [1, g.bays - 2] : [Math.floor(g.bays / 2)];
       if (fine > 0 || !g.upper) for (const i of stacks) {
-        const u = g.x(i), a = g.pitch / 2 - .12, plan = [[-a, 0], [-a * .55, 1.05], [a * .55, 1.05], [a, 0]], foot = g.rows[0] - .5, head = g.rows.at(-1) + 3;
+        g.busy.push([g.x(i), g.pitch, 0, 999]); const u = g.x(i), a = g.pitch / 2 - .12, plan = [[-a, 0], [-a * .55, 1.05], [a * .55, 1.05], [a, 0]], foot = g.rows[0] - .5, head = g.rows.at(-1) + 3;
         g.post(u, [[-a, 0], [-a * .55, 1.05], [a * .55, 1.05], [a, 0]].map(([x, o]) => [x * .3, o * .3]), foot - 1.3, foot - 1.29, frame, ME);
         for (let k = 0; k < 3; k++) { const p = plan[k], q = plan[k + 1]; g.post(u, [[p[0] * .3, p[1] * .3], [q[0] * .3, q[1] * .3]], foot - 1.3, foot, shade(rose, .8), PA, { taper: 1 / .3 }); }
         for (const y of g.rows) {
@@ -131,20 +133,21 @@ const STYLES = {
       for (const y of fine > 0 ? g.rows : g.upper ? [] : g.rows.slice(0, 2)) for (let i = 0; i < g.bays; i++) { const u = g.x(i), w = g.pitch * .45; g.run(u, w + .5, [[0, y + 2.2], [.42, y + 2.28], [.42, y + 2.4], [0, y + 2.62]], iron, ME, { ends: false }); if (fine > 0) g.box(u, w + .3, 0, .22, y + .02, y + .2, 0x5a4a34, MA, 'ft'); }
       for (const e of [-1, 1]) g.box(e * (g.w / 2 - .3), .75, 0, .28, g.foot, g.top - .4, 0x4a4030, MA, 'fs');
       // a bundle of pipes turning in to the wall at the top, with collars
-      const side = R() < .5 ? -1 : 1, bu = side * (g.w / 2 - 3.1); for (let k = 0; k < 2 + fine; k++) { const u = bu - side * k * .95, r = .42 - k * .08, top = g.top - 1.6 - k * 2.6, y0 = g.upper ? g.foot : 3.2, line = half(r, 3).map(([x, o]) => [x, o + .42]); g.post(u, line, y0, top, [rust, 0x6a6a5a, brass][k], ME, { top: true, under: true }); for (let y = y0 + 1.5 + k; y < top; y += 11) g.post(u, half(r + .1, 3).map(([x, o]) => [x, o + .42]), y, y + .3, iron, ME, { top: true }); }
+      const side = R() < .5 ? -1 : 1, bu = side * (g.w / 2 - 3.1); for (let k = 0; k < 2 + fine; k++) { const u = bu - side * k * .95, r = .42 - k * .08; g.busy.push([u, 1.1, 0, 999]); const top = g.top - 1.6 - k * 2.6, y0 = g.upper ? g.foot : 3.2, line = half(r, 3).map(([x, o]) => [x, o + .42]); g.post(u, line, y0, top, [rust, 0x6a6a5a, brass][k], ME, { top: true, under: true }); for (let y = y0 + 1.5 + k; y < top; y += 11) g.post(u, half(r + .1, 3).map(([x, o]) => [x, o + .42]), y, y + .3, iron, ME, { top: true }); }
       if (g.upper) { for (let i = 0; i < 2; i++) g.box((R() - .5) * g.w * .6, 1.8 + R() * 2, 0, .16, g.y0 + R() * 3, g.y0 + 2.4 + R() * 4, pick(sheet), ME, 'fst'); }
       else {
         // sheds: a lean-to roof, a lit window and two struts
         for (let k = 0, n = 1 + Math.floor(R() * 2.4); k < n; k++) {
-          const row = g.rows[1 + Math.floor(R() * Math.max(1, g.rows.length - 2))] ?? g.rows[0], u = -side * g.w * (.08 + .3 * k) * (k ? 1 : .6), w = 3.4 + R() * 1.8, o = 1.5, y = row - .35, c = pick(sheet);
+          const row = g.rows[1 + Math.floor(R() * Math.max(1, g.rows.length - 2))] ?? g.rows[0], u = -side * g.w * (.08 + .3 * k) * (k ? 1 : .6), w = 3.4 + R() * 1.8, o = 1.5, y = row - .35, c = pick(sheet); g.busy.push([u, w + .5, y - 1.8, y + 3.1]);
           g.run(u, w, [[0, y], [o, y], [o, y + 2.3], [0, y + 2.9]], c, ME); g.run(u, w + .5, [[0, y + 2.92], [o + .4, y + 2.22], [o + .4, y + 2.34], [0, y + 3.06]], rust, ME); g.pane(u + (R() - .5) * w * .3, 1.2, o + .03, y + .9, y + 1.8, pick(light), .9);
           for (const e of [-1, 1]) g.run(u + e * (w / 2 - .2), .14, [[0, y - 1.7], [.14, y - 1.8], [o - .1, y - .1], [o - .3, y]], iron, ME);
           g.box(u, w, o - .02, o + .08, y - .14, y + .06, iron, ME, 'ftb');
         }
         // fire stairs: landings joined by slanting flights
-        if (R() < .6 && fine > 0) { const u = -side * (g.w / 2 - 3.4), n = Math.min(4, g.rows.length); for (let k = 0; k < n; k++) { const y = g.rows[k] - .1; g.box(u, 3.8, 0, 1.15, y, y + .1, iron, ME); g.box(u, 3.8, 1.1, 1.16, y + 1, y + 1.07, rust, ME, 'ft'); for (const e of [-1, 0, 1]) g.box(u + e * 1.85, .07, 1.1, 1.16, y + .1, y + 1, rust, ME, 'fs'); if (k < n - 1) { const s = k & 1 ? -1 : 1, a = u - s * 1.5, b = u + s * 1.5, yb = g.rows[k + 1] - .1, L = s > 0 ? [a, b] : [b, a], Y = s > 0 ? [y, yb] : [yb, y]; for (const o of [1.02, .45]) g.lit.face([g.at(L[0], Y[0], o), g.at(L[1], Y[1], o), g.at(L[1], Y[1] + .3, o), g.at(L[0], Y[0] + .3, o)], iron, ME); g.lit.face([g.at(L[0], Y[0] + .2, 1), g.at(L[1], Y[1] + .2, 1), g.at(L[1], Y[1] + .2, .45), g.at(L[0], Y[0] + .2, .45)], rust, ME); } } }
+        if (R() < .6 && fine > 0) { const u = -side * (g.w / 2 - 3.4), n = Math.min(4, g.rows.length); g.busy.push([u, 4.2, 0, g.rows[n - 1] + 1.2]); for (let k = 0; k < n; k++) { const y = g.rows[k] - .1; g.box(u, 3.8, 0, 1.15, y, y + .1, iron, ME); g.box(u, 3.8, 1.1, 1.16, y + 1, y + 1.07, rust, ME, 'ft'); for (const e of [-1, 0, 1]) g.box(u + e * 1.85, .07, 1.1, 1.16, y + .1, y + 1, rust, ME, 'fs'); if (k < n - 1) { const s = k & 1 ? -1 : 1, a = u - s * 1.5, b = u + s * 1.5, yb = g.rows[k + 1] - .1, L = s > 0 ? [a, b] : [b, a], Y = s > 0 ? [y, yb] : [yb, y]; for (const o of [1.02, .45]) g.lit.face([g.at(L[0], Y[0], o), g.at(L[1], Y[1], o), g.at(L[1], Y[1] + .3, o), g.at(L[0], Y[0] + .3, o)], iron, ME); g.lit.face([g.at(L[0], Y[0] + .2, 1), g.at(L[1], Y[1] + .2, 1), g.at(L[1], Y[1] + .2, .45), g.at(L[0], Y[0] + .2, .45)], rust, ME); } } }
         for (const s of [-1, 1]) g.box(g.door + s * 1.95, .42, 0, .28, 0, 3.4, rust, ME, 'fs');
         for (let i = 0; i < 2; i++) { const w = 2 + R() * 2.4, y = 6 + R() * (g.top - 12); g.box((R() - .5) * g.w * .7, w, 0, .12, y, y + 1.6 + R() * 1.6, pick(sheet), ME, 'fst'); }
+        g.busy.push([g.w / 2 - 2.5, 1.4, 7.8, 17.2]); // the lit strip districts.js hangs there
       }
       g.run(0, g.w, [[0, g.top - .9], [.5, g.top - .7], [.62, g.top], [.62, g.top + .85], [.2, g.top + .85]], rust, ME, { mitre: true });
     }
@@ -187,25 +190,33 @@ function hall(id, m, lit, glow, look, R, fine) {
 // ------------------------------------------------------------ one district's worth, a wall at a time
 export const hasFacades = id => !!(STYLES[id] || WORKS[id]);
 export function* buildFacades(id, masses, quality) {
-  const look = LOOKS[id], lit = pile(), glow = pile(), limit = CAP[quality], fine = quality > 0 ? 1 : 0; let left = 0;
+  const look = LOOKS[id], lit = pile(), glow = pile(), limit = CAP[quality], fine = quality > 0 ? 1 : 0, dressed = []; let left = 0, parts = 0, over = 0;
   for (const [i, m] of masses.entries()) {
     // a building that would pass the limit is left plain, so the total can be trusted
-    const L = batch(), E = batch(), R = rng(look.seed * 31 + i * 977);
+    const L = batch(), E = batch(), R = rng(look.seed * 31 + i * 977), ctx = { fine };
     if (m.kind === 'hall') { if (!m.open) hall(id, m, L, E, look, R, fine); }
     else if (WORKS[id]?.[m.kind]) {
-      const wall = f => ({ ...wallOf(L, E, m, f, (f & 1 ? m.w : m.d) / 2), w: f & 1 ? m.d : m.w });
+      const wall = ctx.wall = f => ({ ...wallOf(L, E, m, f, (f & 1 ? m.w : m.d) / 2), w: f & 1 ? m.d : m.w });
       yield* WORKS[id][m.kind](m, { ...shapes(L, E, m), wall, lit: L, glow: E, R, fine, look });
-    } else if (m.kind === 'tower' && STYLES[id]) for (const face of faces(id, m, L, E).map(g => Object.assign(g, { lit: L, glow: E, out: (g.f & 1 ? g.upper ? m.w2 : m.w : g.upper ? m.d2 : m.d) / 2 }))) { STYLES[id](m, [face], R, look, fine); yield; }
-    if (lit.tris() + glow.tris() + L.tris() + E.tris() > limit) left++; else { lit.add(L); glow.add(E); }
+    } else if (m.kind === 'tower' && STYLES[id]) for (const face of ctx.faces = faces(id, m, L, E).map(g => Object.assign(g, { lit: L, glow: E, out: (g.f & 1 ? g.upper ? m.w2 : m.w : g.upper ? m.d2 : m.d) / 2 }))) { STYLES[id](m, [face], R, look, fine); yield; }
+    if (lit.tris() + glow.tris() + L.tris() + E.tris() > limit) left++; else { lit.add(L); glow.add(E); dressed.push([m, ctx, look.seed * 53 + i * 613]); }
     yield;
   }
-  return { lit: lit.geometry(), glow: glow.geometry(), tris: lit.tris() + glow.tris(), left };
+  // the free parts come last, when they have most likely loaded. Their dice are their own: the buildings stay the same without them
+  const kit = hasFittings(id) && fittings();
+  if (kit) for (const [m, ctx, seed] of dressed) {
+    const L = batch(), E = batch(); fit(id, m, L, E, { ...ctx, R: rng(seed) }); const n = L.tris() + E.tris(); if (!n) continue;
+    if (parts + n > FIT[quality]) over++; else { lit.add(L); glow.add(E); parts += n; }
+    yield;
+  }
+  return { lit: lit.geometry(), glow: glow.geometry(), tris: lit.tris() + glow.tris(), left, parts, over, bare: hasFittings(id) && !kit };
 }
 
 // ------------------------------------------------------------ streaming
 const live = new Map(); // place id -> { group, quality } once drawn, { job, quality } while building
-export const facadeStats = () => [...live].map(([id, e]) => ({ id, quality: e.quality, building: !!e.job, tris: e.tris || 0, left: e.left || 0 }));
-function drop(id) { const e = live.get(id); live.delete(id); if (!e?.group) return; e.group.removeFromParent(); for (const m of e.group.children) m.geometry.dispose(); }
+export const facadeStats = () => [...live].map(([id, e]) => ({ id, quality: e.quality, building: !!e.job, tris: e.tris || 0, left: e.left || 0, parts: e.parts || 0 }));
+function drop(id) { const e = live.get(id); live.delete(id); clearGroup(e); }
+function clearGroup(e) { if (!e?.group) return; e.group.removeFromParent(); for (const m of e.group.children) m.geometry.dispose(); e.group = null; }
 export function releaseFacades() { for (const id of [...live.keys()]) drop(id); }
 export function updateFacades(eye, now = false) {
   const q = Math.min(3, G.quality), reach = REACH[q];
@@ -213,13 +224,15 @@ export function updateFacades(eye, now = false) {
     if (pl.zone !== 'city' || !pl.masses?.length || !hasFacades(pl.id)) continue;
     const d = Math.hypot(pl.x - eye.x, (pl.y - eye.y) * 1.4, pl.z - eye.z), e = live.get(pl.id);
     if (e && (d > reach + 50 || e.quality !== q)) { drop(pl.id); continue; }
-    if (!e && d < reach) live.set(pl.id, { quality: q, job: buildFacades(pl.id, pl.masses, q), pl });
+    if (!e && d < reach) { if (hasFittings(pl.id)) loadFittings(); live.set(pl.id, { quality: q, job: buildFacades(pl.id, pl.masses, q), pl }); }
+    // finished before the free parts had loaded: build it again with them, and keep the plain one up until then
+    else if (e?.bare && !e.job && fittings()) e.job = buildFacades(pl.id, pl.masses, q);
   }
   for (const [id, e] of live) {
     if (!e.job) continue;
     let r; do r = e.job.next(); while (now && !r.done);
     if (!r.done) return; // one wall a frame
-    const g = e.group = new THREE.Group(), v = r.value; e.job = null; e.tris = v.tris; e.left = v.left; g.name = 'District facades ' + id;
+    const v = r.value; clearGroup(e); const g = e.group = new THREE.Group(); e.job = null; for (const k of ['tris', 'left', 'parts', 'bare']) e[k] = v[k]; g.name = 'District facades ' + id;
     for (const [geo, mat] of [[v.lit, urbanMaterial(LOOKS[id])], [v.glow, glazing()]]) if (geo) { const m = new THREE.Mesh(geo, mat); m.receiveShadow = mat !== glazing(); m.castShadow = m.receiveShadow && e.quality > 1; m.matrixAutoUpdate = false; g.add(m); }
     e.pl.group.add(g); if (!now) return;
   }

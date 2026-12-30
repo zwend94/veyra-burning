@@ -71,6 +71,7 @@ All optional; absent means Halden's behaviour.
 | Limit | Value |
 |---|---|
 | Triangles a district | 20,000 on Low, 40,000 above (`CAP`) |
+| Free parts a district | 9,000 on Low, 20,000 above, on top of `CAP` (`FIT`) |
 | Draw calls a district | 2, plus shadow passes from High up |
 | Built | One wall a frame, inside `REACH` metres of the district's centre |
 | Below 3 m | Nothing more than 0.3 m from its wall |
@@ -79,7 +80,7 @@ All optional; absent means Halden's behaviour.
 
 **Add another kind of building:** call `mass(kind, F, x, z, w, d, foot, top)` where `districts.js` builds it, without drawing a random number. Then add a generator of that name under the district in `WORKS`. `K.wall(f)` gives a wall to build on, `K.bar` a beam between two points and `K.ring` a turned shape. Set `foot` if it stands on a wider solid base, and `floor` if people walk at its height.
 
-**Free building parts** (air conditioners, ducts, shutters and more) are ready to be copied onto these walls: [how to continue](../tools/fittings/README.md).
+**Free building parts:** `js/wall-fittings.js` copies eight CC0 models (air conditioner, duct, fan, pipe, two shutters, cabinet, lamp) into the same two meshes in the Sump, Glass Market, Keelside, the Foundry, the Anchorage and the Ward. They load when such a district comes near. If they arrive late the plain buildings stay up until they are rebuilt; if they fail to load the buildings stay plain and the next approach tries again. To place more, see [fittings](../tools/fittings/README.md#placing-them).
 
 **Mistakes already made here:**
 

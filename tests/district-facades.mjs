@@ -1,17 +1,26 @@
 // District facades: every tower and hall dressed within its triangle limit, nothing in a walker's way, the same every
 // time, built only near and freed on leaving. node tests/district-facades.mjs [--print]
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { imp } from './node-dom.mjs';
-const { G, V3 } = await imp('core.js'), { DISTRICTS, buildDistrict } = await imp('districts.js'), F = await imp('district-facades.js');
+const { G, V3 } = await imp('core.js'), { DISTRICTS, buildDistrict } = await imp('districts.js'), F = await imp('district-facades.js'), W = await imp('wall-fittings.js');
+const { createAssetLibrary } = await imp('asset-library.js'), root = new URL('../', import.meta.url), library = createAssetLibrary({ root, fetcher: async url => new Response(await readFile(new URL(url.pathname, root))) });
 const print = process.argv.includes('--print'), all = (id, masses, q) => { const job = F.buildFacades(id, masses, q); let r, n = 0; do { r = job.next(); n++; } while (!r.done); return { ...r.value, steps: n - 1 }; };
+// the free parts: a failed load leaves the buildings standing, a later one is tried again, and nothing stays leased
+assert.equal(await W.loadFittings(id => id === 'wall-fan' ? Promise.reject(Error('offline')) : library.get(id)), null, 'half a kit is no kit'); assert.equal(library.resources().leases, 0, 'a failed load keeps no lease');
+const plain = new Map(DISTRICTS.filter(d => W.hasFittings(d.id)).map(d => [d.id, all(d.id, buildDistrict(d, { surfaceRoads: true }).masses, 2)])); assert.equal(plain.size, 6);
+for (const [id, t] of plain) assert.ok(t.bare && !t.parts && t.tris, id + ' stands without the parts');
+const kit = await W.loadFittings(library.get), used = new Set(); assert.deepEqual([...kit.keys()], W.FITTINGS); assert.deepEqual(library.resources(), { gpuBytes: 0, resident: 0, leases: 0 }, 'the parts are read and let go');
+for (const [name, part] of kit) Object.defineProperty(part, 'tris', { get: (t => () => { used.add(name); return t; })(part.tris) });
 const styled = DISTRICTS.filter(d => F.hasFacades(d.id)), built = new Map(DISTRICTS.map(d => [d.id, buildDistrict(d, { surfaceRoads: true })]));
 assert.ok(styled.length >= 10, 'ten districts have a style');
 for (const d of styled) {
   const { masses } = built.get(d.id), tiers = [0, 1, 2].map(q => all(d.id, masses, q));
   assert.ok(masses.length, d.id + ' reports its buildings');
   tiers.forEach((t, q) => {
-    if (print) console.log(d.id.padEnd(10), 'quality', q, 'buildings', masses.length, 'triangles', t.tris, 'of', F.CAP[q], 'left plain', t.left);
-    assert.ok(t.tris <= F.CAP[q], `${d.id} at ${q}: ${t.tris} triangles`);
+    if (print) console.log(d.id.padEnd(10), 'quality', q, 'buildings', masses.length, 'triangles', t.tris, 'of', F.CAP[q], 'left plain', t.left, 'parts', t.parts);
+    assert.ok(t.tris - t.parts <= F.CAP[q] && t.parts <= F.FIT[q], `${d.id} at ${q}: ${t.tris} triangles, ${t.parts} in parts`); assert.equal(t.over, 0, `${d.id} at ${q}: ${t.over} buildings got no parts`);
+    assert.equal(t.parts > 0, W.hasFittings(d.id), d.id + ' has the free parts it should');
     assert.equal(t.left, 0, `${d.id} at ${q}: ${t.left} buildings did not fit`);
     assert.ok(t.steps >= masses.length, 'at least a step a building');
   });
@@ -31,6 +40,8 @@ for (const d of styled) {
     assert.ok(worst <= .301, `${d.id} ${m.kind} ${n}: ${worst.toFixed(2)} m out from a wall below head height`);
   });
 }
+for (const [id, t] of plain) { const full = all(id, built.get(id).masses, 2); assert.equal(full.tris - full.parts, t.tris, id + ' has the same buildings with and without the parts'); }
+assert.deepEqual([...used].sort(), [...W.FITTINGS].sort(), 'every part stands somewhere');
 // streaming: one wall a frame, one district's meshes, all of it freed
 G.zone = 'city'; G.quality = 2; G.places = DISTRICTS.map(d => ({ id: d.id, zone: 'city', x: (d.cx + .5) * 320, y: d.y, z: (d.cz + .5) * 320, ...built.get(d.id) }));
 const pl = G.places.find(p => p.id === styled[0].id), before = pl.group.children.length, eye = V3(pl.x, pl.y + 5, pl.z);

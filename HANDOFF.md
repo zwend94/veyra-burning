@@ -22,7 +22,8 @@ Ready to integrate: art only, 32 rebuilt GLBs (eight figures, four tiers) and th
 `js/district-facades.js` (towers and halls) and `js/district-works.js` (prison, port, foundry, wreck, pier) give ten districts their own architecture while the camera is near. How it works, how to add a style and mistakes to avoid: [Urban kit](docs/URBAN_KIT.md#near-facades). Evidence: [QA, towers](QA_REPORT.md#near-facades-in-five-veyra-districts--2026-12-30) and [QA, the rest](QA_REPORT.md#near-facades-in-the-other-five-districts--2026-12-30).
 
 - **Not covered:** Halden Terrace has its own permanent kit, and the Hollow has no look to build from. The seeded city between districts is unchanged.
-- **If a triangle budget fails in the city:** lower `CAP` in `js/district-facades.js`. A building that does not fit is left plain, and `node-district-facades` then says so.
+- **Free building parts:** `js/wall-fittings.js` copies eight CC0 models onto the walls of six of these districts (#527). How to place more: [fittings](tools/fittings/README.md#placing-them). Evidence: [QA](QA_REPORT.md#free-building-parts-on-veyras-walls--2026-12-30).
+- **If a triangle budget fails in the city:** lower `CAP`, or `FIT` for the free parts, in `js/district-facades.js`. A building that does not fit is left plain, and `node-district-facades` then says so.
 
 ## Master integration candidate — #502
 

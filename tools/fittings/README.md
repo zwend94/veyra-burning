@@ -1,16 +1,16 @@
 # Free building parts for Veyra's walls
 
-Eight CC0 models from Poly Haven, thinned for use in bulk on walls and roofs. **Nothing in the game shows them yet.** They are in the library as `assets/buildings/wall-*.glb`, catalogue `manifest-wall-fittings`.
+Eight CC0 models from Poly Haven, thinned for use in bulk on walls. `js/wall-fittings.js` copies them onto the near facades of six districts. They are in the library as `assets/buildings/wall-*.glb`, catalogue `manifest-wall-fittings`.
 
-| Part | Triangles | Meant for |
+| Part | Triangles | Where |
 |---|---|---|
-| `wall-aircon` | 796 | Under upper windows: the Sump, Glass Market, Keelside, the Anchorage |
-| `wall-duct` | 118 | Up walls and over roofs: the Foundry, the Sump |
-| `wall-fan` | 420 | Plant walls: the Foundry, the Sump |
-| `wall-pipe` | 90 | Plant walls: the Foundry |
+| `wall-aircon` | 796 | Under windows in the Sump and Glass Market; on Keelside shanties and the Anchorage terminal |
+| `wall-duct` | 118 | Up the Sump's tenements; along the Foundry's rolling mill |
+| `wall-fan` | 420 | In windows of the Sump; on the rolling mill |
+| `wall-pipe` | 90 | Risers on the rolling mill |
 | `wall-shutter`, `wall-shutter-small` | 80, 104 | Closed shops and windows: the Sump, Keelside, Glass Market |
 | `wall-cabinet` | 332 | Street level against walls: the Anchorage, the Foundry |
-| `wall-lamp` | 344 | Beside doors and hatches: the Ward, the Foundry, the Sump |
+| `wall-lamp` | 344 | Beside doors in the Sump, Foundry and Anchorage; down the Ward's yard walls |
 
 Sovereign Court, the Collegium and Canopy Gardens should stay without them: their stone and plaster styles do not suit plant.
 
@@ -24,26 +24,29 @@ node tools/update-asset-manifest.mjs
 
 The two tool folders are the ones the [prop intake](../intake/README.md) uses, with Blender 4.2.23 LTS.
 
-## Next step: put them on the walls
+## Placing them
 
-The plan is to add no draw calls. The near facades already merge each district into one lit and one glowing mesh, so copy the parts into those.
+Add or change a row in `PLACES` in `js/wall-fittings.js`: one function per kind of building, called with `part(id, wall, u, y, options)`. `u` and `y` are the middle of the part's foot on the wall, `o` is where its back stands, `size` stretches it to `[width, height, depth]`, `lay` turns a duct up or along the wall, and `col` with `k` paints it towards the district's colours. Then:
 
-1. **Load.** Add `js/wall-fittings.js`. For each part call `acquireAsset(id)`, copy its triangles into plain arrays (position, normal, colour, metal or paint, glowing glass) in the part's own space, then `release()` it. Keep the arrays; they are small.
-2. **Copy.** Add a `part(copy, at, …)` method to `batch()` in `js/facade-parts.js` that places a copy through a wall's `at(u, y, o)`. Models face +Z and are centred, standing on y 0, so the wall face is at `o = depth / 2`. Turn the normals with the wall. Use `SURF.metal` or `SURF.paint` so the shared material treats them like the rest.
-3. **Place.** At the end of `buildFacades` in `js/district-facades.js`, add the parts for that district. Tower walls give window bays (`x(i)`, `rows`, `pitch`, `door`); other buildings use the generators in `js/district-works.js`.
-4. **Wait.** Building takes one step a frame, so loading usually finishes first. If it has not, keep yielding. When `updateFacades` runs with `now`, it cannot wait: build without the parts and rebuild once they arrive. A failed load must leave the plain facade.
-5. **Check.** Extend `tests/district-facades.mjs`, then run both budgets alone. Change the ledger rows in `docs/ASSET_UTILIZATION.md` from Exception to Mounted.
+```bash
+node tests/district-facades.mjs --print              # triangles, limits, the 0.3 m rule, every part used
+node tools/buildings/capture.cjs OUT 2 sump          # pictures; 0 for Low
+node tests/budget.cjs desktop                        # alone, then phone
+```
 
 Limits to respect:
 
-- Below 3 m nothing may stand more than 0.3 m from its wall. Sink `wall-cabinet` (0.42 m deep) 0.14 m into it. Hang `wall-aircon` above 3 m.
-- `CAP` in `js/district-facades.js` is 40,000 triangles a district. The Sump already uses 38,616, so it needs a smaller facade or a separate allowance, measured with the budgets.
-- The Anchorage street view is the heaviest district view at 1,344,000 of 1,460,000 triangles on desktop. Each built triangle costs about 2.5 there, because shadows draw it again.
-- On Low, place about half as many.
-- Tint parts towards the district's colours. Untinted they look like present-day Earth objects.
+- `FIT` in `js/district-facades.js` is what the parts of one district may cost. A building that would pass it gets none, and the test then fails.
+- Below 3 m nothing may stand more than 0.3 m from its wall. Sink deep parts with a negative `o`.
+- `busy` lists what a tower style has already hung on a wall. Add to it when a style gains something large, or parts will be placed through it.
+- Keep the Anchorage small: its street is the heaviest view that has facades, and shadows draw each triangle again.
 
 ## Mistakes already made here
 
+- A shutter hung flat on the wall disappeared behind the window it should cover: the game's windows stand about 0.1 m out. Give shutters `o: .09`.
+- At its real size an air conditioner is lost on a tower with 1.9 m windows. It is drawn about a third larger.
+- Ledges cross every wall, so no full-height duct fitted until ducts were allowed to pass in front of them.
+- The mill's walls stand half a metre inside its recorded outline. Look at a close picture of each part, not only at the street.
 - Thinning a whole model at once tore the air conditioner apart and removed a handrail. The builder now separates loose pieces, drops tiny ones and thins each by its size.
 - The licence check allows one asset per source model. A vent, a pipe valve and fire escape stairs were cut from models already used, so they were removed. To use several pieces of one source, build them into one asset.
 - Fire escape pieces are laid out apart in the source: its railing floats a metre above the landing. It needs its pieces moved together, which the builder cannot do yet.
