@@ -539,8 +539,11 @@ export const LANE = {
     [O, 'I am checking. It’s holding. Come and eat something, you daft boy.', 'I will leave you to it.']],
   before: [
     [I, 'They are nearly all off. I have been writing them in one at a time, as they come through the door. It takes ages. It is wonderful. I ask them their names, and they tell me.', [
+      ['How many so far?', 'A hundred and sixty here. Thirty are already ashore on Chandra, and I have their names on a separate sheet. That is a hundred and ninety on the original roll. I will not count anybody twice.'],
+      ['Would you still have written that first line?', 'I have thought about it with every name. I would still want the filters on the lower decks. I would want it so much that I would go and find somebody to tell me no.']], { rescue: 'berth' }],
+    [I, 'They are nearly all off. I have been writing them in one at a time, as they come through the door. It takes ages. It is wonderful. I ask them their names, and they tell me.', [
       ['How many so far?', 'A hundred and ninety. An old man went round and came in twice. He said he had liked it.'],
-      ['Would you still have written that first line?', 'I have thought about it with every name. I would still want the filters on the lower decks. I would want it so much that I would go and find somebody to tell me no.']]],
+      ['Would you still have written that first line?', 'I have thought about it with every name. I would still want the filters on the lower decks. I would want it so much that I would go and find somebody to tell me no.']], { not: { rescue: 'berth' } }],
     [I, 'The Captain read my name off the statement, and looked at me, and I thought, here it is. And she asked if I had been sleeping. I would honestly have preferred the other thing.', 'It will pass.', { witness: 'public' }],
     [I, 'I told the Captain. Nobody made me. You had kept me out of it so carefully, and she said good morning to me, and I could not carry it past her. I am still at the desk. She says she has not finished being cross, and to keep the kettle on.', 'That took some doing.', { witness: ['hidden', 'limited'] }]],
   ask: ['Wedge Antlers', 'The table wants one last thing from you, since you are the only one who went to all five. What do we call what we have got?'],
