@@ -11,7 +11,7 @@ export function createMissionHud(root, { $, button, show, coarse }, cards, prefs
   root.insertBefore(wrap, root.firstChild);
   const groups = {};
   for (const id of MISSION_ORDER) {
-    const c = missionClass(id), sec = $('section', 'mt-g', wrap); sec.dataset.mission = id; sec.style.setProperty('--mc', c.color);
+    const c = missionClass(id), sec = $('section', 'mt-g', wrap); sec.dataset.mission = id; sec.style?.setProperty?.('--mc', c.color);
     const head = button(sec, '', 'mt-head', () => setCollapsed(id, !isCollapsed(id)));
     $('i', 'mt-dot', head); $('span', 'mt-name', head, c.label); const n = $('b', 'mt-n', head, '0'); $('i', 'mt-chev', head);
     const body = $('div', 'mt-body', sec); body.id = 'mt-body-' + id; head.setAttribute('aria-controls', body.id);
