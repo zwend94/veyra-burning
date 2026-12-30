@@ -1,0 +1,64 @@
+// The metropolitan fabric: clear of lanes, roads, pads, the seeded city and every walkable place; streamed and released.
+import assert from 'node:assert/strict';
+import { imp, root } from './node-dom.mjs';
+const { G, V3 } = await imp('core.js'), W = await imp('world.js'), C = await imp('city.js'), F = await imp('metropolitan-plan.js'), M = await imp('metropolitan-fabric.js');
+const { DISTRICTS, buildDistrict } = await imp('districts.js');
+const N = await imp('surface-network.js'), P = await imp('metro-plan.js'), FR = await imp('compact-frontage.js'), { driveGround, makeGround } = await imp('ground.js');
+await imp('apron-transit.js'); const { overlapBox } = await imp('road.js');
+const at = b => [b.x0, b.y0, b.z0, b.x1, b.y1, b.z1].map(n => Math.round(n)).join(','), report = { boxes: F.fabricBoxes.length };
+
+// ---------------- the seeded city and its air lanes (320 m grid lines, cars up to 18 m either side, at fixed heights)
+const LANES = [[-300, 8], [-170, 8], [-75, 8], [105, 8], [170, 8], [250, 8]].flatMap(([y, m]) => [[y, m, 'z'], [y + 22, m, 'x']]);
+const bad = [];
+for (const b of F.fabricBoxes) {
+  for (let i = Math.floor(b.x0 / 320); i <= Math.floor(b.x1 / 320); i++) for (let j = Math.floor(b.z0 / 320); j <= Math.floor(b.z1 / 320); j++) for (const t of C.chunk(i, j).boxes) if (overlapBox(b, t)) bad.push('tower ' + at(b));
+  for (const [y, m, along] of LANES) {
+    const lo = along === 'x' ? b.z0 : b.x0, hi = along === 'x' ? b.z1 : b.x1, k = Math.round((lo + hi) / 640) * 320;
+    if (b.y0 < y + m && b.y1 > y - m && lo < k + 22 && hi > k - 22) { // the lanes climb over the quarter, so ask where a car would really be
+      const real = P.liftLane((b.x0 + b.x1) / 2, y, (b.z0 + b.z1) / 2); if (b.y0 < real + m && b.y1 > real - m) bad.push(`lane ${y}${along} ${at(b)}`);
+    }
+  }
+}
+assert.deepEqual([...new Set(bad)], [], 'clear of the seeded city and the air lanes');
+
+// ---------------- nothing pokes up through a district, a pad approach, a road or the quarter's lower street
+G.zone = 'city'; G.mode = 'foot'; G.quality = 2; G.vehicles = []; G.npcs = {}; G.handles = []; G.flags = {}; G.time = 0; G.cargo = {}; G.credits = 0;
+G.player = { alive: true, pos: V3(), vel: V3(), body: { p: V3(), v: V3(), w: .35, h: 1.8, ground: true } };
+G.api = { interact(o) { const h = { ...o, remove() { G.handles.splice(G.handles.indexOf(h), 1); } }; G.handles.push(h); return h; }, placeAtPoint() {}, shop() {}, save() {} };
+G.places = DISTRICTS.map(d => ({ ...d, ...buildDistrict(d, { surfaceRoads: true }), x: (d.cx + .5) * 320, z: (d.cz + .5) * 320, zone: 'city' }));
+for (const p of G.places) for (const b of p.boxes) W.addProvider('city', (x, z, r, out) => { if (b.x0 < x + r && b.x1 > x - r && b.z0 < z + r && b.z1 > z - r) out.push(b); });
+for (const p of G.places) for (const b of F.fabricBoxes) {
+  if (b.x1 > p.x - 119 && b.x0 < p.x + 119 && b.z1 > p.z - 119 && b.z0 < p.z + 119) assert.ok(b.y1 <= p.y - 9, `${p.id}: stays under the deck ${at(b)}`);
+  for (const q of p.pads || []) assert.ok(!(b.x0 < q.x + 16 && b.x1 > q.x - 16 && b.z0 < q.z + 16 && b.z1 > q.z - 16 && b.y1 > q.y - .5), `${p.id}: pad is open to the sky ${at(b)}`);
+}
+for (const s of P.parts.filter(p => p.solid && p.y >= 165 && p.y < 179)) { const b = P.boxOf(s); for (const f of F.fabricBoxes) if (f.y1 > 164.9 && overlapBox(f, b)) assert.fail('Tally Walk is clear of ' + at(f)); }
+N.ensureSurfaceRoads();
+let sampled = 0; const near = [];
+for (const r of [...N.NETWORK_ROUTES, ...P.METRO_ROADS]) for (let i = 1; i < r.points.length; i++) {
+  const [a, b] = [r.points[i - 1], r.points[i]], L = Math.hypot(b[0] - a[0], b[2] - a[2]), ux = (b[0] - a[0]) / L, uz = (b[2] - a[2]) / L, h = r.width / 2 - .3;
+  for (let t = 0; t <= L; t += 1.5) for (const s of [-h, 0, h]) {
+    const x = a[0] + ux * t - uz * s, z = a[2] + uz * t + ux * s, y = a[1] + (b[1] - a[1]) * t / L; near.length = 0; F.fabricNear(x, z, .1, near); sampled++;
+    for (const q of near) assert.ok(q.y1 < y - .4 || q.y0 > y + 5.2, `${r.from || r.name} road is clear at ${[x, y, z].map(Math.round)}: ${at(q)}`);
+  }
+}
+for (let x = FR.FRONTAGE.x0; x < FR.FRONTAGE.x1; x += .7) for (let z = -1279; z < -1246.5; z += .7) { const y = FR.frontageSupport(x, z); if (!Number.isFinite(y)) continue; near.length = 0; F.fabricNear(x, z, .1, near); for (const q of near) assert.ok(q.y1 < y - .4 || q.y0 > y + 3, 'the market pavement is clear ' + at(q)); }
+report.sampled = sampled;
+
+// ---------------- Market Rise is walked and driven, port to market and back, with the new walls in place
+const rise = [[-1145, 30, -1200], [-1145, 30, -1252], [-1008, 45, -1252], [-1008, 52, -1308], [-1095, 60, -1308], [-1095, 60, -1345]];
+const walk = pts => { const b = { p: V3(...pts[0]), v: V3(), w: .35, h: 1.8, ground: true }; b.p.y += .1; for (const [x, , z] of pts.slice(1)) { let ok = false; for (let n = 0; n < 5000 && !ok; n++) { const dx = x - b.p.x, dz = z - b.p.z, d = Math.hypot(dx, dz); ok = d < .6; if (!ok) { b.v.set(dx / d * 5, b.ground ? -.6 : b.v.y - .9, dz / d * 5); W.moveBody(b, .05); } } assert.ok(ok, `walked the rise; stuck at ${b.p.toArray().map(n => n.toFixed(1))}`); } return b.p.y; };
+assert.ok(Math.abs(walk(rise) - 60) < .4); assert.ok(Math.abs(walk([...rise].reverse()) - 30) < .4);
+const drive = pts => { const [a, b] = pts, v = makeGround('apron-runabout', 'city', V3(a[0], a[1] + .74, a[2]), Math.atan2(-(b[0] - a[0]), -(b[2] - a[2]))); v.parked = false; let leg = 1; for (let n = 0; n < 9000 && leg < pts.length; n++) { const t = pts[leg], dx = t[0] - v.pos.x, dz = t[2] - v.pos.z, d = Math.hypot(dx, dz); if (d < 3.2) { leg++; continue; } const f = V3(0, 0, -1).applyQuaternion(v.q), steer = Math.max(-1, Math.min(1, Math.atan2(f.x * dz / d - f.z * dx / d, (f.x * dx + f.z * dz) / d) * 1.5)); driveGround(v, .05, { steer, throttle: d < 12 || Math.abs(steer) > .3 ? .3 : .7 }); } const p = v.pos.toArray().map(Math.round); v.group.removeFromParent(); G.vehicles = []; assert.equal(leg, pts.length, 'drove the rise; stopped at ' + p); };
+drive(rise); drive([...rise].reverse());
+// the new house fronts hold a walker who leans on them
+{ const b = { p: V3(-1045, F.riseUpper(-1045) + .3, -1304), v: V3(), w: .35, h: 1.8, ground: true }; for (let n = 0; n < 200; n++) { b.v.set(0, -.6, 4); W.moveBody(b, .05); } assert.ok(b.p.z < -1298, 'house fronts are solid'); }
+
+// ---------------- signs name things and never promise a way in; streaming builds, then gives everything back
+assert.ok(F.RISE.signs.length >= 12 && F.RISE.signs.every(s => s.text && [s.x, s.y, s.z, s.yaw].every(Number.isFinite)));
+globalThis.location ??= { href: root.href };
+M.updateFabric(V3(-1100, 40, -1255), 2); const s = M.fabricStats(); assert.ok(s.street && s.masses > 500); Object.assign(report, s);
+assert.ok(s.massTriangles < 26000 && s.streetTriangles < 34000, `triangle allowance ${s.massTriangles} ${s.streetTriangles}`);
+M.updateFabric(V3(-1100, 40, -200), 2); assert.equal(M.fabricStats().street, false, 'street detail leaves with distance');
+M.updateFabric(V3(4000, 40, 4000), 2); assert.equal(M.fabricStats().masses, 0, 'masses leave with distance');
+M.updateFabric(V3(-1100, 40, -1255), 0); M.releaseFabric(); assert.deepEqual([M.fabricStats().masses, M.fabricStats().street], [0, false], 'released');
+console.log('ok    metropolitan fabric', JSON.stringify(report));

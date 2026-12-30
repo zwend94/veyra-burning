@@ -59,6 +59,7 @@ float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=emi;');
 };
 const glowMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+export { bmat as cityFacade, glowMat as cityGlow }; // shared by the metropolitan fabric so its masses match the skyline
 
 const unit = {
   box: new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0),

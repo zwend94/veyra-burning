@@ -10,6 +10,7 @@ import {GLASSWAY,GLASSWAY_RAMP,GLASSWAY_ANCHOR,GLASSWAY_PARKING,glasswayRampFoot
 import {compactBoulevardPlan} from './connected-worlds-plan.js';
 import {SURFACE_ROAD_PROPOSALS} from './surface-road-plan.js';
 import {METRO_ROADS,metroGround,BLOCK} from './metro-plan.js';
+import {ensureFabric,updateFabric,releaseFabric} from './metropolitan-fabric.js';
 import {rowsRoad,rowsMap,rowsMapArea,rowsDirections,ensureConcordRows,updateConcordRows,releaseConcordRows} from './concord-rows.js';
 import {DRAIN_ROAD,drainSupport,drainDirections,ensureDrainRoad,updateDrainRoad,releaseDrainRoad} from './drain-road.js';
 export const SURFACE_IDS=['halden','glass','anchorage','collegium','pier','ward','canopy'];
@@ -110,7 +111,7 @@ export function initPierWalk(place){
 }
 export function ensureSurfaceRoads(){
   if(cleanup.length)return;
-  ensureUrbanNeighborhood();ensureGlassway();ensureConcordRows();ensureDrainRoad();
+  ensureUrbanNeighborhood();ensureGlassway();ensureConcordRows();ensureDrainRoad();ensureFabric();
   for(const r of urbanRoutes){
     const deck=bridgeCollider(r.physical,{thickness:deckThickness});cleanup.push(addDeck('city',deck));
     for(const side of ['left','right'])for(const plan of railRuns(r,side)){
@@ -158,13 +159,13 @@ function rebuildMesh(){
   liveMesh=new THREE.Mesh(g,material);liveMesh.receiveShadow=true;roots.city.add(liveMesh);
 }
 export function updateSurfaceRoads(pos,quality=G.quality){
-  ensureSurfaceRoads();updateUrbanNeighborhood(pos,quality);updateGlassway(pos,quality);updateConcordRows(pos,quality);updateDrainRoad(pos);const radius=quality===0?530:820;let changed=false;
+  ensureSurfaceRoads();updateUrbanNeighborhood(pos,quality);updateGlassway(pos,quality);updateConcordRows(pos,quality);updateDrainRoad(pos);updateFabric(pos,quality);const radius=quality===0?530:820;let changed=false;
   for(const b of data){const q=b.box,dx=Math.max(q.x0-pos.x,0,pos.x-q.x1),dz=Math.max(q.z0-pos.z,0,pos.z-q.z1),dy=Math.max(q.y0-pos.y,0,pos.y-q.y1),dist=Math.hypot(dx,dz,dy);
     if(dist<radius&&!b.active){b.active=true;changed=true;}else if(dist>radius+120&&b.active){b.active=false;changed=true;}}
   // One batched draw for all currently relevant road/guardrail geometry.
   if(changed)rebuildMesh();
 }
-export function releaseSurfaceRoads(){releaseUrbanNeighborhood();releaseGlassway();releaseConcordRows();releaseDrainRoad();disposeMesh();for(const b of data)b.active=false;for(const f of cleanup)f();cleanup=[];}
+export function releaseSurfaceRoads(){releaseUrbanNeighborhood();releaseGlassway();releaseConcordRows();releaseDrainRoad();releaseFabric();disposeMesh();for(const b of data)b.active=false;for(const f of cleanup)f();cleanup=[];}
 export const surfaceRoadStats=()=>({routes:plans.length,batches:data.length,visible:data.filter(b=>b.active).length,meshes:liveMesh?1:0,triangles:(liveMesh?.geometry.attributes.position.count||0)/3,colliders:cleanup.length});
 export function surfaceMap(layerOf){
   return [...[...plans,...metroPlans].map(r=>({name:r.name||(r.pedestrian?'Lantern Pier foot link':r.from+' – '+r.to),layer:layerOf(r.points[0][1]),layers:[layerOf(r.points[0][1]),layerOf(r.points.at(-1)[1])],points:r.points.map(([x,y,z])=>[x,z]),pedestrian:!!r.pedestrian})),...urbanRoadMap(layerOf),...glasswayRoadMap(layerOf)];
