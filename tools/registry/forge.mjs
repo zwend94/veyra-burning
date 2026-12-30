@@ -1,5 +1,9 @@
 // Near-field variants built by tools/build-forge-assets.mjs. The original asset
 // id stays canonical for placement, collision and saves.
+// Partitioned catalogue for every variant that is only drawn through loaders
+// that ask for it by id. The metro, Concord and Chandra still read the base list.
+const IN_BASE = new Set(['metro-corner-storefront', 'transit-stop', 'cargo-crate']);
+export const shard = row => IN_BASE.has(row.variantOf) ? undefined : 'forge-detail';
 const label = ['low', 'medium', 'high'];
 const made = (variantOf, folder, family, category, title, facing, use) => [1, 2].map(qualityTier => [variantOf + '-' + label[qualityTier], {
   variantOf, qualityTier, category, profile: 'gltf2', path: folder + '/' + variantOf + '-' + label[qualityTier], family, facing,

@@ -47,10 +47,13 @@ const added={...collection.added},taken=new Set([...assets.map(a=>a.id),...Objec
 const own=new URL('./registry/',import.meta.url);
 for(const file of existsSync(own)?readdirSync(own).filter(f=>f.endsWith('.mjs')).sort():[]){
   const {rows:listed,shard}=await import(new URL(file,own));
-  if(shard&&!CATALOGUE_FILE.test('manifest-'+shard+'.json'))throw Error('shard name: '+shard);
   for(const [id,row] of Object.entries(listed)){
     if(taken.has(id))throw Error('asset id registered twice: '+id+' ('+file+')');
-    taken.add(id);added[id]=row;if(shard)shardOf.set(id,shard);
+    taken.add(id);added[id]=row;
+    const name=typeof shard==='function'?shard(row,id):shard;
+    if(!name)continue;
+    if(!CATALOGUE_FILE.test('manifest-'+name+'.json'))throw Error('shard name: '+name);
+    shardOf.set(id,name);
   }
 }
 // A variant is checked against its original, which a later file may register.

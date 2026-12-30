@@ -9,9 +9,10 @@ import { createMesh, cross, sub } from '../tools/forge/mesh.mjs';
 import { PROFILES } from '../tools/forge/profiles.mjs';
 import { buried, finish, flicker, newell } from '../tools/forge/inspect.mjs';
 import { rows } from '../tools/registry/forge.mjs';
+import { readManifests } from '../tools/asset-manifests.mjs';
 import { ASSET_QUALITY, compatibleQualityAsset, qualityAssetId } from '../js/asset-quality.js';
 
-const list = new Map(JSON.parse(readFileSync(new URL('../assets/manifest.json', import.meta.url))).assets.map(a => [a.id, a]));
+const list = new Map(readManifests().assets.map(a => [a.id, a]));
 const make = (id, tier, profile = GENERATORS[id].profile) => {
   const mesh = createMesh(tier > 1 ? {} : { minCut: GENERATORS[id].minCut ?? .05, coarse: true });
   GENERATORS[id].build(mesh, PROFILES[profile], tier); return mesh.faces;

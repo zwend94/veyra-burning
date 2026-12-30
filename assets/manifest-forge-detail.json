@@ -1,0 +1,713 @@
+{
+  "version": 1,
+  "unit": "metre",
+  "up": "+Y",
+  "assets": [
+    {
+      "id": "cargo-tug-medium",
+      "path": "assets/ships/cargo-tug-medium.glb",
+      "format": "glb",
+      "title": "Cargo tug — medium detail",
+      "family": "orbital",
+      "facing": "-Z",
+      "use": "Existing civil traffic in every orbit; glazed crew block, girder spine, clamped freight pods and drive bells.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 99156,
+      "sha256": "ff2c50b1be228438da703a9e6f739d4a2984003b4a47d81f0ce65787d7d9e53a",
+      "triangles": 4036,
+      "draws": 3,
+      "geometryBytes": 173424,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -3.6,
+          -1.6,
+          -7.02
+        ],
+        [
+          3.6,
+          3.4,
+          9
+        ]
+      ],
+      "dimensionsM": [
+        7.2,
+        5,
+        16.02
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.6,
+          -1.6,
+          -7.02
+        ],
+        "max": [
+          3.6,
+          3.4,
+          9
+        ]
+      },
+      "variantOf": "cargo-tug",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original cargo-tug remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "cargo-tug-high",
+      "path": "assets/ships/cargo-tug-high.glb",
+      "format": "glb",
+      "title": "Cargo tug — high detail",
+      "family": "orbital",
+      "facing": "-Z",
+      "use": "Existing civil traffic in every orbit; glazed crew block, girder spine, clamped freight pods and drive bells.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 222636,
+      "sha256": "1fca7cc91ec72b4f8345f2ae8a0c4ac7574e14707488d17ccdc769bf11c1cc02",
+      "triangles": 10084,
+      "draws": 3,
+      "geometryBytes": 405984,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -3.6,
+          -1.6,
+          -7.02
+        ],
+        [
+          3.6,
+          3.4,
+          9
+        ]
+      ],
+      "dimensionsM": [
+        7.2,
+        5,
+        16.02
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.6,
+          -1.6,
+          -7.02
+        ],
+        "max": [
+          3.6,
+          3.4,
+          9
+        ]
+      },
+      "variantOf": "cargo-tug",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original cargo-tug remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "docking-arm-medium",
+      "path": "assets/buildings/docking-arm-medium.glb",
+      "format": "glb",
+      "title": "Docking arm — medium detail",
+      "family": "orbital",
+      "facing": "+Z",
+      "use": "Existing station arms; ribbed pressure tube, window strips, soft-dock ring, claws and service strut.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 86388,
+      "sha256": "2d7aacd7db455792fb3a37f5e9c634914468afdfc59dab47f81269cc83f549d0",
+      "triangles": 3372,
+      "draws": 3,
+      "geometryBytes": 155544,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -3.2,
+          -5.6,
+          0
+        ],
+        [
+          3.2,
+          2.898,
+          29.5
+        ]
+      ],
+      "dimensionsM": [
+        6.4,
+        8.498,
+        29.5
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "docking-arm",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original docking-arm remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "docking-arm-high",
+      "path": "assets/buildings/docking-arm-high.glb",
+      "format": "glb",
+      "title": "Docking arm — high detail",
+      "family": "orbital",
+      "facing": "+Z",
+      "use": "Existing station arms; ribbed pressure tube, window strips, soft-dock ring, claws and service strut.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 199468,
+      "sha256": "ffdaeb716d9bd98e211a7fff8fb1a614694e5dd8bb3242b7f889b4bbf7cd0ff1",
+      "triangles": 9222,
+      "draws": 3,
+      "geometryBytes": 370332,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -3.2,
+          -5.6,
+          0
+        ],
+        [
+          3.2,
+          2.898,
+          29.5
+        ]
+      ],
+      "dimensionsM": [
+        6.4,
+        8.498,
+        29.5
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "docking-arm",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original docking-arm remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "station-hub-medium",
+      "path": "assets/buildings/station-hub-medium.glb",
+      "format": "glb",
+      "title": "Free station hub — medium detail",
+      "family": "orbital",
+      "facing": "radial",
+      "use": "Existing civil stations; window decks, ribbed belt, control room, tank farm and four docking ports.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 90476,
+      "sha256": "7126a99c91903fce8b88fd50dc487d665a4326ab2bb72df20f5c78d56b99ab25",
+      "triangles": 3390,
+      "draws": 3,
+      "geometryBytes": 154740,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -11.4,
+          -16,
+          -11.4
+        ],
+        [
+          11.4,
+          21.5,
+          11.4
+        ]
+      ],
+      "dimensionsM": [
+        22.8,
+        37.5,
+        22.8
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "station-hub",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original station-hub remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "station-hub-high",
+      "path": "assets/buildings/station-hub-high.glb",
+      "format": "glb",
+      "title": "Free station hub — high detail",
+      "family": "orbital",
+      "facing": "radial",
+      "use": "Existing civil stations; window decks, ribbed belt, control room, tank farm and four docking ports.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 223520,
+      "sha256": "06407d8889243f3496d02d340b7da43640093e9978070ae7e8216e2d98149eda",
+      "triangles": 9364,
+      "draws": 3,
+      "geometryBytes": 397200,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -11.4,
+          -16,
+          -11.4
+        ],
+        [
+          11.4,
+          21.5,
+          11.4
+        ]
+      ],
+      "dimensionsM": [
+        22.8,
+        37.5,
+        22.8
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "station-hub",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original station-hub remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "station-ring-medium",
+      "path": "assets/buildings/station-ring-medium.glb",
+      "format": "glb",
+      "title": "Habitat ring segment — medium detail",
+      "family": "orbital",
+      "facing": "radial",
+      "use": "Existing civil stations; cabin and promenade windows, framed hull, bulkhead couplings and a girder spoke.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 89696,
+      "sha256": "79e8a961a82df5ce4cba29f6aee5b74fdf104b2f7e8ac08b9c7dcd5292159b99",
+      "triangles": 3324,
+      "draws": 3,
+      "geometryBytes": 157128,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -16.869,
+          -4,
+          11.3
+        ],
+        [
+          16.869,
+          4,
+          44.08
+        ]
+      ],
+      "dimensionsM": [
+        33.737,
+        8,
+        32.78
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "station-ring",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original station-ring remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "station-ring-high",
+      "path": "assets/buildings/station-ring-high.glb",
+      "format": "glb",
+      "title": "Habitat ring segment — high detail",
+      "family": "orbital",
+      "facing": "radial",
+      "use": "Existing civil stations; cabin and promenade windows, framed hull, bulkhead couplings and a girder spoke.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 185976,
+      "sha256": "2bdad3d24bd4711d08f310216a756c23c1dd921beae577ff40af804228c17af7",
+      "triangles": 8010,
+      "draws": 3,
+      "geometryBytes": 336852,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -16.869,
+          -4,
+          11.3
+        ],
+        [
+          16.869,
+          4,
+          44.08
+        ]
+      ],
+      "dimensionsM": [
+        33.737,
+        8,
+        32.78
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "station-ring",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original station-ring remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "hangar-bay-medium",
+      "path": "assets/interiors/hangar-bay-medium.glb",
+      "format": "glb",
+      "title": "Hangar bay module — medium detail",
+      "family": "orbital",
+      "facing": "-Z mouth",
+      "use": "Existing station hangars; skinned hull, control gallery, crane and stores round an unchanged clear pad.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 61236,
+      "sha256": "b21ed1b06587850f678c9095e11b2601359e097790ed80bdbe93c3934b3a20a7",
+      "triangles": 2592,
+      "draws": 3,
+      "geometryBytes": 113880,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -12.6,
+          -0.02,
+          -10.6
+        ],
+        [
+          12.6,
+          10.6,
+          10
+        ]
+      ],
+      "dimensionsM": [
+        25.2,
+        10.62,
+        20.6
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "hangar-bay",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original hangar-bay remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "hangar-bay-high",
+      "path": "assets/interiors/hangar-bay-high.glb",
+      "format": "glb",
+      "title": "Hangar bay module — high detail",
+      "family": "orbital",
+      "facing": "-Z mouth",
+      "use": "Existing station hangars; skinned hull, control gallery, crane and stores round an unchanged clear pad.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 155796,
+      "sha256": "414ad4a6a531901ead8495040574f274da541b92b27a56582dbd64f9446af650",
+      "triangles": 6952,
+      "draws": 3,
+      "geometryBytes": 308568,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -12.6,
+          -0.02,
+          -10.6
+        ],
+        [
+          12.6,
+          10.6,
+          10
+        ]
+      ],
+      "dimensionsM": [
+        25.2,
+        10.62,
+        20.6
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "hangar-bay",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original hangar-bay remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "elyndra-monitoring-skiff-medium",
+      "path": "assets/ships/elyndra-monitoring-skiff-medium.glb",
+      "format": "glb",
+      "title": "Elyndra monitoring skiff — medium detail",
+      "family": "civilian-orbital",
+      "facing": "-Z",
+      "use": "Existing Elyndra survey craft; glazed wheelhouse, instrument outriggers and a railed working deck.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 61948,
+      "sha256": "a716539d915fbc147142ddf51c809c8d2e19f5a33a93fa48220084384007b803",
+      "triangles": 2342,
+      "draws": 3,
+      "geometryBytes": 101604,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -3.95,
+          -0.45,
+          -4
+        ],
+        [
+          3.95,
+          0.9,
+          3.125
+        ]
+      ],
+      "dimensionsM": [
+        7.9,
+        1.35,
+        7.125
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "elyndra-monitoring-skiff",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original elyndra-monitoring-skiff remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "elyndra-monitoring-skiff-high",
+      "path": "assets/ships/elyndra-monitoring-skiff-high.glb",
+      "format": "glb",
+      "title": "Elyndra monitoring skiff — high detail",
+      "family": "civilian-orbital",
+      "facing": "-Z",
+      "use": "Existing Elyndra survey craft; glazed wheelhouse, instrument outriggers and a railed working deck.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 122316,
+      "sha256": "e00558f4bd51f811516968163a2553e784c8243b85dbd8d1363d764b6b5426d4",
+      "triangles": 5420,
+      "draws": 3,
+      "geometryBytes": 217152,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -3.95,
+          -0.45,
+          -4
+        ],
+        [
+          3.95,
+          0.9,
+          3.125
+        ]
+      ],
+      "dimensionsM": [
+        7.9,
+        1.35,
+        7.125
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "elyndra-monitoring-skiff",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original elyndra-monitoring-skiff remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "zenith-dining-booth-medium",
+      "path": "assets/interiors/zenith-dining-booth-medium.glb",
+      "format": "glb",
+      "title": "Zenith dining booth — medium detail",
+      "family": "zenith-modular",
+      "facing": "+Z",
+      "use": "Existing public seating; channelled upholstery, laid table and lamp rail.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 56784,
+      "sha256": "607c704fc7d954cd95d91c14ddd8d35c3efda385a10006a2f633c158981fae0c",
+      "triangles": 2480,
+      "draws": 3,
+      "geometryBytes": 94728,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2,
+          0,
+          -1.61
+        ],
+        [
+          2,
+          2.5,
+          0.61
+        ]
+      ],
+      "dimensionsM": [
+        4,
+        2.5,
+        2.22
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "zenith-dining-booth",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original zenith-dining-booth remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "zenith-dining-booth-high",
+      "path": "assets/interiors/zenith-dining-booth-high.glb",
+      "format": "glb",
+      "title": "Zenith dining booth — high detail",
+      "family": "zenith-modular",
+      "facing": "+Z",
+      "use": "Existing public seating; channelled upholstery, laid table and lamp rail.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 109720,
+      "sha256": "c35b2db515dd8bdd03f2c467dbaf6b398dc01d2a1811bdf89028a213333a410d",
+      "triangles": 5492,
+      "draws": 3,
+      "geometryBytes": 196728,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2,
+          0,
+          -1.61
+        ],
+        [
+          2,
+          2.5,
+          0.61
+        ]
+      ],
+      "dimensionsM": [
+        4,
+        2.5,
+        2.22
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "zenith-dining-booth",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original zenith-dining-booth remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    }
+  ]
+}

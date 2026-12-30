@@ -8,10 +8,12 @@ import { manifestFiles, readManifests, readShard } from '../tools/asset-manifest
 import { rows as characters } from '../tools/registry/characters.mjs';
 
 const base = readShard('manifest.json').assets, shard = readShard('manifest-characters.json').assets, ids = Object.keys(characters);
-assert.deepEqual(manifestFiles(), ['manifest.json', 'manifest-characters.json']);
+assert.deepEqual(manifestFiles(), ['manifest.json', 'manifest-characters.json', 'manifest-forge-detail.json']);
 assert.deepEqual(shard.map(a => a.id), ids, 'every character row is in the shard, in order');
 assert.ok(!base.some(a => ids.includes(a.id)), 'and none is in the base manifest');
-assert.equal(readManifests().assets.length, base.length + shard.length);
+const detail = readShard('manifest-forge-detail.json').assets;
+assert.equal(readManifests().assets.length, base.length + shard.length + detail.length);
+assert.ok(detail.every(a => a.variantOf && base.some(b => b.id === a.variantOf)), 'every detail row stands in for a base model');
 for (const rows of [base, shard]) assert.ok(rows.length <= ASSET_LIMITS.registry);
 for (const a of shard.filter(a => a.variantOf)) assert.ok(compatibleQualityAsset(shard.find(b => b.id === a.variantOf), a), a.id + ' pairs with its base in the same shard');
 

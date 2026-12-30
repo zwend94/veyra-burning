@@ -149,7 +149,7 @@ Ids must be unique; the builder stops on a repeat.
 
 The base manifest is full (256 of 256 rows) and stays that way. New production rows go in a catalogue of their own.
 
-- **Register** in your own `tools/registry/<name>.mjs` and export `shard`, named `<planet or family>[-<scope>]` in lower case: `kharuun-props`, `veyra-orbit-vehicles`. Then run `node tools/update-asset-manifest.mjs`. Never edit the generated files.
+- **Register** in your own `tools/registry/<name>.mjs` and export `shard`, named `<planet or family>[-<scope>]` in lower case: `kharuun-props`, `veyra-orbit-vehicles`. It may be a function of the row, to keep some rows in the base list (see `tools/registry/forge.mjs`). Then run `node tools/update-asset-manifest.mjs`. Never edit the generated files.
 - **Generated:** `assets/manifest-<shard>.json`, its digest in the base manifest, and `assets/catalogue-index.json`, which maps each partitioned ID to its file.
 - **Using an ID** needs nothing new. `acquireAsset`, `placeAssets`, package catalogues and quality tiers load the one catalogue that holds it. The index is read only when an ID is not already in memory.
 - **Reading rows yourself:** pass the IDs, `assetManifest([id, variantId])`. A bare `assetManifest()` returns only what is already loaded, so code that caches that list will miss partitioned rows (`js/metro.js`, `js/concord-rows.js` and `js/chandra.js` still do).
