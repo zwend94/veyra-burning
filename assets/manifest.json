@@ -3860,6 +3860,124 @@
       "status": "Placed on capital hulls and Zenith by js/fleet-detail.js; software-WebGL checked; physical-device acceptance pending"
     },
     {
+      "id": "cargo-tug-medium",
+      "path": "assets/ships/cargo-tug-medium.glb",
+      "format": "glb",
+      "title": "Cargo tug — medium detail",
+      "family": "orbital",
+      "facing": "-Z",
+      "use": "Existing civil traffic in every orbit; glazed crew block, girder spine, clamped freight pods and drive bells.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 96140,
+      "sha256": "7ae42a18a0fde3ddc67bb68d7aeb85ce3c25d59814d5a0180d577a52c812a581",
+      "triangles": 3964,
+      "draws": 3,
+      "geometryBytes": 168072,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -3.6,
+          -1.6,
+          -7.02
+        ],
+        [
+          3.6,
+          3.4,
+          9
+        ]
+      ],
+      "dimensionsM": [
+        7.2,
+        5,
+        16.02
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.6,
+          -1.6,
+          -7.02
+        ],
+        "max": [
+          3.6,
+          3.4,
+          9
+        ]
+      },
+      "variantOf": "cargo-tug",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original cargo-tug remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "cargo-tug-high",
+      "path": "assets/ships/cargo-tug-high.glb",
+      "format": "glb",
+      "title": "Cargo tug — high detail",
+      "family": "orbital",
+      "facing": "-Z",
+      "use": "Existing civil traffic in every orbit; glazed crew block, girder spine, clamped freight pods and drive bells.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 220588,
+      "sha256": "0840ba3c86304f9d4511e293b41d29e3478646d0f92937cb9a3e04584cebe3fe",
+      "triangles": 10162,
+      "draws": 3,
+      "geometryBytes": 405468,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -3.6,
+          -1.6,
+          -7.02
+        ],
+        [
+          3.6,
+          3.4,
+          9
+        ]
+      ],
+      "dimensionsM": [
+        7.2,
+        5,
+        16.02
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.6,
+          -1.6,
+          -7.02
+        ],
+        "max": [
+          3.6,
+          3.4,
+          9
+        ]
+      },
+      "variantOf": "cargo-tug",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original cargo-tug remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
       "id": "dominion-assembly-front",
       "path": "assets/buildings/dominion-assembly-front.glb",
       "format": "glb",

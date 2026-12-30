@@ -5,6 +5,8 @@
 import { lowMemoryAssets } from './asset-budget.js';
 
 export const ASSET_QUALITY=Object.freeze({
+  // Forge variants (tools/build-forge-assets.mjs).
+  'cargo-tug':Object.freeze({range:90,medium:'cargo-tug-medium',high:'cargo-tug-high'}),
   'residence-stack':Object.freeze({range:36,medium:'residence-stack-medium',high:'residence-stack-high'}),
   'ruin-arch':Object.freeze({range:38,medium:'ruin-arch-medium',high:'ruin-arch-high'}),
   'kharuun-stall':Object.freeze({range:18,medium:'kharuun-stall-medium',high:'kharuun-stall-high'}),

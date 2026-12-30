@@ -917,8 +917,10 @@ console.log('Elyndra native regional surface placements',styledRows.length);
 
 const acquireElyndra=acquireRegional(ELYNDRA_VARIANTS,lib.get,{listing:lib.listing});
 async function acquireNative(id){
- const lease=await acquireElyndra(id);
- assert.equal(lease.variant.id,ELYNDRA_VARIANTS[id]);
+ const lease=await acquireElyndra(id),canonical=lease.variant.assetId;
+ // A near-field detail model keeps the finish registered for its canonical asset.
+ assert.ok(id===canonical||Object.values((await import('../js/asset-quality.js')).ASSET_QUALITY[canonical]).includes(id));
+ assert.equal(lease.variant.id,ELYNDRA_VARIANTS[canonical]);
  lease.scene.userData.testVariant=lease.variant.id;
  return lease;
 }
