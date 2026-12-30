@@ -1,0 +1,55 @@
+name: Review only native Odessa far return
+on:
+  pull_request:
+    branches: [review/455-combined-snapshot]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  native-odessa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify exact combined review source
+        run: |
+          cp wip/review-455-return/odessa.cjs /tmp/odessa-return.cjs
+          git checkout --detach e26856d7969ce3001c988a662ee61303764455e2
+          test "$(git rev-parse HEAD^{tree})" = fe6349ad54e2bd163f88667fd9a4eb7a22327353
+          cp /tmp/odessa-return.cjs tests/review-odessa-native.cjs
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser test dependency
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Focused native Odessa far and return through ordinary touch
+        run: |
+          mkdir -p tests/shots
+          result=0
+          node tests/review-odessa-native.cjs phone > tests/shots/odessa-phone.log 2>&1 || result=$?
+          cat tests/shots/odessa-phone.log
+          test "$result" = 0
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-odessa-return-review-only
+          path: tests/shots/
+          if-no-files-found: ignore
+          retention-days: 7
