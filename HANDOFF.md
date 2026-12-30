@@ -85,7 +85,7 @@ Architecture coordination: #417 (planet workbench, tooling only) and #420 (18 fr
 
 **Resume here.**
 1. Merge main into the branch and wait for CI on the new head.
-2. Settle the heap check. Live memory is 179 MB on both versions; the rest is uncollected garbage. About 21 MB of it is dropped buffers whose source is not traced yet. While walking the town, the largest sources are `updateCrowd` (`js/crowd.js`, also edited by #505), `interaction` (`js/player.js`), `animatePerson` and `drawRadar`. Reduce those, or ask the owner to decide. Do not raise the ceiling.
+2. Settle the heap check. Live memory is 179 MB on both versions; the rest is uncollected garbage. About 21 MB of it is dropped buffers. A trace puts the largest share, about 9 MB, in Sevenbridge's streamed city chunks: `step` in `js/chandra-seven-scene.js` builds through `Kit.merge` and `indexStaticBatch` with fresh arrays each time. Try `scratchKits` (`js/core.js`) there first, as streamed hulls already do; it is only safe if each build merges all its kits before returning. While walking the town, the largest sources are `updateCrowd` (`js/crowd.js`, also edited by #505), `interaction` (`js/player.js`), `animatePerson` and `drawRadar`. Reduce those, or ask the owner to decide. Do not raise the ceiling.
 3. Then take #502 out of draft, merge, and confirm the production alias serves the merge. Before this work production was `dpl_qc1w5ZiBS9TqBAWq5AKxHv6ZiGYc`, which is the rollback target if nothing else has shipped since.
 4. Next architecture work: deferred orbits, the first item under "Next" in the linked contracts.
 
