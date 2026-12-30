@@ -1,3 +1,8 @@
+## Desktop merchant modal pointer capture race
+
+- Exact #478 ordinary desktop diagnostics exposed a shared input race: after walking into Glass Expanse's sorting shelter and opening the actual merchant via dialogue, the visible enabled Buy button received no trusted pointer event; browser `pointerLockElement=view`, and raw pointerdown/up/click went to CANVAS. Credits remained 2000. Ordinary Tab/Enter did buy for 8, proving merchant and stock worked. Raw next tab stayed captured. This is shared input, not a shelter-specific commerce failure; earlier landscape touch path passed.
+- Native `node tests/input-aim.mjs` negative reproduces lock requests while modal has input; candidate refuses new requests while inactive, releases a late asynchronous capture, keeps an explicit gameplay-close reacquisition without synthetic Pause, and preserves normal Escape, cinematic, keyboard, touch and pad behavior. Existing shared modal/merchant APIs, rewards, saves and state authority unchanged. Ordinary raw pointer combined candidate replay pending; hardware acceptance not claimed.
+
 ## Gameplay depth: remembered consequences (PR #425) — 2026-12-29
 
 Scope: persistent deeds and world remarks, build-dependent encounter approaches, friend assistance, market crises, warrant follow-ups, friend calls and the safehouse home table. Not merged or deployed.
