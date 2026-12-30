@@ -16,7 +16,9 @@ The existing #502 branch combines the planet packages, Foundry aisle paint from 
 - #495 Resolute needs ordinary purchase, boarding and locker checks. #497 private rest and #501 standing orbital dispatch need ordinary input and Continue evidence. Keep those branches available to their owners.
 ## Authored animation prototype, 2026-12-30
 
-Branch `feature/animation-production`, draft PR #514, not merged or deployed. Odessa and the Halden crowd play Blender-authored clips over the shared rig; see [ANIMATION_PIPELINE.md](docs/ANIMATION_PIPELINE.md) for use, limits and next steps. Stopped there on purpose: expanding to more people needs the owner to ask.
+#514 is merged into main. Odessa and the Halden crowd play Blender-authored clips over the shared rig; see [ANIMATION_PIPELINE.md](docs/ANIMATION_PIPELINE.md) for use, limits and next steps. Stopped there on purpose: expanding to more people needs the owner to ask.
+
+Merged by #523: `tools/animation/retarget.py` converts clips from a CC0 pack; `sit` and `explain` are converted, the rest stay authored.
 
 ## Sevenbridge memory, 2026-12-30
 
@@ -86,6 +88,11 @@ Isolated restoration from historical `f63e42ed` of a single industrial aisle mot
 ## Metropolitan release and final evidence reconciliation
 
 #469 Forge is released independently as `db9b6593`; #452 was merged independently at `35ca44a891a7aeffea09818cb8dd1f4ec0d22426`; exact city/crowd/runtime parity to the verified #471 is established. #471 now contains only the remaining strict re-entry fixture, generated utilization reconciliation and independent evidence. Owner handoff and archive are retained. Original combined tested runtime `ffa22d23`, exact required green and paired phone standard budget/ordinary drive PASS; desktop counterpart matched pictures and ordinary drive PASS but both full budget arms hit the identical external 300-second timeout; the dedicated prior city exact run52667651894 passed 75/75 at 223/225 peak draws. Character #476 released at903776c4; exact combined candidate2ffd7246 [52669128422](https://github.com/zwend94/veyra-burning/actions/runs/52669128422) passed all75 standard rows on both software phone (peak200/210 draws) and desktop (218/225 draws). Latest main reconciliation retains the independently verified Kharuun #474 and pointer #486 leaves with no city/character renderer changes; fresh mandatory exact gate required. No hardware or repeated High return pass. See [independent evidence](QA_REPORT.md#integrated-metropolitan-candidate--independent-combined-evidence), [owner handoff](docs/handoffs/METROPOLITAN_FIDELITY_HANDOFF.md) and unchanged two-return diagnostic. Closed historical Pier draw violation on phone is independently 199/210 after architecture; no physical-device or repeated High return OOM claim. Keep current city scope decorative and existing services functional; no new interior/shop count.
+
+## Touch memory margin at Sevenbridge, 2026-12-30
+
+Settled on `claude/touch-memory`: `js/gpu.js` no longer frees hidden meshes over and over, so the touch peak passes its unchanged ceiling in 6 of 6 hosted runs. This closes the "touch memory limit" item in the runtime handoff that #502 carries. [Evidence](QA_REPORT.md#hidden-meshes-were-freed-over-and-over--2026-12-30).
+
 ## Shared desktop commerce pointer handoff
 
 Independent #478 desktop test observed trusted pointer events redirected to the locked view canvas after normal dialogue→shop; keyboard purchase worked, touch complete buy/sell/Continue worked. The scoped input correction refuses new lock requests when gameplay is inactive and relinquishes late captures, restoring only an explicit close request. Native input regression and exact combined ordinary desktop raw purchase/sale, return and Continue pass (QA links). No change to commerce, cinematics or other modality controls.
