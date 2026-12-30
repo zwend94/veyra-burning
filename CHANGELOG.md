@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased: natural habitats on Kharuun, Chandra and Habes
+- Kharuun's Redscar scree, Chandra's west orchard and Habes's Glassmere avenue gardens grow new trees, shrubs, plants, stones and ground cover in each world's own colours. Hoodoos, slate spires and the rest stand where the old lumps were.
+- Large new rock formations are solid; everything else is as walk-through as the old scenery. Roads, buildings and terrain are unchanged; saves and controls are unchanged.
+
 ## Unreleased: settlement craft and closer fixtures
 - Ashwater has a parked courier west of the landing pad, a six-wheeled settlement truck and a water crews' cabin; the Footings gain a field repair station beside the Ratchet shack. All are solid and gain detail up close at Medium and High graphics.
 - At Medium and High, bars, civic and shop counters and the Dominion legation residence gain real detail when you come near.

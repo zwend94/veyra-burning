@@ -1,4 +1,8 @@
 
+## Natural-environment kits: matched views — 2026-12-30
+
+Software Chromium, container, no physical device. Same fixed views on a worktree of main `0bf2958` and `feature/natural-asset-production`; `tools/natural-verify.cjs`. Each world: main plus 1 draw call in every near, mid and far view and in the worst traversal frame; triangles within 10% (Habes near 238 to 216 k); live heap after a forced collection +0.5 MB; leaving and returning gives main's GPU counts plus the one batched geometry. Phone (quality 0) the same. Tier 1 jobs `node-natural-assets node-habes node-chandra node-kharuun- node-world-lifecycle node-freed-buffers node-zone-session`: 15 of 15. Not run here: CI browser suites, `budget.cjs`, hardware GPU, phones. Numbers, pictures and open items: [natural assets](docs/NATURAL_ASSETS.md).
+
 ## Sevenbridge memory: fixed on main's code, and the check replaced — 2026-12-30
 
 Software Chromium in a 4-core container and GitHub-hosted jobs. No physical device.

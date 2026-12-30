@@ -14,8 +14,9 @@ const VIEWS = {
 };
 require('./../tests/lib.cjs').run(async p => {
   fs.mkdirSync(out, { recursive: true });
-  const result = { label, phone, worlds: {} };
-  const measure = () => p.evaluate(() => { VB.draw(); const i = VB.renderer.info, m = performance.memory; return { draws: i.render.calls, ktris: Math.round(i.render.triangles / 100) / 10, geometries: i.memory.geometries, textures: i.memory.textures, heapMB: m ? +(m.usedJSHeapSize / 1048576).toFixed(1) : null }; });
+  const result = { label, phone, worlds: {} }, cdp = await p.context().newCDPSession(p);
+  // live heap after a forced collection, through the debugger protocol: what is kept, not what is waiting to be collected
+  const measure = async () => { const r = await p.evaluate(() => { VB.draw(); const i = VB.renderer.info; return { draws: i.render.calls, ktris: Math.round(i.render.triangles / 100) / 10, geometries: i.memory.geometries, textures: i.memory.textures }; }); await cdp.send('HeapProfiler.collectGarbage'); r.liveHeapMB = +((await cdp.send('Runtime.getHeapUsage')).usedSize / 1048576).toFixed(1); return r; };
   for (const w of worlds) {
     const [place, zone, views] = VIEWS[w], r = result.worlds[w] = {};
     await p.evaluate(([a, b]) => VB.spawnAt(a, b), [place, zone]); await p.settleScene(); await p.waitForTimeout(500);
