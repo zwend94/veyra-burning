@@ -25,19 +25,20 @@ run(async p=>{
   window.VBTelemetry={...original,capture(channel,error){events.push({type:'capture',channel,name:error?.name,message:error?.message,state:sample()});original?.capture?.(channel,error);}};
   window.fetch=async function(input,opts){const url=String(input?.url??input),target=url.includes('frontage-provisions');if(target)events.push({type:'fetch-start',url,state:sample()});try{const r=await fetchOriginal.call(window,input,opts);if(target)events.push({type:'fetch-response',url,status:r.status,state:sample()});return r;}catch(e){if(target)events.push({type:'fetch-reject',url,name:e.name,message:e.message,state:sample()});throw e;}};
   try{
-   for(const q of [0,1]){
-    VB.G.quality=q;VB.remake();const id=q?'frontage-provisions-medium':'storefront-provisions',until=performance.now()+40000;
-    let n=0,found=false;
+   for(const [attempt,q] of [[1,0],[2,1],[3,0],[4,1],[5,2]]){
+    VB.G.quality=q;VB.remake();const id=q===2?'frontage-provisions-high':q===1?'frontage-provisions-medium':'storefront-provisions',start=performance.now(),until=start+33000;
+    let n=0,found=false;events.push({type:'quality-switch',attempt,q,id,state:sample()});
     while(performance.now()<until){
-     VB.step(.05);const a=sample();if(n++%10===0)events.push({type:'step',q,state:a});
-     if(a.assets.includes(id)){events.push({type:'target-mounted',q,state:a});found=true;break;}
-     if(q&&a.assets.includes('frontage-provisions')&&n>20){events.push({type:'base-fallback',q,state:a});break;}
+     VB.step(.05);const a=sample();if(n++%10===0)events.push({type:'step',attempt,q,state:a});
+     if(a.assets.includes(id)){events.push({type:'target-mounted',attempt,q,elapsedMs:Math.round(performance.now()-start),state:a});found=true;break;}
+     if(q&&a.assets.includes('frontage-provisions')&&n>20){events.push({type:'base-fallback',attempt,q,elapsedMs:Math.round(performance.now()-start),state:a});break;}
      await new Promise(r=>setTimeout(r,100));
     }
     const frames=[];for(let i=0;i<3;i++){VB.step(.05);const pre=sample();VB.draw();frames.push({pre,post:sample()});await new Promise(r=>setTimeout(r,50));}
-    events.push({type:'actual-rendered',q,id,found,frames,stable:frames.every(f=>f.pre.assets.length===1&&f.pre.assets[0]===id&&f.post.assets.length===1&&f.post.assets[0]===id)});
+    events.push({type:'actual-rendered',attempt,q,id,found,frames,stable:frames.every(f=>f.pre.assets.length===1&&f.pre.assets[0]===id&&f.post.assets.length===1&&f.post.assets[0]===id)});
    }
   }finally{window.VBTelemetry=original;window.fetch=fetchOriginal;}
+  events.push({type:'resource-timing',requests:performance.getEntriesByType('resource').filter(e=>e.name.includes('frontage-provisions')).map(e=>({name:e.name,startTime:e.startTime,duration:e.duration,transferSize:e.transferSize,decodedBodySize:e.decodedBodySize}))});
   return events;
  });
  console.log('PROVISIONS ACQUIRE TRACE',JSON.stringify(trace));
