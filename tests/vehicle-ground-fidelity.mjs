@@ -62,7 +62,7 @@ for(const id of ['nomad','titan']){
 }
 // PT031: one actual quest-granted desert rover, not an illustrative new model.
 const previousDustrunner=[['0564d0fabffe',1984,93312],['12544e509610',2056,101088],['c20b984b0953',2180,114480]];
-const previousSiblings={apron:['32360681c8af','d56c264d9b17','75151f291dd4'],tiderunner:['afe06e205cd3','c4f8b0907fea','e8d1c8e6e825'],'civic-carriage':['4d95f135e954','e6d99d84c4c8','9b9f72d23527'],glassmere:['5560d35f8caf','427554b3b20e','62cd02770fae'],nomad:['7971c49cafca','cd1508f4b48b','d2e5d0ac6f8b'],titan:['e3fa7f7f930a','86f98f9f305d','8567786f540a']};
+const previousSiblings={dustrunner:['7020a9231963','eb90327be493','568bf192a20e'],apron:['32360681c8af','d56c264d9b17','75151f291dd4'],tiderunner:['afe06e205cd3','c4f8b0907fea','e8d1c8e6e825'],'civic-carriage':['4d95f135e954','e6d99d84c4c8','9b9f72d23527'],glassmere:['5560d35f8caf','427554b3b20e','62cd02770fae'],titan:['e3fa7f7f930a','86f98f9f305d','8567786f540a']};
 for(const [id,hashes] of Object.entries(previousSiblings))assert.deepEqual(results[id].map(r=>r.sha),hashes,'unaffected registered sibling geometry '+id);
 const {makePerson,animatePerson,LOOKS}=await import('../js/people.js'),driver=makePerson(LOOKS.hero);
 driver.position.set(0,ROVER.seatY-.55,.3);driver.rotation.y=Math.PI;
@@ -84,7 +84,23 @@ for(const [q,[oldHash,tris,bytes]] of previousDustrunner.entries()){
  for(const [actual,expected] of [[b.min.toArray(),[-1.2951,-.025,-2.23]],[b.max.toArray(),[1.2951,3.395,2.23]]])
   assert.ok(actual.every((v,i)=>Math.abs(v-expected[i])<.0001),'exact existing outer body envelope');
 }
-console.log('PT031 actual deployed Dustrunner shade, seated-rig clearance, exact 3-tier native cost and bounds, all sibling hashes unchanged');
+console.log('PT031 actual deployed Dustrunner shade, seated-rig clearance, exact 3-tier native cost and bounds preserved');
+// Nomad is an existing purchasable registered survey rover, not a scenery prop.
+const oldNomad=[['7971c49cafca',1216,66528],['cd1508f4b48b',1360,82080],['d2e5d0ac6f8b',1480,95040]];
+const nomad=groundFor('kharuun','nomad');
+assert.equal(nomad.spec.seatY,1.48);assert.deepEqual(nomad.spec.half,[1.48,2.7]);
+const nomadAxles=[-1.67,1.67].flatMap(z=>[-1,1].map(s=>[s*1.15,.58-nomad.spec.rest,z]));
+for(const [q,[oldHash,tris,bytes]] of oldNomad.entries()){
+ G.quality=q;const instance=nomad.build(),b=new THREE.Box3().setFromObject(instance.group);
+ const verts=instance.chassis.userData.lit.geometry.attributes.position;
+ let guards=0;for(let i=0;i<verts.count;i++){const x=verts.getX(i),y=verts.getY(i),z=verts.getZ(i);if(Math.abs(x)>.65&&Math.abs(x)<.9&&y>.90&&y<1.03&&z>.7&&z<1.9)guards++;}
+ assert.ok(guards>=8,'raised tray side guards are real geometry behind cabin');
+ const actual=measured('registered Nomad',instance,nomadAxles,nomad.spec.half,nomad.spec.parkHeight);
+ assert.equal(actual.hash.slice(0,12),results.nomad[q].sha);assert.notEqual(actual.hash.slice(0,12),oldHash);
+ assert.deepEqual([actual.triangles,actual.draws,actual.bytes],[tris,6,bytes],'exact old native Nomad cost');
+ for(const [a,e] of [[b.min.toArray(),[-1.42,-.7625,-2.35]],[b.max.toArray(),[1.42,2.005,2.35]]])assert.ok(a.every((v,i)=>Math.abs(v-e[i])<.0001),'exact old Nomad major envelope');
+}
+console.log('PT031 Nomad raised tapered survey tray, exact native cost and body envelope, same other six hashes');
 console.log('21 actual registered/legacy ground factory model variants; wheel anchors & unique disposal preserved',JSON.stringify(results));
 
 // Actual live chassis quality swap keeps the existing wheel objects and full
