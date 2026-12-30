@@ -79,6 +79,10 @@ they do not fit these towers' window grids. The architecture is code in `js/dist
 tower's size and share the district's one material. fal and Magnific: no tools
 exposed to this session; not used. No paid service was called.
 
+## World craft run — 2026-12-30 (PR #513)
+
+fal and Magnific were not among this session's tools, and no paid generation was approved (Meshy needs spend), so the twelve models were authored in the already approved Blender 4.2.23 LTS route (`tools/blender/worlds.py`). No provider output, credits or account access to report.
+
 ## Historical audit — 2026-12-27
 
 The following records preserve prior evidence. They are not current connection/balance/quota assertions. The former procedural-first policy is superseded by root AGENTS.md; validation requirements remain binding.

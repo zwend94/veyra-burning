@@ -19,6 +19,11 @@ const SCENES = {
   'ashwater-sand-hauler': { spawn: ['ashwater'], row: [-24, 31], eye: [7, 3.2, 7], aim: [0, 1.4, 0] },
   'ashwater-field-cabin': { spawn: ['ashwater'], row: [-30, -34], eye: [-2.5, 2.6, 9.5], aim: [0, 1.7, 0] },
   'field-repair-station': { spawn: ['footings'], local: [-130, 105.4], eye: [1.6, 2.1, -4.2], aim: [0, 1.1, 0] },
+  // Elyndra, Chandra and Habes craft, at their rows in js/craft-places.js; offsets turn with the row.
+  ...Object.fromEntries(Object.entries({ crownwater: ['elyndra', ['elyndra-tide-skiff', 9, 5, 11], ['elyndra-survey-cart', 4.5, 2.8, 5.5], ['elyndra-tide-lab', 6, 3.4, 10], ['elyndra-sample-bench', 1.6, 2, 4.5]],
+    'chandra-votive': ['chandra', ['chandra-civic-courier', 8, 4.5, 10], ['chandra-pod-runner', 4, 2.4, 5], ['chandra-reading-kiosk', 5, 3, 9], ['chandra-archive-desk', 1.4, 2, 4]],
+    glassmere: ['habes', ['habes-court-carriage', 4.5, 2.8, 5.5]], 'tessivar-quay': ['habes', ['habes-court-barge', 10, 5, 11]], silverfall: ['habes', ['habes-tea-pavilion', 6, 3.2, 9]], 'quiet-isle': ['habes', ['habes-petition-table', 2.2, 2.2, 3.6]] })
+    .flatMap(([place, [zone, ...list]]) => list.map(([id, ...eye]) => [id, { spawn: [place, zone], craft: 1, eye, aim: [0, eye[1] * .38, 0] }]))),
 };
 run(async p => {
   const errors = []; p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
@@ -36,10 +41,17 @@ run(async p => {
         if (s.metro != null) { const { parts } = await import('/js/metro-plan.js'), row = parts.filter(q => q.shape === 'anchor' && q.slot === id)[s.metro]; at = row.at; turn = row.ry || 0; }
         if (s.footings) { const pl = G.places.find(q => q.id === 'footings'), [x, z] = foot.FOOTINGS_SEATING[0].at; at = [pl.x + x, pl.y, pl.z + z]; }
         if (s.row) { const { height } = await import('/js/khland.js'); at = [s.row[0], height(...s.row), s.row[1]]; }
+        if (s.craft) {
+          const rows = Object.values(await import('/js/craft-places.js')).flat(), row = rows.find(q => q.id === id), zone = s.spawn[1];
+          const ground = zone === 'elyndra' ? (await import('/js/elyndra-data.js')).groundHeight : (await import('/js/' + zone + '-data.js')).height;
+          at = [row.at[0], ground(...row.at), row.at[1]]; turn = (row.turn || 0) * Math.PI / 2;
+        }
         if (s.local) { const pl = G.places.find(q => q.id === 'footings'); at = [pl.x + s.local[0], pl.y, pl.z + s.local[1]]; }
         const place = o => V3(...o).applyAxisAngle(V3(0, 1, 0), turn).add(V3(...at)), eye = place(s.eye), aim = place(s.aim);
         env.t = .3; env.force = 0;
         const shown = () => { let n = null; scene.traverseVisible(o => { if (!n && o.userData.assetVariantId && o.userData.placementId === id && o.position.distanceTo(V3(...at)) < .5) n = o.userData.assetVariantId; }); return n; };
+        // The zone streams from the player's own camera, so stand the player there first.
+        if (s.craft) { const me = G.player; me.body.p.set(eye.x, at[1] + .1, eye.z); me.body.v.set(0, 0, 0); for (let i = 0; i < 20; i++) VB.step(1 / 30); }
         VB.step(0);
         let model = null, was = '', still = 0;
         const detail = id + '-high';
@@ -49,7 +61,7 @@ run(async p => {
             const from = tier === 'base' ? eye.clone().add(V3(0, 70, 0)) : eye; metro.updateMetro(from, .6, 2);
             const have = metro.metroStats(); model = have.details.find(v => v.startsWith(id + '-')) || (have.assetSlots.includes(id) ? id : null);
             const key = JSON.stringify([have.assetSlots, have.details]); still = key === was ? still + 1 : 0; was = key; if (still < 10) model = null;
-          } else if (s.row) { // the zone's own update streams its rows from this camera
+          } else if (s.row || s.craft) { // the zone's own update streams its rows from this camera
             G.quality = tier === 'base' ? 0 : 2;
             VB.step(1 / 30); cam.position.copy(eye); cam.lookAt(aim); cam.updateMatrixWorld();
             model = shown(); G.quality = 2;
