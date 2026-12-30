@@ -1,0 +1,116 @@
+name: First skill coach ordinary learning (review only)
+on:
+  push:
+    branches: [diagnostic/skill-coach-learning-20261230]
+permissions:
+  contents: read
+jobs:
+  skill-coach:
+    name: Actual Skills coach ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c98d2601f08fb0e5165cfdc09bedba64bad6bd5e
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Existing point award and actual Skills UI
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "c98d2601f08fb0e5165cfdc09bedba64bad6bd5e"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          cat > tests/skill-coach-review-only.cjs <<'EOF'
+          // Ordinary actual character/skill controls after bounded existing point state.
+          // Earlier coach mastery fixture isolates the existing level hint.
+          const {open}=require('./lib.cjs');const phone=process.argv[2]==='phone',tag=phone?'phone':'desktop';
+          (async()=>{
+           const[b,p]=await open({w:phone?390:1280,h:phone?844:720,touch:phone,tap:phone});
+           const ok=(c,t)=>{console.log((c?'ok    ':'FAIL  ')+t);if(!c)process.exitCode=1;};
+           const tap=async selector=>{const l=p.locator(selector);await l.waitFor({state:'visible'});if(phone)await l.tap();else await l.click();};
+           const snapshot=()=>p.evaluate(async()=>{
+             const R=await import('/js/rpg.js'),tip=document.querySelector('.tip'),q=R.rpgState(),screen=document.querySelector('.char[role="dialog"]');
+             return {points:q.points,level:q.level,xp:q.xp,rank:R.rank('frame'),record:VB.G.flags.tips?.level,tip:tip?.dataset.id,visible:!!tip?.offsetParent,text:tip?.innerText||'',screen:!!screen,tab:screen?.querySelector('.tabs [aria-pressed="true"]')?.textContent,displayedPoints:screen?.querySelector('.pts')?.textContent};
+           });
+           const report=async name=>{const s=await snapshot();console.log(name+' '+JSON.stringify(s));return s;};
+           const character=async()=>{
+              if(phone){await tap('.tb[data-act="menu"]');await p.sim(.2);await p.getByRole('button',{name:'Character and pack',exact:true}).waitFor();await p.waitForTimeout(230);await p.getByRole('button',{name:'Character and pack',exact:true}).tap();}
+              else {await p.keyboard.press('KeyI');await p.sim(.2);}
+              await p.locator('.char[role="dialog"]').waitFor({state:'visible'});await p.waitForTimeout(230);
+           };
+           const close=async()=>{await tap('.char [data-k="close"]');await p.locator('.char[role="dialog"]').waitFor({state:'detached'});await p.sim(.35);};
+           try{
+             await p.startHalden();
+             const setup=await p.evaluate(async()=>{
+               const R=await import('/js/rpg.js'),C=await import('/js/coach.js');
+               VB.G.flags.tips=Object.fromEntries(C.tipIds().filter(id=>id!=='level').map(id=>[id,'done']));C.resetCoach();
+               const q=R.rpgState(),before={xp:q.xp,level:q.level,points:q.points};
+               const gain=R.addXp(R.xpFor(q.level+1)-q.xp,'review-skill-coach');return{before,gain,after:{xp:q.xp,level:q.level,points:q.points}};
+             });console.log('BOUNDED POINT SETUP '+JSON.stringify(setup));
+             ok(setup.before.points===0&&setup.after.points===1&&setup.gain.levelsUp===1,'existing RPG XP mechanism grants one actual point');
+             await p.sim(3.4);
+             let s=await report('FIRST SKILL COACH');
+             ok(s.points===1&&s.tip==='level'&&s.visible&&/Skills/.test(s.text)&&/Learn/.test(s.text),'actual visible contextual coach teaches Skills/Learn');
+             await p.shot('skill-coach-'+tag+'-hint');
+             await character();s=await report('OPEN HERO');ok(s.screen&&s.tab==='Hero'&&s.points===1&&s.displayedPoints==='1 skill point','actual ordinary Character opens default Hero with unspent point');
+             await close();s=await report('AFTER HERO CLOSE');
+             ok(!s.screen&&s.tip==='level'&&s.visible&&s.points===1&&s.record!=='done','opening and closing Hero does not falsely master level tutorial');
+             await character();await tap('.char [data-k="tab-skills"]');s=await report('OPEN SKILLS');
+             ok(s.tab==='Skills'&&s.points===1&&s.displayedPoints==='1 skill point','actual Skills tab still shows available point');
+             const learn=p.locator('.char [data-k="learn-frame"]');ok(await learn.getAttribute('aria-disabled')==='false','existing Braced Frame defensive pilot skill is eligible');
+             await tap('.char [data-k="learn-frame"]');s=await report('LEARNED');
+             ok(s.points===0&&s.rank===1&&s.displayedPoints==='0 skill points','ordinary Learn control spends real point and raises existing skill rank');
+             await p.shot('skill-coach-'+tag+'-spent');
+             await close();s=await report('AFTER LEARN CLOSE');ok(s.record==='done'&&s.points===0&&s.rank===1&&(!s.visible||s.tip!=='level'),'actual spending completes existing coach without reappearing');
+             ok(!p.errs.length,'no uncaught page errors');
+           }finally{await b.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          EOF
+          rc=0
+          cp js/coach.js /tmp/skill-coach-candidate.js
+          git show be09ca987c060a6f1716160d7f965e37f91650c2:js/coach.js > js/coach.js
+          old=0
+          node tests/onboarding.mjs > ci-results/native-negative.log 2>&1 || old=$?
+          cp /tmp/skill-coach-candidate.js js/coach.js
+          grep 'FAIL .*opening Character alone does not master' ci-results/native-negative.log || rc=1
+          test "$old" != 0 || rc=1
+          node tests/onboarding.mjs 2>&1 | tee ci-results/native-candidate.log || rc=$?
+          node tests/skill-coach-review-only.cjs "$PROFILE" 2>&1 | tee ci-results/skill-coach.log || rc=$?
+          git diff --exit-code -- js css assets || rc=1
+          test "$rc" = 0
+      - name: Preserve actual captures and metrics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: skill-coach-${{ matrix.profile }}-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/skill-coach-*.png
+          retention-days: 7
