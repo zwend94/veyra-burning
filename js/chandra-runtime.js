@@ -9,6 +9,7 @@ import {placeAssets} from './asset-places.js';
 import {assetManifest} from './asset-library.js';
 import {qualityAssetId,compatibleQualityAsset} from './asset-quality.js';
 import {CERAMIC_PROP_ROWS,NORTH_PROP_ROWS,WILD_PROP_ROWS,CULTURAL_PROP_ROWS} from './chandra-asset-catalog.js';
+import {CHANDRA_CRAFT} from './craft-places.js';
 import {createChandraCampaign} from './chandra-campaign.js';
 import {createNorthernActivities} from './chandra-northern-activities.js';
 import {ZONE,SITES,DISPLAYS,COLONNADE,height} from './chandra-data.js';
@@ -87,7 +88,7 @@ export function mount({scope,root,acquire:acquireSurface,catalog,parts}){
   scope.own(addProvider(ZONE,(x,z,r,out)=>{for(const b of scene.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);seven?.provide(x,z,r,out);}));
   scope.own(setFloor(ZONE,height));
   scope.own(()=>{for(const region of [...civicSets.keys()])releaseCivic(region);});
-  const wildProps=scope.own(placeAssets({parent:root,zone:ZONE,rows:[...WILD_PROP_ROWS,...CERAMIC_PROP_ROWS,...NORTH_PROP_ROWS,...CULTURAL_PROP_ROWS],ground:height,acquire:acquireSurface}));
+  const wildProps=scope.own(placeAssets({parent:root,zone:ZONE,rows:[...WILD_PROP_ROWS,...CERAMIC_PROP_ROWS,...NORTH_PROP_ROWS,...CULTURAL_PROP_ROWS,...CHANDRA_CRAFT],ground:height,acquire:acquireSurface}));
   const campaign=scope.own(createChandraCampaign(parts.fold.createFold,{claimCarriage:()=>{claim();mountCarriage();}}));
   const northern=scope.own(createNorthernActivities(root));
   seven=scope.own(parts.seven.createSevenbridge(root),q=>{seven=null;q.dispose();});

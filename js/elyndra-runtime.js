@@ -6,6 +6,7 @@ import {acquireRegional} from './asset-library.js';
 import {ELYNDRA_SURFACE_VARIANTS} from './regional-asset-variants.js';
 import {placeAssets} from './asset-places.js';
 import {props,COASTAL_PROPS,CINDER_PROPS,CONSERVATION_PROPS} from './elyndra-asset-catalog.js';
+import {ELYNDRA_CRAFT} from './craft-places.js';
 import {ARCHIPELAGO_PROPS} from './elyndra-scene-data.js';
 import {OWNER,HOME} from './elyndra-catalog.js';
 import {createArchipelagoActivity} from './elyndra-archipelago-activity.js';
@@ -161,7 +162,7 @@ function addHandle(pos,label,f){handles.push(G.api.interact({zone:ELYNDRA,footOn
 
  compact=scope.own(createElyndraCompact(root));coastalShift=scope.own(createCoastalShift(root));cinderPractice=scope.own(createCinderPractice());archipelagoActivity=scope.own(createArchipelagoActivity(root));
  const airTraffic=scope.own(createElyndraAirTraffic());
- const coastalProps=scope.own(placeAssets({parent:root,zone:ELYNDRA,rows:[...COASTAL_PROPS,...CINDER_PROPS,...ARCHIPELAGO_PROPS,...CONSERVATION_PROPS],ground:groundHeight,acquire}));
+ const coastalProps=scope.own(placeAssets({parent:root,zone:ELYNDRA,rows:[...COASTAL_PROPS,...CINDER_PROPS,...ARCHIPELAGO_PROPS,...CONSERVATION_PROPS,...ELYNDRA_CRAFT],ground:groundHeight,acquire}));
  scope.own(()=>{for(const p of G.places.filter(q=>q.zone===ELYNDRA)){p.people=[];p.nodes=[];p.links=[];}});
  for(const r of REGIONS){
  const town=G.places.find(q=>q.zone===ELYNDRA&&q.id===r.id);if(!town)continue;const nodes=[],wide=r.id==='crownwater'||r.id==='shattered-coast';
