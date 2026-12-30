@@ -1,5 +1,9 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Asset catalogue scale regression
+
+`node tests/asset-catalogue-capacity.mjs` independently proves 2,562 unique metadata rows through existing bounded shard loading, transactional rejection and one actual on-demand GLB lease/cleanup. No cap increase or production asset expansion. [Exact QA](QA_REPORT.md#asset-catalogue-capacity-contract--2562-metadata-entries). Coordinate #499/#502 before registering the standalone test with shared CI or changing package shard descriptors.
+
 ## Historical asset recovery and native vendor follow-up (#491 / #496)
 
 #491 recovered four exact original market-vendor and witness-terminal Medium/High GLBs from `72f16784` and `29560861` as catalogue exceptions. The base256/256 and character shard14/256 limits and independent source/license/geometry/lease evidence remain unchanged. The two witness candidates are still held: the Copper High witness would exceed its original 2000 triangle cap. Preserve that hold and the Ashwater elder replacement.
