@@ -118,7 +118,13 @@ export function setupChandraOrbit(makeGlobe,populate){
     if(G.prologueActive)return;ships=ships.filter(e=>e.alive&&G.ents.includes(e)&&!e.arrived);
     const hub=[stationPos,researchPos,KITE.pos].sort((a,b)=>p.distanceToSquared(a)-p.distanceToSquared(b))[0];
     if(civ.length>=4||ships.length>=4||p.distanceToSquared(hub)>3600**2)return;
-    const i=next++%4,side=i%2?1:-1,src=hub.clone().add(V3(side*1700,460+i*100,950)),dst=hub.clone().add(V3(-side*2400,460+i*100,950));
+    const i=next++%4,side=i%2?1:-1;
+    // The public passenger terminal has an existing liaison shuttle. Give
+    // it a side-on transit corridor above the hull and well clear of the
+    // dock mouth rather than sending every role behind the approach.
+    const liaison=hub===stationPos&&i===0;
+    const src=hub.clone().add(liaison?V3(700,210,250):V3(side*1700,460+i*100,950));
+    const dst=hub.clone().add(liaison?V3(-1100,210,250):V3(-side*2400,460+i*100,950));
     for(const e of G.api.spawnShips(['shuttle','freighter','shuttle','barge'][i],'civil',1,src,{spread:0,dest:dst,passive:true,name:['Liaison shuttle','Ceramic freighter','Passenger shuttle','Embassy stores'][i],face:dst})){e.mission=false;ships.push(e);}
   }
   registerOrbit({zone:ORBIT,name:'Chandra orbit',updateGlobeQuality:globe.updateQuality,clearHeat:true,chartTitle:'Space above Chandra',init,load,unload,chart,ambient,capitals:()=>assets,

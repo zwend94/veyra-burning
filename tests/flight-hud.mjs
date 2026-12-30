@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { flightMarkerPosition as project, scenicRegions, surfaceFlightAltitude } from '../js/flight-hud.js';
 import fs from 'node:fs';
+import vm from 'node:vm';
 import { layoutHudMarkers, hudMarkersInPaintOrder, targetHudPosition } from '../js/hud-markers.js';
 const lanes = [
   {left:10, top:146, width:300, height:156}, // small portrait, More expanded
@@ -107,3 +108,27 @@ for(const opts of [{width:960,height:540},{width:390,height:844,touch:true},{wid
   assert.equal(JSON.stringify(overlapMarkers),source,'source markers remain untouched');
 }
 console.log('ok    coincident active story paints on top of lower-priority symbols without losing locked target or label layout');
+
+// Actual UI presentation: only exact existing interaction prompts relabel the
+// mobile action. This deliberately does not grant permission or route input.
+{
+  const src = fs.readFileSync(new URL('../js/ui.js',import.meta.url),'utf8');
+  assert.ok(src.includes('function syncTouchFlightAction('),'touch flight action mirrors actual prompt');
+  const button={air:{},dataset:{},attrs:{},setAttribute(k,v){this.attrs[k]=v;},removeAttribute(k){delete this.attrs[k];}};
+  const H={flightControls:{action:button}},scope={H,txt:(e,v)=>{e.textContent=v;}};
+  const sync=vm.runInNewContext(src.slice(src.indexOf('function syncTouchFlightAction('),src.indexOf('function prompt(text)'))+';syncTouchFlightAction;',scope);
+  const check=(mode,prompt,visual,aria)=>{sync(mode,prompt);assert.equal(button.air.textContent,visual);assert.equal(button.attrs['aria-label'],aria);};
+  const wait='Land or dock when the interaction prompt appears';
+  check('fly','', 'Land',wait);
+  check('fly','Dock at Cinder Dock','Dock','Dock at Cinder Dock');
+  check('fly','Dock at Parallax Station','Dock','Dock at Parallax Station');
+  check('fly','Dock unavailable.','Land',wait);
+  check('fly','Requires reputation.','Land',wait);
+  check('fly','Land','Land','Land');
+  check('fly','Set down','Set down','Set down');assert.equal(button.dataset.flightActionLabel,'set-down');
+  check('foot','Talk to Odessa','Land',undefined);
+  check('drive','Get out','Land',undefined);
+  check('fly','', 'Land',wait);
+  assert.equal(button.disabled,undefined,'presentation never disables shared input');
+  console.log('ok    actual mobile action label mirrors existing Land/Set down/Dock prompt, context reset and refusal');
+}

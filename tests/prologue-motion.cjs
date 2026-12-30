@@ -37,7 +37,7 @@ const [w, h] = mobile ? [390, 844] : [960, 640];
   try {
     await advance('Begin story');
     await shot('reveal');
-    assert.match(await readCaption(), /Ashwater’s civilian water convoy/);
+    assert.match(await readCaption(), /Ashwater’s refugee evacuation convoy/);
     // Exercise the actual opening control wired by the main adapter. The
     // camera is observed only during normal render, not changed by the test.
     const camera = () => page.evaluate(() => {
@@ -75,7 +75,7 @@ const [w, h] = mobile ? [390, 844] : [960, 640];
     await shot('launch');
     const before = await save();
     assert.equal(before.flags.prologue, 'briefing');
-    assert.match(await readCaption(), /bring me the blank/);
+    assert.match(await readCaption(), /If a name is missing, tell me it’s missing/);
     await capture(6.5, frames ? 27 : 2);
     assert.equal(await page.getByRole('button', { name: 'Launch the cutter', exact: true }).count(), 1);
     assert.deepEqual(await save(), before, 'film motion alone cannot advance the story or save');
