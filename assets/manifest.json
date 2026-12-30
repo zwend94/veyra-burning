@@ -2,6 +2,13 @@
   "version": 1,
   "unit": "metre",
   "up": "+Y",
+  "shards": [
+    {
+      "file": "manifest-characters.json",
+      "bytes": 27574,
+      "sha256": "401b34ec26cb96e65fc0b86deab35d5e240c37249be1b25165d2a701364f575a"
+    }
+  ],
   "assets": [
     {
       "id": "valechtunic",

@@ -806,5 +806,53 @@
   "kharuun-packed-sand": {
     "status": "Material",
     "locations": "Texture registry; not a GLB placement."
+  },
+  "lord-malek": {
+    "status": "Mounted",
+    "locations": "act1-canon.js MALEK_LOOK through character-models.js: prologue visitor and duel, Act I audience projection; software WebGL verified, physical device pending"
+  },
+  "lord-malek-medium": {
+    "status": "Mounted",
+    "locations": "Near-field medium quality of lord-malek; same joints, bounds and draw count"
+  },
+  "lord-malek-high": {
+    "status": "Mounted",
+    "locations": "Near-field high quality of lord-malek; same joints, bounds and draw count"
+  },
+  "lord-malek-ultra": {
+    "status": "Mounted",
+    "locations": "Near-field ultra quality of lord-malek; same joints, bounds and draw count"
+  },
+  "carnivorous": {
+    "status": "Mounted",
+    "locations": "player.js heroLook through character-models.js: the player on foot, gear preview and the prologue pilot (recoloured); software WebGL verified, physical device pending"
+  },
+  "carnivorous-medium": {
+    "status": "Mounted",
+    "locations": "Near-field medium quality of carnivorous; same joints, bounds and draw count"
+  },
+  "carnivorous-high": {
+    "status": "Mounted",
+    "locations": "Near-field high quality of carnivorous; same joints, bounds and draw count"
+  },
+  "carnivorous-ultra": {
+    "status": "Mounted",
+    "locations": "Near-field ultra quality of carnivorous; same joints, bounds and draw count"
+  },
+  "odessa": {
+    "status": "Mounted",
+    "locations": "crowd.js Halden Terrace contact through people.js FIGURES; software WebGL verified, physical device pending"
+  },
+  "odessa-medium": {
+    "status": "Mounted",
+    "locations": "Near-field medium quality of odessa; same joints, bounds and draw count"
+  },
+  "odessa-high": {
+    "status": "Mounted",
+    "locations": "Near-field high quality of odessa; same joints, bounds and draw count"
+  },
+  "odessa-ultra": {
+    "status": "Mounted",
+    "locations": "Near-field ultra quality of odessa; same joints, bounds and draw count"
   }
 }

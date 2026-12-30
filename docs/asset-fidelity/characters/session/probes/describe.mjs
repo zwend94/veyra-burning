@@ -1,0 +1,2 @@
+import {readFileSync} from 'fs';import {describeProductionAsset as d} from '../../../../../tools/asset-production.mjs';const id=process.argv[2];
+for(const [i,t] of ['','-medium','-high','-ultra'].entries()){try{const r=await d(readFileSync(`assets/characters/${id}${t}.glb`),{category:'character',qualityTier:i});console.log(t,r.triangles,r.draws,JSON.stringify(r.boundsM),r.geometryBytes,r.textureBytes,r.materials)}catch(e){console.log(t,'ERR',e.message)}}

@@ -1,0 +1,3 @@
+post-landing HUD {"tip":"Q Swap: stillblade or gun\nF Push: throws enemies back\nR Pull: draws one to you\nGot it","tipBox":{"x0":16,"y0":211.15625,"x1":356,"y1":298.15625},"push":false,"pull":false,"swap":false,"overlaps":[],"more":null,"weapon":3,"blade":1,"shown":true,"gunBar":"Stillblade"}
+duel blade color sums {"player":[125.3,375.2,120.8],"malek":[375.8,117.7,122.6],"key":"standard|3800852"}
+ok    desktop: flagship, dispatch, orbital flight and battle, retry, chart and landing, ground defenses, stinger, Skip, Continue and protected new story

@@ -23,6 +23,7 @@ export function mountMalek(at, parent=roots.space) {
   if(!at||!parent)return null;
   const group=new THREE.Group(),rig=makePerson(MALEK_LOOK);
   group.name='act1-malek-projection';group.position.copy(at);
+  rig.userData.hologram={color:0xd8edff,opacity:.94}; // read when the streamed figure arrives
   rig.name='lord-malek';rig.position.y=4.0;rig.rotation.y=0;
   setHeroBlade(rig,FORM_BY_ID.bolster,MALEK_LOOK.blade);
   const project=new THREE.MeshBasicMaterial({vertexColors:true,color:0xd8edff,transparent:true,opacity:.94,depthWrite:false});
