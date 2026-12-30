@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>Forge bench</title><style>body{margin:0;background:#000}</style>
+<script type="module">
+// Fixed camera, light and surface finish for matched pictures. Loads files
+// through the game's own decoders; see tools/forge/capture.cjs.
+import * as T from '../../js/vendor/three/build/three.module.min.js';
+import { decodeLibraryGLB } from '../../js/asset-library.js';
+import { inspectGltfAsset } from '../../js/asset-gltf-profile.js';
+import { decodeGltfAsset } from '../../js/asset-gltf.js';
+import { finishProfile } from '../../js/surface-finish.js';
+const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.toneMapping = T.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+document.body.append(renderer.domElement);
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .05, 2000);
+{ // The studio environment from js/main.js.
+  const e = new T.Scene(), g = new T.SphereGeometry(10, 24, 16), n = g.attributes.position.count, col = new Float32Array(n * 3), A = new T.Color(0x33586e), B = new T.Color(0xffa066), D = new T.Color(0x2a1712), t = new T.Color();
+  for (let i = 0; i < n; i++) { const y = g.attributes.position.getY(i) / 10; y > 0 ? t.lerpColors(B, A, Math.pow(y, .5)) : t.lerpColors(B, D, Math.min(1, -y * 3)); t.toArray(col, i * 3); }
+  g.setAttribute('color', new T.BufferAttribute(col, 3)); e.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide })));
+  const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(e, .02).texture; scene.environmentIntensity = .38;
+}
+const sun = new T.DirectionalLight(0xfff0dc, 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .03; sun.shadow.bias = -.0006;
+scene.add(sun, sun.target, new T.HemisphereLight(0xbcd2e6, 0x4a3a30, .9));
+let shown = null;
+window.shoot = async ({ entry, view, zoom = 1, w, h, dark }) => {
+  shown?.removeFromParent();
+  const b = await (await fetch('/' + entry.path)).arrayBuffer();
+  const model = entry.profile === 'gltf2' ? await decodeGltfAsset(b, inspectGltfAsset(b, entry.category, entry.qualityTier), { renderer, finish: finishProfile(entry) }) : decodeLibraryGLB(b, finishProfile(entry));
+  shown = model.scene; scene.add(shown); shown.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  const [lo, hi] = entry.boundsM.map(p => new T.Vector3(...p)), mid = lo.clone().add(hi).multiplyScalar(.5), size = lo.distanceTo(hi);
+  scene.background = new T.Color(dark ? 0x10161c : 0x5b6a74);
+  const dir = new T.Vector3(...view).normalize();
+  renderer.setPixelRatio(1); renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
+  cam.position.copy(mid).addScaledVector(dir, size * 1.62 / zoom); cam.lookAt(mid);
+  const side = new T.Vector3().crossVectors(new T.Vector3(0, 1, 0), dir).normalize();
+  sun.position.copy(mid).addScaledVector(dir, size).addScaledVector(side, -size * .9).add(new T.Vector3(0, size * 1.1, 0)); sun.target.position.copy(mid);
+  const s = sun.shadow.camera; s.left = s.bottom = -size * .6; s.right = s.top = size * .6; s.near = .1; s.far = size * 4; s.updateProjectionMatrix();
+  renderer.info.autoReset = true; renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam);
+  return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, gl: renderer.getContext().getError() };
+};
+window.ready = true;
+</script>

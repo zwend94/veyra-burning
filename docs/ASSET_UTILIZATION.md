@@ -211,6 +211,26 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `listener-hall-high` | Mounted | Near-field high visual variant via Halden Court native placement; original collision and route remain canonical. |
 | `zenith-crown-spire-medium` | Mounted | Native Zenith-only near-field Medium crown merged into original two exterior material batches; original collision and route preserved. |
 | `zenith-crown-spire-high` | Mounted | Native Zenith-only near-field High crown merged into original two exterior material batches; original collision and route preserved. |
+| `cargo-tug-medium` | Mounted | Veyra and Kharuun orbital waystations and lanes: near-field medium detail within 90 m, 3,916 triangles / 3 draws; original `cargo-tug` placement, collision and envelope unchanged. |
+| `cargo-tug-high` | Mounted | Veyra and Kharuun orbital waystations and lanes: near-field high detail within 90 m, 10,050 triangles / 3 draws; original `cargo-tug` placement, collision and envelope unchanged. |
+| `elyndra-monitoring-skiff-medium` | Mounted | Elyndra archipelago and orbit: near-field medium detail within 45 m, 2,362 triangles / 3 draws; original `elyndra-monitoring-skiff` placement, collision and envelope unchanged. |
+| `elyndra-monitoring-skiff-high` | Mounted | Elyndra archipelago and orbit: near-field high detail within 45 m, 5,484 triangles / 3 draws; original `elyndra-monitoring-skiff` placement, collision and envelope unchanged. |
+| `docking-arm-medium` | Mounted | Veyra and Kharuun waystations: near-field medium detail within 110 m, 3,370 triangles / 3 draws; original `docking-arm` placement, collision and envelope unchanged. |
+| `docking-arm-high` | Mounted | Veyra and Kharuun waystations: near-field high detail within 110 m, 9,208 triangles / 3 draws; original `docking-arm` placement, collision and envelope unchanged. |
+| `station-hub-medium` | Mounted | Veyra and Kharuun waystations and the Veyra depot: near-field medium detail within 130 m, 3,394 triangles / 3 draws; original `station-hub` placement, collision and envelope unchanged. |
+| `station-hub-high` | Mounted | Veyra and Kharuun waystations and the Veyra depot: near-field high detail within 130 m, 9,230 triangles / 3 draws; original `station-hub` placement, collision and envelope unchanged. |
+| `station-ring-medium` | Mounted | Veyra and Kharuun waystations: near-field medium detail within 110 m, 3,332 triangles / 3 draws; original `station-ring` placement, collision and envelope unchanged. |
+| `station-ring-high` | Mounted | Veyra and Kharuun waystations: near-field high detail within 110 m, 8,018 triangles / 3 draws; original `station-ring` placement, collision and envelope unchanged. |
+| `hangar-bay-medium` | Mounted | Veyra and Kharuun waystations: near-field medium detail within 90 m, 2,518 triangles / 3 draws; original `hangar-bay` placement, collision and envelope unchanged. |
+| `hangar-bay-high` | Mounted | Veyra and Kharuun waystations: near-field high detail within 90 m, 6,838 triangles / 3 draws; original `hangar-bay` placement, collision and envelope unchanged. |
+| `metro-corner-storefront-medium` | Mounted | Dominion Quarter districts (js/metro.js), only where the district allowance has room; within 34 m, 2,814 triangles / 3 draws; original `metro-corner-storefront` placement, collision and envelope unchanged. |
+| `metro-corner-storefront-high` | Partial | Dominion Quarter districts (js/metro.js), wired but not shown: the district allowance has no room at any shop; within 34 m, 9,220 triangles / 3 draws; original `metro-corner-storefront` placement, collision and envelope unchanged. |
+| `transit-stop-medium` | Mounted | Dominion Quarter and Chandra, nearest shelter only in the Quarter: near-field medium detail within 24 m, 1,136 triangles / 3 draws; original `transit-stop` placement, collision and envelope unchanged. |
+| `transit-stop-high` | Mounted | Dominion Quarter and Chandra, nearest shelter only in the Quarter: near-field high detail within 24 m, 3,590 triangles / 3 draws; original `transit-stop` placement, collision and envelope unchanged. |
+| `zenith-dining-booth-medium` | Mounted | Footings public seating and Habes: near-field medium detail within 14 m, 2,446 triangles / 3 draws; original `zenith-dining-booth` placement, collision and envelope unchanged. |
+| `zenith-dining-booth-high` | Mounted | Footings public seating and Habes: near-field high detail within 14 m, 5,518 triangles / 3 draws; original `zenith-dining-booth` placement, collision and envelope unchanged. |
+| `cargo-crate-medium` | Mounted | Dominion Quarter, Kharuun, Elyndra, Chandra and Veyra orbit: near-field medium detail within 9 m, 992 triangles / 3 draws; original `cargo-crate` placement, collision and envelope unchanged. |
+| `cargo-crate-high` | Mounted | Dominion Quarter, Kharuun, Elyndra, Chandra and Veyra orbit: near-field high detail within 9 m, 1,772 triangles / 3 draws; original `cargo-crate` placement, collision and envelope unchanged. |
 
 ## Halden frontage kit (documented exception)
 

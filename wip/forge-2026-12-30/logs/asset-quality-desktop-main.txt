@@ -1,0 +1,130 @@
+HEAP-DIAGNOSTIC {"label":"Halden ordinary recovery, before any detail","coarseUsedMB":214.58,"coarseTotalMB":272.75,"cdpUsedMB":75.15,"cdpTotalMB":133.46,"cdpBackingMB":127.85}
+ok    kharuun-hab normal keyboard move {"distance":1.8415972068542865,"mode":"foot","alive":true}
+ok    kharuun-hab actual native q0 geometry {"q":0,"id":"kharuun-hab","desired":"kharuun-hab","actual":"kharuun-hab","triangles":192,"draws":2,"visible":2,"expectedTriangles":192,"expectedDraws":2,"sceneDraws":85,"ktris":411,"geometries":75,"textures":9,"heapMB":214.6,"solid":[[-50.91,0,23.09,-44.161,4.05,28.91]],"camera":[-39,2.5,32],"quality":0}
+ok    kharuun-hab q0 original device ceilings {"draws":85,"ktris":411,"geometries":75,"textures":9,"heapMB":214.6}
+HEAP-DIAGNOSTIC {"label":"kharuun-hab q0","coarseUsedMB":214.58,"coarseTotalMB":272.75,"cdpUsedMB":71.89,"cdpTotalMB":137.99,"cdpBackingMB":147.75}
+ok    kharuun-hab actual native q1 geometry {"q":1,"id":"kharuun-hab","desired":"kharuun-hab-medium","actual":"kharuun-hab-medium","triangles":648,"draws":2,"visible":2,"expectedTriangles":648,"expectedDraws":2,"sceneDraws":100,"ktris":411,"geometries":78,"textures":23,"heapMB":214.6,"solid":[[-50.91,0,23.09,-44.161,4.05,28.91]],"camera":[-39,2.5,32],"quality":1}
+ok    kharuun-hab q1 original device ceilings {"draws":100,"ktris":411,"geometries":78,"textures":23,"heapMB":214.6}
+ok    same original kharuun-hab collision in q1
+HEAP-DIAGNOSTIC {"label":"kharuun-hab q1","coarseUsedMB":214.58,"coarseTotalMB":272.75,"cdpUsedMB":96.34,"cdpTotalMB":138.74,"cdpBackingMB":147.79}
+ok    kharuun-hab actual native q2 geometry {"q":2,"id":"kharuun-hab","desired":"kharuun-hab-high","actual":"kharuun-hab-high","triangles":1736,"draws":2,"visible":2,"expectedTriangles":1736,"expectedDraws":2,"sceneDraws":106,"ktris":426,"geometries":84,"textures":23,"heapMB":214.6,"solid":[[-50.91,0,23.09,-44.161,4.05,28.91]],"camera":[-39,2.5,32],"quality":2}
+ok    kharuun-hab q2 original device ceilings {"draws":106,"ktris":426,"geometries":84,"textures":23,"heapMB":214.6}
+ok    same original kharuun-hab collision in q2
+HEAP-DIAGNOSTIC {"label":"kharuun-hab q2","coarseUsedMB":214.58,"coarseTotalMB":272.75,"cdpUsedMB":92.68,"cdpTotalMB":138.99,"cdpBackingMB":148.94}
+ok    kharuun-hab actual native q0 geometry {"q":0,"id":"kharuun-hab","desired":"kharuun-hab","actual":"kharuun-hab","triangles":192,"draws":2,"visible":2,"expectedTriangles":192,"expectedDraws":2,"sceneDraws":85,"ktris":411,"geometries":75,"textures":9,"heapMB":214.6,"solid":[[-50.91,0,23.09,-44.161,4.05,28.91]],"camera":[-39,2.5,32],"quality":0}
+ok    kharuun-hab q0 original device ceilings {"draws":85,"ktris":411,"geometries":75,"textures":9,"heapMB":214.6}
+ok    same original kharuun-hab collision in q0
+HEAP-DIAGNOSTIC {"label":"kharuun-hab q0","coarseUsedMB":214.58,"coarseTotalMB":272.75,"cdpUsedMB":72.87,"cdpTotalMB":139.24,"cdpBackingMB":148.91}
+ok    kharuun-hab genuine increasing geometry and return to original low
+HEAP-DIAGNOSTIC {"label":"Halden after quality swaps and departure","coarseUsedMB":214.58,"coarseTotalMB":272.75,"cdpUsedMB":93.41,"cdpTotalMB":139.74,"cdpBackingMB":149.9}
+ok    no detail placement remains visible after zone departure
+ok    no shader errors
+ok    no page errors
+HEAP-DIAGNOSTIC {"label":"Halden ordinary recovery, before any detail","coarseUsedMB":189.78,"coarseTotalMB":272.75,"cdpUsedMB":59.58,"cdpTotalMB":133.71,"cdpBackingMB":127.33}
+ok    dockhand normal keyboard move {"distance":1.3326117215121736,"mode":"foot","alive":true}
+FAIL  unoccluded actual dockhand head/torso/leg rays {"eye":null,"clear":0,"attempts":[{"eye":[-42,1.62,-14.2],"clear":0},{"eye":[-41.4,1.62,-15.1],"clear":0},{"eye":[-42,1.62,-13.55],"clear":0},{"eye":[-40.7,1.62,-13.5],"clear":0},{"eye":[-42.2,1.62,-15.7],"clear":0},{"eye":[-41.3,1.62,-13],"clear":0}]}
+AssertionError [ERR_ASSERTION]: unobstructed matched camera
+    at require.run.w (tests/asset-quality-visual.cjs:127:12)
+    at async exports.run (tests/lib.cjs:83:9) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: null,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+HEAP-DIAGNOSTIC {"label":"Halden ordinary recovery, before any detail","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":64.77,"cdpTotalMB":133.96,"cdpBackingMB":127.33}
+ok    crooked-lantern normal keyboard move {"distance":1.8415972068542765,"mode":"foot","alive":true}
+ok    crooked-lantern actual native q0 geometry {"q":0,"id":"crooked-lantern","desired":"crooked-lantern","actual":"crooked-lantern","triangles":1380,"draws":3,"visible":3,"expectedTriangles":1380,"expectedDraws":3,"sceneDraws":117,"ktris":1335,"geometries":91,"textures":9,"heapMB":202.2,"solid":[[368.85,140,-1403.7,377.35,144.56,-1390.15]],"camera":[381,142.5,-1390],"quality":0}
+ok    crooked-lantern q0 original device ceilings {"draws":117,"ktris":1335,"geometries":91,"textures":9,"heapMB":202.2}
+HEAP-DIAGNOSTIC {"label":"crooked-lantern q0","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":79.7,"cdpTotalMB":136.27,"cdpBackingMB":132.31}
+ok    crooked-lantern actual native q1 geometry {"q":1,"id":"crooked-lantern","desired":"crooked-lantern-medium","actual":"crooked-lantern-medium","triangles":1540,"draws":3,"visible":3,"expectedTriangles":1540,"expectedDraws":3,"sceneDraws":132,"ktris":1335,"geometries":92,"textures":23,"heapMB":202.2,"solid":[[368.85,140,-1403.7,377.35,144.56,-1390.15]],"camera":[381,142.5,-1390],"quality":1}
+ok    crooked-lantern q1 original device ceilings {"draws":132,"ktris":1335,"geometries":92,"textures":23,"heapMB":202.2}
+ok    same original crooked-lantern collision in q1
+HEAP-DIAGNOSTIC {"label":"crooked-lantern q1","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":65.9,"cdpTotalMB":137.02,"cdpBackingMB":132.88}
+ok    crooked-lantern actual native q2 geometry {"q":2,"id":"crooked-lantern","desired":"crooked-lantern-high","actual":"crooked-lantern-high","triangles":1686,"draws":3,"visible":3,"expectedTriangles":1686,"expectedDraws":3,"sceneDraws":132,"ktris":1335,"geometries":92,"textures":23,"heapMB":202.2,"solid":[[368.85,140,-1403.7,377.35,144.56,-1390.15]],"camera":[381,142.5,-1390],"quality":2}
+ok    crooked-lantern q2 original device ceilings {"draws":132,"ktris":1335,"geometries":92,"textures":23,"heapMB":202.2}
+ok    same original crooked-lantern collision in q2
+HEAP-DIAGNOSTIC {"label":"crooked-lantern q2","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":75.26,"cdpTotalMB":137.02,"cdpBackingMB":134.97}
+ok    crooked-lantern actual native q0 geometry {"q":0,"id":"crooked-lantern","desired":"crooked-lantern","actual":"crooked-lantern","triangles":1380,"draws":3,"visible":3,"expectedTriangles":1380,"expectedDraws":3,"sceneDraws":117,"ktris":1335,"geometries":91,"textures":9,"heapMB":202.2,"solid":[[368.85,140,-1403.7,377.35,144.56,-1390.15]],"camera":[381,142.5,-1390],"quality":0}
+ok    crooked-lantern q0 original device ceilings {"draws":117,"ktris":1335,"geometries":91,"textures":9,"heapMB":202.2}
+ok    same original crooked-lantern collision in q0
+HEAP-DIAGNOSTIC {"label":"crooked-lantern q0","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":67.32,"cdpTotalMB":137.02,"cdpBackingMB":135.31}
+ok    crooked-lantern genuine increasing geometry and return to original low
+HEAP-DIAGNOSTIC {"label":"Halden after quality swaps and departure","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":88.73,"cdpTotalMB":137.52,"cdpBackingMB":136.3}
+ok    no detail placement remains visible after zone departure
+ok    no shader errors
+ok    no page errors
+HEAP-DIAGNOSTIC {"label":"Halden ordinary recovery, before any detail","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":68.68,"cdpTotalMB":132.35,"cdpBackingMB":127.33}
+ok    listener-gate normal keyboard move {"distance":1.8415972068542814,"mode":"foot","alive":true}
+ok    listener-gate actual native q0 geometry {"q":0,"id":"listener-gate","desired":"listener-gate","actual":"listener-gate","triangles":2516,"draws":3,"visible":3,"expectedTriangles":2516,"expectedDraws":3,"sceneDraws":166,"ktris":921,"geometries":168,"textures":23,"heapMB":202.2,"solid":[[194,-2,2,276,0,40]],"camera":[232,1.5,56],"quality":0}
+ok    listener-gate q0 original device ceilings {"draws":166,"ktris":921,"geometries":168,"textures":23,"heapMB":202.2}
+HEAP-DIAGNOSTIC {"label":"listener-gate q0","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":64.7,"cdpTotalMB":135.16,"cdpBackingMB":131.2}
+ok    listener-gate actual native q1 geometry {"q":1,"id":"listener-gate","desired":"listener-gate-medium","actual":"listener-gate-medium","triangles":3676,"draws":3,"visible":3,"expectedTriangles":3676,"expectedDraws":3,"sceneDraws":184,"ktris":1175,"geometries":170,"textures":37,"heapMB":202.2,"solid":[[194,-2,2,276,0,40]],"camera":[232,1.5,56],"quality":1}
+ok    listener-gate q1 original device ceilings {"draws":184,"ktris":1175,"geometries":170,"textures":37,"heapMB":202.2}
+ok    same original listener-gate collision in q1
+HEAP-DIAGNOSTIC {"label":"listener-gate q1","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":71.28,"cdpTotalMB":135.91,"cdpBackingMB":133.66}
+ok    listener-gate actual native q2 geometry {"q":2,"id":"listener-gate","desired":"listener-gate-high","actual":"listener-gate-high","triangles":4340,"draws":3,"visible":3,"expectedTriangles":4340,"expectedDraws":3,"sceneDraws":184,"ktris":1244,"geometries":170,"textures":37,"heapMB":202.2,"solid":[[194,-2,2,276,0,40]],"camera":[232,1.5,56],"quality":2}
+ok    listener-gate q2 original device ceilings {"draws":184,"ktris":1244,"geometries":170,"textures":37,"heapMB":202.2}
+ok    same original listener-gate collision in q2
+HEAP-DIAGNOSTIC {"label":"listener-gate q2","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":66.73,"cdpTotalMB":135.91,"cdpBackingMB":133.8}
+ok    listener-gate actual native q0 geometry {"q":0,"id":"listener-gate","desired":"listener-gate","actual":"listener-gate","triangles":2516,"draws":3,"visible":3,"expectedTriangles":2516,"expectedDraws":3,"sceneDraws":166,"ktris":921,"geometries":168,"textures":23,"heapMB":202.2,"solid":[[194,-2,2,276,0,40]],"camera":[232,1.5,56],"quality":0}
+ok    listener-gate q0 original device ceilings {"draws":166,"ktris":921,"geometries":168,"textures":23,"heapMB":202.2}
+ok    same original listener-gate collision in q0
+HEAP-DIAGNOSTIC {"label":"listener-gate q0","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":88.25,"cdpTotalMB":136.16,"cdpBackingMB":134.5}
+ok    listener-gate genuine increasing geometry and return to original low
+ok    actual court zone departure releases native placement visibility
+HEAP-DIAGNOSTIC {"label":"Halden after quality swaps and departure","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":79.7,"cdpTotalMB":140.66,"cdpBackingMB":136.73}
+ok    no detail placement remains visible after zone departure
+ok    no shader errors
+ok    no page errors
+HEAP-DIAGNOSTIC {"label":"Halden ordinary recovery, before any detail","coarseUsedMB":214.58,"coarseTotalMB":272.75,"cdpUsedMB":75.65,"cdpTotalMB":133.71,"cdpBackingMB":127.33}
+ok    listener-hall normal keyboard move {"distance":1.8415972068542672,"mode":"foot","alive":true}
+ok    listener-hall actual native q0 geometry {"q":0,"id":"listener-hall","desired":"listener-hall","actual":"listener-hall","triangles":1356,"draws":2,"visible":2,"expectedTriangles":1356,"expectedDraws":2,"sceneDraws":228,"ktris":784,"geometries":215,"textures":23,"heapMB":214.6,"solid":[[194,-2,2,276,0,40]],"camera":[232,1.6500000000000001,12],"quality":0}
+FAIL  listener-hall q0 original device ceilings {"draws":228,"ktris":784,"geometries":215,"textures":23,"heapMB":214.6}
+HEAP-DIAGNOSTIC {"label":"listener-hall q0","coarseUsedMB":214.58,"coarseTotalMB":272.75,"cdpUsedMB":88.7,"cdpTotalMB":136.52,"cdpBackingMB":131.84}
+ok    listener-hall actual native q1 geometry {"q":1,"id":"listener-hall","desired":"listener-hall-medium","actual":"listener-hall-medium","triangles":2484,"draws":2,"visible":2,"expectedTriangles":2484,"expectedDraws":2,"sceneDraws":246,"ktris":1039,"geometries":217,"textures":37,"heapMB":214.6,"solid":[[194,-2,2,276,0,40]],"camera":[232,1.6500000000000001,12],"quality":1}
+FAIL  listener-hall q1 original device ceilings {"draws":246,"ktris":1039,"geometries":217,"textures":37,"heapMB":214.6}
+ok    same original listener-hall collision in q1
+HEAP-DIAGNOSTIC {"label":"listener-hall q1","coarseUsedMB":214.58,"coarseTotalMB":272.75,"cdpUsedMB":68.2,"cdpTotalMB":137.27,"cdpBackingMB":133.86}
+ok    listener-hall actual native q2 geometry {"q":2,"id":"listener-hall","desired":"listener-hall-high","actual":"listener-hall-high","triangles":3588,"draws":2,"visible":2,"expectedTriangles":3588,"expectedDraws":2,"sceneDraws":248,"ktris":1112,"geometries":219,"textures":37,"heapMB":214.6,"solid":[[194,-2,2,276,0,40]],"camera":[232,1.6500000000000001,12],"quality":2}
+FAIL  listener-hall q2 original device ceilings {"draws":248,"ktris":1112,"geometries":219,"textures":37,"heapMB":214.6}
+ok    same original listener-hall collision in q2
+HEAP-DIAGNOSTIC {"label":"listener-hall q2","coarseUsedMB":214.58,"coarseTotalMB":272.75,"cdpUsedMB":66.6,"cdpTotalMB":137.52,"cdpBackingMB":134.11}
+ok    listener-hall actual native q0 geometry {"q":0,"id":"listener-hall","desired":"listener-hall","actual":"listener-hall","triangles":1356,"draws":2,"visible":2,"expectedTriangles":1356,"expectedDraws":2,"sceneDraws":230,"ktris":786,"geometries":217,"textures":23,"heapMB":214.6,"solid":[[194,-2,2,276,0,40]],"camera":[232,1.6500000000000001,12],"quality":0}
+FAIL  listener-hall q0 original device ceilings {"draws":230,"ktris":786,"geometries":217,"textures":23,"heapMB":214.6}
+ok    same original listener-hall collision in q0
+HEAP-DIAGNOSTIC {"label":"listener-hall q0","coarseUsedMB":214.58,"coarseTotalMB":272.75,"cdpUsedMB":88.32,"cdpTotalMB":137.77,"cdpBackingMB":134.86}
+ok    listener-hall genuine increasing geometry and return to original low
+ok    actual court zone departure releases native placement visibility
+HEAP-DIAGNOSTIC {"label":"Halden after quality swaps and departure","coarseUsedMB":214.58,"coarseTotalMB":272.75,"cdpUsedMB":76.25,"cdpTotalMB":140.77,"cdpBackingMB":137.15}
+ok    no detail placement remains visible after zone departure
+ok    no shader errors
+ok    no page errors
+HEAP-DIAGNOSTIC {"label":"Halden ordinary recovery, before any detail","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":70,"cdpTotalMB":133.71,"cdpBackingMB":127.33}
+ok    actual production flight to native Zenith view {"mode":"fly","zone":"space","alive":true,"eye":[-370,1130,1870],"aim":[-450,1104,1962]}
+ok    actual native Zenith q0 {"id":"zenith-crown-spire","q":0,"desired":"zenith-crown-spire","actual":"zenith-crown-spire","expectedTriangles":7124,"triangles":7124,"draws":2,"visible":true,"retired":null,"priorCount":null,"solid":565,"sceneDraws":70,"ktris":1103,"geometries":54,"textures":11,"heapMB":202.2,"quality":0,"mode":"fly","camera":[-370,1130,1870]}
+ok    Zenith q0 original device ceilings {"draws":70,"ktris":1103,"geometries":54,"textures":11,"heapMB":202.2}
+HEAP-DIAGNOSTIC {"label":"zenith-crown-spire q0","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":85.12,"cdpTotalMB":136.27,"cdpBackingMB":132.71}
+ok    actual native Zenith q1 {"id":"zenith-crown-spire","q":1,"desired":"zenith-crown-spire-medium","actual":"zenith-crown-spire-medium","expectedTriangles":7800,"triangles":7800,"draws":2,"visible":true,"retired":2,"priorCount":2,"solid":565,"sceneDraws":85,"ktris":1104,"geometries":55,"textures":25,"heapMB":202.2,"quality":1,"mode":"fly","camera":[-370,1130,1870]}
+ok    Zenith q1 original device ceilings {"draws":85,"ktris":1104,"geometries":55,"textures":25,"heapMB":202.2}
+ok    original Zenith collision unchanged
+ok    previous merged geometry retired once
+HEAP-DIAGNOSTIC {"label":"zenith-crown-spire q1","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":85.98,"cdpTotalMB":137.02,"cdpBackingMB":134.7}
+ok    actual native Zenith q2 {"id":"zenith-crown-spire","q":2,"desired":"zenith-crown-spire-high","actual":"zenith-crown-spire-high","expectedTriangles":10328,"triangles":10328,"draws":2,"visible":true,"retired":2,"priorCount":2,"solid":565,"sceneDraws":85,"ktris":1106,"geometries":55,"textures":25,"heapMB":202.2,"quality":2,"mode":"fly","camera":[-370,1130,1870]}
+ok    Zenith q2 original device ceilings {"draws":85,"ktris":1106,"geometries":55,"textures":25,"heapMB":202.2}
+ok    original Zenith collision unchanged
+ok    previous merged geometry retired once
+HEAP-DIAGNOSTIC {"label":"zenith-crown-spire q2","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":63.8,"cdpTotalMB":133.5,"cdpBackingMB":126.44}
+ok    actual native Zenith q0 {"id":"zenith-crown-spire","q":0,"desired":"zenith-crown-spire","actual":"zenith-crown-spire","expectedTriangles":7124,"triangles":7124,"draws":2,"visible":true,"retired":2,"priorCount":2,"solid":565,"sceneDraws":70,"ktris":1103,"geometries":54,"textures":11,"heapMB":202.2,"quality":0,"mode":"fly","camera":[-370,1130,1870]}
+ok    Zenith q0 original device ceilings {"draws":70,"ktris":1103,"geometries":54,"textures":11,"heapMB":202.2}
+ok    original Zenith collision unchanged
+ok    previous merged geometry retired once
+HEAP-DIAGNOSTIC {"label":"zenith-crown-spire q0","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":66.54,"cdpTotalMB":135.5,"cdpBackingMB":127.54}
+ok    Zenith native crown tier geometry and original return
+ok    native station fitting departure disposal {"remaining":0,"retired":2,"count":2}
+HEAP-DIAGNOSTIC {"label":"Halden after quality swaps and departure","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":64.51,"cdpTotalMB":135.87,"cdpBackingMB":128.54}
+ok    no detail placement remains visible after zone departure
+ok    no shader errors
+ok    no page errors
+exit 1
