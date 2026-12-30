@@ -2,7 +2,7 @@
 
 ## Material pipeline, 2026-12-30
 
-Branch `feature/material-production`: original material recipes and three native examples, not merged or deployed. How to extend it, costs and limits: [material pipeline](docs/MATERIAL_PIPELINE.md). Open: owner visual review and hosted CI.
+Draft PR #515 (`feature/material-production`): original material recipes and three native examples, not merged or deployed. Merge steps for the integration coordinator are in the PR description. How to extend it, costs and limits: [material pipeline](docs/MATERIAL_PIPELINE.md). Open: owner visual review and hosted CI.
 
 ## Sevenbridge memory, 2026-12-30
 
