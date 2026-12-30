@@ -2,7 +2,8 @@
 // floors of one city and not as trays in the air. Pure data: meshes (metropolitan-fabric.js), collision and
 // tests/metropolitan-fabric.mjs all read these lists. Nothing here moves a district, road, pad, lane or saved place.
 import { rng } from './core.js';
-import { ALL_COMPACT_PARCELS } from './connected-worlds-plan.js';
+import { roadHeight } from './road.js';
+import { ALL_COMPACT_PARCELS, compactBoulevardPlan } from './connected-worlds-plan.js';
 
 const CELL = 320, FLOOR = -900;
 const cell = (cx, cz, y) => ({ x: (cx + .5) * CELL, z: (cz + .5) * CELL, y });
@@ -64,9 +65,10 @@ function understory(d) {
 export const riseLower = x => 30 + (x + 1145) * 15 / 137;                   // the lower street, z -1252
 export const riseEast = z => 45 + (-1252 - z) * 7 / 56;                     // the turn, x -1008
 export const riseUpper = x => 52 + (-1008 - x) * 8 / 87;                    // the upper street, z -1308
-// The mitred bends tilt the edges a little against the centre line, so the pavements have heights of their own.
-export const paveUpper = x => 52 + Math.max(0, Math.min(1, (-1014 - x) / 87)) * 8;   // south side of the upper street
-export const paveEast = z => 45 + Math.max(0, Math.min(1, (-1246 - z) / 68)) * 7;    // outside of the turn
+// The mitred bends tilt the edges a little against the centre line, so the pavements are measured on the deck itself.
+const DECK = compactBoulevardPlan(), clampTo = (v, a, b) => Math.max(a, Math.min(b, v));
+export const paveUpper = x => roadHeight(DECK, clampTo(x, -1084, -1019.5), -1300.6);   // south side of the upper street
+export const paveEast = z => roadHeight(DECK, -1000.6, clampTo(z, -1311, -1249));    // outside of the turn
 export const LANE_TOP = 98, LANE_BOTTOM = -44;                              // air lanes cross the seam at 105 and 127 above, -53 and -75 below
 const blocks = [];                                                          // solid masses with lit storeys
 const pieces = [];                                                          // street-level detail; solid ones collide
@@ -206,7 +208,7 @@ export const RISE = Object.freeze({ blocks, pieces, signs: signs.map(s => { if (
 const chain = (list, join) => ({ nodes: list, join });
 export const RISE_WALKS = Object.freeze({
   anchorage: chain([[-1142, 30, -1206], [-1144, 30, -1222], [-1145, 30, -1238], [-1145, 30, -1247], [-1140, riseLower(-1140), -1256], ...Array.from({ length: 17 }, (_, i) => -1131 + i * 6).map(x => [x, riseLower(x), x > -1094 ? -1268.9 : -1262.6])], [-1140, 30, -1194]),
-  glass: chain([[-1095, 60, -1318], [-1095, 60, -1310], [-1088.6, paveUpper(-1088.6), -1303.4], ...Array.from({ length: 12 }, (_, i) => [-1084 + i * 6, paveUpper(-1084 + i * 6), -1300.9]), [-1006, 51.8, -1307], ...Array.from({ length: 9 }, (_, i) => [-1000.9, paveEast(-1304 + i * 6), -1304 + i * 6])], [-1095, 60, -1323.5]),
+  glass: chain([[-1095, 60, -1318], [-1095, 60, -1310], [-1088.6, roadHeight(DECK, -1088.6, -1303.4), -1303.4], ...Array.from({ length: 11 }, (_, i) => [-1083 + i * 6, paveUpper(-1083 + i * 6), -1300.9]), [-1016, roadHeight(DECK, -1016, -1303.5), -1303.5], [-1006, roadHeight(DECK, -1006, -1307), -1307], ...Array.from({ length: 9 }, (_, i) => [-1000.9, paveEast(-1304 + i * 6), -1304 + i * 6])], [-1095, 60, -1323.5]),
 });
 export const UNDER = UNDERSTORY.map(understory);
 

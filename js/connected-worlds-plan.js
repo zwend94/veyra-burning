@@ -36,9 +36,13 @@ function risePavement(r){
  const [x,,z]=r.center,upper=Math.abs(z+1308)<.001&&x<-1008.001,turn=!upper&&Math.abs(x+1008)<.001&&z<-1252.001;
  if(!upper&&!turn)return null;
  const k=upper?2:0,side=r.left[k]>r.right[k]?'left':'right',along=r[side][upper?0:2];
- return {side,k,amount:upper?ramp(along,-1087,-1016):ramp(along,-1313,-1247)};
+ return {side,k,amount:upper?ramp(along,-1084,-1013):ramp(along,-1313,-1247)};
 }
-function pavedRow(r){const f=risePavement(r);if(!f?.amount)return r;const e=[...r[f.side]];e[f.k]+=RISE_PAVEMENT*f.amount;return {...r,[f.side]:e};}
+function pavedRow(r){const f=risePavement(r);if(!f?.amount)return r;
+ // Grow along the row's own line: at the mitred bends that keeps every height on the surveyed carriageway as it was.
+ const e=[...r[f.side]],o=r[f.side==='left'?'right':'left'],t=RISE_PAVEMENT*f.amount/(e[f.k]-o[f.k]);
+ for(const i of [0,2])e[i]+=(r[f.side][i]-o[i])*t;return {...r,[f.side]:e};
+}
 // Rail is replaced by the house fronts only between two full-width rows.
 export function boulevardFronted(side,a,b){
  return [a,b].every(r=>{const [x,,z]=r.center,upper=Math.abs(z+1308)<.001&&x<-1008.001,turn=!upper&&Math.abs(x+1008)<.001&&z<-1252.001;if(!upper&&!turn)return false;const k=upper?2:0;if((r.left[k]>r.right[k]?'left':'right')!==side)return false;return Math.abs(r[side][k]-r.center[k]-6-RISE_PAVEMENT)<.01;});
