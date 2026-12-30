@@ -803,21 +803,65 @@ body.touch[data-mode="foot"][data-secondary="open"] .msgs .toasts {
   body.touch[data-mode="fly"] .msgs .banner.subtitle[hidden] + .toasts { margin-top: 0; }
 }
 
-/* Authored first-flight coaching must remain readable with the default
-   objective preference, without reclaiming any held touch control. Only a
-   visible lesson card uses these existing flight-deck reserves. */
-@media (orientation: landscape) {
+/* Authored flight coaching belongs in a peripheral lane, never on the
+   guide/aim point. The existing card remains scrollable if text is long;
+   keep its control lesson and 44px Hide at the start of that card. */
+body.touch[data-mode="fly"] #hud .obj[data-flight-lesson="true"] {
+  grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px;
+}
+body.touch[data-mode="fly"] #hud .obj[data-flight-lesson="true"] .hint {
+  grid-column: 1; grid-row: 1; align-self: center; margin-top: 0;
+  gap: 2px 5px; font-size: 12px;
+}
+body.touch[data-mode="fly"] #hud .obj[data-flight-lesson="true"] .objective-hide {
+  grid-column: 2; grid-row: 1;
+}
+body.touch[data-mode="fly"] #hud .obj[data-flight-lesson="true"] b { grid-column: 1; grid-row: 2; }
+body.touch[data-mode="fly"] #hud .obj[data-flight-lesson="true"] em { grid-row: 2; }
+body.touch[data-mode="fly"] #hud .obj[data-flight-lesson="true"] p { grid-row: 3; }
+body.touch[data-mode="fly"] #hud .obj[data-flight-lesson="true"] small { grid-row: 4; }
+
+@media (orientation: landscape) and (max-height: 560px) {
+  body.touch[data-mode="fly"] {
+    --flight-coach-top: calc(82px + var(--safe-t));
+    --flight-coach-bottom: calc(var(--flight-floor) + 12px + 150px + 5px);
+    --flight-banner-left: calc(15px + min(160px, 20vw) + min(160px, 20vw) + env(safe-area-inset-left, 0px));
+  }
   body.touch[data-mode="fly"] #hud .tl:has(.obj[data-flight-lesson="true"]:not([hidden])) {
-    left: var(--flight-left-reserve);
-    width: min(340px, calc(100vw - var(--flight-left-reserve) - var(--flight-right-reserve)));
+    left: calc(5px + env(safe-area-inset-left, 0px)); top: var(--flight-coach-top);
+    width: min(315px, calc(50vw - 95px - env(safe-area-inset-left, 0px)));
+    max-height: max(44px, min(45vh, calc(100dvh - var(--flight-coach-top) - var(--flight-coach-bottom))));
+  }
+  body.touch[data-mode="fly"]:has(.obj[data-flight-lesson="true"]:not([hidden])) .msgs .banner.subtitle {
+    position: absolute; left: var(--flight-banner-left); top: calc(5px + var(--safe-t)); transform: none;
+    width: min(280px, calc(100vw - var(--flight-banner-left) - 225px - env(safe-area-inset-right, 0px)));
+  }
+}
+/* The Speed caption sits above the slider box. Reserve that real label too
+   on ordinary wide phones, without reducing the existing 44px Hide target. */
+@media (orientation: landscape) and (min-width: 651px) and (max-height: 560px) {
+  body.touch[data-mode="fly"] { --flight-coach-bottom: calc(var(--flight-floor) + 12px + 150px + 20px); }
+  body.touch[data-mode="fly"] #hud .obj[data-flight-lesson="true"] { padding-top: 3px; padding-bottom: 3px; }
+  body.touch[data-mode="fly"] #hud .obj[data-flight-lesson="true"] p { margin: 0; line-height: 1.2; }
+  body.touch[data-mode="fly"] #hud .obj[data-flight-lesson="true"] small { line-height: 1.15; }
+  body.touch[data-mode="fly"] #hud .obj[data-flight-lesson="true"] em { font-size: 14px; }
+}
+@media (orientation: landscape) and (max-width: 650px) and (max-height: 560px) {
+  body.touch[data-mode="fly"] { --flight-coach-top: calc(96px + var(--safe-t)); --flight-coach-bottom: calc(var(--flight-floor) + 12px + 150px); }
+  body.touch[data-mode="fly"] #hud .obj[data-flight-lesson="true"] { padding-top: 0; padding-bottom: 0; }
+}
+@media (orientation: landscape) and (min-height: 561px) {
+  body.touch[data-mode="fly"] #hud .tl:has(.obj[data-flight-lesson="true"]:not([hidden])) {
+    left: calc(5px + env(safe-area-inset-left, 0px));
+    width: min(340px, calc(50vw - 95px - env(safe-area-inset-left, 0px)));
   }
 }
 @media (orientation: portrait) {
   body.touch[data-mode="fly"] #hud .tl:has(.obj[data-flight-lesson="true"]:not([hidden])) {
-    max-height: max(1px, min(39vh, calc(100dvh - 100px - var(--safe-t) - var(--flight-deck) - var(--safe-b))));
+    max-height: max(52px, min(39vh, calc(50dvh - 96px - 100px - var(--safe-t)), calc(100dvh - 100px - var(--safe-t) - var(--flight-deck) - var(--safe-b))));
   }
   body.touch[data-mode="fly"]:has(.msgs .banner.subtitle:not([hidden])) #hud .tl:has(.obj[data-flight-lesson="true"]:not([hidden])) {
-    max-height: max(1px, min(39vh, calc(100dvh - var(--urgent-banner-bottom, 200px) - var(--flight-deck) - var(--safe-b))));
+    max-height: max(52px, min(39vh, calc(50dvh - 96px - var(--urgent-banner-bottom, 200px)), calc(100dvh - var(--urgent-banner-bottom, 200px) - var(--flight-deck) - var(--safe-b))));
   }
 }
 
