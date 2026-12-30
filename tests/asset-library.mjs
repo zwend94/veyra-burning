@@ -197,6 +197,9 @@ await assert.rejects(overBytes.listing(),/manifest byte limit/);
   assert.equal(broken.usage().bytes,0,'a failed load gives its reservation back');
   served.fail=false;(await broken.get(extended[1].id)).release();
   const shipped=createAssetLibrary({fetcher:fake,root:new URL('https://fixture.invalid/'),budget:{bytes:8*1024*1024,triangles:150000}});
+  // This explicit all-model lease diagnostic includes the lazy catalogue shard.
+  // The real gameplay boot still loads only its base manifest until requested.
+  await shipped.addShard(readManifests().assets.filter(a=>!JSON.parse(raw).assets.some(b=>b.id===a.id)));
   const models=list.filter(a=>a.format==='glb'&&!a.textureSize); // Basis transcoding is covered by the browser fixture.
   assert.ok(models.length>64&&models.length<=ASSET_LIMITS.registry);
   // Shipped registry is larger than the concurrent resident cap. Actual

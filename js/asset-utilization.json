@@ -148,8 +148,8 @@
     "locations": "khdressing.js (source consumer; rendered verification outstanding); Crown Ledger Yard (native Veyra placement; rendered acceptance pending); Halden public gallery"
   },
   "market-vendor": {
-    "status": "Mounted",
-    "locations": "khdressing.js (source consumer; rendered verification outstanding)"
+    "status": "Partial",
+    "locations": "Existing Veyra metro decorative vendor anchors (source consumer); former Ashwater slot now civilian elder, bounded showroom available. Current rendered vendor proof pending."
   },
   "tavern-bar": {
     "status": "Mounted",
@@ -839,6 +839,14 @@
     "status": "Mounted",
     "locations": "Near-field high quality visual variant via asset-places.js; the original crooked-lantern placement, collision and animation remain canonical."
   },
+  "witness-terminal-medium": {
+    "status": "Exception",
+    "locations": "Exact historical Apache-2.0 candidate; no automatic quality substitution. Copper stall High + this Medium reaches 2001 triangles vs 2000 cap."
+  },
+  "witness-terminal-high": {
+    "status": "Exception",
+    "locations": "Exact historical Apache-2.0 candidate; no automatic quality substitution. Copper stall High + this High reaches 2289 triangles vs 2000 cap."
+  },
   "fauna-saltback": {
     "status": "Mounted",
     "locations": "Native planetary wildlife, Kharuun Ashwater scrub (source consumer; rendered acceptance pending)."
@@ -1014,5 +1022,13 @@
   "odessa-ultra": {
     "status": "Mounted",
     "locations": "Near-field ultra quality of odessa; same joints, bounds and draw count"
+  },
+  "market-vendor-medium": {
+    "status": "Exception",
+    "locations": "Exact historical Apache-2.0 candidate in character catalogue shard; no automatic substitution or native mount acceptance."
+  },
+  "market-vendor-high": {
+    "status": "Exception",
+    "locations": "Exact historical Apache-2.0 candidate in character catalogue shard; no automatic substitution or native mount acceptance."
   }
 }

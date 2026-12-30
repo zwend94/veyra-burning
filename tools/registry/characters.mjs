@@ -22,4 +22,15 @@ export const rows = Object.fromEntries([
   ...figure('lord-malek', 'Lord Malek', 'Prologue visitor and duellist, and the Act I audience projection; driven by the shared people.js joints.'),
   ...figure('carnivorous', 'Carnivorous', 'The player character on foot, the gear preview and the prologue pilot; driven by the shared people.js joints, recoloured by the wardrobe.'),
   ...figure('odessa', 'Odessa Pell', 'The shipwright at her Halden Terrace station and in conversation; driven by the shared people.js joints.'),
+  // Recovered compact rigid assets, NOT skinned hero variants or active quality
+  // targets. The exact archived generator and source are pinned in provenance.
+  ...['medium','high'].map(label => [`market-vendor-${label}`, {
+    path: `characters/market-vendor-${label}`, family:'cast', facing:'+Z',
+    title:`Market vendor — recovered ${label} candidate`,
+    use:'Held native-quality candidate for market-vendor; no automatic substitution or gameplay activation. Review-only explicit asset inspection.',
+    source:'tools/build-cast-assets.mjs', sourceUrl:'https://github.com/zwend94/veyra-burning/blob/72f1678418f36e29c60c94a78143f9adb7ae11cc/tools/build-cast-assets.mjs',
+    lod:`Recovered ${label} geometry for canonical market-vendor; pending scoped quality admission`,
+    optimization:'Original compact rigid jointed geometry and four unchanged authored clips; no external assets.',
+    status:'Exception — recovered exact original, automatic quality selection intentionally disabled',
+  }]),
 ]);
