@@ -56,7 +56,7 @@ export function createQuests(H) {
     return out;
   };
 
-  let picked = null; // the choice made in the running job
+  let picked = null, runSerial = 0; // the choice and ephemeral identity of the running job
   // one handle; it stays until use() calls ok, so a dialogue closed early can be opened again
   const reach = (text, at, label, tag, use, o = {}) => step(text, {
     ...o, marker: () => mark(at(), tag),
@@ -79,7 +79,19 @@ export function createQuests(H) {
     return s;
   };
   // the deciding dialogue; 'Not yet' leaves the handle where it was
-  const decide = (who, head, body, opts) => ok => choose(who, head, body, [...opts.map(([key, t, note, pages]) => ({ t, note, f: () => { picked = key; ok(); converse(pages); } })), { t: 'Not yet', f: () => { } }]);
+  const decide = (who, head, body, opts) => {
+    const flags = G.flags, run = runSerial;
+    return (ok, s) => {
+      // A prior dialogue can outlive the accepted answer, a restarted step,
+      // a new quest run or a replaced save. Refuse it before writing picked.
+      const data = s.d, live = () => G.flags === flags && runSerial === run && s.d === data && !s.done;
+      if (!live()) return;
+      choose(who, head, body, [...opts.map(([key, t, note, pages]) => ({ t, note, f: () => {
+        if (!live()) return;
+        picked = key; ok(); converse(pages);
+      } })), { t: 'Not yet', f: () => { } }]);
+    };
+  };
   const board = text => step(text, {
     marker: () => ({ zone: G.zone, pos: V3().copy(G.vehicles.find(v => v.owned && v.zone === G.zone)?.pos || G.api.playerPos()), label: 'Your ship' }),
     tick: () => flying(), sub: () => 'Walk to your ship and climb in',
@@ -90,7 +102,7 @@ export function createQuests(H) {
   function quest(name, base, dist, title, desc, build) {
     const j = { title, desc, reward: worth(base, dist) };
     j.steps = () => {
-      picked = null;
+      picked = null; runSerial++;
       const list = build(), first = list[0], begin = first.start, past = G.flags.quests?.rivalry;
       if (past && name !== 'rivalry') first.start = () => { begin(); G.api.radio('Vantry', RIVAL[past]); };
       return list;
@@ -207,9 +219,9 @@ export function createQuests(H) {
       });
       const dock = around('halden', npcOf('brannik'), 1)[0];
       return [board('Get to your ship: the barge is loaded'), run, setDown('Set down at Halden to meet the unloaders', 'halden', 'Halden Terrace'),
-        reach('Tell the unloaders where the grain goes', () => dock, 'Instruct the unloaders', 'Unloading dock', decide('Unloading foreman', 'Forty tonnes and two queues', 'Ngozi\'s market pays and keeps the stalls stocked. The soup line at the Sump pays in thanks.', [
-          ['market', 'Send it to the market', 'Paid. Cheaper at the stalls', [['Ngozi', 'Sensible. A share for you, and bread that costs what bread should.', 'Lovely.']]],
-          ['hungry', 'Send it to the soup line', 'Calm. No extra pay', [['Ngozi', 'Free. You said free, out loud, near my grain.', 'Have some soup.']]],
+        reach('Tell the unloaders where the grain goes', () => dock, 'Instruct the unloaders', 'Unloading dock', decide('Unloading foreman', 'Forty tonnes and two queues', 'Ngozi and Cobb can sell the grain and bring down their saltroot prices; there is extra pay for you. Or send it to the Sump: people who cannot afford a stall get a hot meal, and Moth and Vessa can lower their saltroot prices. There is no extra pay for that.', [
+          ['market', 'Send it to the market', 'Extra pay · Ngozi/Cobb saltroot −15%', [['Ngozi', 'Sensible. A share for you, and Cobb and I can afford to lower the saltroot price. I shall still be here next week.', 'Lovely.']]],
+          ['hungry', 'Send it to the soup line', 'No extra pay · Moth/Vessa saltroot −20%', [['Ngozi', 'Free. You said free, out loud, near my grain. Moth and Vessa will be able to sell saltroot for less; the soup line will be full tonight.', 'Have some soup.']]],
         ]))];
     }),
     // Rivalry: tag her in the air, make her yield, then decide what winning is for

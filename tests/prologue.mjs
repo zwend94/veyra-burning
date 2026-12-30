@@ -551,6 +551,24 @@ const approachFlats=prelude.markers()[0].pos, horizontalGap=Math.hypot(inbound.p
 assert.ok(horizontalGap>300,`ordinary registered approach starts ${horizontalGap.toFixed(1)} m horizontally from the flats`);
 assert.ok(Math.abs(rotation.x)<.5,'arrival pitch is not a vertical dive');
 console.log(`ok    Ashwater registered entry offset ${horizontalGap.toFixed(1)} m horizontally, pitch ${rotation.x.toFixed(2)} rad; player still flying`);
+// QA-12: original low hover outside the authored 16m flats circle has no
+// Land prompt. Verify the actual objective at 53m and exact boundary without
+// changing the registered arrival or claiming an ordinary browser route.
+{
+ const pose=inbound.pos.clone(), pilot=P.pos.clone(), mark=prelude.markers()[0].pos;
+ const at=(dx,alt)=>{const x=mark.x+dx,z=mark.z;inbound.pos.set(x,height(x,z)+alt,z);P.pos.copy(inbound.pos);};
+ try {
+  at(53,3);assert.equal(prelude.interaction(),null);
+  assert.match(prelude.objective().sub,/53 m.*16 m/);
+  assert.match(prelude.objective().sub,/move closer/i);
+  at(16,3);assert.equal(prelude.interaction(),null,'exactly 16m remains outside original radius');
+  assert.match(prelude.objective().sub,/move closer/i);
+  at(15.9,3);assert.doesNotMatch(prelude.objective().sub,/move closer/i,'inside radius retains standard landing instruction');
+  at(53,180);assert.doesNotMatch(prelude.objective().sub,/move closer/i,'high approach retains shallow-descent guidance');
+  assert.equal(prelude.stage,'landing');
+ }finally{inbound.pos.copy(pose);P.pos.copy(pilot);}
+ console.log('ok    QA-12 low hover distance feedback at 53m/16m, unchanged boundary and high approach');
+}
 // Fly the actual registered high approach, through standard player controls.
 function flyAndLand() {
   const craft=G.veh, landing=prelude.markers()[0].pos;
