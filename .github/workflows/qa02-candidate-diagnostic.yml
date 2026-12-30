@@ -1,0 +1,71 @@
+name: QA02 real guide visibility and original mobile layout (review only)
+on:
+  push:
+    branches: [diagnostic/qa02-candidate-20261230]
+permissions:
+  contents: read
+jobs:
+  guide-candidate:
+    name: Guide and mobile layout ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        profile: [wide, portrait, layout]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 88062ab78207598438be41f52fffda608faae4fc
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Actual fresh guide visibility and untouched control layout
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "88062ab78207598438be41f52fffda608faae4fc"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          rc=0
+          if [ "$PROFILE" = layout ]; then
+            git show c768fd8d7fff0e2b5b8ca8f6d85a1405fb5d7101:tests/mobile-flight-layout.cjs > tests/mobile-flight-original-review-only.cjs
+            node tests/mobile-flight-original-review-only.cjs 2>&1 | tee ci-results/original-mobile-layout.log || rc=$?
+          else
+            if [ "$PROFILE" = wide ]; then
+              node tests/objective-tracker.cjs 2>&1 | tee ci-results/native-tracker.log || rc=$?
+              node tests/flight-hud.mjs 2>&1 | tee ci-results/native-flight.log || rc=$?
+            fi
+            node tests/flight-coach-visibility.cjs "$PROFILE" 2>&1 | tee ci-results/qa02-coach.log || rc=$?
+          fi
+          git diff --exit-code -- js css assets || rc=1
+          test "$rc" = 0
+      - name: Preserve actual captures and metrics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qa02-candidate-${{ matrix.profile }}-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/
+          retention-days: 7
