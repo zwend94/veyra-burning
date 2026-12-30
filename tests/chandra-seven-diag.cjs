@@ -8,14 +8,11 @@ const { open } = require('./lib.cjs'), log = (...a) => console.log('DIAG', ...a)
     const read = async () => (await cdp.send('Runtime.getHeapUsage')).embedderHeapUsedSize / 1048576, met = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value]));
     const idle = async (name, on, off, poll = true) => { if (on) await p.evaluate(on); for (let i = 0; i < 2; i++) await cdp.send('HeapProfiler.collectGarbage'); const a = await read(), m = await met(), seen = []; for (let i = 0; i < 3; i++) { await new Promise(r => setTimeout(r, 1000)); if (poll) seen.push((await read()).toFixed(0)); }
       const z = await read(), n = await met(); log(who, name.padEnd(20), a.toFixed(0), '->', z.toFixed(0), 'each second', seen.join(' '), ['LayoutCount', 'RecalcStyleCount', 'Frames', 'TaskDuration', 'ScriptDuration'].map(k => k + '+' + (n[k] - m[k]).toFixed(2)).join(' ')); if (off) await p.evaluate(off); };
-    await idle('title screen'); await p.startHalden(); await idle('in game'); if (touch) { await b.close(); continue; } await idle('in game, no polling', '', '', false);
-    await idle('audio paused', 'Promise.all(__ac.map(a=>a.suspend()))', 'Promise.all(__ac.map(a=>a.resume()))');
-    await idle('3D canvas hidden', "VB.renderer.domElement.style.display='none'", "VB.renderer.domElement.style.display=''");
-    await idle('hud hidden', "document.getElementById('hud').hidden=true", "document.getElementById('hud').hidden=false");
-    await idle('page hidden', "document.body.style.display='none'", "document.body.style.display=''"); await idle('in game again');
-    // what the browser does during three idle seconds
-    const ev = new Map(); cdp.on('Tracing.dataCollected', d => { for (const e of d.value) { const k = e.name + ' [' + e.cat.slice(0, 40) + ']', q = ev.get(k) || [0, 0]; q[0]++; q[1] += e.dur || 0; ev.set(k, q); } });
-    try { await cdp.send('Tracing.start', { transferMode: 'ReportEvents', categories: 'blink,cc,devtools.timeline,v8,webaudio,media,toplevel,viz' }); await new Promise(r => setTimeout(r, 3000)); const end = new Promise(r => cdp.once('Tracing.tracingComplete', r)); await cdp.send('Tracing.end'); await end; for (const [k, v] of [...ev].sort((x, y) => y[1][0] - x[1][0]).slice(0, 28)) log(who, 'trace', String(v[0]).padStart(6), (v[1] / 1000).toFixed(0).padStart(6) + 'ms', k); } catch (e) { log('trace failed', e.message.slice(0, 160)); }
+    await p.evaluate(() => { window.__m = { mousemove: 0, pointermove: 0, still: 0 }; for (const k of ['mousemove', 'pointermove']) addEventListener(k, e => { __m[k]++; if (k === 'mousemove' && !e.movementX && !e.movementY) __m.still++; }, true); });
+    const moves = async name => log(who, name, await p.evaluate(() => { const r = JSON.stringify({ locked: document.pointerLockElement?.tagName || null, ...__m }); for (const k in __m) __m[k] = 0; return r; }));
+    await idle('title screen'); await moves('title'); await p.startHalden(); await moves('starting'); await idle('pointer held'); await moves('pointer held');
+    await idle('pointer released', 'document.exitPointerLock()'); await moves('pointer released'); await idle('still released'); await moves('still released');
+    if (!touch) { await p.mouse.click(480, 270); await p.waitForTimeout(300); await moves('clicked'); await idle('held again'); await moves('held again'); }
     await p.goto('about:blank'); cdp = await p.context().newCDPSession(p); await go(); await idle('empty page'); await b.close();
   }
 })().catch(e => { log('ERR', e.stack); process.exit(1); });
