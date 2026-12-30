@@ -15,6 +15,7 @@ const finite=n=>Number.isFinite(n)?n:Infinity;
 const overlap=(a,b)=>a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1;
 const relevance=m=>({way:0,lift:1,job:1,story:1,place:2,enemy:3,ally:4})[m.kind]??5;
 const primary=m=>!!m.importance;
+const activeStory=m=>m.importance==='objective'&&m.kind==='story';
 
 // Estimates deliberately reserve the full CSS maximum rather than force a DOM
 // layout read per frame. Icons keep true screen projection; only labels move.
@@ -26,6 +27,7 @@ export function layoutHudMarkers(items,{width,height,touch=false,mobileFlight=fa
   const ranked=items.map((m,i)=>({...m,order:i})).sort((a,b)=>
     Number(primary(b))-Number(primary(a)) ||
     ({target:0,objective:1,waypoint:2}[a.importance]??3)-({target:0,objective:1,waypoint:2}[b.importance]??3) ||
+    Number(activeStory(b))-Number(activeStory(a)) ||
     relevance(a)-relevance(b)||Number(b.on)-Number(a.on)||finite(a.dist)-finite(b.dist)||a.order-b.order);
   let secondary=0;
   const reserve=(m,required)=>{
@@ -62,6 +64,14 @@ export function layoutHudMarkers(items,{width,height,touch=false,mobileFlight=fa
     output.push({...m,labelVisible:!!rect,dx:rect?(rect.left+rect.right)/2-m.x:0,dy:rect?rect.top-m.y-base:0,rect});
   }
   return output;
+}
+
+// The layout reserves labels strongest-first. DOM marker stacking is
+// later-on-top, so paint the same retained layout weakest-first. A coincident
+// side/job/waypoint/threat icon cannot cover the active story's purple diamond,
+// while an explicitly locked target still keeps the strongest priority.
+export function hudMarkersInPaintOrder(items,options) {
+  return layoutHudMarkers(items,options).reverse();
 }
 
 // Keep the target's compact hull/shield card and lock text in the relevant

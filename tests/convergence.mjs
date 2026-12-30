@@ -243,3 +243,51 @@ console.log('ok convergence: leads new players only, locks nothing, and every de
   assert.equal(C.readConvergence({convergence:{v:1,reliefGift:'true'}}).reliefGift,undefined,'bad or absent optional record is ignored');
   console.log('ok convergence: New Hope donation and both rescue choices survive Format 2 reload and stale callbacks');
 }
+
+// Zenith's finalized sitting is a real persistent decision, while tentative
+// terms may still be renegotiated. Exercise the native head-of-table callback.
+{
+  const {G,V3}=await imp('core.js'), {createConvergence}=await imp('convergence.js'), {createSaves}=await imp('saves.js');
+  const disk=new Map(),ls={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v)};
+  let slots=createSaves({ls,ships:{kestrel:1}}),writes=0,pending;
+  const job={kind:'cv_table',seed:7,i:2};
+  G.flags={convergence:{v:1,done:C.KINDS.slice(0,6),picks:{witness:'public',route:'hearing',kharuun:'families',elyndra:'sealed',chandra:'voices',habes:'crest',rescue:'berth'}}};
+  G.story=1; G.zone='space'; G.mode='foot'; G.player={alive:true,pos:V3()}; G.credits=250;
+  G.api={save:()=>{writes++; assert.ok(slots.write(1,stow({v:2,story:1,flags:G.flags,credits:G.credits,job})));}};
+  const advance=()=> (pending.advance||pending.opts[0].f)();
+  const until=pred=>{for(let n=0;!pred()&&n<30;n++)advance();assert.ok(pred(),'reached expected dialogue');};
+  const enter=()=>{
+    let interact; const mounts=[];
+    const H={step:(text,o)=>({text,...o,d:{},done:false}),kill:()=>({}),
+      converse:(pages,on)=>{pending={text:pages[0][1],advance:on};},choose:(who,sub,text,opts)=>{pending={sub,text,opts};},later:f=>()=>f?.(),uiOpen:()=>false,npcMark:()=>({pos:V3()}),off:(p,x,y,z)=>V3().copy(p).add(V3(x,y,z))};
+    const campaign=createConvergence(H), def=campaign.jobs.cv_table(), stages=def.steps(),s=stages[2];
+    assert.equal(stages.length,4); assert.equal(def.reward,500); assert.equal(def.xp,180);
+    s.start(s); s.tick(s,{mount:h=>mounts.push(h),interact:h=>{if(h.label==='Open the sitting')interact=h;return {remove(){}};}},0);
+    assert.ok(interact); G.player.pos.copy(interact.pos); interact.f(); mounts.forEach(h=>h.remove());
+    return s;
+  };
+  const chooseTerms=i=>{for(const clause of T.TABLE.clauses){until(()=>pending.sub===clause[1]);pending.opts[i].f();} until(()=>/of 5 will sign/.test(pending.sub||''));};
+  const step=enter(); chooseTerms(0);
+  const tentative={...C.readConvergence(G.flags).picks};
+  const firstClose=pending.opts.find(o=>/Close the sitting/.test(o.t)).f;
+  pending.opts.find(o=>/Reopen/.test(o.t)).f(); chooseTerms(1);
+  const final={...C.readConvergence(G.flags).picks}; assert.notDeepEqual(final,tentative,'all clauses can still be renegotiated before closing');
+  assert.equal(writes,0); assert.equal(C.readConvergence(G.flags).tableClosed,undefined);
+  const revisedPrompt=pending; firstClose(); assert.equal(pending,revisedPrompt); assert.equal(writes,0,'stale verdict from the prior round cannot close revised terms');
+  const staleReopen=pending.opts.find(o=>/Reopen/.test(o.t)).f;
+  const close=pending.opts.find(o=>/Close the sitting/.test(o.t)).f;
+  close(); assert.equal(writes,1); assert.equal(C.readConvergence(G.flags).tableClosed,true,'save the final decision, not just the tentative clause values');
+  assert.ok(!step.done,'saved before the final acknowledgment');
+  const staleResponse=pending.advance||pending.opts[0].f;
+  slots=createSaves({ls,ships:{kestrel:1}}); const saved=slots.read(1); assert.equal(saved.job.i,2); G.flags=saved.flags;
+  const resumed=enter(); assert.ok(/Comptroller Solo/.test(pending.text), 'resume finalized terms and explicit next contact');
+  assert.ok(pending.text.includes(`${C.signatories(final).length} of five signed`),'summary reflects actual recorded signatories');
+  const now=pending;
+  firstClose(); close(); staleReopen(); staleResponse(); assert.equal(pending,now,'stale callbacks cannot reopen or overwrite the restored sitting');
+  assert.deepEqual(C.readConvergence(G.flags).picks,final); assert.equal(C.readConvergence(G.flags).tableClosed,true);
+  assert.ok(!C.pick(G.flags,'passage',tentative.passage),'closed clauses cannot be overwritten through the existing record API');
+  advance(); assert.ok(resumed.done); assert.ok(!step.done); assert.equal(writes,1); assert.equal(G.credits,250);
+  assert.deepEqual(C.readConvergence(G.flags).done,C.KINDS.slice(0,6),'no premature campaign completion or reward');
+  assert.equal(C.readConvergence({convergence:{v:1,tableClosed:true,picks:{passage:'standing'}}}).tableClosed,undefined,'malformed or premature receipt is ignored');
+  console.log('ok convergence: native Zenith verdict renegotiation, finalized Format 2 restore, stale callbacks and no premature reward');
+}

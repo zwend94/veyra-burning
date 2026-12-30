@@ -22,13 +22,21 @@ Merged #386 at `50bb4313`: clearer natural Act I/II relief stakes and guidance; 
 
 ## New Hope relief persistence checkpoint — 2026-12-29
 
-`feature/convergence-relief-persistence`: actual native callback negative control reproduced the missing immediate donation save. The one optional medkit/+3 mercy now saves atomically with its receipt; a recorded rescue answer resumes rather than reopening the choice. Both rescue outcomes, with/without donation and empty pack, pass Format 2 restore and stale callback tests. No new job, reward, lock, or external architecture; hosted and ordinary-browser/device verification pending. [Evidence](docs/CONVERGENCE.md#new-hope-relief-persistence--2026-12-29).
+Merged #391 at `1594220`: actual native callback negative control reproduced the missing immediate donation save. The one optional medkit/+3 mercy now saves atomically with its receipt; a recorded rescue answer resumes rather than reopening the choice. Both rescue outcomes, with/without donation and empty pack, pass Format 2 restore and stale callback tests. No new job, reward, lock, or external architecture; hosted and ordinary-browser/device verification pending. [Evidence](docs/CONVERGENCE.md#new-hope-relief-persistence--2026-12-29).
+
+## Zenith terms persistence checkpoint — 2026-12-29
+
+`feature/convergence-table-verdict`: native actual table callbacks reproduced the absent finalized-verdict receipt. Unlimited negotiation until explicit close, validated saved final terms before acknowledgment, immediate Format 2 Continue resumes actual signatories and directs pilot to Comptroller Solo; stale rounds/sessions cannot revise the decision. Four original checkpoints, reward and all endings unchanged; current hosted/browser/device acceptance pending. See [Convergence](docs/CONVERGENCE.md#zenith-finalized-terms--2026-12-29).
 
 ## Historical asset pipeline and world streaming checkpoint (superseded by release above)
 
 Draft [PR #379](https://github.com/zwend94/veyra-burning/pull/379) on `feature/asset-world-pipeline` holds the stopped Codex checkpoint. Six original tier variants, the bounded glTF 2.0 intake, lazy Habes surface and default-off expansion fixture are preserved. Native asset and Habes tests and the desktop SwiftShader Habes route passed in scope. The orbital placement test reported 18,804 bytes held at unload, and the matched shuttle attempt rendered Low at every request. Dot takes over investigation from the [asset architecture handoff](docs/HANDOFF_ASSET_ARCHITECTURE.md). At that checkpoint the draft was kept open; the current release above supersedes this status.
 
 Dot corrective checkpoint: all three deterministic CI failures have focused local passing evidence, including strict immediate orbital zero-resident accounting. Hosted fixed-camera desktop and phone now pass all four authored families, including real compressed Ultra shuttle; original failed screenshots remain historical. Native 50-synthetic-package lease/save isolation passes. Physical-device and remaining orbital streaming are open. See QA_REPORT and the asset architecture handoff; no release claim.
+
+## Kharuun historical prologue guidance checkpoint — 2026-12-29
+
+`feature/kharuun-prologue-guidance`: native negative control reproduced the same skip-drive order after reaching Kharuun orbit. Authored objective now distinguishes outbound chart, active jump, forward orbital approach, marked Ashwater flats and automatic touchdown without changing the 12-stage story, actual flight rules, map restrictions or independent Convergence travel. Native arrival offset 395.0 m, pitch −0.40 rad; full native prologue and five-worlds/timeline pass. PT026 cinematic quality and ordinary desktop/touch evidence pending. [Prologue handoff](docs/PROLOGUE_HANDOFF.md#phase-specific-kharuun-guidance--2026-12-29).
 
 ## Stillblade customization and shared workshop service — 2026-12-29
 
