@@ -3,7 +3,7 @@ index 67f19bec..aabc12e7 100644
 --- a/docs/DOCUMENTATION_INDEX.md
 +++ b/docs/DOCUMENTATION_INDEX.md
 @@ -43,6 +43,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
- 
+
  - [docs/ART_BIBLE.md](ART_BIBLE.md)
  - [docs/ASSET_INTEGRATION.md](ASSET_INTEGRATION.md)
 +- [docs/asset-fidelity/forge/README.md](asset-fidelity/forge/README.md) — procedural detail variants: how to build and add them, costs, pictures and limits.

@@ -18,7 +18,7 @@ HEAP-DIAGNOSTIC {"label":"kharuun-hab q0","coarseUsedMB":214.58,"coarseTotalMB":
 ok    kharuun-hab genuine increasing geometry and return to original low
 HEAP-DIAGNOSTIC {"label":"Halden after quality swaps and departure","coarseUsedMB":214.58,"coarseTotalMB":272.75,"cdpUsedMB":93.41,"cdpTotalMB":139.74,"cdpBackingMB":149.9}
 ok    no detail placement remains visible after zone departure
-ok    no shader errors 
+ok    no shader errors
 ok    no page errors
 HEAP-DIAGNOSTIC {"label":"Halden ordinary recovery, before any detail","coarseUsedMB":189.78,"coarseTotalMB":272.75,"cdpUsedMB":59.58,"cdpTotalMB":133.71,"cdpBackingMB":127.33}
 ok    dockhand normal keyboard move {"distance":1.3326117215121736,"mode":"foot","alive":true}
@@ -53,7 +53,7 @@ HEAP-DIAGNOSTIC {"label":"crooked-lantern q0","coarseUsedMB":202.18,"coarseTotal
 ok    crooked-lantern genuine increasing geometry and return to original low
 HEAP-DIAGNOSTIC {"label":"Halden after quality swaps and departure","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":88.73,"cdpTotalMB":137.52,"cdpBackingMB":136.3}
 ok    no detail placement remains visible after zone departure
-ok    no shader errors 
+ok    no shader errors
 ok    no page errors
 HEAP-DIAGNOSTIC {"label":"Halden ordinary recovery, before any detail","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":68.68,"cdpTotalMB":132.35,"cdpBackingMB":127.33}
 ok    listener-gate normal keyboard move {"distance":1.8415972068542814,"mode":"foot","alive":true}
@@ -76,7 +76,7 @@ ok    listener-gate genuine increasing geometry and return to original low
 ok    actual court zone departure releases native placement visibility
 HEAP-DIAGNOSTIC {"label":"Halden after quality swaps and departure","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":79.7,"cdpTotalMB":140.66,"cdpBackingMB":136.73}
 ok    no detail placement remains visible after zone departure
-ok    no shader errors 
+ok    no shader errors
 ok    no page errors
 HEAP-DIAGNOSTIC {"label":"Halden ordinary recovery, before any detail","coarseUsedMB":214.58,"coarseTotalMB":272.75,"cdpUsedMB":75.65,"cdpTotalMB":133.71,"cdpBackingMB":127.33}
 ok    listener-hall normal keyboard move {"distance":1.8415972068542672,"mode":"foot","alive":true}
@@ -99,7 +99,7 @@ ok    listener-hall genuine increasing geometry and return to original low
 ok    actual court zone departure releases native placement visibility
 HEAP-DIAGNOSTIC {"label":"Halden after quality swaps and departure","coarseUsedMB":214.58,"coarseTotalMB":272.75,"cdpUsedMB":76.25,"cdpTotalMB":140.77,"cdpBackingMB":137.15}
 ok    no detail placement remains visible after zone departure
-ok    no shader errors 
+ok    no shader errors
 ok    no page errors
 HEAP-DIAGNOSTIC {"label":"Halden ordinary recovery, before any detail","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":70,"cdpTotalMB":133.71,"cdpBackingMB":127.33}
 ok    actual production flight to native Zenith view {"mode":"fly","zone":"space","alive":true,"eye":[-370,1130,1870],"aim":[-450,1104,1962]}
@@ -125,6 +125,6 @@ ok    Zenith native crown tier geometry and original return
 ok    native station fitting departure disposal {"remaining":0,"retired":2,"count":2}
 HEAP-DIAGNOSTIC {"label":"Halden after quality swaps and departure","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":64.51,"cdpTotalMB":135.87,"cdpBackingMB":128.54}
 ok    no detail placement remains visible after zone departure
-ok    no shader errors 
+ok    no shader errors
 ok    no page errors
 exit 1

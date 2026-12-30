@@ -18,7 +18,7 @@ HEAP-DIAGNOSTIC {"label":"kharuun-hab q0","coarseUsedMB":202.18,"coarseTotalMB":
 ok    kharuun-hab genuine increasing geometry and return to original low
 HEAP-DIAGNOSTIC {"label":"Halden after quality swaps and departure","coarseUsedMB":202.18,"coarseTotalMB":256.54,"cdpUsedMB":93.81,"cdpTotalMB":144.69,"cdpBackingMB":149.97}
 ok    no detail placement remains visible after zone departure
-ok    no shader errors 
+ok    no shader errors
 ok    no page errors
 HEAP-DIAGNOSTIC {"label":"Halden ordinary recovery, before any detail","coarseUsedMB":189.78,"coarseTotalMB":272.75,"cdpUsedMB":61.3,"cdpTotalMB":132.46,"cdpBackingMB":127.34}
 ok    dockhand normal keyboard move {"distance":1.3326117215121736,"mode":"foot","alive":true}
@@ -41,7 +41,7 @@ HEAP-DIAGNOSTIC {"label":"dockhand q0","coarseUsedMB":189.78,"coarseTotalMB":272
 ok    dockhand genuine increasing geometry and return to original low
 HEAP-DIAGNOSTIC {"label":"Halden after quality swaps and departure","coarseUsedMB":189.78,"coarseTotalMB":272.75,"cdpUsedMB":84.49,"cdpTotalMB":146.74,"cdpBackingMB":149.91}
 ok    no detail placement remains visible after zone departure
-ok    no shader errors 
+ok    no shader errors
 ok    no page errors
 HEAP-DIAGNOSTIC {"label":"Halden ordinary recovery, before any detail","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":68.66,"cdpTotalMB":133.71,"cdpBackingMB":127.34}
 ok    crooked-lantern normal keyboard move {"distance":1.8415972068542765,"mode":"foot","alive":true}
@@ -63,7 +63,7 @@ HEAP-DIAGNOSTIC {"label":"crooked-lantern q0","coarseUsedMB":202.18,"coarseTotal
 ok    crooked-lantern genuine increasing geometry and return to original low
 HEAP-DIAGNOSTIC {"label":"Halden after quality swaps and departure","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":87.26,"cdpTotalMB":138.52,"cdpBackingMB":137.27}
 ok    no detail placement remains visible after zone departure
-ok    no shader errors 
+ok    no shader errors
 ok    no page errors
 HEAP-DIAGNOSTIC {"label":"Halden ordinary recovery, before any detail","coarseUsedMB":189.78,"coarseTotalMB":272.75,"cdpUsedMB":59.68,"cdpTotalMB":133.21,"cdpBackingMB":127.34}
 ok    listener-gate normal keyboard move {"distance":1.8415972068542814,"mode":"foot","alive":true}
@@ -86,7 +86,7 @@ ok    listener-gate genuine increasing geometry and return to original low
 ok    actual court zone departure releases native placement visibility
 HEAP-DIAGNOSTIC {"label":"Halden after quality swaps and departure","coarseUsedMB":189.78,"coarseTotalMB":272.75,"cdpUsedMB":86.97,"cdpTotalMB":138.77,"cdpBackingMB":137.18}
 ok    no detail placement remains visible after zone departure
-ok    no shader errors 
+ok    no shader errors
 ok    no page errors
 HEAP-DIAGNOSTIC {"label":"Halden ordinary recovery, before any detail","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":66.54,"cdpTotalMB":133.96,"cdpBackingMB":127.3}
 ok    listener-hall normal keyboard move {"distance":1.8415972068542672,"mode":"foot","alive":true}
@@ -109,7 +109,7 @@ ok    listener-hall genuine increasing geometry and return to original low
 ok    actual court zone departure releases native placement visibility
 HEAP-DIAGNOSTIC {"label":"Halden after quality swaps and departure","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":75.07,"cdpTotalMB":141.52,"cdpBackingMB":136.22}
 ok    no detail placement remains visible after zone departure
-ok    no shader errors 
+ok    no shader errors
 ok    no page errors
 HEAP-DIAGNOSTIC {"label":"Halden ordinary recovery, before any detail","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":65.67,"cdpTotalMB":132.21,"cdpBackingMB":127.3}
 ok    actual production flight to native Zenith view {"mode":"fly","zone":"space","alive":true,"eye":[-370,1130,1870],"aim":[-450,1104,1962]}
@@ -135,6 +135,6 @@ ok    Zenith native crown tier geometry and original return
 ok    native station fitting departure disposal {"remaining":0,"retired":2,"count":2}
 HEAP-DIAGNOSTIC {"label":"Halden after quality swaps and departure","coarseUsedMB":202.18,"coarseTotalMB":272.75,"cdpUsedMB":81.38,"cdpTotalMB":144.52,"cdpBackingMB":140.02}
 ok    no detail placement remains visible after zone departure
-ok    no shader errors 
+ok    no shader errors
 ok    no page errors
 exit 1
