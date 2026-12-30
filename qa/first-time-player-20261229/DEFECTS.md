@@ -95,3 +95,13 @@ Prologue briefing, Halden skip, Odessa dialogue, chase, clamp shooting, patrol e
 - Production site and the private claude.ai copy.
 - Phone flight and phone ground combat beyond layout: the automated pilot cannot drive touch flight.
 - Ordinary-play descent to a planet outside the prologue.
+
+## Second pass: Act I and the Convergence (main 4bd1c8e)
+Method: the repo's own input-only players (tests/convergence-play.cjs, tests/campaign.cjs revised, tests/act1-full.cjs), run here in software rendering. These are deterministic playthroughs, not a first-time human pass; screenshots act1/.
+- Convergence: all eight chapters and the ending finished from a new save, 0 deaths, no page errors, Continue restored it.
+- Act I missions 2 to 8: each finished, no page errors. Each was started from staged prior-chapter history, not one continuous save. Mission 1 finished inside the one-save run.
+- Deaths by the automated player: mission 2 once, mission 6 once (mostly ship crash damage), mission 7 twice (Meridian fight). Not evidence of human difficulty.
+- One-save Act I run stopped in mission 2: the player ended up in Fennimore's dice dialogue while returning to Tamsin. Test-tool limit; an earlier hand-driven run completed that step.
+- QA-12 still reproduces on 4bd1c8e (about 35 m short, no prompt; shots/main4-landing.png). The QA-07 line in js/main.js is unchanged.
+- QA-04 seen again: in mission 3, 5 m from the orbit objective at the ship, the prompt was "Talk to Ruth Keddle".
+No new defect is claimed from this pass.
