@@ -76,6 +76,7 @@ export const HABITATS = {
     },
     plant: {
       lily: { kind: 'flower', size: [.8, 1.2], h: .9, stems: 6, bloom: 0xf1e6d2, leaf: [0x2b5a3a, 0x4c8a54] },
+      marigold: { kind: 'flower', size: [.8, 1.2], h: .6, stems: 7, bloom: 0xd8b44e, leaf: [0x2b5230, 0x4a7c46] },
       irisbed: { kind: 'flower', size: [.8, 1.2], h: .75, stems: 7, bloom: 0x8a6fb8, leaf: [0x2b5230, 0x4a7c46] },
     },
     rock: {

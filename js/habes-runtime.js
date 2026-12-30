@@ -51,4 +51,4 @@ export function relight(env,lights,scene3){
  lights.sun.color.set(0xffe9c5).lerp(new THREE.Color(0x8094c1),night);lights.sun.intensity=1.2+day*2;
  lights.hemi?.color.set(0xbcd8e7);return .98;
 }
-export const campaign={update:(dt)=>{if(dt>0)tickHabesLook(dt);if(dt>0&&G.zone===HZONE) G.api && (G.habesClock=(G.habesClock||0)+dt);story?.update(dt);court?.update(dt);isle?.update(dt);if(G.player?.pos)dressing?.update(G.player.pos);},objective:()=>isle?.near&&isle.objective()||story?.objective()||court?.objective()||isle?.objective(),marker:()=>isle?.near&&isle.marker()||story?.marker()||court?.marker()||isle?.marker()};
+export const campaign={update:(dt)=>{if(dt>0)tickHabesLook(dt);if(dt>0&&G.zone===HZONE) G.api && (G.habesClock=(G.habesClock||0)+dt);story?.update(dt);court?.update(dt);isle?.update(dt);if(G.player?.pos){dressing?.update(G.player.pos);scene?.update(G.player.pos);}},objective:()=>isle?.near&&isle.objective()||story?.objective()||court?.objective()||isle?.objective(),marker:()=>isle?.near&&isle.marker()||story?.marker()||court?.marker()||isle?.marker()};
