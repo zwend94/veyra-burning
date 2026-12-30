@@ -6,15 +6,17 @@ changes.
 
 ## Merge order
 
-This branch is stacked on #513 and uses its tools and `js/craft-places.js`.
+#513, which this is built on, is merged, and `main` is merged back into this
+branch.
 
-1. Integrate #513 first ([its note](WORLD_CRAFT_INTEGRATION.md)).
-2. Merge `origin/main` into this branch. After a squash merge of #513, resolve
-   any conflict in a file #513 added by keeping this branch's version unless
-   `main` changed it since.
-3. Regenerate the manifests with `node tools/update-asset-manifest.mjs` if
-   `assets/manifest*.json` or `assets/catalogue-index.json` conflict.
-4. Confirm CI, squash-merge, then run `Veyra production smoke` by hand.
+1. Confirm CI is green and there is no conflict; if `main` has moved, merge it
+   in and regenerate any conflicting generated file with
+   `node tools/update-asset-manifest.mjs` and
+   `node tools/update-asset-utilization.mjs`.
+2. Squash-merge, then run `Veyra production smoke` by hand.
+
+This branch also regenerates `js/asset-utilization.json`, which #513 had left
+without its craft rows.
 
 ## With #502
 
