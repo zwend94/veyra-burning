@@ -20,4 +20,5 @@ export const observations={
  village:[4,'Watershed Hamlet','A common table holds the seasonal path and watershed ledger. Some visitors wish to publish the route to the fragile stone; the caretakers ask that the observations be public but the vulnerable site remain unadvertised.']
 };
 for(const [k,[,title,content]] of Object.entries(observations))CODEX['chandra-north-'+k]={id:'chandra-north-'+k,cat:'places',title,text:content};
+CODEX['chandra-north-village'].map=['chandra','chandra-watershed-hamlet'];
 CODEX[REFLECTION_CODEX]={id:REFLECTION_CODEX,cat:'places',title:'The Watershed observation circuit',text:'Caretakers practice ground, shade and open sky in a deliberate sequence. Their contemporary public exercise makes no claim about the older stones or the origin of the Hush.'};

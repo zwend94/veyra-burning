@@ -71,11 +71,7 @@ import { keepBack } from './bonds.js';
 import { updateWork, workMarkers } from './work-boards.js';
 import { buildDrainRoad } from './drain-road.js';
 import { buildMetroPlaces, setMetroCourt, updateMetro, releaseMetro, metroRide, metroMap, metroRoadMap, metroDirections } from './metro.js';
-import './veyra.js';
-import './kharuun.js';
-import './elyndra.js';
-import './chandra.js';
-import './habes.js';
+import './worlds.js';
 import { veyraOperations, patienceYard } from './veyra-orbit-ops.js';
 import { layout as orbitLayout, SPINDLE } from './orbittraffic.js';
 import { ZENITH_ID, ZENITH_ALL_SHOPS, zenithPoint, zenithContains, zenithTransitAllowed, chooseZenithSurfaceNode, zenithFlightPath, zenithKeeperPoint, zenithKeeperYaw } from './zenith.js';
@@ -128,7 +124,7 @@ Object.assign(G, store.get(SET) || { quality: matchMedia('(pointer:coarse)').mat
 G.quality = graphicsLevel(G.quality);
 G.mapFilter = { places: true, objectives: true, enemies: true, ...G.mapFilter };
 
-window.VBTelemetry?.setContext(() => ({zone:G.zone, quality:G.quality, mode:G.mode}));
+window.VBTelemetry?.setContext(() => ({zone:G.zone, registered:!!zoneFor(G.zone), quality:G.quality, mode:G.mode}));
 let backend;
 try { backend = createWebGLBackend(cv); setAssetRenderer(backend.renderer); }
 catch (e) { window.VBTelemetry?.capture('webgl-init',e); throw e; }

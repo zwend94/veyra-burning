@@ -22,6 +22,10 @@ async function fixture(conf=config,host='localhost') {
   for(let i=0;i<5000;i++) f.listeners.error({error:new Error('loop')});
   assert.equal(f.attempts,17); // sixteen ordinary attempts and one explicitly local-only test
   assert.equal(f.sent.length,5);
+  // A registered world is named without a list here; anything else stays 'other'.
+  for(const [context,tag] of [[{zone:'saltmere',registered:true},'saltmere'],[{zone:'saltmere'},'other'],[{zone:'my save/../x',registered:true},'other']]){
+    const w=await fixture();w.page.VBTelemetry.setContext(()=>context);w.listeners.error({error:new Error('secret')});assert.equal(w.sent[1].tags.zone,tag);
+  }
   const disabled=await fixture({enabled:false});assert.equal(disabled.loads,0);
   const prodOnLocal=await fixture({...config,environment:'production'});assert.equal(prodOnLocal.loads,0);
   const prod=await fixture({...config,environment:'production'},'veyra-burning.vercel.app');assert.equal(prod.loads,1);assert.equal(prod.sent.length,0);assert.equal(prod.page.VBTelemetryTest,undefined);

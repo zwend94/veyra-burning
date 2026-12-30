@@ -21,7 +21,7 @@ globalThis.fetch = async url => new Response(readFileSync(new URL(url)));
 const { registerPlanetRuntime, createModuleSet } = await import('../js/planet-package.js');
 const { prepareZone } = await import('../js/universe.js');
 const { roots } = await import('../js/world.js');
-const { G, V3 } = await import('../js/core.js');
+const { G, V3, THREE } = await import('../js/core.js');
 
 // One refused file is retried under a new address; the ones that arrived stay.
 {
@@ -130,4 +130,49 @@ for (const world of Object.keys(DEFERRED)) {
   assert.equal(records(), atBoot, `${world}: a visit added a save-facing record`);
 }
 console.log('ok    shipped worlds: save-facing records complete at boot, visits leave nothing');
+
+// A new planet is content only: everything below is what its own module would
+// hold, and no shared file knows its name.
+{
+  const zone = 'saltmere', orbit = 'saltmere-orbit', center = V3(-41000, 3000, 22000), town = 'saltmere-landing';
+  const { registerPlanet, registerOrbit, allPlanets, orbitJump, destinationsFrom, localCampaignFor, findPlace } = await import('../js/universe.js');
+  const { registerMerchant } = await import('../js/merchants.js'), { registerMarket } = await import('../js/economy.js'), { registerContact } = await import('../js/relations.js');
+  const { registerLeasedResidence } = await import('../js/safehouse.js'), { registerSavedTable, createSaves } = await import('../js/saves.js');
+  const { planetRegistry, remoteView } = await import('../js/map-remote.js'), { environmentProfile, ambienceProfile } = await import('../js/audio-profiles.js');
+  const { codexMapRule, codexMapWaypoint } = await import('../js/codex-map.js');
+  const taken = JSON.parse(records());
+  registerContact('saltmere-ona', 'Ona Fell', 'Saltmere');
+  registerMerchant({ id: 'saltmere-stores', who: 'saltmere-stores', zone, world: zone, place: town, name: 'Landing Stores', spec: 'general', faction: 'traders', spot: [0, 2, 0], stock: [['culvert_tea', 4]] });
+  registerMarket({ who: 'saltmere-stores', world: zone, zone, place: town, name: 'Landing Stores', mul: { spice: .9 } });
+  registerLeasedResidence({ id: 'saltmere-loft', name: 'Landing loft', zone, place: town, price: 10, owned: f => !!f.saltmere?.loft });
+  CODEX['saltmere-landing'] = { id: 'saltmere-landing', cat: 'places', title: 'The Landing', text: '-', map: [zone, town] };
+  registerSavedTable(zone, t => ({ loft: t.loft === true }));
+  let visits = 0;
+  const surface = registerPlanetRuntime(zone, { modules: { runtime: async () => ({ mount({ scope, root }) { visits++; const g = new THREE.Group(); root.add(g); scope.own(() => g.removeFromParent()); return { objective: () => ({ title: 'Go ashore' }) }; } }) }, assets: ['civic-monument'] });
+  const spot = V3(0, 2, 0), row = { id: town, name: 'The Landing', p: spot, x: 0, y: 2, z: 0, kind: 'place' };
+  registerOrbit({ zone: orbit, name: 'Saltmere orbit', chartTitle: 'Space above Saltmere', init() {}, load() {}, unload() {} });
+  registerPlanet({ id: zone, name: 'Saltmere', zone, orbit, top: 1000, terrain: () => 2, center, entryRadius: 3300, point: center, orbitArrival: center.clone().add(V3(0, 0, 4300)), blurb: '-',
+    sound: { bed: 'elyndra', places: { [town]: 'docking' } }, load: surface.load, unload: surface.unload, relight: surface.relight, refresh: surface.refresh, campaign: surface.campaign,
+    chart: () => ({ places: [row], geo: {} }), regions: () => [{ id: town, zone, pos: spot }] });
+  const added = JSON.parse(records()).map((list, i) => list.filter(id => !taken[i].includes(id)));
+  assert.deepEqual(added, [['saltmere-stores'], ['saltmere-stores'], ['saltmere-landing'], ['saltmere-ona'], ['saltmere-loft']]);
+  // chart and routing: listed, viewable remotely, reachable by a jump, one descent
+  assert.equal(planetRegistry(orbit).at(-1).here, true); assert.equal([...allPlanets()].length, 6);
+  assert.equal(remoteView(zone).title, 'Space above Saltmere'); assert.equal(orbitJump('chandra-orbit', surfaceFor(zone)).zone, orbit); assert.deepEqual(destinationsFrom(orbit), [surfaceFor(zone)]);
+  assert.equal(findPlace(surfaceFor(zone).regions(), town, zone).pos, spot);
+  // sound and the codex's own waypoint
+  assert.equal(ambienceProfile(zone), 'elyndra'); assert.equal(environmentProfile({ zone, place: town }), 'docking'); assert.equal(environmentProfile({ zone, place: 'open' }), 'elyndra'); assert.equal(ambienceProfile(orbit), 'space');
+  assert.equal(codexMapRule(CODEX['saltmere-landing'], zone), true); assert.equal(codexMapRule(CODEX['saltmere-landing'], 'chandra'), false);
+  assert.deepEqual(codexMapWaypoint(CODEX['saltmere-landing'], zone, [row], true), { zone, pos: spot, label: 'The Landing' });
+  // saves: its table is cleaned, damage is dropped, and nobody else's is touched
+  const box = new Map(), saves = createSaves({ ls: { getItem: k => box.get(k) ?? null, setItem: (k, v) => box.set(k, v), removeItem: k => box.delete(k) }, ships: { kestrel: {} } });
+  const trip = flags => { assert.ok(saves.write(1, { v: 2, story: 0, credits: 5, flags, owned: ['kestrel'], ship: 'kestrel' })); return saves.read(1).flags; };
+  assert.deepEqual(trip({ saltmere: { loft: true, junk: 1 }, met: { a: 1 } }), { saltmere: { loft: true }, met: { a: 1 } });
+  assert.equal(trip({ saltmere: 'damaged', met: { a: 1 } }).saltmere, undefined);
+  assert.throws(() => registerSavedTable(zone, t => t), /repeated/); assert.throws(() => registerSavedTable('met', t => t), /repeated/);
+  // and it runs
+  await prepareZone(zone); surfaceFor(zone).load(); assert.equal(localCampaignFor(zone).objective().title, 'Go ashore'); surfaceFor(zone).unload();
+  assert.equal(visits, 1); assert.equal(roots[zone].children.length, 0);
+}
+console.log('ok    a new planet needs only its own content module');
 process.exit(0);
