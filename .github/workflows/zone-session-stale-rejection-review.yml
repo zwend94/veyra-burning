@@ -1,0 +1,51 @@
+name: Zone session stale rejection negative control and candidate (review only)
+on:
+  push:
+    branches: [diagnostic/zone-session-stale-rejection-424]
+permissions:
+  contents: read
+jobs:
+  exact-zone-session:
+    name: Native zone session negative and corrected
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: cb7b59f8971ca04ebe80099ea136be688cccc230
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exact original source with additive regression assertions fails specifically
+        run: |
+          test "$(git rev-parse HEAD)" = "cb7b59f8971ca04ebe80099ea136be688cccc230"
+          set +e
+          node tests/zone-session.mjs > /tmp/negative.log 2>&1
+          rc=$?
+          set -e
+          cat /tmp/negative.log
+          test "$rc" -ne 0
+          grep -F 'a stale rejection after a zone turn must not recover a newer world' /tmp/negative.log
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 0351c4cef3ee39b1488de905943d5d7451d42813
+          persist-credentials: false
+      - name: Exact corrected full existing session regression
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "0351c4cef3ee39b1488de905943d5d7451d42813"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          cp /tmp/negative.log ci-results/negative.log
+          node --check js/zone-session.js
+          node tests/zone-session.mjs 2>&1 | tee ci-results/zone-session.log
+          node tests/world-lifecycle.mjs 2>&1 | tee ci-results/world-lifecycle.log
+          git diff --exit-code -- js tests
+      - name: Preserve native evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: zone-session-proof-${{ github.run_attempt }}
+          path: ci-results/
+          retention-days: 7
