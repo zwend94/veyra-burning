@@ -13,6 +13,10 @@ One existing accessible furnished Public Reading Hall now exposes the academy’
 
 The native `tests/elyndra.mjs` regression first reproduced the missing hall interaction, then passed an actual 324-step walk through the existing north hall aisle, evidence requirement, existing 160-credit/55-XP study reward and service increment, Format-2 Continue, no duplicate reward through the outdoor copy, and refusal of dead, remote and obsolete-slot callbacks. Other local, campaign, asset and traffic cases remain passing. This is one functional building-service increment, not planetary completion or browser/device acceptance.
 
+### Shattered Coast public sorting-hall service
+
+The existing furnished sorting hall at the registered chart location now provides the port's actual shared salvage/supply counter. Its public collection shelves are for already detached salvage and supplies, not for claims on the protected wreck. The same Shattered Coast Stores stock, prices, refusal and sale rules apply inside and at the original outdoor merchant. No new market, rights, charter state, geometry, reward or save authority. This adds one functional existing interior; not full region or world parity. Native movement, exact commerce and persistence evidence is recorded in [QA](../QA_REPORT.md#three-native-public-supply-services).
+
 ## Geography, people and activity
 
 | Region | Physical destination and gameplay |

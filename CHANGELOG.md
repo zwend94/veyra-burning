@@ -1,7 +1,24 @@
 # Changelog
 
+## Unreleased: closer detail on stations, shops and working craft
+- At Medium and High graphics, ten existing models gain real detail when you come near: the cargo tug, docking arm, station hub, habitat ring, hangar bay, Elyndra survey skiff, transit shelter, corner shop, dining booth and cargo crate.
+- In the Dominion Quarter, detail appears only where the district's existing triangle allowance has room. Its corner shops mostly keep their original look for now.
+- Low graphics, saves, collision and controls are unchanged.
+
+## Unreleased: sculpted characters
+- Lord Malek, the player and Odessa are now sculpted, skinned figures with real faces and hands instead of stacked simple shapes. They blink, look around, speak and change expression.
+- Four quality levels stream in as you get close. The earlier figure shows until the model arrives, or if it cannot load.
+- Wardrobe outfits still recolour the player. Controls, combat, collision and saves are unchanged.
+
 ## Unreleased: Halden frontage kit (assets only)
 - Six new street-front bays with stocked interiors, three furnished room sets, four Kharuun street fronts, three civilian hover craft and four civilians, each with three detail levels, are in the model library. No place in the game uses them yet.
+
+## Unreleased: Market Rise and the city beneath the districts
+- The road from the Anchorage up to the Glass Market is now a street: houses and shop fronts, a pavement, lanterns, gates, planted banks, a customs house with a great balance on its face, and people walking it.
+- Under the street, facing the port, fifteen open trades fill what was a blank wall; haulers and a crew bus wait at the scales.
+- Seven districts now stand on lit city blocks with a lower city built on their ledges, instead of on thin columns.
+- Roads, landing pads, missions, places and saves are unchanged.
+- The landing field has a roofed Arrivals Walk down its middle, with seats, trees and signs, and a square before the street's gate.
 
 ## The Convergence (merged 2026-12-28)
 

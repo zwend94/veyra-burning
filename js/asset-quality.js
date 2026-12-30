@@ -5,6 +5,17 @@
 import { lowMemoryAssets } from './asset-budget.js';
 
 export const ASSET_QUALITY=Object.freeze({
+  // Forge variants (tools/build-forge-assets.mjs).
+  'cargo-tug':Object.freeze({range:90,medium:'cargo-tug-medium',high:'cargo-tug-high'}),
+  'elyndra-monitoring-skiff':Object.freeze({range:45,medium:'elyndra-monitoring-skiff-medium',high:'elyndra-monitoring-skiff-high'}),
+  'docking-arm':Object.freeze({range:110,medium:'docking-arm-medium',high:'docking-arm-high'}),
+  'station-hub':Object.freeze({range:130,medium:'station-hub-medium',high:'station-hub-high'}),
+  'station-ring':Object.freeze({range:110,medium:'station-ring-medium',high:'station-ring-high'}),
+  'hangar-bay':Object.freeze({range:90,medium:'hangar-bay-medium',high:'hangar-bay-high'}),
+  'metro-corner-storefront':Object.freeze({range:34,medium:'metro-corner-storefront-medium',high:'metro-corner-storefront-high'}),
+  'transit-stop':Object.freeze({range:24,medium:'transit-stop-medium',high:'transit-stop-high'}),
+  'zenith-dining-booth':Object.freeze({range:14,medium:'zenith-dining-booth-medium',high:'zenith-dining-booth-high'}),
+  'cargo-crate':Object.freeze({range:9,medium:'cargo-crate-medium',high:'cargo-crate-high'}),
   'residence-stack':Object.freeze({range:36,medium:'residence-stack-medium',high:'residence-stack-high'}),
   'ruin-arch':Object.freeze({range:38,medium:'ruin-arch-medium',high:'ruin-arch-high'}),
   'kharuun-stall':Object.freeze({range:18,medium:'kharuun-stall-medium',high:'kharuun-stall-high'}),
@@ -16,6 +27,9 @@ export const ASSET_QUALITY=Object.freeze({
   'elyndra-field-canopy':Object.freeze({range:30,medium:'elyndra-field-canopy-medium',high:'elyndra-field-canopy-high'}),
   'kharuun-hab':Object.freeze({range:36,medium:'kharuun-hab-medium',high:'kharuun-hab-high',ultra:'kharuun-hab-ultra'}),
   'dockhand':Object.freeze({range:12,medium:'dockhand-medium',high:'dockhand-high',ultra:'dockhand-ultra'}),
+  'lord-malek':Object.freeze({range:18,medium:'lord-malek-medium',high:'lord-malek-high',ultra:'lord-malek-ultra'}),
+  'carnivorous':Object.freeze({range:18,medium:'carnivorous-medium',high:'carnivorous-high',ultra:'carnivorous-ultra'}),
+  'odessa':Object.freeze({range:18,medium:'odessa-medium',high:'odessa-high',ultra:'odessa-ultra'}),
   'listener-gate':Object.freeze({range:48,medium:'listener-gate-medium',high:'listener-gate-high'}),
   'listener-hall':Object.freeze({range:34,medium:'listener-hall-medium',high:'listener-hall-high'}),
   'zenith-crown-spire':Object.freeze({range:650,medium:'zenith-crown-spire-medium',high:'zenith-crown-spire-high'}),

@@ -37,8 +37,8 @@ let removeBoxes, removeFloor, models = null, habitat = null;
 // The story modules register save records, so they load with the game. The
 // scene code is fetched on the first descent, or behind the prologue briefing.
 let buildScene = null;
-const runtime = registerZoneRuntime('kharuun', async () => {
-  ({ buildScene } = await import('./khscene.js'));
+const runtime = registerZoneRuntime('kharuun', async attempt => {
+  ({ buildScene } = await (attempt ? import(`./khscene.js?vb-retry=${attempt}`) : import('./khscene.js')));
   return { load: ensureBuilt, unload: teardown };
 });
 const center = V3(KPOS.x, KPOS.y, KPOS.z);

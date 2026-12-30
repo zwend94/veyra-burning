@@ -44,9 +44,12 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/ART_BIBLE.md](ART_BIBLE.md)
 - [docs/ASSET_INTEGRATION.md](ASSET_INTEGRATION.md)
 - [World and asset architecture handoff](HANDOFF_ASSET_ARCHITECTURE.md) — lifecycle, streaming, catalog and building contracts, then the #379 record.
+- [Forge handoff](handoffs/FORGE_HANDOFF.md) — draft #451: state, open items, the trial merge with #424 and traps.
+- [docs/asset-fidelity/forge/README.md](asset-fidelity/forge/README.md) — procedural detail variants: how to build and add them, costs, pictures and limits.
 - [docs/ASSET_LIBRARY_HANDOFF.md](ASSET_LIBRARY_HANDOFF.md)
 - [docs/ASSET_PRODUCTION_BACKLOG.md](ASSET_PRODUCTION_BACKLOG.md)
 - [docs/ASSET_UTILIZATION.md](ASSET_UTILIZATION.md)
+- [docs/CHARACTER_PIPELINE.md](CHARACTER_PIPELINE.md) — Blender character pipeline, evidence and handoff.
 - [docs/AUTOMATION_COORDINATION.md](AUTOMATION_COORDINATION.md)
 - [docs/BROWSER_VERIFICATION.md](BROWSER_VERIFICATION.md)
 - [docs/CAMPAIGN_CINEMATICS.md](CAMPAIGN_CINEMATICS.md)
@@ -107,6 +110,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/archive/CI_SOURCE_QA_2026-12-27.md](archive/CI_SOURCE_QA_2026-12-27.md) — CI source QA record, 2026-12-27 (archived evidence).
 - [docs/handoffs/PLANET_EXPANSION_HANDOFF.md](handoffs/PLANET_EXPANSION_HANDOFF.md) — planet expansion handoff to Dot and Codex: what is finished, and the plans for Kharuun and Elyndra.
 - [docs/handoffs/PERF187_HANDOFF.md](handoffs/PERF187_HANDOFF.md) — PERF-187 handoff; live only while its recovery branch is open.
+- [docs/handoffs/METROPOLITAN_FIDELITY_HANDOFF.md](handoffs/METROPOLITAN_FIDELITY_HANDOFF.md) — handoff for Market Rise, the Arrivals Walk and the city beneath the districts (#452): state, code map, decisions, evidence and next steps.
 - [docs/archive/MEMORY_RETENTION_RELEASE.md](archive/MEMORY_RETENTION_RELEASE.md) — verified retention release subset (archived evidence).
 - [docs/archive/MOBILE_NOTIFICATION_LAYOUT_FIX.md](archive/MOBILE_NOTIFICATION_LAYOUT_FIX.md) — mobile notification lane correction (archived evidence).
 - [docs/archive/OPENING_VISUAL_PASS.md](archive/OPENING_VISUAL_PASS.md) — opening visual pass, Measured Horizon (archived evidence).

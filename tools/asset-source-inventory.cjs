@@ -4,12 +4,12 @@
 // actual runtime use or a complete inventory of unexported/generated geometry.
 const fs = require('fs');
 const path = require('path');
-const manifest = JSON.parse(fs.readFileSync('assets/manifest.json', 'utf8'));
 const ledger = fs.readFileSync('docs/ASSET_UTILIZATION.md', 'utf8');
 const sources = fs.readdirSync('js').filter(name => name.endsWith('.js'));
 const contents = new Map(sources.map(name => [name, fs.readFileSync(path.join('js', name), 'utf8')]));
 const rows = ledger.split('\n');
 async function main() {
+  const manifest = (await import('./asset-manifests.mjs')).readManifests();
   const {assetVariants}=await import('../js/asset-library.js');
   const {SPECIES}=await import('../js/planetary-wildlife-data.js');
   const variants=assetVariants();

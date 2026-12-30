@@ -43,6 +43,10 @@ Actual hosted matched evidence at runtime source `1cc8753` and baseline `23ffc9a
 
 Preflight (2026-12-28 22:56 UTC): fal's live read-only image-to-3D model search returned Seed3D 3.0 and Hunyuan 3D v3.6 (the latter $1.30 image-to-3D/$1.40 text-to-3D per job); free-availability query returned Unknown tool. Magnific live start returned Free tier and 3D generation discoverable, but it does not establish a free shape-preserving rig/clip workflow. The narrow GLB loader requires existing bounds, material groups, animation nodes and validated economy; an unverified externally generated mesh would change the exact original asset and require costly retopology/retargeting. The owner-authorized native original builders were therefore used directly, preserving identity/mesh performance; no source upload, generated provider job, spend or credits consumed. Existing #223 finish applies by canonical asset family across all tiers; no invented plugin output.
 
+### Forge variants
+
+Ten more models have Medium and High variants made by the shared generators in `tools/forge`: cargo tug, Elyndra monitoring skiff, docking arm, station hub, habitat ring, hangar bay, corner store shell, transit shelter, Zenith dining booth and cargo crate. [The forge record](asset-fidelity/forge/README.md) has the costs, pictures, limits and the steps for adding a model. The Dominion Quarter draws its models as shared instances, so `js/metro.js` swaps in detail for the nearest copy of each only, inside the district's existing triangle allowance; ordinary models always come first.
+
 ## Prologue bridge and flagship
 
 | Id | Where it goes | Notes |
@@ -71,7 +75,7 @@ Historical workbench screenshots: `docs/asset-fidelity/prologue-shots.jpg`. They
 
 ## Halden frontage kit
 
-Six street-front bays with recessed, stocked interiors and medium and high detail: `frontage-residence`, `frontage-grocer`, `frontage-provisions`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`. Furnished rooms: `room-teahouse`, `room-workshop`, `room-quarters`. Kharuun fronts: `kharuun-front-dwelling`, `-water`, `-salvage`, `-spice`. Civilian craft: `civic-skycab`, `freight-hauler`, `crew-bus`. Civilians: `civilian-porter`, `civilian-elder`, `civilian-mechanic`, `civilian-scholar`. Envelopes, swaps, costs and renders: [frontage kit](asset-fidelity/frontage/README.md). Not placed in the game yet.
+Six street-front bays with recessed, stocked interiors and medium and high detail: `frontage-residence`, `frontage-grocer`, `frontage-provisions`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`. Furnished rooms: `room-teahouse`, `room-workshop`, `room-quarters`. Kharuun fronts: `kharuun-front-dwelling`, `-water`, `-salvage`, `-spice`. Civilian craft: `civic-skycab`, `freight-hauler`, `crew-bus`. Civilians: `civilian-porter`, `civilian-elder`, `civilian-mechanic`, `civilian-scholar`. Envelopes, swaps, costs and renders: [frontage kit](asset-fidelity/frontage/README.md). Four shop bays, the hauler, the bus and the sky cab stand on Veyra's port-to-market street; the rest are not placed yet.
 
 ## Metropolis kit
 
@@ -139,7 +143,7 @@ Figures are about 4,300 triangles and 9 draws each. Use them for named or nearby
 2. Add `tools/registry/<your-area>.mjs` exporting `rows`, keyed by id: `{path, family, title, facing, source, use}` (see `tools/asset-registry.mjs`).
 3. Add the rows to `assets/CREDITS.md`, run `node tools/update-asset-manifest.mjs`, then `node tests/asset-library.mjs`.
 
-Ids must be unique; the builder stops on a repeat. If `assets/manifest.json` conflicts on merge, take either side and run the builder again.
+Ids must be unique; the builder stops on a repeat. A registry file that exports `shard` gets its own list, `assets/manifest-<name>.json`, which its consumer adds with `addManifestShard`; see [the character example](CHARACTER_PIPELINE.md#asset-list-partition). If `assets/manifest.json` conflicts on merge, take either side and run the builder again.
 
 ## What to watch
 

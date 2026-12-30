@@ -6,15 +6,16 @@ import {decodeHeroGLB,HERO_LIMITS,HERO_PATH} from '../js/hero-model.js';
 import {createPerformance} from '../js/hero-performance.js';
 import {decodeLibraryGLB,inspectLibraryGLB,createAssetLibrary,ASSET_LIMITS} from '../js/asset-library.js';
 import {inspectGltfAsset} from '../js/asset-gltf-profile.js';
+import {manifestFiles,readManifests} from '../tools/asset-manifests.mjs';
 import {SETS,walkAssetRoom} from '../js/asset-showroom-sets.js';
 
 const root=new URL('../',import.meta.url);
-const raw=await readFile(new URL('assets/manifest.json',root),'utf8'),list=JSON.parse(raw).assets;
+const raw=await readFile(new URL('assets/manifest.json',root),'utf8'),list=readManifests().assets;
 assert.equal(new Set(list.map(a=>a.id)).size,list.length);
 assert.equal(new Set(list.map(a=>a.path)).size,list.length);
 assert.ok(list.some(a=>a.license==='CC0-1.0')&&list.some(a=>a.animations?.length));
 const all=await readdir(new URL('assets/',root),{recursive:true,withFileTypes:true});
-const payloads=all.filter(x=>x.isFile()&&x.name!=='CREDITS.md'&&x.name!=='manifest.json')
+const payloads=all.filter(x=>x.isFile()&&x.name!=='CREDITS.md'&&!manifestFiles().includes(x.name))
   .map(x=>'assets/'+x.parentPath.split('/assets/').at(-1)+'/'+x.name).sort();
 assert.deepEqual(payloads,list.map(a=>a.path).sort(),'all assets budgeted and credited');
 const bytes=new Map();
@@ -196,6 +197,9 @@ await assert.rejects(overBytes.listing(),/manifest byte limit/);
   assert.equal(broken.usage().bytes,0,'a failed load gives its reservation back');
   served.fail=false;(await broken.get(extended[1].id)).release();
   const shipped=createAssetLibrary({fetcher:fake,root:new URL('https://fixture.invalid/'),budget:{bytes:8*1024*1024,triangles:150000}});
+  // This explicit all-model lease diagnostic includes the lazy catalogue shard.
+  // The real gameplay boot still loads only its base manifest until requested.
+  await shipped.addShard(readManifests().assets.filter(a=>!JSON.parse(raw).assets.some(b=>b.id===a.id)));
   const models=list.filter(a=>a.format==='glb'&&!a.textureSize); // Basis transcoding is covered by the browser fixture.
   assert.ok(models.length>64&&models.length<=ASSET_LIMITS.registry);
   // Shipped registry is larger than the concurrent resident cap. Actual
@@ -217,7 +221,8 @@ for(const [id,s] of Object.entries(SETS)){
   const [x,z]=s.camera;assert.deepEqual(walkAssetRoom(s,x,z,0,0),[x,z]);
 }
 // Each modular prop has a strict project profile and separately owned collision.
-const modular=list.filter(a=>a.family?.endsWith('-modular'));
+// Near-field variants answer to the tier budgets instead (js/asset-budget.js).
+const modular=list.filter(a=>a.family?.endsWith('-modular')&&!a.variantOf);
 assert.equal(modular.length,14);
 for(const a of modular){
   assert.ok(a.bytes<=32*1024&&a.triangles<=1500&&a.draws<=3);

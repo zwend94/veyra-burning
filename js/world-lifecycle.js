@@ -62,7 +62,9 @@ export function createMountScope(name = 'mount', { onError = report } = {}) {
 // The importer prepares code only. load(scope) builds; unload() and the scope
 // release. A failed import can be retried; a failed load rolls back to ready.
 export function createRuntimeSlot(name, importer) {
-  let pending = null, runtime = null, scope = null;
+  const limit = 3; // initial canonical import plus at most two explicit retry URLs
+  let pending = null, runtime = null, scope = null, failedImports = 0, lastFailure;
+  const exhausted = () => Object.assign(new Error(`${name} scene import retries exhausted; reload to retry`, { cause: lastFailure }), { code: 'world-import-exhausted' });
   return Object.freeze({
     name,
     get state() { return scope ? 'mounted' : runtime ? 'ready' : pending ? 'preparing' : 'cold'; },
@@ -70,11 +72,19 @@ export function createRuntimeSlot(name, importer) {
     // null once the code is present, otherwise the shared pending import.
     prepare() {
       if (runtime) return null;
-      return pending ??= Promise.resolve().then(importer).then(module => {
+      if (pending) return pending;
+      if (failedImports >= limit) return Promise.reject(exhausted());
+      // A failed browser module URL can remain rejected for the document.
+      // The importer chooses a fresh fixed-origin retry URL from this bounded attempt.
+      return pending = Promise.resolve().then(() => importer(failedImports)).then(module => {
         if (typeof module?.load !== 'function' || typeof module?.unload !== 'function') {
           throw new Error(`Invalid world runtime: ${name}`);
         }
         runtime = module;
+      }).catch(error => {
+        lastFailure = error;
+        if (++failedImports >= limit) throw exhausted();
+        throw error;
       }).finally(() => { pending = null; });
     },
     load() {

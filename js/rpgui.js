@@ -5,6 +5,8 @@ import { ui } from './ui.js';
 import * as R from './rpg.js';
 import { DISCIPLINE_BY_ID } from './hush-disciplines.js';
 import * as J from './journal.js';
+import { deeds } from './deeds.js';
+import './deeds-veyra.js';
 import {codexMapRule,codexMapRows,codexMapWaypoint} from './codex-map.js';
 import * as F from './factions.js';
 import * as Rel from './relations.js';
@@ -254,13 +256,34 @@ function gear(body, redraw,view) {
     const card = $('div', `card r${it.rarity}`, list), on = R.SLOTS.find(k => s.equipped[k] === it.uid);
     $('b', '', card, it.name);
     $('small', '', card, `${cap(R.RARITY[it.rarity])} · ${R.itemQuality(it)} ${SLOT[it.slot].toLowerCase()}${on ? ', equipped' : ''}`);
-    compare(card,it,effect,!!on);
+    const bays = it.slot === 'ship' ? (['ship1', 'ship2'].includes(view.slot) ? [view.slot] : ['ship1', 'ship2']) : [];
+    if (bays.length) {
+      if (on && bays.some(bay => bay !== on)) $('small', '', card, `Fitted in bay ${on === 'ship1' ? 1 : 2}. Moving it leaves that bay empty.`);
+      for (const bay of bays) compare(card, it, effect, on === bay, bay);
+    }
+    else compare(card,it,effect,!!on);
     if (R.ITEMS[it.id]?.signature) $('small', '', card, 'Signature: ' + R.ITEMS[it.id].signature);
     if (it.desc) $('small', '', card, it.desc);
+    const why = R.unmet(R.ITEMS[it.id]?.req), canWear = bays.length ? bays.some(bay => bay !== on) : !on;
+    if (why && canWear) $('small', 'why', card, why);
+    const receipt = $('small', view.gearReceipt?.uid === it.uid && view.gearReceipt.bad ? 'why' : '', card, view.gearReceipt?.uid === it.uid ? view.gearReceipt.text : '');
+    receipt.hidden = !receipt.textContent; receipt.setAttribute('aria-live', 'polite');
+    const finish = (ok, text) => {
+      view.gearReceipt = { uid: it.uid, text, bad: !ok };
+      if (ok) changed();
+      else { receipt.textContent = text; receipt.hidden = false; receipt.className = 'why'; audio.sfx('deny'); }
+    };
     const acts = $('div', 'acts', card);
-    if (on) button(acts, 'Unequip', 'btn small', 'item-' + it.uid, () => { R.unequip(on); changed(); });
-    if (it.slot === 'ship') { for (const [i, k] of ['ship1', 'ship2'].entries()) if (on !== k) button(acts, `Fit bay ${i + 1}`, 'btn small', `item-${it.uid}-${k}`, () => { R.equip(it.uid, k); changed(); }); }
-    else if (!on) button(acts, 'Equip', 'btn small', 'item-' + it.uid, () => { R.equip(it.uid); changed(); });
+    if (on) button(acts, it.slot === 'ship' ? `Unequip bay ${on==='ship1'?1:2}` : 'Unequip', 'btn small', 'item-' + it.uid, () => { const removed = R.equippedItem(on)?.uid===it.uid && R.unequip(on); finish(removed, removed ? 'Took off ' + it.name : 'Equipment unavailable'); });
+    const wear = (target, label, key) => button(acts, label, 'btn small', key, () => {
+      const blocked = R.unmet(R.ITEMS[it.id]?.req);
+      if (blocked) return finish(false, blocked);
+      const fitted = R.equip(it.uid, target);
+      finish(!!fitted, fitted ? `Equipped ${it.name} · ${SLOT[fitted]}` : 'Equipment unavailable');
+    }).setAttribute('aria-disabled', !!why);
+    if (bays.length) {
+      for (const bay of bays) if (on !== bay) wear(bay, `Fit bay ${bay === 'ship1' ? 1 : 2}`, `item-${it.uid}-${bay}`);
+    } else if (!on) wear(undefined, 'Equip', 'item-' + it.uid);
   }
 }
 
@@ -305,6 +328,10 @@ function journal(body, redraw, view, {locate}) {
   for (const [k, name] of Object.entries(PAGES)) button(pages, name, 'btn seg', 'page-' + k, () => { view.page = k; redraw(); }).setAttribute('aria-pressed', view.page === k);
   const card = (parent, title, text, cls = '') => { const c = $('div', 'card' + cls, parent); c.tabIndex = 0; $('b', '', c, title); if (text) $('p', '', c, text); return c; };
   if (view.page === 'codex') {
+    const known = deeds(G.flags);
+    $('h3', '', body, 'What they say about you');
+    if (!known.length) $('p', 'note', body, 'Nothing yet. What you do out there will be noticed.');
+    else { const list = $('div', 'list deeds', body); for (const d of known) card(list, d.title, d.counter || d.street || ''); }
     let localRows;
     for (const [id, name] of Object.entries(J.CATEGORIES)) {
       const got = J.entries(id), all = Object.values(J.CODEX).filter(e => e.cat === id).length;

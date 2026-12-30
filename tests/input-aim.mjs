@@ -43,6 +43,27 @@ playing=true; I.returnCinematicPointer(false); events.pointerlockchange();
 assert.equal(I.hit('menu'),false); assert.equal(requests,0,'prior unlocked state does not acquire lock');
 console.log('ok    cinematic late unlock/return, ordinary unlock pause edge, aim remapping, conflict rejection, keyup, blur, menu isolation, flight isolation and mouse source');
 
+// Dialogue-to-delayed-shop transition: the old request is in flight when
+// the new sheet owns input. Native pointerlockchange must release it, not
+// redirect desktop Buy/Sell clicks to the game canvas.
+playing=true;requests=0;I.lock();assert.equal(requests,1);
+playing=false;I.lock();assert.equal(requests,1,'no new lock request while a modal owns input');
+doc.pointerLockElement=canvas;events.pointerlockchange();
+assert.equal(doc.pointerLockElement,null,'late gameplay capture is relinquished while modal open');
+events.pointerlockchange();assert.equal(I.inp.locked,false);assert.equal(I.hit('menu'),false);assert.equal(requests,1,'modal does not reacquire');
+playing=true;I.lock();assert.equal(requests,2,'close resumes intended gameplay pointer lock');
+doc.pointerLockElement=canvas;events.pointerlockchange();assert.equal(I.inp.locked,true);
+doc.pointerLockElement=null;events.pointerlockchange();assert.equal(I.hit('menu'),true,'ordinary escape after modal resume still opens Pause');
+// A close can precede the asynchronous exit notification. Reacquire only on
+// that explicit active-game lock request, without manufacturing Pause.
+playing=true;requests=0;I.lock();playing=false;
+doc.pointerLockElement=canvas;events.pointerlockchange();assert.equal(doc.pointerLockElement,null);
+playing=true;I.lock();assert.equal(requests,1);
+events.pointerlockchange();assert.equal(requests,2);assert.equal(I.hit('menu'),false);
+doc.pointerLockElement=canvas;events.pointerlockchange();
+doc.pointerLockElement=null;events.pointerlockchange();assert.equal(I.hit('menu'),true);
+console.log('ok    delayed desktop modal capture, explicit close reacquire, no synthetic Pause, ordinary escape preserved');
+
 // A blur or modal/world transition may occur before a touchend reaches a
 // hidden control. A fresh finger must acquire immediately, with no stale
 // visual state or late old event cancelling its movement.

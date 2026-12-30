@@ -3,6 +3,9 @@ export const PROLOGUE_TITLE = 'The Uncounted Run';
 export const STAGES = Object.freeze(['briefing', 'flight', 'battle', 'chart', 'landing', 'walk', 'survey', 'defend', 'confront', 'duel', 'listen', 'debrief']);
 const NEXT = Object.freeze({ briefing: ['launch', 'flight'], flight: ['gates', 'battle'], battle: ['raiders', 'chart'], chart: ['arrival', 'landing'], landing: ['landed', 'walk'], walk: ['atRelay', 'survey'], survey: ['readTally', 'defend'], defend: ['drones', 'confront'], confront: ['challenge', 'duel'], duel: ['overpowered', 'listen'], listen: ['transmit', 'debrief'], debrief: ['close', 'done'] });
 export const validCheckpoint = value => STAGES.includes(value);
+// Scene code is required only when the saved stage places the player on Kharuun.
+// The orbital chart and both films do not build its surface.
+export const prologueRequiredZone = stage => ['landing', 'walk', 'survey', 'defend', 'confront', 'duel', 'listen'].includes(stage) ? 'kharuun' : null;
 
 // This is borrowed, checkpoint-derived memory equipment, never an inventory
 // grant or a permanent Hush/blade flag. Real touchdown owns the walk stage.

@@ -36,3 +36,31 @@ for(const d of [...EXPANDED_GEAR,...EXPANDED_CONSUMABLES]){
 disposeEquipment(rig);disposeHeroBlade(rig);
 console.log(JSON.stringify({gear,use,visuals,shipTradeoffs:fits,failures:failed.slice(0,30),failureCount:failed.length}));
 assert.equal(failed.length,0);
+
+// The actual comparison renderer must read the chosen physical bay, not always
+// ship1. A minimal non-WebGL DOM is enough for its text and delta output.
+init('veyra');
+const plate=R.give('plate_mod'),screen=R.give('screen_mod'),jet=R.give('jet_mod');
+assert.equal(R.equip(plate.uid,'ship1'),'ship1');
+assert.equal(R.equip(screen.uid,'ship2'),'ship2');
+const {compare}=await import('../js/invui.js');
+const node=()=>({children:[],textContent:'',appendChild(child){this.children.push(child);}});
+const realDocument=globalThis.document;globalThis.document={createElement:node};
+const texts=e=>[e.textContent,...e.children.flatMap(texts)].filter(Boolean);
+const bay1=node(),bay2=node(),own=node();
+compare(bay1,jet,(k,v)=>k+':'+v,false,'ship1');
+compare(bay2,jet,(k,v)=>k+':'+v,false,'ship2');
+compare(own,screen,(k,v)=>k+':'+v,true,'ship2');
+globalThis.document=realDocument;
+assert.ok(texts(bay1).includes('Bay 1: against your '+plate.name));
+assert.ok(texts(bay2).includes('Bay 2: against your '+screen.name));
+assert.ok(texts(bay2).some(t=>t.startsWith('Loses shipShield:')), 'physical bay 2 shows actual lost shield');
+assert.ok(!texts(bay1).some(t=>t.startsWith('Loses shipShield:')));
+assert.ok(texts(own).includes('Bay 2: equipped here'));
+const relic=R.give('veyra_hush_relic');G.flags.hush=false;
+const snapshot=R.rpgSave(),revision=R.equipmentRevision(),credits=G.credits;
+assert.equal(R.unmet(R.ITEMS[relic.id].req),'The Hush has not found you yet');
+assert.equal(R.equip(relic.uid),false);
+assert.deepEqual(R.rpgSave(),snapshot);assert.equal(R.equipmentRevision(),revision);assert.equal(G.credits,credits);
+G.flags.hush=true;assert.equal(R.equip(relic.uid),'relic');
+console.log('PASS existing gear prerequisites deny without side effects; physical bay comparison matches the actually displaced module');

@@ -96,10 +96,11 @@ import { graphicsResources, sampleGraphicsFrame } from './graphics-diagnostics.j
 import { placeSunShadow } from './shadow-anchor.js';
 import { createPrologue, PROLOGUE_PILOT_LOOK } from './prologue.js';
 import { acquireAsset, setAssetRenderer } from './asset-library.js';
+import './character-models.js';
 import { makeBridgeFilm } from './prologue-bridge.js';
 import { createPreludeCueGate } from './prelude-cue-gate.js';
 import { createCampaignCinematics, allowedCinematicRail } from './campaign-cinematics.js';
-import { prologueCheckpoint, PROLOGUE_TITLE } from './prologue-state.js';
+import { prologueCheckpoint, prologueRequiredZone, PROLOGUE_TITLE } from './prologue-state.js';
 import { stowBlade } from './melee.js';
 
 registerOrbit({
@@ -330,7 +331,7 @@ const zones = createZoneSession({ state: G, onError: reportWorldLoad, hooks: {
 } });
 function reportWorldLoad(zone, error, quiet = false) {
   globalThis.VBTelemetry?.capture('world-load', error);
-  if (!quiet) ui.toast(`Could not load ${zoneFor(zone)?.name ?? zone}. Please try again.`, 'bad');
+  if (!quiet) ui.toast(`Could not load ${zoneFor(zone)?.name ?? zone}. ${error?.code === 'world-import-exhausted' ? 'Reload the game to retry.' : 'Please try again.'}`, 'bad');
 }
 function spawnAt(id, savedZone) {
   haldenSanctuary?.cancel();
@@ -987,10 +988,10 @@ function begin(fresh, n, withPrologue = false) {
   if (startingCampaign) return;
   const nextSlot = n === 1 || n === 2 || n === 3 ? n : fresh ? disk.free() || disk.last() : disk.recent() || disk.last();
   const s = !fresh && disk.read(nextSlot), sceneCheckpoint = prologueCheckpoint(s) || (fresh && withPrologue ? 'briefing' : null);
-  // The prologue has no loading pause of its own: warm Kharuun behind the
-  // briefing, and wait for it when resuming a later stage.
+  // Warm Kharuun behind the briefing, but only block a checkpoint that
+  // actually places the pilot on its surface. Orbit and film are independent.
   if (sceneCheckpoint === 'briefing') void zones.prepare('kharuun');
-  const zone = sceneCheckpoint ? sceneCheckpoint !== 'briefing' && 'kharuun' : s && savedPlace(G.places, s.last, s.lastZone)?.zone;
+  const zone = sceneCheckpoint ? prologueRequiredZone(sceneCheckpoint) : s && savedPlace(G.places, s.last, s.lastZone)?.zone;
   audio.init(); audio.setVolume(G.volume);
   const start = () => beginPrepared(nextSlot, s, sceneCheckpoint, fresh && withPrologue);
   if (!zone) return start();

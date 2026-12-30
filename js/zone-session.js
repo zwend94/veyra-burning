@@ -24,6 +24,12 @@ export function createZoneSession({ state, hooks, onError = () => {}, describe =
     // A cleanup fault is reported; it must not strand the player here.
     try { describe(from)?.unload?.(); } catch (error) { onError(from, error, true); }
     try { arrive(z, true); } catch (error) {
+      // The destination may already own hook resources even when its load
+      // never completed. Depart while it still owns state, just as on a
+      // normal transition, before unloading its runtime and recovering.
+      if (state.zone === z) {
+        try { hooks.depart(z); } catch (cleanup) { onError(z, cleanup, true); }
+      }
       try { describe(z)?.unload?.(); } catch (cleanup) { onError(z, cleanup, true); }
       arrive(from, true);
       throw error;
@@ -40,12 +46,16 @@ export function createZoneSession({ state, hooks, onError = () => {}, describe =
         failed(error); return false;
       }
     };
-    const pending = prepare(z);
-    if (!pending) return attempt();
     const from = state.zone, asked = turn;
+    const current = () => state.zone === from && turn === asked && valid();
+    const pending = prepare(z);
+    if (!pending) return current() ? attempt() : false;
     return pending.then(
-      () => state.zone === from && turn === asked && valid() ? attempt() : false,
-      error => { onError(z, error); failed?.(error); return false; });
+      () => current() ? attempt() : false,
+      error => {
+        if (!current()) return false;
+        onError(z, error); failed?.(error); return false;
+      });
   }
   async function waitFor(z, pending, { limit = 15000 } = {}) {
     let timer;

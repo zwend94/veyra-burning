@@ -6,6 +6,7 @@ import * as B from './inventory.js';
 import * as E from './economy.js';
 import { merchant, stockedSomewhere } from './merchants.js';
 import { atLeast } from './relations.js';
+import { record as recordDeed, recorded } from './deeds.js';
 import {capitalLockerAccess,capitalLockerCapacity,cleanCapitalLockers,CAPITAL_LOCKER_MAX_COUNT} from './capital-state.js';
 import {capitalDefinition} from './capital-catalog.js';
 
@@ -30,13 +31,13 @@ const hostileTo = m => (R.rpgState().standing[m.faction] || 0) <= -50;
 const essential = m => m.spec === 'medical' || m.spec === 'mechanic' || (m.services || []).some(s => s === 'craft' || s === 'repair' || s === 'upgrade');
 
 // ---------------------------------------------------------------- all or nothing
-const KEPT = ['homes', 'locker', 'merch', 'looks', 'granted', 'shop', 'drift', 'econ', 'capitalLockers'];
+const KEPT = ['homes', 'locker', 'merch', 'looks', 'granted', 'shop', 'drift', 'econ', 'capitalLockers', 'deeds'];
 function snapshot() {
   const s = R.rpgState(), { credits, cargo, mods, flags } = G, log = [];
   const copy = v => log.push([v, Array.isArray(v) ? v.slice() : { ...v }]);
   const deep = v => { if (v && typeof v === 'object') { copy(v); Object.values(v).forEach(deep); } };
   copy(s); copy(flags);
-  for (const v of [s.inventory, s.bag, s.equipped, s.quick, s.stats, cargo, mods, ...KEPT.map(k => flags[k])]) deep(v);
+  for (const v of [s.inventory, s.bag, s.equipped, s.quick, s.stats, s.standing, cargo, mods, ...KEPT.map(k => flags[k])]) deep(v);
   return () => {
     G.credits = credits; G.cargo = cargo; G.mods = mods; G.flags = flags;
     // by index and key, so every object an open screen holds stays the same object
@@ -150,6 +151,7 @@ export const discovered = mid => { const m = merchant(mid); return !!m && (!m.hi
 
 const barred = m => (hostileTo(m) && !essential(m) ? `Will not deal with someone the ${m.faction} call an enemy`
   : m.rep && !standing(m.rep) ? `Needs standing ${m.rep[1]} with the ${m.rep[0]}` : '');
+export const merchantRefusal = mid => { const m = merchant(mid); return m ? barred(m) : 'No such merchant'; };
 function locked(m, c) {
   if (!c) return '';
   if (c.freed && !freed(m)) return 'Once this district is free';
@@ -276,6 +278,19 @@ export function offers(mid) {
 }
 const sameRef = (a, b) => !!b && ['gear', 'item', 'cargo'].every(k => a[k] === b[k]);
 const dropCargo = (id, n) => { if (!(G.cargo[id] -= n)) delete G.cargo[id]; };
+// Authored market relief buys at cost without adding the good to the merchant's stock.
+export const settleRelief = (mid, { good: id, n, event, place, stands, thanks }) => tx(() => {
+  const refusal = merchantRefusal(mid); if (refusal) return no(refusal);
+  if (!good(id) || E.GOODS[id].illegal || !whole(n)) return no('No such relief order');
+  const key = 'crisis.' + event;
+  if (recorded(key, G.flags)) return no('Already delivered');
+  if (!(carried(id) >= n)) return no(`Needs ${n} ${E.GOODS[id].name} in the hold`);
+  const total = E.GOODS[id].base * n;
+  dropCargo(id, n);
+  if (earn(total) !== total || !recordDeed(key, 'relieved', place)) return no('The deal fell through');
+  for (const [f, change] of stands) R.addStanding(f, change);
+  return { ok: true, total, text: thanks };
+});
 export const sell = (mid, ref, n = 1) => tx(() => {
   const m = merchant(mid); if (!m) return no('No such merchant');
   if (!whole(n)) return no('Not a quantity');

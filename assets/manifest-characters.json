@@ -1,0 +1,814 @@
+{
+  "version": 1,
+  "unit": "metre",
+  "up": "+Y",
+  "assets": [
+    {
+      "id": "lord-malek",
+      "path": "assets/characters/lord-malek.glb",
+      "format": "glb",
+      "title": "Lord Malek",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Prologue visitor and duellist, and the Act I audience projection; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 98940,
+      "sha256": "b19d38b96ad68ca97a6aa4329d762f171358125b3aa4c3ac1d13eff2235b0d88",
+      "triangles": 4746,
+      "draws": 7,
+      "geometryBytes": 220292,
+      "textureBytes": 109248,
+      "textureSize": 128,
+      "boundsM": [
+        [
+          -0.449,
+          0.001,
+          -0.22
+        ],
+        [
+          0.449,
+          1.761,
+          0.209
+        ]
+      ],
+      "dimensionsM": [
+        0.898,
+        1.76,
+        0.429
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "qualityTier": 0,
+      "lod": "low of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "lord-malek-medium",
+      "path": "assets/characters/lord-malek-medium.glb",
+      "format": "glb",
+      "title": "Lord Malek — medium",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Prologue visitor and duellist, and the Act I audience projection; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 144476,
+      "sha256": "c6c51d38fcbb8258cef06bc9bba68e6deb7ff1cef264dd70f2c6626d5e6a65aa",
+      "triangles": 7146,
+      "draws": 7,
+      "geometryBytes": 366856,
+      "textureBytes": 371392,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.449,
+          0.001,
+          -0.22
+        ],
+        [
+          0.449,
+          1.761,
+          0.209
+        ]
+      ],
+      "dimensionsM": [
+        0.898,
+        1.76,
+        0.429
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "lord-malek",
+      "qualityTier": 1,
+      "lod": "medium of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "lord-malek-high",
+      "path": "assets/characters/lord-malek-high.glb",
+      "format": "glb",
+      "title": "Lord Malek — high",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Prologue visitor and duellist, and the Act I audience projection; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 337712,
+      "sha256": "0400986c9a305e804b2b090ef15f420befb7b223349f5c3fb49cc355539f7d37",
+      "triangles": 12844,
+      "draws": 7,
+      "geometryBytes": 917972,
+      "textureBytes": 1398176,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.449,
+          0.001,
+          -0.22
+        ],
+        [
+          0.449,
+          1.761,
+          0.209
+        ]
+      ],
+      "dimensionsM": [
+        0.898,
+        1.76,
+        0.429
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "lord-malek",
+      "qualityTier": 2,
+      "lod": "high of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "lord-malek-ultra",
+      "path": "assets/characters/lord-malek-ultra.glb",
+      "format": "glb",
+      "title": "Lord Malek — ultra",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Prologue visitor and duellist, and the Act I audience projection; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 953104,
+      "sha256": "3a402b4652d87d5956b1bf63d97d7884a1b87408081172db8e9c771e304ef670",
+      "triangles": 44694,
+      "draws": 7,
+      "geometryBytes": 2491064,
+      "textureBytes": 5592480,
+      "textureSize": 512,
+      "boundsM": [
+        [
+          -0.449,
+          0.001,
+          -0.22
+        ],
+        [
+          0.449,
+          1.761,
+          0.209
+        ]
+      ],
+      "dimensionsM": [
+        0.898,
+        1.76,
+        0.429
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "lord-malek",
+      "qualityTier": 3,
+      "lod": "ultra of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "carnivorous",
+      "path": "assets/characters/carnivorous.glb",
+      "format": "glb",
+      "title": "Carnivorous",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The player character on foot, the gear preview and the prologue pilot; driven by the shared people.js joints, recoloured by the wardrobe.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 96568,
+      "sha256": "6bd8883f5a982ba6e74b2881f83dd08d0e70e1da1090b5e8428ebf1a443030cc",
+      "triangles": 4746,
+      "draws": 7,
+      "geometryBytes": 211932,
+      "textureBytes": 109248,
+      "textureSize": 128,
+      "boundsM": [
+        [
+          -0.453,
+          0.001,
+          -0.267
+        ],
+        [
+          0.454,
+          1.776,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.907,
+        1.775,
+        0.468
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "qualityTier": 0,
+      "lod": "low of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "carnivorous-medium",
+      "path": "assets/characters/carnivorous-medium.glb",
+      "format": "glb",
+      "title": "Carnivorous — medium",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The player character on foot, the gear preview and the prologue pilot; driven by the shared people.js joints, recoloured by the wardrobe.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 135232,
+      "sha256": "fdaf64cab830ca15df04bad6f10985f5831a586104b47ab720fc7843e7c89d02",
+      "triangles": 7146,
+      "draws": 7,
+      "geometryBytes": 332916,
+      "textureBytes": 371392,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.453,
+          0.001,
+          -0.267
+        ],
+        [
+          0.454,
+          1.776,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.907,
+        1.775,
+        0.468
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "carnivorous",
+      "qualityTier": 1,
+      "lod": "medium of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "carnivorous-high",
+      "path": "assets/characters/carnivorous-high.glb",
+      "format": "glb",
+      "title": "Carnivorous — high",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The player character on foot, the gear preview and the prologue pilot; driven by the shared people.js joints, recoloured by the wardrobe.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 286888,
+      "sha256": "271dbe01c13c42e6cc4e3c370521809e8e81a5cfbe8402058adeb02dcdc54487",
+      "triangles": 12847,
+      "draws": 7,
+      "geometryBytes": 716606,
+      "textureBytes": 1398176,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.453,
+          0.001,
+          -0.267
+        ],
+        [
+          0.454,
+          1.776,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.907,
+        1.775,
+        0.468
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "carnivorous",
+      "qualityTier": 2,
+      "lod": "high of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "carnivorous-ultra",
+      "path": "assets/characters/carnivorous-ultra.glb",
+      "format": "glb",
+      "title": "Carnivorous — ultra",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The player character on foot, the gear preview and the prologue pilot; driven by the shared people.js joints, recoloured by the wardrobe.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 841512,
+      "sha256": "009e57e4dd54b278613e422e14d7467a5a4300631079abdae75b8e5107c66be1",
+      "triangles": 44695,
+      "draws": 7,
+      "geometryBytes": 1952070,
+      "textureBytes": 5592480,
+      "textureSize": 512,
+      "boundsM": [
+        [
+          -0.453,
+          0.001,
+          -0.267
+        ],
+        [
+          0.454,
+          1.776,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.907,
+        1.775,
+        0.468
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "carnivorous",
+      "qualityTier": 3,
+      "lod": "ultra of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "odessa",
+      "path": "assets/characters/odessa.glb",
+      "format": "glb",
+      "title": "Odessa Pell",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The shipwright at her Halden Terrace station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 92712,
+      "sha256": "70a7c316f6f2fae4f194b5a64a44de6ee3ad7f6653d9ed3db1d0b5644726073c",
+      "triangles": 4748,
+      "draws": 7,
+      "geometryBytes": 201524,
+      "textureBytes": 109248,
+      "textureSize": 128,
+      "boundsM": [
+        [
+          -0.448,
+          0.001,
+          -0.198
+        ],
+        [
+          0.448,
+          1.784,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.896,
+        1.783,
+        0.399
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "qualityTier": 0,
+      "lod": "low of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "odessa-medium",
+      "path": "assets/characters/odessa-medium.glb",
+      "format": "glb",
+      "title": "Odessa Pell — medium",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The shipwright at her Halden Terrace station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 133836,
+      "sha256": "3b538c1cf842197a73733c26af5420a533aa2fc693f9b6cc486a6a616abaff12",
+      "triangles": 7147,
+      "draws": 7,
+      "geometryBytes": 325706,
+      "textureBytes": 371392,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.448,
+          0.001,
+          -0.198
+        ],
+        [
+          0.448,
+          1.784,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.896,
+        1.783,
+        0.399
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "odessa",
+      "qualityTier": 1,
+      "lod": "medium of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "odessa-high",
+      "path": "assets/characters/odessa-high.glb",
+      "format": "glb",
+      "title": "Odessa Pell — high",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The shipwright at her Halden Terrace station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 285820,
+      "sha256": "a13622bf4a535481593318d37e0f0fb208d6b64476e4c9799871668a8a250c4a",
+      "triangles": 12845,
+      "draws": 7,
+      "geometryBytes": 703646,
+      "textureBytes": 1398176,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.448,
+          0.001,
+          -0.198
+        ],
+        [
+          0.448,
+          1.784,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.896,
+        1.783,
+        0.399
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "odessa",
+      "qualityTier": 2,
+      "lod": "high of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "odessa-ultra",
+      "path": "assets/characters/odessa-ultra.glb",
+      "format": "glb",
+      "title": "Odessa Pell — ultra",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The shipwright at her Halden Terrace station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 745868,
+      "sha256": "1933c7203197dfe5693f35266aaee10c2296a536d1038fb2fc9f7215fef66f16",
+      "triangles": 36822,
+      "draws": 7,
+      "geometryBytes": 1702928,
+      "textureBytes": 5592480,
+      "textureSize": 512,
+      "boundsM": [
+        [
+          -0.448,
+          0.001,
+          -0.198
+        ],
+        [
+          0.448,
+          1.784,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.896,
+        1.783,
+        0.399
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "odessa",
+      "qualityTier": 3,
+      "lod": "ultra of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "market-vendor-medium",
+      "path": "assets/characters/market-vendor-medium.glb",
+      "format": "glb",
+      "title": "Market vendor — recovered medium candidate",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Held native-quality candidate for market-vendor; no automatic substitution or gameplay activation. Review-only explicit asset inspection.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cast-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/72f1678418f36e29c60c94a78143f9adb7ae11cc/tools/build-cast-assets.mjs",
+      "bytes": 137244,
+      "sha256": "f59b3af1ac29ed4984c13e0c2415a379b99ad75ccaa65afe2817e26e7b2f7be4",
+      "triangles": 4404,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.735,
+        0.33
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        [
+          0.286,
+          1.732,
+          0.175
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        "max": [
+          0.286,
+          1.732,
+          0.175
+        ]
+      },
+      "lod": "Recovered medium geometry for canonical market-vendor; pending scoped quality admission",
+      "optimization": "Original compact rigid jointed geometry and four unchanged authored clips; no external assets.",
+      "status": "Exception — recovered exact original, automatic quality selection intentionally disabled"
+    },
+    {
+      "id": "market-vendor-high",
+      "path": "assets/characters/market-vendor-high.glb",
+      "format": "glb",
+      "title": "Market vendor — recovered high candidate",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Held native-quality candidate for market-vendor; no automatic substitution or gameplay activation. Review-only explicit asset inspection.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-cast-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/72f1678418f36e29c60c94a78143f9adb7ae11cc/tools/build-cast-assets.mjs",
+      "bytes": 165904,
+      "sha256": "431f4fae7ac8ff9efaf385856e0f832774c399beebff568471395caebaaec58a",
+      "triangles": 5348,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.735,
+        0.33
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        [
+          0.286,
+          1.732,
+          0.175
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.155
+        ],
+        "max": [
+          0.286,
+          1.732,
+          0.175
+        ]
+      },
+      "lod": "Recovered high geometry for canonical market-vendor; pending scoped quality admission",
+      "optimization": "Original compact rigid jointed geometry and four unchanged authored clips; no external assets.",
+      "status": "Exception — recovered exact original, automatic quality selection intentionally disabled"
+    }
+  ]
+}

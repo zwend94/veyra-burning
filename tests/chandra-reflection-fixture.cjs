@@ -6,7 +6,7 @@ const assert=require('node:assert/strict'),path=require('node:path');
 module.exports=async function reflectionFixture(p,phone){
  const wait=ms=>p.waitForTimeout(ms),run=s=>p.sim(s,1/30),tag=phone?'phone':'desktop';
  const {sites,points,start,cancel,code}=await p.evaluate(async()=>{const n=await import('/js/chandra-northern-data.js'),r=await import('/js/chandra-reflection.js');return{sites:n.NORTHERN_SITES,points:r.REFLECTION_POINTS,start:r.REFLECTION_START,cancel:r.REFLECTION_CANCEL,code:r.REFLECTION_CODEX};});
- await p.evaluate(phone=>{VB.G.flags.chandra={step:0};VB.G.credits=5000;if(phone)VB.G.flags.convergence={v:1,heard:true,done:['cv_arrivals','cv_kharuun','cv_chandra'],picks:{chandra:'voices'}};VB.spawnAt('chandra-watershed-hamlet','chandra');},phone);
+ await p.evaluate(phone=>{VB.G.flags.chandra={step:0};VB.G.credits=5000;if(phone)VB.G.flags.convergence={v:1,heard:true,done:['cv_arrivals','cv_kharuun','cv_chandra'],picks:{chandra:'voices'}};return VB.spawnAt('chandra-watershed-hamlet','chandra');},phone);
  await p.settleScene();
  await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>B.inp,null,{polling:50});
  await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
