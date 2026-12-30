@@ -1,5 +1,12 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Master integration candidate — #502
+
+The existing #502 branch combines the planet packages, Foundry aisle paint from #500, vendor authoring recovery from #503 and release evidence from #512 and #516. Each source head is preserved in the candidate's ancestry. Required acceptance and affected browser routes must pass on the combined tree before production integration. See [the integration ledger](QA_REPORT.md#master-integration-candidate--502).
+
+- #513 World Craft is held at its author's CI/ready gate. Its written handoff lists the planet-package changes needed to keep craft visible after integration.
+- #514 animation and #515 materials remain with their authors pending hosted coverage and owner approval. #515 also requires visual approval.
+- #495 Resolute needs ordinary purchase, boarding and locker checks. #497 private rest and #501 standing orbital dispatch need ordinary input and Continue evidence. Keep those branches available to their owners.
 ## Authored animation prototype, 2026-12-30
 
 #514 is merged into main. Odessa and the Halden crowd play Blender-authored clips over the shared rig; see [ANIMATION_PIPELINE.md](docs/ANIMATION_PIPELINE.md) for use, limits and next steps. Stopped there on purpose: expanding to more people needs the owner to ask.
@@ -8,12 +15,11 @@ PR #523 (`claude/trusting-mayer-pzxnav`), not merged: `tools/animation/retarget.
 
 ## Sevenbridge memory, 2026-12-30
 
-Main had the problem, so it did not come from #502. Branch `claude/sevenbridge-memory` fixes it and replaces the check. It supersedes #507, which holds temporary diagnostic commits and must not be merged. Evidence and wrong turns: [QA](QA_REPORT.md#sevenbridge-memory-fixed-on-mains-code-and-the-check-replaced--2026-12-30).
+[#511](https://github.com/zwend94/veyra-burning/pull/511) merged as `0bf2958ecac4eda72d0423f787ccefa1a6d41370`. Exact production deployment, Acceptance and software memory evidence are in [QA](QA_REPORT.md#sevenbridge-memory-fixed-on-mains-code-and-the-check-replaced--2026-12-30). #507 is closed with its temporary Chromium diagnostic in branch history. #504 is closed because #499 shipped its byte-identical fixture and registered it in CI.
 
-- **The check:** `chandra-seven-browser` limits live memory after a forced collection (190 MB) and the trip's peak (280 desktop, 260 touch). If live fails, something is being kept. If only the peak fails, run the job alone before believing it.
-- **If you build geometry:** hand back working arrays with `freeBuffer` or `freeReplaced` in `js/static-buffers.js`, only when nothing will read them again. Meshes that share arrays go through `holdArrays` and `dropArrays`. Run `node-freed-buffers`.
-- **If you measure memory in a browser job** that does not use the mouse, pass `freePointer: true`; the Chromium that CI pins floods a page that holds the pointer.
-- **#502 needs this first.** It still has main's dropped arrays, so it can fail the new check. Merge this, then main into #502, keeping both sides in `js/core.js`, `tests/suite.cjs` and `tools/ci-plan.cjs`, and run `node-freed-buffers` and `node-orbit-stream`.
+- `chandra-seven-browser` checks live memory after collection (190 MB) and the trip's peak (280 MB desktop, 260 MB touch). An isolated run is required for diagnosing a peak-only failure.
+- Geometry builders can release dead working arrays via `freeBuffer` and `freeReplaced`. Shared hull arrays use `holdArrays` and `dropArrays`. Run `node-freed-buffers`.
+- Browser memory jobs that steer without the mouse can pass `freePointer: true` to avoid the pinned Chromium's idle pointer-event flood.
 
 ## Mission tracking — remaining follow-up (2026-12-30)
 
@@ -44,7 +50,27 @@ Twelve original Blender models, three tiers each, placed by rows in `js/craft-pl
 
 ## Asset catalogues and CC0 props, PR #499 — 2026-12-30
 
-Merged through PR #499 on the owner's instruction of 2026-12-30; the production deployment record follows in [QA](QA_REPORT.md). It also carries #504's capacity regression, four original Blender craft and three more Forge detail sets. **Start with the [intake handoff](docs/handoffs/ASSET_INTAKE_HANDOFF.md)** for state, evidence and what to build next.
+Merged through PR #499 (`6669c485`) on the owner's instruction of 2026-12-30 and deployed to production; see [QA](QA_REPORT.md#499-production-deployment--2026-12-30-1451-utc). It also carries #504's capacity regression, four original Blender craft and three more Forge detail sets. **Start with the [intake handoff](docs/handoffs/ASSET_INTAKE_HANDOFF.md)** for state, evidence and what to build next.
+
+## Runtime and memory session: where it stopped, 2026-12-30
+
+**Done**
+- #511 is merged and was confirmed live: `veyra-burning.vercel.app` served the merge as deployment `dpl_7PRqfnuEymX4FshToCc1hGbA7nC1`. It frees geometry working memory at once and replaces the Sevenbridge memory check.
+- #507 is closed. #511 replaced it.
+- #502 (planet packages) was a draft at `988460fe`, with main merged in and required CI green. The integration coordinator is finishing it on its own branch, so this session pushed nothing more there. Independent checks of that commit passed: see [QA](QA_REPORT.md#later-readings-and-an-independent-check-of-502).
+
+**To do, in order**
+1. **Settle the touch memory limit.** On GitHub `chandra-seven-browser-touch` peaks at 236 to 264 MB against a ceiling of 260, and failed 2 of 7 readings. Live memory is steady at 175 to 177, so nothing is being kept. Either save about 10 MB more during the walk into town (start with `node tools/heap-probe.cjs . touch --buffers`), or the owner approves a higher ceiling. Do not raise it without that approval. The job is advisory and does not block a merge.
+2. **Merge #502**, with the owner's go-ahead, because merging deploys to production. Then confirm the production alias serves the merge. Look up the rollback target just before merging.
+3. **Defer the orbits.** Orbit code still loads at boot, because a chart jump cannot wait for it. It needs a prepare step in `arriveOrbit` (`js/main.js`) and in the skip drive (`js/player.js`).
+4. **Release a world's asset rows when it unmounts.** This belongs in `registerPlanetRuntime`'s scope and is not built.
+
+**Not tested:** any physical device, Safari, Firefox, or a normal Chrome 140 window with a real mouse.
+
+## Foundry recovered paint-only art
+
+Isolated restoration from historical `f63e42ed` of a single industrial aisle motif, adapted to existing actual clear Foundry work-deck coordinates (no stale whole-district restoration). 58 native batched marks add 116 triangles and no district mesh/draw or collision metadata change. [Exact paired ordinary desktop/phone route and before/after evidence](QA_REPORT.md#recovered-foundry-industrial-haul-lane-paint) passed existing strict software limits and visual review. Other old Court/Canopy/Ward/Keelside art remains unreviewed and is not part of this slice. Root owns final exact merge/deployment; no physical hardware claim.
+
 
 ## Historical asset recovery and native vendor follow-up (#491 / #496)
 
@@ -147,6 +173,18 @@ Independent released gameplay advances include mobile authored guidance, player-
 
 Architecture coordination: #417 (planet workbench, tooling only) and #420 (18 frontage assets, no placements) are external drafts and not merged. Their file ownership has been acknowledged in PR comments. No claim of started or completed shared renderer/world redesign. Habes art/architecture owners retain collision/streaming and shared asset registration: [precise signs, NPC and greenhouse art handoff](https://github.com/zwend94/veyra-burning/pull/405#issuecomment-8204469226); actual PT049/PT053 native repro [artifact](https://github.com/zwend94/veyra-burning/tree/review-only/pt049-pt053-habes-collision-native/docs/evidence/pt049-pt053) still open. PT005 central lift absent; front native walking routes pass, Crown collision requires architecture clearance. PT025 swimming requires shared movement/water contract. No new worlds activated.
 
+
+## Modular runtime — planet packages, #502, 2026-12-30
+
+**Ownership.** The integration coordinator is verifying the completed implementation on its existing branch, `claude/youthful-dijkstra-hsepkl`. Other PRs keep their implementation owners.
+
+**Release prerequisites.** After #511, reconcile mandatory Acceptance with exact-tree Sevenbridge and zone-recovery evidence before merging #502. The conflict resolution keeps #502's direct packed normals alongside #511's other array releases, and retains #499's catalogue and capacity fixtures. Verify the production alias against the merge SHA. The preceding production deployment is `dpl_7PRqfnuEymX4FshToCc1hGbA7nC1`.
+
+**Scope.** Kharuun, Elyndra, Chandra and Habes share `js/planet-package.js`. Worlds register through `js/worlds.js`. Save-facing records are loaded from each `*-catalog.js` at boot. First visits load story, people and scenery from `*-runtime.js`. [Contracts](docs/HANDOFF_ASSET_ARCHITECTURE.md) and [QA](QA_REPORT.md#planet-packages-and-transition-memory-502) cover registration, leases and Continue.
+
+**Follow-up ownership.** #500 and #503 retain their scoped recovery branches. #497 and #501 still need ordinary input and Continue evidence. #495 still needs ordinary desktop and touch verification and the locker wording handoff. Deferred orbits, shard metadata release and physical-device checks are outside this surface milestone.
+
+**Watch for.** `node --check` does not notice a name whose import was left behind when a module is split. That broke Elyndra's shoreline guard here until review caught it. Run ESLint `no-undef` over `js/` after moving code.
 
 ## Modular runtime — #466 integrated, Chandra follow-up, 2026-12-30
 

@@ -3,13 +3,13 @@
 // Act 1 ("The Dry Line", khstory.js) hands over through `hooks`: Hadda starts this act and closes it.
 import { G, V3 } from './core.js';
 import { makePerson, animatePerson, LOOKS } from './people.js';
-import { registerMerchant } from './merchants.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
 import { bump, note } from './journal.js';
 import * as R from './rpg.js';
 import { SITES, WELLS } from './khland.js';
 import { roots } from './world.js';
+import './kharuun-catalog.js';
 
 const LOOK = {
   ondrea: { skin: 0x8a5a3a, hair: 0xd8d0c0, hairStyle: 2, coat: 0x3f6a60, coat2: 0xe6dcc4, trousers: 0x40372e, scarf: 0xdca43a, height: 1.68, build: .92 },
@@ -20,9 +20,6 @@ const later = f => () => { f?.(); };
 const leave = { t: 'Leave' };
 const choose = (name, sub, text, opts) => ui.choose({ name, sub, text, opts });
 const say = (t, k = 'info') => t && ui.toast(t, k);
-
-registerMerchant({ id: 'sera', who: 'sera', name: 'Quillon & Daughters', spec: 'food', place: 'wells', zone: 'kharuun', world: 'kharuun', faction: 'traders', mul: 1.0, purse: 600,
-  buys: ['food', 'drink', 'medical'], stock: [['sunfruit', 8], ['steam_bun', 6], ['bitterleaf', 5], ['culvert_tea', 6], ['coag_spray', 3], ['glass_candy', 4]] });
 
 function npc(id, x, z, yaw) {
   const g = makePerson(LOOKS[id] || LOOK[id] || LOOKS.rebel); g.position.set(x, 0, z); g.rotation.y = yaw; roots.kharuun.add(g);
