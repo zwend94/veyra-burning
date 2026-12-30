@@ -41,7 +41,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `kharuun-front-spice` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `frontage-residence` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `frontage-grocer` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
-| `frontage-provisions` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `frontage-provisions` | Mounted | Veyra Glassway Provisions original real counter backing, js/compact-frontage.js; native optional base/Medium/High verified, original Low and collision/merchant unchanged; rendered acceptance pending. |
 | `frontage-teahouse` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
 | `frontage-repair` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
 | `frontage-clothier` | Mounted | Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. |
@@ -246,7 +246,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 
 ## Halden frontage kit (documented exception)
 
-Four street bays (`frontage-grocer`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`), `freight-hauler`, `crew-bus` and `civic-skycab` stand on Veyra's port-to-market street (table above). `frontage-residence`, `frontage-provisions`, `room-teahouse`, `room-workshop`, `room-quarters`, the four `kharuun-front-*` bays, the four `civilian-*` people and their `-medium` and `-high` variants are registered but not mounted: they were produced for the redesigned architecture to place, without touching active gameplay or placement code. See the [frontage kit](asset-fidelity/frontage/README.md).
+Four street bays (`frontage-grocer`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`), `freight-hauler`, `crew-bus` and `civic-skycab` stand on Veyra's port-to-market street (table above). `frontage-provisions` is an optional native visual skin at the existing Glassway Provisions service (original Low retained). `frontage-residence`, `room-teahouse`, `room-workshop`, `room-quarters`, the four `kharuun-front-*` bays, the four `civilian-*` people and their `-medium` and `-high` variants are registered but not mounted: they were produced for the redesigned architecture to place, without touching active gameplay or placement code. See the [frontage kit](asset-fidelity/frontage/README.md).
 
 ## Acceptance and expansion
 

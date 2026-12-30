@@ -96,4 +96,39 @@ M.updateFabric(V3(4000, 40, 4000), 2); assert.equal(M.fabricStats().cloth, 0, 'a
 { const rows = C.standing.splice(0), drawn = (x, z) => { C.releaseCityChunks(); C.streamCity(V3(x, 40, z), true); return C.cityDrawn(); }, bare = drawn(-1100, -1255); C.standing.push(...rows); const full = drawn(-1100, -1255);
   assert.equal(full.box - bare.box, s.masses, 'every mass is drawn with the skyline'); assert.equal(full.glow - bare.glow, s.lights); const away = drawn(9000, 9000); C.standing.splice(0); assert.deepEqual(away, drawn(9000, 9000), 'and none of them far away'); C.standing.push(...rows); report.skyline = full; }
 M.updateFabric(V3(-1100, 40, -1255), 0); M.releaseFabric(); assert.deepEqual([M.fabricStats().cloth, M.fabricStats().street], [0, false], 'released');
+// Existing Glassway Provisions: optional authored facade detail must retain
+// the original Low skin, one live placement, surveyed collision and shop ID.
+{
+  const {assetManifest,assetResources}=await imp('asset-library.js');
+  const entries=await assetManifest(), by=id=>entries.find(a=>a.id===id), old=by('storefront-provisions');
+  const ids=['frontage-provisions','frontage-provisions-medium','frontage-provisions-high'];
+  for(const id of ids){const a=by(id);assert.ok(a);for(const field of ['boundsM','dimensionsM','collision','facing','draws'])assert.deepEqual(a[field],old[field],id+' canonical '+field);}
+  const previousShop=G.api.shop, previousPlayer=G.player.pos.clone(), received=[];
+  G.api.shop=id=>received.push(id);G.mode='foot';G.zone='city';
+  const [x,y,z]=FR.FRONTAGE_SHOP.point, pos=V3(x,y,z), distant=V3(x+41,y,z);
+  G.player.pos.copy(pos);
+  const baseline=assetResources().leases, f=FR.mountCompactFrontage(), shell=FR.frontageBoxes.map(at);
+  const before=W.solid(x,y+.9,z,.35,.9).length;
+  const facadeIds=()=>f.stats().assets.filter(id=>id==='storefront-provisions'||ids.includes(id));
+  const wait=async (q,where,id)=>{
+    for(let i=0;i<100;i++){f.update(where,q);if(facadeIds().length===1&&facadeIds()[0]===id)return;await new Promise(r=>setTimeout(r,40));}
+    assert.deepEqual(facadeIds(),[id], 'one exact native provision facade at quality '+q);
+  };
+  try{
+    await wait(0,pos,'storefront-provisions');
+    await wait(1,pos,'frontage-provisions-medium');
+    await wait(2,pos,'frontage-provisions-high');
+    await wait(2,distant,'frontage-provisions');
+    await wait(0,pos,'storefront-provisions');
+    assert.deepEqual(FR.frontageBoxes.map(at),shell);
+    assert.equal(W.solid(x,y+.9,z,.35,.9).length,before,'no optional facade collision at actual counter');
+    const h=G.handles.filter(h=>h.label==='Browse Glassway provisions');
+    assert.equal(h.length,1);h[0].f();assert.deepEqual(received,[FR.FRONTAGE_SHOP.id]);
+    f.update(V3(x+700,y,z),2);assert.deepEqual(facadeIds(),[],'distance releases the optional storefront');
+  }finally{f.release();G.api.shop=previousShop;G.player.pos.copy(previousPlayer);}
+  for(let i=0;i<100&&assetResources().leases!==baseline;i++)await new Promise(r=>setTimeout(r,30));
+  assert.equal(assetResources().leases,baseline,'quality swaps and exit release every lease');
+  assert.ok(!G.handles.some(h=>h.label==='Browse Glassway provisions'),'original interaction handle removed on release');
+  console.log('ok    Glassway existing provisions: original Low, native Medium/High/base, one live facade and unchanged counter/cleanup');
+}
 console.log('ok    metropolitan fabric', JSON.stringify(report));

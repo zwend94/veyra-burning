@@ -420,8 +420,8 @@
     "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
   },
   "frontage-provisions": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Veyra Glassway Provisions original real counter backing, js/compact-frontage.js; native optional base/Medium/High verified, original Low and collision/merchant unchanged; rendered acceptance pending."
   },
   "frontage-teahouse": {
     "status": "Mounted",

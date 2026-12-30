@@ -35,9 +35,11 @@ run(async p=>{
   const plan=await p.evaluate(async()=>{const u=await import('/js/compact-glassway.js');return u.glasswayPath(u.glasswayMap(()=> 'street').find(q=>q.id==='glassway:market'));});
   await travel(plan);
   p.ok(/Glassway provisions/i.test(await p.evaluate(()=>B.prompt())), 'Glassway counter is interactable');
-  await p.waitForFunction(async()=>{const u=await import('/js/compact-glassway.js');return u.glasswayStats().assets.length>=3;},null,{polling:100,timeout:15000});
+  const expected=await p.evaluate(()=>VB.G.quality===0?'storefront-provisions':VB.G.quality===1?'frontage-provisions-medium':'frontage-provisions-high');
+  await p.waitForFunction(async expected=>{const u=await import('/js/compact-glassway.js');const a=u.glasswayStats().assets;return a.length>=3&&a.includes(expected);},expected,{polling:100,timeout:15000});
   const fit=await p.evaluate(async()=>{const u=await import('/js/compact-glassway.js');return u.glasswayStats();});
-  p.ok(fit.assets.includes('storefront-provisions')&&fit.assets.includes('metro-civic-colonnade')&&fit.assets.some(id=>id.startsWith('compact-')),'approved original native storefront/arcade/bespoke facade mounted');
+  const skins=fit.assets.filter(id=>id==='storefront-provisions'||id.startsWith('frontage-provisions'));
+  p.ok(skins.length===1&&skins[0]===expected&&fit.assets.includes('metro-civic-colonnade')&&fit.assets.some(id=>id.startsWith('compact-')),'one approved quality-specific native storefront/arcade/bespoke facade mounted '+expected);
   if(touch)p.ok(fit.triangles<4000&&fit.assets.length<=3,'bounded new mobile seam fallback and leases; global strict scene budgets checked separately '+JSON.stringify(fit));
   await p.evaluate(()=>{for(let n=0;n<8;n++){B.face(-1082,VB.P.pos.y,-1278,.65);VB.step(.05);}});
   await p.shot('glassway-frontage'+(touch?'-touch':''));
@@ -68,6 +70,6 @@ run(async p=>{
   await travel(hatch);await use(/Visit the night cook/i,'market');await p.shot('glassway-thanks'+(touch?'-touch':''));
   await travel(await exit());await travel(await p.evaluate(async()=>{const {COMPACT_BOULEVARD}=await import('/js/connected-worlds-plan.js');const {districtGroundPath}=await import('/js/surface-path.js');const port=VB.G.places.find(p=>p.id==='anchorage'),route=[...COMPACT_BOULEVARD.points.slice(0,2)].reverse();const local=districtGroundPath(port,route.at(-1),[-1130,30,-1015],{radius:.65});return [...route.map(([x,y,z])=>[x,z]),...local.slice(1)];}));
   await p.waitForFunction(async()=>{const u=await import('/js/compact-glassway.js');return u.glasswayStats().assets.length===0;},null,{polling:100,timeout:10000});
-  p.ok(await p.evaluate(async touch=>!(await import('/js/world.js')).roots.city.getObjectByName('storefront-provisions'),touch),'native facade detached after physical departure');
+  p.ok(await p.evaluate(async()=>{const {roots}=await import('/js/world.js');let held=0;roots.city.traverse(o=>{const id=o.userData.placementId;if(id==='storefront-provisions'||id==='frontage-provisions')held++;});return held===0;}),'both quality facade alternatives detached after physical departure');
   if(touch){const r=await p.evaluate(()=>({used:B.used,blocked:B.blocked}));p.ok(r.used.stick>0&&r.used.act>=4&&!Object.values(r.blocked).some(Boolean),'real touch stick and interaction controls '+JSON.stringify(r));}
 },touch?{w:400,h:860,touch:true,tap:true}:{}).catch(e=>{console.error(e);process.exitCode=1;});
