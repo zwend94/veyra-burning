@@ -51,3 +51,7 @@ New scope is js/halden-sanctuary-story.js, halden-sanctuary dialogue/round compl
 
 ## 07:15 UTC · stacked story reconciliation
 This story branch retains exact e7975eaf source after the ordinary desktop trace proved the legacy camera-relative fixture left the physical Court; same corrected avatar-relative walking helper, original phone input and resource assertions, expanded story plus actual receiving route and Continue checks. All original runtime art preserved. Story-only proximity guards validate each participant/record location and existing passage endpoints; no off-site callback can advance progress. Format-2 real slot roundtrip passed. Both exact browser story routes remain pending; no claim of campaign completion.
+
+## Sivi's saved public-account reflection
+
+The existing Sivi witness review now distinguishes all three recorded publication findings and the later local or limited joint hearing. The original anonymous/public-only boundary remains the first statement; the additional lines only discuss public clerk records and do not reopen a choice, reveal a witness, grant rewards or alter relationship scores. Native actual review callbacks after Format-2 slot restore verify 18 consent/finding/hearing combinations, including the pre-hearing stage, no unearned review and no save writes. No new state or quest mechanism. Rendered ordinary play and physical-device acceptance for this localized text remain unverified.
