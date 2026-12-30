@@ -1,5 +1,6 @@
 // Character rigs: lofted people with smoothed normals, one mesh per joint, procedural animation.
 import { THREE, G, Kit, V3, clamp, lerp, damp, smooth } from './core.js';
+import { freeBuffer, freeReplaced } from './static-buffers.js';
 import { createFigureBufferPool } from './figure-buffer-pool.js';
 
 const PI = Math.PI, TAU = PI * 2;
@@ -76,6 +77,7 @@ function soften(g) {
     const l = Math.hypot(x, y, z);
     if (l > 1e-10) { nm[v * 3] = x / l; nm[v * 3 + 1] = y / l; nm[v * 3 + 2] = z / l; }
   }
+  freeBuffer(face.buffer); freeBuffer(unit.buffer);
   return g;
 }
 
@@ -635,8 +637,8 @@ function geos(lk) {
     // All template attributes are immutable after normals are authored.
     // The hero's animated hip mesh is cloned below before its first write.
     // Sharing only backing arrays retains independently owned GPU objects.
-    if(meta.lit)figureBuffers.intern(meta.lit.geometry);
-    if(meta.glow)figureBuffers.intern(meta.glow.geometry);
+    if(meta.lit)freeReplaced(meta.lit.geometry,figureBuffers.intern);
+    if(meta.glow)freeReplaced(meta.glow.geometry,figureBuffers.intern);
     // Kit exposes convenience references to its child meshes. Rig templates are
     // cloned: Object3D.copy JSON-serializes userData, including the entire geometry
     // of each referenced mesh. Discard these temporary references, not the children.
