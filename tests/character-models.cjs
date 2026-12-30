@@ -67,6 +67,21 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
     if (WHO === 'odessa') {
       const plain = await p.evaluate(() => [T.makePerson({ ...T.LOOKS.odessa, coat: 0xc87a50 }), T.makePerson({ ...T.LOOKS.hero, coat: 0xb1bcaa })].map(r => r.userData.figure ?? null));
       assert.deepEqual(plain, [null, null], 'townsfolk in borrowed looks stay built-in');
+      // The real Odessa at her own counter: direct position fixture for exact
+      // High-tier speech, pose and lease assertions (ordinary input is separately verified).
+      const visit = () => p.evaluate(async () => {
+        const n = VB.G.npcs.odessa, { placePlayer } = await import('/js/player.js'); placePlayer(n.pos.x + Math.sin(n.yaw) * 2, n.pos.y, n.pos.z + Math.cos(n.yaw) * 2, n.yaw + Math.PI);
+        const f = n.group.userData.figure; for (let i = 0; i < 500 && f.tier !== 'high'; i++) { VB.step(1 / 60); await T.sleep(10); }
+        n.talk = 5; let mouth = 0; for (let i = 0; i < 120; i++) { n.talk = 5; VB.step(1 / 30); /* longer than one pause between phrases */ for (const m of f.meshes) if (m.morphTargetDictionary) mouth = Math.max(mouth, m.morphTargetInfluences[m.morphTargetDictionary.open] || 0); }
+        VB.cam.position.copy(n.pos).add(new T.V(Math.sin(n.yaw) * 1.9, 1.6, Math.cos(n.yaw) * 1.9)); VB.cam.lookAt(n.pos.x, n.pos.y + 1.45, n.pos.z); VB.draw();
+        return { tier: f.tier, visible: n.group.visible, mouth: mouth > .1, hidden: T.parts(n.group).every(m => !m.visible), drift: +n.group.position.distanceTo(n.pos).toFixed(2) };
+      });
+      const met = { tier: 'high', visible: true, mouth: true, hidden: true, drift: 0 };
+      assert.deepEqual(await visit(), met, 'Odessa wears the model at her station and talks'); await p.screenshot({ path: 'tests/shots/odessa-station.png' });
+      await p.evaluate(async () => { const n = VB.G.npcs.odessa; (await import('/js/player.js')).placePlayer(n.pos.x, n.pos.y + 300, n.pos.z, 0); VB.step(1 / 60); }); await p.waitForTimeout(16000);
+      const left = await p.evaluate(async () => { const n = VB.G.npcs.odessa, f = n.group.userData.figure, L = await import('/js/asset-library.js'); return { visible: n.group.visible, active: f.active, resident: L.assetResources().resident, parts: T.parts(n.group).every(m => m.visible) }; });
+      console.log('odessa left behind', JSON.stringify(left)); assert.deepEqual([left.visible, left.active, left.parts], [false, false, true], 'left behind, her model is put away');
+      assert.deepEqual(await visit(), met, 'and she is herself again when the player returns');
     }
     if (WHO === 'carnivorous') {
       const dyed = await p.evaluate(async () => {
@@ -90,11 +105,11 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
     if (WHO !== 'lord-malek') { console.log('ok character models', WHO); return; }
     const holo = await p.evaluate(async () => {
       const at = VB.P.pos.clone(); VB.cam.position.copy(at).add(new T.V(-3, 5.5, 5)); VB.cam.updateMatrixWorld();
-      const mount = async () => { const shown = T.mountMalek(at, VB.P.rig.parent);
+      const mount = async warm => { const shown = T.mountMalek(at, VB.P.rig.parent);
       for (let i = 0; i < 400 && !shown.rig.userData.figure.active; i++) { shown.update(1 / 30); await T.sleep(20); }
-      const f = shown.rig.userData.figure, flat = f.meshes.length > 0 && f.meshes.every(m => m.material.isMeshBasicMaterial && m.material.transparent); VB.draw(); shown.remove(); VB.draw(); return flat; };
+      const f = shown.rig.userData.figure, flat = f.meshes.length > 0 && f.meshes.every(m => m.material.isMeshBasicMaterial && m.material.transparent); if (warm) shown.group.traverse(o => { o.frustumCulled = false; }); VB.draw(); shown.remove(); VB.draw(); return flat; };
       const cold = async () => { await T.sleep(3200); VB.draw(); };
-      await mount(); await mount(); await cold(); const start = T.cost(); await mount(); await mount(); const flat = await mount(); await cold(); return { flat, start, end: T.cost() }; // the first mounts also fill the game's shared blade templates
+      await mount(true); await mount(true); await cold(); const start = T.cost(); await mount(); await mount(); const flat = await mount(); await cold(); return { flat, start, end: T.cost() }; // the first mounts fill the shared blade templates and draw every part, since his idle pose starts at random and can keep one out of view
     });
     assert.ok(holo.flat, 'the audience projection keeps its projected light'); assert.deepEqual(holo.end, holo.start, 'three more projections leave nothing behind');
     const duel = await p.evaluate(async () => {

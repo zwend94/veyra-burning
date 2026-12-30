@@ -257,31 +257,87 @@
   },
   "civic-skycab": {
     "status": "Mounted",
-    "locations": "Veyra port gate square, cab rank, js/metropolitan-plan.js."
+    "locations": "Veyra port gate square, cab rank, js/metropolitan-plan.js. Base model on Medium setting; Low uses procedural fallback."
+  },
+  "civic-skycab-medium": {
+    "status": "Mounted",
+    "locations": "Same Veyra port-to-market native placement; High/Ultra select this approved Medium-detail lease, 1,508 triangles / 3 draws. Existing bounds, budget and fallback retained."
+  },
+  "civic-skycab-high": {
+    "status": "Exception",
+    "locations": "Registered, not selected by native Veyra port-to-market tier policy; approved High/Ultra uses Medium-detail model. No mounted or rendered High-asset claim."
   },
   "freight-hauler": {
     "status": "Mounted",
-    "locations": "Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js."
+    "locations": "Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js. Base model on Medium setting; Low uses procedural fallback."
+  },
+  "freight-hauler-medium": {
+    "status": "Mounted",
+    "locations": "Same Veyra port-to-market native placement; High/Ultra select this approved Medium-detail lease, 1,864 triangles / 3 draws. Existing bounds, budget and fallback retained."
+  },
+  "freight-hauler-high": {
+    "status": "Exception",
+    "locations": "Registered, not selected by native Veyra port-to-market tier policy; approved High/Ultra uses Medium-detail model. No mounted or rendered High-asset claim."
   },
   "crew-bus": {
     "status": "Mounted",
-    "locations": "Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js."
+    "locations": "Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js. Base model on Medium setting; Low uses procedural fallback."
+  },
+  "crew-bus-medium": {
+    "status": "Mounted",
+    "locations": "Same Veyra port-to-market native placement; High/Ultra select this approved Medium-detail lease, 2,560 triangles / 3 draws. Existing bounds, budget and fallback retained."
+  },
+  "crew-bus-high": {
+    "status": "Exception",
+    "locations": "Registered, not selected by native Veyra port-to-market tier policy; approved High/Ultra uses Medium-detail model. No mounted or rendered High-asset claim."
   },
   "civilian-porter": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Irongrave freight alcove (504,410); bounded 24m near-only Work; scenic only. Animated lease, unchanged role/collision; 4,264 triangles / 9 draws. #487."
+  },
+  "civilian-porter-medium": {
+    "status": "Mounted",
+    "locations": "Irongrave freight alcove (504,410); bounded 24m near-only Work; scenic only. Native verified Medium tier, 4,300 triangles / 9 draws; same collision."
+  },
+  "civilian-porter-high": {
+    "status": "Mounted",
+    "locations": "Irongrave freight alcove (504,410); bounded 24m near-only Work; scenic only. Native verified High/Ultra tier, 5,220 triangles / 9 draws; same collision."
   },
   "civilian-elder": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Ashwater existing unnamed market figure (-12,16), same Idle, location and collider; scenic only. Animated lease, unchanged role/collision; 4,340 triangles / 9 draws. #487."
+  },
+  "civilian-elder-medium": {
+    "status": "Mounted",
+    "locations": "Ashwater existing unnamed market figure (-12,16), same Idle, location and collider; scenic only. Native verified Medium tier, 4,436 triangles / 9 draws; same collision."
+  },
+  "civilian-elder-high": {
+    "status": "Mounted",
+    "locations": "Ashwater existing unnamed market figure (-12,16), same Idle, location and collider; scenic only. Native verified High/Ultra tier, 5,248 triangles / 9 draws; same collision."
   },
   "civilian-mechanic": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Ashwater existing pump-side worker (-45,-13), same Idle, location and collider; scenic only. Animated lease, unchanged role/collision; 4,448 triangles / 9 draws. #487."
+  },
+  "civilian-mechanic-medium": {
+    "status": "Mounted",
+    "locations": "Ashwater existing pump-side worker (-45,-13), same Idle, location and collider; scenic only. Native verified Medium tier, 4,520 triangles / 9 draws; same collision."
+  },
+  "civilian-mechanic-high": {
+    "status": "Mounted",
+    "locations": "Ashwater existing pump-side worker (-45,-13), same Idle, location and collider; scenic only. Native verified High/Ultra tier, 5,380 triangles / 9 draws; same collision."
   },
   "civilian-scholar": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Highwater public record (1971,548); bounded 24m near-only Consult; scenic only. Animated lease, unchanged role/collision; 4,184 triangles / 9 draws. #487."
+  },
+  "civilian-scholar-medium": {
+    "status": "Mounted",
+    "locations": "Highwater public record (1971,548); bounded 24m near-only Consult; scenic only. Native verified Medium tier, 4,280 triangles / 9 draws; same collision."
+  },
+  "civilian-scholar-high": {
+    "status": "Mounted",
+    "locations": "Highwater public record (1971,548); bounded 24m near-only Consult; scenic only. Native verified High/Ultra tier, 5,068 triangles / 9 draws; same collision."
   },
   "compact-port-upper": {
     "status": "Partial",
@@ -400,56 +456,160 @@
     "locations": "Dominion Quarter, Kharuun, Elyndra, Chandra and Veyra orbit: near-field high detail within 9 m, 1,772 triangles / 3 draws; original `cargo-crate` placement, collision and envelope unchanged."
   },
   "room-teahouse": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Parallax Station existing civic service concourse; left alcove facing main aisle; permanent original furniture/wall collision and near-only tiers. Original 1,143 triangles / 3 draws."
+  },
+  "room-teahouse-medium": {
+    "status": "Mounted",
+    "locations": "Native near-field compatible Medium at same original room envelope, 1,855 triangles / 3 draws."
+  },
+  "room-teahouse-high": {
+    "status": "Mounted",
+    "locations": "Native near-field compatible High at same original room envelope, 2,899 triangles / 3 draws."
   },
   "room-workshop": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Commonwater Observatory existing research service chamber; right alcove facing main aisle; preserved survey and dock paths. Original 853 triangles / 3 draws."
+  },
+  "room-workshop-medium": {
+    "status": "Mounted",
+    "locations": "Native near-field compatible Medium at same original room envelope, 1,727 triangles / 3 draws."
+  },
+  "room-workshop-high": {
+    "status": "Mounted",
+    "locations": "Native near-field compatible High at same original room envelope, 2,792 triangles / 3 draws."
   },
   "room-quarters": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Open Water Observatory existing crew service chamber; left alcove facing main aisle; no new residential rights or services. Original 1,029 triangles / 3 draws."
+  },
+  "room-quarters-medium": {
+    "status": "Mounted",
+    "locations": "Native near-field compatible Medium at same original room envelope, 1,920 triangles / 3 draws."
+  },
+  "room-quarters-high": {
+    "status": "Mounted",
+    "locations": "Native near-field compatible High at same original room envelope, 2,675 triangles / 3 draws."
   },
   "frontage-residence": {
     "status": "Exception",
     "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
   },
+  "frontage-residence-medium": {
+    "status": "Exception",
+    "locations": "Registered quality variant; canonical placement still unplaced by design. No native usage claimed."
+  },
+  "frontage-residence-high": {
+    "status": "Exception",
+    "locations": "Registered quality variant; canonical placement still unplaced by design. No native usage claimed."
+  },
   "frontage-grocer": {
     "status": "Mounted",
-    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
+    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. Base model on Medium setting; Low uses procedural fallback."
+  },
+  "frontage-grocer-medium": {
+    "status": "Mounted",
+    "locations": "Same Veyra port-to-market native placement; High/Ultra select this approved Medium-detail lease, 1,906 triangles / 3 draws. Existing bounds, budget and fallback retained."
+  },
+  "frontage-grocer-high": {
+    "status": "Exception",
+    "locations": "Registered, not selected by native Veyra port-to-market tier policy; approved High/Ultra uses Medium-detail model. No mounted or rendered High-asset claim."
   },
   "frontage-provisions": {
     "status": "Mounted",
-    "locations": "Veyra Glassway Provisions original real counter backing, js/compact-frontage.js; native optional base/Medium/High verified, original Low and collision/merchant unchanged; rendered acceptance pending."
+    "locations": "Existing Veyra Glassway Provisions real counter backing, js/compact-frontage.js; native optional far base at Medium/High, original Low skin, unchanged collision and merchant. 896 triangles / 3 draws."
+  },
+  "frontage-provisions-medium": {
+    "status": "Mounted",
+    "locations": "Native near-field Medium at same surveyed counter backing; ordinary software quality switching verified, prior stress fallback remains unresolved. 1,952 triangles / 3 draws."
+  },
+  "frontage-provisions-high": {
+    "status": "Mounted",
+    "locations": "Native near-field High/Ultra at same surveyed counter backing; ordinary software quality switching verified. 3,639 triangles / 3 draws."
   },
   "frontage-teahouse": {
     "status": "Mounted",
-    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
+    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. Base model on Medium setting; Low uses procedural fallback."
+  },
+  "frontage-teahouse-medium": {
+    "status": "Mounted",
+    "locations": "Same Veyra port-to-market native placement; High/Ultra select this approved Medium-detail lease, 1,747 triangles / 3 draws. Existing bounds, budget and fallback retained."
+  },
+  "frontage-teahouse-high": {
+    "status": "Exception",
+    "locations": "Registered, not selected by native Veyra port-to-market tier policy; approved High/Ultra uses Medium-detail model. No mounted or rendered High-asset claim."
   },
   "frontage-repair": {
     "status": "Mounted",
-    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
+    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. Base model on Medium setting; Low uses procedural fallback."
+  },
+  "frontage-repair-medium": {
+    "status": "Mounted",
+    "locations": "Same Veyra port-to-market native placement; High/Ultra select this approved Medium-detail lease, 1,318 triangles / 3 draws. Existing bounds, budget and fallback retained."
+  },
+  "frontage-repair-high": {
+    "status": "Exception",
+    "locations": "Registered, not selected by native Veyra port-to-market tier policy; approved High/Ultra uses Medium-detail model. No mounted or rendered High-asset claim."
   },
   "frontage-clothier": {
     "status": "Mounted",
-    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
+    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js. Base model on Medium setting; Low uses procedural fallback."
+  },
+  "frontage-clothier-medium": {
+    "status": "Mounted",
+    "locations": "Same Veyra port-to-market native placement; High/Ultra select this approved Medium-detail lease, 1,936 triangles / 3 draws. Existing bounds, budget and fallback retained."
+  },
+  "frontage-clothier-high": {
+    "status": "Exception",
+    "locations": "Registered, not selected by native Veyra port-to-market tier policy; approved High/Ultra uses Medium-detail model. No mounted or rendered High-asset claim."
   },
   "kharuun-front-dwelling": {
     "status": "Exception",
     "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
   },
-  "kharuun-front-water": {
+  "kharuun-front-dwelling-medium": {
     "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "locations": "Registered quality variant; canonical placement still unplaced by design. No native usage claimed."
+  },
+  "kharuun-front-dwelling-high": {
+    "status": "Exception",
+    "locations": "Registered quality variant; canonical placement still unplaced by design. No native usage claimed."
+  },
+  "kharuun-front-water": {
+    "status": "Mounted",
+    "locations": "Redscar existing road-crew wash shelter (1154,-214.28); scale .7, original public aisle and roof/collision preserved. Wall-backed native lease, 42m range / 24m detail, scaled canonical collision; 1,104 triangles / 3 draws. #474."
+  },
+  "kharuun-front-water-medium": {
+    "status": "Mounted",
+    "locations": "Redscar existing road-crew wash shelter (1154,-214.28); scale .7, original public aisle and roof/collision preserved. Native verified Medium tier, 2,132 triangles / 3 draws; same collision."
+  },
+  "kharuun-front-water-high": {
+    "status": "Mounted",
+    "locations": "Redscar existing road-crew wash shelter (1154,-214.28); scale .7, original public aisle and roof/collision preserved. Native verified High/Ultra tier, 2,798 triangles / 3 draws; same collision."
   },
   "kharuun-front-salvage": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+    "status": "Mounted",
+    "locations": "Glass Expanse existing sorting-shelter rear wall; facing real public aisle (487,-362.805). Scale .8, existing shelter/merchant unchanged. Wall-backed native lease, 42m range / 24m detail, scaled canonical collision; 600 triangles / 3 draws. #474."
+  },
+  "kharuun-front-salvage-medium": {
+    "status": "Mounted",
+    "locations": "Glass Expanse existing sorting-shelter rear wall; facing real public aisle (487,-362.805). Scale .8, existing shelter/merchant unchanged. Native verified Medium tier, 1,062 triangles / 3 draws; same collision."
+  },
+  "kharuun-front-salvage-high": {
+    "status": "Mounted",
+    "locations": "Glass Expanse existing sorting-shelter rear wall; facing real public aisle (487,-362.805). Scale .8, existing shelter/merchant unchanged. Native verified High/Ultra tier, 1,834 triangles / 3 draws; same collision."
   },
   "kharuun-front-spice": {
     "status": "Exception",
     "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "kharuun-front-spice-medium": {
+    "status": "Exception",
+    "locations": "Registered quality variant; canonical placement still unplaced by design. No native usage claimed."
+  },
+  "kharuun-front-spice-high": {
+    "status": "Exception",
+    "locations": "Registered quality variant; canonical placement still unplaced by design. No native usage claimed."
   },
   "dominion-assembly-front": {
     "status": "Exhibit",

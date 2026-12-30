@@ -25,6 +25,7 @@ LIST.push(['node-deeds', 'deeds.mjs'], ['node-approaches', 'approaches.mjs'], ['
 LIST.push(['foes', 'foes.cjs'], ['node-fractured-routes', 'fractured-routes.mjs'], ['fractured-routes', 'fractured-routes.cjs'], ['node-first-watch', 'first-watch.mjs'], ['first-watch', 'first-watch.cjs'], ['first-watch-touch', 'first-watch.cjs', 'touch']);
 LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);
 LIST.push(['node-asset-forge','asset-forge.mjs']);
+LIST.push(['node-orbital-service-rooms','orbital-service-rooms.mjs']);
 LIST.push(['node-cinder-crew','cinder-crew.mjs'],['cinder-crew-desktop','cinder-crew-browser.cjs','desktop'],['cinder-crew-phone','cinder-crew-browser.cjs','phone']);
 LIST.push(['node-asset-shard','asset-shard.mjs'],['node-character-lifetime','character-lifetime.mjs']);
 LIST.push(...['lord-malek','carnivorous','odessa'].map(who => ['character-'+who,'character-models.cjs',who]));
@@ -142,7 +143,7 @@ const jobs = selected.map(([name, file, ...a]) => {
   let code = 1, summary, error, artifacts = null;
   try {
     const needsBrowser = selected.some(([name]) => name !== 'syntax' && !name.startsWith('node-'));
-    const needsAssets = selected.some(([name]) => name === 'node-mini-golf' || name === 'node-veyra-orbital-expansion' || name === 'node-connected-worlds' || name === 'node-metro' || name === 'node-halden-sanctuary' || name === 'node-asset-index' || name === 'node-public-exhibitions' || name === 'node-cinder-crew' || name === 'node-fleet-detail' || name === 'node-asset-cache' || name === 'node-asset-library' || name === 'node-asset-places' || name === 'node-prologue' || name === 'node-chandra' || name === 'node-chandra-seven' || name === 'node-chandra-orbit-immersion' || name === 'node-elyndra' || name === 'node-habes' || name === 'node-corrowmere' || name === 'node-zenith');
+    const needsAssets = selected.some(([name]) => name === 'node-mini-golf' || name === 'node-veyra-orbital-expansion' || name === 'node-connected-worlds' || name === 'node-metro' || name === 'node-halden-sanctuary' || name === 'node-asset-index' || name === 'node-public-exhibitions' || name === 'node-cinder-crew' || name === 'node-fleet-detail' || name === 'node-asset-cache' || name === 'node-asset-library' || name === 'node-asset-places' || name === 'node-prologue' || name === 'node-chandra' || name === 'node-chandra-seven' || name === 'node-chandra-orbit-immersion' || name === 'node-orbital-service-rooms' || name === 'node-elyndra' || name === 'node-habes' || name === 'node-corrowmere' || name === 'node-zenith');
     const files = needsBrowser ? ['index.html', 'telemetry-config.json', 'asset-showroom.html', 'css', 'js', 'assets', 'tests'] : needsAssets ? ['js', 'assets', 'tests'] : ['js', 'tests'];
     if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');
     if (selected.some(([name]) => name.startsWith('node-galactic-'))) for (const d of ['docs/data', 'tools/galactic-resource-check.mjs', 'assets']) if (!files.includes(d)) files.push(d);

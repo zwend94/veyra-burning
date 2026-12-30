@@ -33,7 +33,7 @@ const overBudget = (metrics, limits) => KEYS.filter(k => metrics[k] != null && m
 // Sets up one view in the page, draws it once and returns its numbers. The steps are those of gfx.cjs.
 const view = (p, place, t, off, at, fly) => p.evaluate(async ([place, t, off, at, fly, profile]) => {
   const { G, P, cam, env, renderer } = VB; if (G.mode === 'fly') G.mode = 'foot';
-  VB.spawnAt(place); env.t = t; env.force = 0; for (let i = 0; i < 25; i++) VB.step(1 / 30);
+  await VB.spawnAt(place); env.t = t; env.force = 0; for (let i = 0; i < 25; i++) VB.step(1 / 30);
   const pl = G.places.find(q => q.id === place), o = pl.cap && fly ? pl.pos : pl, V = P.pos.constructor, v = G.vehicles.find(v => v.owned);
   const eye = new V(o.x + off[0], o.y + off[1], o.z + off[2]), look = new V(o.x + at[0], o.y + at[1], o.z + at[2]);
   if (fly) { VB.enter(v); G.mode = 'fly'; v.pos.copy(eye); const m = v.group.matrixWorld.clone().lookAt(eye, look, new V(0, 1, 0)); v.q.setFromRotationMatrix(m); v.vel.copy(look).sub(eye).setLength(60); v.thr = .6; for (let i = 0; i < 40; i++) VB.step(1 / 30); }
@@ -66,7 +66,7 @@ const zenithView=(p,point)=>p.evaluate(async point=>{
 const chandraView=(p,site)=>p.evaluate(async site=>{
   const {P,cam,renderer}=VB,{SITES,height}=await import('/js/chandra-data.js'),{placePlayer}=await import('/js/player.js');
   const id=site==='academy'?'chandra-orchard':site==='culture'?'chandra-lakecrest':'chandra-votive';
-  VB.spawnAt(id,'chandra');const [x,z]=SITES[site],y=height(x,z);placePlayer(x,y,z,0);
+  await VB.spawnAt(id,'chandra');const [x,z]=SITES[site],y=height(x,z);placePlayer(x,y,z,0);
   for(let i=0;i<25;i++){VB.step(1/30);await new Promise(r=>setTimeout(r,35));}
   cam.position.set(x+4,y+3,z+6);cam.lookAt(x,y+2,z-8);cam.updateMatrixWorld();VB.draw();
   return {draws:renderer.info.render.calls,ktris:Math.round(renderer.info.render.triangles/1000),geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,heapMB:performance.memory?+(performance.memory.usedJSHeapSize/1048576).toFixed(1):null};
