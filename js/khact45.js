@@ -52,7 +52,7 @@ function applySettlementPrices(){
 const ready=()=>k()?.act3?.step===6;
 const A=()=>a()?.step||0,B=()=>b()?.step||0;
 export function createAct45(){
- const handles=[],cast=[];applySettlementPrices();
+ const handles=[],cast=[];let disposed=false;applySettlementPrices();
  const near=q=>G.zone==='kharuun'&&G.mode==='foot'&&!G.prologueActive&&G.api.playerPos().distanceTo(pos(q))<4.6;
  const choose=(name,text,opts)=>ui.choose({name,sub:'The Thirsting World',text,opts:[...opts,{t:'Leave'}]});
  const handle=(q,label,fn,show=()=>true)=>{const h=G.api.interact({zone:'kharuun',pos:pos(q),r:3.4,footOnly:true,label,f:()=>{if(show()&&near(q))fn();}});handles.push({h,show});};
@@ -105,6 +105,17 @@ export function createAct45(){
  }
  const salvage={x:F[0].x+42,z:F[0].z+44};handle(salvage,'Inspect the salvage sorting register',()=>choose('Salvage sorting register','Returned tags stay with their household crates. The public ledger records the inventory number and the condition of recovered parts; no crew can infer an owner from a broken mark.',[]));
  const gauge={x:F[1].x+39,z:F[1].z-35};handle(gauge,'Read the canyon wash notice',()=>choose('Public wash watch','A dry-weather observation is dated at the shelter before crews return to the road. It cannot promise conditions tomorrow. The route witness holds the source record.',[]));
+ // The original north-door reclamation hall is a public collection point,
+ // not a second merchant: both counters use the yard's existing register.
+ const hall={x:F[2].x-24,z:F[2].z+40};
+ handle(hall,'Inspect public reclamation counter',()=>{
+   const session=G.flags;
+   const available=()=>!disposed&&G.flags===session&&G.player?.alive!==false&&near(hall);
+   if(!available())return;
+   choose('Public Reclamation Hall','Collected repair fittings are catalogued here. The public collection counter draws from the same stock and posted prices as Irongrave Supply outside; nothing is charged until you make a purchase.',[
+     {t:'Browse the shared Irongrave supply register',f:()=>{if(available())G.api.shop('irongrave_supply');}}
+   ]);
+ });
  function hadda(){
    if(!ready())return null;
    if(A()===0)return {text:'The Reach is closed. Irongrave’s fee register still does not match the road receipts. Visit Glass Expanse, Redscar Canyon, and the yard itself.',opts:[{t:'Open Irongrave’s ledger inquiry',f:()=>{if(ready()&&!A()){k().act4={step:1,receipts:0};G.api.metricMission?.('start','kharuun-main-4');G.api.save();}}}]};
@@ -117,5 +128,5 @@ export function createAct45(){
  }
  const point=()=>{if(A()===1)return F.find((_,i)=>!(a().receipts&1<<i))?.receipt;if(A()===2||A()===3)return F[2].contact;if(A()===4)return SITES.warden;if(B()===1)return F.find((_,i)=>!(b().witnesses&1<<i))?.contact;if(B()===2||B()===3)return SITES.warden;if(B()===4){const r=F.find(q=>[1,2].includes(b().side?.[q.id]?.step));return r?(b().side[r.id].step===1?r.receipt:r.contact):null;}};
  const objective=()=>{const p=point();if(!p)return null;if(B()===4){const i=F.findIndex(q=>[1,2].includes(b().side?.[q.id]?.step));return {title:work[i].title,text:b().side[F[i].id].step===1?'Inspect the dated local record':'Return to the local witness'};}return {title:A()<5?'Irongrave’s Ledger':'The Thirsting World',text:A()===1?'Collect three independent delivery receipts':A()===2?'Compare the receipts at Irongrave':A()===3?'Decide the remedy with the yard verifier':A()===4?'Return to Warden Hadda':B()===1?'Hear the three local representatives':'Return to the public water sitting'};};
- return {hadda,objective,marker(){const p=point();return p?{pos:pos(p),label:objective().text}:null;},update(dt){for(const {h,show} of handles)h.zone=show()?'kharuun':'';const p=G.api.playerPos();for(const {g,q} of cast){g.visible=Math.hypot(p.x-q.x,p.z-q.z)<180;if(g.visible)animatePerson(g,{},dt);}},dispose(){for(const {h} of handles)h.remove();for(const {g} of cast){if(g.userData.cloth)g.userData.j.hips.children[0].geometry.dispose();g.removeFromParent();}}};
+ return {hadda,objective,marker(){const p=point();return p?{pos:pos(p),label:objective().text}:null;},update(dt){for(const {h,show} of handles)h.zone=show()?'kharuun':'';const p=G.api.playerPos();for(const {g,q} of cast){g.visible=Math.hypot(p.x-q.x,p.z-q.z)<180;if(g.visible)animatePerson(g,{},dt);}},dispose(){disposed=true;for(const {h} of handles)h.remove();for(const {g} of cast){if(g.userData.cloth)g.userData.j.hips.children[0].geometry.dispose();g.removeFromParent();}}};
 }

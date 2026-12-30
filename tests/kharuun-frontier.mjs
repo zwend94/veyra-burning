@@ -56,6 +56,33 @@ for(const road of FRONTIER_ROADS)for(const route of [road,[...road].reverse()]){
  assert.equal(i,route.length,'actual controller traverses '+route[0]+' to '+route.at(-1));console.log('ok road',route[0],route.at(-1),frames);removeVehicle(v);
 }
 const dest=FRONTIER.find(r=>r.id==='irongrave');const walker={p:V3(dest.x-24,0,dest.z+24),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<320;i++){walker.v.set(0,-.4,4);W.moveBody(walker,1/60);}assert.ok(walker.p.z>dest.z+44,'walk into public reclamation hall');assert.ok(surfaceFor('kharuun').chart().places.some(p=>p.id==='irongrave-reclamation'));const salvage=FRONTIER.find(r=>r.id==='glass'),sx=salvage.x+42,sz=salvage.z;const visitor={p:V3(sx,height(sx,sz+23),sz+23),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<320;i++){visitor.v.set(0,-.4,4);W.moveBody(visitor,1/60);}assert.ok(visitor.p.z>sz+43,'walk into Glass Expanse sorting shelter');assert.ok(surfaceFor('kharuun').chart().places.some(p=>p.id==='glass-sorting-shelter'));const canyon=FRONTIER.find(r=>r.id==='redscar'),cx=canyon.x+39,cz=canyon.z;const traveler={p:V3(cx,height(cx,cz-17),cz-17),v:V3(),w:.32,h:1.75,ground:true};for(let i=0;i<260;i++){traveler.v.set(0,-.4,-4);W.moveBody(traveler,1/60);}assert.ok(traveler.p.z<cz-33,'walk into Redscar watch shelter');assert.ok(surfaceFor('kharuun').chart().places.some(p=>p.id==='redscar-wash-shelter'));
+// One existing public building gains a real shared commerce service. Walk the
+// original entrance and invoke the native handle and its contextual choice.
+{
+ const C=await import('../js/commerce.js'),J=await import('../js/journal.js'),{createSaves,stow,unstow}=await import('../js/saves.js');
+ const prior={flags:G.flags,credits:G.credits,player:G.player,rpg:R.rpgSave(),journal:J.journalSave(),shop:G.api.shop};
+ G.flags={kharuun:{step:5,choice:'cut',act2:{step:6},act3:{step:6},act4:{step:5},act5:{step:4,choice:'brokered'}}};G.credits=5000;R.rpgLoad(undefined);mount();G.player={alive:true};
+ const opened=[];G.api.shop=id=>{opened.push(id);C.discover(id);};
+ const hall=[...handles].find(h=>h.label==='Inspect public reclamation counter');assert.ok(hall,'walkable public reclamation hall has a functional service');
+ const cato=[...handles].find(h=>h.label==='Talk to Yard verifier Cato Merr'),yard=[...handles].find(h=>h.label==='Browse Irongrave Supply');
+ assert.deepEqual([cato.pos.x,cato.pos.z],[dest.contact.x,dest.contact.z]);assert.deepEqual([yard.pos.x,yard.pos.z],[dest.market.x,dest.market.z]);
+ const body={p:V3(dest.x-24,height(dest.x-24,dest.z+24),dest.z+24),v:V3(),w:.32,h:1.75,ground:true};
+ for(let i=0;i<240;i++){body.v.set(0,-.4,4);W.moveBody(body,1/60);}
+ me.copy(body.p);assert.ok(me.distanceTo(hall.pos)<.3);hall.f();assert.equal(dialog.name,'Public Reclamation Hall');assert.match(dialog.text,/same stock/);
+ const option=dialog.opts.find(o=>o.t==='Browse the shared Irongrave supply register');assert.ok(option);assert.equal(opened.length,0);
+ me.copy(yard.pos);option.f();assert.equal(opened.length,0,'cannot use old hall prompt remotely');me.copy(body.p);G.player.alive=false;option.f();assert.equal(opened.length,0);G.player.alive=true;
+ option.f();assert.deepEqual(opened,['irongrave_supply']);
+ const quote=()=>C.listing('irongrave_supply').find(e=>e.id==='repair_kit'),before=quote(),money=G.credits,count=R.itemCount('repair_kit');
+ assert.ok(before.ok);const receipt=C.buy('irongrave_supply',before.key,1);assert.ok(receipt.ok);assert.equal(receipt.total,before.price);assert.equal(G.credits,money-receipt.total);assert.equal(R.itemCount('repair_kit'),count+1);assert.equal(quote().left,before.left-1);
+ me.copy(yard.pos);yard.f();assert.deepEqual(opened,['irongrave_supply','irongrave_supply']);const after=quote();
+ const slots=new Map(),disk=createSaves({ls:{getItem:k=>slots.get(k)??null,setItem:(k,v)=>slots.set(k,v)},ships:{kestrel:1}});
+ assert.ok(disk.write(1,stow({v:2,story:1,ship:'kestrel',last:'irongrave',lastZone:'kharuun',owned:['kestrel'],flags:G.flags,credits:G.credits,rpgx:{rpg:R.rpgSave(),journal:J.journalSave()}})));
+ const continued=unstow(disk.read(1),R.CAP,e=>R.def(e?.id)?.kind!=='quest');assert.ok(continued);G.flags=continued.flags;G.credits=continued.credits;R.rpgLoad(continued.rpgx.rpg);J.journalLoad(continued.rpgx.journal);
+ me.copy(body.p);option.f();assert.equal(opened.length,2,'old prompt rejected after Continue');assert.equal(quote().left,after.left);assert.equal(quote().price,after.price);assert.equal(R.itemCount('repair_kit'),count+1);assert.equal(G.credits,money-receipt.total);
+ hall.f();const renewed=dialog.opts.find(o=>o.t===option.t);renewed.f();assert.equal(opened.length,3);unload();renewed.f();hall.f();assert.equal(opened.length,3,'disposed service cannot reopen');
+ Object.assign(G,{flags:prior.flags,credits:prior.credits,player:prior.player});G.api.shop=prior.shop;R.rpgLoad(prior.rpg);J.journalLoad(prior.journal);
+ console.log('ok public reclamation hall native entrance, shared stock and Format-2 Continue; stale/dead/remote/disposed refusals');
+}
 // The *actual* three named frontier fixtures now fit their public activity,
 // not generic scenery tens of metres away. Use native source leases, the
 // existing floor/body solver, and the original interaction handlers.
