@@ -98,3 +98,11 @@ assert.equal(t.spent('turf_halden'),true);retry.win();assert.equal(G.credits,620
 const invalid=upgrade({v:2,credits:1,story:0,ship:'kestrel',owned:['kestrel'],flags:{turf:'bad',quests:{heist:'burned'}}},{kestrel:{}});
 assert.equal(invalid.flags.turf,undefined);assert.deepEqual(invalid.flags.quests,{heist:'burned'});
 console.log('ok territory: cleaning, schedule, one-post loss and recovery, arrangements, single payout, save round trip');
+
+// every section a friend could thin keeps its officers and heavies
+const A = await import('../js/assist.js');
+for (const list of Object.values(T.WAVES)) for (const wave of list) {
+  const thinned = A.thin(wave), heavy = w => w.filter(l => l === 'officer' || l === 'bulwark').length;
+  assert.equal(heavy(thinned), heavy(wave)); assert.ok(thinned.length >= 2 && thinned.length >= wave.length - 1);
+}
+console.log('territory assist: ok');
