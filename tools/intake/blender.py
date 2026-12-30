@@ -1,14 +1,23 @@
 # Runs inside Blender 4.2 LTS. Turns one pinned glTF source into triangle lists
 # at three sizes, with texture colour sampled per corner in linear light.
-#   blender -b --factory-startup -P tools/intake/blender.py -- entry.gltf [high-triangles] out.json
-import bpy, bmesh, json, os, sys
+#   blender -b --factory-startup -P tools/intake/blender.py -- entry.gltf|glb [high-triangles | tiers=low,medium,high] [metal=prefix,prefix] [scale=n] out.json
+# `tiers=` sets all three triangle targets; `metal=` lists material-name prefixes that read as metal
+# when the source marks every material metallic (Kenney's Space Kit does).
+import bpy, bmesh, json, os, struct, sys
 import numpy as np
 from mathutils import Vector
 
 entry, *cap, out = sys.argv[sys.argv.index('--') + 1:]
+opts = dict(a.split('=', 1) for a in cap if '=' in a)
+cap = [a for a in cap if '=' not in a]
 TIERS = (('low', 900, .07), ('medium', 2300, .025), ('high', 4200, .008))   # name, triangles, smallest part kept
 if cap:
     TIERS = TIERS[:2] + (('high', int(cap[0]), .008),)
+if 'tiers' in opts:
+    t = [int(v) for v in opts['tiers'].split(',')]
+    TIERS = (('low', t[0], .07), ('medium', t[1], .025), ('high', t[2], .008))
+SCALE = float(opts.get('scale', 1))
+METALS = tuple(opts['metal'].split(',')) if 'metal' in opts else None
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=entry)
@@ -22,9 +31,17 @@ bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM')
 if len(meshes) > 1:
     bpy.ops.object.join()
 source = bpy.context.view_layer.objects.active
+source.scale = (SCALE, SCALE, SCALE)     # Kenney's kits are toy-sized; `scale=` brings them to human scale
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 
-doc = json.load(open(entry))
+def read_doc(path):
+    raw = open(path, 'rb').read()
+    if raw[:4] != b'glTF':
+        return json.loads(raw)
+    size = struct.unpack_from('<I', raw, 12)[0]      # first chunk is the JSON
+    return json.loads(raw[20:20 + size])
+
+doc = read_doc(entry)
 
 def linear(a):
     return np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4)
@@ -44,7 +61,7 @@ for m in doc['materials']:
         'colour': pixels(pbr['baseColorTexture']) if 'baseColorTexture' in pbr else None,
         'factor': np.array(pbr.get('baseColorFactor', [1, 1, 1, 1])[:3]),
         'surface': pixels(pbr['metallicRoughnessTexture']) if 'metallicRoughnessTexture' in pbr else None,
-        'metal': pbr.get('metallicFactor', 1),
+        'metal': (1 if m['name'].startswith(METALS) else 0) if METALS else pbr.get('metallicFactor', 1),
         'cut': m.get('alphaMode') == 'MASK',
     }
 

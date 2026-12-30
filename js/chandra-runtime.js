@@ -6,13 +6,14 @@ import {makeOwnedGround,recallOwnedGround} from './ground.js';
 import {claimGround,groundRecord} from './vehicle-state.js';
 import {enterRover,removeVehicle} from './player.js';
 import {placeAssets} from './asset-places.js';
+import {mountTransport} from './transport-runtime.js';
 import {assetManifest} from './asset-library.js';
 import {qualityAssetId,compatibleQualityAsset} from './asset-quality.js';
 import {CERAMIC_PROP_ROWS,NORTH_PROP_ROWS,WILD_PROP_ROWS,CULTURAL_PROP_ROWS} from './chandra-asset-catalog.js';
 import {CHANDRA_CRAFT} from './craft-places.js';
 import {createChandraCampaign} from './chandra-campaign.js';
 import {createNorthernActivities} from './chandra-northern-activities.js';
-import {ZONE,SITES,DISPLAYS,COLONNADE,height} from './chandra-data.js';
+import {ZONE,SITES,DISPLAYS,COLONNADE,height,inBounds,waterAt} from './chandra-data.js';
 const point=([x,z])=>V3(x,height(x,z),z);
 const owner={planet:ZONE,id:'civic-carriage'},home={pos:[-27,.74,112],yaw:0};
 
@@ -88,6 +89,7 @@ export function mount({scope,root,acquire:acquireSurface,catalog,parts}){
   scope.own(addProvider(ZONE,(x,z,r,out)=>{for(const b of scene.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);seven?.provide(x,z,r,out);}));
   scope.own(setFloor(ZONE,height));
   scope.own(()=>{for(const region of [...civicSets.keys()])releaseCivic(region);});
+  const transport=scope.own(mountTransport({zone:ZONE,rows:CHANDRA_CRAFT,ground:height,support:(x,z)=>inBounds(x,z)&&!waterAt(x,z)?height(x,z):null,acquire:acquireSurface}));
   const wildProps=scope.own(placeAssets({parent:root,zone:ZONE,rows:[...WILD_PROP_ROWS,...CERAMIC_PROP_ROWS,...NORTH_PROP_ROWS,...CULTURAL_PROP_ROWS,...CHANDRA_CRAFT],ground:height,acquire:acquireSurface}));
   const campaign=scope.own(createChandraCampaign(parts.fold.createFold,{claimCarriage:()=>{claim();mountCarriage();}}));
   const northern=scope.own(createNorthernActivities(root));
@@ -105,7 +107,7 @@ export function mount({scope,root,acquire:acquireSurface,catalog,parts}){
   const nearSeven=()=>seven?.near&&seven.objective();
   return {
     update(dt,cam){
-      scene.update(cam);syncCivicAssets(cam);wildProps.update(dt,cam);campaign.update(dt);northern.update(dt);seven.update(dt);
+      scene.update(cam);syncCivicAssets(cam);wildProps.update(dt,cam);transport.update(dt,cam);campaign.update(dt);northern.update(dt);seven.update(dt);
       if(carriage&&!G.vehicles.includes(carriage)){dropCarriagePrompts();carriage=null;}
       mountCarriage();
       if(board)board.pos.copy(carriage.parked?carriage.pos:V3(1e6,0,1e6));

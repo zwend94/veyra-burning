@@ -5,6 +5,7 @@ import {addProvider,setFloor,lineClear,solid} from './world.js';
 import {acquireRegional} from './asset-library.js';
 import {ELYNDRA_SURFACE_VARIANTS} from './regional-asset-variants.js';
 import {placeAssets} from './asset-places.js';
+import {mountTransport} from './transport-runtime.js';
 import {props,COASTAL_PROPS,CINDER_PROPS,CONSERVATION_PROPS} from './elyndra-asset-catalog.js';
 import {ELYNDRA_CRAFT} from './craft-places.js';
 import {ARCHIPELAGO_PROPS} from './elyndra-scene-data.js';
@@ -14,7 +15,7 @@ import {createCinderPractice} from './elyndra-cinder-practice.js';
 import {createCoastalShift} from './elyndra-shift.js';
 import {createElyndraCompact} from './elyndra-compact.js';
 import {createElyndraAirTraffic} from './elyndra-air-traffic.js';
-import {ELYNDRA,REGIONS,CAMPAIGN,cleanElyndra,groundHeight,spawnPoint,npcPoint,researchPoint,region,progress,dailySurvey,dailySurveyDue,rank,consultationStage,startConsultation,consultationWitness,concludeConsultation} from './elyndra-data.js';
+import {EDGE as ELYNDRA_EDGE,ELYNDRA,REGIONS,CAMPAIGN,cleanElyndra,groundHeight,spawnPoint,npcPoint,researchPoint,region,progress,dailySurvey,dailySurveyDue,rank,consultationStage,startConsultation,consultationWitness,concludeConsultation} from './elyndra-data.js';
 import {sidePoint,studyFor,readStudy,studied,submitted,submitStudy,charterAftermath} from './elyndra-studies.js';
 import {makePerson,animatePerson,LOOKS} from './people.js';
 import {grant,spend} from './commerce.js';
@@ -162,6 +163,7 @@ function addHandle(pos,label,f){handles.push(G.api.interact({zone:ELYNDRA,footOn
 
  compact=scope.own(createElyndraCompact(root));coastalShift=scope.own(createCoastalShift(root));cinderPractice=scope.own(createCinderPractice());archipelagoActivity=scope.own(createArchipelagoActivity(root));
  const airTraffic=scope.own(createElyndraAirTraffic());
+ const transport=scope.own(mountTransport({zone:ELYNDRA,rows:ELYNDRA_CRAFT,ground:groundHeight,support:(x,z)=>Math.abs(x)<ELYNDRA_EDGE&&Math.abs(z)<ELYNDRA_EDGE&&groundHeight(x,z)>=1?groundHeight(x,z):null,acquire}));
  const coastalProps=scope.own(placeAssets({parent:root,zone:ELYNDRA,rows:[...COASTAL_PROPS,...CINDER_PROPS,...ARCHIPELAGO_PROPS,...CONSERVATION_PROPS,...ELYNDRA_CRAFT],ground:groundHeight,acquire}));
  scope.own(()=>{for(const p of G.places.filter(q=>q.zone===ELYNDRA)){p.people=[];p.nodes=[];p.links=[];}});
  for(const r of REGIONS){
@@ -188,7 +190,7 @@ function update(dt,cam){if(!scene)return;scene.update(cam,G.time);const f=flags(
  if(companion){const p=G.player.pos,desired=p.clone().add(V3(2,-1.1,2));desired.y=groundHeight(desired.x,desired.z);companion.visible=G.mode==='foot'&&desired.y>0&&!solid(desired.x,desired.y+1,desired.z,.45,.8).length;if(companion.visible){const dist=companion.position.distanceTo(desired);if(dist>30)companion.position.copy(desired);else if(dist>1&&lineClear(companion.position.clone().add(V3(0,1,0)),desired.clone().add(V3(0,1,0))))companion.position.lerp(desired,Math.min(1,dt*2));animatePerson(companion,{speed:dist>1?1:0},dt);}}
  // One local optional catalog prop, acquired via shared budgets and released before
  // changing regions; the native merchant and survey geometry remains functional.
- dressing.update(cam);compact.update(dt,cam);coastalShift.update(dt,cam);coastalProps.update(dt,cam);archipelagoActivity.update(dt,cam);airTraffic.update(dt,cam);
+ dressing.update(cam);compact.update(dt,cam);coastalShift.update(dt,cam);coastalProps.update(dt,cam);transport.update(dt,cam);archipelagoActivity.update(dt,cam);airTraffic.update(dt,cam);
 }
 function objective(){const s=CAMPAIGN[flags().step];if(s)return {title:s.title,text:s.text};const active=compact?.objective();if(active)return {title:active.title,text:active.text};const f=flags(),id=consultationStage(f);if(!id){const q=coastalShift?.objective()||cinderPractice?.objective()||archipelagoActivity?.objective();return q?{title:q.title,text:q.text}:null;}const r=region(id);return{title:'The Unpublished Interval',text:r.act===0?'Return to Sere with both accounts.':submitted(f,id)?'Ask '+r.person+' about the missing interval.':'Read and submit the '+r.name+' field study, then consult '+r.person+'.'};}
 function marker(){const f=flags(),s=CAMPAIGN[f.step];if(s){const r=region(s.region);return{pos:V3(...(r.act===0?npcPoint(r):researchPoint(r))),label:s.title};}const active=compact?.marker();if(active)return active;const id=consultationStage(f);if(!id)return coastalShift?.marker()||cinderPractice?.marker()||archipelagoActivity?.marker()||null;const r=region(id);return{pos:V3(...(r.act===0||studied(f,id)?npcPoint(r):sidePoint(r))),label:'The Unpublished Interval'};}

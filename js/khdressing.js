@@ -5,6 +5,7 @@
 import { waystation } from './orbit-dressing.js';
 import { KPOS } from './khland.js';
 import { KHARUUN_CRAFT } from './craft-places.js';
+import { withTransport } from './transport-catalog.js';
 
 const p = (id, x, z, turn = 0, more) => Object.freeze({ id, at: [x, z], turn, ...more });
 export const ASHWATER_PLACES = Object.freeze([
@@ -28,8 +29,8 @@ export const ASHWATER_PLACES = Object.freeze([
   p('deck-lamp', -41.5, -13.5, 0, { range: 150 }),
   // Original craft (tools/blender): the courier set down west of the pad, the
   // settlement truck with its field bench, and the water crews' cabin.
-  p('ashwater-supply-skiff', -70, 6, 1, { range: 260 }),
-  p('ashwater-sand-hauler', -24, 31, 1, { range: 180 }),
+  withTransport(p('ashwater-supply-skiff', -70, 6, 1, { range: 260 })),
+  withTransport(p('ashwater-sand-hauler', -24, 31, 1, { range: 180 })),
   p('ashwater-field-cabin', -30, -34, 0, { range: 220 }),
   p('kharuun-scrub', -20, 48, 0, { solid: false, range: 130 }),
   p('kharuun-scrub', 44, 40, 0, { solid: false, range: 130 }),

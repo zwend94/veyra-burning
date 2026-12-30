@@ -2,7 +2,9 @@
 // Elyndra, Chandra, Habes and Kharuun's outer districts. Spots come from tools/forge/find-spots.cjs; `boxes` are
 // local [x0,y0,z0,x1,y1,z1] where a model is not one solid block. The props (shore-,
 // court-, house-, basin-) are converted CC0 models (tools/intake).
-const at = (id, x, z, range, more) => Object.freeze({ id, at: [x, z], range, ...more });
+import { withTransport } from './transport-catalog.js';
+// Registered transport rows also stand down while their vehicle is promoted to a live entity.
+const at = (id, x, z, range, more) => withTransport(Object.freeze({ id, at: [x, z], range, ...more }));
 const square = (x, z, half, y0, y1) => [x - half, y0, z - half, x + half, y1, z + half];
 const around = (count, radius, turn, make) => Array.from({ length: count }, (_, i) => {
   const a = i * Math.PI * 2 / count + turn;
@@ -23,6 +25,9 @@ export const ELYNDRA_CRAFT = Object.freeze([
   at('shore-lantern', 100, 54, 80),
   at('shore-bucket', 103, 45, 60),
   at('shore-basket', 99, 46, 60),
+  // Kenney CC0 vehicles (tools/intake/sources.mjs KENNEY).
+  at('ground-courier-van', -20, 32, 120, { turn: 1 }),
+  at('speeder-wing', -48, 40, 120, { turn: 2 }),
 ]);
 export const CHANDRA_CRAFT = Object.freeze([
   at('chandra-civic-courier', -20, 150, 220),
@@ -32,6 +37,8 @@ export const CHANDRA_CRAFT = Object.freeze([
   at('court-bench', -24, 14, 80),
   at('court-planter', -15, 14, 80),
   at('court-stool', 59, -10, 60),
+  at('ground-delivery-box', -5, 133, 120, { turn: 2 }),
+  at('speeder-runabout', -40, 125, 120, { turn: 3 }),
 ]);
 export const HABES_CRAFT = Object.freeze([
   at('habes-court-barge', 414, 292, 220),
@@ -42,6 +49,10 @@ export const HABES_CRAFT = Object.freeze([
   // On the table top.
   at('house-tea-set', 367, -312, 60, { y: 1.004, solid: false }),
   at('house-vase', 374, -309, 60),
+  at('ground-street-taxi', 45, 90, 120, { turn: 1 }),
+  at('ground-field-tractor', 62, 70, 120, { turn: 0 }),
+  at('ground-circuit-racer', 20, 95, 120, { turn: 3 }),
+  at('speeder-dart', 399, 284, 120, { turn: 2 }),
 ]);
 // Irongrave, the Glass Expanse, Redscar, the Forgotten Reach and the green cities.
 export const KHARUUN_CRAFT = Object.freeze([
@@ -56,4 +67,11 @@ export const KHARUUN_CRAFT = Object.freeze([
   at('basin-cask', 540, 428, 80),
   at('basin-pot', 772, -660, 60),
   at('basin-hand-truck', 558, 396, 80),
+  at('ground-flatbed', 545, 440, 120, { turn: 2 }),
+  at('speeder-miner', 500, 374, 120, { turn: 2 }),
+  at('speeder-freighter', 560, 430, 120, { turn: 1 }),
+  at('speeder-twin', 440, -400, 120, { turn: 3 }),
+  at('speeder-heavy', 775, -610, 120, { turn: 3 }),
+  at('ground-refuse-truck', 1648, 565, 120, { turn: 0 }),
+  at('speeder-cargo', 1874, 587, 120, { turn: 3 }),
 ]);

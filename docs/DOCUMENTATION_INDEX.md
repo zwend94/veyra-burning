@@ -76,6 +76,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/CONVERGENCE.md](CONVERGENCE.md): the first campaign, its contract, routing and evidence
 - [docs/GALACTIC_NARRATIVE_CINEMATICS.md](GALACTIC_NARRATIVE_CINEMATICS.md)
 - [docs/GROUND_TRANSPORT.md](GROUND_TRANSPORT.md)
+- [docs/TRANSPORT.md](TRANSPORT.md) — universal transport contract, catalog, promotion lifecycle, status and research items
 - [docs/HABES.md](HABES.md)
 - [docs/HUSH_BIBLE.md](HUSH_BIBLE.md)
 - [docs/KHARUUN.md](KHARUUN.md)

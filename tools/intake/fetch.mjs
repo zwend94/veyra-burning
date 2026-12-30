@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { SOURCES } from './sources.mjs';
+import { SOURCES, KENNEY, KENNEY_COMMIT } from './sources.mjs';
 
 const LOCK = new URL('./polyhaven-lock.json', import.meta.url);
 const HOST = 'https://dl.polyhaven.org/file/ph-assets/';
@@ -38,3 +38,27 @@ for (const { source } of Object.values(SOURCES)) {
   console.log(source, lock[source].files.length, 'files', lock[source].files.reduce((n, f) => n + f.bytes, 0));
 }
 writeFileSync(LOCK, JSON.stringify(lock, null, 1) + '\n');
+
+// Kenney models: one GLB per row, plus the palette texture beside it when the model has one.
+// Pinned to the mirror commit; the lock records every file's hash, size and URL.
+const KLOCK = new URL('./kenney-lock.json', import.meta.url);
+const klock = existsSync(KLOCK) && flag !== '--pin' ? JSON.parse(readFileSync(KLOCK)) : {};
+const MIRROR = 'https://raw.githubusercontent.com/shorepine/kenney/' + KENNEY_COMMIT + '/3d/';
+for (const [id, item] of Object.entries(KENNEY)) {
+  const entry = item.file + '.glb';
+  if (!klock[id]) {
+    const bytes = await get(MIRROR + item.kit + '/' + entry);
+    const size = bytes.readUInt32LE(12), doc = JSON.parse(bytes.subarray(20, 20 + size));
+    klock[id] = { kit: item.kit, entry, files: [entry, ...(doc.images ?? []).map(i => i.uri)].map(path => ({ path, url: MIRROR + item.kit + '/' + path })) };
+  }
+  for (const file of klock[id].files) {
+    const base = resolve(cache, id), path = join(base, file.path);
+    if (!path.startsWith(base + '/') || !file.url.startsWith(MIRROR) || file.path.includes('..')) throw Error('unsafe source entry: ' + id + ' ' + file.path);
+    const bytes = existsSync(path) ? readFileSync(path) : await get(file.url);
+    if (file.sha256 && (sha(bytes) !== file.sha256 || bytes.length !== file.bytes)) throw Error('source bytes differ from the lock: ' + path);
+    file.sha256 = sha(bytes); file.bytes = bytes.length;
+    mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, bytes);
+  }
+  console.log(id, klock[id].files.length, 'files', klock[id].files.reduce((n, f) => n + f.bytes, 0));
+}
+writeFileSync(KLOCK, JSON.stringify(klock, null, 1) + '\n');
