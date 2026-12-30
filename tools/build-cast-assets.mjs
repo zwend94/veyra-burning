@@ -19,7 +19,7 @@ const shade=(low,high,y0,y1,grain=.035)=>(x,y,z)=>{
   return new T.Color(low).lerp(new T.Color(high),t).multiplyScalar(g);
 };
 
-function figure(id,title,look,tier=0) {
+export function figure(id,title,look,tier=0) {
   const m=make(title,{shortColour:true});
   const root=m.group(id);                                  // 0
   const hips=m.group('hips',[0,.87,0],root);               // 1
@@ -95,7 +95,8 @@ function figure(id,title,look,tier=0) {
   add(head,block,[0,-.008,.116],[.054,.0075,.012],C.lip);
   add(head,BALL,[0,-.02,.107],[.05,.014,.022],look.lower);
   look.head(add,head);
-  if(tier>0){
+  if(tier>0&&look.detail)look.detail(add,{hips,head,upper,fore,leg},tier);
+  else if(tier>0){
     // Original dockhand workwear: add readable construction and fastening
     // details to the same moving rigid nodes. No rig, clip, actor marks,
     // identity, facial palette or collision changes.
