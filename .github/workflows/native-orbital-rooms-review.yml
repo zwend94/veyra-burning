@@ -1,0 +1,81 @@
+name: Review only — native orbital room ordinary paired routes
+on:
+  push:
+    branches: [review/native-orbital-rooms-ordinary]
+permissions:
+  contents: read
+jobs:
+  rooms:
+    name: Actual native room route (${{ matrix.side }}, ${{ matrix.device }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - side: baseline
+            device: phone
+            ref: 903776c4a34f37d03d53e78652b4d2707a1c902f
+          - side: baseline
+            device: desktop
+            ref: 903776c4a34f37d03d53e78652b4d2707a1c902f
+          - side: candidate
+            device: phone
+            ref: f8ce4d9114e00c0a9cbe1ebf19d17c124f1ac823
+          - side: candidate
+            device: desktop
+            ref: f8ce4d9114e00c0a9cbe1ebf19d17c124f1ac823
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{runner.os}}-ubuntu-24.04
+      - name: Prepare exact source and existing software browser
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+          PIN: ${{matrix.ref}}
+        run: |
+          set -euxo pipefail
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+          tree="$RUNNER_TEMP/rooms-exact"
+          git worktree add --detach "$tree" "$PIN"
+          test "$(git -C "$tree" rev-parse HEAD)" = "$PIN"
+          cp tests/orbital-service-rooms-review.cjs "$tree/tests/"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$tree/node_modules"
+          mkdir -p review-evidence
+          git -C "$tree" log -1 --format='%H %T' > review-evidence/source.txt
+      - name: Actual ordinary native room approach, render and return
+        env:
+          SIDE: ${{matrix.side}}
+          DEVICE: ${{matrix.device}}
+          ROOM_REVIEW_SOURCE: ${{matrix.ref}}
+        run: |
+          set +e
+          tree="$RUNNER_TEMP/rooms-exact"
+          (cd "$tree" && timeout 540 node tests/orbital-service-rooms-review.cjs "$DEVICE" "$SIDE") 2>&1 | tee review-evidence/rooms.log
+          rc=${PIPESTATUS[0]}
+          printf '%s\n' "$rc" > review-evidence/actual-exit.txt
+          cp "$tree"/tests/shots/room-* review-evidence/ 2>/dev/null || true
+          exit "$rc"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rooms-${{matrix.side}}-${{matrix.device}}
+          path: review-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+      - if: always()
+        run: echo 'Review-only, seeded existing registered dock, ordinary actual input thereafter, matched native camera and strict unforced software budget. Not physical hardware. Never merge diagnostic branch.' >> "$GITHUB_STEP_SUMMARY"
