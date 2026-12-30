@@ -1,4 +1,4 @@
-# Defect register (in progress)
+# Defect register
 
 Revision 0b186ac. Rechecked on main 50e4c5d: QA-02 and QA-07 reproduce (shots/main-ph-flight.png); of prologue.js, main.js, missions.js, deadweight.js, saves.js, player.js, input.js and ui.js, only ui.js changed.
 Synthetic step: Ashwater, Crownwater, Lantern Market and Glassmere were entered with VB.spawnAt for a look only (shots/pl-*.png); all loaded without page errors. Evidence labels: PLAY = observed in the running game, CALC = deterministic check in the game page, SRC = inferred from source.
@@ -22,6 +22,7 @@ Shots: shots/ph-flight.png, ph-after8.png
 Steps: land at Canopy Gardens, walk, pause, Quit to title, Continue.
 Expected: resume at or beside the quit/landing position.
 Observed (PLAY): quit at (-1823,241,-1810), about 16 m from Marsh; resumed at (-1636,241,-1760), Marsh 179 m away. The landing toast says "Checkpoints and landings save your game".
+Repeated on 50e4c5d with keys only: walked 30 m from the Halden pad, quit, Continue put the player back at the start point. This may be intended checkpoint behaviour; the toast does not say so.
 Shots: shots/d-marsh2.png, d-continued.png
 
 ## QA-04 Medium-low: a bystander takes the Board prompt on the way to the Kestrel
@@ -37,7 +38,7 @@ Ticket overlap: none found. PT016/PT017 ask for more activity, not protection.
 Steps: finish Odessa, fly to Canopy, look for Marsh on foot.
 Expected: no lethal side fight during the first delivery, before combat is taught.
 Observed (PLAY, one run; the encounter is random): "Street mugging" began during the delivery. Health 100 to 30 on first reaching Marsh, 15 after the dialogue, then death at the next objective. The test player never fired back, so a real player may survive. Respawn 180 m away, 20 cr fee. The fire/aim tip appeared only once the fight was on.
-SRC: js/missions.js newEvent() and events() hold encounters only for steps marked hot.
+SRC: js/missions.js events() rolls an encounter every 60 to 140 s and holds it only for steps marked hot.
 Shots: shots/d-marsh4.png, d-after-marsh.png, d-death.png, d-respawn.png
 
 ## QA-07 Medium-high: "Set waypoint" on a nearby destination does nothing
@@ -76,5 +77,12 @@ Observed (PLAY): "Talk to quill" (lowercase) in Halden; the dialogue header says
 - Free-play only (the prologue path does mark the planet): after a skip to Kharuun, "Continue toward the planet to descend" shows with no planet marker ahead (shots/d-kharuun.png). Heading may be affected by the test tool.
 
 ## Worked
+Mission 1 cantina fight won in 12 s at 64 health (story step set synthetically, then played with input). Prologue save, quit and Continue restored the checkpoint; Load game listed it.
 The whole prologue completed with no blocker: rings, interception, chart jump, descent, landing, relay, both ground fights, the Malek duel, listen and debrief (automated pilot and walker).
 Prologue briefing, Halden skip, Odessa dialogue, chase, clamp shooting, patrol escape, escort, long flight and landing, Continue keeping objective and credits. No uncaught page errors seen.
+
+## Not covered
+- Hardware performance, frame pacing and memory: not measurable here. Heap readings were coarse and are not reported.
+- Production site and the private claude.ai copy.
+- Phone flight and phone ground combat beyond layout: the automated pilot cannot drive touch flight.
+- Ordinary-play descent to a planet outside the prologue.
