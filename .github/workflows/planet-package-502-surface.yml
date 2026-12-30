@@ -1,4 +1,4 @@
-name: Review only — #502 existing surface recovery and Habes route
+name: 'Review only — #502 existing surface recovery and Habes route'
 on:
   push:
     branches: [review/planet-package-502-surface]
@@ -82,4 +82,5 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - if: always()
-        run: echo 'Review-only: unchanged exact existing fixture, Elyndra failed load/retry/Continue or Habes chart/fixture descent/ordinary walking/touch audience. No hardware or standalone budget claim. Never merge diagnostic branch.' >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo 'Review-only: unchanged exact existing fixture, Elyndra failed load/retry/Continue or Habes chart/fixture descent/ordinary walking/touch audience. No hardware or standalone budget claim. Never merge diagnostic branch.' >> "$GITHUB_STEP_SUMMARY"
