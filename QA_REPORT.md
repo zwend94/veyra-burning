@@ -1,3 +1,8 @@
+## Frontier shelter supply services
+
+- Negative control: unchanged main with the new native assertion reached the original Glass Expanse shelter by the existing collision solver, opened its register and failed on the absent real supply option. Candidate `node tests/kharuun-frontier.mjs` passed the new Glass and Redscar walk-in/return, registered dialogue, exact shared market buy/sell/stock, Format-2 write/read, and stale/dead/remote/disposed callback refusals, retained Irongrave and all existing regional campaign, road, collision, asset lease/eviction and traffic tests.
+- Two additional real service handles on existing sheltered sites (3/4 locally measured accessible public spaces), not new merchant inventory, full storefront coverage or geometry changes. Zenith uses the existing shared commodity/commerce API; regional physical collection services require no separate station fixture. GitHub connected metadata/file reads, then scoped sparse checkout/native verification; provider cost not reported, no external creative jobs/assets or spend. Ordinary browser touch/desktop, production and physical device acceptance not yet established.
+
 ## Gameplay depth: remembered consequences (PR #425) — 2026-12-29
 
 Scope: persistent deeds and world remarks, build-dependent encounter approaches, friend assistance, market crises, warrant follow-ups, friend calls and the safehouse home table. Not merged or deployed.

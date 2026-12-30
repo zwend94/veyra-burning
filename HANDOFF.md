@@ -1,5 +1,9 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Kharuun public supply shelter follow-up
+
+Existing Glass Expanse and Redscar public shelter notices now expose real local shared commerce, adding two functional local spaces (3/4 measured regionally, not a universe-wide total). Exact native walk, use, buy/sell, persistence and return passed; ordinary browser and physical-device verification remain outstanding. No new save authority, geometry, market or storyline. See [Kharuun](docs/KHARUUN.md#glass-expanse-and-redscar-public-supply-services-frontier-follow-up) and [QA](QA_REPORT.md#frontier-shelter-supply-services). The remaining Halden laundry/key-cutting signs require authentic services, not fake retail.
+
 ## Gameplay depth: remembered consequences — 2026-12-29
 
 Branch `design/gameplay-depth`, draft PR #425. Not merged or deployed. Design and status: [docs/design/gameplay-depth](docs/design/gameplay-depth/README.md). Deeds (`js/deeds.js`, `js/deeds-veyra.js`), build approaches (`js/approaches.js`), helpers (`js/assist.js`), market crises (`js/crisis.js`), friends' requests (`js/calls.js`) and home parcels (`js/table.js`). Saves stay format 2; one optional table, `flags.deeds`. A new world adds rows through `registerDeeds`, `registerApproaches`, `registerHelper`, `registerCrisis`, `registerCall` and `registerTableItem`. Zenith coverage: exception — these read normal saves and add no sandbox state. Open: field cases (E8) and passengers (E9) need written content; ground surprises off Veyra (E10) belong on the lifecycle work in #424.

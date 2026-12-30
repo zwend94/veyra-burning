@@ -103,19 +103,26 @@ export function createAct45(){
    handle(r.contact,'Talk to '+names[i],()=>witness(i));
    handle(r.market,'Browse '+r.name+' Supply',()=>G.api.shop(r.id+'_supply'));
  }
- const salvage={x:F[0].x+42,z:F[0].z+44};handle(salvage,'Inspect the salvage sorting register',()=>choose('Salvage sorting register','Returned tags stay with their household crates. The public ledger records the inventory number and the condition of recovered parts; no crew can infer an owner from a broken mark.',[]));
- const gauge={x:F[1].x+39,z:F[1].z-35};handle(gauge,'Read the canyon wash notice',()=>choose('Public wash watch','A dry-weather observation is dated at the shelter before crews return to the road. It cannot promise conditions tomorrow. The route witness holds the source record.',[]));
- // The original north-door reclamation hall is a public collection point,
- // not a second merchant: both counters use the yard's existing register.
+ // Each authored public shelter is a collection point for its own existing
+ // regional register. No duplicate merchant, stock, market or campaign state.
+ function publicSupply(q,label,title,text,index){
+   const r=F[index],mid=r.id+'_supply';
+   handle(q,label,()=>{
+     const session=G.flags;
+     const available=()=>!disposed&&G.flags===session&&G.player?.alive!==false&&near(q);
+     if(!available())return;
+     choose(title,text+' This public counter draws from the same stock and posted prices as '+r.name+' Supply outside; nothing is charged until you make a purchase.',[
+       {t:'Browse the shared '+r.name+' supply register',f:()=>{if(available())G.api.shop(mid);}}
+     ]);
+   });
+ }
+ const salvage={x:F[0].x+42,z:F[0].z+44};
+ publicSupply(salvage,'Inspect the salvage sorting register','Salvage sorting register','Returned tags stay with their household crates. The public ledger records the inventory number and the condition of recovered parts; no crew can infer an owner from a broken mark. The sheltered collection shelf offers inspected maintenance supplies for crews.',0);
+ const gauge={x:F[1].x+39,z:F[1].z-35};
+ publicSupply(gauge,'Read the canyon wash notice','Public wash watch','A dry-weather observation is dated at the shelter before crews return to the road. It cannot promise conditions tomorrow. The route witness holds the source record. Drivers can collect travel provisions and first aid before leaving the shelter.',1);
  const hall={x:F[2].x-24,z:F[2].z+40};
- handle(hall,'Inspect public reclamation counter',()=>{
-   const session=G.flags;
-   const available=()=>!disposed&&G.flags===session&&G.player?.alive!==false&&near(hall);
-   if(!available())return;
-   choose('Public Reclamation Hall','Collected repair fittings are catalogued here. The public collection counter draws from the same stock and posted prices as Irongrave Supply outside; nothing is charged until you make a purchase.',[
-     {t:'Browse the shared Irongrave supply register',f:()=>{if(available())G.api.shop('irongrave_supply');}}
-   ]);
- });
+ publicSupply(hall,'Inspect public reclamation counter','Public Reclamation Hall','Collected repair fittings are catalogued here.',2);
+
  function hadda(){
    if(!ready())return null;
    if(A()===0)return {text:'The Reach is closed. Irongrave’s fee register still does not match the road receipts. Visit Glass Expanse, Redscar Canyon, and the yard itself.',opts:[{t:'Open Irongrave’s ledger inquiry',f:()=>{if(ready()&&!A()){k().act4={step:1,receipts:0};G.api.metricMission?.('start','kharuun-main-4');G.api.save();}}}]};
