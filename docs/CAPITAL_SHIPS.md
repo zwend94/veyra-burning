@@ -1,6 +1,18 @@
 # Capital ships — authoritative expansion
 Owner-approved 2026-12-27, start main `e2c1df7`. This is a parallel expansion of master step 6, not a change to release order. Source data: [capital catalogue](../js/capital-catalog.js). Design profiles, makers, and deck arrangements are provisional original commercial variants; no new faction allegiances, political claims or Hush revelations.
 
+## Alignment with the 50-world roadmap (owner, 2026-12-30)
+The owner requires capital ships, and all later orbital and capital-fleet work, to be modelled on the newest version of the expanded 50-world roadmap. That is currently [the expansion specification](GALACTIC_EXPANSIONS.md) with `planetaryRequirements` in the [catalogue data](data/galactic-campaign-catalogue.json); check for a newer version before each fleet change. All fifty worlds and their region labels are still proposals: fleet work fits their contracts, activates none of them and shows none of their names in play.
+
+| Roadmap contract | Fleet implementation |
+| --- | --- |
+| Ten planning regions | [capital-roadmap.js](../js/capital-roadmap.js) gives every hull the regions its role serves; every region has at least two hulls. Authoring metadata only |
+| Skip-drive hull profile (class, range, energy, speed) | `capitalSkipHulls()` supplies all fifteen to `createSkipDrive`; no runtime corridor calls it yet |
+| A pack adds its own orbit | `registerCapitalOrbit(zone, {name, anchor, yards})` in [capital-state.js](../js/capital-state.js), before the save is restored. A berth saved in an unregistered orbit returns home |
+| Shared traffic, economy and scene lifecycle | Berths, ship services and stores use the existing registries; a new world adds data, not a second fleet system |
+
+`node tests/capital-roadmap.mjs` holds these.
+
 ## Audit and continuity
 - Existing NPC craft are independent: Iron Meridian, Vigil, Censure, Long Patience, Cinder Dock, Old Sorrow, Dry Measure, Red Lintel and other registered orbital destinations remain as authored. Preserve their missions and docking access. The Measured Horizon is Valech's story ship, not an owner-available duplicate.
 - `capitals.js` contains authored procedural exterior and dock geometry, including real walkable hangars, corridors and rooms; `space.js` and registered planetary orbits create their geometry and collision providers. `orbit-facilities.js` derives translated places and chart approaches. Reuse these; do not attach capital hulls to small-ship `VEH` surface-pad physics.

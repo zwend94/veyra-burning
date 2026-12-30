@@ -6,8 +6,18 @@ export const CAPITAL_BERTH = 'owned-capital-berth';
 export const CAPITAL_HOME_ZONE = 'space';
 // Authored, cleared private berth anchors; unregistered raw save coordinates
 // are never trusted. All five registered worlds share the same berth rules.
-export const CAPITAL_ZONES = Object.freeze(['space','kharuun-orbit','elyndra-orbit','chandra-orbit','habes-orbit']);
-export const capitalOrbitName=zone=>({space:'Veyra','kharuun-orbit':'Kharuun','elyndra-orbit':'Elyndra','chandra-orbit':'Chandra','habes-orbit':'Habes'}[zone]||'Unknown');
+// The five shipped orbits, then any a world pack registers. A berth saved in an orbit that is not
+// registered this session returns to the home berth, as the skip drive returns to a permitted anchor.
+const ORBITS=new Map(Object.entries({space:['Veyra',['cinder','zenith']],'kharuun-orbit':['Kharuun',['dry-measure','copper-ledger']],'elyndra-orbit':['Elyndra',['open-water-station','chart-assembly']],'chandra-orbit':['Chandra',['chandra-parallax']],'habes-orbit':['Habes',['marrowlight-exchange']]}).map(([zone,[name,yards]])=>[zone,{name,yards}]));
+export const CAPITAL_ZONES = [...ORBITS.keys()];
+export const capitalOrbitName=zone=>ORBITS.get(zone)?.name||'Unknown';
+export const capitalOrbitAnchor=zone=>ORBITS.get(zone)?.anchor||null;
+export function registerCapitalOrbit(zone,{name,anchor,yards=[]}={}) {
+  if(typeof zone!=='string'||!/^[a-z][a-z0-9-]*-orbit$/.test(zone)||ORBITS.has(zone)||typeof name!=='string'||!name||
+    !Array.isArray(anchor)||anchor.length!==3||!anchor.every(Number.isFinite)||!Array.isArray(yards)||!yards.every(y=>typeof y==='string'&&y))
+    throw new Error('Invalid capital orbit: '+zone);
+  ORBITS.set(zone,{name,anchor:Object.freeze([...anchor]),yards:[...yards]});CAPITAL_ZONES.push(zone);
+}
 // Only actual playable implementations may be listed.
 export const CAPITAL_AVAILABLE = Object.freeze(Object.keys(CAPITAL_HULLS));
 // Personal storage slots, not freight capacity. The available hull registry
@@ -184,8 +194,7 @@ export function relocateCapital(state,zone) {
   if(!plain(state?.flags)||!CAPITAL_ZONES.includes(zone)||!activeCapital(state)||zone===capitalLocation(state))return false;
   const next=capitalFleet(state),h=next.owned[next.active];delete next.zone;delete h.zone;delete h.meal;delete h.harvest;h.wear=Math.min(9,(h.wear||0)+1);if(zone!==CAPITAL_HOME_ZONE){next.zone=zone;next.owned[next.active].zone=zone;}state.flags.capitalFleet=next;return true;
 }
-const yards=Object.freeze({space:['cinder','zenith'],'kharuun-orbit':['dry-measure','copper-ledger'],'elyndra-orbit':['open-water-station','chart-assembly'],'chandra-orbit':['chandra-parallax'],'habes-orbit':['marrowlight-exchange']});
-export const capitalYard=facility=>CAPITAL_ZONES.includes(facility?.zone)&&yards[facility.zone].includes(facility.id);
+export const capitalYard=facility=>!!ORBITS.get(facility?.zone)?.yards.includes(facility.id);
 export const capitalStoredLocation=(state,id)=>capitalFleet(state).owned[id]?.zone||CAPITAL_HOME_ZONE;
 export function capitalDeploymentOffer(state,id,facility){
   const fleet=capitalFleet(state),owned=Object.hasOwn(fleet.owned,id);
