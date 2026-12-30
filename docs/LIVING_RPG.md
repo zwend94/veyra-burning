@@ -167,3 +167,5 @@ Each is reversible and built as written unless the owner says otherwise.
 | The arc start to end on two different endings, a death at a checkpoint, save and reload mid-mission, no reward twice | `tests/kindling.cjs` |
 | Three Names by input | `tests/kindling.cjs` or its own job |
 | Nothing else broke | full suite compared with the `main` run; budgets |
+
+**Equipment comparison and prerequisites.** Character Gear respects the selected physical ship bay; unfiltered Gear and Inventory show both explicitly labelled comparisons. Moving an already fitted module leaves its previous bay empty. Unmet existing progression requirements are visible before attempting equipment; a denied request does not apply stats or save. Legitimate equip and unequip still use the established equipment and save APIs. See [QA](../QA_REPORT.md#gear-eligibility-and-physical-ship-bay-comparison--recovery) for acceptance status.

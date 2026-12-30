@@ -11,6 +11,41 @@ require('./lib.cjs').run(async p=>{
  await p.waitForFunction(()=>+document.querySelector('.gear-preview canvas')?.dataset.frames>0,null,{timeout:30000});
  const uid=await p.evaluate(()=>R.rpgState().inventory.find(i=>i.id==='veyra_work_coat').uid);
  await p.shot('rpg-'+tag+'-before');
+ // Explicit controlled owned-gear fixture: locked until the existing Hush gate,
+ // and two distinct actual bay fittings. All subsequent interaction is real input.
+ const extra=await p.evaluate(()=>{const relic=R.give('veyra_hush_relic'),plate=R.give('plate_mod'),screen=R.give('screen_mod'),jet=R.give('jet_mod');R.equip(plate.uid,'ship1');R.equip(screen.uid,'ship2');VB.G.flags.hush=0;return {relic:relic.uid,plate:plate.uid,screen:screen.uid,jet:jet.uid,plateName:plate.name,screenName:screen.name};});
+ await key('slot-relic');
+ const locked=p.locator('[data-k="item-'+extra.relic+'"]'),lockedCard=locked.locator('xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," card ")][1]');
+ p.ok(await locked.getAttribute('aria-disabled')==='true'&&(await lockedCard.innerText()).includes('The Hush has not found you yet'),'paper doll gives the exact existing Hush requirement before equipping');
+ const denied=await p.evaluate(()=>{const G=VB.G,original=G.api.save;window.deniedGear={original,calls:0};G.api.save=(...a)=>{deniedGear.calls++;return original(...a);};return {rpg:R.rpgSave(),rev:R.equipmentRevision(),hp:VB.P.maxHp};});
+ // Playwright intentionally refuses clicks on aria-disabled controls. Send
+ // ordinary pointer/touch input at its actual visible bounds to prove guard
+ // behavior for all input devices; no JS equip call or action bypass.
+ await locked.scrollIntoViewIfNeeded();const hit=await locked.boundingBox();if(touch)await p.touchscreen.tap(hit.x+hit.width/2,hit.y+hit.height/2);else await p.mouse.click(hit.x+hit.width/2,hit.y+hit.height/2);
+ await p.waitForTimeout(220);
+ const kept=await p.evaluate(()=>{const q={rpg:R.rpgSave(),rev:R.equipmentRevision(),hp:VB.P.maxHp,calls:deniedGear.calls};VB.G.api.save=deniedGear.original;delete window.deniedGear;return q;});
+ p.ok(kept.calls===0&&kept.rev===denied.rev&&kept.hp===denied.hp&&JSON.stringify(kept.rpg)===JSON.stringify(denied.rpg),'denied equipment changes neither saved state, gameplay stats nor the equipment revision');
+ await p.evaluate(()=>{VB.G.flags.hush=1;});await key('tab-gear');await key('item-'+extra.relic);
+ p.ok(await p.evaluate(uid=>R.equippedItem('relic')?.uid===uid,extra.relic),'existing gate opens and the same real gear button equips the relic');
+ await key('slot-ship2');
+ const fit=p.locator('[data-k="item-'+extra.jet+'-ship2"]'),shipCard=fit.locator('xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," card ")][1]');
+ const comparison=await shipCard.innerText();
+ p.ok(comparison.includes('Bay 2: against your '+extra.screenName)&&!comparison.includes(extra.plateName)&&await shipCard.locator('[data-k="item-'+extra.jet+'-ship1"]').count()===0,'selected bay 2 compares only the actual displaced module and action');
+ await key('item-'+extra.jet+'-ship2');
+ p.ok(await p.evaluate(({plate,jet})=>R.equippedItem('ship1')?.uid===plate&&R.equippedItem('ship2')?.uid===jet,extra),'ordinary selected-bay fit leaves the other bay untouched');
+
+ // Inventory exposes both actual target bays, including the occupied source
+ // bay. Move the equipped module through ordinary input and restore both.
+ await key('tab-inventory');await key('inv-f-gear');
+ const plateFit=p.locator('[data-k="inv-fit-'+extra.plate+'-ship2"]'),plateCard=plateFit.locator('xpath=ancestor::div[contains(concat(" ",normalize-space(@class)," ")," card ")][1]');
+ const packText=await plateCard.innerText();
+ p.ok(packText.includes('Fitted in bay 1. Moving it leaves that bay empty.')&&packText.includes('Bay 1: equipped here')&&packText.includes('Bay 2: against your ' + await p.evaluate(()=>R.equippedItem('ship2').name)),'inventory comparisons identify both actual bays and moving consequence');
+ await key('inv-fit-'+extra.plate+'-ship2');
+ p.ok(await p.evaluate(({plate})=>!R.equippedItem('ship1')&&R.equippedItem('ship2')?.uid===plate,extra),'moving actual fitted module empties former bay');
+ await key('inv-fit-'+extra.plate+'-ship1');await key('inv-fit-'+extra.jet+'-ship2');
+ p.ok(await p.evaluate(({plate,jet})=>R.equippedItem('ship1')?.uid===plate&&R.equippedItem('ship2')?.uid===jet,extra),'ordinary Inventory restores both distinct modules');
+ await key('tab-gear');
+
  await key('slot-coat');await key('item-'+uid);
  const state=()=>p.evaluate(()=>({uid:R.equippedItem('coat')?.uid,quality:R.itemQuality(R.equippedItem('coat')),model:VB.P.rig.userData.equipment?.coat?.key,preview:document.querySelector('.gear-preview canvas')?.dataset.equipment,yaw:document.querySelector('.gear-preview canvas')?.dataset.yaw,hp:VB.P.maxHp}));
  const a=await state();p.ok(a.uid===uid&&a.model&&a.preview.includes('coat'),'gear screen equips the actual articulated model and preview');
@@ -35,4 +70,5 @@ require('./lib.cjs').run(async p=>{
  await press('button:has-text("Continue")');await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen(),null,{timeout:30000,polling:100});
  await p.evaluate(async()=>{window.R=await import('/js/rpg.js')});
  p.ok(await p.evaluate(()=>R.equippedItem('coat')?.quality==='professional'&&R.equippedItem('utility')?.id==='veyra_local_0'&&R.rpgState().loadouts.some(l=>l.name==='Field')&&!!VB.P.rig.userData.equipment?.utility),'Continue restores upgraded equipment, scanner, loadout and articulated appearance');
+ p.ok(await p.evaluate(({plate,jet,relic})=>R.equippedItem('ship1')?.uid===plate&&R.equippedItem('ship2')?.uid===jet&&R.equippedItem('relic')?.uid===relic,extra),'Continue restores the legitimately equipped relic and the exact two bay choices');
 },touch?{w:390,h:844,touch:true,tap:true}:undefined).catch(e=>{console.error(e);process.exit(1);});

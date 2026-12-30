@@ -19,9 +19,11 @@ const SORTS = { kind: 'Kind', name: 'Name', rarity: 'Rarity', value: 'Value' };
 export const SLOT = { blade: 'keystone', grip: 'grip', frame: 'blade form', gun: 'gun mod', visor: 'visor', coat: 'coat', boots: 'boots', charm: 'charm', rig: 'ship rig', ship: 'ship module',head:'helmet',neck:'neck',hands:'gauntlets',legs:'leggings',back:'backpack',mainhand:'main hand',offhand:'off hand',ring:'ring',relic:'relic',utility:'utility' };
 const LOW = new Set(['dmgTaken', 'heavyCharge', 'focusCost', 'gunSpread', 'pulseRecharge', 'dashCooldown', 'rollCooldown', 'skipCharge', 'lockTime', 'shipHeat']);
 // Lines for a piece of gear, against what is worn in its slot now
-export function compare(box, it, effect, own) {
-  const slot = it.slot === 'ship' ? 'ship1' : it.slot, now = own ? null : R.equippedItem(slot);
-  if (!own) $('small', '', box, now ? `Against your ${now.name}` : 'Nothing worn in that slot');
+export function compare(box, it, effect, own, target) {
+  const selectedBay = it.slot === 'ship' && ['ship1', 'ship2'].includes(target);
+  const slot = it.slot === 'ship' ? (selectedBay ? target : 'ship1') : it.slot, now = own ? null : R.equippedItem(slot);
+  if (selectedBay) $('small', '', box, `Bay ${slot === 'ship1' ? 1 : 2}: ${own ? 'equipped here' : now ? 'against your ' + now.name : 'empty'}`);
+  else if (!own) $('small', '', box, now ? `Against your ${now.name}` : 'Nothing worn in that slot');
   for (const k of new Set([...Object.keys(it.fx), ...Object.keys(now?.fx || {})])) {
     const a = it.fx[k] || 0, was = now?.fx[k] || 0, d = a - was, line = $('p', '', box, a ? effect(k, a) : `Loses ${effect(k, was)}`);
     if (now && a && Math.abs(d) > 1e-6) { const good = LOW.has(k) ? d < 0 : d > 0; $('span', good ? 'up' : 'down', line, good ? '  better' : '  worse'); }
@@ -112,13 +114,21 @@ export function inventory(body, redraw, view, { effect }) {
     if (r.kind === 'gear') {
       const it = r.it, on = r.on, why = R.unmet(R.ITEMS[it.id]?.req);
       $('small', '', card, `${cap(R.RARITY[it.rarity])} ${SLOT[it.slot] || it.slot}${on ? ', equipped' : ''}. Worth about ${R.sellValue(it)} cr`);
-      compare(card, it, effect, !!on);
+      if (it.slot === 'ship') {
+        if (on) $('small', '', card, `Fitted in bay ${on === 'ship1' ? 1 : 2}. Moving it leaves that bay empty.`);
+        for (const bay of ['ship1', 'ship2']) compare(card, it, effect, on === bay, bay);
+      } else compare(card, it, effect, !!on);
       if (R.ITEMS[it.id]?.signature) $('small', '', card, 'Signature: ' + R.ITEMS[it.id].signature);
       if (it.desc) $('small', '', card, it.desc);
-      if (why && !on) $('small', 'why', card, why);
+      if (why && (!on || it.slot === 'ship')) $('small', 'why', card, why);
       const a = acts(card);
       if (on) button(a, 'Unequip', 'btn small', 'inv-off-' + it.uid, () => { R.unequip(on); applyStats(); G.api.save?.(); done(`Took off ${it.name}`); });
-      const wear = (k, text, key) => button(a, text, 'btn small', key, () => moved({ ok: !!R.equip(it.uid, k), why }, `Equipped ${it.name}`)).setAttribute('aria-disabled', !!why);
+      const wear = (k, text, key) => button(a, text, 'btn small', key, () => {
+        const blocked = R.unmet(R.ITEMS[it.id]?.req);
+        if (blocked) return moved({ ok: false, why: blocked }, '');
+        const fitted = R.equip(it.uid, k);
+        moved({ ok: !!fitted, why: 'Equipment unavailable' }, `Equipped ${it.name}${k ? ' · Bay '+(k==='ship1'?1:2) : ''}`);
+      }).setAttribute('aria-disabled', !!why);
       if (it.slot === 'ship') { for (const [i, k] of ['ship1', 'ship2'].entries()) if (on !== k) wear(k, `Fit bay ${i + 1}`, `inv-fit-${it.uid}-${k}`); }
       else if (!on) wear(undefined, 'Equip', 'inv-on-' + it.uid);
       const dk = 'inv-drop-' + r.key;
