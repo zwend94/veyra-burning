@@ -23,6 +23,8 @@ export function callFrom(person, flags = G.flags) {
   return { ...c, name: R.def(c.item)?.name || c.item, have, canGive: have >= c.n, canOwn: Checks.met(c.own.need), ownWhy: Checks.tag(c.own.need) };
 }
 // way: 'give' (hand over what they asked for) or 'own'
+export const settled = (person, flags = G.flags) => table.filter(c => c.person === person).map(c => [c, recorded(key(c), flags)])
+  .filter(([, r]) => r).map(([c, r]) => (r.value === 'own' ? c.own.after : c.after)).pop() || null;
 export function answer(person, way) {
   const c = callFrom(person); if (!c) return { ok: false, why: 'Nothing is waiting' };
   if (way === 'own' ? !c.canOwn : !c.canGive) return { ok: false, why: way === 'own' ? `Needs ${c.ownWhy}` : `Needs ${c.n} ${c.name}` };
@@ -31,7 +33,8 @@ export function answer(person, way) {
   if (way !== 'own') R.takeItem(c.item, c.n);
   record(key(c), way === 'own' ? 'own' : 'give');
   Rel.nudge(person, 6, key(c));
-  return { ok: true, line: way === 'own' ? c.own.thanks : c.thanks, got: r.got };
+  const paid = [...(c.reward.credits ? [`${c.reward.credits} cr`] : []), ...r.got];
+  return { ok: true, line: (way === 'own' ? c.own.thanks : c.thanks) + (paid.length ? ` (Received: ${paid.join(', ')}.)` : ''), got: r.got };
 }
 
 registerDeeds(flags => table.flatMap(c => {

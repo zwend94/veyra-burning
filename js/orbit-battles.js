@@ -105,8 +105,6 @@ export function createOrbitBattles(H) {
         if (!d.on) {
           if (G.zone !== 'space' || !flying() || P.pos.distanceTo(at) > 900) return false;
           d.on = true; engaged = { kind, flags: G.flags }; spec.begin(s, b);
-          const helper = helperFor('sky', {}, G.flags);
-          if (helper?.effect === 'repair') { G.api.repair(); G.api.radio(helper.name, helper.line); }
           return false;
         }
         const far = G.zone !== 'space' || d.all.some(e => e.removed);
@@ -115,7 +113,12 @@ export function createOrbitBattles(H) {
           if (far || (d.away += dt) > 15) return lose(s, 'You left them to it.');
         } else d.away = 0;
         const v = G.veh;
-        if (!d.low && v && v.hull < v.hullMax * .35) { d.low = true; say(spec.low, spec.cap, true); }
+        if (!d.low && v && v.hull < v.hullMax * .35) {
+          d.low = true;
+          // a friend patches the ship once, when it is needed; otherwise the usual warning
+          const helper = helperFor('sky', {}, G.flags);
+          if (helper?.effect === 'repair') { G.api.repair(); G.api.radio(helper.name, helper.line); } else say(spec.low, spec.cap, true);
+        }
         d.clock += dt; if (spec.hot(d)) crossfire(d.all, dt); spec.run(s, b, dt); return false;
       },
       sub: () => (out.end ? '' : !s.d.on ? '' : spec.sub(s)),

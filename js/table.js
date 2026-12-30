@@ -1,6 +1,6 @@
 // Things that wait for you at home (docs/design/gameplay-depth): notes and parcels from people your deeds touched,
-// including what became of a warrant after you closed it. Each is claimed once (commerce's granted record). Nothing
-// expires, costs upkeep, or needs a home until you have one. Tests: tests/table.mjs.
+// including what became of a warrant after you closed it. Each is claimed once (commerce's granted record). What a choice
+// earned waits even if a later choice differs; nothing costs upkeep. A district parcel waits while the district is free. Tests: tests/table.mjs.
 import { G } from './core.js';
 import { grant } from './commerce.js';
 import { deeds, recorded } from './deeds.js';
@@ -9,12 +9,16 @@ const rows = [];
 // { id: deed id, from, note, reward?, when?: value of the recorded deed }
 export function registerTableItem(r) { if (r?.id && r.from && r.note) rows.push(r); }
 export const tableItems = () => rows.slice();
-const key = r => `table.${r.id}${r.when ? '.' + r.when : ''}`;
+// talking somebody in and paying them out leave the same parcel, so they share one claim
+const key = r => `table.${r.id}${r.when ? '.' + (r.when === 'pay' ? 'talk' : r.when) : ''}`;
 
 export function waiting(flags = G.flags) {
-  const done = new Set(deeds(flags).map(d => d.id));
-  return rows.filter(r => done.has(r.id) && (!r.when || recorded(r.id, flags)?.value === r.when) && !flags.granted?.[key(r)])
-    .map(r => ({ ...r, key: key(r) }));
+  const done = new Set(deeds(flags).map(d => d.id)), seen = new Set();
+  return rows.filter(r => {
+    const k = key(r), earned = r.when ? !!recorded(`got.${r.id}.${r.when}`, flags) : done.has(r.id);
+    if (!earned || flags.granted?.[k] || seen.has(k)) return false;
+    seen.add(k); return true;
+  }).map(r => ({ ...r, key: key(r) }));
 }
 export function claim(k) {
   const r = waiting().find(q => q.key === k);

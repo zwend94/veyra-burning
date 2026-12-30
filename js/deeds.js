@@ -14,6 +14,8 @@ export function record(key, value, place, flags = G.flags) {
   if (!KEY.test(String(key)) || !KEY.test(String(value)) || (place && !KEY.test(String(place)))) return false;
   if (!plain(flags.deeds)) flags.deeds = {};
   flags.deeds[key] = place ? `${value}@${place}` : String(value);
+  // the latest choice is what people talk about; that each one was ever made is what parcels at home go by
+  const ever = `got.${key}.${value}`; if (KEY.test(ever)) flags.deeds[ever] = '1';
   return true;
 }
 export function recorded(key, flags = G.flags) {

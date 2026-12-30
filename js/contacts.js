@@ -2,7 +2,7 @@
 import * as Rel from './relations.js';
 import { bondOf, BONDS, courier, giftList, give, giftsGiven, favor, askFavor, perkText, rankWith } from './bonds.js';
 import { merchant } from './merchants.js';
-import { callFrom, answer } from './calls.js';
+import { callFrom, answer, settled } from './calls.js';
 
 export function openContacts(onClose) {
   // the character screen that asked for this has to close first
@@ -41,6 +41,7 @@ function board({ $, button, openSheet }, audio, G, onClose) {
     const shops = b.shops.map(id => merchant(id)?.name).filter(Boolean); if (shops.length) $('small', '', top, `${rank ? 'Better prices' : 'Friends pay less'} at ${shops.join(' and ')}`);
     if (b.kept) { const m = merchant(b.kept[0]); if (m) $('small', '', top, `${m.name} keeps something back for friends`); }
     if (f) { const k = button(top, f.name, 'btn small', 'favor', () => { const r = askFavor(c.id); done(r, r.line); }); k.disabled = !f.ok; if (!f.ok) $('small', '', top, f.why); }
+    const after = settled(c.id); if (after) $('small', 'call after', top, after);
     const call = callFrom(c.id);
     if (call) {
       $('p', 'note call', top, call.ask);

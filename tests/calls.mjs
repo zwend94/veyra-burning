@@ -32,3 +32,13 @@ assert.deepEqual(T.waiting(), [], 'claimed once'); assert.ok(!T.claim(post[0].ke
 D.record('warrant.glass', 'bribe'); assert.equal(T.waiting()[0].reward, undefined, 'a bribe leaves only a note');
 assert.equal(new Set(T.tableItems().filter(q => q.id.startsWith('warrant.')).map(q => q.id)).size, 9);
 console.log('calls and table: ok');
+
+// what a choice earned still waits after a different choice, and talking and paying share one parcel
+fresh();
+D.record('enc.wallet', 'returned', 'halden'); D.record('enc.wallet', 'kept', 'halden');
+assert.equal(T.waiting().filter(q => q.id === 'enc.wallet').length, 1);
+fresh();
+D.record('warrant.pier', 'talk'); assert.ok(T.claim(T.waiting()[0].key).ok);
+D.record('warrant.pier', 'pay'); assert.deepEqual(T.waiting(), []);
+fresh(); Rel.nudge('tamsin', 40, 'x'); R.addItem('medkit', 2); assert.ok(C.answer('tamsin', 'give').ok); assert.match(C.settled('tamsin'), /two/);
+console.log('table: kept choices ok');

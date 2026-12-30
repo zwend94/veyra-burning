@@ -158,7 +158,7 @@ export function createTerritory(H) {
           radio(i ? 'Dominion control' : 'Tamsin', i ? 'Second section, go. Bring the heavy.' : relay ? 'That relay is how the street hears. Do not let them have the woman running it.' : 'One of ours is caught out in the open. Get them under a roof.');
           // a friend who knows this district thins the first section, and says so
           const helper = i ? null : helperFor('defence', { place: town }), looks = helper?.effect === 'thin' ? thin(waves[i]) : waves[i];
-          if (looks !== waves[i]) radio(helper.name, helper.line);
+          if (looks !== waves[i]) toast(`${helper.name}: ${helper.line}`, 'good');   // not the radio: that is carrying the briefing
           return b.troops(looks, 'dominion', around(mid, looks.length, rr, 14, 30));
         },
       });
