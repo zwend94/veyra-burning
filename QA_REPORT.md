@@ -31,6 +31,19 @@ Software Chromium in a 4-core container and GitHub-hosted jobs. No physical devi
 - Letting the browser draw during the walk was tried for the hosted spike and made it worse. An idle page showed the real cause: when memory grows, first check whether it grows with nothing running.
 - Copying a branch's files onto a newer main nearly undid #508 to #510. Apply the branch's own diff instead.
 
+## Hidden meshes were freed over and over — 2026-12-30
+
+Software Chromium, local container and GitHub-hosted. No physical device.
+
+`js/gpu.js` frees the graphics memory of meshes nobody can see. It forgot each one after freeing it, so it found and freed it again on every other sweep, in every world, for as long as the mesh stayed hidden. It now tracks a hidden mesh only while the renderer has it uploaded.
+
+- **Garbage from landing at Sevenbridge to the notice board** (touch, sampled): 17.3 MB before, 5.6 MB after.
+- **Touch peak against its unchanged 260 MB ceiling**, run alone, local: main 248, 257, 260; with the fix 235, 240, 248. GitHub-hosted: before 236 to 264, 2 of 7 failed; with the fix 236, 239, 247, 249, 249, 259, 0 of 6 failed. One reading 1 MB under the ceiling means a rare failure is still possible.
+- **Nothing extra stays uploaded:** draws, triangles, geometries and textures in Sevenbridge, and geometries after leaving, are identical to main on both sizes.
+- **Checks:** 159 of 159 `node-` jobs. `node-gpu-sweep` is new and fails on the old code. Hosted, first attempt: Sevenbridge desktop and touch, both budgets, orbital views, metro, Chandra travel, zone recovery, Elyndra desktop and Habes.
+
+**Tried and not kept.** Remembering the radar's size instead of asking the page: no change. Reusing the array in `solid()`: same boxes and speed, no less garbage. What is left is spread thinly over the HUD, crowd and radar.
+
 ## #499 pre-merge check with #508 and #510 — 2026-12-30 14:33 UTC
 
 `main` moved again to `969a15b1`, merged as `77b16df8`. On that tree:

@@ -7,6 +7,7 @@ Main had the problem, so it did not come from #502. Branch `claude/sevenbridge-m
 - **The check:** `chandra-seven-browser` limits live memory after a forced collection (190 MB) and the trip's peak (280 desktop, 260 touch). If live fails, something is being kept. If only the peak fails, run the job alone before believing it.
 - **If you build geometry:** hand back working arrays with `freeBuffer` or `freeReplaced` in `js/static-buffers.js`, only when nothing will read them again. Meshes that share arrays go through `holdArrays` and `dropArrays`. Run `node-freed-buffers`.
 - **If you measure memory in a browser job** that does not use the mouse, pass `freePointer: true`; the Chromium that CI pins floods a page that holds the pointer.
+- **Touch margin:** the hidden-mesh fix in `js/gpu.js` lowers the touch peak by about 10 MB, and 6 of 6 hosted runs pass. This settles the "touch memory limit" item in the runtime handoff that #502 carries. [Evidence](QA_REPORT.md#hidden-meshes-were-freed-over-and-over--2026-12-30).
 - **#502 needs this first.** It still has main's dropped arrays, so it can fail the new check. Merge this, then main into #502, keeping both sides in `js/core.js`, `tests/suite.cjs` and `tools/ci-plan.cjs`, and run `node-freed-buffers` and `node-orbit-stream`.
 
 ## Mission tracking — remaining follow-up (2026-12-30)
