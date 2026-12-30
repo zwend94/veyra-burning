@@ -15,12 +15,13 @@ const {roots,solid,groundAt,moveBody}=await import('../js/world.js');
 const {makeNorthernRoadMask}=await import('../js/chandra-northern-scene.js');
 const {buildChandraScene}=await import('../js/chandra-scene.js');
 const {createChandraCampaign}=await import('../js/chandra-campaign.js');
+const {createFold}=await import('../js/chandra-fold.js');
 const {ui}=await import('../js/ui.js');
 const {merchant}=await import('../js/merchants.js');
 const {createSaves}=await import('../js/saves.js');
 const {rpgLoad,rpgSave,addItem,itemCount}=await import('../js/rpg.js');
-const {CERAMIC_PROP_ROWS,NORTH_PROP_ROWS,WILD_PROP_ROWS,CULTURAL_PROP_ROWS,CHANDRA_SURFACE_ASSET_IDS,chandraSurfaceAssetUsage}=await import('../js/chandra.js');
-const {openChandraSurfaceCatalog}=await import('../js/chandra-asset-catalog.js');
+const {CHANDRA_CRAFT}=await import('../js/craft-places.js');
+const {CERAMIC_PROP_ROWS,NORTH_PROP_ROWS,WILD_PROP_ROWS,CULTURAL_PROP_ROWS,CHANDRA_SURFACE_ASSET_IDS,chandraSurfaceAssetUsage,openChandraSurfaceCatalog}=await import('../js/chandra.js');
 const {CHANDRA_SURFACE_VARIANTS}=await import('../js/regional-asset-variants.js');
 const {acquireRegional,assetVariant,assetManifest,assetResources}=await import('../js/asset-library.js');
 const {canonicalAssetId}=await import('../js/asset-catalog.js');
@@ -55,7 +56,8 @@ assert.equal(roots[ZONE].children.length,coldChildren);await pending;
 assert.equal(prepareZone(ZONE),null,'prepared scene module is reused');assert.equal(roots[ZONE].children.length,coldChildren,'preparation does not mount geometry');
 console.log('Chandra save-facing boot registry, cold mount refusal and shared prepare without geometry pass');
 assert.deepEqual(chandraSurfaceAssetUsage(),{leases:0,bytes:0,assets:[]});
-const declared=new Set(CHANDRA_SURFACE_ASSET_IDS),manifest=await assetManifest();
+// Asked by ID, so the listing brings in whichever catalogue holds each one.
+const declared=new Set(CHANDRA_SURFACE_ASSET_IDS),manifest=await assetManifest([...declared]);
 assert.equal(declared.size,CHANDRA_SURFACE_ASSET_IDS.length);assert.ok([...declared].every(id=>manifest.some(a=>a.id===id)),'every declared source ID is registered');
 for(const row of [...CERAMIC_PROP_ROWS,...NORTH_PROP_ROWS,...WILD_PROP_ROWS,...CULTURAL_PROP_ROWS])assert.ok(declared.has(row.id));
 const catalogueProbe=openChandraSurfaceCatalog();assert.ok(manifest.some(a=>a.id==='kharuun-hab')&&!declared.has('kharuun-hab'));
@@ -96,7 +98,7 @@ let player,dialog,handles=new Set(),shop;
 ui.choose=d=>dialog=d;ui.toast=noop;ui.banner=noop;
 G.api={interact(o){const h={...o,remove(){handles.delete(h)}};handles.add(h);return h;},playerPos:()=>player,save:noop,shop:id=>shop=id,heal:noop,radio:noop,removeEnts:noop,dockedAt:()=>STATION};
 G.zone=ZONE;G.mode='foot';G.player={alive:true};G.flags={unrelated:{safe:true}};G.credits=1000;rpgLoad({});
-let story=createChandraCampaign();
+let story=createChandraCampaign(createFold);
 const press=(name,site)=>{player=V3(SITES[site][0],height(...SITES[site]),SITES[site][1]);const h=[...handles].find(h=>h.label===name);assert.ok(h,name);h.f();};
 const choose=(name)=>{const o=dialog.opts.find(o=>o.t===name);assert.ok(o,name);dialog=null;o.f?.();};
 const actions=[
@@ -146,10 +148,10 @@ const ls=new Map(),disk=createSaves({ls:{getItem:k=>ls.get(k),setItem:(k,v)=>ls.
 assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));
 const loaded=disk.read(1);assert.equal(loaded.flags.chandra.step,9);assert.equal(loaded.flags.chandra.residence,true);assert.equal(loaded.lastZone,ZONE);
 story.dispose();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
-G.flags=loaded.flags;story=createChandraCampaign();assert.equal(story.objective().title,'Public Service');story.dispose();
+G.flags=loaded.flags;story=createChandraCampaign(createFold);assert.equal(story.objective().title,'Public Service');story.dispose();
 // Ordinary local content callbacks, all three decisions, two observed secrets,
  // recurrence, actual shared merchant and fully scoped persistence.
- G.flags={chandra:{step:9,response:'mediate',reform:'sunset'},unrelated:{safe:true}};G.credits=1000;story=createChandraCampaign();
+ G.flags={chandra:{step:9,response:'mediate',reform:'sunset'},unrelated:{safe:true}};G.credits=1000;story=createChandraCampaign(createFold);
  const wildPress=(label,k)=>{const [x,z]=WILD_SITES[k];player=V3(x,height(x,z),z);const h=[...handles].find(x=>x.label===label);assert.ok(h,label);h.f();};
  wildPress('Talk to Archivist Isha Drenn','reader');choose('Open The Unwritten Margin');assert.equal(story.objective().title,'The Unwritten Margin · I');
  wildPress('Talk to Surveyor Vel Tern','recorder');choose('Record the indistinguishable grooves and conflicting dates');
@@ -175,7 +177,7 @@ G.flags=loaded.flags;story=createChandraCampaign();assert.equal(story.objective(
  // Folded Sky dialogue must not authorize a new save session or an
  // old UTC day. Use native handles, real Format-2 reload and actual rewards.
  {
-  const {createFold}=await import('../js/chandra-fold.js'),R=await import('../js/rpg.js'),J=await import('../js/journal.js'),{stow,unstow}=await import('../js/saves.js');
+  const R=await import('../js/rpg.js'),J=await import('../js/journal.js'),{stow,unstow}=await import('../js/saves.js');
   const old={flags:G.flags,credits:G.credits,rpg:R.rpgSave(),journal:J.journalSave(),player,save:G.api.save,clock:Date.now};
   G.flags={chandra:{step:9,response:'mediate',reform:'sunset'}};G.credits=1000;R.rpgLoad();J.journalLoad();let writes=0;G.api.save=()=>writes++;
   const localRoot=new THREE.Group(),fold=createFold(localRoot);
@@ -295,9 +297,11 @@ walk(0,-64);walk(0,64);walk(52,64);walk(52,45);assert.equal(groundAt(52,1,45),0)
 walk(52,64);walk(90,64);walk(110,64);walk(...SITES.residence);const propertyHandle=[...handles].find(h=>h.label==='Visit Votive residence');assert.ok(propertyHandle&&body.p.distanceTo(propertyHandle.pos)<propertyHandle.r);
 walk(110,64);walk(90,64);walk(52,64);walk(52,45);
 p.campaign.update(.02,V3(52,0,45));const marketGroup=roots[ZONE].children.find(g=>g.name==='placed models');assert.ok(marketGroup);
-for(let i=0;i<200&&marketGroup.children.length<5;i++)await new Promise(r=>setTimeout(r,15));
-assert.equal(marketGroup.children.length,5,'native market arcade and ceramic shade/furnishings mounted from approved library');
-assert.deepEqual(marketGroup.children.map(g=>g.userData.placementId).sort(),['chandra-garden-arcade','chandra-garden-arcade','market-arcade','table-set','table-set']);
+// The craft (js/craft-places.js) share this group and stream by their own ranges.
+const craftIds=new Set(CHANDRA_CRAFT.map(q=>q.id)),market=()=>marketGroup.children.filter(g=>!craftIds.has(g.userData.placementId));
+for(let i=0;i<200&&market().length<5;i++)await new Promise(r=>setTimeout(r,15));
+assert.equal(market().length,5,'native market arcade and ceramic shade/furnishings mounted from approved library');
+assert.deepEqual(market().map(g=>g.userData.placementId).sort(),['chandra-garden-arcade','chandra-garden-arcade','market-arcade','table-set','table-set']);
 assert.ok(solid(45.2,.55,44,.35,.55).length>0,'shared furniture collision persists with model');assert.equal(solid(52,.65,45,.35,.6).length,0,'central conversation remains clear');
 // Both actual authored High ceramic arch spans remain passable from the
 // original Ceramic Exchange entrance with the same controller/body.
@@ -334,7 +338,7 @@ p.campaign.update(.02,V3(marketAt.x,marketAt.y,marketAt.z+31));await waitMarket(
 assert.equal(farDisposals,farOwned.size,'distance fallback releases high regional variant');
 G.quality=oldQuality;
 console.log('Chandra actual Ceramic Exchange quality profiles',JSON.stringify(marketProfiles.map(a=>[a.id,a.triangles,a.draws,a.bytes])));
-p.campaign.update(.02,V3(0,0,118));assert.equal(marketGroup.children.length,0,'market lease groups release after leaving district');
+p.campaign.update(.02,V3(0,0,118));assert.equal(market().length,0,'market lease groups release after leaving district');
 // Follow each preexisting ceramic/northern/western placement's own approach.
 const styledProps=[...CERAMIC_PROP_ROWS,...WILD_PROP_ROWS,...NORTH_PROP_ROWS].filter(q=>CHANDRA_SURFACE_VARIANTS[q.id]);
 for(const q of styledProps){

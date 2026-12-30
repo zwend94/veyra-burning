@@ -230,7 +230,7 @@ function releaseWork(zone) {
   if (!built.has(zone)) return; built.delete(zone);
   for (let i = sites.length - 1; i >= 0; i--) {
     const s = sites[i]; if (s.zone !== zone) continue;
-    s.handle.remove(); s.group.removeFromParent(); s.group.traverse(o => o.geometry?.dispose()); sites.splice(i, 1);
+    s.handle.remove(); s.group.removeFromParent(); s.group.traverse(o => o.geometry?.dispose()); if (s.kind === 'tank') s.live.material.dispose(); sites.splice(i, 1);
   }
 }
 let workZone = null;

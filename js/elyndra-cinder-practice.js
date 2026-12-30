@@ -31,4 +31,3 @@ export function createCinderPractice(){
  });
  return{dispose(){for(const h of handles)h.remove();},objective(){if(!ready())return null;return [null,{key:'west',title:'Cinder paired observation',text:'Compare the western chime with your eastern observation.'},{key:'register',title:'Cinder paired observation',text:'File your separate interpretation at the sheltered western register.'}][state().step];},marker(){const q=this.objective();return q?{pos:at(q.key),label:q.title}:null;}};
 }
-export function cinderPracticeMap(){const p=at('east');return{id:'elyndra-cinder-practice',name:'Cinder observation court',x:p.x,y:p.y,z:p.z,p,layer:'surface',kind:'place',noTaxi:true,blurb:'Contemporary practice and paired observations, after the heat account.'};}

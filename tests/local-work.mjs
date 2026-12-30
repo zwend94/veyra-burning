@@ -82,6 +82,10 @@ assert.equal(hook('s_rows_lamp'), .98); G.flags.work.round.will['rows-lamp'] = 9
   assert.equal(Board.roundNow(),null);assert.equal(G.credits,2660);assert.equal(W.work('round').n,2);assert.equal(W.goodwill(W.STOPS[0]),4);assert.equal(saves,2);
   const paidSlot=reload(2);assert.equal(paidSlot.credits,2660);assert.equal(paidSlot.flags.work.round.n,2);assert.equal(reload(1).credits,1160);
   G.zone='space';Board.updateWork(.1,P.pos);assert.equal(Board.sites.filter(q=>q.zone==='city').length,0);
+  // A tank's gauge has a material of its own; leaving the world releases it.
+  G.zone='kharuun';G.places.push(...Object.keys(W.TOWNS).map((id,i)=>({id,zone:'kharuun',spots:{spawn:P.pos.clone().set(i*90,0,0)}})));const {setFloor}=await imp('world.js');setFloor('kharuun',()=>0);Board.buildWork('kharuun');const gauges=Board.sites.filter(q=>q.kind==='tank').map(q=>q.live.material);let released=0;
+  assert.ok(gauges.length);for(const m of gauges)m.addEventListener('dispose',()=>released++);
+  Board.updateWork(.1,P.pos);G.zone='space';Board.updateWork(.1,P.pos);assert.equal(released,gauges.length);
   Surface.releaseSurfaceRoads();ui.choose=oldChoose;ui.toast=oldToast;ui.banner=oldBanner;
   console.log('Concord real board interaction: progress, review, continue, cancel, restart, same-slot Continue and cross-slot isolation; exact subsequent payout, goodwill and Format 2 persistence');
 }

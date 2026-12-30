@@ -51,6 +51,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/ASSET_PRODUCTION_BACKLOG.md](ASSET_PRODUCTION_BACKLOG.md)
 - [docs/ASSET_UTILIZATION.md](ASSET_UTILIZATION.md)
 - [docs/CHARACTER_PIPELINE.md](CHARACTER_PIPELINE.md) — Blender character pipeline, evidence and handoff.
+- [docs/ANIMATION_PIPELINE.md](ANIMATION_PIPELINE.md) — Blender-authored animation: clips, playback rules, quality and checks.
 - [docs/AUTOMATION_COORDINATION.md](AUTOMATION_COORDINATION.md)
 - [docs/BROWSER_VERIFICATION.md](BROWSER_VERIFICATION.md)
 - [docs/CAMPAIGN_CINEMATICS.md](CAMPAIGN_CINEMATICS.md)
