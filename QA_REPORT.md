@@ -1255,3 +1255,28 @@ Recovered historical source 8fb7135446e5b18ab713a073110ddccd10568590 into #494, 
 ## Lift Nine original model plates (inert evidence)
 
 The current optional trail is unchanged. The original free-plan Magnific prints remain held without a commercial grant; no provider generation or image reuse. Two actual offline 480×270 model studies were rendered with Blender 4.3.2 CPU from manifest-verified Apache-2.0 project GLBs, inspected at native and final compact sizes, exact image hashes and reproduction commands recorded in [the evidence](docs/evidence/first-watch-original-render/README.md). Initial offline denoise capability and camera-framing issues corrected; final plates clean and HUD-free, representative rather than canonical. No UI, model registry, story state, runtime loading, playable improvement or physical-device claim. Keep inert until an independently authorized story-media path and layout acceptance exist.
+
+## Planet packages and transition memory, draft #502
+
+Local container results on 2026-12-30, software Chromium (SwiftShader), four cores. No physical device was available. Not merged or deployed.
+
+**Boot.** The static closure of `js/main.js` went from 348 modules and 4,796,355 bytes (main at `8b578b8`) to 341 and 4,644,837. Save-facing registrations (merchants, markets, contacts, residences, codex, grounds, vehicles, orbits) were dumped in order before and after: identical except three Chandra codex entries that now carry their own map row.
+
+**Transition garbage.** Heap ceilings on repeated trips were tripped by short-lived allocation during arrival, not by retained resources. Allocated by one arrival at Low, before and after:
+
+| Arrival | Before | After |
+| --- | ---: | ---: |
+| Crownwater | 320 MiB | 112 MiB |
+| Sevenbridge | 406 MiB | 131 MiB |
+
+Terrain and walk-graph functions and packed normals were compared with the previous source: bit-identical over 300,000 points per terrain function, four walk graphs and both mesh formats.
+
+**Retention.** Four Halden round trips each to Ashwater, Crownwater and Sevenbridge: renderer geometry count returned to the same value every time (136, 168, 157). One real accumulation was found and fixed: four tank-gauge materials per Kharuun visit (`js/work-boards.js`; `node-local-work` failed first with 0 of 4 released). `node-planet-package` now fails if a repeat visit leaves geometry or materials the previous one did not.
+
+**The `veyra-reentry` memory failure (above) was not reproduced.** Its desktop route passed on main and on `642b2d62` (heap 202 MB on all three visits). On main, nine High returns in one page moved live JS from 53.8 to 54.8 MB with buffers flat at 125 MB. This does not prove the original failure fixed.
+
+**Browser.** 22 of 22 targeted jobs passed on their first attempt: zone recovery, Elyndra desktop and phone, Habes browser (desktop, touch, orbit touch), `chandra-seven-browser` (desktop, touch), Chandra travel, local work, Kharuun Copper interior, planet map, prologue, native orbital flight, Convergence recovery, residence stash, RPG systems, Open Muster lifecycle, local counters, and the phone and desktop budgets. `chandra-seven-browser` had been FLAKY earlier on this branch (251 MB against the 245 MB desktop ceiling, passed on retry), before the garbage reduction. The ceiling was not changed. The first 18 ran before the tank-gauge fix, on `d05b19a4` or its ancestors within this branch; the last three on `642b2d62`.
+
+**Node.** 152 of 152 registered `node-` jobs passed, none flaky, on `642b2d62`.
+
+**Zenith.** Exception: this adds no gameplay feature.
