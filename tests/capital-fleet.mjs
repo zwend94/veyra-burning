@@ -26,7 +26,7 @@ registerOrbit({zone:'space',capitals:()=>caps,dockPolicy:(pl)=>({ok:pl.cap.facti
 const yard={id:'zenith',zone:'space'}, other={id:'halden',zone:'city'};
 const state={v:2,story:2,credits:200000,flags:{met:{intro:true}},owned:['kestrel'],ship:'kestrel',fleet:{kestrel:{wear:.6}},cargo:{ore:2},places:[],handles:[],zone:'space',mode:'foot',api:{dockedAt:()=>yard.id}};
 assert.equal(capitalOffer(state,'sentinel',other).listed,false);
-assert.equal(capitalOffer(state,'resolute',yard).listed,false);
+assert.equal(capitalOffer(state,'resolute',yard).listed,true);assert.equal(capitalOffer(state,'resolute',yard).ok,false,'listed authored frigate remains unaffordable at 200000');
 assert.equal(capitalOffer({...state,credits:10},'sentinel',yard).ok,false);
 assert.equal(buyCapital({...state,flags:{prologue:'chart'}},'sentinel',yard).ok,false);
 assert.equal(activeCapital(state),null);
