@@ -162,9 +162,16 @@ function junction() {
 function pylon() {
   const k=kit('road-pylon','Road support pylon',71),{p}=k;
   p.box(-4.2,4.2,-1.2,0,-1.3,1.3,SLATE,{bevel:.3});
+  // Under-deck bearing collar.
+  p.box(-2.6,2.6,-1.6,-1.2,-1.5,1.5,DARK,{bevel:.12});
   p.prism('y',p.ngon(0,0,1.5,8),-22.8,-1.2,STONE,{caps:[false,false]});
-  p.box(-2.2,2.2,-24,-22.8,-2.2,2.2,DARK,{bevel:.4});
-  for(const y of [-7,-14]){p.prism('y',p.ngon(0,0,1.62,8),y,y+.45,DARK,{caps:[false,false]});}
+  // Flared footing on the stepped plinth.
+  p.prism('y',p.ngon(0,0,2,8),-23.4,-22.8,STONE,{caps:[false,false]});
+  p.box(-2.2,2.2,-24,-23.4,-2.2,2.2,DARK,{bevel:.4});
+  for(const y of [-7,-14,-19]){p.prism('y',p.ngon(0,0,1.62,8),y,y+.45,DARK,{caps:[false,false]});}
+  // Service ladder on the +z face: two rails and rungs every two metres.
+  for(const x of [-.36,.36])p.box(x-.06,x+.06,-21,-3,1.3,1.44,DARK,{bevel:.02});
+  for(let y=-20;y<=-4;y+=2)p.box(-.36,.36,y,y+.1,1.3,1.44,DARK);
   p.quad([-.12,-18,1.45],[.12,-18,1.45],[.12,-3,1.45],[-.12,-3,1.45],TEAL,{bucket:GLOW});
   return k.w;
 }
@@ -190,12 +197,20 @@ function streetTree() {
   flat(p,-.82,.82,-.82,.82,.555,SOIL);
   p.prism('y',p.ngon(0,0,.13,6),.55,2.4,0x5a4232,{caps:[false,false]});
   // Faceted crowns: two rings and two tips each.
-  for(const [x,y,z,r,c] of [[0,3.1,0,1.15,LEAF],[.55,3.7,.2,.8,LEAF_B],[-.5,3.55,-.3,.75,LEAF_B],[0,4.2,-.05,.6,LEAF]]){
-    const ring=(dy,s)=>Array.from({length:7},(_,i)=>{const a=Math.PI*2*(i+rnd()*.35)/7,q=r*s*(.85+rnd()*.3);return [x+Math.cos(a)*q,y+dy,z+Math.sin(a)*q];});
-    const lo=ring(-r*.28,.95),hi=ring(r*.3,.8),top=[x,y+r*.75,z],bottom=[x,y-r*.65,z];
-    for(let i=0;i<7;i++){const j=(i+1)%7;
-      p.quad(lo[j],lo[i],hi[i],hi[j],c);p.quad(hi[j],hi[i],top,top,c,{shade:1.2});p.quad(lo[i],lo[j],bottom,bottom,c,{shade:.65});}
+  // Lobed canopy: an underside ring, a belt ring and a crown ring, eight sides each,
+  // with a darker underside. Radii are kept inside the previous manifest bounds.
+  const LEAF_D=0x3d6540;
+  for(const [x,y,z,r,c] of [[0,3.1,0,1.15,LEAF],[.55,3.7,.2,.8,LEAF_B],[-.44,3.55,-.3,.75,LEAF_B],[0,4.2,-.05,.6,LEAF]]){
+    const ring=(dy,s)=>Array.from({length:8},(_,i)=>{const a=Math.PI*2*(i+rnd()*.35)/8,q=r*s*(.9+rnd()*.12);return [x+Math.cos(a)*q,y+dy,z+Math.sin(a)*q];});
+    const lo=ring(-r*.3,.88),mid=ring(0,.95),hi=ring(r*.3,.78),top=[x,y+r*.75,z],bottom=[x,y-r*.65,z];
+    for(let i=0;i<8;i++){const j=(i+1)%8;
+      p.quad(lo[j],lo[i],mid[i],mid[j],c);
+      p.quad(mid[j],mid[i],hi[i],hi[j],c,{shade:1.08});
+      p.quad(hi[j],hi[i],top,top,c,{shade:1.2});
+      p.quad(lo[i],lo[j],bottom,bottom,LEAF_D,{shade:.65});}
   }
+  // Bark collar where the trunk leaves the planter.
+  p.prism('y',p.ngon(0,0,.19,8),.55,.7,0x4a3426,{caps:[false,false]});
   return k.w;
 }
 
