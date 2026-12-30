@@ -16,6 +16,10 @@ Software WebGL only (SwiftShader); no phone or other physical device.
   the walk back in the pump job) while asset builds were loading the machine. It
   then passed alone, and again in the run above. Treat it as timing-sensitive
   under load, not proven so.
+- `--tier=2` at `56bbcf9e` for the other places showing the bar and counter, 10
+  of 10 first time: `zenith-commercial` (desktop and touch), `elyndra-desktop`,
+  `elyndra-phone`, `chandra-travel`, `chandra-touch`, `habes-browser` (desktop
+  and touch), `habes-landmarks` (desktop and touch).
 - Builders: `build-craft-assets`, `build-intake-assets` and `build-forge-assets`
   reproduce the committed bytes (`--check`).
 - Looked at: the four craft in game at Low and High, and every tier of all seven
