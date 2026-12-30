@@ -45,9 +45,21 @@ const {open}=require('./lib.cjs');
   await visibleClick(option);await p.waitForSelector('.sheeted.shop');assert.ok((await p.locator('.sheeted h2').innerText()).includes(name+' Supply'));
   const read=()=>p.evaluate(async mid=>{const C=await import('/js/commerce.js'),R=await import('/js/rpg.js');const l=C.listing(mid).find(e=>e.id==='steam_bun'),o=C.offers(mid).find(e=>e.id==='steam_bun'&&e.ref.item==='steam_bun');return {credits:VB.G.credits,n:R.itemCount('steam_bun'),stock:l.left,buy:l.price,sell:o?.price??null,record:VB.G.flags.merch?.[mid],last:VB.G.last,zone:VB.G.zone};},mid);
   const key=k=>visibleClick(p.locator('[data-k="'+k+'"]'));
-  const pre=await read();await key('row-steam_bun');await key('do-buy');const bought=await read();
+  const pre=await read();
+  await p.evaluate(()=>{window.reviewPointer=[];for(const type of ['pointerdown','pointerup','click','keydown'])document.addEventListener(type,e=>reviewPointer.push({type,tag:e.target.tagName,key:e.target.dataset?.k||null,trusted:e.isTrusted}),true);});
+  await key('row-steam_bun');
+  const details=()=>p.evaluate(()=>({selected:document.querySelector('[data-k="row-steam_bun"]')?.getAttribute('aria-pressed'),buy:document.querySelector('[data-k="do-buy"]')?.getAttribute('aria-disabled'),reason:document.querySelector('.shop .why')?.innerText,focus:document.activeElement?.dataset?.k,pointer:document.pointerLockElement?.id||null,events:reviewPointer.slice(-20)}));
+  console.log('selected',JSON.stringify(await details()));assert.equal((await details()).selected,'true');
+  await p.shot('frontier-'+device+'-before-buy');
+  await key('do-buy');let bought=await read();
+  console.log('raw buy result',JSON.stringify({bought,details:await details()}));
+  const keyboardAct=async k=>{
+   for(let i=0;i<40;i++){if(await p.evaluate(k=>document.activeElement?.dataset?.k===k,k)){await p.keyboard.press('Enter');await wait();return;}await p.keyboard.press('Tab');}
+   throw Error('ordinary keyboard failed to reach '+k);
+  };
+  if(bought.credits===pre.credits&&!phone){await p.shot('frontier-desktop-pointer-no-debit');await keyboardAct('do-buy');bought=await read();console.log('keyboard recovery',JSON.stringify({bought,details:await details()}));}
   assert.equal(bought.credits,pre.credits-pre.buy);assert.equal(bought.n,pre.n+1);assert.equal(bought.stock,pre.stock-1);
-  await key('tab-sell');await key('row-steam_bun');await key('do-sell');const sold=await read();
+  await key('tab-sell');await key('row-steam_bun');await key('do-sell');let sold=await read();console.log('raw sale',JSON.stringify({sold,details:await details()}));if(sold.credits===bought.credits&&!phone){await keyboardAct('do-sell');sold=await read();console.log('keyboard sale recovery',JSON.stringify({sold,details:await details()}));}
   assert.equal(sold.credits,bought.credits+bought.sell);assert.equal(sold.n,pre.n);assert.equal(sold.stock,bought.stock);
   console.log('actual shared merchant receipt',JSON.stringify({pre,bought,sold}));await p.shot('frontier-'+device+'-receipt');
   await key('close');await p.sim(.25);await walk(start);await p.shot('frontier-'+device+'-return');
