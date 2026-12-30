@@ -25,7 +25,7 @@ assert.ok(D.deeds(G.flags).some(d => d.id === 'call.moth.friend'));
 fresh();
 assert.deepEqual(T.waiting(), []);
 for (const row of T.tableItems()) for (const [id] of row.reward?.items || []) assert.ok(R.def(id), 'no item ' + id);
-D.record('warrant.glass', 'talk'); 
+D.record('warrant.glass', 'talk');
 const post = T.waiting(); assert.equal(post.length, 1); assert.equal(post[0].from, 'Rivet Annagh');
 assert.ok(T.claim(post[0].key).ok); assert.equal(R.itemCount('circuit'), 1);
 assert.deepEqual(T.waiting(), [], 'claimed once'); assert.ok(!T.claim(post[0].key).ok);
