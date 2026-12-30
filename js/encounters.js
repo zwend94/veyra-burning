@@ -99,7 +99,7 @@ export function createEncounters(H) {
     start: (s, b) => {
       const h = b.interact({ zone: 'city', pos: c, label, r: 3, f: () => {
         document.exitPointerLock?.();
-        ui.choose({ name: who, sub: '', text: say, opts: [...approachOpts(ctx), ...opts].map(o => {
+        ui.choose({ name: who, sub: '', text: say, opts: [...opts, ...approachOpts(ctx)].map(o => {
           const full = !!o.item && !R.itemFits(o.item), locked = !!o.need && !Checks.met(o.need);
           return { t: o.cost ? `${o.t} (${o.cost} cr)` : o.t, note: full ? 'Pack full' : o.need ? `[${Checks.tag(o.need)}]` : o.note, off: locked || full || o.cost > G.credits, f: () => {
           if (!G.handles.includes(h) || locked || o.cost > G.credits) return;
@@ -333,9 +333,10 @@ export function createEncounters(H) {
         const list = [], tie = leash(c), ways = approachesFor(e.id);
         x.add = (...l) => list.push(...l.map(tie));
         x.deed = null;
-        if (e.talks) { x.approaches = ways; x.add(...e.steps(c, v, x)); }
-        // an encounter with no conversation gets one only for a pilot it has something to offer
-        else if (ways.some(a => Checks.met(a.need))) {
+        // only a pilot it has something to offer sees any of this; everyone else gets the encounter exactly as before
+        const offer = ways.some(a => Checks.met(a.need));
+        if (e.talks) { x.approaches = offer ? ways : []; x.add(...e.steps(c, v, x)); }
+        else if (offer) {
           x.approaches = ways;
           x.add(decide(x, 'Decide how to handle it', c, e.label, e.title, e.shout, [
             { t: 'Handle it the usual way', run: () => { x.approaches = []; x.add(...e.steps(c, v, x)); } }]));

@@ -1,5 +1,9 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Gameplay depth: remembered consequences — 2026-12-29
+
+Branch `design/gameplay-depth`, draft PR #425. Not merged or deployed. Design and status: [docs/design/gameplay-depth](docs/design/gameplay-depth/README.md). Deeds (`js/deeds.js`, `js/deeds-veyra.js`), build approaches (`js/approaches.js`), helpers (`js/assist.js`), market crises (`js/crisis.js`), friends' requests (`js/calls.js`) and home parcels (`js/table.js`). Saves stay format 2; one optional table, `flags.deeds`. A new world adds rows through `registerDeeds`, `registerApproaches`, `registerHelper`, `registerCrisis`, `registerCall` and `registerTableItem`. Zenith coverage: exception — these read normal saves and add no sandbox state. Open: field cases (E8) and passengers (E9) need written content; ground surprises off Veyra (E10) belong on the lifecycle work in #424.
+
 ## Gameplay and playtest remediation checkpoint — 2026-12-29 18:22 CST
 
 36 independently reviewed gameplay PRs and two checkpoint/ledger PRs were merged from the 17:29 starting main. Public production was independently READY at `8dece14b50bd1893f1f7d5ea704250535c820c52` during this snapshot. Current #405-derived [54-ticket register](docs/BASE_GAME_IMPLEMENTATION_HANDOFF.md) explicitly excludes PT001; the dedicated audit owner updates individual acceptance and ownership every 30 minutes. No original roadmap order, stable IDs, release gates or budget limits were changed.

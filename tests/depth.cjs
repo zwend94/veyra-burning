@@ -5,7 +5,12 @@ require('./lib.cjs').run(async p => {
   await p.mouse.click(480, 200); await p.waitForTimeout(250);
   const text = () => p.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
   const close = () => p.evaluate(() => { document.querySelector('[data-k="close"]')?.click(); VB.ui.close(); VB.G.frozen = false; });
-  const click = async k => { await p.locator(`[data-k="${k}"]`).first().click(); await p.waitForTimeout(150); };
+  // a missing control is reported by name, so a hosted run says which screen failed
+  const click = async k => {
+    const found = await p.evaluate(k => { const b = document.querySelector(`[data-k="${k}"]`); if (b && !b.disabled) { b.click(); return true; } return false; }, k);
+    if (!found) p.ok(false, `control ${k} is on screen and enabled; page reads: ${(await text()).slice(0, 300)}`);
+    await p.waitForTimeout(150);
+  };
   const open = async f => { await p.evaluate(f); await p.waitForTimeout(350); };
 
   await open(async () => {
@@ -40,10 +45,9 @@ require('./lib.cjs').run(async p => {
   p.ok(await p.evaluate(() => VB.G.flags.deeds?.['call.moth.friend'] === 'give'), 'the request is met and remembered');
   await close();
 
-  await open(async () => (await import('./js/rpgui.js')).openCharacter());
-  await click('tab-journal');
+  await open(async () => (await import('./js/rpgui.js')).openCharacter(undefined, { tab: 'journal' }));
   p.ok(/What they say about you/.test(await text()) && /medgel at cost/.test(await text()), 'the journal lists what they say');
-  await close();
+  await p.keyboard.press('Escape'); await p.waitForTimeout(250); await close();
 
   // a gunhand meets a gas leak no differently; a Hush adept is offered a way
   await p.evaluate(async () => {
@@ -60,6 +64,6 @@ require('./lib.cjs').run(async p => {
   p.ok(await use(), 'the encounter has a point to walk up to');
   await p.waitForTimeout(300); await p.keyboard.press('e'); await p.waitForTimeout(200);
   p.ok(/Hold the leak shut with the Hush/.test(await text()), 'the Hush approach is offered');
-  await p.keyboard.press('1'); await p.waitForTimeout(200); await p.sim(1);
+  await p.keyboard.press('2'); await p.waitForTimeout(200); await p.sim(1);
   p.ok(await p.evaluate(() => VB.G.flags.deeds?.['enc.valves']?.startsWith('held') && !VB.missions.jobObjective()), 'the job ends and the choice is remembered');
 });

@@ -1,6 +1,21 @@
 # Gameplay depth and immersion design
 
-Design only, written 2026-12-29 (Chicago) against main `b9b74d3`. Nothing here is implemented, tested or authorised. Ownership: this folder only.
+Written 2026-12-29 (Chicago). Files 01-08 are the design as first written; the status table below says what was then built on this branch at the owner's request. Nothing is merged or deployed. Test evidence is in [QA_REPORT.md](../../../QA_REPORT.md).
+
+## Built on this branch
+
+| Item | State | Differs from the design |
+| --- | --- | --- |
+| E1 Deed memory | Built: counters, street lines, journal | No radio mentions. Choices no other record holds are kept in `flags.deeds` |
+| E2 Build approaches | Built: 12 on 11 encounters | Nothing changes for a pilot who qualifies for none; otherwise the build's ways are listed after the usual ones |
+| E3 Who answers | Built: district fights and sky battles | Helpers thin a section or patch the ship; no extra ally craft |
+| E4 Market crises | Built: all eight events | Recorded in `flags.deeds`, no separate table |
+| E5 Warrant second life | Partly: outcome saved, note or parcel per target, remarks | No new scenes or counters for targets |
+| E6 Friends call | Built: two each for four Veyra contacts, one on each other world | Waits in Contacts; no radio call |
+| E7 Home table | Built | Parcels, not visitors |
+| E8 Field cases | Not built | Needs written clues from the campaign writers |
+| E9 Passengers | Not built | Needs written jobs and route work |
+| E10 Other worlds' surprises | Not built | Belongs on the world lifecycle work in PR #424 |
 
 | File | Content |
 | --- | --- |
