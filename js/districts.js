@@ -25,6 +25,12 @@ import {surfaceCuts,cutRailCollider,cutRailVisual} from './surface-rails.js';
 import { LOOKS } from './looks.js';
 import { createKit, urbanMaterial, glazing, signMesh, poolMesh, SURF, LEAVES } from './urban.js';
 
+// Recovered from f63e42ed's industrial wayfinding sketch. The original
+// x8 route crossed current pipes/crates and a pad; this surveyed aisle is
+// only paint, away from the landing circles and existing solid equipment.
+export const FOUNDRY_HAUL_PAINT=Object.freeze([24,28].flatMap(x=>Array.from({length:29},(_,i)=>Object.freeze({
+  x,z:-36+i*4,width:.7,length:2.6,color:i&1?0xe0b040:0xd8d0bc
+}))));
 const PI = Math.PI, H = PI / 2;
 const quad = new THREE.PlaneGeometry(1, 1).toNonIndexed();
 const gem = new THREE.IcosahedronGeometry(0.5, 0);
@@ -1034,6 +1040,9 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
       P.col(0, 119.7, 239.6, 0.3, 0, 1.1); P.b(0, 119.7, 239.6, 0.16, 1, 1.12, S.rail); P.b(0, 119.7, 239.6, 0.08, 0.55, 0.63, S.rail);
       for (let x = -116; x <= 116; x += 8) P.b(x, 119.7, 0.16, 0.2, 0, 1.05, IRON);
     }
+    // Authored industrial lane edges share the existing batched deck mesh.
+    // Above the thin deck seams; no collider, road or gameplay change.
+    for(const m of FOUNDRY_HAUL_PAINT) W.add(quad,m.color,m.x,.048,m.z,m.width,m.length,1,{rx:-H});
     const pads = [[0, 90], [-62, 90], [62, 90]];
     for (const [x, z] of pads) {
       W.cyl(x, 0.035, z, 14.6, 14.6, 0.05, 0x343236, { seg: 28 }); W.add(padRing, EMBER, x, 0.08, z, 1, 1, 1, { rx: H, glow: 1.2 }); W.add(padRing, OCHRE, x, 0.07, z, 0.55, 0.55, 0.25, { rx: H });

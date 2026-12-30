@@ -49,14 +49,15 @@ console.log('Native boot named actor corpus',JSON.stringify({names:Object.keys(G
 assert.equal(native.length,48);
 assert.equal(named.uniqueGeo,726);assert.equal(named.triangles,151299);
 assert.equal(named.sha,'679c8817e9e30076b6dcbbfee0371ff9acdac3e70dbe232d8bb1fa565ad67f08');
-assert.equal(city.uniqueGeo,1003);assert.equal(city.triangles,1060417);
-assert.equal(city.sha,'1419d1ad1970b56d5156a8100c64a48b8f50e1ef9329ba6c70f6004d70409909');
+// Foundry haul paint adds 58 surveyed quads to the existing batch (+116 triangles, +5,568 bytes); named actors are unchanged.
+assert.equal(city.uniqueGeo,1003);assert.equal(city.triangles,1060417+116);
+assert.equal(city.sha,'f80165b224209cf0f52d8857ef4a5d8a2a6df7da7dbc40d6b73acc5e70217f35');
 if(baseline){
- assert.equal(named.bytes,16340292);assert.equal(city.bytes,64223004);
+ assert.equal(named.bytes,16340292);assert.equal(city.bytes,64223004+5568);
 }else{
  assert.equal(named.bytes,7360272,'48 real named actors retain 8,980,020 fewer exact backing bytes');
  assert.equal(named.duplicateBytes,0,'all exact duplicate source actor backing arrays shared');
- assert.equal(city.bytes,55242984,'same packed native city root buffer contents, 8,980,020 fewer retained bytes');
+ assert.equal(city.bytes,55242984+5568,'same packed native city root buffer contents, 8,980,020 fewer retained bytes');
  const control=spawnSync(process.execPath,[fileURLToPath(import.meta.url),'--baseline'],{encoding:'utf8'});
  assert.equal(control.status,0,control.stdout+'\n'+control.stderr);
  const line=control.stdout.split('\n').find(v=>v.startsWith('Native boot named actor corpus '));
