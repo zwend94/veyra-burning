@@ -20,7 +20,13 @@ result.start=await p.evaluate(async()=>{
 });
 console.log('START',JSON.stringify(result.start));
 assert.equal(result.start.dist,53);assert.ok(Math.abs(result.start.alt-3)<.001);
-assert.match(result.start.objective,/Move closer.*53 m.*16 m/);assert.match(result.start.shown,/Move closer/);assert.doesNotMatch(result.start.prompt,/\bLand\b/);assert.equal(result.start.alive,true);
+assert.match(result.start.objective,/Move closer.*53 m.*16 m/);assert.doesNotMatch(result.start.prompt,/\bLand\b/);assert.equal(result.start.alive,true);
+// A draw alone does not refresh game HUD. Step ordinary frames first, then
+// honor the user's real tracker toggle if its preview is collapsed.
+await p.sim(.12);
+if(await p.locator('.objective-restore').first().isVisible()){await p.keyboard.press('KeyY');await p.sim(.12);}
+result.rendered=await p.evaluate(()=>{const panel=document.querySelector('.plate.obj:not(.job)');return {shown:panel?.innerText,hidden:panel?.hidden,objective:VB.prologue.objective()?.sub,prompt:B.prompt(),stage:VB.prologue.stage,alive:VB.P.alive};});
+console.log('RENDERED',JSON.stringify(result.rendered));assert.equal(result.rendered.hidden,false);assert.match(result.rendered.shown,/Move closer.*16 m/);assert.doesNotMatch(result.rendered.prompt,/\bLand\b/);assert.equal(result.rendered.alive,true);
 await p.shot('review-prologue-low-hover-before');
 result.run=await p.evaluate(async()=>{
  const {height}=await import('/js/khland.js');const samples=[];let t=0,landed=false,autoHint=null,approachPrompt=null;
