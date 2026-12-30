@@ -907,6 +907,14 @@
     "status": "Partial",
     "locations": "Dominion Quarter districts (js/metro.js), wired but not shown: the district allowance has no room at any shop; within 34 m, 9,220 triangles / 3 draws; original `metro-corner-storefront` placement, collision and envelope unchanged."
   },
+  "dominion-envoy-residence-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `dominion-envoy-residence` where that model already stands; 2,078 triangles / 3 draws."
+  },
+  "dominion-envoy-residence-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `dominion-envoy-residence` where that model already stands; 5,638 triangles / 3 draws."
+  },
   "valech-hero": {
     "status": "Mounted",
     "locations": "prologue-bridge.js opening cinematic; rendered desktop and phone with software WebGL"
@@ -1079,6 +1087,14 @@
     "status": "Mounted",
     "locations": "Veyra and Kharuun waystations: near-field high detail within 90 m, 6,838 triangles / 3 draws; original `hangar-bay` placement, collision and envelope unchanged."
   },
+  "tavern-bar-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `tavern-bar` where that model already stands; 2,494 triangles / 3 draws."
+  },
+  "tavern-bar-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `tavern-bar` where that model already stands; 6,982 triangles / 3 draws."
+  },
   "elyndra-monitoring-skiff-medium": {
     "status": "Mounted",
     "locations": "Elyndra archipelago and orbit: near-field medium detail within 45 m, 2,362 triangles / 3 draws; original `elyndra-monitoring-skiff` placement, collision and envelope unchanged."
@@ -1094,6 +1110,14 @@
   "zenith-dining-booth-high": {
     "status": "Mounted",
     "locations": "Footings public seating and Habes: near-field high detail within 14 m, 5,518 triangles / 3 draws; original `zenith-dining-booth` placement, collision and envelope unchanged."
+  },
+  "zenith-retail-counter-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `zenith-retail-counter` where that model already stands; 2,566 triangles / 3 draws."
+  },
+  "zenith-retail-counter-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `zenith-retail-counter` where that model already stands; 6,434 triangles / 3 draws."
   },
   "ashwater-supply-skiff": {
     "status": "Mounted",

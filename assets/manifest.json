@@ -10,8 +10,8 @@
     },
     {
       "file": "manifest-forge-detail.json",
-      "bytes": 24023,
-      "sha256": "2d432619473a4d0c9fd7005d709aef9624d2910b8b67918d5f8e9f48543792d0"
+      "bytes": 31126,
+      "sha256": "bb244971f8cf66954990943c409cce4cf4deb7fc03b9dda69d96a99986ddc202"
     },
     {
       "file": "manifest-settlement-craft.json",
@@ -26,8 +26,8 @@
   ],
   "index": {
     "file": "catalogue-index.json",
-    "bytes": 2109,
-    "sha256": "517afd11577ff8328f23f8dc1e03e24ab65380f53440d138e92296c58fcac15d"
+    "bytes": 2207,
+    "sha256": "dc1609a06877942bb0cd10b2bc04a4b230f85e4bb411111f32217f698ef35f9c"
   },
   "assets": [
     {
@@ -11785,6 +11785,124 @@
       "variantOf": "metro-corner-storefront",
       "qualityTier": 2,
       "lod": "Near-field quality 2 variant; original metro-corner-storefront remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "dominion-envoy-residence-medium",
+      "path": "assets/buildings/dominion-envoy-residence-medium.glb",
+      "format": "glb",
+      "title": "Envoy residence — medium detail",
+      "family": "dominion-landmark",
+      "facing": "+Z",
+      "use": "Existing legation residence; fluted colonnade, framed windows, doors, cornices and a planted roof terrace.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 48188,
+      "sha256": "ad9039411706bcc7fc75c24fd2006392d752be5fe8413af5affe12a93e112180",
+      "triangles": 2078,
+      "draws": 3,
+      "geometryBytes": 79140,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -7,
+          0,
+          -5.5
+        ],
+        [
+          7,
+          8,
+          5.5
+        ]
+      ],
+      "dimensionsM": [
+        14,
+        8,
+        11
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -7,
+          0,
+          -5.5
+        ],
+        "max": [
+          7,
+          8,
+          5.5
+        ]
+      },
+      "variantOf": "dominion-envoy-residence",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original dominion-envoy-residence remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "dominion-envoy-residence-high",
+      "path": "assets/buildings/dominion-envoy-residence-high.glb",
+      "format": "glb",
+      "title": "Envoy residence — high detail",
+      "family": "dominion-landmark",
+      "facing": "+Z",
+      "use": "Existing legation residence; fluted colonnade, framed windows, doors, cornices and a planted roof terrace.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 121688,
+      "sha256": "2b2bb63144f95952fe300704435aea8fea726103fb226316fced090e11ea94a5",
+      "triangles": 5638,
+      "draws": 3,
+      "geometryBytes": 216948,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -7,
+          0,
+          -5.5
+        ],
+        [
+          7,
+          8,
+          5.5
+        ]
+      ],
+      "dimensionsM": [
+        14,
+        8,
+        11
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -7,
+          0,
+          -5.5
+        ],
+        "max": [
+          7,
+          8,
+          5.5
+        ]
+      },
+      "variantOf": "dominion-envoy-residence",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original dominion-envoy-residence remains canonical",
       "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
       "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
     },

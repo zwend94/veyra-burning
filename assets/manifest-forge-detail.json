@@ -514,6 +514,124 @@
       "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
     },
     {
+      "id": "tavern-bar-medium",
+      "path": "assets/interiors/tavern-bar-medium.glb",
+      "format": "glb",
+      "title": "Tavern bar and shelves — medium detail",
+      "family": "rpg-interiors",
+      "facing": "+Z",
+      "use": "Existing bars in Ashwater and on the Zenith; framed counter panels, rail, tap tower and stocked shelves.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 64140,
+      "sha256": "52687653d6bc058cc1f143c2b372fbb018fd3ff25c5b42d305502ba9e8570ea2",
+      "triangles": 2494,
+      "draws": 3,
+      "geometryBytes": 109884,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.2,
+          0,
+          -1.45
+        ],
+        [
+          2.2,
+          2.7,
+          0.73
+        ]
+      ],
+      "dimensionsM": [
+        4.4,
+        2.7,
+        2.18
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.2,
+          0,
+          -1.45
+        ],
+        "max": [
+          2.2,
+          2.7,
+          0.73
+        ]
+      },
+      "variantOf": "tavern-bar",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original tavern-bar remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "tavern-bar-high",
+      "path": "assets/interiors/tavern-bar-high.glb",
+      "format": "glb",
+      "title": "Tavern bar and shelves — high detail",
+      "family": "rpg-interiors",
+      "facing": "+Z",
+      "use": "Existing bars in Ashwater and on the Zenith; framed counter panels, rail, tap tower and stocked shelves.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 134888,
+      "sha256": "a9026310db02e2d487957b0160ea3acb6e1ea35912fd82397c00a7700efaf65c",
+      "triangles": 6982,
+      "draws": 3,
+      "geometryBytes": 242724,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.2,
+          0,
+          -1.45
+        ],
+        [
+          2.2,
+          2.7,
+          0.73
+        ]
+      ],
+      "dimensionsM": [
+        4.4,
+        2.7,
+        2.18
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.2,
+          0,
+          -1.45
+        ],
+        "max": [
+          2.2,
+          2.7,
+          0.73
+        ]
+      },
+      "variantOf": "tavern-bar",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original tavern-bar remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
       "id": "elyndra-monitoring-skiff-medium",
       "path": "assets/ships/elyndra-monitoring-skiff-medium.glb",
       "format": "glb",
@@ -706,6 +824,104 @@
       "variantOf": "zenith-dining-booth",
       "qualityTier": 2,
       "lod": "Near-field quality 2 variant; original zenith-dining-booth remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "zenith-retail-counter-medium",
+      "path": "assets/interiors/zenith-retail-counter-medium.glb",
+      "format": "glb",
+      "title": "Zenith retail counter — medium detail",
+      "family": "zenith-modular",
+      "facing": "+Z",
+      "use": "Existing civic and commercial counters; fluted piers, glazed vitrines of goods, till and sample trays.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 58800,
+      "sha256": "5d02751df1434245c5612e4717b0881ab6544fe03b7c03739a945eea16e16789",
+      "triangles": 2566,
+      "draws": 3,
+      "geometryBytes": 98892,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -4.5,
+          0,
+          -1.95
+        ],
+        [
+          4.5,
+          4,
+          1.06
+        ]
+      ],
+      "dimensionsM": [
+        9,
+        4,
+        3.01
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "zenith-retail-counter",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original zenith-retail-counter remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "zenith-retail-counter-high",
+      "path": "assets/interiors/zenith-retail-counter-high.glb",
+      "format": "glb",
+      "title": "Zenith retail counter — high detail",
+      "family": "zenith-modular",
+      "facing": "+Z",
+      "use": "Existing civic and commercial counters; fluted piers, glazed vitrines of goods, till and sample trays.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 129412,
+      "sha256": "c0ce37dda61bc8f99f9357b151f46172956ca965a8642457b5ccfb75e553935c",
+      "triangles": 6434,
+      "draws": 3,
+      "geometryBytes": 238044,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -4.5,
+          0,
+          -1.95
+        ],
+        [
+          4.5,
+          4,
+          1.06
+        ]
+      ],
+      "dimensionsM": [
+        9,
+        4,
+        3.01
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "zenith-retail-counter",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original zenith-retail-counter remains canonical",
       "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
       "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
     }

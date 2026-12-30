@@ -398,3 +398,16 @@ Modelled in Blender by `tools/blender/craft.py`, built by `tools/build-craft-ass
 | `field-repair-station` | Mounted | Footings, [-130,105.4], beside the Ratchet shack; 264 triangles / 3 draws. |
 | `field-repair-station-medium` | Mounted | Near-field detail of `field-repair-station` at Footings, [-130,105.4], beside the Ratchet shack; 1,016 triangles / 3 draws. |
 | `field-repair-station-high` | Mounted | Near-field detail of `field-repair-station` at Footings, [-130,105.4], beside the Ratchet shack; 3,080 triangles / 3 draws. |
+
+## Forge detail for shared fixtures
+
+Built by `tools/forge/civic.mjs` through `tools/build-forge-assets.mjs`; outline and draw count match the originals.
+
+| Asset | Status | Native placement |
+|---|---|---|
+| `dominion-envoy-residence-high` | Mounted | Near-field detail of `dominion-envoy-residence` where that model already stands; 5,638 triangles / 3 draws. |
+| `dominion-envoy-residence-medium` | Mounted | Near-field detail of `dominion-envoy-residence` where that model already stands; 2,078 triangles / 3 draws. |
+| `tavern-bar-high` | Mounted | Near-field detail of `tavern-bar` where that model already stands; 6,982 triangles / 3 draws. |
+| `tavern-bar-medium` | Mounted | Near-field detail of `tavern-bar` where that model already stands; 2,494 triangles / 3 draws. |
+| `zenith-retail-counter-high` | Mounted | Near-field detail of `zenith-retail-counter` where that model already stands; 6,434 triangles / 3 draws. |
+| `zenith-retail-counter-medium` | Mounted | Near-field detail of `zenith-retail-counter` where that model already stands; 2,566 triangles / 3 draws. |
