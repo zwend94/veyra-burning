@@ -24,6 +24,7 @@ Status: implemented on `claude/youthful-dijkstra-hsepkl`, not merged or deployed
 - **Veyra's fleet hulls** mount on the first climb to `space`, stay while the player is on Veyra or in its orbit, and are released on entering another world. Zenith stays resident.
 - **Waiting happens in flight.** A descent fetches its world before the screen fades and gives up after 15 seconds. Arriving in an orbit fetches the worlds below it early.
 - **A failed Continue cannot damage a save.** The session is sealed and the page reloads to the title.
+- **Streamed hulls build in reused scratch buffers** (`scratchKits` in `core.js`), so arriving in an orbit leaves little garbage. Use it only for a build that merges all its kits before returning.
 - **Building collision never waits for a model.**
 - **Package saves** still belong to `js/galactic-expansions.js`. Nothing here activates an expansion world.
 

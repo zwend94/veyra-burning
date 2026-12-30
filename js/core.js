@@ -53,6 +53,25 @@ export const tints = Object.freeze({
   replay(mark, build) { const now = tint; tint = mark; try { return build(); } finally { tint = now; } },
 });
 
+// Every primitive is written to its own array and merged once. Building a fleet
+// that way leaves tens of megabytes to collect, so inside scratchKits() they
+// share blocks that are reused by the next build and dropped after the load.
+// Only for a build that merges all its kits before it returns.
+const BLOCK = 1 << 18;
+let blocks = null, block = -1, filled = 0;
+export function scratchKits(build) {
+  if (block >= 0) return build();
+  if (!blocks) { blocks = []; queueMicrotask(() => { blocks = null; }); }
+  block = 0; filled = 0;
+  try { return build(); } finally { block = -1; }
+}
+function vertices(n) {
+  if (block < 0 || n > BLOCK) return new Float32Array(n);
+  if (filled + n > BLOCK) { block++; filled = 0; }
+  const all = blocks[block] ??= new Float32Array(BLOCK);
+  return all.subarray(filled, filled += n);
+}
+
 export class Kit {
   constructor() { this.l = []; this.g = []; }
   // o: {rx,ry,rz, glow:number (emissive, 1-4), flat:true to disable tint jitter}
@@ -60,7 +79,7 @@ export class Kit {
     const source = geo.index && (geo.attributes.position.isInterleavedBufferAttribute || geo.attributes.position.itemSize !== 3) ? geo.toNonIndexed() : geo;
     const a = source.attributes.position.array, index = source.index?.array, n = index ? index.length * 3 : a.length;
     _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(o.rx || 0, o.ry || 0, o.rz || 0)), _s.set(sx, sy, sz));
-    const out = new Float32Array(n), e = _m.elements, neg = sx * sy * sz < 0;
+    const out = vertices(n), e = _m.elements, neg = sx * sy * sz < 0;
     for (let i = 0; i < n; i += 3) {
       const j = index ? index[i / 3] * 3 : i;
       const X = a[j], Y = a[j + 1], Z = a[j + 2];

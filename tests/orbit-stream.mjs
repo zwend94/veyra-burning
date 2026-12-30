@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 // Deferred orbital hulls: boot data must match the real hull, and mounting
 // must be repeatable, colour-stable and leave nothing behind.
 import assert from 'node:assert/strict';
@@ -25,6 +26,7 @@ assert.equal(await readFile(new URL('../js/hull-plans.js', import.meta.url), 'ut
 
 G.quality = 2; G.places = []; G.zone = 'stream-test';
 const root = zoneRoot('stream-test'), meshes = () => { const list = []; root.traverse(o => { if (o.isMesh) list.push(o); }); return list; };
+const shape = m => createHash('sha256').update(new Uint8Array(m.geometry.attributes.position.array.buffer, m.geometry.attributes.position.array.byteOffset, m.geometry.attributes.position.array.byteLength)).digest('hex');
 const paint = m => [m.geometry.attributes.position.count, [...m.geometry.attributes.color?.array ?? []]], signature = () => meshes().map(paint);
 for (const [i, type] of HULL_TYPES.filter(t => HULL_PLANS[t].dock).entries()) {
   const facilities = createOrbitFacilities({ zone: 'stream-test', root }), pos = V3(5000 * i, 100, 0), before = tints.mark();
@@ -58,6 +60,7 @@ for (const [i, type] of HULL_TYPES.filter(t => HULL_PLANS[t].dock).entries()) {
     first ??= now;
     const boot = []; for (const part of ['fore', 'aft']) hull[part].traverse(o => { if (o.isMesh) boot.push(paint(o)); });
     if (!visit) assert.deepEqual([cap.fore, cap.aft].flatMap(o => { const l = []; o.traverse(m => { if (m.isMesh) l.push(paint(m)); }); return l; }), boot, `${type}: painted as it was at boot`);
+    if (!visit) assert.deepEqual([cap.fore, cap.aft].flatMap(o => { const l = []; o.traverse(m => { if (m.isMesh) l.push(shape(m)); }); return l; }), ['fore', 'aft'].flatMap(part => { const l = []; hull[part].traverse(o => { if (o.isMesh) l.push(shape(o)); }); return l; }), `${type}: every vertex as it was at boot`);
     assert.deepEqual(now, first, `${type}: visit ${visit} looks the same`);
     assert.equal(place.sh, false);
     assert(meshes().every(m => !m.castShadow));

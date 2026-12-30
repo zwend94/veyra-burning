@@ -2,7 +2,7 @@
 // everything the game asks of a hull before it is drawn: permanent fore, aft
 // and spin anchors, dock, targets, size and collision, from generated plans.
 // mountHull() fills the anchors; the owning scope empties them again.
-import { THREE, tints } from './core.js';
+import { THREE, scratchKits, tints } from './core.js';
 import { buildCapital } from './capitals.js';
 import { HULL_PLANS } from './hull-plans.js';
 
@@ -27,7 +27,7 @@ export function reserveHull(type, pos) {
 // extra() may author further meshes on the same tint stream.
 export function mountHull({ type, anchors, tint }, scope, extra) {
   return tints.replay(tint, () => {
-    const hull = buildCapital(type);
+    const hull = scratchKits(() => buildCapital(type));
     for (const part of PARTS) for (const mesh of [...hull[part]?.children ?? []]) {
       mesh.traverse(o => { o.castShadow = false; });
       anchors[part].add(scope.own(mesh, releaseMesh));

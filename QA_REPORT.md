@@ -36,6 +36,8 @@ Baseline is main at `8dece14`, or the later main merged into the branch where st
 - Arrival in an orbit is slower because its hulls are now built then. It happens under the existing fade.
 - Matched stills at eleven places show the same scene. Pixel differences are about the size of those between two runs of main; the one larger difference is a notification that had already closed.
 - `budget.cjs phone` passes with every limit unchanged. The Pier falls from 215 to 199 draws against 210: sixteen parked craft each drew an engine flame scaled to nothing.
+- `open-muster-desktop` first failed its unchanged 245 MB heap ceiling here at 256.5, because building Veyra's hulls on arrival left garbage behind. With reused scratch buffers and three unboxed loops it reads 189.8; main reads 227.9. Heap readings in this browser are rounded.
+- `veyra-orbital-expansion-desktop` fails at "ordinary shop approach" (Crown Ledger Chandlery). Main fails at the same step; not caused or fixed here.
 - `zone-recovery` covers a refused scene download, its retry, Continue into a deferred world after a reload, and a saved world that cannot be built.
 
 **Zenith.** No new exhibit. The change adds no gameplay, and Zenith already runs on the same hull, zone and asset services.
