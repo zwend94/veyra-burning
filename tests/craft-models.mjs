@@ -8,7 +8,7 @@ import { readManifests } from '../tools/asset-manifests.mjs';
 import { ASSET_QUALITY, compatibleQualityAsset } from '../js/asset-quality.js';
 
 const listed = new Map(readManifests().assets.map(a => [a.id, a]));
-const placements = ['khdressing.js', 'footings.js'].map(f => readFileSync(new URL('../js/' + f, import.meta.url), 'utf8')).join('\n');
+const placements = ['khdressing.js', 'footings.js', 'craft-places.js'].map(f => readFileSync(new URL('../js/' + f, import.meta.url), 'utf8')).join('\n');
 for (const [id, item] of Object.entries(CRAFT)) {
   const base = listed.get(id);
   assert.ok(base, id + ' is listed');
