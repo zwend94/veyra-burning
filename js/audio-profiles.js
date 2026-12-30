@@ -1,4 +1,4 @@
-import { orbitFor } from './universe.js';
+import { orbitFor, surfaceFor } from './universe.js';
 
 // Level, tonal partials [Hz, gain], filtered noise [Hz, Q, gain, LFO Hz, depth],
 // and occasional procedural detail. These are mix targets, independent of player settings.
@@ -31,6 +31,7 @@ export const SOUND_PROFILES = {
   descent: { level: .40, tones: [[38,.16]], noise: [[220,.6,.28,.17,.12],[1200,.76,.12,.3,.055]], accents: [], every: [15,30] },
 };
 
+// The shipped worlds. A new planet declares its own: sound: { bed, places: { placeId: bed } }.
 const ZONES = {
   city: 'city', kharuun: 'kharuun', elyndra: 'elyndra', chandra: 'chandra', habes: 'habes',
   space: 'space', 'kharuun-orbit': 'space', 'elyndra-orbit': 'space', 'chandra-orbit': 'space', 'habes-orbit': 'space',
@@ -49,7 +50,7 @@ const ORBITAL_PLACES = {
 const ROOMS = new Set(['command','hangar','engineering','quarters','station','docking','interior']);
 const VESSELS = new Set(['capital','freighter','small']);
 const own = (obj, id) => obj && Object.hasOwn(obj, id) ? obj[id] : undefined;
-const zoneBed = zone => own(ZONES,zone) ?? (orbitFor(zone) ? 'space' : undefined);
+const zoneBed = zone => own(ZONES,zone) ?? surfaceFor(zone)?.sound?.bed ?? (orbitFor(zone) ? 'space' : undefined);
 
 export function environmentProfile({ zone, place, mode, room, vessel, phase, underground } = {}) {
   if (ROOMS.has(room)) return room;
@@ -61,7 +62,7 @@ export function environmentProfile({ zone, place, mode, room, vessel, phase, und
     return VESSELS.has(vessel) ? vessel : 'space';
   }
   if (mode === 'fly' && VESSELS.has(vessel)) return vessel;
-  return own(own(PLACES, zone), place) ?? base ?? 'off';
+  return own(own(PLACES, zone) ?? surfaceFor(zone)?.sound?.places, place) ?? base ?? 'off';
 }
 
 export function ambienceProfile(kind) {

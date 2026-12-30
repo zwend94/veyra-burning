@@ -6,8 +6,8 @@ const fract=v=>v-Math.floor(v);
 function hash(x,y,z){return fract(Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453);}
 function noise(x,y,z){
  const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),u=s(0,1,fract(x)),v=s(0,1,fract(y)),w=s(0,1,fract(z));
- const row=(dy,dz)=>mix(hash(i,j+dy,k+dz),hash(i+1,j+dy,k+dz),u);
- return mix(mix(row(0,0),row(1,0),v),mix(row(0,1),row(1,1),v),w);
+ const p=i+1,q=j+1,r=k+1;
+ return mix(mix(mix(hash(i,j,k),hash(p,j,k),u),mix(hash(i,q,k),hash(p,q,k),u),v),mix(mix(hash(i,j,r),hash(p,j,r),u),mix(hash(i,q,r),hash(p,q,r),u),v),w);
 }
 const fb=(x,y,z,f,seed)=>noise(x*f+seed,y*f,z*f)*.62+noise(x*f*2.15,y*f*2.15+seed,z*f*2.15)*.26+noise(x*f*4.31,y*f*4.31,z*f*4.31+seed)*.12;
 const rgb=(hex)=>[(hex>>16&255)/255,(hex>>8&255)/255,(hex&255)/255].map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
