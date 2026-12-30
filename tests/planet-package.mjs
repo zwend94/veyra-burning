@@ -171,6 +171,9 @@ console.log('ok    shipped worlds: save-facing records complete at boot, visits 
   assert.equal(ambienceProfile(zone), 'elyndra'); assert.equal(environmentProfile({ zone, place: town }), 'docking'); assert.equal(environmentProfile({ zone, place: 'open' }), 'elyndra'); assert.equal(ambienceProfile(orbit), 'space');
   assert.equal(codexMapRule(CODEX['saltmere-landing'], zone), true); assert.equal(codexMapRule(CODEX['saltmere-landing'], 'chandra'), false);
   assert.deepEqual(codexMapWaypoint(CODEX['saltmere-landing'], zone, [row], true), { zone, pos: spot, label: 'The Landing' });
+  for (const map of [null, [zone], [zone, town, 'x'], [zone, 7], [zone, ''], 'saltmere', {}]) assert.equal(codexMapRule({ ...CODEX['saltmere-landing'], map }, zone), false, JSON.stringify(map));
+  // the shipped rows that carry their own map still name a real place in their zone
+  for (const id of ['sevenbridge', 'chandra-north-village']) assert.ok(codexMapRule(CODEX[id], 'chandra') && surfaceFor('chandra').chart().places.some(p => p.id === CODEX[id].map[1] && p.name === CODEX[id].title), id);
   // saves: its table is cleaned, damage is dropped, and nobody else's is touched
   const box = new Map(), saves = createSaves({ ls: { getItem: k => box.get(k) ?? null, setItem: (k, v) => box.set(k, v), removeItem: k => box.delete(k) }, ships: { kestrel: {} } });
   const trip = flags => { assert.ok(saves.write(1, { v: 2, story: 0, credits: 5, flags, owned: ['kestrel'], ship: 'kestrel' })); return saves.read(1).flags; };

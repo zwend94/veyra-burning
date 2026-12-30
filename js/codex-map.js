@@ -29,7 +29,9 @@ const routes=Object.freeze({
   'pelagic-terrace-lab':['elyndra','pelagic-terrace-lab','Reef Calibration House'],
   'pelagic-terrace-court':['elyndra','pelagic-terrace-court','Mooring Kitchen'],
 });
-const ruleFor=entry=>Array.isArray(entry?.map)?[entry.map[0],entry.map[1],entry.title]:Object.hasOwn(routes,entry?.id)?routes[entry.id]:null;
+// A malformed map row opts out rather than guessing a destination.
+const mapped=entry=>Array.isArray(entry?.map)&&entry.map.length===2&&entry.map.every(id=>typeof id==='string'&&/^[a-z][a-z0-9-]*$/.test(id))&&typeof entry.title==='string'&&entry.title!=='';
+const ruleFor=entry=>entry?.map!==undefined?(mapped(entry)?[...entry.map,entry.title]:null):Object.hasOwn(routes,entry?.id)?routes[entry.id]:null;
 export function codexMapRule(entry,zone){
   const rule=entry?.cat==='places'?ruleFor(entry):null;
   return !!rule&&rule[0]===zone&&rule[2]===entry.title;
