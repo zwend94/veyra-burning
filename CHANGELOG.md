@@ -4,6 +4,10 @@
 - Lord Malek, the hero, Odessa, Mara Tesk, Commander Varro, Brannik, Sable and Tamsin no longer show bare scalp between locks or stray spikes of hair and beard, and wide sleeves have an inner cuff at the wrist.
 - Every graphics setting has the change. Animation, saves and controls are unchanged.
 
+## Unreleased: craft, buildings and fittings on Elyndra, Chandra and Habes
+- Each world gains a ship, a vehicle, a building and a fitting of its own: a tide skiff, survey cart, laboratory and specimen bench at Crownwater; a courier, pod runner, reading kiosk and archive desk at the Votive Forum; a court barge, carriage, tea pavilion and petition table around Glassmere.
+- All are solid. The reading kiosk and tea pavilion are open and can be walked into.
+
 ## Unreleased: settlement craft and closer fixtures
 - Ashwater has a parked courier west of the landing pad, a six-wheeled settlement truck and a water crews' cabin; the Footings gain a field repair station beside the Ratchet shack. All are solid and gain detail up close at Medium and High graphics.
 - At Medium and High, bars, civic and shop counters and the Dominion legation residence gain real detail when you come near.
