@@ -1,12 +1,14 @@
 # Runs inside Blender 4.2 LTS. Turns one pinned glTF source into triangle lists
 # at three sizes, with texture colour sampled per corner in linear light.
-#   blender -b --factory-startup -P tools/intake/blender.py -- entry.gltf out.json
+#   blender -b --factory-startup -P tools/intake/blender.py -- entry.gltf [high-triangles] out.json
 import bpy, bmesh, json, os, sys
 import numpy as np
 from mathutils import Vector
 
-entry, out = sys.argv[sys.argv.index('--') + 1:][:2]
+entry, *cap, out = sys.argv[sys.argv.index('--') + 1:]
 TIERS = (('low', 900, .07), ('medium', 2300, .025), ('high', 4200, .008))   # name, triangles, smallest part kept
+if cap:
+    TIERS = TIERS[:2] + (('high', int(cap[0]), .008),)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=entry)

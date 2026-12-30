@@ -7,6 +7,13 @@ Ready to integrate: art only, 32 rebuilt GLBs (eight figures, four tiers) and th
 - **If `assets/manifest*.json` conflicts:** take either side, run `node tools/update-asset-manifest.mjs`, and commit the result. Do not merge rows by hand.
 - **Not done:** the crowd kit was not rebuilt with the new hair tools, and nothing was seen on a phone or a real graphics card.
 
+## Architecture for ten Veyra districts, 2026-12-30
+
+`js/district-facades.js` (towers and halls) and `js/district-works.js` (prison, port, foundry, wreck, pier) give ten districts their own architecture while the camera is near. How it works, how to add a style and mistakes to avoid: [Urban kit](docs/URBAN_KIT.md#near-facades). Evidence: [QA, towers](QA_REPORT.md#near-facades-in-five-veyra-districts--2026-12-30) and [QA, the rest](QA_REPORT.md#near-facades-in-the-other-five-districts--2026-12-30).
+
+- **Not covered:** Halden Terrace has its own permanent kit, and the Hollow has no look to build from. The seeded city between districts is unchanged.
+- **If a triangle budget fails in the city:** lower `CAP` in `js/district-facades.js`. A building that does not fit is left plain, and `node-district-facades` then says so.
+
 ## Master integration candidate — #502
 
 The existing #502 branch combines the planet packages, Foundry aisle paint from #500, vendor authoring recovery from #503 and release evidence from #512 and #516. Each source head is preserved in the candidate's ancestry. Required acceptance and affected browser routes must pass on the combined tree before production integration. See [the integration ledger](QA_REPORT.md#master-integration-candidate--502).
@@ -50,6 +57,18 @@ Mistakes already made, so they are not repeated:
 - **Map and journal buttons ignore clicks for about 180 ms after opening.** Tests need a real `waitForTimeout(400)`, not `p.sim`.
 - **`VB.spawnAt` is async.** Await it and give the zone about 300 ms, or the HUD still shows the previous world (this made Kharuun look broken while it was only slow).
 - **A running job is saved as kind, seed and checkpoint.** `missions.start(story, { job: { kind, seed, i } })` resumes one for tests; `cv.spent()` rejects a chapter whose prerequisites are not in `G.flags.convergence.done`.
+
+## Asset batches ready to integrate — 2026-12-30
+
+Branch `claude/festive-dirac-handoff` carries the two batches below plus a fix for Habes craft that `main` stopped drawing after #502. #513 and #502 are merged. Integration steps, open work and how to make the next batch: [combined handoff](docs/handoffs/ASSET_BATCHES_HANDOFF.md). Its browser checks have not been run.
+
+## Free props for the public places — 2026-12-30
+
+Twelve CC0 Poly Haven models stand on Elyndra, Chandra, Habes and Kharuun; stacked on #521. By the owner's instruction of 2026-12-30, graphics work takes commercially usable free assets before modelling from scratch: [intake recipe](tools/intake/README.md), [integration note](docs/handoffs/FREE_PROPS_INTEGRATION.md). Mistake caught here: a finder run cannot see a neighbour that has not streamed in (a bucket landed inside a bench); `tests/craft-models.mjs` now refuses overlapping rows.
+
+## Craft for the Kharuun districts — 2026-12-30
+
+Eight more original models (`tools/blender/kharuun.py`) stand at Irongrave, the Glass Expanse, Redscar, the Forgotten Reach and the green cities; stacked on #513. Merge order and conflicts: [integration note](docs/handoffs/KHARUUN_CRAFT_INTEGRATION.md). `tools/forge/find-spots.cjs` now applies the placement test's margins and refuses a spot whose front is hidden.
 
 ## Craft for Elyndra, Chandra and Habes, PR #513 — 2026-12-30
 
