@@ -10,7 +10,6 @@ import * as THREE from 'three';
 import { G, V3 } from './core.js';
 import { roots, addProvider, setFloor } from './world.js';
 import { height, noise, SITES, KPOS, KR, KTOP, fence, ROADS, MESAS } from './khland.js';
-import { buildScene } from './khscene.js';
 import { createStory } from './khstory.js';
 import { createAct3 } from './khact3.js';
 import { REACH_SITES as REACH } from './khreach-data.js';
@@ -21,11 +20,11 @@ import { claimGround, groundRecord } from './vehicle-state.js';
 import { ROVER_HOME } from './khrover.js';
 import {createTierGroundDealer,tierGroundMap} from './vehicle-tier-ground.js';
 let tierGroundDealer=null;
-import { registerPlanet } from './universe.js';
+import { registerPlanet, registerZoneRuntime } from './universe.js';
 import { acquireRegional } from './asset-library.js';
 import { KHARUUN_VARIANTS } from './regional-asset-variants.js';
 import { placeAssets } from './asset-places.js';
-import { KHARUUN_PLACES } from './khdressing.js';
+import { buildingSite, ASHWATER_HAB, KHARUUN_OPEN_PLACES } from './kharuun-buildings.js';
 import { kharuunGround } from './mapdata.js';
 import { ui } from './ui.js';
 import { populate,linkNodes } from './crowd.js';
@@ -33,8 +32,15 @@ import { KHARUUN_ORBIT, registerKharuunOrbit } from './kharuun-orbit.js';
 
 let boxes = [], scene = null, story = null, act2 = null, act3 = null, act45 = null, greenCampaign=null, built = false, rover = null, boardHandle = null, recallHandle = null;
 const ROVER_OWNER = { planet: 'kharuun', id: 'dustrunner' };
-let removeBoxes, removeFloor, models = null;
+let removeBoxes, removeFloor, models = null, habitat = null;
 
+// The story modules register save records, so they load with the game. The
+// scene code is fetched on the first descent, or behind the prologue briefing.
+let buildScene = null;
+const runtime = registerZoneRuntime('kharuun', async () => {
+  ({ buildScene } = await import('./khscene.js'));
+  return { load: ensureBuilt, unload: teardown };
+});
 const center = V3(KPOS.x, KPOS.y, KPOS.z);
 registerPlanet({
   id: 'kharuun', name: 'Kharuun', zone: 'kharuun', orbit: KHARUUN_ORBIT, top: KTOP, terrain: height, fence, localSky: true, flightHandles: false,
@@ -43,7 +49,7 @@ registerPlanet({
   body: { x: KPOS.x, z: KPOS.z, r: KR, color: 'rgba(214,170,110,.42)' },
   celestial: { position: center, radius: KR, air: [.86, .62, .42], dusk: [.82, .3, .14], glow: [1.1, .7, .36], paint: paintKharuun },
   blurb: 'A dry frontier world. Skip to the edge of the air, then dive.',
-  load: ensureBuilt, unload: teardown, regions, chart,
+  load: runtime.load, unload: runtime.unload, regions, chart,
   campaign: { update, objective, marker }, relight,
   arrive({ v, e, changeZone, banner }) {
     changeZone('kharuun');
@@ -143,7 +149,9 @@ export function ensureBuilt() {
     for (const b of boxes) if (b.x1 > x - r && b.x0 < x + r && b.z1 > z - r && b.z0 < z + r) out.push(b);
   });
   removeFloor = setFloor('kharuun', height);
-  models = placeAssets({ parent: roots.kharuun, zone: 'kharuun', rows: KHARUUN_PLACES, ground: height, acquire:acquireRegional(KHARUUN_VARIANTS) });
+  const acquire = acquireRegional(KHARUUN_VARIANTS);
+  models = placeAssets({ parent: roots.kharuun, zone: 'kharuun', rows: KHARUUN_OPEN_PLACES, ground: height, acquire });
+  habitat = buildingSite(ASHWATER_HAB, { parent: () => roots.kharuun, ground: height, acquire }); habitat.load();
   greenCampaign=createGreenCampaign();
   act2 = createAct2(); act3 = createAct3(); act45=createAct45(); story = createStory({ hadda: () => {const prev=act3?.hadda() || act2?.hadda(), next=act45?.hadda();return next?{text:next.text,opts:[...next.opts,...(prev?.opts||[])]}:prev;} });
   for(const id of ['irongrave','glass','redscar']){const town=G.places.find(q=>q.zone==='kharuun'&&q.id===id);if(!town)continue;const r=FRONTIER.find(q=>q.id===id),nodes=[];for(let x=id==='redscar'?18:id==='glass'?12:-24;x<=(id==='redscar'?42:id==='glass'?42:12);x+=6)for(let z=id==='redscar'?-37:22;z<=(id==='redscar'?-13:46);z+=6){const a=r.x+x,b=r.z+z,y=height(a,b);if(!boxes.some(q=>a>=q.x0-.9&&a<=q.x1+.9&&b>=q.z0-.9&&b<=q.z1+.9&&q.y0<y+1.4&&q.y1>y+.1))nodes.push([a,y,b]);}town.nodes=nodes;town.links=linkNodes(nodes,boxes,13);town.folk=3;populate(town);}
@@ -156,14 +164,14 @@ export function teardown() {
   if (!built) return; built = false;
   for(const p of G.places.filter(q=>q.zone==='kharuun')){p.people=[];p.nodes=[];p.links=[];}
   tierGroundDealer?.dispose();tierGroundDealer=null;
-  removeBoxes(); removeFloor(); models?.dispose(); models = null;
+  removeBoxes(); removeFloor(); models?.dispose(); models = null; habitat?.unload(); habitat = null;
   greenCampaign?.dispose();greenCampaign=null;
   story?.dispose(); story = null; act2?.dispose(); act2 = null; act3?.dispose(); act3 = null; act45?.dispose(); act45=null; scene?.dispose(); scene = null; boxes = [];
   boardHandle?.remove(); boardHandle = null; recallHandle?.remove(); recallHandle = null; if (rover) { removeVehicle(rover); rover = null; }
 }
 export function update(dt, cam) {
   if (!built) return;
-  models.update(dt, cam); scene.update(dt, cam, G.time, G.quality); scene.water.visible = G.flags.kharuun?.step >= 5; // the line runs again
+  models.update(dt, cam); habitat.update(dt, cam); scene.update(dt, cam, G.time, G.quality); scene.water.visible = G.flags.kharuun?.step >= 5; // the line runs again
   tierGroundDealer?.update();
   if (G.prologueActive) return; // the earlier relay scene owns progression, not today's local campaign
   story.update(dt); act2.update(dt); act3.update(dt); act45.update(dt);greenCampaign?.update(dt,cam);
