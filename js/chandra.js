@@ -10,7 +10,7 @@ import { createLocalGlobe } from './celestial-view.js';
 // commerce, recovery and save interfaces. No engine or combat forks.
 import {G,THREE,V3,smooth} from './core.js';
 import {zoneRoot,addProvider,setFloor} from './world.js';
-import {registerPlanet} from './universe.js';
+import {registerPlanet,registerZoneRuntime} from './universe.js';
 import {registerGround,makeOwnedGround,recallOwnedGround} from './ground.js';
 import {claimGround,groundRecord} from './vehicle-state.js';
 import {ROVER,buildRover,WHEEL_R} from './khrover.js';
@@ -20,7 +20,7 @@ import {acquireAsset,acquireRegional,assetManifest} from './asset-library.js';
 import {qualityAssetId,compatibleQualityAsset} from './asset-quality.js';
 import {CHANDRA_SURFACE_VARIANTS} from './regional-asset-variants.js';
 import {setupChandraOrbit} from './chandra-orbit.js';
-import {buildChandraScene} from './chandra-scene.js';
+
 import {createChandraCampaign} from './chandra-campaign.js';
 import {ZONE,ORBIT,TOP,RADIUS,CENTER,CAPITAL,SITES,CHART,ROADS,REGIONAL_ROADS,REMOTE,DISPLAYS,COLONNADE,VENUES,height,fence,waterAt,inBounds,leaveWater} from './chandra-data.js';
 const center=V3(...CENTER),root=zoneRoot(ZONE);
@@ -41,6 +41,12 @@ function ceramicRetailSpots(){
 }
 registerGround(ZONE,'civic-carriage',{spec:{...ROVER,name:'Civic Carriage'},build:()=>buildRover(0xc5d7c2),continuous:true,support:(x,z)=>inBounds(x,z)&&!waterAt(x,z)?height(x,z):null,animate:(v,speed,dt)=>{for(const w of v.wheels)w.rotation.x-=speed*dt/WHEEL_R;}});
 let scene,campaign,removeBoxes,removeFloor,carriage,board,recall,wildProps,northern,seven,token=0,leases=[];
+// Save-facing registration remains eager; only surface geometry code is deferred.
+let buildChandraScene=null;
+const runtime=registerZoneRuntime(ZONE,async attempt=>{
+  ({buildChandraScene}=await (attempt?import(`./chandra-scene.js?vb-retry=${attempt}`):import('./chandra-scene.js')));
+  return {load,unload};
+});
 export const CERAMIC_PROP_ROWS=[
  {id:'chandra-garden-arcade',at:[42,56.8],range:42,solid:false},
  {id:'chandra-garden-arcade',at:[62,56.8],range:42,solid:false},
@@ -177,7 +183,7 @@ registerPlanet({
   center,entryRadius:RADIUS+500,point:center,skipRadius:RADIUS+900,orbitArrival:center.clone().add(V3(0,0,RADIUS+1550)),
   body:{x:center.x,z:center.z,r:RADIUS,color:'rgba(147,106,184,.42)'},celestial:{position:center,radius:RADIUS,air:[.68,.49,.89],dusk:[.98,.68,.46],glow:[1.0,.82,.67],paint},
   blurb:'A republic of records, public gardens and negotiated obligations.',
-  load,unload,regions,chart,campaign:{update,objective:()=>(seven?.near&&seven.objective())||campaign?.objective()||northern?.objective()||seven?.objective(),marker:()=>(seven?.near&&seven.objective()?seven.marker():null)||campaign?.marker()||northern?.marker()||seven?.marker()},relight:(env,lights,s)=>(seven?.light(env),scene)?.light(env,lights,s)??1,
+  load:runtime.load,unload:runtime.unload,regions,chart,campaign:{update,objective:()=>(seven?.near&&seven.objective())||campaign?.objective()||northern?.objective()||seven?.objective(),marker:()=>(seven?.near&&seven.objective()?seven.marker():null)||campaign?.marker()||northern?.marker()||seven?.marker()},relight:(env,lights,s)=>(seven?.light(env),scene)?.light(env,lights,s)??1,
   arrive({v,e,changeZone,banner}){changeZone(ZONE);v.pos.set(0,TOP-250,450);e.x=-.4;G.last=CAPITAL;G.lastZone=ZONE;banner('Chandra','Votive Capital, on the bank of Commonwater');},
   depart({v,e,changeZone,banner}){changeZone(ORBIT);v.pos.copy(center).add(V3(0,0,RADIUS+1500));e.x=Math.max(e.x,.3);banner('Chandra orbit','Passenger routes above the public shore');}
 });

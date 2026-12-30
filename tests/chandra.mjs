@@ -10,7 +10,7 @@ const {NORTHERN_ROAD,NORTHERN_SITES,NORTHERN_LIMIT,NORTHERN_PAD,NORTHERN_SPAWN,N
 const {WILD_ROAD,WILD_SPURS,WILD_SITES}=await import('../js/chandra-wilds-data.js');
 const {foldAct,foldState}=await import('../js/chandra-fold-state.js');
 const {ZONE,ORBIT,CAPITAL,STATION,SITES,STEPS,state,height,advance,REGIONAL_ROADS,REMOTE,CIVIC_ASSETS,COLONNADE}=await import('../js/chandra-data.js');
-const {registerOrbit,surfaceFor,orbitFor,orbitJump,descentTarget,savedPlace,planetTransit}=await import('../js/universe.js');
+const {registerOrbit,surfaceFor,orbitFor,orbitJump,descentTarget,savedPlace,planetTransit,prepareZone}=await import('../js/universe.js');
 const {roots,solid,groundAt,moveBody}=await import('../js/world.js');
 const {makeNorthernRoadMask}=await import('../js/chandra-northern-scene.js');
 const {buildChandraScene}=await import('../js/chandra-scene.js');
@@ -32,6 +32,23 @@ assert.equal(planetTransit(ORBIT,p,'arrive').zone,ZONE);
 assert.equal(planetTransit(ZONE,p,'depart').zone,ORBIT);
 const places=p.regions(),pl=places[0];G.places.push(...places);assert.deepEqual(places.map(q=>q.id),[CAPITAL,'chandra-lakecrest','chandra-orchard','chandra-watershed-hamlet','chandra-sevenbridge','chandra-lantern-market','chandra-kilnside','chandra-glasswood']);assert.equal(savedPlace(G.places,CAPITAL,ZONE),pl);
 assert.ok(pl.people.length>0);assert.equal(pl.pads.length,1);
+// The registered save-facing world is cold: chart/recovery/commerce, contact,
+// residence and Codex records must exist before scene preparation or mounting.
+const coldChildren=roots[ZONE].children.length;
+assert.equal(coldChildren,0);
+assert.ok(merchant('chandra-ceramics')&&merchant('chandra-lantern-stalls')&&merchant('chandra-watershed-provisions'));
+const {worldMarkets}=await import('../js/economy.js'),{knownContacts}=await import('../js/relations.js');
+const {CODEX}=await import('../js/journal.js'),{ownedResidenceDirectory}=await import('../js/safehouse.js');
+assert.ok(worldMarkets(ZONE).some(m=>m.who==='chandra-ceramics'));
+assert.ok(knownContacts({rel:{'chandra-ottoline':{v:5},'chandra-north-mira':{v:5}}}).some(c=>c.id==='chandra-ottoline'));
+assert.ok(knownContacts({rel:{'chandra-north-mira':{v:5}}}).some(c=>c.id==='chandra-north-mira'));
+assert.ok(CODEX['chandra-north-ridge']);
+const bootFlags=G.flags;try {G.flags={homes:{own:['chandra-canal-flat']}};assert.ok(ownedResidenceDirectory().some(r=>r.id==='chandra-canal-flat'));}finally{G.flags=bootFlags;}
+assert.throws(()=>p.load(),/not prepared/,'cold direct mount is refused');
+const pending=prepareZone(ZONE);assert.ok(pending?.then);assert.equal(prepareZone(ZONE),pending,'concurrent preparation shares one request');
+assert.equal(roots[ZONE].children.length,coldChildren);await pending;
+assert.equal(prepareZone(ZONE),null,'prepared scene module is reused');assert.equal(roots[ZONE].children.length,coldChildren,'preparation does not mount geometry');
+console.log('Chandra save-facing boot registry, cold mount refusal and shared prepare without geometry pass');
 const scene=buildChandraScene();const fieldTerminal=scene.visualSlots.find(q=>q.id==='witness-terminal'&&q.x===-370);assert.ok(fieldTerminal&&fieldTerminal.y>=1.15);let triangles=0,draws=0;
 scene.group.traverse(m=>{if(m.isMesh){draws++;triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;}});
 assert.ok(triangles<65000&&draws<10,{triangles,draws});
