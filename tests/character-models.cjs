@@ -1,6 +1,6 @@
 // The streamed hero figures on the ordinary rig: every tier, tier changes,
 // expressions, projection, failed loads and repeated mounting without growth.
-// One figure per run: node tests/character-models.cjs [lord-malek|carnivorous|odessa|tamsin|brannik|sable]
+// One figure per run: node tests/character-models.cjs [lord-malek|carnivorous|odessa|tamsin|brannik|sable|varro|mara]
 const WHO = process.argv[2] || 'lord-malek';
 const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
 (async () => {
@@ -11,7 +11,7 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
       const People = await import('/js/people.js'), Library = await import('/js/asset-library.js'), Act = await import('/js/act1-canon.js'), Projection = await import('/js/act1-projection.js'), Quality = await import('/js/asset-quality.js');
       const { P, G, cam } = VB, V = P.pos.constructor, sleep = ms => new Promise(r => setTimeout(r, ms));
       window.T = {
-        ...People, ...Library, ...Projection, Quality, V, sleep, looks: { 'lord-malek': Act.MALEK_LOOK, carnivorous: People.heroLook({ blade: true }), odessa: People.LOOKS.odessa, tamsin: People.LOOKS.tamsin, brannik: People.LOOKS.brannik, sable: People.LOOKS.sable },
+        ...People, ...Library, ...Projection, Quality, V, sleep, looks: { 'lord-malek': Act.MALEK_LOOK, carnivorous: People.heroLook({ blade: true }), odessa: People.LOOKS.odessa, tamsin: People.LOOKS.tamsin, brannik: People.LOOKS.brannik, sable: People.LOOKS.sable, varro: People.LOOKS.varro, mara: People.LOOKS.mara },
         near(rig) { rig.position.copy(P.rig.position).add(new V(1.5, 0, 0)); P.rig.parent.add(rig); cam.position.copy(rig.position).add(new V(0, 1.6, 3)); cam.lookAt(rig.position.clone().add(new V(0, 1.2, 0))); cam.updateMatrixWorld(); return rig; },
         async until(rig, done, state = {}, ms = 15000) { const end = performance.now() + ms; while (performance.now() < end) { People.animatePerson(rig, state, 1 / 30); if (done(rig.userData.figure)) return true; await sleep(20); } return false; },
         parts(rig) { const out = []; for (const [k, o] of Object.entries(rig.userData.j)) if (!/gun|blade/.test(k)) out.push(...o.children.filter(c => c.isMesh)); return out; },
@@ -35,9 +35,11 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
         const f = rig.userData.figure, open = f.meshes.find(m => m.morphTargetDictionary), key = open.morphTargetDictionary;
         f.pose('blink'); T.animatePerson(rig, {}, .05); const blink = open.morphTargetInfluences[key.blinkL]; f.pose(null);
         let mouth = 0; for (let i = 0; i < 90; i++) { T.animatePerson(rig, { talk: 1 }, 1 / 30); mouth = Math.max(mouth, open.morphTargetInfluences[key.open]); }
+        // coat skirts keep ahead of the thigh through a run, or the leg shows through the cloth
+        let through = 0; const J = rig.userData.j, down = new T.V(); for (let i = 0; i < 90; i++) { T.animatePerson(rig, { speed: 5 }, 1 / 60); for (const S of ['L', 'R']) { const tail = f.meshes[0].skeleton.getBoneByName('tailF' + S); down.set(0, -1, 0).applyQuaternion(J['leg' + S].quaternion); through = Math.max(through, Math.atan2(down.z, -down.y) + tail.rotation.x); } }
         // beyond conversation range the figure falls back to its low tier
         VB.cam.position.add(new T.V(0, 0, 60)); const away = await T.until(rig, f => f.tier === 'low');
-        T.drop(rig); VB.G.quality = before; VB.draw(); return { rows, instant, blink, mouth, away, restored: T.parts(rig).every(m => m.visible), figure: rig.userData.figure ?? null };
+        T.drop(rig); VB.G.quality = before; VB.draw(); return { rows, instant, blink, mouth, away, through, restored: T.parts(rig).every(m => m.visible), figure: rig.userData.figure ?? null };
       }, id);
       console.log(id, JSON.stringify(tiers.rows.map(r => [r.tier, r.draws, +r.far.toFixed(2)])));
       assert.ok(tiers.instant, 'the built-in figure is on screen until the model arrives');
@@ -46,6 +48,7 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
         assert.equal(r.draws, r.listed); assert.equal(r.own, 13, 'all 13 rig joints drive the skin'); assert.ok(r.far < 2.6, `${id} ${r.tier} skin stays with the body (${r.far})`);
       }
       assert.ok(tiers.blink > .95 && tiers.mouth > .15 && tiers.away, 'blink, speech and distance tier respond');
+      assert.ok(tiers.through < .02, `${id} skirt leads the thigh (${tiers.through})`);
       assert.ok(tiers.restored && tiers.figure === null, 'release restores the built-in figure');
 
       const life = await p.evaluate(async id => {
@@ -83,6 +86,24 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
       console.log('odessa left behind', JSON.stringify(left)); assert.deepEqual([left.visible, left.active, left.parts], [false, false, true], 'left behind, her model is put away');
       assert.deepEqual(await visit(), met, 'and she is herself again when the player returns');
     }
+    if (WHO === 'varro') { // at her station on the Long Patience
+      const met = await p.evaluate(async () => {
+        await VB.spawnAt('patience', 'space'); const end = performance.now() + 20000; while (!VB.G.npcs.varro && performance.now() < end) { VB.step(1 / 60); await T.sleep(20); }
+        const n = VB.G.npcs.varro, { placePlayer } = await import('/js/player.js'); placePlayer(n.pos.x + Math.sin(n.yaw) * 2, n.pos.y, n.pos.z + Math.cos(n.yaw) * 2, n.yaw + Math.PI);
+        const f = n.group.userData.figure; while (f.tier !== 'high' && performance.now() < end) { VB.step(1 / 60); await T.sleep(10); } let mouth = 0; for (let i = 0; i < 120; i++) { n.talk = 5; VB.step(1 / 30); for (const m of f.meshes) if (m.morphTargetDictionary) mouth = Math.max(mouth, m.morphTargetInfluences[m.morphTargetDictionary.open] || 0); }
+        VB.P.rig.visible = false; VB.cam.fov = 38; VB.cam.position.copy(n.pos).add(new T.V(Math.sin(n.yaw) * 2.6 + .8, 1.65, Math.cos(n.yaw) * 2.6)); VB.cam.lookAt(n.pos.x, n.pos.y + 1.15, n.pos.z); VB.cam.updateProjectionMatrix(); VB.draw(); return { asset: f.asset, visible: n.group.visible, mouth: mouth > .1, hidden: T.parts(n.group).every(m => !m.visible) };
+      });
+      await p.screenshot({ path: 'tests/shots/varro-station.png' }); assert.deepEqual(met, { asset: 'varro-high', visible: true, mouth: true, hidden: true }, 'Varro wears the model on the Long Patience and talks');
+    }
+    if (WHO === 'mara') { // she walks out to the pilot at Ashwater and leaves nothing behind
+      const met = await p.evaluate(async () => {
+        await VB.spawnAt('ashwater', 'kharuun'); await T.sleep(300); VB.prologue.start('walk'); let o; VB.scene.traverse(q => { if (q.name === 'ashwater-relay-operator') o = q; }); const f = o.userData.figure, from = o.position.clone(), aim = () => { VB.cam.position.copy(o.position).add(new T.V(1.5, 1.7, 2.6)); VB.cam.lookAt(o.position.x, o.position.y + 1.1, o.position.z); VB.cam.updateMatrixWorld(); };
+        const end = performance.now() + 20000; let far = 0; while (performance.now() < end && !(f.tier === 'high' && far > .5)) { aim(); VB.step(1 / 60); far = Math.max(far, o.position.distanceTo(from)); await T.sleep(5); }
+        VB.P.rig.visible = false; aim(); VB.draw(); window.mara = { o, f }; return { asset: f.asset, active: f.active, walked: +far.toFixed(2) };
+      });
+      await p.screenshot({ path: 'tests/shots/mara-ashwater.png' }); console.log('mara at Ashwater', JSON.stringify(met)); assert.ok(met.asset === 'mara-high' && met.active && met.walked > .5, 'Mara wears the model at Ashwater and walks in it');
+      const gone = await p.evaluate(async () => { VB.prologue.finish?.(); VB.prologue.dispose?.(); await T.sleep(100); return { attached: !!mara.o.parent, figure: mara.o.userData.figure ?? null, active: mara.f.active }; }); assert.deepEqual(gone, { attached: false, figure: null, active: false }, 'the end of the prologue lets her model go');
+    }
     if (WHO === 'carnivorous') {
       const dyed = await p.evaluate(async () => {
         const base = T.near(T.makePerson(T.heroLook({ blade: true }))), dyed = T.near(T.makePerson(T.heroLook({ coat: 0x22242e, skin: 0x926645, blade: true }))); dyed.position.x += 1;
@@ -98,7 +119,7 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
       try {
         await q.startHalden();
         const run = (s, until) => q.evaluate(async ([s, until]) => { const f = () => VB.P.rig.userData.figure; for (let i = 0; i < s * 30 && !(until && f().active); i++) { VB.step(1 / 30); await new Promise(r => setTimeout(r, 4)); } return { active: f().active, asks: listAsks, crate: (await (await import('/js/asset-library.js')).assetManifest()).some(a => a.id === 'witness-terminal') }; }, [s, until]);
-        const down = await run(3); assert.deepEqual([down.active, down.asks, down.crate], [false, 1, true], 'without the character list the built-in hero walks and everything else still loads');
+        const first = await run(.5), down = await run(3); assert.ok(first.asks >= 1 && first.asks <= 2, `the player and the crowd each ask once (${first.asks})`); /* one request if they overlap */ assert.deepEqual([down.active, down.asks - first.asks, down.crate], [false, 0, true], 'without the character list the built-in hero walks and everything else still loads');
         await q.evaluate(() => { listDown = false; }); assert.equal((await run(40, true)).active, true, 'and the model arrives once the list is back');
       } finally { await b2.close(); }
     }

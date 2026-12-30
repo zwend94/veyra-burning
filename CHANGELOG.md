@@ -5,6 +5,11 @@
 - At Medium and High, bars, civic and shop counters and the Dominion legation residence gain real detail when you come near.
 - Low graphics, saves and controls are unchanged.
 
+## Unreleased: Varro, Mara Tesk and clothes for each world
+- Commander Varro and Mara Tesk are sculpted figures with moving faces.
+- People on Kharuun, Elyndra, Chandra and Habes dress for their own world: dust mantles and sun hats, oilskins and rain hoods, pleated gowns and tabards, flounced skirts and tall hats.
+- Hands, hair and coats in every crowd are tidier, and long coats stay closed at a run.
+
 ## Unreleased: people in the street
 - Everyone in the streets now has a real face, hands and layered clothes: long coats, robes, aprons, capes, scarves, hoods, packs, caps, and several hairstyles and beards. Horned, crested, finned and lantern-headed people have their own features.
 - People differ in build as well as in colour, and those in working trades dress for them.

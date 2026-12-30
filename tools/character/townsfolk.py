@@ -1,6 +1,8 @@
 """Build the townsfolk kit: one jointed body with interchangeable garments, hair, headgear and species features.
 
-  python tools/character/townsfolk.py --data MPFB/data --out WORK [--tiers 0,1,2,3]
+  python tools/character/townsfolk.py --data MPFB/data --out WORK [--tiers 0,1,2,3] [--pack WORLD]
+
+--pack builds only the garments worlds.py cuts for one world.
 
 Every person in a street is one instance of the same mesh. Each vertex carries a
 module number (0 is always drawn) and a colour slot; js/crowd-figure.js shows the
@@ -13,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-import build as B, design, head as heads, parts as P, textures
+import build as B, design, head as heads, parts as P, textures, worlds
 from human import BIND_ARM, JOINTS, Human, axis_rot, bind_pose, unit
 from parts import PI, Part, lin, sheet, smooth, strap, tube, box, dome
 
@@ -60,7 +62,7 @@ def hem_weights(PT, th, top, depth):
 # ------------------------------------------------------------------ garments cut for the kit
 BUST = [(y, rx, rz * (1 - .07 * np.exp(-((y - 1.30) / .12) ** 2)), cz) for y, rx, rz, cz in P.COAT]
 def trunk(D):
-    S = P.Coat(.90, BUST); n, m = D['round'], D['high']; th = np.arange(n) / n * 2 * PI; y = np.linspace(.885, 1.497, m); Q = S(th[None], y[:, None]); return [sheet('cloth', Q, PAL['coat'], P.body_weights(Q), closed=True)], S
+    S = P.Coat(.90, BUST); n, m = D['round'], D['high']; th = np.arange(n) / n * 2 * PI; y = np.linspace(.885, 1.497, m); Q = S(th[None], y[:, None], -.024 * smooth(1.0, .93, y)[:, None]); return [sheet('cloth', Q, PAL['coat'], P.body_weights(Q), closed=True)], S  # drawn in below the waist: a skirt or hem level with it would let it through
 def sleeves(D):
     out = []; R = [(-.036, .012, .020, .046), (-.026, .034, .042, .026), (-.004, .046, .054, .010), (.04, .050, .057, .001), (.12, .048, .053, 0), (.20, .046, .050, 0), (.27, .0445, .049, 0), (.31, .044, .048, 0), (.38, .042, .045, 0), (.47, .039, .041, 0), (.500, .038, .040, 0)]
     for S, s in (('L', 1), ('R', -1)):
@@ -74,7 +76,7 @@ def low_scarf(S, D):
     n = D['round']; th = np.arange(n) / n * 2 * PI; T = P.Coat(1, [(1.448, .128, .106, -.004), (1.478, .124, .112, .002), (1.512, .100, .100, .008), (1.532, .074, .078, .008)], 1.0); y = np.array([1.448, 1.490, 1.530])[:, None]; Q = T(th[None], y); k = {'torso': .85, 'head': .15}
     return [sheet('cloth', Q, PAL['scarf'], {a: np.full(Q.shape[0] * Q.shape[1], b) for a, b in k.items()}, closed=True), strap('cloth', S, [(.12, 1.46), (.18, 1.25)], .070, PAL['scarf'] * .9, P.body_weights, thick=.010, steps=3, across=2, lift=.012)]
 def jacket(S, D):
-    n = D['round']; th = np.arange(n) / n * 2 * PI; out = []; y = np.array([.862, .868, .955, 1.0] if D['tier'] else [.862, .985]); L = np.array([.004, .014, .010, .004] if D['tier'] else [.018, .012]); Q = S(th[None], y[:, None], L[:, None]); out.append(sheet('cloth', Q, PAL['seam'], P.body_weights(Q), closed=True))
+    n = D['round']; th = np.arange(n) / n * 2 * PI; out = []; y = np.array([.862, .868, .955, 1.0] if D['tier'] else [.862, .985]); L = np.array([.004, .016, .013, .005] if D['tier'] else [.018, .012]); Q = S(th[None], y[:, None], L[:, None]); out.append(sheet('cloth', Q, PAL['seam'], P.body_weights(Q), closed=True))
     out.append(strap('cloth', S, [(.05, .90), (.05, 1.2), (.04, 1.46)], .050, PAL['cuff'], P.body_weights, thick=.004, steps=D['strap'], across=2, lift=.002))
     for s in (1, -1): out.append(strap('cloth', S, [(s * .42, 1.235), (s * .86, 1.235)], .055, PAL['seam'], P.body_weights, thick=.004, steps=max(3, D['strap'] // 3), across=2, lift=.002))
     for i in range(4 if D['tier'] else 0): p = S(.05, 1.0 + i * .115, .0065); out.append(dome('metal', p, S.normal(.05, 1.0 + i * .115), .009, .005, PAL['button'], {'torso': np.ones(3 * D['dot'] + 1)}, D['dot']))
@@ -82,7 +84,7 @@ def jacket(S, D):
 def longcoat(S, D):
     rows, drop, hem = D['skirt'], .90 - .60, .60; y = np.append(np.linspace(hem, .90, rows), .970)[:, None]; out = []
     for s in (1, -1):
-        low = np.clip((.92 - y) / drop, 0, 1); u = np.linspace(0, 1, D['panel'])[None]; a = .24 + low * .12; TH = s * (a + (PI - .015 - a) * u); f = .009 * low * np.cos(np.abs(TH) * 8) + .022 * low; O = S(TH, y, .006 + f + .027 * (.5 - .5 * np.cos(TH)) ** 1.5 * np.exp(-((y - .88) / .055) ** 2))
+        low = np.clip((.92 - y) / drop, 0, 1); u = np.linspace(0, 1, D['panel'])[None]; a = .24 + low * .12; TH = s * (a + (PI + (.07 if s > 0 else -.01) - a) * u); f = .009 * low * np.cos(np.abs(TH) * 8) + .022 * low; O = S(TH, y, (.010 if s > 0 else .006) + f + .027 * (.5 - .5 * np.cos(TH)) ** 1.5 * np.exp(-((y - .88) / .055) ** 2))
         if s < 0: O, TH = O[:, ::-1], TH[:, ::-1]
         w = P.tail_weights(O, TH, top=.92, bottom=hem); out.append(sheet('cloth', O, PAL['coat'], w))
     return out + P.open_front(S, PAL, D)
@@ -92,8 +94,8 @@ def skirt(S, D, hem, flare, key='coat', depth=.6, folds=9, fold=.012, top=1.0):
     return [sheet('cloth', Q, PAL[key], w, closed=True)], T
 def robe(S, D):
     out, T = skirt(S, D, .075, .075); out += [strap('cloth', S, [(a, 1.045) for a in np.linspace(-PI, PI, 9)], .070, PAL['sash'], P.body_weights, thick=.007, steps=D['round'] + 1, across=2, lift=.004)]
-    for s in (1, -1): out.append(strap('cloth', S, [(s * .16, 1.06), (s * .22, 1.25), (s * .46, 1.44)], .050, PAL['trim'], P.body_weights, thick=.005, steps=D['strap'], across=2, lift=.003 if D['tier'] > 1 else .011))
-    y = np.linspace(.14, 1.0, D['skirt'] + 2); c = T(np.zeros(len(y)), y, .026); e = np.stack([c + [-.045, 0, 0], c, c + [.045, 0, 0]], 1); out.append(sheet('cloth', e, PAL['trim'], hem_weights(e, np.array([[-.2, 0, .2]]), .95, .6))); return out
+    for s in (1, -1): out.append(strap('cloth', S, [(s * .16, 1.06), (s * .22, 1.25), (s * .46, 1.44)], .050, PAL['trim'], P.body_weights, thick=.005, steps=D['strap'], across=2, lift=.003 if D['tier'] > 1 else .013))
+    y = np.linspace(.14, 1.0, D['skirt'] + 2); c = T(np.zeros(len(y)), y, .026 if D['tier'] > 1 else .034); e = np.stack([c + [-.045, 0, 0], c, c + [.045, 0, 0]], 1); out.append(sheet('cloth', e, PAL['trim'], hem_weights(e, np.array([[-.2, 0, .2]]), .95, .6))); return out
 def tunic(S, D):
     out, _ = skirt(S, D, .52, .050, depth=.75, folds=7); out += [strap('leather', S, [(a, 1.0) for a in np.linspace(-PI, PI, 9)], .042, PAL['belt'], P.body_weights, thick=.007, steps=D['round'] + 1, across=2, lift=.006)]
     out.append(box('metal', P.frame_on(S, .10, 1.0, .013), (.050, .046, .012), PAL['metal'], 'torso')); out.append(strap('cloth', S, [(-.55, 1.02), (-.05, 1.22), (.48, 1.45)], .040, PAL['trim'], P.body_weights, thick=.005, steps=D['strap'], across=2, lift=.002)); return out
@@ -105,6 +107,15 @@ def rolled(h, D):
         out.append(tube('cloth', f, [(.205, .058, .062, 0, 0), (.208, .064, .068, 0, 0), (.262, .063, .067, 0, 0), (.266, .046, .050, 0, 0)], n, PAL['cuff'], 'arm' + S))
         def arm(Q, S=S): t = smooth(.24, .34, -Q[..., 1].ravel()); return {'arm' + S: 1 - t, 'fore' + S: t}
         out.append(tube('cloth', f, [(.20, .045, .048, 0, 0), (.29, .041, .046, 0, -.002), (.35, .044, .047, 0, 0), (.44, .036, .038, 0, 0), (.535, .026, .030, 0, 0)], n, PAL['bare'], arm))
+    return out
+def mittens(D):
+    """Hands for the coarse tiers: palm, grouped fingers curling in, and a thumb. Thinning real fingers leaves claws."""
+    out = []; n = 6 if D['tier'] else 4
+    for S, s in (('L', 1), ('R', -1)):
+        f = bind_pose()['arm' + S]; rows = [(.488, .020, .027, 0, 0), (.525, .017, .036, 0, .002), (.572, .017, .043, -s * .001, .003), (.612, .016, .040, -s * .006, .003), (.648, .014, .034, -s * .017, .002), (.668, .008, .022, -s * .026, .001)]
+        out.append(tube('skin', f, rows if D['tier'] else rows[::2] + rows[-1:], n, PAL['bare'], 'fore' + S, close=(False, True)))
+        m = f @ np.block([[axis_rot((1, 0, 0), -.62), np.array([[-s * .002], [-.532], [.026]])], [np.zeros((1, 3)), 1]])
+        if D['tier']: out.append(tube('skin', m, [(-.012, .013, .014, 0, 0), (.030, .0115, .0125, 0, 0), (.058, .006, .007, 0, 0)], 5, PAL['bare'], 'fore' + S, close=(False, True)))
     return out
 def apron(S, D):
     y = np.linspace(.56, 1.31, D['front_high'] + 2)[:, None]; u = np.linspace(-1, 1, D['front'] + 1)[None]; half = np.where(y > 1.05, .52, .52 + .55 * smooth(1.05, .92, y)); T = P.Coat(1, [(.50, .212, .182, .004), (.80, .196, .160, .006), *[t for t in P.COAT if t[0] > .9]], .84); Q = T(u * half, y, .015 if D['tier'] else .030); w = P.body_weights(Q); k = .62 * smooth(.95, .60, Q[..., 1].ravel()); left = smooth(-.10, .10, Q[..., 0].ravel())
@@ -122,7 +133,7 @@ def satchel(S, D):
 def pack(S, D):
     m = np.eye(4); n = D['arm_round']; out = [tube('leather', m, [(-1.43, .075, .035, 0, -.165), (-1.40, .120, .062, 0, -.180), (-1.20, .130, .078, 0, -.192), (-1.06, .126, .072, 0, -.186), (-1.04, .095, .045, 0, -.175)], n, PAL['pack'], 'torso', e=.55, close=(True, True))]
     r = np.eye(4); r[:3, :3] = axis_rot((0, 0, 1), PI / 2); r[:3, 3] = [0, 1.462, -.178]; out.append(tube('cloth', r, [(-.165, .030, .030, 0, 0), (-.160, .052, .052, 0, 0), (.160, .052, .052, 0, 0), (.165, .030, .030, 0, 0)], n, PAL['roll'], 'torso', close=(True, True)))
-    for s in (1, -1): out.append(strap('leather', S, [(s * 2.3, 1.40), (s * 1.5, 1.462), (s * .85, 1.41), (s * .80, 1.26), (s * 1.15, 1.13), (s * 1.8, 1.10)], .028, PAL['belt'], P.body_weights, thick=.007, steps=D['strap'] * 2, across=2, lift=.009))
+    for s in (1, -1): out.append(strap('leather', S, [(s * 2.6, 1.40), (s * 1.75, 1.468), (s * .62, 1.42), (s * .60, 1.27), (s * 1.0, 1.15), (s * 1.9, 1.10)], .028, PAL['belt'], P.body_weights, thick=.007, steps=D['strap'] * 2, across=2, lift=.009))
     return out
 def collar(neck, D):
     a = np.linspace(.22, 2 * PI - .22, D['round'] // 2 + 1); d = np.stack([np.sin(a), 0 * a, np.cos(a)], -1); at = lambda y, o: neck(a, np.full(len(a), min(y, 1.53))) * [1, 0, 1] + [0, y, 0] + d * o; O = np.stack([at(1.452, .046), at(1.485, .034), at(1.532, .025)]); I = np.stack([at(1.470, .024), at(1.532, .017)])
@@ -189,8 +200,11 @@ def coarse(mods):
 def modules(h, H, D):
     base, S = trunk(D); neck = lambda a, y: H.neck(np.asarray(a), np.asarray(y)); hair = {**D, 'tier': D['tier']}; both = lambda f: f('L') + f('R')
     crop = H.hair_crop(PAL, hair)[: 1 if D['tier'] < 3 else 2]; knot = H.hair_swept_knot(PAL, hair)
-    for q in crop + knot: q.V = q.V + unit(q.V - H.C) * ([.012, .0065, .005, .005][D['tier']] * smooth(-.35, .05, unit(q.V - H.C)[:, 1]))[:, None]  # the scalp stays under the hair, for those who have none
-    return {'': base, 'jacket': jacket(S, D), 'longcoat': longcoat(S, D), 'robe': robe(S, D), 'tunic': tunic(S, D), 'sleeves': sleeves(D), 'rolled': rolled(h, D), 'legs': P.trousers(h, PAL, D) + both(lambda s: P.boots(s, PAL, D)),
+    for q in crop + knot: q.V = q.V + unit(q.V - H.C) * ([.029, .010, .006, .005][D['tier']] * (.55 + .45 * smooth(-.35, .05, unit(q.V - H.C)[:, 1])))[:, None]  # the scalp stays under the hair, for those who have none
+    for q in knot[1:]: q.V = q.V - unit(np.array([0, .36, -1.])) * [.026, .014, .004, 0][D['tier']]  # the bun sinks into the hair, or thinning leaves it hanging behind the head
+    legs = P.trousers(h, PAL, D)
+    for q in legs: q.V = q.V * np.stack([1 - .16 * smooth(.80, .92, q.V[:, 1])] * 3, -1) ** [1, 0, 1]  # hips drawn in, or the trousers show through every hem and waist seam
+    return {'': base + (mittens(D) if D['tier'] < 2 else []), 'jacket': jacket(S, D), 'longcoat': longcoat(S, D), 'robe': robe(S, D), 'tunic': tunic(S, D), 'sleeves': sleeves(D), 'rolled': rolled(h, D), 'legs': legs + both(lambda s: P.boots(s, PAL, D)),
             'apron': apron(S, D), 'scarf': P.scarf(neck, S, PAL, D) if D['tier'] else low_scarf(S, D), 'hood': hood(H, S, D), 'satchel': satchel(S, D), 'pack': pack(S, D), 'cape': cape(D), 'cap': cap(H, D), 'collar': collar(neck, D), 'horns': horns(H, D), 'crest': crest(H, D), 'fins': fins(H, D), 'lantern': lantern(D),
             'crop': crop, 'knot': [p for p in knot if p.material != 'metal'], 'bob': bob(H, D), 'beard': H.beard(PAL, D)[:: -1][: 1 if D['tier'] < 2 else 2], 'face': H.eyes(PAL, D)}
 WITH = {'apron': ['', 'legs'], 'legs': ['jacket'], 'satchel': ['', 'legs'], 'cape': ['', 'sleeves'], 'scarf': ['', 'face'], 'collar': ['', 'face'], 'hood': ['', 'face'], '': ['sleeves', 'face', 'jacket'], 'sleeves': [''], 'rolled': ['']}
@@ -207,15 +221,15 @@ def shape(V, W, kind):
     return out
 
 def main():
-    p = argparse.ArgumentParser(); p.add_argument('--data', required=True); p.add_argument('--out', required=True); p.add_argument('--tiers', default='0,1,2,3'); a = p.parse_args(); t0 = time.time(); say = lambda *x: print(f'[{time.time() - t0:5.1f}s]', *x, flush=True)
+    p = argparse.ArgumentParser(); p.add_argument('--data', required=True); p.add_argument('--out', required=True); p.add_argument('--tiers', default='0,1,2,3'); p.add_argument('--pack', choices=list(worlds.PACKS)); a = p.parse_args(); t0 = time.time(); say = lambda *x: print(f'[{time.time() - t0:5.1f}s]', *x, flush=True)
     os.makedirs(a.out, exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True); spec = json.load(open(os.path.join(HERE, 'recipes', 'townsfolk.json'))); PAL['skin'] = PAL['skin']; people = {}
     for k, r in spec['people'].items():
         r = {**json.load(open(os.path.join(HERE, 'recipes', r['from'] + '.json'))), **r}; h = Human(a.data, r); H = heads.Head(h, 7); H.HAIRLINE = spec['hairline']; H.beard_on = True; H.age = r.get('age', .5); H.under = 1.0; f = h.F[h.groups['helper-l-eye']]; H.eye_r = np.ptp(h.V[np.unique(f)][:, 0]) / 2; people[k] = (h, H)
     h, H = people['base']; H.marks(); say('three people fitted'); others = [people[k] for k in ('soft', 'broad')]; ix = {n: i for i, n in enumerate(h.joints)}
-    skin = lin(0xc48a64); uvs = textures.skin_uv(H); H.beard_on = False; line, H.HAIRLINE = H.HAIRLINE, [(0, 3), (PI, 3)]; base = textures.skin(H, *uvs, {**{k: lin(int(v, 16)) for k, v in json.load(open(os.path.join(HERE, 'recipes', 'carnivorous.json')))['palette'].items()}, 'skin': skin})['base']; H.beard_on, H.HAIRLINE = True, line; say('face painted')
+    skin = lin(0xc48a64); uvs = textures.skin_uv(H); H.beard_on = False; line, H.HAIRLINE = H.HAIRLINE, [(0, 3), (PI, 3)]; base = None if a.pack else textures.skin(H, *uvs, {**{k: lin(int(v, 16)) for k, v in json.load(open(os.path.join(HERE, 'recipes', 'carnivorous.json')))['palette'].items()}, 'skin': skin})['base']; H.beard_on, H.HAIRLINE = True, line; say('face painted')
     faces = np.concatenate([H.head_faces, H.hand_faces]); carrier = B.Carrier(h, faces)
     for t in sorted({0, *map(int, a.tiers.split(','))}):
-        D = {**(design.TIERS[t] if t else COARSE), 'raise': .008 if t < 2 else 0}; mods = modules(h, H, D); mods = mods if t else coarse(mods); [B.outward(q) for v in mods.values() for q in v]; built = {}
+        D = {**(design.TIERS[t] if t else COARSE), 'raise': .008 if t < 2 else 0}; mods = modules(h, H, D); mods = mods if t else coarse(mods); own = worlds.PACKS[a.pack](sys.modules[__name__], H, trunk(D)[1], D) if a.pack else {}; mods.update(own); [B.outward(q) for v in mods.values() for q in v]; built = {}
         for name, ps in mods.items():
             for q in ps: built.setdefault(name, []).append((q, q.V))
         occ = {}
@@ -227,6 +241,7 @@ def main():
         rows = {}
         def put(name, V, T, N, C, s, W, soft, broad): rows.setdefault(name, []).append((V, T, N, C, s, *two(W, len(V)), soft, broad))
         for name, ps in built.items():
+            if own and name not in own: continue
             if name not in occ: occ[name] = tree([name, *WITH.get(name, ['', 'sleeves'] if name in ('jacket', 'longcoat', 'robe', 'tunic', 'pack') else [])])
             for q, _ in ps:
                 W = full(q); V = repose(q.V, W); T = heads.tris(q.Q); T = T[np.linalg.norm(np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]), axis=1) > 1e-10]; C, s = dye(q.C); onhead = W.get('head', np.zeros(len(V))) > .5
@@ -239,22 +254,23 @@ def main():
                 N, fn = B.corner_normals(V, T, q.smooth)
                 if N is None: V, C, s, W, N, far, T = V[T].reshape(-1, 3), C[T].reshape(-1, 3), s[T].ravel(), {k: w[T].ravel() for k, w in W.items()}, np.repeat(fn, 3, 0), [f[T].reshape(-1, 3) for f in far], np.arange(len(T) * 3).reshape(-1, 3)
                 shade = B.ao(V, N, occ[name], rays=[12, 16, 20, 28][t]); fl = {EYE: .6, HAIR: .55, GLOW: 1}.get(int(np.bincount(s).argmax()), .34); put(name, V, T, N, C * (fl + (1 - fl) * shade)[:, None], s, W, *far)
-        for fs, uv, count, name in ((H.head_faces, uvs[0], SKIN_TRIS[t][0], 'face'), (H.hand_faces, uvs[1], SKIN_TRIS[t][1], '')):
+        for fs, uv, count, name in ((H.head_faces, uvs[0], SKIN_TRIS[t][0], 'face'), (H.hand_faces, uvs[1], SKIN_TRIS[t][1], ''))[:0 if own else 1 if t < 2 else 2]:
             ids, inv = np.unique(h.F[fs], return_inverse=True); V = h.V[ids]; keep = np.zeros(len(V)); e, m = H.marks()
             if name: d = np.minimum(np.linalg.norm(V - e, axis=1), np.linalg.norm(V - e * [-1, 1, 1], axis=1)); b = np.minimum(np.linalg.norm(V - e - [.004, .021, 0], axis=1), np.linalg.norm((V - e * [-1, 1, 1] - [-.004, .021, 0]), axis=1)); keep = np.clip(np.exp(-(d / .028) ** 2) + (t > 0) * np.exp(-(b / .020) ** 2) + np.exp(-(np.linalg.norm((V - m) / [1.3, 1, 1], axis=1) / .028) ** 2), 0, 1)
             Q, T, U = B.reduced(V, inv.reshape(-1, 4), uv, count, keep, [.4, .9, 2, 3][t]); N0, _ = B.corner_normals(Q, T); g = carrier.at(Q, N0); w = g(h.weights); W = {n: w[:, i] for n, i in ix.items()}; far = [g(o[0].V) - g(h.V) for o in others]
             uvv = np.zeros((len(Q), 2)); u = U.reshape(-1, 2); inside = (u[:, 0] > .9) & (u[:, 1] > .85); order = np.argsort(~inside, kind='stable'); uvv[T.ravel()[order]] = u[order]; # a corner shared by lip and mouth takes the lip's colour
             px = np.clip((uvv * base.shape[0]).astype(int), 0, base.shape[0] - 1); r = [11, 7, 4, 2][t]; pad = lambda c: np.mean([base[np.clip(px[:, 1] + i, 0, base.shape[0] - 1), np.clip(px[:, 0] + j, 0, base.shape[0] - 1)] for i in (-r, 0, r) for j in (-r, 0, r)], 0); C = pad(0) / skin; C = np.clip(C, .12, 1.6); C = C ** [.40, .45, .85, 1][t]; hid = (uvv[:, 0] > .9) & (uvv[:, 1] > .85); C[hid] = [[.62, .34, .32], [.62, .34, .32], [.42, .16, .15], [.42, .16, .15]][t] if name else 1
+            if name: k = np.exp(-((Q[:, 1] - m[1] + .020) / .030) ** 2) * smooth(.014, .030, np.linalg.norm((Q - m) * [.8, 1, 1], axis=1)); C = 1 - (1 - C) * (1 - .75 * k)[:, None]  # painted shade round the mouth reads as stubble on everyone
             V = repose(Q, W); N, _ = B.corner_normals(V, T); occ.setdefault('', tree(['', 'sleeves'])); shade = B.ao(V, N, occ['face' if name else 'sleeves'], rays=[12, 16, 20, 28][t]); put(name, V, T, N, np.clip(C * ([.66, .66, .5, .42][t] + [.34, .34, .5, .58][t] * shade)[:, None], 0, 1), scalp(H, Q) if name else np.full(len(V), SKIN), W, *far)
         blob, table, at = [], [], 0
         def add(x, ty):
             nonlocal at; b = np.ascontiguousarray(x, ty).tobytes(); r = [at, len(b)]; blob.append(b); at += len(b); return r
-        for name in MODULES:
+        for name in own or MODULES:
             L = rows[name]; o, T = 0, []
             for r in L: T.append(r[1] + o); o += len(r[0])
             c = lambda i: np.concatenate([r[i] for r in L]); T = np.concatenate(T); table.append(dict(module=MODULES.index(name), name=name or 'body', triangles=len(T), POSITION=add(c(0), 'f4'), NORMAL=add(c(2), 'f4'), COLOR=add(np.clip(c(3), 0, 1), 'f4'), SLOT=add(c(4), 'u1'), JOINTS=add(c(5), 'u1'), WEIGHT=add(c(6), 'f4'), SOFT=add(c(7), 'f4'), BROAD=add(c(8), 'f4'), indices=add(T, 'u4')))
         w = bind_pose()
         for S, s in (('L', 1), ('R', -1)): w['arm' + S][:3, :3] = axis_rot((0, 0, 1), s * REST_ARM); w['fore' + S] = w['arm' + S] @ np.block([[np.eye(3), np.array([[0], [-.29], [0]])], [np.zeros((1, 3)), 1]])
         bones = [dict(name=b, parent=JOINTS[b][0], matrix=(np.linalg.inv(w[JOINTS[b][0]]) @ w[b] if JOINTS[b][0] else w[b]).T.ravel().tolist(), world=w[b].T.ravel().tolist()) for b in NAMES]
-        n = os.path.join(a.out, 'townsfolk-' + TIER[t]); open(n + '.bin', 'wb').write(b''.join(blob)); json.dump(dict(tier=t, bones=bones, modules=table, mouth=H.mouth.tolist(), eye=h.eye['L'].tolist()), open(n + '.json', 'w')); say(TIER[t], sum(r['triangles'] for r in table), 'triangles', {r['name']: r['triangles'] for r in table})
+        n = os.path.join(a.out, f'folk-{a.pack}-{TIER[t]}' if own else 'townsfolk-' + TIER[t]); open(n + '.bin', 'wb').write(b''.join(blob)); json.dump(dict(tier=t, bones=bones, modules=table, mouth=H.mouth.tolist(), eye=h.eye['L'].tolist()), open(n + '.json', 'w')); say(TIER[t], sum(r['triangles'] for r in table), 'triangles', {r['name']: r['triangles'] for r in table})
 if __name__ == '__main__': main()

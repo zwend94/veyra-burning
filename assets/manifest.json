@@ -5,8 +5,8 @@
   "shards": [
     {
       "file": "manifest-characters.json",
-      "bytes": 67600,
-      "sha256": "406f4f288312e4a3699aaf5295142161babb31c37ec1bb21911ca148b6e12681"
+      "bytes": 123226,
+      "sha256": "a83aa47f5c7a68c471fda003a3549b687d9c1b89deab83acb12f40b40b6a2757"
     },
     {
       "file": "manifest-forge-detail.json",
@@ -26,8 +26,8 @@
   ],
   "index": {
     "file": "catalogue-index.json",
-    "bytes": 2207,
-    "sha256": "dc1609a06877942bb0cd10b2bc04a4b230f85e4bb411111f32217f698ef35f9c"
+    "bytes": 2607,
+    "sha256": "b4a327f37404d787dd3cd8ce70a3b247b1c356cdcdbab0b726ada269f4e7713b"
   },
   "assets": [
     {

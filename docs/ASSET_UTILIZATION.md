@@ -125,10 +125,34 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `sable-medium` | Mounted | Near-field medium quality of sable; same joints, bounds and draw count |
 | `sable-high` | Mounted | Near-field high quality of sable; same joints, bounds and draw count |
 | `sable-ultra` | Mounted | Near-field ultra quality of sable; same joints, bounds and draw count |
+| `varro` | Mounted | capitals.js bridge station through people.js FIGURES; software WebGL verified, physical device pending |
+| `varro-medium` | Mounted | Near-field medium quality of varro; same joints, bounds and draw count |
+| `varro-high` | Mounted | Near-field high quality of varro; same joints, bounds and draw count |
+| `varro-ultra` | Mounted | Near-field ultra quality of varro; same joints, bounds and draw count |
+| `mara` | Mounted | prologue.js relay operator through people.js FIGURES; software WebGL verified, physical device pending |
+| `mara-medium` | Mounted | Near-field medium quality of mara; same joints, bounds and draw count |
+| `mara-high` | Mounted | Near-field high quality of mara; same joints, bounds and draw count |
+| `mara-ultra` | Mounted | Near-field ultra quality of mara; same joints, bounds and draw count |
 | `townsfolk` | Mounted | crowd.js, every street crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending |
 | `townsfolk-medium` | Mounted | crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as townsfolk |
 | `townsfolk-high` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as townsfolk |
 | `townsfolk-ultra` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as townsfolk |
+| `folk-kharuun` | Mounted | crowd.js, every Kharuun crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending |
+| `folk-kharuun-medium` | Mounted | crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as folk-kharuun |
+| `folk-kharuun-high` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-kharuun |
+| `folk-kharuun-ultra` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-kharuun |
+| `folk-elyndra` | Mounted | crowd.js, every Elyndra crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending |
+| `folk-elyndra-medium` | Mounted | crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as folk-elyndra |
+| `folk-elyndra-high` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-elyndra |
+| `folk-elyndra-ultra` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-elyndra |
+| `folk-chandra` | Mounted | crowd.js, every Chandra crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending |
+| `folk-chandra-medium` | Mounted | crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as folk-chandra |
+| `folk-chandra-high` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-chandra |
+| `folk-chandra-ultra` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-chandra |
+| `folk-habes` | Mounted | crowd.js, every Habes crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending |
+| `folk-habes-medium` | Mounted | crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as folk-habes |
+| `folk-habes-high` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-habes |
+| `folk-habes-ultra` | Mounted | crowd-figure.js, the nearest people; same joints, bounds and draw count as folk-habes |
 | `valech-hero` | Mounted | prologue-bridge.js opening cinematic; rendered desktop and phone with software WebGL |
 | `officer-quill` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
 | `receipt-returns` | Mounted | kharuun-orbit-survey.js, prologue-bridge.js (source consumer; rendered verification outstanding) |

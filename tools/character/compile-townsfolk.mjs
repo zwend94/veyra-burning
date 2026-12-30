@@ -1,5 +1,6 @@
 // Turn townsfolk.py output into the four registered townsfolk GLBs:
-//   VEYRA_ASSET_TOOLS=<dir with node_modules> node tools/character/compile-townsfolk.mjs WORK [OUT]
+//   VEYRA_ASSET_TOOLS=<dir with node_modules> node tools/character/compile-townsfolk.mjs WORK [OUT] [WORLD]
+// WORLD compiles the garments of one world (worlds.py) in place of the kit.
 // Each module is simplified on its own to a share of the tier, then all are
 // joined into one skinned mesh: one draw for a whole street. Module and colour
 // slot ride in the vertex alpha (slot + 16 * module, 16 bits); the two other
@@ -9,7 +10,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [work, out = 'assets/characters'] = process.argv.slice(2), home = process.env.VEYRA_ASSET_TOOLS;
+const [work, out = 'assets/characters', world] = process.argv.slice(2), KIT = world ? 'folk-' + world : 'townsfolk', home = process.env.VEYRA_ASSET_TOOLS;
 if (!work || !home) throw new Error('usage: VEYRA_ASSET_TOOLS=dir node tools/character/compile-townsfolk.mjs WORK [OUT]');
 const from = createRequire(pathToFileURL(resolve(home, 'package.json'))), load = async name => { const m = await import(pathToFileURL(from.resolve(name))); return m.default && !m.Document && !m.quantize && !m.KHRMeshQuantization && !m.MeshoptSimplifier ? m.default : m; };
 const { Document, NodeIO, Logger } = await load('@gltf-transform/core'), { EXTMeshoptCompression, KHRMeshQuantization } = await load('@gltf-transform/extensions'), { quantize, reorder } = await load('@gltf-transform/functions');
@@ -22,7 +23,7 @@ const share = (tier, name) => tier < 2 ? SHARE[tier][name] : Math.round(SHARE[1]
 const WIDTH = { POSITION: 3, NORMAL: 3, COLOR: 3, SLOT: 1, JOINTS: 2, WEIGHT: 1, SOFT: 3, BROAD: 3 };
 
 function read(tier) {
-  const doc = JSON.parse(readFileSync(join(work, `townsfolk-${TIERS[tier]}.json`))), file = readFileSync(join(work, `townsfolk-${TIERS[tier]}.bin`)), take = ([at, size], T = Float32Array) => new T(file.buffer.slice(file.byteOffset + at, file.byteOffset + at + size));
+  const doc = JSON.parse(readFileSync(join(work, `${KIT}-${TIERS[tier]}.json`))), file = readFileSync(join(work, `${KIT}-${TIERS[tier]}.bin`)), take = ([at, size], T = Float32Array) => new T(file.buffer.slice(file.byteOffset + at, file.byteOffset + at + size));
   return { ...doc, modules: doc.modules.map(m => ({ module: m.module, name: m.name, index: take(m.indices, Uint32Array), data: Object.fromEntries(Object.keys(WIDTH).map(k => [k, take(m[k], k === 'SLOT' || k === 'JOINTS' ? Uint8Array : Float32Array)])) })) };
 }
 // Joins corners that differ in nothing, so seams do not hold triangles back.
@@ -62,7 +63,7 @@ function pin(a, [lo, hi]) { // every tier shares one box: clamp, then stretch th
 }
 function invert(m) { const r = [m[0], m[4], m[8], 0, m[1], m[5], m[9], 0, m[2], m[6], m[10], 0, 0, 0, 0, 1], t = [m[12], m[13], m[14]]; for (let i = 0; i < 3; i++) r[12 + i] = -(r[i] * t[0] + r[4 + i] * t[1] + r[8 + i] * t[2]); return r; }
 async function write(doc, g) {
-  const d = new Document().setLogger(new Logger(Logger.Verbosity.WARN)), buffer = d.createBuffer(), root = d.getRoot(), file = doc.tier ? `townsfolk-${TIERS[doc.tier]}` : 'townsfolk';
+  const d = new Document().setLogger(new Logger(Logger.Verbosity.WARN)), buffer = d.createBuffer(), root = d.getRoot(), file = doc.tier ? `${KIT}-${TIERS[doc.tier]}` : KIT;
   root.getAsset().generator = 'tools/character/compile-townsfolk.mjs'; root.getAsset().copyright = 'Body base: MakeHuman (CC0 1.0). Design: Veyra Burning contributors (Apache-2.0).';
   const accessor = (a, type) => d.createAccessor().setArray(a).setType(type).setBuffer(buffer), scene = d.createScene('townsfolk'), top = d.createNode('townsfolk'), skin = d.createSkin('townsfolk'); scene.addChild(top);
   const bones = Object.fromEntries(doc.bones.map(b => [b.name, d.createNode(b.name).setMatrix(b.matrix)])); for (const b of doc.bones) { (b.parent ? bones[b.parent] : top).addChild(bones[b.name]); skin.addJoint(bones[b.name]); }
