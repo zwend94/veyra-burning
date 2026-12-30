@@ -1,4 +1,4 @@
-import {createSevenbridge} from './chandra-seven.js';
+import './chandra-seven-catalog.js';
 import {SEVEN_ROADS,PLACES as SEVEN_PLACES,CHART as SEVEN_CHART,W as sevenPoint} from './chandra-seven-data.js';
 import {createNorthernActivities} from './chandra-northern-activities.js';
 import {NORTHERN_ROAD,NORTHERN_SPURS,NORTHERN_PAD,NORTHERN_SPAWN,NORTHERN_CIRCLE,NORTHERN_SITES} from './chandra-northern-data.js';
@@ -42,9 +42,15 @@ function ceramicRetailSpots(){
 registerGround(ZONE,'civic-carriage',{spec:{...ROVER,name:'Civic Carriage'},build:()=>buildRover(0xc5d7c2),continuous:true,support:(x,z)=>inBounds(x,z)&&!waterAt(x,z)?height(x,z):null,animate:(v,speed,dt)=>{for(const w of v.wheels)w.rotation.x-=speed*dt/WHEEL_R;}});
 let scene,campaign,removeBoxes,removeFloor,carriage,board,recall,wildProps,northern,seven,token=0,leases=[];
 // Save-facing registration remains eager; only surface geometry code is deferred.
-let buildChandraScene=null;
+let buildChandraScene=null,createSevenbridge=null,sevenFailures=0;
 const runtime=registerZoneRuntime(ZONE,async attempt=>{
-  ({buildChandraScene}=await (attempt?import(`./chandra-scene.js?vb-retry=${attempt}`):import('./chandra-scene.js')));
+  if(!buildChandraScene)({buildChandraScene}=await (attempt?import(`./chandra-scene.js?vb-retry=${attempt}`):import('./chandra-scene.js')));
+  // A successful scene import is retained even if Sevenbridge code fails.
+  // Sevenbridge's first import is canonical, independent of scene retries.
+  if(!createSevenbridge){
+    try{({createSevenbridge}=await (sevenFailures?import(`./chandra-seven.js?vb-retry=${sevenFailures}`):import('./chandra-seven.js')));}
+    catch(error){sevenFailures++;throw error;}
+  }
   return {load,unload};
 });
 export const CERAMIC_PROP_ROWS=[

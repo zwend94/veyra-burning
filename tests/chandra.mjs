@@ -40,6 +40,9 @@ assert.ok(merchant('chandra-ceramics')&&merchant('chandra-lantern-stalls')&&merc
 const {worldMarkets}=await import('../js/economy.js'),{knownContacts}=await import('../js/relations.js');
 const {CODEX}=await import('../js/journal.js'),{ownedResidenceDirectory}=await import('../js/safehouse.js');
 assert.ok(worldMarkets(ZONE).some(m=>m.who==='chandra-ceramics'));
+assert.ok(worldMarkets(ZONE).some(m=>m.who==='chandra-lantern-stalls'));
+assert.ok(merchant('chandra-lantern-stalls').stock.some(([id,n])=>id==='glass_candy'&&n===8));
+assert.ok(CODEX['sevenbridge-first-white']&&CODEX['sevenbridge-goodnight']);
 assert.ok(knownContacts({rel:{'chandra-ottoline':{v:5},'chandra-north-mira':{v:5}}}).some(c=>c.id==='chandra-ottoline'));
 assert.ok(knownContacts({rel:{'chandra-north-mira':{v:5}}}).some(c=>c.id==='chandra-north-mira'));
 assert.ok(CODEX['chandra-north-ridge']);
