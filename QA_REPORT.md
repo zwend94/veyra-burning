@@ -3,6 +3,42 @@
 
 Software Chromium, container, no physical device. Same fixed views on a worktree of main `0bf2958` and `feature/natural-asset-production`; `tools/natural-verify.cjs`. Each world: main plus 1 draw call in every near, mid and far view and in the worst traversal frame; triangles within 10% (Habes near 238 to 216 k); live heap after a forced collection +0.5 MB; leaving and returning gives main's GPU counts plus the one batched geometry. Phone (quality 0) the same. Tier 1 jobs `node-natural-assets node-habes node-chandra node-kharuun- node-world-lifecycle node-freed-buffers node-zone-session`: 15 of 15. Not run here: CI browser suites, `budget.cjs`, hardware GPU, phones. Numbers, pictures and open items: [natural assets](docs/NATURAL_ASSETS.md).
 
+## Named figures' hair, beards, collars and cuffs — 2026-12-30
+
+Software Chromium in a 4-core container. No physical device or graphics card.
+
+| Check | Result |
+|---|---|
+| Browserless jobs, `suite.cjs --tier=1` | 158 of 158 |
+| Browser jobs: eight figures (all tiers, both hands present, no spikes), crowd people, talk, prologue on four screens, asset cache | 20 of 20, no retries |
+| `budget.cjs desktop`, alone | 84 of 84 rows |
+| `budget.cjs phone`, alone | 84 of 84 rows |
+| [Before and after](docs/asset-fidelity/characters/hair-cuffs.jpg), same camera and light, all eight | Looked at: scalp gaps, stray spikes and empty sleeves are gone |
+
+Integration reproduced the crowd palette bug in Blender 4.3.2 and verified that crop and knot meshes retain the HAIR slot at all four tiers. Literal RGB shade samples matched the named-figure builder. The shipped crowd GLBs were unchanged.
+
+Zenith: no exhibit added. The change repairs figures already placed in the game and adds no feature.
+
+## Equipment art pipeline release — 2026-12-30
+
+#517 (eight equipment families in `js/equip-families.js`, shared item thumbnails in `js/icons.js`) and #519 (equipment-asset research, documentation only) merged to main as `739385224274205f7807c95ba9470760a78900ee` and `cb8b1dc5b0920b514f7b42110632621a52e922ab`. No Blender binary or `bpy` module was available in the implementing session (`which blender` and `python3 -c "import bpy"` both failed), so `tools/blender/craft.py` was not used; the engine's own procedural `Kit` built the families instead — see the lesson in [docs/CHARACTER_EQUIPMENT.md](docs/CHARACTER_EQUIPMENT.md).
+
+| Check | Result |
+|---|---|
+| `node tests/equipment-appearance.mjs` | pass, 25 test meshes disposed (same count as before the change) |
+| `node tests/rpg-systems-browser.cjs desktop` | 20/20 ok, including `gear fits device {"over":0,"offenders":[]}`, no page errors |
+| `node tests/rpg-systems-browser.cjs phone` | 20/20 ok, same |
+| Full `js/*.js` syntax sweep (`node --check --input-type=module`) | clean |
+| `node tools/check-doc-links.cjs` | pass on both PRs |
+| Hosted Integration/Acceptance on the merge commit | [run 52839191768](https://github.com/zwend94/veyra-burning/actions/runs/52839191768) passed |
+| Vercel production | READY `dpl_GwKqjdG4AmF5bNqybN3Kd9i9YPRe` at this exact SHA; alias `veyra-burning.vercel.app` confirmed via the Vercel API; [production smoke run 52840230467](https://github.com/zwend94/veyra-burning/actions/runs/52840230467) passed |
+
+Software browser and rendering diagnostics were skipped: both are optional, manual-dispatch-only jobs (`.github/workflows/validation.yml`), not required merge checks, so the skip is expected policy, not a bypass. No physical device or hardware FPS claim. All tests above ran against the branch after merging latest main into it, to confirm no regression against the newer engine/content changes that had landed in the meantime.
+
+Three equipment-asset research passes (the full quaternius.com catalog, and the GitHub CC0 mirrors this repo already trusts) found no sci-fi-styled, wearable, CC0-licensed equipment pack. Two rigged/skinned stylised-fantasy candidates (Quaternius "Modular Character Outfits – Fantasy", KayKit "Character Pack: Adventures") are recorded in [docs/EXTERNAL_ASSET_LIBRARY.md](docs/EXTERNAL_ASSET_LIBRARY.md#equipment-and-wearable-candidates-for-a-future-rig-retarget-iteration-30-dec-2026) as leads for a possible future rig-retarget task; nothing was downloaded or wired in, per owner decision to stop research there.
+
+Zenith: no exhibit. Pure appearance/tooling change behind the existing equip/unequip API; no new shared economy state.
+
 ## Near facades in the other five districts — 2026-12-30
 
 Software Chromium in a 4-core container. No physical device or graphics card, so nothing here is a speed result. "Before" is the game without any near facades.
@@ -99,7 +135,6 @@ Software Chromium in a cloud container. No physical device.
 - Looked at: converted against authored still poses on Odessa's rig. Motion was judged from the channel ranges, not watched.
 - After merging main with #502, which changes `js/crowd.js`: the in-game animation check passed again at both sizes.
 - Not rerun: frame budgets, crowd figures and the model check. No runtime module changed; the clip data went from 86 to 83 KB.
-
 
 ## Master integration candidate — #502
 
