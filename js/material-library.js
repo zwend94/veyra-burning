@@ -4,15 +4,16 @@
 import * as T from './vendor/three/build/three.module.min.js';
 import { FAMILIES, bakeAtlas } from './material-recipes.js';
 
-// Metres covered by one tile and how strongly each channel is applied.
+// Metres covered by one tile (one number, or [across, up]) and how strongly each channel is applied.
+// Masonry and industrial tiles are whole multiples of the sandstone and hull finish cells, so joints coincide.
 export const FAMILY_LOOK = Object.freeze({
-  masonry: { metres: 2.4, albedo: .34, rough: .12, relief: .030 },
+  masonry: { metres: [5.1 / 1.15, 4.92 / 1.15], albedo: .34, rough: .12, relief: .030 },
   metal: { metres: 1.0, albedo: .22, rough: .22, relief: .004 },
   glass: { metres: 1.6, albedo: .08, rough: .10, relief: .002 },
   fabric: { metres: .5, albedo: .22, rough: .10, relief: .006 },
-  leather: { metres: .7, albedo: .30, rough: .22, relief: .010 },
+  leather: { metres: .7, albedo: .24, rough: .22, relief: .010 },
   pavement: { metres: 2.0, albedo: .32, rough: .14, relief: .024 },
-  industrial: { metres: 2.8, albedo: .36, rough: .20, relief: .022 },
+  industrial: { metres: [6.4, 7], albedo: .36, rough: .20, relief: .022 },
 });
 // Regional variation is uniforms only: tile size, wear strength and a slight cast.
 export const REGIONS = Object.freeze({
@@ -24,10 +25,11 @@ export const REGIONS = Object.freeze({
   zenith: { scale: 1, wear: .65, tint: [.98, .99, 1.03] },
 });
 // Approved placements only, by canonical asset id then material name. Quality variants of an id
-// inherit it. Lit screens, glass and cast are excluded by construction.
+// inherit it. A `dark` entry fades out on pale vertex colour, for models whose one matte material
+// covers both upholstery and table tops. Lit screens, glass and cast are excluded by construction.
 export const MATERIAL_SETS = Object.freeze({
   'kharuun-hab': { region: 'kharuun', materials: { 'Workshop matte': 'masonry' } },
-  'zenith-dining-booth': { region: 'zenith', materials: { 'Workshop matte': 'leather', 'Brushed metal': 'metal' } },
+  'zenith-dining-booth': { region: 'zenith', materials: { 'Workshop matte': 'leather', 'Brushed metal': 'metal' }, dark: ['leather'] },
   'crooked-lantern': { region: 'veyra', materials: { 'Workshop matte': 'industrial', 'Brushed metal': 'metal' } },
 });
 
@@ -63,10 +65,11 @@ function releaseAtlas(size) {
 
 const num = n => Number(n).toFixed(5);
 // shared: the finish's own amount uniform, so a cinematic that suspends the finish suspends this too.
-export function applyMaterial(material, family, region = 'veyra', shared = materialDetail.amount) {
+export function applyMaterial(material, family, region = 'veyra', shared = materialDetail.amount, dark = false) {
   const look = FAMILY_LOOK[family], place = REGIONS[region];
   if (!look || !place) throw new Error('Unknown material family or region: ' + family + '/' + region);
   if (!material.isMeshStandardMaterial || material.userData.materialFamily) return material;
+  const [across, up] = [look.metres].flat().length > 1 ? look.metres : [look.metres, look.metres];
   const size = atlasSize(materialDetail.tier), atlas = acquireAtlas(size);
   material.userData.materialFamily = family;
   const released = () => { material.removeEventListener('dispose', released); releaseAtlas(size); };
@@ -84,7 +87,8 @@ varying vec3 vMatP; uniform mediump sampler2DArray vMatAtlas; uniform float vMat
 { // one fetch, projected on the dominant face, in model metres
   vec3 n=abs(cross(dFdx(vMatP),dFdy(vMatP)));
   vec2 u=n.y>max(n.x,n.z)?vMatP.xz:(n.x>n.z?vMatP.zy:vMatP.xy);
-  vMat=(texture(vMatAtlas,vec3(u/${num(look.metres * place.scale)},${num(FAMILIES.indexOf(family))})).rgb*2.-1.)*vMatAmount*vMatShared;
+  vMat=(texture(vMatAtlas,vec3(u/vec2(${num(across * place.scale)},${num(up * place.scale)}),${num(FAMILIES.indexOf(family))})).rgb*2.-1.)*vMatAmount*vMatShared;
+  ${dark ? 'vMat*=1.-smoothstep(.12,.35,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)));' : ''}
   diffuseColor.rgb*=(1.+vMat.r*${num(look.albedo * place.wear)})*mix(vec3(1.),vec3(${place.tint.map(num)}),vMatAmount*vMatShared);
 }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
@@ -96,7 +100,7 @@ roughnessFactor=clamp(roughnessFactor+vMat.g*${num(look.rough * place.wear)},.05
     vec3 r1=cross(py,normal), r2=cross(normal,px); float det=dot(px,r1);
     normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2)); } }`);
   };
-  material.customProgramCacheKey = () => previousKey.call(material) + ':mat1:' + family + ':' + region;
+  material.customProgramCacheKey = () => previousKey.call(material) + ':mat1:' + family + ':' + region + (dark ? ':dark' : '');
   material.needsUpdate = true;
   return material;
 }
@@ -109,7 +113,7 @@ export function applyMaterialSet(scene, info, shared) {
     if (!object.isMesh) return;
     for (const material of [object.material].flat()) {
       const family = set.materials[material.name];
-      if (family) applyMaterial(material, family, set.region, shared);
+      if (family) applyMaterial(material, family, set.region, shared, set.dark?.includes(family));
     }
   });
 }
