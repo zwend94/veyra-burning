@@ -19,7 +19,7 @@ Pictures from the running game at real placements, same eye and frame settings: 
 
 All sixteen files total 1,701 KiB and are fetched one at a time, only when a player at Medium or High comes within range. Each passes the tier budget in `js/asset-budget.js` and glTF validation with no errors or warnings.
 
-Measured on 2026-12-30: about 9 minutes for the first version of the kit and the cargo tug, then about 13 minutes for the other seven models, from first recipe to commit. That includes two rounds of picture review and the metro hook-up.
+Measured on 2026-12-30: about 9 minutes for the first version of the kit and the cargo tug, then about 14 minutes for the other seven models, from first recipe to commit. That includes two rounds of picture review and the metro hook-up.
 
 ## What a recipe is made of
 
@@ -56,7 +56,7 @@ A new world needs one entry in `profiles.mjs`. A profile only sets the baked loo
 
 - Phones at the default quality see no change. That is deliberate: it keeps the phone budget where it was.
 - In the Dominion Quarter only the nearest copy of each model is drawn in detail. The shops in the Concord rows use their own loader and still show the original.
-- The corner shop's shelves stand a hand's width in front of the existing wall collision, so a player can lean into them slightly.
+- The corner shop's shelves stand 33 cm in front of the existing wall collision, so a player pressed against the back wall overlaps them.
 - `exchange-storefront` was left alone. At its only gameplay placement, in Glassway, most of it is hidden inside an existing wall, so more detail would not show until the placement changes.
 - Characters are out of scope.
 
