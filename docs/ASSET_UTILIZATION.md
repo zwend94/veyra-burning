@@ -28,6 +28,15 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 
 | Registry ID | State | Source / next intended use |
 |---|---|---|
+| `frontage-residence` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `frontage-grocer` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `frontage-provisions` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `frontage-teahouse` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `frontage-repair` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `frontage-clothier` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `room-teahouse` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `room-workshop` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `room-quarters` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `valechtunic` | Exception | Canonical visual successor valech-command; legacy prototype only. |
 | `line-officer` | Exception | Canonical visual successor officer-quill; legacy prototype only. |
 | `measured-horizon` | Partial | Prologue fallback, retained for load resilience. prologue-bridge.js |
