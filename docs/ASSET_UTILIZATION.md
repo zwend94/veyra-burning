@@ -113,6 +113,10 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `odessa-medium` | Mounted | Near-field medium quality of odessa; same joints, bounds and draw count |
 | `odessa-high` | Mounted | Near-field high quality of odessa; same joints, bounds and draw count |
 | `odessa-ultra` | Mounted | Near-field ultra quality of odessa; same joints, bounds and draw count |
+| `tamsin` | Mounted | crowd.js named contact through people.js FIGURES; software WebGL verified, physical device pending |
+| `tamsin-medium` | Mounted | Near-field medium quality of tamsin; same joints, bounds and draw count |
+| `tamsin-high` | Mounted | Near-field high quality of tamsin; same joints, bounds and draw count |
+| `tamsin-ultra` | Mounted | Near-field ultra quality of tamsin; same joints, bounds and draw count |
 | `valech-hero` | Mounted | prologue-bridge.js opening cinematic; rendered desktop and phone with software WebGL |
 | `officer-quill` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
 | `receipt-returns` | Mounted | kharuun-orbit-survey.js, prologue-bridge.js (source consumer; rendered verification outstanding) |

@@ -697,6 +697,237 @@
       "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
     },
     {
+      "id": "tamsin",
+      "path": "assets/characters/tamsin.glb",
+      "format": "glb",
+      "title": "Tamsin",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The yard mechanic at her Halden station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 92952,
+      "sha256": "78e8c3e892f6c7f8c33579f1f2364a521545ad23912e3a41a646496083455d41",
+      "triangles": 4747,
+      "draws": 7,
+      "geometryBytes": 201966,
+      "textureBytes": 109248,
+      "textureSize": 128,
+      "boundsM": [
+        [
+          -0.446,
+          0.001,
+          -0.182
+        ],
+        [
+          0.446,
+          1.797,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.892,
+        1.796,
+        0.383
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "qualityTier": 0,
+      "lod": "low of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "tamsin-medium",
+      "path": "assets/characters/tamsin-medium.glb",
+      "format": "glb",
+      "title": "Tamsin — medium",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The yard mechanic at her Halden station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 133488,
+      "sha256": "3848f6b9dbeb295c25e0933007c90b4a1b43d05d835609463cba5e6a63dc88ee",
+      "triangles": 7143,
+      "draws": 7,
+      "geometryBytes": 325758,
+      "textureBytes": 371392,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.446,
+          0.001,
+          -0.182
+        ],
+        [
+          0.446,
+          1.797,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.892,
+        1.796,
+        0.383
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "tamsin",
+      "qualityTier": 1,
+      "lod": "medium of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "tamsin-high",
+      "path": "assets/characters/tamsin-high.glb",
+      "format": "glb",
+      "title": "Tamsin — high",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The yard mechanic at her Halden station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 279580,
+      "sha256": "2a1bcacd11af58651861a98fe60b5f0774d57f02aba3fdc8e1803fa124591133",
+      "triangles": 12844,
+      "draws": 7,
+      "geometryBytes": 700504,
+      "textureBytes": 1398176,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.446,
+          0.001,
+          -0.182
+        ],
+        [
+          0.446,
+          1.797,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.892,
+        1.796,
+        0.383
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "tamsin",
+      "qualityTier": 2,
+      "lod": "high of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "tamsin-ultra",
+      "path": "assets/characters/tamsin-ultra.glb",
+      "format": "glb",
+      "title": "Tamsin — ultra",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The yard mechanic at her Halden station and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 815080,
+      "sha256": "119799a3ae6ba64d0336c867c4eb06594037e9ddcdda3920a21133500da08cf6",
+      "triangles": 42882,
+      "draws": 7,
+      "geometryBytes": 1865840,
+      "textureBytes": 5592480,
+      "textureSize": 512,
+      "boundsM": [
+        [
+          -0.446,
+          0.001,
+          -0.182
+        ],
+        [
+          0.446,
+          1.797,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.892,
+        1.796,
+        0.383
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "tamsin",
+      "qualityTier": 3,
+      "lod": "ultra of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
       "id": "market-vendor-medium",
       "path": "assets/characters/market-vendor-medium.glb",
       "format": "glb",

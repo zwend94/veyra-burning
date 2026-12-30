@@ -1023,6 +1023,22 @@
     "status": "Mounted",
     "locations": "Near-field ultra quality of odessa; same joints, bounds and draw count"
   },
+  "tamsin": {
+    "status": "Mounted",
+    "locations": "crowd.js named contact through people.js FIGURES; software WebGL verified, physical device pending"
+  },
+  "tamsin-medium": {
+    "status": "Mounted",
+    "locations": "Near-field medium quality of tamsin; same joints, bounds and draw count"
+  },
+  "tamsin-high": {
+    "status": "Mounted",
+    "locations": "Near-field high quality of tamsin; same joints, bounds and draw count"
+  },
+  "tamsin-ultra": {
+    "status": "Mounted",
+    "locations": "Near-field ultra quality of tamsin; same joints, bounds and draw count"
+  },
   "market-vendor-medium": {
     "status": "Exception",
     "locations": "Exact historical Apache-2.0 candidate in character catalogue shard; no automatic substitution or native mount acceptance."

@@ -8,7 +8,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -17,7 +18,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -26,7 +28,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -35,7 +38,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -50,7 +54,8 @@
    "file": "data/targets/cheek/l-cheek-volume-incr.target.gz",
    "sha256": "75bf330b96d0036c46f779ed003782c7380c77dd06c14fd80f1fa20a5093fee1",
    "usedBy": [
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -59,7 +64,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -74,7 +80,8 @@
    "file": "data/targets/cheek/r-cheek-volume-incr.target.gz",
    "sha256": "4df3e61e843c2d3381ef534e90d347b6b8ea763428d69eba8ef2ed5ab0affb8c",
    "usedBy": [
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -104,7 +111,8 @@
    "file": "data/targets/chin/chin-width-decr.target.gz",
    "sha256": "6c3aaca074630e89951184130a4a158b6f62c9d0cf57cf8eb828c445ff40c21a",
    "usedBy": [
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -113,7 +121,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -122,7 +131,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -131,7 +141,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -140,7 +151,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -149,7 +161,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -158,7 +171,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -167,7 +181,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -176,7 +191,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -185,7 +201,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -194,7 +211,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -203,7 +221,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -212,7 +231,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -221,7 +241,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -230,7 +251,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -239,7 +261,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -248,7 +271,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -257,7 +281,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -266,7 +291,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -274,7 +300,8 @@
    "sha256": "2c45c5f65406f0e987c586b03d5c07953d375fa19b38ffc7775edc160a7596df",
    "usedBy": [
     "carnivorous",
-    "lord-malek"
+    "lord-malek",
+    "tamsin"
    ]
   },
   {
@@ -349,7 +376,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -421,7 +449,8 @@
    "file": "data/targets/macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions.target.gz",
    "sha256": "e23ce571fde4469264a520c5631f19b8a75f20a2bb0a56d315ca7fbeb683d19f",
    "usedBy": [
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -443,7 +472,8 @@
    "file": "data/targets/macrodetails/universal-female-young-averagemuscle-averageweight.target.gz",
    "sha256": "30046c85a461249824548d5319d74c16392842a1ee00ca9a4485ea3eeb06e2e8",
    "usedBy": [
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -473,7 +503,8 @@
    "sha256": "81fb84776356e4f1f1f99bd6f7d16707f385568ed585df4d1826de8ff76e778f",
    "usedBy": [
     "carnivorous",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -498,7 +529,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -514,7 +546,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -537,7 +570,8 @@
    "file": "data/targets/nose/nose-point-down.target.gz",
    "sha256": "58498fbb0b77572e90bf4fd50ca30f4cb6c402a5720b0161b26a8497f897ded6",
    "usedBy": [
-    "lord-malek"
+    "lord-malek",
+    "tamsin"
    ]
   },
   {
@@ -551,7 +585,8 @@
    "file": "data/targets/nose/nose-scale-horiz-decr.target.gz",
    "sha256": "95d8dc4a3589bbb6105191abc6e3cae47c3c424ce189b5f0a611dc098806060d",
    "usedBy": [
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   },
   {
@@ -568,7 +603,8 @@
    "usedBy": [
     "carnivorous",
     "lord-malek",
-    "odessa"
+    "odessa",
+    "tamsin"
    ]
   }
  ]

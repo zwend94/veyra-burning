@@ -30,6 +30,7 @@ export const ASSET_QUALITY=Object.freeze({
   'lord-malek':Object.freeze({range:18,medium:'lord-malek-medium',high:'lord-malek-high',ultra:'lord-malek-ultra'}),
   'carnivorous':Object.freeze({range:18,medium:'carnivorous-medium',high:'carnivorous-high',ultra:'carnivorous-ultra'}),
   'odessa':Object.freeze({range:18,medium:'odessa-medium',high:'odessa-high',ultra:'odessa-ultra'}),
+  'tamsin':Object.freeze({range:18,medium:'tamsin-medium',high:'tamsin-high',ultra:'tamsin-ultra'}),
   'listener-gate':Object.freeze({range:48,medium:'listener-gate-medium',high:'listener-gate-high'}),
   'listener-hall':Object.freeze({range:34,medium:'listener-hall-medium',high:'listener-hall-high'}),
   'zenith-crown-spire':Object.freeze({range:650,medium:'zenith-crown-spire-medium',high:'zenith-crown-spire-high'}),

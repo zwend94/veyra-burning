@@ -23,7 +23,7 @@ const VIEWS = {
   try {
     await p.startHalden(); await p.sim(.5);
     const info = await p.evaluate(async ([mod, name, key, extra]) => {
-      const People = await import('/js/people.js'), found = (await import(mod))[name], model = { hero: 'carnivorous', odessa: 'odessa' }[key], look = { ...(key ? found[key] : found), ...(model && { model }), ...extra }, { G, P } = VB;
+      const People = await import('/js/people.js'), found = (await import(mod))[name], model = { hero: 'carnivorous', odessa: 'odessa', tamsin: 'tamsin', brannik: 'brannik', sable: 'sable', varro: 'varro' }[key], look = { ...(key ? found[key] : found), ...(model && { model }), ...extra }, { G, P } = VB;
       VB.renderer.domElement.classList.add('shot'); document.head.append(Object.assign(document.createElement('style'), { textContent: 'body *{visibility:hidden!important}canvas.shot{visibility:visible!important}' }));
       const rig = People.makePerson(look), V = P.pos.constructor;
       P.rig.parent.add(rig); rig.position.copy(P.rig.position);  rig.rotation.y = 0; P.rig.visible = false; rig.updateWorldMatrix(true, true);
