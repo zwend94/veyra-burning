@@ -10,13 +10,15 @@ How Veyra's people are built in Blender, streamed into the game and checked. New
 | Carnivorous (the player) | On foot, gear preview, wardrobe colours; also the prologue pilot Ivo Serrat, recoloured | same |
 | Odessa | Her Halden Terrace station and conversations | same |
 | Tamsin, Brannik, Sable | Their stations and conversations | #505 |
-| Townsfolk kit | Every generated person in every crowd: 24 modules, 385 combinations seen in 1,500 people | #505 |
+| Townsfolk kit | Every generated person in every crowd: 24 modules, 385 combinations seen in 1,500 people | #505, repaired in #508 |
+| Varro, Mara Tesk | Varro on the Long Patience; Mara at the Ashwater relay in the prologue | #508 |
+| Clothing by world | Crowds on Kharuun, Elyndra, Chandra and Habes, and on their stations | #508 |
 
 Named figures are one person each, on the `people.js` rig. The townsfolk kit is one model that draws a whole street. Evidence is software WebGL only; no phone or GPU has run these models.
 
 ### Asset lists
 
-Character rows live in `assets/manifest-characters.json` (30 rows), because the base list is full at 256. The limit is 256 rows and 1 MiB **for each list**; do not raise it. `js/character-shard.js` adds the list the first time a character model is needed, checks its length and digest, and retries once. A registry file in `tools/registry/` gets its own list by exporting `shard`. If the list cannot be downloaded, the built-in figures stay.
+Character rows live in `assets/manifest-characters.json` (54 rows), because the base list is full at 256. The limit is 256 rows and 1 MiB **for each list**; do not raise it. `js/character-shard.js` adds the list the first time a character model is needed, checks its length and digest, and retries once. A registry file in `tools/registry/` gets its own list by exporting `shard`. If the list cannot be downloaded, the built-in figures stay.
 
 ### Source approval
 
@@ -42,6 +44,22 @@ The owner approved the MakeHuman source on 2026-12-30, first for Malek, Carnivor
 
 To add a module: write its function in `townsfolk.py` and its colours in `TONE`, put its name in `MODULES` there and in `WEAR` (same order), give it a triangle allowance per tier in `compile-townsfolk.mjs`, and let `outfit()` choose it. `crowd-outfits.mjs` fails if nobody wears it. **All 24 places are taken.** The mask travels as a float, which holds 24 bits exactly, so a 25th module must replace one or bring a second mask in another attribute (and a check of the vertex attribute limit).
 
+### Clothing by world
+
+`tools/character/worlds.py` holds the garments. A pack (`folk-<world>[-tier].glb`, 9 to 50 KB) contains only the four modules that world cuts differently, under the kit's own module numbers and triangle shares. `dressed()` in `crowd-figure.js` takes those modules out of the kit's mesh and puts the pack's in. So a person costs the same triangles, the draws stay at four, and the 24-place mask is untouched.
+
+| World | Its own cut |
+| --- | --- |
+| Kharuun | Wound head cloth, wide sun hat, long dust mantle, lapped tunic |
+| Elyndra | Oilskin coat with storm cape, peaked rain hood, storm hat, shawl |
+| Chandra | Pleated gown, open-sided tabard, round cap, pleated mantle |
+| Habes | Flounced bell gown, fan collar, tall court hat, stiff mantle |
+
+- Only the world the player is on is fetched. Its stations dress the same way. Veyra wears the kit itself.
+- Until a pack arrives, or if it never does, people wear the kit's clothes.
+- `LOCAL` in `crowd-figure.js` says how often each garment is worn there. It uses the person's own seed, so nobody moves and Veyra's outfits are unchanged.
+- To add a world: a row in `PACKS` in `worlds.py`, one in `LOCAL`, the registry and quality rows, then `preview.sh worlds NAME`.
+
 ## The fast loop
 
 Pictures and checks (`crowd`, `tiers`, `shoot`, `check`) need only Playwright, Node and Python with `pillow`. Building needs three things, none of which ships to players:
@@ -56,6 +74,7 @@ export CHAR_PY=python MPFB_DATA=/path/to/data VEYRA_ASSET_TOOLS=/path/to/tools C
 P=tools/character/preview.sh
 $P town            # rebuild the kit, all tiers and the manifest, about 30 s   ($P town 1 rebuilds Medium and reuses the other tiers)
 $P crowd           # nine views and tiers on one sheet, about 10 s             ($P crowd street adds the live game)
+$P worlds chandra  # rebuild a world's clothes and show them, about 10 s a world   ($P worlds rebuilds all four)
 $P build sable     # rebuild a named figure, about 30 s; takes several ids     ($P all rebuilds everything)
 $P tiers sable     # its four tiers in the game on one sheet
 $P shoot sable after 3   # 17 poses and expressions at one quality
@@ -97,6 +116,16 @@ Each of these cost time once. Add to the table when something costs you time: wh
 | `asset-library.mjs` refused 286 rows | It compared all lists together with the limit for one list | Check each list against the limit; never raise the limit |
 | Provenance test failed after new models | No origin rows yet | Add rows to `external-resources.json` with the models, not after |
 | Import error: `lowMemoryAssets` | Guessed the module | It is in `asset-budget.js`. Search for the export first |
+| Hands like claws in the street | Five fingers do not survive on a coarse tier | Mittens with a thumb on Low and Medium; real fingers from High up |
+| Dark blotches on a flat coat | Baked shading rays started 2 mm off the cloth and hit a finer cut of the same cloth | Start them 6.5 mm off. Rule out live shadows first by switching them off |
+| A thigh came through the skirt at a run | The front panel eased in behind the leg | The panel leads the thigh at once and eases only on the way back. `character-models.cjs` measures it |
+| Hair in shards at Low | Strands thinner than the tier can hold | One whole cap at Low, strands from Medium up, and a higher floor at the hairline |
+| Hair through hats | The hat was fitted to the skull, not to the hair | `OVER` in `worlds.py` holds the clearance per tier. Look at every hat on every hairstyle |
+| A recipe used a file nobody had approved | A new face target was picked from the library by name | `inputs.py` after every new recipe: the list must stay at 71 files unless the owner approves more |
+| A test waited for ever for people on Kharuun | Ashwater has no generated crowd | Use Glass, Redscar or Irongrave there. Ask `VB.G.places` which places have `people` |
+| "Fewer people when looking away" failed by chance | Walkers wander, so two street views can hold the same number | Compare with a view that must be empty: the sky |
+| "The list is asked for once" failed by chance, on main too | The player and the crowd each ask, and share one request only if they overlap | Assert the bound the code promises, then that nothing asks again |
+| A figure's lease stayed after its scene ended | The prologue removed Mara's rig without releasing her figure | Whoever makes a person calls `disposeHeroBlade(rig)` when done. Test the end of the scene, not only the start |
 | Hours lost between sessions | Useful scripts lived in a scratch folder | If you ran it twice, commit it to `tools/character/` |
 | A good CI run was cancelled | Pushed a small follow-up while it ran | Batch small changes; the last push must be the one you want tested |
 
@@ -107,24 +136,27 @@ Also: all tiers of a figure need the same bounds, draw count and joints, and `co
 | | Low | Medium | High | Ultra |
 | --- | ---: | ---: | ---: | ---: |
 | Triangles, named figures | 4,746 to 4,748 | 7,144 to 7,149 | 12,844 to 12,848 | 34,734 to 44,697 |
-| Triangles, townsfolk kit (every module) | 1,431 | 4,296 | 11,187 | 26,437 |
+| Triangles, townsfolk kit (every module) | 1,433 | 4,290 | 11,194 | 27,107 |
+| Same, in a world's own clothes | 1,430 to 1,433 | 4,290 to 4,292 | 11,194 to 11,229 | not measured in play |
 | File, KiB, named figures | 86 to 97 | 119 to 141 | 258 to 330 | 634 to 931 |
-| File, KiB, townsfolk kit | 29 | 68 | 150 | 332 |
+| File, KiB, townsfolk kit | 29 | 67 | 149 | 339 |
+| File, KiB, one world's clothes | 8 to 9 | 11 to 13 | 19 to 22 | 37 to 48 |
 | Texture memory, named figures | 107 KiB | 363 KiB | 1.3 MiB | 5.3 MiB |
 
 A named figure costs 6 or 7 draws; the kit has no textures and costs at most 3 draws, plus 1 for shadows, for the whole crowd. The kit's triangle count is sent for each person even though a person wears only some modules.
 
 ## Evidence
 
-- Before and after: [townsfolk](asset-fidelity/characters/townsfolk.jpg), [Tamsin, Brannik and Sable](asset-fidelity/characters/tamsin-brannik-sable.jpg), [Lord Malek](asset-fidelity/characters/lord-malek.jpg), [Carnivorous](asset-fidelity/characters/carnivorous.jpg), [Odessa](asset-fidelity/characters/odessa.jpg).
+- Before and after #508: [crowd repairs](asset-fidelity/characters/townsfolk-repairs.jpg), [Varro and Mara Tesk](asset-fidelity/characters/varro-mara.jpg). In the running game: [clothing by world](asset-fidelity/characters/worlds.jpg).
+- Before and after #505 and #455: [townsfolk](asset-fidelity/characters/townsfolk.jpg), [Tamsin, Brannik and Sable](asset-fidelity/characters/tamsin-brannik-sable.jpg), [Lord Malek](asset-fidelity/characters/lord-malek.jpg), [Carnivorous](asset-fidelity/characters/carnivorous.jpg), [Odessa](asset-fidelity/characters/odessa.jpg).
 - [Session files](asset-fidelity/characters/session/README.md) from #455. Results are in [QA_REPORT.md](../QA_REPORT.md).
 
 ## Next
 
-1. Live site, independent visual review, and phone and GPU checks. None has been done; the order is in [HANDOFF.md](../HANDOFF.md).
-2. Next figures: Varro (`LOOKS.varro`, already in `capture.cjs`), then Mara Tesk (probably the `operator` rig in `js/prologue.js`; confirm first). Commander Valech already has `valech-hero`; replace it only with something better.
-3. More townsfolk modules: gloves, skirts and shorter coats, tools in the hand, and clothing particular to each world.
-4. Polish: Low hairlines on named figures, Malek's crown strands, Odessa's ears on Low and Medium, the player's shoulder plate, and the front strip of the kit's robes, which dips into the cloth at Low and Medium.
+1. A phone and a GPU, and a walk on the live site. Neither has been done; see [HANDOFF.md](../HANDOFF.md).
+2. Commander Valech has `valech-hero`; replace it only with something better. Other named people still use the built-in figure.
+3. Every place in the kit is taken. More variety now means more packs (a district, a trade), not more modules.
+4. Polish: strands that look combed on Odessa, Malek and Mara close up at Ultra; the join between Malek's beard and collar; small gaps at the elbow cuffs.
 
 ## History
 

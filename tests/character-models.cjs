@@ -119,7 +119,7 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
       try {
         await q.startHalden();
         const run = (s, until) => q.evaluate(async ([s, until]) => { const f = () => VB.P.rig.userData.figure; for (let i = 0; i < s * 30 && !(until && f().active); i++) { VB.step(1 / 30); await new Promise(r => setTimeout(r, 4)); } return { active: f().active, asks: listAsks, crate: (await (await import('/js/asset-library.js')).assetManifest()).some(a => a.id === 'witness-terminal') }; }, [s, until]);
-        const down = await run(3); assert.deepEqual([down.active, down.asks, down.crate], [false, 1, true], 'without the character list the built-in hero walks and everything else still loads');
+        const first = await run(.5), down = await run(3); assert.ok(first.asks >= 1 && first.asks <= 2, `the player and the crowd each ask once (${first.asks})`); /* one request if they overlap */ assert.deepEqual([down.active, down.asks - first.asks, down.crate], [false, 0, true], 'without the character list the built-in hero walks and everything else still loads');
         await q.evaluate(() => { listDown = false; }); assert.equal((await run(40, true)).active, true, 'and the model arrives once the list is back');
       } finally { await b2.close(); }
     }
