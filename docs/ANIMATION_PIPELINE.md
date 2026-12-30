@@ -34,6 +34,23 @@ A change of clip starts from the pose on screen. Resting clips cross in 0.8 to 0
 
 Outside that range a person keeps the procedural pose. State is one small record per performer; there are no GPU resources, downloads or saved fields.
 
+## Free sources first
+
+Owner direction, 2026-12-30: for graphics work, find, adapt and integrate free, commercially usable assets before making them from scratch, without costing performance. Licences follow [the asset rules](../assets/CREDITS.md). So before authoring a new clip, look for one to retarget.
+
+First place to look: Quaternius' [Universal Animation Library](https://opengameart.org/content/universal-animation-library), free standard pack, CC0 1.0 (`License.txt` inside the zip). Read on 2026-12-30, zip sha256 `18ff1a7215f4852b320203e8aaf02a1578b5c8eef9027fbaedfcedc7b85a3ac2`.
+
+| Our need | Clips in the pack |
+| --- | --- |
+| Standing, talking | `Idle_Loop`, `Idle_Talking_Loop` |
+| Seated | `Sitting_Idle_Loop`, `Sitting_Talking_Loop`, `Sitting_Enter`, `Sitting_Exit` |
+| Walking | `Walk_Loop`, `Walk_Formal_Loop` |
+| Work | `Interact`, `PickUp_Table`, `Fixing_Kneeling` |
+
+None of it is in the repository or the game yet. It has a 53-bone skeleton, so it needs a retargeting step in `author.py` that does not exist: rotations mapped onto this rig's joints, feet, fingers and root motion dropped, and only hinges kept for the crowd. The output stays `js/anim-data.js`, so playback cost does not change with the source; its size grows with clip length. Add a credits row with the first imported clip.
+
+The pack has no clear match for the named set's hand-on-hip `shift`, its greeting or the crowd wave; keep the authored ones.
+
 ## Authoring
 
 Needs Python 3.13 with `bpy==5.3.1` in a folder outside the repository. The game never loads Blender output other than `js/anim-data.js` (86 KB).
