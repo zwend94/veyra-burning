@@ -8,7 +8,7 @@ Priority order: QA-12, QA-02, QA-06, QA-07, QA-03, QA-04, QA-10, QA-08, QA-11, Q
 
 ## QA-01 Low: edge-clamped markers can sit under HUD panels
 (Replaces an earlier High claim, RETRACTED: "ship spawns 47 degrees off the first guide ring, ring hidden". That heading came from the test tool's pointer movement steering the ship. With no pointer movement the heading error is 0 degrees and the ring is centred and visible, shots/k-dom.png.)
-Observed (PLAY): a marker that lands bottom right is drawn under the speed panel ("Skip to Veyra orbit", shots/d-kharuun.png); on foot "Odessa 21 m" sat behind the objective card (shots/d-halden.png).
+Observed (PLAY): a marker that lands bottom right is drawn under the speed panel ("Skip to Veyra orbit", shots/d-kharuun.png); on foot "Odessa 21 m" sat behind the objective card (shots/d-halden.png). In the Sump, lift markers are drawn over the credits box (shots/cn-sump2.png, reached with a synthetic spawn).
 
 ## QA-02 High: on a phone the flight objective card covers the ring and the reticle
 Ticket overlap: regression or incomplete acceptance around PT002/PT038 (#392 keeps the touch coach open).
