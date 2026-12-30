@@ -1,10 +1,11 @@
 ## Forge detail variants — 2026-12-30
 
-Eight models, sixteen new GLBs, one change to `js/metro.js`. [Costs, pictures and limits](docs/asset-fidelity/forge/README.md).
+Ten models, twenty new GLBs, one change to `js/metro.js`. [Costs, pictures and limits](docs/asset-fidelity/forge/README.md).
 
-- `tests/asset-forge.mjs` (new): repeatable geometry, original bounds, material slots, tier selection, phone tier unchanged. `build-forge-assets.mjs --check`: all sixteen files match their source byte for byte.
-- `tools/forge/capture-native.cjs`, software WebGL at desktop size, quality 2: original and High drawn at six real placements with no GL or page errors. In the Dominion Quarter, detail came and went three times; every hidden instance returned and the lease count matched the start.
-- Two test fixtures changed: the Elyndra stub now finds a detail variant's finish by its original id, as the game does, and the 32 KiB modular-prop check covers originals only, because variants have their own tier budgets.
+- `tests/asset-forge.mjs` (new): repeatable geometry, original bounds, material slots, tier selection, phone tier unchanged. `build-forge-assets.mjs --check`: all twenty files match their source byte for byte.
+- `tools/forge/capture-native.cjs`, software WebGL at desktop size, quality 2: original and High drawn at eight real placements with no GL or page errors. In the Dominion Quarter, detail came and went three times; every hidden instance returned and the lease count matched the start.
+- The first CI run failed one job of 134: `mini-golf` pinned the cost of the original dining booths, and the High booths now draw up close. It now pins the original at Low and the High file separately, including release and collision.
+- Two other test fixtures changed: the Elyndra stub now finds a detail variant's finish by its original id, as the game does, and the 32 KiB modular-prop check covers originals only, because variants have their own tier budgets.
 - Not done: physical devices, the frame cost of the new variants, and the Medium tier in the running game. The Elyndra skiff and cargo crate were checked on the bench only.
 
 ## Convergence refugee-aid opening and Ashwater decision — 2026-12-29

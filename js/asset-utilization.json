@@ -339,6 +339,22 @@
     "status": "Mounted",
     "locations": "Veyra and Kharuun waystations and the Veyra depot: near-field high detail within 130 m, 9,230 triangles / 3 draws; original `station-hub` placement, collision and envelope unchanged."
   },
+  "station-ring-medium": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations: near-field medium detail within 110 m, 3,332 triangles / 3 draws; original `station-ring` placement, collision and envelope unchanged."
+  },
+  "station-ring-high": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations: near-field high detail within 110 m, 8,018 triangles / 3 draws; original `station-ring` placement, collision and envelope unchanged."
+  },
+  "hangar-bay-medium": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations: near-field medium detail within 90 m, 2,518 triangles / 3 draws; original `hangar-bay` placement, collision and envelope unchanged."
+  },
+  "hangar-bay-high": {
+    "status": "Mounted",
+    "locations": "Veyra and Kharuun waystations: near-field high detail within 90 m, 6,838 triangles / 3 draws; original `hangar-bay` placement, collision and envelope unchanged."
+  },
   "transit-stop-medium": {
     "status": "Mounted",
     "locations": "Dominion Quarter and Chandra, nearest shelter only in the Quarter: near-field medium detail within 24 m, 1,136 triangles / 3 draws; original `transit-stop` placement, collision and envelope unchanged."

@@ -8,6 +8,8 @@ const only = process.argv.slice(2), out = path.join(__dirname, '../../tests/shot
 // zone, place to arrive at, model row, eye and aim offsets in metres.
 const SCENES = {
   'station-hub': { spawn: ['cinder', 'space'], at: [1150, 420, -650], eye: [-38, 16, 52], aim: [0, 1, 0] },
+  'station-ring': { spawn: ['cinder', 'space'], at: [1150, 420, -650], eye: [34, 15, 62], aim: [22, 0, 20] },
+  'hangar-bay': { spawn: ['cinder', 'space'], at: [1150, 390, -650], eye: [9, 9, 33], aim: [0, 4.5, 0] },
   'docking-arm': { spawn: ['cinder', 'space'], at: [1150, 420, -606], eye: [18, 6, 44], aim: [0, 0, 20] },
   'cargo-tug': { spawn: ['cinder', 'space'], at: [1159, 417, -558], eye: [14, 6, 17], aim: [0, 0, 0] },
   'metro-corner-storefront': { spawn: ['concord'], metro: 0, eye: [7.5, 2, 10.5], aim: [-.4, 2.1, 0] },

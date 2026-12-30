@@ -10,6 +10,8 @@ export const ASSET_QUALITY=Object.freeze({
   'elyndra-monitoring-skiff':Object.freeze({range:45,medium:'elyndra-monitoring-skiff-medium',high:'elyndra-monitoring-skiff-high'}),
   'docking-arm':Object.freeze({range:110,medium:'docking-arm-medium',high:'docking-arm-high'}),
   'station-hub':Object.freeze({range:130,medium:'station-hub-medium',high:'station-hub-high'}),
+  'station-ring':Object.freeze({range:110,medium:'station-ring-medium',high:'station-ring-high'}),
+  'hangar-bay':Object.freeze({range:90,medium:'hangar-bay-medium',high:'hangar-bay-high'}),
   'metro-corner-storefront':Object.freeze({range:34,medium:'metro-corner-storefront-medium',high:'metro-corner-storefront-high'}),
   'transit-stop':Object.freeze({range:24,medium:'transit-stop-medium',high:'transit-stop-high'}),
   'zenith-dining-booth':Object.freeze({range:14,medium:'zenith-dining-booth-medium',high:'zenith-dining-booth-high'}),

@@ -45,7 +45,7 @@ Preflight (2026-12-28 22:56 UTC): fal's live read-only image-to-3D model search 
 
 ### Forge variants
 
-Eight more models have Medium and High variants made by the shared generators in `tools/forge`: cargo tug, Elyndra monitoring skiff, docking arm, station hub, corner store shell, transit shelter, Zenith dining booth and cargo crate. [The forge record](asset-fidelity/forge/README.md) has the costs, pictures, limits and the steps for adding a model. The Dominion Quarter draws its models as shared instances, so `js/metro.js` swaps in detail for the nearest copy of each only.
+Ten more models have Medium and High variants made by the shared generators in `tools/forge`: cargo tug, Elyndra monitoring skiff, docking arm, station hub, habitat ring, hangar bay, corner store shell, transit shelter, Zenith dining booth and cargo crate. [The forge record](asset-fidelity/forge/README.md) has the costs, pictures, limits and the steps for adding a model. The Dominion Quarter draws its models as shared instances, so `js/metro.js` swaps in detail for the nearest copy of each only.
 
 ## Prologue bridge and flagship
 

@@ -75,6 +75,8 @@ console.log('ok nine distinct holes, physics, capped recovery, scoring and one-t
  const staticCounts=()=>meshCounts(pl.group.children.filter(o=>o!==preview));
  const before=staticCounts(),removeFloor=setFloor('city',()=>Y);
  assert.deepEqual(before,{draws:11,triangles:110470});
+ // Low draws the original furniture; its exact cost is pinned first.
+ const quality=G.quality;G.quality=0;
  const cam=V3(X+29,Y+1.7,Z+29);updateFootings(cam,0);
  for(let i=0;i<200&&(group.children.length<2||preview.children.length<1);i++)await new Promise(r=>setTimeout(r,15));
  const models=[...group.children];assert.equal(models.length,2);
@@ -88,6 +90,17 @@ console.log('ok nine distinct holes, physics, capped recovery, scoring and one-t
   m.traverse(o=>{if(o.isMesh){draws++;triangles+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;geos.add(o.geometry);}});
  }
  assert.equal(draws,6);assert.equal(triangles,1308);assert.equal(geos.size,3);assert.equal(lib.usage().bytes,13896);assert.equal(lib.usage().triangles,654);assert.deepEqual(staticCounts(),before,'original built district mesh costs unchanged');assert.deepEqual(meshCounts([pl.group,group]),{draws:20,triangles:112544},'actual combined original static, preview and seating native cost');
+ // High swaps in the detail file up close: same draws, one shared copy, and
+ // the original is released.
+ const {assetManifest}=await import('../js/asset-library.js'),fine=(await assetManifest()).find(q=>q.id==='zenith-dining-booth-high');
+ const drawn=()=>group.children.filter(o=>o.visible&&o.userData.assetVariantId===fine.id);
+ let released=0;for(const g of geos)g.addEventListener('dispose',()=>released++);
+ G.quality=2;for(let i=0;i<200&&(drawn().length<2||group.children.length>2);i++){updateFootings(cam,0);await new Promise(r=>setTimeout(r,15));}
+ assert.equal(drawn().length,2);assert.equal(group.children.length,2);assert.equal(released,3,'original geometry released');geos.clear();
+ for(const o of drawn())o.traverse(q=>{if(q.isMesh)geos.add(q.geometry);});
+ assert.equal(geos.size,3);assert.deepEqual(meshCounts(drawn()),{draws:6,triangles:2*fine.triangles});assert.equal(lib.usage().bytes,fine.bytes);
+ for(const q of FOOTINGS_SEATING)assert.ok(solid(X+q.at[0],Y+.45,Z+q.at[1],.2,.35).length,'collision unchanged by detail');
+ G.quality=quality;
  const body={p:V3(X,Y,Z+23),v:V3(),w:.32,h:1.75,ground:true};
  function walk(x,z){for(let i=0;i<1800;i++){const dx=X+x-body.p.x,dz=Z+z-body.p.z,d=Math.hypot(dx,dz);if(d<.25)return;body.v.set(dx/d*4,-.25,dz/d*4);moveBody(body,Math.min(1/30,d/4));}assert.fail('Footings public access blocked '+x+','+z);}
  const foot=createFoot({converse(){}});

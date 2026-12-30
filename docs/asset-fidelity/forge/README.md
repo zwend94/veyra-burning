@@ -8,18 +8,22 @@ Pictures from the running game at real placements, same eye and frame settings: 
 
 | Asset | Triangles: original / medium / high | File KiB: original / medium / high | Draws | Detail within | Build, medium / high |
 |---|---:|---:|---:|---:|---:|
-| `cargo-tug` | 470 / 3,916 / 10,050 | 11 / 93 / 214 | 3 | 90 m | 1.3 / 3.9 s |
+| `cargo-tug` | 470 / 3,916 / 10,050 | 11 / 93 / 214 | 3 | 90 m | 1.4 / 3.9 s |
 | `elyndra-monitoring-skiff` | 128 / 2,362 / 5,484 | 5 / 60 / 120 | 3 | 45 m | 0.9 / 2.4 s |
-| `docking-arm` | 564 / 3,370 / 9,208 | 13 / 85 / 194 | 3 | 110 m | 1.1 / 3.8 s |
-| `station-hub` | 686 / 3,394 / 9,230 | 16 / 89 / 211 | 3 | 130 m | 1.0 / 3.2 s |
-| `metro-corner-storefront` | 284 / 2,814 / 9,220 | 8 / 73 / 217 | 3 | 34 m | 1.1 / 4.8 s |
-| `transit-stop` | 198 / 1,136 / 3,590 | 6 / 31 / 84 | 3 | 24 m | 0.4 / 1.7 s |
-| `zenith-dining-booth` | 654 / 2,446 / 5,518 | 14 / 54 / 107 | 3 | 14 m | 1.0 / 2.5 s |
-| `cargo-crate` | 156 / 992 / 1,772 | 8 / 26 / 42 | 3 | 9 m | 0.2 / 0.4 s |
+| `docking-arm` | 564 / 3,370 / 9,208 | 13 / 85 / 194 | 3 | 110 m | 1.1 / 4.2 s |
+| `station-hub` | 686 / 3,394 / 9,230 | 16 / 89 / 211 | 3 | 130 m | 1.0 / 3.3 s |
+| `station-ring` | 472 / 3,332 / 8,018 | 12 / 87 / 184 | 3 | 110 m | 1.1 / 3.1 s |
+| `hangar-bay` | 502 / 2,518 / 6,838 | 16 / 59 / 151 | 3 | 90 m | 0.8 / 3.0 s |
+| `metro-corner-storefront` | 284 / 2,814 / 9,220 | 8 / 73 / 217 | 3 | 34 m | 1.1 / 5.0 s |
+| `transit-stop` | 198 / 1,136 / 3,590 | 6 / 31 / 84 | 3 | 24 m | 0.4 / 1.8 s |
+| `zenith-dining-booth` | 654 / 2,446 / 5,518 | 14 / 54 / 107 | 3 | 14 m | 1.0 / 2.7 s |
+| `cargo-crate` | 156 / 992 / 1,772 | 8 / 26 / 42 | 3 | 9 m | 0.2 / 0.6 s |
 
-All sixteen files total 1,701 KiB and are fetched one at a time, only when a player at Medium or High comes within range. Each passes the tier budget in `js/asset-budget.js` and glTF validation with no errors or warnings.
+All twenty files total 2,181 KiB and are fetched one at a time, only when a player at Medium or High comes within range. Each passes the tier budget in `js/asset-budget.js` and glTF validation with no errors or warnings.
 
-Measured on 2026-12-30: about 9 minutes for the first version of the kit and the cargo tug, then about 14 minutes for the other seven models, from first recipe to commit. That includes two rounds of picture review and the metro hook-up.
+Measured on 2026-12-30: about 9 minutes for the first version of the kit and the cargo tug, then about 14 minutes for seven more models, including picture review and the metro hook-up. The ring and hangar bay, made last with the finished kit, took about 4 minutes together.
+
+With every station piece in detail, a close view of the Veyra waystation draws about 1.31 million triangles instead of 1.25 million, and three more draw calls.
 
 ## What a recipe is made of
 
@@ -57,6 +61,7 @@ A new world needs one entry in `profiles.mjs`. A profile only sets the baked loo
 - Phones at the default quality see no change. That is deliberate: it keeps the phone budget where it was.
 - In the Dominion Quarter only the nearest copy of each model is drawn in detail. The shops in the Concord rows use their own loader and still show the original.
 - The corner shop's shelves stand 33 cm in front of the existing wall collision, so a player pressed against the back wall overlaps them.
+- The hangar bay original was see-through from outside, because its walls had one side. The variants have an outer skin, so it closes up as you approach.
 - `exchange-storefront` was left alone. At its only gameplay placement, in Glassway, most of it is hidden inside an existing wall, so more detail would not show until the placement changes.
 - Characters are out of scope.
 

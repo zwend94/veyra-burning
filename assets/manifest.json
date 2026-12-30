@@ -4174,6 +4174,202 @@
       "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
     },
     {
+      "id": "station-ring-medium",
+      "path": "assets/buildings/station-ring-medium.glb",
+      "format": "glb",
+      "title": "Habitat ring segment — medium detail",
+      "family": "orbital",
+      "facing": "radial",
+      "use": "Existing civil stations; cabin and promenade windows, framed hull, bulkhead couplings and a girder spoke.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 89200,
+      "sha256": "22808d5232a8704faee09e9beab6c6cf1e127fbe2d7628a213e7ec021f1c5793",
+      "triangles": 3332,
+      "draws": 3,
+      "geometryBytes": 156480,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -16.869,
+          -4,
+          11.3
+        ],
+        [
+          16.869,
+          4,
+          44.08
+        ]
+      ],
+      "dimensionsM": [
+        33.737,
+        8,
+        32.78
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "station-ring",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original station-ring remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "station-ring-high",
+      "path": "assets/buildings/station-ring-high.glb",
+      "format": "glb",
+      "title": "Habitat ring segment — high detail",
+      "family": "orbital",
+      "facing": "radial",
+      "use": "Existing civil stations; cabin and promenade windows, framed hull, bulkhead couplings and a girder spoke.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 188012,
+      "sha256": "ac82e305290d1c1d19ab32e54652fe8b8b04415c6af630b201bf3874e512ea19",
+      "triangles": 8018,
+      "draws": 3,
+      "geometryBytes": 341748,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -16.869,
+          -4,
+          11.3
+        ],
+        [
+          16.869,
+          4,
+          44.08
+        ]
+      ],
+      "dimensionsM": [
+        33.737,
+        8,
+        32.78
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "station-ring",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original station-ring remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "hangar-bay-medium",
+      "path": "assets/interiors/hangar-bay-medium.glb",
+      "format": "glb",
+      "title": "Hangar bay module — medium detail",
+      "family": "orbital",
+      "facing": "-Z mouth",
+      "use": "Existing station hangars; skinned hull, control gallery, crane and stores round an unchanged clear pad.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 60276,
+      "sha256": "58c33d8960922fd674cc94df4c547a456e776abbe2498f38dddfabee955ac73c",
+      "triangles": 2518,
+      "draws": 3,
+      "geometryBytes": 110460,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -12.6,
+          -0.02,
+          -10.6
+        ],
+        [
+          12.6,
+          10.6,
+          10
+        ]
+      ],
+      "dimensionsM": [
+        25.2,
+        10.62,
+        20.6
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "hangar-bay",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; original hangar-bay remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
+      "id": "hangar-bay-high",
+      "path": "assets/interiors/hangar-bay-high.glb",
+      "format": "glb",
+      "title": "Hangar bay module — high detail",
+      "family": "orbital",
+      "facing": "-Z mouth",
+      "use": "Existing station hangars; skinned hull, control gallery, crane and stores round an unchanged clear pad.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-forge-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-forge-assets.mjs",
+      "bytes": 154208,
+      "sha256": "e45f204e8c689675614f1141b640a3717f71bf3139f11642d8b3fd348b74fd5b",
+      "triangles": 6838,
+      "draws": 3,
+      "geometryBytes": 303276,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -12.6,
+          -0.02,
+          -10.6
+        ],
+        [
+          12.6,
+          10.6,
+          10
+        ]
+      ],
+      "dimensionsM": [
+        25.2,
+        10.62,
+        20.6
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "hangar-bay",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; original hangar-bay remains canonical",
+      "optimization": "Bevelled geometry with weighted normals; occlusion, wear and grime baked into 16-bit vertex colour; meshopt; no textures; original draw count.",
+      "status": "Native near-field quality consumer; software WebGL renders only, physical-device acceptance pending"
+    },
+    {
       "id": "transit-stop-medium",
       "path": "assets/props/transit-stop-medium.glb",
       "format": "glb",

@@ -2,7 +2,8 @@
 
 ## Forge detail variants, draft — 2026-12-30
 
-Branch `claude/festive-dirac-rqpms3`, not merged or deployed. Shared generators in `tools/forge` make Medium and High variants of eight placed models; [the record](docs/asset-fidelity/forge/README.md) covers use, costs and limits. It overlaps the open frontage draft (#420) in the generated manifest and utilization files: rerun `tools/update-asset-manifest.mjs` and `tools/update-asset-utilization.mjs` after merging either. Next: the station ring and hangar bay, which now look plain beside the hub.
+Branch `claude/festive-dirac-rqpms3`, not merged or deployed. Shared generators in `tools/forge` make Medium and High variants of ten placed models; [the record](docs/asset-fidelity/forge/README.md) covers use, costs and limits. It overlaps the open frontage draft (#420) in the generated manifest and utilization files: rerun `tools/update-asset-manifest.mjs` and `tools/update-asset-utilization.mjs` after merging either. Next: the tower podium and transit platform, the largest plain shapes left at street level in the Dominion Quarter.
+
 ## Gameplay and playtest remediation checkpoint — 2026-12-29 18:50 CST
 
 51 independently reviewed gameplay PRs and four checkpoint/ledger PRs have merged from the 17:29 starting main. Public production verified READY at `50e4c5d557c7539e188ee5a51a7b79dc8e59a073` at this capture. The [18:29 individual 54-ticket register](docs/BASE_GAME_IMPLEMENTATION_HANDOFF.md) (merged #428 at 0d3b3f2e) excludes PT001 and records original-scope acceptance separately from partial/blocked work and physical-device evidence. Subsequent scope acceptance of the actual six-region Elyndra air traffic and three registered Kharuun desert variants is being assessed against the original wording by the single ledger owner; do not infer full world/vehicle catalogue coverage.

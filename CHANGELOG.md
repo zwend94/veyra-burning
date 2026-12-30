@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased: closer detail on stations, shops and working craft
-- At Medium and High graphics, eight existing models gain real detail when you come near: the cargo tug, docking arm, station hub, Elyndra survey skiff, transit shelter, corner shop, dining booth and cargo crate.
+- At Medium and High graphics, ten existing models gain real detail when you come near: the cargo tug, docking arm, station hub, habitat ring, hangar bay, Elyndra survey skiff, transit shelter, corner shop, dining booth and cargo crate.
 - Corner shops in the Dominion Quarter now have stocked shelves, lit windows and signs.
 - Low graphics, saves, collision and controls are unchanged.
 
