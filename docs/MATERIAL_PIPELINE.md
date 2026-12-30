@@ -59,7 +59,7 @@ Software WebGL, one fixed view each, `materialDetail.amount` 0 against 1: [pictu
 
 **Still to work on, none of it blocking this PR:**
 
-1. Hosted CI result, including `budget-desktop` and `budget-phone`. Not confirmed when this was written.
+1. Hosted browser jobs (`budget-desktop`, `budget-phone`) run only on a manual dispatch and were not run. Both passed locally under software WebGL on `589725a` (`node tests/budget.cjs desktop` and `phone`, 84 checks each, exit 0).
 2. Physical phone and desktop check: look, frame rate, the one-time layer bake and the moment a scan replaces its recipe. Only software WebGL was used.
 3. Booth leather does not read on phone. A larger `SCANS.leather.metres` or stronger `FAMILY_LOOK.leather.albedo` are the first things to try, with new before and after pictures.
 4. Glass, fabric and pavement have recipes and no placement.
