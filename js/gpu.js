@@ -26,7 +26,10 @@ function visit(o, cam, shown) {
   for (const c of o.children) visit(c, cam, shown);
 }
 function maps(m, need) { for (const k of MAPS) { const t = m[k]; if (t && !t.isRenderTargetTexture) mark(t, need); } }
-function mark(r, need) { if (need) held.set(r, n); else if (!held.has(r)) held.set(r, n - 1); }
+// The renderer listens for `dispose` on what it has uploaded and stops once that is freed. Without a listener there is
+// nothing to free, so a mesh that stays hidden is not freed, forgotten and found again on every other sweep.
+const uploaded = r => r._listeners?.dispose?.length > 0;
+function mark(r, need) { if (need) held.set(r, n); else if (!held.has(r) && uploaded(r)) held.set(r, n - 1); }
 
 // Owned, permanently removed geometry gets disposed by its owner. Forget the
 // sweep bookkeeping first so a later visibility sweep cannot dispose it twice.

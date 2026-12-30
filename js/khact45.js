@@ -5,19 +5,19 @@ import { roots } from './world.js';
 import { height,SITES } from './khland.js';
 import { FRONTIER as F } from './khfrontier-data.js';
 import { makePerson,LOOKS,animatePerson } from './people.js';
-import { registerMerchant } from './merchants.js';
-import { registerMarket,lasting } from './economy.js';
-import { registerContact,nudge } from './relations.js';
+import { lasting } from './economy.js';
+import { nudge } from './relations.js';
 import { grant } from './commerce.js';
 import * as R from './rpg.js';
 import { note } from './journal.js';
+import {carryMenu,carryObjective,CARRY_TITLE} from './kh-shared-carry.js';
+import {GREEN} from './khgreen-data.js';
+import {FRONTIER_NAMES as names,FRONTIER_IDS as ids} from './kharuun-catalog.js';
 const work=[
  {title:'A name on the salvage',brief:'A returned crate bears a household tag. Ask the registry before deciding what may be copied.',finding:'The label records a household name and an inventory number; no owner authorized publication.',choices:['File the inventory number alone','Return the tag to the clerk unread'],lines:['The public ledger can identify the crate without identifying its household.','The clerk will keep the sealed household tag with the returns.'],after:['The sorting clerk has pinned a receipt with the inventory number only. The household line is blank.','The seal is intact in the private returns ledger; the public shelf records only the returned crate.']},
  {title:'Before the next wash',brief:'The road crew needs a dry-weather observation. Read the canyon gauge and recommend whose copy should be kept.',finding:'The wash gauge reads below the warning mark today. The next crossing is not guaranteed.',choices:['Post the observed reading at the supply stall','Keep a dated copy with the route witness'],lines:['A dated public reading goes beside the supply stall.','The route witness retains the dated reading for the next comparison.'],after:['A dated chalk mark at the supply stall shows the last observation, not a promise that the crossing is safe.','The witness keeps the dated reading in the route book beside the older wash observations.']},
  {title:'The reclaimed shelves',brief:'One lot of spare fittings was returned. Check its receipt and decide how to identify the stock.',finding:'The fittings were returned in usable condition. Their past allocation is not a present ownership claim.',choices:['List the parts available for local repair','Reserve them for the next public maintenance inventory'],lines:['The local repair inventory lists the returned parts.','The public maintenance inventory retains the returned fittings.'],after:['The repair foreman has entered the fittings on the public shelf list. No new debt is attached.','The returned fittings are entered in the next public maintenance inventory rather than the private account.']}
 ];
-const names=['Salvage clerk Lio Venn','Route witness Ressa Darr','Yard verifier Cato Merr'];
-const ids=['glass_clerk','redscar_witness','irongrave_verifier'];
 const lines=[
  'The old freight docket says six containers departed. The arrival docket records four; the two remaining containers were held for a cancelled crossing, not delivered.',
  'The Redscar wash register confirms the late crossing and two returned containers. The crossing log cannot establish who collected the fee.',
@@ -33,11 +33,6 @@ const endings={
  brokered:['Broker water under a witnessed term','An agreed term governs deliveries; a neutral clerk records renewals and objections.'],
  freed:['Recognize free local access with a maintenance obligation','Community maintenance replaces the disputed fee; communities still account for every shared delivery.']
 };
-for(let i=0;i<F.length;i++){
- const r=F[i];registerContact(ids[i],names[i],'Kharuun');
- registerMarket({who:r.id+'_supply',world:'kharuun',zone:'kharuun',place:r.id,name:r.name+' Supply',mul:[{lumen:.72,filters:1.12,coolant:1.25},{saltroot:1.28,filters:1.18,spice:.88},{coolant:.78,filters:.82,lumen:1.08}][i]});
- registerMerchant({id:r.id+'_supply',who:r.id+'_supply',name:r.name+' Supply',spec:'salvage',goods:true,place:r.id,zone:'kharuun',world:'kharuun',spot:[r.market.x,0,r.market.z],faction:'traders',mul:1,purse:600,buys:['food','drink','medical','material','component'],stock:i===0?[['steam_bun',5],['culvert_tea',5],['coag_spray',3],['repair_kit',3],['scrap',10],['circuit',5]]:i===1?[['steam_bun',8],['culvert_tea',12],['coag_spray',4],['repair_kit',3]]:[['steam_bun',5],['culvert_tea',5],['coag_spray',3],['repair_kit',7],['circuit',5]]});
-}
 const pos=q=>V3(q.x,height(q.x,q.z),q.z), k=()=>G.flags.kharuun, a=()=>k()?.act4, b=()=>k()?.act5;
  // The existing local settlements have different maintenance priorities.
  // Posted prices reflect bounded assistance through the shared market
@@ -79,10 +74,10 @@ export function createAct45(){
      ]);
    }
    if(B()===4){
-      const w=work[i],st=b().side?.[r.id],outcome=endings[b().choice][1];
+      const w=work[i],st=b().side?.[r.id],outcome=endings[b().choice][1],carry=i===1?carryMenu('witness',()=>!disposed&&near(r.contact)):{text:'',opts:[]};
       const start={t:'Offer help: '+w.title,f:()=>{if(B()!==4||!near(r.contact)||b().side?.[r.id])return;(b().side||={})[r.id]={step:1};G.api.save();}};
-      if(st?.step===2)return choose(names[i],w.lines[st.choice],[{t:'Close '+w.title,f:()=>{if(B()!==4||!near(r.contact)||st.step!==2)return;if(grant({credits:120,items:[['repair_kit',1]]},'kharuun_frontier_'+r.id).ok){nudge(ids[i],5,'frontier-work');advance(st,3);}}}]);
-      return choose(names[i],outcome+' '+(st?.step===3?w.lines[st.choice]+' '+w.after[st.choice]:w.brief),st?[]:[start]);
+      if(st?.step===2)return choose(names[i],w.lines[st.choice]+carry.text,[{t:'Close '+w.title,f:()=>{if(B()!==4||!near(r.contact)||st.step!==2)return;if(grant({credits:120,items:[['repair_kit',1]]},'kharuun_frontier_'+r.id).ok){nudge(ids[i],5,'frontier-work');advance(st,3);}}},...carry.opts]);
+      return choose(names[i],outcome+' '+(st?.step===3?w.lines[st.choice]+' '+w.after[st.choice]:w.brief)+carry.text,[...(st?[]:[start]),...carry.opts]);
    }
    if(i===2&&A()===2){
      return choose(names[i],'The receipts disagree with the invoice. What can you establish without guessing a culprit?',[
@@ -111,8 +106,9 @@ export function createAct45(){
      const session=G.flags;
      const available=()=>!disposed&&G.flags===session&&G.player?.alive!==false&&near(q);
      if(!available())return;
-     choose(title,text+' This public counter draws from the same stock and posted prices as '+r.name+' Supply outside; nothing is charged until you make a purchase.',[
-       {t:'Browse the shared '+r.name+' supply register',f:()=>{if(available())G.api.shop(mid);}}
+     const c=index<2?carryMenu(r.id,available):{text:'',opts:[]};
+     choose(title,text+' This public counter draws from the same stock and posted prices as '+r.name+' Supply outside; nothing is charged until you make a purchase.'+c.text,[
+       {t:'Browse the shared '+r.name+' supply register',f:()=>{if(available())G.api.shop(mid);}},...c.opts
      ]);
    });
  }
@@ -133,7 +129,7 @@ export function createAct45(){
    if(B()===3)return {text:endings[b().choice][1],opts:[{t:'Enter the final local settlement',f:()=>{if(B()===3&&grant({credits:840},'kharuun_thirsting_act5').ok){R.addXp(R.XP.job,'job');G.api.metricMission?.('complete','kharuun-main-5');advance(b(),4,'The Thirsting World is settled under the local community’s chosen terms.');}}}]};
    return {text:B()===4?endings[b().choice][1]+' The posted frontier maintenance prices now reflect the settlement terms.':'Visit the remaining representatives before a final sitting.',opts:[]};
  }
- const point=()=>{if(A()===1)return F.find((_,i)=>!(a().receipts&1<<i))?.receipt;if(A()===2||A()===3)return F[2].contact;if(A()===4)return SITES.warden;if(B()===1)return F.find((_,i)=>!(b().witnesses&1<<i))?.contact;if(B()===2||B()===3)return SITES.warden;if(B()===4){const r=F.find(q=>[1,2].includes(b().side?.[q.id]?.step));return r?(b().side[r.id].step===1?r.receipt:r.contact):null;}};
- const objective=()=>{const p=point();if(!p)return null;if(B()===4){const i=F.findIndex(q=>[1,2].includes(b().side?.[q.id]?.step));return {title:work[i].title,text:b().side[F[i].id].step===1?'Inspect the dated local record':'Return to the local witness'};}return {title:A()<5?'Irongrave’s Ledger':'The Thirsting World',text:A()===1?'Collect three independent delivery receipts':A()===2?'Compare the receipts at Irongrave':A()===3?'Decide the remedy with the yard verifier':A()===4?'Return to Warden Hadda':B()===1?'Hear the three local representatives':'Return to the public water sitting'};};
+ const point=()=>{if(A()===1)return F.find((_,i)=>!(a().receipts&1<<i))?.receipt;if(A()===2||A()===3)return F[2].contact;if(A()===4)return SITES.warden;if(B()===1)return F.find((_,i)=>!(b().witnesses&1<<i))?.contact;if(B()===2||B()===3)return SITES.warden;if(B()===4){const r=F.find(q=>[1,2].includes(b().side?.[q.id]?.step));if(r)return b().side[r.id].step===1?r.receipt:r.contact;const c=carryObjective();return c?.site==='redscar'?gauge:c?.site==='glass'?salvage:c?.site==='court'?GREEN[1].contact:null;}};
+ const objective=()=>{const p=point();if(!p)return null;if(B()===4){const i=F.findIndex(q=>[1,2].includes(b().side?.[q.id]?.step));if(i<0){const c=carryObjective();return c?{title:CARRY_TITLE,text:c.text}:null;}return {title:work[i].title,text:b().side[F[i].id].step===1?'Inspect the dated local record':'Return to the local witness'};}return {title:A()<5?'Irongrave’s Ledger':'The Thirsting World',text:A()===1?'Collect three independent delivery receipts':A()===2?'Compare the receipts at Irongrave':A()===3?'Decide the remedy with the yard verifier':A()===4?'Return to Warden Hadda':B()===1?'Hear the three local representatives':'Return to the public water sitting'};};
  return {hadda,objective,marker(){const p=point();return p?{pos:pos(p),label:objective().text}:null;},update(dt){for(const {h,show} of handles)h.zone=show()?'kharuun':'';const p=G.api.playerPos();for(const {g,q} of cast){g.visible=Math.hypot(p.x-q.x,p.z-q.z)<180;if(g.visible)animatePerson(g,{},dt);}},dispose(){disposed=true;for(const {h} of handles)h.remove();for(const {g} of cast){if(g.userData.cloth)g.userData.j.hips.children[0].geometry.dispose();g.removeFromParent();}}};
 }

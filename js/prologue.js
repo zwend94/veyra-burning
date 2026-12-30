@@ -4,7 +4,7 @@ import { roots, addProvider } from './world.js';
 import { height } from './khland.js';
 import { P } from './player.js';
 import { ui } from './ui.js';
-import { makePerson, animatePerson, disposeHeroBlade } from './people.js';
+import { makePerson, animatePerson, disposeHeroBlade, LOOKS } from './people.js';
 import { device } from './hints.js';
 import { BLADE_SLOT, swinging, stowBlade } from './melee.js';
 import { MALEK_LOOK } from './act1-canon.js';
@@ -53,7 +53,7 @@ export function createPrologue(engine) {
     ships = []; targets = []; rings?.remove(); rings = null; promptOpen = false; outbound = false; landingCraft = null; landingAdvice = false;
     removeCollision?.(); removeCollision = null;
     groundFilm?.dispose(); groundFilm = null;
-    if (operator) { operator.removeFromParent(); if (operator.userData.cloth) operator.userData.j.hips.children[0].geometry.dispose(); operator = null; }
+    if (operator) { operator.removeFromParent(); disposeHeroBlade(operator); if (operator.userData.cloth) operator.userData.j.hips.children[0].geometry.dispose(); operator = null; }
     if (relay) { relay.removeFromParent(); relay.traverse(m => { if (m.isMesh) m.geometry.dispose(); }); relay = null; }
   };
   function setupRelay() {
@@ -74,8 +74,7 @@ export function createPrologue(engine) {
     const tallyBox = {x0:tally.x-.55,x1:tally.x+.55,y0:tally.y-.04,y1:tally.y+.81,z0:tally.z-1.03,z1:tally.z-.27};
     const box = { x0: p.x - .775, x1: p.x + .775, y0: y - .04, y1: y + 1.1, z0: p.z - 1.12, z1: p.z - .32 };
     relay = K.build({ cast: false }); roots.kharuun.add(relay);
-    operator = makePerson({ skin: 0x875a3c, hair: 0x302b25, hairStyle: 2, coat: 0x4a6e68, coat2: 0x83908a,
-      trousers: 0x453c34, scarf: 0xd0a05b, height: 1.72, build: .94, pouches: true });
+    operator = makePerson(LOOKS.mara); // Mara Tesk
     operator.rotation.y = -.32; roots.kharuun.add(operator);
     groundFilm = mountAshwaterPresentation(relay, operator, p, height, stage === 'chart' ? 'landing' : stage);
     removeCollision = addProvider('kharuun', (x, z, r, out) => {

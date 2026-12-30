@@ -1,40 +1,30 @@
 import {G,V3} from './core.js';
 import {roots} from './world.js';
 import {ui} from './ui.js';
-import {height} from './khland.js';
 import {GREEN} from './khgreen-data.js';
 import {greenState,greenAct,greenObjective} from './khgreen-state.js';
 import {createGreenTraffic} from './kh-green-traffic.js';
 import {makePerson,animatePerson,LOOKS} from './people.js';
-import {registerContact,nudge} from './relations.js';
-import {registerMerchant} from './merchants.js';
-import {registerMarket,lasting} from './economy.js';
-import {registerResidence,visitRegisteredResidence} from './safehouse.js';
+import {nudge} from './relations.js';
+import {lasting} from './economy.js';
+import {visitRegisteredResidence} from './safehouse.js';
 import {grant} from './commerce.js';
 import {addXp,addStanding} from './rpg.js';
-import {note,CODEX} from './journal.js';
+import {note} from './journal.js';
+import {carryMenu} from './kh-shared-carry.js';
+import {GREEN_NAMES as names,GREEN_PEOPLE as people,greenPos as pos} from './kharuun-green-catalog.js';
 const ZONE='kharuun',day=()=>Math.floor(Date.now()/86400000);
 const actDone=()=>G.flags.kharuun?.act5?.step===4;
 const record=()=>greenState(G.flags.kharuun?.green);
-const pos=(i,k)=>{const q=GREEN[i][k];return V3(q.x,height(q.x,q.z),q.z);};
-const names=['Merchant representative Vela Norr','Civic Custodian Oren Vale'],people=['kharuun-vela','kharuun-oren'];
 const termText={cooperative:'The cooperative posts its list and the civic forum keeps a separate review copy. Neither can change the other’s account.',civic:'The forum validates the account under public review, with the cooperative’s independent record preserved.',review:'The two registers remain open for a time-limited joint review. No new regional debt is asserted.'};
-for(let i=0;i<2;i++){
- const q=GREEN[i],market=q.id+'-supply',home=q.id+'-home';
- registerContact(people[i],names[i],'Kharuun');
- registerMarket({who:market,world:ZONE,zone:ZONE,place:q.id,name:q.name+' Provisions',mul:i?{medgel:.97,lumen:1.08,filters:.86}:{saltroot:.79,medgel:.94,spice:.86}});
- registerMerchant({id:market,who:market,name:q.name+' Provisions',spec:i?'general':'food',goods:true,place:q.id,zone:ZONE,world:ZONE,spot:pos(i,'market').toArray(),faction:'traders',mul:1,purse:900,buys:['food','material','medical','utility'],stock:i?[['medkit',5],['repair_kit',4],['circuit',5],['weave_fibre',8]]:[['sunfruit',8],['steam_bun',5],['culvert_tea',4],['medkit',3]],services:i?['repair','craft']:['food']});
- registerResidence({id:home,zone:ZONE,name:q.name+' Guesthouse',price:i?1700:1350,blurb:'A furnished stone residence with a private bed and shared stash; no teleport.'});
- CODEX[q.id]={id:q.id,cat:'places',title:q.name,text:q.blurb+' The green precinct operates within the same watershed as Ashwater and the dry settlements.'};
-}
 export function createGreenCampaign(){
- const handles=[],cast=[],traffic=createGreenTraffic();
+ const handles=[],cast=[],traffic=createGreenTraffic();let disposed=false;
  const near=(i,k)=>G.zone===ZONE&&G.mode==='foot'&&G.player?.alive!==false&&!G.prologueActive&&G.api.playerPos().distanceTo(pos(i,k))<4.25;
  const handle=(i,k,label,fn)=>{const h=G.api.interact({zone:ZONE,footOnly:true,pos:pos(i,k),r:3.05,label,f:()=>{if(near(i,k))fn();}});handles.push(h);};
  const decision=(i,k,action,arg,fn)=>{if(!near(i,k))return false;const f=greenAct(record(),action,arg,G.flags.kharuun?.act5?.step);if(!f)return false;G.flags.kharuun.green=f;fn?.(f);G.api.save();return true;};
  const offer=(i,k,action,arg,t,fn)=>({t,f:()=>decision(i,k,action,arg,fn)});
  const dialog=(name,text,opts=[])=>ui.choose({name,sub:'The Common Step',text,opts:[...opts,{t:'Leave'}]});
- const reply=(i,text,opts=[])=>dialog(names[i],text,opts);
+ const reply=(i,text,opts=[])=>{const c=i===1?carryMenu('court',()=>!disposed&&near(1,'contact')):{text:'',opts:[]};return dialog(names[i],text+c.text,[...opts,...c.opts]);};
  const rel=(i,n,key)=>nudge(people[i],n,key);
  const outcomes={metered:'The basin retained corrected public metering.',brokered:'The basin now renews a witnessed delivery term.',freed:'The basin adopted local access with a maintenance obligation.'};
  function representative(){
@@ -89,5 +79,5 @@ export function createGreenCampaign(){
    dialog(q.name+' field note',line,actDone()&&!(f.seen&bit)?[offer(i,'secret','find',bit,'Record the separate observation',()=>{if(grant({credits:60},'kharuun-green-find-'+bit).ok)addXp(25,'Verdant field discovery');note(line);})]:[]);
   });
  }
- return {update(dt,cam){traffic.update(dt,cam);for(const g of cast){g.visible=!!cam&&g.position.distanceToSquared(cam)<170**2;if(g.visible)animatePerson(g,{talk:0},dt);}},dispose(){traffic.dispose();for(const h of handles)h.remove();for(const g of cast){if(g.userData.cloth)g.userData.j?.hips?.children[0]?.geometry?.dispose();g.removeFromParent();}},objective(){const e=actDone()?greenObjective(record()):null;return e?{title:e[2],text:e[3]}:null;},marker(){const e=actDone()?greenObjective(record()):null;return e?{pos:pos(e[0],e[1]),label:e[2]}:null;}};
+ return {update(dt,cam){traffic.update(dt,cam);for(const g of cast){g.visible=!!cam&&g.position.distanceToSquared(cam)<170**2;if(g.visible)animatePerson(g,{talk:0},dt);}},dispose(){disposed=true;traffic.dispose();for(const h of handles)h.remove();for(const g of cast){if(g.userData.cloth)g.userData.j?.hips?.children[0]?.geometry?.dispose();g.removeFromParent();}},objective(){const e=actDone()?greenObjective(record()):null;return e?{title:e[2],text:e[3]}:null;},marker(){const e=actDone()?greenObjective(record()):null;return e?{pos:pos(e[0],e[1]),label:e[2]}:null;}};
 }

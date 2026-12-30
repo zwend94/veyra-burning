@@ -33,6 +33,14 @@ const provenance = structuredClone(registry);
 provenance.assetOrigins = provenance.assetOrigins.filter(row => !['external-kaykit-cargo-a', 'valech-hero'].includes(row.assetId));
 assert.match(checkAssetProvenance(provenance, manifest).join('\n'), /external-kaykit-cargo-a: external asset has no origin review[\s\S]*valech-hero: external asset has no origin review/);
 
+// A model's own quality tiers may share its source; another asset may not.
+const borrowed = structuredClone(manifest), tier = borrowed.assets.find(asset => asset.id === 'workshop-barrel-high');
+assert.deepEqual(checkAssetProvenance(registry, borrowed), []);
+delete tier.variantOf;
+assert.match(checkAssetProvenance(registry, borrowed).join('\n'), /workshop-barrel-high: duplicate source payload/);
+tier.variantOf = 'workshop-crate';
+assert.match(checkAssetProvenance(registry, borrowed).join('\n'), /workshop-barrel-high: duplicate source payload/);
+
 const damaged = structuredClone(manifest);
 const cargo = damaged.assets.find(asset => asset.id === 'external-kaykit-cargo-a');
 cargo.path = 'assets/../license';

@@ -92,7 +92,7 @@ console.log('ok nine distinct holes, physics, capped recovery, scoring and one-t
  assert.equal(draws,6);assert.equal(triangles,1308);assert.equal(geos.size,3);assert.equal(lib.usage().bytes,13896);assert.equal(lib.usage().triangles,654);assert.deepEqual(staticCounts(),before,'original built district mesh costs unchanged');assert.deepEqual(meshCounts([pl.group,group]),{draws:20,triangles:112544},'actual combined original static, preview and seating native cost');
  // High swaps in the detail file up close: same draws, one shared copy, and
  // the original is released.
- const {assetManifest}=await import('../js/asset-library.js'),fine=(await assetManifest()).find(q=>q.id==='zenith-dining-booth-high');
+ const {assetManifest}=await import('../js/asset-library.js'),fine=(await assetManifest(['zenith-dining-booth-high'])).find(q=>q.id==='zenith-dining-booth-high');
  const drawn=()=>group.children.filter(o=>o.visible&&o.userData.assetVariantId===fine.id);
  let released=0;for(const g of geos)g.addEventListener('dispose',()=>released++);
  G.quality=2;for(let i=0;i<200&&(drawn().length<2||group.children.length>2);i++){updateFootings(cam,0);await new Promise(r=>setTimeout(r,15));}

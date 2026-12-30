@@ -259,6 +259,10 @@
         {
           "date": "2026-12-29",
           "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        },
+        {
+          "date": "2026-12-30",
+          "event": "Blender 4.2.23 LTS used headless to simplify and bake twelve CC0 models (tools/intake/blender.py); not redistributed."
         }
       ]
     },
@@ -1814,7 +1818,7 @@
       "name": "Poly Haven",
       "sourceUrl": "https://polyhaven.com/a/sand_01",
       "repositoryUrl": null,
-      "version": "sand_01 1K diffuse source SHA-256 a73b90eaa6d675ef57e7d48a8cf23e1f412e353ab2e29cf73930b8ecd4e76875",
+      "version": "sand_01 1K diffuse source SHA-256 a73b90eaa6d675ef57e7d48a8cf23e1f412e353ab2e29cf73930b8ecd4e76875; twenty-four glTF 1k models pinned file by file in tools/intake/polyhaven-lock.json",
       "category": "asset-source",
       "license": "CC0-1.0",
       "licenseUrl": "https://polyhaven.com/license",
@@ -1829,8 +1833,8 @@
         "browser": "Converted outputs only; native loader remains authoritative.",
         "three": "Existing conversion and native r170 profile gates apply.",
         "mobile": "Require rendered desktop and physical-phone evidence for each new asset.",
-        "integration": "Reuse only the existing approved texture scope. Require item hashes and license evidence for new sources. Asset license is separate from site/API terms.",
-        "performance": "Native one-map 256 px WebP adaptation already in asset manifest; independent timings not measured.",
+        "integration": "Item hashes and licence evidence required per source; asset licence is separate from site/API terms.",
+        "performance": "Props: 900 / 2,300 / 4,200 triangle tiers, at most two draws each, no textures.",
         "memory": "Veyra peak memory unmeasured.",
         "security": "Validate original item rights, hashes and converted profile before loading.",
         "transitiveBurden": "Runtime package graph not required for this reference.",
@@ -1840,15 +1844,15 @@
         "documentation": "Creator or institution documentation linked.",
         "timeSaved": "Existing workflow reuse; incremental saving not timed."
       },
-      "intendedApplication": "One established Kharuun texture and future item-level material leads",
+      "intendedApplication": "One Kharuun texture, twelve converted Footings props, twelve public-place props on four worlds and future item-level leads",
       "disposition": "asset-source",
       "catalogue": "approved",
       "stage": "approval",
-      "integrationStatus": "existing-scoped",
-      "verificationStatus": "existing-verified",
-      "securityReviewStatus": "existing-scoped",
+      "integrationStatus": "integrated",
+      "verificationStatus": "integration-verified",
+      "securityReviewStatus": "integration-approved",
       "responsibleWorker": "External resource integration (Worker D)",
-      "decisionReason": "Reuse only the existing approved texture scope. Require item hashes and license evidence for new sources. Asset license is separate from site/API terms.",
+      "decisionReason": "Converted, pinned CC0 items only. Downloads happen at authoring time through tools/intake/fetch.mjs; the game never calls Poly Haven.",
       "evidence": [
         "https://polyhaven.com/a/sand_01",
         "https://polyhaven.com/license"
@@ -1857,9 +1861,18 @@
         {
           "date": "2026-12-29",
           "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        },
+        {
+          "date": "2026-12-30",
+          "event": "Owner authorized assets from free resources; twelve models taken in, converted, placed and verified in software WebGL."
+        },
+        {
+          "date": "2026-12-30",
+          "event": "Twelve more 1k models taken in for public places, on the owner instruction of 2026-12-30 to prioritize free commercially usable assets."
         }
       ],
-      "approvalScope": "Existing kharuun-packed-sand WebP conversion only; no additional assets or API use."
+      "approvalScope": "The kharuun-packed-sand WebP conversion and the Footings prop conversions of Barrel_01, industrial_storage_cart, metal_jerrycan, metal_stool_01, metal_tool_chest, mid_century_lounge_chair, old_military_crate, portable_generator, portable_welding_cart, sofa_02, vintage_radio_transceiver, worn_metal_rack. Further items need their own pinned hashes and origin rows; no live API use in the game.",
+      "approvedBy": "Repository owner, 2026-12-30 session instruction to add assets from free resources; integration delegated to the session lead"
     },
     {
       "id": "poly-haven-api",
@@ -3016,7 +3029,7 @@
       "verificationStatus": "integration-verified",
       "securityReviewStatus": "integration-approved",
       "responsibleWorker": "Character fidelity pipeline",
-      "decisionReason": "Owner approved the listed files for these three figures. They are CC0 data, match the pinned package, and are read only as data while authoring; no add-on code is used. Merge and release are separate decisions.",
+      "decisionReason": "Owner approved the listed files for these figures. They are CC0 data, match the pinned package, and are read only as data while authoring; no add-on code is used. Merge and release are separate decisions.",
       "evidence": [
         "https://extensions.blender.org/add-ons/mpfb/",
         "https://static.makehumancommunity.org/mpfb/releases/release_2018.html",
@@ -3035,10 +3048,14 @@
         {
           "date": "2026-12-30",
           "event": "The official MPFB v2.0.18 tag (d0a32e57) independently confirms CC0 bundled graphical data and GPL program logic separation; all 71 approved listed input hashes and the pinned archive digest matched. No add-on program code was imported or distributed."
+        },
+        {
+          "date": "2026-12-30",
+          "event": "Owner extended the approval to the figures added after those three, in the words \"I explicitly allow makehuman approval for all of the new figures.\" Tamsin, Brannik, Sable and the townsfolk kit read only the same 71 files."
         }
       ],
       "approvedBy": "Repository owner",
-      "approvalScope": "The 71 data files listed with digests in docs/asset-fidelity/characters/makehuman-inputs.json, for the Lord Malek, Carnivorous and Odessa figures only. Other files, other characters and all add-on program code need separate approval."
+      "approvalScope": "The 71 data files listed with digests in docs/asset-fidelity/characters/makehuman-inputs.json, for the Lord Malek, Carnivorous, Odessa, Tamsin, Brannik and Sable figures and the townsfolk crowd kit. Other files and all add-on program code need separate approval."
     }
   ],
   "assetOrigins": [
@@ -3207,6 +3224,1054 @@
       "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
       "scope": "Odessa Pell skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
       "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "tamsin",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Tamsin skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "tamsin-medium",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Tamsin skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "tamsin-high",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Tamsin skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "tamsin-ultra",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Tamsin skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "brannik",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Brannik skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "brannik-medium",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Brannik skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "brannik-high",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Brannik skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "brannik-ultra",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Brannik skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "sable",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Sable skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "sable-medium",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Sable skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "sable-high",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Sable skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "sable-ultra",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Sable skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "townsfolk",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Townsfolk crowd kit, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "townsfolk-medium",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Townsfolk crowd kit, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "townsfolk-high",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Townsfolk crowd kit, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "townsfolk-ultra",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Townsfolk crowd kit, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "workshop-tool-chest",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Yann Kervran, John Hutcheson / Poly Haven",
+      "scope": "Footings prop converted from metal_tool_chest by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-tool-chest-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Yann Kervran, John Hutcheson / Poly Haven",
+      "scope": "Footings prop converted from metal_tool_chest by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-tool-chest-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Yann Kervran, John Hutcheson / Poly Haven",
+      "scope": "Footings prop converted from metal_tool_chest by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-generator",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Footings prop converted from portable_generator by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-generator-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Footings prop converted from portable_generator by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-generator-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Footings prop converted from portable_generator by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-rack",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Luca B / Poly Haven",
+      "scope": "Footings prop converted from worn_metal_rack by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-rack-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Luca B / Poly Haven",
+      "scope": "Footings prop converted from worn_metal_rack by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-rack-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Luca B / Poly Haven",
+      "scope": "Footings prop converted from worn_metal_rack by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-welding-cart",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Georgii Gorbunov / Poly Haven",
+      "scope": "Footings prop converted from portable_welding_cart by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-welding-cart-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Georgii Gorbunov / Poly Haven",
+      "scope": "Footings prop converted from portable_welding_cart by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-welding-cart-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Georgii Gorbunov / Poly Haven",
+      "scope": "Footings prop converted from portable_welding_cart by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-trolley",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Jule Bielitz / Poly Haven",
+      "scope": "Footings prop converted from industrial_storage_cart by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-trolley-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Jule Bielitz / Poly Haven",
+      "scope": "Footings prop converted from industrial_storage_cart by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-trolley-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Jule Bielitz / Poly Haven",
+      "scope": "Footings prop converted from industrial_storage_cart by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-barrel",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Jorge Camacho / Poly Haven",
+      "scope": "Footings prop converted from Barrel_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-barrel-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Jorge Camacho / Poly Haven",
+      "scope": "Footings prop converted from Barrel_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-barrel-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Jorge Camacho / Poly Haven",
+      "scope": "Footings prop converted from Barrel_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-crate",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Jack Mavar / Poly Haven",
+      "scope": "Footings prop converted from old_military_crate by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-crate-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Jack Mavar / Poly Haven",
+      "scope": "Footings prop converted from old_military_crate by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-crate-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Jack Mavar / Poly Haven",
+      "scope": "Footings prop converted from old_military_crate by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-jerrycan",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Sean Buckley / Poly Haven",
+      "scope": "Footings prop converted from metal_jerrycan by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-jerrycan-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Sean Buckley / Poly Haven",
+      "scope": "Footings prop converted from metal_jerrycan by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-jerrycan-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Sean Buckley / Poly Haven",
+      "scope": "Footings prop converted from metal_jerrycan by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-stool",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Ulan Cabanilla / Poly Haven",
+      "scope": "Footings prop converted from metal_stool_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-stool-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Ulan Cabanilla / Poly Haven",
+      "scope": "Footings prop converted from metal_stool_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-stool-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Ulan Cabanilla / Poly Haven",
+      "scope": "Footings prop converted from metal_stool_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-radio",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Mateusz Sadek / Poly Haven",
+      "scope": "Footings prop converted from vintage_radio_transceiver by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-radio-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Mateusz Sadek / Poly Haven",
+      "scope": "Footings prop converted from vintage_radio_transceiver by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "workshop-radio-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Mateusz Sadek / Poly Haven",
+      "scope": "Footings prop converted from vintage_radio_transceiver by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "quarters-lounge-chair",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Kuutti Siitonen / Poly Haven",
+      "scope": "Footings prop converted from mid_century_lounge_chair by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "quarters-lounge-chair-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Kuutti Siitonen / Poly Haven",
+      "scope": "Footings prop converted from mid_century_lounge_chair by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "quarters-lounge-chair-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Kuutti Siitonen / Poly Haven",
+      "scope": "Footings prop converted from mid_century_lounge_chair by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "quarters-sofa",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Kirill Sannikov / Poly Haven",
+      "scope": "Footings prop converted from sofa_02 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "quarters-sofa-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Kirill Sannikov / Poly Haven",
+      "scope": "Footings prop converted from sofa_02 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "quarters-sofa-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Kirill Sannikov / Poly Haven",
+      "scope": "Footings prop converted from sofa_02 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "varro",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Commander Varro skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "varro-medium",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Commander Varro skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "varro-high",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Commander Varro skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "varro-ultra",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Commander Varro skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "mara",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Mara Tesk skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "mara-medium",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Mara Tesk skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "mara-high",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Mara Tesk skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "mara-ultra",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Mara Tesk skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "folk-kharuun",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Kharuun crowd clothing, owner-approved source scope. The garments are original and Apache-2.0; they are fitted to the CC0-1.0 source body.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "folk-kharuun-medium",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Kharuun crowd clothing, owner-approved source scope. The garments are original and Apache-2.0; they are fitted to the CC0-1.0 source body.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "folk-kharuun-high",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Kharuun crowd clothing, owner-approved source scope. The garments are original and Apache-2.0; they are fitted to the CC0-1.0 source body.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "folk-kharuun-ultra",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Kharuun crowd clothing, owner-approved source scope. The garments are original and Apache-2.0; they are fitted to the CC0-1.0 source body.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "folk-elyndra",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Elyndra crowd clothing, owner-approved source scope. The garments are original and Apache-2.0; they are fitted to the CC0-1.0 source body.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "folk-elyndra-medium",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Elyndra crowd clothing, owner-approved source scope. The garments are original and Apache-2.0; they are fitted to the CC0-1.0 source body.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "folk-elyndra-high",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Elyndra crowd clothing, owner-approved source scope. The garments are original and Apache-2.0; they are fitted to the CC0-1.0 source body.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "folk-elyndra-ultra",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Elyndra crowd clothing, owner-approved source scope. The garments are original and Apache-2.0; they are fitted to the CC0-1.0 source body.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "folk-chandra",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Chandra crowd clothing, owner-approved source scope. The garments are original and Apache-2.0; they are fitted to the CC0-1.0 source body.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "folk-chandra-medium",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Chandra crowd clothing, owner-approved source scope. The garments are original and Apache-2.0; they are fitted to the CC0-1.0 source body.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "folk-chandra-high",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Chandra crowd clothing, owner-approved source scope. The garments are original and Apache-2.0; they are fitted to the CC0-1.0 source body.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "folk-chandra-ultra",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Chandra crowd clothing, owner-approved source scope. The garments are original and Apache-2.0; they are fitted to the CC0-1.0 source body.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "folk-habes",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Habes crowd clothing, owner-approved source scope. The garments are original and Apache-2.0; they are fitted to the CC0-1.0 source body.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "folk-habes-medium",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Habes crowd clothing, owner-approved source scope. The garments are original and Apache-2.0; they are fitted to the CC0-1.0 source body.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "folk-habes-high",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Habes crowd clothing, owner-approved source scope. The garments are original and Apache-2.0; they are fitted to the CC0-1.0 source body.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "folk-habes-ultra",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Habes crowd clothing, owner-approved source scope. The garments are original and Apache-2.0; they are fitted to the CC0-1.0 source body.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "shore-lantern",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from wooden_lantern_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "shore-lantern-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from wooden_lantern_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "shore-lantern-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from wooden_lantern_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "shore-bucket",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from wooden_bucket_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "shore-bucket-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from wooden_bucket_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "shore-bucket-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from wooden_bucket_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "shore-basket",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Kuutti Siitonen / Poly Haven",
+      "scope": "Public-place prop converted from wicker_basket_02 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "shore-basket-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Kuutti Siitonen / Poly Haven",
+      "scope": "Public-place prop converted from wicker_basket_02 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "shore-basket-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Kuutti Siitonen / Poly Haven",
+      "scope": "Public-place prop converted from wicker_basket_02 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "court-bench",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from outdoor_table_chair_set_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "court-bench-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from outdoor_table_chair_set_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "court-bench-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from outdoor_table_chair_set_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "court-planter",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from planter_box_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "court-planter-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from planter_box_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "court-planter-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from planter_box_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "court-stool",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Ulan Cabanilla / Poly Haven",
+      "scope": "Public-place prop converted from folding_wooden_stool by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "court-stool-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Ulan Cabanilla / Poly Haven",
+      "scope": "Public-place prop converted from folding_wooden_stool by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "court-stool-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Ulan Cabanilla / Poly Haven",
+      "scope": "Public-place prop converted from folding_wooden_stool by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "house-table",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Ulan Cabanilla / Poly Haven",
+      "scope": "Public-place prop converted from round_wooden_table_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "house-table-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Ulan Cabanilla / Poly Haven",
+      "scope": "Public-place prop converted from round_wooden_table_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "house-table-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Ulan Cabanilla / Poly Haven",
+      "scope": "Public-place prop converted from round_wooden_table_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "house-tea-set",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock, Rico Cilliers, Jurita Burger / Poly Haven",
+      "scope": "Public-place prop converted from tea_set_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "house-tea-set-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock, Rico Cilliers, Jurita Burger / Poly Haven",
+      "scope": "Public-place prop converted from tea_set_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "house-tea-set-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock, Rico Cilliers, Jurita Burger / Poly Haven",
+      "scope": "Public-place prop converted from tea_set_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "house-vase",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Rico Cilliers / Poly Haven",
+      "scope": "Public-place prop converted from brass_vase_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "house-vase-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Rico Cilliers / Poly Haven",
+      "scope": "Public-place prop converted from brass_vase_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "house-vase-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Rico Cilliers / Poly Haven",
+      "scope": "Public-place prop converted from brass_vase_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "basin-cask",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from wine_barrel_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "basin-cask-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from wine_barrel_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "basin-cask-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "James Ray Cock / Poly Haven",
+      "scope": "Public-place prop converted from wine_barrel_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "basin-pot",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Rico Cilliers / Poly Haven",
+      "scope": "Public-place prop converted from brass_pot_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "basin-pot-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Rico Cilliers / Poly Haven",
+      "scope": "Public-place prop converted from brass_pot_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "basin-pot-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Rico Cilliers / Poly Haven",
+      "scope": "Public-place prop converted from brass_pot_01 by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "basin-hand-truck",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Mutanzom3D / Poly Haven",
+      "scope": "Public-place prop converted from hand_truck by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "basin-hand-truck-medium",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Mutanzom3D / Poly Haven",
+      "scope": "Public-place prop converted from hand_truck by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "basin-hand-truck-high",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Mutanzom3D / Poly Haven",
+      "scope": "Public-place prop converted from hand_truck by tools/build-intake-assets.mjs; this item and its quality tiers only."
     }
   ]
 }

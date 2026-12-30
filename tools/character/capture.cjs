@@ -5,7 +5,7 @@
 const fs = require('node:fs'), path = require('node:path');
 const { open, rendererName } = require('../../tests/lib.cjs');
 const [who = 'malek', out = 'tests/shots', q = '3', ...only] = process.argv.slice(2);
-const LOOK = { malek: ['/js/act1-canon.js', 'MALEK_LOOK'], hero: ['/js/people.js', 'LOOKS', 'hero', { blade: true }], ivo: ['/js/people.js', 'LOOKS', 'hero', { blade: true, skin: 0x926645, hair: 0x282525, coat: 0x596975, coat2: 0xa27655, trousers: 0x363b42, scarf: 0x47696d }], odessa: ['/js/people.js', 'LOOKS', 'odessa'], tamsin: ['/js/people.js', 'LOOKS', 'tamsin'], brannik: ['/js/people.js', 'LOOKS', 'brannik'] };
+const LOOK = { malek: ['/js/act1-canon.js', 'MALEK_LOOK'], hero: ['/js/people.js', 'LOOKS', 'hero', { blade: true }], ivo: ['/js/people.js', 'LOOKS', 'hero', { blade: true, skin: 0x926645, hair: 0x282525, coat: 0x596975, coat2: 0xa27655, trousers: 0x363b42, scarf: 0x47696d }], odessa: ['/js/people.js', 'LOOKS', 'odessa'], tamsin: ['/js/people.js', 'LOOKS', 'tamsin'], brannik: ['/js/people.js', 'LOOKS', 'brannik'], sable: ['/js/people.js', 'LOOKS', 'sable'], varro: ['/js/people.js', 'LOOKS', 'varro'], mara: ['/js/people.js', 'LOOKS', 'mara'] };
 // camera and target in units of the character's height; angle in radians round it; state for animatePerson
 const VIEWS = {
   face: [.50, .925, .915, .28, 26, {}], profile: [.52, .925, .915, 1.45, 26, {}], blink: [.50, .925, .915, .28, 26, { pose: 'blink' }],
@@ -16,6 +16,9 @@ const VIEWS = {
   swing: [1.9, .62, .5, .5, 40, { s: { blade: 1 }, t: 1, swing: [0, .42] }], heavy: [1.9, .62, .5, .7, 40, { s: { blade: 1 }, t: 1, swing: ['heavy', .5] }],
   stagger: [1.75, .62, .5, .6, 38, { s: { blade: 1, stagger: 1 }, t: .6 }], talk: [1.3, .72, .66, -.3, 36, { s: { talk: 1 }, t: 1.6 }],
   dead: [2, .8, .1, .9, 40, { s: { dead: 1 }, t: 2 }],
+  // close enough to judge hair, beard and cuffs
+  crown: [.55, 1.09, .95, .5, 24, {}], nape: [.55, .95, .92, 2.6, 26, {}], beard: [.40, .855, .885, .45, 22, {}], jaw: [.40, .87, .885, 1.3, 22, {}], beardtalk: [.40, .855, .885, .45, 22, { pose: 'open' }],
+  cuffL: [.42, .70, 'handL', .9, 26, { s: { talk: 1 }, t: 1.6 }], cuffR: [.42, .70, 'handR', -.9, 26, { s: { talk: 1 }, t: 1.6 }], cuffblade: [.48, .85, 'handR', -.5, 28, { s: { blade: 1, block: 1 }, t: 1.2 }],
 };
 (async () => {
   fs.mkdirSync(out, { recursive: true });
@@ -23,7 +26,7 @@ const VIEWS = {
   try {
     await p.startHalden(); await p.sim(.5);
     const info = await p.evaluate(async ([mod, name, key, extra]) => {
-      const People = await import('/js/people.js'), found = (await import(mod))[name], model = { hero: 'carnivorous', odessa: 'odessa' }[key], look = { ...(key ? found[key] : found), ...(model && { model }), ...extra }, { G, P } = VB;
+      const People = await import('/js/people.js'), found = (await import(mod))[name], model = { hero: 'carnivorous', odessa: 'odessa', tamsin: 'tamsin', brannik: 'brannik', sable: 'sable', varro: 'varro', mara: 'mara' }[key], look = { ...(key ? found[key] : found), ...(model && { model }), ...extra }, { G, P } = VB;
       VB.renderer.domElement.classList.add('shot'); document.head.append(Object.assign(document.createElement('style'), { textContent: 'body *{visibility:hidden!important}canvas.shot{visibility:visible!important}' }));
       const rig = People.makePerson(look), V = P.pos.constructor;
       P.rig.parent.add(rig); rig.position.copy(P.rig.position);  rig.rotation.y = 0; P.rig.visible = false; rig.updateWorldMatrix(true, true);
@@ -39,7 +42,10 @@ const VIEWS = {
         rig.userData.figure?.pose?.(o.pose || null);
         for (let i = 0; i < Math.round((o.t || .6) * 60); i++) { VB.G.time += 1 / 60; People.animatePerson(rig, s, 1 / 60); }
         Math.random = rnd; VB.step(0); VB.P.rig.visible = false; C.crowd.visible = false;
-        const at = rig.position; cam.fov = fov; cam.position.set(at.x + Math.sin(ang) * dist * h, at.y + cy * h, at.z + Math.cos(ang) * dist * h);
+        const at = rig.position; if (typeof ty === 'string') { // a joint: look at the wrist from the given side
+          rig.updateWorldMatrix(true, true); const j = rig.userData.j, o2 = j[ty] || j['fore' + ty.slice(-1)], w = new V(0, j[ty] ? 0 : -.2, 0).applyMatrix4(o2.matrixWorld); cam.fov = fov; cam.near = .05; cam.position.set(w.x + Math.sin(ang) * dist * h, w.y + .22 * h * (cy - .5), w.z + Math.cos(ang) * dist * h); cam.lookAt(w); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); return;
+        }
+        cam.fov = fov; cam.position.set(at.x + Math.sin(ang) * dist * h, at.y + cy * h, at.z + Math.cos(ang) * dist * h);
         cam.lookAt(new V(at.x, at.y + ty * h, at.z)); cam.near = .05; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); rig.updateWorldMatrix(true, true);
       }, [VIEWS[name], info.height]);
       await p.evaluate(() => VB.draw()); await p.screenshot({ path: path.join(out, `${name}.png`) });

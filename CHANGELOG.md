@@ -1,7 +1,65 @@
 # Changelog
 
+## Unreleased: natural habitats on Kharuun, Chandra and Habes
+- Kharuun's Redscar scree, Chandra's west orchard and Habes's Glassmere avenue gardens grow new trees, shrubs, plants, stones and ground cover in each world's own colours. Hoodoos, slate spires and the rest stand where the old lumps were.
+- Large new rock formations are solid; everything else is as walk-through as the old scenery. Roads, buildings and terrain are unchanged; saves and controls are unchanged.
+
+## Unreleased: tidier hair and cuffs on the named figures
+- Lord Malek, the hero, Odessa, Mara Tesk, Commander Varro, Brannik, Sable and Tamsin no longer show bare scalp between locks or stray spikes of hair and beard, and wide sleeves have an inner cuff at the wrist.
+- Every graphics setting has the change. Animation, saves and controls are unchanged.
+
+## Unreleased: equipment finally looks like what it is
+- Headwear, visors, coats, armor, boots, backpacks, gloves and worn accessories each have their own distinct look now, shared between what you wear, the Gear-tab preview and the item's own icon.
+- Item ids, stats, slots, saves and purchases are unchanged.
+
+## Unreleased: architecture for ten Veyra districts
+- Up close, the Quiet Ward, the Anchorage, Ember Foundry, Keelside and Lantern Pier have buildings that suit them: a prison with leaning buttresses and a crowned watch tower, arched hangars and a folded concourse canopy, saw-tooth roofs and crucible galleries, lifeboats and patched shanties on the wreck, and carnival crowns on the booths.
+- Up close, the towers and halls of Glass Market, Sovereign Court, Canopy Gardens, the Sump and the Collegium now have their own architecture: bay windows and rooftop glasshouses, stepped buttresses and pinnacles, arcades with hanging gardens, pipes and hung sheds, pilasters and pediments.
+- The detail appears as you come near and is freed when you leave. Low graphics gets a lighter version.
+- Streets, doors, collision, saves and controls are unchanged.
+
+## Unreleased: Habes craft visible again
+- The court barge, court carriage, tea pavilion and petition table on Habes had stopped appearing; they show again.
+
+## Unreleased: furnishings for public places
+- A lantern, pail and basket at Crownwater; a table with chairs, a planter and a folding stool at the Votive Forum; a round table with a tea service and a brass vase at Silverfall Retreat; a cask, copper pot and hand truck around Kharuun's districts. All are converted from free CC0 models.
+
+## Unreleased: craft for the Kharuun districts
+- An ore lighter and assay bench at Irongrave, a skimmer on the Glass Expanse, a wash station at Redscar, a survey crawler and tent at the Forgotten Reach, a civic skiff at Highwater Court and a seed library at Aureate Terrace. All are solid scenery.
+
+## Unreleased: Odessa and the Halden street move with more life
+- Odessa now rests her weight, puts a hand on her hip, checks her work, greets you and gestures while talking.
+- People near you in Halden look about, work, wave and talk with their hands.
+- Controls, combat, saves and collision are unchanged.
+## Unreleased: craft, buildings and fittings on Elyndra, Chandra and Habes
+- Each world gains a ship, a vehicle, a building and a fitting of its own: a tide skiff, survey cart, laboratory and specimen bench at Crownwater; a courier, pod runner, reading kiosk and archive desk at the Votive Forum; a court barge, carriage, tea pavilion and petition table around Glassmere.
+- All are solid. The reading kiosk and tea pavilion are open and can be walked into.
+
+## Unreleased: settlement craft and closer fixtures
+- Ashwater has a parked courier west of the landing pad, a six-wheeled settlement truck and a water crews' cabin; the Footings gain a field repair station beside the Ratchet shack. All are solid and gain detail up close at Medium and High graphics.
+- At Medium and High, bars, civic and shop counters and the Dominion legation residence gain real detail when you come near.
+- Low graphics, saves and controls are unchanged.
+
+## Unreleased: Varro, Mara Tesk and clothes for each world
+- Commander Varro and Mara Tesk are sculpted figures with moving faces.
+- People on Kharuun, Elyndra, Chandra and Habes dress for their own world: dust mantles and sun hats, oilskins and rain hoods, pleated gowns and tabards, flounced skirts and tall hats.
+- Hands, hair and coats in every crowd are tidier, and long coats stay closed at a run.
+
+## Unreleased: people in the street
+- Everyone in the streets now has a real face, hands and layered clothes: long coats, robes, aprons, capes, scarves, hoods, packs, caps, and several hairstyles and beards. Horned, crested, finned and lantern-headed people have their own features.
+- People differ in build as well as in colour, and those in working trades dress for them.
+- Tamsin, Brannik and Sable are sculpted figures with moving faces.
+- Detail follows distance and your graphics setting. Where people stand, what they say, saves and controls are unchanged.
+
+## Unreleased: working clutter in the Footings
+- A repair bench by the Ratchet shack, stores beside the trade stalls and a seat by the golf table: tool chest, generator, rack, welding cart, trolley, drum, crates, fuel cans, stool, field radio, sofa and armchair.
+- They are solid, stand off the walking routes and gain detail up close at Medium and High graphics.
+- Models from [Poly Haven](https://polyhaven.com) (CC0), adapted for this game.
+
 ## Unreleased: closer detail on stations, shops and working craft
 - At Medium and High graphics, ten existing models gain real detail when you come near: the cargo tug, docking arm, station hub, habitat ring, hangar bay, Elyndra survey skiff, transit shelter, corner shop, dining booth and cargo crate.
+- The backs of the corner store, transit shelter, dining booth and crate are finished, stations and craft have stronger outlines, and surfaces that flickered at distance no longer do.
+- The model library can now grow past 256 entries: further catalogues are fetched only when something in them is shown.
 - In the Dominion Quarter, detail appears only where the district's existing triangle allowance has room. Its corner shops mostly keep their original look for now.
 - Low graphics, saves, collision and controls are unchanged.
 
@@ -89,7 +147,6 @@
 - #126 (`e2c1df7`): compact mobile notification/feed, credits and objective/telemetry separation.
 - Actual scoped checks passed. Vercel quota still blocks production; see [current QA](QA_REPORT.md).
 
-
 ## 2026-12-27: later integrated release-stamp and fixture corrections
 
 - #110 exact Sentry release/environment config and #117 activation evidence documentation; production activation staged, not verified deployed. #113 Marsh opening-choice fixture/canonical display name is latest observed main `586a4cf`. Verified READY production remains `57ea0f4`; do not conflate merges and deployment.
@@ -109,7 +166,6 @@
 - #94 `947326d`: Chandra civic reconstruction, academy, campaign choices and Commonwater/Parallax orbit. #91 `8fb89f6`: twelve-cycle immersive narrative, optional decisions, flight navigation, relationship roster and commerce improvements.
 - #78 `8529389`: four contiguous Dominion Quarter districts, Concord Road to Halden, lifts, tram and landmark visual placements. Three safe procedural visual fallbacks retained; unapproved Tacet history remains outside canon.
 - See [QA_REPORT.md](QA_REPORT.md) for exact integrated test evidence; rendered/device checks remain explicitly outstanding. Production and rollback evidence: [release checkpoints](docs/RELEASE_CHECKPOINTS.md).
-
 
 ## 2026-12-27: taller flight Speed slider, Roll and Flip on the right (#93)
 

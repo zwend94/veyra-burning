@@ -17,6 +17,9 @@ import { hudMarkersInPaintOrder, targetHudPosition } from './hud-markers.js';
 import { notificationLane, notificationDuration } from './notifications.js';
 import { AIM_KEYS, aimKey, aimKeyLabel, setAimKey } from './input.js';
 import { bladeAvailable, hushAvailable, memoryKit } from './prologue-state.js';
+import { createMissionHud } from './mission-hud.js';
+import { journalScreen } from './mission-journal.js';
+import { missionPrefs } from './mission-presentation.js';
 import { loadReadability, saveReadability, applyReadability, uiMotionReduced } from './readability.js';
 
 const $ = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -82,12 +85,16 @@ function moveFocus(s, d) {
 // toggle the existing card preferences; modal shortcuts remain independent.
 function objectiveShortcut(e) {
   const editable = el => el?.isContentEditable || el?.closest?.('input,textarea,select,[contenteditable="true"]');
-  if (!['KeyL', 'KeyY'].includes(e.code) || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat || e.isComposing ||
+  if (!['KeyL', 'KeyY', 'Semicolon'].includes(e.code) || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat || e.isComposing ||
       editable(e.target) || editable(document.activeElement) || coarse.matches ||
       !hudEl || hudEl.hidden || !G.player?.alive || G.frozen || G.crossing || G.skip ||
       !['foot', 'fly', 'drive'].includes(G.mode)) return false;
-  const tracker = e.code === 'KeyY' ? H?.trackObjective : H?.trackJob;
-  if (!tracker?.toggle()) return false;
+  if (e.code === 'Semicolon') {
+    const on = H?.mt?.toggleAll(); e.preventDefault(); e.stopPropagation();
+    toast(on ? 'Mission tracking shown' : 'Mission tracking hidden. Press ; to show it.', 'info');
+    return true;
+  }
+  if (!H?.mt?.toggleCard(e.code === 'KeyY' ? 'obj' : 'job')) return false;
   e.preventDefault(); e.stopPropagation();
   return true;
 }
@@ -166,14 +173,14 @@ function objectiveTracker(parent, panel, label, shortcut) {
   }
   // A player's explicit choice is sticky for this HUD's lifetime. Automatic
   // previews remain a desktop default, not a timer on an explicitly opened card.
-  let key = '', present = false, timer, preference = null, lesson = false;
+  let key = '', present = false, timer, preference = null, lesson = false, base = null; // base: the group's default when the player has made no choice
   function choose(expanded) { preference = expanded; paint(expanded); }
   function paint(expanded) {
     clearTimeout(timer);
-    if (expanded && (coarse.matches || lesson)) parent.dispatchEvent(new CustomEvent('objective-expand', { detail: panel }));
+    if (expanded && lesson) parent.dispatchEvent(new CustomEvent('objective-expand', { detail: panel }));
     show(panel, present && expanded); show(restore, present && !expanded);
     restore.setAttribute('aria-expanded', String(present && expanded));
-    if (present && expanded && preference === null && !lesson) timer = setTimeout(() => paint(false), 6500);
+    if (present && expanded && preference === null && base === null && !lesson) timer = setTimeout(() => paint(false), 6500);
   }
   parent.addEventListener('objective-expand', e => {
     // On touch, choosing one expanded card replaces the other, not a second
@@ -193,7 +200,7 @@ function objectiveTracker(parent, panel, label, shortcut) {
     if (lesson !== nextLesson) { lesson = nextLesson; panel.setAttribute('data-flight-lesson', String(lesson)); }
     // Distances and progress counters update every frame; only new instructions or an actual lesson transition trigger a preview.
     const next = value ? JSON.stringify([value.title, value.text, lesson]) : '';
-    if (next !== key) { key = next; txt(summary, value?.text || value?.title || ''); paint(present && (preference ?? (lesson || !coarse.matches))); }
+    if (next !== key) { key = next; txt(summary, value?.text || value?.title || ''); paint(present && (preference ?? (lesson || (base ?? !coarse.matches)))); }
     else if (!present) paint(false);
   };
   update.toggle = () => {
@@ -201,6 +208,8 @@ function objectiveTracker(parent, panel, label, shortcut) {
     choose(panel.hidden);
     return true;
   };
+  update.base = v => { base = v; paint(present && (preference ?? (lesson || v))); };
+  update.close = close; update.choose = choose; update.panel = panel; update.restore = restore;
   return update;
 }
 
@@ -256,6 +265,8 @@ function buildHud() {
   o.job = $('div', 'plate obj job', tl); o.jtitle = $('b', '', o.job); o.jtext = $('p', '', o.job); o.jsub = $('small', '', o.job);
   o.trackObjective = objectiveTracker(tl, o.obj, 'Mission', 'Y');
   o.trackJob = objectiveTracker(tl, o.job, 'Side objective', 'L');
+  // the category groups take over both cards; the cards' own text, hint and shortcuts stay as they were
+  o.mt = createMissionHud(tl, { $, button, show, coarse }, { obj: { panel: o.obj, restore: o.trackObjective.restore, tracker: o.trackObjective }, job: { panel: o.job, restore: o.trackJob.restore, tracker: o.trackJob } });
   // a tip for a new player (coach.js); tapping or clicking it puts it away for good
   o.tip = $('div', 'plate tip', tl); o.tip.hidden = true; o.tip.setAttribute('role', 'status'); o.tipk = $('span', 'hint', o.tip); o.tipx = button(o.tip, 'Got it', 'tipx', () => { if (o.tip.dataset.id === 'memory-kit') o.tipDone = o.tip._k; else coachDismiss(); show(o.tip, false); });
   o.tipx.tabIndex = -1; o.tipx.setAttribute('aria-label', 'Hide this tip');
@@ -393,7 +404,7 @@ function hud(s) {
   const o = H, fly = mode !== 'foot', W = innerWidth, Ht = innerHeight;
 
   const ob = s.objective, jb = s.job;
-  o.trackObjective(ob, mode === 'fly' && (s.touch || coarse.matches) && G.hints !== false); if (ob) { txt(o.otitle, ob.title); txt(o.otext, ob.text); txt(o.osub, ob.sub); txt(o.odist, fmtDist(s.dist)); coach(o, ob.hint); }
+  o.trackObjective(ob, mode === 'fly' && (s.touch || coarse.matches) && G.hints !== false); o.mt.sync({ obj: ob ? s.objectiveCls || 'main' : null, job: jb ? s.jobCls || 'side' : null }); if (ob) { txt(o.otitle, ob.title); txt(o.otext, ob.text); txt(o.osub, ob.sub); txt(o.odist, fmtDist(s.dist)); coach(o, ob.hint); }
   o.trackJob(jb); if (jb) { txt(o.jtitle, jb.title); txt(o.jtext, jb.text); txt(o.jsub, jb.sub); }
   if (!s.tip) o.tipDone = null; const tp = s.tip && s.tip.id + s.tip.keys.join('|') !== o.tipDone ? s.tip : null; show(o.tip, tp); { const lit = tp?.lit || ''; if (document.body.dataset.tip !== lit) document.body.dataset.tip = lit; }
   if (tp) { const k = tp.id + tp.keys.join('|'); if (o.tip._k !== k) { o.tip._k = k; o.tip.dataset.id = tp.id; o.tipk.textContent = ''; for (const [key, what] of tp.keys) { const e = $('span', '', o.tipk); $('kbd', '', e, key); e.append(' ' + what); } } }
@@ -918,7 +929,7 @@ function models(category,onBack) {
   back.focus({ preventScroll: true });
 }
 
-function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onPhoto, onChar, onSkipPrologue, onRetryPrologue, onChange: cb } = {}) {
+function pause({ onResume, onMap, onMissions, onControls, onSettings, onAbandon, onQuit, onPhoto, onChar, onSkipPrologue, onRetryPrologue, onChange: cb } = {}) {
   if (stack.some(s => s.kind === 'pause')) return;
   if (cb) onChange = cb;
   const s = open('pause', { label: 'Paused' });
@@ -930,6 +941,7 @@ function pause({ onResume, onMap, onControls, onSettings, onAbandon, onQuit, onP
   if (onMap) button(box, 'Map', 'btn', then(onMap));
   if (onChar) button(box, 'Character and pack', 'btn', then(onChar)); // the only way to the pack on a touch screen
   if (onPhoto) button(box, 'Photo mode', 'btn', then(onPhoto));
+  if (onMissions) button(box, 'Missions', 'btn', () => onMissions(s));
   button(box, 'Controls', 'btn', onControls || controls);
   button(box, 'Settings', 'btn', () => onSettings ? onSettings() : settings());
   if (onAbandon) button(box, 'Abandon job', 'btn', () => { remove(s); onAbandon(); onResume?.(); });
@@ -986,6 +998,8 @@ function dead({ text, onOk } = {}) {
 
 // ------------------------------------------------------------- map (the screen itself is mapui.js)
 function map(o = {}) { return mapScreen(o, { $, button, sub, remove, fmtDist, BLIP, stack }); }
+function missions(o) { return journalScreen(o, { $, button, sub, remove }); }
+const missionCollapsed = id => H?.mt ? H.mt.isCollapsed(id) : !!missionPrefs.collapsed(id);
 
 // ------------------------------------------------------------- touch
 function buildTouch() {
@@ -1009,6 +1023,9 @@ function buildTouch() {
     more.textContent = open ? 'Less' : 'More'; more.setAttribute('aria-expanded', String(open));
   });
   more.setAttribute('aria-label','More touch controls'); more.setAttribute('aria-expanded','false');
+  const missionsBtn = button(t, 'Missions', 'tb touch-missions', () => { H.mt.toggleAll(); paintMissionsBtn(); });
+  const paintMissionsBtn = () => { const on = missionPrefs.visible(); missionsBtn.setAttribute('aria-pressed', String(on)); missionsBtn.classList.toggle('dim', !on); missionsBtn.setAttribute('aria-label', on ? 'Hide mission tracking' : 'Show mission tracking'); };
+  paintMissionsBtn(); missionPrefs.onChange(paintMissionsBtn); // the journal and the key can change it too
   document.body.dataset.secondary = 'closed';
 
 }
@@ -1032,4 +1049,4 @@ function init(opts) {
   fadeEl = $('div', 'fade', document.body);
 }
 
-export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, covered: () => stack.some(s => s.kind === 'models'), models, toast, bundle, radio, banner, missionNotice, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map };
+export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, covered: () => stack.some(s => s.kind === 'models'), models, toast, bundle, radio, banner, missionNotice, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map, missions, missionCollapsed };

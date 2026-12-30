@@ -1,13 +1,131 @@
+# Current verified handoff — 2026-12-30 equipment fidelity release
+
+**Release:** #517 (eight original equipment families — headwear, visors, coats, armor, boots, backpacks, gloves, accessories — plus shared, cached item thumbnails) and #519 (equipment-asset research, documentation only) merged to main at `739385224274205f7807c95ba9470760a78900ee` and `cb8b1dc5b0920b514f7b42110632621a52e922ab` respectively, after merging latest main into each branch first and re-verifying (clean, no conflicts). Vercel production READY alias `veyra-burning.vercel.app` confirmed at the #517 SHA (`dpl_GwKqjdG4AmF5bNqybN3Kd9i9YPRe`); production smoke check passed. [QA evidence](QA_REPORT.md#equipment-art-pipeline-release--2026-12-30).
+
+- Equipment overlays now call into eight shared procedural families (`js/equip-families.js`) instead of inline per-slot shapes in `js/equipment-appearance.js`; item ids, stats, slots, saves and purchase paths are unchanged, and the hero rig, the Gear-tab preview and the new item thumbnails (`js/icons.js`) all resolve appearance through the same existing `equipmentVisual()`/`syncEquipmentAppearance()` API. No Blender binary or `bpy` module was available in the implementing session, so the engine's existing `Kit` tool was used in place of `tools/blender/craft.py` — see the lesson recorded in [docs/CHARACTER_EQUIPMENT.md](docs/CHARACTER_EQUIPMENT.md).
+- Three equipment-asset research passes (quaternius.com's full catalog, and GitHub CC0 mirrors this repo already trusts) found no sci-fi-styled, wearable, CC0-licensed equipment pack; two rigged/skinned stylised-fantasy candidates are recorded in [docs/EXTERNAL_ASSET_LIBRARY.md](docs/EXTERNAL_ASSET_LIBRARY.md#equipment-and-wearable-candidates-for-a-future-rig-retarget-iteration-30-dec-2026) for a possible future rig-retarget task. Per owner decision, research stopped there; nothing was downloaded or wired in.
+- **Not yet done:** the five-world merchant/vendor art pass that would give each equipment family distinct per-world dressing beyond the existing per-origin palette, and a full `tests/suite.cjs --tier=2`/`--tier=3` run (left to CI per the risk-based testing policy, given the change's narrow blast radius).
+
+The following exact previous snapshots are retained as historical evidence, not current assignment, policy, queue or deployment.
+
 # Current verified takeover handoff — 2026-12-29
 
-## Historical asset recovery (#491, held catalogue candidates)
+## Natural-environment assets, draft, 2026-12-30
 
-Four exact original market-vendor and witness-terminal Medium/High GLBs recovered from `72f16784` and `29560861` as explicit catalogue exceptions only. Current base256/256, character shard14/256; original source provenance, hashes, loader, canonical envelope, clips, explicit leases and zero-retention checked, all six affected native suites passed. No automatic quality mapping, scenery/actor changes or cap changes. Copper High witness would exceed unchanged local 2000 triangles and current metro vendor detail lacks room under its existing allowance. Next: a separately approved local admission design plus matched ordinary desktop/mobile evidence; don't activate candidates indiscriminately. [Exact QA](QA_REPORT.md#historical-quality-asset-recovery--catalogue-only-491). Current candidate awaits final mandatory gate; no player-facing deployment assertion.
+Branch `feature/natural-asset-production`, draft PR, not merged or deployed. Reusable generators for plants, rocks and formations in `js/natural-*.js`, with three native habitat placements (Kharuun scree, Chandra west orchard, Habes avenue gardens), one draw call per set. #502 has merged and main is merged in; the kits are not yet named by a planet package. Start with [docs/NATURAL_ASSETS.md](docs/NATURAL_ASSETS.md): it lists what is ready to merge, the coordinator's steps and what is not done (no fal/Magnific/Blender pass, no physical device).
 
+## Named figures' hair, beards, collars and cuffs, 2026-12-30
+
+Ready to integrate: art only, 32 rebuilt GLBs (eight figures, four tiers) and the tools that build them. No runtime module changed. Evidence: [QA](QA_REPORT.md#named-figures-hair-beards-collars-and-cuffs--2026-12-30). Lessons and what is next: [character pipeline](docs/CHARACTER_PIPELINE.md).
+
+- **If `assets/manifest*.json` conflicts:** take either side, run `node tools/update-asset-manifest.mjs`, and commit the result. Do not merge rows by hand.
+- **Not done:** the crowd kit was not rebuilt with the new hair tools, and nothing was seen on a phone or a real graphics card.
+
+## Architecture for ten Veyra districts, 2026-12-30
+
+`js/district-facades.js` (towers and halls) and `js/district-works.js` (prison, port, foundry, wreck, pier) give ten districts their own architecture while the camera is near. How it works, how to add a style and mistakes to avoid: [Urban kit](docs/URBAN_KIT.md#near-facades). Evidence: [QA, towers](QA_REPORT.md#near-facades-in-five-veyra-districts--2026-12-30) and [QA, the rest](QA_REPORT.md#near-facades-in-the-other-five-districts--2026-12-30).
+
+- **Not covered:** Halden Terrace has its own permanent kit, and the Hollow has no look to build from. The seeded city between districts is unchanged.
+- **If a triangle budget fails in the city:** lower `CAP` in `js/district-facades.js`. A building that does not fit is left plain, and `node-district-facades` then says so.
+
+## Master integration candidate — #502
+
+The existing #502 branch combines the planet packages, Foundry aisle paint from #500, vendor authoring recovery from #503 and release evidence from #512 and #516. Each source head is preserved in the candidate's ancestry. Required acceptance and affected browser routes must pass on the combined tree before production integration. See [the integration ledger](QA_REPORT.md#master-integration-candidate--502).
+
+- #513 World Craft is held at its author's CI/ready gate. Its written handoff lists the planet-package changes needed to keep craft visible after integration.
+- #514 animation and #515 materials remain with their authors pending hosted coverage and owner approval. #515 also requires visual approval.
+- #495 Resolute needs ordinary purchase, boarding and locker checks. #497 private rest and #501 standing orbital dispatch need ordinary input and Continue evidence. Keep those branches available to their owners.
+## Authored animation prototype, 2026-12-30
+
+#514 is merged into main. Odessa and the Halden crowd play Blender-authored clips over the shared rig; see [ANIMATION_PIPELINE.md](docs/ANIMATION_PIPELINE.md) for use, limits and next steps. Stopped there on purpose: expanding to more people needs the owner to ask.
+
+Merged by #523: `tools/animation/retarget.py` converts clips from a CC0 pack; `sit` and `explain` are converted, the rest stay authored.
+
+## Sevenbridge memory, 2026-12-30
+
+[#511](https://github.com/zwend94/veyra-burning/pull/511) merged as `0bf2958ecac4eda72d0423f787ccefa1a6d41370`. Exact production deployment, Acceptance and software memory evidence are in [QA](QA_REPORT.md#sevenbridge-memory-fixed-on-mains-code-and-the-check-replaced--2026-12-30). #507 is closed with its temporary Chromium diagnostic in branch history. #504 is closed because #499 shipped its byte-identical fixture and registered it in CI.
+
+- `chandra-seven-browser` checks live memory after collection (190 MB) and the trip's peak (280 MB desktop, 260 MB touch). An isolated run is required for diagnosing a peak-only failure.
+- Geometry builders can release dead working arrays via `freeBuffer` and `freeReplaced`. Shared hull arrays use `holdArrays` and `dropArrays`. Run `node-freed-buffers`.
+- Browser memory jobs that steer without the mouse can pass `freePointer: true` to avoid the pinned Chromium's idle pointer-event flood.
+
+## Mission tracking — remaining follow-up (2026-12-30)
+
+The unified mission HUD, diamonds, map Missions tab and pause-menu journal are in; the follow-up closed live Convergence and Act classification, portrait-phone headings, wider journal givers and the map/reload/travel checks (evidence in [QA](QA_REPORT.md#mission-tracking-follow-up-live-classes-compact-headings-and-journal-givers--2026-12-30)). Convergence is the highest tier: it wins any destination it shares (`MISSION_PRECEDENCE`, `dedupeDestinations` in `js/mission-presentation.js`, applied to the diamonds in `main.js`) and any slot it occupies. Owner confirmed global hide removes only class-tagged mission objectives, never waypoints, enemies or the witness.
+
+### Outstanding and where to look if this needs fixing
+
+Shipped in #506 and #509 (production deployment READY and serving the #509 merge commit; no physical-device evidence). Open, in the order worth doing:
+
+1. **Journal givers not listed.** `missions.journal()` reads eligibility from `quests.offers()`, `convergence.offers()`, `openRoad.offers()`, `below.next/personal`, `veyra.personal/ready`. Not covered: factions (`factionlife.js` `services()`), crew/companions (`companions.js`), territory (`territory.js`), couriers and Veyra companion arcs. None expose a read-only eligibility test; add `offers()/finished()` beside the module's own dialogue condition (as `open-road.js` does) rather than re-deriving rules in `missions.js`. Never advertise something the giver would refuse.
+2. **Kharuun step 0.** `kharuun.js` `objective()` is null at campaign step 0, so the Acts group is empty at Ashwater until step 1. Engine behaviour, not changed by this work; `tests/mission-live.cjs` sets step 1 to check blue.
+3. **Turn-in role is a heuristic**: the last step of a mission that has a marker (`missions.journal()` `turnIn`). A mission with a separate report step after its last marker shows as a plain active diamond.
+4. **Convergence tier decision.** Interpreted as "Convergence wins every shared destination and keeps its own pink class and filter" (`MISSION_PRECEDENCE`, `dedupeDestinations` in `js/mission-presentation.js`, applied in `main.js` where the markers loop is). If the owner meant "fold Convergence into the Main campaign class", change `classifyJob`/`classifyStory`, the `Convergence` entry of `MISSION_FILTERS` and the pink in `MISSION_CLASSES`, and update `tests/mission-presentation.mjs`, `mission-hud.cjs` and `mission-live.cjs`.
+5. **Not verified.** Physical phones and tablets, performance budgets (`tests/budget.cjs`), the wider browser suite beyond what CI plans, any non-software rendering. Portrait phones show compact headings below 500 px wide (`.mt-compact` in `css/style.css`); legibility on real screens is unchecked.
+6. **Global hide scope (owner confirmed).** `;` and the Missions button remove only class-tagged mission objectives (calls to `mk()` in `main.js` that pass a class). Waypoints, enemies, the witness and post/home/work markers always show.
+
+Mistakes already made, so they are not repeated:
+
+- **Node tests stub the DOM.** The HUD builder called `style.setProperty`, which the Node DOM stubs in `node-hangar`, `node-deeplevels`, `node-interiors`, `node-metro` and `node-shop-portal` do not have; CI failed on #506 while every browser test passed. Guard new DOM calls in `ui.js`/`mission-hud.js` (`style?.setProperty?.`), and before pushing run `node tests/suite.cjs --tier=1 node- --json` (153 jobs, about five minutes). `--tier=1` alone runs only the syntax job and looks green.
+- **Tests that name a control.** `mobile-ux.cjs` and `flight-coach-visibility.cjs` looked for the per-card `.objective-restore` / "Mission" button; the category header (`.mt-g[data-mission="main"] .mt-head`) now owns collapse. Search `tests/` for the old selector when moving a control.
+- **Map and journal buttons ignore clicks for about 180 ms after opening.** Tests need a real `waitForTimeout(400)`, not `p.sim`.
+- **`VB.spawnAt` is async.** Await it and give the zone about 300 ms, or the HUD still shows the previous world (this made Kharuun look broken while it was only slow).
+- **A running job is saved as kind, seed and checkpoint.** `missions.start(story, { job: { kind, seed, i } })` resumes one for tests; `cv.spent()` rejects a chapter whose prerequisites are not in `G.flags.convergence.done`.
+
+## Asset batches ready to integrate — 2026-12-30
+
+Branch `claude/festive-dirac-handoff` carries the two batches below plus a fix for Habes craft that `main` stopped drawing after #502. #513 and #502 are merged. Integration steps, open work and how to make the next batch: [combined handoff](docs/handoffs/ASSET_BATCHES_HANDOFF.md). Its browser checks have not been run.
+
+## Free props for the public places — 2026-12-30
+
+Twelve CC0 Poly Haven models stand on Elyndra, Chandra, Habes and Kharuun; stacked on #521. By the owner's instruction of 2026-12-30, graphics work takes commercially usable free assets before modelling from scratch: [intake recipe](tools/intake/README.md), [integration note](docs/handoffs/FREE_PROPS_INTEGRATION.md). Mistake caught here: a finder run cannot see a neighbour that has not streamed in (a bucket landed inside a bench); `tests/craft-models.mjs` now refuses overlapping rows.
+
+## Craft for the Kharuun districts — 2026-12-30
+
+Eight more original models (`tools/blender/kharuun.py`) stand at Irongrave, the Glass Expanse, Redscar, the Forgotten Reach and the green cities; stacked on #513. Merge order and conflicts: [integration note](docs/handoffs/KHARUUN_CRAFT_INTEGRATION.md). `tools/forge/find-spots.cjs` now applies the placement test's margins and refuses a spot whose front is hidden.
+
+## Craft for Elyndra, Chandra and Habes, PR #513 — 2026-12-30
+
+Twelve original Blender models, three tiers each, placed by rows in `js/craft-places.js`; see the [placement ledger](docs/ASSET_UTILIZATION.md#original-craft-for-elyndra-chandra-and-habes) and [QA](QA_REPORT.md). Merge steps, including how to reconcile with #502: [integration note](docs/handoffs/WORLD_CRAFT_INTEGRATION.md). To add more: model in `tools/blender/worlds.py`, list in `tools/blender/sources.mjs` and `js/asset-quality.js`, build, run `tools/forge/capture-bench.cjs`, solve a spot with `tools/forge/find-spots.cjs`, then capture it with `tools/forge/capture-native.cjs`. Mistake to avoid: placed rows stream from the player's camera, so stand the player beside a model before judging that it failed to load. Not tried on a physical device.
+
+## Asset catalogues and CC0 props, PR #499 — 2026-12-30
+
+Merged through PR #499 (`6669c485`) on the owner's instruction of 2026-12-30 and deployed to production; see [QA](QA_REPORT.md#499-production-deployment--2026-12-30-1451-utc). It also carries #504's capacity regression, four original Blender craft and three more Forge detail sets. **Start with the [intake handoff](docs/handoffs/ASSET_INTAKE_HANDOFF.md)** for state, evidence and what to build next.
+
+## Runtime and memory session: where it stopped, 2026-12-30
+
+**Done**
+- #511 is merged and was confirmed live: `veyra-burning.vercel.app` served the merge as deployment `dpl_7PRqfnuEymX4FshToCc1hGbA7nC1`. It frees geometry working memory at once and replaces the Sevenbridge memory check.
+- #507 is closed. #511 replaced it.
+- #502 (planet packages) was a draft at `988460fe`, with main merged in and required CI green. The integration coordinator is finishing it on its own branch, so this session pushed nothing more there. Independent checks of that commit passed: see [QA](QA_REPORT.md#later-readings-and-an-independent-check-of-502).
+
+**To do, in order**
+1. **Settle the touch memory limit.** On GitHub `chandra-seven-browser-touch` peaks at 236 to 264 MB against a ceiling of 260, and failed 2 of 7 readings. Live memory is steady at 175 to 177, so nothing is being kept. Either save about 10 MB more during the walk into town (start with `node tools/heap-probe.cjs . touch --buffers`), or the owner approves a higher ceiling. Do not raise it without that approval. The job is advisory and does not block a merge.
+2. **Merge #502**, with the owner's go-ahead, because merging deploys to production. Then confirm the production alias serves the merge. Look up the rollback target just before merging.
+3. **Defer the orbits.** Orbit code still loads at boot, because a chart jump cannot wait for it. It needs a prepare step in `arriveOrbit` (`js/main.js`) and in the skip drive (`js/player.js`).
+4. **Release a world's asset rows when it unmounts.** This belongs in `registerPlanetRuntime`'s scope and is not built.
+
+**Not tested:** any physical device, Safari, Firefox, or a normal Chrome 140 window with a real mouse.
+
+## Foundry recovered paint-only art
+
+Isolated restoration from historical `f63e42ed` of a single industrial aisle motif, adapted to existing actual clear Foundry work-deck coordinates (no stale whole-district restoration). 58 native batched marks add 116 triangles and no district mesh/draw or collision metadata change. [Exact paired ordinary desktop/phone route and before/after evidence](QA_REPORT.md#recovered-foundry-industrial-haul-lane-paint) passed existing strict software limits and visual review. Other old Court/Canopy/Ward/Keelside art remains unreviewed and is not part of this slice. Root owns final exact merge/deployment; no physical hardware claim.
+
+
+## Historical asset recovery and native vendor follow-up (#491 / #496)
+
+#491 recovered four exact original market-vendor and witness-terminal Medium/High GLBs from `72f16784` and `29560861` as catalogue exceptions. The base256/256 and character shard14/256 limits and independent source/license/geometry/lease evidence remain unchanged. The two witness candidates are still held: the Copper High witness would exceed its original 2000 triangle cap. Preserve that hold and the Ashwater elder replacement.
+
+#496 recovers genuine native vendor quality without raising limits: one static Metro keeper replaces a submitted base instance, with two exact material batches rather than nine and explicit owned-buffer disposal. High at the Tacet Lamp Stall, Medium as a native High fallback at an existing Legation anchor; a 45k Medium scene may decline the slot. Prior phone fixed High baseline214 and unbatched221 draws were failures; corrected205/210 phone and203/225 desktop passed ordinary software views, with original bounds, indexed geometry, normals/colors, materials, collision and actual anchor matrices preserved. Corrected [review 52683740040](https://github.com/zwend94/veyra-burning/actions/runs/52683740040) and exact native gate [52683701172](https://github.com/zwend94/veyra-burning/actions/runs/52683701172) (46/46). [Exact QA](QA_REPORT.md#native-metro-vendor-quality-recovery-496). Physical devices, rendered Medium fallback and broader hardware performance remain separate; final current-main exact gate and deployment verification are the release lead's responsibility.
 
 ## Metropolitan release and final evidence reconciliation
 
 #469 Forge is released independently as `db9b6593`; #452 was merged independently at `35ca44a891a7aeffea09818cb8dd1f4ec0d22426`; exact city/crowd/runtime parity to the verified #471 is established. #471 now contains only the remaining strict re-entry fixture, generated utilization reconciliation and independent evidence. Owner handoff and archive are retained. Original combined tested runtime `ffa22d23`, exact required green and paired phone standard budget/ordinary drive PASS; desktop counterpart matched pictures and ordinary drive PASS but both full budget arms hit the identical external 300-second timeout; the dedicated prior city exact run52667651894 passed 75/75 at 223/225 peak draws. Character #476 released at903776c4; exact combined candidate2ffd7246 [52669128422](https://github.com/zwend94/veyra-burning/actions/runs/52669128422) passed all75 standard rows on both software phone (peak200/210 draws) and desktop (218/225 draws). Latest main reconciliation retains the independently verified Kharuun #474 and pointer #486 leaves with no city/character renderer changes; fresh mandatory exact gate required. No hardware or repeated High return pass. See [independent evidence](QA_REPORT.md#integrated-metropolitan-candidate--independent-combined-evidence), [owner handoff](docs/handoffs/METROPOLITAN_FIDELITY_HANDOFF.md) and unchanged two-return diagnostic. Closed historical Pier draw violation on phone is independently 199/210 after architecture; no physical-device or repeated High return OOM claim. Keep current city scope decorative and existing services functional; no new interior/shop count.
+
+## Touch memory margin at Sevenbridge, 2026-12-30
+
+Settled on `claude/touch-memory`: `js/gpu.js` no longer frees hidden meshes over and over, so the touch peak passes its unchanged ceiling in 6 of 6 hosted runs. This closes the "touch memory limit" item in the runtime handoff that #502 carries. [Evidence](QA_REPORT.md#hidden-meshes-were-freed-over-and-over--2026-12-30).
+
 ## Shared desktop commerce pointer handoff
 
 Independent #478 desktop test observed trusted pointer events redirected to the locked view canvas after normal dialogue→shop; keyboard purchase worked, touch complete buy/sell/Continue worked. The scoped input correction refuses new lock requests when gameplay is inactive and relinquishes late captures, restoring only an explicit close request. Native input regression and exact combined ordinary desktop raw purchase/sale, return and Continue pass (QA links). No change to commerce, cinematics or other modality controls.
@@ -15,6 +133,10 @@ Independent #478 desktop test observed trusted pointer events redirected to the 
 ## Private bunk session safety
 
 Historical private-rest guard recovered on the existing actual mounted bunk, preserving original corvettes and forthcoming independent hulls. Current native reproduction exposed stale fade refilling/saving a replacement slot in another zone; revised actual bunk callback binds mount, player, save and location before lazy import and after fade, refuses unsafe/remote/rested and duplicate requests. Exact native fleet and locker tests pass. Ordinary input verification pending. [Evidence](QA_REPORT.md#private-bunk-session-safety).
+
+## Shared Carry historical recovery
+
+Recovered authored post-sitting optional Kharuun support inquiry from `a719d84e` on current shared public shelters and green campaign. Both real native water-round transactions and reporting policies, exact Format-2 state/log, one reward, separate relationships/Codex, stale/dead/remote/disposed refusal and original commerce/collision tests pass. Actual desktop/public and landscape touch/paired routes also pass ordinary local controls, two tank receipts, partial and completed Continue and no duplicate (declared regional recovery fixtures, not full unseeded flight/campaign). All six sampled ordinary view resource rows pass unchanged ceilings. [Scope and precise evidence](docs/KHARUUN.md#the-shared-carry--regional-reserve-activity). No new mission framework, travel gate, stock, terrain, asset or save schema.
 
 ## Three native public supply services
 
@@ -42,9 +164,34 @@ Coordinator follow-up: #425 E1–E7 has merged as #468 `59bd33c8`. Forge #451 is
 
 Branch `claude/festive-dirac-rqpms3`, not merged or deployed. Shared generators in `tools/forge` make Medium and High variants of ten placed models; [the record](docs/asset-fidelity/forge/README.md) covers use, costs and limits. The Dominion Quarter's triangle allowance leaves no room for detailed corner shops, which needs an owner decision. **Taking over: start with the [Forge handoff](docs/handoffs/FORGE_HANDOFF.md).** Next: the tower podium and transit platform, the largest plain shapes left at street level in the Dominion Quarter.
 
-## Character pipeline, draft #455 — 2026-12-30
+## Characters, PR #508 — 2026-12-30
 
-Lord Malek, the player and Odessa have sculpted, streamed figures on `feature/character-fidelity-pipeline`. Not merged or deployed. The owner approved its MakeHuman source for these three figures on 2026-12-30. Its asset rows now sit in their own list, as the owner asked, so it no longer competes with #451 for room. It shares the shard function with #424 and #461, whose release the owner still holds. Start at [CHARACTER_PIPELINE.md](docs/CHARACTER_PIPELINE.md), which has the build commands, open work and the queue for the next figures.
+**State:** #505 is in main (merge commit `8470c49`) and its production deployment reached READY. #508 follows it, integrated by the project owner's instruction of 2026-12-30. This entry was written before the merge, so confirm its production deployment on Vercel. How to build and check: [CHARACTER_PIPELINE.md](docs/CHARACTER_PIPELINE.md); read its [lessons](docs/CHARACTER_PIPELINE.md#lessons) before touching a streamed model or a browser test. Results: [QA](QA_REPORT.md).
+
+**What changed in #508**
+- An independent review failed the crowds and figures merged in #505: claw hands, holes between clothes, skirts torn at a run, hard-edged hair. The crowd kit and all named figures were rebuilt from source to fix these. That reviewer has not seen the repairs.
+- Commander Varro and Mara Tesk are sculpted, animated figures.
+- Crowds on Kharuun, Elyndra, Chandra and Habes, and on their stations, wear their own cut of clothes, for the same triangles and draws.
+- The prologue now releases Mara's model when it ends.
+
+**If you work next to this**
+
+| You are changing | Know this |
+| --- | --- |
+| Crowd routines, talking, jobs (`js/crowd.js`) | Free to edit. `updateCrowd` calls `figures.add(person, x, y, z, yaw, lean, scale, pose, distance)`; the pose is still 11 numbers. Set a person's `job` and `sp`, and the outfit follows |
+| Asset lists (#499, #504) | `tests/asset-library.mjs` now checks each list against the 256 limit instead of the sum. #499 edits the same lines; keep the per-list rule. New character rows go in `tools/registry/characters.mjs`; run `tools/update-asset-manifest.mjs` instead of merging manifests by hand |
+| Vendors (#503) | Named or posed vendors can stay separate models. For ordinary people, set `job` and let the kit dress them |
+| Module boundaries (#502) | `crowd-figure.js` imports `core.js`, the asset modules and `crowdParts` from `people.js`. It must not import `crowd.js` |
+| District budgets | Halden's street view fell by about 15 draws. That room is not a reserve: the Zenith market is still within about 1% of the triangle limit |
+
+**Next, in order**
+
+1. If another branch conflicts with the character list (54 of 256 rows), take both registry files and run `node tools/update-asset-manifest.mjs`; do not merge manifests by hand.
+2. Try a real phone and a GPU. Neither has run any of this. If it is slow, lower `REACH` in `js/crowd-figure.js` first.
+3. Walk the live site: Halden Terrace, Varro on the Long Patience, Mara in the prologue, and one street on each world. Watch for people who stay as the simple stand-ins.
+4. Then the [next figures and polish](docs/CHARACTER_PIPELINE.md#next).
+
+**Branches:** start from the latest main. #455 and #505 are finished; do not reopen them. To undo #508, revert its merge commit: saves hold nothing new.
 
 ## Gameplay and playtest remediation checkpoint — 2026-12-29 19:29 CST
 
@@ -75,6 +222,18 @@ Independent released gameplay advances include mobile authored guidance, player-
 
 Architecture coordination: #417 (planet workbench, tooling only) and #420 (18 frontage assets, no placements) are external drafts and not merged. Their file ownership has been acknowledged in PR comments. No claim of started or completed shared renderer/world redesign. Habes art/architecture owners retain collision/streaming and shared asset registration: [precise signs, NPC and greenhouse art handoff](https://github.com/zwend94/veyra-burning/pull/405#issuecomment-8204469226); actual PT049/PT053 native repro [artifact](https://github.com/zwend94/veyra-burning/tree/review-only/pt049-pt053-habes-collision-native/docs/evidence/pt049-pt053) still open. PT005 central lift absent; front native walking routes pass, Crown collision requires architecture clearance. PT025 swimming requires shared movement/water contract. No new worlds activated.
 
+
+## Modular runtime — planet packages, #502, 2026-12-30
+
+**Ownership.** The integration coordinator is verifying the completed implementation on its existing branch, `claude/youthful-dijkstra-hsepkl`. Other PRs keep their implementation owners.
+
+**Release prerequisites.** After #511, reconcile mandatory Acceptance with exact-tree Sevenbridge and zone-recovery evidence before merging #502. The conflict resolution keeps #502's direct packed normals alongside #511's other array releases, and retains #499's catalogue and capacity fixtures. Verify the production alias against the merge SHA. The preceding production deployment is `dpl_7PRqfnuEymX4FshToCc1hGbA7nC1`.
+
+**Scope.** Kharuun, Elyndra, Chandra and Habes share `js/planet-package.js`. Worlds register through `js/worlds.js`. Save-facing records are loaded from each `*-catalog.js` at boot. First visits load story, people and scenery from `*-runtime.js`. [Contracts](docs/HANDOFF_ASSET_ARCHITECTURE.md) and [QA](QA_REPORT.md#planet-packages-and-transition-memory-502) cover registration, leases and Continue.
+
+**Follow-up ownership.** #500 and #503 retain their scoped recovery branches. #497 and #501 still need ordinary input and Continue evidence. #495 still needs ordinary desktop and touch verification and the locker wording handoff. Deferred orbits, shard metadata release and physical-device checks are outside this surface milestone.
+
+**Watch for.** `node --check` does not notice a name whose import was left behind when a module is split. That broke Elyndra's shoreline guard here until review caught it. Run ESLint `no-undef` over `js/` after moving code.
 
 ## Modular runtime — #466 integrated, Chandra follow-up, 2026-12-30
 
@@ -277,3 +436,7 @@ The dated checkpoints below remain historical source/evidence; their then-open P
 ## Glassway Provisions and complete original asset utilization classification
 
 #489 preserves the existing functional Glassway Provisions counter and original Low skin. Three authored #420 provisions source IDs are mapped: base at distance, Medium/High near. Source `98bbde77`; ordinary software review [52673046503](https://github.com/zwend94/veyra-burning/actions/runs/52673046503) passed repeated quality switching 0→1→0→1→2, single facade, actual merchant/exit and cleanup; previous stress-only Medium base fallback remains unresolved, not claimed fixed. No additional shop or property mechanics. The [QA evidence](QA_REPORT.md#glassway-provisions--bounded-facade-placement-and-420-ledger-closure) retains earlier misses. All 60 #420 IDs classified in [utilization](docs/ASSET_UTILIZATION.md): 44 mapped, 16 explicit Exceptions (7 unselected metro High, 9 unplaced residence/dwelling/spice). This is source mapping, not every model rendered in ordinary gameplay; physical-device acceptance remains open.
+
+## Cinder Bearing Held — recovered optional NPC depth
+
+#494 restores the original unmerged 8fb71354 local consent follow-up in existing Cinder Dock. Both voluntary departure terms use existing persistent relationships and one Codex/note, with no credit, campaign, faction, vehicle or asset changes. Current native/ordinary desktop+phone source4a8bda97 has exact required 5/5 and actual software browser2/2 PASS, including real Continue/revisit and zero duplicate outcome, unchanged strict resource ceilings, prior #415 read-only passenger context, and native stale same-location save callbacks. See [exact QA](QA_REPORT.md#cinder-dock--a-bearing-held-voluntary-crew-story) and [Cinder scope](docs/CINDER_CREW.md#a-bearing-held--restored-local-optional-story). Physical-device/production acceptance separate.

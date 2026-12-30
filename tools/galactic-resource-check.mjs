@@ -118,7 +118,7 @@ export function checkAssetProvenance(registry, manifest) {
     assets.set(asset.id, asset);
   }
   const checked = new Set();
-  const sourceDigests = new Set();
+  const sourceDigests = new Map();   // source payload -> the canonical asset that owns it
   const outputDigests = new Set();
   for (const row of registry.assetOrigins) {
     const asset = assets.get(row.assetId);
@@ -139,8 +139,10 @@ export function checkAssetProvenance(registry, manifest) {
     const digest = row.kind === 'source-archive' ? asset.sourceArchiveSha256 : asset.sourceSha256;
     require(typeof digest === 'string' && sha256.test(digest), 'missing pinned source digest');
     const sourceIdentity = row.kind === 'source-archive' ? `${digest}:${asset.sourceMember}` : digest;
-    require(!sourceDigests.has(sourceIdentity), 'duplicate source payload; reuse existing asset identifier');
-    sourceDigests.add(sourceIdentity);
+    // Quality tiers of one model share its source; two canonical assets never do.
+    const canonical = asset.variantOf ?? asset.id, owner = sourceDigests.get(sourceIdentity);
+    require(owner === undefined || owner === canonical, 'duplicate source payload; reuse existing asset identifier');
+    sourceDigests.set(sourceIdentity, canonical);
     if (row.kind === 'source-archive') require(nonempty(asset.sourceMember), 'missing source archive member');
     if (asset.sourceFiles !== undefined) {
       require(Array.isArray(asset.sourceFiles) && asset.sourceFiles.every(file =>

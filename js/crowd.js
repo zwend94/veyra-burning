@@ -1,7 +1,9 @@
 // Townsfolk: hundreds of instanced, individually walking people per place, plus the named cast as full rigs.
 import { THREE, G, V3, rng, pick, clamp, angDelta, rand } from './core.js';
-import { roots, solid, rayBoxes } from './world.js';
-import { crowdParts, makePerson, animatePerson, LOOKS, figureMat } from './people.js';
+import { roots, solid } from './world.js';
+import { makePerson, animatePerson, LOOKS } from './people.js';
+import { createCrowdFigures, WEAR } from './crowd-figure.js';
+import { PERFORMERS, createPerformer, crowdPerform } from './anim-player.js';
 import { NAMES, JOBS, LINES } from './lines.js';
 import { localCrowdProfile, regionalWorkGreeting } from './planetary-crowd.js';
 import { mats } from './core.js';
@@ -15,18 +17,35 @@ import { routinePlan, supportsCivilianRoutines, seedCivilianRoutine, nextCivilia
 import { remark } from './deeds.js';
 import './deeds-veyra.js';
 
-const MAX = 230, SP = ['human', 'horned', 'crested', 'finned', 'automaton'], M = {}, root = new THREE.Group(); export const crowdRoot = root;
-const SKIN = { human: [0xe0b08c, 0xb98562, 0x8a5a3e, 0x5f3d2c, 0xf0c8a8], horned: [0xa8574a, 0x8a4a5e, 0xc07a50], crested: [0x6fa39a, 0x8fb0a0, 0x5a8a90], finned: [0x5b7fa0, 0x8a80b0, 0x4f9a9a], automaton: [0xb0a898, 0x8f959c, 0xc4895a] };
+const MAX = 230, SP = ['human', 'horned', 'crested', 'finned', 'automaton'], root = new THREE.Group(); let figures; export const crowdRoot = root, crowdFigures = () => figures;
+// The same complexions the named cast has (LOOKS): dyed once now, where the old heads were tinted twice.
+const SKIN = { human: [0xe0b08c, 0xb98562, 0x8a5a3e, 0x5f3d2c, 0xf0c8a8], horned: [0x9c5a44, 0xc08a58, 0x7d5648, 0xb8785a], crested: [0x8d9478, 0x8fb0a0, 0xa59a86, 0x9c8468], finned: [0x6f98a0, 0x8a9ab8, 0x9a8fb0, 0x5f8f86], automaton: [0xb0a898, 0x8f959c, 0xc4895a] };
 const COAT = [0x6a4a3c, 0x3f5a60, 0x8a6a48, 0x5a3b4a, 0x9a8a70, 0x44505a, 0xa04a30, 0x6f7a58, 0xb58a50, 0x35404a, 0xc9b896], LEG = [0x2f3038, 0x45403c, 0x3a4650, 0x57493c];
-export function initCrowd(scene) {
-  const p = crowdParts(), mk = (g, n) => { const m = new THREE.InstancedMesh(g, figureMat, n); m.castShadow = true; m.frustumCulled = false; m.count = 0; m.setColorAt(0, new THREE.Color(1, 1, 1)); root.add(m); return m; };
-  M.torso = mk(p.torso, MAX); M.robe = mk(p.robe, MAX); M.arm = mk(p.arm, MAX * 2); M.leg = mk(p.leg, MAX * 2); for (const s of SP) M[s] = mk(p.head[s], MAX); scene.add(root);
-}
+export function initCrowd(scene) { figures = createCrowdFigures(root, MAX); scene.add(root); }
 // Link the walk graph where straight lines are clear
 export function linkNodes(nodes, boxes, maxD = 62, clearance = .45, candidates = null) {
-  const L = nodes.map(() => []), o = V3(), d = V3();
-  const fat = boxes.map(b => ({ x0: b.x0 - clearance, x1: b.x1 + clearance, y0: b.y0, y1: b.y1, z0: b.z0 - clearance, z1: b.z1 + clearance }));
-  const test=(i,j)=>{ const a = nodes[i], b = nodes[j]; if (Math.abs(a[1] - b[1]) > .7) return; o.set(a[0], a[1] + .8, a[2]); d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const D = d.length(); if (D > maxD || D < .5) return; d.divideScalar(D); if (rayBoxes(o, d, D, fat) >= D) { L[i].push(j); L[j].push(i); } };
+  const L = nodes.map(() => []), n = boxes.length * 6, fat = new Float64Array(n); // x0 x1 y0 y1 z0 z1
+  boxes.forEach((b, i) => fat.set([b.x0 - clearance, b.x1 + clearance, b.y0, b.y1, b.z0 - clearance, b.z1 + clearance], i * 6));
+  // rayBoxes for one segment, asking only whether anything is in the way. A box
+  // off the segment's own bounds cannot be, which settles nearly all of them.
+  const blocked = (ox, oy, oz, dx, dy, dz, D) => {
+    const ix = 1 / (dx || 1e-9), iy = 1 / (dy || 1e-9), iz = 1 / (dz || 1e-9), ex = ox + dx * D, ez = oz + dz * D, m = 1e-6;
+    const x0 = Math.min(ox, ex) - m, x1 = Math.max(ox, ex) + m, z0 = Math.min(oz, ez) - m, z1 = Math.max(oz, ez) + m;
+    for (let i = 0; i < n; i += 6) {
+      if (fat[i] > x1 || fat[i + 1] < x0 || fat[i + 4] > z1 || fat[i + 5] < z0) continue;
+      let t0 = 0, t1 = D, a = (fat[i] - ox) * ix, c = (fat[i + 1] - ox) * ix, t; if (a > c) { t = a; a = c; c = t; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) continue;
+      a = (fat[i + 2] - oy) * iy; c = (fat[i + 3] - oy) * iy; if (a > c) { t = a; a = c; c = t; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) continue;
+      a = (fat[i + 4] - oz) * iz; c = (fat[i + 5] - oz) * iz; if (a > c) { t = a; a = c; c = t; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) continue;
+      if (t0 < D) return true;
+    }
+    return false;
+  };
+  const test = (i, j) => {
+    const a = nodes[i], b = nodes[j]; if (Math.abs(a[1] - b[1]) > .7) return;
+    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], q = dx * dx + dy * dy + dz * dz; if (q > far || q < .2) return;
+    const D = Math.sqrt(q); if (D > maxD || D < .5) return; const k = 1 / D;
+    if (!blocked(a[0], a[1] + .8, a[2], dx * k, dy * k, dz * k, D)) { L[i].push(j); L[j].push(i); }
+  }, far = maxD * maxD * 1.000001;
   for(let i=0;i<nodes.length;i++){
     if(candidates){for(const j of candidates[i])if(j>i)test(i,j);}
     else for(let j=i+1;j<nodes.length;j++)test(i,j);
@@ -46,7 +65,7 @@ export function populate(pl) {
   }
 }
 export function addNamed(pl) {
-  for (const n of pl.npcs) { if (G.npcs[n.id]?.group) continue; const g = makePerson(LOOKS[n.id] || LOOKS.rebel); g.position.set(n.x, n.y, n.z); g.rotation.y = n.yaw || 0; roots[pl.zone].add(g); G.npcs[n.id] = { id: n.id, group: g, pos: V3(n.x, n.y, n.z), yaw: n.yaw || 0, place: pl.id, zone: pl.zone, talk: 0 }; armNamed(G.npcs[n.id]); }
+  for (const n of pl.npcs) { if (G.npcs[n.id]?.group) continue; const g = makePerson(LOOKS[n.id] || LOOKS.rebel); g.position.set(n.x, n.y, n.z); g.rotation.y = n.yaw || 0; roots[pl.zone].add(g); G.npcs[n.id] = { id: n.id, group: g, pos: V3(n.x, n.y, n.z), yaw: n.yaw || 0, place: pl.id, zone: pl.zone, talk: 0 }; armNamed(G.npcs[n.id]); if (PERFORMERS[n.id]) g.userData.perform = createPerformer(PERFORMERS[n.id]); }
 }
 let scareT = 0; const sp = V3();
 export function scare(p) { sp.copy(p); scareT = 7; }
@@ -91,14 +110,26 @@ export function personOnRay(o, d, L, pad = 0, min = 0) {
   });
   return best;
 }
-const c = new THREE.Color();
-let tip = 0, fx = 0, fy = 0, fz = 0; // a fallen body: everything swings back about the feet
-function put(m, i, x, y, z, yaw, pitch, h, col) { // yaw then pitch about local X
-  if (tip) { const s = Math.sin(yaw), k = Math.cos(yaw), f = (x - fx) * s + (z - fz) * k, u = y - fy, st = Math.sin(tip), ct = Math.cos(tip), g = f * ct - u * st - f; x += s * g; z += k * g; y = fy + u * ct + f * st + .13 * st; pitch -= tip; }
-  const e = m.instanceMatrix.array, o = i * 16, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), s = Math.sin(pitch);
-  e[o] = cy * h; e[o + 1] = 0; e[o + 2] = -sy * h; e[o + 3] = 0; e[o + 4] = sy * s * h; e[o + 5] = cp * h; e[o + 6] = cy * s * h; e[o + 7] = 0; e[o + 8] = sy * cp * h; e[o + 9] = -s * h; e[o + 10] = cy * cp * h; e[o + 11] = 0; e[o + 12] = x; e[o + 13] = y; e[o + 14] = z; e[o + 15] = 1; m.setColorAt(i, c.set(col));
+// How a person is bent: hip and knee, shoulder and elbow for the left side then the right, lean, head turn, speech.
+const pose = new Float32Array(11);
+function posture(a, v, h, robe) {
+  const sw = v > 0 ? Math.min(.95, .28 + v * .17) : 0, ph = a.ph, t = G.time, down = a.down, panic = !down && (a.hurt > 0 || (v > 3 && a.ox > 0)), still = a.kit?.stance ?? 0, bag = (a.kit?.mask ?? 0) & WEAR.satchel, run = clamp((v - 2) / 2, 0, 1);
+  for (let k = 1, i = 0; k >= -1; k -= 2, i += 2) {
+    const hip = -k * Math.sin(ph) * sw * (robe ? .8 : 1), swing = Math.max(0, k * Math.cos(ph)); pose[i] = hip - swing * sw * .22 - run * .12; pose[i + 1] = down ? .25 : .05 + swing * sw * (1.25 + run * .7) + run * .25;
+    let arm = k * Math.sin(ph) * sw * .72, elbow = -.16 - sw * .32 - Math.max(0, -arm) * .5 - run * .9;
+    if (panic) { arm = -2.6 + Math.sin(ph * 2 + k) * .35; elbow = -.75; }
+    else if (a.talk > 0 && k > 0) { arm = -.42 + Math.sin(t * 2.3) * .14; elbow = -1.15 + Math.sin(t * 5) * .22; }
+    else if (down) { arm = .2 * k; elbow = -.3; }
+    else if (robe && (still & 1)) { arm = -.40; elbow = -1.42; }                         // hands folded in the sleeves
+    else if (bag && k > 0) { arm = -.30 + arm * .2; elbow = -1.75; }                     // a hand on the strap
+    else if (!v && still === 1) { arm = -.30; elbow = -1.28; }                           // hands clasped in front
+    else if (!v && still === 2 && k < 0) { arm = -.62 + Math.sin(t * .7 + a.ox * 9) * .03; elbow = -1.38; } // reading something held
+    pose[4 + i] = arm; pose[5 + i] = elbow;
+  }
+  a.strap = bag && !panic && !down;
+  pose[8] = down ? 0 : a.hurt > 0 ? -.4 : v > 3 ? .18 : .03; pose[9] = a.talk > 0 ? 0 : Math.sin(t * .5 + ph * .01 + a.ox * 7) * .35 * (v ? .3 : 1); pose[10] = a.talk > 0 ? Math.abs(Math.sin(t * 8.3 + Math.sin(t * 2.7) * 1.4)) : 0;
 }
-export let active = null; const near = [], fwd = V3(), instanceCounts = { torso:0,robe:0,arm:0,leg:0 };
+export let active = null; const near = [], fwd = V3();
 export function updateCrowd(p, dt) {
   scareT = Math.max(0, scareT - dt); let pl = null, bd = 420;
   for (const q of G.places) if (q.zone === G.zone && q.people?.length && q.alive !== false) { const d = q.contains?.(p) ? 0 : Math.hypot(q.x - p.x, q.z - p.z) + Math.abs(q.y - p.y) * .5; if (d < bd) { bd = d; pl = q; } }
@@ -108,12 +139,12 @@ export function updateCrowd(p, dt) {
     plan=routinePlan(pl,linkNodes);
     pl.people.forEach((a,i)=>seedCivilianRoutine(plan,a,i));
   }
-  const drawn = G.flags.blade && G.player?.weapon === 3 && G.mode === 'foot' && !G.safe; let idx = 0; active = pl; const n = instanceCounts; n.torso=n.robe=n.arm=n.leg=0; for (const s of SP) n[s] = 0;
-  root.visible = !!pl; near.length = 0;
+  const drawn = G.flags.blade && G.player?.weapon === 3 && G.mode === 'foot' && !G.safe; let idx = 0; active = pl;
+  root.visible = !!pl; near.length = 0; if (pl) figures.begin(dt, pl.zone);
   if (pl && !pl.cap) { G.cam.getWorldDirection(fwd); for (let i = 0; i < pl.nodes.length; i++) { const q = pl.nodes[i], dx = q[0] - p.x, dz = q[2] - p.z, d = Math.hypot(dx, dz); if (pl.links[i].length && !pl.full?.has(i) && d < 84 && (d > 66 || (d > 14 && dx * fwd.x + dz * fwd.z < 0) || G.time < 1)) near.push(i); } }
   if(plan)prepareCrowdSpacing(plan,pl.people);
   if (pl) for (const a of pl.people) {
-    let pd = Math.hypot(p.x - a.x, p.z - a.z), gone = 0; tip = 0;
+    let pd = Math.hypot(p.x - a.x, p.z - a.z), gone = 0, tip = 0;
     // a fixed order of who goes home first; nobody comes or goes in plain sight
     const late = (idx++ * .618034) % 1; if ((fresh || pd > 45) && !a.down) a.in = late > share; if (a.in) continue;
     if (a.down) {
@@ -166,14 +197,12 @@ export function updateCrowd(p, dt) {
       if (drawn && pd < 5 && Math.abs(a.y - p.y) < 3) { sx += (a.x - p.x) / (pd || 1) * 2.4; sz += (a.z - p.z) / (pd || 1) * 2.4; mutter(a); }
       a.x += sx * dt; a.z += sz * dt; a.y += (tgt[1] - a.y) * Math.min(1, dt * 2);
     }
-    a.ph += dt * v * 3.4; const sw = v > 0 ? Math.min(.95, .28 + v * .17) : 0, s = Math.sin(a.ph) * sw, h = a.h, br = Math.sin(G.time * 1.6 + a.ox * 9) * .008, hip = a.y - gone + .87 * h - Math.abs(Math.cos(a.ph)) * 0 + (v ? -Math.abs(s) * .07 : 0) + br, cy = Math.cos(a.yaw), sy = Math.sin(a.yaw), lean = a.down ? 0 : a.hurt > 0 ? -.4 : v > 3 ? .18 : .03, panic = !a.down && (a.hurt > 0 || (v > 3 && a.ox > 0));
-    fx = a.x; fy = a.y - gone; fz = a.z;
-    put(M.torso, n.torso++, a.x, hip, a.z, a.yaw, lean, h, a.sp === 'automaton' ? a.sk : a.co); if (a.robe) put(M.robe, n.robe++, a.x, hip, a.z, a.yaw, 0, h, a.co);
-    const top = .62 * h, hx = a.x + sy * Math.sin(lean) * top, hz = a.z + cy * Math.sin(lean) * top, hy = hip + top * Math.cos(lean); put(M[a.sp], n[a.sp]++, hx, hy, hz, a.yaw + (a.talk > 0 ? 0 : Math.sin(G.time * .5 + a.ph * .01 + a.ox * 7) * .35 * (v ? .3 : 1)), 0, h, a.sk);
-    const sh = hip + .54 * h; for (let k=-1;k<=1;k+=2) { const ax = k * .235 * h, lx = k * .1 * h; put(M.arm, n.arm++, a.x + cy * ax + sy * .02, sh, a.z - sy * ax, a.yaw, panic ? -2.6 + Math.sin(a.ph * 2 + k) * .35 : k * s * .8 + (a.talk > 0 && k > 0 ? -.7 + Math.sin(G.time * 5) * .25 : 0), h, a.sp === 'automaton' ? a.sk : a.co); put(M.leg, n.leg++, a.x + cy * lx, hip, a.z - sy * lx, a.yaw, -k * s, h, a.lg); }
+    a.ph += dt * v * 3.4; const h = a.h * .985, step = Math.sin(a.ph) * (v > 0 ? Math.min(.95, .28 + v * .17) : 0), st = Math.sin(tip), cam = G.cam.position;
+    const far = Math.hypot(cam.x - a.x, cam.y - a.y - 1, cam.z - a.z);
+    posture(a, v, h, a.robe); crowdPerform(pl.id, a, pose, v, dt, far); // the hips drop as the legs part; a fallen body swings back about the feet
+    figures.add(a, a.x, a.y - gone - .83 * h * (1 - Math.cos(step)) * .8 + .13 * st, a.z, a.yaw, -tip, h, pose, far);
   }
-  tip = 0;
-  for (const k in M) { M[k].count = n[k] || 0; if (M[k].count) { M[k].instanceMatrix.needsUpdate = true; M[k].instanceColor.needsUpdate = true; } }
+  if (pl) figures.end(); else figures?.rest();
   for (const id in G.npcs) { const q = G.npcs[id]; const d = q.pos.distanceTo(p); q.group.visible = q.zone === G.zone && d < (q.pos.y < -250 ? 70 : 160) && !q.hidden; if (!q.group.visible) { q.group.userData.figure?.suspend?.(); clearRigShadow(q.group); q.haldenShadowBatch=false; continue; } q.talk = Math.max(0, q.talk - dt); const near = d < 7; const ty = near ? Math.atan2(p.x - q.pos.x, p.z - q.pos.z) : q.yaw; q.group.rotation.y += angDelta(q.group.rotation.y, clamp(angDelta(q.yaw, ty), -1.3, 1.3) + q.yaw) * Math.min(1, dt * 4); q.hurt = Math.max(0, q.hurt - dt); animatePerson(q.group, { speed: 0, talk: q.talk > 0, stagger: q.hurt > 0 }, dt);
     // Deep named actors are frequently close together in the sun's shadow map;
     // batch their exact posed shadow triangles without changing color geometry.

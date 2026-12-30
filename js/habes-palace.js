@@ -5,7 +5,7 @@
 import {HC} from './habes-kit.js';
 
 export function buildGlassmere(H,height){
- const {K,box,block,column,villa,dome,tower,lamp,statue,fountain,hedge,bed,tree}=H,o={flat:true};
+ const {K,box,block,column,villa,dome,tower,lamp,statue,fountain,hedge,bed}=H,tree=H.nativeTree,gbed=H.nativeBed,o={flat:true};
  // Rear royal residence and the Crown Spire: the silhouette from the avenue.
  block(0,0,-89,96,1.2,30,HC.shade);block(0,1.2,-89,92,17,26,HC.ivory);
  box(0,19,-89,95,1.2,29,HC.brass,false);block(0,19.6,-91,62,9,18,HC.ivory);box(0,29,-91,65,1,21,HC.brass,false);
@@ -50,7 +50,7 @@ export function buildGlassmere(H,height){
  for(const z of [42,66])for(const s of [-1,1])statue(s*23,0,z,s*Math.PI/2);
  for(let z=34;z<=82;z+=6)for(const s of [-1,1])tree(s*27,0,z,'cypress',.9);
  for(const s of [-1,1]){
-   for(let z=36;z<=80;z+=11)bed(s*37,0,z,8,7,z%2?HC.bloom:0xd8b44e);
+   for(let z=36;z<=80;z+=11)gbed(s*37,0,z,8,7,z%2?HC.bloom:0xd8b44e);
    fountain(s*46,0,-18,3.4);
    for(const z of [-28,-8])hedge(s*52,0,z,5,5,1);
    for(const z of [-28,-6])bed(s*45,0,z,2.6,2.6,HC.blossom);

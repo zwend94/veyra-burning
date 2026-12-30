@@ -59,6 +59,7 @@ body.touch .tip .tipx { min-height: 36px; }
 .heat.hid { opacity: .45; }
 .pip { width: 30px; height: 20px; display: block; }
 .pip svg { width: 100%; height: 100%; display: block; }
+.ico-equip { display: block; width: 100%; height: 100%; min-width: 22px; min-height: 22px; background-size: contain; background-position: center; background-repeat: no-repeat; }
 .pip .lid { fill: color-mix(in srgb, var(--noir-surface) 80%, transparent); stroke: color-mix(in srgb, var(--noir-text) 35%, transparent); stroke-width: 1.5; }
 .pip .iris { fill: color-mix(in srgb, var(--noir-text) 20%, transparent); }
 .pip.lit .lid { fill: var(--noir-danger-surface); stroke: var(--noir-hostile); }
@@ -700,7 +701,7 @@ body.touch[data-mode="fly"] .flight-markers .mk:is(.k-story, .k-job) small { fon
     --flight-left-reserve: calc(var(--flight-move-x) + var(--flight-key) + 8px);
     --flight-right-reserve: calc(var(--flight-edge-r) + var(--flight-fire) + var(--flight-step) + 8px);
   }
-  body.touch[data-mode="fly"] :is(.tb[data-act="map"], .tb[data-act="menu"], .touch-more) { top: calc(8px + var(--safe-t)); }
+  body.touch[data-mode="fly"] :is(.tb[data-act="map"], .tb[data-act="menu"], .touch-more, .touch-missions) { top: calc(8px + var(--safe-t)); }
   body.touch[data-mode="fly"] #tl-thr {
     left: calc(var(--flight-edge-l) + var(--flight-stick) + 8px);
     bottom: calc(var(--flight-floor) + 12px); --h: 150px;
@@ -788,6 +789,7 @@ body.touch[data-mode="foot"][data-secondary="open"] .msgs .toasts {
   body.touch[data-mode="fly"] .tb[data-act="menu"] { right: calc(var(--flight-edge-r) + 70px); }
   body.touch[data-mode="fly"] .tb[data-act="map"] { right: calc(var(--flight-edge-r) + 117px); }
   body.touch[data-mode="fly"] .touch-more { right: calc(var(--flight-edge-r) + 164px); }
+  body.touch[data-mode="fly"] .touch-missions { right: calc(var(--flight-edge-r) + 211px); }
 }
 
 @media (orientation: portrait) {
@@ -903,3 +905,76 @@ body:not([data-mode="foot"]) .sigchip { display: none; }
 body.touch .sigchip { left: 10px; bottom: auto; top: calc(92px + var(--safe-t, 0px)); max-width: min(230px, calc(100vw - 160px)); font-size: 12px; padding: 3px 8px; }
 /* a phone on its side has no room under the health panel: the floor between the stick and the buttons is clear */
 @media (max-height: 560px) { body.touch .sigchip { left: 50%; transform: translateX(-50%); top: auto; bottom: calc(8px + var(--safe-b, 0px)); width: max-content; max-width: 220px; } }
+
+/* ---- Unified mission tracker (js/mission-hud.js). Hard bounds: 30% of the usable width, 40% of the usable height. ---- */
+:root {
+  --mt-w: calc((100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) * .3);
+  --mt-h: calc((100vh - var(--safe-t) - var(--safe-b)) * .4);
+}
+@supports (width: 1dvw) {
+  :root {
+    --mt-w: calc((100dvw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)) * .3);
+    --mt-h: calc((100dvh - var(--safe-t) - var(--safe-b)) * .4);
+  }
+}
+#hud .tl, body.touch #hud .tl, body.touch[data-mode] #hud .tl {
+  max-width: var(--mt-w) !important; max-height: var(--mt-h) !important; box-sizing: border-box; overflow-x: hidden; overflow-y: auto;
+  overscroll-behavior: contain; scrollbar-width: thin;
+}
+#hud .tl > * { min-width: 0; }
+.mt { display: flex; flex-direction: column; gap: 4px; min-width: 0; pointer-events: auto; }
+.mt[hidden], .mt-g[hidden] { display: none; }
+.mt-g { --mc: var(--noir-job); min-width: 0; border-left: 3px solid var(--mc); border-radius: 0 4px 4px 0; background: color-mix(in srgb, var(--noir-surface) 80%, transparent); }
+.mt-head { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 6px; width: 100%; min-height: 28px; padding: 2px 8px 2px 6px; cursor: pointer; font: 700 13px var(--cond); color: var(--mc); letter-spacing: .02em; pointer-events: auto; touch-action: manipulation; }
+.mt-head:focus-visible { outline: 2px solid var(--mc); outline-offset: -2px; }
+.mt-dot { flex: none; width: 8px; height: 8px; background: var(--mc); transform: rotate(45deg); }
+.mt-name { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mt-n { flex: none; min-width: 16px; padding: 0 5px; border-radius: 8px; text-align: center; font-size: 12px; background: var(--mc); color: var(--noir-background); }
+.mt-chev { flex: none; width: 6px; height: 6px; border-right: 2px solid var(--mc); border-bottom: 2px solid var(--mc); transform: rotate(45deg) translate(-1px, -1px); transition: transform .12s; }
+.mt-head[aria-expanded="false"] .mt-chev { transform: rotate(-45deg); }
+.mt-body { display: flex; flex-direction: column; min-width: 0; }
+.mt-g .obj, .mt-g .obj.job { min-width: 0; border-left: 0; background: transparent; }
+.mt-g .obj:not([data-flight-lesson="true"]) { padding: 2px 8px 6px 9px; overflow-wrap: anywhere; }
+.mt-g .obj em { color: var(--mc); }
+.mt-g .obj:not([data-flight-lesson="true"]) b { font-size: 15px; }
+.mt-g .obj b { color: var(--mc); }
+.mt-g .obj:not([data-flight-lesson="true"]) p { font-size: 13px; }
+.mt-g .obj small, .mt-g .obj .hint { overflow-wrap: anywhere; }
+.mt-g .objective-restore { display: none !important; }
+.mt-g .obj:not([data-flight-lesson="true"]) .objective-hide { display: none; }
+body.touch .mt-head { min-height: 32px; font-size: 12px; }
+body.touch .mt-g .obj:not([data-flight-lesson="true"]) b { font-size: 12px; }
+body.touch .mt-g .obj:not([data-flight-lesson="true"]) p { font-size: 12px; }
+/* Mobile Missions visibility button, immediately left of More */
+.touch-missions { font-size: 10px; line-height: 1.05; padding: 0; }
+.touch-missions[aria-pressed="false"] { border-style: dashed; }
+body.touch .touch-missions { top: calc(96px + var(--safe-t)); bottom: auto; width: 45px; height: 44px; border-radius: 6px; right: 146px; }
+@media (orientation: landscape) and (max-height: 560px) {
+  body.touch .touch-missions { top: calc(8px + var(--safe-t)); right: 219px; }
+}
+body.touch[data-mode="fly"] .touch-missions { top: calc(96px + var(--safe-t)); right: calc(var(--flight-edge-r) + 141px); }
+@media (orientation: landscape) and (max-height: 560px) {
+  body.touch[data-mode="fly"] .touch-missions { top: calc(8px + var(--safe-t)); right: calc(var(--flight-edge-r) + 211px); }
+}
+/* Map Missions tab (js/mapui.js) */
+.map .mission-filters { display: flex; flex-wrap: wrap; gap: 4px; }
+.map .mission-pins { flex-wrap: wrap; max-height: 30vh; overflow-y: auto; }
+.map .mission-pins .btn { text-align: left; white-space: normal; }
+/* An authored first-flight lesson owns the corner: its group header steps aside so the card keeps its clear position */
+body.touch[data-mode="fly"] .mt-g:has(.obj[data-flight-lesson="true"]:not([hidden])) { border-left-width: 0; background: transparent; }
+body.touch[data-mode="fly"] .mt-g:has(.obj[data-flight-lesson="true"]:not([hidden])) .mt-head { display: none; }
+/* the lesson card is narrower under the 30% bound, so trim its spacing to keep it clear of the speed slider label */
+body.touch[data-mode="fly"] #hud .tl .obj[data-flight-lesson="true"] .hint { margin-top: 1px; gap: 1px 10px; }
+body.touch[data-mode="fly"] #hud .tl .obj[data-flight-lesson="true"] { row-gap: 0; }
+@media (orientation: landscape) and (max-height: 560px) {
+  body.touch[data-mode="fly"] #hud .tl:has(.obj[data-flight-lesson="true"]:not([hidden])) { top: calc(var(--flight-coach-top) - 4px); }
+}
+
+/* Portrait phones: the tracker is 30% of the width (under 150 px below 500 px), so headings use their compact name */
+.mt-compact { display: none; }
+@media (max-width: 499px) {
+  .mt-full { display: none; }
+  .mt-compact { display: inline; }
+  .mt-head { gap: 4px; padding-left: 5px; padding-right: 5px; }
+  .mt-n { min-width: 14px; padding: 0 4px; }
+}

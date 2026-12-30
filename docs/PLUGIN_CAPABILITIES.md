@@ -51,6 +51,38 @@ For each future task, append a dated bounded evidence entry here or link its tas
 
 Production verification uses existing Vercel project/deployment/alias and Sentry release evidence; backend decisions inspect existing Railway/Supabase resources and local architecture before choosing one. This policy creates no parallel service, database, monitor, automation or deployment pipeline. Repository integration remains a scoped branch/PR with the existing Integration validation gate and release coordinator. No independent merge/deploy or alteration of active gameplay workers.
 
+## Asset intake run — 2026-12-30
+
+Claude Code cloud session, branch `claude/festive-dirac-rqpms3`. The owner asked
+for assets from free resources, Blender and other available plugins, and
+authorized their use. No paid call was made.
+
+| Tool | Actual result |
+|---|---|
+| Blender 4.2.23 LTS | Downloaded from download.blender.org (sha256 checked), run headless: 36 production GLBs through `tools/intake/blender.py`. |
+| Poly Haven public API | 12 CC0 models at 1k, pinned by sha256 in `tools/intake/polyhaven-lock.json`. |
+| Three.js 3D Viewer `learn_threejs` | Returns r181 basics; the game vendors r170. Nothing adopted from it. |
+| Meshy skill | Needs a browser sign-in this session does not have; not used. |
+| fal, Magnific | No tools exposed to this session; not used. |
+
+kenney.nl and poly.pizza refused requests (HTTP 403) from this environment.
+
+Resumed the same day for original production: Blender 4.2.23 LTS modelled four
+craft (`tools/blender/craft.py`, 12 GLBs) and the Forge generators made six
+more (`tools/forge/civic.mjs`). Both builders reproduce their committed bytes
+with `--check`. No plugin generator or paid service was used.
+
+### Veyra district facades — 2026-12-30
+
+The registry's six street-front bays are Halden's own style and a fixed size, so
+they do not fit these towers' window grids. The architecture is code in `js/district-facades.js` and `js/district-works.js`, because it must follow each
+building's size and share the district's one material. fal and Magnific: no tools
+exposed to this session; not used. No paid service was called.
+
+## World craft run — 2026-12-30 (PR #513)
+
+fal and Magnific were not among this session's tools, and no paid generation was approved (Meshy needs spend), so the twelve models were authored in the already approved Blender 4.2.23 LTS route (`tools/blender/worlds.py`). No provider output, credits or account access to report. The eight Kharuun models that followed the same day (`tools/blender/kharuun.py`) took the same route. Twelve furnishings then came from Poly Haven (CC0) through `tools/intake/`; its API and file downloads answered from this session, while kenney.nl, poly.pizza and itch.io refused (403).
+
 ## Historical audit — 2026-12-27
 
 The following records preserve prior evidence. They are not current connection/balance/quota assertions. The former procedural-first policy is superseded by root AGENTS.md; validation requirements remain binding.

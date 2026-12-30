@@ -2,7 +2,7 @@
 
 Reusable ground-level art systems, built for the Halden Terrace prototype (`ROADMAP.md`, Phase 6, prototype A). The look they serve is in `ART_BIBLE.md`; measurements are in `QA_REPORT.md`.
 
-Halden Terrace has the whole kit. The other ten Veyra districts have a look that carries surface, air, light and palette, with the added geometry off (`kit: {}`, a few `blade` signs in Glass and Sump) to stay within triangle budgets. The Hollow has no look. Geometry rollout begins with the representative Phase I neighborhood (step 4); see [Urban Densification](URBAN_DENSIFICATION.md). This kit is visual-only; new walkable blocks have explicit collision/support geometry and are not a visual retrofit.
+Halden Terrace has the whole kit. The other ten Veyra districts have a look that carries surface, air, light and palette, with the kit's permanent geometry off (`kit: {}`, a few `blade` signs in Glass and Sump) to stay within triangle budgets. They get [near facades](#near-facades) instead. The Hollow has no look. Geometry rollout begins with the representative Phase I neighborhood (step 4); see [Urban Densification](URBAN_DENSIFICATION.md). This kit is visual-only; new walkable blocks have explicit collision/support geometry and are not a visual retrofit.
 
 ## Where things live
 
@@ -10,6 +10,9 @@ Halden Terrace has the whole kit. The other ten Veyra districts have a look that
 |---|---|---|
 | `js/looks.js` | One entry of numbers, colours and words per district | Tuning or adding a district |
 | `js/urban.js` | Material, building parts, sign atlas, light pools | Improving every district that uses the kit |
+| `js/district-facades.js` | Near-only architecture for towers and halls, and the streaming | Changing a tower district's style |
+| `js/district-works.js` | The same for districts made of other pieces | Changing a prison, port, foundry, wreck or pier building |
+| `js/facade-parts.js` | The geometry helpers both use | A shape neither can make yet |
 
 A district without a `looks.js` entry is drawn as before.
 
@@ -47,6 +50,43 @@ All optional; absent means Halden's behaviour.
 | `LEAVES` | Leaf-card crown in place of a faceted ball | None |
 | `signMesh` | All of a district's signs in one mesh and one texture | 1 |
 | `poolMesh` | Light lying on the ground under lamps and windows, brighter at night | 1 |
+
+## Near facades
+
+`js/district-facades.js` and `js/district-works.js` dress a district's buildings while the camera is near, and frees the geometry when it leaves. The permanent district mesh, its layout, collision and distant views do not change. `buildDistrict` returns `masses`: the kind, place and size of each building.
+
+| District | Kind of building |
+|---|---|
+| Glass Market | Prow fins, stacked bay windows, coved cornice, rooftop glasshouse |
+| Sovereign Court | Stepped buttresses, a central prow with light down both sides, pointed doorways, pinnacles |
+| Canopy Gardens | Arcade, arched windows, tiled eaves on brackets, railed terraces with trailing plants |
+| The Sump | Pipe bundles, sheds on struts, fire stairs, sheet patches |
+| The Collegium | Giant pilasters, pediments, dentils, balustrade, tiled roof skirt |
+| The Quiet Ward | Leaning buttresses, wire, flared watch towers, a crowned central tower, a stepped gate |
+| The Anchorage | Arched hangar trusses with glazed fans, a folded concourse canopy, a flared control tower, tank stairs |
+| Ember Foundry | Raking brackets, saw-tooth roof lights, a stepped gable, galleries and pipes on the crucibles |
+| Keelside | Hull strakes, a flared bulwark, lifeboats on davits, funnel stays, patched and tented shanties |
+| Lantern Pier | Sunburst crowns and scallops on the booths, onion finials, a paper moon over the stage |
+
+| Limit | Value |
+|---|---|
+| Triangles a district | 20,000 on Low, 40,000 above (`CAP`) |
+| Draw calls a district | 2, plus shadow passes from High up |
+| Built | One wall a frame, inside `REACH` metres of the district's centre |
+| Below 3 m | Nothing more than 0.3 m from its wall |
+
+**Add a style for towers:** write one function in `STYLES`, using the wall helpers (`box`, `run`, `post`, `arch`). It is called once per wall, with `u` along the wall, `y` up and `o` out. Take window places from `g.x(i)` and `g.rows`; they match the ones `districts.js` draws. Then run `node tests/district-facades.mjs --print` and look with `node tools/buildings/capture.cjs OUT 2 <district>` (add `plain` as the fifth argument for the same views without facades).
+
+**Add another kind of building:** call `mass(kind, F, x, z, w, d, foot, top)` where `districts.js` builds it, without drawing a random number. Then add a generator of that name under the district in `WORKS`. `K.wall(f)` gives a wall to build on, `K.bar` a beam between two points and `K.ring` a turned shape. Set `foot` if it stands on a wider solid base, and `floor` if people walk at its height.
+
+**Mistakes already made here:**
+
+- Repeated small parts (hoods, pipe collars, arches, railings) cost far more than large ones. The Sump first came to 51,000 triangles. Print the count before looking at pictures.
+- A round column 0.6 m deep looks right and walks wrong. Keep the thin version below 3 m and start the full one above it.
+- Building a whole tower in one step took up to 40 ms. One wall a step, with typed arrays joined at the end, takes 11 ms at worst.
+- New parts hid old ones twice: a balcony covered the control tower's lit cab, and a booth's crown covered the board behind it. Compare `plain` and dressed pictures from the street, not only from above.
+- A shape made from its own list of corners can come out inside out and look like flat cloth. Reverse the corners.
+- An arch over a door that already has an awning floats. Use a hood on brackets.
 
 ## Elsewhere in the code
 

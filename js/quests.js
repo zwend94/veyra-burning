@@ -286,5 +286,9 @@ export function createQuests(H) {
   // Read live (not copied at boot): she heckles these kinds of work once the rivalry is over
   const heckle = () => { const c = G.flags.quests?.rivalry; return c ? ['Vantry', RIVAL[c]] : undefined; };
   const hail = { get courier() { return heckle(); }, get fare() { return heckle(); }, get race() { return heckle(); } };
-  return { jobs: JOBS, deeds: DEEDS, npc: NPC, services, hail };
+  // Read-only lists for the journal and the map: who offers what now, and what is finished
+  const TITLES = { quest_heist: 'The assessor\'s ledgers', quest_rescue: 'Below the waterline', quest_investigation: 'Thin medicine', quest_escort: 'The grain run', quest_rivalry: 'Beaten to it' };
+  const offers = () => Object.entries(OFFER).filter(([kind]) => !G.flags.quests?.[kind.slice(6)]).map(([kind, [who]]) => ({ kind, who, title: TITLES[kind] || kind }));
+  const finished = () => Object.keys(TITLES).filter(kind => G.flags.quests?.[kind.slice(6)]).map(kind => ({ kind, title: TITLES[kind] }));
+  return { jobs: JOBS, deeds: DEEDS, npc: NPC, services, hail, offers, finished };
 }
