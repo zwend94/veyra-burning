@@ -7,6 +7,12 @@
 
 Milestone 10 was explicitly authorized in parallel by the owner on 2026-12-27. Merged PR #84 implements a playable, compact six-region archipelago and independent four-act campaign. It is an implementation checkpoint, not a declaration of full commercial-scale planetary completeness or device acceptance. Original names and silhouettes; no borrowed franchise order, powers, weapons or historical claims.
 
+### Crownwater public reading-room service (PT-028 / PT-017 slice)
+
+One existing accessible furnished Public Reading Hall now exposes the academy’s publication-terms study. Its physical copy shares the original outdoor station’s exact evidence and Sere’s existing one-time conclusion and payout; the original instrument is retained. No additional research state, reward or geometry. The keeper identifies both public reading locations.
+
+The native `tests/elyndra.mjs` regression first reproduced the missing hall interaction, then passed an actual 324-step walk through the existing north hall aisle, evidence requirement, existing 160-credit/55-XP study reward and service increment, Format-2 Continue, no duplicate reward through the outdoor copy, and refusal of dead, remote and obsolete-slot callbacks. Other local, campaign, asset and traffic cases remain passing. This is one functional building-service increment, not planetary completion or browser/device acceptance.
+
 ## Geography, people and activity
 
 | Region | Physical destination and gameplay |
