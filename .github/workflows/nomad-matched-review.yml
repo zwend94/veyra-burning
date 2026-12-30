@@ -1,0 +1,78 @@
+name: Nomad exact matched local-art review only
+on:
+  push:
+    branches: [diagnostic/nomad-matched-art-20261230]
+permissions:
+  contents: read
+concurrency:
+  group: nomad-matched-review-only
+  cancel-in-progress: false
+jobs:
+  matched:
+    name: Matched registered Nomad software render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: diagnostic
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 5f4417bd1bbd4c7b6026bc417d8aaafde6d9805d
+          path: runtime
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify both immutable source trees and copy comparison harness only
+        run: |
+          cd runtime
+          test "$(git rev-parse HEAD)" = "5f4417bd1bbd4c7b6026bc417d8aaafde6d9805d"
+          test "$(git rev-parse HEAD^{tree})" = "8c54a79bbb312e25c6b574980e48ecf550a79c07"
+          test "$(git rev-parse 9a280a63872539c0898861130a747ce54f763828^{tree})" = "e72855b2cdf4040ea78da4c556c59d9e5a8ef8e1"
+          git log -1 --format='commit %H, tree %T'
+          cp ../diagnostic/tools/nomad-matched-review.cjs tests/nomad-matched-review.cjs
+          cp ../diagnostic/tools/nomad-matched-review.html tests/nomad-matched-review.html
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install existing pinned browser dependency
+        working-directory: runtime
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Single matched model at desktop and phone profiles; preserve actual verdicts
+        working-directory: runtime
+        run: |
+          set -o pipefail
+          mkdir -p ../ci-results tests/shots
+          git log -1 --format='commit %H, tree %T' > ../ci-results/source.txt
+          rc=0
+          for profile in desktop phone; do
+            result=0
+            timeout 180 node tests/nomad-matched-review.cjs "$profile" 2>&1 | tee "../ci-results/$profile.log" || result=$?
+            printf '%s exit=%s\n' "$profile" "$result" | tee -a ../ci-results/verdicts.txt
+            test "$result" -eq 0 || rc=1
+          done
+          cp tests/shots/nomad-fidelity-*.png ../ci-results/ 2>/dev/null || true
+          git diff --exit-code -- . || rc=1
+          exit "$rc"
+      - name: Preserve actual raw matched screenshots and measurements
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nomad-matched-${{ github.run_attempt }}
+          path: ci-results/
+          if-no-files-found: warn
+          retention-days: 7
