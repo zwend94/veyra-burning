@@ -17,6 +17,21 @@ Status: implemented on `claude/youthful-dijkstra-hsepkl`, not merged or deployed
 | `js/asset-catalog.js` | `createAssetCatalog(packages).open(id)` leases only the canonical assets a package or its dependencies declare. `addManifestShard(rows)` in `js/asset-library.js` adds a package's own rows; the 256-row limit applies to each shard. |
 | `js/building.js` | `defineBuilding` holds identity, placement and collision. `mountBuilding` streams exterior and near-range interior rows through `placeAssets`, with stand-ins. Used on Habes (`habes-runtime.js`) and Kharuun (`kharuun-buildings.js`). |
 
+### If your work touches these systems
+
+This applies once #424 merges. Until then main still works the old way; branch from #424 only if you need these contracts.
+
+| If you | Then |
+| --- | --- |
+| Change zone in `js/main.js` | Use `zones.whenReady`, `zones.prepare` or `zones.enter`, never a zone's own `load` and `unload`. |
+| Write a test that travels | `await` the arrival (`VB.spawnAt`). In Node, `await prepareZone(zone)` before `load()`. Kharuun, Elyndra and Habes surfaces fetch code on first entry. After a reload and Continue, wait for `G.zone` before reading state. |
+| Read a hull's meshes | They exist only while its orbit is mounted. Dock, targets, size, collision and the `fore`, `aft` and `spin` anchors are always there. Attach extras to an anchor. |
+| Change a hull in `js/capitals.js` | Run `node tools/build-hull-plans.mjs` and commit `js/hull-plans.js`. |
+| Add or dress a station | Use `define(spec)` in that orbit's facilities. `dress` must be repeatable. Release what you create through the scope. |
+| Add a merchant, contact, residence, codex entry or anything a save names | Register it in code that loads at boot, not in a deferred scene module. |
+| Add an enterable building | Use `defineBuilding` and `mountBuilding`. |
+| Add scenery to Kharuun or Elyndra | Put meshes in the scene modules, and keep heavy imports out of `kharuun.js` and `elyndra.js`. |
+
 ### Decisions
 
 - **Save-facing data stays at boot.** Places, docks, links, merchants, contacts and residences register before any save is read. Only meshes and scene code are deferred.
