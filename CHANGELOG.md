@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: working clutter in the Footings
+- A repair bench by the Ratchet shack, stores beside the trade stalls and a seat by the golf table: tool chest, generator, rack, welding cart, trolley, drum, crates, fuel cans, stool, field radio, sofa and armchair.
+- They are solid, stand off the walking routes and gain detail up close at Medium and High graphics.
+- Models from [Poly Haven](https://polyhaven.com) (CC0), adapted for this game.
+
 ## Unreleased: closer detail on stations, shops and working craft
 - At Medium and High graphics, ten existing models gain real detail when you come near: the cargo tug, docking arm, station hub, habitat ring, hangar bay, Elyndra survey skiff, transit shelter, corner shop, dining booth and cargo crate.
 - The backs of the corner store, transit shelter, dining booth and crate are finished, stations and craft have stronger outlines, and surfaces that flickered at distance no longer do.

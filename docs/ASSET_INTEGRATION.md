@@ -158,6 +158,13 @@ The base manifest is full (256 of 256 rows) and stays that way. New production r
 - IDs never change when a row moves between catalogues, so saves are unaffected.
 - **Not yet done:** rows of a visited catalogue stay in memory until the page closes.
 
+## Imported CC0 props
+
+Twelve Poly Haven models are converted by Blender into the same textureless
+profile, with Medium and High tiers, in `manifest-workshop-props`. The
+[intake record](../tools/intake/README.md) has the commands, how to add one and
+what the conversion loses. They stand in the Footings (`FOOTINGS_PROPS`).
+
 ## What to watch
 
 - Frame cost on a phone has not been measured. Count instances: each model is one draw per material, per node.

@@ -51,6 +51,22 @@ For each future task, append a dated bounded evidence entry here or link its tas
 
 Production verification uses existing Vercel project/deployment/alias and Sentry release evidence; backend decisions inspect existing Railway/Supabase resources and local architecture before choosing one. This policy creates no parallel service, database, monitor, automation or deployment pipeline. Repository integration remains a scoped branch/PR with the existing Integration validation gate and release coordinator. No independent merge/deploy or alteration of active gameplay workers.
 
+## Asset intake run — 2026-12-30
+
+Claude Code cloud session, branch `claude/festive-dirac-rqpms3`. The owner asked
+for assets from free resources, Blender and other available plugins, and
+authorized their use. No paid call was made.
+
+| Tool | Actual result |
+|---|---|
+| Blender 4.2.23 LTS | Downloaded from download.blender.org (sha256 checked), run headless: 36 production GLBs through `tools/intake/blender.py`. |
+| Poly Haven public API | 12 CC0 models at 1k, pinned by sha256 in `tools/intake/polyhaven-lock.json`. |
+| Three.js 3D Viewer `learn_threejs` | Returns r181 basics; the game vendors r170. Nothing adopted from it. |
+| Meshy skill | Needs a browser sign-in this session does not have; not used. |
+| fal, Magnific | No tools exposed to this session; not used. |
+
+kenney.nl and poly.pizza refused requests (HTTP 403) from this environment.
+
 ## Historical audit — 2026-12-27
 
 The following records preserve prior evidence. They are not current connection/balance/quota assertions. The former procedural-first policy is superseded by root AGENTS.md; validation requirements remain binding.
