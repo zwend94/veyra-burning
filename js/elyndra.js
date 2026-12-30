@@ -2,11 +2,13 @@ import { acquireRegional } from './asset-library.js';
 import { ELYNDRA_SURFACE_VARIANTS } from './regional-asset-variants.js';
 import {VILLAGE_ROUTE} from './elyndra-reef-village-data.js';
 import {placeAssets} from './asset-places.js';
-import {createArchipelagoActivity,archipelagoMap} from './elyndra-archipelago-activity.js';
+import {OWNER,HOME} from './elyndra-catalog.js';
+import {shiftMap,compactMap,cinderPracticeMap,archipelagoMap,sidePoint,studyFor} from './elyndra-map-data.js';
+import {createArchipelagoActivity} from './elyndra-archipelago-activity.js';
 import {archipelagoHot,GEOGRAPHIC_SITES,GEOGRAPHIC_TRAILS} from './elyndra-archipelago.js';
 import {ARCHIPELAGO_PROPS} from './elyndra-scene-data.js';
-import {createCinderPractice,cinderPracticeMap} from './elyndra-cinder-practice.js';
-import {createCoastalShift,shiftMap} from './elyndra-shift.js';
+import {createCinderPractice} from './elyndra-cinder-practice.js';
+import {createCoastalShift} from './elyndra-shift.js';
 import {paintElyndraBasins as orbitalPaint} from './elyndra-orbital-art.js';
 import { createLocalGlobe } from './celestial-view.js';
 // One registration and self-contained local campaign for Elyndra. The main engine only imports this module.
@@ -14,23 +16,20 @@ import {G,THREE,V3} from './core.js';
 import {zoneRoot,addProvider,setFloor,lineClear,solid,groundAt} from './world.js';
 import {registerPlanet,registerZoneRuntime} from './universe.js';
 import {hotGround} from './elyndra-geography.js';
-import {createElyndraCompact,compactMap} from './elyndra-compact.js';
+import {createElyndraCompact} from './elyndra-compact.js';
 import {registerElyndraOrbit} from './elyndra-orbit.js';
 import {createElyndraAirTraffic} from './elyndra-air-traffic.js';
 import {ELYNDRA,EORBIT,TOP,RADIUS,CENTER,EDGE,REGIONS,CAMPAIGN,groundHeight,padPoint,spawnPoint,npcPoint,researchPoint,region,cleanElyndra,progress,dailySurvey,dailySurveyDue,rank,consultationStage,startConsultation,consultationWitness,concludeConsultation} from './elyndra-data.js';
-import {sidePoint,studyFor,readStudy,studied,submitted,submitStudy,charterAftermath} from './elyndra-studies.js';
+import {readStudy,studied,submitted,submitStudy,charterAftermath} from './elyndra-studies.js';
 import {makePerson,animatePerson,LOOKS} from './people.js';
-import {registerMerchant} from './merchants.js';
-import {registerMarket} from './economy.js';
 import {grant,spend} from './commerce.js';
 import {note,bump} from './journal.js';
 import {addXp} from './rpg.js';
 import {ui} from './ui.js';
-import {registerGround,makeOwnedGround} from './ground.js';
-import {buildRover,ROVER,WHEEL_R} from './khrover.js';
+import {makeOwnedGround} from './ground.js';
 import {claimGround,groundRecord} from './vehicle-state.js';
 import {removeVehicle,placePlayer} from './player.js';
-import {storeItem,takeStored,registerLeasedResidence} from './safehouse.js';
+import {storeItem,takeStored} from './safehouse.js';
 import {linkNodes,populate} from './crowd.js';
 const root=zoneRoot(ELYNDRA),center=V3(...CENTER);
 const paint=orbitalPaint;
@@ -39,12 +38,6 @@ registerElyndraOrbit(makeGlobe);
 let scene=null,removeBoxes=null,removeFloor=null,handles=[],cast=[],cachedFlags,record,rover=null,companion=null,dressing=null,compact=null,coastalShift=null,coastalProps=null,cinderPractice=null,archipelagoActivity=null,airTraffic=null;
 export function flags(){if(cachedFlags!==G.flags||!record||G.flags.elyndra!==record){cachedFlags=G.flags;record=G.flags.elyndra=cleanElyndra(G.flags.elyndra);}return record;}
 const save=()=>G.api.save(), today=()=>Math.floor(Date.now()/86400000), near=(p,r=4)=>G.mode==='foot'&&G.zone===ELYNDRA&&G.player?.alive&&G.player.pos.distanceTo(V3(...p))<r;
-const LOCAL_STOCK={salvage:[['medkit',4],['repair_kit',5],['boost_charge',2],['circuit',8],['scrap',12]]};
-const COMMODITIES={crownwater:{medgel:.9,lumen:1.18,silk:1.1},'verdant-reach':{medgel:1.2,filters:1.15,saltroot:1.05},'shattered-coast':{coolant:.82,lumen:.9,filters:1.12}};
-for(const r of REGIONS){if(COMMODITIES[r.id])registerMarket({who:r.id+'-stores',world:ELYNDRA,zone:ELYNDRA,place:r.id,name:r.name+' Stores',mul:COMMODITIES[r.id]});registerMerchant({id:r.id+'-stores',name:r.name+' Stores',spec:r.kind==='salvage'?'salvage':'general',goods:!!COMMODITIES[r.id],who:COMMODITIES[r.id]?r.id+'-stores':null,place:r.id,zone:ELYNDRA,world:ELYNDRA,spot:[r.x+17,r.y,r.z-10],faction:'traders',purse:750,mul:1.02,buys:['utility','material','salvage','component'],stock:LOCAL_STOCK[r.kind]||[['medkit',4],['repair_kit',3],['boost_charge',2],['circuit',4],['scrap',5]],services:['repair','craft']});}
-registerLeasedResidence({id:'crownwater-residence',name:'Crownwater residence',zone:ELYNDRA,place:'Crownwater',price:900,owned:flags=>flags.elyndra?.residence});
-const OWNER={planet:ELYNDRA,id:'tide-runner'},HOME={pos:[-10,8+ROVER.rest,25],yaw:0};
-registerGround(ELYNDRA,'tide-runner',{spec:{...ROVER,name:'Tiderunner',max:20,boost:32,bodyHeight:3.4},build:()=>buildRover(0x74a49a),support:(x,z)=>{const h=groundHeight(x,z);return h>1&&!hotGround(x,z)?h:NaN;},maxRise:.8,maxDrop:.9,animate:(v,s,dt)=>v.wheels.forEach(w=>w.rotation.x-=s*dt/WHEEL_R)});
 const leave={t:'Leave'};
 function payStep(r){if(!progress(flags(),r.id))return false;grant({credits:90},'elyndra-step-'+r.act);addXp(45,'Elyndra charter');note(`${r.name}: an observation entered on the public charter.`);save();return true;}
 function finalChoice(choice){const f=flags();if(!progress(f,'crownwater',choice))return;G.api.metricMission?.('complete','elyndra-main');grant({credits:850,items:[['repair_kit',2]]},'elyndra-charter-complete');addXp(300,'Elyndra charter');bump('jobs');note(`Open Measure recommendation: ${choice}. The stone's authors remain unknown.`);save();ui.banner('Charter filed',`+850 credits · ${rank(f)}`,'mission-completed');}
