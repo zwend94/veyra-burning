@@ -1,6 +1,7 @@
 // Market Rise in the running game: leave for orbit and come back, change quality, fly low along the street, and count
 // who is walking on it. node tests/veyra-reentry.cjs [phone]   Software-browser evidence; not a device or frame-rate result.
-// Desktop goes round once: at High the software browser runs out of memory on a later return (the second here, the third on main 41386da without this street).
+// Keep two desktop returns. The owner's one-return software check passed, but at High a later return ran out of memory
+// (the second here, the third on pre-architecture main 41386da). This longer diagnostic remains outstanding.
 (async () => {
   const phone = process.argv[2] === 'phone', q = phone ? 0 : 2, [b, p] = await require('./lib.cjs').open(phone ? { w: 844, h: 390, touch: true } : { w: 960, h: 540 });
   let bad = 0; const ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; };
@@ -17,7 +18,7 @@
     }, q);
     const away = () => p.evaluate(async () => { VB.spawnAt('cinder'); for (let i = 0; i < 6; i++) VB.step(1 / 30); VB.draw(); const { fabricStats } = await import('/js/metropolitan-fabric.js'), s = fabricStats(); return { zone: VB.G.zone, street: s.street, models: s.models, cloth: s.cloth }; });
     const seen = [await look(q)]; console.log('first ', JSON.stringify(seen[0]));
-    for (let i = 0; i < (phone ? 3 : 1); i++) { const gone = await away(); ok(gone.zone !== 'city' && !gone.street && !gone.models && !gone.cloth, `away ${i + 1} ${JSON.stringify(gone)}`); seen.push(await look()); console.log('back  ', JSON.stringify(seen.at(-1))); }
+    for (let i = 0; i < (phone ? 3 : 2); i++) { const gone = await away(); ok(gone.zone !== 'city' && !gone.street && !gone.models && !gone.cloth, `away ${i + 1} ${JSON.stringify(gone)}`); seen.push(await look()); console.log('back  ', JSON.stringify(seen.at(-1))); }
     ok(seen.every(s => s.street && (phone ? s.models === 0 : s.models === seen[1].models)), 'the street and its models come back each time');
     console.log('geometries', seen.map(s => s.geometries).join(' '));
     if (!phone) { const low = await look(0), high = await look(2); ok(low.models === 0 && low.plain > 0, 'low keeps the plain fronts'); ok(high.models === seen[1].models && high.plain === 0, 'high brings the models back'); }
