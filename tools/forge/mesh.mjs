@@ -61,8 +61,9 @@ export function createMesh({ minCut = 0, coarse = false } = {}) {
   function box(x0, x1, y0, y1, z0, z1, colour, { cut = 0, open = [], m, wear = .5, ao } = {}) {
     const lo = [x0, y0, z0], hi = [x1, y1, z1], g = ++group;
     const b = cut < minCut ? 0 : Math.min(cut, (x1 - x0) / 2.2, (y1 - y0) / 2.2, (z1 - z0) / 2.2);
-    const v = (s, axis) => s.map((q, k) => (q ? hi[k] : lo[k]) + (k === axis ? 0 : q ? -b : b));
     const shut = (k, q) => open.includes((q ? '+' : '-') + 'xyz'[k]), flat = [], edge = [];
+    // Sides run right up to an open face instead of stopping at its bevel.
+    const v = (s, axis) => s.map((q, k) => (q ? hi[k] : lo[k]) + (k === axis || shut(k, q) ? 0 : q ? -b : b));
     for (let a = 0; a < 3; a++) {
       const [u, w] = [0, 1, 2].filter(k => k !== a);
       for (const q of [0, 1]) {
@@ -100,14 +101,15 @@ export function createMesh({ minCut = 0, coarse = false } = {}) {
     if (caps[1]) end(rings.at(-1), rings.length, false);
   }
   // Turned part about an axis through (u,w): rows of [distance along, radius].
-  function lathe(axis, u, w, rows, colour, { n = 12, turn = .5, m, crease = 50, caps = [true, true], wear } = {}) {
+  // `bore` turns it to face the axis, for a recess listed from the mouth inward.
+  function lathe(axis, u, w, rows, colour, { n = 12, turn = .5, m, crease = 50, caps = [true, true], wear, bore = false } = {}) {
     const k = 'xyz'.indexOf(axis);
     const rings = rows.map(([a, r]) => Array.from({ length: n }, (_, i) => {
       const t = Math.PI * 2 * (i + turn) / n, q = [u + r * Math.cos(t), w + r * Math.sin(t)];
       q.splice(k, 0, a); return q;
     }));
     const rising = rows.at(-1)[0] >= rows[0][0];
-    loft(rings, colour, { m, crease, caps, wear, flip: (k === 1) === rising });
+    loft(rings, colour, { m, crease, caps, wear, flip: (k === 1) === rising !== bore });
   }
   // Round pipe through points; the ends stay open because they meet a wall.
   function pipe(points, r, colour, { n = 6, m = METAL } = {}) {

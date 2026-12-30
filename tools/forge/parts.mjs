@@ -9,6 +9,12 @@ export const cell = (q, u0, u1, v0, v1) => {
   return [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)];
 };
 
+// Flat patches by extents, corners anticlockwise from the side named.
+export const front = (x0, x1, y0, y1, z) => [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]];
+export const right = (x, y0, y1, z0, z1) => [[x, y0, z1], [x, y0, z0], [x, y1, z0], [x, y1, z1]];
+export const above = (x0, x1, y, z0, z1) => [[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]];
+export const below = (x0, x1, y, z0, z1) => [...above(x0, x1, y, z0, z1)].reverse();
+
 export function kit(k, c, d, seed) {
   const rnd = stream(seed), sides = n => d > 1 ? n : Math.max(6, Math.round(n * .5));
   const metal = (x0, x1, y0, y1, z0, z1, colour, o) => k.box(x0, x1, y0, y1, z0, z1, colour, { m: METAL, ...o });
@@ -92,14 +98,14 @@ export function kit(k, c, d, seed) {
     k.face(out > 0 ? [...plate].reverse() : plate, c.hull);
     for (const x of [x0 - .015, x1 - .125]) for (const y of [y0 - .015, y1 - .125]) for (const z of [z0 - .015, z1 - .125]) if (d > 1) metal(x + .008, x + .132, y + .008, y + .132, z + .008, z + .132, c.iron);
   }
-  function tank(axis, u, w, a0, a1, r, colour) {
-    const n = sides(16), e = r * .55;
+  function tank(axis, u, w, a0, a1, r, colour, n = sides(16)) {
+    const e = r * .55;
     k.lathe(axis, u, w, [[a0, r * .3], [a0 + e * .25, r * .7], [a0 + e, r], [a1 - e, r], [a1 - e * .25, r * .7], [a1, r * .3]], colour, { n, crease: 70 });
-    for (const t of [.3, .7]) { const a = a0 + (a1 - a0) * t; k.lathe(axis, u, w, [[a - .04, r * 1.045], [a + .04, r * 1.045]], c.iron, { n, m: METAL }); }
+    for (const t of [.3, .7]) { const a = a0 + (a1 - a0) * t; k.lathe(axis, u, w, [[a - .04, r * 1.02], [a + .04, r * 1.02]], c.iron, { n, m: METAL, caps: [false, false] }); }
   }
   // Round pressure door on a wall facing X.
-  function hatch(x, y, z, r, s = 1) {
-    const n = sides(20), at = t => x + s * t;
+  function hatch(x, y, z, r, s = 1, n = sides(20)) {
+    const at = t => x + s * t;
     k.lathe('x', y, z, [[at(-.05), r * 1.16], [at(.05), r * 1.16], [at(.075), r * 1.1], [at(.075), r], [at(.02), r * .95]], i => i < 3 ? c.trim : c.iron, { n, caps: [false, false] });
     k.lathe('x', y, z, [[at(.02), r * .95], [at(.05), r * .8], [at(.05), r * .4]], c.hullB, { n, caps: [false, false] });
     k.lathe('x', y, z, [[at(.05), r * .4], [at(.075), r * .36]], c.steel, { n, m: METAL, caps: [false, false] });
@@ -117,5 +123,40 @@ export function kit(k, c, d, seed) {
       k.pipe([[0, r * .1, 0], [0, r * .55, 0]], r * .04, c.steel, { n: 5 });
     });
   }
-  return { k, c, d, rnd, sides, metal, lamp, plates, pane, louvres, thruster, jets, truss, container, tank, hatch, rail, dish, shade };
+  // Wall of a round module about Y or Z, one flat patch per side. Patch i is
+  // centred on angle i/n of a turn from +X; r0 and r1 are the end radii.
+  function drum(axis, u, w, [a0, r0], [a1, r1], n, fn) {
+    for (let i = 0; i < n; i++) {
+      const p = (t, r, a) => { const q = Math.PI * 2 * t / n, m = u + r * Math.cos(q), o = w + r * Math.sin(q); return axis === 'y' ? [m, a, o] : [m, o, a]; };
+      fn(axis === 'y' ? [p(i + .5, r0, a0), p(i - .5, r0, a0), p(i - .5, r1, a1), p(i + .5, r1, a1)] : [p(i - .5, r1, a1), p(i - .5, r0, a0), p(i + .5, r0, a0), p(i + .5, r1, a1)], i);
+    }
+  }
+  // Padded upholstery in rounded channels along X.
+  function cushion(x0, x1, y0, y1, z0, z1, colour, channels, along = 'x') {
+    const n = d > 1 ? channels : Math.max(1, Math.round(channels / 3)), g = .004;
+    const [a, b] = along === 'x' ? [x0, x1] : [z0, z1], s = (b - a) / n;
+    for (let i = 0; i < n; i++) {
+      const e = [a + i * s + g, a + (i + 1) * s - g], o = { cut: Math.min(.05, s * .3), wear: .35 };
+      if (along === 'x') k.box(...e, y0, y1, z0, z1, shade(colour, .95 + rnd() * .1), o); else k.box(x0, x1, y0, y1, ...e, shade(colour, .95 + rnd() * .1), o);
+    }
+  }
+  // Rows of bars standing for writing: an invented script, never real words.
+  function glyphs(quad, lines, colour, { fill = .75, odd = null } = {}) {
+    for (let j = 0; j < lines; j++) {
+      const v0 = 1 - (j + .8) / lines, v1 = 1 - (j + .2) / lines, end = .35 + rnd() * .6;
+      for (let u = .03; u < end;) {
+        const w = Math.min(end - u, .05 + rnd() * .16); if (w < .02) break;
+        k.face(cell(quad, u, u + w, v0, v0 + (v1 - v0) * fill), odd && j === 0 ? odd : colour, { m: GLOW }); u += w + .03;
+      }
+    }
+  }
+  // Goods for a shelf: jars, tins and cartons standing on y, facing +Z.
+  function goods(x0, x1, y, z0, z1, h, tones) {
+    for (let x = x0 + .04; x < x1 - .1;) {
+      const w = Math.min(x1 - x - .02, (.13 + rnd() * .2) * (d > 1 ? 1 : 2)), tall = h * (.5 + rnd() * .42), tone = shade(tones[Math.floor(rnd() * tones.length)], .8 + rnd() * .35), kind = rnd();
+      if (kind < .4 && d > 1) { const r = Math.min(.09, w / 2), m = (z0 + z1) / 2; k.lathe('y', x + r, m, [[y, r], [y + tall * .72, r], [y + tall, r * .5]], tone, { n: 6, caps: [false, true] }); x += r * 2 + .03; }
+      else { k.box(x, x + w, y, y + tall, z0 + .03, z1 - .03 - rnd() * .05, tone, { open: ['-y', '-z'] }); x += w + .03 + rnd() * .05; }
+    }
+  }
+  return { k, c, d, rnd, drum, cushion, glyphs, goods, sides, metal, lamp, plates, pane, louvres, thruster, jets, truss, container, tank, hatch, rail, dish, shade };
 }

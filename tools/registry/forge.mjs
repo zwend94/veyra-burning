@@ -12,4 +12,18 @@ const made = (variantOf, folder, family, category, title, facing, use) => [1, 2]
 export const rows = Object.fromEntries([
   ...made('cargo-tug', 'ships', 'orbital', 'spacecraft', 'Cargo tug', '-Z',
     'Existing civil traffic in every orbit; glazed crew block, girder spine, clamped freight pods and drive bells.'),
+  ...made('elyndra-monitoring-skiff', 'ships', 'civilian-orbital', 'spacecraft', 'Elyndra monitoring skiff', '-Z',
+    'Existing Elyndra survey craft; glazed wheelhouse, instrument outriggers and a railed working deck.'),
+  ...made('docking-arm', 'buildings', 'orbital', 'building', 'Docking arm', '+Z',
+    'Existing station arms; ribbed pressure tube, window strips, soft-dock ring, claws and service strut.'),
+  ...made('station-hub', 'buildings', 'orbital', 'building', 'Free station hub', 'radial',
+    'Existing civil stations; window decks, ribbed belt, control room, tank farm and four docking ports.'),
+  ...made('metro-corner-storefront', 'buildings', 'metropolis-modular', 'building', 'Corner store shell', '+Z',
+    'Existing Zenith corner shops; stocked back walls, glazed display bays, sign band and roof plant. Both entrances stay open.'),
+  ...made('transit-stop', 'props', 'metropolis', 'interior', 'Transit shelter', '+Z',
+    'Existing pavement shelters; glazed back, slatted bench, lit soffit and route board.'),
+  ...made('zenith-dining-booth', 'interiors', 'zenith-modular', 'interior', 'Zenith dining booth', '+Z',
+    'Existing public seating; channelled upholstery, laid table and lamp rail.'),
+  ...made('cargo-crate', 'props', 'furniture', 'interior', 'Cargo crate', '+Z',
+    'Existing crates in hangars, markets and holds; moulded case with castings, latches and webbing.'),
 ]);

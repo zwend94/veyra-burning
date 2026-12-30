@@ -16,10 +16,10 @@ const slots = { 'Workshop matte': MATTE, 'Screen and strip glow': GLOW, 'Brushed
 let failed = 0;
 for (const [id, row] of Object.entries(rows).reverse()) {
   if (only.length && !only.includes(row.variantOf)) continue;
-  const started = performance.now(), { build, profile, reach, grime } = GENERATORS[row.variantOf];
+  const started = performance.now(), { build, profile, reach, grime, minCut = .05 } = GENERATORS[row.variantOf];
   const base = listed.find(a => a.id === row.variantOf), original = readFileSync(base.path);
   const materials = JSON.parse(original.toString('utf8', 20, 20 + original.readUInt32LE(12))).materials;
-  const mesh = createMesh(row.qualityTier > 1 ? {} : { minCut: .05, coarse: true }); build(mesh, PROFILES[profile], row.qualityTier);
+  const mesh = createMesh(row.qualityTier > 1 ? {} : { minCut, coarse: true }); build(mesh, PROFILES[profile], row.qualityTier);
   const { bytes, triangles, warnings } = await encode(id, bake(mesh, { reach, grime, floor: base.boundsM[0][1], seed: row.variantOf }), materials.map(m => slots[m.name]));
   const made = await describeProductionAsset(bytes, row), fits = JSON.stringify(made.boundsM) === JSON.stringify(base.boundsM);
   console.log(JSON.stringify({ id, was: base.triangles, triangles, bytes: bytes.length, geometryBytes: made.geometryBytes, draws: made.draws, warnings, ms: Math.round(performance.now() - started) }));

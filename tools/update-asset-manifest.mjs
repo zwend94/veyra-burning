@@ -51,7 +51,13 @@ for(const file of existsSync(own)?readdirSync(own).filter(f=>f.endsWith('.mjs'))
     taken.add(id);added[id]=row;
   }
 }
-for(const [id,row] of Object.entries(added)){
+// A variant is checked against its original, which a later file may register.
+const known=new Set(assets.map(a=>a.id)),ordered=[],late=[];
+for(const entry of Object.entries(added)){
+  if(entry[1].variantOf&&!known.has(entry[1].variantOf)){late.push(entry);continue;}
+  known.add(entry[0]);ordered.push(entry);
+}
+for(const [id,row] of [...ordered,...late]){
   const path='assets/'+row.path+'.glb',b=readFileSync(path);
   let metrics, profile = {};
   if(row.profile==='gltf2'){

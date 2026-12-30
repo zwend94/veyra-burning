@@ -76,3 +76,49 @@ export function cargoTug(k, c, d) {
   t.dish(-.95, 1.98, -3.2, .52, -.5); k.pipe([[-.95, 1.78, -3.2], [-.95, 2.02, -3.2]], .06, c.steel, { n: 6 });
   for (const [x, h] of [[1.1, 2.75], [1.35, 2.45]]) k.pipe([[x, 1.75, -3.6], [x, h, -3.6]], .018, c.steel, { n: 4 });
 }
+
+// Marine survey skiff: broad low hull, glazed wheelhouse, two instrument
+// outriggers on foil struts and an open working deck aft.
+export function surveySkiff(k, c, d) {
+  const t = kit(k, c, d, 'survey-skiff'), { metal, lamp, plates, pane } = t, low = .14, high = .1;
+  const hull = [section(-3.99, 1.1, -.16, .16, { low: .08, high: .08 }), section(-3.72, 1.7, -.34, .3, { low: .16, high }), section(-2.2, 2.35, -.45, .4, { low, high }), section(-.5, 2.86, -.45, .4, { low, high }), section(1.2, 2.62, -.45, .4, { low, high }), section(2.75, 2.2, -.4, .4, { low, high }), section(3, 2.0, -.3, .32, { low, high })];
+  k.loft(hull, (r, s) => r >= 1 && r <= 4 && [1, 3, 7].includes(s) ? null : s === 5 || s === 4 || s === 6 ? c.trim : r === 0 && s === 1 ? c.hullB : c.hull, { crease: 28 });
+  for (let r = 1; r <= 4; r++) {
+    plates(flank(hull, r, 1), 4, 2, c.hull, { odd: c.hullB });
+    for (const s of [3, 7]) { const q = flank(hull, r, s); plates(cell(q, 0, 1, s === 3 ? .0 : .62, s === 3 ? .38 : 1), 2, 1, c.hull); plates(cell(q, 0, 1, s === 3 ? .38 : 0, s === 3 ? 1 : .62), 2, 1, c.accent); }
+  }
+  // Bow: rub rail, observation ports, mooring eye.
+  for (const x of [-.95, -.32, .32, .95]) pane([[x + .27, -.12, -4], [x - .27, -.12, -4], [x - .27, .1, -4], [x + .27, .1, -4]], { border: .04, deep: .05, frame: c.second });
+  k.pipe([[-2.42, .3, -2.2], [-1.76, .24, -3.74], [-1.15, .13, -3.95], [1.15, .13, -3.95], [1.76, .24, -3.74], [2.42, .3, -2.2]], .04, c.rubber, { n: 6, m: MATTE });
+  // Wheelhouse.
+  const house = [section(-3.05, 1.12, .3, .44, { low: .02, high: .04 }), section(-2.35, 1.3, .3, .8, { low: .02, high: .1 }), section(-2.15, 1.34, .3, .86, { low: .02, high: .12 }), section(-.75, 1.4, .3, .86, { low: .02, high: .12 }), section(-.4, 1.25, .3, .62, { low: .02, high: .1 })];
+  k.loft(house, (r, s) => (r === 0 && s === 1) || (r === 2 && [1, 3, 7].includes(s)) ? null : s === 1 || s === 0 || s === 2 ? c.accent : c.hull, { crease: 28 });
+  const wind = flank(house, 0, 1); for (let i = 0, n = d > 1 ? 5 : 3; i < n; i++) pane(cell(wind, i / n, (i + 1) / n, .08, .96), { border: .04, deep: .04, frame: c.accent });
+  k.face(cell(wind, 0, 1, 0, .08), c.accent); k.face(cell(wind, 0, 1, .96, 1), c.accent); plates(flank(house, 2, 1), 3, 2, c.accent);
+  for (const s of [3, 7]) { const q = flank(house, 2, s), a = s === 3 ? [.12, .86] : [.14, .88]; k.face(cell(q, 0, 1, 0, a[0]), c.hull); k.face(cell(q, 0, 1, a[1], 1), c.hull); for (let i = 0; i < 3; i++) { const u = cell(q, 0, 1, a[0], a[1]); pane(cell(u, i / 3, (i + 1) / 3, 0, 1), { border: .045, deep: .035, frame: c.hull, lit: i === 1 ? c.warm : null }); } }
+  k.box(-1.24, 1.24, .845, .875, -2.3, -2.1, c.trim, { cut: .012 });
+  // Roof gear stays at or below the published height.
+  k.lathe('y', -.55, -1.4, [[.85, .22], [.875, .24], [.9, .16]], c.hull, { n: t.sides(16), crease: 60 }); metal(.3, .85, .86, .89, -1.7, -1.2, c.dark, { cut: .01 }); lamp(.42, .5, .88, .9, -1.0, -.92, c.port);
+  k.both(s => {
+    // Outrigger: faired pod, sensor nose, foil struts, glow strip, wash duct.
+    const pod = [section(-2.35, .2, -.2, 0, { low: .07, high: .07, x: 3.4 }), section(-2.0, .45, -.28, .05, { low: .1, high: .1, x: 3.4 }), section(-1.2, .55, -.3, .06, { low: .1, high: .1, x: 3.4 }), section(1.9, .55, -.3, .06, { low: .1, high: .1, x: 3.4 }), section(2.75, .3, -.22, .02, { low: .08, high: .08, x: 3.4 })];
+    k.loft(pod, (r, i) => r === 2 && i === 1 ? null : r === -1 ? c.glass : i >= 4 && i <= 6 ? c.trim : r === 0 ? c.second : c.accent, { crease: 35 });
+    plates(flank(pod, 2, 1), 2, 5, c.accent, { odd: c.hull });
+    for (const z of [-1.15, .85]) k.loft([[2.2, .16, .06], [2.98, .1, .03]].map(([x, w, h]) => [[x, .02 + h, z - w * 2], [x, .02 + h, z + w * 2], [x, .02 - h, z + w * 3], [x, .02 - h, z - w * 3]]), c.hullB, { crease: 30, caps: [false, false], flip: true });
+    k.box(3.02, 3.78, .05, .2, -1.95, -.85, c.dark, { cut: .04, m: METAL }); for (const z of d > 1 ? [-1.72, -1.4, -1.08] : [-1.4]) k.lathe('y', 3.4, z, [[.2, .13], [.225, .13], [.23, .09], [.21, .02]], c.glass, { n: t.sides(14), m: METAL, caps: [false, true] });
+    lamp(3.14, 3.66, .075, .11, 1.25, 1.55, c.cool); lamp(3.9, 3.945, -.14, -.08, -.6, .9, s > 0 ? c.starboard : c.port);
+    k.box(3.9, 3.95, -.2, -.02, -.8, 1.1, c.dark, { cut: .01, open: ['-x'] });
+    k.lathe('z', 3.4, -.1, [[2.7, .15], [2.9, .19], [2.92, .14], [2.75, .1]], c.iron, { n: t.sides(14), m: METAL, caps: [false, true] });
+    // Guard rail and cleats along the working deck.
+    const rail = [[2.42, .74, -.3], [2.5, .74, .6], [2.3, .74, 1.7], [2.0, .74, 2.6]];
+    t.rail(rail, rail.map(p => [p, [p[0], .38, p[2]]]), .022, c.second);
+    // Drive ducts.
+    k.lathe('z', 1.35, -.02, [[2.85, .3], [3.08, .27], [3.08, .22], [2.96, .2]], c.iron, { n: t.sides(18), m: METAL, caps: [false, false], crease: 30 }); k.lathe('z', 1.35, -.02, [[2.97, .2], [2.99, .05]], c.cool, { n: t.sides(18), m: GLOW });
+  });
+  k.box(-1.0, 1.0, -.26, .1, 2.95, 3.08, c.dark, { cut: .03 }); lamp(-.9, .9, -.18, .02, 3.06, 3.125, c.cool);
+  // Deck: planked well, sample bench, tanks, winch and drum.
+  for (let i = 0, n = d > 1 ? 9 : 5; i < n; i++) { const s = 3.3 / n; k.box(-1.65 + i * s + .01, -1.65 + (i + 1) * s - .01, .4, .43, .1, 2.6, c.wood, { cut: .008, open: ['-y'] }); }
+  k.box(-.72, .72, .43, .65, 1.0, 1.75, c.second, { cut: .03, m: METAL }); for (const x of d > 1 ? [-.48, -.16, .16, .48] : [-.32, .32]) { k.lathe('y', x, 1.38, [[.65, .11], [.72, .11], [.74, .08]], c.hull, { n: t.sides(14), crease: 40 }); lamp(x - .03, x + .03, .52, .58, 1.745, 1.76, c.cool); }
+  k.both(() => t.tank('z', 1.32, .6, .35, 1.5, .17, c.hull));
+  k.lathe('x', .58, 2.25, [[-.42, .2], [-.38, .2], [-.38, .12], [.38, .12], [.38, .2], [.42, .2]], r => r === 2 ? c.hazard : c.iron, { n: t.sides(18), m: METAL }); for (const x of [-.5, .5]) k.box(x - .04, x + .04, .42, .68, 2.1, 2.4, c.dark, { cut: .02 });
+}

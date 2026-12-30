@@ -1,0 +1,59 @@
+// Matched pictures at real placements in the running game: the original model
+// and its detail variant from the same eye, light and frame settings.
+// node tools/forge/capture-native.cjs [name ...]   (browser required)
+const { run, rendererName } = require('../../tests/lib.cjs');
+const fs = require('node:fs'), path = require('node:path');
+const only = process.argv.slice(2), out = path.join(__dirname, '../../tests/shots');
+
+// zone, place to arrive at, model row, eye and aim offsets in metres.
+const SCENES = {
+  'station-hub': { spawn: ['cinder', 'space'], at: [1150, 420, -650], eye: [-38, 16, 52], aim: [0, 1, 0] },
+  'docking-arm': { spawn: ['cinder', 'space'], at: [1150, 420, -606], eye: [18, 6, 44], aim: [0, 0, 20] },
+  'cargo-tug': { spawn: ['cinder', 'space'], at: [1159, 417, -558], eye: [14, 6, 17], aim: [0, 0, 0] },
+  'metro-corner-storefront': { spawn: ['concord'], metro: 0, eye: [7.5, 2, 10.5], aim: [-.4, 2.1, 0] },
+  'transit-stop': { spawn: ['concord'], metro: 0, eye: [-3, 1.9, 6.2], aim: [.2, 1.3, 0] },
+  'zenith-dining-booth': { spawn: ['footings'], footings: 1, eye: [-3.4, 2.4, 2.2], aim: [0, .7, 0] },
+};
+run(async p => {
+  const errors = []; p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  const report = { renderer: await rendererName(p), scenes: {} };
+  await p.evaluate(() => { VB.G.story = 99; VB.G.flags.orbit = 1; VB.G.flags.flown = 1; VB.missions.start(); VB.G.quality = 2; VB.configureGraphics({ shaderTier: 1, shadowSize: 1024, pixelRatio: 2 }); });
+  for (const [id, s] of Object.entries(SCENES)) {
+    if (only.length && !only.includes(id)) continue;
+    await p.evaluate(spawn => VB.spawnAt(...spawn), s.spawn); await p.settleScene();
+    for (const tier of ['base', 'detail']) {
+      const seen = await p.evaluate(async ({ id, s, tier }) => {
+        const { G, cam, env, scene, renderer } = VB, { V3 } = await import('/js/core.js');
+        const metro = await import('/js/metro.js'), { orbitFor } = await import('/js/universe.js'), foot = await import('/js/footings.js');
+        let at = s.at, turn = 0;
+        if (s.metro != null) { const { parts } = await import('/js/metro-plan.js'), row = parts.filter(q => q.shape === 'anchor' && q.slot === id)[s.metro]; at = row.at; turn = row.ry || 0; }
+        if (s.footings) { const pl = G.places.find(q => q.id === 'footings'), [x, z] = foot.FOOTINGS_SEATING[0].at; at = [pl.x + x, pl.y, pl.z + z]; }
+        const place = o => V3(...o).applyAxisAngle(V3(0, 1, 0), turn).add(V3(...at)), eye = place(s.eye), aim = place(s.aim);
+        env.t = .3; env.force = 0;
+        const shown = () => { let n = null; scene.traverseVisible(o => { if (!n && o.userData.assetVariantId && o.userData.placementId === id && o.position.distanceTo(V3(...at)) < .5) n = o.userData.assetVariantId; }); return n; };
+        VB.step(0);
+        let model = null;
+        for (let i = 0; i < 160; i++) {
+          cam.position.copy(eye); cam.lookAt(aim); cam.updateMatrixWorld();
+          if (s.metro != null) { // the resolver reads the eye, so the original is held by looking from further off
+            const from = tier === 'base' ? eye.clone().add(V3(0, 70, 0)) : eye; metro.updateMetro(from, .6, 2);
+            const have = metro.metroStats(); model = have.details.includes(id + '-high') ? id + '-high' : have.assetSlots.includes(id) ? id : null;
+          } else {
+            G.quality = tier === 'base' ? 0 : 2;
+            if (s.footings) foot.updateFootings(cam.position, 0); else orbitFor(G.zone)?.update?.(0, cam.position);
+            model = shown(); G.quality = 2;
+          }
+          if (model === (tier === 'base' ? id : id + '-high')) break;
+          await new Promise(r => setTimeout(r, 40));
+        }
+        scene.updateMatrixWorld(true); renderer.info.reset(); VB.draw();
+        return { model, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, gl: renderer.getContext().getError() };
+      }, { id, s, tier });
+      (report.scenes[id] ??= {})[tier] = seen;
+      await p.evaluate(() => { document.querySelectorAll('body > *:not(canvas)').forEach(n => { n.style.visibility = 'hidden'; }); });
+      await p.screenshot({ path: path.join(out, `forge-native-${id}-${tier}.png`) });
+    }
+  }
+  report.errors = errors.slice(0, 5);
+  fs.writeFileSync(path.join(out, 'forge-native.json'), JSON.stringify(report, null, 1)); console.log(JSON.stringify(report));
+}, { w: 960, h: 600 });
