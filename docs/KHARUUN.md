@@ -18,6 +18,12 @@ This document is the planetary design for all six regions and the five-act campa
 
 Ashwater and Verdant Wells are built; Forgotten Reach is implemented on the regional branch. The desert it stands in is a sketch of what Glass Expanse would be, at the scale the prototype's budget allows — not a claim that the other region exists.
 
+## Public reclamation hall service (PT-028 slice)
+
+The existing furnished, north-door Irongrave Public Reclamation Hall now offers a contextual public collection counter at its existing chart position. It opens the same Irongrave Supply register, not a second merchant or stock ledger; the original external supply counter and Cato Merr remain at their existing locations. This adds one functional service to one previously accessible building, not complete settlement-wide storefront coverage.
+
+Native `node tests/kharuun-frontier.mjs` first reproduced the missing hall handle, then verified its original entrance using 240 collision-solver walking steps, native interaction and choice, shared stock/actual charged price and one received item, Format-2 write/Continue, and rejection of remote, dead, prior-session and disposed callbacks. Existing campaign, regional movement, fitting leases and green-region traffic tests also passed on the reconciled tree. Browser/physical-device evidence for this specific new prompt is not claimed.
+
 ## The campaign: "The Thirsting World" (provisional title, five acts)
 
 A planet defined by water scarcity, caught between Dominion metering, Verdant Wells' leverage over everyone downstream, and something old under the sand that the Hush remembers and the Dominion would rather it didn't.

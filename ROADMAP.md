@@ -15,6 +15,17 @@ The permanent base game opens on five interconnected starting planets. Expanded 
 
 ## Master development sequence
 
+**Gameplay and playtest remediation checkpoint — 2026-12-29 18:22 CST.**
+
+36 independently reviewed gameplay PRs and two checkpoint/ledger PRs were merged from the 17:29 starting main. Public production was independently READY at `8dece14b50bd1893f1f7d5ea704250535c820c52` during this snapshot. Current #405-derived [54-ticket register](docs/BASE_GAME_IMPLEMENTATION_HANDOFF.md) explicitly excludes PT001; the dedicated audit owner updates individual acceptance and ownership every 30 minutes. No original roadmap order, stable IDs, release gates or budget limits were changed.
+
+The current original-scope verified requirements include desktop side-objective binding (PT003), distinct active purple waypoint (PT009), original interactive Kharuun racing minigame (PT032), tutorial-only Kharuun skip eligibility and actual Kharuun route (PT036), current mobile navigation/discoverability (PT044). Separate physical-device, whole campaign and optional expanded feature acceptance remain open. PT002 actual pointer-lock access gap is being corrected; do not close it from the earlier native test alone.
+
+Independent released gameplay advances include mobile authored guidance, player-controlled approach copy, persistent rescue/Zenith terms, meaningful companion/merchant/residence/field activity, distinct civilian traffic and navigation. #410 existing Chart Assembly shop now has actual compact accessible service and matched authored native counter; #412 and #418 bounded ordinary regional atmosphere routes passed current software flight caps. #416/#419 refine real registered desert vehicle geometry at unchanged native model costs. See the exact [release/diagnostic table](QA_REPORT.md) for differences between native, seeded/software and physical evidence.
+
+Architecture coordination: #417 (planet workbench, tooling only) and #420 (18 frontage assets, no placements) are external drafts and not merged. Their file ownership has been acknowledged in PR comments. No claim of started or completed shared renderer/world redesign. Habes art/architecture owners retain collision/streaming and shared asset registration: [precise signs, NPC and greenhouse art handoff](https://github.com/zwend94/veyra-burning/pull/405#issuecomment-8204469226); actual PT049/PT053 native repro [artifact](https://github.com/zwend94/veyra-burning/tree/review-only/pt049-pt053-habes-collision-native/docs/evidence/pt049-pt053) still open. PT005 central lift absent; front native walking routes pass, Crown collision requires architecture clearance. PT025 swimming requires shared movement/water contract. No new worlds activated.
+
+
 **Gameplay integration checkpoint — 2026-12-29 17:52 CST.**
 
 21 independently reviewed gameplay PRs were squash-merged after exact required Integration and Acceptance passed. At this checkpoint main and public production READY matched `56c846617b8215040aa20417c632bc3fc4b5dc78`. Shipping #379 architecture and saves remain intact. Claude owns architecture redesign; Dot continues independent gameplay and verification. No milestone is closed solely by this batch. PT001 is excluded from the new remaining-playtest program; PT002–055 receive individual evidence and ownership audit in [the canonical playtest crosswalk](docs/BASE_GAME_IMPLEMENTATION_HANDOFF.md).

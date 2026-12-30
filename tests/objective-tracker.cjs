@@ -17,7 +17,7 @@ const factory = vm.runInContext(source.slice(source.indexOf('function objectiveT
 const owner = () => ({ insertBefore() {}, listeners: [], addEventListener(k, f) { this.listeners.push(f); }, dispatchEvent(e) { this.listeners.forEach(f => f(e)); } });
 const expire = () => { for (const [id, fn] of [...timers]) { timers.delete(id); fn(); } };
 const tracker = (parent, label) => {
-  const panel = element(), index = controls.length, update = factory(parent, panel, label, label === 'Side objective' ? 'L' : undefined);
+  const panel = element(), index = controls.length, update = factory(parent, panel, label, label === 'Side objective' ? 'L' : 'Y');
   return { panel, update, restore: controls[index], close: controls[index + 1], summary: summaries.at(-1) };
 };
 const check = (t, expanded, present = true) => {
@@ -101,13 +101,18 @@ coarse.matches = false;
 const shortcutOwner = owner(), primary = tracker(shortcutOwner, 'Mission'), secondary = tracker(shortcutOwner, 'Side objective');
 assert.equal(secondary.restore.attrs['aria-keyshortcuts'], 'L');
 assert.equal(secondary.close.attrs['aria-keyshortcuts'], 'L');
-assert.equal(primary.restore.attrs['aria-keyshortcuts'], undefined);
+assert.equal(primary.restore.attrs['aria-keyshortcuts'], 'Y');
+assert.equal(primary.close.attrs['aria-keyshortcuts'], 'Y');
+assert.equal(primary.restore.label, 'Mission · Y');
+assert.equal(primary.close.label, 'Hide · Y');
+assert.equal(mobile.restore.label, 'Mission');
+assert.equal(mobile.restore.attrs['aria-keyshortcuts'], undefined);
 const dispatcher = new EventTarget(); dispatcher.tagName = 'DIV';
 const state = { mode:'foot', player:{alive:true}, frozen:false, skip:false, crossing:false };
 const modalStack = [], doc = {activeElement:null};
-Object.assign(ctx, { G:state, H:{trackJob:secondary.update}, hudEl:{hidden:false}, stack:modalStack, document:doc,
+Object.assign(ctx, { G:state, H:{trackJob:secondary.update,trackObjective:primary.update}, hudEl:{hidden:false}, stack:modalStack, document:doc,
   addEventListener:(...args)=>dispatcher.addEventListener(...args), performance:{now:()=>1000} });
-vm.runInContext(source.slice(source.indexOf('function sideObjectiveShortcut('),source.indexOf('let padOn = false,')),ctx);
+vm.runInContext(source.slice(source.indexOf('function objectiveShortcut('),source.indexOf('let padOn = false,')),ctx);
 const press = (code='KeyL',fields={}) => {
   const e = new Event('keydown',{cancelable:true});
   Object.assign(e,{code,...fields}); dispatcher.dispatchEvent(e); return e.defaultPrevented;
@@ -121,21 +126,34 @@ for(const flags of [{repeat:true},{ctrlKey:true},{metaKey:true},{altKey:true},{s
   assert.equal(press('KeyL',flags),false); check(secondary,true);
 }
 assert.equal(press('KeyM'),false); check(secondary,true);
-doc.activeElement={isContentEditable:true}; assert.equal(press(),false); check(secondary,true);
+// Desktop canvas pointer capture does not prevent a normal key event.
+assert.equal(press('KeyY'),true); check(primary,true); check(secondary,true);
+primary.update({...objective,text:'Return to the dock',sub:'1 / 2'}); check(primary,true);
+expire(); check(primary,true);
+assert.equal(press('KeyY'),true); check(primary,false); check(secondary,true);
+primary.update({...objective,text:'Return to the dock',sub:'2 / 2'}); check(primary,false);
+for(const flags of [{repeat:true},{ctrlKey:true},{metaKey:true},{altKey:true},{shiftKey:true},{isComposing:true}]) {
+  assert.equal(press('KeyY',flags),false); check(primary,false); check(secondary,true);
+}
+doc.activeElement={isContentEditable:true}; assert.equal(press(),false); assert.equal(press('KeyY'),false); check(primary,false); check(secondary,true);
 doc.activeElement={closest:()=>true}; assert.equal(press(),false); doc.activeElement=null;
 for(const [key,value] of [['frozen',true],['crossing',true],['skip',true],['mode','title']]){
   const prior=state[key]; state[key]=value; assert.equal(press(),false); check(secondary,true); state[key]=prior;
 }
 state.player.alive=false; assert.equal(press(),false); state.player.alive=true;
 ctx.hudEl.hidden=true; assert.equal(press(),false); ctx.hudEl.hidden=false;
-coarse.matches=true; assert.equal(press(),false); coarse.matches=false;
+coarse.matches=true; assert.equal(press(),false); assert.equal(press('KeyY'),false); coarse.matches=false;
 let modalL=0;
 modalStack.push({kind:'map',t0:0,key:e=>{if(e.code==='KeyL'){modalL++;return true;}return false;}});
-press(); assert.equal(modalL,1); check(secondary,true); modalStack.pop();
+press(); assert.equal(modalL,1); check(secondary,true); press('KeyY'); check(primary,false); modalStack.pop();
 secondary.update(null); check(secondary,false,false); assert.equal(press(),false);
 secondary.update(job); check(secondary,true);
 state.mode='fly'; assert.equal(press(),true); check(secondary,false);
 state.mode='drive'; assert.equal(press(),true); check(secondary,true);
 assert.deepEqual(job,{title:'Job',text:'Meet the broker'}); assert.equal(JSON.stringify(objective),original);
 assert.match(source,/\['L', 'Show or hide side objective'\]/);
+assert.match(source,/\['Y', 'Show or hide mission objective'\]/);
+primary.update(null); assert.equal(press('KeyY'),false);
+primary.update(objective); check(primary,false);
+assert.equal(press('KeyY'),true); check(primary,true); check(secondary,true);
 console.log('ok    actual registered desktop L dispatch toggles only existing side-card, ignores invalid input, and delegates modal map L unchanged');
