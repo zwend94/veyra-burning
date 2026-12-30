@@ -1,5 +1,14 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Sevenbridge memory, 2026-12-30
+
+Main had the problem, so it did not come from #502. Branch `claude/sevenbridge-memory` fixes it and replaces the check. It supersedes #507, which holds temporary diagnostic commits and must not be merged. Evidence and wrong turns: [QA](QA_REPORT.md#sevenbridge-memory-fixed-on-mains-code-and-the-check-replaced--2026-12-30).
+
+- **The check:** `chandra-seven-browser` limits live memory after a forced collection (190 MB) and the trip's peak (280 desktop, 260 touch). If live fails, something is being kept. If only the peak fails, run the job alone before believing it.
+- **If you build geometry:** hand back working arrays with `freeBuffer` or `freeReplaced` in `js/static-buffers.js`, only when nothing will read them again. Meshes that share arrays go through `holdArrays` and `dropArrays`. Run `node-freed-buffers`.
+- **If you measure memory in a browser job** that does not use the mouse, pass `freePointer: true`; the Chromium that CI pins floods a page that holds the pointer.
+- **#502 needs this first.** It still has main's dropped arrays, so it can fail the new check. Merge this, then main into #502, keeping both sides in `js/core.js`, `tests/suite.cjs` and `tools/ci-plan.cjs`, and run `node-freed-buffers` and `node-orbit-stream`.
+
 ## Mission tracking — remaining follow-up (2026-12-30)
 
 The unified mission HUD, diamonds, map Missions tab and pause-menu journal are in; the follow-up closed live Convergence and Act classification, portrait-phone headings, wider journal givers and the map/reload/travel checks (evidence in [QA](QA_REPORT.md#mission-tracking-follow-up-live-classes-compact-headings-and-journal-givers--2026-12-30)). Convergence is the highest tier: it wins any destination it shares (`MISSION_PRECEDENCE`, `dedupeDestinations` in `js/mission-presentation.js`, applied to the diamonds in `main.js`) and any slot it occupies. Owner confirmed global hide removes only class-tagged mission objectives, never waypoints, enemies or the witness.

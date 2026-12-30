@@ -7,14 +7,16 @@ export function bridgeCollider(plan,{thickness=.5,cellSize=64}={}) {
   const support=makeRoadSupport(plan,cellSize),cells=roadCells(plan,cellSize);
   const B=plan.strips.reduce((a,s)=>({x0:Math.min(a.x0,s.bounds.x0),x1:Math.max(a.x1,s.bounds.x1),z0:Math.min(a.z0,s.bounds.z0),z1:Math.max(a.z1,s.bounds.z1),y0:Math.min(a.y0,s.bounds.y0-thickness),y1:Math.max(a.y1,s.bounds.y1)}),{x0:Infinity,x1:-Infinity,z0:Infinity,z1:-Infinity,y0:Infinity,y1:-Infinity});
   const tri=(a,b,c)=>new THREE.Triangle(a,b,c);
-  const strips=plan.strips.map((s,i)=>{
+  // Triangles are made for a strip the first time something comes near it: a world's roads have thousands, most never touched.
+  const faces=(s,i)=>{
     const [a,b,c,d]=s.corners.map(p=>V3(...p)),[A,B,C,D]=[a,b,c,d].map(p=>p.clone().add(V3(0,-thickness,0)));
     const faces=[tri(a,c,b),tri(c,d,b),tri(A,B,C),tri(C,B,D),
       tri(A,c,a),tri(A,C,c),tri(B,b,d),tri(B,d,D)];
     if(i===0)faces.push(tri(a,b,A),tri(A,b,B));
     if(i===plan.strips.length-1)faces.push(tri(c,C,d),tri(C,D,d));
-    return {faces,bounds:{...s.bounds,y0:s.bounds.y0-thickness}};
-  });
+    return faces;
+  };
+  const strips=plan.strips.map((s,i)=>({made:null,get faces(){return this.made??=faces(s,i);},bounds:{...s.bounds,y0:s.bounds.y0-thickness}}));
   function candidates(x0,z0,x1,z1){
     const out=new Set();
     for(let x=Math.floor(x0/cellSize);x<=Math.floor(x1/cellSize);x++)for(let z=Math.floor(z0/cellSize);z<=Math.floor(z1/cellSize);z++)for(const i of cells.get(x+','+z)||[])out.add(i);
