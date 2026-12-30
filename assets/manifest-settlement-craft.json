@@ -2818,6 +2818,1414 @@
       "lod": "Near-field quality 2 variant; habes-petition-table remains canonical",
       "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
       "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-ore-lighter",
+      "path": "assets/ships/kharuun-ore-lighter.glb",
+      "format": "glb",
+      "title": "Irongrave ore lighter",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Freight lighter set down at the Irongrave workings.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 29304,
+      "sha256": "2a18403beae8fe9891113642ce30b6ff1769fd1a2a2ddd772643f742b9d41ac9",
+      "triangles": 980,
+      "draws": 3,
+      "geometryBytes": 39912,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.873,
+          0,
+          -4.375
+        ],
+        [
+          2.873,
+          4.13,
+          4.375
+        ]
+      ],
+      "dimensionsM": [
+        5.746,
+        4.13,
+        8.75
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.873,
+          0,
+          -4.375
+        ],
+        "max": [
+          2.873,
+          4.13,
+          4.375
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-ore-lighter-medium",
+      "path": "assets/ships/kharuun-ore-lighter-medium.glb",
+      "format": "glb",
+      "title": "Irongrave ore lighter — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for kharuun-ore-lighter inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 70184,
+      "sha256": "42d7877c895a7945907066f620e09b29a495fcf37ada82509fc25bba363c88c9",
+      "triangles": 2656,
+      "draws": 3,
+      "geometryBytes": 106728,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.873,
+          0,
+          -4.375
+        ],
+        [
+          2.873,
+          4.13,
+          4.375
+        ]
+      ],
+      "dimensionsM": [
+        5.746,
+        4.13,
+        8.75
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.873,
+          0,
+          -4.375
+        ],
+        "max": [
+          2.873,
+          4.13,
+          4.375
+        ]
+      },
+      "variantOf": "kharuun-ore-lighter",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; kharuun-ore-lighter remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-ore-lighter-high",
+      "path": "assets/ships/kharuun-ore-lighter-high.glb",
+      "format": "glb",
+      "title": "Irongrave ore lighter — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for kharuun-ore-lighter inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 111004,
+      "sha256": "63d24e984842e597a2bcce3b04ed2b4ee5fce87857737dcbe30460b50f6cc059",
+      "triangles": 7312,
+      "draws": 3,
+      "geometryBytes": 194208,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.873,
+          0,
+          -4.375
+        ],
+        [
+          2.873,
+          4.13,
+          4.375
+        ]
+      ],
+      "dimensionsM": [
+        5.746,
+        4.13,
+        8.75
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.873,
+          0,
+          -4.375
+        ],
+        "max": [
+          2.873,
+          4.13,
+          4.375
+        ]
+      },
+      "variantOf": "kharuun-ore-lighter",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; kharuun-ore-lighter remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-glass-skimmer",
+      "path": "assets/vehicles/kharuun-glass-skimmer.glb",
+      "format": "glb",
+      "title": "Glass Expanse skimmer",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "One-seat sled parked by the salvage flats.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 18412,
+      "sha256": "8fdb8c8aa14305c1c1468a5b80f33467eeff1f015644f45b1ea1dac29962c60f",
+      "triangles": 716,
+      "draws": 3,
+      "geometryBytes": 22584,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.03,
+          0,
+          -2.07
+        ],
+        [
+          1.03,
+          2.37,
+          2.07
+        ]
+      ],
+      "dimensionsM": [
+        2.06,
+        2.37,
+        4.14
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.03,
+          0,
+          -2.07
+        ],
+        "max": [
+          1.03,
+          2.37,
+          2.07
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-glass-skimmer-medium",
+      "path": "assets/vehicles/kharuun-glass-skimmer-medium.glb",
+      "format": "glb",
+      "title": "Glass Expanse skimmer — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for kharuun-glass-skimmer inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 34260,
+      "sha256": "8e73d28576d32a05f70910add001c342bcf29302ecaeac6038f9d854787f4e9b",
+      "triangles": 1436,
+      "draws": 3,
+      "geometryBytes": 49176,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.03,
+          0,
+          -2.07
+        ],
+        [
+          1.03,
+          2.37,
+          2.07
+        ]
+      ],
+      "dimensionsM": [
+        2.06,
+        2.37,
+        4.14
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.03,
+          0,
+          -2.07
+        ],
+        "max": [
+          1.03,
+          2.37,
+          2.07
+        ]
+      },
+      "variantOf": "kharuun-glass-skimmer",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; kharuun-glass-skimmer remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-glass-skimmer-high",
+      "path": "assets/vehicles/kharuun-glass-skimmer-high.glb",
+      "format": "glb",
+      "title": "Glass Expanse skimmer — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for kharuun-glass-skimmer inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 50684,
+      "sha256": "2b7e1dda4c5fc6fed32060687ffb137a5b8095e3754b16962d9d354379ac4eec",
+      "triangles": 3228,
+      "draws": 3,
+      "geometryBytes": 82992,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.03,
+          0,
+          -2.07
+        ],
+        [
+          1.03,
+          2.37,
+          2.07
+        ]
+      ],
+      "dimensionsM": [
+        2.06,
+        2.37,
+        4.14
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.03,
+          0,
+          -2.07
+        ],
+        "max": [
+          1.03,
+          2.37,
+          2.07
+        ]
+      },
+      "variantOf": "kharuun-glass-skimmer",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; kharuun-glass-skimmer remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-wash-shelter",
+      "path": "assets/buildings/kharuun-wash-shelter.glb",
+      "format": "glb",
+      "title": "Redscar wash station",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Rammed-earth wash station with a copper roof.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 17236,
+      "sha256": "fdce6ba67c43d786239968b86d3d6d532064d7af3819605643e6168a81553a02",
+      "triangles": 416,
+      "draws": 3,
+      "geometryBytes": 19584,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.912,
+          0,
+          -2.3
+        ],
+        [
+          2.912,
+          4.55,
+          2.3
+        ]
+      ],
+      "dimensionsM": [
+        5.824,
+        4.55,
+        4.6
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.912,
+          0,
+          -2.3
+        ],
+        "max": [
+          2.912,
+          4.55,
+          2.3
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-wash-shelter-medium",
+      "path": "assets/buildings/kharuun-wash-shelter-medium.glb",
+      "format": "glb",
+      "title": "Redscar wash station — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for kharuun-wash-shelter inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 37604,
+      "sha256": "d510f7dcd16d3e7adcbea909e7a16d32dc86d3d40cf224537e3e26875ed93ab9",
+      "triangles": 1244,
+      "draws": 3,
+      "geometryBytes": 52848,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.912,
+          0,
+          -2.3
+        ],
+        [
+          2.912,
+          4.55,
+          2.3
+        ]
+      ],
+      "dimensionsM": [
+        5.824,
+        4.55,
+        4.6
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.912,
+          0,
+          -2.3
+        ],
+        "max": [
+          2.912,
+          4.55,
+          2.3
+        ]
+      },
+      "variantOf": "kharuun-wash-shelter",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; kharuun-wash-shelter remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-wash-shelter-high",
+      "path": "assets/buildings/kharuun-wash-shelter-high.glb",
+      "format": "glb",
+      "title": "Redscar wash station — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for kharuun-wash-shelter inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 61780,
+      "sha256": "d01b28c918dd366815ed4edbf370eb63a475d1055e73d4997a930f0542f5b5bc",
+      "triangles": 3608,
+      "draws": 3,
+      "geometryBytes": 102720,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.912,
+          0,
+          -2.3
+        ],
+        [
+          2.912,
+          4.55,
+          2.3
+        ]
+      ],
+      "dimensionsM": [
+        5.824,
+        4.55,
+        4.6
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.912,
+          0,
+          -2.3
+        ],
+        "max": [
+          2.912,
+          4.55,
+          2.3
+        ]
+      },
+      "variantOf": "kharuun-wash-shelter",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; kharuun-wash-shelter remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-assay-bench",
+      "path": "assets/interiors/kharuun-assay-bench.glb",
+      "format": "glb",
+      "title": "Irongrave assay bench",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Balance, sample trays and crucible furnace.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 11484,
+      "sha256": "959fc39172315feb04c3a5b5765e3f8472faaba4e09972bb487206deb2831754",
+      "triangles": 204,
+      "draws": 3,
+      "geometryBytes": 10632,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.424,
+          0,
+          -0.42
+        ],
+        [
+          1.424,
+          2.15,
+          0.42
+        ]
+      ],
+      "dimensionsM": [
+        2.848,
+        2.15,
+        0.84
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.424,
+          0,
+          -0.42
+        ],
+        "max": [
+          1.424,
+          2.15,
+          0.42
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-assay-bench-medium",
+      "path": "assets/interiors/kharuun-assay-bench-medium.glb",
+      "format": "glb",
+      "title": "Irongrave assay bench — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for kharuun-assay-bench inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 46432,
+      "sha256": "d5657ce53cdeaa062b7823117acee57e94c54005bc54dc1d7d408a9a07277b2c",
+      "triangles": 1780,
+      "draws": 3,
+      "geometryBytes": 68376,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.424,
+          0,
+          -0.42
+        ],
+        [
+          1.424,
+          2.15,
+          0.42
+        ]
+      ],
+      "dimensionsM": [
+        2.848,
+        2.15,
+        0.84
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.424,
+          0,
+          -0.42
+        ],
+        "max": [
+          1.424,
+          2.15,
+          0.42
+        ]
+      },
+      "variantOf": "kharuun-assay-bench",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; kharuun-assay-bench remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-assay-bench-high",
+      "path": "assets/interiors/kharuun-assay-bench-high.glb",
+      "format": "glb",
+      "title": "Irongrave assay bench — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for kharuun-assay-bench inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 87444,
+      "sha256": "e5c4d7188ddf4b2479a3427918554a365099ff25faad85c5e84ec85e26520962",
+      "triangles": 5444,
+      "draws": 3,
+      "geometryBytes": 149304,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.424,
+          0,
+          -0.42
+        ],
+        [
+          1.424,
+          2.15,
+          0.42
+        ]
+      ],
+      "dimensionsM": [
+        2.848,
+        2.15,
+        0.84
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.424,
+          0,
+          -0.42
+        ],
+        "max": [
+          1.424,
+          2.15,
+          0.42
+        ]
+      },
+      "variantOf": "kharuun-assay-bench",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; kharuun-assay-bench remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-reach-crawler",
+      "path": "assets/vehicles/kharuun-reach-crawler.glb",
+      "format": "glb",
+      "title": "Reach survey crawler",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Tracked survey crawler at the Forgotten Reach.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 17128,
+      "sha256": "b3a16d8b60be7f58a063831975576d31e6e1f83153f4a473ffc725db1ace9b7f",
+      "triangles": 888,
+      "draws": 3,
+      "geometryBytes": 21384,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.29,
+          0,
+          -1.75
+        ],
+        [
+          1.29,
+          3.15,
+          1.75
+        ]
+      ],
+      "dimensionsM": [
+        2.58,
+        3.15,
+        3.5
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.29,
+          0,
+          -1.75
+        ],
+        "max": [
+          1.29,
+          3.15,
+          1.75
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-reach-crawler-medium",
+      "path": "assets/vehicles/kharuun-reach-crawler-medium.glb",
+      "format": "glb",
+      "title": "Reach survey crawler — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for kharuun-reach-crawler inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 38816,
+      "sha256": "36fd220184b58c6d305ffe7c9be1e96702fc9bcf19784993e8f0c43bdada7f68",
+      "triangles": 2024,
+      "draws": 3,
+      "geometryBytes": 59736,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.29,
+          0,
+          -1.75
+        ],
+        [
+          1.29,
+          3.15,
+          1.75
+        ]
+      ],
+      "dimensionsM": [
+        2.58,
+        3.15,
+        3.5
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.29,
+          0,
+          -1.75
+        ],
+        "max": [
+          1.29,
+          3.15,
+          1.75
+        ]
+      },
+      "variantOf": "kharuun-reach-crawler",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; kharuun-reach-crawler remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-reach-crawler-high",
+      "path": "assets/vehicles/kharuun-reach-crawler-high.glb",
+      "format": "glb",
+      "title": "Reach survey crawler — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for kharuun-reach-crawler inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 81576,
+      "sha256": "d58e377890b141081d123d1e0c83a53ea030bd26f80673dde7695421ac5c1d70",
+      "triangles": 5376,
+      "draws": 3,
+      "geometryBytes": 145440,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.29,
+          0,
+          -1.75
+        ],
+        [
+          1.29,
+          3.15,
+          1.75
+        ]
+      ],
+      "dimensionsM": [
+        2.58,
+        3.15,
+        3.5
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.29,
+          0,
+          -1.75
+        ],
+        "max": [
+          1.29,
+          3.15,
+          1.75
+        ]
+      },
+      "variantOf": "kharuun-reach-crawler",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; kharuun-reach-crawler remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-survey-tent",
+      "path": "assets/buildings/kharuun-survey-tent.glb",
+      "format": "glb",
+      "title": "Reach survey tent",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Patched canvas survey tent on an iron frame.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 16808,
+      "sha256": "d92bc57700e02e91777ad2c673e8c38f9d7884e5ce1cc9d88158d5ab08e22718",
+      "triangles": 392,
+      "draws": 3,
+      "geometryBytes": 18864,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.3,
+          0,
+          -2.2
+        ],
+        [
+          2.3,
+          3.25,
+          2.2
+        ]
+      ],
+      "dimensionsM": [
+        4.6,
+        3.25,
+        4.4
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.3,
+          0,
+          -2.2
+        ],
+        "max": [
+          2.3,
+          3.25,
+          2.2
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-survey-tent-medium",
+      "path": "assets/buildings/kharuun-survey-tent-medium.glb",
+      "format": "glb",
+      "title": "Reach survey tent — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for kharuun-survey-tent inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 29832,
+      "sha256": "5f36b95ef0a6511a5bd87d10ae7976d03af03f5bc82517b869110db3cf262e3a",
+      "triangles": 804,
+      "draws": 3,
+      "geometryBytes": 39480,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.3,
+          0,
+          -2.2
+        ],
+        [
+          2.3,
+          3.25,
+          2.2
+        ]
+      ],
+      "dimensionsM": [
+        4.6,
+        3.25,
+        4.4
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.3,
+          0,
+          -2.2
+        ],
+        "max": [
+          2.3,
+          3.25,
+          2.2
+        ]
+      },
+      "variantOf": "kharuun-survey-tent",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; kharuun-survey-tent remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-survey-tent-high",
+      "path": "assets/buildings/kharuun-survey-tent-high.glb",
+      "format": "glb",
+      "title": "Reach survey tent — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for kharuun-survey-tent inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 37032,
+      "sha256": "f6ed8bf5c1cc4882510c64c003c8181309881b51a3271b3a9dbe945da330dafd",
+      "triangles": 1804,
+      "draws": 3,
+      "geometryBytes": 55752,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.3,
+          0,
+          -2.2
+        ],
+        [
+          2.3,
+          3.25,
+          2.2
+        ]
+      ],
+      "dimensionsM": [
+        4.6,
+        3.25,
+        4.4
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.3,
+          0,
+          -2.2
+        ],
+        "max": [
+          2.3,
+          3.25,
+          2.2
+        ]
+      },
+      "variantOf": "kharuun-survey-tent",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; kharuun-survey-tent remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-court-skiff",
+      "path": "assets/ships/kharuun-court-skiff.glb",
+      "format": "glb",
+      "title": "Highwater court skiff",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Slim civic skiff waiting in the green terraces.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 21308,
+      "sha256": "bd9f1fde7dcdf0889685d5d7554fa0019857eceb57ab458f8068c6014d749756",
+      "triangles": 992,
+      "draws": 3,
+      "geometryBytes": 28128,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.326,
+          0,
+          -3.865
+        ],
+        [
+          1.326,
+          3.53,
+          3.865
+        ]
+      ],
+      "dimensionsM": [
+        2.651,
+        3.53,
+        7.73
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.326,
+          0,
+          -3.865
+        ],
+        "max": [
+          1.326,
+          3.53,
+          3.865
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-court-skiff-medium",
+      "path": "assets/ships/kharuun-court-skiff-medium.glb",
+      "format": "glb",
+      "title": "Highwater court skiff — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for kharuun-court-skiff inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 45104,
+      "sha256": "cfc6a19c4c63db7e914b6dcb2ae421ba105867ed8c1904839f4678cacad0d6c2",
+      "triangles": 2544,
+      "draws": 3,
+      "geometryBytes": 70344,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.326,
+          0,
+          -3.865
+        ],
+        [
+          1.326,
+          3.53,
+          3.865
+        ]
+      ],
+      "dimensionsM": [
+        2.651,
+        3.53,
+        7.73
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.326,
+          0,
+          -3.865
+        ],
+        "max": [
+          1.326,
+          3.53,
+          3.865
+        ]
+      },
+      "variantOf": "kharuun-court-skiff",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; kharuun-court-skiff remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-court-skiff-high",
+      "path": "assets/ships/kharuun-court-skiff-high.glb",
+      "format": "glb",
+      "title": "Highwater court skiff — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for kharuun-court-skiff inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 89348,
+      "sha256": "47bc43f6463809dd5af92f0b1976eebc73e49ae639dd7c25e592e9d0dce43964",
+      "triangles": 6380,
+      "draws": 3,
+      "geometryBytes": 157536,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.326,
+          0,
+          -3.865
+        ],
+        [
+          1.326,
+          3.53,
+          3.865
+        ]
+      ],
+      "dimensionsM": [
+        2.651,
+        3.53,
+        7.73
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.326,
+          0,
+          -3.865
+        ],
+        "max": [
+          1.326,
+          3.53,
+          3.865
+        ]
+      },
+      "variantOf": "kharuun-court-skiff",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; kharuun-court-skiff remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-seed-rack",
+      "path": "assets/interiors/kharuun-seed-rack.glb",
+      "format": "glb",
+      "title": "Aureate seed library",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Seed drawers and sprouting trays under a grow lamp.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 10748,
+      "sha256": "8cd61184236e653f50382f48a68b8b57230841a3f201c27bcada0187533f71eb",
+      "triangles": 184,
+      "draws": 3,
+      "geometryBytes": 9360,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.355,
+          0,
+          -0.405
+        ],
+        [
+          1.355,
+          2.17,
+          0.405
+        ]
+      ],
+      "dimensionsM": [
+        2.71,
+        2.17,
+        0.81
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.355,
+          0,
+          -0.405
+        ],
+        "max": [
+          1.355,
+          2.17,
+          0.405
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-seed-rack-medium",
+      "path": "assets/interiors/kharuun-seed-rack-medium.glb",
+      "format": "glb",
+      "title": "Aureate seed library — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for kharuun-seed-rack inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 59284,
+      "sha256": "4ef979e92b0b7e29145d7e354bb2c3ba306e7926795cdeb427806c41f65bc4ba",
+      "triangles": 1528,
+      "draws": 3,
+      "geometryBytes": 82512,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.355,
+          0,
+          -0.405
+        ],
+        [
+          1.355,
+          2.17,
+          0.405
+        ]
+      ],
+      "dimensionsM": [
+        2.71,
+        2.17,
+        0.81
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.355,
+          0,
+          -0.405
+        ],
+        "max": [
+          1.355,
+          2.17,
+          0.405
+        ]
+      },
+      "variantOf": "kharuun-seed-rack",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; kharuun-seed-rack remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-seed-rack-high",
+      "path": "assets/interiors/kharuun-seed-rack-high.glb",
+      "format": "glb",
+      "title": "Aureate seed library — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for kharuun-seed-rack inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 93932,
+      "sha256": "d1fd366ef901c40751d3f34e7eb29e29c8330e81544a4ebbd749ec74ba4088ec",
+      "triangles": 4796,
+      "draws": 3,
+      "geometryBytes": 159240,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.355,
+          0,
+          -0.405
+        ],
+        [
+          1.355,
+          2.17,
+          0.405
+        ]
+      ],
+      "dimensionsM": [
+        2.71,
+        2.17,
+        0.81
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.355,
+          0,
+          -0.405
+        ],
+        "max": [
+          1.355,
+          2.17,
+          0.405
+        ]
+      },
+      "variantOf": "kharuun-seed-rack",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; kharuun-seed-rack remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
     }
   ]
 }

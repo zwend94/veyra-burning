@@ -22,8 +22,13 @@ const SCENES = {
   // Elyndra, Chandra and Habes craft, at their rows in js/craft-places.js; offsets turn with the row.
   ...Object.fromEntries(Object.entries({ crownwater: ['elyndra', ['elyndra-tide-skiff', 9, 5, 11], ['elyndra-survey-cart', 4.5, 2.8, 5.5], ['elyndra-tide-lab', 6, 3.4, 10], ['elyndra-sample-bench', 1.6, 2, 4.5]],
     'chandra-votive': ['chandra', ['chandra-civic-courier', 8, 4.5, 10], ['chandra-pod-runner', 4, 2.4, 5], ['chandra-reading-kiosk', 5, 3, 9], ['chandra-archive-desk', 1.4, 2, 4]],
-    glassmere: ['habes', ['habes-court-carriage', 4.5, 2.8, 5.5]], 'tessivar-quay': ['habes', ['habes-court-barge', 10, 5, 11]], silverfall: ['habes', ['habes-tea-pavilion', 6, 3.2, 9]], 'quiet-isle': ['habes', ['habes-petition-table', 2.2, 2.2, 3.6]] })
-    .flatMap(([place, [zone, ...list]]) => list.map(([id, ...eye]) => [id, { spawn: [place, zone], craft: 1, eye, aim: [0, eye[1] * .38, 0] }]))),
+    glassmere: ['habes', ['habes-court-carriage', 4.5, 2.8, 5.5]], 'tessivar-quay': ['habes', ['habes-court-barge', 10, 5, 11]], silverfall: ['habes', ['habes-tea-pavilion', 6, 3.2, 9]], 'quiet-isle': ['habes', ['habes-petition-table', 2.2, 2.2, 3.6]],
+    irongrave: ['kharuun', ['kharuun-ore-lighter', 8, 4.5, 10], ['kharuun-assay-bench', 1.4, 2, 4]], glass: ['kharuun', ['kharuun-glass-skimmer', 4.5, 2.6, 5]],
+    redscar: ['kharuun', ['kharuun-wash-shelter', 6, 3.4, 9]], reach: ['kharuun', ['kharuun-reach-crawler', 4.5, 2.8, 5.5], ['kharuun-survey-tent', 5, 3, 8]],
+    'highwater-court': ['kharuun', ['kharuun-court-skiff', 7, 4, 9]], 'aureate-terrace': ['kharuun', ['kharuun-seed-rack', 1.4, 2, 4]],
+    'crownwater#props': ['elyndra', ['shore-lantern', .7, .9, 1.4], ['shore-bucket', .8, 1, 1.5], ['shore-basket', .6, .8, 1]], 'chandra-votive#props': ['chandra', ['court-bench', 2, 1.6, 2.8], ['court-planter', 1, 1, 1.8], ['court-stool', .8, 1, 1.5]],
+    'glassmere#props': ['habes', ['house-table', 1.4, 1.8, 2.6], ['house-tea-set', .5, .8, 1.1], ['house-vase', .6, 1, 1.4]], 'irongrave#props': ['kharuun', ['basin-cask', 1.2, 1.4, 2.2], ['basin-pot', .6, .8, 1], ['basin-hand-truck', 1.2, 1.5, 2.4]] })
+    .flatMap(([place, [zone, ...list]]) => list.map(([id, ...eye]) => [id, { spawn: [place.split('#')[0], zone], craft: 1, eye, aim: [0, eye[1] * .38, 0] }]))),
 };
 run(async p => {
   const errors = []; p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
@@ -43,15 +48,15 @@ run(async p => {
         if (s.row) { const { height } = await import('/js/khland.js'); at = [s.row[0], height(...s.row), s.row[1]]; }
         if (s.craft) {
           const rows = Object.values(await import('/js/craft-places.js')).flat(), row = rows.find(q => q.id === id), zone = s.spawn[1];
-          const ground = zone === 'elyndra' ? (await import('/js/elyndra-data.js')).groundHeight : (await import('/js/' + zone + '-data.js')).height;
-          at = [row.at[0], ground(...row.at), row.at[1]]; turn = (row.turn || 0) * Math.PI / 2;
+          const ground = zone === 'elyndra' ? (await import('/js/elyndra-data.js')).groundHeight : (await import(zone === 'kharuun' ? '/js/khland.js' : '/js/' + zone + '-data.js')).height;
+          at = [row.at[0], row.y ?? ground(...row.at), row.at[1]]; turn = (row.turn || 0) * Math.PI / 2;
         }
         if (s.local) { const pl = G.places.find(q => q.id === 'footings'); at = [pl.x + s.local[0], pl.y, pl.z + s.local[1]]; }
         const place = o => V3(...o).applyAxisAngle(V3(0, 1, 0), turn).add(V3(...at)), eye = place(s.eye), aim = place(s.aim);
         env.t = .3; env.force = 0;
         const shown = () => { let n = null; scene.traverseVisible(o => { if (!n && o.userData.assetVariantId && o.userData.placementId === id && o.position.distanceTo(V3(...at)) < .5) n = o.userData.assetVariantId; }); return n; };
-        // The zone streams from the player's own camera, so stand the player there first.
-        if (s.craft) { const me = G.player; me.body.p.set(eye.x, at[1] + .1, eye.z); me.body.v.set(0, 0, 0); for (let i = 0; i < 20; i++) VB.step(1 / 30); }
+        // The zone streams from the player's own camera, so stand the player behind the eye first.
+        if (s.craft) { const me = G.player; me.body.p.set(eye.x * 2 - aim.x, at[1] + .1, eye.z * 2 - aim.z); me.body.v.set(0, 0, 0); for (let i = 0; i < 20; i++) VB.step(1 / 30); }
         VB.step(0);
         let model = null, was = '', still = 0;
         const detail = id + '-high';

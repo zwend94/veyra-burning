@@ -249,6 +249,18 @@ Four follow-up original creature GLBs (Dune raker, Terrace sieve, Reef comb, Min
 | `props/workshop-radio.glb` | Field transceiver | Mateusz Sadek / Poly Haven | CC0-1.0 | [vintage_radio_transceiver](https://polyhaven.com/a/vintage_radio_transceiver) | 2026-12-30 |
 | `props/quarters-lounge-chair.glb` | Lounge chair | Kuutti Siitonen / Poly Haven | CC0-1.0 | [mid_century_lounge_chair](https://polyhaven.com/a/mid_century_lounge_chair) | 2026-12-30 |
 | `props/quarters-sofa.glb` | Two-seat sofa | Kirill Sannikov / Poly Haven | CC0-1.0 | [sofa_02](https://polyhaven.com/a/sofa_02) | 2026-12-30 |
+| `props/shore-lantern.glb` | Timber lantern (with `-medium` and `-high` tiers) | James Ray Cock / Poly Haven | CC0-1.0 | [wooden_lantern_01](https://polyhaven.com/a/wooden_lantern_01) | 2026-12-30 |
+| `props/shore-bucket.glb` | Wooden pail (with `-medium` and `-high` tiers) | James Ray Cock / Poly Haven | CC0-1.0 | [wooden_bucket_01](https://polyhaven.com/a/wooden_bucket_01) | 2026-12-30 |
+| `props/shore-basket.glb` | Woven basket (with `-medium` and `-high` tiers) | Kuutti Siitonen / Poly Haven | CC0-1.0 | [wicker_basket_02](https://polyhaven.com/a/wicker_basket_02) | 2026-12-30 |
+| `props/court-bench.glb` | Court table and chairs (with `-medium` and `-high` tiers) | James Ray Cock / Poly Haven | CC0-1.0 | [outdoor_table_chair_set_01](https://polyhaven.com/a/outdoor_table_chair_set_01) | 2026-12-30 |
+| `props/court-planter.glb` | Court planter (with `-medium` and `-high` tiers) | James Ray Cock / Poly Haven | CC0-1.0 | [planter_box_01](https://polyhaven.com/a/planter_box_01) | 2026-12-30 |
+| `props/court-stool.glb` | Folding stool (with `-medium` and `-high` tiers) | Ulan Cabanilla / Poly Haven | CC0-1.0 | [folding_wooden_stool](https://polyhaven.com/a/folding_wooden_stool) | 2026-12-30 |
+| `props/house-table.glb` | Round table (with `-medium` and `-high` tiers) | Ulan Cabanilla / Poly Haven | CC0-1.0 | [round_wooden_table_01](https://polyhaven.com/a/round_wooden_table_01) | 2026-12-30 |
+| `props/house-tea-set.glb` | Tea service (with `-medium` and `-high` tiers) | James Ray Cock, Rico Cilliers, Jurita Burger / Poly Haven | CC0-1.0 | [tea_set_01](https://polyhaven.com/a/tea_set_01) | 2026-12-30 |
+| `props/house-vase.glb` | Brass vase (with `-medium` and `-high` tiers) | Rico Cilliers / Poly Haven | CC0-1.0 | [brass_vase_01](https://polyhaven.com/a/brass_vase_01) | 2026-12-30 |
+| `props/basin-cask.glb` | Banded cask (with `-medium` and `-high` tiers) | James Ray Cock / Poly Haven | CC0-1.0 | [wine_barrel_01](https://polyhaven.com/a/wine_barrel_01) | 2026-12-30 |
+| `props/basin-pot.glb` | Copper pot (with `-medium` and `-high` tiers) | Rico Cilliers / Poly Haven | CC0-1.0 | [brass_pot_01](https://polyhaven.com/a/brass_pot_01) | 2026-12-30 |
+| `props/basin-hand-truck.glb` | Hand truck (with `-medium` and `-high` tiers) | Mutanzom3D / Poly Haven | CC0-1.0 | [hand_truck](https://polyhaven.com/a/hand_truck) | 2026-12-30 |
 
 <!-- Original Blender models. -->
 | File | Title | Author | Licence | Source page | Added |
@@ -269,3 +281,11 @@ Four follow-up original creature GLBs (Dune raker, Terrace sieve, Reef comb, Min
 | `vehicles/habes-court-carriage.glb` | Habes court carriage (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/worlds.py) | 2026-12-30 |
 | `buildings/habes-tea-pavilion.glb` | Habes tea pavilion (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/worlds.py) | 2026-12-30 |
 | `interiors/habes-petition-table.glb` | Habes petition table (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/worlds.py) | 2026-12-30 |
+| `ships/kharuun-ore-lighter.glb` | Irongrave ore lighter (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/kharuun.py) | 2026-12-30 |
+| `interiors/kharuun-assay-bench.glb` | Irongrave assay bench (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/kharuun.py) | 2026-12-30 |
+| `vehicles/kharuun-glass-skimmer.glb` | Glass Expanse skimmer (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/kharuun.py) | 2026-12-30 |
+| `buildings/kharuun-wash-shelter.glb` | Redscar wash station (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/kharuun.py) | 2026-12-30 |
+| `vehicles/kharuun-reach-crawler.glb` | Reach survey crawler (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/kharuun.py) | 2026-12-30 |
+| `buildings/kharuun-survey-tent.glb` | Reach survey tent (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/kharuun.py) | 2026-12-30 |
+| `ships/kharuun-court-skiff.glb` | Highwater court skiff (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/kharuun.py) | 2026-12-30 |
+| `interiors/kharuun-seed-rack.glb` | Aureate seed library (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/kharuun.py) | 2026-12-30 |
