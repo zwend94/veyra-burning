@@ -28,6 +28,10 @@ run(async p => {
       if (!entry) return { id: wish.id, error: 'not listed' };
       const [w, h, d] = entry.dimensionsM, odd = (wish.turn || 0) % 2, hx = (odd ? d : w) / 2, hz = (odd ? w : d) / 2;
       const places = G.places.filter(q => q.zone === G.zone);
+      // Rows already placed block their ground, whether or not they have streamed in.
+      const rows = ((await import('/js/craft-places.js'))[G.zone.toUpperCase() + '_CRAFT'] || []).filter(r => r.id !== wish.id && r.y == null);
+      const { placedBoxes, footprint } = await import('/js/asset-places.js'), sizes = await assetManifest(rows.map(r => r.id));
+      const held = rows.flatMap(r => placedBoxes(r.boxes || footprint(sizes.find(q => q.id === r.id)), [r.at[0], 0, r.at[1]], r.turn)).map(b => [b.x0, b.x1, b.z0, b.z1]);
       const links = places.flatMap(q => (q.links || []).flatMap((l, i) => l.filter(j => j > i).map(j => [q.nodes[i], q.nodes[j]])));
       // The margins of tests/asset-places.mjs: squares, 11 m at pads, 3.5 m elsewhere, 5 m off Kharuun's roads.
       const points = [...G.handles.filter(o => o.zone === G.zone).map(o => [o.pos.x, o.pos.z, 3.5]), ...places.flatMap(q => [...q.pads.map(o => [o.x, o.z, 11]), ...(q.spawn ? [[q.spawn.x, q.spawn.z, 3.5]] : [])])];
@@ -59,7 +63,7 @@ run(async p => {
         if (links.some(([u, v]) => Math.abs(u[1] - y) < 3 && crosses(u, v, m))) { refuse('walking link'); continue; }
         if (points.some(([px, pz, r]) => m[0] < px + r && m[1] > px - r && m[2] < pz + r && m[3] > pz - r)) { refuse('prompt or pad'); continue; }
         if (roadDist && [[m[0], m[2]], [m[1], m[2]], [m[0], m[3]], [m[1], m[3]]].some(([cx, cz]) => roadDist(cx, cz) <= 5)) { refuse('road'); continue; }
-        if ((taken[G.zone] || []).some(q => q[0] < m[1] + 1 && q[1] > m[0] - 1 && q[2] < m[3] + 1 && q[3] > m[2] - 1)) { refuse('taken'); continue; }
+        if ([...held, ...(taken[G.zone] || [])].some(q => q[0] < m[1] + 1 && q[1] > m[0] - 1 && q[2] < m[3] + 1 && q[3] > m[2] - 1)) { refuse('taken'); continue; }
         if (solid(x, y + h / 2 + .1, z, Math.max(hx, hz) + .5, h / 2).some(b => b.x0 < m[1] + .5 && b.x1 > m[0] - .5 && b.z0 < m[3] + .5 && b.z1 > m[2] - .5)) { refuse('solid'); continue; }
         // Scenery without collision: nothing may show inside the model's volume.
         if (grid.some(([gx, gz]) => { ray.set(new THREE.Vector3(gx, y + h + .2, gz), down); ray.far = h + .15; return ray.intersectObjects(meshes, false).some(o => o.point.y > y + .2); })) { refuse('scenery'); continue; }

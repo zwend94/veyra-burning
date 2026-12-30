@@ -25,4 +25,18 @@ for (const [id, item] of Object.entries(CRAFT)) {
   }
   assert.ok(new RegExp("['\"]" + id + "['\"]").test(placements), id + ' stands somewhere in the game');
 }
+// No two of these placements may share space. A row with its own height (`y`)
+// stands on something and is left out. tools/forge/find-spots.cjs cannot see a
+// neighbour that has not streamed in yet, so this is what catches it.
+const { register } = await import('node:module');
+register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){if(s==='three')return {url:${JSON.stringify(new URL('../js/vendor/three/build/three.module.min.js', import.meta.url).href)},shortCircuit:true};return n(s,c)}`));
+const { placedBoxes, footprint } = await import('../js/asset-places.js');
+for (const rows of Object.values(await import('../js/craft-places.js'))) {
+  const taken = [];
+  for (const row of rows.filter(q => q.y == null)) {
+    const boxes = placedBoxes(row.boxes || footprint(listed.get(row.id)), [row.at[0], 0, row.at[1]], row.turn);
+    for (const [other, list] of taken) assert.ok(!boxes.some(a => list.some(b => a.x0 < b.x1 && a.x1 > b.x0 && a.z0 < b.z1 && a.z1 > b.z0)), row.id + ' shares space with ' + other);
+    taken.push([row.id, boxes]);
+  }
+}
 console.log('craft models: ' + Object.keys(CRAFT).length + ' originals, three tiers each, all placed');

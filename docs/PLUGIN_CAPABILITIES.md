@@ -74,7 +74,7 @@ with `--check`. No plugin generator or paid service was used.
 
 ## World craft run — 2026-12-30 (PR #513)
 
-fal and Magnific were not among this session's tools, and no paid generation was approved (Meshy needs spend), so the twelve models were authored in the already approved Blender 4.2.23 LTS route (`tools/blender/worlds.py`). No provider output, credits or account access to report. The eight Kharuun models that followed the same day (`tools/blender/kharuun.py`) took the same route.
+fal and Magnific were not among this session's tools, and no paid generation was approved (Meshy needs spend), so the twelve models were authored in the already approved Blender 4.2.23 LTS route (`tools/blender/worlds.py`). No provider output, credits or account access to report. The eight Kharuun models that followed the same day (`tools/blender/kharuun.py`) took the same route. Twelve furnishings then came from Poly Haven (CC0) through `tools/intake/`; its API and file downloads answered from this session, while kenney.nl, poly.pizza and itch.io refused (403).
 
 ## Historical audit — 2026-12-27
 

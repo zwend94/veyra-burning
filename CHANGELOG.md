@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased: furnishings for public places
+- A lantern, pail and basket at Crownwater; a table with chairs, a planter and a folding stool at the Votive Forum; a round table with a tea service and a brass vase at Silverfall Retreat; a cask, copper pot and hand truck around Kharuun's districts. All are converted from free CC0 models.
+
 ## Unreleased: craft for the Kharuun districts
 - An ore lighter and assay bench at Irongrave, a skimmer on the Glass Expanse, a wash station at Redscar, a survey crawler and tent at the Forgotten Reach, a civic skiff at Highwater Court and a seed library at Aureate Terrace. All are solid scenery.
 

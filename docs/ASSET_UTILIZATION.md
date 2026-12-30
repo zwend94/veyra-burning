@@ -498,6 +498,50 @@ Eight original Blender models placed by rows in `js/craft-places.js`, which join
 | `kharuun-seed-rack-medium` | Mounted | Near-field detail of `kharuun-seed-rack` at Aureate Terrace, [1628,572]; 1,528 triangles / 3 draws. |
 | `kharuun-seed-rack-high` | Mounted | Near-field detail of `kharuun-seed-rack` at Aureate Terrace, [1628,572]; 4,796 triangles / 3 draws. |
 
+## Free props for the public places
+
+Twelve CC0 Poly Haven models converted by `tools/build-intake-assets.mjs`, placed
+by rows in `js/craft-places.js`.
+
+| ID | Status | Native use |
+|---|---|---|
+| `shore-lantern` | Mounted | Crownwater, [100,54]; 899 triangles / 2 draws. |
+| `shore-lantern-medium` | Mounted | Near-field detail of `shore-lantern`: Crownwater, [100,54]; 2,300 triangles / 2 draws. |
+| `shore-lantern-high` | Mounted | Near-field detail of `shore-lantern`: Crownwater, [100,54]; 4,200 triangles / 2 draws. |
+| `shore-bucket` | Mounted | Crownwater, [103,45]; 900 triangles / 2 draws. |
+| `shore-bucket-medium` | Mounted | Near-field detail of `shore-bucket`: Crownwater, [103,45]; 2,300 triangles / 2 draws. |
+| `shore-bucket-high` | Mounted | Near-field detail of `shore-bucket`: Crownwater, [103,45]; 4,199 triangles / 2 draws. |
+| `shore-basket` | Mounted | Crownwater, [99,46]; 900 triangles / 1 draws. |
+| `shore-basket-medium` | Mounted | Near-field detail of `shore-basket`: Crownwater, [99,46]; 2,300 triangles / 1 draws. |
+| `shore-basket-high` | Mounted | Near-field detail of `shore-basket`: Crownwater, [99,46]; 3,900 triangles / 1 draws. |
+| `court-bench` | Mounted | Votive Forum, [-24,14]; 900 triangles / 2 draws. |
+| `court-bench-medium` | Mounted | Near-field detail of `court-bench`: Votive Forum, [-24,14]; 2,300 triangles / 2 draws. |
+| `court-bench-high` | Mounted | Near-field detail of `court-bench`: Votive Forum, [-24,14]; 4,200 triangles / 2 draws. |
+| `court-planter` | Mounted | Votive Forum, [-15,14]; 900 triangles / 1 draws. |
+| `court-planter-medium` | Mounted | Near-field detail of `court-planter`: Votive Forum, [-15,14]; 2,300 triangles / 1 draws. |
+| `court-planter-high` | Mounted | Near-field detail of `court-planter`: Votive Forum, [-15,14]; 4,200 triangles / 1 draws. |
+| `court-stool` | Mounted | Votive Forum, [59,-10]; 899 triangles / 1 draws. |
+| `court-stool-medium` | Mounted | Near-field detail of `court-stool`: Votive Forum, [59,-10]; 2,300 triangles / 1 draws. |
+| `court-stool-high` | Mounted | Near-field detail of `court-stool`: Votive Forum, [59,-10]; 4,200 triangles / 1 draws. |
+| `house-table` | Mounted | Silverfall Retreat, [367,-312]; 900 triangles / 1 draws. |
+| `house-table-medium` | Mounted | Near-field detail of `house-table`: Silverfall Retreat, [367,-312]; 2,300 triangles / 1 draws. |
+| `house-table-high` | Mounted | Near-field detail of `house-table`: Silverfall Retreat, [367,-312]; 4,200 triangles / 1 draws. |
+| `house-tea-set` | Mounted | On the round table at Silverfall Retreat, [367,-312]; 900 triangles / 2 draws. |
+| `house-tea-set-medium` | Mounted | Near-field detail of `house-tea-set`: On the round table at Silverfall Retreat, [367,-312]; 2,300 triangles / 2 draws. |
+| `house-tea-set-high` | Mounted | Near-field detail of `house-tea-set`: On the round table at Silverfall Retreat, [367,-312]; 3,900 triangles / 2 draws. |
+| `house-vase` | Mounted | Silverfall Retreat, [374,-309]; 898 triangles / 1 draws. |
+| `house-vase-medium` | Mounted | Near-field detail of `house-vase`: Silverfall Retreat, [374,-309]; 2,300 triangles / 1 draws. |
+| `house-vase-high` | Mounted | Near-field detail of `house-vase`: Silverfall Retreat, [374,-309]; 3,899 triangles / 1 draws. |
+| `basin-cask` | Mounted | Irongrave, [540,428]; 900 triangles / 2 draws. |
+| `basin-cask-medium` | Mounted | Near-field detail of `basin-cask`: Irongrave, [540,428]; 2,299 triangles / 2 draws. |
+| `basin-cask-high` | Mounted | Near-field detail of `basin-cask`: Irongrave, [540,428]; 4,200 triangles / 2 draws. |
+| `basin-pot` | Mounted | Reach survey camp, [772,-660]; 900 triangles / 2 draws. |
+| `basin-pot-medium` | Mounted | Near-field detail of `basin-pot`: Reach survey camp, [772,-660]; 2,300 triangles / 2 draws. |
+| `basin-pot-high` | Mounted | Near-field detail of `basin-pot`: Reach survey camp, [772,-660]; 3,760 triangles / 2 draws. |
+| `basin-hand-truck` | Mounted | Irongrave service shelter, [558,396]; 899 triangles / 2 draws. |
+| `basin-hand-truck-medium` | Mounted | Near-field detail of `basin-hand-truck`: Irongrave service shelter, [558,396]; 2,299 triangles / 2 draws. |
+| `basin-hand-truck-high` | Mounted | Near-field detail of `basin-hand-truck`: Irongrave service shelter, [558,396]; 4,200 triangles / 2 draws. |
+
 ## Forge detail for shared fixtures
 
 Built by `tools/forge/civic.mjs` through `tools/build-forge-assets.mjs`; outline and draw count match the originals.

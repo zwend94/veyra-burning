@@ -1,4 +1,13 @@
 
+## Free props for the public places — 2026-12-30
+
+- `intake-props`: 24 sources, each placed. `craft-models` and `asset-places`
+  passed; `galactic-resource-check`: 57 records, 129 asset origins.
+- All twelve captured in the game drawing base and High, no page errors. Medium
+  was checked on the contact sheet only.
+- Fixed before commit: a pail and a table sharing space with a neighbour.
+- Browser playtests and physical devices: not run.
+
 ## Kharuun district craft — 2026-12-30
 
 - `craft-models`: 24 originals, three tiers each, all placed. `asset-places`

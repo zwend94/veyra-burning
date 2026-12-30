@@ -7,7 +7,9 @@ import { lowMemoryAssets } from './asset-budget.js';
 // CC0 props (tools/intake/sources.mjs): [id, metres within which detail is drawn].
 const PROPS=[['workshop-tool-chest',12],['workshop-generator',16],['workshop-rack',16],['workshop-welding-cart',12],
   ['workshop-trolley',12],['workshop-barrel',12],['workshop-crate',12],['workshop-jerrycan',9],['workshop-stool',9],
-  ['workshop-radio',9],['quarters-lounge-chair',12],['quarters-sofa',12]];
+  ['workshop-radio',9],['quarters-lounge-chair',12],['quarters-sofa',12],
+  ['shore-lantern',12],['shore-bucket',9],['shore-basket',9],['court-bench',12],['court-planter',12],['court-stool',9],
+  ['house-table',12],['house-vase',9],['house-tea-set',9],['basin-cask',12],['basin-pot',9],['basin-hand-truck',12]];
 // Original Blender craft (tools/blender/sources.mjs): same shape.
 const CRAFT=[['ashwater-supply-skiff',70],['ashwater-sand-hauler',45],['ashwater-field-cabin',55],['field-repair-station',18],
   ['elyndra-tide-skiff',70],['elyndra-survey-cart',40],['elyndra-tide-lab',55],['elyndra-sample-bench',16],

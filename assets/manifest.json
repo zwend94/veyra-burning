@@ -20,14 +20,14 @@
     },
     {
       "file": "manifest-workshop-props.json",
-      "bytes": 131384,
-      "sha256": "dfdc9d14939fa0cf7bbce5da773cd3577d2955dbe6bf1a62595a93989be60321"
+      "bytes": 263007,
+      "sha256": "baab137e9e5cd9285353ee17265e6ebca89ee8a30a1795cb59fc987296d09f6a"
     }
   ],
   "index": {
     "file": "catalogue-index.json",
-    "bytes": 4176,
-    "sha256": "812496667bb0d9ac9402b157484e8c6725b9d183dc197bb2f5fe399ea6b55da0"
+    "bytes": 4851,
+    "sha256": "8bf9cb7ee2898e2ead65f9635cab9680cc2041e9aec2338889580b36ad38a856"
   },
   "assets": [
     {

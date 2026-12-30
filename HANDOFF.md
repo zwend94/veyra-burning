@@ -32,6 +32,10 @@ Mistakes already made, so they are not repeated:
 - **`VB.spawnAt` is async.** Await it and give the zone about 300 ms, or the HUD still shows the previous world (this made Kharuun look broken while it was only slow).
 - **A running job is saved as kind, seed and checkpoint.** `missions.start(story, { job: { kind, seed, i } })` resumes one for tests; `cv.spent()` rejects a chapter whose prerequisites are not in `G.flags.convergence.done`.
 
+## Free props for the public places — 2026-12-30
+
+Twelve CC0 Poly Haven models stand on Elyndra, Chandra, Habes and Kharuun; stacked on #521. By the owner's instruction of 2026-12-30, graphics work takes commercially usable free assets before modelling from scratch: [intake recipe](tools/intake/README.md), [integration note](docs/handoffs/FREE_PROPS_INTEGRATION.md). Mistake caught here: a finder run cannot see a neighbour that has not streamed in (a bucket landed inside a bench); `tests/craft-models.mjs` now refuses overlapping rows.
+
 ## Craft for the Kharuun districts — 2026-12-30
 
 Eight more original models (`tools/blender/kharuun.py`) stand at Irongrave, the Glass Expanse, Redscar, the Forgotten Reach and the green cities; stacked on #513. Merge order and conflicts: [integration note](docs/handoffs/KHARUUN_CRAFT_INTEGRATION.md). `tools/forge/find-spots.cjs` now applies the placement test's margins and refuses a spot whose front is hidden.

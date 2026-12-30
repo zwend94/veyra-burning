@@ -1,5 +1,6 @@
 // Third-party CC0 props: pinned provenance, detail tiers that never move the
-// model, and Footings placements that stand clear and leave the walks open.
+// model, every source standing somewhere, and Footings placements that stand
+// clear and leave the walks open.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -17,7 +18,8 @@ const { linkNodes } = await import('../js/crowd.js');
 
 const lock = JSON.parse(readFileSync(new URL('../tools/intake/polyhaven-lock.json', import.meta.url)));
 const listed = new Map(readManifests().assets.map(a => [a.id, a]));
-const placed = new Set(FOOTINGS_PROPS.map(q => q.id));
+const worlds = Object.values(await import('../js/craft-places.js')).flat().filter(q => Object.hasOwn(SOURCES, q.id));
+const placed = new Set([...FOOTINGS_PROPS, ...worlds].map(q => q.id));
 assert.ok(Object.keys(SOURCES).every(id => placed.has(id)), 'every imported prop stands somewhere in the game');
 assert.ok([...placed].every(id => listed.has(id)), 'and every placement names a listed model');
 for (const [id, item] of Object.entries(SOURCES)) {
@@ -49,4 +51,4 @@ for (const q of FOOTINGS_PROPS) {
 const before = linkNodes(place.nodes, boxes), after = linkNodes(place.nodes, [...boxes, ...solid]);
 const lost = before.flatMap((l, i) => l.filter(j => !after[i].includes(j)));
 assert.equal(lost.length, 0, 'no walking link runs through a prop');
-console.log('intake props: ' + Object.keys(SOURCES).length + ' sources, ' + FOOTINGS_PROPS.length + ' placements, ' + before.reduce((n, l) => n + l.length, 0) / 2 + ' walking links kept');
+console.log('intake props: ' + Object.keys(SOURCES).length + ' sources, ' + FOOTINGS_PROPS.length + ' Footings and ' + worlds.length + ' world placements, ' + before.reduce((n, l) => n + l.length, 0) / 2 + ' walking links kept');
