@@ -4,7 +4,24 @@
 
 The unified mission HUD, diamonds, map Missions tab and pause-menu journal are in; the follow-up closed live Convergence and Act classification, portrait-phone headings, wider journal givers and the map/reload/travel checks (evidence in [QA](QA_REPORT.md#mission-tracking-follow-up-live-classes-compact-headings-and-journal-givers--2026-12-30)). Convergence is the highest tier: it wins any destination it shares (`MISSION_PRECEDENCE`, `dedupeDestinations` in `js/mission-presentation.js`, applied to the diamonds in `main.js`) and any slot it occupies. Owner confirmed global hide removes only class-tagged mission objectives, never waypoints, enemies or the witness.
 
-Still open: journal givers beyond story, Convergence, the five side quests, Ngozi's Water Under Seal, the City Beneath chapters, Veyra's After the Fire and the Sump personal quest (factions, crew, couriers, territory and the Veyra companion arcs expose no read-only eligibility; add `offers()` beside the module's own dialogue test, as `open-road.js` does); Kharuun's campaign reports no objective at step 0, so the Acts group is empty at Ashwater until step 1 (observed live, unchanged from the engine); physical-device and performance-budget evidence; the turn-in marker is still a heuristic (last step with a marker).
+### Outstanding and where to look if this needs fixing
+
+Shipped in #506 and #509 (production deployment READY and serving the #509 merge commit; no physical-device evidence). Open, in the order worth doing:
+
+1. **Journal givers not listed.** `missions.journal()` reads eligibility from `quests.offers()`, `convergence.offers()`, `openRoad.offers()`, `below.next/personal`, `veyra.personal/ready`. Not covered: factions (`factionlife.js` `services()`), crew/companions (`companions.js`), territory (`territory.js`), couriers and Veyra companion arcs. None expose a read-only eligibility test; add `offers()/finished()` beside the module's own dialogue condition (as `open-road.js` does) rather than re-deriving rules in `missions.js`. Never advertise something the giver would refuse.
+2. **Kharuun step 0.** `kharuun.js` `objective()` is null at campaign step 0, so the Acts group is empty at Ashwater until step 1. Engine behaviour, not changed by this work; `tests/mission-live.cjs` sets step 1 to check blue.
+3. **Turn-in role is a heuristic**: the last step of a mission that has a marker (`missions.journal()` `turnIn`). A mission with a separate report step after its last marker shows as a plain active diamond.
+4. **Convergence tier decision.** Interpreted as "Convergence wins every shared destination and keeps its own pink class and filter" (`MISSION_PRECEDENCE`, `dedupeDestinations` in `js/mission-presentation.js`, applied in `main.js` where the markers loop is). If the owner meant "fold Convergence into the Main campaign class", change `classifyJob`/`classifyStory`, the `Convergence` entry of `MISSION_FILTERS` and the pink in `MISSION_CLASSES`, and update `tests/mission-presentation.mjs`, `mission-hud.cjs` and `mission-live.cjs`.
+5. **Not verified.** Physical phones and tablets, performance budgets (`tests/budget.cjs`), the wider browser suite beyond what CI plans, any non-software rendering. Portrait phones show compact headings below 500 px wide (`.mt-compact` in `css/style.css`); legibility on real screens is unchecked.
+6. **Global hide scope (owner confirmed).** `;` and the Missions button remove only class-tagged mission objectives (calls to `mk()` in `main.js` that pass a class). Waypoints, enemies, the witness and post/home/work markers always show.
+
+Mistakes already made, so they are not repeated:
+
+- **Node tests stub the DOM.** The HUD builder called `style.setProperty`, which the Node DOM stubs in `node-hangar`, `node-deeplevels`, `node-interiors`, `node-metro` and `node-shop-portal` do not have; CI failed on #506 while every browser test passed. Guard new DOM calls in `ui.js`/`mission-hud.js` (`style?.setProperty?.`), and before pushing run `node tests/suite.cjs --tier=1 node- --json` (153 jobs, about five minutes). `--tier=1` alone runs only the syntax job and looks green.
+- **Tests that name a control.** `mobile-ux.cjs` and `flight-coach-visibility.cjs` looked for the per-card `.objective-restore` / "Mission" button; the category header (`.mt-g[data-mission="main"] .mt-head`) now owns collapse. Search `tests/` for the old selector when moving a control.
+- **Map and journal buttons ignore clicks for about 180 ms after opening.** Tests need a real `waitForTimeout(400)`, not `p.sim`.
+- **`VB.spawnAt` is async.** Await it and give the zone about 300 ms, or the HUD still shows the previous world (this made Kharuun look broken while it was only slow).
+- **A running job is saved as kind, seed and checkpoint.** `missions.start(story, { job: { kind, seed, i } })` resumes one for tests; `cv.spent()` rejects a chapter whose prerequisites are not in `G.flags.convergence.done`.
 
 ## Historical asset recovery and native vendor follow-up (#491 / #496)
 
