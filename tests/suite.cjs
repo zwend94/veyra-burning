@@ -48,6 +48,7 @@ LIST.push(['node-audio-immersion','audio-immersion.mjs'], ['node-immersion-prese
 for (const device of ['desktop','phone']) { LIST.push(['immersion-'+device,'immersion-browser.cjs',device],['prologue-motion-'+device,'prologue-motion.cjs',device]); }
 LIST.push(...['desktop','phone'].map(n=>['map-planets-'+n,'map-planets.cjs',n]));
 LIST.push(['node-graphics-diagnostics', 'graphics-diagnostics.mjs']);
+LIST.push(['node-gpu-sweep', 'gpu-sweep.mjs']);
 LIST.push(['node-surface-overlaps','surface-overlaps.mjs'],['node-pack-surface','pack-surface.mjs']);
 LIST.push(['node-five-worlds','five-worlds.mjs'], ['node-metro-anchor-equivalence','metro-anchor-equivalence.mjs']);
 LIST.push(['node-ordinary-route-diagnostic','ordinary-route-diagnostic.mjs']);
@@ -151,7 +152,7 @@ const jobs = selected.map(([name, file, ...a]) => {
     if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');
     if (selected.some(([name]) => name.startsWith('node-galactic-'))) for (const d of ['docs/data', 'tools/galactic-resource-check.mjs', 'assets']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => name === 'node-flight-hud') && !files.includes('css')) files.push('css');
-    if (selected.some(([name]) => name === 'node-orbit-stream' || name === 'node-freed-buffers')) files.push('tools/build-hull-plans.mjs');
+    if (selected.some(([name]) => ['node-orbit-stream', 'node-freed-buffers', 'node-gpu-sweep'].includes(name))) files.push('tools/build-hull-plans.mjs');
     if (selected.some(([name]) => ['node-asset-catalog', 'node-planet-package', 'node-building', 'node-character-lifetime'].includes(name)) && !files.includes('assets')) files.push('assets');
     if (selected.some(([name]) => name === 'node-asset-forge' || name === 'node-vendor-generator')) for (const d of ['assets', 'tools']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => /^node-(asset-(shard|index|library)|galactic-)/.test(name))) for (const d of ['tools/asset-manifests.mjs', 'tools/registry/characters.mjs', 'assets']) if (!files.includes(d)) files.push(d);

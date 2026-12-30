@@ -171,6 +171,19 @@ Software Chromium only; no physical device, no visual sign-off, performance budg
 
 Software Chromium only; no physical device and no visual sign-off. Passing: `tests/mission-presentation.mjs` (13), `objective-tracker.cjs`, `mission-hud.cjs` desktop/phone/phone-wide (class colours, tracker 340x79 desktop, 117x134 expanded phone, 240x32 landscape: all within 30% x 40%; per-category collapse and persistence; `;` and the Missions button hide panels and diamonds and keep collapse; Missions button adjacent to More; no overlap with health, radar or touch controls; map tab filters and 6 pins; journal default view), `map.cjs`, `map-planets.cjs`, `desktop-edge-markers.cjs`, `flight-coach-visibility.cjs`, `mobile-ux.cjs` phone and phone-wide, `opening.cjs`. Existing tests changed on purpose: touch categories expand independently; the category header replaces the per-card restore button. Not verified (owner: live Convergence activation is not a blocker; folding those events into the top campaign tier is a follow-up): Convergence (pink) and act-world (blue) classes in live play, save reload and travel marker rebuild, performance budgets, 117 px portrait legibility, journal givers beyond story, Convergence, the five side quests and the current world's campaign. Presentation only: no save field, progression or reward changed; preferences are in localStorage `vb.mission-hud.v1`. Zenith coverage: exception, UI-only.
 
+## Hidden meshes were freed over and over — 2026-12-30
+
+Software Chromium, local container and GitHub-hosted. No physical device.
+
+`js/gpu.js` frees the graphics memory of meshes nobody can see. It forgot each one after freeing it, so it found and freed it again on every other sweep, in every world, for as long as the mesh stayed hidden. It now tracks a hidden mesh only while the renderer has it uploaded.
+
+- **Garbage from landing at Sevenbridge to the notice board** (touch, sampled): 17.3 MB before, 5.6 MB after.
+- **Touch peak against its unchanged 260 MB ceiling**, run alone, local: main 248, 257, 260; with the fix 235, 240, 248. GitHub-hosted: before 236 to 264, 2 of 7 failed; with the fix 236, 239, 247, 249, 249, 259, 0 of 6 failed. One reading 1 MB under the ceiling means a rare failure is still possible.
+- **Nothing extra stays uploaded:** draws, triangles, geometries and textures in Sevenbridge, and geometries after leaving, are identical to main on both sizes.
+- **Checks:** 159 of 159 `node-` jobs. `node-gpu-sweep` is new and fails on the old code. Hosted, first attempt: Sevenbridge desktop and touch, both budgets, orbital views, metro, Chandra travel, zone recovery, Elyndra desktop and Habes.
+
+**Tried and not kept.** Remembering the radar's size instead of asking the page: no change. Reusing the array in `solid()`: same boxes and speed, no less garbage. What is left is spread thinly over the HUD, crowd and radar.
+
 ## Recovered Foundry industrial haul-lane paint
 
 - The historical street-art sketch `f63e42ed` was not blindly restored. Current native Foundry geometry identified original x8 lane conflicts with crates, pipe supports and landing circle; only two surveyed paint-only edges x24/x28, z−36…76 were authored using existing deck batch. 58 marks, +116 triangles, exact 8 district meshes unchanged (13464→13580 triangles) and all collision/navigation/interaction/parked/pad/lamp metadata fingerprint unchanged `5b745817b08fdac4adf98f22d93553f37a014194d176b1c8ad99ece119c7e543`. Existing `node tests/district-looks.mjs` passes, extended to check all new indexed triangles, clear solid equipment and pad envelopes.
