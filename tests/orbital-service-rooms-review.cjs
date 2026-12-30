@@ -8,8 +8,12 @@ require('./lib.cjs').run(async p=>{
  await p.addScriptTag({path:path.join(__dirname,'pilot.js')});if(touch)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
  const errors=[];p.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|shader error|VALIDATE_STATUS/i.test(m.text()))errors.push(m.text());});
  const walk=async (id,points)=>p.evaluate(async({id,points})=>{
-  const {G,P}=VB,q=await PILOT,pl=G.places.find(v=>v.id===id),c=pl.cap.pos;const history=[];q.T.careful=true;
-  try{for(const [x,z] of points){const goal=c.clone().set(c.x+x,pl.y,c.z+z),ok=await q.walk(()=>goal,()=>Math.hypot(P.pos.x-goal.x,P.pos.z-goal.z)<.45,45);history.push({goal:[x,z],ok,pos:P.pos.toArray()});if(!ok)return{ok:false,history,prompt:B.prompt(),alive:P.alive};}return{ok:true,history,used:B.used,dock:G.api.dockedAt(),alive:P.alive};}finally{q.free();}
+  const {G,P}=VB,q=await PILOT,pl=G.places.find(v=>v.id===id),c=pl.cap.pos,{groundAt,solid}=await import('/js/world.js'),{boundedGroundPath}=await import('/js/surface-path.js');const history=[];q.T.careful=true;
+  const clear=(x,z)=>Math.abs(groundAt(x,pl.y+2,z)-pl.y)<.1&&solid(x,pl.y+1,z,.5,.75).length===0;
+  try{for(const [x,z] of points){const goal=c.clone().set(c.x+x,pl.y,c.z+z),begin=[P.pos.x,P.pos.z],end=[goal.x,goal.z],route=boundedGroundPath(begin,end,{clear,center:[(begin[0]+end[0])/2,(begin[1]+end[1])/2],step:2,extent:90});if(!route)return{ok:false,history,why:'no existing collision-clear ordinary route',begin,end};
+    for(const [X,Z] of route.slice(1,-1)){const step=goal.clone().set(X,pl.y,Z);if(Math.hypot(P.pos.x-X,P.pos.z-Z)<1.3)continue;const reached=await q.walk(()=>step,()=>Math.hypot(P.pos.x-X,P.pos.z-Z)<1.3,25);if(!reached)return{ok:false,history,why:'ordinary intermediate hold',goal:[X,Z],pos:P.pos.toArray()};}
+    const inside=()=>Math.abs(P.pos.x-c.x)>14.05&&Math.abs(P.pos.x-c.x)<18&&P.pos.z-c.z>-66.7&&P.pos.z-c.z<-61.3;
+    const roomGoal=Math.abs(x)>14&&Math.abs(z+64)<3,done=()=>Math.hypot(P.pos.x-goal.x,P.pos.z-goal.z)<(roomGoal?1.8:2.4)&&(!roomGoal||inside());const ok=done()||await q.walk(()=>goal,done,35);history.push({goal:[x,z],ok,pos:P.pos.toArray(),inside:roomGoal?inside():null});if(!ok)return{ok:false,history,prompt:B.prompt(),alive:P.alive};}return{ok:true,history,used:B.used,dock:G.api.dockedAt(),alive:P.alive};}finally{q.free();}
  },{id,points});
  const sample=async (id,zone,model,x,tier,fixed)=>p.evaluate(async({id,zone,model,x,tier,fixed,side})=>{
   const {G,P,cam,renderer}=VB,{zoneRoot}=await import('/js/world.js'),pl=G.places.find(q=>q.id===id),c=pl.cap.pos,root=zoneRoot(zone),target=model+(['','-medium','-high'][tier]);
@@ -23,7 +27,7 @@ require('./lib.cjs').run(async p=>{
  for(const [id,zone,model,x] of cases){
   await p.evaluate(async({id,zone})=>{VB.G.story=99;VB.G.flags.flown=1;VB.G.ship='kestrel';VB.G.credits=2000;await VB.spawnAt(id,zone);},{id,zone});await p.settleScene();
   const defaultQ=await p.evaluate(()=>VB.G.quality),expected=touch?0:2;assert.equal(defaultQ,expected,'actual default device tier');
-  const approach=await walk(id,[[0,48],[0,5],[0,-5],[0,-43],[0,-65.2],[x<0?-14.3:14.3,-65.2]]);console.log('ordinary approach',id,JSON.stringify(approach));assert.ok(approach.ok&&approach.alive&&approach.dock===id,id+' ordinary input into open alcove');if(touch)assert.ok(approach.used?.stick,'actual joystick use');
+  const approach=await walk(id,[[0,48],[0,5],[0,-5],[0,-43],[0,-65.2],[x<0?-14.7:14.7,-65.2]]);console.log('ordinary approach',id,JSON.stringify(approach));assert.ok(approach.ok&&approach.alive&&approach.dock===id&&approach.history.at(-1).inside,id+' ordinary input into actual physical open alcove');if(touch)assert.ok(approach.used?.stick,'actual joystick use');
   const normal=await sample(id,zone,model,x,expected,false);console.log('ordinary measured',id,JSON.stringify(normal));
   assert.ok(normal.root&&normal.alive&&normal.zone===zone&&normal.mode==='foot'&&normal.dock===id&&!normal.gl,'actual current station root and player');
   assert.equal(normal.model,side==='candidate'?model+(touch?'':'-high'):null,'actual runtime model, not decorative assumption');if(side==='candidate'){assert.equal(normal.fallback,false);assert.equal(normal.modelDraws,3);}
