@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: Odessa and the Halden street move with more life
+- Odessa now rests her weight, puts a hand on her hip, checks her work, greets you and gestures while talking.
+- People near you in Halden look about, work, wave and talk with their hands.
+- Controls, combat, saves and collision are unchanged.
+
 ## Unreleased: settlement craft and closer fixtures
 - Ashwater has a parked courier west of the landing pad, a six-wheeled settlement truck and a water crews' cabin; the Footings gain a field repair station beside the Ratchet shack. All are solid and gain detail up close at Medium and High graphics.
 - At Medium and High, bars, civic and shop counters and the Dominion legation residence gain real detail when you come near.

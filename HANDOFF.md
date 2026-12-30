@@ -1,5 +1,9 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Authored animation prototype, 2026-12-30
+
+Branch `feature/animation-production`, draft PR #514, not merged or deployed. Odessa and the Halden crowd play Blender-authored clips over the shared rig; see [ANIMATION_PIPELINE.md](docs/ANIMATION_PIPELINE.md) for use, limits and next steps. Stopped there on purpose: expanding to more people needs the owner to ask.
+
 ## Sevenbridge memory, 2026-12-30
 
 Main had the problem, so it did not come from #502. Branch `claude/sevenbridge-memory` fixes it and replaces the check. It supersedes #507, which holds temporary diagnostic commits and must not be merged. Evidence and wrong turns: [QA](QA_REPORT.md#sevenbridge-memory-fixed-on-mains-code-and-the-check-replaced--2026-12-30).

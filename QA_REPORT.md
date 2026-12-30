@@ -1,4 +1,13 @@
 
+## Authored animation prototype (#514) — 2026-12-30
+
+Software Chromium in a cloud container. No physical device.
+
+- `node tests/suite.cjs --tier=1 node-`: 159 of 159 pass. It ran while the clips were still being tuned; `tests/animation.mjs` passes on the final data.
+- `tests/animation.mjs`: feet within 6 mm of the procedural gait through every state (measured under 0.001 mm), aim, blade, swing, death, ride and jump poses unchanged, no wrist inside the trunk, crowd state one record a person.
+- `tests/animation-live.cjs`, desktop and phone viewports: the real Talk prompt gives greet, talk, explain, then her own routine; resting changes at most 4.0 degrees and the greeting 8.7 degrees in a thirtieth of a second; ankles on the floor; crowd still four meshes; crowd update 0.39 ms with the layer and 0.31 ms without on desktop, 0.34 and 0.32 on phone.
+- Not run locally: budgets and the rest of the browser suite, which the pull request runs on GitHub Actions.
+
 ## Sevenbridge memory: fixed on main's code, and the check replaced — 2026-12-30
 
 Software Chromium in a 4-core container and GitHub-hosted jobs. No physical device.
