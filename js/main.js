@@ -443,6 +443,7 @@ const prologue = createPrologue({
     G.last = 'halden'; G.lastZone = 'city';
     applyCoat();
     startCampaign(null, true);
+    if (G.zone !== 'space') releaseSpaceHulls(); // the prologue's battle is over
   },
 });
 function resetPreludePilot() {
