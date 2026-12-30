@@ -706,6 +706,2118 @@
       "lod": "Near-field quality 2 variant; field-repair-station remains canonical",
       "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
       "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "elyndra-tide-skiff",
+      "path": "assets/ships/elyndra-tide-skiff.glb",
+      "format": "glb",
+      "title": "Elyndra tide skiff",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Survey boat hauled out on keel blocks at a Crownwater quay.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 22216,
+      "sha256": "50bce881ccb026ac7c7bb695b3f1427ae3cec797735f6a06eaafd33c7c5c6c68",
+      "triangles": 948,
+      "draws": 3,
+      "geometryBytes": 29232,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.87,
+          0,
+          -4.57
+        ],
+        [
+          2.87,
+          5.19,
+          4.57
+        ]
+      ],
+      "dimensionsM": [
+        5.74,
+        5.19,
+        9.14
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.87,
+          0,
+          -4.57
+        ],
+        "max": [
+          2.87,
+          5.19,
+          4.57
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "elyndra-tide-skiff-medium",
+      "path": "assets/ships/elyndra-tide-skiff-medium.glb",
+      "format": "glb",
+      "title": "Elyndra tide skiff — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for elyndra-tide-skiff inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 49216,
+      "sha256": "e0707ad1335d1eba4c54f5a6200f0be5df1a781e4ecf015779b596fa2ae0b0ad",
+      "triangles": 2184,
+      "draws": 3,
+      "geometryBytes": 74472,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.87,
+          0,
+          -4.57
+        ],
+        [
+          2.87,
+          5.19,
+          4.57
+        ]
+      ],
+      "dimensionsM": [
+        5.74,
+        5.19,
+        9.14
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.87,
+          0,
+          -4.57
+        ],
+        "max": [
+          2.87,
+          5.19,
+          4.57
+        ]
+      },
+      "variantOf": "elyndra-tide-skiff",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; elyndra-tide-skiff remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "elyndra-tide-skiff-high",
+      "path": "assets/ships/elyndra-tide-skiff-high.glb",
+      "format": "glb",
+      "title": "Elyndra tide skiff — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for elyndra-tide-skiff inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 88568,
+      "sha256": "c08ff30404e8274c3be1b39ce91d1fb6ac7aa0dd839be528c7ade65b1b27d51c",
+      "triangles": 6148,
+      "draws": 3,
+      "geometryBytes": 156696,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.87,
+          0,
+          -4.57
+        ],
+        [
+          2.87,
+          5.19,
+          4.57
+        ]
+      ],
+      "dimensionsM": [
+        5.74,
+        5.19,
+        9.14
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.87,
+          0,
+          -4.57
+        ],
+        "max": [
+          2.87,
+          5.19,
+          4.57
+        ]
+      },
+      "variantOf": "elyndra-tide-skiff",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; elyndra-tide-skiff remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "elyndra-survey-cart",
+      "path": "assets/vehicles/elyndra-survey-cart.glb",
+      "format": "glb",
+      "title": "Elyndra survey cart",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Electric sample cart parked by the field studies.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 23920,
+      "sha256": "f48a51dbc0724608703caeb4c026b600c5e68ccc16493b2b136a74ab20ed0799",
+      "triangles": 1028,
+      "draws": 3,
+      "geometryBytes": 32760,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.13,
+          0,
+          -1.81
+        ],
+        [
+          1.13,
+          3.035,
+          1.81
+        ]
+      ],
+      "dimensionsM": [
+        2.26,
+        3.035,
+        3.62
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.13,
+          0,
+          -1.81
+        ],
+        "max": [
+          1.13,
+          3.035,
+          1.81
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "elyndra-survey-cart-medium",
+      "path": "assets/vehicles/elyndra-survey-cart-medium.glb",
+      "format": "glb",
+      "title": "Elyndra survey cart — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for elyndra-survey-cart inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 51052,
+      "sha256": "b16720bbabf5b3f41c3eb1711daa32ae21679baedf91e053933bfab6ededef42",
+      "triangles": 2416,
+      "draws": 3,
+      "geometryBytes": 78816,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.13,
+          0,
+          -1.81
+        ],
+        [
+          1.13,
+          3.035,
+          1.81
+        ]
+      ],
+      "dimensionsM": [
+        2.26,
+        3.035,
+        3.62
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.13,
+          0,
+          -1.81
+        ],
+        "max": [
+          1.13,
+          3.035,
+          1.81
+        ]
+      },
+      "variantOf": "elyndra-survey-cart",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; elyndra-survey-cart remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "elyndra-survey-cart-high",
+      "path": "assets/vehicles/elyndra-survey-cart-high.glb",
+      "format": "glb",
+      "title": "Elyndra survey cart — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for elyndra-survey-cart inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 87856,
+      "sha256": "f69d0d265ca46f176221065600bb79c950f798d55f453e6e06f644c353b18b5d",
+      "triangles": 6064,
+      "draws": 3,
+      "geometryBytes": 155472,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.13,
+          0,
+          -1.81
+        ],
+        [
+          1.13,
+          3.035,
+          1.81
+        ]
+      ],
+      "dimensionsM": [
+        2.26,
+        3.035,
+        3.62
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.13,
+          0,
+          -1.81
+        ],
+        "max": [
+          1.13,
+          3.035,
+          1.81
+        ]
+      },
+      "variantOf": "elyndra-survey-cart",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; elyndra-survey-cart remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "elyndra-tide-lab",
+      "path": "assets/buildings/elyndra-tide-lab.glb",
+      "format": "glb",
+      "title": "Elyndra tide laboratory",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Vaulted stone field laboratory beside the working court.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 23244,
+      "sha256": "c6254e3b791483c61017abdc2d48f4e3bf72d1bdf0db570ee9f6b88bb8cd245b",
+      "triangles": 664,
+      "draws": 3,
+      "geometryBytes": 28512,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -3.294,
+          0,
+          -2.515
+        ],
+        [
+          3.294,
+          4.79,
+          2.515
+        ]
+      ],
+      "dimensionsM": [
+        6.589,
+        4.79,
+        5.03
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.294,
+          0,
+          -2.515
+        ],
+        "max": [
+          3.294,
+          4.79,
+          2.515
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "elyndra-tide-lab-medium",
+      "path": "assets/buildings/elyndra-tide-lab-medium.glb",
+      "format": "glb",
+      "title": "Elyndra tide laboratory — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for elyndra-tide-lab inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 50704,
+      "sha256": "88b660df9899781450e4bec9a40c804642c4d11a155af1a9d2e771485769304b",
+      "triangles": 1700,
+      "draws": 3,
+      "geometryBytes": 72000,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -3.294,
+          0,
+          -2.515
+        ],
+        [
+          3.294,
+          4.79,
+          2.515
+        ]
+      ],
+      "dimensionsM": [
+        6.589,
+        4.79,
+        5.03
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.294,
+          0,
+          -2.515
+        ],
+        "max": [
+          3.294,
+          4.79,
+          2.515
+        ]
+      },
+      "variantOf": "elyndra-tide-lab",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; elyndra-tide-lab remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "elyndra-tide-lab-high",
+      "path": "assets/buildings/elyndra-tide-lab-high.glb",
+      "format": "glb",
+      "title": "Elyndra tide laboratory — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for elyndra-tide-lab inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 85864,
+      "sha256": "097ec630f6592e53ec03e36236d94cda7cd12971fbb30a118503448f7d5424d5",
+      "triangles": 5112,
+      "draws": 3,
+      "geometryBytes": 145344,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -3.294,
+          0,
+          -2.515
+        ],
+        [
+          3.294,
+          4.79,
+          2.515
+        ]
+      ],
+      "dimensionsM": [
+        6.589,
+        4.79,
+        5.03
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -3.294,
+          0,
+          -2.515
+        ],
+        "max": [
+          3.294,
+          4.79,
+          2.515
+        ]
+      },
+      "variantOf": "elyndra-tide-lab",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; elyndra-tide-lab remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "elyndra-sample-bench",
+      "path": "assets/interiors/elyndra-sample-bench.glb",
+      "format": "glb",
+      "title": "Elyndra specimen bench",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Lit specimen tank, scope and rack for field samples.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 10832,
+      "sha256": "7d5639762ab68de85e85ff07b63d71028390190b6d578a626d86a7a930f62fd1",
+      "triangles": 164,
+      "draws": 3,
+      "geometryBytes": 9048,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.55,
+          0,
+          -0.428
+        ],
+        [
+          1.55,
+          2.2,
+          0.428
+        ]
+      ],
+      "dimensionsM": [
+        3.1,
+        2.2,
+        0.855
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.55,
+          0,
+          -0.428
+        ],
+        "max": [
+          1.55,
+          2.2,
+          0.428
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "elyndra-sample-bench-medium",
+      "path": "assets/interiors/elyndra-sample-bench-medium.glb",
+      "format": "glb",
+      "title": "Elyndra specimen bench — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for elyndra-sample-bench inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 47976,
+      "sha256": "088f9bb66e1804e2622e98717a064412cdfbbc2d40f5d20e60e8d8e74ccb9dbe",
+      "triangles": 1496,
+      "draws": 3,
+      "geometryBytes": 67344,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.55,
+          0,
+          -0.428
+        ],
+        [
+          1.55,
+          2.2,
+          0.428
+        ]
+      ],
+      "dimensionsM": [
+        3.1,
+        2.2,
+        0.855
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.55,
+          0,
+          -0.428
+        ],
+        "max": [
+          1.55,
+          2.2,
+          0.428
+        ]
+      },
+      "variantOf": "elyndra-sample-bench",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; elyndra-sample-bench remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "elyndra-sample-bench-high",
+      "path": "assets/interiors/elyndra-sample-bench-high.glb",
+      "format": "glb",
+      "title": "Elyndra specimen bench — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for elyndra-sample-bench inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 92248,
+      "sha256": "a1d6f6e86fb8d6baef0bc184cbeda52386d35e19c111efdd3fbcdc4dbf2b850c",
+      "triangles": 5656,
+      "draws": 3,
+      "geometryBytes": 156624,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.55,
+          0,
+          -0.428
+        ],
+        [
+          1.55,
+          2.2,
+          0.428
+        ]
+      ],
+      "dimensionsM": [
+        3.1,
+        2.2,
+        0.855
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.55,
+          0,
+          -0.428
+        ],
+        "max": [
+          1.55,
+          2.2,
+          0.428
+        ]
+      },
+      "variantOf": "elyndra-sample-bench",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; elyndra-sample-bench remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "chandra-civic-courier",
+      "path": "assets/ships/chandra-civic-courier.glb",
+      "format": "glb",
+      "title": "Chandra civic courier",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Public courier standing on the civic pad.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 20736,
+      "sha256": "6ee19e39f1a9c4aa3f53c6256e3ac08d41c18b66d1146359ec2e964640b452ed",
+      "triangles": 976,
+      "draws": 3,
+      "geometryBytes": 27024,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.85,
+          0,
+          -3.87
+        ],
+        [
+          2.85,
+          4.1,
+          3.87
+        ]
+      ],
+      "dimensionsM": [
+        5.699,
+        4.1,
+        7.74
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.85,
+          0,
+          -3.87
+        ],
+        "max": [
+          2.85,
+          4.1,
+          3.87
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "chandra-civic-courier-medium",
+      "path": "assets/ships/chandra-civic-courier-medium.glb",
+      "format": "glb",
+      "title": "Chandra civic courier — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for chandra-civic-courier inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 49540,
+      "sha256": "9c3e8d9f201f7b6bc44dd0a943ffb95f937a69ba8fc6b2457b5c27f413b3e63a",
+      "triangles": 2662,
+      "draws": 3,
+      "geometryBytes": 75900,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.85,
+          0,
+          -3.87
+        ],
+        [
+          2.85,
+          4.1,
+          3.87
+        ]
+      ],
+      "dimensionsM": [
+        5.699,
+        4.1,
+        7.74
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.85,
+          0,
+          -3.87
+        ],
+        "max": [
+          2.85,
+          4.1,
+          3.87
+        ]
+      },
+      "variantOf": "chandra-civic-courier",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; chandra-civic-courier remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "chandra-civic-courier-high",
+      "path": "assets/ships/chandra-civic-courier-high.glb",
+      "format": "glb",
+      "title": "Chandra civic courier — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for chandra-civic-courier inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 108876,
+      "sha256": "3245cb333f9e87ee694bf727fac69f03a7e3dac450645a3c0fae6812b263b813",
+      "triangles": 7446,
+      "draws": 3,
+      "geometryBytes": 195852,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.85,
+          0,
+          -3.87
+        ],
+        [
+          2.85,
+          4.1,
+          3.87
+        ]
+      ],
+      "dimensionsM": [
+        5.699,
+        4.1,
+        7.74
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.85,
+          0,
+          -3.87
+        ],
+        "max": [
+          2.85,
+          4.1,
+          3.87
+        ]
+      },
+      "variantOf": "chandra-civic-courier",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; chandra-civic-courier remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "chandra-pod-runner",
+      "path": "assets/vehicles/chandra-pod-runner.glb",
+      "format": "glb",
+      "title": "Chandra pod runner",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Three-wheeled civic runabout on the carriage court.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 21296,
+      "sha256": "2cc806fff1404a3e38c2adc900a727844d500b7fe1602d26dab4d0797022c17c",
+      "triangles": 1080,
+      "draws": 3,
+      "geometryBytes": 27912,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.03,
+          0,
+          -1.697
+        ],
+        [
+          1.03,
+          2.636,
+          1.697
+        ]
+      ],
+      "dimensionsM": [
+        2.06,
+        2.636,
+        3.395
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.03,
+          0,
+          -1.697
+        ],
+        "max": [
+          1.03,
+          2.636,
+          1.697
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "chandra-pod-runner-medium",
+      "path": "assets/vehicles/chandra-pod-runner-medium.glb",
+      "format": "glb",
+      "title": "Chandra pod runner — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for chandra-pod-runner inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 40260,
+      "sha256": "4baa2fca34eba626fca2e831fa4b7d8ef98dcbb7131220f0fbb60fa6da5c7a66",
+      "triangles": 2032,
+      "draws": 3,
+      "geometryBytes": 60240,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.03,
+          0,
+          -1.697
+        ],
+        [
+          1.03,
+          2.636,
+          1.697
+        ]
+      ],
+      "dimensionsM": [
+        2.06,
+        2.636,
+        3.395
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.03,
+          0,
+          -1.697
+        ],
+        "max": [
+          1.03,
+          2.636,
+          1.697
+        ]
+      },
+      "variantOf": "chandra-pod-runner",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; chandra-pod-runner remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "chandra-pod-runner-high",
+      "path": "assets/vehicles/chandra-pod-runner-high.glb",
+      "format": "glb",
+      "title": "Chandra pod runner — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for chandra-pod-runner inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 70952,
+      "sha256": "441e2332c08742b5c8dc481e3bee41ccba00ad46177e381108203039312b6dd8",
+      "triangles": 5032,
+      "draws": 3,
+      "geometryBytes": 122688,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.03,
+          0,
+          -1.697
+        ],
+        [
+          1.03,
+          2.636,
+          1.697
+        ]
+      ],
+      "dimensionsM": [
+        2.06,
+        2.636,
+        3.395
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.03,
+          0,
+          -1.697
+        ],
+        "max": [
+          1.03,
+          2.636,
+          1.697
+        ]
+      },
+      "variantOf": "chandra-pod-runner",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; chandra-pod-runner remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "chandra-reading-kiosk",
+      "path": "assets/buildings/chandra-reading-kiosk.glb",
+      "format": "glb",
+      "title": "Chandra reading kiosk",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Open octagonal pavilion with a public notice pillar.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 20028,
+      "sha256": "daa02c96264a193024da820a5c8c0d77d33ad3a4aa68371f668700f75e7da055",
+      "triangles": 780,
+      "draws": 3,
+      "geometryBytes": 26184,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.989,
+          0,
+          -2.989
+        ],
+        [
+          2.989,
+          4.74,
+          2.989
+        ]
+      ],
+      "dimensionsM": [
+        5.978,
+        4.74,
+        5.978
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.989,
+          0,
+          -2.989
+        ],
+        "max": [
+          2.989,
+          4.74,
+          2.989
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "chandra-reading-kiosk-medium",
+      "path": "assets/buildings/chandra-reading-kiosk-medium.glb",
+      "format": "glb",
+      "title": "Chandra reading kiosk — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for chandra-reading-kiosk inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 54412,
+      "sha256": "2ffaab01c95b09a0e61a2abb0e43c74e41546d3ad0f3b998b9bd521a22e1317f",
+      "triangles": 2192,
+      "draws": 3,
+      "geometryBytes": 82584,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.989,
+          0,
+          -2.989
+        ],
+        [
+          2.989,
+          4.74,
+          2.989
+        ]
+      ],
+      "dimensionsM": [
+        5.978,
+        4.74,
+        5.978
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.989,
+          0,
+          -2.989
+        ],
+        "max": [
+          2.989,
+          4.74,
+          2.989
+        ]
+      },
+      "variantOf": "chandra-reading-kiosk",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; chandra-reading-kiosk remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "chandra-reading-kiosk-high",
+      "path": "assets/buildings/chandra-reading-kiosk-high.glb",
+      "format": "glb",
+      "title": "Chandra reading kiosk — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for chandra-reading-kiosk inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 82556,
+      "sha256": "19a9a0a6385dd51b5882d2fb43a59ab1a43ffd66b01528eb1ff658a2145153c9",
+      "triangles": 4896,
+      "draws": 3,
+      "geometryBytes": 140952,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.989,
+          0,
+          -2.989
+        ],
+        [
+          2.989,
+          4.74,
+          2.989
+        ]
+      ],
+      "dimensionsM": [
+        5.978,
+        4.74,
+        5.978
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.989,
+          0,
+          -2.989
+        ],
+        "max": [
+          2.989,
+          4.74,
+          2.989
+        ]
+      },
+      "variantOf": "chandra-reading-kiosk",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; chandra-reading-kiosk remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "chandra-archive-desk",
+      "path": "assets/interiors/chandra-archive-desk.glb",
+      "format": "glb",
+      "title": "Chandra archive desk",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Public reading desk with record shelves and lamp.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 13504,
+      "sha256": "95c77314fe877071e87a9f0e8eda93d9e8d33e6f98c5932bef3dd2821a127472",
+      "triangles": 284,
+      "draws": 3,
+      "geometryBytes": 13416,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.25,
+          0,
+          -0.46
+        ],
+        [
+          1.25,
+          2.07,
+          0.46
+        ]
+      ],
+      "dimensionsM": [
+        2.5,
+        2.07,
+        0.92
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.25,
+          0,
+          -0.46
+        ],
+        "max": [
+          1.25,
+          2.07,
+          0.46
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "chandra-archive-desk-medium",
+      "path": "assets/interiors/chandra-archive-desk-medium.glb",
+      "format": "glb",
+      "title": "Chandra archive desk — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for chandra-archive-desk inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 62872,
+      "sha256": "bffc059a8df7b28e3fac456c483051e33027df59a7e75252831fa61fd9a01973",
+      "triangles": 1776,
+      "draws": 3,
+      "geometryBytes": 90432,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.25,
+          0,
+          -0.46
+        ],
+        [
+          1.25,
+          2.07,
+          0.46
+        ]
+      ],
+      "dimensionsM": [
+        2.5,
+        2.07,
+        0.92
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.25,
+          0,
+          -0.46
+        ],
+        "max": [
+          1.25,
+          2.07,
+          0.46
+        ]
+      },
+      "variantOf": "chandra-archive-desk",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; chandra-archive-desk remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "chandra-archive-desk-high",
+      "path": "assets/interiors/chandra-archive-desk-high.glb",
+      "format": "glb",
+      "title": "Chandra archive desk — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for chandra-archive-desk inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 85892,
+      "sha256": "26e84d592771c5c9542df191b842ff5b89383f007359d2274f031855592152a9",
+      "triangles": 5164,
+      "draws": 3,
+      "geometryBytes": 143448,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.25,
+          0,
+          -0.46
+        ],
+        [
+          1.25,
+          2.07,
+          0.46
+        ]
+      ],
+      "dimensionsM": [
+        2.5,
+        2.07,
+        0.92
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.25,
+          0,
+          -0.46
+        ],
+        "max": [
+          1.25,
+          2.07,
+          0.46
+        ]
+      },
+      "variantOf": "chandra-archive-desk",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; chandra-archive-desk remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "habes-court-barge",
+      "path": "assets/ships/habes-court-barge.glb",
+      "format": "glb",
+      "title": "Habes court barge",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Landed court barge with a stern pavilion.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 32672,
+      "sha256": "ab1f3efc6a7efeac842b07f85e425e1ad9b660fa198c384a5fdd04eba86c6248",
+      "triangles": 1484,
+      "draws": 3,
+      "geometryBytes": 47952,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.2,
+          0,
+          -5.512
+        ],
+        [
+          2.2,
+          4.66,
+          5.512
+        ]
+      ],
+      "dimensionsM": [
+        4.4,
+        4.66,
+        11.025
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.2,
+          0,
+          -5.512
+        ],
+        "max": [
+          2.2,
+          4.66,
+          5.512
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "habes-court-barge-medium",
+      "path": "assets/ships/habes-court-barge-medium.glb",
+      "format": "glb",
+      "title": "Habes court barge — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for habes-court-barge inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 72176,
+      "sha256": "9dbfea2e33c07f9a50d73b21711d8d58630e06da3ed4de5e4556a5d81e58626d",
+      "triangles": 3872,
+      "draws": 3,
+      "geometryBytes": 123144,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.2,
+          0,
+          -5.512
+        ],
+        [
+          2.2,
+          4.66,
+          5.512
+        ]
+      ],
+      "dimensionsM": [
+        4.4,
+        4.66,
+        11.025
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.2,
+          0,
+          -5.512
+        ],
+        "max": [
+          2.2,
+          4.66,
+          5.512
+        ]
+      },
+      "variantOf": "habes-court-barge",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; habes-court-barge remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "habes-court-barge-high",
+      "path": "assets/ships/habes-court-barge-high.glb",
+      "format": "glb",
+      "title": "Habes court barge — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for habes-court-barge inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 111888,
+      "sha256": "6594e13581621b3d53da1b8c5a32c983c7f0dd13d3cd999deac67d32fe38616f",
+      "triangles": 8064,
+      "draws": 3,
+      "geometryBytes": 211248,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.2,
+          0,
+          -5.512
+        ],
+        [
+          2.2,
+          4.66,
+          5.512
+        ]
+      ],
+      "dimensionsM": [
+        4.4,
+        4.66,
+        11.025
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.2,
+          0,
+          -5.512
+        ],
+        "max": [
+          2.2,
+          4.66,
+          5.512
+        ]
+      },
+      "variantOf": "habes-court-barge",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; habes-court-barge remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "habes-court-carriage",
+      "path": "assets/vehicles/habes-court-carriage.glb",
+      "format": "glb",
+      "title": "Habes court carriage",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Canopied electric carriage waiting on a garden road.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 24296,
+      "sha256": "695b16f6c902c5ee63b2a7f627bcfc74bf5532b3c41ccfd74935abd04fcbb77b",
+      "triangles": 948,
+      "draws": 3,
+      "geometryBytes": 33576,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.14,
+          0,
+          -1.925
+        ],
+        [
+          1.14,
+          3.197,
+          1.925
+        ]
+      ],
+      "dimensionsM": [
+        2.28,
+        3.197,
+        3.85
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.14,
+          0,
+          -1.925
+        ],
+        "max": [
+          1.14,
+          3.197,
+          1.925
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "habes-court-carriage-medium",
+      "path": "assets/vehicles/habes-court-carriage-medium.glb",
+      "format": "glb",
+      "title": "Habes court carriage — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for habes-court-carriage inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 43228,
+      "sha256": "1b21d8a54375c186f3d75d33e1033fc5a8c5079e6805bfdac038f9d9176bde19",
+      "triangles": 2360,
+      "draws": 3,
+      "geometryBytes": 68400,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.14,
+          0,
+          -1.925
+        ],
+        [
+          1.14,
+          3.197,
+          1.925
+        ]
+      ],
+      "dimensionsM": [
+        2.28,
+        3.197,
+        3.85
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.14,
+          0,
+          -1.925
+        ],
+        "max": [
+          1.14,
+          3.197,
+          1.925
+        ]
+      },
+      "variantOf": "habes-court-carriage",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; habes-court-carriage remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "habes-court-carriage-high",
+      "path": "assets/vehicles/habes-court-carriage-high.glb",
+      "format": "glb",
+      "title": "Habes court carriage — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for habes-court-carriage inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 112040,
+      "sha256": "dba76ce113ed5662503efaa7aa303678bcb5ae4582a2faed916c71ed1c493b62",
+      "triangles": 7248,
+      "draws": 3,
+      "geometryBytes": 205224,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.14,
+          0,
+          -1.925
+        ],
+        [
+          1.14,
+          3.197,
+          1.925
+        ]
+      ],
+      "dimensionsM": [
+        2.28,
+        3.197,
+        3.85
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.14,
+          0,
+          -1.925
+        ],
+        "max": [
+          1.14,
+          3.197,
+          1.925
+        ]
+      },
+      "variantOf": "habes-court-carriage",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; habes-court-carriage remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "habes-tea-pavilion",
+      "path": "assets/buildings/habes-tea-pavilion.glb",
+      "format": "glb",
+      "title": "Habes tea pavilion",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Hexagonal garden pavilion with a low tea table.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 23900,
+      "sha256": "dccb9e5d66889b838cd525d0ebfc7d24a44c298d7b6ede2c64f7554e9fa0b370",
+      "triangles": 872,
+      "draws": 3,
+      "geometryBytes": 32688,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.858,
+          0,
+          -3.3
+        ],
+        [
+          2.858,
+          5.27,
+          3.3
+        ]
+      ],
+      "dimensionsM": [
+        5.716,
+        5.27,
+        6.6
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.858,
+          0,
+          -3.3
+        ],
+        "max": [
+          2.858,
+          5.27,
+          3.3
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "habes-tea-pavilion-medium",
+      "path": "assets/buildings/habes-tea-pavilion-medium.glb",
+      "format": "glb",
+      "title": "Habes tea pavilion — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for habes-tea-pavilion inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 47444,
+      "sha256": "c261b6d4a0f43b85e31de0584d7ddba846ad991a48597b627d46f8d9e4674754",
+      "triangles": 2212,
+      "draws": 3,
+      "geometryBytes": 74232,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.858,
+          0,
+          -3.3
+        ],
+        [
+          2.858,
+          5.27,
+          3.3
+        ]
+      ],
+      "dimensionsM": [
+        5.716,
+        5.27,
+        6.6
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.858,
+          0,
+          -3.3
+        ],
+        "max": [
+          2.858,
+          5.27,
+          3.3
+        ]
+      },
+      "variantOf": "habes-tea-pavilion",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; habes-tea-pavilion remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "habes-tea-pavilion-high",
+      "path": "assets/buildings/habes-tea-pavilion-high.glb",
+      "format": "glb",
+      "title": "Habes tea pavilion — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for habes-tea-pavilion inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 81628,
+      "sha256": "f6fa9af2e24aa415b26ee2a4053a34ea571fb167b39b971a175ade7d02be5bc5",
+      "triangles": 5112,
+      "draws": 3,
+      "geometryBytes": 139968,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -2.858,
+          0,
+          -3.3
+        ],
+        [
+          2.858,
+          5.27,
+          3.3
+        ]
+      ],
+      "dimensionsM": [
+        5.716,
+        5.27,
+        6.6
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "building",
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.858,
+          0,
+          -3.3
+        ],
+        "max": [
+          2.858,
+          5.27,
+          3.3
+        ]
+      },
+      "variantOf": "habes-tea-pavilion",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; habes-tea-pavilion remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "habes-petition-table",
+      "path": "assets/interiors/habes-petition-table.glb",
+      "format": "glb",
+      "title": "Habes petition table",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Scribe’s low table with seal box, scrolls and lantern.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 12472,
+      "sha256": "142c1557b13d2d509c7206b37a24139febbdcbf5d234b7ccaa9df6b850b02241",
+      "triangles": 288,
+      "draws": 3,
+      "geometryBytes": 12768,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.213,
+          0,
+          -0.842
+        ],
+        [
+          1.213,
+          1.81,
+          0.842
+        ]
+      ],
+      "dimensionsM": [
+        2.427,
+        1.81,
+        1.685
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.213,
+          0,
+          -0.842
+        ],
+        "max": [
+          1.213,
+          1.81,
+          0.842
+        ]
+      },
+      "qualityTier": 0,
+      "lod": "single level",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "habes-petition-table-medium",
+      "path": "assets/interiors/habes-petition-table-medium.glb",
+      "format": "glb",
+      "title": "Habes petition table — medium detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field medium detail for habes-petition-table inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 40916,
+      "sha256": "8b2770cd9625d59ae20853f11e6c74bb82b036b4e864f9be5fca6999b799f397",
+      "triangles": 1372,
+      "draws": 3,
+      "geometryBytes": 56328,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.213,
+          0,
+          -0.842
+        ],
+        [
+          1.213,
+          1.81,
+          0.842
+        ]
+      ],
+      "dimensionsM": [
+        2.427,
+        1.81,
+        1.685
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.213,
+          0,
+          -0.842
+        ],
+        "max": [
+          1.213,
+          1.81,
+          0.842
+        ]
+      },
+      "variantOf": "habes-petition-table",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; habes-petition-table remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "habes-petition-table-high",
+      "path": "assets/interiors/habes-petition-table-high.glb",
+      "format": "glb",
+      "title": "Habes petition table — high detail",
+      "family": "settlement-craft",
+      "facing": "+Z",
+      "use": "Near-field high detail for habes-petition-table inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/blender/craft.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/blender/craft.py",
+      "bytes": 66096,
+      "sha256": "c50688c047e18286948a9375262fe974d495c414eb25721e468f20f9c19c1315",
+      "triangles": 4000,
+      "draws": 3,
+      "geometryBytes": 111840,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.213,
+          0,
+          -0.842
+        ],
+        [
+          1.213,
+          1.81,
+          0.842
+        ]
+      ],
+      "dimensionsM": [
+        2.427,
+        1.81,
+        1.685
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "interior",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.213,
+          0,
+          -0.842
+        ],
+        "max": [
+          1.213,
+          1.81,
+          0.842
+        ]
+      },
+      "variantOf": "habes-petition-table",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; habes-petition-table remains canonical",
+      "optimization": "Modelled in Blender; chamfers per tier; baked occlusion; meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
     }
   ]
 }

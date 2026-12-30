@@ -423,6 +423,49 @@ Modelled in Blender by `tools/blender/craft.py`, built by `tools/build-craft-ass
 | `field-repair-station-medium` | Mounted | Near-field detail of `field-repair-station` at Footings, [-130,105.4], beside the Ratchet shack; 1,016 triangles / 3 draws. |
 | `field-repair-station-high` | Mounted | Near-field detail of `field-repair-station` at Footings, [-130,105.4], beside the Ratchet shack; 3,080 triangles / 3 draws. |
 
+## Original craft for Elyndra, Chandra and Habes
+
+Modelled in `tools/blender/worlds.py`; rows and collision boxes in `js/craft-places.js`.
+
+| Asset | Status | Native placement |
+|---|---|---|
+| `elyndra-tide-skiff` | Mounted | Crownwater, [-55,26], south-west of the landing pad; 948 triangles / 3 draws. |
+| `elyndra-tide-skiff-medium` | Mounted | Near-field detail of `elyndra-tide-skiff` at Crownwater, [-55,26], south-west of the landing pad; 2,184 triangles / 3 draws. |
+| `elyndra-tide-skiff-high` | Mounted | Near-field detail of `elyndra-tide-skiff` at Crownwater, [-55,26], south-west of the landing pad; 6,148 triangles / 3 draws. |
+| `elyndra-survey-cart` | Mounted | Crownwater, [-34,18]; 1,028 triangles / 3 draws. |
+| `elyndra-survey-cart-medium` | Mounted | Near-field detail of `elyndra-survey-cart` at Crownwater, [-34,18]; 2,416 triangles / 3 draws. |
+| `elyndra-survey-cart-high` | Mounted | Near-field detail of `elyndra-survey-cart` at Crownwater, [-34,18]; 6,064 triangles / 3 draws. |
+| `elyndra-tide-lab` | Mounted | Crownwater working court, [96,50]; 664 triangles / 3 draws. |
+| `elyndra-tide-lab-medium` | Mounted | Near-field detail of `elyndra-tide-lab` at Crownwater working court, [96,50]; 1,700 triangles / 3 draws. |
+| `elyndra-tide-lab-high` | Mounted | Near-field detail of `elyndra-tide-lab` at Crownwater working court, [96,50]; 5,112 triangles / 3 draws. |
+| `elyndra-sample-bench` | Mounted | Crownwater, [102,47], beside the laboratory; 164 triangles / 3 draws. |
+| `elyndra-sample-bench-medium` | Mounted | Near-field detail of `elyndra-sample-bench` at Crownwater, [102,47], beside the laboratory; 1,496 triangles / 3 draws. |
+| `elyndra-sample-bench-high` | Mounted | Near-field detail of `elyndra-sample-bench` at Crownwater, [102,47], beside the laboratory; 5,656 triangles / 3 draws. |
+| `chandra-civic-courier` | Mounted | Votive Forum, [-20,150], beside the landing pad; 976 triangles / 3 draws. |
+| `chandra-civic-courier-medium` | Mounted | Near-field detail of `chandra-civic-courier` at Votive Forum, [-20,150], beside the landing pad; 2,662 triangles / 3 draws. |
+| `chandra-civic-courier-high` | Mounted | Near-field detail of `chandra-civic-courier` at Votive Forum, [-20,150], beside the landing pad; 7,446 triangles / 3 draws. |
+| `chandra-pod-runner` | Mounted | Votive Forum, [-34,110]; 1,080 triangles / 3 draws. |
+| `chandra-pod-runner-medium` | Mounted | Near-field detail of `chandra-pod-runner` at Votive Forum, [-34,110]; 2,032 triangles / 3 draws. |
+| `chandra-pod-runner-high` | Mounted | Near-field detail of `chandra-pod-runner` at Votive Forum, [-34,110]; 5,032 triangles / 3 draws. |
+| `chandra-reading-kiosk` | Mounted | Votive Forum, [-20,8]; 780 triangles / 3 draws. |
+| `chandra-reading-kiosk-medium` | Mounted | Near-field detail of `chandra-reading-kiosk` at Votive Forum, [-20,8]; 2,192 triangles / 3 draws. |
+| `chandra-reading-kiosk-high` | Mounted | Near-field detail of `chandra-reading-kiosk` at Votive Forum, [-20,8]; 4,896 triangles / 3 draws. |
+| `chandra-archive-desk` | Mounted | Votive Forum, [62,-10], before the Hall of Records; 284 triangles / 3 draws. |
+| `chandra-archive-desk-medium` | Mounted | Near-field detail of `chandra-archive-desk` at Votive Forum, [62,-10], before the Hall of Records; 1,776 triangles / 3 draws. |
+| `chandra-archive-desk-high` | Mounted | Near-field detail of `chandra-archive-desk` at Votive Forum, [62,-10], before the Hall of Records; 5,164 triangles / 3 draws. |
+| `habes-court-barge` | Mounted | Tessivar Quay, [414,292]; 1,484 triangles / 3 draws. |
+| `habes-court-barge-medium` | Mounted | Near-field detail of `habes-court-barge` at Tessivar Quay, [414,292]; 3,872 triangles / 3 draws. |
+| `habes-court-barge-high` | Mounted | Near-field detail of `habes-court-barge` at Tessivar Quay, [414,292]; 8,064 triangles / 3 draws. |
+| `habes-court-carriage` | Mounted | Glassmere gardens, [30,78]; 948 triangles / 3 draws. |
+| `habes-court-carriage-medium` | Mounted | Near-field detail of `habes-court-carriage` at Glassmere gardens, [30,78]; 2,360 triangles / 3 draws. |
+| `habes-court-carriage-high` | Mounted | Near-field detail of `habes-court-carriage` at Glassmere gardens, [30,78]; 7,248 triangles / 3 draws. |
+| `habes-tea-pavilion` | Mounted | Silverfall Retreat, [373,-312]; 872 triangles / 3 draws. |
+| `habes-tea-pavilion-medium` | Mounted | Near-field detail of `habes-tea-pavilion` at Silverfall Retreat, [373,-312]; 2,212 triangles / 3 draws. |
+| `habes-tea-pavilion-high` | Mounted | Near-field detail of `habes-tea-pavilion` at Silverfall Retreat, [373,-312]; 5,112 triangles / 3 draws. |
+| `habes-petition-table` | Mounted | Quiet Isle, [-340,340], before the petition lodge; 288 triangles / 3 draws. |
+| `habes-petition-table-medium` | Mounted | Near-field detail of `habes-petition-table` at Quiet Isle, [-340,340], before the petition lodge; 1,372 triangles / 3 draws. |
+| `habes-petition-table-high` | Mounted | Near-field detail of `habes-petition-table` at Quiet Isle, [-340,340], before the petition lodge; 4,000 triangles / 3 draws. |
+
 ## Forge detail for shared fixtures
 
 Built by `tools/forge/civic.mjs` through `tools/build-forge-assets.mjs`; outline and draw count match the originals.

@@ -1,4 +1,5 @@
 import { acquireRegional } from './asset-library.js';
+import { ELYNDRA_CRAFT } from './craft-places.js';
 import { ELYNDRA_SURFACE_VARIANTS } from './regional-asset-variants.js';
 import {VILLAGE_ROUTE} from './elyndra-reef-village-data.js';
 import {placeAssets} from './asset-places.js';
@@ -146,7 +147,7 @@ function load(){if(scene)return;scene=buildElyndraScene();root.add(scene.group);
 
 
  compact=createElyndraCompact(root);coastalShift=createCoastalShift(root);cinderPractice=createCinderPractice();archipelagoActivity=createArchipelagoActivity(root);airTraffic=createElyndraAirTraffic();
- coastalProps=placeAssets({parent:root,zone:ELYNDRA,rows:[...COASTAL_PROPS,...CINDER_PROPS,...ARCHIPELAGO_PROPS,...CONSERVATION_PROPS],ground:groundHeight,acquire:acquireRegional(ELYNDRA_SURFACE_VARIANTS)});
+ coastalProps=placeAssets({parent:root,zone:ELYNDRA,rows:[...COASTAL_PROPS,...CINDER_PROPS,...ARCHIPELAGO_PROPS,...CONSERVATION_PROPS,...ELYNDRA_CRAFT],ground:groundHeight,acquire:acquireRegional(ELYNDRA_SURFACE_VARIANTS)});
  for(const r of REGIONS){
  const town=G.places.find(q=>q.zone===ELYNDRA&&q.id===r.id);if(!town)continue;const nodes=[],wide=r.id==='crownwater'||r.id==='shattered-coast';
  // Quiet study settlements retain smaller public-court populations than
