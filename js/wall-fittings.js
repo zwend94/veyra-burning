@@ -13,8 +13,9 @@ export const fittings = () => kit;
 // Loads once; a failure is forgotten, so the next district to come near tries again.
 export function loadFittings(get = acquireAsset) {
   if (kit) return Promise.resolve(kit);
-  return pending ??= Promise.allSettled(FITTINGS.map(id => get(id).then(lease => { try { return [id, read(lease.scene)]; } finally { lease.release(); } })))
-    .then(all => { pending = null; return all.every(r => r.status === 'fulfilled') ? kit = new Map(all.map(r => r.value)) : null; });
+  const loadOne = async id => { const lease = await get(id); try { return [id, read(lease.scene)]; } finally { lease.release(); } };
+  const loadAll = async () => { const got = []; for (const id of FITTINGS) got.push(await loadOne(id)); return got; };
+  return pending ??= loadAll().then(got => kit = new Map(got), () => null).then(k => { pending = null; return k; });
 }
 // One model as plain triangles: nine numbers a corner set, a linear colour, and paint, metal or lit glass (0).
 function read(scene) {

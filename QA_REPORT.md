@@ -43,6 +43,36 @@ Three equipment-asset research passes (the full quaternius.com catalog, and the 
 
 Zenith: no exhibit. Pure appearance/tooling change behind the existing equip/unequip API; no new shared economy state.
 
+## Free building parts on Veyra's walls — 2026-12-30
+
+Software Chromium in a 4-core container. No physical device or graphics card, so nothing here is a speed result. Eight CC0 models are copied into the near facades of six districts.
+
+| District | Triangles in parts, High / Low | Street view, thousand triangles, before | After | Draws, before / after |
+|---|---|---|---|---|
+| Glass Market | 12,772 / 3,984 | 1,128 | 1,137 | 188 / 188 |
+| The Sump | 17,332 / 5,888 | 1,091 | 1,098 | 162 / 154 |
+| The Anchorage | 3,168 / 1,804 | 1,361 | 1,368 | 185 / 185 |
+| Ember Foundry | 12,952 / 8,236 | 870 | 892 | 105 / 105 |
+| The Quiet Ward | 8,600 / 5,848 | 894 | 900 | 89 / 89 |
+| Keelside | 11,736 / 5,332 | 955 | 985 | 110 / 110 |
+
+From `budget.cjs desktop`; the limit is 1,460. Crowd, traffic and how far the city has streamed move a view by some thousands of triangles and a few draws between runs, which is why some views fall.
+
+| Check | Result |
+|---|---|
+| `budget.cjs desktop` and `phone`, each alone | 84 of 84 rows each |
+| Browserless jobs, `suite.cjs --tier=1 node-` | @NODE@ |
+| Browser jobs in and between these districts | @BROWSER@ |
+| [Close pictures of each part](docs/asset-fidelity/buildings/wall-fittings.jpg), High by day | Looked at; also High at night and Low by day |
+
+A first placement put the Anchorage's street at 1,418, because Glass Market's walls stand in the same view. Fewer air conditioners there brought it down.
+
+`node-district-facades` now also checks that a half-loaded kit is refused and tried again, that no lease is kept, that the buildings are the same with and without the parts, that every part is used, and that each district stays within `FIT`.
+
+Merging in later main (#515 materials, #520 habitats) needed no change to this feature; two pre-existing tests needed updating for it, both fixed, not weakened: `node-asset-shard` now expects the new `manifest-wall-fittings.json` shard in its fixed list and count; `node-metropolitan-fabric` now waits for this feature's background kit load to settle before capturing its own lease baseline, exactly as it already waits at the end of the same block, since district streaming near the Anchorage or Glass Market now starts that load. `suite.cjs --tier=1 node-` passed 163 of 165 before these two fixes (both real, not flaky) and is being repeated in full after them.
+
+Zenith: no exhibit. These are scenery on their own districts' walls, with no feature to try.
+
 ## Near facades in the other five districts — 2026-12-30
 
 Software Chromium in a 4-core container. No physical device or graphics card, so nothing here is a speed result. "Before" is the game without any near facades.

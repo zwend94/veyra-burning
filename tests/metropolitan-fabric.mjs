@@ -107,6 +107,9 @@ M.updateFabric(V3(-1100, 40, -1255), 0); M.releaseFabric(); assert.deepEqual([M.
   G.api.shop=id=>received.push(id);G.mode='foot';G.zone='city';
   const [x,y,z]=FR.FRONTAGE_SHOP.point, pos=V3(x,y,z), distant=V3(x+41,y,z);
   G.player.pos.copy(pos);
+  // district streaming above may have started background wall-fittings loads (js/wall-fittings.js); they release on
+  // their own, but let them settle first so this section's own baseline is a clean one, as line 92 already is.
+  for(let i=0;i<100&&assetResources().leases!==0;i++)await new Promise(r=>setTimeout(r,30));
   const baseline=assetResources().leases, f=FR.mountCompactFrontage(), shell=FR.frontageBoxes.map(at);
   const before=W.solid(x,y+.9,z,.35,.9).length;
   const facadeIds=()=>f.stats().assets.filter(id=>id==='storefront-provisions'||ids.includes(id));
