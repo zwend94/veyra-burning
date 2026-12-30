@@ -8,7 +8,7 @@ What the game must look like, and how a visual change is judged. Gathered from `
 
 **Galactic Noir interface:** the updated role palette and contrast rules are in [ART_BIBLE.md §13](ART_BIBLE.md#13-interface-and-hud--galactic-noir). It applies to player-facing display surfaces and indicators; the world and faction liveries above remain separate. New neutral technology displays should use the same semantic vocabulary where appropriate. Do not trade readability, compact mobile layout or motion accessibility for glow.
 
-**Code first, assets allowed.** Everything so far is generated in code. Licensed model, texture and image files may be used (`assets/CREDITS.md`) and must match the palette and scale here. Three.js r170 and the Saira fonts are vendored. No emoji.
+**Code first, assets allowed.** Everything so far is generated in code. Licensed model, texture and image files may be used (`assets/CREDITS.md`) and must match the palette and scale here. Source and selection of free external resources follow the [free-resource-first policy](../AGENTS.md#free-resource-first-development-policy); the Low minimum and validation rules below apply to them unchanged. Three.js r170 and the Saira fonts are vendored. No emoji.
 
 **Scale and orientation:** metres, Y up. Ships face -Z; people face +Z, 1.8 m tall. Ships under 6k triangles for fighters.
 
