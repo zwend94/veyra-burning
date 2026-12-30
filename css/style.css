@@ -651,6 +651,7 @@ body.touch[data-mode="fly"] .tb[data-act="target"] { bottom: calc(var(--flight-f
 body.touch[data-mode="fly"] .tb[data-act="act"] {
   right: var(--flight-edge-r); bottom: calc(var(--flight-floor) + var(--flight-fire) + 22px);
 }
+body.touch[data-mode="fly"] .tb[data-flight-action-label="set-down"] .in-air { font-size: 11px; line-height: 1; }
 /* Roll and Flip sit on the right, in a row above Land, so the left side
    above the stick is free for a taller Speed slider. */
 body.touch[data-mode="fly"] :is(.tb[data-act="roll"], .tb[data-act="flip"]) {

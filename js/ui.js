@@ -351,7 +351,7 @@ const immersion = createImmersionPresentation(audio, ({ speaker, text, cue }) =>
 function hud(s) {
   ui.init();
   const mode = s.mode || 'foot';
-  if (document.body.dataset.mode !== mode) { document.body.dataset.mode = mode; fitToastLane(); }
+  if (document.body.dataset.mode !== mode) { document.body.dataset.mode = mode; syncTouchFlightAction(mode, promptEl?._p || ''); fitToastLane(); }
   cls(document.body, 'touch', s.touch || coarse.matches);
   show(hudEl, mode !== 'title'); if (mode === 'title') return;
   immersion(G, s, { modal: stack.length > 0, busyLane: !radioEl.hidden || !bannerEl.hidden });
@@ -551,9 +551,25 @@ function missionNotice(text, kind, priority) {
   if (coarse.matches) ui.banner(text, '', priority);
   else ui.toast(text, kind);
 }
+// Mirror the authored interaction prompt, never infer safety from altitude or
+// alter the shared act input. A Land prompt permits an attempt, not a guarantee.
+function syncTouchFlightAction(mode, text) {
+  const b = H?.flightControls?.action;
+  if (!b) return;
+  const dock = mode === 'fly' && /^Dock at .+/.test(text), setDown = mode === 'fly' && text === 'Set down';
+  const label = dock ? 'Dock' : setDown ? 'Set down' : 'Land';
+  const accessible = mode !== 'fly' ? '' : dock ? text : setDown ? 'Set down' : text === 'Land' ? 'Land' : 'Land or dock when the interaction prompt appears';
+  const key = `${label}|${accessible}`;
+  if (b._flightActionLabel === key) return;
+  b._flightActionLabel = key;
+  txt(b.air, label);
+  b.dataset.flightActionLabel = setDown ? 'set-down' : dock ? 'dock' : 'land';
+  if (accessible) b.setAttribute('aria-label', accessible); else b.removeAttribute('aria-label');
+}
 function prompt(text) {
   ui.init();
   text = text || '';
+  syncTouchFlightAction(G.mode, text);
   if (promptEl._p === text) return;
   promptEl._p = text; promptEl.textContent = '';
   promptEl.hidden = !text;
@@ -929,9 +945,9 @@ function buildTouch() {
   // the throttle of whatever is being flown: stays where the thumb leaves it (read in input.js)
   const th = H.lever = $('div', '', t); th.id = 'tl-thr'; $('i', '', th); $('b', '', th); $('span', '', th, 'Speed'); H.leverN = $('small', '', th);
   const names = { fire: 'Fire', aim: 'Aim', jump: 'Jump', act: 'Use', boost: 'Boost', missile: 'Missile', target: 'Target', map: 'Map', menu: 'Menu', call: 'Ship', down: 'Down', roll: 'Roll', flip: 'Flip' };
-  const add = (act, n) => { const b = $('button', 'tb', t); b.type = 'button'; b.dataset.act = act; if (['call','target','down','roll','flip','push','pull','cast','power','char'].includes(act)) b.dataset.secondary = 'yes'; b.foot = $('span', 'on-foot', b, act === 'missile' ? 'Swap' : n); $('span', 'in-air', b, { jump: 'Up', act: 'Land' }[act] || n); return b; };
+  const add = (act, n) => { const b = $('button', 'tb', t); b.type = 'button'; b.dataset.act = act; if (['call','target','down','roll','flip','push','pull','cast','power','char'].includes(act)) b.dataset.secondary = 'yes'; b.foot = $('span', 'on-foot', b, act === 'missile' ? 'Swap' : n); b.air = $('span', 'in-air', b, { jump: 'Up', act: 'Land' }[act] || n); return b; };
   H.flightControls = {};
-  for (const [act, n] of Object.entries(names)) { const b = add(act, n); if (act === 'aim') H.aimLabel = b.foot; if (act === 'missile') H.flightControls.missile = b; }
+  for (const [act, n] of Object.entries(names)) { const b = add(act, n); if (act === 'aim') H.aimLabel = b.foot; if (act === 'missile') H.flightControls.missile = b; if (act === 'act') H.flightControls.action = b; }
   H.tpow = POWERS.map(p => { const e = add(p.act, p.name); show(e, false); return { e, sweep: $('i', 'cd', e) }; });
   H.hero = add('char', 'Hero'); show(H.hero, false);
   { const e = add('cast', ''), box = e.foot; H.tcast = { e, name: $('span', '', box), cost: $('small', '', box), sweep: $('i', 'cd', e) }; show(e, false); }
