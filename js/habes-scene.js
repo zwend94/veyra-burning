@@ -27,6 +27,11 @@ export function buildHabesScene(){
  // Decorative slab tops must not share the terrain plane; separate nested landing bands by visible elevation. Collision floor remains the surveyed y=0 plane.
  const pavement=(x,z,w,d,c=C.pave,top=.04)=>box(x,top-.06,z,w,.12,d,c,false);
  const wall=(x,z,w,d,h,c=C.stone)=>box(x,h/2,z,w,h,d,c);
+ // Unseen edge around a water slab, the height of the Glassmere pool stones,
+ // so decorative water is not walked onto.
+ const poolEdge=(x,z,w,d,h=.7,t=.45)=>{for(const k of [-1,1])boxes.push(
+   {x0:x+k*(w-t)/2-t/2,x1:x+k*(w-t)/2+t/2,y0:0,y1:h,z0:z-d/2,z1:z+d/2},
+   {x0:x-w/2,x1:x+w/2,y0:0,y1:h,z0:z+k*(d-t)/2-t/2,z1:z+k*(d-t)/2+t/2});};
  function column(x,z,h=6){
    K.cyl(x,h/2,z,.72,.92,h,C.stone,{seg:10,flat:true});box(x,.22,z,1.9,.44,1.9,C.trim);
    box(x,h-.25,z,1.8,.5,1.8,C.trim);
@@ -147,7 +152,7 @@ export function buildHabesScene(){
      const hx=x-10,hz=z+8;pavement(hx,hz,13,22,C.stone,.10);
      // Native habes-reception-terrace lease supplies the actual open arrival canopy; its exact column fallback is below.
      box(hx-3.5,.66,hz-7,3,1.32,1.4,C.jade);
-   } else if(d.id==='quiet-isle') {box(x,.1,z-35,38,.2,7,C.water);K.tor(x,4,z-33,4,.4,C.trim,{seg:18,rs:6,flat:true});
+   } else if(d.id==='quiet-isle') {box(x,.1,z-35,38,.2,7,C.water);poolEdge(x,z-35,38,7);K.tor(x,4,z-33,4,.4,C.trim,{seg:18,rs:6,flat:true});
      // Covered resort terrace flanks the public avenue, retaining the
      // complete drive lane, landing pad and lodge entrances.
      for(const s of [-1,1]){
@@ -177,6 +182,7 @@ export function buildHabesScene(){
  // Aulren horticultural office and visible small reservoir.
  table(-409,-269,11,2.4);shelf(-414,-263,3);seat(-404,-267,1);
  box(-385,.25,-285,46,.5,9,C.water);
+ poolEdge(-385,-285,46,9);
  for(const x of [-407,-363])box(x,.5,-285,.5,1,10,C.stone);
  // Tessivar records and dispatch hall, passenger waiting room.
  table(409,235,11,2);shelf(415,240,3);seat(405,237,1);
