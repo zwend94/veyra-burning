@@ -2,21 +2,16 @@
 // cross-room investigation. Ordinary route and existing shared economy/save.
 import {G,V3} from './core.js';
 import {makePerson,animatePerson,LOOKS} from './people.js';
-import {registerContact,nudge} from './relations.js';
+import {nudge} from './relations.js';
+import {SHIFT_NAMES as names} from './elyndra-catalog.js';
+import {SHIFT_SPOTS} from './elyndra-map-data.js';
+export {SHIFT_SPOTS};
 import {grant} from './commerce.js';
 import {addXp} from './rpg.js';
 import {note} from './journal.js';
 import {ui} from './ui.js';
 import {cleanShift,shiftAct,shiftObjective} from './elyndra-shift-state.js';
 const ZONE='elyndra',day=()=>Math.floor(Date.now()/86400000);
-export const SHIFT_SPOTS={sal:[59,8,122],orla:[63,8,146],fara:[116,8,132],pell:[131,8,158]};
-const names={
- sal:['elyndra-sal','Instrument Keeper Sal Tiran','Coastal specimen lab',0x6e9c94],
- orla:['elyndra-orla','Deck Dispatcher Orla Verr','Pelagic outbound packing room',0xbd9168],
- fara:['elyndra-fara','Shift Lead Fara Menn','Public operations room',0xa1c3b8],
- pell:['elyndra-pell','Tea Steward Pell Tove','Workers’ shaded rest court',0xc6a885]
-};
-for(const [id,name] of Object.values(names))registerContact(id,name,'Elyndra');
 const at=k=>V3(...SHIFT_SPOTS[k]),current=()=>cleanShift(G.flags.elyndra?.coastalShift),ready=()=>G.flags.elyndra?.step===7;
 export function createCoastalShift(root){
  const handles=[],cast=[];let disposed=false;
@@ -50,9 +45,3 @@ export function createCoastalShift(root){
  for(const [k,fn] of [['sal',lab],['orla',dispatch],['fara',lead],['pell',rest]]){cast.push({k,pos:at(k).add(V3(0,0,-1.3)),g:null});const h=G.api.interact({zone:ZONE,footOnly:true,pos:at(k),r:3.1,label:'Talk to '+names[k][1],f:()=>{if(near(k))fn();}});handles.push(h);}
  return {update(dt,cam){if(!cam)return;for(const q of cast){const d=q.pos.distanceToSquared(cam);if(d>75**2){remove(q);continue;}if(!q.g&&d<47**2){q.g=makePerson({...LOOKS.hero,coat:names[q.k][3],coat2:0xd6d3bf,trousers:0x345057});q.g.position.copy(q.pos);root.add(q.g);}if(q.g){q.g.visible=d<52**2;if(q.g.visible)animatePerson(q.g,{talk:0},dt);}}},dispose(){disposed=true;for(const h of handles)h.remove();for(const q of cast)remove(q);},objective(){return ready()?shiftObjective(current()):null;},marker(){const q=this.objective();return q?{pos:at(q.key),label:q.title}:null;}};
 }
-export const shiftMap=()=>[
- {id:'elyndra-lab-annex',name:'Pelagic specimen lab',key:'sal',blurb:'A working public sample lab and instrument keeper.'},
- {id:'elyndra-packing-annex',name:'Pelagic packing room',key:'orla',blurb:'Public outbound samples and shipping observations.'},
- {id:'elyndra-operations-hall',name:'Pelagic operations room',key:'fara',blurb:'Shift lead handles the daily work register.'},
- {id:'elyndra-crew-court',name:'Coastal crew court',key:'pell',blurb:'Workers take a shaded rest here.'}
-].map(({key,...q})=>{const p=at(key);return {...q,p,x:p.x,y:p.y,z:p.z,layer:'surface',kind:'place',noTaxi:true};});

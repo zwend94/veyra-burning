@@ -51,7 +51,8 @@ const roadSegments=[...REGIONAL_ROADS,WILD_ROAD,...WILD_SPURS,NORTHERN_ROAD,...N
 }));
 export function roadDist(x,z){
  let best=Infinity;
- for(const [a,b,dx,dz,inv] of roadSegments){
+ for(let i=0;i<roadSegments.length;i++){ // indexed: this runs for every ground sample
+  const q=roadSegments[i],a=q[0],b=q[1],dx=q[2],dz=q[3],inv=q[4];
   const t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)*inv)),ox=x-a-dx*t,oz=z-b-dz*t;
   best=Math.min(best,ox*ox+oz*oz);
  }
@@ -64,7 +65,7 @@ export function rawHeight(x,z) {
   const hills=12+11*Math.sin(x*.018)*Math.cos(z*.016)+8*Math.cos((x-z)*.009);
   const lake= Math.exp(-((x-315)**2+(z-45)**2)/9800)*38;
   let h=edge*(hills-lake);
-  for(const p of REMOTE)h*=ease((Math.hypot(x-p.x,z-p.z)-53)/55);
+  for(let i=0;i<REMOTE.length;i++){const dx=x-REMOTE[i].x,dz=z-REMOTE[i].z;if(Math.abs(dx)<108&&Math.abs(dz)<108)h*=ease((Math.hypot(dx,dz)-53)/55);}
   // The town road cut blends gradual terrain across a 30m shoulder.
   const road=roadDist(x,z);if(road<30)h*=.58+.42*ease((road-8)/22);
   // Preserve existing civic and low-land topography. Only the far western uplands
@@ -72,7 +73,7 @@ export function rawHeight(x,z) {
   if(x< -340&&z<145)h=wildHeight(x,z,h,road);
   // Raise the visible outer lake rim to the dry shore before the water
   // polygon ends. This avoids the original dropped cylinder edge.
-  const waterRadius=Math.hypot(x-315,z-45);
+  const waterRadius=Math.abs(x-315)>=112||Math.abs(z-45)>=112?112:Math.hypot(x-315,z-45);
   if(waterRadius>65&&waterRadius<112&&h< -2)h+=( -2-h)*ease((waterRadius-65)/27)*(1-ease((waterRadius-103)/9));
   // Past the southern shoulder Sevenbridge draws its own finer ground, so the
   // old coarse mesh (which samples this function) sinks out of its way.

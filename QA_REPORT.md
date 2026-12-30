@@ -1,4 +1,44 @@
 
+## Master integration candidate — #502
+
+| Source PR | Exact source head | Scope in the candidate |
+|---|---|---|
+| #502 | `988460fe1f27c34c645e37f443e43c0726d8dde4` | Surface packages and native recovery, with the bounded Fold retry and exact Votive catalogue requests |
+| #500 | `20275c7904d840d94243c686c0b53dc5c3669db5` | Surveyed 58-quad Foundry aisle paint and exact city buffer assertions |
+| #503 | `3cc53eb19af343be88fe1c2c9e292be452b5c3bf` | Original vendor authoring and byte-exact regeneration fixture |
+| #512 | `e6b3afa4709c534926233190ab4764d2c88d7513` | #499 production and asset intake evidence |
+| #516 | `0a6dbfa20fc50e92274d82f966efaa0003a84acd` | Independent runtime checks and Sevenbridge memory handoff |
+
+Documentation conflicts were resolved by preserving evidence from both sources. The vendor authoring fixture now runs through Tier 1 with the asset group. Check the combined native city fingerprint, asset capacity and lifecycle, exact candidate Acceptance, and desktop/touch routes before release. The [prior #502 evidence](https://github.com/zwend94/veyra-burning/pull/502) includes the isolated touch pass and the earlier grouped peak failure. Production verification is pending a merge.
+## Authored animation prototype (#514) — 2026-12-30
+
+Software Chromium in a cloud container. No physical device.
+
+- `node tests/suite.cjs --tier=1 node-`: 159 of 159 pass. It ran while the clips were still being tuned; `tests/animation.mjs` passes on the final data.
+- `tests/animation.mjs`: feet within 6 mm of the procedural gait through every state (measured under 0.001 mm), aim, blade, swing, death, ride and jump poses unchanged, no wrist inside the trunk, crowd state one record a person.
+- `tests/animation-live.cjs`, desktop and phone viewports: the real Talk prompt gives greet, talk, explain, then her own routine; resting changes at most 4.0 degrees and the greeting 8.7 degrees in a thirtieth of a second; ankles on the floor; crowd still four meshes; crowd update 0.39 ms with the layer and 0.31 ms without on desktop, 0.34 and 0.32 on phone.
+- `tests/budget.cjs` desktop and phone: every row passes unchanged ceilings (84 ok lines each, exit 0); `street:halden` 203 draws on desktop and 184 on phone.
+- `tests/crowd-figures.cjs` desktop and phone, and `tests/character-models.cjs odessa`: pass.
+- Seated, same test, both viewports: a real Slack Hawser patron given the set for the test only rests and talks on the stool; ankles and pelvis stay where the game put them (under 0.001 mm), no wrist inside the trunk, at most 2.2 degrees a frame. Pictured clear of the table.
+- Hosted run [52778405442](https://github.com/zwend94/veyra-burning/actions/runs/52778405442) on `1efb4efc`: deterministic validation and acceptance pass. Pull-request runs skip browser jobs.
+- Not run: the rest of the browser suite selected by `tools/ci-plan.cjs` (it needs a manual dispatch), physical devices, a GPU.
+## World craft for Elyndra, Chandra and Habes (#513) — 2026-12-30
+
+Headless software WebGL; not physical-device acceptance. Run on the branch with
+`main` as of #511 merged in.
+
+- `node tests/suite.cjs --tier=1 node-`: 158 of 158 passed. An earlier run failed
+  `node-chandra`, which read only the base catalogue and counted the craft among
+  the market furnishings; the test now asks by ID and counts the set it guards.
+- `node tests/budget.cjs desktop` and `phone`: passed, limits unchanged.
+- `tools/forge/capture-native.cjs`: all twelve drew their base and High tiers at
+  their placements with no page errors. Medium was checked on the contact sheet
+  only.
+- CI on the pull request runs no browser suites, so these were run locally and
+  passed first time: `elyndra-desktop`, `elyndra-phone`, `chandra-travel`,
+  `chandra-touch`, `habes-browser`, `habes-browser-touch`, `habes-landmarks`
+  (desktop and touch) and `live-functional-desktop`.
+
 ## Sevenbridge memory: fixed on main's code, and the check replaced — 2026-12-30
 
 Software Chromium in a 4-core container and GitHub-hosted jobs. No physical device.
@@ -23,6 +63,8 @@ Software Chromium in a 4-core container and GitHub-hosted jobs. No physical devi
 
 **The hosted spike was the browser, not the game.** On GitHub the desktop peak first read 486 to 999 MB, nearly all browser objects. CI pins headless Chromium 140. While a page holds the mouse pointer, that version sent itself 341,668 input events in three idle seconds, and memory rose 55 MB a second. Every mouse event the page received had zero movement. Releasing the pointer stopped it, and capturing it again restarted it. Chromium 159 does not do this. The job steers with keys, so it now runs with the pointer free (`freePointer` in `tests/lib.cjs`). Not tested: a real Chrome 140 window with a real mouse.
 
+**Release.** #511 merged as `0bf2958ecac4eda72d0423f787ccefa1a6d41370`, tree `d86d5c9e1fdba2c3fb2e371406300ab6fb0d5a54`, identical to the tested [PR tree](https://github.com/zwend94/veyra-burning/actions/runs/52774543819). Acceptance and four local targeted checks passed. [Hosted paired run](https://github.com/zwend94/veyra-burning/actions/runs/52774481787) passed desktop and was FLAKY on touch (177 MB live, 264 MB peak on the first attempt). [Independent touch-only hosted run](https://github.com/zwend94/veyra-burning/actions/runs/52775218975) passed first attempt at the identical source SHA. The match includes #499's catalogue and provenance. Vercel reported READY deployment `dpl_7PRqfnuEymX4FshToCc1hGbA7nC1` for the merge SHA. Public `index.html`, `js/main.js`, `assets/manifest.json`, `sw.js` and `js/static-buffers.js` matched committed bytes with curl. [Hosted production smoke](https://github.com/zwend94/veyra-burning/actions/runs/52775762208) was requested for the same merge.
+
 **Unchanged output.** All 154 selected Tier 1 jobs pass. Sevenbridge's geometry, instances and 2,334 collision boxes hash the same as before the change (`015c882ae33a62dd`). 20,000 ray and sphere queries on a test road give the same answers. `node-freed-buffers` fails if a buffer still in use is freed.
 
 **Mistakes worth knowing.**
@@ -30,6 +72,19 @@ Software Chromium in a 4-core container and GitHub-hosted jobs. No physical devi
 - Reusing the minimap's gradient made its memory slightly worse, so it was taken out.
 - Letting the browser draw during the walk was tried for the hosted spike and made it worse. An idle page showed the real cause: when memory grows, first check whether it grows with nothing running.
 - Copying a branch's files onto a newer main nearly undid #508 to #510. Apply the branch's own diff instead.
+
+## #499 production deployment — 2026-12-30 14:51 UTC
+
+- Squash-merged to `main` as `6669c485` on the owner's instruction.
+- Vercel `dpl_FEWjpiJp6vkRD7CLkz5Ucko2bHcR`: READY, production, commit
+  `6669c485`, aliased to `veyra-burning.vercel.app`.
+- `Veyra production smoke` (run 52773121335, dispatched by hand): passed. It has
+  no earlier runs, so Vercel does not appear to send the event it waits for.
+- Live bytes matched the commit for 94 changed and key files, 74 GLBs among
+  them. `assets/CREDITS.md` is not served because `.vercelignore` drops `*.md`.
+- Headless software-WebGL load of the live site: the courier, hauler, cabin and
+  repair station each drew their High tier, with no page errors or failed
+  requests. This is not physical-device acceptance.
 
 ## #499 pre-merge check with #508 and #510 — 2026-12-30 14:33 UTC
 
@@ -82,6 +137,19 @@ Merge `b4589588`, software WebGL. All 156 Node jobs passed, including #504's `no
 - Standalone `node tests/asset-catalogue-capacity.mjs` executes the actual manifest loader, authenticated shard fetch/size/digest checks and transactional shard registration. Exact main `b77d94ff` independent scratch proof: 256 real base rows + nine 256-row synthetic metadata shards + one 2-row shard = 2,562 distinct IDs. Largest file 297,030 bytes (below 1 MiB), all shards at or below 256 entries. No production assets or limits changed.
 - Concurrent duplicate shard publication also refused exactly once; existing-ID collision, same-shard duplicate, row-count overflow (257), byte-size overflow and oversized descriptor all rejected; catalogue unchanged after every rejection. Before demand, 11 JSON requests and zero binary requests, resident models, leases, loading, queued work or geometry bytes. One explicit original witness-terminal GLB request decoded its exact 96 triangles; release returned resident, leases and GPU bytes to zero. Limits remain 64 resident models, 256 leases and 4 concurrent loads. This proves metadata capacity, not 2,562 authored/placed assets, GPU throughput or physical-device performance. Contributed as #504; registered with the suite as `node-asset-catalogue-capacity` when #499 took it in, where it passes unchanged against the partitioned loader.
 
+### Later readings, and an independent check of #502
+
+**GitHub-hosted peaks for the Sevenbridge check**, every reading taken with #511's code, on its branch or on #502. Live memory was 175 to 181 MB every time.
+
+| MB | Ceiling | Peaks | Failed |
+|---|---|---|---|
+| Desktop | 280 | 269, 228, 267 | 0 of 3 |
+| Touch | 260 | 260, 264, 259, 236, 261, 258, 260 | 2 of 7 |
+
+Both touch failures passed on the retry, which the suite counts as FLAKY and a failure. The ceiling is unchanged. In the local container the same job peaks lower: 249 to 254 on #511, and 232 to 234 on #502 with #511 merged in (three runs each, alone).
+
+**#502 at `988460fe`, checked separately from its integrator**, local container: 159 of 159 `node-` jobs, the module check, an undeclared-name scan of `js/`, and `zone-recovery` on Chromium 159 all pass. The Sevenbridge memory runs were on an equivalent merge without its later Chandra retry fix. On GitHub, `chandra-travel`, `residence-stash` (both sizes) and `zone-recovery` passed on that commit on the first attempt.
+
 ## Mission tracking follow-up: live classes, compact headings and journal givers — 2026-12-30
 
 Software Chromium only; no physical device, no visual sign-off, performance budgets not re-measured. New `tests/mission-live.cjs` (registered as `mission-live`): Elyndra, Chandra and Habes show a blue Acts group and diamond at their defaults; Kharuun does at campaign step 1 (step 0 has no objective); Odessa's first chapter is offered under Convergence; a running `cv_kharuun` chapter shows a pink group, diamond and journal entry in Halden, stays pink after travel to Kharuun and after save and reload; map Missions filters partition All, narrow the pins, a pin shows name, status and location and sets the waypoint, and "Show on map" opens the chart on that mission's pin; reading the journal changes no saved flag and display preferences are not in a save slot. `tests/mission-presentation.mjs` (19) adds tier precedence and the shared-destination rule; `tests/mission-hud.cjs` adds portrait headings (compact names, none clipped at 390 px, touch rows at least 32 px). Also run, no failures printed: `mission-hud` desktop/phone/phone-wide, `mobile-ux` phone/phone-wide, `map`, `map-planets`, `desktop-edge-markers`, `flight-coach-visibility`, `opening`, `objective-tracker`, `mapdata`, syntax check. Journal now also lists Ngozi's Water Under Seal, City Beneath chapters, a personal quest and Veyra's After the Fire when their own dialogue conditions hold. Not verified: the wider browser suite beyond the CI plan, any non-software rendering. Release: #509 merged to main; post-merge Integration validation and Acceptance passed; the Vercel production deployment (`dpl_Hi9aKBeQq2hQkmEyCodVyARoAQkJ`) is READY on the production aliases and its commit is the #509 merge commit.
@@ -89,6 +157,14 @@ Software Chromium only; no physical device, no visual sign-off, performance budg
 ## Unified mission tracking HUD, map Missions tab and journal — 2026-12-30
 
 Software Chromium only; no physical device and no visual sign-off. Passing: `tests/mission-presentation.mjs` (13), `objective-tracker.cjs`, `mission-hud.cjs` desktop/phone/phone-wide (class colours, tracker 340x79 desktop, 117x134 expanded phone, 240x32 landscape: all within 30% x 40%; per-category collapse and persistence; `;` and the Missions button hide panels and diamonds and keep collapse; Missions button adjacent to More; no overlap with health, radar or touch controls; map tab filters and 6 pins; journal default view), `map.cjs`, `map-planets.cjs`, `desktop-edge-markers.cjs`, `flight-coach-visibility.cjs`, `mobile-ux.cjs` phone and phone-wide, `opening.cjs`. Existing tests changed on purpose: touch categories expand independently; the category header replaces the per-card restore button. Not verified (owner: live Convergence activation is not a blocker; folding those events into the top campaign tier is a follow-up): Convergence (pink) and act-world (blue) classes in live play, save reload and travel marker rebuild, performance budgets, 117 px portrait legibility, journal givers beyond story, Convergence, the five side quests and the current world's campaign. Presentation only: no save field, progression or reward changed; preferences are in localStorage `vb.mission-hud.v1`. Zenith coverage: exception, UI-only.
+
+## Recovered Foundry industrial haul-lane paint
+
+- The historical street-art sketch `f63e42ed` was not blindly restored. Current native Foundry geometry identified original x8 lane conflicts with crates, pipe supports and landing circle; only two surveyed paint-only edges x24/x28, z−36…76 were authored using existing deck batch. 58 marks, +116 triangles, exact 8 district meshes unchanged (13464→13580 triangles) and all collision/navigation/interaction/parked/pad/lamp metadata fingerprint unchanged `5b745817b08fdac4adf98f22d93553f37a014194d176b1c8ad99ece119c7e543`. Existing `node tests/district-looks.mjs` passes, extended to check all new indexed triangles, clear solid equipment and pad envelopes.
+- [Exact hosted paired review 52683763566](https://github.com/zwend94/veyra-burning/actions/runs/52683763566), baseline `8b578b8994ce916d0fef29781384adff07882d72`, candidate `965c18cdd3a6a48bacf48ba12db4ad89654e4a14`; matched [desktop artifact 18212149409](https://github.com/zwend94/veyra-burning/actions/runs/52683763566/artifacts/18212149409) and [phone artifact 18212482530](https://github.com/zwend94/veyra-burning/actions/runs/52683763566/artifacts/18212482530), all 8 images inspected. Real registered recovery, ordinary walking to apron/working aisle (desktop 140/209 frames, phone138/209 and raw touch-stick movement), player alive and zero page/shader errors. Same fixed ordinary eye; gold/cream aisle markings clearly readable across formerly blank industrial floor, existing scenery/NPC paths intact.
+- Strict software desktop High draws153→155/150→154; candidate peak1021k tris,135 geometries,37 textures,179.3 MiB coarse heap (baseline189.8; cap245). Phone Low draws147→147/140→140; peak670k tris,132 geometries,20 textures,214.6 MiB coarse heap (baseline179.3; cap260). Unchanged strict device-profile ceilings pass; live crowd variation affects whole-scene counts distinct from native exact paint +116/0 draws. Native and rendered source blobs unchanged on latest unrelated Cinder/main reconciliation. No broader historical art, collision, gameplay, physical hardware or FPS claim; final exact required gate pending.
+
+- Original required [52684338746](https://github.com/zwend94/veyra-burning/actions/runs/52684338746) failed only the old whole-city figure corpus fingerprint (150/151), not figure allocation. Independent original `a206acd0` fixture passed exactly; candidate reproduced +116 triangles/+5,568 bytes from surveyed 58 batched quads. Updated only exact expected packed-city byte/triangle/hash fingerprint; 1,003 city geometries, all 48 named actors, complete named hash and 8,980,020-byte interning savings remain strict and unchanged. Corrected focused native test passed, including independent uninterned control and all original ownership/disposal assertions.
 
 ## Historical quality asset recovery — catalogue only (#491)
 
@@ -103,6 +179,10 @@ Software Chromium only; no physical device and no visual sign-off. Passing: `tes
 - Original exact matched desktop/touch [52682957202](https://github.com/zwend94/veyra-burning/actions/runs/52682957202): [desktop logs/screens](https://github.com/zwend94/veyra-burning/actions/runs/52682957202/artifacts/18212776102), [phone logs/screens](https://github.com/zwend94/veyra-burning/actions/runs/52682957202/artifacts/18211428951). Baseline phone214/210 and original unbatched candidate221/210 both FAIL (pre-existing violation worsened). Desktop206→215/225 PASS. Local Chromium launcher lacked its binary, so the actual matched evidence uses hosted SwiftShader, not hardware.
 - Corrected exact matched [52683740040](https://github.com/zwend94/veyra-burning/actions/runs/52683740040), [desktop artifact](https://github.com/zwend94/veyra-burning/actions/runs/52683740040/artifacts/18212264071), [touch artifact](https://github.com/zwend94/veyra-burning/actions/runs/52683740040/artifacts/18213505999). Same ordinary keyboard1.842m and touch1.281m walks from declared fixture, alive on deck180; real High model active at the original Tacet keeper with two visible material batches, unchanged collision, ordinary Low and departure cleanup, zero page errors. Fixed 960x540 desktop203/225 draws,1100k triangles,171 geometries,38 textures, coarse heap189.8MiB; 844x390 touch205/210,1114k triangles,173 geometries,38 textures,214.6MiB, all original ceilings intact. Original desktop206/225 and phone214/210 preserved for comparison; coarse heap values are diagnostics, not causal memory savings. Inspected matched vendor crops: corrected vs unbatched exact RGB-pixel identity98.910% desktop and99.377% touch, mean per-channel absolute difference0.00798/255 and0.01106/255; visible apron/headwrap/face relief preserved. Original baseline vs corrected vendor-area differences are meaningful (mean3.427 and2.962 per channel).
 - Exact required [52683701172](https://github.com/zwend94/veyra-burning/actions/runs/52683701172) PASS46/46 deterministic, Plan/Integration/Acceptance success; software advisory skipped there and independently verified above. Physical-device/FPS or rendered Medium fallback acceptance not claimed. Witness variants remain non-activated. Final current-main gate and production verification remain release-lead work.
+
+## Original vendor generator reproducibility — authoring-only recovery
+
+The original `72f1678418f36e29c60c94a78143f9adb7ae11cc` vendor cloth geometry and detail callback are restored through the current cast generator's existing `look.detail` contract. No live asset, manifest, quality/runtime mapping or other generator changed. Scratch-only baseline/candidate proof ran both cast output modes, all twelve civilian cast outputs and the raw dockhand Ultra authoring input: previous20 outputs identical, only two additional generated files are exact already-committed vendor SHA-256 Medium `f59b3af1ac29ed4984c13e0c2415a379b99ad75ccaa65afe2817e26e7b2f7be4` and High `431f4fae7ac8ff9efaf385856e0f832774c399beebff568471395caebaaec58a`. Nineteen other direct authoring outputs match the committed GLBs; the existing raw dockhand Ultra input is unchanged (its separate production optimization emits the committed Ultra). Run `node tests/vendor-generator-recovery.mjs` for the isolated reproducibility check. Original pinned Apache-2.0 source provenance remains; #496 existing native/render evidence unchanged. No new browser or physical-device claim.
 
 ## Shared Carry recovery
 
@@ -1386,3 +1466,48 @@ The current optional trail is unchanged. The original free-plan Magnific prints 
 ## CC0 prop intake — 2026-12-30
 
 Branch `claude/festive-dirac-rqpms3`, software WebGL only. All 153 Node jobs passed. Browser jobs `footings`, `budget-phone`, `budget-desktop`, `mini-golf-desktop` and `asset-showroom` passed. `interiors` was FLAKY on the Ward garrison health check; unmodified `main` showed the same flake, so it is pre-existing and not a clean pass. The twelve props loaded in the running game at High and Low without page or GL errors. Owed before merge and not run: live-functional (both profiles), metro, asset-cache, mini-golf-phone, prologue. No physical device.
+
+## Planet packages and transition memory, #502
+
+Local container results on 2026-12-30, software Chromium (SwiftShader), four cores. No physical device was available. Release and deployment results are in the #502 description.
+
+**Boot.** The static closure of `js/main.js` went from 348 modules and 4,796,355 bytes (main at `8b578b8`) to 341 and 4,644,837. Save-facing registrations (merchants, markets, contacts, residences, codex, grounds, vehicles, orbits) were dumped in order before and after: identical except three Chandra codex entries that now carry their own map row.
+
+**Transition garbage.** Heap ceilings on repeated trips were tripped by short-lived allocation during arrival, not by retained resources. Allocated by one arrival at Low, before and after:
+
+| Arrival | Before | After |
+| --- | ---: | ---: |
+| Crownwater | 320 MiB | 112 MiB |
+| Sevenbridge | 406 MiB | 131 MiB |
+
+Terrain and walk-graph functions and packed normals were compared with the previous source: bit-identical over 300,000 points per terrain function, four walk graphs and both mesh formats.
+
+**Retention.** Four Halden round trips each to Ashwater, Crownwater and Sevenbridge: renderer geometry count returned to the same value every time (136, 168, 157). One real accumulation was found and fixed: four tank-gauge materials per Kharuun visit (`js/work-boards.js`; `node-local-work` failed first with 0 of 4 released). `node-planet-package` now fails if a repeat visit leaves geometry or materials the previous one did not.
+
+**The `veyra-reentry` memory failure (above) was not reproduced.** Its desktop route passed on main and on `642b2d62` (heap 202 MB on all three visits). On main, nine High returns in one page moved live JS from 53.8 to 54.8 MB with buffers flat at 125 MB. This does not prove the original failure fixed.
+
+**Browser.** 22 of 22 targeted jobs passed on their first attempt: zone recovery, Elyndra desktop and phone, Habes browser (desktop, touch, orbit touch), `chandra-seven-browser` (desktop, touch), Chandra travel, local work, Kharuun Copper interior, planet map, prologue, native orbital flight, Convergence recovery, residence stash, RPG systems, Open Muster lifecycle, local counters, and the phone and desktop budgets. `chandra-seven-browser` had been FLAKY earlier on this branch (251 MB against the 245 MB desktop ceiling, passed on retry), before the garbage reduction. The ceiling was not changed. The first 19 ran before the tank-gauge fix, on `d05b19a4` or its ancestors within this branch; the last three on `642b2d62`.
+
+**Saves and Continue.** Main and this branch each wrote a save in all four worlds with campaign progress and an unknown flag, plus one Format-1 save. Both builds then continued both sets after a page reload. Zone, place, position, credits, interaction count, vehicles and the next written save were identical, so a save also survives going back to main.
+
+**What a player meets.** At eight arrival points across the five worlds, collision boxes, walk graphs and interaction handles matched main exactly.
+
+**Refused downloads.** [Reconciled software run](https://github.com/zwend94/veyra-burning/actions/runs/52775907396) passed the Sevenbridge, Elyndra, Habes and Kharuun routes but failed the Chandra retry twice on pinned Chromium 140. A refusal of the static Fold import remained cached when retrying its parent. The package now loads Fold as a managed campaign dependency using its own bounded retry URL. The route still refuses that exact module and asserts rollback, a second request with the expected URL and arrival. Votive quality lookups now request the exact IDs from #499's shard loader. Safari and Firefox are untested.
+
+**Independent review** found one defect, fixed before release: `js/elyndra.js` had lost its `ui` import, so stepping into deep water or either caldera threw. `node-elyndra` now walks into all three and fails without the import; in the browser all three match main. An undeclared-name scan of every `js/` module is clean.
+
+**Node.** 152 of 152 registered `node-` jobs passed, none flaky, on `3f46c4a9`; GitHub Integration and Acceptance passed on the same commit. The globe painter change after it has had only the focused checks named below.
+
+**Browser rerun, one check open.** On `3f46c4a9`, 4 of 6 jobs passed. `chandra-seven-browser` failed its heap budget on both tries, 298 MB desktop (ceiling 245) and 286 MB touch (ceiling 260), with the Node suite running beside it. The earlier 22 of 22 included a pass of the same jobs. The same route, probed on main and here:
+
+| Reading at Sevenbridge, desktop | Main | This branch |
+| --- | --- | --- |
+| Live after forced collection (every sample) | 179 MB | 179 MB |
+| Unforced, one browser at a time | 265, 241, 234 MB | 246, 264, 251 MB |
+| Unforced, two browsers at once | 254, 305 MB | 244, 271 MB |
+
+The check counts garbage the browser has not collected yet, so both versions cross the ceiling by chance. This branch retains nothing extra, but the samples do not show it is better either. The ceiling was not changed and the check is not passing reliably.
+
+**Globe painting.** The climb from Veyra to Chandra created 1,413 MB of short-lived memory, about 970 MB of it painting Veyra's globe. The noise functions no longer allocate, and the trip creates 561 MB. All seven painters give bit-identical output over 60,000 points. This did not settle the heap check above.
+
+**Zenith.** Exception: this adds no gameplay feature.

@@ -9,7 +9,10 @@ const PROPS=[['workshop-tool-chest',12],['workshop-generator',16],['workshop-rac
   ['workshop-trolley',12],['workshop-barrel',12],['workshop-crate',12],['workshop-jerrycan',9],['workshop-stool',9],
   ['workshop-radio',9],['quarters-lounge-chair',12],['quarters-sofa',12]];
 // Original Blender craft (tools/blender/sources.mjs): same shape.
-const CRAFT=[['ashwater-supply-skiff',70],['ashwater-sand-hauler',45],['ashwater-field-cabin',55],['field-repair-station',18]];
+const CRAFT=[['ashwater-supply-skiff',70],['ashwater-sand-hauler',45],['ashwater-field-cabin',55],['field-repair-station',18],
+  ['elyndra-tide-skiff',70],['elyndra-survey-cart',40],['elyndra-tide-lab',55],['elyndra-sample-bench',16],
+  ['chandra-civic-courier',70],['chandra-pod-runner',40],['chandra-reading-kiosk',55],['chandra-archive-desk',16],
+  ['habes-court-barge',80],['habes-court-carriage',40],['habes-tea-pavilion',55],['habes-petition-table',16]];
 export const ASSET_QUALITY=Object.freeze({
   ...Object.fromEntries([...PROPS,...CRAFT].map(([id,range])=>[id,Object.freeze({range,medium:id+'-medium',high:id+'-high'})])),
   // Forge variants (tools/build-forge-assets.mjs).
