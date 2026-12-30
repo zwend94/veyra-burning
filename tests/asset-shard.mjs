@@ -38,11 +38,31 @@ await assert.rejects(full.addShard(filler(ASSET_LIMITS.registry + 1, 'big')), /s
 
 // Everyone waits on one download; a failure is not remembered.
 const { characterManifest } = await import('../js/character-shard.js');
-let calls = 0, down = true; const live = make();
-const io = { add: rows => live.addShard(rows), fetcher: async url => { calls++; assert.match(url.pathname, /\/assets\/manifest-characters\.json$/); if (down) throw Error('offline'); return json(shard); } };
+const descriptor = readShard('manifest.json').shards[0];
+const raw = await readFile(new URL('../assets/manifest-characters.json', import.meta.url));
+const stale = Buffer.from(raw);
+stale[stale.length - 1] = 32; // Same size and same parsed rows, but different bytes.
+const oversized = Buffer.concat([raw, Buffer.alloc(ASSET_LIMITS.manifestBytes, 32)]);
+let mode = 'offline';
+const requests = [], live = make();
+const io = {
+  describe: async () => descriptor,
+  add: rows => live.addShard(rows),
+  fetcher: async (url, options) => {
+    assert.ok(url.pathname.endsWith('/assets/manifest-characters.json'));
+    assert.equal(url.searchParams.get('sha256'), descriptor.sha256);
+    requests.push(options.cache);
+    if (mode === 'offline') throw Error('offline');
+    if (mode === 'large') return new Response(oversized);
+    return new Response(options.cache === 'reload' ? raw : stale);
+  },
+};
 await assert.rejects(characterManifest(io), /offline/);
+mode = 'large';
+await assert.rejects(characterManifest(io), /manifest size mismatch/);
 assert.ok(!(await live.listing()).some(a => a.id === 'odessa'));
-down = false; await Promise.all([characterManifest(io), characterManifest(io), characterManifest(io)]);
-assert.equal(calls, 2, 'one failed and one shared request');
+mode = 'stale';
+await Promise.all([characterManifest(io), characterManifest(io), characterManifest(io)]);
+assert.deepEqual(requests, ['default', 'default', 'reload', 'default', 'reload']);
 assert.ok((await live.listing()).some(a => a.id === 'odessa-ultra'));
 console.log(`ok asset shard: ${base.length} base and ${shard.length} character rows, limit ${ASSET_LIMITS.registry} each`);

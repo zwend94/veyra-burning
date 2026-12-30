@@ -17,9 +17,9 @@ Not merged and not deployed. Evidence is software WebGL only; no phone or GPU ha
 The owner decided on 2026-12-30 that the asset list must be partitioned. The character rows now have their own file, `assets/manifest-characters.json`, with the same limits as the base list (256 rows, 1 MiB). No limit was raised.
 
 - The base list is the same as on main: 234 rows, or 254 with #451. The character list has 12.
-- `js/character-shard.js` adds the character rows through `addManifestShard` the first time a character model is needed. `js/asset-library.js` is the exact file from review PR #461, which corrects #424, so all three branches agree.
+- `js/character-shard.js` adds the character rows through `addManifestShard` the first time a character model is needed. The library retains the atomic #461 registration contract. It bounds the response by the generated descriptor, checks the raw digest and retries once with cache reload on size or digest mismatch.
 - If the character list cannot be downloaded, the built-in figures stay and everything else still loads. The figure asks again every 8 seconds.
-- A registry file in `tools/registry/` gets its own list by exporting `shard`. Tools and tests read every list through `tools/asset-manifests.mjs`.
+- A registry file in `tools/registry/` gets its own list by exporting `shard`. The generator pins each shard’s filename, byte length and digest in the base manifest. Tools and tests follow the same descriptors through `tools/asset-manifests.mjs`. The showroom exposes when it fell back to base-only inventory.
 
 ### Source approval
 

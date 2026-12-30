@@ -226,4 +226,53 @@ ok(seen.some(p=>/civilian haulers/.test(p.text)) && seen.some(p=>/launch from th
 missions.update(.1); ok(G.story===3 && missions.step()===1 && G.credits===500 && /convoy/.test(missions.objective()?.text||''),'original existing convoy checkpoint opens without its completion reward');
 api.dockedAt=beforeDock;
 
+// QA06: actual existing event runner at the protected Canopy delivery stage.
+// Only the deterministic ambient roll/timer/position are controlled; no
+// combat, damage, reward or story completion is simulated.
+{
+ const originalRandom=Math.random,oldApi={...api},oldPlayer=G.player,oldVeh=G.veh;
+ const {freshAct1}=await import(root+'/js/act1-state.js');
+ const me=V3(100,0,100);let saves=0;
+ Object.assign(api,{playerPos:()=>me.clone(),onFoot:()=>true,dockedAt:()=> 'canopy',footing:()=>true,timeOfDay:()=>.2,rain:()=>0,save:()=>saves++});
+ G.player={alive:true,pos:me};G.veh=null;Math.random=()=>.99;
+ const setup=(chapter,step,revised=false)=>{reset(chapter);me.set(100,0,100);if(revised)G.flags.act1=freshAct1();saves=0;missions.start(step,{step});};
+ const mug=()=>missions.markers().find(m=>m.label==='Mugging');
+ try{
+  for(const revised of [false,true]){
+   setup(0,3,revised);missions.update(150);
+   ok(!mug()&&!missions.jobTitle()&&saves===0&&G.story===0&&missions.step()===3,'QA06 protected first delivery cannot generate an unsolicited ground event ('+(revised?'revised':'legacy')+')');
+  }
+  // The revised original step3 also contains its authored first lesson.
+  setup(0,3,true);missions.talkTo('marsh');talkThrough(/Tear it up/);missions.update(.1);
+  ok(G.story===0&&missions.step()===3&&G.flags.act1.awakeningStep===1,'QA06 actual revised Marsh choice opens existing first lesson in the same step');
+  missions.update(150);ok(!mug()&&!missions.jobTitle(),'QA06 first lesson within original delivery checkpoint remains free of unasked street event');
+  // Deliberately seed a real pending ambient event outside the protected
+  // chapter predicate, then restore the original stage without resetting its
+  // runner, solely to exercise the obsolete-event cancellation path.
+  setup(0,3);G.story=1;missions.update(150);const stale=mug(),beforeStale=saves;
+  ok(!!stale,'QA06 pending-state control produced original random marker');
+  G.story=0;if(stale)me.copy(stale.pos);missions.update(.1);
+  ok(!mug()&&!missions.jobTitle()&&saves===beforeStale,'QA06 stale street marker cannot start a job after entering protected delivery context ('+missions.jobTitle()+', '+(saves-beforeStale)+' writes)');
+  // The ordinary earlier stage and the post-delivery chapter remain eligible.
+  setup(0,0);missions.update(150);ok(!!mug(),'QA06 unrelated earlier story stage still rolls ordinary ambient event');
+  setup(1,0);missions.update(150);const active=mug(),beforeActivation=saves;ok(!!active,'QA06 post-delivery random marker remains eligible');
+  if(active)me.copy(active.pos);missions.update(.1);
+  ok(missions.jobTitle()==='Street mugging'&&saves===beforeActivation+1,'QA06 original eligible post-delivery event begins normally ('+missions.jobTitle()+', '+saves+' writes)');
+  missions.abandonJob();
+  // The gate does not stop an explicitly accepted existing board job.
+  Math.random=originalRandom;setup(0,3);missions.talkTo('ledger');let offered=pending;pending=null;
+  offered?.opts.find(o=>!o.off&&!/Leave|Not/.test(o.t))?.f();talkThrough(/Accept|Take|Yes/);
+  const voluntary=missions.jobTitle();missions.update(.1);
+  ok(!!voluntary&&missions.jobTitle()===voluntary,'QA06 explicit existing board job remains active during delivery');
+  missions.abandonJob();
+  // A first-delivery pilot in the atmosphere keeps the existing air-event roll.
+  Math.random=()=>.99;setup(0,3);G.mode='fly';G.veh={pos:me,vel:V3(),D:{space:true}};me.y=1800;
+  api.onFoot=()=>false;api.vehicle=()=> 'kestrel';missions.update(150);
+  ok(missions.markers().some(m=>m.label==='Smugglers hunted'),'QA06 existing airborne event eligibility unchanged');
+  api.onFoot=()=>true;api.vehicle=oldApi.vehicle;G.veh=null;
+  // Existing direct diagnostic roll remains intentionally independent.
+  setup(0,3);ok(!!missions.eventJump(),'QA06 original event test hook remains available');
+ }finally{Math.random=originalRandom;for(const k in api)delete api[k];Object.assign(api,oldApi);G.player=oldPlayer;G.veh=oldVeh;}
+}
+
 console.log(fails ? `${fails} FAILED` : 'all passed'); process.exit(fails ? 1 : 0);

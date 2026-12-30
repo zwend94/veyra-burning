@@ -119,10 +119,11 @@ assets.push({id:'kharuun-packed-sand',path:sand,format:'webp',title:'Kharuun pac
   optimization:'Resampled 1024 to 256 Lanczos and encoded WebP q78; one lightweight sRGB colour map.',
   status:'integrated in isolated showroom; browser acceptance pending'});
 // A registry file may export `shard`: its rows then get a manifest of their own.
-const save=(name,rows)=>{
-  const text=JSON.stringify({version:1,unit:'metre',up:'+Y',assets:rows},null,2)+'\n';
+const save=(name,rows,shards=[])=>{
+  const text=JSON.stringify({version:1,unit:'metre',up:'+Y',...(shards.length?{shards}:{}),assets:rows},null,2)+'\n';
   if(rows.length>ASSET_LIMITS.registry||Buffer.byteLength(text)>ASSET_LIMITS.manifestBytes)throw Error('manifest limit: '+name+' has '+rows.length+' rows');
   writeFileSync('assets/'+name,text);
+  return {file:name,bytes:Buffer.byteLength(text),sha256:hash(text)};
 };
-save('manifest.json',assets.filter(a=>!shardOf.has(a.id)));
-for(const name of new Set(shardOf.values()))save('manifest-'+name+'.json',assets.filter(a=>shardOf.get(a.id)===name));
+const shards=Array.from(new Set(shardOf.values()),name=>save('manifest-'+name+'.json',assets.filter(a=>shardOf.get(a.id)===name)));
+save('manifest.json',assets.filter(a=>!shardOf.has(a.id)),shards);
