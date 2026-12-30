@@ -52,6 +52,7 @@ function kit(S, P, L) {
     S.col(x, fy + y, aft - len - r * .8, r * 2, r * 2, r * 1.6);
     S.nozzle(x, fy + y, aft - len, r, len, P);
     S.col(x, fy + y, aft - len / 2, r * 1.7, r * 1.7, len);
+    S.tor(x, fy + y, aft + r * .06, r * .93, r * .09, P.g, { seg: 18, rs: 4, glow: 1.7 });
   };
   // lit window rows along a side wall at |x| = at
   const lights = (at, z0, z1, y0, y1, rows = 6) => {
@@ -279,8 +280,8 @@ const EXTERIOR = {
       mass(0, 34, z - 46, z + 46, 100, 8, P.a);
       // habitats ride above the deck ceilings, their upright ribs ending at the dome's waist
       S.sph(0, 50, z, 82, 52, 82, 0x3f7a58, { glow: .45 });
-      S.tor(0, 50, z, 41, 1.8, P.t, { rx: HALF, seg: 48, rs: 5 }); S.tor(0, 50, z, 41, 1.2, P.t, { seg: 48, rs: 5, arc: Math.PI }); S.tor(0, 50, z, 41, 1.2, P.t, { ry: HALF, seg: 48, rs: 5, arc: Math.PI });
-      S.tor(0, 6, z - 95, 120, 7, P.b, { seg: 44, rs: 6 }); S.tor(0, 6, z - 95, 120, 1.4, P.g, { seg: 44, rs: 3, glow: 1.7 });
+      S.tor(0, 50, z, 41, 1.8, P.t, { rx: HALF, seg: 32, rs: 4 }); S.tor(0, 50, z, 41, 1.2, P.t, { seg: 24, rs: 4, arc: Math.PI }); S.tor(0, 50, z, 41, 1.2, P.t, { ry: HALF, seg: 24, rs: 4, arc: Math.PI });
+      S.tor(0, 6, z - 95, 120, 7, P.b, { seg: 36, rs: 5 }); S.tor(0, 6, z - 95, 120, 1.4, P.g, { seg: 36, rs: 3, glow: 1.7 });
       for (let i = 0; i < 4; i++) { const t = i / 4 * TAU + .79; S.bar([Math.cos(t) * 52, 6 + Math.sin(t) * 52, z - 95], [Math.cos(t) * 113, 6 + Math.sin(t) * 113, z - 95], 4, P.c); }
     }
     for (const s of [-1, 1]) { S.bar([s * 56, -20, 20], [s * 30, -20, z0], 8, P.b); S.col(s * 43, -20, (20 + z0) / 2, 30, 10, 20 - z0); }
@@ -291,6 +292,20 @@ const EXTERIOR = {
     S.mast(0, 62, -57, 56, 1, P.g);
   },
 };
+
+// Red to port, green to starboard, white astern (ART_BIBLE §9): set just outside the drawn hull.
+function runningLights(S, L) {
+  let port = [Infinity], star = [-Infinity], stern = [-Infinity];
+  for (const k of [S.F, S.A]) for (const part of [...k.l, ...k.g]) for (let i = 0, p = part.p; i < p.length; i += 3) {
+    if (p[i] < port[0]) port = [p[i], p[i + 1], p[i + 2]];
+    if (p[i] > star[0]) star = [p[i], p[i + 1], p[i + 2]];
+    if (p[i + 2] > stern[0]) stern = [p[i + 2], p[i], p[i + 1]];
+  }
+  const d = Math.max(4, L / 75);
+  S.box(port[0] - d / 2, port[1], port[2], d, d, d, 0xff3b30, { glow: 1.7 });
+  S.box(star[0] + d / 2, star[1], star[2], d, d, d, 0x39ff6a, { glow: 1.5 });
+  S.box(stern[1], stern[2], stern[0] + d / 2, d, d, d, 0xffffff, { glow: 2.2 });
+}
 
 // Lets a test watch what the exterior draws: rings and domes carry no collision box to check.
 export const hullProbe = { exterior: null };
@@ -304,6 +319,7 @@ export function plannedHull(id, Ship, buildDock) {
   const hullFrom = S.boxes.length;
   hullProbe.exterior?.(S, dock);
   EXTERIOR[id](S, P, kit(S, P, L));
+  runningLights(S, L);
   dock.hullFrom = hullFrom;
   const model = S.out(L, dock);
   model.palette = P;

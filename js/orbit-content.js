@@ -28,6 +28,7 @@ export function validateOrbitPackage(p) {
     Number.isInteger(s.folk) && s.folk >= 0 && s.folk <= 12 && text(r?.title, r?.text) && reward(r) &&
     m && text(m.name, m.faction) && Number.isFinite(m.purse) && Array.isArray(m.stock) && Array.isArray(m.buys) && Array.isArray(m.services) &&
     q && ID.test(q.id) && text(q.name, q.blurb, q.found) && point(q.at) && reward(q) &&
+    (p.theme === undefined || Object.hasOwn(THEMES, p.theme)) &&
     Array.isArray(t) && t.length > 0 && t.every(l => SHIPS.includes(l.ship) && text(l.name) && point(l.from) && point(l.to));
   if (!ok) throw new Error(`Invalid orbit package: ${p?.id}`);
   return p;
@@ -40,6 +41,43 @@ function counters(hull, pos) {
   const back = rows[0], side = rows.find(n => n[1] > back[1] && n[0] > 0);
   return [at(back), at(side)];
 }
+
+// Each world's mooring hangs its own trade behind the desk and counter, so no two read alike.
+const THEMES = {
+  freight(box) {
+    box(0, 0, 0, 2.6, 1.5, .08, 0x7a3b2c);
+    for (const [u, v] of [[-.55, -.3], [.05, -.3], [-.25, .28]]) { box(u, v, .07, .52, .5, .05, 0xd8a04a); box(u, v, .1, .54, .06, .02, 0x24282e); }
+    for (let i = 0; i < 9; i++) box(-1.12 + i * .28, -.66, .07, .14, .14, .02, i % 2 ? 0x24282e : 0xf0c24a, { rz: .6 });
+    box(.8, .1, .07, .12, 1, .05, 0xd9d2c0); box(1, .52, .07, .5, .1, .05, 0xd9d2c0); box(1.18, .3, .07, .05, .36, .03, 0xd9d2c0);
+  },
+  salt(box) {
+    box(0, 0, 0, 2.6, 1.5, .08, 0x9a7a4a);
+    for (const [u, v, d] of [[-.8, -.1, .5], [-.2, .28, .34], [.25, -.22, .62], [.85, .2, .42], [1.05, -.42, .24], [-1.05, .42, .22]]) {
+      box(u, v, .07, d, d, .05, 0xf2eee0, { rz: Math.PI / 4 }); box(u, v, .11, d * .45, d * .45, .02, 0xcfe0e8, { rz: Math.PI / 4 });
+    }
+    box(0, -.66, .07, 2.4, .1, .03, 0x5a3f26);
+  },
+  tide(box) {
+    box(0, 0, 0, 2.6, 1.5, .08, 0x17384f);
+    for (let row = 0; row < 3; row++) for (let i = 0; i < 6; i++) box(-1 + i * .34, -.48 + row * .28 + (i % 2) * .1, .07, .36, .09, .04, row === 1 ? 0x6fc8d8 : 0x3f8fb0, { rz: i % 2 ? -.3 : .3 });
+    box(1.08, 0, .07, .16, 1.3, .04, 0xd9e6ea); box(1.08, -.22, .1, .1, .84, .02, 0x59d8ff, { glow: 1.5 });
+    for (let i = 0; i < 7; i++) box(.92, -.55 + i * .18, .07, .14, .04, .03, 0xd9e6ea);
+  },
+  court(box) {
+    box(0, 0, 0, 2.6, 1.5, .08, 0xb8742c);
+    for (const u of [-.85, 0, .85]) {
+      for (const q of [-.3, .3]) box(u + q, -.22, .07, .09, .86, .04, 0xf0dcb0);
+      for (const q of [-1, 1]) box(u + q * .16, .3, .07, .42, .09, .04, 0xf0dcb0, { rz: -q * .55 });
+      box(u, .2, .09, .03, .22, .02, 0x4a2f1a); box(u, -.02, .1, .2, .26, .08, 0xffd27a, { glow: 1.6 });
+    }
+  },
+  orchard(box) {
+    box(0, 0, 0, 2.6, 1.5, .08, 0x2f4d38);
+    box(0, -.2, .06, .12, 1, .03, 0x6b4a32);
+    for (let i = 0; i < 14; i++) { const s = i % 2 ? 1 : -1, v = -.45 + (i >> 1) * .17; box(s * (.22 + (i % 3) * .2), v, .07, .42, .14, .04, i % 3 ? 0x6f8f45 : 0x8a9a52, { rz: s * .45 }); }
+    for (const [u, v] of [[-.9, .35], [-.55, -.3], [.62, .42], [.95, -.12], [.2, .5]]) box(u, v, .1, .2, .2, .08, 0xe0832f, { rz: .78, glow: .7 });
+  },
+};
 
 export function installOrbitPackage(pkg) {
   validateOrbitPackage(pkg);
@@ -55,6 +93,9 @@ export function installOrbitPackage(pkg) {
       box(0, .1, 0, w, .2, .7, 0x24282e); box(0, .62, 0, w - .15, .84, .68, 0x4a505a); box(0, 1.1, .06, w + .25, .12, .98, 0x8d8475);
       for (let u = -w / 2 + .45; u < w / 2 - .2; u += .75) box(u, .62, .36, .55, .6, .04, 0x5d626b);
       box(0, .98, .36, w - .3, .05, .03, c, { glow: 1.4 });
+      const k = w / 3, hang = (dx, dy, dz, bw, bh, bd, col, opt) => box(dx * k, (p === desk ? 2.4 : 2.08) + dy * k, -.36 + dz, bw * k, bh * k, bd, col, opt);
+      THEMES[pkg.theme || 'freight'](hang);
+      if (p === desk) for (const u of [-1, 1]) box(u, 1.8, -.42, .08, 1.5, .08, 0x24282e);
       if (p === desk) {
         box(-.45, 1.38, -.1, .1, .45, .1, 0x24282e); box(-.45, 1.68, -.08, .9, .56, .08, 0x24282e, { rx: -.2 }); box(-.45, 1.68, -.03, .76, .42, .02, c, { glow: 1.2, rx: -.2 });
         box(.55, 1.2, .1, .7, .09, .5, 0xd7c9a8, { rx: .12 }); box(.55, 1.26, .1, .04, .05, .5, 0x6e4f66);

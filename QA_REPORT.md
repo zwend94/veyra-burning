@@ -1,4 +1,25 @@
 
+## Capital fleet and civilian orbits — 2026-12-30
+
+PR #531, software Chromium in the cloud container. No physical device, graphics card or pad. **Not accepted:** the independent visual review failed, and the fixes made after it have not been reviewed.
+
+| Check | Result |
+| --- | --- |
+| Browserless jobs, `suite.cjs --tier=1 node-` | 171 of 171 at the orbit-package commit. After later changes only the capital and orbit-package tests were re-run, and they pass |
+| Browser: capital fleet, corvettes and locker (desktop, phone), budget (desktop, phone), quality | pass, before the fitting changes below |
+| Browser: `capital-resolute` (desktop, phone) | failed, then pass after the two test fixes below |
+| Browser: `capital-large` (desktop, phone), one cruiser through purchase, boarding, storage, helm, passage, Continue and departure | pass, before the fitting changes |
+| Independent review of Low captures (`visual-critic`), [standard](docs/VISUAL_STANDARDS.md#low-minimum-fidelity-permanent) | **fail**: items 1 to 7 and 9; 8 not applicable |
+| Resource ceilings aboard with the current geometry | **not measured** |
+| `gfx.cjs`, pad input, physical devices | not run |
+
+**Review findings and what changed after it.** Fixed in source, not re-reviewed: parked craft, sofas, crates and planters blocking the view from the service spot; bare end walls and single-colour room light; a telescope seen end-on; empty shuttle bays, workshops and engineering rooms; no running lights or engine glow; station counters that looked alike. The first round of fixes was checked in captures by the author; the last round was not checked at all. Not addressed: the five stations share two existing hull models, the hangar bay is the same on every hull, and the hulls carry no weapons (civilian craft; capital combat is not built).
+
+**Recorded test problems.**
+- `capital-resolute`: after Continue the route pilot walked far away, because the parked craft blocks its sight line from the berth spawn (the game is unaffected: holding forward reaches the craft). The test now steers straight. The same failure reproduces on main.
+- `capital-resolute`: the chart row filter also matched the merchant row "Open Water Observatory Supply". The filter now matches the exact name.
+- Exterior rings and domes passed through rooms on two hulls, because the hull test checked only collision boxes. It now checks every drawn exterior triangle.
+
 ## Material pipeline: three native placements — 2026-12-30
 
 Software Chromium in the cloud container. `node tests/material-production.cjs` and `... phone`: three placements each, equal draws, triangles, geometry and textures between matched views, under the existing ceilings, atlas freed after leaving, no page errors. `node tests/material-library.mjs` passes. Repeated with the four CC0 scans loaded, same results, and again after adding wear patches to the leather layer (suite jobs `material-production-desktop` and `-phone` pass). `node tests/budget.cjs desktop` and `phone` pass on `589725a` (84 checks each, exit 0). Physical devices and frame rate not run. Pictures and limits: [material pipeline](docs/MATERIAL_PIPELINE.md#evidence).

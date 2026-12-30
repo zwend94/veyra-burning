@@ -14,10 +14,10 @@ const CHAIN_START = -118;
 
 // Room sizes by kind: half width, length, ceiling height.
 export const ROOMS = Object.freeze({
-  bridge: [24, 62, 14], quarters: [20, 48, 10], galley: [22, 46, 11], medbay: [18, 40, 10],
-  workshop: [24, 50, 15], cargo: [28, 56, 18], market: [28, 64, 16], lounge: [24, 52, 14],
-  garden: [28, 62, 20], observatory: [24, 48, 18], operations: [22, 46, 12],
-  shuttlebay: [34, 72, 18], reactor: [24, 56, 22],
+  bridge: [24, 62, 12], quarters: [20, 48, 10], galley: [22, 46, 10], medbay: [18, 40, 10],
+  workshop: [23, 50, 12], cargo: [26, 56, 13], market: [25, 64, 12], lounge: [23, 52, 11],
+  garden: [26, 62, 14], observatory: [23, 48, 14], operations: [21, 46, 11],
+  shuttlebay: [34, 72, 14], reactor: [23, 56, 16],
 });
 export const SERVICE = Object.freeze({
   quarters: 'Bunk', galley: 'Galley', medbay: 'Medbay', workshop: 'Workshop', cargo: 'Warehouse',
@@ -40,7 +40,7 @@ export function buildDeck(S, dock, plan, P) {
   const hit = (x0, x1, y0, y1, z0, z1) => S.col((x0 + x1) / 2, fy + (y0 + y1) / 2, oz + (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0);
   const node = (x, z) => nodes.push([x, z + oz]);
   const area = (x0, x1, z0, z1, h) => areas.push({ x0, x1, z0: z0 + oz, z1: z1 + oz, y0: fy, y1: fy + h });
-  const lamp = (x, y, z) => lamps.push([x, fy + y, oz + z, accent]);
+  const lamp = (x, y, z) => lamps.push([x, fy + y, oz + z, 0xf4ead8]);
   const tile = (x0, x1, z0, z1, s) => {
     for (let x = x0; x < x1 - 1; x += s) for (let z = z0; z < z1 - 1; z += s)
       vis(x + s / 2, .01, z + s / 2, Math.min(s, x1 - x) - .25, .04, Math.min(s, z1 - z) - .25, pick([0x67615a, 0x5f5a53, 0x6d665c, 0x57534e]));
@@ -102,6 +102,8 @@ export function buildDeck(S, dock, plan, P) {
     solid(x - 5, x + 5, 1.1, 4.4, z - 8, z + 8, body);
     S.taper(x, fy + 2.75, oz + z - 11, 9, 3, 6, .45, .5, body); S.col(x, fy + 2.75, oz + z - 11, 8, 3, 6);
     glow(x, 4.5, z - 6, 4.2, .5, 3, 0x2a5a78, 1.1); vis(x, 4.6, z + 3, 7, .4, 7, trim);
+    glow(x, 3.95, z - 10.4, 4.6, .16, 2.4, 0x2a5a78, 1.3); vis(x, 4.04, z - 10.4, .16, .14, 2.5, DARK); vis(x, 4.1, z - 8.9, 5.6, .24, .3, trim);
+    vis(x, 2.7, z - 14.1, 3.6, 1.1, .5, DARK); for (const s of [-1, 1]) { vis(x + s * 3.3, 3.2, z - 11, .16, .3, 5.4, trim); glow(x + s * 1.2, 2.7, z - 14.4, .6, .3, .1, 0xfff0c8, 1.8); }
     for (const u of [-2.3, 0, 2.3]) vis(x + u, 4.66, z - 6, .18, .34, 3.2, DARK);
     vis(x, 4.9, z + 5.5, .3, 1.2, 3, trim); glow(x, 5.6, z + 6.6, .2, .2, .2, 0xff5a4a, 2.2);
     for (const s of [-1, 1]) {
@@ -157,7 +159,7 @@ export function buildDeck(S, dock, plan, P) {
       spot('briefCapitalLocker', half - 5, cz, -Math.PI / 2);
     },
     galley({ half, a, b, cz }) {
-      for (const z of [cz - 12, cz + 12]) if (z - 3 > a && z + 3 < b) for (const s of [-1, 1]) {
+      for (const z of [cz - 12, cz + 12]) if (z - 3 > a && z + 3 < b) for (const s of z > cz ? [-1] : [-1, 1]) {
         table(s * half * .55, z, 8, 3);
         for (const dx of [-3, 0, 3]) { seat(s * half * .55 + dx, z - 2.6, P.a); seat(s * half * .55 + dx, z + 2.6, P.a); }
       }
@@ -183,11 +185,19 @@ export function buildDeck(S, dock, plan, P) {
       spot('briefCapitalMedbay', x, cz, -Math.PI / 2);
     },
     workshop({ half, a, b, cz, h }) {
-      for (const z of [cz - 13, cz + 13]) if (z - 4 > a && z + 4 < b) for (const s of [-1, 1]) {
+      for (const z of [cz - 13, cz + 13]) if (z - 4 > a && z + 4 < b) for (const s of z > cz ? [1] : [-1, 1]) {
         table(s * half * .6, z, 9, 4);
         for (let i = 0; i < 7; i++) vis(s * half * .6 + (r() - .5) * 7, 1.3, z + (r() - .5) * 2.6, .4 + r(), .2 + r() * .5, .3 + r() * .6, pick([C.steel, C.rust, C.gold, DARK]));
         shelf(s * (half - 1.4), z, 1.6, 8, [C.rust, C.steel, C.sand, P.a]);
       }
+      // an engine pod up on its jig, panels off
+      { const x = half * .38, z = cz - 6;
+        hit(x - 2.4, x + 2.4, 0, 3.6, z - 3.6, z + 3.6);
+        for (const u of [-1.7, 1.7]) for (const w of [-2.4, 2.4]) { vis(x + u, .9, z + w, .35, 1.8, .35, C.gold); vis(x + u, .1, z + w, 1, .2, 1, DARK); }
+        vis(x, 1.75, z, 3.8, .2, 5.4, DARK);
+        S.zcyl(x, fy + 2.9, oz + z, 1.3, 1.5, 5.6, C.steel, { seg: 12 }); S.zcyl(x, fy + 2.9, oz + z + 3.1, 1.05, .7, 1, DARK, { seg: 12 });
+        for (const w of [-2, -.4, 1.2]) S.zcyl(x, fy + 2.9, oz + z + w, 1.58, 1.58, .22, C.rust, { seg: 12 });
+        glow(x, 2.9, z - 2.86, 1.2, 1.2, .08, accent, 1.5); vis(x - 2.1, .5, z + 3, .9, 1, 1.4, C.oxblood); }
       vis(0, h - 1.6, cz, half * 2 - 1, .7, 1.4, C.gold); vis(half * .4, h - 3.6, cz - 6, .5, 3.6, .5, DARK); vis(half * .4, h - 5.6, cz - 6, 2.4, .5, 1.4, P.t);
       vis(half * .4, h - 1.6, cz - 3, 1, .5, 6, C.gold);
       const x = serviceX(-1, half);
@@ -197,7 +207,7 @@ export function buildDeck(S, dock, plan, P) {
     cargo({ half, a, b, cz }) {
       for (let z = a + 6; z < b - 5; z += 7) {
         if (Math.abs(z - cz) < 6) continue;
-        for (const s of [-1, 1]) for (const x of [half - 4, half - 10]) {
+        for (const s of [-1, 1]) for (const x of z > cz && s > 0 ? [half - 4] : [half - 4, half - 10]) {
           crate(s * x, z, 4.5, 3, 4.5);
           if (r() < .55) crate(s * x, z, 3.6, 2.6, 3.6, 3);
         }
@@ -210,7 +220,7 @@ export function buildDeck(S, dock, plan, P) {
     market({ half, a, b, cz }) {
       for (let z = a + 9; z < b - 8; z += 15) {
         if (Math.abs(z - cz) < 7) continue;
-        for (const s of [-1, 1]) {
+        for (const s of z > cz ? [-1] : [-1, 1]) {
           solid(Math.min(s * (half - 9), s * (half - 7)), Math.max(s * (half - 9), s * (half - 7)), 0, 1.15, z - 4, z + 4, pick([C.teal, C.oxblood, C.plum]));
           vis(s * (half - 8), 1.22, z, 2.4, .14, 8.4, PALE); shelf(s * (half - 1.6), z, 1.6, 8, [C.rust, C.sand, C.teal, C.gold]);
           for (let u = -4; u <= 4; u += 1.4) vis(s * (half - 8), 4.6, z + u, 6, .22, 1.2, (u + 4) % 2.8 < 1.4 ? C.ember : C.cream);
@@ -223,7 +233,7 @@ export function buildDeck(S, dock, plan, P) {
       spot('briefCapitalStores', x, cz, -Math.PI / 2);
     },
     lounge({ half, a, b, cz, h }) {
-      for (const z of [cz - 13, cz + 13]) if (z - 4 > a && z + 4 < b) for (const s of [-1, 1]) {
+      for (const z of [cz - 13, cz + 13]) if (z - 4 > a && z + 4 < b) for (const s of z > cz ? [-1] : [-1, 1]) {
         const x = s * half * .55;
         for (const v of [-1, 1]) {
           const q = z + v * 3.3;
@@ -245,7 +255,7 @@ export function buildDeck(S, dock, plan, P) {
     garden({ half, a, b, cz, h }) {
       for (let z = a + 9; z < b - 8; z += 13) {
         if (Math.abs(z - cz) < 7) continue;
-        for (const s of [-1, 1]) {
+        for (const s of z > cz ? [1] : [-1, 1]) {
           const x = s * half * .6;
           solid(x - 5, x + 5, 0, .9, z - 4, z + 4, 0x6b5a48); vis(x, .98, z, 9, .16, 7, 0x3b2f27);
           for (const [dx, dz] of [[-2.8, -1.8], [.2, 1.6], [2.9, -1.2]]) {
@@ -269,11 +279,24 @@ export function buildDeck(S, dock, plan, P) {
     },
     observatory({ half, a, b, cz, h }) {
       const x = serviceX(-1, half);
-      cyl(half * .5, .5, cz, 4.4, 4.8, 1, P.c, { seg: 16 }); S.col(half * .5, fy + .5, oz + cz, 8.8, 1, 8.8);
-      S.sph(half * .5, fy + 5, oz + cz, 3.4, 3.4, 3.4, 0x2f6b75, { glow: .9 });
-      for (let i = 0; i < 3; i++) S.tor(half * .5, fy + 5, oz + cz, 3 + i * 1.1, .07, i % 2 ? C.gold : accent, { rx: Math.PI / 2 + i * .35, rs: 4, seg: 30, glow: 1.6 });
+      const gx = half * .5, ring = (y, R, t, c, o) => S.tor(gx, fy + y, oz + cz, R, t, c, { rs: 4, seg: 28, glow: 1.5, ...o });
+      cyl(gx, .5, cz, 4.4, 4.8, 1, P.c, { seg: 16 }); S.col(gx, fy + .5, oz + cz, 8.8, 1, 8.8);
+      cyl(gx, 1.7, cz, .5, 1.3, 1.5, DARK, { seg: 10 }); cyl(gx, 2.5, cz, 1.6, .5, .4, P.t, { seg: 12 });
+      S.sph(gx, fy + 5.4, oz + cz, 6, 6, 6, 0x2f6b75, { glow: .35 });
+      for (const dy of [-1.8, 0, 1.8]) ring(5.4 + dy, Math.sqrt(9.3 - dy * dy), .09, dy ? P.b : accent, { rx: Math.PI / 2 });
+      for (const ry of [0, Math.PI / 2]) ring(5.4, 3.05, .07, P.b, { ry });
+      ring(5.4, 4.5, .2, C.gold, { rx: Math.PI / 2 + .42 });
+      S.sph(gx + 4.5, fy + 5.4, oz + cz, 1.1, 1.1, 1.1, C.cream, { glow: .8 }); S.sph(gx - 2.6, fy + 7.4, oz + cz + 1.6, .7, .7, .7, C.ember, { glow: 1.2 });
       console_(x - 3.4, cz, 2.2, 5);
-      if (cz - 14 > a + 4) { solid(-half * .6 - 2, -half * .6 + 2, 0, 2, cz - 16, cz - 12, P.c); S.zcyl(-half * .6, fy + 4.4, oz + cz - 14, 1, 1.6, 9, P.t, { seg: 10 }); }
+      if (cz - 14 > a + 2) {
+        // a long glass tipped toward the side ports, on a pier with a yoke
+        const tx = -half * .55, tz = cz - 14, tilt = .95, along = (t, r0, r1, len, c, o) => cyl(tx - Math.sin(tilt) * t, 4.6 + Math.cos(tilt) * t, tz, r0, r1, len, c, { seg: 10, rz: tilt, ...o });
+        hit(tx - 2, tx + 2, 0, 2.4, tz - 2, tz + 2);
+        cyl(tx, .3, tz, 2, 2.2, .6, DARK, { seg: 12 }); cyl(tx, 2.2, tz, .6, 1, 3.6, P.c, { seg: 10 });
+        for (const s of [-1, 1]) vis(tx, 4.3, tz + s * 1.15, .7, 1.9, .3, P.t);
+        along(1.2, .95, .95, 6, P.b); along(-2.6, .6, .6, 1.8, P.t); along(4.4, 1.2, 1.2, .9, C.gold); along(-1.6, 1.15, 1.15, .5, P.t);
+        along(4.9, .9, .9, .12, 0x59d8ff, { glow: 1.6 }); along(-3.8, .3, .3, .8, DARK);
+      }
       for (const s of [-1, 1]) for (let z = a + 6; z < b - 4; z += 8) { glow(s * (half - .3), h * .55, z, .12, h * .55, 5, 0x10283c, 1.1); for (let i = 0; i < 5; i++) glow(s * (half - .45), h * .3 + r() * h * .5, z - 2 + r() * 4, .06, .14, .14, 0xdfefff, 2); }
       spot('briefCapitalSurvey', x, cz, Math.PI / 2);
     },
@@ -287,7 +310,7 @@ export function buildDeck(S, dock, plan, P) {
       spot('briefCapitalOps', x, cz, -Math.PI / 2);
     },
     shuttlebay({ half, a, b, cz, h }) {
-      for (const z of [cz - 21, cz + 21]) if (z - 14 > a && z + 9 < b) for (const s of [-1, 1]) {
+      for (const z of [cz - 18, cz + 21]) if (z - 14 > a && z + 9 < b) for (const s of z > cz ? [-1] : [-1, 1]) {
         parked(s * (half - 12), z, pick([0xc9bda0, 0x8a9f9e, 0x9b8a72, 0x7f8aa0]), pick([P.t, P.a, C.gold]));
         for (const u of [-1, 1]) vis(s * (half - 12) + u * 9, .06, z, .35, .05, 20, C.gold);
       }
@@ -301,8 +324,16 @@ export function buildDeck(S, dock, plan, P) {
       solid(rx - 5, rx + 5, 0, 1.2, cz - 14, cz - 4, P.c);
       cyl(rx, h / 2, cz - 9, 2.2, 2.2, h - 2.4, accent, { seg: 14, glow: 1.6 }); S.col(rx, fy + h / 2, oz + cz - 9, 5, h - 2.4, 5);
       for (let y = 2.4; y < h - 1; y += 2.6) S.tor(rx, fy + y, oz + cz - 9, 3.3, .3, y % 5.2 < 2.6 ? P.t : P.b, { rx: Math.PI / 2, rs: 5, seg: 22 });
+      // coolant tanks with gauges across from the core
+      for (const z of [cz - 7, cz - 13]) if (z - 3 > a) {
+        const x = -half * .36;
+        hit(x - 2, x + 2, 0, 6, z - 2, z + 2);
+        cyl(x, .3, z, 2.1, 2.1, .6, DARK, { seg: 12 }); cyl(x, 3, z, 1.7, 1.7, 4.8, C.steel, { seg: 12 }); cyl(x, 5.6, z, .6, 1.7, .5, C.steel, { seg: 12 });
+        for (const y of [1.5, 4.4]) cyl(x, y, z, 1.8, 1.8, .24, C.rust, { seg: 12 });
+        glow(x, 2.9, z + 1.73, .3, 2.2, .08, accent, 1.5); vis(x + 1, 3.6, z + 1.5, .7, .7, .2, PALE);
+      }
       for (const s of [-1, 1]) for (const y of [h - 4, h - 7]) S.zcyl(s * (half - 1.6), fy + y, oz + cz, .5, .5, b - a - 4, y % 2 ? C.rust : C.steel, { seg: 8 });
-      for (const z of [cz - 16, cz + 14]) if (z - 3 > a && z + 3 < b) console_(-half * .6, z, 7, 2.4);
+      if (cz - 19 > a) console_(-half * .6, cz - 16, 7, 2.4);
       const x = serviceX(-1, half);
       console_(x - 3.4, cz, 2.2, 5);
       spot('briefCapitalEngineering', x, cz, Math.PI / 2);
@@ -331,7 +362,7 @@ export function buildDeck(S, dock, plan, P) {
     }
     if (!['medbay', 'operations', 'lounge', 'quarters', 'observatory'].includes(kind)) return;
     // working tables with stools between the walls and the aisle, at both ends
-    for (const q of [a + 7, b - 7]) for (const s of [-1, 1]) {
+    for (const q of [a + 7]) for (const s of [-1, 1]) {
       const x = s * Math.min(half * .42, half - 9);
       table(x, q, 3.6, 1.8); seat(x - 2.6, q, P.a); seat(x + 2.6, q, P.a);
       glow(x, 1.16, q, 1.2, .08, .8, accent, 1.2);
@@ -364,6 +395,19 @@ export function buildDeck(S, dock, plan, P) {
     for (const q of [b + .2, b - 3.2, ...(last ? [] : [a0 + 3.2, a0 - .2])]) {
       for (const x of [-3.5, 3.5]) { vis(x, 2.6, q, .7, 5.2, .4, P.t); glow(x, 2.6, q, .12, 4.3, .44, accent, 1.6); }
       vis(0, 5.5, q, 7.4, .8, .4, P.t); glow(0, 5.95, q, 5, .16, .4, accent);
+    }
+    // end walls: ribs with dark bays between them, two service pipes and a lit sign over the door
+    for (const [q, d] of [[a, 1], [bIn, -1]]) {
+      for (const s of [-1, 1]) {
+        for (let x = 9, n = 0; x < half - 1; x += 6.5, n++) {
+          vis(s * x, h / 2, q + d * .35, 1, h, .7, PALE); vis(s * x, .7, q + d * .5, 1.5, 1.4, 1, DARK);
+          if (x + 5.5 < half) { vis(s * (x + 3.25), h * .42, q + d * .08, 4.6, h * .5, .16, DARK); glow(s * (x + 3.25), h * .42 + h * .2, q + d * .2, 3, .16, .08, accent, 1.3);
+            for (let v = 0; v < 3; v++) vis(s * (x + 3.25), h * .24 + v * h * .1, q + d * .22, 3.4, .3, .14, n % 2 ? P.a : WALL); }
+        }
+      }
+      for (const [y, t, c] of [[h - 2, .4, C.rust], [h - 3.1, .22, C.steel]]) cyl(0, y, q + d * .9, t, t, half * 2 - 2, c, { seg: 6, rz: Math.PI / 2 });
+      vis(0, 7.3, q + d * .3, 6.4, 1.9, .2, DARK); glow(0, 7.3, q + d * .42, 5.6, 1.3, .06, SCREEN, 1.2);
+      for (let i = 0, x = -2.2; x < 2.3; i++, x += .9) glow(x, 7.3, q + d * .48, .5, .3 + (i * 7 % 5) * .18, .04, accent, 1.7);
     }
     tile(-half, half, a, bIn, half > 24 ? 8 : 6.5);
     for (let q = a + 5; q < bIn - 3; q += 14) {
