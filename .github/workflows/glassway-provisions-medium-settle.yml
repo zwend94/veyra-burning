@@ -1,0 +1,33 @@
+name: Review Glassway provisions Medium settle
+on:
+  push:
+    branches: [review/glassway-provisions-medium-settle]
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          cp tests/review-provisions-medium-settle.cjs /tmp/review-provisions-medium-settle.cjs
+          git checkout --detach 98bbde7703b7e8fce4a3b530e3c0168c075e28af
+          cp /tmp/review-provisions-medium-settle.cjs tests/
+          npm ci
+          npx playwright install --with-deps chromium
+      - run: |
+          set -o pipefail
+          mkdir -p review-logs
+          node tests/review-provisions-medium-settle.cjs 2>&1 | tee review-logs/medium-settle.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: medium-settle
+          path: |
+            review-logs
+            shots
+            tests/shots
