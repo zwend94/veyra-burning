@@ -255,6 +255,34 @@
     "status": "Mounted",
     "locations": "Cinder Dock pilot interaction, original native animated GLB (cinder-crew.js)."
   },
+  "civic-skycab": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "freight-hauler": {
+    "status": "Mounted",
+    "locations": "Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js."
+  },
+  "crew-bus": {
+    "status": "Mounted",
+    "locations": "Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js."
+  },
+  "civilian-porter": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "civilian-elder": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "civilian-mechanic": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "civilian-scholar": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
   "compact-port-upper": {
     "status": "Partial",
     "locations": "Compact Port–Market seam, js/compact-frontage.js (native authored facade; branch-only until actual compact runtime acceptance). Zenith assessment: original architectural scale exhibit or native-only exception pending station coordinator."
@@ -314,6 +342,58 @@
   "zenith-keel": {
     "status": "Mounted",
     "locations": "fleet-detail.js on capital hulls and Zenith (desktop/phone software-WebGL rendered; physical device pending)"
+  },
+  "room-teahouse": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "room-workshop": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "room-quarters": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "frontage-residence": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "frontage-grocer": {
+    "status": "Mounted",
+    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
+  },
+  "frontage-provisions": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "frontage-teahouse": {
+    "status": "Mounted",
+    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
+  },
+  "frontage-repair": {
+    "status": "Mounted",
+    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
+  },
+  "frontage-clothier": {
+    "status": "Mounted",
+    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
+  },
+  "kharuun-front-dwelling": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "kharuun-front-water": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "kharuun-front-salvage": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "kharuun-front-spice": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
   },
   "dominion-assembly-front": {
     "status": "Exhibit",
@@ -598,85 +678,5 @@
   "kharuun-packed-sand": {
     "status": "Material",
     "locations": "Texture registry; not a GLB placement."
-  },
-  "frontage-residence": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "frontage-grocer": {
-    "status": "Mounted",
-    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
-  },
-  "frontage-provisions": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "frontage-teahouse": {
-    "status": "Mounted",
-    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
-  },
-  "frontage-repair": {
-    "status": "Mounted",
-    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
-  },
-  "frontage-clothier": {
-    "status": "Mounted",
-    "locations": "Veyra port-to-market street: the Underrise arcade under Market Rise, one instanced set, js/metropolitan-plan.js and js/metropolitan-fabric.js."
-  },
-  "room-teahouse": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "room-workshop": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "room-quarters": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "kharuun-front-dwelling": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "kharuun-front-water": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "kharuun-front-salvage": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "kharuun-front-spice": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "civic-skycab": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "freight-hauler": {
-    "status": "Mounted",
-    "locations": "Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js."
-  },
-  "crew-bus": {
-    "status": "Mounted",
-    "locations": "Veyra port-to-market street: parked on the Tariff House forecourt, js/metropolitan-plan.js and js/metropolitan-fabric.js."
-  },
-  "civilian-porter": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "civilian-elder": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "civilian-mechanic": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
-  },
-  "civilian-scholar": {
-    "status": "Exception",
-    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
   }
 }
