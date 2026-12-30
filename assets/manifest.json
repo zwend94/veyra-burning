@@ -3632,6 +3632,706 @@
       "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
     },
     {
+      "id": "civilian-porter",
+      "path": "assets/characters/civilian-porter.glb",
+      "format": "glb",
+      "title": "Street porter",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Pack frame, bedroll, flat cap and one turned-back sleeve. Clips: Idle, Walk, Consult, Work. Unnamed civilian.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-cast.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-cast.mjs",
+      "bytes": 132572,
+      "sha256": "477ebf304bc1d79f2accad4d616f2ddb6eeb532e2b6c5e38d308e6116608608e",
+      "triangles": 4264,
+      "draws": 9,
+      "dimensionsM": [
+        0.576,
+        1.708,
+        0.524
+      ],
+      "boundsM": [
+        [
+          -0.29,
+          -0.003,
+          -0.351
+        ],
+        [
+          0.286,
+          1.705,
+          0.173
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Work"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.29,
+          -0.003,
+          -0.351
+        ],
+        "max": [
+          0.286,
+          1.705,
+          0.173
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "civilian-porter-medium",
+      "path": "assets/characters/civilian-porter-medium.glb",
+      "format": "glb",
+      "title": "Street porter — medium detail",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Near-field medium detail for civilian-porter on the same nodes and clips.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-cast.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-cast.mjs",
+      "bytes": 135092,
+      "sha256": "337f720c1bb797f52b864732471f2d1c2bf9f3cbe7a520d72db22bd01740f8f4",
+      "triangles": 4300,
+      "draws": 9,
+      "dimensionsM": [
+        0.576,
+        1.708,
+        0.524
+      ],
+      "boundsM": [
+        [
+          -0.29,
+          -0.003,
+          -0.351
+        ],
+        [
+          0.286,
+          1.705,
+          0.173
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Work"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.29,
+          -0.003,
+          -0.351
+        ],
+        "max": [
+          0.286,
+          1.705,
+          0.173
+        ]
+      },
+      "variantOf": "civilian-porter",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; civilian-porter remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "civilian-porter-high",
+      "path": "assets/characters/civilian-porter-high.glb",
+      "format": "glb",
+      "title": "Street porter — high detail",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Near-field high detail for civilian-porter on the same nodes and clips.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-cast.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-cast.mjs",
+      "bytes": 172640,
+      "sha256": "f61cd017a669c9d3dbcb3892184fb1734aed4fbe8b1aace421f79ebb55725e9a",
+      "triangles": 5220,
+      "draws": 9,
+      "dimensionsM": [
+        0.576,
+        1.708,
+        0.524
+      ],
+      "boundsM": [
+        [
+          -0.29,
+          -0.003,
+          -0.351
+        ],
+        [
+          0.286,
+          1.705,
+          0.173
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Work"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.29,
+          -0.003,
+          -0.351
+        ],
+        "max": [
+          0.286,
+          1.705,
+          0.173
+        ]
+      },
+      "variantOf": "civilian-porter",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; civilian-porter remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "civilian-elder",
+      "path": "assets/characters/civilian-elder.glb",
+      "format": "glb",
+      "title": "Lower-city elder",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Long coat, shoulder mantle, hood and satchel. Clips: Idle, Walk, Consult, Offer. Unnamed civilian.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-cast.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-cast.mjs",
+      "bytes": 131104,
+      "sha256": "ebc21fc23b6f83aa71a30e22160d49415c3291e1db631fa427fc1005485d11c6",
+      "triangles": 4340,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.748,
+        0.42
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.21
+        ],
+        [
+          0.286,
+          1.745,
+          0.21
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.21
+        ],
+        "max": [
+          0.286,
+          1.745,
+          0.21
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "civilian-elder-medium",
+      "path": "assets/characters/civilian-elder-medium.glb",
+      "format": "glb",
+      "title": "Lower-city elder — medium detail",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Near-field medium detail for civilian-elder on the same nodes and clips.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-cast.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-cast.mjs",
+      "bytes": 134624,
+      "sha256": "e71144d39ddfe84a4003f9b275407b000b7a0e874e7596d5559f18c0b7ec10f3",
+      "triangles": 4436,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.748,
+        0.42
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.21
+        ],
+        [
+          0.286,
+          1.745,
+          0.21
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.21
+        ],
+        "max": [
+          0.286,
+          1.745,
+          0.21
+        ]
+      },
+      "variantOf": "civilian-elder",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; civilian-elder remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "civilian-elder-high",
+      "path": "assets/characters/civilian-elder-high.glb",
+      "format": "glb",
+      "title": "Lower-city elder — high detail",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Near-field high detail for civilian-elder on the same nodes and clips.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-cast.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-cast.mjs",
+      "bytes": 164604,
+      "sha256": "cff222adf4c7992e149e84c223b881383bd6619634b99fb42c18a0b76de29227",
+      "triangles": 5248,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.748,
+        0.42
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.21
+        ],
+        [
+          0.286,
+          1.745,
+          0.21
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.21
+        ],
+        "max": [
+          0.286,
+          1.745,
+          0.21
+        ]
+      },
+      "variantOf": "civilian-elder",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; civilian-elder remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "civilian-mechanic",
+      "path": "assets/characters/civilian-mechanic.glb",
+      "format": "glb",
+      "title": "Street mechanic",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Coverall, tool belt, shoulder guard and goggles. Clips: Idle, Walk, Consult, Work. Unnamed civilian.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-cast.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-cast.mjs",
+      "bytes": 139836,
+      "sha256": "5ac8e0231be36fd681eeeebb124228f670936aa1ae7f5a70c578ab36a175bf6d",
+      "triangles": 4448,
+      "draws": 9,
+      "dimensionsM": [
+        0.577,
+        1.728,
+        0.393
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.22
+        ],
+        [
+          0.291,
+          1.725,
+          0.173
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Work"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.22
+        ],
+        "max": [
+          0.291,
+          1.725,
+          0.173
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "civilian-mechanic-medium",
+      "path": "assets/characters/civilian-mechanic-medium.glb",
+      "format": "glb",
+      "title": "Street mechanic — medium detail",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Near-field medium detail for civilian-mechanic on the same nodes and clips.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-cast.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-cast.mjs",
+      "bytes": 143340,
+      "sha256": "d37c9483243bec15e42a91c51b226077188399b422e8a9a6fc39938cf61ace67",
+      "triangles": 4520,
+      "draws": 9,
+      "dimensionsM": [
+        0.577,
+        1.728,
+        0.393
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.22
+        ],
+        [
+          0.291,
+          1.725,
+          0.173
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Work"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.22
+        ],
+        "max": [
+          0.291,
+          1.725,
+          0.173
+        ]
+      },
+      "variantOf": "civilian-mechanic",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; civilian-mechanic remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "civilian-mechanic-high",
+      "path": "assets/characters/civilian-mechanic-high.glb",
+      "format": "glb",
+      "title": "Street mechanic — high detail",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Near-field high detail for civilian-mechanic on the same nodes and clips.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-cast.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-cast.mjs",
+      "bytes": 176672,
+      "sha256": "ee7118d91fed84c6e56afaf1c17a37449bc69beb78350d9a7156df7768fc7502",
+      "triangles": 5380,
+      "draws": 9,
+      "dimensionsM": [
+        0.577,
+        1.728,
+        0.393
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.22
+        ],
+        [
+          0.291,
+          1.725,
+          0.173
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Work"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.22
+        ],
+        "max": [
+          0.291,
+          1.725,
+          0.173
+        ]
+      },
+      "variantOf": "civilian-mechanic",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; civilian-mechanic remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "civilian-scholar",
+      "path": "assets/characters/civilian-scholar.glb",
+      "format": "glb",
+      "title": "Collegium clerk",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Pale long coat, teal sash, round cap and ledger. Clips: Idle, Walk, Consult, Offer. Unnamed civilian.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-cast.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-cast.mjs",
+      "bytes": 130360,
+      "sha256": "4c913f5713c7d3fe750aed463ee5f9f97488d91b1350425f51748c5d7746ed8a",
+      "triangles": 4184,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.726,
+        0.338
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.164
+        ],
+        [
+          0.286,
+          1.723,
+          0.173
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.164
+        ],
+        "max": [
+          0.286,
+          1.723,
+          0.173
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "civilian-scholar-medium",
+      "path": "assets/characters/civilian-scholar-medium.glb",
+      "format": "glb",
+      "title": "Collegium clerk — medium detail",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Near-field medium detail for civilian-scholar on the same nodes and clips.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-cast.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-cast.mjs",
+      "bytes": 133880,
+      "sha256": "747b6e323934b6efe12f1d8f410b185afbd60b75e2e74cfdd276301d3cd5d8b8",
+      "triangles": 4280,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.726,
+        0.338
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.164
+        ],
+        [
+          0.286,
+          1.723,
+          0.173
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.164
+        ],
+        "max": [
+          0.286,
+          1.723,
+          0.173
+        ]
+      },
+      "variantOf": "civilian-scholar",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; civilian-scholar remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "civilian-scholar-high",
+      "path": "assets/characters/civilian-scholar-high.glb",
+      "format": "glb",
+      "title": "Collegium clerk — high detail",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Near-field high detail for civilian-scholar on the same nodes and clips.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-cast.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-cast.mjs",
+      "bytes": 162180,
+      "sha256": "34e8d1d0b42ba75b5928a533c542677d0c7bb56b12e4bdb1f54fbaf77793b992",
+      "triangles": 5068,
+      "draws": 9,
+      "dimensionsM": [
+        0.572,
+        1.726,
+        0.338
+      ],
+      "boundsM": [
+        [
+          -0.286,
+          -0.003,
+          -0.164
+        ],
+        [
+          0.286,
+          1.723,
+          0.173
+        ]
+      ],
+      "animations": [
+        "Idle",
+        "Walk",
+        "Consult",
+        "Offer"
+      ],
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.286,
+          -0.003,
+          -0.164
+        ],
+        "max": [
+          0.286,
+          1.723,
+          0.173
+        ]
+      },
+      "variantOf": "civilian-scholar",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; civilian-scholar remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
       "id": "compact-port-upper",
       "path": "assets/buildings/compact-port-upper.glb",
       "format": "glb",

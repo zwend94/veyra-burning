@@ -76,6 +76,21 @@ The existing `kharuun-hab` (192 triangles) is a freestanding round dwelling, so 
 
 ![cab, hauler and bus, high detail](vehicles.png)
 
+## Civilians
+
+`civilian-porter`, `civilian-elder`, `civilian-mechanic` and `civilian-scholar` (`tools/build-civilian-cast.mjs`): unnamed townspeople on the same jointed rig as `dockhand` and `market-vendor`, told apart by outline first. The porter and mechanic have `Work`, the other two `Offer`; all have `Idle`, `Walk` and `Consult`. Use them for nearby people and keep procedural rigs for crowds: each costs nine draws. Detail resolves within 12 m.
+
+| Asset | Triangles: base / medium / high | Kilobytes: base / medium / high | Draws |
+|---|---|---|---|
+| `civilian-porter` | 4,264 / 4,300 / 5,220 | 129 / 132 / 169 | 9 |
+| `civilian-elder` | 4,340 / 4,436 / 5,248 | 128 / 131 / 161 | 9 |
+| `civilian-mechanic` | 4,448 / 4,520 / 5,380 | 137 / 140 / 173 | 9 |
+| `civilian-scholar` | 4,184 / 4,280 / 5,068 | 127 / 131 / 158 | 9 |
+
+The existing `dockhand` is 4,284 triangles and 9 draws.
+
+![porter, elder, mechanic and clerk, high detail](civilians.png)
+
 ## In the game
 
 The same five positions, camera and hour in a local copy of the game, software WebGL: the existing `facade-bay` and `facade-bay-shop` above, the kit at high detail below. The row was added by a capture script for these two pictures only; no placement is committed. Frame cost on a device has not been measured.

@@ -662,5 +662,21 @@
   "crew-bus": {
     "status": "Exception",
     "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "civilian-porter": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "civilian-elder": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "civilian-mechanic": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "civilian-scholar": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
   }
 }

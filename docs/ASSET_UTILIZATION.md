@@ -28,6 +28,10 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 
 | Registry ID | State | Source / next intended use |
 |---|---|---|
+| `civilian-porter` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `civilian-elder` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `civilian-mechanic` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
+| `civilian-scholar` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `civic-skycab` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `freight-hauler` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
 | `crew-bus` | Exception | Unplaced by design: built for the redesigned architecture to place; see the frontage kit note. |
@@ -210,7 +214,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 
 ## Halden frontage kit (documented exception)
 
-`frontage-residence`, `frontage-grocer`, `frontage-provisions`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`, `room-teahouse`, `room-workshop`, `room-quarters`, the four `kharuun-front-*` bays, `civic-skycab`, `freight-hauler`, `crew-bus` and their `-medium` and `-high` variants are registered but not mounted: they were produced for the redesigned architecture to place, without touching active gameplay or placement code. See the [frontage kit](asset-fidelity/frontage/README.md).
+`frontage-residence`, `frontage-grocer`, `frontage-provisions`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`, `room-teahouse`, `room-workshop`, `room-quarters`, the four `kharuun-front-*` bays, `civic-skycab`, `freight-hauler`, `crew-bus`, the four `civilian-*` people and their `-medium` and `-high` variants are registered but not mounted: they were produced for the redesigned architecture to place, without touching active gameplay or placement code. See the [frontage kit](asset-fidelity/frontage/README.md).
 
 ## Acceptance and expansion
 

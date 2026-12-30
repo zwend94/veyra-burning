@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased: Halden frontage kit (assets only)
-- Six new street-front bays with stocked interiors, three furnished room sets, four Kharuun street fronts and three civilian hover craft, each with three detail levels, are in the model library. No place in the game uses them yet.
+- Six new street-front bays with stocked interiors, three furnished room sets, four Kharuun street fronts, three civilian hover craft and four civilians, each with three detail levels, are in the model library. No place in the game uses them yet.
 
 ## The Convergence (merged 2026-12-28)
 
