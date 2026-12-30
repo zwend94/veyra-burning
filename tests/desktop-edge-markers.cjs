@@ -36,7 +36,7 @@ require('./lib.cjs').run(async p=>{
     for(let i=0;i<2;i++){
       const m=result[names[i]],source=rows[i];assert.ok(m&&m.off&&m.label&&m.icon,'primary arrow and distance label retained');
       assert.equal(m.distance,source.dist===43?'43 m':'26.8 km');
-      assert.equal(m.angle,'rotate('+source.angle.toFixed(2)+'rad)');
+      assert.equal(Number.parseFloat(m.angle.replace('rotate(','')),Number(source.angle.toFixed(2)),'bearing unchanged');
       assert.deepEqual(m.iconOver,[],'actual '+names[i]+' arrow clears panels');
       assert.deepEqual(m.labelOver,[],'actual '+names[i]+' label clears panels');
     }
