@@ -30,6 +30,29 @@ const took = () => log.splice(0);
   const replaced = zones.request('reef', { valid: () => false }); waiting.reef.ok();
   assert.equal(await replaced, false); assert.deepEqual(took(), []); ready.delete('reef');
 }
+{ // a rejected deferred request cannot recover/reload a newer world or save
+  let failed = 0, ran = 0;
+  const run = () => ran++, recover = () => failed++;
+  const navigation = zones.whenReady('reef', run, { failed: recover }), rejectNavigation = waiting.reef.no;
+  zones.enter('dune'); zones.enter('city'); took();
+  rejectNavigation(new Error('stale after navigation'));
+  assert.equal(await navigation, false); assert.equal(state.zone, 'city');
+  assert.equal(failed, 0, 'a stale rejection after a zone turn must not recover a newer world');
+  assert.deepEqual(errors.splice(0), [], 'a stale rejection must not report a current-world load error');
+  assert.deepEqual(took(), []);
+
+  let flags = {}, captured = flags;
+  const replacement = zones.whenReady('reef', run, { valid: () => flags === captured, failed: recover });
+  flags = {};
+  waiting.reef.no(new Error('stale after save replacement'));
+  assert.equal(await replacement, false); assert.equal(state.zone, 'city');
+  assert.equal(failed, 0, 'stale save rejection must not invoke the old recovery callback');
+  assert.deepEqual(errors.splice(0), []); assert.deepEqual(took(), []);
+
+  assert.equal(zones.whenReady('city', run, { valid: () => false, failed: recover }), false);
+  assert.equal(ran, 0, 'invalid immediate requests must not execute either');
+  assert.equal(failed, 0); assert.deepEqual(took(), []); assert.deepEqual(errors.splice(0), []);
+}
 { // a failed import reports, leaves the world alone and can be retried
   let failed = 0;
   const lost = zones.whenReady('reef', () => assert.fail('must not run'), { failed: () => failed++ });
