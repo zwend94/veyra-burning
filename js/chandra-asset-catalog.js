@@ -4,6 +4,7 @@
 import { createAssetCatalog } from './asset-catalog.js';
 import { DISPLAYS, CIVIC_ASSETS } from './chandra-data.js';
 import { NORTHERN_CIRCLE } from './chandra-northern-data.js';
+import { CHANDRA_CRAFT } from './craft-places.js';
 
 export const CERAMIC_PROP_ROWS=[
  {id:'chandra-garden-arcade',at:[42,56.8],range:42,solid:false},
@@ -31,7 +32,7 @@ export const WILD_PROP_ROWS=[{id:'table-set',at:[-416,-138],range:82,boxes:[[-1.
 
 export const CHANDRA_SURFACE_ASSET_IDS=Object.freeze([...new Set([
   ...DISPLAYS.map(([id])=>id),...CIVIC_ASSETS.map(a=>a.id),
-  ...[...WILD_PROP_ROWS,...CERAMIC_PROP_ROWS,...NORTH_PROP_ROWS,...CULTURAL_PROP_ROWS].map(a=>a.id),
+  ...[...WILD_PROP_ROWS,...CERAMIC_PROP_ROWS,...NORTH_PROP_ROWS,...CULTURAL_PROP_ROWS,...CHANDRA_CRAFT].map(a=>a.id),
   'metro-civic-colonnade',
 ])].sort());
 const catalog=createAssetCatalog([{id:'chandra-surface',assets:CHANDRA_SURFACE_ASSET_IDS}]);
