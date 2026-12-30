@@ -4,7 +4,7 @@ Revision 0b186ac. Rechecked on main 50e4c5d: QA-02 and QA-07 reproduce (shots/ma
 Synthetic step: Ashwater, Crownwater, Lantern Market and Glassmere were entered with VB.spawnAt for a look only (shots/pl-*.png); all loaded without page errors. Evidence labels: PLAY = observed in the running game, CALC = deterministic check in the game page, SRC = inferred from source.
 Game time is stepped; pilot/walker automation dispatches ordinary input events. Software rendering, no performance claims.
 
-Priority order: QA-12, QA-06, QA-07, QA-13, QA-03, QA-04, QA-10, QA-08, QA-11, QA-01. QA-02 needs no work (owner's call).
+Priority order: QA-06, QA-07, QA-12 (partly fixed, see retest), QA-13, QA-03, QA-04, QA-10, QA-08, QA-11, QA-01. QA-02 needs no work (owner's call).
 
 ## QA-01 Low: edge-clamped markers can sit under HUD panels
 (Replaces an earlier High claim, RETRACTED: "ship spawns 47 degrees off the first guide ring, ring hidden". That heading came from the test tool's pointer movement steering the ship. With no pointer movement the heading error is 0 degrees and the ring is centred and visible, shots/k-dom.png.)
@@ -64,6 +64,12 @@ SRC: js/prologue.js:22 and :201, the prompt exists only within 16 m horizontally
 Reproduced on main 975fbba: about 35 m short, altitude 4, speed 3, no prompt (shots/main-landing-short.png).
 Shots: shots/pr-land.png, pr-walk.png
 
+Retest on main 212b808 (includes #446), 1280x720, automated input-only player. The observations above are from earlier builds. The 16 m Land radius is intended, so a missing Land prompt at 35 m is expected. The second-pass "still reproduces on 4bd1c8e" line recorded only the missing prompt and did not check the new objective text.
+- Objective card still open when dropping to 30 m or lower (crossing false, altitude reading 5): "Move closer to the Landing flats marker (36 m away)..." was on screen (shots/q12-shown-212b808.png). About 8 s later the card had collapsed to "Mission · Y" and the text was off screen.
+- Card already collapsed before dropping (8 s wait at altitude 70, then descent to 16, crossing false, 34 m out): the objective data held the new text, but it was never on screen. Only "Mission · Y" and the marker showed (shots/q12-hidden-212b808.png).
+- SRC: js/ui.js reopens the card only when title, objective text or lesson state changes; the new line is in the sub-line.
+- Status: partly fixed. Remaining issue Medium: a player who lingers above 30 m never sees the guidance unless they open the mission card. Touch layout not retested.
+
 ## QA-10 Low-medium: phone shop hides the Buy button below the fold
 Observed (PLAY, 844x390): Quill Arms shows the item text and cuts at "Total 37 cr"; Buy needs a scroll with no cue. Buying a medkit worked and persisted (250 to 187 cr, 2 to 3).
 Shot: shots/ph-shop.png
@@ -105,3 +111,4 @@ Method: the repo's own input-only players (tests/convergence-play.cjs, tests/cam
 - QA-12 still reproduces on 4bd1c8e (about 35 m short, no prompt; shots/main4-landing.png). The QA-07 line in js/main.js is unchanged.
 - QA-04 seen again: in mission 3, 5 m from the orbit objective at the ship, the prompt was "Talk to Ruth Keddle".
 No new defect is claimed from this pass.
+Only QA-12 was retested on 212b808. Other items are as observed on the builds named above and may have changed since.
