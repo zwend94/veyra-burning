@@ -1,6 +1,6 @@
 // Market Rise in the running game: leave for orbit and come back, change quality, fly low along the street, and count
 // who is walking on it. node tests/veyra-reentry.cjs [phone]   Software-browser evidence; not a device or frame-rate result.
-// Desktop goes round once: at High the software browser runs out of memory on a later return (the third here, the fourth on main without this street).
+// Desktop goes round once: at High the software browser runs out of memory on a later return (the second here, the third on main 41386da without this street).
 (async () => {
   const phone = process.argv[2] === 'phone', q = phone ? 0 : 2, [b, p] = await require('./lib.cjs').open(phone ? { w: 844, h: 390, touch: true } : { w: 960, h: 540 });
   let bad = 0; const ok = (c, t) => { console.log((c ? 'ok    ' : 'FAIL  ') + t); if (!c) bad++; };

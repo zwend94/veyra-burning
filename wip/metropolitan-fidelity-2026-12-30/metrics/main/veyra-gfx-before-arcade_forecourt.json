@@ -1,0 +1,14 @@
+{
+ "arcade": {
+  "draws": 142,
+  "ktris": 1002,
+  "geometries": 119,
+  "textures": 29
+ },
+ "forecourt": {
+  "draws": 193,
+  "ktris": 1121,
+  "geometries": 170,
+  "textures": 38
+ }
+}
