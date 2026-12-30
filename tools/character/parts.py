@@ -396,6 +396,20 @@ def stand_collar(neck, pal, D, gap=.45, y0=1.478, y1=1.528):
     O = np.stack([at(y0 - .014, .034), at(y0 + .012, .022), at(y1, .018)]); I = np.stack([at(y0 - .012, .022), at(y0 + .012, .013), at(y1, .011)]); out = [sheet('cloth', O, pal['coat'], w(O)), sheet('cloth', I, pal['lining'], w(I), flip=True)]
     R = np.stack([at(y1 - .004, .0105), at(y1 + .006, .0135), at(y1 + .004, .0195), at(y1 - .008, .0205)][::-1]); out.append(sheet('cloth', R[::-1], pal['trim'], w(R), flip=True)); return out
 
+def waist_sash(S, pal, D, y=1.015, knot=.55):
+    """A broad cloth sash wound at the waist, knotted at one hip with two falling ends."""
+    out = []; path = [(a, y) for a in np.linspace(-PI, PI, 9)]; n = D['round'] + 1
+    out.append(strap('cloth', S, path, .085, pal['sash'], body_weights, thick=.008, steps=n, across=max(3, D['sash'] + 1), crown=.004, lift=.0075))
+    if D['tier'] >= 1:
+        for d in (-.022, .019): out.append(strap('cloth', S, [(a, y + d + .006 * np.sin(a * 2)) for a, _ in path], .016, pal['sash'] * .72, body_weights, thick=.004, steps=n, across=2, lift=.014))
+    f = frame_on(S, knot, y - .005, .024); W = body_weights(f[:3, 3][None]); out.append(box('cloth', f, (.062, .052, .030), pal['sash'] * .85, {k: np.full(12, v[0]) for k, v in W.items()}, .4))
+    for k, (a, low, wd) in enumerate(((knot - .06, .70, .050), (knot + .16, .77, .040))):
+        t = np.linspace(0, 1, max(5, D['skirt'] + 2)); ys = y - .03 - (y - .03 - low) * t[::-1]; th = a + .05 * k * (1 - (ys - low) / (y - low)); half = wd / 2 / .17 * (1 - .25 * (ys - low) / (y - low))
+        TH = np.stack([th - half, th, th + half], 1); Y = np.stack([ys + .012, ys - .006, ys + .012], 1); lift = .026 - .008 * k + .006 * (1 - (ys - low) / (y - low))[:, None]
+        for flip, l in ((False, lift), (True, lift - .004)):
+            O = S(TH, Y, l); out.append(sheet('cloth', O, pal['sash'] * (.9 if k else 1) * (.6 if flip else 1), tail_weights(O, TH, bottom=low), flip=flip))
+    return out
+
 def chest_pockets(S, pal, D, a=.56, y=1.24):
     """Two patch pockets with trim flaps and a button each."""
     out = []

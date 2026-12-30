@@ -44,4 +44,12 @@ def brannik(human, head, pal, D):
     out += P.apron(S, pal, D) + P.hammer(S, pal, D) + P.pouches(S, pal, D, ((1.25, .945), (-2.0, .945), (2.2, .945))) + P.trousers(human, pal, D)
     out += head.horns(D, pal['bone'], pal['bone_dark']) + head.eyes(pal, D) + [head.mouth_bag()]
     return [p for p in out if p], [head.brows(pal, {**D, 'brow': D['brow'] or 11, 'brow_size': 1.15 if D['brow'] else 1.8})]
-DESIGNS = {'lord-malek': lord_malek, 'carnivorous': carnivorous, 'odessa': odessa, 'tamsin': tamsin, 'brannik': brannik}
+def sable(human, head, pal, D):
+    """The Sump medic: long black tailcoat edged and lined in dark red, red waist sash, black gloves, long loose hair."""
+    neck = lambda a, y: head.neck(np.asarray(a), np.asarray(y)); narrow = [(y, rx * (1 - .14 * np.exp(-((y - 1.07) / .10) ** 2) + .06 * np.exp(-((y - .90) / .10) ** 2)), rz, cz) for y, rx, rz, cz in P.COAT]
+    coat, S = P.tailcoat(pal, D, .93, .26, hem=.50, lap=False, trim='cloth', table=narrow); out = [*coat] + P.open_front(S, pal, D) + P.stand_collar(neck, pal, D, .62, 1.480, 1.548)
+    for s in 'LR': out += P.sleeve(s, pal, D, .90, trim='cloth') + P.boots(s, pal, D) + P.bracer(s, pal, D, 1.05, .180, .250)
+    out += P.waist_sash(S, pal, D) + P.pouches(S, pal, D, ((-1.30, .945), (-1.85, .945))) + P.buttons(S, pal, D, 3, .52, -.52, 1.10, 1.30) + P.trousers(human, pal, D)
+    out += head.hair_long(pal, D, S) + head.eyes(pal, D) + [head.mouth_bag()]
+    return [p for p in out if p], [head.brows(pal, {**D, 'brow': D['brow'] or 9, 'brow_size': .9 if D['brow'] else 1.4})]
+DESIGNS = {'sable': sable, 'lord-malek': lord_malek, 'carnivorous': carnivorous, 'odessa': odessa, 'tamsin': tamsin, 'brannik': brannik}

@@ -92,8 +92,8 @@ def assemble(h, H, pal, tier, uvs, carrier, skin_design, occluder):
     D = design.TIERS[tier]; parts, face = skin_design(h, H, pal, D); turned = {}
     for p in parts + face: turned[p.material] = turned.get(p.material, 0) + outward(p)
     print(' ', TIER[tier], 'shells turned outward', turned, flush=True); morphs = MORPHS[tier] or list(h.shapes); uv_head, uv_hand, inner = uvs; prims = {'body': {}, 'face': {}}
-    def put(mesh, material, V, T, N, C, uv, W, S=None):
-        g = prims[mesh].setdefault(material, []); g.append((V, T, N, C, uv, W, S))
+    def put(mesh, material, V, T, N, C, uv, W, S=None, L=None):
+        g = prims[mesh].setdefault(material, []); g.append((V, T, N, C, uv, W, S, np.zeros(len(V), bool) if L is None else L))
     eyec = {'eye' + S: getattr(H, 'eye' + S) for S in 'LR'}
     for p in parts + face:
         T = heads.tris(p.Q); T = T[np.linalg.norm(np.cross(p.V[T[:, 1]] - p.V[T[:, 0]], p.V[T[:, 2]] - p.V[T[:, 0]]), axis=1) > 1e-10]; mat = 'leather' if p.material == 'ceramic' else p.material; uv = p.uv * 0 if p.material in ('ceramic', 'eye') else p.uv; V, C, W = p.V, p.C, p.W; moving = p in face
@@ -104,7 +104,7 @@ def assemble(h, H, pal, tier, uvs, carrier, skin_design, occluder):
         C = np.column_stack([C, np.full(len(C), 1 - slot(C, pal) / 15)])  # the slot rides in the unused vertex alpha
         N, fn = corner_normals(V, T, p.smooth)
         if N is None: V, C, uv, W, N, T = V[T].reshape(-1, 3), C[T].reshape(-1, 4), uv[T].reshape(-1, 2), {k: w[T].ravel() for k, w in W.items()}, np.repeat(fn, 3, 0), np.arange(len(T) * 3).reshape(-1, 3)
-        put('face' if moving else 'body', mat, V, T, N, C, uv, W, S)
+        put('face' if moving else 'body', mat, V, T, N, C, uv, W, S, getattr(p, 'lock', None))
     # skin: head and hands reduced separately, faces inside the mouth coloured by hand
     e, m = H.marks(); hd, hn = SKIN_TRIS[tier]; hd = int(hd * H.head_detail); bare = ~H.covered()
     for faces, uv, count, inn in ((H.head_faces[bare], uv_head[bare], hd, inner), (H.hand_faces, uv_hand, hn, None)):
@@ -123,8 +123,9 @@ def assemble(h, H, pal, tier, uvs, carrier, skin_design, occluder):
     names = list(BONES); out = {}
     for mesh, mats in prims.items():
         for mat, chunks in mats.items():
-            n0 = 0; acc = dict(V=[], T=[], N=[], C=[], uv=[], W=[], S={k: [] for k in morphs})
-            for V, T, N, C, uv, W, S in chunks:
+            n0 = 0; acc = dict(V=[], T=[], N=[], C=[], uv=[], W=[], S={k: [] for k in morphs}, L=[])
+            for V, T, N, C, uv, W, S, L in chunks:
+                acc['L'].append(L)
                 W = {W: np.ones(len(V))} if isinstance(W, str) else W; w = np.zeros((len(V), len(names))); [w.__setitem__((slice(None), names.index(k)), v[:len(V)] if np.ndim(v) else v) for k, v in W.items()]
                 acc['V'].append(V); acc['T'].append(T + n0); acc['N'].append(N); acc['C'].append(C if C.shape[1] == 4 else np.column_stack([C, np.ones(len(C))])); acc['uv'].append(uv); acc['W'].append(w); n0 += len(V)
                 if mesh == 'face': [acc['S'][k].append(S[k]) for k in morphs]
@@ -137,7 +138,7 @@ def write(path, out, morphs, bones, recipe, tier):
     def add(a, t): nonlocal at; b = np.ascontiguousarray(a, t).tobytes(); r = [at, len(b)]; blob.append(b); at += len(b); return r
     for (mesh, mat), q in out.items():
         j = np.argsort(-q['W'], 1)[:, :4]; w = np.take_along_axis(q['W'], j, 1); w /= w.sum(1, keepdims=True); j[w < 1e-3] = 0; w[w < 1e-3] = 0; w /= w.sum(1, keepdims=True); c = np.clip(q['C'], 0, 1)
-        table.append(dict(mesh=mesh, material=mat, count=len(q['V']), POSITION=add(q['V'], 'f4'), NORMAL=add(q['N'], 'f4'), COLOR_0=add(np.round(c * 65535), 'u2'), TEXCOORD_0=add(q['uv'], 'f4'), JOINTS_0=add(j, 'u1'), WEIGHTS_0=add(w, 'f4'), indices=add(q['T'], 'u4'), targets=[add(q['S'][k], 'f4') for k in morphs] if q['S'] else []))
+        table.append(dict(mesh=mesh, material=mat, count=len(q['V']), POSITION=add(q['V'], 'f4'), NORMAL=add(q['N'], 'f4'), COLOR_0=add(np.round(c * 65535), 'u2'), TEXCOORD_0=add(q['uv'], 'f4'), JOINTS_0=add(j, 'u1'), WEIGHTS_0=add(w, 'f4'), indices=add(q['T'], 'u4'), targets=[add(q['S'][k], 'f4') for k in morphs] if q['S'] else [], **({'lock': add(q['L'], 'u1')} if q['L'].any() else {})))
     open(path + '.bin', 'wb').write(b''.join(blob)); json.dump(dict(id=recipe['id'], tier=tier, morphs=morphs, bones=bones, primitives=table, maps=MAPS[tier]), open(path + '.json', 'w'))
 
 def blend_file(path, out, h):

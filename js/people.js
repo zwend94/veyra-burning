@@ -976,5 +976,5 @@ export const LOOKS = {
 };
 // People with a streamed figure. The model belongs to the person, not to the look:
 // many townsfolk borrow these looks in other colours and stay as they are.
-const FIGURES = new Map([[LOOKS.odessa, 'odessa'], [LOOKS.tamsin, 'tamsin'], [LOOKS.brannik, 'brannik']]);
+const FIGURES = new Map([[LOOKS.odessa, 'odessa'], [LOOKS.tamsin, 'tamsin'], [LOOKS.brannik, 'brannik'], [LOOKS.sable, 'sable']]);
 export const heroLook = change => ({ ...LOOKS.hero, ...change, model: 'carnivorous' });

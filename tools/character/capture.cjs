@@ -5,7 +5,7 @@
 const fs = require('node:fs'), path = require('node:path');
 const { open, rendererName } = require('../../tests/lib.cjs');
 const [who = 'malek', out = 'tests/shots', q = '3', ...only] = process.argv.slice(2);
-const LOOK = { malek: ['/js/act1-canon.js', 'MALEK_LOOK'], hero: ['/js/people.js', 'LOOKS', 'hero', { blade: true }], ivo: ['/js/people.js', 'LOOKS', 'hero', { blade: true, skin: 0x926645, hair: 0x282525, coat: 0x596975, coat2: 0xa27655, trousers: 0x363b42, scarf: 0x47696d }], odessa: ['/js/people.js', 'LOOKS', 'odessa'], tamsin: ['/js/people.js', 'LOOKS', 'tamsin'], brannik: ['/js/people.js', 'LOOKS', 'brannik'] };
+const LOOK = { malek: ['/js/act1-canon.js', 'MALEK_LOOK'], hero: ['/js/people.js', 'LOOKS', 'hero', { blade: true }], ivo: ['/js/people.js', 'LOOKS', 'hero', { blade: true, skin: 0x926645, hair: 0x282525, coat: 0x596975, coat2: 0xa27655, trousers: 0x363b42, scarf: 0x47696d }], odessa: ['/js/people.js', 'LOOKS', 'odessa'], tamsin: ['/js/people.js', 'LOOKS', 'tamsin'], brannik: ['/js/people.js', 'LOOKS', 'brannik'], sable: ['/js/people.js', 'LOOKS', 'sable'] };
 // camera and target in units of the character's height; angle in radians round it; state for animatePerson
 const VIEWS = {
   face: [.50, .925, .915, .28, 26, {}], profile: [.52, .925, .915, 1.45, 26, {}], blink: [.50, .925, .915, .28, 26, { pose: 'blink' }],

@@ -61,6 +61,7 @@ class Head:
         for t in T: d = slerp(d0, t); rows.append(self.skull(d, lift(t, d) * smooth(-.02, .10, t) - .003 * (t == 0) + floor * (.55 + .45 * smooth(0, .12, t))))
         P = np.stack(rows); ridge = 1 + .08 * np.sin(a * 41)[None] * np.ones(len(T))[:, None]; col = pal['hair'][None, None] * (.72 + .22 * smooth(0, .3, T))[:, None, None] * ridge[..., None]
         cap = sheet('hair', P, col.reshape(-1, 3), 'head', closed=True, flip=False); self._out(cap); L = np.repeat(T, n + 1) * .22; cap.uv = np.stack([np.tile(np.linspace(0, 1, n + 1) * n / 7, len(T)), L * 5], 1); out.append(cap)
+        if floor: cap.lock = (cap.V[:, 2] > self.C[2] + .030) & (cap.V[:, 1] > self.C[1] + .012)  # the simplifier may not dent the hairline into the forehead
         ls = []
         for layer, (cnt, t0, w, th) in enumerate(D['locks']):
             for i in range(cnt):
@@ -106,6 +107,38 @@ class Head:
                     a0 = s * (.80 + .06 * k + rng.uniform(-.02, .02)); e0 = float(self.hairline(np.array(a0))) + .10; q = np.linspace(0, 1, [4, 5, 7, 9][tier]); a = a0 + s * .26 * q; e = e0 - (e0 + .46 + .05 * k) * q; d = np.stack([np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)], -1); pts = self.skull(d, .004 + .007 * np.sin(PI * q * .9) + .001 * k); ls.append(lock(pts, pts - self.C, [.0062, .0050, .0038, .0030][tier], .0016, 3, pal['hair'] * rng.uniform(.85, 1.2), rng.random(), tip=.10, root=.6))
         out.append(merge_locks(ls, 'head')); up = unit(np.cross([1, 0, 0], K)); right = np.cross(up, K); m = np.eye(4); m[:3, :3] = np.stack([right, -K, np.cross(right, -K)], 1); m[:3, 3] = c + K * .020
         out.append(tube('leather', m, [(-.011, .014, .014, 0, 0), (-.010, .0205, .0205, 0, 0), (.010, .0215, .0215, 0, 0), (.011, .015, .015, 0, 0)], D['dot'] + 4, tie, 'head')); return out
+
+    def hair_long(self, pal, D, coat, end=1.315):
+        """Long loose hair: swept back off the face, then falling behind the shoulders to the blades.
+        The fall follows the head above the collar and the back below it, so turning never drags it through a shoulder."""
+        out = self.hair_swept_knot(pal, D, (0, .50, -.87), knot=False, floor=.009); tier = D['tier']; rng = np.random.default_rng(41)
+        def column(a, q, lift, low):
+            """One fall of hair at angle a; q 0..1 runs from the crown down to height `low`."""
+            s = np.sign(a) or 1.0; aa = abs(a); top = q < .45; k = np.clip(q / .45, 0, 1); j = np.clip((q - .45) / .55, 0, 1)
+            el = .95 - 1.20 * k; d = np.stack([np.sin(a) * np.cos(el), np.sin(el), np.cos(a) * np.cos(el) + 0 * el], -1); P = self.skull(d, lift + .008)
+            y0 = self.skull(np.array([np.sin(a) * np.cos(-.25), np.sin(-.25), np.cos(a) * np.cos(-.25)]), lift + .008); th = s * (aa + (PI - aa) * .62 * smooth(0, .8, j)); y = y0[1] + (low - y0[1]) * j
+            back = coat(th, np.minimum(y, 1.474), .016 + lift); back[:, 1] = y; m = smooth(0, .75, j)[:, None]; start = np.tile(y0, (len(q), 1)); start[:, 1] = y; F = start * (1 - m) + back * m
+            return np.where(top[:, None], P, F)
+        def weights(P): k = smooth(1.44, 1.58, P[..., 1].ravel()); return {'head': k, 'torso': 1 - k}
+        n = [11, 15, 23, 35][tier]; rows = [8, 10, 14, 20][tier]; q = np.linspace(0, 1, rows); edge = 1.22
+        angles = np.linspace(edge, 2 * PI - edge, n); angles = np.where(angles > PI, angles - 2 * PI, angles)
+        lows = [end + .075 * (1 - smooth(1.3, 2.9, abs(a))) + .012 * np.sin(i * 2.7) for i, a in enumerate(angles)]
+        S = np.stack([column(a, q, .0, low) for a, low in zip(angles, lows)], 1)[::-1]; col = np.array([pal['hair'] * (.62 + .10 * np.sin(i * 1.9)) for i in range(n)]); col = np.tile(col, (rows, 1))
+        for flip in (False, True):
+            part = sheet('hair', S - (0 if not flip else np.array([0, 0, -.004])), col, weights(S), flip=flip); c = part.V[part.Q].mean(1)
+            nn = np.cross(part.V[part.Q[:, 1]] - part.V[part.Q[:, 0]], part.V[part.Q[:, 2]] - part.V[part.Q[:, 0]])
+            if (np.sum(nn * (c - [0, 0, self.C[2]]) * [1, 0, 1]) < 0) != flip: part.Q = part.Q[:, ::-1]
+            out.append(part)
+        ls = []; count = [16, 30, 58, 110][tier]; wide = [.024, .019, .0135, .0095][tier]
+        for i in range(count):
+            u = (i + .5 + rng.uniform(-.3, .3)) / count; a = edge - .10 + (2 * PI - 2 * edge + .20) * u; a = a - 2 * PI if a > PI else a
+            low = end + .085 * (1 - smooth(1.3, 2.9, abs(a))) + rng.uniform(-.028, .030); t = np.linspace(rng.uniform(0, .10), 1, [6, 8, 11, 16][tier]); pts = column(a, t, .002 + .006 * rng.random(), low); pts[:, 0] += .004 * np.sin(t * 9 + i) * t
+            nrm = (pts - [0, 0, self.C[2]]) * [1, 0, 1]; c = pal['hair'] * rng.uniform(.9, 1.5) if rng.random() > .25 else pal['hair_dark'] * rng.uniform(1.0, 1.6); v = lock(pts, nrm + [0, .001, 0], wide * rng.uniform(.8, 1.2), .0028, [3, 3, 4, 4][tier], c, rng.random(), tip=.10, root=.5); ls.append(v)
+        for s in (1, -1):  # one long strand before each ear
+            for k in range([1, 2, 3, 4][tier]):
+                t = np.linspace(0, 1, [6, 7, 9, 12][tier]); a = s * (.86 + .10 * k); e = .42 - .55 * np.clip(t / .5, 0, 1); d = np.stack([np.sin(a + s * .25 * t) * np.cos(e), np.sin(e), np.cos(a + s * .25 * t) * np.cos(e)], -1); pts = self.skull(d, .006 + .002 * k); j = np.clip((t - .5) / .5, 0, 1); pts[:, 1] -= .105 * j; pts[:, 0] += s * .004 * j
+                ls.append(lock(pts, pts - self.C, [.013, .011, .0085, .0065][tier], .0022, 3, pal['hair'] * rng.uniform(.95, 1.4), rng.random(), tip=.08, root=.6))
+        hair = merge_locks(ls, 'head'); hair.W = weights(hair.V); out.append(hair); return out
 
     def brow_goggles(self, pal, D, frame, lens, strap, rise=.056):
         """Work goggles pushed up on the brow: a strap round the skull and two framed lenses."""

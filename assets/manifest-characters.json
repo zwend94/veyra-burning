@@ -775,11 +775,11 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 133488,
-      "sha256": "3848f6b9dbeb295c25e0933007c90b4a1b43d05d835609463cba5e6a63dc88ee",
-      "triangles": 7143,
+      "bytes": 133508,
+      "sha256": "00b7272e3614b6c22ddfb98f4c3af4d4c1b7e7cc0e6b21ecc92710a04e4d333a",
+      "triangles": 7144,
       "draws": 7,
-      "geometryBytes": 325758,
+      "geometryBytes": 325800,
       "textureBytes": 371392,
       "textureSize": 256,
       "boundsM": [
@@ -833,11 +833,11 @@
       ],
       "source": "tools/character/build.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
-      "bytes": 279580,
-      "sha256": "2a1bcacd11af58651861a98fe60b5f0774d57f02aba3fdc8e1803fa124591133",
-      "triangles": 12844,
+      "bytes": 279648,
+      "sha256": "e37b136e7e329e014e7f3992b0c5b1847a40b10d781c71c368b9502aa28e692d",
+      "triangles": 12845,
       "draws": 7,
-      "geometryBytes": 700504,
+      "geometryBytes": 700618,
       "textureBytes": 1398176,
       "textureSize": 256,
       "boundsM": [
@@ -1153,6 +1153,237 @@
         "type": "none"
       },
       "variantOf": "brannik",
+      "qualityTier": 3,
+      "lod": "ultra of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "sable",
+      "path": "assets/characters/sable.glb",
+      "format": "glb",
+      "title": "Sable",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The Sump medic at her table and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 92896,
+      "sha256": "b83a096d0b56ede8f89f26b399d9ccf62852a620ad09afc9b93f209a2c240b7b",
+      "triangles": 4747,
+      "draws": 7,
+      "geometryBytes": 202170,
+      "textureBytes": 109248,
+      "textureSize": 128,
+      "boundsM": [
+        [
+          -0.446,
+          0.001,
+          -0.212
+        ],
+        [
+          0.446,
+          1.799,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.892,
+        1.798,
+        0.413
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "qualityTier": 0,
+      "lod": "low of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "sable-medium",
+      "path": "assets/characters/sable-medium.glb",
+      "format": "glb",
+      "title": "Sable — medium",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The Sump medic at her table and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 132372,
+      "sha256": "ea4d1a2bfb95ad60c25a42a984c0dae1e68c232c2de566c921dba1f4b3016771",
+      "triangles": 7146,
+      "draws": 7,
+      "geometryBytes": 321056,
+      "textureBytes": 371392,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.446,
+          0.001,
+          -0.212
+        ],
+        [
+          0.446,
+          1.799,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.892,
+        1.798,
+        0.413
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "sable",
+      "qualityTier": 1,
+      "lod": "medium of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "sable-high",
+      "path": "assets/characters/sable-high.glb",
+      "format": "glb",
+      "title": "Sable — high",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The Sump medic at her table and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 275920,
+      "sha256": "0f341f75f94af1a859f8f7cd952419ed8f3d86e04884b3a171892ba7a585d9aa",
+      "triangles": 12845,
+      "draws": 7,
+      "geometryBytes": 694114,
+      "textureBytes": 1398176,
+      "textureSize": 256,
+      "boundsM": [
+        [
+          -0.446,
+          0.001,
+          -0.212
+        ],
+        [
+          0.446,
+          1.799,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.892,
+        1.798,
+        0.413
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "sable",
+      "qualityTier": 2,
+      "lod": "high of four tiers sharing joints, bounds and seven draws",
+      "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
+      "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "sable-ultra",
+      "path": "assets/characters/sable-ultra.glb",
+      "format": "glb",
+      "title": "Sable — ultra",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "The Sump medic at her table and in conversation; driven by the shared people.js joints.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/build.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/build.py",
+      "bytes": 830456,
+      "sha256": "1e5ca915ab71c836e170acdea38b8d4a238f822769233bc90a3ecfac1e3cec2b",
+      "triangles": 44697,
+      "draws": 7,
+      "geometryBytes": 1905246,
+      "textureBytes": 5592480,
+      "textureSize": 512,
+      "boundsM": [
+        [
+          -0.446,
+          0.001,
+          -0.212
+        ],
+        [
+          0.446,
+          1.799,
+          0.201
+        ]
+      ],
+      "dimensionsM": [
+        0.892,
+        1.798,
+        0.413
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "sable",
       "qualityTier": 3,
       "lod": "ultra of four tiers sharing joints, bounds and seven draws",
       "optimization": "Mesh simplification, quantized attributes, meshopt compression and KTX2 maps; lazy loading through the shared library.",
