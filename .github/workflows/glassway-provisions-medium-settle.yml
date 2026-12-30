@@ -2,32 +2,39 @@ name: Review Glassway provisions Medium settle
 on:
   push:
     branches: [review/glassway-provisions-medium-settle]
+concurrency:
+  group: medium-settle
+  cancel-in-progress: true
+permissions:
+  contents: read
 jobs:
   review:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-Linux-ubuntu-24.04
       - run: |
           cp tests/review-provisions-medium-settle.cjs /tmp/review-provisions-medium-settle.cjs
           git checkout --detach 98bbde7703b7e8fce4a3b530e3c0168c075e28af
           cp /tmp/review-provisions-medium-settle.cjs tests/
-          npm ci
-          npx playwright install --with-deps chromium
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
       - run: |
           set -o pipefail
-          mkdir -p review-logs
-          node tests/review-provisions-medium-settle.cjs 2>&1 | tee review-logs/medium-settle.txt
-      - uses: actions/upload-artifact@v4
+          mkdir -p tests/shots/logs
+          git rev-parse HEAD HEAD^{tree} | tee tests/shots/logs/exact.txt
+          node tests/review-provisions-medium-settle.cjs 2>&1 | tee tests/shots/logs/medium-settle.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: medium-settle
-          path: |
-            review-logs
-            shots
-            tests/shots
+          path: tests/shots/
