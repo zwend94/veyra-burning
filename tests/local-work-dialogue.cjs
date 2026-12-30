@@ -8,7 +8,7 @@ require('./lib.cjs').run(async p=>{
  await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
  await p.evaluate(async()=>{window.W=await import('/js/local-work.js');window.C=await import('/js/planetary-crowd.js');VB.G.story=99;VB.G.flags.flown=1;VB.G.heat=0;VB.G.joined=false;delete VB.G.flags.won;VB.missions.start();});
  for(const [zone,place] of [['city','rows-tally'],['chandra','chandra-votive']]){
-   const state=await p.evaluate(([zone,place])=>{const {G,P}=VB;VB.spawnAt(place,zone);VB.env.t=.05;for(let i=0;i<35;i++)VB.step(.05);
+   const state=await p.evaluate(async ([zone,place])=>{const {G,P}=VB;await VB.spawnAt(place,zone);VB.env.t=.05;for(let i=0;i<35;i++)VB.step(.05);
     if(zone==='city'){const r=W.newRound();W.tickRound(r,78);for(const id of W.STOPS)W.drop(r,id);}
     else{const c=W.petitionOf();W.rule(W.verdictOf(c));}
     const pl=G.places.find(q=>q.id===place&&q.zone===zone),line=C.regionalWorkLine(zone,place,G.flags);

@@ -26,7 +26,7 @@ const LIMIT=phone?{draws:210,ktris:1460,geometries:550,textures:85,heapMB:260}:{
      chandra:async()=>{const {height}=await import('/js/chandra-data.js');return{place:'chandra-votive',zone:'chandra',target:V3(133,height(133,45),45),from:[15,0,12],profile:'urban',rise:4}},
      habes:async()=>({place:'glassmere',zone:'habes',target:V3(375,0,268),from:[12,0,12],profile:'royal',rise:3}),
     };
-    const c=await configs[name]();VB.spawnAt(c.place,c.zone);
+    const c=await configs[name]();await VB.spawnAt(c.place,c.zone);
     if(G.zone!==c.zone)throw Error('Native scene unavailable '+name+' '+G.zone);
     // Player near the existing placement, native scene stream and real asset
     // loader. Camera is fixed only after production update mounted its meshes.
