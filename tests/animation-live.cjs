@@ -85,6 +85,37 @@ run(async p => {
   p.ok(!!street.clipAfter, 'Odessa performs again after being left and revisited');
   await p.evaluate(() => { if (!window.who) return; T.front(3); who.talk = 6; for (let i = 0; i < 90; i++) VB.step(1 / 30); const c = VB.cam, a = who.yaw + .4; c.fov = 40; c.position.set(who.x + Math.sin(a) * 2.6, who.y + 1.5, who.z + Math.cos(a) * 2.6); c.lookAt(who.x, who.y + 1.1, who.z); c.updateProjectionMatrix(); c.updateMatrixWorld(); document.body.classList.add('anim-shot'); VB.P.rig.visible = false; T.C.updateCrowd(VB.P.pos, 0); VB.draw(); });
   await p.locator('canvas').first().screenshot({ path: `tests/shots/anim-${name}-crowd.png` });
+  // seated on real furniture: a patron at a bar table, given the named set for this test only
+  const seated = await p.evaluate(async () => {
+    const I = await import('/js/interiors.js'), { animatePerson } = await import('/js/people.js'), { placePlayer } = T, V = T.V, wait = ms => new Promise(r => setTimeout(r, ms));
+    document.body.classList.remove('anim-shot');
+    // the Slack Hawser, by its own street door
+    const at = I.roomList().find(q => q.id === 'hawser'); await VB.spawnAt(at.home); await wait(300); VB.step(1 / 30);
+    placePlayer(at.door.front[0], at.door.front[1], at.door.front[2], Math.atan2(-at.door.out[0], -at.door.out[1])); for (let i = 0; i < 15; i++) VB.step(1 / 30);
+    B.tap('KeyE'); VB.step(1 / 30); for (let i = 0; i < 90 && !I.roomById('hawser').rigs; i++) { await wait(30); VB.step(1 / 30); }
+    const room = I.roomById('hawser'); if (!room.rigs || I.indoors()?.id !== 'hawser') return { room: 'not entered: ' + (document.querySelector('.prompt')?.innerText || 'no prompt') }; for (let i = 0; i < 40; i++) VB.step(1 / 30);
+    const r = room.rigs.find(q => q.s.role === 'regular' && q.s.sit), g = r.g, j = g.userData.j, ankle = () => ['L', 'R'].map(S => j['foot' + S].getWorldPosition(new V()));
+    const run = seconds => { for (let i = 0; i < seconds * 30; i++) VB.step(1 / 30); };
+    run(2); g.updateMatrixWorld(true); const before = ankle(), hips = j.hips.position.y;
+    g.userData.perform = T.A.createPerformer('named', 5);
+    const out = { room: room.id, clips: [], foot: 0, wrist: 0, turn: 0, hips: 0 }; let last = null;
+    for (let i = 0; i < 30 * 22; i++) {
+      VB.step(1 / 30); const clip = g.userData.perform.clip; if (clip && out.clips.at(-1) !== clip) out.clips.push(clip);
+      const now = ['torso', 'head', 'armL', 'foreL', 'armR', 'foreR'].map(k => j[k].quaternion.clone()); if (last && i > 60) now.forEach((q, k) => out.turn = Math.max(out.turn, q.angleTo(last[k]))); last = now;
+      if (i % 3) continue; g.updateMatrixWorld(true); ankle().forEach((q, k) => out.foot = Math.max(out.foot, q.distanceTo(before[k]))); out.hips = Math.max(out.hips, Math.abs(j.hips.position.y - hips));
+      for (const S of ['L', 'R']) { const h = j.torso.worldToLocal(new V(0, -.31, 0).applyMatrix4(j['fore' + S].matrixWorld)); if (h.y > .02 && h.y < .5) out.wrist = Math.max(out.wrist, 1 - Math.hypot(h.x / .15, h.z / .11)); }
+    }
+    window.seat = { room, r }; return out;
+  });
+  console.log('seated', JSON.stringify(seated));
+  p.ok(seated.clips?.includes('sit') && seated.clips.includes('sitTalk'), `a seated patron in ${seated.room} rests and talks: ${seated.clips?.join(' > ')}`);
+  p.ok(seated.foot < .006 && seated.hips < .01, `the seat and feet are where the game put them (ankles ${(seated.foot * 1000).toFixed(1)} mm, pelvis ${(seated.hips * 1000).toFixed(1)} mm)`);
+  p.ok(seated.wrist <= 0 && seated.turn < .17, `no wrist inside the trunk and no jump (${(seated.turn * 180 / Math.PI).toFixed(1)} degrees a frame at most)`);
+  if (seated.clips) for (const [label, talking, angle] of [['seat', false, 1.25], ['seat-talk', true, -1.45]]) {
+    await p.evaluate(([talking, angle]) => { const { r } = seat, g = r.g, at = g.getWorldPosition(new T.V()), a = r.s.yaw + angle, c = VB.cam; for (let i = 0; i < 60; i++) { r.talk = talking ? 4 : 0; VB.step(1 / 30); } document.body.classList.add('anim-shot'); c.fov = 45; c.position.set(at.x + Math.sin(a) * 2.3, at.y + 1.5, at.z + Math.cos(a) * 2.3); c.lookAt(at.x, at.y + .75, at.z); c.updateProjectionMatrix(); c.updateMatrixWorld(); VB.P.rig.visible = false; VB.draw(); VB.P.rig.visible = true; }, [talking, angle]);
+    await p.locator('canvas').first().screenshot({ path: `tests/shots/anim-${name}-${label}.png` });
+  }
+  await p.evaluate(async () => { document.body.classList.remove('anim-shot'); await VB.spawnAt('halden'); await new Promise(r => setTimeout(r, 300)); VB.step(1 / 30); });
   // the seated pair, on her own rig at her own bay (nobody sits there in play, so this is posed)
   for (const [label, state, angle] of [['sit', { sit: true }, 1.1], ['sit-talk', { sit: true, talk: true }, .5], ['walk', { speed: 1.4 }, 1.3]]) {
     await p.evaluate(async ([state, angle]) => { const { animatePerson } = await import('/js/people.js'); document.body.classList.add('anim-shot'); T.front(8); for (let i = 0; i < 75; i++) { VB.step(1 / 30); animatePerson(T.n.group, state, 1 / 30); } T.shot(angle); }, [state, angle]);

@@ -9,7 +9,7 @@ How authored animation is made, played and checked. The character models and the
 | Odessa (`PERFORMERS`) | named | `idle`, `shift`, `work`, `greet`, `talk`, `explain`, `sit`, `sitTalk`, `walk` |
 | Halden crowd (`CROWD_PLACES`) | civic | `civicIdle`, `civicWork`, `civicWave`, `civicTalk`, `civicWalk` |
 
-A prototype: nobody else is affected. In play Odessa stands, so `sit`, `sitTalk` and `walk` are checked on her rig by posing it, not from a route a player can take. Verification is software WebGL only; no phone or GPU has run it.
+A prototype: nobody else is affected. In play Odessa stands, so her `walk` is checked by posing her rig. `sit` and `sitTalk` are checked in the game on a Slack Hawser patron who is given the set for the test only; no patron performs in play. Verification is software WebGL only; no phone or GPU has run it.
 
 ## What a clip may move
 

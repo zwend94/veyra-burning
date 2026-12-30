@@ -8,6 +8,7 @@ Software Chromium in a cloud container. No physical device.
 - `tests/animation-live.cjs`, desktop and phone viewports: the real Talk prompt gives greet, talk, explain, then her own routine; resting changes at most 4.0 degrees and the greeting 8.7 degrees in a thirtieth of a second; ankles on the floor; crowd still four meshes; crowd update 0.39 ms with the layer and 0.31 ms without on desktop, 0.34 and 0.32 on phone.
 - `tests/budget.cjs` desktop and phone: every row passes unchanged ceilings (84 ok lines each, exit 0); `street:halden` 203 draws on desktop and 184 on phone.
 - `tests/crowd-figures.cjs` desktop and phone, and `tests/character-models.cjs odessa`: pass.
+- Seated, same test, both viewports: a real Slack Hawser patron given the set for the test only rests and talks on the stool; ankles and pelvis stay where the game put them (under 0.001 mm), no wrist inside the trunk, at most 2.2 degrees a frame. Pictured clear of the table.
 - Hosted run [52778405442](https://github.com/zwend94/veyra-burning/actions/runs/52778405442) on `1efb4efc`: deterministic validation and acceptance pass. Pull-request runs skip browser jobs.
 - Not run: the rest of the browser suite selected by `tools/ci-plan.cjs` (it needs a manual dispatch), physical devices, a GPU.
 
