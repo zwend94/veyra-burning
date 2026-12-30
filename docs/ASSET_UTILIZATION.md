@@ -133,7 +133,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `chandra-garden-arcade-high` | Mounted | Five existing native arcades, 2,576 triangles/3 draws, ceramic arch relief and tiled cornice; new spans above 2.35m, original bench/routes and canonical bounds unchanged. |
 | `habes-reception-terrace` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
 | `elyndra-monitoring-skiff` | Exhibit | Undercurrent/Meridian gallery, zenith-exhibits.js; native fit pending. |
-| `zenith-retail-counter` | Mounted | elyndra.js, habes-data.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
+| `zenith-retail-counter` | Mounted | elyndra.js, elyndra-orbit.js (Chart Assembly arrival supply, native saltExposure lease/collision; matched software desktop/touch and actual commerce verified), habes-data.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `zenith-restaurant-bar` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `zenith-dining-booth` | Mounted | habes-data.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `zenith-berth-suite` | Mounted | habes-data.js, zenith-commercial.js (source consumer; rendered verification outstanding) |
