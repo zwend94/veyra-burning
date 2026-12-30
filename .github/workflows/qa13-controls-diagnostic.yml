@@ -1,0 +1,62 @@
+name: QA13 actual Controls device guide (review only)
+on:
+  push:
+    branches: [diagnostic/qa13-controls-guide-20261230]
+permissions:
+  contents: read
+jobs:
+  controls-guide:
+    name: Actual title Controls ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        profile: [desktop, phone]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 1fe30bdd710c82a06a2ef1d61cbdf7e994bc42dd
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Actual device Controls and touch scroll
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "1fe30bdd710c82a06a2ef1d61cbdf7e994bc42dd"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          rc=0
+          if [ "$PROFILE" = desktop ]; then node tests/objective-tracker.cjs 2>&1 | tee ci-results/native-tracker.log || rc=$?; fi
+          VB_CONTROLS_GUIDE_SHOTS=1 node tests/controls-guide.cjs "$PROFILE" 2>&1 | tee ci-results/controls-guide.log || rc=$?
+          git diff --exit-code -- js css assets || rc=1
+          test "$rc" = 0
+      - name: Preserve actual captures and metrics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qa13-controls-${{ matrix.profile }}-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/controls-guide-*.png
+          retention-days: 7
