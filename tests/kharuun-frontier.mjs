@@ -83,6 +83,45 @@ const dest=FRONTIER.find(r=>r.id==='irongrave');const walker={p:V3(dest.x-24,0,d
  Object.assign(G,{flags:prior.flags,credits:prior.credits,player:prior.player});G.api.shop=prior.shop;R.rpgLoad(prior.rpg);J.journalLoad(prior.journal);
  console.log('ok public reclamation hall native entrance, shared stock and Format-2 Continue; stale/dead/remote/disposed refusals');
 }
+// The other two walkable public shelters now supply actual local goods,
+// through the same existing stock/quotes as their outdoor merchant.
+{
+ const C=await import('../js/commerce.js'),J=await import('../js/journal.js'),{createSaves,stow,unstow}=await import('../js/saves.js');
+ const prior={flags:G.flags,credits:G.credits,player:G.player,rpg:R.rpgSave(),journal:J.journalSave(),shop:G.api.shop};
+ const slots=new Map(),disk=createSaves({ls:{getItem:k=>slots.get(k)??null,setItem:(k,v)=>slots.set(k,v)},ships:{kestrel:1}});
+ for(const [region,label,title,mid,from,direction,notice] of [
+  [salvage,'Inspect the salvage sorting register','Salvage sorting register','glass_supply',[sx,sz+23],1,/household crates/],
+  [canyon,'Read the canyon wash notice','Public wash watch','redscar_supply',[cx,cz-17],-1,/cannot promise conditions tomorrow/]
+ ]){
+  G.flags={kharuun:{step:0}};G.credits=5000;R.rpgLoad(undefined);mount();G.player={alive:true};
+  const opened=[];G.api.shop=id=>{opened.push(id);C.discover(id);};
+  const h=[...handles].find(o=>o.label===label),outside=[...handles].find(o=>o.label==='Browse '+region.name+' Supply');
+  assert.ok(h&&outside);assert.deepEqual([outside.pos.x,outside.pos.z],[region.market.x,region.market.z]);
+  const body={p:V3(from[0],height(...from),from[1]),v:V3(),w:.32,h:1.75,ground:true};
+  // Move through the original entrance, stop at the live interaction,
+  // then return along the same navigable shelter corridor.
+  function walk(z){for(let i=0;i<900;i++){const d=z-body.p.z;if(Math.abs(d)<.25)return;body.v.set(0,-.4,Math.sign(d)*4);W.moveBody(body,Math.min(1/60,Math.abs(d)/4));}assert.fail('shelter blocked '+region.id);}
+  walk(h.pos.z);me.copy(body.p);assert.ok(me.distanceTo(h.pos)<.4);h.f();
+  assert.equal(dialog.name,title);assert.match(dialog.text,notice);
+  const option=dialog.opts.find(o=>o.t==='Browse the shared '+region.name+' supply register');assert.ok(option,region.id+' has actual supply service');
+  me.copy(outside.pos);option.f();assert.equal(opened.length,0);
+  me.copy(body.p);G.player.alive=false;option.f();assert.equal(opened.length,0);G.player.alive=true;
+  option.f();assert.deepEqual(opened,[mid]);
+  const quote=()=>C.listing(mid).find(e=>e.id==='steam_bun'),first=quote(),money=G.credits,count=R.itemCount('steam_bun');
+  assert.ok(first.ok);const purchase=C.buy(mid,first.key,1);assert.ok(purchase.ok);assert.equal(purchase.total,first.price);assert.equal(R.itemCount('steam_bun'),count+1);
+  me.copy(outside.pos);outside.f();assert.deepEqual(opened,[mid,mid]);assert.equal(quote().left,first.left-1);
+  const saleQuote=C.offers(mid).find(e=>e.id==='steam_bun'&&e.ref.item==='steam_bun');assert.ok(saleQuote?.ok);
+  const sale=C.sell(mid,saleQuote.ref,1);assert.ok(sale.ok);assert.equal(sale.total,saleQuote.price);assert.equal(G.credits,money-purchase.total+sale.total);assert.equal(R.itemCount('steam_bun'),count);
+  const last=quote();assert.ok(disk.write(1,stow({v:2,story:1,ship:'kestrel',last:region.id,lastZone:'kharuun',owned:['kestrel'],flags:G.flags,credits:G.credits,rpgx:{rpg:R.rpgSave(),journal:J.journalSave()}})));
+  const resumed=unstow(disk.read(1),R.CAP,e=>R.def(e?.id)?.kind!=='quest');assert.ok(resumed);G.flags=resumed.flags;G.credits=resumed.credits;R.rpgLoad(resumed.rpgx.rpg);J.journalLoad(resumed.rpgx.journal);
+  me.copy(body.p);option.f();assert.equal(opened.length,2);assert.equal(quote().left,last.left);assert.equal(R.itemCount('steam_bun'),count);assert.equal(G.credits,money-purchase.total+sale.total);
+  h.f();const fresh=dialog.opts.find(o=>o.t===option.t);fresh.f();assert.equal(opened.length,3);
+  walk(from[1]);me.copy(body.p);assert.ok(Math.abs(body.p.z-from[1])<.25);fresh.f();assert.equal(opened.length,3,'returned outside, stale interaction refused');
+  unload();fresh.f();assert.equal(opened.length,3);
+ }
+ Object.assign(G,{flags:prior.flags,credits:prior.credits,player:prior.player});G.api.shop=prior.shop;R.rpgLoad(prior.rpg);J.journalLoad(prior.journal);
+ console.log('ok two existing frontier shelters: walk in/out, shared stock and buy/sell, Format-2 Continue, stale/dead/remote/disposed guards');
+}
 // The *actual* three named frontier fixtures now fit their public activity,
 // not generic scenery tens of metres away. Use native source leases, the
 // existing floor/body solver, and the original interaction handlers.

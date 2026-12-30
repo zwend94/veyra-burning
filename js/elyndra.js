@@ -127,6 +127,17 @@ function load(){if(scene)return;scene=buildElyndraScene();root.add(scene.group);
  // This public copy deliberately shares the outdoor reading and keeper payout.
  const readingHall=[0,8,-57],readingMount=scene;
  addHandle(readingHall,'Read the public study copy',()=>{if(scene===readingMount)inspectStudy(REGIONS[0],readingHall);});
+ // The surveyed sorting hall is the port's public collection counter.
+ // Detached supplies share the existing market; nothing here authorizes
+ // access to the wreck or changes its ownership or the charter.
+ const sortingHall=[670,6,-493],sortingMount=scene;
+ addHandle(sortingHall,'Inspect the public sorting counter',()=>{
+  const session=G.flags,available=()=>scene===sortingMount&&G.flags===session&&near(sortingHall)&&!G.prologueActive;
+  if(!available())return;
+  dialogue('Shattered Coast Public Sorting Hall','The public shelves hold detached salvage and inspected supplies. Buying them is not a licence to move the wreck or claim its hull. The counter uses the same stock and posted prices as Shattered Coast Stores outside; nothing is charged until you make a purchase.',[
+   {t:'Browse the shared Shattered Coast supply register',f:()=>{if(available())G.api.shop('shattered-coast-stores');}}
+  ]);
+ });
  addHandle([55,8,-10],'Crownwater residence',residence);
  const blind=[-622,16,-414];addHandle(blind,'Read the conservation blind register',()=>{if(!near(blind))return;dialogue('Verdant Reach field register','Wait until the flock passes before entering its count. Young birds are recorded separately, and private nesting locations do not belong on public reports. The ranger at the court checks each census against its source.',[]);});
  const skyRoom=[42,90,-1027];addHandle(skyRoom,'Read the highland instrument notice',()=>{if(!near(skyRoom))return;dialogue('Skyroot observation chamber','The upper basin records what arrives at the aqueduct; the lower basin keeps a separate account. An unused measure is never inferred before the two commitments are read.',[]);});
