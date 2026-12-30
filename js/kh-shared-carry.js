@@ -8,7 +8,7 @@ import {addXp} from './rpg.js';
 import {note,unlock} from './journal.js';
 import {ui} from './ui.js';
 import {greenState} from './khgreen-state.js';
-import {CARRY_TITLE,CARRY_CHOICES as CHOICES,CARRY_REPORTS as REPORTS} from './kharuun-catalog.js';
+import {CARRY_TITLE,CARRY_CHOICES as CHOICES,CARRY_REPORTS as REPORTS} from './kharuun-carry-catalog.js';
 
 export {CARRY_TITLE};
 const SITES={redscar:1,glass:2};

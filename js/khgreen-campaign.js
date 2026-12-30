@@ -12,7 +12,7 @@ import {grant} from './commerce.js';
 import {addXp,addStanding} from './rpg.js';
 import {note} from './journal.js';
 import {carryMenu} from './kh-shared-carry.js';
-import {GREEN_NAMES as names,GREEN_PEOPLE as people,greenPos as pos} from './kharuun-catalog.js';
+import {GREEN_NAMES as names,GREEN_PEOPLE as people,greenPos as pos} from './kharuun-green-catalog.js';
 const ZONE='kharuun',day=()=>Math.floor(Date.now()/86400000);
 const actDone=()=>G.flags.kharuun?.act5?.step===4;
 const record=()=>greenState(G.flags.kharuun?.green);

@@ -80,6 +80,8 @@ console.log('ok    package contract: retries, scope order, declared models, roll
 
 // Boot code must not reach what a world defers.
 const DEFERRED = {
+  kharuun: ['kharuun-runtime', 'khscene', 'khgreen-geometry', 'khfrontier-geometry', 'khreach-geometry', 'khwells', 'khstory', 'khact2', 'khact3', 'khact45',
+    'khgreen-campaign', 'khgreen-state', 'kh-shared-carry', 'kh-cast-render', 'kh-green-traffic'],
   chandra: ['chandra-runtime', 'chandra-scene', 'chandra-seven', 'chandra-campaign', 'chandra-fold', 'chandra-narrative', 'chandra-northern-activities'],
 };
 {
