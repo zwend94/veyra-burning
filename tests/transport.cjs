@@ -87,4 +87,20 @@ require('./lib.cjs').run(async p => {
     for (let i = 0; i < 40 && !ok; i++) { await p.sim(.25); await p.waitForTimeout(120); ok = await p.evaluate(([z, id]) => VB.G.zone === z && VB.G.vehicles.some(v => v.type === 'transport-' + id), [zone, id]); }
     p.ok(ok, id + ' promoted on ' + zone);
   }
+  // 9. R2: Ashwater's existing authored truck uses its native surface row.
+  await p.evaluate(async () => { await VB.spawnAt('ashwater', 'kharuun'); const {height}=await import('/js/khland.js'); VB.P.body.p.set(-24,height(-24,31)+.5,24);VB.P.pos.copy(VB.P.body.p).y+=1.1; });
+  let truck = false;
+  for (let i=0;i<40&&!truck;i++) { await p.sim(.25); await p.waitForTimeout(120); truck=await p.evaluate(()=>VB.G.vehicles.some(v=>v.type==='transport-ashwater-sand-hauler')); }
+  p.ok(truck,'existing Ashwater sand hauler promoted from the native placement');
+  await p.evaluate(async () => { const v=VB.G.vehicles.find(v=>v.type==='transport-ashwater-sand-hauler'); const {height}=await import('/js/khland.js'); VB.P.body.p.set(v.pos.x,v.pos.y-v.D.rest+.05,v.pos.z+2.3); VB.P.pos.copy(VB.P.body.p).y+=1.1; VB.G.credits=5000; });
+  await p.sim(.15);
+  p.ok(await p.evaluate(async()=>/Board the Sand hauler/.test((await import('/js/player.js')).interaction()?.t||'')), 'Ashwater truck has an ordinary reachable boarding prompt');
+  await p.evaluate(()=>B.tap('KeyE')); await p.sim(.15); await reveal();
+  await p.locator('.talk .opts button').filter({hasText:/Hire for/}).first().click(); await p.sim(.25);
+  p.ok(await p.evaluate(()=>VB.G.mode==='drive'&&VB.G.veh.type==='transport-ashwater-sand-hauler'),'Ashwater truck hires and boards');
+  // Higher quality must not silently become the Low model on promotion.
+  await p.evaluate(()=>{VB.G.quality=2;});
+  let high=false;for(let i=0;i<40&&!high;i++){await p.sim(.2);await p.waitForTimeout(100);high=await p.evaluate(()=>VB.G.veh.transportVisual?.id==='ashwater-sand-hauler-high');}
+  p.ok(high,'Ashwater truck streams its registered high detail while retaining the same vehicle');
+  await p.shot('transport-ashwater-high');
 }, { w: 960, h: 540 });
