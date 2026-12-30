@@ -71,4 +71,12 @@ require('./lib.cjs').run(async p => {
   let insp = false;
   for (let i = 0; i < 20 && !insp; i++) { await p.sim(.25); insp = await p.evaluate(() => VB.G.handles.some(h => /Inspect the Court barge/.test(h.label))); }
   p.ok(insp, 'court barge offers an explicit access refusal');
+  // 8. the other three planets promote their own rows on their own terrain
+  for (const [place, zone, id, at] of [['chandra-votive', 'chandra', 'speeder-runabout', [-40, 125]], ['ashwater', 'kharuun', 'speeder-miner', [500, 374]], ['crownwater', 'elyndra', 'speeder-wing', [-48, 40]]]) {
+    await p.evaluate(async ([pl, z]) => { VB.G.flags.chandra = VB.G.flags.chandra || { step: 9, response: 'publish', reform: 'review' }; await VB.spawnAt(pl, z); }, [place, zone]);
+    await p.evaluate(async ([z, at]) => { const m = z === 'chandra' ? await import('/js/chandra-data.js') : z === 'elyndra' ? await import('/js/elyndra-data.js') : await import('/js/khland.js'), h = m.height || m.groundHeight; VB.P.body.p.set(at[0], h(...at) + 1, at[1] - 8); VB.P.pos.copy(VB.P.body.p); }, [zone, at]);
+    let ok = false;
+    for (let i = 0; i < 40 && !ok; i++) { await p.sim(.25); await p.waitForTimeout(120); ok = await p.evaluate(([z, id]) => VB.G.zone === z && VB.G.vehicles.some(v => v.type === 'transport-' + id), [zone, id]); }
+    p.ok(ok, id + ' promoted on ' + zone);
+  }
 }, { w: 960, h: 540 });

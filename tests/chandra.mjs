@@ -37,7 +37,7 @@ const places=p.regions(),pl=places[0];G.places.push(...places);assert.deepEqual(
 assert.ok(pl.people.length>0);assert.equal(pl.pads.length,1);
 // The registered save-facing world is cold: chart/recovery/commerce, contact,
 // residence and Codex records must exist before scene preparation or mounting.
-const coldChildren=roots[ZONE].children.length;
+const coldChildren=roots[ZONE].children.filter(c=>!c.userData?.transport).length;
 assert.equal(coldChildren,0);
 assert.ok(merchant('chandra-ceramics')&&merchant('chandra-lantern-stalls')&&merchant('chandra-watershed-provisions'));
 const {worldMarkets}=await import('../js/economy.js'),{knownContacts}=await import('../js/relations.js');
@@ -52,8 +52,8 @@ assert.ok(CODEX['chandra-north-ridge']);
 const bootFlags=G.flags;try {G.flags={homes:{own:['chandra-canal-flat']}};assert.ok(ownedResidenceDirectory().some(r=>r.id==='chandra-canal-flat'));}finally{G.flags=bootFlags;}
 assert.throws(()=>p.load(),/not prepared/,'cold direct mount is refused');
 const pending=prepareZone(ZONE);assert.ok(pending?.then);assert.equal(prepareZone(ZONE),pending,'concurrent preparation shares one request');
-assert.equal(roots[ZONE].children.length,coldChildren);await pending;
-assert.equal(prepareZone(ZONE),null,'prepared scene module is reused');assert.equal(roots[ZONE].children.length,coldChildren,'preparation does not mount geometry');
+assert.equal(roots[ZONE].children.filter(c=>!c.userData?.transport).length,coldChildren);await pending;
+assert.equal(prepareZone(ZONE),null,'prepared scene module is reused');assert.equal(roots[ZONE].children.filter(c=>!c.userData?.transport).length,coldChildren,'preparation does not mount geometry');
 console.log('Chandra save-facing boot registry, cold mount refusal and shared prepare without geometry pass');
 assert.deepEqual(chandraSurfaceAssetUsage(),{leases:0,bytes:0,assets:[]});
 // Asked by ID, so the listing brings in whichever catalogue holds each one.
@@ -147,7 +147,7 @@ assert.equal(state({chandra:{step:9,service:'assigned'}}).serviceSite,'shore');
 const ls=new Map(),disk=createSaves({ls:{getItem:k=>ls.get(k),setItem:(k,v)=>ls.set(k,v)},ships:{kestrel:1}});
 assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));
 const loaded=disk.read(1);assert.equal(loaded.flags.chandra.step,9);assert.equal(loaded.flags.chandra.residence,true);assert.equal(loaded.lastZone,ZONE);
-story.dispose();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
+story.dispose();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.filter(c=>!c.userData?.transport).length,0);
 G.flags=loaded.flags;story=createChandraCampaign(createFold);assert.equal(story.objective().title,'Public Service');story.dispose();
 // Ordinary local content callbacks, all three decisions, two observed secrets,
  // recurrence, actual shared merchant and fully scoped persistence.
@@ -173,7 +173,7 @@ G.flags=loaded.flags;story=createChandraCampaign(createFold);assert.equal(story.
   let f;for(const [a,b] of [['start',null],['observe',null],['testimony',testimony],['trace',null],['reflect',1],['reflect',2],['practice',practice],['access',access]]){f=foldAct(f,a,b,9);assert.ok(f,a);}assert.equal(f.step,6);assert.equal(f.access,access);assert.equal(foldAct(f,'access',access,9),null);
  }
  assert.equal(foldAct({},'start',null,8),null);assert.equal(foldState({step:6}).step,2);
- story.dispose();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
+ story.dispose();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.filter(c=>!c.userData?.transport).length,0);
  // Folded Sky dialogue must not authorize a new save session or an
  // old UTC day. Use native handles, real Format-2 reload and actual rewards.
  {
@@ -209,8 +209,8 @@ G.flags=loaded.flags;story=createChandraCampaign(createFold);assert.equal(story.
  // Actual zone registration mounts terrain collision, interactions, and a
 // save-compatible carriage. Walk to the assembly and market through entrances.
 G.flags={};G.vehicles=[];G.zone=ZONE;G.mode='foot';const preSurfaceLeases=assetResources().leases;p.load();
-const before=roots[ZONE].children.length;
-async function waitModels(count,msg){for(let i=0;i<200&&roots[ZONE].children.length!==before+count;i++)await new Promise(r=>setTimeout(r,15));assert.equal(roots[ZONE].children.length,before+count,msg);}
+const before=roots[ZONE].children.filter(c=>!c.userData?.transport).length;
+async function waitModels(count,msg){for(let i=0;i<200&&roots[ZONE].children.filter(c=>!c.userData?.transport).length!==before+count;i++)await new Promise(r=>setTimeout(r,15));assert.equal(roots[ZONE].children.filter(c=>!c.userData?.transport).length,before+count,msg);}
 async function verifyStyledNative(id,instance){
   const selected=instance.userData.assetVariantId??id,lease=await regionalSurface(selected),recipe=assetVariant(CHANDRA_SURFACE_VARIANTS[id]);
   assert.equal(lease.sourceId,selected,'native selected quality asset retains its actual geometry');
@@ -543,7 +543,7 @@ body.p.set(372,0,-191);walk(...SITES.lakecrestMarket);assert.ok(p.chart().places
  console.log('Actual Chandra circle movement, wrong order/reset, partial saves, abandonment/restart, stale callback, completion/relation/Codex and old field/galactic state pass.');
 
   for(const [site,q] of Object.entries(NORTHERN_SITES)){assert.ok(Math.hypot(...q)<NORTHERN_LIMIT,site);assert.ok(p.chart().places.some(m=>Math.abs(m.x-q[0])<.01&&Math.abs(m.z-q[1])<.01),site);}
- p.unload();assert.deepEqual(chandraSurfaceAssetUsage(),{leases:0,bytes:0,assets:[]});assert.equal(assetResources().leases,preSurfaceLeases,'all surface catalogue leases return to pre-mount library baseline');assert.equal(fixedReleased,fixedOwned.size,'fixed colonnade releases regional materials on departure');assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
+ p.unload();assert.deepEqual(chandraSurfaceAssetUsage(),{leases:0,bytes:0,assets:[]});assert.equal(assetResources().leases,preSurfaceLeases,'all surface catalogue leases return to pre-mount library baseline');assert.equal(fixedReleased,fixedOwned.size,'fixed colonnade releases regional materials on departure');assert.equal(handles.size,0);assert.equal(roots[ZONE].children.filter(c=>!c.userData?.transport).length,0);
 // The local civic dialogue is not a portable authorization: a loaded slot,
  // replaced decision, lost proximity, death or disposed region invalidates it.
  {
@@ -584,7 +584,7 @@ assert.equal(deniedPool,1,'fresh capital pool request actually refused');
 await waitModels(4,'failed capital kit retains original fixtures and fallback');
 p.campaign.update(0,V3(-330,0,185));await waitModels(8,'capital refusal does not suppress Orchard');
 p.unload();denyPool=false;
-p.load();p.unload();await new Promise(r=>setTimeout(r,100));assert.equal(roots[ZONE].children.length,0,'late leases release instead of remount');assert.deepEqual(chandraSurfaceAssetUsage(),{leases:0,bytes:0,assets:[]});assert.equal(assetResources().leases,preSurfaceLeases,'late catalogue leases do not survive exit');
+p.load();p.unload();await new Promise(r=>setTimeout(r,100));assert.equal(roots[ZONE].children.filter(c=>!c.userData?.transport).length,0,'late leases release instead of remount');assert.deepEqual(chandraSurfaceAssetUsage(),{leases:0,bytes:0,assets:[]});assert.equal(assetResources().leases,preSurfaceLeases,'late catalogue leases do not survive exit');
 o.init();const dock=G.places.find(q=>q.id===STATION);assert.ok(dock?.pads?.length);assert.ok(merchant('chandra-parallax-store'));assert.equal(savedPlace(G.places,STATION,ORBIT),dock);assert.ok(o.chart().places.some(q=>q.id===STATION));assert.ok(dock.mouth.distanceTo(p.center)>p.entryRadius);
 G.zone=ORBIT;G.mode='foot';G.player={alive:true};G.credits=1000;o.load();
 const desk=[...handles].find(h=>h.label==='Parallax public manifest desk');

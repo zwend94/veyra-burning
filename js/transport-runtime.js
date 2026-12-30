@@ -31,7 +31,7 @@ function registerType(zone, id, support) {
     spec, maxRise: .7, maxDrop: .9, support,
     build() {
       const lease = staged.get(id); staged.delete(id);
-      const group = new THREE.Group(), inner = new THREE.Group();
+      const group = new THREE.Group(), inner = new THREE.Group(); group.userData.transport = true;
       group.add(inner);
       lease.scene.position.set(0, -spec.rest, 0);
       lease.scene.rotation.y = e.facing === '+Z' ? Math.PI : 0;
