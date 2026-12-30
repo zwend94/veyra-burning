@@ -154,6 +154,39 @@ assert.equal(walls(-46, -18), 0);
 assert.equal(providers.size, 0);
 assert.equal(parent.children.length, 0);
 assert.equal(library.usage().bytes, 0, 'every lease returned');
+// Four existing #420 authored desert-front families now have real regional
+// mounts. Exercise every quality setting at the actual site (Ultra reuses
+// High), canonical collision and exact mesh geometry, then stream away.
+{
+  const fronts=FRONTIER_PLACES.filter(row=>row.id.startsWith('kharuun-front-'));
+  assert.equal(fronts.length,4);assert.equal(new Set(fronts.map(r=>r.id)).size,4);
+  let quality=0;
+  const placement=placeAssets({provide,parent,zone:'kharuun',rows:fronts,ground:height,
+    quality:()=>quality,manifest:library.listing,acquire:acquireKharuun});
+  for(const row of fronts){
+    const [x,z]=row.at,base=manifest.find(e=>e.id===row.id),camera={x,y:height(x,z)+2,z:z+5};
+    let solid=null;
+    for(quality of [0,1,2,3]){
+      placement.update(.1,camera);await placement.ready;
+      const mesh=placement.group.children.find(o=>o.position.x===x&&o.position.z===z);
+      const selected=row.id+(['','-medium','-high','-high'][quality]);
+      assert.equal(mesh?.userData.placementId,row.id);assert.equal(mesh?.userData.assetVariantId,selected);
+      let draws=0,tris=0;mesh.traverse(o=>{if(o.isMesh){draws++;tris+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});
+      const entry=manifest.find(e=>e.id===selected);
+      assert.equal(draws,3);assert.equal(tris,entry.triangles);
+      const boxes=[];for(const f of providers)f(x,z,.1,boxes);
+      assert.equal(boxes.length,1,'closed frontage has exactly one manifest collider');
+      const expected=placedBoxes([[...base.collision.min,...base.collision.max]],[x, mesh.position.y,z],row.turn)[0];
+      assert.deepEqual(boxes[0],expected);
+      if(solid)assert.deepEqual(boxes[0],solid,'visual tier swap does not move collision');
+      solid=boxes[0];
+      assert.ok(placement.mounted<=2,'nearby frontage mounts bounded per precinct');
+    }
+    placement.update(.1,{x:2000,y:0,z:2000});assert.equal(placement.mounted,0);
+    assert.equal(library.usage().bytes,0,'frontage leases return on exit');
+  }
+  placement.dispose();assert.equal(providers.size,0);assert.equal(parent.children.length,0);
+}
 let start, finish;
 const started = new Promise(resolve => { start = resolve; });
 const pending = new Promise(resolve => { finish = resolve; });

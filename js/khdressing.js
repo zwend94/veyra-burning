@@ -63,7 +63,14 @@ export const FRONTIER_PLACES = Object.freeze([
   p('kharuun-scrub', 1080, -196, 0, {solid:false,range:130}),
   p('cargo-crate', 507,410, 2, {range:140}),
   p('pump-skid', 582,405, 1, {range:150}),
-  p('irongrave-verifier-desk', 557,386, 3, {boxes:[[-.74,0,-.44,.74,1.57,.44]],range:45})
+  p('irongrave-verifier-desk', 557,386, 3, {boxes:[[-.74,0,-.44,.74,1.57,.44]],range:45}),
+  // Original #420 frontier street fronts face the public precincts. These
+  // are closed exterior dressing, not alternative entrances or merchants;
+  // the actual existing sorting/wash/supply handles remain authoritative.
+  p('kharuun-front-salvage', 477,-422, 0, {range:42}),
+  p('kharuun-front-water', 1151,-187, 0, {range:42}),
+  p('kharuun-front-dwelling', 572,358, 0, {range:42}),
+  p('kharuun-front-spice', 574,379, 0, {range:42})
 ]);
 // Native green civic interiors use the already approved original project
 // furniture and observation fixtures through the same near lease manager.
