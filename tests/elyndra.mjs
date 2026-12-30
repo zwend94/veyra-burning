@@ -509,7 +509,7 @@ const fieldSaved=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',l
  G.ents=[];G.api.spawnShips=(...args)=>nativeSpawn(...args).map(e=>(e.mission=true,e));G.api.removeEnts=nativeRemove;G.slow=1;G.mode='foot';
  const crownCam=V3(0,15,0),highCam=V3(0,110,-1000);
  G.player.pos.copy(crownCam);
- assert.equal(ELYNDRA_AIR_ROUTES.length,3);for(const lane of ELYNDRA_AIR_ROUTES)assert.ok(elyndraAirRouteClear(lane),lane.id+' surveyed native terrain and solids');
+ assert.equal(ELYNDRA_AIR_ROUTES.length,6);for(const lane of ELYNDRA_AIR_ROUTES)assert.ok(elyndraAirRouteClear(lane),lane.id+' surveyed native terrain and solids');
  const tick=(cam,n=14)=>{G.player.pos.copy(cam);for(let i=0;i<n;i++)p.campaign.update(1,cam);};
  const owned=()=>G.ents.filter(e=>e.kind==='ship'&&e.faction==='civil'&&e.alive&&!e.mission);
  tick(crownCam);const first=owned();assert.equal(first.length,2,'actual mounted coastal surface has two passive public air routes');
@@ -524,6 +524,34 @@ const fieldSaved=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',l
  const highFlight=owned()[0];let highSeconds=0;G.mode='fly';for(let i=0;i<1500&&!highFlight.arrived;i++){nativeTick(.2);highSeconds+=.2;}assert.ok(highFlight.arrived&&highFlight.pos.distanceTo(highFlight.dest)<80,'actual Skyroot shuttle arrives in atmosphere');
  tick(highCam,14);assert.ok(!highFlight.alive&&!highFlight.group.parent);assert.equal(owned().length,1);const oldSlotFlight=owned()[0];G.flags=JSON.parse(JSON.stringify(G.flags));tick(highCam,1);assert.ok(!oldSlotFlight.alive&&!oldSlotFlight.group.parent,'changing loaded slot retires previous traffic immediately');
  tick(highCam,14);assert.equal(owned().length,1);G.crossing=true;tick(highCam,1);assert.equal(owned().length,0,'crossing releases local traffic');G.crossing=false;tick(highCam,14);assert.equal(owned().length,1);p.refresh();assert.equal(G.ents.length,0,'refresh retires local surface ships');
+ // Move from the already verified coastal pair into three underserved
+ // regions, keeping suitable passing craft and admitting the local role
+ // inside the same two-actor budget, with actual controller arrivals.
+ const extraRegions=[
+  [V3(-670,16,-460),'Verdant Reach conservation observer','shuttle'],
+  [V3(670,6,-440),'Shattered Coast licensed salvage freighter','freighter'],
+  [V3(-730,18,570),'Silent Basin site survey shuttle','shuttle']
+ ],extraEvidence=[];
+ let localPeak=0;
+ for(const [cam,name,type] of extraRegions){
+  tick(crownCam,26);assert.equal(owned().length,2);
+  const previous=owned();tick(cam,26);
+  const craft=owned().find(e=>e.name===name);assert.ok(craft&&craft.type===type&&craft.passive&&!craft.mission&&!craft.keep&&craft.group.parent,'regional native role appears on ordinary proximity transition: '+name);
+  assert.ok(previous.some(e=>!e.alive&&!e.group.parent),'old distant route released on regional transition');localPeak=Math.max(localPeak,owned().length);
+  let elapsed=0,meshDraws=0,pairTriangles=0;const geo=new Set();
+  for(const e of owned())e.group.traverse(o=>{if(o.isMesh){meshDraws++;geo.add(o.geometry);pairTriangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
+  const pairBytes=[...geo].reduce((n,g)=>n+(g.index?.array.byteLength??0)+Object.values(g.attributes).reduce((x,a)=>x+a.array.byteLength,0),0),r=VEH[type].r+4;
+  for(let i=0;i<1500&&!craft.arrived;i++){
+   nativeTick(.2);elapsed+=.2;assert.ok(owned().length<=2);
+   const pt=craft.pos;assert.equal(solid(pt.x,pt.y,pt.z,r,r).length,0,'actual regional AI aircraft clears authored solids');
+   for(const [x,z] of [[0,0],[r,0],[-r,0],[0,r],[0,-r]])assert.ok(pt.y>groundHeight(pt.x+x,pt.z+z)+r,'actual regional AI aircraft clears terrain');
+  }
+  assert.ok(craft.arrived&&craft.pos.distanceTo(craft.dest)<80,'actual controller completes '+name);
+  tick(cam,40);assert.ok(!craft.alive&&!craft.group.parent,'arrived regional craft detached');
+  assert.ok(owned().some(e=>e.name===name&&e!==craft),'regional role replenishes: '+name);localPeak=Math.max(localPeak,owned().length);
+  extraEvidence.push({name,type,seconds:elapsed,active:owned().length,pairDraws:meshDraws,pairTriangles,pairBytes});p.refresh();assert.equal(G.ents.length,0);
+ }
+ assert.equal(localPeak,2);console.log('Additional Elyndra regional air routes',JSON.stringify({extraEvidence,localPeak}));
  const foreigners=G.api.spawnShips('shuttle','civil',4,V3(0,500,0),{spread:0,passive:true});foreigners.forEach(e=>e.mission=true);
  tick(crownCam,20);assert.equal(G.ents.length,5);assert.equal(owned().length,1,'respects global civilian cap alongside unrelated actors');
  p.unload();assert.equal(G.handles.length,0);assert.deepEqual(G.ents,foreigners,'surface unload removes only its local traffic');nativeRemove(foreigners);assert.equal(G.ents.length,0);

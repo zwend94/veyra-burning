@@ -11,6 +11,9 @@ export const ELYNDRA_AIR_ROUTES=Object.freeze([
  route('academy-coast','freighter','Crownwater coastal supply freighter',[-430,205,-120],[950,205,-120]),
  route('highland-reading','shuttle','Skyroot research shuttle',[180,340,-730],[-1050,340,-730]),
  route('southern-archive','barge','Drowned Archive instrument barge',[-1050,320,470],[1120,320,470]),
+ route('verdant-canopy','shuttle','Verdant Reach conservation observer',[-1250,240,-430],[-650,240,-430]),
+ route('fractured-reef','freighter','Shattered Coast licensed salvage freighter',[630,220,-500],[1250,220,-500]),
+ route('silent-stone','shuttle','Silent Basin site survey shuttle',[-950,340,710],[-950,340,1280]),
 ]);
 function laneDistance(q,p){
  const [ax,,az]=q.from,[bx,,bz]=q.to,dx=bx-ax,dz=bz-az;
