@@ -121,7 +121,8 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await click(btn('Hear Mara’s report'));
     assert.match(await screen.innerText(), /ready to receive/);
     await click(btn('Hear Valech'));
-    assert.match(await screen.innerText(), /cannot certify a delivery/);
+    assert.match(await screen.innerText(), /do not know who reached safety/);
+    assert.match(await screen.innerText(), /my name on it, not Serrat’s/);
     await shot('valech');
     await click(btn('Read the dispatch'));
     await shot('dispatch-evidence');

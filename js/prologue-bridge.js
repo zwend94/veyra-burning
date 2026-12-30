@@ -26,19 +26,19 @@ export const BRIDGE_ASSETS = Object.freeze({
 });
 const OFFICER = 'Officer Neri Quill';
 const both = Object.freeze([
-  { shot: 'reveal', who: 'Veyra · High orbit', line: 'The Measured Horizon waits above Veyra. Ashwater’s civilian water convoy must leave before dawn; someone still has to confirm it arrives.', action: 'Enter the command deck' },
-  { shot: 'wide', who: OFFICER, line: 'Ashwater’s relay is ready. Let me close the count while the patrol can still hold the lane. If we wait, our relief crews lose their escort.', action: 'Hear Mara’s report' },
-  { shot: 'desk', who: 'Mara Tesk · Shuttle comms', line: 'I can read you the relay notice, Commander: ready to receive. The water transfer itself is still blank.', action: 'Hear Valech' },
-  { shot: 'vale', who: VALECH, line: 'I can certify a launch. I cannot certify a delivery. The commission can call it a delay; log my name, not Serrat’s. Keep the count open.', action: 'Read the dispatch' },
-  { shot: 'dispatch', who: VALECH, line: 'A Keelside lift tally has two marks: the hand that sends and the hand that receives. Here the second mark is still blank. Bring Ashwater its own copy.', action: 'Unseal the civilian manifest' },
-  { shot: 'two', who: 'Ivo Serrat', line: 'Mara has the relay shuttle ready. I can put the names on the ground at Ashwater.', action: 'Take the dispatch' },
-  { shot: 'launch', who: VALECH, line: 'Then bring me what they actually say, Serrat. If the receipt comes back blank, bring me the blank.', action: 'Launch the cutter' },
+  { shot: 'reveal', who: 'Veyra · High orbit', line: 'The Measured Horizon waits above Veyra. Ashwater’s refugee evacuation convoy leaves before dawn. Families flee Dominion rule; we must confirm they reach safety.', action: 'Enter the command deck' },
+  { shot: 'wide', who: OFFICER, line: 'Ashwater’s relay is ready. Get everyone aboard while passage is open. Can I mark them safe when they leave? If we wait for word, our relief crews could lose their escort.', action: 'Hear Mara’s report' },
+  { shot: 'desk', who: 'Mara Tesk · Shuttle comms', line: 'The relay notice says ready to receive, Commander. Ashwater has space for the families. It hasn’t told us who has arrived.', action: 'Hear Valech' },
+  { shot: 'vale', who: VALECH, line: 'We know who left. We do not know who reached safety. If the commission objects to the delay, put my name on it, not Serrat’s. Keep the passenger record open.', action: 'Read the dispatch' },
+  { shot: 'dispatch', who: VALECH, line: 'This sheet lists who boarded at the Keelside lifts. Nobody has signed the arrival column. Take a copy to Ashwater; let the receiving crew say who has actually made it.', action: 'Unseal the civilian manifest' },
+  { shot: 'two', who: 'Ivo Serrat', line: 'Mara has the relay shuttle ready. I’ll take the passenger list to Ashwater, so the receiving crew can tell the families who made it.', action: 'Take the dispatch' },
+  { shot: 'launch', who: VALECH, line: 'Then bring me their answer, Serrat. If a name is missing, tell me it’s missing.', action: 'Launch the cutter' },
 ].map(Object.freeze));
 const stinger = Object.freeze([
   ...BATTLE_SCRIPT,
-  { shot: 'approach', who: 'Kharuun · Relief approach', line: 'The Measured Horizon comes out of the long passage as Ashwater’s reply reaches its command deck.', action: 'Open the private channel' },
-  { shot: 'late', who: 'Mara Tesk · Private line', line: 'Ashwater answered. They signed all the names. Do I attach their receipt to the earlier reports?', action: 'Look at the returns' },
-  { shot: 'reports', who: VALECH, line: 'File the water delivery. This earlier Veyran return was pressed by a lift crew. The other is from Ashwater, copied onto a well keeper’s slate. Two different sets of hands.', action: 'Inspect the earlier records' },
+  { shot: 'approach', who: 'Kharuun · Relief approach', line: 'The Measured Horizon comes out of the long passage as the Ashwater receiving crew’s reply reaches its command deck.', action: 'Open the private channel' },
+  { shot: 'late', who: 'Mara Tesk · Private line', line: 'Ashwater answered. They confirmed the people they received. The missing names are still open. Do I attach this to the earlier reports?', action: 'Look at the returns' },
+  { shot: 'reports', who: VALECH, line: 'Record only the confirmed evacuees. The earlier Veyran return bears a lift crew’s mark; Ashwater’s came from a well keeper’s slate. Two different sets of hands.', action: 'Inspect the earlier records' },
   { shot: 'last', who: VALECH, line: 'The same nine seconds are missing, both received before the pilot launched. It could be the recorders, the copying, or something we have not measured. Do not file an answer yet.', action: 'Watch the relief convoy arrive' },
   { shot: 'arrival', who: 'Measured Horizon · Private log', line: 'Kharuun orbit. Valech had marked both omissions by hand before today. The private copies stay open. Years later, another pilot will begin on Halden Terrace.', action: 'Continue to Halden Terrace' },
 ].map(Object.freeze));
