@@ -127,6 +127,19 @@ assets.push({id:'kharuun-packed-sand',path:sand,format:'webp',title:'Kharuun pac
   bytes:sandBytes.length,sha256:hash(sandBytes),width:256,height:256,use:'Tiling colour for Kharuun equipment forecourt and sand paths.',
   optimization:'Resampled 1024 to 256 Lanczos and encoded WebP q78; one lightweight sRGB colour map.',
   status:'integrated in isolated showroom; browser acceptance pending'});
+// Material atlas scans (tools/materials/pack-cc0.py).
+for(const [family,title,creator,sourceUrl,licenseUrl,downloadUrl,source,use] of [
+  ['masonry','Scanned sandstone surface','Rob Tuytel / Poly Haven','https://polyhaven.com/a/sandstone_blocks_04','https://polyhaven.com/license','https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_blocks_04/sandstone_blocks_04_diff_1k.jpg',{sourceSha256:'a1399a26a60b5024a832c8dd0f1a27bc7ad6c4d06fd60143d803ff6d93b778ed',sourceFiles:[{filename:'sandstone_blocks_04_diff_1k.jpg',url:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_blocks_04/sandstone_blocks_04_diff_1k.jpg',sha256:'a1399a26a60b5024a832c8dd0f1a27bc7ad6c4d06fd60143d803ff6d93b778ed',bytes:499843},{filename:'sandstone_blocks_04_rough_1k.jpg',url:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_blocks_04/sandstone_blocks_04_rough_1k.jpg',sha256:'cc6f9dcf548074bb96680188f2714f66f43b94963c1d16292b2d477a92427eb2',bytes:379392},{filename:'sandstone_blocks_04_disp_1k.jpg',url:'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sandstone_blocks_04/sandstone_blocks_04_disp_1k.jpg',sha256:'85eedcdca3b7c124b0407d352a486fc916013227aa01c5c040a9df86f2213f93',bytes:194078}]},'Masonry layer: Ashwater dwelling.'],
+  ['leather','Scanned leather grain','Lennart Demes / ambientCG','https://ambientcg.com/view?id=Leather037','https://docs.ambientcg.com/license/','https://ambientcg.com/get?file=Leather037_1K-JPG.zip',{sourceArchiveSha256:'7ec86a1e5e4a1a8ddf1db9bf999dd3f495eaa109b72406d7ff2eb65f1b6775fc',sourceMember:'Leather037_1K-JPG_Color.jpg'},'Leather layer: dining booth upholstery.'],
+  ['metal','Scanned brushed metal','Lennart Demes / ambientCG','https://ambientcg.com/view?id=Metal009','https://docs.ambientcg.com/license/','https://ambientcg.com/get?file=Metal009_1K-JPG.zip',{sourceArchiveSha256:'1b1970219b40fe707e7194b28702f1a65b0d227bbea56da69dfbc8d8b5cfcb5e',sourceMember:'Metal009_1K-JPG_Color.jpg'},'Metal layer: booth and freighter fittings.'],
+  ['industrial','Scanned chipped paint','Lennart Demes / ambientCG','https://ambientcg.com/view?id=PaintedMetal004','https://docs.ambientcg.com/license/','https://ambientcg.com/get?file=PaintedMetal004_1K-JPG.zip',{sourceArchiveSha256:'02c243e8e8441f0ee24e68645f5d8c9bd6d8ee0a3b9bfa3d952840902653f978',sourceMember:'PaintedMetal004_1K-JPG_Color.jpg'},'Industrial layer: Cinder Dock freighter plate.'],
+]){
+  const path='assets/textures/material-'+family+'.webp',bytes=readFileSync(path);
+  assets.push({id:'material-'+family,path,format:'webp',title,creator,license:'CC0-1.0',attribution:'Not required; source credited voluntarily.',
+    sourceUrl,licenseUrl,downloadUrl,...source,bytes:bytes.length,sha256:hash(bytes),width:256,height:768,use,
+    optimization:'Colour, roughness and displacement resampled to 256, normalised, stacked greyscale in one lossy WebP.',
+    status:'integrated in three native placements; software WebGL only'});
+}
 // A registry file may export `shard`: its rows then get a manifest of their own.
 const save=(name,rows,shards=[],index=null)=>{
   const text=JSON.stringify({version:1,unit:'metre',up:'+Y',...(shards.length?{shards}:{}),...(index?{index}:{}),assets:rows},null,2)+'\n';

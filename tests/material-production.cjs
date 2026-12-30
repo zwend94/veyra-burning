@@ -26,12 +26,15 @@ const LIMIT = phone ? { draws: 210, ktris: 1460, geometries: 550, textures: 85, 
         env.t = .06; env.force = 0;
         const found = () => { const out = []; scene.traverseVisible(o => { if (o.isMesh && o.material?.userData?.materialFamily === c.family) out.push(o); }); return out; };
         for (let i = 0; i < 120 && (i < 32 || !found().length); i++) { VB.step(1 / 30); if (i % 2 === 0) await new Promise(r => setTimeout(r, 35)); }
+        const waiting = () => lib.atlasStats().flatMap(a => a.baked.filter(f => lib.SCANS[f] && !a.scanned.includes(f)));
+        for (let i = 0; i < 200 && waiting().length; i++) await new Promise(r => setTimeout(r, 50));
         scene.updateMatrixWorld(true);
         cam.position.copy(pos).add(V3(0, c.eye, 0)); cam.lookAt(c.target.clone().add(V3(0, c.rise, 0))); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
         const frustum = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
         return { name, zone: G.zone, family: c.family, meshes: found().filter(o => frustum.intersectsObject(o)).length, atlas: lib.atlasStats() };
       }, name);
       ok(setup.meshes > 0, 'native mesh with the baked family in view ' + JSON.stringify(setup));
+      ok(setup.atlas.length && setup.atlas.every(a => a.baked.every(f => a.scanned.includes(f))), 'scanned maps loaded ' + name);
       const capture = async (amount, label) => {
         const stats = await p.evaluate(async amount => {
           const { materialDetail } = await import('/js/material-library.js');

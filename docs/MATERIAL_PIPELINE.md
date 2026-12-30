@@ -1,12 +1,19 @@
 # Material production pipeline
 
-Original surface materials for decoded native models. Render only: no geometry, collision, placement, save or gameplay change, no extra draw call or pass, no downloaded or generated asset.
+Original surface materials for decoded native models. Render only: no geometry, collision, placement, save or gameplay change, no extra draw call or pass, no paid or generated asset. Four layers are CC0 scans; the rest are recipes.
+
+## Sourcing: free first
+
+Owner direction, 2026-12-30: before authoring a surface, look for a free, commercially usable one and adapt it. CC0 libraries (ambientCG, Poly Haven) come first; a recipe is the fallback where none fits or no placement justifies a file.
+
+To add a scan: add it to `SOURCES` in `tools/materials/pack-cc0.py`, run it, add the path to `SCANS`, then add the manifest row (`tools/update-asset-manifest.mjs`), the [credits](../assets/CREDITS.md) row, the [utilisation](ASSET_UTILIZATION.md) row and the origin review in `docs/data/external-resources.json` with pinned source hashes.
 
 ## Parts
 
 | File | Job |
 |---|---|
 | `js/material-recipes.js` | Seven seeded recipes (masonry, metal, glass, fabric, leather, pavement, industrial): tileable albedo, roughness and height bytes, baked in the browser |
+| `tools/materials/pack-cc0.py` | Downloads the CC0 scans and packs colour, roughness and height into one greyscale 256 x 768 WebP each, within 24 KiB (95 KiB for the four) |
 | `js/material-library.js` | One shared texture array, the family looks, regional variation, approved assignments, tiers and disposal |
 | `js/surface-finish.js` | Unchanged: the rigid seams these materials sit on. Its `amount` also suspends these materials, so cinematics keep their approved look |
 
@@ -19,7 +26,7 @@ Original surface materials for decoded native models. Render only: no geometry, 
 3. Add a scene to `tests/material-production.cjs` and look at the before and after pictures.
 4. Run `node tests/material-library.mjs` and `node tests/material-production.cjs` (`phone` for the phone tier).
 
-A new family goes at the end of `RECIPES` with a `FAMILY_LOOK` entry. Regions are uniforms only and add no texture.
+Scans are fetched when a family is first worn and replace its recipe layer in place; if a fetch fails, the recipe stays. A new family goes at the end of `RECIPES` with a `FAMILY_LOOK` entry. Regions are uniforms only and add no texture.
 
 ## Tiers and cost
 
@@ -42,7 +49,7 @@ An assignment follows the asset, so every placement of these three wears it, as 
 
 ## Evidence
 
-On phone the masonry and plate changes read at play distance; the booth leather barely does (under 0.1% of its pixels change visibly).
+On phone the masonry and plate changes read at play distance; the booth leather does not.
 
 Software WebGL, one fixed view each, `materialDetail.amount` 0 against 1: [pictures](evidence/material-production/desktop-before-after.jpg), [desktop](evidence/material-production/desktop.json), [phone](evidence/material-production/phone.json). Draws, triangles, geometry and texture counts are equal within each pair and under the existing ceilings. Because both sides of a pair run this branch, the pairs do not show the atlas itself: it is one added GPU texture. No physical device, frame-rate or full-route claim.
 
@@ -53,8 +60,8 @@ Software WebGL, one fixed view each, `materialDetail.amount` 0 against 1: [pictu
 **Still to work on, none of it blocking this PR:**
 
 1. Hosted CI result, including `budget-desktop` and `budget-phone`. Not confirmed when this was written.
-2. Physical phone and desktop check: look, frame rate and the one-time layer bake. Only software WebGL was used.
-3. Booth leather barely reads on phone. Raising `FAMILY_LOOK.leather.albedo` or a smaller region `scale` are the first things to try, with new before and after pictures.
+2. Physical phone and desktop check: look, frame rate, the one-time layer bake and the moment a scan replaces its recipe. Only software WebGL was used.
+3. Booth leather does not read on phone. A larger `SCANS.leather.metres` or stronger `FAMILY_LOOK.leather.albedo` are the first things to try, with new before and after pictures.
 4. Glass, fabric and pavement have recipes and no placement.
 5. `tests/material-production.cjs` is not registered in `tests/suite.cjs` or the CI path plan, so hosted CI does not run it. Run it by hand after changes.
 6. The shared urban kit does not use this atlas.
@@ -65,4 +72,6 @@ Software WebGL, one fixed view each, `materialDetail.amount` 0 against 1: [pictu
 - A second joint grid over the finish reads as a fault. Make the tile a whole multiple of the finish cell.
 - Modules that Node tests import must use the vendored three path, not the bare `three` the import map provides.
 - Footings and other districts place in local coordinates: add the place's `x`, `y`, `z` before aiming a camera.
+- A scan's height map normalised to full strength turned painted hull into stucco. Set each family's `relief` from the pictures, not from the recipe.
+- The registry limits WebP textures to 24 KiB, and lossy colour WebP mixes packed channels. Stack them as greyscale.
 - Blender is not installed on the cloud build container, so recipes are baked in plain JavaScript.

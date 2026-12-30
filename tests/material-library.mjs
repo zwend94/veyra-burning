@@ -39,6 +39,11 @@ for (const family of FAMILIES) {
 assert.equal(hashes.size, FAMILIES.length);
 assert.equal(bakeAtlas(16).length, 16 * 16 * 4 * FAMILIES.length);
 assert.throws(() => bakeLayer('marble', 8));
+for (const [family, scan] of Object.entries(M.SCANS)) {
+  const row = JSON.parse(readFileSync('assets/manifest.json')).assets.find(a => a.path === scan.path);
+  assert.ok(FAMILIES.includes(family) && row && row.license === 'CC0-1.0', family + ' scan is registered CC0');
+  assert.equal(readFileSync(scan.path).length, row.bytes); assert.ok(row.bytes <= 24 * 1024);
+}
 console.log('ok   seven original recipes: reproducible, distinct, seamless');
 
 const rows = [];

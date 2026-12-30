@@ -1,7 +1,7 @@
 
 ## Material pipeline: three native placements — 2026-12-30
 
-Software Chromium in the cloud container. `node tests/material-production.cjs` and `... phone`: three placements each, equal draws, triangles, geometry and textures between matched views, under the existing ceilings, atlas freed after leaving, no page errors. `node tests/material-library.mjs` passes. Full `tests/budget.cjs`, physical devices and frame rate not run. Pictures and limits: [material pipeline](docs/MATERIAL_PIPELINE.md#evidence).
+Software Chromium in the cloud container. `node tests/material-production.cjs` and `... phone`: three placements each, equal draws, triangles, geometry and textures between matched views, under the existing ceilings, atlas freed after leaving, no page errors. `node tests/material-library.mjs` passes. Repeated with the four CC0 scans loaded, same results. Physical devices and frame rate not run. Pictures and limits: [material pipeline](docs/MATERIAL_PIPELINE.md#evidence).
 
 ## Sevenbridge memory: fixed on main's code, and the check replaced — 2026-12-30
 

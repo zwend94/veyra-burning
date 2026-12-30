@@ -279,6 +279,10 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `compact-port-upper` | Partial | Compact Port–Market seam, js/compact-frontage.js (native authored facade; branch-only until actual compact runtime acceptance). Zenith assessment: original architectural scale exhibit or native-only exception pending station coordinator. |
 | `compact-market-upper` | Partial | Compact Port–Market seam, js/compact-frontage.js (native authored facade; branch-only until actual compact runtime acceptance). Zenith assessment: original architectural scale exhibit or native-only exception pending station coordinator. |
 | `relay-brushed-panels` | Material | Texture registry; not a GLB placement. |
+| `material-masonry` | Material | Masonry layer: Ashwater dwelling. |
+| `material-leather` | Material | Leather layer: dining booth upholstery. |
+| `material-metal` | Material | Metal layer: booth and freighter fittings. |
+| `material-industrial` | Material | Industrial layer: Cinder Dock freighter plate. |
 | `kharuun-packed-sand` | Material | Texture registry; not a GLB placement. |
 
 | `fauna-saltback` | Mounted | Native planetary wildlife, Kharuun Ashwater scrub (source consumer; rendered acceptance pending). |

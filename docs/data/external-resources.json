@@ -101,9 +101,13 @@
         {
           "date": "2026-12-29",
           "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        },
+        {
+          "date": "2026-12-30",
+          "event": "Owner instruction, 2026-12-30, relayed to the material pipeline session: prioritize free, commercially usable assets across graphics pipelines. Added material-leather, material-metal, material-industrial."
         }
       ],
-      "approvalScope": "Existing relay-brushed-panels WebP conversion only; no other ambientCG files approved here."
+      "approvalScope": "Existing relay-brushed-panels WebP conversion only; no other ambientCG files approved here. Also the packed material atlas layers material-leather, material-metal, material-industrial, each with its own pinned hash and origin row."
     },
     {
       "id": "axe-core",
@@ -1865,9 +1869,13 @@
         {
           "date": "2026-12-30",
           "event": "Owner authorized assets from free resources; twelve models taken in, converted, placed and verified in software WebGL."
+        },
+        {
+          "date": "2026-12-30",
+          "event": "Owner instruction, 2026-12-30, relayed to the material pipeline session: prioritize free, commercially usable assets across graphics pipelines. Added material-masonry."
         }
       ],
-      "approvalScope": "The kharuun-packed-sand WebP conversion and the Footings prop conversions of Barrel_01, industrial_storage_cart, metal_jerrycan, metal_stool_01, metal_tool_chest, mid_century_lounge_chair, old_military_crate, portable_generator, portable_welding_cart, sofa_02, vintage_radio_transceiver, worn_metal_rack. Further items need their own pinned hashes and origin rows; no live API use in the game.",
+      "approvalScope": "The kharuun-packed-sand WebP conversion and the Footings prop conversions of Barrel_01, industrial_storage_cart, metal_jerrycan, metal_stool_01, metal_tool_chest, mid_century_lounge_chair, old_military_crate, portable_generator, portable_welding_cart, sofa_02, vintage_radio_transceiver, worn_metal_rack. Further items need their own pinned hashes and origin rows; no live API use in the game. Also the packed material atlas layers material-masonry, each with its own pinned hash and origin row.",
       "approvedBy": "Repository owner, 2026-12-30 session instruction to add assets from free resources; integration delegated to the session lead"
     },
     {
@@ -3944,6 +3952,42 @@
       "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
       "scope": "Habes crowd clothing, owner-approved source scope. The garments are original and Apache-2.0; they are fitted to the CC0-1.0 source body.",
       "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "material-masonry",
+      "resourceId": "poly-haven",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://polyhaven.com/license",
+      "credit": "Rob Tuytel / Poly Haven",
+      "scope": "Packed material atlas layer for three native placements; current scope only."
+    },
+    {
+      "assetId": "material-leather",
+      "resourceId": "ambientcg",
+      "kind": "source-archive",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://docs.ambientcg.com/license/",
+      "credit": "Lennart Demes / ambientCG",
+      "scope": "Packed material atlas layer for three native placements; current scope only."
+    },
+    {
+      "assetId": "material-metal",
+      "resourceId": "ambientcg",
+      "kind": "source-archive",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://docs.ambientcg.com/license/",
+      "credit": "Lennart Demes / ambientCG",
+      "scope": "Packed material atlas layer for three native placements; current scope only."
+    },
+    {
+      "assetId": "material-industrial",
+      "resourceId": "ambientcg",
+      "kind": "source-archive",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://docs.ambientcg.com/license/",
+      "credit": "Lennart Demes / ambientCG",
+      "scope": "Packed material atlas layer for three native placements; current scope only."
     }
   ]
 }

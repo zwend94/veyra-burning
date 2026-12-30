@@ -11,6 +11,9 @@
           "users": 1,
           "baked": [
             "masonry"
+          ],
+          "scanned": [
+            "masonry"
           ]
         }
       ]
@@ -43,20 +46,24 @@
           "baked": [
             "leather",
             "metal"
+          ],
+          "scanned": [
+            "leather",
+            "metal"
           ]
         }
       ]
     },
     "before": {
       "draws": 85,
-      "ktris": 607,
+      "ktris": 601,
       "geometries": 78,
       "textures": 22,
       "heapMB": 179.3
     },
     "after": {
       "draws": 85,
-      "ktris": 607,
+      "ktris": 601,
       "geometries": 78,
       "textures": 22,
       "heapMB": 179.3
@@ -73,6 +80,10 @@
           "size": 128,
           "users": 2,
           "baked": [
+            "industrial",
+            "metal"
+          ],
+          "scanned": [
             "industrial",
             "metal"
           ]

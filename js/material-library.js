@@ -4,16 +4,24 @@
 import * as T from './vendor/three/build/three.module.min.js';
 import { FAMILIES, bakeLayer } from './material-recipes.js';
 
-// Metres covered by one tile (one number, or [across, up]) and how strongly each channel is applied.
+// Metres covered by one recipe tile (one number, or [across, up]) and how strongly each channel is applied.
 // Masonry and industrial tiles are whole multiples of the sandstone and hull finish cells, so joints coincide.
 export const FAMILY_LOOK = Object.freeze({
   masonry: { metres: [5.1 / 1.15, 4.92 / 1.15], albedo: .34, rough: .12, relief: .030 },
   metal: { metres: 1.0, albedo: .22, rough: .22, relief: .004 },
   glass: { metres: 1.6, albedo: .08, rough: .10, relief: .002 },
   fabric: { metres: .5, albedo: .22, rough: .10, relief: .006 },
-  leather: { metres: .7, albedo: .24, rough: .22, relief: .010 },
+  leather: { metres: .7, albedo: .34, rough: .22, relief: .014 },
   pavement: { metres: 2.0, albedo: .32, rough: .14, relief: .024 },
-  industrial: { metres: [6.4, 7], albedo: .36, rough: .20, relief: .022 },
+  industrial: { metres: [6.4, 7], albedo: .20, rough: .20, relief: .004 },
+});
+// CC0 scans (tools/materials/pack-cc0.py, assets/CREDITS.md) replace a recipe's layer once they load;
+// the recipe stays as the fallback. metres: one tile of the scan.
+export const SCANS = Object.freeze({
+  masonry: { path: 'assets/textures/material-masonry.webp', metres: 3 },
+  leather: { path: 'assets/textures/material-leather.webp', metres: 1.5 },
+  metal: { path: 'assets/textures/material-metal.webp', metres: 1 },
+  industrial: { path: 'assets/textures/material-industrial.webp', metres: 4 },
 });
 // Regional variation is uniforms only: tile size, wear strength and a slight cast.
 export const REGIONS = Object.freeze({
@@ -42,8 +50,32 @@ export function setMaterialTier(quality) {
 export const atlasSize = tier => tier > 0 ? 256 : 128;
 
 // Layers bake on first use, so a model never waits for families it does not wear.
-const atlases = new Map(); // size -> { texture, users, baked }
-export const atlasStats = () => [...atlases].map(([size, a]) => ({ size, users: a.users, baked: [...a.baked] }));
+const atlases = new Map(); // size -> { texture, users, baked, scanned, tiles }
+export const atlasStats = () => [...atlases].map(([size, a]) => ({ size, users: a.users, baked: [...a.baked], scanned: [...a.scanned] }));
+const pair = metres => [metres].flat().length > 1 ? metres : [metres, metres];
+
+// The strip holds albedo, roughness and height one above the other; they become the layer's R, G and B.
+async function loadScan(atlas, size, family) {
+  const scan = SCANS[family];
+  if (!scan || typeof createImageBitmap !== 'function') return;
+  try {
+    const response = await fetch(new URL('../' + scan.path, import.meta.url));
+    if (!response.ok) return;
+    const bitmap = await createImageBitmap(await response.blob(), { colorSpaceConversion: 'none' });
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = size;
+    const context = canvas.getContext('2d', { willReadFrequently: true }), third = bitmap.height / 3;
+    const data = atlas.texture.image.data, offset = FAMILIES.indexOf(family) * size * size * 4;
+    for (let c = 0; c < 3; c++) {
+      context.drawImage(bitmap, 0, c * third, bitmap.width, third, 0, 0, size, size);
+      const pixels = context.getImageData(0, 0, size, size).data;
+      for (let i = 0; i < size * size; i++) data[offset + i * 4 + c] = pixels[i * 4];
+    }
+    bitmap.close();
+    if (atlases.get(size) !== atlas) return; // released while loading
+    atlas.tiles[family].value.set(...pair(scan.metres));
+    atlas.scanned.add(family); atlas.texture.needsUpdate = true;
+  } catch { /* offline or undecodable: the baked recipe stays */ }
+}
 function acquireAtlas(size, family) {
   let atlas = atlases.get(size);
   if (!atlas) {
@@ -52,11 +84,13 @@ function acquireAtlas(size, family) {
     texture.wrapS = texture.wrapT = T.RepeatWrapping;
     texture.magFilter = T.LinearFilter; texture.minFilter = T.LinearMipmapLinearFilter;
     texture.generateMipmaps = true; texture.anisotropy = 4;
-    atlases.set(size, atlas = { texture, users: 0, baked: new Set() });
+    atlases.set(size, atlas = { texture, users: 0, baked: new Set(), scanned: new Set(), tiles: {} });
   }
   if (!atlas.baked.has(family)) {
     bakeLayer(family, size, atlas.texture.image.data, FAMILIES.indexOf(family) * size * size * 4);
     atlas.baked.add(family); atlas.texture.needsUpdate = true;
+    atlas.tiles[family] = { value: new T.Vector2(...pair(FAMILY_LOOK[family].metres)) };
+    loadScan(atlas, size, family);
   }
   atlas.users++;
   return atlas;
@@ -74,7 +108,6 @@ export function applyMaterial(material, family, region = 'veyra', shared = mater
   const look = FAMILY_LOOK[family], place = REGIONS[region];
   if (!look || !place) throw new Error('Unknown material family or region: ' + family + '/' + region);
   if (!material.isMeshStandardMaterial || material.userData.materialFamily) return material;
-  const [across, up] = [look.metres].flat().length > 1 ? look.metres : [look.metres, look.metres];
   const size = atlasSize(materialDetail.tier), atlas = acquireAtlas(size, family);
   material.userData.materialFamily = family;
   const released = () => { material.removeEventListener('dispose', released); releaseAtlas(size); };
@@ -83,16 +116,16 @@ export function applyMaterial(material, family, region = 'veyra', shared = mater
   material.onBeforeCompile = (s, r) => {
     previous.call(material, s, r);
     Object.assign(s.uniforms, { vMatAtlas: { value: atlas.texture }, vMatAmount: materialDetail.amount,
-      vMatShared: shared, vMatRelief: materialDetail.relief });
+      vMatShared: shared, vMatRelief: materialDetail.relief, vMatTile: atlas.tiles[family] });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMatP;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMatP=transformed;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vMatP; uniform mediump sampler2DArray vMatAtlas; uniform float vMatAmount, vMatShared, vMatRelief; vec3 vMat=vec3(0.);`)
+varying vec3 vMatP; uniform mediump sampler2DArray vMatAtlas; uniform float vMatAmount, vMatShared, vMatRelief; uniform vec2 vMatTile; vec3 vMat=vec3(0.);`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 { // one fetch, projected on the dominant face, in model metres
   vec3 n=abs(cross(dFdx(vMatP),dFdy(vMatP)));
   vec2 u=n.y>max(n.x,n.z)?vMatP.xz:(n.x>n.z?vMatP.zy:vMatP.xy);
-  vMat=(texture(vMatAtlas,vec3(u/vec2(${num(across * place.scale)},${num(up * place.scale)}),${num(FAMILIES.indexOf(family))})).rgb*2.-1.)*vMatAmount*vMatShared;
+  vMat=(texture(vMatAtlas,vec3(u/(vMatTile*${num(place.scale)}),${num(FAMILIES.indexOf(family))})).rgb*2.-1.)*vMatAmount*vMatShared;
   ${dark ? 'vMat*=1.-smoothstep(.3,.55,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)));' : ''}
   diffuseColor.rgb*=(1.+vMat.r*${num(look.albedo * place.wear)})*mix(vec3(1.),vec3(${place.tint.map(num)}),vMatAmount*vMatShared);
 }`)
