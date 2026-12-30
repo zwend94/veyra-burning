@@ -120,6 +120,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/archive/ZENITH_VISUAL_PASS.md](archive/ZENITH_VISUAL_PASS.md) — Zenith visual overhaul pass, 2026-12-27 (archived evidence).
 - [docs/archive/RELEASE_RECONCILIATION_2026-12-27.md](archive/RELEASE_RECONCILIATION_2026-12-27.md) — consolidated release ledger, 2026-12-27 (archived evidence).
 - [docs/LIVING_GALAXY.md](LIVING_GALAXY.md) — Living Galaxy overhaul handoff. Historical; verify its status before relying on it.
+- [docs/MATERIAL_PIPELINE.md](MATERIAL_PIPELINE.md) — material recipes, shared atlas, assignments, tiers and their checks.
 - [docs/GRAPHICS_PIPELINE_REMEDIATION.md](GRAPHICS_PIPELINE_REMEDIATION.md) — native surface finish remediation record. Historical; verify its status before relying on it.
 - [docs/DOCUMENT_RECONCILIATION_2026-12-27.md](DOCUMENT_RECONCILIATION_2026-12-27.md)
 - [docs/DOCUMENT_RECONCILIATION_2026-12-27_FINAL.md](DOCUMENT_RECONCILIATION_2026-12-27_FINAL.md)

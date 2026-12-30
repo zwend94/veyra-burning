@@ -10,6 +10,10 @@ The following exact previous snapshots are retained as historical evidence, not 
 
 # Current verified takeover handoff — 2026-12-29
 
+## Material pipeline, 2026-12-30
+
+Draft PR #515 (`feature/material-production`): original material recipes and three native examples, not merged or deployed. Merge steps for the integration coordinator are in the PR description. How to extend it, costs and limits: [material pipeline](docs/MATERIAL_PIPELINE.md). Open: owner visual review and physical devices.
+
 ## Natural-environment assets, draft, 2026-12-30
 
 Branch `feature/natural-asset-production`, draft PR, not merged or deployed. Reusable generators for plants, rocks and formations in `js/natural-*.js`, with three native habitat placements (Kharuun scree, Chandra west orchard, Habes avenue gardens), one draw call per set. #502 has merged and main is merged in; the kits are not yet named by a planet package. Start with [docs/NATURAL_ASSETS.md](docs/NATURAL_ASSETS.md): it lists what is ready to merge, the coordinator's steps and what is not done (no fal/Magnific/Blender pass, no physical device).
@@ -40,6 +44,7 @@ The existing #502 branch combines the planet packages, Foundry aisle paint from 
 #514 is merged into main. Odessa and the Halden crowd play Blender-authored clips over the shared rig; see [ANIMATION_PIPELINE.md](docs/ANIMATION_PIPELINE.md) for use, limits and next steps. Stopped there on purpose: expanding to more people needs the owner to ask.
 
 Merged by #523: `tools/animation/retarget.py` converts clips from a CC0 pack; `sit` and `explain` are converted, the rest stay authored.
+
 
 ## Sevenbridge memory, 2026-12-30
 

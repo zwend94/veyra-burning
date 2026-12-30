@@ -6,7 +6,8 @@ import { checkAssetBudget, lowMemoryAssets } from './asset-budget.js';
 import { inspectGltfAsset } from './asset-gltf-profile.js';
 import { ASSET_QUALITY } from './asset-quality.js';
 import './regional-asset-variants.js';
-import { finishProfile, canFinish, applyRigidFinish } from './surface-finish.js';
+import { finishProfile, canFinish, applyRigidFinish, surfaceFinish } from './surface-finish.js';
+import { applyMaterialSet } from './material-library.js';
 
 const CAP=256*1024,MAX_NODES=48,WIDTH={SCALAR:1,VEC3:3,VEC4:4},MATERIALS=3;
 // A larger manifest is metadata only. Models remain lazy and ref-counted;
@@ -337,6 +338,7 @@ export function createAssetLibrary({fetcher=(...a)=>fetch(...a),root=ROOT,budget
         decoded=decodeLibraryGLB(b,finishProfile(info));
         if(decoded.triangles!==info.triangles||decoded.draws!==info.draws){decoded.dispose();err('manifest geometry mismatch');}
       }
+      applyMaterialSet(decoded.scene,info,surfaceFinish.amount);
       return decoded;
     },signal);
   }
