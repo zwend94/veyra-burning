@@ -61,11 +61,33 @@ assert.ok(draws <= 30, 'draws ' + draws); assert.ok(tris < 760000, 'triangles ' 
 }
 // ---- people and stories
 const go = k => pos.copy(V3(S.spotXZ(k)[0], D.height(...S.spotXZ(k)), S.spotXZ(k)[1])), press = (k, label) => { go(k); tick(); const h = handles.filter(h => h.zone === 'chandra' && h.pos.distanceTo(pos) < h.r && (!label || h.label.includes(label))).sort((a, b) => a.pos.distanceTo(pos) - b.pos.distanceTo(pos))[0]; assert.ok(h, `prompt at ${k} ${label || ''}`); h.f(); }, pick = t => { const o = opts.find(o => o.t.includes(t)); assert.ok(o, `option "${t}" in ${opts.map(o => o.t).join(' | ')}`); assert.ok(!o.off, 'enabled: ' + t); o.f?.(); }, st = () => S.cleanSeven(G.flags.sevenbridge);
+// Actual registered tea-house interaction: clean state, separate ordinary
+// council choices via dialogue, real slot reload, read-only return/menu.
+const checkMirabel = (expected,letter=false) => {
+ const before=JSON.stringify(snapshot()),writes=saves;
+ press('mirabel');assert.match(line,expected);assert.equal(line.includes('folded beside the till'),letter);
+ assert.ok(opts.some(o=>o.t==='Browse the menu'));pick('Browse the menu');assert.equal(shop,'chandra-mirabel-tea');
+ assert.equal(JSON.stringify(snapshot()),before,'return dialogue/menu prompt makes no RPG, economy, journal or flags change');
+ assert.equal(saves,writes,'read-only greeting must not save');
+};
+{
+ const original=structuredClone(snapshot());
+ checkMirabel(/Sit anywhere/);assert.doesNotMatch(line,/kilns closed|fires go out|filter towers/);
+ for(const [motion,member,promise,ballot,expect] of [
+  ['close','hestia','air readings','kilns leave',/canal is clear/],
+  ['keep','cosimo','Quiet on the water','pay for filters',/filter towers are humming/],
+ ]){
+  press('clerk');pick('Sit in the ninth');press(member);pick(promise);press('vote');pick(ballot);
+  assert.equal(st().motion,motion);assert.equal(slots.read(1).flags.sevenbridge.motion,motion);reload();
+  checkMirabel(expect);assert.ok(slots.write(1,original));reload();
+ }
+}
 {
   const votes = {}; const ps = Object.keys(S.PROMISES); for (let i = 0; i < 81; i++) { let k = i; const p = {}; for (const q of ps) { p[q] = [null, 'a', 'b'][k % 3]; k = k / 3 | 0; } if (S.spent(p) <= S.PURSE) for (const m in S.MOTIONS) (votes[m] ??= new Set()).add(S.votes(p, m)); } for (const m in S.MOTIONS) { assert.ok(!votes[m].has(0)); assert.ok(Math.max(...votes[m]) >= 5, 'can carry ' + m); } assert.ok(votes.hours.has(9)); assert.ok(S.votes({}, 'close') < 5 && S.votes({}, 'hours') < 5 && S.votes({}, 'keep') < 5, 'nothing passes without bargaining');
   press('vote'); assert.equal(st().step, 0); press('clerk'); pick('Sit in the ninth'); assert.equal(st().step, 1); press('vote'); assert.ok(opts.filter(o => o.off).length === 3);
   press('nela'); pick('License the night boats'); press('cosimo'); assert.match(line, /count to nine without me/); pick('Repair the playhouse'); press('cosimo'); press('clerk'); assert.match(line, /of 9/); pick('Strike every promise'); assert.equal(Object.values(st().promises).filter(Boolean).length, 0);
   press('berit'); pick('wages'); press('hestia'); pick('air readings'); press('nela'); pick('Dredge'); press('hestia'); assert.ok(opts.find(o => o.t.includes('fuel fund')).off, 'the purse is finite'); const c0 = G.credits; press('vote'); const nine = opts.find(o => o.t.includes('day only')); assert.match(nine.t, /9 of 9/); pick('day only'); assert.equal(st().step, 2); assert.equal(st().motion, 'hours'); assert.ok(st().all); assert.equal(G.credits, c0 + 1750); assert.ok(value('chandra-hestia') > 0); assert.ok(Object.keys(G.flags.econ.lasting).some(k => k.startsWith('sevenbridge-vote')));
+  reload();checkMirabel(/fires go out at dusk/);
   press('vote'); assert.equal(opts.length, 1); for (const k of ['clerk', 'berit', 'nela', 'cosimo', 'hestia']) { press(k); assert.ok(line.length > 40); }
   for (const m of ['close', 'keep']) { let s = S.cleanSeven({ step: 1 }); for (const [k, w] of m === 'close' ? [['hestia', 'a']] : [['cosimo', 'a']]) s = S.promise(s, k, w); const r = S.callVote(s, m); assert.equal(r.motion, m); const f = {}; applySevenTerms(f, r); applySevenTerms(f, r); assert.equal(Object.keys(f.econ.lasting).length, 2); } ok('The Borrowed Chair: bargaining, a finite purse, all three motions');
 }
@@ -75,7 +97,7 @@ const go = k => pos.copy(V3(S.spotXZ(k)[0], D.height(...S.spotXZ(k)), S.spotXZ(k
   pick('Take the four');assert.equal(st().post,true);assert.equal(saves,acceptedAt+1);assert.equal(value('chandra-anselm',slots.read(1).flags),6);
   staleAccept();assert.equal(saves,acceptedAt+1);reload();assert.equal(value('chandra-anselm'),6);staleAccept();assert.equal(saves,acceptedAt+1);
   press('letters', 'letters in your satchel'); assert.match(line, /thumbprint/); const c0 = G.credits, xp0=G.rpg.xp;
-  press('mirabel'); pick('Offer an undelivered'); pick('scented'); assert.match(line, /somebody else/); assert.equal(st().letters, 0);assert.equal(G.credits,c0);assert.equal(G.rpg.xp,xp0);
+  press('mirabel'); pick('Offer an undelivered'); pick('scented'); assert.match(line, /somebody else/); assert.equal(st().letters, 0);assert.equal(G.credits,c0);assert.equal(G.rpg.xp,xp0);checkMirabel(/fires go out at dusk/);assert.ok(opts.some(o=>o.t.includes('Offer an undelivered')));
   for (const [i,[k,t]] of [['mirabel','ring stain'],['berit','rattles'],['cosimo','scented'],['wren','thin one']].entries()) {
     const relationship=value('chandra-'+k),writes=saves,previousNotes=journalSave().log.filter(l=>/Delivered a letter/.test(l.text)).length;
     press(k);const oldOffer=opts.find(o=>o.t.includes('Offer an undelivered')).f;pick('Offer an undelivered');const oldDelivery=opts.find(o=>o.t.includes(t)).f;
@@ -85,6 +107,7 @@ const go = k => pos.copy(V3(S.spotXZ(k)[0], D.height(...S.spotXZ(k)), S.spotXZ(k
     const stable=JSON.stringify(snapshot());oldOffer();oldDelivery();assert.equal(JSON.stringify(snapshot()),stable);assert.equal(saves,writes+1);
     reload();assert.equal(value('chandra-'+k),Math.min(100,relationship+12));assert.equal(G.rpg.xp,xp0+45*(i+1));
     oldOffer();oldDelivery();assert.equal(saves,writes+1);press(k);assert.ok(!opts.some(o=>o.t.includes('Offer an undelivered')));
+    if(k==='mirabel')checkMirabel(/fires go out at dusk/,true);
   }
   assert.equal(st().letters, 15); assert.equal(G.credits, c0 + 480); press('anselm'); assert.equal(G.credits, c0 + 1000); assert.equal(G.rpg.xp,xp0+330);reload();
   press('anselm'); assert.equal(G.credits, c0 + 1000);assert.equal(G.rpg.xp,xp0+330);ok('Dead Letters: wrong hands refused; acceptance and each actual delivery persist XP, relationship, note and payment in one Format 2 save; no stale or repeated payment');
