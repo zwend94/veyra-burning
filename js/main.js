@@ -4,7 +4,9 @@ import {createPublicExhibition} from './public-exhibitions.js';
 import { THREE, G, V3, Kit, clamp, rand, pick, smooth, angDelta } from './core.js';
 import { gameplayMetrics } from './gameplay-metrics.js';
 import { scenicRegions, surfaceFlightAltitude } from './flight-hud.js';
-import { newFrameBudget, observeFrameBudget, clearFramePressure, awaitInitialGpuFrame, seedMeasuredGpuFrame } from './frame-budget.js';
+import { awaitInitialGpuFrame } from './frame-budget.js';
+import { createRenderService, createWebGLBackend } from './render-service.js';
+import { createZoneSession } from './zone-session.js';
 import { lineClear, roots, zoneRoot, addProvider, raycast, groundAt, solid } from './world.js';
 import { DISTRICTS, buildDistrict } from './districts.js';
 import {applyCompactCityLOD} from './compact-city-lod.js';
@@ -12,7 +14,7 @@ import { createHaldenSanctuary, sanctuaryMap } from './halden-sanctuary.js';
 import { syncContracts, openContracts } from './contracts.js';
 import { openPhoto } from './photo.js';
 import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from './city.js';
-import { buildSpace, updateSpace, caps, CAPS, BELT, killCap, reviveCap, PC, PR, fleetDetail } from './space.js';
+import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, caps, CAPS, BELT, killCap, reviveCap, PC, PR, fleetDetail } from './space.js';
 import { createCapitalFacility } from './capital-facility.js';
 import { buildCapital } from './capitals.js';
 import { configureWritRuntime, sync as syncWrit, WRIT } from './open-muster.js';
@@ -57,7 +59,7 @@ import { device } from './hints.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 import { RADIO, ADDRESS } from './lines.js';
-import { allPlanets, allOrbits, chartedPlanetsFrom, orbitJump, localCampaignFor, orbitFor, registerOrbit, surfaceFor, zoneFor, findPlace, savedPlace, planetTransit, prepareZone } from './universe.js';
+import { allPlanets, allOrbits, chartedPlanetsFrom, orbitJump, localCampaignFor, orbitFor, registerOrbit, surfaceFor, zoneFor, findPlace, savedPlace, planetTransit, destinationsFrom, prepareZone } from './universe.js';
 import { planetRegistry, remoteView } from './map-remote.js';
 import { apparentPoint } from './celestial.js';
 import { createCelestialView } from './celestial-view.js';
@@ -92,14 +94,12 @@ import { rainMesh, updateWeather } from './weather.js';
 import { graphicsLevel } from './graphics-quality.js';
 import { graphicsResources, sampleGraphicsFrame } from './graphics-diagnostics.js';
 import { placeSunShadow } from './shadow-anchor.js';
-import { renderProfile } from './render-profile.js';
-import { createGameComposer, drawGameComposer } from './game-composer.js';
 import { createPrologue, PROLOGUE_PILOT_LOOK } from './prologue.js';
 import { acquireAsset, setAssetRenderer } from './asset-library.js';
 import { makeBridgeFilm } from './prologue-bridge.js';
 import { createPreludeCueGate } from './prelude-cue-gate.js';
 import { createCampaignCinematics, allowedCinematicRail } from './campaign-cinematics.js';
-import { prologueCheckpoint, PROLOGUE_TITLE } from './prologue-state.js';
+import { prologueCheckpoint, prologueRequiredZone, PROLOGUE_TITLE } from './prologue-state.js';
 import { stowBlade } from './melee.js';
 
 registerOrbit({
@@ -108,7 +108,7 @@ registerOrbit({
   dockPolicy: (pl, state) => pl.cap.faction === 'dominion' && !state.flags.gensDead
     ? { ok: false, why: 'Dock shielded. Break the ring generators first.' } : { ok: true, why: '' },
   destroyCapital: killCap,
-  init: buildVeyraOrbit, load: veyraOperations.load, unload: ()=>{fleetDetail.clear();zenithDressing?.clear();zenithFurnishingDressing?.clear();veyraOperations.unload();},
+  init: buildVeyraOrbit, load() { loadSpaceHulls(); veyraOperations.load(); }, unload: ()=>{fleetDetail.clear();zenithDressing?.clear();zenithFurnishingDressing?.clear();veyraOperations.unload();},
   operations: veyraOperations,
   refresh() {
     for (const id of ['vigil', 'censure']) if (!caps[id].alive) reviveCap(caps[id]);
@@ -128,10 +128,10 @@ G.quality = graphicsLevel(G.quality);
 G.mapFilter = { places: true, objectives: true, enemies: true, ...G.mapFilter };
 
 window.VBTelemetry?.setContext(() => ({zone:G.zone, quality:G.quality, mode:G.mode}));
-let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' }); setAssetRenderer(renderer); }
+let backend;
+try { backend = createWebGLBackend(cv); setAssetRenderer(backend.renderer); }
 catch (e) { window.VBTelemetry?.capture('webgl-init',e); throw e; }
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
+const { renderer } = backend;
 const scene = new THREE.Scene(), cam = G.cam = new THREE.PerspectiveCamera(62, 1, .3, 130000); scene.fog = new THREE.FogExp2(0xe08a58, .00045); for (const { zone } of [...allPlanets(), ...allOrbits()]) zoneRoot(zone);
 for (const [id, root] of Object.entries(roots)) { root.visible = id === G.zone; scene.add(root); }
 scene.add(fxRoot, sky, cam, rainMesh);
@@ -145,41 +145,10 @@ const lamps = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffffff, 0, 
   for (let i = 0; i < n; i++) { const y = g.attributes.position.getY(i) / 10; y > 0 ? t.lerpColors(B, A, Math.pow(y, .5)) : t.lerpColors(B, D, Math.min(1, -y * 3)); t.toArray(col, i * 3); } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); e.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(e, .02).texture; scene.environmentIntensity = .38; pm.dispose();
 }
-let composer, cine, scale = 1, frameBudget = newFrameBudget();
-let renderOverrides = {}, adaptiveShaderTier, activeRenderProfile = renderProfile(G.quality);
-function configureGraphics(options = {}) {
-  renderOverrides = { ...options };
-  adaptiveShaderTier = undefined;
-  frameBudget = newFrameBudget();
-  scale = 1;
-  makeComposer();
-  return { ...activeRenderProfile };
-}
-function makeComposer() {
-  activeRenderProfile = renderProfile(G.quality, {
-    ...renderOverrides, shaderTier: adaptiveShaderTier ?? renderOverrides.shaderTier,
-  });
-  const { shaderTier, shadowSize, localLights } = activeRenderProfile;
-  if (composer) {
-    for (const pass of composer.passes) pass.dispose();
-    composer.dispose();
-  }
-  composer = cine = null;
-  if (shaderTier > 0) ({ composer, cine } = createGameComposer(renderer, scene, cam, shaderTier));
-  const shadow = lights.sun.shadow;
-  const extent = Math.min(shadowSize || 1, renderer.capabilities.maxTextureSize);
-  lights.sun.castShadow = shadowSize > 0;
-  if (!lights.sun.castShadow || shadow.mapSize.x !== extent) {
-    shadow.map?.dispose();
-    shadow.map = null;
-  }
-  shadow.mapSize.setScalar(extent);
-  lamps.forEach((lamp, i) => { lamp.visible = i < localLights; });
-  orbitFor(G.zone)?.updateGlobeQuality?.();
-  size();
-}
-function size() { const w = innerWidth, h = innerHeight, r = Math.min(devicePixelRatio || 1, activeRenderProfile.pixelRatio) * scale; cam.aspect = w / h; cam.updateProjectionMatrix(); renderer.setDrawingBufferSize(w, h, r); if (composer) { composer.setPixelRatio(r); composer.setSize(w, h); } fxRoot.userData.h.value = h * r / 2 / Math.tan(cam.fov * Math.PI / 360); }
-addEventListener('resize', size);
+const view = createRenderService({ backend, scene, camera: cam, sun: lights.sun, lamps, quality: () => G.quality,
+  onProfile: () => orbitFor(G.zone)?.updateGlobeQuality?.(),
+  onResize: pixels => { fxRoot.userData.h.value = pixels / 2 / Math.tan(cam.fov * Math.PI / 360); } });
+addEventListener('resize', view.resize);
 
 // ------------------------------------------------------------ places
 const rest = () => new Promise(r => setTimeout(r));
@@ -282,7 +251,7 @@ G.api = {
   arriveOrbit(v, target) {
     const route = orbitJump(G.zone, target);
     if (!route || (G.prologueActive && (prologue.stage !== 'chart' || target.zone !== 'kharuun')) || G.veh !== v || G.mode !== 'fly' || !P.alive || !v.D.space || v.zone !== G.zone || G.crossing) return false;
-    setZone(route.zone);
+    try { zones.enter(route.zone); } catch (error) { zones.block(route.zone, error); return false; }
     v.zone = route.zone; zoneRoot(route.zone).add(v.group);
     ui.banner(orbitFor(route.zone).name, 'Continue toward the planet to descend');
     return true;
@@ -328,45 +297,40 @@ const saves = {
   },
 };
 const showTitle = () => ui.title({ canContinue: !!disk.recent(), slots: disk.list, onRestore: n => { const ok = disk.restore(n); setTimeout(showTitle, 0); return ok; }, onNew: n => begin(true, n), onPrologue: n => begin(true, n, true), onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
-const saveSet = changed => { store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey, anonymousMetrics: G.anonymousMetrics === true }); gameplayMetrics.consent(G.anonymousMetrics === true); audio.setVolume(G.volume); if (changed === 'quality' || G._q !== G.quality) { G._q = G.quality; adaptiveShaderTier = undefined; scale = 1; frameBudget = newFrameBudget(); makeComposer(); } };
-function setZone(z) {
-  const changed = G.zone !== z;
-  const metricsStarted = changed && gameplayMetrics.active ? performance.now() : 0;
-  if (changed) campaignFilm.cancel();
-  if (changed) {
-    if (G.zone === 'city') { releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); suspendFootGolf(); publicExhibition?.suspend(); haldenSanctuary?.suspend(); }
+const saveSet = changed => { store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey, anonymousMetrics: G.anonymousMetrics === true }); gameplayMetrics.consent(G.anonymousMetrics === true); audio.setVolume(G.volume); if (changed === 'quality' || G._q !== G.quality) { G._q = G.quality; view.reset(); } };
+let zoneStarted = 0;
+const zones = createZoneSession({ state: G, onError: reportWorldLoad, hooks: {
+  depart(from) {
+    zoneStarted = gameplayMetrics.active ? performance.now() : 0;
+    campaignFilm.cancel();
+    if (from === 'city') { releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); suspendFootGolf(); publicExhibition?.suspend(); haldenSanctuary?.suspend(); }
     clearZone();
-    zoneFor(G.zone)?.unload?.();
-  }
-  G.zone = z;
-  ownedCapital.sync(z);
-  syncWrit(z);
-  if(z==='city')ensureSurfaceRoads();
-  const activeRoot = zoneRoot(z);
-  if (!activeRoot.parent) scene.add(activeRoot);
-  for (const [id, root] of Object.entries(roots)) root.visible = id === z;
-  const zone = zoneFor(z);
-  sky.visible = !zone?.localSky;
-  G.target = null;
-  if (zone?.clearHeat) G.heat = 0;
-  if (changed) zone?.load?.();
-  zone?.refresh?.();
-  denT = 1;
-  dens.clear();
-  audio.ambience(z);
-  if (changed && gameplayMetrics.active) { gameplayMetrics.scene(z); gameplayMetrics.load(performance.now() - metricsStarted); }
-}
-function reportWorldLoad(zone, error) {
+  },
+  mount(z, zone) {
+    if (z !== 'space' && surfaceFor(z)?.orbit !== 'space') releaseSpaceHulls();
+    ownedCapital.sync(z);
+    syncWrit(z);
+    if(z==='city')ensureSurfaceRoads();
+    const activeRoot = zoneRoot(z);
+    if (!activeRoot.parent) scene.add(activeRoot);
+    for (const [id, root] of Object.entries(roots)) root.visible = id === z;
+    sky.visible = !zone?.localSky;
+    G.target = null;
+    if (zone?.clearHeat) G.heat = 0;
+  },
+  settled(z, changed) {
+    denT = 1;
+    dens.clear();
+    audio.ambience(z);
+    // Fetch the worlds below while the player is still up here. A failure is
+    // left for the descent itself, which reports it and can retry.
+    if (changed) for (const planet of destinationsFrom(z)) prepareZone(planet.zone)?.catch(() => {});
+    if (changed && gameplayMetrics.active) { gameplayMetrics.scene(z); gameplayMetrics.load(performance.now() - zoneStarted); }
+  },
+} });
+function reportWorldLoad(zone, error, quiet = false) {
   globalThis.VBTelemetry?.capture('world-load', error);
-  ui.toast(`Could not load ${zoneFor(zone)?.name ?? zone}. Please try again.`, 'bad');
-}
-function enterPreparedZone(z) {
-  const preparation = prepareZone(z);
-  if (!preparation) return setZone(z);
-  const from = G.zone;
-  return preparation.then(() => {
-    if (G.zone === from) setZone(z);
-  }, error => reportWorldLoad(z, error));
+  if (!quiet) ui.toast(`Could not load ${zoneFor(zone)?.name ?? zone}. ${error?.code === 'world-import-exhausted' ? 'Reload the game to retry.' : 'Please try again.'}`, 'bad');
 }
 function spawnAt(id, savedZone) {
   haldenSanctuary?.cancel();
@@ -375,14 +339,11 @@ function spawnAt(id, savedZone) {
   if(id===CAPITAL_BERTH && (savedZone==null||savedZone===capitalLocation(G))) ownedCapital.sync(capitalLocation(G));
   if(id===WRIT&&(savedZone==null||savedZone==='space'))syncWrit('space',true);
   const pl = (arguments.length > 1 ? savedPlace(G.places, id, savedZone) : place(id)) || savedPlace(G.places, 'halden', 'city');
-  const preparation = prepareZone(pl.zone);
-  if (preparation) {
-    const from = G.zone, flags = G.flags;
-    return preparation.then(() => {
-      if (G.zone === from && G.flags === flags) return spawnAt(pl.id, pl.zone);
-    }, error => reportWorldLoad(pl.zone, error));
-  }
-  G.resetPowers?.(); hardFoot(); setZone(pl.zone); resetAircraftForSpawn(); const p = padAt(pl), v = makeVehicle(G.ship, pl.zone, V3(p.x, p.y + VEH[G.ship].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); v.owned = true;
+  const flags = G.flags;
+  return zones.whenReady(pl.zone, () => settleAt(pl), { valid: () => G.flags === flags });
+}
+function settleAt(pl) {
+  G.resetPowers?.(); hardFoot(); zones.enter(pl.zone); resetAircraftForSpawn(); const p = padAt(pl), v = makeVehicle(G.ship, pl.zone, V3(p.x, p.y + VEH[G.ship].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); v.owned = true;
   const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, Math.atan2(p.x - s.x, p.z - s.z)); G.last = pl.id; G.lastZone = pl.zone; if (pl.zone === 'city') streamCity(P.pos, true); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : pl.zone);
 }
 let preludeFilm = null;
@@ -436,7 +397,7 @@ const prologue = createPrologue({
   orbit(at, facing) {
     const fromFilm = G.mode === 'cine';
     resetPreludePilot();
-    setZone('space');
+    zones.enter('space');
     const craft = makeVehicle('finch', 'space', at, 0);
     craft.taken = true;
     G.flags.flown = 1; // this session has its own contextual throttle lesson
@@ -449,7 +410,7 @@ const prologue = createPrologue({
   },
   surfaceFlight(at, facing) {
     resetPreludePilot();
-    setZone('kharuun');
+    zones.enter('kharuun');
     const craft = makeVehicle('finch', 'kharuun', at, 0);
     craft.taken = true; G.flags.flown = 1;
     P.pos.copy(at); enter(craft);
@@ -459,7 +420,7 @@ const prologue = createPrologue({
   landingInteraction: interaction,
   ground(at) {
     resetPreludePilot();
-    setZone('kharuun');
+    zones.enter('kharuun');
     const x = at.x - 6, z = at.z + 6, y = groundAt(x, at.y + 2, z);
     makeVehicle('finch', 'kharuun', V3(x, y + VEH.finch.rest, z), 2.8);
     placePlayer(at.x, at.y, at.z, Math.PI);
@@ -496,33 +457,34 @@ function resetPreludePilot() {
 }
 function respawn() { if (prologue.active) { prologue.retry(); lock(); return; } P.alive = true; P.hp = P.maxHp; P.since = 9; clearZone(); clearHeat(); spawnAt(G.last, G.lastZone); missions.onDeath(); lock(); releaseAll(); }
 function unstick() { if (prologue.active) return prologue.retry(); const pl = recoveryPlace() || savedPlace(G.places, 'halden', 'city'); if (pl.zone !== G.zone) return spawnAt(pl.id, pl.zone); const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, 0); }
-const crossingRetry = new Map();
 async function crossing(route) {
   const v = G.veh, from = G.zone;
-  if (!route || performance.now() < (crossingRetry.get(route.zone) ?? 0) || !prologue.permits(from, route.zone) || G.crossing || G.mode !== 'fly' || !P.alive || !v?.D.space || v.zone !== from) return false;
+  if (!route || zones.blocked(route.zone) || !prologue.permits(from, route.zone) || G.crossing || G.mode !== 'fly' || !P.alive || !v?.D.space || v.zone !== from) return false;
   G.crossing = true;
   let faded = false;
   try {
+    // Wait for the world's code in flight, never behind a black screen.
+    const ready = zones.prepare(route.zone);
+    if (ready !== true && (!await ready || G.veh !== v || G.zone !== from || G.mode !== 'fly' || !P.alive)) return false;
     audio.sfx('skip', { vol: .5 });
     faded = await ui.fade(true, .35);
-    if (!faded) return false;
-    const preparation = prepareZone(route.zone);
-    if (preparation) {
-      try { await preparation; }
-      catch (error) {
-        crossingRetry.set(route.zone, performance.now() + 8000);
-        reportWorldLoad(route.zone, error); return false;
-      }
-    }
     // A respawn, landing or a different craft during the fade invalidates it.
     if (!faded || G.veh !== v || G.zone !== from || G.mode !== 'fly' || !P.alive) return false;
     if (route.launchClamp != null) v.pos.y = route.launchClamp;
     const e = new THREE.Euler().setFromQuaternion(v.q, 'YXZ');
     e.z = 0;
-    route.run({ v, e, changeZone: z => {
-      if (z !== route.zone) throw new Error('Surface transition requested an unregistered destination');
-      setZone(z);
-    }, banner: ui.banner });
+    let failure = null;
+    try {
+      route.run({ v, e, changeZone: z => {
+        if (z !== route.zone) throw new Error('Surface transition requested an unregistered destination');
+        try { zones.enter(z); } catch (error) { failure = error; throw error; }
+      }, banner: ui.banner });
+    } catch (error) {
+      // The session has already returned the craft's own world.
+      if (error !== failure || G.zone !== from) throw error;
+      zones.block(route.zone, error);
+      return false;
+    }
     if (G.zone !== route.zone) throw new Error('Surface transition did not enter its destination');
     v.q.setFromEuler(e);
     v.zone = route.zone;
@@ -562,8 +524,9 @@ async function travelOwnedCapital(target) {
   try {
     faded=await ui.fade(true,.35);
     if(!faded||!P.alive||G.flags!==origin.flags||G.mode!=='foot'||G.zone!==from||placeAt(P.pos)?.id!==CAPITAL_BERTH||myShip()!==v)return false;
+    if(!await zones.prepare(target)||G.flags!==origin.flags||G.zone!==from||!P.alive)return false;
     if(!ownedCapital.relocate(target)){ui.toast('Private berth unavailable.','info');return false;}
-    relocated=true;setZone(target);
+    relocated=true;zones.enter(target);
     const pl=ownedCapital.berth.pl,pad=pl.pads[0],point=pl.spots.briefCapitalNav;
     v.zone=target;v.pos.set(pad.x,pad.y+v.D.rest,pad.z);v.vel.set(0,0,0);v.thr=0;
     zoneRoot(target).add(v.group);sync(v);setBox(v);
@@ -574,7 +537,7 @@ async function travelOwnedCapital(target) {
       // A destination lifecycle failure must not strand the player, ship or
       // ownership ledger half-way through a passage. Save only after success.
       G.flags.capitalFleet=origin.ledger;
-      const unchanged=G.zone===from;setZone(from);
+      const unchanged=G.zone===from;zones.enter(from);
       if(unchanged)zoneFor(from)?.load?.();
       if(ownedCapital.berth?.pl.zone!==from)throw error;
       v.zone=from;v.pos.copy(origin.craft);v.q.copy(origin.rotation);v.vel.copy(origin.velocity);v.thr=origin.throttle;
@@ -922,7 +885,7 @@ function radar(h, pl) {
 }
 // ------------------------------------------------------------ loop
 let last = 0, playing = false, musicT = 0, tcam = 0, musPlace, musNext, musHeld = 0;
-document.addEventListener('visibilitychange', () => { last = 0; clearFramePressure(frameBudget); });
+document.addEventListener('visibilitychange', () => { last = 0; view.relax(); });
 function musicTick(dt) {
   if ((musicT -= dt) > 0) return; musicT = 1; const foes = G.ents.filter(e => e.alive && hostile(e, P) && (e.kind === 'troop' ? e.alert : e.ai?.tgt === P || e.kind === 'ship') && e.pos.distanceTo(P.pos) < (G.mode === 'foot' ? 60 : 1500)).length; if (foes) G.fight = 6; else G.fight = (G.fight || 0) - 1;
   // a district has to hold for a few seconds before its theme takes over, so flying across one does not flap
@@ -965,6 +928,7 @@ export function step(dt) {
   relight(title ? 0 : dt);
   for (const p of G.places) if (p.cap) { const on = G.zone === p.zone && G.mode === 'foot' && inside(p, P.pos); if (p.sh !== on) { p.sh = on; for (const o of [p.cap.fore, p.cap.aft]) o.traverse(m => { if (m.isMesh) m.castShadow = on&&!m.userData.noShadow; }); } }
   if (!title && !prologue.active) updateWork(dt, cam.position);
+  for (const v of G.vehicles) for (const f of v.flames) f.visible = f.scale.z > .01;   // an engine at rest costs no draw
   if (!title) { hud(dt); if (playing && !prologue.active && G.time % 2 < dt) syncContracts(); }
 }
 // Sky, fog, exposure and the sun for the camera and the hour as they are now; photo mode calls it while the world is frozen
@@ -1000,46 +964,44 @@ function draw() {
     finally{surfaceFinish.amount.value=finish;renderer.toneMappingExposure=exposure;}
     return;
   }
-  if (cine) { const sp = !!orbitFor(G.zone), v = G.mode === 'fly' ? G.veh : null, day = smooth(-.08, .1, env.sunDir.value.y), low = 1 - .6 * smooth(.2, .7, env.sunDir.value.y); sunC.copy(lights.sun.color).multiplyScalar(sp ? .8 : day * low);
-    cine.aim(cam, indoorPost({ sun: env.sunDir.value, sunCol: sunC, fogCol: env.fogCol, haze: sp ? 0 : 1, shaft: sp ? .45 : .9, night: sp ? 0 : env.night.value, wet: Math.max(env.wet, sp ? 0 : env.night.value * .3 * air.reflect), rain: env.rain, time: G.time % 1000, speed: v && down('boost') && v.boost > 0 ? Math.min(1, v.vel.length() / 260) : 0 })); } 
+  if (view.cine) { const sp = !!orbitFor(G.zone), v = G.mode === 'fly' ? G.veh : null, day = smooth(-.08, .1, env.sunDir.value.y), low = 1 - .6 * smooth(.2, .7, env.sunDir.value.y); sunC.copy(lights.sun.color).multiplyScalar(sp ? .8 : day * low);
+    view.cine.aim(cam, indoorPost({ sun: env.sunDir.value, sunCol: sunC, fogCol: env.fogCol, haze: sp ? 0 : 1, shaft: sp ? .45 : .9, night: sp ? 0 : env.night.value, wet: Math.max(env.wet, sp ? 0 : env.night.value * .3 * air.reflect), rain: env.rain, time: G.time % 1000, speed: v && down('boost') && v.boost > 0 ? Math.min(1, v.vel.length() / 260) : 0 })); }
   prepareHaldenShadows();
-  if (composer) drawGameComposer(composer);
-  else renderer.render(scene, cam);
+  view.draw();
 }
 function frame(t) {
   requestAnimationFrame(frame);
   const elapsed = last ? Math.max(.001, (t - last) / 1000) : .016;
   last = t;
   const dt = Math.min(elapsed, .05); // physics remains bounded exactly as before
-  if (document.hidden || ui.covered()) { gameplayMetrics.frame(0,false); clearFramePressure(frameBudget); return; }
+  if (document.hidden || ui.covered()) { gameplayMetrics.frame(0,false); view.relax(); return; }
   if (!G.frozen || campaignFilm.active) step(dt); draw();
   if (gameplayMetrics.active) gameplayMetrics.frame(elapsed*1000, playing && !G.frozen && P.alive && !ui.isOpen() && !campaignFilm.active && !preludeFilm && !G.crossing && !G.skip && ['foot','fly','drive'].includes(G.mode));
-  const next = observeFrameBudget(frameBudget, elapsed, {
-    eligible: !G.frozen && !campaignFilm.active && !preludeFilm && !G.crossing && !G.skip,
-    playing, quality: activeRenderProfile.shaderTier, scale,
+  const lowered = view.observe(elapsed, {
+    eligible: !G.frozen && !campaignFilm.active && !preludeFilm && !G.crossing && !G.skip, playing,
   });
-  if (next) {
-    scale = next.scale;
-    if (next.quality != null) { adaptiveShaderTier = next.quality; makeComposer(); ui.toast('Shader detail lowered to keep things smooth', 'info'); }
-    else size();
-  }
+  if (lowered) ui.toast('Shader detail lowered to keep things smooth', 'info');
 }
 let startingCampaign = false;
 function begin(fresh, n, withPrologue = false) {
   if (startingCampaign) return;
   const nextSlot = n === 1 || n === 2 || n === 3 ? n : fresh ? disk.free() || disk.last() : disk.recent() || disk.last();
   const s = !fresh && disk.read(nextSlot), sceneCheckpoint = prologueCheckpoint(s) || (fresh && withPrologue ? 'briefing' : null);
-  const zone = !sceneCheckpoint && s && savedPlace(G.places, s.last, s.lastZone)?.zone;
-  const preparation = zone && prepareZone(zone);
+  // Warm Kharuun behind the briefing, but only block a checkpoint that
+  // actually places the pilot on its surface. Orbit and film are independent.
+  if (sceneCheckpoint === 'briefing') void zones.prepare('kharuun');
+  const zone = sceneCheckpoint ? prologueRequiredZone(sceneCheckpoint) : s && savedPlace(G.places, s.last, s.lastZone)?.zone;
   audio.init(); audio.setVolume(G.volume);
-  if (preparation) {
-    startingCampaign = true;
-    return preparation.then(() => beginPrepared(nextSlot, s, sceneCheckpoint, fresh && withPrologue), error => {
-      showTitle();
-      reportWorldLoad(zone, error);
-    }).finally(() => { startingCampaign = false; });
-  }
-  return beginPrepared(nextSlot, s, sceneCheckpoint, fresh && withPrologue);
+  const start = () => beginPrepared(nextSlot, s, sceneCheckpoint, fresh && withPrologue);
+  if (!zone) return start();
+  startingCampaign = true;
+  // Once the save is unpacked, only a fresh page clears it from the game. It
+  // is sealed first, so a half-restored state never reaches the disk.
+  const failed = () => { if (playing) { sealed = true; setTimeout(() => location.reload(), 1200); } else showTitle(); };
+  const started = zones.whenReady(zone, start, { failed });
+  if (started?.then) ui.toast(`Loading ${zoneFor(zone)?.name ?? zone}`, 'info');
+  if (typeof started?.finally !== 'function') { startingCampaign = false; return started; }
+  return started.finally(() => { startingCampaign = false; });
 }
 function beginPrepared(nextSlot, s, sceneCheckpoint, newPrologue) {
   campaignFilm.cancel();
@@ -1090,7 +1052,7 @@ function prunePaths() {
 }
 async function boot() {
   ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); initApronTransit(place('anchorage')); initPierWalk(place('pier')); prunePaths(); initFinds(); parked(); initHangar(); initLiberation(); initSafehouses(); initLift(); initFootLifts(); initDeepLevels(); initInteriors(); initLoose(); initStorefronts(id => G.api.shop(id)); initOrbitMarket(); initZenith(); bootMsg('Lighting windows'); await rest();
-  G._q = G.quality; makeComposer(); initInput(cv, () => playing && !G.frozen && !ui.isOpen()); env.t = .235;
+  G._q = G.quality; view.rebuild(); initInput(cv, () => playing && !G.frozen && !ui.isOpen()); env.t = .235;
   // The title camera is not Halden's spawn cell. Set it first and complete
   // its real streamed view before exposing Begin Story; otherwise the initial
   // city generator commits a large second batch during the visible title loop.
@@ -1101,11 +1063,11 @@ async function boot() {
   await Promise.race([renderer.compileAsync(scene, cam), new Promise(resolve => { compileDeadline = setTimeout(resolve, 5000); })])
     .finally(() => clearTimeout(compileDeadline));
   draw();
-  seedMeasuredGpuFrame(frameBudget, await awaitInitialGpuFrame(renderer.getContext()));
+  view.seed(await awaitInitialGpuFrame(renderer.getContext()));
   showTitle(); ui.hud({ mode: 'title' });
   initialLoadingMs = performance.now() - bootStarted;
   document.getElementById('boot')?.remove();
   window.claude?.hot?.snapshot?.(() => { if (playing) save(); return {}; }); requestAnimationFrame(frame);
 }
-window.VB = { configureGraphics, graphicsResources: () => graphicsResources(renderer, scene, composer), sampleGraphicsFrame: options => sampleGraphicsFrame(renderer, composer, draw, options), remake: makeComposer, enter, ui, G, P, step, draw, caps, begin, spawnAt, env, setZone: enterPreparedZone, renderer, cam, missions, prologue, scene, size, get preludeVisual(){return preludeFilm?{shot:preludeFilm.shot??null,exteriorMounted:preludeFilm.exteriorMounted,interiorMounted:preludeFilm.interiorMounted,captainMounted:preludeFilm.captainMounted,captainLoaded:preludeFilm.captainLoaded,escortCount:preludeFilm.escortCount}:null;}, setScale: s => { scale = s; size(); } };
+window.VB = { configureGraphics: view.configure, graphicsResources: () => graphicsResources(renderer, scene, view.composer), sampleGraphicsFrame: options => sampleGraphicsFrame(renderer, view.composer, draw, options), remake: view.rebuild, enter, ui, G, P, step, draw, caps, begin, spawnAt, env, setZone: zones.request, renderer, cam, missions, prologue, scene, size: view.resize, get preludeVisual(){return preludeFilm?{shot:preludeFilm.shot??null,exteriorMounted:preludeFilm.exteriorMounted,interiorMounted:preludeFilm.interiorMounted,captainMounted:preludeFilm.captainMounted,captainLoaded:preludeFilm.captainLoaded,escortCount:preludeFilm.escortCount}:null;}, setScale: view.setScale };
 boot().catch(e => { bootMsg('Something broke while loading: ' + e.message); throw e; });
