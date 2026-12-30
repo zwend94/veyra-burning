@@ -32,8 +32,8 @@ const {open,rendererName}=require('./lib.cjs');
  };
  const boot=async()=>{
   await p.getByRole('button',{name:'Continue',exact:true}).click();
-  await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen());
-  await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>window.B?.inp);await p.waitForTimeout(1000);await p.sim(.15);
+  await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.ui.isOpen(),null,{polling:100,timeout:15000});
+  await p.addScriptTag({path:path.join(__dirname,'bot.js')});await p.waitForFunction(()=>window.B?.inp,null,{polling:50,timeout:15000});await p.waitForTimeout(1000);await p.sim(.15);
  };
  const contacts=async()=>{
   await p.keyboard.press('i');await p.sim(.12);
@@ -57,7 +57,7 @@ const {open,rendererName}=require('./lib.cjs');
   await raw('close');await p.waitForFunction(()=>!document.querySelector('.sheeted'));
   result.disk=await p.evaluate(()=>JSON.parse(localStorage.getItem('veyra-burning-2-slot1')));
   assert.equal(result.disk.credits,result.after.credits);assert.equal(result.disk.flags.deeds['call.moth.friend'],'give');
-  await p.reload({waitUntil:'commit'});await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000});await boot();result.continued=await snapshot();console.log('CONTINUE',JSON.stringify(result.continued));
+  await p.reload({waitUntil:'commit'});await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});await boot();result.continued=await snapshot();console.log('CONTINUE',JSON.stringify(result.continued));
   for(const k of ['credits','candy','fibre','relationship','friend','confidant','granted'])assert.equal(result.continued[k],result.after[k],k+' persisted');
   await contacts();assert.match(await req.innerText(),/weave fibre/i);assert.doesNotMatch(await req.innerText(),/glass candy/i);await p.shot('review-425-friend-resumed');result.final=await snapshot();assert.equal(result.final.credits,result.after.credits);assert.equal(result.final.confidant,null);assert.equal(p.errs.length,0);result.pass=true;
  }finally{result.errors=p.errs;fs.writeFileSync('tests/shots/review-425-friend-evidence.json',JSON.stringify(result,null,2));await b.close();}
