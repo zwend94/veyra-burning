@@ -68,3 +68,18 @@ Q('sprat', 'Sprat', 'friend', 'I found a sick kid on the barge. I have got nothi
 Q('sprat', 'Sprat', 'confidant', 'I want to fix the old lamp on the steps. Circuit. Just one. Please do not make a thing of it.', 'circuit', 1,
   'It works. Do not look at me like that.', 'The lamp is still on.',
   O({ spec: 'pilot' }, 'Lift him up to do it from your ship', 'I was on your ship! On it! The lamp also works.', 'I tell everyone I was on your ship.'), { credits: 250 });
+
+// One request on each of the other four worlds: the same shape, so a later world is one more row
+const W = (world, person, label, ask, item, n, thanks, after, own, reward) => registerCall({ world, person, label, stage: 'friend', ask, item, n, thanks, after, own, reward });
+W('kharuun', 'hadda', 'Warden Hadda', 'The night crew at the well are fading. Resin keeps the seals and keeps them working.', 'dock_resin', 2,
+  'The seals hold and the crew goes home by dawn.', 'The well crew speak of you at shift change.',
+  O({ spec: 'pilot' }, 'Fly the supply hop yourself', 'You put it down by the wellhead without raising dust. I did not think that could be done.', 'The night crew still argue about that landing.'), { credits: 400 });
+W('elyndra', 'elyndra-sere', 'Keeper Sere Iral', 'A visitor cut themselves on the reef and will not go to the port doctor. Botanicals, if you carry them.', 'botanicals', 2,
+  'They will keep the hand. The reef keeps the story.', 'Your visitor has gone home whole.',
+  O({ skill: ['mend', 1] }, 'Close the cut yourself', 'So that is what you are. I will say nothing, and I will remember it.', 'I have not told the port what I saw.'), { credits: 400 });
+W('chandra', 'chandra-mara', 'Clerk Mara Vei', 'The review sits through the night and nobody funded the coffee.', 'night_coffee', 3,
+  'Four clerks are awake and one of them is reading. Progress.', 'The review finished. People say it was actually read.',
+  O({ skill: ['sway', 1] }, 'Persuade them to adjourn and sleep', 'They adjourned. I have never seen it happen before.', 'The morning sitting was kinder for it.'), { credits: 400 });
+W('habes', 'habes-dara', 'Dara Vos', 'The dock crews eat last at every court function. Not tonight, if you have medicine for the two who fainted.', 'medkit', 2,
+  'Both are on their feet, and the stewards are embarrassed.', 'The crews were seated first this week.',
+  O({ stand: ['traders', 30] }, 'Have the traders send the crews a meal', 'A whole cart, with your name on the docket. The stewards could not refuse it.', 'The traders still send the cart.'), { credits: 400 });

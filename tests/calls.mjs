@@ -10,6 +10,8 @@ for (const c of C.calls()) {
   for (const [id] of c.reward.items || []) assert.ok(R.def(id), 'no item ' + id);
 }
 for (const p of ['tamsin', 'deke', 'moth', 'sprat']) assert.equal(C.calls().filter(c => c.person === p).length, 2, p);
+assert.deepEqual([...new Set(C.calls().map(c => c.world))].sort(), ['chandra', 'elyndra', 'habes', 'kharuun', 'veyra'], 'somebody on every world asks');
+for (const c of C.calls()) assert.ok(Rel.PEOPLE.includes(c.person) || (await imp('bonds.js')).bondOf(c.person), 'unknown person ' + c.person);
 
 fresh();
 assert.equal(C.callFrom('moth'), null, 'strangers ask nothing');
