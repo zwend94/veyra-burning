@@ -47,6 +47,23 @@ For comparison, the models they can replace: `facade-bay` 344 triangles and 11 K
 |---|---|---|
 | ![tea house](room-teahouse.png) | ![workshop](room-workshop.png) | ![quarters](room-quarters.png) |
 
+## Kharuun street fronts
+
+`kharuun-front-dwelling`, `-water`, `-salvage` and `-spice` (`tools/build-kharuun-frontage.mjs`): the same method with its own shapes and palette. Envelope x -1.7..1.7, z -0.5..0.9, 3.4 m pitch; height 6.4 m (dwelling, spice), 5.95 m (water), 5.8 m (salvage). Family `kharuun`, so no masonry surface finish. Visual only; detail resolves within 24 m.
+
+| Asset | Triangles: base / medium / high | Kilobytes: base / medium / high | Draws |
+|---|---|---|---|
+| `kharuun-front-dwelling` | 578 / 950 / 1,284 | 17 / 24 / 31 | 3 |
+| `kharuun-front-water` | 1,104 / 2,132 / 2,798 | 26 / 46 / 59 | 3 |
+| `kharuun-front-salvage` | 600 / 1,062 / 1,834 | 15 / 24 / 39 | 3 |
+| `kharuun-front-spice` | 946 / 1,512 / 2,215 | 24 / 35 / 49 | 3 |
+
+The existing `kharuun-hab` (192 triangles) is a freestanding round dwelling, so these add street fronts beside it and do not swap for it.
+
+![existing kharuun-hab](kharuun-before.png)
+
+![Kharuun street fronts, high detail](kharuun-after.png)
+
 ## In the game
 
 The same five positions, camera and hour in a local copy of the game, software WebGL: the existing `facade-bay` and `facade-bay-shop` above, the kit at high detail below. The row was added by a capture script for these two pictures only; no placement is committed. Frame cost on a device has not been measured.

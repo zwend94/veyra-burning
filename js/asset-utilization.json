@@ -634,5 +634,21 @@
   "room-quarters": {
     "status": "Exception",
     "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "kharuun-front-dwelling": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "kharuun-front-water": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "kharuun-front-salvage": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "kharuun-front-spice": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
   }
 }

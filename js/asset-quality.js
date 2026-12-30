@@ -30,6 +30,10 @@ export const ASSET_QUALITY=Object.freeze({
   'room-teahouse':Object.freeze({range:14,medium:'room-teahouse-medium',high:'room-teahouse-high'}),
   'room-workshop':Object.freeze({range:14,medium:'room-workshop-medium',high:'room-workshop-high'}),
   'room-quarters':Object.freeze({range:14,medium:'room-quarters-medium',high:'room-quarters-high'}),
+  'kharuun-front-dwelling':Object.freeze({range:24,medium:'kharuun-front-dwelling-medium',high:'kharuun-front-dwelling-high'}),
+  'kharuun-front-water':Object.freeze({range:24,medium:'kharuun-front-water-medium',high:'kharuun-front-water-high'}),
+  'kharuun-front-salvage':Object.freeze({range:24,medium:'kharuun-front-salvage-medium',high:'kharuun-front-salvage-high'}),
+  'kharuun-front-spice':Object.freeze({range:24,medium:'kharuun-front-spice-medium',high:'kharuun-front-spice-high'}),
 });
 export function qualityAssetId(id,quality,distance,previous=id) {
   const family=ASSET_QUALITY[id];

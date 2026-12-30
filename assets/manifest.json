@@ -5210,6 +5210,646 @@
       "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
     },
     {
+      "id": "kharuun-front-dwelling",
+      "path": "assets/buildings/kharuun-front-dwelling.glb",
+      "format": "glb",
+      "title": "Kharuun dwelling front",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Arched door, deep windows, beam ends, rain jar and wind catcher tower.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-frontage.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kharuun-frontage.mjs",
+      "bytes": 16916,
+      "sha256": "f57f021b75b5a51bd44f9dd9fcdfdd2b4d54ebb583276e93891d50994e14f1de",
+      "triangles": 578,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.4,
+        1.4
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.4,
+          0.9
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.4,
+          0.9
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-front-dwelling-medium",
+      "path": "assets/buildings/kharuun-front-dwelling-medium.glb",
+      "format": "glb",
+      "title": "Kharuun dwelling front — medium detail",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Near-field medium detail for kharuun-front-dwelling inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-frontage.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kharuun-frontage.mjs",
+      "bytes": 24508,
+      "sha256": "13d9ab8d0e67905e9b90e8f376768a927e6fdaa39f0e424d91b2e1e5a7d6db94",
+      "triangles": 950,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.4,
+        1.4
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.4,
+          0.9
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.4,
+          0.9
+        ]
+      },
+      "variantOf": "kharuun-front-dwelling",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; kharuun-front-dwelling remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-front-dwelling-high",
+      "path": "assets/buildings/kharuun-front-dwelling-high.glb",
+      "format": "glb",
+      "title": "Kharuun dwelling front — high detail",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Near-field high detail for kharuun-front-dwelling inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-frontage.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kharuun-frontage.mjs",
+      "bytes": 31876,
+      "sha256": "619694d783c2f17aec890f1cc740476a046c249f86a58d036ea33fdd1cac8b83",
+      "triangles": 1284,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.4,
+        1.4
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.4,
+          0.9
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.4,
+          0.9
+        ]
+      },
+      "variantOf": "kharuun-front-dwelling",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; kharuun-front-dwelling remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-front-water",
+      "path": "assets/buildings/kharuun-front-water.glb",
+      "format": "glb",
+      "title": "Kharuun water seller front",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Arched counter with jars, raised copper cistern, meter and shade cloth.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-frontage.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kharuun-frontage.mjs",
+      "bytes": 26736,
+      "sha256": "cc0e41526c1359710164c99b3c5eea261ce311d626d7ce053d5d141f71e18fb4",
+      "triangles": 1104,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        5.95,
+        1.4
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          5.95,
+          0.9
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          5.95,
+          0.9
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-front-water-medium",
+      "path": "assets/buildings/kharuun-front-water-medium.glb",
+      "format": "glb",
+      "title": "Kharuun water seller front — medium detail",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Near-field medium detail for kharuun-front-water inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-frontage.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kharuun-frontage.mjs",
+      "bytes": 46828,
+      "sha256": "6506094ed41374a811869dc716d8e29ab577275bf970a0f47aebdd2e622b56f6",
+      "triangles": 2132,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        5.95,
+        1.4
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          5.95,
+          0.9
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          5.95,
+          0.9
+        ]
+      },
+      "variantOf": "kharuun-front-water",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; kharuun-front-water remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-front-water-high",
+      "path": "assets/buildings/kharuun-front-water-high.glb",
+      "format": "glb",
+      "title": "Kharuun water seller front — high detail",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Near-field high detail for kharuun-front-water inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-frontage.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kharuun-frontage.mjs",
+      "bytes": 60268,
+      "sha256": "c22a39d002c02dd05c80ee014381b92f76591f64e90b8bc27da5de543712ad4e",
+      "triangles": 2798,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        5.95,
+        1.4
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          5.95,
+          0.9
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          5.95,
+          0.9
+        ]
+      },
+      "variantOf": "kharuun-front-water",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; kharuun-front-water remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-front-salvage",
+      "path": "assets/buildings/kharuun-front-salvage.glb",
+      "format": "glb",
+      "title": "Kharuun salvage trader front",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Parts racks, patched hull plate, corrugated canopy and thruster scrap.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-frontage.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kharuun-frontage.mjs",
+      "bytes": 15428,
+      "sha256": "f22e650a1a0e42c81e8d39d43137ddac26cc50b60c9f0fb34e8037a4fd2dca1a",
+      "triangles": 600,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        5.8,
+        1.4
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          5.8,
+          0.9
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          5.8,
+          0.9
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-front-salvage-medium",
+      "path": "assets/buildings/kharuun-front-salvage-medium.glb",
+      "format": "glb",
+      "title": "Kharuun salvage trader front — medium detail",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Near-field medium detail for kharuun-front-salvage inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-frontage.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kharuun-frontage.mjs",
+      "bytes": 24164,
+      "sha256": "e8a3380f9362e2e5cebd7a4b16a540e26c8b4b895a65788caf1e3bc22a2b15f1",
+      "triangles": 1062,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        5.8,
+        1.4
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          5.8,
+          0.9
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          5.8,
+          0.9
+        ]
+      },
+      "variantOf": "kharuun-front-salvage",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; kharuun-front-salvage remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-front-salvage-high",
+      "path": "assets/buildings/kharuun-front-salvage-high.glb",
+      "format": "glb",
+      "title": "Kharuun salvage trader front — high detail",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Near-field high detail for kharuun-front-salvage inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-frontage.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kharuun-frontage.mjs",
+      "bytes": 40120,
+      "sha256": "a248d70b0edff974bdf36c928bb98b621070439ca85f0334b04767ecf2edbce3",
+      "triangles": 1834,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        5.8,
+        1.4
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          5.8,
+          0.9
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          5.8,
+          0.9
+        ]
+      },
+      "variantOf": "kharuun-front-salvage",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; kharuun-front-salvage remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-front-spice",
+      "path": "assets/buildings/kharuun-front-spice.glb",
+      "format": "glb",
+      "title": "Kharuun spice arcade front",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Twin arches, heaped spice bowls, hanging bundles, banners and a low dome.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-frontage.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kharuun-frontage.mjs",
+      "bytes": 24944,
+      "sha256": "3def6724f32ac013bea7a41b57cfced581211b49cab8f51b4688d2ebfb6b61f0",
+      "triangles": 946,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.4,
+        1.4
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.4,
+          0.9
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.4,
+          0.9
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-front-spice-medium",
+      "path": "assets/buildings/kharuun-front-spice-medium.glb",
+      "format": "glb",
+      "title": "Kharuun spice arcade front — medium detail",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Near-field medium detail for kharuun-front-spice inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-frontage.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kharuun-frontage.mjs",
+      "bytes": 35748,
+      "sha256": "7ed195883d4d4a20086697329e4a2da36d33b9825c783c94c3b97da4ac65bed2",
+      "triangles": 1512,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.4,
+        1.4
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.4,
+          0.9
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.4,
+          0.9
+        ]
+      },
+      "variantOf": "kharuun-front-spice",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; kharuun-front-spice remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "kharuun-front-spice-high",
+      "path": "assets/buildings/kharuun-front-spice-high.glb",
+      "format": "glb",
+      "title": "Kharuun spice arcade front — high detail",
+      "family": "kharuun",
+      "facing": "+Z",
+      "use": "Near-field high detail for kharuun-front-spice inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-kharuun-frontage.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-kharuun-frontage.mjs",
+      "bytes": 50372,
+      "sha256": "19d8b0f90b5dac344be00ead6dae6b657b6f8e00b7524184299e6ecfb0ad208e",
+      "triangles": 2215,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.4,
+        1.4
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.4,
+          0.9
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.4,
+          0.9
+        ]
+      },
+      "variantOf": "kharuun-front-spice",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; kharuun-front-spice remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
       "id": "dominion-assembly-front",
       "path": "assets/buildings/dominion-assembly-front.glb",
       "format": "glb",
