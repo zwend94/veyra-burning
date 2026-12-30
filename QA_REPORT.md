@@ -1,4 +1,12 @@
 
+## Material pipeline: three native placements — 2026-12-30
+
+Software Chromium in the cloud container. `node tests/material-production.cjs` and `... phone`: three placements each, equal draws, triangles, geometry and textures between matched views, under the existing ceilings, atlas freed after leaving, no page errors. `node tests/material-library.mjs` passes. Repeated with the four CC0 scans loaded, same results, and again after adding wear patches to the leather layer (suite jobs `material-production-desktop` and `-phone` pass). `node tests/budget.cjs desktop` and `phone` pass on `589725a` (84 checks each, exit 0). Physical devices and frame rate not run. Pictures and limits: [material pipeline](docs/MATERIAL_PIPELINE.md#evidence).
+
+## Natural-environment kits: matched views — 2026-12-30
+
+Software Chromium, container, no physical device. Same fixed views on a worktree of main `0bf2958` and `feature/natural-asset-production`; `tools/natural-verify.cjs`. Each world: main plus 1 draw call in every near, mid and far view and in the worst traversal frame; triangles within 10% (Habes near 238 to 216 k); live heap after a forced collection +0.5 MB; leaving and returning gives main's GPU counts plus the one batched geometry. Phone (quality 0) the same. Tier 1 jobs `node-natural-assets node-habes node-chandra node-kharuun- node-world-lifecycle node-freed-buffers node-zone-session`: 15 of 15. Not run here: CI browser suites, `budget.cjs`, hardware GPU, phones. Numbers, pictures and open items: [natural assets](docs/NATURAL_ASSETS.md).
+
 ## Named figures' hair, beards, collars and cuffs — 2026-12-30
 
 Software Chromium in a 4-core container. No physical device or graphics card.
@@ -156,6 +164,7 @@ Software Chromium in a cloud container. No physical device.
 - Seated, same test, both viewports: a real Slack Hawser patron given the set for the test only rests and talks on the stool; ankles and pelvis stay where the game put them (under 0.001 mm), no wrist inside the trunk, at most 2.2 degrees a frame. Pictured clear of the table.
 - Hosted run [52778405442](https://github.com/zwend94/veyra-burning/actions/runs/52778405442) on `1efb4efc`: deterministic validation and acceptance pass. Pull-request runs skip browser jobs.
 - Not run: the rest of the browser suite selected by `tools/ci-plan.cjs` (it needs a manual dispatch), physical devices, a GPU.
+
 ## World craft for Elyndra, Chandra and Habes (#513) — 2026-12-30
 
 Headless software WebGL; not physical-device acceptance. Run on the branch with

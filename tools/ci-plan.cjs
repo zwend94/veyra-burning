@@ -23,7 +23,7 @@ const areas = {
   act1: ['act1-first-blade','act1-sanctuary-save','act1-malek-save','act1-duels','stillblade-forms-touch'],
   rpg: ['rpg-systems-desktop','rpg-systems-phone','shop','safehouse','residence-stash-','trade','economy'],
   cinder: ['cinder-crew-','cinder-crew-desktop','cinder-crew-phone'],
-  assets: ['asset-production-visual-','cinder-crew-','cinder-crew-desktop','cinder-crew-phone','fleet-detail-desktop','fleet-detail-phone','asset-showroom', 'asset-quality-visual-', 'asset-cache-', 'quality', 'budget-phone', 'budget-desktop'],
+  assets: ['asset-production-visual-','cinder-crew-','cinder-crew-desktop','cinder-crew-phone','fleet-detail-desktop','fleet-detail-phone','asset-showroom', 'asset-quality-visual-', 'asset-cache-', 'quality', 'budget-phone', 'budget-desktop', 'material-production-desktop', 'material-production-phone'],
 };
 const groups = {
   galactic: /^(?:js\/galactic-(?:events|expansions|geography|narrative|travel)\.js|tests\/galactic-(?:expansions|resources|preservation|campaign-catalogue)\.mjs|docs\/data\/(?:external-resources|mission-conversion|galactic-campaign-catalogue)\.json|tools\/galactic-resource-check\.mjs|wip\/galactic-expansion\/prototypes\/(?:ink\.cjs|gltf\.mjs|package(?:-lock)?\.json))$/,
@@ -31,7 +31,7 @@ const groups = {
   wildlife: /^(js\/(?:planetary-wildlife(?:-data)?|wildlife(?:-studies)?|work-boards)\.js$|tests\/(?:planetary-wildlife(?:-browser)?|wildlife(?:-studies(?:-browser)?|-rhythms)?)\.|tools\/(?:build-wildlife-assets|registry\/wildlife)\.mjs$|assets\/environments\/fauna-)/,
   ambient: /^(api\/npc-ambient\.js$|js\/npc-ambient(?:-schema)?\.js$|tests\/npc-ambient(?:-browser)?\.cjs$)/,
   ui: /^(css\/|js\/(ui|input|map|readability|destination-search|flight-hud|objective-tracker)|tests\/(mobile|touch|map|input|objective-tracker))/,
-  travel: /^(tools\/build-hull-plans\.mjs$|js\/(space|orbit|universe|planet-package|world-lifecycle|zone-session|render-service|hull-plans|hull-stream|zenith|caps|capitals|celestial|veyra|kharuun|khdressing|elyndra|chandra|habes|fleet|vehicle)|tests\/(zone-recovery|world-lifecycle|zone-session|render-service|veyra-orbital|planet-|orbit|zenith|chandra|elyndra|habes|fleet|kharuun))/,
+  travel: /^(tools\/(build-hull-plans\.mjs|natural-verify\.cjs|natural-sheet\.html|natural\/)|docs\/asset-fidelity\/natural\/|js\/(natural-|khscene|space|orbit|universe|planet-package|world-lifecycle|zone-session|render-service|hull-plans|hull-stream|zenith|caps|capitals|celestial|veyra|kharuun|khdressing|elyndra|chandra|habes|fleet|vehicle)|tests\/(natural-assets|zone-recovery|world-lifecycle|zone-session|render-service|veyra-orbital|planet-|orbit|zenith|chandra|elyndra|habes|fleet|kharuun))/,
   city: /^(js\/(city|district|metro|road|surface|transport|world|crowd|halden-sanctuary|apron-transit|urban-neighborhood)|tests\/(metro|road|surface|urban|glassway|halden-sanctuary|ordinary-route-|surface-driver))/,
   portal: /^(js\/shop-portal\.js$|tests\/shop-portal(?:-browser)?\.)/,
   storefront: /^(js\/(?:shop-accessibility|storefronts|districts|merchants|commerce|shop|saves|player|people|world)\.js$|tests\/shop-accessibility(?:-browser)?\.)/,
@@ -58,7 +58,7 @@ const deterministic = {
   ambient: ['node-npc-ambient'],
   ui: ['node-input-aim','node-objective-tracker','node-flight-hud','node-notification-priority','node-galactic-noir','node-mapdata','node-onboarding','node-destination-search','node-readability'],
   territory: ['node-territory','node-commerce','node-saves','node-factions'],
-  travel: ['node-building','node-planet-package','node-world-lifecycle','node-zone-session','node-render-service','node-orbit-stream','node-freed-buffers','node-orbital-service-rooms','node-galactic-world-packages','node-veyra-orbital-expansion','node-fleet-detail','node-universe','node-five-worlds','node-orbital','node-orbit-facilities','node-orbital-expansion','node-celestial','node-zenith','node-vehicle-state','node-kharuun-','node-chandra','node-chandra-seven','node-elyndra','node-habes','node-corrowmere','node-saves'],
+  travel: ['node-natural-assets','node-building','node-planet-package','node-world-lifecycle','node-zone-session','node-render-service','node-orbit-stream','node-freed-buffers','node-orbital-service-rooms','node-galactic-world-packages','node-veyra-orbital-expansion','node-fleet-detail','node-universe','node-five-worlds','node-orbital','node-orbit-facilities','node-orbital-expansion','node-celestial','node-zenith','node-vehicle-state','node-kharuun-','node-chandra','node-chandra-seven','node-elyndra','node-habes','node-corrowmere','node-saves'],
   city: ['node-ordinary-route-diagnostic','node-halden-sanctuary','node-city-cache','node-road','node-bridge','node-surface-','node-metro','node-mapdata','node-liftmarks','node-deeplevels','node-interiors','node-rover'],
   portal: ['node-shop-portal','node-interiors','node-veyra-geometry','node-commerce','node-saves','node-native-figure-buffers'],
   storefront: ['node-shop-accessibility','node-commerce','node-saves','node-interiors'],
@@ -73,7 +73,7 @@ const deterministic = {
   act1: ['node-act1-route','node-hush-disciplines','node-stillblade-forms','node-veyra-campaign','node-saves','node-prologue','node-mission-cues'],
   rpg: ['node-residence-stash','node-rpg-','node-equipment-appearance','node-catalog','node-items','node-commerce','node-econ','node-saves','node-relations'],
   cinder: ['node-cinder-crew','node-asset-library','node-asset-places','node-asset-index'],
-  assets: ['node-asset-catalog','node-planet-package','node-asset-catalogues','node-asset-catalogue-capacity','node-intake-props','node-craft-models','node-vendor-generator','node-building','node-galactic-world-packages','node-galactic-resources','node-native-figure-buffers','node-native-vehicle-buffers','node-cinder-crew','node-fleet-detail','node-asset-cache','node-asset-library','node-asset-shard','node-character-lifetime','node-asset-forge','node-asset-places','node-asset-index','node-gpu-check','node-graphics-diagnostics','node-city-cache','node-metro','node-chandra','node-chandra-seven','node-habes','node-corrowmere','node-elyndra','node-native-orbital-art','node-zenith'],
+  assets: ['node-asset-catalog','node-planet-package','node-asset-catalogues','node-asset-catalogue-capacity','node-intake-props','node-craft-models','node-vendor-generator','node-building','node-galactic-world-packages','node-galactic-resources','node-native-figure-buffers','node-native-vehicle-buffers','node-cinder-crew','node-fleet-detail','node-asset-cache','node-asset-library','node-material-library','node-asset-shard','node-character-lifetime','node-asset-forge','node-asset-places','node-asset-index','node-gpu-check','node-graphics-diagnostics','node-city-cache','node-metro','node-chandra','node-chandra-seven','node-habes','node-corrowmere','node-elyndra','node-native-orbital-art','node-zenith'],
 };
 const dataChecks = {
   'js/lines.js': ['node-civilian-depth','node-veyra-campaign','node-mission-cues','node-onboarding'],

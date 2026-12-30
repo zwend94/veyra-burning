@@ -44,6 +44,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/ART_BIBLE.md](ART_BIBLE.md)
 - [docs/ASSET_INTEGRATION.md](ASSET_INTEGRATION.md)
 - [World and asset architecture handoff](HANDOFF_ASSET_ARCHITECTURE.md) — lifecycle, streaming, catalog and building contracts, then the #379 record.
+- [Natural-environment assets](NATURAL_ASSETS.md) — draft: plant, rock and formation generators, three habitat kits, evidence, what is ready for integration and what is not.
 - [Forge handoff](handoffs/FORGE_HANDOFF.md) — draft #451: state, open items, the trial merge with #424 and traps.
 - [docs/asset-fidelity/forge/README.md](asset-fidelity/forge/README.md) — procedural detail variants: how to build and add them, costs, pictures and limits.
 - [docs/ASSET_LIBRARY_HANDOFF.md](ASSET_LIBRARY_HANDOFF.md)
@@ -119,6 +120,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/archive/ZENITH_VISUAL_PASS.md](archive/ZENITH_VISUAL_PASS.md) — Zenith visual overhaul pass, 2026-12-27 (archived evidence).
 - [docs/archive/RELEASE_RECONCILIATION_2026-12-27.md](archive/RELEASE_RECONCILIATION_2026-12-27.md) — consolidated release ledger, 2026-12-27 (archived evidence).
 - [docs/LIVING_GALAXY.md](LIVING_GALAXY.md) — Living Galaxy overhaul handoff. Historical; verify its status before relying on it.
+- [docs/MATERIAL_PIPELINE.md](MATERIAL_PIPELINE.md) — material recipes, shared atlas, assignments, tiers and their checks.
 - [docs/GRAPHICS_PIPELINE_REMEDIATION.md](GRAPHICS_PIPELINE_REMEDIATION.md) — native surface finish remediation record. Historical; verify its status before relying on it.
 - [docs/DOCUMENT_RECONCILIATION_2026-12-27.md](DOCUMENT_RECONCILIATION_2026-12-27.md)
 - [docs/DOCUMENT_RECONCILIATION_2026-12-27_FINAL.md](DOCUMENT_RECONCILIATION_2026-12-27_FINAL.md)

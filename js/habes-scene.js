@@ -1,6 +1,7 @@
 // Original royal surface architecture, grouped batched geometry and exact
 // collision. Every habitable entrance is physically open and floor-supported.
-import {THREE,V3,Kit,rng,sign} from './core.js';
+import {THREE,V3,Kit,rng,sign,G} from './core.js';
+import {createNaturalSet,fillPatch} from './natural-scatter.js';
 import {height,roadDistance,EDGE,DISTRICTS,POINTS,ROADS,DIRECT_ROADS,HABES_MODELS} from './habes-data.js';
 import {roadPlan,roadMeshBuffers} from './road.js';
 import {dressSilverfallWater} from './habes-waterfall.js';
@@ -228,6 +229,20 @@ export function buildHabesScene(){
  // Ground, coast, sea and mountains come from one mesh sampled from the
  // collision floor (habes-terrain). Architecture uses dressed stone.
  const H=habesKit(boxes,K);buildGlassmere(H,height);buildRegions(H,height);
+ // Glassmere's avenue gardens are grown by the natural kit: its trees and flower beds, with the lawn, shrubs and
+ // stone between them. Collision is what the old trees recorded; the understory is walk-through, like the beds were.
+ const nat=createNaturalSet('habes',{quality:G.quality??2,seed:31});group.add(nat.group);
+ const KIND={cypress:['cypress',1.02],broad:['broad',.95],bloom:['blossom',.95]};
+ for(const t of H.nat.trees){const [name,k]=KIND[t.kind];nat.add('tree',name,t.x,t.g,t.z,t.sc*k,t.ry,(t.x*7+t.z)%10/10);}
+ const bedFlower=c=>c===0x8a6fb8?'irisbed':'marigold';
+ for(const b of H.nat.beds){const nx=Math.max(2,Math.round(b.w/2.2)),nz=Math.max(2,Math.round(b.d/2.2));
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=b.x+((i+.5)/nx-.5)*b.w*.9+(((i*7+j*3)%5)-2)*.12,z=b.z+((j+.5)/nz-.5)*b.d*.9+(((i*5+j*11)%5)-2)*.12;nat.add('plant',bedFlower(b.c),x,height(x,z)+.02,z,1,i*2.1+j,.5);}
+  nat.add('cover','clover',b.x,height(b.x,b.z)+.02,b.z,Math.max(b.w,b.d)/2.2,0,.5);}
+ const inPool=(x,z)=>Math.abs(Math.abs(x)-25)<10&&Math.abs(z-16)<13;
+ const gardenClear=(x,z,pad)=>Math.abs(x)>9&&roadDistance(x,z)>9&&!inPool(x,z)&&!boxes.some(b=>x>b.x0-pad&&x<b.x1+pad&&z>b.z0-pad&&z<b.z1+pad)&&!H.nat.trees.some(t=>Math.hypot(t.x-x,t.z-z)<3+pad*.5)&&!H.nat.beds.some(b=>Math.abs(b.x-x)<b.w/2+pad&&Math.abs(b.z-z)<b.d/2+pad);
+ fillPatch(nat,{seed:5521,cx:0,cz:60,rx:72,rz:34,ground:height,clear:gardenClear,plan:[
+  {family:'cover',names:['lawn','clover'],n:90,s:[.9,1.3],pad:1.4},{family:'shrub',names:['boxwood','flowering'],n:12,s:[.9,1.15],pad:3.4},
+  {family:'plant',names:['lily','irisbed'],n:14,s:[.9,1.2],pad:2.2},{family:'rock',names:['rivered','jadestained','stoneScan','mossStones'],n:8,s:[.5,.8],pad:3}]});
  const stone=habesStone(),leaf=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:0});ownedMaterials.push(stone,leaf);
  const roadK=K,seen=new Set();
  for(const line of ROADS)if(!DIRECT_ROADS.includes(line))for(let j=1;j<line.length;j++){
@@ -257,10 +272,12 @@ export function buildHabesScene(){
  let disposed=false;
  return {
   group,boxes,fallbacks,
+  update(pos){if(!disposed&&pos){nat.setQuality(G.quality??2);nat.update(pos);}},
   setNight(n){skyMat.color.lerpColors(dayTint,nightTint,Math.max(0,Math.min(1,n)));},
   dispose(){
    if(disposed)return;
    disposed=true;
+   nat.dispose();
    group.removeFromParent();
    group.traverse(m=>m.geometry?.dispose());
    for(const material of ownedMaterials){material.map?.dispose();material.dispose();}

@@ -927,6 +927,22 @@
     "status": "Material",
     "locations": "Texture registry; not a GLB placement."
   },
+  "material-masonry": {
+    "status": "Material",
+    "locations": "Masonry layer: Ashwater dwelling."
+  },
+  "material-leather": {
+    "status": "Material",
+    "locations": "Leather layer: dining booth upholstery."
+  },
+  "material-metal": {
+    "status": "Material",
+    "locations": "Metal layer: booth and freighter fittings."
+  },
+  "material-industrial": {
+    "status": "Material",
+    "locations": "Industrial layer: Cinder Dock freighter plate."
+  },
   "lord-malek": {
     "status": "Mounted",
     "locations": "act1-canon.js MALEK_LOOK through character-models.js: prologue visitor and duel, Act I audience projection; software WebGL verified, physical device pending"

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased: surface materials
+- The Ashwater dwelling shows dressed masonry, dining booths show leather and brushed metal, and the Cinder Dock freighter shows riveted service plate. Shapes, saves and controls are unchanged.
+
+## Unreleased: natural habitats on Kharuun, Chandra and Habes
+- Kharuun's Redscar scree, Chandra's west orchard and Habes's Glassmere avenue gardens grow new trees, shrubs, plants, stones and ground cover in each world's own colours. Hoodoos, slate spires and the rest stand where the old lumps were.
+- Large new rock formations are solid; everything else is as walk-through as the old scenery. Roads, buildings and terrain are unchanged; saves and controls are unchanged.
+
 ## Unreleased: tidier hair and cuffs on the named figures
 - Lord Malek, the hero, Odessa, Mara Tesk, Commander Varro, Brannik, Sable and Tamsin no longer show bare scalp between locks or stray spikes of hair and beard, and wide sleeves have an inner cuff at the wrist.
 - Every graphics setting has the change. Animation, saves and controls are unchanged.
@@ -28,6 +35,7 @@
 - Odessa now rests her weight, puts a hand on her hip, checks her work, greets you and gestures while talking.
 - People near you in Halden look about, work, wave and talk with their hands.
 - Controls, combat, saves and collision are unchanged.
+
 ## Unreleased: craft, buildings and fittings on Elyndra, Chandra and Habes
 - Each world gains a ship, a vehicle, a building and a fitting of its own: a tide skiff, survey cart, laboratory and specimen bench at Crownwater; a courier, pod runner, reading kiosk and archive desk at the Votive Forum; a court barge, carriage, tea pavilion and petition table around Glassmere.
 - All are solid. The reading kiosk and tea pavilion are open and can be walked into.
