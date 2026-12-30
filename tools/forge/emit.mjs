@@ -121,7 +121,7 @@ export async function encode(id, faces, buckets) {
       if (!index.has(k)) { index.set(k, vertices.length); vertices.push(q); }
       return index.get(k);
     };
-    for (const f of faces) if (f.m === m) {
+    for (const f of faces) if (f.m === m && !f.hidden) {
       const ids = f.v.map(vertex);
       // Split along the shorter diagonal: baked shading then follows the form.
       const swap = ids.length === 4 && Math.hypot(...sub(f.p[1], f.p[3])) < Math.hypot(...sub(f.p[0], f.p[2])) - 1e-6;

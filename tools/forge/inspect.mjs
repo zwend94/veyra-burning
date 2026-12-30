@@ -90,3 +90,30 @@ export function flicker(faces, { gap = 5e-4, area = 4e-4 } = {}) {
   }
   return found.sort((a, b) => b.area - a.area);
 }
+
+const extent = faces => [Math.min, Math.max].map((pick, i) => [0, 1, 2].map(k => faces.reduce((r, f) => f.p.reduce((s, p) => pick(s, p[k]), r), i ? -Infinity : Infinity)));
+const size = p => Math.hypot(...newell(p)) / 2;
+
+// Marks what cannot be seen and lifts apart what would flicker. The smaller of a
+// fighting pair moves out by `lift` metres; if that would grow the model's
+// envelope, the other moves in instead. Returns what was left fighting.
+export function finish(faces, { lift = .0015 } = {}) {
+  for (const i of buried(faces)) faces[i].hidden = true;
+  const [lo, hi] = extent(faces);
+  const moved = (f, by) => { const n = unit(newell(f.p)); return f.p.map(p => add(p, mul(n, by))); };
+  const within = p => p.every(v => v.every((x, k) => x >= lo[k] - 1e-6 && x <= hi[k] + 1e-6));
+  let left = [];
+  for (let pass = 0; pass < 8; pass++) {
+    left = flicker(faces.map(f => f.hidden ? { ...f, p: [f.p[0], f.p[0], f.p[0]] } : f));
+    if (!left.length) break;
+    const done = new Set();
+    for (const { faces: [i, j] } of left) {
+      // The later face is the detail laid on the earlier one, unless it is much larger.
+      const [a, b] = size(faces[j].p) <= size(faces[i].p) * 1.01 ? [j, i] : [i, j];
+      if (done.has(a) || done.has(b)) continue;
+      const out = moved(faces[a], lift);
+      if (within(out)) { faces[a].p = out; done.add(a); } else { faces[b].p = moved(faces[b], -lift); done.add(b); }
+    }
+  }
+  return left;
+}
