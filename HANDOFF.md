@@ -1,5 +1,12 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Named figures' hair, beards, collars and cuffs, 2026-12-30
+
+Ready to integrate: art only, 32 rebuilt GLBs (eight figures, four tiers) and the tools that build them. No runtime module changed. Evidence: [QA](QA_REPORT.md#named-figures-hair-beards-collars-and-cuffs--2026-12-30). Lessons and what is next: [character pipeline](docs/CHARACTER_PIPELINE.md).
+
+- **If `assets/manifest*.json` conflicts:** take either side, run `node tools/update-asset-manifest.mjs`, and commit the result. Do not merge rows by hand.
+- **Not done:** the crowd kit was not rebuilt with the new hair tools, and nothing was seen on a phone or a real graphics card.
+
 ## Sevenbridge memory, 2026-12-30
 
 Main had the problem, so it did not come from #502. Branch `claude/sevenbridge-memory` fixes it and replaces the check. It supersedes #507, which holds temporary diagnostic commits and must not be merged. Evidence and wrong turns: [QA](QA_REPORT.md#sevenbridge-memory-fixed-on-mains-code-and-the-check-replaced--2026-12-30).

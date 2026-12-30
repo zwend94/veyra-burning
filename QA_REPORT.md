@@ -1,4 +1,18 @@
 
+## Named figures' hair, beards, collars and cuffs — 2026-12-30
+
+Software Chromium in a 4-core container. No physical device or graphics card.
+
+| Check | Result |
+|---|---|
+| Browserless jobs, `suite.cjs --tier=1` | 158 of 158 |
+| Browser jobs: eight figures (all tiers, both hands present, no spikes), crowd people, talk, prologue on four screens, asset cache | 20 of 20, no retries |
+| `budget.cjs desktop`, alone | 84 of 84 rows |
+| `budget.cjs phone`, alone | 84 of 84 rows |
+| [Before and after](docs/asset-fidelity/characters/hair-cuffs.jpg), same camera and light, all eight | Looked at: scalp gaps, stray spikes and empty sleeves are gone |
+
+Zenith: no exhibit added. The change repairs figures already placed in the game and adds no feature.
+
 ## Sevenbridge memory: fixed on main's code, and the check replaced — 2026-12-30
 
 Software Chromium in a 4-core container and GitHub-hosted jobs. No physical device.
