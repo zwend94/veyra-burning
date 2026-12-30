@@ -3,6 +3,7 @@
 // A known public place must have one exact row on the live local map.
 import { orbitFor, surfaceFor } from './universe.js';
 
+// Content entries opt in with map:[zone, place id]; these are the older rows.
 const routes=Object.freeze({
   halden:['city','halden','Halden Terrace'],
   glass:['city','glass','Glass Market'],
@@ -19,9 +20,6 @@ const routes=Object.freeze({
   wells:['kharuun','wells','Verdant Wells'],
   'aureate-terrace':['kharuun','aureate-terrace','Aureate Terrace'],
   'highwater-court':['kharuun','highwater-court','Highwater Court'],
-  sevenbridge:['chandra','chandra-sevenbridge','Sevenbridge'],
-  'chandra-north-village':['chandra','chandra-watershed-hamlet','Watershed Hamlet'],
-  'kite-harbour':['chandra-orbit','chandra-kite-harbour','Kite Harbour'],
   'pelagic-reef-overlook':['elyndra','pelagic-reef-overlook','Pelagic Reef Overlook'],
   'verdant-high-canopy':['elyndra','verdant-high-canopy','Verdant High Canopy'],
   'shattered-east-watch':['elyndra','shattered-east-watch','Shattered East Watch'],
@@ -31,8 +29,11 @@ const routes=Object.freeze({
   'pelagic-terrace-lab':['elyndra','pelagic-terrace-lab','Reef Calibration House'],
   'pelagic-terrace-court':['elyndra','pelagic-terrace-court','Mooring Kitchen'],
 });
+// A malformed map row opts out rather than guessing a destination.
+const mapped=entry=>Array.isArray(entry?.map)&&entry.map.length===2&&entry.map.every(id=>typeof id==='string'&&/^[a-z][a-z0-9-]*$/.test(id))&&typeof entry.title==='string'&&entry.title!=='';
+const ruleFor=entry=>entry?.map!==undefined?(mapped(entry)?[...entry.map,entry.title]:null):Object.hasOwn(routes,entry?.id)?routes[entry.id]:null;
 export function codexMapRule(entry,zone){
-  const rule=entry?.cat==='places'&&Object.hasOwn(routes,entry.id)?routes[entry.id]:null;
+  const rule=entry?.cat==='places'?ruleFor(entry):null;
   return !!rule&&rule[0]===zone&&rule[2]===entry.title;
 }
 
@@ -51,7 +52,7 @@ export function codexMapRows(zone,places=[]){
 // and click re-check the earned record, current zone and exact unique row.
 export function codexMapWaypoint(entry,zone,rows,earned){
   if(!earned||!codexMapRule(entry,zone))return null;
-  const [,id,name]=routes[entry.id],matches=rows.filter(q=>q.id===id);
+  const [,id,name]=ruleFor(entry),matches=rows.filter(q=>q.id===id);
   if(matches.length!==1)return null;
   const row=matches[0],p=row.p;
   if(row.name!==name||row.kind!=='place'||row.remote||row.under||row.hidden||row.secret||row.locked||row.access||

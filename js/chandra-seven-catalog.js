@@ -24,6 +24,7 @@ shop(BOATS, 'Quist Boats', 'general', PLACES[0].id, 'ferrywoman', { goods: true,
 
 const place = (id, title, text) => (CODEX[id] = { id, cat: 'places', title, text });
 place('sevenbridge', 'Sevenbridge', 'Four banks, two canals and a cut, joined by seven bridges that were built by seven committees. The city holds that you can cross them all once each, without repeating, if you begin in the right place. It does not say where. It considers this a civic service.');
+CODEX.sevenbridge.map = [ZONE, 'chandra-sevenbridge']; // the codex can point its own waypoint here
 export const FIND = {
   kilnmark: ['sevenbridge-first-white', 'The First White', 'Look at the oldest tile', 'Set into the kiln wall at knee height, a tile the color of old teeth. "Osk, firing nine hundred. Near enough." Every white in the city has been matched against it since, and every one of them is better.'],
   highwater: ['sevenbridge-high-water', 'The High Water Mark', 'Read the marks on the quay', 'Eleven floods, each cut in the stone with its year and its height. Above them all somebody has scratched a twelfth line, at head height, dated next year. It is dated next year every year. A mason comes to change it.'],

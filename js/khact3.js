@@ -7,11 +7,11 @@ import { audio } from './audio.js';
 import { note } from './journal.js';
 import * as R from './rpg.js';
 import { grant } from './commerce.js';
-import { registerMerchant } from './merchants.js';
 import { LOOKS, makePerson, animatePerson } from './people.js';
 import { roots } from './world.js';
 import { REACH, REACH_SITES as Q } from './khreach-data.js';
 import { SITES, height } from './khland.js';
+import './kharuun-catalog.js';
 
 const MARKS = ['arch','plate','vault'], SAMPLES=['sample1','sample2','sample3'];
 const LINES = {
@@ -28,7 +28,6 @@ const LAMP_PLANS = {
   drivers: ['Let the road crews borrow the spare witness strips', 'Perr will keep the strips at the market for drivers to borrow and return. Maera has agreed to postpone the next ridge reading if the case comes back empty.', 4],
   keepers: ['Keep the strips at the Reach for the next storm', 'Maera will keep the spare strips for the next ridge reading. Perr will post the last readings by the market so drivers can decide whether to wait.', 2],
 };
-registerMerchant({id:'reach_market',who:'reach_market',name:'The Wind Ledger',spec:'salvage',place:'reach',zone:'kharuun',world:'kharuun',spot:[Q.market.x,0,Q.market.z],faction:'traders',mul:1,purse:600,buys:['food','drink','medical','material','component'],stock:[['steam_bun',5],['culvert_tea',6],['coag_spray',4],['repair_kit',2]]});
 
 const pos = p => V3(p.x,height(p.x,p.z),p.z);
 const leave = {t:'Leave'};
