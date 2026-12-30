@@ -47,9 +47,27 @@ First place to look: Quaternius' [Universal Animation Library](https://opengamea
 | Walking | `Walk_Loop`, `Walk_Formal_Loop` |
 | Work | `Interact`, `PickUp_Table`, `Fixing_Kneeling` |
 
-None of it is in the repository or the game yet. It has a 53-bone skeleton, so it needs a retargeting step in `author.py` that does not exist: rotations mapped onto this rig's joints, feet, fingers and root motion dropped, and only hinges kept for the crowd. The output stays `js/anim-data.js`, so playback cost does not change with the source; its size grows with clip length. Add a credits row with the first imported clip.
+The pack's files are not in the repository. `tools/animation/retarget.py` converts chosen clips into `tools/animation/library.json`, and `author.py` uses a clip there in place of the authored one of the same name. Playback code and cost are unchanged.
 
-The pack has no clear match for the named set's hand-on-hip `shift`, its greeting or the crowd wave; keep the authored ones.
+```bash
+python tools/animation/retarget.py PACK.glb   # the pack's Godot .glb; rewrites library.json
+python tools/animation/author.py              # then rebuild js/anim-data.js
+python tools/animation/retarget.py PACK.glb --out F --pick idle=Idle_Loop   # try others
+python tools/animation/author.py --library F --out G                        # without touching the game
+```
+
+It maps the pelvis, spine, head, shoulders and elbows; drops feet, fingers, wrists and root motion; keeps only hinges for the crowd; faces the figure forward; replaces the pack's stance with our upright one; and pulls its wide mannequin arms in, easing out only where a wrist would enter the trunk. It stops if an arm misses the source direction by more than 3 degrees.
+
+In use: `sit` and `explain`. Compared as still poses on Odessa's rig, 2026-12-30, the rest stayed authored:
+
+| Clip | Why |
+| --- | --- |
+| `idle` | Converted has no weight shift or looking about; 2.5 s loop |
+| `talk`, `sitTalk`, `civicTalk` | Authored gestures are larger and more varied |
+| `walk`, `civicWalk` | Converted arms swing mostly behind the body |
+| `work`, `shift`, `greet`, `civicWave` | The pack has no matching loop |
+
+The converted `sit` puts the hands on the thighs, where the authored one left them above the lap, but it is a 1.7 s breathing loop with no looking about.
 
 ## Authoring
 
@@ -63,8 +81,8 @@ node tests/animation.mjs                          # rig fit, blending, feet, com
 node tests/animation-live.cjs desktop             # in the game (or phone); pictures in tests/shots/anim-*.png
 ```
 
-- **Rig compatibility.** The script reads the limb lengths from `js/people.js` and builds one Empty per joint with the game's names. Y is up and the rotation order matches three.js, so a number in Blender is the number the game applies. The test fails if the rig moves away from the data.
-- **Key poses** are in `tools/animation/clips.py`; Blender's auto-clamped Bezier curves, cyclic for loops, are sampled at 24 frames a second. The motion is original; none is captured or taken from a library.
+- **Rig compatibility.** The script reads the limb lengths from `js/people.js` and builds one Empty per joint with the game's names. Y is up and the rotation order matches three.js, so a number in Blender is the number the game applies. `--save` and `--from` skip the clips that `library.json` supplies. The test fails if the rig moves away from the data.
+- **Key poses** are in `tools/animation/clips.py`; Blender's auto-clamped Bezier curves, cyclic for loops, are sampled at 24 frames a second. The motion in `clips.py` is original; the clips in `library.json` replace theirs.
 - **Hand edits** made with `--from` live only in `js/anim-data.js`. To keep them reproducible, move them back into `clips.py`.
 
 ### Add a clip or a performer
