@@ -30,7 +30,7 @@ def reduced(V, Q, uv, tris, keep, factor):
     """Collapse-decimate with the eyes and mouth protected; returns triangles with corner UVs."""
     o = mesh_object('reduce', V, Q, uv); n = sum(len(p.vertices) - 2 for p in o.data.polygons); g = o.vertex_groups.new(name='keep')
     for i, w in enumerate(keep): g.add([i], float(w), 'REPLACE')
-    if tris < n: d = o.modifiers.new('d', 'DECIMATE'); d.ratio = tris / n; d.use_collapse_triangulate = True; 
+    if tris < n: d = o.modifiers.new('d', 'DECIMATE'); d.ratio = tris / n; d.use_collapse_triangulate = True;
     if tris < n and max(keep) > 0: d.vertex_group = 'keep'; d.vertex_group_factor = factor; d.invert_vertex_group = True
     if tris >= n: o.modifiers.new('t', 'TRIANGULATE')
     e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); m = e.to_mesh(); P = np.zeros(len(m.vertices) * 3); m.vertices.foreach_get('co', P); P = P.reshape(-1, 3)[:, [0, 2, 1]] * [1, 1, -1]
@@ -66,7 +66,7 @@ def outward(part):
             q = list(dict.fromkeys(q.tolist()))
             for a, b in zip(q, q[1:] + q[:1]): e = (min(a, b), max(a, b)); edges[e] = edges.get(e, 0) + 1
         if min(edges.values()) < 2: continue
-        V = part.V - part.V[Q[f[0], 0]]; t = heads.tris(Q[f]); 
+        V = part.V - part.V[Q[f[0], 0]]; t = heads.tris(Q[f]);
         if np.einsum('ij,ij->', V[t[:, 0]], np.cross(V[t[:, 1]], V[t[:, 2]])) < 0: Q[f] = Q[f][:, ::-1]; turned += 1
     part.Q = Q; return turned
 
@@ -75,7 +75,7 @@ def corner_normals(V, T, smooth_=True, weld=True):
     if not smooth_: return None, unit(fn)
     key = np.unique(np.round(V * 2e4).astype(np.int64), axis=0, return_inverse=True)[1].ravel() if weld else np.arange(len(V)); acc = np.zeros((key.max() + 1, 3)); [np.add.at(acc, key[T[:, j]], fn) for j in range(3)]; return unit(acc)[key], None
 
-def ao(P, N, tree, rays=28, far=.22):
+def ao(P, N, tree, rays=28, far=.12):
     rng = np.random.default_rng(3); g = np.arange(rays) + .5; ph = np.arccos(1 - g / rays); th = PI2 * g * .618034; L = np.stack([np.sin(ph) * np.cos(th), np.sin(ph) * np.sin(th), np.cos(ph)], 1); out = np.zeros(len(P)); wt = L[:, 2] / L[:, 2].sum()
     for i, (p, n) in enumerate(zip(P, N)):
         a = np.cross(n, [0, 1, 0] if abs(n[1]) < .9 else [1, 0, 0]); a /= np.linalg.norm(a) + 1e-9; D = L @ np.stack([a, np.cross(n, a), n]); o = Vector(p + n * .0022); s = 0
@@ -83,6 +83,10 @@ def ao(P, N, tree, rays=28, far=.22):
         out[i] = s
     return out
 PI2 = 2 * np.pi
+SLOTS, GLOVES = {}, []
+def slot(C, pal):
+    """Which recolourable palette entry (recipe `tint`) a part was cut from; 0 keeps its own colour."""
+    c = unit(C[0] + 1e-12); return next((i for k, i in SLOTS.items() if c @ unit(pal[k]) > 1 - 1e-9), 0)
 
 def assemble(h, H, pal, tier, uvs, carrier, skin_design, occluder):
     D = design.TIERS[tier]; parts, face = skin_design(h, H, pal, D); turned = {}
@@ -95,8 +99,9 @@ def assemble(h, H, pal, tier, uvs, carrier, skin_design, occluder):
         T = heads.tris(p.Q); T = T[np.linalg.norm(np.cross(p.V[T[:, 1]] - p.V[T[:, 0]], p.V[T[:, 2]] - p.V[T[:, 0]]), axis=1) > 1e-10]; mat = 'leather' if p.material == 'ceramic' else p.material; uv = p.uv * 0 if p.material in ('ceramic', 'eye') else p.uv; V, C, W = p.V, p.C, p.W; moving = p in face
         S = None
         if moving: get = carrier.at(p.anchor); S = {k: get(h.shapes[k]) for k in morphs}
+        C = np.column_stack([C, np.full(len(C), 1 - slot(C, pal) / 15)])  # the slot rides in the unused vertex alpha
         N, fn = corner_normals(V, T, p.smooth)
-        if N is None: V, C, uv, W, N, T = V[T].reshape(-1, 3), C[T].reshape(-1, 3), uv[T].reshape(-1, 2), {k: w[T].ravel() for k, w in W.items()}, np.repeat(fn, 3, 0), np.arange(len(T) * 3).reshape(-1, 3)
+        if N is None: V, C, uv, W, N, T = V[T].reshape(-1, 3), C[T].reshape(-1, 4), uv[T].reshape(-1, 2), {k: w[T].ravel() for k, w in W.items()}, np.repeat(fn, 3, 0), np.arange(len(T) * 3).reshape(-1, 3)
         put('face' if moving else 'body', mat, V, T, N, C, uv, W, S)
     # skin: head and hands reduced separately, faces inside the mouth coloured by hand
     e, m = H.marks(); hd, hn = SKIN_TRIS[tier]; bare = ~H.covered()
@@ -108,6 +113,7 @@ def assemble(h, H, pal, tier, uvs, carrier, skin_design, occluder):
         # split vertices along UV seams
         key = np.concatenate([T.reshape(-1, 1), np.round(U.reshape(-1, 2) * 8192).astype(int)], 1); uq, first, back = np.unique(key, axis=0, return_index=True, return_inverse=True); src = uq[:, 0]; UV = U.reshape(-1, 2)[first]; plain = UV[:, 0] > .90; plain &= UV[:, 1] > .85; col = np.ones((len(src), 3))
         if inn is not None: q = P[src]; mouth = (np.abs(q[:, 0]) < .055) & (q[:, 2] > .0); col[plain] = pal['skin'] * .9; col[plain & mouth] = pal['skin'] * [.42, .16, .15]
+        elif GLOVES: col[:] = GLOVES[0]; UV = np.tile([.95, .92], (len(src), 1))
         put('face', 'skin', P[src], back.reshape(-1, 3), N[src], col, UV, {k: v[src] for k, v in W.items()}, {k: v[src] for k, v in S.items()})
     if tier >= 2:
         for k in ('upper', 'lower'):
@@ -118,17 +124,17 @@ def assemble(h, H, pal, tier, uvs, carrier, skin_design, occluder):
             n0 = 0; acc = dict(V=[], T=[], N=[], C=[], uv=[], W=[], S={k: [] for k in morphs})
             for V, T, N, C, uv, W, S in chunks:
                 W = {W: np.ones(len(V))} if isinstance(W, str) else W; w = np.zeros((len(V), len(names))); [w.__setitem__((slice(None), names.index(k)), v[:len(V)] if np.ndim(v) else v) for k, v in W.items()]
-                acc['V'].append(V); acc['T'].append(T + n0); acc['N'].append(N); acc['C'].append(C); acc['uv'].append(uv); acc['W'].append(w); n0 += len(V)
+                acc['V'].append(V); acc['T'].append(T + n0); acc['N'].append(N); acc['C'].append(C if C.shape[1] == 4 else np.column_stack([C, np.ones(len(C))])); acc['uv'].append(uv); acc['W'].append(w); n0 += len(V)
                 if mesh == 'face': [acc['S'][k].append(S[k]) for k in morphs]
             q = {k: np.concatenate(v) for k, v in acc.items() if k != 'S'}; shade = ao(q['V'], q['N'], occluder, rays=[14, 18, 24, 32][tier])
-            floor = {'eye': .54, 'hair': .60}.get(mat, .30); q['C'] = q['C'] * (floor + (1 - floor) * shade)[:, None]; q['S'] = {k: np.concatenate(v) for k, v in acc['S'].items()} if mesh == 'face' else {}; out[mesh, mat] = q
+            floor = {'eye': .54, 'hair': .60}.get(mat, .30); q['C'] = q['C'] * np.column_stack([np.repeat((floor + (1 - floor) * shade)[:, None], 3, 1), np.ones(len(shade))]); q['S'] = {k: np.concatenate(v) for k, v in acc['S'].items()} if mesh == 'face' else {}; out[mesh, mat] = q
     return out, morphs
 
 def write(path, out, morphs, bones, recipe, tier):
     blob, table, at = [], [], 0
     def add(a, t): nonlocal at; b = np.ascontiguousarray(a, t).tobytes(); r = [at, len(b)]; blob.append(b); at += len(b); return r
     for (mesh, mat), q in out.items():
-        j = np.argsort(-q['W'], 1)[:, :4]; w = np.take_along_axis(q['W'], j, 1); w /= w.sum(1, keepdims=True); j[w < 1e-3] = 0; w[w < 1e-3] = 0; w /= w.sum(1, keepdims=True); c = np.column_stack([np.clip(q['C'], 0, 1), np.ones(len(q['V']))])
+        j = np.argsort(-q['W'], 1)[:, :4]; w = np.take_along_axis(q['W'], j, 1); w /= w.sum(1, keepdims=True); j[w < 1e-3] = 0; w[w < 1e-3] = 0; w /= w.sum(1, keepdims=True); c = np.clip(q['C'], 0, 1)
         table.append(dict(mesh=mesh, material=mat, count=len(q['V']), POSITION=add(q['V'], 'f4'), NORMAL=add(q['N'], 'f4'), COLOR_0=add(np.round(c * 65535), 'u2'), TEXCOORD_0=add(q['uv'], 'f4'), JOINTS_0=add(j, 'u1'), WEIGHTS_0=add(w, 'f4'), indices=add(q['T'], 'u4'), targets=[add(q['S'][k], 'f4') for k in morphs] if q['S'] else []))
     open(path + '.bin', 'wb').write(b''.join(blob)); json.dump(dict(id=recipe['id'], tier=tier, morphs=morphs, bones=bones, primitives=table, maps=MAPS[tier]), open(path + '.json', 'w'))
 
@@ -140,7 +146,7 @@ def blend_file(path, out, h):
         if BONES[b][0]: e.parent = A.edit_bones[BONES[b][0]]
     bpy.ops.object.mode_set(mode='OBJECT')
     for (mesh, mat), q in out.items():
-        m = mesh_object(mesh + '-' + mat, q['V'], q['T'], None); m.data.uv_layers.new(name='UV').data.foreach_set('uv', q['uv'][q['T']].astype('f4').ravel()); c = m.data.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); c.data.foreach_set('color', np.column_stack([q['C'], np.ones(len(q['C']))]).astype('f4').ravel())
+        m = mesh_object(mesh + '-' + mat, q['V'], q['T'], None); m.data.uv_layers.new(name='UV').data.foreach_set('uv', q['uv'][q['T']].astype('f4').ravel()); c = m.data.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); c.data.foreach_set('color', q['C'].astype('f4').ravel())
         for i, b in enumerate(names):
             g = m.vertex_groups.new(name=b); [g.add([int(v)], float(q['W'][v, i]), 'REPLACE') for v in np.where(q['W'][:, i] > 1e-3)[0]]
         if q['S']: m.shape_key_add(name='Basis'); [m.shape_key_add(name=k).data.foreach_set('co', ((q['V'] + d)[:, [0, 2, 1]] * [1, -1, 1]).astype('f4').ravel()) for k, d in q['S'].items()]
@@ -152,14 +158,14 @@ def main():
     p = argparse.ArgumentParser(); p.add_argument('id'); p.add_argument('--data', required=True); p.add_argument('--out', required=True); p.add_argument('--tiers', default='0,1,2,3'); p.add_argument('--blend', action='store_true'); p.add_argument('--keep-maps', action='store_true', help='reuse the PNG maps of an earlier run')
     a = p.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else None); t0 = time.time(); say = lambda *x: print(f'[{time.time() - t0:5.1f}s]', *x, flush=True)
     recipe = json.load(open(os.path.join(HERE, 'recipes', a.id + '.json'))); os.makedirs(a.out, exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True)
-    h = Human(a.data, recipe); H = heads.Head(h, recipe['seed']); pal = {k: lin(int(v, 16)) for k, v in recipe['palette'].items()}; make = design.DESIGNS[a.id]
+    h = Human(a.data, recipe); heads.Head.HAIRLINE = recipe.get('hairline', heads.Head.HAIRLINE); H = heads.Head(h, recipe['seed']); H.beard_on, H.age, H.under = recipe.get('beard', True), recipe.get('age', 1.0), recipe.get('under_hair', .42); pal = {k: lin(int(v, 16)) for k, v in recipe['palette'].items()}; SLOTS.update({k: i + 1 for i, g in enumerate(recipe.get('tint', [])) for k in ([g] if isinstance(g, str) else g)}); GLOVES[:] = [pal['glove']] if 'glove' in pal else []; make = design.DESIGNS[a.id]
     f = h.F[h.groups['helper-l-eye']]; v = h.V[np.unique(f)]; H.eye_r = np.ptp(v[:, 0]) / 2; full, face = make(h, H, pal, design.TIERS[2]); say('fitted')
-    WORLD.update(bind_pose()); 
+    WORLD.update(bind_pose());
     for b, (parent, t) in BONES.items():
         if b not in WORLD: q = np.eye(4); q[:3, 3] = getattr(H, b) if t is None else WORLD[parent][:3, 3] + t; WORLD[b] = q
     V, Q, o = [], [], 0
     for x in full + face: V.append(x.V); Q += (x.Q + o).tolist(); o += len(x.V)
-    body = h.F[np.concatenate([H.head_faces, H.hand_faces])]; V.append(h.V); Q += (body + o).tolist(); occ = BVHTree.FromPolygons([Vector(x) for x in np.concatenate(V)], [list(dict.fromkeys(q)) for q in Q])
+    body = h.F[H.head_faces]; V.append(h.V); Q += (body + o).tolist(); occ = BVHTree.FromPolygons([Vector(x) for x in np.concatenate(V)], [list(dict.fromkeys(q)) for q in Q])
     uvs = textures.skin_uv(H); carrier = Carrier(h, np.concatenate([H.head_faces, H.hand_faces])); tiers = sorted({0, *map(int, a.tiers.split(','))}); built = {}
     for t in tiers: built[t], names = assemble(h, H, pal, t, uvs, carrier, make, occ); say(TIER[t], sum(len(q['T']) for q in built[t].values()), 'triangles', sum(len(q['V']) for q in built[t].values()), 'vertices'); built[t]['_'] = names
     morphs = {t: built[t].pop('_') for t in tiers}

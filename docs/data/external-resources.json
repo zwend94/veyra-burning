@@ -3016,7 +3016,7 @@
       "verificationStatus": "source-reviewed",
       "securityReviewStatus": "pending",
       "responsibleWorker": "Character fidelity pipeline",
-      "decisionReason": "Awaiting owner approval. The existing MakeHuman approval covers only the Valech model and authorizes no new model sources. The Lord Malek figures on the feature branch derive from this package and must not merge until its scope is approved.",
+      "decisionReason": "Awaiting owner approval. The existing MakeHuman approval covers only the Valech model and authorizes no new model sources. The Lord Malek, Carnivorous and Odessa figures on the feature branch derive from this package and must not merge until its scope is approved. The requested scope is limited to the data files listed in docs/asset-fidelity/characters/makehuman-inputs.json.",
       "evidence": [
         "https://extensions.blender.org/add-ons/mpfb/",
         "https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md"
@@ -3084,7 +3084,7 @@
       "licenseUrl": "https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md",
       "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
       "scope": "Lord Malek skinned figure, pending approval. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
-      "evidenceGap": "One pinned package digest covers all inputs of four derived tiers; individual target files have no license header."
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
     },
     {
       "assetId": "lord-malek-medium",
@@ -3094,7 +3094,7 @@
       "licenseUrl": "https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md",
       "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
       "scope": "Lord Malek skinned figure, pending approval. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
-      "evidenceGap": "One pinned package digest covers all inputs of four derived tiers; individual target files have no license header."
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
     },
     {
       "assetId": "lord-malek-high",
@@ -3104,7 +3104,7 @@
       "licenseUrl": "https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md",
       "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
       "scope": "Lord Malek skinned figure, pending approval. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
-      "evidenceGap": "One pinned package digest covers all inputs of four derived tiers; individual target files have no license header."
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
     },
     {
       "assetId": "lord-malek-ultra",
@@ -3114,7 +3114,87 @@
       "licenseUrl": "https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md",
       "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
       "scope": "Lord Malek skinned figure, pending approval. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
-      "evidenceGap": "One pinned package digest covers all inputs of four derived tiers; individual target files have no license header."
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "carnivorous",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Carnivorous skinned figure, pending approval. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "carnivorous-medium",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Carnivorous skinned figure, pending approval. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "carnivorous-high",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Carnivorous skinned figure, pending approval. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "carnivorous-ultra",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Carnivorous skinned figure, pending approval. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "odessa",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Odessa Pell skinned figure, pending approval. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "odessa-medium",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Odessa Pell skinned figure, pending approval. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "odessa-high",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Odessa Pell skinned figure, pending approval. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "odessa-ultra",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Odessa Pell skinned figure, pending approval. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
     }
   ]
 }

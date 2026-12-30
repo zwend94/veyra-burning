@@ -48,6 +48,7 @@ class Head:
         x = (a + PI) / (2 * PI) * na; y = np.clip((e - E[0]) / (E[1] - E[0]), 0, len(E) - 1.001); i = np.floor(x).astype(int); j = np.floor(y).astype(int); u, v = x - i, y - j; i0, i1 = i % na, (i + 1) % na
         r = (M[j, i0] * (1 - u) + M[j, i1] * u) * (1 - v) + (M[j + 1, i0] * (1 - u) + M[j + 1, i1] * u) * v; return self.C + D * (r + lift)[..., None]
 
+    beard_on, age, under = True, 1.0, .42
     HAIRLINE = [(0, .215), (.30, .245), (.58, .315), (.80, .20), (.98, -.02), (1.14, -.26), (1.28, -.38), (1.42, -.12), (1.62, .0), (1.85, -.04), (2.02, -.30), (2.25, -.58), (2.7, -.80), (PI, -.86)]
     def hairline(self, a): return interp(self.HAIRLINE, np.abs(a))[..., 0]
     def hair_swept_knot(self, pal, D):
@@ -73,6 +74,20 @@ class Head:
             p = i / D['knot'] * 2 * PI; t = np.linspace(0, 1, D['lock_steps']); ang = p + t * 2.4; z = -.9 + 1.75 * t; rad = r * (np.sqrt(np.maximum(0, 1 - (z * .93) ** 2)) + .06); loc = np.stack([np.cos(ang) * rad, -z * r * .95, np.sin(ang) * rad], 1); pts = loc @ m[:3, :3].T + m[:3, 3]; ls.append(lock(pts, pts - m[:3, 3], .0085, .0045, D['lock_seg'], pal['hair'] * (.75 + .3 * (i % 2)), i * .37, tip=.5))
         out.append(merge_locks(ls, 'head')) if ls else None
         ring = [(-.004, .0190, .0185, 0, 0), (-.004, .0235, .0225, 0, 0), (.007, .0235, .0225, 0, 0), (.007, .0190, .0185, 0, 0)]; q = m.copy(); q[:3, 3] = c + fwd * .001; out.append(tube('metal', q, ring, D['dot'] + 6, pal['metal'], 'head')); return out
+    def hair_crop(self, pal, D, crown=(.18, .80, -.55), body=.016, reach=.42):
+        """Short layered hair growing out of a crown whorl, longest on top and close at the sides."""
+        K = unit(np.array(crown, float)); rng = np.random.default_rng(17); out = []; dirs = lambda a, e: np.stack([np.sin(a) * np.cos(e), np.sin(e), np.cos(a) * np.cos(e)], -1)
+        def slerp(d0, t): w = np.arccos(np.clip(np.sum(d0 * K, -1, keepdims=True), -1, .9999)); return (np.sin((1 - t) * w) * d0 + np.sin(t * w) * K) / np.sin(w)
+        full = lambda d: .0045 + body * smooth(.05, .75, d[..., 1]) + .004 * smooth(.2, .9, d[..., 2]) * smooth(.3, .7, d[..., 1])
+        n = D['cap']; a = np.linspace(-PI, PI, n, endpoint=False); d0 = dirs(a, self.hairline(a)); edge = [-.055, -.045, -.015, 0][D['tier']]; T = np.linspace(edge, .985, D['cap_rows']); rows = []  # few clumps leave the hairline to the cap
+        for t in T: d = slerp(d0, t); rows.append(self.skull(d, full(d) * .72 * smooth(-.02, .13, t - edge) - .003 * (t == edge)))
+        P = np.stack(rows); col = pal['hair'][None, None] * (.70 + .25 * smooth(0, .3, T))[:, None, None] * (1 + .08 * np.sin(a * 37))[None, :, None]; cap = sheet('hair', P, col.reshape(-1, 3), 'head', closed=True); self._out(cap); cap.uv = np.stack([np.tile(np.linspace(0, 1, n + 1) * n / 7, len(T)), np.repeat(T, n + 1) * 1.1], 1); out.append(cap)
+        ls = []; count = [40, 64, 150, 340][D['tier']]; wide = [.021, .0165, .0125, .0092][D['tier']]; steps = [4, 4, 5, 6][D['tier']]
+        for i in range(count):
+            t0 = 1 - np.sqrt((i + .5) / count) * .97; x = (i * 2.39996 + rng.uniform(-.2, .2)) % (2 * PI) - PI; e = float(self.hairline(np.array(x))); base = dirs(np.array(x), np.array(e))[None]; s1 = max(-.055, t0 - reach * rng.uniform(.8, 1.15)); q = np.linspace(0, 1, steps)[:, None]; dd = slerp(base, t0 + (s1 - t0) * q)
+            sweep = np.array([.16, 0, 0]) * smooth(.2, .8, dd[:, 2:3]) + np.cross(dd, K) * rng.uniform(-.16, .16); dd = unit(dd + sweep * q); lift = full(dd) * (.55 + .45 * np.sin(PI * (.15 + .75 * q[:, 0]))) + .0045 * q[:, 0] ** 2 * rng.uniform(.2, 1.3) + .0012; lift[0] = full(dd[:1])[0] * .45; pts = self.skull(dd, lift)
+            c = pal['hair'] * rng.uniform(.85, 1.35) if rng.random() > .2 else pal['hair_dark'] * rng.uniform(1.0, 1.7); side = 1 - .35 * (abs(x) > 1.0) * (abs(x) < 2.2); ls.append(lock(pts, pts - self.C, wide * rng.uniform(.75, 1.2) * side, .0034, [3, 3, 4, 4][D['tier']], c, rng.random(), tip=.12, root=.4))
+        out.append(merge_locks(ls, 'head')); return out
     def _out(self, part):
         n = np.cross(part.V[part.Q[:, 1]] - part.V[part.Q[:, 0]], part.V[part.Q[:, 2]] - part.V[part.Q[:, 0]]); c = part.V[part.Q].mean(1) - self.C
         if np.sum(n * c) < 0: part.Q = part.Q[:, ::-1]
@@ -87,6 +102,7 @@ class Head:
         h = self.h; e = h.eye['L']; t = h.F[h.groups['helper-upper-teeth']]; m = h.V[np.unique(t)]; b = self.ray((0, m[:, 1].mean(), 0.02), (0, 0, 1)); self.mouth = np.array([0, m[:, 1].min() + .002, m[:, 2].max() + .008]); return e, self.mouth
     def beard_mask(self, P, N):
         """0..1 over the skin: jaw, chin and moustache of a close-trimmed beard."""
+        if not self.beard_on: return np.zeros(np.shape(P)[:-1])
         e, m = self.marks(); x, y, z = np.abs(P[..., 0]), P[..., 1], P[..., 2]; a = np.abs(np.arctan2(P[..., 0], P[..., 2] - self.C[2] + .01)); line = np.interp(a, [0, .35, .6, .95, 1.25, 1.45], [m[1] - .017, m[1] - .013, m[1] - .004, m[1] + .010, m[1] + .040, m[1] + .080]); jaw = 1 - smooth(line - .006, line + .005, y)
         jaw = jaw * (1 - smooth(1.12, 1.24, a)) * smooth(m[1] - .070, m[1] - .046, y)
         goatee = np.exp(-((x) / .020) ** 4) * np.exp(-((y - (m[1] - .022)) / .007) ** 4)
@@ -110,8 +126,8 @@ class Head:
             for i in range(n):
                 u = (i + .5) / n; x = e[0] + s * (-.0175 + .040 * u); y = e[1] + .0185 + .0065 * np.sin(u * 2.2) - .004 * u + rng.uniform(-.0014, .0014); hit = self.ray((x, y, .3), (0, 0, -1))
                 if not hit: continue
-                p, nn, _ = hit; d = unit(np.array([s * (.55 + .5 * u), .55 - 1.0 * u, -.25 * u])); d = unit(d - nn * (d @ nn)); L = .0115 * rng.uniform(.7, 1.25); q = np.linspace(-.3, .7, 3)[:, None]; pts = p + d * L * q + nn * (.0008 + .0012 * np.sin((q + .3) * 3)); pts = np.array([self.near(z)[0] + self.near(z)[1] * o for z, o in zip(pts, (.0002, .0021, .0010))])
-                ls.append(lock(pts, np.tile(nn, (3, 1)), .0019, .0009, 3, pal['hair'] * rng.uniform(.42, .74), rng.random(), tip=.2)); pick += [p] * len(ls[-1][0])
+                p, nn, _ = hit; d = unit(np.array([s * (.55 + .5 * u), .55 - 1.0 * u, -.25 * u])); d = unit(d - nn * (d @ nn)); L = .0115 * rng.uniform(.7, 1.25) * D.get('brow_size', 1); q = np.linspace(-.3, .7, 3)[:, None]; pts = p + d * L * q + nn * (.0008 + .0012 * np.sin((q + .3) * 3)); pts = np.array([self.near(z)[0] + self.near(z)[1] * o for z, o in zip(pts, (.0002, .0021, .0010))])
+                ls.append(lock(pts, np.tile(nn, (3, 1)), .0019 * D.get('brow_size', 1), .0009, 3, pal['hair'] * rng.uniform(.42, .74), rng.random(), tip=.2)); pick += [p] * len(ls[-1][0])
         part = merge_locks(ls, 'head'); part.anchor = np.array(pick); return part
 
     def mouth_bag(self):

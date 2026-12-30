@@ -114,17 +114,17 @@ def frame_on(surf, th, y, lift=0, turn=0):
     p = surf(th, y); n = surf.normal(th, y); up = unit(np.array([0, 1, 0]) - n * n[1]); x = np.cross(up, n); r = np.stack([x, up, n], 1) @ axis_rot((0, 0, 1), turn); m = np.eye(4); m[:3, :3] = r; m[:3, 3] = p + n * lift; return m
 
 # ------------------------------------------------------------------ garments
-def tailcoat(pal, D, build=1.0, open_front=.13):
+def tailcoat(pal, D, build=1.0, open_front=.13, hem=.50, lap=True, trim="metal", table=COAT):
     """Fitted officer's coat: panelled trunk, lapped front, standing collar edge, knee-length skirts with a back vent."""
-    S = Coat(build); n, m = D['round'], D['high']; out = []
+    S = Coat(build, table); drop = .945 - hem; n, m = D['round'], D['high']; out = []
     th = np.arange(n) / n * 2 * PI; ys = np.linspace(.90, 1.497, m); P = S(th[None], ys[:, None])
     out.append(sheet('cloth', P, pal['coat'], body_weights(P), closed=True))
     # lapped double-breasted front, a hair proud of the coat
     ph = np.linspace(-.44, .62, D['front']); py = np.linspace(.955, 1.452, D['front_high']); edge = 1 - smooth(1.36, 1.46, py)
     TH = ph[None] * (.62 + .38 * edge[:, None]); FP = S(TH, py[:, None], .0065); rim = np.zeros(FP.shape[:2]); rim[:, [0, -1]] = 1; rim[[0, -1]] = 1; FP = np.where(rim[..., None] > 0, S(TH, py[:, None], -.001), FP)
-    out.append(sheet('cloth', FP, pal['front'], body_weights(FP)))
+    if lap: out.append(sheet('cloth', FP, pal['front'], body_weights(FP)))
     bw = body_weights
-    for s, a in ((1, .60), (-1, -.42)):
+    for s, a in ((1, .60), (-1, -.42)) if lap else ():
         out.append(strap('metal', S, [(a, .965), (a, 1.2), (a * .95, 1.34), (a * .80, 1.415), (a * .50, 1.462)], .0085, pal['metal'], bw, thick=.0065, steps=D['strap'], across=2, lift=.004))
     # princess seams and yoke
     if D['tier'] >= 1:
@@ -132,23 +132,23 @@ def tailcoat(pal, D, build=1.0, open_front=.13):
         out.append(strap('cloth', S, [(PI - .95, 1.385), (PI, 1.36), (PI + .95, 1.385)], .008, pal['seam'], bw, thick=.0014, steps=D['strap'], across=2, lift=.0005))
         out.append(strap('cloth', S, [(PI, .95), (PI, 1.35)], .006, pal['seam'], bw, thick=.0012, steps=D['strap'] // 2, across=2, lift=.0005))
     # skirts: left and right panels, lined, hemmed in metal
-    rows = D['skirt']; y = np.linspace(.50, .945, rows)[:, None]
+    rows = D['skirt']; y = np.linspace(hem, .945, rows)[:, None]
     for s in (1, -1):
-        a0, a1 = open_front, PI - .012; u = np.linspace(0, 1, D['panel'])[None]; low = 1 - (y - .5) / .445
+        a0, a1 = open_front, PI - .012; u = np.linspace(0, 1, D['panel'])[None]; low = 1 - (y - hem) / drop
         TH = s * (a0 + low * .13 + (a1 - .022 * low - a0 - low * .13) * u)
         fold = .010 * low ** 1.3 * np.cos(np.abs(TH) * 7.5 + .6) + .004 * low * np.cos(np.abs(TH) * 17 + 1.9)
         O = S(TH, y, .0075) + np.stack([np.sin(TH), 0 * TH, np.cos(TH)], -1) * fold[..., None]; I = O - np.stack([np.sin(TH), 0 * TH, np.cos(TH)], -1) * .006
         if s < 0: O, I, TH = O[:, ::-1], I[:, ::-1], TH[:, ::-1]
-        w = tail_weights(O, TH); out.append(sheet('cloth', O, pal['coat'], w)); out.append(sheet('cloth', I, pal['lining'], w, flip=True))
+        w = tail_weights(O, TH, bottom=hem); out.append(sheet('cloth', O, pal['coat'], w)); out.append(sheet('cloth', I, pal['lining'], w, flip=True))
         # hem and front edge: thin worked-metal border wrapped over the cloth
         k = .016
-        hemy = np.array([.498, .498, .498 + k, .498 + k]); lift = np.array([-.008, .0125, .0125, .004])
+        hemy = np.array([hem - .002, hem - .002, hem - .002 + k, hem - .002 + k]); lift = np.array([-.008, .0125, .0125, .004])
         def at(THx, yy, l):
-            lo = 1 - (yy - .5) / .445; f = .010 * lo ** 1.3 * np.cos(np.abs(THx) * 7.5 + .6) + .004 * lo * np.cos(np.abs(THx) * 17 + 1.9); return S(THx, yy, l + f)
-        H = np.stack([at(TH[0], np.full(TH.shape[1], a), l) for a, l in zip(hemy, lift)]); out.append(sheet('metal', H, pal['metal'], tail_weights(H, TH[0][None])))
-        yy = np.linspace(.50, .94, rows); lo = 1 - (yy - .5) / .445; fr = s * (a0 + lo * .13); wide = s * .014 / .17
+            lo = 1 - (yy - hem) / drop; f = .010 * lo ** 1.3 * np.cos(np.abs(THx) * 7.5 + .6) + .004 * lo * np.cos(np.abs(THx) * 17 + 1.9); return S(THx, yy, l + f)
+        H = np.stack([at(TH[0], np.full(TH.shape[1], a), l) for a, l in zip(hemy, lift)]); out.append(sheet(trim, H, pal['trim' if trim != 'metal' else 'metal'], tail_weights(H, TH[0][None])))
+        yy = np.linspace(hem, .94, rows); lo = 1 - (yy - hem) / drop; fr = s * (a0 + lo * .13); wide = s * .014 / .17
         cols = [(-.2, -.008), (-.2, .0125), (1, .0125), (1, .004)] ; E_ = np.stack([at(fr + wide * a, yy, l) for a, l in cols], 1); E_ = E_[:, ::-1] if s < 0 else E_
-        out.append(sheet('metal', E_, pal['metal'], tail_weights(E_, np.repeat(fr[:, None], 4, 1))))
+        out.append(sheet(trim, E_, pal['trim' if trim != 'metal' else 'metal'], tail_weights(E_, np.repeat(fr[:, None], 4, 1))))
     return out, S
 
 def buttons(S, pal, D, rows=5, a=.33, b=-.20, y0=1.03, y1=1.33):
@@ -166,7 +166,7 @@ def measure_ticks(S, pal, D, th=.60, y0=1.0, y1=1.40, n=21):
         out.append(box('metal', f, (L, .0035, .0045), pal['metal'], {k: np.full(12, v[0]) for k, v in body_weights(f[:3, 3][None]).items()}))
     return out
 
-def sleeve(side, pal, D, build=1.0, cuff=True):
+def sleeve(side, pal, D, build=1.0, cuff=True, trim='metal'):
     f = bind_pose()['arm' + side]; s = 1 if side == 'L' else -1; n = D['arm_round']; b = build
     R = [(-.050, .012, .016), (-.045, .031, .039), (-.030, .045, .055), (-.005, .054, .064), (.05, .060, .067), (.11, .060, .065), (.18, .057, .061), (.25, .053, .057), (.29, .053, .058), (.33, .053, .056), (.40, .051, .053), (.47, .047, .049), (.505, .046, .048)]
     t = np.linspace(-.050, .505, D['arm_long']); t[1] = -.045; r = interp(R, t) * b
@@ -180,19 +180,19 @@ def sleeve(side, pal, D, build=1.0, cuff=True):
     if cuff:
         fore = f @ np.block([[np.eye(3), np.array([[0], [-UPPER], [0]])], [np.zeros((1, 3)), 1]]); k = 'fore' + side
         out.append(tube('cloth', fore, [(.112, .052, .054, 0, 0), (.112, .058, .061, 0, 0), (.165, .0545, .0575, 0, 0), (.222, .0515, .054, 0, 0), (.226, .047, .049, 0, 0), (.200, .040, .043, 0, 0), (.190, .014, .016, 0, 0)], n, pal['cuff'], k))
-        for a, q, h in ((.116, .0595, .007), (.219, .0535, .006)): out.append(tube('metal', fore, [(a - h, q - .002, q + .001, 0, 0), (a - h, q + .001, q + .004, 0, 0), (a + h, q + .0005, q + .0035, 0, 0), (a + h, q - .002, q + .001, 0, 0)], n, pal['metal'], k))
-        if D['tier'] >= 2:
+        for a, q, h in ((.116, .0595, .007), (.219, .0535, .006)): out.append(tube(trim, fore, [(a - h, q - .002, q + .001, 0, 0), (a - h, q + .001, q + .004, 0, 0), (a + h, q + .0005, q + .0035, 0, 0), (a + h, q - .002, q + .001, 0, 0)], n, pal['trim' if trim != 'metal' else 'metal'], k))
+        if D['tier'] >= 2 and trim == 'metal':
             for i in range(9):  # graduated marks round the cuff
                 a = (i - 4) * .26 + s * PI / 2; m = np.eye(4); m[:3, :3] = axis_rot((0, 1, 0), a); m[:3, 3] = [np.sin(a) * .0545, -(.165 + (.006 if i % 4 else 0)), np.cos(a) * .0573]
                 out.append(box('metal', fore @ m, (.0032, .034 if i % 4 == 0 else .018, .004), pal['metal'], k))
     return out
 
-def pauldron(side, pal, D, lames=3):
+def pauldron(side, pal, D, lames=3, ticks=True, size=1.0):
     """Layered ivory plates over one shoulder, each rimmed in metal."""
     f = bind_pose()['arm' + side]; s = 1 if side == 'L' else -1; out = []; base = bind_pose()['torso'].copy(); base[:3, 3] = f[:3, 3]
     for i in range(lames):
         m = base @ np.block([[axis_rot((0, 0, 1), s * (BIND_ARM * (.25 + .38 * i))), np.zeros((3, 1))], [np.zeros((1, 3)), 1]])
-        rx, ry, rz = .098 - .004 * i, .098 - .001 * i, .106 - .006 * i; u = np.linspace(-1.18, 1.18, D['plate']); lo, hi = [(.02, 1.18), (-.42, .20), (-.82, -.24)][i]; el = np.linspace(lo, hi, D['plate_high'])
+        rx, ry, rz = np.array([.098 - .004 * i, .098 - .001 * i, .106 - .006 * i]) * size; u = np.linspace(-1.18, 1.18, D['plate']); lo, hi = [(.02, 1.18), (-.42, .20), (-.82, -.24)][i]; el = np.linspace(lo, hi, D['plate_high'])
         def shell(k, U, E):
             x = np.cos(E) * np.cos(U) * rx * k; q = np.stack([s * x, np.sin(E) * ry * k - .012, np.cos(E) * np.sin(U) * rz * k], -1); ridge = np.exp(-(U / .10) ** 2) * .006; q[..., 0] += s * ridge * np.cos(E); q[..., 1] += ridge * np.sin(E)
             q[..., 0] += s * .012 * (1 - smooth(lo, lo + .35, E)); return q
@@ -204,7 +204,7 @@ def pauldron(side, pal, D, lames=3):
         eu = np.linspace(-1.18, 1.18, D['plate'] + 4) * s; g = [shell(k, eu, np.full_like(eu, e)) for k, e in ((.962, lo), (1.018, lo - .006), (1.022, lo + .055), (.995, lo + .06))]; G = np.stack(g)[:, ::-1]; out.append(sheet('metal', G, pal['metal'], full(G)))
         for e_ in (-1, 1):  # side edges
             ee = np.linspace(lo, hi, D['plate_high'] + 1); g = [shell(k, np.full_like(ee, e_ * a), ee) for k, a in ((.962, 1.20), (1.018, 1.20), (1.02, 1.125), (.995, 1.115))]; G = np.stack(g, 1); G = G if e_ * s * s > 0 else G[:, ::-1]; G = G[:, ::-1] if s > 0 else G; out.append(sheet('metal', G, pal['metal'], full(G)))
-        if D['tier'] >= 2 and i == 0:
+        if ticks and D['tier'] >= 2 and i == 0:
             for t in range(7):
                 a = (t - 3) * .30; L = .020 if t % 3 == 0 else .011; e0 = lo + .11 + L * 5 * .5; c = shell(1.0, np.array(a), np.array(e0)); n_ = unit(np.array([s * np.cos(e0) * np.cos(a) / rx, np.sin(e0) / ry, np.cos(e0) * np.sin(a) / rz])); up = unit(np.array([0, 1, 0]) - n_ * n_[1]); fr = np.eye(4); fr[:3, :3] = np.stack([np.cross(up, n_), up, n_], 1); fr[:3, 3] = c + n_ * .0005
                 out.append(box('metal', fr, (.003, L, .004), pal['metal'], {k: np.full(12, v) for k, v in w.items()}))
@@ -289,6 +289,47 @@ def collar(human, neck, pal, D):
         B = np.stack([O[:, e], I[:, e]], 1); B[:, 0] += np.array([-1 if e == 0 else 1, 0, 0]) * .0015; out.append(sheet('metal', B if e == 0 else B[:, ::-1], pal['metal'], w(B)))
     # stock
     b = np.arange(D['round'] // 2) / (D['round'] // 2) * 2 * PI; P = np.stack([neck(b, np.full(len(b), y)) + np.stack([np.sin(b), 0 * b, np.cos(b)], -1) * o for y, o in ((1.462, .012), (1.50, .0085), (1.527, .0055), (1.531, .001))]); out.append(sheet('cloth', P, pal['stock'], w(P), closed=True)); return out
+
+def open_front(S, pal, D, inner='front'):
+    """An open jacket: a darker shirt panel between two turned-back edges."""
+    ys = np.linspace(.955, 1.462, D['front_high']); top = smooth(1.18, 1.44, ys); half = .10 + .20 * top; out = []; u = np.linspace(-1, 1, D['front']); bw = body_weights
+    F = S(u[None] * half[:, None], ys[:, None], .0035); F = np.where((np.abs(u) == 1)[None, :, None], S(u[None] * half[:, None], ys[:, None], -.001), F); out.append(sheet('cloth', F, pal[inner], bw(F)))
+    for s in (1, -1):
+        path = [(s * float(np.interp(y, ys, half) + .03), y) for y in (.955, 1.10, 1.22, 1.32, 1.40, 1.455)]; out.append(strap('cloth', S, path, .030, pal['trim'], bw, thick=.006, steps=D['strap'], across=2, lift=.002, taper=((0, .55), (.45, .8), (1, 1.5))))
+    return out
+
+def scarf(neck, S, pal, D):
+    """A wound cloth: two soft rolls round the throat and two ends tucked down the chest."""
+    n = max(12, D['round'] * 2 // 3); a = np.arange(n) / n * 2 * PI; out = []; w = lambda k: lambda P: {'torso': np.full(P.shape[0] * P.shape[1], 1 - k), 'head': np.full(P.shape[0] * P.shape[1], k)}; m = max(5, D['dot'])
+    for y, r, o, tilt, seed, k in ((1.478, .029, .040, .016, .4, .05), (1.512, .024, .026, .012, 2.1, .18)):
+        base = neck(a, np.full(n, 1.50)); ring = []
+        for q in np.linspace(0, 2 * PI, m + 1):
+            fold = .0045 * np.sin(a * 5 + seed + 1.7 * np.sin(q)) + .003 * np.sin(a * 11 + 2 * seed + q); d = np.stack([np.sin(a), 0 * a, np.cos(a)], -1); P = base + d * (o * (1 + .30 * np.cos(a)) + (r * .72 + fold) * np.cos(q))[:, None]; P[:, 1] = y - tilt * np.cos(a) + (r + fold) * np.sin(q); ring.append(P)
+        P = np.array(ring); out.append(sheet('cloth', P, pal['scarf'] * (1 if k < .1 else .93), w(k)(P), closed=True))
+    for s, x0, x1, y1, wd in ((1, .10, .20, 1.235, .066), (-1, -.05, .02, 1.300, .055)):
+        out.append(strap('cloth', S, [(x0, 1.462), ((x0 + x1) / 2, 1.38), (x1, y1)], wd, pal['scarf'] * (.96 if s > 0 else .84), body_weights, thick=.008 if s > 0 else .005, steps=D['strap'], across=3, crown=.004, lift=.010 if s > 0 else .006, taper=((0, .7), (.5, 1), (1, 1.15))))
+    return out
+
+def boost_pack(S, pal, D):
+    """The pilot's lift pack: a soft-edged frame, two canisters, vents and shoulder harness."""
+    m = np.eye(4); n = D['arm_round']; t = 'torso'; out = []
+    R = [(-1.452, .060, .028, 0, -.150), (-1.440, .092, .046, 0, -.155), (-1.385, .108, .060, 0, -.162), (-1.20, .114, .066, 0, -.166), (-1.135, .104, .056, 0, -.164), (-1.115, .080, .038, 0, -.160)]
+    out.append(tube('leather', m, R, n, pal['pack'], t, e=.6, close=(True, True)))
+    for s in (1, -1):
+        c, z, k = s * .082, -.226, max(8, n)
+        out.append(tube('metal', m, [(-1.368, .006, .006, c, z), (-1.366, .020, .020, c, z), (-1.350, .034, .034, c, z), (-1.330, .040, .040, c, z), (-1.165, .040, .040, c, z), (-1.148, .034, .034, c, z)], k, pal['tank'], t, close=(True, True)))
+        out.append(tube('metal', m, [(-1.150, .024, .024, c, z), (-1.128, .030, .030, c, z), (-1.098, .043, .043, c, z), (-1.094, .038, .038, c, z), (-1.125, .020, .020, c, z)], k, pal['dark'], t))
+        for y in ((-1.312, -1.196) if D['tier'] else ()): out.append(tube('leather', m, [(y - .010, .039, .039, c, z), (y - .009, .0435, .0435, c, z), (y + .009, .0435, .0435, c, z), (y + .010, .039, .039, c, z)], k, pal['belt'], t))
+        out.append(strap('leather', S, [(s * 2.35, 1.30), (s * 2.25, 1.425), (s * 1.35, 1.458), (s * .82, 1.415), (s * .80, 1.28), (s * 1.10, 1.14), (s * 1.75, 1.10)], .030, pal['belt'], body_weights, thick=.007, steps=D['strap'] * 2, across=2, lift=.0085))
+        f = frame_on(S, s * .80, 1.315, .016); out.append(box('metal', f, (.040, .024, .008), pal['metal'], t))
+    f = np.eye(4); f[:3, :3] = axis_rot((0, 1, 0), PI); f[:3, 3] = [0, 1.372, -.226]; out.append(box('leather', f, (.066, .060, .022), pal['plate'], t)); g = f.copy(); g[:3, 3] += [0, 0, -.012]; out.append(box('metal', g, (.034, .008, .006), pal['metal'], t))
+    return out
+
+def pouches(S, pal, D, at=((1.15, .955), (-1.15, .955), (-1.75, .950))):
+    out = []
+    for i, (a, y) in enumerate(at[:3 if D['tier'] else 2]):
+        f = frame_on(S, a, y, .022); f[:3, :3] = f[:3, :3]; out.append(box('leather', f, (.066, .072, .036), pal['belt'], 'hips', .3)); g = f.copy(); g[:3, 3] += f[:3, 1] * .020 + f[:3, 2] * .012; out.append(box('leather', g, (.070, .034, .022), pal['boot'], 'hips', .3))
+    return out
 
 # ------------------------------------------------------------------ hair
 def lock(points, normals, width, thick, seg, color, uvrow, tip=.12, root=.55):

@@ -7,7 +7,7 @@ const provenance = {
   attribution: 'Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.',
   downloadUrl: 'https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip',
   sourceSha256: 'c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad',
-  sourceFiles: ['data/3dobjs/base.obj', 'data/rigs/standard/rig.default.json', 'data/rigs/standard/weights.default.json', 'data/targets/**'],
+  sourceFiles: ['data/3dobjs/base.obj', 'data/rigs/standard/rig.default.json', 'data/rigs/standard/weights.default.json', 'data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)'],
 };
 const TIERS = ['low', 'medium', 'high', 'ultra'];
 const figure = (id, title, use) => TIERS.map((label, qualityTier) => [qualityTier ? `${id}-${label}` : id, {
@@ -19,4 +19,6 @@ const figure = (id, title, use) => TIERS.map((label, qualityTier) => [qualityTie
 }]);
 export const rows = Object.fromEntries([
   ...figure('lord-malek', 'Lord Malek', 'Prologue visitor and duellist, and the Act I audience projection; driven by the shared people.js joints.'),
+  ...figure('carnivorous', 'Carnivorous', 'The player character on foot, the gear preview and the prologue pilot; driven by the shared people.js joints, recoloured by the wardrobe.'),
+  ...figure('odessa', 'Odessa Pell', 'The shipwright at her Halden Terrace station and in conversation; driven by the shared people.js joints.'),
 ]);

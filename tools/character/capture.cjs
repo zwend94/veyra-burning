@@ -5,7 +5,7 @@
 const fs = require('node:fs'), path = require('node:path');
 const { open, rendererName } = require('../../tests/lib.cjs');
 const [who = 'malek', out = 'tests/shots', q = '3', ...only] = process.argv.slice(2);
-const LOOK = { malek: ['/js/act1-canon.js', 'MALEK_LOOK'] };
+const LOOK = { malek: ['/js/act1-canon.js', 'MALEK_LOOK'], hero: ['/js/people.js', 'LOOKS', 'hero', { blade: true }], ivo: ['/js/people.js', 'LOOKS', 'hero', { blade: true, skin: 0x926645, hair: 0x282525, coat: 0x596975, coat2: 0xa27655, trousers: 0x363b42, scarf: 0x47696d }], odessa: ['/js/people.js', 'LOOKS', 'odessa'], tamsin: ['/js/people.js', 'LOOKS', 'tamsin'], brannik: ['/js/people.js', 'LOOKS', 'brannik'] };
 // camera and target in units of the character's height; angle in radians round it; state for animatePerson
 const VIEWS = {
   face: [.50, .925, .915, .28, 26, {}], profile: [.52, .925, .915, 1.45, 26, {}], blink: [.50, .925, .915, .28, 26, { pose: 'blink' }],
@@ -22,8 +22,8 @@ const VIEWS = {
   const [b, p] = await open({ w: 720, h: 900, init: [`localStorage.setItem('veyra-burning-set', JSON.stringify({ quality: ${+q} }))`] });
   try {
     await p.startHalden(); await p.sim(.5);
-    const info = await p.evaluate(async ([mod, name]) => {
-      const People = await import('/js/people.js'), look = (await import(mod))[name], { G, P } = VB;
+    const info = await p.evaluate(async ([mod, name, key, extra]) => {
+      const People = await import('/js/people.js'), found = (await import(mod))[name], model = { hero: 'carnivorous', odessa: 'odessa' }[key], look = { ...(key ? found[key] : found), ...(model && { model }), ...extra }, { G, P } = VB;
       VB.renderer.domElement.classList.add('shot'); document.head.append(Object.assign(document.createElement('style'), { textContent: 'body *{visibility:hidden!important}canvas.shot{visibility:visible!important}' }));
       const rig = People.makePerson(look), V = P.pos.constructor;
       P.rig.parent.add(rig); rig.position.copy(P.rig.position);  rig.rotation.y = 0; P.rig.visible = false; rig.updateWorldMatrix(true, true);
@@ -38,7 +38,7 @@ const VIEWS = {
         const s = { ...(o.s || {}) }; if (o.swing) s.swing = { kind: o.swing[0], t: o.swing[1] };
         rig.userData.figure?.pose?.(o.pose || null);
         for (let i = 0; i < Math.round((o.t || .6) * 60); i++) { VB.G.time += 1 / 60; People.animatePerson(rig, s, 1 / 60); }
-        Math.random = rnd; VB.step(0); VB.P.rig.visible = false; C.crowd.visible = false; 
+        Math.random = rnd; VB.step(0); VB.P.rig.visible = false; C.crowd.visible = false;
         const at = rig.position; cam.fov = fov; cam.position.set(at.x + Math.sin(ang) * dist * h, at.y + cy * h, at.z + Math.cos(ang) * dist * h);
         cam.lookAt(new V(at.x, at.y + ty * h, at.z)); cam.near = .05; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); rig.updateWorldMatrix(true, true);
       }, [VIEWS[name], info.height]);

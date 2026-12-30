@@ -7,6 +7,20 @@ Scope: original Convergence dialogue and objective clarity for the existing Act 
 
 Owner PLAYTEST-002 requires coherent dialogue, narration and story. Actual `missions.talkTo` callbacks in `tests/onboarding.mjs` pass Brannik where/why, Tamsin work and trust questions, return to invitation, deferral with no payout, saved checkpoint 2 after acceptance, post-encounter route naming launch/orbit/dock/Varro, original joined reward 300 and Format 2 Continue without duplicate payment. Existing Ibb torn/signed branches pass; `act1-route.mjs` and `campaign-persistence.mjs` pass. Native fixture uses its existing no-live-combatants stub; no new combat, browser, device or human narrative acceptance claimed.
 
+## Character pipeline, draft #455 — 2026-12-30
+
+Three skinned figures (Lord Malek, Carnivorous, Odessa) on the shared `people.js` rig. Branch evidence only: not merged, not deployed. [Raw logs](docs/asset-fidelity/characters/session/README.md), [pipeline and handoff](docs/CHARACTER_PIPELINE.md).
+
+- **Native:** 128 of 129 browserless tests pass. `galactic-resources.mjs` fails on purpose until the owner approves the MakeHuman source. All 12 GLBs meet the existing character budgets with no glTF validator errors.
+- **Software browser (SwiftShader):**
+  - `character-models.cjs` passes for each figure: all four tiers, skin following the 13 joints, blink and speech, Low beyond 18 m, handover without a gap, and no geometry, texture or lease growth over six repeat mounts. For Malek it also covers the projection, a spawned duellist and a failed load.
+  - Existing playtests pass: prologue desktop, Act I Malek audience, blade, safehouse, phone budget, phone asset cache, stillblade forms and workshop.
+  - Before and after captures use the same camera, for [Malek](docs/asset-fidelity/characters/lord-malek.jpg), [Carnivorous](docs/asset-fidelity/characters/carnivorous.jpg) and [Odessa](docs/asset-fidelity/characters/odessa.jpg).
+- **Physical device:** none. Frame time and phone memory are unmeasured.
+- **Not done:** independent visual review, prologue on phone, combination with #451 and #424, and a check that Odessa in her own Terrace station (rather than a test rig) shows the model.
+- **Known blemishes:** jagged Low hairlines, flattened Low and Medium ears on Odessa, blunt crown strands on Malek.
+- **Zenith coverage:** exception. The figures change how existing people look and add no gameplay.
+
 ## Third gameplay integration and playtest evidence — 2026-12-29 18:50 CST
 
 Main/public production independently READY at `50e4c5d557c7539e188ee5a51a7b79dc8e59a073` when inspected. The following 15 releases follow the 36-gameplay checkpoint. Each exact mandatory Integration and Acceptance gate passed. Ordinary software diagnostics and model-only controlled evidence are clearly scoped; hardware and full campaign verification are not implied.

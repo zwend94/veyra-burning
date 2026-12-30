@@ -670,7 +670,7 @@ export function makePerson(look = LOOKS.hero) {
   }
   if (src.holstered) { const h = src.holstered.clone(); hips.add(h); g.userData.holstered = h; h.visible = !gun.visible; }
   g.userData.j = j; g.userData.look = lk;
-  if (lk.model) g.userData.figure = dresser?.(g) ?? null;
+  lk.model ??= FIGURES.get(look); if (lk.model) g.userData.figure = dresser?.(g) ?? null;
   animatePerson(g, {}, 0);
   return g;
 }
@@ -974,3 +974,7 @@ export const LOOKS = {
   ames: base({ species: 'automaton', skin: 0xc8bfa4, coat: 0x8a3a30, coat2: 0xc9973f, glow: 0x7ad8c0, height: 1.8 }),
   contact: base({ skin: 0xb07c5c, hair: 0x1a1412, coat: 0x3d4650, coat2: 0x59606a, trousers: 0x2c3038, hat: 'hood', hatColor: 0x4a5560, scarf: 0x8a4a32, tails: true, glove: 0x23242a, height: 1.75 }),
 };
+// People with a streamed figure. The model belongs to the person, not to the look:
+// many townsfolk borrow these looks in other colours and stay as they are.
+const FIGURES = new Map([[LOOKS.odessa, 'odessa']]);
+export const heroLook = change => ({ ...LOOKS.hero, ...change, model: 'carnivorous' });

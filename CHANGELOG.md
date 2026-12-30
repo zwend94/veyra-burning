@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: sculpted characters
+- Lord Malek, the player and Odessa are now sculpted, skinned figures with real faces and hands instead of stacked simple shapes. They blink, look around, speak and change expression.
+- Four quality levels stream in as you get close. The earlier figure shows until the model arrives, or if it cannot load.
+- Wardrobe outfits still recolour the player. Controls, combat, collision and saves are unchanged.
+
 ## The Convergence (merged 2026-12-28)
 
 - A new first campaign after the tutorial: five acts and eight chapters across Veyra, Kharuun, Elyndra, Chandra and Habes, with eleven recorded decisions and five endings.

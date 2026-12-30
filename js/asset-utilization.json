@@ -259,6 +259,38 @@
     "status": "Mounted",
     "locations": "Near-field ultra quality of lord-malek; same joints, bounds and draw count"
   },
+  "carnivorous": {
+    "status": "Mounted",
+    "locations": "player.js heroLook through character-models.js: the player on foot, gear preview and the prologue pilot (recoloured); software WebGL verified, physical device pending"
+  },
+  "carnivorous-medium": {
+    "status": "Mounted",
+    "locations": "Near-field medium quality of carnivorous; same joints, bounds and draw count"
+  },
+  "carnivorous-high": {
+    "status": "Mounted",
+    "locations": "Near-field high quality of carnivorous; same joints, bounds and draw count"
+  },
+  "carnivorous-ultra": {
+    "status": "Mounted",
+    "locations": "Near-field ultra quality of carnivorous; same joints, bounds and draw count"
+  },
+  "odessa": {
+    "status": "Mounted",
+    "locations": "crowd.js Halden Terrace contact through people.js FIGURES; software WebGL verified, physical device pending"
+  },
+  "odessa-medium": {
+    "status": "Mounted",
+    "locations": "Near-field medium quality of odessa; same joints, bounds and draw count"
+  },
+  "odessa-high": {
+    "status": "Mounted",
+    "locations": "Near-field high quality of odessa; same joints, bounds and draw count"
+  },
+  "odessa-ultra": {
+    "status": "Mounted",
+    "locations": "Near-field ultra quality of odessa; same joints, bounds and draw count"
+  },
   "crooked-lantern": {
     "status": "Mounted",
     "locations": "Cinder Dock service recess, original native GLB (cinder-crew.js); privately owned stationary courier."

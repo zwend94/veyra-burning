@@ -19,6 +19,26 @@ async function resolve(id, wanted) {
   return compatibleQualityAsset(base, variant) ? wanted : id;
 }
 
+// Colours a look may change, in the order of the recipe's `tint` list (the slot
+// number rides in the vertex alpha), against the colours the model was made in.
+const TINT = { carnivorous: { skin: 0xc48a64, hair: 0x231a16, slots: [['coat', 0xa63f27], ['coat2', 0x3b3a40], ['scarf', 0xd8c9a6], ['trousers', 0x3a3d47], ['boot', 0x3d2c22]] } };
+const ratio = (now, made) => { const a = new THREE.Color(now), b = new THREE.Color(made); return a.setRGB(a.r / b.r, a.g / b.g, a.b / b.b); };
+function recolour(look) {
+  const map = TINT[look.model]; if (!map) return null;
+  const slots = map.slots.map(([k, made]) => look[k] === undefined || look[k] === made ? new THREE.Color(1, 1, 1) : ratio(look[k], made)), dyed = slots.some(c => c.getHex() !== 0xffffff);
+  while (slots.length < 8) slots.push(new THREE.Color(1, 1, 1));
+  return material => {
+    const own = (k) => { const m = material.clone(); if (look[k] !== undefined) m.color.copy(ratio(look[k], map[k])); return m; };
+    if (material.name === 'skin' || material.name === 'hair') return look[material.name] === map[material.name] ? null : own(material.name);
+    if (!dyed || !/cloth|leather/.test(material.name)) return null;
+    const m = own(''); m.onBeforeCompile = s => {
+      s.uniforms.figureTint = { value: slots };
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 figureTint[8];').replace('#include <color_vertex>', '#include <color_vertex>\nint figureSlot = int((1. - color.a) * 15. + .5); if (figureSlot > 0) vColor.rgb *= figureTint[figureSlot - 1];');
+    };
+    m.customProgramCacheKey = () => 'figure-tint'; return m;
+  };
+}
+
 // Rebinds one leased model to a rig's joints; the lease keeps ownership of
 // geometry, maps and materials, this keeps the skeleton and any hologram copies.
 function wear(rig, lease) {
@@ -30,12 +50,16 @@ function wear(rig, lease) {
     const parent = j[b.parent?.name]; if (!parent) throw new Error('Character model joint: ' + b.name);
     const o = extra[b.name] = new THREE.Object3D(); o.name = b.name; o.position.copy(b.position); o.quaternion.copy(b.quaternion); parent.add(o); return o;
   });
-  const skeleton = new THREE.Skeleton(bones, source.boneInverses.map(m => m.clone())), holo = rig.userData.hologram;
+  const skeleton = new THREE.Skeleton(bones, source.boneInverses.map(m => m.clone())), holo = rig.userData.hologram, dye = holo ? null : recolour(rig.userData.look), dyed = new Map();
   rig.updateWorldMatrix(true, true);
   for (const m of meshes) {
     m.removeFromParent(); m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.set(1, 1, 1); root.add(m); m.updateMatrixWorld(true);
     m.bind(skeleton, IDENTITY); m.castShadow = m.receiveShadow = !holo; m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .9, 0), 1.5);
     if (holo) { m.material = new THREE.MeshBasicMaterial({ vertexColors: true, map: m.material.map, color: holo.color, opacity: holo.opacity, transparent: true }); own.push(m.material); }
+  }
+  if (dye) for (const m of meshes) {
+    if (!dyed.has(m.material)) { const c = dye(m.material); dyed.set(m.material, c); if (c) own.push(c); }
+    m.material = dyed.get(m.material) || m.material;
   }
   return {
     meshes, extra, faces: meshes.filter(m => m.morphTargetDictionary),

@@ -1,5 +1,9 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Character pipeline, draft #455 — 2026-12-30
+
+Lord Malek, the player and Odessa have sculpted, streamed figures on `feature/character-fidelity-pipeline`. Not merged or deployed. Two things block it: the owner's approval of the MakeHuman source, and an agreed order for asset rows with #451 and #424 (together they pass the 256-row limit). Start at [CHARACTER_PIPELINE.md](docs/CHARACTER_PIPELINE.md), which has the build commands, open work and the queue for the next figures.
+
 ## Gameplay and playtest remediation checkpoint — 2026-12-29 18:50 CST
 
 51 independently reviewed gameplay PRs and four checkpoint/ledger PRs have merged from the 17:29 starting main. Public production verified READY at `50e4c5d557c7539e188ee5a51a7b79dc8e59a073` at this capture. The [18:29 individual 54-ticket register](docs/BASE_GAME_IMPLEMENTATION_HANDOFF.md) (merged #428 at 0d3b3f2e) excludes PT001 and records original-scope acceptance separately from partial/blocked work and physical-device evidence. Subsequent scope acceptance of the actual six-region Elyndra air traffic and three registered Kharuun desert variants is being assessed against the original wording by the single ledger owner; do not infer full world/vehicle catalogue coverage.

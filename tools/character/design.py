@@ -15,4 +15,17 @@ def lord_malek(human, head, pal, D):
     out += P.pauldron('L', pal, D) + P.epaulette('R', S, pal, D) + P.belt(S, pal, D) + P.tally_rods(S, pal, D) + P.sash(S, pal, D) + P.trousers(human, pal, D) + P.collar(human, neck, pal, D)
     out += head.hair_swept_knot(pal, D) + head.eyes(pal, D) + [head.mouth_bag()]; face = head.beard(pal, D) + ([head.brows(pal, D)] if D['brow'] else [])
     return [p for p in out if p], face
-DESIGNS = {'lord-malek': lord_malek}
+def carnivorous(human, head, pal, D):
+    """The pilot: open flight jacket, wound scarf, lift pack, one plated shoulder."""
+    neck = lambda a, y: head.neck(np.asarray(a), np.asarray(y)); coat, S = P.tailcoat(pal, D, .97, .30, hem=.66, lap=False, trim='cloth'); out = [*coat] + P.open_front(S, pal, D) + P.scarf(neck, S, pal, D) + P.boost_pack(S, pal, D)
+    for s in 'LR': out += P.sleeve(s, pal, D, .97, trim='cloth') + P.boots(s, pal, D)
+    out += P.pauldron('L', pal, D, 2, ticks=False, size=.80) + P.belt(S, pal, D) + P.pouches(S, pal, D) + P.trousers(human, pal, D) + head.hair_crop(pal, D) + head.eyes(pal, D) + [head.mouth_bag()]
+    return [p for p in out if p], [head.brows(pal, {**D, 'brow': D['brow'] or 9, 'brow_size': 1 if D['brow'] else 1.7})]
+def odessa(human, head, pal, D):
+    """The shipwright: long teal work coat open over a cream shirt, rust scarf, silver knot, belt of small tools."""
+    neck = lambda a, y: head.neck(np.asarray(a), np.asarray(y)); narrow = [(y, rx * (1 - .10 * np.exp(-((y - 1.08) / .10) ** 2) + .05 * np.exp(-((y - .90) / .10) ** 2)), rz, cz) for y, rx, rz, cz in P.COAT]
+    coat, S = P.tailcoat(pal, D, .93, .22, hem=.56, lap=False, trim='cloth', table=narrow); out = [*coat] + P.open_front(S, pal, D) + P.scarf(neck, S, pal, D)
+    for s in 'LR': out += P.sleeve(s, pal, D, .92, trim='cloth') + P.boots(s, pal, D)
+    out += P.belt(S, pal, D) + P.pouches(S, pal, D) + P.tally_rods(S, pal, D, -.72) + P.trousers(human, pal, D) + head.hair_swept_knot(pal, D) + head.eyes(pal, D) + [head.mouth_bag()]
+    return [p for p in out if p], [head.brows(pal, {**D, 'brow': D['brow'] or 9, 'brow_size': 1 if D['brow'] else 1.5})]
+DESIGNS = {'lord-malek': lord_malek, 'carnivorous': carnivorous, 'odessa': odessa}

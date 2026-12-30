@@ -70,5 +70,5 @@ async function write(doc) {
 }
 function invert(m) { const r = [m[0], m[4], m[8], 0, m[1], m[5], m[9], 0, m[2], m[6], m[10], 0, 0, 0, 0, 1], t = [m[12], m[13], m[14]]; for (let i = 0; i < 3; i++) r[12 + i] = -(r[i] * t[0] + r[4 + i] * t[1] + r[8 + i] * t[2]); return r; }
 
-const docs = TIERS.map(t => read(`${id}-${t}`)), errors = docs.map(thin), bounds = box(docs[0]);
-for (const [i, doc] of docs.entries()) { const moved = i ? pin(doc, bounds) : 0, triangles = doc.primitives.reduce((n, p) => n + p.index.length / 3, 0); console.log(JSON.stringify({ title, tier: TIERS[i], triangles, simplifyError: +errors[i].toFixed(4), boundsMoveMm: +(moved * 1000).toFixed(2), ...await write(doc) })); }
+const docs = TIERS.map(t => read(`${id}-${t}`)), errors = docs.map(thin), bounds = box(docs[0]).map((b, k) => b.map(v => (k ? Math.ceil : Math.floor)(v * 1000) / 1000)); // whole millimetres, so rounding never splits the tiers
+for (const [i, doc] of docs.entries()) { const moved = pin(doc, bounds), triangles = doc.primitives.reduce((n, p) => n + p.index.length / 3, 0); console.log(JSON.stringify({ title, tier: TIERS[i], triangles, simplifyError: +errors[i].toFixed(4), boundsMoveMm: +(moved * 1000).toFixed(2), ...await write(doc) })); }

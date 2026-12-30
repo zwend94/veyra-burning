@@ -1,6 +1,6 @@
 # Galactic external resource integration
 
-The [external resource registry](data/external-resources.json) records the package, pinned source revision or item version, rights, compatibility, disposition, evidence, owner and dated history for each review. The current catalogue has 56 entries, including 6 approved existing scopes, 25 architecture references, 20 pending decisions and 5 rejections. The [asset intake specification](EXTERNAL_ASSET_LIBRARY.md), [native integration guide](ASSET_INTEGRATION.md) and [asset credits](../assets/CREDITS.md) retain authority for acquiring, placing and crediting files. The galactic registry links to those records by stable ID and checks their consistency. Its optional authoring adapter has no game runtime, page or service worker imports.
+The [external resource registry](data/external-resources.json) records the package, pinned source revision or item version, rights, compatibility, disposition, evidence, owner and dated history for each review. The current catalogue has 57 entries, including 6 approved existing scopes, 25 architecture references, 21 pending decisions and 5 rejections. The [asset intake specification](EXTERNAL_ASSET_LIBRARY.md), [native integration guide](ASSET_INTEGRATION.md) and [asset credits](../assets/CREDITS.md) retain authority for acquiring, placing and crediting files. The galactic registry links to those records by stable ID and checks their consistency. Its optional authoring adapter has no game runtime, page or service worker imports.
 
 ## Intake and approval
 

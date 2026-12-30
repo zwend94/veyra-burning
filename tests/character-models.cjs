@@ -1,5 +1,7 @@
 // The streamed hero figures on the ordinary rig: every tier, tier changes,
 // expressions, projection, failed loads and repeated mounting without growth.
+// One figure per run: node tests/character-models.cjs [lord-malek|carnivorous|odessa]
+const WHO = process.argv[2] || 'lord-malek';
 const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
 (async () => {
   const [b, p] = await open({ w: 640, h: 640, init: ["localStorage.setItem('veyra-burning-set', JSON.stringify({ quality: 2 }))"] });
@@ -9,7 +11,7 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
       const People = await import('/js/people.js'), Library = await import('/js/asset-library.js'), Act = await import('/js/act1-canon.js'), Projection = await import('/js/act1-projection.js'), Quality = await import('/js/asset-quality.js');
       const { P, G, cam } = VB, V = P.pos.constructor, sleep = ms => new Promise(r => setTimeout(r, ms));
       window.T = {
-        ...People, ...Library, ...Projection, Quality, V, sleep, looks: { 'lord-malek': Act.MALEK_LOOK },
+        ...People, ...Library, ...Projection, Quality, V, sleep, looks: { 'lord-malek': Act.MALEK_LOOK, carnivorous: People.heroLook({ blade: true }), odessa: People.LOOKS.odessa },
         near(rig) { rig.position.copy(P.rig.position).add(new V(1.5, 0, 0)); P.rig.parent.add(rig); cam.position.copy(rig.position).add(new V(0, 1.6, 3)); cam.lookAt(rig.position.clone().add(new V(0, 1.2, 0))); cam.updateMatrixWorld(); return rig; },
         async until(rig, done, state = {}, ms = 15000) { const end = performance.now() + ms; while (performance.now() < end) { People.animatePerson(rig, state, 1 / 30); if (done(rig.userData.figure)) return true; await sleep(20); } return false; },
         parts(rig) { const out = []; for (const [k, o] of Object.entries(rig.userData.j)) if (!/gun|blade/.test(k)) out.push(...o.children.filter(c => c.isMesh)); return out; },
@@ -17,7 +19,7 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
         drop(rig) { rig.removeFromParent(); People.disposeHeroBlade(rig); rig.userData.j.hips.children[0]?.geometry?.dispose(); },
       };
     });
-    for (const id of await p.evaluate(() => Object.keys(T.looks))) {
+    for (const id of [WHO]) {
       const tiers = await p.evaluate(async id => {
         const rows = [], rig = T.near(T.makePerson(T.looks[id])), before = VB.G.quality;
         const instant = T.parts(rig).every(m => m.visible);
@@ -62,6 +64,22 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
       assert.deepEqual(life.end, life.start, 'six more mounts leave no geometry, texture or lease behind');
       assert.deepEqual(life.after, life.start, 'an early release and a shared pair leave nothing behind');
     }
+    if (WHO === 'odessa') {
+      const plain = await p.evaluate(() => [T.makePerson({ ...T.LOOKS.odessa, coat: 0xc87a50 }), T.makePerson({ ...T.LOOKS.hero, coat: 0xb1bcaa })].map(r => r.userData.figure ?? null));
+      assert.deepEqual(plain, [null, null], 'townsfolk in borrowed looks stay built-in');
+    }
+    if (WHO === 'carnivorous') {
+      const dyed = await p.evaluate(async () => {
+        const base = T.near(T.makePerson(T.heroLook({ blade: true }))), dyed = T.near(T.makePerson(T.heroLook({ coat: 0x22242e, skin: 0x926645, blade: true }))); dyed.position.x += 1;
+        for (const r of [base, dyed]) await T.until(r, f => f.tier === 'high'); VB.draw();
+        const mats = r => Object.fromEntries(r.userData.figure.meshes.map(m => [m.material.name, m.material])), a = mats(base), b = mats(dyed), errors = VB.renderer.getContext().getError();
+        const r = { cloth: a.cloth !== b.cloth, skin: b.skin.color.getHex() !== 0xffffff, metal: a.metal === b.metal, plain: a.skin.color.getHex() === 0xffffff, errors }; T.drop(base); T.drop(dyed); return r;
+      });
+      assert.deepEqual(dyed, { cloth: true, skin: true, metal: true, plain: true, errors: 0 }, 'the wardrobe recolours one figure without touching the shared one');
+      const own = await p.evaluate(async () => { for (let i = 0; i < 200 && !VB.P.rig.userData.figure?.active; i++) { VB.step(1 / 60); await T.sleep(20); } return VB.P.rig.userData.figure?.asset; });
+      assert.match(own || '', /^carnivorous/, 'the player walks in the model');
+    }
+    if (WHO !== 'lord-malek') { console.log('ok character models', WHO); return; }
     const holo = await p.evaluate(async () => {
       const at = VB.P.pos.clone(); VB.cam.position.copy(at).add(new T.V(-3, 5.5, 5)); VB.cam.updateMatrixWorld();
       const mount = async () => { const shown = T.mountMalek(at, VB.P.rig.parent);
@@ -81,6 +99,6 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
     await p.route('**/assets/characters/lord-malek*.glb*', r => r.abort());
     const lost = await p.evaluate(async () => { const rig = T.near(T.makePerson(T.looks['lord-malek'])); await T.until(rig, f => f.active, {}, 1500); const r = { active: rig.userData.figure.active, parts: T.parts(rig).every(m => m.visible) }; T.drop(rig); return { ...r, leases: T.cost().leases }; });
     assert.deepEqual([lost.active, lost.parts], [false, true], 'a failed load keeps the built-in figure');
-    console.log('ok character models');
+    console.log('ok character models', WHO);
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

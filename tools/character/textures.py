@@ -58,20 +58,20 @@ def skin(H, uv_head, uv_hand, inner, pal, size=1024):
     def tint(mask, rgb): nonlocal base; base = base * (1 + mask[..., None] * (np.array(rgb) - 1))
     tint(np.clip(.5 + .5 * mot, 0, 1), [1.05, .93, .90]); tint(np.clip(fine, 0, 1) * .5, [.90, .84, .80])
     tint(np.clip(g(.042, m[1] + .040, .022, .020) * (.7 + .5 * mot) + g(0, m[1] + .034, .014, .012) * .9 + ear * .55 + hand * .30 * np.clip(fbm(P, 140, 8) + .2, 0, 1), 0, 1), [1.02, .72, .66])
-    tint(g(e[0], e[1] - .013, .017, .0075) * .75 + g(e[0], e[1] + .008, .018, .007) * .5, [.80, .64, .66]); tint(g(.022, m[1] + .028, .008, .016) * .35, [.84, .70, .66])
-    spots = smooth(.52, .62, fbm(P, 210, 31, 1)) * smooth(-.2, .4, fbm(P, 30, 12)); tint(spots * .55 * np.maximum(smooth(1.66, 1.70, y), hand), [.70, .58, .50])
+    tint(g(e[0], e[1] - .013, .017, .0075) * (.35 + .40 * H.age) + g(e[0], e[1] + .008, .018, .007) * .5, [.80, .64, .66]); tint(g(.022, m[1] + .028, .008, .016) * .35, [.84, .70, .66])
+    spots = smooth(.52, .62, fbm(P, 210, 31, 1)) * smooth(-.2, .4, fbm(P, 30, 12)); tint(spots * .55 * H.age * np.maximum(smooth(1.66, 1.70, y), hand), [.70, .58, .50])
     lips = lip * face * (np.abs(y - m[1]) < .022); tint(np.clip(lips, 0, 1) * .85, [.80, .52, .52]); seam = np.exp(-((y - m[1] - .0012) / .0014) ** 2) * (x < .027) * lips; tint(seam, [.45, .30, .30])
     # lids and lash line hug the eyeball
     d = np.minimum(np.linalg.norm(P - e, axis=-1), np.linalg.norm(P - e * [-1, 1, 1], axis=-1)); r = getattr(H, 'eye_r', .0155); tint((1 - smooth(r + .0005, r + .0032, d)) * face * (z > .05), [.34, .24, .22])
     # stubble under beard, brows and hairline, so hair fades into skin
     a = np.arctan2(P[..., 0], P[..., 2] - H.C[2]); el = np.arcsin(np.clip((y - H.C[1]) / np.maximum(np.linalg.norm(P - H.C, axis=-1), 1e-3), -1, 1)); hl = H.hairline(a); scalp = smooth(-.09, .05, el - hl) * face * (1 - ear)
     grain = np.clip(.75 + .55 * fbm(P * [1, .5, 1], 900, 41, 2), 0, 1); beard = H.beard_mask(P, N) * face * (1 - ear) * (1 - lips); u = (x - (e[0] - .0175)) / .040; brow = np.exp(-((y - (e[1] + .0185 + .0065 * np.sin(np.clip(u, 0, 1) * 2.2) - .004 * u)) / .0042) ** 4) * (u > -.05) * (u < 1.05) * (z > .02) * face
-    cover = np.clip(np.maximum.reduce([scalp * .92, smooth(.03, .55, beard) * .88, brow * .95]) * grain, 0, 1)[..., None]; base = base * (1 - cover) + pal['hair'] * .42 * cover
+    cover = np.clip(np.maximum.reduce([scalp * .92, smooth(.03, .55, beard) * .88, brow * .95]) * grain, 0, 1)[..., None]; base = base * (1 - cover) + pal['hair'] * H.under * cover
     # relief in metres
     H_ = .00010 * fbm(P, 1500, 51, 1) + .00016 * fbm(P, 620, 52, 2); top = smooth(e[1] + .026, e[1] + .036, y) * (1 - scalp) * (z > .03) * face
-    H_ -= .00042 * top * (1 - smooth(.045, .062, x)) * np.clip(np.sin((y + .0022 * noise3(P * [1, 0, 0], 40, 5) - .02 * x * x * 10) * 2 * PI / .0088), 0, 1) ** 4
-    H_ -= .00045 * face * (z > .05) * sum(np.exp(-((x - .0062 - .0015 * k) / .0011) ** 2) for k in (0,)) * np.exp(-((y - e[1] - .016) / .010) ** 2)
-    ox, oy = x - (e[0] + .021), y - (e[1] - .001); ang = np.arctan2(oy, ox); rr = np.hypot(ox, oy); H_ -= .00034 * face * np.exp(-((rr - .012) / .009) ** 2) * (np.abs(ang) < 1.0) * np.clip(np.cos(ang * 9), 0, 1) ** 4
+    H_ -= .00042 * H.age * top * (1 - smooth(.045, .062, x)) * np.clip(np.sin((y + .0022 * noise3(P * [1, 0, 0], 40, 5) - .02 * x * x * 10) * 2 * PI / .0088), 0, 1) ** 4
+    H_ -= .00045 * H.age * face * (z > .05) * sum(np.exp(-((x - .0062 - .0015 * k) / .0011) ** 2) for k in (0,)) * np.exp(-((y - e[1] - .016) / .010) ** 2)
+    ox, oy = x - (e[0] + .021), y - (e[1] - .001); ang = np.arctan2(oy, ox); rr = np.hypot(ox, oy); H_ -= .00034 * H.age * face * np.exp(-((rr - .012) / .009) ** 2) * (np.abs(ang) < 1.0) * np.clip(np.cos(ang * 9), 0, 1) ** 4
     ax = (x - e[0]) / .020; H_ -= .00036 * face * (z > .05) * (np.abs(ax) < 1) * (1 - ax ** 2) * (np.exp(-((y - (e[1] - .0175 + .006 * ax ** 2)) / .0012) ** 2) + .6 * np.exp(-((y - (e[1] - .0125 + .004 * ax ** 2)) / .0009) ** 2)); H_ += .0004 * cover[..., 0] * fbm(P * [1, .3, 1], 1100, 61, 1) - .0003 * lips * np.clip(np.sin(x * 2 * PI / .0022), 0, 1) ** 2
     dP = lambda ax_: np.maximum(np.linalg.norm(np.gradient(P, axis=ax_), axis=-1), 1.5e-4); nx, ny = -np.gradient(H_, axis=1) / dP(1), np.gradient(H_, axis=0) / dP(0); nrm = unit(np.stack([np.clip(nx, -.8, .8), np.clip(ny, -.8, .8), np.ones_like(nx)], -1))
     rough = .54 - .10 * g(0, m[1] + .045, .02, .05) - .07 * top - .12 * lips + .16 * cover[..., 0] + .05 * fine + .04 * hand
