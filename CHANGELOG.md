@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased: playtest funding hotfix
+- New games start with zero credits; existing saves keep their balance.
+- Odessa's dialogue menu offers "Claim 1,000,000 credits" once per save. The claim sets a save flag and the option is hidden afterwards.
+- Arrival Provisions at Zenith Station has a "Playtest funding" tab with "Reset funding eligibility", which clears the flag so the claim can be made again.
+- `FUNDING_HOTFIX` in `js/playtest-funding.js` switches both options off. Set it to `false` before release. Saves, controls and other menus are unchanged.
+
 ## Unreleased: surface materials
 - The Ashwater dwelling shows dressed masonry, dining booths show leather and brushed metal, and the Cinder Dock freighter shows riveted service plate. Shapes, saves and controls are unchanged.
 
