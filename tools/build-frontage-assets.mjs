@@ -162,7 +162,36 @@ function tools(p, detail, seed) {
       p.ribbon(at(i/n), at((i+1)/n), .02, [0,0,1], P.ink, 0);
     }
   }
-  return { rnd, rect, glow, box, metal, post, wall, recess, window_, awning, bottles, crates, sack, lantern, pipe, vent, blade, cable };
+  // A bank of small drawers against a back wall, with pulls at near range.
+  function drawers(x0, x1, y0, y1, z, cols, rows) {
+    box(x0, x1, y0, y1, z - .1, z, P.wood, { open: ['-z', '-y'] });
+    const w = (x1 - x0) / cols, h = (y1 - y0) / rows;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      rect(x0 + i*w + .018, x0 + (i+1)*w - .018, y0 + j*h + .018, y0 + (j+1)*h - .018, z + .003, (i + j) % 3 ? P.woodPale : 0x86603e);
+      if (detail) box(x0 + (i+.5)*w - .03, x0 + (i+.5)*w + .03, y0 + (j+.55)*h - .012, y0 + (j+.55)*h + .012, z + .003, z + .02, P.brass, { open: ['-z'] });
+    }
+  }
+  // Goods strung from the ceiling: dried stalks, coils, ladles.
+  function hanging(x0, x1, yTop, z, colours) {
+    const n = [3, 5, 9][detail];
+    metal(x0, x1, yTop - .02, yTop, z - .01, z + .01, P.dark);
+    for (let i = 0; i < n; i++) {
+      const x = x0 + (i + .5)*(x1 - x0)/n, d = .08 + rnd()*.14, h = .1 + rnd()*.14, c = colours[i % colours.length];
+      p.ribbon([x, yTop, z], [x, yTop - d, z], .012, [1,0,0], P.ink, 0);
+      p.prism('y', p.ngon(x, z, .045 + rnd()*.02, detail > 1 ? 7 : 4), yTop - d - h, yTop - d, c);
+    }
+  }
+  // A doorway to a back room, half covered by a split curtain.
+  function backDoor(x, z, cloth) {
+    rect(x - .34, x + .34, .42, 2.02, z + .004, P.ink);
+    box(x - .4, x + .4, 2.02, 2.1, z, z + .05, P.wood, { open: ['-z'] });
+    for (const s of [-1, 1]) {
+      box(x + s*.37 - .03, x + s*.37 + .03, .42, 2.02, z, z + .05, P.wood, { open: ['-z', '-y', '+y'] });
+      rect(x + Math.min(s*.02, s*.34), x + Math.max(s*.02, s*.34), 1.32, 2.0, z + .02, cloth);
+      if (detail) rect(x + Math.min(s*.2, s*.34), x + Math.max(s*.2, s*.34), .9, 1.32, z + .018, cloth);
+    }
+  }
+  return { rnd, rect, glow, box, metal, post, wall, recess, window_, awning, bottles, crates, sack, lantern, pipe, vent, blade, cable, drawers, hanging, backDoor };
 }
 
 // ---- The bay shell: plinth, band, cornice and pilasters shared by every bay --
@@ -230,9 +259,13 @@ export const BAYS = {
     t.box(-1.22, -.16, 0, .12, 0, .26, P.stone, { open: ['-y', '-z'] });
     t.box(-1.26, -.12, 2.56, 2.7, 0, .4, P.dark, { open: ['-z'] });
     t.lantern(-.69, 2.32, .3);
-    t.window_(.72, 1.02, .84, 1.32, { lit: false, shutters: P.moss, curtain: 0x56463c });
+    t.window_(.72, 1.02, .84, 1.32, { shutters: P.moss, curtain: P.teal });
     t.window_(-.68, 3.76, .96, 1.66, { shutters: P.moss, curtain: P.rose });
     t.window_(.7, 3.9, .84, 1.52, { lit: false, curtain: 0x3b4a58 });
+    // Letter box, number plate and a bench by the step.
+    t.box(-1.38, -1.22, 1.1, 1.42, 0, .1, P.teal, { open: ['-z'], bevel: detail ? .02 : 0 });
+    t.glow(-.12, .04, 1.72, 1.86, .012, P.amber);
+    if (detail) { t.box(.16, .88, .4, .46, .34, .56, P.woodPale, { bevel: .015 }); for (const x of [.22, .82]) t.metal(x - .025, x + .025, 0, .4, .36, .54, P.dark, { open: ['-y'] }); }
     balcony(t, detail, .62);
     // Washing line: who lives here.
     t.cable(-1.28, 5.82, 1.28, 5.74, .24, .1);
@@ -243,7 +276,7 @@ export const BAYS = {
     }
     t.pipe(1.3, .34, 6.36);
     t.vent(-1.04, 5.62);
-    t.crates(.95, 0, .24, 2, .34);
+    t.crates(1.04, 0, .2, 2, .3);
     if (detail) { t.box(.28, .62, 0, .28, .06, .38, P.clay, { open: ['-y'] }); t.box(.24, .66, .26, .62, .04, .4, P.leaf, { bevel: .12 }); t.box(.34, .55, .55, .84, .1, .33, P.leafPale, { bevel: .08 }); }
     if (detail > 1) { t.sack(.02, 0, .22, .14); t.cable(-1.4, 3.0, 1.4, 2.9, .18, .2); }
   } },
@@ -251,8 +284,11 @@ export const BAYS = {
   'frontage-grocer': { seed: 9187, build(p, t, detail) {
     const wall = 0x76838e, trim = P.teal, shop = [-1.28, 1.28, .42, 2.5], up = [[-1.14, -.24, 3.9, 5.4], [.24, 1.14, 3.9, 5.4]];
     shell(p, t, detail, { wall, trim, holes: [shop, ...up] });
-    shopInterior(t, p, detail, shop, (x0, x1, y0) => {
-      shelves(t, x0 + .08, x1 - .08, [1.34, 1.78], -.24, (a, b, y, z, i) => t.bottles(a, b, y, z, i ? [P.teal, P.cream, P.brass] : [P.ember, P.amber, P.moss], detail ? .14 : .22));
+    shopInterior(t, p, detail, shop, (x0, x1, y0, y1) => {
+      t.drawers(x0 + .06, -.42, y0, 1.14, -.36, 4, 3);
+      t.backDoor(.42, -.46, P.rose);
+      t.hanging(x0 + .2, -.2, y1 - .06, -.12, [P.ember, P.moss, P.brass, P.sack]);
+      shelves(t, x0 + .08, -.14, [1.34, 1.78], -.24, (a, b, y, z, i) => t.bottles(a, b, y, z, i ? [P.teal, P.cream, P.brass] : [P.ember, P.amber, P.moss], detail ? .14 : .22));
       t.sack(x0 + .3, y0, -.18, .17); t.sack(x0 + .66, y0, -.24, .14, P.cream);
       t.crates(x1 - .35, y0, -.2, 2, .34);
     });
@@ -262,7 +298,16 @@ export const BAYS = {
     t.awning(-1.45, 1.45, 2.98, 2.55, .85, awningColours(P.cream, P.ember), 8);
     t.window_(-.69, 3.9, .9, 1.5, { curtain: P.teal, shutters: P.slate });
     t.window_(.69, 3.9, .9, 1.5, { lit: false, curtain: 0x56463c, shutters: P.slate });
-    balcony(t, detail, .5);
+    // Window planters, and a hoist that lifts stock to the loft.
+    for (const x of [-.69, .69]) {
+      t.box(x - .52, x + .52, 3.58, 3.8, .02, .26, P.woodPale, { open: ['-z'], bevel: detail ? .02 : 0 });
+      for (let i = 0; i < (detail ? 5 : 3); i++) { const a = x - .4 + i*(detail ? .2 : .4); t.box(a - .09, a + .09, 3.78, 3.9 + t.rnd()*.16, .05, .23, i % 2 ? P.leaf : P.leafPale, { bevel: detail > 1 ? .05 : 0 }); }
+    }
+    t.metal(-.05, .05, 5.98, 6.08, 0, .7, P.dark, { open: ['-z'] });
+    p.prism('x', p.ngon(5.93, .62, .09, detail ? 9 : 6), -.035, .035, P.brass, { bucket: METAL });
+    p.ribbon([0, 5.93, .7], [0, 4.45, .7], .025, [1,0,0], P.sack, 0);
+    t.box(-.19, .19, 4.08, 4.42, .5, .84, P.woodPale, { bevel: detail ? .025 : 0 });
+    if (detail) { for (const y of [4.14, 4.32]) t.rect(-.19, .19, y, y + .035, .843, P.wood); p.ribbon([0, 4.62, .7], [-.17, 4.42, .8], .015, [0,0,1], P.sack, 0); p.ribbon([0, 4.62, .7], [.17, 4.42, .8], .015, [0,0,1], P.sack, 0); }
     t.blade(1.42, 3.5, P.ember, 'loaf');
     t.vent(.05, 5.66, .7, .42);
     t.pipe(-1.3, 3.24, 6.36);
@@ -368,13 +413,19 @@ export const BAYS = {
     const dyes = [P.ember, P.teal, P.amber, P.rose, P.cream, 0x4d5f8a];
     shopInterior(t, p, detail, shop, (x0, x1, y0) => {
       // Rolled bolts on racks.
-      for (const y of [1.3, 1.7]) { t.box(.1, x1 - .08, y - .03, y, -.45, -.24, P.wood, { open: ['-z'] });
-        for (let i = 0; i < 6; i++) { const x = .22 + i*.17; p.prism('z', p.ngon(x, y + .09, .075, detail > 1 ? 9 : 5), -.44, -.24, dyes[(i + (y > 1.5 ? 2 : 0)) % 6]); } }
+      for (const y of [.46, .66]) for (let i = 0; i < 6; i++) { const x = .2 + i*.17; p.prism('z', p.ngon(x, y + .02, .07, detail > 1 ? 9 : 5), -.45, -.3, dyes[(i + (y > .5 ? 3 : 0)) % 6]); }
       // Dressed stand.
       t.post(-.66, y0, .8, -.2, .025, P.dark, 4, METAL);
       p.prism('y', p.ngon(-.66, -.2, .23, detail > 1 ? 10 : 6), .76, 1.3, P.indigo, { caps: [true, false] });
       p.prism('y', p.ngon(-.66, -.2, .17, detail > 1 ? 10 : 6), 1.3, 1.74, P.indigo);
-      t.box(-.9, -.42, 1.62, 1.74, -.3, -.1, P.cream, { bevel: detail ? .05 : 0 });
+      t.box(-.82, -.5, 1.68, 1.76, -.3, -.1, P.cream, { bevel: detail ? .025 : 0 });
+      // Cutting table with folded stock, and a rail of finished coats behind.
+      t.box(-.2, 1.14, .84, .9, -.34, -.06, P.woodPale, { bevel: detail ? .015 : 0 });
+      for (const x of [-.14, 1.08]) t.metal(x - .025, x + .025, y0, .84, -.22, -.16, P.dark, { open: ['-y'] });
+      for (let i = 0; i < (detail ? 5 : 3); i++) for (let k = 0; k < 1 + (i % 3); k++) { const x = -.06 + i*(detail ? .24 : .4); t.box(x - .09, x + .09, .9 + k*.055, .95 + k*.055, -.28, -.1, dyes[(i + k*2) % 6], { open: ['-y'] }); }
+      t.metal(-.14, 1.14, 2.14, 2.17, -.34, -.31, P.brass);
+      for (let i = 0; i < (detail ? 7 : 4); i++) { const x = -.02 + i*(detail ? .17 : .32);
+        p.prism('z', [[x - .03, 2.12], [x + .03, 2.12], [x + .075, 1.98], [x + .065, 1.36], [x - .065, 1.36], [x - .075, 1.98]], -.4 + (i % 2)*.03, -.37 + (i % 2)*.03, [P.indigo, P.rose, P.moss, P.slate][i % 4]); }
       p.prism('y', p.ngon(-.66, -.2, .07, 6), 1.74, 1.86, P.woodPale);
       for (let i = 0; i < (detail ? 4 : 2); i++) t.rect(x0 + .06 + i*.09, x0 + .13 + i*.09, 1.0 + i*.07, 2.44, -.4 + i*.05, dyes[i], undefined, true);
     });
@@ -390,7 +441,11 @@ export const BAYS = {
         p.quad([x - w/2, 5.98 - h, .37],[x + w/2, 5.98 - h, .37],[x + w/2, 5.98 - h*.5, .325],[x - w/2, 5.98 - h*.5, .325], col, { both: true, shade: .86 }); }
       else t.rect(x - w/2, x + w/2, 5.98 - h, 5.98, .34, col, undefined, true);
     }
-    balcony(t, detail, .46);
+    for (const x of [-.86, 0, .86]) {
+      t.metal(x - .36, x + .36, 3.74, 3.79, 0, .2, P.dark, { open: ['-z'] });
+      t.metal(x - .36, x + .36, 4.34, 4.38, .17, .2, P.brass);
+      for (let i = 0; i <= (detail ? 6 : 3); i++) { const a = x - .34 + i*.68/(detail ? 6 : 3); t.metal(a - .012, a + .012, 3.79, 4.34, .172, .196, P.dark, { open: ['-y', '+y'] }); }
+    }
     t.blade(1.42, 3.5, P.rose, 'cloth');
     t.pipe(-1.34, 3.24, 6.36);
     for (const [x, col] of [[-1.02, P.teal], [-.86, P.ember], [-.7, P.amber]].slice(0, detail ? 3 : 2)) p.prism('y', p.ngon(x, .46, .07, detail > 1 ? 9 : 5), 0, .86, col);
@@ -422,6 +477,8 @@ export const BAYS = {
       else for (let k = 0; k < (detail ? 8 : 5); k++) { const x = a + .05 + k*(detail ? .24 : .38); box(x, x + .18, y, y + .14 + t.rnd()*.16, -.46, -.34, [P.ember, P.cream, P.teal, P.rust][k%4], { bevel: detail > 1 ? .02 : 0 }); }
     });
     for (const x of [.7, 1.7]) t.lantern(x, 2.24, -.2);
+    t.drawers(.2, 2.16, .96, 1.34, -.4, detail ? 8 : 5, 2);
+    t.hanging(.95, 1.45, 2.58, -.1, [P.clay, P.moss, P.brass]);
     box(.1, 2.26, 0, .95, -.02, .55, P.teal, { open: ['-y', '-z'] });
     metal(.02, 2.34, .95, 1.02, -.04, .66, C.copper);
     if (detail) for (let i = 0; i < 6; i++) rect(.2 + i*.34, .46 + i*.34, .14, .8, .554, i%2 ? 0x245d61 : 0x327a7f);
