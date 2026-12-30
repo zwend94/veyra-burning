@@ -3025,7 +3025,7 @@
       "verificationStatus": "integration-verified",
       "securityReviewStatus": "integration-approved",
       "responsibleWorker": "Character fidelity pipeline",
-      "decisionReason": "Owner approved the listed files for these three figures. They are CC0 data, match the pinned package, and are read only as data while authoring; no add-on code is used. Merge and release are separate decisions.",
+      "decisionReason": "Owner approved the listed files for these figures. They are CC0 data, match the pinned package, and are read only as data while authoring; no add-on code is used. Merge and release are separate decisions.",
       "evidence": [
         "https://extensions.blender.org/add-ons/mpfb/",
         "https://static.makehumancommunity.org/mpfb/releases/release_2018.html",
@@ -3044,10 +3044,14 @@
         {
           "date": "2026-12-30",
           "event": "The official MPFB v2.0.18 tag (d0a32e57) independently confirms CC0 bundled graphical data and GPL program logic separation; all 71 approved listed input hashes and the pinned archive digest matched. No add-on program code was imported or distributed."
+        },
+        {
+          "date": "2026-12-30",
+          "event": "Owner extended the approval to the figures added after those three, in the words \"I explicitly allow makehuman approval for all of the new figures.\" Tamsin, Brannik, Sable and the townsfolk kit read only the same 71 files."
         }
       ],
       "approvedBy": "Repository owner",
-      "approvalScope": "The 71 data files listed with digests in docs/asset-fidelity/characters/makehuman-inputs.json, for the Lord Malek, Carnivorous and Odessa figures only. Other files, other characters and all add-on program code need separate approval."
+      "approvalScope": "The 71 data files listed with digests in docs/asset-fidelity/characters/makehuman-inputs.json, for the Lord Malek, Carnivorous, Odessa, Tamsin, Brannik and Sable figures and the townsfolk crowd kit. Other files and all add-on program code need separate approval."
     }
   ],
   "assetOrigins": [
@@ -3215,6 +3219,166 @@
       "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
       "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
       "scope": "Odessa Pell skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "tamsin",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Tamsin skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "tamsin-medium",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Tamsin skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "tamsin-high",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Tamsin skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "tamsin-ultra",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Tamsin skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "brannik",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Brannik skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "brannik-medium",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Brannik skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "brannik-high",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Brannik skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "brannik-ultra",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Brannik skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "sable",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Sable skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "sable-medium",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Sable skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "sable-high",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Sable skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "sable-ultra",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Sable skinned figure, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair, maps and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "townsfolk",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Townsfolk crowd kit, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "townsfolk-medium",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Townsfolk crowd kit, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "townsfolk-high",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Townsfolk crowd kit, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair and rig fit are Apache-2.0.",
+      "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
+    },
+    {
+      "assetId": "townsfolk-ultra",
+      "resourceId": "makehuman-mpfb-data",
+      "kind": "mixed-legacy",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md",
+      "credit": "MakeHuman team (base body, targets, weights); Veyra Burning contributors",
+      "scope": "Townsfolk crowd kit, owner-approved source scope. CC0-1.0 source body; original design, clothing, hair and rig fit are Apache-2.0.",
       "evidenceGap": "The exact input files and digests are listed in docs/asset-fidelity/characters/makehuman-inputs.json; individual target files have no license header."
     },
     {

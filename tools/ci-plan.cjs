@@ -73,7 +73,7 @@ const deterministic = {
   act1: ['node-act1-route','node-hush-disciplines','node-stillblade-forms','node-veyra-campaign','node-saves','node-prologue','node-mission-cues'],
   rpg: ['node-residence-stash','node-rpg-','node-equipment-appearance','node-catalog','node-items','node-commerce','node-econ','node-saves','node-relations'],
   cinder: ['node-cinder-crew','node-asset-library','node-asset-places','node-asset-index'],
-  assets: ['node-asset-catalog','node-asset-catalogues','node-intake-props','node-building','node-galactic-world-packages','node-galactic-resources','node-native-figure-buffers','node-native-vehicle-buffers','node-cinder-crew','node-fleet-detail','node-asset-cache','node-asset-library','node-asset-shard','node-character-lifetime','node-asset-forge','node-asset-places','node-asset-index','node-gpu-check','node-graphics-diagnostics','node-city-cache','node-metro','node-chandra','node-chandra-seven','node-habes','node-corrowmere','node-elyndra','node-native-orbital-art','node-zenith'],
+  assets: ['node-asset-catalog','node-asset-catalogues','node-asset-catalogue-capacity','node-intake-props','node-building','node-galactic-world-packages','node-galactic-resources','node-native-figure-buffers','node-native-vehicle-buffers','node-cinder-crew','node-fleet-detail','node-asset-cache','node-asset-library','node-asset-shard','node-character-lifetime','node-asset-forge','node-asset-places','node-asset-index','node-gpu-check','node-graphics-diagnostics','node-city-cache','node-metro','node-chandra','node-chandra-seven','node-habes','node-corrowmere','node-elyndra','node-native-orbital-art','node-zenith'],
 };
 const dataChecks = {
   'js/lines.js': ['node-civilian-depth','node-veyra-campaign','node-mission-cues','node-onboarding'],

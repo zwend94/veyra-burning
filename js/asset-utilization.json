@@ -967,6 +967,70 @@
     "status": "Mounted",
     "locations": "Near-field ultra quality of odessa; same joints, bounds and draw count"
   },
+  "tamsin": {
+    "status": "Mounted",
+    "locations": "crowd.js named contact through people.js FIGURES; software WebGL verified, physical device pending"
+  },
+  "tamsin-medium": {
+    "status": "Mounted",
+    "locations": "Near-field medium quality of tamsin; same joints, bounds and draw count"
+  },
+  "tamsin-high": {
+    "status": "Mounted",
+    "locations": "Near-field high quality of tamsin; same joints, bounds and draw count"
+  },
+  "tamsin-ultra": {
+    "status": "Mounted",
+    "locations": "Near-field ultra quality of tamsin; same joints, bounds and draw count"
+  },
+  "brannik": {
+    "status": "Mounted",
+    "locations": "crowd.js named contact through people.js FIGURES; software WebGL verified, physical device pending"
+  },
+  "brannik-medium": {
+    "status": "Mounted",
+    "locations": "Near-field medium quality of brannik; same joints, bounds and draw count"
+  },
+  "brannik-high": {
+    "status": "Mounted",
+    "locations": "Near-field high quality of brannik; same joints, bounds and draw count"
+  },
+  "brannik-ultra": {
+    "status": "Mounted",
+    "locations": "Near-field ultra quality of brannik; same joints, bounds and draw count"
+  },
+  "sable": {
+    "status": "Mounted",
+    "locations": "crowd.js named contact through people.js FIGURES; software WebGL verified, physical device pending"
+  },
+  "sable-medium": {
+    "status": "Mounted",
+    "locations": "Near-field medium quality of sable; same joints, bounds and draw count"
+  },
+  "sable-high": {
+    "status": "Mounted",
+    "locations": "Near-field high quality of sable; same joints, bounds and draw count"
+  },
+  "sable-ultra": {
+    "status": "Mounted",
+    "locations": "Near-field ultra quality of sable; same joints, bounds and draw count"
+  },
+  "townsfolk": {
+    "status": "Mounted",
+    "locations": "crowd.js, every street crowd through crowd-figure.js, distant people and the shadow caster; software WebGL verified, physical device pending"
+  },
+  "townsfolk-medium": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, people within 13 to 32 m; same joints, bounds and draw count as townsfolk"
+  },
+  "townsfolk-high": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as townsfolk"
+  },
+  "townsfolk-ultra": {
+    "status": "Mounted",
+    "locations": "crowd-figure.js, the nearest people; same joints, bounds and draw count as townsfolk"
+  },
   "market-vendor-medium": {
     "status": "Partial",
     "locations": "Exact original Apache-2.0 geometry; bounded native Metro two-material replacement at the existing Legation anchor as High fallback; native source verified, separate rendered Medium and physical-device acceptance pending."

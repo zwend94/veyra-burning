@@ -1,5 +1,9 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Mission tracking — remaining follow-up (2026-12-30)
+
+Unified mission HUD, objective diamonds, map Missions tab and pause-menu journal are in (see [QA](QA_REPORT.md#unified-mission-tracking-hud-map-missions-tab-and-journal--2026-12-30)). Owner decision: live Convergence activation is not a blocker for this change. **Follow-up:** the live Convergence events (`cv_*` jobs and `cv.waiting()` in `js/convergence.js`) must be folded into the highest-tier mission/objective campaign type, so they present with the top campaign class rather than depending on separate class precedence in `js/mission-presentation.js` (`classifyJob`, `classifyStory`); until then their pink colouring is unit-tested only, not seen in live play. Also open: act-world (blue) live check, narrow-portrait short headings, journal givers beyond story/Convergence/five side quests, and tests for map pin shapes, filters and "Show on map" focus. Owner confirmed global hide removes only class-tagged mission objectives, never waypoints, enemies or the witness.
+
 ## Asset catalogues and CC0 props, PR #499 — 2026-12-30
 
 Branch `claude/festive-dirac-rqpms3`, not merged or deployed. **Start with the [intake handoff](docs/handoffs/ASSET_INTAKE_HANDOFF.md)**: what is done, the browser jobs still owed and the merge steps.
@@ -47,9 +51,40 @@ Coordinator follow-up: #425 E1–E7 has merged as #468 `59bd33c8`. Forge #451 is
 
 Branch `claude/festive-dirac-rqpms3`, not merged or deployed. Shared generators in `tools/forge` make Medium and High variants of ten placed models; [the record](docs/asset-fidelity/forge/README.md) covers use, costs and limits. The Dominion Quarter's triangle allowance leaves no room for detailed corner shops, which needs an owner decision. **Taking over: start with the [Forge handoff](docs/handoffs/FORGE_HANDOFF.md).** Next: the tower podium and transit platform, the largest plain shapes left at street level in the Dominion Quarter.
 
-## Character pipeline, draft #455 — 2026-12-30
+## Characters, PR #505 — 2026-12-30
 
-Lord Malek, the player and Odessa have sculpted, streamed figures on `feature/character-fidelity-pipeline`. Not merged or deployed. The owner approved its MakeHuman source for these three figures on 2026-12-30. Its asset rows now sit in their own list, as the owner asked, so it no longer competes with #451 for room. It shares the shard function with #424 and #461, whose release the owner still holds. Start at [CHARACTER_PIPELINE.md](docs/CHARACTER_PIPELINE.md), which has the build commands, open work and the queue for the next figures.
+**State:** #505 is integrated into main by the project owner's instruction of 2026-12-30, given before an independent visual review or any phone check. The session that built it has ended and **the next agent owns this work**. Workflow, tool set-up, measurements and [lessons](docs/CHARACTER_PIPELINE.md#lessons) are in [CHARACTER_PIPELINE.md](docs/CHARACTER_PIPELINE.md); read the lessons before touching a streamed model or a browser test. Test results are in [QA](QA_REPORT.md).
+
+**What changed**
+- Every generated person in every crowd now comes from one Blender-built kit with faces, hands and 24 pieces of clothing and hair (`js/crowd-figure.js`, `townsfolk*.glb`). `js/crowd.js` still decides where people are and what they do.
+- Tamsin, Brannik and Sable have sculpted, animated figures like Malek, the player and Odessa.
+- `tools/character/preview.sh` builds, shows and checks characters in one command each.
+
+**If you work next to this**
+
+| You are changing | Know this |
+| --- | --- |
+| Crowd routines, talking, jobs (`js/crowd.js`) | Free to edit. `updateCrowd` calls `figures.add(person, x, y, z, yaw, lean, scale, pose, distance)`; the pose is still 11 numbers. Set a person's `job` and `sp`, and the outfit follows |
+| Asset lists (#499, #504) | `tests/asset-library.mjs` now checks each list against the 256 limit instead of the sum. #499 edits the same lines; keep the per-list rule. New character rows go in `tools/registry/characters.mjs`; run `tools/update-asset-manifest.mjs` instead of merging manifests by hand |
+| Vendors (#503) | Named or posed vendors can stay separate models. For ordinary people, set `job` and let the kit dress them |
+| Module boundaries (#502) | `crowd-figure.js` imports `core.js`, the asset modules and `crowdParts` from `people.js`. It must not import `crowd.js` |
+| District budgets | Halden's street view fell by about 15 draws. That room is not a reserve: the Zenith market is still within about 1% of the triangle limit |
+
+**First jobs for the next agent, in order**
+
+1. Confirm the production deployment for the #505 merge commit is READY on Vercel. Merging starts it by itself; do not start another unless it failed for a reason you have read.
+2. Play it on the live site: walk Halden Terrace, talk to Tamsin and Brannik, visit Sable in the Sump, stand in the busiest group, and try Low, Medium and High graphics. Watch for people who stay as the simple stand-in figures, missing clothes, or errors in the console.
+3. Look at the pictures with fresh eyes ([townsfolk](docs/asset-fidelity/characters/townsfolk.jpg), [Tamsin, Brannik and Sable](docs/asset-fidelity/characters/tamsin-brannik-sable.jpg)); nobody who did not build them has reviewed them. Fix only what players would notice.
+4. Try a real phone. If it is slow, lower the numbers in `REACH` in `js/crowd-figure.js` first: they set how far, and for how many people, the finer models are used.
+5. Record the results in `QA_REPORT.md`, and the release in `CHANGELOG.md`, in your next pull request.
+
+**Known blemishes:** jagged hairlines at Low; the front strip of robes dips into the cloth on some builds at Low and Medium; small gaps at the back waist of long coats. The fixes belong in `tools/character/townsfolk.py`, then `preview.sh town` and `preview.sh crowd street`.
+
+**Branches:** start new work from the latest main. `feature/character-fidelity-pipeline` (#455) is already in main through #476 and #482; keep it as a record and do not merge it again.
+
+To undo it, revert the merge commit. It is one commit on main and saves hold nothing new, so old and new saves work either way.
+
+**Next:** Varro, Mara Tesk, then more clothing for each world. The kit's 24 module places are all used; read the pipeline note before adding one. No phone or GPU has run any of this.
 
 ## Gameplay and playtest remediation checkpoint — 2026-12-29 19:29 CST
 

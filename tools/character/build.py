@@ -92,22 +92,24 @@ def assemble(h, H, pal, tier, uvs, carrier, skin_design, occluder):
     D = design.TIERS[tier]; parts, face = skin_design(h, H, pal, D); turned = {}
     for p in parts + face: turned[p.material] = turned.get(p.material, 0) + outward(p)
     print(' ', TIER[tier], 'shells turned outward', turned, flush=True); morphs = MORPHS[tier] or list(h.shapes); uv_head, uv_hand, inner = uvs; prims = {'body': {}, 'face': {}}
-    def put(mesh, material, V, T, N, C, uv, W, S=None):
-        g = prims[mesh].setdefault(material, []); g.append((V, T, N, C, uv, W, S))
+    def put(mesh, material, V, T, N, C, uv, W, S=None, L=None):
+        g = prims[mesh].setdefault(material, []); g.append((V, T, N, C, uv, W, S, np.zeros(len(V), bool) if L is None else L))
     eyec = {'eye' + S: getattr(H, 'eye' + S) for S in 'LR'}
     for p in parts + face:
         T = heads.tris(p.Q); T = T[np.linalg.norm(np.cross(p.V[T[:, 1]] - p.V[T[:, 0]], p.V[T[:, 2]] - p.V[T[:, 0]]), axis=1) > 1e-10]; mat = 'leather' if p.material == 'ceramic' else p.material; uv = p.uv * 0 if p.material in ('ceramic', 'eye') else p.uv; V, C, W = p.V, p.C, p.W; moving = p in face
         S = None
         if moving: get = carrier.at(p.anchor); S = {k: get(h.shapes[k]) for k in morphs}
+        bare_skin = mat == 'skin'  # bare limbs share the head and hands' draw, and hold still under every expression
+        if bare_skin: moving, S, uv = True, {k: np.zeros((len(V), 3)) for k in morphs}, p.uv
         C = np.column_stack([C, np.full(len(C), 1 - slot(C, pal) / 15)])  # the slot rides in the unused vertex alpha
         N, fn = corner_normals(V, T, p.smooth)
         if N is None: V, C, uv, W, N, T = V[T].reshape(-1, 3), C[T].reshape(-1, 4), uv[T].reshape(-1, 2), {k: w[T].ravel() for k, w in W.items()}, np.repeat(fn, 3, 0), np.arange(len(T) * 3).reshape(-1, 3)
-        put('face' if moving else 'body', mat, V, T, N, C, uv, W, S)
+        put('face' if moving else 'body', mat, V, T, N, C, uv, W, S, getattr(p, 'lock', None))
     # skin: head and hands reduced separately, faces inside the mouth coloured by hand
-    e, m = H.marks(); hd, hn = SKIN_TRIS[tier]; bare = ~H.covered()
+    e, m = H.marks(); hd, hn = SKIN_TRIS[tier]; hd = int(hd * H.head_detail); bare = ~H.covered()
     for faces, uv, count, inn in ((H.head_faces[bare], uv_head[bare], hd, inner), (H.hand_faces, uv_hand, hn, None)):
         ids, inv = np.unique(h.F[faces], return_inverse=True); V = h.V[ids]; keep = np.zeros(len(V))
-        if inn is not None: d = np.minimum(np.linalg.norm(V - e, axis=1), np.linalg.norm(V - e * [-1, 1, 1], axis=1)); keep = np.clip(np.exp(-(d / .030) ** 2) + np.exp(-(np.linalg.norm((V - m) / [1.3, 1, 1], axis=1) / .030) ** 2), 0, 1)
+        if inn is not None: d = np.minimum(np.linalg.norm(V - e, axis=1), np.linalg.norm(V - e * [-1, 1, 1], axis=1)); keep = np.clip(np.exp(-(d / .030) ** 2) + np.exp(-(np.linalg.norm((V - m) / [1.3, 1, 1], axis=1) / .030) ** 2) + (np.exp(-(np.linalg.norm(V[:, None] - H.ears[None], axis=2).min(1) / .026) ** 4) * H.keep_ears if H.keep_ears else 0) + H.keep_skull * smooth(1.69, 1.72, V[:, 1]), 0, 1)
         P, T, U = reduced(V, inv.reshape(-1, 4), uv, count, keep, [.35, .8, 2, 3][tier]); N, _ = corner_normals(P, T); get = carrier.at(P, N); w = get(h.weights); W = {n: w[:, i] for i, n in enumerate(h.joints)}; S = {k: get(h.shapes[k]) for k in morphs}
         print('   ', TIER[tier], 'skin', len(T), 'of', count, flush=True)
         # split vertices along UV seams
@@ -121,8 +123,9 @@ def assemble(h, H, pal, tier, uvs, carrier, skin_design, occluder):
     names = list(BONES); out = {}
     for mesh, mats in prims.items():
         for mat, chunks in mats.items():
-            n0 = 0; acc = dict(V=[], T=[], N=[], C=[], uv=[], W=[], S={k: [] for k in morphs})
-            for V, T, N, C, uv, W, S in chunks:
+            n0 = 0; acc = dict(V=[], T=[], N=[], C=[], uv=[], W=[], S={k: [] for k in morphs}, L=[])
+            for V, T, N, C, uv, W, S, L in chunks:
+                acc['L'].append(L)
                 W = {W: np.ones(len(V))} if isinstance(W, str) else W; w = np.zeros((len(V), len(names))); [w.__setitem__((slice(None), names.index(k)), v[:len(V)] if np.ndim(v) else v) for k, v in W.items()]
                 acc['V'].append(V); acc['T'].append(T + n0); acc['N'].append(N); acc['C'].append(C if C.shape[1] == 4 else np.column_stack([C, np.ones(len(C))])); acc['uv'].append(uv); acc['W'].append(w); n0 += len(V)
                 if mesh == 'face': [acc['S'][k].append(S[k]) for k in morphs]
@@ -135,7 +138,7 @@ def write(path, out, morphs, bones, recipe, tier):
     def add(a, t): nonlocal at; b = np.ascontiguousarray(a, t).tobytes(); r = [at, len(b)]; blob.append(b); at += len(b); return r
     for (mesh, mat), q in out.items():
         j = np.argsort(-q['W'], 1)[:, :4]; w = np.take_along_axis(q['W'], j, 1); w /= w.sum(1, keepdims=True); j[w < 1e-3] = 0; w[w < 1e-3] = 0; w /= w.sum(1, keepdims=True); c = np.clip(q['C'], 0, 1)
-        table.append(dict(mesh=mesh, material=mat, count=len(q['V']), POSITION=add(q['V'], 'f4'), NORMAL=add(q['N'], 'f4'), COLOR_0=add(np.round(c * 65535), 'u2'), TEXCOORD_0=add(q['uv'], 'f4'), JOINTS_0=add(j, 'u1'), WEIGHTS_0=add(w, 'f4'), indices=add(q['T'], 'u4'), targets=[add(q['S'][k], 'f4') for k in morphs] if q['S'] else []))
+        table.append(dict(mesh=mesh, material=mat, count=len(q['V']), POSITION=add(q['V'], 'f4'), NORMAL=add(q['N'], 'f4'), COLOR_0=add(np.round(c * 65535), 'u2'), TEXCOORD_0=add(q['uv'], 'f4'), JOINTS_0=add(j, 'u1'), WEIGHTS_0=add(w, 'f4'), indices=add(q['T'], 'u4'), targets=[add(q['S'][k], 'f4') for k in morphs] if q['S'] else [], **({'lock': add(q['L'], 'u1')} if q['L'].any() else {})))
     open(path + '.bin', 'wb').write(b''.join(blob)); json.dump(dict(id=recipe['id'], tier=tier, morphs=morphs, bones=bones, primitives=table, maps=MAPS[tier]), open(path + '.json', 'w'))
 
 def blend_file(path, out, h):
@@ -158,7 +161,7 @@ def main():
     p = argparse.ArgumentParser(); p.add_argument('id'); p.add_argument('--data', required=True); p.add_argument('--out', required=True); p.add_argument('--tiers', default='0,1,2,3'); p.add_argument('--blend', action='store_true'); p.add_argument('--keep-maps', action='store_true', help='reuse the PNG maps of an earlier run')
     a = p.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else None); t0 = time.time(); say = lambda *x: print(f'[{time.time() - t0:5.1f}s]', *x, flush=True)
     recipe = json.load(open(os.path.join(HERE, 'recipes', a.id + '.json'))); os.makedirs(a.out, exist_ok=True); bpy.ops.wm.read_factory_settings(use_empty=True)
-    h = Human(a.data, recipe); heads.Head.HAIRLINE = recipe.get('hairline', heads.Head.HAIRLINE); H = heads.Head(h, recipe['seed']); H.beard_on, H.age, H.under = recipe.get('beard', True), recipe.get('age', 1.0), recipe.get('under_hair', .42); pal = {k: lin(int(v, 16)) for k, v in recipe['palette'].items()}; SLOTS.update({k: i + 1 for i, g in enumerate(recipe.get('tint', [])) for k in ([g] if isinstance(g, str) else g)}); GLOVES[:] = [pal['glove']] if 'glove' in pal else []; make = design.DESIGNS[a.id]
+    h = Human(a.data, recipe); heads.Head.HAIRLINE = recipe.get('hairline', heads.Head.HAIRLINE); H = heads.Head(h, recipe['seed']); H.beard_on, H.age, H.under = recipe.get('beard', True), recipe.get('age', 1.0), recipe.get('under_hair', .42); H.freckles, H.keep_ears, H.head_detail = recipe.get('freckles', 0), recipe.get('keep_ears', 0), recipe.get('head_detail', 1); H.keep_skull = recipe.get('keep_skull', 0); H.ears = np.array([h.V[np.linalg.norm(h.target('ears/%s-ear-scale-incr' % s), axis=1) > .02].mean(0) for s in 'lr']) if H.keep_ears else None; pal = {k: lin(int(v, 16)) for k, v in recipe['palette'].items()}; SLOTS.update({k: i + 1 for i, g in enumerate(recipe.get('tint', [])) for k in ([g] if isinstance(g, str) else g)}); GLOVES[:] = [pal['glove']] if 'glove' in pal else []; make = design.DESIGNS[a.id]
     f = h.F[h.groups['helper-l-eye']]; v = h.V[np.unique(f)]; H.eye_r = np.ptp(v[:, 0]) / 2; full, face = make(h, H, pal, design.TIERS[2]); say('fitted')
     WORLD.update(bind_pose());
     for b, (parent, t) in BONES.items():
