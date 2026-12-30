@@ -17,6 +17,16 @@ require('./lib.cjs').run(async p => {
   const shown = g.filter(x => !x.hidden); p.ok(shown.length >= 1, 'at least one mission category is shown for the opening mission');
   for (const x of shown) p.ok(x.color === COLOR[x.id], `${x.id} group uses ${COLOR[x.id]}`);
   await bounds('initial');
+  // portrait phones: a tracker under 150 px wide shows each heading by its compact name, whole, with the count and chevron beside it
+  const headings = await p.evaluate(() => [...document.querySelectorAll('#hud .mt-g:not([hidden]) .mt-head')].map(h => { const n = h.querySelector('.mt-name'), full = h.querySelector('.mt-full'), c = h.querySelector('.mt-compact'); return { shown: getComputedStyle(c).display !== 'none' ? c.textContent : getComputedStyle(full).display !== 'none' ? full.textContent : '', clipped: n.scrollWidth > n.clientWidth + 1, title: h.title, w: h.getBoundingClientRect().width, h: h.getBoundingClientRect().height }; }));
+  const narrow = size.w < 500;
+  p.ok(headings.length > 0 && headings.every(h => !h.clipped && h.shown && h.title), `${narrow ? 'compact' : 'full'} headings are never clipped (${JSON.stringify(headings.map(h => h.shown))})`);
+  if (narrow) p.ok(headings.every(h => h.shown.length <= 5 && h.h >= 32), 'portrait phone: compact heading names and touch rows of at least 32 px');
+  if (narrow) {
+    // all four classes at once, as they would be with a campaign, a Convergence chapter, an act and a side job (presentation only)
+    const all = await p.evaluate(() => { const gs = [...document.querySelectorAll('#hud .mt-g')], was = gs.map(g => g.hidden); gs.forEach(g => { g.hidden = false; }); const out = gs.map(g => { const n = g.querySelector('.mt-name'); return [g.dataset.mission, n.textContent, n.scrollWidth <= n.clientWidth + 1]; }); gs.forEach((g, i) => { g.hidden = was[i]; }); return out; });
+    p.ok(all.every(r => r[2]), `all four compact headings fit at ${size.w} px (${JSON.stringify(all.map(r => r.slice(0, 2)))})`);
+  }
   const first = shown[0].id;
   // individual collapse, by keyboard-accessible header button
   await p.evaluate(id => document.querySelector(`#hud .mt-g[data-mission="${id}"] .mt-head`).click(), first);

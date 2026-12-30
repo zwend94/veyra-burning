@@ -7,15 +7,26 @@
 //   convergence the Convergence chapters (docs/CONVERGENCE.md), jobs named cv_*
 //   side        every other job, quest, calling, street event or errand
 export const MISSION_CLASSES = Object.freeze({
-  main: Object.freeze({ id: 'main', label: 'Main campaign', short: 'Campaign', color: '#B78AFF', order: 0 }),
-  act: Object.freeze({ id: 'act', label: 'Campaign acts', short: 'Acts', color: '#60A5FA', order: 1 }),
-  convergence: Object.freeze({ id: 'convergence', label: 'Convergence', short: 'Convergence', color: '#F472B6', order: 2 }),
-  side: Object.freeze({ id: 'side', label: 'Side missions', short: 'Side', color: '#E9C46A', order: 3 }),
+  main: Object.freeze({ id: 'main', label: 'Main campaign', short: 'Campaign', compact: 'Main', color: '#B78AFF', order: 0 }),
+  act: Object.freeze({ id: 'act', label: 'Campaign acts', short: 'Acts', compact: 'Acts', color: '#60A5FA', order: 1 }),
+  convergence: Object.freeze({ id: 'convergence', label: 'Convergence', short: 'Convergence', compact: 'Conv.', color: '#F472B6', order: 2 }),
+  side: Object.freeze({ id: 'side', label: 'Side missions', short: 'Side', compact: 'Side', color: '#E9C46A', order: 3 }),
 });
 export const MISSION_ORDER = Object.freeze(Object.values(MISSION_CLASSES).sort((a, b) => a.order - b.order).map(c => c.id));
 export const missionClass = id => MISSION_CLASSES[id] || MISSION_CLASSES.side;
 export const missionColor = id => missionClass(id).color;
 export const missionColorInt = id => parseInt(missionColor(id).slice(1), 16);
+
+// Which class keeps a destination that two objectives share. This is the tier order: the Convergence is the highest campaign
+// tier, then the main campaign, then a world's act, then side work. It differs from the display order above on purpose.
+export const MISSION_PRECEDENCE = Object.freeze(['convergence', 'main', 'act', 'side']);
+export const precedence = cls => { const i = MISSION_PRECEDENCE.indexOf(cls); return i < 0 ? MISSION_PRECEDENCE.length : i; };
+// Drops every item whose position lies within `radius` of a higher-tier item in the same zone (ties: the earlier one stays).
+// Items carry zone, pos {x, y, z} and cls (an item without a class is never dropped); the rest of the list keeps its order. Pure: no engine state is read.
+export function dedupeDestinations(items, radius = 1.5) {
+  const r2 = radius * radius, near = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2 < r2;
+  return items.filter((m, i) => !items.some((o, j) => j !== i && o.cls && m.cls && o.pos && m.pos && o.zone === m.zone && near(o.pos, m.pos) && (precedence(o.cls) < precedence(m.cls) || (precedence(o.cls) === precedence(m.cls) && j < i))));
+}
 
 // Filters of the map tab and the journal: a filter id and the classes it admits
 export const MISSION_FILTERS = Object.freeze([

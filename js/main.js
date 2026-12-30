@@ -25,7 +25,7 @@ import { updateCompanions } from './companions.js';
 import { spawnShips, spawnTroops, removeEnts, clearZone, armCaps, updateCombat, addHeat, clearHeat, resumeHeat, hostile } from './combat.js';
 import { initCrowd, linkNodes, populate, addNamed, updateCrowd, prepareHaldenShadows, lineFor, active } from './crowd.js';
 import { claimEntityMarker } from './hud-markers.js';
-import { missionColorInt, missionTrackingVisible } from './mission-presentation.js';
+import { dedupeDestinations, missionColorInt, missionTrackingVisible } from './mission-presentation.js';
 import { P, initPlayer, updatePlayer, camera, interaction, displayedInteraction, makeVehicle, resetAircraftForSpawn, dressHero, myShip, setShip, repair, placePlayer, hardFoot, enter, leadPoint, aimDir, skipTo, sync, setBox , WEAPONS, applyStats } from './player.js';
 import { inp, initInput, pollInput, hit, down, lock, releaseAll, clearEdges, releaseCinematicPointer, returnCinematicPointer } from './input.js';
 import { VEH } from './ships.js';
@@ -853,7 +853,7 @@ function hud(dt) {
   // cls names a mission class: it sets the diamond colour, and the global mission-tracking toggle hides it.
   // Only calls that pass a class (story, job, hush, local-campaign and orbital-operation objectives) are mission diamonds and
   // follow the global toggle; waypoints, enemies, the witness and post/home/work markers are navigation aids and stay.
-  // Two objectives at the same spot are one diamond: the first one drawn keeps it (story markers are emitted first).
+  // Two objectives at the same spot are one diamond: the highest tier keeps it (dedupeDestinations), else the first one drawn.
   const trackingOn = missionTrackingVisible(), claimed = [];
   const mk = (p, label, kind, color, entity, importance, cls) => {
     if (cls) {
@@ -868,7 +868,7 @@ function hud(dt) {
   let localObjective = null;
   if (prologue.active) { for (const m of prologue.markers()) { S.dist ??= m.pos.distanceTo(P.pos); mk(v3.copy(m.pos).setY(m.pos.y + (G.mode === 'foot' ? 1.25 : 0)).clone(), m.label, m.kind || 'story', undefined, m.entity, 'objective', 'main'); } }
   else if (local) { const m = local.marker?.(); if (m) { localObjective = m.pos; S.dist = m.pos.distanceTo(P.pos); mk(v3.set(m.pos.x, m.pos.y + (G.mode === 'foot' ? 2.2 : 0), m.pos.z).clone(), m.label, 'job', undefined, undefined, 'objective', missions.away() ? missions.jobClass() : 'act'); } }
-  else for (const m of missions.markers()) { if (!m?.pos) continue; if (m.zone === G.zone) { if (m.kind === 'story' || S.dist == null) S.dist = m.pos.distanceTo(P.pos); mk(v3.copy(m.pos).setY(m.pos.y + (G.mode === 'foot' ? 2.2 : 0)).clone(), m.label, shown(m.kind), undefined, m.entity?.alive&&!m.entity.removed&&m.entity.zone===G.zone?m.entity:undefined, 'objective', m.cls); if (m.kind === 'story' && G.mode !== 'foot' && G.zone === 'city') { beacon.visible = true; beacon.position.copy(m.pos); beacon.scale.set(6, 14, 6); } } else if (G.zone === 'city') mk(V3(P.pos.x, P.pos.y + 4000, P.pos.z - 900), G.mode === 'foot' ? 'Orbit: take your ship up' : 'Climb to orbit', shown(m.kind), undefined, undefined, 'objective', m.cls); else mk(G.zone !== 'space' && orbitFor(G.zone) ? surfaceFor('city').celestial.position : V3(P.pos.x * .8, -4500, P.pos.z * .8 - 300), G.zone === 'space' ? 'Descend to Veyra' : 'Skip to Veyra orbit', shown(m.kind), undefined, undefined, 'objective', m.cls); }
+  else for (const m of dedupeDestinations(missions.markers())) { if (!m?.pos) continue; if (m.zone === G.zone) { if (m.kind === 'story' || S.dist == null) S.dist = m.pos.distanceTo(P.pos); mk(v3.copy(m.pos).setY(m.pos.y + (G.mode === 'foot' ? 2.2 : 0)).clone(), m.label, shown(m.kind), undefined, m.entity?.alive&&!m.entity.removed&&m.entity.zone===G.zone?m.entity:undefined, 'objective', m.cls); if (m.kind === 'story' && G.mode !== 'foot' && G.zone === 'city') { beacon.visible = true; beacon.position.copy(m.pos); beacon.scale.set(6, 14, 6); } } else if (G.zone === 'city') mk(V3(P.pos.x, P.pos.y + 4000, P.pos.z - 900), G.mode === 'foot' ? 'Orbit: take your ship up' : 'Climb to orbit', shown(m.kind), undefined, undefined, 'objective', m.cls); else mk(G.zone !== 'space' && orbitFor(G.zone) ? surfaceFor('city').celestial.position : V3(P.pos.x * .8, -4500, P.pos.z * .8 - 300), G.zone === 'space' ? 'Descend to Veyra' : 'Skip to Veyra orbit', shown(m.kind), undefined, undefined, 'objective', m.cls); }
   if (foot0() && G.witness) mk(v3.set(G.witness.q.x, G.witness.q.y + 2.4, G.witness.q.z).clone(), 'Witness', 'enemy', undefined, undefined, 'objective');
   for (const m of prologue.active ? [] : [...postMarkers(), ...homeMarkers(), ...workMarkers()]) mk(v3.copy(m.pos).setY(m.pos.y + 3).clone(), m.label, m.kind);
   if (G.waypoint?.zone === G.zone) {
