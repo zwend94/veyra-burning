@@ -15,8 +15,8 @@
     },
     {
       "file": "manifest-settlement-craft.json",
-      "bytes": 80827,
-      "sha256": "9c9792c470ad892face79601f80601ae3d07baa51442147b30b425c7f1f64ddd"
+      "bytes": 121103,
+      "sha256": "d4013b78aeb40d6245e308d1c9555b0746a6f53c4b1f3e41fb0bf0bd7e1dcdbd"
     },
     {
       "file": "manifest-workshop-props.json",
@@ -26,8 +26,8 @@
   ],
   "index": {
     "file": "catalogue-index.json",
-    "bytes": 3543,
-    "sha256": "ecc757619e0041a3f846735d57f65fa8f380bb0a1a4704f529d3ed8ee07ea638"
+    "bytes": 4176,
+    "sha256": "812496667bb0d9ac9402b157484e8c6725b9d183dc197bb2f5fe399ea6b55da0"
   },
   "assets": [
     {

@@ -22,7 +22,10 @@ const SCENES = {
   // Elyndra, Chandra and Habes craft, at their rows in js/craft-places.js; offsets turn with the row.
   ...Object.fromEntries(Object.entries({ crownwater: ['elyndra', ['elyndra-tide-skiff', 9, 5, 11], ['elyndra-survey-cart', 4.5, 2.8, 5.5], ['elyndra-tide-lab', 6, 3.4, 10], ['elyndra-sample-bench', 1.6, 2, 4.5]],
     'chandra-votive': ['chandra', ['chandra-civic-courier', 8, 4.5, 10], ['chandra-pod-runner', 4, 2.4, 5], ['chandra-reading-kiosk', 5, 3, 9], ['chandra-archive-desk', 1.4, 2, 4]],
-    glassmere: ['habes', ['habes-court-carriage', 4.5, 2.8, 5.5]], 'tessivar-quay': ['habes', ['habes-court-barge', 10, 5, 11]], silverfall: ['habes', ['habes-tea-pavilion', 6, 3.2, 9]], 'quiet-isle': ['habes', ['habes-petition-table', 2.2, 2.2, 3.6]] })
+    glassmere: ['habes', ['habes-court-carriage', 4.5, 2.8, 5.5]], 'tessivar-quay': ['habes', ['habes-court-barge', 10, 5, 11]], silverfall: ['habes', ['habes-tea-pavilion', 6, 3.2, 9]], 'quiet-isle': ['habes', ['habes-petition-table', 2.2, 2.2, 3.6]],
+    irongrave: ['kharuun', ['kharuun-ore-lighter', 8, 4.5, 10], ['kharuun-assay-bench', 1.4, 2, 4]], glass: ['kharuun', ['kharuun-glass-skimmer', 4.5, 2.6, 5]],
+    redscar: ['kharuun', ['kharuun-wash-shelter', 6, 3.4, 9]], reach: ['kharuun', ['kharuun-reach-crawler', 4.5, 2.8, 5.5], ['kharuun-survey-tent', 5, 3, 8]],
+    'highwater-court': ['kharuun', ['kharuun-court-skiff', 7, 4, 9]], 'aureate-terrace': ['kharuun', ['kharuun-seed-rack', 1.4, 2, 4]] })
     .flatMap(([place, [zone, ...list]]) => list.map(([id, ...eye]) => [id, { spawn: [place, zone], craft: 1, eye, aim: [0, eye[1] * .38, 0] }]))),
 };
 run(async p => {
@@ -43,7 +46,7 @@ run(async p => {
         if (s.row) { const { height } = await import('/js/khland.js'); at = [s.row[0], height(...s.row), s.row[1]]; }
         if (s.craft) {
           const rows = Object.values(await import('/js/craft-places.js')).flat(), row = rows.find(q => q.id === id), zone = s.spawn[1];
-          const ground = zone === 'elyndra' ? (await import('/js/elyndra-data.js')).groundHeight : (await import('/js/' + zone + '-data.js')).height;
+          const ground = zone === 'elyndra' ? (await import('/js/elyndra-data.js')).groundHeight : (await import(zone === 'kharuun' ? '/js/khland.js' : '/js/' + zone + '-data.js')).height;
           at = [row.at[0], ground(...row.at), row.at[1]]; turn = (row.turn || 0) * Math.PI / 2;
         }
         if (s.local) { const pl = G.places.find(q => q.id === 'footings'); at = [pl.x + s.local[0], pl.y, pl.z + s.local[1]]; }

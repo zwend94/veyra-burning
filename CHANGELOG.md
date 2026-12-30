@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased: craft for the Kharuun districts
+- An ore lighter and assay bench at Irongrave, a skimmer on the Glass Expanse, a wash station at Redscar, a survey crawler and tent at the Forgotten Reach, a civic skiff at Highwater Court and a seed library at Aureate Terrace. All are solid scenery.
+
 ## Unreleased: craft, buildings and fittings on Elyndra, Chandra and Habes
 - Each world gains a ship, a vehicle, a building and a fitting of its own: a tide skiff, survey cart, laboratory and specimen bench at Crownwater; a courier, pod runner, reading kiosk and archive desk at the Votive Forum; a court barge, carriage, tea pavilion and petition table around Glassmere.
 - All are solid. The reading kiosk and tea pavilion are open and can be walked into.

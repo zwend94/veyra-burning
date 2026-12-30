@@ -466,6 +466,38 @@ Modelled in `tools/blender/worlds.py`; rows and collision boxes in `js/craft-pla
 | `habes-petition-table-medium` | Mounted | Near-field detail of `habes-petition-table` at Quiet Isle, [-340,340], before the petition lodge; 1,372 triangles / 3 draws. |
 | `habes-petition-table-high` | Mounted | Near-field detail of `habes-petition-table` at Quiet Isle, [-340,340], before the petition lodge; 4,000 triangles / 3 draws. |
 
+## Original craft for the Kharuun districts
+
+Eight original Blender models placed by rows in `js/craft-places.js`, which join
+`KHARUUN_PLACES`.
+
+| ID | Status | Native use |
+|---|---|---|
+| `kharuun-ore-lighter` | Mounted | Irongrave, [532,426], beside the workings; 980 triangles / 3 draws. |
+| `kharuun-ore-lighter-medium` | Mounted | Near-field detail of `kharuun-ore-lighter` at Irongrave, [532,426], beside the workings; 2,656 triangles / 3 draws. |
+| `kharuun-ore-lighter-high` | Mounted | Near-field detail of `kharuun-ore-lighter` at Irongrave, [532,426], beside the workings; 7,312 triangles / 3 draws. |
+| `kharuun-assay-bench` | Mounted | Irongrave, [566,394], under the service shelter; 204 triangles / 3 draws. |
+| `kharuun-assay-bench-medium` | Mounted | Near-field detail of `kharuun-assay-bench` at Irongrave, [566,394], under the service shelter; 1,780 triangles / 3 draws. |
+| `kharuun-assay-bench-high` | Mounted | Near-field detail of `kharuun-assay-bench` at Irongrave, [566,394], under the service shelter; 5,444 triangles / 3 draws. |
+| `kharuun-glass-skimmer` | Mounted | Glass Expanse, [428,-416], by the salvage flats; 716 triangles / 3 draws. |
+| `kharuun-glass-skimmer-medium` | Mounted | Near-field detail of `kharuun-glass-skimmer` at Glass Expanse, [428,-416], by the salvage flats; 1,436 triangles / 3 draws. |
+| `kharuun-glass-skimmer-high` | Mounted | Near-field detail of `kharuun-glass-skimmer` at Glass Expanse, [428,-416], by the salvage flats; 3,228 triangles / 3 draws. |
+| `kharuun-wash-shelter` | Mounted | Redscar Canyon, [1130,-146]; 416 triangles / 3 draws. |
+| `kharuun-wash-shelter-medium` | Mounted | Near-field detail of `kharuun-wash-shelter` at Redscar Canyon, [1130,-146]; 1,244 triangles / 3 draws. |
+| `kharuun-wash-shelter-high` | Mounted | Near-field detail of `kharuun-wash-shelter` at Redscar Canyon, [1130,-146]; 3,608 triangles / 3 draws. |
+| `kharuun-reach-crawler` | Mounted | Forgotten Reach approach, [760,-624]; 888 triangles / 3 draws. |
+| `kharuun-reach-crawler-medium` | Mounted | Near-field detail of `kharuun-reach-crawler` at Forgotten Reach approach, [760,-624]; 2,024 triangles / 3 draws. |
+| `kharuun-reach-crawler-high` | Mounted | Near-field detail of `kharuun-reach-crawler` at Forgotten Reach approach, [760,-624]; 5,376 triangles / 3 draws. |
+| `kharuun-survey-tent` | Mounted | Forgotten Reach approach, [768,-665]; 392 triangles / 3 draws. |
+| `kharuun-survey-tent-medium` | Mounted | Near-field detail of `kharuun-survey-tent` at Forgotten Reach approach, [768,-665]; 804 triangles / 3 draws. |
+| `kharuun-survey-tent-high` | Mounted | Near-field detail of `kharuun-survey-tent` at Forgotten Reach approach, [768,-665]; 1,804 triangles / 3 draws. |
+| `kharuun-court-skiff` | Mounted | Highwater Court, [1891,602], beside the orchard; 992 triangles / 3 draws. |
+| `kharuun-court-skiff-medium` | Mounted | Near-field detail of `kharuun-court-skiff` at Highwater Court, [1891,602], beside the orchard; 2,544 triangles / 3 draws. |
+| `kharuun-court-skiff-high` | Mounted | Near-field detail of `kharuun-court-skiff` at Highwater Court, [1891,602], beside the orchard; 6,380 triangles / 3 draws. |
+| `kharuun-seed-rack` | Mounted | Aureate Terrace, [1628,572]; 184 triangles / 3 draws. |
+| `kharuun-seed-rack-medium` | Mounted | Near-field detail of `kharuun-seed-rack` at Aureate Terrace, [1628,572]; 1,528 triangles / 3 draws. |
+| `kharuun-seed-rack-high` | Mounted | Near-field detail of `kharuun-seed-rack` at Aureate Terrace, [1628,572]; 4,796 triangles / 3 draws. |
+
 ## Forge detail for shared fixtures
 
 Built by `tools/forge/civic.mjs` through `tools/build-forge-assets.mjs`; outline and draw count match the originals.
