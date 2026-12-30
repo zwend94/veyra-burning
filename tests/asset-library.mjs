@@ -6,7 +6,7 @@ import {decodeHeroGLB,HERO_LIMITS,HERO_PATH} from '../js/hero-model.js';
 import {createPerformance} from '../js/hero-performance.js';
 import {decodeLibraryGLB,inspectLibraryGLB,createAssetLibrary,ASSET_LIMITS} from '../js/asset-library.js';
 import {inspectGltfAsset} from '../js/asset-gltf-profile.js';
-import {manifestFiles,manifestFiles, readManifests, readShard} from '../tools/asset-manifests.mjs';
+import {manifestFiles,readManifests,readShard} from '../tools/asset-manifests.mjs';
 import {SETS,walkAssetRoom} from '../js/asset-showroom-sets.js';
 
 const root=new URL('../',import.meta.url);
