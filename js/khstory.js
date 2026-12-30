@@ -4,7 +4,6 @@ import { G, V3 } from './core.js';
 import { missionCueOption } from './mission-cues.js';
 import { makePerson, animatePerson, LOOKS } from './people.js';
 import { compactAshwaterContact } from './kh-cast-render.js';
-import { registerMerchant } from './merchants.js';
 import { ui } from './ui.js';
 import { audio } from './audio.js';
 import { bump, note } from './journal.js';
@@ -12,6 +11,7 @@ import * as R from './rpg.js';
 import { SITES } from './khland.js';
 import { roots } from './world.js';
 import { claimGround } from './vehicle-state.js';
+import './kharuun-catalog.js';
 
 const LOOK = {
   hadda: { skin: 0x9a6a46, hair: 0xcfc3ad, hairStyle: 2, coat: 0x8a5a36, coat2: 0xb59a78, trousers: 0x4a3d30, scarf: 0xc4562a, height: 1.7, build: .95, pouches: true },
@@ -24,10 +24,6 @@ const choose = (name, sub, text, opts) => ui.choose({ name, sub, text, opts });
 const say = (t, k = 'info') => t && ui.toast(t, k);
 
 function flags() { return G.flags.kharuun ||= { step: 0 }; }
-
-// Registered once, when this module first loads, like every other merchant in merchants.js.
-registerMerchant({ id: 'nim', who: 'nim', name: "Tarry's Counter", spec: 'general', place: 'ashwater', zone: 'kharuun', world: 'kharuun', faction: 'traders', mul: 1.05, purse: 400,
-  buys: ['utility', 'material'], stock: [['culvert_tea', 6], ['medkit', 3], ['cool_gel', 4], ['boost_charge', 2], ['repair_kit', 3], ['dust_goggles', 1], ['work_coat', 1], ['scrap', 10]] });
 
 function npc(id, pos, yaw) {
   const g = makePerson(LOOKS[id] || LOOK[id] || LOOKS.rebel); g.position.copy(pos); g.rotation.y = yaw;

@@ -15,13 +15,13 @@ const {roots,solid,groundAt,moveBody}=await import('../js/world.js');
 const {makeNorthernRoadMask}=await import('../js/chandra-northern-scene.js');
 const {buildChandraScene}=await import('../js/chandra-scene.js');
 const {createChandraCampaign}=await import('../js/chandra-campaign.js');
+const {createFold}=await import('../js/chandra-fold.js');
 const {ui}=await import('../js/ui.js');
 const {merchant}=await import('../js/merchants.js');
 const {createSaves}=await import('../js/saves.js');
 const {rpgLoad,rpgSave,addItem,itemCount}=await import('../js/rpg.js');
 const {CHANDRA_CRAFT}=await import('../js/craft-places.js');
-const {CERAMIC_PROP_ROWS,NORTH_PROP_ROWS,WILD_PROP_ROWS,CULTURAL_PROP_ROWS,CHANDRA_SURFACE_ASSET_IDS,chandraSurfaceAssetUsage}=await import('../js/chandra.js');
-const {openChandraSurfaceCatalog}=await import('../js/chandra-asset-catalog.js');
+const {CERAMIC_PROP_ROWS,NORTH_PROP_ROWS,WILD_PROP_ROWS,CULTURAL_PROP_ROWS,CHANDRA_SURFACE_ASSET_IDS,chandraSurfaceAssetUsage,openChandraSurfaceCatalog}=await import('../js/chandra.js');
 const {CHANDRA_SURFACE_VARIANTS}=await import('../js/regional-asset-variants.js');
 const {acquireRegional,assetVariant,assetManifest,assetResources}=await import('../js/asset-library.js');
 const {canonicalAssetId}=await import('../js/asset-catalog.js');
@@ -98,7 +98,7 @@ let player,dialog,handles=new Set(),shop;
 ui.choose=d=>dialog=d;ui.toast=noop;ui.banner=noop;
 G.api={interact(o){const h={...o,remove(){handles.delete(h)}};handles.add(h);return h;},playerPos:()=>player,save:noop,shop:id=>shop=id,heal:noop,radio:noop,removeEnts:noop,dockedAt:()=>STATION};
 G.zone=ZONE;G.mode='foot';G.player={alive:true};G.flags={unrelated:{safe:true}};G.credits=1000;rpgLoad({});
-let story=createChandraCampaign();
+let story=createChandraCampaign(createFold);
 const press=(name,site)=>{player=V3(SITES[site][0],height(...SITES[site]),SITES[site][1]);const h=[...handles].find(h=>h.label===name);assert.ok(h,name);h.f();};
 const choose=(name)=>{const o=dialog.opts.find(o=>o.t===name);assert.ok(o,name);dialog=null;o.f?.();};
 const actions=[
@@ -148,10 +148,10 @@ const ls=new Map(),disk=createSaves({ls:{getItem:k=>ls.get(k),setItem:(k,v)=>ls.
 assert.ok(disk.write(1,{v:2,story:4,last:CAPITAL,lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave()}}));
 const loaded=disk.read(1);assert.equal(loaded.flags.chandra.step,9);assert.equal(loaded.flags.chandra.residence,true);assert.equal(loaded.lastZone,ZONE);
 story.dispose();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
-G.flags=loaded.flags;story=createChandraCampaign();assert.equal(story.objective().title,'Public Service');story.dispose();
+G.flags=loaded.flags;story=createChandraCampaign(createFold);assert.equal(story.objective().title,'Public Service');story.dispose();
 // Ordinary local content callbacks, all three decisions, two observed secrets,
  // recurrence, actual shared merchant and fully scoped persistence.
- G.flags={chandra:{step:9,response:'mediate',reform:'sunset'},unrelated:{safe:true}};G.credits=1000;story=createChandraCampaign();
+ G.flags={chandra:{step:9,response:'mediate',reform:'sunset'},unrelated:{safe:true}};G.credits=1000;story=createChandraCampaign(createFold);
  const wildPress=(label,k)=>{const [x,z]=WILD_SITES[k];player=V3(x,height(x,z),z);const h=[...handles].find(x=>x.label===label);assert.ok(h,label);h.f();};
  wildPress('Talk to Archivist Isha Drenn','reader');choose('Open The Unwritten Margin');assert.equal(story.objective().title,'The Unwritten Margin · I');
  wildPress('Talk to Surveyor Vel Tern','recorder');choose('Record the indistinguishable grooves and conflicting dates');
@@ -177,7 +177,7 @@ G.flags=loaded.flags;story=createChandraCampaign();assert.equal(story.objective(
  // Folded Sky dialogue must not authorize a new save session or an
  // old UTC day. Use native handles, real Format-2 reload and actual rewards.
  {
-  const {createFold}=await import('../js/chandra-fold.js'),R=await import('../js/rpg.js'),J=await import('../js/journal.js'),{stow,unstow}=await import('../js/saves.js');
+  const R=await import('../js/rpg.js'),J=await import('../js/journal.js'),{stow,unstow}=await import('../js/saves.js');
   const old={flags:G.flags,credits:G.credits,rpg:R.rpgSave(),journal:J.journalSave(),player,save:G.api.save,clock:Date.now};
   G.flags={chandra:{step:9,response:'mediate',reform:'sunset'}};G.credits=1000;R.rpgLoad();J.journalLoad();let writes=0;G.api.save=()=>writes++;
   const localRoot=new THREE.Group(),fold=createFold(localRoot);

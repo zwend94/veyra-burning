@@ -63,6 +63,7 @@ console.log('PASS: property ownership and price, protected equipment/quest items
 {
   const {V3}=await import('../js/core.js'), {ui}=await import('../js/ui.js');
   const {surfaceFor,registerOrbit,orbitFor,prepareZone}=await import('../js/universe.js'), {createChandraCampaign}=await import('../js/chandra-campaign.js');
+  const {createFold}=await import('../js/chandra-fold.js');
   const {journalSave,journalLoad}=await import('../js/journal.js'), {createSaves,stow,unstow}=await import('../js/saves.js');
   await import('../js/elyndra.js');await import('../js/chandra.js');
   if(!orbitFor('space'))registerOrbit({zone:'space'});
@@ -81,7 +82,7 @@ console.log('PASS: property ownership and price, protected equipment/quest items
   G.zone='elyndra';const ely=surfaceFor(G.zone);G.places=ely.regions();await prepareZone(G.zone);ely.load();
   buy('Crownwater residence','Lease this residence — 900 cr');assert.ok(G.flags.elyndra.residence);assert.equal(G.credits,2700);ely.unload();
   assert.deepEqual(S.ownedResidenceDirectory().map(q=>q.id).sort(),['crownwater-residence','halden']);
-  G.zone='chandra';G.places=surfaceFor(G.zone).regions();const chandra=createChandraCampaign();
+  G.zone='chandra';G.places=surfaceFor(G.zone).regions();const chandra=createChandraCampaign(createFold);
   buy('Visit Votive residence','Buy apartment (900)');assert.ok(G.flags.chandra.residence);assert.equal(G.credits,1800);chandra.dispose();
   slots=createSaves({ls,ships:{kestrel:1}});const saved=unstow(slots.read(1),R.CAP,e=>R.def(e?.id)?.kind!=='quest');
   G.flags=saved.flags;G.credits=saved.credits;R.rpgLoad(saved.rpgx.rpg);journalLoad(saved.rpgx.journal);assert.equal(G.credits,1800);
@@ -97,7 +98,7 @@ console.log('PASS: property ownership and price, protected equipment/quest items
   const {THREE}=await import('../js/core.js'), {P,initPlayer}=await import('../js/player.js');
   initPlayer(new THREE.PerspectiveCamera(),new THREE.Scene());G.player=P;P.alive=true;
   Object.assign(G.api,{refresh:noop,effect:(k,v)=>k+': '+v});
-  const visit=createChandraCampaign(),handle=[...handles].find(q=>q.label==='Visit Votive residence');
+  const visit=createChandraCampaign(createFold),handle=[...handles].find(q=>q.label==='Visit Votive residence');
   assert.ok(handle);pos.copy(handle.pos);P.pos.copy(pos);
   handle.f();
   const pick=t=>{const o=dialog.opts.find(q=>q.t===t);assert.ok(o?.f,t);o.f();};

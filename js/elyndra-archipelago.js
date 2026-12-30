@@ -5,7 +5,10 @@ import {reefVillageHeight} from './elyndra-reef-village-data.js';
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 const mix=(a,b,t)=>a+(b-a)*t;
 const SEA=-29;
-const blob=(x,z,[cx,cz,rx,rz,angle,peak,seed])=>{
+// These run hundreds of thousands of times per arrival, so the loops index
+// their rows and skip what cannot reach the point: no iterators, no garbage.
+const blob=(x,z,q)=>{
+ const cx=q[0],cz=q[1],rx=q[2],rz=q[3],angle=q[4],peak=q[5],seed=q[6];
  const dx=x-cx,dz=z-cz;if(Math.abs(dx)>rx+rz||Math.abs(dz)>rx+rz)return SEA;
  const ca=Math.cos(angle),sa=Math.sin(angle),u=(dx*ca+dz*sa)/rx,v=(-dx*sa+dz*ca)/rz,a=Math.atan2(v,u),r=Math.hypot(u,v);
  const lip=1+.14*Math.sin(a*3+seed)+.08*Math.cos(a*5-seed*2)+.045*Math.sin(a*9+seed);
@@ -62,14 +65,20 @@ const PROTECTED=[
  [94,112,69,100],[94,165,69,89],[-700,675,39,75],[-700,741,40,72],[-700,764,32,48],[-875,792,52,85]
 ];
 function protection(x,z){
- let p=0;for(const [cx,cz,r,outer] of PROTECTED){p=Math.max(p,1-smooth((Math.hypot(x-cx,z-cz)-r)/(outer-r)));}return p;
+ let p=0;
+ for(let i=0;i<PROTECTED.length;i++){
+  const q=PROTECTED[i],dx=x-q[0],dz=z-q[1],outer=q[3];if(Math.abs(dx)>=outer||Math.abs(dz)>=outer)continue;
+  p=Math.max(p,1-smooth((Math.hypot(dx,dz)-q[2])/(outer-q[2])));
+ }
+ return p;
 }
 const TRAIL_BOUNDS=GEOGRAPHIC_TRAILS.map(row=>{const xs=row.points.map(p=>p[0]),zs=row.points.map(p=>p[1]);return{row,minX:Math.min(...xs)-80,maxX:Math.max(...xs)+80,minZ:Math.min(...zs)-80,maxZ:Math.max(...zs)+80};});
 export function geographicTrail(x,z){
- let best=Infinity,h=SEA,id=null;
- for(const q of TRAIL_BOUNDS){if(x<q.minX||x>q.maxX||z<q.minZ||z>q.maxZ)continue;const row=q.row;for(let i=1;i<row.points.length;i++){
-  const [ax,az,ay]=row.points[i-1],[bx,bz,by]=row.points[i],dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz))),d=Math.hypot(x-ax-dx*t,z-az-dz*t);
-  if(d<best){best=d;h=mix(ay,by,t);id=row.id;}
+ let best=Infinity,near=Infinity,h=SEA,id=null; // near: best squared, a hair wide
+ for(let k=0;k<TRAIL_BOUNDS.length;k++){const q=TRAIL_BOUNDS[k];if(x<q.minX||x>q.maxX||z<q.minZ||z>q.maxZ)continue;const row=q.row;for(let i=1;i<row.points.length;i++){
+  const a=row.points[i-1],b=row.points[i],ax=a[0],az=a[1],ay=a[2],by=b[2],dx=b[0]-ax,dz=b[1]-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz))),ox=x-ax-dx*t,oz=z-az-dz*t;
+  if(ox*ox+oz*oz>near)continue;const d=Math.hypot(ox,oz);
+  if(d<best){best=d;near=d*d*1.000001;h=mix(ay,by,t);id=row.id;}
  }}
  return {distance:best,height:h,blend:1-smooth((best-(id==='pelagic-lagoon-descent'?8:10))/(id==='pelagic-lagoon-descent'?20:33)),id};
 }
@@ -80,14 +89,13 @@ function secondCaldera(x,z){
  const bowl=(1-smooth((d-21)/(31+4*Math.cos(a*3))))*112;
  return SEA+190*rim-bowl+7*rim*Math.sin(a*6+d*.031);
 }
+function chain(group,x,z,field){for(let i=0;i<group.length;i++)field=Math.max(field,blob(x,z,group[i]));return field;}
 export function archipelagoHeight(x,z,old){
  let field=SEA;
- const groups=[];
- if(x>130&&x<650&&z>8&&z<470)groups.push(COASTAL);
- if(x< -720&&z< -300)groups.push(VERDANT);
- if(x>740&&z> -690&&z<970)groups.push(EAST);
- if(x< -730&&z>805)groups.push(FIRE);
- for(const group of groups)for(const d of group)field=Math.max(field,blob(x,z,d));
+ if(x>130&&x<650&&z>8&&z<470)field=chain(COASTAL,x,z,field);
+ if(x< -720&&z< -300)field=chain(VERDANT,x,z,field);
+ if(x>740&&z> -690&&z<970)field=chain(EAST,x,z,field);
+ if(x< -730&&z>805)field=chain(FIRE,x,z,field);
  if(x< -870&&z>805)field=Math.max(field,secondCaldera(x,z));
  const t=geographicTrail(x,z);if(field<=old&&!t.blend)return old;
  const keep=protection(x,z);
@@ -98,7 +106,7 @@ export function archipelagoHeight(x,z,old){
   const routeKeep=t.id==='crownwater-reef-trail'&&z>155?keep*(1-smooth((x-151)/14)):keep;
   result=mix(result,t.height,t.blend*(1-routeKeep));
  }
- for(const q of GEOGRAPHIC_SITES){const d=Math.hypot(x-q.x,z-q.z);if(d<28)result=mix(result,q.y,1-smooth((d-10)/18));}
+ for(let i=0;i<GEOGRAPHIC_SITES.length;i++){const q=GEOGRAPHIC_SITES[i],dx=x-q.x,dz=z-q.z;if(Math.abs(dx)>=28||Math.abs(dz)>=28)continue;const d=Math.hypot(dx,dz);if(d<28)result=mix(result,q.y,1-smooth((d-10)/18));}
  return reefVillageHeight(x,z,result,t.distance);
 }
 export function archipelagoVolcanic(x,z){

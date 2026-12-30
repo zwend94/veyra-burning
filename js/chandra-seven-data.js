@@ -33,12 +33,24 @@ export const PATHS = [
   [[-266, 106, 4], [-294, 109, 4], [-330, 112, 3], [-392, 84, 0], [-430, 30, -2]], // to the clay pits
   [[446, 118, 26], [500, 150, 34], [540, 214, 40]],
 ];
-const seg = (run, u, v) => { let d = 1e9, y = 0; for (let i = 1; i < run.length; i++) { const [a, b, h = 0] = run[i - 1], [c, e, k = 0] = run[i], dx = c - a, dz = e - b, t = clamp(((u - a) * dx + (v - b) * dz) / (dx * dx + dz * dz), 0, 1), q = Math.hypot(u - a - dx * t, v - b - dz * t); if (q < d) { d = q; y = h + (k - h) * t; } } return [d, y]; };
-export const pathDist = (u, v) => Math.min(...PATHS.map(p => seg(p, u, v)[0]));
-export const avenueDist = (x, z) => (z < 60 || Math.abs(x) > 260 ? 1e9 : seg(AVENUE, x, z)[0]);
+// Nearest point of a run: distance, with the height there left in segY. Called for every ground sample, so it makes no arrays.
+let segY = 0;
+function seg(run, u, v) {
+  let d = 1e9, near = Infinity; segY = 0; // near: d squared, a hair wide
+  for (let i = 1; i < run.length; i++) {
+    const p = run[i - 1], q = run[i], a = p[0], b = p[1], h = p[2] ?? 0, k = q[2] ?? 0, dx = q[0] - a, dz = q[1] - b;
+    const t = clamp(((u - a) * dx + (v - b) * dz) / (dx * dx + dz * dz), 0, 1), ou = u - a - dx * t, ov = v - b - dz * t;
+    if (ou * ou + ov * ov > near) continue;
+    const e = Math.hypot(ou, ov); if (e < d) { d = e; near = e * e * 1.000001; segY = h + (k - h) * t; }
+  }
+  return d;
+}
+const REACHES = PATHS.map(p => { const u = p.map(q => q[0]), v = p.map(q => q[1]); return [Math.min(...u) - 30, Math.max(...u) + 30, Math.min(...v) - 30, Math.max(...v) + 30]; });
+export const pathDist = (u, v) => Math.min(...PATHS.map(p => seg(p, u, v)));
+export const avenueDist = (x, z) => (z < 60 || Math.abs(x) > 260 ? 1e9 : seg(AVENUE, x, z));
 export const SEVEN_ROADS = [AVENUE, ...PATHS.map(p => p.map(([u, v]) => W(u, v)))];
 export const FLATS = [{ u: 418, v: 186, r: 15, fade: 26, y: 30 }, { u: -430, v: 20, r: 34, fade: 40, y: -2 }, { u: 548, v: 224, r: 15, fade: 34, y: 41 }]; // ranger's hut, clay pits, the glass tree
-export const cityDist = (u, v) => Math.hypot(Math.max(CITY.u0 - u, u - CITY.u1, 0), Math.max(CITY.v0 - v, v - CITY.v1, 0));
+export const cityDist = (u, v) => { const a = Math.max(CITY.u0 - u, u - CITY.u1, 0), b = Math.max(CITY.v0 - v, v - CITY.v1, 0); return a === 0 ? b : b === 0 ? a : Math.hypot(a, b); };
 
 // ------------------------------------------------------------ the land itself
 export function cityHeight(u, v) { const b = bridgeAt(u, v); if (b) return deck(b[1]); return inCanal(u, v) ? BED : STREET; }
@@ -46,8 +58,8 @@ function hills(u, v) {
   const d = cityDist(u, v), z = C[1] + v, half = 62 + Math.max(0, 1010 - z) * .55, open = v < CITY.v0 ? ease((Math.abs(u) - half) / 150) : 1;
   const roll = .72 + .2 * Math.sin(u * .011 + 1.7) * Math.cos(v * .013) + .14 * Math.sin((u - v) * .023) + .08 * Math.sin(u * .049 + v * .037);
   let y = STREET + open * ease((d - 48) / 230) * 74 * roll;
-  for (const f of FLATS) { const q = Math.hypot(u - f.u, v - f.v); if (q < f.r + f.fade) y = mix(f.y, y, ease((q - f.r) / f.fade)); }
-  for (const p of PATHS) { const [q, h] = seg(p, u, v); if (q < 30) y = mix(h, y, ease((q - 4.5) / 25)); }
+  for (let i = 0; i < FLATS.length; i++) { const f = FLATS[i], r = f.r + f.fade; if (Math.abs(u - f.u) >= r || Math.abs(v - f.v) >= r) continue; const q = Math.hypot(u - f.u, v - f.v); if (q < f.r + f.fade) y = mix(f.y, y, ease((q - f.r) / f.fade)); }
+  for (let i = 0; i < PATHS.length; i++) { const r = REACHES[i]; if (u < r[0] || u > r[1] || v < r[2] || v > r[3]) continue; const q = seg(PATHS[i], u, v); if (q < 30) y = mix(segY, y, ease((q - 4.5) / 25)); }
   return y;
 }
 // `h` is the older ground here; the avenue's southern half eases from it onto the city's own land.

@@ -10,34 +10,25 @@ import { registerOrbit } from './universe.js';
 import { mountOrbitGlobe } from './celestial-view.js';
 import { chartFacility } from './orbit-facilities.js';
 import { createOrbitalOperations } from './orbital-activities.js';
-import { registerMerchant } from './merchants.js';
+import { orbitAt as at, defs, archiveDock, A, archiveId, CHART_SUPPLY_ROW, supplySpot } from './elyndra-catalog.js';
+export { CHART_SUPPLY_ROW };
 import { operationStage } from './orbital-ledger.js';
-import { CODEX,unlock,unlocked,note } from './journal.js';
+import { unlock,unlocked,note } from './journal.js';
 import { ui } from './ui.js';
 import { CENTER,EORBIT } from './elyndra-data.js';
-const at=(x,y,z)=>[CENTER[0]+x,CENTER[1]+y,CENTER[2]+z];
 const assets={}, root=zoneRoot(EORBIT);
-const defs=[{id:'open-water-station',name:'Open Water Observatory',p:at(-2000,800,6900),type:'tender',blurb:'Public ocean-observation station, merchant counter and survey fleet dock.'},{id:'chart-assembly',name:'Chart Assembly',p:at(4200,-400,8500),type:'tender',blurb:'Independent survey archive and civilian supply depot.'}];
 // Existing public civilian hulls, with different work at the two native
 // research stations. Four distinct lane heights keep the capped traffic apart.
-const archiveDock=defs[1].id,A=defs[1].p;
-// Existing Chart Assembly shop moves beside the arrival bay, opposite its
-// public archive. The original Zenith module uses Elyndra's regional finish.
-export const CHART_SUPPLY_ROW=Object.freeze({id:'zenith-retail-counter',at:[A[0]+14,A[2]+12],y:A[1]-49,turn:0,range:32,solid:false});
-const supplySpot=d=>d.id===archiveDock?[CHART_SUPPLY_ROW.at[0],CHART_SUPPLY_ROW.y,CHART_SUPPLY_ROW.at[1]+6]:[d.p[0]+8,d.p[1]-49,d.p[2]-59];
 const trafficRoutes={
  'open-water-station':[['freighter','Oceanographic tender'],['shuttle','Reef sample shuttle'],['barge','Instrument barge'],['shuttle','Coastal survey shuttle']],
  'chart-assembly':[['shuttle','Public archive courier'],['freighter','Survey freight'],['barge','Calibration barge'],['shuttle','Exchange passenger shuttle']],
 };
-for(const d of defs)registerMerchant({id:d.id+'-supply',name:d.name+' Supply',spec:'orbital',place:d.id,zone:EORBIT,world:'elyndra',spot:supplySpot(d),faction:'traders',purse:1400,buys:['material','utility','component','salvage'],stock:[['repair_kit',5],['shield_cell',3],['boost_charge',4],['circuit',6]],services:['repair','craft']});
 const survey=createOrbitalOperations({zone:EORBIT,dock:defs[0].id,desk:defs[0].name,counter:p=>V3(p.pos.x-10,p.y,p.pos.z+25),peaceful:true,contract:{id:'ocean-drift',title:'Ocean Drift',name:'Released sensor canister',p:at(-3700,700,9800)},sites:[{id:'cloud-reading',name:'Cloud Reading',p:at(2500,750,7800),verb:'Read the Cloud Reading',xp:45,discovery:'Wind records from the most recent passage; one instrument is out of calibration.'},{id:'reef-lens',name:'Reef Lens',p:at(-1800,-800,11400),verb:'Read the Reef Lens',xp:45,discovery:'Seafloor charts, published with vulnerable habitat coordinates withheld.'}],reward:{credits:540,xp:90,faction:'traders',standing:2},briefing:'A sensor canister drifted off the survey lane. Return its reading, not an interpretation.'});
 // The independent archive is a real public service, not a second survey
 // mission. It reads only earned observations from the existing orbital ledger.
-const archiveId='chart-assembly-comparison';
 export const CHART_ARCHIVE_ROW=Object.freeze({id:'command-console',at:[A[0]-15,A[2]+15.6],y:A[1]-49,turn:0,range:32,solid:false});
 const archiveAt=V3(CHART_ARCHIVE_ROW.at[0],CHART_ARCHIVE_ROW.y,CHART_ARCHIVE_ROW.at[1]+2.4);
 const publicRecords=['cloud-reading','reef-lens'];
-CODEX[archiveId]={id:archiveId,cat:'places',title:'Chart Assembly · independent comparison',text:'The public comparison keeps the cloud calibration warning beside the reef survey. The readings cover different observations, not one conclusion. Vulnerable habitat coordinates remain withheld.'};
 const hasRecord=id=>operationStage(G.flags,EORBIT,id)===4;
 const atArchive=()=>!G.prologueActive&&G.zone===EORBIT&&G.mode==='foot'&&G.player?.alive&&G.api.dockedAt()===archiveDock&&G.player.pos.distanceTo(archiveAt)<4;
 function archiveDialog(){
