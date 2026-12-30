@@ -4,6 +4,8 @@ Revision 0b186ac.
 Synthetic step: Ashwater, Crownwater, Lantern Market and Glassmere were entered with VB.spawnAt for a look only (shots/pl-*.png); all loaded without page errors. Evidence labels: PLAY = observed in the running game, CALC = deterministic check in the game page, SRC = inferred from source.
 Game time is stepped; pilot/walker automation dispatches ordinary input events. Software rendering, no performance claims.
 
+Priority order: QA-12, QA-02, QA-06, QA-07, QA-03, QA-04, QA-10, QA-08, QA-11, QA-01.
+
 ## QA-01 Low: edge-clamped markers can sit under HUD panels
 (Replaces an earlier High claim, RETRACTED: "ship spawns 47 degrees off the first guide ring, ring hidden". That heading came from the test tool's pointer movement steering the ship. With no pointer movement the heading error is 0 degrees and the ring is centred and visible, shots/k-dom.png.)
 Observed (PLAY): a marker that lands bottom right is drawn under the speed panel ("Skip to Veyra orbit", shots/d-kharuun.png); on foot "Odessa 21 m" sat behind the objective card (shots/d-halden.png).
@@ -52,11 +54,27 @@ Observed (PLAY): the objective reads "Get back to your ship" with the player abo
 SRC: js/deadweight.js:67-69, flying() is true only in the city zone.
 Shot: shots/d-orbit.png (map and tracker text in the run log)
 
+## QA-12 High: the prologue landing gives no feedback outside a 16 m circle
+Ticket overlap: incomplete acceptance of PT037 (landing guidance), seen here on desktop.
+Steps: play the prologue to the Kharuun landing and touch down about 50 m short of "Landing flats".
+Expected: a Land prompt, or a line saying to move closer.
+Observed (PLAY): stopped at altitude 3, no prompt, E does nothing, no message; only the "Landing flats 53 m" marker. The radio line says "Slow for the landing prompt". Flying to within 8 m brought up "E Land" at once.
+SRC: js/prologue.js:22 and :201, the prompt exists only within 16 m horizontally.
+Shots: shots/pr-land.png, pr-walk.png
+
+## QA-10 Low-medium: phone shop hides the Buy button below the fold
+Observed (PLAY, 844x390): Quill Arms shows the item text and cuts at "Total 37 cr"; Buy needs a scroll with no cue. Buying a medkit worked and persisted (250 to 187 cr, 2 to 3).
+Shot: shots/ph-shop.png
+
+## QA-11 Low: the talk prompt shows an internal id
+Observed (PLAY): "Talk to quill" (lowercase) in Halden; the dialogue header says "Quill".
+
 ## Watch items, not yet confirmed
 - Marsh can be reached only by going round; the marker gives no route cue (shots/d-marsh.png). Automated walker only.
 - Phone map: level filter column covers map labels; under one destination visible in the list (shots/ph-map.png).
 
-- After a skip to Kharuun, "Continue toward the planet to descend" shows with no planet marker ahead (shots/d-kharuun.png). Heading may be affected by the test tool.
+- Free-play only (the prologue path does mark the planet): after a skip to Kharuun, "Continue toward the planet to descend" shows with no planet marker ahead (shots/d-kharuun.png). Heading may be affected by the test tool.
 
 ## Worked
+The whole prologue completed with no blocker: rings, interception, chart jump, descent, landing, relay, both ground fights, the Malek duel, listen and debrief (automated pilot and walker).
 Prologue briefing, Halden skip, Odessa dialogue, chase, clamp shooting, patrol escape, escort, long flight and landing, Continue keeping objective and credits. No uncaught page errors seen.
