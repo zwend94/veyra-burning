@@ -1,0 +1,47 @@
+name: Chandra native local-work cold mount regression (review only)
+on:
+  push:
+    branches: [diagnostic/chandra-local-work-native-20261230]
+permissions:
+  contents: read
+jobs:
+  exact-native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 998f7bed0977f0feb90d40c2f33283ad5556736f
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exact failed mandatory fixture negative; verify its actual exception
+        run: |
+          test "$(git rev-parse HEAD)" = "998f7bed0977f0feb90d40c2f33283ad5556736f"
+          set +e
+          node tests/local-work.mjs > /tmp/chandra-native-negative.log 2>&1
+          rc=$?
+          set -e
+          cat /tmp/chandra-native-negative.log
+          test "$rc" -ne 0
+          grep -F 'World runtime not prepared: chandra' /tmp/chandra-native-negative.log
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 517f076b3dd98e3c92bc028f7050f8281ce8698c
+          persist-credentials: false
+      - name: Exact corrected original native local-work assertions
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "517f076b3dd98e3c92bc028f7050f8281ce8698c"
+          mkdir -p ci-results
+          cp /tmp/chandra-native-negative.log ci-results/
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          node tests/local-work.mjs 2>&1 | tee ci-results/local-work.log
+      - name: Preserve exact evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chandra-native-local-work-${{ github.run_attempt }}
+          path: ci-results/
+          retention-days: 7
