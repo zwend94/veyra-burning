@@ -1,0 +1,41 @@
+name: Final city desktop dedicated review only
+on:
+  push:
+    branches: [review/final-joint-city-desktop-only]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 23
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Exact detached candidate
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/candidate" 8bd77139f1424438b14320ee9c9ed853d304b5d0
+          cd "$RUNNER_TEMP/candidate"
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Dedicated unchanged strict desktop budget
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/candidate"
+          mkdir -p tests/shots/logs
+          git rev-parse HEAD HEAD^{tree} | tee tests/shots/logs/exact.txt
+          set -o pipefail
+          timeout 900s node tests/budget.cjs desktop 2>&1 | tee tests/shots/logs/desktop-budget.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: final-city-forge-desktop-dedicated
+          path: ${{ runner.temp }}/candidate/tests/shots/
+          if-no-files-found: warn
