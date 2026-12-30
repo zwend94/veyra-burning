@@ -1,5 +1,9 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Shared desktop commerce pointer handoff
+
+Independent #478 desktop test observed trusted pointer events redirected to the locked view canvas after normal dialogue→shop; keyboard purchase worked, touch complete buy/sell/Continue worked. The scoped input correction refuses new lock requests when gameplay is inactive and relinquishes late captures, restoring only an explicit close request. Native input regression and exact combined ordinary desktop raw purchase/sale, return and Continue pass (QA links). No change to commerce, cinematics or other modality controls.
+
 ## Gameplay depth: remembered consequences — 2026-12-29
 
 Branch `design/gameplay-depth`, draft PR #425. Not merged or deployed. Design and status: [docs/design/gameplay-depth](docs/design/gameplay-depth/README.md). Deeds (`js/deeds.js`, `js/deeds-veyra.js`), build approaches (`js/approaches.js`), helpers (`js/assist.js`), market crises (`js/crisis.js`), friends' requests (`js/calls.js`) and home parcels (`js/table.js`). Saves stay format 2; one optional table, `flags.deeds`. A new world adds rows through `registerDeeds`, `registerApproaches`, `registerHelper`, `registerCrisis`, `registerCall` and `registerTableItem`. Zenith coverage: exception — these read normal saves and add no sandbox state. Open: field cases (E8) and passengers (E9) need written content; ground surprises off Veyra (E10) belong on the lifecycle work in #424.

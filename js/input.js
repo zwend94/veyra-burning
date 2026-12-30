@@ -27,8 +27,17 @@ export const clearEdges = () => { for (const k in edge) edge[k] = false; };
 let touchResets = [];
 export function releaseAll() { keyboardAimCode = null; for (const a in src) { src[a] = {}; now[a] = false; } clearEdges(); inp.lx = inp.ly = 0; inp.tx = inp.ty = 0; inp.thr = null; for (const reset of touchResets) reset(); }
 let cv, ever = false, refused = false, cinematicExit = false, cinematicRestore = false, cinematicPointerActive = false;
-// Browsers refuse a new lock for about a second after the last one ended, so try once more
-let live = () => false; export function lock(again = true) { if (inp.touch || inp.locked) return; try { const p = cv.requestPointerLock?.(); p?.catch?.(() => { refused = true; if (again && ever) setTimeout(() => live() && lock(false), 1400); }); } catch { } }
+let modalExit = false, modalRestore = false;
+// Browsers refuse a new lock for about a second after the last one ended, so try once more.
+let live = () => false;
+export function lock(again = true) {
+  if (inp.touch || !live()) return;
+  // The delayed release of a stale capture may arrive after the sheet closes.
+  // Remember only an explicit active-game request, rather than reacquiring in a modal.
+  if (modalExit) { modalRestore = true; return; }
+  if (inp.locked) return;
+  try { const p = cv.requestPointerLock?.(); p?.catch?.(() => { refused = true; if (again && ever) setTimeout(() => live() && lock(false), 1400); }); } catch { }
+}
 // A short cinematic may end before the asynchronous pointerlockchange
 // event arrives. Suppress only that intentional exit's synthetic Pause edge.
 export function releaseCinematicPointer() {
@@ -55,10 +64,22 @@ export function initInput(canvas, playing) {
       // A lock request dispatched before the cue may complete after the
       // modal appears. Relinquish that stale capture without synthesizing Pause.
       if (cinematicPointerActive) { releaseCinematicPointer(); return; }
+      // Dialogue closes before its delayed merchant sheet opens. A request
+      // made in that gap can resolve after the modal freezes input.
+      if (!playing()) {
+        modalExit = true; modalRestore = false;
+        try { document.exitPointerLock?.(); } catch { modalExit = false; }
+        return;
+      }
     }
     if (!inp.locked && cinematicExit) {
       const restore = cinematicRestore; cinematicExit = cinematicRestore = false;
       if (restore && playing()) lock();
+      return;
+    }
+    if (!inp.locked && modalExit) {
+      const restore = modalRestore; modalExit = modalRestore = false;
+      if (restore && playing() && !cinematicPointerActive) lock();
       return;
     }
     if (was && !inp.locked && playing()) set('menu', true, 'l'), set('menu', false, 'l');
