@@ -12,7 +12,7 @@ require('./lib.cjs').run(async p=>{
   const b=await cdp.send('Runtime.getHeapUsage');const sceneInfo=await p.evaluate(async()=>{const {roots}=await import('/js/world.js'),g=roots.kharuun,seen=new Set(),rows=[];if(g)for(const n of g.children){let bytes=0;n.traverse(o=>{if(!o.geometry||seen.has(o.geometry))return;seen.add(o.geometry);for(const a of Object.values(o.geometry.attributes))bytes+=a.array?.byteLength||0;bytes+=o.geometry.index?.array?.byteLength||0;});if(bytes)rows.push([n.name||n.type,bytes]);}return {staticBytes:rows.reduce((n,r)=>n+r[1],0),top:rows.sort((a,b)=>b[1]-a[1]).slice(0,8)};});console.log('HEAP',tag,phone?'phone':'desktop',name,JSON.stringify({...a,...b,...sceneInfo}));
  }
  await sample('Halden before descent',null);
- await p.evaluate(()=>{VB.G.flags.kharuun={step:5,choice:'cut',act2:{step:6,choice:'deal'},act3:{step:6,choice:'local',evidence:7},act4:{step:5,choice:'audit',receipts:7},act5:{step:4,choice:'brokered',witnesses:7}};VB.spawnAt('wells','kharuun');});await p.settleScene();
+ await p.evaluate(async()=>{VB.G.flags.kharuun={step:5,choice:'cut',act2:{step:6,choice:'deal'},act3:{step:6,choice:'local',evidence:7},act4:{step:5,choice:'audit',receipts:7},act5:{step:4,choice:'brokered',witnesses:7}};await VB.spawnAt('wells','kharuun');});await p.settleScene();
  for(const [name,x,y,z] of [['Wells',1500,0,300],['Aureate coordinate',1640,8,545],['Highwater coordinate',1940,12,565],['Wells return',1500,0,300]])await sample(name,[x,y,z]);
  await p.evaluate(()=>VB.spawnAt('halden','city'));await p.settleScene();await sample('Halden after return',null);
  await cdp.detach();p.ok(p.errs.length===0,'no page errors across matched surface lifecycle');
