@@ -21,7 +21,7 @@ const P = KITE.pos, FLOOR = P.y - 49, STORE = 'kite-harbour-loft';
 export const KITE_SPOT = { store: V3(P.x + 8, FLOOR, P.z - 59), master: V3(P.x + 2, FLOOR, P.z - 78), board: V3(P.x - 9.6, FLOOR, P.z - 78) };
 registerContact('chandra-ondine', 'Ondine Farrow', 'Chandra');
 registerMerchant({ id: STORE, who: STORE, name: 'The Sail Loft', spec: 'orbital', place: KITE.id, zone: ORBIT, world: ZONE, spot: KITE_SPOT.store.toArray(), faction: 'traders', mul: .98, purse: 1600, buys: ['utility', 'material', 'component'], stock: [['weave_fibre', 10], ['repair_kit', 5], ['boost_charge', 5], ['shield_cell', 3], ['circuit', 4]], services: ['repair', 'craft'] });
-CODEX['kite-harbour'] = { id: 'kite-harbour', cat: 'places', title: 'Kite Harbour', text: 'Sevenbridge weaves the sails and sends them up by the tram-load. Nobody has needed a light-sail in two centuries. There is a four-year waiting list.' };
+CODEX['kite-harbour'] = { id: 'kite-harbour', cat: 'places', map: ['chandra-orbit', 'chandra-kite-harbour'], title: 'Kite Harbour', text: 'Sevenbridge weaves the sails and sends them up by the tram-load. Nobody has needed a light-sail in two centuries. There is a four-year waiting list.' };
 // Three courses, each out from the harbour mouth and home again.
 const C = (...l) => l.map(p => V3(...at(...p)));
 export const COURSES = [

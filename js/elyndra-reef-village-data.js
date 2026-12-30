@@ -11,6 +11,7 @@ const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 // Existing field route and Ria's approach retain exactly their protected
 // terrain datum. The new terrace grades into its actual surveyed hill.
 export function reefVillageHeight(x,z,old,trailDistance){
+ if(x<=317||x>=406||z<=190||z>=263)return old;
  const d=Math.hypot(Math.max(332-x,0,x-391),Math.max(205-z,0,z-248));
  if(d>=15||trailDistance<7||Math.hypot(x-368,z-193)<8)return old;
  const f=(1-smooth(d/15))*smooth((trailDistance-7)/7)*smooth((Math.hypot(x-368,z-193)-8)/7);
