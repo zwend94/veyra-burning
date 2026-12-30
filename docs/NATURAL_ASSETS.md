@@ -59,6 +59,17 @@ Phone (844x390, quality 0): the same, plus 1 draw in every view, triangles withi
 5. **Quality changes:** `setQuality` rebuilds a set's geometry on the next update. It is called every frame with the current quality and does nothing when unchanged; switching quality in a game was not exercised.
 6. **Collision decisions to review:** formations got small boxes (Kharuun 5, Chandra 3) so large rock is not walk-through. Trees stay non-solid in Chandra and Kharuun as before. Say if you want different.
 
+## Next, by the owner's 2026-12-30 direction: free assets first
+
+The owner has asked all graphics work to prefer finding, downloading, adapting and integrating free, commercially usable assets over making everything from scratch. For this pipeline that means the recipes stay as the LOD, far-field and fill layer, and hero trees, rocks and plants should come from licensed packs where one fits:
+
+1. Start from the existing intake route ([external asset library](EXTERNAL_ASSET_LIBRARY.md), `tools/external-assets.json`): Kenney and Quaternius nature packs (CC0), checked against the creator's own licence text, never a mirror's claim. Check the Poly Haven plant and rock models too (`tools/registry/polyhaven.mjs` exists).
+2. Approve each file in the registry with source, licence and hash before importing; follow `tools/fetch-external-assets.py`, `import-static-external.py` and `encode-external-asset.mjs`, and `assets/CREDITS.md`.
+3. Retint to the three palettes with the vertex-colour ramps in `natural-habitats.js` or a Zenith-style regional variant, then place with `createNaturalSet` (add a GLB-backed family source beside `makeNatural`) so batching, LOD and disposal stay as measured.
+4. Respect the catalogue limits (see the [intake handoff](handoffs/ASSET_INTAKE_HANDOFF.md)) and re-run the matched views: no scene may gain draw calls or heap over main.
+
+Not started: this branch was already complete when the direction arrived, and a licence and quality review of a pack deserves its own PR.
+
 ## Mistakes already made, so they are not repeated
 
 - **Per-kind instanced meshes cost 49 draws.** Use the batched set. Check `renderer.info.render.calls` against main on the same view.
