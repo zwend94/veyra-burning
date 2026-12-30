@@ -1,99 +1,127 @@
 # Character pipeline
 
-How Veyra's hero characters are built in Blender, streamed into the game and checked. This is also the handoff for draft [PR #455](https://github.com/zwend94/veyra-burning/pull/455).
+How Veyra's people are built in Blender, streamed into the game and checked. New here? Read [the fast loop](#the-fast-loop) and [lessons](#lessons), then the section for what you are changing.
 
 ## State
 
-| Figure | Where players see it | Status |
+| Figure | Where players see it | Pull request |
 | --- | --- | --- |
-| Lord Malek | Prologue confrontation and duel, Act I projection | In game on the branch, four tiers |
-| Carnivorous (the player) | On foot, gear preview, wardrobe colours; also the prologue pilot Ivo Serrat, recoloured | In game on the branch, four tiers |
-| Odessa | Her Halden Terrace station and conversations | In game on the branch, four tiers |
+| Lord Malek | Prologue confrontation and duel, Act I projection | #455, merged through #476 and #482 |
+| Carnivorous (the player) | On foot, gear preview, wardrobe colours; also the prologue pilot Ivo Serrat, recoloured | same |
+| Odessa | Her Halden Terrace station and conversations | same |
+| Tamsin, Brannik, Sable | Their stations and conversations | #505 |
+| Townsfolk kit | Every generated person in every crowd: 24 modules, 385 combinations seen in 1,500 people | #505 |
 
-Not merged and not deployed. Evidence is software WebGL only; no phone or GPU has run these models.
+Named figures are one person each, on the `people.js` rig. The townsfolk kit is one model that draws a whole street. Evidence is software WebGL only; no phone or GPU has run these models.
 
-### Asset list partition
+### Asset lists
 
-The owner decided on 2026-12-30 that the asset list must be partitioned. The character rows now have their own file, `assets/manifest-characters.json`, with the same limits as the base list (256 rows, 1 MiB). No limit was raised.
-
-- The base list is the same as on main: 234 rows, or 254 with #451. The character list has 12.
-- `js/character-shard.js` adds the character rows through `addManifestShard` the first time a character model is needed. The library retains the atomic #461 registration contract. It bounds the response by the generated descriptor, checks the raw digest and retries once with cache reload on size or digest mismatch.
-- If the character list cannot be downloaded, the built-in figures stay and everything else still loads. The figure asks again every 8 seconds.
-- A registry file in `tools/registry/` gets its own list by exporting `shard`. The generator pins each shard’s filename, byte length and digest in the base manifest. Tools and tests follow the same descriptors through `tools/asset-manifests.mjs`. The showroom exposes when it fell back to base-only inventory.
+Character rows live in `assets/manifest-characters.json` (30 rows), because the base list is full at 256. The limit is 256 rows and 1 MiB **for each list**; do not raise it. `js/character-shard.js` adds the list the first time a character model is needed, checks its length and digest, and retries once. A registry file in `tools/registry/` gets its own list by exporting `shard`. If the list cannot be downloaded, the built-in figures stay.
 
 ### Source approval
 
-The owner approved the MakeHuman source on 2026-12-30 for these three figures and the 71 files in [makehuman-inputs.json](asset-fidelity/characters/makehuman-inputs.json). The exact upstream [MPFB 2.0.18 bundled-asset license](https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md) and [code/data split](https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.md) cover these data only; no add-on program code is included. A new figure, or a recipe that reads another file, needs a new owner approval. An agent must not extend the scope itself.
+The owner approved the MakeHuman source on 2026-12-30, first for Malek, Carnivorous and Odessa, then with "I explicitly allow makehuman approval for all of the new figures." Every figure and the townsfolk kit read only the 71 files in [makehuman-inputs.json](asset-fidelity/characters/makehuman-inputs.json). The exact upstream [MPFB 2.0.18 bundled-asset license](https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.ASSETS.md) and [code/data split](https://github.com/makehumancommunity/mpfb2/blob/d0a32e57a7f915cb2f2b95410e2117648c7bbb7e/LICENSE.md) cover these data only; no add-on program code is included. A recipe that reads any other file needs a new owner approval. An agent must not extend the scope itself.
 
-## How it works
+## How the named figures work
 
 - `js/character-models.js` dresses an ordinary `js/people.js` rig. The rig's own joints become the bones of the streamed skin, so existing walking, combat and talking poses, collision and blades work unchanged and there are no clips.
 - The built-in figure stays on screen until the model arrives, and also if it fails to load.
 - Tiers follow the existing quality resolver: the chosen tier within 18 m, Low beyond. A released model stays leased for 3 seconds so a handover does not load it twice.
-- The model belongs to a person, not a look. `heroLook()` and `FIGURES` in `people.js` choose it. Townsfolk that copy the hero's or Odessa's look keep the built-in figure.
+- The model belongs to a person, not a look. `heroLook()` and `FIGURES` in `people.js` choose it. A generated person who copies a named look never wears that person's model.
 - Wardrobe colours: each part carries a colour slot in its vertex alpha. `TINT` in `character-models.js` maps the slots to look keys, in the same order as `tint` in the recipe.
 - Faces have blink, speech, brow, smile and frown shapes, fewer on Low and Medium. Hands have a grip shape.
 
-## Build a figure
+## How the townsfolk kit works
+
+`js/crowd.js` decides where people are and what they do. `js/crowd-figure.js` only draws them, so routines, collision, talking and saves know nothing about it.
+
+- `outfit(person)` turns the person's existing seed, job and species into a mask of modules (`WEAR`), a build and colours. It draws no numbers from the layout's random stream, so nobody moves.
+- One mesh holds every module. The vertex alpha is `slot + 16 * module`; the shader drops the modules a person does not wear and colours the rest by slot. Thirteen joints are posed in the vertex shader from the 11 numbers crowd code already produces.
+- There are four instanced meshes whatever the crowd size: far (Low), middle (Medium), near (High for 6 people or Ultra for 10, at those graphics settings only) and one shadow caster that is only counted during the shadow pass. People outside the camera's view are not sent.
+- A simple stand-in is drawn until the kit streams in. After 20 seconds without an active street the models are given back.
+
+To add a module: write its function in `townsfolk.py` and its colours in `TONE`, put its name in `MODULES` there and in `WEAR` (same order), give it a triangle allowance per tier in `compile-townsfolk.mjs`, and let `outfit()` choose it. `crowd-outfits.mjs` fails if nobody wears it. **All 24 places are taken.** The mask travels as a float, which holds 24 bits exactly, so a 25th module must replace one or bring a second mask in another attribute (and a check of the vertex attribute limit).
+
+## The fast loop
 
 Needs Python with `bpy==5.3.1` and `pillow`, the unpacked MPFB `data` folder, and a folder with the Node packages `@gltf-transform/core`, `@gltf-transform/extensions`, `@gltf-transform/functions`, `meshoptimizer`, `gltf-validator` and `basis_universal`. Nothing here ships to players.
 
 ```bash
 export CHAR_PY=python MPFB_DATA=/path/to/data VEYRA_ASSET_TOOLS=/path/to/tools CHAR_WORK=/tmp/characters
-tools/character/preview.sh build odessa            # Blender build, compile, manifest (about 30 s)
-tools/character/preview.sh tiers odessa            # all four tiers in game, one contact sheet
-tools/character/preview.sh shoot odessa after 3    # all 17 views at one quality (0 to 3)
-node tests/character-models.cjs odessa             # tiers, faces, failure, handover, leaks
+P=tools/character/preview.sh
+$P town            # rebuild the kit, all tiers and the manifest, about 30 s   ($P town 1 rebuilds Medium and reuses the other tiers)
+$P crowd           # nine views and tiers on one sheet, about 10 s             ($P crowd street adds the live game)
+$P build sable     # rebuild a named figure, about 30 s; takes several ids     ($P all rebuilds everything)
+$P tiers sable     # its four tiers in the game on one sheet
+$P shoot sable after 3   # 17 poses and expressions at one quality
+$P check           # syntax and seven browserless tests, about 6 s
 ```
 
-`build.py ID --blend` also writes an editable `.blend`. It is not committed, because the scripts reproduce it; this option has not been run. A second build of Odessa on the same machine matched the committed files and manifest byte for byte.
+Work in this order: change, `town` or `build`, look at the sheet, `check`, then one browser test (`crowd-figures.cjs`, `character-models.cjs ID`), and `budget.cjs desktop` and `phone` once at the end. `crowd-look.cjs parade` takes any outfit list, so a fault seen in the street can be reproduced on the stage in five seconds.
 
-### Add a figure
+`build.py ID --blend` also writes an editable `.blend`. It is not committed, because the scripts reproduce it; this option has not been run.
+
+### Add a named figure
 
 1. Write `tools/character/recipes/ID.json`: body targets, expressions, hairline, age, palette.
 2. Add a function to `tools/character/design.py` from the modules in `parts.py` (coats, sleeves, scarf, plates, packs, belts, boots) and `head.py` (hair, beard, brows, eyes).
 3. Add a row to `tools/registry/characters.mjs` and a family to `js/asset-quality.js`.
 4. Point the person at it: `FIGURES` in `people.js`, or `model` on a look only that person uses.
-5. Add rows to `assets/CREDITS.md`, `docs/ASSET_UTILIZATION.md`, `js/asset-utilization.json` and `docs/data/external-resources.json`, and rerun `tools/character/inputs.py`. Add only your own utilization rows; the generator also rewrites unrelated ones.
+5. Add rows to `assets/CREDITS.md`, `docs/ASSET_UTILIZATION.md`, `js/asset-utilization.json` and `docs/data/external-resources.json`, rerun `tools/character/inputs.py`, and add the look to the table in `tests/character-models.cjs`. Add only your own utilization rows; the generator also rewrites unrelated ones.
 
-### Rules that caught us out
+## Lessons
 
-- All tiers of a figure need the same bounds, draw count and joints. `compile.mjs` sets the bounds. If one tier has eyebrows, every tier needs some.
-- `compile.mjs` simplifies clothing to stay inside the existing budgets. The triangle targets in the brief (High 20,000 to 30,000, for example) are above the project's caps, so the caps win.
-- `js/crowd.js` is reserved to #425, and `js/main.js` and the asset catalogue to #424.
+Each of these cost time once. Add to the table when something costs you time: what you saw, why, and what catches it.
+
+| What we saw | Cause | Do this |
+| --- | --- | --- |
+| Sleeves folded into spikes, capes and coats tore at the shoulder and hip | Looked only at standing and walking people; the simplifier removed the rings a joint bends at | Look at `fold` and `foldback` on every tier. `cut()` weighs each corner's joint so those rings stay. Hinge the elbow on its inner side |
+| A dark bruise round one eye, only on coarse tiers | Fine painted shading (lashes, lip line) lands on a few big triangles | Soften painted contrast by tier, and look at `face` at **medium**: phones show it close up |
+| Everyone seemed to have a moustache at Medium | A corner shared by lip and mouth cavity kept the cavity's dark colour, by order of writing | Where a corner has two texture positions, choose one on purpose |
+| Coat trims torn on some people in the street, fine on the stage | The stage showed only average builds | Include `broad` near 1 and `soft` near 1 in the outfits you look at, and always finish with `preview.sh crowd street` |
+| A High close-up looked like Medium | The picture was taken before the finer model had streamed in | Wait for the level you mean to show; `crowd-look.cjs` prints the triangle count it drew |
+| A 25th module would have broken outfits without an error | The mask is a float, exact to 24 bits | Check the size of what carries a mask before extending it |
+| Triangles above the limit although every budget passed | Budgets use fixed cameras; the busiest group was elsewhere | Read the numbers `preview.sh crowd street` prints |
+| Speckled shadows on faces and coats | People shadowing themselves | Casters use the coarse model, drawn from the back and inset 14 mm |
+| Satchel, apron or lantern missing at Low | Simplified away | Weld first, give coarse tiers their own part list, and let `thin()` retry |
+| Page blank after a small shader edit | An apostrophe in a comment inside the shader string ended the string | `preview.sh check` before opening a browser. `node --check FILE` does not notice; it needs `--input-type=module < FILE` |
+| Test failed at random | It counted people while its camera still faced away from them | Put a test into the state it asserts; do not rely on what the last step left behind. Print the values before blaming the code |
+| A crowd-routine test failed once, then passed | Several browser suites ran at once | At most two or three browsers together; run timing tests and budgets alone |
+| Test failed because the game changed under it | Edited runtime files while a browser test was running | During a long run, edit only documents and tools |
+| Third figure's test failed though the figure was fine | The test's own table of looks had no row for it | Follow every step of [Add a named figure](#add-a-named-figure) |
+| `asset-library.mjs` refused 286 rows | It compared all lists together with the limit for one list | Check each list against the limit; never raise the limit |
+| Provenance test failed after new models | No origin rows yet | Add rows to `external-resources.json` with the models, not after |
+| Import error: `lowMemoryAssets` | Guessed the module | It is in `asset-budget.js`. Search for the export first |
+| Hours lost between sessions | Useful scripts lived in a scratch folder | If you ran it twice, commit it to `tools/character/` |
+| A good CI run was cancelled | Pushed a small follow-up while it ran | Batch small changes; the last push must be the one you want tested |
+
+Also: all tiers of a figure need the same bounds, draw count and joints, and `compile.mjs` sets the bounds. If one tier has eyebrows, every tier needs some. Clothing is simplified to fit the project's caps, which win over any larger target.
 
 ## Measured
 
 | | Low | Medium | High | Ultra |
 | --- | ---: | ---: | ---: | ---: |
-| Triangles, Malek | 4,746 | 7,146 | 12,844 | 44,694 |
-| Triangles, Carnivorous | 4,746 | 7,146 | 12,847 | 44,695 |
-| Triangles, Odessa | 4,748 | 7,147 | 12,845 | 36,822 |
-| Draws | 7 | 7 | 7 | 7 |
-| File, KiB, range | 91 to 97 | 131 to 141 | 279 to 330 | 728 to 931 |
-| Texture memory | 107 KiB | 363 KiB | 1.3 MiB | 5.3 MiB |
+| Triangles, named figures | 4,746 to 4,748 | 7,144 to 7,149 | 12,844 to 12,848 | 34,734 to 44,697 |
+| Triangles, townsfolk kit (every module) | 1,431 | 4,296 | 11,187 | 26,437 |
+| File, KiB, named figures | 86 to 97 | 119 to 141 | 258 to 330 | 634 to 931 |
+| File, KiB, townsfolk kit | 29 | 68 | 150 | 332 |
+| Texture memory, named figures | 107 KiB | 363 KiB | 1.3 MiB | 5.3 MiB |
 
-Draws are per figure without weapons. The old built-in figures used 13 to 15 draws and 3,400 to 7,600 triangles, with no character textures.
+A named figure costs 6 or 7 draws; the kit has no textures and costs at most 3 draws, plus 1 for shadows, for the whole crowd. The kit's triangle count is sent for each person even though a person wears only some modules.
 
 ## Evidence
 
-- [Lord Malek](asset-fidelity/characters/lord-malek.jpg), [Carnivorous](asset-fidelity/characters/carnivorous.jpg) and [Odessa](asset-fidelity/characters/odessa.jpg): before and after from the same camera, then motion or tiers.
-- [Session files](asset-fidelity/characters/session/README.md): raw capture statistics, test logs and probes.
-- Results are in [QA_REPORT.md](../QA_REPORT.md).
+- Before and after: [townsfolk](asset-fidelity/characters/townsfolk.jpg), [Tamsin, Brannik and Sable](asset-fidelity/characters/tamsin-brannik-sable.jpg), [Lord Malek](asset-fidelity/characters/lord-malek.jpg), [Carnivorous](asset-fidelity/characters/carnivorous.jpg), [Odessa](asset-fidelity/characters/odessa.jpg).
+- [Session files](asset-fidelity/characters/session/README.md) from #455. Results are in [QA_REPORT.md](../QA_REPORT.md).
 
 ## Next
 
-1. Get the #424 owner to confirm the shared shard function, then the owner's decision to merge.
-2. Run the independent visual review and the phone checks. Neither has been done. The Three.js plugin's scene viewer was also not used; only its reference guide was.
-3. Polish: Malek's crown strands end bluntly; Low hairlines are jagged; Odessa's ears flatten on Low and Medium; the player's shoulder plate stands slightly off the sleeve.
-4. Continue the queue. Ask the owner to extend the source approval to each figure first:
+1. Phone and GPU checks. None has been done.
+2. Next figures: Varro (`LOOKS.varro`, already in `capture.cjs`), then Mara Tesk (probably the `operator` rig in `js/prologue.js`; confirm first). Commander Valech already has `valech-hero`; replace it only with something better.
+3. More townsfolk modules: gloves, skirts and shorter coats, tools in the hand, and clothing particular to each world.
+4. Polish: Low hairlines on named figures, Malek's crown strands, Odessa's ears on Low and Medium, the player's shoulder plate, and the front strip of the kit's robes, which dips into the cloth at Low and Medium.
 
-| Order | Figure | Notes |
-| --- | --- | --- |
-| 1 | Commander Edrin Valech | Already has an approved model, `valech-hero`. Nonhuman; needs species shaping in `head.py`. Fit to this rig only if it improves on that model. |
-| 2 | Mara Tesk | Probably the `operator` rig in `js/prologue.js`; confirm first. Reuses Odessa's body targets, scarf and coat. |
-| 3 | Brannik | `LOOKS.brannik`. Horned: needs a horn module and an apron. |
-| 4 | Tamsin | `LOOKS.tamsin`. Needs a ponytail and goggles. Check her companion rig's release path first. |
+## History
 
 ### Independent named-figure lifecycle review
 

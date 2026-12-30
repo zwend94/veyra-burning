@@ -43,9 +43,37 @@ Coordinator follow-up: #425 E1–E7 has merged as #468 `59bd33c8`. Forge #451 is
 
 Branch `claude/festive-dirac-rqpms3`, not merged or deployed. Shared generators in `tools/forge` make Medium and High variants of ten placed models; [the record](docs/asset-fidelity/forge/README.md) covers use, costs and limits. The Dominion Quarter's triangle allowance leaves no room for detailed corner shops, which needs an owner decision. **Taking over: start with the [Forge handoff](docs/handoffs/FORGE_HANDOFF.md).** Next: the tower podium and transit platform, the largest plain shapes left at street level in the Dominion Quarter.
 
-## Character pipeline, draft #455 — 2026-12-30
+## Characters, PR #505 — 2026-12-30
 
-Lord Malek, the player and Odessa have sculpted, streamed figures on `feature/character-fidelity-pipeline`. Not merged or deployed. The owner approved its MakeHuman source for these three figures on 2026-12-30. Its asset rows now sit in their own list, as the owner asked, so it no longer competes with #451 for room. It shares the shard function with #424 and #461, whose release the owner still holds. Start at [CHARACTER_PIPELINE.md](docs/CHARACTER_PIPELINE.md), which has the build commands, open work and the queue for the next figures.
+**Owner of this work:** the session on `claude/friendly-noether-jixm47`. The project owner gave it both implementation and integration of this task on 2026-12-30. Everything needed to continue is in [CHARACTER_PIPELINE.md](docs/CHARACTER_PIPELINE.md); its [lessons table](docs/CHARACTER_PIPELINE.md#lessons) is worth reading before touching any streamed model or browser test.
+
+**What changed**
+- Every generated person in every crowd now comes from one Blender-built kit with faces, hands and 24 pieces of clothing and hair (`js/crowd-figure.js`, `townsfolk*.glb`). `js/crowd.js` still decides where people are and what they do.
+- Tamsin, Brannik and Sable have sculpted, animated figures like Malek, the player and Odessa.
+- `tools/character/preview.sh` builds, shows and checks characters in one command each.
+
+**If you work next to this**
+
+| You are changing | Know this |
+| --- | --- |
+| Crowd routines, talking, jobs (`js/crowd.js`) | Free to edit. `updateCrowd` calls `figures.add(person, x, y, z, yaw, lean, scale, pose, distance)`; the pose is still 11 numbers. Set a person's `job` and `sp`, and the outfit follows |
+| Asset lists (#499, #504) | `tests/asset-library.mjs` now checks each list against the 256 limit instead of the sum. #499 edits the same lines; keep the per-list rule. New character rows go in `tools/registry/characters.mjs`; run `tools/update-asset-manifest.mjs` instead of merging manifests by hand |
+| Vendors (#503) | Named or posed vendors can stay separate models. For ordinary people, set `job` and let the kit dress them |
+| Module boundaries (#502) | `crowd-figure.js` imports `core.js`, the asset modules and `crowdParts` from `people.js`. It must not import `crowd.js` |
+| District budgets | Halden's street view fell by about 15 draws. That room is not a reserve: the Zenith market is still within about 1% of the triangle limit |
+
+**To take this live** (this session ran out of usage before merging; nothing is merged or deployed yet)
+
+1. Open [#505](https://github.com/zwend94/veyra-burning/pull/505) and check that CI passed on its **latest** commit. If it did not, start from the first failure; do not rerun hoping for green.
+2. Run `git fetch origin main` and merge main into the branch if it moved. For conflicts in `assets/manifest*.json`, take either side, run `node tools/update-asset-manifest.mjs`, and commit the result. For `tests/asset-library.mjs`, keep the check of each list against 256.
+3. If the merge touched `js/crowd*.js`, `js/people.js`, any asset list or a district, rerun `tools/character/preview.sh check`, `crowd-figures.cjs desktop` and `phone`, `character-models.cjs` for `tamsin`, `brannik` and `sable`, and `budget.cjs desktop` and `phone` (run the budgets alone).
+4. Have someone who did not build it look at the pictures: `docs/asset-fidelity/characters/townsfolk.jpg` and `tamsin-brannik-sable.jpg`, or make fresh ones with `preview.sh crowd street`. This independent review has **not** been done.
+5. Mark the pull request ready and merge it into main. That starts the production deployment by itself; do not start another.
+6. Check that Vercel shows READY for the merge commit, then play it: walk Halden Terrace, talk to Tamsin and Brannik, visit Sable in the Sump, and try Low and High graphics. Record the result in `QA_REPORT.md` and change "Unreleased" in `CHANGELOG.md`.
+
+To undo it, revert the merge commit. Saves hold nothing new, so old and new saves work either way.
+
+**Next:** Varro, Mara Tesk, then more clothing for each world. The kit's 24 module places are all used; read the pipeline note before adding one. No phone or GPU has run any of this.
 
 ## Gameplay and playtest remediation checkpoint — 2026-12-29 19:29 CST
 

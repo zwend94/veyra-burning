@@ -81,13 +81,14 @@ const time = { value: 0 };
 const HEAD = `
 attribute vec4 aDye, aSkin, aLegs, aArms, aLook, aTint, aForm; attribute vec3 aSoft, aBroad; uniform float crowdTime;
 varying vec3 vDye; varying vec4 vFinish;
+// Hinges sit at the joint's centre, except the elbow's: on its inner side, where cloth would otherwise fold through itself.
 void spin(inout vec3 p, inout vec3 n, float y, float z, float a) { float c = cos(a), s = sin(a); vec2 q = p.yz - vec2(y, z); p.yz = vec2(q.x * c - q.y * s, q.x * s + q.y * c) + vec2(y, z); n.yz = vec2(n.y * c - n.z * s, n.y * s + n.z * c); }
 void turn(inout vec3 p, inout vec3 n, float x, float z, float a) { float c = cos(a), s = sin(a); vec2 q = p.xz - vec2(x, z); p.xz = vec2(q.x * c + q.y * s, q.y * c - q.x * s) + vec2(x, z); n.xz = vec2(n.x * c + n.z * s, n.z * c - n.x * s); }
 void joint(float j, inout vec3 p, inout vec3 n) {
   bool right = j > 7.5; float k = right ? j - 5. : j, side = right ? -1. : 1.;
   if (k > 4.5) { vec2 g = right ? aLegs.zw : aLegs.xy; if (k > 6.5) spin(p, n, .085, 0., -(g.x + g.y) * .72); if (k > 5.5) spin(p, n, .485, 0., g.y); spin(p, n, .915, 0., g.x); return; }
   if (k < .5) return;
-  if (k > 2.5) { vec2 g = right ? aArms.zw : aArms.xy; if (k > 3.5) { spin(p, n, 1.1155, -.006, g.y); turn(p, n, side * .2356, -.006, -side * .62 * smoothstep(.7, 1.5, -g.y)); } spin(p, n, 1.403, -.006, g.x); }
+  if (k > 2.5) { vec2 g = right ? aArms.zw : aArms.xy; if (k > 3.5) { spin(p, n, 1.1155, .036, g.y); turn(p, n, side * .2356, -.006, -side * .62 * smoothstep(.7, 1.5, -g.y)); } spin(p, n, 1.403, -.006, g.x); }
   else if (k > 1.5) { turn(p, n, 0., -.004, aLook.z); spin(p, n, 1.49, -.004, -aLook.y * .8); }
   spin(p, n, .925, 0., aLook.y);
 }
@@ -120,7 +121,7 @@ function materials() {
 // ---------------------------------------------------------------- the drawn crowd
 const FIELDS = ['aLegs', 'aArms', 'aLook', 'aTint', 'aForm'], KEEP = 20, WAIT = 8;
 // quality: [radius and most people at medium detail, then at close detail]
-const REACH = [[13, 24, 0, 0], [22, 40, 0, 0], [28, 48, 8.5, 8], [32, 56, 10, 10]];
+const REACH = [[13, 24, 0, 0], [20, 32, 0, 0], [22, 32, 8.5, 6], [30, 56, 10, 10]];
 export function createCrowdFigures(root, max) {
   const { lit, depth } = materials(), first = standIn(), levels = {}, stock = { low: { g: first } }, person = { m: new Float32Array(16), v: new Float32Array(20) }; let shade = 0;
   function level(name, n, shadow) {

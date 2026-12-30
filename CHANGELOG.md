@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased: people in the street
+- Everyone in the streets now has a real face, hands and layered clothes: long coats, robes, aprons, capes, scarves, hoods, packs, caps, and several hairstyles and beards. Horned, crested, finned and lantern-headed people have their own features.
+- People differ in build as well as in colour, and those in working trades dress for them.
+- Tamsin, Brannik and Sable are sculpted figures with moving faces.
+- Detail follows distance and your graphics setting. Where people stand, what they say, saves and controls are unchanged.
+
 ## Unreleased: closer detail on stations, shops and working craft
 - At Medium and High graphics, ten existing models gain real detail when you come near: the cargo tug, docking arm, station hub, habitat ring, hangar bay, Elyndra survey skiff, transit shelter, corner shop, dining booth and cargo crate.
 - In the Dominion Quarter, detail appears only where the district's existing triangle allowance has room. Its corner shops mostly keep their original look for now.

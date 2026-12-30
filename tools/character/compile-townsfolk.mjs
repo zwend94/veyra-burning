@@ -17,8 +17,8 @@ const { MeshoptEncoder, MeshoptSimplifier: Simplify } = await load('meshoptimize
 
 const TIERS = ['low', 'medium', 'high', 'ultra'], SHARE = [ // triangles per module
   { body: 124, jacket: 20, longcoat: 40, robe: 76, tunic: 64, sleeves: 96, rolled: 72, legs: 132, apron: 16, scarf: 52, hood: 56, satchel: 24, pack: 30, cape: 40, cap: 30, face: 160, collar: 20, horns: 32, crest: 24, fins: 24, lantern: 84, crop: 40, knot: 56, bob: 60, beard: 22 },
-  { body: 350, jacket: 96, longcoat: 140, robe: 140, tunic: 120, sleeves: 210, rolled: 190, legs: 350, apron: 60, scarf: 120, hood: 140, satchel: 60, pack: 90, cape: 96, cap: 80, face: 590, collar: 48, horns: 100, crest: 44, fins: 56, lantern: 200, crop: 200, knot: 180, bob: 150, beard: 100 }];
-const share = (tier, name) => tier < 2 ? SHARE[tier][name] : Math.round(SHARE[1][name] * (tier === 2 ? name === 'face' ? 4 : 2.6 : 7.2)); // close up, the face comes first
+  { body: 350, jacket: 96, longcoat: 140, robe: 140, tunic: 120, sleeves: 210, rolled: 190, legs: 350, apron: 60, scarf: 120, hood: 140, satchel: 60, pack: 90, cape: 130, cap: 80, face: 830, collar: 48, horns: 100, crest: 44, fins: 56, lantern: 200, crop: 260, knot: 260, bob: 150, beard: 100 }];
+const share = (tier, name) => tier < 2 ? SHARE[tier][name] : Math.round(SHARE[1][name] * (tier === 2 ? name === 'face' ? 2.9 : 2.6 : name === 'face' ? 5.2 : 7.2)); // close up, the face comes first
 const WIDTH = { POSITION: 3, NORMAL: 3, COLOR: 3, SLOT: 1, JOINTS: 2, WEIGHT: 1, SOFT: 3, BROAD: 3 };
 
 function read(tier) {
@@ -39,8 +39,8 @@ function thin(m, tier) {
 }
 function cut(m, goal) {
   goal -= goal % 3; const d = m.data, n = d.SLOT.length; if (m.index.length <= goal) return 0;
-  const extra = new Float32Array(n * 7); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) { extra[i * 7 + k] = d.NORMAL[i * 3 + k]; extra[i * 7 + 3 + k] = d.COLOR[i * 3 + k]; } extra[i * 7 + 6] = d.SLOT[i]; }
-  const weights = [.12, .12, .12, .4, .4, .4, .6]; let [index, error] = Simplify.simplifyWithAttributes(m.index, d.POSITION, 3, extra, 7, weights, null, goal, 1, ['Prune']);
+  const extra = new Float32Array(n * 8), far = j => [4, 6, 7, 9, 11, 12].includes(j) ? 1 : 0; for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) { extra[i * 8 + k] = d.NORMAL[i * 3 + k]; extra[i * 8 + 3 + k] = d.COLOR[i * 3 + k]; } extra[i * 8 + 6] = d.SLOT[i]; extra[i * 8 + 7] = d.WEIGHT[i] * far(d.JOINTS[i * 2]) + (1 - d.WEIGHT[i]) * far(d.JOINTS[i * 2 + 1]); } // the last keeps the rings that elbows and knees bend at
+  const weights = [.12, .12, .12, .4, .4, .4, .6, .5]; let [index, error] = Simplify.simplifyWithAttributes(m.index, d.POSITION, 3, extra, 8, weights, null, goal, 1, ['Prune']);
   m.index = index; return error;
 }
 function join1(doc) {

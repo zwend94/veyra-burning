@@ -79,6 +79,20 @@ Scope: original Convergence dialogue and objective clarity for the existing Act 
 
 Owner PLAYTEST-002 requires coherent dialogue, narration and story. Actual `missions.talkTo` callbacks in `tests/onboarding.mjs` pass Brannik where/why, Tamsin work and trust questions, return to invitation, deferral with no payout, saved checkpoint 2 after acceptance, post-encounter route naming launch/orbit/dock/Varro, original joined reward 300 and Format 2 Continue without duplicate payment. Existing Ibb torn/signed branches pass; `act1-route.mjs` and `campaign-persistence.mjs` pass. Native fixture uses its existing no-live-combatants stub; no new combat, browser, device or human narrative acceptance claimed.
 
+## Townsfolk kit, Tamsin, Brannik and Sable, PR #505 — 2026-12-30
+
+Software WebGL and Node only. Not merged, not deployed, and no phone or GPU has run it. [Before and after](docs/asset-fidelity/characters/townsfolk.jpg), [the three named figures](docs/asset-fidelity/characters/tamsin-brannik-sable.jpg).
+
+- **Browserless:** the full set of 149 ran at `3d1f6a7`: 148 passed, and `asset-library.mjs` failed because it compared the total of all lists with the limit for one list. Fixed in `1885ff4` and passing. On the final models, syntax and the seven character, crowd and asset tests pass (`preview.sh check`).
+- **CI:** Acceptance and Integration validation passed on `1885ff4` ([run 52688314305](https://github.com/zwend94/veyra-burning/actions/runs/52688314305)). The model fixes after it need their own run.
+- **Crowd, desktop and phone:** `crowd-figures.cjs` passes on the final models: detail by distance and quality, one shadow caster, models given back when the street empties, and streaming in again. One assertion had passed or failed by chance, because the camera faced away from the people it counted; the camera now turns back first and the assertion is unchanged.
+- **Named figures:** `character-models.cjs` passes for Tamsin, Brannik and Sable. `talk.cjs`, `npc.cjs`, `halden-crowd-crossing.cjs phone` and `local-crowd-routines.cjs` pass at `1885ff4`; the last failed once beside other browser suites and passed alone.
+- **Budgets on the final models:** `budget.cjs` passes 84 of 84 checks on each profile. Highest desktop scene: 203 of 225 draws, 1,444k of 1,460k triangles, 214.6 of 245 MB heap. Highest phone scene: 184 of 210 draws, 1,416k of 1,460k triangles, 202.2 of 260 MB. The Halden street view went from 218 to 203 draws and 1,323k to 1,299k triangles on desktop, and from 200 to 184 draws and 983k to 889k on phone.
+- **Crowded view outside the fixed budget scenes:** standing in the busiest group in Halden at High reached 1,475k triangles, against 1,303k with the old crowd, but 41 fewer draws. The reach of the finer models was cut; three later captures of the busiest group gave 1,269k to 1,443k. The groups move, so these are not matched cameras.
+- **Known blemishes:** jagged hairlines at Low; the front strip of robes dips into the cloth on some builds at Low and Medium; small gaps at the back waist of long coats.
+- **Not done:** independent visual review and physical-device checks.
+- **Zenith coverage:** exception. Existing people look different; no gameplay is added. The station's own crowd uses the same kit.
+
 ## Character pipeline, draft #455 — 2026-12-30
 
 Three skinned figures (Lord Malek, Carnivorous, Odessa) on the shared `people.js` rig. Branch evidence only: not merged, not deployed. [Raw logs](docs/asset-fidelity/characters/session/README.md), [pipeline and handoff](docs/CHARACTER_PIPELINE.md).

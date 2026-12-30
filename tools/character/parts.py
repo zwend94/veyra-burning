@@ -293,9 +293,9 @@ def collar(human, neck, pal, D):
 def open_front(S, pal, D, inner='front'):
     """An open jacket: a darker shirt panel between two turned-back edges."""
     ys = np.linspace(.955, 1.462, D['front_high']); top = smooth(1.18, 1.44, ys); half = .10 + .20 * top; out = []; u = np.linspace(-1, 1, D['front']); bw = body_weights
-    F = S(u[None] * half[:, None], ys[:, None], .0035); F = np.where((np.abs(u) == 1)[None, :, None], S(u[None] * half[:, None], ys[:, None], -.001), F); out.append(sheet('cloth', F, pal[inner], bw(F)))
+    F = S(u[None] * half[:, None], ys[:, None], .0035 + .7 * D.get('raise', 0)); F = np.where((np.abs(u) == 1)[None, :, None], S(u[None] * half[:, None], ys[:, None], -.001), F); out.append(sheet('cloth', F, pal[inner], bw(F)))
     for s in (1, -1):
-        path = [(s * float(np.interp(y, ys, half) + .03), y) for y in (.955, 1.10, 1.22, 1.32, 1.40, 1.455)]; out.append(strap('cloth', S, path, .030, pal['trim'], bw, thick=.006, steps=D['strap'], across=2, lift=.002, taper=((0, .55), (.45, .8), (1, 1.5))))
+        path = [(s * float(np.interp(y, ys, half) + .03), y) for y in (.955, 1.10, 1.22, 1.32, 1.40, 1.455)]; out.append(strap('cloth', S, path, .030, pal['trim'], bw, thick=.006, steps=D['strap'], across=2, lift=.002 + D.get('raise', 0), taper=((0, .55), (.45, .8), (1, 1.5))))
     return out
 
 def scarf(neck, S, pal, D):
