@@ -1,6 +1,6 @@
 # Forge: procedural detail variants
 
-The forge turns a short authored recipe into Medium and High versions of a model the game already places. The original stays canonical: phones keep loading it, and placement, collision, saves and draw count do not change. The variants use the existing registry, the resolver in `js/asset-quality.js` and the existing leases.
+The forge turns a short authored recipe into Medium and High versions of a model the game already places. The original stays canonical: phones keep loading it, and placement, collision, saves and draw count do not change. The variants use the existing registry (fourteen in the `forge-detail` catalogue, six in the base list), the resolver in `js/asset-quality.js` and the existing leases.
 
 ## Results
 
@@ -8,20 +8,22 @@ Pictures from the running game at real placements, same eye and frame settings: 
 
 | Asset | Triangles: original / medium / high | File KiB: original / medium / high | Draws | Detail within | Build, medium / high |
 |---|---:|---:|---:|---:|---:|
-| `cargo-tug` | 470 / 3,916 / 10,050 | 11 / 93 / 214 | 3 | 90 m | 1.4 / 3.9 s |
-| `elyndra-monitoring-skiff` | 128 / 2,362 / 5,484 | 5 / 60 / 120 | 3 | 45 m | 0.9 / 2.4 s |
-| `docking-arm` | 564 / 3,370 / 9,208 | 13 / 85 / 194 | 3 | 110 m | 1.1 / 4.2 s |
-| `station-hub` | 686 / 3,394 / 9,230 | 16 / 89 / 211 | 3 | 130 m | 1.0 / 3.3 s |
-| `station-ring` | 472 / 3,332 / 8,018 | 12 / 87 / 184 | 3 | 110 m | 1.1 / 3.1 s |
-| `hangar-bay` | 502 / 2,518 / 6,838 | 16 / 59 / 151 | 3 | 90 m | 0.8 / 3.0 s |
-| `metro-corner-storefront` | 284 / 2,814 / 9,220 | 8 / 73 / 217 | 3 | 34 m | 1.1 / 5.0 s |
-| `transit-stop` | 198 / 1,136 / 3,590 | 6 / 31 / 84 | 3 | 24 m | 0.4 / 1.8 s |
-| `zenith-dining-booth` | 654 / 2,446 / 5,518 | 14 / 54 / 107 | 3 | 14 m | 1.0 / 2.7 s |
-| `cargo-crate` | 156 / 992 / 1,772 | 8 / 26 / 42 | 3 | 9 m | 0.2 / 0.6 s |
+| `cargo-tug` | 470 / 4,036 / 10,084 | 11 / 97 / 217 | 3 | 90 m | 1.4 / 3.9 s |
+| `elyndra-monitoring-skiff` | 128 / 2,342 / 5,420 | 5 / 60 / 119 | 3 | 45 m | 0.9 / 2.4 s |
+| `docking-arm` | 564 / 3,372 / 9,222 | 13 / 84 / 195 | 3 | 110 m | 1.1 / 4.2 s |
+| `station-hub` | 686 / 3,390 / 9,364 | 16 / 88 / 218 | 3 | 130 m | 1.0 / 3.3 s |
+| `station-ring` | 472 / 3,324 / 8,010 | 12 / 88 / 182 | 3 | 110 m | 1.1 / 3.1 s |
+| `hangar-bay` | 502 / 2,592 / 6,952 | 16 / 60 / 152 | 3 | 90 m | 0.8 / 3.0 s |
+| `metro-corner-storefront` | 284 / 2,274 / 8,720 | 8 / 57 / 209 | 3 | 34 m | 1.1 / 5.0 s |
+| `transit-stop` | 198 / 1,186 / 3,656 | 6 / 32 / 87 | 3 | 24 m | 0.4 / 1.8 s |
+| `zenith-dining-booth` | 654 / 2,480 / 5,492 | 14 / 55 / 107 | 3 | 14 m | 1.0 / 2.7 s |
+| `cargo-crate` | 156 / 820 / 1,514 | 8 / 24 / 39 | 3 | 9 m | 0.2 / 0.6 s |
 
-All twenty files total 2,181 KiB and are fetched one at a time, only when a player at Medium or High comes within range. Each passes the tier budget in `js/asset-budget.js` and glTF validation with no errors or warnings.
+All twenty files total 2,171 KiB and are fetched one at a time, only when a player at Medium or High comes within range. Each passes the tier budget in `js/asset-budget.js` and glTF validation with no errors or warnings.
 
 Measured on 2026-12-30: about 9 minutes for the first version of the kit and the cargo tug, then about 14 minutes for seven more models, including picture review and the metro hook-up. The ring and hangar bay, made last with the finished kit, took about 4 minutes together.
+
+Later on 2026-12-30 a second pass removed hidden and fighting faces from all twenty files (`tools/forge/inspect.mjs`, checked by the builder and the test) and strengthened ten recipes: rear walls and backs on the structures, silhouettes on the craft and stations. The pictures above predate it, and so does the draw and triangle total below. Matched base and High pictures at real placements were reviewed again for the tug, hub, ring, hangar and docking arm.
 
 With every station piece in detail, a close view of the Veyra waystation draws about 1.31 million triangles instead of 1.25 million, and three more draw calls.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: settlement craft and closer fixtures
+- Ashwater has a parked courier west of the landing pad, a six-wheeled settlement truck and a water crews' cabin; the Footings gain a field repair station beside the Ratchet shack. All are solid and gain detail up close at Medium and High graphics.
+- At Medium and High, bars, civic and shop counters and the Dominion legation residence gain real detail when you come near.
+- Low graphics, saves and controls are unchanged.
+
 ## Unreleased: Varro, Mara Tesk and clothes for each world
 - Commander Varro and Mara Tesk are sculpted figures with moving faces.
 - People on Kharuun, Elyndra, Chandra and Habes dress for their own world: dust mantles and sun hats, oilskins and rain hoods, pleated gowns and tabards, flounced skirts and tall hats.
@@ -11,8 +16,15 @@
 - Tamsin, Brannik and Sable are sculpted figures with moving faces.
 - Detail follows distance and your graphics setting. Where people stand, what they say, saves and controls are unchanged.
 
+## Unreleased: working clutter in the Footings
+- A repair bench by the Ratchet shack, stores beside the trade stalls and a seat by the golf table: tool chest, generator, rack, welding cart, trolley, drum, crates, fuel cans, stool, field radio, sofa and armchair.
+- They are solid, stand off the walking routes and gain detail up close at Medium and High graphics.
+- Models from [Poly Haven](https://polyhaven.com) (CC0), adapted for this game.
+
 ## Unreleased: closer detail on stations, shops and working craft
 - At Medium and High graphics, ten existing models gain real detail when you come near: the cargo tug, docking arm, station hub, habitat ring, hangar bay, Elyndra survey skiff, transit shelter, corner shop, dining booth and cargo crate.
+- The backs of the corner store, transit shelter, dining booth and crate are finished, stations and craft have stronger outlines, and surfaces that flickered at distance no longer do.
+- The model library can now grow past 256 entries: further catalogues are fetched only when something in them is shown.
 - In the Dominion Quarter, detail appears only where the district's existing triangle allowance has room. Its corner shops mostly keep their original look for now.
 - Low graphics, saves, collision and controls are unchanged.
 

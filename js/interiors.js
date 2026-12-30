@@ -4,6 +4,7 @@
 // A door on a facade below leads in. Own rng streams and flat tints, so nothing elsewhere moves. Every room is a place shaped like
 // buildDeeps() returns, with `under: true, home: <district>`. Life inside (barkeeps, regulars, clerks, the garrison) is interiorlife.js.
 import { THREE, G, V3, Kit, mats, rng, sign, packSurface } from './core.js';
+import { freeReplaced } from './static-buffers.js';
 import { roots, addProvider, raycast, groundAt, solid } from './world.js';
 import { linkNodes, populate } from './crowd.js';
 import { placePlayer } from './player.js';
@@ -43,7 +44,7 @@ function append(group, key, mat, add) {
     for (let i = 0; i < n; i += 3) { const v = i / 3; all[i] = was.getX(v); all[i + 1] = was.getY(v); all[i + 2] = was.getZ(v); } // getX also decodes half floats
     all.set(more, n); g.setAttribute(name, new THREE.BufferAttribute(all, 3));
   }
-  g.computeVertexNormals(); m.geometry.dispose(); m.geometry = packSurface(g);
+  g.computeVertexNormals(); m.geometry.dispose(); m.geometry = freeReplaced(g, packSurface);
 }
 // light pooled round a point, tinted by the lamp: -> the colour brightened
 function lamplit(c, sources, x, y, z, r, k) {

@@ -127,6 +127,11 @@ Each of these cost time once. Add to the table when something costs you time: wh
 | "The list is asked for once" failed by chance, on main too | The player and the crowd each ask, and share one request only if they overlap | Assert the bound the code promises, then that nothing asks again |
 | A figure's lease stayed after its scene ended | The prologue removed Mara's rig without releasing her figure | Whoever makes a person calls `disposeHeroBlade(rig)` when done. Test the end of the scene, not only the start |
 | Hours lost between sessions | Useful scripts lived in a scratch folder | If you ran it twice, commit it to `tools/character/` |
+| A thin spike above swept hair | `compile.mjs` stretched one corner of the head to give every tier the same bounds | Shared bounds are now held by one triangle of no area. `character-models.cjs` prints `spike` |
+| Every hand vanished, on every tier | A scripted edit put an `if` in front of statements joined by `;`, which then ran only for cuffed sleeves | Put an `if` on its own line. `character-models.cjs` now fails without two hands |
+| Scalp showing through hair on Low and Medium | Coarse locks lie closer to the skull than the skull's own flat faces | `sunk()` in `head.py` draws the scalp in under the hair, by tier |
+| Dark gap inside an open cuff | The hand mesh is cut .213 down the forearm, and the raw edge showed | Give wide cuffs a shirt cuff: `sleeve(..., under=colour)`. Look at `cuffL` and `cuffR` |
+| Old pictures taken for new ones | The build had failed, and the last sheet was still there | Read `build-ID.log` before the sheet |
 | A good CI run was cancelled | Pushed a small follow-up while it ran | Batch small changes; the last push must be the one you want tested |
 
 Also: all tiers of a figure need the same bounds, draw count and joints, and `compile.mjs` sets the bounds. If one tier has eyebrows, every tier needs some. Clothing is simplified to fit the project's caps, which win over any larger target.
@@ -147,6 +152,7 @@ A named figure costs 6 or 7 draws; the kit has no textures and costs at most 3 d
 
 ## Evidence
 
+- Before and after the hair, beard, collar and cuff repairs: [eight named figures](asset-fidelity/characters/hair-cuffs.jpg).
 - Before and after #508: [crowd repairs](asset-fidelity/characters/townsfolk-repairs.jpg), [Varro and Mara Tesk](asset-fidelity/characters/varro-mara.jpg). In the running game: [clothing by world](asset-fidelity/characters/worlds.jpg).
 - Before and after #505 and #455: [townsfolk](asset-fidelity/characters/townsfolk.jpg), [Tamsin, Brannik and Sable](asset-fidelity/characters/tamsin-brannik-sable.jpg), [Lord Malek](asset-fidelity/characters/lord-malek.jpg), [Carnivorous](asset-fidelity/characters/carnivorous.jpg), [Odessa](asset-fidelity/characters/odessa.jpg).
 - [Session files](asset-fidelity/characters/session/README.md) from #455. Results are in [QA_REPORT.md](../QA_REPORT.md).
@@ -156,7 +162,7 @@ A named figure costs 6 or 7 draws; the kit has no textures and costs at most 3 d
 1. A phone and a GPU, and a walk on the live site. Neither has been done; see [HANDOFF.md](../HANDOFF.md).
 2. Commander Valech has `valech-hero`; replace it only with something better. Other named people still use the built-in figure.
 3. Every place in the kit is taken. More variety now means more packs (a district, a trade), not more modules.
-4. Polish: strands that look combed on Odessa, Malek and Mara close up at Ultra; the join between Malek's beard and collar; small gaps at the elbow cuffs.
+4. Polish: a grey sheen inside open mouths; the forked tip of Mara's microphone. The townsfolk kit has not been rebuilt since the hair code changed; its next build will alter its hair, so look at every tier then.
 
 ## History
 
