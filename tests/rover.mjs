@@ -209,7 +209,8 @@ console.log('ok    Ashwater recovery bay validated against actual scene collisio
 // Actual local world lifecycle: legacy ownership migrates, parked marker follows
 // the record, and leave/re-enter does not duplicate the vehicle or board handle.
 const K = await import('../js/kharuun.js');
-const { surfaceFor } = await import('../js/universe.js');
+const { surfaceFor, prepareZone } = await import('../js/universe.js');
+await prepareZone('kharuun');
 const { recordGroundParking, syncGround, setGroundBox } = await import('../js/ground.js');
 const { removeEnts } = await import('../js/combat.js');
 G.flags = { kharuun: { step: 5, rover: true } }; G.handles = []; G.zone = 'kharuun'; G.mode = 'foot'; G.ents = [];
