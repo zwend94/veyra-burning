@@ -56,7 +56,7 @@ export function createQuests(H) {
     return out;
   };
 
-  let picked = null; // the choice made in the running job
+  let picked = null, runSerial = 0; // the choice and ephemeral identity of the running job
   // one handle; it stays until use() calls ok, so a dialogue closed early can be opened again
   const reach = (text, at, label, tag, use, o = {}) => step(text, {
     ...o, marker: () => mark(at(), tag),
@@ -79,7 +79,19 @@ export function createQuests(H) {
     return s;
   };
   // the deciding dialogue; 'Not yet' leaves the handle where it was
-  const decide = (who, head, body, opts) => ok => choose(who, head, body, [...opts.map(([key, t, note, pages]) => ({ t, note, f: () => { picked = key; ok(); converse(pages); } })), { t: 'Not yet', f: () => { } }]);
+  const decide = (who, head, body, opts) => {
+    const flags = G.flags, run = runSerial;
+    return (ok, s) => {
+      // A prior dialogue can outlive the accepted answer, a restarted step,
+      // a new quest run or a replaced save. Refuse it before writing picked.
+      const data = s.d, live = () => G.flags === flags && runSerial === run && s.d === data && !s.done;
+      if (!live()) return;
+      choose(who, head, body, [...opts.map(([key, t, note, pages]) => ({ t, note, f: () => {
+        if (!live()) return;
+        picked = key; ok(); converse(pages);
+      } })), { t: 'Not yet', f: () => { } }]);
+    };
+  };
   const board = text => step(text, {
     marker: () => ({ zone: G.zone, pos: V3().copy(G.vehicles.find(v => v.owned && v.zone === G.zone)?.pos || G.api.playerPos()), label: 'Your ship' }),
     tick: () => flying(), sub: () => 'Walk to your ship and climb in',
@@ -90,7 +102,7 @@ export function createQuests(H) {
   function quest(name, base, dist, title, desc, build) {
     const j = { title, desc, reward: worth(base, dist) };
     j.steps = () => {
-      picked = null;
+      picked = null; runSerial++;
       const list = build(), first = list[0], begin = first.start, past = G.flags.quests?.rivalry;
       if (past && name !== 'rivalry') first.start = () => { begin(); G.api.radio('Vantry', RIVAL[past]); };
       return list;
