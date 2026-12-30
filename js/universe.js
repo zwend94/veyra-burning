@@ -14,6 +14,19 @@ export function registerOrbit(orbit) {
   orbits.set(orbit.zone, orbit);
 }
 
+// Adds content to a registered orbit. Both sides' hooks run and both charts are listed; the orbit's own
+// capitals, policy and campaign stay as they were.
+export function extendOrbit(zone, part) {
+  const base = orbits.get(zone);
+  if (!base) throw new Error(`No orbit to extend: ${zone}`);
+  const both = key => (...args) => { base[key]?.(...args); part[key]?.(...args); };
+  orbits.set(zone, { ...base, load: both('load'), unload: both('unload'), update: both('update'), ambient: both('ambient'), refresh: both('refresh'),
+    chart() {
+      const chart = base.chart?.() ?? { places: [] }, listed = new Set(chart.places.map(p => p.id));
+      return { ...chart, places: [...chart.places, ...(part.chart?.() ?? []).filter(p => !listed.has(p.id))] };
+    } });
+}
+
 // The descriptor remains stable for charts, routing and saved places. An
 // importer prepares code only. All scene and gameplay handles belong to the
 // active mount and must be released on exit, including a partial mount. The

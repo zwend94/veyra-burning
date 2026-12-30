@@ -18,6 +18,8 @@ import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from '
 import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, caps, CAPS, BELT, killCap, reviveCap, PC, PR, fleetDetail } from './space.js';
 import { createCapitalFacility } from './capital-facility.js';
 import { createCapitalHelm } from './capital-helm.js';
+import { installOrbitPackage } from './orbit-content.js';
+import { ORBIT_PACKAGES } from './orbit-packages.js';
 import { buildCapital } from './capitals.js';
 import { configureWritRuntime, sync as syncWrit, WRIT } from './open-muster.js';
 import { CAPITAL_HOME_ZONE, CAPITAL_BERTH, CAPITAL_ZONES, capitalLocation } from './capital-state.js';
@@ -174,6 +176,8 @@ async function buildPlaces() {
   // last, so the seeded finds and loose things of every earlier place stay where they were
   bootMsg('Convening the Assembly'); await rest(); G.places.push(...buildMetroPlaces()); setMetroCourt(G.places.find(p => p.id === 'court').boxes);
   G.places.push(...buildConcordRows(), buildDrainRoad()); keepBack(); // the inhabited road between Halden and the quarter
+  // Added after every earlier place, so their seeded finds and hull tints are unchanged.
+  for (const pkg of ORBIT_PACKAGES) installOrbitPackage(pkg);
   haldenSanctuary=createHaldenSanctuary();
   for (const id in G.npcs) G.npcs[id].name = NAMES[id] || G.npcs[id].name || G.npcs[id].id;
 }

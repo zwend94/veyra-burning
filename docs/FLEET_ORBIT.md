@@ -21,6 +21,25 @@
 
 Status: first playable slice implemented and owner-merged via PR #61 at `47215c4`; deterministic verification passed, desktop and real mobile input/budgets pending. Master step 6 follows the authoritative revised sequence in ROADMAP.md; parallel implementation does not clear earlier release gates. The Living RPG specification calls this internal Milestone 8. Keep the existing worlds, art and format 2 saves.
 
+## Civilian orbit packages (all five orbits)
+
+One data package per orbit adds a dockable public station, its own supply/repair/craft counter, a public register, one passing civilian craft and a survey site to fly out to. Data is in `js/orbit-packages.js`; the shared installer is `js/orbit-content.js`.
+
+| Orbit | Station (hull, ambient people) | Survey site |
+|---|---|---|
+| Veyra | Tallow Reach Transfer (tender, 9) | Adrift Survey Frame |
+| Kharuun | Saltwright Mooring (lighter, 7) | Dust Tide Marker |
+| Elyndra | Tidegauge Watch (lighter, 6) | Cloud Gauge |
+| Chandra | Almonry Transit Court (tender, 10) | Census Light |
+| Habes | Orchard Moorings (lighter, 7) | Lost Seed Frame |
+
+- **Play.** Choose the station or site on the chart. Dock as at any facility; Act at the register pays once (100 to 120 credits and 25 XP) and Act at the counter opens the shop. At a site, use Act within 90 m at no more than 48 m/s for a once-only 170 to 190 credits and 40 XP. No combat, story, faction or ownership rule changes.
+- **Save.** Both once-only records are ordinary scoped `orbitalOps` entries (Format 2, no new field). Stations are registered at boot, so Continue restores a ship or person docked there.
+- **Budget.** A station's hull is built only within 4.6 km of the camera and released beyond 5.4 km. Each package keeps at most one passing craft and respects the three-craft civil ceiling when adding it.
+- **Future worlds.** A world pack registers its orbit and planet, then calls `installOrbitPackage` with the same shape; `validateOrbitPackage` rejects missing or oversized values. This activates none of the 50 [proposal worlds](GALACTIC_EXPANSIONS.md): the test installs a synthetic sixth orbit and checks that no planet is added.
+- **Zenith coverage:** reasoned native exception. The stations use the live dock, merchant, traffic and ledger interfaces in their own orbits, so no Zenith fixture is added.
+- **Evidence.** `node tests/orbit-packages.mjs`; local software-rendered screenshots of all five interiors and exteriors, and one register, save and Continue pass by keyboard and mouse at Saltwright. Phone, pad and hardware runs are not yet performed.
+
 ## What to play
 
 - From Veyra orbit, choose **Kharuun** in the map and skip. The same ship arrives outside Kharuun’s atmospheric boundary in a separate orbit, with its own dust ring, tender, traffic and sites. Continue toward the planet to descend through the old Ashwater approach. From Kharuun orbit the chart also offers **Veyra**.
