@@ -1,6 +1,7 @@
 import { paintDesert as orbitalPaint } from './planet-art.js';
 import { createLocalGlobe } from './celestial-view.js';
 import {GREEN} from './khgreen-data.js';
+import './kharuun-catalog.js';
 import {createGreenCampaign} from './khgreen-campaign.js';
 import { FRONTIER } from './khfrontier-data.js';
 import { createAct45 } from './khact45.js';
