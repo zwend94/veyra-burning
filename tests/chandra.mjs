@@ -144,6 +144,38 @@ G.flags=loaded.flags;story=createChandraCampaign();assert.equal(story.objective(
  }
  assert.equal(foldAct({},'start',null,8),null);assert.equal(foldState({step:6}).step,2);
  story.dispose();assert.equal(handles.size,0);assert.equal(roots[ZONE].children.length,0);
+ // Folded Sky dialogue must not authorize a new save session or an
+ // old UTC day. Use native handles, real Format-2 reload and actual rewards.
+ {
+  const {createFold}=await import('../js/chandra-fold.js'),R=await import('../js/rpg.js'),J=await import('../js/journal.js'),{stow,unstow}=await import('../js/saves.js');
+  const old={flags:G.flags,credits:G.credits,rpg:R.rpgSave(),journal:J.journalSave(),player,save:G.api.save,clock:Date.now};
+  G.flags={chandra:{step:9,response:'mediate',reform:'sunset'}};G.credits=1000;R.rpgLoad();J.journalLoad();let writes=0;G.api.save=()=>writes++;
+  const localRoot=new THREE.Group(),fold=createFold(localRoot);
+  const visit=label=>{const h=[...handles].find(h=>h.label===label);assert.ok(h,label);player=h.pos.clone();h.f();return h;};
+  const pick=t=>{const opt=dialog.opts.find(o=>o.t===t);assert.ok(opt?.f,t);return opt.f;};
+  const read=()=>JSON.stringify({flags:G.flags,credits:G.credits,rpg:R.rpgSave(),journal:J.journalSave(),writes});
+  const map=new Map(),ls={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)},slots=createSaves({ls,ships:{kestrel:1}});
+  const snap=()=>stow({v:2,story:1,ship:'kestrel',last:'chandra-orchard',lastZone:ZONE,credits:G.credits,flags:G.flags,rpgx:{rpg:R.rpgSave(),journal:J.journalSave()}});
+  const restore=n=>{const s=unstow(slots.read(n),R.CAP,e=>R.def(e?.id)?.kind!=='quest');G.flags=s.flags;G.credits=s.credits;R.rpgLoad(s.rpgx.rpg);J.journalLoad(s.rpgx.journal);};
+  const reader='Talk to Archivist Isha Drenn',keeper='Talk to Keeper Lor Harin',protectedLabel='Seal workers’ identities, retain public measurements',daily='Complete a daily reflection at the hall';
+  try{
+   visit(reader);pick('Open The Unwritten Margin')();visit('Talk to Surveyor Vel Tern');pick('Record the indistinguishable grooves and conflicting dates')();
+   visit(reader);const staleTestimony=pick(protectedLabel);assert.ok(slots.write(2,snap()));restore(2);let before=read();staleTestimony();assert.equal(read(),before,'obsolete protected testimony cannot alter another loaded slot');
+   visit(reader);const freshTestimony=pick(protectedLabel);player.x+=100;before=read();freshTestimony();assert.equal(read(),before);visit(reader);G.player.alive=false;freshTestimony();assert.equal(read(),before);G.player.alive=true;
+   pick(protectedLabel)();assert.equal(G.flags.chandra.fold.testimony,'protected');assert.equal(G.flags.chandra.fold.step,3);assert.equal(G.flags.rel['chandra-lor'].seen['fold-testimony'],1);
+   visit('Inspect the contemporary path markers');pick('Trace the modern markers')();visit(keeper);pick('Observe the eastern light through the ribs')();visit(keeper);pick('Compare the empty place where a marker once stood')();visit(keeper);pick('Choose a silent practice of attention')();
+   visit(reader);const staleAccess=pick('Maintain a public commons path');assert.ok(slots.write(1,snap()));restore(1);before=read();staleAccess();assert.equal(read(),before,'obsolete access decision cannot resolve a new slot');
+   visit(reader);const access=pick('Open scheduled supervised visits'),credits=G.credits,xp=R.rpgSave().xp;access();assert.equal(G.flags.chandra.fold.access,'supervised');assert.equal(G.credits,credits+690);assert.equal(R.rpgSave().xp,xp+170);before=read();access();assert.equal(read(),before);
+   visit(reader);pick('Invite Isha as your recurring field adviser')();assert.ok(G.flags.chandra.fold.adviser);
+   // A date rollover while an ordinary choice is open must not create two payments.
+   const dayNum=20000;Date.now=()=>dayNum*86400000;visit(keeper);const yesterday=pick(daily);
+   Date.now=()=>(dayNum+1)*86400000;before=read();yesterday();assert.equal(read(),before,'old UTC day cannot pay on the next day');
+   visit(keeper);const today=pick(daily),prior=G.credits,priorXp=R.rpgSave().xp;today();assert.equal(G.credits,prior+80);assert.equal(R.rpgSave().xp,priorXp+20);assert.equal(G.flags.chandra.fold.last,dayNum+1);
+   assert.ok(slots.write(2,snap()));restore(2);before=read();today();assert.equal(read(),before);visit(keeper);assert.ok(!dialog.opts.some(q=>q.t===daily));assert.equal(G.flags.chandra.fold.adviser,true);
+   Date.now=()=>(dayNum+2)*86400000;visit(keeper);const disposedDaily=pick(daily);fold.dispose();assert.equal(handles.size,0);assert.equal(localRoot.children.length,0);before=read();disposedDaily();assert.equal(read(),before);
+  }finally{Date.now=old.clock;G.flags=old.flags;G.credits=old.credits;R.rpgLoad(old.rpg);J.journalLoad(old.journal);player=old.player;G.api.save=old.save;}
+  console.log('Native Folded Sky stale testimony/access, legitimate quest/adviser, expired UTC daily, one paid current day, Format-2 and disposal pass');
+ }
  // Actual zone registration mounts terrain collision, interactions, and a
 // save-compatible carriage. Walk to the assembly and market through entrances.
 G.flags={};G.vehicles=[];G.zone=ZONE;G.mode='foot';p.load();
