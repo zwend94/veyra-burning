@@ -35,6 +35,35 @@ require('./lib.cjs').run(async p=>{
   },name);
   let v=await inspect();console.log('TOUCH MAP target',name,JSON.stringify(v));
   for(let i=0;!v.hit&&v.sheet!=='open'&&i<2;i++){await p.locator('.map .grip').tap();await wait(250);v=await inspect();}
+  // On short landscape screens the selected card can leave the destination
+  // list with zero height. Use the actual card's Clear control, scrolling its
+  // own viewport first if the button is below the fold. This is an existing
+  // ordinary workaround, independently proven on unchanged current main.
+  if(!v.hit&&v.clientHeight===0){
+   const detail=()=>p.evaluate(()=>{
+    const panel=document.querySelector('.map .panel-list'),card=panel.querySelector('.pick'),clear=[...card.querySelectorAll('button')].find(b=>b.textContent.trim()==='Clear');
+    const rect=el=>{const r=el?.getBoundingClientRect();return r&&{left:r.left,right:r.right,top:r.top,bottom:r.bottom};};
+    if(!clear)return {missing:true};
+    const pr=rect(panel),cr=rect(card),br=rect(clear),clip={left:Math.max(0,pr.left,cr.left),right:Math.min(innerWidth,pr.right,cr.right),top:Math.max(0,pr.top,cr.top),bottom:Math.min(innerHeight,pr.bottom,cr.bottom)};
+    const x=(br.left+br.right)/2,y=(br.top+br.bottom)/2,hit=clear.contains(document.elementFromPoint(x,y))&&x>=clip.left&&x<=clip.right&&y>=clip.top&&y<=clip.bottom;
+    return {clip,clear:br,hit:hit?{x,y}:null};
+   });
+   let c=await detail();
+   if(!c.hit){
+    const cdp=await p.context().newCDPSession(p);
+    try{for(let i=0;i<5&&!c.hit&&!c.missing;i++){
+     const q=c.clip;if(q.bottom-q.top<25)break;
+     const down=(c.clear.top+c.clear.bottom)/2>(q.top+q.bottom)/2,x=(q.left+q.right)/2,from=down?q.bottom-8:q.top+8,to=down?q.top+8:q.bottom-8;
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:from}]});
+     for(let n=1;n<=6;n++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:from+(to-from)*n/6}]});await wait(35);}
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await wait(250);c=await detail();
+    }}finally{await cdp.detach();}
+   }
+   if(!c.hit){await p.shot('phone-map-clear-obstruction');throw Error('ordinary selected detail Clear unavailable '+JSON.stringify(c));}
+   await p.touchscreen.tap(c.hit.x,c.hit.y);await wait(250);v=await inspect();
+   console.log('TOUCH MAP ordinary Clear restored list',name,JSON.stringify(v));
+   if(!v.clientHeight)throw Error('ordinary Clear did not restore list');
+  }
   if(!v.hit){
    const cdp=await p.context().newCDPSession(p);
    try {
