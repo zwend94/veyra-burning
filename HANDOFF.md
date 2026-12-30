@@ -119,8 +119,8 @@ Architecture coordination: #417 (planet workbench, tooling only) and #420 (18 fr
 **State at the 2026-12-30 usage checkpoint.** #502 is a draft: not merged, not deployed. Deterministic checks and independent review are done. One thing blocks release: the Sevenbridge heap check (`chandra-seven-browser`) crosses its ceiling by chance, on main as well as here.
 
 **Resume here.**
-1. Merge main into the branch and wait for CI on the new head.
-2. Settle the heap check. Live memory is 179 MB on both versions; the rest is uncollected garbage. About 21 MB of it is dropped buffers. A trace puts the largest share, about 9 MB, in Sevenbridge's streamed city chunks: `step` in `js/chandra-seven-scene.js` builds through `Kit.merge` and `indexStaticBatch` with fresh arrays each time. Try `scratchKits` (`js/core.js`) there first, as streamed hulls already do; it is only safe if each build merges all its kits before returning. While walking the town, the largest sources are `updateCrowd` (`js/crowd.js`, also edited by #505), `interaction` (`js/player.js`), `animatePerson` and `drawRadar`. Reduce those, or ask the owner to decide. Do not raise the ceiling.
+1. Main was merged in on 2026-12-30 (#505, #506). Merge it again if it has moved, and wait for CI on the new head.
+2. The heap check is not caused by this branch: main has it too. Readings, a partial fix and an owner decision are in [#507](https://github.com/zwend94/veyra-burning/pull/507), which replaces the earlier advice here to start with Sevenbridge's city chunks. The owner has said not to merge #502 while the check is open. If #507 merges first, keep both sides in `js/core.js`, `tests/suite.cjs` and `tools/ci-plan.cjs`.
 3. Then take #502 out of draft, merge, and confirm the production alias serves the merge. Before this work production was `dpl_qc1w5ZiBS9TqBAWq5AKxHv6ZiGYc`, which is the rollback target if nothing else has shipped since.
 4. Next architecture work: deferred orbits, the first item under "Next" in the linked contracts.
 
