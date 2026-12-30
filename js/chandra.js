@@ -16,15 +16,18 @@ import {claimGround,groundRecord} from './vehicle-state.js';
 import {ROVER,buildRover,WHEEL_R} from './khrover.js';
 import {enterRover,removeVehicle} from './player.js';
 import {populate} from './crowd.js';
-import {acquireAsset,acquireRegional,assetManifest} from './asset-library.js';
+import {acquireRegional,assetManifest} from './asset-library.js';
 import {qualityAssetId,compatibleQualityAsset} from './asset-quality.js';
 import {CHANDRA_SURFACE_VARIANTS} from './regional-asset-variants.js';
+import {CERAMIC_PROP_ROWS,NORTH_PROP_ROWS,WILD_PROP_ROWS,CULTURAL_PROP_ROWS,openChandraSurfaceCatalog} from './chandra-asset-catalog.js';
+export {CERAMIC_PROP_ROWS,NORTH_PROP_ROWS,WILD_PROP_ROWS,CULTURAL_PROP_ROWS,CHANDRA_SURFACE_ASSET_IDS} from './chandra-asset-catalog.js';
 import {setupChandraOrbit} from './chandra-orbit.js';
 
 import {createChandraCampaign} from './chandra-campaign.js';
 import {ZONE,ORBIT,TOP,RADIUS,CENTER,CAPITAL,SITES,CHART,ROADS,REGIONAL_ROADS,REMOTE,DISPLAYS,COLONNADE,VENUES,height,fence,waterAt,inBounds,leaveWater} from './chandra-data.js';
 const center=V3(...CENTER),root=zoneRoot(ZONE);
-const acquireSurface=acquireRegional(CHANDRA_SURFACE_VARIANTS);
+let surfaceAssets=null,acquireSurface=null;
+export const chandraSurfaceAssetUsage=()=>surfaceAssets?.usage()??{leases:0,bytes:0,assets:[]};
 const owner={planet:ZONE,id:'civic-carriage'},home={pos:[-27,.74,112],yaw:0};
 const point=([x,z])=>V3(x,height(x,z),z);
 // The Ceramic Exchange's two lateral recessed counters are already part of
@@ -53,29 +56,6 @@ const runtime=registerZoneRuntime(ZONE,async attempt=>{
   }
   return {load,unload};
 });
-export const CERAMIC_PROP_ROWS=[
- {id:'chandra-garden-arcade',at:[42,56.8],range:42,solid:false},
- {id:'chandra-garden-arcade',at:[62,56.8],range:42,solid:false},
- {id:'table-set',at:[45.2,44],range:28,solid:false},
- {id:'table-set',at:[58.8,44],range:28,solid:false},
- {id:'market-arcade',at:[52,24.8],range:28,solid:false}
-];
-// Lakecrest's existing public loan exhibition has a real chart gallery
-// and visitor study tables. Four nearby leases leave the central host/aisle
-// and original pavilion untouched; the activity still owns its own state.
-export const CULTURAL_PROP_ROWS=[
- {id:'holo-table',at:[318,-250],range:32},
- {id:'holo-table',at:[332,-250],range:32},
- {id:'table-set',at:[318,-244],range:32,boxes:[[-1.192,0,-.662,1.112,1,1.172]]},
- {id:'table-set',at:[332,-244],range:32,boxes:[[-1.192,0,-.662,1.112,1,1.172]]}
-];
-export const NORTH_PROP_ROWS=[
- {id:'ruin-stela',at:[-560,-611],range:58},
- {id:'listener-chime',at:[-170,-773],range:45},
- {id:'cargo-crate',at:[388,-580],range:42},
- {id:'listener-cell',at:NORTHERN_CIRCLE,range:44,boxes:Array.from({length:6},(_,i)=>{const a=i*Math.PI/3+Math.PI/6,x=Math.cos(a)*4.3,z=Math.sin(a)*4.3;return [x-.32,.2,z-.32,x+.32,3.8,z+.32];})}
-];
-export const WILD_PROP_ROWS=[{id:'table-set',at:[-416,-138],range:82,boxes:[[-1.192,0,-.662,1.112,1,1.172]]},{id:'command-console',at:[-438,-171],range:82},{id:'cargo-crate',at:[-468,-147],range:75}];
 function claim(){claimGround(G.flags,owner.planet,owner.id,'civic-carriage');}
 function mountCarriage(){
   if(carriage||groundRecord(G.flags,ZONE,owner.id)?.type!=='civic-carriage')return;
@@ -140,8 +120,11 @@ function syncCivicAssets(cam){
     });
   }
 }
-function load(){
-  if(scene)return;scene=buildChandraScene();root.add(scene.group);
+function load(scope){
+  if(scene)return;
+  const catalog=surfaceAssets=openChandraSurfaceCatalog({signal:scope.signal});
+  acquireSurface=acquireRegional(CHANDRA_SURFACE_VARIANTS,catalog.acquire);
+  scene=buildChandraScene();root.add(scene.group);
   removeBoxes=addProvider(ZONE,(x,z,r,out)=>{for(const b of scene.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);seven?.provide(x,z,r,out);});
   removeFloor=setFloor(ZONE,height);wildProps=placeAssets({parent:root,zone:ZONE,rows:[...WILD_PROP_ROWS,...CERAMIC_PROP_ROWS,...NORTH_PROP_ROWS,...CULTURAL_PROP_ROWS],ground:height,acquire:acquireSurface});campaign=createChandraCampaign({claimCarriage:()=>{claim();mountCarriage();}});northern=createNorthernActivities(root);seven=createSevenbridge(root);mountCarriage();
   const t=++token;
@@ -149,7 +132,7 @@ function load(){
   // are visual only, mounted behind established collision volumes. A failure
   // or budget refusal leaves the procedural architecture fully playable.
   for(const [id,x,z,y,_w,h] of DISPLAYS){
-    acquireAsset(id).then(l=>{if(t!==token||!scene){l.release();return;}leases.push(l);l.scene.position.set(x,y+h,z);root.add(l.scene);}).catch(()=>{});
+    catalog.acquire(id).then(l=>{if(t!==token||!scene){l.release();return;}leases.push(l);l.scene.position.set(x,y+h,z);root.add(l.scene);}).catch(()=>{});
   }
   syncCivicAssets(point(SITES.arrival));
   acquireSurface('metro-civic-colonnade').then(l=>{
@@ -162,6 +145,7 @@ function unload(){
   board?.remove();recall?.remove();board=recall=null;
   if(carriage)removeVehicle(carriage);carriage=null;
   campaign?.dispose();campaign=null;northern?.dispose();northern=null;seven?.dispose();seven=null;removeBoxes?.();removeFloor?.();scene?.dispose();scene=null;
+  surfaceAssets?.close();surfaceAssets=null;acquireSurface=null;
 }
 function update(dt,cam){
   if(!scene)return;scene.update(cam);syncCivicAssets(cam);wildProps?.update(dt,cam);campaign?.update(dt);northern?.update(dt);seven?.update(dt);
