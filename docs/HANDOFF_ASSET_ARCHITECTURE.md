@@ -2,7 +2,7 @@
 
 ## Modular runtime, draft PR #424
 
-Status: verified in combined successor [#466](https://github.com/zwend94/veyra-burning/pull/466), awaiting coordinated release; original #424 branch is preserved. Evidence is in [QA_REPORT.md](../QA_REPORT.md#combined-architecture-successor-466--verified-source-release-pending). Everything below this section is the #379 record.
+Status: combined successor [#466](https://github.com/zwend94/veyra-burning/pull/466) merged as `a4aa178e`; original #424 branch is preserved. Evidence is in [QA_REPORT.md](../QA_REPORT.md#combined-architecture-successor-466--verified-source-release-pending). Everything below this section is the #379 record.
 
 ### Contracts
 
@@ -19,12 +19,12 @@ Status: verified in combined successor [#466](https://github.com/zwend94/veyra-b
 
 ### If your work touches these systems
 
-This applies when the coordinated #466 successor merges. Until then branch from the verified successor only after confirming the coordinator's ownership and current main.
+These contracts apply on main after the #466 release. Refresh current main and coordinator ownership for each follow-up.
 
 | If you | Then |
 | --- | --- |
 | Change zone in `js/main.js` | Use `zones.whenReady`, `zones.prepare` or `zones.enter`, never a zone's own `load` and `unload`. |
-| Write a test that travels | `await` the arrival (`VB.spawnAt`). In Node, `await prepareZone(zone)` before `load()`. Kharuun, Elyndra and Habes surfaces fetch code on first entry. After a reload and Continue, wait for `G.zone` before reading state. |
+| Write a test that travels | `await` the arrival (`VB.spawnAt`). In Node, `await prepareZone(zone)` before `load()`. Kharuun, Elyndra and Habes surfaces fetch code on first entry in #466; Chandra adopts the identical contract in candidate #475. After a reload and Continue, wait for `G.zone` before reading state. |
 | Read a hull's meshes | They exist only while its orbit is mounted. Dock, targets, size, collision and the `fore`, `aft` and `spin` anchors are always there. Attach extras to an anchor. |
 | Change a hull in `js/capitals.js` | Run `node tools/build-hull-plans.mjs` and commit `js/hull-plans.js`. |
 | Add or dress a station | Use `define(spec)` in that orbit's facilities. `dress` must be repeatable. Release what you create through the scope. |
@@ -46,7 +46,7 @@ This applies when the coordinated #466 successor merges. Until then branch from 
 ### Next
 
 1. **Story modules for Kharuun, Elyndra and Chandra are still in the boot closure,** because they register records that saves need. Move these registrations to data modules first, as `habes-catalog.js` did, in coordination with the gameplay owner: merchants in `khact2`, `khact3`, `khstory`; merchant, market, contact and residence in `khgreen-campaign`; codex, market, merchant and residence in `elyndra-compact` and `chandra-fold`; market and merchant in `chandra-campaign`; market and residence in `chandra-seven`; contact, market and merchant in `chandra-northern-activities`; contact and merchant in `chandra-kite-harbour` and `habes-drift-station`; contact in `habes-passage`; codex in `habes-court-state`.
-2. Move Chandra's surface scene behind `registerZoneRuntime`, as `elyndra.js` does.
+2. Chandra's existing surface scene is deferred behind `registerZoneRuntime` in draft #475; boot/save-facing registration, ordinary approach/landing, real denied import/retry, Continue and built-scene rollback were verified [QA](../QA_REPORT.md#chandra-deferred-surface--pr-475). Exact final required gate/merge pending. Sevenbridge boot catalogue separation #480 and actual Chandra asset scope #484 follow independently.
 3. Give base worlds their own catalogs. The base game still acquires through the shared library.
 4. Check phone memory and arrival time on a physical device.
 5. Confirm in Safari and Firefox the bounded same-document retry proven under refused network imports in Chromium for Kharuun and Elyndra; separate Habes browser failure path remains untested.
