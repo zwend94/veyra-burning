@@ -43,7 +43,13 @@ require('./lib.cjs').run(async p=>{
     const real=result['True projection'];assert.ok(real&&!real.off);
     assert.deepEqual([real.x,real.y],[rows[2].x,rows[2].y],'true world-aligned projected icon unchanged');
   };
-  await feed([]);await p.waitForTimeout(180);let g=await geometry(),rows=fixture(g),r=await snap('initial',rows);
+  await feed([]);
+  // Make the existing desktop preference explicit; actual screenshot latency
+  // can exceed the untouched automatic 6.5s preview timeout.
+  const mission=p.locator('.tl .obj:not(.job)');
+  if(await mission.isVisible()){await p.keyboard.press('KeyY');await mission.waitFor({state:'hidden'});}
+  await p.keyboard.press('KeyY');await mission.waitFor({state:'visible'});
+  await p.waitForTimeout(180);let g=await geometry(),rows=fixture(g),r=await snap('initial',rows);
   if(baseline){
     assert.ok(names.some(n=>r[n].iconOver.length&&r[n].labelOver.length),'baseline actually occludes at least one edge arrow and label');
     assert.deepEqual([r['True projection'].x,r['True projection'].y],[rows[2].x,rows[2].y]);
