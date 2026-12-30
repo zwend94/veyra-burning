@@ -3860,6 +3860,966 @@
       "status": "Placed on capital hulls and Zenith by js/fleet-detail.js; software-WebGL checked; physical-device acceptance pending"
     },
     {
+      "id": "frontage-residence",
+      "path": "assets/buildings/frontage-residence.glb",
+      "format": "glb",
+      "title": "Residence frontage bay",
+      "family": "architecture",
+      "facing": "+Z",
+      "use": "Porch door, stair window, shutters, washing and planting. Replacement candidate for facade-bay: identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-frontage-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
+      "bytes": 19552,
+      "sha256": "2b4de54e9d3da1883cdd7de2e6b9869b279379e645312a33b1786a61b652a6ef",
+      "triangles": 668,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.68,
+        1.12
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.68,
+          0.62
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.68,
+          0.62
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "frontage-residence-medium",
+      "path": "assets/buildings/frontage-residence-medium.glb",
+      "format": "glb",
+      "title": "Residence frontage bay — medium detail",
+      "family": "architecture",
+      "facing": "+Z",
+      "use": "Near-field medium detail for frontage-residence: more stock and joinery inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-frontage-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
+      "bytes": 32976,
+      "sha256": "12a8851df93ba33fe90e145f985111f1577f49c270dfd993449b40e155eb004f",
+      "triangles": 1240,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.68,
+        1.12
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.68,
+          0.62
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.68,
+          0.62
+        ]
+      },
+      "variantOf": "frontage-residence",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; frontage-residence remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "frontage-residence-high",
+      "path": "assets/buildings/frontage-residence-high.glb",
+      "format": "glb",
+      "title": "Residence frontage bay — high detail",
+      "family": "architecture",
+      "facing": "+Z",
+      "use": "Near-field high detail for frontage-residence: more stock and joinery inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-frontage-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
+      "bytes": 47792,
+      "sha256": "8c84572480b7efeda4854915f3a0a8642c3b472aa62900fff19fc7a14b2f4bb3",
+      "triangles": 1866,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.68,
+        1.12
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.68,
+          0.62
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.68,
+          0.62
+        ]
+      },
+      "variantOf": "frontage-residence",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; frontage-residence remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "frontage-grocer",
+      "path": "assets/buildings/frontage-grocer.glb",
+      "format": "glb",
+      "title": "General shop frontage bay",
+      "family": "architecture",
+      "facing": "+Z",
+      "use": "Recessed stocked shop, striped awning, kerb produce. Replacement candidate for facade-bay-shop: identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-frontage-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
+      "bytes": 23696,
+      "sha256": "5f5a0e2e28e68a3a3cf3e839cded815fc42998b093a497072e49f28c611242df",
+      "triangles": 830,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.68,
+        1.35
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.68,
+          0.85
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.68,
+          0.85
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "frontage-grocer-medium",
+      "path": "assets/buildings/frontage-grocer-medium.glb",
+      "format": "glb",
+      "title": "General shop frontage bay — medium detail",
+      "family": "architecture",
+      "facing": "+Z",
+      "use": "Near-field medium detail for frontage-grocer: more stock and joinery inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-frontage-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
+      "bytes": 44108,
+      "sha256": "a815b6a37be08b43e4a42b4411b8be562ebb9cc529dfc6794a8150bda12a0026",
+      "triangles": 1714,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.68,
+        1.35
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.68,
+          0.85
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.68,
+          0.85
+        ]
+      },
+      "variantOf": "frontage-grocer",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; frontage-grocer remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "frontage-grocer-high",
+      "path": "assets/buildings/frontage-grocer-high.glb",
+      "format": "glb",
+      "title": "General shop frontage bay — high detail",
+      "family": "architecture",
+      "facing": "+Z",
+      "use": "Near-field high detail for frontage-grocer: more stock and joinery inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-frontage-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
+      "bytes": 71576,
+      "sha256": "829c3410c460ebda0049ab97e872ef52678b134aa4ac7bc5a493fd061aeb3557",
+      "triangles": 2958,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.68,
+        1.35
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.68,
+          0.85
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.68,
+          0.85
+        ]
+      },
+      "variantOf": "frontage-grocer",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; frontage-grocer remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "frontage-provisions",
+      "path": "assets/buildings/frontage-provisions.glb",
+      "format": "glb",
+      "title": "Provisions stall front",
+      "family": "architecture",
+      "facing": "+Z",
+      "use": "Single-storey shelves and serving counter under a lit fascia. Replacement candidate for storefront-provisions: identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-frontage-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
+      "bytes": 22292,
+      "sha256": "fd5a8592df668a9881b40dd57161a0a750adc12c69f5cbc0f7cd79d0a8a4f844",
+      "triangles": 800,
+      "draws": 3,
+      "dimensionsM": [
+        5.4,
+        3.74,
+        1.27
+      ],
+      "boundsM": [
+        [
+          -2.7,
+          0,
+          -0.61
+        ],
+        [
+          2.7,
+          3.74,
+          0.66
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.7,
+          0,
+          -0.61
+        ],
+        "max": [
+          2.7,
+          3.74,
+          0.66
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "frontage-provisions-medium",
+      "path": "assets/buildings/frontage-provisions-medium.glb",
+      "format": "glb",
+      "title": "Provisions stall front — medium detail",
+      "family": "architecture",
+      "facing": "+Z",
+      "use": "Near-field medium detail for frontage-provisions: more stock and joinery inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-frontage-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
+      "bytes": 41296,
+      "sha256": "e168d293f518ce7d59b84323f544678aa5af88527b3a51cea3f2517dfb5f508b",
+      "triangles": 1652,
+      "draws": 3,
+      "dimensionsM": [
+        5.4,
+        3.74,
+        1.27
+      ],
+      "boundsM": [
+        [
+          -2.7,
+          0,
+          -0.61
+        ],
+        [
+          2.7,
+          3.74,
+          0.66
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.7,
+          0,
+          -0.61
+        ],
+        "max": [
+          2.7,
+          3.74,
+          0.66
+        ]
+      },
+      "variantOf": "frontage-provisions",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; frontage-provisions remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "frontage-provisions-high",
+      "path": "assets/buildings/frontage-provisions-high.glb",
+      "format": "glb",
+      "title": "Provisions stall front — high detail",
+      "family": "architecture",
+      "facing": "+Z",
+      "use": "Near-field high detail for frontage-provisions: more stock and joinery inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-frontage-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
+      "bytes": 70792,
+      "sha256": "2f564b78317288e966419e0f6b5b2a1dcfca9e8a013a24a418919b92584baa46",
+      "triangles": 3167,
+      "draws": 3,
+      "dimensionsM": [
+        5.4,
+        3.74,
+        1.27
+      ],
+      "boundsM": [
+        [
+          -2.7,
+          0,
+          -0.61
+        ],
+        [
+          2.7,
+          3.74,
+          0.66
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -2.7,
+          0,
+          -0.61
+        ],
+        "max": [
+          2.7,
+          3.74,
+          0.66
+        ]
+      },
+      "variantOf": "frontage-provisions",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; frontage-provisions remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "frontage-teahouse",
+      "path": "assets/buildings/frontage-teahouse.glb",
+      "format": "glb",
+      "title": "Tea house frontage bay",
+      "family": "architecture",
+      "facing": "+Z",
+      "use": "Paper screen, serving counter, urns and tiled canopy. Same pitch and envelope as frontage-grocer.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-frontage-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
+      "bytes": 25340,
+      "sha256": "1e4491825c18125d2046fe35b517e082a3ce191ab6db05e6b69cc68dc6514ba4",
+      "triangles": 952,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.68,
+        1.35
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.68,
+          0.85
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.68,
+          0.85
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "frontage-teahouse-medium",
+      "path": "assets/buildings/frontage-teahouse-medium.glb",
+      "format": "glb",
+      "title": "Tea house frontage bay — medium detail",
+      "family": "architecture",
+      "facing": "+Z",
+      "use": "Near-field medium detail for frontage-teahouse: more stock and joinery inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-frontage-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
+      "bytes": 41780,
+      "sha256": "3f9d2e6c33fafea4515729d7599e7ddfad7f292116c599ae88c37f958d9cfa0f",
+      "triangles": 1739,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.68,
+        1.35
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.68,
+          0.85
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.68,
+          0.85
+        ]
+      },
+      "variantOf": "frontage-teahouse",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; frontage-teahouse remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "frontage-teahouse-high",
+      "path": "assets/buildings/frontage-teahouse-high.glb",
+      "format": "glb",
+      "title": "Tea house frontage bay — high detail",
+      "family": "architecture",
+      "facing": "+Z",
+      "use": "Near-field high detail for frontage-teahouse: more stock and joinery inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-frontage-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
+      "bytes": 57572,
+      "sha256": "9cba7c6595102d12a97442b95755863a90151f4b9e8bf098c19328e7757ca4a4",
+      "triangles": 2490,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.68,
+        1.35
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.68,
+          0.85
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.68,
+          0.85
+        ]
+      },
+      "variantOf": "frontage-teahouse",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; frontage-teahouse remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "frontage-repair",
+      "path": "assets/buildings/frontage-repair.glb",
+      "format": "glb",
+      "title": "Repair shop frontage bay",
+      "family": "architecture",
+      "facing": "+Z",
+      "use": "Half-raised roller door, lit workbench, tool wall and service gantry. Same pitch and envelope as frontage-grocer.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-frontage-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
+      "bytes": 20932,
+      "sha256": "3d6b4ceeb76a0d0d527f568a7829bc7391f84dbfc3199e2fbe2c9083ff5c4bb6",
+      "triangles": 758,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.68,
+        1.35
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.68,
+          0.85
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.68,
+          0.85
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "frontage-repair-medium",
+      "path": "assets/buildings/frontage-repair-medium.glb",
+      "format": "glb",
+      "title": "Repair shop frontage bay — medium detail",
+      "family": "architecture",
+      "facing": "+Z",
+      "use": "Near-field medium detail for frontage-repair: more stock and joinery inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-frontage-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
+      "bytes": 33448,
+      "sha256": "81eba057fde52c917224186c19fef771f3e9493092414419a9658700e5025594",
+      "triangles": 1310,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.68,
+        1.35
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.68,
+          0.85
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.68,
+          0.85
+        ]
+      },
+      "variantOf": "frontage-repair",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; frontage-repair remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "frontage-repair-high",
+      "path": "assets/buildings/frontage-repair-high.glb",
+      "format": "glb",
+      "title": "Repair shop frontage bay — high detail",
+      "family": "architecture",
+      "facing": "+Z",
+      "use": "Near-field high detail for frontage-repair: more stock and joinery inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-frontage-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
+      "bytes": 48892,
+      "sha256": "a38bd9bba085b6897b007827a7d33bd5ff862d0286b86ee43a79af37442ab493",
+      "triangles": 2050,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.68,
+        1.35
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.68,
+          0.85
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.68,
+          0.85
+        ]
+      },
+      "variantOf": "frontage-repair",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; frontage-repair remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "frontage-clothier",
+      "path": "assets/buildings/frontage-clothier.glb",
+      "format": "glb",
+      "title": "Cloth house frontage bay",
+      "family": "architecture",
+      "facing": "+Z",
+      "use": "Bolt racks, dressed stand and dyed lengths drying. Same pitch and envelope as frontage-grocer.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-frontage-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
+      "bytes": 26884,
+      "sha256": "147ffcf51daec04c290cd6a85af801edd9b27b458b217f85930697634c5b8980",
+      "triangles": 1046,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.68,
+        1.35
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.68,
+          0.85
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.68,
+          0.85
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "frontage-clothier-medium",
+      "path": "assets/buildings/frontage-clothier-medium.glb",
+      "format": "glb",
+      "title": "Cloth house frontage bay — medium detail",
+      "family": "architecture",
+      "facing": "+Z",
+      "use": "Near-field medium detail for frontage-clothier: more stock and joinery inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-frontage-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
+      "bytes": 38784,
+      "sha256": "345927a93902cf49b021d282f6c10b91b61a2c4a52d7f2ba1fd00fc728d809b6",
+      "triangles": 1582,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.68,
+        1.35
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.68,
+          0.85
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.68,
+          0.85
+        ]
+      },
+      "variantOf": "frontage-clothier",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; frontage-clothier remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "frontage-clothier-high",
+      "path": "assets/buildings/frontage-clothier-high.glb",
+      "format": "glb",
+      "title": "Cloth house frontage bay — high detail",
+      "family": "architecture",
+      "facing": "+Z",
+      "use": "Near-field high detail for frontage-clothier: more stock and joinery inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-frontage-assets.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-frontage-assets.mjs",
+      "bytes": 51120,
+      "sha256": "96c3a843fb6efe83395b4040b1268c93c6712191518666c2b1020e97663093cb",
+      "triangles": 2244,
+      "draws": 3,
+      "dimensionsM": [
+        3.4,
+        6.68,
+        1.35
+      ],
+      "boundsM": [
+        [
+          -1.7,
+          0,
+          -0.5
+        ],
+        [
+          1.7,
+          6.68,
+          0.85
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.7,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.7,
+          6.68,
+          0.85
+        ]
+      },
+      "variantOf": "frontage-clothier",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; frontage-clothier remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
       "id": "dominion-assembly-front",
       "path": "assets/buildings/dominion-assembly-front.glb",
       "format": "glb",

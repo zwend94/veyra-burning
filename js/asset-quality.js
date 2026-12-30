@@ -21,6 +21,12 @@ export const ASSET_QUALITY=Object.freeze({
   'zenith-crown-spire':Object.freeze({range:650,medium:'zenith-crown-spire-medium',high:'zenith-crown-spire-high'}),
   'relief-shuttle':Object.freeze({range:100,medium:'relief-shuttle-medium',high:'relief-shuttle-high',ultra:'relief-shuttle-ultra'}),
   'crooked-lantern':Object.freeze({range:30,medium:'crooked-lantern-medium',high:'crooked-lantern-high'}),
+  'frontage-residence':Object.freeze({range:28,medium:'frontage-residence-medium',high:'frontage-residence-high'}),
+  'frontage-grocer':Object.freeze({range:28,medium:'frontage-grocer-medium',high:'frontage-grocer-high'}),
+  'frontage-provisions':Object.freeze({range:26,medium:'frontage-provisions-medium',high:'frontage-provisions-high'}),
+  'frontage-teahouse':Object.freeze({range:28,medium:'frontage-teahouse-medium',high:'frontage-teahouse-high'}),
+  'frontage-repair':Object.freeze({range:28,medium:'frontage-repair-medium',high:'frontage-repair-high'}),
+  'frontage-clothier':Object.freeze({range:28,medium:'frontage-clothier-medium',high:'frontage-clothier-high'}),
 });
 export function qualityAssetId(id,quality,distance,previous=id) {
   const family=ASSET_QUALITY[id];
