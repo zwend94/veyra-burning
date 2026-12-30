@@ -68,6 +68,9 @@ const unit = {
 };
 const CAP = { box: 15000, taper: 2600, oct: 4200, cone: 1800, glow: 5200 };
 const inst = {};
+// Authored masses that stand among the seeded towers (metropolitan-fabric.js adds them once): rows like a chunk's own, drawn in the same instanced calls.
+export const standing = [];
+export const cityDrawn = () => Object.fromEntries(Object.entries(inst).map(([k, m]) => [k, m.count]));
 for (const k in CAP) {
   const m = inst[k] = new THREE.InstancedMesh(k === 'glow' ? unit.box : unit[k], k === 'glow' ? glowMat : bmat, CAP[k]);
   m.setColorAt(0, new THREE.Color(1, 1, 1)); m.frustumCulled = false; m.count = 0; root.add(m);
@@ -224,13 +227,17 @@ function* rebuild(cx, cz, R) {
   order.sort((a, b) => a[0] - b[0]);
   for (const [d2, i, j] of order) chunk(cx + i, cz + j, d2 <= DR), (order.cnt = (order.cnt || 0) + 1) % 14 === 0 && (yield);
   // commit in one go so nothing flickers
+  const place = (s, x, y, z, w, h, d, col) => {
+    const k = n[s]; if (k >= CAP[s]) return; n[s]++;
+    const e = inst[s].instanceMatrix.array, o = k * 16; e.fill(0, o, o + 16); e[o] = w; e[o + 5] = h; e[o + 10] = d; e[o + 12] = x; e[o + 13] = y; e[o + 14] = z; e[o + 15] = 1;
+    _c.set(col); if (s === 'glow') _c.multiplyScalar(2.2); inst[s].setColorAt(k, _c);
+  };
+  for (const b of standing) if (Math.hypot(b[1] / CH - cx - .5, b[3] / CH - cz - .5) <= R) place(...b);
   for (const [d2, i, j] of order) {
     const c = chunk(cx + i, cz + j, d2 <= DR);
     for (const [s, x, y, z, w, h, d, col] of c.i) {
       if (d2 > 60 && (w < 3 || h < 12)) continue;
-      const k = n[s]; if (k >= CAP[s]) continue; n[s]++;
-      const e = inst[s].instanceMatrix.array, o = k * 16; e.fill(0, o, o + 16); e[o] = w; e[o + 5] = h; e[o + 10] = d; e[o + 12] = x; e[o + 13] = y; e[o + 14] = z; e[o + 15] = 1;
-      _c.set(col); if (s === 'glow') _c.multiplyScalar(2.2); inst[s].setColorAt(k, _c);
+      place(s, x, y, z, w, h, d, col);
     }
     if (d2 <= DR) for (const [g, x, y, z, w, h, d, col] of c.d) { const k = dn[g]; if (k >= DCAP[g]) continue; dn[g]++; const e = det[g].instanceMatrix.array, o = k * 16; e.fill(0, o, o + 16); e[o] = w; e[o + 5] = h; e[o + 10] = d; e[o + 12] = x; e[o + 13] = y; e[o + 14] = z; e[o + 15] = 1; _c.set(col); if (g) _c.multiplyScalar(2); det[g].setColorAt(k, _c); }
     if (d2 <= 60) for (const [k, x, y, z, w, ry] of c.h) if (hn[k] < 40) { _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(_up, ry), _s.set(w, w, 1)); holo[k].setMatrixAt(hn[k]++, _m); }
