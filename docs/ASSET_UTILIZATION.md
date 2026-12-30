@@ -192,6 +192,10 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `zenith-crown-spire-medium` | Mounted | Native Zenith-only near-field Medium crown merged into original two exterior material batches; original collision and route preserved. |
 | `zenith-crown-spire-high` | Mounted | Native Zenith-only near-field High crown merged into original two exterior material batches; original collision and route preserved. |
 
+## Halden frontage kit (documented exception)
+
+`frontage-residence`, `frontage-grocer`, `frontage-provisions`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier` and their `-medium` and `-high` variants are registered but not mounted: they were produced for the redesigned architecture to place, without touching active gameplay or placement code. See the [frontage kit](asset-fidelity/frontage/README.md).
+
 ## Acceptance and expansion
 
 Thirty-three exhibits are on the Grand Concourse, Undercurrent and Meridian side walls behind an uninterrupted aisle, with a 3.6 m collision plinth, scale bounded to 2.8 m, shared existing sign atlas, and one selected lease inside 7 m. No new persistent state or network activity is introduced. The normal four-slot commercial pool resumes away from the exhibits; no whole gallery is resident. A model failure retains its plinth and label. All 15 previously pending models now have an exhibit or native consumer. The lift frame remains an exhibit because the real lift uses a solid authored enclosure and action interaction, not a walk-through door; mounting an open frame over that collision would be misleading. Native planetary fits and the remaining conditional source claims require further verification. Keep the 12 draw cap for commercial model dressing and existing library byte/triangle/lease caps. Test all added asset bounds and explicit release behavior using `node tests/zenith.mjs`. Actual browser/mobile visual acceptance remains outstanding.

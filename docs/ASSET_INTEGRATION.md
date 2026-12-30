@@ -69,6 +69,10 @@ Historical workbench screenshots: `docs/asset-fidelity/prologue-shots.jpg`. They
 | Desks and plant | `command-console`, `station-helm`, `station-twin`, `station-compact`, `holo-table`, `command-chair`, `cargo-crate`, `pump-skid` | Screens face +Z. |
 | Kharuun | `kharuun-hab`, `kharuun-condenser`, `kharuun-stall`, `kharuun-scrub`, `kharuun-wind-ledge` | Massing and dressing; build collision to suit the site. |
 
+## Halden frontage kit
+
+Six street-front bays with recessed, stocked interiors and medium and high detail: `frontage-residence`, `frontage-grocer`, `frontage-provisions`, `frontage-teahouse`, `frontage-repair`, `frontage-clothier`. Envelopes, swaps, costs and renders: [frontage kit](asset-fidelity/frontage/README.md). Not placed in the game yet.
+
 ## Metropolis kit
 
 | Id | Size (m) | How to place it |
