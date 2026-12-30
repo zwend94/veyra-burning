@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),phone=process.argv.includes('phone'),
 require('./lib.cjs').run(async p=>{
  const run=s=>p.sim(s,1/30),wait=ms=>p.waitForTimeout(ms),shader=[];
  p.on('console',m=>{if(m.type()==='error'&&/WebGLProgram|shader error|VALIDATE_STATUS/i.test(m.text()))shader.push(m.text());});
- await p.evaluate(()=>{VB.G.flags.elyndra={step:7,choice:'sealed',surveys:63,service:6,compact:{step:5,witness:'redact',custody:'joint',accord:'review'}};VB.G.credits=5000;VB.spawnAt('silent-basin','elyndra');});await p.settleScene();
+ await p.evaluate(async()=>{VB.G.flags.elyndra={step:7,choice:'sealed',surveys:63,service:6,compact:{step:5,witness:'redact',custody:'joint',accord:'review'}};VB.G.credits=5000;await VB.spawnAt('silent-basin','elyndra');});await p.settleScene();
  if(phone){const b=await p.locator('#tl-stick').boundingBox(),x=b.x+b.width*.5,y=b.y+b.height*.55,old=await p.evaluate(()=>VB.P.pos.toArray()),cdp=await p.context().newCDPSession(p);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-35}]});await run(.45);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();p.ok(await p.evaluate(old=>Math.hypot(VB.P.pos.x-old[0],VB.P.pos.z-old[2])>.2,old),'ordinary mobile joystick moves');}
  const walk=goal=>p.evaluate(async goal=>{
   const {groundHeight}=await import('/js/elyndra-data.js'),{solid}=await import('/js/world.js'),{boundedGroundPath}=await import('/js/surface-path.js');
