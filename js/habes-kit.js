@@ -83,12 +83,27 @@ export function habesKit(boxes,K=new Kit()){
  }
  function rock(x,y,z,w,h,d,c=HC.rock,s=true){N.add(ICO1,c,x,y,z,w,h,d,o);if(s)solid(x-w*.38,x+w*.38,y-h*.45,y+h*.4,z-d*.38,z+d*.38);}
  const R=rng(9137);
+ // Collision for one yawed, tapered slab: axis-aligned tiles in height bands,
+ // cut finely enough that yaw and taper stay within about a metre of the rock.
+ function slabSolids(out,x,g,z,w,h,d,tx,tz,ry){
+   const c=Math.cos(ry),s=Math.sin(ry),bands=3;
+   for(let k=0;k<bands;k++){const f=(k+.5)/bands,bw=w*(1-(1-tx)*f),bd=d*(1-(1-tz)*f),
+     nx=Math.max(1,Math.ceil(bw*Math.abs(s)/1.6)),nz=Math.max(1,Math.ceil(bd*Math.abs(s)/2.4)),tw=bw/nx,td=bd/nz;
+     for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const lx=(i+.5)*tw-bw/2,lz=(j+.5)*td-bd/2,px=x+lx*c+lz*s,pz=z-lx*s+lz*c;
+       out.push({x0:px-tw/2,x1:px+tw/2,y0:g+h*k/bands,y1:g+h*(k+1)/bands,z0:pz-td/2,z1:pz+td/2});}
+   }
+ }
+ const within=(a,b)=>a.x0>=b.x0&&a.x1<=b.x1&&a.y0>=b.y0&&a.y1<=b.y1&&a.z0>=b.z0&&a.z1<=b.z1;
  // Stratified cliff: tapered slabs in rows, stepping back as they rise.
  function cliff(x0,x1,z,g,h,depth=26){
+   const rockBoxes=[];
    for(let layer=0;layer<3;layer++){const y=g+layer*h*.34,zz=z-layer*depth*.35;
      for(let x=x0;x<x1;){const w=6+R()*9,hh=h*(.3+R()*.16),c=[HC.rock,HC.rockDark,0x9a9284][Math.floor(R()*3)];
-       N.taper(x+w/2,y+hh/2,zz-R()*4,w*1.05,hh,depth*(.7+R()*.4),.72+R()*.2,.8,c,{ry:(R()-.5)*.25,flat:true});x+=w*.82;}}
-   solid(x0,x1,g,g+h,z-depth*1.3,z+depth*.4);
+       const cz=zz-R()*4,d=depth*(.7+R()*.4),tx=.72+R()*.2,ry=(R()-.5)*.25;
+       N.taper(x+w/2,y+hh/2,cz,w*1.05,hh,d,tx,.8,c,{ry,flat:true});
+       slabSolids(rockBoxes,x+w/2,y,cz,w*1.05,hh,d,tx,.8,ry);x+=w*.82;}}
+   // Tiles buried wholly inside another tile add nothing.
+   boxes.push(...rockBoxes.filter((a,i)=>!rockBoxes.some((b,j)=>i!==j&&within(a,b)&&(j<i||!within(b,a)))));
  }
  return {cliff,K,N,R,setFar:v=>{far=v;},box,block,column,villa,dome,tower,lamp,statue,fountain,hedge,bed,balustrade,tree,rock,solid};
 }
