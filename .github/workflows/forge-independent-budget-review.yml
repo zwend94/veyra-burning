@@ -1,0 +1,77 @@
+name: Review only — Forge independent paired standard resource budgets
+on:
+  push:
+    branches: [review/forge-independent-paired-budget]
+permissions:
+  contents: read
+jobs:
+  budget:
+    name: Exact unchanged standard budget (${{ matrix.side }}, ${{ matrix.device }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - side: baseline
+            device: phone
+            ref: 59bd33c8990fc388b392abe32cc83055ccc8b23f
+          - side: baseline
+            device: desktop
+            ref: 59bd33c8990fc388b392abe32cc83055ccc8b23f
+          - side: candidate
+            device: phone
+            ref: 7bb1a3f3c1c08b70f6fdc7a21940b32e4fe087f0
+          - side: candidate
+            device: desktop
+            ref: 7bb1a3f3c1c08b70f6fdc7a21940b32e4fe087f0
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        id: pw
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install existing fixture browser
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Unchanged standard budget and unforced heap
+        env:
+          PIN: ${{ matrix.ref }}
+          DEVICE: ${{ matrix.device }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$PIN"
+          mkdir -p review-evidence
+          git log -1 --format='%H %T' > review-evidence/source.txt
+          git hash-object tests/budget.cjs > review-evidence/fixture-blob.txt
+          test "$(cat review-evidence/fixture-blob.txt)" = 54fa0b74b19faae19c26dab4d7eae5c951a59de0
+          set +e
+          timeout 660 node tests/budget.cjs "$DEVICE" 2>&1 | tee review-evidence/budget.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          printf '%s\n' "$rc" > review-evidence/actual-exit.txt
+          cp "tests/shots/budget-$DEVICE.json" review-evidence/ 2>/dev/null || true
+          exit "$rc"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: forge-independent-budget-${{ matrix.side }}-${{ matrix.device }}
+          path: review-evidence/
+          if-no-files-found: warn
+          retention-days: 7
+      - if: always()
+        run: echo 'Review only, exact unchanged standard software budgets, no forced garbage collection, actual nonzero verdict propagated. Never merge diagnostic branch.' >> "$GITHUB_STEP_SUMMARY"
