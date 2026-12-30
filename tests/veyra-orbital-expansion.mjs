@@ -100,6 +100,13 @@ const restore=()=>{const saved=unstow(disk.read(1),CAP,e=>def(e?.id)?.kind!=='qu
 const expected=d=>V3(4650,2150,350).add(V3(...offsets[d%offsets.length]));
 try {
 Date.now=()=>day*DAY+1000;
+desk.f();const oldSessionOffer=dialog.opts.find(o=>o.t.startsWith('Take today'));assert.ok(oldSessionOffer);
+const oldSessionArchive=dialog.opts.find(o=>o.t==='Review survey archive');
+assert.ok(disk.write(1,stow({v:2,story:1,ship:'kestrel',last:YARD_ID,lastZone:'space',credits:G.credits,flags:G.flags,rpgx:{rpg:rpgSave(),journal:journalSave()}})));
+restore();const afterContinue=dialog,preOfferCredits=G.credits;
+oldSessionOffer.f();assert.equal(operationStage(G.flags,'space',RUN),0,'same-place same-day Continue must not allow an obsolete standing offer to start a run');
+assert.equal(saves,0);assert.equal(G.credits,preOfferCredits);
+oldSessionArchive.f();assert.equal(dialog,afterContinue,'obsolete archive offer cannot reopen UI after Continue');
 desk.f();const stale=dialog.opts.find(o=>o.t.startsWith('Take today'));assert.ok(stale,'a settled desk offers today\'s standing run');
 const before=G.credits;stale.f();assert.equal(saves,1);assert.equal(operationStage(G.flags,'space',RUN),1);assert.equal(runDay(G.flags,'space',RUN),day);
 const run=exp.chart().find(q=>q.id===RUN);assert.ok(run?.p.equals(expected(day)),'new day uses the accepted UTC day, not module initialization');
@@ -122,12 +129,15 @@ G.mode='foot';G.player.pos.copy(rear.body.p).y+=1.1;desk.f();assert.equal(saves,
 assert.equal(G.credits,before+Math.round(420*.4));assert.equal(operationStage(G.flags,'space',RUN),4);assert.equal(operationStage(G.flags,'space','crown-transit-receipt'),4);
 assert.deepEqual(cleanOrbitalRuns(G.flags.orbitalRuns),{space:{[RUN]:day}});assert.deepEqual(cleanOrbitalRuns({space:{'Bad Id':5,[RUN]:-1,x:'7'},'X':{a:3}}),{});
 desk.f();assert.ok(dialog.opts.some(o=>o.t.startsWith('Take today')),'a new day posts a new run');
-stale.f();assert.equal(saves,4,'yesterday’s offer cannot accept today’s run');
+dialog.opts.find(o=>o.t==='Review survey archive').f();const oldArchiveBack=dialog.opts.find(o=>o.t==='Back to dispatch');
+desk.f();stale.f();assert.equal(saves,4,'yesterday’s offer cannot accept today’s run');
 const take=dialog.opts.find(o=>o.t.startsWith('Take today'));take.f();take.f();assert.equal(saves,5,'one acceptance per day');
 const next=exp.chart().find(q=>q.id===RUN);assert.ok(next.p.equals(expected(day+1))&&!next.p.equals(run.p),'new day rotates the actual canister');
 G.mode='fly';G.veh.pos.copy(next.p);G.player.pos.copy(next.p);exp.update(.03,next.p);
 assert.equal(operationStage(G.flags,'space',RUN),2);assert.ok(exp.marker().pos.equals(next.p)&&rec.pos.equals(next.p));
-rec.f();G.mode='foot';G.player.pos.copy(rear.body.p).y+=1.1;desk.f();restore();
+rec.f();restore();G.mode='foot';G.player.pos.copy(rear.body.p).y+=1.1;
+oldArchiveBack.f();assert.equal(operationStage(G.flags,'space',RUN),3,'old archive Back must not turn in restored same-place cargo');assert.equal(saves,7);assert.equal(G.credits,before+Math.round(420*.4));
+desk.f();restore();
 assert.equal(G.credits,before+2*Math.round(420*.4));assert.equal(saves,8);
 assert.ok(exp.chart().find(q=>q.id==='crown-transit-receipt').p.equals(V3(4650,2150,350)),'the handle never mutates the original story site');
 desk.f();assert.ok(!dialog.opts.some(o=>o.t.startsWith('Take today')),'one standing run a day');desk.f();assert.equal(G.credits,before+2*Math.round(420*.4),'no second payment');
