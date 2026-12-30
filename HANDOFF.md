@@ -1,5 +1,13 @@
 # Current verified takeover handoff — 2026-12-29
 
+## Sevenbridge heap check, 2026-12-30
+
+Main has the problem, so it does not come from #502. Branch `claude/sevenbridge-heap` lowers the trip's peak from 281–322 MB to 252–258, but `chandra-seven-browser` can still read over 245 on desktop. Evidence and wrong turns: [QA](QA_REPORT.md#sevenbridge-heap-check-main-has-the-problem-partly-fixed--2026-12-30).
+
+- **Owner decision needed.** The check reads one unforced moment, so it mostly measures when the browser last collected. A steadier check would read live memory after a forced collection (179 MB today) and the peak over the trip. That changes an acceptance check, so it was not done. Hosted browser jobs are advisory; both main and this branch passed there.
+- **If you build geometry:** hand back working arrays with `freeBuffer` or `freeReplaced` in `js/static-buffers.js`, only when nothing will read them again. Meshes that share arrays go through `holdArrays` and `dropArrays`. Run `node-freed-buffers`.
+- **#502** changes `js/core.js`, `js/people.js`, `js/capitals.js` and `js/hull-stream.js` too. Whichever merges second must keep both sides, then run `node-freed-buffers` and `node-orbit-stream`. The #502 handoff's suggestion to start with the city chunks is superseded by this section.
+
 ## Mission tracking — remaining follow-up (2026-12-30)
 
 Unified mission HUD, objective diamonds, map Missions tab and pause-menu journal are in (see [QA](QA_REPORT.md#unified-mission-tracking-hud-map-missions-tab-and-journal--2026-12-30)). Owner decision: live Convergence activation is not a blocker for this change. **Follow-up:** the live Convergence events (`cv_*` jobs and `cv.waiting()` in `js/convergence.js`) must be folded into the highest-tier mission/objective campaign type, so they present with the top campaign class rather than depending on separate class precedence in `js/mission-presentation.js` (`classifyJob`, `classifyStory`); until then their pink colouring is unit-tested only, not seen in live play. Also open: act-world (blue) live check, narrow-portrait short headings, journal givers beyond story/Convergence/five side quests, and tests for map pin shapes, filters and "Show on map" focus. Owner confirmed global hide removes only class-tagged mission objectives, never waypoints, enemies or the witness.

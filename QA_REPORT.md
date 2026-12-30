@@ -1,4 +1,29 @@
 
+## Sevenbridge heap check: main has the problem, partly fixed — 2026-12-30
+
+Software Chromium in a 4-core container, plus one GitHub-hosted run. No physical device. `chandra-seven-browser` allows 245 MB on desktop and 260 MB on touch at the notice board, read without forcing a collection. The ceilings were not changed.
+
+**Main fails it by chance.** After a forced collection the town holds 179 MB every time (JavaScript 51, buffers 118, browser 10). The rest of a reading is garbage, so the result depends on when the browser last collected.
+
+| Reading, MB | Main | This change |
+|---|---|---|
+| Peak over the trip, desktop, alone (5 runs each) | 281, 292, 292, 310, 322 | 252, 252, 253, 257, 258 |
+| At the notice board, desktop, alone (8 each) | 209, 213, 213, 218, 218, 223, 300, 322 | 241, 243, 243, 244, 244, 253, 256, 257 |
+| At the notice board, desktop, two browsers at once (6 each) | 240, 251, 294, 300, 304, 317 | 198, 241, 242, 260, 263, 268 |
+| At the notice board, touch (ceiling 260), two browsers at once (2 pairs) | 298, 310 | 242, 258 |
+| GitHub-hosted job, desktop / touch (1 run each) | 189 / 242, pass | 228 / 245, pass |
+
+**Not fully fixed.** The peak is 29 to 64 MB lower and the worst reading fell from 322 to 268. The check can still fail: alone, 3 of 8 readings were over 245 here against 2 of 8 on main. Main reads lower when its own buffer churn happens to trigger a collection just before the reading; without the churn the browser collects less often. What is left is ordinary JavaScript garbage (up to about 50 MB) and canvas and page objects (about 20 MB), spread over many small sources.
+
+**What was wasted.** Flying from Halden to Sevenbridge dropped 99.9 MB of typed arrays; 37.9 MB after the hull and city changes, before figures and shared hulls were added. Sources: merging and indexing kits, one-off and shared orbit hulls, figure templates, interior batches.
+
+**Unchanged output.** All 154 selected Tier 1 jobs pass. Sevenbridge's geometry, instances and 2,334 collision boxes hash the same as main's (`015c882ae33a62dd`). 20,000 ray and sphere queries on a test road answer the same. In a running game, no geometry in the scene had a freed array at Halden, in orbit, at Chandra or back. `node-freed-buffers` guards this and was seen to fail with the two obvious mistakes put in.
+
+**Mistakes worth knowing.**
+- The first guess, that Sevenbridge's city chunks were the main cause, was wrong: fixing only those changed nothing measurable. Trace first: `node tools/heap-probe.cjs --buffers`.
+- Reusing the minimap's gradient and rows made its memory slightly worse, so it was taken out.
+- Readings with two browsers running made the change look like a complete fix. Readings alone showed it was not. Compare both ways, and compare peaks.
+
 ## Unified mission tracking HUD, map Missions tab and journal — 2026-12-30
 
 Software Chromium only; no physical device and no visual sign-off. Passing: `tests/mission-presentation.mjs` (13), `objective-tracker.cjs`, `mission-hud.cjs` desktop/phone/phone-wide (class colours, tracker 340x79 desktop, 117x134 expanded phone, 240x32 landscape: all within 30% x 40%; per-category collapse and persistence; `;` and the Missions button hide panels and diamonds and keep collapse; Missions button adjacent to More; no overlap with health, radar or touch controls; map tab filters and 6 pins; journal default view), `map.cjs`, `map-planets.cjs`, `desktop-edge-markers.cjs`, `flight-coach-visibility.cjs`, `mobile-ux.cjs` phone and phone-wide, `opening.cjs`. Existing tests changed on purpose: touch categories expand independently; the category header replaces the per-card restore button. Not verified (owner: live Convergence activation is not a blocker; folding those events into the top campaign tier is a follow-up): Convergence (pink) and act-world (blue) classes in live play, save reload and travel marker rebuild, performance budgets, 117 px portrait legibility, journal givers beyond story, Convergence, the five side quests and the current world's campaign. Presentation only: no save field, progression or reward changed; preferences are in localStorage `vb.mission-hud.v1`. Zenith coverage: exception, UI-only.
