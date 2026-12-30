@@ -3152,6 +3152,486 @@
       "status": "Native Cinder Dock service recess; software and physical verification tracked separately"
     },
     {
+      "id": "civic-skycab",
+      "path": "assets/vehicles/civic-skycab.glb",
+      "format": "glb",
+      "title": "Civic skycab",
+      "family": "civilian-vehicle",
+      "facing": "-Z",
+      "use": "Open-sided hover cab with three seats and roof sign. Visual civilian craft; consumer owns movement and collision.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-vehicles.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-vehicles.mjs",
+      "bytes": 17064,
+      "sha256": "41db986e35fa6457a41ec517a374b97974d8141c9a323fa4697bdcd6e420a05b",
+      "triangles": 780,
+      "draws": 3,
+      "dimensionsM": [
+        2.6,
+        2.856,
+        4.76
+      ],
+      "boundsM": [
+        [
+          -1.3,
+          0,
+          -2.33
+        ],
+        [
+          1.3,
+          2.856,
+          2.43
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.3,
+          0,
+          -2.33
+        ],
+        "max": [
+          1.3,
+          2.856,
+          2.43
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "civic-skycab-medium",
+      "path": "assets/vehicles/civic-skycab-medium.glb",
+      "format": "glb",
+      "title": "Civic skycab — medium detail",
+      "family": "civilian-vehicle",
+      "facing": "-Z",
+      "use": "Near-field medium detail for civic-skycab inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-vehicles.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-vehicles.mjs",
+      "bytes": 29516,
+      "sha256": "0632252eeea79e673f63ce9a9dce2a5e93d1e60edef5ac94720583c2efc70e38",
+      "triangles": 1508,
+      "draws": 3,
+      "dimensionsM": [
+        2.6,
+        2.856,
+        4.76
+      ],
+      "boundsM": [
+        [
+          -1.3,
+          0,
+          -2.33
+        ],
+        [
+          1.3,
+          2.856,
+          2.43
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.3,
+          0,
+          -2.33
+        ],
+        "max": [
+          1.3,
+          2.856,
+          2.43
+        ]
+      },
+      "variantOf": "civic-skycab",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; civic-skycab remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "civic-skycab-high",
+      "path": "assets/vehicles/civic-skycab-high.glb",
+      "format": "glb",
+      "title": "Civic skycab — high detail",
+      "family": "civilian-vehicle",
+      "facing": "-Z",
+      "use": "Near-field high detail for civic-skycab inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-vehicles.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-vehicles.mjs",
+      "bytes": 43484,
+      "sha256": "02b9216910742f831aa1b3b95f0a622dada9488e52cb646ffa71037d2b580fb5",
+      "triangles": 2236,
+      "draws": 3,
+      "dimensionsM": [
+        2.6,
+        2.856,
+        4.76
+      ],
+      "boundsM": [
+        [
+          -1.3,
+          0,
+          -2.33
+        ],
+        [
+          1.3,
+          2.856,
+          2.43
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.3,
+          0,
+          -2.33
+        ],
+        "max": [
+          1.3,
+          2.856,
+          2.43
+        ]
+      },
+      "variantOf": "civic-skycab",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; civic-skycab remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "freight-hauler",
+      "path": "assets/vehicles/freight-hauler.glb",
+      "format": "glb",
+      "title": "Street freight hauler",
+      "family": "civilian-vehicle",
+      "facing": "-Z",
+      "use": "Cab-forward hover flatbed with lashed cargo. Visual civilian craft; consumer owns movement and collision.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-vehicles.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-vehicles.mjs",
+      "bytes": 19016,
+      "sha256": "6285f5647edd9b9219be02493fbdec2e5f9ed7a5b7cb8c5b6a555bc88c26dce7",
+      "triangles": 872,
+      "draws": 3,
+      "dimensionsM": [
+        3,
+        2.55,
+        6.16
+      ],
+      "boundsM": [
+        [
+          -1.5,
+          0,
+          -2.93
+        ],
+        [
+          1.5,
+          2.55,
+          3.23
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.5,
+          0,
+          -2.93
+        ],
+        "max": [
+          1.5,
+          2.55,
+          3.23
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "freight-hauler-medium",
+      "path": "assets/vehicles/freight-hauler-medium.glb",
+      "format": "glb",
+      "title": "Street freight hauler — medium detail",
+      "family": "civilian-vehicle",
+      "facing": "-Z",
+      "use": "Near-field medium detail for freight-hauler inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-vehicles.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-vehicles.mjs",
+      "bytes": 36972,
+      "sha256": "301a0ef50e7f76a5b181cada604f3351758bf113d31c7677880aa13e600483e2",
+      "triangles": 1864,
+      "draws": 3,
+      "dimensionsM": [
+        3,
+        2.55,
+        6.16
+      ],
+      "boundsM": [
+        [
+          -1.5,
+          0,
+          -2.93
+        ],
+        [
+          1.5,
+          2.55,
+          3.23
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.5,
+          0,
+          -2.93
+        ],
+        "max": [
+          1.5,
+          2.55,
+          3.23
+        ]
+      },
+      "variantOf": "freight-hauler",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; freight-hauler remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "freight-hauler-high",
+      "path": "assets/vehicles/freight-hauler-high.glb",
+      "format": "glb",
+      "title": "Street freight hauler — high detail",
+      "family": "civilian-vehicle",
+      "facing": "-Z",
+      "use": "Near-field high detail for freight-hauler inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-vehicles.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-vehicles.mjs",
+      "bytes": 50720,
+      "sha256": "db8dfe73b66c83e42c615cffaeab7398a778e19253929dcbff682dfcf33b1c08",
+      "triangles": 2580,
+      "draws": 3,
+      "dimensionsM": [
+        3,
+        2.55,
+        6.16
+      ],
+      "boundsM": [
+        [
+          -1.5,
+          0,
+          -2.93
+        ],
+        [
+          1.5,
+          2.55,
+          3.23
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.5,
+          0,
+          -2.93
+        ],
+        "max": [
+          1.5,
+          2.55,
+          3.23
+        ]
+      },
+      "variantOf": "freight-hauler",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; freight-hauler remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "crew-bus",
+      "path": "assets/vehicles/crew-bus.glb",
+      "format": "glb",
+      "title": "Crew transit bus",
+      "family": "civilian-vehicle",
+      "facing": "-Z",
+      "use": "Open-glazed hover bus with a driver seat and ten passenger seats. Visual civilian craft; consumer owns movement and collision.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-vehicles.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-vehicles.mjs",
+      "bytes": 28620,
+      "sha256": "707335c70f7cb2f1b9a0f0b1ad30bd1c5eb4c36595d5437178a939b187f202f1",
+      "triangles": 1384,
+      "draws": 3,
+      "dimensionsM": [
+        3.2,
+        3.307,
+        7.13
+      ],
+      "boundsM": [
+        [
+          -1.6,
+          0,
+          -3.48
+        ],
+        [
+          1.6,
+          3.307,
+          3.65
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.6,
+          0,
+          -3.48
+        ],
+        "max": [
+          1.6,
+          3.307,
+          3.65
+        ]
+      },
+      "lod": "single level",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "crew-bus-medium",
+      "path": "assets/vehicles/crew-bus-medium.glb",
+      "format": "glb",
+      "title": "Crew transit bus — medium detail",
+      "family": "civilian-vehicle",
+      "facing": "-Z",
+      "use": "Near-field medium detail for crew-bus inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-vehicles.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-vehicles.mjs",
+      "bytes": 48960,
+      "sha256": "b1ead92242c594d1084f859abcf705ab2ba931fadb44f499308014d736f3be9d",
+      "triangles": 2560,
+      "draws": 3,
+      "dimensionsM": [
+        3.2,
+        3.307,
+        7.13
+      ],
+      "boundsM": [
+        [
+          -1.6,
+          0,
+          -3.48
+        ],
+        [
+          1.6,
+          3.307,
+          3.65
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.6,
+          0,
+          -3.48
+        ],
+        "max": [
+          1.6,
+          3.307,
+          3.65
+        ]
+      },
+      "variantOf": "crew-bus",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; crew-bus remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
+      "id": "crew-bus-high",
+      "path": "assets/vehicles/crew-bus-high.glb",
+      "format": "glb",
+      "title": "Crew transit bus — high detail",
+      "family": "civilian-vehicle",
+      "facing": "-Z",
+      "use": "Near-field high detail for crew-bus inside the identical envelope.",
+      "creator": "Veyra Burning contributors",
+      "license": "Apache-2.0",
+      "attribution": "Project LICENSE applies; no separate third-party credit.",
+      "source": "tools/build-civilian-vehicles.mjs",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/build-civilian-vehicles.mjs",
+      "bytes": 69888,
+      "sha256": "3efc0af28f9191955f1038f0fc64a3cfea94aa87905d6d2155f79d729cecc0ee",
+      "triangles": 3700,
+      "draws": 3,
+      "dimensionsM": [
+        3.2,
+        3.307,
+        7.13
+      ],
+      "boundsM": [
+        [
+          -1.6,
+          0,
+          -3.48
+        ],
+        [
+          1.6,
+          3.307,
+          3.65
+        ]
+      ],
+      "animations": [],
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.6,
+          0,
+          -3.48
+        ],
+        "max": [
+          1.6,
+          3.307,
+          3.65
+        ]
+      },
+      "variantOf": "crew-bus",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; crew-bus remains canonical",
+      "optimization": "Compact profile: flat shading without stored normals, 16-bit vertex colour, at most three materials, no textures, lazy loading.",
+      "status": "rendered in the workbench with software WebGL; physical-device acceptance pending"
+    },
+    {
       "id": "compact-port-upper",
       "path": "assets/buildings/compact-port-upper.glb",
       "format": "glb",

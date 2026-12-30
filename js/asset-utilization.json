@@ -650,5 +650,17 @@
   "kharuun-front-spice": {
     "status": "Exception",
     "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "civic-skycab": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "freight-hauler": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
+  },
+  "crew-bus": {
+    "status": "Exception",
+    "locations": "Unplaced by design: built for the redesigned architecture to place; see the frontage kit note."
   }
 }
