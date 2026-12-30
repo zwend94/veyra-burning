@@ -22,6 +22,13 @@ export const rows = Object.fromEntries([
   ...figure('lord-malek', 'Lord Malek', 'Prologue visitor and duellist, and the Act I audience projection; driven by the shared people.js joints.'),
   ...figure('carnivorous', 'Carnivorous', 'The player character on foot, the gear preview and the prologue pilot; driven by the shared people.js joints, recoloured by the wardrobe.'),
   ...figure('odessa', 'Odessa Pell', 'The shipwright at her Halden Terrace station and in conversation; driven by the shared people.js joints.'),
+  ...TIERS.map((label, qualityTier) => [qualityTier ? `townsfolk-${label}` : 'townsfolk', {
+    ...(qualityTier ? { variantOf: 'townsfolk' } : {}), qualityTier, category: 'character', profile: 'gltf2', path: `characters/townsfolk${qualityTier ? '-' + label : ''}`,
+    family: 'cast', title: `Townsfolk kit${qualityTier ? ' — ' + label : ''}`, facing: '+Z', use: 'Every walking person of every crowd: js/crowd-figure.js draws all of them from this one mesh, each showing their own modules.', collision: false,
+    source: 'tools/character/townsfolk.py', sourceUrl: 'https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py', provenance,
+    lod: `${label} of four tiers sharing joints, bounds, twenty-four modules, two face and build targets and one draw`,
+    optimization: 'Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.', status: 'Native instanced crowd; acceptance tracked in QA_REPORT.md',
+  }]),
   // Compact rigid merchant variants, not skinned hero models. The original
   // generator is pinned; the native Metro consumer admits one replacement.
   ...['medium','high'].map(label => [`market-vendor-${label}`, {

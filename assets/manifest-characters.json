@@ -697,6 +697,237 @@
       "status": "Native skinned figure; acceptance tracked in QA_REPORT.md"
     },
     {
+      "id": "townsfolk",
+      "path": "assets/characters/townsfolk.glb",
+      "format": "glb",
+      "title": "Townsfolk kit",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Every walking person of every crowd: js/crowd-figure.js draws all of them from this one mesh, each showing their own modules.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/townsfolk.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
+      "bytes": 29812,
+      "sha256": "71fdecac8cb3300b0307faf9faf9557af8d653cf47515618942239c736eeb770",
+      "triangles": 1416,
+      "draws": 1,
+      "geometryBytes": 58696,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.306,
+          0.001,
+          -0.271
+        ],
+        [
+          0.306,
+          1.874,
+          0.238
+        ]
+      ],
+      "dimensionsM": [
+        0.612,
+        1.873,
+        0.509
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "qualityTier": 0,
+      "lod": "low of four tiers sharing joints, bounds, twenty-four modules, two face and build targets and one draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "townsfolk-medium",
+      "path": "assets/characters/townsfolk-medium.glb",
+      "format": "glb",
+      "title": "Townsfolk kit — medium",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Every walking person of every crowd: js/crowd-figure.js draws all of them from this one mesh, each showing their own modules.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/townsfolk.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
+      "bytes": 66880,
+      "sha256": "964fb086a5dd5b2180fc2590db34c15047496299eceb6752e36b1bdc642695f6",
+      "triangles": 3878,
+      "draws": 1,
+      "geometryBytes": 153680,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.306,
+          0.001,
+          -0.271
+        ],
+        [
+          0.306,
+          1.874,
+          0.238
+        ]
+      ],
+      "dimensionsM": [
+        0.612,
+        1.873,
+        0.509
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "townsfolk",
+      "qualityTier": 1,
+      "lod": "medium of four tiers sharing joints, bounds, twenty-four modules, two face and build targets and one draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "townsfolk-high",
+      "path": "assets/characters/townsfolk-high.glb",
+      "format": "glb",
+      "title": "Townsfolk kit — high",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Every walking person of every crowd: js/crowd-figure.js draws all of them from this one mesh, each showing their own modules.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/townsfolk.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
+      "bytes": 141972,
+      "sha256": "3b3d8c23b0fc0112397e82e4d9f77831b32d6132729a639bc84c600d2f94acd2",
+      "triangles": 9867,
+      "draws": 1,
+      "geometryBytes": 349202,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.306,
+          0.001,
+          -0.271
+        ],
+        [
+          0.306,
+          1.874,
+          0.238
+        ]
+      ],
+      "dimensionsM": [
+        0.612,
+        1.873,
+        0.509
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "townsfolk",
+      "qualityTier": 2,
+      "lod": "high of four tiers sharing joints, bounds, twenty-four modules, two face and build targets and one draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd; acceptance tracked in QA_REPORT.md"
+    },
+    {
+      "id": "townsfolk-ultra",
+      "path": "assets/characters/townsfolk-ultra.glb",
+      "format": "glb",
+      "title": "Townsfolk kit — ultra",
+      "family": "cast",
+      "facing": "+Z",
+      "use": "Every walking person of every crowd: js/crowd-figure.js draws all of them from this one mesh, each showing their own modules.",
+      "creator": "MakeHuman team (base body); Veyra Burning contributors (design, clothing, hair, maps, rig fit)",
+      "license": "CC0-1.0",
+      "attribution": "Body base: MakeHuman hm08 mesh and targets, CC0 1.0. No attribution required; credited voluntarily.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip",
+      "sourceSha256": "c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad",
+      "sourceFiles": [
+        "data/3dobjs/base.obj",
+        "data/rigs/standard/rig.default.json",
+        "data/rigs/standard/weights.default.json",
+        "data/targets (exact list and digests: docs/asset-fidelity/characters/makehuman-inputs.json)"
+      ],
+      "source": "tools/character/townsfolk.py",
+      "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
+      "bytes": 327300,
+      "sha256": "8020353e2462ad16d3fb6bb196e3f13d646f3dc4c2950b33c9db81b8ed555899",
+      "triangles": 25526,
+      "draws": 1,
+      "geometryBytes": 848968,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.306,
+          0.001,
+          -0.271
+        ],
+        [
+          0.306,
+          1.874,
+          0.238
+        ]
+      ],
+      "dimensionsM": [
+        0.612,
+        1.873,
+        0.509
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "character",
+      "collision": {
+        "type": "none"
+      },
+      "variantOf": "townsfolk",
+      "qualityTier": 3,
+      "lod": "ultra of four tiers sharing joints, bounds, twenty-four modules, two face and build targets and one draw",
+      "optimization": "Per-module simplification, quantized attributes and meshopt compression; vertex colour only, no textures.",
+      "status": "Native instanced crowd; acceptance tracked in QA_REPORT.md"
+    },
+    {
       "id": "market-vendor-medium",
       "path": "assets/characters/market-vendor-medium.glb",
       "format": "glb",
