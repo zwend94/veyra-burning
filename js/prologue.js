@@ -311,8 +311,13 @@ export function createPrologue(engine) {
       const lesson = stage === 'chart' ? (G.skip?.name === 'Kharuun' ? 'jumping' : G.zone === engine.destinationOrbit() ? 'approach' : 'chart')
         : stage === 'landing' && G.mode === 'auto' ? 'touchdown' : stage;
       const [text, sub, touch, keys, pad, coach] = TEXT[lesson];
+      let guidance = sub;
+      if (lesson === 'landing' && G.mode === 'fly' && !G.crossing && landingCraft && G.veh === landingCraft) {
+        const p = landingCraft.pos, distance = Math.hypot(p.x - GROUND_START[0], p.z - GROUND_START[1]);
+        if (!landingNear(p) && p.y - height(p.x, p.z) <= 30) guidance = `Move closer to the Landing flats marker (${Math.ceil(distance)} m away). Enter the 16 m landing circle; use Land when it appears.`;
+      }
       const chapter = STAGES.indexOf(stage);
-      return { title: PROLOGUE_TITLE, text, sub: `Scene ${chapter + 1} of ${STAGES.length} · ${sub}`, hint: G.hints === false || !keys ? null : {
+      return { title: PROLOGUE_TITLE, text, sub: `Scene ${chapter + 1} of ${STAGES.length} · ${guidance}`, hint: G.hints === false || !keys ? null : {
         keys: [[({ touch, keys: keys.replace('keyboard aim', aimKeyLabel()), pad })[device()], lesson === 'chart' ? 'Chart and jump' : 'Controls']], coach,
       } };
     },
