@@ -19,9 +19,9 @@ async function verifyGuideCoach(tag='wide'){
      const mark=[...document.querySelectorAll('.flight-markers .mk:not([hidden])')].find(el=>el.innerText.includes('Guide ring'));
      const marker=rect(mark?.querySelector('span')),hint=rect(panel.querySelector('.hint')),hide=rect(panel.querySelector('.objective-hide')),banner=rect(document.querySelector('.banner.subtitle:not([hidden])'));
      const overlap=(a,b)=>a&&b&&Math.min(a[2],b[2])-Math.max(a[0],b[0])>1&&Math.min(a[3],b[3])-Math.max(a[1],b[1])>1;
-     const controls=[...document.querySelectorAll('.tb,#tl-thr,#tl-stick i')].filter(e=>e.offsetParent).map(e=>[e.dataset.act||e.id||'stick',rect(e)]);
+     const controls=[...document.querySelectorAll('.tb,#tl-thr,#tl-thr > span,#tl-thr > small,#tl-stick i')].filter(e=>e.offsetParent).map(e=>[e.dataset.act||e.id||(e.parentElement.id==='tl-thr'?'speed-'+e.tagName.toLowerCase():'stick'),rect(e)]);
      const inside=(a,b)=>!!(a&&b&&a[0]>=b[0]-1&&a[1]>=b[1]-1&&a[2]<=b[2]+1&&a[3]<=b[3]+1);
-     const ringRect=[x0,y0,x1,y1];return {viewport:[innerWidth,innerHeight],stage:VB.prologue.stage,alive:VB.P.alive,card,ret,marker,hint,hide,banner,ring:ringRect,text:panel.innerText,clip,raw,hintVisible:inside(hint,card),hideVisible:inside(hide,card)&&hide[3]-hide[1]>=43.5&&panel.querySelector('.objective-hide').contains(document.elementFromPoint((hide[0]+hide[2])/2,(hide[1]+hide[3])/2)),coveredRing:!!overlap(card,ringRect),coveredReticle:!!overlap(card,ret),coveredMarker:!!overlap(card,marker),bannerOverCard:!!overlap(banner,card),controlsOverCard:controls.filter(([,r])=>overlap(card,r)).map(([id])=>id)};
+     const ringRect=[x0,y0,x1,y1];return {viewport:[innerWidth,innerHeight],stage:VB.prologue.stage,alive:VB.P.alive,card,ret,marker,hint,hide,banner,ring:ringRect,text:panel.innerText,clip,raw,speedLabel:rect(document.querySelector('#tl-thr > span')),scrollable:panel.parentElement.scrollHeight>panel.parentElement.clientHeight,hintVisible:inside(hint,card),hideVisible:inside(hide,card)&&hide[3]-hide[1]>=43.5&&panel.querySelector('.objective-hide').contains(document.elementFromPoint((hide[0]+hide[2])/2,(hide[1]+hide[3])/2)),coveredRing:!!overlap(card,ringRect),coveredReticle:!!overlap(card,ret),coveredMarker:!!overlap(card,marker),bannerOverCard:!!overlap(banner,card),controlsOverCard:controls.filter(([,r])=>overlap(card,r)).map(([id])=>id)};
    });console.log(label+' '+JSON.stringify(z));await p.shot('qa02-coach-'+tag+'-'+label);return z;
  }
  try{
@@ -32,7 +32,7 @@ async function verifyGuideCoach(tag='wide'){
    await p.sim(.2);await p.waitForTimeout(500);
    const first=await state('initial');await p.waitForTimeout(8000);await p.sim(.2);const later=await state('later');
    const assert=require('node:assert/strict');
-   const clear=s=>{assert.ok(s.alive&&s.hintVisible&&s.hideVisible&&s.ret&&s.marker&&/Speed slider/.test(s.text),'actual lesson and Hide visible '+JSON.stringify(s));assert.ok(!s.coveredRing&&!s.coveredReticle&&!s.coveredMarker&&!s.bannerOverCard&&!s.controlsOverCard.length,'actual ring/reticle/marker/banner and touch controls stay clear '+JSON.stringify(s));};
+   const clear=s=>{assert.ok(s.alive&&s.hintVisible&&s.hideVisible&&s.ret&&s.marker&&s.speedLabel&&/Speed slider/.test(s.text),'actual lesson and Hide visible '+JSON.stringify(s));assert.ok(!s.coveredRing&&!s.coveredReticle&&!s.coveredMarker&&!s.bannerOverCard&&!s.controlsOverCard.length,'actual ring/reticle/marker/banner and touch controls stay clear '+JSON.stringify(s));};
    clear(first);clear(later);
    await p.locator('.tl .obj:not(.job) .objective-hide').tap();await p.sim(.1);
    assert.ok(await p.locator('.objective-restore[aria-label="Mission"]').isVisible(),'manual Hide preserves restoration control');

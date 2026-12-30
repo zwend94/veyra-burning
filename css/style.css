@@ -837,6 +837,15 @@ body.touch[data-mode="fly"] #hud .obj[data-flight-lesson="true"] small { grid-ro
     width: min(280px, calc(100vw - var(--flight-banner-left) - 225px - env(safe-area-inset-right, 0px)));
   }
 }
+/* The Speed caption sits above the slider box. Reserve that real label too
+   on ordinary wide phones, without reducing the existing 44px Hide target. */
+@media (orientation: landscape) and (min-width: 651px) and (max-height: 560px) {
+  body.touch[data-mode="fly"] { --flight-coach-bottom: calc(var(--flight-floor) + 12px + 150px + 20px); }
+  body.touch[data-mode="fly"] #hud .obj[data-flight-lesson="true"] { padding-top: 3px; padding-bottom: 3px; }
+  body.touch[data-mode="fly"] #hud .obj[data-flight-lesson="true"] p { margin: 0; line-height: 1.2; }
+  body.touch[data-mode="fly"] #hud .obj[data-flight-lesson="true"] small { line-height: 1.15; }
+  body.touch[data-mode="fly"] #hud .obj[data-flight-lesson="true"] em { font-size: 14px; }
+}
 @media (orientation: landscape) and (max-width: 650px) and (max-height: 560px) {
   body.touch[data-mode="fly"] { --flight-coach-top: calc(96px + var(--safe-t)); --flight-coach-bottom: calc(var(--flight-floor) + 12px + 150px); }
   body.touch[data-mode="fly"] #hud .obj[data-flight-lesson="true"] { padding-top: 0; padding-bottom: 0; }
