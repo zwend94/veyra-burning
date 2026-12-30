@@ -1,0 +1,141 @@
+name: Chandra deferred surface native and actual acceptance (review only)
+on:
+  push:
+    branches: [diagnostic/chandra-deferred-surface-20261230]
+permissions:
+  contents: read
+jobs:
+  orbital-comparison:
+    name: Chandra deferred surface ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        profile: [native, desktop, phone, recovery]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 998f7bed0977f0feb90d40c2f33283ad5556736f
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned Chromium
+        if: matrix.profile != 'native'
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser
+        if: matrix.profile != 'native'
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Exact native Chandra and seven-bridge full regressions
+        if: matrix.profile == 'native'
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "998f7bed0977f0feb90d40c2f33283ad5556736f"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          node --check --input-type=module < js/chandra.js
+          node tests/chandra.mjs 2>&1 | tee ci-results/chandra-native.log
+          node tests/chandra-seven.mjs 2>&1 | tee ci-results/seven-native.log
+          node tests/zone-session.mjs 2>&1 | tee ci-results/zone-session.log
+          node tests/world-lifecycle.mjs 2>&1 | tee ci-results/lifecycle.log
+          node tests/residence-stash.mjs 2>&1 | tee ci-results/residence-native.log
+      - name: Actual ordinary registered dock launch, descent and landing
+        if: matrix.profile == 'desktop' || matrix.profile == 'phone'
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "998f7bed0977f0feb90d40c2f33283ad5556736f"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          # Review-only bounded selection of the existing exact native flight fixture.
+          sed "s/\[\['elyndra','crownwater'\],\['chandra','chandra-votive'\],\['habes','glassmere'\]\]/[['chandra','chandra-votive']]/" tests/native-orbital-flight.cjs > tests/chandra-deferred-flight-review.cjs
+          grep -F "for(const [id,landing] of [['chandra','chandra-votive']])" tests/chandra-deferred-flight-review.cjs
+          node tests/chandra-deferred-flight-review.cjs "$PROFILE" 2>&1 | tee ci-results/chandra-flight.log
+      - name: Cold boot registry, refusal, retry, stable Continue and build rollback
+        if: matrix.profile == 'recovery'
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "998f7bed0977f0feb90d40c2f33283ad5556736f"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          cat > tests/chandra-deferred-recovery-review.cjs <<'EOF'
+          const assert=require('node:assert/strict'),{open}=require('./lib.cjs');
+          (async()=>{
+            const[b,p]=await open({w:960,h:540});
+            const state=()=>p.evaluate(async()=>{
+              const {G,P}=VB,{zoneRoot}=await import('/js/world.js');for(let i=0;i<30;i++)VB.step(1/60);VB.draw();
+              return {zone:G.zone,mode:G.mode,last:G.last,lastZone:G.lastZone,alive:P.alive,credits:G.credits,busy:!!G.crossing,y:Math.round(P.pos.y),chandraRoot:zoneRoot('chandra').children.length,handles:G.handles.filter(h=>h.zone==='chandra').map(h=>h.label).sort()};
+            });
+            const title=async()=>{await p.waitForFunction(()=>window.VB&&!document.getElementById('boot')&&VB.G.mode==='title',null,{polling:100,timeout:90000});await p.getByRole('button',{name:'Continue',exact:true}).waitFor({timeout:15000});await p.waitForTimeout(240);};
+            const clickContinue=()=>p.getByRole('button',{name:'Continue',exact:true}).click();
+            const travel=()=>p.evaluate(()=>Promise.resolve(VB.spawnAt('chandra-votive','chandra')).then(r=>r!==false));
+            const raw=()=>p.evaluate(()=>localStorage.getItem('veyra-burning-2-slot1')),backup=()=>p.evaluate(()=>localStorage.getItem('veyra-burning-2-slot1-backup'));
+            let deny=true,requests=[];
+            try{
+              const cold=await p.evaluate(async()=>{
+                const {surfaceFor,savedPlace}=await import('/js/universe.js'),{merchant}=await import('/js/merchants.js'),{worldMarkets}=await import('/js/economy.js'),{zoneRoot}=await import('/js/world.js'),{CODEX}=await import('/js/journal.js');
+                const planet=surfaceFor('chandra'),paths=performance.getEntriesByType('resource').map(e=>new URL(e.name).pathname);
+                return {sceneLoaded:paths.filter(x=>/\/chandra-(scene|northern-scene|wilds)\.js$/.test(x)),children:zoneRoot('chandra').children.length,recovery:savedPlace(VB.G.places,'chandra-sevenbridge','chandra')?.id,places:planet.chart().places.length,ceramics:!!merchant('chandra-ceramics'),stalls:!!merchant('chandra-lantern-stalls'),market:worldMarkets('chandra').some(m=>m.who==='chandra-ceramics'),codex:!!CODEX['chandra-north-ridge']};
+              });
+              console.log('COLD',JSON.stringify(cold));assert.deepEqual(cold.sceneLoaded,[]);assert.equal(cold.children,0);assert.equal(cold.recovery,'chandra-sevenbridge');assert(cold.places>0&&cold.ceramics&&cold.stalls&&cold.market&&cold.codex);
+              await p.startHalden();
+              const before=await state();
+              await p.route('**/js/chandra-scene.js*',r=>{requests.push({url:r.request().url(),deny});return deny?r.abort():r.continue();});
+              assert.equal(await travel(),false);
+              const failed=await state();console.log('REFUSED',JSON.stringify({requests,before,failed}));
+              assert.deepEqual(failed,before,'failed Chandra scene download leaves current world/state and handle/root sets intact');
+              assert.equal(requests.length,1);assert.equal(new URL(requests[0].url).search,'');
+              deny=false;assert(await travel());const there=await state();
+              console.log('RETRY',JSON.stringify({requests,there}));
+              assert.equal(requests.length,2);assert.equal(new URL(requests[1].url).search,'?vb-retry=1');
+              assert.equal(there.zone,'chandra');assert.equal(there.last,'chandra-votive');assert(there.alive&&there.mode==='foot'&&!there.busy&&there.chandraRoot>0&&there.handles.some(v=>/Clerk Mara Vei/.test(v)));
+              await p.evaluate(()=>VB.G.api.save());await p.shot('chandra-deferred-retry');
+              await p.reload({waitUntil:'commit'});await title();await clickContinue();
+              await p.waitForFunction(()=>VB.G.zone==='chandra'&&VB.G.mode==='foot',null,{polling:100,timeout:30000});
+              const resumed=await state();console.log('RESUMED',JSON.stringify(resumed));
+              assert.equal(resumed.last,there.last);assert.equal(resumed.credits,there.credits);assert.equal(resumed.lastZone,there.lastZone);assert(resumed.alive&&resumed.chandraRoot>0&&resumed.handles.some(v=>/Clerk Mara Vei/.test(v)));
+              await p.shot('chandra-deferred-continue');
+              // Real destination build fault, using the existing zone-recovery
+              // fixture's deliberate module-load fault and raw slot/backup proof.
+              await p.unroute('**/js/chandra-scene.js*');
+              await p.route('**/js/chandra-scene.js*',r=>r.fulfill({contentType:'text/javascript',body:'export function buildChandraScene(){throw new Error("scene fault");}'}));
+              await p.reload({waitUntil:'commit'});await title();
+              const saved=await raw();await p.evaluate(()=>window.firstPage=1);
+              await clickContinue();await p.waitForFunction(()=>!window.firstPage,null,{polling:100,timeout:90000});await title();
+              const rolled=await state();console.log('ROLLBACK',JSON.stringify({rolled,rawUnchanged:await raw()===saved,backupUnchanged:await backup()===saved}));
+              assert.equal(await raw(),saved);assert.equal(await backup(),saved);assert.equal(rolled.chandraRoot,0);assert.deepEqual(rolled.handles,before.handles);
+              await p.unroute('**/js/chandra-scene.js*');await p.reload({waitUntil:'commit'});await title();await clickContinue();
+              await p.waitForFunction(()=>VB.G.zone==='chandra'&&VB.G.mode==='foot',null,{polling:100,timeout:30000});
+              const mended=await state();assert.equal(mended.last,there.last);assert.equal(mended.credits,there.credits);assert(mended.alive);
+              await p.evaluate(()=>VB.spawnAt('halden','city'));const exit=await state();console.log('EXIT',JSON.stringify(exit));assert.equal(exit.chandraRoot,0);assert.deepEqual(exit.handles,before.handles);
+              assert.equal(p.errs.length,0);console.log('PASS cold save-facing registry, refused canonical import, same-document retry, actual Continue, build rollback/save backup and region release');
+            }finally{await b.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          EOF
+          node tests/chandra-deferred-recovery-review.cjs 2>&1 | tee ci-results/chandra-recovery.log
+          git diff --exit-code -- js css assets
+      - name: Preserve actual source and evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chandra-deferred-${{ matrix.profile }}-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/native-flight-*-chandra-*.png
+            tests/shots/chandra-deferred-*.png
+          retention-days: 7
