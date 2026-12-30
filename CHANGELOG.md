@@ -8,6 +8,13 @@
 ## Unreleased: Halden frontage kit (assets only)
 - Six new street-front bays with stocked interiors, three furnished room sets, four Kharuun street fronts, three civilian hover craft and four civilians, each with three detail levels, are in the model library. No place in the game uses them yet.
 
+## Unreleased: Market Rise and the city beneath the districts
+- The road from the Anchorage up to the Glass Market is now a street: houses and shop fronts, a pavement, lanterns, gates, planted banks, a customs house with a great balance on its face, and people walking it.
+- Under the street, facing the port, fifteen open trades fill what was a blank wall; haulers and a crew bus wait at the scales.
+- Seven districts now stand on lit city blocks with a lower city built on their ledges, instead of on thin columns.
+- Roads, landing pads, missions, places and saves are unchanged.
+- The landing field has a roofed Arrivals Walk down its middle, with seats, trees and signs, and a square before the street's gate.
+
 ## The Convergence (merged 2026-12-28)
 
 - A new first campaign after the tutorial: five acts and eight chapters across Veyra, Kharuun, Elyndra, Chandra and Habes, with eleven recorded decisions and five endings.
