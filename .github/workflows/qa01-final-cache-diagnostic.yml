@@ -1,0 +1,63 @@
+name: QA01 final actual desktop marker cache (review only)
+on:
+  push:
+    branches: [diagnostic/qa01-desktop-edges-final-20261230]
+permissions:
+  contents: read
+jobs:
+  edge-final:
+    name: Actual edge markers and cache invalidation ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        profile: [desktop]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 9473ee81cb2380411c5f1648bebcb00356999929
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Restore pinned Chromium
+        id: pw
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.55.1-chromium-${{ runner.os }}-ubuntu-24.04
+      - name: Install pinned browser
+        env:
+          CACHE_HIT: ${{ steps.pw.outputs.cache-hit }}
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          if [ "$CACHE_HIT" = true ]; then
+            ./node_modules/.bin/playwright install-deps chromium
+          else
+            ./node_modules/.bin/playwright install --with-deps chromium
+          fi
+      - name: Actual desktop markers, resize and explicit collapse
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = "9473ee81cb2380411c5f1648bebcb00356999929"
+          mkdir -p ci-results
+          git log -1 --format='commit %H, tree %T' > ci-results/source.txt
+          rc=0
+          node tests/flight-hud.mjs 2>&1 | tee ci-results/native-candidate.log || rc=$?
+          node tests/objective-tracker.cjs 2>&1 | tee ci-results/native-tracker.log || rc=$?
+          node tests/desktop-edge-markers.cjs 2>&1 | tee ci-results/candidate.log || rc=$?
+          git diff --exit-code -- js css assets || rc=1
+          test "$rc" = 0
+      - name: Preserve actual captures and metrics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qa01-final-${{ matrix.profile }}-${{ github.run_attempt }}
+          path: |
+            ci-results/
+            tests/shots/desktop-edge-*.png
+          retention-days: 7
