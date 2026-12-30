@@ -11,6 +11,22 @@ Software Chromium in a cloud container. No physical device.
 - Seated, same test, both viewports: a real Slack Hawser patron given the set for the test only rests and talks on the stool; ankles and pelvis stay where the game put them (under 0.001 mm), no wrist inside the trunk, at most 2.2 degrees a frame. Pictured clear of the table.
 - Hosted run [52778405442](https://github.com/zwend94/veyra-burning/actions/runs/52778405442) on `1efb4efc`: deterministic validation and acceptance pass. Pull-request runs skip browser jobs.
 - Not run: the rest of the browser suite selected by `tools/ci-plan.cjs` (it needs a manual dispatch), physical devices, a GPU.
+## World craft for Elyndra, Chandra and Habes (#513) — 2026-12-30
+
+Headless software WebGL; not physical-device acceptance. Run on the branch with
+`main` as of #511 merged in.
+
+- `node tests/suite.cjs --tier=1 node-`: 158 of 158 passed. An earlier run failed
+  `node-chandra`, which read only the base catalogue and counted the craft among
+  the market furnishings; the test now asks by ID and counts the set it guards.
+- `node tests/budget.cjs desktop` and `phone`: passed, limits unchanged.
+- `tools/forge/capture-native.cjs`: all twelve drew their base and High tiers at
+  their placements with no page errors. Medium was checked on the contact sheet
+  only.
+- CI on the pull request runs no browser suites, so these were run locally and
+  passed first time: `elyndra-desktop`, `elyndra-phone`, `chandra-travel`,
+  `chandra-touch`, `habes-browser`, `habes-browser-touch`, `habes-landmarks`
+  (desktop and touch) and `live-functional-desktop`.
 
 ## Sevenbridge memory: fixed on main's code, and the check replaced — 2026-12-30
 
