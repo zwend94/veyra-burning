@@ -143,7 +143,7 @@ const jobs = selected.map(([name, file, ...a]) => {
     const files = needsBrowser ? ['index.html', 'telemetry-config.json', 'asset-showroom.html', 'css', 'js', 'assets', 'tests'] : needsAssets ? ['js', 'assets', 'tests'] : ['js', 'tests'];
     if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');
     if (selected.some(([name]) => name.startsWith('node-galactic-'))) for (const d of ['docs/data', 'tools/galactic-resource-check.mjs', 'assets']) if (!files.includes(d)) files.push(d);
-    if (selected.some(([name]) => ['node-asset-shard', 'node-asset-index', 'node-asset-library'].includes(name) || name.startsWith('node-galactic-'))) for (const d of ['tools/asset-manifests.mjs', 'tools/registry/characters.mjs', 'assets']) if (!files.includes(d)) files.push(d);
+    if (selected.some(([name]) => /^node-(asset-(shard|index|library)|galactic-)/.test(name))) for (const d of ['tools/asset-manifests.mjs', 'tools/registry/characters.mjs', 'assets']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => name === 'node-asset-cache' || name.startsWith('asset-cache-'))) files.push('sw.js');
     if (selected.some(([name]) => name === 'node-galactic-noir')) for (const f of ['index.html','css','manifest.webmanifest','icon.svg']) if (!files.includes(f)) files.push(f);
     for (const d of files) fs.cpSync(path.join(ROOT, d), path.join(SNAP, d), { recursive: true, filter: f => !f.endsWith('shots') });
