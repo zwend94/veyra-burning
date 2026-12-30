@@ -1411,11 +1411,11 @@
       ],
       "source": "tools/character/townsfolk.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
-      "bytes": 29824,
-      "sha256": "5c535c2cfecbb6a6d683155c1bf4a8ceab6ff47355077478d3e854d8d6b9b3eb",
-      "triangles": 1431,
+      "bytes": 29856,
+      "sha256": "d571a272a947ee48976e778a2734130b9345367049763e44bb234fd7ec68bc65",
+      "triangles": 1433,
       "draws": 1,
-      "geometryBytes": 58962,
+      "geometryBytes": 59106,
       "textureBytes": 0,
       "textureSize": 0,
       "boundsM": [
@@ -1427,13 +1427,13 @@
         [
           0.306,
           1.874,
-          0.238
+          0.246
         ]
       ],
       "dimensionsM": [
         0.612,
         1.873,
-        0.509
+        0.517
       ],
       "animations": [],
       "profile": "gltf2",
@@ -1468,11 +1468,11 @@
       ],
       "source": "tools/character/townsfolk.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
-      "bytes": 69412,
-      "sha256": "98ff68eaad260ccb6119d2a4fccdc30e8acdc9aab9f7c3ff723b0e7ffccb0fa8",
-      "triangles": 4296,
+      "bytes": 68988,
+      "sha256": "5bcd382df29d34d17bb76b26f1d34494ab370cfabea17f08ca638d310910afb9",
+      "triangles": 4292,
       "draws": 1,
-      "geometryBytes": 161644,
+      "geometryBytes": 161708,
       "textureBytes": 0,
       "textureSize": 0,
       "boundsM": [
@@ -1484,13 +1484,13 @@
         [
           0.306,
           1.874,
-          0.238
+          0.246
         ]
       ],
       "dimensionsM": [
         0.612,
         1.873,
-        0.509
+        0.517
       ],
       "animations": [],
       "profile": "gltf2",
@@ -1526,11 +1526,11 @@
       ],
       "source": "tools/character/townsfolk.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
-      "bytes": 153828,
-      "sha256": "438883c9fb961a865bdc3eb28c99297ce8f63405c5354fb6b573a3b2413b7e67",
-      "triangles": 11187,
+      "bytes": 153076,
+      "sha256": "71cbfd48f46bb485dad2d313441cf2dd757319cae6d509369cb0c150086ab4f6",
+      "triangles": 11159,
       "draws": 1,
-      "geometryBytes": 381806,
+      "geometryBytes": 380670,
       "textureBytes": 0,
       "textureSize": 0,
       "boundsM": [
@@ -1542,13 +1542,13 @@
         [
           0.306,
           1.874,
-          0.238
+          0.246
         ]
       ],
       "dimensionsM": [
         0.612,
         1.873,
-        0.509
+        0.517
       ],
       "animations": [],
       "profile": "gltf2",
@@ -1584,11 +1584,11 @@
       ],
       "source": "tools/character/townsfolk.py",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/main/tools/character/townsfolk.py",
-      "bytes": 340136,
-      "sha256": "ddfa34ac5032faeb661995a3bea6c41c977a05bc4008f78b000ac7e14b8d91dd",
-      "triangles": 26437,
+      "bytes": 340704,
+      "sha256": "9b28420eb6707311e9b52e2af0f396803ee7e6141118aa34de1dd5d0b56417ab",
+      "triangles": 26479,
       "draws": 1,
-      "geometryBytes": 873046,
+      "geometryBytes": 874662,
       "textureBytes": 0,
       "textureSize": 0,
       "boundsM": [
@@ -1600,13 +1600,13 @@
         [
           0.306,
           1.874,
-          0.238
+          0.246
         ]
       ],
       "dimensionsM": [
         0.612,
         1.873,
-        0.509
+        0.517
       ],
       "animations": [],
       "profile": "gltf2",

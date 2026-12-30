@@ -103,7 +103,7 @@ void figure(out vec3 p, out vec3 n) {
   bool metal = slot == 8u || (slot == 3u && ((worn >> 19u) & 1u) == 1u);
   if (slot == 10u) slot = (worn & 7340032u) != 0u ? 4u : 3u; // the scalp: crop, knot and bob colour it
   vec3 tone = slot == 1u ? dyeOf(aTint.x) : slot == 2u ? dyeOf(aTint.y) : slot == 3u ? dyeOf(aTint.z) : slot == 4u ? dyeOf(aTint.w) : slot == 5u ? dyeOf(aForm.x) : vec3(1.);
-  vDye = aDye.rgb * tone; vFinish = vec4(slot == 3u ? .56 : slot == 4u ? .5 : slot == 9u ? .55 : slot == 6u ? .14 : .88, 0., slot == 7u ? 1.5 : 0., slot == 4u ? .85 : .38); // the last darkens the inside of cloth, not of hair
+  vDye = aDye.rgb * tone; vFinish = vec4(slot == 3u ? .56 : slot == 4u ? .74 : slot == 9u ? .55 : slot == 6u ? .14 : .88, 0., slot == 7u ? 1.5 : 0., slot == 4u ? .85 : .38); // the last darkens the inside of cloth, not of hair
   if (metal) vFinish.xy = vec2(.42, .7);
   if (slot == 6u && fract(crowdTime * .23 + fract(aForm.w) * 7.) > .965) { vDye = dyeOf(aTint.z) * .62; vFinish.x = .6; }
 }`;
