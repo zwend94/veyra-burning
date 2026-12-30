@@ -4,7 +4,7 @@ export const MALEK_LOOK = Object.freeze({
   species:'human', skin:0xc9a18b, hair:0xc7c4c6, hairStyle:2, beard:1,
   stern:true, officer:true, coat:0x282c44, coat2:0x9c8c72, trousers:0x272837,
   tails:true, sash:0xa95640, armor:1, pad:0xd7c8a6, height:2.04, build:1.04,
-  gun:false, blade:0xff2020,
+  gun:false, blade:0xff2020, model:'lord-malek',
 });
 export const ACT1_DUELISTS = Object.freeze({
   // Historical memory only. He is a formidable teacher, never a kill or reward.

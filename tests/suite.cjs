@@ -25,6 +25,8 @@ LIST.push(['foes', 'foes.cjs'], ['node-fractured-routes', 'fractured-routes.mjs'
 LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);
 LIST.push(['node-asset-forge','asset-forge.mjs']);
 LIST.push(['node-cinder-crew','cinder-crew.mjs'],['cinder-crew-desktop','cinder-crew-browser.cjs','desktop'],['cinder-crew-phone','cinder-crew-browser.cjs','phone']);
+LIST.push(['node-asset-shard','asset-shard.mjs']);
+LIST.push(...['lord-malek','carnivorous','odessa'].map(who => ['character-'+who,'character-models.cjs',who]));
 LIST.push(['node-asset-places','asset-places.mjs'],['node-asset-cache','asset-cache-sw.cjs'],...['desktop','phone'].map(n=>['asset-cache-'+n,'asset-cache.cjs',n]),['kharuun-copper-interior-desktop','kharuun-copper-interior.cjs','desktop'],['kharuun-copper-interior-phone','kharuun-copper-interior.cjs','phone']);
 LIST.push(['node-telemetry','telemetry.cjs'],['node-gameplay-metrics','gameplay-metrics.cjs'],['gameplay-metrics-desktop','gameplay-metrics-browser.cjs','desktop','300'],['gameplay-metrics-phone','gameplay-metrics-browser.cjs','phone','300']);
 LIST.push(['node-npc-ambient','npc-ambient.cjs'],['npc-ambient-desktop','npc-ambient-browser.cjs','desktop','300'],['npc-ambient-phone','npc-ambient-browser.cjs','phone','300']);
@@ -143,6 +145,7 @@ const jobs = selected.map(([name, file, ...a]) => {
     if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');
     if (selected.some(([name]) => name.startsWith('node-galactic-'))) for (const d of ['docs/data', 'tools/galactic-resource-check.mjs', 'assets']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => name === 'node-asset-forge')) for (const d of ['assets', 'tools']) if (!files.includes(d)) files.push(d);
+    if (selected.some(([name]) => /^node-(asset-(shard|index|library)|galactic-)/.test(name))) for (const d of ['tools/asset-manifests.mjs', 'tools/registry/characters.mjs', 'assets']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => name === 'node-asset-cache' || name.startsWith('asset-cache-'))) files.push('sw.js');
     if (selected.some(([name]) => name === 'node-galactic-noir')) for (const f of ['index.html','css','manifest.webmanifest','icon.svg']) if (!files.includes(f)) files.push(f);
     for (const d of files) fs.cpSync(path.join(ROOT, d), path.join(SNAP, d), { recursive: true, filter: f => !f.endsWith('shots') });

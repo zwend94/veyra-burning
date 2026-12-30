@@ -19,6 +19,22 @@ Scope: original Convergence dialogue and objective clarity for the existing Act 
 
 Owner PLAYTEST-002 requires coherent dialogue, narration and story. Actual `missions.talkTo` callbacks in `tests/onboarding.mjs` pass Brannik where/why, Tamsin work and trust questions, return to invitation, deferral with no payout, saved checkpoint 2 after acceptance, post-encounter route naming launch/orbit/dock/Varro, original joined reward 300 and Format 2 Continue without duplicate payment. Existing Ibb torn/signed branches pass; `act1-route.mjs` and `campaign-persistence.mjs` pass. Native fixture uses its existing no-live-combatants stub; no new combat, browser, device or human narrative acceptance claimed.
 
+## Character pipeline, draft #455 — 2026-12-30
+
+Three skinned figures (Lord Malek, Carnivorous, Odessa) on the shared `people.js` rig. Branch evidence only: not merged, not deployed. [Raw logs](docs/asset-fidelity/characters/session/README.md), [pipeline and handoff](docs/CHARACTER_PIPELINE.md).
+
+- **Native:** all 131 browserless tests pass after merging main. `galactic-resources.mjs` failed by design until the owner approved the MakeHuman source for these three figures; the test is unchanged. All 12 GLBs meet the existing character budgets with no glTF validator errors.
+- **Software browser (SwiftShader):**
+  - `character-models.cjs` passes for each figure: all four tiers, skin following the 13 joints, blink and speech, Low beyond 18 m, handover without a gap, and no geometry, texture or lease growth over six repeat mounts. For Malek it also covers the projection, a spawned duellist and a failed load.
+  - Existing playtests pass: prologue desktop, Act I Malek audience, blade, safehouse, phone budget, phone asset cache, stillblade forms and workshop.
+  - Before and after captures use the same camera, for [Malek](docs/asset-fidelity/characters/lord-malek.jpg), [Carnivorous](docs/asset-fidelity/characters/carnivorous.jpg) and [Odessa](docs/asset-fidelity/characters/odessa.jpg).
+- **Asset list partition:** `asset-shard.mjs` covers a full base list plus the character list, refused repeats, the unchanged per-file limit, retry and one shared download. In the browser, the player keeps the built-in figure when the character list is unreachable and changes to the model once it returns. A trial merge with #451 (`c65cc828`) gives 254 base and 12 character rows; its asset tests and the player's character test pass.
+- **After the partition and merge of main:** the three character tests, prologue desktop, Act I Malek, blade, safehouse, phone budget, asset cache, stillblade forms and workshop, asset showroom and public exhibition playtests pass.
+- **Physical device:** none. Frame time and phone memory are unmeasured.
+- **Not done:** independent visual review, prologue on phone, a full playtest combined with #451 and #424, and a check that Odessa in her own Terrace station (rather than a test rig) shows the model.
+- **Known blemishes:** jagged Low hairlines, flattened Low and Medium ears on Odessa, blunt crown strands on Malek.
+- **Zenith coverage:** exception. The figures change how existing people look and add no gameplay.
+
 ## Fourth gameplay integration and playtest evidence — 2026-12-29 19:29 CST
 
 Exact source snapshot `404a4d0668caa8deae474364ddd681a22563ea74`; #450 then merged `72cdd79` during documentation. No production/hardware verification inferred. The original master roadmap, budgets, test thresholds and separately maintained playtest register remain unchanged.

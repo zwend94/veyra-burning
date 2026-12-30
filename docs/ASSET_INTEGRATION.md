@@ -143,7 +143,7 @@ Figures are about 4,300 triangles and 9 draws each. Use them for named or nearby
 2. Add `tools/registry/<your-area>.mjs` exporting `rows`, keyed by id: `{path, family, title, facing, source, use}` (see `tools/asset-registry.mjs`).
 3. Add the rows to `assets/CREDITS.md`, run `node tools/update-asset-manifest.mjs`, then `node tests/asset-library.mjs`.
 
-Ids must be unique; the builder stops on a repeat. If `assets/manifest.json` conflicts on merge, take either side and run the builder again.
+Ids must be unique; the builder stops on a repeat. A registry file that exports `shard` gets its own list, `assets/manifest-<name>.json`, which its consumer adds with `addManifestShard`; see [the character example](CHARACTER_PIPELINE.md#asset-list-partition). If `assets/manifest.json` conflicts on merge, take either side and run the builder again.
 
 ## What to watch
 

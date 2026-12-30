@@ -3,10 +3,11 @@ import { readFile } from 'node:fs/promises';
 import {
   checkResourceRegistry, checkAssetProvenance, checkAssetBytes, validateGlb, formatAssetCredits,
 } from '../tools/galactic-resource-check.mjs';
+import { readManifests } from '../tools/asset-manifests.mjs';
 
 const readJson = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
 const registry = await readJson('../docs/data/external-resources.json');
-const manifest = await readJson('../assets/manifest.json');
+const manifest = readManifests();
 assert.deepEqual(checkResourceRegistry(registry), []);
 assert.deepEqual(checkAssetProvenance(registry, manifest), []);
 assert.deepEqual(await checkAssetBytes(registry.assetOrigins, manifest), []);

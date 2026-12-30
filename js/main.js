@@ -96,6 +96,7 @@ import { renderProfile } from './render-profile.js';
 import { createGameComposer, drawGameComposer } from './game-composer.js';
 import { createPrologue, PROLOGUE_PILOT_LOOK } from './prologue.js';
 import { acquireAsset, setAssetRenderer } from './asset-library.js';
+import './character-models.js';
 import { makeBridgeFilm } from './prologue-bridge.js';
 import { createPreludeCueGate } from './prelude-cue-gate.js';
 import { createCampaignCinematics, allowedCinematicRail } from './campaign-cinematics.js';

@@ -1,0 +1,154 @@
+{
+  "id": "odessa",
+  "title": "Odessa Pell",
+  "seed": 3319,
+  "direction": "Shipwright of Halden Terrace: a strong woman past sixty with a dry eye. Silver hair pulled into a working knot, long teal coat with pale turned edges, rust scarf, belt pouches and gauging rods.",
+  "targets": {
+    "macrodetails/african-female-young": 0.4,
+    "macrodetails/african-female-old": 0.6,
+    "macrodetails/universal-female-young-averagemuscle-averageweight": 0.4,
+    "macrodetails/universal-female-old-averagemuscle-averageweight": 0.6,
+    "macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions": 0.5,
+    "head/head-oval": 0.3,
+    "cheek/l-cheek-bones-incr": 0.6,
+    "cheek/r-cheek-bones-incr": 0.6,
+    "chin/chin-bones-incr": 0.25,
+    "nose/nose-width2-decr": 0.15,
+    "mouth/mouth-angles-up": 0.45,
+    "mouth/mouth-laugh-lines-in": 0.25,
+    "eyebrows/eyebrows-trans-up": 0.1,
+    "expression/units/caucasian/eye-left-opened-up": 0.08,
+    "expression/units/caucasian/eye-right-opened-up": 0.08,
+    "mouth/mouth-lowerlip-volume-incr": 0.3,
+    "mouth/mouth-upperlip-volume-incr": 0.2,
+    "chin/chin-width-decr": 0.3,
+    "cheek/l-cheek-volume-incr": 0.35,
+    "cheek/r-cheek-volume-incr": 0.35,
+    "nose/nose-scale-horiz-decr": 0.25,
+    "head/head-scale-horiz-decr": 0.1
+  },
+  "expressions": {
+    "blinkL": {
+      "eye-left-closure": 1,
+      "eye-left-opened-up": -0.08
+    },
+    "blinkR": {
+      "eye-right-closure": 1,
+      "eye-right-opened-up": -0.08
+    },
+    "open": {
+      "mouth-open": 0.8
+    },
+    "wide": {
+      "mouth-retraction": 0.8,
+      "mouth-parling": 0.4
+    },
+    "round": {
+      "mouth-pursing": 0.8,
+      "mouth-protusion": 0.4,
+      "mouth-open": 0.15
+    },
+    "press": {
+      "mouth-compression": 0.8
+    },
+    "smile": {
+      "mouth-corner-puller": 0.7
+    },
+    "frown": {
+      "mouth-depression": 0.8
+    },
+    "browUp": {
+      "eyebrows-left-up": 0.9,
+      "eyebrows-right-up": 0.9
+    },
+    "browDown": {
+      "eyebrows-left-down": 0.9,
+      "eyebrows-right-down": 0.9
+    }
+  },
+  "head_back": 0.03,
+  "palette": {
+    "coat": "2b6e73",
+    "front": "d9ccae",
+    "lining": "4a2f28",
+    "seam": "1d4d51",
+    "cuff": "245d62",
+    "trim": "e0d4b8",
+    "metal": "b08a55",
+    "button": "c2a878",
+    "plate": "c4562a",
+    "sash": "c4562a",
+    "belt": "4a3426",
+    "trousers": "2f333a",
+    "boot": "3a2a20",
+    "boot_top": "4d392b",
+    "sole": "171310",
+    "hair": "b9b2a8",
+    "hair_dark": "847d76",
+    "skin": "7a4a34",
+    "iris": "4a2f1e",
+    "scarf": "c4562a",
+    "dark": "2b2826"
+  },
+  "age": 0.6,
+  "beard": false,
+  "hairline": [
+    [
+      0,
+      0.3
+    ],
+    [
+      0.3,
+      0.3
+    ],
+    [
+      0.58,
+      0.27
+    ],
+    [
+      0.8,
+      0.17
+    ],
+    [
+      0.98,
+      -0.02
+    ],
+    [
+      1.14,
+      -0.24
+    ],
+    [
+      1.28,
+      -0.34
+    ],
+    [
+      1.42,
+      -0.1
+    ],
+    [
+      1.62,
+      0.02
+    ],
+    [
+      1.85,
+      -0.02
+    ],
+    [
+      2.02,
+      -0.28
+    ],
+    [
+      2.25,
+      -0.54
+    ],
+    [
+      2.7,
+      -0.74
+    ],
+    [
+      3.1416,
+      -0.8
+    ]
+  ],
+  "under_hair": 0.68
+}
