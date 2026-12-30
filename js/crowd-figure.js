@@ -182,7 +182,8 @@ export function createCrowdFigures(root, max) {
     levels, get world() { return packs.low?.worn && levels.far.g === packs.low.worn ? world : null; }, get ready() { return stock.low.g !== first; }, get tier() { return api.detail(); },
     detail() { const q = G.quality ?? 2; return q < 2 ? 'medium' : q === 3 && !lowMemoryAssets() ? 'ultra' : 'high'; },
     begin(dt, place) {
-      if (world !== (LOCAL[place] ? place : null)) { world = LOCAL[place] ? place : null; for (const k in packs) delete packs[k]; } // the levels let go of the old clothes below
+      place = place?.replace(/-orbit$/, ''); if (!LOCAL[place]) place = null; // stations dress like the world they circle
+      if (world !== place) { world = place; for (const k in packs) delete packs[k]; } // the levels let go of the old clothes below
       time.value = (time.value + dt) % 3600; const q = clamp(G.quality ?? 2, 0, 3), near = api.detail(), low = here('low'), mid = here('medium') || low, close = REACH[q][2] ? here(near) || mid : mid; for (const k in levels) levels[k].n = 0; shade = 0; view();
       show('far', low); show('shade', low); show('mid', mid); show('near', close); api.reach = REACH[q];
       for (const k of ['high', 'ultra']) if (stock[k]?.g && G.time - stock[k].used > KEEP && levels.near.g !== stock[k].g && levels.near.g !== packs[k]?.worn) { delete stock[k]; delete packs[k]; } // close detail nobody has needed for a while

@@ -53,7 +53,7 @@ export function createPrologue(engine) {
     ships = []; targets = []; rings?.remove(); rings = null; promptOpen = false; outbound = false; landingCraft = null; landingAdvice = false;
     removeCollision?.(); removeCollision = null;
     groundFilm?.dispose(); groundFilm = null;
-    if (operator) { operator.removeFromParent(); if (operator.userData.cloth) operator.userData.j.hips.children[0].geometry.dispose(); operator = null; }
+    if (operator) { operator.removeFromParent(); disposeHeroBlade(operator); if (operator.userData.cloth) operator.userData.j.hips.children[0].geometry.dispose(); operator = null; }
     if (relay) { relay.removeFromParent(); relay.traverse(m => { if (m.isMesh) m.geometry.dispose(); }); relay = null; }
   };
   function setupRelay() {

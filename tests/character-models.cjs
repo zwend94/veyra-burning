@@ -86,6 +86,24 @@ const assert = require('node:assert/strict'), { open } = require('./lib.cjs');
       console.log('odessa left behind', JSON.stringify(left)); assert.deepEqual([left.visible, left.active, left.parts], [false, false, true], 'left behind, her model is put away');
       assert.deepEqual(await visit(), met, 'and she is herself again when the player returns');
     }
+    if (WHO === 'varro') { // at her station on the Long Patience
+      const met = await p.evaluate(async () => {
+        await VB.spawnAt('patience', 'space'); const end = performance.now() + 20000; while (!VB.G.npcs.varro && performance.now() < end) { VB.step(1 / 60); await T.sleep(20); }
+        const n = VB.G.npcs.varro, { placePlayer } = await import('/js/player.js'); placePlayer(n.pos.x + Math.sin(n.yaw) * 2, n.pos.y, n.pos.z + Math.cos(n.yaw) * 2, n.yaw + Math.PI);
+        const f = n.group.userData.figure; while (f.tier !== 'high' && performance.now() < end) { VB.step(1 / 60); await T.sleep(10); } let mouth = 0; for (let i = 0; i < 120; i++) { n.talk = 5; VB.step(1 / 30); for (const m of f.meshes) if (m.morphTargetDictionary) mouth = Math.max(mouth, m.morphTargetInfluences[m.morphTargetDictionary.open] || 0); }
+        VB.P.rig.visible = false; VB.cam.fov = 38; VB.cam.position.copy(n.pos).add(new T.V(Math.sin(n.yaw) * 2.6 + .8, 1.65, Math.cos(n.yaw) * 2.6)); VB.cam.lookAt(n.pos.x, n.pos.y + 1.15, n.pos.z); VB.cam.updateProjectionMatrix(); VB.draw(); return { asset: f.asset, visible: n.group.visible, mouth: mouth > .1, hidden: T.parts(n.group).every(m => !m.visible) };
+      });
+      await p.screenshot({ path: 'tests/shots/varro-station.png' }); assert.deepEqual(met, { asset: 'varro-high', visible: true, mouth: true, hidden: true }, 'Varro wears the model on the Long Patience and talks');
+    }
+    if (WHO === 'mara') { // she walks out to the pilot at Ashwater and leaves nothing behind
+      const met = await p.evaluate(async () => {
+        await VB.spawnAt('ashwater', 'kharuun'); await T.sleep(300); VB.prologue.start('walk'); let o; VB.scene.traverse(q => { if (q.name === 'ashwater-relay-operator') o = q; }); const f = o.userData.figure, from = o.position.clone(), aim = () => { VB.cam.position.copy(o.position).add(new T.V(1.5, 1.7, 2.6)); VB.cam.lookAt(o.position.x, o.position.y + 1.1, o.position.z); VB.cam.updateMatrixWorld(); };
+        const end = performance.now() + 20000; let far = 0; while (performance.now() < end && !(f.tier === 'high' && far > .5)) { aim(); VB.step(1 / 60); far = Math.max(far, o.position.distanceTo(from)); await T.sleep(5); }
+        VB.P.rig.visible = false; aim(); VB.draw(); window.mara = { o, f }; return { asset: f.asset, active: f.active, walked: +far.toFixed(2) };
+      });
+      await p.screenshot({ path: 'tests/shots/mara-ashwater.png' }); console.log('mara at Ashwater', JSON.stringify(met)); assert.ok(met.asset === 'mara-high' && met.active && met.walked > .5, 'Mara wears the model at Ashwater and walks in it');
+      const gone = await p.evaluate(async () => { VB.prologue.finish?.(); VB.prologue.dispose?.(); await T.sleep(100); return { attached: !!mara.o.parent, figure: mara.o.userData.figure ?? null, active: mara.f.active }; }); assert.deepEqual(gone, { attached: false, figure: null, active: false }, 'the end of the prologue lets her model go');
+    }
     if (WHO === 'carnivorous') {
       const dyed = await p.evaluate(async () => {
         const base = T.near(T.makePerson(T.heroLook({ blade: true }))), dyed = T.near(T.makePerson(T.heroLook({ coat: 0x22242e, skin: 0x926645, blade: true }))); dyed.position.x += 1;
