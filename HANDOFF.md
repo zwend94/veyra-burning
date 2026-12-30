@@ -35,6 +35,21 @@ Mistakes already made, so they are not repeated:
 
 Merged through PR #499 on the owner's instruction of 2026-12-30; the production deployment record follows in [QA](QA_REPORT.md). It also carries #504's capacity regression, four original Blender craft and three more Forge detail sets. **Start with the [intake handoff](docs/handoffs/ASSET_INTAKE_HANDOFF.md)** for state, evidence and what to build next.
 
+## Runtime and memory session: where it stopped, 2026-12-30
+
+**Done**
+- #511 is merged and was confirmed live: `veyra-burning.vercel.app` served the merge as deployment `dpl_7PRqfnuEymX4FshToCc1hGbA7nC1`. It frees geometry working memory at once and replaces the Sevenbridge memory check.
+- #507 is closed. #511 replaced it.
+- #502 (planet packages) was a draft at `988460fe`, with main merged in and required CI green. The integration coordinator is finishing it on its own branch, so this session pushed nothing more there. Independent checks of that commit passed: see [QA](QA_REPORT.md#later-readings-and-an-independent-check-of-502).
+
+**To do, in order**
+1. **Settle the touch memory limit.** On GitHub `chandra-seven-browser-touch` peaks at 236 to 264 MB against a ceiling of 260, and failed 2 of 7 readings. Live memory is steady at 175 to 177, so nothing is being kept. Either save about 10 MB more during the walk into town (start with `node tools/heap-probe.cjs . touch --buffers`), or the owner approves a higher ceiling. Do not raise it without that approval. The job is advisory and does not block a merge.
+2. **Merge #502**, with the owner's go-ahead, because merging deploys to production. Then confirm the production alias serves the merge. Look up the rollback target just before merging.
+3. **Defer the orbits.** Orbit code still loads at boot, because a chart jump cannot wait for it. It needs a prepare step in `arriveOrbit` (`js/main.js`) and in the skip drive (`js/player.js`).
+4. **Release a world's asset rows when it unmounts.** This belongs in `registerPlanetRuntime`'s scope and is not built.
+
+**Not tested:** any physical device, Safari, Firefox, or a normal Chrome 140 window with a real mouse.
+
 ## Historical asset recovery and native vendor follow-up (#491 / #496)
 
 #491 recovered four exact original market-vendor and witness-terminal Medium/High GLBs from `72f16784` and `29560861` as catalogue exceptions. The base256/256 and character shard14/256 limits and independent source/license/geometry/lease evidence remain unchanged. The two witness candidates are still held: the Copper High witness would exceed its original 2000 triangle cap. Preserve that hold and the Ashwater elder replacement.
