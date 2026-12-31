@@ -47,7 +47,7 @@ const cvDone = (picks = {}, resolution = 'open') => ({ v: 1, done: ['cv_arrivals
 }
 
 // ---------------------------------------------------------------- reading a book
-const BAN = /hyperspace|lightsab|\bdroids?\b|the force\b|\bjedi\b|\bsith\b|stormtroop|\bjacen\b|\bthrawn\b|\bskywalker\b|\bpadawan\b|\bmidichlor|death star|\bblasters? bolt|the hush (?:is|was|means)\b/i;
+const BAN = /hyperspace|lightsab|\bdroids?\b|the force\b|\bjedi\b|\bsith\b|stormtroop|\bjacen\b|\bthrawn\b|\bskywalker\b|\bpadawan\b|\bmidichlor|death star|\bblasters? bolt|the hush (?:is|was|means)\b|\bthe Burning\b/i;
 const pageLike = v => Array.isArray(v) && v.length >= 2 && v.length <= 4 && typeof v[0] === 'string' && typeof v[1] === 'string';
 // A kit that reads instead of playing. It answers as `taste` says and writes down everything it was shown
 function reader(id, flags, taste, seen) {
@@ -140,5 +140,6 @@ if (!only) { // the register leaves nothing out: every existing mission has a di
   for (const c of cat.campaigns) assert(BOOK[reg.adapted[c.id] || reg.branches[c.saga]], `${c.id} has no place`);
   const suite = await readFile(new URL('./suite.cjs', import.meta.url), 'utf8'), jobs = /for \(const id of (\[.*?\])\) LIST\.push\(\[`saga-/.exec(suite)[1].match(/\w+/g);
   assert.deepEqual(jobs.sort(), [...WRITTEN].sort(), 'every book a player can open has its browser jobs in tests/suite.cjs');
+  for (const b of BOOKS) assert(!BAN.test(JSON.stringify(b)), `${b.id}: its hint or codex names something the canon keeps unsaid`); // codex names nothing forbidden
   ok(`register: ${old.missions.length} existing missions disposed, ${cat.campaigns.length} catalogue campaigns placed, ${Object.keys(reg.adapted).length} of them adapted`);
 }

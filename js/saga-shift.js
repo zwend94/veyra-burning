@@ -94,7 +94,7 @@ export default K => {
       ['Corrin Rael', 'You stayed on the door. You did not ask who else would. I suppose that is one way of asking nobody and costing nobody but yourself.', 'It cost an arm.', { ending: 'stay' }],
       ['Corrin Rael', 'You used the pump. Three people, against two hundred and sixty-six who may only have been thirsty. I should like to know which of the two numbers you believe.', 'The one I heard tapping.', { ending: 'wedge' }],
       ['Corrin Rael', 'You named him. That was Sull’s way, only with a better heart and at closer range. I am not scolding you. I was rather relieved somebody could.', 'Do not be relieved.', { ending: 'chosen' }],
-      ['Corrin Rael', 'You took the Rooms’ fire away from them, and now you have given one man a door. You are not very consistent, are you? I find it a comfort.', 'So do I.', { 'rooms.ending': 'burnt', ending: 'chosen' }],
+      ['Corrin Rael', 'In the nine halls you burnt the sure way, so that nobody could use it on anybody. Down here you were sure, and gave one man a door. You are not very consistent, are you? I find it a comfort.', 'So do I.', { 'rooms.ending': 'burnt', ending: 'chosen' }],
       ['Corrin Rael', 'You taught Haim’s Page one person at a time, and you read this page the same way, a face at a time. Iva would approve. Do not let her know I said so.', 'Your secret.', { 'rooms.ending': 'spoken' }],
       ['Corrin Rael', 'You printed Haim’s forty-first sheet. This one they printed nothing about. Somebody had to chalk it on a wall.', 'Walls keep.', { 'rooms.ending': 'printed' }],
       ['Corrin Rael', 'You once put a clerk’s account on the record where everybody could read it. A wall does that too.', 'It does.', { 'cv.witness': 'public' }],

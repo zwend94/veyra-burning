@@ -67,6 +67,9 @@ Years count from the Convergence (Y0 = the present, FR 909). Each book opens whe
 - *Lantern Section*: Lio Fenn died in chapter 4, when a false lamp answered for him. The liner *Marigold*, 906 aboard. Corrin darkened the tender *Brisling*, three aboard; **Nan Ostler** died; he had forty seconds and did not ask. If Marrable was taken, the *Teal* lost one. By the end the whole section knows who taught Perr, whichever way `perr` went.
 - *The Kindest Fleet*: camp four's first intake was on its 996th night. If the gate was welded, Ludo Fay and Mrs Anning died, and Corrin had named them. Harr was a harbour clerk who closed the tide office at six, and has somebody at school she writes to on Sundays (Sor).
 - *An Unlicensed Lesson*: Runa's barge taught on Chandra's canals and, in the last chapter, for a season at Silverfall on Habes. Corrin slept six hours after Asthe's class and did not ask who was watching the lamps. Eira Veld was the drowned class's teacher; the pupil who was not ready was **Teo Marek**. Ansa Reel was the gifted pupil; Tirin made the certain ones doubt.
+- *A Different Medium*: Carrick Deep, 61 aboard, 17 dead, among them **Ysa Senal and Tam, seven**. Tavri stood for 4 hours 11 minutes. Imka's pot-washers are Aro, Benet and Sim (the hat). Sceld lost **Ondry Landing** 22 years ago, 1,109 people. The muster was 2,300 ships. One burned: the tug *Amiable*, 2 dead (`mourned`), or Ro's gunship *Answer*, 9 dead (`refused`). Corrin left alone in the lamp tender *Second Wick* with every lamp lit; he told the pilot and did not wait for an answer; "Tell Iva I did not count her." Ro keeps armed hulls whatever the ending. Perr talked about lamps for nine minutes when Harr stopped in the dark.
+- *Shift of Borrowed Names*: Sull's sum is 266 against 200, and is right as arithmetic. The doors locked from the pump side because they were built for stores. Nobody knows why the mains failed.
+- *The Last Lamps*: Mera Dunne's six were Mera, Gil Tarrow, Ness Abery, the boy Joss and the two Dray sisters. Caul watched the bread. Ness gave him the night.
 
 **Persistent choices.** Each book records its decisions in `flags.saga` (optional Format-2 table). The Convergence keeps its own. `S.leaning()` reads, from answers tagged in `saga-books.js`, whether the pilot tends to count (`counts`), to ask (`asks`) or neither; it is derived and never stored. Corrin notices it. No answer closes a later book.
 
@@ -172,7 +175,7 @@ One module, `js/saga-<id>.js`, exporting `default K => ({ offer, chapters, endin
 - Verbs: `reachZone`, `gather` (with `person`, `doc`, `thing`), `talkCity`, `ask`, `flyTo`, `course`, `escort`, `tail`, `dash`, `quiet`, `fight`, `hold`, `dogfight`, `duel`, and `weigh`/`decide` for a recorded choice. Losing never ends a chapter; it sets the step up again.
 - Places come from `js/saga-places.js`: `K.at(zone, place, i, dx, dz)` on the ground (stay within 6 m of a surveyed point), `K.sky(zone, i, dx, dy, dz)` in the air.
 - A decision is asked once, saves before its aftermath and cannot be changed. Each answer has a defence that a decent person would give. `ending` is asked in the last chapter.
-- Voice: each book talks the way its source novels do; see [Voice, book by book](#voice-book-by-book). People say what they want and hide what they fear. No narrator explains the theme. No franchise words, and nobody ever says what the Hush is. A line is at most 420 characters and an objective under 100; no em dashes.
+- Voice: each book talks the way its source novels do; see [Voice, book by book](#voice-book-by-book). People say what they want and hide what they fear. No narrator explains the theme. No franchise words. Nobody ever says what the Hush is, and nobody says “the Burning”: it is “when they took the lamps down” or “after the halls” (canon). A line is at most 420 characters and an objective under 100; no em dashes.
 - Follow the *structure* of the source: order of revelation, who betrays whom, what the climax costs. Never its scenes, names, places or prose.
 - Check with `node tests/saga.mjs <id>`, then in the game with `node tests/saga.cjs <id>` and `node tests/saga.cjs <id> 1`.
 - Before a book is released its block in `saga-books.js` may still change. Afterwards ids, order, step counts and values are part of the save contract. The lead adds a finished book to `WRITTEN` in `js/saga.js` and to the suite; until then no player can open it.
@@ -226,6 +229,9 @@ No sandbox fixture. A book is a run of story decisions that are written once int
 | II. *Lantern Section* | yes | yes, all answers | yes, two routes |
 | III. *The Kindest Fleet* | yes | yes, all answers | yes, two routes |
 | IV. *An Unlicensed Lesson* | yes | yes, all answers | yes, two routes |
+| V. *A Different Medium* | yes | yes, all answers | yes, all three endings |
 | Shelf 1, *The Council of Empty Rooms* | yes | yes, all answers | yes, all three endings |
+| Shelf 2, *Shift of Borrowed Names* | yes | yes, all answers | yes, two routes |
+| Shelf 3, *The Last Lamps* | yes | yes, all answers | yes, both endings |
 
 Books not listed are designed here and not written. The update of this table is part of every pull request that adds a book.

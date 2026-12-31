@@ -33,12 +33,12 @@ export default K => {
       ['Ness Abery', 'You knew I would be here before I knew. That is the thing, isn’t it? I have it too. I always thought it was luck. My mother says luck is what gets people taken.', [['Your mother is not wrong', 'Then why are you doing this?', 'Because alone is worse.'], ['Luck can sit down and eat', 'You talk like somebody who has been lonely too long.', 'Eat first.']]],
       ['Ness Abery', 'Soup. And I keep the purse.', 'Keep the purse.']],
     tam: [['The wall', 'Behind the plaster one note, very steady. You hum the fifth above it. He stops. A long wait. Then he gives you the fifth back, a little flat, to see if you are honest.', 'Hum it again, honestly.'],
-      ['Tam', 'You did the low one. Nobody does the low one. My da thinks I am a fault in the pipes.', 'Come and see the pipes.']],
+      ['Joss', 'You did the low one. Nobody does the low one. My da thinks I am a fault in the pipes.', 'Come and see the pipes.']],
     attic: [
       ['Sev Lin', 'He is eight. He hums in the stairwell. A boy who hums in a stairwell ends a school. I am saying it with him standing here because he should hear it from the person who means it.', 'He is staying.'],
       ['Sev Lin', 'Then he stays. Take him out of that draught.', [['That was quick', 'It was not. I have been doing it since he walked in.', 'I saw.'], ['You said it in front of him', 'Yes. I say things in front of children. They find out anyway.', 'Kindly, though.']]],
-      ['The account', 'The next morning the boy was in Sev’s coat, being taught to split kindling. Neither of them would discuss it. We were six: myself, Gil, Ness, Tam, and the Dray sisters who came of their own accord and would not say how they knew.', 'Read on.'],
-      ['Gil Tarrow', 'We tried your sitting. Everyone holding still and listening for everyone else. Tam hiccupped, Ness laughed, I heard the roof and there is no roof, there is a floor above us. Are we any good at this?', 'Not yet.']],
+      ['The account', 'The next morning the boy was in Sev’s coat, being taught to split kindling. Neither of them would discuss it. We were six: myself, Gil, Ness, Joss, and the Dray sisters who came of their own accord and would not say how they knew.', 'Read on.'],
+      ['Gil Tarrow', 'We tried your sitting. Everyone holding still and listening for everyone else. Joss hiccupped, Ness laughed, I heard the roof and there is no roof, there is a floor above us. Are we any good at this?', 'Not yet.']],
     bread: [['The bakery slate', 'Sev’s order, chalked up by the baker: bread and soup for the evening class, nine more portions than it has names. Under it, in another chalk, a neat row of strokes, one a night, for nineteen nights.', 'Who is making the strokes?'],
       ['In the margin', 'Nine loaves. It is such a small, good thing to have written down in chalk. I keep wanting to reach in and wipe it off before anybody else reads it.', 'Look for the other chalk.']],
     market: [['Sev’s list', 'Under the slate, on the back of a fraction sheet, what six people cost a week: barley, oil, two blankets, a boy’s boots, lamp wick. At the foot: paid from the teacher’s wage. Do not tell Mera.', 'Put it back.']],
@@ -48,9 +48,9 @@ export default K => {
     choice: ['Sev Lin', 'She counts, and somebody is paying for the counting. What do we do about Widow Arle?', [
       ['fed', 'Feed her with the rest', 'A hungry neighbour with a place at table is less of a stranger', [['Widow Arle', 'You are giving me soup. Knowing what I was asked. Well, then you are stupid or you are decent, and I shall have to find out which. Is it barley?', 'Barley.'], ['Sev Lin', 'She will keep counting. She cannot help it. Now she counts from inside, and knows the names of the people the loaves go to. I do not know if that is safer. It is kinder.', 'It is kinder.']]],
       ['watched', 'Keep her out and watch her', 'Six people’s lives are not a thing to test on a stranger', [['Widow Arle', 'You shut the door on me, very politely. I will remember that it was polite. I was only asking about the soup.', 'Good night.'], ['Sev Lin', 'Ness will sit on the stair and note when she goes out. Now there are two people in this house counting. I did not think I would be glad of a thief.', 'Be glad quietly.']]]]],
-    stillness: [['Tam', 'Everyone stop. No, Gil, your knees creak. Ness, you are thinking about the purse. Sev, you are not even one of us and you are the quietest.', 'Keep still.'],
+    stillness: [['Joss', 'Everyone stop. No, Gil, your knees creak. Ness, you are thinking about the purse. Sev, you are not even one of us and you are the quietest.', 'Keep still.'],
       ['The account', 'It was nine minutes before we could manage one. None of us was a teacher. I will not write that I was. We taught each other by getting it wrong in turns.', 'Read on.'],
-      ['The account', 'Gil turns his head before anything heavy moves. Ness knows who is about to look. Tam finds one voice through three walls. I only know when somebody is lonely, and I had taken that for the whole of the gift.', 'Read on.'],
+      ['The account', 'Gil turns his head before anything heavy moves. Ness knows who is about to look. Joss finds one voice through three walls. I only know when somebody is lonely, and I had taken that for the whole of the gift.', 'Read on.'],
       ['In the margin', 'I would not write “only”. My sister has had that one for years and I have never managed it, and I think it is the difficult one.', 'Close your eyes again.']],
     caul: [
       ['Provost Caul', 'Sit, Mera Dunne. I have a chair for you. I was in the lower hall before there was a Quiet Office. I could hear you come up the stair. You have never learnt to leave a room silent.', 'So you were one of us.'],
@@ -59,14 +59,14 @@ export default K => {
       ['Provost Caul', 'I could. I would have to believe it ended well, and I have looked at how mine ended. Go home. I am patient and your baker is prompt.', 'Stand up.']],
     night: [
       ['Ness Abery', 'He came to the stall. He said the boy would go to a ward, gently, if everybody was taken together and nobody ran. He said if I did not help, it would be a chase, and he does not always stop a chase in time.', 'What did you tell him?'],
-      ['Ness Abery', 'Thursday. He had your door already, Mera, he has had it since the bread. I gave him the night when everyone is in it. I thought I was buying Tam a quiet knock.', 'It is Thursday.'],
+      ['Ness Abery', 'Thursday. He had your door already, Mera, he has had it since the bread. I gave him the night when everyone is in it. I thought I was buying Joss a quiet knock.', 'It is Thursday.'],
       ['Sev Lin', 'Widow Arle came up the back stair to say there are boots in the next street. She was still holding her bowl.', 'So she came.', { neighbour: 'fed' }],
       ['Sev Lin', 'Ness saw Arle go out at dusk and followed her, and while she watched the widow, a man from the office sat down beside her and bought her a drink. That is how it was done.', 'We watched the wrong door.', { neighbour: 'watched' }],
       ['Gil Tarrow', 'Head’s turning. I have it now, it is the same as rock. There is weight coming up those stairs.', 'How long?'],
       ['Sev Lin', 'Long enough to make up your mind. The lamp is in the window. While it burns, they will believe there is a school up here having its supper.', 'Then decide the lamp.']],
     choice2: ['Sev Lin', 'Everyone can run if one light stays on. Who sees to the lamp?', [
       ['stayed', 'I stay with the lamp', 'You gathered them, so you pay for the gathering', [['Ness Abery', 'Then I stay with you. No. You will not have it. You never wanted anything from me that I could give by leaving.', 'Take the boy.'], ['Sev Lin', 'Go where you like with them once they are down. Do not tell me where. I cannot give a name I do not have.', 'I will not.']]],
-      ['rigged', 'Rig the lamp to burn alone and run', 'No one should have to be bait', [['Gil Tarrow', 'A wick, a cup of oil and a length of bread string. It will trim itself for an hour if the draught holds. That is a lamp nobody has to die beside.', 'Then nobody will.'], ['Tam', 'I will leave it humming. So they think somebody is up here being silly.', 'Hum once. Then run.']]]]],
+      ['rigged', 'Rig the lamp to burn alone and run', 'No one should have to be bait', [['Gil Tarrow', 'A wick, a cup of oil and a length of bread string. It will trim itself for an hour if the draught holds. That is a lamp nobody has to die beside.', 'Then nobody will.'], ['Joss', 'I will leave it humming. So they think somebody is up here being silly.', 'Hum once. Then run.']]]]],
     end: [
       ['Sev’s last page', 'The rooms are a night school again. Fractions on Tuesdays. There is one small lamp in the high window. I trim it and do not say what it is for.', 'What is it for?'],
       ['Sev’s last page', 'I said I do not say.', 'Of course.'],
@@ -74,7 +74,7 @@ export default K => {
       ['Sev’s last page', 'Somebody said a woman was held at the Court and hummed all night until the guards asked to be moved. I did not ask which woman.', 'Do not ask.', { ending: 'stayed' }],
       ['Sev’s last page', 'Gil went back to see that the lamp was burning. He thought the string had caught. It had not. They took him on the stair and the lamp was still alight when they reached it.', 'He did not say a word?', { ending: 'rigged' }],
       ['Sev’s last page', 'He said he had only come for the fractions.', 'He told them that.', { ending: 'rigged' }],
-      ['Sev’s last page', 'Ness went with the rest. She does not look at anyone, and Tam makes her hum with him until she does. Somebody has to decide to be kind to her and it has been an eight year old.', 'Good.', { ending: 'rigged' }],
+      ['Sev’s last page', 'Ness went with the rest. She does not look at anyone, and Joss makes her hum with him until she does. Somebody has to decide to be kind to her and it has been an eight year old.', 'Good.', { ending: 'rigged' }],
       ['Sev’s last page', 'Arle brings the soup on Thursdays. She still counts. She counts us in and out and never once tells anyone the number. I have stopped asking her why.', 'That is something.', { neighbour: 'fed' }],
       ['Sev’s last page', 'Arle moved away. I have been thinking about the night we shut the door on her, and I cannot decide whether it was the right door.', 'Neither can I.', { neighbour: 'watched' }]],
     back: [
@@ -112,7 +112,7 @@ export default K => {
         gather('Sit by the wall in Keelside and hum back to the boy', 'city', [thing('Hum through the plaster', 'The tenement wall', at('city', 'keelside', 0), T.tam)]),
       ],
       () => [
-        gather('Back at the attic: hear Sev on the boy, then sit with all six', 'city', [sev('sump', 0, T.attic)], { extra: [stood('Tam', 'sump', 1, 'pim', TAM), stood('Gil Tarrow', 'sump', 2, 'hob', GIL), stood('Ness Abery', 'sump', 3, 'jinx', NESS)] }),
+        gather('Back at the attic: hear Sev on the boy, then sit with all six', 'city', [sev('sump', 0, T.attic)], { extra: [stood('Joss', 'sump', 1, 'pim', TAM), stood('Gil Tarrow', 'sump', 2, 'hob', GIL), stood('Ness Abery', 'sump', 3, 'jinx', NESS)] }),
         gather('Read the bakery slate, and find out who has been counting the loaves', 'city', [doc('The bakery slate', at('city', 'sump', 1), T.bread), doc('A fraction sheet with sums on the back', at('city', 'sump', 0), T.market), person('Widow Arle', at('city', 'sump', 2), 'ames', ARLE, weigh(T.arle, 'neighbour', T.choice))]),
         quiet('Sit with all six in the attic until not one of you makes a sound', { zone: 'city', at: at('city', 'sump', 3), label: 'The attic', foot: true, secs: 9, pages: T.stillness }),
         tail('Follow the Quiet Office courier and see where the bread count goes', { zone: 'space', name: 'Office courier', path: [sky('space', 0), sky('space', 1)], speed: 34,
@@ -120,9 +120,9 @@ export default K => {
         gather('Go to the Sovereign Court and face Provost Caul', 'city', [person('Provost Caul', at('city', 'court', 1), 'quartermaster', CAUL, T.caul)]),
       ],
       () => [
-        gather('It is Thursday. Hear Ness, and decide who sees to the lamp', 'city', [person('Ness Abery', at('city', 'sump', 0), 'jinx', NESS, weigh(T.night, 'ending', T.choice2))], { extra: [stood('Sev Lin', 'sump', 1, 'bar', SEV), stood('Tam', 'sump', 2, 'pim', TAM), stood('Gil Tarrow', 'sump', 3, 'hob', GIL)] }),
+        gather('It is Thursday. Hear Ness, and decide who sees to the lamp', 'city', [person('Ness Abery', at('city', 'sump', 0), 'jinx', NESS, weigh(T.night, 'ending', T.choice2))], { extra: [stood('Sev Lin', 'sump', 1, 'bar', SEV), stood('Joss', 'sump', 2, 'pim', TAM), stood('Gil Tarrow', 'sump', 3, 'hob', GIL)] }),
         fight('Fight the Quiet Office in the dark stairwell, listening for Gil to call the turn', { zone: 'city', at: at('city', 'sumpward', 2), label: 'The stairwell', foes: [['silencer', 2, 'Office man'], ['baton', 2, 'Office man']],
-          radio: ['Gil Tarrow', 'Every lamp on the stair is out. Left, then left again. I will tell you before it happens.'], radioWon: ['Tam', 'They kept bumping into each other. They could not hear each other. We could.'] }),
+          radio: ['Gil Tarrow', 'Every lamp on the stair is out. Left, then left again. I will tell you before it happens.'], radioWon: ['Joss', 'They kept bumping into each other. They could not hear each other. We could.'] }),
         fork(() => picked('ending') === 'stayed'
           ? hold('Hold the window so the others can get down the drain', { zone: 'city', at: at('city', 'sump', 4), label: 'The window', secs: 35, r: 14,
             radio: ['Sev Lin', 'The lamp is where you left it. Keep them looking at it. The drain grate is off.'],

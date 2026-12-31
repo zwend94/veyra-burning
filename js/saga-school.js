@@ -15,7 +15,7 @@ export default K => {
       ['Bett Okum', 'Aft, counting blankets. Twelve pupils and nine blankets. There was a town meeting about us last night and nobody asked us to it.', 'What did they decide?', { not: { done: 'fleet' } }],
       ['Bett Okum', 'Aft, counting blankets. Twelve pupils, nine blankets, and a town that has learnt from Sceld’s ports to empty a place politely. They mean to empty us.', 'What did they decide?', { done: 'fleet' }]],
     runa: [
-      ['Runa Selv', 'Oriel sent blankets, or she sent you to ask about blankets. That is how she approves of things. Sit. I teach people to listen. Nobody has done it in the open since the Burning, so I do it on something that floats away.', 'Why in the open?'],
+      ['Runa Selv', 'Oriel sent blankets, or she sent you to ask about blankets. That is how she approves of things. Sit. I teach people to listen. Nobody has done it in the open since they took the lamps down, so I do it on something that floats away.', 'Why in the open?'],
       ['Runa Selv', 'Because what is taught in cellars gets a cellar’s manners. I want them to learn it where a baker can watch and be bored.', [['Is anyone bored yet?', 'Not yet. They are frightened, and they have brought lanterns to see better.', 'Then we had better move.'], ['What do they listen to?', 'Ask me when you have done it. If I tell you first you will listen for my answer and hear it.', 'All right.']]],
       ['Runa Selv', 'I want one of these twelve to get further than I did. I would like it to be Ansa. She brings me tea and understands things before I have finished. I am a little afraid it will not be her.', 'Who else is there?'],
       ['Runa Selv', 'Eleven others, and you should meet two of them before the lanterns get here.', 'Where are they?']],
