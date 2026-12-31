@@ -66,23 +66,23 @@ export const ARRIVALS = {
       ['Who carried the file to Mas Eyesley?', 'You did. I handed the satchel to a pilot who never asked what was in it, which is exactly what you want from a courier. I have thought about your face a great deal since.', 'Then I will carry something back.'],
       ['Who turned her away from Halden?', 'I did. I had to, because it was my own entry I was enforcing. I used my good voice. She thanked me for my time.', 'You will have to say all of this again, on the record.'],
       ['A clerk with a conscience could have opened the gate.', 'A clerk with a conscience shut it, and I have been looking for the moment I stopped being the first one. There is no such moment. It is the same clerk all the way along.', 'Would you say that to somebody who matters?']]]],
-  witness: ['Wedge Antlers', 'The clearing notice will not reopen on its own. A statement from the clerk who wrote the first false arrival would help. How much of Wedge’s testimony will you put on record?', [
+  witness: ['Wedge Antlers', 'The clearing notice will not reopen on its own. A statement from the clerk who wrote the first false arrival would help. The public salvage bulletin also gives a fresh emergency beacon for the New Hope’s tender in Veyra orbit. How much of Wedge’s testimony will you put on record?', [
     ['public', 'Say it out loud, under your own name', 'Her named statement supports Halden’s later agreement, but exposes her own role', [
-      [I, 'My own name. Right. It has been a long while since anybody asked me for that.', [
+      [I, 'My own name. Right. It has been a long while since anybody asked me for that. I’ll sign. Take the tender coordinates from the public salvage bulletin too. The tender’s emergency beacon is still transmitting in Veyra orbit. They’ve classified it as scrap under the closed voyage. Someone has already claimed the boat.', [
         ['Thank you, Wedge.'],
         ['You can still say no.', 'I know. That is what makes it worth writing down. If I were made to, it would only be another entry in the book.', 'Then write it.'],
         ['The next clerk will see what became of you.', 'Oh. Yes. I had been thinking of that as a reason not to.', 'Think of it the other way.']]]]],
     ['limited', 'Write it down. Only the delegates will read it', 'Delegates receive her statement privately; the public record does not name her', [
-      [I, 'Sealed. I can do sealed. I will press very hard with the pen so it holds.', [
+      [I, 'Sealed. I can do sealed. I will press very hard with the pen so it holds. The public salvage bulletin has the tender coordinates; that part need not go under seal. Its emergency beacon is still transmitting in Veyra orbit, but the closed voyage makes it a scrap claim. Get there before the claimants do.', [
         ['That will do.'],
         ['It is a half measure. I know that.', 'Half is a great deal more than I had at breakfast.', 'That will do.']]]]],
     ['hidden', 'Say nothing. I never met you', 'Protect her identity; rely on the three documents without her testimony', [
-      [I, 'You are kind. I am not certain that was the right thing to be, for you. Take the copies. Take all three.', [
+      [I, 'You are kind. I am not certain that was the right thing to be, for you. Take the copies. Take all three. And the public salvage bulletin. Nobody needs my name to follow the tender’s emergency beacon in Veyra orbit. The boat has a scrap claim against it; hurry.', [
         ['Look after yourself.'],
         ['Kindness is what got us here, you mean.', 'I was trying not to say so. You meant it well, and so did I.', 'Look after yourself.']]]]]]],
   tender: [
     ['Tender recorder', 'If you’ve found this boat, don’t waste time looking inside. We sent it out as a marker. Kip Vaylen, second mechanic, doing everything else aboard the New Hope. At the time I’m recording, all 212 of us are still on the ship.', 'Go on, Kip.'],
-    ['Tender recorder', 'We can keep the air moving. Water’s harder. We’ve started taking it to the old people rather than making them queue for it. Every port tells us we’re somebody else’s arrival. The Captain heard of a place where ships go when they can’t be found on a chart. We’re going to look for it. If you’re hearing this, please find us.', 'Where, Kip?'],
+    ['Tender recorder', 'Air’s holding. We carry water to the old people now. Every port tells us we’re somebody else’s arrival. Our next recorded stop after Halden was Ashwater on Kharuun. Ask at their well before trusting another berth notice. The Captain heard of a place for ships that can’t be found on a chart. We’re going to look for it. Please find us.', 'Where, Kip?'],
     ['Tender recorder', 'If you know a woman at Halden with amber paint under her nails, tell her the number two coupling held. Tell her I did it the slow way. Don’t say it like it’s a big thing. She’ll know.', 'She will want to hear that.']],
   route: ['Odessa', 'The slow way. So he lived to launch that boat, and I am glad of it. Now let me say it plain. Five worlds shut the file on 212 people so nobody had to decide about them, and your mark is on the satchel that shut it.\n\nNo port will take her without a record it can use. Anwe can hold a public hearing. Quellan can work the ports in private. Which door?', [
     ['hearing', 'File it in the open, with Registrar Anwe', 'Open a public inquiry at the Concord; the disputed voyage becomes visible', [
