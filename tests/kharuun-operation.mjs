@@ -21,8 +21,10 @@ const state = {
       handles.add(handle);
       return handle;
     },
-    spawnShips: (_type, faction, count) => spawn(faction, count),
-    spawnTroops: (_type, faction, points) => spawn(faction, points.length),
+    spawnShips: (_type, faction, count, position, options) => spawn(faction, count).map(actor =>
+      Object.assign(actor, { pos: position.clone(), name: options?.name })),
+    spawnTroops: (_type, faction, points) => spawn(faction, points.length).map((actor, i) =>
+      Object.assign(actor, { pos: points[i].clone() })),
     removeEnts(rows) {
       for (const actor of rows) { actors.delete(actor); actor.removed = true; actor.alive = false; }
     },
@@ -332,3 +334,51 @@ assert.equal(operationsAtCommander('kharuun', 'hadda')[0].commander.site, 'ashwa
 assert.equal(operationsAtCommander('kharuun', 'juno').length, 0);
 nc.unload();
 console.log('PASS direct allied ground route, ground-to-orbit effects, reusable commander assignment and one partial report');
+
+// The ground support call consumes a single persistent assignment and uses
+// the native ship AI's target callback against this operation's own troops.
+independent.flags = { kharuun: { step: 5 } };
+independent.zone = 'kharuun';
+independent.mode = 'foot';
+independent.player.pos.copy(waterlineCommanderPosition());
+ask();
+dialog.opts.find(o => o.t === 'Accept with the ground relief crew').f();
+current().objectives.picket = 'kindling';
+independent.player.pos.copy(nc.marker('kharuun').pos);
+nc.update(.1);
+const callOrders = () => {
+  const handle = observe('Issue Waterline ground orders');
+  independent.player.pos.copy(handle.pos);
+  handle.f();
+};
+callOrders();
+assert.ok(!dialog.opts.some(o => o.t === 'Request the relief gunship'));
+current().objectives['air-lane'] = 'kindling';
+callOrders();
+const request = dialog.opts.find(o => o.t === 'Request the relief gunship').f;
+request();
+request();
+nc.update(.1);
+const relief = [...actors].find(actor => actor.name === 'Ashwater relief gunship');
+assert.ok(relief && enemies().includes(relief.choose()));
+assert.equal(current().support.mast, 'mast-gunship');
+callOrders();
+dialog.opts.find(o => o.t === 'Hold fire').f();
+assert.equal(relief.choose(), null);
+const expectedLoss = advanceMilitaryOperation(DISPATCH, current(), { activeTheater: 'ground', events: [
+  { kind: 'loss', objective: 'mast', slot: 'mast-gunship', faction: 'kindling', unit: 'fighter', count: 1 },
+] });
+relief.alive = false;
+nc.update(.1);
+assert.equal(current().strength.kindling.fighter, expectedLoss.strength.kindling.fighter);
+const afterLoss = current().strength.kindling.fighter;
+nc.update(.1);
+assert.equal(current().strength.kindling.fighter, afterLoss, 'the gunship loss is added only once');
+assert.ok(current().casualties.mast.includes('mast-gunship'));
+const retained = upgrade(JSON.parse(JSON.stringify({ v: 2, story: 2, flags: independent.flags })), {});
+independent.flags = retained.flags;
+nc.update(.1);
+assert.ok(![...actors].some(actor => actor.name === 'Ashwater relief gunship'));
+assert.equal(current().support.mast, 'mast-gunship');
+nc.unload();
+console.log('PASS assigned air support, tactical hold and one persisted gunship loss');
