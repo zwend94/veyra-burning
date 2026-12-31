@@ -1,7 +1,7 @@
 // The first owned capital is a bounded orbital facility, not a surface craft.
 // Uses the existing procedural dock, chart, crowd, collision, and boarding
 // interfaces. Geometry ownership is local; shared materials are never disposed.
-import { G, THREE, V3 } from './core.js';
+import { G, THREE, V3, scratchKits } from './core.js';
 import { zoneRoot, addProvider } from './world.js';
 import { orbitFor, destinationsFrom } from './universe.js';
 import { KPOS } from './khland.js';
@@ -9,6 +9,7 @@ import { CENTER as ECENTER } from './elyndra-data.js';
 import { CENTER as CCENTER } from './chandra-data.js';
 import { HPOS } from './habes-data.js';
 import { buildCapital } from './capitals.js';
+import { releaseMesh } from './hull-stream.js';
 import { makeDockPlace, chartFacility } from './orbit-facilities.js';
 import { linkNodes, populate } from './crowd.js';
 import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, CAPITAL_ZONES, capitalLockerAccess, capitalPaint, capitalOrbitAnchor, capitalMooring, moorCapital, CAPITAL_MOOR_RANGE } from './capital-state.js';
@@ -23,7 +24,7 @@ const anchorOf=zone=>anchors[zone]||capitalOrbitAnchor(zone);
 export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE,mooring=[0,0]) {
   const d = capitalDefinition(id);
   if (!d||!CAPITAL_ZONES.includes(zone)) return null;
-  const b = buildCapital(builderName(id)), pos = V3(...anchorOf(zone)).add(V3(mooring[0],0,mooring[1])), group = new THREE.Group();
+  const b = scratchKits(() => buildCapital(builderName(id))), pos = V3(...anchorOf(zone)).add(V3(mooring[0],0,mooring[1])), group = new THREE.Group();
   group.position.copy(pos); group.add(b.fore,b.aft);
   group.traverse(m => { m.castShadow = false; });
   const boxes = b.boxes.map(k => ({...k,x0:k.x0+pos.x,x1:k.x1+pos.x,y0:k.y0+pos.y,y1:k.y1+pos.y,z0:k.z0+pos.z,z1:k.z1+pos.z}));
@@ -44,8 +45,7 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE,mooring=[0,0]) {
   // Older decks have no office marker of their own; it sits beside the first room's starboard console.
   pl.spots.briefCapitalOffice ||= V3(pos.x+x+9.2,pl.y,pos.z+z-115);
   return { id,cap,def,pl,palette:b.palette,distanceDetail:b.distanceDetail,dispose() {
-    group.removeFromParent();
-    group.traverse(o=>{o.geometry?.dispose();});
+    releaseMesh(group);
     f.material.dispose();
   }};
 }
