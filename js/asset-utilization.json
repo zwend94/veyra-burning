@@ -1317,7 +1317,15 @@
   },
   "speeder-runabout": {
     "status": "Mounted",
-    "locations": "Runabout speeder, [-40,125]; 271 triangles / 2 draws."
+    "locations": "Runabout speeder, Chandra [-40,125]; 371 triangles / 2 draws; adapted original CC0 hull, same placement."
+  },
+  "speeder-runabout-medium": {
+    "status": "Mounted",
+    "locations": "Native near-field Medium detail of `speeder-runabout`, Chandra [-40,125]; 431 triangles / 2 draws; unchanged placement and collision."
+  },
+  "speeder-runabout-high": {
+    "status": "Mounted",
+    "locations": "Native near-field High detail of `speeder-runabout`, Chandra [-40,125]; 591 triangles / 2 draws; unchanged placement and collision."
   },
   "speeder-wing": {
     "status": "Mounted",
@@ -1333,11 +1341,27 @@
   },
   "speeder-dart": {
     "status": "Mounted",
-    "locations": "Dart racer, [399,284]; 267 triangles / 2 draws."
+    "locations": "Dart racer, Habes [399,284]; 417 triangles / 2 draws; adapted original CC0 hull, same placement."
+  },
+  "speeder-dart-medium": {
+    "status": "Mounted",
+    "locations": "Native near-field Medium detail of `speeder-dart`, Habes [399,284]; 547 triangles / 2 draws; unchanged placement and collision."
+  },
+  "speeder-dart-high": {
+    "status": "Mounted",
+    "locations": "Native near-field High detail of `speeder-dart`, Habes [399,284]; 697 triangles / 2 draws; unchanged placement and collision."
   },
   "speeder-cargo": {
     "status": "Mounted",
-    "locations": "Cargo skiff, [1874,587]; 260 triangles / 2 draws."
+    "locations": "Cargo skiff, Kharuun [1874,587]; 390 triangles / 2 draws; adapted original CC0 hull, same placement."
+  },
+  "speeder-cargo-medium": {
+    "status": "Mounted",
+    "locations": "Native near-field Medium detail of `speeder-cargo`, Kharuun [1874,587]; 490 triangles / 2 draws; unchanged placement and collision."
+  },
+  "speeder-cargo-high": {
+    "status": "Mounted",
+    "locations": "Native near-field High detail of `speeder-cargo`, Kharuun [1874,587]; 630 triangles / 2 draws; unchanged placement and collision."
   },
   "speeder-freighter": {
     "status": "Mounted",
@@ -1665,7 +1689,7 @@
   },
   "workshop-tool-chest": {
     "status": "Mounted",
-    "locations": "Footings [-124.6,105.4]; 900 triangles / 2 draws."
+    "locations": "Footings [-124.6,105.4]; 900 triangles / 2 draws. Also Emberstrand Tide & Ember Station east worktop [-511.8,787.45] and Ashwater outdoor windpump working edge [-49.5,-18], 9m view range at Ashwater. Existing Medium/High variants stream at both native placements and preserve their collision policy."
   },
   "workshop-tool-chest-medium": {
     "status": "Mounted",
@@ -1749,7 +1773,7 @@
   },
   "workshop-jerrycan": {
     "status": "Mounted",
-    "locations": "Footings [-110.3,105.4], [23.4,-23.8]; 899 triangles / 2 draws."
+    "locations": "Footings [-110.3,105.4], [23.4,-23.8]; 899 triangles / 2 draws. Also Ashwater outdoor condenser service edge [-44,-29.5], 14m view range. Existing Medium/High variants share the native placement and collider."
   },
   "workshop-jerrycan-medium": {
     "status": "Mounted",
@@ -1773,7 +1797,7 @@
   },
   "workshop-radio": {
     "status": "Mounted",
-    "locations": "Footings [-30,38]; 899 triangles / 2 draws."
+    "locations": "Footings [-30,38]; 899 triangles / 2 draws. Also Emberstrand Tide & Ember Station west worktop [-530.2,785.55], on calibration mat. Existing Medium/High variants stream at the same native placement."
   },
   "workshop-radio-medium": {
     "status": "Mounted",
@@ -1785,7 +1809,7 @@
   },
   "quarters-lounge-chair": {
     "status": "Mounted",
-    "locations": "Footings [21.4,43.6]; 900 triangles / 2 draws."
+    "locations": "Footings [21.4,43.6]; 900 triangles / 2 draws. Also Emberstrand Strand Loft spare floor corner [-514.7,822.5], canonical collision, clear access. Existing Medium/High variants stream at the same native placement."
   },
   "quarters-lounge-chair-medium": {
     "status": "Mounted",
@@ -1809,7 +1833,7 @@
   },
   "shore-lantern": {
     "status": "Mounted",
-    "locations": "Crownwater, [100,54]; 899 triangles / 2 draws."
+    "locations": "Crownwater, [100,54]; 899 triangles / 2 draws. Also Emberstrand Strand Chandlery counter [-556.6,830.4]. Existing Medium/High variants stream at the same native placement."
   },
   "shore-lantern-medium": {
     "status": "Mounted",
@@ -1833,7 +1857,7 @@
   },
   "shore-basket": {
     "status": "Mounted",
-    "locations": "Crownwater, [99,46]; 900 triangles / 1 draws."
+    "locations": "Crownwater, [99,46]; 900 triangles / 1 draws. Also Emberstrand Strand Chandlery counter [-551.4,830.4]. Existing Medium/High variants stream at the same native placement."
   },
   "shore-basket-medium": {
     "status": "Mounted",
@@ -1893,7 +1917,7 @@
   },
   "house-vase": {
     "status": "Mounted",
-    "locations": "Silverfall Retreat, [374,-309]; 898 triangles / 1 draws."
+    "locations": "Silverfall Retreat, [374,-309]; 898 triangles / 1 draws. Also Emberstrand Strand Loft sideboard [-504.8,829]. Existing Medium/High variants stream at the same native placement."
   },
   "house-vase-medium": {
     "status": "Mounted",
@@ -1905,7 +1929,7 @@
   },
   "house-tea-set": {
     "status": "Mounted",
-    "locations": "On the round table at Silverfall Retreat, [367,-312]; 900 triangles / 2 draws."
+    "locations": "On the round table at Silverfall Retreat, [367,-312]; 900 triangles / 2 draws. Also Emberstrand Net Loft Tea House table [-538,823.4], on woven mat. Existing Medium/High variants stream at the same native placement."
   },
   "house-tea-set-medium": {
     "status": "Mounted",
@@ -1917,7 +1941,7 @@
   },
   "basin-cask": {
     "status": "Mounted",
-    "locations": "Irongrave, [540,428]; 900 triangles / 2 draws."
+    "locations": "Irongrave, [540,428]; 900 triangles / 2 draws. Also Ashwater outdoor cistern storage edge [-49,42], 18m view range. Existing Medium/High variants share the native placement and collider."
   },
   "basin-cask-medium": {
     "status": "Mounted",
@@ -1941,7 +1965,7 @@
   },
   "basin-hand-truck": {
     "status": "Mounted",
-    "locations": "Irongrave service shelter, [558,396]; 899 triangles / 2 draws."
+    "locations": "Irongrave service shelter, [558,396]; 899 triangles / 2 draws. Also Ashwater outdoor cargo staging edge [-59.5,20.5], 18m view range. Existing Medium/High variants share the native placement and collider."
   },
   "basin-hand-truck-medium": {
     "status": "Mounted",

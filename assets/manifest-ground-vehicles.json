@@ -1614,13 +1614,13 @@
           "bytes": 20496
         }
       ],
-      "source": "tools/build-intake-assets.mjs",
+      "source": "tools/build-speeder-fidelity.mjs",
       "sourceUrl": "https://kenney.nl/assets/space-kit",
-      "bytes": 10376,
-      "sha256": "b41edaedf5fcee6d5bd7dcb33d26c72a07efd0b495058cb107301999e66086dd",
-      "triangles": 271,
+      "bytes": 13536,
+      "sha256": "7a3f0bcb08aa357e50c2a2bfe350e66258bc607f8b3c72353d4bf5da303a4997",
+      "triangles": 371,
       "draws": 2,
-      "geometryBytes": 11370,
+      "geometryBytes": 16770,
       "textureBytes": 0,
       "textureSize": 0,
       "boundsM": [
@@ -1658,7 +1658,147 @@
       },
       "qualityTier": 0,
       "lod": "single level",
-      "optimization": "Joined and scaled in Blender; kept whole; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "optimization": "Pinned CC0 hull retained at original bounds, regional paint, Blender surface-conforming panels and tier detail; Forge baked occlusion, meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-runabout-medium",
+      "path": "assets/vehicles/speeder-runabout-medium.glb",
+      "format": "glb",
+      "title": "Runabout speeder — medium detail",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Near-field medium detail for speeder-runabout inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_speederA.glb",
+      "sourceSha256": "dc48652fa5c59088a5e3902abce7598199f32e0dcb8c91bac25e17bb8ce15876",
+      "sourceFiles": [
+        {
+          "filename": "craft_speederA.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_speederA.glb",
+          "sha256": "dc48652fa5c59088a5e3902abce7598199f32e0dcb8c91bac25e17bb8ce15876",
+          "bytes": 20496
+        }
+      ],
+      "source": "tools/build-speeder-fidelity.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 15432,
+      "sha256": "894caafe94a93a3ee83a625a2964a1e7521ea32bb2b583304af4a70a3d184be1",
+      "triangles": 431,
+      "draws": 2,
+      "geometryBytes": 20010,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.6,
+          0,
+          -1.68
+        ],
+        [
+          1.6,
+          1.28,
+          1.68
+        ]
+      ],
+      "dimensionsM": [
+        3.2,
+        1.28,
+        3.36
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.6,
+          0,
+          -1.68
+        ],
+        "max": [
+          1.6,
+          1.28,
+          1.68
+        ]
+      },
+      "variantOf": "speeder-runabout",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; speeder-runabout remains canonical",
+      "optimization": "Pinned CC0 hull retained at original bounds, regional paint, Blender surface-conforming panels and tier detail; Forge baked occlusion, meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-runabout-high",
+      "path": "assets/vehicles/speeder-runabout-high.glb",
+      "format": "glb",
+      "title": "Runabout speeder — high detail",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Near-field high detail for speeder-runabout inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_speederA.glb",
+      "sourceSha256": "dc48652fa5c59088a5e3902abce7598199f32e0dcb8c91bac25e17bb8ce15876",
+      "sourceFiles": [
+        {
+          "filename": "craft_speederA.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_speederA.glb",
+          "sha256": "dc48652fa5c59088a5e3902abce7598199f32e0dcb8c91bac25e17bb8ce15876",
+          "bytes": 20496
+        }
+      ],
+      "source": "tools/build-speeder-fidelity.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 20652,
+      "sha256": "eca20fa81f42c687b905f4ab2b0eadefef2441b217543b9ac546248a8084a53b",
+      "triangles": 591,
+      "draws": 2,
+      "geometryBytes": 28674,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.6,
+          0,
+          -1.68
+        ],
+        [
+          1.6,
+          1.28,
+          1.68
+        ]
+      ],
+      "dimensionsM": [
+        3.2,
+        1.28,
+        3.36
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.6,
+          0,
+          -1.68
+        ],
+        "max": [
+          1.6,
+          1.28,
+          1.68
+        ]
+      },
+      "variantOf": "speeder-runabout",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; speeder-runabout remains canonical",
+      "optimization": "Pinned CC0 hull retained at original bounds, regional paint, Blender surface-conforming panels and tier detail; Forge baked occlusion, meshopt; no textures.",
       "status": "software WebGL renders only; physical-device acceptance pending"
     },
     {
@@ -1890,13 +2030,13 @@
           "bytes": 19228
         }
       ],
-      "source": "tools/build-intake-assets.mjs",
+      "source": "tools/build-speeder-fidelity.mjs",
       "sourceUrl": "https://kenney.nl/assets/space-kit",
-      "bytes": 10380,
-      "sha256": "a6276a1f5bfa1fd83c6ab497a56d0f8b0dbad8ee744c48992bb03cc5480498f3",
-      "triangles": 267,
+      "bytes": 15040,
+      "sha256": "db3ab8a4a02201ba6da0c4e847dea592c0aed23204c7a33868f9e2310da17a85",
+      "triangles": 417,
       "draws": 2,
-      "geometryBytes": 11490,
+      "geometryBytes": 19686,
       "textureBytes": 0,
       "textureSize": 0,
       "boundsM": [
@@ -1914,7 +2054,7 @@
       "dimensionsM": [
         1.92,
         1.2,
-        3.241
+        3.242
       ],
       "animations": [],
       "profile": "gltf2",
@@ -1934,7 +2074,147 @@
       },
       "qualityTier": 0,
       "lod": "single level",
-      "optimization": "Joined and scaled in Blender; kept whole; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "optimization": "Pinned CC0 hull retained at original bounds, regional paint, Blender surface-conforming panels and tier detail; Forge baked occlusion, meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-dart-medium",
+      "path": "assets/vehicles/speeder-dart-medium.glb",
+      "format": "glb",
+      "title": "Dart racer — medium detail",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Near-field medium detail for speeder-dart inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_racer.glb",
+      "sourceSha256": "bce8cb3d037a67e151ea6b68bba5876f53f4c77dfd43892c1c72892d5ab1c5aa",
+      "sourceFiles": [
+        {
+          "filename": "craft_racer.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_racer.glb",
+          "sha256": "bce8cb3d037a67e151ea6b68bba5876f53f4c77dfd43892c1c72892d5ab1c5aa",
+          "bytes": 19228
+        }
+      ],
+      "source": "tools/build-speeder-fidelity.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 19124,
+      "sha256": "580cd9c343f328d072b80f26c321afe59d4ab2ac51c351fd1b10aa35d24228f5",
+      "triangles": 547,
+      "draws": 2,
+      "geometryBytes": 26706,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.96,
+          0,
+          -1.621
+        ],
+        [
+          0.96,
+          1.2,
+          1.621
+        ]
+      ],
+      "dimensionsM": [
+        1.92,
+        1.2,
+        3.242
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.96,
+          0,
+          -1.621
+        ],
+        "max": [
+          0.96,
+          1.2,
+          1.621
+        ]
+      },
+      "variantOf": "speeder-dart",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; speeder-dart remains canonical",
+      "optimization": "Pinned CC0 hull retained at original bounds, regional paint, Blender surface-conforming panels and tier detail; Forge baked occlusion, meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-dart-high",
+      "path": "assets/vehicles/speeder-dart-high.glb",
+      "format": "glb",
+      "title": "Dart racer — high detail",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Near-field high detail for speeder-dart inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_racer.glb",
+      "sourceSha256": "bce8cb3d037a67e151ea6b68bba5876f53f4c77dfd43892c1c72892d5ab1c5aa",
+      "sourceFiles": [
+        {
+          "filename": "craft_racer.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_racer.glb",
+          "sha256": "bce8cb3d037a67e151ea6b68bba5876f53f4c77dfd43892c1c72892d5ab1c5aa",
+          "bytes": 19228
+        }
+      ],
+      "source": "tools/build-speeder-fidelity.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 23660,
+      "sha256": "91743691813a47e9621d7a4928092193b442ede81a8b7be8cd881d34cfd5e6ca",
+      "triangles": 697,
+      "draws": 2,
+      "geometryBytes": 34806,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -0.96,
+          0,
+          -1.621
+        ],
+        [
+          0.96,
+          1.2,
+          1.621
+        ]
+      ],
+      "dimensionsM": [
+        1.92,
+        1.2,
+        3.242
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -0.96,
+          0,
+          -1.621
+        ],
+        "max": [
+          0.96,
+          1.2,
+          1.621
+        ]
+      },
+      "variantOf": "speeder-dart",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; speeder-dart remains canonical",
+      "optimization": "Pinned CC0 hull retained at original bounds, regional paint, Blender surface-conforming panels and tier detail; Forge baked occlusion, meshopt; no textures.",
       "status": "software WebGL renders only; physical-device acceptance pending"
     },
     {
@@ -1959,13 +2239,13 @@
           "bytes": 18964
         }
       ],
-      "source": "tools/build-intake-assets.mjs",
+      "source": "tools/build-speeder-fidelity.mjs",
       "sourceUrl": "https://kenney.nl/assets/space-kit",
-      "bytes": 10180,
-      "sha256": "1355e398db96cde4e45eb007d02fc307bfdffb5edbb6cb6cf956074c6e6964a7",
-      "triangles": 260,
+      "bytes": 14244,
+      "sha256": "28f793565a57992af7b7f49a44816bddb5851959fcc3b2d8297f94a3e93cdfb5",
+      "triangles": 390,
       "draws": 2,
-      "geometryBytes": 10920,
+      "geometryBytes": 18108,
       "textureBytes": 0,
       "textureSize": 0,
       "boundsM": [
@@ -2003,7 +2283,147 @@
       },
       "qualityTier": 0,
       "lod": "single level",
-      "optimization": "Joined and scaled in Blender; kept whole; colour sampled into vertices; baked occlusion; meshopt; no textures.",
+      "optimization": "Pinned CC0 hull retained at original bounds, regional paint, Blender surface-conforming panels and tier detail; Forge baked occlusion, meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-cargo-medium",
+      "path": "assets/vehicles/speeder-cargo-medium.glb",
+      "format": "glb",
+      "title": "Cargo skiff — medium detail",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Near-field medium detail for speeder-cargo inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_cargoA.glb",
+      "sourceSha256": "b9676e838c605699e164c4c1779262bf47db1562a1504ceb29764828cbaa80c2",
+      "sourceFiles": [
+        {
+          "filename": "craft_cargoA.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_cargoA.glb",
+          "sha256": "b9676e838c605699e164c4c1779262bf47db1562a1504ceb29764828cbaa80c2",
+          "bytes": 18964
+        }
+      ],
+      "source": "tools/build-speeder-fidelity.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 17272,
+      "sha256": "4947a76bcf523ef1961338a98ad34aa25762dfd47fc5155f18bf8e9a67edaa4c",
+      "triangles": 490,
+      "draws": 2,
+      "geometryBytes": 23508,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.28,
+          0,
+          -1.96
+        ],
+        [
+          1.28,
+          1.28,
+          1.96
+        ]
+      ],
+      "dimensionsM": [
+        2.56,
+        1.28,
+        3.92
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.28,
+          0,
+          -1.96
+        ],
+        "max": [
+          1.28,
+          1.28,
+          1.96
+        ]
+      },
+      "variantOf": "speeder-cargo",
+      "qualityTier": 1,
+      "lod": "Near-field quality 1 variant; speeder-cargo remains canonical",
+      "optimization": "Pinned CC0 hull retained at original bounds, regional paint, Blender surface-conforming panels and tier detail; Forge baked occlusion, meshopt; no textures.",
+      "status": "software WebGL renders only; physical-device acceptance pending"
+    },
+    {
+      "id": "speeder-cargo-high",
+      "path": "assets/vehicles/speeder-cargo-high.glb",
+      "format": "glb",
+      "title": "Cargo skiff — high detail",
+      "family": "speeder",
+      "facing": "-Z",
+      "use": "Near-field high detail for speeder-cargo inside the identical envelope.",
+      "creator": "Kenney (kenney.nl)",
+      "license": "CC0-1.0",
+      "attribution": "Not required; Kenney credited voluntarily. Taken from the shorepine/kenney mirror at 3694c68.",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloadUrl": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_cargoA.glb",
+      "sourceSha256": "b9676e838c605699e164c4c1779262bf47db1562a1504ceb29764828cbaa80c2",
+      "sourceFiles": [
+        {
+          "filename": "craft_cargoA.glb",
+          "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/space/craft_cargoA.glb",
+          "sha256": "b9676e838c605699e164c4c1779262bf47db1562a1504ceb29764828cbaa80c2",
+          "bytes": 18964
+        }
+      ],
+      "source": "tools/build-speeder-fidelity.mjs",
+      "sourceUrl": "https://kenney.nl/assets/space-kit",
+      "bytes": 21348,
+      "sha256": "c2b30a61da8cc5e160f3ceb4a0c8d417732c3157101b20febc30475654670dd2",
+      "triangles": 630,
+      "draws": 2,
+      "geometryBytes": 31068,
+      "textureBytes": 0,
+      "textureSize": 0,
+      "boundsM": [
+        [
+          -1.28,
+          0,
+          -1.96
+        ],
+        [
+          1.28,
+          1.28,
+          1.96
+        ]
+      ],
+      "dimensionsM": [
+        2.56,
+        1.28,
+        3.92
+      ],
+      "animations": [],
+      "profile": "gltf2",
+      "category": "spacecraft",
+      "collision": {
+        "type": "box",
+        "min": [
+          -1.28,
+          0,
+          -1.96
+        ],
+        "max": [
+          1.28,
+          1.28,
+          1.96
+        ]
+      },
+      "variantOf": "speeder-cargo",
+      "qualityTier": 2,
+      "lod": "Near-field quality 2 variant; speeder-cargo remains canonical",
+      "optimization": "Pinned CC0 hull retained at original bounds, regional paint, Blender surface-conforming panels and tier detail; Forge baked occlusion, meshopt; no textures.",
       "status": "software WebGL renders only; physical-device acceptance pending"
     },
     {

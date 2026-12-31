@@ -17,7 +17,7 @@ import {createCinderPractice} from './elyndra-cinder-practice.js';
 import {createCoastalShift} from './elyndra-shift.js';
 import {createElyndraCompact} from './elyndra-compact.js';
 import {createElyndraAirTraffic} from './elyndra-air-traffic.js';
-import {EDGE as ELYNDRA_EDGE,ELYNDRA,REGIONS,CAMPAIGN,cleanElyndra,groundHeight,spawnPoint,npcPoint,researchPoint,region,progress,dailySurvey,dailySurveyDue,rank,consultationStage,startConsultation,consultationWitness,concludeConsultation} from './elyndra-data.js';
+import {EDGE as ELYNDRA_EDGE,ELYNDRA,REGIONS,CAMPAIGN,CHARTER_FIELD,CHARTER_START,CHARTER_RECOMMENDATIONS,cleanElyndra,groundHeight,spawnPoint,npcPoint,researchPoint,region,progress,dailySurvey,dailySurveyDue,rank,consultationStage,startConsultation,consultationWitness,concludeConsultation} from './elyndra-data.js';
 import {sidePoint,studyFor,readStudy,studied,submitted,submitStudy,charterAftermath} from './elyndra-studies.js';
 import {makePerson,animatePerson,LOOKS} from './people.js';
 import {grant,spend} from './commerce.js';
@@ -56,8 +56,8 @@ export function mount({scope,root,acquire,parts}){
 let scene=null,cast=[],handles=[],rover=null,companion=null,compact=null,coastalShift=null,cinderPractice=null,archipelagoActivity=null,harbour=null;
 const save=()=>G.api.save(), today=()=>Math.floor(Date.now()/86400000), near=(p,r=4)=>G.mode==='foot'&&G.zone===ELYNDRA&&G.player?.alive&&G.player.pos.distanceTo(V3(...p))<r;
 const leave={t:'Leave'};
-function payStep(r){if(!progress(flags(),r.id))return false;grant({credits:90},'elyndra-step-'+r.act);addXp(45,'Elyndra charter');note(`${r.name}: an observation entered on the public charter.`);save();return true;}
-function finalChoice(choice){const f=flags();if(!progress(f,'crownwater',choice))return;G.api.metricMission?.('complete','elyndra-main');grant({credits:850,items:[['repair_kit',2]]},'elyndra-charter-complete');addXp(300,'Elyndra charter');bump('jobs');note(`Open Measure recommendation: ${choice}. The stone's authors remain unknown.`);save();ui.banner('Charter filed',`+850 credits · ${rank(f)}`,'mission-completed');}
+function payStep(r){if(!progress(flags(),r.id))return false;grant({credits:90},'elyndra-step-'+r.act);addXp(45,'Elyndra charter');note(`${r.name}: ${CHARTER_FIELD[r.id]?.journal||CHARTER_START.journal}`);save();return true;}
+function finalChoice(choice){const f=flags();if(!progress(f,'crownwater',choice))return;G.api.metricMission?.('complete','elyndra-main');grant({credits:850,items:[['repair_kit',2]]},'elyndra-charter-complete');addXp(300,'Elyndra charter');bump('jobs');note(`Open Measure recommendation: ${choice}. ${CHARTER_RECOMMENDATIONS[choice].journal} The stone's authors remain unknown.`);save();ui.banner('Charter filed',`+850 credits · ${rank(f)}`,'mission-completed');}
 const dialogue=(name,text,opts)=>ui.choose({name,sub:'Open Measure',text,opts:[...opts,leave]});
 // The player may compare two public proceedings they personally completed.
 // Neither society receives the other's records or a claim on its archives.
@@ -79,9 +79,19 @@ function precedentOption(r,f){
    [{t:'Return to the charter',f:()=>talk(r)}]);
  }}];
 }
+// Charter choices belong to the displayed save, physical witness and stage.
+// An old open dialogue must never advance a replacement save or departed player.
+function charterAt(point,f){
+ const mounted=scene,session=G.flags,step=f.step;
+ return ()=>!!mounted&&scene===mounted&&G.flags===session&&flags()===f&&f.step===step&&near(point)&&!G.prologueActive;
+}
+function reviewTerms(r,valid){
+ if(!valid())return;
+ dialogue(r.person,Object.values(CHARTER_RECOMMENDATIONS).map(d=>d.label+': '+d.terms),[{t:'Return to the recommendation',f:()=>{if(valid())talk(r);}}]);
+}
 function talk(r){if(!near(npcPoint(r)))return;const f=flags();
- if(r.act===0&&f.step===0)return dialogue(r.person,'The academy gives no verdict before it can state its uncertainty. Take a charter to five communities; no exclusive oath is required.',[{t:'Accept the open charter',f:()=>{if(payStep(r)){G.api.metricMission?.('start','elyndra-main');claimGround(G.flags,ELYNDRA,OWNER.id,'tide-runner');save();ui.toast('Tiderunner available in the capital yard. Fly between islands.','good');}}}]);
- if(r.act===0&&f.step===6)return dialogue(r.person,'The observations agree that an archive exists. They do not agree on its author, or on who may remove it. The council asks for a recommendation, not a declaration of certainty.',[{t:'Preserve the sites in place',f:()=>finalChoice('preserve')},{t:'License limited public research',f:()=>finalChoice('licensed')},{t:'Seal vulnerable locations, publish methods',f:()=>finalChoice('sealed')},...precedentOption(r,f)]);
+ if(r.act===0&&f.step===0){const valid=charterAt(npcPoint(r),f);return dialogue(r.person,CHARTER_START.text,[{t:'Accept the open charter',f:()=>{if(valid()&&payStep(r)){G.api.metricMission?.('start','elyndra-main');claimGround(G.flags,ELYNDRA,OWNER.id,'tide-runner');save();ui.toast('Tiderunner available in the capital yard. Fly or take public ferries between islands.','good');}}}]);}
+ if(r.act===0&&f.step===6){const valid=charterAt(npcPoint(r),f);return dialogue(r.person,"You've brought a census with a missing interval, a bounded salvage permit, two water commitments, an unassigned stone and two disagreeing gauges. Our visitors disagree on how much to disclose, not whether the observations occurred. Recommend what can be shared and who may consent. All three recommendations retain ordinary access and earn the same charter reward.",[...Object.entries(CHARTER_RECOMMENDATIONS).map(([choice,d])=>({t:d.label,f:()=>{if(valid())finalChoice(choice);}})),{t:'Compare the consequences',f:()=>reviewTerms(r,valid)},...precedentOption(r,f)]);}
  const opts=[...precedentOption(r,f)];
  if(f.step===7){
   const choice=f.consultationChoice;
@@ -94,9 +104,9 @@ function talk(r){if(!near(npcPoint(r)))return;const f=flags();
  }
  if((r.act===0||r.act===1)&&f.step>=2){opts.push({t:f.companion?'Release Nevi from field duty':'Invite Nevi as a field companion',f:()=>{f.companion=!f.companion;save();}});}
  if(studied(f,r.id)&&!submitted(f,r.id)){const mounted=scene,session=G.flags;opts.push({t:'Present field study: '+studyFor(r).title,f:()=>{if(scene===mounted&&G.flags===session&&flags()===f&&near(npcPoint(r)))reportStudy(r);}});}if(!studied(f,r.id))opts.push({t:'About the field study',f:()=>G.api.radio(r.person,r.act===0?'Consult the separate instrument southwest of this court or the public reading hall to the north. Return with the evidence before giving a conclusion.':'Study the separate instrument southwest of this court. Return with the evidence before giving a conclusion.')});
- if(r.act!==0&&f.step===r.act)opts.push({t:'Where is the observation?',f:()=>G.api.radio(r.person,r.kind==='archive'?'Follow the marked covered ramp to the below-water register.':'The public station is east of this courtyard. Record what you can observe, not what you wish it meant.')});
+ if(r.act!==0&&f.step===r.act)opts.push({t:'Where is the observation?',f:()=>G.api.radio(r.person,CHARTER_FIELD[r.id].guidance)});
  const accounts=f.consultation&&[0,1,5].includes(r.act)?consultationLine(f,r):'', aftermath=charterAftermath(f,r.id);
- dialogue(r.person,`${r.blurb} Your charter rank: ${rank(f)}.${f.step===7?' Recommendation recorded: '+f.choice+'.':''}${accounts?' '+accounts:''}${aftermath?' '+aftermath:''}`,opts);
+ dialogue(r.person,`${f.step===r.act&&r.act!==0?CHARTER_FIELD[r.id].greeting:r.blurb} Your charter rank: ${rank(f)}.${f.step===7?' Recommendation recorded: '+f.choice+'.':''}${accounts?' '+accounts:''}${aftermath?' '+aftermath:''}`,opts);
 }
 function consultationLine(f,r){
  if(f.consultationChoice==='method')return r.act===0?'The report now shows its margins of uncertainty, not a false consensus.':r.act===1?'I can show the students exactly where the census went quiet.':'The outside reviewers can repeat our pressure method, not invent missing readings.';
@@ -120,7 +130,7 @@ const DAILY=[
  ['The modern survey shelter serves the public archive, not a claim on the old stones.',['Record the surface pattern','The public drawing describes an observable mark, not its maker.'],['Retain the location without removal','The site remains intact and the record notes its surveyed position.']],
  ['The two pressure gauges are independent instruments. Which part of the record should the engineer retain?',['Keep both witness readings','The two readings remain separate in the ledger.'],['Record the calibration uncertainty','The discrepancy is left under review without assigning a cause.']]
 ];
-function research(r){if(!near(researchPoint(r)))return;const f=flags();if(f.step===r.act&&r.act>0){dialogue(r.person,'The reading belongs to the community that maintains it. The witness recorded a number and an uncertainty; the author of the old work is not established.',[{t:'Enter the observation',f:()=>payStep(r)}]);return;}
+function research(r){if(!near(researchPoint(r)))return;const f=flags();if(f.step===r.act&&r.act>0){const valid=charterAt(researchPoint(r),f);dialogue(r.person,CHARTER_FIELD[r.id].observation,[{t:'Enter the observation',f:()=>{if(valid())payStep(r);}}]);return;}
  const day=today();if(!dailySurveyDue(f,r.id,day))return ui.toast('This observation is not due.','info');
  const [prompt,...choices]=DAILY[r.act];dialogue(r.person,prompt,choices.map(([t,line])=>({t,f:()=>{
   const current=flags();if(!near(researchPoint(r))||today()!==day||!dailySurvey(current,r.id,day))return;
