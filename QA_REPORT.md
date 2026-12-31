@@ -8,7 +8,9 @@ The node tier (`node tests/suite.cjs --tier=1 node-`) passes 177/177.
 
 **Author's own look, not an independent review.** Each deck is told apart at a glance and the booths show their trade. Known gaps: floors on the lower and top decks remain very dark (inherited; short of Low item 4, "nothing walkable at pure black"), the space above the new structure still reads black, and the booth and room fittings are simple box forms.
 
-Pending: hosted acceptance, independent visual review, physical devices.
+**Browser and hosted checks.** Seven Zenith browser jobs pass in this container: `zenith-commercial` (and touch), `zenith-express-desktop`, `zenith-express-front-phone`, `zenith-pavilions-desktop`, `zenith-visual-desktop` and `-phone`. Hosted [run 52889947203](https://github.com/zwend94/veyra-burning/actions/runs/52889947203) passed Integration and Acceptance on the merged head `bb5cb61`; that pull-request run skips the software browser job.
+
+Pending: independent visual review, physical devices.
 
 ## Chandra native vegetation — PR #541 consolidated in #539
 
