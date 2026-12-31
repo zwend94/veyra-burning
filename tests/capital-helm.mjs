@@ -153,3 +153,39 @@ for (const id of ['sentinel', 'eternity']) {
   h.cancel(); f.clear();
 }
 console.log('PASS capital helm: fifteen hulls move with their parked craft, keep their way when the wheel is left and are kept through Continue; steering, lever, autopilot and clearances hold');
+
+// Three-dimensional helm movement preserves the physical launch frame and Format-2 pose.
+{
+  const { f, h, input, run } = conn('sentinel');
+  h.setAxes();
+  input.x = .6; input.y = 1; run(90);
+  const group = f.berth.cap.group;
+  const forward = V3(0, 0, -1).applyQuaternion(group.quaternion);
+  const up = V3(0, 1, 0).applyQuaternion(group.quaternion);
+  assert.ok(forward.y > .4 && Math.abs(up.x) > .2, 'the hull can pitch and roll together');
+  const beforeTranslation = group.position.clone(), inverse = group.quaternion.clone().invert();
+  h.setAxes();
+  input.x = 1; input.y = 1; run(120);
+  const displacement = group.position.clone().sub(beforeTranslation).applyQuaternion(inverse);
+  assert.ok(displacement.x > 10 && displacement.y > 10 && Math.abs(displacement.z) < 1, 'independent vertical and lateral thrusters');
+  input.x = 0; input.y = 0; run(60);
+  h.setAxes();
+  input.y = -1; run(100);
+  assert.ok(h.readout().astern && h.readout().throttle < 0);
+  input.y = 0; h.allStop(); run(300);
+  const cam = new THREE.PerspectiveCamera();
+  h.setView('chase'); h.view(cam);
+  const target = f.berth.centre.clone().applyQuaternion(group.quaternion).add(group.position);
+  assert.ok(cam.getWorldDirection(V3()).dot(target.sub(cam.position).normalize()) > .999, 'chase camera follows the rotated deck');
+  const position = group.position.clone(), attitude = group.quaternion.clone();
+  assert.ok(h.finish());
+  const save = upgrade(clone(stow({ v: 2, story: 3, flags: G.flags, last: S.CAPITAL_BERTH, lastZone: 'space' })), VEH);
+  assert.ok(save.flags.capitalCommand.helm.y && save.flags.capitalCommand.helm.q);
+  f.clear();
+  G.flags = save.flags;
+  const continued = conn2(f);
+  assert.ok(f.berth.cap.group.position.distanceTo(position) < 1.5);
+  assert.ok(f.berth.cap.group.quaternion.angleTo(attitude) < .001);
+  continued.h.cancel(); f.clear();
+}
+console.log('PASS 3D capital helm: pitch, roll, translation, reverse thrust, chase tracking and Format-2 pose');
