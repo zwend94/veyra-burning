@@ -84,9 +84,9 @@ export function mount({scope,root,acquire:acquireSurface,catalog,parts}){
       });
     }
   }
-  let seven=null;
+  let seven=null,towns=null;
   scene=parts.scene.buildChandraScene();scope.own(()=>{const last=scene;scene=null;last.dispose();});root.add(scene.group);
-  scope.own(addProvider(ZONE,(x,z,r,out)=>{for(const b of scene.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);seven?.provide(x,z,r,out);}));
+  scope.own(addProvider(ZONE,(x,z,r,out)=>{for(const b of scene.boxes)if(b.x0<x+r&&b.x1>x-r&&b.z0<z+r&&b.z1>z-r)out.push(b);seven?.provide(x,z,r,out);towns?.provide(x,z,r,out);}));
   scope.own(setFloor(ZONE,height));
   scope.own(()=>{for(const region of [...civicSets.keys()])releaseCivic(region);});
   const transport=scope.own(mountTransport({zone:ZONE,rows:CHANDRA_CRAFT,ground:height,support:(x,z)=>inBounds(x,z)&&!waterAt(x,z)?height(x,z):null,acquire:acquireSurface}));
@@ -94,6 +94,8 @@ export function mount({scope,root,acquire:acquireSurface,catalog,parts}){
   const campaign=scope.own(createChandraCampaign(parts.fold.createFold,{claimCarriage:()=>{claim();mountCarriage();}}));
   const northern=scope.own(createNorthernActivities(root));
   seven=scope.own(parts.seven.createSevenbridge(root),q=>{seven=null;q.dispose();});
+  // Shops, homes, townspeople and daily work in the capital and its towns.
+  towns=scope.own(parts.towns.createChandraTowns(root),q=>{towns=null;q.dispose();});
   scope.own(()=>{dropCarriagePrompts();if(carriage)removeVehicle(carriage);carriage=null;});
   mountCarriage();
   // Approved modular models supplement the physical furnishing geometry; they
@@ -107,13 +109,13 @@ export function mount({scope,root,acquire:acquireSurface,catalog,parts}){
   const nearSeven=()=>seven?.near&&seven.objective();
   return {
     update(dt,cam){
-      scene.update(cam);syncCivicAssets(cam);wildProps.update(dt,cam);transport.update(dt,cam);campaign.update(dt);northern.update(dt);seven.update(dt);
+      scene.update(cam);syncCivicAssets(cam);wildProps.update(dt,cam);transport.update(dt,cam);campaign.update(dt);northern.update(dt);seven.update(dt);towns.update(dt);
       if(carriage&&!G.vehicles.includes(carriage)){dropCarriagePrompts();carriage=null;}
       mountCarriage();
       if(board)board.pos.copy(carriage.parked?carriage.pos:V3(1e6,0,1e6));
     },
-    objective:()=>nearSeven()||campaign.objective()||northern.objective()||seven.objective(),
-    marker:()=>(nearSeven()?seven.marker():null)||campaign.marker()||northern.marker()||seven.marker(),
-    relight(env,lights,s){seven.light(env);return scene.light(env,lights,s)??1;},
+    objective:()=>nearSeven()||towns.objective()||campaign.objective()||northern.objective()||seven.objective(),
+    marker:()=>(nearSeven()?seven.marker():null)||towns.marker()||campaign.marker()||northern.marker()||seven.marker(),
+    relight(env,lights,s){seven.light(env);towns.light(env);return scene.light(env,lights,s)??1;},
   };
 }

@@ -84,7 +84,7 @@ const DEFERRED = {
     'khgreen-campaign', 'khgreen-state', 'kh-shared-carry', 'kh-cast-render', 'kh-green-traffic'],
   habes: ['habes-runtime', 'habes-scene', 'habes-story', 'habes-court', 'habes-leisure', 'habes-kit', 'habes-palace', 'habes-regions', 'habes-terrain', 'habes-look', 'habes-waterfall',
     'corrowmere', 'corrowmere-scene', 'corrowmere-kit', 'corrowmere-ground', 'corrowmere-look'],
-  chandra: ['chandra-runtime', 'chandra-scene', 'chandra-seven', 'chandra-campaign', 'chandra-fold', 'chandra-narrative', 'chandra-northern-activities'],
+  chandra: ['chandra-runtime', 'chandra-scene', 'chandra-seven', 'chandra-campaign', 'chandra-fold', 'chandra-narrative', 'chandra-northern-activities', 'chandra-towns', 'chandra-towns-scene'],
   elyndra: ['elyndra-runtime', 'elyndra-scene', 'elyndra-archipelago-scene', 'elyndra-reef-village-scene', 'elyndra-look', 'elyndra-architecture', 'elyndra-studies', 'elyndra-compact', 'elyndra-shift', 'elyndra-cinder-practice', 'elyndra-archipelago-activity', 'elyndra-air-traffic'],
 };
 {
