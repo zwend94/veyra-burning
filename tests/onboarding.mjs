@@ -275,4 +275,18 @@ api.dockedAt=beforeDock;
  }finally{Math.random=originalRandom;for(const k in api)delete api[k];Object.assign(api,oldApi);G.player=oldPlayer;G.veh=oldVeh;}
 }
 
+// Complete the authoritative story chapter through its existing talk/update
+// path with fresh ordinary eligibility, not merely a detached helper call.
+{
+ const {prepareStartingCredits,STARTING_CREDITS_FLAG:k}=await import('../js/starting-credits.js');
+ for(const amount of [undefined,2500,0]){
+  reset();G.startingCredits=amount;prepareStartingCredits(G.flags,true);
+  missions.start(3);missions.talkTo('marsh');talkThrough(/Tear it up/);missions.update(.1);
+  const awarded=amount??10_000_000,expected=400+awarded;
+  ok(G.story===1&&G.credits===expected&&G.flags[k]?.amount===awarded,'actual native tutorial one-time grant '+awarded+' in addition to unchanged reward');
+  const again=upgrade(JSON.parse(JSON.stringify({v:2,story:G.story,step:0,flags:G.flags,credits:G.credits})),VEH);
+  G.flags=again.flags;G.credits=again.credits;G.startingCredits=77;missions.start(0);missions.update(.1);
+  ok(G.credits===expected&&G.flags[k]?.amount===awarded,'Continue and changed preference do not repay '+awarded);
+ }
+}
 console.log(fails ? `${fails} FAILED` : 'all passed'); process.exit(fails ? 1 : 0);
