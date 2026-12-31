@@ -84,6 +84,7 @@ export function createChandraTowns(root) {
       const browse = SHOP[b.id] ? [{ t: 'Browse ' + b.name, f: act(from, () => G.api.shop(SHOP[b.id])) }] : [];
       talk(k.name, k.role + ' \u00b7 ' + b.name, text, [...browse, ...opts]);
     });
+    front.mapNpc = { name: k.name, role: k.role, location: b.name };
     person({ ...k, id: b.id, town: b.town, keeper: true, spot: keeperSpot(b.id), yaw: b.face === 2 ? Math.PI : 0, handle: front });
   }
   // The study rooms are a registered home: the shared purchase, stash and bed.

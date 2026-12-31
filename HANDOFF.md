@@ -1,5 +1,33 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Spaceflight and fleet brief: first checkpoint, PR #589, 2026-12-31
+
+Branch `claude/funny-meitner-10jhkh`, restarted from main after #572 merged. Implemented and locally verified, not merged or deployed: belt collision follows the drawn rocks (`js/rock-collision.js`), the target button walks every contact (`js/targeting.js`), and belt rocks have a surface shader (`js/rock-finish.js`). Checks: native tests and scoped staged desktop/touch mining, collision, traffic, targeting and budget views. The original candidate exceeded the fleet timing gate; the bounded shader early-out now passes the unchanged largest-fleet phone test and matched Low near/far captures are byte-identical. Exact reconciled acceptance pending; physical devices and full natural journeys are not verified. [QA evidence](QA_REPORT.md#solid-orbital-traffic-and-belt-shader--pr-589-2026-12-31).
+
+Stayed out of `js/military-operations.js`, `js/combat.js` and the Waterline files held by open PRs #580–#587.
+
+Lane freighters and shuttles are now solid (`js/hull-boxes.js`).
+
+Capital hull visual fidelity: the fighters, tier-2/3 craft and NPC haulers were already lofted and quality-gated; the genuinely primitive geometry was the eleven planned capital hulls (`js/capital-hulls.js`), built almost entirely from unbevelled boxes/cylinders with no quality tier at all. Added a bounded cap-and-corner-post treatment to the shared `mass()` helper (used by all eleven) and catwalk/conduit bridges across Imperium's four industrial blocks, closing the gaps that made them read as separate crates. Purely cosmetic (new `Ship.fairing`/trim calls add no collision); verified with `node tests/capital-hulls.mjs` (room clearance, mesh count, byte budget all unchanged in shape) and before/after screenshots (`docs/asset-fidelity/capital-hull-panels/before-after.jpg`, software Chromium). The three owned corvettes (`ownedSentinel/Wayfarer/Bastion`) were left alone: `tests/vehicle-capital-fidelity.mjs` pins their Low triangle count exactly and caps Medium/High at original+1000, and the existing `authorOwnedCapitalArt` cosmetic layer already uses nearly all of that headroom (~500 tris free at High). `ownedResolute` has budget headroom (`tests/capital-resolute.mjs` caps it at 3,582,576 bytes vs. its current 2.4 MB) and was not yet touched.
+
+Also bridged: Ark's cargo-container stacks under a crane gantry track, Aegis's three cross-decks under a central spine, Colossus's engineering rings under spine/struts. `ownedResolute` now has the same deck-plate cap treatment on its stepped-keel slabs (`node tests/capital-resolute.mjs` still passes, 2.53 of 3.58 MiB budget used).
+
+Also now bridged: Ascendant's three garden domes (walkway spine), Dominion's terraced side pods (strutted step to step), Horizon's engine pods (tied to the side spar). Left as designed: Sanctuary (open truss, already fully interconnected), Citadel (already chamfered with wedges), Eternity (open garden frame — floating ring habitats are the stated design). Pathfinder's twin engine pods were tried with a stern cross-brace; it crossed into the dock room bounds (`tests/capital-hulls.mjs`'s `hullProbe` caught it), so it was reverted rather than reworked — pathfinder's booms are already individually tied to the keel and don't clearly need it.
+
+Dominion patrol pairs are now solid too (`js/orbittraffic.js`, same `makeSolid`/`hullBoxes` as the lanes). The Cinder Dock holding queue stays passable by design, as it already was. Verified by sampling a patrol's own path for its collision boxes: none without the fix, one where the fighter actually sits with it.
+
+Checked docking/ship-to-ship transitions and fleet ownership after Continue, both flagged here as unexamined: both are already mature and passing. `js/capital-facility.js`/`js/orbit-facilities.js` give the owned capital a full dock (pads, mouth, hangar/nav/helm/bunk handles, mooring, relocation) through the same facility-access and chart machinery as public stations, and `tests/capital-fleet.mjs`, `tests/capital-helm.mjs`, `tests/capital-locker.mjs` and `tests/capital-interior.mjs` all pass. `tests/saves.mjs` already exercises an older selected hull retained in the owned fleet and off-world recovery, fleet and earned orbital fitting coexisting with an advanced save; it passes. Neither is a gap; striking both from the list.
+
+Capital hull exterior lighting: added running lights to all eleven planned hulls — red to port, green to starboard, at the bow (both prows on the twin-hull designs: Aegis, Ark). One glowing box each side via a new `navLights` helper in `kit()`; no new collision. Verified with `node tests/capital-hulls.mjs` and close screenshots of the nose on a single-prow hull (Pathfinder) and a twin-prow one (Aegis), both showing the pair clearly.
+
+**Next, unexamined so far:** nothing from the original brief remains unassessed; further work needs a fresh scope from the owner (new space environments, fleet warfare systems, Galactic Roadmap integration are all still open-ended).
+
+**Browser probe note:** after `VB.setZone('space')`, step about 240 frames before placing the ship, or the arrival moves it back to the dock and the check measures nothing.
+
+## Halden freight lift relocation, PR #592
+
+Workshop-side endpoint and boarding guard; actual touch path out and back passes, native lifts/maps/saves pass. Owner explicitly authorized Dot to complete integration. Fresh exact CI and production smoke required. See QA_REPORT.md for evidence.
+
 ## The Long Lane: merged PR #588, 2026-12-31
 
 Branch `claude/confident-davinci-mrbm7c`. Owner programme: one playable saga after the Convergence, built from sixteen roadmap campaigns. Authority for chronology, cast, authoring rules, the register of existing content and which books are written: [GALACTIC_SAGA.md](docs/GALACTIC_SAGA.md). Engine: `js/campaign-kit.js` (step verbs), `js/saga-books.js` (contract), `js/saga-state.js` (optional `flags.saga`), `js/saga.js` (runtime; `WRITTEN` lists the books a player can open). Local campaigns are retained and never required. No zone, asset or dependency is added. Shared files touched: `js/missions.js` (wiring only), `js/mission-presentation.js`, `tests/suite.cjs`, `tools/ci-plan.cjs`.
@@ -30,7 +58,7 @@ Merged PR #562 at 0c2c0942, production READY: `js/orbit-interiors.js` gives the 
 ## Grand Battle I delivery checklist
 
 - [x] Recovered the Waterline runtime and fleet engine merged in #587 and #591.
-- [x] Added one Ashwater dispatch with Warden Hadda Roun at the well. Save records support independent pilot, flagship and ground assignments and one receipt across both reporting points.
+- [x] Added one Ashwater dispatch with Warden Hadda Roun at the well. Save records support independent pilot, flagship and ground assignments and one receipt across both reporting points. Independent combined desktop and actual touch enrollment pass. Dot fixed independent receipt guidance and consistent side-mission presentation; fresh CI required after #593 integration.
 - [ ] Connect the owned flagship's physical battle and losses to the shared Waterline record. Verify full 3D capital control, fighter recovery, retreat and interruption.
 - [ ] Verify all paths and thresholds on the exact reconciled build, then hand the release to Dot. Milestone 7 starts after full 6B acceptance.
 
