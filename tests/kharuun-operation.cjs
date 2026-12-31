@@ -3,9 +3,10 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { open } = require('./lib.cjs');
+const phone = process.argv.includes('phone');
 
 (async () => {
-  const [browser, page] = await open({ w: 1280, h: 800, freePointer: true, init: [() => {
+  const [browser, page] = await open({ w: phone ? 844 : 1280, h: phone ? 390 : 800, touch: phone, tap: phone, freePointer: true, init: [() => {
     if (localStorage.getItem('veyra-burning-2-slot1')) return;
     localStorage.setItem('veyra-burning-set', JSON.stringify({ quality: 0 }));
     localStorage.setItem('veyra-burning-2-slot1', JSON.stringify({
@@ -16,9 +17,11 @@ const { open } = require('./lib.cjs');
       },
     }));
   }] });
+  const use = l => phone ? l.tap() : l.click();
   try {
-    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await use(page.getByRole('button', { name: 'Continue', exact: true }));
     await page.addScriptTag({ path: path.join(__dirname, 'bot.js') });
+    if (phone) await page.addScriptTag({ path: path.join(__dirname, 'touchbot.js') });
     await page.addScriptTag({ path: path.join(__dirname, 'pilot.js') });
     await page.settleScene();
     const getState = () => page.evaluate(() => ({
@@ -34,7 +37,8 @@ const { open } = require('./lib.cjs');
       return { result, pos: P.pos.toArray(), prompt: B.prompt() };
     }, { point, prompt }).then(row => assert.ok(row.result, JSON.stringify({ point, prompt, ...row })));
     const act = async () => {
-      await page.keyboard.press('KeyE');
+      if (phone) await page.locator('.tb[data-act=act]').tap();
+      else await page.keyboard.press('KeyE');
       await page.sim(.25);
       await page.waitForTimeout(350);
     };
@@ -58,14 +62,15 @@ const { open } = require('./lib.cjs');
     const priority = orders.getByRole('button', { name: /Prioritize the picket leader/ });
     for (let i = 0; i < 6 && !await priority.isVisible(); i++) {
       const next = orders.getByRole('button', { name: 'Next', exact: true });
-      if (await next.isVisible()) await next.click();
+      if (await next.isVisible()) await use(next);
     }
-    await priority.click();
+    await use(priority);
     assert.equal((await getState()).dispatch?.orders.orbit, 'priority');
     await walk(berth.helm, 'Take the helm');
     await act();
     assert.ok(await page.locator('.helm-panel').isVisible());
-    await act();
+    if (phone) { await use(page.locator('.helm-panel').getByRole('button', {name:'Hold position'})); await page.sim(.25); }
+    else await act();
     assert.equal(await page.locator('.helm-panel').isVisible(), false);
     for (const point of berth.axial.reverse()) await walk(point);
     const pad = await page.evaluate(() => VB.G.vehicles.find(v => v.owned).pos.toArray());
@@ -74,7 +79,9 @@ const { open } = require('./lib.cjs');
     await page.sim(8);
     assert.equal((await getState()).mode, 'fly');
     assert.equal((await getState()).dispatch?.objectives.picket, 'dominion');
-    console.log('PASS browser: Continue, dispatch, helm, walk to hangar and launch with the same operation');
+    assert.equal(page.errs.length, 0);
+    if (phone) assert.ok(await page.evaluate(() => B.used.stick > 0), 'touch walking used');
+    console.log('PASS '+(phone?'touch profile':'desktop')+' browser: Continue, dispatch, helm, walk to hangar and launch with the same operation');
   } finally {
     await browser.close();
   }
