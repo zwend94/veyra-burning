@@ -84,14 +84,48 @@ scene.update(V3(600,60,-400),0);assert.ok(!scene.harbour.detail.visible&&!scene.
 // The reused fixtures really resolve from the approved manifest, and their
 // footprints leave every counter and aisle clear.
 {
- const {readFile}=await import('node:fs/promises'),{createAssetLibrary,acquireRegional}=await import('../js/asset-library.js'),{ELYNDRA_SURFACE_VARIANTS}=await import('../js/regional-asset-variants.js'),{placeAssets}=await import('../js/asset-places.js'),{HARBOUR_PROPS}=await import('../js/elyndra-scene-data.js'),{THREE}=await import('../js/core.js');
+ const {readFile}=await import('node:fs/promises'),{createAssetLibrary,acquireRegional}=await import('../js/asset-library.js'),{ELYNDRA_SURFACE_VARIANTS}=await import('../js/regional-asset-variants.js'),{placeAssets}=await import('../js/asset-places.js'),{HARBOUR_PROPS,HARBOUR_FURNISHINGS}=await import('../js/elyndra-scene-data.js'),{THREE}=await import('../js/core.js');
  const lib=createAssetLibrary({root:new URL('https://fixture.invalid/'),fetcher:async u=>{const f=await readFile(new URL(u.pathname.slice(1),new URL('../',import.meta.url)));return{ok:true,json:async()=>JSON.parse(f.toString()),arrayBuffer:async()=>f.buffer.slice(f.byteOffset,f.byteOffset+f.byteLength)};}});
  const parent=new THREE.Group(),placed=placeAssets({parent,zone:'elyndra',rows:HARBOUR_PROPS,ground:groundHeight,manifest:lib.listing,acquire:acquireRegional(ELYNDRA_SURFACE_VARIANTS,lib.get,{listing:lib.listing})});
- for(const row of HARBOUR_PROPS){placed.update(0,V3(row.at[0],row.y+2,row.at[1]));await placed.ready;}
- placed.update(0,V3(-521,6,808));assert.equal(await placed.ready,HARBOUR_PROPS.length,'every harbour fixture mounts');
+ // Keep original four-fixture coverage at the original centre. New narrow-
+ // range placements need not all remain resident outside their own rooms.
+ const original=HARBOUR_PROPS.filter(row=>!HARBOUR_FURNISHINGS.includes(row));
+ for(const row of original){placed.update(0,V3(row.at[0],row.y+2,row.at[1]));await placed.ready;}
+ placed.update(0,V3(-521,6,808));await placed.ready;
+ const shown=row=>placed.group.children.find(o=>o.userData.placementId===row.id&&o.position.x===row.at[0]&&o.position.z===row.at[1]);
+ assert.equal(original.length,4);for(const row of original)assert.ok(shown(row),'original fixture '+row.id+' mounts');
+ const {ELYNDRA_SURFACE_ASSET_IDS}=await import('../js/elyndra-asset-catalog.js'),oldQuality=G.quality;
+ assert.equal(HARBOUR_FURNISHINGS.length,7);
+ for(const row of HARBOUR_FURNISHINGS){
+  assert.ok(ELYNDRA_SURFACE_ASSET_IDS.includes(row.id),'declared in scoped package '+row.id);
+  // Every quality tier keeps its real support and collision: tabletop
+  // models reuse counter collision, the chair has its canonical floor proxy.
+  for(const q of [0,1,2]){
+   G.quality=q;placed.update(0,V3(row.at[0],row.y+2,row.at[1]));await placed.ready;
+   const model=shown(row);assert.ok(model&&model.visible,'native prop '+row.id+' at quality '+q);
+   const want=row.id+(q===1?'-medium':q===2?'-high':'');assert.equal(model.userData.assetVariantId,want);
+   model.updateWorldMatrix(true,true);const bb=new THREE.Box3().setFromObject(model);
+   assert.ok(Math.abs(bb.min.y-row.y)<.015,'base sits on tabletop '+row.id);
+   if(row.solid){
+    assert.equal(row.id,'quarters-lounge-chair');assert.ok(Math.abs(groundAt(row.at[0],row.y+.5,row.at[1])-row.y)<.1,'chair on dry floor');
+    assert.ok(!scene.boxes.some(b=>b.x0<bb.max.x&&b.x1>bb.min.x&&b.y0<bb.max.y&&b.y1>bb.min.y&&b.z0<bb.max.z&&b.z1>bb.min.z),'chair clears original furniture/walls');
+    assert.equal(solid(row.at[0],row.y+.55,row.at[1],.3,.4).length,1,'one real body collider for chair');
+   }else{
+    assert.ok(scene.boxes.some(b=>b.x0<bb.min.x&&b.x1>bb.max.x&&b.z0<bb.min.z&&b.z1>bb.max.z&&bb.min.y-b.y1>=-.01&&bb.min.y-b.y1<.18),'actual furniture supports '+row.id+' '+JSON.stringify(bb));
+    assert.equal(row.solid,false,'existing table owns collision');
+   }
+  }
+ }
+ // With the chair's collider still registered, the existing body can
+ // use the loft door/suite route and approach the seat on its free side.
+ into('loft',D.HARBOUR_SPOTS.suite);
+ const visitor=body(-510,821.5);walk(visitor,-511.6,822.5);walk(visitor,-510,821.5);
+ G.quality=oldQuality;
  for(const [key,[x,y,z]] of Object.entries(D.HARBOUR_SPOTS))assert.equal(solid(x,y+1,z,.35,.75).length,0,key+' clear of fixtures');
- placed.update(0,V3(2000,200,2000));assert.equal(placed.mounted,0);placed.dispose();assert.equal(parent.children.length,0);
- console.log('Four reused fixtures mounted and released');
+ placed.update(0,V3(2000,200,2000));assert.equal(placed.mounted,0);
+ assert.equal(solid(-514.7,4.55,822.5,.3,.4).length,0,'chair collider leaves with the native lease');
+ placed.dispose();assert.equal(parent.children.length,0);
+ console.log('Four original harbour fixtures and seven approved native furnishings, compatible Low/Medium/High mounting, support and complete release');
 }
 scene.dispose();undo();unbox();
 

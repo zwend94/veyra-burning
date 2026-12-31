@@ -109,6 +109,8 @@ export function buildHarbour(mineral,boxes,owned){
   for(let i=0;i<14;i++){const ht=.25+((i*5)%7)*.2;k.box(x-3.9+i*.6,Y+2.05+ht/2,z-6.33,.32,ht,.05,i===9?C.amber:C.glass,{glow:i===9?1:.4});}
   for(const s of [-1,1]){box(x+s*(w/2-1.8),Y+.5,z-.5,2,1,5.6,C.wood);
    for(let j=0;j<3;j++){const bz=z-2.4+j*1.9;k.box(x+s*(w/2-1.8),Y+1.2,bz,1.1,.4,1,C.shade,F);k.tor(x+s*(w/2-1.8),Y+1.55,bz,.34,.06,C.brass,{rx:Math.PI/2,seg:12,rs:4,flat:true});}
+   // The radio's pale calibration mat provides readable contrast on the west bench.
+   if(s===-1)k.box(x+s*(w/2-1.8),Y+1.011,z-1.45,.72,.022,.86,C.linen,F);
    // Heat chimneys cap the roof: the station is warmed from the shore.
    const cx=x+s*(w*.3);k.cyl(cx,Y+h+2.6,z-3,.55,.75,3.2,C.basalt,{seg:8,flat:true});k.cyl(cx,Y+h+4.35,z-3,.8,.55,.35,C.rust,{seg:8,flat:true});
    far.cyl(cx,Y+h+2.6,z-3,.55,.75,3.2,C.basalt,{seg:5,flat:true});}
@@ -128,6 +130,8 @@ export function buildHarbour(mineral,boxes,owned){
   k.sph(x-1.6,Y+1.5,z+4.5,.7,.62,.7,C.brass,F);k.cyl(x-1.22,Y+1.6,z+4.5,.05,.09,.45,C.brass,{seg:6,rz:-.7,flat:true});
   for(let i=0;i<4;i++)k.cyl(x+i*.55,Y+1.32,z+4.5,.14,.1,.18,C.linen,{seg:8,flat:true});
   for(const s of [-1,1])for(const t of [-2.6,1.4]){const tx=x+s*(w/2-3),tz=z+t;box(tx,Y+.3,tz,2,.6,1.6,C.wood);k.box(tx,Y+.66,tz,2.2,.12,1.8,C.linen,F);
+   // The western table receives the native tea service over a dark woven mat.
+   if(s===-1&&t===-2.6)k.box(tx,Y+.731,tz,1.6,.022,.92,C.copper,F);
    for(const c of [-1,1])k.cyl(tx+c*1.55,Y+.16,tz,.45,.5,.28,c>0?C.cloth:C.copper,{seg:9,flat:true});
    k.cyl(tx,Y+h-.7,tz,.02,.02,1.4,C.dark,{seg:4,flat:true});k.sph(tx,Y+h-1.55,tz,.6,.5,.6,C.amber,{glow:1});}
  }

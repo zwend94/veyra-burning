@@ -42,6 +42,10 @@ Starts only after the existing campaign's ending (any of `audit`, `joint`, `crow
 
 **The other four worlds (Convergence hooks, no dependency):** Veyra's yards hold the court carrier's refit contract; Chandra's courts are asked to rule on the pilots' claim and Habes refuses; a Kharuun salvage crew found a Trellis frigate's lost garden dome; an Elyndra survey charted the Lantern Drift better than any Habes pilot. Each is an optional conversation or codex entry, never a requirement.
 
+## Implemented renewal and petition dialogue continuity
+
+The four existing renewal ending identifiers still follow the original choice matrix. Council accounts and revisits now explicitly state the recorded marriage, pilot disposition, fleet-order treatment and first-charter result independently; the Written Balance no longer implies a written pilot role when a seat was granted or a formal role refused. Witnesses remember the compact and pilot decisions, and each committed choice journals that decision before the existing save. The post-council First Petition acknowledges Wenna and Tarn’s individual recorded accounts without reopening their options; the enacted berth rule does not rewrite the earlier charter. No new progression stages, flags, rewards, faction gates, fleet interactions or world systems are introduced. The native court fixture verifies all 54 first-charter/renewal combinations, actual choice callbacks, saved journals, repeated visits and one-time rewards. Focused software Chromium `node tests/habes-court-recap.cjs` and `phone` passed the two previously incorrect combinations (pilots’ seat/sealed order, refusal/published order), via actual Use key/tap and visible council options, reread and once-only reward; stage and nearby placement are explicit fixtures, not full flight or physical-device tests.
+
 ## Activities outside the campaign (proposed)
 
 - Pilots' contracts through the Lantern Drift (repeatable, existing contracts board).
