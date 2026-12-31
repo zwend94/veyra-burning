@@ -1,9 +1,8 @@
+## Capital helm hangar pad clearance — PR #578
+
+`node tests/capital-helm.mjs` passed on the original head across all fifteen hulls. Each fixture tracks a craft on a registered pad through helm motion and remooring while an off-deck craft inside the hull radius remains at its original position. Existing clearance and Format-2 mooring assertions also passed. This is native coverage of helm state and transforms. Exact CI run 52907662325 failed only because the selective `node-capital-roadmap` snapshot omitted its existing galactic campaign catalogue; the selector now copies that exact JSON input when needed without weakening assertions. Latest-head hosted verification is pending; no new browser or device result is claimed.
+
 ## Player spacecraft fittings and canopy fidelity — PR #572, 2026-12-31
-
-## Capital helm hangar pad clearance
-
-`node tests/capital-helm.mjs` passes across all fifteen hulls. Each fixture tracks a craft on a registered pad through helm motion and remooring while an off-deck craft inside the hull radius remains at its original position. The existing clearance and Format-2 mooring assertions also pass. This is native coverage of the helm state and transforms.
-
 
 Exact runtime a3d0caea: independent software Chromium 844×390 landscape touch category tap and Deep-well Buy and fit, balance 90,000→86,900, shield 100→150. Continue restored balance, fitting and live stat exactly. Matched earlier d9af3733 Kestrel Low cockpit vs 74fe99d3 shows the framing and instruments ([matched cockpit](docs/asset-fidelity/player-fittings/low-cockpit-before-after.jpg)); a3d0caea after new yard/lighting changes was rendered again ([current exterior](docs/asset-fidelity/player-fittings/low-exterior.jpg)). Actual V toggled cockpit in and out; no page errors. Current cockpit: 106 draws/566,352 triangles, 131 geometry/23 textures, coarse JS heap 179.3 MiB; visible exterior: 108 draws/656,101 triangles, 129 geometry/33 textures. These are representative software views, not whole-game budgets, hardware, physical-device, or all-hull acceptance. Physical playtest and balance remain open. Initial scratch reload timeout was paused requestAnimationFrame polling; corrected polling passed without runtime change.
 
@@ -64,6 +63,20 @@ Touch walking uses the thumb stick for a short check and the keyboard pilot for 
 - **Node:** `asset-library`, `asset-shard`, `asset-catalogue-capacity`, `material-library`, `asset-places`, `kharuun-reach`, `kharuun-frontier`, `kharuun-state` exit 0; twelve tier-1 suite jobs pass. **Browser:** tier-2 `kharuun`, `kharuun2`, `kharuun-copper-interior` desktop and phone pass (4 of 4, no retries).
 - **Baseline failures, reported separately, not passes:** `tests/budget.cjs desktop` in this container shows 41 heap-only failures on main and 52 on the branch, on different views each run, with no draw, triangle, geometry or texture failure and no page error. All ceilings are unchanged. The budget test has no Kharuun surface view.
 - **Not done:** phone budget run; physical device; in-scene captures for the four batch-1 props. The independent Low review was waived by the owner; the owner’s own review confirmed the spire and scrub gains, the limited native outcrop visibility and GLB hash, primitive, draw, bounds and collider parity.
+
+## Zenith deck interiors — 2026-12-31
+
+Software Chromium (SwiftShader) in a cloud container; no physical device or hardware GPU. `tests/zenith.mjs` passes: existing routes and walks on all five decks with the new colliders (646, was 564), static geometry 7 draws / 11,980 triangles under the unchanged 12,000, and new checks that every solid fitting collides, overlaps nothing, leaves keepers, service points and crowd nodes clear, and that leaving a deck frees its meshes and sign textures. `tests/budget.cjs` passes unchanged for phone and desktop; worst Zenith view 1,423k (phone) and 1,450k (desktop) triangles of the 1,460k ceiling, so the station has about 10k triangles of desktop margin left. No save field changed.
+
+The node tier (`node tests/suite.cjs --tier=1 node-`) passes 177/177.
+
+**Matched Low captures**, main against this branch, same fixed cameras (`tools/buildings/capture-zenith.cjs`): [phone size](docs/asset-fidelity/zenith-interiors/low-phone.jpg), [desktop decks and rooms](docs/asset-fidelity/zenith-interiors/low-desktop.jpg), [merchant booths](docs/asset-fidelity/zenith-interiors/low-booths.jpg). The pictures found two faults the tests did not: displays hidden behind the booth model, and new lamps taking the concourse's lit slots. Both are fixed, and the arrival view's lighting matches main.
+
+**Author's own look, not an independent review.** Each deck is told apart at a glance and the booths show their trade. Known gaps: floors on the lower and top decks remain very dark (inherited; short of Low item 4, "nothing walkable at pure black"), the space above the new structure still reads black, and the booth and room fittings are simple box forms.
+
+**Browser and hosted checks.** Seven Zenith browser jobs pass in this container: `zenith-commercial` (and touch), `zenith-express-desktop`, `zenith-express-front-phone`, `zenith-pavilions-desktop`, `zenith-visual-desktop` and `-phone`. Hosted [run 52889947203](https://github.com/zwend94/veyra-burning/actions/runs/52889947203) passed Integration and Acceptance on the merged head `bb5cb61`; that pull-request run skips the software browser job. A later run on a record-only commit failed `node-galactic-preservation`; that test passes on the branch alone and with current `main` merged, where the Node tier (180 of 180), `budget-phone`, `budget-desktop` and both `zenith-commercial` jobs also pass.
+
+Pending: independent visual review, physical devices.
 
 ## Emberstrand harbour independent re-review — PR #558
 

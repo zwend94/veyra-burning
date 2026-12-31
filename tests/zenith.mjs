@@ -8,8 +8,8 @@ const noop=()=>{};
 const ctx=new Proxy({}, {get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10}):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop:noop}):k==='getImageData'?()=>({data:new Uint8ClampedArray(4)}):noop,set:(t,k,v)=>(t[k]=v,true)});
 globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};
 globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=()=>{};
-const {G,V3}=await import('../js/core.js');
-const {buildZenith,zenithPoint,zenithContains,chooseZenithSurfaceNode,ZENITH_POS,ZENITH_SHOPS,zenithTransitAllowed,zenithFlightPath,zenithKeeperPoint,zenithKeeperYaw}=await import('../js/zenith.js');
+const {G,V3,mats}=await import('../js/core.js');
+const {buildZenith,zenithPoint,zenithContains,chooseZenithSurfaceNode,ZENITH_POS,ZENITH_SHOPS,zenithTransitAllowed,zenithFlightPath,zenithKeeperPoint,zenithKeeperYaw,ZENITH_POINTS,ZENITH_ALL_SHOPS}=await import('../js/zenith.js');
 const {caps,CAPS,buildSpace}=await import('../js/space.js');
 const {groundAt,solid,lineClear,addProvider,moveBody}=await import('../js/world.js');
 const {registerOrbit,savedPlace}=await import('../js/universe.js');
@@ -31,6 +31,17 @@ G.zone='space';G.flags={};G.credits=1000;G.story=8;G.cargo={};G.mods=[];rpgLoad(
 const authored=buildZenith();assert.ok(authored.boxes.length>20);
 let draws=0,tris=0;authored.fore.traverse(m=>{if(m.isMesh){draws++;tris+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;}});
 assert.ok(draws<=8&&tris<=12000,JSON.stringify({draws,tris}));
+// Material-only contrast correction preserves the exact previously accepted
+// shell, collision envelope and batch count, and never modifies global hull.
+assert.deepEqual([draws,tris,authored.boxes.length],[7,11980,646]);
+const {zenithDeckMaterial}=await import('../js/zenith-visuals.js');
+assert.equal(authored.fore.userData.lit.material,zenithDeckMaterial);
+assert.notEqual(zenithDeckMaterial,mats.hull);assert.equal(zenithDeckMaterial.map,null);
+assert.equal(zenithDeckMaterial.roughness,mats.hull.roughness);
+const shaderFixture=()=>({vertexShader:'#include <common>\n#include <begin_vertex>',fragmentShader:'#include <common>\n#include <color_fragment>\n#include <emissivemap_fragment>'});
+const localShader=shaderFixture(),ordinaryHull=shaderFixture();zenithDeckMaterial.onBeforeCompile(localShader);mats.hull.onBeforeCompile(ordinaryHull);
+assert.ok(localShader.fragmentShader.includes('totalEmissiveRadiance+=ambient')&&!ordinaryHull.fragmentShader.includes('totalEmissiveRadiance+=ambient'));
+assert.ok(localShader.fragmentShader.includes('diffuseColor.rgb*0.24')&&localShader.fragmentShader.includes('vOP.y-71.0'));
 console.log(JSON.stringify({zenithLocalDraws:draws,zenithLocalTriangles:tris,colliders:authored.boxes.length}));
 buildSpace();
 const {initOrbitMarket,layout}=await import('../js/orbitmarket.js');G.handles=[];initOrbitMarket();
@@ -163,6 +174,30 @@ for(const d of HUB_DISTRICTS){
 }
 furnishing.update(V3(125,1.1,180));assert.equal(furnishingRoot.children.length,0);assert.equal(disposedFurniture,5,'only one active deck, all five meshes explicitly released');furnishing.clear();
 console.log(JSON.stringify({furnishingBoxes:ZENITH_FURNISHING_BOXES.length,deckCost,disposedFurniture}));
+// Deck interiors: solid fittings sit inside nothing else and on nobody, only the
+// walked deck is resident, and leaving it frees the meshes and its sign atlas.
+const {zenithInteriorBoxes,createZenithInteriorDressing,deckSigns,ROOM_NAMES}=await import('../js/zenith-interiors.js');
+const fittings=zenithInteriorBoxes(),others=authored.boxes.filter(b=>!fittings.includes(b));
+assert.ok(fittings.length>40&&fittings.every(b=>authored.boxes.includes(b)),'every drawn solid fitting collides');
+for(const a of fittings)assert.ok(!others.some(b=>b.x1>a.x0+.02&&b.x0<a.x1-.02&&b.y1>a.y0+.02&&b.y0<a.y1-.02&&b.z1>a.z0+.02&&b.z0<a.z1-.02),'deck fitting clears prior geometry '+JSON.stringify(a));
+for(const shop of ZENITH_ALL_SHOPS){const q=zenithKeeperPoint(shop);assert.equal(solid(q.x,q.y+1,q.z,.35,.8).length,0,'keeper stands clear '+shop.id);}
+for(const [name,p] of Object.entries(ZENITH_POINTS)){const q=zenithPoint(name);assert.ok(!fittings.some(b=>p[0]>b.x0-.4&&p[0]<b.x1+.4&&p[2]>b.z0-.4&&p[2]<b.z1+.4&&b.y1>p[1]+.1&&b.y0<p[1]+1.8),'service point clear '+name+' '+q.toArray());}
+for(const [x,y,z] of hubNodes())assert.ok(!fittings.some(b=>x>b.x0-.5&&x<b.x1+.5&&z>b.z0-.5&&z<b.z1+.5&&b.y1>y+.1&&b.y0<y+1.8),'crowd node clear');
+const interiorRoot=new ZTH.Group(),interior=createZenithInteriorDressing(interiorRoot),interiorCost={};let freed=0,freedMaps=0,freedDeckMaterial=0;
+zenithDeckMaterial.addEventListener('dispose',()=>freedDeckMaterial++);
+for(const d of HUB_DISTRICTS){
+ interior.update(V3(0,d.y+1.1,10));const stats=interior.stats();
+ assert.ok(stats.deck===d.id&&stats.draws<=3&&stats.triangles<=16000&&interiorRoot.children.length===1,JSON.stringify(stats));
+ assert.equal(interiorRoot.children[0].userData.lit.material,zenithDeckMaterial,'one permanent station material, not a clone per deck');
+ interiorRoot.children[0].traverse(o=>{if(!o.isMesh)return;o.geometry.addEventListener('dispose',()=>freed++);o.material.map?.addEventListener('dispose',()=>freedMaps++);});
+ interiorCost[d.id]=stats.triangles;interior.update(V3(1,d.y+1.1,8));assert.deepEqual(interior.stats(),stats);
+}
+interior.update(V3(125,1.1,180));assert.equal(interiorRoot.children.length,0);assert.equal(freedMaps,HUB_DISTRICTS.length);assert.ok(freed>=10);interior.clear();
+assert.equal(freedDeckMaterial,0,'the static station still owns this shared material; remounts release meshes and sign textures instead');
+assert.equal(new Set(Object.values(interiorCost)).size,HUB_DISTRICTS.length,'no two decks are the same build');
+assert.deepEqual(Object.keys(ROOM_NAMES).sort(),ZENITH_ROOMS.map(r=>r.pavilion).sort(),'every room is named');
+for(const d of HUB_DISTRICTS)assert.ok(deckSigns(d.id).every(s=>s.text&&s.w>0&&Math.abs(s.at[0])+s.w/2<43),'deck signs stay inside the hall '+d.id);
+console.log(JSON.stringify({interiorBoxes:fittings.length,interiorCost}));
 const {zenithDirections}=await import('../js/zenith-navigation.js');
 for(const a of ZENITH_PAVILIONS){
  const [x,y,z]=PAVILION_POINTS['pavilion-'+a.id],target={x:x+ZENITH_POS[0],y:y+ZENITH_POS[1],z:z+ZENITH_POS[2],noTaxi:true};
