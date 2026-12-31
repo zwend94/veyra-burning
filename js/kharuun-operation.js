@@ -9,6 +9,7 @@ import { ui } from './ui.js';
 import { addXp, stand } from './rpg.js';
 import { note } from './journal.js';
 import { createWaterlineArmor } from './waterline-armor.js';
+import { BLOCKADE_CARRIER, frigatePosition, mountWaterlineFrigate, blockadeChartPoint } from './waterline-frigate.js';
 
 export const DISPATCH = 'kharuun:waterline';
 const SURFACE = 'kharuun', BLUE = 'kindling', RED = 'dominion';
@@ -53,7 +54,7 @@ export function registerWaterlineOperation() {
     sides: [BLUE, RED].map(faction => ({ faction, forces: strength })),
     objectives: [
       { id: 'tender', theater: 'orbit', effect: 'carrier', owner: BLUE },
-      { id: 'blockade-carrier', theater: 'orbit', effect: 'carrier', owner: RED },
+      { id: BLOCKADE_CARRIER, theater: 'orbit', effect: 'carrier', owner: RED },
       { id: 'picket', theater: 'orbit', effect: 'picket', owner: RED },
       { id: 'mast', theater: 'ground', effect: 'defense', owner: RED },
       { id: 'approach', theater: 'ground', effect: 'landing' },
@@ -63,9 +64,10 @@ export function registerWaterlineOperation() {
 
 export function createWaterlineOperation({
   state = G, choose = ui.choose, award = awardSettlement, armor = createWaterlineArmor(),
+  mountFrigate = mountWaterlineFrigate,
 } = {}) {
   let force = [], briefing = null, capture = null, orders = null, flags = null, elapsed = 0;
-  let projection = null, engaged = false;
+  let projection = null, engaged = false, frigate = null;
   const def = () => militaryOperation(DISPATCH);
   const record = () => state.flags?.militaryOperations?.[DISPATCH];
   const active = () => !!record() && !record().ended;
@@ -96,6 +98,8 @@ export function createWaterlineOperation({
   function unload() {
     clearForce();
     armor.dispose();
+    frigate?.dispose();
+    frigate = null;
     briefing?.remove();
     capture?.remove();
     orders?.remove();
@@ -268,11 +272,33 @@ export function createWaterlineOperation({
     });
     capture = handle;
   }
+  function syncFrigate() {
+    const battle = record(), p = state.player.pos;
+    const eligible = state.zone === def()?.orbit && active() && battle.objectives[BLOCKADE_CARRIER] === RED;
+    if (frigate && (!eligible || p.distanceToSquared(frigatePosition) > 3100 ** 2)) {
+      frigate.dispose();
+      frigate = null;
+    }
+    if (!eligible || frigate || state.mode !== 'fly' || p.distanceToSquared(frigatePosition) > 2300 ** 2) return;
+    const ownerFlags = state.flags;
+    frigate = mountFrigate({
+      health: battle.stations?.[BLOCKADE_CARRIER],
+      change({ destroyed, part, health }) {
+        if (ownerFlags !== state.flags || !active() || state.zone !== def().orbit ||
+            record().objectives[BLOCKADE_CARRIER] !== RED) return;
+        const latest = record();
+        write({ ...latest, stations: { ...latest.stations, [BLOCKADE_CARRIER]: health } });
+        if (destroyed) apply('orbit', [{ kind: 'carrier-loss', faction: RED, objective: BLOCKADE_CARRIER }]);
+        else if (health[part] === 0) state.api.save();
+      },
+    });
+  }
   function update(dt) {
     if (flags !== state.flags) { unload(); elapsed = 0; flags = state.flags; }
     if (!def() || !ready()) return;
     syncBriefing();
     syncGroundOrders();
+    syncFrigate();
     const front = theater();
     if (!active()) { clearForce(); armor.update(groundPoint, false); capture?.remove(); capture = null; return; }
     const battle = record();
@@ -321,7 +347,9 @@ export function createWaterlineOperation({
     const zone = point === groundPoint ? SURFACE : def().orbit;
     return zone === front ? { pos: point, zone, label: point === groundPoint ? 'Condenser Mast approach' : 'Waterline picket', kind: 'job' } : null;
   }
-  return { update, unload, marker };
+  const capitalContact = () => active() && record().objectives[BLOCKADE_CARRIER] === RED
+    ? blockadeChartPoint() : null;
+  return { update, unload, marker, capitalContact };
 }
 
 export const waterline = createWaterlineOperation();

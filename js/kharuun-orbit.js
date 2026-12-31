@@ -215,7 +215,7 @@ export function registerKharuunOrbit(makeGlobe, options = {}) {
     const battle = waterline.marker(KHARUUN_ORBIT);
     const operation = battle && { ...battle, id: 'waterline-picket', name: battle.label,
       x: battle.pos.x, y: battle.pos.y, z: battle.pos.z, p: battle.pos, layer: 'orbit', kind: 'place', noTaxi: true };
-    return { places: [chartFacility('dry-measure', assets['dry-measure'], dry), chartFacility('red-lintel', assets['red-lintel'], wreck), chartFacility(COPPER_STATION, assets[COPPER_STATION], copper), chartFacility(REFINERY, assets[REFINERY], sundial), ...ops.chart(), ...copperOps.chart(), ...witnesses.chart(), waystationContact.chart(), operation].filter(Boolean),
+    return { places: [chartFacility('dry-measure', assets['dry-measure'], dry), chartFacility('red-lintel', assets['red-lintel'], wreck), chartFacility(COPPER_STATION, assets[COPPER_STATION], copper), chartFacility(REFINERY, assets[REFINERY], sundial), ...ops.chart(), ...copperOps.chart(), ...witnesses.chart(), waystationContact.chart(), operation, waterline.capitalContact()].filter(Boolean),
       geo: { lanes: [
         [at(-1550,420,6300),at(-900,100,5750),at(0,0,4200)],
         [at(-5300,1000,4900),at(-4900,900,6500),at(-1550,420,6300)],

@@ -1,6 +1,7 @@
 // Entities, projectiles, fighter AI, capital turrets, ground troops, Dominion heat response.
 import { THREE, G, V3, clamp, damp, rand, pick, angDelta } from './core.js';
-import { roots, solid, raycast, lineClear, moveBody, groundAt } from './world.js';
+import { roots, zoneRoot, solid, raycast, lineClear, moveBody, groundAt } from './world.js';
+import { orbitFor } from './universe.js';
 import { VEH, buildShip } from './ships.js';
 import { makePerson, animatePerson, LOOKS, disposeHeroBlade } from './people.js';
 import { bolts, bolt, clearBolts, explode, sparks, flash, particle, smoke, debris } from './fx.js';
@@ -158,11 +159,98 @@ export function armCaps() {
   }
 }
 const gemG = new THREE.OctahedronGeometry(1, 1);
+// Battle hulls borrow the native subsystem targets and turret fire without
+// registering civilian dock services or touching the Meridian campaign flags.
+export function mountCapitalBattleStations({ id, cap, zone, faction, stations, saved, hostileToPlayer = false, onChange = () => {} }) {
+  const parts = new Map();
+  const kinds = ['turret', 'shield', 'engine', 'core'];
+  if (!Array.isArray(stations) || stations.length < 1 || stations.length > 12 ||
+      stations.filter(part => part?.kind === 'core').length !== 1 ||
+      new Set(stations.map(part => part?.id)).size !== stations.length ||
+      stations.some(part => typeof part?.id !== 'string' || !/^[a-z][a-z0-9-]{0,31}$/.test(part.id) ||
+        !kinds.includes(part.kind) || !Array.isArray(part.pos) || part.pos.length !== 3 ||
+        !part.pos.every(Number.isFinite) || !Number.isFinite(part.hull) || part.hull <= 0 ||
+        !Number.isFinite(part.radius) || part.radius <= 0)) throw new Error('Invalid battle stations for ' + id);
+  if (!cap?.group || !orbitFor(zone) || G.zone !== zone || G.prologueActive) return null;
+  const root = zoneRoot(zone), centre = V3();
+  let disposed = false, primary = null, holdFire = false;
+  const health = () => Object.fromEntries([...parts].map(([partId, e]) => [partId, e.hull]));
+  const coreId = stations.find(part => part.kind === 'core').id;
+  const restored = Number.isFinite(saved?.[coreId]) && saved[coreId] <= 0;
+  const shielded = () => [...parts.values()].some(e => e.type === 'shield' && e.alive);
+  const sync = () => {
+    if (disposed) return;
+    cap.group.updateWorldMatrix(true, false);
+    cap.group.getWorldPosition(centre);
+    for (const e of parts.values()) {
+      e.pos.copy(e.local);
+      cap.group.localToWorld(e.pos);
+      e.group.position.copy(e.pos);
+      e.out.copy(e.pos).sub(centre).normalize();
+    }
+  };
+  for (const part of stations) {
+    const hull = restored ? 0 : Number.isFinite(saved?.[part.id]) ? clamp(saved[part.id], 0, part.hull) : part.hull;
+    const material = new THREE.MeshBasicMaterial({ color: COL[faction] ?? COL.civil });
+    const group = new THREE.Mesh(gemG, material);
+    group.scale.setScalar(part.radius * (part.kind === 'turret' ? .22 : .4));
+    const e = { id: uid++, kind: 'sub', type: part.kind, cap, capId: id, faction, zone,
+      name: cap.name + ': ' + part.name, pos: V3(), local: V3(...part.pos), vel: V3(), out: V3(),
+      hull, hullMax: part.hull, angry: hostileToPlayer === true, shield: 0, shieldMax: 0, r: part.radius, alive: hull > 0, cd: 0, group,
+      battle: { target: () => primary, held: () => holdFire },
+    };
+    e.hit = (damage, attacker) => {
+      if (disposed || !e.alive || G.zone !== zone || G.prologueActive || !Number.isFinite(damage) || damage <= 0) return;
+      if (e.type === 'core' && shielded()) { flash(e.pos, e.r, 0x88a7ff, .18); return; }
+      e.hull = Math.max(0, e.hull - damage);
+      if (e.hull === 0) {
+        e.alive = group.visible = false;
+        explode(e.pos, e.type === 'core' ? 4 : 1.2, true);
+        killed(e, attacker);
+        if (e.type === 'core') for (const station of parts.values()) {
+          station.hull = 0;
+          station.alive = station.group.visible = false;
+        }
+      }
+      parts.get(coreId).inv = shielded();
+      onChange({ id, part: part.id, destroyed: !parts.get(coreId).alive, health: health() });
+    };
+    if (e.alive) { root.add(group); G.ents.push(e); }
+    parts.set(part.id, e);
+  }
+  parts.get(coreId).inv = shielded();
+  sync();
+  return {
+    sync, health, shielded,
+    engines: () => [...parts.values()].filter(e => e.type === 'engine' && e.alive).length,
+    prioritize(target) {
+      if (disposed || (target !== null && (!target?.alive || target.zone !== zone || !G.ents.includes(target) ||
+          !hostile({ faction }, target)))) return false;
+      primary = target;
+      return true;
+    },
+    hold(value) { holdFire = value === true; },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      removeEnts([...parts.values()]);
+      for (const e of parts.values()) e.group.material.dispose();
+    },
+  };
+}
 function subAI(e, dt) {
+  if (e.battle && (e.zone !== G.zone || G.safe || e.battle.held())) return;
   e.group.rotation.y += dt * 1.5; if (e.type !== 'turret') return;
   e.cd -= dt; if (e.cd > 0) return; e.cd = rand(1.1, 2.4);
-  let best = null, bd = 1700; for (const o of G.ents) if (o.alive && o.kind === 'ship' && hostile(e, o)) { const q = o.pos.distanceTo(e.pos); if (q < bd) { bd = q; best = o; } }
+  let best = null, bd = 1700; for (const o of G.ents) if (o.alive && (o.kind === 'ship' || (e.battle && o.battle && !o.inv)) && hostile(e, o)) { const q = o.pos.distanceTo(e.pos); if (q < bd) { bd = q; best = o; } }
   const p = G.player; if (p.alive && G.mode === 'fly' && (hostile(e, p) || e.cap.angry) && !G.safe) { const q = p.pos.distanceTo(e.pos); if (q < bd * 1.1) { best = p; bd = q; } }
+  if (e.battle) {
+    const primary = e.battle.target();
+    if (primary?.alive && !primary.inv && hostile(e, primary) && primary.pos.distanceTo(e.pos) < 1700) {
+      best = primary;
+      bd = primary.pos.distanceTo(e.pos);
+    }
+  }
   if (!best) return; const sp = 620; _a.copy(best.pos).addScaledVector(best.vel, bd / sp * rand(.75, 1.1)).sub(e.pos).normalize(); if (_a.dot(e.out) < -.45) return;
   _b.copy(e.pos).addScaledVector(_a, e.r * 1.3); for (let i = 0; i < 2; i++) { _c.copy(_a).add(_d.set(rand(-.018, .018), rand(-.018, .018), rand(-.018, .018))).normalize(); bolt(_b, _c, sp, { dmg: best === p ? 6 : 10, own: e, fac: e.faction, col: COL[e.faction], w: 1, len: 20, life: 3 }); }
   if (bd < 900) audio.sfx('domlaser', { vol: .3 * (1 - bd / 900), pitch: .6 });

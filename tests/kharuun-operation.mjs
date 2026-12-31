@@ -42,7 +42,7 @@ const armor = {
   marker: () => ({ pos: V3(1, 2, 3), label: 'Park the convoy Titan here' }),
   dispose: () => { requestedArmor = false; },
 };
-const run = createWaterlineOperation({ state, armor, choose: value => { dialog = value; }, award: term => awards.push(term.faction) });
+const run = createWaterlineOperation({ state, armor, mountFrigate: () => null, choose: value => { dialog = value; }, award: term => awards.push(term.faction) });
 const battle = () => state.flags.militaryOperations[DISPATCH];
 const enemies = () => [...actors].filter(actor => actor.faction === 'dominion');
 const observe = name => {

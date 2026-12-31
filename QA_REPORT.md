@@ -1,3 +1,7 @@
+## Waterline blockade tender
+
+`node tests/kharuun-operation-frigate.mjs` passes native frigate mount and collision, unchanged civilian tint sequence, shield gating, persistent part damage, partial remount, a single strategic carrier loss and complete release on departure or reactor destruction. The contact represents one capital with seven targetable stations. The matched 1280×800 Low software Chromium fixture isolates it from the picket. Baseline and contact respectively measured 37 and 58 draws, 16,110 and 33,062 triangles, 24 and 38 geometries, 10 textures each, and 154.5 and 153.2 MiB coarse heap. The contact passed the existing desktop thresholds. A full battle and accelerated FPS or physical-device acceptance remain open.
+
 ## Waterline formation orders
 
 The desktop Low departure fixture passed an ordinary selection of Prioritize the picket leader from the shipboard fleet sheet. The native fixture verifies that the selected priority reaches the projected wing, the ground squad holds fire on order, choices survive Continue and the battle clock does not advance with the existing map pause active. The sheets show strategic counts, morale and objective owners. A projected picket still contains at most three opposing fighters and two friendly fighters.

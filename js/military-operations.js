@@ -76,6 +76,14 @@ export function cleanMilitaryOperation(value, def) {
   if (def.sides.some(side => !record(own(value.strength, side.faction)) ||
       !count(own(value.morale, side.faction), 100) ||
       FORCE_TYPES.some(type => !count(own(value.strength[side.faction], type), MAX_FORCE)))) return null;
+  const stations = Object.fromEntries(def.objectives.flatMap(point => {
+    if (point.effect !== 'carrier' && point.effect !== undefined) return [];
+    const raw = own(value.stations, point.id);
+    if (!record(raw)) return [];
+    const health = Object.entries(raw).slice(0, 12).filter(([id, hull]) =>
+      identifier(id) && Number.isFinite(hull) && hull >= 0 && hull <= MAX_FORCE);
+    return health.length ? [[point.id, Object.fromEntries(health)]] : [];
+  }));
   const winner = owner(value.winner, def);
   const settled = winner && identifier(value.settlement) &&
     (def.settlements == null || def.settlements.includes(value.settlement));
@@ -85,6 +93,7 @@ export function cleanMilitaryOperation(value, def) {
   }));
   return {
     ...(Object.keys(orders).length ? { orders } : {}),
+    ...(Object.keys(stations).length ? { stations } : {}),
     ...(settled ? { settlement: value.settlement } : {}),
     turn: value.turn, ended: value.ended === true || winner !== null, winner,
     strength: sides(def.sides, side => forces(value.strength[side.faction], side.forces)),
