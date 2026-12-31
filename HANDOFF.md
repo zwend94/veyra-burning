@@ -4,6 +4,10 @@
 
 Branch `claude/funny-meitner-10jhkh`. Catalogue data is `js/ship-modules.js`; flight tunables are `TUNING` in `js/fleet.js`, read by `js/player.js`. Add a fitting by adding one entry and stocking it in `js/merchants.js`; `node tests/fleet.mjs` fails one that changes nothing. Draft #547 (capital helm and interiors) is left for Dot; this work touches none of its files except shared documents. Next: player hull geometry, then cockpit and engine effects.
 
+## Environment prop fidelity, batch 2, PR #569, 2026-12-31
+
+Kharuun scrub, Redscar spire and Glass Expanse outcrop upgraded with unchanged declared bounds and collision ([record](docs/ENVIRONMENT_PROP_FIDELITY.md#batch-2-applied), [QA](QA_REPORT.md#kharuun-props-environment-fidelity-batch-2-2026-12-31)). No independent Low review required (owner decision). Next: batch 3 (`monorail-span`, `road-deck`, `ruin-wall`); in-scene captures and budget evidence for the four batch-1 props are outstanding. Capture scripts are in `tools/capture/`.
+
 ## Elyndra: Emberstrand review fixes, draft PR, 2026-12-30
 
 Branch `claude/elyndra-emberstrand-review-fixes`. Follow-up to merged #538: fixes from the independent Low graphics review plus a ferry pier and boat ([QA](QA_REPORT.md#emberstrand-harbour-review-fixes--2026-12-30)). Touches only Elyndra harbour code, one Elyndra prop position and harbour tests/docs. Independent exact source Low desktop/phone review and native harbour checks passed; final pier plank correction was rendered and tested. Final hosted acceptance pending; not yet merged.
