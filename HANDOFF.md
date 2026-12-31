@@ -136,6 +136,8 @@ Branch `claude/festive-dirac-handoff` carries the two batches below plus a fix f
 
 Twelve CC0 Poly Haven models stand on Elyndra, Chandra, Habes and Kharuun; stacked on #521. By the owner's instruction of 2026-12-30, graphics work takes commercially usable free assets before modelling from scratch: [intake recipe](tools/intake/README.md), [integration note](docs/handoffs/FREE_PROPS_INTEGRATION.md). Mistake caught here: a finder run cannot see a neighbour that has not streamed in (a bucket landed inside a bench); `tests/craft-models.mjs` now refuses overlapping rows.
 
+**Ashwater exterior working edges (pending integration):** four approved, already registered prop families now serve the windpump, condenser, cistern and cargo staging areas through the existing native Kharuun placement manager. No room layout, building, vehicle, gameplay or save change. Actual four-tier mounts retain the original manifest collider, walls/roads/interaction clearance, draw allowance and full lease/collision eviction. See [Ashwater working-edge QA](QA_REPORT.md#kharuun-district-craft--2026-12-30); Claude retains building interior ownership.
+
 ## Craft for the Kharuun districts — 2026-12-30
 
 Eight more original models (`tools/blender/kharuun.py`) stand at Irongrave, the Glass Expanse, Redscar, the Forgotten Reach and the green cities; stacked on #513. Merge order and conflicts: [integration note](docs/handoffs/KHARUUN_CRAFT_INTEGRATION.md). `tools/forge/find-spots.cjs` now applies the placement test's margins and refuses a spot whose front is hidden.
