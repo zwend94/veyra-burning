@@ -117,7 +117,7 @@ const conn2 = f => { assert.ok(f.sync('space')); const h = createCapitalHelm({ f
   again.h.cancel(); assert.equal(f.berth.cap.group.rotation.y, 0); assert.ok(f.berth.cap.boxes.length > 10);
   // Every view: the bridge rides in the deck frame, the others stand off the live hull.
   assert.ok(again.h.start()); const cam = new THREE.PerspectiveCamera(), spot = f.berth.pl.spots.briefCapitalHelm;
-  again.h.setView('bridge'); again.h.view(cam); assert.ok(cam.position.distanceTo(spot) < 3);
+  again.h.setView('bridge'); again.h.view(cam); assert.ok(cam.position.distanceTo(spot) < 40 && cam.position.z <= spot.z, 'at the forward glass');
   again.h.setView('chase'); again.h.view(cam); assert.ok(cam.position.distanceTo(f.berth.cap.at) > 100);
   again.h.setView('tactical'); again.h.view(cam); assert.ok(cam.position.y - f.berth.cap.at.y > 1500);
   again.h.cancel(); f.clear();

@@ -156,9 +156,11 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
   }
   const canMoor=(x,z)=>!moorBlock(x,z);
   // Where the helm can set a course: the home anchorage and the orbit's open facilities.
+  // plot(f): f() may add moving or temporary places, such as another fleet.
+  let plotted=()=>[];const plot=f=>{plotted=f;};
   function courses() {
     if(!current)return [];
-    return [{id:'home',name:'Home anchorage',home:true},...Object.entries(registry)
+    return [{id:'home',name:'Home anchorage',home:true},...plotted(),...Object.entries(registry)
       .filter(([key,c])=>key!==CAPITAL_BERTH&&c?.pos&&c.alive!==false&&c.faction!=='dominion')
       .map(([id,c])=>({id,name:c.name,pos:c.pos,r:c.r||500}))];
   }
@@ -174,5 +176,5 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
       if (geometry.drawRange.count !== count) geometry.setDrawRange(0, count);
     }
   }
-  return {sync,clear,purchase,deploy,relocate,canMoor,moorBlock,courses,updateDetail,chart(zone){return current?.pl.zone===zone&&zone!==CAPITAL_HOME_ZONE?chartFacility(CAPITAL_BERTH,current.cap,current.def):null;},get berth(){return current;}};
+  return {sync,clear,purchase,deploy,relocate,canMoor,moorBlock,courses,plot,anchor:anchorOf,updateDetail,chart(zone){return current?.pl.zone===zone&&zone!==CAPITAL_HOME_ZONE?chartFacility(CAPITAL_BERTH,current.cap,current.def):null;},get berth(){return current;}};
 }

@@ -132,6 +132,11 @@ export function cleanCapitalCommand(value, fleet) {
   if (escorts.length) out.escorts = escorts;
   const next = Math.max(whole(own(value, 'next'), 1e9), 0, ...ids, ...seen);
   if (next) out.next = next;
+  // Orbital war: how often each action was won, and how many ships each orbit's defenders are short.
+  const war = own(value, 'war'), won = {}, toll = {};
+  for (const [id, n] of plain(own(war, 'won')) ? Object.entries(war.won).slice(0, 64) : []) if (STATION.test(id) && whole(n, 9999)) won[id] = whole(n, 9999);
+  for (const [zone, n] of plain(own(war, 'toll')) ? Object.entries(war.toll).slice(0, 64) : []) if (/^[a-z][a-z0-9-]{1,47}$/.test(zone) && whole(n, 6)) toll[zone] = whole(n, 6);
+  if (Object.keys(won).length || Object.keys(toll).length) out.war = { ...(Object.keys(won).length ? { won } : {}), ...(Object.keys(toll).length ? { toll } : {}) };
   const form = own(value, 'form'), focus = own(value, 'focus'), supply = own(value, 'supply');
   if (form !== 'line' && own(FLEET_FORMATIONS, form)) out.form = form;
   if (focus !== 'any' && own(FLEET_FOCUS, focus)) out.focus = focus;
@@ -310,6 +315,17 @@ export function moveFighter(state, from, to, id) {
 
 // ---------------------------------------------------------------- what battles write back
 export const keepDamage = (state, ref, shares) => edit(state, ref, kit => { kit.dmg = shares; });
+// A beaten flagship is never lost: she is towed to her home anchorage with everything aboard broken.
+export function towFlagship(state) {
+  const hull = activeCapital(state); if (!hull) return false;
+  const done = edit(state, hull, (kit, next) => {
+    kit.dmg = { ...kit.dmg, core: .08 }; for (const id of ['engine-1', 'engine-2', 'hangar-1', 'sensor-1', 'shield-1', 'shield-2']) kit.dmg[id] = Math.min(.25, kit.dmg[id] ?? .25);
+    if (kit.dmg['engine-1'] === 0) kit.dmg['engine-1'] = .1;
+    for (const f of kit.wing || []) if (!f.out) f.hp = Math.min(f.hp ?? 1, .3);
+    next.supply = 0; delete next.helm;
+  });
+  return done;
+}
 export const fighterOut = (state, ref, id, out, hp) => edit(state, ref, kit => { const f = kit.wing?.find(q => q.id === id); if (!f) return; if (out) f.out = true; else delete f.out; if (Number.isFinite(hp)) f.hp = hp; });
 // Returns the insurance the rescue wing earns back, if any.
 export function loseFighter(state, ref, id) {
@@ -329,6 +345,10 @@ export function spendSupply(state, n) {
   const { now } = capitalSupply(state), next = capitalCommand(state); next.supply = Math.max(0, now - n); keep(state, next);
   return next.supply;
 }
+export const warRecord = state => { const w = capitalCommand(state).war; return { won: { ...w?.won }, toll: { ...w?.toll } }; };
+export function countWin(state, id) { const next = capitalCommand(state), w = next.war ||= {}; (w.won ||= {})[id] = (w.won[id] || 0) + 1; keep(state, next); return capitalCommand(state).war?.won?.[id] || 0; }
+// n ships fewer (or, below zero, replaced) in the squadron that guards an orbit.
+export function tollOrbit(state, zone, n) { const next = capitalCommand(state), w = next.war ||= {}; (w.toll ||= {})[zone] = Math.max(0, (w.toll[zone] || 0) + n); keep(state, next); return warRecord(state).toll[zone] || 0; }
 export function keepHelm(state, h, t) {
   const hull = activeCapital(state); if (!hull) return false;
   const next = capitalCommand(state); next.helm = { hull, zone: capitalLocation(state), h, t }; keep(state, next); return true;

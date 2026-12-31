@@ -7,6 +7,7 @@ import { capitalSkipHulls } from './capital-roadmap.js';
 import { CAPITAL_MOOR_RANGE, moorCapital } from './capital-state.js';
 import { capitalPose, keepHelm, capitalCommand, capitalProfile } from './capital-command.js';
 import { deck } from './capital-frame.js';
+import { bridgeGlass } from './capital-viewport.js';
 
 const SPEED = Object.freeze(Object.fromEntries(capitalSkipHulls().map(h => [h.id, h.unitsPerMinute])));
 // Top speed follows the hull's skip-drive profile; longer hulls gather way and turn more slowly.
@@ -35,7 +36,9 @@ function wrap(points, eye) {
 }
 
 // power(): the share of the drives still working; a fight can take it to nothing.
-export function createCapitalHelm({ facility, state = G, input, hit, boost = () => false, power = () => 1, onDone = () => {}, onArrive = () => {} }) {
+// calm(): false in a fight, when a set course is run at ordinary speed.
+// pilot(): where the fleet's orders send her while nobody is at the wheel: { dx, dz, want, face } or null.
+export function createCapitalHelm({ facility, state = G, input, hit, boost = () => false, power = () => 1, pilot = () => null, calm = () => true, onDone = () => {}, onArrive = () => {} }) {
   let run = null, manned = false, mode = 'bridge', motes = null;
   const look = V3(), eye = V3(), aim = new THREE.Euler(0, 0, 0, 'YXZ');
   // Motion belongs to the mounted berth, not to the pilot. A saved heading and lever are taken up again.
@@ -48,7 +51,7 @@ export function createCapitalHelm({ facility, state = G, input, hit, boost = () 
     const kit = capitalProfile(berth.id, capitalCommand(state).hulls?.[berth.id]?.mods, cap.length), drive = capitalHandling(berth.id, cap.length);
     run = {
       berth, home: cap.pos.clone(), from, at: V3(from[0], 0, from[1]), heading: saved.h, speed: 0, throttle: saved.t, yaw: 0, pitch: .3,
-      gaze: { yaw: 0, pitch: .12 }, zoom: 1, centre: berth.centre || V3(), course: null, blocked: null, side: 1, stall: 0, best: Infinity,
+      gaze: { yaw: 0, pitch: .04 }, zoom: 1, centre: berth.centre || V3(), course: null, blocked: null, side: 1, stall: 0, best: Infinity,
       max: drive.max * kit.speed, ease: drive.ease * kit.speed, turn: drive.turn * kit.turn,
     };
     if (saved.h) pose(run.at.x, run.at.z, run.heading);
@@ -56,7 +59,7 @@ export function createCapitalHelm({ facility, state = G, input, hit, boost = () 
   }
   function start() {
     if (manned || !follow()) return false;
-    manned = true; run.yaw = 0; run.gaze.yaw = 0; run.gaze.pitch = .12;
+    manned = true; run.yaw = 0; run.gaze.yaw = 0; run.gaze.pitch = .04;
     motes = dust(); motes.visible = mode !== 'bridge';
     run.berth.cap.group.parent?.add(motes);
     return true;
@@ -123,8 +126,9 @@ export function createCapitalHelm({ facility, state = G, input, hit, boost = () 
       if (mode === 'bridge') { run.gaze.yaw = clamp(run.gaze.yaw - (input.lx || 0), -2.4, 2.4); run.gaze.pitch = clamp(run.gaze.pitch - (input.ly || 0), -.9, .9); }
       else { run.yaw -= input.lx || 0; run.pitch = clamp(run.pitch + (input.ly || 0), .05, 1.25); }
     }
+    const orders = manned || run.course ? null : pilot();
     // A ship at rest with the lever home and no course costs nothing.
-    else if (!run.speed && !run.throttle && !run.course) { if (deck.swing || deck.vel.lengthSq()) pose(run.at.x, run.at.z, run.heading); return false; }
+    if (!manned && !orders && !run.speed && !run.throttle && !run.course) { if (deck.swing || deck.vel.lengthSq()) pose(run.at.x, run.at.z, run.heading); return false; }
     const sway = manned ? axis(input.x, .15) : 0, lever = manned ? axis(input.y, .35) : 0, drive = clamp(power(), 0, 1);
     if (run.course && (sway || lever)) run.course = null;   // a hand on the controls takes it back
     let want, rate = run.ease, arrived = null;
@@ -132,7 +136,7 @@ export function createCapitalHelm({ facility, state = G, input, hit, boost = () 
       const dx = run.course.at.x - run.at.x, dz = run.course.at.z - run.at.z, left = Math.hypot(dx, dz);
       const err = angle(Math.atan2(-dx, -dz) - run.heading), swing = run.turn * 1.5 * dt * (.25 + .75 * drive);
       if (left > 30) run.heading = angle(run.heading + clamp(err, -swing, swing));
-      const cruise = 1 + CRUISE * clamp((left - 500) / 1200, 0, 1);
+      const cruise = calm() ? 1 + CRUISE * clamp((left - 500) / 1200, 0, 1) : 1;
       want = Math.min(run.max * cruise * drive, left * .3 + 4) * Math.max(0, Math.cos(err)) ** 3;
       rate = 1.2;
       // Time spent facing the way without getting any nearer; coming about does not count.
@@ -140,6 +144,12 @@ export function createCapitalHelm({ facility, state = G, input, hit, boost = () 
       // Arrived, or as close as the orbit's clearances allow.
       if (left < 12 || run.stall > 15) { arrived = run.course.name; run.course = null; want = run.speed = run.throttle = 0; }
       else run.throttle = clamp(want / run.max, 0, 1);
+    } else if (orders) {
+      const flat = Math.hypot(orders.dx, orders.dz), stop = Math.max(80, run.berth.cap.r * .3), go = flat > stop;
+      const err = angle((go ? Math.atan2(-orders.dx, -orders.dz) : orders.face ?? run.heading) - run.heading), swing = run.turn * dt * (.25 + .75 * drive);
+      run.heading = angle(run.heading + clamp(err, -swing, swing));
+      want = go ? run.max * drive * clamp(orders.want || 1, .2, 1.15) * clamp((flat - stop) / 380, .15, 1) * Math.max(.15, Math.cos(clamp(err, -1.5, 1.5))) : 0;
+      run.throttle = clamp(want / run.max, 0, 1);
     } else {
       run.heading = angle(run.heading - sway * run.turn * dt * (.25 + .75 * drive));
       run.throttle = clamp(run.throttle + lever * .7 * dt, REVERSE, 1);
@@ -159,7 +169,10 @@ export function createCapitalHelm({ facility, state = G, input, hit, boost = () 
     deck.free = mode !== 'bridge';
     if (mode === 'bridge') {
       const spot = run.berth.pl.spots.briefCapitalHelm;
-      cam.position.set(spot.x, spot.y + 1.9, spot.z); cam.quaternion.setFromEuler(aim.set(run.gaze.pitch, run.gaze.yaw, 0));
+      // The conning position: at the forward glass, eye just over its sill.
+      const glass = run.glass ||= bridgeGlass(run.berth), base = run.berth.cap.pos;
+      if (glass) cam.position.set(base.x + glass.x, base.y + glass.y - glass.h / 2 + .9, Math.min(spot.z, base.z + glass.z + 9)); else cam.position.set(spot.x, spot.y + 1.9, spot.z);
+      cam.quaternion.setFromEuler(aim.set(run.gaze.pitch, run.gaze.yaw, 0));
     } else {
       look.copy(run.centre).applyQuaternion(deck.q).add(deck.at);
       if (mode === 'tactical') {

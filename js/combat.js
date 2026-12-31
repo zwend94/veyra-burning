@@ -20,7 +20,9 @@ import { personOnRay, eachPerson, others } from './crowd.js';
 import { emit, damageFactor } from './combat-events.js';
 
 const F = V3(0, 0, -1), _a = V3(), _b = V3(), _c = V3(), _d = V3(), _e = V3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _m = new THREE.Matrix4(), UP = V3(0, 1, 0);
-export const COL = { dominion: 0xa56bff, kindling: 0xffa53d, pirate: 0xff4a36, civil: 0x7fe0d0, player: 0x7dffd8 };
+export const COL = { dominion: 0xa56bff, kindling: 0xffa53d, pirate: 0xff4a36, civil: 0x7fe0d0, player: 0x7dffd8, crown: 0xf2cf7a, guild: 0x8fd0ff, wardens: 0x86e0b4 };
+// Standing fleets with no quarrel: they fight raiders, and you only if you fire on them.
+export const NAVIES = new Set(['crown', 'guild', 'wardens']);
 
 // The historical opening shares scenery with the present-day campaign,
 // not targets, damage or factions. In normal play this admits every entity.
@@ -32,7 +34,7 @@ export function hostile(a, b) {
   // A field companion (companions.js) holds fire until the player is in a fight, then takes only the player's enemies
   const m = a.crew ? a : b.crew ? b : null; if (m) { const o = m === a ? b : a; return !m.crew.hold && o.faction !== 'kindling' && o.faction !== 'civil' && o.type !== 'duelist' && hostile(o, G.player); }
   const x = a.faction, y = b.faction; if (x === y || x === 'civil' || y === 'civil') return false;
-  if (x === 'player' || y === 'player') { const o = x === 'player' ? b : a, f = o.faction; if (f === 'kindling') return false; if (f === 'pirate') return true; return !!o.angry || G.heat > 0 || (G.zone === 'space' && G.joined); }
+  if (x === 'player' || y === 'player') { const o = x === 'player' ? b : a, f = o.faction; if (f === 'kindling') return false; if (f === 'pirate') return true; if (NAVIES.has(f)) return !!o.angry; return !!o.angry || G.heat > 0 || (G.zone === 'space' && G.joined); }
   return true;
 }
 export const pose = e => e.kind === 'troop' ? _e.copy(e.pos) : e.pos;
@@ -96,9 +98,10 @@ function shipAI(e, dt) {
   if (e.scared) e.scared = Math.max(0, e.scared - dt);
   if (ai.t <= 0) {
     ai.t = rand(.6, 1.3); let best = null, bd = G.zone === 'space' ? 2600 : 2400;
-    if (!e.passive && d.guns?.length) {
+    if (e.choose) best = e.choose(e);   // a wing under orders (capital-wings.js)
+    else if (!e.passive && d.guns?.length) {
       if (e.target?.alive && hostile(e, e.target) && Math.random() < .75) best = e.target;
-      else { for (const o of G.ents) { if (!o.alive || o === e || !hostile(e, o) || (o.kind === 'sub' && (o.cap.shielded || o.inv)) || o.kind === 'troop') continue; const q = o.pos.distanceTo(e.pos) * (o.kind === 'sub' ? 1.6 : 1); if (q < bd) { bd = q; best = o; } } if (G.player.alive && hostile(e, G.player) && !(G.hidden && G.heat > 0 && e.faction === 'dominion')) { const crowd = G.ents.reduce((n, o) => n + (o.ai?.tgt === G.player ? 1 : 0), 0), q = G.player.pos.distanceTo(e.pos) * (crowd > 3 ? 1.8 : .9); if (q < bd) best = G.player; } }
+      else { for (const o of G.ents) { if (!o.alive || o === e || !hostile(e, o) || (o.kind === 'sub' && (o.cap.shielded || o.inv)) || o.kind === 'troop') continue; const q = o.pos.distanceTo(e.pos) * (o.kind === 'sub' ? 1.6 : 1); if (q < bd) { bd = q; best = o; } } if (G.player.alive && !G.sheltered && hostile(e, G.player) && !(G.hidden && G.heat > 0 && e.faction === 'dominion')) { const crowd = G.ents.reduce((n, o) => n + (o.ai?.tgt === G.player ? 1 : 0), 0), q = G.player.pos.distanceTo(e.pos) * (crowd > 3 ? 1.8 : .9); if (q < bd) best = G.player; } }
     }
     ai.tgt = best;
   }
@@ -150,7 +153,7 @@ export function armCaps() {
       const mk = new THREE.Mesh(gemG, new THREE.MeshBasicMaterial({ color: s.kind === 'core' ? 0xd49bff : s.kind === 'gen' ? 0x9b6bff : COL[c.faction] })); mk.material.color.multiplyScalar(2); mk.scale.setScalar(s.r * (s.kind === 'turret' ? .22 : .5)); mk.position.copy(e.pos); roots.space.add(mk); e.group = mk;
       e.hit = (dmg, own) => {
         if (!e.alive || G.prologueActive) return; if (e.inv) { flash(e.pos, e.r * 1.5, 0x8a5cff, .25); if (own === G.player && Math.random() < .1) ui.toast(s.kind === 'core' ? 'The reactor is still shielded' : 'Shield harmonics unknown. No effect.', 'info'); return; }
-        if (own !== G.player && s.kind !== 'turret') dmg *= .25;
+        if (own !== G.player && own?.vessel?.faction !== 'player' && s.kind !== 'turret') dmg *= .25;
         e.hull -= dmg; sparks(own === G.player ? e.pos : e.pos, 5, 0xffc080, 26, 1.6, .5); if (own === G.player) e.angry = c.angry = true;
         if (e.hull <= 0) { e.alive = false; explode(e.pos, s.kind === 'core' ? 9 : 3.5, true); killed(e, own); if (s.kind === 'dish') G.flags[id + 'dead'] = true; if (id === 'meridian' && s.kind === 'gen' && !c.subs.some(q => q.type === 'gen' && q.alive)) G.flags.gensDead = true; if (s.kind === 'core' && c.type !== 'dreadnought') { killCap(c); if (own === G.player && c.faction === 'dominion') { G.credits += 900; ui.banner(`${c.name} destroyed`, '+900 credits'); } } }
       };
@@ -161,10 +164,11 @@ export function armCaps() {
 const gemG = new THREE.OctahedronGeometry(1, 1);
 // Battle hulls borrow the native subsystem targets and turret fire without
 // registering civilian dock services or touching the Meridian campaign flags.
-export function mountCapitalBattleStations({ id, cap, zone, faction, stations, saved, hostileToPlayer = false, onChange = () => {} }) {
+export function mountCapitalBattleStations({ id, cap, zone, faction, stations, saved, hostileToPlayer = false, onChange = () => {}, rules = null }) {
   const parts = new Map();
-  const kinds = ['turret', 'shield', 'engine', 'core'];
-  if (!Array.isArray(stations) || stations.length < 1 || stations.length > 12 ||
+  // rules: a caller with its own shields and gunnery (capital-battle.js): absorb(e, damage, attacker, dir), think(e, dt).
+  const kinds = ['turret', 'shield', 'engine', 'core', ...(rules ? ['battery', 'flak', 'sensor', 'hangar'] : [])];
+  if (!Array.isArray(stations) || stations.length < 1 || stations.length > (rules ? 24 : 12) ||
       stations.filter(part => part?.kind === 'core').length !== 1 ||
       new Set(stations.map(part => part?.id)).size !== stations.length ||
       stations.some(part => typeof part?.id !== 'string' || !/^[a-z][a-z0-9-]{0,31}$/.test(part.id) ||
@@ -177,7 +181,7 @@ export function mountCapitalBattleStations({ id, cap, zone, faction, stations, s
   const health = () => Object.fromEntries([...parts].map(([partId, e]) => [partId, e.hull]));
   const coreId = stations.find(part => part.kind === 'core').id;
   const restored = Number.isFinite(saved?.[coreId]) && saved[coreId] <= 0;
-  const shielded = () => [...parts.values()].some(e => e.type === 'shield' && e.alive);
+  const shielded = () => !rules && [...parts.values()].some(e => e.type === 'shield' && e.alive);
   const sync = () => {
     if (disposed) return;
     cap.group.updateWorldMatrix(true, false);
@@ -197,11 +201,12 @@ export function mountCapitalBattleStations({ id, cap, zone, faction, stations, s
     const e = { id: uid++, kind: 'sub', type: part.kind, cap, capId: id, faction, zone,
       name: cap.name + ': ' + part.name, pos: V3(), local: V3(...part.pos), vel: V3(), out: V3(),
       hull, hullMax: part.hull, angry: hostileToPlayer === true, shield: 0, shieldMax: 0, r: part.radius, alive: hull > 0, cd: 0, group,
-      battle: { target: () => primary, held: () => holdFire },
+      battle: { target: () => primary, held: () => holdFire, think: rules?.think },
     };
-    e.hit = (damage, attacker) => {
+    e.hit = (damage, attacker, dir) => {
       if (disposed || !e.alive || G.zone !== zone || G.prologueActive || !Number.isFinite(damage) || damage <= 0) return;
       if (e.type === 'core' && shielded()) { flash(e.pos, e.r, 0x88a7ff, .18); return; }
+      if (rules) { damage = rules.absorb(e, damage, attacker, dir); if (!(damage > 0) || !e.alive) return; }
       e.hull = Math.max(0, e.hull - damage);
       if (e.hull === 0) {
         e.alive = group.visible = false;
@@ -215,13 +220,15 @@ export function mountCapitalBattleStations({ id, cap, zone, faction, stations, s
       parts.get(coreId).inv = shielded();
       onChange({ id, part: part.id, destroyed: !parts.get(coreId).alive, health: health() });
     };
+    if (rules && !rules.mark) group.visible = false;
     if (e.alive) { root.add(group); G.ents.push(e); }
     parts.set(part.id, e);
   }
   parts.get(coreId).inv = shielded();
+  const entries = [...parts.values()];
   sync();
   return {
-    sync, health, shielded,
+    sync, health, shielded, get: partId => parts.get(partId), list: () => entries,
     engines: () => [...parts.values()].filter(e => e.type === 'engine' && e.alive).length,
     prioritize(target) {
       if (disposed || (target !== null && (!target?.alive || target.zone !== zone || !G.ents.includes(target) ||
@@ -240,9 +247,9 @@ export function mountCapitalBattleStations({ id, cap, zone, faction, stations, s
 }
 function subAI(e, dt) {
   if (e.battle && (e.zone !== G.zone || G.safe || e.battle.held())) return;
-  e.group.rotation.y += dt * 1.5; if (e.type !== 'turret') return;
+  e.group.rotation.y += dt * 1.5; if (e.battle?.think) return e.battle.think(e, dt); if (e.type !== 'turret') return;
   e.cd -= dt; if (e.cd > 0) return; e.cd = rand(1.1, 2.4);
-  let best = null, bd = 1700; for (const o of G.ents) if (o.alive && (o.kind === 'ship' || (e.battle && o.battle && !o.inv)) && hostile(e, o)) { const q = o.pos.distanceTo(e.pos); if (q < bd) { bd = q; best = o; } }
+  let best = null, bd = 1700; for (const o of G.ents) if (o.alive && (o.kind === 'ship' || ((e.battle || o.vessel) && o.battle && !o.inv)) && hostile(e, o)) { const q = o.pos.distanceTo(e.pos); if (q < bd) { bd = q; best = o; } }
   const p = G.player; if (p.alive && G.mode === 'fly' && (hostile(e, p) || e.cap.angry) && !G.safe) { const q = p.pos.distanceTo(e.pos); if (q < bd * 1.1) { best = p; bd = q; } }
   if (e.battle) {
     const primary = e.battle.target();
@@ -471,8 +478,9 @@ function heatTick(dt) {
 }
 // ------------------------------------------------------------ bolts
 function segHit(a, d, L, c, r) { _e.subVectors(c, a); const t = clamp(_e.dot(d), 0, L); return _e.addScaledVector(d, -t).lengthSq() < r * r ? t : -1; }
+const gap = (e, p) => (e.near ? e.near(p) : e.pos.distanceTo(p));   // a long hull is as near as its nearest plate
 function boom(b) {
-  explode(b.p, b.w > .3 ? 1.6 : .5); for (const e of [...G.ents]) if (e.alive && inEncounter(e) && inEncounter(b.own) && e.pos.distanceTo(b.p) < b.boom + e.r && (b.own !== G.player ? e.faction !== b.fac : e.faction !== 'kindling')) e.hit(b.dmg * (1 - .6 * clamp(e.pos.distanceTo(b.p) / (b.boom + e.r), 0, 1)), b.own);
+  explode(b.p, b.w > .3 ? 1.6 : .5); for (const e of [...G.ents]) if (e.alive && inEncounter(e) && inEncounter(b.own) && gap(e, b.p) < b.boom + e.r && (b.own !== G.player ? e.faction !== b.fac : e.faction !== 'kindling' && e.faction !== 'player')) e.hit(b.dmg * (1 - .6 * clamp(gap(e, b.p) / (b.boom + e.r), 0, 1)), b.own);
   if (b.own === G.player && !G.prologueActive) eachPerson(q => { const d = Math.hypot(q.x - b.p.x, q.y + 1 - b.p.y, q.z - b.p.z); if (d < b.boom) q.hit(b.dmg * (1 - .6 * d / b.boom), b.own); }); b.on = false;
 }
 export function updateBolts(real) {
@@ -483,8 +491,8 @@ export function updateBolts(real) {
     if (b.grav) b.v.y -= b.grav * dt;
     if (b.trail) particle(b.p.x, b.p.y, b.p.z, rand(-2, 2), rand(-2, 2), rand(-2, 2), b.trail, b.w * 7, .7);
     const L = b.v.length() * dt; _d.copy(b.v).normalize(); let hitE = null, ht = L + 1;
-    for (const e of G.ents) { if (!e.alive || !inEncounter(e) || e === b.own || (e.faction === b.fac && b.own !== p) || (b.own === p && e.faction === 'kindling')) continue; if (b.own !== p && e.faction === 'civil' && Math.random() > .02) continue; const t = segHit(b.p, _d, L, e.pos, e.r * (b.own === p ? 1.25 : 1) + b.w); if (t >= 0 && t < ht) { ht = t; hitE = e; } }
-    if (b.own !== p && p.alive && b.fac !== 'kindling') { const t = segHit(b.p, _d, L, p.pos, p.r); if (t >= 0 && t < ht) { ht = t; hitE = p; } }
+    for (const e of G.ents) { if (!e.alive || !inEncounter(e) || e === b.own || (e.faction === b.fac && b.own !== p) || (b.own === p && (e.faction === 'kindling' || e.faction === 'player'))) continue; if (b.own !== p && e.faction === 'civil' && Math.random() > .02) continue; const t = e.hits ? e.hits(b.p, _d, L, b.w) : segHit(b.p, _d, L, e.pos, e.r * (b.own === p ? 1.25 : 1) + b.w); if (t >= 0 && t < ht) { ht = t; hitE = e; } }
+    if (b.own !== p && p.alive && !G.sheltered && b.fac !== 'kindling' && b.fac !== 'player') { const t = segHit(b.p, _d, L, p.pos, p.r); if (t >= 0 && t < ht) { ht = t; hitE = p; } }
     const w = raycast(b.p, _d, L);
     // only the hero's shots (and what the blade sends back) find people who are no part of the fight
     if (b.own === p && !G.prologueActive) { const m = personOnRay(b.p, _d, Math.min(L, w, ht), b.w); if (m) { hitE = m.q; ht = m.t; } }

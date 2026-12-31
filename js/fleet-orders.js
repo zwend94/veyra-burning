@@ -1,0 +1,68 @@
+// The fleet's order book: the same short menus from the wheel, from the command table and from a fighter.
+// A menu open at the helm holds the battle still, so orders can be given with care.
+import { G } from './core.js';
+import { FLEET_FORMATIONS, FLEET_ORDERS, FLEET_FOCUS, FIGHTER_ORDERS, FIGHTER_ROLES, capitalSupply, warRecord } from './capital-command.js';
+import { FLEET_TEMPLATES, defenceFor } from './fleet-theatres.js';
+import { helmDistance as km } from './capital-helm-ui.js';
+import { className } from './fleet-panel.js';
+import { deck } from './capital-frame.js';
+import * as R from './rpg.js';
+import { ui as screen } from './ui.js';
+import { record } from './orbit-battles.js';
+
+const FLAG_ORDERS = { hold: 'Keep her course', attack: 'Attack the marked target', patrol: 'Patrol the area', defend: 'Hold here', retreat: 'Withdraw' };
+export function createFleetOrders({ fleet, helm, facility, ui, release = () => {}, takeHelm = () => false }) {
+  const ready = () => !!fleet.flag && !G.prologueActive && !G.crossing && !ui.isOpen() && G.zone === facility.berth?.pl.zone && (helm.active || G.mode === 'fly' || (G.mode === 'foot' && deck.aboard));
+  const say = (name, sub, text, opts, back = open) => { release(); ui.choose({ name, sub, text, opts: [...opts, back ? { t: 'Back', f: () => setTimeout(back, 0) } : { t: 'Close' }] }); };
+  const go = f => () => setTimeout(f, 0), told = (ok, why) => { if (!ok) ui.toast(why, 'bad'); };
+  const list = (table, now, f, back) => Object.entries(table).map(([key, t]) => ({ t, note: key === now ? 'Current' : '', f: () => { f(key); if (back) setTimeout(back, 0); } }));
+  // Places the helm can steer for besides the orbit's own facilities.
+  function courses() {
+    const a = fleet.action, out = [], mark = fleet.mark;
+    if (a && !a.result) out.push({ id: 'fleet-action', name: a.def.title, pos: a.def.goal === 'leave' ? a.mark : a.at, r: a.def.goal === 'leave' ? 1 : 900 });
+    if (mark?.alive) out.push({ id: 'fleet-mark', name: mark.name, pos: mark.at, r: mark.r + 500 });
+    const g = fleet.guard; if (g?.ships.some(v => v.alive)) out.push({ id: 'fleet-guard', name: g.def.name, pos: g.home, r: 1200 });
+    return out;
+  }
+  function open() {
+    if (!fleet.flag) return; const r = fleet.report(), a = fleet.action, s = capitalSupply(G), opts = [];
+    if (a && !a.result) opts.push({ t: 'Set course for the action', note: a.def.title, off: G.mode === 'fly', f: go(sail) });
+    else opts.push({ t: 'Actions in this orbit', note: `${fleet.offers().length} known`, f: go(actions) });
+    if (r.board && !r.party) opts.push({ t: 'Board ' + r.board.name, note: `${r.flag.profile.boarders} hands`, f: () => { const b = fleet.board(); told(b.ok, b.why); } });
+    if (r.wreck) opts.push({ t: 'Salvage the wreck of ' + r.wreck.name, f: () => fleet.salvage() });
+    opts.push({ t: 'Mark a target', note: r.mark ? r.mark.name : 'None', off: !fleet.contacts().length, f: go(targets) }, { t: 'Aim at', note: FLEET_FOCUS[r.focus], f: go(focus) },
+      { t: 'Escort orders', note: `${r.own.length - 1} sailing`, off: r.own.length < 2, f: go(escorts) }, { t: 'Formation', note: FLEET_FORMATIONS[r.form], off: r.own.length < 2, f: go(forms) },
+      { t: 'Fighter orders', note: r.wings.all ? `${r.wings.up} of ${r.wings.all} flying` : 'No fighters', off: !r.wings.all, f: go(fighters) },
+      { t: 'Flagship, while nobody steers', note: FLAG_ORDERS[r.order] || FLEET_ORDERS[r.order] || '', f: go(flagship) });
+    if (a && !a.result) opts.push({ t: 'Break off the action', note: 'Counts as a loss', f: () => fleet.abandon() });
+    say('Fleet command', r.flag.name, `${className(r.flag)}, hull ${Math.round((r.flag.hullShare ?? 1) * 100)}%. Stores ${Math.round(s.now)} of ${s.room}.`, opts, null);
+  }
+  function sail() { if (!helm.active && !takeHelm()) return; helm.setCourse('fleet-action'); }
+  function actions() {
+    const guard = defenceFor(G.zone), toll = warRecord(G).toll[G.zone] || 0;
+    say('Actions', 'Orbital war', guard ? `${guard.name} guards this orbit${toll ? `, short of ${toll} ship${toll > 1 ? 's' : ''}` : ''}.` : 'Nobody guards this orbit.',
+      fleet.offers().map(({ def, won, why }) => ({ t: def.title, note: `${FLEET_TEMPLATES[def.kind].name}${won ? ` · won ${won}` : ''}${why ? ' · ' + why : ''}`, off: !!why, f: go(() => brief(def, won)) })));
+  }
+  function brief(def, won) {
+    say(def.title, FLEET_TEMPLATES[def.kind].name, won ? `${def.done} ${def.brief}` : def.brief, [{ t: 'Begin', note: 'Your escorts sail with you', f: () => { const b = fleet.begin(def.id); if (!b.ok) return told(false, b.why); if (G.mode !== 'fly') setTimeout(sail, 0); } }], actions);
+  }
+  const targets = () => say('Mark a target', 'Fleet command', 'Marking is not firing. Ships on attack orders shoot at what you mark.', fleet.contacts().slice(0, 8).map(v => ({ t: v.name, note: `${className(v)} · ${km(v.at.distanceTo(fleet.flag.at))}${v === fleet.mark ? ' · marked' : ''}`, f: () => { fleet.setMark(v); if (!fleet.enemies().includes(v)) setTimeout(() => ask(v), 0); } })));
+  const ask = v => say(v.name, className(v), 'She has done nothing to you. Firing on her brings the whole squadron down on us.', [{ t: 'Open fire', f: () => { fleet.engage(); fleet.setOrder('attack'); } }, { t: 'Only watch her' }], null);
+  const focus = () => say('Aim at', 'Fleet command', 'Which part of the marked ship every gun goes for first.', list(FLEET_FOCUS, fleet.report().focus, fleet.setFocus));
+  const forms = () => say('Formation', 'Fleet command', 'How the escorts sail around the flagship.', list(FLEET_FORMATIONS, fleet.report().form, fleet.setForm));
+  const escorts = () => say('Escort orders', 'Fleet command', '', [{ t: 'All escorts', f: go(() => say('All escorts', 'Orders', '', list(FLEET_ORDERS, null, k => order(k)), escorts)) }, ...fleet.own.slice(1).map(v => ({ t: v.name, note: `${className(v)}, hull ${Math.round((v.hullShare ?? 1) * 100)}% · ${FLEET_ORDERS[v.order]}`, f: go(() => say(v.name, 'Orders', '', list(FLEET_ORDERS, v.order, k => order(k, v.ref)), escorts)) }))]);
+  function order(key, ref = null) { if (key === 'rally') fleet.rally(null); fleet.setOrder(key, ref); if (['attack', 'flank'].includes(key)) fleet.engage(); }
+  const flagship = () => say('Flagship', 'Orders for the watch', 'What the watch does with the ship while you are away from the wheel.', list(FLAG_ORDERS, fleet.order, k => fleet.setOrder(k, fleet.flag.ref)));
+  const fighters = () => say('Fighter orders', 'Flight deck', fleet.own.filter(v => v.wing.length).map(v => `${v.name}: ${tally(v.wing)}.`).join(' '), list(FIGHTER_ORDERS, fleet.flag.wingOrder, k => { fleet.setWing(k); if (k === 'attack') fleet.engage(); }));
+  const tally = wing => { const n = {}; for (const f of wing) n[f.k] = (n[f.k] || 0) + 1; return Object.entries(n).map(([k, c]) => `${c} ${FIGHTER_ROLES[k].name.toLowerCase()}${c > 1 && !/craft$/.test(FIGHTER_ROLES[k].name) ? 's' : ''}`).join(', '); };
+  return { open, courses, ready, actions };
+}
+
+// What a fight leaves in your purse, your hold and other people's opinion of you.
+export function fleetReward(e) {
+  if (e.pay) { G.credits += e.pay; if (e.kind === 'won') screen.banner(e.def.title, `${e.pay.toLocaleString()} cr`); }
+  if (e.kind === 'won') { for (const [f, n] of Object.entries(e.def.stand || {})) R.stand(f, n); R.addXp(R.XP.job * 2, e.def.title); if (e.def.sky) record(e.def.sky, 'won', true, false); }
+  else if (e.kind === 'lost' && e.def.sky) record(e.def.sky, 'lost', false, false);
+  else if (e.kind === 'sunk') { R.addXp(R.XP.subsystem * e.rank); if (e.faction === 'dominion') { R.stand('dominion', -1); R.stand('kindling', 1); } }
+  else if (e.kind === 'salvage') { const got = [['plating', 1 + e.rank], ['scrap', 3 + e.rank * 2]].map(([m, n]) => { const k = R.addMaterial(m, n); return k ? `${k} ${R.MATERIALS[m].toLowerCase()}` : ''; }).filter(Boolean), cash = 350 * e.rank ** 2; G.credits += cash; screen.toast(`${e.name}: ${[...got, cash.toLocaleString() + ' cr'].join(', ')}.`, 'good'); }
+}
