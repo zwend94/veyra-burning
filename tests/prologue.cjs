@@ -109,7 +109,18 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
   try {
     await click(btn('Begin story'));
     assert.equal(await stage(), 'briefing');
-    assert.equal((await local()).flags.prologue, 'briefing');
+    const freshHistorical=await local();
+    assert.equal(freshHistorical.flags.prologue,'briefing');
+    // Fresh ordinary campaigns now start unfunded; the tutorial completion is
+    // the separate payout boundary. Snapshot actual persistent inventory, ship
+    // and fleet fields so no historical branch can mint any of them.
+    assert.equal(freshHistorical.credits,0,'fresh campaign is unfunded during the historical prologue');
+    const noMemoryGrants = save => {
+      assert.equal(save.credits,freshHistorical.credits,'historical play leaves ordinary credits unchanged');
+      for(const key of ['owned','fleet','ship','cargo','upgrades','mods'])assert.deepEqual(save[key],freshHistorical[key],`historical play leaves ${key} unchanged`);
+      assert.deepEqual(save.rpgx?.inventory,freshHistorical.rpgx?.inventory,'historical play leaves inventory unchanged');
+      assert.deepEqual(save.flags.capitalFleet,freshHistorical.flags.capitalFleet,'historical play leaves capital ownership unchanged');
+    };
     assert.equal(await p.evaluate(() => VB.G.mode), 'cine');
     await filmReady();
     assert.equal(await p.evaluate(() => document.pointerLockElement !== null), false, 'new briefing keeps the pointer free');
@@ -148,7 +159,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.equal(await p.evaluate(()=>VB.P.alive),true,'actual retry revives the pilot');
     assert.equal(await stage(), 'battle');
     assert.equal(await p.evaluate(() => VB.G.ents.filter(e => e.alive && /^Rake /.test(e.name)).length), 1);
-    assert.equal((await local()).credits, 250);
+    noMemoryGrants(await local());
     const lostEscortId=await p.evaluate(() => {
       const shuttle = VB.G.ents.find(e => e.alive && e.name === 'Ashwater relay shuttle');
       if(!shuttle)throw Error('missing living escort before the loss fixture');
@@ -237,7 +248,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await shot('memory-stillblade');
     const borrowedSave=await local();
     assert.equal(borrowedSave.flags.hush,undefined);assert.equal(borrowedSave.flags.blade,undefined);
-    assert.equal(borrowedSave.credits,250,'memory grants no campaign reward');
+    noMemoryGrants(borrowedSave);
     await shot('kharuun-relay');
 
     await reload(); await click(btn('Continue'));
@@ -264,7 +275,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     const delivered=await runUntil('reliefDeliver',['reliefDeliver'],25);
     assert.equal(delivered.stage,'defend',JSON.stringify(delivered));
     const reliefSave=await local();
-    assert.equal(reliefSave.credits,250,'historical aid does not add ordinary credits');
+    noMemoryGrants(reliefSave);
     assert.equal(reliefSave.flags.hush,undefined); assert.equal(reliefSave.flags.blade,undefined);
     assert.deepEqual(await p.evaluate(() => VB.G.ents.filter(e=>e.alive&&e.prologue&&e.faction==='pirate').map(e=>e.type).sort()), ['thug','wisp']);
     // Real alert makes generic enemy markers eligible in addition to mission
@@ -354,7 +365,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     assert.equal(await p.evaluate(() => VB.G.zone), 'city');
     assert.match(await p.evaluate(() => VB.missions.objective().text), /Odessa/);
     const save = await local();
-    assert.equal(save.v, 2); assert.equal(save.story, 0); assert.equal(save.credits, 250);
+    assert.equal(save.v, 2); assert.equal(save.story, 0); noMemoryGrants(save);
     assert.equal(save.flags.prologue, undefined); assert.equal(save.flags.hush, undefined); assert.equal(save.flags.blade,undefined);
     assert.equal(await p.evaluate(async()=>{const {memoryKit,hushAvailable,bladeAvailable}=await import('/js/prologue-state.js');return !memoryKit(VB.G)&&!hushAvailable(VB.G)&&!bladeAvailable(VB.G)&&VB.P.weapon===0&&VB.P.focus===0&&VB.P.pushCd===0&&VB.P.pullCd===0;}),true,'borrowed kit fully revoked on campaign handoff');
     assert.equal(save.flags.kharuun, undefined, 'the historical visit does not advance Kharuun’s campaign');
