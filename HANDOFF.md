@@ -22,6 +22,21 @@ The following exact previous snapshots are retained as historical evidence, not 
 
 # Current verified takeover handoff — 2026-12-29
 
+## Capital fleet and civilian orbits, PR #531, draft, 2026-12-30
+
+Branch `claude/quirky-clarke-h9oy3x`; not merged or deployed. Implemented and integrated on the branch: the eleven remaining capital hulls (all fifteen now playable), shipboard crew, stores and upkeep, helm control, and a civilian station package in each of the five orbits. Start with [capital ships](docs/CAPITAL_SHIPS.md) and [orbit packages](docs/FLEET_ORBIT.md#civilian-orbit-packages-all-five-orbits); evidence in [QA](QA_REPORT.md#capital-fleet-and-civilian-orbits--2026-12-30).
+
+- **Integrator:** `js/main.js`, `js/universe.js` (`extendOrbit`), `tests/suite.cjs` and `tools/ci-plan.cjs` are shared files.
+**Remaining acceptance:**
+
+1. Capture every hull and station at quality 0, phone and desktop, and check them: the last fixes have never been looked at.
+2. Get a new independent review against the [Low standard](docs/VISUAL_STANDARDS.md#low-minimum-fidelity-permanent). The last one failed ([findings](QA_REPORT.md#capital-fleet-and-civilian-orbits--2026-12-30)). Fix what it finds, or record owner-approved exceptions.
+3. Measure draws, triangles, geometry, textures and heap aboard all eleven new hulls, desktop and phone. Nothing has been measured on the current geometry. Attribute buffers leave little room: the largest hull is 7.70 of 8 MB.
+4. Re-run the full `node-` suite, then `capital-large`, `capital-resolute`, `capital-fleet`, budgets, `quality.cjs` and `gfx.cjs`.
+5. Current main includes #534 and #530 and is integrated into this branch. #527 remains an open, separate building-kit PR.
+6. Run the new desktop purchase, boarding, walking, storage, Continue and departure cases for the other ten hulls. Review the hulls’ distance-based detail and each station’s distinct working equipment on its shared dock core. Exterior detail uses the existing batches; no additional instancing path was introduced.
+7. Owner visual review, pad input and a physical phone.
+
 ## Material pipeline, 2026-12-30
 
 Draft PR #515 (`feature/material-production`): original material recipes and three native examples, not merged or deployed. Merge steps for the integration coordinator are in the PR description. How to extend it, costs and limits: [material pipeline](docs/MATERIAL_PIPELINE.md). Open: owner visual review and physical devices.
