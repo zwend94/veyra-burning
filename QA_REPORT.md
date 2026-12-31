@@ -1,5 +1,18 @@
 ## Shared rendering foundation — 2026-12-31
 
+**Fresh combined desktop four-lap acceptance (a525ad74 / tree 65277dcc): PASS exit 0**, actual software Chromium with original 4 MiB settled heap, texture +8 and program +4 assertions intact; scratch witness added per-lap observations only. All six zones passed, zero shader or page errors. Earlier 057b5b0d desktop failure and author 9af388ef failure are retained below as historical evidence, not current acceptance. The 795f8ab6 narrow bloom high-pass material ownership correction has independent native negative control (0 vs required 1 dispose), actual 64×64 WebGL seven replacement cycles returning programs to zero, and no vendor/profile edits. The newer combined tree includes released Zenith, Reach and Three Names; it does not establish a separate causal texture mechanism.
+
+| Zone | Settled textures | Programs | Collected heap incl. backing MiB | Estimated GPU MiB |
+|---|---:|---:|---:|---:|
+| city | 32→32 | 101→101 | 213.1→214 | 108→108 |
+| kharuun | 31→31 | 113→113 | 197.1→200 | 62→62 |
+| elyndra | 23→23 | 108→110 | 189.9→193.2 | 56→56 |
+| chandra | 28→28 | 110→110 | 193.4→194.9 | 63→63 |
+| habes | 28→28 | 106→106 | 193.2→192.3 | 62→62 |
+| space | 24→24 | 104→104 | 201.6→201.6 | 98→99 |
+
+Previous matching Low phone four-lap acceptance at 55c06dd9 passed all six (collected heap peaks 188.6/191.0/186.5/183.6/184.4/196.1 MiB, identical settled texture/program counts). Exact current combined phone replay and hosted final gates are tracked in #561; no physical device or measured hardware FPS claim.
+
 Software-rendered Chromium (SwiftShader) in a cloud container. No physical device, GPU timing or frame rate was measured.
 
 **Matched captures**, branch against main, same fixed cameras and hours, at Low, High and Ultra: [Veyra](docs/asset-fidelity/render-foundation/veyra.jpg), [other worlds](docs/asset-fidelity/render-foundation/worlds.jpg), [orbit and hangar](docs/asset-fidelity/render-foundation/orbit.jpg), [Low at phone size](docs/asset-fidelity/render-foundation/phone-low.jpg), [joints, contact shading and Low edges, enlarged](docs/asset-fidelity/render-foundation/joints-and-edges.jpg). The author looked at all of them.
