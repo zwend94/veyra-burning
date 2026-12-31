@@ -19,6 +19,7 @@ import { $, button, openSheet } from './sheet.js';
 import { CAPITAL_HULLS } from './capital-catalog.js';
 import { CAPITAL_BERTH, CAPITAL_AVAILABLE, capitalOffer, capitalYard, capitalDeploymentOffer, activeCapital, capitalStoredLocation, capitalOrbitName } from './capital-state.js';
 
+const TIER_NAMES = ['', 'I · Patrol', 'II · Professional', 'III · Elite', 'IV · Prototype'];
 const hex = n => '#' + n.toString(16).padStart(6, '0');
 const TABS = { fleet: 'Fleet', paint: 'Paint', mods: 'Modules', yard: 'Shipyard', squadron: 'Squadron', garage: 'Garage' };
 const ROWS = [['speed', 'Top speed', ' m/s'], ['boost', 'Boost', ' m/s'], ['boostTime', 'Boost endurance', ' s'], ['accel', 'Pickup', ''], ['turn', 'Turn', ''], ['hull', 'Hull', ''], ['shield', 'Shield', ''], ['dps', 'Guns', '/s'], ['range', 'Gun reach', ' m'], ['missiles', 'Missiles', ''], ['hold', 'Cargo hold', '']];
@@ -245,7 +246,7 @@ export function openHangar(tab = 'fleet') {
       const own = offer.own, price = offer.price, card = $('div', 'card' + (k === view.sel ? ' on' : ''), list), r = numbers(k, null);
       const b = $('b', '', card); $('span', '', b, VEH[k].name); $('span', '', b, own ? 'Owned' : Number.isFinite(price) ? `${price} cr` : 'Price unavailable');
       if (HULL_YARD[k]) $('small', '', card, `Built by ${YARDS[HULL_YARD[k]]} • mounts ${CLASS_NAME[hullClass(k)].replace(/s$/, '')} fittings`);
-      if(VEH[k].tier)$('small','',card,'Tier '+(VEH[k].tier===2?'II · Professional':'III · Elite')+' · '+VEH[k].kind);
+      if(VEH[k].tier)$('small','',card,'Tier '+TIER_NAMES[VEH[k].tier]+' · '+VEH[k].kind);
       $('p', '', card, VEH[k].desc); $('small', '', card, flightAccess(VEH[k])); if (!offer.ok && !own) $('small', '', card, offer.why); $('small', '', card, `${r.speed} m/s, hull ${r.hull}, shield ${r.shield}, missiles ${r.missiles}, hold ${r.hold}`);
       const acts = $('div', 'sw', card);
       button(acts, 'Look', 'btn small', 'look-' + k, () => { view.sel = k; draw(); });
@@ -295,7 +296,7 @@ export function openHangar(tab = 'fleet') {
       $('h3','',body,'Horizon Motor Gallery • new vehicles');$('p','note',body,'Purchased vehicles are delivered to your shared city garage. They cannot be called into orbital vacuum.');
       for(let model=0;model<Cars.MODELS;model++){
         const price=Cars.carBuyPrice(model),card=$('div','card',body);
-        $('b','',card,Cars.carName({m:model})+' • '+price+' cr');const d=carSpec(model);if(d.tier)$('small','',card,'Tier '+(d.tier===2?'II · Professional':'III · Elite')+' · '+d.kind+' · '+d.desc);
+        $('b','',card,Cars.carName({m:model})+' • '+price+' cr');const d=carSpec(model);if(d.tier)$('small','',card,'Tier '+TIER_NAMES[d.tier]+' · '+d.kind+' · '+d.desc);
         $('small','',card,cityStock(d));
         $('small','',card,'City only • shared garage, recall and repaint • no passenger transport.');
         button(card,'Purchase for city garage','btn small','buy-car-'+model,()=>done(Cars.buyCar(model,0x792ce8),'Vehicle delivered to city garage')).disabled=Cars.full()||G.credits<price||G.heat>=1;
