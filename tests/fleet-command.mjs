@@ -41,7 +41,7 @@ r.sim(170, () => f2.action?.result); const w = C.capitalCommand(G).hulls.horizon
 f2.keep(); const saved = reload(); assert.deepEqual(saved.capitalCommand, C.capitalCommand(G)); assert.ok(r.gains.some(g => g.kind === 'won' || g.kind === 'lost'));
 const dmg = C.capitalCommand(G).hulls.horizon.dmg || {}; done(r);
 // Continue: the same ships with the same wounds.
-const again = rig('horizon', { command: saved.capitalCommand }); again.sim(3); assert.deepEqual(again.fleet.battle.shares(again.fleet.flag), dmg); assert.equal(again.fleet.flag.wing.length, w.length); assert.ok(!(C.capitalCommand(G).hulls.horizon.wing || []).some(x => x.out), 'nobody is left flying in a save'); done(again);
+const again = rig('horizon', { command: saved.capitalCommand }); again.sim(3); assert.deepEqual(again.fleet.battle.shares(again.fleet.flag), dmg); assert.equal(again.fleet.flag.wing.length, (saved.capitalCommand.hulls.horizon.wing || []).length); assert.ok(!(C.capitalCommand(G).hulls.horizon.wing || []).some(x => x.out), 'nobody is left flying in a save'); done(again);
 
 // Boarding: a disabled ship within reach, cutters that fly there, and a prize that is yours.
 r = rig('ark', { command: kit('ark', ['boarding']) }); const f3 = r.fleet, v = f3.battle.add({ model: 'aegis', paint: 'dominion', name: 'Test Prize', faction: 'dominion', pos: f3.flag.at.clone().add(V3(1200, 0, 0)), armed: true });

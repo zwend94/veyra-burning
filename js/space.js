@@ -5,6 +5,7 @@ import { asteroidGeos } from './capitals.js';
 import { reserveHull, mountHull } from './hull-stream.js';
 import { createMountScope } from './world-lifecycle.js';
 import { env } from './city.js';
+import { createBeltLod } from './belt-lod.js';
 import { explode, flash, sparks } from './fx.js';
 import { buildOrbit, updateOrbit } from './orbittraffic.js';
 import { ZENITH, buildZenith } from './zenith.js';
@@ -69,6 +70,7 @@ export const CAPS = {
   zenith: ZENITH,
 };
 export const BELT = { name: 'Karrow Belt', p: V3(-4000, 400, 1600), r: 2600, blurb: 'Rocks, miners, scrappers.' };
+const beltLod = createBeltLod({ center: BELT.p, radius: BELT.r });
 export const caps = {};
 const boxesAll = [];
 export const rocks = [];
@@ -111,6 +113,7 @@ export function buildSpace() {
     const m = ms[i % ms.length]; M.compose(p, q.setFromEuler(e.set(r() * 6, r() * 6, r() * 6)), V3(s * (.8 + r() * .5), s, s)); m.setMatrixAt(m.count++, M);
     rocks.push({ p, r: s * .92 }); const k = s * .62; boxesAll.push({ x0: p.x - k, x1: p.x + k, y0: p.y - k, y1: p.y + k, z0: p.z - k, z1: p.z + k });
   }
+  beltLod.watch(ms);
   buildOrbit({ caps, PC, PR, BELT, sun: env.sunDir });
 }
 addProvider('space', (x, z, r, out) => {
@@ -120,7 +123,7 @@ addProvider('space', (x, z, r, out) => {
 const _v = V3();
 export function killCap(c) { if (!c.alive || c.dying) return; c.dying = .001; for (const s of c.subs) s.alive = false; }
 export function updateSpace(dt, eye) {
-  if (eye) fleetDetail.update(caps, eye);
+  if (eye) { fleetDetail.update(caps, eye); beltLod.update(eye); }
   planet.material.uniforms.uT.value += dt; updateOrbit(dt);
   for (const id in caps) {
     const c = caps[id]; if (c.spin) c.spin.rotation.y += dt * .035;

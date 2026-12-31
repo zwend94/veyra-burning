@@ -11,7 +11,7 @@ const FOCI = Object.keys(FLEET_FOCUS);
 export const className = v => RANK[v.rank - 1] || tierLabel('corvette');
 
 export function createFleetPanel({ fleet, helm, project, touch = () => false, onMenu = () => {} }) {
-  let root = null, el = null, tags = [], line = null, beat = 0;
+  let root = null, el = null, tags = [], line = null, beat = 0, covers = [];
   const make = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent.appendChild(e); return e; };
   const set = (e, text) => { if (e._t !== text) e.textContent = e._t = text; };
   const bar = (e, share) => { const w = Math.round(Math.max(0, Math.min(1, share)) * 100); if (e._w !== w) { e._w = w; e.style.width = w + '%'; e.parentNode.classList.toggle('low', w < 30); } };
@@ -33,14 +33,16 @@ export function createFleetPanel({ fleet, helm, project, touch = () => false, on
   // The same controls on keys while somebody is at the wheel.
   function keys(hit) { if (hit('fire')) fleet.broadside(); if (hit('target')) fleet.cycle(); if (hit('missile')) aim(); if (hit('charge')) scramble(); if (hit('quick')) prize(); }
   function label(steering, show) {
-    let n = 0; const from = G.cam.position;
-    if (show) for (const v of fleet.battle.vessels) {
+    let n = 0; const from = steering && fleet.flag ? fleet.flag.at : G.cam.position;
+    if (steering && beat <= 0) covers = [...document.querySelectorAll('.helm-panel, .fleet-panel')].filter(e => !e.hidden).map(e => e.getBoundingClientRect()); else if (!steering) covers = [];
+    if (show) for (const v of fleet.battle.vessels.concat(fleet.battle.forts.filter(f => f.angry || f === fleet.mark))) {
       if (n >= MOST || v === fleet.flag && steering || !v.alive) continue;
       const q = project(v.at.clone().setY(v.at.y + v.shape.half.y + 14)), t = tags[n]; if (!q.on) continue; n++;
       // Ships close together on the screen have their names stacked.
       for (let i = 0; i < n - 1; i++) if (Math.abs(tags[i].x - q.x) < 104 && Math.abs(tags[i].y - q.y) < 34) { q.y = tags[i].y - 36; i = -1; }
+      if (covers.some(r => q.x > r.left - 50 && q.x < r.right + 50 && q.y > r.top && q.y - 34 < r.bottom)) { n--; continue; }   // not through the panels
       t.x = q.x; t.y = q.y;
-      const foe = hostile(v, YOU) || v.angry, kind = v === fleet.mark ? 'mark' : v.faction === 'player' ? 'ally' : foe ? 'enemy' : 'other';
+      const foe = v.angry || hostile(v, YOU), kind = v === fleet.mark ? 'mark' : v.faction === 'player' ? 'ally' : foe ? 'enemy' : 'other';
       if (t._k !== kind) { t._k = kind; t.className = 'fleet-tag ' + kind; }
       set(t.name, v.name); set(t.info, `${className(v)} · ${km(v.at.distanceTo(from))}${v.hullShare < .995 ? ` · ${Math.round(v.hullShare * 100)}%` : ''}${v.struck ? ' · struck' : v.disabled ? ' · disabled' : ''}`);
       t.style.transform = `translate(${Math.round(q.x)}px,${Math.round(q.y)}px) translate(-50%,-100%)`; t.hidden = false;
@@ -49,7 +51,7 @@ export function createFleetPanel({ fleet, helm, project, touch = () => false, on
   }
   function paint(on) {
     const steering = on && helm.active, flying = on && G.mode === 'fly', flag = fleet.flag;
-    document.body.classList.toggle('has-fleet', !!(on && flag && (flying || helm.active)));
+    document.body.classList.toggle('has-fleet', !!(on && flag && (flying || helm.active || document.body.classList.contains('aboard'))));
     if (!root) { if (!steering && !flying) return; build(); }
     label(steering, steering || (flying && fleet.battle.vessels.length > 0));
     const show = steering && !!flag; if (root.hidden === show) root.hidden = !show;

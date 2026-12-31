@@ -238,7 +238,7 @@ const ownedCapital = createCapitalFacility({caps,definitions:CAPS,onHangar:()=>G
 const capitalHelm = createCapitalHelm({facility:ownedCapital,input:inp,hit,boost:()=>down('boost'),power:()=>G.armada?.power()??1,pilot:()=>G.armada?.pilot(),calm:()=>!G.armada?.hot,onDone:endCapitalHelm,onArrive:name=>ui.toast('Holding station off '+name+'.','info')});
 const helmPanel = createHelmPanel({onStop:()=>capitalHelm.allStop(),onNav:()=>{if(!ui.isOpen())openCapitalNavigation();},onView:()=>capitalHelm.setView(),onHold:()=>{if(!ui.isOpen())capitalHelm.finish();},touch:()=>inp.touch});
 // The fleet in this orbit: orders, fights and what they leave behind (docs/CAPITAL_SHIPS.md).
-const fleet = G.armada = createFleetCommand({facility:ownedCapital,helm:capitalHelm,say:(t,k)=>ui.toast(t,k),hail:(who,line)=>G.api.radio(who,line),save:()=>save(),
+const fleet = G.armada = createFleetCommand({facility:ownedCapital,pickets:()=>G.zone==='space'?[caps.vigil,caps.censure]:[],helm:capitalHelm,say:(t,k)=>ui.toast(t,k),hail:(who,line)=>G.api.radio(who,line),save:()=>save(),
   obstacles:()=>orbitFor(G.zone)?.capitals?.()||{},calm:()=>!missions.hot()&&!prologue.active&&!G.crossing&&P.alive,reward:fleetReward,onTow:towedHome});
 const fleetPanel = createFleetPanel({fleet,helm:capitalHelm,project:p=>proj(p,{}),touch:()=>inp.touch,onMenu:()=>fleetOrders.open()});
 const fleetOrders = createFleetOrders({fleet,helm:capitalHelm,facility:ownedCapital,ui,release:()=>{releaseAll();document.exitPointerLock?.();},takeHelm:startCapitalHelm});
@@ -559,7 +559,7 @@ function endCapitalHelm(moved,lost) {
   const point=ownedCapital.berth?.pl.spots.briefCapitalHelm;
   if(!point)return;
   placePlayer(point.x,point.y,point.z,Math.PI);G.last=CAPITAL_BERTH;G.lastZone=G.zone;
-  if(moved){save();ui.toast(capitalHelm.underWay?'The watch has the wheel. Course and speed stand.':'Holding station here.','info');}
+  if(moved){save();ui.toast(fleet.hot?'The watch fights the ship.':capitalHelm.underWay?'The watch has the wheel. Course and speed stand.':'Holding station here.','info');}
 }
 // A beaten flagship is towed to her home anchorage. Whoever was aboard comes to on her deck; whoever was flying flies on.
 function towedHome(wasAboard) {

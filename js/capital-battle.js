@@ -71,7 +71,7 @@ let serial = 0;
 const share = list => { let a = 0, n = 0; for (const e of list) { n++; if (e.alive) a++; } return n ? a / n : 1; };
 
 export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } = {}) {
-  const vessels = [], wrecks = [];
+  const vessels = [], wrecks = [], forts = [];
   let craft = [], hot = false;
 
   // def: { name, rank, model, paint, faction, pos (its middle), heading, mods, kit, ref, berth }
@@ -181,7 +181,15 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
   // ---------------------------------------------------------------- guns
   // Nobody wastes shells on a ship that can no longer fight, unless told to finish her.
   const spent = (v, o) => o.struck || (o.disabled && !(v.target === o && v.focus === 'core'));
-  const foes = v => vessels.filter(o => o.alive && o.stations && !spent(v, o) && hostile(v, o));
+  // A picket of the orbit itself (space.js), with its own systems and guns, seen as a ship the fleet can fight.
+  // It is nobody's enemy until your fleet is told to fire on it.
+  function fort(cap) {
+    const list = () => cap.subs, up = kind => share(cap.subs.filter(e => e.type === kind));
+    return { fort: true, id: 'fort-' + cap.id, cap, name: cap.name, faction: cap.faction, rank: 2, at: cap.pos, r: cap.r, q: new THREE.Quaternion(), vel: V3(), heading: 0, speed: 0, max: 0, roll: 0, faces: [0, 0, 0, 0], faceMax: 1, profile: { jam: 1, fighters: 0 }, shape: { half: V3(50, 40, cap.length / 2), mid: V3() },
+      stations: { list, get: id => id === 'core' ? cap.subs.find(e => e.type === 'core') : null }, wing: [], angry: false, struck: false, disabled: false, eyes: 1, hangar: 1, emitters: 0, power: 1,
+      get alive() { return cap.alive && !cap.dying && cap.subs.length > 0; }, get guns() { return up('turret'); }, get hullShare() { const c = this.stations.get('core'); return c ? Math.max(0, c.hull / c.hullMax) : 1; } };
+  }
+  const foes = v => { const l = vessels.filter(o => o.alive && o.stations && !spent(v, o) && hostile(v, o)); if (v.faction === 'player') for (const o of forts) if (o.angry && o.alive) l.push(o); return l; };
   const FOCUS = { guns: ['battery', 'turret'], shields: ['shield'], engines: ['engine'], hangar: ['hangar'], core: ['core'], sensors: ['sensor'] };
   // The system on that ship to aim at: what was asked for while any stands, then the nearest, then the hull.
   function systemOf(v, target, from) {
@@ -287,6 +295,8 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
       for (let f = 0; f < 4; f++) { v.faceHit[f] += dt; if (v.faceHit[f] > QUIET && v.emitters > 0 && !v.disabled) v.faces[f] = Math.min(v.faceMax, v.faces[f] + v.faceMax * REGEN * v.profile.recharge * v.emitters * dt); }
       if (!v.stations) continue;
       v.stations.sync();
+      // Aim points are drawn on the marked ship and on whatever is close, not across the whole battle.
+      if (v.faction !== 'player') { const show = v === battle.marked || v.at.distanceToSquared(G.cam.position) < 8.1e5; for (const e of v.stations.list()) e.group.visible = show && e.alive; }
       // Batteries look straight out of the side they are built into.
       for (const e of v.stations.list()) { e.vel.copy(v.vel); if (e.type === 'battery') e.out.set(Math.sign(e.local.x - v.shape.mid.x) || 1, 0, 0).applyQuaternion(v.q); }
       if (v.dirty) { v.dirty = false; status(v); onEvent('damage', v); }
@@ -309,8 +319,8 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
     }
     return null;
   }
-  const battle = { vessels, wrecks, add, remove, arm, disarm, update, setHot, shares, core, of, foes, systemOf, broadside, pushOut, faceOf, status, turnTo,
-    obstacles: () => ({}), get hot() { return hot; }, get craft() { return craft; },
-    clear() { for (const v of [...vessels]) remove(v); wrecks.length = 0; hot = false; } };
+  const battle = { vessels, wrecks, forts, fort: cap => { const f = fort(cap); forts.push(f); return f; }, add, remove, arm, disarm, update, setHot, shares, core, of, foes, systemOf, broadside, pushOut, faceOf, status, turnTo,
+    obstacles: () => ({}), marked: null, get hot() { return hot; }, get craft() { return craft; },
+    clear() { for (const v of [...vessels]) remove(v); wrecks.length = forts.length = 0; hot = false; } };
   return battle;
 }

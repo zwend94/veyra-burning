@@ -1014,11 +1014,8 @@ body.touch[data-mode="fly"] #hud .tl .obj[data-flight-lesson="true"] { row-gap: 
 body.modal .fleet-panel, body.modal .fleet-tags, body.modal .fleet-line { visibility: hidden; }
 body.touch .fleet-panel { right: calc(10px + env(safe-area-inset-right)); top: calc(56px + var(--safe-t)); width: min(250px, calc(50vw - 40px)); padding: 6px 8px; }
 body.touch .fleet-panel .helm-keys .btn { min-height: 40px; }
-.tb[data-act="fleet"] { display: none; width: 52px; height: 44px; border-radius: 8px; }
-body.touch .tb[data-act="fleet"] { right: 114px; top: calc(258px + var(--safe-t)); }
-body.has-fleet:not(.helming) #touch > .tb[data-act="fleet"] { display: block; }
 /* The battle strip has the right-hand side, so notices go to the foot of the screen. */
-body.helming .toasts { top: auto; right: auto; left: 50%; bottom: 14px; transform: translateX(-50%); align-items: center; }
+body.helming.helming .toasts { top: auto; right: auto; left: 50%; bottom: 14px; transform: translateX(-50%); align-items: center; }
 body.helming #hud, body.helming .msgs .prompt { visibility: hidden; }
 body.helming #touch > .tb { display: none; }
 body.helming #touch > .tb[data-act="menu"] { display: block; }
@@ -1044,3 +1041,10 @@ body.helming #touch > .tb[data-act="deck"] { display: none; }
 .deck-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .deck-list .btn[aria-pressed="true"] { border-color: var(--noir-job); color: var(--noir-job); }
 body.aboard .radar { pointer-events: auto; cursor: pointer; }
+/* The fleet's orders: where Deck stands while flying, and beside it aboard. */
+.tb[data-act="fleet"] { display: none; width: 52px; height: 44px; border-radius: 8px; }
+body.touch .tb[data-act="fleet"] { right: 114px; top: calc(258px + var(--safe-t)); }
+body.touch.aboard .tb[data-act="fleet"] { right: 172px; }
+body.touch .fleet-line { bottom: auto; top: calc(88px + var(--safe-t)); }
+@media (orientation: landscape) and (max-height: 560px) { body.touch .tb[data-act="fleet"] { top: calc(58px + var(--safe-t)); } }
+body.has-fleet:not(.helming) #touch > .tb[data-act="fleet"] { display: block; }

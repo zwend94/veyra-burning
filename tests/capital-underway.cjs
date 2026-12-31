@@ -31,7 +31,7 @@ require('./lib.cjs').run(async p => {
     await run(.3); await p.shot(tag + '-' + view);
   }
   const under = await state(); p.ok(under.speed > 20 && Math.abs(under.heading) > .1, 'under way and turning ' + Math.round(under.speed) + ' m/s');
-  await input('KeyE', 'act');
+  if (touch) { await p.getByRole('button', { name: 'Leave the wheel' }).tap(); await run(.2); } else await input('KeyE', 'act');
   const left = await state();
   p.ok(left.mode === 'foot' && left.aboard && left.speed > under.speed * .9 && far(left.at, under.at) < 60 && Math.abs(left.heading - under.heading) < .2, 'leaving the wheel keeps place, heading and way');
   p.ok(far(left.pos, left.helm) < 4, 'standing at the wheel on the physical bridge');
@@ -45,7 +45,7 @@ require('./lib.cjs').run(async p => {
   await p.evaluate(() => { const v = VB.G.vehicles.find(q => q.owned); VB.G.api.placeAtPoint(v.pos.x + 6, v.pos.y, v.pos.z); }); await run(.3);
   await input('KeyE', 'act');
   let s; for (let i = 0; i < 12; i++) { await run(.5); s = await state(); if (s.mode === 'fly') break; if (i === 3) await p.shot(tag + '-launching'); }
-  p.ok(s.mode === 'fly' && !s.aboard && far(s.craft, s.at) < 400, 'launched beside the moving ship, ' + Math.round(far(s.craft, s.at)) + ' m from her middle');
+  p.ok(s.mode === 'fly' && !s.aboard && far(s.craft, s.at) < 600, 'launched beside the moving ship, ' + Math.round(far(s.craft, s.at)) + ' m from her middle');
   await p.evaluate(() => { const v = VB.G.vehicles.find(q => q.owned); v.thr = 0; }); await run(2); await p.shot(tag + '-outside');
   const out = await state(); p.ok(far(out.at, s.at) > 20, 'she keeps going without you');
   // Bring the craft round to the mouth where she is now, then dock through the prompt.

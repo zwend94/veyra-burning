@@ -19,7 +19,7 @@ const SEEN = 6500, CONTACT = 5200, QUIET = 9, REACH = 1500, CUTTER = 'Boarding c
 const _a = V3(), NONE = Object.freeze([]);
 export const hullLimit = (quality = G.quality) => (quality === 0 ? 7 : quality === 1 ? 11 : 16);
 
-export function createFleetCommand({ facility, helm, state = G, say = () => {}, hail = () => {}, save = () => {}, reward = () => {}, onTow = () => {}, obstacles = () => ({}), calm = () => true }) {
+export function createFleetCommand({ facility, helm, state = G, say = () => {}, hail = () => {}, save = () => {}, reward = () => {}, onTow = () => {}, obstacles = () => ({}), pickets = () => [], calm = () => true }) {
   const battle = createCapitalBattle({ onEvent: event }), wings = createWings({ battle, onLost: wingLost, onHome: wingHome, onLaunch: (v, rec) => v.ref != null && C.fighterOut(state, v.ref, rec.id, true) });
   battle.obstacles = obstacles;
   let berth = null, ledger = null, flag = null, own = [], queue = [], beat = 0, quiet = 0, mark = null, focus = 'any', form = 'line', rally = null, order = 'hold', chosen = false, warned = false;
@@ -35,6 +35,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     keep(); wings.stow(); if (party) endParty(); for (const g of [guard, action]) if (g) g.mind = null; guard = action = null; battle.clear(); own = []; flag = null; queue = []; mark = null; berth = null;
   }
   function muster() {
+    for (const cap of pickets()) battle.fort(cap);
     berth = facility.berth; ledger = state.flags?.capitalFleet; zone = state.zone; warned = false; tow = 0; order = 'hold';
     if (!berth) return;
     const c = C.capitalCommand(state), ref = activeCapital(state); form = c.form || 'line'; focus = c.focus || 'any'; settle(ref);
@@ -86,15 +87,18 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   const setFocus = key => C.setFleet(state, 'focus', key) && !!(focus = key);
   const setWing = (key, ref = null) => { let n = 0; for (const v of own) if (v.alive && v.wing.length && (ref == null || v.ref === ref)) n += wings.order(v, key) ? 1 : 0; return n; };
   // Every ship in reach that is not yours, nearest first.
-  const contacts = () => battle.vessels.filter(v => v.alive && !v.struck && v.faction !== 'player' && v.role !== 'friend').sort((a, b) => a.at.distanceToSquared(eye()) - b.at.distanceToSquared(eye()));
+  const contacts = () => battle.vessels.concat(battle.forts).filter(v => v.alive && !v.struck && v.faction !== 'player' && v.role !== 'friend').sort((a, b) => a.at.distanceToSquared(eye()) - b.at.distanceToSquared(eye()));
   const eye = () => (state.mode === 'fly' && G.player ? G.player.pos : flag ? flag.at : G.player.pos);
-  const enemies = () => contacts().filter(v => v.angry || hostile(v, { faction: 'player', kind: 'ship' }));
+  const enemies = () => contacts().filter(v => v.angry || !v.fort && hostile(v, { faction: 'player', kind: 'ship' }));
   function setMark(v) {
     if (v && (!v.alive || v.faction === 'player')) return false;
     mark = v || null; if (v) quiet = QUIET; return true;
   }
   // Marking a ship is not an act of war; ordering fire on her is.
-  function provoke(v) { if (!v || v.angry) return; for (const o of battle.vessels) if (o.faction === v.faction) { o.angry = true; for (const e of o.stations?.list() || []) e.angry = true; } }
+  function provoke(v) {
+    if (!v || v.angry) return; if (v.fort) { v.angry = v.cap.angry = true; for (const e of v.stations.list()) e.angry = true; }
+    for (const o of battle.vessels) if (o.faction === v.faction) { o.angry = true; for (const e of o.stations?.list() || []) e.angry = true; }
+  }
   function engage() { if (!mark?.alive) return false; provoke(mark); quiet = QUIET; return true; }
   function cycle(step = 1) { const l = enemies().length ? enemies() : contacts(); if (!l.length) return null; const i = l.indexOf(mark); setMark(l[(i + step + l.length) % l.length]); return mark; }
   function broadside() {
@@ -184,7 +188,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     if (a.phase === 'sail') {
       const close = Math.min(...mine().map(v => v.at.distanceTo(a.at)), state.mode === 'fly' ? eye().distanceTo(a.at) : 1e9);
       if (d.goal !== 'leave' && close > 4600) return;
-      a.phase = 'fight'; if (!helm.active) helm.setCourse(null);   // the watch stops following the chart and fights if (d.goal !== 'protect') a.clock = 0;
+      a.phase = 'fight'; if (!helm.active) helm.setCourse(null);   // the watch stops following the chart and fights
       if (d.goal === 'leave') { rally = a.mark.clone(); setOrder('rally'); order = flag.order = 'rally'; }
     }
     a.clock += dt; quiet = QUIET;
@@ -222,7 +226,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
 
   // ---------------------------------------------------------------- boarding, prizes and wrecks
   const near = (at, reach) => mine().some(v => v.at.distanceTo(at) < reach + v.r) || (state.mode === 'fly' && eye().distanceTo(at) < 700);
-  const boardable = () => contacts().concat(battle.vessels.filter(v => v.struck && v.alive && !v.taken)).find(v => (v.disabled || v.struck) && v.role !== 'ward' && !v.taken && near(v.at, REACH)) || null;
+  const boardable = () => contacts().concat(battle.vessels.filter(v => v.struck && v.alive && !v.taken)).find(v => !v.fort && (v.disabled || v.struck) && v.role !== 'ward' && !v.taken && near(v.at, REACH)) || null;
   function board(target = boardable()) {
     if (!target || party || !flag?.alive) return { ok: false, why: party ? 'Your boarding party is already out.' : 'No disabled ship is close enough.' };
     const from = wings.mouthOf(flag, V3()), men = flag.profile.boarders, n = men > 6 ? 2 : 1;
@@ -266,6 +270,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     let contact = !!action && action.phase === 'fight' || (mark?.alive && mark.angry);
     if (!contact) { const flying = state.mode === 'fly' && G.player?.alive; for (const v of battle.vessels) { if (v.faction === 'player' || !v.alive) continue; const foe = hostile(v, { faction: 'player', kind: 'ship' }); if ((foe && mine().some(o => o.at.distanceTo(v.at) < CONTACT)) || (flying && eye().distanceTo(v.at) < 2600)) { contact = true; break; } } }
     quiet = contact ? QUIET : quiet - dt; const was = battle.hot; battle.setHot(quiet > 0);
+    for (const f of battle.forts) if (f.angry && !f.alive) { f.angry = false; if (mark === f) mark = null; battle.wrecks.push({ at: f.at.clone(), rank: f.rank, name: f.name, faction: f.faction, left: 150 }); C.tollOrbit(state, zone, 1); reward({ kind: 'sunk', rank: f.rank, faction: f.faction }); say(`${f.name} is destroyed.`, 'good'); }
     if (was && !battle.hot) { setWing('recall'); keep(); for (const v of own) v.target = null; }
     if (flag?.alive) {
       // Nobody stands idle in a fight: unless told otherwise the watch closes with whatever you marked.
@@ -280,7 +285,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
         const ord = v.order === 'reserve' && battle.hot && (flag.hullShare < .55 || mine().length < action?.start) ? 'attack' : v.order; steerBy(v, ord, context(v, i - 1, own.length - 1));
       });
     }
-    battle.update(dt); wings.update(dt);
+    battle.marked = mark; battle.update(dt); wings.update(dt);
     for (const v of battle.vessels) if (v.disabled && v.alive && v.faction !== 'player' && !v.struck && (v.idleT = (v.idleT || 0) + dt) > 20 && v.role !== 'ward') { v.struck = true; say(`${v.name} has struck her colours.`, 'good'); }
   }
   function beaten() { tow = 0; keep(); if (action && !action.result) finish(false, 'Your flagship is out of the fight.'); C.towFlagship(state); const aboard = deck.aboard; strike(); onTow(aboard); }
