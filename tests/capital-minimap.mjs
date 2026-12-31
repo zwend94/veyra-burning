@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { imp } from './node-dom.mjs';
 const { G, V3 } = await imp('core.js');
 const { buildSpace, caps, CAPS } = await imp('space.js');
-const { createCapitalFacility } = await imp('capital-facility.js'), { deckPlan, roomAt, createDeckMap } = await imp('capital-minimap.js');
+const { createCapitalFacility } = await imp('capital-facility.js'), { moorCapital } = await imp('capital-state.js'), { deckPlan, roomAt, createDeckMap } = await imp('capital-minimap.js');
 const { CAPITAL_HULLS } = await imp('capital-catalog.js');
 const { registerOrbit } = await imp('universe.js');
 const noop = () => {};
@@ -47,7 +47,7 @@ assert.equal(map.target, null); map.setTarget('briefCapitalHelm');
 const helm = map.marker(); assert.equal(helm.label, 'Helm'); assert.ok(Math.abs(helm.x - at('briefCapitalHelm').x) < .01);
 assert.equal(map.frame(at('briefCapitalHangar'), 0).target.key, 'briefCapitalHelm');
 // The marker rides the hull to a new mooring and clears once the pilot reaches it.
-assert.ok(facility.moor(0, -300)); assert.ok(Math.abs(map.marker().z - at('briefCapitalHelm').z) < .01, 'follows the rebuilt berth');
+assert.ok(moorCapital(G, 0, -300)); facility.clear(); assert.ok(facility.sync('space')); assert.ok(Math.abs(map.marker().z - at('briefCapitalHelm').z) < .01, 'follows the berth to its new mooring');
 assert.equal(map.frame(at('briefCapitalHelm'), 0).target, null); assert.equal(map.target, null);
 map.setTarget('briefCapitalNav'); G.flags.capitalFleet.active = 'sentinel'; facility.sync('space');
 assert.equal(map.frame(at('briefCapitalHangar'), 0).target, null, 'another ship has its own deck');

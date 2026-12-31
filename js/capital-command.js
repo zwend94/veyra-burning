@@ -1,0 +1,385 @@
+// Fleet command contracts and the optional Format-2 table behind them (flags.capitalCommand).
+// Ownership of the walkable hulls stays in capital-state.js; this table only adds what a ship carries
+// into a fight: modules, fighters, lasting damage, the escorts bought to sail with it and how it was
+// left standing. No engine imports, so every rule here runs in a plain Node test.
+import { CAPITAL_HULLS, CAPITAL_TIERS, capitalDefinition } from './capital-catalog.js';
+import { capitalFleet, activeCapital, capitalLocation, capitalMooring, capitalYard, capitalHas, CAPITAL_AVAILABLE } from './capital-state.js';
+
+const plain = v => v != null && typeof v === 'object' && !Array.isArray(v);
+const own = (o, k) => plain(o) && Object.hasOwn(o, k) ? o[k] : undefined;
+const whole = (v, max) => Number.isSafeInteger(v) && v > 0 ? Math.min(v, max) : 0;
+const NO = why => ({ ok: false, why }), YES = extra => ({ ok: true, why: '', ...extra });
+
+// ---------------------------------------------------------------- tiers
+// Tier ids are the ones saves already hold; the fourth class is sold as a battlecruiser.
+// escorts: how many of tier I, II, III and IV may sail with a flagship of this tier, the flagship
+// itself not counted. An escort never brings escorts of its own.
+const tier = (rank, label, fighters, room, slots, escorts) => Object.freeze({ rank, label, fighters, room, slots, escorts: Object.freeze(escorts) });
+export const COMMAND_TIERS = Object.freeze({
+  corvette: tier(1, 'Corvette', 0, 0, 2, [0, 0, 0, 0]),
+  frigate: tier(2, 'Frigate', 1, 1, 3, [1, 0, 0, 0]),
+  cruiser: tier(3, 'Cruiser', 3, 2, 4, [3, 3, 0, 0]),
+  carrier: tier(4, 'Battlecruiser', 6, 3, 6, [4, 4, 2, 0]),
+  dreadnought: tier(5, 'Dreadnought', 12, 6, 8, [6, 6, 4, 2]),
+});
+export const tierOf = hull => COMMAND_TIERS[CAPITAL_HULLS[hull]?.tier] || null;
+export const rankOf = hull => tierOf(hull)?.rank || 0;
+export const tierLabel = id => COMMAND_TIERS[id]?.label || '';
+
+// ---------------------------------------------------------------- modules
+// from: the lowest tier that can mount it. cost: credits per rank of the hull. Effects are read by
+// capitalProfile() below and by nothing else, so a module cannot promise what the ship does not do.
+const module = (name, from, cost, effect) => Object.freeze({ name, from, cost, effect });
+export const CAPITAL_MODULES = Object.freeze({
+  hangar: module('Hangar extension', 2, 38000, 'More fighter cradles: +1 frigate, +2 cruiser, +3 battlecruiser, +6 dreadnought.'),
+  command: module('Command centre', 2, 26000, 'Escort and fighter crews shoot straighter under your orders.'),
+  sensors: module('Long sensors', 1, 14000, 'Every gun reaches a quarter farther.'),
+  shields: module('Shield banks', 1, 20000, 'Each shield face holds 35% more.'),
+  reactor: module('Second reactor', 2, 24000, 'Guns and shields recharge a quarter faster.'),
+  batteries: module('Heavy batteries', 3, 34000, 'Broadside shells hit 40% harder.'),
+  flak: module('Point defence', 1, 16000, 'Close guns fire twice as often at small craft.'),
+  armour: module('Armour belt', 1, 22000, 'A third more hull; a tenth less speed.'),
+  engines: module('Tuned drives', 1, 18000, 'A fifth more speed and a quicker helm.'),
+  repair: module('Damage control', 1, 16000, 'Crews mend wrecked systems in a lull, and yard repairs cost half.'),
+  jamming: module('Jamming suite', 2, 28000, 'Hostile gunners aim worse at this ship.'),
+  cargo: module('Fleet stores', 1, 12000, 'Carries half as many supplies again.'),
+  medical: module('Rescue wing', 2, 15000, 'Pilots shot down are recovered: replacing a lost fighter costs half.'),
+  boarding: module('Boarding bay', 2, 24000, 'A larger boarding party with its own cutters.'),
+});
+export const moduleRoom = hull => tierOf(hull)?.slots || 0;
+
+// ---------------------------------------------------------------- fighters
+// type: the small craft the wing flies. against: damage factor on capital systems and on other craft.
+const role = (name, type, price, ship, craft, skill, note) => Object.freeze({ name, type, price, ship, craft, skill, note });
+export const FIGHTER_ROLES = Object.freeze({
+  interceptor: role('Interceptor', 'stiletto', 9000, .5, 1.25, .8, 'Quick, light guns. Best against other fighters.'),
+  superiority: role('Superiority fighter', 'kestrel', 12000, .8, 1.1, .7, 'Holds its own against anything its size.'),
+  bomber: role('Bomber', 'mule', 16000, 3.2, .4, .45, 'Slow. Its torpedoes break capital systems.'),
+  recon: role('Reconnaissance craft', 'heron', 8000, .3, .6, .6, 'Marks targets: guns of the fleet reach a tenth farther while one flies.'),
+  escort: role('Escort fighter', 'lancet', 10000, .6, 1, .65, 'Stays by the ship it is told to guard.'),
+});
+export const FIGHTER_ORDERS = Object.freeze({
+  attack: 'Attack the marked target', defend: 'Defend this ship', intercept: 'Hunt enemy fighters', patrol: 'Patrol around the fleet',
+  escort: 'Escort the flagship', screen: 'Screen ahead of the fleet', recall: 'Recall to the hangar', retreat: 'Break off and return',
+});
+
+// ---------------------------------------------------------------- fleet orders
+export const FLEET_FORMATIONS = Object.freeze({
+  line: 'Battle line', wedge: 'Wedge', screen: 'Forward screen', carrier: 'Carrier group', pickets: 'Pickets', column: 'Column',
+});
+export const FLEET_ORDERS = Object.freeze({
+  escort: 'Escort the flagship', attack: 'Attack the marked target', defend: 'Defend the flagship', patrol: 'Patrol the area', intercept: 'Intercept small craft',
+  flank: 'Flank the enemy', protect: 'Protect the convoy', reserve: 'Hold in reserve', rally: 'Rally to the flagship', retreat: 'Withdraw',
+});
+export const FLEET_FOCUS = Object.freeze({ any: 'Nearest system', guns: 'Guns first', shields: 'Shields first', engines: 'Engines first', hangar: 'Hangar first', core: 'Hull' });
+
+// ---------------------------------------------------------------- limits and prices
+export const ESCORT_STORE = 24, ESCORT_SHARE = .4, SUPPLY_FULL = 100, SUPPLY_PRICE = 30, REPAIR_SHARE = .12;
+const STATION = /^[a-z][a-z0-9-]{0,31}$/;
+
+export const fighterCap = (hull, mods = []) => { const t = tierOf(hull); return t ? t.fighters + (mods.includes('hangar') ? t.room : 0) : 0; };
+export const escortCaps = hull => tierOf(hull)?.escorts || [0, 0, 0, 0];
+export const escortPrice = hull => Math.round((CAPITAL_HULLS[hull]?.price || 0) * ESCORT_SHARE);
+export const modulePrice = (hull, id) => (CAPITAL_MODULES[id]?.cost || 0) * rankOf(hull);
+
+function cleanMods(value, hull) {
+  const room = moduleRoom(hull), rank = rankOf(hull);
+  return Array.isArray(value) ? Object.keys(CAPITAL_MODULES).filter(id => value.includes(id) && CAPITAL_MODULES[id].from <= rank).slice(0, room) : [];
+}
+// Damage is kept as the share of each system still working; a sound system is not written down.
+function cleanDamage(value) {
+  const out = {};
+  if (plain(value)) for (const [id, share] of Object.entries(value).slice(0, 24))
+    if (STATION.test(id) && Number.isFinite(share) && share < 1) out[id] = Math.max(0, Math.round(share * 1000) / 1000);
+  return out;
+}
+function cleanWing(value, hull, mods, seen) {
+  const cap = fighterCap(hull, mods), out = [];
+  for (const row of Array.isArray(value) ? value : []) {
+    if (out.length >= cap) break;
+    const k = own(row, 'k'), id = whole(own(row, 'id'), 1e9);
+    if (!own(FIGHTER_ROLES, k) || !id || seen.has(id)) continue;
+    seen.add(id);
+    const hp = own(row, 'hp'), rec = { id, k };
+    if (Number.isFinite(hp) && hp < 1) rec.hp = Math.max(.05, Math.round(hp * 100) / 100);
+    if (own(row, 'out') === true) rec.out = true;
+    out.push(rec);
+  }
+  return out;
+}
+const cleanKit = (src, hull, seen) => {
+  const mods = cleanMods(own(src, 'mods'), hull), wing = cleanWing(own(src, 'wing'), hull, mods, seen), dmg = cleanDamage(own(src, 'dmg'));
+  return { ...(mods.length ? { mods } : {}), ...(wing.length ? { wing } : {}), ...(Object.keys(dmg).length ? { dmg } : {}) };
+};
+
+export function cleanCapitalCommand(value, fleet) {
+  const held = capitalFleet({ flags: { capitalFleet: fleet } }), out = {}, seen = new Set(), hulls = {}, escorts = [], ids = new Set();
+  for (const id of Object.keys(held.owned)) {
+    const kit = cleanKit(own(own(value, 'hulls'), id), id, seen);
+    if (Object.keys(kit).length) hulls[id] = kit;
+  }
+  for (const row of Array.isArray(own(value, 'escorts')) ? value.escorts : []) {
+    const id = whole(own(row, 'id'), 1e9), hull = own(row, 'hull');
+    if (escorts.length >= ESCORT_STORE) break;
+    if (!id || ids.has(id) || !CAPITAL_AVAILABLE.includes(hull) || rankOf(hull) > 4) continue;
+    ids.add(id);
+    const name = own(row, 'name'), order = own(row, 'order');
+    escorts.push({ id, hull, ...(typeof name === 'string' && name.trim() ? { name: name.trim().slice(0, 28) } : {}),
+      ...(own(row, 'idle') === true ? { idle: true } : {}), ...(own(row, 'prize') === true ? { prize: true } : {}),
+      ...(order !== 'escort' && own(FLEET_ORDERS, order) ? { order } : {}), ...cleanKit(row, hull, seen) });
+  }
+  if (Object.keys(hulls).length) out.hulls = hulls;
+  if (escorts.length) out.escorts = escorts;
+  const next = Math.max(whole(own(value, 'next'), 1e9), 0, ...ids, ...seen);
+  if (next) out.next = next;
+  // Orbital war: how often each action was won, and how many ships each orbit's defenders are short.
+  const war = own(value, 'war'), won = {}, toll = {};
+  for (const [id, n] of plain(own(war, 'won')) ? Object.entries(war.won).slice(0, 64) : []) if (STATION.test(id) && whole(n, 9999)) won[id] = whole(n, 9999);
+  for (const [zone, n] of plain(own(war, 'toll')) ? Object.entries(war.toll).slice(0, 64) : []) if (/^[a-z][a-z0-9-]{1,47}$/.test(zone) && whole(n, 6)) toll[zone] = whole(n, 6);
+  if (Object.keys(won).length || Object.keys(toll).length) out.war = { ...(Object.keys(won).length ? { won } : {}), ...(Object.keys(toll).length ? { toll } : {}) };
+  const form = own(value, 'form'), focus = own(value, 'focus'), supply = own(value, 'supply');
+  if (form !== 'line' && own(FLEET_FORMATIONS, form)) out.form = form;
+  if (focus !== 'any' && own(FLEET_FOCUS, focus)) out.focus = focus;
+  if (Number.isFinite(supply) && supply < supplyRoomOf(hulls[held.active]?.mods)) out.supply = Math.max(0, Math.round(supply));
+  // How the flagship was left: heading and the lever, for the orbit and hull it was saved with.
+  const helm = own(value, 'helm');
+  if (held.active && own(helm, 'hull') === held.active && own(helm, 'zone') === (held.zone || 'space')) {
+    const h = own(helm, 'h'), t = own(helm, 't');
+    if (Number.isFinite(h) && Number.isFinite(t) && (Math.abs(h) > .001 || t))
+      out.helm = { hull: held.active, zone: helm.zone, h: Math.round(Math.atan2(Math.sin(h), Math.cos(h)) * 1000) / 1000, t: Math.round(Math.max(-.25, Math.min(1, t)) * 100) / 100 };
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- reading
+const supplyRoomOf = mods => SUPPLY_FULL * (mods?.includes('cargo') ? 1.5 : 1);
+export const capitalCommand = state => cleanCapitalCommand(own(state?.flags, 'capitalCommand'), own(state?.flags, 'capitalFleet'));
+const keep = (state, next) => { state.flags.capitalCommand = cleanCapitalCommand(next, state.flags.capitalFleet); if (!Object.keys(state.flags.capitalCommand).length) delete state.flags.capitalCommand; };
+// A vessel is named 'flag', a hull id you own, or the number of an escort.
+export function vesselKit(command, ref) {
+  if (typeof ref === 'number') return command.escorts?.find(e => e.id === ref) || null;
+  return command.hulls?.[ref] || {};
+}
+export function vesselHull(state, ref) {
+  if (typeof ref === 'number') return capitalCommand(state).escorts?.find(e => e.id === ref)?.hull || null;
+  return Object.hasOwn(capitalFleet(state).owned, ref) ? ref : null;
+}
+export const vesselName = (state, ref) => typeof ref === 'number'
+  ? (capitalCommand(state).escorts?.find(e => e.id === ref)?.name || `${CAPITAL_HULLS[vesselHull(state, ref)]?.name || 'Escort'} ${ref}`) : CAPITAL_HULLS[ref]?.name || '';
+export const capitalSupply = state => { const c = capitalCommand(state), room = supplyRoomOf(c.hulls?.[activeCapital(state)]?.mods); return { now: c.supply ?? room, room }; };
+
+// Everything a fight needs to know about one vessel, with its modules applied.
+export function capitalProfile(hull, mods = [], length = CAPITAL_HULLS[hull]?.length || 200) {
+  const rank = rankOf(hull), has = id => mods.includes(id);
+  return {
+    hull, rank, length, mods: [...mods], fighters: fighterCap(hull, mods),
+    toughness: (has('armour') ? 1.33 : 1), shield: (has('shields') ? 1.35 : 1), recharge: has('reactor') ? 1.25 : 1,
+    reach: has('sensors') ? 1.25 : 1, heavy: has('batteries') ? 1.4 : 1, flak: has('flak') ? 2 : 1,
+    speed: (has('engines') ? 1.2 : 1) * (has('armour') ? .9 : 1), turn: has('engines') ? 1.25 : 1,
+    aim: has('command') ? .7 : 1, jam: has('jamming') ? 1.8 : 1, mends: has('repair'), boarders: 2 + rank + (has('boarding') ? 4 : 0),
+  };
+}
+
+// Which escorts sail: the bought order, up to each tier's place. The rest wait at the yard, still owned.
+export function sailingEscorts(state) {
+  const flag = activeCapital(state), room = [...escortCaps(flag)];
+  return (capitalCommand(state).escorts || []).filter(e => !e.idle && wreckOf(e) !== true && room[rankOf(e.hull) - 1]-- > 0);
+}
+const wreckOf = kit => kit?.dmg?.core === 0;
+export function escortRoom(state) {
+  const caps = escortCaps(activeCapital(state)), used = [0, 0, 0, 0];
+  for (const e of sailingEscorts(state)) used[rankOf(e.hull) - 1]++;
+  return caps.map((cap, i) => ({ rank: i + 1, label: tierLabel(CAPITAL_TIERS[i]), cap, used: used[i], free: cap - used[i] }));
+}
+
+// ---------------------------------------------------------------- buying and changing
+const purse = (state, price) => Number.isSafeInteger(state?.credits) && state.credits >= price;
+const closed = state => state?.flags?.prologue || state?.prologueActive ? 'Unavailable during the opening.' : !plain(state?.flags) ? 'Not possible.' : '';
+function edit(state, ref, change) {
+  const next = capitalCommand(state);
+  let kit;
+  if (typeof ref === 'number') kit = next.escorts?.find(e => e.id === ref);
+  else if (Object.hasOwn(capitalFleet(state).owned, ref)) kit = (next.hulls ||= {})[ref] ||= {};
+  if (!kit) return false;
+  change(kit, next); keep(state, next); return true;
+}
+export function escortOffer(state, hull, facility) {
+  const d = capitalDefinition(hull);
+  if (!d || rankOf(hull) > 4 || !capitalYard(facility)) return { listed: false, ...NO('Not sold at this facility.') };
+  const room = escortRoom(state)[rankOf(hull) - 1], price = escortPrice(hull), flag = activeCapital(state);
+  const why = closed(state) || (!flag ? 'Own a flagship first.' : capitalLocation(state) !== facility.zone ? 'Your flagship is in another orbit.' :
+    (capitalCommand(state).escorts?.length || 0) >= ESCORT_STORE ? 'Your moorings are full.' :
+    room.free <= 0 ? `A ${tierLabel(CAPITAL_HULLS[flag].tier).toLowerCase()} flagship commands ${room.cap ? 'no more than ' + room.cap : 'no'} ${room.label.toLowerCase()} escort${room.cap === 1 ? '' : 's'}.` :
+    !purse(state, price) ? 'Not enough credits.' : '');
+  return { listed: true, ok: !why, why, price };
+}
+export function buyEscort(state, hull, facility) {
+  const offer = escortOffer(state, hull, facility);
+  if (!offer.ok) return offer;
+  const id = addEscort(state, hull);
+  state.credits -= offer.price;
+  return { ...offer, id };
+}
+// Also how a captured ship joins: it is owned at once and sails if the flagship has a place for it.
+export function addEscort(state, hull, extra = {}) {
+  if (!CAPITAL_AVAILABLE.includes(hull) || rankOf(hull) > 4) return 0;
+  const next = capitalCommand(state), id = (next.next || 0) + 1;
+  if ((next.escorts?.length || 0) >= ESCORT_STORE) return 0;
+  (next.escorts ||= []).push({ id, hull, ...extra }); next.next = id;
+  keep(state, next);
+  return id;
+}
+export function stationEscort(state, id, idle) {
+  const e = capitalCommand(state).escorts?.find(q => q.id === id);
+  if (!e) return NO('Not owned.');
+  if (!idle) {
+    if (wreckOf(e)) return NO('She needs a yard first.');
+    if (e.idle && escortRoom(state)[rankOf(e.hull) - 1].free <= 0) return NO('No place in the formation for her class.');
+  }
+  edit(state, id, kit => { if (idle) kit.idle = true; else delete kit.idle; });
+  return YES();
+}
+export function sellEscort(state, id, facility) {
+  const e = capitalCommand(state).escorts?.find(q => q.id === id);
+  if (!e || !capitalYard(facility) || closed(state)) return NO('Not possible here.');
+  const next = capitalCommand(state), value = Math.round(escortPrice(e.hull) * (wreckOf(e) ? .15 : .45));
+  next.escorts = next.escorts.filter(q => q.id !== id); keep(state, next); state.credits += value;
+  return YES({ value });
+}
+export function renameEscort(state, id, name) {
+  return edit(state, id, kit => { if (typeof name === 'string' && name.trim()) kit.name = name.trim().slice(0, 28); else delete kit.name; }) ? YES() : NO('Not owned.');
+}
+export const orderEscort = (state, id, order) => Object.hasOwn(FLEET_ORDERS, order) && edit(state, id, kit => { if (order === 'escort') delete kit.order; else kit.order = order; });
+export function setFleet(state, key, value) {
+  const list = { form: FLEET_FORMATIONS, focus: FLEET_FOCUS }[key];
+  if (!list || !Object.hasOwn(list, value) || !plain(state?.flags)) return false;
+  const next = capitalCommand(state); next[key] = value; keep(state, next); return true;
+}
+export function moduleOffer(state, ref, id, facility) {
+  const hull = vesselHull(state, ref), m = own(CAPITAL_MODULES, id);
+  if (!hull || !m) return NO('Not possible.');
+  const mods = vesselKit(capitalCommand(state), ref).mods || [], price = modulePrice(hull, id);
+  const why = closed(state) || (!capitalYard(facility) ? 'Only a shipyard can fit modules.' : mods.includes(id) ? 'Already fitted.' :
+    m.from > rankOf(hull) ? `Needs a ${tierLabel(CAPITAL_TIERS[m.from - 1]).toLowerCase()} or larger.` : mods.length >= moduleRoom(hull) ? 'Every module bay is full.' :
+    !purse(state, price) ? 'Not enough credits.' : '');
+  return { ok: !why, why, price };
+}
+export function fitModule(state, ref, id, facility) {
+  const offer = moduleOffer(state, ref, id, facility);
+  if (!offer.ok) return offer;
+  edit(state, ref, kit => { kit.mods = [...kit.mods || [], id]; }); state.credits -= offer.price;
+  return offer;
+}
+export function removeModule(state, ref, id, facility) {
+  const hull = vesselHull(state, ref), kit = hull && vesselKit(capitalCommand(state), ref);
+  if (!kit?.mods?.includes(id)) return NO('Not fitted.');
+  if (!capitalYard(facility) || closed(state)) return NO('Only a shipyard can remove modules.');
+  const mods = kit.mods.filter(m => m !== id);
+  if ((kit.wing?.length || 0) > fighterCap(hull, mods)) return NO('Move some fighters out first.');
+  edit(state, ref, k => { k.mods = mods; }); state.credits += Math.round(modulePrice(hull, id) * .5);
+  return YES();
+}
+export function fighterOffer(state, ref, k, facility) {
+  const hull = vesselHull(state, ref), r = own(FIGHTER_ROLES, k);
+  if (!hull || !r) return NO('Not possible.');
+  const kit = vesselKit(capitalCommand(state), ref), cap = fighterCap(hull, kit.mods), have = kit.wing?.length || 0;
+  const why = closed(state) || (!capitalYard(facility) ? 'Fighters are sold at a shipyard.' : !cap ? 'This ship has no fighter cradles.' : have >= cap ? `All ${cap} cradles are full.` :
+    !purse(state, r.price) ? 'Not enough credits.' : '');
+  return { ok: !why, why, price: r.price, have, cap };
+}
+export function buyFighter(state, ref, k, facility) {
+  const offer = fighterOffer(state, ref, k, facility);
+  if (!offer.ok) return offer;
+  let id;
+  edit(state, ref, (kit, next) => { id = next.next = (next.next || 0) + 1; (kit.wing ||= []).push({ id, k }); });
+  state.credits -= offer.price;
+  return { ...offer, id };
+}
+export function sellFighter(state, ref, id, facility) {
+  const row = vesselKit(capitalCommand(state), ref)?.wing?.find(f => f.id === id);
+  if (!row || row.out) return NO('Not in the hangar.');
+  if (!capitalYard(facility)) return NO('Only a shipyard buys fighters.');
+  edit(state, ref, kit => { kit.wing = kit.wing.filter(f => f.id !== id); });
+  state.credits += Math.round(FIGHTER_ROLES[row.k].price * .5 * (row.hp ?? 1));
+  return YES();
+}
+export function moveFighter(state, from, to, id) {
+  const c = capitalCommand(state), row = vesselKit(c, from)?.wing?.find(f => f.id === id), hull = vesselHull(state, to);
+  if (!row || row.out || !hull || from === to) return NO('Not possible.');
+  const kit = vesselKit(c, to);
+  if ((kit.wing?.length || 0) >= fighterCap(hull, kit.mods)) return NO('No free cradle there.');
+  edit(state, from, k => { k.wing = k.wing.filter(f => f.id !== id); });
+  edit(state, to, k => { (k.wing ||= []).push(row); });
+  return YES();
+}
+
+// ---------------------------------------------------------------- what battles write back
+export const keepDamage = (state, ref, shares) => edit(state, ref, kit => { kit.dmg = shares; });
+// A beaten flagship is never lost: she is towed to her home anchorage with everything aboard broken.
+export function towFlagship(state, hull = activeCapital(state)) {
+  if (!hull) return false;
+  const done = edit(state, hull, (kit, next) => {
+    kit.dmg = { ...kit.dmg, core: .08 }; for (const id of ['engine-1', 'engine-2', 'hangar-1', 'sensor-1', 'shield-1', 'shield-2']) kit.dmg[id] = Math.min(.25, kit.dmg[id] ?? .25);
+    if (kit.dmg['engine-1'] === 0) kit.dmg['engine-1'] = .1;
+    for (const f of kit.wing || []) if (!f.out) f.hp = Math.min(f.hp ?? 1, .3);
+    next.supply = 0; delete next.helm;
+  });
+  return done;
+}
+export const fighterOut = (state, ref, id, out, hp) => edit(state, ref, kit => { const f = kit.wing?.find(q => q.id === id); if (!f) return; if (out) f.out = true; else delete f.out; if (Number.isFinite(hp)) f.hp = hp; });
+// Returns the insurance the rescue wing earns back, if any.
+export function loseFighter(state, ref, id) {
+  let k = null;
+  edit(state, ref, kit => { const f = kit.wing?.find(q => q.id === id); if (!f) return; k = f.k; kit.wing = kit.wing.filter(q => q !== f); });
+  if (!k) return 0;
+  const c = capitalCommand(state), saved = c.hulls?.[activeCapital(state)]?.mods?.includes('medical') ? Math.round(FIGHTER_ROLES[k].price * .5) : 0;
+  state.credits += saved;
+  return saved;
+}
+export function loseEscort(state, id) {
+  const next = capitalCommand(state), before = next.escorts?.length || 0;
+  next.escorts = (next.escorts || []).filter(e => e.id !== id); keep(state, next);
+  return (capitalCommand(state).escorts?.length || 0) < before;
+}
+export function spendSupply(state, n) {
+  const { now } = capitalSupply(state), next = capitalCommand(state); next.supply = Math.max(0, now - n); keep(state, next);
+  return next.supply;
+}
+export const warRecord = state => { const w = capitalCommand(state).war; return { won: { ...w?.won }, toll: { ...w?.toll } }; };
+export function countWin(state, id) { const next = capitalCommand(state), w = next.war ||= {}; (w.won ||= {})[id] = (w.won[id] || 0) + 1; keep(state, next); return capitalCommand(state).war?.won?.[id] || 0; }
+// n ships fewer (or, below zero, replaced) in the squadron that guards an orbit.
+export function tollOrbit(state, zone, n) { const next = capitalCommand(state), w = next.war ||= {}; (w.toll ||= {})[zone] = Math.max(0, (w.toll[zone] || 0) + n); keep(state, next); return warRecord(state).toll[zone] || 0; }
+export function keepHelm(state, h, t) {
+  const hull = activeCapital(state); if (!hull) return false;
+  const next = capitalCommand(state); next.helm = { hull, zone: capitalLocation(state), h, t }; keep(state, next); return true;
+}
+export const capitalPose = state => { const [x, z] = capitalMooring(state), helm = capitalCommand(state).helm; return { x, z, h: helm?.h || 0, t: helm?.t || 0 }; };
+
+// ---------------------------------------------------------------- upkeep at a yard
+// Repair is priced on what is broken, by hull price; damage control and a ship's engineer each halve it.
+export function repairPrice(state, ref) {
+  const hull = vesselHull(state, ref), kit = hull && vesselKit(capitalCommand(state), ref);
+  if (!kit) return 0;
+  const lost = Object.entries(kit.dmg || {}).reduce((sum, [id, share]) => sum + (1 - share) * (id === 'core' ? 3 : 1), 0) / 12;
+  const craft = (kit.wing || []).reduce((sum, f) => sum + FIGHTER_ROLES[f.k].price * .4 * (1 - (f.hp ?? 1)), 0);
+  const ease = (kit.mods?.includes('repair') ? .5 : 1) * (typeof ref === 'string' && capitalHas(state, ref, 'engineer') ? .5 : 1);
+  return Math.ceil((Math.min(1, lost) * CAPITAL_HULLS[hull].price * REPAIR_SHARE + craft) * ease);
+}
+export function repairVessel(state, ref, facility) {
+  const price = repairPrice(state, ref);
+  if (!price) return NO('Nothing is broken.');
+  if (!capitalYard(facility)) return NO('Only a shipyard can do that.');
+  if (!purse(state, price)) return NO('Not enough credits.');
+  edit(state, ref, kit => { delete kit.dmg; for (const f of kit.wing || []) delete f.hp; }); state.credits -= price;
+  return YES({ price });
+}
+export function resupplyFleet(state, facility) {
+  const { now, room } = capitalSupply(state), price = Math.ceil((room - now) * SUPPLY_PRICE * Math.max(1, rankOf(activeCapital(state))));
+  if (!activeCapital(state) || now >= room) return NO('Stores are full.');
+  if (!capitalYard(facility)) return NO('Only a shipyard sells fleet stores.');
+  if (!purse(state, price)) return NO('Not enough credits.');
+  const next = capitalCommand(state); delete next.supply; keep(state, next); state.credits -= price;
+  return YES({ price });
+}
+// A passage costs stores for every ship that makes it.
+export const passageSupply = state => rankOf(activeCapital(state)) + sailingEscorts(state).reduce((sum, e) => sum + rankOf(e.hull), 0) * .5;

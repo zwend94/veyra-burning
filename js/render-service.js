@@ -8,7 +8,7 @@ import { newFrameBudget, observeFrameBudget, clearFramePressure, seedMeasuredGpu
 import { renderProfile } from './render-profile.js';
 
 export function createWebGLBackend(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, stencil: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;

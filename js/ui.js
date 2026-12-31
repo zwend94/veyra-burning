@@ -1061,6 +1061,7 @@ function buildTouch() {
   const paintMissionsBtn = () => { const on = missionPrefs.visible(); missionsBtn.setAttribute('aria-pressed', String(on)); missionsBtn.classList.toggle('dim', !on); missionsBtn.setAttribute('aria-label', on ? 'Hide mission tracking' : 'Show mission tracking'); };
   paintMissionsBtn(); missionPrefs.onChange(paintMissionsBtn); // the journal and the key can change it too
   add('deck', 'Deck'); // shown only aboard your own capital ship
+  add('fleet', 'Fleet'); // shown while flying in the flagship's orbit
   document.body.dataset.secondary = 'closed';
 
 }

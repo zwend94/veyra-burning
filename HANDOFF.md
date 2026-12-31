@@ -1,5 +1,12 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Capital ships at war, 2026-12-31
+
+Branch `claude/nice-noether-urx68y`, PR #591 ready for review, not merged or deployed. Moving capital ships with live windows, capital battles, fighter wings, owned escorts, boarding, defended orbits and eight fleet actions, joined to the shared warfare record at Veyra and Habes. [Design, limits and lessons](docs/CAPITAL_SHIPS.md#fleet-command), [orbits and actions](docs/FLEET_ORBIT.md#orbital-defence-and-fleet-actions), [evidence](QA_REPORT.md#capital-ships-at-war--2026-12-31).
+
+- **Before merging:** exact-head technical gates, all review corrections and acceptance. Owner approved post-release difficulty/pricing playtest on Dec 31. #589 remains separately Claude-owned; reconcile its overlapping runtime only after review.
+- **Next:** use your own flagship and wings inside Hold the Waterline; author the blockade, reinforcement and combined templates; on-foot boarding; a pad button for the Fleet menu; physical phones.
+
 ## Buildings and interiors batch 2: orbital station interiors, PR #562, 2026-12-31
 
 Merged PR #562 at 0c2c0942, production READY: `js/orbit-interiors.js` gives the seventeen tender and lighter facilities distinct interiors ([design](docs/FLEET_ORBIT.md#station-interiors), [evidence](QA_REPORT.md#orbital-station-interiors--pr-562-2026-12-31)). The shared dock builder, player capital ships and budget limits are unchanged. Prior Crown and Marrowlight fixture blockers corrected: both full exact optimized ordinary desktop/touch jobs pass; the all-station browser suite also passes 25 assertions, including collision/prompt coverage across 17 facilities and five actual out-and-back room walks. Crown High render-only occlusion lowers the exact room from 1,461,776 to 1,206,832 triangles with 14 pixel-identical desktop High / phone Low pairs and zero page errors; see QA. Physical-device and hardware verification remain open. Exact hosted validation and post-merge main acceptance passed. Batch 1 (Zenith) merged in PR #549. Still to do from the audit: Kharuun frontier places, Elyndra's repeated layouts, the Chandra watershed hamlet, dark and sparse Veyra interiors.
