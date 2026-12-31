@@ -37,28 +37,28 @@ export default K => {
       ['In the margin', 'They did not write down the names of the people they hired to carry things. I have put in the three I could find. I am sorry about the fourth. I did look.', 'Take the pry bar.']],
     hatch: [['The dormitory hatch', 'The bar goes into the seam of the hatch. It was issued for crates and it bends like a thing issued for crates. The third time you lean on it, something in the frame gives.', 'Haul it open.']],
     nel: [
-      ['Nel Orad', 'Forty-Two. Good, you got it open. I am Six. I count and you follow the count, and when I say stop you stop with your foot in the air if you have to.', 'What are we counting?'],
-      ['Nel Orad', 'Us. Four. Four out is the job. After four, everyone, if there is an after.', [['Who is everyone?', 'Night workers. Two hundred, asleep behind the flood doors. The doors shut themselves when the sensors get wet. That is what a flood door is for, apparently.', 'Then we open them.'], ['Why are the mains failing?', 'Ask me on a dry night.', 'I will.']]],
-      ['Nel Orad', 'One rule. You hear a voice behind a door, you do not shut that door. I do not care who tells you to. I do not care if it is me.', 'Understood.']],
+      ['Nel Orad', 'Forty-Two? Still breathing? Good. I’m Six. On my count, not the shift clock. When I say hold, hold, even if your next boot is in the air.', 'What are we counting?'],
+      ['Nel Orad', 'Us. Four in, four out. That’s what a relief hand signs for. Anything after four, we carry out ourselves.', [['Who is everyone?', 'Two hundred off shift behind automated flood doors. Water gets into the sensor, the door dog goes down. Brilliant piece of engineering if you’re a sack of grain.', 'Then we open them.'], ['Why are the mains failing?', 'Ask me on a dry night.', 'I will.']]],
+      ['Nel Orad', 'New standing order. Hear someone behind a door, keep it open. The office can countermand me; it cannot countermand that voice. Same goes if I lose my nerve.', 'Understood.']],
     listen: [['The lower gallery', 'The water is at your knees and noisy. You stop. It stops slapping. Under it, from the far bulkhead: three taps, a gap, three taps. Then from further along, somebody who cannot keep time at all.', 'Tap back.'],
-      ['Nel Orad', 'That is how you read it down here. Where the noise stops, there is a person making it stop. Door Nine has the most. Get that into your head before anybody gives you a better number.', 'Door Nine.']],
+      ['Nel Orad', 'That’s your instrument down here. Water beats on steel; a person answers. Door Nine has the most answers. Remember that when the desk starts talking about cargo counts.', 'Door Nine.']],
     lockers: [
       ['Locker twenty-six', [['The locker', 'A tag on a loop of wire: O. MADDOCK, valve hand. Inside, a tin cup, a child’s drawing of a pump with a face, and a ring of keys that opens half the gallery.', 'Take the keys and the tag.']]],
       ['Locker twenty-seven', [['The locker', 'L. ARRANT. Boots, very large, dry. A note to himself: ask about the ladder rung. Nobody asked about the ladder rung.', 'Leave the boots.'], ['In the margin', 'Maddock and Arrant were on the day shift. Both went down to close a sluice. It is in another book. I did not enjoy finding it.', 'Close the locker.']]]],
     nineteen: [
-      ['Nineteen', 'I have got Arrant. The tag. I am not wearing a dead man’s boots, only his name, the wardens count tags. A tag is a person who is allowed on this deck. A number is somebody to send up.', 'So I am Maddock.'],
-      ['Nineteen', 'You are Maddock. Somebody shouts Maddock, you turn your head like you have been doing it for years.', 'I will practise.']],
+      ['Nineteen', 'Arrant’s tag. Keep his boots; I’ve got my own. The wardens log names, not numbers. Arrant can open a door. Nineteen is temporary labour they can order upstairs.', 'So I am Maddock.'],
+      ['Nineteen', 'You’re Maddock. Hear the name, answer. Hear Forty-Two, that’s crew only. Make the desk believe it.', 'I will practise.']],
     tube: ['The speaking tube', 'Sull is waiting at the other end. What do you tell the controller?', [
       ['lied', 'Say the pumps are already under', 'Then there is nothing left to save but people', [
         ['Deputy Controller’s tube', '“Under.” A long breath. “All four? Then I have nothing to decide, Maddock. Do as you like with your doors.” The tube is quiet after that for a very long time.', 'Hang it up.'],
         ['In the margin', 'It was a kind lie and I would have told it. I notice that I did not have to ask anyone before deciding that.', 'Hang it up.'],
-        ['Nel Orad', 'You said that without blinking. The wardens will stand down until somebody goes to look. It is a good lie. It is a lie with a clock on it.', 'How long?'],
-        ['Nel Orad', 'As long as it takes a tired man to walk to the gallery. Move.', 'Moving.']]],
+        ['Nel Orad', 'You held your cover. Good. Wardens stand down until somebody checks the pumps. Six minutes? Five? We move before their desk catches up.', 'How long?'],
+        ['Nel Orad', 'As long as a tired man’s walk to the gallery. That’s our margin, no more. On your feet.', 'Moving.']]],
       ['told', 'Say the pumps are running, and who is behind Door Nine', 'Sull should decide knowing what is there', [
         ['Deck Controller Sull', 'Thank you. That is the first true figure anyone has given me since the second bell. Two hundred. Write this down, Maddock, because I want you to have it and not only be angry at me.', 'Go on.'],
         ['Deck Controller Sull', 'Those pumps water forty thousand people upstairs. Open Door Nine and two of them drown. Nine weeks on half water. In the dry year half water took one in a hundred and fifty. That is two hundred and sixty-six, mostly infants and the old. You have two hundred. I did the sum. Did you?', 'I am doing it.'],
         ['In the margin', 'The figure is a true one. I looked up the dry year. Please do not let anybody tell you that Sull made it up, or that only a cruel person could carry it down a tube.', 'Carry it.'],
-        ['Nel Orad', 'Do it walking. The wardens will be on the stairs before you finish.', 'Walking.']]]]],
+        ['Nel Orad', 'Do that sum on the move, Forty-Two. The wardens know the stair now.', 'Walking.']]]]],
     sull: [
       ['Deck Controller Sull', 'Gallery, this is Deck Controller Sull. I have a tag reading Maddock on Door Nine. Maddock, report the state of my pumps. I am asking kindly and I am asking once.', 'This is Maddock.']],
     plate: [
@@ -67,24 +67,24 @@ export default K => {
       ['In the margin', 'Nobody was wicked here. A man with a drawing board wanted to keep the water off some flour. I find that harder than a villain, and I have been sitting with it.', 'Look at the handle.'],
       ['Sera Vargo', 'So nobody decided to lock them in. It was decided about crates, and then the crates moved out.', 'And we moved in.']],
     core: [
-      ['Sera Vargo', 'Thirty. That is me. The office sent me for the recovery list: four items, ticked. Core of pump three is on it. It costs more than all our wages back to the Sovereign Act.', 'Leave it.'],
-      ['Sera Vargo', 'The office fed me. I had three people bring me up on office meals. If I come up with nothing they will say what they say about people who come up with nothing.', [['Take it up and use it', 'It is the size of a small stove and twice as heavy. All right. It can ride on the landing until we need the weight.', 'On the landing.'], ['Nobody upstairs can tick two hundred people', 'No. There is no box for them. I looked.', 'Carry it anyway.']]],
-      ['Sera Vargo', 'Lock’s on this side, Six. If anyone on this side wants it shut, it stays shut. That is us, or it is the wardens.', 'Then it is us.']],
+      ['Sera Vargo', 'Thirty reporting. I’ve got their recovery chit: four boxes ticked. Pump-three core is on it. Costs more than the four of us put together since the Sovereign Act.', 'Leave it.'],
+      ['Sera Vargo', 'The office fed me when I was a child. Three kitchen hands stood watch on that. If I come back empty, those are the people they’ll question. Not the director who signed the list.', [['Take it up and use it', 'It is the size of a small stove and twice as heavy. All right. It can ride on the landing until we need the weight.', 'On the landing.'], ['Nobody upstairs can tick two hundred people', 'No. There is no box for them. I looked.', 'Carry it anyway.']]],
+      ['Sera Vargo', 'Lock is ours to hold, Six. First hand on that wheel decides whether we save sleepers or pump housings. We are not leaving it to their shift inspector.', 'Then it is us.']],
     sleeper: [
       ['The dormitory list', 'Pinned inside the stair door: berths, one to two hundred and four. Four crossed through, moved to days. Against most of them a trade and no name at all. Sweeper. Sweeper. Hose. Sweeper. Kettle.', 'Count them.'],
       ['Sera Vargo', 'Two hundred. It is the same number he has. It is a very different thing to read it off a door.', 'Keep the list.']],
     queue: [
-      ['Nel Orad', 'They are up. Most of the first hundred. Old man with a kettle stopped on the stair to tell me it was not his shift. I told him it was nobody’s.', 'And the rest?'],
+      ['Nel Orad', 'First hundred climbing. Near enough. One old man brought his kettle and asked if he was authorised to leave. Told him the crew authorised him.', 'And the rest?'],
       ['Nel Orad', 'Behind Door Nine. It has a spring on it now that the water is high. It will not stay open. Somebody has to keep it open while they come through, and the somebody is at the bottom when it goes.', 'How long?'],
       ['Sera Vargo', 'Sull’s slip was on the gallery desk: two hundred and sixty-six. I did it again on the stair. The arithmetic is right. But theirs is nine weeks of thirst, and someone can carry water up to them. Nobody can carry air down to ours.', 'Keep saying that.'],
       ['Nel Orad', 'You told the truth on the tube, so Sull knows exactly which stair to send the wardens to. I would have told it too, I think. Brace.', 'Bracing.', { tube: 'told' }],
       ['Nel Orad', 'Sull has walked down to the gallery and found dry pumps. It will be the wardens in a minute. Your lie bought us the first hundred. Well spent.', 'What about the rest?', { tube: 'lied' }]],
     door: [
       ['Nel Orad', 'Listen first. No. Stop. There. Three taps, gap, three taps. That is the far end of the dormitory, the last of them, still coming.', 'I hear them.'],
-      ['Nel Orad', 'The door wants one pair of shoulders or one solid lump of iron for as long as they take. I have got a crew of four and I am not going to say it. Somebody is going to have to.', 'What are we choosing from?']],
+      ['Nel Orad', 'Door needs a back or a core until the last one clears. Four in, four out was the promise. I’m not ordering one of you to break it.', 'What are we choosing from?']],
     choice: ['Nel Orad', 'Whose number stays on the door?', [
       ['stay', 'Mine. I stay on the door', 'Your crew has a future and your back is the strongest', [
-        ['Nel Orad', 'Forty-Two. I did not ask you. Good. If you had asked me I would have said no and then we would be drowned while you argued with me.', 'Get them through.'],
+        ['Nel Orad', 'Forty-Two. That is not an order, understood? You volunteered. I’d have argued if you’d given me time. I know which number I’ve got to answer for.', 'Get them through.'],
         ['Sera Vargo', 'I will count them under your arms. One. Two. Do not look down the line, look at the ceiling. There is a damp patch shaped like a boot. Look at that.', 'Looking.']]],
       ['wedge', 'Wedge it with the pump core', 'A machine can be asked to do what you would ask of a friend', [
         ['Sera Vargo', 'That is the box. Everything on the list in one box. All right. All right. Put it there, the flange against the jamb, and do not let me watch.', 'Turn round, then.'],

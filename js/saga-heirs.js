@@ -15,7 +15,7 @@ export default K => {
   const T = {
     ngozi: [
       ['','Nine years after the Convergence. The city and pilot retain their playable appearance; the corridor has given Stell a lifetime of her own.'],
-      ['Ngozi','Eleven genuine lenses from a lamp that had one. Four have my receipt stamp, which she stole from an apple crate. Get my stamp back.'],
+      ['Ngozi','The Five have lost their emergency fleet to a new league of toll captains. Some harbours recognize the league; others have barred their inspectors. In the middle of it all, eleven genuine lenses from a lamp that had one. Four have my receipt stamp, which she stole from an apple crate. Get my stamp back.'],
       ['Stell Orr','I bought it from a man who said it was genuine. You have to respect the supply chain.'],
       ['Ngozi','You bought it from my apple crate.'],
       ['Stell Orr','That explains the apples.'],
@@ -32,14 +32,16 @@ export default K => {
       ['covered','Cover the purchase while Stell replaces it','Quienna receives a direct promise',[['Stell Orr','You paid for that? That was a truly terrible investment. I am apparently going to have to make it a good one.'],['Quienna Vos','No interest. I want a light, not a debt that goes round and round.']]],
     ]],
     contract: [
-      ['Quienna Vos','Three boats went up the wrong channel this week. Nobody died, but one lost its winter cargo. Ockry offers his own route if we sign all our slips to him.'],
+      ['Quienna Vos','Three boats went up the wrong channel this week. Nobody died, but one lost its winter cargo. Ockry offers his own route if we sign all our slips to him. His league has a provisional claim to the Five’s navigation authority. Your name, Stell, could make the claim look legitimate.'],
+      ['Stell Orr','There it is. Everyone wants my name on a thing before they ask what I do.'],
       ['Stell Orr','Then give me a day and a piece of glass.'],
       ['Quienna Vos','The lens alone does nothing. I know of a tower. Your aunt has the key. A retired navigator has the chart. Neither wants to see you.'],
       ['Stell Orr','That is a lovely job. I would like a deposit for every person who hates me.'],
     ],
     pursuit: [['Stell Orr','Those collectors have come to find my address. Do not give them my address. I have three, and two are wrong.']],
     lane: [
-      ['Corvo Ockry','I sell safe passage. A price per hull, published, crews paid, hardware replaced before it fails. My ships have carried twelve thousand people past wrecks. Tell me where the crime is.'],
+      ['Corvo Ockry','The Five could not agree who owned the fleet after your father died. Our league bought the motion in three ports and the contracts in two. I sell safe passage: published prices, paid crews, lights that work. I can make your name the public face of the new charter, Stell.'],
+      ['Stell Orr','If your charter is so good, why do you need a dead man’s daughter to sign it?'],
       ['Stell Orr','What happens to somebody who has not got the price?'],
       ['Corvo Ockry','We do not close the harbour. We stop advertising a safe passage to it.'],
       ['Stell Orr','You turn the light off. That is a very expensive way of saying it.'],
@@ -49,12 +51,12 @@ export default K => {
       ['Stell Orr','And this page? Harbour slips reassigned after default. The crews are employed, the harbours are owned.'],
       ['Berth clerk','The contracts are legal. The routes are safe. I cannot make either fact cancel the other.'],
     ],
-    toll: ['Corvo Ockry','You can use my equipment or you can try to build without it. I can put you on the books today.',[
+    toll: ['Corvo Ockry','The old school council wants you to reclaim the lamps as hereditary keeper. I want you to sponsor our unified lanes. If you reject both, you still need equipment. I can put you on the books today.',[
       ['dealt','Take his equipment lease on published terms','The lease helps, but the harbour retains a decision',[['Corvo Ockry','I want the inspection record, not a monument. You will find my tools better than my manners.'],['Stell Orr','Write in bright ink that the tower remains unlocked while we work.']]],
       ['defied','Refuse exclusive control and obtain parts separately','The harbour keeps its bargaining power',[['Corvo Ockry','Your old man tried to run everything without a price. It still cost people. I hope you count that.'],['Stell Orr','I intend to count every bolt, not every person as a bolt.']]],
     ]],
     key: [
-      ['Iva Rael','The lock is cold. That is the good thing about it. I turned it with both hands the day your father failed to come back.'],
+      ['Iva Rael','The lock is cold. That is the good thing about it. I turned it with both hands the day your father failed to come back. The old council sent me a warrant naming you successor. I sent it back. The Five have no right to put a child into that office.'],
       ['Iva Rael','The lane is not steering by his lamps any longer. Do not tell me you mean to restore that.',null,{'lamps.ending':'out'}],
       ['Iva Rael','The light survived and people kept seeing his name on it. I would like them to stop mistaking a name for a person.',null,{'lamps.ending':['lit','false']}],
       ['Stell Orr','I do not want his job. I want a way into a tower, one lens, and maybe to be allowed to leave when I am done.'],
@@ -68,7 +70,7 @@ export default K => {
       ['Sor Pell','We went home together. I kept the drawings and Mum’s letter. You can see the drawings if you promise not to sell them.',null,{'clock.ending':'home'}],
     ],
     chart: [
-      ['Navigator','I marked the safe channel on this paper after the wreck. Ockry offered to purchase it. I was tired and very nearly agreed.'],
+      ['Navigator','I marked the safe channel on this paper after the wreck. The old council wants a secret route for its own vessels. Ockry wants to buy it. I was tired and nearly signed both.'],
       ['Stell Orr','I cannot pay him what he offered you. But I can make the chart public.'],
       ['Navigator','Put a copy on every boat. Do not tell them the water will always behave just because the paper is good.'],
     ],
@@ -88,13 +90,15 @@ export default K => {
       ['Nem Rell','We had the thaw vote. I voted for the open post. I still go to supper with them.',null,{'company.ending':'voted'}],
       ['Quienna Vos','The harbour is ready. We have the chart on every registered crew’s board.'],
     ],
-    ending: ['Quienna Vos','Once the lamp is warm, who keeps it?',[
+    ending: ['Quienna Vos','Both blocs have gathered outside the harbour. The old council will recognize a keeper if we name one; Ockry’s league offers a service charter; our crews have drawn up a harbour constitution. None commands this tower yet. Once the lamp is warm, who keeps it?',[
       ['kept','Stell tends it until she chooses a successor','A keeper with a finite duty',[['Stell Orr','One season. I can train the next tender. And somebody is going to pay me for the work, because apparently I have bills.'],['Iva Rael','A season, in writing. No eternal office. Good.']]],
       ['harbour','The harbour elects its own roster','The shared charter is published',[['Quienna Vos','Each crew holds a copy of the chart. We will publish our costs and names. I will put my own name in the first roster.'],['Stell Orr','Excellent. You have just inherited a pile of receipts.']]],
       ['ockry','Contract Ockry under an open-channel charter','A limited paid service, not ownership',[['Corvo Ockry','Annual maintenance paid by the harbour, no per-hull toll, the chart public. I can make that work.'],['Stell Orr','Then you can make money by keeping a light on instead of threatening to turn it off.']]],
     ]],
     final: [
-      ['Iva Rael','The lens is warm. The line does not carry his name.'],
+      ['Iva Rael','The lens is warm. The new charter names a keeper the council can recognize, but it expires. They cannot appoint an heir without consent.',null,{ending:'kept'}],
+      ['Iva Rael','The crews adopted their own charter, and the council has agreed to recognize it. The league must negotiate with the harbour in the open.',null,{ending:'harbour'}],
+      ['Iva Rael','The league signed away the exclusive slips. Their charter is now a service contract, not a new throne.',null,{ending:'ockry'}],
       ['Stell Orr','I will keep the ribbon. I can be his daughter without being his office.'],
       ['Sor Pell','Mum wanted a person at every lamp. I can read her letter here now without wanting anybody to bring her back.'],
       ['Quienna Vos','The next boat has asked to enter. Tell them the bearing, the tide, and that there is a light at both ends.'],

@@ -83,7 +83,7 @@ The owner asked for all dialogue in the manner of each book's source novels, by 
 |---|---|
 | I. *The Convergence*, II, III, IV, V, shelf 1 | Done and reviewed |
 | VII. *The Lamp Line* | Written to the voice guide from the start; no separate pass |
-| VI. *The Kept Company*, shelf 2 to 5 | **Not done.** The next piece of dialogue work, one commit per book |
+| VI. *The Kept Company*, shelf 2 to 5 | Targeted substantive authoring passes written; native every-answer readings pass. Independent whole-book editorial review and rendered replays remain; this is not a claim that every line was rewritten. |
 
 Rules that came out of the first passes: change words only, never structure, numbers, labels, objectives or log lines; read every line against its neighbours, because rewriting line by line has turned reports into "would have" and reversed who did what; have a second reader check the whole book. Keep contractions: one pass expanded 170 of them and made everybody sound like a clerk. Three browser tests look for exact sentences, so also run `tests/convergence.cjs` and all three answers of `tests/convergence-witness.cjs` after touching the Convergence.
 

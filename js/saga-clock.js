@@ -13,8 +13,9 @@ export default K => {
   const glass = i => at('chandra', 'chandra-glasswood', i);
   const T = {
     summons: [
-      ['Brannik','The Five sent a summons to every surviving lamp tender. They want to know whether Rael acted alone. Perr wants to know something different.'],
-      ['Perr Voss','They offered to clear my name if I testified about the eleven weeks he was missing. I told them I could not testify about a voyage I never made. So I have to make it. Will you take us?'],
+      ['Brannik','The Five sent a summons to every surviving lamp tender. The wardens want every independent school licensed by the same office that gave Corrin his emergency powers. The schools say the office should stand trial first. Neither side has his route.'],
+      ['Perr Voss','I have been ordered not to fit a lamp until the inquiry ends. Every family on my berth has a job waiting for me, but an inspector has taken my permit.'],
+      ['Perr Voss','The investigators offered to restore my permit if I incriminated the schools. I bargained for the right to leave and bring them evidence. We have one legal passage until the hearing, and then they can impound my boat. Will you take us?'],
       ['Sor Pell','He said I could stay in Halden. I have already packed.'],
       ['Perr Voss','I noticed you packed three sandwiches for a voyage of several days.'],
       ['Sor Pell','Four. One is for Mum if we find her.'],
@@ -24,6 +25,7 @@ export default K => {
       ['Perr Voss','Tallow Transfer. First heading on the chart. I made these lamps; the receiver should flash once every second. Watch the interval.'],
       ['Sor Pell','It has flashed six times since we came out of the skip. Your watch says three.'],
       ['Perr Voss','Excellent. My watch has offended somebody. Approach slowly. We are not going to match anything just because the chart says it is safe.'],
+      ['Transfer controller','The inquiry has frozen the tender register. I can accept a sealed evidence route. Someone will be waiting at the transfer house; keep your navigation recorder on.'],
     ],
     clocks: [
       ['House attendant','Welcome. The tender came here eleven years before you. We remember the man: he spent three evenings getting the big clock to keep our time.'],
@@ -40,7 +42,7 @@ export default K => {
       ['aloud','Read the report together','Sor may hear her own account',[['Sor Pell','She warned every ship and they stopped. He opened the tank after they stopped?'],['Perr Voss','He did. Your mother saved them. He did not know, and he did not ask.'],['Sor Pell','Then tell the Five that part first. Not the part about the tank.']]],
       ['gently','Explain it, then let Sor choose when to read','The letter remains his',[['Perr Voss','She kept a lamp going until every ship was safe. Somebody who should have listened to her opened the tank, and she died.'],['Sor Pell','You can give me the letter now. I will read it when we are back in the boat.']]],
     ]],
-    return: [['Perr Voss','You got him through that. The next heading is a house near the old gardens, and Corrin wrote one name on it. Stell. I do not know any Stell.']],
+    return: [['Perr Voss','You got him through that. The inquiry claims Corrin learned his methods at the schools; the route already contradicts their calendar. The next heading is a house near the old gardens, with one name written beside it. Stell. I do not know any Stell.']],
     arrival: [
       ['Sor Pell','That island looks like it has been waiting for us.'],
       ['Perr Voss','It has been waiting a lot longer than us. Look at the names on the quay. Same paint, new names under it.'],
@@ -63,9 +65,11 @@ export default K => {
     ],
     own: [['Sor Pell','I think she should have her ribbon. I have all those drawings. She has one button.'],['Perr Voss','Ask her first. It is a gift she made, not a debt we get to settle.'],['Stell Orr','Keep it until you finish the route. Then bring it to me, and tell me where he went. I will be older than you think.']],
     records: [['House log','Corrin arrived alone. At the ninth winter he began asking the last house to show him a route home. Until then he had not tried.'],['Perr Voss','Eleven years. That makes the roof, the garden and the little girl all possible. It does not make his excuses inevitable.']],
-    returnIsland: [['Perr Voss','The log gives us a bearing toward the drowned archive. A chart costs nothing. A memory does. If anybody asks us to leave a memory here, we leave the house instead.']],
+    returnIsland: [['Perr Voss','The log gives a bearing toward the drowned archive. In the city, the inquiry has summoned Runa to testify about pupils she has never met. We send the dates now. They do not get Stell’s name until she agrees.'],
+      ['Sor Pell','So the houses get to keep their people, and the inquiry gets its dates. Good.']],
     archiveKeeper: [
-      ['Archive custodian','He paid to sit with the old records. He thought they foretold a catastrophe. I told him they were not forecasts. They were accounts of choices made by people who had not yet learned their cost.'],
+      ['Archive custodian','Two inquiry ships came before you. One wanted proof of a forbidden practice, the other wanted us to say nothing dangerous had happened. Both wanted a sentence they could take home. Neither sat through a record.'],
+      ['Archive custodian','Corrin paid to sit with the old records. He thought they foretold a catastrophe. I told him they were not forecasts. They were accounts of choices made by people who had not yet learned their cost.'],
       ['Sor Pell','How can they write about a choice that has not happened?'],
       ['Archive custodian','Sometimes you see a storm in the distance and say it will take a boat. All you saw was a storm. Put down your pencil and fetch the boat.'],
       ['Perr Voss','What did Corrin see here?'],
@@ -84,6 +88,7 @@ export default K => {
       ['Perr Voss','The line ended in light. Three hundred and eight not heard. No arithmetic can turn those people into proof the vision was right.',null,{'lamps.ending':'lit'}],
       ['Perr Voss','The line ended dark. One hundred and eighteen not heard. Nobody follows a Rael lamp now. That is what a vision made of our lane.',null,{'lamps.ending':'out'}],
       ['Perr Voss','The last light held a false line open. There was a place in it wide enough for one man. I cannot make a prediction out of that.',null,{'lamps.ending':'false'}],
+      ['Perr Voss','The clerk has offered to close my case if I let them name these visions a criminal weapon. I declined. We have the record of what he actually decided, and I intend to give them that.'],
       ['Sor Pell','Can we go where he wanted to go home?'],
     ],
     lastHouse: [
@@ -103,7 +108,7 @@ export default K => {
       ['stayed','Let Sor stay for this season; Perr can visit','A choice, not a lost child',[['Sor Pell','One season. I will write before every thaw. No promises I cannot keep.'],['Perr Voss','Agreed. Here is the receiver. It will work on both clocks.']]],
       ['home','Go home together and keep the house on the chart','Keep grief without surrendering the future',[['Sor Pell','There are other kids in my class who have lost somebody. I still want to see them.'],['Perr Voss','Then I am taking you home. I will not take the letter away.']]],
     ]],
-    after: [['Perr Voss','I will send the Five our record. It is not a defense of anything he did. It is a record of a man who was happy, became afraid, and stopped listening.'],['Old Nuri','Tell the next keeper that the door is open both ways. The clocks can disagree without either being broken.']],
+    after: [['Perr Voss','I will send the Five our record. They must answer for the emergency charter, and the schools answer for any harms they actually caused. I will testify to neither more nor less. They have agreed to release the tender permits while the public hearing is held. It is a start.'],['Old Nuri','Tell the next keeper that the door is open both ways. The clocks can disagree without either being broken.']],
   };
   return {
     offer: [['Brannik','Perr and Sor have a chart. The Five are trying to make one lamp keeper answer for another. I think there is a better way to find out.','Take them through the corridor']],
@@ -112,7 +117,7 @@ export default K => {
         talkCity('brannik','Hear Perr’s reasons for leaving',T.summons),
         flyTo('Follow the first heading to Tallow Transfer','space',sky('space',4),{r:260,hold:3,label:'First corridor signal',pages:T.ingress}),
         gather('Read the two clocks at the transfer house','space',[perr(tallow(0),T.clocks)]),
-        dogfight('Keep the corridor mail boat safe from raiders',{zone:'space',at:sky('space',4,400,0,300),label:'Corridor mail boat',guard:{type:'shuttle',name:'Clock House post',hull:900,shield:200},foes:[['scrapper',2,'Lane scavenger']]}),
+        dogfight('Keep the corridor mail boat safe from raiders',{zone:'space',at:sky('space',4,400,0,300),label:'Corridor mail boat',radio:['Perr Voss','The inquiry froze the mail carrier’s protection. Stay with her until the evidence reaches the transfer.'],guard:{type:'shuttle',name:'Clock House post',hull:900,shield:200},foes:[['scrapper',2,'Lane scavenger']]}),
         gather('Give Sor his mother’s letter and decide how to tell him','space',[sor(tallow(1),weigh(T.letter,'tell',T.tell))]),
         gather('Chart the next heading with Perr','space',[perr(tallow(2),T.return)]),
       ],

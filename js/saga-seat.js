@@ -59,7 +59,7 @@ export default K => {
     gerren: [
       ['Gerren Oit', 'Pella. You are cutting from the wrong side of the grain and you will know in a minute, so I will not tell you. Here. Barley soup, no onion.', 'How did you know no onion?'],
       ['Gerren Oit', 'You push it to the edge of the bowl. Nineteen years up there teaches you to look. Eat, then finish your stone. You want your own yard mark, I know.', [['Why do you feed me', 'Because you do not eat. Is there a harder reason you would prefer?', 'I will think of one.'], ['I do not want the chair', 'Did I say chair? I said soup. Nobody has said chair to you. It would be rude.', 'Good.']]],
-      ['Gerren Oit', 'I will tell you one thing about the yard, since you work in it. My teacher made me. She showed me how to give a person what they are short of before they ask. It is the best thing I know how to do.', 'And the worst?']],
+      ['Gerren Oit', 'I will tell you one thing about the yard, since you work in it. My teacher chose me when there were three pupils left. She taught me to read a need before a person knew it, and to meet it before they could refuse. The ward learned to depend on the Seat. The Seat learned to depend on me.', 'And the worst?']],
     daw: [
       ['Daw Cutler', 'I run a quarry. I do not run a school. Your stone is good. Your mark is not being struck this month.', 'You said a month ago.'],
       ['Daw Cutler', 'I said a month ago. Now I say not this month. Ask me in spring. Go and eat the soup.', 'Who told you to say that?'],
@@ -81,9 +81,9 @@ export default K => {
       ['A man in the dark', 'Do you think he hears it, up there? Truly hears it?', 'Do they know?'],
       ['A woman in the dark', 'He must. Otherwise what have we all been so careful for?', 'Hold your breath.']],
     ninth: [
-      ['Gerren Oit', 'Ninth day. Stand up, Pella, the yard is looking. I will say it once, so that it is said properly. This is the one I leave it to. My heir.', 'I did not say yes.'],
-      ['Gerren Oit', 'Hats off. There. It is done, and you did not have to carry the shame of asking. I have made it easy.', 'You made it impossible.'],
-      ['Daw Cutler', 'He came to me in the first week. Asked me to hold back your mark. Said a girl with a trade in her hands would leave us, and the wards could not spare you.', 'And you did it.'],
+      ['Gerren Oit', 'Ninth day. Attend, Pella. Masters, cutters and wards, hear the appointment. The old system of nine voices has ended; I announce one successor so the authority of the Seat remains undivided.', 'I did not say yes.'],
+      ['Gerren Oit', 'Witness the appointment. There is no need to compete, no need for the first pupil to fight the second. You inherit alone. I have spared you the struggle, or so I intended.', 'You made it impossible.'],
+      ['Daw Cutler', 'The first week Oit bought our outstanding shares. Asked that we withhold your mark. A pupil with an independent trade could leave the wards, and he had already selected you for the succession.', 'And you did it.'],
       ['Daw Cutler', 'He had paid my debt on the winch before I knew I had one. What would you have said to him? I will not climb up there to say it now.', 'I will.'],
       ['The yard book', 'Run is given a room by the yard, a stipend from the wards, and no mark. By dark there is nowhere else in Vey she could sleep that he has not paid for.', 'Turn the leaf.']],
     slip: [
@@ -93,12 +93,12 @@ export default K => {
       ['In the margin', 'So every one of them heard the hush and thought it was their doing. It was only people being careful of them. I have read this four times. I wish it did not make me so sorry for them.', 'Be sorry for them.']],
     confess: [
       ['Gerren Oit', 'You found her slip. I found it on my first night. I have had it nineteen years.', 'And you sat on it.'],
-      ['Gerren Oit', 'Somebody must sit. I took it from a woman who was dying of it, or I sat beside her while she did. Every night the wards are quiet. If I say it is nothing, what was her death? What were my hands?', 'Look at your hands.'],
-      ['Gerren Oit', 'I did not want you eager. I wanted you reluctant. A reluctant one holds longest.', 'You chose me for that.', { second: 'lifted' }],
-      ['Gerren Oit', 'You would have stayed beside me. That is why I chose you. You would not take it off me and you would not let me be alone.', 'You chose me for that.', { second: 'left' }]],
+      ['Gerren Oit', 'Someone must inherit the office. I spent nineteen years teaching the wards to obey a single Seat. If the thing never worked, my master died for a deception and the whole succession has been maintained by my silence.', 'Look at your hands.'],
+      ['Gerren Oit', 'An eager heir would take the chair for its authority. I chose you because you would stay for the wards. Someone who accepts suffering for others can be bound to it longer than someone seeking power.', 'You chose me for that.', { second: 'lifted' }],
+      ['Gerren Oit', 'I judged you by the way I waited beside my master. You would never abandon the man who sat here, so I could make you believe accepting the Seat was an act of loyalty to him.', 'You chose me for that.', { second: 'left' }]],
     offering: [
       ['Gerren Oit', 'I am getting up. My knees are done. There it is, Pella, in front of everyone. Three wards are standing at the bottom waiting to see if it is safe to speak.', 'Is it?'],
-      ['Gerren Oit', 'You know the answer now. You could tell them and they would not believe you. Or sit, and let them have what they believe.', 'Let me think.'],
+      ['Gerren Oit', 'You have the truth I concealed. If you expose it, the school I made collapses. If you take my place, you preserve the order without believing its claims. I will not hide that cost from you now.', 'Let me think.'],
       ['Widow Tace', 'What is it, love? What did you find? You can whisper it.', 'I will not whisper.']],
     seatChoice: ['Pella Run', 'He gets up. The chair is empty. What will you do?', [
       ['sat', 'Sit', 'People believe in it, and their believing keeps the peace', [
@@ -108,11 +108,11 @@ export default K => {
       ['broken', 'Break the stone', 'A lie that eats a person every generation has to end', [
         ['Pella Run', 'Daw, your heaviest mallet. No, the one you are saving. Stand back, Widow Tace.', 'She is swinging.'],
         ['The yard book', 'It broke on the sixth blow. There was a silence, and then a man from the oil landing shouted an old name about a debt, and a great many people shouted back. The feuds started the same week.', 'Turn the leaf.'],
-        ['Gerren Oit', 'You could have left it standing and told them. You wanted nobody able to sit again. You did not ask me, or them.', 'No. I did not.']]],
+        ['Gerren Oit', 'You destroyed the seat, not merely the doctrine. There can be no succession. But you also decided what every surviving ward would be allowed to believe. Is this the liberty you wanted?', 'No. I did not.']]],
       ['empty', 'Leave it empty, in plain view', 'Let them find out in their own time that nothing happens', [
         ['Pella Run', 'It stays. I am not sitting and I am not breaking it. I am going to tell you all what I found, once, at the top of my voice, and then I am going home to cut.', 'Say it.'],
         ['The yard book', 'Some wards whispered for years. One child, in the second summer, climbed into it and ate a heel of bread there. Nothing happened. Her mother could not stop looking.', 'Turn the leaf.'],
-        ['Gerren Oit', 'You have left them to it. Some will not get to the other side of it in their lifetimes. You know that?', 'Theirs to get to.']]]]],
+        ['Gerren Oit', 'You deny both destruction and succession. The wards may invent another holder by themselves. Are you willing to live without deciding their answer?', 'Theirs to get to.']]]]],
     held: [
       ['Gerren Oit', 'They are settling. Hear that? No, you hear nothing. That is the point. It is very like it was.', 'It is not.', { 'seat.ending': 'sat' }],
       ['Widow Tace', 'Bless you, love. Bless you. I slept right through.', 'I did not.', { 'seat.ending': 'sat' }],

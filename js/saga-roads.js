@@ -10,7 +10,7 @@ export default K => {
   const T = {
     corrin: [
       ['Corrin Rael', 'Two logs, one table. Brannik says they have been stuck together with beer for longer than either of us has been alive. I peeled them. Very carefully. I lost the corner of one date.', 'What happened in them?'],
-      ['Corrin Rael', 'A war for the road between the worlds, back when there was one road and two fleets who wanted it. The Orrin Line had carriers. The Free Ports had tugs. Both swear the other began the killing at Tolling Gap.', 'And which did?'],
+      ['Corrin Rael', 'The old charter recognizes one road between the worlds, and two rivals claim the right to secure it. The Orrin Line fielded carriers; the Free Ports armed their civilian tugs. Both governments date their authority to the massacre at Tolling Gap.', 'And which did?'],
       ['Corrin Rael', 'I have the figure. One hundred and forty-eight dead, at four-forty on the fourth day. Both logs agree on it to the man. Start on the Orrin deck. You will be Shale Orrin, who leads her mother’s strike wing.', 'Who were the hundred and forty-eight?'],
       ['Corrin Rael', 'Who? I expect it is in an appendix. I did not get to the appendix.', 'Get to it.'],
       ['Corrin Rael', 'After the lane you did not just thank me. You answered. I used to go back to what you said most nights. Lately I have stopped needing to.', 'I will tell you anyway.', { 'lanterns.corrin': 'answered' }],
@@ -23,23 +23,23 @@ export default K => {
       ['Log of the Orrin Line', 'Fourth day of the war. Strike wing, lead Shale Orrin. Magazines full. The wing is proud to report that no member of it has slept, and two have been told off for reporting it.', 'Turn the page.'],
       ['In the margin', 'Thirty-one days before the Gap the Line’s directors printed a schedule of tolls for this road. I have checked the two dates three times. I have not checked the names on the schedule. I expect there are some.', 'Keep the dates.']],
     ivel: [
-      ['Castor Ivel', 'Shale Orrin. Stand easy, you look as if you are waiting to be painted. I have flown forty-one strikes for your mother, and I will fly the forty-second, and I want you to know what I think of the people who ordered it.', 'Say it.'],
-      ['Castor Ivel', 'Rot. From the counting room to the quartermaster’s cabin. They sold the Ports’ bread road on paper a month before a shot was fired. A war should be a thing a person can be ashamed or proud of. Ours is a line of figures with a flag stapled to it.', [['Then why fly it?', 'Because the Ports killed a hundred and forty-eight people at the Gap, and someone has to answer them with clean hands. Better mine than a clerk’s.', 'Are you sure of that?'], ['You could take this to the Commodore', 'I have. She agreed with every word, and then she asked how many sorties I could give her by dawn.', 'How many did you say?']]],
-      ['Castor Ivel', 'Your mother keeps a dead fleet loyal on half rations by never letting it wonder. Do not wonder aloud on my channel. Do it in the dark, like a sensible officer.', 'In the dark.']],
+      ['Castor Ivel', 'Wing lead. At ease. Forty-one strikes under your mother’s colours and tomorrow I’ll fly the forty-second. Before you give the order, you should know what I think of the directors who paid for it.', 'Say it.'],
+      ['Castor Ivel', 'They ratified a toll charter a month before the first salvo. They are protecting a monopoly under our flag. I will answer for what I do in the wing. The directors will answer for the orders they issued in comfortable rooms.', [['Then why fly it?', 'Because the Ports killed a hundred and forty-eight people at the Gap, and someone has to answer them with clean hands. Better mine than a clerk’s.', 'Are you sure of that?'], ['You could take this to the Commodore', 'I have. She agreed with every word, and then she asked how many sorties I could give her by dawn.', 'How many did you say?']]],
+      ['Castor Ivel', 'The Commodore keeps these crews on half rations because they trust her, not the directors. Keep your doubts off the command channel until you have proof. Then do not be afraid to say them where she can hear.', 'In the dark.']],
     aud: [
-      ['Commodore Aud Orrin', 'Daughter. Wing lead. I will use the second title until you land. There is a raft on the Tolling approach. Unlit. It is bound for the port tender swarm. You will burn it.', 'What is on it?'],
-      ['Commodore Aud Orrin', 'Stores. Stores that feed the hands that lay the mines that lie in my road. Whoever holds this road names the price of bread on five worlds, Shale. I did not start at the Gap. I will not be the one who forgives it.', 'Understood.']],
+      ['Commodore Aud Orrin', 'Wing lead, not daughter, while you wear that flight badge. Unlit contact on Tolling approach, headed towards the Ports’ tender screen. Command has designated it a military supply vessel.', 'What is on it?'],
+      ['Commodore Aud Orrin', 'Stores for the crews that hold the road. They can sustain their fleet for another month if we let the convoy pass. Whoever secures this road writes the charter for five worlds, Shale. I will not abandon the Gap’s dead for a promise of peace.', 'Understood.']],
     raftSeen: [
       ['Wingman', 'Raft in sight, lead. No running lights, no answer on the open call. I have a heat bloom aft that could be a stove or a kettle or a man. Your word.', 'Hold.'],
-      ['Castor Ivel', 'It is a war raft in a war lane, running dark. Burn it and nobody at home will say you were wrong. Orrin, the wing is watching to see what you are.', 'I hear you.']],
+      ['Castor Ivel', 'No transponder, no flag. Regulations permit a strike. That does not absolve the officer who names the target. The wing is watching you, Orrin.', 'I hear you.']],
     raft: ['Shale Orrin', 'Do we burn it?', [
       ['burnt', 'Burn it', 'A raft that runs dark in a war lane is feeding the guns, and hesitating gets your own people mined', [
         ['Wingman', 'Burning. One suit off her, port side, tumbling. One arm moving. The other is not.', 'Leave him.'],
-        ['Castor Ivel', 'Cleanly done. You did not like it. Good. The day you like it, hand me the lead.', 'You can have it now.'],
+        ['Castor Ivel', 'Fire ceased. Confirm the target before we report. You did not enjoy that order. The day you do, hand me your badge.', 'You can have it now.'],
         ['In the margin', 'One raft, one man injured, some forty tonnes. The log gives the tonnage to the kilo. I keep reading the kilo.', 'Look for the man.']]],
       ['spared', 'Let it pass', 'Nobody has read what is on it, and a dark raft has not fired on anyone', [
         ['Wingman', 'Letting her go. There is someone at the port window of that thing holding up a tin of something. I think he is offering it.', 'Wave.'],
-        ['Castor Ivel', 'If there are mines on it, the men they kill will have your name. Fly with that. I am not saying you are wrong. I am saying what it costs.', 'I will carry it.'],
+        ['Castor Ivel', 'Log that you refused the strike. If that raft carried mines, our crews will accuse you when they hit one. I will sign the report with you, but I cannot remove that cost.', 'I will carry it.'],
         ['In the margin', 'No tonnage recorded, because nothing was destroyed. It is odd how little of a mercy gets written down. I would have liked a figure.', 'There is a man.']]]]],
     tugs: [
       ['Wingman', 'Lead, the raft drew us onto the Gap. Three tugs off the debris, no formation, no flag. They are throwing mines off their towing rails.', 'Break.'],
@@ -50,10 +50,10 @@ export default K => {
       ['In the margin', 'Seventeen and fourteen. Thirty-one. The same number as the days. I know that means nothing. I wrote it down before I knew it meant nothing.', 'Leave it.'],
       ['Castor Ivel', 'They will tell you it is a Line lie, or a port lie. Look with your own eyes, Orrin. If we shot a hospital barge, I want the name of the man who did it, even if the man is me.', 'So do I.']],
     lort: [
-      ['Harbourmaster Ambe Lort', 'Nessa. Sit, eat, you cannot lay mines on nothing. That raft you sent up the approach. You want to know about it.', 'Tell me.'],
+      ['Harbourmaster Ambe Lort', 'Captain Lort. Eat, then give me your dispatch. These boats belong to a federation of free harbours, not a line admiral. We cannot afford to imitate the admirals.', 'Tell me.'],
       ['Harbourmaster Ambe Lort', 'Ilo Benn has one hand now. The raft was bread, fever stock and two weeks of crew lists. He says the pilot who burnt it had a very neat formation.', 'The dead men’s lists too.', { raft: 'burnt' }],
       ['Harbourmaster Ambe Lort', 'Ilo Benn brought it in. Bread, fever stock, two weeks of crew lists. He says the Line wing flew past and one of them waved. He does not know what to do with that.', 'Nor do I.', { raft: 'spared' }],
-      ['Harbourmaster Ambe Lort', 'Whoever holds the road names the price of bread. I did not start at the Gap, girl, but I will not be the one who forgives it. Forty-one of those dead were ours.', 'And the rest?']],
+      ['Harbourmaster Ambe Lort', 'Whoever controls the charter can name the price of bread in every free port. I will not sign the Line’s charter. Forty-one of those dead at the Gap were ours. I am responsible to their families too.', 'And the rest?']],
     nessa: [
       ['The tug log', 'Fourth day. Tug swarm under Nessa Lort. Three boats, no flag. We are not an attack. We are the screen for the barge while she takes off the wounded. If the Line wing turns toward her, we make them look at us instead.', 'Turn the page.'],
       ['The tug log', 'Ambush, their log will call it. It was three women and a boy standing in front of a bed.', 'Read on.'],
@@ -71,7 +71,7 @@ export default K => {
       ['Jubal Teck', 'Two gunners saw it. One in each fleet. They saw the washing through the sight after the second salvo. Ask Abbot. Ask the Line’s man, Piet Harrow. They have known for two years.', 'Ask them together.']],
     camera: [
       ['The gun camera', 'Nessa’s own reel from the fourth day. The Orrin broadside coming out of the dark, and behind it, very small, the line of washing.', 'Run it again.'],
-      ['Shale Orrin', 'I want a copy. I will play it at my captain’s table with the door locked, and then I will play it again with the door open. That is my fleet in that picture.', 'It is your mother’s.'],
+      ['Shale Orrin', 'Make a copy for each command. I will present ours with the door shut, so they can watch it without the directors. Then I will request an open finding. That is our fleet in the reel.', 'It is your mother’s.'],
       ['Shale Orrin', 'Yes. It is.', 'Take the reel.'],
       ['In the margin', 'Ninety seconds. It is not a long time to be wrong for. I am sorry about her clock. I have checked mine.', 'Check her name.']],
     abbot: [
@@ -81,15 +81,15 @@ export default K => {
       ['Piet Harrow', 'Sir. Ma’am. I fired the Line’s third. Commodore’s daughter, I will say this once to you and then I would like to be shot, if it is all the same. I knew after the first.', 'Nobody is shooting anyone.'],
       ['Piet Harrow', 'Does she know that? Her mother. Castor Ivel. Half of us fly because of the Gap. If you take it from them, what do they fly for?', 'Something true.']],
     station: [
-      ['Commodore Aud Orrin', 'My daughter brings the enemy’s gunner to my table. Speak, then. Every gun in this room is loaded, Shale, including mine.', 'We all saw the clock.'],
-      ['Harbourmaster Ambe Lort', 'Ninety seconds. You are telling me my forty-one died of a cracked crystal. You are telling me there is nobody to hate.', 'There is us.'],
+      ['Commodore Aud Orrin', 'Wing lead Orrin brings a Free Ports witness into my command conference. We have a preliminary charter on the table, and neither delegation has ordered a ceasefire. Present your evidence.', 'We all saw the clock.'],
+      ['Harbourmaster Ambe Lort', 'A ninety-second error is not a declaration of war. Forty-one of my people died, and my government has lived on the accusation ever since. What am I to say at the next session?', 'There is us.'],
       ['Castor Ivel', 'I wanted the Ports to answer for it. I wanted my own directors to answer for the tolls. One of those is still true, and I will see it answered if it costs me my rank.', 'Both are true.'],
       ['Castor Ivel', 'No. I was right about the counting room and wrong about the Gap, and I was very loud about the Gap.', 'You were.'],
       ['In the margin', 'The proof runs to eleven pages. The figures are on page two, if anyone is tired.', 'Read all eleven.']],
     choice: ['Shale Orrin', 'Two proofs, two crews. What happens to it?', [
       ['published', 'Read it aloud on the open channel, all of it', 'If it is not said now, the next fleet short of a grievance will pick this one up again', [
         ['Nessa Lort', '“Tolling Gap. Four-forty. A pilot boat’s clock ran slow.” I am reading it to every ship that can hear. I am leaving her name in. God help me.', 'Read the dead.'],
-        ['Commodore Aud Orrin', 'You have just taken my war. I have six hundred crews who will ask what it was for, and I do not have a sentence.', 'Then tell them the truth.'],
+        ['Commodore Aud Orrin', 'Then I must tell six hundred crews what their government will not. We had a legal dispute over the charter, and we turned it into a war on a false accusation. I will have to face them myself.', 'Then tell them the truth.'],
         ['Jubal Teck', 'The pilot families are leaving the road tonight. Two of them are hers. I hope you are satisfied with your accuracy.', 'I am not satisfied.']]],
       ['traded', 'Trade the proof for open passage', 'Peace now is worth more than who was right, and two people have suffered enough', [
         ['Harbourmaster Ambe Lort', 'Open water for every hull, no toll on bread, and the logs stay shut in two safes. I will sign. I will hate it. Where is the pen?', 'Here.'],
