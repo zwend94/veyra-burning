@@ -10,7 +10,7 @@ export const MILITARY_ORDERS = Object.freeze({
 });
 const EFFECTS = ['carrier', 'defense', 'landing', 'picket'];
 const OPERATIONS = new Map();
-const MAX_OPERATIONS = 128, MAX_OBJECTIVES = 24, MAX_FORCE = 100000;
+const MAX_DORMANT_OPERATIONS = 128, MAX_OBJECTIVES = 24, MAX_FORCE = 100000;
 export const MAX_OPERATION_TURNS = 1000000;
 const identifier = value => typeof value === 'string' && /^[a-z][a-z0-9-]{0,47}$/.test(value);
 const record = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -25,7 +25,7 @@ const owner = (value, def) => def.sides.some(side => side.faction === value) ? v
 export function registerMilitaryOperation({ id, surface, sides: roster, objectives, settlements = [] }) {
   const planet = surfaceFor(surface);
   if (typeof id !== 'string' || !id.startsWith(surface + ':') || !identifier(id.slice(surface.length + 1)) ||
-      !planet || !orbitFor(planet.orbit) || OPERATIONS.has(id) || OPERATIONS.size >= MAX_OPERATIONS ||
+      !planet || !orbitFor(planet.orbit) || OPERATIONS.has(id) ||
       !Array.isArray(roster) || roster.length !== 2 ||
       roster.some(side => !identifier(side?.faction) ||
         FORCE_TYPES.some(type => !count(own(side.forces, type), MAX_FORCE)) ||
@@ -105,15 +105,20 @@ export function cleanMilitaryOperation(value, def) {
 }
 
 export function cleanMilitaryOperations(table) {
+  if (!record(table)) return null;
   const entries = [];
-  for (const [id, def] of OPERATIONS) {
-    const clean = cleanMilitaryOperation(own(table, id), def);
+  for (const id in table) {
+    const def = OPERATIONS.get(id);
+    if (!def || !Object.hasOwn(table, id)) continue;
+    const clean = cleanMilitaryOperation(table[id], def);
     if (clean) entries.push([id, clean]);
   }
-  // Keep dormant operations opaque so a save made with a temporarily
-  // unavailable package can resume after it is re-enabled.
-  if (record(table)) for (const id in table) {
-    if (entries.length >= MAX_OPERATIONS) break;
+  // Keep dormant operations so a save made with a temporarily unavailable
+  // package can resume after it is re-enabled. The opaque-record budget
+  // never discards state for campaigns installed in the current catalogue.
+  let dormant = 0;
+  for (const id in table) {
+    if (dormant >= MAX_DORMANT_OPERATIONS) break;
     if (!Object.hasOwn(table, id) || OPERATIONS.has(id)) continue;
     const [zone, name, extra] = id.split(':');
     if (!identifier(zone) || !identifier(name) || extra !== undefined) continue;
@@ -128,7 +133,7 @@ export function cleanMilitaryOperations(table) {
       objectives: objectives.map(id => ({ id })),
     };
     const clean = cleanMilitaryOperation(value, def);
-    if (clean) entries.push([id, clean]);
+    if (clean) { entries.push([id, clean]); dormant++; }
   }
   return entries.length ? Object.fromEntries(entries) : null;
 }

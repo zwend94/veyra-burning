@@ -103,3 +103,41 @@ assert.equal(stepping(retreat, 'ground'), null);
 assert.deepEqual(upgrade({ v: 2, story: 1, flags: { militaryOperations: { [operation.id]: retreat } } }, {})
   .flags.militaryOperations[operation.id], retreat);
 console.log('PASS strategic turns, theater events, carrier and landing logistics, orbital defenses and retreat');
+
+// Expand the catalogue past the per-save bound. Across fifty synthetic
+// worlds, local operation IDs can repeat while complete scoped IDs stay unique.
+const started = performance.now(), universe = {}, registered = {};
+for (let world = 0; world < 50; world++) {
+  const surface = 'world-' + world, orbit = surface + '-orbit';
+  registerOrbit({ zone: orbit });
+  registerPlanet({ zone: surface, orbit });
+  for (let n = 0; n < 3; n++) {
+    const id = surface + ':front-' + n;
+    const def = registerMilitaryOperation({ ...definition, id, surface,
+      sides: ['blue', 'red'].map(faction => ({ faction, forces: force })),
+    });
+    assert.equal(def.orbit, orbit);
+    registered[id] = startMilitaryOperation(id);
+    assert.ok(registered[id]);
+  }
+  const id = surface + ':front-0';
+  let state = startMilitaryOperation(id);
+  for (let i = 0; i < 25; i++) {
+    const activeTheater = ['orbit', 'atmosphere', 'ground'][i % 3];
+    state = advanceMilitaryOperation(id, state, { activeTheater });
+    assert.ok(state);
+  }
+  universe[id] = state;
+}
+const largeSave = JSON.stringify({ v: 2, story: 3, flags: { militaryOperations: universe } });
+assert.deepEqual(upgrade(JSON.parse(largeSave), {}).flags.militaryOperations, universe);
+assert.equal(Object.keys(universe).length, 50);
+const saturated = Object.fromEntries([
+  ...Array.from({ length: 150 }, (_, i) => ['dormant:front-' + i, battle]),
+  ...Object.entries({ ...registered, ...universe }),
+]);
+const limited = upgrade({ v: 2, story: 3, flags: { militaryOperations: saturated } }, {}).flags.militaryOperations;
+assert.equal(Object.keys(limited).length, 150 + 128);
+for (const id of Object.keys(universe)) assert.deepEqual(limited[id], universe[id]);
+console.log('PASS 50 synthetic worlds, 150 registrations, 1,250 turns and bounded dormant saves in ' +
+  Math.round(performance.now() - started) + ' ms; 50-operation snapshot ' + Buffer.byteLength(largeSave) + ' bytes');

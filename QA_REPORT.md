@@ -1,3 +1,7 @@
+## Military operation expansion capacity
+
+The military-operation native suite registered 150 definitions across 50 synthetic surfaces and orbits. It advanced 1,250 turns on 50 separate battles at 1,480 strategic units per faction and round-tripped their Format-2 records. A second save retained all 150 registered operations alongside the bounded set of dormant records. The fixture validates registry and save behavior without loading any rendered worlds.
+
 ## Waterline blockade tender
 
 `node tests/kharuun-operation-frigate.mjs` passes native frigate mount and collision, unchanged civilian tint sequence, shield gating, persistent part damage, partial remount, a single strategic carrier loss and complete release on departure or reactor destruction. The contact represents one capital with seven targetable stations. The matched 1280×800 Low software Chromium fixture isolates it from the picket. Baseline and contact respectively measured 37 and 58 draws, 16,110 and 33,062 triangles, 24 and 38 geometries, 10 textures each, and 154.5 and 153.2 MiB coarse heap. The matched 844×390 Low touch-profile run measured 40→58 draws, 16,612→33,062 triangles, 27→38 geometries, 10 textures each and 162.2→160.7 MiB coarse heap. Both fixed views passed their existing thresholds. The earlier concurrent phone diagnostic timed out during Continue, before sampling. The measured touch run used an isolated browser. Full-battle, accelerated FPS and physical-device acceptance remain open.
