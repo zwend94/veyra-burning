@@ -47,7 +47,7 @@ for (const [family, scan] of Object.entries(M.SCANS)) {
 console.log('ok   seven original recipes: reproducible, distinct, seamless');
 
 const rows = [];
-for (const f of ['manifest.json', 'manifest-forge-detail.json', 'manifest-characters.json', 'manifest-settlement-craft.json', 'manifest-workshop-props.json'])
+for (const f of ['manifest.json', 'manifest-forge-detail.json', 'manifest-characters.json', 'manifest-settlement-craft.json', 'manifest-workshop-props.json', 'manifest-ground-vehicles.json'])
   rows.push(...JSON.parse(readFileSync('assets/' + f)).assets);
 const read = a => { const b = readFileSync(a.path); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
 const fake = () => ({ uniforms: {}, vertexShader: '#include <common>\n#include <begin_vertex>',

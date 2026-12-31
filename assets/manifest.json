@@ -14,6 +14,11 @@
       "sha256": "bb244971f8cf66954990943c409cce4cf4deb7fc03b9dda69d96a99986ddc202"
     },
     {
+      "file": "manifest-ground-vehicles.json",
+      "bytes": 74502,
+      "sha256": "09ebcb5d9ac6e0eb330de179e0e45f05d20fd06a4f877f17b4ce04543d8930f7"
+    },
+    {
       "file": "manifest-settlement-craft.json",
       "bytes": 121103,
       "sha256": "d4013b78aeb40d6245e308d1c9555b0746a6f53c4b1f3e41fb0bf0bd7e1dcdbd"
@@ -26,8 +31,8 @@
   ],
   "index": {
     "file": "catalogue-index.json",
-    "bytes": 4851,
-    "sha256": "8bf9cb7ee2898e2ead65f9635cab9680cc2041e9aec2338889580b36ad38a856"
+    "bytes": 5548,
+    "sha256": "70c57d009fb24f5a4bc738576b2b808f82415cd313a4e0be179f5b861c654fbc"
   },
   "assets": [
     {
@@ -981,9 +986,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-city-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
-      "bytes": 9780,
-      "sha256": "40e3c1f19373ac134446af0de944dba7d16b57ac5e5b00c12a6f7fc832f18ce5",
-      "triangles": 410,
+      "bytes": 5424,
+      "sha256": "5d9361e95e694f363aa998d84525929041e1a8127220c5d5c93f26657c174f8c",
+      "triangles": 138,
       "draws": 2,
       "dimensionsM": [
         8.4,
@@ -1075,39 +1080,39 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-city-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
-      "bytes": 7604,
-      "sha256": "14b4de2cf5ef98b26b1330c5c02f935a136c8f3a104a6554987edac15c5de514",
-      "triangles": 252,
+      "bytes": 5764,
+      "sha256": "7136f0873ad2fef85f67fd3b79e3c419db1ca1c1433d124c50863c2349a01321",
+      "triangles": 156,
       "draws": 1,
       "dimensionsM": [
-        2.377,
+        2.383,
         4.51,
-        2.061
+        2.229
       ],
       "boundsM": [
         [
-          -1.141,
+          -1.149,
           0.14,
-          -1
+          -1.063
         ],
         [
-          1.236,
+          1.234,
           4.65,
-          1.061
+          1.166
         ]
       ],
       "animations": [],
       "collision": {
         "type": "box",
         "min": [
-          -1.141,
+          -1.149,
           0.14,
-          -1
+          -1.063
         ],
         "max": [
-          1.236,
+          1.234,
           4.65,
-          1.061
+          1.166
         ]
       },
       "lod": "single level",

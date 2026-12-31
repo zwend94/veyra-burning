@@ -16,24 +16,25 @@ All four assets are original works of the project, licence `Apache-2.0`, creator
 
 | Asset | Triangles before → after | Draws | Bounds and collision | Native consumers |
 | --- | --- | --- | --- | --- |
-| `street-tree` | 156 → 252 | 1 → 1 | Changed: min x −1.149 → −1.141 (x max +0.002), z −1.063 → −1.000, z max 1.166 → 1.061; collision box follows. | `js/concord-rows.js:117`, `js/khdressing.js:106`, `js/metro-plan.js:671-685`, `js/metropolitan-fabric.js` (Market Rise trees), `js/chandra-data.js:44`, `js/compact-frontage.js:78` |
-| `road-pylon` | 138 → 410 | 2 → 2 | Unchanged. Adds an under-deck collar, flared footing, a third band and a service ladder on +z. | `js/metro-landmarks.js:5` (Dominion colonnade fit), `js/regional-asset-variants.js:188` |
+| `street-tree` | 156 → 156 | 1 → 1 | Unchanged (original envelope and collision restored). | `js/concord-rows.js:117`, `js/khdressing.js:106`, `js/metro-plan.js:671-685`, `js/metropolitan-fabric.js` (Market Rise trees), `js/chandra-data.js:44`, `js/compact-frontage.js:78` |
+| `road-pylon` | 138 → 138 | 2 → 2 | Unchanged. Adds under-deck collar, flared footing, a third band and a service ladder on +z with simpler cap, plinth, bands and planar ladder strips. | `js/metro-landmarks.js:5` (Dominion colonnade fit), `js/regional-asset-variants.js:188` |
 | `ruin-column` | 252 → 436 | 3 → 3 | Unchanged. Fourteen-sided drums, plinth ring, joint collars. | `js/khdressing.js:43-45` |
 | `ruin-stela` | 204 → 252 | 2 → 2 | Unchanged. Two carved bands on each face of the shaft. | `js/khdressing.js:46` |
 
-Design notes. The street tree's canopy is now three lobed rings per crown (eight sides) with a darker underside, and a bark collar where the trunk leaves the planter. The first version overhung its old envelope, so the jitter range and one crown centre were adjusted to stay within the previous extents. Only the street tree's bounds changed, by under 0.01 m, which is recorded above.
+Design notes. Initial geometry exceeded the unchanged metropolitan triangle allowances: Market Rise 71,072 versus <70,000, and the metro detail test failed. The revised street tree keeps the original crown topology, envelope and collision, with differentiated crown/underside colour. The revised pylon funds the collar, footing and ladder by simplifying its cap, bands and plinth; its count matches the original. The two Kharuun props keep their expanded geometry. Only four manifest rows differ from main; generator-derived metadata is regenerated.
 
-Manifest. Only the four entries changed: `bytes`, `sha256`, `triangles`, `draws`, and for `street-tree` also `dimensionsM`, `boundsM` and `collision`. Nothing else in `assets/manifest.json` moved.
 
 ## Verification (batch 1)
 
 - Byte-identical regeneration of the two generators before editing: confirmed.
 - `node tests/asset-library.mjs`: exit 0. It checks manifest bounds, collision and dimensions against geometry, and all four entries pass.
 - `node tests/asset-catalogue-capacity.mjs`, `node tests/asset-shard.mjs`, `node tests/material-library.mjs`: exit 0.
-- `node tests/budget.cjs phone`: exit 0, no page errors. Worst case is 1416 kTris and 185 draws, against a baseline on `origin/main` of 1416 kTris and 184 draws, with the ceilings at 1460 kTris and 210 draws.
-- Matched standalone Low-view renders, before and after, at 844×390 and 960×540, through the scratch harness. These are isolated asset captures, not in-scene captures, and they are not stored in the repo. Layouts and silhouettes are unchanged apart from the detail added.
+- Earlier superseded geometry: `node tests/budget.cjs phone`: exit 0, no page errors. Worst case is 1416 kTris and 185 draws, against a baseline on `origin/main` of 1416 kTris and 184 draws, with the ceilings at 1460 kTris and 210 draws.
+- Earlier superseded geometry: matched standalone Low-view renders, before and after, at 844×390 and 960×540, through the scratch harness. These are isolated asset captures, not in-scene captures, and they are not stored in the repo. Layouts and silhouettes are unchanged apart from the detail added.
 
-Not run: `node tests/budget.cjs desktop` and in-scene Low captures of the native sites. The native Forgotten Reach and Market Rise placements were verified only through the phone budget scenes. A desktop budget run and a native Low capture of `ruin-column` and `street-tree` are the remaining checks for this batch.
+Current revised geometry requires desktop and phone budgets and in-scene Low captures; prior evidence does not establish visual acceptance for the revision.
+
+- Local reconciled-current-main diagnostic tests (same assertions, only additional logging): metropolitan fabric passed, with Market Rise at 69,056 triangles on High and 52,388 on Medium; asset library passed before the final nine two-sided ladder rungs restored the pylon count from 120 to 138. The final metro diagnostic cleared both the Legation Medium fallback and the originally failing transit-stop High/corner-storefront Medium assertions. Full exit and exact-head hosted acceptance must still be checked.
 
 ## Queue for batch 2 (not started)
 
