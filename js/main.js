@@ -1065,7 +1065,7 @@ function draw() {
   if (view.cine) { const sp = !!orbitFor(G.zone), v = G.mode === 'fly' ? G.veh : null, day = smooth(-.08, .1, env.sunDir.value.y), low = 1 - .6 * smooth(.2, .7, env.sunDir.value.y); sunC.copy(lights.sun.color).multiplyScalar(sp ? .8 : day * low);
     view.cine.aim(cam, indoorPost({ sun: env.sunDir.value, sunCol: sunC, fogCol: scene.fog.color, haze: sp ? 0 : 1, shaft: sp ? 0 : .9, night: sp ? 0 : env.night.value, wet: Math.max(env.wet, sp ? 0 : env.night.value * .3 * air.reflect), rain: env.rain, time: G.time % 1000, speed: v && down('boost') && v.boost > 0 ? Math.min(1, v.vel.length() / 260) : 0 })); }
   prepareHaldenShadows();
-  view.draw();
+  orbitInteriors.render(G.places, G.zone, G.mode, cam, () => view.draw());
 }
 function frame(t) {
   requestAnimationFrame(frame);

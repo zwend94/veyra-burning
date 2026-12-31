@@ -2,7 +2,7 @@
 
 ## Buildings and interiors batch 2: orbital station interiors, PR #562, 2026-12-31
 
-Branch `claude/orbital-interiors`, draft PR #562. Implemented and locally verified, not merged or deployed: `js/orbit-interiors.js` gives the seventeen tender and lighter facilities distinct interiors ([design](docs/FLEET_ORBIT.md#station-interiors), [evidence](QA_REPORT.md#orbital-station-interiors--pr-562-2026-12-31)). The shared dock builder, player capital ships and budget limits are unchanged. Two browser jobs that also fail on unchanged `main` stay open. Batch 1 (Zenith) merged in PR #549. Still to do from the audit: Kharuun frontier places, Elyndra's repeated layouts, the Chandra watershed hamlet, dark and sparse Veyra interiors.
+Branch `claude/orbital-interiors`, draft PR #562. Implemented and locally verified, not merged or deployed: `js/orbit-interiors.js` gives the seventeen tender and lighter facilities distinct interiors ([design](docs/FLEET_ORBIT.md#station-interiors), [evidence](QA_REPORT.md#orbital-station-interiors--pr-562-2026-12-31)). The shared dock builder, player capital ships and budget limits are unchanged. The previously failing Crown Ledger desktop fixture passed on the #549-combined tree after recovering the registered reception handles; Marrowlight fixture fidelity and final #561-combined browser acceptance remain open. The Crown room now has conservative render-only external-hull occlusion; see QA for measured diagnostic and remaining matched visual verification. Batch 1 (Zenith) merged in PR #549. Still to do from the audit: Kharuun frontier places, Elyndra's repeated layouts, the Chandra watershed hamlet, dark and sparse Veyra interiors.
 
 ## Shared rendering foundation, in review (#561), 2026-12-31
 

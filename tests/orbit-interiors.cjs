@@ -65,6 +65,37 @@ require('./lib.cjs').run(async p => {
     p.ok(near(result.hangar, -28), `${id}: walked back out to the hangar ${JSON.stringify(result.hangar)}`);
     p.ok(result.mounted === 1, `${id}: its interior is mounted once`);
   }
+  // The desktop room budget previously overflowed because opaque walls
+  // hid distant capital hulls but did not prevent their render submissions.
+  // Exercise the actual draw path with matched ordinary eye-height cameras;
+  // portal and hangar views must retain every external asset.
+  const occlusion = await p.evaluate(async () => {
+    const { G, P, cam, renderer } = VB;
+    G.quality = 2; VB.remake();
+    const pl = G.places.find(k => k.id === 'crown-ledger');
+    await VB.spawnAt(pl.id, pl.zone);
+    for (let i = 0; i < 24; i++) { VB.step(1 / 30); await new Promise(r => setTimeout(r, 25)); }
+    const ox = pl.mouth.x, oy = pl.y, oz = pl.mouth.z - 35;
+    const groups = G.places.filter(k => k.zone === G.zone && k.cap?.group.visible && k.cap.group !== pl.cap.group &&
+      k.cap.pos && Number.isFinite(k.cap.r) && k.cap.pos.distanceTo(cam.position) > Math.max(k.cap.r, 500) + 200).map(k => k.cap.group);
+    const read = async (from, to) => {
+      P.pos.set(ox + from[0], oy, oz + from[2]); P.vel.set(0, 0, 0);
+      for (let i = 0; i < 8; i++) { VB.step(1 / 30); await new Promise(r => setTimeout(r, 25)); }
+      cam.position.set(ox + from[0], oy + from[1], oz + from[2]);
+      cam.lookAt(ox + to[0], oy + to[1], oz + to[2]); cam.updateMatrixWorld();
+      const original = renderer.render; let hidden = 0;
+      renderer.render = function(...args) { hidden = Math.max(hidden, groups.filter(g => !g.visible).length); return original.apply(this, args); };
+      try { VB.draw(); } finally { renderer.render = original; }
+      return { hidden, restored: groups.every(g => g.visible), triangles: renderer.info.render.triangles };
+    };
+    return { room: await read([3, 4.6, -76.5], [-3, 2.2, -100]),
+      open: await read([0, 3.1, -85], [0, 3.1, -23]),
+      hangar: await read([6, 6, 26], [0, 11, -34]) };
+  });
+  p.ok(occlusion.room.hidden > 0 && occlusion.room.restored && occlusion.room.triangles <= 1460000,
+    'opaque High Crown Ledger room respects existing triangle ceiling and restores groups ' + JSON.stringify(occlusion.room));
+  p.ok(!occlusion.open.hidden && occlusion.open.restored && !occlusion.hangar.hidden && occlusion.hangar.restored,
+    'corridor portal and hangar preserve external groups ' + JSON.stringify([occlusion.open, occlusion.hangar]));
   const saved = await p.evaluate(() => Object.keys(VB.G.flags).filter(k => /interior|furnish/i.test(k)));
   p.ok(!saved.length, 'the fittings add nothing to the save');
 });

@@ -13,7 +13,7 @@ const { V3, THREE } = await import('../js/core.js');
 const { HULL_PLANS } = await import('../js/hull-plans.js');
 const { SERVICE_ROOM_SPECS, serviceRoomRow, serviceRoomBoxes } = await import('../js/orbital-service-rooms.js');
 const { ORBIT_FIT, ORBIT_THEMES, orbitInteriorLayout, orbitSigns, buildOrbitInterior, furnishOrbitPlaces,
-  createOrbitInteriorDressing } = await import('../js/orbit-interiors.js');
+  createOrbitInteriorDressing, enclosedOrbitRoomView } = await import('../js/orbit-interiors.js');
 
 const ids = Object.keys(ORBIT_FIT);
 assert.ok(ids.length >= 17);
@@ -73,7 +73,7 @@ assert.equal(new Set(ids.map(id => ORBIT_FIT[id].title)).size, ids.length);
 // Collision is registered once, in world space, with at most two bay lights.
 const station = (id, x) => {
   const pos = V3(x, 100, 200), group = new THREE.Group(); group.position.copy(pos);
-  return { id, zone: 'space', cap: { alive: true, pos, group }, mouth: V3(x, 63, 265), y: 51, boxes: [], lamps: [] };
+  return { id, zone: 'space', cap: { alive: true, type: "tender", r: 180, pos, group }, mouth: V3(x, 63, 265), y: 51, boxes: [], lamps: [] };
 };
 const places = [station('tallow-transfer', 0), station('orchard-moorings', 5000), station('cinder', 9000)];
 const count = furnishOrbitPlaces(places);
@@ -98,6 +98,31 @@ dressing.update(places, 'space', V3(5000, 60, 270)); assert.equal(dressing.stats
 assert.equal(places[0].cap.group.children.length, 0); assert.ok(released >= 3, 'geometry and sign texture released');
 dressing.update(places, 'city', V3(5000, 60, 270)); assert.equal(dressing.stats().id, null);
 assert.equal(places[1].cap.group.children.length, 0);
+dressing.clear();
+
+// The sole doorway is never dropped from an ordinary view. Prove that
+// distant station render visibility is scoped to a closed-room render call,
+// and that an exception, flight, or another zone cannot leave hulls hidden.
+const testRoom = places[0], camera = new THREE.PerspectiveCamera(62, 960 / 540, .3, 130000);
+camera.position.set(3, 55, 137); camera.lookAt(-3, 53, 130); camera.updateMatrixWorld();
+assert.equal(enclosedOrbitRoomView(testRoom, camera), true);
+dressing.update(places, 'space', camera.position);
+const remote = places[1].cap.group, alreadyHidden = places[2].cap.group;
+alreadyHidden.visible = false;
+dressing.render(places, 'space', 'foot', camera, () => {
+  assert.equal(remote.visible, false); assert.equal(testRoom.cap.group.visible, true);
+  assert.equal(alreadyHidden.visible, false);
+});
+assert.equal(remote.visible, true); assert.equal(alreadyHidden.visible, false);
+assert.throws(() => dressing.render(places, 'space', 'foot', camera, () => { throw Error('render interrupted'); }), /render interrupted/);
+assert.equal(remote.visible, true);
+for (const [zone,mode] of [['space','fly'],['city','foot']]) dressing.render(places, zone, mode, camera, () => assert.equal(remote.visible, true));
+// Door is at local +z. Looking back through it, the outside is visible.
+camera.lookAt(0, 54, 200); camera.updateMatrixWorld();
+assert.equal(enclosedOrbitRoomView(testRoom, camera), false);
+dressing.render(places, 'space', 'foot', camera, () => assert.equal(remote.visible, true));
+camera.position.set(0, 55, 190); camera.lookAt(0, 54, 130);
+assert.equal(enclosedOrbitRoomView(testRoom, camera), false, 'corridor or exterior');
 dressing.clear();
 
 console.log(JSON.stringify({ stations: ids.length, colliders: fitted, worstTriangles: worst }));

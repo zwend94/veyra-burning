@@ -376,6 +376,23 @@ export function furnishOrbitPlaces(places) {
 // Only the facility the camera is near holds meshes. NEAR is past the landing approach, so the
 // station's name reads from outside the mouth.
 const NEAR = 320, FAR = 420;
+// The tender/lighter back room has opaque deck, roof, side and rear walls,
+// and only the 6 x 5m corridor doorway at its front. Cull *other* distant
+// orbital facilities only when the render eye is inside this exact room and
+// its frustum cannot intersect an intentionally conservative doorway box.
+// Never cull through the entrance, during flight or for exterior photographs.
+const frustum = new THREE.Frustum(), clipMatrix = new THREE.Matrix4(), portal = new THREE.Box3();
+export function enclosedOrbitRoomView(pl, camera) {
+  if (!pl?.cap?.alive || !['tender', 'lighter'].includes(pl.cap.type) || !Object.hasOwn(ORBIT_FIT, pl.id)) return false;
+  const [x, y, z] = orbitOrigin(pl), eye = camera.position;
+  if (Math.abs(eye.x - x) >= 21.5 || eye.y - y <= .5 || eye.y - y >= 13.5 || eye.z - z <= -114.5 || eye.z - z >= -76) return false;
+  camera.updateMatrixWorld();
+  clipMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  frustum.setFromProjectionMatrix(clipMatrix);
+  portal.min.set(x - 3.5, y - .35, z - 75.5);
+  portal.max.set(x + 3.5, y + 5.5, z - 71.5);
+  return !frustum.intersectsBox(portal);
+}
 export function createOrbitInteriorDressing() {
   let current = null, group = null, mouth = new THREE.Vector3();
   function clear() {
@@ -396,6 +413,22 @@ export function createOrbitInteriorDressing() {
       const [ox, oy, oz] = orbitOrigin(pl), at = pl.cap.group.position;
       group = buildOrbitInterior(pl.id); group.position.set(ox - at.x, oy - at.y, oz - at.z);
       pl.cap.group.add(group); current = pl; mouth.copy(pl.mouth);
+    },
+    render(places, zone, mode, camera, draw) {
+      if (mode !== 'foot' || current?.zone !== zone || !enclosedOrbitRoomView(current, camera)) return draw();
+      // Outside hulls cannot appear through any pixel of this opaque room.
+      // Keep nearby groups, the current hull, and any already-hidden state;
+      // visibility is restored even if WebGL throws. No simulation or save
+      // state, collision, shadows of the current room or streaming changes.
+      const hidden = [];
+      for (const pl of places) {
+        const cap = pl.cap;
+        if (pl.zone !== zone || cap === current.cap || !cap?.group?.visible ||
+            !cap.pos || !Number.isFinite(cap.r) ||
+            cap.pos.distanceTo(camera.position) <= Math.max(cap.r, 500) + 200) continue;
+        hidden.push(cap.group); cap.group.visible = false;
+      }
+      try { return draw(); } finally { for (const o of hidden) o.visible = true; }
     },
     stats() {
       let draws = 0, triangles = 0;
