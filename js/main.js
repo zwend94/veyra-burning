@@ -113,6 +113,7 @@ import { fountainSlip } from './first-watch.js';
 import { openZenithGames, openZenithDirectory, openZenithCoverage, openZenithExhibit } from './zenith-ui.js';
 import { planetChartRow, chartTravel, chartDirections, INDOORS, CITY_FLOOR, placeLayer, standing, placeGeo, towers, connections, walkJoins, graph, plan } from './mapdata.js';
 import { fleetPlaytest, playtestStorage, acceptsPlaytestSave, fleetPlaytestStart } from './playtest-funding.js';
+import { startingCreditsPreference, prepareStartingCredits } from './starting-credits.js';
 import { createSaves, stow, unstow } from './saves.js';
 import { tickBuffs, CAP, rpgState, itemCount, ITEMS, TREES, DEFS, def as itemDef } from './rpg.js';
 import { rainMesh, updateWeather } from './weather.js';
@@ -151,6 +152,7 @@ const SET = 'veyra-burning-set', cv = document.getElementById('view');
 const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } } };
 Object.assign(G, store.get(SET) || { quality: matchMedia('(pointer:coarse)').matches ? 0 : 2 });
 G.quality = graphicsLevel(G.quality); setMaterialTier(G.quality);
+G.startingCredits = startingCreditsPreference(G.startingCredits);
 G.mapFilter = { places: true, objectives: true, enemies: true, ...G.mapFilter };
 
 window.VBTelemetry?.setContext(() => ({zone:G.zone, registered:!!zoneFor(G.zone), quality:G.quality, mode:G.mode}));
@@ -369,7 +371,7 @@ function openWayfarer(q) {
   ui.wayfarer({location:q.label,context:wayfarerContext,resolve:resolveWayfarer,setWaypoint:entry=>{const w=resolveWayfarer(entry);if(!w)return false;G.waypoint=w;ui.toast('Waypoint: '+w.label,'info');return true;},onClose:()=>{G.frozen=false;audio.pause(false);clearEdges();lock();}});
 }
 const showTitle = () => ui.title({ wayfarerTitle: WAYFARER_TITLE_ACCESS ? ()=>ui.wayfarer({context:()=>({touch:inp.touch})}) : null, canContinue: !!disk.recent(), slots: disk.list, onRestore: n => { const ok = disk.restore(n); setTimeout(showTitle, 0); return ok; }, onNew: n => begin(true, n), onPrologue: fleetTesting ? null : n => begin(true, n, true), fleetTesting, onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
-const saveSet = changed => { setMaterialTier(G.quality); if (G.quality === 0 && playing && G.zone !== 'space') releaseSpaceHulls(); store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey, anonymousMetrics: G.anonymousMetrics === true }); gameplayMetrics.consent(G.anonymousMetrics === true); audio.setVolume(G.volume); if (changed === 'quality' || G._q !== G.quality) { G._q = G.quality; view.reset(); } };
+const saveSet = changed => { setMaterialTier(G.quality); if (G.quality === 0 && playing && G.zone !== 'space') releaseSpaceHulls(); store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey, anonymousMetrics: G.anonymousMetrics === true, startingCredits: startingCreditsPreference(G.startingCredits) }); gameplayMetrics.consent(G.anonymousMetrics === true); audio.setVolume(G.volume); if (changed === 'quality' || G._q !== G.quality) { G._q = G.quality; view.reset(); } };
 let zoneStarted = 0;
 const zones = createZoneSession({ state: G, onError: reportWorldLoad, hooks: {
   depart(from) {
@@ -1221,7 +1223,7 @@ function begin(fresh, n, withPrologue = false) {
   if (sceneCheckpoint === 'briefing') void zones.prepare('kharuun');
   const zone = sceneCheckpoint ? prologueRequiredZone(sceneCheckpoint) : s && savedPlace(G.places, s.last, s.lastZone)?.zone;
   audio.init(); audio.setVolume(G.volume);
-  const start = () => beginPrepared(nextSlot, s, sceneCheckpoint, fresh && withPrologue, testStart);
+  const start = () => beginPrepared(nextSlot, s, sceneCheckpoint, fresh && withPrologue, testStart, fresh && !fleetTesting);
   if (!zone) return start();
   startingCampaign = true;
   // Once the save is unpacked, only a fresh page clears it from the game. It
@@ -1232,12 +1234,13 @@ function begin(fresh, n, withPrologue = false) {
   if (typeof started?.finally !== 'function') { startingCampaign = false; return started; }
   return started.finally(() => { startingCampaign = false; });
 }
-function beginPrepared(nextSlot, s, sceneCheckpoint, newPrologue, testStart) {
+function beginPrepared(nextSlot, s, sceneCheckpoint, newPrologue, testStart, freshOrdinary) {
   campaignFilm.cancel();wayfarer.clear();
   releaseApronTransit(); releaseCityTransport();
   slot = nextSlot;
   disk.setLast(slot); disk.keep(slot);
   if (s) { unstow(s, CAP, e => itemDef(e?.id)?.kind !== 'quest'); for (const k of FIELDS) if (s[k] != null) G[k] = s[k]; env.t = s.t ?? .19; } else env.t = .19;
+  prepareStartingCredits(G.flags, freshOrdinary);
   rpgFromSave(s ? s.rpgx : undefined); commerce.clean(G.flags); applyCoat();
   if (G.flags.won) { caps.meridian.alive = false; caps.meridian.group.visible = false; }
   playing = true;

@@ -13,6 +13,7 @@ import { UI_THEME as T, BLIP_COLORS as BLIP, uiAlpha as alpha } from './ui-theme
 import { audio } from './audio.js';
 import { createImmersionPresentation } from './immersion-presentation.js';
 import { wayfarerScreen } from './wayfarer-ui.js';
+import { DEFAULT_STARTING_CREDITS, MAX_STARTING_CREDITS, parseStartingCredits, startingCreditsPreference } from './starting-credits.js';
 import { mapScreen } from './mapui.js';
 import { coachDismiss } from './coach.js';
 import { flightMarkerPosition } from './flight-hud.js';
@@ -823,6 +824,24 @@ function settings(arg) {
       paint();
     }
   }
+  $('h3', '', body, 'Gameplay');
+  const cr = $('div', 'row starting-credits-row', body), crLabel = $('label', '', cr, 'Starting Credits');
+  const crInput = $('input', 'starting-credits', crLabel);
+  crInput.type = 'text'; crInput.inputMode = 'numeric'; crInput.pattern = '[0-9]+'; crInput.autocomplete = 'off';
+  crInput.setAttribute('aria-label', 'Starting Credits'); crInput.value = String(startingCreditsPreference(G.startingCredits));
+  const crStatus = $('p', 'note', body); crStatus.setAttribute('aria-live', 'polite');
+  const crHelp = 'One-time grant when a new ordinary campaign finishes the tutorial. Does not change existing balances or fleet playtest funds.';
+  const paintStarting = () => { crInput.setAttribute('aria-invalid', 'false'); crStatus.textContent = crHelp; };
+  const applyStarting = () => {
+    const value = parseStartingCredits(crInput.value);
+    if (value === null) { crInput.setAttribute('aria-invalid', 'true'); crStatus.textContent = 'Enter a whole number from 0 to ' + MAX_STARTING_CREDITS.toLocaleString('en-US') + '. Your previous preference is unchanged.'; return; }
+    set('startingCredits', value); crInput.value = String(value); paintStarting();
+  };
+  crInput.addEventListener('change', applyStarting);
+  crInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyStarting(); } });
+  button(cr, 'Apply', 'btn seg', applyStarting);
+  button(cr, 'Reset to default', 'btn seg', () => { crInput.value = String(DEFAULT_STARTING_CREDITS); applyStarting(); });
+  paintStarting();
   const hr = $('div', 'row', body); $('span', '', hr, 'Tips for new players');
   const hb = button(hr, '', 'btn seg', () => { set('hints', G.hints === false); paintH(); });
   const paintH = () => { const on = G.hints !== false; hb.textContent = on ? 'On' : 'Off'; hb.setAttribute('aria-pressed', on); };
