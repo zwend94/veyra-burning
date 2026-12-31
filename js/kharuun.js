@@ -85,7 +85,7 @@ function paintKharuun(x,y,z,c,detailed=true){
 }
 // The active approach disc is much larger than its remote sibling. Its
 // local texture now reaches the remote High width and is still lazy/disposed.
-paintKharuun.orbitalArt=Object.freeze({width:512});
+paintKharuun.orbitalArt=Object.freeze({width:512,localDetail:Object.freeze({relief:1.25,grain:.55,clouds:Object.freeze([.33,.32,2,.0022]),color:0xedd0a4})});
 function globe(quality,paint=paintKharuun){return createLocalGlobe(KR,center,{paint,air:[.86,.62,.42],dusk:[.82,.3,.14],glow:[1.1,.7,.36]},quality);}
 // The film owns this globe and shares it between its two views. Preserve
 // its exact original paint, 256px map and geometry (no approach-map preload).

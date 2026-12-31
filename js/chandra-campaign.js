@@ -11,6 +11,7 @@ import {narrativeOffers,narrativeAdvance,narrativeObjective,narrativeCues,narrat
 import {state,advance,STEPS,SITES,ZONE,CAPITAL,height} from './chandra-data.js';
 import {createStory} from './chandra-story.js';
 import {greeting} from './chandra-story-people.js';
+import {hearingLine,hearingObjective,hearingJournal,accountabilityLead} from './chandra-hearing-voice.js';
 
 import './chandra-civic-catalog.js';
 const CAST={
@@ -63,8 +64,8 @@ export function createChandraCampaign(createFold,hooks={}){
     const h=G.api.interact({zone:ZONE,footOnly:true,pos,r:3.5,label,f:()=>{if(near(pos))fn();}});
     handles.push(h);return h;
   };
-  function commit(site,action){
-    if(!near(point(site)))return;
+  function commit(site,action,session,expectedStep){
+    if(disposed||G.flags!==session||state(G.flags).step!==expectedStep||!near(point(site)))return;
     const r=advance(G.flags,site,action);
     if(!r)return;
     story.react(action);
@@ -73,7 +74,8 @@ export function createChandraCampaign(createFold,hooks={}){
     if(r.credits)grant({credits:r.credits},'chandra-act-'+r.step);
     if(r.xp)addXp(r.xp,'Chandra public commission');
     if(r.step===1)hooks.claimCarriage?.();
-    if(r.step===9){stand('traders',3);note('The Votive assembly recorded the local reform and the public objection.');applyChandraMarketTerms(G.flags,state(G.flags));}
+    const entry=hearingJournal(action,state(G.flags));if(entry)note(entry);
+    if(r.step===9){stand('traders',3);applyChandraMarketTerms(G.flags,state(G.flags));}
     G.api.save();ui.toast(r.step===9?'The reform is on record.':'Your evidence is entered in the docket.','good');
   }
   let disposed=false;
@@ -100,10 +102,11 @@ export function createChandraCampaign(createFold,hooks={}){
     if(site==='residence')return residence();
     const f=state(G.flags), entry=STEPS[f.step], speaker=CAST[site],opts=[leave];
     let text=greeting(site,G.flags)||'The public docket is open during the hearing.';
-    if(entry?.[2]===site){const [line,choices]=DIALOG[f.step];text=line;opts.unshift(...choices.map(([t,a])=>({t,f:()=>commit(site,a)})));}
+    if(entry?.[2]===site){const session=G.flags,expectedStep=f.step,[line,choices]=DIALOG[expectedStep];text=hearingLine(expectedStep,f)||line;opts.unshift(...choices.map(([t,a])=>({t,f:()=>commit(site,a,session,expectedStep)})));}
     else if(f.step===9){
-      text+=' '+(f.response==='publish'?'“The vendor appealed the publication. We kept both copies, theirs and ours.”':'“Every party has signed the mediated account, and the late copy is out.”');
-      text+=' '+(f.reform==='review'?'“The review office has the ledger. Its first report will be public.”':'“The emergency powers have an end date, and the date is on the public calendar.”');
+      // The existing person-specific memories own return dialogue. Only add
+      // the actionable accountability hint at the office that can file it.
+      text+=accountabilityLead(site,f);
       if(!f.accountability&&((site==='archive'&&f.reform==='review')||(site==='ministry'&&f.reform==='sunset'))){
         const a=f.reform;
         opts.unshift({t:a==='review'?'Witness the independent review docket':'Enter the sunset deadline',f:()=>{
@@ -208,7 +211,7 @@ export function createChandraCampaign(createFold,hooks={}){
   function optionalMarker(f){const q=narrativeObjective(f,SITES);return q?{pos:point(q.site),label:q.title}:null;}
   return {
     update(dt){const me=G.api.playerPos?.();for(const g of cast){g.visible=!!me&&g.position.distanceToSquared(me)<165**2;if(g.visible)animatePerson(g,{talk:0},dt);}fold.update(dt);story.update(dt);},
-    objective(){const f=state(G.flags),e=STEPS[f.step];return e?{title:e[0],text:e[1]}:f.service?{title:'Public Service',text:f.service==='assigned'?serviceDuty(f).task:'Return to the public witness table.'}:['lakecrest','orchard','return'].includes(f.liaison)?{title:'Liaison Copies',text:f.liaison==='return'?'Return to Liaison Court.':'Deliver the copy to '+(f.liaison==='lakecrest'?'Lakecrest.':'Orchard Rise.')}:story.objective()||narrativeObjective(f,SITES)||fold.objective();},
+    objective(){const f=state(G.flags),e=STEPS[f.step];return e?{title:e[0],text:hearingObjective(f.step,f)||e[1]}:f.service?{title:'Public Service',text:f.service==='assigned'?serviceDuty(f).task:'Return to the public witness table.'}:['lakecrest','orchard','return'].includes(f.liaison)?{title:'Liaison Copies',text:f.liaison==='return'?'Return to Liaison Court.':'Deliver the copy to '+(f.liaison==='lakecrest'?'Lakecrest.':'Orchard Rise.')}:story.objective()||narrativeObjective(f,SITES)||fold.objective();},
     marker(){const f=state(G.flags),e=STEPS[f.step];return e?{pos:point(e[2]),label:e[1]}:f.service?{pos:point(f.service==='assigned'?serviceDuty(f).site:'service'),label:'Public service'}:['lakecrest','orchard','return'].includes(f.liaison)?{pos:point(f.liaison==='return'?'embassy':f.liaison),label:'Liaison Copies'}:story.marker()||optionalMarker(f)||fold.marker();},
     dispose(){disposed=true;story.dispose();fold.dispose();for(const h of handles)h.remove();for(const g of cast)g.removeFromParent();}
   };
