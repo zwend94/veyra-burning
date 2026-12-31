@@ -408,6 +408,25 @@ Twelve Poly Haven CC0 models, simplified by `tools/build-intake-assets.mjs`, sta
 | `quarters-sofa-medium` | Mounted | Near-field detail of `quarters-sofa` at Footings [20.6,41.4]; 2,300 triangles / 1 draws. |
 | `quarters-sofa-high` | Mounted | Near-field detail of `quarters-sofa` at Footings [20.6,41.4]; 2,728 triangles / 1 draws. |
 
+## Capital ship decks, hulls and orbit counters (documented exception)
+
+Eleven capital hulls (`js/capital-hulls.js`), their rooms (`js/capital-deck.js`) and the register desks, shop counters and exterior equipment of the five civilian orbit stations (`js/orbit-content.js`) are native `Kit` geometry. They reuse the walkable owned-ship hangar, the station hulls and the orbit, merchant and docking registries; no new asset file is added.
+
+### Free-resource justification: capital fittings
+
+Level 1 (reuse of native systems) for everything with an existing owner, level 5 (native geometry) for the fittings. The station exteriors reuse the tender and lighter docks. Their working equipment uses the same batched Kit and streaming scope as the counters, keeping the authored dock and approach clear. The modular Space Kit pieces do not supply these station-specific forms on the existing dock footprint. Nothing was downloaded.
+
+| Considered | Licence evidence | Why not used |
+|---|---|---|
+| Registered `cargo-crate`, `-medium`, `-high` | `assets/manifest.json`, Apache-2.0 | 3 draws each; a hold or warehouse needs many crates of differing size, while deck crates merge into the hull's own buffers |
+| Registered `street-tree` | `assets/manifest.json`, Apache-2.0 | a Halden street tree; one draw and an asset lease per plant against beds that otherwise add no draws |
+| Registered `chandra-garden-arcade` | `assets/manifest.json`, Apache-2.0 | a Chandra civic structure, not a shipboard planter |
+| [Kenney Space Kit](https://opengameart.org/content/space-kit-remade) | CC0 stated on that page; the licence inside the archive was not checked | modular station and vehicle pieces; the rooms need furniture built to authored collision and walking lanes, in each hull's own palette |
+| [Quaternius Ultimate Modular Sci-Fi](https://quaternius.com/packs/ultimatemodularscifi.html) | CC0 on the creator's pack page | environment props needing conversion and a lease per type; same collision and palette reasons |
+| [Poly Haven planter box](https://polyhaven.com/a/planter_box_01) and [medical box](https://polyhaven.com/a/medical_box) | CC0 ([terms](https://polyhaven.com/license)) | textured, worn workshop style that does not match a ship interior, with textures to pay for per model |
+
+A later art pass may replace individual fittings with registered GLBs where the draw and texture budgets allow.
+
 ## Original settlement craft
 
 Modelled in Blender by `tools/blender/craft.py`, built by `tools/build-craft-assets.mjs`.
@@ -594,3 +613,17 @@ Built by `tools/forge/civic.mjs` through `tools/build-forge-assets.mjs`; outline
 | `tavern-bar-medium` | Mounted | Near-field detail of `tavern-bar` where that model already stands; 2,494 triangles / 3 draws. |
 | `zenith-retail-counter-high` | Mounted | Near-field detail of `zenith-retail-counter` where that model already stands; 6,434 triangles / 3 draws. |
 | `zenith-retail-counter-medium` | Mounted | Near-field detail of `zenith-retail-counter` where that model already stands; 2,566 triangles / 3 draws. |
+
+## CC0 building parts on Veyra's near facades
+
+Seven Poly Haven models, copied by `js/wall-fittings.js` into each district's own two meshes, so a copy adds triangles and no draw. How they are built and placed: [fittings](../tools/fittings/README.md).
+
+| Asset | Status | Native placement |
+|---|---|---|
+| `wall-aircon` | Mounted | Copied into near facades: under windows in the Sump and Glass Market, on Keelside shanties and the Anchorage terminal; 796 triangles / 2 draws. |
+| `wall-duct` | Mounted | Copied into near facades: climbing the Sump's tenements and along the Foundry's rolling mill; 118 triangles / 1 draws. |
+| `wall-pipe` | Mounted | Copied into near facades: risers up the rolling mill's outer walls; 90 triangles / 2 draws. |
+| `wall-shutter` | Mounted | Copied into near facades: closed shops and windows in Glass Market and the Sump; 80 triangles / 1 draws. |
+| `wall-shutter-small` | Mounted | Copied into near facades: closed windows in the Sump and on Keelside shanties; 104 triangles / 1 draws. |
+| `wall-cabinet` | Mounted | Copied into near facades: against the rolling mill, the Anchorage terminal and both hangars; 332 triangles / 2 draws. |
+| `wall-lamp` | Mounted | Copied into near facades: beside doors in the Sump, Foundry office and Anchorage terminal, on the hangars and down the Quiet Ward's yard walls; 344 triangles / 2 draws. |

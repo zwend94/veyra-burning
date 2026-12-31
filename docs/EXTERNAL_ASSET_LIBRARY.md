@@ -90,3 +90,13 @@ The `KayKit-Game-Assets` GitHub user (already trusted here for `KayKit-Space-Bas
 The rest of the `KayKit-Game-Assets` org (10 repos total) was listed but not individually opened: `KayKit-Medieval-Hexagon-Pack-1.0`, `KayKit-Character-Pack-Skeletons-1.0`, `KayKit-Halloween-Bits-1.0`, `KayKit-Restaurant-Bits-1.0`, `KayKit-Dungeon-Remastered-1.0`, `KayKit-Furniture-Bits-1.0`, `KayKit-City-Builder-Bits-1.0`, `KayKit-Prototype-Bits-1.0` — none of their names suggest sci-fi wearable equipment, so none were opened. `shorepine/kenney`'s `3d/` subfolders are still unenumerated.
 
 **Conclusion after three passes:** two cleanly verified CC0 candidates now exist (Quaternius "Modular Character Outfits – Fantasy", and this KayKit Adventurers pack), both rigged/skinned stylised-fantasy character packs with no separate wearable-armour pieces, neither sci-fi-styled, neither usable by the existing static-asset importer. Free sci-fi *vehicle and weapon* CC0 props are plentiful (the Quaternius gun pack above); free sci-fi *character armour/apparel* specifically was not found despite three targeted passes across quaternius.com's full catalog and the GitHub mirrors this project already trusts. Treat this as a genuine scarcity, not a search failure: further passes should either broaden to Sketchfab's CC0/CC-BY filter (not yet tried, needs a session that can reach it) or accept that a sci-fi look here means re-texturing/recolouring a stylised-fantasy rig (one of the two candidates above) rather than finding an already-sci-fi one, on top of the not-yet-built rig-retarget work either way.
+
+## Ship-interior candidates (30 Dec 2026)
+
+Seen while furnishing the capital ships; none downloaded or wired in. Why they were not used: [capital fittings](ASSET_UTILIZATION.md#free-resource-justification-capital-fittings).
+
+| Source | Licence evidence | Note |
+|---|---|---|
+| [Kenney Space Kit 2.0](https://opengameart.org/content/space-kit-remade) | CC0 on the page; archive licence unchecked | station, corridor and vehicle pieces |
+| [Quaternius Ultimate Modular Sci-Fi](https://quaternius.com/packs/ultimatemodularscifi.html) | CC0 on the pack page | interior props |
+| [Poly Haven `planter_box_01`](https://polyhaven.com/a/planter_box_01), [`medical_box`](https://polyhaven.com/a/medical_box) | CC0 ([terms](https://polyhaven.com/license)) | textured props |

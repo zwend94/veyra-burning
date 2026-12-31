@@ -27,7 +27,7 @@ export function blenderJson(script, args) {
 // moves, grows or lifts the model. `keep` writes only the named tiers (a model too small to cut). `slack` is how far a tier may be stretched
 // to get there before it counts as a modelling mistake.
 export async function writeTiers(id, folder, tiers, { check = false, grime = .12, slack = Infinity, keep } = {}) {
-  const full = bounds(tiers.high), size = full.map(([a, b]) => b - a);
+  const full = bounds(tiers.high ?? tiers.low), size = full.map(([a, b]) => b - a);
   const box = [[-size[0] / 2, size[0] / 2], [0, size[1]], [-size[2] / 2, size[2] / 2]];
   // Material slots must be the same at every tier.
   const present = SLOTS.map((_, s) => Object.values(tiers).every(f => f.some(t => t[2] === s)));

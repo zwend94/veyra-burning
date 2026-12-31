@@ -1635,6 +1635,34 @@
     "status": "Mounted",
     "locations": "Near-field detail of `kharuun-seed-rack` at Aureate Terrace, [1628,572]; 4,796 triangles / 3 draws."
   },
+  "wall-aircon": {
+    "status": "Mounted",
+    "locations": "Copied into near facades: under windows in the Sump and Glass Market, on Keelside shanties and the Anchorage terminal; 796 triangles / 2 draws."
+  },
+  "wall-duct": {
+    "status": "Mounted",
+    "locations": "Copied into near facades: climbing the Sump's tenements and along the Foundry's rolling mill; 118 triangles / 1 draws."
+  },
+  "wall-pipe": {
+    "status": "Mounted",
+    "locations": "Copied into near facades: risers up the rolling mill's outer walls; 90 triangles / 2 draws."
+  },
+  "wall-shutter": {
+    "status": "Mounted",
+    "locations": "Copied into near facades: closed shops and windows in Glass Market and the Sump; 80 triangles / 1 draws."
+  },
+  "wall-shutter-small": {
+    "status": "Mounted",
+    "locations": "Copied into near facades: closed windows in the Sump and on Keelside shanties; 104 triangles / 1 draws."
+  },
+  "wall-cabinet": {
+    "status": "Mounted",
+    "locations": "Copied into near facades: against the rolling mill, the Anchorage terminal and both hangars; 332 triangles / 2 draws."
+  },
+  "wall-lamp": {
+    "status": "Mounted",
+    "locations": "Copied into near facades: beside doors in the Sump, Foundry office and Anchorage terminal, on the hangars and down the Quiet Ward's yard walls; 344 triangles / 2 draws."
+  },
   "workshop-tool-chest": {
     "status": "Mounted",
     "locations": "Footings [-124.6,105.4]; 900 triangles / 2 draws."

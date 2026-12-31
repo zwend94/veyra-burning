@@ -73,7 +73,7 @@ const oldBunk=state.handles.find(h=>h.label==='Rest in your bunk');
  state.api=oldApi;state.player=oldPlayer;state.heat=oldHeat;state.fight=oldFight;state.skip=oldSkip;Object.assign(ui,was);
  console.log('ok private bunk live mount and exact request across import/fade, stale slot/player/world/mount and unsafe state denied, valid refill and single save');
 }
-assert.equal(state.places.length,1);assert.equal(state.handles.length,3);
+assert.equal(state.places.length,1);assert.equal(state.handles.length,4);assert.deepEqual(state.handles.map(h=>h.label.replace(/corvette|frigate/,'ship')).sort(),['Open the ship\'s office','Open your ship hangar','Plot a capital passage','Rest in your bunk']);
 assert.equal(cap.group.parent,zoneRoot('space'));assert.equal(savedPlace(state.places,CAPITAL_BERTH,'space'),pl);
 assert.equal(dockDecision(pl,state).ok,true);assert.equal(dockDecision(pl,{...state,zone:'kharuun-orbit'}).ok,false);
 assert.equal(chartFacility(CAPITAL_BERTH,cap,CAPS[CAPITAL_BERTH]).id,CAPITAL_BERTH);
@@ -101,7 +101,7 @@ assert.equal(caps[CAPITAL_BERTH],undefined);assert.equal(CAPS[CAPITAL_BERTH],und
 assert.equal(groundAt(p.x,p.y+2,p.z),-Infinity);
 facility.sync('space');assert.equal(state.places.length,1);assert.equal(activeCapital(state),'sentinel');
 assert.equal(oldBunk.f(),false,'obsolete mounted bunk handle cannot act after remount of same hull');
-facility.sync('space');assert.equal(state.places.length,1);assert.equal(state.handles.length,3);
+facility.sync('space');assert.equal(state.places.length,1);assert.equal(state.handles.length,4);
 const remoteCaps={};registerOrbit({zone:'kharuun-orbit',capitals:()=>remoteCaps});
 state.api.dockedAt=()=>CAPITAL_BERTH;
 assert.equal(facility.relocate('kharuun-orbit'),true);
@@ -131,7 +131,7 @@ const inspectCorvette=({cap,pl},label)=>{
 };
 inspectCorvette(way,'Wayfarer');
 assert.equal(facility.deploy('sentinel',yard),true);assert.equal(activeCapital(state),'sentinel');assert.equal(way.cap.group.parent,null);
-assert.equal(state.credits,325000);assert.equal(state.places.length,1);assert.equal(state.handles.length,3);
+assert.equal(state.credits,325000);assert.equal(state.places.length,1);assert.equal(state.handles.length,4);
 state.api.dockedAt=()=>CAPITAL_BERTH;assert.equal(facility.relocate('kharuun-orbit'),true);
 G.zone='kharuun-orbit';state.zone='kharuun-orbit';const ky={id:'copper-ledger',zone:'kharuun-orbit'};
 state.api.dockedAt=()=>ky.id;
@@ -142,7 +142,7 @@ const bastion=facility.berth;assert.ok(bastion.cap.name.startsWith('Bastion'));a
 inspectCorvette(bastion,'Bastion');
 assert.equal(facility.deploy('sentinel',ky),true);assert.equal(bastion.cap.group.parent,null);
 assert.equal(activeCapital(state),'sentinel');assert.equal(capitalStoredLocation(state,'bastion'),'kharuun-orbit');
-assert.equal(state.credits,130000);assert.equal(state.places.length,1);assert.equal(state.handles.length,3);
+assert.equal(state.credits,130000);assert.equal(state.places.length,1);assert.equal(state.handles.length,4);
 assert.equal(cleanCapitalFleet(JSON.parse(JSON.stringify(state.flags.capitalFleet))).owned.bastion.zone,'kharuun-orbit');
 const extraCaps={};for(const zone of CAPITAL_ZONES.filter(z=>!['space','kharuun-orbit'].includes(z))){
   const local=extraCaps[zone]={};registerOrbit({zone,capitals:()=>local});
@@ -156,7 +156,7 @@ for(const origin of CAPITAL_ZONES){
   for(const destination of CAPITAL_ZONES.filter(z=>z!==origin)){
     assert.ok(facility.relocate(destination),origin+' → '+destination);
     state.zone=G.zone=destination;voyages++;
-    assert.equal(capitalLocation(state),destination);assert.equal(state.places.length,1);assert.equal(state.handles.length,3);
+    assert.equal(capitalLocation(state),destination);assert.equal(state.places.length,1);assert.equal(state.handles.length,4);
     const p=facility.berth.pl.pads[0];assert.equal(groundAt(p.x,p.y+2,p.z),p.y);
     if(destination!=='space')assert.equal(facility.chart(destination).id,CAPITAL_BERTH);
     assert.ok(facility.relocate(origin));state.zone=G.zone=origin;

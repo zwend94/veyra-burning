@@ -14,6 +14,7 @@ const VIEWS = { over: [[150, 75, 150], [0, 8, 0]], street: [[32, 2.4, 96], [44, 
   try {
     await p.startHalden();
     await p.evaluate(n => { VB.G.quality = n; VB.remake(); }, +q);
+    await p.evaluate(async () => (await import('/js/wall-fittings.js')).loadFittings()); // so every picture has the free parts
     if (plain) await p.evaluate(async () => { const F = await import('/js/district-facades.js'); F.REACH.fill(0); F.releaseFacades(); });
     for (const id of ids ? ids.split(',') : ALL) {
     const kinds = await p.evaluate(async id => [...new Set((VB.G.places.find(x => x.id === id).masses || []).map(m => m.kind))].filter(k => k !== 'tower'), id);
