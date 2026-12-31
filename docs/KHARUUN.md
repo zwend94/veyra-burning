@@ -9,6 +9,9 @@ This document is the planetary design for all six regions and the five-act campa
 
 **The Dry Line and The Price of Water — narrative refinement.** Hadda distinguishes reopening Ashwater's feed from earning future water rights; a read-only scarcity conversation clarifies the cistern and the links to Verdant Wells. The existing public meter-removal or concealed-account choice persists in her words and journal. In Act II Ondrea's claims are explicitly disputed until witnessed, Pike explains the canal account, and Dael negotiates an existing Redscar daily allotment. Repeated dialogue and earned records acknowledge each settlement without asserting ancient origins, permanent water ownership, or new Hush knowledge. Existing quest IDs, fees, reward amounts, standing, encounters, progression and saves are unchanged. This is a local narrative slice, not environmental/campaign completion.
 
+**Forgotten Reach, Irongrave’s Ledger and the water sitting — narrative refinement.** The existing three observations remain independently witnessed and never identify a builder or water source. Maera’s concern is a real water claim in a licensed record, while Tev must correct his own report. Three custody arrangements explain consent, equal copies or anonymous licensing and are acknowledged in the journal and later conversation. Local freight witnesses and the verifier distinguish a billing discrepancy from a claim about a culprit. Each existing remedy and water settlement explains its actual consequences, including the already implemented maintenance adjustments on specific goods, with the largest 10% factor benefit to Glass, Redscar or Irongrave according to the saved outcome; local witnesses describe their own terms and already recorded requests. No additional price logic, payout, progression or state authority exists. This refines the existing narrative, not geography, assets or full campaign verification.
+
+
 
 ## The six regions (provisional names)
 

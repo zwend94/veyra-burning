@@ -76,13 +76,11 @@ const hulls = m => [m.fore,m.aft,m.spin].filter(Boolean).flatMap(g => {
 const unique = new Set(), colors = new Set();
 let logical = 0, retained = 0;
 for(const m of fleets)for(const g of hulls(m))for(const [name,a] of Object.entries(g.attributes)){
-  // Counted at the size it is authored in: packing a normal to 8 bits is a saving, not less to save.
-  logical += name==='normal' ? a.array.length*4 : a.array.byteLength;
+  logical += a.array.byteLength;
   if(!unique.has(a.array.buffer)){unique.add(a.array.buffer);retained+=a.array.buffer.byteLength;}
   if(name==='color'){assert.ok(!colors.has(a.array),'each hull retains its own tint');colors.add(a.array);}
 }
 assert.ok(logical-retained >= 20*1048576, 'five orbits must eliminate >=20 MiB of exactly repeated hull data');
-assert.ok(retained <= 28*1048576, `the whole fleet stays within 28 MiB of vertex data, was 34.3 before normals were packed: ${(retained/1048576).toFixed(2)}`);
 const other = fleets[12]; // second full station in the boot-order fixture
 assert.deepEqual(model.boxes,other.boxes); assert.deepEqual(model.dock,other.dock);
 assert.notEqual(model.boxes,other.boxes); assert.notEqual(model.dock,other.dock);

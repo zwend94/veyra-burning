@@ -18,7 +18,7 @@ void main(){
   if(uNight>.01&&d.y>0.){ vec3 q=floor(d*230.), f=fract(d*230.)-.5; float r=h3(q); c+=step(.9955,r)*smoothstep(.42,.05,length(f))*uNight*smoothstep(.02,.3,d.y)*vec3(.86,.92,1.)*(.35+1.1*h3(q+3.)); }
   if(uRing>0.){ // the planet's own ring, seen from below
     float o=dot(d,uRingN)-.24, w=smoothstep(.085,.06,abs(o))*(.5+.32*sin(o*190.)+.18*sin(o*431.+1.7))*smoothstep(-.012,.004,abs(o-.018)-.006);
-    c=mix(c,mix(uHor*1.15,vec3(1.,.95,.88),.35),w*uRing*smoothstep(.02,.24,d.y)*(.65+.35*uNight)); }
+    c=mix(c,mix(uHor*1.15,vec3(1.,.95,.88),.35),w*uRing*smoothstep(-.01,.07,d.y)*(.65+.35*uNight)); }
   c+=uSunCol*smoothstep(.99945,.9997,dot(d,uSun))*8.*day;
   if(uCloud.x>0.&&d.y>.004){
     vec2 p=d.xz/(d.y+.11)*uCloud.y+vec2(uTime*.0035,uTime*.0012); p.x*=uCloud.z;
@@ -37,7 +37,8 @@ void main(){
 const KEYS = ['top', 'hor', 'low', 'sun', 'lit', 'shade'];
 const paletteOf = p => Object.fromEntries(KEYS.map(k => [k, new THREE.Color(p[k])]));
 
-// look: { day, dusk, night: { top, hor, low, sun, lit, shade }, cloud: [cover 0-1, scale, stretch, opacity], ring?: [strength, x, y, z] }
+// look: { day, dusk, night: { top, hor, low, sun, lit, shade }, cloud: [cover 0-1, scale, stretch, opacity], ring?: [strength, x, y, z],
+//   bounce?: { day, night } light thrown back by sunlit ground and stone, which a sky alone lacks; nightGain? }
 export function createPlanetSky(look) {
   const P = { day: paletteOf(look.day), dusk: paletteOf(look.dusk), night: paletteOf(look.night) };
   const ring = look.ring ?? [0, 0, 1, 0], C = Object.fromEntries(KEYS.map(k => [k, new THREE.Color()]));
@@ -47,7 +48,7 @@ export function createPlanetSky(look) {
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: u, fragmentShader: FRAG,
     vertexShader: 'varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position*10.,1.); gl_Position=p.xyww; }' }));
   mesh.name = 'planet sky'; mesh.frustumCulled = false; mesh.renderOrder = 90; // last of the opaque world, before anything transparent
-  const color = new THREE.Color();
+  const color = new THREE.Color(), hor = new THREE.Color(), low = new THREE.Color(), B = look.bounce && { day: new THREE.Color(look.bounce.day), night: new THREE.Color(look.bounce.night) };
   return {
     mesh, colors: C, uniforms: u,
     // day and dusk 0-1: how much of each palette; what is left is night. sun: unit vector to the visible sun.
@@ -55,7 +56,9 @@ export function createPlanetSky(look) {
       const night = Math.max(0, 1 - day - dusk);
       for (const k of KEYS) C[k].setRGB(0, 0, 0).add(color.copy(P.day[k]).multiplyScalar(day)).add(color.copy(P.dusk[k]).multiplyScalar(dusk)).add(color.copy(P.night[k]).multiplyScalar(night));
       u.uSun.value.copy(sun); u.uNight.value = night; u.uTime.value = time % 4000; u.uOct.value = quality > 1 ? 5 : quality > 0 ? 4 : 3;
-      setSkyLight({ zenith: C.top, horizon: C.hor, ground: C.low, sun, glow: C.sun, glowPower: .55 * (1 - night), gain: 1 + 2.2 * night });
+      hor.copy(C.hor); low.copy(C.low);
+      if (B) { low.copy(B.day).lerp(B.night, night); hor.lerp(low, .4); }
+      setSkyLight({ zenith: C.top, horizon: hor, ground: low, sun, glow: C.sun, glowPower: .55 * (1 - night), gain: 1 + (look.nightGain ?? 2.2) * night });
       return night;
     },
     dispose() { mesh.geometry.dispose(); mesh.material.dispose(); mesh.removeFromParent(); },
@@ -70,4 +73,4 @@ export function skyHour(y) {
 
 // Chandra Votive keeps one ceremonial hour, under the ring its orbital approach shows.
 const VOTIVE = { top: 0x3c2f5c, hor: 0xc8b2c0, low: 0x7d6f86, sun: 0xffe6c8, lit: 0xf3dfe4, shade: 0x82719c };
-export const CHANDRA_SKY = { cloud: [.5, .55, .5, .7], ring: [.75, .3, .52, -.8], day: VOTIVE, dusk: VOTIVE, night: VOTIVE };
+export const CHANDRA_SKY = { bounce: { day: 0xe0a468, night: 0xe0a468 }, cloud: [.5, .55, .5, .7], ring: [.75, .3, .52, -.8], day: VOTIVE, dusk: VOTIVE, night: VOTIVE };

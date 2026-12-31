@@ -111,3 +111,23 @@ assert.equal(filmMap.width,256);assert.equal(filmMap.height,128);
 assert.equal(filmGlobe.geometry.index.count/3,12500);
 assert.equal(createHash('sha256').update(filmMap.data).digest('hex'),'fca8e775200ffa873e3602a8238066c1863a7cc835715cf02b070ec8d2d2a542','original cinematic map bytes retained exactly');
 filmGlobe.material.dispose();filmGlobe.geometry.dispose();
+
+// #551 local-only recovered shading is strictly additive to the authoring map.
+// No geographic shader UV warp, height texture, extra draw or remote/cine shader.
+assert.equal(filmGlobe.material.uniforms.uSurface,undefined,'the cinematic uses the exact legacy surface shader');
+assert.ok(view.group.children.every(m=>!m.material.uniforms.uSurface),'distant discs keep their existing shader');
+for(const id of ['kharuun','elyndra','chandra']){
+ const p=planets.find(q=>q.id===id),original=G.time;
+ for(const q of [0,1,2,3]){
+  const g=createLocalGlobe(p.celestial.radius,p.center,p.celestial,q),m=g.material;
+  assert.equal(m.defines.OCTAVES,[2,3,4,5][q]);assert.equal(m.defines.RELIEF,[1,2,2,3][q]);
+  assert.equal(Object.values(m.uniforms).filter(u=>u.value?.isTexture).length,1);
+  assert.ok(m.fragmentShader.includes('length(fwidth(N))'),'detail derivative-filtered');
+  assert.ok(!m.fragmentShader.includes('uTerrain'),'no coast recut or new height texture');
+  assert.equal(g.children.length,id==='chandra'?2:1,'same atmosphere and original ring as #542');
+  G.time=47;g.onBeforeRender();assert.equal(m.uniforms.uTime.value,47);G.time=original;
+  let disposed=0;m.uniforms.uMap.value.addEventListener('dispose',()=>disposed++);
+  m.dispose();m.dispose();g.geometry.dispose();assert.equal(disposed,1);
+ }
+}
+console.log('Local-only quality-scaled surface shading, exact original geometry/rings/maps and lifecycle verified.');

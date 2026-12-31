@@ -16,7 +16,7 @@ const C={stone:0xe6dcc3,trim:0xb19a61,jade:0x356c65,night:0x29444c,roof:0x254941
 export function buildHabesScene(){
  const group=new THREE.Group(),boxes=[],K=new Kit(),o={flat:true},ownedMaterials=[],fallbacks=new Map();
  // Habes has a local coastal sky rather than the industrial city's: high streaked cloud over a pale marine horizon.
- const sky=createPlanetSky({cloud:[.62,.8,.42,.9],
+ const sky=createPlanetSky({bounce:{day:0xd8a26a,night:0x6b4a34},nightGain:4.5,cloud:[.62,.8,.42,.9],
   day:{top:0x3576ab,hor:0xbfd3d6,low:0x8fb4b4,sun:0xffecc8,lit:0xfffaf0,shade:0xa3b6c2},
   dusk:{top:0x3c4d80,hor:0xefb07f,low:0x6f6470,sun:0xffa062,lit:0xffc29a,shade:0x776a8c},
   night:{top:0x0b1529,hor:0x2a3a4e,low:0x141e2a,sun:0xb2bfdb,lit:0x45526a,shade:0x182132}});group.add(sky.mesh);

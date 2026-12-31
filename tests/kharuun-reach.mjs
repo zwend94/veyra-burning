@@ -31,20 +31,20 @@ for(const [id,choice] of [['local','Leave the records with the field keepers and
   assert.equal(world.hadda(),null,'Act II must be completed normally first');
   G.flags.kharuun.act2.step=6;
   assert.equal(world.objective(),null,'old save not silently drafted');
-  hadda('Investigate the Forgotten Reach');
+  assert.match(world.hadda().text,/spring claim in its margin/);hadda('Investigate the Forgotten Reach');
   assert.equal(state().step,1);
-  at('Talk to Maera Kett');pick('I will examine the three stones');reload();
+  at('Talk to Maera Kett');assert.match(dialog.text,/households received another demand/);pick('I will examine the three stones');reload();
   assert.equal(state().step,2);assert.match(world.objective().text,/three ruin/);
   const labels=['Examine the metal plate','Examine the ringing arch','Examine the listening relief'];
   for(const l of labels){at(l);pick('Record the observation');reload();}
   assert.equal(state().evidence,7);assert.equal(state().step,3);
-  at('Talk to Surveyor Tev Dain');pick('An ancient source of water');assert.equal(state().step,3);pick('Leave');
+  at('Talk to Surveyor Tev Dain');assert.match(dialog.text,/fee that the Reach might pay/);pick('An ancient source of water');assert.equal(state().step,3);pick('Leave');
   at('Talk to Surveyor Tev Dain');pick('An old structure with no confirmed water source');
-  at('Talk to Maera Kett');pick(choice);
+  at('Talk to Maera Kett');assert.match(dialog.text,/revocable account/);assert.ok(dialog.opts.find(o=>o.t===choice)?.note.includes(id==='local'?'refusal':id==='shared'?'equal copies':'Anonymous licensed'));pick(choice);
   assert.equal(state().choice,id);assert.equal(state().step,5);reload();
   const before=G.credits;hadda('Close the Reach account');assert.equal(G.credits-before,620);reload();
   assert.equal(state().step,6);assert.equal(world.objective(),null);assert.equal(G.credits,before+620);
-  assert.ok(!world.hadda().opts.some(o=>o.t==='Close the Reach account'));
+  assert.ok(!world.hadda().opts.some(o=>o.t==='Close the Reach account'));assert.match(world.hadda().text,id==='local'?/can refuse a later survey/:id==='shared'?/loan can be withdrawn/:/permit can be revoked/);assert.ok(journalSave().log.some(e=>e.text.includes('origins remain unresolved')&&e.text.includes(id==='local'?'can refuse a later survey':id==='shared'?'loan can be withdrawn':'permit can be revoked')));
   at('Talk to Perr Tann');pick('Browse wares');
   at('Talk to Maera Kett');pick('Take the field survey');
   for(const l of ['Read the west sample lamp','Read the market sample lamp','Read the south sample lamp']){at(l);pick('Copy the lamp reading');reload();}

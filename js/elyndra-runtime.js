@@ -211,8 +211,8 @@ function marker(){const f=flags(),s=CAMPAIGN[f.step];if(s){const r=region(s.regi
 function relight(env,lights,scene3,low){harbour?.setPhase(env.t);const a=env.t*Math.PI*2;env.sunDir.value.set(Math.sin(a)*.78,Math.cos(a)*.6+.1,.55).normalize();const sun=Math.max(.08,env.sunDir.value.y);env.night.value=1-Math.max(0,Math.min(1,(sun-.08)*3));lights.dir.copy(env.sunDir.value);if(lights.dir.y<.14)lights.dir.y=.14,lights.dir.normalize();const hour=skyHour(env.sunDir.value.y),night=scene.sky.set({...hour,sun:env.sunDir.value,time:G.time,quality:G.quality}),day=1-night,sky=scene.sky.colors;
  // Night is moonlit, not dim daylight: the key turns to the moon's side once the sun is well down.
  if(night>.7)lights.dir.set(-.45,.74,-.5).normalize();
- lights.sun.color.copy(sky.sun);lights.sun.intensity=night>.7?.75:(.6+2.8*sun)*(.25+.75*day);
- lights.hemi.color.copy(sky.top).lerp(sky.hor,.6);lights.hemi.groundColor.setHex(0x326859).multiplyScalar(1-.6*night);lights.hemi.intensity=1.12+.88*night;
+ lights.sun.color.copy(sky.sun);lights.sun.intensity=night>.7?1.15:(.6+2.8*sun)*(.25+.75*day);
+ lights.hemi.color.copy(sky.top).lerp(sky.hor,.6);lights.hemi.groundColor.setHex(0x326859).multiplyScalar(1-.6*night);lights.hemi.intensity=1.12+1.5*night;
  if(low){lights.hemi.intensity*=1.15+.6*night;lights.sun.intensity*=1+.4*night;}
  env.fogCol.copy(sky.hor);scene3.fog.color.copy(env.fogCol);scene3.fog.density=.00055;scene3.environmentIntensity=.45;return 1+.15*night;}
  return {update,objective,marker,relight,refresh(){cachedFlags=null;airTraffic.refresh();dropRover();}};

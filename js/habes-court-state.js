@@ -35,17 +35,36 @@ export function courtAct(state,action,arg,first){
  else return null;
  return s;
 }
+// One account of each recorded decision, reused by the journal and council.
+// Ending identifiers are the original four; their prose must not pretend that
+// an alternative pilot or fleet disposition was selected.
+export const COURT_DECISION=Object.freeze({
+ marriage:Object.freeze({
+  betrothal:'The public betrothal brings the houses into their proposed joint vote.',
+  refuse:'Wenna and Tarn refused a public betrothal; neither family can cite their consent.',
+  letters:'The heirs’ letters remain on record; no compact marriage has been entered.'
+ }),
+ pilots:Object.freeze({
+  seat:'A pilots’ chair stands beside the two houses.',
+  role:'The harbour pilots receive a written role without a council vote.',
+  refuse:'The pilots leave without a formal role or council seat.'
+ }),
+ order:Object.freeze({
+  publish:'The fleet’s unsigned order hangs in the public gallery for anyone to read.',
+  quiet:'The fleet’s unsigned order remains sealed in this record.'
+ })
+});
 export function courtEnding(s,first){
  const c=cleanCourt(s);if(c.step<7)return null;
  const id=c.pilots==='seat'&&c.order==='publish'?'third-seat':c.marriage==='betrothal'&&c.pilots!=='seat'?'joined-houses':c.order==='quiet'&&c.pilots==='refuse'?'quiet-crown':'written-balance';
  const T={
-  'third-seat':['The Third Seat','The council restores the struck line. A pilots\' chair stands beside the two houses, and the fleet\'s unsigned order hangs in the gallery for anyone to read.'],
-  'joined-houses':['The Joined Houses','Aulren and Tessivar vote as one family now. The renewal passes quickly, and the petition court fills with people asking who will check a single house.'],
-  'quiet-crown':['The Quiet Crown','The order stays sealed and the pilots go home without a seat. The Crown keeps its calm, and Sena Rell starts a third copy of the register that she shows nobody.'],
-  'written-balance':['The Written Balance','Nobody wins outright. The pilots get a written role, the houses keep their votes, and every renewal from now on must be read aloud in the hall.']
+  'third-seat':['The Third Seat','The council restores the struck line.'],
+  'joined-houses':['The Joined Houses','The renewal passes quickly, and the petition court fills with people asking who will check a single house.'],
+  'quiet-crown':['The Quiet Crown','The Crown keeps its calm, and Sena Rell starts a third copy of the register that she shows nobody.'],
+  'written-balance':['The Written Balance','No claimant gets every term it wanted. Every renewal from now on must be read aloud in the hall.']
  }[id];
- const after={audit:'The independent auditors sign the minutes.',joint:'Both house keys turn in the same lock.',crown:'The Regent\'s review clock starts again.'}[first]||'';
- return {id,title:T[0],text:T[1]+(after?' '+after:'')};
+ const after={audit:'The independent auditors sign the minutes.',joint:'Both house keys turn in the same lock.',crown:"The Regent’s review clock starts again."}[first]||'';
+ return {id,title:T[0],text:[T[1],COURT_DECISION.marriage[c.marriage],COURT_DECISION.pilots[c.pilots],COURT_DECISION.order[c.order],after].filter(Boolean).join(' ')};
 }
 const LORE={
  'habes-second-register':{id:'habes-second-register',cat:'places',title:'The Second Register',text:'The founding charter had three signatories. The third, a guild of harbour pilots from the closed-register years, was struck from the public copy and survives only in the Silverfall almanac.'},

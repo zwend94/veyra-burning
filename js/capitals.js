@@ -1,5 +1,5 @@
 // Large space objects: warships, the carrier, Cinder Dock, relays, the wreck and asteroids.
-import { G, THREE, C, Kit, mats, rng, pick, V3, packSurface } from './core.js';
+import { G, THREE, C, Kit, mats, rng, pick, V3 } from './core.js';
 import { authorOwnedCapitalArt } from './vehicle-capital-art.js';
 import { PLANNED_HULLS, builderName, plannedHull } from './capital-hulls.js';
 import { freeBuffer, freeReplaced, holdArrays, indexStaticBatch } from './static-buffers.js';
@@ -997,12 +997,13 @@ function shareHullArrays(type, model) {
       const slot = i++;
       for (const name of ['position', 'normal']) {
         const attribute = mesh.geometry.getAttribute(name), array = attribute?.array;
-        if (!(array instanceof Float32Array || array instanceof Int8Array)) continue;
+        if (!(array instanceof Float32Array)) continue;
         const key = part + ':' + slot + ':' + name;
         const prior = slots.get(key)?.deref();
-        if (prior?.length === array.length && prior.constructor === array.constructor) {
+        if (prior?.length === array.length) {
           // Bit comparison preserves every vertex and signed zero exactly.
-          const bits = x => x instanceof Int8Array ? x : new Uint32Array(x.buffer, x.byteOffset, x.length), a = bits(array), b = bits(prior);
+          const a = new Uint32Array(array.buffer, array.byteOffset, array.length);
+          const b = new Uint32Array(prior.buffer, prior.byteOffset, prior.length);
           let j = 0;
           while (j < a.length && a[j] === b[j]) j++;
           if (j === a.length) { attribute.array = prior; if (prior !== array) freeBuffer(array.buffer); continue; }
@@ -1020,8 +1021,6 @@ function shareHullArrays(type, model) {
 const UNIQUE_STATIC_HULLS=new Set(['dreadnought','carrier','wreck']);
 export function buildCapital(type, quality=G.quality) {
   const model = BUILD[type](quality);
-  // The fleet that streams with an orbit packs its lit normals to 8 bits. A player's own hull keeps its exact authored arrays.
-  if (!type.startsWith('owned')) for (const g of [model.fore, model.aft, model.spin]) g?.traverse(m => { if (m.geometry) freeReplaced(m.geometry, packSurface); });
   if(UNIQUE_STATIC_HULLS.has(type))for(const g of [model.fore,model.aft,model.spin])g?.traverse(m=>{if(m.geometry)freeReplaced(m.geometry,indexStaticBatch);});
   shareHullArrays(type, model);
   for (const g of [model.fore, model.aft, model.spin]) g?.traverse(m => { if (m.geometry) holdArrays(m.geometry); });

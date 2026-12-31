@@ -473,7 +473,7 @@ const KEY = [ // e = sun elevation; top, horizon, low(depths), sun, sunI, hemiI,
   [1.0, 0x3a86a8, 0xcfd2c4, 0x8a6a4c, 0xfff2dc, 3.4, 1.25, 0.92],
 ].map(k => [k[0], ...k.slice(1, 5).map(c => new THREE.Color(c)), ...k.slice(5)]);
 // What a hull reflects in orbit: near-black sky, the lit limb of a world and one hard star.
-const ORBIT = { zenith: new THREE.Color(0x141c28), horizon: new THREE.Color(0x4d6078), ground: new THREE.Color(0x5a4636), glow: new THREE.Color(0xfff0dc) };
+const ORBIT = { zenith: new THREE.Color(0x182231), horizon: new THREE.Color(0x586b82), ground: new THREE.Color(0x74563c), glow: new THREE.Color(0xfff0dc) };
 const _a = new THREE.Color(), _b = new THREE.Color();
 export function updateSky(lights, camPos, dt, alt) {
   env.t = (env.t + dt / 1500) % 1;
@@ -498,7 +498,7 @@ export function updateSky(lights, camPos, dt, alt) {
   const low = env.plain && !inSpace;
   if (low) { const n = env.night.value; lights.hemi.intensity *= 1.45 + 1.1 * n; lights.sun.intensity *= 1 + .7 * n; lights.hemi.color.lerp(_a.set(0x93a8c4), .45 * n); lights.hemi.groundColor.lerp(lights.hemi.color, .25 + .2 * n); }
   if (inSpace) setSkyLight({ zenith: ORBIT.zenith, horizon: ORBIT.horizon, ground: ORBIT.ground, sun: env.sunDir.value, glow: ORBIT.glow });
-  else setSkyLight({ zenith: skyU.uTop.value, horizon: env.fogCol, ground: skyU.uLow.value, sun: env.sunDir.value, glow: skyU.uSunCol.value, glowPower: .5 * (1 - env.night.value) * (1 - deep), gain: 1 + 2.6 * env.night.value });
+  else setSkyLight({ zenith: skyU.uTop.value, horizon: env.fogCol, ground: skyU.uLow.value, sun: env.sunDir.value, glow: skyU.uSunCol.value, glowPower: .5 * (1 - env.night.value) * (1 - deep), gain: 1 + 9 * env.night.value ** 4 });
   urbanU.uNight.value = env.night.value; urbanU.uWet.value = env.wet || 0;
   return lerp(A[7], B[7], t) * (low ? 1.14 : 1) * localAir(camPos, lights);
 }
