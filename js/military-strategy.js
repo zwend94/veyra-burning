@@ -99,13 +99,15 @@ function abstractAttrition(def, state, active) {
 
 function reinforce(def, state) {
   if (state.turn % RESUPPLY_INTERVAL !== 0) return;
+  const needsAirCover = def.objectives.some(point => point.effect === 'air-cover');
   for (const side of def.sides) {
     const { faction } = side;
     if (state.morale[faction] === 0) continue;
     const carrier = objectiveCount(def, state, faction, 'carrier');
     const landing = objectiveCount(def, state, faction, 'landing');
+    const airCover = !needsAirCover || objectiveCount(def, state, faction, 'air-cover') > 0;
     for (const type of FORCE_TYPES) {
-      const routes = type === 'infantry' || type === 'armor' ? landing * Number(carrier > 0) : carrier;
+      const routes = type === 'infantry' || type === 'armor' ? landing * Number(carrier > 0 && airCover) : carrier;
       const strength = state.strength[faction];
       strength[type] = Math.min(side.forces[type], strength[type] + routes * RESUPPLY[type]);
     }

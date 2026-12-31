@@ -141,3 +141,21 @@ assert.equal(Object.keys(limited).length, 150 + 128);
 for (const id of Object.keys(universe)) assert.deepEqual(limited[id], universe[id]);
 console.log('PASS 50 synthetic worlds, 150 registrations, 1,250 turns and bounded dormant saves in ' +
   Math.round(performance.now() - started) + ' ms; 50-operation snapshot ' + Buffer.byteLength(largeSave) + ' bytes');
+
+const airDef = registerMilitaryOperation({
+  ...definition, id: 'training:air-cover',
+  sides: ['blue', 'red'].map(faction => ({ faction, forces: force })), objectives: [...definition.objectives,
+    { id: 'air', theater: 'atmosphere', effect: 'air-cover', owner: 'red' }],
+});
+const needsEscort = startMilitaryOperation(airDef.id);
+needsEscort.turn = 3;
+needsEscort.objectives['landing-zone'] = 'blue';
+needsEscort.strength.blue.infantry = 800;
+needsEscort.strength.red.infantry = needsEscort.strength.red.armor = 0;
+const contested = advanceMilitaryOperation(airDef.id, needsEscort, { activeTheater: 'atmosphere' });
+assert.equal(contested.strength.blue.infantry, 800);
+const cleared = advanceMilitaryOperation(airDef.id, needsEscort, {
+  activeTheater: 'atmosphere', events: [{ kind: 'capture', faction: 'blue', objective: 'air' }],
+});
+assert.equal(cleared.strength.blue.infantry, 818, 'air cover opens the held landing approach for reinforcements');
+console.log('PASS atmospheric control gates strategic ground reinforcements');

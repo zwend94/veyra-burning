@@ -1,3 +1,7 @@
+## Waterline atmospheric corridor
+
+The native operation fixture projects one Dominion interceptor and one Kindling gunship in the high approach after breaking the picket. It verifies that fleet priority transfers to the gunship, an interceptor loss changes the shared fighter count and corridor ownership, the ground squad replaces the airborne projection on landing, and an earlier Format-2 record gains the authored corridor. The strategy fixture verifies that air control permits deliveries through a captured landing zone. Rendered flight combat and device acceptance for the new phase remain open.
+
 ## Military operation expansion capacity
 
 The military-operation native suite registered 150 definitions across 50 synthetic surfaces and orbits. It advanced 1,250 turns on 50 separate battles at 1,480 strategic units per faction and round-tripped their Format-2 records. A second save retained all 150 registered operations alongside the bounded set of dormant records. The fixture validates registry and save behavior without loading any rendered worlds.

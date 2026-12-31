@@ -108,6 +108,8 @@ function chart() {
   const rd=FRONTIER.find(r=>r.id==='redscar'),rx=rd.x+39,rz=rd.z-33,ry=height(rx,rz);places.push({id:'redscar-wash-shelter',name:'Public Wash Watch Shelter',blurb:'A shaded public pause for local road conditions.',x:rx,y:ry,z:rz,layer:'surface',kind:'place',noTaxi:true,p:V3(rx,ry,rz)});
   const [ox,oz]=ASHWATER.services.find(s=>s.kind==='board').wall,oy=height(ox,oz);places.push({id:'ashwater-crew-office',name:'Water Crew Office',blurb:'The daily upkeep round for Ashwater\'s pumps and tanks.',x:ox+2.7,y:oy,z:oz,layer:'surface',kind:'place',noTaxi:true,p:V3(ox+2.7,oy,oz)});
   for(const q of GREEN){const p=V3(q.x,q.y,q.z);places.push({id:q.id,name:q.name,blurb:q.blurb,x:p.x,y:p.y,z:p.z,p,layer:'surface',kind:'place',noTaxi:true});}
+  const air = waterline.airContact();
+  if (air) places.push(air);
   const battle = waterline.marker('kharuun');
   if (battle) places.push({ ...battle, id: 'waterline-mast', name: battle.label,
     x: battle.pos.x, y: battle.pos.y, z: battle.pos.z, p: battle.pos, layer: 'surface', kind: 'place', noTaxi: true });

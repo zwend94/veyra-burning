@@ -8,7 +8,7 @@ export const MILITARY_ORDERS = Object.freeze({
   orbit: Object.freeze(['engage', 'priority', 'hold']),
   ground: Object.freeze(['engage', 'escort', 'hold']),
 });
-const EFFECTS = ['carrier', 'defense', 'landing', 'picket'];
+const EFFECTS = ['carrier', 'defense', 'landing', 'picket', 'air-cover'];
 const OPERATIONS = new Map();
 const MAX_DORMANT_OPERATIONS = 128, MAX_OBJECTIVES = 24, MAX_FORCE = 100000;
 export const MAX_OPERATION_TURNS = 1000000;
@@ -99,7 +99,7 @@ export function cleanMilitaryOperation(value, def) {
     strength: sides(def.sides, side => forces(value.strength[side.faction], side.forces)),
     morale: sides(def.sides, side => value.morale[side.faction]),
     objectives: Object.fromEntries(def.objectives.map(point => [
-      point.id, owner(own(value.objectives, point.id), def),
+      point.id, Object.hasOwn(value.objectives, point.id) ? owner(value.objectives[point.id], def) : point.owner ?? null,
     ])),
   };
 }
