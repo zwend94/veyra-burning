@@ -5,6 +5,21 @@
 Branch `codex/combined-arms-operations` adds a surface-scoped operation registry and optional saved formation, morale and objective records. Continue with authoritative objective events and bounded strategic stepping, then wire one native operation through the existing capital, vehicle and travel lifecycle. Coordinate shared runtime edits with the orbital interior and shared-sky workstreams. Fixture and limits are in [QA](QA_REPORT.md#milestone-6b-operation-registration-and-persistence).
 
 
+## Buildings and interiors pass, 2026-12-31
+
+Owner request: upgrade existing buildings, storefronts, facilities, residences and station interiors in bounded regional batches, without adding settlements until existing environments meet the Low standard. Branch `claude/modest-heisenberg-u5szzm`.
+
+**Batch 1, Zenith Station (not merged):** per-deck interiors, ten furnished rooms, eleven merchant displays, signs that read from both sides ([specification](docs/ZENITH_EXCHANGE.md#deck-interiors--2026-12-31), [QA](QA_REPORT.md#zenith-deck-interiors--2026-12-31)).
+
+**Recovery check:** every file added by #420, #451, #452, #469, #471, #485, #489, #490, #522, #524, #526, #527, #537 and #538 is on main (#451, #522 and #524 were closed and carried by #469, #526 and #528).
+
+**Audit of 98 places (screenshots, software renderer), remaining batches in priority order:**
+1. 21 of the 22 orbital facilities (all but Zenith) show the same hangar, corridor and back room from `buildDock` in `js/capitals.js`, differing only in tint. `buildDock` also builds the player's own capital ships, whose collision plans and budgets must not move.
+2. Kharuun frontier places (Reach, Glass, Redscar, Irongrave) are a pad and a shed; six Elyndra places share one pad-plaza-bench layout; the Chandra watershed hamlet is bare.
+3. Veyra interiors are furnished; Stillwater and Sumpward are very dark, the counter hall and Quiet Annex sparse.
+
+**Needs the interactivity owner:** Halden's laundry and key-cutting signs still advertise services that do not exist. No interaction, elevator, door or merchant was added by batch 1.
+
 ## Player spacecraft programme: fittings, 2026-12-31
 
 Branch `claude/funny-meitner-10jhkh`. Catalogue data is `js/ship-modules.js`; flight tunables are `TUNING` in `js/fleet.js`, read by `js/player.js`. Add a fitting by adding one entry and stocking it in `js/merchants.js`; `node tests/fleet.mjs` fails one that changes nothing. Capital helm and interiors #547 is already merged; this work touches none of its runtime files, only shared documents. Hull finish and plume are `js/ship-finish.js`; per-class cockpits are `js/cockpits.js`; visible fitted parts are `js/ship-fittings-art.js`. Yard-linked exhaust and navigation lights are included; bespoke landing gear and capital exteriors remain outstanding.
