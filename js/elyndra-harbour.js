@@ -121,8 +121,8 @@ export function createHarbour(root){
  const remove=q=>{if(q.g){if(q.g.userData.cloth)q.g.userData.j?.hips?.children[0]?.geometry?.dispose();q.g.removeFromParent();q.g=null;}};
  // What the warden asks you to read is there to be seen: ash on a silted
  // basin, a looped line on a snagged one, nothing on a healthy or tended one.
- const siltGeo=new THREE.BoxGeometry(1.5,.05,2.3),lineGeo=new THREE.TorusGeometry(.6,.05,5,18);
- const siltMat=new THREE.MeshStandardMaterial({color:0x9a948a,roughness:1}),lineMat=new THREE.MeshStandardMaterial({color:0x2a272e,roughness:.8});
+ const siltGeo=new THREE.BoxGeometry(1.5,.05,2.3),lineGeo=new THREE.TorusKnotGeometry(.46,.028,64,5,2,3);
+ const siltMat=new THREE.MeshStandardMaterial({color:0x9a948a,roughness:1}),lineMat=new THREE.MeshStandardMaterial({color:0xe0cfa0,roughness:.8});
  const signs=REEF_FRAMES.map(q=>{const silt=new THREE.Mesh(siltGeo,siltMat),line=new THREE.Mesh(lineGeo,lineMat);silt.position.set(q.at[0]+2.2,q.at[1]+1.02,q.at[2]);line.position.set(q.at[0]+2.2,q.at[1]+1.24,q.at[2]);line.rotation.x=Math.PI/2.4;silt.visible=line.visible=false;root.add(silt,line);return{silt,line};});
  function nursery(cam){
   const s=read(),d=day(),close=!!cam&&Math.hypot(cam.x-HARBOUR.x,cam.z-HARBOUR.z)<90;

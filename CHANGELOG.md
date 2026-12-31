@@ -4,6 +4,18 @@
 - Four shops, a rest house and a water crew office open on Ashwater's existing doors and stall, and Juno Karsh sells parts from the yard.
 - Residents walk the main street. A daily upkeep round and a salvage run to the Broken Back pay credits; keeping the town in order lowers its prices slightly.
 - Saves stay compatible; campaign steps are unchanged.
+## Unreleased: Kharuun landforms and scrub
+- Kharuun’s canyon spires, salt-crust crystal outcrops and dry scrub have more detailed shapes. Positions, collision and saves are unchanged.
+
+## Unreleased: Emberstrand Harbour finishing pass
+- Closed the gaps under the roofs, lit the ceilings, and furnished the rooms more fully.
+- The ferry now has its own pier and boat at the east end of the harbour.
+- The causeway entrance and the shore under the quay look finished.
+
+## Unreleased: Odessa's workshop
+- Her repair bay on Halden Terrace is now a full working shop: a skimmer on the lift, an engine stand and hoist, benches, tools, machines and lamps.
+- Five things to use inside: her bench, the parts stores, a ship projector, the tolling stones and a barge painting.
+- Existing saves, controls, missions and services are unchanged.
 
 ## Unreleased: Emberstrand Harbour on Elyndra
 - A new harbour town on Elyndra's volcanic shore, east of Cinder Steps: walk the causeway, land, or take a public ferry.

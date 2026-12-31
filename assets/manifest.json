@@ -15,8 +15,8 @@
     },
     {
       "file": "manifest-ground-vehicles.json",
-      "bytes": 74502,
-      "sha256": "09ebcb5d9ac6e0eb330de179e0e45f05d20fd06a4f877f17b4ce04543d8930f7"
+      "bytes": 89107,
+      "sha256": "0fcc0a502aa6ba146782cff5a0e237d58a958091bf090bf35a79c2e9393d13c5"
     },
     {
       "file": "manifest-settlement-craft.json",
@@ -36,8 +36,8 @@
   ],
   "index": {
     "file": "catalogue-index.json",
-    "bytes": 5681,
-    "sha256": "0ad6f2578e7e8def1b30c387d5850cde486a1b2ac0ff23579bdf12c8ea909974"
+    "bytes": 5817,
+    "sha256": "4e1295cd04f1a7bbd88e4e3e6bd89ef2cbfd179976ce6801971e55ce2577412a"
   },
   "assets": [
     {
@@ -1441,12 +1441,12 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-kharuun-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
-      "bytes": 11304,
-      "sha256": "78b33ea9b18b90ba0f5503e9b972f56beba469778ce01307d707862638457ae9",
-      "triangles": 232,
+      "bytes": 29556,
+      "sha256": "ef91e1f4c96955acac3c172598af050fcfd38e7f8175c42636581981dd44d233",
+      "triangles": 706,
       "draws": 1,
       "dimensionsM": [
-        8.571,
+        8.57,
         11.4,
         7.124
       ],
@@ -1493,9 +1493,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-kharuun-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
-      "bytes": 8036,
-      "sha256": "e3c10a9909aa9b0b78dd01fb41a57b31885724598bc08994965211e72f8f3fdb",
-      "triangles": 150,
+      "bytes": 23196,
+      "sha256": "16db674d63cc76e22f464f77fc6ebc7b2dd39f294b8ed510b2fe9ea5c16c2df3",
+      "triangles": 504,
       "draws": 2,
       "dimensionsM": [
         5.222,
@@ -2517,12 +2517,12 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-kit-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kit-assets.mjs",
-      "bytes": 9672,
-      "sha256": "01972754d2a8337f3fa16bc6a0d04c4ee6ef54186aaab4a40cc2f083e2d4a166",
-      "triangles": 356,
+      "bytes": 14088,
+      "sha256": "55b2099bd24969c5d87d6842ae271e0bcb1684c18c74a11e369bdfde322cde90",
+      "triangles": 632,
       "draws": 1,
       "dimensionsM": [
-        2.204,
+        2.203,
         1.091,
         1.823
       ],

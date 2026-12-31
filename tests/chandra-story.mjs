@@ -82,6 +82,64 @@ const hearing = (response, reform) => {
   press('archive'); assert.match(sheet.text, /your receipt/); ok('eleven people answer questions, trust is counted once, and choices change how they greet you');
 }
 
+
+// ---- all four existing hearing combinations: actual prompts remember prior
+// decisions and reject stale dialogue callbacks after Format-2 Continue.
+for (const response of ['publish', 'mediate']) for (const reform of ['review', 'sunset']) {
+  fresh();
+  for (const [site, choice] of [['assembly','Take the public commission'],['ministry','Record the two receipts'],['archive','Certify the copy']]) { press(site); pick(choice); }
+  assert.equal(f().step, 3);
+  press('university');
+  const responseChoice = response === 'publish' ? 'Publish the record' : 'Offer a mediated hearing';
+  const stale = option(responseChoice).f;
+  reload(); // Exact same stage, a different Format-2 session object.
+  const before = earned();
+  stale();
+  assert.equal(f().step, 3, 'old hearing callback cannot advance a reloaded session');
+  assert.equal(earned(), before);
+  press('university');
+  const live = pick(responseChoice);
+  assert.equal(f().response, response);
+  const once = earned();
+  live(); assert.equal(earned(), once, 'repeated choice cannot duplicate the record or reward');
+  assert.match(journalSave().log.at(-1).text, response === 'publish' ? /published the duplicate payment record/ : /requested a mediated hearing/);
+  assert.match(planet.campaign.objective().text, /Pel.*Liaison Court/);
+  press('embassy');
+  assert.match(sheet.text, response === 'publish' ? /copy you published/ : /mediated hearing/);
+  pick('Record the delegation');
+  press('garden');
+  assert.match(sheet.text, response === 'publish' ? /published receipts/ : /mediated settlement/);
+  pick('Compare the watershed account');
+  press('assembly');
+  assert.match(sheet.text, response === 'publish' ? /published receipt/ : /mediated account/);
+  pick(reform === 'review' ? 'Recommend independent review' : 'Recommend a sunset clause');
+  assert.match(journalSave().log.at(-1).text, reform === 'review' ? /independent review/ : /expiry date/);
+  assert.match(planet.campaign.objective().text, reform === 'review' ? /reviewer appointments/ : /service after expiry/);
+  reload();
+  press('civic');
+  assert.match(sheet.text, reform === 'review' ? /who appoints the reviewers/ : /who keeps the pumps running/);
+  pick('Witness the proposed reform');
+  assert.match(journalSave().log.at(-1).text, reform === 'review' ? /appointment of reviewers/ : /service after expiry/);
+  press('assembly');
+  assert.match(sheet.text, response === 'publish' ? /published receipt remains/ : /mediated account must remain/);
+  assert.match(sheet.text, reform === 'review' ? /objection about appointments/ : /objection about service after expiry/);
+  pick('Ratify the recommendation');
+  assert.equal(f().step, 9);
+  assert.equal(f().response,response);
+  assert.equal(f().reform,reform);
+  assert.match(journalSave().log.at(-1).text, /next delivery remains to be checked/);
+  reload();
+  const office = reform === 'review' ? 'archive' : 'ministry';
+  press(office);
+  assert.match(sheet.text,reform === 'review' ? /independent countersignature/ : /statutory date/);
+  assert.ok(option(reform === 'review' ? 'Witness the independent review docket' : 'Enter the sunset deadline'));
+  press('civic');
+  assert.doesNotMatch(sheet.text,/vendor appealed the publication|Every party has signed the mediated account|The review office has the ledger/);
+  assert.match(sheet.text,/signed that you made your recommendation honestly/);
+  assert.equal(S.cleanDelivery(f().delivery).at, 0, 'no replacement-pump story advance from the hearing');
+}
+ok('four existing public-hearing branches remember prior choices, point to the actual office and record dissent, reject stale/repeated callbacks, survive Continue and retain individual citizen greetings');
+
 // ---- the next delivery, each remedy, what it needs and what stays
 const BASE = 420;
 const settle = id => ({ restore: 'Have the vendor rebuild', commons: 'Hand the pumps to', recover: 'Claw back', accept: 'Keep these pumps' })[id];

@@ -5,6 +5,7 @@ import { THREE, G } from './core.js';
 import { STAR, sightings, skipSwell, paintMap } from './celestial.js';
 import { graphicsLevel } from './graphics-quality.js';
 import { indexStaticBatch } from './static-buffers.js';
+import { LOCAL_SURFACE_GLSL, localSurfaceProfile } from './planet-surface.js';
 
 // Match the established Veyra/Habes near-orbit atmospheric scale, not a broad fog disc.
 const HALO_THICKNESS = .028, HALO_MAX = 1 + HALO_THICKNESS * 1.4;
@@ -176,13 +177,18 @@ export function createLocalGlobe(radius, center, sky, quality = 2) {
   const tier = graphicsLevel(quality);
   const width = 2 * Math.round(baseWidth * [.5, .75, 1, 1.5][tier] / 2);
   const tex = planetTexture(sky, width);
+  const detail=localSurfaceProfile(sky.paint?.orbitalArt,tier);
   const material=new THREE.ShaderMaterial({
-    uniforms:{uMap:{value:tex},uAtmos:{value:atmosphere(sky)},uSun:{value:new THREE.Vector3().copy(STAR.dir)},uAir:{value:new THREE.Vector3(...sky.air)},uDusk:{value:new THREE.Vector3(...sky.dusk)},uGlow:{value:new THREE.Vector3(...sky.glow)}},
+    defines:detail?.defines??{},
+    uniforms:{...detail?.uniforms,uMap:{value:tex},uAtmos:{value:atmosphere(sky)},uSun:{value:new THREE.Vector3().copy(STAR.dir)},uAir:{value:new THREE.Vector3(...sky.air)},uDusk:{value:new THREE.Vector3(...sky.dusk)},uGlow:{value:new THREE.Vector3(...sky.glow)}},
     vertexShader:'varying vec3 n,w;void main(){n=normalize(position);vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
     fragmentShader:`varying vec3 n,w;uniform vec3 uSun,uAir,uDusk,uGlow,uAtmos;uniform sampler2D uMap;
+    ${detail?LOCAL_SURFACE_GLSL:''}
     void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w);float mu=dot(N,uSun),day=smoothstep(-.08,.35,mu);
     vec4 t=texture2D(uMap,vec2(atan(N.z,N.x)*.15915494+.5,asin(clamp(N.y,-1.,1.))*.31830989+.5));
-    vec3 col=t.rgb*(.12+.96*max(mu,0.))+uGlow*t.a*(1.-day)*1.15;
+    vec3 painted=t.rgb;
+    ${detail?"painted=surfaceDetail(N,painted,uSun,mu,day);":""}
+    vec3 col=painted*(.12+.96*max(mu,0.))+uGlow*t.a*(1.-day)*1.15;
     float rim=pow(1.-clamp(dot(N,V),0.,1.),uAtmos.x);
     col=mix(col,mix(uDusk,uAir,smoothstep(-.05,.4,mu))*(day*.7+.1),clamp(rim,0.,uAtmos.z));
     gl_FragColor=vec4(col,1.);
@@ -196,6 +202,7 @@ export function createLocalGlobe(radius, center, sky, quality = 2) {
   geometry.deleteAttribute('uv');
   const mesh=new THREE.Mesh(indexStaticBatch(geometry),material);
   mesh.position.copy(center);mesh.name='local-planet-globe';
+  if(detail)mesh.onBeforeRender=()=>{detail.uniforms.uTime.value=G.time||0;};
   // The physical globe and its geographic paint are unchanged. A modest
   // back-facing shell shades the atmosphere beyond the true solid limb.
   // Depth-testing against the globe keeps its surface colors and all local

@@ -15,9 +15,9 @@ function provenance(id) {
 }
 
 export const rows = Object.fromEntries(Object.entries(KENNEY).flatMap(([id, item]) => {
-  const base = { family: item.kit === 'car' ? 'ground-vehicle' : 'speeder', category: 'spacecraft', profile: 'gltf2', facing: item.facing, source,
+  const base = { family: item.kit === 'car' ? 'ground-vehicle' : 'speeder', category: 'spacecraft', profile: 'gltf2', facing: item.facing, source: item.authored ? 'tools/build-speeder-fidelity.mjs' : source,
     sourceUrl: 'https://kenney.nl/assets/' + (item.kit === 'car' ? 'car-kit' : 'space-kit'), provenance: provenance(id),
-    optimization: 'Joined and scaled in Blender' + (item.tiers ? '; cut to three tiers' : '; kept whole') + '; colour sampled into vertices; baked occlusion; meshopt; no textures.',
+    optimization: item.authored ? 'Pinned CC0 hull retained at original bounds, regional paint, Blender surface-conforming panels and tier detail; Forge baked occlusion, meshopt; no textures.' : 'Joined and scaled in Blender' + (item.tiers ? '; cut to three tiers' : '; kept whole') + '; colour sampled into vertices; baked occlusion; meshopt; no textures.',
     status: 'software WebGL renders only; physical-device acceptance pending' };
   return [[id, { ...base, path: 'vehicles/' + id, title: item.title, use: item.use + ' Visual vehicle; the placement row owns collision.', qualityTier: 0 }],
     ...(item.tiers ? ['medium', 'high'].map((label, i) => [id + '-' + label, { ...base, path: 'vehicles/' + id + '-' + label, title: item.title + ' — ' + label + ' detail',

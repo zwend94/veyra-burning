@@ -164,19 +164,19 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `tower-far` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
 | `road-deck` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
 | `road-junction` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
-| `road-pylon` | Partial | Main source: js/metro-landmarks.js; verify actual mount on combined tree. |
+| `road-pylon` | Partial | js/metro-landmarks.js (Dominion colonnade fit, 2.4×12×2.4 m) and js/regional-asset-variants.js; batch 1 geometry upgrade (138 triangles / 2 draws), unchanged bounds. Actual mount on the combined tree and in-scene captures outstanding. |
 | `transit-stop` | Partial | Plan reference; actual native fitting remains to confirm; Anchorage Arrivals Walk and gate square, js/metropolitan-plan.js. |
-| `street-tree` | Partial | Main source: js/chandra-data.js, js/metro-plan.js, js/metro.js, js/metropolitan-fabric.js (Market Rise banks); verify actual mount on combined tree. |
+| `street-tree` | Partial | Native consumers in js/concord-rows.js, js/khdressing.js [1955,614], js/metro-plan.js (Market Rise and Legation roofs) and js/metropolitan-fabric.js; batch 1 geometry upgrade (156 triangles / 1 draw), unchanged bounds. Actual mount on the combined tree and in-scene captures outstanding. |
 | `ruin-arch` | Mounted | Actual Forgotten Reach trail native L/M/H (1,312/1,544/1,640 triangles, three draws, 39,540/48,612/53,028B; canonical 15.17×8.55×2m bounds and six-metre aperture unchanged). Authored original upper lintel relief and pier masonry; exact two-pier collision, native quality swaps, far original and lease eviction tested. Browser/physical verification outstanding. |
 | `ruin-wall` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
-| `ruin-column` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
-| `ruin-stela` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `ruin-column` | Mounted | khdressing.js Reach court columns at [771,-612], [798,-612] and [785,-742]; batch 1 geometry upgrade (436 triangles / 3 draws), unchanged bounds and collision. In-scene Low captures outstanding. |
+| `ruin-stela` | Mounted | khdressing.js Reach listening stone at [748,-692]; batch 1 geometry upgrade (252 triangles / 2 draws), unchanged bounds and collision. In-scene Low captures outstanding. |
 | `kharuun-windpump` | Mounted | Native Ashwater waterworks khdressing.js at -46,-18; original Low with Turn clip and canonical collision. |
 | `kharuun-windpump-medium` | Mounted | Native 48m near-field Medium visual, 1,220 triangles and 3 draws; retained Turn animation phase and exact footprint. |
 | `kharuun-windpump-high` | Mounted | Native 48m near-field High visual, 1,784 triangles and 3 draws; decorative lattice/trim geometry with exact Turn clip and unchanged collision. |
 | `kharuun-cistern` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
-| `redscar-spire` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
-| `glass-outcrop` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `redscar-spire` | Mounted | khdressing.js WILD_PLACES at [235,-105.5], [-240.5,-330.5] and [374,-192], range 650; batch 2 stepped, banded and fluted strata, 706 triangles / 1 draw, unchanged box collision. Matched in-scene captures in the prop fidelity record; independent Low review outstanding. |
+| `glass-outcrop` | Mounted | khdressing.js at [301.5,50], [-200,-190] and [490,-390]; batch 2 stepped salt crust with faceted crystals, 504 triangles / 2 draws, unchanged box collision. Matched in-scene capture in the prop fidelity record; independent Low review outstanding. |
 | `station-hub` | Mounted | orbit-dressing.js (source consumer; rendered verification outstanding); Crown Ledger Yard (native Veyra placement; rendered acceptance pending) |
 | `station-ring` | Mounted | orbit-dressing.js (source consumer; rendered verification outstanding) |
 | `docking-arm` | Mounted | orbit-dressing.js (source consumer; rendered verification outstanding) |
@@ -201,7 +201,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `kharuun-hab` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `kharuun-condenser` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `kharuun-stall` | Mounted | Ashwater and Copper Ledger public store (original Copper Ledger rendered desktop/phone #175). Authored native L/M/H canopy seams, bracing and trade-counter relief: 545/793/1,037 triangles, two draws, 12,980/17,924/22,664B. Original bounds, full collision, frontier finish, routes and all four Copper fixtures retained; High total 1,845 tris/10 draws/61,136B remains under original limits. Repeated native quality/far fallback and lease eviction tested; no new rendered/hardware claim. |
-| `kharuun-scrub` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `kharuun-scrub` | Mounted | khdressing.js, 7 placements without collision; batch 2 bent two-segment blades, 632 triangles / 1 draw, unchanged footprint ([docs/ENVIRONMENT_PROP_FIDELITY.md](ENVIRONMENT_PROP_FIDELITY.md#batch-2-applied)). Matched in-scene capture in the prop fidelity record; independent Low review outstanding. |
 | `horizon-bridge` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
 | `bridge-dressing` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
 | `command-console` | Mounted | Existing civic and scientific sites; Elyndra Skyroot public observation chamber uses two independent, inward-facing reading consoles in clear side alcoves at (36,-1026) and (48,-1026). Existing notice/central aisle preserved, native marine finish and one shared leased geometry source. Drowned Archive's dry public pressure shelter now uses two marine consoles on the original surveyed witness benches at (671,632) and (681,632), original notice, approach, bench collision and protected submerged gallery unchanged. Both actual native models share one 40,172B source (2,008 triangles/6 draws); combined region + existing nearest pump + new fixtures 104,028 tris/30 draws, within original limits; all lease eviction and unchanged callback state verified, rendered evidence pending. |
@@ -365,13 +365,17 @@ The scientific spacecraft [desktop](evidence/asset-variants/scientific-spacecraf
 
 **Verdant Reach Conservation Blind.** Existing public tidewing census shelter (22 × 18 m viewing deck) now has two full-width marine-finished observation banks facing inward at [-629.2,16,-419.5] and [-614.8,16,-419.5] and an existing marine witness terminal on the central register counter [-622,17.13,-410]. The original benches, central sightline, flock behavior, plot and field-register callback remain unchanged. Exact source-model footprints were sampled clear of original scene collision, with explicit low bank footprint boxes and no duplicate terminal collision. Native 30m placement leases mount three original fixtures: 792 triangles, eight draws, five shared geometry objects and two source GLBs totalling 18,976 bytes. Native test walks both side viewer approaches and central register from the original access path, reads untouched register text, verifies the original daily census pays once and persists after format-2 save roundtrip, then evicts all bank/terminal leases, owned materials, geometry and bank collision. Existing combined native regional test covers 23 styled surface placements; no new asset, material, quest, room, wildlife or commerce definition. No new browser-rendered or physical-device evidence claimed.
 
+## Odessa's repair bay (Halden Terrace)
+
+Existing registered models, no new files. `js/odessa-workshop.js` copies their triangles into two shared batches and returns the leases, using the base model on Low and Medium detail above it: `field-repair-station`, `command-console`, `cargo-crate`, `workshop-barrel`, `workshop-welding-cart`, `workshop-jerrycan`, `workshop-trolley`, `workshop-tool-chest`, `workshop-stool`, `workshop-rack`, `workshop-generator`, `workshop-radio`, `workshop-crate`, `wall-cabinet`, `wall-aircon`, `wall-lamp`. Positions are `ODESSA_BAY_PROPS`; solids are `js/odessa-bay-data.js`. The rest of the room is native geometry from `js/workshop-kit.js`. Zenith coverage: documented native exception (dressing of one named place; its counters call existing shop and hangar APIs).
+
 ## CC0 workshop and waiting-corner props
 
 Twelve Poly Haven CC0 models, simplified by `tools/build-intake-assets.mjs`, stand in the Footings: a repair bench along the Ratchet shack front, stores beside the trade stalls and a seat by the golf kiosk. Each is boxed, clear of every solid and leaves every walking link open (`tests/intake-props.mjs`). Positions are metres from the district centre.
 
 | Asset | Status | Native placement |
 |---|---|---|
-| `workshop-tool-chest` | Mounted | Footings [-124.6,105.4]; 900 triangles / 2 draws. |
+| `workshop-tool-chest` | Mounted | Footings [-124.6,105.4]; 900 triangles / 2 draws. Also Emberstrand Tide & Ember Station east worktop [-511.8,787.45] and Ashwater outdoor windpump working edge [-49.5,-18], 9m view range at Ashwater. Existing Medium/High variants stream at both native placements and preserve their collision policy. |
 | `workshop-tool-chest-medium` | Mounted | Near-field detail of `workshop-tool-chest` at Footings [-124.6,105.4]; 2,299 triangles / 2 draws. |
 | `workshop-tool-chest-high` | Mounted | Near-field detail of `workshop-tool-chest` at Footings [-124.6,105.4]; 4,200 triangles / 2 draws. |
 | `workshop-generator` | Mounted | Footings [-111.2,105.3], [-19.2,5.4]; 899 triangles / 2 draws. |
@@ -392,16 +396,16 @@ Twelve Poly Haven CC0 models, simplified by `tools/build-intake-assets.mjs`, sta
 | `workshop-crate` | Mounted | Footings [-122.2,105.3]; 900 triangles / 1 draws. |
 | `workshop-crate-medium` | Mounted | Near-field detail of `workshop-crate` at Footings [-122.2,105.3]; 2,300 triangles / 1 draws. |
 | `workshop-crate-high` | Mounted | Near-field detail of `workshop-crate` at Footings [-122.2,105.3]; 4,200 triangles / 1 draws. |
-| `workshop-jerrycan` | Mounted | Footings [-110.3,105.4], [23.4,-23.8]; 899 triangles / 2 draws. |
+| `workshop-jerrycan` | Mounted | Footings [-110.3,105.4], [23.4,-23.8]; 899 triangles / 2 draws. Also Ashwater outdoor condenser service edge [-44,-29.5], 14m view range. Existing Medium/High variants share the native placement and collider. |
 | `workshop-jerrycan-medium` | Mounted | Near-field detail of `workshop-jerrycan` at Footings [-110.3,105.4], [23.4,-23.8]; 2,299 triangles / 2 draws. |
 | `workshop-jerrycan-high` | Mounted | Near-field detail of `workshop-jerrycan` at Footings [-110.3,105.4], [23.4,-23.8]; 4,199 triangles / 2 draws. |
 | `workshop-stool` | Mounted | Footings [-124.6,104.4]; 899 triangles / 2 draws. |
 | `workshop-stool-medium` | Mounted | Near-field detail of `workshop-stool` at Footings [-124.6,104.4]; 2,299 triangles / 2 draws. |
 | `workshop-stool-high` | Mounted | Near-field detail of `workshop-stool` at Footings [-124.6,104.4]; 4,200 triangles / 2 draws. |
-| `workshop-radio` | Mounted | Footings [-30,38]; 899 triangles / 2 draws. |
+| `workshop-radio` | Mounted | Footings [-30,38]; 899 triangles / 2 draws. Also Emberstrand Tide & Ember Station west worktop [-530.2,785.55], on calibration mat. Existing Medium/High variants stream at the same native placement. |
 | `workshop-radio-medium` | Mounted | Near-field detail of `workshop-radio` at Footings [-30,38]; 2,299 triangles / 2 draws. |
 | `workshop-radio-high` | Mounted | Near-field detail of `workshop-radio` at Footings [-30,38]; 4,199 triangles / 2 draws. |
-| `quarters-lounge-chair` | Mounted | Footings [21.4,43.6]; 900 triangles / 2 draws. |
+| `quarters-lounge-chair` | Mounted | Footings [21.4,43.6]; 900 triangles / 2 draws. Also Emberstrand Strand Loft spare floor corner [-514.7,822.5], canonical collision, clear access. Existing Medium/High variants stream at the same native placement. |
 | `quarters-lounge-chair-medium` | Mounted | Near-field detail of `quarters-lounge-chair` at Footings [21.4,43.6]; 2,300 triangles / 2 draws. |
 | `quarters-lounge-chair-high` | Mounted | Near-field detail of `quarters-lounge-chair` at Footings [21.4,43.6]; 4,200 triangles / 2 draws. |
 | `quarters-sofa` | Mounted | Footings [20.6,41.4]; 900 triangles / 1 draws. |
@@ -528,13 +532,13 @@ by rows in `js/craft-places.js`.
 
 | ID | Status | Native use |
 |---|---|---|
-| `shore-lantern` | Mounted | Crownwater, [100,54]; 899 triangles / 2 draws. |
+| `shore-lantern` | Mounted | Crownwater, [100,54]; 899 triangles / 2 draws. Also Emberstrand Strand Chandlery counter [-556.6,830.4]. Existing Medium/High variants stream at the same native placement. |
 | `shore-lantern-medium` | Mounted | Near-field detail of `shore-lantern`: Crownwater, [100,54]; 2,300 triangles / 2 draws. |
 | `shore-lantern-high` | Mounted | Near-field detail of `shore-lantern`: Crownwater, [100,54]; 4,200 triangles / 2 draws. |
 | `shore-bucket` | Mounted | Crownwater, [103,45]; 900 triangles / 2 draws. |
 | `shore-bucket-medium` | Mounted | Near-field detail of `shore-bucket`: Crownwater, [103,45]; 2,300 triangles / 2 draws. |
 | `shore-bucket-high` | Mounted | Near-field detail of `shore-bucket`: Crownwater, [103,45]; 4,199 triangles / 2 draws. |
-| `shore-basket` | Mounted | Crownwater, [99,46]; 900 triangles / 1 draws. |
+| `shore-basket` | Mounted | Crownwater, [99,46]; 900 triangles / 1 draws. Also Emberstrand Strand Chandlery counter [-551.4,830.4]. Existing Medium/High variants stream at the same native placement. |
 | `shore-basket-medium` | Mounted | Near-field detail of `shore-basket`: Crownwater, [99,46]; 2,300 triangles / 1 draws. |
 | `shore-basket-high` | Mounted | Near-field detail of `shore-basket`: Crownwater, [99,46]; 3,900 triangles / 1 draws. |
 | `court-bench` | Mounted | Votive Forum, [-24,14]; 900 triangles / 2 draws. |
@@ -549,19 +553,19 @@ by rows in `js/craft-places.js`.
 | `house-table` | Mounted | Silverfall Retreat, [367,-312]; 900 triangles / 1 draws. |
 | `house-table-medium` | Mounted | Near-field detail of `house-table`: Silverfall Retreat, [367,-312]; 2,300 triangles / 1 draws. |
 | `house-table-high` | Mounted | Near-field detail of `house-table`: Silverfall Retreat, [367,-312]; 4,200 triangles / 1 draws. |
-| `house-tea-set` | Mounted | On the round table at Silverfall Retreat, [367,-312]; 900 triangles / 2 draws. |
+| `house-tea-set` | Mounted | On the round table at Silverfall Retreat, [367,-312]; 900 triangles / 2 draws. Also Emberstrand Net Loft Tea House table [-538,823.4], on woven mat. Existing Medium/High variants stream at the same native placement. |
 | `house-tea-set-medium` | Mounted | Near-field detail of `house-tea-set`: On the round table at Silverfall Retreat, [367,-312]; 2,300 triangles / 2 draws. |
 | `house-tea-set-high` | Mounted | Near-field detail of `house-tea-set`: On the round table at Silverfall Retreat, [367,-312]; 3,900 triangles / 2 draws. |
-| `house-vase` | Mounted | Silverfall Retreat, [374,-309]; 898 triangles / 1 draws. |
+| `house-vase` | Mounted | Silverfall Retreat, [374,-309]; 898 triangles / 1 draws. Also Emberstrand Strand Loft sideboard [-504.8,829]. Existing Medium/High variants stream at the same native placement. |
 | `house-vase-medium` | Mounted | Near-field detail of `house-vase`: Silverfall Retreat, [374,-309]; 2,300 triangles / 1 draws. |
 | `house-vase-high` | Mounted | Near-field detail of `house-vase`: Silverfall Retreat, [374,-309]; 3,899 triangles / 1 draws. |
-| `basin-cask` | Mounted | Irongrave, [540,428]; 900 triangles / 2 draws. |
+| `basin-cask` | Mounted | Irongrave, [540,428]; 900 triangles / 2 draws. Also Ashwater outdoor cistern storage edge [-49,42], 18m view range. Existing Medium/High variants share the native placement and collider. |
 | `basin-cask-medium` | Mounted | Near-field detail of `basin-cask`: Irongrave, [540,428]; 2,299 triangles / 2 draws. |
 | `basin-cask-high` | Mounted | Near-field detail of `basin-cask`: Irongrave, [540,428]; 4,200 triangles / 2 draws. |
 | `basin-pot` | Mounted | Reach survey camp, [772,-660]; 900 triangles / 2 draws. |
 | `basin-pot-medium` | Mounted | Near-field detail of `basin-pot`: Reach survey camp, [772,-660]; 2,300 triangles / 2 draws. |
 | `basin-pot-high` | Mounted | Near-field detail of `basin-pot`: Reach survey camp, [772,-660]; 3,760 triangles / 2 draws. |
-| `basin-hand-truck` | Mounted | Irongrave service shelter, [558,396]; 899 triangles / 2 draws. |
+| `basin-hand-truck` | Mounted | Irongrave service shelter, [558,396]; 899 triangles / 2 draws. Also Ashwater outdoor cargo staging edge [-59.5,20.5], 18m view range. Existing Medium/High variants share the native placement and collider. |
 | `basin-hand-truck-medium` | Mounted | Near-field detail of `basin-hand-truck`: Irongrave service shelter, [558,396]; 2,299 triangles / 2 draws. |
 | `basin-hand-truck-high` | Mounted | Near-field detail of `basin-hand-truck`: Irongrave service shelter, [558,396]; 4,200 triangles / 2 draws. |
 
@@ -592,12 +596,18 @@ CC0 Kenney Car Kit and Space Kit models ([intake recipe](../tools/intake/README.
 | `ground-circuit-racer` | Mounted | Circuit racer, [20,95]; 696 triangles / 1 draws. |
 | `ground-circuit-racer-medium` | Mounted | Near-field detail of `ground-circuit-racer`: Circuit racer, [20,95]; 1293 triangles / 1 draws. |
 | `ground-circuit-racer-high` | Mounted | Near-field detail of `ground-circuit-racer`: Circuit racer, [20,95]; 2059 triangles / 1 draws. |
-| `speeder-runabout` | Mounted | Runabout speeder, [-40,125]; 271 triangles / 2 draws. |
+| `speeder-runabout` | Mounted | Runabout speeder, Chandra [-40,125]; 371 triangles / 2 draws; adapted original CC0 hull, same placement. |
+| `speeder-runabout-medium` | Mounted | Native near-field Medium detail of `speeder-runabout`, Chandra [-40,125]; 431 triangles / 2 draws; unchanged placement and collision. |
+| `speeder-runabout-high` | Mounted | Native near-field High detail of `speeder-runabout`, Chandra [-40,125]; 591 triangles / 2 draws; unchanged placement and collision. |
 | `speeder-wing` | Mounted | Wing speeder, [-48,40]; 261 triangles / 2 draws. |
 | `speeder-twin` | Mounted | Twin-boom speeder, [440,-400]; 280 triangles / 2 draws. |
 | `speeder-heavy` | Mounted | Heavy speeder, [775,-610]; 314 triangles / 2 draws. |
-| `speeder-dart` | Mounted | Dart racer, [399,284]; 267 triangles / 2 draws. |
-| `speeder-cargo` | Mounted | Cargo skiff, [1874,587]; 260 triangles / 2 draws. |
+| `speeder-dart` | Mounted | Dart racer, Habes [399,284]; 417 triangles / 2 draws; adapted original CC0 hull, same placement. |
+| `speeder-dart-medium` | Mounted | Native near-field Medium detail of `speeder-dart`, Habes [399,284]; 547 triangles / 2 draws; unchanged placement and collision. |
+| `speeder-dart-high` | Mounted | Native near-field High detail of `speeder-dart`, Habes [399,284]; 697 triangles / 2 draws; unchanged placement and collision. |
+| `speeder-cargo` | Mounted | Cargo skiff, Kharuun [1874,587]; 390 triangles / 2 draws; adapted original CC0 hull, same placement. |
+| `speeder-cargo-medium` | Mounted | Native near-field Medium detail of `speeder-cargo`, Kharuun [1874,587]; 490 triangles / 2 draws; unchanged placement and collision. |
+| `speeder-cargo-high` | Mounted | Native near-field High detail of `speeder-cargo`, Kharuun [1874,587]; 630 triangles / 2 draws; unchanged placement and collision. |
 | `speeder-freighter` | Mounted | Cargo hopper, [560,430]; 365 triangles / 2 draws. |
 | `speeder-miner` | Mounted | Mining skiff, [500,374]; 380 triangles / 2 draws. |
 
@@ -627,3 +637,16 @@ Seven Poly Haven models, copied by `js/wall-fittings.js` into each district's ow
 | `wall-shutter-small` | Mounted | Copied into near facades: closed windows in the Sump and on Keelside shanties; 104 triangles / 1 draws. |
 | `wall-cabinet` | Mounted | Copied into near facades: against the rolling mill, the Anchorage terminal and both hangars; 332 triangles / 2 draws. |
 | `wall-lamp` | Mounted | Copied into near facades: beside doors in the Sump, Foundry office and Anchorage terminal, on the hangars and down the Quiet Ward's yard walls; 344 triangles / 2 draws. |
+
+## Lessons from the unmerged Kenney orchard attempt
+
+Two separate changes on main are not this attempt: #541 (native civic gardens and orchard foliage) and #543 (integrated native scenery and asset work). The Kenney Nature Kit orchard attempt itself was not integrated into main. These notes stand for future intake work.
+
+Each problem met in the unmerged Kenney orchard attempt (PR #557), with its symptom, cause and the check that catches it:
+
+- **Trees never appear, load stalls near 22 s.** Cause: the placement set was declared as `orchardTrees` but its per-frame `update` call named `orchard`, a ReferenceError that stops the frame loop. Check: in matched captures, `gltfOrchardTrees` must be above zero; and the declared name must equal the name in every `update(dt,cam)` call.
+- **Ledger draw counts wrong.** Cause: draw figures were written from memory. Check: copy triangles and draws from the manifest of commit `4e8b44a` (`assets/manifest-kenney-nature.json`) for each asset, not from a capture.
+- **Teal and orange trees in a violet scene.** Cause: the models were mounted with their native colours. Check: the first matched "after" capture against the "before" capture; recolour on mount (`onMount`) to the scene material.
+- **`tools/intake/kenney-docs.mjs` rewrites shared rows when run for a mixed table.** Cause: it regenerates whole sections by position, so running it moved the Poly Haven building-part rows in `assets/CREDITS.md` and re-sorted `docs/data/external-resources.json`. Check: after any run, `git diff` must touch only the vehicle rows. It is now limited to vehicle kits; regenerate by hand otherwise, and revert any unrelated hunk.
+- **Heap ceiling failures on views the change does not touch.** Cause: this container measures heap higher than CI, and `origin/main` fails the same views here. Check: run the same budget on the base and on the branch, and report baseline failures and changed-scene failures separately. Unchanged failing views stay failures in the report, not clean passes, and every applicable ceiling still applies.
+- **Shell hangs with no output.** Cause: a stray `cat > $TMPDIR/file` with no input and `TMPDIR` unset, so it waited on stdin and the command timed out. Check: write files with the file tool or an absolute scratchpad path, and never run `cat >` without a heredoc.
