@@ -200,3 +200,7 @@ Native candidate checks `tests/capital-resolute.mjs`, existing capital fleet/loc
 ### Manual weapons
 
 At the helm, left click or **1** fires emerald primary bolts. **R** or **Tab** cycles targets. **Q** selects missiles, ion beam or proton torpedoes, and right click fires the selected secondary. **2** fires the broadside. Touch offers the same commands in the Battle panel. A lock takes a moment and guided projectiles can miss. An ion hit strips shields and interrupts exposed systems. Proton torpedoes need a fitted broadside mount. A volley uses 2 fleet stores for missiles, 3 for ion or 5 for a torpedo. Use Fleet for subsystem priorities and standing orders.
+
+### Owned aircraft in capital hangars
+
+Use Hangar → Squadron to commission an owned fighter to a specific capital hull. Transferring the fighter preserves its ownership, equipment and hull wear. A fighter on a sortie still occupies a berth. An aircraft assigned to the active flagship can be brought to its physical flight deck and boarded normally. Use Fleet → Fighter orders to launch or recall an individual AI pilot. Decommission a recovered fighter to return it to ordinary hangar storage.

@@ -2182,3 +2182,7 @@ The check counts garbage the browser has not collected yet, so both versions cro
 ## Flagship manual ordnance
 
 Native capital battle tests exercised mounted primary damage and size, ion absorption and disruption, missile guidance, torpedo impact, mounts and cooldowns. Desktop and 844 × 390 SwiftShader drove the bridge aim, lock and every weapon against a staged capital target, checked real collision damage and verified the 2/3/5 store charges. The existing broadside input remains on its own key and touch button. Hardware frame pacing and the full combined-arms loop remain acceptance gates.
+
+## Owned fighter berths
+
+Native fleet, save and combat suites passed. Desktop and 844 × 390 touch in software Chromium commissioned eight owned fighters into three ship hangars, excluded a full transfer destination, moved the selected identity at no charge, boarded and recovered a personally flown fighter through the standard dock control, and checked its 83% hull and assignments in the Format-2 slot. The browser fixture staged the player at the approach. The moving-deck regression and deployed AI casualties through the full Waterline loop remain integration checks. Hardware budgets remain unmeasured.

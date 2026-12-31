@@ -2,6 +2,9 @@
 // Ownership of the walkable hulls stays in capital-state.js; this table only adds what a ship carries
 // into a fight: modules, fighters, lasting damage, the escorts bought to sail with it and how it was
 // left standing. No engine imports, so every rule here runs in a plain Node test.
+import { ownedShips, ownsShip } from './vehicle-state.js';
+import { hangarRole } from './vehicle-tiers.js';
+import { fitOf } from './fleet.js';
 import { CAPITAL_HULLS, CAPITAL_TIERS, capitalDefinition } from './capital-catalog.js';
 import { capitalFleet, activeCapital, capitalLocation, capitalStoredLocation, capitalMooring, capitalYard, capitalHas, CAPITAL_AVAILABLE, CAPITAL_MOOR_RANGE } from './capital-state.js';
 
@@ -93,29 +96,36 @@ function cleanDamage(value) {
     if (STATION.test(id) && Number.isFinite(share) && share < 1) out[id] = Math.max(0, Math.round(share * 1000) / 1000);
   return out;
 }
-function cleanWing(value, hull, mods, seen) {
+function cleanWing(value, hull, mods, seen, owned, assigned) {
   const cap = fighterCap(hull, mods), out = [];
   for (const row of Array.isArray(value) ? value : []) {
     if (out.length >= cap) break;
-    const k = own(row, 'k'), id = whole(own(row, 'id'), 1e9);
-    if (!own(FIGHTER_ROLES, k) || !id || seen.has(id)) continue;
+    const craft = own(row, 'craft'), k = craft === undefined ? own(row, 'k') : hangarRole(craft);
+    const id = whole(own(row, 'id'), 1e9);
+    if (!own(FIGHTER_ROLES, k) || !id || seen.has(id) ||
+        (craft !== undefined && (!owned.has(craft) || assigned.has(craft)))) continue;
+    if (craft !== undefined) assigned.add(craft);
     seen.add(id);
-    const hp = own(row, 'hp'), rec = { id, k };
+    const hp = own(row, 'hp'), rec = { id, k, ...(craft ? { craft } : {}) };
     if (Number.isFinite(hp) && hp < 1) rec.hp = Math.max(.05, Math.round(hp * 100) / 100);
-    if (own(row, 'out') === true) rec.out = true;
+    if (own(row, 'out') === true) {
+      rec.out = true;
+      if (craft && own(row, 'pilot') === true) rec.pilot = true;
+    }
     out.push(rec);
   }
   return out;
 }
-const cleanKit = (src, hull, seen) => {
-  const mods = cleanMods(own(src, 'mods'), hull), wing = cleanWing(own(src, 'wing'), hull, mods, seen), dmg = cleanDamage(own(src, 'dmg'));
+const cleanKit = (src, hull, seen, owned, assigned) => {
+  const mods = cleanMods(own(src, 'mods'), hull), wing = cleanWing(own(src, 'wing'), hull, mods, seen, owned, assigned), dmg = cleanDamage(own(src, 'dmg'));
   return { ...(mods.length ? { mods } : {}), ...(wing.length ? { wing } : {}), ...(Object.keys(dmg).length ? { dmg } : {}) };
 };
 
-export function cleanCapitalCommand(value, fleet) {
+export function cleanCapitalCommand(value, fleet, smallCraft = []) {
   const held = capitalFleet({ flags: { capitalFleet: fleet } }), out = {}, seen = new Set(), hulls = {}, escorts = [], ids = new Set();
+  const owned = new Set(ownedShips({ owned: smallCraft })), commissioned = new Set();
   for (const id of Object.keys(held.owned)) {
-    const kit = cleanKit(own(own(value, 'hulls'), id), id, seen);
+    const kit = cleanKit(own(own(value, 'hulls'), id), id, seen, owned, commissioned);
     const row = own(own(value, 'hulls'), id), name = own(row, 'name'), order = own(row, 'order');
     if (typeof name === 'string' && name.trim()) kit.name = name.trim().slice(0, 28);
     if (order !== 'escort' && own(FLEET_ORDERS, order)) kit.order = order;
@@ -129,7 +139,7 @@ export function cleanCapitalCommand(value, fleet) {
     const name = own(row, 'name'), order = own(row, 'order');
     escorts.push({ id, hull, ...(typeof name === 'string' && name.trim() ? { name: name.trim().slice(0, 28) } : {}),
       ...(own(row, 'idle') === true ? { idle: true } : {}), ...(own(row, 'prize') === true ? { prize: true } : {}),
-      ...(order !== 'escort' && own(FLEET_ORDERS, order) ? { order } : {}), ...cleanKit(row, hull, seen) });
+      ...(order !== 'escort' && own(FLEET_ORDERS, order) ? { order } : {}), ...cleanKit(row, hull, seen, owned, commissioned) });
   }
   const roster = new Map(Object.keys(held.owned).map(ref => [ref, ref]));
   for (const escort of escorts) roster.set(escort.id, escort.hull);
@@ -147,6 +157,9 @@ export function cleanCapitalCommand(value, fleet) {
   if (escorts.length) out.escorts = escorts;
   const next = Math.max(whole(own(value, 'next'), 1e9), 0, ...ids, ...seen);
   if (next) out.next = next;
+  const losses = [...new Set(Array.isArray(own(value, 'fighterLosses')) ? value.fighterLosses.slice(0, 64) : [])]
+    .filter(craft => typeof craft === 'string' && hangarRole(craft) && !owned.has(craft)).slice(-24);
+  if (losses.length) out.fighterLosses = losses;
   // Orbital war: how often each action was won, and how many ships each orbit's defenders are short.
   const war = own(value, 'war'), won = {}, toll = {};
   for (const [id, n] of plain(own(war, 'won')) ? Object.entries(war.won).slice(0, 64) : []) if (STATION.test(id) && whole(n, 9999)) won[id] = whole(n, 9999);
@@ -172,8 +185,8 @@ export function cleanCapitalCommand(value, fleet) {
 
 // ---------------------------------------------------------------- reading
 const supplyRoomOf = mods => SUPPLY_FULL * (mods?.includes('cargo') ? 1.5 : 1);
-export const capitalCommand = state => cleanCapitalCommand(own(state?.flags, 'capitalCommand'), own(state?.flags, 'capitalFleet'));
-const keep = (state, next) => { state.flags.capitalCommand = cleanCapitalCommand(next, state.flags.capitalFleet); if (!Object.keys(state.flags.capitalCommand).length) delete state.flags.capitalCommand; };
+export const capitalCommand = state => cleanCapitalCommand(own(state?.flags, 'capitalCommand'), own(state?.flags, 'capitalFleet'), state?.owned);
+const keep = (state, next) => { state.flags.capitalCommand = cleanCapitalCommand(next, state.flags.capitalFleet, state.owned); if (!Object.keys(state.flags.capitalCommand).length) delete state.flags.capitalCommand; };
 // A vessel is named 'flag', a hull id you own, or the number of an escort.
 export function vesselKit(command, ref) {
   if (typeof ref === 'number') return command.escorts?.find(e => e.id === ref) || null;
@@ -380,18 +393,77 @@ export function buyFighter(state, ref, k, facility) {
 export function sellFighter(state, ref, id, facility) {
   const row = vesselKit(capitalCommand(state), ref)?.wing?.find(f => f.id === id);
   if (!row || row.out) return NO('Not in the hangar.');
+  if (row.craft) return NO('Decommission the owned fighter to return it to your inventory.');
   if (!capitalYard(facility)) return NO('Only a shipyard buys fighters.');
   edit(state, ref, kit => { kit.wing = kit.wing.filter(f => f.id !== id); });
   state.credits += Math.round(FIGHTER_ROLES[row.k].price * .5 * (row.hp ?? 1));
   return YES();
 }
+export function commissionedFighter(state, craft, command = capitalCommand(state)) {
+  if (!hangarRole(craft)) return null;
+  for (const ref of vesselRefs(state, command)) {
+    const fighter = vesselKit(command, ref)?.wing?.find(row => row.craft === craft);
+    if (fighter) return { ref, fighter };
+  }
+  return null;
+}
+export function fighterCommissionOffer(state, ref, craft) {
+  const hull = vesselHull(state, ref), kit = vesselKit(capitalCommand(state), ref);
+  if (closed(state) || !hull || wreckOf(kit) || !hangarRole(craft) || !ownsShip(state, craft)) return NO('Eligible owned fighter and hangar required.');
+  if (commissionedFighter(state, craft)) return NO('Already assigned.');
+  if (state.ship === craft && (state.mode === 'fly' || state.mode === 'auto')) return NO('Recover the fighter first.');
+  if ((kit.wing?.length || 0) >= fighterCap(hull, kit.mods)) return NO('No free berth.');
+  return YES();
+}
+export function commissionFighter(state, ref, craft) {
+  const offer = fighterCommissionOffer(state, ref, craft);
+  if (!offer.ok) return offer;
+  const role = hangarRole(craft), hp = state.ship === craft && state.veh?.type === craft
+    ? state.veh.hull / state.veh.hullMax : state.fleet?.[craft]?.wear;
+  return edit(state, ref, (kit, next) => {
+    const id = (next.next || 0) + 1;
+    next.next = id;
+    (kit.wing ||= []).push({ id, k: role, craft, hp });
+  }) ? YES() : NO('Hangar unavailable.');
+}
+export function decommissionFighter(state, ref, id) {
+  const row = vesselKit(capitalCommand(state), ref)?.wing?.find(fighter => fighter.id === id);
+  if (!row?.craft || row.out) return NO('Recover the owned fighter before decommissioning.');
+  edit(state, ref, kit => { kit.wing = kit.wing.filter(fighter => fighter.id !== id); });
+  if (row.hp != null) fitOf(state, row.craft).wear = row.hp;
+  return YES();
+}
+export function keepPilotFighter(state, craft, hp) {
+  const assignment = commissionedFighter(state, craft);
+  if (assignment?.fighter.pilot) fighterOut(state, assignment.ref, assignment.fighter.id, true, hp);
+}
+export function startPilotSortie(state, craft, origin) {
+  const assignment = commissionedFighter(state, craft);
+  if (!assignment || assignment.fighter.pilot || assignment.ref !== origin || assignment.fighter.out) return false;
+  return edit(state, origin, kit => {
+    const fighter = kit.wing.find(row => row.craft === craft);
+    fighter.out = fighter.pilot = true;
+  });
+}
+export function recoverPilotSortie(state, craft, destination, hp) {
+  const assignment = commissionedFighter(state, craft), hull = vesselHull(state, destination);
+  if (!assignment?.fighter.pilot || !hull) return false;
+  const kit = vesselKit(capitalCommand(state), destination);
+  if (wreckOf(kit) || assignment.ref !== destination && (kit.wing?.length || 0) >= fighterCap(hull, kit.mods)) return false;
+  fighterOut(state, assignment.ref, assignment.fighter.id, false, hp);
+  if (assignment.ref !== destination) return moveFighter(state, assignment.ref, destination, assignment.fighter.id).ok;
+  return true;
+}
 export function moveFighter(state, from, to, id) {
   const c = capitalCommand(state), row = vesselKit(c, from)?.wing?.find(f => f.id === id), hull = vesselHull(state, to);
-  if (!row || row.out || !hull || from === to) return NO('Not possible.');
+  if (!row || row.out || !hull || from === to || wreckOf(vesselKit(c, to))) return NO('Not possible.');
   const kit = vesselKit(c, to);
   if ((kit.wing?.length || 0) >= fighterCap(hull, kit.mods)) return NO('No free cradle there.');
-  edit(state, from, k => { k.wing = k.wing.filter(f => f.id !== id); });
-  edit(state, to, k => { (k.wing ||= []).push(row); });
+  const source = vesselKit(c, from);
+  source.wing = source.wing.filter(f => f.id !== id);
+  const receiver = typeof to === 'number' ? kit : (c.hulls ||= {})[to] ||= {};
+  (receiver.wing ||= []).push(row);
+  keep(state, c);
   return YES();
 }
 
@@ -408,23 +480,48 @@ export function towFlagship(state, hull = activeCapital(state)) {
   });
   return done;
 }
-export const fighterOut = (state, ref, id, out, hp) => edit(state, ref, kit => { const f = kit.wing?.find(q => q.id === id); if (!f) return; if (out) f.out = true; else delete f.out; if (Number.isFinite(hp)) f.hp = hp; });
+export function fighterOut(state, ref, id, out, hp) {
+  let craft;
+  const result = edit(state, ref, kit => {
+    const f = kit.wing?.find(q => q.id === id);
+    if (!f) return;
+    craft = f.craft;
+    if (out) f.out = true; else { delete f.out; delete f.pilot; }
+    if (Number.isFinite(hp)) f.hp = hp;
+  });
+  if (craft && Number.isFinite(hp)) {
+    const fit = fitOf(state, craft);
+    if (hp < 1) fit.wear = Math.max(.05, hp); else delete fit.wear;
+  }
+  return result;
+}
 // Returns the insurance the rescue wing earns back, if any.
 export function loseFighter(state, ref, id) {
-  let k = null;
-  edit(state, ref, kit => { const f = kit.wing?.find(q => q.id === id); if (!f) return; k = f.k; kit.wing = kit.wing.filter(q => q !== f); });
-  if (!k) return 0;
-  const c = capitalCommand(state), saved = c.hulls?.[activeCapital(state)]?.mods?.includes('medical') ? Math.round(FIGHTER_ROLES[k].price * .5) : 0;
-  state.credits += saved;
-  return saved;
+  const command = capitalCommand(state), row = vesselKit(command, ref)?.wing?.find(f => f.id === id);
+  if (!row) return 0;
+  const kit = vesselKit(command, ref);
+  kit.wing = kit.wing.filter(f => f.id !== id);
+  retireOwnedFighter(state, command, row);
+  keep(state, command);
+  const insured = command.hulls?.[activeCapital(state)]?.mods?.includes('medical') ? Math.round(FIGHTER_ROLES[row.k].price * .5) : 0;
+  state.credits += insured;
+  return insured;
+}
+function retireOwnedFighter(state, command, row) {
+  if (!row.craft || state.ship === row.craft) return;
+  state.owned = ownedShips(state).filter(type => type !== row.craft);
+  if (state.fleet) delete state.fleet[row.craft];
+  (command.fighterLosses ||= []).push(row.craft);
 }
 export function loseEscort(state, id) {
   if (typeof id === 'string') return edit(state, id, (kit, command) => {
     kit.dmg = { ...kit.dmg, core: 0 };
+    for (const fighter of kit.wing || []) retireOwnedFighter(state, command, fighter);
     delete kit.wing;
     command.links = (command.links || []).filter(link => link.ship !== id);
   });
   const next = capitalCommand(state), before = next.escorts?.length || 0;
+  for (const fighter of vesselKit(next, id)?.wing || []) retireOwnedFighter(state, next, fighter);
   next.escorts = (next.escorts || []).filter(e => e.id !== id); keep(state, next);
   return (capitalCommand(state).escorts?.length || 0) < before;
 }
