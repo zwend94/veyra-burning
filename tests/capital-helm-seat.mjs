@@ -38,7 +38,7 @@ for (const [id, definition] of Object.entries(CAPITAL_HULLS)) {
   assert.ok(room, id + ' dedicated forward bridge or corvette quarterdeck');
   assert.ok(layout.glass.z < layout.consoleZ && layout.consoleZ < seat.z && seat.z < approach.z, id + ' chair faces console and bow viewport');
   assert.equal(pose.yaw, Math.PI);
-  assert.ok(Math.abs(seat.z - eye.z - .52) < .001, id + ' eye clears the seated head forward');
+  assert.ok(Math.abs(seat.z - eye.z - .25) < .001, id + ' eye clears the seated head forward');
   assert.ok(eye.y > layout.floor + 1.46 && eye.y > layout.glass.y - layout.glass.h / 2 &&
     eye.y < layout.glass.y + layout.glass.h / 2, id + ' seated view clears console and viewport sill');
   assert.equal(groundAt(pose.approach.x, pose.approach.y + 1.8, pose.approach.z), pose.approach.y, id + ' clear floor at approach');
@@ -50,7 +50,9 @@ for (const [id, definition] of Object.entries(CAPITAL_HULLS)) {
   }
   const fit = createCapitalInterior({ berth: b, quality: () => 0, acquire });
   await fit.ready;
-  for (let i = 0; i < fit.sections.length; i++) fit.update(pose.eye);
+  // The first render at the seated eye must mount the bridge, not an aft passage.
+  fit.update(pose.eye);
+  assert.equal(fit.sections.filter(s => s.built).length, 1, id + ' preserves one streamed section per update');
   const section = fit.sections.find(s => s.room.id === room.id);
   assert.ok(section?.built && section.group.visible, id + ' chair and console rendered within native bridge section');
   assert.ok(fit.rows.some(r => r.id === 'station-helm' && Math.abs(r.x - layout.x) < .001 && Math.abs(r.z - layout.consoleZ) < .001), id + ' licensed instrument integrated into new console');

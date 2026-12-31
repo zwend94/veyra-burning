@@ -48,7 +48,7 @@ export function captainHelmPose(berth) {
   const h = captainHelmLayout(berth);
   if (!h) return null;
   const at = (y, z) => new THREE.Vector3(h.x, h.floor + y, z).add(berth.cap.pos);
-  return { seat: at(.78, h.seatZ), eye: at(1.63, h.seatZ - .52), approach: at(0, h.approachZ), yaw: Math.PI };
+  return { seat: at(.78, h.seatZ), eye: at(1.63, h.seatZ - .25), approach: at(0, h.approachZ), yaw: Math.PI };
 }
 
 // One flat mesh for all the panes of a room, each standing just proud of the painted glass it replaces.

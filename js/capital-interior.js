@@ -496,15 +496,18 @@ export function createCapitalInterior({ berth, quality = () => 1, acquire = acqu
     if (disposed) return;
     cap.group.updateWorldMatrix(true, false); cap.group.worldToLocal(local.copy(eye));
     const range = quality() > 0 ? 62 : 36, high = Math.abs(local.y - fy - 8) > 40;
-    let any = false, built = false;
+    let any = false, next = null, nearest = Infinity;
     for (const section of sections) {
       const r = section.room, d = high ? Infinity : Math.hypot(Math.max(r.x0 - local.x, 0, local.x - r.x1), Math.max(r.z0 - local.z, 0, local.z - r.z1));
       const show = d < range;
-      // One new section a frame keeps the walk smooth.
-      if (!section.built && !built && d < range + 18) { build(section); built = true; }
+      // Keep the one-new-section-per-frame streaming budget, but prioritize
+      // the eye's own room over a nearby passage. A direct helm interaction
+      // or berth recovery must not show the opaque hull before its live pane.
+      if (!section.built && d < range + 18 && d < nearest) { next = section; nearest = d; }
       if (section.group) section.group.visible = show;
       section.visible = show; any ||= show;
     }
+    if (next) { build(next); next.group.visible = next.visible; }
     for (const copies of instanced) copies.visible = !!copies.userData.section.visible;
     if (signs) signs.mesh.visible = any;
   }
