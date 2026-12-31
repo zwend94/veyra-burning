@@ -322,7 +322,7 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
     v.roll += dt * .05; v.at.y -= dt * 5; pose(v, 0);
     if (v.dying > 0) return;
     explode(v.at, 9 + v.rank * 2, true); debris(v.at, 24, 60, 5, 6);
-    wrecks.push({ at: v.at.clone(), rank: v.rank, name: v.name, faction: v.faction, left: 150 }); if (wrecks.length > 6) wrecks.shift();
+    if (!v.screen) { wrecks.push({ at: v.at.clone(), rank: v.rank, name: v.name, faction: v.faction, left: 150 }); if (wrecks.length > 6) wrecks.shift(); }
     remove(v);
   }
   function remove(v) {
