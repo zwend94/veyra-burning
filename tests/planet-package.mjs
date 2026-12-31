@@ -85,7 +85,7 @@ const DEFERRED = {
   habes: ['habes-runtime', 'habes-scene', 'habes-story', 'habes-court', 'habes-leisure', 'habes-kit', 'habes-palace', 'habes-regions', 'habes-terrain', 'habes-look', 'habes-waterfall',
     'corrowmere', 'corrowmere-scene', 'corrowmere-kit', 'corrowmere-ground', 'corrowmere-look'],
   chandra: ['chandra-runtime', 'chandra-scene', 'chandra-seven', 'chandra-campaign', 'chandra-fold', 'chandra-narrative', 'chandra-northern-activities'],
-  elyndra: ['elyndra-runtime', 'elyndra-scene', 'elyndra-archipelago-scene', 'elyndra-reef-village-scene', 'elyndra-look', 'elyndra-architecture', 'elyndra-studies', 'elyndra-compact', 'elyndra-shift', 'elyndra-cinder-practice', 'elyndra-archipelago-activity', 'elyndra-air-traffic'],
+  elyndra: ['elyndra-runtime', 'elyndra-scene', 'elyndra-archipelago-scene', 'elyndra-reef-village-scene', 'elyndra-look', 'elyndra-architecture', 'elyndra-studies', 'elyndra-compact', 'elyndra-shift', 'elyndra-cinder-practice', 'elyndra-archipelago-activity', 'elyndra-air-traffic', 'elyndra-harbour', 'elyndra-harbour-scene'],
 };
 {
   const dir = new URL('../js/', import.meta.url), names = new Set(readdirSync(dir)), seen = new Set(), queue = ['main.js'];

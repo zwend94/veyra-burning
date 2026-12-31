@@ -1,4 +1,5 @@
 import {cleanSecondTally} from './elyndra-second-tally.js';
+import {cleanHarbour} from './elyndra-harbour-state.js';
 import {cleanReefVillage} from './elyndra-reef-village-state.js';
 import {cleanArchipelagoSurvey} from './elyndra-archipelago-state.js';
 import {cleanCinderPractice} from './elyndra-cinder-state.js';
@@ -64,6 +65,7 @@ export function cleanElyndra(record){
  if(Object.hasOwn(r,'archipelagoSurvey'))safe.archipelagoSurvey=cleanArchipelagoSurvey(r.archipelagoSurvey);
  if(Object.hasOwn(r,'reefVillage'))safe.reefVillage=cleanReefVillage(r.reefVillage);
  if(Object.hasOwn(r,'secondTally'))safe.secondTally=cleanSecondTally(r.secondTally);
+ if(Object.hasOwn(r,'harbour'))safe.harbour=cleanHarbour(r.harbour);
  safe.residence=r.residence===true;safe.companion=r.companion===true;
  return safe;
 }

@@ -1,5 +1,9 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Elyndra: Emberstrand Harbour, draft PR, 2026-12-30
+
+Branch `claude/elyndra-emberstrand-harbour`. A walk-in harbour settlement east of Cinder Steps with five furnished rooms, six residents and four daily activities ([Elyndra](docs/ELYNDRA.md#emberstrand-harbour--a-working-quay-on-the-volcanic-archipelago), [QA](QA_REPORT.md#emberstrand-harbour-elyndra--2026-12-30)). Elyndra-only code; no shared engine, asset manifest or transport changes. Next: independent visual review of the Low captures, then the release coordinator's decision; not merged or deployed.
+
 ## Universal interactive transport, open PR #530, 2026-12-30
 
 Reconciled the existing `claude/sweet-galileo-1xreti` branch (previous head `033fb054`) with main through funding hotfix #534. Changelog conflict preserves both features; neither funding nor transport behavior was altered. Native `tests/transport.mjs` and `tests/playtest-funding.mjs` passed on the combined working tree. Previous author evidence and remaining R-items are in [transport](docs/TRANSPORT.md) and [QA](QA_REPORT.md#universal-interactive-transport--2026-12-30). The 39 classified rows include 22 live ground/hover models, 21 placed drivable ground/hover instances, 15 restricted/story entries and 33 separately audited native types (counts overlap; not additive). Author also tested two hireable flyers and a metro lane car. The branch is not integrated or deployed. Follow-up corrects stale copied boarding handles, reboarding the same active hire without another fee, existing compatible model quality swaps, lease disposal, and Ashwater zone-local truck promotion. Native lifecycle negative control reproduced the original moved-handle failure, then passed with the correction. Actual 844×390 touch hire/drive/exit/reboard now passes; targeted native ten suites pass. Exact desktop/phone budgets and Ashwater high-detail browser witness remain pending.

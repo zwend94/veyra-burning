@@ -1,3 +1,4 @@
+import {harbourHeight} from './elyndra-harbour-data.js';
 import {archipelagoHeight,archipelagoVolcanic,archipelagoHot} from './elyndra-archipelago.js';
 // Native surveyed coastal and geothermal terraces; no new globe, movement or save engine.
 // The same height function drives triangles, ordinary walking, ground vehicles, and flight.
@@ -28,7 +29,7 @@ export function flattenExtension(x,z,base){
  const coastBlend=Math.abs(x-94)>=97?0:1-smooth((Math.hypot(x-94,z-clamp(z,36,142))-68)/29);
  const ridgeBlend=Math.abs(x+700)>=78?0:1-smooth((Math.hypot(x+700,z-clamp(z,614,767))-36)/42);
  const modified=base*(1-coastBlend)+8*coastBlend;
- return archipelagoHeight(x,z,Math.max(extensionHeight(x,z),modified*(1-ridgeBlend)+18*ridgeBlend));
+ return harbourHeight(x,z,archipelagoHeight(x,z,Math.max(extensionHeight(x,z),modified*(1-ridgeBlend)+18*ridgeBlend)));
 }
 export function volcanic(x,z){
  return Math.max(archipelagoVolcanic(x,z),1-smooth((Math.hypot(x-EMBER.coneX,z-EMBER.coneZ)-105)/80),(1-smooth((Math.hypot(x+700,z-clamp(z,650,770))-24)/52))*smooth((z-630)/45));

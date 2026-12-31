@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased: Emberstrand Harbour on Elyndra
+- A new harbour town on Elyndra's volcanic shore, east of Cinder Steps: walk the causeway, land, or take a public ferry.
+- A public hall, a research station, a chandlery, a tea house and a loft you can buy, with residents who move through the day.
+- New daily work: carry sealed cargo to other quays, survey the vents, care for young reef, and walk the beacons.
+- Existing saves, controls and campaigns are unchanged.
+
 ## Unreleased: playtest funding hotfix
 - New games start with zero credits; existing saves keep their balance.
 - Odessa's dialogue menu offers "Claim 1,000,000 credits" once per save. The claim sets a save flag and the option is hidden afterwards.
