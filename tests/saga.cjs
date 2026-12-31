@@ -54,6 +54,23 @@ require('./lib.cjs').run(async p => {
             if (!h) { W.run(.2); continue; } if (P.pos.distanceTo(h.pos) > h.r + .6) throw Error(`cannot stand by ${h.label}: ${P.pos.distanceTo(h.pos).toFixed(1)} m, at ${P.pos.toArray().map(Math.round)} for ${h.pos.toArray().map(Math.round)}`);
             h.f(); await wait(40); continue;
           }
+          if (kind === 'sg_school1' && s.verb === 'dash') {
+            await W.stand(m.pos);
+            const target = s.marker().pos;
+            if (!s.d.on) throw Error('the Sevenbridge clock did not start at the rope');
+            try {
+              B.key('KeyW', true);
+              for (let frame = 0; frame < 18 * 30 && missions.jobStep()?.real === s && s.d.on; frame++) {
+                B.face(target.x, P.pos.y + 1.1, target.z);
+                W.run(1 / 30);
+                if (frame % 30 === 0) await wait(0);
+              }
+            } finally {
+              B.key('KeyW', false);
+            }
+            if (missions.jobStep()?.real === s) throw Error(`the towpath clock ran out at ${P.pos.toArray().map(Math.round)} heading to ${target.toArray().map(Math.round)}`);
+            continue;
+          }
           if (s.foot) { await W.stand(m.pos); W.run(s.verb === 'hold' ? 3 : s.verb === 'quiet' ? 1.5 : .4); continue; }
           if (s.verb === 'course') { W.fly(m.pos); W.run(.2); continue; }
           if (s.verb === 'tail') { W.fly(m.pos.clone().add({ x: 0, y: 30, z: 330 })); W.run(1); continue; }
