@@ -7,7 +7,6 @@
 // below and the distant disc painter, so the near and far views agree.
 import {THREE} from './core.js';
 import {STAR, smoothstep} from './celestial.js';
-import {NOISE_GLSL, LIGHTS_GLSL, DETAIL_GLSL, surfaceDefines, surfaceUniforms, atmosphereMaterial} from './planet-surface.js';
 
 const time={value:0};let moons=null;
 // Seven small moons on tilted orbits far outside any flight path.
@@ -30,63 +29,41 @@ const GLSL_FIELDS=`
 float hf(vec3 n){return sin(n.x*2.3+n.z*1.4+n.y*.8)*.5+sin(-n.x*1.2+n.z*2.7-n.y*1.9)*.35+sin(n.y*3.1+n.x*.4)*.25+sin(n.x*5.3+n.y*4.7+n.z*6.1)*.12;}
 float hc(vec3 n){return .5+.5*sin(n.x*4.1-n.y*2.2+n.z*1.7)*sin(n.y*3.3+n.z*4.4-n.x*.9);}`;
 
-export function buildHabesGlobe(radius,center,quality=2){
+export function buildHabesGlobe(radius,center){
  const sun=new THREE.Vector3(STAR.dir.x,STAR.dir.y,STAR.dir.z).normalize();
- const surf=new THREE.ShaderMaterial({defines:surfaceDefines(quality),uniforms:{...surfaceUniforms({paint:paintHabesGiant,air:[1,.84,.55]}),sun:{value:sun},cGold:{value:V(GOLD)},cJade:{value:V(JADE)},cShoal:{value:V(SHOAL)},cIvory:{value:V(IVORY)},cGlow:{value:V(GLOW)},cPetrol:{value:V(PETROL)}},
+ const surf=new THREE.ShaderMaterial({uniforms:{sun:{value:sun},t:time,cGold:{value:V(GOLD)},cJade:{value:V(JADE)},cShoal:{value:V(SHOAL)},cIvory:{value:V(IVORY)},cGlow:{value:V(GLOW)},cPetrol:{value:V(PETROL)}},
   vertexShader:`varying vec3 vN;varying vec3 vW;void main(){vN=normalize(position);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`uniform vec3 sun,cGold,cJade,cShoal,cIvory,cGlow,cPetrol;varying vec3 vN;varying vec3 vW;
-${NOISE_GLSL}
-${LIGHTS_GLSL}
-${DETAIL_GLSL}${GLSL_FIELDS}
+  fragmentShader:`uniform vec3 sun,cGold,cJade,cShoal,cIvory,cGlow,cPetrol;uniform float t;varying vec3 vN;varying vec3 vW;${GLSL_FIELDS}
 // Champagne-gold landmasses, deep jade seas with turquoise coastal shallows,
 // ivory cloud and polar frost, a golden limb halo and a petrol night side
 // with a few restrained civic lights. No blue or purple.
-void main(){vec3 n=normalize(vN);float px=length(fwidth(n))+1e-6;
- vec3 wp=vec3(n3(n*23.),n3(n*23.+31.7),n3(n*23.+57.3))-.5;
- if(pfade(71.,px)>0.) wp+=(vec3(n3(n*71.+3.),n3(n*71.+19.),n3(n*71.+43.))-.5)*.45*pfade(71.,px);
- vec3 q=normalize(n+wp*.03);
- float f=hf(q);float land=smoothstep(.215,.245,f);float coast=1.-smoothstep(0.,.14,abs(f-.23));
+void main(){vec3 n=normalize(vN);
+ float f=hf(n);float land=smoothstep(.2,.26,f);float coast=1.-smoothstep(0.,.14,abs(f-.23));
  float polar=smoothstep(.82,.97,abs(n.y));
- float grain=pfbm(n,38.,px,OCTAVES),fine=pfbm(n+wp*.04,104.,px,OCTAVES-1);
- vec3 T=normalize(sun-n*dot(n,sun)+vec3(1e-5));
  vec3 alb=mix(cJade,cShoal,coast*(1.-land)*.85);
- // gold uplands break into warm terraces and jade garden valleys
  vec3 ground=mix(cGold,cIvory,smoothstep(.55,1.,f)*.25);
- ground=mix(ground,ground*vec3(.7,.66,.5),smoothstep(.0,.3,pfbm(q,6.5,px,OCTAVES))*.75);
- ground=mix(ground,cJade*1.5,smoothstep(.12,.3,pfbm(q+7.,11.,px,OCTAVES))*.5);
- // ranges follow the coasts, with winding river valleys between them
- float ridge=pow(1.-abs(n3(q*24.+vec3(f*3.))*2.-1.),3.)*smoothstep(.3,.6,f)*pfade(24.,px);
- ground=mix(ground,cIvory,ridge*.38);
- // ivory mountain chains and jade valleys run along the same long arcs as the coasts
- float fw=f+pfbm(q,12.,px,OCTAVES)*.22;
- float chain=1.-smoothstep(.012,.075,abs(fw-.58)),valley=1.-smoothstep(.008,.05,abs(fw-.41));
- ground=mix(ground,cIvory*1.04,chain*.6);ground=mix(ground,cGold*vec3(.55,.52,.4),(1.-smoothstep(.0,.05,abs(fw-.65)))*.55);
- ground=mix(ground,cJade*1.25,valley*.7);
  alb=mix(alb,ground,land);alb=mix(alb,cIvory,polar*.7);
- alb*=1.+(grain*.44+fine*.36)*mix(.3,1.,land);
+ float cl=smoothstep(.6,.9,hc(n));alb=mix(alb,cIvory,cl*.55);
  float lt=dot(n,sun);float day=smoothstep(-.12,.28,lt);
- float high=smoothstep(.25,.9,f);
- float slope=((high-smoothstep(.25,.9,hf(normalize(q+T*.012))))*3.+relief(n,T,px)*(.12+high*.3))*land;
- alb*=1.+clamp(slope*(1.25-.75*max(lt,0.)),-.5,.55)*smoothstep(-.05,.25,lt);
- // the broad ivory swirls stay where hc always put them; the shared cloud field breaks them up
- float puff=cloudCover(n,px),swirl=smoothstep(.6,.9,hc(n));float cl=min(swirl*(.68+.4*puff)+puff*.6,1.);
  vec3 v=normalize(cameraPosition-vW);float mu=max(dot(n,v),0.);
- // towns gather in clusters and along the coasts; the dark side keeps its seas, ground and cloud
- float town=max(smoothstep(.02,.2,pfbm(n+3.,17.,px,3)),(1.-smoothstep(.02,.12,abs(f-.27)))*.1);
- float pts=specks(n*230.,.86)+specks(n*540.,.86)*.6,roads=artery(n*105.,.02);
- float swell=1.+pfbm(n+11.,9.,px,OCTAVES)*1.3+fine*.6;
- vec3 night=(cPetrol*.62*swell+alb*.035+cIvory*cl*.022)*(.55+.45*mu)+cGold*(pts*2.1+roads*.6)*town*land*(1.-cl*.6);
- vec3 lit=alb*(.05+1.05*max(lt,0.))*(.6+.4*pow(mu,.45));
- lit=mix(lit,cIvory*(.05+.95*max(lt,0.))*(.6+.4*pow(mu,.45)),cl*.66);
- vec3 o=mix(night,lit,day);
+ float hh=fract(sin(dot(floor(n*70.),vec3(12.9898,78.233,37.719)))*43758.5453);
+ vec3 night=cPetrol*(.5+.5*mu)*1.4+cGold*step(.982,hh)*land*(1.-cl)*1.2;
+ vec3 o=mix(night,alb*(.05+1.05*max(lt,0.))*(.6+.4*pow(mu,.45)),day);
  o+=cGlow*pow(1.-mu,3.)*(.2+.8*day)*.55;
- vec3 hv=normalize(sun+v);o+=cIvory*pow(max(dot(n,hv),0.),70.)*(.07+.4*(1.-land)*(1.-cl))*day;
+ vec3 hv=normalize(sun+v);o+=cIvory*pow(max(dot(n,hv),0.),48.)*.07*day;
  gl_FragColor=vec4(o,1.);
  #include <colorspace_fragment>
 }`});
- const air=atmosphereMaterial({radius,outer:radius*1.034,deep:radius*1.12,sun:{value:sun},air:[.93,.72,.42],dusk:[.16,.6,.58],strength:quality?.46:.34});
+ const air=new THREE.ShaderMaterial({uniforms:{sun:{value:sun},cGlow:{value:V(GLOW)},cShoal:{value:V(SHOAL)},cJade:{value:V(JADE)}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.BackSide,
+  vertexShader:`varying vec3 vN;varying vec3 vW;void main(){vN=normalize(position);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform vec3 sun,cGlow,cShoal,cJade;varying vec3 vN;varying vec3 vW;void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);
+ float edge=pow(clamp(abs(dot(n,v)),0.,1.),3.)*smoothstep(0.,.35,abs(dot(n,v)));float day=smoothstep(-.35,.4,dot(n,sun));
+ vec3 pearl=mix(cGlow,cShoal,.18*(.5+.5*sin(dot(n,vec3(7.,3.,5.)))));
+ vec3 c=mix(cJade,pearl,smoothstep(-.1,.4,dot(n,sun)));gl_FragColor=vec4(c*edge*day*.9,1.);
+ #include <colorspace_fragment>
+}`});
  const g=new THREE.Group();g.position.copy(center);g.name='local-planet-globe';// the name the shared orbit-art fixture looks for
- const body=new THREE.Mesh(new THREE.SphereGeometry(radius,112,72),surf),halo=new THREE.Mesh(new THREE.SphereGeometry(radius*1.16,64,40),air);
+ const body=new THREE.Mesh(new THREE.SphereGeometry(radius,112,72),surf),halo=new THREE.Mesh(new THREE.SphereGeometry(radius*1.028,64,40),air);
  const moonGeo=new THREE.IcosahedronGeometry(1,3),moonMat=new THREE.MeshStandardMaterial({color:0xcfcabd,roughness:.95,metalness:0});
  const moonInstances=new THREE.InstancedMesh(moonGeo,moonMat,MOONS.length);
  moons=moonInstances;moonInstances.frustumCulled=false;placeMoons();
@@ -112,7 +89,6 @@ export function paintHabesGiant(x,y,z,c){
  col=mix3(col,mix3(GOLD,IVORY,smoothstep(.55,1,f)*.25),land);
  col=mix3(col,IVORY,polar*.7);
  col=mix3(col,IVORY,smoothstep(.6,.9,hc(x,y,z))*.55);
- c.setRGB(col[0],col[1],col[2]);c.terrain=.5+(f-.23)*.6;return 0;
+ c.setRGB(col[0],col[1],col[2]);return 0;
 }
-paintHabesGiant.orbitalArt=Object.freeze({width:384,rimPower:2.6,airDepth:.85,rimStrength:.82,
- detail:Object.freeze({warp:.03,relief:.8,grain:.2,sharpen:.8}),clouds:Object.freeze({cover:.36,opacity:.7,stretch:1.2,drift:.0014,color:0xfff4dc})});
+paintHabesGiant.orbitalArt=Object.freeze({width:384,rimPower:2.6,airDepth:.85,rimStrength:.82});

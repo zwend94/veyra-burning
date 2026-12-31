@@ -5,7 +5,7 @@ import { THREE, G } from './core.js';
 import { STAR, sightings, skipSwell, paintMap } from './celestial.js';
 import { graphicsLevel } from './graphics-quality.js';
 import { indexStaticBatch } from './static-buffers.js';
-import { SURFACE_GLSL, surfaceUniforms, surfaceDefines, atmosphereMaterial, planetTime } from './planet-surface.js';
+import { LOCAL_SURFACE_GLSL, localSurfaceProfile } from './planet-surface.js';
 
 // Match the established Veyra/Habes near-orbit atmospheric scale, not a broad fog disc.
 const HALO_THICKNESS = .028, HALO_MAX = 1 + HALO_THICKNESS * 1.4;
@@ -40,17 +40,21 @@ vec4 ringSample(float r,vec2 limits){
  return vec4(col,edge*gap*(.19+.53*clamp(ridges,0.,1.)));
 }`;
 // uSize is the sine of the angular radius; h is the ray's miss distance from the centre, in planet radii
-const fragmentShader = `uniform vec3 uDir; uniform float uSize,uExtent; uniform vec3 uRingNormal; uniform vec2 uRing; varying vec3 ray;
-${SURFACE_GLSL}
+const fragmentShader = `uniform vec3 uDir,uSun,uAir,uDusk,uGlow; uniform float uSize,uExtent; uniform vec3 uAtmos,uRingNormal; uniform vec2 uRing; uniform sampler2D uMap; varying vec3 ray;
 ${ringGLSL}
 ${haloGLSL}
+float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 void main(){vec3 d=normalize(ray);float c=dot(d,uDir);vec3 side=d-uDir*c;float m=length(side),h=m/uSize,px=fwidth(h)+1e-4;
  if(c<=0.||h>uExtent)discard;
  float disc=1.-smoothstep(1.-px,1.+px,h);vec3 col=vec3(0.);float halo=0.;
- // just past the limb the nearest surface point stands in, so the edge and its derivatives stay continuous
- float z=sqrt(max(0.,uSize*uSize-m*m));vec3 N=normalize(d*(c-z)-uDir);
- vec3 surface=shadePlanet(N,-d);
- if(disc>0.)col=surface;
+ if(disc>0.){float z=sqrt(max(0.,uSize*uSize-m*m));vec3 N=normalize(d*(c-z)-uDir);
+  vec4 t=texture2D(uMap,vec2(atan(N.z,N.x)*.15915494+.5,asin(clamp(N.y,-1.,1.))*.31830989+.5));
+  float mu=dot(N,uSun),day=smoothstep(-.08,.35,mu);
+  col=t.rgb*(.12+.96*max(mu,0.));
+  float spot=step(.72,h3(floor(N*150.)));
+  col+=uGlow*t.a*(1.-day)*(.3+1.5*spot);
+  float rim=pow(1.-clamp(dot(N,-d),0.,1.),uAtmos.x);
+  col=mix(col,mix(uDusk,uAir,smoothstep(-.05,.4,mu))*(day*.7+.1),clamp(rim,0.,uAtmos.z));}
  if(h>1.-px){float mu=dot(side/max(m,1e-6),uSun);vec4 air=haloColor(mu,uAir,uDusk);
   halo=haloDensity(h,uAtmos.y)*air.a*(1.-disc);
   col=mix(col,air.rgb,halo/max(disc+halo,1e-4));}
@@ -78,25 +82,16 @@ const ringNormal=ring=>new THREE.Vector3(...(ring?.normal??[0,1,0])).normalize()
 const atmosphere=sky=>{const a=sky.paint?.orbitalArt;return new THREE.Vector3(a?.rimPower??2.6,a?.airDepth??1,a?.rimStrength??.85);};
 const color = new THREE.Color(), srgb = new THREE.Color();
 const byte = value => Math.round(255 * Math.max(0, Math.min(1, value)));
-// `relief` also returns the ground heights of a paint that states them, for the local globe's slopes.
-function planetTexture(sky, width, relief) {
+function planetTexture(sky, width) {
   const map = paintMap(sky, width, color, (c, data, k) => {
     srgb.copy(c).convertLinearToSRGB();
     data[k] = byte(srgb.r); data[k + 1] = byte(srgb.g); data[k + 2] = byte(srgb.b);
-  }, relief);
+  });
   const tex = new THREE.DataTexture(map.data, map.width, map.height);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.minFilter = tex.magFilter = THREE.LinearFilter;
   tex.needsUpdate = true;
-  if (map.terrain) {
-    const ground = new THREE.DataTexture(map.terrain, map.width, map.height, THREE.RedFormat);
-    ground.wrapS = THREE.RepeatWrapping;
-    ground.minFilter = ground.magFilter = THREE.LinearFilter;
-    ground.unpackAlignment = 1;
-    ground.needsUpdate = true;
-    tex.userData.ground = ground;
-  }
   return tex;
 }
 
@@ -107,10 +102,10 @@ export function createCelestialView(parent) {
   function make(body, width) {
     const sky = body.celestial, ring = ringFor(sky), texture = planetTexture(sky, width);
     const material = new THREE.ShaderMaterial({
-      uniforms: { ...surfaceUniforms(sky), uDir: { value: new THREE.Vector3() }, uSize: { value: 0 }, uExtent:{value:ring?ring.outer+.02:HALO_MAX}, uRing:{value:new THREE.Vector2(ring?.inner??0,ring?.outer??0)},uRingNormal:{value:ringNormal(ring)},uMap: { value: texture },
+      uniforms: { uDir: { value: new THREE.Vector3() }, uSize: { value: 0 }, uExtent:{value:ring?ring.outer+.02:HALO_MAX}, uRing:{value:new THREE.Vector2(ring?.inner??0,ring?.outer??0)},uRingNormal:{value:ringNormal(ring)},uMap: { value: texture },
         uAtmos:{value:atmosphere(sky)}, uSun: { value: new THREE.Vector3().copy(STAR.dir) }, uAir: { value: new THREE.Vector3(...sky.air) },
         uDusk: { value: new THREE.Vector3(...sky.dusk) }, uGlow: { value: new THREE.Vector3(...sky.glow) } },
-      defines: surfaceDefines(1), vertexShader, fragmentShader, depthTest: false, depthWrite: false,
+      vertexShader, fragmentShader, depthTest: false, depthWrite: false,
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     });
     const mesh = new THREE.Mesh(quad, material);
@@ -121,7 +116,6 @@ export function createCelestialView(parent) {
 
   // `orbit` is the active orbit zone, or anything else to hide every planet; `skip` is the running skip drive
   function update(orbit, skip) {
-    planetTime.value = G.time || 0;
     const width = [192, 256, 512, 640][graphicsLevel(G.quality)];
     for (const mesh of made.values()) mesh.visible = false;
     for (const s of sightings(orbit)) {
@@ -182,15 +176,22 @@ export function createLocalGlobe(radius, center, sky, quality = 2) {
   const baseWidth = sky.paint?.orbitalArt?.width ?? 256;
   const tier = graphicsLevel(quality);
   const width = 2 * Math.round(baseWidth * [.5, .75, 1, 1.5][tier] / 2);
-  const tex = planetTexture(sky, width, true), ground = tex.userData.ground;
+  const tex = planetTexture(sky, width);
+  const detail=localSurfaceProfile(sky.paint?.orbitalArt,tier);
   const material=new THREE.ShaderMaterial({
-    defines:{...surfaceDefines(tier),...(ground?{HAS_TERRAIN:''}:{}),...(tier>=2?{CLOUD_SHADOW:''}:{})},
-    uniforms:{...surfaceUniforms(sky),...(ground?{uTerrain:{value:ground}}:{}),uMap:{value:tex},uAtmos:{value:atmosphere(sky)},uSun:{value:new THREE.Vector3().copy(STAR.dir)},uAir:{value:new THREE.Vector3(...sky.air)},uDusk:{value:new THREE.Vector3(...sky.dusk)},uGlow:{value:new THREE.Vector3(...sky.glow)}},
+    defines:detail?.defines??{},
+    uniforms:{...detail?.uniforms,uMap:{value:tex},uAtmos:{value:atmosphere(sky)},uSun:{value:new THREE.Vector3().copy(STAR.dir)},uAir:{value:new THREE.Vector3(...sky.air)},uDusk:{value:new THREE.Vector3(...sky.dusk)},uGlow:{value:new THREE.Vector3(...sky.glow)}},
     vertexShader:'varying vec3 n,w;void main(){n=normalize(position);vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-    fragmentShader:`varying vec3 n,w;
-    ${SURFACE_GLSL}
-    void main(){
-    gl_FragColor=vec4(shadePlanet(normalize(n),normalize(cameraPosition-w)),1.);
+    fragmentShader:`varying vec3 n,w;uniform vec3 uSun,uAir,uDusk,uGlow,uAtmos;uniform sampler2D uMap;
+    ${detail?LOCAL_SURFACE_GLSL:''}
+    void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w);float mu=dot(N,uSun),day=smoothstep(-.08,.35,mu);
+    vec4 t=texture2D(uMap,vec2(atan(N.z,N.x)*.15915494+.5,asin(clamp(N.y,-1.,1.))*.31830989+.5));
+    vec3 painted=t.rgb;
+    ${detail?"painted=surfaceDetail(N,painted,uSun,mu,day);":""}
+    vec3 col=painted*(.12+.96*max(mu,0.))+uGlow*t.a*(1.-day)*1.15;
+    float rim=pow(1.-clamp(dot(N,V),0.,1.),uAtmos.x);
+    col=mix(col,mix(uDusk,uAir,smoothstep(-.05,.4,mu))*(day*.7+.1),clamp(rim,0.,uAtmos.z));
+    gl_FragColor=vec4(col,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     }`
@@ -201,6 +202,7 @@ export function createLocalGlobe(radius, center, sky, quality = 2) {
   geometry.deleteAttribute('uv');
   const mesh=new THREE.Mesh(indexStaticBatch(geometry),material);
   mesh.position.copy(center);mesh.name='local-planet-globe';
+  if(detail)mesh.onBeforeRender=()=>{detail.uniforms.uTime.value=G.time||0;};
   // The physical globe and its geographic paint are unchanged. A modest
   // back-facing shell shades the atmosphere beyond the true solid limb.
   // Depth-testing against the globe keeps its surface colors and all local
@@ -239,14 +241,7 @@ export function createLocalGlobe(radius, center, sky, quality = 2) {
     ringMesh=new THREE.Mesh(new THREE.RingGeometry(radius*ring.inner,radius*ring.outer,80,1),ringMat);
     ringMesh.name='local-original-ring';ringMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),ringNormal(ring));mesh.add(ringMesh);
   }
-  // Coming down into the air: a deeper haze that only shows close in, so the thin limb above stays as it is
-  // from far off. It shares the globe's vertices and is only scaled, so the radii are stated before the scale.
-  const art=sky.paint?.orbitalArt,depth=art?.airDepth??1,reach=1+.17*depth;
-  const hazeMat=atmosphereMaterial({radius:radius/reach,outer:radius*(1+.03*depth)/reach,deep:radius*(1+.16*depth)/reach,sun:material.uniforms.uSun,
-    air:sky.air,dusk:sky.dusk,strength:(art?.rimStrength??.85)*(tier?.7:.5),approach:true});
-  const haze=new THREE.Mesh(mesh.geometry,hazeMat);
-  haze.name='local-approach-haze';haze.scale.setScalar(reach);mesh.add(haze);
   let released=false;
-  material.addEventListener('dispose',()=>{if(released)return;released=true;tex.dispose();ground?.dispose();shell.geometry.dispose();airMaterial.dispose();shell.removeFromParent();hazeMat.dispose();haze.removeFromParent();if(ringMesh){ringMesh.geometry.dispose();ringMesh.material.dispose();ringMesh.removeFromParent();ringMesh=null;}});
+  material.addEventListener('dispose',()=>{if(released)return;released=true;tex.dispose();shell.geometry.dispose();airMaterial.dispose();shell.removeFromParent();if(ringMesh){ringMesh.geometry.dispose();ringMesh.material.dispose();ringMesh.removeFromParent();ringMesh=null;}});
   return mesh;
 }

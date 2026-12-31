@@ -58,11 +58,8 @@ export function skipSwell(skip, orbit, id) {
 
 // Equirectangular surface map from a planet's paint function: RGB is the surface, A the settlement light. The same
 // function can colour a planet's local globe, so near and far agree. `write` turns linear colour into bytes.
-// A paint may also set `color.terrain`, a smooth height from 0 to 1 with sea level at .5; `relief` collects it
-// for the local globe's coast and slopes, and is null for a paint that does not say.
-export function paintMap(celestial, width, color, write, relief = false) {
+export function paintMap(celestial, width, color, write) {
   const height = width / 2, data = new Uint8Array(width * height * 4);
-  let terrain = relief ? new Uint8Array(width * height) : null;
   const cos = new Float64Array(width), sin = new Float64Array(width);
   for (let i = 0; i < width; i++) {
     const lon = ((i + .5) / width - .5) * Math.PI * 2;
@@ -72,15 +69,10 @@ export function paintMap(celestial, width, color, write, relief = false) {
   for (let j = 0, k = 0; j < height; j++) {
     const lat = ((j + .5) / height - .5) * Math.PI, y = Math.sin(lat), r = Math.cos(lat);
     for (let i = 0; i < width; i++, k += 4) {
-      color.terrain = undefined;
       const light = celestial.paint(cos[i] * r, y, sin[i] * r, color);
       write(color, data, k);
-      if (terrain) {
-        if (color.terrain !== undefined) terrain[k / 4] = Math.round(Math.max(0, Math.min(1, color.terrain)) * 255);
-        else terrain = null;
-      }
       data[k + 3] = Math.round(Math.max(0, Math.min(1, light || 0)) * 255);
     }
   }
-  return { data, width, height, terrain };
+  return { data, width, height };
 }

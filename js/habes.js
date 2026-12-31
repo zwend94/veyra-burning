@@ -2,7 +2,6 @@
 import './habes-catalog.js';
 import { buildHabesGlobe, paintHabesGiant } from './habes-globe.js';
 import { G, V3 } from './core.js';
-import { graphicsLevel } from './graphics-quality.js';
 import { registerPlanet } from './universe.js';
 import { registerPlanetRuntime } from './planet-package.js';
 import { HABES_VARIANTS } from './regional-asset-variants.js';
@@ -16,7 +15,7 @@ import { populate } from './crowd.js';
 
 const center=V3(...HPOS);
 // The local globe is Habes's own shader planet; other orbits keep the shared painter.
-function globe(){return buildHabesGlobe(HR,center,graphicsLevel(G.quality));}
+function globe(){return buildHabesGlobe(HR,center);}
 registerHabesOrbit(globe,{populate});
 registerGround(HZONE,'rover',{spec:{...ROVER,name:'Glassmere Runabout'},build:()=>buildRover(0x547d75),continuous:true,support:(x,z)=>dryGround(x,z)?height(x,z):null,animate:(v,speed,dt)=>{for(const w of v.wheels)w.rotation.x-=speed*dt/WHEEL_R;}});
 const pos=(x,z)=>V3(x,height(x,z),z);

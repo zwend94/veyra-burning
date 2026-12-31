@@ -9,7 +9,7 @@ Object.assign(globalThis, { document: any(), addEventListener: noop, matchMedia:
 const { KHARUUN_VARIANTS, VEYRA_VARIANTS } = await import('../js/regional-asset-variants.js');
 const { createAssetLibrary, acquireRegional } = await import('../js/asset-library.js');
 const { placeAssets, placedBoxes, restHeight, footprint } = await import('../js/asset-places.js');
-const { KHARUUN_PLACES, REACH_PLACES, FRONTIER_PLACES, GREEN_PLACES } = await import('../js/khdressing.js');
+const { KHARUUN_PLACES, REACH_PLACES, FRONTIER_PLACES, GREEN_PLACES, ASHWATER_WORKING_PROPS } = await import('../js/khdressing.js');
 const { buildScene } = await import('../js/khscene.js');
 const { buildReach } = await import('../js/khreach-geometry.js');
 const { height, roadDist, SITES } = await import('../js/khland.js');
@@ -156,6 +156,45 @@ assert.equal(walls(-46, -18), 0);
 assert.equal(providers.size, 0);
 assert.equal(parent.children.length, 0);
 assert.equal(library.usage().bytes, 0, 'every lease returned');
+// The four reused outdoor working-edge models remain canonical at each
+// quality tier, keep the existing roads/prompts and support clear, and return
+// both their model leases and actual collider when departing Ashwater.
+{
+  const {KHARUUN_SURFACE_ASSET_IDS}=await import('../js/kharuun-asset-catalog.js');
+  assert.equal(ASHWATER_WORKING_PROPS.length,4);
+  let quality=0;
+  const dressing=placeAssets({provide,parent,zone:'kharuun',rows:ASHWATER_WORKING_PROPS,ground:height,
+    quality:()=>quality,manifest:library.listing,acquire:acquireKharuun});
+  for(const row of ASHWATER_WORKING_PROPS){
+    const [x,z]=row.at,base=manifest.find(e=>e.id===row.id),y=height(x,z);
+    const canonical=placedBoxes(footprint(base),[x,y,z],row.turn)[0];
+    assert.ok(KHARUUN_SURFACE_ASSET_IDS.includes(row.id),'declared surface prop '+row.id);
+    const margin=.6,clear={...canonical,x0:canonical.x0-margin,x1:canonical.x1+margin,z0:canonical.z0-margin,z1:canonical.z1+margin};
+    assert.ok(!built.some(o=>o.y1>y+.35&&o.y0<clear.y1&&overlap(clear,o)),'working edge clear of authored structures');
+    assert.ok(!prompts.some(([px,pz,r])=>overlap(clear,{x0:px-r,x1:px+r,z0:pz-r,z1:pz+r})),'working edge clear of gameplay prompts');
+    assert.ok(!taken.some(o=>!(o.x0===canonical.x0&&o.x1===canonical.x1&&o.z0===canonical.z0&&o.z1===canonical.z1)&&overlap(clear,o)),'working edge retains body clearance around every native model');
+    let priorBox=null;
+    for(quality of [0,1,2,3]){
+      dressing.update(.1,{x,y:y+2,z});await dressing.ready;
+      const m=dressing.group.children.find(o=>o.position.x===x&&o.position.z===z);
+      const want=row.id+(['','-medium','-high','-high'][quality]);
+      const entry=manifest.find(e=>e.id===want);
+      assert.equal(m?.userData.placementId,row.id);assert.equal(m?.userData.assetVariantId,want,'actual authored working prop variant');
+      m.updateWorldMatrix(true,true);
+      const bounds=new THREE.Box3().setFromObject(m);
+      assert.ok(Math.abs(bounds.min.y-y)<.02,'real model rests on outdoor ground');
+      let tris=0,draws=0;m.traverse(o=>{if(o.isMesh){draws++;tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;}});
+      assert.equal(tris,entry.triangles);assert.equal(draws,entry.draws);
+      const actual=nearBoxes(x,z);
+      assert.equal(actual.length,1,'only the canonical working prop collider');
+      if(priorBox)assert.deepEqual(actual[0],priorBox,'tier changes leave the existing collider intact');
+      priorBox=actual[0];
+    }
+    dressing.update(.1,{x:2000,y:0,z:2000});assert.equal(dressing.mounted,0);assert.equal(nearBoxes(x,z).length,0);
+    assert.equal(library.usage().bytes,0,'working edge completely released');
+  }
+  dressing.dispose();assert.equal(providers.size,0);assert.equal(parent.children.length,0);
+}
 // Two existing #420 authored desert-front families now have real shelter-backed regional
 // mounts. Exercise every quality setting at the actual site (Ultra reuses
 // High), canonical collision and exact mesh geometry, then stream away.

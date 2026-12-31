@@ -159,7 +159,7 @@ for (const quality of [0, 1, 2, 3]) {
   assert.ok(Object.values(shell.material.uniforms).every(q=>!q.value?.isTexture),'no additional texture');
   assert.deepEqual(Object.keys(shell.geometry.attributes),['position']);
 }
-assert.deepEqual(widths, [128, 192, 256, 384]);
+assert.deepEqual(widths, [256, 384, 512, 768], 'Kharuun local maps meet or exceed remote tier widths');
 assert.deepEqual(triangles, [3380, 6480, 12500, 19220]);
 assert.deepEqual(airTriangles,[1620,3380,5780,8820]);
 varying.unload();
