@@ -1,5 +1,9 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Buildings and interiors batch 2: orbital station interiors, PR #562, 2026-12-31
+
+Branch `claude/orbital-interiors`, draft PR #562. Implemented and locally verified, not merged or deployed: `js/orbit-interiors.js` gives the seventeen tender and lighter facilities distinct interiors ([design](docs/FLEET_ORBIT.md#station-interiors), [evidence](QA_REPORT.md#orbital-station-interiors--pr-562-2026-12-31)). The shared dock builder, player capital ships and budget limits are unchanged. Prior Crown and Marrowlight fixture blockers corrected: both full exact optimized ordinary desktop/touch jobs pass; the all-station browser suite also passes 25 assertions, including collision/prompt coverage across 17 facilities and five actual out-and-back room walks. Crown High render-only occlusion lowers the exact room from 1,461,776 to 1,206,832 triangles with 14 pixel-identical desktop High / phone Low pairs and zero page errors; see QA. Physical-device and hardware verification remain open. Required hosted validation and final integration are pending. Batch 1 (Zenith) merged in PR #549. Still to do from the audit: Kharuun frontier places, Elyndra's repeated layouts, the Chandra watershed hamlet, dark and sparse Veyra interiors.
+
 ## Galactic Combined-Arms Warfare operation contract
 
 Branch `codex/combined-arms-operations` adds a surface-scoped operation registry and optional saved formation, morale and objective records. Continue with authoritative objective events and bounded strategic stepping, then wire one native operation through the existing capital, vehicle and travel lifecycle. Coordinate shared runtime edits with the orbital interior and shared-sky workstreams. Fixture and limits are in [QA](QA_REPORT.md#milestone-6b-operation-registration-and-persistence).

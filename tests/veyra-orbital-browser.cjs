@@ -9,13 +9,18 @@ require('./lib.cjs').run(async p=>{
  await p.evaluate(async()=>{VB.G.story=99;VB.G.flags.orbit=1;VB.G.flags.flown=1;VB.missions.start();VB.spawnAt('crown-ledger','space');window.W=await import('/js/world.js');});await run(.5);
  if(phone){const b=await p.locator('#tl-stick').boundingBox(),x=b.x+b.width*.5,y=b.y+b.height*.55,cdp=await p.context().newCDPSession(p),old=await p.evaluate(()=>VB.P.pos.toArray());await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-55}]});await run(.7);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();p.ok(await p.evaluate(old=>Math.hypot(VB.P.pos.x-old[0],VB.P.pos.z-old[2])>.4,old),'native touch joystick responds');}
  const pt=async(x,z)=>p.evaluate(([x,z])=>{const q=VB.G.places.find(p=>p.id==='crown-ledger');return[q.pos.x+x,q.y,q.pos.z+z];},[x,z]);
- for(const [x,z] of [[0,15],[0,-5],[0,-30],[0,-48]])p.ok(await walk(await pt(x,z)),'native clear public corridor '+x+','+z);
- const shop=await pt(8,-59);p.ok(await walk(shop,'Browse Crown Ledger Chandlery'),'ordinary shop approach');await act();p.ok(/Crown Ledger Chandlery/.test(await p.locator('.sheeted h2').textContent()),'registered commerce UI opens');await press('[data-k="close"]');await run(.25);
- const talk=await pt(-9,-72);p.ok(await walk(talk,'Talk to Meral Voss'),'ordinary steward approach');
+ // #355 moved these two services to the compact reception near arrival.
+ // Follow the actual registered handles rather than the historical rear-room coordinates;
+ // retain the rear corridor route for the dispatch desk.
+ const handle=label=>p.evaluate(label=>{const h=VB.G.handles.find(h=>h.zone===VB.G.zone&&h.label===label);if(!h)throw Error('missing registered '+label);return h.pos.toArray()},label);
+ const shopLabel='Browse Crown Ledger Chandlery',talkLabel='Talk to Meral Voss';
+ const shop=await handle(shopLabel);p.ok(await walk(shop,shopLabel),'ordinary shop approach');await act();p.ok(/Crown Ledger Chandlery/.test(await p.locator('.sheeted h2').textContent()),'registered commerce UI opens');await press('[data-k="close"]');await run(.25);
+ const talk=await handle(talkLabel);p.ok(await walk(talk,talkLabel),'ordinary steward approach');
  for(let i=0;i<20;i++){await run(.1);await wait(30);}
- p.ok(await p.evaluate(()=>{let mounted=false;W.zoneRoot('space').traverse(o=>{if(o.userData.placementId==='dockhand'&&Math.abs(o.position.x-3791)<.1)mounted=true;});return mounted;}),'actual registered steward GLB mounted');
+ p.ok(await p.evaluate(talk=>{let mounted=false;W.zoneRoot('space').traverse(o=>{if(o.userData.placementId==='dockhand'&&Math.abs(o.position.x-talk[0])<.1&&Math.abs(o.position.z-talk[2])<.1)mounted=true;});return mounted;},talk),'actual registered steward GLB mounted');
  await p.shot('crown-ledger-steward-'+tag);await act();p.ok(/Meral Voss/.test(await p.locator('.talk').textContent()),'actual local dialogue');
  if(await p.locator('.talk button.next').isVisible())await press('.talk button.next');await press('.talk header button:text-is("Leave")');await run(.2);
+ for(const [x,z] of [[0,15],[0,-5],[0,-30],[0,-48]])p.ok(await walk(await pt(x,z)),'native clear public corridor '+x+','+z);
  p.ok(await walk(await pt(-6,-59),'Crown Ledger dispatch'),'ordinary dispatch counter approach');await act();p.ok(await p.evaluate(()=>VB.G.flags.orbitalOps?.space?.['crown-transit-receipt']===1),'peaceful local receipt accepted through actual interaction');
  for(const [x,z] of [[0,-48],[0,-30],[0,-5],[0,15]])p.ok(await walk(await pt(x,z)),'return through native corridor '+x+','+z);
  const pad=await p.evaluate(()=>VB.G.vehicles.find(v=>v.owned).pos.toArray());p.ok(await walk(pad,'Board'),'normal boardable player ship');await act();await run(5);p.ok(await p.evaluate(()=>VB.G.mode==='fly'),'normal departure');
