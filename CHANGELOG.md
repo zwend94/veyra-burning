@@ -4,6 +4,7 @@
 - The hangar's module catalogue grew from 16 purchasable fittings to 72, across guns, engines, hull plating, shields, reactors, sensors, skip drives and utility.
 - Each part has a rarity and a building yard; some need a pilot level, and some mount only on certain hulls.
 - Every fitting changes how the ship actually flies or fights. Existing ships, modules and saves are unchanged.
+- Your ships now show panel plating, wear and varied surface gloss, and their engines burn with a layered, flickering plume.
 
 ## Unreleased: Emberstrand Harbour finishing pass
 - Closed the gaps under the roofs, lit the ceilings, and furnished the rooms more fully.

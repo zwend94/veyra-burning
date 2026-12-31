@@ -6,6 +6,7 @@ import {mountTierBuilders,TIER_HULL_FIDELITY} from './vehicle-tier-models.js';
 import {mountLegacyFidelity,LEGACY_SHIP_DETAIL_TYPES,buildOwnedLegacyCar,LEGACY_CAR_FIDELITY} from './vehicle-legacy-models.js';
 import {buildMuleBody} from './mule-model.js';
 import {createFigureBufferPool} from './figure-buffer-pool.js';
+import { craftMaterial } from './ship-finish.js';
 
 const H = Math.PI / 2;
 const BK = 0x14151b, GL = 0x17323f, WHITE = 0xf2f0ea, RED = 0xff3b30, LAMP = 0xfff1cc;
@@ -581,7 +582,7 @@ export function buildShip(type, opt = {}) {
     geo = { ...internVehicleGeometry(k), custom }; cache.set(key, geo);
     if (custom) { const c = [...cache].filter(([, g]) => g.custom); if (c.length > CUSTOM) { const [k0, g0] = c[0]; cache.delete(k0); g0.lit.dispose(); g0.glow.dispose(); } }
   }
-  const g = new THREE.Group(), lit = new THREE.Mesh(geo.lit, BIG[type] ? mats.hull : mats.lit), glow = new THREE.Mesh(geo.glow, mats.glow);
+  const g = new THREE.Group(), lit = new THREE.Mesh(geo.lit, BIG[type] ? mats.hull : own ? craftMaterial : mats.lit), glow = new THREE.Mesh(geo.glow, mats.glow);
   lit.castShadow = lit.receiveShadow = true; g.add(lit, glow); g.userData = { type, paint, lit, glow, ...(quality === null ? {} : {quality}) };
   return g;
 }

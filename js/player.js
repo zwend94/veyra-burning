@@ -22,6 +22,7 @@ import { stat, rpgState, addXp, XP, setHoldBonus, equipmentRevision, equippedIte
 import { bump, note, unlock, check } from './journal.js';
 import { carAt, carNear, carVel, carModel, takeCar } from './city.js';
 import { spec, look, fitOf, TUNING } from './fleet.js';
+import { plumeGeometry, plumeMaterial, tickPlume } from './ship-finish.js';
 import { emit } from './combat-events.js';
 
 const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), Z = V3(0, 0, 1), QI = new THREE.Quaternion();
@@ -111,7 +112,6 @@ function die(ship) {
 }
 // ------------------------------------------------------------ vehicles
 const GUN0 = spec({ guns: [] }).gun;
-const flameG = new THREE.ConeGeometry(1, 1, 10, 1, true).rotateX(Math.PI / 2).translate(0, 0, .5), flameM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x59d8ff).multiplyScalar(2.2), transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false });
 // custom: { spec, model } lets a registered transport model fly on an existing hull's handling (transport-runtime.js)
 export function makeVehicle(type, zone, pos, yaw, owned = false, car = null, custom = null) {
   const fitted = owned && !car && fitOf(G, type), base = car ? carSpec(car.model) : spec(VEH[type], fitted), D = { ...TUNING, ...base, ...custom?.spec }, u = G.upgrades, g = new THREE.Group();
@@ -121,7 +121,7 @@ export function makeVehicle(type, zone, pos, yaw, owned = false, car = null, cus
   const fit = { hull: owned ? stat('shipHull', 1) : 1, shield: owned ? stat('shipShield', 1) : 1 };
   const hull = D.hull * (owned ? 1 + .2 * u.shield : 1) * fit.hull, sh = D.shield * (owned ? 1 + .4 * u.shield : 1) * fit.shield, v = { type, D, zone, pos: V3().copy(pos), q: new THREE.Quaternion().setFromAxisAngle(UP, yaw), group: g, inner, visualLook, owned, fit, hull, hullMax: hull, shield: sh, shieldMax: sh, missiles: 0, parked: true, vel: V3(), car, thr: 0, boost: 1, heat: 0, flames: [], bank: 0, cd: 0, gi: 0, flip: 0, mr: 0 };
   v.missiles = fit.rack = rack(v);
-  for (const e of D.engines) { const f = new THREE.Mesh(flameG, flameM); f.position.set(e[0], e[1], e[2]); f.userData.r = e[3]; f.scale.setScalar(.001); inner.add(f); v.flames.push(f); }
+  for (const e of D.engines) { const f = new THREE.Mesh(plumeGeometry, plumeMaterial); f.onBeforeRender = tickPlume; f.position.set(e[0], e[1], e[2]); f.userData.r = e[3]; f.scale.setScalar(.001); inner.add(f); v.flames.push(f); }
   sync(v); setBox(v); zoneRoot(zone).add(g); G.vehicles.push(v); return v;
 }
 // Kharuun's playable ground ends at the stadium round the Ashwater to Verdant Wells line (`fence` in khland.js)
