@@ -70,6 +70,9 @@ function paintKharuun(x,y,z,c){
  if(g>.01){const t=.65+.35*Math.sin(x*91+z*73+y*45);c.lerp(greenColor.copy(greenDark).lerp(greenLight,t),g*.88);}
  return light+g*.12;
 }
+// Dry world: broken rock, strong relief and thin ochre dust in place of rain cloud.
+paintKharuun.orbitalArt=Object.freeze({rimPower:3.2,airDepth:.7,rimStrength:.66,detail:Object.freeze({warp:.03,relief:1.2,grain:.46,sharpen:.9,channels:.42}),
+ clouds:Object.freeze({cover:.33,opacity:.4,stretch:2.4,drift:.0022,color:0xedd0a4})});
 function globe(quality){return createLocalGlobe(KR,center,{paint:paintKharuun,air:[.86,.62,.42],dusk:[.82,.3,.14],glow:[1.1,.7,.36]},quality);}
 // The film owns this globe and shares it between its two views.
 export function makeKharuunBackdrop() {

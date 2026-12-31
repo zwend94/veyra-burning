@@ -90,5 +90,5 @@ export function paintDesert(x,y,z,c){
  let col=lerp(sand,pale,s(.3,.73,strata));
  col=lerp(col,rock,s(.52,.78,h)*.95);
  col=lerp(col,dust,s(.57,.8,fb(x*1.4,y*2.2,z,4,87))*.55);
- c.setRGB(...col);return s(.78,.9,fb(x,y,z,22,90))*.18;
+ c.setRGB(...col);c.terrain=.35+.65*s(.5,.8,h);return s(.78,.9,fb(x,y,z,22,90))*.18;
 }

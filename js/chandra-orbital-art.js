@@ -23,6 +23,8 @@ export function paintChandraHighlands(x,y,z,c){
  color=low(color,ground,land);
  const wisps=s(.66,.90,n(x*7+warp*3,y*2+19,z*7-warp*3))*.42;
  c.setRGB(...low(color,haze,wisps));
+ c.terrain=land*(.3+.7*ridge);
  return land*terraces*s(.74,.92,grit)*.42*(1-wisps);
 }
-paintChandraHighlands.orbitalArt=Object.freeze({...formerArt.orbitalArt,rimPower:2.9,airDepth:.68,rimStrength:.61});
+paintChandraHighlands.orbitalArt=Object.freeze({...formerArt.orbitalArt,rimPower:2.9,airDepth:.68,rimStrength:.61,
+ detail:Object.freeze({warp:.026,relief:1.15,grain:.44,sharpen:.9,channels:.22}),clouds:Object.freeze({cover:.36,opacity:.58,stretch:1.4,drift:.0015,color:0xe6d8ea})});
