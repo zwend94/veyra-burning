@@ -7,7 +7,7 @@
 // below and the distant disc painter, so the near and far views agree.
 import {THREE} from './core.js';
 import {STAR, smoothstep} from './celestial.js';
-import {NOISE_GLSL, LIGHTS_GLSL, DETAIL_GLSL, surfaceDefines, surfaceUniforms} from './planet-surface.js';
+import {NOISE_GLSL, LIGHTS_GLSL, DETAIL_GLSL, surfaceDefines, surfaceUniforms, atmosphereMaterial} from './planet-surface.js';
 
 const time={value:0};let moons=null;
 // Seven small moons on tilted orbits far outside any flight path.
@@ -57,35 +57,31 @@ void main(){vec3 n=normalize(vN);float px=length(fwidth(n))+1e-6;
  // ranges follow the coasts, with winding river valleys between them
  float ridge=pow(1.-abs(n3(q*24.+vec3(f*3.))*2.-1.),3.)*smoothstep(.3,.6,f)*pfade(24.,px);
  ground=mix(ground,cIvory,ridge*.38);
- ground*=1.-.22*artery(q*19.,.011)-.12*artery(q*57.+9.,.016);
  alb=mix(alb,ground,land);alb=mix(alb,cIvory,polar*.7);
  alb*=1.+(grain*.62+fine*.5)*mix(.3,1.,land);
  float lt=dot(n,sun);float day=smoothstep(-.12,.28,lt);
  float high=smoothstep(.25,.9,f);
  float slope=((high-smoothstep(.25,.9,hf(normalize(q+T*.012))))*3.+relief(n,T,px)*(.12+high*.3))*land;
  alb*=1.+clamp(slope*(1.25-.75*max(lt,0.)),-.5,.55)*smoothstep(-.05,.25,lt);
- float cl=max(smoothstep(.55,.95,hc(n))*(.35+cloudCover(n,px)),cloudCover(n,px)*.75);cl=min(cl,.92);
+ // the broad ivory swirls stay where hc always put them; the shared cloud field breaks them up
+ float puff=cloudCover(n,px),swirl=smoothstep(.6,.9,hc(n));float cl=min(swirl*(.68+.4*puff)+puff*.6,1.);
  vec3 v=normalize(cameraPosition-vW);float mu=max(dot(n,v),0.);
- float pts=specks(n*230.,.86)+specks(n*540.,.86)*.6,roads=artery(n*105.,.018)*smoothstep(.1,.3,pfbm(n+3.,17.,px,3));
- vec3 night=cPetrol*(.5+.5*mu)*1.4+cGold*(pts*1.9+roads*.5)*land*(1.-cl);
+ // towns gather in clusters and along the coasts; the dark side keeps its seas, ground and cloud
+ float town=max(smoothstep(.02,.2,pfbm(n+3.,17.,px,3)),(1.-smoothstep(.02,.12,abs(f-.27)))*.35);
+ float pts=specks(n*230.,.8)+specks(n*540.,.84)*.6,roads=artery(n*105.,.02);
+ float swell=1.+pfbm(n+11.,9.,px,OCTAVES)*1.3+fine*.6;
+ vec3 night=(cPetrol*.62*swell+alb*.035+cIvory*cl*.022)*(.55+.45*mu)+cGold*(pts*2.6+roads*.85)*town*land*(1.-cl*.6);
  vec3 lit=alb*(.05+1.05*max(lt,0.))*(.6+.4*pow(mu,.45));
- lit=mix(lit,cIvory*(.05+.95*max(lt,0.))*(.6+.4*pow(mu,.45)),cl*.62);
+ lit=mix(lit,cIvory*(.05+.95*max(lt,0.))*(.6+.4*pow(mu,.45)),cl*.66);
  vec3 o=mix(night,lit,day);
  o+=cGlow*pow(1.-mu,3.)*(.2+.8*day)*.55;
  vec3 hv=normalize(sun+v);o+=cIvory*pow(max(dot(n,hv),0.),70.)*(.07+.4*(1.-land)*(1.-cl))*day;
  gl_FragColor=vec4(o,1.);
  #include <colorspace_fragment>
 }`});
- const air=new THREE.ShaderMaterial({uniforms:{sun:{value:sun},cGlow:{value:V(GLOW)},cShoal:{value:V(SHOAL)},cJade:{value:V(JADE)}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.BackSide,
-  vertexShader:`varying vec3 vN;varying vec3 vW;void main(){vN=normalize(position);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`uniform vec3 sun,cGlow,cShoal,cJade;varying vec3 vN;varying vec3 vW;void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);
- float edge=pow(clamp(abs(dot(n,v)),0.,1.),3.)*smoothstep(0.,.35,abs(dot(n,v)));float day=smoothstep(-.35,.4,dot(n,sun));
- vec3 pearl=mix(cGlow,cShoal,.18*(.5+.5*sin(dot(n,vec3(7.,3.,5.)))));
- vec3 c=mix(cJade,pearl,smoothstep(-.1,.4,dot(n,sun)));gl_FragColor=vec4(c*edge*day*.9,1.);
- #include <colorspace_fragment>
-}`});
+ const air=atmosphereMaterial({radius,outer:radius*1.034,sun:{value:sun},air:[.93,.72,.42],dusk:[.16,.6,.58],strength:quality?.55:.38});
  const g=new THREE.Group();g.position.copy(center);g.name='local-planet-globe';// the name the shared orbit-art fixture looks for
- const body=new THREE.Mesh(new THREE.SphereGeometry(radius,112,72),surf),halo=new THREE.Mesh(new THREE.SphereGeometry(radius*1.028,64,40),air);
+ const body=new THREE.Mesh(new THREE.SphereGeometry(radius,112,72),surf),halo=new THREE.Mesh(new THREE.SphereGeometry(radius*1.038,64,40),air);
  const moonGeo=new THREE.IcosahedronGeometry(1,3),moonMat=new THREE.MeshStandardMaterial({color:0xcfcabd,roughness:.95,metalness:0});
  const moonInstances=new THREE.InstancedMesh(moonGeo,moonMat,MOONS.length);
  moons=moonInstances;moonInstances.frustumCulled=false;placeMoons();
@@ -114,4 +110,4 @@ export function paintHabesGiant(x,y,z,c){
  c.setRGB(col[0],col[1],col[2]);c.terrain=land*(.3+.7*smoothstep(.45,.9,f));return 0;
 }
 paintHabesGiant.orbitalArt=Object.freeze({width:384,rimPower:2.6,airDepth:.85,rimStrength:.82,
- detail:Object.freeze({warp:.03,relief:.8,grain:.2,sharpen:.8,channels:.1}),clouds:Object.freeze({cover:.34,opacity:.6,stretch:1.35,drift:.0014,color:0xfff4dc})});
+ detail:Object.freeze({warp:.03,relief:.8,grain:.2,sharpen:.8}),clouds:Object.freeze({cover:.36,opacity:.7,stretch:1.2,drift:.0014,color:0xfff4dc})});

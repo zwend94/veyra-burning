@@ -19,19 +19,20 @@ float specks(vec3 p,float keep){vec3 i=floor(p);float r=h3(i);vec3 o=vec3(h3(i+1
 // latitude stretch, drift radians per second) and uTime; OCTAVES is a define.
 export const DETAIL_GLSL = `uniform vec4 uCloud; uniform float uTime;
 float pfade(float f,float px){return 1.-smoothstep(.22,.65,f*px);}
-float pfbm(vec3 p,float f,float px,int octaves){float a=.5,s=0.;for(int i=0;i<octaves;i++){float w=pfade(f,px);if(w<=0.)break;s+=a*w*(n3(p*f)-.5);f*=2.35;a*=.62;}return s;}
-// two scales of ridged ground; its difference toward the sun shades the slopes
-float relief(vec3 N,vec3 T,float px){float f=64.,a=1.,s=0.;for(int i=0;i<RELIEF;i++){float w=pfade(f,px);if(w<=0.)break;vec3 q=N*f;
- s+=(abs(n3(q+T*.45)*2.-1.)-abs(n3(q)*2.-1.))*w*a;f*=3.1;a*=.72;}return s;}
+const mat3 TURN=mat3(0.,.8,.6,-.8,.36,-.48,-.6,-.48,.64);
+float pfbm(vec3 p,float f,float px,int octaves){float a=.5,s=0.;for(int i=0;i<octaves;i++){float w=pfade(f,px);if(w<=0.)break;p=TURN*p;s+=a*w*(n3(p*f)-.5);f*=2.35;a*=.62;}return s;}
+// a few scales of broken ground; the fall toward the sun shades the slopes
+float relief(vec3 N,vec3 T,float px){float f=47.,a=1.,s=0.;vec3 p=N,t=T;for(int i=0;i<RELIEF;i++){float w=pfade(f,px);if(w<=0.)break;p=TURN*p;t=TURN*t;vec3 q=p*f;
+ s+=(n3(q)-n3(q+t*.3))*w*a;f*=2.6;a*=.75;}return s;}
 float cloudCover(vec3 N,float px){float a=uTime*uCloud.w,c=cos(a),s=sin(a);
  vec3 p=vec3(c*N.x+s*N.z,N.y*uCloud.z,c*N.z-s*N.x);
- // two warps give fronts and eddies; a slow mask leaves whole regions clear
+ // a gentle warp bends the fronts, fine octaves break them into cells, a slow mask leaves regions clear
  vec3 w=vec3(n3(p*2.6+11.),n3(p*2.6+23.),n3(p*2.6+47.))-.5;
- vec3 r=p+w*.34;r+=(vec3(n3(r*13.+3.),n3(r*13.+29.),n3(r*13.+61.))-.5)*.11;
+ vec3 r=p+w*.17;
  float q=px*max(uCloud.z,1.);
- float v=.5+pfbm(r,6.5,q,OCTAVES)+pfbm(r,31.,q,OCTAVES-1)*.95;
- float lo=.5+(.5-uCloud.x)*.5-(n3(p*2.1+5.)-.5)*.34;
- return smoothstep(lo-.04,lo+.24,v)*uCloud.y;}`;
+ float v=.5+pfbm(r,8.,q,OCTAVES)*.85+pfbm(r+w*.06,27.,q,OCTAVES)*1.1;
+ float lo=.5+(.5-uCloud.x)*.5-(n3(p*2.1+5.)-.5)*.3;
+ return smoothstep(lo-.07,lo+.3,v)*uCloud.y;}`;
 
 // The whole surface of a mapped planet, shared by its local globe and its disc in other skies.
 export const SURFACE_GLSL = `${NOISE_GLSL}
@@ -52,7 +53,8 @@ vec3 shadePlanet(vec3 N,vec3 V){
  vec2 uv=planetUv(W),e=1.3/vec2(textureSize(uMap,0));
  vec4 t=texture2D(uMap,uv);
  vec3 blur=(texture2D(uMap,uv+vec2(e.x,0.)).rgb+texture2D(uMap,uv-vec2(e.x,0.)).rgb+texture2D(uMap,uv+vec2(0.,e.y)).rgb+texture2D(uMap,uv-vec2(0.,e.y)).rgb)*.25;
- vec3 col=max(t.rgb+(t.rgb-blur)*uDetail.w,t.rgb*.45);
+ const vec3 LUMA=vec3(.3,.6,.1);
+ vec3 col=t.rgb*clamp(1.+dot(t.rgb-blur,LUMA)*uDetail.w/max(dot(t.rgb,LUMA),.03),.65,1.45);
  float grain=pfbm(N,38.,px,OCTAVES),fine=pfbm(N+wp*.04,104.,px,OCTAVES-1);
  vec3 T=normalize(uSun-N*mu+vec3(1e-5));
 #ifdef HAS_TERRAIN
@@ -61,22 +63,22 @@ vec3 shadePlanet(vec3 N,vec3 V){
 #else
  float land=1.,water=0.,slope=relief(N,T,px)*.35;
 #endif
- col*=1.+uDetail.z*(grain*1.7+fine*1.2)*mix(.22,1.,land);
+ col*=1.+uDetail.z*(grain*1.6+fine*1.1+pfbm(N+wp*.09,15.,px,3)*1.1)*mix(.22,1.,land);
  col*=1.+clamp(slope*uDetail.y*(1.25-.75*max(mu,0.)),-.5,.6)*land*smoothstep(-.05,.25,mu);
  // winding drainage and canyon lines, the same filtered pattern as Veyra's arteries
- if(uChannels>0.) col*=1.-uChannels*land*(artery(W*19.,.011)*.8+artery(W*57.+9.,.016)*.5*smoothstep(.35,.65,n3(W*9.)));
+ if(uChannels>0.){vec3 q=W+uCloud.z*3.7;col*=1.-uChannels*land*(artery(q*19.,.011)*.8+artery(q*57.,.016)*.5)*smoothstep(.38,.66,n3(q*7.));}
  float cloud=cloudCover(N,px),shade=0.;
 #ifdef CLOUD_SHADOW
  shade=cloudCover(normalize(N+T*.011),px)*.32;
 #endif
- col*=(.12+.96*max(mu,0.))*(1.-shade*day);
- col+=vec3(1.,.86,.66)*pow(max(dot(reflect(-uSun,N),V),0.),70.)*water*day*.55;
+ col*=(.14+.95*max(mu,0.))*(1.-shade*day);
+ col+=vec3(1.,.86,.66)*pow(max(dot(reflect(-uSun,N),V),0.),150.)*water*day*.3;
  float night=1.-day;
  if(t.a>.003&&night>0.){
   float pts=specks(N*240.,.78)+specks(N*560.,.82)*.6,roads=artery(N*105.,.022)*smoothstep(.04,.4,t.a);
-  col+=uGlow*night*(t.a*.42+pts*sqrt(t.a)*2.6+roads*t.a*.8)*(1.-cloud*.7);
+  col+=uGlow*night*(min(t.a,.25)*.6+pts*sqrt(t.a)*3.+roads*t.a*.9)*(1.-cloud*.7);
  }
- col=mix(col,uCloudColor*mix(uDusk,vec3(1.),smoothstep(0.,.35,mu))*(.035+.98*max(mu,0.)),cloud);
+ col=mix(col,uCloudColor*mix(uDusk,vec3(1.),smoothstep(0.,.35,mu))*(.05+.97*max(mu,0.)),cloud);
  float rim=pow(1.-clamp(dot(N,V),0.,1.),uAtmos.x);
  return mix(col,mix(uDusk,uAir,smoothstep(-.05,.4,mu))*(day*.7+.1),clamp(rim,0.,uAtmos.z));
 }`;
@@ -101,17 +103,21 @@ export function surfaceUniforms(sky) {
 
 // Limb glow, computed from how closely each ray passes the planet. It never covers the disc, needs no depth from
 // the planet, and fades continuously whether the camera is outside the shell or inside it.
-export function atmosphereMaterial({ radius, outer, sun, air, dusk, strength }) {
+// `inner` is how far inside the radius the glow still draws. A globe that writes depth hides the overlap, so the
+// default covers its facets; Veyra writes no depth and lays a thin band of it over its own limb instead.
+export function atmosphereMaterial({ radius, outer, sun, air, dusk, strength, inner = .985 }) {
   return new THREE.ShaderMaterial({
     uniforms: { uSun: sun, uAir: { value: new THREE.Vector3(...air) }, uDusk: { value: new THREE.Vector3(...dusk) },
-      uRadius: { value: radius }, uOuter: { value: outer }, uStrength: { value: strength } },
-    side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+      uRadius: { value: radius }, uOuter: { value: outer }, uStrength: { value: strength }, uInner: { value: inner } },
+    side: THREE.BackSide, transparent: true, depthWrite: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor,
     vertexShader: 'varying vec3 w,o; varying float k; void main(){vec4 q=modelMatrix*vec4(position,1.); w=q.xyz; o=modelMatrix[3].xyz; k=length(modelMatrix[0].xyz); gl_Position=projectionMatrix*viewMatrix*q;}',
-    fragmentShader: `varying vec3 w,o; varying float k; uniform vec3 uSun,uAir,uDusk; uniform float uRadius,uOuter,uStrength;
+    fragmentShader: `varying vec3 w,o; varying float k; uniform vec3 uSun,uAir,uDusk; uniform float uRadius,uOuter,uStrength,uInner;
 void main(){vec3 ro=cameraPosition-o,rd=normalize(w-cameraPosition);vec3 near=ro+rd*max(0.,-dot(ro,rd));
- float miss=length(near),r=uRadius*k,R=uOuter*k;if(miss<r*.9995)discard;
+ float miss=length(near),r=uRadius*k,R=uOuter*k;if(miss<r*uInner)discard;
  float a=clamp((R-miss)/(R-r),0.,1.);float mu=dot(near/max(miss,1e-4),uSun);
- gl_FragColor=vec4(mix(uDusk,uAir,smoothstep(-.05,.35,mu))*a*a*uStrength*smoothstep(-.35,.3,mu),1.);
+ float glow=a*a*smoothstep(uInner,max(uInner+.001,.99),miss/r)*(.55+.45*smoothstep(0.,.3,1.-a))*mix(1.,.65,smoothstep(R,r,length(ro)));
+ gl_FragColor=vec4(mix(uDusk,uAir,smoothstep(-.05,.35,mu))*glow*uStrength*smoothstep(-.35,.3,mu),1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`,

@@ -27,4 +27,4 @@ export function paintChandraHighlands(x,y,z,c){
  return land*terraces*s(.74,.92,grit)*.42*(1-wisps);
 }
 paintChandraHighlands.orbitalArt=Object.freeze({...formerArt.orbitalArt,rimPower:2.9,airDepth:.68,rimStrength:.61,
- detail:Object.freeze({warp:.026,relief:1.15,grain:.44,sharpen:.9,channels:.22}),clouds:Object.freeze({cover:.36,opacity:.58,stretch:1.4,drift:.0015,color:0xe6d8ea})});
+ detail:Object.freeze({warp:.026,relief:1.15,grain:.44,sharpen:.9,channels:.12}),clouds:Object.freeze({cover:.38,opacity:.62,stretch:1.22,drift:.0015,color:0xe6d8ea})});
