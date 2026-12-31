@@ -108,7 +108,7 @@ const pick=t=>{const o=options.find(o=>o.t.startsWith(t));assert.ok(o,'option '+
 const realNow=Date.now;let day=20000;Date.now=()=>day*86400000+1000;
 const state=()=>cleanHarbour(G.flags.elyndra.harbour);
 
-at('Browse Strand Chandlery');assert.equal(shop,'elyndra-strand-chandlery');assert.equal(merchant(shop).place,'silent-basin');
+at('Browse Strand Chandlery');assert.equal(shop,'elyndra-strand-chandlery');assert.equal(merchant(shop).place,D.HARBOUR.id);
 // Trade: choose at the hall, sign at the far desk, once a day.
 for(const [id,c] of Object.entries(D.CARGO)){
  at('Ask at the Harbour Hall desk');pick('Carry '+c.name);assert.equal(state().cargo,id);
@@ -171,13 +171,16 @@ console.log('Trade, research, nursery, beacons, lantern, lodging, ferry and save
  assert.deepEqual(bad.slice(0,8),[],'resident routes are clear');
  const handles=G.handles.length,parent=new (await import('../js/core.js')).THREE.Group(),figures=()=>parent.children.filter(o=>!o.isMesh).length;
  const h=createHarbour(parent);assert.equal(G.handles.length,handles+6+9+3+RESIDENTS.length);
+ assert.ok(h.residents.every(q=>q.h.zone===''),'unmounted figures never offer interaction');
  const cam=V3(-532,6,806);h.setPhase(.8);h.update(.016,cam);assert.ok(figures()>0&&figures()<=4,'at most four figures');
+ assert.equal(h.residents.filter(q=>q.h.zone==='elyndra').length,h.residents.filter(q=>q.g?.visible).length);
+ for(const q of h.residents.filter(q=>!q.g?.visible)){assert.equal(q.h.zone,'');G.player.pos.copy(q.pos);options=[];q.h.f();assert.equal(options.length,0,'invisible resident rejects stale interaction');}
  {const d=Math.floor(Date.now()/86400000);G.flags={elyndra:{}};h.update(.016,cam);
   h.nurserySigns.forEach((m,i)=>{const state=reefCondition(d,i);assert.equal(m.silt.visible,state==='silted');assert.equal(m.line.visible,state==='snagged');});
   G.flags.elyndra.harbour={reef:{day:d,mask:7,done:false}};h.update(.016,cam);assert.ok(h.nurserySigns.every(m=>!m.silt.visible&&!m.line.visible),'tended basins read clean');}
  const jory=h.residents.find(q=>q.p.id==='elyndra-jory'),start=jory.pos.clone();h.setPhase(.25);for(let i=0;i<900;i++)h.update(.1,cam);
  assert.ok(jory.pos.distanceTo(start)>10&&!jory.path.length,'a resident walked to the evening post');assert.ok(jory.h.pos.distanceTo(jory.pos)<.01,'talk follows the person');
- h.update(.1,V3(2000,200,2000));assert.equal(figures(),0,'figures released at range');
+ h.update(.1,V3(2000,200,2000));assert.equal(figures(),0,'figures released at range');assert.ok(h.residents.every(q=>q.h.zone===''));
  h.dispose();assert.equal(G.handles.length,handles);assert.equal(parent.children.length,0);un();uf();s2.dispose();
 }
 planet.unload?.();

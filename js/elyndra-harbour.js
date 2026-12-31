@@ -98,7 +98,7 @@ export function createHarbour(root){
    placePlayer(...spawnPoint(q),0);G.last=q.id;G.lastZone=WORLD;G.api.save();ui.banner(q.name,q.blurb);
   })));
  }
- const lodging=()=>{const pl=G.places.find(p=>p.zone===WORLD&&p.id==='silent-basin');if(pl)visitRegisteredResidence(LOFT,pl,V3(...SPOTS.suite));};
+ const lodging=()=>{const pl=G.places.find(p=>p.zone===WORLD&&p.id===HARBOUR.id);if(pl)visitRegisteredResidence(LOFT,pl,V3(...SPOTS.suite));};
 
  handle(SPOTS.desk,'Ask at the Harbour Hall desk',desk);
  handle(SPOTS.bench,'Use the station research bench',bench);
@@ -114,7 +114,8 @@ export function createHarbour(root){
  // ---- residents
  for(const p of RESIDENTS){
   const [x,z]=p.posts.day,q={p,pos:V3(x,groundHeight(x,z),z),post:p.posts.day,path:[],g:null,placed:false};
-  q.h=handle([x,q.pos.y,z],'Talk to '+p.name,()=>choose(p.name,p.role,p.lines[phase],[{t:'Ask about the work here',f:()=>{if(near([q.pos.x,q.pos.y,q.pos.z],4.5))choose(p.name,p.role,p.work);}}]));
+  q.h=handle([x,q.pos.y,z],'Talk to '+p.name,()=>{if(q.g?.visible)choose(p.name,p.role,p.lines[phase],[{t:'Ask about the work here',f:()=>{if(q.g?.visible&&near([q.pos.x,q.pos.y,q.pos.z],4.5))choose(p.name,p.role,p.work);}}]);});
+  q.h.zone='';
   folk.push(q);
  }
  const remove=q=>{if(q.g){if(q.g.userData.cloth)q.g.userData.j?.hips?.children[0]?.geometry?.dispose();q.g.removeFromParent();q.g=null;}};
@@ -142,9 +143,9 @@ export function createHarbour(root){
   // At most four figures at once, the nearest ones.
   const shown=new Set(cam?folk.filter(q=>q.pos.distanceToSquared(cam)<52**2).sort((a,b)=>a.pos.distanceToSquared(cam)-b.pos.distanceToSquared(cam)).slice(0,4):[]);
   for(const q of folk){
-   if(!shown.has(q)){if(!cam||q.pos.distanceToSquared(cam)>75**2)remove(q);else if(q.g)q.g.visible=false;continue;}
+   if(!shown.has(q)){q.h.zone='';if(!cam||q.pos.distanceToSquared(cam)>75**2)remove(q);else if(q.g)q.g.visible=false;continue;}
    if(!q.g){q.g=makePerson({...LOOKS.hero,coat:q.p.coat,coat2:q.p.trim,trousers:0x34343c});root.add(q.g);}
-   q.g.visible=true;q.g.position.copy(q.pos);if(q.moving)q.g.rotation.y=q.heading;animatePerson(q.g,{speed:q.moving?1.5:0},dt);
+   q.g.visible=true;q.h.zone=WORLD;q.g.position.copy(q.pos);if(q.moving)q.g.rotation.y=q.heading;animatePerson(q.g,{speed:q.moving?1.5:0},dt);
   }
  }
  function objective(){

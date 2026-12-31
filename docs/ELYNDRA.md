@@ -145,7 +145,7 @@ A new settlement east of Cinder Steps, reached on foot by a graded causeway from
 
 The chandlery uses the shared merchant and market services (coolant cheap, filters and saltroot dear). Six named residents keep posts that change with the planet's morning, day, evening and night, walking through doors and along the promenade; at most four are drawn at once. Choices offered on an earlier day, another save slot or out of reach do nothing.
 
-**Saves.** Optional Format-2 `flags.elyndra.harbour` = `{cargo, shipped, vents, reef, beacons, lantern, trips}`, validated on load. Older saves gain nothing until they use the harbour.
+**Saves.** Optional Format-2 `flags.elyndra.harbour` = `{cargo, shipped, vents, reef, beacons, lantern, trips}`, validated on load. Older saves gain nothing until they use the harbour. The new local recovery ID restores on the dry promenade after ferry arrival; the existing Silent Basin landing pad remains the craft recovery point, with no new flight pad or taxi route. Talk prompts are admitted only for visible resident rigs.
 
 **Code.** `js/elyndra-harbour-data.js` (geography and spots), `-state.js` (record), `-scene.js` (architecture), `elyndra-harbour.js` (activities and residents). Terrain is part of the same analytic height function as the rest of the planet; one small fine terrain patch keeps the drawn causeway on it. Four already approved fixtures are reused; there are no new assets.
 

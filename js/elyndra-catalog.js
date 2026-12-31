@@ -87,7 +87,7 @@ registerGround(ELYNDRA,'tide-runner',{spec:{...ROVER,name:'Tiderunner',max:20,bo
 // residents, each with a post and a line for every part of the planet's day.
 export const CHANDLERY='elyndra-strand-chandlery',LOFT='elyndra-strand-loft';
 registerMarket({who:CHANDLERY,world:ELYNDRA,zone:ELYNDRA,place:HARBOUR.id,name:'Strand Chandlery',mul:{coolant:.9,filters:1.1,saltroot:1.12}});
-registerMerchant({id:CHANDLERY,name:'Strand Chandlery',spec:'general',goods:true,who:CHANDLERY,place:'silent-basin',marketPlace:HARBOUR.id,zone:ELYNDRA,world:ELYNDRA,spot:HARBOUR_SPOTS.counter,faction:'traders',purse:720,mul:1.02,buys:['utility','material','salvage','component'],stock:[['medkit',4],['repair_kit',4],['boost_charge',3],['circuit',5],['scrap',6]],services:['repair','craft']});
+registerMerchant({id:CHANDLERY,name:'Strand Chandlery',spec:'general',goods:true,who:CHANDLERY,place:HARBOUR.id,marketPlace:HARBOUR.id,zone:ELYNDRA,world:ELYNDRA,spot:HARBOUR_SPOTS.counter,faction:'traders',purse:720,mul:1.02,buys:['utility','material','salvage','component'],stock:[['medkit',4],['repair_kit',4],['boost_charge',3],['circuit',5],['scrap',6]],services:['repair','craft']});
 registerResidence({id:LOFT,zone:ELYNDRA,name:'Strand Loft',price:1700,blurb:'A vaulted loft above the Emberstrand quay; shared stash, wardrobe and rest.'});
 CODEX[HARBOUR.id]={id:HARBOUR.id,cat:'places',title:HARBOUR.name,text:HARBOUR.blurb};
 const resident=(id,name,role,coat,trim,posts,lines,work)=>({id:'elyndra-'+id,name,role,coat,trim,posts,lines,work});

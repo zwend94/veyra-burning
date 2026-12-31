@@ -5,6 +5,8 @@
 const assert=require('node:assert/strict'),path=require('node:path'),phone=process.argv.includes('phone'),tag=phone?'phone':'desktop';
 require('./lib.cjs').run(async p=>{
  await p.addScriptTag({path:path.join(__dirname,'pilot.js')});
+ if(phone)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
+ await p.evaluate(()=>{window.movementKeys=0;addEventListener('keydown',e=>{if(/^Key[WASD]$/.test(e.code))window.movementKeys++;});});
  const run=s=>p.sim(s,1/30),wait=ms=>p.waitForTimeout(ms);
  const walk=async(goal,label='')=>p.evaluate(async([goal,label])=>{
   const pilot=await PILOT,at=new VB.P.pos.constructor(...goal),stop=()=>Math.hypot(VB.P.pos.x-at.x,VB.P.pos.z-at.z)<(label?2.9:1.85)&&(!label||B.prompt().includes(label));
@@ -37,7 +39,13 @@ require('./lib.cjs').run(async p=>{
  p.ok(await p.evaluate(()=>VB.G.credits===610&&VB.G.flags.elyndra.harbour.cargo===null&&VB.G.flags.elyndra.harbour.trips===1),'delivered and paid once');
  const recovered=await p.evaluate(async()=>{const {upgrade}=await import('/js/saves.js'),{VEH}=await import('/js/ships.js');return upgrade(JSON.parse(JSON.stringify({v:2,story:VB.G.story,ship:VB.G.ship,owned:VB.G.owned,credits:VB.G.credits,cargo:{},flags:VB.G.flags})),VEH).flags.elyndra.harbour;});
  p.ok(recovered.trips===1&&recovered.shipped!==null,'format-2 harbour record round trip');
+ p.ok(await p.evaluate(()=>!window.movementKeys&&(!B.used||B.used.stick===1))||!phone,'phone locomotion used touch stick without movement keys');
+ await p.reload({waitUntil:'commit'});await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:100,timeout:90000});
+ await tap(p.getByRole('button',{name:'Continue',exact:true}));await p.waitForFunction(()=>VB.G.mode==='foot'&&!VB.G.crossing,null,{polling:100,timeout:20000});await p.settleScene();
+ assert.ok(await p.evaluate(()=>VB.G.last==='shattered-coast'&&VB.G.credits===610&&VB.G.flags.elyndra.harbour.trips===1&&VB.G.flags.elyndra.harbour.cargo===null),'real Continue retained completed consignment and fare');
+
  for(const [name,x,y,z,yaw] of [['station',-521,4,801,Math.PI],['tea',-532,4,813,0],['chandlery',-554,4,813,0],['loft',-510,4,813,0],['mole',-512,4,806,Math.PI/2],['overview',-592,6,801,Math.PI/2],['reef',-497,4,817,Math.PI/2],['beacon',-656,14.63,768,Math.PI/2],['inside-station',-521,4,791,Math.PI],['inside-tea',-532,4,821.5,0]]){
   await p.evaluate(([x,y,z,yaw])=>import('/js/player.js').then(m=>m.placePlayer(x,y,z,yaw)),[x,y,z,yaw]);await p.settleScene();await stats(name);
  }
-},{w:phone?844:960,h:phone?390:540,touch:phone,tap:phone}).catch(e=>{console.error(e);process.exit(1);});
+assert.equal(p.errs.length,0);
+},{w:phone?844:960,h:phone?390:540,touch:phone,tap:phone,freePointer:true}).catch(e=>{console.error(e);process.exit(1);});
