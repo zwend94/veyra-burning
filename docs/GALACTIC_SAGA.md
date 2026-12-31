@@ -61,6 +61,12 @@ Years count from the Convergence (Y0 = the present, FR 909). Each book opens whe
 | Corrin's margin notes (the shelf) | Iva reads you the last one (VII) |
 | "Someone has to be willing" (I on) | "Ask them first", painted inside the tower door (IX) |
 
+**Settled facts** (later books must agree with these):
+
+- Convergence: Corrin moved **three** lamps and left the **Ferry lane** dark for one night; seventeen boats use it. 213 people. The pilot carried the satchel that closed the file. Sceld and the pilot met at the Zenith.
+- *Lantern Section*: Lio Fenn died in chapter 4, when a false lamp answered for him. The liner *Marigold*, 906 aboard. Corrin darkened the tender *Brisling*, three aboard; **Nan Ostler** died; he had forty seconds and did not ask. If Marrable was taken, the *Teal* lost one. By the end the whole section knows who taught Perr, whichever way `perr` went.
+- *The Kindest Fleet*: camp four's first intake was on its 996th night. If the gate was welded, Ludo Fay and Mrs Anning died, and Corrin had named them. Harr was a harbour clerk who closed the tide office at six, and has somebody at school she writes to on Sundays (Sor).
+
 **Persistent choices.** Each book records its decisions in `flags.saga` (optional Format-2 table). The Convergence keeps its own. `S.leaning()` reads, from answers tagged in `saga-books.js`, whether the pilot tends to count (`counts`), to ask (`asks`) or neither; it is derived and never stored. Corrin notices it. No answer closes a later book.
 
 ## Cast
@@ -195,6 +201,9 @@ No sandbox fixture. A book is a run of story decisions that are written once int
 
 | Book | Written | Read by `tests/saga.mjs` | Played in the browser |
 |---|---|---|---|
+| I. *The Convergence* (rewritten) | yes | own test, 12,288 combinations of answers | yes, two routes, recovery and walk-through |
+| II. *Lantern Section* | yes | yes, all answers | yes, two routes |
+| III. *The Kindest Fleet* | yes | yes, all answers | yes, two routes |
 | Shelf 1, *The Council of Empty Rooms* | yes | yes, all answers | yes, all three endings |
 
 Books not listed are designed here and not written. The update of this table is part of every pull request that adds a book.

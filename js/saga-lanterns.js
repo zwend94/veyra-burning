@@ -59,7 +59,7 @@ export default K => {
     raels: [
       ['Corrin Rael', 'Iva, look, the pilot. You went out for the New Hope. I am Corrin. We keep these lamps. That is to say Iva keeps them and I fill in the returns and have opinions.', 'You heard about Four?', { not: { done: 'rooms' } }],
       ['Corrin Rael', 'There you are. The one who reads margins. I wish we were meeting over a book again and not over a buoy with a split hull behind it.', 'You heard about Four?', { done: 'rooms' }],
-      ['Corrin Rael', 'I heard. And before you hear it elsewhere: when the New Hope was coming out of the Drift, I moved two lamps to light her way. That left the Ember side dark for a night. Nothing hit anything. I have checked, and checked.', [['Did you tell the Ember side?', 'I told them on the Friday. The night was the Tuesday.', 'That is late.'], ['It brought them out', 'It did. Two hundred and thirteen. I keep saying the number. It helps.', 'It was a good number.']]],
+      ['Corrin Rael', 'I heard. I still think about the Ferry lane, you know. One night dark, so the New Hope could have three lamps. Nothing hit anything. I have checked, and checked.', [['Did you tell the Ferry boats?', 'All seventeen. After. One of them asked why I had not told him before, and I said there was no time, and he asked how long I had looked for some.', 'And?'], ['It brought them out', 'It did. Two hundred and thirteen. I keep saying the number. It helps.', 'It was a good number.']]],
       ['Corrin Rael', 'There was nobody awake to ask. When there is not, someone has to be willing. That is rather the whole job.', 'Is that what Iva says?'],
       ['Iva Rael', 'No. Wake them. Then ask them.', 'And if they say no?'],
       ['Iva Rael', 'Then it is their rock. Hold this wick.', 'Holding.']],

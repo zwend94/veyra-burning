@@ -26,7 +26,9 @@ export default K => {
       ['Nella Rusk', 'You did the New Hope, didn’t you? Let them vote to stay sick aboard. I heard that and thought: there is one who will not carry me out over my own step.', 'It was their ship.', { 'cv.rescue': 'hold' }],
       ['Nella Rusk', 'There are men on the fish stairs with sacks. Stripping what could not be carried. She will not have allowed for them. No, that is wrong. She allows for everything.', 'Stay indoors.']],
     quay: [
-      ['Marshal Sceld', 'You are not hurt. Good. My wardens were two streets away and I told them to wait. I wished to see whether you would stay for a stranger. I am Oriane Sceld.'],
+      ['Marshal Sceld', 'You are not hurt. Good. My wardens were two streets away and I told them to wait. I wished to see whether you would stay for a stranger. It is good to see you again.'],
+      ['Marshal Sceld', 'At the Zenith you thanked me for beds. Nobody used them. I did not count that against you; I counted it.', 'I remember.', { 'cv.sceld': 'thanked' }],
+      ['Marshal Sceld', 'At the Zenith you turned down my beds because nobody had been asked. I have thought about that. I ask everyone now. I ask three times, and I bring the soup.', 'So I heard.', { 'cv.sceld': 'refused' }],
       ['Marshal Sceld', 'You may ask me anything. I do not lie. It saves a great deal of time.', [['Did you know the water was coming?', 'Yes. For five months. The sea wall had a year in it at the most.', 'Five months.'], ['Why not tell them five months ago?', 'I have told ports five months ahead. They hold meetings. In one of them the meeting was still sitting when the wall went.', 'You counted them.']]],
       ['Marshal Sceld', 'Ms Rusk, the third stair will flood on the spring tide, in nineteen days. That is not a threat. I will leave a boat. You need only untie it.'],
       ['Nella Rusk', 'She will, too. That is the worst of her. Where does the next boat go? Where does any of it go? Come back and tell me.', 'I will.'],
@@ -71,8 +73,8 @@ export default K => {
       ['Kara Pivet', 'Two ways to tell you. Past the empty anchor, look for the lantern hung wrong way up. After that, lamps out, and listen for pans.', [['Why would you trust me?', 'I do not. I trust a person who peels without being asked twice. It is all I have to go on.', 'I will take it.'], ['Are you well enough to travel?', 'I am old enough to be on everybody’s list of who ought to. Peel.', 'Peeling.']]]],
     perr: [
       ['Perr Voss', 'Hello. Sorry, not you, the lamp. Perr Voss, rescue section, on loan. I have four old buoys. I can make a trail that looks exactly like forty thousand people being careless.'],
-      ['Perr Voss', 'I learnt how from Teague Marrable, who sold false lights to wrecks, and I told the section so before anybody had to find out. So I can say it out loud: this is his trick, used on somebody who means well.', 'Use it.', { 'lanterns.perr': 'open' }],
-      ['Perr Voss', 'Please do not ask where I learnt it. You know. The section does not, and I would like to do one more good thing with it before they do.', 'Lay the lamps.', { 'lanterns.perr': 'kept' }],
+      ['Perr Voss', 'I learnt how from Teague Marrable, who lit false lamps and sold what they broke, and I told the section so before anybody had to find out. So I can say it out loud: this is his trick, used on somebody who means well.', 'Use it.', { 'lanterns.perr': 'open' }],
+      ['Perr Voss', 'You know where I learnt it. They all do now. You kept it for me, and I told them myself, one lamp too late for Lio. I should like to do one good thing with it.', 'Lay the lamps.', { 'lanterns.perr': 'kept' }],
       ['Perr Voss', 'Fly the marks in order. Her scouts read drive wakes. Give them one to read. It will cost you most of your fuel margin.', 'Spend it.']],
     anchor: [
       ['Kara Pivet', 'There. Lantern upside down on the third mooring. That means we have gone and we are not all right. A knot under it: seven turns. Seven weeks of filters when they left.'],
@@ -122,13 +124,13 @@ export default K => {
       ['Orim Day', 'Tansy asked me how long we are here. I had it ready. I had had it ready for a year. I opened my mouth and there was nothing in it.', 'Stay with her.']],
     corrinCamp: [
       ['Corrin Rael', 'Clean water. No fever. Nobody has died here who would not have died anyway. I checked, I wanted to find one. She did everything right up to the first morning.'],
-      ['Corrin Rael', 'And then she stopped. That is the whole failure. She moved them and did not finish them. A house for each one, work, a school, a date. Somebody who carries people has to carry them all the way.', [['Or ask where they want to go', 'Iska, the third child in row four, wants to go to the moon with the soup. You cannot run forty thousand like that.', 'You can ask.'], ['Who does the finishing?', 'Somebody willing. She was nearly willing enough. It is strange to be so sorry for someone’s schedule.', 'It was never only a schedule.']]],
+      ['Corrin Rael', 'And then she stopped. That is the whole failure. She moved them and did not finish them. A house for each one, work, a school, a date. Somebody who carries people has to carry them all the way.', [['Or ask where they want to go', 'Bettan, the third child in row four, wants to go to the moon with the soup. You cannot run forty thousand like that.', 'You can ask.'], ['Who does the finishing?', 'Somebody willing. She was nearly willing enough. It is strange to be so sorry for someone’s schedule.', 'It was never only a schedule.']]],
       ['Iva Rael', 'He says finish. These are people. They are not a job of sewing.']],
     harr: [
       ['Harr Pell', 'Report. In order. Camp four, occupants eleven thousand two hundred and six. Water, adequate. Food, adequate. Destination, none. Building begun toward a destination, none. Orders drafted for same, none. I searched the Marshal’s own files. Night count, first intake:'],
       ['Harr Pell', 'Nine hundred and', 'Commander?'],
       ['Harr Pell', 'I told Grandmother Iske at intake that it would be a few weeks. That was me. The Marshal never says it. I said it, because it was on my card, and I am very good with a card.'],
-      ['Harr Pell', 'Excuse me. Where was I. Nine hundred and ninety-six. In four nights it is a thousand. I have served her nine years and I want to have served something good. I do not know what you expect me to do.', [['What did you do before the fleet?', 'Harbour clerk. I closed the tide office at six. I once stayed until eight and thought it dramatic.', 'I like you, Commander.'], ['Would she lie to you now?', 'No. That is the difficulty. If she lied I could simply leave.', 'Yes.']]]],
+      ['Harr Pell', 'Excuse me. Where was I. Nine hundred and ninety-six. In four nights it is a thousand. I have served her nine years and I want to have served something good. I do not know what you expect me to do.', [['What did you do before the fleet?', 'Harbour clerk. I closed the tide office at six, because there was somebody to collect from school. There still is. I write on Sundays. I have not said which deck of what.', 'I like you, Commander.'], ['Would she lie to you now?', 'No. That is the difficulty. If she lied I could simply leave.', 'Yes.']]]],
     harrChoice: ['Harr Pell', 'I am standing in the wrong place for an officer. Say what you have to say to me.', [
       ['asked', 'Ask her what she wants to do', 'She may walk back to her ship', [['Harr Pell', 'What I want. Nobody has put that to me since I was nineteen, and then it was about lunch. Give me a moment. I shall need to do it in order.'], ['Harr Pell', 'I want to tell her first. To her face. Then I want the fleet turned for the ports, with the passengers on deck so that each harbour can see whom it has. I will not let anyone hurt her. Those are my terms. Mine.', 'Agreed.']]],
       ['told', 'Tell her to bring the night count and come over', 'She will, because she was told', [['Harr Pell', 'Yes. Understood. Bring the count, take the watch officers who will come, turn what hulls I can. Is there a time you want it by?'], ['Harr Pell', 'That was very easy. I want to remark on it once. It was as easy as the first day I did it for her. I am not complaining. You are probably right, and there are four nights.', 'There are four nights.']]]]],
@@ -163,7 +165,7 @@ export default K => {
   return {
     script: T,
     offer: [
-      ['Envoy Quellan', 'Marshal Oriane Sceld has taken a ninth port without firing. It has thanked her. The tenth is being studied, and she is not rude enough to deny it.'],
+      ['Envoy Quellan', 'You will remember Marshal Sceld, who had beds for everyone. She has taken a ninth port without firing. It has thanked her. The tenth is being studied, and she is not rude enough to deny it.'],
       ['Envoy Quellan', 'You brought people home last winter by knowing what they would not let go of. So does she. That is why I am asking you and not a fleet.'],
       ['Envoy Quellan', 'Will you go and look at Emberstrand, and then at whatever it leads to?', 'I will look.']],
     chapters: [

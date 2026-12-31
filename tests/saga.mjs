@@ -138,5 +138,7 @@ if (!only) { // the register leaves nothing out: every existing mission has a di
   const ids = new Set(cat.campaigns.map(c => c.id)); for (const [c, b] of Object.entries(reg.adapted)) assert(ids.has(c) && BOOK[b], `${c} -> ${b}`);
   assert.deepEqual([...new Set(Object.values(reg.adapted))].sort(), BOOKS.map(b => b.id).sort(), 'every book adapts a roadmap campaign');
   for (const c of cat.campaigns) assert(BOOK[reg.adapted[c.id] || reg.branches[c.saga]], `${c.id} has no place`);
+  const suite = await readFile(new URL('./suite.cjs', import.meta.url), 'utf8'), jobs = /for \(const id of (\[.*?\])\) LIST\.push\(\[`saga-/.exec(suite)[1].match(/\w+/g);
+  assert.deepEqual(jobs.sort(), [...WRITTEN].sort(), 'every book a player can open has its browser jobs in tests/suite.cjs');
   ok(`register: ${old.missions.length} existing missions disposed, ${cat.campaigns.length} catalogue campaigns placed, ${Object.keys(reg.adapted).length} of them adapted`);
 }
