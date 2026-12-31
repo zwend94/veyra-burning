@@ -9,7 +9,6 @@ import { ui } from './ui.js';
 import { addXp, stand } from './rpg.js';
 import { note } from './journal.js';
 import { createWaterlineArmor } from './waterline-armor.js';
-import { compactWaterlineInfantry } from './kh-cast-render.js';
 import { BLOCKADE_CARRIER, frigatePosition, mountWaterlineFrigate, blockadeChartPoint } from './waterline-frigate.js';
 
 import { WATERLINE_OPERATION, WATERLINE_LINE, WATERLINE_FLEET_ACTION, waterlineFleetPending } from './waterline-fleet.js';
@@ -407,11 +406,11 @@ export function createWaterlineOperation({
     if (state.zone !== SURFACE) return null;
     return state.mode === 'fly' || state.mode === 'auto' ? 'atmosphere' : 'ground';
   }
-  function add(actor, faction, unit, slot) {
+  function add(actor, faction, unit, slot, compactGround = null) {
     if (!actor) return;
     actor.mission = true;
     if (faction === RED) actor.angry = true;
-    const releaseRender=projection==='ground' && unit==='infantry' ? compactWaterlineInfantry(actor.group) : null;
+    const releaseRender=projection==='ground' && unit==='infantry' ? compactGround?.(actor.group) : null;
     force.push({ actor, faction, unit, slot, recorded: false, releaseRender });
   }
   const surviving = (battle, objective, slots, count) => slots
@@ -448,16 +447,16 @@ export function createWaterlineOperation({
     spawnAirGroup(battle, 'air-lane', BLUE, [{ slot: 'gunship', ship: 'mule', spread: 0, skill: .33,
       name: 'Waterline relief gunship' }], waterlineAirPoint.clone().add(V3(-132, -35, 105)));
   }
-  function spawnGround(battle) {
+  function spawnGround(battle, compactGround) {
     const positions = [[-9, 12], [8, 13], [9, -8], [-7, -11]].map(([x, z]) => groundAt(groundPoint.x + x, groundPoint.z + z));
     const hostiles = surviving(battle, 'mast', LOCAL_SLOTS.mast.slice(0, 4), battle.strength[RED].infantry);
     for (const slot of hostiles) {
       const [actor] = state.api.spawnTroops(slot, RED, [positions[LOCAL_SLOTS.mast.indexOf(slot)]], { alert: true });
-      add(actor, RED, 'infantry', slot);
+      add(actor, RED, 'infantry', slot, compactGround);
     }
     if (surviving(battle, 'mast', ['relief-infantry'], battle.strength[BLUE].infantry).length) {
       const [actor] = state.api.spawnTroops('rebel', BLUE, [groundAt(groundPoint.x + 28, groundPoint.z + 10)]);
-      add(actor, BLUE, 'infantry', 'relief-infantry');
+      add(actor, BLUE, 'infantry', 'relief-infantry', compactGround);
     }
   }
   const supportAvailable = battle => battle.objectives.picket === BLUE && battle.objectives['air-lane'] === BLUE &&
@@ -548,7 +547,7 @@ export function createWaterlineOperation({
     elapsed += dt;
     if (elapsed >= TURN_SECONDS && apply('orbit', [])) elapsed = 0;
   }
-  function update(dt) {
+  function update(dt, compactGround) {
     syncSlot();
     // Combat retains animated fallen figures for its normal recovery window.
     // Once a rig has actually detached, release only the projection-owned
@@ -577,7 +576,7 @@ export function createWaterlineOperation({
       engaged = true;
       if (orbital) spawnOrbit(battle);
       else if (air) spawnAtmosphere(battle);
-      else spawnGround(battle);
+      else spawnGround(battle, compactGround);
       syncFormation(battle);
     }
     // A same-orbit fleet reset (e.g. a replacement save or a berth change) may dispose the screen first.

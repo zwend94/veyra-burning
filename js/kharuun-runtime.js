@@ -24,6 +24,7 @@ import { LIVE } from './kharuun-catalog.js';
 import { mountSettlement } from './settlement-life.js';
 import { ASHWATER } from './khashwater.js';
 import { waterline } from './kharuun-operation.js';
+import { compactWaterlineInfantry } from './kh-cast-render.js';
 
 const ROVER_OWNER = { planet: 'kharuun', id: 'dustrunner' };
 
@@ -88,7 +89,7 @@ export function mount({ scope, root, acquire, parts }) {
       models.update(dt, cam); transport.update(dt, cam); habitat.update(dt, cam); scene.update(dt, cam, G.time, G.quality); scene.water.visible = G.flags.kharuun?.step >= 5; // the line runs again
       tierGroundDealer.update();
       if (G.prologueActive) return; // the earlier relay scene owns progression, not today's local campaign
-      waterline.update(dt);
+      waterline.update(dt, compactWaterlineInfantry);
       story.update(dt); act2.update(dt); act3.update(dt); act45.update(dt);greenCampaign.update(dt,cam); town.update();
       const F = G.flags.kharuun;
       if (hasRover(F) && (!rover || !G.vehicles.includes(rover))) { boardHandle?.remove(); recallHandle?.remove(); spawnRover(); }
