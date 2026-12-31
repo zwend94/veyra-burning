@@ -2,9 +2,16 @@
 
 ## Accessible towers and The Spires of Dominion, PR #590, 2026-12-31
 
-Branch `claude/kind-thompson-joqpzd`, PR #590, merged with main through #587. Owner transferred implementation and narrative to Dot; source fidelity anchored in Jedi Twilight. Two walk-in Legation towers, ten floors, a stealth watch, reusable mission hooks and a side operation from Envoy Quellan. Implemented and locally verified on the quiet route; **not** merged or deployed. Shared files touched: `js/interiors.js`, `js/main.js`, `js/missions.js`, `js/metro-plan.js`, `tests/suite.cjs`.
+Branch `claude/kind-thompson-joqpzd`, PR #590, reconciled with #591. Owner transferred implementation and narrative to Dot; source fidelity anchored in Jedi Twilight. Two walk-in Legation towers, ten floors, a stealth watch, reusable mission hooks and a side operation from Envoy Quellan. Implemented and locally verified on the quiet route; **not** merged or deployed. Shared files touched: `js/interiors.js`, `js/main.js`, `js/missions.js`, `js/metro-plan.js`, `tests/suite.cjs`.
 
 **Next:** final narrative browser quiet/touch replay, exact technical gates, timed human play (30–45 minute target unproven), ordinary alarm/alternative routes and physical devices. Native all four endings, persistence and real repeatable tea trade/delivery verified; scoped prior phone route passed. Full list: [still to do](docs/TOWERS.md#still-to-do); [evidence](QA_REPORT.md#the-spires-of-dominion--pr-590-2026-12-31).
+
+## Capital ships at war, 2026-12-31
+
+PR #591 merged `a105cf64`; production READY and entire tested tree matches. Moving capital ships with live windows, capital battles, fighter wings, owned escorts, boarding, defended orbits and eight fleet actions, joined to the shared warfare record at Veyra and Habes. [Design, limits and lessons](docs/CAPITAL_SHIPS.md#fleet-command), [orbits and actions](docs/FLEET_ORBIT.md#orbital-defence-and-fleet-actions), [evidence](QA_REPORT.md#capital-ships-at-war--2026-12-31).
+
+- **Release acceptance:** exact hosted CI, corrected native review and final unchanged phone fleet-load passed. Owner approved post-release difficulty/pricing playtest on Dec 31. #589 remains separately Claude-owned; reconcile its overlapping runtime only after review.
+- **Next:** use your own flagship and wings inside Hold the Waterline; author the blockade, reinforcement and combined templates; on-foot boarding; a pad button for the Fleet menu; physical phones.
 
 ## Buildings and interiors batch 2: orbital station interiors, PR #562, 2026-12-31
 

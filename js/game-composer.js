@@ -1,4 +1,4 @@
-import { DepthTexture, HalfFloatType, UnsignedIntType, Vector2, WebGLRenderTarget } from 'three';
+import { DepthStencilFormat, DepthTexture, HalfFloatType, UnsignedInt248Type, Vector2, WebGLRenderTarget } from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -23,7 +23,10 @@ export function createGameComposer(renderer, scene, camera, shaderTier) {
   const sceneTarget = composer.renderTarget2;
   sceneTarget.depthBuffer = true;
   sceneTarget.samples = 4; // every tier: tile-based phone GPUs resolve this on chip, and thin edges crawl without it
-  sceneTarget.depthTexture = new DepthTexture(4, 4, UnsignedIntType);
+  // Packed depth and stencil take the same four bytes; the bridge windows (capital-viewport.js) need the stencil.
+  sceneTarget.stencilBuffer = true;
+  sceneTarget.depthTexture = new DepthTexture(4, 4, UnsignedInt248Type);
+  sceneTarget.depthTexture.format = DepthStencilFormat;
   composer.addPass(new RenderPass(scene, camera));
   const cine = new CinePass(shaderTier);
   composer.addPass(cine);

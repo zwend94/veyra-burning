@@ -9,6 +9,17 @@
 
 # Changelog
 
+## Unreleased: capital ships at war
+- Your capital ship now really moves through the orbit. The bridge glass and room windows show what is outside, and you can steer from the bridge, from outside or from overhead (V).
+- Leave the wheel at any time: she keeps her course, or keeps fighting, while you walk the decks, launch in your own ship, and land back aboard.
+- Capital battles: four shield sides, broadsides, turrets, point defence, and engines, guns, sensors and hangar that can be shot off. Fighters are bought, named, launched, damaged, brought home or lost.
+- Own a squadron. The size of your flagship decides how many corvettes, frigates, cruisers and battlecruisers sail with her. Buy, fit and repair on the hangar's new Squadron page; give orders with 9, or Fleet on touch.
+- Every orbit is defended, and eight fleet actions are on offer, from breaking the Dominion cordon over Veyra to bringing liners down the lantern road at Habes.
+- Disabled ships can be boarded and kept; wrecks can be stripped. A beaten flagship is towed home for repair. Lost escorts stay lost.
+- Jumping a capital ship between worlds now uses fleet stores, bought at a yard.
+- The Karrow Belt draws a quarter of its triangles from more than 3 km away.
+- Older saves load unchanged.
+
 ## Unreleased: distinct orbital station interiors
 - Seventeen orbital stations no longer share one look: each has its name over the hangar, its own banners, corridor colours, end wall, ceiling and furnishings that match what it does.
 - The new furnishings are solid. Saves, controls, shops, docking and your own capital ships are unchanged.

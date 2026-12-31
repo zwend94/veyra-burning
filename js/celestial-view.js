@@ -132,7 +132,7 @@ export function createCelestialView(parent) {
     }
   }
 
-  return { group, update };
+  return { group, update, materials: () => Array.from(made.values(), mesh => mesh.material) };
 }
 
 // A local globe belongs to the loaded orbit. Facility registration and saved

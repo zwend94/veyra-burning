@@ -91,6 +91,10 @@ fal, Magnific and Blender were not available to this session; no paid call was m
 
 No generator plugin was called: Meshy, fal and Magnific need paid spend that is not approved, and Blender is not installed in this cloud container. The geometry is native `Kit` code that reuses the licensed booth model already placed. GitHub work used `gh` and git.
 
+## Fleet command run — 2026-12-31
+
+No generator plugin was called: Meshy, fal and Magnific need paid spend that is not approved, and Blender is not installed in this cloud container. Escort shells are cut from hulls already in the game, so no new asset was needed. Superpowers brainstorming set the approach; browser checks used the preinstalled Chromium with software rendering. One Sonnet `code-reviewer` read the finished branch; its three main findings were real, are fixed and have tests.
+
 ## Historical audit — 2026-12-27
 
 The following records preserve prior evidence. They are not current connection/balance/quota assertions. The former procedural-first policy is superseded by root AGENTS.md; validation requirements remain binding.

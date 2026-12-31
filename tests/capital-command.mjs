@@ -1,0 +1,97 @@
+// Fleet command contracts: the owner's tier table, purchase limits, modules, repairs and a hostile save.
+import assert from 'node:assert/strict';
+import { imp } from './node-dom.mjs';
+const C = await imp('capital-command.js'), S = await imp('capital-state.js'), { CAPITAL_HULLS } = await imp('capital-catalog.js');
+const { upgrade, stow } = await imp('saves.js'), { VEH } = await imp('ships.js');
+const clone = v => JSON.parse(JSON.stringify(v)), yard = { id: 'cinder', zone: 'space' };
+const state = (hull, credits = 1e8) => ({ flags: { capitalFleet: { owned: { [hull]: { owned: true } }, active: hull } }, credits, zone: 'space', cargo: {} });
+
+// The table as directed: base fighters, fighters with the hangar extension, escorts by tier.
+const TABLE = { corvette: [1, 0, 0, [0, 0, 0, 0]], frigate: [2, 1, 2, [1, 0, 0, 0]], cruiser: [3, 3, 5, [3, 3, 0, 0]], carrier: [4, 6, 9, [4, 4, 2, 0]], dreadnought: [5, 12, 18, [6, 6, 4, 2]] };
+const seen = new Set();
+for (const [hull, d] of Object.entries(CAPITAL_HULLS)) {
+  const [rank, base, most, escorts] = TABLE[d.tier]; seen.add(d.tier);
+  assert.equal(C.rankOf(hull), rank); assert.equal(C.fighterCap(hull), base); assert.equal(C.fighterCap(hull, ['hangar']), most);
+  assert.deepEqual([...C.escortCaps(hull)], escorts);
+}
+assert.equal(seen.size, 5); assert.equal(C.tierLabel('carrier'), 'Battlecruiser');
+
+// Fighters stop at the cradles; the extension raises the stop; a corvette has none.
+for (const [tier, hull] of [['corvette', 'sentinel'], ['frigate', 'resolute'], ['cruiser', 'horizon'], ['carrier', 'ark'], ['dreadnought', 'colossus']]) {
+  const s = state(hull), [, base, most] = TABLE[tier];
+  const fill = () => { let n = 0; while (C.buyFighter(s, hull, 'interceptor', yard).ok) n++; return n; };
+  assert.equal(fill(), base, hull);
+  if (tier === 'corvette') { assert.equal(C.fitModule(s, hull, 'hangar', yard).ok, false); continue; }
+  assert.ok(C.fitModule(s, hull, 'hangar', yard).ok); assert.equal(fill(), most - base, hull + ' extension');
+  assert.equal(C.capitalCommand(s).hulls[hull].wing.length, most);
+  assert.equal(C.removeModule(s, hull, 'hangar', yard).ok, false, 'a full hangar cannot be cut back');
+}
+
+// Escorts stop at the class limits, the flagship is not one of them, and an escort adds no room.
+for (const [hull, escorts] of [['sentinel', [0, 0, 0, 0]], ['aegis', [1, 0, 0, 0]], ['imperium', [3, 3, 0, 0]], ['citadel', [4, 4, 2, 0]], ['eternity', [6, 6, 4, 2]]]) {
+  const s = state(hull), kinds = ['sentinel', 'pathfinder', 'horizon', 'ark'];
+  assert.deepEqual(kinds.map(k => { let n = 0; while (C.buyEscort(s, k, yard).ok) n++; return n; }), escorts, hull);
+  assert.equal(C.buyEscort(s, 'colossus', yard).ok, false, 'a dreadnought is never an escort');
+  assert.equal(C.sailingEscorts(s).length, escorts.reduce((a, b) => a + b, 0));
+}
+{
+  // Changing to a smaller flagship keeps every escort but only those with a place sail.
+  const s = state('eternity'); s.flags.capitalFleet.owned.aegis = { owned: true };
+  for (const k of ['sentinel', 'wayfarer', 'ark']) assert.ok(C.buyEscort(s, k, yard).ok);
+  const spent = s.credits; s.flags.capitalFleet.active = 'aegis';
+  assert.deepEqual(C.sailingEscorts(s).map(e => e.hull), ['sentinel']);
+  assert.equal(C.capitalCommand(s).escorts.length, 3); assert.equal(s.credits, spent);
+  assert.equal(C.stationEscort(s, 1, true).ok, true); assert.deepEqual(C.sailingEscorts(s).map(e => e.hull), ['wayfarer']);
+  assert.equal(C.stationEscort(s, 1, false).ok, false, 'its place is taken');
+}
+{
+  // Purchases are atomic and need a yard, a flagship in this orbit and the money.
+  const s = state('ark', 10);
+  for (const r of [C.buyEscort(s, 'sentinel', yard), C.buyFighter(s, 'ark', 'bomber', yard), C.fitModule(s, 'ark', 'flak', yard)]) assert.equal(r.ok, false);
+  s.credits = 1e7;
+  for (const r of [C.buyEscort(s, 'sentinel', { id: 'nowhere', zone: 'space' }), C.buyFighter(s, 'ark', 'bomber', null), C.buyFighter(s, 'ark', '__proto__', yard), C.fitModule(s, 'ark', 'constructor', yard)]) assert.equal(r.ok, false);
+  assert.equal(s.credits, 1e7); assert.equal(s.flags.capitalCommand, undefined);
+  const e = C.buyEscort(s, 'horizon', yard); assert.equal(s.credits, 1e7 - 300000);
+  assert.ok(C.buyFighter(s, e.id, 'escort', yard).ok, 'an escort cruiser carries its own fighters');
+  const f = C.capitalCommand(s).escorts[0].wing[0].id;
+  assert.ok(C.moveFighter(s, e.id, 'ark', f).ok); assert.equal(C.capitalCommand(s).hulls.ark.wing[0].id, f);
+  C.fighterOut(s, 'ark', f, true, .5); assert.equal(C.sellFighter(s, 'ark', f, yard).ok, false, 'not while it is flying');
+  C.fighterOut(s, 'ark', f, false);
+  // Damage survives, is priced and is repaired once.
+  C.keepDamage(s, 'ark', { core: .4, 'turret-1': 0, sensor: 1 });
+  assert.deepEqual(C.capitalCommand(s).hulls.ark.dmg, { core: .4, 'turret-1': 0 });
+  const price = C.repairPrice(s, 'ark'); assert.ok(price > 0);
+  const before = s.credits; assert.equal(C.repairVessel(s, 'ark', yard).price, price); assert.equal(s.credits, before - price);
+  assert.equal(C.capitalCommand(s).hulls.ark.dmg, undefined); assert.equal(C.repairVessel(s, 'ark', yard).ok, false);
+  // Losses are final, except what the rescue wing pays back.
+  assert.equal(C.loseFighter(s, 'ark', f), 0); assert.ok(C.loseEscort(s, e.id)); assert.equal(C.capitalCommand(s).escorts, undefined);
+  C.fitModule(s, 'ark', 'medical', yard); const g = C.buyFighter(s, 'ark', 'bomber', yard).id;
+  assert.equal(C.loseFighter(s, 'ark', g), 8000);
+  // Supplies run down, never below nothing, and are bought back.
+  C.spendSupply(s, 1000); assert.equal(C.capitalSupply(s).now, 0); assert.ok(C.resupplyFleet(s, yard).ok); assert.equal(C.capitalSupply(s).now, 100);
+  C.keepHelm(s, 1.25, .5); assert.deepEqual([C.capitalPose(s).h, C.capitalPose(s).t], [1.25, .5]);
+  // Save and Continue keep all of it.
+  C.buyEscort(s, 'aegis', yard); C.renameEscort(s, C.capitalCommand(s).escorts[0].id, 'Long Patience'); C.setFleet(s, 'form', 'wedge');
+  const saved = upgrade(clone(stow({ v: 2, story: 3, credits: 0, flags: s.flags, last: S.CAPITAL_BERTH, lastZone: 'space' })), VEH);
+  assert.deepEqual(saved.flags.capitalCommand, s.flags.capitalCommand);
+  // A passage to another orbit leaves the old heading behind.
+  S.relocateCapital({ flags: saved.flags }, 'habes-orbit'); assert.equal(C.capitalPose({ flags: saved.flags }).h, 0);
+}
+{
+  // A damaged or edited save cannot mint ships, exceed a limit or repeat a fighter.
+  const fleet = { owned: { resolute: { owned: true } }, active: 'resolute' };
+  const wing = Array.from({ length: 40 }, () => ({ id: 7, k: 'bomber', hp: -4 }));
+  const c = C.cleanCapitalCommand({ next: -3, form: 'constructor', focus: 'guns', supply: NaN, helm: { hull: 'resolute', zone: 'space', h: Infinity, t: 0 },
+    hulls: { resolute: { mods: ['hangar', 'hangar', 'batteries', 'x', 'flak', 'repair', 'armour'], wing, dmg: { core: -1, BAD: .2, ok: 'x' } }, eternity: { mods: ['flak'] } },
+    escorts: [{ id: 7, hull: 'colossus' }, { id: 8, hull: 'sentinel', wing, order: 'toString', name: 'x'.repeat(90) }, { id: 8, hull: 'aegis' }, null, { id: 1.5, hull: 'aegis' }] }, fleet);
+  assert.equal(c.hulls.eternity, undefined); assert.equal(c.hulls.resolute.mods.length, 3); assert.ok(!c.hulls.resolute.mods.includes('batteries'));
+  assert.deepEqual(c.hulls.resolute.wing, [{ id: 7, k: 'bomber', hp: .05 }]); assert.deepEqual(c.hulls.resolute.dmg, { core: 0 });
+  assert.equal(c.escorts.length, 1); assert.equal(c.escorts[0].wing, undefined); assert.equal(c.escorts[0].order, undefined); assert.equal(c.escorts[0].name.length, 28);
+  assert.equal(c.helm, undefined); assert.equal(c.supply, undefined); assert.equal(c.focus, 'guns');
+  assert.deepEqual(C.cleanCapitalCommand(c, fleet), c, 'cleaning twice changes nothing');
+  for (const bad of [null, 3, [], 'x']) assert.deepEqual(C.cleanCapitalCommand(bad, fleet), {});
+}
+// Tiers differ in more than health: a module changes only what it says.
+const plain = C.capitalProfile('ark'), full = C.capitalProfile('ark', ['armour', 'engines', 'batteries', 'jamming']);
+assert.ok(full.toughness > plain.toughness && full.heavy > plain.heavy && full.jam > plain.jam && full.shield === plain.shield);
+console.log('PASS capital command: tier, fighter and escort limits, atomic purchases, modules, damage, losses, supplies and hostile-save cleaning');

@@ -50,7 +50,9 @@ Progress is saved in browser-local Format-2 slots. The live, private development
 | I | Character screen and pack (gamepad: Guide or touchpad button; touch: Hero, or Character and pack in the pause menu) |
 | Esc or P | Pause |
 
-**Your capital ship.** Use the helm station to take the conn: W/S or the stick sets the throttle, A/D turns, M plots a course or a jump, Space stops and E holds position ([capital ships](docs/CAPITAL_SHIPS.md#helm-and-navigation)).
+**Your capital ship.** Use the helm station to take the conn: W/S or the stick sets the throttle, A/D turns, M plots a course or a jump, Space stops, V changes the view and E leaves the wheel while she keeps going ([capital ships](docs/CAPITAL_SHIPS.md#helm-and-navigation)).
+
+**Your fleet.** 9 (Fleet on touch) opens orders, formations and battles aboard your ship, at the helm or in a fighter; at the helm it holds the battle still. In a fight, click for a broadside, R for the next target, Q for the system to aim at, G to launch or recall fighters and B to board. Buy escorts, modules and fighters on the hangar's Squadron page at a capital yard ([fleet command](docs/CAPITAL_SHIPS.md#fleet-command)).
 
 Later in the story you get the Stillblade and learn the Hush.
 
