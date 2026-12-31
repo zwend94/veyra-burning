@@ -1,3 +1,12 @@
+## Capital battle stations native fixture
+
+`node tests/capital-battle-stations.mjs` passes shield gating, independent engine damage, native turret projectile fire and hold orders, local-to-world transforms, compact health restoration and cleanup. The fixture does not mount a production battle hull.
+
+## Milestone 6B operation registration and persistence
+
+`node tests/military-operations.mjs` verifies two registered opposing formations at 30 capital, 50 escort, 300 fighter, 1,000 infantry and 100 armor each, isolated fresh state, objective flips, Format-2 write/read, damaged-record handling and inactive-package preservation. `node tests/saves.mjs` passes the existing migration and concurrent-session coverage. These are strategic record counts. The slice uses no scene resources and has no rendered battle, player transition or device evidence.
+
+
 ## Shared rendering foundation — 2026-12-31
 
 **Fresh combined desktop four-lap acceptance (a525ad74 / tree 65277dcc): PASS exit 0**, actual software Chromium with original 4 MiB settled heap, texture +8 and program +4 assertions intact; scratch witness added per-lap observations only. All six zones passed, zero shader or page errors. Earlier 057b5b0d desktop failure and author 9af388ef failure are retained below as historical evidence, not current acceptance. The 795f8ab6 narrow bloom high-pass material ownership correction has independent native negative control (0 vs required 1 dispose), actual 64×64 WebGL seven replacement cycles returning programs to zero, and no vendor/profile edits. The newer combined tree includes released Zenith, Reach and Three Names; it does not establish a separate causal texture mechanism.
@@ -65,7 +74,7 @@ Software-rendered Chromium (SwiftShader) in a cloud container. No physical devic
 
 ## Capital helm hangar pad clearance — PR #578
 
-`node tests/capital-helm.mjs` passed on the original head across all fifteen hulls. Each fixture tracks a craft on a registered pad through helm motion and remooring while an off-deck craft inside the hull radius remains at its original position. Existing clearance and Format-2 mooring assertions also passed. This is native coverage of helm state and transforms. Exact CI run 52907662325 failed only because the selective `node-capital-roadmap` snapshot omitted its existing galactic campaign catalogue; the selector now copies that exact JSON input when needed without weakening assertions. Latest-head hosted verification is pending; no new browser or device result is claimed.
+`node tests/capital-helm.mjs` passed across all fifteen hulls. Each fixture tracks a craft on a registered pad through helm motion and remooring while an off-deck craft inside the hull radius remains at its original position. Existing clearance and Format-2 mooring assertions also passed. This is native coverage of helm state and transforms. Exact CI run 52907662325 failed only because the selective `node-capital-roadmap` snapshot omitted its existing galactic campaign catalogue; the selector now copies that exact JSON input when needed without weakening assertions. Reconciled head bf906de2 passed hosted Integration 185/185 and Acceptance in run 52912919296, including capital roadmap, helm, fleet and save checks. Browser diagnostics were skipped; no new browser or device result is claimed.
 
 ## Player spacecraft fittings and canopy fidelity — PR #572, 2026-12-31
 
