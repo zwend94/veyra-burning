@@ -119,6 +119,17 @@ before=G.credits;use(D.counterFront('press'),/Hollis/);pick(/pick the raised bed
 go([0,-300]);assert.equal(live.objective(true),null,'the harvest leaves a far tracker alone');assert.equal(live.objective().title,'Orchard harvest');
 for(const [x,z] of D.BEDS){assert.ok(!hit(x-2.2,z,.3),'bed approach');use([x-2.2,z],/Pick/);}
 use(D.counterFront('press'),/Hollis/);pick(/Hand in/);assert.equal(G.credits-before,D.HARVEST_PAY);assert.equal(itemCount('sunfruit'),2);
+// Several errands at once: whichever stop is underfoot takes the tracker.
+{const kept=structuredClone(G.flags.chandraTowns),bed=D.BEDS[0];
+  G.flags.chandraTowns={...towns_(),post:{day:1,runs:0,parcels:['press','boathouse','sevenbridge'],done:1},harvest:{day:0,active:true,picked:0},lamps:{day:0,active:true,lit:0}};
+  go(bed);assert.equal(live.objective(true).title,'Orchard harvest','a delivered round does not hide the bed underfoot');assert.ok(live.marker(true).pos.distanceTo(V3(bed[0],height(...bed),bed[1]))<.01);
+  go(D.LAMPS[3].at);assert.equal(live.objective(true).title,'The lamp round');go(D.drop('boathouse').at);assert.equal(live.objective(true).title,'Votive Post');
+  go([0,-300]);assert.equal(live.objective(true),null);assert.ok(live.objective());
+  // A damaged record that claims a finished round or lamp walk is still open.
+  G.flags.chandraTowns={post:{day:1,runs:0,parcels:['press','boathouse','sevenbridge'],done:7},lamps:{day:0,active:true,lit:D.ALL_LAMPS}};
+  assert.equal(D.cleanTowns(G.flags.chandraTowns).post.parcels,null);assert.equal(D.cleanTowns(G.flags.chandraTowns).lamps.active,false);
+  assert.equal(live.objective(),null);assert.equal(live.marker(),null);live.update(.3);assert.ok(D.postAccept(G.flags.chandraTowns,2),'and a new round can be taken');
+  G.flags.chandraTowns=kept;}
 before=G.credits;use(LAMP_BOX,/lamp warden/);pick(/Sign on/);go([0,-300]);assert.equal(live.objective(true),null,'the lamp round leaves a far tracker alone');assert.equal(live.objective().title,'The lamp round');for(const b of D.LAMPS)use(b.at,/Trim/);assert.equal(G.credits-before,D.LAMP_PAY);
 before=G.credits;use([60.2,-28.2],/docket/);const {docketFor}=D,{dayKey}=await import('../js/contracts.js');for(const [,key] of docketFor(dayKey()))pick(new RegExp('^'+D.REGISTERS[key].split(':')[0]));
 assert.equal(G.credits-before,D.DOCKET_PAY*3);assert.ok(use([60.2,-28.2],/docket/).text.includes('filed'));

@@ -202,11 +202,14 @@ const plain = v => !!v && typeof v === 'object' && !Array.isArray(v), int = (n, 
 const DAY_MAX = 1e7;
 export function cleanTowns(raw) {
   const a = plain(raw) ? raw : {}, p = plain(a.post) ? a.post : {}, h = plain(a.harvest) ? a.harvest : {}, l = plain(a.lamps) ? a.lamps : {};
-  const parcels = Array.isArray(p.parcels) && p.parcels.length === 3 && p.parcels.every(drop) && new Set(p.parcels).size === 3 ? [...p.parcels] : null;
+  // A finished round or lamp walk is cleared the moment it pays, so a record
+  // that claims one is still open is damaged: drop it rather than track nothing.
+  const parcels = Array.isArray(p.parcels) && p.parcels.length === 3 && p.parcels.every(drop) && new Set(p.parcels).size === 3 && int(p.done, 7) !== 7 ? [...p.parcels] : null;
+  const walking = l.active === true && int(l.lit, ALL_LAMPS) !== ALL_LAMPS;
   return {
     post: { day: int(p.day, DAY_MAX), runs: int(p.runs, 999), parcels, done: parcels ? int(p.done, 7) : 0 },
     harvest: { day: int(h.day, DAY_MAX), active: h.active === true, picked: h.active === true ? int(h.picked, ALL_BEDS) : 0 },
-    lamps: { day: int(l.day, DAY_MAX), active: l.active === true, lit: l.active === true ? int(l.lit, ALL_LAMPS) : 0 },
+    lamps: { day: int(l.day, DAY_MAX), active: walking, lit: walking ? int(l.lit, ALL_LAMPS) : 0 },
     docket: int(a.docket, DAY_MAX), supper: int(a.supper, DAY_MAX), seminar: int(a.seminar, DAY_MAX), clinic: int(a.clinic, DAY_MAX),
     marks: int(a.marks, ALL_MARKS), marksPaid: a.marksPaid === true,
   };

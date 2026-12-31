@@ -204,14 +204,25 @@ export function createChandraTowns(root) {
   const where = () => (G.mode === 'foot' || !G.veh ? G.player?.pos : G.veh.pos);
   const off = ([x, z]) => { const me = where(); return me ? Math.hypot(me.x - x, me.z - z) : Infinity; };
   const nearest = list => list.reduce((best, e) => (!best || off(e.at) < off(best.at) ? e : best), null);
-  const next = () => {
-    const s = state(), p = s.post;
-    if (p.parcels) { const d = nearest(p.parcels.filter((id, k) => !(p.done >> k & 1)).map(drop)); return { title: 'Votive Post', text: `${3 - bits(p.done)} to deliver: ${d.name}`, at: d.at }; }
-    if (s.harvest.active) { const bed = nearest(BEDS.map((at, i) => ({ at, i })).filter(e => !(s.harvest.picked >> e.i & 1))); return bed ? { title: 'Orchard harvest', text: `${bits(s.harvest.picked)} of ${BEDS.length} beds picked`, at: bed.at } : { title: 'Orchard harvest', text: 'Take the crates to the press', at: counterFront('press') }; }
-    if (s.lamps.active) { const lamp = nearest(LAMPS.filter((b, i) => !(s.lamps.lit >> i & 1))); return { title: 'The lamp round', text: `${bits(s.lamps.lit)} of ${LAMPS.length}: ${lamp.name}`, at: lamp.at }; }
-    return null;
+  // Every errand under way offers its nearest stop; proximity is judged across
+  // all of them, so one job never hides another that is underfoot.
+  const errands = () => {
+    const s = state(), p = s.post, out = [];
+    if (p.parcels) {
+      const d = nearest(p.parcels.filter((id, k) => !(p.done >> k & 1)).map(drop));
+      if (d) out.push({ title: 'Votive Post', text: `${3 - bits(p.done)} to deliver: ${d.name}`, at: d.at });
+    }
+    if (s.harvest.active) {
+      const bed = nearest(BEDS.map((at, i) => ({ at, i })).filter(e => !(s.harvest.picked >> e.i & 1)));
+      out.push(bed ? { title: 'Orchard harvest', text: `${bits(s.harvest.picked)} of ${BEDS.length} beds picked`, at: bed.at } : { title: 'Orchard harvest', text: 'Take the crates to the press', at: counterFront('press') });
+    }
+    if (s.lamps.active) {
+      const lamp = nearest(LAMPS.filter((b, i) => !(s.lamps.lit >> i & 1)));
+      if (lamp) out.push({ title: 'The lamp round', text: `${bits(s.lamps.lit)} of ${LAMPS.length}: ${lamp.name}`, at: lamp.at });
+    }
+    return out;
   };
-  const tracked = near => { const n = next(); return n && (!near || off(n.at) <= TRACK_RANGE) ? n : null; };
+  const tracked = near => nearest(errands().filter(e => !near || off(e.at) <= TRACK_RANGE));
   return {
     scene, cast,
     provide: (x, z, r, out) => scene.provide(x, z, r, out),
