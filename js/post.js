@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
 const FRAG = `
-uniform sampler2D tDiffuse, tDepth; uniform mat4 uInvP, uCamW, uP; uniform vec3 uSunV, uSunW, uSunCol, uFogCol; uniform vec2 uRes, uSunUv; uniform float uWet, uShaft, uHaze, uAO, uSpeed, uNight, uTime, uRain;
+uniform sampler2D tDiffuse, tDepth; uniform mat4 uInvP, uCamW, uP; uniform vec3 uSunV, uSunW, uSunCol, uFogCol; uniform vec2 uRes, uSunUv; uniform float uWet, uShaft, uHaze, uAO, uAOFar, uSpeed, uNight, uTime, uRain;
 varying vec2 vUv;
 vec3 vp(vec2 u){ vec4 q=uInvP*vec4(u*2.-1.,texture2D(tDepth,u).r*2.-1.,1.); return q.xyz/q.w; }
 float hh(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
@@ -15,12 +15,12 @@ void main(){
   if(uSpeed>.01){ vec3 s=c; for(int i=1;i<6;i++) s+=texture2D(tDiffuse,vUv-off*dot(off,off)*uSpeed*(float(i)+n)*.022).rgb; c=s/6.; }
   vec3 P=vp(vUv); float d=length(P);
 #if AO_TAPS > 0
-  if(!sky&&d<1400.){
+  if(!sky&&d<uAOFar){
     vec2 px=1./uRes; vec3 r=vp(vUv+vec2(px.x,0.)),l=vp(vUv-vec2(px.x,0.)),t=vp(vUv+vec2(0.,px.y)),b=vp(vUv-vec2(0.,px.y));
     vec3 dx=abs(r.z-P.z)<abs(P.z-l.z)?r-P:P-l, dy=abs(t.z-P.z)<abs(P.z-b.z)?t-P:P-b; vec3 N=normalize(cross(dx,dy));
     float R=clamp(d*.055,.45,16.), occ=0.; vec2 sc=vec2(uP[0][0],uP[1][1])*.5*R/max(.1,-P.z);
     for(int i=0;i<AO_TAPS;i++){ float f=(float(i)+.5+n*.5)/float(AO_TAPS), a=(float(i)*2.399963)+n*6.2831853; vec3 q=vp(vUv+vec2(cos(a),sin(a))*f*sc)-P; float L=length(q)+1e-4; occ+=max(0.,dot(N,q)/L-.12)*(1.-smoothstep(R*.35,R*1.6,L)); }
-    float ao=clamp(1.-occ/float(AO_TAPS)*2.3*uAO,.25,1.); ao=mix(ao,1.,smoothstep(700.,1400.,d)); float lum=dot(c,vec3(.2126,.7152,.0722)); c*=mix(ao,1.,smoothstep(.55,1.6,lum));
+    float ao=clamp(1.-occ/float(AO_TAPS)*2.3*uAO,.25,1.); ao=mix(ao,1.,smoothstep(uAOFar*.5,uAOFar,d)); float lum=dot(c,vec3(.2126,.7152,.0722)); c*=mix(ao,1.,smoothstep(.55,1.6,lum));
   }
 #endif
 #if SSR_STEPS > 0
@@ -45,12 +45,12 @@ const _v = new THREE.Vector3();
 export class CinePass extends Pass {
   constructor(q) {
     super(); this.mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, defines: { AO_TAPS: q === 3 ? 20 : q === 2 ? 12 : 0, SHAFT_TAPS: q === 3 ? 32 : q === 2 ? 22 : 12, SSR_STEPS: q === 3 ? 32 : q === 2 ? 22 : 0 }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: FRAG,
-      uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, uInvP: { value: null }, uCamW: { value: null }, uP: { value: null }, uSunV: { value: new THREE.Vector3() }, uSunW: { value: new THREE.Vector3() }, uSunCol: { value: new THREE.Color() }, uFogCol: { value: new THREE.Color() }, uRes: { value: new THREE.Vector2() }, uSunUv: { value: new THREE.Vector2() }, uShaft: { value: 0 }, uHaze: { value: 0 }, uAO: { value: 1 }, uSpeed: { value: 0 }, uNight: { value: 0 }, uTime: { value: 0 }, uWet: { value: 0 }, uRain: { value: 0 } } });
+      uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, uInvP: { value: null }, uCamW: { value: null }, uP: { value: null }, uSunV: { value: new THREE.Vector3() }, uSunW: { value: new THREE.Vector3() }, uSunCol: { value: new THREE.Color() }, uFogCol: { value: new THREE.Color() }, uRes: { value: new THREE.Vector2() }, uSunUv: { value: new THREE.Vector2() }, uShaft: { value: 0 }, uHaze: { value: 0 }, uAO: { value: 1 }, uAOFar: { value: 1400 }, uSpeed: { value: 0 }, uNight: { value: 0 }, uTime: { value: 0 }, uWet: { value: 0 }, uRain: { value: 0 } } });
     this.quad = new FullScreenQuad(this.mat);
   }
   // Called once per frame before composer.render()
   aim(cam, o) {
-    const u = this.mat.uniforms; u.uInvP.value = cam.projectionMatrixInverse; u.uCamW.value = cam.matrixWorld; u.uP.value = cam.projectionMatrix; u.uSunW.value.copy(o.sun); u.uSunCol.value.copy(o.sunCol); u.uFogCol.value.copy(o.fogCol); u.uHaze.value = o.haze; u.uSpeed.value = o.speed; u.uNight.value = o.night; u.uWet.value = o.wet; u.uRain.value = o.rain; u.uTime.value = o.time;
+    const u = this.mat.uniforms; u.uInvP.value = cam.projectionMatrixInverse; u.uCamW.value = cam.matrixWorld; u.uP.value = cam.projectionMatrix; u.uSunW.value.copy(o.sun); u.uSunCol.value.copy(o.sunCol); u.uFogCol.value.copy(o.fogCol); u.uHaze.value = o.haze; u.uAOFar.value = o.aoFar ?? 1400; u.uSpeed.value = o.speed; u.uNight.value = o.night; u.uWet.value = o.wet; u.uRain.value = o.rain; u.uTime.value = o.time;
     _v.copy(o.sun).transformDirection(cam.matrixWorldInverse); const front = -_v.z; if (front > .05) { _v.multiplyScalar(1000).applyMatrix4(cam.projectionMatrix); u.uSunUv.value.set(_v.x * .5 + .5, _v.y * .5 + .5); }
     u.uShaft.value = o.shaft * Math.min(1, Math.max(0, (front - .05) * 2.5));
   }

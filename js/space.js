@@ -44,7 +44,7 @@ planet.position.copy(PC); planet.renderOrder = -90; planet.frustumCulled = false
 // Limb glow only. An additive shell here used to show its far side through the planet, which writes no depth,
 // and washed the whole disc white from the night side.
 const atm = new THREE.Mesh(new THREE.SphereGeometry(PR * 1.036, 96, 64), atmosphereMaterial({
-  radius: PR, outer: PR * 1.034, sun: env.sunDir, air: [.4, .74, .9], dusk: [1, .4, .2], strength: .55, inner: .9965 }));
+  radius: PR, outer: PR * 1.034, sun: env.sunDir, air: [.4, .74, .9], dusk: [1, .4, .2], strength: .55, inner: .9955, ramp: .0065 }));
 atm.position.copy(PC); atm.renderOrder = -89; atm.frustumCulled = false; root.add(atm);
 
 // A camera-only scene can borrow the authored Veyra look without moving the

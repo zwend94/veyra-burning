@@ -205,9 +205,9 @@ export function createLocalGlobe(radius, center, sky, quality = 2) {
     ringMesh.name='local-original-ring';ringMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),ringNormal(ring));mesh.add(ringMesh);
   }
   // One shared-geometry shell for the limb glow; it goes with the globe's material like the ring.
-  const art=sky.paint?.orbitalArt,depth=art?.airDepth??1,shell=1+.038*depth;
+  const art=sky.paint?.orbitalArt,depth=art?.airDepth??1,shell=1+.17*depth;
   // The shell shares the globe's vertices and is only scaled, so the shader's radii are stated before the scale.
-  const haloMat=atmosphereMaterial({radius:radius/shell,outer:radius*(1+.034*depth)/shell,sun:material.uniforms.uSun,
+  const haloMat=atmosphereMaterial({radius:radius/shell,outer:radius*(1+.034*depth)/shell,deep:radius*(1+.16*depth)/shell,sun:material.uniforms.uSun,
     air:sky.air,dusk:sky.dusk,strength:(art?.rimStrength??.85)*(tier?.8:.55)});
   const halo=new THREE.Mesh(mesh.geometry,haloMat);
   halo.name='local-atmosphere';halo.scale.setScalar(shell);

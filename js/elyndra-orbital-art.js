@@ -23,7 +23,7 @@ export function paintElyndraBasins(x,y,z,c){
  const cracks=s(.78,.94,Math.abs(Math.sin(other*19+warp*8+fine*1.3)))*s(.68,.84,band);
  const volcanic=low(low(mineral,ash,s(.44,.8,fine)),lava,cracks*.72);
  col=low(col,volcanic,volc);
- const mist=s(.70,.91,n(x*7+warp*3,y*2+19,z*7-warp*3))*.35;
+ const mist=s(.70,.91,n(x*7+warp*3,y*2+19,z*7-warp*3))*.14;
  c.setRGB(...low(col,cloud,mist));
  // height for the local globe, sea level at one half: the same two fields that decide land above
  c.terrain=.5+Math.max(band-.64,isles-.595)*3.2;

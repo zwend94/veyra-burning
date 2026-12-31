@@ -57,8 +57,13 @@ void main(){vec3 n=normalize(vN);float px=length(fwidth(n))+1e-6;
  // ranges follow the coasts, with winding river valleys between them
  float ridge=pow(1.-abs(n3(q*24.+vec3(f*3.))*2.-1.),3.)*smoothstep(.3,.6,f)*pfade(24.,px);
  ground=mix(ground,cIvory,ridge*.38);
+ // ivory mountain chains and jade valleys run along the same long arcs as the coasts
+ float fw=f+pfbm(q,12.,px,OCTAVES)*.22;
+ float chain=1.-smoothstep(.012,.075,abs(fw-.58)),valley=1.-smoothstep(.008,.05,abs(fw-.41));
+ ground=mix(ground,cIvory*1.04,chain*.6);ground=mix(ground,cGold*vec3(.55,.52,.4),(1.-smoothstep(.0,.05,abs(fw-.65)))*.55);
+ ground=mix(ground,cJade*1.25,valley*.7);
  alb=mix(alb,ground,land);alb=mix(alb,cIvory,polar*.7);
- alb*=1.+(grain*.62+fine*.5)*mix(.3,1.,land);
+ alb*=1.+(grain*.44+fine*.36)*mix(.3,1.,land);
  float lt=dot(n,sun);float day=smoothstep(-.12,.28,lt);
  float high=smoothstep(.25,.9,f);
  float slope=((high-smoothstep(.25,.9,hf(normalize(q+T*.012))))*3.+relief(n,T,px)*(.12+high*.3))*land;
@@ -79,9 +84,9 @@ void main(){vec3 n=normalize(vN);float px=length(fwidth(n))+1e-6;
  gl_FragColor=vec4(o,1.);
  #include <colorspace_fragment>
 }`});
- const air=atmosphereMaterial({radius,outer:radius*1.034,sun:{value:sun},air:[.93,.72,.42],dusk:[.16,.6,.58],strength:quality?.55:.38});
+ const air=atmosphereMaterial({radius,outer:radius*1.034,deep:radius*1.12,sun:{value:sun},air:[.93,.72,.42],dusk:[.16,.6,.58],strength:quality?.46:.34});
  const g=new THREE.Group();g.position.copy(center);g.name='local-planet-globe';// the name the shared orbit-art fixture looks for
- const body=new THREE.Mesh(new THREE.SphereGeometry(radius,112,72),surf),halo=new THREE.Mesh(new THREE.SphereGeometry(radius*1.038,64,40),air);
+ const body=new THREE.Mesh(new THREE.SphereGeometry(radius,112,72),surf),halo=new THREE.Mesh(new THREE.SphereGeometry(radius*1.16,64,40),air);
  const moonGeo=new THREE.IcosahedronGeometry(1,3),moonMat=new THREE.MeshStandardMaterial({color:0xcfcabd,roughness:.95,metalness:0});
  const moonInstances=new THREE.InstancedMesh(moonGeo,moonMat,MOONS.length);
  moons=moonInstances;moonInstances.frustumCulled=false;placeMoons();
