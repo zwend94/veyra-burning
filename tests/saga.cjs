@@ -77,7 +77,9 @@ require('./lib.cjs').run(async p => {
   p.ok(start.listed && start.heard === 1 && start.job === start.want, `${id}: listed in the journal, called once and taken from its giver ${JSON.stringify(start)}`);
   if (start.job !== start.want) throw Error('the book cannot be started');
   for (let n = 0; n < start.titles.length; n++) {
-    if (n) { const got = await p.evaluate(async re => { W.run(6); await W.wait(60); await W.reveal(); [...document.querySelectorAll('.talk button.opt')].find(b => b.innerText.includes(re))?.click(); await W.wait(60); W.run(.3); return VB.missions.jobTitle(); }, start.titles[n]); p.ok(got === start.titles[n], `chapter ${n + 1} offers itself: ${got}`); if (got !== start.titles[n]) throw Error('no next chapter'); }
+    if (n) { const got = await p.evaluate(async title => { // the offer opens by itself; a dialogue ignores a press in its first moments, as it does for a player
+      W.run(6); for (let i = 0; i < 40 && !VB.missions.jobTitle(); i++) { await W.wait(60); await W.reveal(); [...document.querySelectorAll('.talk button.opt')].find(b => b.innerText.includes(title))?.click(); await W.wait(20); W.run(.1); }
+      return VB.missions.jobTitle(); }, start.titles[n]); p.ok(got === start.titles[n], `chapter ${n + 1} offers itself: ${got}`); if (got !== start.titles[n]) throw Error('no next chapter'); }
     if (n === 1 && !pass) { // a reload in the middle keeps the job, its checkpoint and the answers so far
       const before = await p.evaluate(() => { VB.G.api.save(); return JSON.stringify([VB.missions.jobTitle(), VB.G.flags.saga]); });
       await p.reload(); await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 }); await p.click('text=Continue'); await p.waitForTimeout(500); await boot();

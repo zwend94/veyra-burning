@@ -165,7 +165,7 @@ export function createCampaignKit(H, { fits, settle, chosen, firm = () => false 
   // One step whose content is picked when it starts, so the number of steps, which a save counts, never changes
   function fork(make) {
     let c = null; const now = () => (c ||= make());
-    return { cp: true, get text() { return now().text; }, get talk() { return now().talk; }, get hot() { return now().hot; }, get fight() { return now().fight; }, get verb() { return now().verb; }, get foot() { return now().foot; }, failed: null,
+    return { cp: true, get text() { return now().text; }, get talk() { return now().talk; }, get hot() { return now().hot; }, get fight() { return now().fight; }, get verb() { return now().verb; }, get foot() { return now().foot; }, get d() { return now().d; }, failed: null,
       sub: () => now().sub?.() || '', marker: () => now().marker?.(), onTalk: () => now().onTalk?.(),
       start() { this.failed = null; c = make(); c.start(); }, tick(dt) { const ok = now().tick(dt); this.failed = c.failed; return ok; }, end() { c?.end(); } };
   }
