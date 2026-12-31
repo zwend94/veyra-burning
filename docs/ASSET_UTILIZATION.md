@@ -416,6 +416,8 @@ Twelve Poly Haven CC0 models, simplified by `tools/build-intake-assets.mjs`, sta
 
 Eleven capital hulls (`js/capital-hulls.js`), their rooms (`js/capital-deck.js`) and the register desks, shop counters and exterior equipment of the five civilian orbit stations (`js/orbit-content.js`) are native `Kit` geometry. They reuse the walkable owned-ship hangar, the station hulls and the orbit, merchant and docking registries; no new asset file is added.
 
+Escorts, defenders and enemies (`js/fleet-models.js`) are shells of those same hulls and of the Crown ceremonial ships, repainted; fighters are the existing small craft. The distant Karrow Belt (`js/belt-lod.js`) is a coarse copy of its own rocks. No asset file is added.
+
 ### Free-resource justification: capital fittings
 
 Level 1 (reuse of native systems) for everything with an existing owner, level 5 (native geometry) for the fittings. The station exteriors reuse the tender and lighter docks. Their working equipment uses the same batched Kit and streaming scope as the counters, keeping the authored dock and approach clear. The modular Space Kit pieces do not supply these station-specific forms on the existing dock footprint. Nothing was downloaded.

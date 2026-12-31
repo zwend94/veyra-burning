@@ -102,7 +102,7 @@ G.credits = 1000000; G.heat = 0;
 H.openHangar('yard');
 const {CAPITAL_HULLS} = await import(new URL('js/capital-catalog.js',root)), {CAPITAL_AVAILABLE} = await import(new URL('js/capital-state.js',root));
 ok(Object.keys(CAPITAL_HULLS).every(id=>Boolean(btn('buy-capital-'+id))===CAPITAL_AVAILABLE.includes(id)), 'only runtime-available capital vessels are offered, not registry-only commitments');
-ok(/Manual flight, passenger\/cargo services, crew and upkeep are planned/.test(doc.uiRoot.textContent), 'capital card distinguishes usable berth and bridge from deferred services');
+ok(/Flown from her own bridge\. Modules, fighters, escorts and repairs are on the Squadron page/.test(doc.uiRoot.textContent), 'capital card says where the ship is flown and fitted');
 click('tab-garage');
 const Cars = await import(new URL('js/garage.js', root)), { carSpec } = await import(new URL('js/ships.js', root));
 for (let i=0; i<Cars.MODELS; i++) {

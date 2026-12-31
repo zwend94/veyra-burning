@@ -370,11 +370,17 @@ export function createCapitalInterior({ berth, quality = () => 1, acquire = acqu
       shade: mix(palette.c, DARK, .35), rib: mix(mix(palette.b, PALE, .4), DARK, .22), trim: palette.t, runway: mix(tint, DECKPLATE, .55) };
   }
 
-  const sections = rooms.map((room, index) => ({ room, index, group: null, meshes: [], built: false, modules: null }));
+  const sections = rooms.map((room, index) => ({ room, index, group: null, meshes: [], built: false, modules: null, glass: [] }));
   function build(section) {
     const { room, index } = section, S = styleOf(room, index), holder = new THREE.Group(); holder.name = room.id;
     scratchKits(() => {
       const K = new Kit(rng(hash(id + room.id)));
+      // Every pane of dark glass is noted, so capital-viewport.js can open it on the real orbit.
+      const box = K.box.bind(K);
+      K.box = (x, y, z, dx, dy, dz, colour, o) => {
+        if (colour === SPACE) { const side = dx < dz; section.glass.push({ x, y, z, w: side ? dz : dx, h: dy, side, face: side ? Math.sign((room.x0 + room.x1) / 2 - x) : Math.sign((room.z0 + room.z1) / 2 - z) }); }
+        return box(x, y, z, dx, dy, dz, colour, o);
+      };
       if (room.corridor) dressPassage(K, room, S);
       else {
         const i = chain.indexOf(room), quarterdeck = room.kind === 'quarterdeck';
@@ -418,7 +424,7 @@ export function createCapitalInterior({ berth, quality = () => 1, acquire = acqu
   // eye: world position of whatever is looking. Far sections are hidden, and not built until needed.
   function update(eye) {
     if (disposed) return;
-    local.copy(eye).sub(cap.group.position);
+    cap.group.updateWorldMatrix(true, false); cap.group.worldToLocal(local.copy(eye));
     const range = quality() > 0 ? 62 : 36, high = Math.abs(local.y - fy - 8) > 40;
     let any = false, built = false;
     for (const section of sections) {

@@ -48,7 +48,7 @@ function vesper(K){
  for(const s of [-1,1])K.plate([[0,0],[30,-26],[38,8],[6,22]],0,1,BR,{x:s*7,z:10,rz:s*1.2,flat:true});
  K.plate([[0,-30],[0,30],[30,20]],0,1,BR,{x:0,z:12,rz:Math.PI/2,flat:true});K.cyl(0,0,50,4,4.5,6,DK,{rx:Math.PI/2,seg:10,flat:true});K.cyl(0,0,53.2,3.4,3.4,.6,JL,{rx:Math.PI/2,seg:10,glow:2});
 }
-const CLASSES={coronet:{build:coronet,boxes:[[-60,60,-20,40,-240,250],[-160,160,-16,16,-200,220],[-70,70,14,180,120,250]]},trellis:{build:trellis,boxes:[[-40,40,-12,30,-118,126]]},vesper:{build:vesper,boxes:[[-20,20,-6,10,-50,54]]}};
+export const CLASSES={coronet:{build:coronet,boxes:[[-60,60,-20,40,-240,250],[-160,160,-16,16,-200,220],[-70,70,14,180,120,250]]},trellis:{build:trellis,boxes:[[-40,40,-12,30,-118,126]]},vesper:{build:vesper,boxes:[[-20,20,-6,10,-50,54]]}};
 // Formation relative to its anchor, bows toward -z (the planet).
 const FORMATION=[['coronet',0,0,0],['trellis',-420,-40,260],['trellis',420,-40,260],['trellis',-760,-90,560],['trellis',760,-90,560],['vesper',-250,130,-360],['vesper',300,90,-430]];
 

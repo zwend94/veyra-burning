@@ -1,0 +1,181 @@
+import assert from 'node:assert/strict';
+import { imp } from './node-dom.mjs';
+
+const { V3 } = await imp('core.js');
+const { registerOrbit, registerPlanet } = await imp('universe.js');
+const { upgrade } = await imp('saves.js');
+const { DISPATCH, createWaterlineOperation, registerWaterlineOperation, waterlineAirPoint } = await imp('kharuun-operation.js');
+registerOrbit({ zone: 'kharuun-orbit' });
+registerPlanet({ zone: 'kharuun', orbit: 'kharuun-orbit' });
+registerWaterlineOperation();
+const berth = { zone: 'kharuun-orbit', mouth: V3(100, 60, 20), spots: { briefCapitalHelm: V3(100, 60, -150) } };
+const handles = new Set(), actors = new Set();
+let saved = 0, docked = 'owned-capital-berth';
+const state = {
+  flags: { kharuun: { step: 4 }, turf: { held: { halden: 2 } } },
+  zone: berth.zone, mode: 'foot', player: { alive: true, pos: V3() },
+  api: {
+    place: () => berth, dockedAt: () => docked, save: () => saved++, radio() {},
+    interact(options) {
+      const handle = { ...options, pos: options.pos.clone(), remove: () => handles.delete(handle) };
+      handles.add(handle);
+      return handle;
+    },
+    spawnShips: (_type, faction, count) => spawn(faction, count),
+    spawnTroops: (_type, faction, points) => spawn(faction, points.length),
+    removeEnts(rows) {
+      for (const actor of rows) { actors.delete(actor); actor.removed = true; actor.alive = false; }
+    },
+  },
+};
+function spawn(faction, count) {
+  return Array.from({ length: count }, () => {
+    const actor = { faction, alive: true };
+    actors.add(actor);
+    return actor;
+  });
+}
+let dialog, awards = [], requestedArmor = false, deliveredArmor = false;
+const armor = {
+  update: (_point, needed) => { requestedArmor = needed; },
+  positioned: () => deliveredArmor,
+  marker: () => ({ pos: V3(1, 2, 3), label: 'Park the convoy Titan here' }),
+  dispose: () => { requestedArmor = false; },
+};
+const run = createWaterlineOperation({ state, armor, mountFrigate: () => null, choose: value => { dialog = value; }, award: term => awards.push(term.faction) });
+const battle = () => state.flags.militaryOperations[DISPATCH];
+const enemies = () => [...actors].filter(actor => actor.faction === 'dominion');
+const observe = name => {
+  const handle = [...handles].find(h => h.label === name);
+  assert.ok(handle, name);
+  state.player.pos.copy(handle.pos);
+  return handle;
+};
+run.update(1);
+assert.equal(handles.size, 0, 'earlier local campaign has no battle entry');
+state.flags.kharuun.step = 5;
+run.update(1);
+const dispatch = observe('Read the Waterline dispatch');
+docked = 'copper-ledger';
+dispatch.f();
+assert.equal(saved, 0, 'cannot start from a different dock');
+docked = 'owned-capital-berth';
+berth.spots.briefCapitalHelm.x += 80;
+run.update(1);
+observe('Read the Waterline dispatch').f();
+assert.equal(saved, 1, 'the moved berth keeps the dispatch usable');
+dispatch.f();
+assert.equal(saved, 1, 're-reading does not reset the battle');
+assert.equal(dialog.sub, 'Fleet orders');
+assert.match(dialog.text[0], /30 capital ships/);
+dialog.opts.find(option => option.t === 'Prioritize the picket leader').f();
+assert.equal(battle().orders.orbit, 'priority');
+assert.equal(saved, 2);
+assert.equal(run.marker('kharuun'), null);
+
+const orbit = run.marker(state.zone);
+assert.equal(orbit.label, 'Waterline picket');
+state.mode = 'fly';
+state.player.pos.copy(orbit.pos);
+run.update(.1);
+assert.equal(actors.size, 5);
+const leader = enemies().find(actor => actor.waterlineLeader);
+assert.ok(leader);
+assert.ok([...actors].filter(actor => actor.faction === 'kindling').every(actor => actor.target === leader));
+const initialStrength = battle().strength.dominion.fighter;
+for (const actor of enemies()) actor.alive = false;
+run.update(.1);
+assert.equal(battle().objectives.picket, 'kindling');
+assert.equal(battle().strength.dominion.fighter, initialStrength - 3);
+assert.equal(saved, 3);
+run.update(.1);
+assert.equal(saved, 3, 'death is consumed once');
+run.unload();
+assert.equal(actors.size + handles.size, 0, 'orbit owns and removes its actors and prompts');
+dispatch.f();
+assert.equal(saved, 3, 'old shipboard callback is invalidated');
+
+const older = JSON.parse(JSON.stringify({ v: 2, story: 2, flags: state.flags }));
+delete older.flags.militaryOperations[DISPATCH].objectives['air-lane'];
+const persisted = upgrade(older, {});
+state.flags = persisted.flags;
+assert.equal(battle().objectives['air-lane'], 'dominion', 'older saves get the authored airborne opposition');
+state.zone = 'kharuun';
+state.player.pos.copy(run.marker(state.zone).pos);
+run.update(.1);
+assert.equal(actors.size, 0, 'ground squad waits until the player is on the ground');
+assert.ok(run.airContact());
+const lowApproach = state.player.pos.clone();
+state.player.pos.copy(waterlineAirPoint);
+run.update(.1);
+assert.equal(actors.size, 2, 'one interceptor and one friendly gunship within the air corridor');
+const beforeInterception = battle().strength.dominion.fighter;
+const interceptor = enemies()[0];
+assert.equal([...actors].find(actor => actor.faction === 'kindling').target, interceptor);
+interceptor.alive = false;
+run.update(.1);
+assert.equal(battle().strength.dominion.fighter, beforeInterception - 1);
+assert.equal(battle().objectives['air-lane'], 'kindling');
+assert.equal(run.airContact(), null);
+state.player.pos.copy(lowApproach);
+state.mode = 'foot';
+run.update(.1);
+assert.equal(actors.size, 5);
+assert.ok(![...handles].some(h => h.label === 'Secure Condenser Mast approach'), 'a defended approach cannot be captured');
+const groundOrder = observe('Issue Waterline ground orders');
+groundOrder.f();
+assert.equal(dialog.sub, 'Ground squad orders');
+dialog.opts.find(option => option.t === 'Hold fire').f();
+assert.equal(battle().orders.ground, 'hold');
+assert.equal([...actors].find(actor => actor.faction === 'kindling').calm, Infinity);
+const turn = battle().turn;
+state.frozen = true;
+run.update(31);
+assert.equal(battle().turn, turn, 'the existing paused chart does not advance the battle');
+state.frozen = false;
+state.player.pos.copy(run.marker(state.zone).pos);
+for (const actor of enemies()) actor.alive = false;
+run.update(.1);
+assert.equal(requestedArmor, true);
+assert.ok(![...handles].some(h => h.label === 'Secure Condenser Mast approach'), 'taking the position requires the relief carrier');
+assert.equal(run.marker(state.zone).label, 'Park the convoy Titan here');
+deliveredArmor = true;
+run.update(.1);
+observe('Secure Condenser Mast approach').f();
+assert.equal(battle().objectives.mast, 'kindling');
+assert.equal(battle().objectives.approach, 'kindling');
+assert.deepEqual(state.flags.turf, { held: { halden: 2 } });
+assert.deepEqual(state.flags.kharuun, { step: 5 });
+run.unload();
+assert.equal(actors.size + handles.size, 0);
+assert.equal(run.marker('kharuun-orbit').label, 'Rejoin your capital ship');
+console.log('PASS native Waterline runtime gates, bounded actors, reload, captures and zone cleanup');
+
+state.zone = 'kharuun-orbit';
+run.update(.1);
+const report = observe('File the Waterline convoy receipt');
+report.f();
+assert.equal(dialog.sub, 'Convoy receipt');
+const oldChoice = dialog.opts[0].f;
+run.unload();
+oldChoice();
+assert.deepEqual(awards, [], 'unloaded receipt cannot pay from a stale choice');
+run.update(.1);
+observe('File the Waterline convoy receipt').f();
+const witness = dialog.opts[1].f;
+const beforeReceipt = saved;
+witness();
+witness();
+assert.deepEqual(awards, ['kindling'], 'one political choice and one award');
+assert.equal(saved, beforeReceipt + 1);
+assert.equal(battle().winner, 'kindling');
+assert.equal(battle().ended, true);
+assert.equal(battle().settlement, 'witnesses');
+state.flags = upgrade(JSON.parse(JSON.stringify({ v: 2, story: 2, flags: state.flags })), {}).flags;
+run.update(.1);
+observe('Read the Waterline dispatch').f();
+assert.deepEqual(awards, ['kindling']);
+assert.equal(battle().settlement, 'witnesses');
+assert.deepEqual(battle().orders, { orbit: 'priority', ground: 'hold' });
+assert.equal(run.marker('kharuun-orbit'), null);
+console.log('PASS Waterline return receipt, held objectives, stale callback, one award and remembered choice');

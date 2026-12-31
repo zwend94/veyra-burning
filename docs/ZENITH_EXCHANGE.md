@@ -182,3 +182,8 @@ In response, proportional desk/exhibit signs replace oversized placards; five ad
 - Lift Nine trail: live. The visitor directory is its middle stop (`lift-nine-manifest` coverage row).
 - Hookman: reasoned exception. The Exchange has no hostile ground fights; `tests/foes.cjs` is the isolated fixture.
 - Passage terms and Listener schools: native exception. The terms belong to port counters on their own worlds and the vow to the Listening Court; a sandbox copy would have to write progression.
+
+## Coverage assessment — fleet command (2026-12-31)
+
+- Escort, module and fighter purchase: live. Zenith is a capital yard, so its hangar sheet carries the same Squadron page and writes the ordinary ledger through the normal shop route.
+- Battles, orders and boarding: reasoned native exception. They need an orbit, a walkable moving hull and lasting losses; a sandbox copy would either write progression or be a second fleet engine. `tests/fleet-battle.cjs` is the isolated fixture.

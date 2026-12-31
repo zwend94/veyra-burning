@@ -47,6 +47,10 @@ Civilian garden shuttles, provisions tenders and lamp couriers serve separate ap
 
 The four relocated services have collision-checked walks of under 35 m from a parked Kestrel’s standard disembarkation point. `node tests/habes.mjs` covers the walks and returns, purchases, the buoy dispatch, saved audit and civilian cleanup. `node tests/habes-court.mjs` covers the registered court marker, safe approach and journal/save progression. The focused desktop software-browser fixture `node tests/habes-orbit-browser.cjs` seeds the court stage and inbound station pose, then uses normal navigation and station inputs. Physical-device evidence remains open.
 
+### The Lantern Watch and the road at night
+
+From your own capital ship, the fleet menu offers two Habes actions: **The Lantern Road**, a convoy of three liners across the dark side of the road with the Crown's Lantern Watch beside you, and **The Stolen Guest Ship**, a liner to disable and board rather than sink. The watch flies the Crown's own hulls and colours, defends rather than hunts, and never fires on you unless you fire first. Data and rules: [orbital defence and fleet actions](FLEET_ORBIT.md#orbital-defence-and-fleet-actions).
+
 ### Open Passage Dispatch
 
 Ask Ellin Varo at the passage board beside the Marrowlight arrival pads. The daily route alternates between a bonded lamp-provisions inventory for Threadneedle Light (210 credits) and a certified passenger roll for the Amber Sill (180 credits). Use the chart to locate Public Transfer Hold, slow to 48 m/s or less, and hail the garden shuttle within 95 m. Its pilot hands over the sealed packet and resumes the scheduled lane. The receiving desk beside the destination’s pads countersigns it. File the signed copy with Ellin for the fee and 45 XP.

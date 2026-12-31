@@ -31,7 +31,7 @@ const hostileTo = m => (R.rpgState().standing[m.faction] || 0) <= -50;
 const essential = m => m.spec === 'medical' || m.spec === 'mechanic' || (m.services || []).some(s => s === 'craft' || s === 'repair' || s === 'upgrade');
 
 // ---------------------------------------------------------------- all or nothing
-const KEPT = ['homes', 'locker', 'merch', 'looks', 'granted', 'shop', 'drift', 'econ', 'capitalLockers', 'capitalCrew', 'capitalStores', 'deeds'];
+const KEPT = ['homes', 'locker', 'merch', 'looks', 'granted', 'shop', 'drift', 'econ', 'capitalLockers', 'capitalCrew', 'capitalStores', 'capitalCommand', 'deeds'];
 function snapshot() {
   const s = R.rpgState(), { credits, cargo, mods, flags } = G, log = [];
   const copy = v => log.push([v, Array.isArray(v) ? v.slice() : { ...v }]);
