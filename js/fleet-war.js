@@ -51,12 +51,16 @@ export function linkedFleetAction(state, def) {
       !operation.sides.some(side => side.faction === link.ours) || battle.objectives[link.objective] !== def.foe) return null;
   return battle;
 }
-export function keepLinkedFleet(state, def, checkpoint, event) {
+export function keepLinkedFleet(state, def, checkpoint, event, lossSlot) {
   const battle = linkedFleetAction(state, def);
   if (!battle) return false;
   const { id, objective } = def.operation;
-  const next = { ...battle, fleet: { ...battle.fleet, [objective]: checkpoint } };
-  const result = event ? advanceMilitaryOperation(id, next, { activeTheater: 'orbit', events: [event] }) : next;
+  const previous = battle.fleet?.[objective]?.units || {};
+  const out = Object.fromEntries(Object.entries(previous).filter(([, unit]) => unit.out === true));
+  const next = { ...battle, fleet: { ...battle.fleet, [objective]: { ...checkpoint, units: { ...checkpoint.units, ...out } } } };
+  // A struck linked hull can later be boarded or destroyed. Its persisted slot has already paid the strategic loss.
+  const duplicate = event?.kind === 'loss' && lossSlot && previous[lossSlot]?.out === true;
+  const result = event && !duplicate ? advanceMilitaryOperation(id, next, { activeTheater: 'orbit', events: [event] }) : next;
   if (!result) return false;
   if (result.ended || result.objectives[objective] !== def.foe) {
     delete result.fleet[objective];

@@ -3,9 +3,14 @@
 const km = m => (m < 1000 ? Math.round(m / 10) * 10 + ' m' : (m / 1000).toFixed(1) + ' km');
 export const helmDistance = km;
 
+const MODES = {
+  steer: ['Steer', 'sets throttle and yaw'],
+  attitude: ['Pitch & roll', 'pitches and rolls the hull'],
+  thrusters: ['Thrusters', 'moves the hull up, down or sideways'],
+};
 const VIEW = { bridge: 'bridge', chase: 'outside', tactical: 'overhead' };
 
-export function createHelmPanel({ onStop, onNav, onView, onHold, touch = () => false }) {
+export function createHelmPanel({ onStop, onNav, onView, onHold, onAxes, touch = () => false }) {
   let root = null, parts = null;
   const make = (tag, cls, parent, text) => {
     const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent.appendChild(e); return e;
@@ -24,9 +29,11 @@ export function createHelmPanel({ onStop, onNav, onView, onHold, touch = () => f
       return b;
     };
     button('All stop', 'Space', onStop); button('Navigation', 'M', onNav); view = button('View', 'V', onView); button('Leave the wheel', 'E', onHold);
-    make('p', 'helm-hint', root, touch() ? 'Stick up or down sets the throttle, left or right turns. Drag to look.'
-      : 'W and S set the throttle. A and D turn. Shift boosts. Mouse looks. The ship keeps her course when you leave the wheel.');
-    parts = { title, speed, throttle, heading, course, warn, view: view.lastElementChild };
+    const mode = button('Controls: Steer', 'X', onAxes);
+    const hint = make('p', 'helm-hint', root);
+    hint.id = 'helm-control-help';
+    mode.setAttribute('aria-describedby', hint.id);
+    parts = { title, speed, throttle, heading, course, warn, hint, mode: mode.lastElementChild, view: view.lastElementChild };
   }
   return {
     show(name) { if (!root) build(); set(parts.title, 'Helm · ' + name); root.hidden = false; },
@@ -36,7 +43,12 @@ export function createHelmPanel({ onStop, onNav, onView, onHold, touch = () => f
       set(parts.speed, (r.astern ? '−' : '') + Math.round(r.speed) + ' m/s');
       set(parts.view, 'View: ' + (VIEW[r.view] || 'bridge'));
       set(parts.throttle, Math.round(r.throttle * 100) + '%');
-      set(parts.heading, String(r.heading).padStart(3, '0') + '°');
+      set(parts.heading, String(r.heading).padStart(3, '0') + '°' +
+        (Math.abs(r.altitude) >= 1 ? ' · ' + Math.round(r.altitude) + ' m' : ''));
+      const [label, purpose] = MODES[r.axes] || MODES.steer;
+      set(parts.mode, 'Controls: ' + label);
+      set(parts.hint, touch() ? 'The stick ' + purpose + '. Drag to look.'
+        : 'WASD ' + purpose + '. Arrows pitch and roll. Shift boosts. Mouse looks.');
       const turn = r.course && Math.round(Math.abs(r.course.bearing) * 180 / Math.PI);
       set(parts.course, r.course
         ? `Course: ${r.course.name} · ${km(r.course.distance)}${turn > 3 ? ` · ${turn}° ${r.course.bearing > 0 ? 'to starboard' : 'to port'}` : ' · dead ahead'}`
