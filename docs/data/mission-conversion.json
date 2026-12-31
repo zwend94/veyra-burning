@@ -4116,7 +4116,9 @@
       "existingContentId": "vc_tamsin",
       "sourceLocator": {
         "type": "job-kind",
-        "value": "vc_tamsin"
+        "value": "vc_tamsin",
+        "checkpointCount": 4,
+        "creditReward": 375
       },
       "title": "Berth Four",
       "originalCampaignAssignment": "Companion dossiers",
@@ -4166,7 +4168,9 @@
       "existingContentId": "vc_deke",
       "sourceLocator": {
         "type": "job-kind",
-        "value": "vc_deke"
+        "value": "vc_deke",
+        "checkpointCount": 4,
+        "creditReward": 375
       },
       "title": "The Empty Roll",
       "originalCampaignAssignment": "Companion dossiers",
@@ -4216,7 +4220,9 @@
       "existingContentId": "vc_moth",
       "sourceLocator": {
         "type": "job-kind",
-        "value": "vc_moth"
+        "value": "vc_moth",
+        "checkpointCount": 5,
+        "creditReward": 375
       },
       "title": "A Name Unfiled",
       "originalCampaignAssignment": "Companion dossiers",
@@ -4266,7 +4272,9 @@
       "existingContentId": "vc_vane",
       "sourceLocator": {
         "type": "job-kind",
-        "value": "vc_vane"
+        "value": "vc_vane",
+        "checkpointCount": 5,
+        "creditReward": 375
       },
       "title": "Three of the Six Cuts",
       "originalCampaignAssignment": "Companion dossiers",
