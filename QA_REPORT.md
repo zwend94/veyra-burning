@@ -1,3 +1,7 @@
+## Capital battle stations native fixture
+
+`node tests/capital-battle-stations.mjs` passes shield gating, independent engine damage, native turret projectile fire and hold orders, local-to-world transforms, compact health restoration and cleanup. The fixture does not mount a production battle hull.
+
 ## Milestone 6B operation registration and persistence
 
 `node tests/military-operations.mjs` verifies two registered opposing formations at 30 capital, 50 escort, 300 fighter, 1,000 infantry and 100 armor each, isolated fresh state, objective flips, Format-2 write/read, damaged-record handling and inactive-package preservation. `node tests/saves.mjs` passes the existing migration and concurrent-session coverage. These are strategic record counts. The slice uses no scene resources and has no rendered battle, player transition or device evidence.
