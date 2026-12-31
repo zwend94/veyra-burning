@@ -17,6 +17,7 @@ assert.equal(defs.length,2);
 assert.ok(defs[0].combat.speed>defs[1].combat.speed&&defs[0].combat.turn>defs[1].combat.turn);
 assert.ok(defs[0].combat.toughness<defs[1].combat.toughness&&defs[0].combat.shield<defs[1].combat.shield);
 assert.notEqual(defs[0].station,defs[1].station);
+assert.ok(defs.every(d=>Number.isSafeInteger(d.lockerSlots)&&d.lockerSlots>0));
 const baseProfile=capitalProfile('sentinel');
 assert.strictEqual(applyAttackCorvetteRole('sentinel',baseProfile),baseProfile);
 assert.equal(baseProfile.speed,1);

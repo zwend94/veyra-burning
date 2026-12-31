@@ -10,7 +10,7 @@ export const ATTACK_HULL_ART=freeze(Object.fromEntries(Object.entries(descriptor
 
 const rows={
  'veyra-attack-corvette-a':{
-   price:225000,berths:2,upkeep:490,role:'Rapid interception and offensive picket',
+   price:225000,berths:2,upkeep:490,lockerSlots:40,role:'Rapid interception and offensive picket',
    deck:'Flight-ready response console, contract board and dedicated forward bridge',
    handling:'Higher maneuverability; lighter hull and shields',
    // Multipliers for the existing fictional capitalProfile fields; integration
@@ -20,7 +20,7 @@ const rows={
    station:'briefCapitalOps',seed:1617
  },
  'veyra-attack-corvette-b':{
-   price:255000,berths:3,upkeep:660,role:'Armored assault and sustained line pressure',
+   price:255000,berths:3,upkeep:660,lockerSlots:48,role:'Armored assault and sustained line pressure',
    deck:'Heavy service workshop, armored staging deck and command bridge',
    handling:'Lower speed and turn, tougher hull and shields',
    combat:freeze({speed:.88,turn:.9,toughness:1.18,shield:1.1,aim:1.05,reach:1,heavy:1,flak:.95}),
