@@ -1,4 +1,5 @@
 import { cleanMilitaryOperations } from './military-operations.js';
+import { cleanStartingCredits } from './starting-credits.js';
 import { cleanRaceRecord } from './pod-race-record.js';
 import { cleanGolfRecord } from './mini-golf.js';
 import { cleanMuster } from './open-muster-record.js';
@@ -110,6 +111,7 @@ export function upgrade(o, ships) {
   if (bad(['credits', 'paint', 'rep', 't', 'step', 'at'], Number.isFinite) || bad(['flags', 'upgrades', 'cargo'], plain) || bad(['owned'], v => Array.isArray(v) && v.every(known)) || bad(['ship'], known) || bad(['last'], v => typeof v === 'string')) return null;
   if ('lastZone' in s && (typeof s.lastZone !== 'string' || !s.lastZone || !s.last)) delete s.lastZone; // optional format-2 scope
   if (s.flags) { s.flags = { ...s.flags }; for (const k of TABLES) if (s.flags[k] != null && !plain(s.flags[k])) delete s.flags[k]; }
+  cleanStartingCredits(s.flags, s.story);
   if (s.flags && Object.hasOwn(s.flags, 'convergence')) {
     const campaign = cleanConvergence(s.flags.convergence);
     if (campaign) s.flags.convergence = campaign; else delete s.flags.convergence;

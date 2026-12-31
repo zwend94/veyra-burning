@@ -10,7 +10,7 @@ const { open } = require('./lib.cjs');
       if (localStorage.getItem('veyra-burning-2-slot1')) return;
       localStorage.setItem('veyra-burning-2-slot1', JSON.stringify({
         v: 2, story: 99, credits: 5000000, last: 'owned-capital-berth', lastZone: 'space',
-        ship: 'kestrel', owned: ['kestrel', 'stiletto', 'mule', 'heron', 'vanguard', 'phantom', 'spectre', 'sovereign'],
+        ship: 'kestrel', owned: ['kestrel', 'stiletto', 'mule', 'heron', 'vanguard', 'phantom', 'spectre', 'sovereign', 'rill', 'saltfin', 'atlas', 'leviathan'],
         flags: { orbit: 1, flown: 1, capitalFleet: { owned: Object.fromEntries(
           ['ark', 'horizon', 'resolute', 'sentinel'].map(ref => [ref, { owned: true }])
         ), active: 'ark' } },
@@ -52,10 +52,16 @@ const { open } = require('./lib.cjs');
     };
     for (const craft of ['stiletto', 'mule', 'sovereign', 'phantom']) await commission('ark', craft);
     await press('open-horizon');
-    for (const craft of ['heron', 'vanguard', 'spectre']) await commission('horizon', craft);
+    for (const craft of ['heron', 'vanguard', 'spectre', 'rill', 'saltfin']) await commission('horizon', craft);
     await press('open-resolute');
     await commission('resolute', 'kestrel');
+    await commission('resolute', 'leviathan');
+    await press('open-sentinel');
+    await commission('sentinel', 'atlas');
+    await press('open-resolute');
     const commissioned = await record();
+    assert.equal(commissioned.decks.sentinel[0].k, 'freighter');
+    assert.equal(commissioned.decks.resolute.find(f => f.craft === 'leviathan').k, 'freighter');
     assert.equal(await p.evaluate(() => VB.G.armada.flag === window.testHangarFlag), true, 'fighter assignments reuse the live hull and hangar projection');
     const slot = commissioned.decks.resolute[0].id;
     const transfer = button('transfer-fighter-' + slot).locator('..').getByRole('combobox', { name: 'Destination hangar' });

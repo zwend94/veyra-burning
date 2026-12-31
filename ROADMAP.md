@@ -123,10 +123,14 @@ SwiftShader absolute FPS/frame time is diagnostic, not an independent commercial
 
 **Dec 27 integration checkpoint:** #115 performance and #132 existing civilian depth prepared together with #108 main-only CI/CD; exact combined QA pending. Scope remains existing worlds and current roadmap; comprehensive architecture/remediation scheduled later by owner. #135 external selective asset intake and #134 player-intelligence UX merged in `ef98fcf` main; deployment independent.
 
-All fifteen capital designs have a runtime; merge and acceptance status is in step 6 above. See [Capital ships](docs/CAPITAL_SHIPS.md) for actual source and acceptance ledger.
+All fifteen capital designs have a runtime; merge and acceptance status is in step 6 above. Capital tiers I–V now have independently allocated combat and auxiliary craft pools with existing upgrades and owned craft transfer. Tier VI remains dormant until its hull, docking, storage and deployment are functional. See [Capital ships](docs/CAPITAL_SHIPS.md) for actual source and acceptance ledger.
 
 
 
 At this historical checkpoint, independently verified slices included three playable corvettes, twelve vehicle tiers and Halden curated exhibitions. Combined candidate acceptance was pending at that date. Full capital fleet, metropolitan redesign, planetary parity, flagship/Act I and RPG expansion remain distinct tracked obligations.
 
 Wayfarer’s Codex advances first-time player experience and commercial polish: one read-only searchable galactic manual and physical public terminals with local waypoint support. See HANDOFF and QA for coverage and exact evidence; new campaigns are not activated by guide entries.
+
+Six optional interactive Wayfarer practice exercises extend existing onboarding: waypoint tracking, equipment, loadout, purchase, sale and crafting. These are actual gameplay actions, not full Uncounted Run coverage.
+
+Starting Credits advances onboarding with a configurable ordinary new-campaign tutorial grant and persistent validated settings. Preserve earlier saves and separate existing funding; applicable acceptance in QA.

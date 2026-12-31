@@ -7,23 +7,27 @@ const clone = v => JSON.parse(JSON.stringify(v)), yard = { id: 'cinder', zone: '
 const state = (hull, credits = 1e8) => ({ flags: { capitalFleet: { owned: { [hull]: { owned: true } }, active: hull } }, credits, zone: 'space', cargo: {} });
 
 // The table as directed: base fighters, fighters with the hangar extension, escorts by tier.
-const TABLE = { corvette: [1, 0, 0, [0, 0, 0, 0]], frigate: [2, 1, 2, [1, 0, 0, 0]], cruiser: [3, 3, 5, [3, 3, 0, 0]], carrier: [4, 6, 9, [4, 4, 2, 0]], dreadnought: [5, 12, 18, [6, 6, 4, 2]] };
+const TABLE = { corvette: [1, 1, 1, [0, 0, 0, 0]], frigate: [2, 2, 3, [1, 0, 0, 0]], cruiser: [3, 3, 5, [3, 3, 0, 0]], carrier: [4, 6, 9, [4, 4, 2, 0]], dreadnought: [5, 12, 18, [6, 6, 4, 2]] };
 const seen = new Set();
 for (const [hull, d] of Object.entries(CAPITAL_HULLS)) {
   const [rank, base, most, escorts] = TABLE[d.tier]; seen.add(d.tier);
   assert.equal(C.rankOf(hull), rank); assert.equal(C.fighterCap(hull), base); assert.equal(C.fighterCap(hull, ['hangar']), most);
   assert.deepEqual([...C.escortCaps(hull)], escorts);
+  assert.equal(C.auxiliaryCap(hull), base); assert.equal(C.auxiliaryCap(hull, ['hangar']), most);
 }
 assert.equal(seen.size, 5); assert.equal(C.tierLabel('carrier'), 'Battlecruiser');
 
-// Fighters stop at the cradles; the extension raises the stop; a corvette has none.
+// Combat and auxiliary allocations fill independently; the extension raises each.
 for (const [tier, hull] of [['corvette', 'sentinel'], ['frigate', 'resolute'], ['cruiser', 'horizon'], ['carrier', 'ark'], ['dreadnought', 'colossus']]) {
   const s = state(hull), [, base, most] = TABLE[tier];
   const fill = () => { let n = 0; while (C.buyFighter(s, hull, 'interceptor', yard).ok) n++; return n; };
   assert.equal(fill(), base, hull);
+  const fillAux = () => { let n = 0; while (C.buyFighter(s, hull, 'recon', yard).ok) n++; return n; };
+  assert.equal(fillAux(), base, hull + ' auxiliary');
   if (tier === 'corvette') { assert.equal(C.fitModule(s, hull, 'hangar', yard).ok, false); continue; }
   assert.ok(C.fitModule(s, hull, 'hangar', yard).ok); assert.equal(fill(), most - base, hull + ' extension');
-  assert.equal(C.capitalCommand(s).hulls[hull].wing.length, most);
+  assert.equal(fillAux(), most - base, hull + ' auxiliary extension');
+  assert.equal(C.capitalCommand(s).hulls[hull].wing.length, 2 * most);
   assert.equal(C.removeModule(s, hull, 'hangar', yard).ok, false, 'a full hangar cannot be cut back');
 }
 
@@ -157,9 +161,11 @@ console.log('PASS existing hull commissioning, nested limits, transfers, ownersh
   const layout = { resolute: ['kestrel'], horizon: ['stiletto', 'vanguard', 'phantom'], ark: ['mule', 'heron', 'sovereign', 'spectre'] };
   for (const [ref, crafts] of Object.entries(layout)) for (const craft of crafts) assert.ok(C.commissionFighter(s, ref, craft).ok);
   assert.equal(C.commissionFighter(s, 'ark', 'kestrel').ok, false, 'one physical fighter, one berth');
-  assert.equal(C.commissionFighter(s, 'ark', 'atlas').ok, false, 'freighters cannot commission');
+  assert.ok(C.commissionFighter(s, 'ark', 'atlas').ok, 'freighter can commission as auxiliary');
+  assert.equal(C.wingAllocation(C.commissionedFighter(s, 'atlas').fighter.k), 'auxiliary');
   assert.equal(C.commissionFighter(s, 'ark', 'lancet').ok, false, 'unowned ship cannot commission');
-  assert.equal(C.commissionFighter(s, 'sentinel', 'kestrel').ok, false);
+  assert.equal(C.commissionFighter(s, 'sentinel', 'kestrel').ok, false, 'already commissioned fighter cannot duplicate');
+  const spare = C.buyFighter(s, 'horizon', 'interceptor', yard); assert.ok(spare.ok);
   const id = craft => C.commissionedFighter(s, craft).fighter.id, key = id('kestrel'), other = id('phantom');
   assert.equal(C.moveFighter(s, 'resolute', 'horizon', key).ok, false, 'a failed transfer keeps the original berth');
   assert.equal(C.commissionedFighter(s, 'kestrel').ref, 'resolute');
@@ -170,6 +176,7 @@ console.log('PASS existing hull commissioning, nested limits, transfers, ownersh
   assert.deepEqual(s.flags.capitalCommand, beforeRemote);
   delete s.flags.capitalFleet.owned.horizon.zone;
   assert.ok(C.moveFighter(s, 'horizon', 'ark', other).ok);
+  assert.ok(C.sellFighter(s, 'horizon', spare.id, yard).ok);
   assert.ok(C.moveFighter(s, 'resolute', 'horizon', key).ok);
   assert.equal(C.startPilotSortie(s, 'kestrel', 'resolute'), false);
   assert.ok(C.startPilotSortie(s, 'kestrel', 'horizon'));
@@ -196,7 +203,25 @@ console.log('PASS existing hull commissioning, nested limits, transfers, ownersh
   assert.equal(saved.owned.includes('phantom'), false);
   assert.deepEqual(C.capitalCommand(saved).fighterLosses, ['phantom']);
   assert.equal(C.commissionFighter(saved, 'ark', 'phantom').ok, false);
-  assert.equal(saved.credits, funds);
-  assert.equal(C.cleanCapitalCommand(saved.flags.capitalCommand, saved.flags.capitalFleet, saved.owned).hulls.ark.wing.length, 4);
-  console.log('PASS eight owned fighters across three hangars, unique berths, safe transfer, pilot sortie, recovery, losses and Format-2 reload');
+  assert.equal(saved.credits, funds - 4500, 'commissioning is free; only test fighter purchase and sale cost credits');
+  assert.equal(C.cleanCapitalCommand(saved.flags.capitalCommand, saved.flags.capitalFleet, saved.owned).hulls.ark.wing.length, 5);
+  console.log('PASS eight owned fighters and auxiliary freighter across three hangars, unique berths, safe transfer, pilot sortie, recovery, losses and Format-2 reload');
 }
+
+// The unregistered Tier VI policy must not expose a purchase, yet supports every lower tier.
+assert.equal(C.STRATEGIC_SUPERCARRIER_TIER.rank, 6);
+assert.equal(C.STRATEGIC_SUPERCARRIER_TIER.fighters, Infinity);
+assert.equal(C.STRATEGIC_SUPERCARRIER_TIER.auxiliary, Infinity);
+assert.deepEqual([...C.STRATEGIC_SUPERCARRIER_TIER.escorts], Array(5).fill(Infinity));
+assert.equal(S.CAPITAL_AVAILABLE.some(hull => C.rankOf(hull) === 6), false);
+// A maximally filled old mixed carrier loadout retains all stable IDs.
+{
+  const s = state('ark');
+  const wing = Array.from({ length: 9 }, (_, i) => ({ id: i+1, k: 'recon', hp: .75 }));
+  const legacy = { hulls: { ark: { mods: ['hangar'], wing } }, next: 9 };
+  assert.deepEqual(C.cleanCapitalCommand(legacy, s.flags.capitalFleet), legacy);
+  const clean = C.cleanCapitalCommand({ hulls: { ark: { wing: [...wing, ...wing.map(x => ({ ...x, id: x.id+20, k: 'interceptor' }))] } } }, s.flags.capitalFleet);
+  assert.equal(C.wingCount(clean.hulls.ark.wing, 'interceptor'), 6);
+  assert.equal(C.wingCount(clean.hulls.ark.wing, 'recon'), 6);
+}
+console.log('PASS separate allocations, legacy auxiliary wing ID preservation, dormant strategic supercarrier policy');
