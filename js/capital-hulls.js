@@ -109,6 +109,7 @@ const EXTERIOR = {
       mass(s * 66, -6, -20, 30, 16, 16, P.a); mass(s * 44, -22, -20, 40, 14, 12, P.c);
     }
     for (const z of [-200, -140, -80]) { mass(0, 31, z - 7, z + 7, 100, 5, P.b); S.bar([-48, 33.8, z], [48, 33.8, z], .8, P.g, { glow: 1.4 }); }
+    S.box(0, 31.8, -140, 9, 2, 134, P.t); // a central spine catwalk joins the three cross-beams into one deck
     mass(0, 37, -130, -70, 32, 8, P.a); S.windows('-z', -130, -14, 14, 35, 40, 3, 4, .9, P.win, 2.4, 1.2);
     S.mast(0, 41, -100, 20, 1, P.g);
   },
@@ -214,11 +215,17 @@ const EXTERIOR = {
     for (const s of [-1, 1]) {
       mass(s * 92, -8, z0, 20, 54, 34, P.a); prow(s * 92, -8, z0, z0 - bow, 54, 34, P.b, .35, .4);
       lights(119, z0 + 10, 0, -18, 2, 8); deckGreeble(9, z0 + 8, 10, s * 92 - 24, s * 92 + 24, 30, 10);
-      let k = s > 0 ? 0 : 3;
+      let k = s > 0 ? 0 : 3, zLast = -20;
       for (let z = -20; z > z0 + 30; z -= 46) for (const dx of [-13, 13]) {
         const tall = (k++ % 3) + 1;
         for (let i = 0; i < tall; i++) mass(s * 92 + dx, 17 + i * 14, z - 40, z, 22, 13, CARGO[(k + i) % CARGO.length]);
+        zLast = z - 40;
       }
+      // A crane gantry track along the container stacks reads as cargo-handling machinery, not a
+      // loose pile of boxes left on an open deck.
+      const gy = 17 + 3 * 14 + 4;
+      for (const dx of [-13, 13]) S.bar([s * 92 + dx, gy, -14], [s * 92 + dx, gy, zLast], 1.1, P.t);
+      for (let z = -20; z > zLast; z -= 92) S.bar([s * 92 - 13, gy, z], [s * 92 + 13, gy, z], .9, P.b);
       mass(s * 92, -8, -10, 40, 40, 30, P.c); engine(s * 108, -8, 14); engine(s * 76, -8, 14);
     }
     for (let z = -80; z > z0 + 40; z -= 140) { mass(0, 34, z - 9, z + 9, 134, 8, P.t); mass(0, -30, z - 9, z + 9, 134, 10, P.c); }
@@ -257,6 +264,7 @@ const EXTERIOR = {
     mass(0, -34, z0 + 120, 20, 120, 40, P.c);
     deckGreeble(95, z0 + 10, 10, -44, 44, 110, 22);
     deckGreeble(-54, z0 + 130, 10, -56, 56, 60, 20, false);
+    let spineZ = null;
     for (let z = -100; z > z0 + 60; z -= 150) {
       for (const s of [-1, 1]) {
         S.zcyl(s * 92, 24, z - 40, 30, 30, 112, P.b, { seg: 16 }); S.col(s * 92, 24, z - 40, 56, 56, 112);
@@ -264,8 +272,13 @@ const EXTERIOR = {
         mass(s * 62, 24, z - 48, z - 32, 20, 10, P.c);
         mass(s * 170, -30, z - 100, z - 20, 96, 3, P.c); S.bar([s * 120, -28.4, z - 60], [s * 218, -28.4, z - 60], 2, P.g, { glow: 1.3 });
         S.bar([s * 60, -30, z - 60], [s * 122, -30, z - 60], 6, P.a);
+        // Radiator fins at each engineering ring are tied to the next by a strut, instead of each
+        // standing alone off the hull.
+        if (spineZ !== null) S.bar([s * 170, -30, spineZ], [s * 170, -30, z - 60], 1.4, P.c);
       }
       mass(0, 101, z - 58, z - 22, 40, 14, P.t);
+      if (spineZ !== null) S.box(0, 101.6, (spineZ + z - 40) / 2, 10, 2, spineZ - (z - 40), P.t);
+      spineZ = z - 60;
     }
     mass(0, 122, -300, -200, 46, 30, P.b); S.windows('-z', -300, -20, 20, 114, 132, 7, 6, .9, P.win, 3.4, 1.6);
     prow(0, 20, z0, z0 - bow, 160, 130, P.a, .3, .35);

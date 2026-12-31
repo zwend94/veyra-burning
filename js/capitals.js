@@ -959,16 +959,19 @@ function ownedResolute(quality){
   const S=new Ship(834,0),P={a:0x687988,b:0xb3c3c6,c:0x354752,t:0xba9a55,g:0x78d8bf,win:[0xcce8d9,0xf9df9e]};
   S.dens=.55;
   const dock=buildDock(S,0,78,P,'owned-resolute');
+  // A raised deck-plate cap along each flat slab's top, so the stepped keel reads as plating with
+  // a riser lip rather than bare stacked blocks. Purely cosmetic, bounded, no new collision.
+  const cap=(x,y,z,w,h,d)=>{const t=Math.min(1.8,Math.max(.8,Math.min(w,d)*.045));S.box(x,y+h/2-t/2,z,w+.5,t,d+.5,P.t);};
   // Three longitudinal stepped plates, wholly outside the occupied deck.
-  S.solid(0,-17,-44,54,12,264,P.c);S.taper(0,-16,-174,44,12,48,.55,.55,P.a);S.col(0,-16,-174,40,12,48);
-  S.solid(0,35,-23,64,12,208,P.a);S.solid(0,46,-87,46,13,150,P.b);
+  S.solid(0,-17,-44,54,12,264,P.c);cap(0,-17,-44,54,12,264);S.taper(0,-16,-174,44,12,48,.55,.55,P.a);S.col(0,-16,-174,40,12,48);
+  S.solid(0,35,-23,64,12,208,P.a);cap(0,35,-23,64,12,208);S.solid(0,46,-87,46,13,150,P.b);cap(0,46,-87,46,13,150);
   S.taper(0,56,-144,32,13,54,.55,.6,P.a);S.col(0,56,-144,30,13,54);
-  S.solid(0,28,-158,52,14,65,P.a);S.taper(0,29,-183,48,12,30,.48,.6,P.b);S.col(0,29,-183,42,12,30);
+  S.solid(0,28,-158,52,14,65,P.a);cap(0,28,-158,52,14,65);S.taper(0,29,-183,48,12,30,.48,.6,P.b);S.col(0,29,-183,42,12,30);
   S.windows('-z',-194,-18,18,25,32,3.5,3,.9,P.win,1.7,1.2);
   for(const x of [-61,61]){
     // Flat service shoulders are a different outline from the rounded
     // Wayfarer pods, split Sentinel spines and Bastion exposed ribs.
-    S.solid(x,16,18,24,17,174,P.a);S.taper(x,18,-76,24,17,35,.55,.55,P.b);S.col(x,18,-76,22,17,35);
+    S.solid(x,16,18,24,17,174,P.a);cap(x,16,18,24,17,174);S.taper(x,18,-76,24,17,35,.55,.55,P.b);S.col(x,18,-76,22,17,35);
     S.solid(x,29,8,29,8,126,P.b);S.bar([x,31,-57],[Math.sign(x)*31,40,-57],3.2,P.t);
     S.bar([x,31,48],[Math.sign(x)*31,40,48],3.2,P.c);
     S.windows(x<0?'-x':'x',x+Math.sign(x)*12.5,-56,88,14,23,4.5,5,.85,P.win,2.2,1.0);
