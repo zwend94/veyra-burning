@@ -13,6 +13,8 @@ import { EDGE, REGIONS, groundHeight, padPoint, researchPoint } from './elyndra-
 // Flat leaf blades form an irregular, open canopy rather than faceted ball trees.
 function leafCanopy(){const v=[];for(let i=0;i<13;i++){const a=i*2.39996,y=.25+(i%4)*.22,r=.3+i%3*.1,dx=Math.cos(a),dz=Math.sin(a),cx=dx*r,cz=dz*r;const base=[0,y,0],left=[cx-dz*.26,y+.18,cz+dx*.26],right=[cx+dz*.26,y+.18,cz-dx*.26],tip=[dx*1.15,y-.12,dz*1.15],ridge=[dx*.72,y+.24,dz*.72];v.push(...base,...left,...ridge,...left,...tip,...ridge,...tip,...right,...ridge,...right,...base,...ridge);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g;}
 const color=(h,x,z)=>{
+ const off=Math.hypot(Math.max(QUAY.x0-x,0,x-QUAY.x1),Math.max(QUAY.z0-z,0,z-QUAY.z1)); // rock under and around the built quay; the causeway keeps its sand top
+ if(off<19&&(h<3.95||off<3.5&&!(x<QUAY.x0&&Math.abs(z-806)<11)))return h<-9?0x1f4352:h<0?0x3b5258:0x5c5458;
  if(h>0&&volcanic(x,z)>.44)return h>90?0x38333e:h>40?0x554049:0x725c58;
  if(h<-19)return 0x21495f;if(h<-10)return 0x347679;if(h<-4)return 0x3eaaa0;if(h<0)return 0x91c8aa;
  if(h<9)return 0xc0c4a3;if(h>125)return 0x9aaba1;

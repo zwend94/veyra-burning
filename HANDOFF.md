@@ -5,6 +5,15 @@
 Branch `claude/eager-ride-pgta4m`. One sky light for every standard material (`js/sky-light.js`), one sky for Elyndra, Habes and Chandra (`js/planet-sky.js`), a finishing pass with edge smoothing at Low, half-size contact shading, repaired panel joints, and cast shadows on Elyndra and Chandra. Rules for new art: [shared rendering contract](docs/VISUAL_STANDARDS.md#shared-rendering-contract-for-new-art). Evidence and gaps: [QA](QA_REPORT.md#shared-rendering-foundation--2026-12-31). Not merged or deployed.
 
 **Remaining acceptance:** hosted CI on the exact head, independent visual review, a real phone, and a decision on releasing Veyra's capital hulls in the city at Low (about 25 MiB towards the 200 MiB target).
+
+## Elyndra: Emberstrand review fixes, draft PR, 2026-12-30
+
+Branch `claude/elyndra-emberstrand-review-fixes`. Follow-up to merged #538: fixes from the independent Low graphics review plus a ferry pier and boat ([QA](QA_REPORT.md#emberstrand-harbour-review-fixes--2026-12-30)). Touches only Elyndra harbour code, one Elyndra prop position and harbour tests/docs. Independent exact source Low desktop/phone review and native harbour checks passed; final pier plank correction was rendered and tested. Final hosted acceptance pending; not yet merged.
+
+## Odessa's workshop interior, merged PR #556, 2026-12-30
+
+Branch `feature/odessa-workshop-fidelity`. The open repair bay on Halden Terrace (district frame `g`) is rebuilt: brick and steel shell, roof trusses and lamps, a skimmer on a lift, engine stand and hoist, machine wall, long bench and tool wall, parts racks, her corner, holograms, and five counters that open existing services or say a line. `js/odessa-workshop.js` builds it within 110 m and drops it past 150 m; `js/workshop-kit.js` holds parts other places can reuse (`js/workshop.js` is the unrelated customization service). Colliders are data in `js/odessa-bay-data.js`: the ten old footprints are unchanged, fifteen are added against walls. No new GLB, save field or control. Merged at 60d9feca; production READY, actual independent city departure eviction and one remount passed. Physical-device check open. Evidence in [QA](QA_REPORT.md#odessas-workshop-interior--pr-556).
+
 ## Chandra exterior and vegetation — consolidated PR #539/#541
 
 Six original civic façade variants and thirty existing garden roots are improved together without touching buildings' interiors or existing collision. All native source and visual evidence independently reviewed. Shared scene hooks reconciled; exact combined checks required. See [natural assets](docs/NATURAL_ASSETS.md) and QA.
