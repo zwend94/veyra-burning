@@ -24,7 +24,7 @@ require('./lib.cjs').run(async p => {
   for (let lap = 0; lap < (+process.env.VB_LAPS || 4); lap++) {
     await p.evaluate(() => { const f = VB.G.armada; f.begin('veyra-cordon'); f.action.at.copy(f.flag.at).x += 3200; f.setOrder('attack'); f.setWing('attack'); });
     await p.sim(9, 1 / 12); await p.evaluate(() => VB.G.armada.setWing('attack')); await p.sim(5, 1 / 12);
-    if (!lap) { const war = await seen(), cost = await step(); console.log('  battle ' + JSON.stringify(war) + ' script ms ' + JSON.stringify(cost)); 
+    if (!lap) { const war = await seen(), cost = await step(); console.log('  battle ' + JSON.stringify(war) + ' script ms ' + JSON.stringify(cost));
       p.ok(war.hot && war.up > 3, war.ships + ' ships and ' + war.up + ' of your fighters are in it');
       for (const k of Object.keys(LIMIT)) p.ok(war[k] <= LIMIT[k], `battle ${k} ${war[k]} within ${LIMIT[k]}`);
       p.ok(cost.p95 < 8, 'the fight costs ' + cost.p50 + ' ms a step, p95 ' + cost.p95); }
