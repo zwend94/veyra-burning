@@ -6675,6 +6675,48 @@
         "route": "A native local working harbour provides follow-up context, not another required Open Charter stage.",
         "status": "live-source",
         "preserve": "Retain existing harbour progress, parcel reward and save paths."
+      },
+      {
+        "track": "habes-court",
+        "title": "Public passage audit and civilian orbital witness",
+        "source": "js/habes-orbit.js",
+        "witnesses": [
+          "The public passage audit",
+          "amber-sill-manifest",
+          "lantern-buoy",
+          "Marrowlight Passenger Stores"
+        ],
+        "route": "Existing Amber Sill passenger manifest and Threadneedle Light dispatch connect surface obligations to public orbital services; retain independent civilian passage.",
+        "status": "live-source",
+        "preserve": "Current orbital record, service availability, commerce and court gates; never make this a new mandatory charter stage."
+      },
+      {
+        "track": "chandra-docket",
+        "title": "Working towns after the hearing",
+        "source": "js/chandra-towns.js",
+        "witnesses": [
+          "G.flags.chandraTowns",
+          "Votive Post",
+          "Orchard harvest",
+          "The lamp round"
+        ],
+        "route": "Local residents have repeatable post, harvest and lamp work in native settlements; give them recognizable occupations and consequences through their current activities.",
+        "status": "live-source",
+        "preserve": "Keep bounded town work days, completed parcel/harvest/lamp state, original reward and dialogue authorities."
+      },
+      {
+        "track": "veyra-continuation",
+        "title": "Quiet War lift noticeboard",
+        "source": "js/veyra-campaign.js",
+        "witnesses": [
+          "liftRecord",
+          "liftReady",
+          "Help Tamsin with the lift noticeboard",
+          "After the Quiet War"
+        ],
+        "route": "Tamsin's existing return activity tests whether the chosen settlement is serving the people who use the lifts.",
+        "status": "live-source",
+        "preserve": "Existing after-war route, choices, relationship and `liftRecord` persistence."
       }
     ]
   }
