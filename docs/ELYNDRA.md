@@ -7,6 +7,10 @@
 
 Milestone 10 was explicitly authorized in parallel by the owner on 2026-12-27. Merged PR #84 implements a playable, compact six-region archipelago and independent four-act campaign. It is an implementation checkpoint, not a declaration of full commercial-scale planetary completeness or device acceptance. Original names and silhouettes; no borrowed franchise order, powers, weapons or historical claims.
 
+### Open Charter player narrative
+
+The four-act, seven-stage charter now distinguishes each physical witness and their stake in the public record: conservation at Verdant Reach, salvage authority at Shattered Coast, water commitments at Skyroot, unassigned evidence at Silent Basin and calibration responsibility at Drowned Archive. Keeper Sere explains the independent charter and all three existing recommendations, with a read-only comparative hearing option explaining how each affects repeatable survey pay and information custody. Objectives name the actual public station and ferries where useful; journal records state the witnessed findings rather than a generic observation. Stage identifiers, travel, the charter reward, daily payments, local access and saved outcome values remain unchanged. The new interaction guards reject stale or remote charter decisions. No new Hush claim, campaign dependency or historical attribution.
+
 ### Crownwater public reading-room service (PT-028 / PT-017 slice)
 
 One existing accessible furnished Public Reading Hall now exposes the academy’s publication-terms study. Its physical copy shares the original outdoor station’s exact evidence and Sere’s existing one-time conclusion and payout; the original instrument is retained. No additional research state, reward or geometry. The keeper identifies both public reading locations.
