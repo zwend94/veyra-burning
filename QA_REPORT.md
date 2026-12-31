@@ -2201,3 +2201,7 @@ Native fleet, save and combat suites passed. Desktop and 844 × 390 touch in sof
 ## Dedicated fleet playtest funding
 
 Native save tests verified 10,000,000 only on a fresh test checkpoint, separate slots and backups, rejection of cross-profile saves, and persistence of normal balances. Software Chromium started at Cinder Dock, purchased an owned corvette, frigate, cruiser and carrier through the ordinary Shipyard sheet, reloaded and Continued with the spent balance. An ordinary campaign slot in the same storage retained its original credits.
+
+## Expanded starfighter catalogue
+
+All eight models passed native purchase, fighter compatibility, renderer instantiation, berth assignment and Format-2 checks. Low geometry is 1,416–2,508 triangles per hull and uses two mesh batches. The native asset-catalogue capacity test retained its 2,562-row proof and one explicitly loaded and released GLB. The new fighters allocate native geometry on demand. The desktop Low browser test bought all eight at Cinder Dock and launched Northglass through the vehicle interaction. Matched model sheets cover each native quality tier with the same framing. Hardware frame pacing remains open.
