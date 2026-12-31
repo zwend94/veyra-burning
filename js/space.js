@@ -35,10 +35,10 @@ void main(){vec3 N=normalize(n);vec3 V=normalize(cameraPosition-w);float l=dot(N
  float core=smoothstep(.62,.8,fbm(M*17.+7.))*(1.-sink);
  float pts=specks(M*150.,.84)*urban+specks(M*380.,.8)*(.35+urban)*.45*(1.-sink);
  float g=a1*.14*(1.-.7*sink)+a2*.2+a3*.34+core*(.5+.5*n3(M*200.))*.75+pts*1.5+urban*.13;
- vec3 lights=mix(vec3(1.,.56,.26),vec3(1.,.86,.64),clamp(core+fine-.4,0.,1.))*g*1.25; lights=mix(lights,vec3(.3,.85,.85)*g,smoothstep(.62,.72,fbm(M*9.+12.))*.7);
+ vec3 lights=mix(vec3(1.,.47,.17),vec3(1.,.8,.5),clamp(core+fine-.4,0.,1.))*g*1.25; lights=mix(lights,vec3(.3,.85,.85)*g,smoothstep(.62,.72,fbm(M*9.+12.))*.7);
  float cl=smoothstep(.5,.8,fbm(M*5.+vec3(uT*.002,0.,uT*.001))+.2*fbm(N*24.+warp*6.));
- vec3 c=land*(day*.85+.06)+lights*mix(1.15,.22,day)+vec3(1.,.85,.65)*spec*.5; c=mix(c,vec3(.68,.5,.44)*(day*.8+.03),cl*.62);
- float rim=pow(1.-clamp(dot(N,V),0.,1.),3.2);vec3 at=mix(vec3(1.,.36,.18),vec3(.35,.68,.8),smoothstep(-.05,.4,l));c=mix(c,at*(day*.6+.06),clamp(rim,0.,.85));
+ vec3 c=land*(day*.85+.025)+lights*mix(1.25,.22,day*day)+vec3(1.,.85,.65)*spec*.5; c=mix(c,vec3(.68,.5,.44)*(day*day*.8+.004),cl*.62*mix(.35,1.,day));
+ float rim=pow(1.-clamp(dot(N,V),0.,1.),3.2);vec3 at=mix(vec3(1.,.36,.18),vec3(.35,.68,.8),smoothstep(-.05,.4,l));c=mix(c,at*(day*.6+.012),clamp(rim,0.,.85));
  gl_FragColor=vec4(c,1.);}` }));
 planet.position.copy(PC); planet.renderOrder = -90; planet.frustumCulled = false; root.add(planet);
 const atm = new THREE.Mesh(new THREE.SphereGeometry(PR * 1.028, 96, 64), new THREE.ShaderMaterial({
@@ -77,7 +77,9 @@ export const fleetDetail = createFleetDetail();
 
 // Hull meshes for every faction ship and station except Zenith. They mount on
 // the first entry to this orbit and stay until the player leaves for another
-// world, so climbing and landing at Veyra does not rebuild them.
+// world, so climbing and landing at Veyra does not rebuild them. Low gives them
+// back in the city too, where nothing of this orbit is drawn: the climb rebuilds
+// them behind its fade. Anchors, collision, docks and damage are not part of it.
 const hulls = [];
 let hullScope = null;
 export function loadSpaceHulls() {

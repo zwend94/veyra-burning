@@ -1,8 +1,75 @@
+## Shared rendering foundation — 2026-12-31
+
+**Fresh combined desktop four-lap acceptance (a525ad74 / tree 65277dcc): PASS exit 0**, actual software Chromium with original 4 MiB settled heap, texture +8 and program +4 assertions intact; scratch witness added per-lap observations only. All six zones passed, zero shader or page errors. Earlier 057b5b0d desktop failure and author 9af388ef failure are retained below as historical evidence, not current acceptance. The 795f8ab6 narrow bloom high-pass material ownership correction has independent native negative control (0 vs required 1 dispose), actual 64×64 WebGL seven replacement cycles returning programs to zero, and no vendor/profile edits. The newer combined tree includes released Zenith, Reach and Three Names; it does not establish a separate causal texture mechanism.
+
+| Zone | Settled textures | Programs | Collected heap incl. backing MiB | Estimated GPU MiB |
+|---|---:|---:|---:|---:|
+| city | 32→32 | 101→101 | 213.1→214 | 108→108 |
+| kharuun | 31→31 | 113→113 | 197.1→200 | 62→62 |
+| elyndra | 23→23 | 108→110 | 189.9→193.2 | 56→56 |
+| chandra | 28→28 | 110→110 | 193.4→194.9 | 63→63 |
+| habes | 28→28 | 106→106 | 193.2→192.3 | 62→62 |
+| space | 24→24 | 104→104 | 201.6→201.6 | 98→99 |
+
+Previous matching Low phone four-lap acceptance at 55c06dd9 passed all six (collected heap peaks 188.6/191.0/186.5/183.6/184.4/196.1 MiB, identical settled texture/program counts). Exact current combined phone replay and hosted final gates are tracked in #561; no physical device or measured hardware FPS claim.
+
+Software-rendered Chromium (SwiftShader) in a cloud container. No physical device, GPU timing or frame rate was measured.
+
+**Matched captures**, branch against main, same fixed cameras and hours, at Low, High and Ultra: [Veyra](docs/asset-fidelity/render-foundation/veyra.jpg), [other worlds](docs/asset-fidelity/render-foundation/worlds.jpg), [orbit and hangar](docs/asset-fidelity/render-foundation/orbit.jpg), [Low at phone size](docs/asset-fidelity/render-foundation/phone-low.jpg), [joints, contact shading and Low edges, enlarged](docs/asset-fidelity/render-foundation/joints-and-edges.jpg). The author looked at all of them.
+
+**Independent visual review**, done twice. The first failed lighting in all six zones: night fill too dark on Kharuun and Veyra, cool stone on Chandra and Habes, a dark Elyndra night and a veil on Veyra's night side. The fixes were ground bounce light, a night gain per world and city lights showing through night cloud. The second passed Elyndra, Chandra and Habes and failed Kharuun (red mesa bands at night), Veyra city (maroon deck underside in Glass Market at night) and the orbital hangar (cooler walls). Those three were then fixed and checked by the author against the same captures; the owner waived a further review. **The final state of those three has not passed an independent review.** The reviewers disagreed on Veyra's night cloud veil; it stays reduced. Glass Market at night is still slightly darker than main at High (mean 57 against 62 of 255).
+
+**Harbour room finding, fixed.** The Emberstrand Harbour rooms, new from main, turned teal on this branch: their roofs now cast shadows, which left only sky fill inside. `roomLight()` in `js/sky-light.js` gives roofed rooms warm lamp light, easing in over 2.5 m at the door; the rooms are listed in `js/elyndra-runtime.js` (harbour, Crownwater reading hall and four work rooms, reef village) and `js/chandra-runtime.js` (eight venues and two remote halls). The author compared room captures against main for the harbour station (also at night), tea house, loft, reading hall, one work room, Lakecrest, Assembly and Ministry. Habes rooms were compared too and needed nothing. **The three reef-village rooms got the light but were not captured.** `tests/sky-light.mjs` covers centre, doorway, outside and above the roof.
+
+**Checks on `9af388ef`** (room light included): every job exited 0 on its first run except one. 181 of 181 `node-` jobs, `budget.cjs` phone and desktop, `fleet-residency.cjs` phone and desktop, `render-lifecycle.cjs phone`, `quality`, `gfx` 1 to 3, `render-fidelity.cjs tiers=0,2`, `saves`, `planet-travel` and `orbitrespawn` passed. **`render-lifecycle.cjs` on desktop failed:** Chandra's collected heap rose from 197.3 MiB on lap two to 203.4 on lap three, 6.1 against a limit of 6. Its geometries, textures and programs were identical on both laps. It was not re-run. The phone run's worst heaps in this run were 189.5 (city), 192.2 (Kharuun), 188.8 (Elyndra), 186.5 (Chandra), 187.6 (Habes) and 199.2 MiB (orbit): under 200, but up to 11 MiB above the table below, and the orbit with 0.8 MiB to spare.
+
+| Check | Main | Branch |
+|---|---|---|
+| Views where Low and High differ by more than .03 mean brightness (16 views) | 9 | 0 |
+| Pixels that flicker on a third-of-a-pixel turn, skyline at Low | 2.0% | 1.2% |
+| The same, Halden dusk at Low | 4.4% | 3.3% |
+| `budget.cjs phone`, worst draws / ktris / geometries / textures | 185 / 1416 / 187 / 32 | 185 / 1416 / 186 / 33 |
+| `budget.cjs desktop`, worst | 203 / 1444 / 212 / 52 | 204 / 1444 / 196 / 52 |
+
+| Low on a phone | City | Kharuun | Elyndra | Chandra | Habes | Veyra orbit |
+|---|---|---|---|---|---|---|
+| Collected heap with typed arrays, worst of three laps, MiB, main | 206.1 | 186.7 | 181.2 | 181.1 | 182.2 | 201.7 |
+| The same, branch | 178.5 | 187.5 | 181.8 | 181.8 | 182.8 | 194.5 |
+| Estimated GPU storage, MiB, main | 66 | 23 | 21 | 27 | 25 | 71 |
+| The same, branch | 79 | 36 | 34 | 39 | 38 | 76 |
+
+**200 MiB Low target: met in all six zones** in this software measurement. `render-lifecycle.cjs phone` now fails above it. The owner decided that at Low Veyra's capital hulls are released in the city and rebuilt behind the climb's existing fade (about 0.25 s here). The orbit scene is hidden from the city, so no fleet silhouette is visible there today; no proxy was needed and none was added. Hull normals are packed to 8 bits when an orbit mounts them, at every tier; `buildCapital` output is unchanged byte for byte. The new `tests/fleet-residency.cjs` (desktop and phone) makes three real climbs, renders every orbital frame with the full fleet, finds collision, docks and ship state (destroyed, locked) unchanged, and confirms High keeps the hulls.
+
+`node-galactic-preservation` was broken on main by #553, reproduced on main alone, and fixed on main by #565; this branch did not touch it.
+
+**Known gaps.**
+- No physical device. Low costs 5 to 14 MiB more estimated GPU storage than main; its cost on a real phone is unmeasured, and the frame budget drops the finishing pass first.
+- The heap column in `budget.cjs` reads the browser's cached, coarse figure, so it shows no difference between scenes. The gate is unchanged; `render-lifecycle.cjs` gives the real number.
+- The collected heap grows 1 to 2 MiB per lap, on main too. Heap snapshots over two laps put almost all of it in the browser's compiled code, plus one 0.6 MiB music reverb made once. No world, geometry or texture is retained.
+- Smaller glitter remains in the hangar and Halden windows, from detail inside surfaces rather than edges.
+- Reversed depth was considered against distant z-fighting and rejected: it needs `EXT_clip_control`, float depth and changes to every sky and depth-reading shader.
+- The three reef-village rooms have no capture.
+- Remaining acceptance: the desktop lifecycle failure, hosted CI on the exact head and a real phone.
+
+**Lessons.**
+- A merge resolution script stopped on an error, and the next command committed `tools/ci-plan.cjs` with its conflict markers. Local game checks never load that file; hosted planning caught it. Search for markers and run `git diff --check origin/main HEAD` before each push.
+- The first half-size contact shading drew black outlines against the sky: the sky's distance, 1e5, overflowed a half-float target (limit 65504). Flat ground was banded because a half-size pixel sits on the corner of four depth texels. Only looking at the captures showed either; no numeric check failed.
+- Replacing Elyndra's sky left its material undisposed. Counts did not show it, because equal materials share a program. `elyndra.mjs` now listens for the release.
+- The orbit's grey night side was first blamed on sun shafts. Turning them off changed nothing; the planet's own night terms were too bright.
+- A night gain also multiplied the ground colour and lit every downward face, so ground bounce has to fade with the sun.
+- When a roof starts casting shadows, check the room under it, not only the outside.
+- A byte-exact hull test caught normal packing placed in the wrong layer: it belongs where an orbit mounts a hull, not in the hull builder.
+- `usedSize` from DevTools leaves out typed arrays: it read 65 MiB where 205 were held. Add `backingStorageSize`.
+
+**Free-resource justification.** No dependency, asset or paid service was added. three.js's own sky example, PMREM environment and reversed depth were weighed; a small analytic sky costs no texture, bake or draw. **Zenith coverage:** reasoned exception, no gameplay changed; Zenith uses the same materials and is covered by the budget scenes. **Plugins:** search only; no generated output.
+
 ## Capital helm hangar pad clearance — PR #578
 
 `node tests/capital-helm.mjs` passed on the original head across all fifteen hulls. Each fixture tracks a craft on a registered pad through helm motion and remooring while an off-deck craft inside the hull radius remains at its original position. Existing clearance and Format-2 mooring assertions also passed. This is native coverage of helm state and transforms. Exact CI run 52907662325 failed only because the selective `node-capital-roadmap` snapshot omitted its existing galactic campaign catalogue; the selector now copies that exact JSON input when needed without weakening assertions. Latest-head hosted verification is pending; no new browser or device result is claimed.
 
 ## Player spacecraft fittings and canopy fidelity — PR #572, 2026-12-31
+
+Merged 489f7cc3 after exact final f36055b6 Plan/Integration/Acceptance run 52903986545; all 19 changed files match.
 
 Exact runtime a3d0caea: independent software Chromium 844×390 landscape touch category tap and Deep-well Buy and fit, balance 90,000→86,900, shield 100→150. Continue restored balance, fitting and live stat exactly. Matched earlier d9af3733 Kestrel Low cockpit vs 74fe99d3 shows the framing and instruments ([matched cockpit](docs/asset-fidelity/player-fittings/low-cockpit-before-after.jpg)); a3d0caea after new yard/lighting changes was rendered again ([current exterior](docs/asset-fidelity/player-fittings/low-exterior.jpg)). Actual V toggled cockpit in and out; no page errors. Current cockpit: 106 draws/566,352 triangles, 131 geometry/23 textures, coarse JS heap 179.3 MiB; visible exterior: 108 draws/656,101 triangles, 129 geometry/33 textures. These are representative software views, not whole-game budgets, hardware, physical-device, or all-hull acceptance. Physical playtest and balance remain open. Initial scratch reload timeout was paused requestAnimationFrame polling; corrected polling passed without runtime change.
 
@@ -65,6 +132,8 @@ Touch walking uses the thumb stick for a short check and the keyboard pilot for 
 - **Not done:** phone budget run; physical device; in-scene captures for the four batch-1 props. The independent Low review was waived by the owner; the owner’s own review confirmed the spire and scrub gains, the limited native outcrop visibility and GLB hash, primitive, draw, bounds and collider parity.
 
 ## Zenith deck interiors — 2026-12-31
+
+Merged #549 at 96f63af1 after exact hosted run 52907599052; all 22 changed files matched. Root reviewed the retained corrected ordinary Low desktop/phone views, and combined native Zenith suites passed with all 178 leases released. Actual phone front express lift all five decks and existing parked craft/boarding (zero page errors), and staged desktop ordinary Spindle Pantry purchase (actual credits debited, one item added, zero page errors) verified on the clean combined #576 tree. Physical hardware remains open.
 
 Software Chromium (SwiftShader) in a cloud container; no physical device or hardware GPU. `tests/zenith.mjs` passes: existing routes and walks on all five decks with the new colliders (646, was 564), static geometry 7 draws / 11,980 triangles under the unchanged 12,000, and new checks that every solid fitting collides, overlaps nothing, leaves keepers, service points and crowd nodes clear, and that leaving a deck frees its meshes and sign textures. `tests/budget.cjs` passes unchanged for phone and desktop; worst Zenith view 1,423k (phone) and 1,450k (desktop) triangles of the 1,460k ceiling, so the station has about 10k triangles of desktop margin left. No save field changed.
 

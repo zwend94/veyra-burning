@@ -4,7 +4,8 @@ import {G,V3} from './core.js';
 import {addProvider,setFloor} from './world.js';
 import {makeOwnedGround,recallOwnedGround} from './ground.js';
 import {claimGround,groundRecord} from './vehicle-state.js';
-import {enterRover,removeVehicle} from './player.js';
+import {enterRover,removeVehicle,P} from './player.js';
+import {roomLight} from './sky-light.js';
 import {placeAssets} from './asset-places.js';
 import {mountTransport} from './transport-runtime.js';
 import {assetManifest} from './asset-library.js';
@@ -13,7 +14,9 @@ import {CERAMIC_PROP_ROWS,NORTH_PROP_ROWS,WILD_PROP_ROWS,CULTURAL_PROP_ROWS} fro
 import {CHANDRA_CRAFT} from './craft-places.js';
 import {createChandraCampaign} from './chandra-campaign.js';
 import {createNorthernActivities} from './chandra-northern-activities.js';
-import {ZONE,SITES,DISPLAYS,COLONNADE,height,inBounds,waterAt} from './chandra-data.js';
+import {ZONE,SITES,VENUES,REMOTE,DISPLAYS,COLONNADE,height,inBounds,waterAt} from './chandra-data.js';
+// Public halls whose roofs keep the sun out.
+const ROOFED=[...VENUES.map(([,x,z,w,d,h])=>({x,z,w,d,top:h})),...REMOTE.map(({x,z})=>({x,z:z-20,w:30,d:26,top:7}))];
 const point=([x,z])=>V3(x,height(x,z),z);
 const owner={planet:ZONE,id:'civic-carriage'},home={pos:[-27,.74,112],yaw:0};
 
@@ -118,6 +121,6 @@ export function mount({scope,root,acquire:acquireSurface,catalog,parts}){
     // campaigns keep the tracker, and it returns when they have nothing to say.
     objective:()=>nearSeven()||towns.objective(true)||campaign.objective()||northern.objective()||seven.objective()||towns.objective(),
     marker:()=>(nearSeven()?seven.marker():null)||towns.marker(true)||campaign.marker()||northern.marker()||seven.marker()||towns.marker(),
-    relight(env,lights,s){seven.light(env);towns.light(env);return scene.light(env,lights,s)??1;},
+    relight(env,lights,s){seven.light(env);towns.light(env);const e=scene.light(env,lights,s)??1;roomLight(ROOFED,P.pos,lights);return e;},
   };
 }

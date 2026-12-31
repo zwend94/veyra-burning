@@ -3,6 +3,7 @@ import {northernGrid,northernWeight,TERRAIN_SEGMENTS,TERRAIN_SIZE} from './chand
 import {WILD_ROAD,WILD_SPURS,WILD_SITES} from './chandra-wilds-data.js';
 import {wildArchitecture,violetTerrainMaterial} from './chandra-wilds.js';
 import {THREE,G,V3,Kit,rng,smooth,mats} from './core.js';
+import {createPlanetSky,CHANDRA_SKY} from './planet-sky.js';
 import {createNaturalSet,fillPatch} from './natural-scatter.js';
 import {height,rawHeight,ROADS,REGIONAL_ROADS,VENUES,SITES,DISPLAYS,COLONNADE,REMOTE,roadDist,CIVIC_ASSETS} from './chandra-data.js';
 import {addVotiveFacade} from './chandra-votive-exteriors.js';
@@ -285,7 +286,7 @@ export function buildChandraScene(){
     }
     visualSlots.push({...a,y,region});
   }
-  const civicFallbacks={};for(const [region,kit] of Object.entries(kits)){const fallback=kit.build({compact:true,cast:false,staticBuffers:true});civicFallbacks[region]=fallback;group.add(fallback);}
+  const civicFallbacks={};for(const [region,kit] of Object.entries(kits)){const fallback=kit.build({compact:true,cast:true,staticBuffers:true});civicFallbacks[region]=fallback;group.add(fallback);}
   // Waterfront held below terrain; shore station lies on the accessible hillside.
 
   for(const s of [-1,1])for(let i=0;i<7;i++){
@@ -316,18 +317,19 @@ export function buildChandraScene(){
     float face=1.-smoothstep(.45,.95,abs(normalize(vSurf).y));
     diffuseColor.rgb*=1.+(bank*.055+grit*.036)*smoothstep(.19,.55,bright)*face;`);
   };civicMat.customProgramCacheKey=()=> 'chandra-ceramic-mineral-1';privateMats.push(civicMat);
-  group.add(K.build({compact:true,cast:false,receive:true,staticBuffers:true,mat:civicMat}));
-  const sky=new THREE.Mesh(new THREE.SphereGeometry(3000,24,12), new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));const sc=new Float32Array(sky.geometry.attributes.position.count*3),sp=sky.geometry.attributes.position,lo=new THREE.Color(0xbca9b8),hi=new THREE.Color(0x403159);
-  for(let i=0;i<sp.count;i++)lo.clone().lerp(hi,Math.max(0,Math.min(1,sp.getY(i)/1800))).toArray(sc,i*3);
-  sky.geometry.setAttribute('color',new THREE.BufferAttribute(sc,3));sky.renderOrder=-3;group.add(sky);privateMats.push(sky.material);
+  group.add(K.build({compact:true,cast:true,receive:true,staticBuffers:true,mat:civicMat}));
+  const sky=createPlanetSky(CHANDRA_SKY);group.add(sky.mesh);
   const uplandHemi=new THREE.Color(0xaea1d2),uplandGround=new THREE.Color(0x534761),uplandFog=new THREE.Color(0x887aaf);
-  function update(cam){if(cam){sky.position.copy(cam);nat.setQuality(G.quality??2);nat.update(cam);}}
+  const at=new THREE.Vector3();
+  function update(cam){if(cam){at.copy(cam);nat.setQuality(G.quality??2);nat.update(cam);}}
   function light(env,lights,scene){
-    lights.dir.set(.56,.81,-.2).normalize();const wild=Math.max(northernWeight(sky.position.x,sky.position.z),smooth(340,440,-sky.position.x)*(1-smooth(95,150,sky.position.z)));
+    lights.dir.set(.56,.81,-.2).normalize();const wild=Math.max(northernWeight(at.x,at.z),smooth(340,440,-at.x)*(1-smooth(95,150,at.z)));
     lights.sun.color.set(0xffeed7);lights.sun.intensity=2.22-.28*wild;
     lights.hemi.color.set(0xd9d2e9).lerp(uplandHemi,wild);lights.hemi.groundColor.set(0x746f72).lerp(uplandGround,wild);lights.hemi.intensity=.90+.06*wild;
-    scene.fog.color.set(0xc8b8c9).lerp(uplandFog,wild);scene.fog.density=.00055+.00063*wild;scene.environmentIntensity=.35;return 1;
+    scene.fog.color.set(0xc8b8c9).lerp(uplandFog,wild);scene.fog.density=.00055+.00063*wild;scene.environmentIntensity=.35;
+    // One fixed hour: say so, or haze and reflections keep the hour of the last world visited.
+    env.sunDir.value.copy(lights.dir);env.night.value=0;env.fogCol.copy(scene.fog.color);sky.set({day:1,sun:lights.dir,time:G.time,quality:G.quality});return 1;
   }
-  function dispose(){nat.dispose();group.removeFromParent();group.traverse(o=>o.geometry?.dispose());for(const m of privateMats)m.dispose();roadMask.dispose();}
+  function dispose(){nat.dispose();sky.dispose();group.removeFromParent();group.traverse(o=>o.geometry?.dispose());for(const m of privateMats)m.dispose();roadMask.dispose();}
   return {group,boxes,colonnadeFallback,civicFallbacks,visualSlots,update,light,dispose};
 }
