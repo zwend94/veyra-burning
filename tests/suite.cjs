@@ -24,6 +24,14 @@ LIST.push(['node-campaign-persistence', 'campaign-persistence.mjs']);
 LIST.push(...['desktop','phone'].map(profile => ['kharuun-waterline-hadda-' + profile, 'kharuun-waterline-hadda.cjs', profile, '240']));
 LIST.push(['node-capital-command', 'capital-command.mjs'], ['node-capital-frame', 'capital-frame.mjs']);
 LIST.push(['node-capital-battle', 'capital-battle.mjs'], ['node-fleet-command', 'fleet-command.mjs'], ['node-fleet-war', 'fleet-war.mjs'], ['node-fleet-loss', 'fleet-loss.mjs'], ['node-fleet-actions', 'fleet-actions.mjs'], ['fleet-death', 'fleet-death.cjs'], ...['desktop', 'phone'].flatMap(d => [['capital-underway-' + d, 'capital-underway.cjs', d], ['fleet-yard-' + d, 'fleet-yard.cjs', d], ['fleet-load-' + d, 'fleet-load.cjs', d], ['fleet-battle-veyra-' + d, 'fleet-battle.cjs', d, 'veyra-cordon'], ['fleet-battle-habes-' + d, 'fleet-battle.cjs', d, 'habes-lanterns']]));
+LIST.push(...['desktop','phone'].flatMap(profile => [
+  ['capital-spatial-helm-' + profile, 'capital-spatial-helm.cjs', profile, '240'],
+  ['flight-vector-' + profile, 'flight-vector.cjs', profile, '240'],
+]));
+LIST.push(['node-waterline-fleet', 'waterline-fleet.mjs'],
+  ...['desktop', 'phone'].map(profile => ['kharuun-waterline-flagship-' + profile, 'kharuun-waterline-flagship.cjs', profile, '240']));
+LIST.push(...['desktop','phone'].map(profile => ['kharuun-waterline-screen-' + profile, 'kharuun-waterline-screen.cjs', profile, '240']));
+
 LIST.push(...['desktop','phone'].map(profile => ['fleet-commissioning-' + profile, 'fleet-commissioning.cjs', profile, '240']));
 LIST.push(['node-capital-battle-stations', 'capital-battle-stations.mjs']);
 LIST.push(['node-military-operations', 'military-operations.mjs'], ['node-kharuun-operation', 'kharuun-operation.mjs'], ['kharuun-waterline-departure', 'kharuun-operation.cjs', '', '240'], ['kharuun-waterline-armor', 'kharuun-operation-armor.cjs', '', '240']);
