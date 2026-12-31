@@ -425,7 +425,7 @@ export function interaction() {
   const liftEntrance = G.handles.some(h => h.noBoard && h.zone === G.zone && Math.abs(h.pos.y - P.body.p.y) <= 3.2 && Math.hypot(h.pos.x - p.x, h.pos.z - p.z) <= h.r);
   if (!liftEntrance) for (const v of G.vehicles) if (v.zone === G.zone && v.parked && !v.gated) consider(v.pos, v.D.r * .6 + 2.6, -.5, { t: v.owned || v.kept ? `Board ${v.kept ? 'your' : 'the'} ${v.D.name}` : `Take the ${v.D.name}`, f: () => enter(v) });
   const pl = G.crowdPlace?.(); if (pl && G.zone === pl.zone && !named) for (const q of pl.people) if (!q.down && !q.in) {
-    const witness=G.witness?.q===q,o={t:witness?`Stop ${q.name}, who saw you`:`Talk to ${q.name}`,f:()=>{q.talk=6;G.api.talkCrowd(q);}};
+    const witness=G.witness?.q===q,o={t:witness?`Stop ${q.name}, who saw you`:`Talk to ${q.name}`,f:()=>{q.talk=6;if(q.crewTalk){document.exitPointerLock?.();q.crewTalk();}else G.api.talkCrowd(q);}};
     consider(q,witness?3:2.1,witness?-3:.8,o);
     // Only candidates actually winning selection need a retained identity.
     if(best===o)Object.assign(o,{crowdRecipient:q,crowdPlace:pl,crowdName:q.name,crowdWitness:witness});

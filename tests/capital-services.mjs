@@ -5,6 +5,10 @@ import { imp } from './node-dom.mjs';
 const { G, V3 } = await imp('core.js'), { ui } = await imp('ui.js');
 const { buildSpace, caps, CAPS } = await imp('space.js');
 const { createCapitalFacility } = await imp('capital-facility.js');
+const { createCapitalInterior } = await imp('capital-interior.js');
+const { protectedCrew, advanceCrewDuty } = await imp('capital-crew.js');
+const { solid } = await imp('world.js');
+const { THREE } = await imp('core.js');
 const S = await imp('capital-state.js'), { CAPITAL_HULLS } = await imp('capital-catalog.js');
 const { registerOrbit } = await imp('universe.js'), R = await imp('rpg.js'), { upgrade, stow } = await imp('saves.js'), { VEH } = await imp('ships.js');
 const noop = () => {}, clone = v => JSON.parse(JSON.stringify(v));
@@ -21,7 +25,7 @@ Object.assign(G, { zone: 'space', mode: 'foot', story: 3, prologueActive: false,
 R.rpgLoad(undefined); R.rpgState().bag = [];
 const own = (...ids) => ({ owned: Object.fromEntries(ids.map(id => [id, { owned: true }])), active: ids[0] });
 G.flags = { capitalFleet: own('imperium', 'pathfinder') };
-const facility = createCapitalFacility({ caps, definitions: CAPS, state: G });
+const facility = createCapitalFacility({ caps, definitions: CAPS, state: G, fitOut: ({berth})=>createCapitalInterior({berth,acquire:async()=>({scene:new THREE.Group(), release:noop})}) });
 assert.ok(facility.sync('space'));
 const use = label => { const h = G.handles.find(h => h.label === label); assert.ok(h, 'no prompt ' + label); h.f(); };
 
@@ -98,6 +102,9 @@ assert.deepEqual(bad.flags.capitalFleet.owned.imperium, { owned: true });
 assert.deepEqual(bad.flags.capitalCrew, { varn: '' });
 assert.equal(bad.flags.capitalStores, undefined);
 
+// Every hull has a functional protected regular watch; duty placement respects actual fit-out.
+let count=0, patrollers=0;
+G.civHurt=()=>{throw new Error('Protected crew reported harm');};
 // every hull can be repainted, older decks included, and every deck offers its office
 for (const id of Object.keys(CAPITAL_HULLS)) {
   facility.clear(); G.flags = { capitalFleet: { owned: { [id]: { owned: true, paint: 'tideglass' } }, active: id } };
@@ -106,6 +113,23 @@ for (const id of Object.keys(CAPITAL_HULLS)) {
   const p = facility.berth.pl.spots.briefCapitalOffice;
   assert.ok(G.handles.some(h => h.label === "Open the ship's office"));
   assert.ok(facility.berth.pl.spots.briefCapitalHangar.distanceTo(p) > 8 && facility.berth.pl.spots.briefCapitalNav.distanceTo(p) > 6, id + ' office prompt is separate');
+  const {pl}=facility.berth;
+  assert.ok(pl.people.length>=6, id+' has six core watchkeepers: '+pl.people.map(q=>q.capitalDuty?.role));
+  for(const role of ['navigator','engineer','weapons','communications','security','deckchief'])assert.ok(pl.people.some(q=>q.capitalDuty.role===role),id+' has '+role);
+  for(const person of pl.people){
+    count++;assert.ok(protectedCrew(person));
+    assert.equal(solid(person.x,person.y+1,person.z,.45,.8).length,0,id+' crew clearance '+person.job);
+    assert.ok(Object.entries(pl.spots).filter(([key])=>key.startsWith('briefCapital')).every(([,spot])=>Math.hypot(spot.x-person.x,spot.z-person.z)>3.2),id+' no blocked services');
+    const hp=person.hp;person.talk=4;person.hit(999999,G.player);assert.equal(person.hp,hp);assert.equal(person.hurt,0);assert.equal(person.down,0);assert.equal(person.talk,4);
+    person.crewTalk();assert.match(asked.sub,new RegExp(person.job));assert.ok(!asked.opts.some(o=>/hand over your credits|got any work|for your trouble/i.test(o.t)), 'crew cannot be extorted');
+    if(person.capitalDuty.route){patrollers++;const before=[person.x,person.z];for(let t=0;t<60;t++)advanceCrewDuty(person,{x:person.x+100,z:person.z+100},.1);assert.notDeepEqual([person.x,person.z],before);assert.equal(solid(person.x,person.y+1,person.z,.45,.8).length,0,id+' patrol clearance');}
+  }
+  console.log(id,pl.people.map(q=>q.capitalDuty.role).join(', '));
 }
 facility.clear();
+G.flags={capitalFleet:own('eternity'),capitalCrew:Object.fromEntries(Object.keys(S.CAPITAL_RECRUITS).map(id=>[id,'eternity']))};
+assert.ok(facility.sync('space'));assert.deepEqual(facility.berth.pl.people.filter(p=>p.crewId).map(p=>p.crewId).sort(),Object.keys(S.CAPITAL_RECRUITS).sort(),'all twelve hired hands retain an accessible assigned post');
+facility.clear();
+assert.ok(patrollers>=15,`${patrollers} patrols`);
+console.log(`PASS ${count} protected crew across every hull; ${patrollers} patrol routes`);
 console.log('PASS capital services: crew posts, orbit-bound hiring, warehouse, livery, upkeep, deck prompts and Continue');

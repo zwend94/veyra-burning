@@ -8,13 +8,7 @@ import { addItem, cargoRoom, def } from './rpg.js';
 import { capitalDefinition } from './capital-catalog.js';
 import * as S from './capital-state.js';
 
-// Where a hand stands: the first of these spots the deck has.
-const POSTS = Object.freeze({
-  engineer: ['briefCapitalEngineering', 'briefCapitalWorkshop', 'briefCapitalOffice'],
-  quartermaster: ['briefCapitalWarehouse', 'briefCapitalStores', 'briefCapitalOffice'],
-  navigator: ['briefCapitalNav'], medic: ['briefCapitalMedbay', 'briefCapitalBunk'],
-  cook: ['briefCapitalGalley', 'briefCapitalOffice'], deckchief: ['briefCapitalShuttle', 'briefCapitalHangar'],
-});
+import { planCapitalCrew } from './capital-crew.js';
 
 // Repaint the hull colour in place. Vertex colours carry a small shade jitter, so match by ratio.
 export function paintCapitalHull(cap, base, key) {
@@ -60,12 +54,24 @@ export function createCapitalServices({ hull, cap, pl, palette, state = G, live 
   const offline = f => guard(() => S.capitalOverdue(state, hull) ? say(`${d.name} is overdue for service. See the ship's office.`, 'bad') : f());
 
   function muster() {
-    if (pl.people) pl.people = pl.people.filter(p => !p.crewId);
-    const taken = {};
-    for (const id of S.capitalAboard(state, hull)) {
-      const h = S.CAPITAL_RECRUITS[id], key = POSTS[h.role].find(k => pl.spots[k]); if (!key) continue;
-      const q = pl.spots[key], i = taken[key] = (taken[key] || 0) + 1;
-      addStation(pl, { name: h.name, job: S.CAPITAL_ROLES[h.role].name.toLowerCase(), x: q.x, y: q.y, z: q.z - 1.6 - i, seed: 900 + i + h.fee }).crewId = id;
+    const recruits = S.capitalAboard(state, hull).map(id => ({ id, ...S.CAPITAL_RECRUITS[id] }));
+    const previous = new Map((pl.people || []).map(p => [p.capitalDuty?.id,p]));
+    pl.people = [];
+    for (const post of planCapitalCrew({ hull, cap, pl, definition:d,recruits })) {
+      const { name,job,x,y,z,yaw,seed,coat } = post;
+      const person = addStation(pl,{name,job,x,y,z,yaw,seed,coat});
+      if(post.paid)person.crewId=post.id;
+      person.capitalDuty={protected:true,id:post.id,role:post.role,yaw,route:post.route,next:1,wait:0};
+      const old=previous.get(post.id);if(old?.capitalDuty?.role===post.role && post.route && old.capitalDuty.route && old.capitalDuty.route[0].every((n,i)=>n===post.route[0][i])) {
+        Object.assign(person,{x:old.x,y:old.y,z:old.z,yaw:old.yaw});person.capitalDuty.next=old.capitalDuty.next;person.capitalDuty.wait=old.capitalDuty.wait;
+      }
+      person.crewTalk=()=>{
+        if(!live()||!pl.people.includes(person))return;
+        const status=S.capitalOverdue(state,hull)?'Ship overdue for service.':'Ship services are ready.';
+        const contract=post.paid?`${S.CAPITAL_ROLES[post.role].name}: ${S.CAPITAL_ROLES[post.role].effect}`:'Assigned to the regular watch.';
+        const service=services[post.key];
+        menu(name,`${d.name} • ${job}`,`${post.work} ${post.line||''} ${status} ${contract}`,service?[{t:service[0],f:()=>setTimeout(service[1])}]:[]);
+      };
     }
   }
 
