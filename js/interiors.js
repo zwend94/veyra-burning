@@ -549,7 +549,8 @@ function disposeRoom(rm){
   // Static actor geometry/materials remain shared. Remove actor first and
   // release only its own moving cloth; the native hull geometry is private.
   for(const {g} of rm.rigs||[]){if(g.userData.cloth)g.userData.j.hips.children[0]?.geometry?.dispose();g.removeFromParent();}
-  rm.rigs=[];rm.group.traverse(m=>{if(m.isMesh)m.geometry?.dispose();});
+  rm.rigs=[];for(const g of rm.extras||[]){if(g.userData.cloth)g.userData.j.hips.children[0]?.geometry?.dispose();g.removeFromParent();} // figures with shared geometry, added by others
+  rm.group.traverse(m=>{if(m.isMesh)m.geometry?.dispose();});
   for(const sign of rm.signs){sign.material.map?.dispose();sign.material.dispose();}
   rm.group.removeFromParent();const i=rooms.indexOf(rm);if(i>=0)rooms.splice(i,1);
   if(commerceRoom===rm)commerceRoom=null;

@@ -3,6 +3,7 @@
 // touching the buildings: addScene(floorId, {id, when?, build(B, T), enter(rm), tick(rm, dt), leave(rm)}).
 import { G, V3 } from './core.js';
 import { mountRoom, releaseRoom, enter, indoors, updateInteriors } from './interiors.js';
+import { linkNodes } from './crowd.js';
 import { TOWERS, FLOORS, towersOf, roofY } from './tower-plan.js';
 import { FLOOR_BUILDERS } from './tower-floors.js';
 import { liftDoors, panorama } from './tower-kit.js';
@@ -26,6 +27,11 @@ export const floorRoom = () => { const r = indoors(); return r?.towerFloor ? r :
 export const currentFloor = () => floorRoom()?.towerFloor || null;
 export const isOpen = floorId => { const f = FLOORS.get(floorId); return !!f && (!f.lock || keyHeld(f.lock.key)); };
 export const unlock = grantKey;
+// open or shut a gate the floor built (tower-kit.js gate); walkers learn the new way at once
+export function openGate(rm, name, open = true) {
+  const d = rm?.group.userData[name]; if (!d || d.box.off === !!open) return false;
+  d.mesh.visible = !open; d.box.off = !!open; rm.links = linkNodes(rm.nodes, rm.boxes.filter(k => !k.off)); return true;
+}
 
 // where a floor hangs: over its own tower, or midway between the two it joins
 export function floorCentre(floorId) {

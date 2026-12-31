@@ -1,6 +1,6 @@
 // Reusable architecture for tower floors, on top of the sealed-room builder (interiors.js): window walls, the city seen
 // through them, lift and street doors, and office furniture. Looks and collision only; who is there is towers.js and scenes.
-import { THREE, rng } from './core.js';
+import { THREE, Kit, rng } from './core.js';
 import { env } from './city.js';
 import { parts, DECK } from './metro-plan.js';
 import { TOWERS } from './tower-plan.js';
@@ -16,16 +16,31 @@ function sideRun(side, w, d) {
     : side === 'w' ? { len: d, at: t => [-w, t], nx: 1, nz: 0 } : { len: d, at: t => [w, t], nx: -1, nz: 0 };
 }
 export function windowWall(B, side, w, d, o = {}) {
-  const S = sideRun(side, w, d), H = B.H, sill = o.sill ?? .55, head = o.head ?? .45, pitch = o.pitch ?? 3.2, ax = Math.abs(S.nx), az = Math.abs(S.nz);
-  const slab = (t, len, y0, y1, depth, off, c, q) => { const [x, z] = S.at(t); box(B, x - S.nx * off, y0, y1, z - S.nz * off, ax ? depth : len, az ? depth : len, c, q); };
+  const S = sideRun(side, w, d), [x0, z0] = S.at(-S.len), [x1, z1] = S.at(S.len);
+  windowRun(B, x0, z0, x1, z1, S.nx, S.nz, o);
+}
+// one straight run of glass from (x0, z0) to (x1, z1), axis-aligned; (nx, nz) points into the room
+export function windowRun(B, x0, z0, x1, z1, nx, nz, o = {}) {
+  const H = B.H, sill = o.sill ?? .55, head = o.head ?? .45, pitch = o.pitch ?? 3.2, ax = Math.abs(nx), az = Math.abs(nz);
+  const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, len = Math.abs(x1 - x0) + Math.abs(z1 - z0), dx = (x1 - x0) / len, dz = (z1 - z0) / len;
+  const slab = (t, l, y0, y1, depth, off, c, q) => box(B, mx + dx * t - nx * off, y0, y1, mz + dz * t - nz * off, ax ? depth : l, az ? depth : l, c, q);
   // the collision is one unbroken wall just outside the floor
-  const [cx, cz] = S.at(0); B.col(cx - S.nx * .5, cz - S.nz * .5, ax ? 1 : S.len * 2 + 2, az ? 1 : S.len * 2 + 2, 0, H);
-  slab(0, S.len * 2 + .3, 0, sill, .3, .12, o.trim ?? C.frame);
-  slab(0, S.len * 2 + .3, H - head, H, .3, .12, o.trim ?? C.frame);
-  slab(0, S.len * 2, sill, sill + .05, .34, .06, o.rail ?? C.brass);
-  const n = Math.max(1, Math.round(S.len * 2 / pitch));
-  for (let i = 0; i <= n; i++) slab(-S.len + i * S.len * 2 / n, .1, sill, H - head, .16, .08, o.trim ?? C.frame);
-  if (H - head - sill > 3.4) slab(0, S.len * 2, 3.1, 3.18, .12, .08, o.trim ?? C.frame);
+  B.col(mx - nx * .5, mz - nz * .5, ax ? 1 : len + 2, az ? 1 : len + 2, 0, H);
+  slab(0, len + .3, 0, sill, .3, .12, o.trim ?? C.frame);
+  slab(0, len + .3, H - head, H, .3, .12, o.trim ?? C.frame);
+  slab(0, len, sill, sill + .05, .34, .06, o.rail ?? C.brass);
+  const n = Math.max(1, Math.round(len / pitch));
+  for (let i = 0; i <= n; i++) slab(-len / 2 + i * len / n, .1, sill, H - head, .16, .08, o.trim ?? C.frame);
+  if (H - head - sill > 3.4) slab(0, len, 3.1, 3.18, .12, .08, o.trim ?? C.frame);
+}
+// a door that a scene can open (openGate in towers.js): its own mesh and its own collision box
+export function gate(B, name, x, z, w, d, c = C.violet, h = B.H) {
+  const k = new Kit(), X = w >= d, len = X ? w : d;
+  k.box(x, h - .12, z, X ? w : .3, .24, X ? .3 : d, C.frame, { flat: true });
+  for (let t = -len / 2 + .2; t < len / 2; t += .34) k.box(x + (X ? t : 0), (h - .24) / 2, z + (X ? 0 : t), .07, h - .24, .07, c, { glow: 1.3 });
+  for (const y of [.9, 2]) k.box(x, y, z, X ? len : .1, .08, X ? .1 : len, C.steel, { flat: true });
+  const mesh = k.build({ cast: false }); B.group.add(mesh);
+  B.col(x, z, X ? w : .5, X ? .5 : d, 0, h); B.group.userData[name] = { mesh, box: B.boxes.at(-1) };
 }
 // floor, ceiling and four sides. sides: {n,s,e,w: 'window' | 'wall'} (default wall); style is interiors' paint style
 export function shell(B, w, d, sides, style, o = {}) {
@@ -38,7 +53,7 @@ export function shell(B, w, d, sides, style, o = {}) {
     const S = sideRun(side, w, d), [x, z] = S.at(0), ax = Math.abs(S.nx), az = Math.abs(S.nz);
     B.solid(x - S.nx * .5, z - S.nz * .5, ax ? 1 : S.len * 2 + 2, az ? 1 : S.len * 2 + 2, 0, H, o.wall ?? 0x4a4854);
   }
-  B.dress(-w, w, -d, d, painted);
+  B.dress(-w, w, -d, d, painted); B.grid(-w, w, -d, d, o.step ?? 2.4, .7); // walk graph for guards and patrols
 }
 
 // ---------------------------------------------------------------- the city through the glass
@@ -72,7 +87,7 @@ export function panorama(B, at, realY, skip = []) {
   };
   const own = [...TOWERS.values()].filter(t => skip.includes(t.id));
   for (const p of parts) {
-    if (!p.solid || p.shape || p.rail || !(p.far || p.slot) || !(p.h >= 2) || !(p.w > 1) || !(p.dz > 1)) continue;
+    if (!p.solid || p.draw === false || p.shape || p.rail || !(p.far || p.slot) || !(p.h >= 2) || !(p.w > 1) || !(p.dz > 1)) continue;
     const dist = Math.hypot(p.x - at.x, p.z - at.z);
     if (dist - Math.max(p.w, p.dz) / 2 > 420) continue;
     if (own.some(t => Math.abs(p.x - t.x) < t.w / 2 && Math.abs(p.z - t.z) < t.d / 2)) continue;
