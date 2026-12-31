@@ -21,13 +21,14 @@ const REWARD = { cv_arrivals: 350, cv_kharuun: 500, cv_elyndra: 500, cv_chandra:
 const GIFT = { cv_arrivals: ['repair_kit', 1], cv_kharuun: ['medkit', 1], cv_habes: ['repair_kit', 2], cv_margin: ['shield_cell', 2], cv_lane: ['repair_kit', 2] };
 const WORLD = { cv_kharuun: 'Kharuun', cv_elyndra: 'Elyndra', cv_chandra: 'Chandra', cv_habes: 'Habes' };
 // The people of this campaign, kept with every other contact. Each remembers one decision, once; nobody is lost for good over it
-for (const [id, name, world] of [['cv-ines', 'Wedge Antlers', 'Veyra'], ['cv-brume', 'Captain Kierten Lore', 'New Hope'], ['cv-jorren', 'Jayna Blolo', 'Kharuun'], ['cv-hadda', 'Warden Hadda Roun', 'Kharuun'], ['cv-tove', 'Observer Andorstra Thumb', 'Elyndra'], ['cv-maren', 'Clerk Maulgus Dark', 'Chandra'], ['cv-aster', 'Hal Horne', 'Habes'], ['cv-varrow', 'Landar Gargorian', 'Habes']]) registerContact(id, name, world);
+for (const [id, name, world] of [['cv-ines', 'Wedge Antlers', 'Veyra'], ['cv-brume', 'Captain Kierten Lore', 'New Hope'], ['cv-jorren', 'Jayna Blolo', 'Kharuun'], ['cv-hadda', 'Warden Hadda Roun', 'Kharuun'], ['cv-tove', 'Observer Andorstra Thumb', 'Elyndra'], ['cv-maren', 'Clerk Maulgus Dark', 'Chandra'], ['cv-aster', 'Hal Horne', 'Habes'], ['cv-varrow', 'Landar Gargorian', 'Habes'], ['sg-corrin', 'Corrin Rael', 'The lamp lane'], ['sg-iva', 'Iva Rael', 'The lamp lane'], ['sg-sceld', 'Marshal Oriane Sceld', 'Sceld’s fleet']]) registerContact(id, name, world);
 const BONDS = {
   witness: { public: [['cv-ines', 30]], limited: [['cv-ines', 15]], hidden: [['cv-ines', 5]] },
   kharuun: { families: [['cv-jorren', 30], ['cv-hadda', 12]], cistern: [['cv-hadda', 30], ['cv-jorren', -10]] },
   elyndra: { sealed: [['cv-tove', 30], ['cv-brume', 10]], open: [['cv-tove', 15], ['cv-brume', -5]] },
   chandra: { voices: [['cv-maren', 30]], count: [['cv-maren', 12]] }, habes: { crest: [['cv-aster', 30]], plain: [['cv-aster', 15], ['cv-brume', 10]] },
   varrow: { spared: [['cv-varrow', 30]], driven: [['cv-varrow', -15]] }, rescue: { berth: [['cv-brume', 30]], hold: [['cv-brume', 30]] },
+  lamp: { relit: [['sg-corrin', 15], ['sg-iva', 15]], thanked: [['sg-corrin', 30]] }, sceld: { thanked: [['sg-sceld', 30]], refused: [['sg-sceld', 10], ['cv-brume', 10]] },
 };
 const settle = (key, value) => { if (!C.pick(G.flags, key, value)) return false; for (const [id, n] of BONDS[key]?.[value] || []) nudge(id, n, 'convergence-' + key); return true; };
 const letters = () => Object.entries(T.LETTERS).map(([k, l]) => l[picks()[k]]).filter(Boolean);
@@ -43,7 +44,7 @@ export function createConvergence(H) {
   const known = () => { const s = C.readConvergence(G.flags); return { picks: s.picks, done: s.done, resolution: s.resolution, hush: !!G.flags.hush, member: members() }; };
   // Early aid decisions are firm: they save before their aftermath, and a resumed checkpoint finishes that response
   const { speak, way, route, reachZone, ground, gather, person, doc, decide, talkCity, flyTo, ask, still, tough, steer, fork, flying } =
-    createCampaignKit(H, { fits: when => C.fits(when, known()), settle, chosen: key => picks()[key], firm: key => key === 'witness' || key === 'route' || key === 'kharuun' });
+    createCampaignKit(H, { fits: when => C.fits(when, known()), settle, chosen: key => picks()[key], firm: key => ['witness', 'route', 'kharuun', 'lamp', 'sceld'].includes(key) });
 
   // ================================================================ Act I
   const desk = (dx, dz) => () => off(npcMark('odessa').pos, dx, 0, dz);
@@ -51,10 +52,10 @@ export function createConvergence(H) {
   const ines = run => person('Wedge Antlers', inesAt, 'tamsin', 0x39576a, run);
   const TENDER = V3(1200, 420, 1600);
   const arrivals = () => [
-    gather('Ask Wedge Antlers at the arrivals desk beside Odessa’s workshop', 'city', [ines(next => speak(T.ARRIVALS.ines, next))]),
-    gather('Read the three posted records to trace the missing relief ship', 'city', T.ARRIVALS.copies.map(([label, pages], i) => doc(label, desk(...[[-4, 4], [0, 6], [6, 0]][i]), pages)), { extra: [{ at: inesAt, look: 'tamsin', coat: 0x39576a }] }),
-    gather('Return to Wedge and ask where the missing passengers went', 'city', [ines(next => speak(T.ARRIVALS.confess, () => decide('witness', T.ARRIVALS.witness, next)))]),
-    kill('Drive the salvors off the New Hope’s drifting tender', { cp: true, hot: true, zone: 'space', range: 900, at: () => TENDER, label: 'Drifting tender', marker: () => way('space', TENDER, 'Drifting tender'),
+    gather('Ask Wedge Antlers, at the desk by Odessa’s workshop, who saw the ship land', 'city', [ines(next => speak(T.ARRIVALS.ines, next))]),
+    gather('Read the three posted records to see where Wedge’s entry went', 'city', T.ARRIVALS.copies.map(([label, pages], i) => doc(label, desk(...[[-4, 4], [0, 6], [6, 0]][i]), pages)), { extra: [{ at: inesAt, look: 'tamsin', coat: 0x39576a }] }),
+    gather('Ask Wedge who wrote the landing, and who carried it away', 'city', [ines(next => speak(T.ARRIVALS.confess, () => decide('witness', T.ARRIVALS.witness, next)))]),
+    kill('Fly up: salvors want Kip’s tender for scrap. Drive them off before it goes', { cp: true, hot: true, zone: 'space', range: 900, at: () => TENDER, label: 'Drifting tender', marker: () => way('space', TENDER, 'Drifting tender'),
       spawn: b => { still(b, 'shuttle', TENDER, 'New Hope’s tender'); G.api.radio(...T.ARRIVALS.salvors); return b.ships('scrapper', 'pirate', 2, off(TENDER, 160, 40, -140), { spread: 70, skill: .2, name: 'Salvor' }); } }),
     flyTo('Fly close to the tender and play its recorder for news of the passengers', 'space', () => TENDER, { label: 'New Hope’s tender', r: 160, hold: 2, scene: b => still(b, 'shuttle', TENDER, 'New Hope’s tender'), pages: () => { G.api.radio(...T.ARRIVALS.away); return T.ARRIVALS.tender; } }),
     talkCity('odessa', 'Return to Odessa with Kip’s recording and choose who can reopen the voyage', next => decide('route', T.ARRIVALS.route, next)),
@@ -66,9 +67,9 @@ export function createConvergence(H) {
   const kharuun = () => [
     reachZone('Travel to Kharuun and follow the New Hope’s route', 'kharuun'),
     gather('Ask Warden Roun why Ashwater refused the New Hope', 'kharuun', [hadda(next => speak(T.KHARUUN.hadda, next))]),
-    kill('See who is picking at the fallen pod, by the wreck east of town', { cp: true, hot: true, zone: 'kharuun', range: 75, at: POD, label: 'Fallen pod', marker: () => way('kharuun', POD(), 'Fallen pod'),
+    kill('Stop pickers stripping the pod the New Hope dropped, east of town', { cp: true, hot: true, zone: 'kharuun', range: 75, at: POD, label: 'Fallen pod', marker: () => way('kharuun', POD(), 'Fallen pod'),
       spawn: b => { G.api.radio(...T.KHARUUN.picker); const p = POD(); return b.troops('thug', 'pirate', [off(p, 7, 0, -5), off(p, -6, 0, -8), off(p, 2, 0, -12)]); } }),
-    gather('Read the relief pod’s note', 'kharuun', [doc('Drop pod', POD, T.KHARUUN.pod)]),
+    gather('Read who the New Hope meant the pod for', 'kharuun', [doc('Drop pod', POD, T.KHARUUN.pod)]),
     gather('Talk to Jayna Blolo and the displaced families at the well wall', 'kharuun', [person('Jayna Blolo', ground('kharuun', -20, 14), 'rebel', 0x7a6248, next => speak(T.KHARUUN.jorren, next))], { extra: [{ at: ground('kharuun', -24, 18), look: 'wenna', coat: 0x6a5a48 }, { at: ground('kharuun', -14, 8), look: 'pim', coat: 0x8a6a4a, name: 'Jayna’s girl', pages: T.KHARUUN.girl }] }),
     gather('Return to Warden Roun to decide who receives the water filters', 'kharuun', [hadda(next => speak(T.KHARUUN.weigh, () => decide('kharuun', T.KHARUUN.choice, () => speak(T.KHARUUN.after, next))))]),
   ];
@@ -78,15 +79,15 @@ export function createConvergence(H) {
   const tove = run => person('Observer Andorstra Thumb', toveAt, 'ilse', 0x4b8d86, run);
   const elyndra = () => [
     reachZone('Cross to Elyndra to recover the ship’s flight record', 'elyndra'),
-    gather('Find the tower observer at Crownwater', 'elyndra', [tove(next => speak(T.ELYNDRA.tove, next))]),
-    step('Fly the tide marks out to the buoy, in order', { cp: true, sub: s => route('elyndra') || `${s.d?.r?.next || 0} of ${MARKS.length}`,
+    gather('Find the tower observer at Crownwater', 'elyndra', [tove(next => speak(T.ELYNDRA.tove, next))], { extra: [{ at: ground('elyndra', 19, 7), look: 'mirel', coat: 0x3f6f73, name: 'Iva Rael', pages: T.ELYNDRA.keeper }] }),
+    step('Fly the tide marks to the buoy for Thumb: it heard what she did not see', { cp: true, start: () => G.api.radio(...T.ELYNDRA.iva), sub: s => route('elyndra') || `${s.d?.r?.next || 0} of ${MARKS.length}`,
       marker: s => { const m = MARKS[Math.min(MARKS.length - 1, s.d?.r?.next || 0)]; return way('elyndra', V3(...m), 'Tide mark'); },
       tick: (s, b) => {
         if (G.zone !== 'elyndra') { if (s.d.r) { b.clear(); s.d.r = null; } return false; }
         s.d.r ||= b.rings(MARKS.map(m => V3(...m)));
         return s.d.r.done;
       } }),
-    flyTo('Hold by the buoy while it passes its tape', 'elyndra', () => BUOY, { label: 'Tide buoy', r: 190, hold: 1.5, pages: () => [...T.ELYNDRA.buoy, ['The tape', G.flags.hush ? T.ELYNDRA.hushYes : T.ELYNDRA.hushNo, 'Take it back to the tower.']] }),
+    flyTo('Hold by the buoy while it passes its tape', 'elyndra', () => BUOY, { label: 'Tide buoy', r: 190, hold: 1.5, pages: () => [...T.ELYNDRA.buoy, ['The tape', G.flags.hush ? T.ELYNDRA.hushYes : T.ELYNDRA.hushNo, 'Stop the tape.'], T.ELYNDRA.still] }),
     gather('Bring the tape to Observer Thumb', 'elyndra', [tove(next => speak(T.ELYNDRA.weigh, () => decide('elyndra', T.ELYNDRA.choice, () => speak(T.ELYNDRA.after, next))))]),
   ];
 
@@ -101,7 +102,7 @@ export function createConvergence(H) {
   const HO = (x, y, z) => { const c = surfaceFor('habes').center; return V3(c.x + x, c.y + y, c.z + z); };
   const DUEL = () => HO(-1800, 300, 5400);
   const duel = () => {
-    const s = step('Something is shadowing you in Habes orbit. Meet it', { cp: true, marker: () => way('habes-orbit', s.d?.e?.alive ? s.d.e.pos : DUEL(), 'Landar Gargorian'),
+    const s = step('A pilot paid to turn people back is shadowing you. Meet him', { cp: true, marker: () => way('habes-orbit', s.d?.e?.alive ? s.d.e.pos : DUEL(), 'Landar Gargorian'),
       sub: () => route('habes-orbit') || (s.d?.e?.alive && !s.d.yield ? 'Break his guard. He will know when he is beaten' : ''),
       tick: (_, b) => {
         const d = s.d, e = d.e;
@@ -138,9 +139,9 @@ export function createConvergence(H) {
   const LAMPS = [[-2300, 200, 6900], [-3000, 0, 6300], [-3700, -200, 6700]], HIDE = () => HO(-4400, -300, 6300);
   const theShip = (b, at, o) => { const e = still(b, 'freighter', at, 'New Hope', o); if (e) { e.group.scale.setScalar(1.7); tough(e, 1500, 300); } return e; };
   const margin = () => [
-    reachZone('Go back to Habes orbit and follow the lights into the Lantern Drift', 'habes-orbit'),
+    reachZone('Return to Habes orbit: the ship hides in the Lantern Drift, past lights nobody owns', 'habes-orbit'),
     ...LAMPS.map((p, i) => flyTo(['Follow whatever that light is, slowly: trace the missing ship', 'There is another one: follow the next lamp', 'And another: approach the last lamp'][i], 'habes-orbit', () => HO(...p), { label: 'A lamp', r: 170, hold: 1, pages: () => [['A lamp', T.MARGIN.lamps[i], i < 2 ? 'Go on.' : 'Lamps on. Slowly.']] })),
-    flyTo('Come alongside, with your lamps on', 'habes-orbit', HIDE, { label: 'New Hope', r: 260, hold: 1.5, scene: b => theShip(b, HIDE()), pages: () => T.MARGIN.brume }),
+    flyTo('Come alongside with your lamps on, so they know you are no salvor', 'habes-orbit', HIDE, { label: 'New Hope', r: 260, hold: 1.5, scene: b => theShip(b, HIDE()), pages: () => next => speak(T.MARGIN.corrin, () => decide('lamp', T.MARGIN.lamp, () => speak(T.MARGIN.brume, next))) }),
     kill('Keep the salvors off the New Hope', { cp: true, hot: true, zone: 'habes-orbit', range: 1200, at: HIDE, label: 'New Hope', marker: () => way('habes-orbit', HIDE(), 'New Hope'),
       spawn: b => {
         const at = HIDE(), k = picks(); theShip(b, at); G.api.radio(...T.MARGIN.salvor);
@@ -236,7 +237,7 @@ export function createConvergence(H) {
       tick: () => G.zone === 'space' && G.mode === 'foot' && G.player.pos.distanceTo(HEAD()) < 40 }),
     gather('Hear all five delegates’ terms for safe passage', 'space', C.WORLDS.map(w => { const [name, look, coat, pages] = T.TABLE.seats[w]; return person(name, SEATS[w], look, coat, next => speak(pages, next)); }), { extra: visitors, set: setTable }),
     gather('Put the three clauses to the table: passage, records and oversight', 'space', [{ label: 'The head of the table', use: 'Open the sitting', at: HEAD, paper: true, run: sitting }], { extra: [...seated, ...visitors], set: setTable }),
-    gather('Hear Comptroller Solo and reopen the closed voyage', 'space', [person('Comptroller Solo', hall(0, 6), 'hale', 0x3d4046, next => speak([...T.TABLE.sohl, ...T.TABLE.sohlYes], next))], { extra: [...seated, ...visitors], set: setTable }),
+    gather('Hear Comptroller Solo, and an uninvited Marshal, to reopen the voyage', 'space', [person('Comptroller Solo', hall(0, 6), 'hale', 0x3d4046, next => speak(T.TABLE.sceld, () => decide('sceld', T.TABLE.sceldChoice, () => speak([...T.TABLE.sohl, ...T.TABLE.sohlYes], next))))], { extra: [...seated, ...visitors, { at: hall(4, 6), look: 'anwe', coat: 0x2f4560 }], set: setTable }),
   ];
 
   // ================================================================ Act V
@@ -285,9 +286,9 @@ export function createConvergence(H) {
     gather('Land at Halden and meet the ship', 'city', [person('Kip Vaylen', desk(4, 4), 'jinx', 0xc4702d, next => speak(T.LANE.wick, next))], { extra: [{ at: desk(-4, 4), look: 'mirel', coat: 0x5a6a72, name: 'Sela Annick', pages: T.LANE.annick }, { at: desk(6, 6), look: 'marsh', coat: 0x6a5a48 }, { at: inesAt, look: 'tamsin', coat: 0x39576a }] }),
     gather('Name what the five worlds have agreed and record the outcome', 'city', [ines(next => {
       const can = C.eligible(picks()), [who, text] = T.LANE.ask;
-      speak(T.LANE.before, () => choose(who, 'This is the ending of the campaign', text, [
+      speak([...T.LANE.before, T.LANE.mine], () => choose(who, 'This is the ending of the campaign', text, [
         ...C.RESOLUTIONS.map(id => ({ t: T.LANE.endings[id][0], note: can.includes(id) ? T.LANE.endings[id][1] : 'The terms signed at Zenith will not carry it', off: !can.includes(id),
-          f: later(() => speak([[T.LANE.endings[id][0], T.LANE.endings[id][2], 'So that is what it is.'], ...T.LANE.close[id], ...T.LANE.last, ...letters()], () => { named = id; next(); })) })),
+          f: later(() => speak([[T.LANE.endings[id][0], T.LANE.endings[id][2], 'So that is what it is.'], ...T.LANE.close[id], ...T.LANE.last, ...letters(), ...T.LANE.lanes], () => { named = id; next(); })) })),
         { t: 'Let me think', f: later() }]));
     })]),
   ];
@@ -298,7 +299,8 @@ export function createConvergence(H) {
     title: T.TITLE[kind][0], desc: T.TITLE[kind][2], reward: REWARD[kind], xp: kind === 'cv_lane' ? 400 : 180, roams: true, steps: STEPS[kind],
     win() {
       if (!C.finish(G.flags, kind)) return;
-      note(T.LOG[kind]); unlock('cv_settling'); if (kind === 'cv_margin') unlock('cv_margin');
+      note(T.LOG[kind]); const late = { cv_margin: 'lamp', cv_table: 'sceld' }[kind], told = late && T.PICK_LOG[late][picks()[late]]; if (told) note(told);
+      unlock('cv_settling'); if (kind === 'cv_margin') unlock('cv_margin');
       if (GIFT[kind]) { const r = grant({ items: [GIFT[kind]] }, kind); if (r.ok && r.got.length) toast(`Received: ${r.got.join(', ')}`, 'good'); }
       if (kind === 'cv_lane') { C.resolve(G.flags, named); note(`The Convergence: ${T.LANE.endings[named][0]}.`); ui.banner('The Convergence', T.LANE.endings[named][0], 'narrative'); }
     },
