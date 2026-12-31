@@ -1,4 +1,5 @@
 // Walkable platforms hanging in Veyra: layout, props, colliders and walk points.
+import { ODESSA_BAY_SOLIDS } from './odessa-bay-data.js';
 import { vents } from './fx.js';
 import { G, THREE, Kit, mats, sign, rng } from './core.js';
 
@@ -439,16 +440,15 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
       const wall = 0x7a5a48;
       F.solid(0, -11.7, 28, 0.6, 0, 6, wall); for (const e of [-1, 1]) { F.solid(e * 13.7, 0, 0.6, 24, 0, 6, wall); F.solid(e * 13.4, 11.6, 0.8, 0.8, 0, 6, 0x3a3a40); F.b(e * 13.4, 12.05, 0.82, 0.1, 0, 1.6, 0xd9a441); }
       F.b(0, -1, 28.6, 25.6, 6, 6.5, 0x4a3a36); F.col(0, -1, 28.6, 25.6, 6, 6.5); F.b(0, 11.8, 28, 0.4, 5, 6, 0xc4562a);
-      for (const x of [-7, 0, 7]) F.b(x, 0, 0.45, 18, 5.85, 6, 0xffe0b0, { glow: 1.4 });
       for (const e of [-1, 1]) { F.b(e * 14.04, 0, 0.1, 24, 4.2, 4.45, 0xffa53d, { glow: 1 }); for (const z of [-7, 0, 7]) F.win(e * 14.02, 2.6, z, 3, 1.8, pk(S.win), e * H, { glow: 0.8 }); }
       F.sign("ODESSA'S REPAIR BAY", 12, '#ffa53d', 0, 7.6, 11.9);
       F.b(0, 11.6, 12.4, 0.3, 6, 9.2, 0x2a2226);
-      mockCar(F, -6, -3, 0xc4562a, 1.2); for (const e of [-1, 1]) F.b(-6 + e * 1.9, -3, 0.3, 0.4, 0, 3.4, 0xd9a441);
-      mockCar(F, 8, -5, 0x2b6e73, 0.6);
-      F.solid(0, -10.6, 14, 1.2, 0, 1, 0x5a4a40); for (let x = -6; x <= 6; x += 1.5) { F.b(x, -10.6, between(0.4, 1), 0.6, 1, 1 + between(0.15, 0.6), pk([0x8a8f98, 0xc4562a, 0x5a6a4a])); F.b(x, -11.35, 0.15, 0.08, 2, 3.2, 0x9aa0aa); }
-      for (const [x, z] of [[-12.5, 6], [-12.5, 7.2], [-12.5, -8], [12.5, 5]]) barrel(F, x, z, pk([0xc4562a, 0x2b6e73, 0x8a8a3a]));
-      crates(F, 12, -1);
-      F.solid(4.5, 2.5, 1.6, 0.9, 0, 1, 0xb03a2a); F.cyl(4.5, 1.2, 2.5, 0.25, 0.3, 0.45, 0x9aa0aa);
+      // The room is dressed by js/odessa-workshop.js when the player is near; what is solid stays with the district.
+      for (const [x, z, w, d, y0, y1] of ODESSA_BAY_SOLIDS) F.col(x, z, w, d, y0, y1);
+      // The dressing that stood here drew from the layout stream. Keep those draws, so nothing built later moves.
+      for (let i = 0; i < 9; i++) { between(0.4, 1); between(0.15, 0.6); pk([0, 1, 2]); }
+      for (let i = 0; i < 4; i++) pk([0, 1, 2]);
+      pk([0, 1, 2, 3]); pk([0, 1, 2, 3]); if (R() < 0.6) pk([0, 1, 2, 3]);
       F.npc('odessa', 1, 7, 'mechanic'); F.spot('garage', 1, 9); F.node(1, 10); F.node(0, 15); F.lamp(0, 5, 3);
     },
     n(F) { // goods trader
