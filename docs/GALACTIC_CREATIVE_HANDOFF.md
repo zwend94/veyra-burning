@@ -1,5 +1,7 @@
 # Galactic creative direction: handoff to Codex
 
+> **2026-12-31 owner directive:** sixteen catalogue campaigns are now being built as playable books of [The Long Lane](GALACTIC_SAGA.md), on existing worlds. For those, that document is the authority on chronology, cast and status; the rest of this one still applies to everything else.
+
 The canonical handoff for the creative direction and galactic expansion work, closed out on 2026-12-29. Codex takes over the creative and implementation backlog, subject to its graphics assignments and the owner's authorisation. This page is enough to start from; no conversation history is needed.
 
 **Nothing here is playable, activated, canon or authorised to build.** No file under `js/` was changed.

@@ -151,6 +151,10 @@ The Undercroft (`deeps.js`, `deepslife.js`) is an `under` place with no pad (`ho
 
 `VB.graphicsResources()` reports estimated bytes for visible geometry and textures, shadow targets and post targets. It separately reports renderer counts, frame submissions and the browser's unforced JS heap sample if available. Estimates exclude driver overhead, compression, default framebuffer storage and invisible cached resources. They are not hardware residency. The browser's heap sample is one coarse figure cached for minutes, so it can read the same in every scene; `node tests/render-lifecycle.cjs [phone]` reports the collected heap including typed arrays. `await VB.sampleGraphicsFrame()` reports named pass CPU submissions and elapsed GPU query samples if supported. Run an additional `await VB.sampleGraphicsFrame({ shadowsOnly: true })` to isolate the shadow pass without nested queries. Invalid, disjoint and timed-out GPU results remain unavailable. Use a warmed, fixed camera and summarize repeated samples when comparing revisions. Developers can compare subsystems independently with `VB.configureGraphics({ pixelRatio, shadowSize, localLights, shaderTier, finish })`. Omitted controls use the selected preset. Call it with no arguments to restore the preset. These overrides are session-local.
 
+### Campaign steps (`js/campaign-kit.js`)
+
+`createCampaignKit(H, { fits, settle, chosen, firm })` makes step objects for `missions.js`: travel, meetings, conversations, flights, escorts, fights, holds, duels, races, stillness and recorded decisions. The Convergence and every book of [The Long Lane](GALACTIC_SAGA.md#how-a-book-is-written) use it. Each step carries `verb` and `foot`, which `tests/saga.cjs` reads to play it. Add a new kind of step here, not in a book.
+
 ### Signs and fittings
 
 A single `THREE.DoubleSide` plane shows its lettering **mirrored** from behind. Use `signAtlas()` in `sign-atlas.js`: by default two front faces (the back may carry its own text, and arrows are turned round), or `{flip:true}` for one quad that mirrors its texture lookup on back faces. Check every new sign from both sides.
