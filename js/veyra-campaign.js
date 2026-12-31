@@ -27,6 +27,15 @@ export function createVeyraCampaign(H) {
   const contact = named('odessa', 'halden'), vane = named('vane', 'tether'), tamsin = named('tamsin', 'halden');
   const council = named('hale', 'court');
   const dusk = () => state()?.disposition === 'teach';
+  const teachingRecall = () => ({
+    teach: 'You offered the safe cuts to the public. I will ask the people who heard the lesson to witness the next count, not to agree with us.',
+    keep: 'You kept the safe cuts with the pump crews. We should ask for their practical testimony without exposing the work they agreed to protect.',
+  }[state()?.disposition] || 'The people who maintain the mains deserve a chance to speak before we decide their future.');
+  const mandateRecall = () => ({
+    charter: 'Varro’s carrier has promised open allocation records. We need to see whether its next delivery reaches the people waiting below.',
+    council: 'The Floor delegate is collecting missed deliveries. It is your neighbours’ turn to bring facts to the council.',
+    continuity: 'The Meter is keeping the allotments running. Its auditors have to hear the accounts of people whose water was withheld.',
+  }[state()?.ending] || 'The allocation desks need a public account, whatever happens next.');
   const allies = () => {
     const c = state()?.companions;
     return ['tamsin', 'deke', 'moth', 'vane'].find(id => c?.[id] === 'kept' && rel.value(id) >= 10);
@@ -61,7 +70,7 @@ export function createVeyraCampaign(H) {
   }, { done: () => state().keystone === 1 });
   const DEF = [
     { title: 'After the Fire: The Dark Buoy', reward: 450, steps: () => [
-      listen(contact, 'Odessa', 'The Meridian is falling. Its paperwork is not. Someone is combing the dark frequencies for a sound I thought I had forgotten. Try the pad marshal at the Tether Spire.', 'Find Vane.'),
+      listen(contact, 'Odessa', 'The Meridian fell, but the clerks kept their desks. I heard a frequency on the workshop receiver that I had not heard since the old buoy was brought in. Vane keeps the lamp at Tether Spire. Ask him what he remembers; do not ask him to prove it.', 'Find Vane.'),
       arriveAtVane,
       fight('On the Hollow’s landing approach, stop the Silencer tailing you', 'hollow', hearth, ['silencer'], {
         label: 'Quiet Office tracker', open: () => G.api.radio('Vane', 'They recruit where the noise is thinnest. An adept from the deep city, taught to be ashamed of what they hear. Take your time.'),
@@ -96,11 +105,13 @@ export function createVeyraCampaign(H) {
     { title: 'The Quiet War: The Drowning', reward: 720, steps: () => [
       use('Ask Vane what happened below the Foundry', vane, 'Hear Vane’s account', s => {
         converse([
-          ['Vane', 'The Meter used the channels to listen to private rooms. We stopped the mains to stop the listening. We knew the lower levels would take the pressure.', 'Did people know?'],
-          ['Vane', 'We did not ask the people below the Foundry. Then we would not explain, for fear of teaching the next authority how to listen. The dead got neither a vote nor an answer.', 'Then there has to be an answer now.'],
+          ['Vane', 'I used to tell people we stopped the mains so the Meter could no longer listen into private rooms. That is only half of what happened. We knew the lower levels would take the pressure. I was one of the people who agreed.', 'Did people know?'],
+          ['Vane', 'The families below the Foundry were never asked. Afterwards we said a public explanation could teach the next authority to listen. It was easier to keep silent than face the families. I can tell you my account of the Drowning; I cannot tell you what every Listener knew.', 'Then there has to be an answer now.'],
         ], () => { state().truth = 1; note('Vane’s account of the Drowning: the order shut the mains to stop the listening. Nobody asked the Floor.'); s.done = true; });
       }),
-      listen(tamsin, 'Tamsin', 'They decided it in a closed room. Whatever we do with the ledger, people have to be there when we decide. First we need streets where they can come out.', 'Get the posts off the streets.'),
+      use('Ask Tamsin how survivors can be heard', tamsin, 'Talk to Tamsin', s => {
+        converse([['Tamsin', teachingRecall()+' Before the hearing, those families need streets where they can come out without a warrant being written against them.', 'Open the streets for the hearing.']], () => { s.done = true; });
+      }),
       ...TOWNS_A.map(town),
     ] },
     { title: 'The Quiet War: The Last Violet Flag', reward: 880, steps: () => [
@@ -116,7 +127,7 @@ export function createVeyraCampaign(H) {
         complete: () => G.api.clearHeat(),
       }),
       decide('Set the terms of Veyra’s public count', council, 'The public count',
-        'Three mandates are on the desk. One makes the carrier accountable; one adds a Floor seat; one keeps the Meter working under outside scrutiny. Every choice is somebody’s long wait.', state, 'ending', () => {
+        'Three mandates are on the desk. The carrier can restore supplies quickly but must answer for its power. The Floor can gain a seat at the table but the change will delay some deliveries. Keeping the Meter can preserve today’s allotments under audit, but the people who signed the old warrants remain in office. Which promise will you ask Veyra to hold?', state, 'ending', () => {
           const s = R.rpgState(), ok = campaignEndingOptions({ align: s.align, ...s.standing, published: dusk(), tamsin: rel.value('tamsin') });
           return Object.entries(END).map(([id, [label, who, _, standing, align]]) => ({
             id, label, note: ok[id] ? who : `Need support from ${who}, or the matching approach in earlier decisions`, off: !ok[id],
@@ -124,7 +135,9 @@ export function createVeyraCampaign(H) {
           }));
         }),
       valech.testimony(),
-      listen(tamsin, 'Tamsin', 'The count is on the street, where people can read it. Some want to tear it down already. That, at least, is a complaint they can make out loud.', 'Go on.'),
+      use('Return to Tamsin and hear what the mandate means on Halden', tamsin, 'Talk to Tamsin', s => {
+        converse([['Tamsin', mandateRecall()+' The count is posted on the street. People can challenge it in public now; that is a beginning, not a victory we can keep without them.', 'I will return to see how it works.']], () => { s.done = true; });
+      }),
     ], done: () => { const e = END[state()?.ending]; if (e) { announce(e[0], e[2]); choose(e[0], 'After the Quiet War', [e[2], valech.epilogue()].filter(Boolean).join(' '), [{ t: 'Keep flying' }], true); } } },
   ];
   const arc = [

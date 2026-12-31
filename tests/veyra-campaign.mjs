@@ -13,6 +13,7 @@ const { log, journalSave, journalLoad } = await import('../js/journal.js');
 const { campaignEndingOptions } = await import('../js/veyra-campaign-state.js');
 
 let dialog, here, handles, entered, quitEncounter, passedTurn, autosaves, resumedRoom, valechIntro, keystoneGrants;
+let teachingLines, mandateLines;
 const me = V3(0, 0, 0), player = { pos: me, camYaw: 0, pushCd: 0, pullCd: 0, focus: 100, alive: true };
 const by = new Map(), names = new Map(), np = new Map();
 const home = { odessa: 'halden', vane: 'tether', hessel: 'stillwater', hale: 'court', tamsin: 'halden', deke: 'patience', moth: 'sump',
@@ -55,7 +56,7 @@ const api = {
 };
 G.api = new Proxy(api, { get(t, k) { return Object.hasOwn(t, k) ? t[k] : () => null; } });
 function reset(flags = {}) {
-  dialog = null; here = null; handles = []; entered = new Set(); quitEncounter = false; passedTurn = false; autosaves = 0; resumedRoom = new Set(); valechIntro = false; keystoneGrants = 0;
+  teachingLines=[]; mandateLines=[]; dialog = null; here = null; handles = []; entered = new Set(); quitEncounter = false; passedTurn = false; autosaves = 0; resumedRoom = new Set(); valechIntro = false; keystoneGrants = 0;
   Object.assign(G, { ents: [], vehicles: [], handles: [], npcs: {}, player, story: 8, flags: { won: true, hush: true, blade: true, hushQ: 2, ...flags }, zone: 'city', mode: 'foot', time: 8,
     credits: 1800, rep: 0, heat: 0, joined: true, cargo: {}, mods: [], fleet: {}, ship: 'kestrel', owned: ['kestrel'] });
   R.rpgLoad(undefined); journalLoad(undefined);
@@ -96,6 +97,8 @@ function tick(kind, opts) {
       assert.match(dialog.text, G.flags.arc?.valech?.receipt ? /kept the receiver’s copy/ : /I signed the convoy allocation/);
       valechIntro = true;
     }
+    if (/offered the safe cuts|kept the safe cuts/.test(dialog.text)) teachingLines.push(dialog.text);
+    if (/carrier has promised open allocation|Floor delegate is collecting|Meter is keeping the allotments/.test(dialog.text)) mandateLines.push(dialog.text);
     chooseTop(opts); return;
   }
   const o = kind === 'story' ? M.objective() : M.jobObjective();
@@ -203,7 +206,11 @@ for (const [ending, reply] of [
     orbitalOps: { 'kharuun-orbit': { 'water-manifest': 4, 'talc-seam': 4 } } }); assert.equal(M.objective(), null, 'existing Act I-completed slots are not forcibly enrolled');
   R.addStanding('traders', 35); R.addStanding('kindling', 60);
   open('odessa', /After the Fire/);
-  const seen = drive('story', [reply, settle, /Teach the safe cuts/, /Make the first cut/]);
+  const keepTeaching = custody === 'meter';
+  const seen = drive('story', [reply, settle, keepTeaching ? /Keep the cuts/ : /Teach the safe cuts/, /Make the first cut/]);
+  assert.equal(G.flags.veyraCampaign.disposition, keepTeaching ? 'keep' : 'teach');
+  assert.equal(teachingLines.length,1);assert.match(teachingLines[0],keepTeaching?/pump crews/:/public/);
+  assert.equal(mandateLines.length,1);assert.match(mandateLines[0],{charter:/carrier/,council:/Floor delegate/,continuity:/Meter/}[ending]);
   assert.equal(G.story, 15);
   assert.ok(valechIntro, 'the actual live Act II relay displayed the correct introduction');
   assert.ok(resumedRoom.has('counterhall'), 'actually tested an indoor Continue at Counterweight');
