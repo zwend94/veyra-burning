@@ -210,7 +210,14 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
   function mark(e, v, w) {
     const range = reach(v, w);
     if (!w.small) {
-      if (v.target?.alive && v.target.stations && !spent(v, v.target)) { const s = v.aim?.alive && v.aim.vessel === v.target ? v.aim : (v.aim = systemOf(v, v.target, v.at)); if (s && s.pos.distanceTo(e.pos) < range && bears(e, s.pos, w)) return s; }
+      if (v.target?.alive && v.target.stations && !spent(v, v.target)) {
+        if (!v.aim?.alive || v.aim.vessel !== v.target || v.aimFocus !== v.focus) {
+          v.aim = systemOf(v, v.target, v.at);
+          v.aimFocus = v.focus;
+        }
+        const s = v.aim;
+        if (s && s.pos.distanceTo(e.pos) < range && bears(e, s.pos, w)) return s;
+      }
       let best = null, bd = range; for (const o of foes(v)) { const d = o.at.distanceTo(e.pos) - o.shape.half.x; if (d < bd) { const s = systemOf(v, o, e.pos); if (s && bears(e, s.pos, w)) { bd = d; best = s; } } }
       if (best || w.big) return best;
     }

@@ -47,6 +47,29 @@ let side = battle.broadside(a); assert.ok(side.range && side.bearing === 0, 'not
 const loaded = battle.of(a, 'battery').map(e => e.cd <= 0); a.volley = 1; run(1); assert.ok(loaded.some(Boolean) && battle.broadside(a).ready < 1, 'fires on the order'); b.at.z = -6000; run(.1); assert.equal(battle.broadside(a).range, false); wipe();
 assert.ok(WEAPONS.flak.small && WEAPONS.battery.big && WEAPONS.flak.range < WEAPONS.turret.range && WEAPONS.turret.range < WEAPONS.battery.range);
 
+// A live manual battery has to obey a new priority on its next volley, even
+// if the previous subsystem and the marked ship are both still operational.
+a = add('sentinel', 'player', at(0, 0));
+b = add('horizon', 'dominion', at(300, -1100));
+battle.setHot(true);
+a.manned = true;
+a.target = b;
+b.hold = true;
+run(2);
+a.focus = 'shields';
+a.primaryVolley = .65;
+run(.15);
+assert.equal(a.aim?.type, 'shield');
+const emitter = a.aim;
+run(2);
+assert.ok(emitter.alive);
+a.focus = 'core';
+a.primaryVolley = .65;
+run(.15);
+assert.equal(a.aim?.id, battle.core(b).id, 'manual gunners follow the changed targeting priority');
+assert.ok(battle.of(a, 'turret').some(mount => mount.cd > 0), 'mounts fired after switching priority');
+wipe();
+
 // Modules reach the ship that carries them.
 const plain = add('horizon', 'player', at(0, 0)), fitted = add('horizon', 'player', at(3000, 0), { mods: ['shields', 'engines', 'sensors', 'batteries'] });
 assert.ok(fitted.faceMax > plain.faceMax && fitted.max > plain.max && fitted.turn > plain.turn && fitted.profile.reach > plain.profile.reach && fitted.profile.heavy > plain.profile.heavy); wipe();
