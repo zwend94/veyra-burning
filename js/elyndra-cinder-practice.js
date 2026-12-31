@@ -23,7 +23,7 @@ const ACCORD=Object.freeze({
  review:'The Basin Accord protects the testimony until paired review; Iren keeps observation and personal interpretation in different parts of the record.',
  hold:'The Basin Accord leaves the disputed finding unresolved. The crews retain their heat allocation; this practice does not settle that old question.'
 });
-const previous=f=>f.interpretation? 'Your previous filed interpretation was '+INTERPRETATIONS[f.interpretation].line:'';
+const previous=f=>f.interpretation? 'Your last filed interpretation — '+INTERPRETATIONS[f.interpretation].line:'';
 export function createCinderPractice(){
  const handles=[];let disposed=false;
  const near=k=>!disposed&&G.zone===WORLD&&G.mode==='foot'&&G.player?.alive&&!G.prologueActive&&G.player.pos.distanceTo(at(k))<4.2;
@@ -41,18 +41,19 @@ export function createCinderPractice(){
  const handle=(k,label,fn)=>handles.push(G.api.interact({zone:WORLD,footOnly:true,pos:at(k),r:3.05,label,f:()=>{if(near(k))fn();}}));
  const accord=()=>ACCORD[G.flags.elyndra?.compact?.accord]||'Iren keeps observed measurements and personal interpretations separate.';
  const locked='Finish The Heat Between before contributing to the paired record.';
- const completed=f=>'Today’s observations are already filed. '+previous(f)+' Return on a later day for another observation.';
+ const closed=f=>f.last!==null&&today()<=f.last;
+ const completed=f=>(today()===f.last?'Today’s observations are already filed. ':'The latest filed date is ahead of today. ')+previous(f)+' Return on a later day for another observation.';
  handle('east','Observe the eastern practice court',()=>{
   const f=state(),opts=ready()&&f.step===0&&(f.last===null||today()>f.last)?[
    offer('east','observe','count','Count the visible marker intervals',()=>note('Cinder eastern practice court: counted marker positions.'),'Retain visible positions only'),
    offer('east','observe','uncertain','Preserve an uncertain observation',()=>note('Cinder eastern court: an uncertain observation retained.'),'Do not turn uncertainty into a count')
   ]:[];
-  const next=!ready()?locked:f.last===today()?completed(f):f.step===1?METHODS[f.method]+' Compare it at the western chime.':f.step===2?'Both observations are already compared. File a separate interpretation at the sheltered register.':accord()+' Iren asks visitors to read these seven visibly uneven modern markers before visiting the western chime. '+previous(f);
+  const next=!ready()?locked:closed(f)?completed(f):f.step===1?METHODS[f.method]+' Compare it at the western chime.':f.step===2?'Both observations are already compared. File a separate interpretation at the sheltered register.':accord()+' Iren asks visitors to read these seven visibly uneven modern markers before visiting the western chime. '+previous(f);
   reply('Eastern court','The modern frame is not evidence of the age of the underlying stone. '+next,opts);
  });
  handle('west','Observe the western chime',()=>{
   const f=state();
-  const text=!ready()?locked:f.last===today()?completed(f):f.step===0?'Begin with the seven markers in the eastern practice court.':f.step===2?'The comparison is recorded. Return to the sheltered western register to file your own interpretation.':METHODS[f.method]+' The chime occupies a different frame. Iren asks you to retain a paired reading without claiming that one frame explains the other.';
+  const text=!ready()?locked:closed(f)?completed(f):f.step===0?'Begin with the seven markers in the eastern practice court.':f.step===2?'The comparison is recorded. Return to the sheltered western register to file your own interpretation.':METHODS[f.method]+' The chime occupies a different frame. Iren asks you to retain a paired reading without claiming that one frame explains the other.';
   reply('Western observation',text,ready()&&f.step===1?[offer('west','compare','paired','Record the paired interval',()=>note('Western chime compared with the eastern court.'),'Record the comparison, not a cause')]:[]);
  });
  handle('register','File a Cinder practice observation',()=>{
@@ -61,7 +62,7 @@ export function createCinderPractice(){
    note('Paired observation retained as '+d.journal+'. '+METHODS[before.method]+' Completed practice '+s.visits+'.');
    ui.toast('Practice recorded · +35 XP','good');
   },d.note)):[];
-  const text=!ready()?locked:f.last===today()?completed(f):f.step===0?'Start at the eastern court before filing a record. '+previous(f):f.step===1?'Compare the eastern record at the western chime before filing.':METHODS[f.method]+' Iren asks for a personal interpretation beside the paired observation, not an explanation of what the old stone is. '+INTERPRETATIONS.discipline.line+' '+INTERPRETATIONS.attention.line+' Either interpretation earns the same practice reward; neither establishes Hush knowledge.';
+  const text=!ready()?locked:closed(f)?completed(f):f.step===0?'Start at the eastern court before filing a record. '+previous(f):f.step===1?'Compare the eastern record at the western chime before filing.':METHODS[f.method]+' Iren asks for a personal interpretation beside the paired observation, not an explanation of what the old stone is. '+INTERPRETATIONS.discipline.line+' '+INTERPRETATIONS.attention.line+' Either interpretation earns the same practice reward; neither establishes Hush knowledge.';
   reply('Western register',text,opts);
  });
  return{dispose(){disposed=true;for(const h of handles)h.remove();},objective(){if(!ready())return null;return [null,{key:'west',title:'Cinder paired observation',text:'Take the eastern marker record to the western chime at Cinder Steps and compare the separate frames.'},{key:'register',title:'Cinder paired observation',text:'Return to the sheltered western register; choose your own contemporary interpretation.'}][state().step];},marker(){const q=this.objective();return q?{pos:at(q.key),label:q.title}:null;}};
