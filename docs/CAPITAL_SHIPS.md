@@ -58,7 +58,9 @@ Rules and prices are in [capital-command.js](../js/capital-command.js); they are
 | IV | Battlecruiser (saved as `carrier`) | 6 (9) | 6 | 4 / 4 / 2 / 0 |
 | V | Dreadnought | 12 (18) | 8 | 6 / 6 / 4 / 2 |
 
-The flagship is not counted and an escort brings no escorts of its own. No existing hull, name or ownership changed.
+Each commander has its own tier limits. The flagship does not consume an escort place. An eligible frigate can lead its own corvette while it escorts a cruiser.
+
+The Squadron page lists deployed, berthed and assigned capital ships. Open an owned ship and select a higher-tier commander in the same orbit to assign it without a purchase. Transfers and decommissioning leave the ship, modules and fighter wing in the roster. When the player deploys a different flagship, that ship brings its own formation. Escorts purchased before assigning a permanent commander retain their existing shared squadron behavior. The Format-2 command record keeps the assignments by each ship's existing identity.
 
 - **Yard.** The hangar sheet's Squadron page sells escorts (40% of the hull price), fourteen modules, five fighter roles, repairs and stores at any capital yard; stationing, naming and moving fighters works anywhere. A jump uses stores by the rank of every ship that sails.
 - **Battle.** [capital-battle.js](../js/capital-battle.js) flies every hull, yours, an escort or an enemy, by one set of rules on the native battle stations: four shield faces, broadside batteries with arcs, ranges and reload, turrets, point defence, and engines, sensors, shield emitters and hangar that can be shot off and matter when they are.
@@ -194,3 +196,11 @@ Focused checks cover physical access, independent owned-hull state, capacity, re
 Recover original source `107a0320` (combined rehearsal `277f7506`) as a distinct 345 m civilian stepped-keel frigate, with two actual landing pads, separate hangar office, continuous extended passage, furnished forward bridge and reachable existing private bunk-rest handle. The current optional Format-2 ownership/64-slot private locker, public shipyard purchase at the existing 350,000 cr price, one active private berth and ordinary small craft authority are reused. Externally authored original hull geometry is 27,988 tris, four meshes, 2,518,920 attribute-buffer bytes; no new capital combat, live propulsion, off-world access shortcut, unlicensed model or paid asset. All three existing corvettes remain byte-identical at each of four current quality settings (12 independently measured exact geometry/dock hashes on 448de5f9). Recovered geometry is constant across settings; no separate new Resolute asset LOD claim.
 
 Native candidate checks `tests/capital-resolute.mjs`, existing capital fleet/locker/fleet detail/worlds/hangar pass. The obsolete historical fixture's interaction stub omitted positions for current orbital-activity handles; corrected test-only handle contract and retained exact source guards. The owner may commission the fourth capital after ordinary acceptance; the other eleven catalogue hulls remain registry-only. UI locker tier terminology is coordinated with the independent gear workstream; actual ordinary desktop/landscape phone purchase, walking, true private storage, rest, bridge passage, departure/return, save/Continue and unchanged strict whole-scene resource checks are pending. No merge/deployment/physical-device claim.
+
+### Owned aircraft in capital hangars
+
+Use Hangar → Squadron to commission an owned fighter to a specific capital hull. Transferring the fighter preserves its ownership, equipment and hull wear. A fighter on a sortie still occupies a berth. An aircraft assigned to the active flagship can be brought to its physical flight deck and boarded normally. Use Fleet → Fighter orders to launch or recall an individual AI pilot. Decommission a recovered fighter to return it to ordinary hangar storage.
+
+### Manual weapons
+
+At the helm, left click or **1** fires emerald primary bolts. **R** or **Tab** cycles targets. **Q** selects missiles, ion beam or proton torpedoes, and right click fires the selected secondary. **2** fires the broadside. Touch offers the same commands in the Battle panel. A lock takes a moment and guided projectiles can miss. An ion hit strips shields and interrupts exposed systems. Proton torpedoes need a fitted broadside mount. A volley uses 2 fleet stores for missiles, 3 for ion or 5 for a torpedo. Use Fleet for subsystem priorities and standing orders.

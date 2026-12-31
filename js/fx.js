@@ -63,9 +63,10 @@ for (let i = 0; i < BN; i++) bolts.push({ on: false, p: V3(), v: V3(), q: new TH
 let bi = 0; const _dq = new THREE.Quaternion(), _z = V3(0, 0, 1), _t = V3(), _m = new THREE.Matrix4(), _s = V3();
 export function bolt(p, dir, speed, o) {
   let b; for (let k = 0; k < BN; k++) { b = bolts[bi = (bi + 1) % BN]; if (!b.on) break; }
-  b.on = true; b.p.copy(p); b.v.copy(dir).multiplyScalar(speed); b.l = o.life || 1.6; b.dmg = o.dmg; b.w = o.w || .22; b.len = o.len || 7; b.own = o.own; b.fac = o.fac; b.col.set(o.col).multiplyScalar(3.2); b.grav = o.grav || 0; b.home = o.home || null; b.boom = o.boom || 0; b.trail = o.trail || 0; b.turn = o.turn || 0; b.t = 0; if (o.vel) b.v.add(o.vel);
+  b.on = true; b.p.copy(p); b.v.copy(dir).multiplyScalar(speed); b.l = o.life || 1.6; b.dmg = o.dmg; b.w = o.w || .22; b.len = o.len || 7; b.own = o.own; b.fac = o.fac; b.col.set(o.col).multiplyScalar(3.2); b.grav = o.grav || 0; b.home = o.home || null; b.boom = o.boom || 0; b.trail = o.trail || 0; b.turn = o.turn || 0; b.ordnance = o.ordnance || ''; b.core = o.core === true; b.t = 0; if (o.vel) b.v.add(o.vel);
   return b;
 }
+const _coreColor = new THREE.Color();
 export function clearBolts() { for (const b of bolts) b.on = false; }
 export function updateFx(dt) {
   for (let i = 0; i < N; i++) {
@@ -82,6 +83,11 @@ export function updateFx(dt) {
   for (const f of fl) if (f.m.visible) { f.t += dt; const u = f.t / f.T; if (u >= 1) { f.m.visible = false; continue; } f.m.scale.setScalar(f.r * (f.ring ? u : .35 + .65 * Math.sqrt(u))); f.m.material.color.copy(f.c).multiplyScalar((1 - u) * (1 - u)); }
   const E = bm.instanceMatrix.array; let n = 0;
   for (const b of bolts) { if (!b.on) continue; _t.copy(b.v).normalize(); b.q.setFromUnitVectors(_z, _t); _m.compose(b.p, b.q, _s.set(b.w, b.w, b.len)); _m.toArray(E, n * 16); bm.setColorAt(n, b.col); n++; }
+  _coreColor.setHex(0xe8fff3).multiplyScalar(3.4);
+  for (const b of bolts) if (b.on && b.core && n < BN) {
+    _m.compose(b.p, b.q, _s.set(b.w * .42, b.w * .42, b.len * .72)).toArray(E, n * 16);
+    bm.setColorAt(n++, _coreColor);
+  }
   bm.count = n; bm.instanceMatrix.needsUpdate = true; if (n) bm.instanceColor.needsUpdate = true;
   shake.v = Math.max(0, shake.v - dt * 1.8);
 }

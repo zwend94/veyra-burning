@@ -11,6 +11,7 @@ import { repair, applyStats, myShip } from './player.js';
 import { effect } from './rpgui.js';
 import { compare, SLOT } from './invui.js';
 import { icon } from './icons.js';
+import * as playtestFunding from './playtest-funding.js';
 import * as R from './rpg.js';
 import * as E from './economy.js';
 import * as C from './commerce.js';
@@ -57,7 +58,8 @@ export function openShop(mid, tab) {
   if (m.goods) C.observeMarket(mid); // remember the same terms as the actual transactions
   if (!styled) { styled = true; $('style', '', document.head, CSS); }
   const goods = !!m.goods, bench = () => merchantRecipes(m), serves = k => m.services?.includes(k);
-  const tabs = { buy: 'Buy', sell: 'Sell', back: 'Buy back', ...(bench().length && { bench: 'Bench' }), ...(serves('craft') && {equipment:'Equipment workshop'}), ...((serves('repair') || serves('hangar')) && { serve: 'Services' }), ...(goods && { prices: 'Prices' }), ...(passageCounter(m) && { passage: 'Passage' }) };
+  const tabs = { buy: 'Buy', sell: 'Sell', back: 'Buy back', ...(bench().length && { bench: 'Bench' }), ...(serves('craft') && {equipment:'Equipment workshop'}), ...((serves('repair') || serves('hangar')) && { serve: 'Services' }), ...(goods && { prices: 'Prices' }), ...(passageCounter(m) && { passage: 'Passage' }), ...(playtestFunding.resetOffered(mid) && { funding: 'Playtest funding' }) };
+  const fundingFlags = G.flags;
   const v = { sel: null, n: 1, filter: 'all', q: '', msg: '', bad: false };
   let sh = null;
   const place = () => G.api.place?.(m.place)?.name || m.place;
@@ -228,7 +230,16 @@ export function openShop(mid, tab) {
     if (rows.length < 2) $('p', 'note', body, 'Visit other markets to compare. Prices are noted as you go.');
   }
 
-  const TAB = { buy: buyTab, sell: sellTab, back: backTab, bench: benchTab, equipment:equipmentTab, serve: serveTab, prices: pricesTab, passage: (side, body) => showPassage(m, side, body, draw) };
+  function fundingTab(side, body) {
+    for (const [id, name, key] of [[playtestFunding.FUNDING_GIVER, 'Odessa', 'do-funding-reset'],
+      [playtestFunding.FLEET_FUNDING_GIVER, 'Marsh', 'do-fleet-funding-reset']]) {
+      const amount = playtestFunding.fundingAmount(id).toLocaleString('en-US');
+      $('p', 'note', body, `${name}: ${amount} credits are ${playtestFunding.funded(id) ? 'claimed' : 'available'} on this save.`);
+      button(body, id === playtestFunding.FUNDING_GIVER ? 'Reset funding eligibility' : 'Reset 10,000,000-credit funding eligibility',
+        'btn', key, () => { const ok = playtestFunding.resetEligibility(id, fundingFlags, mid); say(ok ? `${name} funding eligibility reset` : 'Not available', ok); draw(); });
+    }
+  }
+  const TAB = { buy: buyTab, sell: sellTab, back: backTab, bench: benchTab, equipment:equipmentTab, serve: serveTab, prices: pricesTab, passage: (side, body) => showPassage(m, side, body, draw), funding: fundingTab };
   let side = null, body = null, msg = null, search, count, searchBar;
   function draw() {
     const mul = R.priceMul(m.faction), off = Math.round((1 - mul) * 100);

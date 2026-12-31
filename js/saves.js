@@ -135,7 +135,7 @@ export function upgrade(o, ships) {
   if (s.flags && Object.hasOwn(s.flags, 'orbitalRuns')) s.flags.orbitalRuns = cleanOrbitalRuns(s.flags.orbitalRuns);
   if (s.flags && Object.hasOwn(s.flags, 'capitalFleet')) s.flags.capitalFleet = cleanCapitalFleet(s.flags.capitalFleet);
   for(const [key,clean] of [['capitalCrew',cleanCapitalCrew],['capitalStores',cleanCapitalStores],['capitalCommand',cleanCapitalCommand]])if(s.flags&&Object.hasOwn(s.flags,key)){
-    const rows=clean(s.flags[key],s.flags.capitalFleet);if(Object.keys(rows).length)s.flags[key]=rows;else delete s.flags[key];
+    const rows=clean(s.flags[key],s.flags.capitalFleet,s.owned);if(Object.keys(rows).length)s.flags[key]=rows;else delete s.flags[key];
   }
   if(s.flags&&Object.hasOwn(s.flags,'capitalLockers')){
     const lockers=cleanCapitalLockers(s.flags.capitalLockers,s.flags.capitalFleet);

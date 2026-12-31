@@ -8,7 +8,8 @@
 <header><h1>Vehicle fidelity · matched native meshes</h1><p>Exact baseline 58ffb3da vs current source factories. Same view, camera framing and lighting for each pair. Model-only WebGL QA, not ordinary gameplay.</p><div class="nav" id="nav"></div><div id="loading" class="status">Preparing native model render…</div></header><main class="grid" id="grid"></main>
 <script type="module">
 import * as THREE from 'three';
-const sheet=Number(new URLSearchParams(location.search).get('sheet')||0);
+const query = new URLSearchParams(location.search);
+const sheet = Number(query.get('sheet') || 0), newFleet = query.has('starfighters');
 const ids=[['kestrel','Kestrel · reference'],['mule','Mule'],['finch','Finch · prologue'],['vanguard','Vanguard'],['atlas','Atlas'],['phantom','Phantom'],['meridian','Meridian'],['viper','Viper'],['sovereign','Sovereign'],['leviathan','Leviathan'],['spectre','Spectre'],['regent','Regent'],['tempest','Tempest'],['stiletto','Stiletto'],['heron','Heron'],['skycar','Skycar'],['wasp','Wasp'],['car:0','Sedan'],['car:1','Van'],['car:2','Bus'],['car:3','Truck'],['car:4','Coupe'],['ground:dustrunner','Dustrunner'],['ground:apron','Apron runabout'],['ground:tiderunner','Tiderunner'],['ground:civic-carriage','Civic Carriage'],['ground:glassmere','Glassmere Runabout'],['ground:nomad','Nomad'],['ground:titan','Titan'],['race:cinder','Cinder Kite'],['race:reed','Reedwind'],['race:salt','Salt Vesper'],['race:copper','Copper Finch'],['race:indigo','Indigo Relay'],['capital:ownedSentinel','Sentinel'],['capital:ownedWayfarer','Wayfarer'],['capital:ownedBastion','Bastion']];
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true,powerPreference:'low-power'});
 renderer.setSize(480,280,false);renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
@@ -52,13 +53,20 @@ function render(o,b,id,target){
  const info={...renderer.info.render},ctx=target.getContext('2d');ctx.drawImage(renderer.domElement,0,0);const data=ctx.getImageData(0,0,target.width,target.height).data,colors=new Set();for(let i=0;i<data.length;i+=64)colors.add((data[i]<<16)|(data[i+1]<<8)|data[i+2]);info.pixelColors=colors.size;scene.remove(floor,o);floor.geometry.dispose();floor.material.dispose();return info;
 }
 async function run(){
- let done=0;const chosen=ids.slice(sheet*6,sheet*6+6),errors=[],rows=[];
+ let chosen = ids.slice(sheet*6,sheet*6+6);
+ if (newFleet) {
+  const { STARFIGHTERS } = await import('/after/js/starfighter-catalog.js');
+  chosen = Object.entries(STARFIGHTERS).slice(sheet*4, sheet*4+4).map(([id, d]) => [id, d.name + ' · Tier ' + d.tier]);
+  document.querySelector('h1').textContent = 'Starfighter catalogue · original native hulls';
+  document.querySelector('header p').textContent = 'The eight new hulls use matched framing across Low, Medium and High. Model-only WebGL captures.';
+ }
+ let done=0;const errors=[],rows=[];
  for(const [id,name] of chosen){
-  const row=document.createElement('article');row.className='model';row.innerHTML='<h2>'+name+'</h2><div class="comparison">'+['Before · exact baseline','After · Low','After · Medium','After · High'].map(label=>'<div class="side"><label>'+label+'</label><canvas width="480" height="280"></canvas><p class="counts"></p></div>').join('')+'</div>';document.getElementById('grid').append(row);
+  const row=document.createElement('article');row.className='model';row.innerHTML='<h2>'+name+'</h2><div class="comparison">'+(newFleet ? ['Low','Medium','High'] : ['Before · exact baseline','After · Low','After · Medium','After · High']).map(label=>'<div class="side"><label>'+label+'</label><canvas width="480" height="280"></canvas><p class="counts"></p></div>').join('')+'</div>';document.getElementById('grid').append(row);
   try{
    // Sequential creation preserves deterministic factory ordering. Use one
    // joint bounding frame for all four panels, not a quality-dependent zoom.
-   const models=[await model('before',id,2)];for(let q=0;q<3;q++)models.push(await model('after',id,q));
+   const models=newFleet ? [] : [await model('before',id,2)];for(let q=0;q<3;q++)models.push(await model('after',id,q));
    const b=box(models[0]);for(const o of models.slice(1))b.union(box(o));
    const cvs=row.querySelectorAll('canvas'),p=row.querySelectorAll('.counts'),stats=[];
    for(const [i,o] of models.entries()){

@@ -14,11 +14,12 @@ import { ownedShips, ownsShip, vehicleRoster } from './vehicle-state.js';
 import { groundFor } from './ground.js';
 import * as Cars from './garage.js';
 import { squadronPage } from './fleet-yard.js';
-import { tierLabel } from './capital-command.js';
+import { commissionedFighter, keepPilotFighter, tierLabel, vesselName } from './capital-command.js';
 import { $, button, openSheet } from './sheet.js';
 import { CAPITAL_HULLS } from './capital-catalog.js';
-import { CAPITAL_AVAILABLE, capitalOffer, capitalYard, capitalDeploymentOffer, activeCapital, capitalStoredLocation, capitalOrbitName } from './capital-state.js';
+import { CAPITAL_BERTH, CAPITAL_AVAILABLE, capitalOffer, capitalYard, capitalDeploymentOffer, activeCapital, capitalStoredLocation, capitalOrbitName } from './capital-state.js';
 
+const TIER_NAMES = ['', 'I · Patrol', 'II · Professional', 'III · Elite', 'IV · Prototype'];
 const hex = n => '#' + n.toString(16).padStart(6, '0');
 const TABS = { fleet: 'Fleet', paint: 'Paint', mods: 'Modules', yard: 'Shipyard', squadron: 'Squadron', garage: 'Garage' };
 const ROWS = [['speed', 'Top speed', ' m/s'], ['boost', 'Boost', ' m/s'], ['boostTime', 'Boost endurance', ' s'], ['accel', 'Pickup', ''], ['turn', 'Turn', ''], ['hull', 'Hull', ''], ['shield', 'Shield', ''], ['dps', 'Guns', '/s'], ['range', 'Gun reach', ' m'], ['missiles', 'Missiles', ''], ['hold', 'Cargo hold', '']];
@@ -54,10 +55,13 @@ function refit() {
 // Put ship k on this place's first pad, the way a spawn does, and store the one it replaces
 function activate(k) {
   const o = myShip(), was = fitOf(G, G.ship); if (o && o.hull < o.hullMax) was.wear = Math.max(.05, o.hull / o.hullMax); else delete was.wear;
+  if (o) keepPilotFighter(G, G.ship, o.hull / o.hullMax);
   G.ship = k; const c = fitOf(G, k); if (!c.colors && !c.pattern) G.paint = c.preset;
   const pl = here(), p = pl?.pads?.[0];
   if (p) { if (o) removeVehicle(o); makeVehicle(k, pl.zone, V3(p.x, p.y + VEH[k].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); } else setShip(k);
-  const n = myShip(); if (n && c.wear) n.hull = n.hullMax * c.wear; delete c.wear;
+  const n = myShip(), assignment = commissionedFighter(G, k);
+  if (n) n.hull *= assignment?.fighter.hp ?? c.wear ?? 1;
+  if (!assignment) delete c.wear;
   unlock(k); audio.sfx('dock'); ui.toast(`${VEH[k].name} is on the pad`, 'good'); G.api.save();
 }
 
@@ -171,17 +175,20 @@ export function openHangar(tab = 'fleet') {
     return [...ROWS, ...FINE].filter(([key]) => then[key] !== now[key]).map(([key, name]) => `${name} ${now[key]} to ${then[key]}`).join(', ');
   };
 
+  const onDeck = (ref, f) => ref === activeCapital(G) && pl?.id === CAPITAL_BERTH && (!f.out || f.pilot) && f.craft !== G.ship;
   function fleet() {
     $('h3', '', body, 'Your ships');
     const list = $('div', 'list', body);
     for (const k of ownedShips(G)) {
       if (!VEH[k]) continue; const r = numbers(k, fitOf(G, k)), card = $('div', 'card' + (k === view.sel ? ' on' : ''), list);
-      const b = $('b', '', card); $('span', '', b, VEH[k].name); $('span', '', b, k === G.ship ? 'On the pad' : 'Stored');
+      const assignment = commissionedFighter(G, k);
+      const b = $('b', '', card); $('span', '', b, VEH[k].name); $('span', '', b, k === G.ship ? 'On the pad' : assignment ? vesselName(G, assignment.ref) : 'Unassigned');
       $('small', '', card, `${r.speed} m/s, hull ${r.hull}, shield ${r.shield}, hold ${r.hold}`);
       const acts = $('div', 'sw', card);
       button(acts, 'Look', 'btn small', 'look-' + k, () => { view.sel = k; draw(); });
       const go = button(acts, k === G.ship ? 'Active' : 'Fly this one', 'btn small', 'fly-' + k, () => { if (go.disabled) return; activate(k); view.sel = k; draw(); });
-      go.disabled = k === G.ship || (!VEH[k].space && orbitFor(G.zone));
+      go.disabled = k === G.ship || (!VEH[k].space && orbitFor(G.zone)) || !!(assignment && !onDeck(assignment.ref, assignment.fighter));
+      if (assignment && go.disabled && k !== G.ship) go.title = 'Assigned to a hangar. Visit its flight deck or decommission it in Squadron.';
     }
     $('p', 'note', body, pl ? `Ships you are not flying stay in storage and can be brought to ${pl.name} from any hangar.` : 'Ships you are not flying stay in storage. Switching needs a landing pad: use a hangar terminal.');
   }
@@ -239,7 +246,7 @@ export function openHangar(tab = 'fleet') {
       const own = offer.own, price = offer.price, card = $('div', 'card' + (k === view.sel ? ' on' : ''), list), r = numbers(k, null);
       const b = $('b', '', card); $('span', '', b, VEH[k].name); $('span', '', b, own ? 'Owned' : Number.isFinite(price) ? `${price} cr` : 'Price unavailable');
       if (HULL_YARD[k]) $('small', '', card, `Built by ${YARDS[HULL_YARD[k]]} • mounts ${CLASS_NAME[hullClass(k)].replace(/s$/, '')} fittings`);
-      if(VEH[k].tier)$('small','',card,'Tier '+(VEH[k].tier===2?'II · Professional':'III · Elite')+' · '+VEH[k].kind);
+      if(VEH[k].tier)$('small','',card,'Tier '+TIER_NAMES[VEH[k].tier]+' · '+VEH[k].kind);
       $('p', '', card, VEH[k].desc); $('small', '', card, flightAccess(VEH[k])); if (!offer.ok && !own) $('small', '', card, offer.why); $('small', '', card, `${r.speed} m/s, hull ${r.hull}, shield ${r.shield}, missiles ${r.missiles}, hold ${r.hold}`);
       const acts = $('div', 'sw', card);
       button(acts, 'Look', 'btn small', 'look-' + k, () => { view.sel = k; draw(); });
@@ -274,7 +281,17 @@ export function openHangar(tab = 'fleet') {
   // The live squadron is written down before anything changes and read again afterwards.
   function squadron() {
     G.armada?.keep();
-    squadronPage(body, view, pl, r => { if (r) { audio.sfx(r.ok ? 'buy' : 'deny'); if (r.ok) { G.armada?.reread(); G.api.save(); } else if (r.why) ui.toast(r.why, 'info'); } draw(); });
+    squadronPage(body, view, pl, (r, refresh) => {
+      if (r) {
+        audio.sfx(r.ok ? 'buy' : 'deny');
+        if (r.ok) {
+          if (refresh === 'wings') G.armada?.syncWings();
+          else G.armada?.reread();
+          G.api.save();
+        } else if (r.why) ui.toast(r.why, 'info');
+      }
+      draw();
+    }, { can: onDeck, activate: k => { activate(k); view.sel = k; } });
   }
   function garage() {
     const g = Cars.garage(), v = Cars.waiting(), done = (ok, words) => { audio.sfx(ok ? 'buy' : 'deny'); if (ok) { G.api.save(); if (words) ui.toast(words, 'good'); } draw(); };
@@ -289,7 +306,7 @@ export function openHangar(tab = 'fleet') {
       $('h3','',body,'Horizon Motor Gallery • new vehicles');$('p','note',body,'Purchased vehicles are delivered to your shared city garage. They cannot be called into orbital vacuum.');
       for(let model=0;model<Cars.MODELS;model++){
         const price=Cars.carBuyPrice(model),card=$('div','card',body);
-        $('b','',card,Cars.carName({m:model})+' • '+price+' cr');const d=carSpec(model);if(d.tier)$('small','',card,'Tier '+(d.tier===2?'II · Professional':'III · Elite')+' · '+d.kind+' · '+d.desc);
+        $('b','',card,Cars.carName({m:model})+' • '+price+' cr');const d=carSpec(model);if(d.tier)$('small','',card,'Tier '+TIER_NAMES[d.tier]+' · '+d.kind+' · '+d.desc);
         $('small','',card,cityStock(d));
         $('small','',card,'City only • shared garage, recall and repaint • no passenger transport.');
         button(card,'Purchase for city garage','btn small','buy-car-'+model,()=>done(Cars.buyCar(model,0x792ce8),'Vehicle delivered to city garage')).disabled=Cars.full()||G.credits<price||G.heat>=1;
