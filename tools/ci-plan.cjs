@@ -64,7 +64,7 @@ const deterministic = {
   storefront: ['node-shop-accessibility','node-commerce','node-saves','node-interiors'],
   civilian: ['node-animation','node-local-work','node-civilian-depth','node-local-counter-context','node-interior-service-rounds','node-tamsin-followup','node-relations','node-cards','node-commerce','node-jobplay','node-factions'],
   narrative: ['node-convergence','node-open-road','node-open-muster','node-open-muster-native','node-campaign-persistence','node-veyra-campaign','node-mission-cues','node-mission-cinematic-integration','node-campaign-cinematics','node-audio-immersion','node-immersion-presentation','node-prologue','node-onboarding','node-relations','node-jobplay','node-jobflight','node-saves'],
-  capital: ['node-fleet-detail','node-rock-collision','node-targeting','node-capital-fleet','node-capital-locker','node-capital-resolute','node-capital-hulls','node-capital-services','node-capital-roadmap','node-capital-helm','node-fleet','node-hangar','node-orbital','node-saves','node-vehicle-capital-fidelity'],
+  capital: ['node-fleet-detail','node-rock-collision','node-targeting','node-hull-boxes','node-capital-fleet','node-capital-locker','node-capital-resolute','node-capital-hulls','node-capital-services','node-capital-roadmap','node-capital-helm','node-fleet','node-hangar','node-orbital','node-saves','node-vehicle-capital-fidelity'],
   vehicles: ['node-vehicle-tiers','node-vehicle-state','node-fleet','node-rover','node-saves','node-hangar','node-vehicle-tier-fidelity','node-vehicle-tier-ground-fidelity','node-vehicle-capital-fidelity','node-native-vehicle-buffers'],
   orbitalArt: ['node-native-orbital-art','node-celestial','node-universe','node-orbital','node-gpu-check'],
   race: ['node-pod-race','node-saves'],

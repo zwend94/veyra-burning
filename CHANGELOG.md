@@ -5,6 +5,7 @@
 
 ## Unreleased: Solid belt rocks and target cycling, 2026-12-31
 
+- Freighters and shuttles in the orbit lanes are solid: ships and weapon fire no longer pass through them. The docking queue at Cinder Dock and hulls still growing out of a port stay passable.
 - Belt rocks have pitted, grainy ground with relief and faint mineral veins in place of flat grey facets, at the same draw calls ([before and after](docs/asset-fidelity/belt-rocks/before-after.jpg), software Chromium).
 - The target button now walks through every contact in reach. It used to swap between the two best, so a third fighter or another subsystem could not be picked without re-aiming. It starts over after three seconds or when you look elsewhere.
 - Ships and weapon fire in the Karrow Belt now stop at the rock that is drawn. Each rock had one collision cube at 0.62 of its size, so a ship could sink well inside a large one.

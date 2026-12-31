@@ -51,6 +51,7 @@ LIST.push(['node-veyra-orbital-expansion','veyra-orbital-expansion.mjs'],['veyra
 LIST.push(['node-fleet-detail','fleet-detail.mjs'],...['desktop','phone'].map(n=>['fleet-detail-'+n,'fleet-detail-browser.cjs',n]));
 LIST.push(['node-rock-collision','rock-collision.mjs']);
 LIST.push(['node-targeting','targeting.mjs']);
+LIST.push(['node-hull-boxes','hull-boxes.mjs']);
 LIST.push(['node-mission-cues','mission-cues.mjs'],['node-mission-cinematic-integration','mission-cinematic-integration.mjs']);
 LIST.push(['node-campaign-cinematics','campaign-cinematics.mjs'],...['desktop','phone'].map(n=>['campaign-cinematics-'+n,'campaign-cinematics.cjs',n]));
 LIST.push(['node-audio-immersion','audio-immersion.mjs'], ['node-immersion-presentation','immersion-presentation.mjs']);

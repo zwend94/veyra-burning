@@ -6,7 +6,9 @@ Branch `claude/funny-meitner-10jhkh`, restarted from main after #572 merged. Imp
 
 Stayed out of `js/military-operations.js`, `js/combat.js` and the Waterline files held by open PRs #580–#587.
 
-**Next, unexamined so far:** orbit traffic and fighters are not solid against a player ship; docking and ship-to-ship transitions; fleet ownership after Continue; capital hull exterior lighting.
+Lane freighters and shuttles are now solid (`js/hull-boxes.js`).
+
+**Next, unexamined so far:** fighters, patrol pairs and the dock queue are not solid against a player ship; docking and ship-to-ship transitions; fleet ownership after Continue; capital hull exterior lighting.
 
 **Browser probe note:** after `VB.setZone('space')`, step about 240 frames before placing the ship, or the arrival moves it back to the dock and the check measures nothing.
 
