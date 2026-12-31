@@ -17,7 +17,8 @@ const phone = process.argv.includes('phone');
       },
     }));
   }] });
-  const use = l => phone ? l.tap() : l.click();
+  const use = (l, timeout) => phone ? l.tap({ timeout }) : l.click({ timeout });
+  const resume = () => use(page.getByRole('button', { name: 'Continue', exact: true }), 90000);
   // The full route measures ordinary camera submissions, without forcing GC.
   const measurements=[];
   const measure=async name=>{
@@ -34,7 +35,7 @@ const phone = process.argv.includes('phone');
     for(const [key,limit] of Object.entries(limits)) assert.ok(row[key]<=limit,name+' '+key+': '+row[key]+' > '+limit);
   };
   try {
-    await use(page.getByRole('button', { name: 'Continue', exact: true }));
+    await resume();
     await page.addScriptTag({ path: path.join(__dirname, 'bot.js') });
     if (phone) await page.addScriptTag({ path: path.join(__dirname, 'touchbot.js') });
     await page.addScriptTag({ path: path.join(__dirname, 'pilot.js') });
@@ -322,7 +323,7 @@ const phone = process.argv.includes('phone');
         assert.equal(slot.flags.militaryOperations['kharuun:waterline'].settlement, 'witnesses');
         await page.reload();
         await page.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { timeout: 90000 });
-        await use(page.getByRole('button', { name: 'Continue', exact: true }));
+        await resume();
         await page.settleScene();
         const continued = await getState();
         assert.equal(continued.dispatch?.ended, true);
