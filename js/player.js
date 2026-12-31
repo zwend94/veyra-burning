@@ -9,6 +9,7 @@ import { apparentPoint } from './celestial.js';
 import { dockDecision, orbitalFootDeck } from './orbit-facilities.js';
 import { makePerson, animatePerson, disposeHeroBlade, heroLook } from './people.js';
 import {syncEquipmentAppearance,disposeEquipment} from './equipment-appearance.js';
+import { createCycler } from './targeting.js';
 import { inp, down, hit } from './input.js';
 import { bolt, explode, sparks, particle, shake, updateStreaks, streaks } from './fx.js';
 import { COL, hostile, addHeat, seenByDominion } from './combat.js';
@@ -304,7 +305,8 @@ function fly(dt) {
   if ((hit('missile') || hit('aim')) && D.missiles && !busy) { if (v.missiles <= 0) audio.sfx('empty'); else { v.missiles--; v.mr = 0; aimDir(d); a.copy(v.pos).addScaledVector(b.copy(UP).applyQuaternion(v.q), -1.5); bolt(a, d, 160 + sp, { dmg: own(v, 'missileDmg', 95 * (1 + .2 * u.missile) * D.warhead), own: P, fac: 'player', col: 0xffd9a0, w: .5, len: 3, life: 7, home: G.lock >= 1 ? t : null, turn: 3.4, boom: 22, trail: 0xff8a3a }); audio.sfx('missile'); G.lock = 0; } }
   if (hit('target')) cycleTarget(); if (hit('view')) setCockpit(!cockpitOn); if (hit('skip')) { if (space) G.api.openMap(); else ui.toast('The skip drive only works in orbit. Climb.', 'info'); }
 }
-export function cycleTarget() { aimDir(d); let best = null, bs = -9; for (const e of G.ents) { if (!e.alive || G.prologueActive && !e.prologue || e === G.target || e.inv || e.kind === 'troop' || e.faction === 'player') continue; a.copy(e.pos).sub(G.veh.pos); const L = a.length(); if (L > (e.kind === 'sub' ? 3000 : 5000) * G.veh.D.sensor) continue; const s = a.divideScalar(L).dot(d) * 2 - L / 5000 + (hostile(e, P) ? .8 : 0) - (e.type === 'turret' ? .15 : 0); if (s > bs) { bs = s; best = e; } } if (best) { G.target = best; G.lock = 0; audio.sfx('ui'); } }
+const pickTarget = createCycler();
+export function cycleTarget() { aimDir(d); const found = []; for (const e of G.ents) { if (!e.alive || G.prologueActive && !e.prologue || e.inv || e.kind === 'troop' || e.faction === 'player') continue; a.copy(e.pos).sub(G.veh.pos); const L = a.length(); if (L > (e.kind === 'sub' ? 3000 : 5000) * G.veh.D.sensor) continue; found.push({ e, s: a.divideScalar(L).dot(d) * 2 - L / 5000 + (hostile(e, P) ? .8 : 0) - (e.type === 'turret' ? .15 : 0) }); } const best = pickTarget(found, G.target, d, G.time); if (best) { G.target = best; G.lock = 0; audio.sfx('ui'); } }
 function skipTick(dt) {
   const s = G.skip, v = G.veh; if (!s) return; s.t += s.t < 3.6 ? dt * (1.4 / own(v, 'skipCharge', v.D.spool)) : dt;
   // the drive noses at where it is going: for another world, the planet as it hangs in this sky

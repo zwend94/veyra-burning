@@ -9,6 +9,7 @@ register('data:text/javascript,' + encodeURIComponent(`export async function res
 const noop = () => {}, any = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : any()), apply: () => any(), construct: () => any(), set: () => true });
 Object.assign(globalThis, { document: any(), window: globalThis, localStorage: { getItem: () => null, setItem: noop, removeItem: noop }, matchMedia: () => ({ matches: false, addEventListener: noop }), requestAnimationFrame: noop, AudioContext: function () { return any(); }, addEventListener: noop });
 const { G, V3 } = await import(root + '/js/core.js');
+const { clearOfRocks } = await import(root + '/js/rock-collision.js');
 const { ui } = await import(root + '/js/ui.js');
 const { missions } = await import(root + '/js/missions.js');
 const combat = await import(root + '/js/combat.js');
@@ -21,7 +22,7 @@ const near = (a, b, d = 5) => a && b && a.distanceTo(b) < d;
 const idAt = p => [...ids].find(([, q]) => near(p, q))?.[0];
 const target = (p, faction, o = {}) => ({ pos: V3(p.x, p.y, p.z), alive: true, hull: 50, shield: 0, faction, kind: 'troop', group: null, mission: true, name: o.name });
 ui.choose = o => { pending = o; }; ui.isOpen = () => !!pending; ui.toast = t => log.push(String(t)); ui.banner = noop; ui.radio = noop;
-const api = { playerPos: () => me, onFoot: () => foot, vehicle: () => (foot ? null : { type: 'kestrel' }), dockedAt: () => docked, save: noop, radio: noop, capital: () => null,
+const api = { clearMark: p => clearOfRocks(p, []), playerPos: () => me, onFoot: () => foot, vehicle: () => (foot ? null : { type: 'kestrel' }), dockedAt: () => docked, save: noop, radio: noop, capital: () => null,
   place: id => ({ pos: posFor(id), spots: new Proxy({}, { get: () => posFor(id) }), nodes: [posFor(id).toArray()], links: [[]] }), npcPos: id => posFor('npc:' + id), npcAt: id => posFor('npc:' + id),
   interact: o => { const h = { o, live: true, remove() { h.live = false; } }; handles.push(h); return h; }, removeEnts: combat.removeEnts,
   spawnTroops: (looks, f, pts, o) => { const l = pts.map(p => target(p, f, o)); G.ents.push(...l); return l; },
