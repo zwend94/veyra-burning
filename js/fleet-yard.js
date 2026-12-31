@@ -15,7 +15,7 @@ export function squadronPage(body, view, pl, done, pilotHere) {
   if (!flag) return void $('p', 'note', body, 'You have no capital ship. A shipyard sells the first one from its Shipyard page.');
   const fighting = !!(G.armada?.hot || G.armada?.action), yard = fighting ? null : pl, c = C.capitalCommand(G), sailing = new Set(C.sailingEscorts(G).map(e => e.id)), store = C.capitalSupply(G), room = C.escortRoom(G).filter(r => r.cap);
   const act = (parent, text, key, f, off) => { const b = button(parent, text, 'btn small', key, () => { if (!b.disabled) done(f()); }); b.disabled = !!off || fighting; return b; };
-  $('p', 'note', body, `${fighting ? 'Your ships are fighting. Nothing can be changed until it is over. ' : ''}Flagship in ${capitalOrbitName(capitalLocation(G))}. ${room.length ? 'Escort places: ' + room.map(r => `${r.label.toLowerCase()} ${r.used} of ${r.cap}`).join(', ') + '.' : `A ${C.tierLabel(CAPITAL_HULLS[flag].tier).toLowerCase()} commands no escorts.`}`);
+  $('p', 'note', body, `${fighting ? 'Your ships are fighting. Assignments and fittings are locked. ' : ''}Flagship in ${capitalOrbitName(capitalLocation(G))}. ${room.length ? 'Escort places: ' + room.map(r => `${r.label.toLowerCase()} ${r.used} of ${r.cap}`).join(', ') + '.' : `A ${C.tierLabel(CAPITAL_HULLS[flag].tier).toLowerCase()} commands no escorts.`}`);
   const s = $('div', 'card', body), sb = $('b', '', s); $('span', '', sb, 'Fleet stores'); $('span', '', sb, `${Math.round(store.now)} of ${store.room}`);
   $('small', '', s, `A capital passage uses ${C.passageSupply(G)}. Battles use them too.`);
   const full = Math.ceil((store.room - store.now) * C.SUPPLY_PRICE * Math.max(1, C.rankOf(flag)));
@@ -62,7 +62,8 @@ export function squadronPage(body, view, pl, done, pilotHere) {
       $('span', '', heading, f.craft ? VEH[f.craft].name : short(C.FIGHTER_ROLES[f.k].name));
       $('span', '', heading, f.pilot ? 'With pilot' : f.out ? 'Deployed' : hp < 100 ? `Damaged · ${hp}% hull` : 'Berthed');
       const actions = $('div', 'sw', line);
-      if (f.craft && pilotHere.can(ref, f)) act(actions, 'Bring to flight deck', 'pilot-' + f.id, () => pilotHere.activate(f.craft));
+      if (f.craft && pilotHere.can(ref, f))
+        button(actions, 'Bring to flight deck', 'btn small', 'pilot-' + f.id, () => { pilotHere.activate(f.craft); done(null); });
       if (f.craft) act(actions, 'Decommission fighter', 'decom-' + f.id, () => C.decommissionFighter(G, ref, f.id), f.out);
       else if (yard) act(actions, 'Sell fighter', 'sell-fighter-' + f.id, () => C.sellFighter(G, ref, f.id, yard), f.out);
       const destinations = refs.filter(other => {

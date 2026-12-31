@@ -82,3 +82,45 @@ const esc = f4.own[1], sink = x => { x.faces.fill(0); f4.battle.core(x).hit(1e6,
 sink(f4.flag); assert.equal(r.sim(8, () => r.tows.length), true); assert.ok(S.capitalFleet(G).owned.horizon); const c = C.capitalCommand(G); assert.ok(c.hulls.horizon.dmg.core > 0 && c.hulls.horizon.dmg.core < .2 && c.supply === 0); assert.ok(C.repairPrice(G, 'horizon') > 10000); assert.equal(f4.action, null); done(r);
 assert.equal(models.fleetModelsHeld(), 0); assert.equal(G.ents.length, 0, 'nothing is left in the sky');
 console.log('PASS fleet command: escort places, six formations, orders, named fighters, saved damage, boarding, five defended orbits and a towed flagship');
+
+{
+  const q = rig('horizon'), g = q.fleet;
+  G.owned = ['kestrel', 'stiletto', 'vanguard']; G.ship = 'kestrel';
+  G.fleet = { vanguard: { preset: 2, mods: { engine: 'vanes' } } };
+  assert.ok(C.commissionFighter(G, 'horizon', 'vanguard').ok);
+  assert.ok(C.commissionFighter(G, 'horizon', 'stiletto').ok);
+  assert.ok(C.commissionFighter(G, 'horizon', 'kestrel').ok);
+  const af = C.commissionedFighter(G, 'vanguard').fighter;
+  const wing = C.commissionedFighter(G, 'stiletto').fighter;
+  const hero = C.commissionedFighter(G, 'kestrel').fighter;
+  g.syncWings();
+  g.battle.setHot(true);
+  assert.equal(g.launchFighter('horizon', hero.id), false, 'the physical player craft is not also an AI craft');
+  assert.ok(g.launchFighter('horizon', af.id));
+  assert.equal(g.launchFighter('horizon', af.id), false, 'one entity for a flight');
+  const [e, flight] = [...g.wings.up][0];
+  assert.equal(flight.rec.id, af.id);
+  assert.equal(e.type, 'vanguard');
+  assert.equal(e.group.userData.paint, 2);
+  assert.ok(e.fitted?.max);
+  e.hull = e.hullMax * .61;
+  g.keep();
+  assert.equal(C.commissionedFighter(G, 'vanguard').fighter.hp, .61);
+  assert.ok(C.commissionedFighter(G, 'vanguard').fighter.out);
+  assert.ok(g.recallFighter('horizon', af.id));
+  assert.equal(e.homing, true);
+  e.pos.copy(g.wings.mouthOf(flight.v, V3()));
+  g.wings.update(.05);
+  assert.equal(C.commissionedFighter(G, 'vanguard').fighter.out, undefined);
+  assert.equal(C.commissionedFighter(G, 'vanguard').fighter.hp, .61);
+  assert.ok(g.launchFighter('horizon', wing.id));
+  const [lost] = [...g.wings.up.keys()];
+  lost.alive = false;
+  g.wings.update(.05);
+  assert.equal(C.commissionedFighter(G, 'stiletto'), null);
+  assert.deepEqual(C.capitalCommand(G).fighterLosses, ['stiletto']);
+  assert.ok(!G.owned.includes('stiletto'));
+  assert.equal(G.fleet.vanguard.preset, 2);
+  done(q);
+  console.log('PASS fitted real aircraft, single named AI sortie, recall, saved hull and casualty');
+}

@@ -230,3 +230,67 @@ assert.equal(awards.filter(faction => faction === 'traders').length, 1);
 assert.equal(independent.flags.militaryOperations[DISPATCH].settlement, 'public');
 nc.unload();
 console.log('PASS Hadda independent enrollment, stale dialogue, duplicate-entry prevention, ground reassignment and once-only receipt');
+
+// Partial losses survive re-projection and a real Format-2 reload. A terminal
+// withdrawal stays terminal even if the player later returns to the picket.
+independent.flags = { kharuun: { step: 5 } };
+independent.zone = 'kharuun';
+independent.mode = 'foot';
+deliveredArmor = false;
+independent.player.pos.copy(waterlineCommanderPosition());
+ask();
+dialog.opts.find(o => o.t === 'Accept as an independent pilot').f();
+const current = () => independent.flags.militaryOperations[DISPATCH];
+independent.zone = 'kharuun-orbit';
+independent.mode = 'fly';
+const picket = nc.marker(independent.zone).pos;
+independent.player.pos.copy(picket);
+nc.update(.1);
+assert.equal(enemies().length, 3);
+const silentLoss = enemies().find(actor => actor.waterlineLeader);
+silentLoss.alive = false;
+independent.player.pos.copy(picket).x += 4100;
+nc.update(.1);
+assert.equal(enemies().length, 0);
+assert.deepEqual(current().casualties.picket, ['picket-leader']);
+assert.equal(current().strength.dominion.fighter, 299);
+const savedCasualty = upgrade(JSON.parse(JSON.stringify({ v: 2, story: 2, flags: independent.flags })), {});
+independent.flags = savedCasualty.flags;
+independent.player.pos.copy(picket);
+nc.update(.1);
+assert.equal(enemies().length, 2);
+assert.ok(!enemies().some(actor => actor.waterlineLeader));
+assert.equal(current().strength.dominion.fighter, 299);
+assert.equal(current().objectives.picket, 'dominion');
+// A genuine teardown can occur before the next operation tick. Flush the death exactly once before disposal.
+enemies()[0].alive = false;
+nc.unload();
+assert.equal(enemies().length, 0);
+assert.equal(current().casualties.picket.length, 2);
+assert.equal(current().strength.dominion.fighter, 298);
+nc.unload();
+assert.equal(current().strength.dominion.fighter, 298);
+nc.update(.1);
+assert.equal(enemies().length, 1);
+assert.equal(current().strength.dominion.fighter, 298);
+const priorSave = upgrade(JSON.parse(JSON.stringify({v:2,story:2,flags:independent.flags})), {});
+enemies()[0].alive = false;
+independent.flags = priorSave.flags;
+nc.update(.1); // old projection must not count against newly loaded slot
+assert.equal(current().strength.dominion.fighter, 298);
+assert.equal(enemies().length, 1);
+
+independent.zone = 'kharuun';
+independent.mode = 'foot';
+independent.player.pos.copy(waterlineCommanderPosition());
+nc.update(.1);
+ask();
+dialog.opts.find(o => o.t === 'Withdraw the relief crews').f();
+dialog.opts.find(o => o.t === 'Order the withdrawal').f();
+assert.equal(current().ended, true);
+assert.equal(current().winner, 'dominion');
+ask();
+assert.match(dialog.text, /withdrawn the relief crews/);
+assert.equal(awards.length, 2);
+nc.unload();
+console.log('PASS partial casualties across departure and Continue, and terminal withdrawal through Hadda');
