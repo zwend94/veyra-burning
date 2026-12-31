@@ -1153,6 +1153,7 @@ export const missions = {
   objectiveClass() { return story && !untouched() ? 'main' : classifyStory({ convergenceWaiting: !!cv.waiting() }); },
   jobClass() { return job ? classifyJob(job.kind) : 'side'; },
   jobKind: () => job?.kind || null,
+  npcIdentity: id => NPC[id] && { name: NPC[id][0], role: NPC[id][1] },
   // The authoritative read model behind the pause-menu journal and the map's Missions tab. Writes nothing.
   // Each entry: { id, cls, title, text?, sub?, zone?, pos?, place?, giver?, giverName?, step?, steps?, turnIn? }
   journal() {

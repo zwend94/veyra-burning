@@ -278,6 +278,7 @@ dt { font: 700 16px var(--cond); color: var(--noir-navigation); }
 .map .panel-list[data-sheet="shut"] .places, .map .panel-list[data-sheet="shut"] .pick { display: none; }
 .map .grip { flex: none; min-height: 34px; font-size: 15px; padding: 4px 12px; text-align: center; background: color-mix(in srgb, var(--noir-raised) 60%, transparent); }
 .pick { flex: none; padding: 10px 12px 12px; background: color-mix(in srgb, var(--noir-friendly-dark) 35%, transparent); border-left: 3px solid var(--noir-highlight); clip-path: var(--cut); display: flex; flex-direction: column; gap: 4px; max-height: 46%; overflow-y: auto; }
+.map .pick[data-kind="npc"] { border-left-color: var(--noir-npc); }
 .pick strong { font-size: 20px; }
 .pick p { font-size: 13px; color: var(--noir-muted); }
 .route { margin: 2px 0 0 18px; font-size: 13px; color: var(--noir-text); display: flex; flex-direction: column; gap: 2px; }
@@ -403,6 +404,7 @@ body.touch[data-mode="foot"][data-tip~="act"] .tb[data-act="act"], body.touch[da
   .map .panel-list[data-sheet="open"] { max-height: 66%; }
   .map .panel-list[data-sheet="shut"] { bottom: 0; }
   .map .pick { max-height: none; }
+  .map .pick[data-kind="npc"] { flex: 0 1 auto; min-height: 0; }
   .panel.wide .opts, .cols { grid-template-columns: 1fr; }
   .title { background: linear-gradient(90deg, color-mix(in srgb, var(--noir-background) 86%, transparent), color-mix(in srgb, var(--noir-selected) 40%, transparent)); justify-content: flex-end; justify-content: safe flex-end; padding-bottom: calc(32px + var(--safe-b)); }
   .title h1 { font-size: clamp(64px, min(27vw, 17vh), 190px); }

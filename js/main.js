@@ -67,6 +67,8 @@ import { openShop, SPECS } from './shop.js';
 import { initStorefronts, updateStorefronts, merchantSpot } from './storefronts.js';
 import { initOrbitMarket, updateOrbitMarket, openBoard, layout as spindleMarketLayout } from './orbitmarket.js';
 import { merchants } from './merchants.js';
+import { currentNpcLocations, localNpcRadar } from './npc-map-runtime.js';
+import { npcChartRows } from './npc-map.js';
 import * as commerce from './commerce.js';
 import { initSafehouses, registerOrbitalResidence, updateSafehouses, goto, applyCoat, homeStatus, homeMarkers } from './safehouse.js';
 import { ALOFT, buildAloft, updateAloft, aloftApi } from './aloft.js';
@@ -838,7 +840,7 @@ function missionModel() {
   return model;
 }
 function missionPinsFor(at) {
-  const out = [], pin = (m, role, status) => { if (!m.pos || m.zone !== G.zone) return; const q = at(m.pos); out.push({ id: m.id, cls: m.cls, role, title: m.title, giverName: m.giverName, text: m.text || m.sub, place: m.place, status, x: q.x, y: q.y, z: q.z, layer: q.layer }); };
+  const out = [], pin = (m, role, status) => { if (!m.pos || m.zone !== G.zone) return; const q = at(m.pos); out.push({ id: m.id, cls: m.cls, role, title: m.title, giver: m.giver, giverName: m.giverName, worldPos: m.pos, text: m.text || m.sub, place: m.place, status, x: q.x, y: q.y, z: q.z, layer: q.layer }); };
   const model = missionModel();
   for (const m of model.active) pin(m, m.turnIn ? 'turnin' : 'active', m.turnIn ? 'Ready to report' : m.steps > 1 ? `Step ${m.step} of ${m.steps}` : 'In progress');
   for (const m of model.available) pin(m, 'offer', m.busy ? 'Available after your current job' : 'Available');
@@ -892,7 +894,17 @@ function openMap(viewId, focusPin) { // viewId: another registered planet to bro
     way: G.waypoint?.zone === G.zone ? { ...at(G.waypoint.pos), label: G.waypoint.label } : null };
   const vn = G.veh?.D?.name, here = { name: me.place?.name || (surfaceChart ? surface.name : sp ? orbit.name : P.pos.y < -250 ? 'The deep levels' : P.pos.y > 1600 ? 'Upper atmosphere' : 'Open sky'), indoors: me.indoors, planet: sp ? orbit.name : surface?.name,
     alt: sp ? '' : `Alt ${Math.round(surfaceChart ? P.pos.y : me.y - CITY_FLOOR)} m`, mode: { foot: 'On foot', fly: vn ? `Flying the ${vn}` : 'Flying', drive: vn ? `Driving the ${vn}` : 'Driving', auto: 'Autopilot' }[G.mode] || 'On foot', modeId: G.mode };
-  ui.map({ zone: G.zone, title: orbit?.chartTitle || orbit?.name || surface?.name, places: ps, here, geo, player: { x: me.x, z: me.z, y: me.y, layer: me.layer, heading: h, place: me.place?.id },
+  const missionPins = view || prologue.active ? [] : missionPinsFor(at);
+  const npcs = view || prologue.active ? [] : npcChartRows(currentNpcLocations(missions.npcIdentity), {
+    project: p => standing(G.zone, p, placeAt(p), G.places),
+    locationAt: p => {
+      const site = placeAt(p);
+      const deck = site?.id === ZENITH_ID && hubDistrictAt(p.y - site.cap.pos.y);
+      return deck ? { name: site.name + ' · ' + deck.name } : site;
+    },
+    player: P.pos, zoneName: orbit?.name || surface?.name || 'Veyra', missionPins,
+  });
+  ui.map({ zone: G.zone, npcs, title: orbit?.chartTitle || orbit?.name || surface?.name, places: ps, here, geo, player: { x: me.x, z: me.z, y: me.y, layer: me.layer, heading: h, place: me.place?.id },
     markers: (prologue.active ? prologue.markers().map(m => ({ ...m, kind: 'story', zone: G.zone })) : local ? [local.marker?.()].filter(Boolean).map(m => ({ ...m, zone: G.zone, kind: 'job' })) : [...missions.markers(), ...(op ? [op] : [])].filter(m => m.zone === G.zone)).map((m, i, all) => { const q = at(m.pos); return { x: q.x, z: q.z, y: q.y, layer: q.layer, label: m.label, kind: shown(m.kind), objective: true, active: m.kind === 'story' || (m.kind === 'job' && !all.some(k => k.kind === 'story')) }; }),
     route: q => (G.zone==='space'&&G.mode==='foot'&&pl?.id===ZENITH_ID?zenithDirections(me,q,pl.cap.pos,pl.cap.boxes):null) || chartDirections(q) || apronDirections(me,q) || metroDirections(me,q) || surfaceDirections(me,q) || plan({ zone: G.zone, mode: G.mode, me, g, places: G.places, taxi: far, dest: { x: q.x, y: q.y ?? me.y, z: q.z, place: (q.id && place(q.id)) || (city ? placeAt(V3(q.x, q.y ?? me.y, q.z)) : null) } }),
     filter: G.mapFilter, onFilter: f => { G.mapFilter = f; saveSet(); }, travelLabel: far ? (sp ? 'Skip drive' : 'Take a sky-taxi, 40 cr') : null,
@@ -914,7 +926,7 @@ function openMap(viewId, focusPin) { // viewId: another registered planet to bro
       }
       ui.fade(false, .6);
     }, onClose: () => { G.frozen = false; audio.pause(false); clearEdges(); lock(); },
-    onViewPlanet: id => openMap(id ?? undefined), planets: planetRegistry(G.zone), missionPins: view || prologue.active ? [] : missionPinsFor(at), focusPin, ...(view || {}) });
+    onViewPlanet: id => openMap(id ?? undefined), planets: planetRegistry(G.zone), missionPins, focusPin, ...(view || {}) });
 }
 function openChar(opts) { if (prologue.active || ui.isOpen() || !P.alive) return; coachDid('char'); G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.(); openCharacter(() => { G.frozen = false; audio.pause(false); save(); lock(); clearEdges(); }, opts); }
 function openPause() { if (ui.isOpen()) return; G.frozen = true; audio.pause(true); releaseAll(); document.exitPointerLock?.(); const back = () => { G.frozen = false; audio.pause(false); lock(); clearEdges(); }; let lit; const clutter = on => { if (!on) lit = beacon.visible; beacon.visible = on && lit; };
@@ -1008,10 +1020,12 @@ function radar(h, pl) {
     if (foot && t < .35) continue; // the floor itself, kerbs
     K.push([(b.x0 - p.x) / range, (b.z0 - p.z) / range, w / range, d / range, foot ? (t > 2.4 ? 2 : t > 1.1 ? 1 : 0) : (t > 25 ? 2 : t > -60 ? 1 : 0)]);
   }
-  const add = (at, kind) => { const q = apparentPoint(G.zone, at, P.pos, seenAt), dx = (q.x - p.x) / range, dz = (q.z - p.z) / range, x = dx * c - dz * s, y = -(dx * s + dz * c) * -1; const L = Math.hypot(x, y); B.push({ x: L > .96 ? x / L * .96 : x, y: -(L > .96 ? y / L * .96 : y), kind }); };
+  const add = (at, kind) => { const q = kind === 'npc' ? at : apparentPoint(G.zone, at, P.pos, seenAt), dx = (q.x - p.x) / range, dz = (q.z - p.z) / range, x = dx * c - dz * s, y = -(dx * s + dz * c) * -1; const L = Math.hypot(x, y); B.push({ x: L > .96 ? x / L * .96 : x, y: -(L > .96 ? y / L * .96 : y), kind }); };
   if (foot && active) for (let i = 0; i < active.people.length; i += 1) { const q = active.people[i]; if (!q.down && !q.in && Math.hypot(q.x - p.x, q.z - p.z) < range) add(q, 'civil'); }
+  if (foot && !prologue.active && !S.deck) for (const q of localNpcRadar(p, range, missions.npcIdentity)) add(q.pos, 'npc');
   const radarEntities = new Set();
-  for (const e of G.ents) if (e.alive && (!prologue.active || e.prologue) && e.pos.distanceTo(p) < range * 1.1 && claimEntityMarker(radarEntities, e, G.zone)) add(e.pos, e.faction === 'civil' ? 'civil' : hostile(e, P) ? 'enemy' : 'ally'); for (const m of prologue.active ? prologue.markers() : missions.markers()) if (m?.pos && (prologue.active || m.zone === G.zone) && claimEntityMarker(radarEntities, m.entity, G.zone)) add(m.pos, shown(m.kind || 'story')); const localMarker = !prologue.active && localCampaignFor(G.zone) && (missions.away() || localCampaignFor(G.zone)).marker?.(); if (localMarker) add(localMarker.pos, 'job'); for (const m of prologue.active ? [] : postMarkers()) add(m.pos, m.kind); if (foot) for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && n.pos.distanceTo(p) < range) add(n.pos, 'place'); } if (G.waypoint?.zone === G.zone) add(G.waypoint.pos, 'way');
+  for (const e of G.ents) if (e.alive && (!prologue.active || e.prologue) && e.pos.distanceTo(p) < range * 1.1 && claimEntityMarker(radarEntities, e, G.zone)) add(e.pos, e.faction === 'civil' ? 'civil' : hostile(e, P) ? 'enemy' : 'ally'); for (const m of prologue.active ? prologue.markers() : missions.markers()) if (m?.pos && (prologue.active || m.zone === G.zone) && claimEntityMarker(radarEntities, m.entity, G.zone)) add(m.pos, shown(m.kind || 'story')); const localMarker = !prologue.active && localCampaignFor(G.zone) && (missions.away() || localCampaignFor(G.zone)).marker?.(); if (localMarker) add(localMarker.pos, 'job'); for (const m of prologue.active ? [] : postMarkers()) add(m.pos, m.kind);
+  if (G.waypoint?.zone === G.zone) add(G.waypoint.pos, 'way');
 }
 // ------------------------------------------------------------ loop
 let last = 0, playing = false, musicT = 0, tcam = 0, musPlace, musNext, musHeld = 0;
