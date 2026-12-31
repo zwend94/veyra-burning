@@ -1,5 +1,9 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Buildings and interiors batch 2: orbital facilities, in progress 2026-12-31
+
+Branch `claude/orbital-interiors`. Gives the orbital facilities that share one hangar and back room their own signs, banners, corridor, ceiling and fittings. Touches a new `js/orbit-interiors.js`, `js/main.js` wiring and `tools/buildings/capture-orbit.cjs`. It does not change the shared dock builder, the player capital ships or their budgets. `js/sign-atlas.js` is the same file as in PR #549.
+
 ## Chandra exterior and vegetation — consolidated PR #539/#541
 
 Six original civic façade variants and thirty existing garden roots are improved together without touching buildings' interiors or existing collision. All native source and visual evidence independently reviewed. Shared scene hooks reconciled; exact combined checks required. See [natural assets](docs/NATURAL_ASSETS.md) and QA.
