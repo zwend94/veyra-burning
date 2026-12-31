@@ -4,6 +4,12 @@ The City Beneath is part of owner-approved milestone 7. Chapter 1 and Chapters 2
 
 Written 2026-12-24 on `feature/underground-campaign`, from `main` at `f8e15fc`. Original setting and names only (`CONTRACT.md`, originality rules).
 
+## Living testimony and return consequences
+
+The existing chapter 2–12 and Sprat routes now use the saved choices they already maintain: choice of first witness and Sprat's participation, the parley agreement, Annex evidence, Venn's custody, hearing and watch decisions, named or protected testimony, the last lift, and Sprat's optional page. Later speakers acknowledge those records at the relevant native interaction rather than assuming a single route. The existing damper decision presents the same standing or lift-based eligibility and consequences explicitly. The four original return contacts have distinct responses to each existing ending; Sprat's extra acknowledgment only appears after the saved page choice. Protected testimony is not named in contextual return dialogue or the new public record note. The added journal notes use the existing once-applied choice effect and make evidence/custody/testimony/lift decisions readable after Continue.
+
+This is a presentation-and-journal continuation of the native campaign, not another story runner. Chapter 2–12 and `ug_sprat` IDs, step counts, location targets, payout amounts, choice keys, standing/alignment effects, room recovery, endings and all Hush revelation gates are unchanged. The standalone `tests/city-beneath-narrative.mjs` checks authored outcomes, legacy defaults, privacy and JSON-stable return text; the existing `tests/veyra-campaign.mjs` exercises actual mission-runner choices, three ingress/ending routes and Format-2 checkpoints. Native test evidence is not a claim of physical-device play or deployment.
+
 ## 1. Premise
 
 People at the bottom of Veyra are going missing, and the ones who go are the ones who *hear*. The Listeners built the city's drains and pump halls as one instrument; a few of the people who still live along it can hear it hum, and the Dominion has learned that those people are the cheapest way to finish what the Silencers started. A research programme, the **Quiet Works**, takes them from the floor one at a time, and uses what it takes from them to run a **damper** under the Sump that would silence the Hush city-wide.
