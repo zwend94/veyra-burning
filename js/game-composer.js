@@ -12,11 +12,13 @@ export function createGameComposer(renderer, scene, camera, shaderTier) {
   const composer = new EffectComposer(renderer, colorTarget);
   const sceneTarget = composer.renderTarget2;
   sceneTarget.depthBuffer = true;
-  sceneTarget.samples = shaderTier > 1 ? 4 : 0;
+  sceneTarget.samples = 4; // every tier: tile-based phone GPUs resolve this on chip, and thin edges crawl without it
   sceneTarget.depthTexture = new DepthTexture(4, 4, UnsignedIntType);
   composer.addPass(new RenderPass(scene, camera));
   const cine = new CinePass(shaderTier);
   composer.addPass(cine);
+  // Low ends here: the same pass also tone maps and encodes, so there is one full-screen draw and no bloom chain.
+  if (shaderTier === 0) { composer.oneTarget = true; return { composer, cine }; }
   const bloom = new UnrealBloomPass(new Vector2(256, 256), .4, .5, 1);
   for (const target of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) {
     target.depthBuffer = false;

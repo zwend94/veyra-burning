@@ -210,6 +210,15 @@ assert.ok(actions[0].wall<=8&&actions[0].scale===.5,'severe actual pressure ente
 const moderate=newFrameBudget();let moderateAction=null;
 for(let i=0;i<360&&!moderateAction;i++)moderateAction=observeFrameBudget(moderate,1/30,{eligible:true,playing:true,quality:2,scale:1});
 assert.equal(moderateAction?.scale,.86,'moderate slow-down keeps the existing gradual ladder');
+// Low's finishing pass is the first thing to go, once, at full resolution; the title screen never drops it.
+const lowFinish=newFrameBudget();let first=null;
+for(let i=0;i<360&&!first;i++)first=observeFrameBudget(lowFinish,1/30,{eligible:true,playing:true,quality:0,finish:true,scale:1});
+assert.deepEqual(first,{finish:false,scale:1});
+const lowSevere=newFrameBudget();first=null;
+for(let i=0;i<20&&!first;i++)first=observeFrameBudget(lowSevere,1,{eligible:true,playing:true,quality:0,finish:true,scale:1});
+assert.deepEqual(first,{finish:false,scale:.5});
+const lowTitle=newFrameBudget();
+for(let i=0;i<40;i++)assert.equal(observeFrameBudget(lowTitle,1,{eligible:true,playing:false,quality:0,finish:true,scale:1})?.finish,undefined);
 assert.ok(actions.some(x=>x.scale===.4));assert.ok(actions.some(x=>x.quality===1&&x.scale===.5));
 assert.ok(actions.every(x=>x.scale>=.4));assert.ok(governor.downgrades<=2);
 governor=newFrameBudget();scale=1;

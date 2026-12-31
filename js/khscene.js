@@ -1,3 +1,4 @@
+import { setSkyLight } from './sky-light.js';
 import {indexStaticBatch} from './static-buffers.js';
 import {graphicsLevel} from './graphics-quality.js';
 import {createNaturalSet, fillPatch} from './natural-scatter.js';
@@ -375,7 +376,7 @@ function landmarks(sets, boxes, lamps, rr) {
 // ---------------------------------------------------------------- sky and dust
 function skyDome(U) {
   const m = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U,
-    vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = p.xyww; }',
     fragmentShader: `uniform vec3 uTop, uHor, uSun, uSunCol; uniform float uNight, uTime; varying vec3 vD;
 float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
 float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); float a=h(vec3(i,1.)), b=h(vec3(i+vec2(1,0),1.)), c=h(vec3(i+vec2(0,1),1.)), d=h(vec3(i+1.,1.)); return mix(mix(a,b,f.x), mix(c,d,f.x), f.y); }
@@ -396,8 +397,10 @@ void main(){
   vec3 q = floor(d * 260.); c += step(.9972, h(q)) * uNight * smoothstep(.0, .25, up) * vec3(.9, .92, 1.) * (.4 + .6 * h(q + 3.));
   if (d.y < 0.) c = mix(uHor, uHor * .55, min(1., -d.y * 4.));
   gl_FragColor = vec4(c, 1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
 }` }));
-  m.scale.setScalar(7000); m.frustumCulled = false; m.renderOrder = -10; return m;
+  m.scale.setScalar(4000); m.frustumCulled = false; m.renderOrder = 90; return m; // last of the opaque world, at the far plane: only visible sky is shaded
 }
 function dustCloud() {
   const n = 420, pos = new Float32Array(n * 3), r = mulberry(77); for (let i = 0; i < n; i++) pos.set([(r() - .5) * 60, r() * r() * 9, (r() - .5) * 60], i * 3);
@@ -531,6 +534,7 @@ export function buildScene() {
       if (low) { lights.hemi.intensity *= 1.4 + .9 * night; lights.sun.intensity *= 1 + .5 * night; }
       scene.fog.color.copy(env.fogCol); scene.fog.density = .00072;
       M.night.color.setScalar(.12 + .88 * night); dust.material.color.copy(env.fogCol).multiplyScalar(1.25); dust.material.opacity = .42 * (1 - night * .7);
+      setSkyLight({ zenith: U.uTop.value, horizon: U.uHor.value, ground: _c.set(0x9a5a38).multiplyScalar(1 - night * .75), sun: env.sunDir.value, glow: U.uSunCol.value, glowPower: .5 * (1 - night), gain: 1 + 2.6 * night });
       scene.environmentIntensity = .26 + .16 * (1 - night);
       return (.94 + night * .2) * (low ? 1.12 : 1);
     },

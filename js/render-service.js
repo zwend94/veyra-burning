@@ -25,7 +25,7 @@ const browserViewport = () => ({ width: innerWidth, height: innerHeight, ratio: 
 
 export function createRenderService({ backend, scene, camera, sun, lamps, quality, viewport = browserViewport, onProfile = () => {}, onResize = () => {} }) {
   const { renderer } = backend;
-  let pipeline = null, scale = 1, budget = newFrameBudget(), overrides = {}, adaptiveTier, profile = renderProfile(quality());
+  let pipeline = null, scale = 1, budget = newFrameBudget(), overrides = {}, adaptiveTier, plain = false, profile = renderProfile(quality());
 
   function releasePipeline() {
     if (!pipeline) return;
@@ -42,10 +42,10 @@ export function createRenderService({ backend, scene, camera, sun, lamps, qualit
     onResize(height * pixels);
   }
   function rebuild() {
-    profile = renderProfile(quality(), { ...overrides, shaderTier: adaptiveTier ?? overrides.shaderTier });
-    const { shaderTier, shadowSize, localLights } = profile;
+    profile = renderProfile(quality(), { ...overrides, shaderTier: adaptiveTier ?? overrides.shaderTier, finish: plain ? false : overrides.finish });
+    const { shaderTier, shadowSize, localLights, finish } = profile;
     releasePipeline();
-    if (shaderTier > 0) pipeline = backend.pipeline(scene, camera, shaderTier);
+    if (shaderTier > 0 || finish) pipeline = backend.pipeline(scene, camera, shaderTier);
     const { shadow } = sun, extent = Math.min(shadowSize || 1, renderer.capabilities.maxTextureSize);
     sun.castShadow = shadowSize > 0;
     if (!sun.castShadow || shadow.mapSize.x !== extent) {
@@ -60,6 +60,7 @@ export function createRenderService({ backend, scene, camera, sun, lamps, qualit
   // A new quality choice discards what the frame budget had lowered.
   function reset() {
     adaptiveTier = undefined;
+    plain = false;
     scale = 1;
     budget = newFrameBudget();
     rebuild();
@@ -75,9 +76,10 @@ export function createRenderService({ backend, scene, camera, sun, lamps, qualit
     draw() { if (pipeline) pipeline.draw(); else renderer.render(scene, camera); },
     // Feed one frame to the budget. True when it had to lower shader detail.
     observe(elapsed, state) {
-      const next = observeFrameBudget(budget, elapsed, { ...state, quality: profile.shaderTier, scale });
+      const next = observeFrameBudget(budget, elapsed, { ...state, quality: profile.shaderTier, finish: !!pipeline, scale });
       if (!next) return false;
       scale = next.scale;
+      if (next.finish === false) { plain = true; rebuild(); return true; }
       if (next.quality == null) { resize(); return false; }
       adaptiveTier = next.quality;
       rebuild();

@@ -8,6 +8,7 @@ import {volcanic,EMBER} from './elyndra-geography.js';
 import {elyndraTerrain,elyndraArchitecture,elyndraWater,tickElyndraLook} from './elyndra-look.js';
 import {extendElyndraArchitecture,extendElyndraSkyline} from './elyndra-architecture.js';
 import {sidePoint} from './elyndra-studies.js';
+import {createPlanetSky} from './planet-sky.js';
 import { EDGE, REGIONS, groundHeight, padPoint, researchPoint } from './elyndra-data.js';
 // Flat leaf blades form an irregular, open canopy rather than faceted ball trees.
 function leafCanopy(){const v=[];for(let i=0;i<13;i++){const a=i*2.39996,y=.25+(i%4)*.22,r=.3+i%3*.1,dx=Math.cos(a),dz=Math.sin(a),cx=dx*r,cz=dz*r;const base=[0,y,0],left=[cx-dz*.26,y+.18,cz+dx*.26],right=[cx+dz*.26,y+.18,cz-dx*.26],tip=[dx*1.15,y-.12,dz*1.15],ridge=[dx*.72,y+.24,dz*.72];v.push(...base,...left,...ridge,...left,...tip,...ridge,...tip,...right,...ridge,...right,...base,...ridge);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g;}
@@ -21,11 +22,11 @@ const color=(h,x,z)=>{
 };
 export function buildElyndraScene(){
  const group=new THREE.Group(),boxes=[],regions=[],ownMats=new Set(),fallbacks=new Map(),C=new THREE.Color();
- // The foot camera clips at 9000 m. A 12000 m dome could vanish entirely; keep this enclosure within the far plane even at the surface fence.
- const skyGeo=new THREE.SphereGeometry(4200,24,12),skyPos=skyGeo.attributes.position,skyColor=new Float32Array(skyPos.count*3),horizon=new THREE.Color(0xc5e1db),zenith=new THREE.Color(0x5c9db2);
- for(let i=0;i<skyPos.count;i++)C.copy(horizon).lerp(zenith,Math.max(0,skyPos.getY(i)/4200)).toArray(skyColor,i*3);
- skyGeo.setAttribute('color',new THREE.BufferAttribute(skyColor,3));
- const skyMat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false});ownMats.add(skyMat);const sky=new THREE.Mesh(skyGeo,skyMat);sky.renderOrder=-100;group.add(sky);
+ // Tall sea cumulus and a wide clear zenith; the shared dome draws at the far plane, so no clip distance can cut it.
+ const sky=createPlanetSky({cloud:[.62,.62,1,.9],
+  day:{top:0x2f7fae,hor:0xc3dedd,low:0x4f8f8f,sun:0xfff0d2,lit:0xfdfaf0,shade:0x8fb0bd},
+  dusk:{top:0x35507a,hor:0xe9ab7e,low:0x5a5a68,sun:0xff9a5a,lit:0xf7b48e,shade:0x6a5f80},
+  night:{top:0x0a1424,hor:0x25363f,low:0x101c22,sun:0xb4c6d4,lit:0x43545c,shade:0x141f29}});group.add(sky.mesh);ownMats.add(sky.mesh.material);
  const terrain=new THREE.PlaneGeometry(EDGE*2.25,EDGE*2.25,200,200);terrain.rotateX(-Math.PI/2);const a=terrain.attributes.position,colors=new Uint16Array(a.count*3);
  // Quay floors and lanes are thin slabs on the level settlement plateaus. Draw the terrain a little below them
  // there (collision keeps the true height), or the two surfaces share a plane and flicker.
@@ -238,7 +239,7 @@ k.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:12});k.tor(bx+42,y+29,bz-26,6,.4,glow,{
       fragmentShader:'varying vec2 q;uniform float clock;void main(){float x=q.x-.5-.1*sin(q.y*9.-clock*.65),a=exp(-x*x/(.025+.09*q.y))*(1.-smoothstep(.2,1.,q.y))*smoothstep(0.,.09,q.y);a*=.56+.44*sin(q.y*17.-clock*.58+sin(q.x*12.));gl_FragColor=vec4(.73,.70,.68,max(0.,a)*.46);\n#include <colorspace_fragment>\n}'});
     ownMats.add(mat);const vent=new THREE.Mesh(geo,mat);vent.name='geothermal-steam';vent.renderOrder=1;local.add(vent);
   }
-  local.add(k.build({cast:false,receive:true,mat:mineral,staticBuffers:true,pack:true}));group.add(local);
+  local.add(k.build({cast:true,receive:true,mat:mineral,staticBuffers:true,pack:true}));group.add(local);
   // The whole settlement formerly disappeared at a 380 m horizontal radius,
   // blanking the other islands on arrival. A single tiny batched skyline per
   // region preserves native silhouettes without mounting full scene detail.
@@ -266,5 +267,5 @@ k.cyl(bx+42,y+22,bz-26,0,10,10,roof,{seg:12});k.tor(bx+42,y+29,bz-26,6,.4,glow,{
  const harbour=buildHarbour(mineral,boxes,ownMats);group.add(harbour.group);
  function update(camera,time=0){tickElyndraLook(time);archipelago.update(camera,time);harbour.update(camera);for(const {r,local,far} of regions){local.visible=!camera||Math.hypot(camera.x-r.x,camera.z-r.z)<380;far.visible=!local.visible;const steam=local.getObjectByName('geothermal-steam');if(steam)steam.material.uniforms.clock.value=time%3600;const birds=local.getObjectByName('tidewings');if(birds){birds.position.set(r.x+42+Math.sin(time*.12)*32,r.y+13+Math.sin(time*.7)*1.8,r.z+30+Math.cos(time*.12)*26);birds.rotation.y=time*.12;}}}
  function dispose(){group.removeFromParent();const seen=new Set();group.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry&&!seen.has(o.geometry)){seen.add(o.geometry);o.geometry.dispose();}});for(const mat of ownMats)mat.dispose();}
- return {group,boxes,regions,finePatches,archipelago,harbour,renderedHeight,fallbacks,update,dispose};
+ return {group,sky,boxes,regions,finePatches,archipelago,harbour,renderedHeight,fallbacks,update,dispose};
 }

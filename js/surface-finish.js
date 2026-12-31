@@ -64,8 +64,9 @@ if(vFinishAmount>.001){
   vec3 n=abs(cross(dFdx(vFinishP),dFdy(vFinishP))); n/=max(length(n),1e-7);
   vec2 u=n.y>.6?vFinishP.xz:(n.x>n.z?vFinishP.zy:vFinishP.xy);
   vec2 g=u/vec2(${num(p.cell[0])},${num(p.cell[1])});
+  vec2 aa=max(fwidth(g),vec2(.0001)); // before the stagger: its jump would break the joints into dashes
   g.x+=mod(floor(g.y),2.)*${num(p.stagger)};
-  vec2 f=fract(g), aa=max(fwidth(g),vec2(.0001));
+  vec2 f=fract(g);
   float fade=1.-smoothstep(.12,.46,max(aa.x,aa.y));
   float k=fade*vFinishAmount, width=${num(p.width)};
   vec2 edge=min(f,1.-f);
@@ -82,7 +83,7 @@ if(vFinishAmount>.001){
 }`)
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+vfVariation,0.,1.);');
   };
-  material.customProgramCacheKey=()=> 'native-finish-v1:'+profile;
+  material.customProgramCacheKey=()=> 'native-finish-v2:'+profile;
   material.needsUpdate=true;
   return material;
 }

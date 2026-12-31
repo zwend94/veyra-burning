@@ -1,4 +1,5 @@
 // Veyra: endless streamed city, sky, day cycle and air traffic.
+import { setSkyLight } from './sky-light.js';
 import { THREE, G, V3, Kit, rng, hash2, clamp, lerp, smooth, C, mats, textTexture } from './core.js';
 import { roots, addProvider } from './world.js';
 import { trafficGeos } from './ships.js';
@@ -471,6 +472,8 @@ const KEY = [ // e = sun elevation; top, horizon, low(depths), sun, sunI, hemiI,
   [0.35, 0x3f7f9c, 0xdcc3a0, 0x8a5a38, 0xffe2b8, 3.1, 1.15, 0.95],
   [1.0, 0x3a86a8, 0xcfd2c4, 0x8a6a4c, 0xfff2dc, 3.4, 1.25, 0.92],
 ].map(k => [k[0], ...k.slice(1, 5).map(c => new THREE.Color(c)), ...k.slice(5)]);
+// What a hull reflects in orbit: near-black sky, the lit limb of a world and one hard star.
+const ORBIT = { zenith: new THREE.Color(0x141c28), horizon: new THREE.Color(0x4d6078), ground: new THREE.Color(0x5a4636), glow: new THREE.Color(0xfff0dc) };
 const _a = new THREE.Color(), _b = new THREE.Color();
 export function updateSky(lights, camPos, dt, alt) {
   env.t = (env.t + dt / 1500) % 1;
@@ -492,8 +495,10 @@ export function updateSky(lights, camPos, dt, alt) {
   if (inSpace) lights.dir.copy(STAR.dir), env.sunDir.value.copy(lights.dir), skyU.uSunCol.value.set(STAR.color);   // one star in every orbit, whatever the hour below
   else { lights.dir.copy(env.sunDir.value); if (lights.dir.y < .12) { if (el < -.08) lights.dir.set(-.45, .75, -.48).normalize(); else lights.dir.y = .12, lights.dir.normalize(); } }
   lights.hemi.intensity = inSpace ? .75 : lerp(A[6], B[6], t) * 1.55; lights.hemi.color.copy(inSpace ? _a.set(0x93a8c4) : _a.copy(skyU.uTop.value).lerp(skyU.uHor.value, .55).offsetHSL(0, 0, .12)); lights.hemi.groundColor.copy(inSpace ? _a.set(0x5a3a2a) : skyU.uLow.value).multiplyScalar(1.1);
-  const low = G.quality === 0 && !inSpace;
+  const low = env.plain && !inSpace;
   if (low) { const n = env.night.value; lights.hemi.intensity *= 1.45 + 1.1 * n; lights.sun.intensity *= 1 + .7 * n; lights.hemi.color.lerp(_a.set(0x93a8c4), .45 * n); lights.hemi.groundColor.lerp(lights.hemi.color, .25 + .2 * n); }
+  if (inSpace) setSkyLight({ zenith: ORBIT.zenith, horizon: ORBIT.horizon, ground: ORBIT.ground, sun: env.sunDir.value, glow: ORBIT.glow });
+  else setSkyLight({ zenith: skyU.uTop.value, horizon: env.fogCol, ground: skyU.uLow.value, sun: env.sunDir.value, glow: skyU.uSunCol.value, glowPower: .5 * (1 - env.night.value) * (1 - deep), gain: 1 + 2.6 * env.night.value });
   urbanU.uNight.value = env.night.value; urbanU.uWet.value = env.wet || 0;
   return lerp(A[7], B[7], t) * (low ? 1.14 : 1) * localAir(camPos, lights);
 }

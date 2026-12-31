@@ -162,7 +162,7 @@ export function buildHarbour(mineral,boxes,owned){
   k.cyl(x+1.7,y+2,z+.4,.04,.05,1.6,C.dark,{seg:5,flat:true});k.box(x+1.7,y+2.9,z+.4,.34,.34,.34,C.amber,{glow:1});
  }
 
- const detail=k.build({cast:false,receive:true,mat:mineral,staticBuffers:true,pack:true});detail.name='Emberstrand quay, halls and furnished rooms';
+ const detail=k.build({cast:true,receive:true,mat:mineral,staticBuffers:true,pack:true});detail.name='Emberstrand quay, halls and furnished rooms';
  const signs=signMesh(owned);detail.add(signs);
  const distant=far.build({cast:false,receive:false,mat:mineral,staticBuffers:true,pack:true});distant.name='Emberstrand coastal silhouette';
  group.add(detail,distant);

@@ -26,13 +26,16 @@ for (level = 0; level < 4; level++) {
   view.reset();
   const want = renderProfile(level);
   assert.deepEqual(view.profile, want, `quality ${level} keeps its profile`);
-  assert.equal(!!view.composer, want.shaderTier > 0); assert.equal(!!view.cine, want.shaderTier > 0);
+  assert(view.composer && view.cine, 'every quality, Low included, has the shared finishing pass');
   assert.equal(sun.castShadow, want.shadowSize > 0); assert.equal(sun.shadow.mapSize.x, Math.min(want.shadowSize || 1, 4096));
   assert.equal(lamps.filter(l => l.visible).length, Math.min(3, want.localLights));
   assert.deepEqual(calls.size.at(-1), [800, 400, Math.min(3, want.pixelRatio)]); assert.equal(camera.aspect, 2);
 }
 assert.equal(calls.made - calls.disposed, 1, 'only the live pipeline is kept'); assert.equal(calls.passes, calls.disposed * 2);
-view.draw(); assert.equal(calls.draw, 1); level = 0; view.reset(); view.draw(); assert.equal(calls.render, 1); assert.equal(calls.made, calls.disposed);
+view.draw(); assert.equal(calls.draw, 1); 
+// Without the finishing pass Low draws straight to the canvas and keeps no target.
+level = 0; view.configure({ finish: false }); assert.equal(view.composer, null); assert.equal(view.cine, null);
+view.draw(); assert.equal(calls.render, 1); assert.equal(calls.made, calls.disposed); view.configure();
 assert.equal(view.configure({ shaderTier: 1 }).shaderTier, 1); assert(view.composer);
 view.setScale(.5); assert.equal(calls.size.at(-1)[2], Math.min(3, view.profile.pixelRatio) * .5); assert.equal(view.scale, .5);
 view.configure(); assert.equal(view.scale, 1); assert.equal(view.profile.shaderTier, renderProfile(0).shaderTier);
@@ -41,6 +44,12 @@ level = 2; view.reset(); let lowered = false, lowest = 1;
 for (let i = 0; i < 4000 && !lowered; i++) { lowered = view.observe(.08, { eligible: true, playing: true }); lowest = Math.min(lowest, view.scale); }
 assert(lowered, 'the budget lowers shader detail'); assert(lowest < 1, 'resolution goes first'); assert(view.profile.shaderTier < renderProfile(2).shaderTier);
 view.reset(); assert.equal(view.profile.shaderTier, renderProfile(2).shaderTier); assert.equal(view.scale, 1);
+// Low sheds the finishing pass before any resolution, keeps shedding resolution after it, and a new choice brings the pass back.
+level = 0; view.reset(); assert(view.composer); lowered = false;
+for (let i = 0; i < 400 && !lowered; i++) lowered = view.observe(1 / 30, { eligible: true, playing: true });
+assert(lowered); assert.equal(view.composer, null, 'a slow phone loses the pass'); assert.equal(view.scale, 1, 'and keeps its resolution');
+for (let i = 0; i < 400 && view.scale === 1; i++) view.observe(1 / 30, { eligible: true, playing: true });
+assert(view.scale < 1); assert.equal(view.composer, null); view.reset(); assert(view.composer); assert.equal(view.scale, 1);
 view.dispose(); assert.equal(calls.made, calls.disposed); assert(resized > 0); assert.equal(view.backend, 'stub');
 console.log('render service: tiers, targets, budget and disposal ok');
 process.exit(0);

@@ -225,7 +225,9 @@ mats.hull.onBeforeCompile = s => {
 varying vec3 vOP; varying vec3 vON;
 float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+1.),f.x),f.y);}
-float plate(vec2 u,float s,out float seam){u/=s;float r=floor(u.y);u.x+=hh(vec2(r,3.))*4.;vec2 k=vec2(1.7+hh(vec2(r,9.))*1.6,1.);vec2 g=vec2(u.x/k.x,u.y);vec2 f=fract(g);vec2 w=fwidth(g)+1e-5;vec2 e=min(f,1.-f)*k;float ww=max(w.x*k.x,w.y);float fade=1.-smoothstep(.12,.6,ww);seam=(1.-smoothstep(.018,.018+ww*1.3,min(e.x,e.y)))*fade;return mix(.5,hh(floor(g)),fade);}`)
+// Joint width comes from the coordinate before rows are staggered: across a row edge the staggered one jumps, its derivative
+// explodes and the joint breaks into dashes.
+float plate(vec2 u,float s,out float seam){u/=s;vec2 du=fwidth(u);float r=floor(u.y);u.x+=hh(vec2(r,3.))*4.;vec2 k=vec2(1.7+hh(vec2(r,9.))*1.6,1.);vec2 g=vec2(u.x/k.x,u.y);vec2 f=fract(g);vec2 w=du/k+1e-5;vec2 e=min(f,1.-f)*k;float ww=max(w.x*k.x,w.y);float fade=1.-smoothstep(.12,.6,ww);seam=(1.-smoothstep(.018,.018+ww*1.3,min(e.x,e.y)))*fade;return mix(.5,hh(floor(g)),fade);}`)
     .replace('#include <color_fragment>', `#include <color_fragment>
 {vec3 a=abs(vON);vec2 u=a.y>.6?vOP.xz:(a.x>a.z?vOP.zy:vOP.xy);float s1,s2;float p=plate(u,3.,s1),q=plate(u+37.,14.,s2);
 diffuseColor.rgb*=(.84+.2*p)*(.88+.22*q)*(1.-.45*s1)*(1.-.5*s2);

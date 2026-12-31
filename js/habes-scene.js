@@ -11,16 +11,15 @@ import {buildRegions} from './habes-regions.js';
 import {buildHabesGround} from './habes-terrain.js';
 import {habesStone} from './habes-look.js';
 import {indexStaticBatch} from './static-buffers.js';
+import {createPlanetSky} from './planet-sky.js';
 const C={stone:0xe6dcc3,trim:0xb19a61,jade:0x356c65,night:0x29444c,roof:0x254941,grass:0x50754d,water:0x3b9d9d,pave:0xbab6a3};
 export function buildHabesScene(){
  const group=new THREE.Group(),boxes=[],K=new Kit(),o={flat:true},ownedMaterials=[],fallbacks=new Map();
- // Habes has a local coastal sky rather than inheriting the industrial city
- // dome. Its colour follows the shared world clock, and the enclosure stays
- // inside the foot-camera range. One mesh, no texture or additional effects.
- const skyGeo=new THREE.SphereGeometry(4200,24,12),skyPos=skyGeo.attributes.position,skyColors=new Float32Array(skyPos.count*3),skyC=new THREE.Color(),horizon=new THREE.Color(0xc5dfd8),zenith=new THREE.Color(0x5189a5),low=new THREE.Color(0xa6c9ca);
- for(let i=0;i<skyPos.count;i++){const f=skyPos.getY(i)/4200;skyC.copy(horizon).lerp(f>=0?zenith:low,Math.abs(f));skyC.toArray(skyColors,i*3);}
- skyGeo.setAttribute('color',new THREE.BufferAttribute(skyColors,3));
- const skyMat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,depthWrite:false,fog:false}),sky=new THREE.Mesh(skyGeo,skyMat),dayTint=new THREE.Color(0xffffff),nightTint=new THREE.Color(0x354761);sky.renderOrder=-100;group.add(sky);ownedMaterials.push(skyMat);
+ // Habes has a local coastal sky rather than the industrial city's: high streaked cloud over a pale marine horizon.
+ const sky=createPlanetSky({cloud:[.62,.8,.42,.9],
+  day:{top:0x3576ab,hor:0xbfd3d6,low:0x8fb4b4,sun:0xffecc8,lit:0xfffaf0,shade:0xa3b6c2},
+  dusk:{top:0x3c4d80,hor:0xefb07f,low:0x6f6470,sun:0xffa062,lit:0xffc29a,shade:0x776a8c},
+  night:{top:0x0b1529,hor:0x2a3a4e,low:0x141e2a,sun:0xb2bfdb,lit:0x45526a,shade:0x182132}});group.add(sky.mesh);
  const box=(x,y,z,w,h,d,c,solid=true)=>{
    K.box(x,y,z,w,h,d,c,o);
    if(solid)boxes.push({x0:x-w/2,x1:x+w/2,y0:y-h/2,y1:y+h/2,z0:z-d/2,z1:z+d/2});
@@ -273,11 +272,11 @@ export function buildHabesScene(){
  return {
   group,boxes,fallbacks,
   update(pos){if(!disposed&&pos){nat.setQuality(G.quality??2);nat.update(pos);}},
-  setNight(n){skyMat.color.lerpColors(dayTint,nightTint,Math.max(0,Math.min(1,n)));},
+  sky,
   dispose(){
    if(disposed)return;
    disposed=true;
-   nat.dispose();
+   nat.dispose();sky.dispose();
    group.removeFromParent();
    group.traverse(m=>m.geometry?.dispose());
    for(const material of ownedMaterials){material.map?.dispose();material.dispose();}
