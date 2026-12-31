@@ -13,12 +13,14 @@ import { orbitFor, surfaceFor, allPlanets } from './universe.js';
 import { ownedShips, ownsShip, vehicleRoster } from './vehicle-state.js';
 import { groundFor } from './ground.js';
 import * as Cars from './garage.js';
+import { squadronPage } from './fleet-yard.js';
+import { tierLabel } from './capital-command.js';
 import { $, button, openSheet } from './sheet.js';
 import { CAPITAL_HULLS } from './capital-catalog.js';
 import { CAPITAL_AVAILABLE, capitalOffer, capitalYard, capitalDeploymentOffer, activeCapital, capitalStoredLocation, capitalOrbitName } from './capital-state.js';
 
 const hex = n => '#' + n.toString(16).padStart(6, '0');
-const TABS = { fleet: 'Fleet', paint: 'Paint', mods: 'Modules', yard: 'Shipyard', garage: 'Garage' };
+const TABS = { fleet: 'Fleet', paint: 'Paint', mods: 'Modules', yard: 'Shipyard', squadron: 'Squadron', garage: 'Garage' };
 const ROWS = [['speed', 'Top speed', ' m/s'], ['boost', 'Boost', ' m/s'], ['boostTime', 'Boost endurance', ' s'], ['accel', 'Pickup', ''], ['turn', 'Turn', ''], ['hull', 'Hull', ''], ['shield', 'Shield', ''], ['dps', 'Guns', '/s'], ['range', 'Gun reach', ' m'], ['missiles', 'Missiles', ''], ['hold', 'Cargo hold', '']];
 // What fittings can move beyond the headline bars: listed once a fitting changes them. A final 1 means lower is better.
 const FINE = [['recharge', 'Boost refill', ' s', 1], ['roll', 'Roll wait', ' s', 1], ['shotHeat', 'Heat per shot', '%', 1], ['cooling', 'Gun cooling', '%'], ['regen', 'Shield refill', '%/s'], ['delay', 'Shield wait', ' s', 1],
@@ -254,12 +256,12 @@ export function openHangar(tab = 'fleet') {
       $('p','note',body,'The capital vessel remains in your private orbital berth. Find it on the chart; approach and dock normally in your current spacecraft.');
       for (const id of CAPITAL_AVAILABLE) {
         const d=CAPITAL_HULLS[id], offer=capitalOffer(G,id,pl), card=$('div','card',body), title=$('b','',card);
-        $('span','',title,d.name+' • '+d.tier);$('span','',title,offer.owned?'Owned':offer.price.toLocaleString()+' cr');
+        $('span','',title,d.name+' • '+tierLabel(d.tier));$('span','',title,offer.owned?'Owned':offer.price.toLocaleString()+' cr');
         $('p','',card,d.role);$('small','',card,d.deck+' • private orbital berth');
-        $('small','',card,'Available now: walkable berth, hangar and bridge-command passage. Manual flight, passenger/cargo services, crew and upkeep are planned.');
+        $('small','',card,'Flown from her own bridge. Modules, fighters, escorts and repairs are on the Squadron page.');
         if(!offer.ok&&!offer.owned)$('small','',card,offer.why);
         if(offer.owned){const status=capitalDeploymentOffer(G,id,pl);$('small','',card,id===activeCapital(G)?'Deployed':('Stored in '+capitalOrbitName(capitalStoredLocation(G,id))));if(status.ok)button(card,'Deploy stored hull','btn small','deploy-capital-'+id,()=>{if(G.api.deployCapital?.(id,pl)){audio.sfx('dock');G.api.save();ui.toast(d.name+' is deployed.','good');}else audio.sfx('deny');draw();});}
-        const b=button(card,offer.owned?'Owned':`Purchase ${d.tier}`,'btn small','buy-capital-'+id,()=>{
+        const b=button(card,offer.owned?'Owned':`Purchase ${tierLabel(d.tier).toLowerCase()}`,'btn small','buy-capital-'+id,()=>{
           if(b.disabled)return;
           const result=G.api.buyCapital?.(id,pl);
           if(!result?.ok){audio.sfx('deny');ui.toast(result?.why||'Capital berth unavailable.','info');draw();return;}
@@ -268,6 +270,11 @@ export function openHangar(tab = 'fleet') {
         b.disabled=!offer.ok;
       }
     }
+  }
+  // The live squadron is written down before anything changes and read again afterwards.
+  function squadron() {
+    G.armada?.keep();
+    squadronPage(body, view, pl, r => { if (r) { audio.sfx(r.ok ? 'buy' : 'deny'); if (r.ok) { G.armada?.reread(); G.api.save(); } else if (r.why) ui.toast(r.why, 'info'); } draw(); });
   }
   function garage() {
     const g = Cars.garage(), v = Cars.waiting(), done = (ok, words) => { audio.sfx(ok ? 'buy' : 'deny'); if (ok) { G.api.save(); if (words) ui.toast(words, 'good'); } draw(); };
@@ -318,7 +325,7 @@ export function openHangar(tab = 'fleet') {
   const draw = () => sh.redraw(body, () => {
     sub.textContent = `${pl ? pl.name + '. ' : ''}${G.credits} cr`;
     view.try = null;
-    ({ fleet, paint, mods, yard: shipyard, garage })[view.tab]();
+    ({ fleet, paint, mods, yard: shipyard, squadron, garage })[view.tab]();
     side_();
   });
   const show = t => { if (t !== 'yard' && !owns(view.sel)) view.sel = G.ship; body.scrollTop = 0; draw(); };

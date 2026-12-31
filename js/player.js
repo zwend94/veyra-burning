@@ -26,6 +26,7 @@ import { plumeGeometry, plumeFor, beacons, tickPlume } from './ship-finish.js';
 import { anchors } from './ship-fittings-art.js';
 import { cockpit } from './cockpits.js';
 import { emit } from './combat-events.js';
+import { deck } from './capital-frame.js';
 
 const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), Z = V3(0, 0, 1), QI = new THREE.Quaternion();
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -203,7 +204,7 @@ export function enter(v) {
   G.veh = v; v.parked = false; v.thr = 0; v.cruise = v.hand = 0; v.vel.set(0, 0, 0); G.mode = 'fly'; if (inp.touch && !G.flags.met_lever) { G.flags.met_lever = 1; ui.toast('Speed slider sets the throttle. Hold Boost for a burst', 'info'); } P.aim = 0; camS.q.copy(cam.quaternion); inp.stick.x = inp.stick.y = 0; audio.sfx('dock'); audio.engine(true, 0, v.type === 'wasp' ? 'bike' : v.type === 'skycar' ? 'car' : 'ship');
   if (!v.car && (v.type === 'wasp' || v.type === 'skycar')) { v.inner.add(rig); rig.position.set(v.type === 'skycar' ? -.42 : 0, v.D.seatY - (v.type === 'wasp' ? .62 : .53), v.type === 'skycar' ? .35 : .25); rig.rotation.set(0, Math.PI, 0); rig.visible = true; } else rig.visible = false;
   const pl = G.api.placeAt(v.pos);
-  if (orbitFor(v.zone) && pl?.cap) { const m = pl.mouth; path(pl.flightPath?.(v,pl,true)||[v.pos.clone(), V3(v.pos.x, v.pos.y + 5, v.pos.z), V3(m.x, m.y, m.z), V3(m.x, m.y + 10, m.z + 330)], pl.flightPath?5:3.6, new THREE.Quaternion().setFromAxisAngle(UP, Math.PI), () => { G.mode = 'fly'; v.thr = .5; v.vel.set(0, 0, 60); }); }
+  if (orbitFor(v.zone) && pl?.cap) { const m = pl.mouth; if (pl === deck.berth?.pl) deck.riding = true; path(pl.flightPath?.(v,pl,true)||[v.pos.clone(), V3(v.pos.x, v.pos.y + 5, v.pos.z), V3(m.x, m.y, m.z), V3(m.x, m.y + 10, m.z + 330)], pl.flightPath?5:3.6, new THREE.Quaternion().setFromAxisAngle(UP, Math.PI), () => { G.mode = 'fly'; v.thr = .5; v.vel.set(0, 0, 60); if (deck.riding) { deck.launch(v); camS.q.premultiply(deck.q); sync(v); } }); }
   else if (!G.flags.flown) { G.flags.flown = 1; ui.toast(inp.touch ? 'Stick to steer. Boost to go faster.' : 'Space to rise, W for throttle, mouse to steer', 'info'); }
 }
 // ------------------------------------------------------------ hijacking
@@ -241,7 +242,7 @@ function tryLand() {
   const yaw = new THREE.Euler().setFromQuaternion(v.q, 'YXZ').y; path([v.pos.clone(), V3(v.pos.x, lerp(v.pos.y, g + v.D.rest, .5), v.pos.z), V3(v.pos.x, g + v.D.rest, v.pos.z)], clamp((v.pos.y - g) / 14, .7, 2.4), new THREE.Quaternion().setFromAxisAngle(UP, yaw), leave);
 }
 export const canDock = pl => dockDecision(pl, G).ok;
-function dockAt(pl) { const v = G.veh, p = pl.pads[0], m = pl.mouth, side = v.pos.z < m.z + 60; const pts = [v.pos.clone()]; if (side) pts.push(V3(m.x + Math.sign(v.pos.x - m.x || 1) * 130, m.y, m.z + 60)); pts.push(V3(m.x, m.y + 4, m.z + 170), V3(m.x, m.y, m.z), V3(p.x, p.y + v.D.rest + 2, p.z + 3), V3(p.x, p.y + v.D.rest, p.z)); audio.sfx('dock'); ui.toast(`${pl.name}: docking computer has you`, 'info'); path(pl.flightPath?.(v,pl,false)||pts, pl.flightPath?8:side ? 6 : 4.6, new THREE.Quaternion(), leave); }
+function dockAt(pl) { if (pl === deck.berth?.pl) { deck.board(G.veh); camS.q.premultiply(deck.qi); } const v = G.veh, p = pl.pads[0], m = pl.mouth, side = v.pos.z < m.z + 60; const pts = [v.pos.clone()]; if (side) pts.push(V3(m.x + Math.sign(v.pos.x - m.x || 1) * 130, m.y, m.z + 60)); pts.push(V3(m.x, m.y + 4, m.z + 170), V3(m.x, m.y, m.z), V3(p.x, p.y + v.D.rest + 2, p.z + 3), V3(p.x, p.y + v.D.rest, p.z)); audio.sfx('dock'); ui.toast(`${pl.name}: docking computer has you`, 'info'); path(pl.flightPath?.(v,pl,false)||pts, pl.flightPath?8:side ? 6 : 4.6, new THREE.Quaternion(), leave); }
 export function skipTo(pos, r, name, heading = pos, arrival, transferPlanet) {
   const v = G.veh; if (!v || !orbitFor(G.zone) || G.mode !== 'fly') return; if (!transferPlanet && v.pos.distanceTo(pos) < r + 1500) { ui.toast('Too close to skip', 'bad'); return; }
   const dst = arrival?.clone() ?? V3().copy(v.pos).sub(pos).normalize().multiplyScalar(r + 750).add(pos);
@@ -275,7 +276,7 @@ function fly(dt) {
   if (D.space && !space && v.vel.length() > 70) { if ((v.sk = (v.sk || 0) - dt) <= 0) { v.sk = .12; let m = 99; for (const k of solid(v.pos.x, v.pos.y, v.pos.z, 22)) { if (k.foot) continue; m = Math.min(m, Math.hypot(Math.max(k.x0 - v.pos.x, 0, v.pos.x - k.x1), Math.max(k.y0 - v.pos.y, 0, v.pos.y - k.y1), Math.max(k.z0 - v.pos.z, 0, v.pos.z - k.z1))); } v.skim = m < 20; } if (v.skim) { v.boost = Math.min(1, v.boost + dt * .3); P.skimT = (P.skimT || 0) + dt; if (P.skimT > .8 && !G.flags.skim) { G.flags.skim = 1; ui.toast('Close flying refills your boost', 'good'); } } } else v.skim = false;
   const lift = ((down('jump') ? 1 : 0) - (down('down') ? 1 : 0)) * (space ? 40 : 26); a.copy(F).applyQuaternion(v.q).multiplyScalar(busy ? v.vel.length() : target); a.addScaledVector(space ? b.copy(UP).applyQuaternion(v.q) : UP, lift);
   v.vel.lerp(a, 1 - Math.exp(-D.accel * (v.flip ? .3 : 1) * dt)); v.pos.addScaledVector(v.vel, dt);
-  const h = pushOut(v.pos, D.r * .55);
+  const h = pushOut(v.pos, D.r * .55) || deck.pushOut(v.pos, D.r * .55) || (space && G.armada?.pushOut(v.pos, D.r * .55));
   if (h) { const into = -v.vel.dot(h.n); if (into > 0) { v.vel.addScaledVector(h.n, into * 1.15); v.vel.multiplyScalar(1 - Math.min(.3, into * .012)); if (into > 14) { const dm = Math.min(42, (into - 12) * .42) * D.ram; if (!(G.time - (P.lastBump ?? -9) < .8)) { P.lastBump = G.time; P.hit(dm, null, a.copy(h.n).negate()); } sparks(b.copy(v.pos).addScaledVector(h.n, -D.r * .5), 16, 0xffc070, 24, .5, .5, 9); audio.sfx('hit'); v.thr = Math.min(v.thr, .4); } }
     // slide the nose along the wall so a scrape never pins the ship
     b.copy(F).applyQuaternion(v.q); const nd = b.dot(h.n); if (nd < 0) { b.addScaledVector(h.n, -nd * 1.12); if (b.lengthSq() < .05) b.copy(UP).addScaledVector(h.n, .3); b.normalize(); c.copy(F).applyQuaternion(v.q); v.q.premultiply(q1.setFromUnitVectors(c, b).slerp(QI, Math.exp(-3.2 * dt))); } }
@@ -303,7 +304,7 @@ function fly(dt) {
   if ((hit('missile') || hit('aim')) && D.missiles && !busy) { if (v.missiles <= 0) audio.sfx('empty'); else { v.missiles--; v.mr = 0; aimDir(d); a.copy(v.pos).addScaledVector(b.copy(UP).applyQuaternion(v.q), -1.5); bolt(a, d, 160 + sp, { dmg: own(v, 'missileDmg', 95 * (1 + .2 * u.missile) * D.warhead), own: P, fac: 'player', col: 0xffd9a0, w: .5, len: 3, life: 7, home: G.lock >= 1 ? t : null, turn: 3.4, boom: 22, trail: 0xff8a3a }); audio.sfx('missile'); G.lock = 0; } }
   if (hit('target')) cycleTarget(); if (hit('view')) setCockpit(!cockpitOn); if (hit('skip')) { if (space) G.api.openMap(); else ui.toast('The skip drive only works in orbit. Climb.', 'info'); }
 }
-export function cycleTarget() { aimDir(d); let best = null, bs = -9; for (const e of G.ents) { if (!e.alive || G.prologueActive && !e.prologue || e === G.target || e.inv || e.kind === 'troop') continue; a.copy(e.pos).sub(G.veh.pos); const L = a.length(); if (L > (e.kind === 'sub' ? 3000 : 5000) * G.veh.D.sensor) continue; const s = a.divideScalar(L).dot(d) * 2 - L / 5000 + (hostile(e, P) ? .8 : 0) - (e.type === 'turret' ? .15 : 0); if (s > bs) { bs = s; best = e; } } if (best) { G.target = best; G.lock = 0; audio.sfx('ui'); } }
+export function cycleTarget() { aimDir(d); let best = null, bs = -9; for (const e of G.ents) { if (!e.alive || G.prologueActive && !e.prologue || e === G.target || e.inv || e.kind === 'troop' || e.faction === 'player') continue; a.copy(e.pos).sub(G.veh.pos); const L = a.length(); if (L > (e.kind === 'sub' ? 3000 : 5000) * G.veh.D.sensor) continue; const s = a.divideScalar(L).dot(d) * 2 - L / 5000 + (hostile(e, P) ? .8 : 0) - (e.type === 'turret' ? .15 : 0); if (s > bs) { bs = s; best = e; } } if (best) { G.target = best; G.lock = 0; audio.sfx('ui'); } }
 function skipTick(dt) {
   const s = G.skip, v = G.veh; if (!s) return; s.t += s.t < 3.6 ? dt * (1.4 / own(v, 'skipCharge', v.D.spool)) : dt;
   // the drive noses at where it is going: for another world, the planet as it hangs in this sky
@@ -359,7 +360,7 @@ export function camera(dt) {
   if (G.mode === 'foot') {
     const cp = Math.cos(P.camPitch); d.set(-Math.sin(P.camYaw) * cp, Math.sin(P.camPitch), -Math.cos(P.camYaw) * cp); const dist = lerp(3.7, 1.75, P.aim); camS.side = lerp(.5, .62, P.aim);
     a.copy(P.body.p); camS.y = Math.abs((camS.y ?? a.y) - a.y) > 2 ? a.y : damp(camS.y ?? a.y, a.y, 22, dt); a.y = camS.y + 1.62; b.set(Math.cos(P.camYaw), 0, -Math.sin(P.camYaw)); const s = Math.min(camS.side, raycast(a, b, camS.side + .25) - .25); a.addScaledVector(b, Math.max(0, s)); b.copy(d).negate(); const L = Math.min(dist, raycast(a, b, dist + .3) - .28); camS.d = L < camS.d ? Math.max(.25, L) : damp(camS.d, L, 7, dt);
-    cam.position.copy(a).addScaledVector(b, camS.d); a.copy(cam.position).add(d); cam.up.set(0, 1, 0); cam.lookAt(a); fov = lerp(64, 48, P.aim) + clamp(P.vel.length() - 6, 0, 3); rig.visible = camS.d > .75 && P.alive !== null; sh *= .12; if (cam.near !== .12 || cam.far !== 9000) { cam.near = .12; cam.far = 9000; cam.updateProjectionMatrix(); }
+    cam.position.copy(a).addScaledVector(b, camS.d); a.copy(cam.position).add(d); cam.up.set(0, 1, 0); cam.lookAt(a); fov = lerp(64, 48, P.aim) + clamp(P.vel.length() - 6, 0, 3); rig.visible = camS.d > .75 && P.alive !== null; sh *= .12; const [n, f] = deck.aboard ? [.2, 130000] : [.12, 9000]; if (cam.near !== n || cam.far !== f) { cam.near = n; cam.far = f; cam.updateProjectionMatrix(); }
   } else if (G.veh) {
     const v = G.veh, D = v.D; camS.q.slerp(v.q, 1 - Math.exp(-(cockpitOn ? 30 : 6.5) * dt)); if (G.mode === 'auto') camS.q.slerp(v.q, 1 - Math.exp(-3 * dt));
     if (cockpitOn) { cam.position.set(0, D.seatY + .75, -.6).applyQuaternion(v.q).add(v.pos); cam.quaternion.copy(v.q).multiply(q1.setFromAxisAngle(Z, v.bank * .35)); }
@@ -375,7 +376,7 @@ export function interaction() {
   if (G.mode === 'fly') {
     const v = G.veh; if (G.skip) return null; for (const h of G.handles) if (!h.footOnly && h.zone === G.zone && surfaceFor(G.zone)?.flightHandles !== false && h.pos.distanceTo(v.pos) < Math.max(h.r || 0, 45)) return { t: h.label, f: h.f };
     if (G.zone === 'city') { const car = carNear(v.pos, 26); if (car && carVel(car, a).sub(v.vel).length() < 45) return { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }; }
-    if (orbitFor(G.zone)) { for (const pl of G.places) if (pl.cap && pl.zone === G.zone && v.pos.distanceTo(pl.mouth) < 1000) { const decision = dockDecision(pl, G); return decision.ok ? { t: `Dock at ${pl.name}`, f: () => dockAt(pl) } : pl.cap.alive && !pl.cap.dying ? { t: decision.why, no: 1 } : null; } return null; }
+    if (orbitFor(G.zone)) { for (const pl of G.places) if (pl.cap && pl.zone === G.zone && v.pos.distanceTo(pl === deck.berth?.pl ? deck.toWorld(a.copy(pl.mouth)) : pl.mouth) < 1000) { const decision = dockDecision(pl, G); return decision.ok ? { t: `Dock at ${pl.name}`, f: () => dockAt(pl) } : pl.cap.alive && !pl.cap.dying ? { t: decision.why, no: 1 } : null; } return null; }
     const g = groundAt(v.pos.x, v.pos.y + 1, v.pos.z); if (g > -870 && v.pos.y - g < 55 && v.vel.length() < 60) return { t: v.D.space ? 'Land' : 'Set down', f: tryLand }; return null;
   }
   if (G.mode !== 'foot') return null; let best = null, bs = 1e9; const p = P.pos, fx = -Math.sin(P.camYaw), fz = -Math.cos(P.camYaw), consider = (pos, r, w, o) => { const dx = pos.x - p.x, dz = pos.z - p.z, D = Math.hypot(dx, dz); if (D > r || Math.abs(pos.y - P.body.p.y) > 3.2) return false; const s = D - (dx * fx + dz * fz) / (D + .1) * 1.4 + w; if (s < bs) { bs = s; best = o; } return true; };

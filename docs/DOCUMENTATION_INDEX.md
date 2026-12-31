@@ -181,7 +181,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 
 - [Usage-aware worker checkpoint protocol](USAGE_CHECKPOINT_PROTOCOL.md) — permanent usage thresholds, 15-minute fallback, and recoverable handoffs.
 
-- [Capital ships](CAPITAL_SHIPS.md) — Sentinel fixed-berth slice and remaining catalogue.
+- [Capital ships](CAPITAL_SHIPS.md) — fifteen walkable hulls, the moving helm, fleet command and battle rules.
 - [Capital ship and Zenith fittings](FLEET_DETAIL.md) — exterior kit, placement rules and limits.
 - [Vehicle tiers](VEHICLE_TIERS.md) — twelve vehicle profiles and acquisition.
 - [Public exhibitions](PUBLIC_EXHIBITIONS.md) — shared library and connected galleries.

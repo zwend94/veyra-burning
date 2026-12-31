@@ -8,13 +8,14 @@ The owner requires capital ships, and all later orbital and capital-fleet work, 
 | --- | --- |
 | Ten planning regions | [capital-roadmap.js](../js/capital-roadmap.js) gives every hull the regions its role serves; every region has at least two hulls. Authoring metadata only |
 | Skip-drive hull profile (class, range, energy, speed) | `capitalSkipHulls()` supplies all fifteen to `createSkipDrive`; no runtime corridor calls it yet |
+| A pack brings its own orbital defence and battles | `registerDefence` and `registerFleetAction` in [fleet-theatres.js](../js/fleet-theatres.js); nothing is authored for a proposed world |
 | A pack adds its own orbit | `registerCapitalOrbit(zone, {name, anchor, yards})` in [capital-state.js](../js/capital-state.js), before the save is restored. A berth saved in an unregistered orbit returns home |
 | Shared traffic, economy and scene lifecycle | Berths, ship services and stores use the existing registries; a new world adds data, not a second fleet system |
 
 `node tests/capital-roadmap.mjs` holds these.
 
 ## Helm and navigation
-Every hull has a helm station: the planned hulls on their bridge, the three corvettes and the Resolute on the clear axis forward. Use it (or the navigation console) to take the conn. The outside camera follows the ship and a panel shows speed, throttle, heading and course.
+Every hull has a helm station: the planned hulls on their bridge, the three corvettes and the Resolute on the clear axis forward. Use it (or the navigation console) to take the conn. You see out of the bridge, from outside or from overhead, and a panel shows speed, throttle, heading and course.
 
 | Input | Desktop | Touch | Pad |
 | --- | --- | --- | --- |
@@ -23,11 +24,71 @@ Every hull has a helm station: the planned hulls on their bridge, the three corv
 | Boost | Shift | Boost button is hidden at the helm | pad boost |
 | All stop | Space | panel button | jump |
 | Navigation: set a course, or jump to another orbit | M | panel button | map |
-| Hold position and go back aboard | E | panel button | use |
+| Leave the wheel, ship keeps going | E | panel button | use |
+| View: bridge, outside, overhead | V | panel button | panel button |
 
-A course flies the ship to the home anchorage or an open facility of the orbit, slowing and steering round hulls and world approaches and naming what it keeps clear of; any throttle or turn input takes back manual control. A jump from the helm goes to another of the five orbits and returns you to the conn. The ship stays on one flight level within 20 km of its berth anchor; craft parked on registered hangar pads ride along. Holding position rebuilds the berth there, and the optional `capitalFleet.mooring` pair keeps it through Continue. Speed and response follow the hull's skip-drive profile and length. The conn and jumps are refused only during the urgent part of an assignment, with the reason shown. `node tests/capital-helm.mjs` covers all fifteen hulls.
+A course flies the ship to the home anchorage or an open facility of the orbit, slowing and steering round hulls and world approaches and naming what it keeps clear of; any throttle or turn input takes back manual control. A jump from the helm goes to another of the five orbits and returns you to the conn. The ship stays on one flight level within 20 km of its berth anchor; craft parked on registered hangar pads ride along. The optional `capitalFleet.mooring` pair, with heading and throttle in `capitalCommand.helm`, keeps her place through Continue. Speed and response follow the hull's skip-drive profile and length. The conn and jumps are refused only during the urgent part of an assignment, with the reason shown. `node tests/capital-helm.mjs` covers all fifteen hulls.
 
 **What was wrong (fixed 2026-12-31).** The helm appeared dead for three reasons: any tracked job made the take-over fail silently; there was no steering, instrument or motion cue; and the four older hulls had no station. Every refusal now says why, and `capital-fleet.cjs` drives the helm with real keys and touch.
+
+## The ship really moves
+There is one orbit and one simulation. [capital-frame.js](../js/capital-frame.js) keeps the deck's collision where the berth was built (collision here is axis-aligned) and draws, shoots at and flies round the hull at its true place and heading; `deck.world(f)` is the only conversion. [capital-viewport.js](../js/capital-viewport.js) opens the bridge glass and every fitted room window on that same scene through the stencil buffer: no second camera and no picture of space.
+
+- **Views at the helm** (V, or the panel button): bridge, outside, overhead. All three read the same pose.
+- **Leaving the wheel** puts you on your feet on the bridge and changes nothing else: place, heading, way, damage, targets and any fight carry on. In a fight the watch follows the flagship's standing order; otherwise she keeps her course.
+- **Launching and landing under way.** The parked craft rides with the deck. You launch beside the moving hull with her speed, and dock with her where she is.
+- **Loss.** A beaten flagship is towed home broken, never deleted; whoever was out in a fighter is left flying with somewhere to go. Escorts that are destroyed are gone for good.
+
+## Fleet command
+Rules and prices are in [capital-command.js](../js/capital-command.js); they are the only copy.
+
+| Tier | Class | Fighters (with hangar extension) | Module places | Escorts of tier I / II / III / IV |
+| --- | --- | --- | --- | --- |
+| I | Corvette | 0 (0) | 2 | 0 / 0 / 0 / 0 |
+| II | Frigate | 1 (2) | 3 | 1 / 0 / 0 / 0 |
+| III | Cruiser | 3 (5) | 4 | 3 / 3 / 0 / 0 |
+| IV | Battlecruiser (saved as `carrier`) | 6 (9) | 6 | 4 / 4 / 2 / 0 |
+| V | Dreadnought | 12 (18) | 8 | 6 / 6 / 4 / 2 |
+
+The flagship is not counted and an escort brings no escorts of its own. No existing hull, name or ownership changed.
+
+- **Yard.** The hangar sheet's Squadron page sells escorts (40% of the hull price), fourteen modules, five fighter roles, repairs and stores at any capital yard; stationing, naming and moving fighters works anywhere. A jump uses stores by the rank of every ship that sails.
+- **Battle.** [capital-battle.js](../js/capital-battle.js) flies every hull, yours, an escort or an enemy, by one set of rules on the native battle stations: four shield faces, broadside batteries with arcs, ranges and reload, turrets, point defence, and engines, sensors, shield emitters and hangar that can be shot off and matter when they are.
+- **Fighters.** [capital-wings.js](../js/capital-wings.js) launches, fights, damages, recovers and loses each named craft; enemy carriers use the same module.
+- **Orders.** Six formations, ten fleet orders, eight fighter orders and six aim points ([fleet-tactics.js](../js/fleet-tactics.js), [fleet-orders.js](../js/fleet-orders.js)). A menu open at the helm holds the battle: that is the tactical pause. Enemy commanders scout, concentrate fire, flank, commit reserves late and withdraw.
+- **Boarding.** A disabled ship within reach can be boarded by cutters (a resolved action, not an on-foot fight), then kept as an escort if there is a place, or stripped. Wrecks can be salvaged.
+
+| In a fight | Desktop | Touch |
+| --- | --- | --- |
+| Broadside | Click or Ctrl | panel button |
+| Next target | R | panel button |
+| Aim at a system | Q | panel button |
+| Launch or recall fighters | G | panel button |
+| Board or salvage, when offered | B | panel button |
+| Fleet menu (also on foot aboard and in a fighter) | 9 | Fleet |
+
+**Limits kept.** Up to 7, 11 or 16 hulls are simulated at Low, Medium and High; ships beyond that wait in reserve and come in as places open. Escorts are shells of the authored hulls without their decks ([fleet-models.js](../js/fleet-models.js)).
+
+**Saves.** Optional `flags.capitalCommand` (modules, fighters, damage, escorts, stores, wins, helm). An older save loads unchanged. A battle in progress is not saved: Continue returns you aboard with the damage and losses it had cost. Dying does not end a battle; leaving its orbit loses it.
+
+**Not in this version.** On-foot boarding fights, fleets of other players, repairs away from a yard. A pad fires, targets and aims through its usual flight buttons, but that is untested here and it opens the Fleet menu from Navigation (its map button at the helm).
+
+**Rules learnt.**
+
+| Symptom | Cause | What catches it now |
+| --- | --- | --- |
+| New Game failed to save | The live fleet was put on `G.fleet`, which is the garage's save field | It is `G.armada`; `fleet-battle.cjs` saves for real |
+| A repaired ship was broken again | Re-reading the ledger first wrote the old damage back | Callers `keep()`, change the ledger, then `reread()`; `fleet-command.mjs` |
+| Shields and sensors shown out at peace | Status was read from battle stations that did not exist yet | `status()` reads the ledger; `capital-battle.mjs` |
+| Triangle budget broken with a full fleet | Not the fleet: the Karrow Belt, 7 km off, took 900,000 of 1,460,000 | [belt-lod.js](../js/belt-lod.js); `fleet-load.cjs` |
+| After dying in a fight no ship could shoot or be hit, and timed actions won themselves | A respawn sweeps every entity from the orbit, ships' systems included | `fleet.sweep()` runs first and the guns are manned again; `fleet-loss.mjs`, `fleet-death.cjs` |
+| A destroyed flagship was whole again after a quick Continue | Her loss was written only when the tugs arrived, 4.5 s later | Written at once; `fleet-loss.mjs` |
+| Leaving an orbit in mid-fight cost nothing, and another save could inherit the damage | Clearing the sky did not settle the action, and wrote to whichever save was open | Leaving counts as a loss; ships write only to the save they came from; `fleet-loss.mjs` |
+| Fighters took over a minute to come home to a moving ship | Returning craft flew at cruising speed | They return at full speed; `fleet-battle.cjs` waits for them |
+| The Stolen Guest Ship could not be won: your own fleet sank the liner | Shots at her engines wore down the hull, and crews fired on the hull once a system was gone | Crews never aim at a prize's hull and their hits tell mostly on her systems; `fleet-actions.mjs` |
+| Painted stars in a screenshot of the bridge glass | Rooms are dressed one a drawn frame and the test had drawn none | `fleet-battle.cjs` draws first and counts live panes |
+
+Checks: `capital-command`, `capital-frame`, `capital-helm`, `capital-battle`, `fleet-command`, `fleet-war`, `fleet-loss`, `fleet-actions` (`.mjs`); `capital-underway`, `fleet-yard`, `fleet-battle`, `fleet-load` (`.cjs`, desktop and phone) and `fleet-death.cjs`.
 
 ## Finding your way aboard
 Aboard your own ship the radar dial becomes a heading-up deck minimap. The deck plan (key 0, the Deck button, or a click on the dial) shows every room, passage, station, lift and exit, your position and heading, and marks a destination that also appears in the world. Both are built from the mounted berth by [capital-minimap.js](../js/capital-minimap.js), so a new room or station appears without separate data. `node tests/capital-minimap.mjs` holds all fifteen plans.
