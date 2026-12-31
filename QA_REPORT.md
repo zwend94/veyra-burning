@@ -2186,3 +2186,7 @@ Native capital battle tests exercised mounted primary damage and size, ion absor
 ## Owned fighter berths
 
 Native fleet, save and combat suites passed. Desktop and 844 × 390 touch in software Chromium commissioned eight owned fighters into three ship hangars, excluded a full transfer destination, moved the selected identity at no charge, boarded and recovered a personally flown fighter through the standard dock control, and checked its 83% hull and assignments in the Format-2 slot. The browser fixture staged the player at the approach. The moving-deck regression and deployed AI casualties through the full Waterline loop remain integration checks. Hardware budgets remain unmeasured.
+
+## Dedicated fleet playtest funding
+
+Native save tests verified 10,000,000 only on a fresh test checkpoint, separate slots and backups, rejection of cross-profile saves, and persistence of normal balances. Software Chromium started at Cinder Dock, purchased an owned corvette, frigate, cruiser and carrier through the ordinary Shipyard sheet, reloaded and Continued with the spent balance. An ordinary campaign slot in the same storage retained its original credits.
