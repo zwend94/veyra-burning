@@ -7,6 +7,7 @@
 // one <b> name, an <em> distance and their buttons; `.map .filters button` with aria-pressed; `.chart` with data-marks.
 import { UI_THEME as T, uiAlpha as alpha } from './ui-theme.js';
 import { clamp } from './core.js';
+import { drawNpcSymbol } from './npc-map-symbol.js';
 import * as M from './mapdata.js';
 import { matchesDestination, normalizeSearch } from './destination-search.js';
 import { MISSION_FILTERS, filterAdmits, missionClass } from './mission-presentation.js';
@@ -20,7 +21,7 @@ const MODES = { foot: 'On foot', fly: 'Flying', drive: 'Driving', auto: 'Autopil
 export function mapScreen(o, kit) {
   const { $, button, sub, remove, fmtDist, BLIP, stack } = kit;
   if (stack.some(s => s.kind === 'map')) return;
-  const { zone, places = [], player, markers = [], travelLabel, filter = {}, onFilter, onWaypoint, onWaypointAt, onTravel, onClose, here = {}, geo = {}, route, viewing, planets = [], onViewPlanet, missionPins = [], focusPin } = o;
+  const { zone, places = [], player, markers = [], travelLabel, filter = {}, onFilter, onWaypoint, onWaypointAt, onTravel, onClose, here = {}, geo = {}, route, viewing, planets = [], onViewPlanet, missionPins = [], focusPin, npcs = [] } = o;
   const s = sub('map', { label: 'Map' }), kind = M.mapKind(zone), space = kind === 'space', city = kind === 'city';
   const LAY = M.mapLayers(zone), multi = LAY.length > 1;
   const me = player ? { x: player.x, y: player.y ?? 0, z: player.z, layer: player.layer || M.layerOf(zone, player.y ?? 0) } : null;
@@ -36,9 +37,21 @@ export function mapScreen(o, kit) {
   $('span', '', where, [here.indoors && `inside ${here.indoors}`, here.planet, multi && M.layerName(zone, me?.layer), here.alt, here.mode || MODES[here.modeId]].filter(Boolean).join(' · '));
   const vstrip = $('p', 'viewing', head); vstrip.hidden = !viewing;
   if (viewing) { $('span', 'you', vstrip, 'Viewing'); $('strong', '', vstrip, viewing.name); $('span', '', vstrip, `${viewing.orbit} \u00b7 remote chart, no travel, your position is unchanged`); button(vstrip, 'Back to my location', 'btn small primary', backHome); }
-  const FILTERS = [['places', 'Places'], ['objectives', 'Objectives'], ['enemies', 'Enemies'], ['shops', 'Shops']], fl = { places: true, objectives: true, enemies: true, shops: false, ...filter };
+  const FILTERS = [['places', 'Places'], ['objectives', 'Objectives'], ['enemies', 'Enemies'], ['shops', 'Shops']], fl = { places: true, objectives: true, enemies: true, shops: false, npcs: true, ...filter };
   const fbox = $('div', 'filters', head), fbtn = {};
   for (const [k, label] of FILTERS) fbtn[k] = button(fbox, label, 'btn seg', () => { fl[k] = !fl[k]; onFilter?.({ ...fl }); apply(); });
+  if (npcs.length && !viewing) {
+    FILTERS.push(['npcs', 'NPCs']);
+    const b = fbtn.npcs = button(fbox, 'NPCs', 'btn seg', () => { fl.npcs = !fl.npcs; onFilter?.({ ...fl }); apply(); });
+    b.title = 'Copper person: important NPC';
+    const icon = $('canvas', '', b);
+    icon.width = icon.height = 18;
+    icon.style.verticalAlign = 'middle';
+    icon.style.marginRight = '4px';
+    icon.setAttribute('aria-hidden', 'true');
+    drawNpcSymbol(icon.getContext('2d'), 9, 9, 16, T.npc, T.background);
+    b.prepend(icon);
+  }
   let showPlanets = !!viewing;
   const ptab = button(fbox, 'Planets', 'btn seg', () => { showPlanets = !showPlanets; apply(); });
   ptab.title = 'Browse the planets without travelling';
@@ -98,7 +111,12 @@ export function mapScreen(o, kit) {
   const empty=$('p','destination-empty',panel,'No matching destinations in current filters.');
   empty.setAttribute('role','status');empty.hidden=true;
   let query='';
-  search.addEventListener('input',()=>{query=normalizeSearch(search.value);apply();});
+  search.addEventListener('input', () => {
+    query = normalizeSearch(search.value);
+    if (sel?.kind === 'npc') pick(null);
+    if (query && npcs.some(shownNpc) && sheet === 'peek') sheet = 'open';
+    apply();
+  });
   // Canvas objectives already have a selection/card action, but a canvas-only
   // target is difficult to find with a keyboard or a finger on a small chart.
   // List ONLY the same disclosed local markers, without adding destination rows.
@@ -131,7 +149,8 @@ export function mapScreen(o, kit) {
     let count = 0;
     for (const [m, { b }] of objectiveRows) { b.hidden = !shownMarker(m); if (!b.hidden) count++; }
     if (sheet === 'shut' || !count) objectivesOpen = false;
-    const available = count > 0 && sheet !== 'shut';
+    const npcPanelOpen = narrow() && (sel?.kind === 'npc' || npcsOpen || query && npcs.some(shownNpc));
+    const available = count > 0 && sheet !== 'shut' && !npcPanelOpen;
     objectiveToggle.hidden = !available;
     objectiveToggle.textContent = `Locate objectives (${count})`;
     objectiveToggle.setAttribute('aria-expanded', String(available && objectivesOpen));
@@ -143,6 +162,42 @@ export function mapScreen(o, kit) {
     const q = pinCard(m), b = button(pinList, `${ROLE[m.role]}: ${m.title}${m.giverName ? ' \u00b7 ' + m.giverName : ''}`, 'btn small', () => pick(q));
     b.style.borderLeft = `4px solid ${missionClass(m.cls).color}`; b.dataset.mission = m.cls; b.dataset.role = m.role;
     pinRows.push({ m, q, b });
+  }
+  let npcsOpen = false;
+  const npcToggle = button(panel, 'Locate NPCs', 'btn small', () => {
+    npcsOpen = !npcsOpen;
+    if (npcsOpen) { sheet = 'open'; objectivesOpen = false; }
+    layout();
+  });
+  const npcList = $('div', 'acts mission-pins', panel);
+  npcList.id = 'map-npc-options';
+  npcList.setAttribute('role', 'group');
+  npcList.setAttribute('aria-label', 'Chart NPCs');
+  npcToggle.setAttribute('aria-controls', npcList.id);
+  const shownNpc = n => !viewing && fl.npcs && matchesDestination(n, query);
+  const npcRows = new Map(npcs.map(n => {
+    const b = button(npcList, n.name, 'btn small', () => {
+      if (!shownNpc(n)) return;
+      npcsOpen = false;
+      pick(n);
+      card.querySelector('button')?.focus({ preventScroll: true });
+    });
+    b.style.borderLeft = `4px solid ${T.npc}`;
+    return [n, b];
+  }));
+  function showNpcList() {
+    let count = 0;
+    for (const [n, b] of npcRows) {
+      b.hidden = !shownNpc(n);
+      if (!b.hidden) count++;
+    }
+    const available = count > 0 && sheet !== 'shut' && sel?.kind !== 'npc';
+    if (!available) npcsOpen = false;
+    npcToggle.hidden = !available || !!query;
+    npcToggle.textContent = `Locate NPCs (${count})`;
+    const expanded = available && (npcsOpen || !!query);
+    npcToggle.setAttribute('aria-expanded', String(expanded));
+    npcList.hidden = !expanded;
   }
   const card = $('div', 'pick', panel); card.hidden = true;
   const list = $('ul', 'places', panel);
@@ -179,7 +234,7 @@ export function mapScreen(o, kit) {
   function pick(q, fromList) {
     sel = q; legs = [];
     for (const [p, li] of rows) li.classList.toggle('sel', p === q);
-    card.textContent = ''; card.hidden = !q;
+    card.textContent = ''; card.hidden = !q; card.dataset.kind = q?.kind || '';
     if (q) {
       const t = $('div', 'ph', card); $('strong', '', t, q.name || q.label); if (q.dist != null) $('em', '', t, q.remote ? 'Other orbit' : fmtDist(q.dist));
       $('span', 'lvl ' + rel(q), card, [q.what, relText(q)].filter(Boolean).join(' \u00b7 '));
@@ -191,7 +246,8 @@ export function mapScreen(o, kit) {
       else if (onWaypointAt && q.x != null) button(a, 'Set waypoint', 'btn small', () => { done(); onWaypointAt({ x: q.x, y: q.y ?? 0, z: q.z, label: q.name || q.label }); });
       button(a, 'Clear', 'btn small', () => pick(null));
       if (!fromList) rows.get(q)?.scrollIntoView?.({ block: 'nearest' });
-      if (sheet === 'shut') sheet = 'peek';
+      if (q.kind === 'npc' && narrow()) sheet = 'open';
+      else if (sheet === 'shut') sheet = 'peek';
       if (multi && layer !== 'all' && !onLayer(q) && !fromList) layer = q.layer || layer;
       layout(false); reveal(q);
     } else layout(false);
@@ -200,9 +256,8 @@ export function mapScreen(o, kit) {
 
   function apply() {
     for (const [p, li] of rows) li.hidden = !shownPlace(p);
-    if (sel && rows.has(sel) && !shownPlace(sel)) pick(null);
+    if (sel && (rows.has(sel) && !shownPlace(sel) || sel.kind === 'npc' && !shownNpc(sel))) pick(null);
     if ([...objectiveRows].some(([m, { q }]) => q === sel && !shownMarker(m))) pick(null);
-    showObjectiveList();
     for (const [k] of FILTERS) fbtn[k].setAttribute('aria-pressed', fl[k]);
     mtab.setAttribute('aria-pressed', showMissions); mrow.hidden = !showMissions || !!viewing; for (const f of MISSION_FILTERS) mbtn[f.id].setAttribute('aria-pressed', f.id === missionFilter);
     { let n = 0; for (const { m, q, b } of pinRows) { b.hidden = !pinShown(m); if (!b.hidden) n++; if (b.hidden && sel === q) pick(null); } pinList.hidden = !showMissions || !n; mrow.dataset.count = n; }
@@ -211,8 +266,8 @@ export function mapScreen(o, kit) {
     for (const p of planets) pbtn.get(p.id)?.setAttribute('aria-pressed', viewing ? viewing.id === p.id : !!p.here);
     if (fl.shops) list.prepend(...[...rows].filter(([p]) => p.kind === 'shop').map(([, li]) => li)); else for (const [p, li] of rows) if (p.kind === 'shop') list.append(li);
     tbox.hidden = !fl.shops || groups.length < 2; for (const g of groups) tbtn[g].setAttribute('aria-pressed', g === type);
-    const n = [...rows.keys()].filter(shownPlace).length; resetSearch.hidden=!query; empty.hidden=!query||n!==0; handle.textContent = `${sheet === 'open' ? 'Fewer' : 'Destinations'} (${n})`; handle.setAttribute('aria-expanded', sheet !== 'shut');
-    draw();
+    const n = [...rows.keys()].filter(shownPlace).length; resetSearch.hidden=!query; empty.hidden=!query||n!==0||npcs.some(shownNpc); handle.textContent = `${sheet === 'open' ? 'Fewer' : 'Destinations'} (${n})`; handle.setAttribute('aria-expanded', sheet !== 'shut');
+    layout();
   }
 
   // ---------------------------------------------------------- view: framing, panning, zoom
@@ -223,7 +278,7 @@ export function mapScreen(o, kit) {
     if (!lbar.hidden) { const bw = lbar.offsetWidth || 0, bh = lbar.offsetHeight || 0; if (bw > bh) i.t = bh + 8; else i.l = bw + 8; }
     return i;
   }
-  const all = [...places.filter(p => p.x != null), ...markers.filter(m => m.x != null), ...(geo.areas || []), ...(me ? [me] : [])];
+  const all = [...places.filter(p => p.x != null), ...markers.filter(m => m.x != null), ...npcs, ...(geo.areas || []), ...(me ? [me] : [])];
   let content = geo.bounds || M.grow(M.boundsOf(all), space ? 2500 : !space && !city ? 150 : 260);
   if (!space && !city && geo.ground) content = geo.ground.bounds;
   let view = { cx: me?.x ?? 0, cz: me?.z ?? 0, k: 1 };
@@ -238,16 +293,25 @@ export function mapScreen(o, kit) {
     view.cx += dx / view.k; view.cz += dy / view.k; settle();
   }
   function recenter() { const w = cv.clientWidth, h = cv.clientHeight; if (!me) return; const [, kb] = kLim(); const near = M.fit([me.x - NEAR[kind], me.z - NEAR[kind], me.x + NEAR[kind], me.z + NEAR[kind]], w, h, inset(), 20).k; view = { cx: me.x, cz: me.z, k: Math.min(kb, Math.max(view.k, near * .5)) }; settle(); draw(); }
-  function fitAll(quiet) { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const vis = [...places.filter(p => shownPlace(p) && onLayer(p)), ...markers.filter(m => shownMarker(m) && m.x != null), ...(me ? [me] : [])]; view = M.fit(vis.length > 1 ? M.boundsOf(vis) : content, w, h, inset(), 36); settle(); if (!quiet) draw(); }
+  function fitAll(quiet) { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const vis = [...places.filter(p => shownPlace(p) && onLayer(p)), ...markers.filter(m => shownMarker(m) && m.x != null), ...npcs.filter(n => shownNpc(n) && onLayer(n)), ...(me ? [me] : [])]; view = M.fit(vis.length > 1 ? M.boundsOf(vis) : content, w, h, inset(), 36); settle(); if (!quiet) draw(); }
   function zoomBy(f, px, py) { const w = cv.clientWidth, h = cv.clientHeight; if (px == null) [px, py] = M.mid(w, h, inset()); view = M.zoomAt(view, w, h, inset(), px, py, f); settle(); draw(); }
   function panBy(dx, dy) { view = { ...view, cx: view.cx - dx / view.k, cz: view.cz - dy / view.k }; settle(); draw(); }
   function reveal(q) { // bring a selected thing into the open part of the map, beside the player when both fit
-    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || q.x == null) return; const i = inset(), [x, y] = M.toScreen(view, w, h, i, q.x, q.z);
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h || q.x == null) return;
+    const i = inset();
+    if (q.kind === 'npc' && space && me && here.modeId === 'foot' && q.dist < 320) {
+      const local = M.fit(M.grow(M.boundsOf([me, q]), 35), w, h, i, 28);
+      if (local.k > view.k) { view = local; settle(); return; }
+    }
+    const [x, y] = M.toScreen(view, w, h, i, q.x, q.z);
     if (x > i.l + 30 && x < w - i.r - 30 && y > i.t + 30 && y < h - i.b - 30) return;
     const both = me ? M.fit(M.grow(M.boundsOf([me, q]), 60), w, h, i, 52) : null; view = both && both.k >= kLim()[0] * 1.2 ? both : { ...view, cx: q.x, cz: q.z }; settle();
   }
   function layout(redraw = true) {
     showObjectiveList();
+    showNpcList();
+    find.hidden = narrow() && sel?.kind === 'npc';
     panel.dataset.sheet = sheet; s.el.style.setProperty?.('--sheet', (narrow() ? panel.offsetHeight || 0 : 0) + 'px'); s.el.style.setProperty?.('--side', (!narrow() && sheet !== 'shut' ? (panel.offsetWidth || 0) + 20 : 10) + 'px');
     handle.textContent = `${sheet === 'open' ? 'Fewer' : 'Destinations'} (${[...rows.keys()].filter(shownPlace).length})`; handle.setAttribute('aria-expanded', sheet !== 'shut');
     if (redraw) { settle(); draw(); }
@@ -268,7 +332,10 @@ export function mapScreen(o, kit) {
   cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(); zoomBy(Math.exp(-clamp(e.deltaY, -240, 240) * .0018), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
   function tap(e) {
     const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-    const hit = pts.map(([x, y, q, rr]) => [Math.hypot(x - mx, y - my) - (rr || 0), q]).sort((a, b) => a[0] - b[0])[0];
+    // A tap on the glyph itself wins over a larger place badge nearby.
+    const person = pts.find(([x, y, q]) => q.kind === 'npc' && Math.hypot(x - mx, y - my) <= 9);
+    if (person) return pick(person[2]);
+    const hit = pts.filter(([, , q]) => q.kind !== 'npc').map(([x, y, q, rr]) => [Math.hypot(x - mx, y - my) - (rr || 0), q]).sort((a, b) => a[0] - b[0])[0];
     if (hit && hit[0] < 26) pick(hit[1]); else if (sel) pick(null);
   }
   cv.onclick = null;
@@ -393,6 +460,38 @@ export function mapScreen(o, kit) {
         x.font = font(100); const tw = x.measureText('You').width + 12; pill(x, clamp(ex - tw / 2, I.l + 2, w - I.r - tw - 2), ey + (ey > h / 2 ? -34 : 14), tw, 20, COL.navigation, COL.background, 'You'); taken.push([ex - 20, ey - 34, ex + 20, ey + 34]);
       }
     }
+    // Declutter in screen space, with objectives and the player taking precedence.
+    // Every contact remains selectable through Locate NPCs or destination search.
+    const npcOccupied = [...vm, ...(geo.way ? [geo.way] : []), ...pinRows.filter(({ m }) => pinShown(m)).map(({ m }) => m)]
+      .filter(m => m.x != null).map(m => [X(m.x), Y(m.z)]);
+    const chartNpcs = npcs.filter(shownNpc);
+    const selectedNpc = chartNpcs.indexOf(sel);
+    if (selectedNpc > 0) chartNpcs.unshift(chartNpcs.splice(selectedNpc, 1)[0]);
+    const inView = (px, py) => px >= I.l + 10 && py >= I.t + 10 && px <= w - I.r - 10 && py <= h - I.b - 10;
+    const free = (px, py) => inView(px, py) &&
+      !npcOccupied.some(([ox, oy]) => Math.hypot(ox - px, oy - py) < 19) &&
+      !taken.some(([left, top, right, bottom]) => px + 9 > left && px - 9 < right && py + 9 > top && py - 9 < bottom);
+    let drawnNpcs = 0;
+    for (const n of chartNpcs) {
+      if (!onLayer(n)) continue;
+      const anchorX = X(n.x), anchorY = Y(n.z), on = n === sel;
+      if (!inView(anchorX, anchorY)) continue;
+      let px = anchorX, py = anchorY;
+      if (!free(px, py)) {
+        if (!on) continue;
+        const offset = [[0, 22], [0, -22], [22, 0], [-22, 0], [36, 0], [-36, 0]].find(([dx, dy]) => free(px + dx, py + dy));
+        if (!offset) continue;
+        px += offset[0]; py += offset[1];
+        x.beginPath(); x.moveTo(anchorX, anchorY); x.lineTo(px, py);
+        x.strokeStyle = alpha(T.npc, .55); x.lineWidth = 1; x.stroke();
+      }
+      drawNpcSymbol(x, px, py, on ? 21 : 17, T.npc, COL.background);
+      npcOccupied.push([px, py]);
+      pts.push([px, py, n, 9]);
+      if (on || k > 1.6) lab(px, py, n.name, on ? 85 : 23, 10, T.npc);
+      drawnNpcs++;
+    }
+    cv.dataset.npcs = String(drawnNpcs);
     // compass and scale, inside the open part
     compass(x, w - I.r - 28, I.t + 28);
     scale(x, I.l + 16, h - I.b - 18, k, w - I.l - I.r);

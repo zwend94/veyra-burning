@@ -76,7 +76,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     }
     syncLinked();
   }
-  function syncLinked(event) {
+  function syncLinked(event, lossSlot) {
     const a = action;
     if (!a?.checkpoint || !current()) return false;
     for (const v of a.foes) {
@@ -84,13 +84,13 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
         damage: battle.shares(v), shields: v.faces.map(hp => Math.round(hp / v.faceMax * 1000) / 1000),
       } : { out: true };
     }
-    return keepLinkedFleet(state, a.def, { ...a.checkpoint, clock: a.clock, units: { ...a.checkpoint.units } }, event);
+    return keepLinkedFleet(state, a.def, { ...a.checkpoint, clock: a.clock, units: { ...a.checkpoint.units } }, event, lossSlot);
   }
   function linkedLoss(v, faction) {
     if (!action?.checkpoint) return false;
     const unit = v.rank > 2 ? 'capital' : 'escort';
     const remaining = linkedFleetAction(state, action.def)?.strength[faction]?.[unit];
-    syncLinked(remaining > 0 ? { kind: 'loss', faction, unit, count: 1 } : undefined);
+    syncLinked(remaining > 0 ? { kind: 'loss', faction, unit, count: 1 } : undefined, v.missionSlot);
     return true;
   }
 

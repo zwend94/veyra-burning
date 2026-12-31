@@ -97,10 +97,10 @@ export function initStorefronts(open) {
 }
 
 // where each merchant stands, for the map: a stall, the keeper of an existing counter, or their district
-export function merchantSpot(m) {
+export function merchantSpot(m, { exact = false } = {}) {
   if(m.spot)return V3(...m.spot);
   const s = stalls.find(q => q.m.id === m.id); if (s) return s.front;
-  return (m.who && G.npcs[m.who]?.pos) || G.places.find(p => p.id === m.place)?.pos || null;
+  return (m.who && G.npcs[m.who]?.pos) || (!exact && G.places.find(p => p.id === m.place)?.pos) || null;
 }
 
 export function updateStorefronts(eye, dt) {
