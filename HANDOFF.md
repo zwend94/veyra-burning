@@ -1,10 +1,10 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
-## Capital ship helm, deck plan and interiors, PR #547, draft, 2026-12-31
+## Capital ship helm, deck plan and interiors, merged PR #547, 2026-12-31
 
-Branch `claude/zealous-sagan-e2o9id`; not merged or deployed. From the owner's playtest (helm unresponsive, poor navigation, unacceptable interiors): steered capital flight with courses and jumps, a deck minimap and deck plan with markers, and a shared interior fit-out for all fifteen hulls ([capital ships](docs/CAPITAL_SHIPS.md)); evidence in [QA](QA_REPORT.md#capital-ship-helm-deck-plan-and-interiors--2026-12-31).
+Merged at a54ca1e8; the production alias served that commit READY (not played on production). From the owner's playtest (helm unresponsive, poor navigation, unacceptable interiors): steered capital flight with courses and jumps, a deck minimap and deck plan with markers, and a shared interior fit-out for all fifteen hulls ([capital ships](docs/CAPITAL_SHIPS.md)); evidence in [QA](QA_REPORT.md#capital-ship-helm-deck-plan-and-interiors--2026-12-31).
 
-**Next:** the owner's playtest on their own desktop and phone and physical-device checks (independent representative review is recorded in QA), then merge on approval. Known limits: far rooms are plain until approached; the hangar bay and hull exteriors are unchanged; on desktop the helm panel buttons are not clickable while the pointer is captured (their keys work).
+**Next:** the owner's playtest on their own desktop and phone and physical-device checks (independent representative review is recorded in QA), then fix what they find. Known limits: far rooms are plain until approached; the hangar bay and hull exteriors are unchanged; on desktop the helm panel buttons are not clickable while the pointer is captured (their keys work).
 
 ## Environment prop fidelity, batch 2, PR #569, 2026-12-31
 
