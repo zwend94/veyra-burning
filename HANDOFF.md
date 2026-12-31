@@ -1,5 +1,15 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Spaceflight and fleet brief: first checkpoint, PR #589, 2026-12-31
+
+Branch `claude/funny-meitner-10jhkh`, restarted from main after #572 merged. Implemented and locally verified, not merged or deployed: belt collision follows the drawn rocks (`js/rock-collision.js`), the target button walks every contact (`js/targeting.js`), and belt rocks have a surface shader (`js/rock-finish.js`). Checks: `tests/rock-collision.mjs`, `tests/targeting.mjs`, tier 1 jobs, and software Chromium desktop flights. Not run: full browser suite, phone layout, budgets (including the rock shader's cost on a phone), physical devices.
+
+Stayed out of `js/military-operations.js`, `js/combat.js` and the Waterline files held by open PRs #580–#587.
+
+**Next, unexamined so far:** orbit traffic and fighters are not solid against a player ship; docking and ship-to-ship transitions; fleet ownership after Continue; capital hull exterior lighting.
+
+**Browser probe note:** after `VB.setZone('space')`, step about 240 frames before placing the ship, or the arrival moves it back to the dock and the check measures nothing.
+
 ## Buildings and interiors batch 2: orbital station interiors, PR #562, 2026-12-31
 
 Branch `claude/orbital-interiors`, draft PR #562. Implemented and locally verified, not merged or deployed: `js/orbit-interiors.js` gives the seventeen tender and lighter facilities distinct interiors ([design](docs/FLEET_ORBIT.md#station-interiors), [evidence](QA_REPORT.md#orbital-station-interiors--pr-562-2026-12-31)). The shared dock builder, player capital ships and budget limits are unchanged. Prior Crown and Marrowlight fixture blockers corrected: both full exact optimized ordinary desktop/touch jobs pass; the all-station browser suite also passes 25 assertions, including collision/prompt coverage across 17 facilities and five actual out-and-back room walks. Crown High render-only occlusion lowers the exact room from 1,461,776 to 1,206,832 triangles with 14 pixel-identical desktop High / phone Low pairs and zero page errors; see QA. Physical-device and hardware verification remain open. Required hosted validation and final integration are pending. Batch 1 (Zenith) merged in PR #549. Still to do from the audit: Kharuun frontier places, Elyndra's repeated layouts, the Chandra watershed hamlet, dark and sparse Veyra interiors.
