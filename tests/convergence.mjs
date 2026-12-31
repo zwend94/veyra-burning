@@ -111,6 +111,14 @@ console.log('ok convergence: leads new players only, locks nothing, and every de
   const { value } = await imp('relations.js'), { createSaves } = await imp('saves.js');
   for (const [key, index, expected] of [['witness', 2, [30, 15, 5]], ['route', 5, [0, 0]]]) {
     const list = T.ARRIVALS[key][2];
+    if (key === 'witness') {
+      for (const [id, , , response] of list) {
+        assert.match(response[0][1], /public salvage bulletin/i, id + ': tender coordinates do not disclose the witness');
+        assert.match(response[0][1], /emergency beacon.*Veyra orbit/i, id + ': the next objective has a concrete location');
+        assert.match(response[0][1], /scrap claim|classified it as scrap/i, id + ': the player understands the immediate risk to evidence');
+      }
+      assert.match(T.ARRIVALS.tender[1][1], /next recorded stop after Halden was Ashwater on Kharuun/i, 'the recorder establishes the next lead without claiming current passengers are there');
+    }
     for (let i = 0; i < list.length; i++) {
       const disk = new Map(), ls = { getItem: k => disk.get(k) ?? null, setItem: (k,v) => disk.set(k,v) };
       let slots = createSaves({ls, ships:{kestrel:1}}), writes = 0, pending, interact;
