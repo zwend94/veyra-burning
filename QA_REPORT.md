@@ -1,3 +1,20 @@
+## Capital ship helm, deck plan and interiors — 2026-12-31
+
+PR #547, software Chromium (SwiftShader) in a cloud container. No physical phone, graphics card or pad; no frame-rate claim. **Not yet accepted:** no independent visual review and no owner playtest.
+
+| Check | Result |
+| --- | --- |
+| Syntax and browserless jobs, `suite.cjs --tier=1 node-`, after merging main | 181 of 181 |
+| `capital-fleet.cjs desktop` / `phone`: purchase, departure, chart, docking, walking, bunk, jump, deck-plan marker, walk to helm, fly by W and D or thumb stick, hold, Continue into the same mooring, jump home, fly again, depart and redock | 44 of 44 / 45 of 45, no page errors |
+| `capital-large.cjs` (desktop Eternity, phone Colossus), `capital-corvettes.cjs desktop`, `capital-resolute.cjs phone` | pass, unchanged ceilings |
+| Matched Low and High captures, main against branch | [desktop](docs/evidence/capital-interiors/desktop-before-after.jpg), [phone](docs/evidence/capital-interiors/phone-before-after.jpg); looked at by the author only |
+| `gfx.cjs`, `quality.cjs`, `budget.cjs` | not run locally; hosted checks on the PR |
+| Independent review (`visual-critic`), pad input, physical devices | not run |
+
+Highest readings aboard, within the capital ceilings (desktop 225 draws / 1460k triangles, phone 210 / 1460k): desktop 137 draws and 1,300k triangles, phone 80 draws and 1,283k. Heap stayed at or below 215 MB in the journeys.
+
+Touch walking uses the thumb stick for a short check and the keyboard pilot for long routes; the fly-out before redocking drives the touch run through the input layer, not a thumb. The journey's helm step on desktop holds position with E, because the panel buttons cannot be clicked while the pointer is captured.
+
 ## Native orbital surface detail — PR #551
 
 Recovered the original tested bounded shader runtime; broad unfinished approach, geometry, Veyra/Habes and post-processing changes remain in original history. Fresh exact comparison of baseline `1094853c` and recovered runtime `e98ae1ba`: native celestial and five-worlds both passed; `tests/native-atmosphere-views.cjs` phone Low (844×390) and desktop High (960×540), before/after close, all four invocations passed (12 matched views total, actual native ship entry, zero page/shader errors). The [phone comparison](docs/asset-fidelity/orbital-map/surface-shader-phone.jpg) and [desktop comparison](docs/asset-fidelity/orbital-map/surface-shader-desktop.jpg) show distinct regional relief/cloud detail and preserved silhouette/HUD. [Raw measurements](docs/asset-fidelity/orbital-map/surface-shader-measurements.json): all draws, triangles, geometries and textures unchanged per world; max phone 15 draws/10,628 triangles/15 geometries/11 textures, desktop 30/23,923/16/25. Coarse JS heap phone baseline 202.2 → 179.3 MiB; desktop 168.8 → 202.2 MiB (both under unchanged 260/245 MiB ceilings; do not infer actual heap savings or GPU frame rate from software diagnostics). No physical-device or unseeded flight acceptance claim.

@@ -205,7 +205,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `horizon-bridge` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
 | `bridge-dressing` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
 | `command-console` | Mounted | Existing civic and scientific sites; Elyndra Skyroot public observation chamber uses two independent, inward-facing reading consoles in clear side alcoves at (36,-1026) and (48,-1026). Existing notice/central aisle preserved, native marine finish and one shared leased geometry source. Drowned Archive's dry public pressure shelter now uses two marine consoles on the original surveyed witness benches at (671,632) and (681,632), original notice, approach, bench collision and protected submerged gallery unchanged. Both actual native models share one 40,172B source (2,008 triangles/6 draws); combined region + existing nearest pump + new fixtures 104,028 tris/30 draws, within original limits; all lease eviction and unchanged callback state verified, rendered evidence pending. |
-| `station-helm` | Partial | Main source: js/zenith-commercial.js; verify actual mount on combined tree. |
+| `station-helm` | Mounted | Helm station on every owned capital hull (capital-interior.js; desktop and phone software-WebGL rendered, physical device pending); zenith-commercial.js |
 | `station-twin` | Partial | Main source: js/zenith-commercial.js; verify actual mount on combined tree. |
 | `station-compact` | Mounted | zenith-commercial.js (source consumer; rendered verification outstanding) |
 | `holo-table` | Mounted | chandra-data.js, zenith-commercial.js; Braxton’s Footings course preview kiosk (footings.js, lazy 45 m range; visual acceptance outstanding) |
@@ -426,6 +426,8 @@ Level 1 (reuse of native systems) for everything with an existing owner, level 5
 | [Poly Haven planter box](https://polyhaven.com/a/planter_box_01) and [medical box](https://polyhaven.com/a/medical_box) | CC0 ([terms](https://polyhaven.com/license)) | textured, worn workshop style that does not match a ship interior, with textures to pay for per model |
 
 A later art pass may replace individual fittings with registered GLBs where the draw and texture budgets allow.
+
+**Capital interiors (2026-12-31).** [capital-interior.js](../js/capital-interior.js) leases `command-console`, `station-twin`, `station-helm`, `command-chair`, `holo-table` and `deck-lamp` for the owned ship's rooms, one lease per model, instanced per room. Level 1 (reuse); the walls, ceilings and floors are level 5 native Kit geometry fitted to each authored deck, and nothing was generated or downloaded.
 
 ## Original settlement craft
 

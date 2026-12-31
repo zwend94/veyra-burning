@@ -1,5 +1,11 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Capital ship helm, deck plan and interiors, PR #547, draft, 2026-12-31
+
+Branch `claude/zealous-sagan-e2o9id`; not merged or deployed. From the owner's playtest (helm unresponsive, poor navigation, unacceptable interiors): steered capital flight with courses and jumps, a deck minimap and deck plan with markers, and a shared interior fit-out for all fifteen hulls ([capital ships](docs/CAPITAL_SHIPS.md)); evidence in [QA](QA_REPORT.md#capital-ship-helm-deck-plan-and-interiors--2026-12-31).
+
+**Next:** the independent Low review of the [before and after captures](docs/evidence/capital-interiors/phone-before-after.jpg), the owner's playtest on their own desktop and phone, then merge on approval. Known limits: far rooms are plain until approached; the hangar bay and hull exteriors are unchanged; on desktop the helm panel buttons are not clickable while the pointer is captured (their keys work).
+
 ## Chandra exterior and vegetation — consolidated PR #539/#541
 
 Six original civic façade variants and thirty existing garden roots are improved together without touching buildings' interiors or existing collision. All native source and visual evidence independently reviewed. Shared scene hooks reconciled; exact combined checks required. See [natural assets](docs/NATURAL_ASSETS.md) and QA.
@@ -61,7 +67,7 @@ The following exact previous snapshots are retained as historical evidence, not 
 
 ## Capital fleet and civilian orbits, PR #531, draft, 2026-12-30
 
-Branch `claude/quirky-clarke-h9oy3x`; not merged or deployed. Implemented and integrated on the branch: the eleven remaining capital hulls (all fifteen now playable), shipboard crew, stores and upkeep, helm control, and a civilian station package in each of the five orbits. Start with [capital ships](docs/CAPITAL_SHIPS.md) and [orbit packages](docs/FLEET_ORBIT.md#civilian-orbit-packages-all-five-orbits); evidence in [QA](QA_REPORT.md#capital-fleet-and-civilian-orbits--2026-12-30).
+Branch `claude/quirky-clarke-h9oy3x`; merged in #531. Implemented and integrated there: the eleven remaining capital hulls (all fifteen now playable), shipboard crew, stores and upkeep, helm control, and a civilian station package in each of the five orbits. Start with [capital ships](docs/CAPITAL_SHIPS.md) and [orbit packages](docs/FLEET_ORBIT.md#civilian-orbit-packages-all-five-orbits); evidence in [QA](QA_REPORT.md#capital-fleet-and-civilian-orbits--2026-12-30).
 
 - **Integrator:** `js/main.js`, `js/universe.js` (`extendOrbit`), `tests/suite.cjs` and `tools/ci-plan.cjs` are shared files.
 **Remaining acceptance:**

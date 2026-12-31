@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: your capital ship
+- Take the helm now works on all fifteen hulls: throttle, turn, plot a course or jump to another orbit, stop and hold position. A refusal says why.
+- Aboard, the radar becomes a deck minimap; key 0 or the Deck button opens a deck plan where you can mark where to go.
+- Every room and passage has been refitted. Purchases, saves, cargo, lockers and docked craft are unchanged.
+
 ## Unreleased: Emberstrand Harbour on Elyndra
 - A new harbour town on Elyndra's volcanic shore, east of Cinder Steps: walk the causeway, land, or take a public ferry.
 - A public hall, a research station, a chandlery, a tea house and a loft you can buy, with residents who move through the day.
