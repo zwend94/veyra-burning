@@ -21,6 +21,7 @@ import { KHARUUN_VARIANTS } from './regional-asset-variants.js';
 import { kharuunGround } from './mapdata.js';
 import { populate,linkNodes } from './crowd.js';
 import { KHARUUN_ORBIT, registerKharuunOrbit } from './kharuun-orbit.js';
+import { registerWaterlineOperation, waterline } from './kharuun-operation.js';
 
 const surface = registerPlanetRuntime('kharuun', {
   modules: {
@@ -95,6 +96,7 @@ export function makeKharuunBackdrop() {
   const backdrop = globe(undefined,paintKharuunFilm); backdrop.position.set(0, 0, 0); return backdrop;
 }
 registerKharuunOrbit(globe, { populate });   // own orbit globe; shared sky draws remote planets
+registerWaterlineOperation();
 
 export const pad = () => V3(SITES.pad.x, 0, SITES.pad.z);
 export const spawn = () => V3(SITES.spawn.x, 0, SITES.spawn.z);
@@ -106,6 +108,11 @@ function chart() {
   const rd=FRONTIER.find(r=>r.id==='redscar'),rx=rd.x+39,rz=rd.z-33,ry=height(rx,rz);places.push({id:'redscar-wash-shelter',name:'Public Wash Watch Shelter',blurb:'A shaded public pause for local road conditions.',x:rx,y:ry,z:rz,layer:'surface',kind:'place',noTaxi:true,p:V3(rx,ry,rz)});
   const [ox,oz]=ASHWATER.services.find(s=>s.kind==='board').wall,oy=height(ox,oz);places.push({id:'ashwater-crew-office',name:'Water Crew Office',blurb:'The daily upkeep round for Ashwater\'s pumps and tanks.',x:ox+2.7,y:oy,z:oz,layer:'surface',kind:'place',noTaxi:true,p:V3(ox+2.7,oy,oz)});
   for(const q of GREEN){const p=V3(q.x,q.y,q.z);places.push({id:q.id,name:q.name,blurb:q.blurb,x:p.x,y:p.y,z:p.z,p,layer:'surface',kind:'place',noTaxi:true});}
+  const air = waterline.airContact();
+  if (air) places.push(air);
+  const battle = waterline.marker('kharuun');
+  if (battle) places.push({ ...battle, id: 'waterline-mast', name: battle.label,
+    x: battle.pos.x, y: battle.pos.y, z: battle.pos.z, p: battle.pos, layer: 'surface', kind: 'place', noTaxi: true });
   const rover = LIVE.rover;
   if (rover?.parked) places.push({ id: 'ground:dustrunner', name: 'Your Dustrunner', x: rover.pos.x, y: rover.pos.y,
     z: rover.pos.z, layer: 'surface', blurb: 'Your parked ground vehicle.', kind: 'place', noTaxi: true, p: rover.pos.clone() });

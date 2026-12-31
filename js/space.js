@@ -7,6 +7,7 @@ import { rockMaterial } from './rock-finish.js';
 import { reserveHull, mountHull } from './hull-stream.js';
 import { createMountScope } from './world-lifecycle.js';
 import { env } from './city.js';
+import { createBeltLod } from './belt-lod.js';
 import { explode, flash, sparks } from './fx.js';
 import { buildOrbit, updateOrbit } from './orbittraffic.js';
 import { ZENITH, buildZenith } from './zenith.js';
@@ -71,6 +72,7 @@ export const CAPS = {
   zenith: ZENITH,
 };
 export const BELT = { name: 'Karrow Belt', p: V3(-4000, 400, 1600), r: 2600, blurb: 'Rocks, miners, scrappers.' };
+const beltLod = createBeltLod({ center: BELT.p, radius: BELT.r });
 export const caps = {};
 export const rocks = [];
 // Library exterior fittings for the hulls and Zenith, built only near the camera.
@@ -113,6 +115,7 @@ export function buildSpace() {
     const ax = geos[i % ms.length].userData.axes, boxes = rockBoxes(p, [ax[0] * sx, ax[1] * s, ax[2] * s], R.makeRotationFromQuaternion(q).elements);
     rocks.push({ p, r: s * .92, boxes, reach: Math.max(...boxes.map(b => Math.max(b.x1 - p.x, b.z1 - p.z))) });
   }
+  beltLod.watch(ms);
   buildOrbit({ caps, PC, PR, BELT, sun: env.sunDir });
 }
 addProvider('space', (x, z, r, out) => {
@@ -123,7 +126,7 @@ const _v = V3();
 export const clearMark = p => clearOfRocks(p, rocks);
 export function killCap(c) { if (!c.alive || c.dying) return; c.dying = .001; for (const s of c.subs) s.alive = false; }
 export function updateSpace(dt, eye) {
-  if (eye) fleetDetail.update(caps, eye);
+  if (eye) { fleetDetail.update(caps, eye); beltLod.update(eye); }
   planet.material.uniforms.uT.value += dt; updateOrbit(dt);
   for (const id in caps) {
     const c = caps[id]; if (c.spin) c.spin.rotation.y += dt * .035;

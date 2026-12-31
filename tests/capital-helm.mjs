@@ -1,5 +1,6 @@
 // Hands-on helm: the hull and its parked craft move together on the station plane, stay inside the
-// mooring range and clear of other hulls, the berth rebuilds where it stopped, and Continue keeps it.
+// mooring range and clear of other hulls, leaving the wheel changes nothing but whose hands are free, and
+// Continue mounts the berth again where the ship stopped with her heading kept.
 import assert from 'node:assert/strict';
 import { imp } from './node-dom.mjs';
 const { G, V3, THREE } = await imp('core.js');
@@ -21,16 +22,17 @@ for (const id of Object.keys(CAPITAL_HULLS)) {
   assert.ok(facility.sync('space'), id);
   const planned = !!facility.berth.pl.spots.briefCapitalHelm, handle = G.handles.find(h => h.label === 'Take the helm');
   assert.equal(!!handle, planned, id + ' bridge helm prompt'); handle?.f();
-  const input = { x: 0, y: 1, lx: 0, ly: 0 }; let act = false, settled = 0;
-  const helm = createCapitalHelm({ facility, state: G, input, hit: () => act, settle: () => settled++, onDone: (...a) => done.push(a) });
+  const input = { x: 0, y: 1, lx: 0, ly: 0 }; let act = false;
+  const helm = createCapitalHelm({ facility, state: G, input, hit: () => act, onDone: (...a) => done.push(a) });
   const home = facility.berth.cap.pos.clone(), pad = facility.berth.pl.pads[0];
-  const craft = { parked: true, zone: 'space', D: { rest: 1 }, pos: V3(pad.x, pad.y + 1, pad.z), group: new THREE.Group() };
+  const craft = { parked: true, zone: 'space', D: { rest: 1 }, q: new THREE.Quaternion(), pos: V3(pad.x, pad.y + 1, pad.z), group: new THREE.Group() };
   const nearby = { ...craft, pos: craft.pos.clone().add(V3(0, 10, 0)), group: new THREE.Group() };
   nearby.group.position.copy(nearby.pos);
   assert.ok(nearby.pos.distanceTo(home) < facility.berth.cap.r, 'nearby craft would pass the old hull-radius gate');
   G.vehicles = [craft, nearby];
   const start = craft.pos.clone();
   assert.ok(helm.start()); assert.equal(helm.start(), false, 'one conn at a time');
+  helm.setView('chase');
   for (let i = 0; i < 600; i++) assert.ok(helm.step(1 / 30));
   const gone = facility.berth.cap.group.position.clone().sub(home);
   assert.ok(gone.z < -100 && Math.abs(gone.x) < 1 && gone.y === 0, id + ' moves ahead on the plane');
@@ -46,14 +48,19 @@ for (const id of Object.keys(CAPITAL_HULLS)) {
   assert.equal(helm.active, false); assert.deepEqual(done.at(-1), [true]);
   const [mx, mz] = G.flags.capitalFleet.mooring;
   assert.ok(Math.abs(mz - gone.z) < 3 && mx === 0);
-  assert.ok(facility.berth.cap.pos.distanceTo(home.clone().add(V3(mx, 0, mz))) < .01, 'berth rebuilt where it stopped');
-  assert.ok(Math.abs(facility.berth.pl.pads[0].z - (pad.z + mz)) < .01, 'pads follow');
-  assert.ok(craft.pos.distanceTo(V3(start.x + mx, start.y, start.z + mz)) < .01 && settled === 1, 'craft stays on its pad');
+  // The same berth and the same moving hull: nothing was rebuilt, stopped or turned by letting go.
+  const berth = facility.berth, z = berth.cap.group.position.z, speed = helm.speed;
+  assert.ok(berth.cap.pos.equals(home) && berth.pl.pads[0] === pad && craft.pos.equals(start), 'the deck stays where the deck frame has it');
+  assert.ok(speed > 0 || helm.readout().blocked || gone.length() >= S.CAPITAL_MOOR_RANGE - 5, id + ' still has way on');
+  input.y = 0; input.x = 1; for (let i = 0; i < 60; i++) assert.equal(helm.step(1 / 30), false, 'no hand on the wheel'); input.x = 0;
+  assert.equal(berth.cap.group.rotation.y, 0, 'the watch ignores your stick');
+  if (speed > 5 && !helm.readout().blocked && gone.length() < S.CAPITAL_MOOR_RANGE - 400) assert.ok(berth.cap.group.position.z < z - speed, id + ' keeps going');
+  assert.ok(helm.start()); assert.equal(facility.berth, berth); helm.finish();
   assert.equal(G.places.filter(p => p.id === S.CAPITAL_BERTH).length, 1);
 
   // Continue keeps the mooring; a passage drops it.
   const saved = upgrade(clone(stow({ v: 2, story: G.story, credits: 0, flags: G.flags, last: S.CAPITAL_BERTH, lastZone: 'space' })), VEH);
-  assert.deepEqual(saved.flags.capitalFleet.mooring, [mx, mz]);
+  assert.deepEqual(saved.flags.capitalFleet.mooring, G.flags.capitalFleet.mooring); assert.equal(saved.flags.capitalCommand.helm.hull, id);
   assert.ok(S.relocateCapital({ flags: saved.flags }, 'kharuun-orbit'));
   assert.equal(saved.flags.capitalFleet.mooring, undefined);
   facility.clear(); assert.equal(G.places.length, 0);
@@ -66,18 +73,19 @@ const facility = createCapitalFacility({ caps, definitions: CAPS, state: G }); a
 const here = facility.berth.cap.pos.clone();
 caps['helm-fixture'] = { pos: here.clone().add(V3(0, 0, -1500)), r: 300 };
 assert.equal(facility.canMoor(0, -100), true); assert.equal(facility.canMoor(0, -900), false, 'clear of another hull');
-assert.equal(facility.moor(0, -900), false); assert.equal(G.flags.capitalFleet.mooring, undefined);
+assert.equal(G.flags.capitalFleet.mooring, undefined);
 delete caps['helm-fixture'];
 assert.equal(facility.canMoor(S.CAPITAL_MOOR_RANGE + 1, 0), false);
 for (const bad of [[1e9, 0], [NaN, 1], [1], 'x', [0, 0]])
   assert.equal(S.cleanCapitalFleet({ ...own('sentinel'), mooring: bad }).mooring, undefined);
 assert.equal(S.cleanCapitalFleet({ ...own('sentinel'), zone: 'unknown-orbit', mooring: [10, 10] }).mooring, undefined);
 
-// Losing the berth or the pilot ends the conn without moving the ledger.
+// Losing the berth or the pilot ends the conn with the ship where it was.
 const helm = createCapitalHelm({ facility, state: G, input: { x: 1, y: 0, lx: 0, ly: 0 }, hit: () => false, onDone: (...a) => done.push(a) });
 helm.start(); for (let i = 0; i < 60; i++) helm.step(1 / 30); G.player.alive = false;
-assert.equal(helm.step(1 / 30), false); assert.deepEqual(done.at(-1), [false, true]);
-assert.ok(facility.berth.cap.group.position.distanceTo(here) < .01); assert.equal(G.flags.capitalFleet.mooring, undefined);
+const adrift = facility.berth.cap.group.rotation.y; assert.ok(adrift < 0);
+assert.equal(helm.step(1 / 30), false); assert.deepEqual(done.at(-1), [false, true]); assert.equal(helm.active, false);
+assert.equal(facility.berth.cap.group.rotation.y, adrift, 'the ship is not put back');
 facility.clear();
 // Turning swings the hull about its own middle, the lever holds its setting and All stop brings it to rest.
 const press = new Set();
@@ -87,6 +95,7 @@ const conn = (id, extra = {}) => {
   const input = { x: 0, y: 0, lx: 0, ly: 0 }, h = createCapitalHelm({ facility: f, state: G, input, hit: a => press.delete(a), ...extra });
   assert.ok(h.start()); return { f, h, input, run: n => { for (let i = 0; i < n; i++) h.step(1 / 30); } };
 };
+const conn2 = f => { assert.ok(f.sync('space')); const h = createCapitalHelm({ facility: f, state: G, input: { x: 0, y: 0, lx: 0, ly: 0 }, hit: () => false }); h.step(1 / 30); return { h }; };
 {
   const { f, h, input, run } = conn('sentinel'), g = f.berth.cap.group;
   const middle = () => { g.updateMatrixWorld(true); return new THREE.Box3().setFromObject(g).getCenter(V3()); };
@@ -100,8 +109,18 @@ const conn = (id, extra = {}) => {
   assert.ok(h.offset[0] > 10 && h.offset[1] < -10, 'way is made along the heading');
   press.add('jump'); run(600);
   assert.ok(h.readout().throttle === 0 && h.speed < 1, 'All stop');
-  h.cancel(); assert.equal(g.rotation.y, 0); assert.equal(G.flags.capitalFleet.mooring, undefined);
-  f.clear();
+  // Continue: the berth mounts square at the saved mooring, then the hull takes up its saved heading.
+  assert.ok(h.keep()); const kept = g.rotation.y, at = f.berth.cap.at.clone(); f.clear();
+  const again = conn2(f);
+  assert.ok(Math.abs(again.h.heading - kept) < 1e-3 && f.berth.cap.at.distanceTo(at) < 1.5, 'the same place and heading');
+  assert.equal(f.berth.cap.boxes.length, 0, 'the turned hull leaves no square boxes in space');
+  again.h.cancel(); assert.equal(f.berth.cap.group.rotation.y, 0); assert.ok(f.berth.cap.boxes.length > 10);
+  // Every view: the bridge rides in the deck frame, the others stand off the live hull.
+  assert.ok(again.h.start()); const cam = new THREE.PerspectiveCamera(), spot = f.berth.pl.spots.briefCapitalHelm;
+  again.h.setView('bridge'); again.h.view(cam); assert.ok(cam.position.distanceTo(spot) < 40 && cam.position.z <= spot.z, 'at the forward glass');
+  again.h.setView('chase'); again.h.view(cam); assert.ok(cam.position.distanceTo(f.berth.cap.at) > 100);
+  again.h.setView('tactical'); again.h.view(cam); assert.ok(cam.position.y - f.berth.cap.at.y > 1500);
+  again.h.cancel(); f.clear();
 }
 // A set course flies the ship to a holding point clear of the facility, for the quickest and slowest hulls.
 for (const id of ['sentinel', 'eternity']) {
@@ -114,7 +133,7 @@ for (const id of ['sentinel', 'eternity']) {
   // The ship keeps its flight level, so station-keeping is measured across that level.
   const r = f.berth.cap.r;
   assert.ok(h.finish());
-  const at = f.berth.cap.pos, gap = Math.hypot(at.x - caps.cinder.pos.x, at.z - caps.cinder.pos.z);
+  const at = f.berth.cap.pos.clone().add(V3(h.offset[0], 0, h.offset[1])), gap = Math.hypot(at.x - caps.cinder.pos.x, at.z - caps.cinder.pos.z);
   assert.ok(gap < caps.cinder.r + r + 420, id + ' holds off the station ' + gap);
   assert.ok(at.distanceTo(caps.cinder.pos) >= caps.cinder.r + r + 296, id + ' keeps its clearance');
   assert.equal(S.cleanCapitalFleet(G.flags.capitalFleet).mooring?.length, 2, 'a distant mooring survives validation');
@@ -133,4 +152,4 @@ for (const id of ['sentinel', 'eternity']) {
   assert.ok(h.setCourse('cinder')); input.x = .8; run(1); assert.equal(h.readout().course, null);
   h.cancel(); f.clear();
 }
-console.log('PASS capital helm: fifteen hulls move with their parked craft, rebuild at the new mooring and keep it through Continue; steering, lever, autopilot and clearances hold');
+console.log('PASS capital helm: fifteen hulls move with their parked craft, keep their way when the wheel is left and are kept through Continue; steering, lever, autopilot and clearances hold');

@@ -21,6 +21,7 @@ import { buildingSite, COPPER_LEDGER_INTERIOR } from './kharuun-buildings.js';
 import { note } from './journal.js';
 import { createWitnessRoute, REFINERY } from './kharuun-orbit-survey.js';
 import { addXp } from './rpg.js';
+import { waterline } from './kharuun-operation.js';
 
 export const KHARUUN_ORBIT = 'kharuun-orbit';
 export const WAYSTATION_CONTACT = 'kharuun-waystation-contact';
@@ -201,6 +202,7 @@ export function registerKharuunOrbit(makeGlobe, options = {}) {
     boarding.load();
   }
   function unload() {
+    waterline.unload();
     boarding.unload(); witnesses.unload(); copperOps.unload(); ops.unload(); waystationContact.unload(); dressing.unload(); copperInterior.unload();
     extraHandles.forEach(h=>h.remove()); extraHandles=[];
     if(traffic.length)G.api.removeEnts(traffic);traffic=[];laneNext=0;
@@ -210,7 +212,10 @@ export function registerKharuunOrbit(makeGlobe, options = {}) {
     ring?.removeFromParent(); ring?.geometry.dispose(); ring?.material.dispose(); ring = null;
   }
   function chart() {
-    return { places: [chartFacility('dry-measure', assets['dry-measure'], dry), chartFacility('red-lintel', assets['red-lintel'], wreck), chartFacility(COPPER_STATION, assets[COPPER_STATION], copper), chartFacility(REFINERY, assets[REFINERY], sundial), ...ops.chart(), ...copperOps.chart(), ...witnesses.chart(), waystationContact.chart()].filter(Boolean),
+    const battle = waterline.marker(KHARUUN_ORBIT);
+    const operation = battle && { ...battle, id: 'waterline-picket', name: battle.label,
+      x: battle.pos.x, y: battle.pos.y, z: battle.pos.z, p: battle.pos, layer: 'orbit', kind: 'place', noTaxi: true };
+    return { places: [chartFacility('dry-measure', assets['dry-measure'], dry), chartFacility('red-lintel', assets['red-lintel'], wreck), chartFacility(COPPER_STATION, assets[COPPER_STATION], copper), chartFacility(REFINERY, assets[REFINERY], sundial), ...ops.chart(), ...copperOps.chart(), ...witnesses.chart(), waystationContact.chart(), operation, waterline.capitalContact()].filter(Boolean),
       geo: { lanes: [
         [at(-1550,420,6300),at(-900,100,5750),at(0,0,4200)],
         [at(-5300,1000,4900),at(-4900,900,6500),at(-1550,420,6300)],
@@ -235,10 +240,12 @@ export function registerKharuunOrbit(makeGlobe, options = {}) {
     init, load, unload, update(_dt, cam) {
       if (cam) for (const c of Object.values(assets)) c.group.visible = cam.distanceToSquared(c.pos) < 4200 ** 2;
       if(field && cam)field.group.visible=cam.distanceToSquared(V3(...at(-5500,800,5800)))<7800**2;
+      waterline.update(_dt);
       ops.update(); copperOps.update(); witnesses.update(); boarding.update(); dressing.update(_dt, cam); waystationContact.update(); copperInterior.update(_dt, cam);
-    }, refresh() { ops.refresh(); copperOps.refresh(); boarding.refresh(); if(traffic.length)G.api.removeEnts(traffic);traffic=[]; },
+    }, refresh() { waterline.unload(); ops.refresh(); copperOps.refresh(); boarding.refresh(); if(traffic.length)G.api.removeEnts(traffic);traffic=[]; },
     chart, ambient, capitals: () => assets, operations: { marker: () => {
       const board=boarding.marker();if(board)return board;
+      const battle=waterline.marker(KHARUUN_ORBIT);if(battle)return battle;
       const marks=[ops.marker(),copperOps.marker(),witnesses.marker()].filter(Boolean),p=G.player?.pos;
       if(p)marks.sort((a,b)=>a.pos.distanceToSquared(p)-b.pos.distanceToSquared(p));
       return marks[0] || null;
