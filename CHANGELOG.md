@@ -5,6 +5,11 @@
 - Aboard, the radar becomes a deck minimap; key 0 or the Deck button opens a deck plan where you can mark where to go.
 - Every room and passage has been refitted. Purchases, saves, cargo, lockers and docked craft are unchanged.
 
+## Unreleased: Emberstrand Harbour finishing pass
+- Closed the gaps under the roofs, lit the ceilings, and furnished the rooms more fully.
+- The ferry now has its own pier and boat at the east end of the harbour.
+- The causeway entrance and the shore under the quay look finished.
+
 ## Unreleased: Odessa's workshop
 - Her repair bay on Halden Terrace is now a full working shop: a skimmer on the lift, an engine stand and hoist, benches, tools, machines and lamps.
 - Five things to use inside: her bench, the parts stores, a ship projector, the tolling stones and a barge painting.
