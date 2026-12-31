@@ -1,7 +1,7 @@
 // Carnivorous: on-foot controller, vehicles, flight model, docking, skip drive, camera.
 import { THREE, G, V3, clamp, damp, lerp, smooth, rand, angDelta } from './core.js';
 import { roots, solid, raycast, moveBody, pushOut, groundAt, addWorldProvider, zoneRoot } from './world.js';
-import { VEH, buildShip, cockpit, carSpec, buildCar, vehicleVisualQuality, updateVehicleVisual } from './ships.js';
+import { VEH, buildShip, carSpec, buildCar, vehicleVisualQuality, updateVehicleVisual } from './ships.js';
 import { makeGround, setGroundBox, driveGround, recordGroundParking } from './ground.js';
 import { grantShip } from './vehicle-state.js';
 import { surfaceFor, orbitFor, descentTarget } from './universe.js';
@@ -23,6 +23,7 @@ import { bump, note, unlock, check } from './journal.js';
 import { carAt, carNear, carVel, carModel, takeCar } from './city.js';
 import { spec, look, fitOf, TUNING } from './fleet.js';
 import { plumeGeometry, plumeMaterial, tickPlume } from './ship-finish.js';
+import { cockpit } from './cockpits.js';
 import { emit } from './combat-events.js';
 
 const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), Z = V3(0, 0, 1), QI = new THREE.Quaternion();
@@ -239,7 +240,7 @@ export function skipTo(pos, r, name, heading = pos, arrival, transferPlanet) {
   const dst = arrival?.clone() ?? V3().copy(v.pos).sub(pos).normalize().multiplyScalar(r + 750).add(pos);
   G.skip = { t: 0, dst, face: V3().copy(heading), name, transferPlanet, from: G.zone, craft: v }; audio.sfx('skip'); ui.radio('Navigation', `Skip drive spooling. Next stop, ${name}.`);
 }
-function setCockpit(on) { cockpitOn = on; dash.visible = on; if (G.veh) G.veh.group.visible = !on; cam.near = on ? .08 : .3; cam.updateProjectionMatrix(); }
+function setCockpit(on) { cockpitOn = on; if (on && G.veh) dash.userData.fit(G.veh.type); dash.visible = on; if (G.veh) G.veh.group.visible = !on; cam.near = on ? .08 : .3; cam.updateProjectionMatrix(); }
 // ------------------------------------------------------------ flight
 export function aimDir(out) { const k = inp.stick; return out.set(k.x * .2, -k.y * .16, -1).normalize().applyQuaternion(G.veh.q); }
 export function leadPoint(t, out) { const v = G.veh, D = v.pos.distanceTo(t.pos), s = 1000; out.copy(t.pos); if (t.vel) out.addScaledVector(t.vel, D / s); return out.addScaledVector(v.vel, -D / s * .0); }

@@ -5,6 +5,7 @@
 - Each part has a rarity and a building yard; some need a pilot level, and some mount only on certain hulls.
 - Every fitting changes how the ship actually flies or fights. Existing ships, modules and saves are unchanged.
 - Your ships now show panel plating, wear and varied surface gloss, and their engines burn with a layered, flickering plume.
+- The cockpit view differs by hull class: starfighter, racer, hauler and courier each have their own canopy and instruments.
 
 ## Unreleased: Kharuun landforms and scrub
 - Kharuun’s canyon spires, salt-crust crystal outcrops and dry scrub have more detailed shapes. Positions, collision and saves are unchanged.
