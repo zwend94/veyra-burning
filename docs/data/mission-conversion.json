@@ -6036,7 +6036,7 @@
     "version": 1,
     "status": "authoring-overlay-no-runtime-registration",
     "activation": "none",
-    "chronology": "Historical memory precedes present; Convergence is offered first after tutorial, independent planetary routes remain free; continuation gates apply only where already encoded. The optional FR 909 calendar is not new canon.",
+    "chronology": "Historical memory precedes present; Convergence is offered first after tutorial, independent planetary routes remain free; continuation gates apply only where already encoded. The optional FR 909 calendar is not new canon. Track order is authoring order, not an exclusive play queue: story index 0 opens the tutorial before cv_arrivals becomes available at story 1; the rest of Act I can continue in parallel.",
     "trackOrder": [
       "uncounted-run",
       "convergence",
@@ -6078,7 +6078,9 @@
               "prologue:chart",
               "prologue:landing"
             ],
-            "beat": "Personalize the missing passengers through ordinary crew concerns; navigation practice serves a rescue, not an exposition dump."
+            "beat": "Personalize the missing passengers through ordinary crew concerns; navigation practice serves a rescue, not an exposition dump.",
+            "reference": "ref-thrawn-alliances",
+            "technique": "Parallel viewpoints make imperfect recollection personal."
           },
           {
             "title": "What the tally cannot say",
@@ -6091,7 +6093,9 @@
               "prologue:listen",
               "prologue:debrief"
             ],
-            "beat": "Observe, confront and transmit what the crew may truthfully attest; the memory ends with loss rather than new present-day revelation."
+            "beat": "Observe, confront and transmit what the crew may truthfully attest; the memory ends with loss rather than new present-day revelation.",
+            "reference": "ref-dark-force-rising",
+            "technique": "An incomplete record motivates consequential follow-through."
           }
         ],
         "status": "live-source / proposed-treatment"
@@ -6112,7 +6116,9 @@
             "missionIds": [
               "cv_arrivals"
             ],
-            "beat": "Make the immediate rescue and missing passage a concrete human objective; introduce each family's destination through existing witness choices."
+            "beat": "Make the immediate rescue and missing passage a concrete human objective; introduce each family's destination through existing witness choices.",
+            "reference": "ref-the-new-jedi-order",
+            "technique": "Civilian stakes make an unfolding crisis tangible."
           },
           {
             "title": "Five answers",
@@ -6122,7 +6128,9 @@
               "cv_chandra",
               "cv_habes"
             ],
-            "beat": "Each institution wants to protect its own people and terms; pursue the existing routes in their permitted order, with public substitutes for withheld testimony."
+            "beat": "Each institution wants to protect its own people and terms; pursue the existing routes in their permitted order, with public substitutes for withheld testimony.",
+            "reference": "ref-dark-nest-the-joiner-king",
+            "technique": "Negotiate consent across communities with different rules."
           },
           {
             "title": "The measure of a promise",
@@ -6131,7 +6139,9 @@
               "cv_table",
               "cv_lane"
             ],
-            "beat": "Return to a real civilian need, negotiate the terms, then test the chosen commitment at departure; the chosen resolution remains a consequence, not an unlock."
+            "beat": "Return to a real civilian need, negotiate the terms, then test the chosen commitment at departure; the chosen resolution remains a consequence, not an unlock.",
+            "reference": "ref-dark-nest-the-swarm-war",
+            "technique": "Earlier commitments create differentiated downstream consequences."
           }
         ],
         "status": "live-source / proposed-treatment"
@@ -6157,7 +6167,9 @@
               "story:1",
               "story:2"
             ],
-            "beat": "Teach through a livelihood, first blade and mentorship; faction recruitment is personal and legible."
+            "beat": "Teach through a livelihood, first blade and mentorship; faction recruitment is personal and legible.",
+            "reference": "ref-jedi-academy-trilogy-jedi-search",
+            "technique": "Learn an unfamiliar practice through personal mentoring."
           },
           {
             "title": "A city with missing names",
@@ -6166,7 +6178,9 @@
               "story:4",
               "story:5"
             ],
-            "beat": "Refugee rescue and the sanctuary lead from visible harm to limited, disputed evidence."
+            "beat": "Refugee rescue and the sanctuary lead from visible harm to limited, disputed evidence.",
+            "reference": "ref-jedi-academy-trilogy-dark-apprentice",
+            "technique": "Conflicting advice reveals institutional incentives."
           },
           {
             "title": "The answer in public",
@@ -6174,7 +6188,9 @@
               "story:6",
               "story:7"
             ],
-            "beat": "Use the abilities already learned in the existing Meridian climax; respect legacy and revised Act I checkpoints."
+            "beat": "Use the abilities already learned in the existing Meridian climax; respect legacy and revised Act I checkpoints.",
+            "reference": "ref-jedi-academy-trilogy-champions-of-the-force",
+            "technique": "Teaching pays off in the concluding responsibility."
           }
         ],
         "status": "live-source / proposed-treatment"
@@ -6200,7 +6216,9 @@
               "story:10",
               "story:11"
             ],
-            "beat": "The consequences of the fall send the player to different places and witnesses; competing interpretations matter more than a new enemy."
+            "beat": "The consequences of the fall send the player to different places and witnesses; competing interpretations matter more than a new enemy.",
+            "reference": "ref-legacy-of-the-force",
+            "technique": "Success exposes disagreement about authority."
           },
           {
             "title": "The quiet war",
@@ -6209,7 +6227,9 @@
               "story:13",
               "story:14"
             ],
-            "beat": "Bring the already-authorized historical truth and rival claims to the existing public-count decision; retain all three endings."
+            "beat": "Bring the already-authorized historical truth and rival claims to the existing public-count decision; retain all three endings.",
+            "reference": "ref-fate-of-the-jedi",
+            "technique": "Separate personal inquiry from public certainty."
           }
         ],
         "status": "live-source / proposed-treatment"
@@ -6236,7 +6256,9 @@
               "ug3",
               "ug4"
             ],
-            "beat": "Turn disappearing neighbors into a personal investigation whose concrete evidence is earned by moving through existing deep-city scenes."
+            "beat": "Turn disappearing neighbors into a personal investigation whose concrete evidence is earned by moving through existing deep-city scenes.",
+            "reference": "ref-knights-of-the-old-republic-ii",
+            "technique": "Personal testimony reveals hidden obligations."
           },
           {
             "title": "The listening works",
@@ -6246,7 +6268,9 @@
               "ug7",
               "ug8"
             ],
-            "beat": "A changing understanding of the same city machinery motivates the deeper objectives; reveal only what the chapter allows."
+            "beat": "A changing understanding of the same city machinery motivates the deeper objectives; reveal only what the chapter allows.",
+            "reference": "ref-tales-of-the-jedi",
+            "technique": "Ancient spaces are evidence with competing interpretations."
           },
           {
             "title": "A place at the count",
@@ -6256,7 +6280,9 @@
               "ug11",
               "ug12"
             ],
-            "beat": "The existing votes, lift, bell and floor/sky return demonstrate a choice rather than a speech."
+            "beat": "The existing votes, lift, bell and floor/sky return demonstrate a choice rather than a speech.",
+            "reference": "ref-legacy-of-the-force",
+            "technique": "Institutional choices create generational consequences."
           }
         ],
         "status": "live-source / proposed-treatment"
@@ -6280,14 +6306,18 @@
               "kharuun-main-1",
               "kharuun-main-2"
             ],
-            "beat": "Give the dry line and the water price an immediate family/worker stake; preserve the actual weir choices."
+            "beat": "Give the dry line and the water price an immediate family/worker stake; preserve the actual weir choices.",
+            "reference": "ref-the-new-jedi-order",
+            "technique": "Resource scarcity makes an existential question local."
           },
           {
             "title": "A remembered place",
             "missionIds": [
               "kharuun-main-3"
             ],
-            "beat": "The Reach's testimony and archaeology remain local and uncertain."
+            "beat": "The Reach's testimony and archaeology remain local and uncertain.",
+            "reference": "ref-fate-of-the-jedi",
+            "technique": "Exploration requires uncertainty and humility."
           },
           {
             "title": "A working future",
@@ -6295,7 +6325,9 @@
               "kharuun-main-4",
               "kharuun-main-5"
             ],
-            "beat": "Reuse Irongrave and the later settlements to make the local consequences of water custody visible."
+            "beat": "Reuse Irongrave and the later settlements to make the local consequences of water custody visible.",
+            "reference": "ref-star-wars-the-old-republic",
+            "technique": "Distinct institutions contest obligations without uniform allegiance."
           }
         ],
         "status": "live-source / proposed-treatment"
@@ -6321,7 +6353,9 @@
               "elyndra:0",
               "elyndra:1"
             ],
-            "beat": "Meet the Keeper, observe living evidence, introduce the ranger's personal reason for refusing a convenient conclusion."
+            "beat": "Meet the Keeper, observe living evidence, introduce the ranger's personal reason for refusing a convenient conclusion.",
+            "reference": "ref-fate-of-the-jedi",
+            "technique": "Parallel journeys make philosophical inquiry physical."
           },
           {
             "title": "A licence and a claim",
@@ -6329,7 +6363,9 @@
               "elyndra:2",
               "elyndra:3"
             ],
-            "beat": "Move between salvage and highland witnesses; distinguish ownership of a record from proof."
+            "beat": "Move between salvage and highland witnesses; distinguish ownership of a record from proof.",
+            "reference": "ref-dark-nest-the-unseen-queen",
+            "technique": "Information access creates ethical tension."
           },
           {
             "title": "Under pressure",
@@ -6337,14 +6373,18 @@
               "elyndra:4",
               "elyndra:5"
             ],
-            "beat": "The known walkable gallery and unknown stones test careful observation rather than resolve old mysteries."
+            "beat": "The known walkable gallery and unknown stones test careful observation rather than resolve old mysteries.",
+            "reference": "ref-knights-of-the-old-republic-ii",
+            "technique": "Field evidence tests an interpretation without declaring the cosmology."
           },
           {
             "title": "The right to refuse",
             "missionIds": [
               "elyndra:6"
             ],
-            "beat": "Return to Crownwater and defend the existing recommendation among people who will live with it."
+            "beat": "Return to Crownwater and defend the existing recommendation among people who will live with it.",
+            "reference": "ref-dark-nest-the-joiner-king",
+            "technique": "Different communities give consent on their own terms."
           }
         ],
         "status": "live-source / proposed-treatment"
@@ -6370,7 +6410,9 @@
               "chandra:2",
               "chandra:3"
             ],
-            "beat": "Make the record affect a real delivery; use the original ministry and archive steps as short playable scenes, not eliminated gates."
+            "beat": "Make the record affect a real delivery; use the original ministry and archive steps as short playable scenes, not eliminated gates.",
+            "reference": "ref-dark-nest-the-joiner-king",
+            "technique": "Show the cost of collective action through individuals."
           },
           {
             "title": "Common table",
@@ -6379,7 +6421,9 @@
               "chandra:5",
               "chandra:6"
             ],
-            "beat": "Render the watershed claim as an immediate local cost; every existing choice has a respectful advocate."
+            "beat": "Render the watershed claim as an immediate local cost; every existing choice has a respectful advocate.",
+            "reference": "ref-legacy-of-the-force",
+            "technique": "Institutions disagree with sympathetic arguments."
           },
           {
             "title": "Open ledger",
@@ -6387,7 +6431,9 @@
               "chandra:7",
               "chandra:8"
             ],
-            "beat": "A witness may refuse and a public ruling must be accountable; preserve all enacted combinations and later return."
+            "beat": "A witness may refuse and a public ruling must be accountable; preserve all enacted combinations and later return.",
+            "reference": "ref-the-last-command",
+            "technique": "An accountable resolution follows contradictory testimony."
           }
         ],
         "status": "live-source / proposed-treatment"
@@ -6409,7 +6455,9 @@
             "missionIds": [
               "habes-main-1"
             ],
-            "beat": "The player learns the society through a named person's unmet service need rather than generic grandeur."
+            "beat": "The player learns the society through a named person's unmet service need rather than generic grandeur.",
+            "reference": "ref-dark-nest-the-unseen-queen",
+            "technique": "A private claim tests public representation."
           },
           {
             "title": "Passage and promise",
@@ -6417,7 +6465,9 @@
               "habes-main-2",
               "habes-main-3"
             ],
-            "beat": "Preserve the merits of each existing public choice and end with an actual charter, not faction recruitment."
+            "beat": "Preserve the merits of each existing public choice and end with an actual charter, not faction recruitment.",
+            "reference": "ref-legacy-of-the-force",
+            "technique": "Inherited obligations produce distinct choices across generations."
           }
         ],
         "status": "live-source / proposed-treatment"
@@ -6443,7 +6493,9 @@
               "habes-court:2",
               "habes-court:3"
             ],
-            "beat": "Keep the personal and institutional claims distinct; marriage and allegiance are not metaphors for universal control."
+            "beat": "Keep the personal and institutional claims distinct; marriage and allegiance are not metaphors for universal control.",
+            "reference": "ref-legacy-of-the-force",
+            "technique": "Competing loyalties produce a human argument."
           },
           {
             "title": "The order above",
@@ -6453,7 +6505,9 @@
               "habes-court:6",
               "habes-court:7"
             ],
-            "beat": "Bring the already implemented pilot claims and unsigned order to an accountable decision; retain the renewal consequences."
+            "beat": "Bring the already implemented pilot claims and unsigned order to an accountable decision; retain the renewal consequences.",
+            "reference": "ref-dark-nest-the-swarm-war",
+            "technique": "Earlier civil commitments shape a later reckoning."
           }
         ],
         "status": "live-source / proposed-treatment"
@@ -6481,7 +6535,9 @@
               "vc_vane",
               "ug_sprat"
             ],
-            "beat": "Make each existing dossier's person-specific wanting, doubt and response legible; preserve the existing individual quests and consent."
+            "beat": "Make each existing dossier's person-specific wanting, doubt and response legible; preserve the existing individual quests and consent.",
+            "reference": "ref-knights-of-the-old-republic",
+            "technique": "Companions develop through personal, optional field experiences."
           }
         ],
         "status": "live-source / proposed-treatment"
@@ -6504,7 +6560,9 @@
               "hushQ:0",
               "hushQ:1"
             ],
-            "beat": "Use the existing calling stages and spaces as personal field lessons; do not substitute faction identity for practice."
+            "beat": "Use the existing calling stages and spaces as personal field lessons; do not substitute faction identity for practice.",
+            "reference": "ref-jedi-academy-trilogy",
+            "technique": "Learning is a relationship and a practice."
           }
         ],
         "status": "live-source / proposed-treatment"
@@ -6527,7 +6585,9 @@
               "arc.valech.contact",
               "arc.valech.custody"
             ],
-            "beat": "A protagonist reads people and local evidence, not a borrowed military plot; preserve the receipt/contact/custody arc."
+            "beat": "A protagonist reads people and local evidence, not a borrowed military plot; preserve the receipt/contact/custody arc.",
+            "reference": "ref-heir-to-the-empire",
+            "technique": "A capable strategist acts on insight and moral constraints, not copied tactics."
           }
         ],
         "status": "live-source / proposed-treatment"
@@ -6551,7 +6611,9 @@
               "quest_escort",
               "quest_rivalry"
             ],
-            "beat": "Keep each job available with original objectives; make its contact's desire and consequence specific, not a mandatory campaign chapter."
+            "beat": "Keep each job available with original objectives; make its contact's desire and consequence specific, not a mandatory campaign chapter.",
+            "reference": "ref-knights-of-the-old-republic-ii",
+            "technique": "A seemingly ordinary job reveals a distinct ethical tension."
           }
         ],
         "status": "live-source / proposed-treatment"
@@ -6576,7 +6638,9 @@
               "fac_kin3",
               "fac_kin4"
             ],
-            "beat": "Each existing job shows an individual disagreeing about how the movement owes the city's people; retain all job IDs."
+            "beat": "Each existing job shows an individual disagreeing about how the movement owes the city's people; retain all job IDs.",
+            "reference": "ref-dark-force-rising",
+            "technique": "Institutional legitimacy is contested after success."
           }
         ],
         "status": "live-source / proposed-treatment"
@@ -6610,7 +6674,9 @@
               "habes:invitation",
               "habes-court:8"
             ],
-            "beat": "Treat repeatable journeys, discoveries, civic consultations and petitions as bounded local stories; neither reassign mandatory progression nor invent a new campaign lock."
+            "beat": "Treat repeatable journeys, discoveries, civic consultations and petitions as bounded local stories; neither reassign mandatory progression nor invent a new campaign lock.",
+            "reference": "ref-fate-of-the-jedi",
+            "technique": "Personal exploration and recurring local relationships deepen the universe."
           }
         ],
         "status": "live-source / proposed-treatment"

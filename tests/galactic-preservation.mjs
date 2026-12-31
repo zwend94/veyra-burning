@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { KINDS } from '../js/convergence-state.js';
+import { KINDS, openKinds } from '../js/convergence-state.js';
 import { missionCueIds } from '../js/mission-cues.js';
 
 const source = async path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -60,6 +60,7 @@ for (const track of program.tracks) {
   const ids = [];
   for (const act of track.acts) {
     assert(act.title && act.beat.length > 30 && act.missionIds.length > 0);
+    assert(refs.has(act.reference) && act.technique.length > 20, `${track.id}/${act.title}: reference or technique`);
     for (const id of act.missionIds) {
       assert.equal(byId.get(id)?.sourceGroup, track.id, id);
       assert(!covered.has(id), `Narrative treatment duplicated: ${id}`);
@@ -73,6 +74,8 @@ for (const track of program.tracks) {
 }
 assert.equal(covered.size, missions.length);
 assert.deepEqual(tracks.get('convergence'), KINDS);
+assert.deepEqual(openKinds({}, 0), []);
+assert.deepEqual(openKinds({}, 1), ['cv_arrivals']); // Offered after tutorial; no local campaign requirement.
 const { STAGES } = await import('../js/prologue-state.js');
 assert.deepEqual(tracks.get('uncounted-run'), STAGES.map(s => `prologue:${s}`));
 const { ACT1_TITLES } = await import('../js/act1-state.js');

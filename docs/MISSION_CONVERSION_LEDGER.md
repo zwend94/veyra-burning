@@ -12,13 +12,13 @@ The treatment column follows the [creative direction](GALACTIC_CREATIVE_DIRECTIO
 
 ## Live narrative overhaul (2026-12-31)
 
-The owner has now assigned the base-game narrative overhaul. This is separate from dormant expansion activation. The inventory's `liveNarrativeProgram` is a development overlay over the **same 112 locators**, not new saved IDs or new playable progression. Each of its 16 source tracks partitions existing mission IDs into acts and records a human question, personal cast, consequence and a purely thematic literary reference (see [reference matrix](GALACTIC_REFERENCE_MATRIX.md)). The overlay does not revise prior proposed expansion IDs, activate a pack or introduce new canon facts. All treatments require the exact source owner and applicable acceptance.
+The owner has now assigned the base-game narrative overhaul. This is separate from dormant expansion activation. The inventory's `liveNarrativeProgram` is a development overlay over the **same 112 locators**, not new saved IDs or new playable progression. Each of its 16 source tracks partitions existing mission IDs into acts and records a human question, personal cast, consequence and purely thematic literary techniques/reference IDs per track and act (see [reference matrix](GALACTIC_REFERENCE_MATRIX.md)). The overlay does not revise prior proposed expansion IDs, activate a pack or introduce new canon facts. All treatments require the exact source owner and applicable acceptance.
 
 | Chronological slot | Native story | Narrative continuity |
 | --- | --- | --- |
 | Historical memory | The Uncounted Run | Missing civilian names, duty and loss; borrowed knowledge and gear end with the memory. |
 | First offered after tutorial | The Convergence | The passengers matter before the institutions; each local remedy, publicly negotiated term and actual departure remains independent of a faction oath or planetary lock. |
-| Present, independent | Veyra Act I, Kharuun, Elyndra, Chandra, Habes, City Beneath | Personal apprenticeship, scarcity, careful observation, civic consent, service obligations and uncounted neighbors; no forced order. |
+| Present, independent | Veyra Act I, Kharuun, Elyndra, Chandra, Habes, City Beneath | Personal apprenticeship, scarcity, careful observation, civic consent, service obligations and uncounted neighbors; no forced order; initial story index 0 opens the tutorial before `cv_arrivals` becomes eligible at story index 1. Track order is authoring order, not exclusive play order. |
 | Native continuation | Veyra Acts II–III and Habes court | Honor already coded gates, consequences, independent local access and existing revelation order. |
 | Optional, native gates only | Calling, companions, Valech, Kindling, branching jobs and local stories | Recurring people with their own needs, witnessed consequences, unchanged IDs and rewards. |
 
