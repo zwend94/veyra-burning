@@ -14,6 +14,8 @@ export default K => {
       ['Bett Okum', 'Bett Okum, barge master. Mind the washing, love. The barge is mine as far as the hull goes and Selv’s from the deck up, and I will not cast off with anybody in the water, so keep your feet on the planks.', 'Where’s Selv?'],
       ['Bett Okum', 'Aft, counting blankets. Twelve pupils and nine blankets, which is the whole problem in a sentence. There was a town meeting about us last night, and nobody thought to ask us to it.', 'What did they decide without us?', { not: { done: 'fleet' } }],
       ['Bett Okum', 'Aft, counting blankets. Twelve pupils, nine blankets, and a town that learnt from Sceld’s ports how to empty a place politely. They mean to empty us, and they have been very well brought up about it.', 'What did they decide without us?', { done: 'fleet' }]],
+    meetingNotice: [
+      ['A notice on the mooring post', 'The lock company will stop releasing the teaching barge at dusk. Twelve pupils listed as dependents. No signatures from the barge. Beneath the seal, Bett has written: If you want our names for your meeting, you can ask us at our door.', 'Take this to Runa.']],
     runa: [
       ['Runa Selv', 'Oriel sent blankets, or she sent you to ask about blankets, which is how she approves of people. Sit down, you are making the deck look untidy. I teach people to listen. Nobody has done it in the open since they took the lamps down, so I do it on a barge, which can leave if it has to.', 'Why in the open, though?'],
       ['Runa Selv', 'Because what gets taught in cellars picks up cellar manners. I want them to learn it where a baker can watch and be bored by the whole business.', [['Is anyone bored yet?', 'Not yet. They are frightened, and they have brought lanterns to see better. I will take those off them first.', 'Then we had better get on with it.'], ['What do they listen to?', 'Ask me when you have done it. If I tell you first, you will spend the whole lesson listening for my answer, and you will hear it, and that will be that.', 'Fair enough. I will try it your way.']]],
@@ -22,7 +24,7 @@ export default K => {
     ansa: [
       ['Ansa Reel', 'You are the pilot! Do you want to see something? Drop the spoon. No, drop it wherever you like, and do not warn me first, that is the whole trick.', 'There. Did you catch it?'],
       ['Ansa Reel', 'Caught! Four weeks ago I could not have done that with my eyes shut. Selv says catching is not the point. It is a very good not-the-point, though, and I am keeping it.', 'What is the point?'],
-      ['Ansa Reel', 'Knowing what the other person is about to do, and then not minding that they are about to do it. I am very good at the first half, and I am working on the second.', 'And the second half?']],
+      ['Ansa Reel', 'Hearing the spoon slip instead of listening for somebody to tell me to catch it. It took a week before I stopped guessing. I still guess, if everybody’s looking.', 'What happens when everyone’s looking?']],
     tirin: [
       ['Tirin Malk', 'Tirin. I’m the slow one. It’s all right, they call me that because it’s true, and I’ve mostly stopped minding. Ansa caught the spoon in a week. I’ve had seventeen months, and I’ve mostly caught the floor.', 'What happens when you try?'],
       ['Tirin Malk', 'I hear it, and then I think, did I, though? And by then the spoon’s already landed. Selv says be patient. She says it in the voice people keep for being patient with you.', [['Keep doing the did-I', 'Nobody has told me to keep that. They have all been helping me get rid of it, bless them.', 'Then keep it until someone tells you why.'], ['Catching spoons is not everything', 'It’s a lot of it, when there are eleven people watching you not catch one.', 'I suppose it is, when you put it like that.']]]],
@@ -196,16 +198,19 @@ export default K => {
     script: T,
     offer: [
       ['Dean Oriel', 'Runa Selv was my best tutor and my most tiresome one. She has twelve pupils on a canal barge at Sevenbridge on Chandra, no licence, and, I gather, a neighbourhood full of opinions.', 'What do you want of me?'],
+      ['Dean Oriel', 'A lock company on Sevenbridge is collecting names like Sceld collected passengers. They claim it entitles them to decide who can live on the canal. I would like someone to ask the pupils what they call themselves.', 'I can ask them.', { done: 'fleet' }],
       ['Dean Oriel', 'Officially, nothing. I disapprove very strongly. Unofficially, there is a bale of blankets at the porter’s desk, and you have a ship.', 'I will take the blankets.']],
     chapters: [
       () => [
-        gather('Bring Oriel’s blankets to the barge at Sevenbridge on Chandra', 'chandra', [person('Bett Okum', at('chandra', 'chandra-sevenbridge', 0), 'cobb', 0x6a5a3a, T.deck), runa('chandra-sevenbridge', 1, T.runa)]),
+        gather('Bring the blankets to Sevenbridge and read the lock company’s notice with Runa', 'chandra',
+          [person('Bett Okum', at('chandra', 'chandra-sevenbridge', 0), 'cobb', 0x6a5a3a, T.deck),
+            doc('Lock company notice', at('chandra', 'chandra-sevenbridge', 2), T.meetingNotice), runa('chandra-sevenbridge', 1, T.runa)]),
         gather('Meet two of Runa’s pupils on deck: the quick one and the slow one', 'chandra', [person('Ansa Reel', at('chandra', 'chandra-sevenbridge', 2), 'jinx', ANSA, T.ansa), tirin('chandra', 'chandra-sevenbridge', 3, T.tirin)], { extra: [{ name: 'Runa Selv', at: at('chandra', 'chandra-sevenbridge', 1), look: 'ilse', coat: RUNA }] }),
         hold('Hold the plank while Bett poles off, and hurt nobody who only brought a lantern', { zone: 'chandra', at: at('chandra', 'chandra-sevenbridge', 4), label: 'The boarding plank', secs: 30, r: 14,
           radio: ['Bett Okum', 'Here they come. Most of them are only looking. The ones with staves are from the lock company, and they are not.'],
           waves: [[3, [['baton', 2, 'Lock company man']]], [14, [['thug', 2, 'Hired hand']], ['Townswoman', 'We only want to know what she does with them at night!']]],
           radioWon: ['Bett Okum', 'She’s off. Somebody’s gran is waving. I think that one was friendly.'] }),
-        dash('Run the towpath and take the bow line before the barge drifts into the lock', { zone: 'chandra', foot: true, from: at('chandra', 'chandra-votive', 0), to: at('chandra', 'chandra-votive', 3), secs: 26, start: 'Where Tirin dropped the rope', label: 'The lock bollard',
+        dash('Run the towpath and take the bow line before the barge drifts into the lock', { zone: 'chandra', foot: true, from: at('chandra', 'chandra-sevenbridge', 4), to: at('chandra', 'chandra-sevenbridge', 3), secs: 18, start: 'Where Tirin dropped the rope', label: 'The lock bollard',
           radio: ['Tirin Malk', 'I had it! I had it, and then I wondered if it was the right one! It’s on the towpath now. I’m so sorry!'],
           radioWon: ['Bett Okum', 'Made fast. It was the right one, boy. For next time.'], radioLost: ['Bett Okum', 'Bumped her. She’ll forgive one bump. Again, from the rope.'] }),
         quiet('At the Glasswood mooring, let Runa teach you the first thing: stand and do nothing', { zone: 'chandra', at: at('chandra', 'chandra-glasswood', 0), label: 'The Glasswood mooring', foot: true, secs: 8,

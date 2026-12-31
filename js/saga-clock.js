@@ -1,7 +1,20 @@
 // Book VIII: a journey undertaken after the Lane crisis, not a return of the dead.
 // A parent and his ward test Corrin's interpretation of what happened, rather than merely repeating it.
+// The lane that survived VII determines how Perr can establish an honest fix.
+// Offsets are relative to the same surveyed, open-sky mark near Tallow Transfer.
+// No extra chapter, save field or reward is created for a reading.
+export function clockPassagePlan(ending) {
+  if (ending === 'out') return { kind: 'course', title: 'Chart three independent marks through the dark passage', label: 'Dark passage mark',
+    marks: [[-650, 0, -450], [-325, 0, -225], [0, 0, 0]],
+    radio: ['Perr Voss', 'No Rael lamp is accepted now. Three independent chart fixes instead. I will read each bearing back to you, Sor.'] };
+  if (ending === 'false') return { kind: 'quiet', title: 'Hold position and verify the false-light warning', label: 'Warning-line verification', r: 220, secs: 6,
+    radio: ['Perr Voss', 'The warning is a bearing, not a route. Hold still while we compare it with the receiver clock. We are not following another false light.'] };
+  return { kind: 'fly', title: 'Follow the first heading to Tallow Transfer', label: 'First corridor signal', r: 260, hold: 3,
+    ...(ending === 'lit' ? { radio: ['Perr Voss', 'The line still carries a Rael light. We can take its bearing, but I want a separate clock before we trust it.'] } : {}) };
+}
+
 export default K => {
-  const { at, sky, speak, person, doc, weigh, decide, talkCity, gather, reachZone, flyTo, quiet, dogfight, escort, fork, picked } = K;
+  const { at, sky, speak, person, doc, weigh, decide, talkCity, gather, reachZone, flyTo, quiet, dogfight, escort, fork, picked, fits, course } = K;
   const perr = (p, t) => person('Perr Voss', p, 'rusk', 0x4a6078, t);
   const sor = (p, t) => person('Sor Pell', p, 'tobin', 0x6b7460, t);
   const nuri = (p, t) => person('Old Nuri', p, 'ames', 0x776b58, t);
@@ -20,12 +33,15 @@ export default K => {
       ['Perr Voss','I noticed you packed three sandwiches for a voyage of several days.'],
       ['Sor Pell','Four. One is for Mum if we find her.'],
       ['Perr Voss','We will not find her, Sor. But I have something in this envelope that belongs to you. Let us start where she last wrote the address.'],
+      ['Perr Voss','The first light is still working. That does not mean what happened below it was right. We will take one bearing and record our own clock.',null,{'lamps.ending':'lit'}],
+      ['Perr Voss','Nobody steers by a Rael light since the lane went dark. I have the keeper’s old chart, but we need three independent fixes before anyone will accept it.',null,{'lamps.ending':'out'}],
+      ['Perr Voss','You left a warning in the false line, not a promise that it was safe. The controller will accept a stationary verification of the warning before we enter.',null,{'lamps.ending':'false'}],
     ],
     ingress: [
-      ['Perr Voss','Tallow Transfer. First heading on the chart. I made these lamps; the receiver should flash once every second. Watch the interval.'],
+      ['Perr Voss','That was Tallow Transfer’s first heading. I made those lamps. The receiver should have flashed once every second. What did you count, Sor?'],
       ['Sor Pell','It has flashed six times since we came out of the skip. Your watch says three.'],
-      ['Perr Voss','Excellent. My watch has offended somebody. Approach slowly. We are not going to match anything just because the chart says it is safe.'],
-      ['Transfer controller','The inquiry has frozen the tender register. I can accept a sealed evidence route. Someone will be waiting at the transfer house; keep your navigation recorder on.'],
+      ['Perr Voss','Excellent. My watch has offended somebody. We will submit both counts. I am not going to correct either just because the chart says it is safe.'],
+      ['Transfer controller','The inquiry has frozen the tender register. I can accept your recorder trace as a sealed evidence route. Keep the original, and take a signed copy into the clock house.'],
     ],
     clocks: [
       ['House attendant','Welcome. The tender came here eleven years before you. We remember the man: he spent three evenings getting the big clock to keep our time.'],
@@ -86,8 +102,11 @@ export default K => {
     ]],
     returnArchive: [
       ['Perr Voss','The line ended in light. Three hundred and eight not heard. No arithmetic can turn those people into proof the vision was right.',null,{'lamps.ending':'lit'}],
+      ['Sor Pell','We used one of his lamps to reach the house. We still counted it for ourselves. I think Mum would have liked that.',null,{'lamps.ending':'lit'}],
       ['Perr Voss','The line ended dark. One hundred and eighteen not heard. Nobody follows a Rael lamp now. That is what a vision made of our lane.',null,{'lamps.ending':'out'}],
+      ['Sor Pell','Our three fix records agree even though there was no light. We did not have to give the lane back to him to get here.',null,{'lamps.ending':'out'}],
       ['Perr Voss','The last light held a false line open. There was a place in it wide enough for one man. I cannot make a prediction out of that.',null,{'lamps.ending':'false'}],
+      ['Sor Pell','We stopped at the warning instead of chasing it. That is why our record shows what the clocks said, not just what the light told us.',null,{'lamps.ending':'false'}],
       ['Perr Voss','The clerk has offered to close my case if I let them name these visions a criminal weapon. I declined. We have the record of what he actually decided, and I intend to give them that.'],
       ['Sor Pell','Can we go where he wanted to go home?'],
     ],
@@ -115,8 +134,14 @@ export default K => {
     chapters: [
       () => [
         talkCity('brannik','Hear Perr’s reasons for leaving',T.summons),
-        flyTo('Follow the first heading to Tallow Transfer','space',sky('space',4),{r:260,hold:3,label:'First corridor signal',pages:T.ingress}),
-        gather('Read the two clocks at the transfer house','space',[perr(tallow(0),T.clocks)]),
+        fork(() => {
+          const outcome = fits({ done: 'lamps' }) && ['lit','out','false'].find(ending => fits({ 'lamps.ending': ending }));
+          const plan = clockPassagePlan(outcome);
+          if (plan.kind === 'course') return course(plan.title, 'space', plan.marks.map(offset => sky('space', 4, ...offset)), { label: plan.label, radio: plan.radio });
+          if (plan.kind === 'quiet') return quiet(plan.title, { zone: 'space', at: sky('space', 4), label: plan.label, r: plan.r, secs: plan.secs, radio: plan.radio });
+          return flyTo(plan.title, 'space', sky('space', 4), { r: plan.r, hold: plan.hold, label: plan.label, radio: plan.radio });
+        }),
+        gather('Submit the passage record and read the two clocks at the transfer house','space',[perr(tallow(0),[...T.ingress,...T.clocks])]),
         dogfight('Keep the corridor mail boat safe from raiders',{zone:'space',at:sky('space',4,400,0,300),label:'Corridor mail boat',radio:['Perr Voss','The inquiry froze the mail carrier’s protection. Stay with her until the evidence reaches the transfer.'],guard:{type:'shuttle',name:'Clock House post',hull:900,shield:200},foes:[['scrapper',2,'Lane scavenger']]}),
         gather('Give Sor his mother’s letter and decide how to tell him','space',[sor(tallow(1),weigh(T.letter,'tell',T.tell))]),
         gather('Chart the next heading with Perr','space',[perr(tallow(2),T.return)]),
