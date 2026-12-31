@@ -255,4 +255,16 @@ assert.equal(deleted,2,'even an unresponsive driver releases the fence');
 const seeded=newFrameBudget();seedMeasuredGpuFrame(seeded,50);assert.equal(seeded.fps,60);
 seedMeasuredGpuFrame(seeded,3900);assert.equal(seeded.severe,3.5);
 assert.equal(observeFrameBudget(seeded,.1,{eligible:true,playing:false,quality:2,scale:1})?.scale,.5);
+// Instance buffers follow the view: identical contents after a release and return, and none kept for an unloaded city.
+{
+  const { roots } = await import('../js/world.js'), at = V3(-700, 0, 900);
+  const drawn = () => { const h = createHash('sha256'); let n = 0; roots.city.traverse(o => { if (o.name !== 'skyline') return; n += o.count; h.update(new Uint8Array(o.instanceMatrix.array.slice(0, o.count * 16).buffer)).update(new Uint8Array(o.instanceColor.array.slice(0, o.count * 3).buffer)); }); return { n, sha: h.digest('hex') }; };
+  const view = q => { G.quality = q; C.streamCity(at, true); return { ...drawn(), bytes: C.cityInstanceBytes() }; };
+  const low = view(0), ultra = view(3); C.releaseCityChunks();
+  assert.ok(low.n > 1000 && ultra.n > low.n, 'the city is drawn at both ends of the quality range');
+  assert.equal(drawn().n, 0); assert.ok(C.cityInstanceBytes() < 64 * 1024, 'an unloaded city keeps no instance buffers');
+  assert.deepEqual([view(0).sha, view(3).sha, view(0).sha], [low.sha, ultra.sha, low.sha], 'the same view returns exactly, whatever came before');
+  assert.ok(low.bytes < 1.6 * 1024 * 1024, `Low holds only what it draws, was 3.3 MiB (${low.bytes})`);
+  console.log(`city instances: Low ${low.n} in ${(low.bytes / 1048576).toFixed(2)} MiB, Ultra ${ultra.n} in ${(ultra.bytes / 1048576).toFixed(2)} MiB`);
+}
 console.log('ok    initial GPU readiness fence is bounded and seeds only actual severe live adaptation');

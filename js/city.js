@@ -69,13 +69,23 @@ const unit = {
   cone: (() => { const g = new THREE.CylinderGeometry(0.06, 0.5, 1, 10, 1).toNonIndexed().translate(0, 0.5, 0); g.computeVertexNormals(); return g; })(),
 };
 const CAP = { box: 15000, taper: 2600, oct: 4200, cone: 1800, glow: 5200 };
-const inst = {};
+const inst = {}, SEED = 64;
+// The skyline's instance buffers hold what the current view draws, not the Ultra ceiling: room() enlarges one as a
+// rebuild fills it, and an empty or departing city gives its buffers back. dispose() drops the old GPU copies.
+function resize(m, size) {
+  const matrix = new Float32Array(size * 16), color = new Float32Array(size * 3), n = Math.min(size, m.instanceMatrix.count);
+  matrix.set(m.instanceMatrix.array.subarray(0, n * 16)); color.set(m.instanceColor.array.subarray(0, n * 3)); m.dispose();
+  m.instanceMatrix = new THREE.InstancedBufferAttribute(matrix, 16); m.instanceColor = new THREE.InstancedBufferAttribute(color, 3);
+}
+const room = (m, k, cap) => { const have = m.instanceMatrix.count; if (k >= have) resize(m, Math.min(cap, Math.ceil(have * 1.5))); };
+const empty = m => { m.count = 0; if (m.instanceMatrix.count > SEED) resize(m, SEED); };
+export const cityInstanceBytes = () => [...Object.values(inst), ...det].reduce((n, m) => n + m.instanceMatrix.array.byteLength + m.instanceColor.array.byteLength, 0);
 // Authored masses that stand among the seeded towers (metropolitan-fabric.js adds them once): rows like a chunk's own, drawn in the same instanced calls.
 export const standing = [];
 export const cityDrawn = () => Object.fromEntries(Object.entries(inst).map(([k, m]) => [k, m.count]));
 for (const k in CAP) {
-  const m = inst[k] = new THREE.InstancedMesh(k === 'glow' ? unit.box : unit[k], k === 'glow' ? glowMat : bmat, CAP[k]);
-  m.setColorAt(0, new THREE.Color(1, 1, 1)); m.frustumCulled = false; m.count = 0; root.add(m);
+  const m = inst[k] = new THREE.InstancedMesh(k === 'glow' ? unit.box : unit[k], k === 'glow' ? glowMat : bmat, SEED);
+  m.setColorAt(0, new THREE.Color(1, 1, 1)); m.name = 'skyline'; m.frustumCulled = false; m.count = 0; root.add(m);
 }
 
 // ------------------------------------------------------------ billboards
@@ -89,7 +99,7 @@ const adMesh = ADS.map((t, i) => {
 
 // Close-range facade detail (ledges, balconies, pipes, blade signs): plain instanced boxes, only built for the nearest chunks.
 const detG = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), DCAP = [12000, 3000];
-const det = [new THREE.MeshStandardMaterial({ roughness: .75, metalness: .25 }), new THREE.MeshBasicMaterial()].map((m, i) => { const q = new THREE.InstancedMesh(detG, m, DCAP[i]); q.frustumCulled = false; q.setColorAt(0, new THREE.Color(1, 1, 1)); q.count = 0; root.add(q); return q; });
+const det = [new THREE.MeshStandardMaterial({ roughness: .75, metalness: .25 }), new THREE.MeshBasicMaterial()].map((m, i) => { const q = new THREE.InstancedMesh(detG, m, SEED); q.name = 'skyline'; q.frustumCulled = false; q.setColorAt(0, new THREE.Color(1, 1, 1)); q.count = 0; root.add(q); return q; });
 // Giant projected adverts that hang in the canyons
 const holoT = { value: 0 }, holo = ['koi', 'world', 'bloom'].map((kind, i) => {
   const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 256, 256); x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 4; x.translate(128, 112);
@@ -220,8 +230,8 @@ let last = '', job = null;
 export const cityStreamPending = () => !!job;
 export function releaseCityChunks() {
   cache.clear(); detailCache.clear(); last = ''; job = null; releaseFacades();
-  // Meshes are shared across zones and rebuilt in-place on return; no disposal
-  // of shared geometry/materials or renderer state is necessary here.
+  // Shared geometry and materials stay; the instance buffers are filled again on return.
+  for (const m of [...Object.values(inst), ...det]) empty(m);
 }
 function* rebuild(cx, cz, R) {
   const n = {}, order = []; for (const k in inst) n[k] = 0; const an = ADS.map(() => 0), dn = [0, 0], hn = [0, 0, 0], DR = [-1, 2, 5, 8][G.quality];
@@ -230,7 +240,7 @@ function* rebuild(cx, cz, R) {
   for (const [d2, i, j] of order) chunk(cx + i, cz + j, d2 <= DR), (order.cnt = (order.cnt || 0) + 1) % 14 === 0 && (yield);
   // commit in one go so nothing flickers
   const place = (s, x, y, z, w, h, d, col) => {
-    const k = n[s]; if (k >= CAP[s]) return; n[s]++;
+    const k = n[s]; if (k >= CAP[s]) return; n[s]++; room(inst[s], k, CAP[s]);
     const e = inst[s].instanceMatrix.array, o = k * 16; e.fill(0, o, o + 16); e[o] = w; e[o + 5] = h; e[o + 10] = d; e[o + 12] = x; e[o + 13] = y; e[o + 14] = z; e[o + 15] = 1;
     _c.set(col); if (s === 'glow') _c.multiplyScalar(2.2); inst[s].setColorAt(k, _c);
   };
@@ -241,12 +251,12 @@ function* rebuild(cx, cz, R) {
       if (d2 > 60 && (w < 3 || h < 12)) continue;
       place(s, x, y, z, w, h, d, col);
     }
-    if (d2 <= DR) for (const [g, x, y, z, w, h, d, col] of c.d) { const k = dn[g]; if (k >= DCAP[g]) continue; dn[g]++; const e = det[g].instanceMatrix.array, o = k * 16; e.fill(0, o, o + 16); e[o] = w; e[o + 5] = h; e[o + 10] = d; e[o + 12] = x; e[o + 13] = y; e[o + 14] = z; e[o + 15] = 1; _c.set(col); if (g) _c.multiplyScalar(2); det[g].setColorAt(k, _c); }
+    if (d2 <= DR) for (const [g, x, y, z, w, h, d, col] of c.d) { const k = dn[g]; if (k >= DCAP[g]) continue; dn[g]++; room(det[g], k, DCAP[g]); const e = det[g].instanceMatrix.array, o = k * 16; e.fill(0, o, o + 16); e[o] = w; e[o + 5] = h; e[o + 10] = d; e[o + 12] = x; e[o + 13] = y; e[o + 14] = z; e[o + 15] = 1; _c.set(col); if (g) _c.multiplyScalar(2); det[g].setColorAt(k, _c); }
     if (d2 <= 60) for (const [k, x, y, z, w, ry] of c.h) if (hn[k] < 40) { _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(_up, ry), _s.set(w, w, 1)); holo[k].setMatrixAt(hn[k]++, _m); }
     for (const [k, x, y, z, w, ry] of c.ads) if (an[k] < 70) { _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(_up, ry), _s.set(w, w, 1)); adMesh[k].setMatrixAt(an[k]++, _m); }
   }
   for (const k in inst) { inst[k].count = n[k]; inst[k].instanceMatrix.needsUpdate = true; inst[k].instanceColor.needsUpdate = true; }
-  det.forEach((m, k) => { m.count = dn[k]; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }); holo.forEach((m, k) => { m.count = hn[k]; m.instanceMatrix.needsUpdate = true; });
+  det.forEach((m, k) => { if (!dn[k]) return empty(m); m.count = dn[k]; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }); holo.forEach((m, k) => { m.count = hn[k]; m.instanceMatrix.needsUpdate = true; });
   adMesh.forEach((m, k) => { m.count = an[k]; m.instanceMatrix.needsUpdate = true; });
 }
 export function streamCity(p, now = false) {
