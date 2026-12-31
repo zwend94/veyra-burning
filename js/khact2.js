@@ -30,11 +30,11 @@ const flags = () => { const F = G.flags.kharuun ||= { step: 0 }; return F.act2 |
 function missionText(step) {
   return [
     null,
-    'Ride east to Verdant Wells and speak to Steward Ondrea Vael at the Reckoning.',
-    'Ask Pike Hollin, at the sluice, about the north canal.',
-    'Go to the weir at the end of the north canal and settle it.',
-    'Report back to Steward Ondrea Vael at the Reckoning.',
-    'Take the Wells\' terms back to Warden Hadda Roun in Ashwater.',
+    'Follow the east road to Verdant Wells. Speak to Ondrea Vael at the Reckoning about Ashwater\'s supply.',
+    'Speak to Pike Hollin at the north-side sluice; investigate the missing canal water.',
+    'Go to the north weir. Decide whether the Cinder Line leaves or shares a daily allotment.',
+    'Return to Ondrea Vael at the Reckoning; present the settlement at the weir.',
+    'Bring the Wells\' supply terms to Hadda Roun at the Ashwater well.',
   ][step] || null;
 }
 
@@ -51,10 +51,10 @@ export function createAct2() {
     for (const e of ents) e.khTag = 'tap'; spawned.push(...ents);
   }
   function weirChoice() {
-    choose('The north weir', '', 'Someone has bolted a pipe to the weir and run a hose to a tanker. Rust-red cloth hangs from a pole: the Cinder Line, out of Redscar. They have seen you. They have not decided what to do about it.', [
-      { t: 'Drive them off', note: 'A fight, and the canal is yours again', f: later(() => { A.choice = 'fight'; startTapFight(); say('They reach for their guns. So do you.', 'bad'); }) },
-      { t: 'Strike a bargain', note: 'A bucket a day for them, quiet for everyone else', f: later(() => {
-        choose('Dael Rook', 'Cinder Line', 'Their foreman talks to you with his hand nowhere near his gun. "Redscar has no springs. Ondrea knows what that costs. A bucket a day, from the weir, and the canal stays whole. Take that to her, and tell her it is the cheap version."', [
+    choose('The north weir', '', 'Dael Rook\'s Cinder Line has claimed part of the weir supply for Redscar. Pike needs a reliable flow, and Redscar needs a lawful share that the Wells can actually supply. Ondrea asked for the canal to be settled; she did not give you ownership of it.', [
+      { t: 'Drive them off', note: 'Exclusive Wells supply; Redscar receives nothing', f: later(() => { A.choice = 'fight'; startTapFight(); say('They reach for their guns. So do you.', 'bad'); }) },
+      { t: 'Strike a bargain', note: 'Daily Redscar allotment; Wells bears the shortage', f: later(() => {
+        choose('Dael Rook', 'Cinder Line', 'My people carry water home in tanks because Redscar has no springs. Buying at the Wells means another debt to feed the same households. A bucket a day from the weir, and we stop taking the canal\'s supply ourselves. Record our names as the people who owe that agreement, not as an unclaimed diversion.', [
           { t: 'Agreed', f: later(() => { A.choice = 'deal'; say('The Cinder Line lifts the pipe from the weir. A bucket a day stays theirs.', 'good'); audio.sfx('pickup'); }) },
           { t: 'Not a drop', f: later(() => { A.choice = 'fight'; startTapFight(); say('They stop smiling.', 'bad'); }) },
         ]);
@@ -69,31 +69,31 @@ export function createAct2() {
   function talkOndrea() {
     const n = 'Steward Ondrea Vael', s = 'The Reckoning';
     if (A.step === 0) return choose(n, s, 'The cistern at Ashwater did not fill itself, and the Wells do not give water, they sell it. If you want to talk about that, send Warden Hadda\'s word first.', [leave]);
-    if (A.step === 1) return choose(n, s, 'So Hadda sends a driver to ask what water costs. Good. Nobody asks. Every spring in the Reach drains into my channels, and every other town drinks from my ledger. The price is the one thing here I can move, and I move it with care. Today someone is moving it for me.', [
-      { t: 'Someone?', f: later(() => choose(n, s, 'The north canal runs dry before it reaches the weir. A pipe, a tanker, hands that do not pay. Pike Hollin keeps the sluice and knows more than I do. Find out who, and settle it, and I will talk terms for your Warden.', [
+    if (A.step === 1) return choose(n, s, 'Hadda needs a supply that survives the season. My office maintains the channels and farms already depend on each promised bucket. Our licensed survey claims more springs than I can prove. Now the north canal is losing water. I need an honest account before I promise Ashwater a price.', [
+      { t: 'Someone?', f: later(() => choose(n, s, 'Pike Hollin measures the sluice. Ask him where the north canal runs low and who is drawing water. I will pay for an exclusive Wells supply or a witnessed compromise, then discuss Ashwater\'s terms. Neither settlement will establish that my survey claim is true.', [
         { t: 'I will look into it', f: later(() => { A.step = 2; say('Pike Hollin keeps the sluice on the north side of the square.', 'good'); G.api.save(); }) }, leave])) },
       leave]);
-    if (A.step === 2 || A.step === 3) return choose(n, s, 'The canal is losing a bucket in four, and the other three are not enough. Pike will tell you where.', [leave]);
+    if (A.step === 2 || A.step === 3) return choose(n, s, 'The canal loses one bucket in four. The remaining supply has already been promised; I need Pike\'s account before I can offer any unused water.', [leave]);
     if (A.step === 4) {
       const fight = A.choice === 'fight';
-      return choose(n, s, fight ? 'You went in with guns and came back with the weir. It will cost me a favour, now, whenever Redscar next needs a spring. Still. The canal runs, and the Wells owe you.' : 'A bucket a day. You bargained away water I will have to find elsewhere, and kept the weir whole. It is not what I would have chosen. It is not nothing.', [
-        { t: 'And Ashwater?', f: later(() => { A.step = 5; reward(); choose(n, s, 'Tell Hadda this: the Wells will sell her cistern its water at a fair price, and Ashwater may keep the pipe the Dominion did not take. Whoever drinks first, I will count.', [{ t: 'I will tell her', f: later(() => say('Hadda is waiting at the well in Ashwater.', 'good')) }]); }) },
+      return choose(n, s, fight ? 'You returned the weir to exclusive Wells use. I can meet the existing supply commitments, but Redscar still needs water. Your work earns the larger Wells payment. It does not settle Redscar\'s claim or the licensed survey.' : 'You promised Redscar a bucket each day and preserved the canal. I must account for that from the existing supply. Your negotiated settlement earns the smaller Wells payment; the named allotment gives us a promise we can review instead of an unexplained loss.', [
+        { t: 'And Ashwater?', f: later(() => { A.step = 5; reward(); choose(n, s, 'Tell Hadda the Wells will supply her cistern at an agreed price. Ashwater keeps access to the existing pipe. I will record the deliveries along with the other commitments; these are terms for water, not a title to every spring.', [{ t: 'I will tell her', f: later(() => say('Hadda is waiting at the well in Ashwater.', 'good')) }]); }) },
       ]);
     }
-    choose(n, s, A.step >= 6 ? 'The Wells and Ashwater have a ledger between them now. That is more than most towns can say.' : 'Hadda will want those terms in your own words.', [leave]);
+    choose(n, s, A.step >= 6 ? 'The Wells and Ashwater share an account of agreed deliveries. Each settlement can challenge the account; having a ledger does not prove a disputed spring exists.' : 'Hadda will want those terms in your own words.', [leave]);
   }
   function talkPike() {
     const n = 'Pike Hollin', s = 'Sluice-keeper';
-    if (A.step === 2) return choose(n, s, 'The canal runs north from here, seven hundred and some paces, to the weir. That is where it thins. Cinder Line, out of Redscar. They hang a red rag on the pole so we know who it is. Four of them, a tanker, and a marksman who likes the roof of the weir house.', [
+    if (A.step === 2) return choose(n, s, 'The north canal leads to the weir. My measure shows the loss begins there, not at Ashwater. Redscar\'s Cinder Line uses that supply; the Wells and Redscar cannot both count the same bucket as their own. Find the weir and hear the claim.', [
       { t: 'I will go and see', f: later(() => { A.step = 3; say('The weir is at the north end of the canal.', 'good'); G.api.save(); }) }, leave]);
-    if (A.step === 3) return choose(n, s, 'Keep to the canal bank and you will not miss it. Mind the marksman.', [leave]);
-    if (A.step >= 4) return choose(n, s, A.choice === 'fight' ? 'Canal is running full again. Do not tell the Steward I said I was worried.' : 'There is a bucket on the weir every dawn, and nobody to guard it. I do not know whether to call it peace.', [leave]);
+    if (A.step === 3) return choose(n, s, 'The north canal leads to the weir. The missing water is there; a new claim does not create a new supply.', [leave]);
+    if (A.step >= 4) return choose(n, s, A.choice === 'fight' ? 'The canal is flowing again, but I still record the same dry days downstream. Redscar will need an account we can both read.' : 'There is a bucket on the weir each dawn for Redscar. I now record it as a known allotment rather than missing water. That lets me plan the rest of the flow.', [leave]);
     choose(n, s, 'Open the sluice, shut the sluice, mend the sluice. A quiet job, until it is not.', [leave]);
   }
   function talkSera() {
     choose('Sera Quillon', 'Quillon & Daughters', 'Everything here grew within a day\'s walk, and everything here costs what the water cost. Take your pick.', [
       { t: 'Browse wares', f: later(() => G.api.shop('sera')) },
-      { t: 'What is the water worth?', f: later(() => say(A.step >= 5 ? 'Steady, for now. The Steward has been smiling, which makes the rest of us nervous.' : 'More than it was last season, and it will be more next.')) },
+      { t: 'What is the water worth?', f: later(() => say(A.step >= 5 ? 'Steady for now. A witnessed delivery lets me plan the next crop. It will take more than one fair season to repay the lost ones.' : 'A farmer is charged for each promised bucket, even if the harvest is poor. I price today\'s grain around what the next planting costs.')) },
       leave]);
   }
   ondrea.f = talkOndrea; pike.f = talkPike; sera.f = talkSera;
@@ -104,12 +104,13 @@ export function createAct2() {
     handles: cast.map(n => G.api.interact({ zone: 'kharuun', pos: n.pos, r: 3.3, label: `Talk to ${label[n.id]}`, f: n.f })),
     // what Hadda adds to her talk once the cistern is filling: begins this act, then closes it
     hadda() {
-      if (A.step === 0) return { text: 'The cistern is filling, and it will drink the pipe dry by the season\'s end. The water has to come from somewhere that owns it. East, at Verdant Wells, there is a woman who counts every drop.', opts: [{ t: 'Where do I find her?', f: later(() => { A.step = 1; G.api.metricMission?.('start','kharuun-main-2'); say('The Wells lie east along the road from the gate.', 'good'); G.api.save(); choose('Warden Hadda Roun', 'Well-keeper', 'Ondrea Vael, the Steward. Keep to the road: the Reckoning is the long white house on the south side of the square.', [leave]); }) }] };
-      if (A.step === 5) return { text: 'You have the Wells\' answer written on your face. Out with it.', opts: [{ t: 'Give her the terms', f: later(() => {
-        A.step = 6; G.api.metricMission?.('complete','kharuun-main-2'); G.credits += 350; audio.sfx('win'); R.addXp(R.XP.job, 'job'); note('Verdant Wells will sell Ashwater its water, and every town in the Reach drinks from one ledger.'); bump('time', 0); G.api.save();
-        choose('Warden Hadda Roun', 'Well-keeper', A.choice === 'fight' ? 'A weir cleared by force. Redscar will remember that. Well. Ashwater has water and a name for hiring people who finish what they start.' : 'A bucket a day to the outlaws. I would have paid it too. Ashwater has water. Redscar knows who to ask next.', [{ t: 'Glad to help', f: later(() => say('Act 2 of The Thirsting World is told: the price is set, for now.', 'good')) }]);
+      if (A.step === 0) return { text: 'The cistern fills today, but by season\'s end we need a continuing supply. The Wells maintain the channels and can offer terms we can recognize. Ondrea Vael keeps their ledger. Bring her answer back before we make another promise.', opts: [{ t: 'Where do I find her?', f: later(() => { A.step = 1; G.api.metricMission?.('start','kharuun-main-2'); say('The Wells lie east along the road from the gate.', 'good'); G.api.save(); choose('Warden Hadda Roun', 'Well-keeper', 'Ondrea Vael, the Steward. Keep to the road: the Reckoning is the long white house on the south side of the square.', [leave]); }) }] };
+      if (A.step === 5) return { text: 'You have terms from the Wells. What did you promise in our name, and whose supply will bear the cost?', opts: [{ t: 'Give her the terms', f: later(() => {
+        A.step = 6; G.api.metricMission?.('complete','kharuun-main-2'); G.credits += 350; audio.sfx('win'); R.addXp(R.XP.job, 'job'); note('Verdant Wells will supply Ashwater under acknowledged terms; the disputed spring claims remain unresolved.'); bump('time', 0); G.api.save();
+        choose('Warden Hadda Roun', 'Well-keeper', A.choice === 'fight' ? 'The weir\'s supply is now reserved to the Wells. Ashwater can pay for deliveries, and Redscar will remember that its request was refused. We cannot call the shortage settled for every settlement.' : 'A daily bucket for Redscar, recorded in the Wells account. I would have accepted that term too. Ashwater has its supply, and Redscar has a named promise it can ask us to review.', [{ t: 'Glad to help', f: later(() => say('Act 2 of The Thirsting World is told: the price is set, for now.', 'good')) }]);
       }) }] };
-      if (A.step >= 1) return { text: 'Ondrea Vael, at the Reckoning in Verdant Wells. Take the east road and do not argue the price at the gate.', opts: [] };
+      if (A.step >= 6) return { text: A.choice==='deal'?'The Wells and Ashwater have their delivery terms; the Redscar allotment is on the account.':'The Wells and Ashwater have their delivery terms; Redscar still has no allotment under our agreement.', opts: [] };
+      if (A.step >= 1) return { text: 'Ondrea Vael is at the Reckoning in Verdant Wells. The east road leads there. Bring me the agreed supply terms.', opts: [] };
       return null;
     },
     update(dt) {
