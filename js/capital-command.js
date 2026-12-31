@@ -448,23 +448,41 @@ export function startPilotSortie(state, craft, origin) {
 export function recoverPilotSortie(state, craft, destination, hp) {
   const assignment = commissionedFighter(state, craft), hull = vesselHull(state, destination);
   if (!assignment?.fighter.pilot || !hull) return false;
-  const kit = vesselKit(capitalCommand(state), destination);
-  if (wreckOf(kit) || assignment.ref !== destination && (kit.wing?.length || 0) >= fighterCap(hull, kit.mods)) return false;
-  fighterOut(state, assignment.ref, assignment.fighter.id, false, hp);
-  if (assignment.ref !== destination) return moveFighter(state, assignment.ref, destination, assignment.fighter.id).ok;
+  const command = capitalCommand(state), kit = vesselKit(command, destination);
+  // A berthed fighter cannot teleport between orbits; a player-flown sortie may actually
+  // have travelled to another local hangar. The caller already verifies the physical docking.
+  const local = state.zone || state.lastZone || capitalLocation(state);
+  if (wreckOf(kit) || vesselOrbit(state, command, destination) !== local ||
+      assignment.ref !== destination && (kit.wing?.length || 0) >= fighterCap(hull, kit.mods)) return false;
+  if (!fighterOut(state, assignment.ref, assignment.fighter.id, false, hp)) return false;
+  if (assignment.ref !== destination) {
+    const current = capitalCommand(state);
+    const row = vesselKit(current, assignment.ref)?.wing?.find(f => f.id === assignment.fighter.id);
+    if (!row) return false;
+    transferFighterRow(state, current, assignment.ref, destination, row);
+  }
   return true;
 }
-export function moveFighter(state, from, to, id) {
-  const c = capitalCommand(state), row = vesselKit(c, from)?.wing?.find(f => f.id === id), hull = vesselHull(state, to);
-  if (!row || row.out || !hull || from === to || wreckOf(vesselKit(c, to))) return NO('Not possible.');
-  const kit = vesselKit(c, to);
+export function fighterTransferOffer(state, from, to, id, command = capitalCommand(state)) {
+  const row = vesselKit(command, from)?.wing?.find(f => f.id === id), hull = vesselHull(state, to);
+  if (!row || row.out || !hull || from === to || wreckOf(vesselKit(command, to))) return NO('Not possible.');
+  if (vesselOrbit(state, command, from) !== vesselOrbit(state, command, to)) return NO('Both hangars must be in the same orbit.');
+  const kit = vesselKit(command, to);
   if ((kit.wing?.length || 0) >= fighterCap(hull, kit.mods)) return NO('No free cradle there.');
-  const source = vesselKit(c, from);
-  source.wing = source.wing.filter(f => f.id !== id);
-  const receiver = typeof to === 'number' ? kit : (c.hulls ||= {})[to] ||= {};
-  (receiver.wing ||= []).push(row);
-  keep(state, c);
   return YES();
+}
+export function moveFighter(state, from, to, id) {
+  const command = capitalCommand(state), offer = fighterTransferOffer(state, from, to, id, command);
+  if (!offer.ok) return offer;
+  transferFighterRow(state, command, from, to, vesselKit(command, from).wing.find(f => f.id === id));
+  return YES();
+}
+function transferFighterRow(state, command, from, to, row) {
+  const source = vesselKit(command, from);
+  source.wing = source.wing.filter(f => f.id !== row.id);
+  const receiver = typeof to === 'number' ? vesselKit(command, to) : (command.hulls ||= {})[to] ||= {};
+  (receiver.wing ||= []).push(row);
+  keep(state, command);
 }
 
 // ---------------------------------------------------------------- what battles write back

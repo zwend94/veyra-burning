@@ -71,11 +71,7 @@ export function squadronPage(body, view, pl, done, pilotHere) {
         button(actions, 'Bring to flight deck', 'btn small', 'pilot-' + f.id, () => { pilotHere.activate(f.craft); done(null); });
       if (f.craft) flightDeck(actions, 'Decommission fighter', 'decom-' + f.id, () => C.decommissionFighter(G, ref, f.id), f.out);
       else if (yard) flightDeck(actions, 'Sell fighter', 'sell-fighter-' + f.id, () => C.sellFighter(G, ref, f.id, yard), f.out);
-      const destinations = refs.filter(other => {
-        if (other === ref) return false;
-        const dest = C.vesselKit(c, other);
-        return (dest.dmg?.core ?? 1) > 0 && (dest.wing?.length || 0) < C.fighterCap(C.vesselHull(G, other), dest.mods);
-      });
+      const destinations = refs.filter(other => C.fighterTransferOffer(G, ref, other, f.id, c).ok);
       if (!f.out && destinations.length) {
         const label = $('label', '', actions, 'Destination hangar'), select = $('select', '', label);
         select.disabled = fighting;

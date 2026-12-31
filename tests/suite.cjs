@@ -25,6 +25,7 @@ LIST.push(...['desktop','phone'].map(profile => ['kharuun-waterline-hadda-' + pr
 LIST.push(['node-capital-command', 'capital-command.mjs'], ['node-capital-frame', 'capital-frame.mjs']);
 LIST.push(['node-fleet-packing','fleet-packing.mjs']);
 LIST.push(['node-capital-battle', 'capital-battle.mjs'], ['node-fleet-command', 'fleet-command.mjs'], ['node-fleet-war', 'fleet-war.mjs'], ['node-fleet-loss', 'fleet-loss.mjs'], ['node-fleet-actions', 'fleet-actions.mjs'], ['fleet-death', 'fleet-death.cjs'], ...['desktop', 'phone'].flatMap(d => [['capital-underway-' + d, 'capital-underway.cjs', d], ['fleet-yard-' + d, 'fleet-yard.cjs', d], ['fleet-load-' + d, 'fleet-load.cjs', d], ['fleet-battle-veyra-' + d, 'fleet-battle.cjs', d, 'veyra-cordon'], ['fleet-battle-habes-' + d, 'fleet-battle.cjs', d, 'habes-lanterns']]));
+LIST.push(...['desktop','phone'].map(profile => ['flagship-ordnance-' + profile, 'flagship-ordnance.cjs', profile, '240']));
 LIST.push(...['desktop','phone'].flatMap(profile => [
   ['capital-spatial-helm-' + profile, 'capital-spatial-helm.cjs', profile, '240'],
   ['flight-vector-' + profile, 'flight-vector.cjs', profile, '240'],
@@ -106,7 +107,7 @@ LIST.push(['node-civilian-depth','civilian-depth.mjs'],['halden-crowd-crossing-d
 LIST.push(['node-capital-worlds','capital-worlds.mjs'],['node-capital-fleet','capital-fleet.mjs'],['capital-fleet-desktop','capital-fleet.cjs','desktop'],['capital-fleet-phone','capital-fleet.cjs','phone'],['capital-corvettes-desktop','capital-corvettes.cjs','desktop'],['capital-corvettes-phone','capital-corvettes.cjs','phone'],['node-capital-locker','capital-locker.mjs'],['capital-locker-desktop','capital-locker.cjs','desktop'],['capital-locker-phone','capital-locker.cjs','phone']);
 LIST.push(['node-orbit-packages','orbit-packages.mjs'],['node-capital-roadmap','capital-roadmap.mjs'],['node-capital-helm','capital-helm.mjs'],['node-capital-minimap','capital-minimap.mjs'],['node-capital-interior','capital-interior.mjs'],['node-capital-hulls','capital-hulls.mjs'],['node-capital-services','capital-services.mjs'],['node-capital-resolute','capital-resolute.mjs'],['capital-large-desktop','capital-large.cjs','desktop'],['capital-large-phone','capital-large.cjs','phone'],['capital-resolute-desktop','capital-resolute.cjs','desktop'],['capital-resolute-phone','capital-resolute.cjs','phone']);
 LIST.push(['node-vehicle-tiers','vehicle-tiers.mjs'],['vehicle-tiers-desktop','vehicle-tiers-browser.cjs','desktop'],['vehicle-tiers-phone','vehicle-tiers-browser.cjs','phone']);
-LIST.push(['node-starfighter-catalog', 'starfighter-catalog.mjs'], ['starfighter-yard', 'starfighter-yard.cjs', '', '300']);
+LIST.push(['node-starfighter-catalog', 'starfighter-catalog.mjs'], ['starfighter-yard', 'starfighter-yard.cjs', '', '300'], ['starfighter-yard-phone', 'starfighter-yard.cjs', 'phone', '300']);
 LIST.push(...['desktop','phone'].map(profile => ['starfighter-fidelity-' + profile, 'vehicle-visual-fidelity.cjs', profile, '--starfighters', '240']));
 LIST.push(['node-vehicle-tier-fidelity','vehicle-tier-fidelity.mjs'],['node-vehicle-tier-ground-fidelity','vehicle-ground-fidelity.mjs']);
 // Each fixture owns the required preceding class, then buys and boards the named hull.

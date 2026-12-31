@@ -651,4 +651,6 @@ The dated checkpoints below remain historical source/evidence; their then-open P
 
 Owned fighter berths build on the owned-capital commissioning branch. The Squadron sheet assigns, transfers and decommissions existing aircraft without replacing their fittings. The fleet orders sheet can launch and recall individual AI pilots. The active capital ship's walkable hangar supports personal flight and recovery. Escort hangars can assign, fly and recover AI craft. Personal docking into an escort that is sailing as an exterior hull remains open.
 
+Flagship manual weapons use the installed combat stations from #591 and the spatial helm from #597. Mouse and touch have a primary, secondary selector, secondary fire, target lock and separate broadside. Ion, missiles and torpedoes use existing damage, combat pools and fleet stores. Integrate independently of the owned fighter inventory. Keep exact profile performance and the complete Waterline sortie as release gates.
+
 Starfighter catalogue: Rill and Saltfin are Tier I, Lanternwing and Quarry Tier II, Cutwater and Gavel Tier III, and Northglass and Breakreef Tier IV. Cinder Dock sells all eight, and their home yards have regional listings. The models are original and use the existing native alloy, canopy, hardpoint and nozzle builders. This increment uses the owned fighter berth service.
