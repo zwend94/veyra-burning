@@ -11,7 +11,7 @@ Software WebGL (headless Chromium, SwiftShader), matched cameras, before = main 
 - Colliders, walk nodes, NPC posts and lamps of Halden compared before and after: none removed or moved; 15 colliders added.
 - Standing in the bay, phone Low: about +10 MB of JS heap and buffers, +90k triangles, +15 draws (about 1.02M triangles). Desktop High: +100k triangles, +13 draws (about 1.46M, level with the 1,460k budget-scene ceiling; this view is not one of the budget scenes).
 - `tests/native-figure-buffers.mjs` re-pinned: the district hull loses exactly the old placeholders (1,012 triangles, 45,284 bytes).
-- `node-galactic-preservation` fails on main as well (four `vc_` IDs); not from this change.
+- All browserless jobs pass after merging the newest main (an earlier main state failed `node-galactic-preservation` on its own; main has since fixed it).
 - Not done: independent visual-critic review, physical phone, budget jobs locally (hosted CI runs them).
 
 ## Three native civilian speeder fidelity families — PR #545
