@@ -4,6 +4,10 @@ import { surfaceFor, orbitFor } from './universe.js';
 
 export const FORCE_TYPES = Object.freeze(['capital', 'escort', 'fighter', 'infantry', 'armor']);
 export const THEATERS = Object.freeze(['orbit', 'atmosphere', 'ground']);
+export const MILITARY_ORDERS = Object.freeze({
+  orbit: Object.freeze(['engage', 'priority', 'hold']),
+  ground: Object.freeze(['engage', 'escort', 'hold']),
+});
 const EFFECTS = ['carrier', 'defense', 'landing', 'picket'];
 const OPERATIONS = new Map();
 const MAX_OPERATIONS = 128, MAX_OBJECTIVES = 24, MAX_FORCE = 100000;
@@ -75,7 +79,12 @@ export function cleanMilitaryOperation(value, def) {
   const winner = owner(value.winner, def);
   const settled = winner && identifier(value.settlement) &&
     (def.settlements == null || def.settlements.includes(value.settlement));
+  const orders = Object.fromEntries(Object.entries(MILITARY_ORDERS).flatMap(([front, choices]) => {
+    const selected = own(value.orders, front);
+    return choices.includes(selected) ? [[front, selected]] : [];
+  }));
   return {
+    ...(Object.keys(orders).length ? { orders } : {}),
     ...(settled ? { settlement: value.settlement } : {}),
     turn: value.turn, ended: value.ended === true || winner !== null, winner,
     strength: sides(def.sides, side => forces(value.strength[side.faction], side.forces)),

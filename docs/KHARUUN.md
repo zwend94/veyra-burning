@@ -16,7 +16,7 @@ This document is the planetary design for all six regions and the five-act campa
 
 ## Hold the Waterline
 
-After closing the surface water account, an owner aboard their capital ship in Kharuun orbit can read the dispatch beside the helm. The chart identifies the convoy picket and, once it falls, the approach to Condenser Mast. Fight the Mast defenders on foot, then drive the convoy’s Titan to the marked staging area and get out. Secure the approach and return to the capital ship to attest delivery. Posting a public summary earns free-trader standing. Placing the complete ledger under local witness earns Kindling standing. Both preserve crew identities and the existing water-account outcome.
+After closing the surface water account, an owner aboard their capital ship in Kharuun orbit can read the dispatch beside the helm. The chart identifies the convoy picket and, once it falls, the approach to Condenser Mast. Read the active dispatch again to review fleet strength and issue wing orders. A field radio near the Mast offers local squad orders. The chart marks the current objective and pauses the battle while open. Fight the Mast defenders on foot, then drive the convoy’s Titan to the marked staging area and get out. Secure the approach and return to the capital ship to attest delivery. Posting a public summary earns free-trader standing. Placing the complete ledger under local witness earns Kindling standing. Both preserve crew identities and the existing water-account outcome.
 
 
 ## The six regions (provisional names)

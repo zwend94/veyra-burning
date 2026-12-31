@@ -52,6 +52,16 @@ const { open } = require('./lib.cjs');
     await walk(berth.dispatch, 'Read the Waterline dispatch');
     await act();
     assert.equal((await getState()).dispatch?.objectives.picket, 'dominion');
+    await act();
+    const orders = page.getByRole('dialog', { name: 'Hold the Waterline' });
+    await orders.waitFor();
+    const priority = orders.getByRole('button', { name: /Prioritize the picket leader/ });
+    for (let i = 0; i < 6 && !await priority.isVisible(); i++) {
+      const next = orders.getByRole('button', { name: 'Next', exact: true });
+      if (await next.isVisible()) await next.click();
+    }
+    await priority.click();
+    assert.equal((await getState()).dispatch?.orders.orbit, 'priority');
     await walk(berth.helm, 'Take the helm');
     await act();
     assert.ok(await page.locator('.helm-panel').isVisible());

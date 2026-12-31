@@ -1,3 +1,7 @@
+## Waterline formation orders
+
+The desktop Low departure fixture passed an ordinary selection of Prioritize the picket leader from the shipboard fleet sheet. The native fixture verifies that the selected priority reaches the projected wing, the ground squad holds fire on order, choices survive Continue and the battle clock does not advance with the existing map pause active. The sheets show strategic counts, morale and objective owners. A projected picket still contains at most three opposing fighters and two friendly fighters.
+
 ## Waterline armored relief carrier
 
 `VB_CHROMIUM_EXECUTABLE=/usr/bin/chromium node tests/kharuun-operation-armor.cjs` passes desktop Low in software Chromium. The fixture starts after the orbital picket, places the player near the Mast and resolves four local defenders through native damage. The actual input path boards a Titan, drives and parks it, dismounts, operates the capture prompt and verifies cleanup. The first drive exposed a diagonal dismount issue on long rovers. The correct exit uses the edge of the rotated collision bounds and retains the ordinary obstruction checks. The existing `node tests/rover.mjs` suite passes. No new chassis art or physical-device performance result.

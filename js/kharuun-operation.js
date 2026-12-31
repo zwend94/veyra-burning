@@ -3,7 +3,7 @@
 import { G, V3 } from './core.js';
 import { CAPITAL_BERTH } from './capital-state.js';
 import { height, KPOS, KR, SITES } from './khland.js';
-import { militaryOperation, registerMilitaryOperation, startMilitaryOperation } from './military-operations.js';
+import { militaryOperation, registerMilitaryOperation, startMilitaryOperation, MILITARY_ORDERS } from './military-operations.js';
 import { advanceMilitaryOperation } from './military-strategy.js';
 import { ui } from './ui.js';
 import { addXp, stand } from './rpg.js';
@@ -17,6 +17,13 @@ const strength = { capital: 30, escort: 50, fighter: 300, infantry: 1000, armor:
 const orbitPoint = V3(KPOS.x + 1860, KPOS.y + 240, KPOS.z + KR + 2320);
 const groundAt = (x, z) => V3(x, height(x, z), z);
 const groundPoint = groundAt(SITES.mast.x + 28, SITES.mast.z + 25);
+const groundRadio = groundAt(groundPoint.x + 48, groundPoint.z - 11);
+const LABELS = {
+  engage: ['Engage nearby opposition', 'Use local targets of opportunity.'],
+  priority: ['Prioritize the picket leader', 'The screen concentrates fire on the command fighter.'],
+  escort: ['Escort the relief crew', 'The squad regroups around you when clear of enemies.'],
+  hold: ['Hold fire', 'The formation holds without opening fire.'],
+};
 const TURN_SECONDS = 30, REWARD = 720;
 const TERMS = Object.freeze({
   public: {
@@ -57,7 +64,7 @@ export function registerWaterlineOperation() {
 export function createWaterlineOperation({
   state = G, choose = ui.choose, award = awardSettlement, armor = createWaterlineArmor(),
 } = {}) {
-  let force = [], briefing = null, capture = null, flags = null, elapsed = 0;
+  let force = [], briefing = null, capture = null, orders = null, flags = null, elapsed = 0;
   let projection = null, engaged = false;
   const def = () => militaryOperation(DISPATCH);
   const record = () => state.flags?.militaryOperations?.[DISPATCH];
@@ -91,7 +98,8 @@ export function createWaterlineOperation({
     armor.dispose();
     briefing?.remove();
     capture?.remove();
-    briefing = capture = null;
+    orders?.remove();
+    briefing = capture = orders = null;
   }
   const canSettle = battle => battle && !battle.settlement &&
     (!battle.ended || battle.winner === BLUE) &&
@@ -112,6 +120,65 @@ export function createWaterlineOperation({
         state.api.radio(TITLE, term.result);
       } })).concat({ t: 'Review the receipt later' }),
     });
+  }
+  function syncFormation(battle) {
+    if (!projection) return;
+    const order = battle.orders?.[projection] ?? 'engage';
+    const leader = force.find(row => row.actor.waterlineLeader && row.actor.alive)?.actor;
+    for (const { actor, faction } of force) {
+      if (faction !== BLUE || !actor.alive) continue;
+      if (projection === 'orbit') {
+        actor.passive = order === 'hold';
+        actor.target = order === 'priority' ? leader ?? null : null;
+        if (actor.ai) {
+          actor.ai.t = 0;
+          if (actor.passive) actor.ai.tgt = null;
+        }
+      } else {
+        actor.escort = order === 'escort';
+        actor.calm = order === 'hold' ? Infinity : 0;
+      }
+    }
+  }
+  function tacticalStatus(front, valid) {
+    const battle = record(), flagsAtMenu = state.flags;
+    const names = { kindling: 'Kindling', dominion: 'Dominion' };
+    const forces = Object.entries(battle.strength).map(([faction, v]) =>
+      `${names[faction]}: ${v.capital} capital ships, ${v.escort} escorts, ${v.fighter} fighters, ${v.infantry} infantry, ${v.armor} armor. Morale ${battle.morale[faction]}%.`);
+    const ownership = def().objectives.map(point =>
+      `${point.id.replaceAll('-', ' ')}: ${names[battle.objectives[point.id]] ?? 'unheld'}`).join(' · ');
+    const current = battle.orders?.[front] ?? 'engage';
+    choose({ name: TITLE, sub: front === 'orbit' ? 'Fleet orders' : 'Ground squad orders',
+      text: [...forces, ownership],
+      opts: MILITARY_ORDERS[front].map(id => ({
+        t: LABELS[id][0], note: LABELS[id][1],
+        off: id === current,
+        f: () => {
+          if (state.flags !== flagsAtMenu || !active() || !valid()) return;
+          const latest = record();
+          write({ ...latest, orders: { ...latest.orders, [front]: id } });
+          syncFormation(record());
+          state.api.save();
+          state.api.radio(TITLE, LABELS[id][0] + '.');
+        },
+      })).concat({ t: 'Close orders' }),
+    });
+  }
+  function syncGroundOrders() {
+    if (!active() || theater() !== 'ground' || record().objectives.picket !== BLUE || record().objectives.mast === BLUE) {
+      orders?.remove();
+      orders = null;
+      return;
+    }
+    if (orders) return;
+    const handle = state.api.interact({ zone: SURFACE, footOnly: true, pos: groundRadio, r: 3.8,
+      label: 'Issue Waterline ground orders', f: () => {
+        const valid = () => orders === handle && ready() && state.mode === 'foot' &&
+          state.zone === SURFACE && state.player.pos.distanceTo(groundRadio) < 4.2;
+        if (valid() && active()) tacticalStatus('ground', valid);
+      },
+    });
+    orders = handle;
   }
   function syncBriefing() {
     const point = state.api.place?.(CAPITAL_BERTH)?.spots?.briefCapitalHelm;
@@ -143,7 +210,7 @@ export function createWaterlineOperation({
         } else if (current.ended) {
           state.api.radio(TITLE, current.winner === BLUE ? 'The convoy is clear.' : 'The convoy has stood down.');
         } else {
-          state.api.radio(TITLE, current.objectives.picket === BLUE ? 'The picket is clear. Set down by Condenser Mast and secure the approach.' : 'Launch from the hangar and clear the orbital picket marked on your chart.');
+          tacticalStatus('orbit', () => atBoard(handle));
         }
       },
     });
@@ -162,7 +229,12 @@ export function createWaterlineOperation({
     }
   };
   function spawnOrbit(battle) {
-    add(state.api.spawnShips('lancet', RED, Math.min(3, battle.strength[RED].fighter), orbitPoint, { spread: 85, skill: .35 }), RED, 'fighter');
+    if (battle.strength[RED].fighter > 0) {
+      const leader = state.api.spawnShips('halberd', RED, 1, orbitPoint, { spread: 0, skill: .4, name: 'Waterline picket leader' });
+      for (const actor of leader) actor.waterlineLeader = true;
+      add(leader, RED, 'fighter');
+      add(state.api.spawnShips('lancet', RED, Math.min(2, battle.strength[RED].fighter - 1), orbitPoint, { spread: 85, skill: .35 }), RED, 'fighter');
+    }
     add(state.api.spawnShips('finch', BLUE, Math.min(2, battle.strength[BLUE].fighter), orbitPoint.clone().add(V3(-240, 50, 140)), { spread: 75, skill: .36 }), BLUE, 'fighter');
   }
   function spawnGround(battle) {
@@ -200,6 +272,7 @@ export function createWaterlineOperation({
     if (flags !== state.flags) { unload(); elapsed = 0; flags = state.flags; }
     if (!def() || !ready()) return;
     syncBriefing();
+    syncGroundOrders();
     const front = theater();
     if (!active()) { clearForce(); armor.update(groundPoint, false); capture?.remove(); capture = null; return; }
     const battle = record();
@@ -215,6 +288,7 @@ export function createWaterlineOperation({
       projection = front;
       engaged = true;
       if (orbital) spawnOrbit(battle); else spawnGround(battle);
+      syncFormation(battle);
     }
     const events = force.filter(row => !row.recorded && !row.actor.alive && !row.actor.removed)
       .map(({ faction, unit }) => ({ kind: 'loss', faction, unit, count: 1 }));
