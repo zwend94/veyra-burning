@@ -24,12 +24,20 @@ const phone = process.argv.includes('phone');
   const measurements=[];
   const measure=async name=>{
     if(!process.argv.includes('full'))return;
-    const row=await page.evaluate(()=>{
-      VB.draw();const i=VB.renderer.info;
+    const row=await page.evaluate(phase=>{
+      const renderer=VB.renderer, direct=renderer.renderBufferDirect;
+      let titanDraws=0, titanWheelDraws=0;
+      const titan=phase==='ground victory' ? VB.G.vehicles.find(v=>v.type==='titan') : null;
+      if(titan) renderer.renderBufferDirect=function(camera,scene,geometry,material,object,group){
+        for(let a=object;a;a=a.parent)if(a===titan.group){titanDraws++;if(object.name==='titan wheel batch')titanWheelDraws++;break;}
+        return direct.call(this,camera,scene,geometry,material,object,group);
+      };
+      try{VB.draw();}finally{renderer.renderBufferDirect=direct;}
+      const i=renderer.info;
       return {zone:VB.G.zone,mode:VB.G.mode,draws:i.render.calls,triangles:i.render.triangles,
         geometries:i.memory.geometries,textures:i.memory.textures,
-        heapMiB:performance.memory?.usedJSHeapSize/1048576};
-    });
+        heapMiB:performance.memory?.usedJSHeapSize/1048576,...(titan?{titanDraws,titanWheelDraws}:{})};
+    },name);
     measurements.push({name,...row});
     console.log('PHASE',JSON.stringify({name,...row}));
     const limits=phone?{draws:210,triangles:1460000,geometries:550,textures:85,heapMiB:260}:{draws:225,triangles:1460000,geometries:540,textures:100,heapMiB:245};
