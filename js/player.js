@@ -29,6 +29,7 @@ import { anchors } from './ship-fittings-art.js';
 import { cockpit } from './cockpits.js';
 import { emit } from './combat-events.js';
 import { deck } from './capital-frame.js';
+import { commissionedFighter, recoverPilotSortie, startPilotSortie } from './capital-command.js';
 
 const F = V3(0, 0, -1), UP = V3(0, 1, 0), a = V3(), b = V3(), c = V3(), d = V3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V3(1, 0, 0), Z = V3(0, 0, 1), QI = new THREE.Quaternion();
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -201,11 +202,15 @@ let auto = null;
 function path(pts, T, q, done) { auto = { cv: new THREE.CatmullRomCurve3(pts, false, 'centripetal'), T, t: 0, q0: G.veh.q.clone(), q, done }; G.mode = 'auto'; }
 export function enter(v) {
   if (v?.ground) return enterRover(v);
-  if (G.mode !== 'foot') return; P.orbitalFootDeck = null; if (!v.owned) { if (!v.taken) { v.taken = true; ui.toast(v.type === 'wasp' ? 'Borrowed a Wasp' : 'Borrowed a skycar'); if (G.ents.some(e => e.kind === 'troop' && e.faction === 'dominion' && e.pos.distanceTo(P.pos) < 35)) addHeat(1); } }
+  if (G.mode !== 'foot') return;
+  const assignment = v.owned ? commissionedFighter(G, v.type) : null;
+  if (assignment?.fighter.out && !assignment.fighter.pilot) return;
+  P.orbitalFootDeck = null; if (!v.owned) { if (!v.taken) { v.taken = true; ui.toast(v.type === 'wasp' ? 'Borrowed a Wasp' : 'Borrowed a skycar'); if (G.ents.some(e => e.kind === 'troop' && e.faction === 'dominion' && e.pos.distanceTo(P.pos) < 35)) addHeat(1); } }
   if (v.home && !v.homeAt) v.homeAt = { pos: v.pos.clone(), q: v.q.clone() };
   G.veh = v; v.parked = false; v.thr = 0; v.vector = false; v.cruise = v.hand = 0; v.vel.set(0, 0, 0); G.mode = 'fly'; if (inp.touch && !G.flags.met_lever) { G.flags.met_lever = 1; ui.toast('Speed slider sets the throttle. Hold Boost for a burst', 'info'); } P.aim = 0; camS.q.copy(cam.quaternion); inp.stick.x = inp.stick.y = 0; audio.sfx('dock'); audio.engine(true, 0, v.type === 'wasp' ? 'bike' : v.type === 'skycar' ? 'car' : 'ship');
   if (!v.car && (v.type === 'wasp' || v.type === 'skycar')) { v.inner.add(rig); rig.position.set(v.type === 'skycar' ? -.42 : 0, v.D.seatY - (v.type === 'wasp' ? .62 : .53), v.type === 'skycar' ? .35 : .25); rig.rotation.set(0, Math.PI, 0); rig.visible = true; } else rig.visible = false;
   const pl = G.api.placeAt(v.pos);
+  if (assignment && startPilotSortie(G, v.type, assignment.ref)) G.armada?.syncWings();
   if (orbitFor(v.zone) && pl?.cap) { const m = pl.mouth; if (pl === deck.berth?.pl) deck.riding = true; path(pl.flightPath?.(v,pl,true)||[v.pos.clone(), V3(v.pos.x, v.pos.y + 5, v.pos.z), V3(m.x, m.y, m.z), V3(m.x, m.y + 10, m.z + 330)], pl.flightPath?5:3.6, new THREE.Quaternion().setFromAxisAngle(UP, Math.PI), () => { G.mode = 'fly'; v.thr = .5; v.vel.set(0, 0, 60); if (deck.riding) { deck.launch(v); camS.q.premultiply(deck.q); sync(v); } }); }
   else if (!G.flags.flown) { G.flags.flown = 1; ui.toast(inp.touch ? 'Stick to steer. Boost to go faster.' : 'Space to rise, W for throttle, mouse to steer', 'info'); }
 }
@@ -237,7 +242,12 @@ function leave() {
   const v = G.veh; v.parked = true; v.vel.set(0, 0, 0); v.inner.rotation.set(0, 0, 0); sync(v); setBox(v); for (const f of v.flames) f.scale.setScalar(.001); if (v.lights) v.lights.visible = false; G.veh = null; G.mode = 'foot'; setCockpit(false); v.group.visible = true; G.sceneAdd(rig); rig.visible = true; rig.rotation.set(0, 0, 0); audio.engine(false); audio.sfx('dock');
   const yaw = new THREE.Euler().setFromQuaternion(v.q, 'YXZ').y; let ok = false; const R = v.D.r * .5 + 1.4;
   for (const k of [1, -1, 0, 2]) { const an = yaw + (k === 1 ? 0 : k === -1 ? Math.PI : k === 0 ? Math.PI / 2 : -Math.PI / 2), x = v.pos.x - Math.cos(an) * R, z = v.pos.z + Math.sin(an) * R, y = groundAt(x, v.pos.y + 1, z); if (Math.abs(y - (v.pos.y - v.D.rest)) < 1.2 && !solid(x, y + 1.3, z, .4, .8).some(k => !k.foot)) { P.body.p.set(x, y + .05, z); ok = true; break; } }
-  if (!ok) P.body.p.set(v.pos.x, v.box.y1 + .1, v.pos.z); P.body.v.set(0, 0, 0); P.camYaw = yaw; P.camPitch = -.1; P.yaw = yaw + Math.PI; P.pos.copy(P.body.p).y += 1.1; const pl = G.api.placeAt(P.pos); if (pl) G.api.arrive(pl);
+  if (!ok) P.body.p.set(v.pos.x, v.box.y1 + .1, v.pos.z); P.body.v.set(0, 0, 0); P.camYaw = yaw; P.camPitch = -.1; P.yaw = yaw + Math.PI; P.pos.copy(P.body.p).y += 1.1; const pl = G.api.placeAt(P.pos);
+  if (pl && pl === deck.berth?.pl && v.owned && commissionedFighter(G, v.type)?.fighter.pilot) {
+    if (recoverPilotSortie(G, v.type, deck.berth.id, v.hull / v.hullMax)) G.armada?.syncWings();
+    else ui.toast('No eligible berth. This fighter remains assigned to its previous carrier.', 'info');
+  }
+  if (pl) G.api.arrive(pl);
 }
 function tryLand() {
   const v = G.veh, r = v.D.r * .32, h = [[0, 0], [r, r], [-r, r], [r, -r], [-r, -r]].map(o => groundAt(v.pos.x + o[0], v.pos.y + 1, v.pos.z + o[1])), g = h[0]; if (g < -870) return ui.toast('Nothing to land on down there', 'bad'); if (surfaceFor(G.zone)?.landable?.(v.pos.x,v.pos.z,g) === false) return ui.toast('Find a dry marked landing area.', 'bad'); if (h.some(y => Math.abs(y - g) > .7)) return ui.toast('Too uneven. Find a flat spot.', 'bad');
