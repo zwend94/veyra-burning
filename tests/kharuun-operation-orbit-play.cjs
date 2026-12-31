@@ -2,6 +2,7 @@
 // the orbital objective resolves through the existing game input pilot.
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
 const { open } = require('./lib.cjs');
 const phone = process.argv.includes('phone');
 
@@ -321,8 +322,10 @@ const phone = process.argv.includes('phone');
         if (phone) assert.ok(await page.evaluate(() => B.used.stick > 0), 'touch walking used');
         const slot = await page.evaluate(() => JSON.parse(localStorage.getItem('veyra-burning-2-slot1')));
         assert.equal(slot.flags.militaryOperations['kharuun:waterline'].settlement, 'witnesses');
+        fs.writeFileSync(path.join(__dirname, 'shots', 'waterline-receipt-' + (phone ? 'phone' : 'desktop') + '.json'), JSON.stringify(slot, null, 2));
+        console.log('PASS receipt, payment once and saved settlement');
         await page.reload();
-        await page.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { timeout: 90000 });
+        await page.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
         await resume();
         await page.settleScene();
         const continued = await getState();
