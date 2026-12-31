@@ -4,6 +4,11 @@
 - Seventeen orbital stations no longer share one look: each has its name over the hangar, its own banners, corridor colours, end wall, ceiling and furnishings that match what it does.
 - The new furnishings are solid. Saves, controls, shops, docking and your own capital ships are unchanged.
 
+## Unreleased: Emberstrand Harbour finishing pass
+- Closed the gaps under the roofs, lit the ceilings, and furnished the rooms more fully.
+- The ferry now has its own pier and boat at the east end of the harbour.
+- The causeway entrance and the shore under the quay look finished.
+
 ## Unreleased: Odessa's workshop
 - Her repair bay on Halden Terrace is now a full working shop: a skimmer on the lift, an engine stand and hoist, benches, tools, machines and lamps.
 - Five things to use inside: her bench, the parts stores, a ship projector, the tolling stones and a barge painting.
