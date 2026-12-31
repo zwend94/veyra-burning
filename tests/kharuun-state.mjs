@@ -76,7 +76,11 @@ for (const [meter, weir] of [['rigged', 'deal'], ['cut', 'fight']]) {
   // native point. Do not manually save before reloading the accepted mission.
   const warden=missionHandles().find(h=>h.label==='Talk to Warden Hadda Roun');
   player.copy(warden.pos); save();
-  talk('Hadda'); const held=dialog.opts.find(o=>o.t==='What do you need?').f;
+  talk('Hadda'); assert.match(dialog.text,/hauler's family/);
+  const inquiryFlags=JSON.stringify(G.flags),inquiryCredits=G.credits,inquiryWrites=writes;
+  pick('Why is water scarce?');assert.match(dialog.text,/shared cistern, not a spring/);
+  pick('Return to Hadda');assert.equal(JSON.stringify(G.flags),inquiryFlags);assert.equal(G.credits,inquiryCredits);assert.equal(writes,inquiryWrites);
+  const held=dialog.opts.find(o=>o.t==='What do you need?').f;
   const acceptedBefore=writes, startsBefore=starts;
   player.x+=10; held(); assert.equal(state().step,0); assert.equal(writes,acceptedBefore);
   player.copy(warden.pos); G.mode='fly'; held(); assert.equal(state().step,0); assert.equal(writes,acceptedBefore); G.mode='foot';
@@ -91,7 +95,7 @@ for (const [meter, weir] of [['rigged', 'deal'], ['cut', 'fight']]) {
   player.copy(missionHandles().find(h=>h.label==='Talk to Warden Hadda Roun').pos);
   accepted(); assert.equal(state().step,1); assert.equal(writes,acceptedBefore+1); assert.equal(starts,startsBefore+1);
 
-  talk('Juno'); pick('She said you had something faster than legs');
+  talk('Juno'); assert.match(dialog.text,/Broken Back coupling/);pick('She said you had something faster than legs');
   assert.equal(state().rover, true); assert.equal(state().step, 2);
   tick(); assert.equal(targets('wreck').length, 3);
   removeEnts(targets('wreck')); tick();
@@ -99,18 +103,20 @@ for (const [meter, weir] of [['rigged', 'deal'], ['cut', 'fight']]) {
   assert.equal(targets('wreck').length, 3);
   reload(); tick(); assert.equal(targets('wreck').length, 3);
   beat('wreck'); assert.equal(state().step, 3);
-  approach(SITES.mast); pick(meter === 'rigged' ? 'Rig it to read dry' : 'Cut it loose');
+  approach(SITES.mast); assert.match(dialog.text,/public record stays false/);assert.equal(dialog.opts.length,2);pick(meter === 'rigged' ? 'Rig it to read dry' : 'Cut it loose');
   tick(); assert.equal(state().step, 4); assert.equal(state().choice, meter);
   reload(); const start = G.credits;
-  talk('Hadda'); pick('For the trouble'); assert.equal(G.credits - start, 600);
+  talk('Hadda'); assert.match(dialog.text,meter==='cut'?/removed the meter openly/:/out of the public ledger/);pick('For the trouble'); assert.equal(G.credits - start, 600);
   assert.equal(state().step, 5); reload(); talk('Hadda');
+  assert.match(dialog.text,meter==='cut'?/owe a public account/:/need honest terms/);
+  assert.ok(journalSave().log.some(e=>e.text.includes(meter==='cut'?'removed openly':'allocation remains concealed')),'meter disposition persists in journal');
   assert.ok(!dialog.opts.some(o => o.t === 'For the trouble'), 'Act 1 reward cannot be collected again after reload');
   pick('Where do I find her?'); pick('Leave'); assert.equal(state().act2.step, 1);
   reload(); assert.match(act2.objective().text, /Verdant Wells/);
-  talk('Ondrea'); pick('Someone?'); pick('I will look into it');
-  talk('Pike'); pick('I will go and see');
+  talk('Ondrea');assert.match(dialog.text,/claims more springs than I can prove/);pick('Someone?'); pick('I will look into it');
+  talk('Pike');assert.match(dialog.text,/both count the same bucket/);pick('I will go and see');
   approach(SITES.tap);
-  if (weir === 'deal') { pick('Strike a bargain'); pick('Agreed'); }
+  if (weir === 'deal') { pick('Strike a bargain');assert.match(dialog.text,/bucket a day/);pick('Agreed'); }
   else {
     pick('Drive them off'); assert.equal(targets('tap').length, 4);
     removeEnts(targets('tap')); tick();
@@ -119,13 +125,13 @@ for (const [meter, weir] of [['rigged', 'deal'], ['cut', 'fight']]) {
   }
   tick(); assert.equal(state().act2.step, 4); assert.equal(state().act2.choice, weir);
   reload(); const before = G.credits;
-  talk('Ondrea'); pick('And Ashwater?'); pick('I will tell her');
+  talk('Ondrea');assert.match(dialog.text,weir==='deal'?/smaller Wells payment/:/larger Wells payment/);pick('And Ashwater?'); pick('I will tell her');
   assert.equal(G.credits - before, weir === 'deal' ? 450 : 700);
   assert.equal(state().act2.step, 5); reload(); talk('Ondrea');
   assert.ok(!dialog.opts.some(o => o.t === 'And Ashwater?')); pick('Leave');
   const prior = G.credits; talk('Hadda'); pick('Give her the terms'); pick('Glad to help');
   assert.equal(G.credits - prior, 350); assert.equal(state().act2.step, 6);
-  reload(); talk('Hadda'); assert.ok(!dialog.opts.some(o => o.t === 'Give her the terms'));
+  reload(); talk('Hadda'); assert.match(dialog.text,weir==='deal'?/allotment is on the account/:/no allotment under our agreement/);assert.ok(journalSave().log.some(e=>e.text.includes('disputed spring claims remain unresolved')));assert.ok(!dialog.opts.some(o => o.t === 'Give her the terms'));
   assert.equal(G.credits, prior + 350);
   assert.equal(story.objective(), null); assert.equal(act2.objective(), null);
   assert.equal(state().rover, true); assert.equal(G.flags.unrelated.safe, true);

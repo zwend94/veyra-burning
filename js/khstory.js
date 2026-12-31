@@ -80,7 +80,7 @@ export function createStory(hooks = {}) {
         { t: 'For the trouble', f: later(() => { F.step = 5; reward(); G.api.metricMission?.('complete','kharuun-main-1'); }) },
       ]); return;
     }
-    if (F.step === 0) { const slotFlags=G.flags; choose('Warden Hadda Roun', 'Well-keeper', 'We rationed the last cistern to a third for two years. When a hauler\'s family comes to the well, I count their cups against tomorrow\'s deliveries. Somewhere beyond the gate the feed line is losing water. I can keep the old equipment running, but I cannot leave the well. Will you look for the missing water?', [
+    if (F.step === 0) { const slotFlags=G.flags; choose('Warden Hadda Roun', 'Well-keeper', 'The cistern has not risen past a third in two years. When a hauler\'s family comes to the well, I count their cups against tomorrow\'s deliveries. Somewhere beyond the gate the feed line is losing water. I can keep the old equipment running, but I cannot leave the well. Will you look for the missing water?', [
       { t: 'What do you need?', f: later(() => {
         if (slotFlags !== G.flags || G.flags.kharuun !== F || F.step !== 0 || G.zone !== 'kharuun' || G.mode !== 'foot' || G.prologueActive || !G.player?.alive || hadda.group.parent !== roots.kharuun) return;
         const pos = G.api.playerPos(); if (!pos || pos.distanceTo(hadda.pos) > 4.2) return;
