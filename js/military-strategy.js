@@ -43,8 +43,17 @@ function applyEvents(def, state, active, events) {
     } else if (event.kind === 'loss') {
       // Fighters can be engaged in orbit or atmosphere. A formation is
       // counted once in the shared ledger regardless of where it took fire.
-      const eligible = FRONT[active]?.includes(event.unit) || (active === 'orbit' && event.unit === 'fighter');
-      if (!eligible || !validAmount(event.count) || event.count > state.strength[faction][event.unit]) return false;
+      const point = event.slot !== undefined && def.objectives.find(point => point.id === event.objective);
+      const eligible = FRONT[active]?.includes(event.unit) || event.unit === 'fighter' &&
+        (active === 'orbit' || point?.support?.includes(event.slot) && state.support?.[point.id] === event.slot);
+      if (!eligible || !validAmount(event.count)) return false;
+      if (event.slot !== undefined) {
+        if (point?.theater !== active || !point.slots?.includes(event.slot) || event.count !== 1) return false;
+        const lost = (state.casualties ||= {})[point.id] ||= [];
+        if (lost.includes(event.slot)) continue;
+        lost.push(event.slot);
+      } else if (event.count > state.strength[faction][event.unit]) return false;
+      if (!state.strength[faction][event.unit]) continue;
       state.strength[faction][event.unit] -= event.count;
       state.morale[faction] = Math.max(0, state.morale[faction] - (event.unit === 'capital' ? 5 : 1));
     } else if (event.kind === 'retreat') {

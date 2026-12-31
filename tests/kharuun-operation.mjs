@@ -21,8 +21,10 @@ const state = {
       handles.add(handle);
       return handle;
     },
-    spawnShips: (_type, faction, count) => spawn(faction, count),
-    spawnTroops: (_type, faction, points) => spawn(faction, points.length),
+    spawnShips: (_type, faction, count, position, options) => spawn(faction, count).map(actor =>
+      Object.assign(actor, { pos: position.clone(), name: options?.name })),
+    spawnTroops: (_type, faction, points) => spawn(faction, points.length).map((actor, i) =>
+      Object.assign(actor, { pos: points[i].clone() })),
     removeEnts(rows) {
       for (const actor of rows) { actors.delete(actor); actor.removed = true; actor.alive = false; }
     },
@@ -230,3 +232,173 @@ assert.equal(awards.filter(faction => faction === 'traders').length, 1);
 assert.equal(independent.flags.militaryOperations[DISPATCH].settlement, 'public');
 nc.unload();
 console.log('PASS Hadda independent enrollment, stale dialogue, duplicate-entry prevention, ground reassignment and once-only receipt');
+
+// Partial losses survive re-projection and a real Format-2 reload. A terminal
+// withdrawal stays terminal even if the player later returns to the picket.
+independent.flags = { kharuun: { step: 5 } };
+independent.zone = 'kharuun';
+independent.mode = 'foot';
+deliveredArmor = false;
+independent.player.pos.copy(waterlineCommanderPosition());
+ask();
+dialog.opts.find(o => o.t === 'Accept as an independent pilot').f();
+const current = () => independent.flags.militaryOperations[DISPATCH];
+independent.zone = 'kharuun-orbit';
+independent.mode = 'fly';
+const picket = nc.marker(independent.zone).pos;
+independent.player.pos.copy(picket);
+nc.update(.1);
+assert.equal(enemies().length, 3);
+const silentLoss = enemies().find(actor => actor.waterlineLeader);
+silentLoss.alive = false;
+independent.player.pos.copy(picket).x += 4100;
+nc.update(.1);
+assert.equal(enemies().length, 0);
+assert.deepEqual(current().casualties.picket, ['picket-leader']);
+assert.equal(current().strength.dominion.fighter, 299);
+const savedCasualty = upgrade(JSON.parse(JSON.stringify({ v: 2, story: 2, flags: independent.flags })), {});
+independent.flags = savedCasualty.flags;
+independent.player.pos.copy(picket);
+nc.update(.1);
+assert.equal(enemies().length, 2);
+assert.ok(!enemies().some(actor => actor.waterlineLeader));
+assert.equal(current().strength.dominion.fighter, 299);
+assert.equal(current().objectives.picket, 'dominion');
+// A genuine teardown can occur before the next operation tick. Flush the death exactly once before disposal.
+enemies()[0].alive = false;
+nc.unload();
+assert.equal(enemies().length, 0);
+assert.equal(current().casualties.picket.length, 2);
+assert.equal(current().strength.dominion.fighter, 298);
+nc.unload();
+assert.equal(current().strength.dominion.fighter, 298);
+nc.update(.1);
+assert.equal(enemies().length, 1);
+assert.equal(current().strength.dominion.fighter, 298);
+const priorSave = upgrade(JSON.parse(JSON.stringify({v:2,story:2,flags:independent.flags})), {});
+enemies()[0].alive = false;
+independent.flags = priorSave.flags;
+nc.update(.1); // old projection must not count against newly loaded slot
+assert.equal(current().strength.dominion.fighter, 298);
+assert.equal(enemies().length, 1);
+
+independent.zone = 'kharuun';
+independent.mode = 'foot';
+independent.player.pos.copy(waterlineCommanderPosition());
+nc.update(.1);
+ask();
+dialog.opts.find(o => o.t === 'Withdraw the relief crews').f();
+dialog.opts.find(o => o.t === 'Order the withdrawal').f();
+assert.equal(current().ended, true);
+assert.equal(current().winner, 'dominion');
+ask();
+assert.match(dialog.text, /withdrawn the relief crews/);
+assert.equal(awards.length, 2);
+nc.unload();
+console.log('PASS partial casualties across departure and Continue, and terminal withdrawal through Hadda');
+
+// Dry Line opens the existing road, so enlisting on the ground need not wait
+// for the player to fly. Mast changes the same operation's orbital screen.
+independent.flags = { kharuun: { step: 5 } };
+independent.zone = 'kharuun';
+independent.mode = 'foot';
+independent.player.pos.copy(waterlineCommanderPosition());
+ask();
+dialog.opts.find(o => o.t === 'Accept with the ground relief crew').f();
+assert.equal(current().pathway, 'ground');
+assert.equal(current().objectives.picket, 'dominion');
+assert.match(nc.objective().text, /Follow the Mast spur/);
+independent.player.pos.copy(nc.marker('kharuun').pos);
+nc.update(.1);
+assert.equal(enemies().length, 4);
+for (const actor of enemies()) actor.alive = false;
+nc.update(.1);
+assert.ok(requestedArmor);
+deliveredArmor = true;
+nc.update(.1);
+const mast = [...handles].find(handle => handle.label === 'Secure Condenser Mast approach');
+independent.player.pos.copy(mast.pos);
+mast.f();
+assert.equal(current().objectives.mast, 'kindling');
+assert.equal(current().objectives.picket, 'dominion');
+assert.match(nc.objective().text, /climb to orbit/);
+assert.equal(current().settlement, undefined);
+nc.unload();
+independent.zone = 'kharuun-orbit';
+independent.mode = 'fly';
+independent.player.pos.copy(nc.marker(independent.zone).pos);
+nc.update(.1);
+assert.equal(enemies().length, 2, 'Mast reduces the supported picket by one fighter');
+nc.unload();
+
+const { advanceMilitaryOperation } = await imp('military-strategy.js');
+const afterRetreat = advanceMilitaryOperation(DISPATCH, current(),
+  { activeTheater: 'orbit', events: [{ kind: 'retreat', faction: 'dominion' }] });
+independent.flags.militaryOperations[DISPATCH] = afterRetreat;
+independent.zone = 'kharuun';
+independent.mode = 'foot';
+independent.player.pos.copy(waterlineCommanderPosition());
+ask();
+assert.equal(dialog.sub, 'Partial delivery');
+const closeReport = dialog.opts.find(o => o.t === 'File the partial relief report').f;
+closeReport();
+closeReport();
+assert.equal(current().settlement, 'partial');
+assert.equal(awards.length, 3, 'partial report recorded once');
+independent.flags = upgrade(JSON.parse(JSON.stringify({ v: 2, story: 2, flags: independent.flags })), {}).flags;
+ask();
+assert.match(dialog.text, /partial delivery/);
+assert.equal(awards.length, 3);
+const { operationsAtCommander } = await imp('military-operations.js');
+assert.equal(operationsAtCommander('kharuun', 'hadda')[0].commander.site, 'ashwater');
+assert.equal(operationsAtCommander('kharuun', 'juno').length, 0);
+nc.unload();
+console.log('PASS direct allied ground route, ground-to-orbit effects, reusable commander assignment and one partial report');
+
+// The ground support call consumes a single persistent assignment and uses
+// the native ship AI's target callback against this operation's own troops.
+independent.flags = { kharuun: { step: 5 } };
+independent.zone = 'kharuun';
+independent.mode = 'foot';
+independent.player.pos.copy(waterlineCommanderPosition());
+ask();
+dialog.opts.find(o => o.t === 'Accept with the ground relief crew').f();
+current().objectives.picket = 'kindling';
+independent.player.pos.copy(nc.marker('kharuun').pos);
+nc.update(.1);
+const callOrders = () => {
+  const handle = observe('Issue Waterline ground orders');
+  independent.player.pos.copy(handle.pos);
+  handle.f();
+};
+callOrders();
+assert.ok(!dialog.opts.some(o => o.t === 'Request the relief gunship'));
+current().objectives['air-lane'] = 'kindling';
+callOrders();
+const request = dialog.opts.find(o => o.t === 'Request the relief gunship').f;
+request();
+request();
+nc.update(.1);
+const relief = [...actors].find(actor => actor.name === 'Ashwater relief gunship');
+assert.ok(relief && enemies().includes(relief.choose()));
+assert.equal(current().support.mast, 'mast-gunship');
+callOrders();
+dialog.opts.find(o => o.t === 'Hold fire').f();
+assert.equal(relief.choose(), null);
+const expectedLoss = advanceMilitaryOperation(DISPATCH, current(), { activeTheater: 'ground', events: [
+  { kind: 'loss', objective: 'mast', slot: 'mast-gunship', faction: 'kindling', unit: 'fighter', count: 1 },
+] });
+relief.alive = false;
+nc.update(.1);
+assert.equal(current().strength.kindling.fighter, expectedLoss.strength.kindling.fighter);
+const afterLoss = current().strength.kindling.fighter;
+nc.update(.1);
+assert.equal(current().strength.kindling.fighter, afterLoss, 'the gunship loss is added only once');
+assert.ok(current().casualties.mast.includes('mast-gunship'));
+const retained = upgrade(JSON.parse(JSON.stringify({ v: 2, story: 2, flags: independent.flags })), {});
+independent.flags = retained.flags;
+nc.update(.1);
+assert.ok(![...actors].some(actor => actor.name === 'Ashwater relief gunship'));
+assert.equal(current().support.mast, 'mast-gunship');
+nc.unload();
+console.log('PASS assigned air support, tactical hold and one persisted gunship loss');

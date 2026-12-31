@@ -39,3 +39,33 @@ export function warLine(state, zone, name) {
   if (w.record.ended) return w.record.winner ? `${name(w.record.winner)} holds this orbit for now.` : 'Both sides are spent.';
   return `${name(w.ours.faction)}: ${count(w.ours)}. ${name(w.theirs.faction)}: ${count(w.theirs)}. ${w.record.objectives['the-line'] === w.ours.faction ? 'The line is ours.' : 'The line is theirs.'}`;
 }
+
+// Linked encounters project a registered operation. Only the operation receipt
+// awards campaign pay, regardless of which ships fight in its local encounter.
+export function linkedFleetAction(state, def) {
+  const link = def.operation;
+  const operation = link && militaryOperation(link.id);
+  const point = operation?.objectives.find(p => p.id === link.objective);
+  const battle = operation && state.flags?.militaryOperations?.[link.id];
+  if (!battle || battle.ended || operation.orbit !== def.zone || point?.effect !== 'fleet-line' ||
+      !operation.sides.some(side => side.faction === link.ours) || battle.objectives[link.objective] !== def.foe) return null;
+  return battle;
+}
+export function keepLinkedFleet(state, def, checkpoint, event, lossSlot) {
+  const battle = linkedFleetAction(state, def);
+  if (!battle) return false;
+  const { id, objective } = def.operation;
+  const previous = battle.fleet?.[objective]?.units || {};
+  const out = Object.fromEntries(Object.entries(previous).filter(([, unit]) => unit.out === true));
+  const next = { ...battle, fleet: { ...battle.fleet, [objective]: { ...checkpoint, units: { ...checkpoint.units, ...out } } } };
+  // A struck linked hull can later be boarded or destroyed. Its persisted slot has already paid the strategic loss.
+  const duplicate = event?.kind === 'loss' && lossSlot && previous[lossSlot]?.out === true;
+  const result = event && !duplicate ? advanceMilitaryOperation(id, next, { activeTheater: 'orbit', events: [event] }) : next;
+  if (!result) return false;
+  if (result.ended || result.objectives[objective] !== def.foe) {
+    delete result.fleet[objective];
+    if (!Object.keys(result.fleet).length) delete result.fleet;
+  }
+  keep(state, id, result);
+  return true;
+}
