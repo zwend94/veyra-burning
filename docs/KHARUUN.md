@@ -20,6 +20,8 @@ After The Dry Line closes, ask Warden Hadda Roun at the Ashwater well about the 
 
 An independent pilot can use Fleet orders in the Kharuun orbital theater with **9** or the touch Fleet button. The relief cutter *Open Well* and the Dominion inspection cutter *Quota* use the same capital combat as the flagship action. Clearing the fighter picket opens the descent route. Any remaining cutters break contact.
 
+Hadda can also send the player along the existing eastern Mast spur while the relief tender is intact. Ground participation uses the relief Titan and the same campaign record. Securing the Mast first weakens the orbital picket but still leaves the orbital objective to resolve. If the Dominion line breaks before the convoy holds all the required positions, Hadda records a partial delivery and local standing without releasing the full delivery payment.
+
 
 ## The six regions (provisional names)
 
