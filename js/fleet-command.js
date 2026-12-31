@@ -25,6 +25,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   battle.obstacles = obstacles;
   let berth = null, ledger = null, flag = null, own = [], queue = [], beat = 0, quiet = 0, mark = null, focus = 'any', form = 'line', rally = null, order = 'hold', chosen = false, warned = false;
   let guard = null, action = null, party = null, zone = null, tow = 0;
+  const screens = new Map();
   let book = null;   // the save these ships belong to: after another one is loaded, nothing of the old fight is written
   const current = () => state.flags === book;
 
@@ -44,7 +45,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   }
   function strike() {   // put the whole sky away
     if (flag && action && action.phase === 'fight' && !action.result && !action.def.operation && current()) finish(false, 'You left the action.');
-    keep(); wings.stow(); if (party) endParty(); for (const g of [guard, action]) if (g) g.mind = null; guard = action = null; battle.clear(); own = []; flag = null; queue = []; mark = null; berth = null;
+    keep(); wings.stow(); for (const screen of screens.values()) screen.dispose(); if (party) endParty(); for (const g of [guard, action]) if (g) g.mind = null; guard = action = null; battle.clear(); own = []; flag = null; queue = []; mark = null; berth = null;
   }
   function muster() {
     for (const cap of pickets()) battle.fort(cap);
@@ -104,6 +105,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     if (kind === 'face') { if (v === flag) say(`${['Forward', 'Aft', 'Port', 'Starboard'][x]} shield is down.`, 'bad'); return; }
     if (kind === 'disabled') { say(ours ? `${v.name} is dead in space.` : `${v.name} is disabled. She can be boarded.`, ours ? 'bad' : 'good'); v.idleT = 0; return; }
     if (kind !== 'destroyed') return;
+    if (v.screen) { say(v.name + ' is destroyed.', ours ? 'bad' : 'good'); return; }
     if (v.missionSlot && linkedLoss(v, v.faction)) { say(v.name + ' is destroyed.', 'good'); save(); return; }
     if (v === flag) { if (action?.ships.includes(v)) linkedLoss(v, action.def.operation?.ours); say(`${v.name} is breaking up. Tugs are closing on her.`, 'bad'); tow = 4.5; C.towFlagship(state, v.ref); save(); return; }
     if (ours) {
@@ -160,6 +162,44 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     const n = Math.ceil(v.profile.fighters * (faction === 'player' ? 1 : .6)); v.wing = Array.from({ length: n }, (_, i) => ({ id: 1000 + i, k: ['superiority', 'bomber', 'interceptor', 'superiority', 'bomber', 'escort'][i % 6], hp: 1 })); v.wingOrder = 'defend'; v.goal = v.at.clone();
     return v;
   }
+  // A local operation can show other captains in the same battle controller
+  // without creating an owned flagship or a second strategic encounter.
+  function projectScreen(id, anchor, ships) {
+    if (screens.has(id)) return screens.get(id);
+    if (zone !== state.zone || action || !current() || battle.vessels.length + ships.length > hullLimit()) return null;
+    if (guard) { for (const v of guard.ships) battle.remove(v); guard = null; }
+    const roster = ships.map(({ model, name, friendly, offset, slot }, index) => {
+      const pos = anchor.clone().add(_a.set(...offset));
+      const v = raise([model, name], friendly ? 'player' : 'dominion', friendly ? 'own' : 'dominion', pos, friendly ? Math.PI : 0,
+        { angry: !friendly, pace: .66, role: friendly ? 'friend' : 'picket' });
+      v.wing = [];  // the operation already projects its own fighter screen
+      v.screen = id;
+      v.index = index;
+      return { vessel: v, slot };
+    });
+    let fire = true;
+    const screen = {
+      roster,
+      holdFire(value) { fire = !value; },
+      update() {
+        for (const { vessel } of roster) {
+          if (!vessel.alive || vessel.struck) continue;
+          if (vessel.faction === 'player') vessel.hold = !fire;
+          const target = priority(vessel.at, battle.foes(vessel).filter(v => v.screen === id && v.at.distanceToSquared(anchor) < 2500 ** 2));
+          vessel.target = target;
+          steerBy(vessel, target ? 'attack' : 'rally', { lead: vessel, foes: target ? [target] : NONE, rally: anchor, time: G.time });
+        }
+      },
+      dispose() {
+        if (screens.get(id) !== screen) return;
+        screens.delete(id);
+        for (const { vessel } of roster) if (!vessel.gone) battle.remove(vessel);
+        if (mark?.gone) mark = null;
+      },
+    };
+    screens.set(id, screen);
+    return screen;
+  }
   function watch(dt) {
     const def = defenceFor(state.zone); if (!def || !orbitView()) { if (guard) { for (const v of guard.ships) if (!v.gone) battle.remove(v); guard = null; } return; }
     const home = spot(def.at), near = eye().distanceTo(home);
@@ -191,7 +231,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   function blocked(def) {
     if (!orbit() || !flag) return 'Your flagship is not in this orbit.';
     if (def.operation && !linkedFleetAction(state, def)) return 'The campaign has no orders for this line.';
-    if (action) return 'An action is already under way.';
+    if (action || screens.size) return 'An action is already under way.';
     if (!calm()) return 'Not in the middle of other trouble.';
     if (!flag.alive || flag.power === 0 || flag.hullShare < .2) return 'The flagship needs a yard first.';
     return '';
@@ -349,9 +389,11 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
       const pending = available().find(def => def.operation && linkedFleetAction(state, def).fleet?.[def.operation.objective]);
       if (pending) begin(pending.id);
     }
-    watch(dt); if (action) fight(dt); if (party) assault(dt);
+    if (screens.size) for (const screen of screens.values()) screen.update();
+    else watch(dt);
+    if (action) fight(dt); if (party) assault(dt);
     // Guns are manned while anyone hostile is in reach, or you have marked somebody.
-    let contact = !!action && action.phase === 'fight' || (mark?.alive && mark.angry);
+    let contact = screens.size > 0 || !!action && action.phase === 'fight' || (mark?.alive && mark.angry);
     if (!contact) { const flying = state.mode === 'fly' && G.player?.alive; for (const v of battle.vessels) { if (v.faction === 'player' || !v.alive) continue; const foe = hostile(v, { faction: 'player', kind: 'ship' }); if ((foe && mine().some(o => o.at.distanceTo(v.at) < CONTACT)) || (flying && eye().distanceTo(v.at) < 2600)) { contact = true; break; } } }
     quiet = contact ? QUIET : quiet - dt; const was = battle.hot; battle.setHot(quiet > 0);
     for (const f of battle.forts) if (f.angry && !f.alive) { f.angry = false; if (mark === f) mark = null; battle.wrecks.push({ at: f.at.clone(), rank: f.rank, name: f.name, faction: f.faction, left: 150 }); C.tollOrbit(state, zone, 1); reward({ kind: 'sunk', rank: f.rank, faction: f.faction }); say(`${f.name} is destroyed.`, 'good'); }
@@ -382,7 +424,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     return { dx: flag.goal.x - flag.at.x, dy: flag.goal.y - flag.at.y, dz: flag.goal.z - flag.at.z, want: flag.want, face: flag.face ?? undefined };
   }
   const report = () => ({ hot: battle.hot, flag, mark, focus, form, order, own: own.map(v => v), queue: queue.length, side: flag ? battle.broadside(flag) : null, primary: flag ? battle.primary(flag) : null, wings: own.reduce((n, v) => { const t = wings.tally(v); n.up += t.up; n.all += t.all; return n; }, { up: 0, all: 0 }), objective: objective(), board: boardable(), wreck: wreck(), party, strength: [strength(mine()), strength(enemies())] });
-  return { sweep, battle, wings, update, keep, report, setOrder, setForm, setFocus, setWing, setMark, cycle, broadside, primary, engage, provoke, contacts, enemies, offers, begin, abandon, objective, actionLocation: id => { const d = fleetAction(id); return d?.zone === state.zone ? spot(d.at) : null; }, board, boardable, salvage, wreck, reread, refit, pilot, strike, mine,
+  return { sweep, battle, wings, update, keep, report, setOrder, setForm, setFocus, setWing, setMark, cycle, broadside, primary, engage, provoke, contacts, enemies, offers, begin, abandon, objective, projectScreen, actionLocation: id => { const d = fleetAction(id); return d?.zone === state.zone ? spot(d.at) : null; }, board, boardable, salvage, wreck, reread, refit, pilot, strike, mine,
     rally(p) { rally = p ? p.clone() : null; }, power: () => (flag ? (flag.alive ? flag.power : 0) : 1), pushOut: (p, r) => battle.pushOut(p, r),
     get flag() { return flag; }, get own() { return own; }, get mark() { return mark; }, get action() { return action; }, get guard() { return guard; }, get party() { return party; }, get order() { return order; }, get hot() { return battle.hot; } };
 }

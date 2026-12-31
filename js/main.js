@@ -244,7 +244,7 @@ const helmPanel = createHelmPanel({onStop:()=>capitalHelm.allStop(),onNav:()=>{i
 const fleet = G.armada = createFleetCommand({facility:ownedCapital,pickets:()=>G.zone==='space'?[caps.vigil,caps.censure]:[],helm:capitalHelm,say:(t,k)=>ui.toast(t,k),hail:(who,line)=>G.api.radio(who,line),save:()=>save(),
   obstacles:()=>orbitFor(G.zone)?.capitals?.()||{},calm:()=>!missions.hot()&&!prologue.active&&!G.crossing&&P.alive,reward:fleetReward,onTow:towedHome});
 openFleetWars();
-const fleetPanel = createFleetPanel({fleet,helm:capitalHelm,project:p=>proj(p,{}),touch:()=>inp.touch,onMenu:()=>fleetOrders.open()});
+const fleetPanel = createFleetPanel({fleet,helm:capitalHelm,project:p=>proj(p,{}),touch:()=>inp.touch,fieldOrders:waterline.pilotOrders,onMenu:()=>fleetOrders.open()});
 const fleetOrders = createFleetOrders({fleet,helm:capitalHelm,facility:ownedCapital,ui,release:()=>{releaseAll();document.exitPointerLock?.();},takeHelm:startCapitalHelm});
 ownedCapital.plot(()=>fleetOrders.courses());
 const helmEye = V3(0,1e7,0); // nobody's crowd is in view from the helm
@@ -1056,7 +1056,10 @@ export function step(dt) {
     if (G.mode === 'foot') deck.riding = false;
     if (!open || !capitalHelm.active) capitalHelm.step(dt);
     G.sheltered = deck.aboard;
-    if (hit('fleet') && !open && fleetOrders.ready()) return fleetOrders.open();
+    if (hit('fleet') && !open) {
+      if (waterline.openPilotOrders()) return;
+      if (fleetOrders.ready()) return fleetOrders.open();
+    }
     if (capitalHelm.active) { if (!open) { fleetPanel.keys(hit); deck.world(() => { battleTick(dt); waterline.tickFlagship(dt); }); if (!prologue.active) musicTick(dt); } }
     else {
     updatePlayer(dt); metroRide(); updateApronTransit(P.pos); updateCityTransport(P.pos, dt); callTick(dt); const spent = tickBuffs(dt); if (spent) { applyStats(); ui.toast(`Worn off: ${spent}`, 'info'); }
