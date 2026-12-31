@@ -15,6 +15,10 @@ Owner request: upgrade existing buildings, storefronts, facilities, residences a
 
 **Needs the interactivity owner:** Halden's laundry and key-cutting signs still advertise services that do not exist. No interaction, elevator, door or merchant was added by batch 1.
 
+## Chandra exterior and vegetation — consolidated PR #539/#541
+
+Six original civic façade variants and thirty existing garden roots are improved together without touching buildings' interiors or existing collision. All native source and visual evidence independently reviewed. Shared scene hooks reconciled; exact combined checks required. See [natural assets](docs/NATURAL_ASSETS.md) and QA.
+
 ## Votive civic exteriors — PR #539
 
 Six existing Chandra civic façades differentiated within their original footprint and static Kit batch; no interior/layout or interaction changes. Native façade geometry and full Chandra regression checks passed, with matched Low desktop and phone evidence. Exact combined CI remains required; see [Chandra](docs/CHANDRA.md#votive-civic-façade-differentiation).
