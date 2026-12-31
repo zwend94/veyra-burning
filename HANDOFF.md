@@ -63,6 +63,7 @@ Merged PR #562 at 0c2c0942, production READY: `js/orbit-interiors.js` gives the 
 - [x] The blockade checkpoints per-hull damage, shields, defeat and elapsed reinforcement time in the existing operation. Continue returns its surviving ships to authored tactical positions. Withdrawal terminates the operation. Victory hands off to the existing fighter picket.
 - [x] Local orbital, atmospheric and ground casualties keep their original slots across departure and Continue. Hadda and the tactical orders offer a confirmed withdrawal. Ground orders cover the relief position, regroup and hold fire.
 - [x] Independent pilots can fly beside the relief cutter and engage an inspection cutter. Fleet orders are available in orbit without owning a flagship.
+- [x] Hadda can enlist a ground participant directly while the relief route is supplied. Early Mast control reduces the projected picket. The operation registry identifies the commander and victory objectives, and partial delivery has a distinct once-only receipt.
 - [ ] Verify the captain's complete route from Hadda through the owned blockade, fighter recovery and debrief. Verify the independent route through Dry Measure and Hadda.
 - [ ] Verify all paths and thresholds on the exact reconciled build, then hand the release to Dot. Milestone 7 starts after full 6B acceptance.
 
