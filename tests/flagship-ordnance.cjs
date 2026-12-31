@@ -28,6 +28,7 @@ require('./lib.cjs').run(async p => {
   await p.evaluate(async () => {
     const G = VB.G; G.story = 99; G.flags.orbit = G.flags.flown = 1;
     G.flags.capitalFleet = { owned: { horizon: { owned: true } }, active: 'horizon' };
+    G.flags.capitalCommand = { next: 18, hulls: { horizon: { wing: [{id:17,k:'interceptor'}] } } };
     VB.missions.start();
     await VB.spawnAt('owned-capital-berth', 'space');
     const h = G.places.find(pl => pl.id === 'owned-capital-berth').spots.briefCapitalHelm;
@@ -74,10 +75,11 @@ require('./lib.cjs').run(async p => {
   await p.sim(1.2, 1 / 30);
   const approach = await sample();
   assert.equal(approach.reason, '');
+  assert.equal(await p.evaluate(() => VB.G.armada.report().wings.all), 1);
   if (touch) assert.ok(await panel.locator('button').evaluateAll(nodes => nodes.filter(b => !b.hidden).every(b => {
-    const r = b.getBoundingClientRect();
-    return r.bottom <= innerHeight && r.top >= 0;
-  })), 'the full routine firing panel is reachable without a scroll in landscape');
+    const r = b.getBoundingClientRect(), panel = b.closest('.fleet-panel').getBoundingClientRect();
+    return r.height >= 40 && r.bottom <= Math.min(innerHeight,panel.bottom) + 1 && r.top >= Math.max(0,panel.top) - 1;
+  })), 'the full routine firing panel including the fighter row is reachable with 40px targets in landscape');
   await p.shot(touch ? 'flagship-ordnance-phone' : 'flagship-ordnance-desktop');
   await shoot('right');
   const torpedo = await sample();
