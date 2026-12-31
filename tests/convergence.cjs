@@ -82,4 +82,31 @@ require('./lib.cjs').run(async p => {
   const late = await p.evaluate(() => ({ ...VB.G.flags.convergence.picks }));
   p.ok(late.lamp === (refuse ? 'thanked' : 'relit') && late.sceld === (refuse ? 'refused' : 'thanked'), `the lamp and the Marshal were answered ${late.lamp} ${late.sceld}`);
   p.ok(end.res === (refuse ? 'open' : 'charter') && end.leads && end.touched.every(n => n === 0) && !end.hush && end.story === 1, `ended, five leads, and no other campaign moved ${JSON.stringify(end)}`);
+  const handoff = await p.evaluate(async refuse => {
+    const { G, missions } = VB;
+    const offer = missions.journal().available.find(o => o.id === 'offer:sg_lanterns1');
+    const pressWhenReady = async label => {
+      // The open offer lazy-loads the book. A streamed city can still be settling while it arrives.
+      for (let i = 0; i < 80; i++) {
+        if (await W.press(label)) return true;
+        await W.wait(50);
+      }
+      return false;
+    };
+    const keptOpen = await pressWhenReady('Lantern Section');
+    const briefed = await pressWhenReady('Who is asking for me');
+    const heardResolution = await pressWhenReady(refuse ? 'Who will go anyway' : 'Who has a tender');
+    const accepted = await pressWhenReady('I will go and meet her');
+    for (let i = 0; i < 40 && !missions.jobStep()?.real; i++) { await W.wait(50); W.run(.1); }
+    const mark = W.mark();
+    return {
+      offeredAtHalden: offer?.giver === 'odessa' && offer.zone === 'city',
+      keptOpen, briefed, heardResolution, accepted,
+      job: missions.jobKind(), destination: mark?.zone, contact: mark?.label,
+      sameCredits: G.credits,
+    };
+  }, refuse);
+  p.ok(handoff.offeredAtHalden && handoff.keptOpen && handoff.briefed && handoff.heardResolution && handoff.accepted
+    && handoff.job === 'sg_lanterns1' && handoff.destination === 'space' && handoff.contact === 'Alis Denn'
+    && handoff.sameCredits === end.credits, `the finale leads through its passage terms to Alis at Zenith ${JSON.stringify(handoff)}`);
 }).catch(e => { console.log(e); process.exit(1); });
