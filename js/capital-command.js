@@ -17,14 +17,17 @@ const NO = why => ({ ok: false, why }), YES = extra => ({ ok: true, why: '', ...
 // Tier ids are the ones saves already hold; the fourth class is sold as a battlecruiser.
 // escorts: how many of tier I, II, III and IV may sail with a flagship of this tier, the flagship
 // itself not counted. Every commissioned captain has the same tier limits.
-const tier = (rank, label, fighters, room, slots, escorts) => Object.freeze({ rank, label, fighters, room, slots, escorts: Object.freeze(escorts) });
+const tier = (rank, label, fighters, room, slots, escorts, auxiliary = fighters) => Object.freeze({ rank, label, fighters, auxiliary, room, slots, escorts: Object.freeze(escorts) });
 export const COMMAND_TIERS = Object.freeze({
-  corvette: tier(1, 'Corvette', 0, 0, 2, [0, 0, 0, 0]),
-  frigate: tier(2, 'Frigate', 1, 1, 3, [1, 0, 0, 0]),
+  corvette: tier(1, 'Corvette', 1, 0, 2, [0, 0, 0, 0]),
+  frigate: tier(2, 'Frigate', 2, 1, 3, [1, 0, 0, 0]),
   cruiser: tier(3, 'Cruiser', 3, 2, 4, [3, 3, 0, 0]),
   carrier: tier(4, 'Battlecruiser', 6, 3, 6, [4, 4, 2, 0]),
   dreadnought: tier(5, 'Dreadnought', 12, 6, 8, [6, 6, 4, 2]),
 });
+// Dormant until a verified Sovereign-class capital hull, interior and fleet runtime are registered.
+// Infinity is a policy value only; saved command rows keep their existing serializable IDs.
+export const STRATEGIC_SUPERCARRIER_TIER = tier(6, 'Strategic Supercarrier', Infinity, 0, 10, [Infinity, Infinity, Infinity, Infinity, Infinity]);
 export const tierOf = hull => COMMAND_TIERS[CAPITAL_HULLS[hull]?.tier] || null;
 export const rankOf = hull => tierOf(hull)?.rank || 0;
 export const tierLabel = id => COMMAND_TIERS[id]?.label || '';
@@ -34,7 +37,7 @@ export const tierLabel = id => COMMAND_TIERS[id]?.label || '';
 // capitalProfile() below and by nothing else, so a module cannot promise what the ship does not do.
 const module = (name, from, cost, effect) => Object.freeze({ name, from, cost, effect });
 export const CAPITAL_MODULES = Object.freeze({
-  hangar: module('Hangar extension', 2, 38000, 'More fighter cradles: +1 frigate, +2 cruiser, +3 battlecruiser, +6 dreadnought.'),
+  hangar: module('Hangar extension', 2, 38000, 'More cradles in each allocation: +1 frigate, +2 cruiser, +3 battlecruiser, +6 dreadnought.'),
   command: module('Command centre', 2, 26000, 'Escort and fighter crews shoot straighter under your orders.'),
   sensors: module('Long sensors', 1, 14000, 'Every gun reaches a quarter farther.'),
   shields: module('Shield banks', 1, 20000, 'Each shield face holds 35% more.'),
@@ -59,6 +62,7 @@ export const FIGHTER_ROLES = Object.freeze({
   superiority: role('Superiority fighter', 'kestrel', 12000, .8, 1.1, .7, 'Holds its own against anything its size.'),
   bomber: role('Bomber', 'mule', 16000, 3.2, .4, .45, 'Slow. Its torpedoes break capital systems.'),
   recon: role('Reconnaissance craft', 'heron', 8000, .3, .6, .6, 'Marks targets: guns of the fleet reach a tenth farther while one flies.'),
+  freighter: role('Auxiliary freighter', 'atlas', 26000, 0, 0, .4, 'Unarmed logistics craft. Follows and recovers with the fleet.'),
   escort: role('Escort fighter', 'lancet', 10000, .6, 1, .65, 'Stays by the ship it is told to guard.'),
 });
 export const FIGHTER_ORDERS = Object.freeze({
@@ -81,6 +85,13 @@ export const ESCORT_STORE = 24, ESCORT_SHARE = .4, SUPPLY_FULL = 100, SUPPLY_PRI
 const STATION = /^[a-z][a-z0-9-]{0,31}$/;
 
 export const fighterCap = (hull, mods = []) => { const t = tierOf(hull); return t ? t.fighters + (mods.includes('hangar') ? t.room : 0) : 0; };
+// Combat and auxiliary craft use independent allocations, read from the same persisted wing rows.
+// Escort *fighters* are combat craft; reconnaissance and logistics vessels are auxiliary.
+export const auxiliaryCap = (hull, mods = []) => { const t = tierOf(hull); return t ? t.auxiliary + (mods.includes('hangar') ? t.room : 0) : 0; };
+export const wingAllocation = role => role === 'recon' || role === 'freighter' ? 'auxiliary' : 'combat';
+export const wingCapacity = (hull, mods, role) => wingAllocation(role) === 'auxiliary' ? auxiliaryCap(hull, mods) : fighterCap(hull, mods);
+export const wingCount = (wing, role) => (wing || []).filter(row => wingAllocation(row.k) === wingAllocation(role)).length;
+const wingFits = (kit, hull, role, mods = kit.mods) => wingCount(kit.wing, role) < wingCapacity(hull, mods, role);
 export const escortCaps = hull => tierOf(hull)?.escorts || [0, 0, 0, 0];
 export const escortPrice = hull => Math.round((CAPITAL_HULLS[hull]?.price || 0) * ESCORT_SHARE);
 export const modulePrice = (hull, id) => (CAPITAL_MODULES[id]?.cost || 0) * rankOf(hull);
@@ -97,12 +108,13 @@ function cleanDamage(value) {
   return out;
 }
 function cleanWing(value, hull, mods, seen, owned, assigned) {
-  const cap = fighterCap(hull, mods), out = [];
+  const out = [], used = { combat: 0, auxiliary: 0 };
   for (const row of Array.isArray(value) ? value : []) {
-    if (out.length >= cap) break;
+    if (used.combat >= fighterCap(hull, mods) && used.auxiliary >= auxiliaryCap(hull, mods)) break;
     const craft = own(row, 'craft'), k = craft === undefined ? own(row, 'k') : hangarRole(craft);
     const id = whole(own(row, 'id'), 1e9);
-    if (!own(FIGHTER_ROLES, k) || !id || seen.has(id) ||
+    const allocation = wingAllocation(k);
+    if (!own(FIGHTER_ROLES, k) || used[allocation] >= wingCapacity(hull, mods, k) || !id || seen.has(id) ||
         (craft !== undefined && (!owned.has(craft) || assigned.has(craft)))) continue;
     if (craft !== undefined) assigned.add(craft);
     seen.add(id);
@@ -112,7 +124,7 @@ function cleanWing(value, hull, mods, seen, owned, assigned) {
       rec.out = true;
       if (craft && own(row, 'pilot') === true) rec.pilot = true;
     }
-    out.push(rec);
+    out.push(rec); used[allocation]++;
   }
   return out;
 }
@@ -370,14 +382,14 @@ export function removeModule(state, ref, id, facility) {
   if (!kit?.mods?.includes(id)) return NO('Not fitted.');
   if (!capitalYard(facility) || closed(state)) return NO('Only a shipyard can remove modules.');
   const mods = kit.mods.filter(m => m !== id);
-  if ((kit.wing?.length || 0) > fighterCap(hull, mods)) return NO('Move some fighters out first.');
+  if (['superiority','recon'].some(role => wingCount(kit.wing, role) > wingCapacity(hull, mods, role))) return NO('Move some fighters out first.');
   edit(state, ref, k => { k.mods = mods; }); state.credits += Math.round(modulePrice(hull, id) * .5);
   return YES();
 }
 export function fighterOffer(state, ref, k, facility) {
   const hull = vesselHull(state, ref), r = own(FIGHTER_ROLES, k);
   if (!hull || !r) return NO('Not possible.');
-  const kit = vesselKit(capitalCommand(state), ref), cap = fighterCap(hull, kit.mods), have = kit.wing?.length || 0;
+  const kit = vesselKit(capitalCommand(state), ref), cap = wingCapacity(hull, kit.mods, k), have = wingCount(kit.wing, k);
   const why = closed(state) || (!capitalYard(facility) ? 'Fighters are sold at a shipyard.' : !cap ? 'This ship has no fighter cradles.' : have >= cap ? `All ${cap} cradles are full.` :
     !purse(state, r.price) ? 'Not enough credits.' : '');
   return { ok: !why, why, price: r.price, have, cap };
@@ -412,7 +424,7 @@ export function fighterCommissionOffer(state, ref, craft) {
   if (closed(state) || !hull || wreckOf(kit) || !hangarRole(craft) || !ownsShip(state, craft)) return NO('Eligible owned fighter and hangar required.');
   if (commissionedFighter(state, craft)) return NO('Already assigned.');
   if (state.ship === craft && (state.mode === 'fly' || state.mode === 'auto')) return NO('Recover the fighter first.');
-  if ((kit.wing?.length || 0) >= fighterCap(hull, kit.mods)) return NO('No free berth.');
+  if (!wingFits(kit, hull, hangarRole(craft))) return NO('No free berth.');
   return YES();
 }
 export function commissionFighter(state, ref, craft) {
@@ -453,7 +465,7 @@ export function recoverPilotSortie(state, craft, destination, hp) {
   // have travelled to another local hangar. The caller already verifies the physical docking.
   const local = state.zone || state.lastZone || capitalLocation(state);
   if (wreckOf(kit) || vesselOrbit(state, command, destination) !== local ||
-      assignment.ref !== destination && (kit.wing?.length || 0) >= fighterCap(hull, kit.mods)) return false;
+      assignment.ref !== destination && !wingFits(kit, hull, assignment.fighter.k)) return false;
   if (!fighterOut(state, assignment.ref, assignment.fighter.id, false, hp)) return false;
   if (assignment.ref !== destination) {
     const current = capitalCommand(state);
@@ -468,7 +480,7 @@ export function fighterTransferOffer(state, from, to, id, command = capitalComma
   if (!row || row.out || !hull || from === to || wreckOf(vesselKit(command, to))) return NO('Not possible.');
   if (vesselOrbit(state, command, from) !== vesselOrbit(state, command, to)) return NO('Both hangars must be in the same orbit.');
   const kit = vesselKit(command, to);
-  if ((kit.wing?.length || 0) >= fighterCap(hull, kit.mods)) return NO('No free cradle there.');
+  if (!wingFits(kit, hull, row.k)) return NO('No free cradle there.');
   return YES();
 }
 export function moveFighter(state, from, to, id) {
