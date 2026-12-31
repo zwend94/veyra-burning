@@ -4,9 +4,22 @@
 
 Branch `claude/eager-ride-pgta4m`. One sky light for every standard material (`js/sky-light.js`), one sky for Elyndra, Habes and Chandra (`js/planet-sky.js`), a finishing pass with edge smoothing at Low, half-size contact shading, repaired panel joints, and cast shadows on Elyndra and Chandra. At Low, Veyra's capital hulls are released in the city and rebuilt behind the climb fade (owner decision); the 200 MiB Low target is met in the six main zones in software measurement. Rules for new art: [shared rendering contract](docs/VISUAL_STANDARDS.md#shared-rendering-contract-for-new-art). Evidence and gaps: [QA](QA_REPORT.md#shared-rendering-foundation--2026-12-31). Not merged or deployed.
 
-**Remaining acceptance:** one failed check (desktop `render-lifecycle.cjs`, Chandra heap, 6.1 MiB against a 6 MiB limit), hosted CI on the exact head and a real phone. Roofed rooms on Elyndra and Chandra now have their own warm light; the three reef-village rooms were not captured. The last visual fixes (Kharuun night, Glass Market night, hangar) were checked by the author only; the owner waived a further independent review.
+**Remaining acceptance:** desktop tier-switch lifecycle texture/program growth in four zones on 057b5b0d; prior Chandra heap growth no longer reproduced. Bloom high-pass program disposal corrected at 795f8ab6; remaining texture growth investigation and exact final gates. Combined Low phone four-lap acceptance passed at 55c06dd9 (196.1 MiB maximum); hardware still unverified. Roofed rooms on Elyndra and Chandra now have their own warm light; the three reef-village rooms were not captured. The last visual fixes (Kharuun night, Glass Market night, hangar) were checked by the author only; the owner waived a further independent review.
 
-## Elyndra: Emberstrand review fixes, draft PR, 2026-12-30
+## Buildings and interiors pass, 2026-12-31
+
+Owner request: upgrade existing buildings, storefronts, facilities, residences and station interiors in bounded regional batches, without adding settlements until existing environments meet the Low standard. Branch `claude/modest-heisenberg-u5szzm`.
+
+**Batch 1, Zenith Station (merged #549 at 96f63af1):** per-deck interiors, ten furnished rooms, eleven merchant displays, signs that read from both sides ([specification](docs/ZENITH_EXCHANGE.md#deck-interiors--2026-12-31), [QA](QA_REPORT.md#zenith-deck-interiors--2026-12-31)).
+
+**Recovery check:** every file added by #420, #451, #452, #469, #471, #485, #489, #490, #522, #524, #526, #527, #537 and #538 is on main (#451, #522 and #524 were closed and carried by #469, #526 and #528).
+
+**Audit of 98 places (screenshots, software renderer), remaining batches in priority order:**
+1. 21 of the 22 orbital facilities (all but Zenith) show the same hangar, corridor and back room from `buildDock` in `js/capitals.js`, differing only in tint. `buildDock` also builds the player's own capital ships, whose collision plans and budgets must not move.
+2. Kharuun frontier places (Reach, Glass, Redscar, Irongrave) are a pad and a shed; six Elyndra places share one pad-plaza-bench layout; the Chandra watershed hamlet is bare.
+3. Veyra interiors are furnished; Stillwater and Sumpward are very dark, the counter hall and Quiet Annex sparse.
+
+**Needs the interactivity owner:** Halden's laundry and key-cutting signs still advertise services that do not exist. No interaction, elevator, door or merchant was added by batch 1.
 
 ## Player spacecraft programme: fittings, merged PR #572, 2026-12-31
 

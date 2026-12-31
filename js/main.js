@@ -89,6 +89,7 @@ import { ZENITH_ID, ZENITH_ALL_SHOPS, zenithPoint, zenithContains, zenithTransit
 import { createCommercialDressing, RETAIL_BAYS } from './zenith-commercial.js';
 import { zenithDirections } from './zenith-navigation.js';
 import { createZenithFurnishingDressing, ZENITH_LANDMARKS } from './zenith-furnishings.js';
+import { createZenithInteriorDressing } from './zenith-interiors.js';
 import { EXHIBITS, exhibitApproach } from './zenith-exhibits.js';
 import { ZENITH_PAVILIONS, ZENITH_HOSTS, zenithHostDestinations } from './zenith-pavilions.js';
 import { HUB_DESKS, HUB_LIFTS, HUB_DISTRICTS, hubNodes, hubLamps, hubLiftAllowed, hubDistrictAt, hubRoutePoint, HUB_EXPRESS_TARGETS, hubExpressDestination } from './zenith-hub.js';
@@ -116,7 +117,7 @@ registerOrbit({
   dockPolicy: (pl, state) => pl.cap.faction === 'dominion' && !state.flags.gensDead
     ? { ok: false, why: 'Dock shielded. Break the ring generators first.' } : { ok: true, why: '' },
   destroyCapital: killCap,
-  init: buildVeyraOrbit, load() { loadSpaceHulls(); veyraOperations.load(); }, unload: ()=>{fleetDetail.clear();zenithDressing?.clear();zenithFurnishingDressing?.clear();veyraOperations.unload();},
+  init: buildVeyraOrbit, load() { loadSpaceHulls(); veyraOperations.load(); }, unload: ()=>{fleetDetail.clear();zenithDressing?.clear();zenithFurnishingDressing?.clear();zenithInteriorDressing?.clear();veyraOperations.unload();},
   operations: veyraOperations,
   refresh() {
     for (const id of ['vigil', 'censure']) if (!caps[id].alive) reviveCap(caps[id]);
@@ -200,7 +201,7 @@ function buildVeyraOrbit() {
       for(const x of [-12,12])for(const z of [-60,-40,-13])pl.nodes.push([c.pos.x+x,c.pos.y+12,c.pos.z+z]);
       for(const x of [-25,25])pl.lamps.push([c.pos.x+x,c.pos.y+17,c.pos.z-24,0xb66cff]);
       for(const [x,y,z] of hubNodes())pl.nodes.push([c.pos.x+x,c.pos.y+y,c.pos.z+z]);
-      for(const [x,y,z,color] of hubLamps())pl.lamps.push([c.pos.x+x,c.pos.y+y,c.pos.z+z,color]);
+      for(const [x,y,z,color,deck] of hubLamps())pl.lamps.push([c.pos.x+x,c.pos.y+y,c.pos.z+z,color,deck===undefined?undefined:c.pos.y+deck]);
     }
     pl.links = linkNodes(pl.nodes, id===ZENITH_ID?pl.boxes:pl.boxes.filter(k => Math.abs(k.y0 - pl.y) < 40), 90); populate(pl);
     if(id===ZENITH_ID)ZENITH_ALL_SHOPS.forEach((shop,i)=>{
@@ -614,17 +615,17 @@ function zenithHostTalk(q){
 }
 // The Spindle cabin is a registered foot transit, not the flight crossing API.
 // An active craft travels as tether freight; condition is preserved and no reward is granted.
-let zenithDressing=null, zenithFurnishingDressing=null, zenithDetailTick=0;const zenithLocal=V3();
+let zenithDressing=null, zenithFurnishingDressing=null, zenithInteriorDressing=null, zenithDetailTick=0;const zenithLocal=V3();
 function updateZenithDressing(dt){
   if(!zenithDressing)return;
-  if(G.mode!=='foot'||G.zone!=='space'||!zenithContains(P.pos)){zenithDressing.clear();zenithFurnishingDressing?.clear();return;}
-  const local=zenithLocal.copy(P.pos).sub(caps.zenith.pos);zenithFurnishingDressing?.update(local);
+  if(G.mode!=='foot'||G.zone!=='space'||!zenithContains(P.pos)){zenithDressing.clear();zenithFurnishingDressing?.clear();zenithInteriorDressing?.clear();return;}
+  const local=zenithLocal.copy(P.pos).sub(caps.zenith.pos);zenithFurnishingDressing?.update(local);zenithInteriorDressing?.update(local);
   if((zenithDetailTick-=dt)>0)return;zenithDetailTick=.35;zenithDressing.update(local,true);
 }
 function initZenith() {
   const hub=place(ZENITH_ID), base=place('anchorage');
   if(!hub||!base)return;
-  zenithDressing=createCommercialDressing(hub.cap.group);zenithFurnishingDressing=createZenithFurnishingDressing(hub.cap.group);
+  zenithDressing=createCommercialDressing(hub.cap.group);zenithFurnishingDressing=createZenithFurnishingDressing(hub.cap.group);zenithInteriorDressing=createZenithInteriorDressing(hub.cap.group);
   const near=chooseZenithSurfaceNode(base,reachable(base),G.handles.filter(h=>h.zone==='city').map(h=>h.pos),p=>solid(p.x,p.y+1,p.z,.8,.9).length>0);
   if(!near) return;
   const lower=V3(...near);base.spots.zenith=lower;
@@ -976,7 +977,7 @@ function musicTick(dt) {
   const here = placeAt(P.pos)?.id; if (here !== musNext) { musNext = here; musHeld = 0; } if (++musHeld >= 3 || musPlace === undefined) musPlace = here;
   audio.music(G.fight > 0 ? 'combat' : 'calm', { place: G.freeHere && ['court', 'ward'].includes(musPlace) ? 'free' : musPlace }); audio.tension(G.heat / 5 + foes * .15);
 }
-function lampTick() { const pl = active || placeAt(P.pos); let L = []; if (pl?.lamps) L = pl.lamps.map(l => [Math.hypot(l[0] - P.pos.x, l[1] - P.pos.y, l[2] - P.pos.z), l]).sort((a, b) => a[0] - b[0]); const k = pl?.floor ? 2.4 : pl?.cap || pl?.under ? 1 : .35 + .65 * env.night.value; lamps.forEach((l, i) => { const q = L[i]; if (!q || q[0] > 70 || capitalHelm.active) { l.intensity = 0; return; } l.position.set(q[1][0], pl.id===ZENITH_ID?q[1][1]:Math.max(q[1][1], pl.y + 4.4), q[1][2]); l.color.set(q[1][3] || 0xffc48a); l.intensity = (pl.cap ? 170 : 26) * k * clamp((70 - q[0]) / 25, 0, 1); l.distance = pl.cap ? 75 : 30; }); }
+function lampTick() { const pl = active || placeAt(P.pos); let L = []; if (pl?.lamps) L = pl.lamps.filter(l => l[4] === undefined || Math.abs(P.pos.y - l[4]) < 6).map(l => [Math.hypot(l[0] - P.pos.x, l[1] - P.pos.y, l[2] - P.pos.z), l]).sort((a, b) => a[0] - b[0]); const k = pl?.floor ? 2.4 : pl?.cap || pl?.under ? 1 : .35 + .65 * env.night.value; lamps.forEach((l, i) => { const q = L[i]; if (!q || q[0] > 70 || capitalHelm.active) { l.intensity = 0; return; } l.position.set(q[1][0], pl.id===ZENITH_ID?q[1][1]:Math.max(q[1][1], pl.y + 4.4), q[1][2]); l.color.set(q[1][3] || 0xffc48a); l.intensity = (pl.cap ? 170 : 26) * k * clamp((70 - q[0]) / 25, 0, 1); l.distance = pl.cap ? 75 : 30; }); }
 // city only: district detail (700 m) and signs (1100 m) from each place's centre; parked craft beyond 900 m. Cockpit hiding is G.veh, which is skipped.
 // Detail is hidden a little farther out than it is shown, so standing on the line cannot make it blink.
 const within = (o, d, reach) => d < (o.visible ? reach * 1.06 : reach);

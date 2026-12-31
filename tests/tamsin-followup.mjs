@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 register('data:text/javascript,'+encodeURIComponent(`export async function resolve(s,c,n){return s==='three'?{url:new URL('../js/vendor/three/build/three.module.min.js',${JSON.stringify(import.meta.url)}).href,shortCircuit:true}:n(s,c)}`));
-const {G}=await import('../js/core.js'),Rel=await import('../js/relations.js'),{createTamsin,names}=await import('../js/tamsin.js'),{upgrade}=await import('../js/saves.js');
+const {G,V3}=await import('../js/core.js'),Rel=await import('../js/relations.js'),{createTamsin,names}=await import('../js/tamsin.js'),{upgrade}=await import('../js/saves.js');
 let pages,done,menu,saves=0;
 const H={later:f=>()=>f?.(),converse:(p,d)=>{pages=p;done=d;},choose:(who,sub,text,opts)=>{menu={who,sub,text,opts}},toast:()=>{},running:()=>null};
 const t=createTamsin(H);G.api={save:()=>saves++,radio:()=>{}};G.credits=320;
@@ -54,3 +54,41 @@ setup('stepped',undefined,40);G.flags.arc.names.heard=false;option().f();assert.
 setup('stepped',undefined,40,{in:{dominion:1}});assert.ok(!option(),'active Dominion still bars this conversation');
 console.log('ok native Three Names timeout, optional acknowledgement, original half-days ending, same-slot/other-slot guards and Format-2 reload');
 console.log('ok named Three Names outcome greetings, actual service choices, completion guard, faction refusal, no duplicate reward, existing save roundtrip');
+
+// Drive the original quest callbacks on both roster variants, then all three
+// report choices and the existing truthful-command branch. No new stage or reward.
+const {journalLoad, log}=await import('../js/journal.js');
+let transmissions=[];
+const live=createTamsin({...H, step:(text,o)=>({text,...o}), landAt:(id,text,o)=>({id,text,...o}), worth:()=>200, posOf:()=>V3(), npcMark:()=>({zone:'city',pos:V3()})});
+const useWitness=step=>{let handle;const s={done:false,d:{}};step.start(s,{interact:o=>(handle={...o,remove(){}})});handle.f();const lines=pages.map(x=>x[1]).join(' ');done();assert.equal(s.done,true);return lines;};
+for(const [told,command,won,end,delta] of [
+ ['all',false,false,'stayed',15], ['all',true,true,'stepped',15], ['part',false,true,'stayed',6], ['none',false,false,'stepped',-8],
+]){
+ setup(null,null,40);G.flags.won=won;G.flags.arc.kin=command?{end:'command'}:{};G.handles=[];G.npcs={};G.zone='city';G.credits=320;journalLoad();transmissions=[];
+ G.api={save:()=>saves++,radio:(speaker,line)=>transmissions.push({speaker,line}),place:()=>({pos:V3(),nodes:[],links:[]}),playerPos:()=>V3()};
+ const job=live.jobs.fac_names(()=>.5),steps=job.steps();assert.equal(steps.length,6);assert.equal(job.reward,200);
+ assert.match(useWitness(steps[1]),/not an invitation.*not to come here/);
+ assert.match(useWitness(steps[3]),/Dov did not live.*I do not know who/);
+ if(won)assert.match(useWitness(steps[4]),/berth number.*no account of what it means/);
+ else { const s={d:{}};G.zone='space';assert.equal(steps[4].tick(s,{},4),true);assert.match(transmissions.at(-1).line,/Next of kin: none declared.*berth number/); }
+ G.zone='city';const state={done:false};steps[5].onTalk(state);done();
+ assert.match(menu.text,/asks Tamsin not to visit/);
+ assert.match(menu.text,/not an account of why he serves/);
+ const prefix={all:'All of it',part:'What she can carry',none:'Say the trail went cold'}[told];
+ const selected=menu.opts.find(o=>o.t.startsWith(prefix));
+ if(told==='all')assert.match(selected.note,/no-visit request/);
+ if(told==='part')assert.match(selected.note,/Nadia’s boundary.*withhold/);
+ selected.f();assert.equal(state.done,true);assert.equal(names().told,told);
+ const prev=log().length,before=saves;
+ job.win();assert.equal(names().end,end);assert.equal(Rel.value('tamsin'),40+delta);
+ assert.equal(G.credits,320,'report callback does not introduce extra payment; native runner already pays the job');
+ assert.equal(log().length,prev+1);assert.equal(saves,before+1);
+ assert.match(log().at(-1).text,told==='all'?/full findings.*no-visit request/:told==='part'?/withheld the details/:/trail went cold/);
+ const line=transmissions.at(-1).line;
+ assert.match(line,told==='all'?(command?/told me everything.*not to come.*who speaks/:/not to come.*where Rusk worked, not why/):told==='part'?/something folded.*I decide/:/trail went cold/);
+ job.win();assert.equal(log().length,prev+1);assert.equal(saves,before+1);
+ const saved=upgrade({v:2,credits:G.credits,story:0,ship:'kestrel',owned:['kestrel'],flags:structuredClone(G.flags)},{kestrel:{}});
+ G.flags=saved.flags;assert.equal(names().end,end);assert.equal(names().told,told);assert.ok(live.greet('tamsin'));
+ if(told==='all'&&command)assert.match(live.greet('tamsin'),/whole account.*Kindling to another voice/);
+}
+console.log('ok original Three Names witness and live/file roster callbacks, exact reporting choices, once-only historical journal, all/command distinction, saved outcome and no new payout');
