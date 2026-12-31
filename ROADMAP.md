@@ -131,4 +131,6 @@ At this historical checkpoint, independently verified slices included three play
 
 Wayfarer’s Codex advances first-time player experience and commercial polish: one read-only searchable galactic manual and physical public terminals with local waypoint support. See HANDOFF and QA for coverage and exact evidence; new campaigns are not activated by guide entries.
 
+Six optional interactive Wayfarer practice exercises extend existing onboarding: waypoint tracking, equipment, loadout, purchase, sale and crafting. These are actual gameplay actions, not full Uncounted Run coverage.
+
 Starting Credits advances onboarding with a configurable ordinary new-campaign tutorial grant and persistent validated settings. Preserve earlier saves and separate existing funding; applicable acceptance in QA.
