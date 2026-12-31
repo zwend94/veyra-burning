@@ -1,12 +1,8 @@
 // Sovereign strategic carrier design witness. No catalog, save, fleet or
 // active world registration. Unlimited logical storage belongs to the fleet
 // architecture, not to these five visible, bounded staging apertures.
-// Native dimensions in metres, +Y up, bow -Z. Reuse the existing physical
-// compact dock module for a provisional arrival hub, not a full carrier deck.
-import { THREE, Kit, mats, scratchKits } from './core.js';
-import { holdArrays } from './static-buffers.js';
-import { buildCapital } from './capitals.js';
-import { releaseMesh } from './hull-stream.js';
+// Native dimensions in metres, +Y up, bow -Z. The capital factory
+// supplies a real connected command deck using the common native builder.
 import { graphicsLevel } from './graphics-quality.js';
 
 const f=Object.freeze;
@@ -20,9 +16,10 @@ const bays=[
 export const SOVEREIGN_ART=f({
  id:'sovereign-carrier',tier:'supercarrier',length:2760,
  // Staging mouth dimensions are provisional visual reservations only.
- bays:f(bays),hubSource:'ownedSentinel'
+ bays:f(bays),deck:f({seed:1616,gap:8,rooms:f(['shuttlebay','operations','reactor','medbay','quarters','bridge'])})
 });
-const P=f({shell:0x687986,bright:0xaebbc1,dark:0x303b49,band:0xc3a874,window:0xcfe9f1,engine:0x81def4});
+export const SOVEREIGN_PALETTE=f({shell:0x687986,bright:0xaebbc1,dark:0x303b49,band:0xc3a874,window:0xcfe9f1,engine:0x81def4});
+const P=SOVEREIGN_PALETTE;
 export function authorSovereignShell(kit,quality=2){
  const q=graphicsLevel(quality),flat={flat:true},boxes=[];
  const vis=(x,y,z,w,h,d,c)=>kit.box(x,y,z,w,h,d,c,flat);
@@ -35,7 +32,13 @@ export function authorSovereignShell(kit,quality=2){
  const lamp=(x,y,z,w,h,d,c=P.window)=>kit.box(x,y,z,w,h,d,c,{glow:1.6});
  // Broad central armored spine ends well ahead of the compact rear arrival
  // hub. Distinct stepped terraces and open sided staging galleries.
- solid(0,6,-1450,330,106,2200,P.shell);
+ solid(0,6,-1585,330,106,1930,P.shell);
+ // Hollow command-deck spine, wrapping the standard authored deck chain.
+ // The central volume x=-55..55,y=-5..21 remains physically accessible;
+ // hull collisions never intrude into the connected interior rooms.
+ solid(0,-26,-355,330,42,530,P.dark);
+ solid(0,40,-355,330,38,530,P.shell);
+ for(const sign of [-1,1])solid(sign*110,6,-355,110,106,530,P.shell);
  solid(0,-62,-1380,254,28,2020,P.dark);
  wedge(0,6,-2625,330,106,140,.24,.36,P.bright);
  for(const [y,w,z,d] of [[80,280,-1480,2040],[117,194,-1540,1880],[150,116,-1510,1510]]){
@@ -119,19 +122,4 @@ export function authorSovereignShell(kit,quality=2){
  }
  lamp(0,105,-2530,4,3,8,0xffffff);
  return boxes;
-}
-// Single bounded design witness, reusing the existing native compact hub.
-// Never calls the live facility registry or activates a capital actor.
-export function buildSovereignWitness(quality=2){
- return scratchKits(()=>{
-   const hub=buildCapital(SOVEREIGN_ART.hubSource,quality), kit=new Kit();
-   const shellBoxes=authorSovereignShell(kit,quality);
-   const shell=kit.build({mat:mats.hull,pack:'color'});
-   shell.traverse(o=>{if(o.geometry)holdArrays(o.geometry);});
-   const group=new THREE.Group();group.name=SOVEREIGN_ART.id;
-   group.add(shell,hub.fore,hub.aft);
-   let disposed=false;
-   return {group,shell,hub,dock:hub.dock,boxes:[...hub.boxes,...shellBoxes],shellBoxes,
-     dispose(){if(disposed)return;disposed=true;releaseMesh(group);}};
- });
 }
