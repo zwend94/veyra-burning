@@ -149,6 +149,6 @@ The chandlery uses the shared merchant and market services (coolant cheap, filte
 
 **Code.** `js/elyndra-harbour-data.js` (geography and spots), `-state.js` (record), `-scene.js` (architecture), `elyndra-harbour.js` (activities and residents). Terrain is part of the same analytic height function as the rest of the planet; one small fine terrain patch keeps the drawn causeway on it. Four already approved fixtures are reused; there are no new assets.
 
-**Known limits.** Objective markers for harbour work appear only after the Open Charter, as for the other optional work. Residents do not avoid the player. Independent visual review and physical-device play have not been done.
+**Known limits.** Objective markers for harbour work appear only after the Open Charter, as for the other optional work. Residents do not avoid the player. Independent Low review of matched representative views and 14 ordinary phone scene captures is recorded in QA_REPORT; physical-device play has not been done.
 
 **Zenith coverage:** native geographic exception. The shared shop, residence, dialogue, journal and grant services are already exposed there, and the harbour's activities depend on Elyndra's own places.

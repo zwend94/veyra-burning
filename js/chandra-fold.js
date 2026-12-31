@@ -29,9 +29,9 @@ export function createFold(root){
  const rel=(k,n,key)=>nudge(PEOPLE[k].id,n,key);
  function reader(){
   const s=read();
-  if(!ready())return talk('reader','The Assembly docket is not yet ratified. Finish its public hearing before adjudicating a new dispute.');
-  if(s.step===0)return talk('reader','The Listening Margin scholars and the Folded Sky keepers agree about one thing: years ago someone moved a marker. They disagree about who remembers it correctly. The surveyor made two documentary rubbings. Walk to the recorder table before judging either account.',[yes('reader','start',null,'Open The Unwritten Margin',()=>{rel('reader',5,'fold-start');note('Isha requests a fresh examination of two copies.');})]);
-  if(s.step===2)return talk('reader','The two impressions agree on the groove spacing but carry different dates on contemporary sheets. A keeper declined to add a name to the copy. Record testimony as evidence without calling anyone an impostor. Do you preserve the public witness names or seal unnamed workers’ accounts?',[
+  if(!ready())return talk('reader','“I have a quarrel for you, and it can wait. The Assembly has not ratified its own yet. Finish that hearing first; I do not like to share a witness.”');
+  if(s.step===0)return talk('reader','“The Listening Margin scholars and the Folded Sky keepers agree on exactly one thing: somebody moved a marker, years ago. Ask who remembers it properly and they stop speaking to each other, and then to me. Vel made two rubbings. Look at them before you like either side.”',[yes('reader','start',null,'Open The Unwritten Margin',()=>{rel('reader',5,'fold-start');note('Isha requests a fresh examination of two copies.');})]);
+  if(s.step===2)return talk('reader','“Same grooves, two dates. One keeper will not put a name to the copy, and the people who reset the stones are day labourers who would like to keep being hired. Nobody here is an impostor. Do we print the witnesses’ names, or seal the workers’ accounts and print only the measurements?”',[
    yes('reader','testimony','public','Publish the signed witness accounts',()=>{rel('reader',13,'fold-testimony');rel('keeper',-4,'fold-testimony');}),
    yes('reader','testimony','protected','Seal workers’ identities, retain public measurements',()=>{rel('keeper',13,'fold-testimony');rel('reader',6,'fold-testimony');})
   ]);
@@ -44,7 +44,7 @@ export function createFold(root){
    }))
   ]);
   if(s.step===6)return talk('reader',verdict[s.access]+' '+(s.adviser?'Isha has agreed to keep a copy of your field notes for recurring visits.':'The archive will retain your field notes.'),[yes('reader','adviser',!s.adviser,s.adviser?'Release Isha as your field adviser':'Invite Isha as your recurring field adviser',()=>rel('reader',s.adviser?0:5,'fold-adviser'))]);
-  return talk('reader','Follow the marked account. The two traditions keep their own records.');
+  return talk('reader','“You have your next step. I will be here, keeping both traditions in separate drawers.”');
  }
  function recorder(){
   const s=read();
@@ -58,10 +58,10 @@ export function createFold(root){
    if(!(s.reflections&1))opts.push(yes('keeper','reflect',1,'Observe the eastern light through the ribs',()=>note('Eastern rib: the sliver of sky changes with time, not according to one witness.')));
    if(!(s.reflections&2))opts.push(yes('keeper','reflect',2,'Compare the empty place where a marker once stood',()=>note('West recess: water marks could be contemporary. No founding date was established.')));
    if(s.reflections===3)for(const [v,t] of [['silence','Choose a silent practice of attention'],['count','Choose a counted observation practice']])opts.push(yes('keeper','practice',v,t,()=>{rel('keeper',v==='silence'?12:6,'fold-practice');rel('recorder',v==='count'?10:4,'fold-practice');}));
-   return talk('keeper','Our practice does not depend on proving the archive wrong. Look at both physical details before deciding how you want to keep the account. Silent attention and counting observations are contemporary practices, not new abilities.',opts);
+   return talk('keeper','“I do not need the archive to be wrong. Look at both things with your own eyes first. Then choose how you keep them: sitting quiet, or counting. Neither will make you able to do anything you could not do this morning.”',opts);
   }
   if(s.step===6){const opts=[];if(s.last===null||day()>s.last){const d=day();opts.push(yes('keeper','daily',d,'Complete a daily reflection at the hall',()=>{grant({credits:80});addXp(20,'Folded Sky daily reflection');note('Repeated visit: '+verdict[s.access]);}));}return talk('keeper',verdict[s.access],opts);}
-  return talk('keeper','We keep the hall because people need a place to practise and disagree. Trace the modern markers on the path after the archive asks you to.');
+  return talk('keeper','“People need somewhere to practise and somewhere to disagree. We were short of roofs, so it is one place. If the archive sends you, look at the new markers on the path.”');
  }
  for(const [k,fn] of [['reader',reader],['recorder',recorder],['keeper',keeper]]){const p=PEOPLE[k],g=makePerson({...LOOKS.rebel,coat:p.coat,coat2:0xc4b5ac,trousers:0x393444});g.position.copy(at(k)).add(V3(0,0,-1.25));root.add(g);cast.push(g);handle(k,'Talk to '+p.name,fn);}
  // Two occupational locals use existing rig and deterministic motion,

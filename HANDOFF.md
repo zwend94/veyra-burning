@@ -1,8 +1,19 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
-## Elyndra: Emberstrand Harbour, draft PR, 2026-12-30
+## Elyndra: Emberstrand Harbour, draft PR #538, 2026-12-30
 
-Branch `claude/elyndra-emberstrand-harbour`. A walk-in harbour settlement east of Cinder Steps with five furnished rooms, six residents and four daily activities ([Elyndra](docs/ELYNDRA.md#emberstrand-harbour--a-working-quay-on-the-volcanic-archipelago), [QA](QA_REPORT.md#emberstrand-harbour-elyndra--2026-12-30)). Elyndra-only code; no shared engine, asset manifest or transport changes. Integration checkpoint: resident talk handles now follow the visible four-rig budget, the real inbound ferry and residence use a unique harbour recovery place with the existing Silent Basin craft pad, and both desktop and touch ferry→Continue tests pass. Combined-main acceptance and matched Low review remain pending; not merged or deployed.
+Branch `claude/elyndra-emberstrand-harbour`. A walk-in harbour settlement east of Cinder Steps with five furnished rooms, six residents and four daily activities ([Elyndra](docs/ELYNDRA.md#emberstrand-harbour--a-working-quay-on-the-volcanic-archipelago), [QA](QA_REPORT.md#emberstrand-harbour-elyndra--2026-12-30)). Elyndra-only code; no shared engine, asset manifest or transport changes. Integration checkpoint: resident talk handles now follow the visible four-rig budget, the real inbound ferry and residence use a unique harbour recovery place with the existing Silent Basin craft pad, and both desktop and touch ferry→Continue tests pass. Combined-main native package, Chandra towns and harbour checks pass. Actual desktop and touch harbour route, delivery, saved receipt/Continue and fourteen fixed resource views pass; matched Low review shows the causeway, quay and interiors replacing open sea. Exact hosted acceptance remains pending; not merged or deployed.
+
+
+## Chandra working towns, merged PR #537, 2026-12-30
+
+Votive, Orchard Rise and Lakecrest gain eleven walk-in buildings, furnished civic halls, townspeople with daily routines and repeatable local work, saved under an optional `flags.chandraTowns` table. Chandra-only content; see [Chandra](docs/CHANDRA.md#working-towns-votive-orchard-rise-and-lakecrest). Not merged or deployed.
+
+**Integration evidence:** combined native story/towns and save/package tests, desktop and landscape-touch actual town route/Continue, matched Low review, unforced resource views and repeated lifecycle pass. Paid partial parcel cancellation now preserves the daily reduced rate; negative control, mounted regression and ordinary desktop/touch cancel-and-Continue fixtures pass. Exact hosted acceptance pending; physical phone/controller and full natural progression remain separate.
+
+## Chandra narrative and relationship continuation — merged PR #536, 2026-12-30
+
+Eleven remembering contacts, The Next Delivery (three claims and four remedies), two personal accounts, the public record and Sevenbridge promise follow-up extend the existing civic campaign without changing existing stage IDs or the save format. Source reconciles mechanically with the three owner-merged releases (#527, #531, #535); see [Chandra](docs/CHANDRA.md#after-the-hearing-people-pumps-and-the-public-record) and [QA](QA_REPORT.md#chandra-narrative-continuation--2026-12-30). Combined native story, Sevenbridge, package and save tests pass; independent desktop and landscape-touch delivery routes including Continue, and six targeted resource views, also pass on the reconciled runtime. Exact hosted Integration and Acceptance passed; squash merge `5594bdf5` is live with exact source parity. Main post-merge CI pending at the integration checkpoint. Physical-device, full opening-to-hearing natural play and independent visual/hardware evidence remain separate.
 
 ## Universal interactive transport, open PR #530, 2026-12-30
 
