@@ -1,6 +1,19 @@
+## Glass Expanse entry studs — PR #571 matched visual witness
+
+Independent fixed ordinary-height approach render, phone Low 844×390, software Chromium: source `12f005e4` versus its baseline `112dcd8f`. [Matched entrance](docs/asset-fidelity/kharuun-glass-entrance/low-phone.jpg) shows both flush lit markers (left and right of visitor approach); no new obstruction or changed silhouette. Both actual fixture runs passed with no page errors. Draws 132→132, ktris 522→522, geometry 119→119, textures 16→16, single non-precise JS heap samples 202.2→214.6 MiB (below unchanged 260 MiB phone limit; not sustained heap cost). Existing native visitor clearance and 82 unchanged solids pass. Not physical-device or ordinary traversal replay.
+
 ## Glass Expanse entrance markers — 2026-12-31
 
 Two flush lit floor studs at local (32, 26) and (52, 26) in `js/khfrontier-geometry.js`, beside the visitor aisle x 38.5..45.5. They add no collision: an earlier solid-post version shifted the Irongrave collision hash guard, so it was replaced rather than changing the guard. `tests/frontier-glass-entrance.mjs` (node-frontier-glass-entrance) checks the studs stay walkable and the aisle has no solids below the roof. `kharuun-frontier.mjs`, `kharuun-irongrave-exteriors.mjs` and the new test pass. Not browser-captured; known limit: a visual check on desktop and phone is still needed.
+
+## Kharuun props, environment fidelity batch 2, 2026-12-31
+
+`kharuun-scrub` (356 → 632 triangles), `redscar-spire` (232 → 706) and `glass-outcrop` (150 → 504; 2 draws) gain detail with the declared `boundsM` and box collision unchanged. The rounded refit moves the recorded X dimension by 1 mm for two assets (spire 8.571 → 8.570 m, scrub 2.204 → 2.203 m). Record: [prop fidelity](docs/ENVIRONMENT_PROP_FIDELITY.md#batch-2-applied), PR #569.
+
+- **Matched captures**, desktop (960×540) and phone (844×390, touch), Low quality, software WebGL, before on main and after on the branch, in `docs/evidence/asset-variants/kharuun-*before-after*.png`, including a phone outcrop crop. In-scene draws are identical before and after (desktop 88, 93, 86, 131; phone 89, 101, 89, 135); triangles rise by 0.9 to 2.4 thousand per view. Dunes hide most of the outcrop in the walking views.
+- **Node:** `asset-library`, `asset-shard`, `asset-catalogue-capacity`, `material-library`, `asset-places`, `kharuun-reach`, `kharuun-frontier`, `kharuun-state` exit 0; twelve tier-1 suite jobs pass. **Browser:** tier-2 `kharuun`, `kharuun2`, `kharuun-copper-interior` desktop and phone pass (4 of 4, no retries).
+- **Baseline failures, reported separately, not passes:** `tests/budget.cjs desktop` in this container shows 41 heap-only failures on main and 52 on the branch, on different views each run, with no draw, triangle, geometry or texture failure and no page error. All ceilings are unchanged. The budget test has no Kharuun surface view.
+- **Not done:** phone budget run; physical device; in-scene captures for the four batch-1 props. The independent Low review was waived by the owner; the owner’s own review confirmed the spire and scrub gains, the limited native outcrop visibility and GLB hash, primitive, draw, bounds and collider parity.
 
 ## Emberstrand harbour independent re-review — PR #558
 

@@ -3,6 +3,9 @@
 
 # Changelog
 
+## Unreleased: Kharuun landforms and scrub
+- Kharuun’s canyon spires, salt-crust crystal outcrops and dry scrub have more detailed shapes. Positions, collision and saves are unchanged.
+
 ## Unreleased: Emberstrand Harbour finishing pass
 - Closed the gaps under the roofs, lit the ceilings, and furnished the rooms more fully.
 - The ferry now has its own pier and boat at the east end of the harbour.
