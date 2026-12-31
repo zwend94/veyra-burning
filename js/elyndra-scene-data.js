@@ -6,7 +6,7 @@ export const HARBOUR_PROPS=Object.freeze([
  {id:'witness-terminal',at:[-542,782],y:4.02,solid:false,range:30},
  {id:'holo-table',at:[-521,790],y:4.02,solid:false,range:30},
  {id:'cargo-crate',at:[-496,823],y:4.02,solid:false,range:36},
- {id:'elyndra-monitoring-skiff',at:[-482,808],y:.44,solid:false,range:110},
+ {id:'elyndra-monitoring-skiff',at:[-483,793],y:.44,solid:false,range:110},
 ]);
 
 export const VILLAGE_PROPS=Object.freeze([

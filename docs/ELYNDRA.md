@@ -129,7 +129,7 @@ Focused deterministic native test covers both endings, invalid inference, local-
 
 ## Emberstrand Harbour — a working quay on the volcanic archipelago
 
-A new settlement east of Cinder Steps, reached on foot by a graded causeway from the existing ridge, by landing, or by the public ferry (30 credits, offered at all six quay ferry desks and at the harbour's own slip). It is on the chart. It needs no charter step and changes no campaign, study or survey.
+A new settlement east of Cinder Steps, reached on foot by a graded causeway from the existing ridge, by landing, or by the public ferry (30 credits, offered at all six quay ferry desks and at the harbour's own pier). The ferry leaves from a fenced timber pier at the east end, where the ferry is berthed; arrivals step out on the promenade inside the west gate. It is on the chart. It needs no charter step and changes no campaign, study or survey.
 
 **Architecture.** Five walk-in rooms face one promenade: Harbour Hall (public building, lantern dome as the landmark), Tide and Ember Station (research), Strand Chandlery (commerce), Net Loft Tea House, and the Strand Loft (1,700-credit residence with the shared stash, wardrobe and rest). Planning borrows general waterfront principles only: one clear axis ending at a tower, arcaded loggias at human height, a single landmark dome, and one material hierarchy (basalt tide course, ash-lime wall, copper-green vault, amber lamp). No franchise building, silhouette, name or ornament is used.
 

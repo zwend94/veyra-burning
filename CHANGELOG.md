@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: Emberstrand Harbour finishing pass
+- Closed the gaps under the roofs, lit the ceilings, and furnished the rooms more fully.
+- The ferry now has its own pier and boat at the east end of the harbour.
+- The causeway entrance and the shore under the quay look finished.
+
 ## Unreleased: Emberstrand Harbour on Elyndra
 - A new harbour town on Elyndra's volcanic shore, east of Cinder Steps: walk the causeway, land, or take a public ferry.
 - A public hall, a research station, a chandlery, a tea house and a loft you can buy, with residents who move through the day.

@@ -69,6 +69,11 @@ for(const q of [D.VENTS[0],D.VENTS[2],...D.REEF_FRAMES])out(q.at[0],q.at[2]);
 {const q=body(-564,806);for(const [x,z] of [[-566,806],[-566,821],[-570,836]])walk(q,x,z);}
 for(const [key,[x,y,z]] of Object.entries(D.HARBOUR_SPOTS)){assert.ok(Math.abs(groundAt(x,y+.5,z)-y)<.1,key+' floor');assert.equal(solid(x,y+1,z,.35,.75).length,0,key+' clear');}
 for(const q of [...D.VENTS,...D.REEF_FRAMES,...D.BEACONS,...Object.values(D.CARGO)]){const [x,y,z]=q.at;assert.ok(Math.abs(groundAt(x,y+.5,z)-y)<.3,q.name+' floor '+groundHeight(x,z));assert.equal(solid(x,groundHeight(x,z)+1,z,.35,.75).length,0,q.name+' clear');}
+// Nothing beside the rails lifts a walker onto the arch or gate posts.
+for(const [x,z,vx] of [[-500,800,4],[-500,812,4],[-500,799.7,4],[-579,796,4],[-579,816,4]]){const q=body(x,z);for(let i=0;i<120;i++){q.v.set(vx,-.8,0);moveBody(q,1/30);}assert.ok(q.p.y<D.HARBOUR.y+1,'not lifted at '+[x,z]+' '+q.p.y);}
+// The ferry pier is level, walkable and fenced.
+{const q=body(-495,809);walk(q,-492,809);walk(q,-486,806);walk(q,-483.5,806);assert.ok(Math.abs(q.p.y-D.HARBOUR.y)<.1,'on the pier');
+ for(const [vx,vz] of [[4,0],[0,4],[0,-4]]){const p=body(-495,808);walk(p,-486,806);for(let i=0;i<120;i++){p.v.set(vx,-.8,vz);moveBody(p,1/30);}assert.ok(Math.abs(p.p.y-D.HARBOUR.y)<.1&&p.p.x<-482&&p.p.z>801.5&&p.p.z<810.5,'pier fence '+[vx,vz]+' '+p.p.toArray());}}
 // The rails hold a walker on the quay on the three seaward sides.
 for(const [x,z,vx,vz] of [[-500,800,4,0],[-540,806,0,0],[-502,779,0,-4],[-502,836,0,4]]){const q=body(x,z);for(let i=0;i<200;i++){q.v.set(vx,-.8,vz);moveBody(q,1/30);}assert.ok(q.p.x<=D.QUAY.x1&&q.p.z>=D.QUAY.z0&&q.p.z<=D.QUAY.z1&&q.p.y>3.5,'held on quay '+q.p.toArray());}
 assert.ok(surfaceFor('elyndra').landable(D.HARBOUR.x,D.HARBOUR.z,4));
