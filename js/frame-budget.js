@@ -2,7 +2,7 @@
 // deliberately capped physics clock. Hidden/covered/cinematic pages don't vote.
 export const newFrameBudget = () => ({ wall: 0, fps: 60, slow: 0, severe: 0, fast: 0, downgrades: 0 });
 export function clearFramePressure(state) { state.slow = state.severe = state.fast = 0; }
-export function observeFrameBudget(state, elapsed, { eligible, playing, quality, scale }) {
+export function observeFrameBudget(state, elapsed, { eligible, playing, quality, scale, finish = false }) {
   if (!(elapsed > 0) || !Number.isFinite(elapsed)) return null;
   const dt = Math.min(2, elapsed);
   state.wall += dt;
@@ -20,8 +20,11 @@ export function observeFrameBudget(state, elapsed, { eligible, playing, quality,
     clearFramePressure(state);
     return { scale: Math.min(1, scale + .14) };
   }
+  // Low's finishing pass goes before any resolution does: a phone that cannot afford it draws exactly as it did without one.
+  const drop = playing && quality === 0 && finish;
   if (state.severe >= 3.5) {
     clearFramePressure(state);
+    if (drop) return { finish: false, scale: Math.min(scale, .5) };
     if (scale > .500001) return { scale: .5 };
     if (playing && quality > 0 && state.downgrades < 3) {
       state.downgrades++;
@@ -35,6 +38,7 @@ export function observeFrameBudget(state, elapsed, { eligible, playing, quality,
   else state.slow = Math.max(0, state.slow - dt * .5);
   if (state.slow <= 3.5) return null;
   state.slow = 0;
+  if (drop) return { finish: false, scale };
   if (scale > .720001) return { scale: Math.max(.72, scale - .14) };
   if (playing && quality > 0 && state.downgrades < 3) {
     state.downgrades++;

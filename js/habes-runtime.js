@@ -7,6 +7,7 @@ import { smoothstep } from './celestial.js';
 import { HZONE, DISTRICTS, height, dryGround, HABES_MODELS } from './habes-data.js';
 import { populate, linkNodes } from './crowd.js';
 import { updateSky } from './city.js';
+import { skyHour } from './planet-sky.js';
 import { tickHabesLook } from './habes-look.js';
 import {placeAssets} from './asset-places.js';
 import {mountTransport} from './transport-runtime.js';
@@ -50,8 +51,9 @@ export function mount({scope,root,acquire,parts}){
  }
  function relight(env,lights,scene3){
   const elapsed=G.habesClock||0;G.habesClock=0;updateSky(lights,G.cam?.position||V3(),elapsed,G.cam?.position.y||0);
-  const night=env.night.value,day=1-night;scene?.setNight(night);
-  scene3.fog.color.set(0x92b9cc).lerp(new THREE.Color(0x1c2a44),night);scene3.fog.density=.00015+.00026*smoothstep(500,40,G.cam?.position.y??0);scene3.environmentIntensity=.42;
+  const night=env.night.value,day=1-night;
+  scene.sky.set({...skyHour(env.sunDir.value.y),sun:env.sunDir.value,time:G.time,quality:G.quality});
+  scene3.fog.color.copy(scene.sky.colors.hor);env.fogCol.copy(scene3.fog.color);scene3.fog.density=.00015+.00026*smoothstep(500,40,G.cam?.position.y??0);scene3.environmentIntensity=.42;
   lights.dir.copy(env.sunDir.value);if(lights.dir.y<.2){lights.dir.y=.2;lights.dir.normalize();}
   lights.sun.color.set(0xffe9c5).lerp(new THREE.Color(0x8094c1),night);lights.sun.intensity=1.2+day*2;
   lights.hemi?.color.set(0xbcd8e7);return .98;

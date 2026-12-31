@@ -59,10 +59,11 @@ export function graphicsResources(renderer, scene, composer) {
     target(o.shadow?.map, 'shadow');
     target(o.shadow?.mapPass, 'shadow');
   });
-  target(composer?.renderTarget1, 'post');
+  if (!composer?.oneTarget) target(composer?.renderTarget1, 'post'); // never drawn to, so never allocated, at Low
   target(composer?.renderTarget2, 'post');
   for (const pass of passes) {
     target(pass.renderTargetBright, 'post');
+    target(pass.aoTarget, 'post');
     for (const rt of pass.renderTargetsHorizontal ?? []) target(rt, 'post');
     for (const rt of pass.renderTargetsVertical ?? []) target(rt, 'post');
   }
