@@ -28,6 +28,10 @@ class Ship {
   tor(x, y, z, R, r, c, o) { this.k(z).tor(x, y, z, R, r, c, o); }
   taper(x, y, z, w, h, d, tx, tz, c, o) { this.k(z).taper(x, y, z, w, h, d, tx, tz, c, o); }
   wedge(x, y, z, w, h, d, fx, fy, c, o) { this.k(z).wedge(x, y, z, w, h, d, fx, fy, c, o); }
+  // Visual-only collar smoothing a width/height step between two hull sections that already abut
+  // along z: a frustum from (wFar,hFar) at zFar down to (wNear,hNear) at zNear. No new collision;
+  // the step is already covered by the wider section's own box, so this never needs one.
+  fairing(x, y, zNear, zFar, wNear, hNear, wFar, hFar, c, o) { this.wedge(x, y, (zNear + zFar) / 2, wFar, hFar, zFar - zNear, wNear / wFar, hNear / hFar, c, o); }
   sph(x, y, z, w, h, d, c, o) { this.k(z).sph(x, y, z, w, h, d, c, o); }
   // square bar between two points
   bar(a, b, t, c, o) {

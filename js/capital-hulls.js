@@ -41,7 +41,19 @@ export const builderName = id => 'owned' + id[0].toUpperCase() + id.slice(1);
 function kit(S, P, L, distanceDetail) {
   const fy = 0, mouth = 65, aft = mouth + 8, bow = aft - L;
   const colGap = Math.max(4.5, L / 130);
-  const mass = (x, y, z0, z1, w, h, c) => S.solid(x, fy + y, (z0 + z1) / 2, w, h, z1 - z0, c);
+  // A bare box reads as a shipping crate. A raised cap along the top and corner posts at the
+  // four verticals turn it into a framed hull panel instead, at a bounded, fixed triangle cost
+  // regardless of the block's own size. Purely cosmetic: no new collision, same footprint.
+  const mass = (x, y, z0, z1, w, h, c) => {
+    const yc = fy + y, d = z1 - z0, zc = (z0 + z1) / 2;
+    S.solid(x, yc, zc, w, h, d, c);
+    if (Math.min(w, d) < 10 || h < 6) return;
+    const capT = Math.min(2.4, Math.max(.8, Math.min(w, d) * .05));
+    S.box(x, yc + h / 2 - capT / 2, zc, w + .6, capT, d + .6, P.t);
+    const postT = Math.min(1.7, Math.max(.55, Math.min(w, h) * .075)), postH = Math.max(0, h - capT * 2);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1])
+      S.box(x + sx * (w / 2 - postT / 2), yc - capT / 2, zc + sz * (d / 2 - postT / 2), postT, postH, postT, P.t);
+  };
   // a tapered nose running from zBase toward -z
   const prow = (x, y, zBase, len, w, h, c, tx = .22, ty = .35) => {
     S.taper(x, fy + y, zBase - len / 2, w, h, len, tx, ty, c);
@@ -153,6 +165,13 @@ const EXTERIOR = {
       mass(0, 27 + h / 2, z0, z1, w, h, c);
       deckGreeble(27 + h, z0 + 4, z1 - 4, -w / 2 + 4, w / 2 - 4, 16, 9);
       lights(w / 2, z0 + 6, z1 - 6, 32, 24 + h, 7);
+    }
+    // Catwalks and conduit runs bridge the gaps between blocks, so the industrial spine reads as
+    // one connected plant instead of separate crates set on an open deck.
+    for (let i = 0; i < blocks.length - 1; i++) {
+      const [, z1, w0, h0] = blocks[i], [z0n, , w1, h1] = blocks[i + 1], gap = z0n - z1; if (gap < 2) continue;
+      S.box(0, 27 + .8, (z1 + z0n) / 2, 17, 1.6, gap + 1, P.c);
+      for (const s of [-1, 1]) { S.bar([s * 8, 28.4, z1], [s * 8, 28.4, z0n], .5, P.t); S.bar([s * (w0 / 2 - 5), 27 + h0 * .42, z1], [s * (w1 / 2 - 5), 27 + h1 * .42, z0n], 1.3, P.b); }
     }
     for (const s of [-1, 1]) {
       for (const z of [-380, -300, -220, -140]) {

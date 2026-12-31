@@ -5,6 +5,7 @@
 
 ## Unreleased: Solid belt rocks and target cycling, 2026-12-31
 
+- The eleven planned capital hulls (Pathfinder through Eternity) no longer read as bare boxes: every structural block now carries a framed cap and corner posts, and Imperium's four industrial blocks are bridged by catwalks and conduit runs instead of floating over open gaps ([before and after](docs/asset-fidelity/capital-hull-panels/before-after.jpg), software Chromium). Purely cosmetic and bounded: no new collision, room clearance and byte budget unchanged (`node tests/capital-hulls.mjs`).
 - Freighters and shuttles in the orbit lanes are solid: ships and weapon fire no longer pass through them. The docking queue at Cinder Dock and hulls still growing out of a port stay passable.
 - Belt rocks have pitted, grainy ground with relief and faint mineral veins in place of flat grey facets, at the same draw calls ([before and after](docs/asset-fidelity/belt-rocks/before-after.jpg), software Chromium).
 - The target button now walks through every contact in reach. It used to swap between the two best, so a third fighter or another subsystem could not be picked without re-aiming. It starts over after three seconds or when you look elsewhere.
