@@ -93,6 +93,10 @@ The Kindest Fleet opens when Lantern Section closes. Quellan follows the Marigol
 
 PR #590's Spires operation draws on the catalogue's existing `ref-coruscant-nights-trilogy-jedi-twilight` reference ([publisher synopsis](https://www.penguinrandomhouse.com/books/139649/jedi-twilight-star-wars-legends-coruscant-nights-book-i-by-michael-reaves/)). Quellan's investigation, Pell's survivor story, Neris Keel's last assignment and Ysolde Marr's hidden witness network form a distinct optional urban-resistance chapter; the Directorate's custody and rooftop extraction pressure the choice about the witness register. It coexists with the Long Lane, grants no Hush access, and is not a required saga chapter. The separate planned `under-the-old-notice` Footings campaign shares this reference but is not silently activated or completed by Spires. Its acceptance remains with its owning PR.
 
+### Independent adjacent route: Hold the Waterline
+
+Warden Hadda Roun's combined-arms convoy operation remains a Kharuun story. It can be played independently. In Book V, Imka acknowledges the public, witnessed or partial delivery record at the Iron Meridian muster. A full attested delivery also brings one allied relief fighter to the Kind Anne's escort, with its own launch call. A partial report stays part of the muster conversation. The escort reads the existing operation record, awards only its own chapter rewards and adds no prerequisite to Book V.
+
 **Persistent choices.** Each book records its decisions in `flags.saga` (optional Format-2 table). The Convergence keeps its own. `S.leaning()` reads, from answers tagged in `saga-books.js`, whether the pilot tends to count (`counts`), to ask (`asks`) or neither; it is derived and never stored. Corrin notices it. No answer closes a later book.
 
 ## Cast
