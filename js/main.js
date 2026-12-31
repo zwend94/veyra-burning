@@ -17,6 +17,9 @@ import { syncContracts, openContracts } from './contracts.js';
 import { openPhoto } from './photo.js';
 import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from './city.js';
 import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, caps, CAPS, BELT, killCap, reviveCap, PC, PR, fleetDetail } from './space.js';
+import { deck } from './capital-frame.js';
+import { createBridgeView } from './capital-viewport.js';
+import { tierLabel } from './capital-command.js';
 import { createCapitalFacility } from './capital-facility.js';
 import { createCapitalInterior } from './capital-interior.js';
 import { createCapitalHelm } from './capital-helm.js';
@@ -31,7 +34,7 @@ import { fxRoot, updateFx, clearBolts, flash } from './fx.js';
 import { updateSignatures } from './signatures.js';
 import { updateCompanions } from './companions.js';
 import { spawnShips, spawnTroops, removeEnts, clearZone, armCaps, updateCombat, addHeat, clearHeat, resumeHeat, hostile } from './combat.js';
-import { initCrowd, linkNodes, populate, addNamed, updateCrowd, prepareHaldenShadows, lineFor, active } from './crowd.js';
+import { crowdRoot, initCrowd, linkNodes, populate, addNamed, updateCrowd, prepareHaldenShadows, lineFor, active } from './crowd.js';
 import { claimEntityMarker } from './hud-markers.js';
 import { dedupeDestinations, missionColorInt, missionTrackingVisible } from './mission-presentation.js';
 import { P, initPlayer, updatePlayer, camera, interaction, displayedInteraction, makeVehicle, resetAircraftForSpawn, dressHero, myShip, setShip, repair, placePlayer, hardFoot, enter, leadPoint, aimDir, skipTo, sync, setBox , WEAPONS, applyStats } from './player.js';
@@ -221,19 +224,24 @@ const place = id => findPlace(G.places, id, G.zone);
 const padAt = pl => (pl.pads[0] ? pl : place(pl.home) || place('halden')).pads[0];
 const inside = (pl, p) => pl.zone === G.zone && (pl.contains ? pl.contains(p) : pl.cap ? Math.abs(p.x - pl.x) < 50 && p.y > pl.y - 4 && p.y < pl.y + 30 && p.z > pl.mouth.z - 160 && p.z < pl.mouth.z + 4 : Math.abs(p.x - pl.x) < (pl.reach || 156) && Math.abs(p.z - pl.z) < (pl.reach || 156) && (pl.under ? p.y > pl.y - 4 && p.y < pl.y + 7 : Math.abs(p.y - pl.y) < 95));
 const placeAt = p => G.places.find(k => inside(k, p));
+// Aboard a ship that has left her berth, the deck and the orbit are two frames (capital-frame.js): who stands
+// where on the deck is asked with the first of these, whichever frame is current.
+const deckPos = V3(), onDeck = () => deck.aboard && deck.depth ? deck.toDeck(deckPos.copy(P.pos)) : P.pos, placeHere = () => (deck.aboard ? deck.berth.pl : placeAt(P.pos));
 
 // ------------------------------------------------------------ engine services
 G.handles = []; G.last = 'halden'; G.lastZone = 'city'; G.crowdPlace = () => active; let rings = [];
 const ownedCapital = createCapitalFacility({caps,definitions:CAPS,onHangar:()=>G.api.hangar('fleet'),onNavigate:openCapitalNavigation,onHelm:startCapitalHelm,onClear:cap=>fleetDetail.drop(cap),fitOut:createCapitalInterior});
-const capitalHelm = createCapitalHelm({facility:ownedCapital,input:inp,hit,boost:()=>down('boost'),settle:v=>{sync(v);setBox(v);},onDone:endCapitalHelm,onArrive:name=>ui.toast('Holding station off '+name+'.','info')});
-const helmPanel = createHelmPanel({onStop:()=>capitalHelm.allStop(),onNav:()=>{if(!ui.isOpen())openCapitalNavigation();},onHold:()=>{if(!ui.isOpen())capitalHelm.finish();},touch:()=>inp.touch});
+const capitalHelm = createCapitalHelm({facility:ownedCapital,input:inp,hit,boost:()=>down('boost'),onDone:endCapitalHelm,onArrive:name=>ui.toast('Holding station off '+name+'.','info')});
+const helmPanel = createHelmPanel({onStop:()=>capitalHelm.allStop(),onNav:()=>{if(!ui.isOpen())openCapitalNavigation();},onView:()=>capitalHelm.setView(),onHold:()=>{if(!ui.isOpen())capitalHelm.finish();},touch:()=>inp.touch});
 const helmEye = V3(0,1e7,0); // nobody's crowd is in view from the helm
+deck.roots.add(crowdRoot);
+const bridgeView = createBridgeView({renderer,crowd:crowdRoot,backdrop:()=>[sky.material,...celestialView.materials()]});
 const deckMap = createDeckMap({berth:()=>ownedCapital.berth,craft:()=>myShip()});
-const aboard = () => G.mode==='foot'&&!prologue.active&&!!ownedCapital.berth&&placeAt(P.pos)?.id===CAPITAL_BERTH;
+const aboard = () => G.mode==='foot'&&!prologue.active&&!!ownedCapital.berth&&placeHere()?.id===CAPITAL_BERTH;
 function openDeckPlan() {
   if(!aboard()||ui.isOpen()||capitalHelm.active)return;
   releaseAll();document.exitPointerLock?.();
-  ui.deck({name:deckMap.plan().name,frame:()=>deckMap.frame(P.pos,heading()),destinations:deckMap.destinations,target:()=>deckMap.target,setTarget:deckMap.setTarget});
+  ui.deck({name:deckMap.plan().name,frame:()=>deckMap.frame(onDeck(),heading()-(deck.depth?deck.heading:0)),destinations:deckMap.destinations,target:()=>deckMap.target,setTarget:deckMap.setTarget});
 }
 addEventListener('click',e=>{if(e.target.classList?.contains('radar'))openDeckPlan();});
 configureWritRuntime({C:{buildCapital},S:{caps,CAPS,fleetDetail},O:{makeDockPlace},K:{linkNodes,populate},W:{zoneRoot}});
@@ -296,6 +304,7 @@ const snapshot = () => prologue.active && preludeBase
   ? { ...preludeBase, flags: { ...preludeBase.flags, prologue: prologue.stage } } : campaignSnapshot();
 let warned = -1e9;
 function save() {
+  if (deck.berth && !deck.still) capitalHelm.keep();
   if (sealed) return; if (disk.write(slot, snapshot())) { warned = -1e9; G.savedAt = G.time; return; }
   if (performance.now() - warned > 60000) {
     warned = performance.now();
@@ -538,8 +547,8 @@ function endCapitalHelm(moved,lost) {
   if(lost)return;
   const point=ownedCapital.berth?.pl.spots.briefCapitalHelm;
   if(!point)return;
-  placePlayer(point.x,point.y,point.z,0);G.last=CAPITAL_BERTH;G.lastZone=G.zone;
-  if(moved){save();ui.toast('Holding the new position, aligned to the orbit lane.','info');}
+  placePlayer(point.x,point.y,point.z,Math.PI);G.last=CAPITAL_BERTH;G.lastZone=G.zone;
+  if(moved){save();ui.toast(capitalHelm.underWay?'The watch has the wheel. Course and speed stand.':'Holding station here.','info');}
 }
 // The bridge's navigation table and the helm open the same chart of places the ship can go.
 function openCapitalNavigation() {
@@ -547,7 +556,7 @@ function openCapitalNavigation() {
   const helming=capitalHelm.active;
   if(!helming&&(G.zone!==from||G.mode!=='foot'||placeAt(P.pos)?.id!==CAPITAL_BERTH))return;
   const berth=ownedCapital.berth;if(!berth)return;
-  const here=berth.cap.group.position,tier=berth.cap.type;
+  const here=deck.at.clone(),tier=tierLabel(berth.cap.type).toLowerCase();
   releaseAll();document.exitPointerLock?.();
   ui.choose({name:'Capital navigation',sub:helming?'Helm':'Bridge passage',text:`Fly the ${tier} across this orbit or jump it to another. Your docked craft ride along; there is no fee.`,opts:[
     ...ownedCapital.courses().map(c=>({t:'Set course: '+c.name,note:c.pos?helmDistance(here.distanceTo(c.pos))+' away':'Where this berth is registered',f:()=>{setTimeout(()=>{if(startCapitalHelm())capitalHelm.setCourse(c.id);},0);}})),
@@ -587,7 +596,7 @@ async function travelOwnedCapital(target) {
     v.zone=target;v.pos.set(pad.x,pad.y+v.D.rest,pad.z);v.vel.set(0,0,0);v.thr=0;
     zoneRoot(target).add(v.group);sync(v);setBox(v);
     placePlayer(point.x,point.y,point.z,0);G.last=CAPITAL_BERTH;G.lastZone=target;save();
-    ui.banner(orbitFor(target).name,`Private ${old.cap.type} passage complete`);return true;
+    ui.banner(orbitFor(target).name,`Private ${tierLabel(old.cap.type).toLowerCase()} passage complete`);return true;
   }catch(error){
     if(relocated&&G.flags===origin.flags){
       // A destination lifecycle failure must not strand the player, ship or
@@ -900,7 +909,7 @@ function tips(dt) {
 const heading = () => { cam.getWorldDirection(v3); return Math.atan2(-v3.x, -v3.z); };
 function proj(p, o) { v4.copy(p).applyMatrix4(cam.matrixWorldInverse); const behind = v4.z > 0; const vx = v4.x, vy = v4.y; v4.applyMatrix4(cam.projectionMatrix); const W = innerWidth, H = innerHeight; let x = v4.x, y = v4.y; o.on = !behind && Math.abs(x) < .94 && Math.abs(y) < .9; if (!o.on) { let a = Math.atan2(vy, vx); if (behind && Math.hypot(vx, vy) < 1e-3) a = -Math.PI / 2; const k = Math.min(.92 / Math.max(1e-3, Math.abs(Math.cos(a))), .8 / Math.max(1e-3, Math.abs(Math.sin(a)))); x = Math.cos(a) * k; y = Math.sin(a) * k; o.angle = -a; } o.x = (x * .5 + .5) * W; o.y = (-y * .5 + .5) * H; return o; }
 function hud(dt) {
-  const v = G.mode === 'foot' ? null : G.veh, pl = placeAt(P.pos), W = innerWidth, H = innerHeight, h = heading(), ms = S.markers; ms.length = 0;
+  const v = G.mode === 'foot' ? null : G.veh, pl = placeHere(), W = innerWidth, H = innerHeight, h = heading(), ms = S.markers; ms.length = 0;
   const local = localCampaignFor(G.zone) && (missions.away() || localCampaignFor(G.zone)), zone = zoneFor(G.zone);
   Object.assign(S, { mode: G.mode, health: P.hp, healthMax: P.maxHp, shield: v ? v.shield : 0, shieldMax: v ? v.shieldMax : 0, hull: v?.hull, hullMax: v?.hullMax, energy: v ? v.heat : P.energy, weapon: v ? null : WEAPONS[P.weapon].name, pack: P.pack, missiles: v?.D.missiles ? v.missiles : null, speed: v?.vel.length(), throttle: G.mode === 'drive' && v ? Math.min(1, Math.abs(v.thr) / v.D.max) : v?.thr /* the rover keeps a speed here, not a fraction */, alt: surfaceFlightAltitude(surfaceFor(G.zone), G.mode, v?.pos.y), boost: v?.boost, vehName: v?.D.name, credits: G.credits, heat: Math.ceil(G.heat), hidden: G.hidden, objective: prologue.active ? prologue.objective() : local ? null : missions.objective(), job: prologue.active ? null : local ? local.objective?.() : (missions.jobObjective() || missions.callingObjective()), objectiveCls: prologue.active ? 'main' : local ? null : missions.objectiveClass(), jobCls: prologue.active ? 'side' : local ? (missions.away() ? missions.jobClass() : 'act') : missions.jobObjective() ? missions.jobClass() : 'side', zoneName: pl?.name || (local || orbitFor(G.zone) ? zone.name : P.pos.y < -250 ? 'The deep levels' : P.pos.y > 1600 ? 'Upper atmosphere' : 'Open sky'), heading: h, touch: inp.touch, dist: null });
   if(pl?.id===ZENITH_ID&&G.mode==='foot'){const d=hubDistrictAt(P.pos.y-pl.cap.pos.y);if(d)S.zoneName=d.name+' • Zenith';}
@@ -933,11 +942,11 @@ function hud(dt) {
     else if(G.waypoint.pos.distanceTo(P.pos)<(local?3:150))G.waypoint=null;
     else mk(G.waypoint.pos,G.waypoint.label,'way',undefined,undefined,'waypoint');
   }
-  if (G.mode === 'fly' && !local && !prologue.active) { if (G.zone === 'city') { if (!(G.story === 0 && G.hulk)) for (const p of G.places) if (p.zone === 'city' && p !== pl && !p.under) { const d = p.pos.distanceTo(P.pos); if (d < 5000) mk(p.pos, p.name, 'place'); } } else for (const c of Object.values(orbitFor(G.zone)?.capitals?.() || {})) { if (c.alive && c.pos.distanceTo(P.pos) > 1300 && c.type !== 'relay') mk(c.pos, c.name, c.faction === 'dominion' ? 'enemy' : c.faction === 'kindling' ? 'ally' : 'place'); } }
+  if (G.mode === 'fly' && !local && !prologue.active) { if (G.zone === 'city') { if (!(G.story === 0 && G.hulk)) for (const p of G.places) if (p.zone === 'city' && p !== pl && !p.under) { const d = p.pos.distanceTo(P.pos); if (d < 5000) mk(p.pos, p.name, 'place'); } } else for (const c of Object.values(orbitFor(G.zone)?.capitals?.() || {})) { if (c.alive && (c.at || c.pos).distanceTo(P.pos) > 1300 && c.type !== 'relay') mk(c.at || c.pos, c.name, c.faction === 'dominion' ? 'enemy' : c.faction === 'kindling' ? 'ally' : 'place'); } }
   if (G.mode === 'fly' && local && surfaceFor(G.zone) && !prologue.active) {
     for (const p of scenicRegions(G.places, G.zone, P.pos, pl, localObjective, G.waypoint?.zone === G.zone ? G.waypoint.pos : null)) mk(p.pos, p.name, 'place');
   }
-  if (G.mode === 'foot') { const s = myShip(); if (s && s.zone === G.zone && !calling && s.pos.distanceTo(P.pos) > 14 && s.pos.distanceTo(P.pos) < 500 && !ms.some(m => /ship/i.test(m.label))) mk(s.pos, s.D.name, 'way'); }
+  if (G.mode === 'foot') { const s = myShip(); const at = s && (deck.aboard && deck.carries(s) ? s.group.position : s.pos); if (s && s.zone === G.zone && !calling && at.distanceTo(P.pos) > 14 && at.distanceTo(P.pos) < 500 && !ms.some(m => /ship/i.test(m.label))) mk(at, s.D.name, 'way'); }
   if (G.mode === 'foot' && G.zone === 'city') for (const hd of liftMarks(G.handles, pl, placeAt)) mk(v3.copy(hd.pos).setY(hd.pos.y + 2.4).clone(), hd.label, 'lift', hd.lift);
   for (const e of G.ents) if (e.alive && (!prologue.active || e.prologue) && ms.length < 26 && (e.kind === 'troop' ? e.alert && hostile(e, P) && e.pos.distanceTo(P.pos) < 80 : e.kind === 'ship' && G.mode !== 'foot' && e !== G.target && e.faction !== 'civil' && e.pos.distanceTo(P.pos) < 2600)) mk(e.pos, '', hostile(e, P) ? 'enemy' : 'ally', undefined, e);
   const op = !prologue.active && orbitFor(G.zone)?.operations?.marker();
@@ -946,16 +955,16 @@ function hud(dt) {
     mk(v3.copy(op.pos).setY(op.pos.y + (G.mode === 'foot' ? 2.2 : 0)).clone(), op.label, 'job', undefined, undefined, 'objective', 'side');
   }
   const mark = aboard() && deckMap.marker();
-  if (mark) mk(v3.set(mark.x, mark.y, mark.z).clone(), mark.label, 'way');
+  if (mark) mk(deck.toWorld(v3.set(mark.x, mark.y, mark.z)).clone(), mark.label, 'way');
   const R = S.reticle; R.on = P.alive && (G.mode === 'foot' ? P.aim > .1 || true : G.mode === 'fly' && !!v.D.guns.length); R.hit = G.hitT > 0; R.spread = G.mode === 'foot' ? 4 + (1 - P.aim) * 8 : 2; R.stick = null;
   if (G.mode === 'fly' && v) { aimDir(v3).multiplyScalar(700).add(v.pos); const q = proj(v3, {}); R.x = q.x; R.y = q.y; if (!inp.touch) { const c = proj(v3.set(0, 0, -700).applyQuaternion(v.q).add(v.pos), {}); R.stick = { x: c.x, y: c.y }; } } else { R.x = W / 2; R.y = H / 2; }
   const T = G.target; if (T && (!T.alive || T.removed || T.zone !== G.zone || T.pos.distanceTo(P.pos) > 6500)) G.target = null; if (G.mode === 'fly' && G.target) { const q = proj(T.pos, {}); S.target = { ...q, name: T.name, hull: T.hull / T.hullMax, shield: T.shieldMax ? T.shield / T.shieldMax : 0, lock: G.lock || 0, dist: T.pos.distanceTo(P.pos), hostile: hostile(T, P) }; const l = q.on && v.D.guns.length && S.target.dist < 1500 ? proj(leadPoint(T, v3), {}) : null; S.lead = l?.on ? l : null; if (!q.on) { const existing=ms.find(m=>m.entity===T); if(existing){existing.importance='target';existing.label=T.name;} else if(claimEntityMarker(markedEntities,T,G.zone))ms.push({...q,label:T.name,dist:S.target.dist,kind:hostile(T,P)?'enemy':'ally',importance:'target'}); } } else S.target = S.lead = null;
   const coached = tips(dt); S.tip = prologue.active ? prologue.tip() : coached;
-  const onDeck = aboard(); S.deck = onDeck ? deckMap.frame(P.pos, h) : null; document.body.classList.toggle('aboard', onDeck);
-  if (hudN++ % 3 === 0) radar(h, pl); ui.hud(S);
+  const walking = aboard(); S.deck = walking ? deckMap.frame(onDeck(), h - deck.heading) : null; document.body.classList.toggle('aboard', walking);
+  if (hudN++ % 3 === 0) radar(deck.aboard && !deck.free ? h - deck.heading : h, pl); ui.hud(S);
 }
 function radar(h, pl) {
-  const foot = G.mode === 'foot', presentation = orbitPresentation(G.zone, foot), range = presentation.radarRange, B = S.radar.blips, K = S.radar.rects, c = Math.cos(h), s = Math.sin(h), p = P.pos; B.length = K.length = 0; S.radar.range = range;
+  const foot = G.mode === 'foot', presentation = orbitPresentation(G.zone, foot), range = presentation.radarRange, B = S.radar.blips, K = S.radar.rects, c = Math.cos(h), s = Math.sin(h), p = onDeck(); B.length = K.length = 0; S.radar.range = range;
   // structures: collision boxes near the player become footprints, kept in world axes (the radar rotates them)
   const sR = presentation.structureRange, sy = presentation.verticalRange;
   for (const b of solid(p.x, p.y, p.z, sR, sy)) {
@@ -980,7 +989,7 @@ function musicTick(dt) {
   const here = placeAt(P.pos)?.id; if (here !== musNext) { musNext = here; musHeld = 0; } if (++musHeld >= 3 || musPlace === undefined) musPlace = here;
   audio.music(G.fight > 0 ? 'combat' : 'calm', { place: G.freeHere && ['court', 'ward'].includes(musPlace) ? 'free' : musPlace }); audio.tension(G.heat / 5 + foes * .15);
 }
-function lampTick() { const pl = active || placeAt(P.pos); let L = []; if (pl?.lamps) L = pl.lamps.filter(l => l[4] === undefined || Math.abs(P.pos.y - l[4]) < 6).map(l => [Math.hypot(l[0] - P.pos.x, l[1] - P.pos.y, l[2] - P.pos.z), l]).sort((a, b) => a[0] - b[0]); const k = pl?.floor ? 2.4 : pl?.cap || pl?.under ? 1 : .35 + .65 * env.night.value; lamps.forEach((l, i) => { const q = L[i]; if (!q || q[0] > 70 || capitalHelm.active) { l.intensity = 0; return; } l.position.set(q[1][0], pl.id===ZENITH_ID?q[1][1]:Math.max(q[1][1], pl.y + 4.4), q[1][2]); l.color.set(q[1][3] || 0xffc48a); l.intensity = (pl.cap ? 170 : 26) * k * clamp((70 - q[0]) / 25, 0, 1); l.distance = pl.cap ? 75 : 30; }); }
+function lampTick() { const pl = active || placeHere(), at = onDeck(); let L = []; if (pl?.lamps) L = pl.lamps.filter(l => l[4] === undefined || Math.abs(at.y - l[4]) < 6).map(l => [Math.hypot(l[0] - at.x, l[1] - at.y, l[2] - at.z), l]).sort((a, b) => a[0] - b[0]); const k = pl?.floor ? 2.4 : pl?.cap || pl?.under ? 1 : .35 + .65 * env.night.value; lamps.forEach((l, i) => { const q = L[i]; if (!q || q[0] > 70 || deck.free) { l.intensity = 0; return; } l.position.set(q[1][0], pl.id===ZENITH_ID?q[1][1]:Math.max(q[1][1], pl.y + 4.4), q[1][2]); if (deck.aboard) deck.toWorld(l.position); l.color.set(q[1][3] || 0xffc48a); l.intensity = (pl.cap ? 170 : 26) * k * clamp((70 - q[0]) / 25, 0, 1); l.distance = pl.cap ? 75 : 30; }); }
 // city only: district detail (700 m) and signs (1100 m) from each place's centre; parked craft beyond 900 m. Cockpit hiding is G.veh, which is skipped.
 // Detail is hidden a little farther out than it is shown, so standing on the line cannot make it blink.
 const within = (o, d, reach) => d < (o.visible ? reach * 1.06 : reach);
@@ -997,7 +1006,10 @@ export function step(dt) {
     if (prologue.active && G.crossing) clearEdges();
     if (hit('menu')) return openPause(); if (hit('map')) return capitalHelm.active ? openCapitalNavigation() : openMap(); if (hit('char')) return openChar(); if (hit('deck') && aboard()) return openDeckPlan(); if (!prologue.active) { if (hit('call')) callShip(); quickTick(hit('quick'), hit('quick2'), hit('quick3')); }
     // At a capital's helm the pilot's body stays put; only the ship and camera move.
-    if (capitalHelm.active) { if (!open) capitalHelm.step(dt); }
+    deck.aboard = !!deck.berth && deck.berth.pl.zone === G.zone && (G.mode === 'foot' ? placeAt(P.pos) === deck.berth.pl : G.mode === 'auto' && deck.riding);
+    if (G.mode === 'foot') deck.riding = false;
+    if (!open || !capitalHelm.active) capitalHelm.step(dt);
+    if (capitalHelm.active) { if (!open) deck.world(() => updateCombat(dt)); }
     else {
     updatePlayer(dt); metroRide(); updateApronTransit(P.pos); updateCityTransport(P.pos, dt); callTick(dt); const spent = tickBuffs(dt); if (spent) { applyStats(); ui.toast(`Worn off: ${spent}`, 'info'); }
     const shown=nearIt,it = P.alive && !open ? (prologue.active ? prologue.interaction() : interaction()) : null, tx = it ? (it.no ? it.t : (inp.touch ? '' : 'E ') + it.t) : null; if (tx !== prompted) { prompted = tx; ui.prompt(tx); } nearIt = it;
@@ -1005,14 +1017,19 @@ export function step(dt) {
     if (campaignFilm.active) return;
     for (const r of rings) if (!r.done) { const m = r.m[r.next]; if (m && m.position.distanceTo(P.pos) < 24) { m.visible = false; flash(m.position, 20, 0xffc070, .4, true); audio.sfx('ring'); r.next++; if (r.next >= r.m.length) r.done = true; else r.m[r.next].material = ringM; } }
     if (!prologue.active) updateDeadWeight(dt);
-    updateCombat(dt);
+    deck.world(() => updateCombat(dt));
     if (prologue.active) prologue.update(dt);
     else { updateSignatures(dt); updateCompanions(dt); missions.update(dt); if (campaignFilm.active) return; updateFinds(); updateLoose(dt); updateWildlife(dt); updateLiberation(dt); updateStorefronts(cam.position, dt); updateSafehouses(dt); updateInteriors(dt); ambient(dt); }
     // The prologue uses ship, combat and wind effects, without a new score.
     if (!prologue.active) musicTick(dt);
     }
   }
-  const helmed = capitalHelm.view(cam); if (!helmed) camera(dt); else helmPanel.paint(capitalHelm.readout()); updateCrowd(helmed ? helmEye : P.pos, dt); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
+  const helmed = capitalHelm.view(cam); if (!helmed) camera(dt); else helmPanel.paint(capitalHelm.readout()); updateCrowd(helmed && deck.free ? helmEye : P.pos, dt); deck.drawCraft();
+  deck.world(() => surroundings(dt, title));
+}
+// Everything outside the deck: the world round the camera, its light and the readouts drawn over it.
+function surroundings(dt, title) {
+  cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   if (G.zone === 'city') { haldenSanctuary?.update(title?0:dt,cam.position); publicExhibition?.update(dt,cam.position); updateMetro(cam.position, dt); updateSurfaceRoads(cam.position); streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateDeeps(cam.position, dt); updateDeepLevels(cam.position, dt); updateFootings(cam.position, title ? 0 : dt); updateOdessaWorkshop(cam.position, dt, title || reduceSceneMotion.matches); updateTrials(); } else {orbitFor(G.zone)?.update?.(dt, cam.position);if(G.zone!=='space'){const berth=ownedCapital.berth;fleetDetail.update(berth?.pl.zone===G.zone?{[CAPITAL_BERTH]:berth.cap}:{},cam.position);}}
   if(!title&&!prologue.active)haldenSanctuary?.routeUpdate();
   localCampaignFor(G.zone)?.update?.(title ? 0 : dt, cam.position);
@@ -1020,7 +1037,7 @@ export function step(dt) {
   if (!prologue.active) updateJourney();
   updateWeather(cam, P.vel, dt); updateFx(dt); farTick();
   relight(title ? 0 : dt);
-  for (const p of G.places) if (p.cap) { const on = G.zone === p.zone && G.mode === 'foot' && inside(p, P.pos); if (p.sh !== on) { p.sh = on; for (const o of [p.cap.fore, p.cap.aft]) o.traverse(m => { if (m.isMesh) m.castShadow = on&&!m.userData.noShadow; }); } }
+  for (const p of G.places) if (p.cap) { const on = G.zone === p.zone && G.mode === 'foot' && inside(p, onDeck()); if (p.sh !== on) { p.sh = on; for (const o of [p.cap.fore, p.cap.aft]) o.traverse(m => { if (m.isMesh) m.castShadow = on&&!m.userData.noShadow; }); } }
   if (!title && !prologue.active) updateWork(dt, cam.position);
   for (const v of G.vehicles) for (const f of v.flames) f.visible = f.scale.z > .01;   // an engine at rest costs no draw
   if (!title) { hud(dt); if (playing && !prologue.active && G.time % 2 < dt) syncContracts(); }
@@ -1039,7 +1056,8 @@ function relight(dt = 0) {
   footAir(lights, renderer, scene, cam); indoorLight(lights, renderer, scene); if (indoors() || (G.mode === 'foot' && orbitFor(G.zone))) studioLight(); // a hangar bay is a lit room, not open sky
 }
 const sunC = new THREE.Color();
-function draw() {
+const draw = () => deck.world(drawScene);
+function drawScene() {
   // Compact city LOD is tied to the actual render camera, including aerial
   // and cinematic views; do not change simulation or original hulls.
   if(G.zone==='city'&&!preludeFilm)applyCompactCityLOD({places:G.places,vehicles:G.vehicles,vehicle:G.veh,eye:cam.position,quality:G.quality,height:renderer.domElement.clientHeight||innerHeight,fov:cam.fov});
@@ -1065,7 +1083,7 @@ function draw() {
   if (view.cine) { const sp = !!orbitFor(G.zone), v = G.mode === 'fly' ? G.veh : null, day = smooth(-.08, .1, env.sunDir.value.y), low = 1 - .6 * smooth(.2, .7, env.sunDir.value.y); sunC.copy(lights.sun.color).multiplyScalar(sp ? .8 : day * low);
     view.cine.aim(cam, indoorPost({ sun: env.sunDir.value, sunCol: sunC, fogCol: scene.fog.color, haze: sp ? 0 : 1, shaft: sp ? 0 : .9, night: sp ? 0 : env.night.value, wet: Math.max(env.wet, sp ? 0 : env.night.value * .3 * air.reflect), rain: env.rain, time: G.time % 1000, speed: v && down('boost') && v.boost > 0 ? Math.min(1, v.vel.length() / 260) : 0 })); }
   prepareHaldenShadows();
-  orbitInteriors.render(G.places, G.zone, G.mode, cam, () => view.draw());
+  orbitInteriors.render(G.places, G.zone, G.mode, cam, () => bridgeView.draw(deck.berth, deck.aboard && !deck.free, [P.rig.parent === scene ? P.rig : null], () => view.draw()));
 }
 function frame(t) {
   requestAnimationFrame(frame);

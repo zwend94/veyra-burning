@@ -12,7 +12,9 @@ import { buildCapital } from './capitals.js';
 import { releaseMesh } from './hull-stream.js';
 import { makeDockPlace, chartFacility } from './orbit-facilities.js';
 import { linkNodes, populate } from './crowd.js';
-import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, CAPITAL_ZONES, capitalLockerAccess, capitalPaint, capitalOrbitAnchor, capitalMooring, moorCapital, CAPITAL_MOOR_RANGE } from './capital-state.js';
+import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, CAPITAL_ZONES, capitalLockerAccess, capitalPaint, capitalOrbitAnchor, capitalMooring, CAPITAL_MOOR_RANGE } from './capital-state.js';
+import { tierLabel } from './capital-command.js';
+import { deck } from './capital-frame.js';
 import { capitalDefinition } from './capital-catalog.js';
 import { builderName } from './capital-hulls.js';
 import { createCapitalServices, paintCapitalHull } from './capital-services.js';
@@ -35,7 +37,8 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE,mooring=[0,0]) {
   const f = new THREE.Mesh(new THREE.PlaneGeometry(90,26),new THREE.MeshBasicMaterial({color:0x40c8d0,transparent:true,opacity:.13,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));
   f.position.set(x,y+13,z); group.add(f);
   boxes.push({x0:pos.x+x-46,x1:pos.x+x+46,y0:pos.y+y-1,y1:pos.y+y+28,z0:pos.z+z,z1:pos.z+z+1.5,foot:true});
-  const def = { type:d.tier, name:d.name+' • your ship', p:pos.toArray(), fac:'civil',blurb:`Your private ${d.tier}. Dock your ordinary spacecraft, visit the bridge or use the hangar.` };
+  const box=new THREE.Box3().setFromObject(group),centre=box.getCenter(V3()).sub(pos),size=box.getSize(V3());
+  const def = { type:d.tier, name:d.name+' • your ship', p:pos.toArray(), fac:'civil',blurb:`Your private ${tierLabel(d.tier).toLowerCase()}. Dock your ordinary spacecraft, visit the bridge or use the hangar.` };
   const cap = { id:CAPITAL_BERTH,ownedHull:id,name:def.name,type:d.tier,faction:'civil',group,fore:b.fore,aft:b.aft,boxes,defs:[],subs:[],dock:b.dock,pos,r:b.r,length:b.length,alive:true,shielded:false,locked:false,dying:0 };
   const pl = makeDockPlace(zone,CAPITAL_BERTH,cap,def,{folk:b.dock.rooms?6+b.dock.rooms.length*2:5,seed:831,lampColor:0x98e6d3});
   // Only the extended authored deck opts into actual room/corridor rectangles.
@@ -48,7 +51,7 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE,mooring=[0,0]) {
   pl.spots.briefCapitalOffice ||= V3(pos.x+x+9.2,pl.y,pos.z+z-115);
   // The older decks had no helm of their own: it stands forward, on the clear axis of the bridge room.
   pl.spots.briefCapitalHelm ||= V3(pos.x+x,pl.y,pos.z+z-35+(id==='resolute'?-205.6:-108.6));
-  return { id,cap,def,pl,palette:b.palette,distanceDetail:b.distanceDetail,dispose() {
+  return { id,cap,def,pl,mooring:[...mooring],centre,size,palette:b.palette,distanceDetail:b.distanceDetail,dispose() {
     releaseMesh(group);
     f.material.dispose();
   }};
@@ -66,7 +69,7 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     handles=[];removeProvider?.();removeProvider=null;
     if(registry?.[CAPITAL_BERTH]===current.cap)delete registry[CAPITAL_BERTH];
     if(current.pl.zone===CAPITAL_HOME_ZONE)delete definitions[CAPITAL_BERTH];
-    onClear(current.cap);current.interior?.dispose();current.dispose();current=null;registry=null;
+    onClear(current.cap);deck.detach(current);current.interior?.dispose();current.dispose();current=null;registry=null;
   }
   function sync(zone) {
     const id=zone===capitalLocation(state)?activeCapital(state):null;
@@ -81,6 +84,7 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     if(destinationsFrom(zone).some(p=>center.distanceTo(p.center)<p.entryRadius+1800))return false;
     current=createCapitalBerth(id,zone,capitalMooring(state));
     if(!current)return false;
+    deck.attach(current);
     registry=local;registry[CAPITAL_BERTH]=current.cap;
     if(zone===CAPITAL_HOME_ZONE)definitions[CAPITAL_BERTH]=current.def;
     else {const c=current.cap;removeProvider=addProvider(zone,(x,z,r,out)=>{
@@ -95,7 +99,7 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
       const h={get zone(){return state.mode==='foot'?zone:'';},pos,r:3,label,f,remove(){}};
       state.handles.push(h);handles.push(h);
     };
-    add('briefCapitalHangar',`Open your ${current.cap.type} hangar`,onHangar);
+    add('briefCapitalHangar',`Open your ${tierLabel(current.cap.type).toLowerCase()} hangar`,onHangar);
     add('briefCapitalNav','Plot a capital passage',onNavigate);
     add('briefCapitalHelm','Take the helm',onHelm);
     const mounted=current;
@@ -158,15 +162,6 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
       .filter(([key,c])=>key!==CAPITAL_BERTH&&c?.pos&&c.alive!==false&&c.faction!=='dominion')
       .map(([id,c])=>({id,name:c.name,pos:c.pos,r:c.r||500}))];
   }
-  // Rebuild the berth where the helm left it, so collision, pads and spots agree with the hull.
-  function moor(x,z) {
-    if(!canMoor(x,z))return false;
-    const zone=current.pl.zone,before=state.flags.capitalFleet;
-    if(!moorCapital(state,x,z))return false;
-    clear();
-    try{if(sync(zone))return true;}catch{}
-    clear();state.flags.capitalFleet=before;sync(zone);return false;
-  }
   function updateDetail(eye, quality) {
     if (!current || current.pl.zone !== state.zone) return;
     current.interior?.update(eye);
@@ -179,5 +174,5 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
       if (geometry.drawRange.count !== count) geometry.setDrawRange(0, count);
     }
   }
-  return {sync,clear,purchase,deploy,relocate,canMoor,moorBlock,courses,moor,updateDetail,chart(zone){return current?.pl.zone===zone&&zone!==CAPITAL_HOME_ZONE?chartFacility(CAPITAL_BERTH,current.cap,current.def):null;},get berth(){return current;}};
+  return {sync,clear,purchase,deploy,relocate,canMoor,moorBlock,courses,updateDetail,chart(zone){return current?.pl.zone===zone&&zone!==CAPITAL_HOME_ZONE?chartFacility(CAPITAL_BERTH,current.cap,current.def):null;},get berth(){return current;}};
 }
