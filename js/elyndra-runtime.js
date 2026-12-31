@@ -2,6 +2,7 @@
 // places and save-facing records stay in elyndra.js and its catalogues.
 import {G,V3} from './core.js';
 import {skyHour} from './planet-sky.js';
+import {roomLight} from './sky-light.js';
 import {addProvider,setFloor,lineClear,solid} from './world.js';
 import {acquireRegional} from './asset-library.js';
 import {ELYNDRA_SURFACE_VARIANTS} from './regional-asset-variants.js';
@@ -10,7 +11,7 @@ import {mountTransport} from './transport-runtime.js';
 import {props,COASTAL_PROPS,CINDER_PROPS,CONSERVATION_PROPS} from './elyndra-asset-catalog.js';
 import {ELYNDRA_CRAFT} from './craft-places.js';
 import {ARCHIPELAGO_PROPS,HARBOUR_PROPS} from './elyndra-scene-data.js';
-import {HARBOUR,HARBOUR_SPOTS} from './elyndra-harbour-data.js';
+import {HARBOUR,HARBOUR_SPOTS,ROOMS} from './elyndra-harbour-data.js';
 import {createHarbour} from './elyndra-harbour.js';
 import {OWNER,HOME} from './elyndra-catalog.js';
 import {createArchipelagoActivity} from './elyndra-archipelago-activity.js';
@@ -27,9 +28,14 @@ import {addXp} from './rpg.js';
 import {ui} from './ui.js';
 import {makeOwnedGround} from './ground.js';
 import {claimGround,groundRecord} from './vehicle-state.js';
-import {removeVehicle,placePlayer} from './player.js';
+import {removeVehicle,placePlayer,P} from './player.js';
 import {storeItem,takeStored} from './safehouse.js';
 import {linkNodes,populate} from './crowd.js';
+import {REEF_VILLAGE} from './elyndra-reef-village-data.js';
+// Rooms whose roofs keep the sun out: the harbour, Crownwater's reading hall and four open work rooms, the reef village.
+const ROOFED=[...Object.values(ROOMS).map(r=>({x:r.x,z:r.z,w:r.w,d:r.d,top:HARBOUR.y+r.h})),{x:0,z:-57,w:42,d:27,top:16,k:.8},
+ ...[[59,125,20,16,8],[63,149,26,17,8.5],[116,134,30,20,10.5],[131,160,24,16,7.5]].map(([x,z,w,d,h])=>({x,z,w,d,top:8+h,k:.8})),
+ ...[[347,226,20,18,4.1],[381,220,18,17,4.5],[372,241,18,13,3.55]].map(([x,z,w,d,h])=>({x,z,w,d,top:REEF_VILLAGE.y+h,k:.8}))];
 
 let cachedFlags,record;
 function flags(){if(cachedFlags!==G.flags||!record||G.flags.elyndra!==record){cachedFlags=G.flags;record=G.flags.elyndra=cleanElyndra(G.flags.elyndra);}return record;}
@@ -214,6 +220,7 @@ function relight(env,lights,scene3,low){harbour?.setPhase(env.t);const a=env.t*M
  lights.sun.color.copy(sky.sun);lights.sun.intensity=night>.7?1.15:(.6+2.8*sun)*(.25+.75*day);
  lights.hemi.color.copy(sky.top).lerp(sky.hor,.6);lights.hemi.groundColor.setHex(0x326859).multiplyScalar(1-.6*night);lights.hemi.intensity=1.12+1.5*night;
  if(low){lights.hemi.intensity*=1.15+.6*night;lights.sun.intensity*=1+.4*night;}
+ roomLight(ROOFED,P.pos,lights);
  env.fogCol.copy(sky.hor);scene3.fog.color.copy(env.fogCol);scene3.fog.density=.00055;scene3.environmentIntensity=.45;return 1+.15*night;}
  return {update,objective,marker,relight,refresh(){cachedFlags=null;airTraffic.refresh();dropRover();}};
 }

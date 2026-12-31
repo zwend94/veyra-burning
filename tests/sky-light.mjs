@@ -52,5 +52,13 @@ for (const file of readdirSync(new URL('../js/', import.meta.url)).filter(f => f
   const hit = late.exec(readFileSync(new URL('../js/' + file, import.meta.url), 'utf8'));
   assert(!hit, `${file}: joint width taken after the stagger: ${hit?.[0].slice(0, 120)}`);
 }
+// A roofed room gets warm lamp light at its centre, half of it in the doorway, none in the open or above the roof.
+{
+  const { roomLight } = await import('../js/sky-light.js'), room = { x: 0, z: 0, w: 10, d: 10, top: 5 }, blue = new THREE.Color(0x4f8f8f);
+  const at = (x, y) => { setSkyLight({ zenith: blue, horizon: blue, ground: blue }); const lights = { hemi: new THREE.HemisphereLight(0x4f8f8f, 0x326859, 1.1) }, k = roomLight([room], { x, y, z: 0 }, lights); return { k, warm: skyLight.ground.x > skyLight.ground.z, hemi: lights.hemi.intensity }; };
+  assert.deepEqual([at(0, 1).k, at(0, 1).warm], [1, true], 'a room is lit warm');
+  assert.ok(Math.abs(at(6.25, 1).k - .5) < 1e-9, 'the doorway eases');
+  for (const out of [at(9, 1), at(0, 6)]) assert.deepEqual([out.k, out.warm, out.hemi], [0, false, 1.1], 'the open air keeps the sky');
+}
 console.log('ok    shared sky light, planet skies by the hour, disposal and joint widths');
 process.exit(0);

@@ -23,7 +23,18 @@ export function setSkyLight({ zenith, horizon, ground, sun = UP, glow = null, gl
   skyLight.sun.x = sun.x; skyLight.sun.y = sun.y; skyLight.sun.z = sun.z;
 }
 export const studioLight = () => setSkyLight(STUDIO);
-studioLight();
+// A roofed room on a world with its own sky: the roof shuts out the sun, so lamps and warm walls must light it, not the
+// sky. rooms: [{ x, z, w, d, top, k? }] centre, size, roof height and strength. The light eases in over the last 2.5 m
+// outside the walls, so a doorway has no step. Call it after the world's own light.
+const ROOM = { zenith: new Color(0xe6d3bd), horizon: new Color(0xd0b69a), ground: new Color(0x66503c) };
+export const insideRoom = (r, p) => p.y > r.top ? 0 : (r.k ?? 1) * (1 - Math.min(1, Math.hypot(Math.max(0, Math.abs(p.x - r.x) - r.w / 2), Math.max(0, Math.abs(p.z - r.z) - r.d / 2)) / 2.5));
+export function roomLight(rooms, pos, lights) {
+  let k = 0; for (const r of rooms) k = Math.max(k, insideRoom(r, pos));
+  if (!k) return 0;
+  for (const n of ['zenith', 'horizon', 'ground']) { const a = skyLight[n], c = ROOM[n]; a.x += (c.r - a.x) * k; a.y += (c.g - a.y) * k; a.z += (c.b - a.z) * k; }
+  lights.hemi.color.lerp(ROOM.zenith, k); lights.hemi.groundColor.lerp(ROOM.ground, k); lights.hemi.intensity += (1.5 - lights.hemi.intensity) * k;
+  return k;
+}
 
 const GLSL = `
 uniform vec3 uSkyZenith, uSkyHorizon, uSkyGround, uSkyGlow, uSkySun;
