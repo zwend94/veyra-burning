@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased: Zenith Station deck interiors
+- Each of the five decks now has its own ceiling, walls, floor and hanging landmark: a freight hall, a neon arcade, a silver market, an ivory salon and a star-ceilinged observation hall.
+- Every merchant booth shows what it sells, and all ten public rooms are furnished.
+- New room names, deck directories and more light. Signs no longer read backwards from behind.
+- New furniture is solid. Saves, controls, shops and lifts are unchanged.
+
 ## Unreleased: Emberstrand Harbour on Elyndra
 - A new harbour town on Elyndra's volcanic shore, east of Cinder Steps: walk the causeway, land, or take a public ferry.
 - A public hall, a research station, a chandlery, a tea house and a loft you can buy, with residents who move through the day.

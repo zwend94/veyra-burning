@@ -1,5 +1,20 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Buildings and interiors pass, 2026-12-31
+
+Owner request: upgrade existing buildings, storefronts, facilities, residences and station interiors in bounded regional batches, without adding settlements until existing environments meet the Low standard. Branch `claude/modest-heisenberg-u5szzm`.
+
+**Batch 1, Zenith Station (not merged):** per-deck interiors, ten furnished rooms, eleven merchant displays, signs that read from both sides ([specification](docs/ZENITH_EXCHANGE.md#deck-interiors--2026-12-31), [QA](QA_REPORT.md#zenith-deck-interiors--2026-12-31)).
+
+**Recovery check:** every file added by #420, #451, #452, #469, #471, #485, #489, #490, #522, #524, #526, #527, #537 and #538 is on main (#451, #522 and #524 were closed and carried by #469, #526 and #528).
+
+**Audit of 98 places (screenshots, software renderer), remaining batches in priority order:**
+1. 21 of the 22 orbital facilities (all but Zenith) show the same hangar, corridor and back room from `buildDock` in `js/capitals.js`, differing only in tint. `buildDock` also builds the player's own capital ships, whose collision plans and budgets must not move.
+2. Kharuun frontier places (Reach, Glass, Redscar, Irongrave) are a pad and a shed; six Elyndra places share one pad-plaza-bench layout; the Chandra watershed hamlet is bare.
+3. Veyra interiors are furnished; Stillwater and Sumpward are very dark, the counter hall and Quiet Annex sparse.
+
+**Needs the interactivity owner:** Halden's laundry and key-cutting signs still advertise services that do not exist. No interaction, elevator, door or merchant was added by batch 1.
+
 ## Elyndra: Emberstrand Harbour, draft PR #538, 2026-12-30
 
 Branch `claude/elyndra-emberstrand-harbour`. A walk-in harbour settlement east of Cinder Steps with five furnished rooms, six residents and four daily activities ([Elyndra](docs/ELYNDRA.md#emberstrand-harbour--a-working-quay-on-the-volcanic-archipelago), [QA](QA_REPORT.md#emberstrand-harbour-elyndra--2026-12-30)). Elyndra-only code; no shared engine, asset manifest or transport changes. Integration checkpoint: resident talk handles now follow the visible four-rig budget, the real inbound ferry and residence use a unique harbour recovery place with the existing Silent Basin craft pad, and both desktop and touch ferry→Continue tests pass. Combined-main native package, Chandra towns and harbour checks pass. Actual desktop and touch harbour route, delivery, saved receipt/Continue and fourteen fixed resource views pass; matched Low review shows the causeway, quay and interiors replacing open sea. Exact hosted acceptance remains pending; not merged or deployed.

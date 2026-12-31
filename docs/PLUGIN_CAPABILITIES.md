@@ -87,6 +87,10 @@ fal and Magnific were not among this session's tools, and no paid generation was
 
 fal, Magnific and Blender were not available to this session; no paid call was made. Ship interiors and fittings are native geometry ([justification](ASSET_UTILIZATION.md#free-resource-justification-capital-fittings)). Subagents: two Haiku scouts for history and free assets, one `visual-critic` review of Low-quality captures.
 
+## Zenith deck interiors — 2026-12-31
+
+No generator plugin was called: Meshy, fal and Magnific need paid spend that is not approved, and Blender is not installed in this cloud container. The geometry is native `Kit` code that reuses the licensed booth model already placed. GitHub work used `gh` and git.
+
 ## Historical audit — 2026-12-27
 
 The following records preserve prior evidence. They are not current connection/balance/quota assertions. The former procedural-first policy is superseded by root AGENTS.md; validation requirements remain binding.
