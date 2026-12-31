@@ -104,4 +104,15 @@ const guns = paid.filter(([, m]) => m.gun).map(([id]) => [id, F.rating(F.spec(VE
 ok(guns.every(([, d]) => d >= 80 && d <= 135), 'gun damage per second stays in one band ' + JSON.stringify(guns));
 ok(F.cleanShip({ mods: { armour: 'bulwark' } }, ['bulwark'], 0, 'stiletto').mods.armour === 'guard' && F.cleanShip({ mods: { armour: 'bulwark' } }, ['bulwark'], 0, 'mule').mods.armour === 'bulwark', 'a fitting that does not mount on a hull falls back to stock');
 ok(F.cleanShip({ mods: { weapon: 'lance' } }, ['lance']).mods.shield === 'barrier', 'an old four-slot fitting fills the new slots with stock');
+
+// fitted parts are visible: every gun has its own art, stock stays the stock model, and the budget holds
+const { GUN_ART } = await import(new URL('js/ship-fittings-art.js', root));
+ok(paid.filter(([, m]) => m.gun).every(([id]) => GUN_ART.includes(id)), 'every purchasable gun has a model');
+ok(buildShip('kestrel', F.look(F.blank())).children[0].geometry === buildShip('kestrel').children[0].geometry, 'a stock fitting draws the stock model');
+for (const t of ['kestrel', 'stiletto', 'mule', 'heron']) {
+  const stock = buildShip(t).children[0].geometry;
+  const worst = paid.filter(([, m]) => m.gun).map(([id]) => { const s = buildShip(t, { mods: { weapon: id, armour: 'ramprow', shield: 'deepwell', sensors: 'farscan' } }), g = s.children[0].geometry; g.computeBoundingBox();
+    return { grew: g.attributes.position.count > stock.attributes.position.count, tris: (g.attributes.position.count + s.children[1].geometry.attributes.position.count) / 3, low: g.boundingBox.min.y }; });
+  ok(worst.every(w => w.grew && w.tris < 7500 && w.low > -VEH[t].rest - .05), `${t}: fitted parts show, at most ${Math.max(...worst.map(w => w.tris))} triangles, nothing below the skids`);
+}
 console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);

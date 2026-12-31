@@ -7,6 +7,7 @@ import {mountLegacyFidelity,LEGACY_SHIP_DETAIL_TYPES,buildOwnedLegacyCar,LEGACY_
 import {buildMuleBody} from './mule-model.js';
 import {createFigureBufferPool} from './figure-buffer-pool.js';
 import { craftMaterial } from './ship-finish.js';
+import { dressFittings, visibleFit } from './ship-fittings-art.js';
 
 const H = Math.PI / 2;
 const BK = 0x14151b, GL = 0x17323f, WHITE = 0xf2f0ea, RED = 0xff3b30, LAMP = 0xfff1cc;
@@ -574,13 +575,16 @@ export function buildShip(type, opt = {}) {
   const own = PLAYER[type], paint = own ? (((opt.paint | 0) % PAINT.length) + PAINT.length) % PAINT.length : 0, perm = own && PATTERNS[opt.pattern | 0]?.[1];
   const custom = own && (opt.colors || (opt.pattern | 0) > 0), cols = custom ? (base => perm.map(i => base[i]))(opt.colors ? [...opt.colors, PAINT[paint][3]] : PAINT[paint]) : PAINT[paint];
   const quality = DETAIL_TYPES.has(type) ? vehicleVisualQuality(opt.quality) : null;
-  const key = (custom ? type + ':' + cols.join(',') : type + paint) + (quality === null ? '' : ':q'+quality);
+  // fitted parts are drawn too; they share the bounded cache with custom paint
+  const fit = own ? visibleFit(opt.mods) : null, temp = custom || !!fit;
+  const key = (custom ? type + ':' + cols.join(',') : type + paint) + (quality === null ? '' : ':q'+quality) + (fit ? ':' + Object.values(fit).join('.') : '');
   let geo = cache.get(key);
-  if (geo && custom) { cache.delete(key); cache.set(key, geo); }
+  if (geo && temp) { cache.delete(key); cache.set(key, geo); }
   if (!geo) {
     const k = new Kit(); build[type](k, cols, custom ? 1 : paint, quality ?? undefined);
-    geo = { ...internVehicleGeometry(k), custom }; cache.set(key, geo);
-    if (custom) { const c = [...cache].filter(([, g]) => g.custom); if (c.length > CUSTOM) { const [k0, g0] = c[0]; cache.delete(k0); g0.lit.dispose(); g0.glow.dispose(); } }
+    if (fit) dressFittings(k, VEH[type], fit, buildShip(type, { ...opt, mods: null }).userData.lit.geometry);
+    geo = { ...internVehicleGeometry(k), custom: temp }; cache.set(key, geo);
+    if (temp) { const c = [...cache].filter(([, g]) => g.custom); if (c.length > CUSTOM) { const [k0, g0] = c[0]; cache.delete(k0); g0.lit.dispose(); g0.glow.dispose(); } }
   }
   const g = new THREE.Group(), lit = new THREE.Mesh(geo.lit, BIG[type] ? mats.hull : own ? craftMaterial : mats.lit), glow = new THREE.Mesh(geo.glow, mats.glow);
   lit.castShadow = lit.receiveShadow = true; g.add(lit, glow); g.userData = { type, paint, lit, glow, ...(quality === null ? {} : {quality}) };

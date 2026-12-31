@@ -116,7 +116,7 @@ const GUN0 = spec({ guns: [] }).gun;
 // custom: { spec, model } lets a registered transport model fly on an existing hull's handling (transport-runtime.js)
 export function makeVehicle(type, zone, pos, yaw, owned = false, car = null, custom = null) {
   const fitted = owned && !car && fitOf(G, type), base = car ? carSpec(car.model) : spec(VEH[type], fitted), D = { ...TUNING, ...base, ...custom?.spec }, u = G.upgrades, g = new THREE.Group();
-  const appearance=fitted?look(fitted):{paint:Math.abs(Math.round(pos.x*7))%5},visualLook={...appearance,colors:appearance.colors?.slice()||null};
+  const appearance=fitted?look(fitted):{paint:Math.abs(Math.round(pos.x*7))%5},visualLook={...appearance,colors:appearance.colors?.slice()||null,mods:appearance.mods?{...appearance.mods}:null};
   const inner=car?buildCar(car.model,car.color):custom?custom.model:buildShip(type,visualLook);g.add(inner);
   if (fitted) setHoldBonus(D.hold);
   const fit = { hull: owned ? stat('shipHull', 1) : 1, shield: owned ? stat('shipShield', 1) : 1 };

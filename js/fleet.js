@@ -77,7 +77,7 @@ export function cleanFleet(f, owned = [], preset = 0, unlocked = []) {
 }
 // The fitting of a ship in state g ({fleet, mods, paint}), made on first use
 export function fitOf(g, type) { g.fleet ||= {}; g.mods ||= []; return (g.fleet[type] ||= blank(g.paint | 0)); }
-export const look = c => ({ paint: c?.preset | 0, colors: c?.colors || null, pattern: c?.pattern | 0 });
+export const look = c => ({ paint: c?.preset | 0, colors: c?.colors || null, pattern: c?.pattern | 0, mods: c?.mods || null });
 
 // Flight and combat numbers of hull `base` (a VEH entry) with fitting c (or none, for stock)
 export function spec(base, c) {

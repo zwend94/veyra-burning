@@ -2,7 +2,7 @@
 
 ## Player spacecraft programme: fittings, 2026-12-31
 
-Branch `claude/funny-meitner-10jhkh`. Catalogue data is `js/ship-modules.js`; flight tunables are `TUNING` in `js/fleet.js`, read by `js/player.js`. Add a fitting by adding one entry and stocking it in `js/merchants.js`; `node tests/fleet.mjs` fails one that changes nothing. Draft #547 (capital helm and interiors) is left for Dot; this work touches none of its files except shared documents. Hull finish and plume are `js/ship-finish.js`; per-class cockpits are `js/cockpits.js`. Next: hull geometry, landing gear and exterior lights per yard, then capital exteriors (not the files in #547).
+Branch `claude/funny-meitner-10jhkh`. Catalogue data is `js/ship-modules.js`; flight tunables are `TUNING` in `js/fleet.js`, read by `js/player.js`. Add a fitting by adding one entry and stocking it in `js/merchants.js`; `node tests/fleet.mjs` fails one that changes nothing. Draft #547 (capital helm and interiors) is left for Dot; this work touches none of its files except shared documents. Hull finish and plume are `js/ship-finish.js`; per-class cockpits are `js/cockpits.js`; visible fitted parts are `js/ship-fittings-art.js`. Next: hull geometry, landing gear and exterior lights per yard, then capital exteriors (not the files in #547).
 
 ## Environment prop fidelity, batch 2, PR #569, 2026-12-31
 

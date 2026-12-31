@@ -143,7 +143,7 @@ export function openHangar(tab = 'fleet') {
 
   function side_() {
     const k = view.sel, c = cfg(), d = view.tab === 'paint' ? draft() : null;
-    pv.r?.show(k, d ? look(d) : c ? look(c) : { paint: 0 });
+    pv.r?.show(k, d ? look({ ...d, mods: c.mods }) : c ? look(view.try || c) : { paint: 0 });
     stats.textContent = ''; const r = numbers(k, view.try || c), base = view.try ? numbers(k, c) : null;
     $('h3', '', stats, `${VEH[k].name}${k === G.ship ? ' (on the pad)' : owns(k) ? '' : ' (for sale)'}`);
     $('p', 'note', stats, VEH[k].desc);
