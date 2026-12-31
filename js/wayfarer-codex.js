@@ -39,7 +39,7 @@ const place=(zone,id,label)=>Object.freeze({zone,id,label});
 const P=Object.freeze({
  halden:place('city','halden','Halden Terrace'),glass:place('city','glass','Glass Market'),canopy:place('city','canopy','Canopy Gardens'),sump:place('city','sump','The Sump'),footings:place('city','braxton-golf',"Braxton's Mini Golf"),concord:place('city','concord','Concord of Measures'),anchorage:place('city','anchorage','The Anchorage'),collegium:place('city','collegium','Orrery Collegium'),legation:place('city','legation','Legation Terraces'),keelside:place('city','keelside','Keelside'),pier:place('city','pier','Lantern Pier'),foundry:place('city','foundry','Ember Foundry'),
  cinder:place('space','cinder','Cinder Dock'),zenith:place('space','zenith','The Zenith Exchange'),patience:place('space','patience','Long Patience'),belt:place('space','belt','Karrow Belt'),
- ashwater:place('kharuun','ashwater','Ashwater'),wells:place('kharuun','wells','Verdant Wells'),mast:place('kharuun','mast','Condenser Mast'),reach:place('kharuun','reach','Forgotten Reach'),redscar:place('kharuun','redscar','Redscar'),irongrave:place('kharuun','irongrave','Irongrave'),dry:place('kharuun-orbit','dry-measure','Dry Measure'),copper:place('kharuun-orbit','copper-ledger','Copper Ledger'),
+ ashwater:place('kharuun','ashwater','Ashwater'),wells:place('kharuun','wells','Verdant Wells'),mast:place('kharuun','mast','Condenser Mast'),reach:place('kharuun','reach','Forgotten Reach'),redscar:place('kharuun','redscar','Redscar Canyon'),irongrave:place('kharuun','irongrave','Irongrave'),dry:place('kharuun-orbit','dry-measure','Dry Measure'),copper:place('kharuun-orbit','copper-ledger','Copper Ledger'),
  crownwater:place('elyndra','crownwater','Crownwater'),shattered:place('elyndra','shattered-coast','Shattered Coast'),openwater:place('elyndra-orbit','open-water-station','Open Water Observatory'),chart:place('elyndra-orbit','chart-assembly','Chart Assembly'),
  votive:place('chandra','chandra-votive','Votive Capital'),orchard:place('chandra','chandra-orchard','Orchard Rise'),sevenbridge:place('chandra','chandra-sevenbridge','Sevenbridge'),parallax:place('chandra-orbit','chandra-parallax','Parallax Station'),
  glassmere:place('habes','glassmere','Glassmere'),silverfall:place('habes','silverfall','Silverfall Retreat'),marrowlight:place('habes-orbit','marrowlight-exchange','Marrowlight Exchange'),
@@ -311,9 +311,11 @@ export function wayfarerCodexEntry(id,context={}){return codexEntries(context).f
 // then title/word prefix, then metadata. Same-region available results win ties.
 const norm=s=>text(s).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}\s-]+/gu,' ').replace(/\s+/g,' ').trim();
 function rankRow(r,q,words,c){
- const title=norm(r.title),tags=norm(r.tags),category=norm(labels[r.category]),fields=[title,tags,category,norm(r.summary),...r.prerequisites.map(norm),...r.controls.map(norm),norm(r.waypoint?.label)];
- if(words.some(w=>!fields.some(f=>f.includes(w))))return -Infinity;
- let score=0;if(q){if(title===q)score+=200;else if(title.startsWith(q))score+=80;else if(title.includes(q))score+=45;for(const w of words){if(title.split(' ').includes(w))score+=15;else if(title.includes(w))score+=8;if(tags.includes(w))score+=5;if(category.includes(w))score+=2;}}
+ let score=0;if(q){
+ const title=norm(r.title),tags=norm(r.tags),category=norm(labels[r.category]),primary=[title,tags,category];
+ const unmatched=words.filter(w=>!primary.some(f=>f.includes(w)));
+ if(unmatched.length){const secondary=[norm(r.summary),...r.prerequisites.map(norm),...r.controls.map(norm),norm(r.waypoint?.label)];if(unmatched.some(w=>!secondary.some(f=>f.includes(w))))return -Infinity;}
+ if(q){if(title===q)score+=200;else if(title.startsWith(q))score+=80;else if(title.includes(q))score+=45;for(const w of words){if(title.split(' ').includes(w))score+=15;else if(title.includes(w))score+=8;if(tags.includes(w))score+=5;if(category.includes(w))score+=2;}}}
  if(r.status==='available')score+=10;if(r.status==='undiscovered')score-=15;if(r.waypoint?.zone===c.zone)score+=6;
  return score;
 }
