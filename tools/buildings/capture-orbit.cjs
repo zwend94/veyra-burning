@@ -15,7 +15,8 @@ const fs = require('fs'), path = require('path'), { open } = require('../../test
     const list = await page.evaluate(async q => {
       const { G } = VB;
       G.story = 99; G.flags.orbit = 1; G.quality = q;
-      return G.places.filter(p => p.cap && p.mouth && !p.noHangar).map(p => ({ id: p.id, zone: p.zone }));
+      // the ceremonial yacht offers no ship storage but is a public dock like the rest
+      return G.places.filter(p => p.cap && p.mouth && (!p.noHangar || p.id === 'habes-ceremonial-yacht')).map(p => ({ id: p.id, zone: p.zone }));
     }, Number(quality));
     const want = ids === 'all' ? list : list.filter(f => ids.split(',').includes(f.id));
     const rows = [];
