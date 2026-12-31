@@ -592,12 +592,18 @@ CC0 Kenney Car Kit and Space Kit models ([intake recipe](../tools/intake/README.
 | `ground-circuit-racer` | Mounted | Circuit racer, [20,95]; 696 triangles / 1 draws. |
 | `ground-circuit-racer-medium` | Mounted | Near-field detail of `ground-circuit-racer`: Circuit racer, [20,95]; 1293 triangles / 1 draws. |
 | `ground-circuit-racer-high` | Mounted | Near-field detail of `ground-circuit-racer`: Circuit racer, [20,95]; 2059 triangles / 1 draws. |
-| `speeder-runabout` | Mounted | Runabout speeder, [-40,125]; 271 triangles / 2 draws. |
+| `speeder-runabout` | Mounted | Runabout speeder, Chandra [-40,125]; 371 triangles / 2 draws; adapted original CC0 hull, same placement. |
+| `speeder-runabout-medium` | Mounted | Native near-field Medium detail of `speeder-runabout`, Chandra [-40,125]; 431 triangles / 2 draws; unchanged placement and collision. |
+| `speeder-runabout-high` | Mounted | Native near-field High detail of `speeder-runabout`, Chandra [-40,125]; 591 triangles / 2 draws; unchanged placement and collision. |
 | `speeder-wing` | Mounted | Wing speeder, [-48,40]; 261 triangles / 2 draws. |
 | `speeder-twin` | Mounted | Twin-boom speeder, [440,-400]; 280 triangles / 2 draws. |
 | `speeder-heavy` | Mounted | Heavy speeder, [775,-610]; 314 triangles / 2 draws. |
-| `speeder-dart` | Mounted | Dart racer, [399,284]; 267 triangles / 2 draws. |
-| `speeder-cargo` | Mounted | Cargo skiff, [1874,587]; 260 triangles / 2 draws. |
+| `speeder-dart` | Mounted | Dart racer, Habes [399,284]; 417 triangles / 2 draws; adapted original CC0 hull, same placement. |
+| `speeder-dart-medium` | Mounted | Native near-field Medium detail of `speeder-dart`, Habes [399,284]; 547 triangles / 2 draws; unchanged placement and collision. |
+| `speeder-dart-high` | Mounted | Native near-field High detail of `speeder-dart`, Habes [399,284]; 697 triangles / 2 draws; unchanged placement and collision. |
+| `speeder-cargo` | Mounted | Cargo skiff, Kharuun [1874,587]; 390 triangles / 2 draws; adapted original CC0 hull, same placement. |
+| `speeder-cargo-medium` | Mounted | Native near-field Medium detail of `speeder-cargo`, Kharuun [1874,587]; 490 triangles / 2 draws; unchanged placement and collision. |
+| `speeder-cargo-high` | Mounted | Native near-field High detail of `speeder-cargo`, Kharuun [1874,587]; 630 triangles / 2 draws; unchanged placement and collision. |
 | `speeder-freighter` | Mounted | Cargo hopper, [560,430]; 365 triangles / 2 draws. |
 | `speeder-miner` | Mounted | Mining skiff, [500,374]; 380 triangles / 2 draws. |
 

@@ -1317,7 +1317,15 @@
   },
   "speeder-runabout": {
     "status": "Mounted",
-    "locations": "Runabout speeder, [-40,125]; 271 triangles / 2 draws."
+    "locations": "Runabout speeder, Chandra [-40,125]; 371 triangles / 2 draws; adapted original CC0 hull, same placement."
+  },
+  "speeder-runabout-medium": {
+    "status": "Mounted",
+    "locations": "Native near-field Medium detail of `speeder-runabout`, Chandra [-40,125]; 431 triangles / 2 draws; unchanged placement and collision."
+  },
+  "speeder-runabout-high": {
+    "status": "Mounted",
+    "locations": "Native near-field High detail of `speeder-runabout`, Chandra [-40,125]; 591 triangles / 2 draws; unchanged placement and collision."
   },
   "speeder-wing": {
     "status": "Mounted",
@@ -1333,11 +1341,27 @@
   },
   "speeder-dart": {
     "status": "Mounted",
-    "locations": "Dart racer, [399,284]; 267 triangles / 2 draws."
+    "locations": "Dart racer, Habes [399,284]; 417 triangles / 2 draws; adapted original CC0 hull, same placement."
+  },
+  "speeder-dart-medium": {
+    "status": "Mounted",
+    "locations": "Native near-field Medium detail of `speeder-dart`, Habes [399,284]; 547 triangles / 2 draws; unchanged placement and collision."
+  },
+  "speeder-dart-high": {
+    "status": "Mounted",
+    "locations": "Native near-field High detail of `speeder-dart`, Habes [399,284]; 697 triangles / 2 draws; unchanged placement and collision."
   },
   "speeder-cargo": {
     "status": "Mounted",
-    "locations": "Cargo skiff, [1874,587]; 260 triangles / 2 draws."
+    "locations": "Cargo skiff, Kharuun [1874,587]; 390 triangles / 2 draws; adapted original CC0 hull, same placement."
+  },
+  "speeder-cargo-medium": {
+    "status": "Mounted",
+    "locations": "Native near-field Medium detail of `speeder-cargo`, Kharuun [1874,587]; 490 triangles / 2 draws; unchanged placement and collision."
+  },
+  "speeder-cargo-high": {
+    "status": "Mounted",
+    "locations": "Native near-field High detail of `speeder-cargo`, Kharuun [1874,587]; 630 triangles / 2 draws; unchanged placement and collision."
   },
   "speeder-freighter": {
     "status": "Mounted",
