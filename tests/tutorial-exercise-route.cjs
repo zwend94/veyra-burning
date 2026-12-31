@@ -27,6 +27,9 @@ module.exports=async(p,phone,site)=>{
     const prompt=await p.evaluate(async()=>{const {interaction}=await import('/js/player.js');return interaction()?.t;});
     p.ok(prompt===label,'existing real counter reachable: '+label);
     await use();await p.waitForSelector('.sheeted.shop');
+    // Existing sheets ignore click events within the first 180 ms so the
+    // opening tap cannot also buy or change tabs. Wait past that guard.
+    await p.waitForTimeout(240);
   };
   const key=k=>press(p.locator('.sheeted [data-k="'+k+'"]').first());
   const gearKey=k=>press(p.locator('.char [data-k="'+k+'"]').first());
@@ -39,7 +42,7 @@ module.exports=async(p,phone,site)=>{
   });
   await openPractice();
   p.ok(await dialog.locator('[data-exercise]').count()===6,'all six bounded interactive practice tasks visible');
-  await p.shot('wayfarer-practice-'+(phone?'phone':'desktop'));
+  if(!process.env.NO_SHOTS)await p.shot('wayfarer-practice-'+(phone?'phone':'desktop'));
   await start('waypoint');
   await dialog.getByRole('searchbox').fill('flight');await p.waitForTimeout(200);
   await press(dialog.getByRole('button',{name:'Set waypoint',exact:true}).first());
@@ -64,7 +67,9 @@ module.exports=async(p,phone,site)=>{
   await key('row-repair_kit');await key('do-buy');
   const bought=await getMoney();p.ok(bought<initial.credits,'merchant purchase spends ordinary credits');
   await key('close');await finish('buy');await start('sell');await dialog.waitFor({state:'hidden'});
-  await shop("Browse Odessa's parts stores");await key('tab-sell');await key('row-repair_kit');await key('do-sell');
+  await shop("Browse Odessa's parts stores");await key('tab-sell');
+  await p.waitForSelector('.sheeted [data-k="tab-sell"][aria-pressed="true"]');
+  await key('row-repair_kit');await key('do-sell');
   const sold=await getMoney();p.ok(sold>bought&&sold<initial.credits,'merchant sale returns normal proceeds below purchase price');
   await key('close');await finish('sell');await start('craft');await dialog.waitFor({state:'hidden'});
   await shop("Work at Odessa's bench");await key('row-cord_grip');await key('do-craft');
