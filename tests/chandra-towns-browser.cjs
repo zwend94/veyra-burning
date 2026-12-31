@@ -2,8 +2,11 @@
 // input, buy from a keeper, take and deliver a parcel, stay inside the shared
 // budget, reload, and see the town released behind the visitor.
 // node tests/chandra-towns-browser.cjs [touch]
-const touch = process.argv[2] === 'touch', tag = 'chandra-towns-' + (touch ? 'touch' : 'desktop');
+const touch = process.argv[2] === 'touch', path = require('path'), tag = 'chandra-towns-' + (touch ? 'touch' : 'desktop');
 require('./lib.cjs').run(async p => {
+  // On touch every movement key the walker asks for becomes the left thumb-stick (tests/touchbot.js).
+  if (touch) await p.addScriptTag({ path: path.join(__dirname, 'touchbot.js') });
+  await p.evaluate(() => { window.moveKeys = 0; addEventListener('keydown', e => { if (/^Key[WASD]$/.test(e.code)) window.moveKeys++; }, true); });
   const act = async () => { if (touch) await p.tap('[data-act="act"]'); else await p.keyboard.press('KeyE'); await p.sim(.2); };
   const talk = p.locator('.talk');
   const pick = async text => { const b = talk.locator('.opts button').filter({ hasText: text }), next = talk.getByRole('button', { name: 'Next', exact: true }); for (let i = 0; i < 8 && !await b.isVisible(); i++) { if (await next.isVisible()) await (touch ? next.tap() : next.click()); await p.waitForTimeout(120); } await (touch ? b.first().tap() : b.first().click()); await p.sim(.2); };
@@ -32,6 +35,13 @@ require('./lib.cjs').run(async p => {
   p.ok(round && round.length === 3, 'took a parcel round ' + JSON.stringify(round));
   await shut();
   p.ok(await p.evaluate(() => !VB.ui.isOpen()), 'dialogue closed');
+  // The civic campaign is under way too: far from a stop it keeps the tracker, beside one the errand takes it.
+  const tracker = () => p.evaluate(async () => (await import('/js/universe.js')).localCampaignFor('chandra').objective()?.title);
+  await settle([0, -300]); const civic = await tracker();
+  p.ok(civic && civic !== 'Votive Post', 'far from the errand the tracker still shows the civic campaign: ' + civic);
+  const stop = await p.evaluate(async id => (await import('/js/chandra-towns-data.js')).drop(id).at, round[0]);
+  await settle([stop[0], stop[1] + 6]);
+  p.ok(await tracker() === 'Votive Post', 'beside the next stop the tracker shows the errand');
   const drop = await p.evaluate(async id => (await import('/js/chandra-towns-data.js')).drop(id).at, round[0]);
   const paid = await p.evaluate(() => VB.G.credits); await settle([drop[0], drop[1] + 1.3]); await act();
   p.ok(await p.evaluate(() => VB.G.credits) > paid && await p.evaluate(() => VB.G.flags.chandraTowns.post.done > 0), 'delivered the first parcel and was paid');
@@ -52,6 +62,21 @@ require('./lib.cjs').run(async p => {
   p.ok(saved, 'town work is in the save');
   await p.evaluate(async () => { await VB.spawnAt('chandra-glasswood', 'chandra'); for (let i = 0; i < 40; i++) VB.step(1 / 30); VB.draw(); });
   p.ok(await p.evaluate(() => { let n = 0; VB.scene.traverse(o => { if (o.name === 'Chandra town votive') n++; }); return n === 0; }), 'Votive is released from the far side of the valley');
+  const walkedByStick = await p.evaluate(() => ({ stick: window.B.used?.stick || 0, keys: window.moveKeys }));
+  // Memory across repeated visits: forced collection, then heap plus backing stores, in MB.
+  const cdp = await p.context().newCDPSession(p); await cdp.send('HeapProfiler.enable');
+  const held = async at => { await settle(at); await p.evaluate(() => VB.draw()); for (let i = 0; i < 2; i++) await cdp.send('HeapProfiler.collectGarbage'); const h = await cdp.send('Runtime.getHeapUsage'), g = await stats(); return { mb: Math.round((h.usedSize + (h.backingStorageSize || 0)) / 1048576), geometries: g.geometries, textures: g.textures }; };
+  const rounds = [];
+  for (let i = 0; i < 3; i++) rounds.push({ votive: await held([0, 110]), orchard: await held([-318, 238]), lakecrest: await held([291.6, -200]), away: await held([0, -520]) });
+  console.log('memory ' + JSON.stringify(rounds));
+  const last = rounds.at(-1), first = rounds[0];
+  p.ok(last.away.mb - first.away.mb <= 6 && last.away.geometries <= first.away.geometries + 2 && last.away.textures <= first.away.textures + 1, 'three tours of the towns leave no growth behind');
+  p.ok(Math.max(...rounds.flatMap(r => Object.values(r).map(v => v.mb))) <= 190, 'held memory in the towns stays under the live ceiling of 190 MB');
+  // Leaving Chandra altogether unmounts the surface: no town geometry and none of the sixteen rigs stay behind.
+  const gone = await p.evaluate(async () => { const { localCampaignFor } = await import('/js/universe.js'); await VB.spawnAt('halden', 'city'); for (let i = 0; i < 40; i++) VB.step(1 / 30); VB.draw(); let towns = 0; VB.scene.traverse(o => { if (o.name?.startsWith('Chandra town')) towns++; }); return { towns, errand: localCampaignFor('chandra').objective() ?? null, zone: VB.G.zone }; });
+  p.ok(gone.zone === 'city' && gone.towns === 0 && gone.errand === null, 'leaving Chandra releases the towns and their tracker ' + JSON.stringify(gone));
+  await p.evaluate(async () => { await VB.spawnAt('chandra-votive', 'chandra'); for (let i = 0; i < 20; i++) VB.step(1 / 30); VB.G.last = 'chandra-votive'; VB.G.lastZone = 'chandra'; VB.G.api.save(); });
   await p.reload(); await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 }); const cont = p.getByRole('button', { name: /continue/i }).first(); await (touch ? cont.tap() : cont.click()); await p.waitForTimeout(900); await p.sim(.5);
   p.ok(await p.evaluate(() => VB.G.zone === 'chandra' && VB.G.flags.chandraTowns?.post.parcels?.length === 3 && VB.G.flags.chandraTowns.post.done > 0), 'the round survives reload');
+  if (touch) { p.ok(walkedByStick.stick === 1 && walkedByStick.keys === 0, 'every leg was walked with the touch stick, no movement keys ' + JSON.stringify(walkedByStick)); }
 }, { w: touch ? 844 : 960, h: touch ? 390 : 540, touch, tap: touch, freePointer: true });

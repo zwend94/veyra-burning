@@ -9,7 +9,7 @@ Software-rendered Chromium (SwiftShader) in a cloud container, no physical devic
 | Orchard Rise | 98 / 174 / 83 / 34 | 84 / 144 / 83 / 15 |
 | Lakecrest | 114 / 142 / 84 / 34 | 99 / 126 / 83 / 15 |
 
-`tests/chandra-towns.mjs` passed: rules, damaged and old saved records, collision of doors, counters and walks, every service, save and Continue, release. Heap was not measured by these checks. Natural-play, real-phone and controller acceptance remain open.
+`tests/chandra-towns.mjs` passed: rules, damaged and old saved records, collision of doors, counters and walks, every service, save and Continue, release. Held memory after forced collection (heap plus backing stores) over three tours of the towns: desktop 149 to 153 MB, touch 144 to 146 MB, no growth between tours; leaving Chandra removed every town object. The touch run walks with the on-screen stick and sends no movement keys. A campaign step and a parcel round tracked together keep the campaign objective away from the errand stop. Natural-play, real-phone and controller acceptance remain open.
 
 ## Capital fleet and civilian orbits — 2026-12-30
 

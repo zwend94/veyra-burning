@@ -114,8 +114,10 @@ export function mount({scope,root,acquire:acquireSurface,catalog,parts}){
       mountCarriage();
       if(board)board.pos.copy(carriage.parked?carriage.pos:V3(1e6,0,1e6));
     },
-    objective:()=>nearSeven()||towns.objective()||campaign.objective()||northern.objective()||seven.objective(),
-    marker:()=>(nearSeven()?seven.marker():null)||towns.marker()||campaign.marker()||northern.marker()||seven.marker(),
+    // A town errand leads only beside its next stop; otherwise the civic
+    // campaigns keep the tracker, and it returns when they have nothing to say.
+    objective:()=>nearSeven()||towns.objective(true)||campaign.objective()||northern.objective()||seven.objective()||towns.objective(),
+    marker:()=>(nearSeven()?seven.marker():null)||towns.marker(true)||campaign.marker()||northern.marker()||seven.marker()||towns.marker(),
     relight(env,lights,s){seven.light(env);towns.light(env);return scene.light(env,lights,s)??1;},
   };
 }

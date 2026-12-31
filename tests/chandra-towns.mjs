@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 // Chandra's working towns: catalogue records, day rules, every door and walk
 // against the built collision, and each service played through its real handle.
 // node tests/chandra-towns.mjs
@@ -105,6 +106,10 @@ for(const q of handles)for(const at of older)assert.ok(Math.hypot(q.pos.x-at[0],
 for(const id of Object.keys(D.SHOP)){use(D.counterFront(id),/Talk to/);pick(/^Browse/);assert.equal(shopped,D.SHOP[id]);assert.ok(listing(D.SHOP[id]).length>=4,id+" "+JSON.stringify(listing(D.SHOP[id]).map(r=>r.id)));}
 use(D.counterFront('dispensary'),/Odile/);pick(/public dressing/);assert.equal(healed,1);use(D.counterFront('dispensary'),/Odile/);assert.ok(menu.opts.find(o=>/dressing/.test(o.t)).off);
 let before=G.credits;use(D.counterFront('post'),/Ilan/);pick(/parcel round/);assert.ok(towns_().post.parcels);assert.equal(live.objective().title,'Votive Post');
+// Concurrent objectives: an errand takes the shared tracker only beside a stop.
+go([0,-300]);assert.equal(live.objective(true),null,'a far errand leaves the tracker to the civic campaign');assert.equal(live.marker(true),null);assert.equal(live.objective().title,'Votive Post','and is still there when the campaign has nothing to say');
+for(const id of towns_().post.parcels){const d=D.drop(id);go(d.at);assert.equal(live.objective(true).title,'Votive Post');assert.ok(live.marker(true).text!==null&&live.marker(true).pos.distanceTo(V3(d.at[0],height(...d.at),d.at[1]))<.1,'the nearest stop is marked: '+id);}
+{const rt=fs.readFileSync(new URL('../js/chandra-runtime.js',import.meta.url),'utf8');for(const [name,first] of [['objective','towns.objective(true)||campaign.objective()'],['marker','towns.marker(true)||campaign.marker()']])assert.ok(rt.includes(first),name+' order in the mounted runtime');}
 for(const id of towns_().post.parcels){const d=D.drop(id);assert.ok(live.marker().pos.distanceTo(V3(d.at[0],height(...d.at),d.at[1]))>=0);use(d.at,/Deliver/);}
 assert.equal(G.credits-before,D.PARCEL_PAY*3+D.ROUND_BONUS);assert.equal(towns_().post.parcels,null);assert.equal(live.objective(),null);
 before=G.credits;use(D.counterFront('press'),/Hollis/);pick(/pick the raised beds/);

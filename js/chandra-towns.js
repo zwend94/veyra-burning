@@ -24,7 +24,7 @@ import { W as sevenPoint } from './chandra-seven-data.js';
 
 export const LAMP_BOX = sevenPoint(-22, -142);
 const ground = ([x, z]) => V3(x, height(x, z), z);
-const RIG_RANGE = 55, WALK_SPEED = 1.25, SNAP_RANGE = 80;
+const RIG_RANGE = 55, WALK_SPEED = 1.25, SNAP_RANGE = 80, TRACK_RANGE = 45;
 const SUPPER_DISHES = ['steam_bun', 'chandra_meal', 'chandra_ration', 'sunfruit', 'compass_pie', 'saltroot_stew', 'smoked_eel', 'noodle_bowl'];
 const PRICED = ['medkit', 'repair_kit', 'weave_fibre', 'circuit', 'sunfruit', 'steam_bun'];
 const bits = n => n.toString(2).replace(/0/g, '').length;
@@ -199,18 +199,24 @@ export function createChandraTowns(root) {
     g.position.y = height(g.position.x, g.position.z);
   }
 
+  // The errand's nearest unfinished stop. The shared tracker is one line, so an
+  // errand takes it from the civic campaign only when its stop is close by.
+  const where = () => (G.mode === 'foot' || !G.veh ? G.player?.pos : G.veh.pos);
+  const off = ([x, z]) => { const me = where(); return me ? Math.hypot(me.x - x, me.z - z) : Infinity; };
+  const nearest = list => list.reduce((best, e) => (!best || off(e.at) < off(best.at) ? e : best), null);
   const next = () => {
     const s = state(), p = s.post;
-    if (p.parcels) { const i = p.parcels.findIndex((id, k) => !(p.done >> k & 1)), d = drop(p.parcels[i]); return { title: 'Votive Post', text: `${3 - bits(p.done)} to deliver: ${d.name}`, at: d.at }; }
-    if (s.harvest.active) { const i = BEDS.findIndex((b, k) => !(s.harvest.picked >> k & 1)); return i < 0 ? { title: 'Orchard harvest', text: 'Take the crates to the press', at: counterFront('press') } : { title: 'Orchard harvest', text: `${bits(s.harvest.picked)} of ${BEDS.length} beds picked`, at: BEDS[i] }; }
-    if (s.lamps.active) { const i = LAMPS.findIndex((b, k) => !(s.lamps.lit >> k & 1)); return { title: 'The lamp round', text: `${bits(s.lamps.lit)} of ${LAMPS.length}: ${LAMPS[i].name}`, at: LAMPS[i].at }; }
+    if (p.parcels) { const d = nearest(p.parcels.filter((id, k) => !(p.done >> k & 1)).map(drop)); return { title: 'Votive Post', text: `${3 - bits(p.done)} to deliver: ${d.name}`, at: d.at }; }
+    if (s.harvest.active) { const bed = nearest(BEDS.map((at, i) => ({ at, i })).filter(e => !(s.harvest.picked >> e.i & 1))); return bed ? { title: 'Orchard harvest', text: `${bits(s.harvest.picked)} of ${BEDS.length} beds picked`, at: bed.at } : { title: 'Orchard harvest', text: 'Take the crates to the press', at: counterFront('press') }; }
+    if (s.lamps.active) { const lamp = nearest(LAMPS.filter((b, i) => !(s.lamps.lit >> i & 1))); return { title: 'The lamp round', text: `${bits(s.lamps.lit)} of ${LAMPS.length}: ${lamp.name}`, at: lamp.at }; }
     return null;
   };
+  const tracked = near => { const n = next(); return n && (!near || off(n.at) <= TRACK_RANGE) ? n : null; };
   return {
     scene, cast,
     provide: (x, z, r, out) => scene.provide(x, z, r, out),
-    objective() { const n = next(); return n ? { title: n.title, text: n.text } : null; },
-    marker() { const n = next(); return n ? { pos: ground(n.at), label: n.title } : null; },
+    objective(near) { const n = tracked(near); return n ? { title: n.title, text: n.text } : null; },
+    marker(near) { const n = tracked(near); return n ? { pos: ground(n.at), label: n.title } : null; },
     light(env) { hour = hourOf(env?.t); },
     update(dt) {
       const me = G.mode === 'foot' || !G.veh ? G.player?.pos : G.veh.pos;

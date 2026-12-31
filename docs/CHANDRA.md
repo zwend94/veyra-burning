@@ -125,11 +125,13 @@ Eleven walk-in buildings stand on open ground beside the older town geometry, an
 
 **Repeatable work.** Votive Post parcel rounds (three of five drops; the first round of a day pays in full, later rounds 30 percent), the raised-bed harvest, the seven-bridge lamp round, the Records docket, the College seminar, the Common Table supper and a free daily dressing at the dispensary. Nine brass measure marks pay once when all are read and add Codex entries. Notice boards report the civic campaign's outcome and never change it.
 
+**Tracker.** An active errand takes the shared objective line and marker only within 45 m of its nearest unfinished stop. Elsewhere the civic campaigns keep it, and the errand returns when they have nothing to show.
+
 **Townspeople.** Eight keepers and eight residents. Residents walk a hand-drawn pavement graph to a different errand at each part of the day, stop for a greeting, and arrive instantly when out of range. At Low quality at most three rigs are drawn at once, otherwise six.
 
 **Code and state.** `js/chandra-towns-data.js` holds places and rules, `-scene.js` the geometry, `-catalog.js` the merchants, residence, Codex and the `chandraTowns` save table, and `chandra-towns.js` the interactions. Town geometry loads by distance and is disposed on release; no new downloaded assets, shared engine or manifest changes.
 
-**Validation.** `tests/chandra-towns.mjs` checks records, rules, collision of doors, counters and walk edges, every service, the save round-trip and release. `tests/chandra-towns-browser.cjs` (desktop and touch) walks into two shops with real input, buys, delivers a parcel, checks Votive against the shared budget, reads all three towns against the shared budget, reloads and releases the town. **Not yet covered:** a real phone or physical controller.
+**Validation.** `tests/chandra-towns.mjs` checks records, rules, collision of doors, counters and walk edges, every service, the save round-trip and release. `tests/chandra-towns-browser.cjs` (desktop and touch) walks into two shops with real input, buys, delivers a parcel, checks Votive against the shared budget, reads all three towns against the shared budget, checks campaign and errand tracking together, tours the towns three times for heap growth, leaves the surface, reloads and releases the town. The touch run walks with the on-screen stick. **Not yet covered:** a real phone or physical controller.
 
 ## Sevenbridge and Kite Harbour (PR #289, draft)
 
