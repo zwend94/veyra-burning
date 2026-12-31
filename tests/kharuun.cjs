@@ -1,9 +1,52 @@
 // The round trip to Kharuun, played through input: from orbit, skip and fly in, land at Ashwater, run "The Dry Line" by talk, driving and a fight, buy from Nim, save and reload,
 // then fly home the same way. node tests/kharuun.cjs
-const path = require('path');
+const path = require('path'),assert=require('node:assert/strict'),phone=process.argv.includes('phone'),narrativeOnly=process.argv.includes('--narrative-only');
 require('./lib.cjs').run(async p => {
   const wait = ms => p.waitForTimeout(ms);
   const addBot = async () => { if (!(await p.evaluate(() => !!window.B))) await p.addScriptTag({ path: path.join(__dirname, 'bot.js') }); await p.waitForFunction(() => window.B && B.inp, null, { polling: 50 }); };
+  const click=loc=>phone?loc.tap():loc.click();
+  const chooseActual=async(label,expected)=>{
+    const option=p.locator('.talk .opts button').filter({hasText:label}),next=p.locator('.talk .next');
+    for(let i=0;i<12&&!await option.isVisible();i++){if(await next.isVisible())await click(next);await wait(170);}
+    if(expected)assert.match(await p.locator('.talk .say').innerText(),expected);
+    await click(option);await p.sim(.15);await wait(240);
+  };
+  const talkActual=async(name)=>{
+    assert.ok(await p.evaluate(name=>{const h=VB.G.handles.find(h=>h.label?.includes(name));if(!h)return false;for(let k=0;k<8;k++){const a=k*Math.PI/4;VB.P.body.p.set(h.pos.x+Math.sin(a)*1.8,h.pos.y+.1,h.pos.z+Math.cos(a)*1.8);B.sim(.25);B.face(h.pos.x,h.pos.y+1,h.pos.z,1);B.sim(.1);if(B.prompt()?.includes(name))return true;}return false;},name));
+    if(phone)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');await p.sim(.2);await wait(240);
+  };
+  const inquiry=async()=>{
+    await talkActual('Warden Hadda Roun');
+    const before=await p.evaluate(()=>({flags:JSON.stringify(VB.G.flags.kharuun),credits:VB.G.credits}));
+    await chooseActual('Why is water scarce?',/hauler's family/);
+    await chooseActual('Return to Hadda',/shared cistern, not a spring/);
+    assert.deepEqual(await p.evaluate(()=>({flags:JSON.stringify(VB.G.flags.kharuun),credits:VB.G.credits})),before);
+    await chooseActual('Leave');
+  };
+  if(narrativeOnly){
+    // Existing registered recovery + local contact placement isolate narrative
+    // callbacks; no claim of ordinary cross-world flight or full combat.
+    await p.evaluate(async()=>{VB.G.flags.kharuun={step:0};await VB.spawnAt('ashwater','kharuun');});await p.settleScene();
+    await inquiry();await talkActual('Warden Hadda Roun');await chooseActual('What do you need?');await chooseActual('Leave');
+    await talkActual('Juno Karsh');await chooseActual('She said you had something faster than legs',/Broken Back coupling/);
+    assert.equal(await p.evaluate(()=>VB.G.flags.kharuun.step),2);
+    // Skip the unaffected combat simulation. The recovered meter outcome is
+    // exercised through the existing closure and ordinary Hadda interaction.
+    await p.evaluate(()=>{VB.G.flags.kharuun.step=4;VB.G.flags.kharuun.choice='rigged';});
+    const initial=await p.evaluate(()=>VB.G.credits);
+    await talkActual('Warden Hadda Roun');await chooseActual('For the trouble',/out of the public ledger/);
+    assert.equal(await p.evaluate(()=>VB.G.credits),initial+600);
+    await talkActual('Warden Hadda Roun');await chooseActual('Where do I find her?',/need honest terms/);await chooseActual('Leave');
+    await talkActual('Steward Ondrea Vael');await chooseActual('Someone?',/claims more springs than I can prove/);await chooseActual('I will look into it');
+    await talkActual('Pike Hollin');await chooseActual('I will go and see',/both count the same bucket/);
+    const tap=await p.evaluate(()=>import('/js/khland.js').then(m=>m.SITES.tap));
+    await p.evaluate(t=>{VB.P.body.p.set(t.x,0,t.z);B.sim(.2);},tap);await wait(240);
+    await chooseActual('Strike a bargain',/Redscar needs a lawful share/);await chooseActual('Agreed',/bucket a day/);await p.sim(.3);
+    await talkActual('Steward Ondrea Vael');await chooseActual('And Ashwater?',/smaller Wells payment/);await chooseActual('I will tell her');
+    await talkActual('Warden Hadda Roun');await chooseActual('Give her the terms');await chooseActual('Glad to help',/daily bucket for Redscar/);
+    assert.ok(await p.evaluate(credits=>VB.G.flags.kharuun.act2.step===6&&VB.G.flags.kharuun.act2.choice==='deal'&&VB.G.credits===credits+600+450+350,initial));
+    console.log('PASS local narrative inquiry, existing meter reward and Act II negotiated closure',phone?'phone':'desktop');return;
+  }
   const flyUntilZone = async (target, zone, { thr = .9, max = 260 } = {}) => p.evaluate(async ([target, zone, thr, max]) => {
     const V = VB.P.pos.constructor, tg = new V(...target); let t = 0;
     B.key('ShiftLeft', true);
@@ -89,6 +132,7 @@ require('./lib.cjs').run(async p => {
   await p.shot('kh_ashwater');
 
   // 4: "The Dry Line" by talk, driving and a fight
+  await inquiry();
   await talk('Hadda', 'What do you need');
   p.ok((await p.go(() => VB.G.flags.kharuun?.step)) === 1, 'Hadda sends us to Juno');
   await talk('Juno', 'something faster than legs');
@@ -168,4 +212,4 @@ require('./lib.cjs').run(async p => {
   console.log('back to Veyra', JSON.stringify(toVeyra));
   p.ok(toVeyra.zone === 'city', 'dived back to Veyra, ' + toVeyra.t + 's');
   await p.shot('kh_home');
-}, { w: 960, h: 540 }).catch(e => { console.log(e); process.exit(1); });
+}, { w: phone?844:960, h:phone?390:540, touch:phone,tap:phone,freePointer:narrativeOnly }).catch(e => { console.log(e); process.exit(1); });

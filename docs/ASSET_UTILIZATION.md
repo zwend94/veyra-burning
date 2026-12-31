@@ -637,3 +637,16 @@ Seven Poly Haven models, copied by `js/wall-fittings.js` into each district's ow
 | `wall-shutter-small` | Mounted | Copied into near facades: closed windows in the Sump and on Keelside shanties; 104 triangles / 1 draws. |
 | `wall-cabinet` | Mounted | Copied into near facades: against the rolling mill, the Anchorage terminal and both hangars; 332 triangles / 2 draws. |
 | `wall-lamp` | Mounted | Copied into near facades: beside doors in the Sump, Foundry office and Anchorage terminal, on the hangars and down the Quiet Ward's yard walls; 344 triangles / 2 draws. |
+
+## Lessons from the unmerged Kenney orchard attempt
+
+Two separate changes on main are not this attempt: #541 (native civic gardens and orchard foliage) and #543 (integrated native scenery and asset work). The Kenney Nature Kit orchard attempt itself was not integrated into main. These notes stand for future intake work.
+
+Each problem met in the unmerged Kenney orchard attempt (PR #557), with its symptom, cause and the check that catches it:
+
+- **Trees never appear, load stalls near 22 s.** Cause: the placement set was declared as `orchardTrees` but its per-frame `update` call named `orchard`, a ReferenceError that stops the frame loop. Check: in matched captures, `gltfOrchardTrees` must be above zero; and the declared name must equal the name in every `update(dt,cam)` call.
+- **Ledger draw counts wrong.** Cause: draw figures were written from memory. Check: copy triangles and draws from the manifest of commit `4e8b44a` (`assets/manifest-kenney-nature.json`) for each asset, not from a capture.
+- **Teal and orange trees in a violet scene.** Cause: the models were mounted with their native colours. Check: the first matched "after" capture against the "before" capture; recolour on mount (`onMount`) to the scene material.
+- **`tools/intake/kenney-docs.mjs` rewrites shared rows when run for a mixed table.** Cause: it regenerates whole sections by position, so running it moved the Poly Haven building-part rows in `assets/CREDITS.md` and re-sorted `docs/data/external-resources.json`. Check: after any run, `git diff` must touch only the vehicle rows. It is now limited to vehicle kits; regenerate by hand otherwise, and revert any unrelated hunk.
+- **Heap ceiling failures on views the change does not touch.** Cause: this container measures heap higher than CI, and `origin/main` fails the same views here. Check: run the same budget on the base and on the branch, and report baseline failures and changed-scene failures separately. Unchanged failing views stay failures in the report, not clean passes, and every applicable ceiling still applies.
+- **Shell hangs with no output.** Cause: a stray `cat > $TMPDIR/file` with no input and `TMPDIR` unset, so it waited on stdin and the command timed out. Check: write files with the file tool or an absolute scratchpad path, and never run `cat >` without a heredoc.
