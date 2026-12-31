@@ -5,8 +5,13 @@ require('./lib.cjs').run(async p => {
   const press = async key => {
     const b = p.locator('.sheet [data-k="' + key + '"]');
     await b.scrollIntoViewIfNeeded();
-    await (touch ? b.tap() : b.click());
-    await p.sim(.2);
+    if(touch) {
+      await b.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}));
+      await p.waitForTimeout(200);
+      await b.tap();
+    } else await b.click();
+    await p.sim(.25);
+    await p.waitForTimeout(180);
   };
   const state = () => p.evaluate(() => ({
     credits: VB.G.credits, links: VB.G.flags.capitalCommand?.links ?? [],
@@ -14,9 +19,15 @@ require('./lib.cjs').run(async p => {
     sky: VB.G.armada.own.map(v => [v.ref, v.commander ?? null]),
   }));
   const assign = async (ship, commander) => {
-    if (await p.locator('.sheet [data-k="open-' + ship + '"]').count()) await press('open-' + ship);
+    const opener=p.locator('.sheet [data-k="open-' + ship + '"]');
+    if(await opener.count()){
+      await press('open-' + ship);
+      if(await opener.count()) await press('open-' + ship); // idempotent Open only, never retry a financial mutation
+    }
     const button = p.locator('.sheet [data-k="assign-' + ship + '"]');
     const select = button.locator('..').getByRole('combobox', { name: 'Commanding ship' });
+    try { await select.waitFor({state:'visible',timeout:5000}); }
+    catch(e){ console.log('missing commander',ship,await p.evaluate(()=>({clicks:window.__fleetClicks,modal:document.body.classList.contains('modal'),zone:VB.G.zone,mode:VB.G.mode,selected:[...document.querySelectorAll('.sheet .card.on')].map(x=>x.innerText.slice(0,200))}))); throw e; }
     await select.selectOption({ label: commander });
     await press('assign-' + ship);
   };
@@ -32,6 +43,8 @@ require('./lib.cjs').run(async p => {
   });
   await p.sim(1);
   await p.evaluate(() => VB.G.api.hangar('squadron'));
+  await p.waitForTimeout(400);
+  await p.evaluate(()=>{window.__fleetClicks=[];document.addEventListener('click',e=>window.__fleetClicks.push({key:e.target.closest('[data-k]')?.dataset.k,trusted:e.isTrusted,x:e.clientX,y:e.clientY}),true)});
   const before = await state();
   await assign('resolute', 'Horizon');
   await assign('sentinel', 'Resolute');
@@ -53,8 +66,18 @@ require('./lib.cjs').run(async p => {
   const saved = await p.evaluate(() => JSON.parse(localStorage.getItem('veyra-burning-2-slot1')));
   assert.deepEqual(saved.flags.capitalCommand.links, flown.links);
   assert.equal(saved.credits, before.credits);
+  await p.reload(); await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{polling:150,timeout:90000});
+  const resume=p.getByRole('button',{name:'Continue',exact:true}); await(touch?resume.tap():resume.click());
+  await p.waitForFunction(()=>VB.G.mode==='foot'&&VB.G.zone==='space',null,{polling:150,timeout:90000});
+  await p.settleScene(); await p.sim(3);
+  const restored=await state();
+  // The Format-2 cleaner emits owned hull keys in canonical catalogue order; identity, not insertion order, is the contract.
+  assert.deepEqual([...restored.own].sort(),[...flown.own].sort());
+  assert.deepEqual(restored.links,flown.links);
+  assert.deepEqual(restored.sky,flown.sky);
+  assert.equal(restored.credits,before.credits);
   assert.equal(p.errs.length, 0);
-  console.log('PASS existing ownership commissioned, reassigned and launched through the Squadron sheet, with no charge');
+  console.log('PASS existing ownership commissioned, reassigned and launched through Squadron sheet, no charge and real Continue');
 }, touch ? { w: 844, h: 390, touch: true, tap: true } : { w: 1280, h: 800, freePointer: true }).catch(error => {
   console.error(error); process.exitCode = 1;
 });
