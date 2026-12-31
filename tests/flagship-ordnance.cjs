@@ -74,6 +74,10 @@ require('./lib.cjs').run(async p => {
   await p.sim(1.2, 1 / 30);
   const approach = await sample();
   assert.equal(approach.reason, '');
+  if (touch) assert.ok(await panel.locator('button').evaluateAll(nodes => nodes.filter(b => !b.hidden).every(b => {
+    const r = b.getBoundingClientRect();
+    return r.bottom <= innerHeight && r.top >= 0;
+  })), 'the full routine firing panel is reachable without a scroll in landscape');
   await p.shot(touch ? 'flagship-ordnance-phone' : 'flagship-ordnance-desktop');
   await shoot('right');
   const torpedo = await sample();
