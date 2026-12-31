@@ -70,22 +70,32 @@ const LIMIT = phone ? { draws: 210, ktris: 1460, geometries: 550, textures: 85, 
         cam.position.copy(pos).add(V3(0, c.eye, 0)); cam.lookAt(c.target.clone().add(V3(0, c.rise, 0))); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
         const frustum = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
         const visible = found().filter(o => frustum.intersectsObject(o));
+        const atlas = lib.atlasStats(), { FAMILIES } = await import('/js/material-recipes.js');
+        // The custom shader has a texture-array uniform that is not a standard
+        // material map. Calculate its actual RGBA8 layer and full mip residency
+        // from the live atlas sizes rather than hiding this cost in A/B parity.
+        const atlasBytes = atlas.reduce((sum, a) => {
+          let pixels = 0;
+          for (let size = a.size; size >= 1; size >>= 1) pixels += size * size;
+          return sum + pixels * 4 * FAMILIES.length;
+        }, 0);
         return { name, zone: G.zone, family: c.family, model: activeModel(), wanted: c.id ? wanted : null,
-          families: [...new Set(visible.map(o => o.material.userData.materialFamily))], meshes: visible.length, atlas: lib.atlasStats() };
+          families: [...new Set(visible.map(o => o.material.userData.materialFamily))], meshes: visible.length, atlas, atlasBytes };
       }, { name, world, tier });
       ok(setup.meshes > 0, 'native mesh with the baked family in view ' + JSON.stringify(setup));
       if (world) {
         ok(setup.model === setup.wanted, 'native quality model '+name+' '+setup.model);
         ok(world.families.every(f => setup.families.includes(f)), 'all assigned families visible '+name);
         ok(setup.atlas.length === 1 && setup.atlas[0].size === (tier === 0 ? 128 :256), 'one existing atlas size '+name);
+        ok(setup.atlasBytes === (tier === 0 ? 611660 : 2446668), 'existing single RGBA8 array+mips allocation '+name+' '+setup.atlasBytes+' bytes');
       }
       ok(setup.atlas.length && setup.atlas.every(a => a.baked.every(f => a.scanned.includes(f))), 'scanned maps loaded ' + name);
       const capture = async (amount, label) => {
         const stats = await p.evaluate(async amount => {
           const { materialDetail } = await import('/js/material-library.js');
           materialDetail.amount.value = amount; VB.draw();
-          const i = VB.renderer.info;
-          return { draws: i.render.calls, ktris: Math.round(i.render.triangles / 1000), geometries: i.memory.geometries, textures: i.memory.textures, heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null };
+          const i = VB.renderer.info, resources = VB.graphicsResources();
+          return { draws: i.render.calls, ktris: Math.round(i.render.triangles / 1000), geometries: i.memory.geometries, textures: i.memory.textures, heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null, estimatedBytes: resources.estimatedBytes, unknownTextures: resources.unknownTextures };
         }, amount);
         await p.screenshot({ path: path.join(__dirname, 'shots', `${tag}-material-${name}${world ? '-q'+tier : ''}-${label}.png`) });
         return stats;

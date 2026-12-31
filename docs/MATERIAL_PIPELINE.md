@@ -76,7 +76,7 @@ For mixed matte primitives, the pale-surface mask attenuates scan colour, roughn
 - `node tests/material-production.cjs phone world-fittings`
 - `node tests/material-production.cjs desktop world-fittings quality=2`
 
-The final screenshots are labeled by quality. The existing tests retain the unchanged draw, triangle, geometry, texture and heap caps. A/B captures toggle the shader on the same native scene, not a separate synthetic exhibit. Actual hardware measurement is outstanding.
+The final screenshots are labeled by quality. The fixture reports the actual live atlas sizes and calculates full RGBA8 mip residency: exactly 611,660 bytes at Low or 2,446,668 bytes at higher tiers for one seven-layer array. It separately reports the existing renderer resource estimates, texture counts and unforced JS heap; the atlas is a custom uniform and must not be omitted from the cost accounting. This is an estimated allocation, not GPU hardware telemetry. The existing tests retain the unchanged draw, triangle, geometry, texture and heap caps. A/B captures toggle the shader on the same native scene, not a separate synthetic exhibit. Actual hardware measurement is outstanding.
 
 ## Status for integration
 
