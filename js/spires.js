@@ -9,7 +9,7 @@ import { LOOKS } from './people.js';
 import './tower-looks.js';
 import { spawnTroops, removeEnts } from './combat.js';
 import * as Checks from './checks.js';
-import { itemCount, XP } from './rpg.js';
+import { itemCount, takeItem, XP } from './rpg.js';
 import { CODEX, unlock as codex, note } from './journal.js';
 import { read as crew } from './companions.js';
 import { CREW } from './companion-lines.js';
@@ -26,8 +26,10 @@ Object.assign(LOOKS, {
 });
 
 Object.assign(CODEX, Object.fromEntries([
-  ['people', 'ysolde_marr', 'Ysolde Marr', 'A filing clerk on the seventeenth floor of the Standing Spire who read one column too many, and then went looking for someone who could use the lifts.'],
-  ['people', 'ilex_drummond', 'Warden Ilex Drummond', 'Keeps the Directorate of Vigil and its schedules. Holds that a city which knows when the water stops will riot, and that one which does not will merely be thirsty.'],
+  ['people', 'ysolde_marr', 'Ysolde Marr', 'An independent correspondent working under a clerk’s borrowed identity. Her investigation into missing petitioners exposed a second, secret register of witnesses. She needs someone who can recover the evidence without exposing her sources.'],
+  ['people', 'ilex_drummond', 'Warden Ilex Drummond', 'The Dominion official directing the city’s civic-security investigation. She regards missing witnesses and ration restrictions as administrative necessities, and fears that authenticated evidence could expose the Directorate’s abuses.'],
+  ['people', 'spire_neris_keel', 'Neris Keel', 'A lower-terrace investigator who sheltered frightened witnesses and trained Pell Ambry. He died before he could deliver the authentic Dry Night register to Quellan. His final request was that the living be found before the evidence disappeared.'],
+  ['people', 'spire_pell_ambry', 'Pell Ambry', 'A courier and apprentice investigator who survived the detention of his mentor and discovered that his missing parent had helped the witness network. The Directorate holds him because he can authenticate its altered records.'],
   ['places', 'standing_spire', 'The Standing Spire', 'The Office of Civic Standing on Legation Terraces. A public lobby and concourse, then the registry, the security hall and the Prefect. A glass bridge joins it to the Vigil Spire.'],
   ['places', 'vigil_spire', 'The Vigil Spire', 'The Directorate of Vigil, next door to Standing: listening floor, holding floor, the Warden’s vault and a small roof landing.'],
 ].map(([cat, id, title, text]) => [id, { id, cat, title, text }])));
@@ -78,22 +80,24 @@ export function createSpires(H) {
   }
   const sleeperless = { pause: 2.2 };
 
-  // ---------------- the concourse: the contact
+  // ---------------- the concourse: the contact and independent public reactions to the saved resolution
+  const claim = () => ({ warden_exposed: 'A copy of the order was posted, but our names were not. My neighbours are petitioning together for the first time.', warden_traded: 'The water still runs. Ninety days is enough to move my brother out of this district. It is not long enough to forgive them.', warden_altered: 'My standing is back. The clerk called it a correction. I know a correction does not need to be erased from three ledgers.', warden_broken: 'The schedule is out, but the watch has doubled. Some of us are hiding with relatives until they stop asking questions.' })[ending()] || 'They classified my household after I appealed for a man who disappeared. I want his name put back.';
   floor('standing-concourse', {
     build: B => { if (!fact('done')) B.seat('band', 'spire_marr', 4, 11.8, Math.PI); },
+    talk: { concourse_claimant: () => box('Old claimant', 'Waiting since spring', claim()), concourse_agent: () => box('Standing agent', 'Private forms', fact('done') ? 'People bring me copies of the corrected record. I keep them in different places so one file cannot disappear again.' : 'Neris used to meet witnesses here. The watch calls them petitioners. I remember their names, but I will not recite them to a stranger.') },
   });
   function contact() {
     codex('ysolde_marr');
     const rest = () => converse([
-      ['Ysolde Marr', `The list is not in this building. ${HOUSEHOLDS} households, on a night nobody is told. The Prefect signs that the households exist; the Vigil Spire across the bridge keeps the schedule.`],
-      ['Ysolde Marr', 'Upstairs needs a visitor’s standing from the desk in reception. Past the security arch needs the assessor’s seal. Vale keeps it on his desk, and he is not as careful as he looks. Read his own files before you talk to him.'],
+      ['Ysolde Marr', `Neris Keel kept witnesses safe in the lower terraces. I was tracing his last case when the Directorate killed him. The Dry Night order lists ${HOUSEHOLDS} households: their water is to be stopped while their records are quietly stripped of standing. The signed original is in Vigil, across the bridge.`],
+      ['Ysolde Marr', 'I am not a clerk by trade. I file their papers so I can write down what happens to the people they erase. Read the registry’s own records: the appeals, a personal file, and the index. They link an ordinary ration order to the disappearances. Vale’s seal gets you past security, but proof might persuade him without stealing it.'],
       ['Ysolde Marr', 'And if the desk asks which floor hears a petition, it is the seventeenth. Registry of Standing. They like to catch people on that.'],
-      ['Ysolde Marr', 'My runner, Pell, took tea to the wrong people. Vigil has had him since Saturday. If your way takes you past the holding floor, I would not forget it.', 'I’ll see what I can do.'],
+      ['Ysolde Marr', 'Pell Ambry was Neris’s apprentice. He knows the people behind the false entries and the missing page about his own family. Vigil has him in custody. We need a living witness as much as a document; if you can bring him out, do.', 'I’ll see what I can do.'],
     ], () => remember('met_contact'));
-    box('Ysolde Marr', 'Registry clerk', 'Sit. Do not look at the window. Everyone with something to hide looks at the window.', [
-      { t: 'Quellan sent me.', f: () => converse([['Ysolde Marr', 'Then he is trusting you with my neck, which is generous of him.']], rest) },
-      { t: 'I hear you have something to sell.', f: () => converse([['Ysolde Marr', 'Not today. Today it is free, and that should frighten you more.']], rest) },
-      { t: 'You look like someone waiting to be caught.', f: () => converse([['Ysolde Marr', 'Since the second week of spring. Sit down anyway.']], rest) },
+    box('Ysolde Marr', 'Registry clerk', 'Sit where I can see the lifts. I have one story left to publish. If they find my real name, the people who gave it to me vanish from the record as well.', [
+      { t: 'Quellan sent me.', f: () => converse([['Ysolde Marr', 'Quellan still believes a story can bring a government to account. Neris believed it too. I want you to see the evidence yourself before you decide what to do with it.']], rest) },
+      { t: 'I hear you have something to sell.', f: () => converse([['Ysolde Marr', 'Not for sale. These are people’s last addresses. I need the truth authenticated, not someone to bid for it.']], rest) },
+      { t: 'You look like someone waiting to be caught.', f: () => converse([['Ysolde Marr', 'Every watch officer in this building has a copy of my borrowed credentials. None knows whose they are. That is the only reason I am still here.']], rest) },
     ]);
   }
 
@@ -119,18 +123,18 @@ export function createSpires(H) {
 
   // ---------------- the registry: files, the assessor, the seal
   const FINDS = [
-    ['file_a', 'file1', 'Read the lower-terrace ledger', 'Ledger of the lower terraces', `${HOUSEHOLDS} households moved to fourth standing since spring. Reason column, every line: “arrears pattern”.`],
-    ['file_b', 'file2', 'Open the appeals drawer', 'Appeals, this quarter', 'A drawer of appeals. Every one is stamped RECEIVED. Not one is stamped READ.'],
-    ['file_c', 'file3', 'Read the thin file', 'Household 4-117', 'Vale, Mirren. Fourth standing. The reassessment is in a neat, careful hand, and it is signed Ostin Vale.'],
-    ['index_read', 'index', 'Query the standing index', 'Index cross-reference', `The ${HOUSEHOLDS} households point to one distribution order, held off-site: Directorate of Vigil, schedule vault, countersigned W. I. Drummond.`],
+    ['file_a', 'file1', 'Read the lower-terrace ledger', 'Ledger of the lower terraces', `${HOUSEHOLDS} households reassigned to fourth standing. A second column, absent from public copies, records people who sheltered, corresponded with, or witnessed the detention of other citizens. The alleged arrears have the same forged signature.`],
+    ['file_b', 'file2', 'Open the appeals drawer', 'Appeals, this quarter', 'An appeal signed Neris Keel: requests certified dates for missing witnesses and an independent inquiry. Attached is a torn copy of his final message to Pell: recover the signed order; protect the names before deciding who sees it. The appeal was closed on the day Neris died.'],
+    ['file_c', 'file3', 'Read the thin file', 'Household 4-117', 'Mirren Vale, fourth standing; signed by her brother Ostin. The same file names a missing witness, Lysa Ambry, who used to shelter people in the lower terraces. Her child Pell was told she had left Veyra voluntarily. This file says otherwise.'],
+    ['index_read', 'index', 'Query the standing index', 'Index cross-reference', `The ${HOUSEHOLDS} households cross-reference the same sealed order: Directorate of Vigil, schedule vault, countersigned W. I. Drummond. The appeal and Lysa Ambry’s file are marked for deletion under its authority. A genuine signed copy could prove both the ration closure and the Directorate’s hidden witness register.`],
   ];
   let registryWatch = null;
   function assessor() {
     if (sealed()) return box('Assessor Vale', 'Assessor of Standing', 'You have had what you came for. I was asleep, if anyone asks.');
     box('Assessor Vale', 'Assessor of Standing', 'Vale opens one eye. “Visitors do not stand this close to my desk.”', [
       { t: 'Read him the file on household 4-117.', off: !fact('file_c'), note: fact('file_c') ? undefined : 'You would need something of his own', f: () => converse([
-        ['Assessor Vale', 'Mirren Vale. Four, one-seventeen. ... I wrote that. I did not read the name until you said it.'],
-        ['Assessor Vale', 'They send them up in hundreds. You stop reading names. Take the seal. If anyone asks, I lent it to an auditor. Nobody audits me, so they will believe anything.', 'I’ll bring it back.'],
+        ['Assessor Vale', 'Mirren. My sister. I signed it under a queue of a hundred files. I thought Neris was making a fuss over missing records. Now my own signature is the reason she cannot leave the district.'],
+        ['Assessor Vale', 'The original is in the Warden’s vault. Take my seal and see it for yourself. Do not publish the names without asking the people who will pay for it. Tell them somebody in this office finally read the file.', 'I’ll bring it back.'],
       ], () => { remember('seal_given'); sway(4); toast('Vale lends you the assessor’s seal', 'good'); }) },
       { t: 'The seal is due for cleaning. Give it here.', ...gated({ skill: ['sway', 1] }), f: () => { remember('seal_swayed'); box('Assessor Vale', 'Assessor of Standing', 'Overdue, yes. Long overdue. Mind the handle, it is loose.'); toast('You have the assessor’s seal', 'good'); } },
       { t: 'Six hundred credits for an hour with it.', ...costs(600), f: () => { pay(600); remember('seal_given'); sway(-2); box('Assessor Vale', 'Assessor of Standing', 'An hour. My memory of this conversation will be shorter.'); toast('Vale lends you the assessor’s seal', 'good'); } },
@@ -196,8 +200,8 @@ export function createSpires(H) {
       ]) },
       { t: 'You are tired. Give me the bridge pass and go to lunch.', ...gated({ skill: ['sway', 1] }), f: () => given('“I am tired. Take it. Is there still soup?”') },
       { t: `I have read your index. ${HOUSEHOLDS} households.`, off: !fact('index_read'), f: () => converse([
-        ['Prefect Corvane', 'Standing is assessed. Do you suppose I enjoy it? The Warden chooses the night. I only sign that the households exist.'],
-        ['You', 'Then sign me a bridge pass, and you need not know what I do with it.'],
+        ['Prefect Corvane', 'My signature certified the names. The Warden added a hidden register after I signed. Neris discovered that. Now she keeps a copy of my authorization as insurance. If you retrieve the original, mine is a signature on the crime as well as hers.'],
+        ['You', 'Then help me find the surviving witness and the signed order. You can give testimony, or let your signature speak for you.'],
       ], () => { sway(3); given('She considers the window for a long moment, then the pass, then you. “I was looking at the view.”'); }) },
       later,
     ]);
@@ -243,9 +247,9 @@ export function createSpires(H) {
 
   // ---------------- the Vigil floors
   const SPOOLS = [
-    ['spool_a', 'spool1', 'Play the Warden’s memo', 'Spool 8-12 · the Warden', '“If the Prefect hesitates, remind her whose household is on the second page.”'],
-    ['spool_b', 'spool2', 'Play the questioning', 'Spool 8-19 · holding floor', '“I run tea. I am a tea runner. Ask anyone who drinks it.” A chair scrapes. “Cell three,” says another voice.'],
-    ['spool_c', 'spool3', 'Play the dictation', 'Spool 8-23 · the Warden', '“Schedule to the vault under the word Cistern. I countersign at the change of watch, and the mains close on my countersign.”'],
+    ['spool_a', 'spool1', 'Play the Warden’s memo', 'Spool 8-12 · the Warden', 'Warden’s memo: Keel’s inquiry has been suppressed. Corvane is to certify the Dry Night register at the next watch. Keep the witness index separate from the public ration schedule.'],
+    ['spool_b', 'spool2', 'Play the questioning', 'Spool 8-19 · holding floor', 'Interrogation of Pell Ambry: ’Neris taught me to check a document against the people it describes. My mother was a witness, not an exile. If you want his copy, ask where you put his appeal.’ The officer orders him held in cell three.'],
+    ['spool_c', 'spool3', 'Play the dictation', 'Spool 8-23 · the Warden', 'Final dictation: Vault access word Cistern. The Warden will certify the witness index with the Dry Night schedule at next watch. Keel’s original appeal is attached as excluded evidence. The recording proves the pending deletion was intentional.'],
   ];
   floor('vigil-atrium', { talk: { night_desk: () => box('Night desk', 'Directorate of Vigil', fact('done') ? 'The Warden’s office is closed to enquiries. So is the question.' : 'State your name clearly. It will be kept.') } });
   floor('vigil-listening', {
@@ -256,8 +260,8 @@ export function createSpires(H) {
   function freePell(all) {
     const rm = floorRoom(); if (!rm) return;
     for (let i = 1; i <= 5; i++) if (all || i === 3) openGate(rm, 'cell' + i);
-    remember('informant_freed'); remember('informant_met'); audio.sfx('ui');
-    converse([['Pell Ambry', 'Marr sent you? No, do not tell me. If they ask me I do not know, and it is easier if it is true. I know a way down the laundry shaft. Do your part.', 'Go.']],
+    codex('spire_pell_ambry'); remember('informant_freed'); remember('informant_met'); audio.sfx('ui');
+    converse([['Pell Ambry', 'Marr found my mother’s file, didn’t she? Neris said I deserved to know what happened to her, but not at the cost of the people she protected. I can authenticate the register and take my copy to Quellan. You get the signed order; I’ll find my way out through the service shaft.', 'Go.']],
       () => { if (cellPell) { cellPell.userData.gone = true; cellPell.visible = false; } toast('Pell is gone into the service shaft', 'good'); });
     sway(all ? 2 : 4); stands([['kindling', all ? 6 : 3]]);
   }
@@ -266,7 +270,7 @@ export function createSpires(H) {
     box('Officer’s board', 'Holding floor', 'Five lamps, five latches. Under lamp three, in grease pencil: AMBRY, P. TEA.', [
       { t: 'Open cell three', f: () => freePell(false) },
       { t: 'Open every cell', note: 'The whole floor will hear', f: () => { freePell(true); cellWatch?.alarm(); } },
-      { t: 'Leave the latches as they are', f: () => { remember('informant_met'); box('Pell Ambry', 'Through the bars of cell three', '“I understand. Get the night out first. It is more households than me.”'); } },
+      { t: 'Leave the latches as they are', f: () => { codex('spire_pell_ambry'); remember('informant_met'); box('Pell Ambry', 'Through the bars of cell three', 'I understand. Take the signed register to Quellan. Tell him my testimony is still here, and that my mother’s name is not a reason to turn her neighbours into targets.'); } },
     ]);
   }
   let cellWatch = null;
@@ -282,17 +286,17 @@ export function createSpires(H) {
   function warden(fight) {
     const who = ['Warden Drummond', 'Directorate of Vigil'];
     if (fact('ledger')) return box(...who, 'You have it. Go, while I decide what I saw.');
-    const choice = () => box(...who, 'The schedule lies between you, one page to each night of the month, all but one of them blank.', [
-      { t: 'Send it to every household on the order, tonight.', note: 'They will know, and so will she', f: () => { sway(5); taken('warden_exposed', '“You will be hunted for this. So will they, for knowing.”'); } },
-      { t: 'Sell it back: a ninety-day stay, and 1,800 cr.', note: 'The households keep their water until autumn', f: () => { sway(-4); G.credits += 1800; taken('warden_traded', '“Ninety days. In writing, under my name. You have learned to price things; this office may want you again.”'); } },
-      { t: 'Rewrite it under the assessor’s seal: every household exempt.', off: !sealed(), note: sealed() ? 'No one will know for months' : 'You need the seal', f: () => { sway(2); taken('warden_altered', 'She reads your work twice. “This is correctly sealed. I shall have to obey it.”'); } },
+    const choice = () => box(...who, 'The schedule and witness register are joined by the Warden’s signature. The order can be challenged without exposing every witness, but only if the other side accepts the evidence as genuine.', [
+      { t: 'Warn every household and publish the authenticated order, not the witness list.', note: 'Public evidence; witness identities protected', f: () => { sway(5); taken('warden_exposed', '“You will be hunted for this. So will they, for knowing.”'); } },
+      { t: 'Demand a ninety-day stay in writing, and 1,800 cr for relocation.', note: 'Temporary safety; the Directorate retains power', f: () => { sway(-4); G.credits += 1800; taken('warden_traded', '“Ninety days. In writing, under my name. You have learned to price things; this office may want you again.”'); } },
+      { t: 'Rewrite the register under the assessor’s seal: restore every household’s standing.', off: !sealed(), note: sealed() ? 'Quiet legal protection, no public accountability' : 'You need the seal', f: () => { sway(2); taken('warden_altered', 'She reads your work twice. “This is correctly sealed. I shall have to obey it.”'); } },
       { t: 'Countersign the exemption yourself, Warden.', ...gated({ skill: ['sway', 2] }), f: () => { sway(3); taken('warden_altered', '“I shall countersign the exemption. How sensible of me.”'); } },
-      { t: 'Take it. She can file a complaint.', note: 'She will call her own', f: () => { sway(-6); box(...who, '“Guards.”'); fight(); } },
+      { t: 'Seize the authenticated original and evacuate with it.', note: 'She will call her own', f: () => { sway(-6); box(...who, '“Guards.”'); fight(); } },
     ]);
     converse([
-      ['Warden Drummond', 'Cistern. You have been listening. That is all right; listening is what this building is for.'],
-      ['Warden Drummond', 'A city that knows the night will hoard, and a city that hoards will queue, and a queue with no water at the end of it is a riot. I spare them the queue.'],
-      ['Warden Drummond', `${HOUSEHOLDS} households. I have read every name. Somebody in this affair should.`],
+      ['Warden Drummond', 'Cistern. That word belonged to an investigation that was declared closed when its investigator died. I see you have reopened it. The only question is whether you intend to leave this building as a witness or as a fugitive.'],
+      ['Warden Drummond', 'The public will see a ration adjustment. The Directorate will see an index of everyone who hid its wanted petitioners. My superiors call that security. If you publish the whole index, you will supply them with witnesses they could not find themselves.'],
+      ['Warden Drummond', `${HOUSEHOLDS} households. Keel thought the truth was indivisible. His apprentice thinks people have a right to decide how their names are used. You have the authentic schedule in front of you. Decide which truth you want to carry out.`],
     ], choice);
   }
   let guardians = [];
@@ -315,10 +319,10 @@ export function createSpires(H) {
 
   // ------------------------------------------------------------ the operation
   const quellanSays = () => ({
-    warden_exposed: ['Envoy Quellan', `It is on every door in the lower terraces. ${HOUSEHOLDS} households filling jars at once, and laughing about it, which I believe frightens the Directorate more than any riot.`, 'They should have it.'],
-    warden_traded: ['Envoy Quellan', 'Ninety days under her own name. I have waited four years for less. It is not an end. It is a season in which to find one.', 'Use it well.'],
-    warden_altered: ['Envoy Quellan', 'Exempt. Every one, correctly sealed. They will thank the Dominion for its mercy, and I shall let them, with my teeth shut.', 'Let them.'],
-    warden_broken: ['Envoy Quellan', 'You left a great deal of noise behind you. The schedule is real, and it is here, and the households will not close tonight. They will remember the noise too.', 'Better thirsty for noise than water.'],
+    warden_exposed: ['Envoy Quellan', `Marr printed the authenticated order without publishing the witness index. ${HOUSEHOLDS} households know when to petition together. The Assembly can see the signature now; the Directorate cannot explain the missing records away.`, 'They should have it.'],
+    warden_traded: ['Envoy Quellan', 'Ninety days under the Warden’s own signature, and some money to move the most vulnerable witnesses. It protects them for a season, not forever. We still have to find a way to make the evidence public without exposing them.', 'Use it well.'],
+    warden_altered: ['Envoy Quellan', 'The corrected record restores their standing. They can work, travel and petition again. The Directorate will take credit for the correction, but we have kept the original evidence for a later inquiry.', 'Let them.'],
+    warden_broken: ['Envoy Quellan', 'The signed original survives. We can dispute the order, and the witness names are still ours to protect. The watch knows someone broke into the vault. Marr will have to move her sources before she publishes.', 'Let’s get the witnesses clear.'],
   })[ending() || 'warden_altered'];
 
   const steps = () => [
@@ -349,13 +353,13 @@ export function createSpires(H) {
     ops.parley('Confront the Warden and take the schedule', 'vigil-vault', 'warden_front', { cp: true, label: 'Face the Warden', open: () => warden(fightWarden), done: () => fact('ledger') }),
     ops.board('Take the lift to the Vigil roof and hold it for your ship', 'vigil', { troops: ['trooper', 'trooper'] }),
     ops.clearAway('Get clear of the Spires', 'vigil'),
-    step('Take the schedule to Envoy Quellan', { cp: true, talk: 'quellan', marker: () => npcMark('quellan'), onTalk: s => converse([quellanSays(),
-      ['Envoy Quellan', 'Both towers will still know your face tomorrow, and by my reckoning they can do nothing about it without admitting why. Come and see me. There is more of this than one night.', 'I’ll be around.']], () => { s.done = true; }) }),
+    step('Take the schedule to Envoy Quellan', { cp: true, talk: 'quellan', marker: () => npcMark('quellan'), onTalk: s => converse([quellanSays(), ['Envoy Quellan', fact('informant_freed') ? 'Pell arrived before you did. His testimony and your original agree. Marr can now write about the order without printing a witness list.' : 'We have the signature but Pell remains in custody. Marr will not publish his identity. The evidence is real, but a living witness is still missing.'],
+      ['Envoy Quellan', 'Keel’s final request is fulfilled. We can keep the witnesses’ names out of the public record and still make the order known. The Directorate will remember who came looking; our work is not finished.', 'I’ll be around.']], () => { s.done = true; }) }),
   ];
 
   const operation = () => ({
     title: 'The Spires of Dominion', reward: 2600, xp: XP.chapter,
-    desc: 'A night the Dominion will not announce, a schedule kept on the far side of a glass bridge, and two towers full of people whose business is noticing. Covert work for Envoy Quellan.',
+    desc: 'A slain lower-terrace investigator’s final request draws you into two Dominion towers. Find a correspondent and the missing courier, establish what happened to a witness network, recover its signed register, and decide whether to expose, bargain, change or seize the order. Leave the city district with the evidence and return to Quellan.',
     bonus: () => (fact('quiet_in') ? 600 : 0),
     steps,
     win() {
@@ -363,7 +367,7 @@ export function createSpires(H) {
       codex('standing_spire'); codex('vigil_spire'); codex('ilex_drummond');
       const by = { warden_exposed: [['kindling', 10], ['traders', 6], ['dominion', -8]], warden_traded: [['dominion', 8], ['traders', 2], ['kindling', -5]], warden_altered: [['traders', 6], ['syndicate', 3], ['kindling', 4]], warden_broken: [['kindling', 8], ['dominion', -12]] };
       stands(by[ending()] || by.warden_altered);
-      note(`The Spires of Dominion: ${{ warden_exposed: 'every household on the Dry Night order was told', warden_traded: 'the Warden bought the schedule back for a ninety-day stay', warden_altered: 'the order was quietly rewritten to exempt every household', warden_broken: 'the schedule was taken by force' }[ending()] || 'the schedule was recovered'}.`);
+      note(`The Spires of Dominion: ${{ warden_exposed: 'the authenticated Dry Night order was published with witness names withheld', warden_traded: 'a signed ninety-day stay was secured while witnesses relocated', warden_altered: 'the order was quietly rewritten to restore civic standing', warden_broken: 'the authenticated register was seized and a witness-protection response followed' }[ending()] || 'the schedule was recovered'}.`);
       save();
     },
   });
@@ -376,9 +380,9 @@ export function createSpires(H) {
       ops.defend('Hold the Standing Spire concourse', 'standing-concourse', ['lift:standing', 'booth'], ['trooper', 'baton', 'trooper'], { cp: true, waves: 2 })]],
     ['A collector in the vault', 'The Directorate has a new collector of arrears. He works late, in the old Warden’s room.', () => [
       ops.eliminate('Deal with the collector in the Vigil vault', 'vigil-vault', ['warden_front', 'safe'], ['officer', 'bulwark'], { cp: true })]],
-    ['Tea for the Prefect', 'Buy a tin on the concourse and leave it where the Prefect will know who sent it.', () => [
-      ops.trade('Buy a tin at the Grey Cup', 'standing-concourse', 'counter', { cp: true, label: 'Ask for a tin', merchant: 's_nine_bells' }),
-      ops.infiltrate('Leave it on the Prefect’s table', 'standing-command', 'holo', { cp: true })]],
+    ['Tea for the Prefect', 'Bring culvert tea from the concourse, or use a portion already in your pack, and leave it where the Prefect will know who sent it.', () => [
+      ops.trade('Acquire culvert tea', 'standing-concourse', 'counter', { cp: true, label: 'Buy tea at the Grey Cup', merchant: 's_nine_bells', item: 'culvert_tea' }),
+      ops.at('Leave the tea on the Prefect’s table', 'standing-command', [{ spot: 'holo', label: 'Leave the tea', f: s => { if (s.done) return; if (!takeItem('culvert_tea',1)) return toast('Bring culvert tea from the Grey Cup first.'); s.done = true; } }], s => s.done, { cp: true })]],
     ['An ear on the listeners', 'Quellan would like to know the listening floor is still listening to the wrong things.', () => [
       ops.infiltrate('Stand where the duty officer sits', 'vigil-listening', 'duty', { cp: true, r: 2 })]],
   ];
@@ -389,14 +393,14 @@ export function createSpires(H) {
 
   function offer() {
     converse([
-      ['Envoy Quellan', 'Four years I have waited for the Assembly to see me. In that time I have learned which clerks eat alone, and which of them weep afterwards.'],
-      ['Envoy Quellan', 'One files household standing in the Spire behind you. She says the Directorate has drawn up a night. Every main in the fourth-standing households shut at once, so nobody can fill a jar at a neighbour’s tap. She calls it the Dry Night.'],
-      ['Envoy Quellan', 'Nobody is told when. The schedule is kept in the Vigil Spire, across a glass bridge from hers. I am an envoy; I cannot walk in. You can walk anywhere until someone notices.'],
-    ], () => box('Envoy Quellan', 'Legation of the dry worlds', 'Her name is Ysolde Marr. She takes tea on the Standing Spire’s concourse, at the quiet table by the south glass. Go in quietly, or otherwise. Come out with the night.', [
-      { t: 'I’ll find her.', f: () => { setFact('offered'); startJob('spire_op'); } }, { t: 'Not today.' },
+      ['Envoy Quellan', 'Neris Keel investigated missing witnesses in the lower terraces. The Directorate closed his file last night. A courier brought his final message to my office before the watch found him. He wanted the investigation finished, not avenged.'],
+      ['Envoy Quellan', 'Keel believed the ration order called Dry Night hid a second operation: the seizure of records belonging to people who had concealed witnesses. If the authentic order disappears, those people cease to have a legal voice. An undercover correspondent traced it to these two towers.'],
+      ['Envoy Quellan', 'She was supposed to meet Keel’s apprentice, Pell Ambry. Neither Keel nor Pell made it to the meeting. I can get a warning into the lower terraces, but not a credible one without evidence and a witness. Your name is not in Keel’s file. Will you finish his last assignment?'],
+    ], () => box('Envoy Quellan', 'Legation of the dry worlds', 'Find Ysolde Marr at the quiet table by the south glass of the Standing Spire. She knows the trail through the records. Recover what is real, free Pell if you can, and bring the evidence back. You will choose what we do with it.', [
+      { t: 'I’ll find her.', f: () => { codex('spire_neris_keel'); setFact('offered'); startJob('spire_op'); } }, { t: 'Not today.' },
     ]));
   }
-  const DONE = { warden_exposed: 'Jars on every sill in the lower terraces. I count them on my way to be kept waiting.', warden_traded: 'Ninety days, and I have spent nine of them.', warden_altered: 'The households drink. The Directorate takes credit. I take tea.', warden_broken: 'They have doubled the watch in the Spires and halved the appointments. Both are your doing.' };
+  const DONE = { warden_exposed: 'Jars on every sill in the lower terraces. I count them on my way to be kept waiting.', warden_traded: 'Ninety days, and I have spent nine of them.', warden_altered: 'The households drink. The Directorate takes credit. I take tea.', warden_broken: 'There are rumours of more inspections in the Spires. Marr is looking for safer places to meet her sources.' };
 
   return {
     jobs: { spire_op: operation, spire_shift: shift },

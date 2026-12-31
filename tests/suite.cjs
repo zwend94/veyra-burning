@@ -34,7 +34,7 @@ LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','
 LIST.push(['node-asset-forge','asset-forge.mjs'],['node-vendor-generator','vendor-generator-recovery.mjs']);
 LIST.push(['node-orbital-service-rooms','orbital-service-rooms.mjs']);
 LIST.push(['node-orbit-interiors','orbit-interiors.mjs'],['orbit-interiors','orbit-interiors.cjs']);
-LIST.push(['spires','spires.cjs']);
+LIST.push(['spires','spires.cjs'], ['spires-phone','spires.cjs','phone-smoke'], ['node-tower-navigation','tower-navigation.mjs'], ['node-spires-story','spires-story.mjs']);
 
 LIST.push(['node-frontier-glass-entrance','frontier-glass-entrance.mjs']);
 LIST.push(['node-cinder-crew','cinder-crew.mjs'],['cinder-crew-desktop','cinder-crew-browser.cjs','desktop'],['cinder-crew-phone','cinder-crew-browser.cjs','phone']);

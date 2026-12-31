@@ -1,6 +1,6 @@
 # Accessible towers and The Spires of Dominion
 
-Two Legation Terraces towers can be walked into: the **Standing Spire** (Office of Civic Standing, street door west) and the **Vigil Spire** (Directorate of Vigil, street door east, roof landing). A skybridge floor joins them. Status, on branch `claude/kind-thompson-joqpzd` (draft PR #590): **implemented and locally verified on the quiet route; not merged, not deployed.**
+Two Legation Terraces towers can be walked into: the **Standing Spire** (Office of Civic Standing, street door west) and the **Vigil Spire** (Directorate of Vigil, street door east, roof landing). A skybridge floor joins them. Status, on branch `claude/kind-thompson-joqpzd` (PR #590): **implemented and locally verified on the quiet route; not merged, not deployed.**
 
 ## Modules
 
@@ -32,7 +32,19 @@ Envoy Quellan offers it once `G.story ≥ 1` (a ship is needed to leave the roof
 
 Afterwards: all five passes are kept, both towers stay open, Quellan's greeting reflects the ending, and "Spire work" offers one of five seeded jobs built from the same hooks.
 
-The names (the Dry Night, Ysolde Marr, Warden Ilex Drummond, the Directorate of Vigil) are new side-story material. They are **not** in `docs/lore/CANON.md`; the narrative owner should accept or rename them. The Quiet Office is not involved.
+### Narrative reference and original adaptation
+
+The owner requested an original Veyra interpretation anchored in Michael Reaves’s [*Jedi Twilight* (Coruscant Nights I)](https://www.penguinrandomhouse.com/books/139649/jedi-twilight-star-wars-legends-coruscant-nights-book-i-by-michael-reaves/), rather than a generic government heist. The published synopsis is the reference (not a full-text comparison). The existing twelve-objective operation carries the causal progression:
+
+| Source narrative role | Veyra implementation |
+| --- | --- |
+| Hidden survivor and underground investigation | Pell Ambry survived the detention of his mentor; the player accepts a risky independent investigation in his stead without imposing a new player backstory. |
+| Slain mentor’s last resistance assignment | Lower-terrace investigator Neris Keel dies before authenticating the witness register; Quellan conveys his final request, and four registry records prove it. |
+| Reporter and unsettling family revelation | Ysolde Marr is an undercover correspondent; the private household file and interrogation establish Pell’s missing parent’s connection to the witness network. |
+| Imperial pursuit and confrontation | The Directorate of Vigil ties the civic-ration order to erased records; the guarded skybridge, custody, listening floor and Warden embody that pressure. |
+| Having to emerge from hiding, protect evidence and survive | Rescue or leave the surviving witness, negotiate or seize the register, board the rooftop craft, escape and report; each ending has saved standing and distinct public dialogue. |
+
+The Dry Night, Ysolde Marr, Pell and Neris, Warden Ilex Drummond and the Directorate are original Veyra roles and names, not imported characters or prose. The Quiet Office is not involved, and the operation never grants or explains Hush powers. Prior story, mission IDs, saved facts and choice order remain stable. A separate narrative owner can link this chapter into the larger saga later without changing the tower implementation.
 
 ## Ready to integrate
 
@@ -44,12 +56,12 @@ The names (the Dry Night, Ysolde Marr, Warden Ilex Drummond, the Directorate of 
 Against the owner's brief, in the order I would take them.
 
 1. **Length is unproven and probably short.** The brief asks for 30–45 minutes. No human has played it; the automated run takes about two. Floors are compact and most objectives are one or two interactions, so expect well under 30. Needs a timed human play, then more content per floor (patrol puzzles, side objectives, more conversation).
-2. **Phone and tablet are unverified.** Prompts and dialogue are the native ones, but no touch run has entered a tower.
+2. **Phone:** independent landscape touch entry/lifts/contact/pass/exit passed on the pre-rewrite branch; full final narrative touch route and tablet/hardware remain open. The same `spires.cjs phone-smoke` fixture is registered for repeat verification.
 3. **Only the quiet route is tested.** Untested: a raised alarm and the fights after it, death and checkpoint rewind, dropping and retaking the job, Mind Sway and credit options, the panel splice, pass-drawer theft, seal theft, the service passage, the companion distraction, and the expose, rewrite and seize endings.
 4. **Wanted level after a loud approach.** Killing troops indoors raises it, and street doors refuse at 1 or more. Check that a player can always get out.
 5. **Named characters read poorly.** They are placed, but seated behind desks and monitors. They need chairs, standing poses or clearer framing, and idle behaviour.
-6. **World consequences are thin.** The lobby and concourse voices do not change after the operation, and no sign or crowd reflects the ending.
-7. **`spire_shift` jobs** have been accepted in test, never completed.
+6. **World consequences:** the returning claimant and standing agent dialogue now reflect the four persistent outcomes. Wider visible signs/crowds remain open.
+7. **`spire_shift`:** native tea procurement/delivery verifies an actual shop purchase/inventory consumption; full repeatable-job browser completion remains open.
 8. **Companions and equipment** have one interaction each (a distraction, clean papers).
 9. **Hosted CI, hardware GPU and physical devices** have not been run or checked by the author.
 10. **Zenith coverage:** reasoned exception for now. The towers are native city content with persistent passes; a Zenith fixture would need an isolated `flags.spires` sandbox. `tower-watch.js` is the piece worth exhibiting.

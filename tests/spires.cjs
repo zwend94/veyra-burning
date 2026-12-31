@@ -2,6 +2,7 @@
 // buttons. No step is skipped, no flag is written and nothing is teleported after the start at Legation Terraces.
 // A save and a real page reload happen half way. Ends with completion, persistence and a repeatable tower job.
 const path = require('path');
+const touch = process.argv[2] === 'phone-smoke';
 
 // in-page helpers, installed again after the reload
 const helpers = async () => {
@@ -66,7 +67,7 @@ const helpers = async () => {
 };
 
 require('./lib.cjs').run(async p => {
-  const inject = async () => { if (await p.evaluate(() => !window.B)) await p.addScriptTag({ path: path.join(__dirname, 'bot.js') }); await p.addScriptTag({ path: path.join(__dirname, 'pilot.js') }); await p.evaluate(helpers); };
+  const inject = async () => { if (await p.evaluate(() => !window.B)) await p.addScriptTag({ path: path.join(__dirname, 'bot.js') }); if (touch) await p.addScriptTag({ path: path.join(__dirname, 'touchbot.js') }); await p.addScriptTag({ path: path.join(__dirname, 'pilot.js') }); await p.evaluate(helpers); };
   const stage = async (name, fn, arg) => {
     const r = await p.evaluate(fn, arg).catch(async e => ({ error: e.message, at: await p.evaluate(() => window.H?.state()) }));
     console.log(name, JSON.stringify(r));
@@ -102,6 +103,13 @@ require('./lib.cjs').run(async p => {
   });
   p.ok(r.key && /Registry/.test(r.objective), 'a visitor’s standing won by answering the desk');
   await shot('reception');
+
+  if (touch) {
+    r = await stage('phone-exit', async () => { const {use,wait,run,state,G,S} = H; await use(/Out to Legation Terraces/); await wait(900); run(.6); return {...state(), keys:S.keyHeld('visitor'), blocked:B.blocked, used:B.used, mounted:G.places.filter(x=>x.towerFloor).length}; });
+    p.ok(r.floor === null && r.keys && r.mounted === 0, 'touch street exit releases the floor and keeps visitor pass');
+    p.ok(r.used.stick && r.used.act && !r.blocked.act, 'visible touch movement and action controls used '+JSON.stringify(r.used)+' blocked '+JSON.stringify(r.blocked));
+    return;
+  }
 
   r = await stage('registry', async () => {
     const { use, talk, lift, state } = H;
@@ -233,4 +241,4 @@ require('./lib.cjs').run(async p => {
   });
   p.ok(r.done && r.shift === 'spire_shift' && r.floor === 'vigil-atrium', 'after a reload the completion holds, the Vigil street door opens and Quellan has further work');
   await shot('vigil-atrium');
-}, { w: 1280, h: 720 });
+}, touch ? {w:844,h:390,touch:true,tap:true} : { w: 1280, h: 720 });

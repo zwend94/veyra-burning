@@ -3,6 +3,7 @@
 // (missions.js step factory), so markers, checkpoints, the journal and death rewind are the native ones. Floors are
 // built and thrown away as the walker moves, so anything a step puts on a floor is put back when the floor returns.
 import { G, V3 } from './core.js';
+import { itemCount } from './rpg.js';
 import { floorRoom, isOpen } from './tower-scenes.js';
 import { TOWERS, FLOORS, towersOf, roofY } from './tower-plan.js';
 
@@ -20,8 +21,14 @@ export function guide(floorId, spot = 'spawn') {
   if (rm?.towerFloor === floorId) return { zone: 'city', pos: rm.spots[spot] || rm.spots.spawn, label: name };
   const want = towersOf(floorId);
   if (rm) {
-    const here = towersOf(rm.towerFloor), via = here.find(t => want.includes(t)) || here[0];
-    return { zone: 'city', pos: rm.spots['lift:' + via.id], label: 'Lift: ' + name };
+    const here = towersOf(rm.towerFloor), direct = here.find(t => want.includes(t)), via = direct || here[0];
+    const lift = id => ({ zone: 'city', pos: rm.spots['lift:' + via.id], label: 'Lift: ' + FLOORS.get(id).name });
+    if (direct) return lift(floorId);
+    // A lift in one tower cannot select the other tower's private floors. Use an unlocked shared floor or go by the street.
+    const shared = via.floors.find(id => isOpen(id) && towersOf(id).some(t => want.includes(t)));
+    if (shared) return lift(shared);
+    if (rm.towerFloor === via.lobby && rm.spots.street) return { zone: 'city', pos: rm.spots.street, label: 'Exit to Legation Terraces' };
+    return lift(via.lobby);
   }
   const t = want.find(k => isOpen(k.lobby)) || TOWERS.get('standing');
   if (onRoof(want[0].id)) return { zone: 'city', pos: V3(want[0].x + 6, roofY(want[0]), want[0].z + 13), label: 'Lift: ' + name };
@@ -68,11 +75,9 @@ export function createTowerOps({ step }) {
   const parley = (text, floor, spot, { label, open, done, ...o }) => at(text, floor, [{ spot, label, f: open }], done, o);
   // Rescue is a parley that ends with someone let out; the caller opens the gate in open()
   const rescue = parley;
-  // Commerce: trade at a spot; done once the counter has been opened
-  const trade = (text, floor, spot, { label, merchant, ...o }) => {
-    let served = false;
-    return at(text, floor, [{ spot, label, f: () => { served = true; G.api.shop(merchant); } }], () => served, { ...o, start: () => { served = false; } });
-  };
+  // Commerce: use the existing shop and require the actual item in the pack, not merely an open counter.
+  const trade = (text, floor, spot, { label, merchant, item, ...o }) =>
+    at(text, floor, [{ spot, label, f: () => G.api.shop(merchant) }], () => !!item && itemCount(item) > 0, o);
 
   // troops that live only while their floor does; a floor left mid-fight gets them back on return
   function crowd(text, floor, spots, looks, o, done) {

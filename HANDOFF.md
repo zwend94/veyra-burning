@@ -2,9 +2,9 @@
 
 ## Accessible towers and The Spires of Dominion, PR #590, 2026-12-31
 
-Branch `claude/kind-thompson-joqpzd`, draft PR #590, merged with main through #587. Two walk-in Legation towers, ten floors, a stealth watch, reusable mission hooks and a side operation from Envoy Quellan. Implemented and locally verified on the quiet route; **not** merged or deployed. Shared files touched: `js/interiors.js`, `js/main.js`, `js/missions.js`, `js/metro-plan.js`, `tests/suite.cjs`.
+Branch `claude/kind-thompson-joqpzd`, PR #590, merged with main through #587. Owner transferred implementation and narrative to Dot; source fidelity anchored in Jedi Twilight. Two walk-in Legation towers, ten floors, a stealth watch, reusable mission hooks and a side operation from Envoy Quellan. Implemented and locally verified on the quiet route; **not** merged or deployed. Shared files touched: `js/interiors.js`, `js/main.js`, `js/missions.js`, `js/metro-plan.js`, `tests/suite.cjs`.
 
-**Next:** timed human play (the 30–45 minute target is unproven and probably not met), a phone touch run, and the alarm and alternative routes. Full list: [still to do](docs/TOWERS.md#still-to-do); [evidence](QA_REPORT.md#the-spires-of-dominion--pr-590-2026-12-31).
+**Next:** final narrative browser quiet/touch replay, exact technical gates, timed human play (30–45 minute target unproven), ordinary alarm/alternative routes and physical devices. Native all four endings, persistence and real repeatable tea trade/delivery verified; scoped prior phone route passed. Full list: [still to do](docs/TOWERS.md#still-to-do); [evidence](QA_REPORT.md#the-spires-of-dominion--pr-590-2026-12-31).
 
 ## Buildings and interiors batch 2: orbital station interiors, PR #562, 2026-12-31
 
