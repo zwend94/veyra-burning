@@ -249,7 +249,7 @@ export function buildChandraScene(){
   }
   for(let i=0;i<5;i++){
     const x=-330+(i-2)*5,z=151;block(x,height(x,z),z,2.1,.32,2.1,C.stone);
-    nat.add('shrub',i%2?'lanternberry':'ashfern',x,height(x,z)+.32,z,.9,i*.83,.48+(i%3)*.08);
+    nat.add('plant',i%2?'orchardbloom':'orchardfrond',x,height(x,z)+.32,z,.9,i*.83,.48+(i%3)*.08);
   }
   // A single water plane at the actual shoreline level, clipped naturally
   // against terrain. No arbitrary opaque cylinder or unsupported ring.
@@ -291,7 +291,7 @@ export function buildChandraScene(){
     // Preserve the seeded dry-ground check and each existing orchard center.
     // The lakeward tree uses a smaller, upright wind-shaped crown.
     if(s<0){nat.add('tree',i%2?'inkspire':'shadecrown',x,y,z,.95+(i%3)*.07,i*1.7,.5);continue;}
-    nat.add('tree','inkspire',x,y,z,.57,i*1.7,.52);
+    nat.add('tree','lakepine',x,y,z,.57,i*1.7,.52);
   }
   block(SITES.shore[0],height(...SITES.shore),SITES.shore[1]-3,3,1,1,C.teal);
   wildArchitecture(K,boxes,r);northernArchitecture(K,boxes);

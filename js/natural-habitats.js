@@ -41,6 +41,9 @@ export const HABITATS = {
     tree: {
       inkspire: { kind: 'tree', size: [.8, 1.3], trunk: { h: [4, 6.5], r: .19, lean: .05, taper: .7, sides: 5, bark: [0x262a38, 0x3e4254], grain: .1 }, crown: { kind: 'layers', layers: 6, spread: 3.3, h: 8.5, start: .22, sides: 8, leaf: [0x241f38, 0x363052, 0x4a4468] } },
       shadecrown: { kind: 'tree', size: [.8, 1.25], trunk: { h: [3.8, 5.8], r: .22, lean: .12, taper: .6, sides: 6, bark: [0x2e2a36, 0x4c4658, 0x6a5c7c], grain: .12 }, crown: { kind: 'lobes', lobes: 6, spread: 2.2, lobe: 1.55, h: 2.2, leaf: [0x2c2740, 0x453c64, 0x6b6190], rough: .28 }, branches: 4, underlay: [{ n: 4, d: 1.9, y: 3.6, r: 1.1, color: 0x383250 }] },
+      // A brighter lake-edge ecotype: overlapping, staggered needle layers
+      // read against violet terrain even under the Low-tier morning light.
+      lakepine: { kind: 'tree', size: [.9, 1.15], trunk: { h: [4, 5.8], r: .19, lean: .05, taper: .7, sides: 5, bark: [0x655666, 0x938478], grain: .1 }, crown: { kind: 'layers', layers: 8, spread: 3.1, h: 8.2, start: .22, sides: 10, leaf: [0x608d79, 0x95b29d, 0xb2a4c9] } },
       // Cultivated shadecrown saplings keep foliage above the tiny civic
       // planters and retain a shorter, rounder profile than the wild species.
       courtshade: { kind: 'tree', size: [.95, 1.08], trunk: { h: [2.5, 2.8], r: .15, lean: .06, taper: .55, sides: 6, bark: [0x41373d, 0x62534e, 0x786b60], grain: .12 }, crown: { kind: 'lobes', lobes: 5, spread: .84, lobe: .68, h: .85, leaf: [0x394b4b, 0x526c5c, 0x818c6e], rough: .23 }, branches: 3 },
@@ -50,6 +53,10 @@ export const HABITATS = {
       lanternberry: { kind: 'round', size: [.7, 1.1], r: .85, lobes: 4, squat: .7, leaf: [0x33304a, 0x544c78, 0x7e76a8], bloom: { n: 7, color: 0xe6d5a4 } },
     },
     plant: {
+      // Kept orchard beds use actual upright leaves and pale bloom heads,
+      // rather than the rounded wild scrub common to the northern woodland.
+      orchardfrond: { kind: 'rosette', size: [.8, 1.0], h: 1.2, blades: 15, width: .25, leaf: [0x698e82, 0x96b39c, 0xc3d4b3] },
+      orchardbloom: { kind: 'flower', size: [.85, 1.05], h: 1.0, stems: 9, bloom: 0xe9c2da, leaf: [0x6b8b80, 0x9bbca6] },
       ribbonreed: { kind: 'reed', size: [.8, 1.3], h: 1.4, blades: 9, width: .07, spread: .25, leaf: [0x312c4a, 0x5b5486, 0x938bbe] },
       slatefrond: { kind: 'rosette', size: [.7, 1.2], h: .95, blades: 10, width: .16, leaf: [0x2a2640, 0x4a4470, 0x6e6a9c] },
     },
