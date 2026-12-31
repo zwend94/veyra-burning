@@ -2,7 +2,8 @@
 // replacement pumps, two personal accounts, old pump marks and the public
 // record. It uses the game's own dialogue, interaction, reward, journal,
 // relationship, price and save systems and adds none.
-import { G, V3 } from './core.js';
+import { G, V3, Kit } from './core.js';
+import { addProvider } from './world.js';
 import { ui } from './ui.js';
 import { grant } from './commerce.js';
 import { addXp, addStanding, takeItem, itemCount } from './rpg.js';
@@ -43,6 +44,20 @@ const DELIVERY_PRICES = { restore: .9, commons: .88, recover: 1.1, accept: 1.15 
 export function applyDeliveryTerms(flags) {
   const d = cleanDelivery(flags?.chandra?.delivery);
   if (d.outcome) lasting(flags, 'chandra-next-delivery', 'chandra-ceramics', 'saltroot', DELIVERY_PRICES[d.outcome]);
+}
+
+// What stands on the landing: nine crates, then either the pumps or a line of buckets.
+const STACK = [[-3, -3.4], [-1.5, -3.4], [0, -3.4], [1.5, -3.4], [3, -3.4], [-2.25, -4.9], [-.75, -4.9], [.75, -4.9], [2.25, -4.9]];
+function landingCargo() {
+  const spots = STACK.map(([dx, dz]) => { const x = STORY_SITES.landing[0] + dx, z = STORY_SITES.landing[1] + dz; return [x, height(x, z), z]; });
+  const build = draw => { const K = new Kit(); spots.forEach((q, i) => draw(K, q, i)); const g = K.build({ compact: true, cast: false }); g.visible = false; return g; };
+  const flat = { flat: true };
+  return {
+    boxes: spots.map(([x, y, z]) => ({ x0: x - .55, x1: x + .55, y0: y - .2, y1: y + .9, z0: z - .55, z1: z + .55 })),
+    crates: build((K, [x, y, z]) => { K.box(x, y + .45, z, 1.1, .9, 1.1, 0x9b7850, flat); for (const h of [.18, .72]) K.box(x, y + h, z, 1.14, .08, 1.14, 0x44617f, flat); }),
+    pumps: build((K, [x, y, z]) => { K.box(x, y + .09, z, 1.1, .18, 1.1, 0x55565c, flat); K.cyl(x, y + .52, z, .36, .42, .68, 0x397f85, { seg: 8, flat: true }); K.cyl(x, y + .9, z, .13, .13, .14, 0xad8051, { seg: 6, flat: true }); K.box(x + .36, y + .5, z, .36, .16, .16, 0xad8051, flat); }),
+    buckets: build((K, [x, y, z], i) => { if (i < 5) K.cyl(x, y + .17, z + 1, .2, .15, .34, 0xad8051, { seg: 8, flat: true }); }),
+  };
 }
 
 export function createStory(root) {
@@ -234,6 +249,12 @@ export function createStory(root) {
   const person = (k, coat, coat2, dz) => { const g = makePerson({ ...LOOKS.rebel, coat, coat2, trousers: 0x3d4247 }); g.position.copy(point(k)).add(V3(0, 0, dz)); g.visible = false; root.add(g); return g; };
   const oda = person('landing', 0x4f6b73, 0xd2c7ac, -1.1), stade = person('factor', 0x6d3b52, 0xcbb67a, -1.1);
   factorHandle.zone = '';
+  const cargo = landingCargo(); root.add(cargo.crates, cargo.pumps, cargo.buckets);
+  const standingNow = () => { const d = delivery(); return G.flags.chandra?.step !== 9 ? null : !d.outcome ? 'crates' : d.outcome === 'recover' ? 'buckets' : 'pumps'; };
+  const dress = () => { const now = standingNow(); for (const k of ['crates', 'pumps', 'buckets']) cargo[k].visible = k === now; };
+  dress();
+  // Crates and pumps are solid; a line of buckets is not.
+  const unprovide = addProvider(ZONE, (x, z, r, out) => { const now = standingNow(); if (now === 'crates' || now === 'pumps') for (const b of cargo.boxes) if (b.x0 < x + r && b.x1 > x - r && b.z0 < z + r && b.z1 > z - r) out.push(b); });
 
   function goal() {
     if (G.flags.chandra?.step >= 3) {
@@ -255,9 +276,9 @@ export function createStory(root) {
     marker() { const q = goal(); return q ? { pos: point(q.site), label: q.title } : null; },
     update(dt) {
       const d = delivery(), me = G.api.playerPos?.(), here = d.at >= 2;
-      factorHandle.zone = here ? ZONE : '';
+      factorHandle.zone = here ? ZONE : ''; dress();
       for (const [g, on] of [[oda, true], [stade, here]]) { g.visible = on && !!me && g.position.distanceToSquared(me) < 140 ** 2; if (g.visible) animatePerson(g, { talk: 0 }, dt); }
     },
-    dispose() { disposed = true; for (const h of handles) h.remove(); for (const g of [oda, stade]) { if (g.userData.cloth) g.userData.j?.hips?.children[0]?.geometry?.dispose(); g.removeFromParent(); } },
+    dispose() { disposed = true; unprovide(); for (const k of ['crates', 'pumps', 'buckets']) { cargo[k].removeFromParent(); cargo[k].traverse(o => o.geometry?.dispose()); } for (const h of handles) h.remove(); for (const g of [oda, stade]) { if (g.userData.cloth) g.userData.j?.hips?.children[0]?.geometry?.dispose(); g.removeFromParent(); } },
   };
 }

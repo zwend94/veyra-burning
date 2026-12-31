@@ -55,6 +55,16 @@ const hearing = (response, reform) => {
   assert.equal(handles.find(h => h.label === PROMPT.factor).zone, '', 'no factor before there is a delivery');
   ok('five new places: clear, separate from every other prompt and reachable on foot');
 }
+// ---- the landing shows what was decided, and what stands there is solid
+{
+  const [x, z] = STORY_SITES.landing, at = () => solid(x, D.height(x, z - 3.4) + .5, z - 3.4, .2, .3).length;
+  const set = chandra => { G.flags = { chandra }; tick(); return at(); };
+  assert.equal(set({ step: 4 }), 0, 'nothing is landed before the hearing ends');
+  assert.ok(set({ step: 9 }) > 0, 'crates');
+  for (const [outcome, stands] of [['restore', true], ['commons', true], ['accept', true], ['recover', false]]) assert.equal(set({ step: 9, delivery: { at: 4, found: 1, claim: 3, strong: 3, outcome } }) > 0, stands, outcome);
+  G.flags = {}; tick();
+  ok('crates, pumps or an empty quay follow the saved outcome');
+}
 
 // ---- conversations: questions, trust earned once, trusted questions, old lines replaced
 {
