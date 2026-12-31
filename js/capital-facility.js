@@ -146,9 +146,9 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
   }
   // What keeps the ship from standing at this offset from its anchor: the range of the orbit's
   // beacons, another hull or a world's approach. Null when the place is clear.
-  function moorBlock(x,z) {
-    if(!current||!(Math.hypot(x,z)<=CAPITAL_MOOR_RANGE))return 'the edge of charted space';
-    const home=V3(...anchorOf(current.pl.zone)),at=home.clone().add(V3(x,0,z)),r=current.cap.r;
+  function moorBlock(x,z,y=0) {
+    if(!current||!(Math.hypot(x,y,z)<=CAPITAL_MOOR_RANGE))return 'the edge of charted space';
+    const home=V3(...anchorOf(current.pl.zone)),at=home.clone().add(V3(x,y,z)),r=current.cap.r;
     for(const [key,c] of Object.entries(registry))
       if(key!==CAPITAL_BERTH&&c?.pos&&at.distanceTo(c.pos)<Math.min(home.distanceTo(c.pos),(c.r||500)+r+300)-CLEAR_SLACK)return c.name||'another hull';
     const world=destinationsFrom(current.pl.zone).find(p=>at.distanceTo(p.center)<p.entryRadius+1800);

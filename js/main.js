@@ -240,13 +240,13 @@ const deckPos = V3(), onDeck = () => deck.aboard && deck.depth ? deck.toDeck(dec
 // ------------------------------------------------------------ engine services
 G.handles = []; G.last = 'halden'; G.lastZone = 'city'; G.crowdPlace = () => active; let rings = [];
 const ownedCapital = createCapitalFacility({caps,definitions:CAPS,onHangar:()=>G.api.hangar('fleet'),onNavigate:openCapitalNavigation,onHelm:startCapitalHelm,onClear:cap=>fleetDetail.drop(cap),fitOut:createCapitalInterior});
-const capitalHelm = createCapitalHelm({facility:ownedCapital,input:inp,hit,boost:()=>down('boost'),power:()=>G.armada?.power()??1,pilot:()=>G.armada?.pilot(),calm:()=>!G.armada?.hot,onDone:endCapitalHelm,onArrive:name=>ui.toast('Holding station off '+name+'.','info')});
-const helmPanel = createHelmPanel({onStop:()=>capitalHelm.allStop(),onNav:()=>{if(!ui.isOpen())openCapitalNavigation();},onView:()=>capitalHelm.setView(),onHold:()=>{if(!ui.isOpen())capitalHelm.finish();},touch:()=>inp.touch});
+const capitalHelm = createCapitalHelm({facility:ownedCapital,input:inp,hit,held:down,boost:()=>down('boost'),power:()=>G.armada?.power()??1,pilot:()=>G.armada?.pilot(),calm:()=>!G.armada?.hot,onDone:endCapitalHelm,onArrive:name=>ui.toast('Holding station off '+name+'.','info')});
+const helmPanel = createHelmPanel({onStop:()=>capitalHelm.allStop(),onNav:()=>{if(!ui.isOpen())openCapitalNavigation();},onView:()=>capitalHelm.setView(),onAxes:()=>capitalHelm.setAxes(),onHold:()=>{if(!ui.isOpen())capitalHelm.finish();},touch:()=>inp.touch});
 // The fleet in this orbit: orders, fights and what they leave behind (docs/CAPITAL_SHIPS.md).
 const fleet = G.armada = createFleetCommand({facility:ownedCapital,pickets:()=>G.zone==='space'?[caps.vigil,caps.censure]:[],helm:capitalHelm,say:(t,k)=>ui.toast(t,k),hail:(who,line)=>G.api.radio(who,line),save:()=>save(),
   obstacles:()=>orbitFor(G.zone)?.capitals?.()||{},calm:()=>!missions.hot()&&!prologue.active&&!G.crossing&&P.alive,reward:fleetReward,onTow:towedHome});
 openFleetWars();
-const fleetPanel = createFleetPanel({fleet,helm:capitalHelm,project:p=>proj(p,{}),touch:()=>inp.touch,onMenu:()=>fleetOrders.open()});
+const fleetPanel = createFleetPanel({fleet,helm:capitalHelm,project:p=>proj(p,{}),touch:()=>inp.touch,fieldOrders:waterline.pilotOrders,onMenu:()=>fleetOrders.open()});
 const fleetOrders = createFleetOrders({fleet,helm:capitalHelm,facility:ownedCapital,ui,release:()=>{releaseAll();document.exitPointerLock?.();},takeHelm:startCapitalHelm});
 ownedCapital.plot(()=>fleetOrders.courses());
 const helmEye = V3(0,1e7,0); // nobody's crowd is in view from the helm
@@ -1073,7 +1073,7 @@ export function step(dt) {
   const title = G.mode === 'title';
   if (title) { tcam += dt * .02; const h = place('halden'); const a = 2.2 + Math.sin(tcam * 2) * .35; cam.position.set(h.x + Math.cos(a) * 290, h.y + 92 + Math.sin(tcam * 3) * 14, h.z + Math.sin(a) * 290); if (cam.near !== 1) { cam.near = 1; cam.updateProjectionMatrix(); } cam.lookAt(h.x + 60, h.y + 45, h.z - 40); P.pos.copy(cam.position); }
   else {
-    pollInput(dt, G.mode === 'fly'); const open = ui.isOpen(); if (wasOpen && !open) lock(); wasOpen = open; G.safe = open; if (open) { inp.x = inp.y = inp.lx = inp.ly = 0; clearEdges(); }
+    pollInput(dt, G.mode === 'fly', capitalHelm.active); const open = ui.isOpen(); if (wasOpen && !open) lock(); wasOpen = open; G.safe = open; if (open) { inp.x = inp.y = inp.lx = inp.ly = 0; clearEdges(); }
     if (prologue.active && G.crossing) clearEdges();
     if (hit('menu')) return openPause(); if (hit('map')) return capitalHelm.active ? openCapitalNavigation() : openMap(); if (hit('char')) return openChar(); if (hit('deck') && aboard()) return openDeckPlan(); if (!prologue.active && !capitalHelm.active) { if (hit('call')) callShip(); quickTick(hit('quick'), hit('quick2'), hit('quick3')); }
     // At a capital's helm the pilot's body stays put; only the ship and camera move.
@@ -1081,8 +1081,11 @@ export function step(dt) {
     if (G.mode === 'foot') deck.riding = false;
     if (!open || !capitalHelm.active) capitalHelm.step(dt);
     G.sheltered = deck.aboard;
-    if (hit('fleet') && !open && fleetOrders.ready()) return fleetOrders.open();
-    if (capitalHelm.active) { if (!open) { fleetPanel.keys(hit); deck.world(() => battleTick(dt)); if (!prologue.active) musicTick(dt); } }
+    if (hit('fleet') && !open) {
+      if (waterline.openPilotOrders()) return;
+      if (fleetOrders.ready()) return fleetOrders.open();
+    }
+    if (capitalHelm.active) { if (!open) { fleetPanel.keys(hit); deck.world(() => { battleTick(dt); waterline.tickFlagship(dt); }); if (!prologue.active) musicTick(dt); } }
     else {
     updatePlayer(dt); metroRide(); updateApronTransit(P.pos); updateCityTransport(P.pos, dt); callTick(dt); const spent = tickBuffs(dt); if (spent) { applyStats(); ui.toast(`Worn off: ${spent}`, 'info'); }
     const shown=nearIt,it = P.alive && !open ? (prologue.active ? prologue.interaction() : interaction()) : null, tx = it ? (it.no ? it.t : (inp.touch ? '' : 'E ') + it.t) : null; if (tx !== prompted) { prompted = tx; ui.prompt(tx); } nearIt = it;

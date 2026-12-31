@@ -15,6 +15,7 @@ import { createImmersionPresentation } from './immersion-presentation.js';
 import { mapScreen } from './mapui.js';
 import { coachDismiss } from './coach.js';
 import { flightMarkerPosition } from './flight-hud.js';
+import { vectorSlider } from './flight-vector.js';
 import { hudMarkersInPaintOrder, targetHudPosition } from './hud-markers.js';
 import { notificationLane, notificationDuration } from './notifications.js';
 import { AIM_KEYS, aimKey, aimKeyLabel, setAimKey } from './input.js';
@@ -430,7 +431,20 @@ function hud(s) {
   if (fly) {
     txt(o.speed, Math.round(s.speed || 0)); show(o.altw, s.alt != null); txt(o.alt, Math.round(s.alt || 0));
     show(o.misw, s.missiles != null); txt(o.mis, s.missiles);
-    o.thr.set(s.throttle); o.bst.set(s.boost); if (o.lever) { const n = Math.round((s.throttle || 0) * 100); if (n !== o.leverV) { o.leverV = n; o.lever.style.setProperty('--v', n / 100); txt(o.leverN, n ? n + '%' : 'Stop'); } }
+    const vector = Boolean(G.veh?.vector), throttle = s.throttle || 0;
+    o.thr.set(Math.abs(throttle)); o.bst.set(s.boost);
+    if (o.lever) {
+      const n = Math.round(throttle * 100), slider = vector ? vectorSlider(throttle) : throttle;
+      if (n !== o.leverV || o.leverVector !== vector) {
+        o.leverV = n; o.leverVector = vector;
+        o.lever.style.setProperty('--v', clamp(slider, 0, 1));
+        txt(o.leverN, n ? n + '%' : vector ? 'Brake' : 'Stop');
+      }
+    }
+    if (o.flightControls?.vector) {
+      show(o.flightControls.vector, G.veh?.D.space && !G.prologueActive);
+      o.flightControls.vector.setAttribute('aria-pressed', String(vector));
+    }
   } else o.pack.set(s.pack);
   const P = G.player || {}, bladed = !fly && s.weapon === 'Stillblade', hush = hushAvailable(G);
   txt(o.gun.l, bladed ? s.weapon : s.weapon ? s.weapon + ' heat' : 'Gun heat'); o.gun.set(s.energy); cls(o.gun.r, 'low', false); cls(o.gun.r, 'hot', !bladed && s.energy > 0.85);
@@ -726,13 +740,13 @@ function choose({ name, sub: subtitle, text, opts = [], onClose, wide, ambientCo
 // ------------------------------------------------------------- menus
 const CONTROLS = [
   ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['C', 'Dash and dodge'], ['Hold Space in air', 'Boost pack'], ['Left mouse or Left Ctrl', 'Fire. Stillblade: strike, hold for a heavy cut'], ['Right mouse', 'Aim. Stillblade: block, just before a shot lands to deflect it'], ['1 2 3 or Q', 'Sidearm, scattergun, longbolt'], ['4 or Q', 'Stillblade'], ['F / R', 'The Hush: push / pull'], ['Space twice', 'The Hush: leap'], ['T', 'The Hush: cast the chosen power, once learned'], ['Z', 'The Hush: next power'], ['Gamepad Y / right stick click', 'The Hush: push / pull'], ['Gamepad RB / D-pad right', 'The Hush: cast / next power'], ['I, gamepad Guide or touchpad', 'Character screen'], ['G', 'Pulse charge'], ['B or gamepad D-pad left', 'Use a medkit'], ['E', 'Interact'], ['H', 'Call your ship'], ['M', 'Map'], ['0', 'Deck plan and destination markers, aboard your capital ship'], ['Y', 'Show or hide mission objective'], ['L', 'Show or hide side objective']]],
-  ['Flying', [['Mouse', 'Steer'], ['W / S', 'Throttle'], ['A / D', 'Roll'], ['Double tap A or D', 'Barrel roll, dodges shots'], ['Gamepad D-pad down, Roll button', 'Barrel roll toward the stick or A / D'], ['Shift', 'Boost'], ['Space / C', 'Rise and sink'], ['Left mouse or Left Ctrl', 'Guns'], ['Q or right mouse', 'Missile'], ['R or Tab', 'Target'], ['V', 'Cockpit view'], ['X', 'Flip'], ['E', 'Land, dock or exit'], ['J', 'Skip drive'], ['B', 'Use a hull patch kit'], ['Y', 'Show or hide mission objective'], ['L', 'Show or hide side objective']]],
+  ['Flying', [['Mouse', 'Steer'], ['W / S', 'Throttle'], ['Z', 'Vector controls. A / D strafe. While stopped, S reverses.'], ['A / D', 'Roll'], ['Double tap A or D', 'Barrel roll, dodges shots'], ['Gamepad D-pad down, Roll button', 'Barrel roll toward the stick or A / D'], ['Shift', 'Boost'], ['Space / C', 'Rise and sink'], ['Left mouse or Left Ctrl', 'Guns'], ['Q or right mouse', 'Missile'], ['R or Tab', 'Target'], ['V', 'Cockpit view'], ['X', 'Flip'], ['E', 'Land, dock or exit'], ['J', 'Skip drive'], ['B', 'Use a hull patch kit'], ['Y', 'Show or hide mission objective'], ['L', 'Show or hide side objective']]],
 ];
 
 const TOUCH_CONTROLS = [
   ['On foot', [['Left thumb', 'Move'], ['Drag the right side', 'Look around'], ['Boost', 'Hold to sprint'], ['Jump', 'Jump; hold in the air for the boost pack'], ['Use', 'Talk, board or interact when a prompt appears'], ['Ship', 'Call your ship when available'], ['Fire / Aim', 'Use or aim the equipped weapon'], ['Swap', 'Switch available weapons'], ['More', 'Additional available actions, including Down for a dash']]],
   ['Aboard your capital ship', [['Deck', 'Deck plan and destination markers'], ['At the helm', 'Stick up or down sets the throttle, left or right turns']]],
-  ['Flying', [['Left thumb', 'Steer'], ['Speed slider', 'Set throttle; it stays where you leave it'], ['Up / Down', 'Rise or descend'], ['Boost', 'Hold for a burst'], ['Target', 'Select a target'], ['Fire / Missile', 'Use the ship controls when available'], ['Land / Dock', 'Use the action when its prompt appears'], ['More', 'Roll, Flip and available additional controls']]],
+  ['Flying', [['Left thumb', 'Steer'], ['Speed slider', 'Set throttle; it stays where you leave it'], ['Up / Down', 'Rise or descend'], ['Boost', 'Hold for a burst'], ['Target', 'Select a target'], ['Fire / Missile', 'Use the ship controls when available'], ['Land / Dock', 'Use the action when its prompt appears'], ['More', 'Open Roll, Flip and Vector. In Vector, stick sideways strafes and the center of the Speed slider brakes. Use the lower half for reverse.']]],
   ['Driving', [['Left thumb', 'Drive and steer'], ['Speed slider', 'Set cruising speed'], ['Use', 'Get out when stopped']]],
   ['Navigation and menus', [['Map', 'Open the chart, choose a local waypoint or available travel option'], ['Menu', 'Pause, open Controls, Settings or Character and pack when available'], ['Mission / Side objective', 'Tap to expand; Hide collapses the card'], ['More', 'Show or hide secondary on-screen actions']]],
 ];
@@ -1044,10 +1058,10 @@ function buildTouch() {
   const st = $('div', '', t); st.id = 'tl-stick'; $('i', '', st);
   // the throttle of whatever is being flown: stays where the thumb leaves it (read in input.js)
   const th = H.lever = $('div', '', t); th.id = 'tl-thr'; $('i', '', th); $('b', '', th); $('span', '', th, 'Speed'); H.leverN = $('small', '', th);
-  const names = { fire: 'Fire', aim: 'Aim', jump: 'Jump', act: 'Use', boost: 'Boost', missile: 'Missile', target: 'Target', map: 'Map', menu: 'Menu', call: 'Ship', down: 'Down', roll: 'Roll', flip: 'Flip' };
-  const add = (act, n) => { const b = $('button', 'tb', t); b.type = 'button'; b.dataset.act = act; if (['call','target','down','roll','flip','push','pull','cast','power','char'].includes(act)) b.dataset.secondary = 'yes'; b.foot = $('span', 'on-foot', b, act === 'missile' ? 'Swap' : n); b.air = $('span', 'in-air', b, { jump: 'Up', act: 'Land' }[act] || n); return b; };
+  const names = { fire: 'Fire', aim: 'Aim', jump: 'Jump', act: 'Use', boost: 'Boost', missile: 'Missile', target: 'Target', map: 'Map', menu: 'Menu', call: 'Ship', down: 'Down', roll: 'Roll', flip: 'Flip', vector: 'Vector' };
+  const add = (act, n) => { const b = $('button', 'tb', t); b.type = 'button'; b.dataset.act = act; if (['call','target','down','roll','flip','vector','push','pull','cast','power','char'].includes(act)) b.dataset.secondary = 'yes'; b.foot = $('span', 'on-foot', b, act === 'missile' ? 'Swap' : n); b.air = $('span', 'in-air', b, { jump: 'Up', act: 'Land' }[act] || n); return b; };
   H.flightControls = {};
-  for (const [act, n] of Object.entries(names)) { const b = add(act, n); if (act === 'aim') H.aimLabel = b.foot; if (act === 'missile') H.flightControls.missile = b; if (act === 'act') H.flightControls.action = b; }
+  for (const [act, n] of Object.entries(names)) { const b = add(act, n); if (act === 'aim') H.aimLabel = b.foot; if (act === 'missile') H.flightControls.missile = b; if (act === 'act') H.flightControls.action = b; if (act === 'vector') H.flightControls.vector = b; }
   H.tpow = POWERS.map(p => { const e = add(p.act, p.name); show(e, false); return { e, sweep: $('i', 'cd', e) }; });
   H.hero = add('char', 'Hero'); show(H.hero, false);
   { const e = add('cast', ''), box = e.foot; H.tcast = { e, name: $('span', '', box), cost: $('small', '', box), sweep: $('i', 'cd', e) }; show(e, false); }

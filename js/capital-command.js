@@ -6,7 +6,7 @@ import { ownedShips, ownsShip } from './vehicle-state.js';
 import { hangarRole } from './vehicle-tiers.js';
 import { fitOf } from './fleet.js';
 import { CAPITAL_HULLS, CAPITAL_TIERS, capitalDefinition } from './capital-catalog.js';
-import { capitalFleet, activeCapital, capitalLocation, capitalStoredLocation, capitalMooring, capitalYard, capitalHas, CAPITAL_AVAILABLE } from './capital-state.js';
+import { capitalFleet, activeCapital, capitalLocation, capitalStoredLocation, capitalMooring, capitalYard, capitalHas, CAPITAL_AVAILABLE, CAPITAL_MOOR_RANGE } from './capital-state.js';
 
 const plain = v => v != null && typeof v === 'object' && !Array.isArray(v);
 const own = (o, k) => plain(o) && Object.hasOwn(o, k) ? o[k] : undefined;
@@ -172,9 +172,13 @@ export function cleanCapitalCommand(value, fleet, smallCraft = []) {
   // How the flagship was left: heading and the lever, for the orbit and hull it was saved with.
   const helm = own(value, 'helm');
   if (held.active && own(helm, 'hull') === held.active && own(helm, 'zone') === (held.zone || 'space')) {
-    const h = own(helm, 'h'), t = own(helm, 't');
-    if (Number.isFinite(h) && Number.isFinite(t) && (Math.abs(h) > .001 || t))
-      out.helm = { hull: held.active, zone: helm.zone, h: Math.round(Math.atan2(Math.sin(h), Math.cos(h)) * 1000) / 1000, t: Math.round(Math.max(-.25, Math.min(1, t)) * 100) / 100 };
+    const h = own(helm, 'h'), t = own(helm, 't'), y = own(helm, 'y'), q = own(helm, 'q');
+    const offset = held.mooring ?? [0, 0], norm = Array.isArray(q) && q.length === 4 && q.every(Number.isFinite) ? Math.hypot(...q) : 0;
+    const tilt = norm > .99 && norm < 1.01 ? q.map(v => Math.round(v / norm * 1e6) / 1e6) : null;
+    const altitude = Number.isFinite(y) && Math.hypot(...offset, y) <= CAPITAL_MOOR_RANGE + 1 ? Math.round(y * 100) / 100 : 0;
+    if (Number.isFinite(h) && Number.isFinite(t) && (Math.abs(h) > .001 || t || altitude || tilt))
+      out.helm = { hull: held.active, zone: helm.zone, h: Math.round(Math.atan2(Math.sin(h), Math.cos(h)) * 1000) / 1000,
+        t: Math.round(Math.max(-.25, Math.min(1, t)) * 100) / 100, ...(altitude ? { y: altitude } : {}), ...(tilt ? { q: tilt } : {}) };
   }
   return out;
 }
@@ -529,11 +533,11 @@ export const warRecord = state => { const w = capitalCommand(state).war; return 
 export function countWin(state, id) { const next = capitalCommand(state), w = next.war ||= {}; (w.won ||= {})[id] = (w.won[id] || 0) + 1; keep(state, next); return capitalCommand(state).war?.won?.[id] || 0; }
 // n ships fewer (or, below zero, replaced) in the squadron that guards an orbit.
 export function tollOrbit(state, zone, n) { const next = capitalCommand(state), w = next.war ||= {}; (w.toll ||= {})[zone] = Math.max(0, (w.toll[zone] || 0) + n); keep(state, next); return warRecord(state).toll[zone] || 0; }
-export function keepHelm(state, h, t) {
+export function keepHelm(state, h, t, pose = {}) {
   const hull = activeCapital(state); if (!hull) return false;
-  const next = capitalCommand(state); next.helm = { hull, zone: capitalLocation(state), h, t }; keep(state, next); return true;
+  const next = capitalCommand(state); next.helm = { hull, zone: capitalLocation(state), h, t, y: pose.y, q: pose.q }; keep(state, next); return true;
 }
-export const capitalPose = state => { const [x, z] = capitalMooring(state), helm = capitalCommand(state).helm; return { x, z, h: helm?.h || 0, t: helm?.t || 0 }; };
+export const capitalPose = state => { const [x, z] = capitalMooring(state), helm = capitalCommand(state).helm; return { x, z, h: helm?.h || 0, t: helm?.t || 0, ...(helm?.y ? { y: helm.y } : {}), ...(helm?.q ? { q: helm.q } : {}) }; };
 
 // ---------------------------------------------------------------- upkeep at a yard
 // Repair is priced on what is broken, by hull price; damage control and a ship's engineer each halve it.

@@ -39,6 +39,14 @@ There is one orbit and one simulation. [capital-frame.js](../js/capital-frame.js
 - **Launching and landing under way.** The parked craft rides with the deck. You launch beside the moving hull with her speed, and dock with her where she is.
 - **Loss.** A beaten flagship is towed home broken, never deleted; whoever was out in a fighter is left flying with somewhere to go. Escorts that are destroyed are gone for good.
 
+### Three-dimensional helm
+
+The wheel's **Controls** button cycles **Steer**, **Pitch & roll** and **Thrusters**. On a keyboard, use **X** to switch and **WASD** to drive the displayed mode. The arrow keys can pitch and roll in any mode. Steer retains yaw and the signed throttle lever, Thrusters translates on the local vertical and lateral axes, and All stop lets the ship brake. On touch, tap Controls and use the left stick. Drag to look around the bridge or exterior.
+
+In a spaceworthy fighter, use **Z** on desktop or **More → Vector** on touch for precision maneuvering. The side controls translate instead of rolling. The mobile throttle brakes at the center and reverses below it. Switching back restores cruise controls.
+
+The flight level is measured from the orbit's anchorage. A saved helm carries its orientation and level with its existing berth record. Deck-relative position and angular motion are accounted for when a fighter launches or returns.
+
 ## Fleet command
 Rules and prices are in [capital-command.js](../js/capital-command.js); they are the only copy.
 

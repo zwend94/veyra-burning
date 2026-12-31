@@ -54,10 +54,12 @@ export function hitPoint(p, r = 0) {
   return s.length ? s[0] : null;
 }
 // Ray vs boxes -> distance (Infinity if clear)
-export function rayBoxes(o, d, max, boxes) {
+export function rayBoxes(o, d, max, boxes, ignore = null) {
   let best = Infinity;
   for (let i = 0; i < boxes.length; i++) {
-    const b = boxes[i]; let t0 = 0, t1 = Math.min(max, best);
+    const b = boxes[i];
+    if (ignore?.includes(b)) continue;
+    let t0 = 0, t1 = Math.min(max, best);
     const ix = 1 / (d.x || 1e-9), iy = 1 / (d.y || 1e-9), iz = 1 / (d.z || 1e-9);
     let a = (b.x0 - o.x) * ix, c = (b.x1 - o.x) * ix; if (a > c) { const t = a; a = c; c = t; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) continue;
     a = (b.y0 - o.y) * iy; c = (b.y1 - o.y) * iy; if (a > c) { const t = a; a = c; c = t; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) continue;
@@ -67,9 +69,9 @@ export function rayBoxes(o, d, max, boxes) {
   return best;
 }
 const _d = V3();
-export function raycast(o, d, max) {
+export function raycast(o, d, max, ignore = null) {
   const h = max / 2 + 1;
-  let hit = rayBoxes(o, d, max, solid(o.x + d.x * max / 2, o.y + d.y * max / 2, o.z + d.z * max / 2, h));
+  let hit = rayBoxes(o, d, max, solid(o.x + d.x * max / 2, o.y + d.y * max / 2, o.z + d.z * max / 2, h), ignore);
   for(const deck of activeDecks())hit=Math.min(hit,deck.rayHit(o,d,Math.min(hit,max)));
   const floor = zoneFloor();
   return floor ? Math.min(hit, rayFloor(floor, o, d, Math.min(max, hit), hit)) : hit;

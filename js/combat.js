@@ -405,7 +405,8 @@ function troopAI(e, dt) {
   let t = null, bd = 60; const p = G.player;
   if (p.alive && G.mode === 'foot' && hostile(e, p)) { const q = p.pos.distanceTo(e.pos); if (q < (easy ? 30 : e.alert ? 220 : 22)) { t = p; bd = q; } }
   for (const o of G.ents) if (o.kind === 'troop' && o.alive && hostile(e, o)) { const q = o.pos.distanceTo(e.pos) * (o.crew?.draw || 1); if (q < bd) { bd = q; t = o; } }
-  if (e.calm > 0) { t = null; if (e.beam) { e.beam.visible = false; e.lockT = 0; } }
+  if (e.calm > 0 || e.fieldOrder === 'hold' || e.fieldOrder === 'regroup' ||
+      e.fieldOrder === 'defend' && t && t.pos.distanceToSquared(e.home) > 36 ** 2) { t = null; if (e.beam) { e.beam.visible = false; e.lockT = 0; } }
   if (t) {
     _a.copy(t.pos).sub(e.pos); const yaw = Math.atan2(_a.x, _a.z); e.see = ((e.k = (e.k || 0) + 1) + e.id) % 8 === 0 ? lineClear(_b.copy(e.pos).setY(e.pos.y + .4), t.pos) : e.see;
     if (e.see && t === p) meet(e); if (e.plate) e.plate.material.opacity = damp(e.plate.material.opacity, .5, 5, dt);
@@ -429,6 +430,9 @@ function troopAI(e, dt) {
       }
       // a drawn blade sends the gunners back, if there is floor behind them
       if (hero && e.see && bd < 9.5 && p.weapon === BLADE_SLOT && BACKS.has(e.type)) { const k = 2 / (bd || 1); if (walkable(b.p, b.p.x - _a.x * k, b.p.z - _a.z * k)) { _b.set(-_a.x, 0, -_a.z); speed = 3.8; } }
+      if (e.fieldOrder === 'defend' && e.pos.distanceToSquared(e.home) > 10 ** 2) {
+        _b.set(e.home.x - b.p.x, 0, e.home.z - b.p.z); speed = 3;
+      }
       if (easy) speed *= .36;
       if (_b.lengthSq() > .01) _b.normalize(); const grip = duel && e.duel.dash > 0 ? 40 : 7; b.v.x = damp(b.v.x, _b.x * speed, grip, dt); b.v.z = damp(b.v.z, _b.z * speed, grip, dt); if (b.wall && b.ground && !e.see && Math.random() < dt * 2) b.v.y = 5;
       // keep off ledges
@@ -440,7 +444,7 @@ function troopAI(e, dt) {
       } else if (e.see) { aim = 1; pitch = Math.atan2(_a.y, Math.hypot(_a.x, _a.z)); if (e.cd <= 0 && !e.stag && !(t === p && (G.safe || (e.n || 0) % 3 === 0 && !turnToShoot(e, 2, 1)))) { e.n = (e.n || 0) + 1; e.cd = easy ? rand(3.5, 5) : e.n % 3 === 0 ? rand(1, 2.2) : .17; const s = (e.type === 'officer' ? .03 : .055) * (t === p && Math.hypot(p.vel.x, p.vel.z) > 3 ? 1.6 : 1) * (easy ? 4 : 1); _a.normalize().add(_b.set(rand(-s, s), rand(-s, s), rand(-s, s))).normalize(); _c.copy(e.pos).setY(e.b.p.y + 1.4).addScaledVector(_a, .8); bolt(_c, _a, 75, { dmg: easy ? 1 : t === p ? 5 : 14, own: e, fac: e.faction, col: COL[e.faction], w: .07, len: 1.1, life: 1.4 }); audio.sfx('blaster', { vol: .45 * Math.max(.1, 1 - bd / 70), pitch: .75 }); } }
     }
   } else { e.flank = null; e.wind = 0; b.v.x = damp(b.v.x, 0, 6, dt); b.v.z = damp(b.v.z, 0, 6, dt); if (e.cd < -3) { e.cd = rand(0, 3); e.wy = e.yaw + rand(-1.2, 1.2); } if (e.foe) Foes.stop(e); if (e.wy) e.yaw += angDelta(e.yaw, e.wy) * dt * 2; }
-  if (!t && e.escort && p.alive && G.mode === 'foot' && Math.abs(p.pos.y - b.p.y) < 3 && p.pos.distanceTo(e.pos) < 52) {
+  if (!t && e.escort && p.alive && G.mode === 'foot' && Math.abs(p.pos.y - b.p.y) < 3 && p.pos.distanceTo(e.pos) < (e.fieldOrder === 'regroup' ? 90 : 52)) {
     const d = Math.hypot(p.pos.x - b.p.x, p.pos.z - b.p.z);
     if (d > 4) {
       e.followTime = (e.followTime || 0) - dt;
@@ -494,7 +498,10 @@ export function updateBolts(real) {
     const L = b.v.length() * dt; _d.copy(b.v).normalize(); let hitE = null, ht = L + 1;
     for (const e of G.ents) { if (!e.alive || !inEncounter(e) || e === b.own || (e.faction === b.fac && b.own !== p) || (b.own === p && (e.faction === 'kindling' || e.faction === 'player'))) continue; if (b.own !== p && e.faction === 'civil' && Math.random() > .02) continue; const t = e.hits ? e.hits(b.p, _d, L, b.w) : segHit(b.p, _d, L, e.pos, e.r * (b.own === p ? 1.25 : 1) + b.w); if (t >= 0 && t < ht) { ht = t; hitE = e; } }
     if (b.own !== p && p.alive && !G.sheltered && b.fac !== 'kindling' && b.fac !== 'player') { const t = segHit(b.p, _d, L, p.pos, p.r); if (t >= 0 && t < ht) { ht = t; hitE = p; } }
-    const w = raycast(b.p, _d, L);
+    // A mounted gun may sit inside the ship's coarse walkable collision.
+    // Its own hull is already excluded from the entity hit test above.
+    const launcher = b.own?.vessel?.berth;
+    const w = raycast(b.p, _d, L, launcher?.pl.boxes);
     // only the hero's shots (and what the blade sends back) find people who are no part of the fight
     if (b.own === p && !G.prologueActive) { const m = personOnRay(b.p, _d, Math.min(L, w, ht), b.w); if (m) { hitE = m.q; ht = m.t; } }
     if (w < ht && w <= L && b.t > .02) { b.p.addScaledVector(_d, Math.max(0, w - .1)); if (b.boom) boom(b); else { sparks(b.p, 9, b.col, b.w * 40 + 4, b.w * 1.6 + .05, .4, 6); flash(b.p, b.w * 4 + .12, b.col, .1); smoke(b.p.x, b.p.y, b.p.z, rand(-.4, .4), .7, rand(-.4, .4), 0x6a6460, b.w * 7 + .4, .9, .4); b.on = false; } continue; }
