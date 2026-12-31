@@ -53,7 +53,7 @@ export const REEF_FRAMES=Object.freeze([
  {id:'south',name:'south nursery frame',at:[-494,4,834]},
 ]);
 export const BEACONS=Object.freeze([
- {id:'mole',name:'harbour mole beacon',at:[-495,4,823]},
+ {id:'mole',name:'harbour mole beacon',at:[-495,4,821]},
  {id:'causeway',name:'causeway head beacon',at:[-652,14.63,768]},
  {id:'saddle',name:'Cinder Saddle beacon',at:[-962,45,988]},
 ]);

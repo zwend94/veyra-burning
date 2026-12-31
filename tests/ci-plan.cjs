@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const {plan}=require('../tools/ci-plan.cjs');
+for(const path of ['js/khfrontier-geometry.js','js/kh-irongrave-exteriors.js','tests/kharuun-irongrave-exteriors.mjs','tests/kharuun-irongrave-exterior-visual.cjs','docs/asset-fidelity/kharuun-irongrave-exteriors/low-phone.jpg']){const p=plan([path]);assert.equal(p.risk,'targeted',path);assert.ok(p.deterministic.includes('node-kharuun-irongrave-exteriors'),path);assert.ok(p.browser.includes('budget-phone')&&p.browser.includes('budget-desktop'),path);}
 assert.equal(plan(['docs/KHARUUN.md','README.md']).mode,'documentation');
 assert.equal(plan(['assets/CREDITS.md']).risk,'data');
 assert.deepEqual(plan(['assets/CREDITS.md']).browser,[]);

@@ -178,10 +178,12 @@ export function buildHarbour(mineral,boxes,owned){
   for(let i=0;i<9;i++){const vx=x-3.4+i*.85;k.cyl(vx,Y+1.4+(i%3)*.06,z-4.9,.12,.17,.5+(i%3)*.12,i%2?C.glass:C.verdigris,{seg:7,flat:true});k.cyl(vx,Y+1.72+(i%3)*.12,z-4.9,.06,.06,.14,C.brass,{seg:6,flat:true});}
   k.box(x,Y+3,z-6.42,9,2.3,.12,C.dark,F);
   for(let i=0;i<14;i++){const ht=.25+((i*5)%7)*.2;k.box(x-3.9+i*.6,Y+2.05+ht/2,z-6.33,.32,ht,.05,i===9?C.amber:C.glass,{glow:i===9?1:.4});}
-  for(const s of [-1,1]){const cx0=x+s*(w/2-1.8);solid(cx0,Y+.5,z-.5,2,1,5.6);k.box(cx0,Y+.96,z-.5,2.1,.1,5.7,C.lime,F);
+  for(const s of [-1,1]){const cx0=x+s*(w/2-1.8);solid(cx0,Y+.5,z-.5,2,1,5.6);k.box(cx0,Y+.95,z-.5,2.1,.1,5.7,C.lime,F);
    for(const e of [-2.7,-.9,.9,2.7])k.box(cx0,Y+.46,z-.5+e,1.9,.9,.14,C.wood,F);
    for(const e of [-1.8,0,1.8]){k.box(cx0+s*.1,Y+.55,z-.5+e,1.6,.66,1.66,C.plank,F);k.box(cx0-s*.72,Y+.7,z-.5+e,.06,.08,.6,C.brass,F);k.box(cx0-s*.72,Y+.4,z-.5+e,.06,.08,.6,C.brass,F);}
    for(let j=0;j<3;j++){const bz=z-2.4+j*1.9;k.box(x+s*(w/2-1.8),Y+1.2,bz,1.1,.4,1,C.shade,F);k.tor(x+s*(w/2-1.8),Y+1.55,bz,.34,.06,C.brass,{rx:Math.PI/2,seg:12,rs:4,flat:true});}
+   // The radio's pale calibration mat provides readable contrast on the west bench.
+   if(s===-1)k.box(x+s*(w/2-1.8),Y+1.011,z-1.45,.72,.022,.86,C.linen,F);
    // Heat chimneys cap the roof: the station is warmed from the shore.
    const cx=x+s*(w*.3);k.cyl(cx,Y+h+2.95,z-3,.55,.75,3.2,C.basalt,{seg:8,flat:true});k.cyl(cx,Y+h+4.7,z-3,.8,.55,.35,C.rust,{seg:8,flat:true});
    far.cyl(cx,Y+h+2.95,z-3,.55,.75,3.2,C.basalt,{seg:5,flat:true});}
@@ -210,9 +212,11 @@ export function buildHarbour(mineral,boxes,owned){
   for(let i=0;i<4;i++)cup(x+i*.55,Y+1.22,z+4.5);
   for(const s of [-1,1])for(const t of [-2.6,1.4]){const tx=x+s*(w/2-3),tz=z+t;rug(tx,tz,4.2,2.6,s*t>0?C.cloth:C.copper);
    solid(tx,Y+.36,tz,2,.72,1.6);
-   k.box(tx,Y+.72,tz,2.2,.1,1.7,C.plank,F);k.box(tx,Y+.63,tz,2,.1,1.5,C.wood,F);
+   k.box(tx,Y+.67,tz,2.2,.1,1.7,C.plank,F);k.box(tx,Y+.58,tz,2,.1,1.5,C.wood,F);
    for(const a of [-1,1])for(const c of [-1,1])k.taper(tx+a*.85,Y+.35,tz+c*.6,.16,.48,.16,1.5,1.5,C.wood,F);
-   kettle(tx,Y+.77,tz);for(const c of [-1,1])cup(tx+c*.6,Y+.77,tz+c*.35);
+   // The western table receives the native tea service over a dark woven mat.
+   if(s===-1&&t===-2.6)k.box(tx,Y+.731,tz,1.6,.022,.92,C.copper,F);
+   else{kettle(tx,Y+.72,tz);for(const c of [-1,1])cup(tx+c*.6,Y+.72,tz+c*.35);}
    for(const c of [-1,1]){const sx=tx+c*1.6;k.cyl(sx,Y+.16,tz,.26,.34,.06,C.dark,{seg:10,flat:true});k.cyl(sx,Y+.3,tz,.09,.09,.3,C.wood,{seg:8,flat:true});k.cyl(sx,Y+.5,tz,.44,.38,.14,C.wood,{seg:8,flat:true});k.cyl(sx,Y+.61,tz,.36,.42,.1,c>0?C.cloth:C.copper,{seg:12,flat:true});}
    k.cyl(tx,Y+h-.7,tz,.02,.02,1.4,C.dark,{seg:4,flat:true});k.sph(tx,Y+h-1.55,tz,.6,.5,.6,C.amber,{glow:1});k.cyl(tx,Y+h-1.3,tz,.2,.26,.1,C.copper,{seg:8,flat:true});k.cyl(tx,Y+h-1.83,tz,.2,.12,.1,C.copper,{seg:8,flat:true});}
  }
@@ -225,8 +229,9 @@ export function buildHarbour(mineral,boxes,owned){
   k.box(bx,Y+.84,bz-.7,2.28,.1,2.4,C.cloth,F);k.box(bx,Y+.91,bz+.42,2.3,.08,.34,C.paper,F);
   k.sph(bx,Y+.93,bz+1.35,1.5,.34,.7,C.paper,F);
   k.box(bx,Y+1.1,bz+2.05,2.5,1.4,.16,C.wood,F);k.cyl(bx,Y+1.82,bz+2.05,.1,.1,2.5,C.brass,{seg:8,rz:Math.PI/2,flat:true});
-  // Sea chest, then a writing table with a chair and lamp.
-  const cx=x+w/2-1.8;box(cx,Y+.45,z+3,1.6,.9,2.8,C.wood);k.taper(cx,Y+1.06,z+3,1.6,.32,2.8,.74,1,C.plank,F);k.taper(cx,Y+1.3,z+3,1.18,.18,2.8,.5,1,C.plank,F);for(const o of [-1.1,0,1.1]){k.box(cx,Y+.55,z+3+o,1.66,.72,.12,C.brass,F);k.taper(cx,Y+1.09,z+3+o,1.66,.34,.12,.74,1,C.brass,F);k.taper(cx,Y+1.33,z+3+o,1.24,.19,.12,.5,1,C.brass,F);}k.box(cx-.82,Y+.82,z+3,.06,.24,.3,C.brass,F);
+  // Sideboard with drawers (the native vase stands on it), then a writing table with a chair and lamp.
+  const cx=x+w/2-1.8;box(cx,Y+.5,z+3,1.6,1,2.8,C.wood);k.box(cx,Y+1.08,z+3,1.75,.14,2.95,C.plank,F);k.box(cx,Y+.06,z+3,1.7,.12,2.9,C.dark,F);
+  for(const o of [-.9,0,.9])for(const h of [.36,.74]){k.box(cx-.83,Y+h,z+3+o,.06,.3,.8,C.plank,F);k.box(cx-.88,Y+h,z+3+o,.05,.06,.24,C.brass,F);}
   const tx=x+w/2-2.4,tz=z-2.4;solid(tx,Y+.45,tz,2,.9,2);k.box(tx,Y+.92,tz,2.2,.1,1.6,C.plank,F);for(const a of [-1,1])for(const c of [-1,1])k.box(tx+a*.95,Y+.45,tz+c*.65,.14,.86,.14,C.wood,F);
   k.box(tx-1.5,Y+.55,tz,.7,.1,.7,C.cloth,F);k.box(tx-1.82,Y+1,tz,.1,.9,.7,C.wood,F);for(const a of [-1,1])for(const c of [-1,1])k.box(tx-1.5+a*.28,Y+.28,tz+c*.28,.08,.5,.08,C.wood,F);
   k.cyl(tx,Y+1.15,tz,.05,.14,.36,C.brass,{seg:8,flat:true});k.cyl(tx,Y+1.45,tz,.14,.26,.28,C.amber,{seg:10,glow:.9});k.box(tx+.5,Y+1,tz+.2,.55,.05,.4,C.paper,F);
