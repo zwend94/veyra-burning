@@ -22,7 +22,7 @@ const forces = (value, limits) => Object.fromEntries(FORCE_TYPES.map(type => [
 const sides = (values, map) => Object.fromEntries(values.map(value => [value.faction, map(value)]));
 const owner = (value, def) => def.sides.some(side => side.faction === value) ? value : null;
 
-export function registerMilitaryOperation({ id, surface, sides: roster, objectives, settlements = [], pathways = [] }) {
+export function registerMilitaryOperation({ id, surface, sides: roster, objectives, settlements = [], pathways = [], commander = null, victoryObjectives = [] }) {
   const planet = surfaceFor(surface);
   if (typeof id !== 'string' || !id.startsWith(surface + ':') || !identifier(id.slice(surface.length + 1)) ||
       !planet || !orbitFor(planet.orbit) || OPERATIONS.has(id) ||
@@ -34,7 +34,11 @@ export function registerMilitaryOperation({ id, surface, sides: roster, objectiv
       !Array.isArray(objectives) || !objectives.length || objectives.length > MAX_OBJECTIVES ||
       !Array.isArray(settlements) || settlements.length > 8 || !settlements.every(identifier) ||
       new Set(settlements).size !== settlements.length || !Array.isArray(pathways) ||
-      pathways.length > 8 || !pathways.every(identifier) || new Set(pathways).size !== pathways.length) {
+      pathways.length > 8 || !pathways.every(identifier) || new Set(pathways).size !== pathways.length ||
+      (commander !== null && (!identifier(commander?.npc) || !identifier(commander?.site) ||
+        typeof commander.name !== 'string' || !commander.name.trim() || commander.name.length > 80)) ||
+      !Array.isArray(victoryObjectives) || victoryObjectives.length > MAX_OBJECTIVES ||
+      new Set(victoryObjectives).size !== victoryObjectives.length) {
     throw new Error('Invalid military operation: ' + id);
   }
   const seen = new Set();
@@ -50,7 +54,10 @@ export function registerMilitaryOperation({ id, surface, sides: roster, objectiv
     return Object.freeze({ id: point.id, theater: point.theater, effect: point.effect, owner: point.owner ?? null,
       ...(slots.length ? { slots: Object.freeze([...slots]) } : {}) });
   });
+  if (!victoryObjectives.every(id => seen.has(id))) throw new Error('Invalid military victory objective in ' + id);
   const def = Object.freeze({
+    ...(commander ? { commander: Object.freeze({ npc: commander.npc, site: commander.site, name: commander.name }) } : {}),
+    victoryObjectives: Object.freeze([...victoryObjectives]),
     id, surface, orbit: planet.orbit, objectives: Object.freeze(points), settlements: Object.freeze([...settlements]), pathways: Object.freeze([...pathways]),
     sides: Object.freeze(roster.map(side => Object.freeze({
       faction: side.faction, forces: Object.freeze(forces(side.forces, side.forces)),
@@ -61,6 +68,12 @@ export function registerMilitaryOperation({ id, surface, sides: roster, objectiv
 }
 
 export const militaryOperation = id => OPERATIONS.get(id);
+export const operationsAtCommander = (surface, npc) => [...OPERATIONS.values()]
+  .filter(def => def.surface === surface && def.commander?.npc === npc);
+export function holdsVictoryObjectives(def, battle, faction) {
+  return Boolean(def?.victoryObjectives?.length && battle &&
+    def.victoryObjectives.every(id => battle.objectives[id] === faction));
+}
 
 export function startMilitaryOperation(id) {
   const def = militaryOperation(id);
