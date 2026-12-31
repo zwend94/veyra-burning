@@ -1,0 +1,383 @@
+// A present-day dispatch built from the registered Kharuun orbit, terrain,
+// capital berth, ship AI and infantry AI. No encounter state lives in a scene.
+import { G, V3 } from './core.js';
+import { CAPITAL_BERTH } from './capital-state.js';
+import { height, KPOS, KR, SITES } from './khland.js';
+import { militaryOperation, registerMilitaryOperation, startMilitaryOperation, MILITARY_ORDERS } from './military-operations.js';
+import { advanceMilitaryOperation } from './military-strategy.js';
+import { ui } from './ui.js';
+import { addXp, stand } from './rpg.js';
+import { note } from './journal.js';
+import { createWaterlineArmor } from './waterline-armor.js';
+import { BLOCKADE_CARRIER, frigatePosition, mountWaterlineFrigate, blockadeChartPoint } from './waterline-frigate.js';
+
+export const DISPATCH = 'kharuun:waterline';
+const SURFACE = 'kharuun', BLUE = 'kindling', RED = 'dominion';
+const TITLE = 'Hold the Waterline';
+const strength = { capital: 30, escort: 50, fighter: 300, infantry: 1000, armor: 100 };
+const orbitPoint = V3(KPOS.x + 1860, KPOS.y + 240, KPOS.z + KR + 2320);
+export const waterlineAirPoint = V3(SITES.mast.x + 160, 340, SITES.mast.z + 190);
+const groundAt = (x, z) => V3(x, height(x, z), z);
+const groundPoint = groundAt(SITES.mast.x + 28, SITES.mast.z + 25);
+const groundRadio = groundAt(groundPoint.x + 48, groundPoint.z - 11);
+const LABELS = {
+  engage: ['Engage nearby opposition', 'Use local targets of opportunity.'],
+  priority: ['Prioritize the picket leader', 'The screen concentrates fire on the command fighter.'],
+  escort: ['Escort the relief crew', 'The squad regroups around you when clear of enemies.'],
+  hold: ['Hold fire', 'The formation holds without opening fire.'],
+};
+const TURN_SECONDS = 30, REWARD = 720;
+const TERMS = Object.freeze({
+  public: {
+    label: 'File the convoy manifest in public',
+    detail: 'Post quantities and delivery times at the water counters. Keep crew names in the sealed service copy.',
+    result: 'The free traders filed the convoy quantities and delivery times at the public water counters. Crew identities stay sealed.',
+    faction: 'traders',
+  },
+  witnesses: {
+    label: 'Put the ledger under local witness',
+    detail: 'Two independent water stewards compare the copies and post a signed receipt.',
+    result: 'Local water stewards received the convoy ledger. A joint receipt confirms delivery while the full record stays in witness custody.',
+    faction: 'kindling',
+  },
+});
+function awardSettlement(term) {
+  G.credits += REWARD;
+  addXp(120, TITLE);
+  stand(term.faction, 3);
+  note(term.result);
+}
+
+export function registerWaterlineOperation() {
+  return militaryOperation(DISPATCH) ?? registerMilitaryOperation({
+    id: DISPATCH, surface: SURFACE,
+    settlements: Object.keys(TERMS),
+    sides: [BLUE, RED].map(faction => ({ faction, forces: strength })),
+    objectives: [
+      { id: 'tender', theater: 'orbit', effect: 'carrier', owner: BLUE },
+      { id: BLOCKADE_CARRIER, theater: 'orbit', effect: 'carrier', owner: RED },
+      { id: 'picket', theater: 'orbit', effect: 'picket', owner: RED },
+      { id: 'air-lane', theater: 'atmosphere', effect: 'air-cover', owner: RED },
+      { id: 'mast', theater: 'ground', effect: 'defense', owner: RED },
+      { id: 'approach', theater: 'ground', effect: 'landing' },
+    ],
+  });
+}
+
+export function createWaterlineOperation({
+  state = G, choose = ui.choose, award = awardSettlement, armor = createWaterlineArmor(),
+  mountFrigate = mountWaterlineFrigate,
+} = {}) {
+  let force = [], briefing = null, capture = null, orders = null, flags = null, elapsed = 0;
+  let projection = null, engaged = false, frigate = null;
+  const def = () => militaryOperation(DISPATCH);
+  const record = () => state.flags?.militaryOperations?.[DISPATCH];
+  const active = () => !!record() && !record().ended;
+  const ready = () => state.player?.alive && state.mode !== 'title' &&
+    !state.prologueActive && !state.crossing && !state.skip && !state.frozen;
+  const allowed = () => state.flags.kharuun?.step >= 5;
+
+  function write(battle) {
+    state.flags.militaryOperations = { ...state.flags.militaryOperations, [DISPATCH]: battle };
+  }
+  function apply(theater, events) {
+    const battle = advanceMilitaryOperation(DISPATCH, record(), { activeTheater: theater, events });
+    if (!battle) return false;
+    write(battle);
+    if (battle.ended) state.api.radio(TITLE, battle.winner === BLUE
+      ? 'The blockade has broken. The convoy can sail.'
+      : battle.winner === RED ? 'The blockade holds. Pull back and keep your ship intact.'
+        : 'Both lines have broken. The convoy is standing down.');
+    if (events.length || battle.ended) state.api.save();
+    return true;
+  }
+  function clearForce() {
+    if (force.length) state.api.removeEnts(force.map(row => row.actor));
+    force = [];
+    projection = null;
+    engaged = false;
+  }
+  function unload() {
+    clearForce();
+    armor.dispose();
+    frigate?.dispose();
+    frigate = null;
+    briefing?.remove();
+    capture?.remove();
+    orders?.remove();
+    briefing = capture = orders = null;
+  }
+  const canSettle = battle => battle && !battle.settlement &&
+    (!battle.ended || battle.winner === BLUE) &&
+    ['picket', 'mast', 'approach'].every(id => battle.objectives[id] === BLUE);
+  const atBoard = handle => briefing === handle && ready() && allowed() &&
+    state.mode === 'foot' && state.zone === def()?.orbit &&
+    state.api.dockedAt() === CAPITAL_BERTH && state.player.pos.distanceTo(handle.pos) <= 2.2;
+
+  function report(handle, battle) {
+    const origin = state.flags;
+    choose({ name: TITLE, sub: 'Convoy receipt',
+      text: 'The convoy has reached shelter. The delivery must be attested before the water stewards can release it.',
+      opts: Object.entries(TERMS).map(([id, term]) => ({ t: term.label, note: term.detail, f: () => {
+        if (state.flags !== origin || !atBoard(handle) || battle !== record() || !canSettle(battle)) return;
+        write({ ...battle, winner: BLUE, ended: true, settlement: id });
+        award(term);
+        state.api.save();
+        state.api.radio(TITLE, term.result);
+      } })).concat({ t: 'Review the receipt later' }),
+    });
+  }
+  function syncFormation(battle) {
+    if (!projection) return;
+    const front = projection === 'atmosphere' ? 'orbit' : projection;
+    const order = battle.orders?.[front] ?? 'engage';
+    const leader = force.find(row => row.actor.waterlineLeader && row.actor.alive)?.actor;
+    for (const { actor, faction } of force) {
+      if (faction !== BLUE || !actor.alive) continue;
+      if (front === 'orbit') {
+        actor.passive = order === 'hold';
+        actor.target = order === 'priority' ? leader ?? null : null;
+        if (actor.ai) {
+          actor.ai.t = 0;
+          if (actor.passive) actor.ai.tgt = null;
+        }
+      } else {
+        actor.escort = order === 'escort';
+        actor.calm = order === 'hold' ? Infinity : 0;
+      }
+    }
+  }
+  function tacticalStatus(front, valid) {
+    const battle = record(), flagsAtMenu = state.flags;
+    const names = { kindling: 'Kindling', dominion: 'Dominion' };
+    const forces = Object.entries(battle.strength).map(([faction, v]) =>
+      `${names[faction]}: ${v.capital} capital ships, ${v.escort} escorts, ${v.fighter} fighters, ${v.infantry} infantry, ${v.armor} armor. Morale ${battle.morale[faction]}%.`);
+    const ownership = def().objectives.map(point =>
+      `${point.id.replaceAll('-', ' ')}: ${names[battle.objectives[point.id]] ?? 'unheld'}`).join(' · ');
+    const current = battle.orders?.[front] ?? 'engage';
+    choose({ name: TITLE, sub: front === 'orbit' ? 'Fleet orders' : 'Ground squad orders',
+      text: [...forces, ownership],
+      opts: MILITARY_ORDERS[front].map(id => ({
+        t: LABELS[id][0], note: LABELS[id][1],
+        off: id === current,
+        f: () => {
+          if (state.flags !== flagsAtMenu || !active() || !valid()) return;
+          const latest = record();
+          write({ ...latest, orders: { ...latest.orders, [front]: id } });
+          syncFormation(record());
+          state.api.save();
+          state.api.radio(TITLE, LABELS[id][0] + '.');
+        },
+      })).concat({ t: 'Close orders' }),
+    });
+  }
+  function syncGroundOrders() {
+    if (!active() || theater() !== 'ground' || record().objectives.picket !== BLUE || record().objectives.mast === BLUE) {
+      orders?.remove();
+      orders = null;
+      return;
+    }
+    if (orders) return;
+    const handle = state.api.interact({ zone: SURFACE, footOnly: true, pos: groundRadio, r: 3.8,
+      label: 'Issue Waterline ground orders', f: () => {
+        const valid = () => orders === handle && ready() && state.mode === 'foot' &&
+          state.zone === SURFACE && state.player.pos.distanceTo(groundRadio) < 4.2;
+        if (valid() && active()) tacticalStatus('ground', valid);
+      },
+    });
+    orders = handle;
+  }
+  function syncBriefing() {
+    const point = state.api.place?.(CAPITAL_BERTH)?.spots?.briefCapitalHelm;
+    if (state.zone !== def()?.orbit || !allowed() || !point) {
+      briefing?.remove();
+      briefing = null;
+      return;
+    }
+    // Offset from the helm itself so the two interaction prompts are reachable.
+    const position = point.clone().add(V3(3.6, 0, 0));
+    const label = canSettle(record()) ? 'File the Waterline convoy receipt' : 'Read the Waterline dispatch';
+    if (briefing) {
+      briefing.pos.copy(position);
+      briefing.label = label;
+      return;
+    }
+    const handle = state.api.interact({ zone: state.zone, footOnly: true, pos: position, r: 1.75,
+      label, f: () => {
+        if (!atBoard(handle)) return;
+        const current = record();
+        if (!current) {
+          write(startMilitaryOperation(DISPATCH));
+          state.api.save();
+          state.api.radio(TITLE, 'A Dominion patrol wants to impound the free-water convoy. Break their orbital picket, then bring the Condenser Mast approach under protection.');
+        } else if (canSettle(current)) {
+          report(handle, current);
+        } else if (current.settlement) {
+          state.api.radio(TITLE, TERMS[current.settlement].result);
+        } else if (current.ended) {
+          state.api.radio(TITLE, current.winner === BLUE ? 'The convoy is clear.' : 'The convoy has stood down.');
+        } else {
+          tacticalStatus('orbit', () => atBoard(handle));
+        }
+      },
+    });
+    briefing = handle;
+  }
+  function theater() {
+    if (state.zone === def()?.orbit) return 'orbit';
+    if (state.zone !== SURFACE) return null;
+    return state.mode === 'fly' || state.mode === 'auto' ? 'atmosphere' : 'ground';
+  }
+  const add = (actors, faction, unit) => {
+    for (const actor of actors) {
+      actor.mission = true;
+      if (faction === RED) actor.angry = true;
+      force.push({ actor, faction, unit, recorded: false });
+    }
+  };
+  function spawnOrbit(battle) {
+    if (battle.strength[RED].fighter > 0) {
+      const leader = state.api.spawnShips('halberd', RED, 1, orbitPoint, { spread: 0, skill: .4, name: 'Waterline picket leader' });
+      for (const actor of leader) actor.waterlineLeader = true;
+      add(leader, RED, 'fighter');
+      add(state.api.spawnShips('lancet', RED, Math.min(2, battle.strength[RED].fighter - 1), orbitPoint, { spread: 85, skill: .35 }), RED, 'fighter');
+    }
+    add(state.api.spawnShips('finch', BLUE, Math.min(2, battle.strength[BLUE].fighter), orbitPoint.clone().add(V3(-240, 50, 140)), { spread: 75, skill: .36 }), BLUE, 'fighter');
+  }
+  function spawnAtmosphere(battle) {
+    if (battle.strength[RED].fighter > 0) {
+      const interceptors = state.api.spawnShips('lancet', RED, 1, waterlineAirPoint,
+        { spread: 0, skill: .3, name: 'Waterline descent interceptor' });
+      for (const actor of interceptors) actor.waterlineLeader = true;
+      add(interceptors, RED, 'fighter');
+    }
+    if (battle.strength[BLUE].fighter > 0) {
+      add(state.api.spawnShips('mule', BLUE, 1, waterlineAirPoint.clone().add(V3(-132, -35, 105)),
+        { spread: 0, skill: .33, name: 'Waterline relief gunship' }), BLUE, 'fighter');
+    }
+  }
+  function spawnGround(battle) {
+    const positions = [[-9, 12], [8, 13], [9, -8], [-7, -11]].map(([x, z]) => groundAt(groundPoint.x + x, groundPoint.z + z));
+    add(state.api.spawnTroops(['trooper', 'officer', 'marksman', 'baton'], RED,
+      positions.slice(0, Math.min(4, battle.strength[RED].infantry)), { alert: true }), RED, 'infantry');
+    add(state.api.spawnTroops('rebel', BLUE,
+      [groundAt(groundPoint.x + 28, groundPoint.z + 10)].slice(0, battle.strength[BLUE].infantry)), BLUE, 'infantry');
+  }
+  function syncCapture(battle) {
+    const groundCleared = theater() === 'ground' && battle.objectives.picket === BLUE &&
+      battle.objectives.mast !== BLUE && engaged && !force.some(row => row.faction === RED && row.actor.alive);
+    armor.update(groundPoint, groundCleared);
+    const canTake = groundCleared && armor.positioned();
+    if (!canTake) {
+      capture?.remove();
+      capture = null;
+      return;
+    }
+    if (capture) return;
+    const handle = state.api.interact({ zone: SURFACE, footOnly: true, pos: groundPoint, r: 3.8,
+      label: 'Secure Condenser Mast approach', f: () => {
+        if (capture !== handle || !active() || !ready() || !armor.positioned() || state.mode !== 'foot' ||
+            state.player.pos.distanceTo(groundPoint) > 4.2) return;
+        if (apply('ground', ['mast', 'approach'].map(objective => ({ kind: 'capture', faction: BLUE, objective })))) {
+          state.api.radio(TITLE, 'The approach is open for relief crews. Return to your capital ship and attest the convoy receipt.');
+          handle.remove();
+          capture = null;
+        }
+      },
+    });
+    capture = handle;
+  }
+  function syncFrigate() {
+    const battle = record(), p = state.player.pos;
+    const eligible = state.zone === def()?.orbit && active() && battle.objectives[BLOCKADE_CARRIER] === RED;
+    if (frigate && (!eligible || p.distanceToSquared(frigatePosition) > 3100 ** 2)) {
+      frigate.dispose();
+      frigate = null;
+    }
+    if (!eligible || frigate || state.mode !== 'fly' || p.distanceToSquared(frigatePosition) > 2300 ** 2) return;
+    const ownerFlags = state.flags;
+    frigate = mountFrigate({
+      health: battle.stations?.[BLOCKADE_CARRIER],
+      change({ destroyed, part, health }) {
+        if (ownerFlags !== state.flags || !active() || state.zone !== def().orbit ||
+            record().objectives[BLOCKADE_CARRIER] !== RED) return;
+        const latest = record();
+        write({ ...latest, stations: { ...latest.stations, [BLOCKADE_CARRIER]: health } });
+        if (destroyed) apply('orbit', [{ kind: 'carrier-loss', faction: RED, objective: BLOCKADE_CARRIER }]);
+        else if (health[part] === 0) state.api.save();
+      },
+    });
+  }
+  function update(dt) {
+    if (flags !== state.flags) { unload(); elapsed = 0; flags = state.flags; }
+    if (!def() || !ready()) return;
+    syncBriefing();
+    syncGroundOrders();
+    syncFrigate();
+    const front = theater();
+    if (!active()) { clearForce(); armor.update(groundPoint, false); capture?.remove(); capture = null; return; }
+    const battle = record();
+    if (projection && projection !== front) clearForce();
+    const p = state.player.pos;
+    const anchor = projection === 'orbit' ? orbitPoint : projection === 'atmosphere' ? waterlineAirPoint : groundPoint;
+    const outer = projection === 'orbit' ? 3000 : projection === 'atmosphere' ? 860 : 165;
+    if (projection && p.distanceToSquared(anchor) > outer ** 2) clearForce();
+    if (state.safe) return;
+    const orbital = front === 'orbit' && battle.objectives.picket !== BLUE && state.mode === 'fly' && p.distanceToSquared(orbitPoint) < 1900 ** 2;
+    const surface = front === 'ground' && battle.objectives.picket === BLUE && battle.objectives.mast !== BLUE && p.distanceToSquared(groundPoint) < 110 ** 2;
+    const air = front === 'atmosphere' && state.mode === 'fly' && battle.objectives.picket === BLUE &&
+      battle.objectives['air-lane'] !== BLUE && battle.objectives.mast !== BLUE &&
+      p.y - height(p.x, p.z) > 130 && p.distanceToSquared(waterlineAirPoint) < 600 ** 2;
+    if (!engaged && (orbital || surface || air)) {
+      projection = front;
+      engaged = true;
+      if (orbital) spawnOrbit(battle);
+      else if (air) spawnAtmosphere(battle);
+      else spawnGround(battle);
+      syncFormation(battle);
+    }
+    const events = force.filter(row => !row.recorded && !row.actor.alive && !row.actor.removed)
+      .map(({ faction, unit }) => ({ kind: 'loss', faction, unit, count: 1 }));
+    const patrol = projection === 'orbit' ? 'picket' : projection === 'atmosphere' ? 'air-lane' : null;
+    if (patrol && engaged && battle.objectives[patrol] !== BLUE &&
+        !force.some(row => row.faction === RED && row.actor.alive)) {
+      events.push({ kind: 'capture', faction: BLUE, objective: patrol });
+    }
+    elapsed += dt;
+    if (events.length || elapsed >= TURN_SECONDS) {
+      if (apply(projection ?? (front === 'atmosphere' ? front : null), events)) {
+        if (elapsed >= TURN_SECONDS) elapsed = 0;
+        for (const row of force) if (!row.actor.alive) row.recorded = true;
+      }
+    }
+    syncCapture(record());
+  }
+  function marker(front) {
+    if (!active() && !canSettle(record())) return null;
+    if (record().objectives.approach === BLUE) {
+      const berth = state.api.place?.(CAPITAL_BERTH);
+      return front === def().orbit && berth?.zone === front
+        ? { pos: berth.mouth, zone: front, label: 'Rejoin your capital ship', kind: 'job' } : null;
+    }
+    if (front === SURFACE && projection === 'ground' && engaged &&
+        !force.some(row => row.faction === RED && row.actor.alive) && !armor.positioned()) {
+      const target = armor.marker();
+      if (target) return { ...target, zone: SURFACE, kind: 'job' };
+    }
+    const point = record().objectives.picket === BLUE ? groundPoint : orbitPoint;
+    const zone = point === groundPoint ? SURFACE : def().orbit;
+    return zone === front ? { pos: point, zone, label: point === groundPoint ? 'Condenser Mast approach' : 'Waterline picket', kind: 'job' } : null;
+  }
+  const capitalContact = () => active() && record().objectives[BLOCKADE_CARRIER] === RED
+    ? blockadeChartPoint() : null;
+  const airContact = () => {
+    if (!active() || record().objectives.picket !== BLUE || record().objectives['air-lane'] === BLUE ||
+        record().objectives.mast === BLUE) return null;
+    const p = waterlineAirPoint.clone();
+    return { id: 'waterline-air-lane', name: 'Waterline air corridor', x: p.x, y: p.y, z: p.z, p,
+      layer: 'surface', kind: 'place', noTaxi: true, blurb: 'Clear the interceptor to open an air route for ground reinforcements.' };
+  };
+  return { update, unload, marker, capitalContact, airContact };
+}
+
+export const waterline = createWaterlineOperation();

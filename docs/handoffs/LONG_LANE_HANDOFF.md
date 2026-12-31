@@ -15,8 +15,8 @@ For the integrator (Dot) and for whoever writes the next book. Pull request [#58
 
 | File | What this branch adds | Also edited by |
 |---|---|---|
-| `js/missions.js` | import, one `createSaga` call, and one-line calls beside each `cv.` call | #589 |
-| `tests/suite.cjs` | `node-saga` and the `saga-*` browser jobs; one line that copies `docs/data` | #580, #583, #585, #587, #589 |
+| `js/missions.js` | import, one `createSaga` call, and one-line calls beside each `cv.` call | #589, and any later mission work |
+| `tests/suite.cjs` | `node-saga` and the `saga-*` browser jobs; one line that copies `docs/data` | #589 and most feature branches |
 | `tools/ci-plan.cjs` | routes saga files to the saga jobs | the same |
 | `HANDOFF.md`, `QA_REPORT.md`, `ROADMAP.md`, `CHANGELOG.md` | one section each | most open pull requests |
 
@@ -96,7 +96,7 @@ Rules that came out of the first passes: change words only, never structure, num
 
 ## 4. Left to develop
 
-- **Combined arms.** Books use the campaign kit's own ships and enemies, not `js/military-operations.js` or the Waterline stack (#580 to #587). When that stack is merged, the natural places to connect are the muster in *A Different Medium* and the pickets in *The Lamp Line*. Do not add a second fleet system.
+- **Combined arms.** Books use the campaign kit's own ships and enemies, not `js/military-operations.js` or the Waterline operation (#587, merged). The natural places to connect them are the muster in *A Different Medium* and the pickets in *The Lamp Line*. Do not add a second fleet system.
 - **Companions.** They do not travel with the player in the saga or comment on it.
 - **Voices and music.** Text and radio lines only. No recorded or generated speech, and no themes for the saga.
 - **Journal.** Saga chapters appear in the Convergence category. Thirteen books may want a heading of their own.
