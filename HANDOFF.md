@@ -5,11 +5,17 @@
 Branch `codex/combined-arms-operations` adds a surface-scoped operation registry and optional saved formation, morale and objective records. Continue with authoritative objective events and bounded strategic stepping, then wire one native operation through the existing capital, vehicle and travel lifecycle. Coordinate shared runtime edits with the orbital interior and shared-sky workstreams. Fixture and limits are in [QA](QA_REPORT.md#milestone-6b-operation-registration-and-persistence).
 
 
+## Shared rendering foundation, in review (#561), 2026-12-31
+
+Branch `claude/eager-ride-pgta4m`. One sky light for every standard material (`js/sky-light.js`), one sky for Elyndra, Habes and Chandra (`js/planet-sky.js`), a finishing pass with edge smoothing at Low, half-size contact shading, repaired panel joints, and cast shadows on Elyndra and Chandra. At Low, Veyra's capital hulls are released in the city and rebuilt behind the climb fade (owner decision); the 200 MiB Low target is met in the six main zones in software measurement. Rules for new art: [shared rendering contract](docs/VISUAL_STANDARDS.md#shared-rendering-contract-for-new-art). Evidence and gaps: [QA](QA_REPORT.md#shared-rendering-foundation--2026-12-31). Not merged or deployed.
+
+**Remaining acceptance:** the historical desktop tier-switch failures are superseded by the actual a525ad74 four-lap software desktop pass (all six zones, zero shader/page errors; exact resource table in QA). Bloom high-pass program disposal corrected at 795f8ab6. Combined Low phone four-lap acceptance passed at 55c06dd9 (196.1 MiB maximum); current exact combined phone replay/hosted final gate tracked in #561. Physical hardware still unverified. Roofed rooms on Elyndra and Chandra now have their own warm light; the three reef-village rooms were not captured. The last visual fixes (Kharuun night, Glass Market night, hangar) were checked by the author only; the owner waived a further independent review.
+
 ## Buildings and interiors pass, 2026-12-31
 
 Owner request: upgrade existing buildings, storefronts, facilities, residences and station interiors in bounded regional batches, without adding settlements until existing environments meet the Low standard. Branch `claude/modest-heisenberg-u5szzm`.
 
-**Batch 1, Zenith Station (not merged):** per-deck interiors, ten furnished rooms, eleven merchant displays, signs that read from both sides ([specification](docs/ZENITH_EXCHANGE.md#deck-interiors--2026-12-31), [QA](QA_REPORT.md#zenith-deck-interiors--2026-12-31)).
+**Batch 1, Zenith Station (merged #549 at 96f63af1):** per-deck interiors, ten furnished rooms, eleven merchant displays, signs that read from both sides ([specification](docs/ZENITH_EXCHANGE.md#deck-interiors--2026-12-31), [QA](QA_REPORT.md#zenith-deck-interiors--2026-12-31)).
 
 **Recovery check:** every file added by #420, #451, #452, #469, #471, #485, #489, #490, #522, #524, #526, #527, #537 and #538 is on main (#451, #522 and #524 were closed and carried by #469, #526 and #528).
 
@@ -20,9 +26,9 @@ Owner request: upgrade existing buildings, storefronts, facilities, residences a
 
 **Needs the interactivity owner:** Halden's laundry and key-cutting signs still advertise services that do not exist. No interaction, elevator, door or merchant was added by batch 1.
 
-## Player spacecraft programme: fittings, 2026-12-31
+## Player spacecraft programme: fittings, merged PR #572, 2026-12-31
 
-Branch `claude/funny-meitner-10jhkh`. Catalogue data is `js/ship-modules.js`; flight tunables are `TUNING` in `js/fleet.js`, read by `js/player.js`. Add a fitting by adding one entry and stocking it in `js/merchants.js`; `node tests/fleet.mjs` fails one that changes nothing. Capital helm and interiors #547 is already merged; this work touches none of its runtime files, only shared documents. Hull finish and plume are `js/ship-finish.js`; per-class cockpits are `js/cockpits.js`; visible fitted parts are `js/ship-fittings-art.js`. Yard-linked exhaust and navigation lights are included; bespoke landing gear and capital exteriors remain outstanding.
+Merged at 489f7cc3. Catalogue data is `js/ship-modules.js`; flight tunables are `TUNING` in `js/fleet.js`, read by `js/player.js`. Add a fitting by adding one entry and stocking it in `js/merchants.js`; `node tests/fleet.mjs` fails one that changes nothing. Capital helm and interiors #547 is already merged; this work touches none of its runtime files, only shared documents. Hull finish and plume are `js/ship-finish.js`; per-class cockpits are `js/cockpits.js`; visible fitted parts are `js/ship-fittings-art.js`. Yard-linked exhaust and navigation lights are included; bespoke landing gear and capital exteriors remain outstanding.
 
 ## Ashwater living settlement, merged PR #548, 2026-12-30
 

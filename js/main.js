@@ -7,6 +7,7 @@ import { gameplayMetrics } from './gameplay-metrics.js';
 import { scenicRegions, surfaceFlightAltitude } from './flight-hud.js';
 import { awaitInitialGpuFrame } from './frame-budget.js';
 import { createRenderService, createWebGLBackend } from './render-service.js';
+import { installSkyLight, skyLightSwitch, studioLight } from './sky-light.js';
 import { createZoneSession } from './zone-session.js';
 import { lineClear, roots, zoneRoot, addProvider, raycast, groundAt, solid } from './world.js';
 import { DISTRICTS, buildDistrict } from './districts.js';
@@ -48,7 +49,7 @@ import { buildFootings, initFootLifts, updateFootings, footAir, suspendFootGolf 
 import { initOdessaWorkshop, updateOdessaWorkshop, suspendOdessaWorkshop } from './odessa-workshop.js';
 import { buildDeepLevels, updateDeepLevels, initDeepLevels } from './deeplevels.js';
 import { liftMarks } from './liftmarks.js';
-import { buildInteriors, initInteriors, updateInteriors, indoorLight, indoorPost } from './interiors.js';
+import { buildInteriors, initInteriors, updateInteriors, indoorLight, indoorPost, indoors } from './interiors.js';
 import { updateJourney } from './journey.js';
 import { updateDeadWeight } from './deadweight.js';
 import { openCards } from './cards.js';
@@ -140,6 +141,7 @@ let backend;
 try { backend = createWebGLBackend(cv); setAssetRenderer(backend.renderer); }
 catch (e) { window.VBTelemetry?.capture('webgl-init',e); throw e; }
 const { renderer } = backend;
+installSkyLight(); // before any material compiles
 const scene = new THREE.Scene(), cam = G.cam = new THREE.PerspectiveCamera(62, 1, .3, 130000); scene.fog = new THREE.FogExp2(0xe08a58, .00045); for (const { zone } of [...allPlanets(), ...allOrbits()]) zoneRoot(zone);
 for (const [id, root] of Object.entries(roots)) { root.visible = id === G.zone; scene.add(root); }
 scene.add(fxRoot, sky, cam, rainMesh);
@@ -148,11 +150,7 @@ G.sceneRoot = scene; G.sceneAdd = o => scene.add(o);
 const lights = { sun: new THREE.DirectionalLight(0xffffff, 3), hemi: new THREE.HemisphereLight(0xffffff, 0x553322, 1), dir: V3(0, 1, 0) }; scene.add(lights.sun, lights.sun.target, lights.hemi);
 { const s = lights.sun; s.castShadow = true; s.shadow.mapSize.set(2048, 2048); const c = s.shadow.camera; c.left = c.bottom = -75; c.right = c.top = 75; c.near = 10; c.far = 420; s.shadow.bias = -.0006; s.shadow.normalBias = .06; }
 const lamps = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffffff, 0, 30, 1.6); scene.add(l); return l; });
-{ // soft studio environment so metals have something to reflect
-  const e = new THREE.Scene(), g = new THREE.SphereGeometry(10, 24, 16), n = g.attributes.position.count, col = new Float32Array(n * 3), A = new THREE.Color(0x33586e), B = new THREE.Color(0xffa066), D = new THREE.Color(0x2a1712), t = new THREE.Color();
-  for (let i = 0; i < n; i++) { const y = g.attributes.position.getY(i) / 10; y > 0 ? t.lerpColors(B, A, Math.pow(y, .5)) : t.lerpColors(B, D, Math.min(1, -y * 3)); t.toArray(col, i * 3); } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); e.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
-  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(e, .02).texture; scene.environmentIntensity = .38; pm.dispose();
-}
+scene.environment = skyLightSwitch(); scene.environmentIntensity = .38;
 const view = createRenderService({ backend, scene, camera: cam, sun: lights.sun, lamps, quality: () => G.quality,
   onProfile: () => orbitFor(G.zone)?.updateGlobeQuality?.(),
   onResize: pixels => { fxRoot.userData.h.value = pixels / 2 / Math.tan(cam.fov * Math.PI / 360); } });
@@ -318,7 +316,7 @@ const saves = {
   },
 };
 const showTitle = () => ui.title({ canContinue: !!disk.recent(), slots: disk.list, onRestore: n => { const ok = disk.restore(n); setTimeout(showTitle, 0); return ok; }, onNew: n => begin(true, n), onPrologue: n => begin(true, n, true), onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
-const saveSet = changed => { setMaterialTier(G.quality); store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey, anonymousMetrics: G.anonymousMetrics === true }); gameplayMetrics.consent(G.anonymousMetrics === true); audio.setVolume(G.volume); if (changed === 'quality' || G._q !== G.quality) { G._q = G.quality; view.reset(); } };
+const saveSet = changed => { setMaterialTier(G.quality); if (G.quality === 0 && playing && G.zone !== 'space') releaseSpaceHulls(); store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey, anonymousMetrics: G.anonymousMetrics === true }); gameplayMetrics.consent(G.anonymousMetrics === true); audio.setVolume(G.volume); if (changed === 'quality' || G._q !== G.quality) { G._q = G.quality; view.reset(); } };
 let zoneStarted = 0;
 const zones = createZoneSession({ state: G, onError: reportWorldLoad, hooks: {
   depart(from) {
@@ -328,7 +326,7 @@ const zones = createZoneSession({ state: G, onError: reportWorldLoad, hooks: {
     clearZone();
   },
   mount(z, zone) {
-    if (z !== 'space' && surfaceFor(z)?.orbit !== 'space') releaseSpaceHulls();
+    if (z !== 'space' && (G.quality === 0 || surfaceFor(z)?.orbit !== 'space')) releaseSpaceHulls();
     ownedCapital.sync(z);
     syncWrit(z);
     if(z==='city')ensureSurfaceRoads();
@@ -981,7 +979,9 @@ function musicTick(dt) {
 }
 function lampTick() { const pl = active || placeAt(P.pos); let L = []; if (pl?.lamps) L = pl.lamps.filter(l => l[4] === undefined || Math.abs(P.pos.y - l[4]) < 6).map(l => [Math.hypot(l[0] - P.pos.x, l[1] - P.pos.y, l[2] - P.pos.z), l]).sort((a, b) => a[0] - b[0]); const k = pl?.floor ? 2.4 : pl?.cap || pl?.under ? 1 : .35 + .65 * env.night.value; lamps.forEach((l, i) => { const q = L[i]; if (!q || q[0] > 70 || capitalHelm.active) { l.intensity = 0; return; } l.position.set(q[1][0], pl.id===ZENITH_ID?q[1][1]:Math.max(q[1][1], pl.y + 4.4), q[1][2]); l.color.set(q[1][3] || 0xffc48a); l.intensity = (pl.cap ? 170 : 26) * k * clamp((70 - q[0]) / 25, 0, 1); l.distance = pl.cap ? 75 : 30; }); }
 // city only: district detail (700 m) and signs (1100 m) from each place's centre; parked craft beyond 900 m. Cockpit hiding is G.veh, which is skipped.
-function farTick() { if (G.zone !== 'city') return; const c = cam.position; for (const pl of G.places) { if (pl.zone !== 'city' || !pl.group?.userData.far) continue; const d = pl.pos.distanceTo(c), det = pl.group.userData.detail; for (const m of pl.group.userData.far) m.visible = d < (m === det ? 700 : 1100); } for (const v of G.vehicles) if (v.zone === 'city' && v !== G.veh) v.group.visible = v.pos.distanceTo(c) < 900; }
+// Detail is hidden a little farther out than it is shown, so standing on the line cannot make it blink.
+const within = (o, d, reach) => d < (o.visible ? reach * 1.06 : reach);
+function farTick() { if (G.zone !== 'city') return; const c = cam.position; for (const pl of G.places) { if (pl.zone !== 'city' || !pl.group?.userData.far) continue; const d = pl.pos.distanceTo(c), det = pl.group.userData.detail; for (const m of pl.group.userData.far) m.visible = within(m, d, m === det ? 700 : 1100); } for (const v of G.vehicles) if (v.zone === 'city' && v !== G.veh) v.group.visible = within(v.group, v.pos.distanceTo(c), 900); }
 let wasOpen = false;
 export function step(dt) {
   if (campaignFilm.active) { campaignFilm.update(dt,cam.aspect,reduceSceneMotion.matches); return; }
@@ -1027,11 +1027,13 @@ function relight(dt = 0) {
   celestialView.update(G.zone, G.skip);   // distant planets: only an orbit has any to show
   fxRoot.userData.h.value = renderer.domElement.height / 2 / Math.tan(cam.fov * Math.PI / 360); lampTick();
   let ex;
+  env.plain = !view.cine; // no finishing pass: worlds add the light it would have lifted
+  studioLight();
   const localLight = zoneFor(G.zone)?.relight;
-  if (localLight) renderer.toneMappingExposure = localLight(env, lights, scene, G.quality === 0);
+  if (localLight) renderer.toneMappingExposure = localLight(env, lights, scene, env.plain);
   else { ex = updateSky(lights, cam.position, dt, G.zone === 'city' ? cam.position.y : 9999); renderer.toneMappingExposure = ex; scene.fog.color.copy(env.fogCol); scene.fog.density = orbitFor(G.zone) ? 0 : .00043 * (1 + .5 * smooth(-100, -500, cam.position.y)) * (1 + .7 * env.rain) * air.density * air.thin; scene.environmentIntensity = orbitFor(G.zone) ? .3 : .34 + .2 * (1 - env.night.value); }
   placeSunShadow(lights.sun, P.pos, lights.dir, 210);
-  footAir(lights, renderer, scene, cam); indoorLight(lights, renderer, scene);
+  footAir(lights, renderer, scene, cam); indoorLight(lights, renderer, scene); if (indoors() || (G.mode === 'foot' && orbitFor(G.zone))) studioLight(); // a hangar bay is a lit room, not open sky
 }
 const sunC = new THREE.Color();
 function draw() {
@@ -1057,7 +1059,7 @@ function draw() {
     return;
   }
   if (view.cine) { const sp = !!orbitFor(G.zone), v = G.mode === 'fly' ? G.veh : null, day = smooth(-.08, .1, env.sunDir.value.y), low = 1 - .6 * smooth(.2, .7, env.sunDir.value.y); sunC.copy(lights.sun.color).multiplyScalar(sp ? .8 : day * low);
-    view.cine.aim(cam, indoorPost({ sun: env.sunDir.value, sunCol: sunC, fogCol: env.fogCol, haze: sp ? 0 : 1, shaft: sp ? .45 : .9, night: sp ? 0 : env.night.value, wet: Math.max(env.wet, sp ? 0 : env.night.value * .3 * air.reflect), rain: env.rain, time: G.time % 1000, speed: v && down('boost') && v.boost > 0 ? Math.min(1, v.vel.length() / 260) : 0 })); }
+    view.cine.aim(cam, indoorPost({ sun: env.sunDir.value, sunCol: sunC, fogCol: scene.fog.color, haze: sp ? 0 : 1, shaft: sp ? 0 : .9, night: sp ? 0 : env.night.value, wet: Math.max(env.wet, sp ? 0 : env.night.value * .3 * air.reflect), rain: env.rain, time: G.time % 1000, speed: v && down('boost') && v.boost > 0 ? Math.min(1, v.vel.length() / 260) : 0 })); }
   prepareHaldenShadows();
   view.draw();
 }
