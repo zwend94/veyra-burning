@@ -34,10 +34,10 @@ function npc(id, pos, yaw) {
 function missionText(step) {
   return [
     null,
-    'Talk to Juno Karsh, by the gate, about getting around.',
-    'Drive to the Broken Back and clear the scavengers off the flow coupling.',
-    'Drive to the Condenser Mast and deal with the Dominion meter.',
-    'Report back to Warden Hadda Roun at the well.',
+    'Speak to Juno Karsh at Ashwater\'s gate; arrange transport to the feed line.',
+    'Take the Dustrunner to the Broken Back. Recover access to Ashwater\'s flow coupling.',
+    'Go to the Condenser Mast. Decide how Ashwater\'s diverted water is recorded.',
+    'Return to Warden Hadda Roun at the Ashwater well with your decision.',
   ][step] || null;
 }
 
@@ -52,7 +52,7 @@ export function createStory(hooks = {}) {
   for (const n of cast) { n.pos.y = 0; n.group.position.y = 0; roots.kharuun.add(n.group); }
 
   function reward() {
-    G.credits += 600; audio.sfx('win'); R.addXp(R.XP.job, 'job'); note('The feed pipe at Ashwater runs again.'); bump('time', 0);
+    G.credits += 600; audio.sfx('win'); R.addXp(R.XP.job, 'job'); note('The feed pipe at Ashwater runs again. '+(F.choice==='cut'?'The Dominion meter was removed openly; longer-term terms remain unsettled.':'The allocation remains concealed in the Dominion ledger; longer-term terms remain unsettled.')); bump('time', 0);
     say(R.stand('traders', 6), 'good'); G.api.save();
   }
   function startWreckFight() {
@@ -61,43 +61,46 @@ export function createStory(hooks = {}) {
     for (const e of ents) e.khTag = 'wreck'; spawned.push(...ents);
   }
   function meterChoice() {
-    choose('Condenser Mast', '', 'The Dominion meter sits bolted to the feed pipe: cut it loose, or rig the dial to read dry so no one notices the water moving at all.', [
-      { t: 'Cut it loose', note: 'The Dominion will know', f: later(() => {
+    choose('Condenser Mast', '', 'The meter claims the whole district\'s water on the Dominion ledger. Remove it openly and the authorities will know the allocation has changed; conceal the allocation and Ashwater can fill its cistern, but its public record stays false. Hadda has left this decision to you.', [
+      { t: 'Cut it loose', note: 'Public refusal; authorities will know', f: later(() => {
         const pts = [[SITES.mast.x + 10, SITES.mast.z + 6], [SITES.mast.x + 4, SITES.mast.z + 10]].map(([x, z]) => ({ x, y: 0, z }));
         const ents = G.api.spawnTroops('trooper', 'dominion', pts, { alert: true }); for (const e of ents) { e.khTag = 'mast'; e.angry = true; } spawned.push(...ents);
-        G.api.addHeat?.(0); F.choice = 'cut'; say('The meter comes away in a shower of sparks. Something will notice.', 'bad');
+        G.api.addHeat?.(0); F.choice = 'cut'; say('The allocation is no longer reported by the Dominion meter. Its removal is public.', 'bad');
       }) },
-      { t: 'Rig it to read dry', note: 'Quiet, and dishonest', f: later(() => { F.choice = 'rigged'; say('A twist of the dial, and the gauge forgets how to count. Nobody will be the wiser.', 'good'); audio.sfx('pickup'); }) },
+      { t: 'Rig it to read dry', note: 'Concealed allocation; false public record', f: later(() => { F.choice = 'rigged'; say('The ledger will still report Ashwater dry. Keep the distinction between that record and the water itself.', 'good'); audio.sfx('pickup'); }) },
     ]);
   }
+  function explainWater() {
+    choose('Warden Hadda Roun', 'Well-keeper', 'The well is a shared cistern, not a spring. Our problem is access to the feed line today; the Wells may still have a legitimate claim on future deliveries. All I ask of you is to distinguish the immediate shortage from the question of who should keep the water account.', [{t:'Return to Hadda',f:talkHadda},leave]);
+  }
   function talkHadda() {
-    if (F.step >= 5) { const h = hooks.hadda?.(); return choose('Warden Hadda Roun', 'Well-keeper', h?.text || 'The cistern is still filling. Ashwater owes you a debt it cannot pay back in water alone.', [...(h?.opts || []), ...missionCueOption('hadda',G), leave]); }
+    if (F.step >= 5) { const h = hooks.hadda?.(); return choose('Warden Hadda Roun', 'Well-keeper', (F.choice==='cut'?'The removed meter is public; we owe a public account. ':'The old ledger still says dry; we need honest terms. ')+(h?.text || 'The cistern is filling. That gives us time to settle where next season\'s water comes from.'), [...(h?.opts || []), ...missionCueOption('hadda',G), leave]); }
     if (F.step === 4) {
-      choose('Warden Hadda Roun', 'Well-keeper', F.choice === 'cut' ? 'You cut the meter loose. Bold. The Dominion will send someone to ask why their ledger stopped counting. We will be ready, or we will be gone.' : 'You rigged the dial. Careful. The Dominion will go on believing this town is as dry as it looks, and that is exactly how I want them to keep believing it.', [
+      choose('Warden Hadda Roun', 'Well-keeper', F.choice === 'cut' ? 'You removed the meter openly. People can see the water is ours to use today. An official will ask why the accounting stopped, and I will answer for the town. That was the risk you chose; nobody should mistake it for a permanent water right.' : 'You kept the allocation out of the public ledger. The cistern fills while its paperwork says dry. That buys us time, but I cannot ask another settlement to trust a reading I know is false. Next season we need terms we can acknowledge.', [
         { t: 'For the trouble', f: later(() => { F.step = 5; reward(); G.api.metricMission?.('complete','kharuun-main-1'); }) },
       ]); return;
     }
-    if (F.step === 0) { const slotFlags=G.flags; choose('Warden Hadda Roun', 'Well-keeper', 'This cistern has not filled past a third in two years. Somewhere out past the gate, our water is being taken, metered, or both. I would go myself, but I am the only one left who remembers where the valves are.', [
+    if (F.step === 0) { const slotFlags=G.flags; choose('Warden Hadda Roun', 'Well-keeper', 'We rationed the last cistern to a third for two years. When a hauler\'s family comes to the well, I count their cups against tomorrow\'s deliveries. Somewhere beyond the gate the feed line is losing water. I can keep the old equipment running, but I cannot leave the well. Will you look for the missing water?', [
       { t: 'What do you need?', f: later(() => {
         if (slotFlags !== G.flags || G.flags.kharuun !== F || F.step !== 0 || G.zone !== 'kharuun' || G.mode !== 'foot' || G.prologueActive || !G.player?.alive || hadda.group.parent !== roots.kharuun) return;
         const pos = G.api.playerPos(); if (!pos || pos.distanceTo(hadda.pos) > 4.2) return;
-        F.step = 1; G.api.metricMission?.('start','kharuun-main-1'); G.api.save(); choose('Warden Hadda Roun', 'Well-keeper', 'Legs, mostly, and something faster than legs. Juno keeps a runabout behind the gate. Ask her, and mean it when you thank her.', [leave]); }) },
-      leave]); return; }
-    choose('Warden Hadda Roun', 'Well-keeper', 'Juno will see you right for the drive. Go on.', [leave]);
+        F.step = 1; G.api.metricMission?.('start','kharuun-main-1'); G.api.save(); choose('Warden Hadda Roun', 'Well-keeper', 'Juno has a Dustrunner behind Ashwater\'s gate. She knows the Broken Back coupling. Ask her for transport, and bring a true account of what happens to our feed line.', [leave]); }) },
+      {t:'Why is water scarce?',f:explainWater},leave]); return; }
+    choose('Warden Hadda Roun', 'Well-keeper', 'The cistern has not changed yet. Juno will help you reach the Broken Back; later I will need your account of the mast, not a guess about who owns all the water.', [leave]);
   }
   function talkJuno() {
-    if (F.step === 1) { choose('Juno Karsh', 'Skiff mechanic', 'Hadda sent you. Good, because walking the Reach gets people killed in ways that are embarrassing to write up.', [
+    if (F.step === 1) { choose('Juno Karsh', 'Skiff mechanic', 'Hadda sent you? Then the well is worse than I thought. The Broken Back coupling is older than the wreck. I can lend you what I have built. Bring back a reading worth the load, not promises about a whole new water system.', [
       { t: 'She said you had something faster than legs', f: later(() => { F.step = 2; F.rover = true; claimGround(G.flags, 'kharuun', 'dustrunner', 'rover'); say('Juno waves a wrench at the dusty shape under a tarp.', 'good'); say('A Dustrunner is yours. Mind the ridgeline past the wreck, it eats axles.', 'good'); G.api.save(); }) },
       leave]); return; }
-    if (F.step >= 2 && F.step < 3) return choose('Juno Karsh', 'Skiff mechanic', 'That coupling at the Broken Back is older than the wreck itself. If anyone else has their hands on it, get them off.', [leave]);
-    if (F.step === 3) return choose('Juno Karsh', 'Skiff mechanic', 'The Condenser Mast meters the whole district off one feed pipe. Whatever you decide up there, decide it quickly.', [leave]);
-    if (F.step >= 4) return choose('Juno Karsh', 'Skiff mechanic', 'Runs well, does it? Built it myself, out of a shuttle undercarriage and spite.', [leave]);
+    if (F.step >= 2 && F.step < 3) return choose('Juno Karsh', 'Skiff mechanic', 'The Broken Back is your first stop; the feed coupling needs to be accessible before Hadda can understand the meter farther along.', [leave]);
+    if (F.step === 3) return choose('Juno Karsh', 'Skiff mechanic', 'The coupling is clear. At the mast you will see how the Dominion tracks our district\'s feed line. Think about who will have to defend the account when you come back.', [leave]);
+    if (F.step >= 4) return choose('Juno Karsh', 'Skiff mechanic', 'Runs well, does it? Built the undercarriage from shuttle parts. Hadda still needs a water arrangement that lasts longer than my old Dustrunner.', [leave]);
     choose('Juno Karsh', 'Skiff mechanic', 'Half of Ashwater\'s machines are held together with the other half. Mine included.', [leave]);
   }
   function talkNim() {
     choose('Nim Tarry', 'Tarry\'s Counter', G.credits > 0 ? 'Prices are fair out here, because the alternative is nobody buying anything ever again.' : 'Credits thin on the ground? They usually are, this far from Veyra.', [
       { t: 'Browse wares', f: later(() => G.api.shop('nim')) },
-      { t: 'How is business?', f: later(() => say(F.step >= 5 ? 'Better, now the cistern is filling. People buy more when they are not thinking about thirst.' : 'Slow, and dry. You can guess why.')) },
+      { t: 'How is business?', f: later(() => say(F.step >= 5 ? 'Better now the cistern is filling. Families can spend on repairs again instead of saving every credit for the next water shipment.' : 'Slow. A customer chooses between repairing a skiff and keeping water for the trip. Until the cistern fills, I cannot plan my own next delivery.')) },
       leave]);
   }
   hadda.f = talkHadda; juno.f = talkJuno; nim.f = talkNim;
