@@ -385,7 +385,8 @@ export function interaction() {
   // a named story character within reach beats any crowd person, however close the bystander is
   let named = false; for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && !n.hidden) named = consider(n.pos, 3.4, -1.5, { t: `Talk to ${n.name || id[0].toUpperCase() + id.slice(1)}`, f: () => { n.talk = 5; unlock(id); G.api.talk(id); } }) || named; }
   if (G.zone === 'city') { const car = carNear(p, 9); if (car) consider(car.p, 9, -.5, { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }); }
-  for (const v of G.vehicles) if (v.zone === G.zone && v.parked && !v.gated) consider(v.pos, v.D.r * .6 + 2.6, -.5, { t: v.owned || v.kept ? `Board ${v.kept ? 'your' : 'the'} ${v.D.name}` : `Take the ${v.D.name}`, f: () => enter(v) });
+  const liftEntrance = G.handles.some(h => h.noBoard && h.zone === G.zone && Math.abs(h.pos.y - P.body.p.y) <= 3.2 && Math.hypot(h.pos.x - p.x, h.pos.z - p.z) <= h.r);
+  if (!liftEntrance) for (const v of G.vehicles) if (v.zone === G.zone && v.parked && !v.gated) consider(v.pos, v.D.r * .6 + 2.6, -.5, { t: v.owned || v.kept ? `Board ${v.kept ? 'your' : 'the'} ${v.D.name}` : `Take the ${v.D.name}`, f: () => enter(v) });
   const pl = G.crowdPlace?.(); if (pl && G.zone === pl.zone && !named) for (const q of pl.people) if (!q.down && !q.in) {
     const witness=G.witness?.q===q,o={t:witness?`Stop ${q.name}, who saw you`:`Talk to ${q.name}`,f:()=>{q.talk=6;G.api.talkCrowd(q);}};
     consider(q,witness?3:2.1,witness?-3:.8,o);
