@@ -115,6 +115,7 @@ export function createHarbour(root){
  for(const p of RESIDENTS){
   const [x,z]=p.posts.day,q={p,pos:V3(x,groundHeight(x,z),z),post:p.posts.day,path:[],g:null,placed:false};
   q.h=handle([x,q.pos.y,z],'Talk to '+p.name,()=>{if(q.g?.visible)choose(p.name,p.role,p.lines[phase],[{t:'Ask about the work here',f:()=>{if(q.g?.visible&&near([q.pos.x,q.pos.y,q.pos.z],4.5))choose(p.name,p.role,p.work);}}]);});
+  q.h.mapNpc = { name: p.name, role: p.role, location: HARBOUR.name, zone: WORLD };
   q.h.zone='';
   folk.push(q);
  }

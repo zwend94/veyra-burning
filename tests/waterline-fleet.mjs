@@ -5,10 +5,39 @@ import { G, V3, rig, done } from './fleet-rig.mjs';
 const { registerPlanet } = await imp('universe.js');
 const { registerWaterlineOperation, DISPATCH } = await imp('kharuun-operation.js');
 const { startMilitaryOperation } = await imp('military-operations.js');
-const { WATERLINE_LINE, WATERLINE_FLEET_ACTION } = await imp('waterline-fleet.js');
+const { WATERLINE_LINE, WATERLINE_FLEET_ACTION, WATERLINE_FLEET } = await imp('waterline-fleet.js');
+const { keepLinkedFleet } = await imp('fleet-war.js');
 const { upgrade } = await imp('saves.js');
 registerPlanet({ zone: 'kharuun', orbit: 'kharuun-orbit', center: V3(9e5, 0, 9e5), entryRadius: 1 });
 registerWaterlineOperation();
+
+// A distinct surrender, boarding or destruction notification must not debit the same linked hull twice, even after a save.
+{
+  const battle = startMilitaryOperation(DISPATCH);
+  battle.pathway = 'flagship';
+  battle.objectives[WATERLINE_LINE] = 'dominion';
+  const state = { flags: { militaryOperations: { [DISPATCH]: battle } } };
+  const before = battle.strength.dominion.escort;
+  const event = { kind:'loss', faction:'dominion', unit:'escort', count:1 };
+  const checkpoint = { rank:2, clock:18, units:{'line-1':{out:true}} };
+  assert.ok(keepLinkedFleet(state, WATERLINE_FLEET, checkpoint, event, 'line-1'));
+  const first = state.flags.militaryOperations[DISPATCH];
+  const turn = first.turn;
+  assert.equal(first.strength.dominion.escort, before-1);
+  assert.ok(keepLinkedFleet(state, WATERLINE_FLEET, checkpoint, event, 'line-1'));
+  assert.equal(state.flags.militaryOperations[DISPATCH].strength.dominion.escort, before-1);
+  assert.equal(state.flags.militaryOperations[DISPATCH].turn, turn);
+  assert.ok(keepLinkedFleet(state, WATERLINE_FLEET, { ...checkpoint, units:{'line-1':{damage:{}}} }, event, 'line-1'));
+  assert.equal(state.flags.militaryOperations[DISPATCH].fleet[WATERLINE_LINE].units['line-1'].out, true);
+  assert.equal(state.flags.militaryOperations[DISPATCH].strength.dominion.escort, before-1);
+  const { cleanMilitaryOperation, militaryOperation } = await imp('military-operations.js');
+  state.flags.militaryOperations[DISPATCH] = cleanMilitaryOperation(state.flags.militaryOperations[DISPATCH], militaryOperation(DISPATCH));
+  assert.ok(keepLinkedFleet(state, WATERLINE_FLEET, checkpoint, event, 'line-1'));
+  assert.equal(state.flags.militaryOperations[DISPATCH].strength.dominion.escort, before-1);
+  const second = { ...checkpoint, units:{...checkpoint.units,'line-2':{out:true}} };
+  assert.ok(keepLinkedFleet(state, WATERLINE_FLEET, second, event, 'line-2'));
+  assert.equal(state.flags.militaryOperations[DISPATCH].strength.dominion.escort, before-2);
+}
 
 const orbit = 'kharuun-orbit';
 const open = () => rig('sentinel', { zone: orbit, quality: 0 });
@@ -123,8 +152,25 @@ r.sim(2);
 assert.ok(ally.hold && !enemy.hold);
 screen.holdFire(false);
 assert.ok(r.sim(30, () => enemy.by === ally && enemy.faces.some(hp => hp < enemy.faceMax)));
-screen.dispose();
+// No-base-fleet Continue must replace the controller's save identity, dispose old ships and permit a fresh screen.
+const previousFlags = G.flags;
+G.flags = { ...previousFlags };
+r.step();
+assert.equal(screen.active, false);
 assert.ok(ally.gone && enemy.gone);
+const renewed = f.projectScreen(DISPATCH, anchor, [
+  { slot: 'foe', model: 'sentinel', name: 'Inspection cutter', friendly: false, offset: [500, 0, 50] },
+]);
+assert.ok(renewed && renewed !== screen && renewed.active);
+const foeScreen = renewed.roster[0].vessel;
+foeScreen.faces.fill(0);
+const reactor = f.battle.of(foeScreen, 'core')[0];
+assert.ok(reactor);
+reactor.hit(1e9, null, V3(1, 0, 0));
+r.sim(7);
+assert.equal(foeScreen.alive, false);
+assert.ok(!f.battle.wrecks.some(w => w.name === foeScreen.name), 'mission screen losses never become generic salvage rewards');
+renewed.dispose();
 assert.equal(G.flags.capitalFleet, undefined);
 assert.deepEqual(r.gains, []);
 done(r);

@@ -48,5 +48,17 @@ craft.parked = true; G.vehicles = [craft]; assert.ok(deck.carries(craft)); deck.
 const nose = V3(4050, 1800, -4991), hit = deck.pushOut(nose, 4);
 assert.ok(hit && hit.depth > 0 && nose.z > -4991 && hit.n.z > .9, 'pushed out along the turned wall'); assert.equal(cap.boxes.length, 0);
 assert.equal(deck.pushOut(V3(1000, 1800, -4990), 4), null, 'the empty berth is empty space');
+// A rolled, climbing deck carries local angular and translational velocity through docking.
+const attitude = new THREE.Quaternion().setFromEuler(new THREE.Euler(.5, .8, -.7, 'YXZ'));
+deck.pose(4200, 1900, -4900, .8, attitude);
+deck.tiltRate.set(.15, 0, .27); deck.swing = -.16; deck.vel.set(4, 8, -16);
+craft.parked = false;
+const local = { pos: craft.pos.clone(), vel: craft.vel.clone(), q: craft.q.clone() };
+deck.launch(craft);
+const lever = craft.pos.clone().sub(deck.at);
+near(deck.velocityAt(craft.pos, V3()), V3(.15, -.16, .27).cross(lever).add(deck.vel));
+deck.board(craft);
+near(craft.pos, local.pos); near(craft.vel, local.vel);
+assert.ok(craft.q.angleTo(local.q) < 1e-6);
 deck.detach(berth); assert.equal(deck.berth, null); assert.equal(cap.boxes.length, 1);
 console.log('PASS capital frame: deck and hull stay in step under way, through launch, recovery, collision and faults');

@@ -109,7 +109,12 @@ export function createStory(hooks = {}) {
 
   return {
     cast,
-    handles: cast.map(n => G.api.interact({ zone: 'kharuun', pos: n.pos, r: 3.3, label: `Talk to ${n.id === 'hadda' ? 'Warden Hadda Roun' : n.id === 'juno' ? 'Juno Karsh' : 'Nim Tarry'}`, f: n.f })),
+    handles: cast.map(n => {
+      const [name, role] = n === hadda ? ['Warden Hadda Roun', 'Water warden']
+        : n === juno ? ['Juno Karsh', 'Skiff mechanic'] : ['Nim Tarry', 'Merchant'];
+      return G.api.interact({ zone: 'kharuun', pos: n.pos, r: 3.3, label: 'Talk to ' + name,
+        f: n.f, mapNpc: { id: n.id, name, role } });
+    }),
     update(dt) {
       const me=G.api.playerPos();for(const n of cast){n.group.visible=!!me&&Math.hypot(n.pos.x-me.x,n.pos.z-me.z)<165;if(n.group.visible)animatePerson(n.group,{talk:performance.now()-(n.lastTalk||0)<2000?1:0},dt);}
       if (F.step === 2) {

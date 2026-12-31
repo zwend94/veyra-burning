@@ -9,7 +9,9 @@ import { apparentPoint } from './celestial.js';
 import { dockDecision, orbitalFootDeck } from './orbit-facilities.js';
 import { makePerson, animatePerson, disposeHeroBlade, heroLook } from './people.js';
 import {syncEquipmentAppearance,disposeEquipment} from './equipment-appearance.js';
+import { createCycler } from './targeting.js';
 import { inp, down, hit } from './input.js';
+import { VECTOR_REVERSE, VECTOR_FORWARD, vectorLever } from './flight-vector.js';
 import { bolt, explode, sparks, particle, shake, updateStreaks, streaks } from './fx.js';
 import { COL, hostile, addHeat, seenByDominion } from './combat.js';
 import { scare, personOnRay, eachPerson } from './crowd.js';
@@ -201,7 +203,7 @@ export function enter(v) {
   if (v?.ground) return enterRover(v);
   if (G.mode !== 'foot') return; P.orbitalFootDeck = null; if (!v.owned) { if (!v.taken) { v.taken = true; ui.toast(v.type === 'wasp' ? 'Borrowed a Wasp' : 'Borrowed a skycar'); if (G.ents.some(e => e.kind === 'troop' && e.faction === 'dominion' && e.pos.distanceTo(P.pos) < 35)) addHeat(1); } }
   if (v.home && !v.homeAt) v.homeAt = { pos: v.pos.clone(), q: v.q.clone() };
-  G.veh = v; v.parked = false; v.thr = 0; v.cruise = v.hand = 0; v.vel.set(0, 0, 0); G.mode = 'fly'; if (inp.touch && !G.flags.met_lever) { G.flags.met_lever = 1; ui.toast('Speed slider sets the throttle. Hold Boost for a burst', 'info'); } P.aim = 0; camS.q.copy(cam.quaternion); inp.stick.x = inp.stick.y = 0; audio.sfx('dock'); audio.engine(true, 0, v.type === 'wasp' ? 'bike' : v.type === 'skycar' ? 'car' : 'ship');
+  G.veh = v; v.parked = false; v.thr = 0; v.vector = false; v.cruise = v.hand = 0; v.vel.set(0, 0, 0); G.mode = 'fly'; if (inp.touch && !G.flags.met_lever) { G.flags.met_lever = 1; ui.toast('Speed slider sets the throttle. Hold Boost for a burst', 'info'); } P.aim = 0; camS.q.copy(cam.quaternion); inp.stick.x = inp.stick.y = 0; audio.sfx('dock'); audio.engine(true, 0, v.type === 'wasp' ? 'bike' : v.type === 'skycar' ? 'car' : 'ship');
   if (!v.car && (v.type === 'wasp' || v.type === 'skycar')) { v.inner.add(rig); rig.position.set(v.type === 'skycar' ? -.42 : 0, v.D.seatY - (v.type === 'wasp' ? .62 : .53), v.type === 'skycar' ? .35 : .25); rig.rotation.set(0, Math.PI, 0); rig.visible = true; } else rig.visible = false;
   const pl = G.api.placeAt(v.pos);
   if (orbitFor(v.zone) && pl?.cap) { const m = pl.mouth; if (pl === deck.berth?.pl) deck.riding = true; path(pl.flightPath?.(v,pl,true)||[v.pos.clone(), V3(v.pos.x, v.pos.y + 5, v.pos.z), V3(m.x, m.y, m.z), V3(m.x, m.y + 10, m.z + 330)], pl.flightPath?5:3.6, new THREE.Quaternion().setFromAxisAngle(UP, Math.PI), () => { G.mode = 'fly'; v.thr = .5; v.vel.set(0, 0, 60); if (deck.riding) { deck.launch(v); camS.q.premultiply(deck.q); sync(v); } }); }
@@ -255,9 +257,30 @@ export function leadPoint(t, out) { const v = G.veh, D = v.pos.distanceTo(t.pos)
 function fly(dt) {
   // on touch the slider sets the throttle and it stays there; until the slider is used, steering eases the throttle to cruise
   const v = G.veh, D = v.D, space = !!orbitFor(G.zone), k = inp.stick, u = v.owned ? G.upgrades : { engine: 0, laser: 0, missile: 0 }, busy = !!G.skip;
-  v.thr = clamp(v.thr + inp.y * dt * .8, 0, 1); if (inp.touch && inp.y) v.hand = 1; if (inp.touch && inp.thr != null) { v.hand = 1; v.thr = inp.thr; } else if (inp.touch && !v.hand && !inp.y && (inp.tx || inp.ty || v.cruise)) { v.cruise = 1; v.thr = damp(v.thr, .7, 1.5, dt); } const boosting = down('boost') && v.boost > 0 && (v.bl || 0) <= 0 && !busy; if (boosting) { v.boost -= dt / own(v, 'boostTime', D.boostTime || 6.5); if (v.boost <= 0) v.bl = 2; } else { v.bl = (v.bl || 0) - dt; v.boost = Math.min(1, v.boost + dt / D.charge); } if (boosting && v.thr < .5 && !v.hand) v.thr = .5;
+  if (hit('vector') && D.space && !G.prologueActive && !busy) {
+    v.vector = !v.vector;
+    v.thr = 0;
+    v.hand = 1;
+    ui.toast(v.vector ? (inp.touch ? 'Vector: stick sideways, drag to yaw. Throttle center brakes.'
+      : 'Vector: A and D strafe. S reverses. Space and C translate vertically.') : 'Cruise controls', 'info');
+  }
+  const vector = v.vector && D.space && !busy;
+  v.thr = clamp(v.thr + inp.y * dt * .8, vector ? -VECTOR_REVERSE : 0, vector ? VECTOR_FORWARD : 1);
+  if (inp.touch && inp.y) v.hand = 1;
+  if (inp.touch && inp.thr != null) { v.hand = 1; v.thr = vector ? vectorLever(inp.thr) : inp.thr; }
+  else if (inp.touch && !v.hand && !inp.y && (inp.tx || inp.ty || v.cruise)) { v.cruise = 1; v.thr = damp(v.thr, .7, 1.5, dt); }
+  const boosting = down('boost') && v.boost > 0 && (v.bl || 0) <= 0 && !busy && !vector;
+  if (boosting) {
+    v.boost -= dt / own(v, 'boostTime', D.boostTime || 6.5);
+    if (v.boost <= 0) v.bl = 2;
+  } else {
+    v.bl = (v.bl || 0) - dt; v.boost = Math.min(1, v.boost + dt / D.charge);
+  }
+  if (boosting && v.thr < .5 && !v.hand) v.thr = .5;
   const alt = v.pos.y, thin = space ? 2 : 1 + 1.4 * smooth(900, 3200, alt), em = own(v, 'shipSpeed', 1 + .14 * u.engine) * thin, target = (boosting ? D.boost : D.max * v.thr) * em;
-  const ease = x => Math.sign(x) * Math.pow(Math.abs(x), 1.35), T = D.turn * 1.15 * (boosting ? .75 : 1), rollIn = D.space ? inp.x : 0, yawIn = clamp(ease(k.x) + (D.space ? 0 : inp.x), -1, 1);
+  const ease = x => Math.sign(x) * Math.pow(Math.abs(x), 1.35), T = D.turn * 1.15 * (boosting ? .75 : 1), rollIn = D.space && !vector ? inp.x : 0;
+  const touchVector = vector && inp.touch, yawIn = touchVector ? clamp(inp.lx / Math.max(.016, dt * 1.9), -1, 1)
+    : clamp(ease(k.x) + (D.space ? 0 : inp.x), -1, 1);
   if (!busy) {
     v.wy = damp(v.wy || 0, -yawIn * T * .95, 7, dt); v.wx = damp(v.wx || 0, -ease(k.y) * T, 7, dt); v.wz = damp(v.wz || 0, -rollIn * 2.6, 6, dt);
     v.q.multiply(q1.setFromAxisAngle(UP, v.wy * dt)).multiply(q1.setFromAxisAngle(X, v.wx * dt)).multiply(q1.setFromAxisAngle(Z, v.wz * dt));
@@ -269,12 +292,15 @@ function fly(dt) {
   P.dodge = Math.max(0, (P.dodge || 0) - dt); v.rcd = Math.max(0, (v.rcd || 0) - dt);
   // barrel roll: double tap A or D, or the roll button (gamepad D-pad down, touch Roll), toward the stick or A/D
   const barrel = s => { v.roll = 1; v.rs = s; v.rcd = own(v, 'rollCooldown', D.roll || 1.6); P.dodge = .55; P.dodged = false; v.tap = 0; v.vel.addScaledVector(a.copy(X).applyQuaternion(v.q), s * 75); audio.sfx('pack'); };
-  for (const [k, s] of [['left', -1], ['right', 1]]) if (hit(k)) { if (D.space && !busy && v.tap === s && G.time - v.tapT < .3 && v.rcd <= 0) barrel(s); else { v.tap = s; v.tapT = G.time; } }
+  for (const [k, s] of [['left', -1], ['right', 1]]) if (hit(k)) { if (D.space && !busy && !vector && v.tap === s && G.time - v.tapT < .3 && v.rcd <= 0) barrel(s); else { v.tap = s; v.tapT = G.time; } }
   if (hit('roll') && D.space && !busy && v.rcd <= 0) barrel(Math.abs(inp.x) > .3 ? Math.sign(inp.x) : Math.abs(k.x) > .3 ? Math.sign(k.x) : 1);
   if (v.roll > 0) v.roll = Math.max(0, v.roll - dt / .55);
   // threading the needle: fast and close to something solid earns boost back
   if (D.space && !space && v.vel.length() > 70) { if ((v.sk = (v.sk || 0) - dt) <= 0) { v.sk = .12; let m = 99; for (const k of solid(v.pos.x, v.pos.y, v.pos.z, 22)) { if (k.foot) continue; m = Math.min(m, Math.hypot(Math.max(k.x0 - v.pos.x, 0, v.pos.x - k.x1), Math.max(k.y0 - v.pos.y, 0, v.pos.y - k.y1), Math.max(k.z0 - v.pos.z, 0, v.pos.z - k.z1))); } v.skim = m < 20; } if (v.skim) { v.boost = Math.min(1, v.boost + dt * .3); P.skimT = (P.skimT || 0) + dt; if (P.skimT > .8 && !G.flags.skim) { G.flags.skim = 1; ui.toast('Close flying refills your boost', 'good'); } } } else v.skim = false;
-  const lift = ((down('jump') ? 1 : 0) - (down('down') ? 1 : 0)) * (space ? 40 : 26); a.copy(F).applyQuaternion(v.q).multiplyScalar(busy ? v.vel.length() : target); a.addScaledVector(space ? b.copy(UP).applyQuaternion(v.q) : UP, lift);
+  const lift = ((down('jump') ? 1 : 0) - (down('down') ? 1 : 0)) * (space ? 40 : 26);
+  a.copy(F).applyQuaternion(v.q).multiplyScalar(busy ? v.vel.length() : target);
+  a.addScaledVector(space ? b.copy(UP).applyQuaternion(v.q) : UP, lift);
+  if (vector) a.addScaledVector(b.copy(X).applyQuaternion(v.q), (touchVector ? inp.tx : inp.x) * D.max * em * .34);
   v.vel.lerp(a, 1 - Math.exp(-D.accel * (v.flip ? .3 : 1) * dt)); v.pos.addScaledVector(v.vel, dt);
   const h = pushOut(v.pos, D.r * .55) || deck.pushOut(v.pos, D.r * .55) || (space && G.armada?.pushOut(v.pos, D.r * .55));
   if (h) { const into = -v.vel.dot(h.n); if (into > 0) { v.vel.addScaledVector(h.n, into * 1.15); v.vel.multiplyScalar(1 - Math.min(.3, into * .012)); if (into > 14) { const dm = Math.min(42, (into - 12) * .42) * D.ram; if (!(G.time - (P.lastBump ?? -9) < .8)) { P.lastBump = G.time; P.hit(dm, null, a.copy(h.n).negate()); } sparks(b.copy(v.pos).addScaledVector(h.n, -D.r * .5), 16, 0xffc070, 24, .5, .5, 9); audio.sfx('hit'); v.thr = Math.min(v.thr, .4); } }
@@ -304,7 +330,8 @@ function fly(dt) {
   if ((hit('missile') || hit('aim')) && D.missiles && !busy) { if (v.missiles <= 0) audio.sfx('empty'); else { v.missiles--; v.mr = 0; aimDir(d); a.copy(v.pos).addScaledVector(b.copy(UP).applyQuaternion(v.q), -1.5); bolt(a, d, 160 + sp, { dmg: own(v, 'missileDmg', 95 * (1 + .2 * u.missile) * D.warhead), own: P, fac: 'player', col: 0xffd9a0, w: .5, len: 3, life: 7, home: G.lock >= 1 ? t : null, turn: 3.4, boom: 22, trail: 0xff8a3a }); audio.sfx('missile'); G.lock = 0; } }
   if (hit('target')) cycleTarget(); if (hit('view')) setCockpit(!cockpitOn); if (hit('skip')) { if (space) G.api.openMap(); else ui.toast('The skip drive only works in orbit. Climb.', 'info'); }
 }
-export function cycleTarget() { aimDir(d); let best = null, bs = -9; for (const e of G.ents) { if (!e.alive || G.prologueActive && !e.prologue || e === G.target || e.inv || e.kind === 'troop' || e.faction === 'player') continue; a.copy(e.pos).sub(G.veh.pos); const L = a.length(); if (L > (e.kind === 'sub' ? 3000 : 5000) * G.veh.D.sensor) continue; const s = a.divideScalar(L).dot(d) * 2 - L / 5000 + (hostile(e, P) ? .8 : 0) - (e.type === 'turret' ? .15 : 0); if (s > bs) { bs = s; best = e; } } if (best) { G.target = best; G.lock = 0; audio.sfx('ui'); } }
+const pickTarget = createCycler();
+export function cycleTarget() { aimDir(d); const found = []; for (const e of G.ents) { if (!e.alive || G.prologueActive && !e.prologue || e.inv || e.kind === 'troop' || e.faction === 'player') continue; a.copy(e.pos).sub(G.veh.pos); const L = a.length(); if (L > (e.kind === 'sub' ? 3000 : 5000) * G.veh.D.sensor) continue; found.push({ e, s: a.divideScalar(L).dot(d) * 2 - L / 5000 + (hostile(e, P) ? .8 : 0) - (e.type === 'turret' ? .15 : 0) }); } const best = pickTarget(found, G.target, d, G.time); if (best) { G.target = best; G.lock = 0; audio.sfx('ui'); } }
 function skipTick(dt) {
   const s = G.skip, v = G.veh; if (!s) return; s.t += s.t < 3.6 ? dt * (1.4 / own(v, 'skipCharge', v.D.spool)) : dt;
   // the drive noses at where it is going: for another world, the planet as it hangs in this sky
@@ -385,7 +412,8 @@ export function interaction() {
   // a named story character within reach beats any crowd person, however close the bystander is
   let named = false; for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && !n.hidden) named = consider(n.pos, 3.4, -1.5, { t: `Talk to ${n.name || id[0].toUpperCase() + id.slice(1)}`, f: () => { n.talk = 5; unlock(id); G.api.talk(id); } }) || named; }
   if (G.zone === 'city') { const car = carNear(p, 9); if (car) consider(car.p, 9, -.5, { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }); }
-  for (const v of G.vehicles) if (v.zone === G.zone && v.parked && !v.gated) consider(v.pos, v.D.r * .6 + 2.6, -.5, { t: v.owned || v.kept ? `Board ${v.kept ? 'your' : 'the'} ${v.D.name}` : `Take the ${v.D.name}`, f: () => enter(v) });
+  const liftEntrance = G.handles.some(h => h.noBoard && h.zone === G.zone && Math.abs(h.pos.y - P.body.p.y) <= 3.2 && Math.hypot(h.pos.x - p.x, h.pos.z - p.z) <= h.r);
+  if (!liftEntrance) for (const v of G.vehicles) if (v.zone === G.zone && v.parked && !v.gated) consider(v.pos, v.D.r * .6 + 2.6, -.5, { t: v.owned || v.kept ? `Board ${v.kept ? 'your' : 'the'} ${v.D.name}` : `Take the ${v.D.name}`, f: () => enter(v) });
   const pl = G.crowdPlace?.(); if (pl && G.zone === pl.zone && !named) for (const q of pl.people) if (!q.down && !q.in) {
     const witness=G.witness?.q===q,o={t:witness?`Stop ${q.name}, who saw you`:`Talk to ${q.name}`,f:()=>{q.talk=6;G.api.talkCrowd(q);}};
     consider(q,witness?3:2.1,witness?-3:.8,o);
