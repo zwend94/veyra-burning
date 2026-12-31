@@ -7,6 +7,9 @@ A desert frontier world, reached from Veyra through the existing skip-drive/orbi
 
 This document is the planetary design for all six regions and the five-act campaign. The original regional implementation began with Ashwater, Verdant Wells and Forgotten Reach (#66); all six and Acts I–V are now on main after #103, pending ordinary-control browser and hardware acceptance; see [HANDOFF.md](../HANDOFF.md) for implementation status and [QA_REPORT.md](../QA_REPORT.md) for evidence. Full Kharuun content is step 8 of the [master sequence](../ROADMAP.md#master-development-sequence), after the reusable fleet and orbital systems and Veyra campaign work.
 
+**The Dry Line and The Price of Water — narrative refinement.** Hadda distinguishes reopening Ashwater's feed from earning future water rights; a read-only scarcity conversation clarifies the cistern and the links to Verdant Wells. The existing public meter-removal or concealed-account choice persists in her words and journal. In Act II Ondrea's claims are explicitly disputed until witnessed, Pike explains the canal account, and Dael negotiates an existing Redscar daily allotment. Repeated dialogue and earned records acknowledge each settlement without asserting ancient origins, permanent water ownership, or new Hush knowledge. Existing quest IDs, fees, reward amounts, standing, encounters, progression and saves are unchanged. This is a local narrative slice, not environmental/campaign completion.
+
+
 ## The six regions (provisional names)
 
 1. **Ashwater** — frontier settlement and spaceport, built on the edge of a dry basin around a cistern that has not filled in two years. The player's point of arrival and the hub for the other five. Warden Hadda's standing point is on the open southwest side of the cistern (shared `SITES.warden`); the local campaign markers and Convergence contact use the same approachable location.
