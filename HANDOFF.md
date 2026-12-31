@@ -1,5 +1,10 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Galactic Combined-Arms Warfare operation contract
+
+Branch `codex/combined-arms-operations` adds a surface-scoped operation registry and optional saved formation, morale and objective records. Continue with authoritative objective events and bounded strategic stepping, then wire one native operation through the existing capital, vehicle and travel lifecycle. Coordinate shared runtime edits with the orbital interior and shared-sky workstreams. Fixture and limits are in [QA](QA_REPORT.md#milestone-6b-operation-registration-and-persistence).
+
+
 ## Player spacecraft programme: fittings, 2026-12-31
 
 Branch `claude/funny-meitner-10jhkh`. Catalogue data is `js/ship-modules.js`; flight tunables are `TUNING` in `js/fleet.js`, read by `js/player.js`. Add a fitting by adding one entry and stocking it in `js/merchants.js`; `node tests/fleet.mjs` fails one that changes nothing. Capital helm and interiors #547 is already merged; this work touches none of its runtime files, only shared documents. Hull finish and plume are `js/ship-finish.js`; per-class cockpits are `js/cockpits.js`; visible fitted parts are `js/ship-fittings-art.js`. Yard-linked exhaust and navigation lights are included; bespoke landing gear and capital exteriors remain outstanding.

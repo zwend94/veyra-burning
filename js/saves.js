@@ -1,3 +1,4 @@
+import { cleanMilitaryOperations } from './military-operations.js';
 import { cleanRaceRecord } from './pod-race-record.js';
 import { cleanGolfRecord } from './mini-golf.js';
 import { cleanMuster } from './open-muster-record.js';
@@ -29,6 +30,8 @@ export function registerSavedTable(name, clean) {
   if (typeof clean !== 'function' || TABLES.includes(name)) throw new Error(`Invalid or repeated saved table: ${name}`);
   TABLES.push(name); WORLD_TABLES.set(name, clean);
 }
+
+registerSavedTable('militaryOperations', cleanMilitaryOperations);
 
 // Builds from before the catalog drop the slots and pack items they do not know. They keep unknown flags, so those
 // belongings are moved (never copied) into flags.ext when a save is made and moved back when it is played.
