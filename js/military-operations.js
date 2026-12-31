@@ -18,7 +18,7 @@ const forces = (value, limits) => Object.fromEntries(FORCE_TYPES.map(type => [
 const sides = (values, map) => Object.fromEntries(values.map(value => [value.faction, map(value)]));
 const owner = (value, def) => def.sides.some(side => side.faction === value) ? value : null;
 
-export function registerMilitaryOperation({ id, surface, sides: roster, objectives }) {
+export function registerMilitaryOperation({ id, surface, sides: roster, objectives, settlements = [] }) {
   const planet = surfaceFor(surface);
   if (typeof id !== 'string' || !id.startsWith(surface + ':') || !identifier(id.slice(surface.length + 1)) ||
       !planet || !orbitFor(planet.orbit) || OPERATIONS.has(id) || OPERATIONS.size >= MAX_OPERATIONS ||
@@ -27,7 +27,9 @@ export function registerMilitaryOperation({ id, surface, sides: roster, objectiv
         FORCE_TYPES.some(type => !count(own(side.forces, type), MAX_FORCE)) ||
         FORCE_TYPES.every(type => side.forces[type] === 0)) ||
       roster[0].faction === roster[1].faction ||
-      !Array.isArray(objectives) || !objectives.length || objectives.length > MAX_OBJECTIVES) {
+      !Array.isArray(objectives) || !objectives.length || objectives.length > MAX_OBJECTIVES ||
+      !Array.isArray(settlements) || settlements.length > 8 || !settlements.every(identifier) ||
+      new Set(settlements).size !== settlements.length) {
     throw new Error('Invalid military operation: ' + id);
   }
   const seen = new Set();
@@ -40,7 +42,7 @@ export function registerMilitaryOperation({ id, surface, sides: roster, objectiv
     return Object.freeze({ id: point.id, theater: point.theater, effect: point.effect, owner: point.owner ?? null });
   });
   const def = Object.freeze({
-    id, surface, orbit: planet.orbit, objectives: Object.freeze(points),
+    id, surface, orbit: planet.orbit, objectives: Object.freeze(points), settlements: Object.freeze([...settlements]),
     sides: Object.freeze(roster.map(side => Object.freeze({
       faction: side.faction, forces: Object.freeze(forces(side.forces, side.forces)),
     }))),
@@ -70,8 +72,12 @@ export function cleanMilitaryOperation(value, def) {
   if (def.sides.some(side => !record(own(value.strength, side.faction)) ||
       !count(own(value.morale, side.faction), 100) ||
       FORCE_TYPES.some(type => !count(own(value.strength[side.faction], type), MAX_FORCE)))) return null;
+  const winner = owner(value.winner, def);
+  const settled = winner && identifier(value.settlement) &&
+    (def.settlements == null || def.settlements.includes(value.settlement));
   return {
-    turn: value.turn, ended: value.ended === true || owner(value.winner, def) !== null, winner: owner(value.winner, def),
+    ...(settled ? { settlement: value.settlement } : {}),
+    turn: value.turn, ended: value.ended === true || winner !== null, winner,
     strength: sides(def.sides, side => forces(value.strength[side.faction], side.forces)),
     morale: sides(def.sides, side => value.morale[side.faction]),
     objectives: Object.fromEntries(def.objectives.map(point => [

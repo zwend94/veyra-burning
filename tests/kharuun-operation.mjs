@@ -35,7 +35,8 @@ function spawn(faction, count) {
     return actor;
   });
 }
-const run = createWaterlineOperation({ state });
+let dialog, awards = [];
+const run = createWaterlineOperation({ state, choose: value => { dialog = value; }, award: term => awards.push(term.faction) });
 const battle = () => state.flags.militaryOperations[DISPATCH];
 const enemies = () => [...actors].filter(actor => actor.faction === 'dominion');
 const observe = name => {
@@ -101,3 +102,31 @@ run.unload();
 assert.equal(actors.size + handles.size, 0);
 assert.equal(run.marker('kharuun-orbit').label, 'Rejoin your capital ship');
 console.log('PASS native Waterline runtime gates, bounded actors, reload, captures and zone cleanup');
+
+state.zone = 'kharuun-orbit';
+run.update(.1);
+const report = observe('File the Waterline convoy receipt');
+report.f();
+assert.equal(dialog.sub, 'Convoy receipt');
+const oldChoice = dialog.opts[0].f;
+run.unload();
+oldChoice();
+assert.deepEqual(awards, [], 'unloaded receipt cannot pay from a stale choice');
+run.update(.1);
+observe('File the Waterline convoy receipt').f();
+const witness = dialog.opts[1].f;
+const beforeReceipt = saved;
+witness();
+witness();
+assert.deepEqual(awards, ['kindling'], 'one political choice and one award');
+assert.equal(saved, beforeReceipt + 1);
+assert.equal(battle().winner, 'kindling');
+assert.equal(battle().ended, true);
+assert.equal(battle().settlement, 'witnesses');
+state.flags = upgrade(JSON.parse(JSON.stringify({ v: 2, story: 2, flags: state.flags })), {}).flags;
+run.update(.1);
+observe('Read the Waterline dispatch').f();
+assert.deepEqual(awards, ['kindling']);
+assert.equal(battle().settlement, 'witnesses');
+assert.equal(run.marker('kharuun-orbit'), null);
+console.log('PASS Waterline return receipt, held objectives, stale callback, one award and remembered choice');

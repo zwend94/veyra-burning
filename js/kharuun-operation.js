@@ -5,6 +5,9 @@ import { CAPITAL_BERTH } from './capital-state.js';
 import { height, KPOS, KR, SITES } from './khland.js';
 import { militaryOperation, registerMilitaryOperation, startMilitaryOperation } from './military-operations.js';
 import { advanceMilitaryOperation } from './military-strategy.js';
+import { ui } from './ui.js';
+import { addXp, stand } from './rpg.js';
+import { note } from './journal.js';
 
 export const DISPATCH = 'kharuun:waterline';
 const SURFACE = 'kharuun', BLUE = 'kindling', RED = 'dominion';
@@ -13,11 +16,32 @@ const strength = { capital: 30, escort: 50, fighter: 300, infantry: 1000, armor:
 const orbitPoint = V3(KPOS.x + 1860, KPOS.y + 240, KPOS.z + KR + 2320);
 const groundAt = (x, z) => V3(x, height(x, z), z);
 const groundPoint = groundAt(SITES.mast.x + 28, SITES.mast.z + 25);
-const TURN_SECONDS = 30;
+const TURN_SECONDS = 30, REWARD = 720;
+const TERMS = Object.freeze({
+  public: {
+    label: 'File the convoy manifest in public',
+    detail: 'Post quantities and delivery times at the water counters. Keep crew names in the sealed service copy.',
+    result: 'The free traders filed the convoy quantities and delivery times at the public water counters. Crew identities stay sealed.',
+    faction: 'traders',
+  },
+  witnesses: {
+    label: 'Put the ledger under local witness',
+    detail: 'Two independent water stewards compare the copies and post a signed receipt.',
+    result: 'Local water stewards received the convoy ledger. A joint receipt confirms delivery while the full record stays in witness custody.',
+    faction: 'kindling',
+  },
+});
+function awardSettlement(term) {
+  G.credits += REWARD;
+  addXp(120, TITLE);
+  stand(term.faction, 3);
+  note(term.result);
+}
 
 export function registerWaterlineOperation() {
   return militaryOperation(DISPATCH) ?? registerMilitaryOperation({
     id: DISPATCH, surface: SURFACE,
+    settlements: Object.keys(TERMS),
     sides: [BLUE, RED].map(faction => ({ faction, forces: strength })),
     objectives: [
       { id: 'tender', theater: 'orbit', effect: 'carrier', owner: BLUE },
@@ -29,7 +53,7 @@ export function registerWaterlineOperation() {
   });
 }
 
-export function createWaterlineOperation({ state = G } = {}) {
+export function createWaterlineOperation({ state = G, choose = ui.choose, award = awardSettlement } = {}) {
   let force = [], briefing = null, capture = null, flags = null, elapsed = 0;
   let projection = null, engaged = false;
   const def = () => militaryOperation(DISPATCH);
@@ -65,6 +89,26 @@ export function createWaterlineOperation({ state = G } = {}) {
     capture?.remove();
     briefing = capture = null;
   }
+  const canSettle = battle => battle && !battle.settlement &&
+    (!battle.ended || battle.winner === BLUE) &&
+    ['picket', 'mast', 'approach'].every(id => battle.objectives[id] === BLUE);
+  const atBoard = handle => briefing === handle && ready() && allowed() &&
+    state.mode === 'foot' && state.zone === def()?.orbit &&
+    state.api.dockedAt() === CAPITAL_BERTH && state.player.pos.distanceTo(handle.pos) <= 2.2;
+
+  function report(handle, battle) {
+    const origin = state.flags;
+    choose({ name: TITLE, sub: 'Convoy receipt',
+      text: 'The convoy has reached shelter. The delivery must be attested before the water stewards can release it.',
+      opts: Object.entries(TERMS).map(([id, term]) => ({ t: term.label, note: term.detail, f: () => {
+        if (state.flags !== origin || !atBoard(handle) || battle !== record() || !canSettle(battle)) return;
+        write({ ...battle, winner: BLUE, ended: true, settlement: id });
+        award(term);
+        state.api.save();
+        state.api.radio(TITLE, term.result);
+      } })).concat({ t: 'Review the receipt later' }),
+    });
+  }
   function syncBriefing() {
     const point = state.api.place?.(CAPITAL_BERTH)?.spots?.briefCapitalHelm;
     if (state.zone !== def()?.orbit || !allowed() || !point) {
@@ -74,19 +118,24 @@ export function createWaterlineOperation({ state = G } = {}) {
     }
     // Offset from the helm itself so the two interaction prompts are reachable.
     const position = point.clone().add(V3(3.6, 0, 0));
+    const label = canSettle(record()) ? 'File the Waterline convoy receipt' : 'Read the Waterline dispatch';
     if (briefing) {
       briefing.pos.copy(position);
+      briefing.label = label;
       return;
     }
     const handle = state.api.interact({ zone: state.zone, footOnly: true, pos: position, r: 1.75,
-      label: 'Read the Waterline dispatch', f: () => {
-        if (briefing !== handle || !ready() || !allowed() || state.mode !== 'foot' ||
-            state.api.dockedAt() !== CAPITAL_BERTH || state.player.pos.distanceTo(handle.pos) > 2.2) return;
+      label, f: () => {
+        if (!atBoard(handle)) return;
         const current = record();
         if (!current) {
           write(startMilitaryOperation(DISPATCH));
           state.api.save();
           state.api.radio(TITLE, 'A Dominion patrol wants to impound the free-water convoy. Break their orbital picket, then bring the Condenser Mast approach under protection.');
+        } else if (canSettle(current)) {
+          report(handle, current);
+        } else if (current.settlement) {
+          state.api.radio(TITLE, TERMS[current.settlement].result);
         } else if (current.ended) {
           state.api.radio(TITLE, current.winner === BLUE ? 'The convoy is clear.' : 'The convoy has stood down.');
         } else {
@@ -133,7 +182,7 @@ export function createWaterlineOperation({ state = G } = {}) {
         if (capture !== handle || !active() || !ready() || state.mode !== 'foot' ||
             state.player.pos.distanceTo(groundPoint) > 4.2) return;
         if (apply('ground', ['mast', 'approach'].map(objective => ({ kind: 'capture', faction: BLUE, objective })))) {
-          state.api.radio(TITLE, 'The approach is open for relief crews. Return to orbit when ready.');
+          state.api.radio(TITLE, 'The approach is open for relief crews. Return to your capital ship and attest the convoy receipt.');
           handle.remove();
           capture = null;
         }
@@ -177,7 +226,7 @@ export function createWaterlineOperation({ state = G } = {}) {
     syncCapture(record());
   }
   function marker(front) {
-    if (!active()) return null;
+    if (!active() && !canSettle(record())) return null;
     if (record().objectives.approach === BLUE) {
       const berth = state.api.place?.(CAPITAL_BERTH);
       return front === def().orbit && berth?.zone === front
