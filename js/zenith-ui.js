@@ -19,9 +19,9 @@ export function openZenithDirectory(){
     const h=(t)=>$('h3','',body,t),p=t=>$('p','note',body,t);
     if (G.flags.watchSlip === true && !G.flags.granted?.watchManifest) {
       h('Lift Nine • passenger correction');
-      if (G.flags.watchChart === true) p('Chart filed. Bring the record to Sallow at Cinder Dock.');
+      if (G.flags.watchChart === true) p('Chart filed: 300 recorded departures, not verified arrivals. Bring the record to Sallow at Cinder Dock.');
       else {
-        p('Three ships reported empty. Enter the occupied bunk total from the Halden slip.');
+        p('The cargo column reports empty. Add the three recorded boarding entries on the Halden slip, not available bunks or verified arrivals.');
         const feedback = $('p','note',body);
         feedback.setAttribute('aria-live','polite');
         for (const n of [100, 300, 3]) button(body, n + ' passengers', ROW, 'count-'+n, () => {

@@ -32,7 +32,7 @@ require('./lib.cjs').run(async p=>{
  await go([[-564,4,806],[-551,4,806]]);await stats('promenade');
  await go([[-551,4,793]]);await speak([-551,4,784],'Ask at the Harbour Hall desk','Carry thermal clay');await stats('hall');
  p.ok(await p.evaluate(()=>VB.G.flags.elyndra.harbour.cargo==='clay'),'consignment accepted at the real desk');
- await go([[-551,4,793],[-551,4,806],[-567,4,808]]);await speak([-567,4,810],'Take the Emberstrand ferry','Shattered Coast');await p.settleScene();
+ await go([[-551,4,793],[-551,4,806],[-525,4,806],[-500,4,809],[-492,4,809],[-486,4,806]]);await speak([-483.5,4,806],'Take the Emberstrand ferry','Shattered Coast');await p.settleScene();
  p.ok(await p.evaluate(()=>VB.G.last==='shattered-coast'&&VB.G.credits===470),'real ferry to Shattered Coast, one fare');
  await p.evaluate(()=>import('/js/player.js').then(m=>m.placePlayer(670,6,-468,Math.PI)));await p.settleScene();
  await speak([670,6,-474],'Emberstrand consignment desk','Hand over the thermal clay');
