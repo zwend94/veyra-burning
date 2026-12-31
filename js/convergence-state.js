@@ -6,6 +6,8 @@ export const PICKS = Object.freeze({
   kharuun: ['families', 'cistern'], elyndra: ['open', 'sealed'], chandra: ['count', 'voices'], habes: ['crest', 'plain'],
   varrow: ['spared', 'driven'], rescue: ['berth', 'hold'],
   passage: ['standing', 'temporary'], custody: ['copies', 'local'], oversight: ['rotating', 'house'],
+  // Added with Book I of the Long Lane. Optional: an older finished save lacks them, and nothing may require them
+  lamp: ['relit', 'thanked'], sceld: ['thanked', 'refused'],
 });
 export const RESOLUTIONS = Object.freeze(['charter', 'tables', 'service', 'stewards', 'open']);
 export const WORLDS = Object.freeze(['veyra', 'kharuun', 'elyndra', 'chandra', 'habes']);

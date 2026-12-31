@@ -204,6 +204,7 @@ function building(d, x, z, w, dz, h, c, o = {}) {
       for (let f = 0; f < floors; f++) if (((Math.round(u * 7 + f * 13 + x + z * 3 + nx * 5 + nz * 11) % 5) + 5) % 5 > 1)
         face(u, DECK + 6 + f * 4.6, 2.2, 2.3, .04, lit, .95);
     }
+    if (o.shell) continue; // an accessible tower has one real entrance, built below; no painted doors beside it
     face(0, DECK, Math.min(6, L * .4), 4.2, .09, C.dark);
     face(0, DECK + 4.3, Math.min(7, L * .5), .35, .2, accent, 1.6);
   }
@@ -215,6 +216,42 @@ function building(d, x, z, w, dz, h, c, o = {}) {
     for(const row of parts.slice(start))row.slot=o.model;
     core.at=[x,DECK,z];
   }
+}
+// ---------------- the accessible Spires: what of them shows outside
+// A canopied glass entrance on an east (out = 1) or west (out = -1) face at x
+function spireEntrance(d, x, z, out, name, color, light) {
+  add(d, x + out * .1, DECK, z, .2, 4.4, 6.4, C.dark);
+  for (const s of [-1.3, 1.3]) glow(d, x + out * .22, DECK + .1, z + s, .08, 3.7, 2.4, 0x7fa8c0, .55);
+  add(d, x + out * .28, DECK, z, .12, 3.9, .14, C.brass);
+  glow(d, x + out * .3, DECK + 3.95, z, .1, .2, 5.6, light, 1.8);
+  add(d, x + out * 1.7, DECK + 4.6, z, 3.4, .35, 9, C.brass);
+  glow(d, x + out * 1.7, DECK + 4.56, z, 2.8, .05, 7.6, light, .9);
+  for (const s of [-4, 4]) solid(d, x + out * 3, DECK, z + s, .4, 4.6, .4, C.brass);
+  add(d, x + out * 2.2, DECK + .03, z, 4.4, .02, 7, C.pave);
+  parts.push({ d, shape: 'sign', text: name, color, x: x + out * .2, y: DECK + 6, z, w: 12, ry: out * Math.PI / 2 });
+}
+// The covered bridge between the two, as the street sees it: deck, glazed walls, roof and light lines
+function skybridge(d, x0, x1, z, y) {
+  const x = (x0 + x1) / 2, w = x1 - x0, o = { far: true };
+  add(d, x, y, z, w, .8, 8.4, C.slate, o); add(d, x, y + 4.6, z, w, .6, 8.8, C.hull, o);
+  for (const s of [-4, 4]) {
+    glow(d, x, y + 1, z + s, w, 3.4, .12, 0x35586e, .8, o);
+    glow(d, x, y + .5, z + s * 1.06, w, .18, .1, C.cyan, 1.6, o);
+    for (let u = x0 + 3; u < x1; u += 5) add(d, u, y + .8, z + s * 1.02, .3, 3.8, .2, C.brass, o);
+  }
+  hidden(d, x, y, z, w, 5.2, 8.8, o); // what flies cannot pass through it
+  add(d, x, y - 1.6, z, w, .5, .8, C.dark, o); for (const s of [x0 + 2, x1 - 2]) add(d, s, y - 4, z, 3, 4, 2.2, C.dark, o);
+}
+// A landing pad on a flat roof: a walkable deck over the cornice, its markings, a low parapet and the lift head
+function roofLanding(d, x, z, w, dz, top) {
+  solid(d, x, top, z, w - .8, .35, dz - .8, C.street, { far: true });
+  const y = top + .35;
+  for (const [a, b, e, f] of [[0, -dz / 2 + 2.6, w - 6, .3], [0, 7.4, w - 6, .3], [-w / 2 + 3, -5, .3, dz / 2 + 5], [w / 2 - 3, -5, .3, dz / 2 + 5]]) glow(d, x + a, y + .02, z + b, e, .03, f, C.warm, 1.1);
+  glow(d, x, y + .03, z - 5, 3.2, .02, .5, C.white, .9); for (const s of [-1.6, 1.6]) glow(d, x + s, y + .03, z - 5, .5, .02, 4.4, C.white, .9);
+  for (const [px, pz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) glow(d, x + px * (w / 2 - 1), y, z + pz * (dz / 2 - 1), .5, .5, .5, C.crimson, 2);
+  // the lift head stands off the pad in the south-east corner; its door faces north
+  solid(d, x + 6, y, z + 16, 5, 3, 3.4, C.hull); add(d, x + 6, y + 3, z + 16, 5.4, .25, 3.8, C.brass);
+  add(d, x + 6, y, z + 14.25, 2.2, 2.5, .08, C.dark); glow(d, x + 6, y + 2.55, z + 14.2, 2.4, .16, .06, C.cyan, 1.8);
 }
 // ---------------- library pieces. A part with `slot` and no `at` is the placeholder shown until the model is in;
 // an anchor says where one copy stands. Collision is always the plan's own, never the model's.
@@ -490,8 +527,13 @@ export const COUNTERS = [
   }
   for (let px = -1497; px <= -1383; px += 19) lamp(d, px, -1120, C.cyan);
   // residences and towers
-  building(d, -1490, -1164, 26, 38, 52, C.hull, { accent: C.cyan, flatRoof: true });
-  building(d, -1400, -1164, 34, 38, 44, C.slate, { flatRoof: true });
+  // the two accessible Spires (js/tower-plan.js): their shells here, their floors behind the doors
+  building(d, -1490, -1164, 26, 38, 52, C.hull, { accent: C.cyan, flatRoof: true, shell: true });
+  building(d, -1400, -1164, 34, 38, 44, C.slate, { flatRoof: true, shell: true });
+  spireEntrance(d, -1417, -1164, -1, 'OFFICE OF CIVIC STANDING', '#ffd79a', C.warm);
+  spireEntrance(d, -1477, -1164, 1, 'DIRECTORATE OF VIGIL', '#c9b0ff', C.violet);
+  skybridge(d, -1477, -1417, -1164, DECK + 33);
+  roofLanding(d, -1490, -1164, 26, 38, DECK + 52);
   building(d, -1553, -1165, 40, 36, 24, C.slate, { flatRoof: true, accent: C.green });
   building(d, -1553, -1085, 40, 40, 34, C.hull);
   towerStack(d, -1298, -1165);
@@ -615,8 +657,8 @@ for (let s = 0; s < TRAM_LENGTH; s += 44) {
   }
 }
 // ---------------- dressing from the asset library
-// the two tall residences are capped with the kit's crown, and private skybridges join them to their neighbours
-for (const [x, z, top] of [[-1490, -1164, 52], [-1400, -1164, 44]]) {
+// the Standing Spire is capped with the kit's crown (the Vigil Spire's roof is a landing pad, roofLanding above)
+for (const [x, z, top] of [[-1400, -1164, 44]]) {
   solid('legation', x, DECK + top, z, 17, 10, 17, C.slate, { slot: 'tower-crown', far: true });
   add('legation', x, DECK + top + 10, z, 6, 3, 6, C.brass, { slot: 'tower-crown', far: true });
   anchor('legation', 'tower-crown', x, DECK + top, z);

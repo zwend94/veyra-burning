@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "authority": "docs/GALACTIC_SAGA.md",
+  "existing": {
+    "uncounted-run": { "disposition": "retain", "place": "before-y0" },
+    "veyra-act-one": { "disposition": "retain", "place": "y0" },
+    "veyra-continuation": { "disposition": "retain", "place": "y0-on" },
+    "convergence": { "disposition": "rewrite", "place": "y0" },
+    "city-beneath": { "disposition": "retain", "place": "y0-on" },
+    "kharuun-water": { "disposition": "retain", "place": "y0-on" },
+    "elyndra-charter": { "disposition": "retain", "place": "y0-on" },
+    "chandra-docket": { "disposition": "retain", "place": "y0-on" },
+    "habes-charter": { "disposition": "retain", "place": "y0-on" },
+    "habes-court": { "disposition": "retain", "place": "y0-on" },
+    "companion-dossiers": { "disposition": "retain", "place": "y0-on" },
+    "calling": { "disposition": "retain", "place": "y0-on" },
+    "valechtally": { "disposition": "retain", "place": "y0-on" },
+    "branching-jobs": { "disposition": "side-quest", "place": "any" },
+    "kindling": { "disposition": "retain", "place": "y0-on" },
+    "optional-stories": { "disposition": "side-quest", "place": "any" }
+  },
+  "adapted": {
+    "the-council-of-empty-rooms": "rooms",
+    "shift-of-borrowed-names": "shift",
+    "old-desks-new-users": "lastlamps",
+    "common-ledger-of-roads": "roads",
+    "the-last-named-seat": "seat",
+    "lantern-section": "lanterns",
+    "the-beneficiary-list": "fleet",
+    "the-passengers-of-dovetail": "fleet",
+    "one-signature-too-many": "fleet",
+    "an-unlicensed-lesson": "school",
+    "the-terms-of-listening": "school",
+    "a-different-medium": "lull",
+    "terms-of-being-carried": "company",
+    "the-family-on-paper": "lamps",
+    "houses-outside-the-clock": "clock",
+    "what-a-place-inherits": "heirs"
+  },
+  "branches": {
+    "note": "Every other catalogue campaign stays planned-dormant. This says which finished book it would branch from, by its catalogue saga, so that none is left without a place.",
+    "long-listening": "rooms",
+    "the-certain": "school",
+    "lantern-section": "lanterns",
+    "lamp-line": "lamps",
+    "kindest-fleet": "fleet",
+    "lost-works": "shift",
+    "the-lull": "lull",
+    "eleven-years": "clock",
+    "house-of-lack": "heirs"
+  }
+}

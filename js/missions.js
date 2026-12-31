@@ -43,8 +43,10 @@ import { createOpenRoad } from './open-road.js';
 import { createTerritory } from './territory.js';
 import { createTierJobs } from './tierjobs.js';
 import { createCompanions } from './companions.js';
+import { createSpires } from './spires.js';
 import { createOrbitBattles } from './orbit-battles.js';
 import { createConvergence } from './convergence.js';
+import { createSaga } from './saga.js';
 import { classifyJob, classifyStory } from './mission-presentation.js';
 const { addXp, XP } = R;
 
@@ -143,6 +145,7 @@ const spoils = kind => { const got = R.lootJob(kind); if (got) toast(`Salvage: $
 const GIFTS = {
   chapter0: [['repair_kit', 2]], chapter1: [['medkit', 2]], chapter2: [['pilot_visor', 1]], chapter3: [['shield_cell', 3]],
   chapter4: [['duster', 1]], chapter5: [['clean_papers', 2]], chapter6: [['skip_bank', 1]], chapter7: [['aegis_coat', 1]],
+  spire_op: [['clean_papers', 2], ['shield_cell', 2]],
   quest_heist: [['founding_coin', 1]], quest_rescue: [['mag_boots', 1]], quest_investigation: [['saint_coil', 1]], quest_escort: [['cargo_net', 1]], quest_rivalry: [['leapers', 1]],
 };
 function gift(key) { const r = GIFTS[key] && commerce.grant({ items: GIFTS[key] }, key); if (r?.ok && r.got.length) toast(`Received: ${r.got.join(', ')}`, 'good'); }
@@ -529,7 +532,7 @@ function endJob(ok, why) {
     G.flags.tip = 0; G.rep++;
     pay(q.reward + extra + tip); q.win?.();
     { const race = q.title === 'Sky race'; addXp(q.xp ?? (race ? XP.race : XP.job), 'job'); bump('jobs'); if (race) bump('races'); bump('earned', q.reward + extra + tip); }
-    ui.missionNotice(`${q.title} done. +${q.reward + extra + tip} credits`, 'good', 'mission-completed'); spoils(q.kind); gift(q.kind); deeds(q.kind); G.api.save();
+    ui.missionNotice(`${q.title} done. +${q.reward + extra + tip} credits`, 'good', 'mission-completed'); spoils(q.kind); gift(q.kind); deeds(q.kind); saga.chapterDone(q.kind); G.api.save();
   } else { audio.sfx('deny'); ui.missionNotice(why || `${q.title} failed.`, 'bad', 'mission-failed'); G.api.save(); }
 }
 function tickJob(dt) {
@@ -555,7 +558,7 @@ function forfeitIndependentBonus() {
   if (job.keep) G.flags.trip.free = false;
 }
 function resumeJob(o) {
-  if (job || !o || !Object.hasOwn(JOBS, o.kind) || openRoad.spent(o.kind) || cv.spent(o.kind) || turf.spent(o.kind)) return;
+  if (job || !o || !Object.hasOwn(JOBS, o.kind) || openRoad.spent(o.kind) || cv.spent(o.kind) || saga.spent(o.kind) || turf.spent(o.kind)) return;
   job = run(makeJob(o.kind, Array.isArray(o.pos) ? V3(o.pos[0], o.pos[1], o.pos[2]) : undefined, o.seed), o.i | 0); job.free = freeAtResume(o);
   if (Number.isSafeInteger(o.reward) && o.reward >= 0) job.reward = o.reward;
   toast(`Still on the clock: ${job.title}. ${cur(job).text}`);
@@ -694,6 +697,9 @@ STORY.push(...veyra.chapters); Object.assign(JOBS, veyra.jobs, below.jobs);
 const quests = createQuests({ step, worth, posOf, off, npcMark, flying, gone, clock, converse, choose, sway, stands, land: deeps.land, lasting: (...a) => trade.lasting(...a) }); Object.assign(JOBS, quests.jobs); Object.assign(JOB_DEEDS, quests.deeds);
 Object.assign(JOBS, createTrials({ step, flying, worth, clock, toast }).jobs);
 const journey = createJourney({ step, talk, kill, flying, off, npcMark, toast, banner: (a, b) => ui.banner(a, b, 'narrative') }); Object.assign(JOBS, journey.jobs); Object.assign(JOB_DEEDS, journey.deeds);
+// The Spires of Dominion and later work in the two accessible towers (js/spires.js, docs/TOWERS.md)
+const spires = createSpires({ step, converse, toast, sway, stands, npcMark, startJob: k => startJob(makeJob(k)), running: () => job?.kind });
+Object.assign(JOBS, spires.jobs); Object.assign(JOB_DEEDS, spires.deeds);
 // The fencing society: five partners in order, blades only, first to be beaten back yields. G.flags.duels counts the ones beaten
 JOBS.duel = () => {
   const n = Math.min(RANKS.length - 1, G.flags.duels | 0), k = RANKS[n], at = () => { const p = G.api.npcPos('tobin') || posOf('collegium'), q = (G.api.place('collegium')?.nodes || []).filter((_, i, l) => G.api.place('collegium').links[i].length).map(n => [n, Math.hypot(n[0] - p.x, n[2] - p.z)]).filter(([, d]) => d > 7).sort((a, b) => a[1] - b[1])[0]?.[0]; return q ? V3(q[0], q[1], q[2]) : p; };
@@ -732,6 +738,9 @@ Object.assign(JOBS, turf.jobs); Object.assign(JOB_DEEDS, turf.deeds);
 // The Convergence, the first major campaign (js/convergence.js, docs/CONVERGENCE.md)
 const cv = createConvergence({ step, kill: held, converse, choose, toast, later, off, npcMark, makeJob, startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind, free: () => !story || untouched() });
 Object.assign(JOBS, cv.jobs); Object.assign(JOB_DEEDS, cv.deeds);
+// What follows it, book by book (js/saga.js, docs/GALACTIC_SAGA.md)
+const saga = createSaga({ step, kill: held, converse, choose, toast, later, off, npcMark, makeJob, startJob: j => startJob(j), uiOpen: () => ui.isOpen(), running: () => job?.kind });
+Object.assign(JOBS, saga.jobs); Object.assign(JOB_DEEDS, saga.deeds);
 // Hazard and elite board work, opened by level (js/tierjobs.js)
 const tiers = createTierJobs({ kill: held, landAt, worth, posOf, off, around, CITY, PNAME }); Object.assign(JOBS, tiers.jobs);
 Object.assign(JOB_DEEDS, { hz_cull: [2, ['traders', 4]], hz_strike: [0, ['traders', 4]], el_siege: [3, ['traders', 6]], el_tender: [0, ['traders', 6], ['syndicate', 3]] });
@@ -745,7 +754,7 @@ function tierRows() {
   });
 }
 // Work the board never offers: it comes from one person, or is not open yet
-const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || k.startsWith('ug') || k.startsWith('vc_') || k.startsWith('fac_') || k.startsWith('hz_') || k.startsWith('el_') || k.startsWith('crew_') || k.startsWith('sky_') || k.startsWith('road_') || k.startsWith('turf_') || k.startsWith('cv_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
+const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || k.startsWith('ug') || k.startsWith('vc_') || k.startsWith('fac_') || k.startsWith('hz_') || k.startsWith('el_') || k.startsWith('crew_') || k.startsWith('sky_') || k.startsWith('road_') || k.startsWith('turf_') || k.startsWith('cv_') || k.startsWith('spire_') || saga.isSagaKind(k) || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
 function makeJob(kind, at, seed) { if (!Number.isFinite(seed)) seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; j.seed = seed; j.at = at || null; return j; }
 function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS).filter(k => !offBoard(k))); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
 
@@ -1116,9 +1125,9 @@ export const missions = {
   hushStep() { if (!calling) return hushAt; let i = calling.i; while (i > 0 && !calling.list[i].cp) i--; return i; },
   chapter: i => STORY[i]?.title || null,
   update(dt) {
-    if (localCampaignFor(G.zone)) { if (job?.roams) tickJob(dt); cv.update(dt, false); return; }   // The main campaign waits while a local campaign owns the zone; only a job made to cross worlds goes on.
+    if (localCampaignFor(G.zone)) { if (job?.roams) tickJob(dt); cv.update(dt, false); saga.update(dt, false); return; }   // The main campaign waits while a local campaign owns the zone; only a job made to cross worlds goes on.
     trade.update(dt);
-    arc.update(missions.hot() || ui.isOpen()); tamsin.update(dt, missions.hot() || ui.isOpen()); crew.update(dt, !!job || missions.hot() || ui.isOpen()); sky.update(dt, !!job || missions.hot() || ui.isOpen()); openRoad.update(dt, !!job || missions.hot() || ui.isOpen()); turf.update(dt, !!job || missions.hot() || ui.isOpen()); facLife.update(dt, !!job || missions.hot() || ui.isOpen()); cv.update(dt, missions.hot());
+    arc.update(missions.hot() || ui.isOpen()); tamsin.update(dt, missions.hot() || ui.isOpen()); crew.update(dt, !!job || missions.hot() || ui.isOpen()); sky.update(dt, !!job || missions.hot() || ui.isOpen()); openRoad.update(dt, !!job || missions.hot() || ui.isOpen()); turf.update(dt, !!job || missions.hot() || ui.isOpen()); facLife.update(dt, !!job || missions.hot() || ui.isOpen()); cv.update(dt, missions.hot()); saga.update(dt, missions.hot());
     if (story) {
       const r = advance(story, dt);
       if (r === 'fail') { ui.missionNotice(cur(story).failed, 'bad', 'mission-failed'); restart(story); } else if (r === 'done') finishStory();
@@ -1153,6 +1162,7 @@ export const missions = {
   objectiveClass() { return story && !untouched() ? 'main' : classifyStory({ convergenceWaiting: !!cv.waiting() }); },
   jobClass() { return job ? classifyJob(job.kind) : 'side'; },
   jobKind: () => job?.kind || null,
+  jobStep: () => (job ? cur(job) : null),
   // The authoritative read model behind the pause-menu journal and the map's Missions tab. Writes nothing.
   // Each entry: { id, cls, title, text?, sub?, zone?, pos?, place?, giver?, giverName?, step?, steps?, turnIn? }
   journal() {
@@ -1168,6 +1178,7 @@ export const missions = {
     if (job) at(job, 'job:' + job.kind, classifyJob(job.kind), missions.jobObjective());
     const call = missions.callingObjective(); if (call) at(calling, 'hush', 'side', call);
     for (const o of cv.offers()) offerAt('offer:' + o.kind, 'convergence', o.title, 'odessa', { sub: o.act, text: o.hint, busy: !!job });
+    for (const o of saga.offers()) offerAt('offer:' + o.kind, 'convergence', o.title, o.giver, { sub: o.act, text: o.hint, busy: !!job });
     for (const o of quests.offers()) if (job?.kind !== o.kind) offerAt('offer:' + o.kind, 'side', o.title, o.who, { busy: !!job });
     // Work the other modules already offer through a named giver; each read is the same test the giver's dialogue makes
     for (const o of openRoad.offers()) if (job?.kind !== o.kind) offerAt('offer:' + o.kind, 'side', o.title, o.who, { text: o.hint, busy: !!job });
@@ -1175,6 +1186,7 @@ export const missions = {
     if (veyra.ready() && G.flags.hush) offerAt('offer:veyra', 'main', 'After the Fire', 'odessa', { text: 'Ask Odessa about the dark buoy', busy: !!job });
     for (let i = 0; i < G.story && i < STORY.length; i++) completed.push({ id: 'done:story:' + i, cls: 'main', title: STORY[i].title });
     for (const o of cv.finished()) completed.push({ id: 'done:' + o.kind, cls: 'convergence', title: o.title, sub: o.act });
+    for (const o of saga.finished()) completed.push({ id: 'done:' + o.kind, cls: 'convergence', title: o.title, sub: o.act });
     for (const o of quests.finished()) completed.push({ id: 'done:' + o.kind, cls: 'side', title: o.title });
     for (const o of openRoad.finished()) completed.push({ id: 'done:' + o.kind, cls: 'side', title: o.title });
     return { active, available, completed };
@@ -1200,7 +1212,7 @@ export const missions = {
     if (!n) return;
     for (const q of [story, job]) if (q && cur(q).talk === id) return cur(q).onTalk(); // side work has conversations too (the errand's)
     if (id === 'ledger') return jobBoard();
-    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : veyra.greeting(id) ?? below.greeting(id) ?? tamsin.greet(id) ?? crew.greet(id) ?? openRoad.greet(id) ?? cv.greet(id) ?? turf.greet(id) ?? arc.greet(id) ?? factions.greet(id) ?? (stage() < 2 ? IBB_SAYS[id]?.[G.flags.ibbForm] : null) ?? n[3 + stage()];
+    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : spires.greet(id) ?? veyra.greeting(id) ?? below.greeting(id) ?? tamsin.greet(id) ?? crew.greet(id) ?? openRoad.greet(id) ?? saga.greet(id) ?? cv.greet(id) ?? turf.greet(id) ?? arc.greet(id) ?? factions.greet(id) ?? (stage() < 2 ? IBB_SAYS[id]?.[G.flags.ibbForm] : null) ?? n[3 + stage()];
     const nextBelow = below.next(id), personal = veyra.personal(id) ? 'vc_' + id : below.personal(id);
     const laterCampaign = id === 'odessa' && veyra.ready() ? [{ t: 'After the Fire: ask about the dark buoy', f: later(() => {
       if (!G.flags.hush) return converse([['Odessa', 'Before you go looking for that sound, listen at the old Sump grate. Finish What the Noise Hides. You will need what you hear there.', 'Listen at the Sump.']]);
@@ -1210,7 +1222,7 @@ export const missions = {
       const j = makeJob(k);
       return { t: j.title, note: nextBelow === k ? 'The City Beneath' : 'Personal quest', off: !!job, f: later(() => offerJob(n[0], n[1], j.desc, j)) };
     });
-    choose(n[0], n[1], line, [...cv.services(id, !!job), ...manifestOptions(id), ...laterCampaign, ...namedCampaign, ...veyra.options(id).map(o => ({ ...o, f: later(o.f) })), ...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...(playtestFunding.claimOffered(id) ? [{ t: 'Claim 1,000,000 credits', note: 'Playtest funding', f: later(() => { if (playtestFunding.claim()) ui.toast('1,000,000 credits added', 'info'); }) }] : []), ...services(id), ...tamsin.services(id, !!job), ...crew.services(id, !!job), ...sky.services(id, !!job), ...openRoad.services(id, !!job), ...turf.services(id, !!job), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2]), ...tamsin.talk(n[2])]), 'Noted.']])) }, ...missionCueOption(id,G), leave]);
+    choose(n[0], n[1], line, [...cv.services(id, !!job), ...saga.services(id, !!job), ...manifestOptions(id), ...spires.services(id, !!job), ...laterCampaign, ...namedCampaign, ...veyra.options(id).map(o => ({ ...o, f: later(o.f) })), ...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...(playtestFunding.claimOffered(id) ? [{ t: 'Claim 1,000,000 credits', note: 'Playtest funding', f: later(() => { if (playtestFunding.claim()) ui.toast('1,000,000 credits added', 'info'); }) }] : []), ...services(id), ...tamsin.services(id, !!job), ...crew.services(id, !!job), ...sky.services(id, !!job), ...openRoad.services(id, !!job), ...turf.services(id, !!job), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2]), ...tamsin.talk(n[2])]), 'Noted.']])) }, ...missionCueOption(id,G), leave]);
   },
   crowdTalk(person) {
     const who = `${person.name}`, sub = `${person.species}, ${person.job}`;
@@ -1236,7 +1248,7 @@ export const missions = {
       { t: 'Hand over your credits', note: 'Fury', off: !!met[key], f: later(() => { met[key] = 1; const n = 15 + Math.floor(Math.random() * 25); G.credits += n; sway(-5); stands([['traders', -2]]); G.api.addHeat(.6); audio.sfx('pickup'); G.api.save(); converse([[who, `Take it. ${n} credits, all of it. Just go.`, 'Pleasure.']]); }) },
       leave]);
   },
-  abandonJob() { if (!job) return; const q = job; if (cv.setAside(q.kind, jobState()?.i ?? 0)) { halt(q); job = null; audio.sfx('ui'); toast(`${q.title} set aside. It keeps its place, and Odessa keeps the file.`); G.api.save(); } else if (q.keep) { halt(q); job = null; q.drop(); audio.sfx('deny'); toast(`${q.title} dropped. Odessa will ask again.`, 'bad'); G.api.save(); } else endJob(false, `${q.title} dropped.`); },
+  abandonJob() { if (!job) return; const q = job, i = jobState()?.i ?? 0, holder = cv.setAside(q.kind, i) ? 'Odessa' : saga.setAside(q.kind, i); if (holder) { halt(q); job = null; audio.sfx('ui'); toast(`${q.title} set aside. It keeps its place, and ${holder} keeps the file.`); G.api.save(); } else if (q.keep) { halt(q); job = null; q.drop(); audio.sfx('deny'); toast(`${q.title} dropped. Odessa will ask again.`, 'bad'); G.api.save(); } else endJob(false, `${q.title} dropped.`); },
   // Start one named time trial (js/trials.js)
   startTrial: id => startJob(makeJob('trial_' + id)),
   // The native Pell Freight receptionist dispatches existing district courier

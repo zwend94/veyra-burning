@@ -1,6 +1,8 @@
 // Halden freight lift: workshop access, collision, boarding priority and actual out-and-back input.
+const path = require('path');
 const phone = process.argv.includes('phone');
 require('./lib.cjs').run(async p => {
+  if(phone) await p.addScriptTag({path:path.join(__dirname,"touchbot.js")});
   const data = await p.evaluate(async () => {
     const {G,P}=VB, W=await import('/js/world.js'), {reachable}=await import('/js/finds.js'), {interaction}=await import('/js/player.js');
     const halden=G.places.find(q=>q.id==='halden'), still=G.places.find(q=>q.id==='stillwater');
@@ -21,11 +23,12 @@ require('./lib.cjs').run(async p => {
   await p.evaluate(async()=>{(await import('/js/player.js')).placePlayer(256,0,184,Math.PI); VB.P.camYaw=0; VB.P.camPitch=0; B.key('KeyW',true); B.sim(.85); B.key('KeyW',false); B.sim(.15);});
   const approached=await p.evaluate(async()=>({z:VB.P.pos.z,prompt:(await import('/js/player.js')).interaction()?.t}));
   p.ok(approached.prompt==='Freight lift down to Stillwater',`walk from connected street to entrance ${JSON.stringify(approached)}`);
-  await p.shot('halden-freight-'+(phone?'phone':'desktop'));
-  const act=async()=>{ if(phone) await p.tap('[data-act="act"]'); else await p.keyboard.press('KeyE'); await p.sim(.2); await p.waitForTimeout(1400); await p.sim(.3); };
+  const act=async()=>{ if(phone) await p.evaluate(()=>B.tap('KeyE')); else await p.keyboard.press('KeyE'); await p.sim(.2); await p.waitForTimeout(1400); await p.sim(.3); };
   await act();
   p.ok(await p.evaluate(()=>VB.P.pos.y < -800), 'ordinary input descends to Stillwater');
   await act();
   const back=await p.evaluate(()=>({x:VB.P.pos.x,y:VB.P.pos.y,z:VB.P.pos.z}));
   p.ok(Math.hypot(back.x-data.here.x,back.z-data.here.z)<1 && Math.abs(back.y-1.1)<.5, `ordinary input returns to workshop ${JSON.stringify(back)}`);
+  if(phone){const b=await p.evaluate(()=>({used:B.used,blocked:B.blocked}));p.ok(b.used.stick===1&&b.used.act>=2&&!b.blocked.act,`visible touch stick and two Act controls used ${JSON.stringify(b)}`);}
+  await p.shot('halden-freight-'+(phone?'phone':'desktop'));
 }, phone ? {w:844,h:390,touch:true,tap:true} : {}).catch(e=>{console.error(e);process.exit(1);});

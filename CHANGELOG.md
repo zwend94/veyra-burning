@@ -1,7 +1,20 @@
+## Unreleased: the Spires of Dominion
+- Two towers on Legation Terraces can be entered: ten floors with lifts, a skybridge, windows over the city and a roof you can land on.
+- Envoy Quellan offers a covert operation there: get in, get past the watch, cross to the intelligence tower, take the schedule and fly out. Guards can be avoided, put down quietly from behind, talked round or fought.
+- Afterwards both towers stay open and Quellan has more work in them.
+- The crown on the Vigil tower is replaced by the landing pad. Controls are unchanged; older saves load as before.
+
 ## Unreleased: Glass Expanse entrance
 - The salvage shelter at Glass Expanse has two lit floor studs on the approach, either side of its visitor entrance. They are flush and walkable; collision and the aisle are unchanged.
 
 # Changelog
+
+## Unreleased: The Long Lane
+- A new saga opens after the Convergence. Its books are offered by people in the city, listed in the journal, and can be played in any order their own story allows. Nothing else is locked by them.
+- The main line so far: *Lantern Section* (Odessa), *The Kindest Fleet* (Envoy Quellan), *An Unlicensed Lesson* (Oriel), *A Different Medium* (Odessa), *The Kept Company* (Purser Ames) and *The Lamp Line* (Odessa), *Houses Outside the Clock* (Brannik) and *What a Place Inherits* (Ngozi).
+- Five old books on Corrin Rael's shelf, each played where it happened: *The Council of Empty Rooms*, *Shift of Borrowed Names*, *The Last Lamps*, *The Long Road Has Two Sides* and *The Last Named Seat*.
+- The Convergence is rewritten as the saga's opening. Its steps, answers and rewards are unchanged.
+- What you decide is remembered by later books. Old saves keep working.
 
 ## Unreleased: capital ships at war
 - Your capital ship now really moves through the orbit. The bridge glass and room windows show what is outside, and you can steer from the bridge, from outside or from overhead (V).
