@@ -59,7 +59,7 @@ registerPlanet({
 // The planet's surface, banded sand and dark basins: it colours the globe in its own orbit and the disc seen from
 // other worlds, both lit by the one star. Returns the little night light of a few frontier settlements.
 const greenDark=new THREE.Color(0x536b43),greenLight=new THREE.Color(0x8d9c5a),greenColor=new THREE.Color();
-function paintKharuun(x,y,z,c){
+function paintKharuun(x,y,z,c,detailed=true){
  const light=orbitalPaint(x,y,z,c);
  // The existing ochre desert remains the world identity. A narrow,
  // unmistakably spring-fed green watershed follows one original local
@@ -67,13 +67,31 @@ function paintKharuun(x,y,z,c){
  const a=x*.69+y*.49+z*.53,b=x*.24-y*.85+z*.47;
  const creek=(1-Math.min(1,Math.abs(b*.81+Math.sin(a*13)*.055)*11));
  const gate=Math.max(0,Math.min(1,(a-.88)*11)),g=creek*gate;
+ if(detailed){
+  // Below the existing broad mineral basins, wind-aligned dune crests and
+  // eroded rock channels give the actual arrival globe a finer scale cue.
+  // Only reflectance varies; the original desert, water and light fields stay.
+  const along=x*.72+y*.37-z*.59,cross=x*.29-y*.91+z*.28;
+  const warp=Math.sin(cross*14+along*5)+.43*Math.sin(along*21-cross*12);
+  const phase=along*64+warp*3.2;
+  const dune=.7*Math.sin(phase+.35*Math.sin(phase))+.3*Math.sin(phase*1.43+Math.sin(cross*17));
+  const cuts=Math.sin(cross*48+Math.sin(along*19)*2.5+warp*1.8);
+  const dryWeight=.5+.5*Math.sin(cross*8+along*11+.6*warp);
+  const sandShade=1+(.18+.25*dryWeight)*dune*.80+.115*(1-dryWeight)*cuts;
+  c.multiplyScalar(1+(sandShade-1)*(1-g));
+ }
  if(g>.01){const t=.65+.35*Math.sin(x*91+z*73+y*45);c.lerp(greenColor.copy(greenDark).lerp(greenLight,t),g*.88);}
  return light+g*.12;
 }
-function globe(quality){return createLocalGlobe(KR,center,{paint:paintKharuun,air:[.86,.62,.42],dusk:[.82,.3,.14],glow:[1.1,.7,.36]},quality);}
-// The film owns this globe and shares it between its two views.
+// The active approach disc is much larger than its remote sibling. Its
+// local texture now reaches the remote High width and is still lazy/disposed.
+paintKharuun.orbitalArt=Object.freeze({width:512});
+function globe(quality,paint=paintKharuun){return createLocalGlobe(KR,center,{paint,air:[.86,.62,.42],dusk:[.82,.3,.14],glow:[1.1,.7,.36]},quality);}
+// The film owns this globe and shares it between its two views. Preserve
+// its exact original paint, 256px map and geometry (no approach-map preload).
+const paintKharuunFilm=(x,y,z,c)=>paintKharuun(x,y,z,c,false);
 export function makeKharuunBackdrop() {
-  const backdrop = globe(); backdrop.position.set(0, 0, 0); return backdrop;
+  const backdrop = globe(undefined,paintKharuunFilm); backdrop.position.set(0, 0, 0); return backdrop;
 }
 registerKharuunOrbit(globe, { populate });   // own orbit globe; shared sky draws remote planets
 
