@@ -172,20 +172,56 @@ if (!only || only === 'lull') {
     [null, undefined],
     [{ ended: false, winner: null }, undefined],
     [{ ended: true, winner: 'dominion' }, undefined],
-    [{ ended: true, winner: 'kindling', settlement: 'partial' }, undefined],
-    [{ ended: true, winner: 'kindling', settlement: 'public' }, 'Waterline Relief One'],
-    [{ ended: true, winner: 'kindling', settlement: 'witnesses' }, 'Waterline Witness Flight'],
+    [{ ended: true, winner: 'kindling', settlement: 'partial' }, undefined, /partial convoy report/],
+    [{ ended: true, winner: 'kindling', settlement: 'public' }, 'Waterline Relief One', /public receipt/],
+    [{ ended: true, winner: 'kindling', settlement: 'witnesses' }, 'Waterline Witness Flight', /witnessed Waterline receipt/],
   ];
-  for (const [record, ship] of records) {
+  for (const [record, ship, briefing] of records) {
     const flags = Object.freeze({ militaryOperations: Object.freeze({ [WATERLINE_OPERATION]: Object.freeze(record) }) });
-    assert.equal(musterRelief(flags)?.ship, ship);
-    const book = mod({ G: { flags }, at() {}, sky() {}, person() {}, gather() {}, quiet() {}, ask() {}, fork() {},
+    const before = JSON.stringify(flags), relief = musterRelief(flags);
+    assert.equal(relief?.ship, ship);
+    if (briefing) assert.match(relief.briefing, briefing); else assert.equal(relief, undefined);
+    let pages, finished = 0;
+    const book = mod({ G: { flags }, at() {}, sky() {}, speak: (rows, next) => { pages = rows; next(); },
+      person: (name, _at, _look, _coat, run) => ({ name, run }), gather: (_text, _zone, items) => items,
+      doc() {}, weigh() {}, hold() {}, quiet() {}, ask() {}, fork() {},
       escort: (_, o) => o });
+    const muster = book.chapters[3]()[1].find(item => item?.name === 'Imka Rool');
+    muster.run(() => finished++);
+    assert.equal(finished, 1, 'muster conversation completes exactly once');
+    assert.equal(pages.filter(row => row[1] === relief?.briefing).length, briefing ? 1 : 0);
     const escort = book.chapters[4]()[1];
     assert.deepEqual(escort.allies, ship ? [['stiletto', 1, ship]] : []);
     assert.equal(escort.radio.start[0], ship || 'Sim');
+    assert.equal(JSON.stringify(flags), before, 'reading and narrating the receipt never mutates the Waterline record');
+  }
+  // Exercise the real Format-2 operation normalizer as well as the pure read.
+  const { registerOrbit, registerPlanet, orbitFor, surfaceFor } = await imp('universe.js');
+  if (!orbitFor('kharuun-orbit')) registerOrbit({ zone:'kharuun-orbit' });
+  if (!surfaceFor('kharuun')) registerPlanet({ zone:'kharuun', orbit:'kharuun-orbit' });
+  const { registerWaterlineOperation } = await imp('kharuun-operation.js');
+  const { startMilitaryOperation } = await imp('military-operations.js');
+  registerWaterlineOperation();
+  for (const settlement of ['public','witnesses','partial',null]) {
+    const base = startMilitaryOperation(WATERLINE_OPERATION);
+    const record = settlement ? { ...base, ended:true, winner:'kindling', settlement } : null;
+    if (record) for (const objective of settlement === 'partial' ? ['picket'] : ['picket','mast','approach']) record.objectives[objective] = 'kindling';
+    const flags = record ? { militaryOperations:{ [WATERLINE_OPERATION]:record } } : {};
+    const restored = saves.upgrade({ v:2, story:1, flags:JSON.parse(JSON.stringify(flags)) }, VEH).flags;
+    assert.deepEqual(musterRelief(restored), musterRelief(flags), 'save upgrade preserves the read-only relief consequence');
   }
   ok('saved Waterline receipts supply one relief fighter; incomplete, lost and partial operations keep the standard escort');
+}
+if (!only || only === 'lanterns') {
+  const mod = (await imp('saga-lanterns.js')).default;
+  const { offer } = mod({});
+  const terms = offer.slice(0, -1).filter(p => p[3]);
+  for (const resolution of [...CV.RESOLUTIONS, null]) {
+    const ctx = { flags: { convergence: cvDone({}, resolution) }, book: 'lanterns' };
+    assert.equal(S.nextKind(ctx.flags, ctx.book), 'sg_lanterns1');
+    assert.equal(terms.filter(p => S.fits(p[3], ctx)).length, resolution ? 1 : 0);
+  }
+  ok('Lantern briefing acknowledges each passage resolution and opens on older saves without one');
 }
 for (const id of only ? [only] : WRITTEN) await readBook(id);
 if (!only) for (const id of WRITTEN) for (const n of BOOK[id].needs) assert(n === 'cv' || WRITTEN.includes(n), `${id} is open but ${n}, which it needs, is not written`);
