@@ -226,6 +226,12 @@ dt { font: 700 16px var(--cond); color: var(--noir-navigation); }
 .row output { text-align: right; }
 .row .btn.seg { justify-self: start; }
 .row.mix-row { grid-template-columns: minmax(0, 1fr) auto; }
+.row.starting-credits-row { display:flex; flex-wrap:wrap; align-items:end; gap:8px; }
+.starting-credits-row label { display:flex; flex:1 1 180px; min-width:0; flex-direction:column; gap:4px; }
+.starting-credits-row input { box-sizing:border-box; font:inherit; color:var(--noir-text); background:var(--noir-background); border:1px solid var(--noir-line); border-radius:5px; padding:7px 10px; }
+.starting-credits-row input[aria-invalid="true"] { border-color:var(--noir-danger, #f78d8d); }
+.starting-credits-row .btn { min-height:44px; white-space:normal; }
+
 .mix-row label { display: grid; grid-template-columns: minmax(0, 1fr) 3em; align-items: center; column-gap: 8px; }
 .mix-row label > span { grid-column: 1 / -1; }
 .row.mix-row .btn.seg { grid-column: auto; }

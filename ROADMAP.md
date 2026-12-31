@@ -130,3 +130,5 @@ All fifteen capital designs have a runtime; merge and acceptance status is in st
 At this historical checkpoint, independently verified slices included three playable corvettes, twelve vehicle tiers and Halden curated exhibitions. Combined candidate acceptance was pending at that date. Full capital fleet, metropolitan redesign, planetary parity, flagship/Act I and RPG expansion remain distinct tracked obligations.
 
 Wayfarer’s Codex advances first-time player experience and commercial polish: one read-only searchable galactic manual and physical public terminals with local waypoint support. See HANDOFF and QA for coverage and exact evidence; new campaigns are not activated by guide entries.
+
+Starting Credits advances onboarding with a configurable ordinary new-campaign tutorial grant and persistent validated settings. Preserve earlier saves and separate existing funding; applicable acceptance in QA.

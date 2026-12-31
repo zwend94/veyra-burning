@@ -2277,3 +2277,7 @@ Native registry fixture loads the existing data-only five-world facades and cove
 ### Convergence opening witness relay
 
 #617: the existing Wedge witness choices provide the tender’s public emergency beacon address without disclosing a protected witness; Kip’s existing recorder independently names Ashwater as the prior stop. Same seven chapter steps, IDs, 350 credit chapter reward and all witness options/choices preserved. Expanded native suite 12,288 combinations, five endings, 90 conversations, 234 replies and Format-2 callbacks passed; actual staged hidden-witness Use and visible response advances to unchanged step 3 and actual Drifting Tender space marker at [1200,420,1600], unchanged credits and narrative state, no page errors. This is a bounded checkpoint, not a full unseeded route or physical device pass.
+
+### Configurable starting credits
+
+Native grant and actual mission chapter-completion harness pass default 10,000,000, custom, zero, invalid settings, unchanged normal 400-credit tutorial reward, preference changes, pre/post-Continue, older and isolated fleet banks. Original onboarding, saves and ordinary/isolated funding suites pass. New pending/paid optional Format-2 flag is explicitly marked only at fresh ordinary campaign creation; separate non-achievement starting-credit economy ledger. Actual desktop/mobile Settings and ordinary tutorial route verification tracked in the PR.
