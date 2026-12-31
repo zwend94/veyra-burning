@@ -16,7 +16,7 @@ const bays=[
 export const SOVEREIGN_ART=f({
  id:'sovereign-carrier',tier:'supercarrier',length:2760,
  // Staging mouth dimensions are provisional visual reservations only.
- bays:f(bays),deck:f({seed:1616,gap:8,rooms:f(['shuttlebay','operations','reactor','medbay','quarters','bridge'])})
+ bays:f(bays),deck:f({seed:1616,gap:8,grandBridge:true,roomSizes:f({bridge:f([32,72,16])}),rooms:f(['shuttlebay','operations','reactor','medbay','quarters','bridge'])})
 });
 export const SOVEREIGN_PALETTE=f({shell:0x687986,bright:0xaebbc1,dark:0x303b49,band:0xc3a874,window:0xcfe9f1,engine:0x81def4});
 const P=SOVEREIGN_PALETTE;

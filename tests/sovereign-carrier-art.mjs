@@ -6,7 +6,8 @@ const {buildCapital}=await imp('capitals.js');
 const {builderName,hullProbe}=await imp('capital-hulls.js');
 const {releaseMesh}=await imp('hull-stream.js');
 const {captainHelmLayout,captainHelmPose}=await imp('capital-viewport.js');
-const {propRows}=await imp('capital-interior.js');
+const {propRows,createCapitalInterior}=await imp('capital-interior.js');
+const {linkNodes}=await imp('crowd.js');
 const {addProvider,groundAt,solid,moveBody}=await imp('world.js');
 assert.deepEqual(SOVEREIGN_ART.bays.map(b=>b.tier),['corvette','frigate','cruiser','carrier','dreadnought']);
 const target=new THREE.Box3(), tri=new THREE.Triangle();
@@ -59,10 +60,40 @@ for(let q=0;q<4;q++){
  const berth={id:SOVEREIGN_ART.id,cap:{dock:m.dock,pos:V3(),name:'Sovereign',group},pl:{spots:Object.fromEntries(Object.entries(m.dock.spots).map(([k,p])=>[k,V3(...p)]))},palette:m.palette};
  const helm=captainHelmLayout(berth),pose=captainHelmPose(berth),bridge=m.dock.rooms.find(r=>r.kind==='bridge');
  assert.ok(helm&&pose&&helm.glass.z>=bridge.z0&&helm.glass.z<bridge.z1);
+ assert.equal(bridge.half,32);assert.equal(bridge.h,16);
  const rows=propRows(berth);
  assert.ok(rows.some(p=>p.id==='station-helm'),'physical captain helm asset');
  const props=rows.filter(p=>p.solid).map(p=>({x0:p.x-p.solid[0],x1:p.x+p.solid[0],y0:p.y,y1:p.y+p.solid[1],z0:p.z-p.solid[2],z1:p.z+p.solid[2],foot:true}));
- const boxes=[...m.boxes,...helm.boxes,...props];
+ const boxes=[...m.boxes,...helm.boxes];
+ berth.cap.boxes=boxes;
+ let fit,leased=0,returned=0;
+ if(q===0){
+  fit=createCapitalInterior({berth,quality:()=>q,acquire:async()=>{
+    leased++;const scene=new THREE.Group();
+    const geo=new THREE.BoxGeometry(1,1,1),mat=new THREE.MeshStandardMaterial();
+    scene.add(new THREE.Mesh(geo,mat));
+    return {scene,release(){returned++;geo.dispose();mat.dispose();}};
+  }});
+  await fit.ready;
+  for(const sec of fit.sections){
+   const r=sec.room;
+   fit.update(V3((r.x0+r.x1)/2,2,(r.z0+r.z1)/2));
+   assert.ok(sec.built&&sec.group.visible&&sec.meshes.length,'streamed native interior '+r.id);
+  }
+  // The tier-specific plan must retain all existing navigation nodes and all
+  // actual service positions free of special fit-out props.
+  for(const p of fit.rows.filter(p=>p.solid)){
+   const clear=(x,z)=>Math.abs(x-p.x)>p.solid[0]+.45||Math.abs(z-p.z)>p.solid[2]+.45;
+   for(const n of m.dock.nodes)assert.ok(clear(n[0],n[1]),p.id+' blocks native node');
+   for(const [key,v] of Object.entries(berth.pl.spots))if(key.startsWith('briefCapital'))assert.ok(clear(v.x,v.z),p.id+' blocks '+key);
+  }
+  const nodes=m.dock.nodes.map(([x,z])=>[x,0,z]);
+  const links=linkNodes(nodes,boxes,90);
+  const closest=(x,z)=>nodes.reduce((best,n,i)=>Math.hypot(n[0]-x,n[2]-z)<Math.hypot(nodes[best][0]-x,nodes[best][2]-z)?i:best,0);
+  const first=closest(m.dock.pads[0][0],m.dock.pads[0][2]),seenNodes=new Set([first]),queue=[first];
+  while(queue.length)for(const i of links[queue.shift()])if(!seenNodes.has(i)){seenNodes.add(i);queue.push(i);}
+  for(const [key,v] of Object.entries(berth.pl.spots))if(key.startsWith('briefCapital')&&key!=='briefCapitalHelm')assert.ok(seenNodes.has(closest(v.x,v.z)),key+' unreachable in native crowd graph');
+ }else boxes.push(...props);
  G.zone='sovereign-physical';
  const remove=addProvider(G.zone,(_x,_z,_r,out)=>out.push(...boxes));
  try{
@@ -77,7 +108,7 @@ for(let q=0;q<4;q++){
    go(pose.approach.x,pose.approach.z);
    go(0,45);
   }
- }finally{remove();releaseMesh(group);}
+ }finally{remove();if(fit){fit.update(V3(900,200,900));assert.ok(fit.sections.every(s=>!s.group.visible));fit.dispose();fit.dispose();assert.equal(leased,returned);assert.equal(fit.group.parent,null);}releaseMesh(group);}
  assert.equal(released,draws,'all native geometry released');assert.equal(group.parent,null);
  assert.equal(solid(0,6,-1450,1).length,0);
  console.log('Sovereign native quality',q,JSON.stringify({draws,triangles,bytes,dims,boxes:m.boxes.length,rooms:m.dock.rooms.length,checkedExteriorTriangles:seen}));
