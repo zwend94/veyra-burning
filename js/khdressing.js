@@ -8,6 +8,15 @@ import { KHARUUN_CRAFT } from './craft-places.js';
 import { withTransport } from './transport-catalog.js';
 
 const p = (id, x, z, turn = 0, more) => Object.freeze({ id, at: [x, z], turn, ...more });
+// Real tools and portable cargo sit at Ashwater's established outdoor water
+// works and loading edge, with surveyed clear bodies, not on access aisles.
+// Reuse the existing workshop-prop quality families and canonical colliders.
+export const ASHWATER_WORKING_PROPS=Object.freeze([
+  p('workshop-tool-chest', -49.5, -18, 1, {range:9}),
+  p('workshop-jerrycan', -44, -29.5, 0, {range:14}),
+  p('basin-cask', -49, 42, 0, {range:18}),
+  p('basin-hand-truck', -59.5, 20.5, 1, {range:18}),
+]);
 export const ASHWATER_PLACES = Object.freeze([
   p('kharuun-windpump', -46, -18, 0, { clip: 'Turn', range: 420 }),
   p('kharuun-cistern', -45, 42),
@@ -36,6 +45,7 @@ export const ASHWATER_PLACES = Object.freeze([
   p('kharuun-scrub', 44, 40, 0, { solid: false, range: 130 }),
   p('kharuun-scrub', -60, -24, 0, { solid: false, range: 130 }),
   p('kharuun-scrub', 60, -24, 0, { solid: false, range: 130 }),
+  ...ASHWATER_WORKING_PROPS,
 ]);
 // The entry frame's opening is walkable: only its two legs collide.
 const LEGS = [[-7.6, 0, -1, -3, 7.1, 1], [3, 0, -1, 7.6, 7.1, 1]];

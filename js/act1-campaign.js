@@ -14,6 +14,17 @@ Rel.registerContact('tollo', 'Tollo', 'Veyra');
 Rel.registerContact('ilse', 'Keeper Ilse', 'Veyra');
 
 const state = () => G.flags.act1;
+// Saved choices already own their mechanical consequences. Later scenes use
+// those same records, so a resumed apprentice hears the same account as before.
+const mentorRecall = () => ({
+  listen: 'Tollo told Varro you chose to wait for an answer. Here you can practise patience without pretending that waiting is always harmless.',
+  act: 'Tollo told Varro you chose to act before the moment passed. Here you can practise urgency without mistaking certainty for permission.',
+}[state()?.mentor] || 'Tollo has taught people to attend in different ways. Here, neither way excuses you from noticing what happens next.');
+const archiveRecall = () => ({
+  custody: 'You left the two Tacet readings with their keeper. I respect that, but a file about a person is not the same as a file about rain.',
+  shared: 'You let independent scholars compare the Tacet readings. These pages name living witnesses, not anonymous observations. Sharing them has a different cost.',
+}[state()?.sanctuary] || 'The Tacet records describe observations; these pages name living people. Their consent matters.');
+
 const lesson = choice => {
   if (state().mentor) return false;
   const id = choice === 'listen' ? 'well' : 'push', before = R.rpgState().points;
@@ -77,7 +88,7 @@ export function createAct1(H) {
       onTalk(s) {
         if(state().mentor){s.done=true;return;}
         choose('Tollo · recorded at the grate','A first discipline',
-          'Varro agreed to play this before you went back into the sky. People keep asking me which way of attending is the right way. Patience buys room. Immediacy can close a door before someone falls through it. Both send a bill. Which lesson will you practise first?',
+          'I asked Varro to carry this recording because his crew will need you before I see you again. A patient hand can leave someone waiting for help. A hurried hand can decide for someone who never consented. Neither discipline makes you righteous. Which will you practise first?',
           [
             { t:'Listen until the other thing finishes', note:'Deep Breath · Calm tempo', f:()=>{const r=lesson('listen'); if(r){toast(r.learned?'Learned Deep Breath':'One skill point received','good');s.done=true;}} },
             { t:'Act while there is time to act', note:'Push · Fury tempo', f:()=>{const r=lesson('act');if(r){toast(r.learned?'Learned Push':'One skill point received','good');s.done=true;}} },
@@ -141,7 +152,7 @@ export function createAct1(H) {
         {id:'shared',label:'Share both readings with independent scholars',note:'Protect disagreement',effect:()=>{Rel.nudge('ilse',8,'act1:sanctuary');R.lean(4,'Open inquiry');G.api.save();},line:'Both accounts are available for study, without declaring either true.'}
        ]),()=>G.api.playerPos().x<(archiveEntry()?.x??0)-4,archiveEntry,'Enter the archive wing');
     return [
-      step('Speak with Keeper Ilse in Tacet House',{cp:true,talk:'ilse',marker:()=>npcMark('ilse','Keeper Ilse'),onTalk:s=>converse([['Keeper Ilse','A seal came here from the lord who now calls himself Malek. He trained once to wait for a sound to finish. Now his order asks that every archive record exactly the same sound. Read ours before it is audited.','I will listen.']],()=>{s.done=true;})}),
+      step('Speak with Keeper Ilse in Tacet House',{cp:true,talk:'ilse',marker:()=>npcMark('ilse','Keeper Ilse'),onTalk:s=>converse([['Keeper Ilse',mentorRecall(),'What happened here?'],['Keeper Ilse','Malek once studied how to leave a question unanswered. Now his Vow demands that our archive record the same answer in every hand. The threatened pages are ordinary testimony, not proof of what the Hush is. Read ours before the audit.','I will hear both accounts.']],()=>{s.done=true;})}),
       push,pull,choice,
     ];
   }
@@ -156,7 +167,7 @@ export function createAct1(H) {
           note(description);toast(learned?'Study unlocked '+R.skill(skillId).name:'One skill point earned. Study the lesson when its prerequisites are met.','good');
           s.done=true;G.api.save();
         };
-        choose('Moth','A second ledger','The access codes came with a private list. The Vow calls these people unapproved observations. It also describes how a practitioner might influence a witness. We can keep it sealed, share a redacted copy with those named, or erase their entry and keep the method. Which?',
+        choose('Moth','A second ledger',archiveRecall()+' The access codes came with a private list. The Vow calls these people unapproved observations. Their testimony matters, but the names could endanger them. We can seal the pages, give those named a redacted copy, or erase their entries while retaining the method. I need you to decide whose confidence you are asking me to keep.',
           [
             {t:'Seal the private pages',note:'Study Long Second',f:()=>decide('sealed',3,8,'slow','Moth seals the private pages. The evidence stays in protected custody.')},
             {t:'Give the witnesses control of a redacted copy',note:'Study Mend',f:()=>decide('witnesses',6,12,'mend','The witnesses receive the redacted account and decide what can be shared.')},
@@ -182,7 +193,7 @@ export function createAct1(H) {
         note(text);G.api.radio('Varro',choice==='refuse'?'Good. We still have our own work.':choice==='question'?'A good question. An answer will have to wait until we get back.':'An open door can be a dangerous promise. Keep your own counsel.');
         s.done=true;G.api.save();
       };
-      choose('Lord Malek','The invitation','I can offer you a seat at the Measure. Or you can continue counting the dead from outside the room.',
+      choose('Lord Malek','The invitation','Varro can grant you an audience. I can grant you a seat where the allotments are decided. Tell me which you would rather have when another district runs short. I require no answer about the Hush; I am asking whose authority you will accept.',
         [
           {t:'No seat is worth the right to silence someone',note:'Refuse · Calm',f:()=>reply('refuse',6,8,'Refused Malek’s private offer. The Meridian battle remains ahead.')},
           {t:'Who gets to audit the Measure itself?',note:'Question the institution',f:()=>reply('question',3,4,'Questioned the Vow’s claim to be its own authority.')},
@@ -217,8 +228,16 @@ export function createAct1(H) {
     return step('Report Malek’s invitation to Varro',{cp:true,talk:'varro',marker:()=>npcMark('varro','The next day'),tick:()=>!!state().aftermath,
       onTalk(s){
         const replies={refuse:'You refused him. Tomorrow someone here will ask whether we are willing to do the same when power is ours.',question:'You asked who audits the Measure. Let that question travel with you.',delay:'You gave him no promise. He will ask again. Decide what would have to change before your answer does.'};
-        const evidence={sealed:'Moth has kept the witness pages sealed.',witnesses:'The witnesses hold a redacted account at their own discretion.',erased:'Moth says the entry vanished. Keep the cost of that decision in mind.'};
-        converse([['Varro',replies[state().malek]||'The communication ended, not the argument.','What happens to the records?'],['Varro',evidence[state().evidence]||'No one owns the whole account.','We still have work.']],()=>{
+        const evidence={
+          sealed:'Moth has kept the witness pages sealed. The people are protected for now; anyone challenging the count must find evidence without naming them.',
+          witnesses:'The witnesses hold a redacted account at their own discretion. If we ask for testimony, they decide what they disclose.',
+          erased:'Moth says the entry vanished. We may have spared people a list, but someone who was wronged has also lost a record.',
+        };
+        const training={
+          listen:'Remember Tollo’s patience. Leaving a question open is not the same as leaving a person unaided.',
+          act:'Remember Tollo’s urgency. Acting in time is not permission to decide everybody’s future.',
+        };
+        converse([['Varro',replies[state().malek]||'The communication ended, not the argument.','What happens to the records?'],['Varro',evidence[state().evidence]||'No one owns the whole account.','What do we do now?'],['Varro',training[state().mentor]||'We can act without claiming we know everything.','We still have work.']],()=>{
           state().aftermath=1;note('The Meridian fell; Malek’s offer and the witness decision remain part of your record.');s.done=true;
         });
       }});

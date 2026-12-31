@@ -82,6 +82,28 @@ console.log('ok convergence: leads new players only, locks nothing, and every de
   console.log(`ok convergence: ${talks.length} conversations, ${branches} player replies in branches, every conditional line valid and reachable`);
 }
 
+// The chosen witness treatment follows the player to either next institution.
+{
+  for (const witness of C.PICKS.witness) for (const route of C.PICKS.route) {
+    const flags = save({convergence:{v:1,heard:true,done:[],picks:{witness,route},resolution:null}});
+    const rec = C.readConvergence(flags);
+    const pages = T.ARRIVALS[route].filter(p => C.fits(p[3], rec));
+    const testimony = pages.filter(p => p[3]?.witness);
+    assert.equal(testimony.length,1,`${route}/${witness}: exactly one witness follow-through after reload`);
+    assert.equal(testimony[0][3].witness,witness);
+    assert.match(testimony[0][1],witness==='public'?/signed statement|named witness/:witness==='limited'?/sealed|seal/:/no statement|no witness/i);
+    assert.match(pages.at(-1)[1],/Ashwater/i,'either institution names the next concrete lead');
+  }
+  for (const route of C.PICKS.route) {
+    const pages=T.ARRIVALS[route].filter(p=>C.fits(p[3],{picks:{route}}));
+    assert.ok(pages.length >= 3 && !pages.some(p=>p[3]?.witness),'legacy saves without witness choice retain the original investigation route');
+  }
+  assert.match(T.LOG.cv_arrivals,/when it was sent/,'the old recording must not claim knowledge of present survival');
+  assert.match(T.LOG.cv_arrivals,/Ashwater/,'journal identifies the next lead');
+  assert.match(T.LOG.cv_margin,/213.*Annick baby/,'journal records the changed roll rather than an assumed current onboard tally');
+  console.log('ok convergence: both institutions honour all three saved witness treatments, legacy route remains open, journal follows only known evidence');
+}
+
 // The Act I decision is saved before the answer is dismissed. Exercise ordinary
 // interaction callbacks and the actual Format 2 slot, then reopen that checkpoint.
 {

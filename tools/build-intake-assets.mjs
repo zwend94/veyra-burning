@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { blenderJson, writeTiers } from './blender/tiers.mjs';
+import { buildSpeeder } from './build-speeder-fidelity.mjs';
 import { SOURCES, KENNEY } from './intake/sources.mjs';
 
 const args = process.argv.slice(2), check = args.includes('--check'), [cache, ...only] = args.filter(a => !a.startsWith('--'));
@@ -23,8 +24,9 @@ for (const [id, { source, high }] of Object.entries(SOURCES)) {
 const klock = JSON.parse(readFileSync(new URL('./intake/kenney-lock.json', import.meta.url)));
 for (const [id, item] of Object.entries(KENNEY)) {
   if (only.length && !only.includes(id)) continue;
+  if (item.authored) { differ += await buildSpeeder(id, resolve(cache, id, klock[id].entry), check); continue; }
   const extra = [...(item.tiers ? ['tiers=' + item.tiers.join(',')] : ['tiers=100000,100000,100000']), ...(item.metal ? ['metal=' + item.metal.join(',')] : []), 'scale=' + item.scale];
   const made = blenderJson(script, [resolve(cache, id, klock[id].entry), ...extra]);
-  differ += await writeTiers(id, item.kit === 'nature' ? 'nature' : 'vehicles', item.tiers ? made : { low: made.high, high: made.high }, { check, keep: item.tiers ? undefined : ['low'] });
+  differ += await writeTiers(id, 'vehicles', item.tiers ? made : { low: made.high, high: made.high }, { check, keep: item.tiers ? undefined : ['low'] });
 }
 if (differ) process.exitCode = 1;

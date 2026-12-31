@@ -220,29 +220,5 @@
     "bytes": 26672
    }
   ]
- },
- "chandra-orchard-tree-a": {
-  "kit": "nature",
-  "entry": "tree_detailed.glb",
-  "files": [
-   {
-    "path": "tree_detailed.glb",
-    "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/nature/tree_detailed.glb",
-    "sha256": "c041daf2f0fb1d49e4325227cbcd58667adbe51e9b55e8c1f0a94b74cc521b3b",
-    "bytes": 31412
-   }
-  ]
- },
- "chandra-orchard-tree-b": {
-  "kit": "nature",
-  "entry": "tree_pineRoundA.glb",
-  "files": [
-   {
-    "path": "tree_pineRoundA.glb",
-    "url": "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/3d/nature/tree_pineRoundA.glb",
-    "sha256": "7dc9711f31585eafdcb965d0649c30af5e19f2def1955f7a915081d30759ef8e",
-    "bytes": 14488
-   }
-  ]
  }
 }

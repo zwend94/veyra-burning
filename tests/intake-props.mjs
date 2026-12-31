@@ -10,7 +10,7 @@ const noop = () => {}, any = () => new Proxy(function () {}, { get: (t, k) => k 
 Object.assign(globalThis, { document: any(), addEventListener: noop, matchMedia: () => ({ matches: false, addEventListener: noop }), localStorage: { getItem: () => null, setItem: noop } });
 const { SOURCES, KENNEY, KENNEY_COMMIT } = await import('../tools/intake/sources.mjs');
 const { readManifests } = await import('../tools/asset-manifests.mjs');
-const { ASSET_QUALITY, compatibleQualityAsset } = await import('../js/asset-quality.js');
+const { ASSET_QUALITY, compatibleQualityAsset, qualityAssetId } = await import('../js/asset-quality.js');
 const { G } = await import('../js/core.js');
 const { buildFootings, FOOTINGS_PROPS, FOOTINGS_SEATING } = await import('../js/footings.js');
 const { placedBoxes, footprint } = await import('../js/asset-places.js');
@@ -43,8 +43,6 @@ for (const [id, item] of Object.entries(SOURCES)) {
 // Kenney vehicles: pinned to the mirror commit, CC0, files match the manifest, tiers where cut, and each one stands in a world.
 const klock = JSON.parse(readFileSync(new URL('../tools/intake/kenney-lock.json', import.meta.url)));
 const everyRow = Object.values(await import('../js/craft-places.js')).flat();
-const { ORCHARD_TREE_IDS } = await import('../js/chandra-asset-catalog.js'); // Nature Kit trees stand in the Chandra orchard
-
 for (const [id, item] of Object.entries(KENNEY)) {
   const base = listed.get(id), source = klock[id];
   assert.ok(base && source, id + ' is listed and pinned');
@@ -52,13 +50,34 @@ for (const [id, item] of Object.entries(KENNEY)) {
   assert.ok(source.files.every(f => f.url.startsWith('https://raw.githubusercontent.com/shorepine/kenney/' + KENNEY_COMMIT + '/3d/')), id + ' comes from the pinned mirror commit');
   assert.equal(base.sourceSha256, source.files.find(f => f.path === source.entry).sha256, id + ' names the pinned source');
   assert.equal(base.facing, item.facing, id + ' facing');
-  assert.ok(item.kit === 'nature' ? ORCHARD_TREE_IDS.includes(id) : everyRow.some(r => r.id === id), id + ' stands in a world');
+  assert.ok(everyRow.some(r => r.id === id), id + ' stands in a world');
   const tiers = item.tiers ? [base, listed.get(id + '-medium'), listed.get(id + '-high')] : [base];
   if (item.tiers) { assert.equal(ASSET_QUALITY[id].range, item.range, id + ' range'); let n = 0; for (const a of tiers.slice(1)) { assert.ok(compatibleQualityAsset(base, a), id + ' ' + a.id + ' stands in'); assert.ok(a.triangles > (n || base.triangles)); n = a.triangles; } }
   else assert.ok(!ASSET_QUALITY[id] && !listed.has(id + '-medium'), id + ' is a single tier');
   for (const a of tiers) assert.equal(createHash('sha256').update(readFileSync(new URL('../assets/' + a.path.replace(/^assets\//, ''), import.meta.url))).digest('hex'), a.sha256, a.id + ' matches its manifest');
 }
 
+// Three sculpted speeders retain the exact pre-upgrade envelope, CC0 source,
+// two material draws and stable player-facing identity at every quality.
+for (const [id, expected, oldTris, budget] of [
+  ['speeder-runabout',[[-1.6,0,-1.68],[1.6,1.28,1.68]],271,[700,1300,2400]],
+  ['speeder-dart',[[-.96,0,-1.621],[.96,1.2,1.621]],267,[700,1300,2400]],
+  ['speeder-cargo',[[-1.28,0,-1.96],[1.28,1.28,1.96]],260,[700,1300,2400]],
+]) {
+  const variants=[id,id+'-medium',id+'-high'];
+  let previous = oldTris;
+  for (let tier=0;tier<3;tier++) {
+    const asset=listed.get(variants[tier]);
+    assert.deepEqual(asset.boundsM,expected,id+' original bounds');
+    assert.deepEqual(asset.collision,{type:'box',min:expected[0],max:expected[1]},id+' collision');
+    assert.equal(asset.draws,2,id+' two material draws');
+    assert.equal(asset.facing,'-Z',id+' same forward direction');
+    assert.ok(asset.triangles>previous&&asset.triangles<=budget[tier],id+' progressive bounded geometry');
+    previous=asset.triangles;
+    assert.equal(qualityAssetId(id,tier,3),variants[tier],id+' near-field tier');
+    assert.equal(qualityAssetId(id,tier,100),id,id+' far-field canonical');
+  }
+}
 const place = buildFootings(), boxes = place.boxes, taken = FOOTINGS_SEATING.flatMap(q => placedBoxes(q.boxes, [place.x + q.at[0], place.y, place.z + q.at[1]], q.turn));
 const hit = (a, b) => b.x1 > a.x0 && b.x0 < a.x1 && b.z1 > a.z0 && b.z0 < a.z1 && b.y1 > a.y0 + .05 && b.y0 < a.y1;
 const solid = [];

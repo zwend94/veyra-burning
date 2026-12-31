@@ -15,13 +15,8 @@
     },
     {
       "file": "manifest-ground-vehicles.json",
-      "bytes": 74502,
-      "sha256": "09ebcb5d9ac6e0eb330de179e0e45f05d20fd06a4f877f17b4ce04543d8930f7"
-    },
-    {
-      "file": "manifest-kenney-nature.json",
-      "bytes": 4755,
-      "sha256": "7785a0ce86436c9a490351e3e470a65e1eb113f8aaea99cadd50b3c20879bf4e"
+      "bytes": 89107,
+      "sha256": "0fcc0a502aa6ba146782cff5a0e237d58a958091bf090bf35a79c2e9393d13c5"
     },
     {
       "file": "manifest-settlement-craft.json",
@@ -41,8 +36,8 @@
   ],
   "index": {
     "file": "catalogue-index.json",
-    "bytes": 5763,
-    "sha256": "333c958fbe98e1c3348290e0d7b946bb7873051d00143c3c48b8c34607d968ef"
+    "bytes": 5817,
+    "sha256": "4e1295cd04f1a7bbd88e4e3e6bd89ef2cbfd179976ce6801971e55ce2577412a"
   },
   "assets": [
     {

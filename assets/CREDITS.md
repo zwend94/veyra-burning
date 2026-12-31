@@ -322,16 +322,20 @@ Four follow-up original creature GLBs (Dune raker, Terrace sieve, Reef comb, Min
 | `vehicles/ground-circuit-racer.glb` | Circuit racer (with `-medium` and `-high` tiers) | Kenney | CC0-1.0 | [Car Kit: race-future](https://kenney.nl/assets/car-kit) | 2026-12-30 |
 | `vehicles/ground-circuit-racer-medium.glb` | Circuit racer — medium detail | Kenney | CC0-1.0 | [Car Kit: race-future](https://kenney.nl/assets/car-kit) | 2026-12-30 |
 | `vehicles/ground-circuit-racer-high.glb` | Circuit racer — high detail | Kenney | CC0-1.0 | [Car Kit: race-future](https://kenney.nl/assets/car-kit) | 2026-12-30 |
-| `vehicles/speeder-runabout.glb` | Runabout speeder | Kenney | CC0-1.0 | [Space Kit: craft_speederA](https://kenney.nl/assets/space-kit) | 2026-12-30 |
+| `vehicles/speeder-runabout.glb` | Runabout speeder (with `-medium` and `-high` tiers) | Kenney | CC0-1.0 | [Space Kit: craft_speederA](https://kenney.nl/assets/space-kit) | 2026-12-30 |
+| `vehicles/speeder-runabout-medium.glb` | Runabout speeder — medium detail | Kenney | CC0-1.0 | [Space Kit: craft_speederA](https://kenney.nl/assets/space-kit) | 2026-12-30 |
+| `vehicles/speeder-runabout-high.glb` | Runabout speeder — high detail | Kenney | CC0-1.0 | [Space Kit: craft_speederA](https://kenney.nl/assets/space-kit) | 2026-12-30 |
 | `vehicles/speeder-wing.glb` | Wing speeder | Kenney | CC0-1.0 | [Space Kit: craft_speederB](https://kenney.nl/assets/space-kit) | 2026-12-30 |
 | `vehicles/speeder-twin.glb` | Twin-boom speeder | Kenney | CC0-1.0 | [Space Kit: craft_speederC](https://kenney.nl/assets/space-kit) | 2026-12-30 |
 | `vehicles/speeder-heavy.glb` | Heavy speeder | Kenney | CC0-1.0 | [Space Kit: craft_speederD](https://kenney.nl/assets/space-kit) | 2026-12-30 |
-| `vehicles/speeder-dart.glb` | Dart racer | Kenney | CC0-1.0 | [Space Kit: craft_racer](https://kenney.nl/assets/space-kit) | 2026-12-30 |
-| `vehicles/speeder-cargo.glb` | Cargo skiff | Kenney | CC0-1.0 | [Space Kit: craft_cargoA](https://kenney.nl/assets/space-kit) | 2026-12-30 |
+| `vehicles/speeder-dart.glb` | Dart racer (with `-medium` and `-high` tiers) | Kenney | CC0-1.0 | [Space Kit: craft_racer](https://kenney.nl/assets/space-kit) | 2026-12-30 |
+| `vehicles/speeder-dart-medium.glb` | Dart racer — medium detail | Kenney | CC0-1.0 | [Space Kit: craft_racer](https://kenney.nl/assets/space-kit) | 2026-12-30 |
+| `vehicles/speeder-dart-high.glb` | Dart racer — high detail | Kenney | CC0-1.0 | [Space Kit: craft_racer](https://kenney.nl/assets/space-kit) | 2026-12-30 |
+| `vehicles/speeder-cargo.glb` | Cargo skiff (with `-medium` and `-high` tiers) | Kenney | CC0-1.0 | [Space Kit: craft_cargoA](https://kenney.nl/assets/space-kit) | 2026-12-30 |
+| `vehicles/speeder-cargo-medium.glb` | Cargo skiff — medium detail | Kenney | CC0-1.0 | [Space Kit: craft_cargoA](https://kenney.nl/assets/space-kit) | 2026-12-30 |
+| `vehicles/speeder-cargo-high.glb` | Cargo skiff — high detail | Kenney | CC0-1.0 | [Space Kit: craft_cargoA](https://kenney.nl/assets/space-kit) | 2026-12-30 |
 | `vehicles/speeder-freighter.glb` | Cargo hopper | Kenney | CC0-1.0 | [Space Kit: craft_cargoB](https://kenney.nl/assets/space-kit) | 2026-12-30 |
 | `vehicles/speeder-miner.glb` | Mining skiff | Kenney | CC0-1.0 | [Space Kit: craft_miner](https://kenney.nl/assets/space-kit) | 2026-12-30 |
-| `nature/chandra-orchard-tree-a.glb` | Broadleaf orchard tree | Kenney | CC0-1.0 | [Nature Kit: tree_detailed](https://kenney.nl/assets/nature-kit) | 2026-12-31 |
-| `nature/chandra-orchard-tree-b.glb` | Layered orchard tree | Kenney | CC0-1.0 | [Nature Kit: tree_pineRoundA](https://kenney.nl/assets/nature-kit) | 2026-12-31 |
 
 <!-- CC0 building parts built by tools/build-wall-fittings.mjs; exact source files and hashes in tools/fittings/polyhaven-lock.json. -->
 **Poly Haven building parts (CC0).** Each file is named pieces of one model, simplified in Blender with texture colour averaged over each face. No credit is required; we credit the authors anyway.

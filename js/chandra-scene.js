@@ -5,6 +5,7 @@ import {wildArchitecture,violetTerrainMaterial} from './chandra-wilds.js';
 import {THREE,G,V3,Kit,rng,smooth,mats} from './core.js';
 import {createNaturalSet,fillPatch} from './natural-scatter.js';
 import {height,rawHeight,ROADS,REGIONAL_ROADS,VENUES,SITES,DISPLAYS,COLONNADE,REMOTE,roadDist,CIVIC_ASSETS} from './chandra-data.js';
+import {addVotiveFacade} from './chandra-votive-exteriors.js';
 const C={ivory:0xf0e3cb, stone:0xc4b59b, bronze:0x937950, teal:0x547c79, leaf:0x587354, road:0x6b607a, glass:0x527a80, rim:0xf0deca};
 const flat={flat:true}, glow={flat:true,glow:1.4};
 export function buildChandraScene(){
@@ -47,15 +48,16 @@ export function buildChandraScene(){
   block(0,0,147,24,.1,24,C.road,false);
   K.tor(0,.15,147,9,.16,0xece3b9,{rx:Math.PI/2,seg:24,...glow});
   for(const s of [-1,1])block(s*8,0,147,.35,.12,14,0xdac27c,false);
-  for(const [name,x,z,w,d,h,kind] of VENUES){
-    const front=z+d/2,back=z-d/2;
+  for(const venue of VENUES){
+    const [name,x,z,w,d,h,kind]=venue;
+    const front=z+d/2,back=z-d/2,authoredFacade=addVotiveFacade(K,venue);
     block(x,0,z,w,.12,d,C.ivory,false);
     block(x,0,back,w,h,1.2,C.stone);block(x-w/2,0,z,1.2,h,d,C.ivory);block(x+w/2,0,z,1.2,h,d,C.ivory);
     // Split frontage leaves 8m opening. Columns flank clear entry.
     const wing=(w-8)/2;
     for(const s of [-1,1]){block(x+s*(4+wing/2),0,front,wing,h*.78,1.1,C.ivory);
       for(let i=0;i<3;i++)block(x+s*(7+i*5),0,front+1.6,.85,h*.87,.85,C.ivory);
-      K.box(x+s*(4+wing/2),h*.62,front+.62,wing-.8,2,.08,C.glass,flat);}
+      if(!authoredFacade)K.box(x+s*(4+wing/2),h*.62,front+.62,wing-.8,2,.08,C.glass,flat);}
     if(kind==='market'){
       // An original tall open ceramic market, with a complete layered
       // mineral vault and projecting glazed canopy instead of a flat lid.
@@ -106,8 +108,9 @@ export function buildChandraScene(){
     K.box(x,h-.95,front+.8,w+.9,.35,.65,C.ivory,flat);
     K.box(x,3.1,front+.63,w-1,.16,.12,C.bronze,flat);
     K.box(x,h*.78,front+.64,w-1,.25,.15,C.bronze,flat);
-    // Recessed window bays and structural trim instead of one glowing slab.
-    for(const side of [-1,1])for(let i=0;i<3;i++){
+    // Assembly and the separately authored market keep their earlier glazed bays.
+    // For the other six venues addVotiveFacade replaces both old strips and bays.
+    if(!authoredFacade)for(const side of [-1,1])for(let i=0;i<3;i++){
       const xx=x+side*(6+i*(wing-6)/3);
       K.box(xx,h*.48,front+.64,1.8,3.4,.1,C.glass,flat);
       K.box(xx,h*.48+1.8,front+.72,2.1,.2,.24,C.bronze,flat);
@@ -157,13 +160,14 @@ export function buildChandraScene(){
   for(const [id,x,z,y,w,h,d] of DISPLAYS){block(x,y,z,w,h,d,C.bronze);}
   block(118,.12,26,2.5,.45,3.8,0xb8b9a0); // furnished residence bed
   block(115,.12,24,1.2,1.25,1.4,C.teal); // locker
-  const crown=(()=>{const v=[],N=6,ring=(j,i)=>{const a=i*Math.PI*2/N+j*.31,r=[.64,1,.58][j]*(i%2?.82:1.10),y=[0,.42,.79][j];return [Math.cos(a)*r,y,Math.sin(a)*r];};for(let j=0;j<2;j++)for(let i=0;i<N;i++){const a=ring(j,i),b=ring(j,i+1),c=ring(j+1,i),d=ring(j+1,i+1);v.push(...a,...c,...b,...b,...c,...d);}for(let i=0;i<N;i++)v.push(...ring(2,i),0,1,0,...ring(2,i+1));const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g;})();
-  const crownTree=(x,y,z,r,h,tint)=>{for(let i=0;i<3;i++){const a=i*2.39996+(x+z)*.027;K.add(crown,i===1?0x547b65:tint,x+Math.cos(a)*r*.45,y+h*(.04+i*.08),z+Math.sin(a)*r*.45,r*.65,h*.72,r*.65,{ry:a,flat:true});}};
+  // One existing regional foliage batch serves all Chandra gardens. Keep the
+  // planter volumes and original coordinates; only replace the drawn plants.
+  const nat=createNaturalSet('chandra',{quality:G.quality??2,seed:23});group.add(nat.group);
   // Public gardens and civic plaza. Real clusters on existing planters.
   for(const s of [-1,1])for(let i=0;i<6;i++){
     const x=s*(25+i*16),z=96;
-    block(x,0,z,5,.35,5,C.stone);K.cyl(x,2.1,z,.19,.24,3.6,0x665640,{seg:6,...flat});
-    crownTree(x,2.9,z,2.8,4.5,C.leaf);
+    block(x,0,z,5,.35,5,C.stone);
+    nat.add('tree','shadecrown',x,.35,z,.72,s*(i*.69),.45+(i%3)*.1);
   }
   // A western public forum belongs to citizens, not the Assembly chamber.
   // Open air paved axis and shaded side benches reconnect the west street.
@@ -192,7 +196,7 @@ export function buildChandraScene(){
       block(x+s*9,0,front,10,6,1,C.teal);K.box(x+s*9,4.5,front+.6,8,.8,.08,C.glass,glow);
       block(x+s*27,0,z-4,12,4.8,14,C.ivory);
       K.box(x+s*27,3.4,z+3.05,7,.9,.12,C.glass,glow);
-      for(let i=0;i<3;i++){const xx=x+s*(17+3*i),zz=z+13;block(xx,0,zz,1.1,.35,1.1,C.stone);K.cyl(xx,1.6,zz,.13,.19,2.6,0x6a5741,{seg:6,...flat});crownTree(xx,2,zz,1.4,2.8,C.leaf);}
+      for(let i=0;i<3;i++){const xx=x+s*(17+3*i),zz=z+13;block(xx,0,zz,1.1,.35,1.1,C.stone);nat.add('tree','courtshade',xx,.35,zz,.92,s*(i*.73),.45+(i%2)*.18);}
     }
     block(x,6.9,z-20,31.1,.55,27.1,C.bronze);block(x,0,z-27,7,1.05,1.1,C.bronze); // roof just proud of the walls: shared faces flicker
     block(...[p.pad[0],0,p.pad[1],20,.1,20,C.road,false]);K.tor(p.pad[0],.15,p.pad[1],8,.15,C.rim,{rx:Math.PI/2,seg:24,...glow});
@@ -248,14 +252,13 @@ export function buildChandraScene(){
   }
   for(let i=0;i<5;i++){
     const x=-330+(i-2)*5,z=151;block(x,height(x,z),z,2.1,.32,2.1,C.stone);
-    K.sph(x,height(x,z)+1.2,z,1.5,2,1.5,C.leaf,flat);
+    nat.add('plant',i%2?'orchardbloom':'orchardfrond',x,height(x,z)+.32,z,.9,i*.83,.48+(i%3)*.08);
   }
   // A single water plane at the actual shoreline level, clipped naturally
   // against terrain. No arbitrary opaque cylinder or unsupported ring.
   const waterGeo=new THREE.CircleGeometry(100,64);waterGeo.rotateX(-Math.PI/2);
   const waterMat=new THREE.MeshStandardMaterial({color:0x685f8a,roughness:.28,metalness:.14,transparent:true,opacity:.92});
   const water=new THREE.Mesh(waterGeo,waterMat);water.position.set(315,-3,45);group.add(water);privateMats.push(waterMat);
-  const nat=createNaturalSet('chandra',{quality:G.quality??2,seed:23});group.add(nat.group);
   const visualSlots=[],kits={votive:new Kit(),orchard:new Kit(),lakecrest:new Kit()};
   for(const a of CIVIC_ASSETS){
     const y=height(a.x,a.z)+(a.lift||0),region=a.x<-200?'orchard':a.x>200?'lakecrest':'votive',fk=kits[region];
@@ -285,23 +288,19 @@ export function buildChandraScene(){
   const civicFallbacks={};for(const [region,kit] of Object.entries(kits)){const fallback=kit.build({compact:true,cast:false,staticBuffers:true});civicFallbacks[region]=fallback;group.add(fallback);}
   // Waterfront held below terrain; shore station lies on the accessible hillside.
 
-  // West orchard trees are CC0 Kenney models placed by the runtime (one lease each), not part of the natural batch.
-  const orchardTrees=[];
   for(const s of [-1,1])for(let i=0;i<7;i++){
     const x=s*(195+r()*170),z=-130+r()*250,y=height(x,z);
     if(y<0)continue;
-    // The west orchard (x<0) is grown by the natural kit; the lakeward side keeps its old trees.
-    if(s<0){orchardTrees.push({id:i%2?'chandra-orchard-tree-b':'chandra-orchard-tree-a',x,y,z,s:.95+(i%3)*.07,yaw:i*1.7});continue;}
-    K.cyl(x,y+2,z,.22,.3,4,0x67513b,{seg:6,...flat});crownTree(x,y+3.6,z,3.2,4.2,C.leaf);
+    // Preserve the seeded dry-ground check and each existing orchard center.
+    // The lakeward tree uses a smaller, upright wind-shaped crown.
+    if(s<0){nat.add('tree',i%2?'inkspire':'shadecrown',x,y,z,.95+(i%3)*.07,i*1.7,.5);continue;}
+    nat.add('tree','lakepine',x,y,z,.57,i*1.7,.52);
   }
   block(SITES.shore[0],height(...SITES.shore),SITES.shore[1]-3,3,1,1,C.teal);
-  crown.dispose();
   wildArchitecture(K,boxes,r);northernArchitecture(K,boxes);
   // Orchard understory: from its own stream, kept off roads, named sites, civic assets and every collision box.
   const orchardClear=(x,z,pad)=>height(x,z)>.8&&roadDist(x,z)>13&&!CIVIC_ASSETS.some(a=>Math.hypot(a.x-x,a.z-z)<12+pad)&&!Object.values(WILD_SITES).some(([a,b])=>Math.hypot(a-x,b-z)<18)&&!boxes.some(b=>x>b.x0-pad&&x<b.x1+pad&&z>b.z0-pad&&z<b.z1+pad);
-  // Trees from the understory plan go to the orchard list; every other family draws from the same stream as before.
-  const orchardSet={add:(family,name,x,y,z,s,yaw,t)=>family==='tree'?orchardTrees.push({id:name==='inkspire'?'chandra-orchard-tree-b':'chandra-orchard-tree-a',x,y,z,s,yaw}):nat.add(family,name,x,y,z,s,yaw,t)};
-  const understory=fillPatch(orchardSet,{seed:7741,cx:-280,cz:-5,rx:85,rz:125,ground:height,clear:orchardClear,plan:[
+  const understory=fillPatch(nat,{seed:7741,cx:-280,cz:-5,rx:85,rz:125,ground:height,clear:orchardClear,plan:[
     {family:'formation',names:['shadowspire','basaltcolumns'],n:3,s:[.8,1.2],pad:16},{family:'tree',names:['shadecrown','inkspire'],n:12,s:[.85,1.15],pad:9},
     {family:'shrub',names:['ashfern','lanternberry'],n:26,s:[.8,1.2],pad:3.4},{family:'rock',names:['slate','paleboulder','moonA','moonB','moonC'],n:16,s:[.6,1],pad:3},
     {family:'plant',names:['ribbonreed','slatefrond'],n:44,s:[.8,1.2],pad:2.2},{family:'cover',names:['moss','violetgrass'],n:80,s:[.9,1.3],pad:1.4}]});
@@ -330,5 +329,5 @@ export function buildChandraScene(){
     scene.fog.color.set(0xc8b8c9).lerp(uplandFog,wild);scene.fog.density=.00055+.00063*wild;scene.environmentIntensity=.35;return 1;
   }
   function dispose(){nat.dispose();group.removeFromParent();group.traverse(o=>o.geometry?.dispose());for(const m of privateMats)m.dispose();roadMask.dispose();}
-  return {group,boxes,colonnadeFallback,civicFallbacks,visualSlots,orchardTrees,update,light,dispose};
+  return {group,boxes,colonnadeFallback,civicFallbacks,visualSlots,update,light,dispose};
 }
