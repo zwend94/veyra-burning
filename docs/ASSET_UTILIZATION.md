@@ -371,7 +371,7 @@ Twelve Poly Haven CC0 models, simplified by `tools/build-intake-assets.mjs`, sta
 
 | Asset | Status | Native placement |
 |---|---|---|
-| `workshop-tool-chest` | Mounted | Footings [-124.6,105.4]; 900 triangles / 2 draws. Also Emberstrand Tide & Ember Station east worktop [-511.8,787.45]. Existing Medium/High variants stream at the same native placement. |
+| `workshop-tool-chest` | Mounted | Footings [-124.6,105.4]; 900 triangles / 2 draws. Also Emberstrand Tide & Ember Station east worktop [-511.8,787.45] and Ashwater outdoor windpump working edge [-49.5,-18], 9m view range at Ashwater. Existing Medium/High variants stream at both native placements and preserve their collision policy. |
 | `workshop-tool-chest-medium` | Mounted | Near-field detail of `workshop-tool-chest` at Footings [-124.6,105.4]; 2,299 triangles / 2 draws. |
 | `workshop-tool-chest-high` | Mounted | Near-field detail of `workshop-tool-chest` at Footings [-124.6,105.4]; 4,200 triangles / 2 draws. |
 | `workshop-generator` | Mounted | Footings [-111.2,105.3], [-19.2,5.4]; 899 triangles / 2 draws. |
@@ -392,7 +392,7 @@ Twelve Poly Haven CC0 models, simplified by `tools/build-intake-assets.mjs`, sta
 | `workshop-crate` | Mounted | Footings [-122.2,105.3]; 900 triangles / 1 draws. |
 | `workshop-crate-medium` | Mounted | Near-field detail of `workshop-crate` at Footings [-122.2,105.3]; 2,300 triangles / 1 draws. |
 | `workshop-crate-high` | Mounted | Near-field detail of `workshop-crate` at Footings [-122.2,105.3]; 4,200 triangles / 1 draws. |
-| `workshop-jerrycan` | Mounted | Footings [-110.3,105.4], [23.4,-23.8]; 899 triangles / 2 draws. |
+| `workshop-jerrycan` | Mounted | Footings [-110.3,105.4], [23.4,-23.8]; 899 triangles / 2 draws. Also Ashwater outdoor condenser service edge [-44,-29.5], 14m view range. Existing Medium/High variants share the native placement and collider. |
 | `workshop-jerrycan-medium` | Mounted | Near-field detail of `workshop-jerrycan` at Footings [-110.3,105.4], [23.4,-23.8]; 2,299 triangles / 2 draws. |
 | `workshop-jerrycan-high` | Mounted | Near-field detail of `workshop-jerrycan` at Footings [-110.3,105.4], [23.4,-23.8]; 4,199 triangles / 2 draws. |
 | `workshop-stool` | Mounted | Footings [-124.6,104.4]; 899 triangles / 2 draws. |
@@ -555,13 +555,13 @@ by rows in `js/craft-places.js`.
 | `house-vase` | Mounted | Silverfall Retreat, [374,-309]; 898 triangles / 1 draws. Also Emberstrand Strand Loft sideboard [-504.8,829]. Existing Medium/High variants stream at the same native placement. |
 | `house-vase-medium` | Mounted | Near-field detail of `house-vase`: Silverfall Retreat, [374,-309]; 2,300 triangles / 1 draws. |
 | `house-vase-high` | Mounted | Near-field detail of `house-vase`: Silverfall Retreat, [374,-309]; 3,899 triangles / 1 draws. |
-| `basin-cask` | Mounted | Irongrave, [540,428]; 900 triangles / 2 draws. |
+| `basin-cask` | Mounted | Irongrave, [540,428]; 900 triangles / 2 draws. Also Ashwater outdoor cistern storage edge [-49,42], 18m view range. Existing Medium/High variants share the native placement and collider. |
 | `basin-cask-medium` | Mounted | Near-field detail of `basin-cask`: Irongrave, [540,428]; 2,299 triangles / 2 draws. |
 | `basin-cask-high` | Mounted | Near-field detail of `basin-cask`: Irongrave, [540,428]; 4,200 triangles / 2 draws. |
 | `basin-pot` | Mounted | Reach survey camp, [772,-660]; 900 triangles / 2 draws. |
 | `basin-pot-medium` | Mounted | Near-field detail of `basin-pot`: Reach survey camp, [772,-660]; 2,300 triangles / 2 draws. |
 | `basin-pot-high` | Mounted | Near-field detail of `basin-pot`: Reach survey camp, [772,-660]; 3,760 triangles / 2 draws. |
-| `basin-hand-truck` | Mounted | Irongrave service shelter, [558,396]; 899 triangles / 2 draws. |
+| `basin-hand-truck` | Mounted | Irongrave service shelter, [558,396]; 899 triangles / 2 draws. Also Ashwater outdoor cargo staging edge [-59.5,20.5], 18m view range. Existing Medium/High variants share the native placement and collider. |
 | `basin-hand-truck-medium` | Mounted | Near-field detail of `basin-hand-truck`: Irongrave service shelter, [558,396]; 2,299 triangles / 2 draws. |
 | `basin-hand-truck-high` | Mounted | Near-field detail of `basin-hand-truck`: Irongrave service shelter, [558,396]; 4,200 triangles / 2 draws. |
 

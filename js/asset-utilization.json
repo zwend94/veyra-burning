@@ -1665,7 +1665,7 @@
   },
   "workshop-tool-chest": {
     "status": "Mounted",
-    "locations": "Footings [-124.6,105.4]; 900 triangles / 2 draws. Also Emberstrand Tide & Ember Station east worktop [-511.8,787.45]. Existing Medium/High variants stream at the same native placement."
+    "locations": "Footings [-124.6,105.4]; 900 triangles / 2 draws. Also Emberstrand Tide & Ember Station east worktop [-511.8,787.45] and Ashwater outdoor windpump working edge [-49.5,-18], 9m view range at Ashwater. Existing Medium/High variants stream at both native placements and preserve their collision policy."
   },
   "workshop-tool-chest-medium": {
     "status": "Mounted",
@@ -1749,7 +1749,7 @@
   },
   "workshop-jerrycan": {
     "status": "Mounted",
-    "locations": "Footings [-110.3,105.4], [23.4,-23.8]; 899 triangles / 2 draws."
+    "locations": "Footings [-110.3,105.4], [23.4,-23.8]; 899 triangles / 2 draws. Also Ashwater outdoor condenser service edge [-44,-29.5], 14m view range. Existing Medium/High variants share the native placement and collider."
   },
   "workshop-jerrycan-medium": {
     "status": "Mounted",
@@ -1917,7 +1917,7 @@
   },
   "basin-cask": {
     "status": "Mounted",
-    "locations": "Irongrave, [540,428]; 900 triangles / 2 draws."
+    "locations": "Irongrave, [540,428]; 900 triangles / 2 draws. Also Ashwater outdoor cistern storage edge [-49,42], 18m view range. Existing Medium/High variants share the native placement and collider."
   },
   "basin-cask-medium": {
     "status": "Mounted",
@@ -1941,7 +1941,7 @@
   },
   "basin-hand-truck": {
     "status": "Mounted",
-    "locations": "Irongrave service shelter, [558,396]; 899 triangles / 2 draws."
+    "locations": "Irongrave service shelter, [558,396]; 899 triangles / 2 draws. Also Ashwater outdoor cargo staging edge [-59.5,20.5], 18m view range. Existing Medium/High variants share the native placement and collider."
   },
   "basin-hand-truck-medium": {
     "status": "Mounted",
