@@ -6,7 +6,7 @@
 const args = process.argv.slice(2), id = args.find(a => /^[a-z]+$/.test(a) && !['shots', 'late', 'after'].includes(a)) || 'rooms', pass = Number(args.find(a => /^\d$/.test(a)) || 0), shots = args.includes('shots'), late = args.includes('after') ? 'lamps' : args.includes('late') ? 'lull' : '';
 require('./lib.cjs').run(async p => {
   const boot = () => p.evaluate(async pass => {
-    const { G, P, missions } = VB, wait = ms => new Promise(r => setTimeout(r, ms)), HOME = { city: 'halden', space: 'zenith', kharuun: 'ashwater', elyndra: 'crownwater', chandra: 'chandra-votive', habes: 'glassmere' };
+    const { G, P, missions } = VB, wait = ms => new Promise(r => setTimeout(r, ms)), HOME = { city: 'halden', space: 'zenith', kharuun: 'ashwater', elyndra: 'crownwater', 'elyndra-orbit': 'chart-assembly', chandra: 'chandra-votive', habes: 'glassmere' };
     const NAME = { Kharuun: 'kharuun', Elyndra: 'elyndra', Chandra: 'chandra', Habes: 'habes', Veyra: 'city' }, NO = /^(Not yet|Another time|Later|Leave$|Let me)/m;
     window.W = {
       wait, log: [], run(s, dt = 1 / 30) { for (let i = 0, n = Math.round(s / dt); i < n; i++) if (!G.frozen) VB.step(dt); },
@@ -27,7 +27,7 @@ require('./lib.cjs').run(async p => {
       async go(zone) { // one hop at a time, as the hint on screen says
         for (let i = 0; i < 6 && G.zone !== zone; i++) {
           if (zone === 'city') { VB.spawnAt('halden'); await wait(200); }
-          else if (HOME[G.zone] && G.zone !== 'space') { await W.stand(); W.fly(P.pos); VB.setZone(G.zone === 'city' ? 'space' : G.zone + '-orbit'); await wait(120); }
+          else if (HOME[G.zone] && G.zone !== 'space' && !G.zone.endsWith('-orbit')) { await W.stand(); W.fly(P.pos); VB.setZone(G.zone === 'city' ? 'space' : G.zone + '-orbit'); await wait(120); }
           else if (zone === 'space' || /-orbit$/.test(zone)) { VB.setZone(zone); await wait(120); }
           else if (G.zone !== zone + '-orbit') { VB.setZone(zone + '-orbit'); await wait(120); }
           else { await VB.spawnAt(HOME[zone]); await wait(250); }

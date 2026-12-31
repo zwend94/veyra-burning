@@ -33,7 +33,7 @@ Years count from the Convergence (Y0 = the present, FR 909). Each book opens whe
 | FR 700–845 | shelf 4, *The Long Road Has Two Sides* | fleet | The Old Republic, Malgus → `common-ledger-of-roads` | He reads only the numbers |
 | FR 877 | shelf 2, *Shift of Borrowed Names* | Convergence | Republic Commando → `shift-of-borrowed-names` | He finds Sull's sum correct, and hates it |
 | after FR 878 | shelf 3, *The Last Lamps* | lanterns | Last of the Jedi → `old-desks-new-users` | "Willing", underlined three times |
-| **Y0** | I. **The Convergence** | tutorial | original opening; New Jedi Order's refugee crisis in outline | Leaves one lane dark to light the New Hope's |
+| **Y0** | I. **The Convergence** | tutorial | Last of the Jedi’s clandestine witness and relay structure; the New Jedi Order’s refugee stakes in outline | Leaves one lane dark to light the New Hope's |
 | winter | II. **Lantern Section** | I | Rogue Squadron, Wraith Squadron → `lantern-section` | Lets a tender go dark to save a liner, and tells you |
 | Y1 | III. **The Kindest Fleet** | II | Thrawn trilogy → `the-beneficiary-list`, `the-passengers-of-dovetail`, `one-signature-too-many` | Admires Sceld's arithmetic, sees the camps, and draws the wrong lesson |
 | Y1 | IV. **An Unlicensed Lesson** | II | Jedi Academy, KOTOR → `an-unlicensed-lesson`, `the-terms-of-listening` | One evening class: the first night he sleeps |
@@ -44,6 +44,12 @@ Years count from the Convergence (Y0 = the present, FR 909). Each book opens whe
 | Y9 | IX. **What a Place Inherits** | VIII | Legacy comics → `what-a-place-inherits` | His daughter sells fakes of the lamp he broke |
 
 *Rise and mirror of Mara Jade: Harr Pell.* Sceld's best officer (III), who counts the thousandth night and comes over because she was asked, not told; Perr Voss's partner (V, VI); killed at the middle lamp because she was one person against forty thousand in Corrin's sum (VII); her child Sor makes Perr go and find out why (VIII).
+
+### Reference eras and catalogue placement
+
+*Jedi Quest* informs how historical mentorship tests an apprentice’s judgment. Its proposed *A Measure of Return* remains historical material associated with *An Unlicensed Lesson*. *The Last of the Jedi* supplies the structure of a scattered network of witnesses and carriers in Book I. *The Last Lamps* covers the earlier period on its own terms. The urban cases in *Coruscant Nights* inform the separate Spires investigation, where working people maintain a refuge under Directorate pressure. *The Force Unleashed* suggests a later optional action story about responsibility for power, a fit for the existing Hush disciplines. *Use of an Ordinary Key* still needs a distinct treatment and remains in the catalogue.
+
+For each catalogue entry, a direct adaptation takes precedence. A folded act inherits the placement of its parent campaign, even when its catalogue family differs. Other entries retain a family anchor. An anchor says when the player might be offered a record or story. The historical events inside it keep their own date.
 
 ## Threads: planted and paid
 
@@ -74,6 +80,14 @@ Years count from the Convergence (Y0 = the present, FR 909). Each book opens whe
 - *The Long Road Has Two Sides*: the Tolling Gap, 148 dead, 41 of them from the Ports, at 4:40 on the fourth day. A pilot boat's clock was ninety seconds slow and gave both fleets the same bad fix.
 - *The Last Named Seat*: the Seat is in Vey, under the Sump. It was held by Obren Kell, Maudry Sele, Gerren Oit, and Pella Run if she sits. It quiets nothing. **Corrin's last margin note**, which Iva reads aloud in *The Lamp Line*, word for word: "You will be tired, so this is short. I have been cross with every one of them for sitting down, and tonight I can’t manage it. Somebody was hurting in front of them, there was no time to ask the whole ward, and they did not wait for someone better. They were wrong about the stone. At least they were willing. Leave the leaf as it is, and go and eat something. I will see to the lamp."
 - *The Lamp Line*: the liner *Evenhand*, 612 aboard, 47 dead on the Knuckles, the reef under the middle lamp; two of Senal's scouts were lost with it, 19 dead. Corrin pinched the wick from the lamp house at Cinder Dock after a quarter of an hour. The Five Worlds made him Warden "until the visit has passed", and a visit comes every forty days. The two outer towns hold 40,200 people. **Harr Pell** died at the middle lamp, lamp out at 4:49, when he emptied the tank; the fleet had already stood off because she asked it to, so it bought nothing. Her recommendation: a person at every lamp, saying their name. Her last item was "Sor Pell. The thaw." and is unfinished. Her letter to Sor and Sor's drawings are in the second drawer. The last lamp is at Earshot; past it are the Teeth; its lens is cracked rim to rim. First Lamp is Noem's house, on Lanthorn. **Corrin is gone in every ending:** he died beside the middle lamp near the thaw (`lit`, 308 not heard), or kept his own lamp burning at the dark end until his drive stopped (`out`, 118 not heard), or held the false line open and left a space in the row the width of a man (`false`). **Iva has the key** to the tower. He said once that "in there" he saw the lane dark from end to end, forty thousand in it, and nobody to say where the rocks were, because everyone had stopped to ask each other. **Perr has a child's red hair ribbon** with a button for a face, from Corrin's coat; somebody "there" gave it to him. The pilot has written to Sor, and Perr will take the letter. Sor has not been met.
+
+### From the New Hope to Lantern Section
+
+The older Quiet Schools and resistance accounts belong on Corrin’s shelf. The Convergence applies the same structural theme to the player’s present. Ordinary workers keep witnesses and evidence moving while institutions try to close the record. Odessa’s next dispatch follows a practical consequence of that campaign. The ports can admit ships again, but three wreck reports have stopped the filter run. Odessa explains what the player’s passage settlement can provide and why Alis still needs a pilot. At Zenith, the opening objective puts the dispatcher’s reports alongside the two recruits. The player reads the evidence before flying the course. A completed Book I opens the same route even if its saved record has no named settlement.
+
+### From the Marigold to the Constant Lamp
+
+The Kindest Fleet opens when Lantern Section closes. Quellan follows the Marigold’s landing roll if the pilot held the rescue line, or the testimony of the pilots who survived Marrable’s lamps if they took him into custody. His inquiry traces Sceld’s evacuations at Emberstrand, then takes the player from the Constant Lamp’s radio clearance to a physical interview with Orim Day in Chart Assembly’s public archive. It gives Orim a place off the ship to talk about what it costs to stay aboard. Sceld meets the pilot there before the Heron departs for Sevenbridge.
 
 ### Independent adjacent route: Spires of Dominion
 
@@ -212,7 +226,7 @@ Owner direction, 31 Dec 2026: dialogue should match the Star Wars novels each bo
 
 ## Register of existing content
 
-Audit of the 112 existing missions, by track. "Retain" means that the text, steps, rewards and saves stay as they are and the track runs beside the saga in the place shown. Local campaigns are not steps of the saga and the saga never requires one.
+The 112 existing missions each inherit a role and chronology from their track in the machine-readable register. Specific follow-ups carry an individual role where it differs. Eight missions are adapted into Book I. The remaining 104 retain their playable sources and are assigned to supporting, companion, faction or side-quest roles. Repeatable courier work, fares and the Folded Sky’s daily reflection remain activities outside this ledger of authored missions. "Retain" means that the text, steps, rewards and saves stay as they are and the track runs beside the saga in the place shown. Local campaigns are not steps of the saga and the saga never requires one.
 
 | Track | Disposition | Place in the chronology |
 |---|---|---|

@@ -23,6 +23,7 @@ import { commissionedFighter, keepPilotFighter, recoverPilotSortie, tierLabel } 
 import { createCapitalFacility } from './capital-facility.js';
 import { createCapitalInterior } from './capital-interior.js';
 import { createCapitalHelm } from './capital-helm.js';
+import { MODS } from './fleet.js';
 import { createFleetCommand } from './fleet-command.js';
 import { createFleetPanel } from './fleet-panel.js';
 import { openFleetWars, renewFleetWars } from './fleet-war.js';
@@ -68,6 +69,8 @@ import { openShop, SPECS } from './shop.js';
 import { initStorefronts, updateStorefronts, merchantSpot } from './storefronts.js';
 import { initOrbitMarket, updateOrbitMarket, openBoard, layout as spindleMarketLayout } from './orbitmarket.js';
 import { merchants } from './merchants.js';
+import { createWayfarerTerminals, WAYFARER_TITLE_ACCESS } from './wayfarer-terminals.js';
+import { codexMapRows } from './codex-map.js';
 import { currentNpcLocations, localNpcRadar } from './npc-map-runtime.js';
 import { npcChartRows } from './npc-map.js';
 import * as commerce from './commerce.js';
@@ -111,7 +114,7 @@ import { openZenithGames, openZenithDirectory, openZenithCoverage, openZenithExh
 import { planetChartRow, chartTravel, chartDirections, INDOORS, CITY_FLOOR, placeLayer, standing, placeGeo, towers, connections, walkJoins, graph, plan } from './mapdata.js';
 import { fleetPlaytest, playtestStorage, acceptsPlaytestSave, fleetPlaytestStart } from './playtest-funding.js';
 import { createSaves, stow, unstow } from './saves.js';
-import { tickBuffs, CAP, rpgState, itemCount, def as itemDef } from './rpg.js';
+import { tickBuffs, CAP, rpgState, itemCount, ITEMS, TREES, DEFS, def as itemDef } from './rpg.js';
 import { rainMesh, updateWeather } from './weather.js';
 import { graphicsLevel } from './graphics-quality.js';
 import { graphicsResources, sampleGraphicsFrame } from './graphics-diagnostics.js';
@@ -353,13 +356,26 @@ const saves = {
     return true;
   },
 };
-const showTitle = () => ui.title({ canContinue: !!disk.recent(), slots: disk.list, onRestore: n => { const ok = disk.restore(n); setTimeout(showTitle, 0); return ok; }, onNew: n => begin(true, n), onPrologue: fleetTesting ? null : n => begin(true, n, true), fleetTesting, onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
+const wayfarer = createWayfarerTerminals({open:q=>openWayfarer(q)});
+const wayfarerContext = () => ({flags:G.flags,owned:G.owned,story:G.story,step:missions.step(),zone:G.zone,discoveries:G.journal?.codex,journal:G.journal,touch:inp.touch,places:G.places,merchants:merchants(),vehicles:VEH,shipModules:MODS,items:{...DEFS,...ITEMS},skills:Object.fromEntries(Object.values(TREES).flat().map(n=>[n.id,n])),inventory:rpgState().inventory,skillRanks:rpgState().skills,align:rpgState().align,mods:G.mods,credits:G.credits,missionJournal:missionModel(),level:rpgState().level,standing:rpgState().standing});
+function resolveWayfarer(q) {
+  const w=q.waypoint;if(!w||w.zone!==G.zone||q.status!=='available')return null;
+  const rows=codexMapRows(G.zone,G.places).filter(r=>r.id===w.id&&r.name===w.label&&r.kind==='place'&&!r.remote&&!r.under&&!r.hidden&&!r.secret&&!r.locked&&!r.access&&r.p?.isVector3&&[r.p.x,r.p.y,r.p.z].every(Number.isFinite));
+  return rows.length===1?{zone:G.zone,pos:rows[0].p.clone(),label:rows[0].name||w.label}:null;
+}
+function openWayfarer(q) {
+  if(prologue.active||ui.isOpen()||G.mode!=='foot'||!P.alive||q.zone!==G.zone)return;
+  G.frozen=true;audio.pause(true);releaseAll();document.exitPointerLock?.();
+  ui.wayfarer({location:q.label,context:wayfarerContext,resolve:resolveWayfarer,setWaypoint:entry=>{const w=resolveWayfarer(entry);if(!w)return false;G.waypoint=w;ui.toast('Waypoint: '+w.label,'info');return true;},onClose:()=>{G.frozen=false;audio.pause(false);clearEdges();lock();}});
+}
+const showTitle = () => ui.title({ wayfarerTitle: WAYFARER_TITLE_ACCESS ? ()=>ui.wayfarer({context:()=>({touch:inp.touch})}) : null, canContinue: !!disk.recent(), slots: disk.list, onRestore: n => { const ok = disk.restore(n); setTimeout(showTitle, 0); return ok; }, onNew: n => begin(true, n), onPrologue: fleetTesting ? null : n => begin(true, n, true), fleetTesting, onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
 const saveSet = changed => { setMaterialTier(G.quality); if (G.quality === 0 && playing && G.zone !== 'space') releaseSpaceHulls(); store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey, anonymousMetrics: G.anonymousMetrics === true }); gameplayMetrics.consent(G.anonymousMetrics === true); audio.setVolume(G.volume); if (changed === 'quality' || G._q !== G.quality) { G._q = G.quality; view.reset(); } };
 let zoneStarted = 0;
 const zones = createZoneSession({ state: G, onError: reportWorldLoad, hooks: {
   depart(from) {
     zoneStarted = gameplayMetrics.active ? performance.now() : 0;
     campaignFilm.cancel();
+    wayfarer.clear();
     if (from === 'city') { releaseCityTransport(); releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); suspendFootGolf(); publicExhibition?.suspend(); haldenSanctuary?.suspend(); suspendOdessaWorkshop(); }
     clearZone();
   },
@@ -920,6 +936,7 @@ function openMap(viewId, focusPin) { // viewId: another registered planet to bro
   }
   const apron = G.zone === 'city' ? apronMap(y=>lay({y})) : null;
   if (apron) ps.push(...apron.places,...urbanSurfacePlaces(y=>lay({y})),...metroMap(y=>lay({y})));
+  if(!prologue.active)ps.push(...wayfarer.rows().map(q=>({...q,layer:lay(q)})));
   for (const q of ps) { q.dist = P.pos.distanceTo(q.p); q.travel = chartTravel(q, far, sp, prologue.active); }
   const city = G.zone === 'city', conns = city ? connections(G.handles, placeAt) : [], g = graph(city ? [...conns, ...walkJoins(G.places, walkable)] : []), at = p => standing(G.zone, p, city ? placeAt(p) : null, G.places);
   const areas = city ? G.places.filter(p => p.zone === 'city' && !(p.under && p.y > INDOORS)).map(p => ({ id: p.id, name: p.name, x: p.x, z: p.z, y: p.y, layer: lay(p), geo: placeGeo(p), row: !p.under, blurb: p.blurb, what: p.under ? 'Underground, reached on foot' : '' })) : [];
@@ -946,7 +963,7 @@ function openMap(viewId, focusPin) { // viewId: another registered planet to bro
     markers: (prologue.active ? prologue.markers().map(m => ({ ...m, kind: 'story', zone: G.zone })) : local ? [local.marker?.()].filter(Boolean).map(m => ({ ...m, zone: G.zone, kind: 'job' })) : [...missions.markers(), ...(op ? [op] : [])].filter(m => m.zone === G.zone)).map((m, i, all) => { const q = at(m.pos); return { x: q.x, z: q.z, y: q.y, layer: q.layer, label: m.label, kind: shown(m.kind), objective: true, active: m.kind === 'story' || (m.kind === 'job' && !all.some(k => k.kind === 'story')) }; }),
     route: q => (G.zone==='space'&&G.mode==='foot'&&pl?.id===ZENITH_ID?zenithDirections(me,q,pl.cap.pos,pl.cap.boxes):null) || chartDirections(q) || apronDirections(me,q) || metroDirections(me,q) || surfaceDirections(me,q) || plan({ zone: G.zone, mode: G.mode, me, g, places: G.places, taxi: far, dest: { x: q.x, y: q.y ?? me.y, z: q.z, place: (q.id && place(q.id)) || (city ? placeAt(V3(q.x, q.y ?? me.y, q.z)) : null) } }),
     filter: G.mapFilter, onFilter: f => { G.mapFilter = f; saveSet(); }, travelLabel: far ? (sp ? 'Skip drive' : 'Take a sky-taxi, 40 cr') : null,
-    onWaypoint: id => { const q = ps.find(k => k.id === id); G.waypoint = { zone: G.zone, pos: q.p, label: q.name }; ui.toast(`Waypoint: ${q.name}`, 'info'); },
+    onWaypoint: id => { const q = ps.find(k => k.id === id); G.waypoint = { zone: G.zone, pos: q.p, label: q.name, ...(q.kind==='wayfarer'?{precision:3}:{}) }; ui.toast(`Waypoint: ${q.name}`, 'info'); },
     onWaypointAt: q => { G.waypoint = { zone: G.zone, pos: V3(q.x, q.y, q.z), label: q.label }; ui.toast(`Waypoint: ${q.label}`, 'info'); },
     onTravel: async id => {
       const q = ps.find(k => k.id === id);
@@ -1021,7 +1038,7 @@ function hud(dt) {
     const local=pl?.id===ZENITH_ID&&G.mode==='foot'&&zenithContains(G.waypoint.pos);
     const route=local&&hubRoutePoint(P.pos.y-pl.cap.pos.y,G.waypoint.pos.y-pl.cap.pos.y,P.pos.clone().sub(pl.cap.pos).toArray());
     if(route)mk(zenithPoint(route.point),route.label,'way',undefined,undefined,'waypoint');
-    else if(G.waypoint.pos.distanceTo(P.pos)<(local?3:150))G.waypoint=null;
+    else if(G.waypoint.pos.distanceTo(P.pos)<(G.waypoint.precision??(local?3:150)))G.waypoint=null;
     else mk(G.waypoint.pos,G.waypoint.label,'way',undefined,undefined,'waypoint');
   }
   if (G.mode === 'fly' && !local && !prologue.active) { if (G.zone === 'city') { if (!(G.story === 0 && G.hulk)) for (const p of G.places) if (p.zone === 'city' && p !== pl && !p.under) { const d = p.pos.distanceTo(P.pos); if (d < 5000) mk(p.pos, p.name, 'place'); } } else for (const c of Object.values(orbitFor(G.zone)?.capitals?.() || {})) { if (c.alive && (c.at || c.pos).distanceTo(P.pos) > 1300 && c.type !== 'relay') mk(c.at || c.pos, c.name, c.faction === 'dominion' ? 'enemy' : c.faction === 'kindling' ? 'ally' : 'place'); } }
@@ -1124,6 +1141,7 @@ function battleTick(dt, real = dt) { if (!prologue.active) fleet.update(dt, G.cr
 function surroundings(dt, title) {
   cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   if (G.zone === 'city') { haldenSanctuary?.update(title?0:dt,cam.position); publicExhibition?.update(dt,cam.position); updateMetro(cam.position, dt); updateSurfaceRoads(cam.position); streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateDeeps(cam.position, dt); updateDeepLevels(cam.position, dt); updateFootings(cam.position, title ? 0 : dt); updateOdessaWorkshop(cam.position, dt, title || reduceSceneMotion.matches); updateTrials(); } else {orbitFor(G.zone)?.update?.(dt, cam.position);if(G.zone!=='space'){const berth=ownedCapital.berth;fleetDetail.update(berth?.pl.zone===G.zone?{[CAPITAL_BERTH]:berth.cap}:{},cam.position);}}
+  wayfarer.update(P.pos,!title&&!prologue.active);
   if(!title&&!prologue.active)haldenSanctuary?.routeUpdate();
   localCampaignFor(G.zone)?.update?.(title ? 0 : dt, cam.position);
   if (campaignFilm.active) return;
@@ -1214,7 +1232,7 @@ function begin(fresh, n, withPrologue = false) {
   return started.finally(() => { startingCampaign = false; });
 }
 function beginPrepared(nextSlot, s, sceneCheckpoint, newPrologue, testStart) {
-  campaignFilm.cancel();
+  campaignFilm.cancel();wayfarer.clear();
   releaseApronTransit(); releaseCityTransport();
   slot = nextSlot;
   disk.setLast(slot); disk.keep(slot);
@@ -1280,5 +1298,5 @@ async function boot() {
   document.getElementById('boot')?.remove();
   window.claude?.hot?.snapshot?.(() => { if (playing) save(); return {}; }); requestAnimationFrame(frame);
 }
-window.VB = { configureGraphics: view.configure, graphicsResources: () => graphicsResources(renderer, scene, view.composer), sampleGraphicsFrame: options => sampleGraphicsFrame(renderer, view.composer, draw, options), remake: view.rebuild, enter, ui, G, P, step, draw, caps, begin, spawnAt, env, setZone: zones.request, renderer, cam, missions, prologue, scene, size: view.resize, get preludeVisual(){return preludeFilm?{shot:preludeFilm.shot??null,exteriorMounted:preludeFilm.exteriorMounted,interiorMounted:preludeFilm.interiorMounted,captainMounted:preludeFilm.captainMounted,captainLoaded:preludeFilm.captainLoaded,escortCount:preludeFilm.escortCount}:null;}, setScale: view.setScale };
+window.VB = { wayfarerLocations:()=>wayfarer.rows(), configureGraphics: view.configure, graphicsResources: () => graphicsResources(renderer, scene, view.composer), sampleGraphicsFrame: options => sampleGraphicsFrame(renderer, view.composer, draw, options), remake: view.rebuild, enter, ui, G, P, step, draw, caps, begin, spawnAt, env, setZone: zones.request, renderer, cam, missions, prologue, scene, size: view.resize, get preludeVisual(){return preludeFilm?{shot:preludeFilm.shot??null,exteriorMounted:preludeFilm.exteriorMounted,interiorMounted:preludeFilm.interiorMounted,captainMounted:preludeFilm.captainMounted,captainLoaded:preludeFilm.captainLoaded,escortCount:preludeFilm.escortCount}:null;}, setScale: view.setScale };
 boot().catch(e => { bootMsg('Something broke while loading: ' + e.message); throw e; });
