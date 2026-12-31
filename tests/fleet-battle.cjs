@@ -7,7 +7,7 @@ require('./lib.cjs').run(async p => {
   const run = (s, dt = 1 / 24) => p.sim(s, dt), pause = ms => p.waitForTimeout(ms);
   const press = async (code, act) => { if (touch) await p.tap(`#touch [data-act="${act}"]`); else await p.keyboard.press(code); await run(.15); await pause(100); };
   // A desktop pilot's mouse is captured, so every button at the wheel also has a key.
-  const KEY = { Leave: 'KeyE',  View: 'KeyV', Fleet: 'Digit9', Target: 'KeyR', Launch: 'KeyG', Broadside: 'ControlLeft' };
+  const KEY = { Leave: 'KeyE', Navigation: 'KeyM',  View: 'KeyV', Fleet: 'Digit9', Target: 'KeyR', Launch: 'KeyG', Broadside: 'ControlLeft' };
   const button = async re => { if (!touch) { await p.keyboard.press(KEY[re.source]); await run(.15); return pause(100); } const b = p.locator('.fleet-panel button:visible, .helm-panel button:visible').filter({ hasText: re }).first(); if (touch) await b.tap(); else await b.click(); await run(.15); };
   const pick = async re => { await p.locator('.panel').first().waitFor({ timeout: 8000 }); const next = p.locator('.panel .btn.next:visible'); for (let i = 0; i < 6 && await next.count(); i++) { await next.click(); await pause(60); } const b = p.locator('.panel .opt').filter({ hasText: re }).first(); await b.waitFor({ timeout: 5000 }); if (touch) await b.tap(); else await b.click(); await pause(120); await run(.1); };
   const state = () => p.evaluate(async () => {
@@ -34,14 +34,15 @@ require('./lib.cjs').run(async p => {
   await button(/Launch/); await run(8); s = await state(); p.ok(s.up > 1 && s.up <= 5, s.up + ' of ' + s.all + ' fighters are flying');
   await p.shot(tag + '-bridge'); await button(/View/); await run(.4); await p.shot(tag + '-outside'); await button(/View/); await run(.4); await p.shot(tag + '-overhead'); await button(/View/);
   // Put her side to them and give the word.
-  let fired = false, near = 9e9; for (let i = 0; i < 30 && near > 2100; i++) { await run(1.5, 1 / 15); near = await p.evaluate(() => { const f = VB.G.armada; const d = v => v.at.distanceTo(f.flag.at); f.setMark(f.enemies().sort((a, b) => d(a) - d(b))[0]); return f.mark ? f.mark.at.distanceTo(f.flag.at) : 9e9; }); }
+  const side = () => p.evaluate(() => { const f = VB.G.armada, s = f.report().side; return JSON.stringify([f.mark?.name, f.mark && Math.round(f.mark.at.distanceTo(f.flag.at)), s, f.enemies().length, f.action?.result]); });
+  let fired = false, near = 9e9; for (let i = 0; i < 60 && near > 1900; i++) { if (i % 15 === 1) { const name = await p.evaluate(() => VB.G.armada.mark?.name); if (name) { await button(/Navigation/); await pick(new RegExp('Set course: ' + name)); } } await run(1.5, 1 / 15); near = await p.evaluate(() => { const f = VB.G.armada; const d = v => v.at.distanceTo(f.flag.at); f.setMark(f.enemies().sort((a, b) => d(a) - d(b))[0]); return f.mark ? f.mark.at.distanceTo(f.flag.at) : 9e9; }); }
   // Put the wheel over and hold it there: the stick on a phone, D on a keyboard.
   const cdp = touch && await p.context().newCDPSession(p), box = touch && await p.locator('#tl-stick').boundingBox(), touchAt = (type, dx) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: box.x + box.width / 2 + dx, y: box.y + box.height / 2 }] });
   let over = false; const wheel = async on => { if (on === over) return; over = on; if (!touch) return on ? p.keyboard.down('KeyD') : p.keyboard.up('KeyD'); if (on) { await touchAt('touchStart', 0); await touchAt('touchMove', 48); } else await touchAt('touchEnd', 0); };
   await wheel(true); for (let i = 0; i < 30 && !fired; i++) { await run(.7); fired = await p.evaluate(() => { const r = VB.G.armada.report(); return r.side.bearing > 0 && r.side.range && r.side.ready >= .99; }); if (i > 16) await wheel(false); }
   await wheel(false);
   if (fired) { await button(/Broadside/); await run(.4); fired = await p.evaluate(() => VB.G.armada.report().side.ready < .9); await p.shot(tag + '-broadside'); }
-  p.ok(fired, 'the broadside waits for the order and answers it');
+  p.ok(fired, 'the broadside waits for the order and answers it ' + (fired ? '' : Math.round(near) + ' m, ' + await side()));
   // Orders with the battle held still.
   if (!touch) { await press('Digit9'); const t0 = await p.evaluate(() => VB.G.armada.action.clock); await run(2); p.ok(Math.abs(await p.evaluate(() => VB.G.armada.action.clock) - t0) < .1, 'the battle waits while orders are given'); await pick(/Escort orders/); await pick(/All escorts/); await pick(/Attack the marked/); await run(.3); p.ok(await p.evaluate(() => VB.G.armada.own.slice(1).every(v => v.order === 'attack')), 'escorts take the order'); }
   // Leave the wheel, go to the hangar, take a fighter into the same fight.

@@ -25,6 +25,7 @@ import { createCapitalInterior } from './capital-interior.js';
 import { createCapitalHelm } from './capital-helm.js';
 import { createFleetCommand } from './fleet-command.js';
 import { createFleetPanel } from './fleet-panel.js';
+import { openFleetWars, renewFleetWars } from './fleet-war.js';
 import { createFleetOrders, fleetReward } from './fleet-orders.js';
 import { createHelmPanel, helmDistance } from './capital-helm-ui.js';
 import { createDeckMap } from './capital-minimap.js';
@@ -240,6 +241,7 @@ const helmPanel = createHelmPanel({onStop:()=>capitalHelm.allStop(),onNav:()=>{i
 // The fleet in this orbit: orders, fights and what they leave behind (docs/CAPITAL_SHIPS.md).
 const fleet = G.armada = createFleetCommand({facility:ownedCapital,pickets:()=>G.zone==='space'?[caps.vigil,caps.censure]:[],helm:capitalHelm,say:(t,k)=>ui.toast(t,k),hail:(who,line)=>G.api.radio(who,line),save:()=>save(),
   obstacles:()=>orbitFor(G.zone)?.capitals?.()||{},calm:()=>!missions.hot()&&!prologue.active&&!G.crossing&&P.alive,reward:fleetReward,onTow:towedHome});
+openFleetWars();
 const fleetPanel = createFleetPanel({fleet,helm:capitalHelm,project:p=>proj(p,{}),touch:()=>inp.touch,onMenu:()=>fleetOrders.open()});
 const fleetOrders = createFleetOrders({fleet,helm:capitalHelm,facility:ownedCapital,ui,release:()=>{releaseAll();document.exitPointerLock?.();},takeHelm:startCapitalHelm});
 ownedCapital.plot(()=>fleetOrders.courses());
@@ -580,7 +582,7 @@ function openCapitalNavigation() {
   const berth=ownedCapital.berth;if(!berth)return;
   const here=deck.at.clone(),tier=tierLabel(berth.cap.type).toLowerCase();
   releaseAll();document.exitPointerLock?.();
-  ui.choose({name:'Capital navigation',sub:helming?'Helm':'Bridge passage',text:`Fly the ${tier} across this orbit or jump it to another. Your docked craft ride along; there is no fee.`,opts:[
+  ui.choose({name:'Capital navigation',sub:helming?'Helm':'Bridge passage',text:`Fly the ${tier} across this orbit or jump it to another. Your docked craft ride along. A jump uses ${passageSupply(G)} of your ${Math.round(capitalSupply(G).now)} stores.`,opts:[
     ...ownedCapital.courses().map(c=>({t:'Set course: '+c.name,note:c.pos?helmDistance(here.distanceTo(c.pos))+' away':'Where this berth is registered',f:()=>{setTimeout(()=>{if(startCapitalHelm())capitalHelm.setCourse(c.id);},0);}})),
     ...targets.map(target=>({t:'Jump to '+orbitFor(target).name,note:'Interplanetary passage',f:()=>{setTimeout(()=>jumpCapital(target),0);}})),
     helming?{t:'Back to the helm'}:{t:'Take the helm',note:'Steer by hand',f:()=>{setTimeout(startCapitalHelm,0);}},
@@ -623,7 +625,7 @@ async function travelOwnedCapital(target) {
     zoneRoot(target).add(v.group);sync(v);setBox(v);
     placePlayer(point.x,point.y,point.z,0);G.last=CAPITAL_BERTH;G.lastZone=target;
     // Stores are spent on arrival, and the squadrons left behind have had time to replace a ship.
-    spendSupply(G,stores);for(const z of CAPITAL_ZONES)if(z!==target)tollOrbit(G,z,-1);save();
+    spendSupply(G,stores);for(const z of CAPITAL_ZONES)if(z!==target)tollOrbit(G,z,-1);renewFleetWars(G,target);save();
     ui.banner(orbitFor(target).name,`Private ${tierLabel(old.cap.type).toLowerCase()} passage complete`);return true;
   }catch(error){
     if(relocated&&G.flags===origin.flags){

@@ -8,6 +8,7 @@ import { createCapitalBattle } from './capital-battle.js';
 import { createWings } from './capital-wings.js';
 import { createCommander, steerBy, priority, strength } from './fleet-tactics.js';
 import { defenceFor, fleetAction, fleetActions } from './fleet-theatres.js';
+import { resolveFleetAction, squadronHolds } from './fleet-war.js';
 import { removeEnts, spawnShips, hostile } from './combat.js';
 import { CAPITAL_HULLS } from './capital-catalog.js';
 import { activeCapital, CAPITAL_AVAILABLE } from './capital-state.js';
@@ -120,7 +121,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     const home = spot(def.at), near = eye().distanceTo(home);
     if (!guard) {
       if (action || near > SEEN || battle.vessels.length + 3 > hullLimit()) return;
-      const n = Math.max(0, def.patrol.length - (C.warRecord(state).toll[state.zone] || 0)); if (!n) return;
+      const n = Math.max(0, def.patrol.length - (C.warRecord(state).toll[state.zone] || 0)); if (!n || !squadronHolds(state, state.zone, def.owner)) return;
       guard = { def, home, ships: [], left: def.patrol.slice(0, n), alert: 0, called: false }; return;
     }
     if (guard.left.length) { const i = guard.ships.length; guard.ships.push(raise(guard.left.shift(), def.owner, def.paint, home.clone().add(_a.set(i * 520 - 400, 0, i * 380)), i * .4, { angry: false, order: 'patrol' })); return; }
@@ -157,7 +158,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     const at = spot(def.at), rank = flag.rank; chosen = false;
     // A fight that is meant to catch you starts where you are.
     if (def.goal === 'leave') at.copy(flag.at).add(_a.set(3300, 0, 2600));
-    action = { def, id, at, mark: def.mark ? (def.goal === 'leave' ? flag.at.clone().add(_a.set(def.mark[0], 0, def.mark[1])) : spot(def.mark)) : null, pay: pay(def), clock: 0, phase: 'sail', foes: [], wards: [], allies: [], line: [...(def.wards || NONE).map(s => ['ward', s]), ...(def.allies || NONE).map(s => ['ally', s]), ...def.foes[rank - 1].map(s => ['foe', s])], late: [...(def.reserve?.[rank - 1] || NONE)], over: 0, result: null, start: mine().length, own: 0 };
+    action = { def, id, at, mark: def.mark ? (def.goal === 'leave' ? flag.at.clone().add(_a.set(def.mark[0], 0, def.mark[1])) : spot(def.mark)) : null, pay: pay(def), clock: 0, phase: 'sail', foes: [], wards: [], allies: [], line: [...(def.wards || NONE).map(s => ['ward', s]), ...(def.allies || NONE).map(s => ['ally', s]), ...def.foes[rank - 1].map(s => ['foe', s])], late: [...(def.reserve?.[rank - 1] || NONE)], over: 0, result: null, start: mine().length, ships: [...own] };
     say(def.title + '. ' + (def.goal === 'leave' ? 'Get your ships to the mark.' : 'They are ' + (flag.at.distanceTo(at) / 1000).toFixed(1) + ' km off.'), 'info');
     return { ok: true, why: '' };
   }
@@ -176,8 +177,10 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   const fit = v => v.alive && !v.disabled && !v.struck;
   const away = v => v.order === 'retreat' && v.at.distanceTo(flag?.at || eye()) > 6200;
   function finish(won, why) {
-    const a = action; if (!a || a.result) return; a.result = won ? 'won' : 'lost'; a.over = 7; a.why = why || '';
+    const a = action, d0 = a?.def; if (!a || a.result) return; a.result = won ? 'won' : 'lost'; a.over = 7; a.why = why || '';
     say(won ? a.def.won : why || a.def.lost, won ? 'good' : 'bad');
+    const kinds = l => l.reduce((n, v) => { n[v.rank > 2 ? 'capital' : 'escort']++; return n; }, { capital: 0, escort: 0 });
+    resolveFleetAction(state, state.zone, { won, sunk: kinds(a.foes.filter(v => !v.alive || v.taken)), lost: kinds([...a.ships, ...a.wards, ...a.allies].filter(v => !v.alive && v.faction !== d0.foe)) });
     if (won) { C.countWin(state, a.id); if (a.def.foe !== 'pirate') C.tollOrbit(state, state.zone, 2); }
     reward({ kind: won ? 'won' : 'lost', def: a.def, pay: won ? a.pay : 0 }); C.spendSupply(state, 6 + flag.rank * 2); keep(); save();
   }

@@ -3,6 +3,7 @@
 import { G } from './core.js';
 import { FLEET_FORMATIONS, FLEET_ORDERS, FLEET_FOCUS, FIGHTER_ORDERS, FIGHTER_ROLES, capitalSupply, warRecord } from './capital-command.js';
 import { FLEET_TEMPLATES, defenceFor } from './fleet-theatres.js';
+import { warLine } from './fleet-war.js';
 import { helmDistance as km } from './capital-helm-ui.js';
 import { className } from './fleet-panel.js';
 import { deck } from './capital-frame.js';
@@ -11,6 +12,7 @@ import { ui as screen } from './ui.js';
 import { record } from './orbit-battles.js';
 
 const FLAG_ORDERS = { hold: 'Keep her course', attack: 'Attack the marked target', patrol: 'Patrol the area', defend: 'Hold here', retreat: 'Withdraw' };
+const SIDES = { kindling: 'The Kindling', dominion: 'The Dominion', crown: 'The Crown', pirate: 'The raiders' };
 export function createFleetOrders({ fleet, helm, facility, ui, release = () => {}, takeHelm = () => false }) {
   const ready = () => !!fleet.flag && !G.prologueActive && !G.crossing && !ui.isOpen() && G.zone === facility.berth?.pl.zone && (helm.active || G.mode === 'fly' || (G.mode === 'foot' && deck.aboard));
   const say = (name, sub, text, opts, back = open) => { release(); ui.choose({ name, sub, text, opts: [...opts, back ? { t: 'Back', f: () => setTimeout(back, 0) } : { t: 'Close' }] }); };
@@ -40,7 +42,7 @@ export function createFleetOrders({ fleet, helm, facility, ui, release = () => {
   function sail() { if (!helm.active && !takeHelm()) return; helm.setCourse('fleet-action'); }
   function actions() {
     const guard = defenceFor(G.zone), toll = warRecord(G).toll[G.zone] || 0;
-    say('Actions', 'Orbital war', guard ? `${guard.name} guards this orbit${toll ? `, short of ${toll} ship${toll > 1 ? 's' : ''}` : ''}.` : 'Nobody guards this orbit.',
+    say('Actions', 'Orbital war', (guard ? `${guard.name} guards this orbit${toll ? `, short of ${toll} ship${toll > 1 ? 's' : ''}` : ''}.` : 'Nobody guards this orbit.') + ' ' + warLine(G, G.zone, n => SIDES[n] || n),
       fleet.offers().map(({ def, won, why }) => ({ t: def.title, note: `${FLEET_TEMPLATES[def.kind].name}${won ? ` · won ${won}` : ''}${why ? ' · ' + why : ''}`, off: !!why, f: go(() => brief(def, won)) })));
   }
   function brief(def, won) {
