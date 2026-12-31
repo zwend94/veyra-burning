@@ -193,7 +193,7 @@ const jobs = selected.map(([name, file, ...a]) => {
     name, baseKey: g ? 'gfx' : name, retry: !g, slow: ['m6', 'm8', 'gfx-1', 'gfx-2', 'gfx-3', 'm7', 'm5'].includes(name),
     result: m ? ['mission', +m[1]] : g ? ['gfx', +g[1]] : null,
     expects: m ? [`campaign${m[1]}.json`] : g ? [`gfx-${g[1]}.json`, `gfx-${g[1]}.expect.json`] : [],
-    exec: () => runProc('node', argv, { timeoutMs: limit(argv), env: name.startsWith('vehicle-visual-fidelity-') ? {...env,VB_VEHICLE_BASE_SOURCE_ROOT:ROOT} : env }),
+    exec: () => runProc('node', argv, { timeoutMs: limit(argv), env: /^(vehicle-visual-fidelity|starfighter-fidelity)-/.test(name) ? {...env,VB_VEHICLE_BASE_SOURCE_ROOT:ROOT} : env }),
   };
 });
 
