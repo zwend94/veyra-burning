@@ -114,7 +114,7 @@ export function mapScreen(o, kit) {
   search.addEventListener('input', () => {
     query = normalizeSearch(search.value);
     if (sel?.kind === 'npc') pick(null);
-    if (query && npcs.some(shownNpc) && sheet === 'peek') sheet = 'open';
+    if (query && (narrow() || npcs.some(shownNpc)) && sheet === 'peek') sheet = 'open';
     apply();
   });
   // Canvas objectives already have a selection/card action, but a canvas-only
@@ -150,7 +150,7 @@ export function mapScreen(o, kit) {
     for (const [m, { b }] of objectiveRows) { b.hidden = !shownMarker(m); if (!b.hidden) count++; }
     if (sheet === 'shut' || !count) objectivesOpen = false;
     const npcPanelOpen = narrow() && (sel?.kind === 'npc' || npcsOpen || query && npcs.some(shownNpc));
-    const available = count > 0 && sheet !== 'shut' && !npcPanelOpen;
+    const available = count > 0 && sheet !== 'shut' && !npcPanelOpen && !(narrow() && query);
     objectiveToggle.hidden = !available;
     objectiveToggle.textContent = `Locate objectives (${count})`;
     objectiveToggle.setAttribute('aria-expanded', String(available && objectivesOpen));
@@ -312,7 +312,7 @@ export function mapScreen(o, kit) {
     showObjectiveList();
     showNpcList();
     find.hidden = narrow() && sel?.kind === 'npc';
-    panel.dataset.sheet = sheet; s.el.style.setProperty?.('--sheet', (narrow() ? panel.offsetHeight || 0 : 0) + 'px'); s.el.style.setProperty?.('--side', (!narrow() && sheet !== 'shut' ? (panel.offsetWidth || 0) + 20 : 10) + 'px');
+    panel.dataset.sheet = sheet; panel.dataset.searching = query ? 'true' : 'false'; s.el.style.setProperty?.('--sheet', (narrow() ? panel.offsetHeight || 0 : 0) + 'px'); s.el.style.setProperty?.('--side', (!narrow() && sheet !== 'shut' ? (panel.offsetWidth || 0) + 20 : 10) + 'px');
     handle.textContent = `${sheet === 'open' ? 'Fewer' : 'Destinations'} (${[...rows.keys()].filter(shownPlace).length})`; handle.setAttribute('aria-expanded', sheet !== 'shut');
     if (redraw) { settle(); draw(); }
   }
