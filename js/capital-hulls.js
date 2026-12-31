@@ -71,21 +71,24 @@ function kit(S, P, L, distanceDetail) {
     for (const s of [-1, 1]) S.windows(s < 0 ? '-x' : 'x', s * at, z0, z1, fy + y0, fy + y1, rows, colGap, .7, P.win, colGap * .42, 1.2);
   };
   const skin = (x, y0, y1, z0, z1, c) => { for (const s of [-1, 1]) mass(s * x, (y0 + y1) / 2, z0, z1, 3, y1 - y0, c); };
+  // Running lights at the nose: red to port, green to starboard, the way a real hull would carry
+  // them. One glowing box each, fixed size, no new collision.
+  const navLights = (span, y, z) => { S.box(-span, fy + y, z, .9, .9, .9, 0xff3030, { glow: 2.8 }); S.box(span, fy + y, z, .9, .9, .9, 0x30ff60, { glow: 2.8 }); };
   const deckGreeble = (y, z0, z1, x0, x1, n, size, up = true) => {
     const foreStart = S.F.l.length, aftStart = S.A.l.length;
     S.greeble(up ? 'y' : '-y', fy + y, z0, z1, x0, x1, n, size, size * .28, [P.a, P.b, P.c]);
     for (let i = foreStart + 1; i < S.F.l.length; i += 2) distanceDetail.add(S.F.l[i]);
     for (let i = aftStart + 1; i < S.A.l.length; i += 2) distanceDetail.add(S.A.l[i]);
   };
-  return { fy, mouth, aft, bow, colGap, mass, prow, engine, lights, skin, deckGreeble };
+  return { fy, mouth, aft, bow, colGap, mass, prow, engine, lights, skin, deckGreeble, navLights };
 }
 
 const EXTERIOR = {
   // slender survey frame: a low keel, two forward booms and a sensor arch over the bow
   pathfinder(S, P, H) {
-    const { mass, prow, engine, lights, skin, deckGreeble, bow } = H;
+    const { mass, prow, engine, lights, skin, deckGreeble, bow, navLights } = H;
     skin(41, -6, 20, -250, -40, P.a); lights(42.5, -245, -45, 3, 15);
-    mass(0, -12, -270, 20, 34, 14, P.c); prow(0, -12, -270, -270 - bow, 34, 14, P.a);
+    mass(0, -12, -270, 20, 34, 14, P.c); prow(0, -12, -270, -270 - bow, 34, 14, P.a); navLights(3, -12, bow + 3);
     mass(0, 30, -250, -60, 30, 8, P.b); deckGreeble(34, -245, -65, -14, 14, 26, 5);
     for (const s of [-1, 1]) {
       mass(s * 58, 8, -210, 30, 12, 10, P.b); prow(s * 58, 8, -210, -210 - bow, 12, 10, P.b, .2, .3);
@@ -99,10 +102,10 @@ const EXTERIOR = {
   },
   // two prows side by side, joined across the top: a convoy marshal
   aegis(S, P, H) {
-    const { mass, prow, engine, lights, skin, deckGreeble, bow } = H;
+    const { mass, prow, engine, lights, skin, deckGreeble, bow, navLights } = H;
     skin(41, -8, 22, -255, -40, P.c);
     for (const s of [-1, 1]) {
-      mass(s * 56, 6, -230, 30, 22, 26, P.a); prow(s * 56, 6, -230, -230 - bow, 22, 26, P.b);
+      mass(s * 56, 6, -230, 30, 22, 26, P.a); prow(s * 56, 6, -230, -230 - bow, 22, 26, P.b); if (s < 0) navLights(56, 6, bow + 3);
       lights(67.6, -220, 20, -2, 16); deckGreeble(19.4, -220, 20, s * 56 - 9, s * 56 + 9, 22, 5);
       mass(s * 56, 22, -130, -40, 12, 6, P.t);
       engine(s * 66, -6, 9); engine(s * 44, -22, 7);
@@ -115,9 +118,9 @@ const EXTERIOR = {
   },
   // stepped terraces with long promenade windows and an observation dome
   horizon(S, P, H) {
-    const { mass, prow, engine, lights, skin, deckGreeble, bow } = H;
+    const { mass, prow, engine, lights, skin, deckGreeble, bow, navLights } = H;
     skin(42, -10, 26, -490, -40, P.b); lights(43.8, -480, -48, -2, 20, 5);
-    mass(0, -13, -500, 20, 70, 16, P.c); prow(0, 2, -505, -505 - bow, 86, 40, P.b, .18, .3);
+    mass(0, -13, -500, 20, 70, 16, P.c); prow(0, 2, -505, -505 - bow, 86, 40, P.b, .18, .3); navLights(3, 2, bow + 3);
     const tiers = [[30, 78, -480, -60], [39, 58, -440, -110], [48, 40, -390, -160]];
     for (const [y, w, z0, z1] of tiers) {
       mass(0, y, z0, z1, w, 8, P.a); mass(0, y + 4.4, z0, z1, w + 3, 1, P.t);
@@ -134,9 +137,9 @@ const EXTERIOR = {
   },
   // crescent wings sweeping forward from the stern, garden domes along the spine
   ascendant(S, P, H) {
-    const { mass, prow, engine, lights, skin, deckGreeble, bow } = H;
+    const { mass, prow, engine, lights, skin, deckGreeble, bow, navLights } = H;
     skin(42, -8, 24, -500, -40, P.a); lights(43.8, -490, -50, 0, 18, 6);
-    mass(0, -12, -500, 20, 60, 14, P.c); prow(0, 4, -500, -500 - bow, 60, 30, P.a, .1, .25);
+    mass(0, -12, -500, 20, 60, 14, P.c); prow(0, 4, -500, -500 - bow, 60, 30, P.a, .1, .25); navLights(3, 4, bow + 3);
     for (const s of [-1, 1]) {
       let px = s * 62, pz = 30;
       for (let i = 1; i <= 8; i++) {
@@ -164,9 +167,9 @@ const EXTERIOR = {
   },
   // stacked industrial blocks, ore tanks and two deck cranes
   imperium(S, P, H) {
-    const { mass, prow, engine, lights, skin, deckGreeble, bow } = H;
+    const { mass, prow, engine, lights, skin, deckGreeble, bow, navLights } = H;
     skin(42, -10, 24, -430, -40, P.c);
-    mass(0, -20, -450, 20, 96, 30, P.a); prow(0, -12, -450, -450 - bow, 96, 46, P.c, .45, .5);
+    mass(0, -20, -450, 20, 96, 30, P.a); prow(0, -12, -450, -450 - bow, 96, 46, P.c, .45, .5); navLights(3, -12, bow + 3);
     const blocks = [[-430, -350, 80, 26, P.b], [-335, -240, 66, 40, P.a], [-225, -150, 84, 22, P.t], [-135, -60, 60, 34, P.b]];
     for (const [z0, z1, w, h, c] of blocks) {
       mass(0, 27 + h / 2, z0, z1, w, h, c);
@@ -193,7 +196,7 @@ const EXTERIOR = {
   },
   // open truss frame hung with research pods
   sanctuary(S, P, H) {
-    const { mass, prow, engine, lights, skin, deckGreeble, bow } = H;
+    const { mass, prow, engine, lights, skin, deckGreeble, bow, navLights } = H;
     const z0 = bow + 150;
     skin(42, -8, 26, -600, -40, P.a); lights(43.8, -590, -50, 0, 20, 8);
     mass(0, -14, z0, 20, 56, 12, P.c);
@@ -208,18 +211,18 @@ const EXTERIOR = {
       S.windows(s < 0 ? '-x' : 'x', s * 108.6, z - 45, z + 5, -2, 6, 6, 8, .85, P.win, 3, 1.2);
     }
     mass(0, 40, -380, -260, 52, 16, P.b); S.windows('-z', -380, -22, 22, 36, 44, 5, 5, .9, P.win, 3, 1.4);
-    prow(0, 0, z0, z0 - bow, 120, 66, P.a, .12, .2);
+    prow(0, 0, z0, z0 - bow, 120, 66, P.a, .12, .2); navLights(3, 0, bow + 3);
     for (const s of [-1, 1]) { mass(s * 72, 2, -30, 40, 30, 36, P.c); engine(s * 72, 2, 15); engine(s * 72, -40, 8); }
     S.mast(0, 50, -320, 44, 1, P.g);
     deckGreeble(48, -370, -270, -24, 24, 24, 6);
   },
   // two long freight hulls carrying rows of containers, bridged over the deck
   ark(S, P, H) {
-    const { mass, prow, engine, lights, skin, deckGreeble, bow } = H;
+    const { mass, prow, engine, lights, skin, deckGreeble, bow, navLights } = H;
     const z0 = bow + 170;
     skin(42, -10, 24, -620, -40, P.c);
     for (const s of [-1, 1]) {
-      mass(s * 92, -8, z0, 20, 54, 34, P.a); prow(s * 92, -8, z0, z0 - bow, 54, 34, P.b, .35, .4);
+      mass(s * 92, -8, z0, 20, 54, 34, P.a); prow(s * 92, -8, z0, z0 - bow, 54, 34, P.b, .35, .4); if (s < 0) navLights(92, -8, bow + 3);
       lights(119, z0 + 10, 0, -18, 2, 8); deckGreeble(9, z0 + 8, 10, s * 92 - 24, s * 92 + 24, 30, 10);
       let k = s > 0 ? 0 : 3, zLast = -20;
       for (let z = -20; z > z0 + 30; z -= 46) for (const dx of [-13, 13]) {
@@ -241,7 +244,7 @@ const EXTERIOR = {
   },
   // three stacked flight decks under a control tower
   citadel(S, P, H) {
-    const { mass, prow, engine, lights, skin, deckGreeble, bow } = H;
+    const { mass, prow, engine, lights, skin, deckGreeble, bow, navLights } = H;
     const z0 = bow + 190;
     skin(43, -10, 28, -660, -40, P.a); lights(44.8, -650, -50, 0, 22, 7);
     const decks = [[34, 210, z0 + 40], [68, 170, z0 + 110], [-34, 190, z0 + 80]];
@@ -256,14 +259,14 @@ const EXTERIOR = {
     }
     for (const x of [-60, 60]) for (let z = -100; z > z0 + 140; z -= 160) { mass(x, 17, z - 6, z + 6, 8, 100, P.a); }
     mass(58, 104, -190, -120, 30, 64, P.b); lights(73.2, -184, -126, 80, 130, 8); S.windows('-z', -190, 46, 70, 82, 130, 8, 6, .9, P.win, 3, 1.4);
-    prow(0, -2, z0 + 40, z0 + 40 - bow, 150, 56, P.a, .14, .25);
+    prow(0, -2, z0 + 40, z0 + 40 - bow, 150, 56, P.a, .14, .25); navLights(3, -2, bow + 3);
     for (const s of [-1, 1]) for (const x of [66, 104]) { mass(s * x, -6, -20, 40, 30, 30, P.c); engine(s * x, -6, 13); }
     S.mast(58, 136, -155, 40, 1, P.g);
     deckGreeble(136, -186, -124, 45, 71, 24, 5);
   },
   // a massive refinery spine above the decks, radiator fins and six drives
   colossus(S, P, H) {
-    const { mass, prow, engine, lights, skin, deckGreeble, bow } = H;
+    const { mass, prow, engine, lights, skin, deckGreeble, bow, navLights } = H;
     const z0 = bow + 300;
     skin(44, -14, 26, -680, -40, P.c);
     mass(0, 62, z0, 20, 96, 66, P.a); lights(48.2, z0 + 10, 10, 34, 88, 12);
@@ -287,14 +290,14 @@ const EXTERIOR = {
       spineZ = z - 60;
     }
     mass(0, 122, -300, -200, 46, 30, P.b); S.windows('-z', -300, -20, 20, 114, 132, 7, 6, .9, P.win, 3.4, 1.6);
-    prow(0, 20, z0, z0 - bow, 160, 130, P.a, .3, .35);
+    prow(0, 20, z0, z0 - bow, 160, 130, P.a, .3, .35); navLights(3, 20, bow + 3);
     for (const s of [-1, 1]) { mass(s * 92, -20, -40, 30, 64, 92, P.a); engine(s * 92, 4, 26); engine(s * 92, -52, 17); }
     engine(0, 70, 30); engine(0, -38, 19);
     S.mast(0, 137, -250, 60, 1, P.g);
   },
   // terraced modules climbing toward a command tower at the stern
   dominion(S, P, H) {
-    const { mass, prow, engine, lights, skin, deckGreeble, bow } = H;
+    const { mass, prow, engine, lights, skin, deckGreeble, bow, navLights } = H;
     const z0 = bow + 340;
     skin(44, -10, 28, -760, -40, P.a); lights(45.8, -750, -50, 0, 22, 7);
     mass(0, -30, z0, 20, 130, 32, P.c);
@@ -317,14 +320,14 @@ const EXTERIOR = {
     mass(0, 152, -130, -50, 44, 76, P.b); mass(0, 198, -150, -40, 86, 18, P.a);
     S.windows('-z', -150, -38, 38, 193, 204, 6, 6, .95, P.win, 4, 1.8);
     S.tor(0, 224, -95, 34, 2.4, P.g, { rx: HALF, seg: 48, rs: 6, glow: 1.5 });
-    prow(0, -6, z0, z0 - bow, 150, 80, P.a, .16, .2);
+    prow(0, -6, z0, z0 - bow, 150, 80, P.a, .16, .2); navLights(3, -6, bow + 3);
     for (const s of [-1, 1]) { for (const x of [68, 118]) { mass(s * x, -12, -30, 30, 40, 44, P.c); engine(s * x, -12, 19); } }
     engine(0, -52, 18);
     S.mast(0, 207, -95, 70, 1, P.g);
   },
   // an open garden frame: dome gardens and ring habitats along a slender bow
   eternity(S, P, H) {
-    const { mass, prow, engine, lights, skin, deckGreeble, bow } = H;
+    const { mass, prow, engine, lights, skin, deckGreeble, bow, navLights } = H;
     const z0 = bow + 420;
     skin(44, -10, 28, -860, -40, P.b); lights(45.8, -850, -50, 0, 22, 7);
     mass(0, -24, z0, 20, 74, 24, P.a); mass(0, -40, z0 + 80, -20, 26, 14, P.c);
@@ -338,7 +341,7 @@ const EXTERIOR = {
     }
     for (const s of [-1, 1]) { S.bar([s * 56, -20, 20], [s * 30, -20, z0], 8, P.b); S.col(s * 43, -20, (20 + z0) / 2, 30, 10, 20 - z0); }
     deckGreeble(-12, z0 + 20, -880, -30, 30, 16, 14);
-    prow(0, -4, z0, z0 - bow, 92, 62, P.b, .04, .12);
+    prow(0, -4, z0, z0 - bow, 92, 62, P.b, .04, .12); navLights(3, -4, bow + 3);
     mass(0, 48, -70, -44, 30, 28, P.a); S.windows('-z', -70, -12, 12, 42, 58, 6, 5, .95, P.win, 3, 1.6);
     for (const s of [-1, 1]) { mass(s * 76, -8, -40, 30, 40, 40, P.a); engine(s * 76, -8, 19); engine(s * 76, -46, 12); }
     S.mast(0, 62, -57, 56, 1, P.g);

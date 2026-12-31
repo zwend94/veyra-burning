@@ -16,7 +16,11 @@ Also now bridged: Ascendant's three garden domes (walkway spine), Dominion's ter
 
 Dominion patrol pairs are now solid too (`js/orbittraffic.js`, same `makeSolid`/`hullBoxes` as the lanes). The Cinder Dock holding queue stays passable by design, as it already was. Verified by sampling a patrol's own path for its collision boxes: none without the fix, one where the fighter actually sits with it.
 
-**Next, unexamined so far:** docking and ship-to-ship transitions; fleet ownership after Continue; capital hull exterior lighting.
+Checked docking/ship-to-ship transitions and fleet ownership after Continue, both flagged here as unexamined: both are already mature and passing. `js/capital-facility.js`/`js/orbit-facilities.js` give the owned capital a full dock (pads, mouth, hangar/nav/helm/bunk handles, mooring, relocation) through the same facility-access and chart machinery as public stations, and `tests/capital-fleet.mjs`, `tests/capital-helm.mjs`, `tests/capital-locker.mjs` and `tests/capital-interior.mjs` all pass. `tests/saves.mjs` already exercises an older selected hull retained in the owned fleet and off-world recovery, fleet and earned orbital fitting coexisting with an advanced save; it passes. Neither is a gap; striking both from the list.
+
+Capital hull exterior lighting: added running lights to all eleven planned hulls — red to port, green to starboard, at the bow (both prows on the twin-hull designs: Aegis, Ark). One glowing box each side via a new `navLights` helper in `kit()`; no new collision. Verified with `node tests/capital-hulls.mjs` and close screenshots of the nose on a single-prow hull (Pathfinder) and a twin-prow one (Aegis), both showing the pair clearly.
+
+**Next, unexamined so far:** nothing from the original brief remains unassessed; further work needs a fresh scope from the owner (new space environments, fleet warfare systems, Galactic Roadmap integration are all still open-ended).
 
 **Browser probe note:** after `VB.setZone('space')`, step about 240 frames before placing the ship, or the arrival moves it back to the dock and the check measures nothing.
 
