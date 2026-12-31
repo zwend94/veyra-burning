@@ -2,7 +2,7 @@
 
 ## Galactic Combined-Arms Warfare operation contract
 
-Branch `codex/combined-arms-operations` adds a surface-scoped operation registry and optional saved formation, morale and objective records. Continue with authoritative objective events and bounded strategic stepping, then wire one native operation through the existing capital, vehicle and travel lifecycle. Coordinate shared runtime edits with the orbital interior and shared-sky workstreams. Fixture and limits are in [QA](QA_REPORT.md#milestone-6b-operation-registration-and-persistence).
+The operation registry and bounded strategic turns are on `codex/combined-arms-strategic-step`, stacked on the registry and Format-2 PR. Next, connect an existing fight and objective interaction to the strategic event API, then wire the operation through the capital, vehicle and travel lifecycle. Coordinate shared runtime edits with the orbital interior and shared-sky workstreams. Fixture and limits are in [QA](QA_REPORT.md#milestone-6b-operation-registration-and-persistence).
 
 
 ## Player spacecraft programme: fittings, 2026-12-31

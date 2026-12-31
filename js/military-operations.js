@@ -6,7 +6,8 @@ export const FORCE_TYPES = Object.freeze(['capital', 'escort', 'fighter', 'infan
 export const THEATERS = Object.freeze(['orbit', 'atmosphere', 'ground']);
 const EFFECTS = ['carrier', 'defense', 'landing'];
 const OPERATIONS = new Map();
-const MAX_OPERATIONS = 128, MAX_OBJECTIVES = 24, MAX_FORCE = 100000, MAX_TURNS = 1000000;
+const MAX_OPERATIONS = 128, MAX_OBJECTIVES = 24, MAX_FORCE = 100000;
+export const MAX_OPERATION_TURNS = 1000000;
 const identifier = value => typeof value === 'string' && /^[a-z][a-z0-9-]{0,47}$/.test(value);
 const record = value => value && typeof value === 'object' && !Array.isArray(value);
 const count = (value, max) => Number.isSafeInteger(value) && value >= 0 && value <= max;
@@ -55,22 +56,22 @@ export function startMilitaryOperation(id) {
   if (!def) return null;
   const fullStrength = sides(def.sides, side => ({ ...side.forces }));
   return {
-    turn: 0, winner: null,
+    turn: 0, ended: false, winner: null,
     strength: fullStrength,
     morale: sides(def.sides, () => 100),
     objectives: Object.fromEntries(def.objectives.map(point => [point.id, point.owner])),
   };
 }
 
-function cleanOperation(value, def) {
-  if (!record(value) || !count(value.turn, MAX_TURNS) ||
+export function cleanMilitaryOperation(value, def) {
+  if (!record(value) || !count(value.turn, MAX_OPERATION_TURNS) ||
       !record(value.strength) || !record(value.morale) || !record(value.objectives)) return null;
   // Do not turn an incomplete or damaged formation into a reinforcement grant.
   if (def.sides.some(side => !record(own(value.strength, side.faction)) ||
       !count(own(value.morale, side.faction), 100) ||
       FORCE_TYPES.some(type => !count(own(value.strength[side.faction], type), MAX_FORCE)))) return null;
   return {
-    turn: value.turn, winner: owner(value.winner, def),
+    turn: value.turn, ended: value.ended === true || owner(value.winner, def) !== null, winner: owner(value.winner, def),
     strength: sides(def.sides, side => forces(value.strength[side.faction], side.forces)),
     morale: sides(def.sides, side => value.morale[side.faction]),
     objectives: Object.fromEntries(def.objectives.map(point => [
@@ -82,7 +83,7 @@ function cleanOperation(value, def) {
 export function cleanMilitaryOperations(table) {
   const entries = [];
   for (const [id, def] of OPERATIONS) {
-    const clean = cleanOperation(own(table, id), def);
+    const clean = cleanMilitaryOperation(own(table, id), def);
     if (clean) entries.push([id, clean]);
   }
   // Keep dormant operations opaque so a save made with a temporarily
@@ -93,7 +94,7 @@ export function cleanMilitaryOperations(table) {
     const [zone, name, extra] = id.split(':');
     if (!identifier(zone) || !identifier(name) || extra !== undefined) continue;
     const value = table[id];
-    if (!record(value) || !count(value.turn, MAX_TURNS)) continue;
+    if (!record(value) || !count(value.turn, MAX_OPERATION_TURNS)) continue;
     const roster = Object.keys(value.strength ?? {});
     const objectives = Object.keys(value.objectives ?? {});
     if (roster.length !== 2 || !roster.every(identifier) ||
@@ -102,7 +103,7 @@ export function cleanMilitaryOperations(table) {
       sides: roster.map(faction => ({ faction, forces: Object.fromEntries(FORCE_TYPES.map(type => [type, MAX_FORCE])) })),
       objectives: objectives.map(id => ({ id })),
     };
-    const clean = cleanOperation(value, def);
+    const clean = cleanMilitaryOperation(value, def);
     if (clean) entries.push([id, clean]);
   }
   return entries.length ? Object.fromEntries(entries) : null;
