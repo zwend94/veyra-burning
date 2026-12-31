@@ -4,7 +4,7 @@
 // node tools/build-kit-assets.mjs
 import { pathToFileURL } from 'node:url';
 import {writeFileSync,mkdirSync} from 'node:fs';
-import {workshop,C,GLOW,METAL} from './asset-shapes.mjs';
+import {workshop,C,GLOW,METAL,mix,fitted} from './asset-shapes.mjs';
 
 const root=new URL('../assets/',import.meta.url);
 const built={};
@@ -308,18 +308,24 @@ function kharuunStall(p,tier=0){
 asset('props/kharuun-stall','Kharuun market stall',p=>kharuunStall(p));
 for(const [tier,label] of [[1,'medium'],[2,'high']])asset('props/kharuun-stall-'+label,'Kharuun market stall',p=>kharuunStall(p,tier));
 
-// Dry-country plants: flat blades that read from any side.
+// Dry-country plants: flat blades that read from any side. Each blade bends in two segments and
+// narrows to a point; tufts are fitted onto the committed footprint, so nothing about placement moves.
 asset('environments/kharuun-scrub','Kharuun scrub cluster',p=>{
   let seed=11;const rnd=()=>(seed=(seed*48271)%2147483647)/2147483647;
+  const L=fitted(p,[-1.059,1.144,-.978,.845,1.091]);
   for(const [cx,cz,n,h] of [[0,0,26,.95],[.9,.45,15,.6],[-.75,.6,11,.45],[-.55,-.7,17,.7]]){
-    for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,lean=.12+rnd()*.42,len=h*(.55+rnd()*.6),w=.035+rnd()*.035;
-      const base=[cx+Math.cos(a)*.08,0,cz+Math.sin(a)*.08],tip=[base[0]+Math.cos(a)*len*lean,len,base[2]+Math.sin(a)*len*lean];
-      const s=[-Math.sin(a)*w,0,Math.cos(a)*w];
-      p.quad([base[0]-s[0],0,base[2]-s[2]],[base[0]+s[0],0,base[2]+s[2]],[tip[0]+s[0]*.12,tip[1],tip[2]+s[2]*.12],[tip[0]-s[0]*.12,tip[1],tip[2]-s[2]*.12],
-        i%3?[0x55603e,0x55603e,0x9a9a5e,0x9a9a5e]:[0x6e4f36,0x6e4f36,0xc0a060,0xc0a060],{both:true});
+    for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,lean=.12+rnd()*.42,len=h*(.55+rnd()*.6),w=.035+rnd()*.035,dry=i%3===0,bend=(rnd()-.35)*.28;
+      const base=[cx+Math.cos(a)*.08,0,cz+Math.sin(a)*.08],dx=Math.cos(a),dz=Math.sin(a);
+      const at=(t,out)=>[base[0]+dx*len*lean*out,len*t,base[2]+dz*len*lean*out];
+      const mid=at(.55,.28+bend),tip=at(1,1);
+      const s=[-Math.sin(a)*w,0,Math.cos(a)*w],wide=.82;
+      const g=dry?[0x6e4f36,0xa88050,0xc0a060]:[0x3f4a2e,0x66724a,0x9a9a5e];
+      L.quad([base[0]-s[0],0,base[2]-s[2]],[base[0]+s[0],0,base[2]+s[2]],[mid[0]+s[0]*wide,mid[1],mid[2]+s[2]*wide],[mid[0]-s[0]*wide,mid[1],mid[2]-s[2]*wide],[g[0],g[0],g[1],g[1]],{both:true});
+      L.quad([mid[0]-s[0]*wide,mid[1],mid[2]-s[2]*wide],[mid[0]+s[0]*wide,mid[1],mid[2]+s[2]*wide],[tip[0]+s[0]*.1,tip[1],tip[2]+s[2]*.1],[tip[0]-s[0]*.1,tip[1],tip[2]-s[2]*.1],[g[1],g[1],g[2],g[2]],{both:true});
     }
-    p.prism('y',p.ngon(cx,cz,.16,6),0,.07,IRON);
+    L.prism(p.ngon(cx,cz,.16,6),0,.07,IRON);
   }
+  L.emit();
 });
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

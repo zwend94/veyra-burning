@@ -1,6 +1,6 @@
 # Environment prop fidelity queue
 
-Working record for the shared environmental prop pass. It holds the ranked queue, what each batch changed, and its verification. Native placement and the [asset utilization ledger](ASSET_UTILIZATION.md) remain the authoritative records of where props are used. The ledger rows for this batch are pending because that file is owned by open pull requests; they follow when those land.
+Working record for the shared environmental prop pass. It holds the ranked queue, what each batch changed, and its verification. Native placement and the [asset utilization ledger](ASSET_UTILIZATION.md) remain the authoritative records of where props are used. The ledger rows for both batches are in the ledger.
 
 ## Rule for this pass
 
@@ -36,17 +36,33 @@ Current revised geometry requires desktop and phone budgets and in-scene Low cap
 
 - Local reconciled-current-main diagnostic tests (same assertions, only additional logging): metropolitan fabric passed, with Market Rise at 69,056 triangles on High and 52,388 on Medium; asset library passed before the final nine two-sided ladder rungs restored the pylon count from 120 to 138. The final metro diagnostic cleared both the Legation Medium fallback and the originally failing transit-stop High/corner-storefront Medium assertions. Full exit and exact-head hosted acceptance must still be checked.
 
-## Queue for batch 2 (not started)
+## Batch 2 (applied)
 
-Ranked by shared reuse and fidelity gap. Items 1 to 3 need an existing generator location check before editing.
+Three Kharuun props keep their footprint, height, collision and placement and gain detail. Each generator now collects its faces and fits their x/z extents onto the committed bounds (`fitted` in `tools/asset-shapes.mjs`), so `boundsM`, `dimensionsM` and box collision are identical to main; the manifest check confirms it.
 
-1. `kharuun-scrub` (356 tris, 1 draw, no collision, "instance freely"); generator at `tools/build-kit-assets.mjs:312`.
-2. `glass-outcrop` (150 tris, 3 materials), `redscar-spire` (232 tris): generators in `tools/build-kharuun-assets.mjs`.
-3. `monorail-span` (322 tris, repeated along X): generator in `tools/build-city-assets.mjs` or the metro builder; keep the 16 m span and 7.12 m deck top.
+| Asset | Triangles before → after | Draws | Bounds and collision | Native consumers |
+| --- | --- | --- | --- | --- |
+| `kharuun-scrub` | 356 → 632 | 1 → 1 | Unchanged (no collision). Two-segment bent blades that narrow to a point, dry and green tufts. | `js/khdressing.js` (7 placements, Ashwater, Reach and the frontier) |
+| `redscar-spire` | 232 → 706 | 1 → 1 | Unchanged box [-3.944,0,-3.535]–[4.626,11.4,3.589]. Stepped ledges, banded and fluted strata, sloped caps, fallen blocks. | `js/khdressing.js` (3 placements, range 650) |
+| `glass-outcrop` | 150 → 504 | 2 → 2 | Unchanged box [-3.088,0,-2.965]–[2.134,3.6,2.509]. Stepped salt crust with salt mounds, crystals with body, shoulder and faceted tip, small shards. | `js/khdressing.js` (3 placements, ranges 350 and 180) |
+
+Design notes. The first spire pass looked like stacked lumps with loose scree. Fluting, band contrast and ledges were increased, and the scree was moved against the base because a block outside the footprint makes the fit shrink the whole stack. Hex salt nodules read as bolts, so they became low tapered mounds. Files grow because flat-shaded faces store their own vertices: spire 11,304 → 29,556 bytes, outcrop 8,036 → 23,196, scrub 9,672 → 14,088. All three load lazily.
+
+## Verification (batch 2)
+
+- Generators reproduced the committed GLBs byte for byte on main before editing; `tools/build-kit-assets.mjs` then changed only `kharuun-scrub`, and `tools/build-kharuun-assets.mjs` only the spire and outcrop.
+- Node: `asset-library`, `asset-shard`, `asset-catalogue-capacity`, `material-library`, `asset-places`, `kharuun-reach`, `kharuun-frontier`, `kharuun-state` exit 0, plus twelve tier-1 suite jobs (asset cache, catalog, catalogues, forge, index, natural assets, library, places, shard, capacity, Irongrave exteriors).
+- Browser: tier-2 jobs `kharuun`, `kharuun2` and `kharuun-copper-interior` desktop and phone pass (4 of 4, no retries). `tests/budget.cjs desktop` has no Kharuun surface view; on this container it shows 41 heap-only failures on main and 52 on the branch (none for draws, triangles, geometry or textures; no page errors), on different views each run, so the captures below carry the draw and triangle comparison.
+- Matched captures, same cameras and settle time: isolated sheets and in-scene Low views at 24 m (spire), 15 m (outcrop) and 5 m (scrub) in `docs/evidence/asset-variants/kharuun-*before-after*.png`. In-scene draws are identical before and after (88, 93, 86 and 131 in the four capture views); triangles rise by 0.9 to 2.4 thousand.
+- The outcrop gain is small at this distance, because dunes hide most of it. The spire gain is clear. These are software-rendered captures reviewed by the author only; the independent Low review is not done.
+
+## Queue for batch 3 (not started)
+
+3. `monorail-span` (322 tris, repeated along X): generator in `tools/build-city-assets.mjs` or the metro builder; keep the 16 m span and 7.12 m deck top. It feeds the unchanged metropolitan triangle allowances, so check the metro detail test first.
 4. `road-deck` (262 tris), `ruin-wall` (1,012 tris, chained for courts).
 
 Skipped for now: `skyport-pad`, `civic-monument`, `road-junction` and the Kharuun wildlife, which already sit above 700 tris or have medium and high variants.
 
 ## Deferred record updates
 
-These files are owned by open pull requests and were left unchanged in this batch: `docs/ASSET_UTILIZATION.md` (ledger rows for the four assets, with the native sites above), `HANDOFF.md`, `QA_REPORT.md` (budget evidence) and `CHANGELOG.md`. They follow when those pull requests merge.
+The four batch-1 ledger rows were updated with batch 2. Batch-1 budget evidence on current main and in-scene Low captures of the four batch-1 props are still outstanding.

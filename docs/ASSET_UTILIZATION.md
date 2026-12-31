@@ -164,19 +164,19 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `tower-far` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
 | `road-deck` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
 | `road-junction` | Exhibit | Grand Concourse — zenith-exhibits.js; Native reuse assessed separately. |
-| `road-pylon` | Partial | Main source: js/metro-landmarks.js; verify actual mount on combined tree. |
+| `road-pylon` | Partial | js/metro-landmarks.js (Dominion colonnade fit, 2.4×12×2.4 m) and js/regional-asset-variants.js; batch 1 geometry upgrade (138 triangles / 2 draws), unchanged bounds. Actual mount on the combined tree and in-scene captures outstanding. |
 | `transit-stop` | Partial | Plan reference; actual native fitting remains to confirm; Anchorage Arrivals Walk and gate square, js/metropolitan-plan.js. |
-| `street-tree` | Partial | Main source: js/chandra-data.js, js/metro-plan.js, js/metro.js, js/metropolitan-fabric.js (Market Rise banks); verify actual mount on combined tree. |
+| `street-tree` | Partial | Native consumers in js/concord-rows.js, js/khdressing.js [1955,614], js/metro-plan.js (Market Rise and Legation roofs) and js/metropolitan-fabric.js; batch 1 geometry upgrade (156 triangles / 1 draw), unchanged bounds. Actual mount on the combined tree and in-scene captures outstanding. |
 | `ruin-arch` | Mounted | Actual Forgotten Reach trail native L/M/H (1,312/1,544/1,640 triangles, three draws, 39,540/48,612/53,028B; canonical 15.17×8.55×2m bounds and six-metre aperture unchanged). Authored original upper lintel relief and pier masonry; exact two-pier collision, native quality swaps, far original and lease eviction tested. Browser/physical verification outstanding. |
 | `ruin-wall` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
-| `ruin-column` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
-| `ruin-stela` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `ruin-column` | Mounted | khdressing.js Reach court columns at [771,-612], [798,-612] and [785,-742]; batch 1 geometry upgrade (436 triangles / 3 draws), unchanged bounds and collision. In-scene Low captures outstanding. |
+| `ruin-stela` | Mounted | khdressing.js Reach listening stone at [748,-692]; batch 1 geometry upgrade (252 triangles / 2 draws), unchanged bounds and collision. In-scene Low captures outstanding. |
 | `kharuun-windpump` | Mounted | Native Ashwater waterworks khdressing.js at -46,-18; original Low with Turn clip and canonical collision. |
 | `kharuun-windpump-medium` | Mounted | Native 48m near-field Medium visual, 1,220 triangles and 3 draws; retained Turn animation phase and exact footprint. |
 | `kharuun-windpump-high` | Mounted | Native 48m near-field High visual, 1,784 triangles and 3 draws; decorative lattice/trim geometry with exact Turn clip and unchanged collision. |
 | `kharuun-cistern` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
-| `redscar-spire` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
-| `glass-outcrop` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `redscar-spire` | Mounted | khdressing.js WILD_PLACES at [235,-105.5], [-240.5,-330.5] and [374,-192], range 650; batch 2 stepped, banded and fluted strata, 706 triangles / 1 draw, unchanged box collision. Matched in-scene captures in QA; independent Low review outstanding. |
+| `glass-outcrop` | Mounted | khdressing.js at [301.5,50], [-200,-190] and [490,-390]; batch 2 stepped salt crust with faceted crystals, 504 triangles / 2 draws, unchanged box collision. Matched in-scene capture in QA; independent Low review outstanding. |
 | `station-hub` | Mounted | orbit-dressing.js (source consumer; rendered verification outstanding); Crown Ledger Yard (native Veyra placement; rendered acceptance pending) |
 | `station-ring` | Mounted | orbit-dressing.js (source consumer; rendered verification outstanding) |
 | `docking-arm` | Mounted | orbit-dressing.js (source consumer; rendered verification outstanding) |
@@ -201,7 +201,7 @@ Status: **Mounted** = source consumer, with deterministic verification as approp
 | `kharuun-hab` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `kharuun-condenser` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
 | `kharuun-stall` | Mounted | Ashwater and Copper Ledger public store (original Copper Ledger rendered desktop/phone #175). Authored native L/M/H canopy seams, bracing and trade-counter relief: 545/793/1,037 triangles, two draws, 12,980/17,924/22,664B. Original bounds, full collision, frontier finish, routes and all four Copper fixtures retained; High total 1,845 tris/10 draws/61,136B remains under original limits. Repeated native quality/far fallback and lease eviction tested; no new rendered/hardware claim. |
-| `kharuun-scrub` | Mounted | khdressing.js (source consumer; rendered verification outstanding) |
+| `kharuun-scrub` | Mounted | khdressing.js, 7 placements without collision; batch 2 bent two-segment blades, 632 triangles / 1 draw, unchanged footprint ([docs/ENVIRONMENT_PROP_FIDELITY.md](ENVIRONMENT_PROP_FIDELITY.md#batch-2-applied)). Matched in-scene capture in QA; independent Low review outstanding. |
 | `horizon-bridge` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
 | `bridge-dressing` | Mounted | prologue-bridge.js (source consumer; rendered verification outstanding) |
 | `command-console` | Mounted | Existing civic and scientific sites; Elyndra Skyroot public observation chamber uses two independent, inward-facing reading consoles in clear side alcoves at (36,-1026) and (48,-1026). Existing notice/central aisle preserved, native marine finish and one shared leased geometry source. Drowned Archive's dry public pressure shelter now uses two marine consoles on the original surveyed witness benches at (671,632) and (681,632), original notice, approach, bench collision and protected submerged gallery unchanged. Both actual native models share one 40,172B source (2,008 triangles/6 draws); combined region + existing nearest pump + new fixtures 104,028 tris/30 draws, within original limits; all lease eviction and unchanged callback state verified, rendered evidence pending. |

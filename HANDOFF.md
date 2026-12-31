@@ -1,5 +1,9 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Environment prop fidelity, batch 2 — 2026-12-31
+
+Continues the prop worker’s queue ([record](docs/ENVIRONMENT_PROP_FIDELITY.md#batch-2-applied)): Kharuun scrub, Redscar spire and Glass Expanse outcrop with unchanged bounds and collision. Evidence and checks: [QA](QA_REPORT.md#kharuun-props-environment-fidelity-batch-2-2026-12-31). The earlier Kenney Nature Kit orchard attempt (PR #557) was not integrated; its lessons are in [the ledger](docs/ASSET_UTILIZATION.md#lessons-from-the-unmerged-kenney-orchard-attempt). Open: independent Low review, phone and device checks, batch 3 (`monorail-span`, `road-deck`, `ruin-wall`).
+
 ## Chandra exterior and vegetation — consolidated PR #539/#541
 
 Six original civic façade variants and thirty existing garden roots are improved together without touching buildings' interiors or existing collision. All native source and visual evidence independently reviewed. Shared scene hooks reconciled; exact combined checks required. See [natural assets](docs/NATURAL_ASSETS.md) and QA.

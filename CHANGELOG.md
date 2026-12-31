@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased: Kharuun landforms and scrub
+- Kharuun’s canyon spires, salt-crust crystal outcrops and dry scrub have more detailed shapes. Positions, collision and saves are unchanged.
+
 ## Unreleased: Emberstrand Harbour on Elyndra
 - A new harbour town on Elyndra's volcanic shore, east of Cinder Steps: walk the causeway, land, or take a public ferry.
 - A public hall, a research station, a chandlery, a tea house and a loft you can buy, with residents who move through the day.
