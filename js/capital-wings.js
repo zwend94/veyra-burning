@@ -26,7 +26,7 @@ export function createWings({ battle, onLost = () => {}, onHome = () => {}, onLa
     _a.set(0, 0, 1).applyQuaternion(v.q); if (out < 0) _a.set(0, -.4, -1).applyQuaternion(v.q);
     const [e] = spawnShips(type, v.faction, 1, at.addScaledVector(_a, 24), { name: role.name, skill: role.skill, spread: 0, face: at.clone().addScaledVector(_a, 100) });
     if (!e) return null;
-    e.keep = true; e.craftRole = role; e.home = v; e.rec = rec; e.angry = v.faction !== 'player' && v.faction !== 'kindling';
+    e.keep = true; e.craftRole = role; e.home = v; e.rec = rec; e.angry = !!v.angry;
     e.vel.copy(v.vel).addScaledVector(_a, 55); e.hull = Math.max(1, e.hullMax * (rec.hp ?? 1)); e.choose = choose; e.torp = rand(2, 6);
     rec.up = true; rec.out = true; up.set(e, { v, rec }); onLaunch(v, rec, e);
     if (at.distanceTo(G.cam.position) < 900) audio.sfx('skip', { vol: .25, pitch: 1.5 });

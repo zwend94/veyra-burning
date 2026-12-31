@@ -2,9 +2,9 @@
 
 ## Capital ships at war, 2026-12-31
 
-Branch `claude/nice-noether-urx68y`, draft PR, not merged or deployed. Moving capital ships with live windows, capital battles, fighter wings, owned escorts, boarding, defended orbits and eight fleet actions, joined to the shared warfare record at Veyra and Habes. [Design, limits and lessons](docs/CAPITAL_SHIPS.md#fleet-command), [orbits and actions](docs/FLEET_ORBIT.md#orbital-defence-and-fleet-actions), [evidence](QA_REPORT.md#capital-ships-at-war--2026-12-31).
+Branch `claude/nice-noether-urx68y`, PR #591 ready for review, not merged or deployed. Moving capital ships with live windows, capital battles, fighter wings, owned escorts, boarding, defended orbits and eight fleet actions, joined to the shared warfare record at Veyra and Habes. [Design, limits and lessons](docs/CAPITAL_SHIPS.md#fleet-command), [orbits and actions](docs/FLEET_ORBIT.md#orbital-defence-and-fleet-actions), [evidence](QA_REPORT.md#capital-ships-at-war--2026-12-31).
 
-- **Before merging:** hosted CI on the exact head, owner playtest of difficulty and prices, and a decision on order with #589, which edits the same lines' neighbourhood in `js/main.js`, `js/player.js`, `js/orbittraffic.js` and the Karrow rocks in `js/space.js`.
+- **Before merging:** exact-head technical gates, all review corrections and acceptance. Owner approved post-release difficulty/pricing playtest on Dec 31. #589 remains separately Claude-owned; reconcile its overlapping runtime only after review.
 - **Next:** use your own flagship and wings inside Hold the Waterline; author the blockade, reinforcement and combined templates; on-foot boarding; a pad button for the Fleet menu; physical phones.
 
 ## Buildings and interiors batch 2: orbital station interiors, PR #562, 2026-12-31

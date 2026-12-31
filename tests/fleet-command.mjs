@@ -53,6 +53,29 @@ for (const zone of theatres.defendedOrbits()) { const q = rig('sentinel', { zone
   assert.equal(g.guard.ships.length, d.patrol.length, zone); assert.ok(g.guard.ships.every(s => s.faction === d.owner)); assert.equal(g.hot, false, zone + ' is at peace'); const lead = g.guard.ships[0], p0 = lead.at.clone(); q.sim(25); assert.ok(lead.at.distanceTo(p0) > 60, 'they patrol');
   G.player.pos.copy(lead.at).add(V3(0, 700, 500)); q.sim(1); assert.ok(g.hot && lead.stations, 'near enough to shoot at'); g.provoke(lead); g.setMark(lead); q.sim(32); assert.ok(g.guard.mind && g.guard.called, zone + ' calls for help'); done(q); }
 
+// A full low-tier fleet may not consume the authored convoy's places; friendly wings remain neutral and
+// attacking a neutral carrier in the ordinary small craft provokes its entire local squadron even through shields.
+{
+  const escorts = Array.from({length: 6}, (_, i) => ({id:i+1,hull:'aegis'}));
+  const q = rig('eternity', {zone:'habes-orbit', quality:0, command:kit('eternity', [], {escorts})}), g = q.fleet;
+  q.sim(14); for (const v of g.guard?.ships || []) g.battle.remove(v); q.sim(4); assert.equal(g.own.length, 7, 'all seven player vessels occupy Low after local patrol clears');
+  assert.ok(g.begin('habes-lanterns').ok); q.sim(2); const a = g.action;
+  assert.equal(a.line.length, 0, 'all initial authored participants have been admitted');
+  assert.equal(a.wards.length, 3); assert.equal(a.allies.length, 3); assert.equal(a.foes.length, 4, 'no initial opposing participant discarded');
+  assert.ok(g.battle.vessels.length <= 11, 'unchanged Low action hull ceiling');
+  assert.equal(C.capitalCommand(G).escorts.length, 6, 'reserve escorts remain owned');
+  assert.equal(g.own.length + g.report().queue, 7, 'reserve ledger matches original fleet');
+  g.battle.setHot(true); const ally = a.allies.find(v => v.name === 'Evensong'); assert.ok(ally && !ally.angry);
+  const fighter = [...g.wings.up].find(([,x])=>x.v===ally)?.[0] || g.wings.launch(ally); assert.ok(fighter, 'ally launches a real wing member');
+  assert.equal(combat.hostile(fighter, G.player), false, 'ally wing follows carrier neutrality');
+  const total = ally.faces.reduce((x,y)=>x+y,0), core = g.battle.core(ally), hp = core.hull;
+  core.hit(1, G.player, V3(1,0,0));
+  assert.equal(core.hull,hp,'hit absorbed by shields'); assert.ok(ally.faces.reduce((x,y)=>x+y,0)<total);
+  assert.ok(a.allies.every(v=>v.angry && v.stations.list().every(e=>e.angry)), 'player hit provokes same faction ships and stations');
+  assert.equal(combat.hostile(fighter, G.player), true, 'already launched wing follows provocation');
+  done(q);
+}
+
 // A flagship beaten: towed home broken, never deleted; escorts that sink are gone for good.
 r = rig('horizon', { command: kit('horizon', [], { escorts: [{ id: 1, hull: 'aegis', wing: [{ id: 9, k: 'bomber' }] }] }) }); r.sim(2); const f4 = r.fleet; f4.begin('veyra-cordon'); f4.battle.setHot(true); f4.action.phase = 'fight'; r.step();
 const esc = f4.own[1], sink = x => { x.faces.fill(0); f4.battle.core(x).hit(1e6, null, V3(1, 0, 0)); }; sink(esc); r.sim(1); assert.equal(C.capitalCommand(G).escorts, undefined); assert.equal(f4.own.length, 1);

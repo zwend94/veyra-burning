@@ -158,6 +158,7 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
     if (dir) _c.copy(e.pos).addScaledVector(dir, -4000); else _c.copy(own?.pos || e.pos);
     const f = faceOf(v, _c); v.sinceHit = 0; v.faceHit[f] = 0;
     if (own) { v.by = own.vessel || (own === G.player ? G.player : own.home || own); v.byAt = G.time; }
+    if (dmg > 0 && !v.angry && NAVIES.has(v.faction) && (own === G.player || own?.faction === 'player')) onEvent('provocation', v);
     if (v.faces[f] > 0) {
       const took = Math.min(v.faces[f], dmg); v.faces[f] -= took; dmg -= took;
       if (Math.random() < .5) flash(e.pos, e.r * .9, 0x7fc8ff, .16);

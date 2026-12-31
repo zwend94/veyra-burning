@@ -37,8 +37,10 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   // The player died or was put back on a deck in this same orbit, and every small thing in the sky is swept up. The fight
   // is not over: ships keep their wounds and man their guns again on the next frame, fighters start from their decks.
   function sweep() {
-    if (party) endParty(); const flying = battle.vessels.filter(v => v.sortie);
-    wings.stow(); for (const v of flying) v.sortie = true; battle.setHot(false);
+    if (party) endParty(); const flying = battle.vessels.filter(v => v.sortie), airborne = [...wings.up.values()].map(x => x.rec);
+    wings.stow(); // recovery tears down projections, not a voluntary landing or a fresh cooldown
+    for (const rec of airborne) rec.rest = G.time;
+    for (const v of flying) { v.sortie = true; v.cat = 0; } battle.setHot(false);
   }
   function strike() {   // put the whole sky away
     if (flag && action && action.phase === 'fight' && !action.result && current()) finish(false, 'You left the action.');
@@ -58,14 +60,14 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   function refit() { if (!flag) return; queue = C.sailingEscorts(state).filter(e => !vesselOf(e.id)); for (const v of own.slice(1)) if (!C.sailingEscorts(state).some(e => e.id === v.ref)) { stowWing(v); battle.remove(v); own = own.filter(o => o !== v); } }
   function join() {
     const e = queue.shift(); if (!e || !flag) return;
-    if (battle.vessels.length >= hullLimit()) { queue.push(e); return; }   // she waits beyond the orbit for a place
+    if (battle.vessels.length >= hullLimit() || (action && battle.vessels.length + action.line.length + action.late.length >= hullLimit() + 4)) { queue.push(e); return; }   // she waits beyond the orbit for a place
     settle(e.id); const i = own.length - 1, v = battle.add({ model: e.hull, paint: e.prize ? 'civil' : 'own', name: C.vesselName(state, e.id), faction: 'player', ref: e.id, kit: e, id: 'escort-' + e.id, pos: V3(0, 0, 0), heading: flag.heading, order: e.order || 'escort' });
     v.index = i; v.wing = recs(e); v.wingOrder = 'defend'; v.goal = V3();
     steerBy(v, 'escort', context(v, i, Math.max(1, own.length + queue.length))); v.at.copy(v.goal); v.heading = flag.heading; own.push(v);
   }
   function stowWing(v) { for (const [e, x] of [...wings.up]) if (x.v === v) { x.rec.hp = clamp(e.hull / e.hullMax, .05, 1); wingHome(v, x.rec); wings.up.delete(e); removeEnts([e]); } }
   // Another ship was bought, sold, repaired or refitted: read the ledger again. The caller keeps the live state first.
-  function reread() { if (!flag) return; helm.refit?.(); const live = battle.hot; if (live) return; const at = new Map(own.slice(1).map(v => [v.ref, [v.at.clone(), v.heading]])); for (const v of [...own]) { stowWing(v); battle.remove(v); } own = []; const held = berth; muster(); berth = held; while (queue.length && battle.vessels.length < hullLimit()) { join(); const v = own.at(-1), was = at.get(v.ref); if (was) { v.at.copy(was[0]); v.heading = was[1]; } } }
+  function reread() { if (!flag) return; helm.refit?.(); const live = battle.hot; if (live) return; const at = new Map(own.slice(1).map(v => [v.ref, [v.at.clone(), v.heading]])); for (const v of [...own]) { stowWing(v); battle.remove(v); } own = []; const held = berth; muster(); berth = held; while (queue.length && battle.vessels.length < hullLimit()) { const count = own.length; join(); if (own.length === count) break; const v = own.at(-1), was = at.get(v.ref); if (was) { v.at.copy(was[0]); v.heading = was[1]; } } }
   function keep() { if (current()) for (const v of own) if (v.alive && (v.stations || v.saved)) { const s = battle.shares(v), old = C.vesselKit(C.capitalCommand(state), v.ref)?.dmg || {}; if (JSON.stringify(s) !== JSON.stringify(old)) C.keepDamage(state, v.ref, s); } }
   function wingHome(v, rec) { if (v.ref != null && current()) C.fighterOut(state, v.ref, rec.id, false, rec.hp); }
   function wingLost(v, rec) { if (v.ref == null || !current()) return; const back = C.loseFighter(state, v.ref, rec.id); say(`${C.FIGHTER_ROLES[rec.k].name} lost.${back ? ` The rescue wing brought the pilot home (${back} cr).` : ''}`, 'bad'); }
@@ -73,6 +75,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   // ---------------------------------------------------------------- what the ships report
   function event(kind, v, x) {
     const ours = v.faction === 'player';
+    if (kind === 'provocation') { provoke(v); return; }
     if (kind === 'face') { if (v === flag) say(`${['Forward', 'Aft', 'Port', 'Starboard'][x]} shield is down.`, 'bad'); return; }
     if (kind === 'disabled') { say(ours ? `${v.name} is dead in space.` : `${v.name} is disabled. She can be boarded.`, ours ? 'bad' : 'good'); v.idleT = 0; return; }
     if (kind !== 'destroyed') return;
@@ -108,6 +111,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   function provoke(v) {
     if (!v || v.angry) return; if (v.fort) { v.angry = v.cap.angry = true; for (const e of v.stations.list()) e.angry = true; }
     for (const o of battle.vessels) if (o.faction === v.faction) { o.angry = true; for (const e of o.stations?.list() || []) e.angry = true; }
+    for (const [e, x] of wings.up) if (x.v.faction === v.faction) e.angry = true;
   }
   function engage() { if (!mark?.alive) return false; provoke(mark); quiet = QUIET; return true; }
   function cycle(step = 1) { const l = enemies().length ? enemies() : contacts(); if (!l.length) return null; const i = l.indexOf(mark); setMark(l[(i + step + l.length) % l.length]); return mark; }
@@ -168,8 +172,17 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     // A fight that is meant to catch you starts where you are.
     if (def.goal === 'leave') at.copy(flag.at).add(_a.set(3300, 0, 2600));
     action = { def, id, at, mark: def.mark ? (def.goal === 'leave' ? flag.at.clone().add(_a.set(def.mark[0], 0, def.mark[1])) : spot(def.mark)) : null, pay: pay(def), clock: 0, phase: 'sail', foes: [], wards: [], allies: [], line: [...(def.wards || NONE).map(s => ['ward', s]), ...(def.allies || NONE).map(s => ['ally', s]), ...def.foes[rank - 1].map(s => ['foe', s])], late: [...(def.reserve?.[rank - 1] || NONE)], over: 0, result: null, start: mine().length, ships: [...own] };
+    reserveActionSlots(); action.ships = [...own]; action.start = mine().length;
     say(def.title + '. ' + (def.goal === 'leave' ? 'Get your ships to the mark.' : 'They are ' + (flag.at.distanceTo(at) / 1000).toFixed(1) + ' km off.'), 'info');
     return { ok: true, why: '' };
+  }
+  // The authored encounter keeps its initial participants; excess owned escorts wait in the existing reserve queue.
+  function reserveActionSlots() {
+    const a = action; if (!a?.line.length) return; let moved = 0;
+    while (own.length > 1 && battle.vessels.length + a.line.length > hullLimit() + 4) {
+      if (!moved) keep(); const v = own.pop(); stowWing(v); battle.remove(v); moved++;
+    }
+    if (moved) { refit(); say(`${moved} escort${moved === 1 ? '' : 's'} waiting in reserve.`, 'info'); }
   }
   const friend = () => defenceFor(state.zone)?.owner || 'guild';
   function place(kind, row) {
@@ -196,8 +209,8 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   }
   function fight(dt) {
     const a = action, d = a.def; if (!flag) { action = null; return; }
-    if (a.line.length) { if (battle.vessels.length < hullLimit() + 4) place(...a.line.shift()); else a.line.length = 0; return; }
     if (a.over) { if ((a.over -= dt) <= 0) clearAction(); return; }
+    if (a.line.length) { reserveActionSlots(); if (battle.vessels.length < hullLimit() + 4) place(...a.line.shift()); return; }
     if (a.phase === 'sail') {
       const close = Math.min(...mine().map(v => v.at.distanceTo(a.at)), state.mode === 'fly' ? eye().distanceTo(a.at) : 1e9);
       if (d.goal !== 'leave' && close > 4600) return;
@@ -210,7 +223,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     if (a.allies.length) (a.friends ||= createCommander({ battle, wings, faction: a.allies[0].faction, style: { caution: 0, guile: .2, reserve: 0 } })).update(dt, G.time);
     for (const w of a.wards) if (w.alive) { w.order = 'sail'; if (d.goal === 'hold') { w.goal.copy(w.at); w.want = .2; } else { w.goal.copy(a.mark).add(_a.set(0, 0, (a.wards.indexOf(w) - 1) * 380)); w.want = 1; } }
     // Late arrivals come in where the fight is weakest for them: behind your line.
-    if (a.late.length && a.clock > 45 && battle.vessels.length < hullLimit() + 3) { const row = a.late.shift(), v = raise(row, d.foe, d.foe === 'pirate' ? 'pirate' : 'dominion', flag.at.clone().add(_a.set(1, 0, .4).applyQuaternion(flag.q).setY(0).normalize().multiplyScalar(3400)), flag.heading); a.foes.push(v); say(`${v.name} is coming in on your flank.`, 'bad'); }
+    if (a.late.length && a.clock > 45 && battle.vessels.length < hullLimit() + 4) { const row = a.late.shift(), v = raise(row, d.foe, d.foe === 'pirate' ? 'pirate' : 'dominion', flag.at.clone().add(_a.set(1, 0, .4).applyQuaternion(flag.q).setY(0).normalize().multiplyScalar(3400)), flag.heading); a.foes.push(v); say(`${v.name} is coming in on your flank.`, 'bad'); }
     judge(a, d);
   }
   function judge(a, d) {
