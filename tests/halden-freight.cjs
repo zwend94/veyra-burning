@@ -20,7 +20,18 @@ require('./lib.cjs').run(async p => {
   p.ok(data.clear===0 && data.post>0, 'entrance clear and frame posts solid');
   p.ok(data.prompt==='Freight lift down to Stillwater' && data.blockedBoard===data.prompt, 'lift remains the only selection even with a ship at its entrance');
   p.ok(data.spot.x===data.here.x && data.spot.z===data.here.z, 'route marker follows lift');
-  await p.evaluate(async()=>{(await import('/js/player.js')).placePlayer(256,0,184,Math.PI); VB.P.camYaw=0; VB.P.camPitch=0; B.key('KeyW',true); B.sim(.85); B.key('KeyW',false); B.sim(.15);});
+  await p.evaluate(async(phone)=>{const {placePlayer,interaction}=await import('/js/player.js'); placePlayer(256,0,184,Math.PI); VB.P.camYaw=0; VB.P.camPitch=0;
+    if(phone){B.key('KeyW',true); B.sim(.85); B.key('KeyW',false); B.sim(.15);}
+    else { // Steer with real mouse input toward the visible lift instead of relying on an exact fixed-duration walk.
+      const h=VB.G.handles.find(q=>q.label==='Freight lift down to Stillwater');
+      for(let i=0;i<40 && interaction()?.t!==h.label;i++){
+        const p=VB.P, dx=h.pos.x-p.pos.x, dz=h.pos.z-p.pos.z;
+        const angle=Math.atan2(-dx,-dz), delta=B.ang(p.camYaw,angle);
+        B.look(-delta/(.0022*VB.G.sens),0); B.key('KeyW',true); B.sim(.1);
+      }
+      B.key('KeyW',false); B.sim(.15);
+    }
+  },phone);
   const approached=await p.evaluate(async()=>({z:VB.P.pos.z,prompt:(await import('/js/player.js')).interaction()?.t}));
   p.ok(approached.prompt==='Freight lift down to Stillwater',`walk from connected street to entrance ${JSON.stringify(approached)}`);
   const act=async()=>{ if(phone) await p.evaluate(()=>B.tap('KeyE')); else await p.keyboard.press('KeyE'); await p.sim(.2); await p.waitForTimeout(1400); await p.sim(.3); };
