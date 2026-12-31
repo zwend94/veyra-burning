@@ -1,5 +1,9 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Odessa's workshop interior, draft PR #556, 2026-12-30
+
+Branch `feature/odessa-workshop-fidelity`. The open repair bay on Halden Terrace (district frame `g`) is rebuilt: brick and steel shell, roof trusses and lamps, a skimmer on a lift, engine stand and hoist, machine wall, long bench and tool wall, parts racks, her corner, holograms, and five counters that open existing services or say a line. `js/odessa-workshop.js` builds it within 110 m and drops it past 150 m; `js/workshop-kit.js` holds parts other places can reuse (`js/workshop.js` is the unrelated customization service). Colliders are data in `js/odessa-bay-data.js`: the ten old footprints are unchanged, fifteen are added against walls. No new GLB, save field or control. Not merged or deployed; physical-device check open. Evidence in [QA](QA_REPORT.md#odessas-workshop-interior--pr-556).
+
 ## Chandra exterior and vegetation — consolidated PR #539/#541
 
 Six original civic façade variants and thirty existing garden roots are improved together without touching buildings' interiors or existing collision. All native source and visual evidence independently reviewed. Shared scene hooks reconciled; exact combined checks required. See [natural assets](docs/NATURAL_ASSETS.md) and QA.
