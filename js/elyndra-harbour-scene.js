@@ -77,7 +77,7 @@ export function buildHarbour(mineral,boxes,owned){
  k.box(QUAY.x0+.7,Y+4.45,PROMENADE_Z-3,.3,1.2,8.6,C.wood,F);k.box(QUAY.x0+.7,Y+5.2,PROMENADE_Z,.5,.34,19,C.lime,F);
  // ---- East landing: the public ferry berths off a timber pier.
  {const x0=QUAY.x1-.5,x1=QUAY.x1+8,cx=(x0+x1)/2,w=x1-x0,z=PROMENADE_Z,fx=x1+2.55;
-  solid(cx,Y-.25,z,w,.5,9);k.box(cx,Y-.28,z,w,.5,9,C.wood,F); // timber sits below the planksfor(let px=x0+.75;px<x1;px+=1.4)k.box(px,Y+.03,z,1.3,.03,8.8,C.plank,F);
+  solid(cx,Y-.25,z,w,.5,9);k.box(cx,Y-.28,z,w,.5,9,C.wood,F);/* timber sits below the planks */for(let px=x0+.75;px<x1;px+=1.4)k.box(px,Y+.03,z,1.3,.03,8.8,C.plank,F);
   for(const px of [x0+2.5,x1-.6])for(const s of [-1,1])k.cyl(px,Y-4,z+s*4,.3,.36,7.5,C.basalt,{seg:6,flat:true});
   const fence=(x,zz,fw,fd)=>{solid(x,Y+.55,zz,fw,1.1,fd);const along=fw>fd,L=along?fw:fd,n=Math.round(L/2.2);
    for(let i=0;i<=n;i++){const o=-L/2+i*L/n;k.box(x+(along?o:0),Y+.55,zz+(along?0:o),.16,1.1,.16,C.wood,F);}
