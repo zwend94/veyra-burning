@@ -1,3 +1,6 @@
+## Unreleased: Glass Expanse entrance
+- The salvage shelter at Glass Expanse has two lit floor studs on the approach, either side of its visitor entrance. They are flush and walkable; collision and the aisle are unchanged.
+
 # Changelog
 
 ## Unreleased: Emberstrand Harbour finishing pass
