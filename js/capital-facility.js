@@ -92,10 +92,12 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     if(!id)return true;
     const local=zone===CAPITAL_HOME_ZONE?caps:orbitFor(zone)?.capitals?.();
     if(!local||Object.hasOwn(local,CAPITAL_BERTH)||!anchorOf(zone))return false;
-    // Future orbit content must not silently overlap a reserved approach.
-    const center=V3(...anchorOf(zone));
-    if(Object.values(local).some(c=>c?.pos&&center.distanceTo(c.pos)<(c.r||500)+1800))return false;
-    if(destinationsFrom(zone).some(p=>center.distanceTo(p.center)<p.entryRadius+1800))return false;
+    // Future orbit content must not silently overlap a reserved approach. The
+    // original classes keep their 1,800 m reservation; oversized vessels require
+    // their declared full axial length plus a 300 m approach margin.
+    const center=V3(...anchorOf(zone)),length=capitalDefinition(id).length,reserve=length>1800?length+300:1800;
+    if(Object.values(local).some(c=>c?.pos&&center.distanceTo(c.pos)<(c.r||500)+reserve))return false;
+    if(destinationsFrom(zone).some(p=>center.distanceTo(p.center)<p.entryRadius+reserve))return false;
     current=createCapitalBerth(id,zone,capitalMooring(state));
     if(!current)return false;
     deck.attach(current);

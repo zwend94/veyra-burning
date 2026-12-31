@@ -205,6 +205,13 @@ console.log('PASS: 16 design profiles; 3 distinct corvettes, one purchased/deplo
   assert.equal(capitalStoredLocation(state,'sentinel'),'kharuun-orbit');
   assert.ok(C.strategicBoardingOffer(state,'sentinel').ok);
   assert.equal(JSON.stringify(C.capitalCommand(state).links),held);
+  const occupied=V3(...facility.anchor('habes-orbit')).add(V3(2500,0,0));
+  extraCaps['habes-orbit'].strategicOverlap={pos:occupied,r:100};
+  const before=JSON.stringify(state.flags);
+  assert.equal(facility.relocate('habes-orbit'),false,'oversized native hull cannot enter a reserved approach that fits only ordinary capitals');
+  assert.equal(JSON.stringify(state.flags),before,'failed strategic berth reserve restores held transport and ownership');
+  assert.equal(facility.berth.pl.zone,'kharuun-orbit');
+  delete extraCaps['habes-orbit'].strategicOverlap;
   facility.clear();
 }
 console.log('PASS real strategic capital berth switching, stale mount denial, linked command preservation and five-world transport source contract');
