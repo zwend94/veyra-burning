@@ -96,6 +96,8 @@ Software-rendered Chromium (SwiftShader) in a cloud container, no physical devic
 
 ## Emberstrand Harbour review fixes — 2026-12-30
 
+**Pier planks corrected:** a line comment had swallowed the loop that draws the ferry pier planks. Restored, with a fresh Low capture at both sizes ([pier](docs/asset-fidelity/emberstrand/pier-planks-low.jpg), looked at by the author). Collision is unchanged; harbour view 143,148 triangles (ceiling 145,000).
+
 PR #538 merged while these fixes were still in progress, so the merged harbour still has the faults below. An independent, non-author visual review (an AI reviewer working from matched Low captures at 844×390 and 960×540) ran three passes. It first failed Low items for gaps under the roofs, blank floors, black ceilings, box furniture, no interior windows, a pale block under the quay and a blank distant model. Its third pass passed items 1, 3, 4, 5, 7, 8 and 9, failed item 6 (entrance paving half buried) and could not judge item 2 (no capture showed the landing point).
 
 Fixed here: closed gables and lined ceilings; floors, rugs and interior windows; rebuilt counters, benches, tanks and sea chest; fuller distant model; a submerged rubble bank under the quay; entrance paving that stops where the causeway climbs; and a fenced timber pier at the east end with a berthed ferry, sign and arch. The ferry handle moved to the pier; the mole beacon tower moved south so it no longer stands in front of it. Ferry arrival and recovery are unchanged. **The fixes made after the third pass (paving, pier, ferry, beacon, bench posts, chest) have not had an independent re-review**; the author looked at their captures ([sheet](docs/asset-fidelity/emberstrand/low-review-fixes.jpg)).
