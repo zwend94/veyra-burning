@@ -21,6 +21,17 @@
 
 Status: first playable slice implemented and owner-merged via PR #61 at `47215c4`; deterministic verification passed, desktop and real mobile input/budgets pending. Master step 6 follows the authoritative revised sequence in ROADMAP.md; parallel implementation does not clear earlier release gates. The Living RPG specification calls this internal Milestone 8. Keep the existing worlds, art and format 2 saves.
 
+## Station interiors
+
+Every tender and lighter hull has the same hangar, corridor and back room, so `js/orbit-interiors.js` authors each station's purpose on top of the hull without changing the shared dock builder or the player's capital ships.
+
+- **What differs per station.** Name and purpose over the hangar, two banners with its mark, corridor wall colours and mark, an end wall, a ceiling, covers on the four hull tank blocks, one bay light per fitted side, and purpose-made fittings in the free side bays (racks, tanks, planters, archive cabinets, a chart table and so on). `ORBIT_FIT` lists all seventeen. Sundial Works keeps its bar, and stations with a service room or their own end-wall display keep those.
+- **Adding a station.** Give its facility id one `ORBIT_FIT` row. A facility without a row keeps the plain hull room. Leave a side `null` when another module furnishes it.
+- **Collision and budget.** `furnishOrbitPlaces` registers the solid boxes once, before play. Meshes exist only for the station within 320 m of the camera (released beyond 420 m): at most three draws and about 6,000 triangles.
+- **Room occlusion.** For the sealed tender/lighter back room only, a camera safely inside the known bounds that cannot see the sole corridor doorway admits a temporary render-only cull of other distant facility hulls. The active hull, nearby objects and exterior/doorway views are unchanged; original visibility is restored after the draw even on exceptions. Keep this optimization limited to the shared opaque room plan. See [QA](../QA_REPORT.md#orbital-station-interiors--pr-562-2026-12-31) for matched evidence and unchanged budget limits.
+- **Capture and checks.** `node tools/buildings/capture-orbit.cjs OUT` photographs every facility from fixed views and lists what occupies each back room; `tests/orbit-interiors.mjs` and `.cjs` cover geometry, lifecycle and walking.
+- **Zenith coverage:** reasoned native exception. These are scenery in the live docks; no mechanic is added.
+
 ## Civilian orbit packages (all five orbits)
 
 One data package per orbit adds a dockable public station, its own supply/repair/craft counter, a public register, one passing civilian craft and a survey site to fly out to. Data is in `js/orbit-packages.js`; the shared installer is `js/orbit-content.js`.

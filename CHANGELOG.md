@@ -8,6 +8,10 @@
 - *The Council of Empty Rooms*, from Ilse Marrow: read an old book by standing where it happened. Three chapters, three endings.
 - What you decide is remembered by later books. Old saves keep working.
 
+## Unreleased: distinct orbital station interiors
+- Seventeen orbital stations no longer share one look: each has its name over the hangar, its own banners, corridor colours, end wall, ceiling and furnishings that match what it does.
+- The new furnishings are solid. Saves, controls, shops, docking and your own capital ships are unchanged.
+
 ## Unreleased: skies, light and a finished Low setting
 - Elyndra, Habes and Chandra have real skies: sun, drifting cloud, and stars at night. Chandra shows its ring. Night on Elyndra is now night.
 - Buildings, ships and people take their fill light and reflections from the sky overhead instead of one fixed orange glow.
