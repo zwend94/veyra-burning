@@ -111,6 +111,30 @@ Mira Solen's existing visitor agreement opens a contemporary caretaker circuit a
 
 Three thin native shapes share the existing static batch, no extra collider, asset, texture or draw. Focused node tests/chandra.mjs passes physical movement around the actually leased circle, order/reset, partial save, completion, earlier state and existing registration/disposal gates. Native surface counts 64,225 triangles and unchanged nine draws. Existing already-registered chandra-travel/chandra-touch browser regression includes the new local circuit after original travel/handle disposal tests; fixture initializes at the actual hamlet recovery, then desktop ordinary movement or real touch joystick and interaction input. Hosted results pending. Zenith native/environmental exception (actual geographically authored circle); shared input, interaction, reward, journal, save and contact systems preserved.
 
+## Working towns: Votive, Orchard Rise and Lakecrest
+
+Eleven walk-in buildings stand on open ground beside the older town geometry, and five existing civic halls gained furnishings. Sevenbridge keeps its own interiors and gains a parcel box, two measure marks, a station-side mark and a nightly lamp round.
+
+| Town | Buildings |
+| --- | --- |
+| Votive | Clear Water Dispensary, The Tallyhouse, Votive Post, The Common Table, Ruled Margin Supply, Reed Court |
+| Orchard Rise | Orchard Press, The Seed Library, Orchard Study Rooms |
+| Lakecrest | Boathouse Tea, Ferry Wardens' House |
+
+**Commerce and homes.** Five counters are registered merchants with their own stock (dispensary, Tallyhouse, Ruled Margin, press, boathouse) using the shared shop screen. The Orchard study rooms are a registered residence (1,600 credits) with the shared stash and bed. The Ministry price board lists the lowest posted price on the planet.
+
+**Repeatable work.** Votive Post parcel rounds (three of five drops; the first round of a day pays in full, later rounds 30 percent), the raised-bed harvest, the seven-bridge lamp round, the Records docket, the College seminar, the Common Table supper and a free daily dressing at the dispensary. Nine brass measure marks pay once when all are read and add Codex entries. Notice boards report the civic campaign's outcome and never change it.
+
+**Tracker.** An active errand takes the shared objective line and marker only within 45 m of its nearest unfinished stop. Elsewhere the civic campaigns keep it, and the errand returns when they have nothing to show.
+
+**Townspeople.** Eight keepers and eight residents. Residents walk a hand-drawn pavement graph to a different errand at each part of the day, stop for a greeting, and arrive instantly when out of range. At Low quality at most three rigs are drawn at once, otherwise six.
+
+**Code and state.** `js/chandra-towns-data.js` holds places and rules, `-scene.js` the geometry, `-catalog.js` the merchants, residence, Codex and the `chandraTowns` save table, and `chandra-towns.js` the interactions. Town geometry loads by distance and is disposed on release; no new downloaded assets, shared engine or manifest changes.
+
+**Parcel economy.** Returning a round after any paid delivery consumes that day’s full-pay rate; an unstarted round can be returned without cost. The next day restores the normal rate. `tests/chandra-parcel-cancel-browser.cjs` verifies the paid cancellation, new reduced payment and Continue through actual desktop and touch controls from a named partial-round fixture.
+
+**Validation.** `tests/chandra-towns.mjs` checks records, rules, collision of doors, counters and walk edges, every service, the save round-trip and release. `tests/chandra-towns-browser.cjs` (desktop and touch) walks into two shops with real input, buys, delivers a parcel, checks Votive against the shared budget, reads all three towns against the shared budget, checks campaign and errand tracking together, tours the towns three times for heap growth, leaves the surface, reloads and releases the town. The touch run walks with the on-screen stick. **Not yet covered:** a real phone or physical controller.
+
 ## Sevenbridge and Kite Harbour (PR #289, draft)
 
 **What it adds.** The Common Avenue leaves Votive southward to a canal city in a ring of hills: 1.19 km² of new dry land beyond the old 900 m circle. It is meant as the opposite of the violet campus to its north: warm tile, lamplight and teal water.

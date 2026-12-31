@@ -19,6 +19,7 @@ export {CERAMIC_PROP_ROWS,NORTH_PROP_ROWS,WILD_PROP_ROWS,CULTURAL_PROP_ROWS,CHAN
 import {setupChandraOrbit} from './chandra-orbit.js';
 
 import './chandra-civic-catalog.js';
+import './chandra-towns-catalog.js';
 import {ZONE,ORBIT,TOP,RADIUS,CENTER,CAPITAL,SITES,CHART,ROADS,REGIONAL_ROADS,REMOTE,VENUES,height,fence,waterAt,inBounds,leaveWater} from './chandra-data.js';
 const center=V3(...CENTER);
 const point=([x,z])=>V3(x,height(x,z),z);
@@ -41,6 +42,7 @@ const surface=registerPlanetRuntime(ZONE,{
     scene:s=>import(`./chandra-scene.js${s}`),
     seven:s=>import(`./chandra-seven.js${s}`),
     fold:s=>import(`./chandra-fold.js${s}`),
+    towns:s=>import(`./chandra-towns.js${s}`),
   },
   assets:CHANDRA_SURFACE_ASSET_IDS,variants:CHANDRA_SURFACE_VARIANTS,
 });
