@@ -120,6 +120,7 @@ import { graphicsLevel } from './graphics-quality.js';
 import { graphicsResources, sampleGraphicsFrame } from './graphics-diagnostics.js';
 import { placeSunShadow } from './shadow-anchor.js';
 import { createPrologue, PROLOGUE_PILOT_LOOK } from './prologue.js';
+import { mountHistoricalShipboard } from './prologue-shipboard.js';
 import { acquireAsset, setAssetRenderer } from './asset-library.js';
 import './character-models.js';
 import { makeBridgeFilm } from './prologue-bridge.js';
@@ -472,6 +473,16 @@ const prologue = createPrologue({
       audio.ambience((page.shot.startsWith('battle-') || ['reveal', 'launch', 'approach', 'arrival'].includes(page.shot)) ? 'space' : 'interior');
     } });
     return () => { cues.close();close(); cut.dispose(); if (preludeFilm === cut) preludeFilm = null; };
+  },
+  shipboard(config) {
+    resetPreludePilot(); zones.enter('space');
+    const mount=mountHistoricalShipboard({...config,state:G,acquire:acquireAsset,place:q=>{G.api.placeAtPoint(q.x,q.y,q.z);return true;}});
+    if(!mount)return null;
+    const at=mount.spawn(config.stage());
+    if(!at){mount.dispose();return null;}
+    placePlayer(at.x,at.y,at.z,0);audio.ambience('interior');lock();
+    ui.fade(true,0);ui.fade(false,.48);
+    return mount;
   },
   orbit(at, facing) {
     const fromFilm = G.mode === 'cine';

@@ -9,7 +9,8 @@ import { createCapitalInterior } from './capital-interior.js';
 import { makePerson, animatePerson, disposeHeroBlade } from './people.js';
 import { FLAGSHIP, VALECH } from './prologue-bridge.js';
 
-export const SHIPBOARD_STAGES = Object.freeze(['bridgeOrders','bridgeManifest','bridgeLift','bridgeDispatch']);
+import { SHIPBOARD_STAGES, isShipboardStage, nextShipboardStage } from './prologue-state.js';
+export { SHIPBOARD_STAGES, isShipboardStage, nextShipboardStage };
 export const HISTORICAL_BERTH = 'memory-measured-horizon';
 const lessons = Object.freeze({
   bridgeOrders: {spot:'briefCapitalNav',label:'Commander Edrin Valech',prompt:'Speak to Valech',next:'bridgeManifest',
@@ -20,8 +21,6 @@ const lessons = Object.freeze({
   bridgeDispatch: {spot:'briefCapitalHangar',label:'Relay shuttle dispatch',prompt:'Confirm the flight dispatch',next:'flight',
     lines:['Mara: Serrat, the families are aboard. I have the passenger list. Follow my shuttle through the departure rings; don’t let their names disappear between worlds.'],choice:'Launch the Finch'},
 });
-export const isShipboardStage = stage => SHIPBOARD_STAGES.includes(stage);
-export const nextShipboardStage = stage => Object.hasOwn(lessons,stage) ? lessons[stage].next : null;
 const safeUnder = (boxes,p) => boxes.some(b => !b.foot && !b.noland && p.x>b.x0+.35 && p.x<b.x1-.35 && p.z>b.z0+.35 && p.z<b.z1-.35 && Math.abs(b.y1-p.y)<.35);
 const clearAt = (boxes,p) => !boxes.some(b => b.x1>p.x-.36 && b.x0<p.x+.36 && b.z1>p.z-.36 && b.z0<p.z+.36 && b.y1>p.y+.08 && b.y0<p.y+1.9);
 function openFloor(berth,point) {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { imp } from './node-dom.mjs';
 const {G,V3,THREE}=await imp('core.js');
 const {mountHistoricalShipboard,SHIPBOARD_STAGES,HISTORICAL_BERTH,nextShipboardStage}=await imp('prologue-shipboard.js');
-const {groundAt,solid}=await imp('world.js');
+const {groundAt,solid,moveBody}=await imp('world.js');
 const root=new THREE.Group(), before={capitalFleet:{owned:{sentinel:{owned:true}},active:'sentinel'},capitalCommand:{links:[]},other:1};
 const state={zone:'space',mode:'foot',places:[],prologueActive:true,quality:0,credits:217,flags:structuredClone(before)};
 G.zone='space';G.quality=0;
@@ -18,10 +18,17 @@ for(const spot of [mount.start,mount.liftEnd,...Object.values(mount.points)]){
   assert.equal(solid(spot.x,spot.y+1,spot.z,.32,.86).length,0,`body clearance at ${spot.toArray()}`);
 }
 opts.place(mount.spawn(phase));assert.equal(mount.interaction(player),null,'walking is necessary to reach commander');
+const walkTo=q=>{
+  const body={p:player.pos.clone().add(V3(0,-1.1,0)),v:V3(),w:.32,h:1.8,ground:true};
+  let elapsed=0;
+  for(;elapsed<60&&body.p.distanceTo(q)>2.8;elapsed+=.05){const delta=q.clone().sub(body.p);delta.y=0;body.v.copy(delta.normalize().multiplyScalar(5));body.v.y=-2;moveBody(body,.05);}
+  assert.ok(body.p.distanceTo(q)<=2.8,`ordinary direct walking route reaches station ${q.toArray()}`);
+  player.pos.copy(body.p.add(V3(0,1.1,0)));
+};
 for(const id of SHIPBOARD_STAGES){
   assert.equal(phase,id);const q=mount.marker(id);assert.ok(q.pos===mount.points[id]);
   // Ordinary runtime Use is offered only inside the authored approach radius.
-  player.pos.copy(q.pos.clone().add(V3(0,1.1,0)));const act=mount.interaction(player);assert.ok(act?.t);
+  walkTo(q.pos);const act=mount.interaction(player);assert.ok(act?.t);
   mount.update(1/60,player.pos);assert.ok(act.f());
   if(id==='bridgeLift')assert.ok(player.pos.distanceTo(mount.liftEnd)<1.3,'actual shared lift relocation callback');
   else{assert.ok(dialog.text.length);dialog.opts[0].f();dialog.onClose();}
