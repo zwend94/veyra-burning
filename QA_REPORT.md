@@ -9,13 +9,13 @@ Software-rendered Chromium (SwiftShader) in a cloud container. No physical devic
 | Views where Low and High differ by more than .03 mean brightness (16 views) | 9 | 0 |
 | Pixels that flicker on a third-of-a-pixel turn, skyline at Low | 2.0% | 1.2% |
 | The same, Halden dusk at Low | 4.4% | 3.3% |
-| `budget.cjs phone`, worst draws / ktris / geometries / textures | 185 / 1416 / 187 / 32 | 186 / 1416 / 187 / 33 |
+| `budget.cjs phone`, worst draws / ktris / geometries / textures | 185 / 1416 / 187 / 32 | 185 / 1416 / 186 / 33 |
 | `budget.cjs desktop`, worst | 203 / 1444 / 212 / 52 | 204 / 1444 / 210 / 52 |
 | Low estimated GPU storage at 844×390, Halden / Elyndra / Veyra orbit | 66 / 21 / 71 MiB | 79 / 34 / 84 MiB |
 | High estimated GPU storage at 640×360, same three | 110 / 62 / 114 MiB | 104 / 57 / 109 MiB |
 | Low collected heap with typed arrays, Halden / Elyndra / Veyra orbit | 206 / 180 / 201 MiB | 206 / 181 / 202 MiB |
 
-`gfx.cjs` passed all three parts against the unchanged baseline, `quality.cjs` passed, and all 179 `node-` jobs passed after merging #539, #541 and #542. `render-lifecycle.cjs` made three laps of the six main zones with tier changes, on desktop and touch: laps two and three held identical geometries, textures and programs in every zone.
+`gfx.cjs` passed all three parts against the unchanged baseline, `quality.cjs` passed, all on the tree merged with #543. 179 of 180 `node-` jobs passed there; `node-galactic-preservation` fails, and fails identically on main without this branch, since #553 added flag-setting lines its list does not name. `render-lifecycle.cjs` made three laps of the six main zones with tier changes, on desktop and touch: laps two and three held identical geometries, textures and programs in every zone.
 
 **Known gaps.**
 - **200 MiB Low target: not met in Halden or Veyra orbit** (206 and 202 MiB). It is met in the other four zones. Veyra's capital hulls stay loaded in the city so that climbing does not rebuild them; they are roughly 25 MiB of it. Releasing them at Low trades memory for a wait on the climb and needs a decision.
@@ -26,6 +26,7 @@ Software-rendered Chromium (SwiftShader) in a cloud container. No physical devic
 - Reversed depth was considered against distant z-fighting and rejected: it needs `EXT_clip_control`, float depth and changes to every sky and depth-reading shader.
 
 **Lessons.**
+- A merge resolution script stopped on an error, and the next command committed `tools/ci-plan.cjs` with its conflict markers. Local game checks never load that file; hosted planning caught it. Search for markers and run `git diff --check origin/main HEAD` before each push.
 - The first half-size contact shading drew black outlines against the sky: the sky's distance, 1e5, overflowed a half-float target (limit 65504). Flat ground was banded because a half-size pixel sits on the corner of four depth texels. Only looking at the captures showed either; no numeric check failed.
 - Replacing Elyndra's sky left its material undisposed. Counts did not show it, because equal materials share a program. `elyndra.mjs` now listens for the release.
 - The orbit's grey night side was first blamed on sun shafts. Turning them off changed nothing; the planet's own night terms were too bright.

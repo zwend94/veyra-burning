@@ -32,7 +32,7 @@ for (level = 0; level < 4; level++) {
   assert.deepEqual(calls.size.at(-1), [800, 400, Math.min(3, want.pixelRatio)]); assert.equal(camera.aspect, 2);
 }
 assert.equal(calls.made - calls.disposed, 1, 'only the live pipeline is kept'); assert.equal(calls.passes, calls.disposed * 2);
-view.draw(); assert.equal(calls.draw, 1); 
+view.draw(); assert.equal(calls.draw, 1);
 // Without the finishing pass Low draws straight to the canvas and keeps no target.
 level = 0; view.configure({ finish: false }); assert.equal(view.composer, null); assert.equal(view.cine, null);
 view.draw(); assert.equal(calls.render, 1); assert.equal(calls.made, calls.disposed); view.configure();
