@@ -7,7 +7,7 @@ const args = process.argv.slice(2), id = args.find(a => /^[a-z]+$/.test(a) && ![
 require('./lib.cjs').run(async p => {
   const boot = () => p.evaluate(async pass => {
     const { G, P, missions } = VB, wait = ms => new Promise(r => setTimeout(r, ms)), HOME = { city: 'halden', space: 'zenith', kharuun: 'ashwater', elyndra: 'crownwater', chandra: 'chandra-votive', habes: 'glassmere' };
-    const NAME = { Kharuun: 'kharuun', Elyndra: 'elyndra', Chandra: 'chandra', Habes: 'habes', Veyra: 'city' }, NO = /^(Not yet|Another time|Later|Leave|Let me)/;
+    const NAME = { Kharuun: 'kharuun', Elyndra: 'elyndra', Chandra: 'chandra', Habes: 'habes', Veyra: 'city' }, NO = /^(Not yet|Another time|Later|Leave$|Let me)/m;
     window.W = {
       wait, log: [], run(s, dt = 1 / 30) { for (let i = 0, n = Math.round(s / dt); i < n; i++) if (!G.frozen) VB.step(dt); },
       async reveal() { for (let i = 0; i < 6; i++) { const n = [...document.querySelectorAll('.talk button.next')].find(b => b.offsetParent && !b.disabled); if (!n) return; n.click(); await wait(12); } },
@@ -72,6 +72,7 @@ require('./lib.cjs').run(async p => {
     G.flags.saga = { v: 1, heard: [], books: Object.fromEntries([...need].map(n => [n, { done: BOOK[n].chapters.length, picks: turn(BOOK[n].picks) }])) };
     missions.start(); W.run(.2); const listed = missions.journal().available.some(o => o.id === `offer:sg_${id}1`);
     W.run(16); await W.wait(50); missions.talkTo(BOOK[id].giver); await W.wait(80); const b = BOOK[id]; await W.talk(new RegExp('^' + b.title)); W.run(.2);
+    if (!missions.jobTitle()) { await W.wait(250); missions.talkTo(b.giver); await W.wait(80); await W.talk(new RegExp('^' + b.title)); W.run(.2); } // Brannik's first talk belongs to the main story
     for (let i = 0; i < 40 && !missions.jobTitle(); i++) { await W.wait(50); await W.talk(); W.run(.05); }
     return { listed, heard: G.flags.saga.heard.length, job: missions.jobTitle(), want: b.chapters[0].title, titles: b.chapters.map(c => c.title), ending: b.picks.ending[pass % b.picks.ending.length] };
   }, [id, pass, late]);

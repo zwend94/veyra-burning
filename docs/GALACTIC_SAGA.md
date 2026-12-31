@@ -70,6 +70,9 @@ Years count from the Convergence (Y0 = the present, FR 909). Each book opens whe
 - *A Different Medium*: Carrick Deep, 61 aboard, 17 dead, among them **Ysa Senal and Tam, seven**. Tavri stood for 4 hours 11 minutes. Imka's pot-washers are Aro, Benet and Sim (the hat). Sceld lost **Ondry Landing** 22 years ago, 1,109 people. The muster was 2,300 ships. One burned: the tug *Amiable*, 2 dead (`mourned`), or Ro's gunship *Answer*, 9 dead (`refused`). Corrin left alone in the lamp tender *Second Wick* with every lamp lit; he told the pilot and did not wait for an answer; "Tell Iva I did not count her." Ro keeps armed hulls whatever the ending. Perr talked about lamps for nine minutes when Harr stopped in the dark.
 - *Shift of Borrowed Names*: Sull's sum is 266 against 200, and is right as arithmetic. The doors locked from the pump side because they were built for stores. Nobody knows why the mains failed.
 - *The Last Lamps*: Mera Dunne's six were Mera, Gil Tarrow, Ness Abery, the boy Joss and the two Dray sisters. Caul watched the bread. Ness gave him the night.
+- *The Kept Company*: Undermist, 203 aboard. In the second winter 188 shared **nineteen warm beds** and nineteen people died, none of cold; the vote to stop the post was 151 to 14, for one winter. The sacks are dated, unopened and unburned in the cold hold. Oma Dell chose which letters were read at supper and put the rest in a drawer; her own son's is there. Corrin came back in *Second Wick* after eleven weeks: "longer for me"; he copied the rota. Elais's late partner is Joren. Harr said **Sor Pell's** name aloud (Sor draws ships with too many windows; the class fish died) and has promised to visit at the thaw, five weeks off, with Perr. She danced. The camp is Orrel; Maud Sennet, Ben Haddon, his daughter Pia.
+- *The Long Road Has Two Sides*: the Tolling Gap, 148 dead, 41 of them from the Ports, at 4:40 on the fourth day. A pilot boat's clock was ninety seconds slow and gave both fleets the same bad fix.
+- *The Last Named Seat*: the Seat is in Vey, under the Sump. It was held by Obren Kell, Maudry Sele, Gerren Oit, and Pella Run if she sits. It quiets nothing. **Corrin's last margin note**, which Iva reads aloud in *The Lamp Line*, word for word: "You will be tired, so this is short. I have been cross with every one of them for sitting down, and tonight I can’t manage it. Somebody was hurting in front of them, there was no time to ask the whole ward, and they did not wait for someone better. They were wrong about the stone. At least they were willing. Leave the leaf as it is, and go and eat something. I will see to the lamp."
 
 **Persistent choices.** Each book records its decisions in `flags.saga` (optional Format-2 table). The Convergence keeps its own. `S.leaning()` reads, from answers tagged in `saga-books.js`, whether the pilot tends to count (`counts`), to ask (`asks`) or neither; it is derived and never stored. Corrin notices it. No answer closes a later book.
 
@@ -164,7 +167,7 @@ Each chapter is one job. Titles, hints, step counts and decisions are in `js/sag
 1. *Genuine, Mostly.* Stell Orr's stall in the Canopy; Quienna's lens (`con`). 2. *Lamps Are Free.* Ockry (`ockry`).
 3. *Three People With One Piece Each.* Iva has the key. 4. *Light It and Stand in It.* The hour, the wave of arrivals, and everyone still living who was ever carried (`ending`).
 
-**Corrin's shelf** (`rooms`, `shift`, `lastlamps`, `roads`, `seat`). Three chapters each. The pilot reads an old account by standing where it happened: people address the pilot as the person in the book. A page spoken by `In the margin` is Corrin's note. He is there in person at the start of the first book and at the end of every one, and is a little further along each time. *The Last Named Seat* is read after the evening class, and its last margin note is the one Iva reads aloud in *The Lamp Line*.
+**Corrin's shelf** (`rooms`, `shift`, `lastlamps`, `roads`, `seat`). Three chapters each. The pilot reads an old account by standing where it happened: people address the pilot as the person in the book. A page spoken by `In the margin` is Corrin's note. He is there in person at the start of the first book and at the end of every one, and is a little further along each time. A shelf book can also be opened while he is missing, or after he is gone (`when: { away: true }`, one rule in `js/saga-state.js`): then Iva has the book, says little, and his notes are read from the page. *The Last Named Seat* is read after the evening class, and its last margin note is the one Iva reads aloud in *The Lamp Line*.
 
 ## How a book is written
 
@@ -230,8 +233,11 @@ No sandbox fixture. A book is a run of story decisions that are written once int
 | III. *The Kindest Fleet* | yes | yes, all answers | yes, two routes |
 | IV. *An Unlicensed Lesson* | yes | yes, all answers | yes, two routes |
 | V. *A Different Medium* | yes | yes, all answers | yes, all three endings |
+| VI. *The Kept Company* | yes | yes, all answers | yes, all three endings |
 | Shelf 1, *The Council of Empty Rooms* | yes | yes, all answers | yes, all three endings |
 | Shelf 2, *Shift of Borrowed Names* | yes | yes, all answers | yes, two routes |
 | Shelf 3, *The Last Lamps* | yes | yes, all answers | yes, both endings |
+| Shelf 4, *The Long Road Has Two Sides* | yes | yes, all answers | yes, two routes |
+| Shelf 5, *The Last Named Seat* | yes | yes, all answers | yes, all three endings |
 
 Books not listed are designed here and not written. The update of this table is part of every pull request that adds a book.

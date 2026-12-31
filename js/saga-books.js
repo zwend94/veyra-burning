@@ -85,9 +85,9 @@ export const BOOKS = Object.freeze([
     call: ['Wenna', 'The fifth book has come back, and the margins are full. I do not usually worry about a reader. Would you look at what he has written?'],
     hint: 'The last book on Corrin’s shelf: a stone chair, and the kind people who keep sitting down in it.',
     chapters: [
-      chapter('The First Holder', 'Corrin’s shelf, fifth book', 'Carry the holder up the stairs while the wards cheer', 5, 450),
-      chapter('Nineteen Years', 'Corrin’s shelf, fifth book', 'Gerren Oit has found somebody kind', 4, 500),
-      chapter('Whoever Sits', 'Corrin’s shelf, fifth book', 'He gets up. The chair is empty. Everyone is looking', 4, 700)],
+      chapter('The First Holder', 'Corrin’s shelf, fifth book', 'Carry the holder up the stairs while the wards cheer', 6, 450),
+      chapter('Nineteen Years', 'Corrin’s shelf, fifth book', 'Gerren Oit has found somebody kind', 5, 500),
+      chapter('Whoever Sits', 'Corrin’s shelf, fifth book', 'He gets up. The chair is empty. Everyone is looking', 6, 700)],
     picks: { second: ['lifted', 'left'], ending: ['sat', 'broken', 'empty'] }, sum: { ending: { sat: 1, broken: -1, empty: -1 } },
     people: [], codex: ['The Last Named Seat', 'Above a quarry there was a chair where one person was thought to take in the noise of three wards so that the rest could have quiet. In every generation somebody kind could not bear to watch, and sat down instead. The last margin note reads: at least they were willing.'] }),
   book({ id: 'lull', title: 'A Different Medium', giver: 'odessa', needs: ['fleet', 'school'],
