@@ -83,6 +83,7 @@ Owner-approved order preserved. Later [master amendment](docs/ROADMAP_AMENDMENT_
 
 ## Parallel support tracks
 
+- **Odessa's workshop interior (2026-12-30):** implemented on `feature/odessa-workshop-fidelity` (draft PR #556), with reusable bay parts in `js/workshop-kit.js`. Integration, deployment and physical-device checks pending; see [QA](QA_REPORT.md#odessas-workshop-interior--pr-556).
 - Zenith five decks, isolated practice state and bounded gallery: M/T #105/#109, #111 historical source added further asset fits; #149/#160/#214 merged; #295 fitting acquisition foundations integrated. Assess future gameplay/asset PRs against [hub](docs/ZENITH_EXCHANGE.md) and [utilization ledger](docs/ASSET_UTILIZATION.md).
 - Permanent CI/CD #108 merged as `00b92464`; performance #115 merged as `85d4cc08`, and #298 software-browser advisory policy merged as `9f9dfc6e`; review-only #123 remains historical evidence. No weakening resource budget or deterministic mandatory tests. [Handoff](HANDOFF.md).
 - Flagship immersion #122 merged as `a940ca62`: extend coherent playable districts and distinct local experiences while preserving roadmap limits and baseline. Prioritize first meaningful full playable experiences over counts.
