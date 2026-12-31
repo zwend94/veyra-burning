@@ -50,7 +50,7 @@ function dressRoom() {
   // (posts stand clear of the tool wall and the sign)
   P.wall(bay.frame(0, -11.4, 0), 26.76, { posts: [-13.2, -8.55, -5.25, 5.25, 8.55, 13.2] });
   P.wall(bay.frame(-13.4, -.1, 1), 22.6, { band: C.teal });
-  P.wall(bay.frame(13.4, -1.65, 3), 19.5, { band: C.teal });
+  P.wall(bay.frame(13.4, -1.65, 3), 19.5, { band: C.teal, posts: [-9.55, -2.65, 1.75, 5.65, 9.55] });
   // ceiling sheets, steel and services
   for (let z = -11.25, i = 0; z < 11.6; z += .46, i++) F.b(0, z, 26.8, .42, 5.955, 5.995, [0x4a423c, 0x403a36, 0x4e443b][i % 3], { surf: P.PLAIN });
   for (const z of [-9, -4.5, 0, 4.5, 9]) P.truss(bay.frame(0, z), 26.7, 5.28, 5.86);
@@ -84,7 +84,7 @@ function dressRoom() {
   for (let i = 0; i < 8; i++) board.b(.42 + i * .09, .016, .05, .006, 1.72, 1.85 + board.random() * .9, i % 3 ? C.cool : C.amber, { glow: 1 });
 
   // ---- bay one: a skimmer up on the lift, engine bay open
-  P.lift(bay.frame(-6, -3), 1.05, 1.52);
+  P.lift(bay.frame(-6, -3), 1.05, 1.62);
   P.skimmer(bay.frame(-6, -3), 1.12);
   const tray = bay.frame(-6, -3);
   tray.b(.1, -.8, 1.4, 1.1, .03, .08, C.black, { surf: SURF.metal }); tray.cyl(.1, .082, -.8, .42, .42, .006, 0x1a1512, { seg: 12 });
@@ -122,9 +122,9 @@ function dressRoom() {
   nook.strut([-.06, 1.52, -.1], [.2, 1.55, -.22], .02, C.wood); nook.box(.23, 1.555, -.235, .07, .03, .05, C.amber);
   P.canister(nook, .5, 1.5, -.2, .085, .2, C.olive); nook.box(.34, 1.58, -.2, .16, .16, .12, C.rust, { surf: SURF.paint });
   // the painting: a lit barge on a night river, in a plain frame
-  nook.b(0, -.33, 1.02, .04, 1.74, 2.46, C.brass, { surf: SURF.metal }); nook.b(0, -.305, .92, .012, 1.79, 2.41, 0x17233c);
-  nook.b(0, -.297, .92, .006, 1.79, 1.99, 0x1d3450); nook.box(-.03, 1.99, -.29, .52, .1, .008, 0x6a3b2c); nook.box(-.12, 2.08, -.29, .2, .09, .008, C.cream); nook.box(.12, 2.13, -.29, .014, .22, .008, C.cream);
-  nook.box(.125, 2.25, -.288, .05, .05, .01, C.amber, { glow: 2 }); for (const [x, y] of [[-.3, 2.3], [-.14, 2.35], [.32, 2.32], [.38, 2.2]]) nook.box(x, y, -.292, .014, .014, .006, C.cream, { glow: 1.3 });
+  nook.b(0, -.22, 1.02, .04, 1.74, 2.46, C.brass, { surf: SURF.metal }); nook.b(0, -.195, .92, .012, 1.79, 2.41, 0x17233c);
+  nook.b(0, -.187, .92, .006, 1.79, 1.99, 0x1d3450); nook.box(-.03, 1.99, -.18, .52, .1, .008, 0x6a3b2c); nook.box(-.12, 2.08, -.18, .2, .09, .008, C.cream); nook.box(.12, 2.13, -.18, .014, .22, .008, C.cream);
+  nook.box(.125, 2.25, -.178, .05, .05, .01, C.amber, { glow: 2 }); for (const [x, y] of [[-.3, 2.3], [-.14, 2.35], [.32, 2.32], [.38, 2.2]]) nook.box(x, y, -.182, .014, .014, .006, C.cream, { glow: 1.3 });
   nook.cyl(.62, .92, -.12, .06, .08, .16, C.iron, { seg: 8 }); nook.cyl(.62, 1.04, -.12, .05, .05, .09, C.amber, { seg: 8, glow: 2 }); nook.light(.62, 1.2, 0, C.amber, .9, 1.5);
   nook.shade(0, 0, 1.6, .8, .55);
   // a worn rug and her work coat on a peg
@@ -162,7 +162,7 @@ async function dressProps(lighting, look, quality, signal) {
   const lit = { p: [], n: [], c: [], s: [] }, glow = { p: [], c: [] };
   for (const id of ids) {
     let lease;
-    try { lease = await acquireAsset(qualityAssetId(id, quality, 0), { signal }); }
+    try { lease = await acquireAsset(qualityAssetId(id, Math.min(quality, 1), 0), { signal }); }
     catch { if (signal.aborted) return null; try { lease = await acquireAsset(id, { signal }); } catch { continue; } } // an absent model is simply absent
     if (signal.aborted) { lease.release(); return null; }
     lease.scene.updateMatrixWorld(true);

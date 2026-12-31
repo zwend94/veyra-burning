@@ -20,6 +20,8 @@ export const PLAIN = 10;
 const METAL = sf('metal'), PAINT = sf('paint'), WOOD = sf('wood'), BRICK = sf('masonry'), CLOTH = sf('cloth');
 
 const unit = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
+// single faces for surfaces that are only ever seen from one side: floor plates and brickwork
+const flat = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).toNonIndexed(), front = new THREE.PlaneGeometry(1, 1).toNonIndexed();
 const cylinders = new Map();
 function cylinder(rt, rb, seg, open) {
   const key = [rt, rb, seg, open].join();
@@ -47,22 +49,25 @@ export function createBay(seed = 7317) {
       add(geo, col, x, y, z, sx, sy, sz, o = {}) { K.add(geo, col, x, y, z, sx, sy, sz, o); const list = o.glow ? K.g : K.l; move(list[list.length - 1]); return F; },
       // box by footprint centre and height range
       b(x, z, w, d, y0, y1, col, o) { return F.add(unit, col, x, (y0 + y1) / 2, z, w, y1 - y0, d, o); },
+      // one face by its centre: lying flat (seen from above), or upright (seen from +z)
+      plate(x, z, w, d, y, col, o) { return F.add(flat, col, x, y, z, w, 1, d, o); },
+      face(x, y, z, w, h, col, o) { return F.add(front, col, x, y, z, w, h, 1, o); },
       // box by centre, with any rotation
       box(x, y, z, w, h, d, col, o) { return F.add(unit, col, x, y, z, w, h, d, o); },
-      cyl(x, y, z, rt, rb, h, col, o = {}) { return F.add(cylinder(rt, rb, o.seg || 10, !!o.open), col, x, y, z, 1, h, 1, o); },
-      tor(x, y, z, R, r, col, o = {}) { return F.add(torus(R, r, o.rs || 5, o.seg || 16, o.arc || Math.PI * 2), col, x, y, z, 1, 1, 1, o); },
+      cyl(x, y, z, rt, rb, h, col, o = {}) { return F.add(cylinder(rt, rb, o.seg || 8, !!o.open), col, x, y, z, 1, h, 1, o); },
+      tor(x, y, z, R, r, col, o = {}) { return F.add(torus(R, r, o.rs || 4, o.seg || 12, o.arc || Math.PI * 2), col, x, y, z, 1, 1, 1, o); },
       // a square or round bar from one point to another
       strut(a, b, t, col, o = {}) {
         _d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const len = _d.length(); if (len < 1e-4) return F;
         _e.setFromQuaternion(_q.setFromUnitVectors(UP, _d.divideScalar(len)));
         const at = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], r = { ...o, rx: _e.x, ry: _e.y, rz: _e.z };
-        return o.round ? F.add(cylinder(.5, .5, o.seg || 6, false), col, ...at, t, len, t, r) : F.add(unit, col, ...at, t, len, t, r);
+        return o.round ? F.add(cylinder(.5, .5, o.seg || 4, false), col, ...at, t, len, t, r) : F.add(unit, col, ...at, t, len, t, r);
       },
       // a hose or cable through points; a two-point run may sag like a slack line
       cable(points, t, col, sag = 0, n = 8) {
         let path = points;
         if (points.length === 2) { const [a, b] = points; path = []; for (let i = 0; i <= n; i++) { const u = i / n; path.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - Math.sin(u * Math.PI) * sag, a[2] + (b[2] - a[2]) * u]); } }
-        for (let i = 1; i < path.length; i++) F.strut(path[i - 1], path[i], t, col, { round: true, seg: 5 });
+        for (let i = 1; i < path.length; i++) F.strut(path[i - 1], path[i], t, col, { round: true, seg: 4 });
         return F;
       },
       at(x, z, turn = 0, y = 0) { const [X, Y, Z] = point(x, y, z); return frame({ x: X, y: Y, z: Z, yaw: yaw + turn * H }); },
@@ -160,7 +165,7 @@ export function floor(F, x0, x1, z0, z1, { bays = [], lane = null } = {}) {
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const x = x0 + (i + .5) * sx, z = z0 + (j + .5) * sz, tile = (Math.floor(i / 4) * 7 + Math.floor(j / 3) * 13) % 5;
     const col = [0x494644, 0x42403f, 0x4e4a46, 0x3f3e3e, 0x474542][tile];
-    F.b(x, z, sx - (i % 4 === 3 ? .025 : 0), sz - (j % 3 === 2 ? .025 : 0), 0, .022, col, { surf: PLAIN });
+    F.plate(x, z, sx - (i % 4 === 3 ? .025 : 0), sz - (j % 3 === 2 ? .025 : 0), .022, col, { surf: PLAIN });
   }
   for (const [cx, cz, w, d] of bays) {
     F.b(cx, cz, w - .2, d - .2, .022, .03, 0x4c4a4c, METAL);
@@ -183,7 +188,7 @@ export function wall(F, len, { height = 5.9, bay = 4.6, band = PAL.rust, posts =
   F.b(0, .02, len, .05, 0, height, 0x55463c, BRICK);
   for (let r = 0; r < courses; r++) for (let x = x0 - (r & 1 ? .3 : 0); x < len / 2; x += .6) {
     const a = Math.max(x0, x), b = Math.min(len / 2, x + .575); if (b - a < .08) continue;
-    const v = F.random(); F.b((a + b) / 2, .07, b - a, .09, r * ch + .02, (r + 1) * ch - .004, v < .12 ? 0x6e372a : v < .24 ? 0xa45a40 : PAL.brick);
+    const v = F.random(); F.face((a + b) / 2, (r + .5) * ch + .008, .115, b - a, ch - .024, v < .12 ? 0x6e372a : v < .24 ? 0xa45a40 : PAL.brick);
   }
   F.b(0, .11, len, .18, 1.32, 1.46, PAL.iron, METAL);
   for (let x = x0 + .3; x < len / 2; x += .9) F.cyl(x, 1.39, .21, .028, .028, .03, PAL.chrome, { rx: H, seg: 6 });
@@ -317,11 +322,11 @@ export function saw(F, x, y, z, len) {
   F.tor(x + len / 2 + len * .1, y, z, len * .1, .03, PAL.rust, { seg: 10, rs: 4 });
 }
 export function coil(F, x, y, z, r, col, flat = false) {
-  for (let i = 0; i < 4; i++) F.tor(x + (flat ? 0 : i * .006), y + (flat ? i * .035 : 0), z + (flat ? 0 : i * .02), r - i * .015, .02, col, { rx: flat ? H : 0, seg: 14, rs: 4 });
+  for (let i = 0; i < 3; i++) F.tor(x + (flat ? 0 : i * .008), y + (flat ? i * .045 : 0), z + (flat ? 0 : i * .024), r - i * .018, .024, col, { rx: flat ? H : 0, seg: 10, rs: 3 });
 }
 export function canister(F, x, y, z, r, h, col) {
-  F.cyl(x, y + h / 2, z, r, r, h, col, { seg: 9, ...PAINT }); F.cyl(x, y + h + .025, z, r * .4, r * .55, .05, PAL.chrome, { seg: 7, ...METAL });
-  F.cyl(x, y + h * .62, z, r * 1.04, r * 1.04, h * .12, PAL.cream, { seg: 9 });
+  F.cyl(x, y + h / 2, z, r, r, h, col, { seg: 7, ...PAINT }); F.cyl(x, y + h + .025, z, r * .4, r * .55, .05, PAL.chrome, { seg: 5, ...METAL });
+  F.cyl(x, y + h * .62, z, r * 1.04, r * 1.04, h * .12, PAL.cream, { seg: 7, open: true });
 }
 export function gear(F, x, y, z, r, o = {}) {
   F.cyl(x, y, z, r, r, .06, PAL.steel, { seg: 12, ...o, ...METAL });
@@ -497,7 +502,7 @@ export function skimmer(F, y = 1.2, hull = PAL.rust, trim = PAL.cream) {
   for (const e of [-1, 1]) {
     K.b(e * .9, .2, .14, 2.2, .12, .34, trim, PAINT); K.box(e * .83, .56, -.3, .14, .08, 1.7, trim, { rz: -e * .35, ...PAINT });
     // drive pods: casing, intake ring, vanes and a dead nozzle
-    const x = e * 1.22;
+    const x = e * 1.17;
     K.cyl(x, .24, -.75, .3, .34, 1.35, 0x59595f, { rx: H, seg: 12, ...PAINT }); K.cyl(x, .24, -.75, .345, .345, .16, hull, { rx: H, seg: 12, ...PAINT });
     K.tor(x, .24, -.06, .27, .05, PAL.chrome, { seg: 14, rs: 5, ...METAL }); K.cyl(x, .24, -.1, .08, .02, .14, PAL.chrome, { rx: H, seg: 8, ...METAL });
     for (let k = 0; k < 6; k++) K.box(x, .24, -.1, .5, .035, .02, PAL.iron, { rz: k * Math.PI / 6 });
