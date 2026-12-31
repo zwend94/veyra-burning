@@ -9,14 +9,24 @@ Independent review of tested runtime 52a00ca8: matched High desktop and Low phon
 | Syntax and browserless jobs, `suite.cjs --tier=1 node-`, after merging main | 181 of 181 |
 | `capital-fleet.cjs desktop` / `phone`: purchase, departure, chart, docking, walking, bunk, jump, deck-plan marker, walk to helm, fly by W and D or thumb stick, hold, Continue into the same mooring, jump home, fly again, depart and redock | 44 of 44 / 45 of 45, no page errors |
 | `capital-large.cjs` (desktop Eternity, phone Colossus), `capital-corvettes.cjs desktop`, `capital-resolute.cjs phone` | pass, unchanged ceilings |
-| Matched Low and High captures, main against branch | [desktop](docs/evidence/capital-interiors/desktop-before-after.jpg), [phone](docs/evidence/capital-interiors/phone-before-after.jpg); looked at by the author only |
+| Matched Low and High captures, main against branch | [desktop](docs/evidence/capital-interiors/desktop-before-after.jpg), [phone](docs/evidence/capital-interiors/phone-before-after.jpg) |
 | `capital-*`, `budget-*`, `quality` on hosted runners ([run 52895482974](https://github.com/zwend94/veyra-burning/actions/runs/52895482974), commit 52a00ca8; browser jobs do not run on the PR itself) | dispatched, result not yet recorded |
 | `gfx.cjs` | not run |
-| Independent review (`visual-critic`), pad input, physical devices | not run |
+| Independent representative visual and helm review | passed for the scope above, on runtime 52a00ca8 |
+| Pad input, physical devices | not run |
 
 Highest readings aboard, within the capital ceilings (desktop 225 draws / 1460k triangles, phone 210 / 1460k): desktop 137 draws and 1,300k triangles, phone 80 draws and 1,283k. Heap stayed at or below 215 MB in the journeys.
 
 Touch walking uses the thumb stick for a short check and the keyboard pilot for long routes; the fly-out before redocking drives the touch run through the input layer, not a thumb. The journey's helm step on desktop holds position with E, because the panel buttons cannot be clicked while the pointer is captured.
+
+## Kharuun props, environment fidelity batch 2, 2026-12-31
+
+`kharuun-scrub` (356 → 632 triangles), `redscar-spire` (232 → 706) and `glass-outcrop` (150 → 504; 2 draws) gain detail with the declared `boundsM` and box collision unchanged. The rounded refit moves the recorded X dimension by 1 mm for two assets (spire 8.571 → 8.570 m, scrub 2.204 → 2.203 m). Record: [prop fidelity](docs/ENVIRONMENT_PROP_FIDELITY.md#batch-2-applied), PR #569.
+
+- **Matched captures**, desktop (960×540) and phone (844×390, touch), Low quality, software WebGL, before on main and after on the branch, in `docs/evidence/asset-variants/kharuun-*before-after*.png`, including a phone outcrop crop. In-scene draws are identical before and after (desktop 88, 93, 86, 131; phone 89, 101, 89, 135); triangles rise by 0.9 to 2.4 thousand per view. Dunes hide most of the outcrop in the walking views.
+- **Node:** `asset-library`, `asset-shard`, `asset-catalogue-capacity`, `material-library`, `asset-places`, `kharuun-reach`, `kharuun-frontier`, `kharuun-state` exit 0; twelve tier-1 suite jobs pass. **Browser:** tier-2 `kharuun`, `kharuun2`, `kharuun-copper-interior` desktop and phone pass (4 of 4, no retries).
+- **Baseline failures, reported separately, not passes:** `tests/budget.cjs desktop` in this container shows 41 heap-only failures on main and 52 on the branch, on different views each run, with no draw, triangle, geometry or texture failure and no page error. All ceilings are unchanged. The budget test has no Kharuun surface view.
+- **Not done:** phone budget run; physical device; in-scene captures for the four batch-1 props. The independent Low review was waived by the owner; the owner’s own review confirmed the spire and scrub gains, the limited native outcrop visibility and GLB hash, primitive, draw, bounds and collider parity.
 
 ## Emberstrand harbour independent re-review — PR #558
 

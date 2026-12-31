@@ -4,9 +4,11 @@
 
 Branch `claude/zealous-sagan-e2o9id`; not merged or deployed. From the owner's playtest (helm unresponsive, poor navigation, unacceptable interiors): steered capital flight with courses and jumps, a deck minimap and deck plan with markers, and a shared interior fit-out for all fifteen hulls ([capital ships](docs/CAPITAL_SHIPS.md)); evidence in [QA](QA_REPORT.md#capital-ship-helm-deck-plan-and-interiors--2026-12-31).
 
-**Next:** the independent Low review of the [before and after captures](docs/evidence/capital-interiors/phone-before-after.jpg), the owner's playtest on their own desktop and phone, then merge on approval. Known limits: far rooms are plain until approached; the hangar bay and hull exteriors are unchanged; on desktop the helm panel buttons are not clickable while the pointer is captured (their keys work).
+**Next:** the owner's playtest on their own desktop and phone and physical-device checks (independent representative review is recorded in QA), then merge on approval. Known limits: far rooms are plain until approached; the hangar bay and hull exteriors are unchanged; on desktop the helm panel buttons are not clickable while the pointer is captured (their keys work).
 
-## Odessa's workshop interior, draft PR #556, 2026-12-30
+## Environment prop fidelity, batch 2, PR #569, 2026-12-31
+
+Kharuun scrub, Redscar spire and Glass Expanse outcrop upgraded with unchanged declared bounds and collision ([record](docs/ENVIRONMENT_PROP_FIDELITY.md#batch-2-applied), [QA](QA_REPORT.md#kharuun-props-environment-fidelity-batch-2-2026-12-31)). No independent Low review required (owner decision). Next: batch 3 (`monorail-span`, `road-deck`, `ruin-wall`); in-scene captures and budget evidence for the four batch-1 props are outstanding. Capture scripts are in `tools/capture/`.
 
 ## Elyndra: Emberstrand review fixes, merged PR #558, 2026-12-30
 
