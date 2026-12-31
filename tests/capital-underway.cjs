@@ -56,7 +56,7 @@ require('./lib.cjs').run(async p => {
   await run(1); s = await state(); p.ok(far(s.craft, s.base) < 80 && Math.abs(far(s.drawn, s.at) - far(s.craft, s.base)) < 3, 'the craft is back on the moving deck');
   await p.shot(tag + '-aboard');
   // Save and Continue: same place, heading and lever.
-  const before = await state(); await p.evaluate(() => VB.G.api.save()); 
+  const before = await state(); await p.evaluate(() => VB.G.api.save());
   const saved = await p.evaluate(() => ({ m: VB.G.flags.capitalFleet.mooring, c: VB.G.flags.capitalCommand }));
   p.ok(Math.abs(saved.c.helm.h - before.heading) < .2 && saved.m.length === 2, 'the save holds place and heading ' + JSON.stringify(saved));
 }, touch ? { w: 844, h: 390, touch: true, tap: true } : { w: 1100, h: 620 }).then(() => process.exit());

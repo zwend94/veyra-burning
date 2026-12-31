@@ -113,7 +113,7 @@ const conn2 = f => { assert.ok(f.sync('space')); const h = createCapitalHelm({ f
   assert.ok(h.keep()); const kept = g.rotation.y, at = f.berth.cap.at.clone(); f.clear();
   const again = conn2(f);
   assert.ok(Math.abs(again.h.heading - kept) < 1e-3 && f.berth.cap.at.distanceTo(at) < 1.5, 'the same place and heading');
-  assert.equal(f.berth.cap.boxes.length, 0, 'the turned hull leaves no square boxes in space'); 
+  assert.equal(f.berth.cap.boxes.length, 0, 'the turned hull leaves no square boxes in space');
   again.h.cancel(); assert.equal(f.berth.cap.group.rotation.y, 0); assert.ok(f.berth.cap.boxes.length > 10);
   // Every view: the bridge rides in the deck frame, the others stand off the live hull.
   assert.ok(again.h.start()); const cam = new THREE.PerspectiveCamera(), spot = f.berth.pl.spots.briefCapitalHelm;
