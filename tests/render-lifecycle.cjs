@@ -1,6 +1,7 @@
 // Repeated travel through every world and quality tier must not leave GPU objects behind.
 //   node tests/render-lifecycle.cjs [phone]
 // Two laps are taken after a first one that fills the shared caches; each world must hold the same objects on both.
+// phone also holds every lap to the 200 MiB Low memory target.
 (async () => {
   const phone = process.argv.includes('phone');
   const [b, p] = await require('./lib.cjs').open(phone ? { w: 844, h: 390, touch: true } : { w: 640, h: 360 }), shader = [], laps = []; let bad = 0;
@@ -31,6 +32,7 @@
     const [, a, c] = laps.map(l => l[zone]);
     // Crowds and traffic differ a little between visits; a leak of a world, a target set or a sky per lap does not fit in this.
     say(c.geometries <= a.geometries * 1.08 + 12 && c.textures <= a.textures + 8 && c.programs <= a.programs + 4 && c.heapMiB <= a.heapMiB + 6, `${zone}: ${JSON.stringify(a)} then ${JSON.stringify(c)}`);
+    if (phone) say(Math.max(...laps.map(l => l[zone].heapMiB)) <= 200, `${zone} stays within the 200 MiB Low target: ${laps.map(l => l[zone].heapMiB).join(', ')}`);
   }
   say(!shader.length && !p.errs.length, 'no shader or page errors ' + [...shader, ...p.errs].slice(0, 3).join(' | '));
   await b.close(); if (bad) process.exitCode = 1;

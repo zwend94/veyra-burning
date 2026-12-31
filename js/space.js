@@ -77,7 +77,9 @@ export const fleetDetail = createFleetDetail();
 
 // Hull meshes for every faction ship and station except Zenith. They mount on
 // the first entry to this orbit and stay until the player leaves for another
-// world, so climbing and landing at Veyra does not rebuild them.
+// world, so climbing and landing at Veyra does not rebuild them. Low gives them
+// back in the city too, where nothing of this orbit is drawn: the climb rebuilds
+// them behind its fade. Anchors, collision, docks and damage are not part of it.
 const hulls = [];
 let hullScope = null;
 export function loadSpaceHulls() {

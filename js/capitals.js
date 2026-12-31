@@ -93,7 +93,7 @@ class Ship {
     this.tor(x, y, z + len * 0.72, r * 0.76, r * 0.035, glow, { glow: 1.8, seg: 24, rs: 4 });
     for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; this.bar([x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, z], [x + Math.cos(a) * r * 1.03, y + Math.sin(a) * r * 1.03, z + len * 0.92], r * 0.08, P.b); }
   }
-  group(kit) { const g = kit.build({ mat: mats.hull, pack: 'color' }); if (g.userData.glow) g.userData.glow.userData.glow = true; return g; }
+  group(kit) { const g = kit.build({ mat: mats.hull, pack: true }); if (g.userData.glow) g.userData.glow.userData.glow = true; return g; }
   out(length, dock = null) {
     let R = 0;
     const groups = [this.F, this.A].map(k => this.group(k));
@@ -997,13 +997,12 @@ function shareHullArrays(type, model) {
       const slot = i++;
       for (const name of ['position', 'normal']) {
         const attribute = mesh.geometry.getAttribute(name), array = attribute?.array;
-        if (!(array instanceof Float32Array)) continue;
+        if (!(array instanceof Float32Array || array instanceof Int8Array)) continue;
         const key = part + ':' + slot + ':' + name;
         const prior = slots.get(key)?.deref();
-        if (prior?.length === array.length) {
+        if (prior?.length === array.length && prior.constructor === array.constructor) {
           // Bit comparison preserves every vertex and signed zero exactly.
-          const a = new Uint32Array(array.buffer, array.byteOffset, array.length);
-          const b = new Uint32Array(prior.buffer, prior.byteOffset, prior.length);
+          const bits = x => x instanceof Int8Array ? x : new Uint32Array(x.buffer, x.byteOffset, x.length), a = bits(array), b = bits(prior);
           let j = 0;
           while (j < a.length && a[j] === b[j]) j++;
           if (j === a.length) { attribute.array = prior; if (prior !== array) freeBuffer(array.buffer); continue; }

@@ -173,7 +173,7 @@ export class Kit {
       for (const q of this.l) (small(q.p) ? dL : L).push(q);
       for (const q of this.g) (small(q.p) ? dG : Gl).push(q);
     }
-    const finish = geo => freeReplaced(geo, () => { if (o.staticBuffers) indexStaticBatch(geo); if (o.pack) packSurface(geo, o.pack === 'color'); });
+    const finish = geo => freeReplaced(geo, () => { if (o.staticBuffers) indexStaticBatch(geo); if (o.pack) packSurface(geo); });
     const fill = (g, lit, glow) => {
       if (lit.length) { const geo = finish(Kit.merge(lit, o.compact)); const m = new THREE.Mesh(geo, o.mat || mats.lit); m.castShadow = o.cast !== false && !(o.compact && g !== grp); m.receiveShadow = o.receive !== false; g.add(m); g.userData.lit = m; }
       if (glow.length) {
@@ -196,9 +196,8 @@ function above(a, limit) { for (let i = 0; i < a.length; i++) if (a[i] > limit) 
 
 // Lossless to the eye and less than half the bytes: normals in 8 bits, colour in 16. A batch with boosted colours (past 1)
 // uses half floats so nothing clips. Only for finished scenery: code that later reads these arrays as floats must use getX.
-// keepNormals: hulls that share float positions and normals between liveries pack their own colour only.
-export function packSurface(geo, keepNormals = false) {
-  const n = keepNormals ? null : geo.attributes.normal, c = geo.attributes.color;
+export function packSurface(geo) {
+  const n = geo.attributes.normal, c = geo.attributes.color;
   if (n?.array instanceof Float32Array) {
     const a = new Int8Array(n.array.length); for (let i = 0; i < a.length; i++) a[i] = Math.round(n.array[i] * 127);
     geo.setAttribute('normal', new THREE.BufferAttribute(a, 3, true));
