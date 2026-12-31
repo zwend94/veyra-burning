@@ -160,14 +160,16 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
     const f = faceOf(v, _c); v.sinceHit = 0; v.faceHit[f] = 0;
     if (own) { v.by = own.vessel || (own === G.player ? G.player : own.home || own); v.byAt = G.time; }
     if (dmg > 0 && !v.angry && NAVIES.has(v.faction) && (own === G.player || own?.faction === 'player')) onEvent('provocation', v);
-    if (ordnance === 'ion' && e.type !== 'core') e.cd = Math.max(e.cd, 2.4);
     if (v.faces[f] > 0) {
       const factor = ordnance === 'ion' ? 2.6 : 1;
       const took = Math.min(v.faces[f], dmg * factor); v.faces[f] -= took; dmg -= took / factor;
       if (Math.random() < .5) flash(e.pos, e.r * .9, 0x7fc8ff, .16);
       if (v.faces[f] <= 0) { onEvent('face', v, f); audio.sfx('hit', { vol: .3 }); }
     }
-    if (ordnance === 'ion') dmg *= e.type === 'core' ? .12 : .32;
+    if (ordnance === 'ion') {
+      if (dmg > 0 && e.type !== 'core') e.cd = Math.max(e.cd, 2.4);
+      dmg *= e.type === 'core' ? .12 : .32;
+    }
     // Your crews shoot a prize to stop her, not to sink her: a blow on the hull tells mostly on what they aim at. (You, in your own craft, can still kill her.)
     if (v.prize && e.type === 'core' && dmg > 0 && own && own !== G.player && own.faction === 'player') { const s = systemOf(own.vessel || own, v, e.pos); if (s) s.hit(dmg * .5, own); dmg *= .2; }
     return dmg;
@@ -207,15 +209,19 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
   }
   const reach = (v, w) => w.range * v.profile.reach * (v.eyes ? 1 : .65) * (v.scouted ? 1.1 : 1);
   function bears(e, p, w) { _d.copy(p).sub(e.pos).normalize(); return _d.dot(e.out) > w.arc; }
+  function aimStation(v) {
+    if (!v.target?.alive || !v.target.stations || spent(v, v.target)) return null;
+    if (!v.aim?.alive || v.aim.vessel !== v.target || v.aimFocus !== v.focus) {
+      v.aim = systemOf(v, v.target, v.at);
+      v.aimFocus = v.focus;
+    }
+    return v.aim;
+  }
   function mark(e, v, w) {
     const range = reach(v, w);
     if (!w.small) {
       if (v.target?.alive && v.target.stations && !spent(v, v.target)) {
-        if (!v.aim?.alive || v.aim.vessel !== v.target || v.aimFocus !== v.focus) {
-          v.aim = systemOf(v, v.target, v.at);
-          v.aimFocus = v.focus;
-        }
-        const s = v.aim;
+        const s = aimStation(v);
         if (s && s.pos.distanceTo(e.pos) < range && bears(e, s.pos, w)) return s;
       }
       let best = null, bd = range; for (const o of foes(v)) { const d = o.at.distanceTo(e.pos) - o.shape.half.x; if (d < bd) { const s = systemOf(v, o, e.pos); if (s && bears(e, s.pos, w)) { bd = d; best = s; } } }
@@ -231,8 +237,12 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
     if ((e.cd -= dt) > 0) return;
     if (v.hold || v.struck || v.disabled || G.safe || (v.manned && (w.big ? v.volley <= 0 : !w.small && v.primaryVolley <= 0))) return;
     const manual = v.manned && e.type === 'turret' && v.primaryVolley > 0;
-    const t = manual && v.manualCraft?.alive && v.manualCraft.pos.distanceTo(e.pos) < reach(v, w) &&
-      bears(e, v.manualCraft.pos, w) ? v.manualCraft : mark(e, v, w);
+    // Manual fire follows the selected contact or the ship's forward aim, not
+    // an unrelated AI-selected opponent. Unmanned batteries keep their independent targeting.
+    const selected = !manual ? null : v.manualCraft?.alive ? v.manualCraft :
+      aimStation(v);
+    const t = manual ? (selected?.alive && selected.pos.distanceTo(e.pos) < reach(v, w) &&
+      bears(e, selected.pos, w) ? selected : null) : mark(e, v, w);
     if (t) {
       const d = t.pos.distanceTo(e.pos);
       _a.copy(t.pos).addScaledVector(t.vessel ? t.vessel.vel : t.vel || _b.set(0, 0, 0), d / w.speed * (t.vessel ? 1 : rand(.8, 1.1))).sub(e.pos).normalize();

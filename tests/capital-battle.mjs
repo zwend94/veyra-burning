@@ -108,6 +108,12 @@ console.log('PASS capital battle: fifteen hulls, sided shields, systems with con
   run(.7);
   const ionLoss = ionBefore - b.faces.reduce((n, hp) => n + hp, 0);
   assert.ok(ionLoss >= ORDNANCE.ion.damage * 2.5);
+  // An intact shield absorbs ion damage before an exposed hardware disruption.
+  const shieldedGun = battle.of(b, 'turret')[0]; b.faces.fill(b.faceMax);
+  shieldedGun.cd = 0; const shieldedHull = shieldedGun.hull;
+  shieldedGun.hit(1, battle.of(a, 'turret')[0], V3(0, 0, -1), 'ion');
+  assert.equal(shieldedGun.cd, 0);
+  assert.equal(shieldedGun.hull, shieldedHull);
   b.faces.fill(0);
   const targetGun = battle.of(b, 'turret').find(e => e.alive);
   targetGun.cd = 0;
@@ -137,4 +143,24 @@ console.log('PASS capital battle: fifteen hulls, sided shields, systems with con
   clearBolts();
   wipe();
   console.log('PASS mounted emerald volley, ion absorption and subsystem disruption, guided missiles, anti-capital torpedo and cooldown');
+}
+
+// Manual aimed primary must not silently snap to a different contact when the selected target is out of range.
+{
+  const { bolts, clearBolts } = await imp('fx.js');
+  a = add('horizon', 'player', at(0, 0));
+  b = add('horizon', 'dominion', at(0, -8000));
+  const unrelated = add('horizon', 'dominion', at(1000, -80));
+  b.hold = unrelated.hold = true;
+  battle.setHot(true);
+  a.manned = true; a.target = b;
+  run(3); clearBolts();
+  for (const gun of battle.of(a, 'turret')) gun.cd = 0;
+  a.primaryVolley = .65;
+  run(.05);
+  const fired = bolts.filter(shot => shot.on && shot.core && shot.own.vessel === a);
+  assert.ok(fired.length, 'valid forward mounts still fire: '+JSON.stringify({alive:a.alive,manned:a.manned,hot:battle.hot,turrets:battle.of(a,'turret').map(e=>({cd:e.cd,out:e.out.toArray(),alive:e.alive})),q:a.q.toArray()}));
+  assert.ok(fired.every(shot => shot.v.clone().normalize().dot(V3(0, 0, -1)) > .95), 'all manual shots follow the forward bore rather than the unrelated lateral hull');
+  clearBolts(); wipe();
+  console.log('PASS manual target isolation: an out-of-range selection cannot snap firing toward a different hull');
 }
