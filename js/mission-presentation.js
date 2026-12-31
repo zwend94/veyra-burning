@@ -4,7 +4,7 @@
 // Classes, in precedence order for a tie: Convergence beats a generic campaign class.
 //   main        the Veyra campaign chapters (and the prologue)
 //   act         a world's own act campaign (Kharuun, Elyndra, Chandra, Habes ...)
-//   convergence the Convergence chapters (docs/CONVERGENCE.md), jobs named cv_*
+//   convergence the Convergence chapters (docs/CONVERGENCE.md), jobs named cv_*, and the books that follow it (docs/GALACTIC_SAGA.md), sg_*
 //   side        every other job, quest, calling, street event or errand
 export const MISSION_CLASSES = Object.freeze({
   main: Object.freeze({ id: 'main', label: 'Main campaign', short: 'Campaign', compact: 'Main', color: '#B78AFF', order: 0 }),
@@ -38,8 +38,8 @@ export const MISSION_FILTERS = Object.freeze([
 ]);
 export const filterAdmits = (filterId, cls) => (MISSION_FILTERS.find(f => f.id === filterId) || MISSION_FILTERS[0]).classes.includes(cls);
 
-// Convergence jobs carry the cv_ prefix (convergence.js); that is the one authority.
-export const isConvergenceKind = kind => typeof kind === 'string' && kind.startsWith('cv_');
+// Convergence jobs carry the cv_ prefix (convergence.js) and the books that follow it sg_ (saga-books.js); that is the one authority.
+export const isConvergenceKind = kind => typeof kind === 'string' && (kind.startsWith('cv_') || kind.startsWith('sg_'));
 
 // A running job of this kind. A world campaign step is class "act"; a job inside it is not.
 export function classifyJob(kind) { return isConvergenceKind(kind) ? 'convergence' : 'side'; }

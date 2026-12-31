@@ -17,7 +17,12 @@ float rn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
 return mix(mix(mix(rh(i),rh(i+vec3(1,0,0)),f.x),mix(rh(i+vec3(0,1,0)),rh(i+vec3(1,1,0)),f.x),f.y),
 mix(mix(rh(i+vec3(0,0,1)),rh(i+vec3(1,0,1)),f.x),mix(rh(i+vec3(0,1,1)),rh(i+vec3(1,1,1)),f.x),f.y),f.z);}
 // one octave, faded to its mean once a cell is down to a few pixels
-float ro(vec3 p,float k){vec3 q=p*k;float px=length(fwidth(q));return mix(rn(q),.5,smoothstep(.3,.9,px));}`)
+float ro(vec3 p,float k){
+vec3 q=p*k;float px=length(fwidth(q));float fade=smoothstep(.3,.9,px);
+// At fade=1 the original mix is exactly .5. Skip the noise instead of evaluating it.
+if(fade>=1.)return .5;
+return mix(rn(q),.5,fade);
+}`)
     .replace('#include <color_fragment>', `#include <color_fragment>
 float rBroad=ro(vRP,2.3),rMid=ro(vRP,7.),rFine=ro(vRP,22.);
 float rRidge=1.-abs(2.*ro(vRP+rBroad*.35,4.2)-1.);
@@ -32,4 +37,4 @@ roughnessFactor=clamp(roughnessFactor-rVein*.4,.3,1.);`)
 {vec3 p=-vViewPosition,sx=dFdx(p),sy=dFdy(p),r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);
 vec3 g=sign(det)*(dFdx(rHeight)*r1+dFdy(rHeight)*r2);normal=normalize(abs(det)*normal-g);}`);
 };
-rockMaterial.customProgramCacheKey = () => 'rock-finish-1';
+rockMaterial.customProgramCacheKey = () => 'rock-finish-2';
