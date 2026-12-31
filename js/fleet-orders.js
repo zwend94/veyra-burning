@@ -10,6 +10,7 @@ import { deck } from './capital-frame.js';
 import * as R from './rpg.js';
 import { ui as screen } from './ui.js';
 import { record } from './orbit-battles.js';
+import { VEH } from './ships.js';
 
 const FLAG_ORDERS = { hold: 'Keep her course', attack: 'Attack the marked target', patrol: 'Patrol the area', defend: 'Hold here', retreat: 'Withdraw' };
 const SIDES = { kindling: 'The Kindling', dominion: 'The Dominion', crown: 'The Crown', pirate: 'The raiders' };
@@ -55,8 +56,26 @@ export function createFleetOrders({ fleet, helm, facility, ui, release = () => {
   const escorts = () => say('Escort orders', 'Fleet command', '', [{ t: 'All escorts', f: go(() => say('All escorts', 'Orders', '', list(FLEET_ORDERS, null, k => order(k)), escorts)) }, ...fleet.own.slice(1).map(v => ({ t: v.name, note: `${className(v)}, hull ${Math.round((v.hullShare ?? 1) * 100)}% · ${FLEET_ORDERS[v.order]}`, f: go(() => say(v.name, 'Orders', '', list(FLEET_ORDERS, v.order, k => order(k, v.ref)), escorts)) }))]);
   function order(key, ref = null) { if (key === 'rally') fleet.rally(null); fleet.setOrder(key, ref); if (['attack', 'flank'].includes(key)) fleet.engage(); }
   const flagship = () => say('Flagship', 'Orders for the watch', 'What the watch does with the ship while you are away from the wheel.', list(FLAG_ORDERS, fleet.order, k => fleet.setOrder(k, fleet.flag.ref)));
-  const fighters = () => say('Fighter orders', 'Flight deck', fleet.own.filter(v => v.wing.length).map(v => `${v.name}: ${tally(v.wing)}.`).join(' '), list(FIGHTER_ORDERS, fleet.flag.wingOrder, k => { fleet.setWing(k); if (k === 'attack') fleet.engage(); }));
-  const tally = wing => { const n = {}; for (const f of wing) n[f.k] = (n[f.k] || 0) + 1; return Object.entries(n).map(([k, c]) => `${c} ${FIGHTER_ROLES[k].name.toLowerCase()}${c > 1 && !/craft$/.test(FIGHTER_ROLES[k].name) ? 's' : ''}`).join(', '); };
+  function fighters() {
+    const decks = fleet.own.filter(v => v.wing.length);
+    say('Fighter orders', 'Flight deck', '', [
+      ...decks.map(v => ({ t: v.name, note: `${v.wing.filter(f => f.up).length} of ${v.wing.length} flying`, f: go(() => fighterDeck(v)) })),
+      ...list(FIGHTER_ORDERS, fleet.flag.wingOrder, k => { fleet.setWing(k); if (k === 'attack') fleet.engage(); }),
+    ]);
+  }
+  function fighterDeck(v) {
+    say(v.name, 'Flight deck', 'Select a fighter to launch or recall it.', v.wing.map(f => {
+      const personal = f.craft === G.ship;
+      const note = personal ? 'Player aircraft' : f.out ? 'Deployed' : `Berthed · ${Math.round((f.hp ?? 1) * 100)}% hull`;
+      return { t: f.craft ? VEH[f.craft].name : FIGHTER_ROLES[f.k].name, note, off: personal || f.out && !f.up, f: go(() => fighterOrder(v, f)) };
+    }), fighters);
+  }
+  function fighterOrder(v, f) {
+    say(f.craft ? VEH[f.craft].name : FIGHTER_ROLES[f.k].name, v.name, '', [
+      { t: f.up ? 'Recall' : 'Launch', f: () => told(f.up ? fleet.recallFighter(v.ref, f.id) : fleet.launchFighter(v.ref, f.id),
+        'Flight operations are unavailable. Check the hangar, combat readiness and local fighter limit.') },
+    ], () => fighterDeck(v));
+  }
   return { open, courses, ready, actions };
 }
 

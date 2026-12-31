@@ -5,6 +5,7 @@ import { G, V3, rand, clamp } from './core.js';
 import { spawnShips, hostile, removeEnts, COL } from './combat.js';
 import { bolt } from './fx.js';
 import { audio } from './audio.js';
+import { VEH } from './ships.js';
 import { FIGHTER_ROLES, FIGHTER_ORDERS } from './capital-command.js';
 
 // What each side flies for a role; whoever is not listed flies the catalogue's own craft.
@@ -17,20 +18,28 @@ export function createWings({ battle, onLost = () => {}, onHome = () => {}, onLa
   const mouthOf = (v, out) => { const m = v.berth ? v.berth.cap.dock.mouth : v.lease?.mouth; out.set(...(m || [v.shape.mid.x, v.shape.mid.y - v.shape.half.y - 14, v.shape.z(.7)])); if (m) out.y += 13; return v.group.localToWorld(out); };
   const flying = v => { let n = 0; for (const x of up.values()) if (x.v === v) n++; return n; };
   const sideUp = f => { let n = 0; for (const x of up.values()) if (x.v.faction === f) n++; return n; };
-  const ready = v => v.wing.filter(r => !r.up && !r.lost && (r.rest || 0) <= G.time);
+  const ready = v => v.wing.filter(r => !r.up && !r.out && !r.lost && (!r.craft || r.craft !== G.ship) && (r.rest || 0) <= G.time);
   const canFly = v => v.alive && !v.disabled && !v.struck && (v.hangar ?? 1) > 0;
 
-  function launch(v) {
-    const rec = ready(v)[0]; if (!rec || !canFly(v)) return null;
-    const role = FIGHTER_ROLES[rec.k], type = TYPES[v.faction]?.[rec.k] || role.type, at = mouthOf(v, V3()), out = v.lease?.mouth || v.berth ? 1 : -1;
+  function launch(v, id = null) {
+    const rec = ready(v).find(row => id === null || row.id === id);
+    if (!rec || !canFly(v) || sideUp(v.faction) >= (v.faction === 'player' ? wingLimit() : Math.ceil(wingLimit() * .8))) return null;
+    const role = FIGHTER_ROLES[rec.k], type = rec.craft || TYPES[v.faction]?.[rec.k] || role.type, at = mouthOf(v, V3()), out = v.lease?.mouth || v.berth ? 1 : -1;
     _a.set(0, 0, 1).applyQuaternion(v.q); if (out < 0) _a.set(0, -.4, -1).applyQuaternion(v.q);
-    const [e] = spawnShips(type, v.faction, 1, at.addScaledVector(_a, 24), { name: role.name, skill: role.skill, spread: 0, face: at.clone().addScaledVector(_a, 100) });
+    const [e] = spawnShips(type, v.faction, 1, at.addScaledVector(_a, 24), { name: rec.craft ? VEH[type].name : role.name, loadout: rec.craft ? G.fleet?.[type] : null, skill: role.skill, spread: 0, face: at.clone().addScaledVector(_a, 100) });
     if (!e) return null;
     e.keep = true; e.craftRole = role; e.home = v; e.rec = rec; e.angry = !!v.angry;
     e.vel.copy(v.vel).addScaledVector(_a, 55); e.hull = Math.max(1, e.hullMax * (rec.hp ?? 1)); e.choose = choose; e.torp = rand(2, 6);
     rec.up = true; rec.out = true; up.set(e, { v, rec }); onLaunch(v, rec, e);
     if (at.distanceTo(G.cam.position) < 900) audio.sfx('skip', { vol: .25, pitch: 1.5 });
     return e;
+  }
+  function recall(v, id) {
+    for (const [e, flight] of up) if (flight.v === v && flight.rec.id === id) {
+      e.homing = true;
+      return true;
+    }
+    return false;
   }
   // Orders. `up` keeps the wing in the air; recall and retreat bring it home and keep it there.
   function order(v, key) { if (!FIGHTER_ORDERS[key]) return false; v.wingOrder = key; v.sortie = key !== 'recall' && key !== 'retreat'; return true; }
@@ -104,5 +113,5 @@ export function createWings({ battle, onLost = () => {}, onHome = () => {}, onLa
   }
   // Everyone back aboard at once: the fight is over or the sky is being put away.
   function stow() { for (const e of [...up.keys()]) { home(e, false); removeEnts([e]); } for (const v of battle.vessels) v.sortie = false; }
-  return { launch, order, update, stow, flying, ready, mouthOf, up, get count() { return up.size; }, tally: v => ({ up: flying(v), ready: v.wing.length - flying(v), all: v.wing.length }) };
+  return { launch, recall, order, update, stow, flying, ready, mouthOf, up, get count() { return up.size; }, tally: v => ({ up: flying(v), ready: v.wing.length - flying(v), all: v.wing.length }) };
 }

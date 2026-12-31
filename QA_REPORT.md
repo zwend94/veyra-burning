@@ -2156,3 +2156,7 @@ The check counts garbage the browser has not collected yet, so both versions cro
 **Globe painting.** The climb from Veyra to Chandra created 1,413 MB of short-lived memory, about 970 MB of it painting Veyra's globe. The noise functions no longer allocate, and the trip creates 561 MB. All seven painters give bit-identical output over 60,000 points. This did not settle the heap check above.
 
 **Zenith.** Exception: this adds no gameplay feature.
+
+## Owned fighter berths
+
+Native fleet, save and combat suites passed. Desktop and 844 × 390 touch in software Chromium commissioned eight owned fighters into three ship hangars, excluded a full transfer destination, moved the selected identity at no charge, boarded and recovered a personally flown fighter through the standard dock control, and checked its 83% hull and assignments in the Format-2 slot. The browser fixture staged the player at the approach. The moving-deck regression and deployed AI casualties through the full Waterline loop remain integration checks. Hardware budgets remain unmeasured.

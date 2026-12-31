@@ -32,8 +32,8 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   const orbit = () => berth && state.zone === berth.pl.zone;
   const mine = () => own.filter(v => v.alive);
   const vesselOf = ref => own.find(v => v.ref === ref) || null;
-  const recs = kit => (kit?.wing || []).map(f => ({ id: f.id, k: f.k, hp: f.hp ?? 1 }));
-  const settle = ref => { for (const f of C.vesselKit(C.capitalCommand(state), ref)?.wing || []) if (f.out) C.fighterOut(state, ref, f.id, false); };
+  const recs = kit => (kit?.wing || []).map(f => ({ id: f.id, k: f.k, craft: f.craft, hp: f.hp ?? 1, out: f.pilot === true }));
+  const settle = ref => { for (const f of C.vesselKit(C.capitalCommand(state), ref)?.wing || []) if (f.out && !f.pilot) C.fighterOut(state, ref, f.id, false); };
   // The player died or was put back on a deck in this same orbit, and every small thing in the sky is swept up. The fight
   // is not over: ships keep their wounds and man their guns again on the next frame, fighters start from their decks.
   function sweep() {
@@ -77,7 +77,28 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   function stowWing(v) { for (const [e, x] of [...wings.up]) if (x.v === v) { x.rec.hp = clamp(e.hull / e.hullMax, .05, 1); wingHome(v, x.rec); wings.up.delete(e); removeEnts([e]); } }
   // Another ship was bought, sold, repaired or refitted: read the ledger again. The caller keeps the live state first.
   function reread() { if (!flag) return; helm.refit?.(); const live = battle.hot; if (live) return; const at = new Map(own.slice(1).map(v => [v.ref, [v.at.clone(), v.heading]])); for (const v of [...own]) { stowWing(v); battle.remove(v); } own = []; const held = berth; muster(); berth = held; while (queue.length && battle.vessels.length < hullLimit()) { const count = own.length; join(); if (own.length === count) break; const v = own.at(-1), was = at.get(v.ref); if (was) { v.at.copy(was[0]); v.heading = was[1]; } } }
-  function keep() { if (current()) for (const v of own) if (v.alive && (v.stations || v.saved)) { const s = battle.shares(v), old = C.vesselKit(C.capitalCommand(state), v.ref)?.dmg || {}; if (JSON.stringify(s) !== JSON.stringify(old)) C.keepDamage(state, v.ref, s); } }
+  function syncWings() {
+    const command = C.capitalCommand(state);
+    for (const v of own) {
+      const prior = new Map(v.wing.map(row => [row.id, row]));
+      v.wing = recs(C.vesselKit(command, v.ref)).map(row => {
+        const old = prior.get(row.id);
+        if (old?.up) return old;
+        return { ...row, rest: old?.rest };
+      });
+    }
+  }
+  function keep() {
+    if (!current()) return;
+    const command = C.capitalCommand(state);
+    for (const v of own) if (v.alive && (v.stations || v.saved)) {
+      const s = battle.shares(v), old = C.vesselKit(command, v.ref)?.dmg || {};
+      if (JSON.stringify(s) !== JSON.stringify(old)) C.keepDamage(state, v.ref, s);
+    }
+    for (const [e, flight] of wings.up) {
+      if (e.alive && flight.v.ref != null && flight.rec.craft) C.fighterOut(state, flight.v.ref, flight.rec.id, true, e.hull / e.hullMax);
+    }
+  }
   function wingHome(v, rec) { if (v.ref != null && current()) C.fighterOut(state, v.ref, rec.id, false, rec.hp); }
   function wingLost(v, rec) { if (v.ref == null || !current()) return; const back = C.loseFighter(state, v.ref, rec.id); say(`${C.FIGHTER_ROLES[rec.k].name} lost.${back ? ` The rescue wing brought the pilot home (${back} cr).` : ''}`, 'bad'); }
 
@@ -111,6 +132,8 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     if (v === flag) { order = v.order = key; chosen = true; } else { v.order = key; C.orderEscort(state, ref, key); }
     return true;
   }
+  const launchFighter = (ship, id) => Boolean(battle.hot && vesselOf(ship) && wings.launch(vesselOf(ship), id));
+  const recallFighter = (ship, id) => Boolean(vesselOf(ship) && wings.recall(vesselOf(ship), id));
   const setForm = key => C.setFleet(state, 'form', key) && !!(form = key);
   const setFocus = key => C.setFleet(state, 'focus', key) && !!(focus = key);
   const setWing = (key, ref = null) => { let n = 0; for (const v of own) if (v.alive && v.wing.length && (ref == null || v.ref === ref)) n += wings.order(v, key) ? 1 : 0; return n; };
@@ -336,7 +359,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     return { dx: flag.goal.x - flag.at.x, dz: flag.goal.z - flag.at.z, want: flag.want, face: flag.face ?? undefined };
   }
   const report = () => ({ hot: battle.hot, flag, mark, focus, form, order, own: own.map(v => v), queue: queue.length, side: flag ? battle.broadside(flag) : null, wings: own.reduce((n, v) => { const t = wings.tally(v); n.up += t.up; n.all += t.all; return n; }, { up: 0, all: 0 }), objective: objective(), board: boardable(), wreck: wreck(), party, strength: [strength(mine()), strength(enemies())] });
-  return { sweep, battle, wings, update, keep, report, setOrder, setForm, setFocus, setWing, setMark, cycle, broadside, engage, provoke, contacts, enemies, offers, begin, abandon, objective, board, boardable, salvage, wreck, reread, refit, pilot, strike, mine,
+  return { sweep, battle, wings, update, keep, report, launchFighter, recallFighter, syncWings, setOrder, setForm, setFocus, setWing, setMark, cycle, broadside, engage, provoke, contacts, enemies, offers, begin, abandon, objective, board, boardable, salvage, wreck, reread, refit, pilot, strike, mine,
     rally(p) { rally = p ? p.clone() : null; }, power: () => (flag ? (flag.alive ? flag.power : 0) : 1), pushOut: (p, r) => battle.pushOut(p, r),
     get flag() { return flag; }, get own() { return own; }, get mark() { return mark; }, get action() { return action; }, get guard() { return guard; }, get party() { return party; }, get order() { return order; }, get hot() { return battle.hot; } };
 }
