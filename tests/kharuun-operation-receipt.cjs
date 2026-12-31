@@ -3,9 +3,10 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { open } = require('./lib.cjs');
+const phone = process.argv.includes('phone');
 
 (async () => {
-  const [browser, page] = await open({ w: 1280, h: 800, freePointer: true, init: [() => {
+  const [browser, page] = await open({ w: phone ? 844 : 1280, h: phone ? 390 : 800, touch: phone, tap: phone, freePointer: true, init: [() => {
     if (localStorage.getItem('veyra-burning-2-slot1')) return;
     localStorage.setItem('veyra-burning-set', JSON.stringify({ quality: 0 }));
     localStorage.setItem('veyra-burning-2-slot1', JSON.stringify({
@@ -22,9 +23,11 @@ const { open } = require('./lib.cjs');
       },
     }));
   }] });
+  const use = locator => phone ? locator.tap() : locator.click();
   try {
-    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await use(page.getByRole('button', { name: 'Continue', exact: true }));
     await page.addScriptTag({ path: path.join(__dirname, 'bot.js') });
+    if (phone) await page.addScriptTag({ path: path.join(__dirname, 'touchbot.js') });
     await page.addScriptTag({ path: path.join(__dirname, 'pilot.js') });
     await page.settleScene();
     const getState = () => page.evaluate(() => ({
@@ -40,7 +43,8 @@ const { open } = require('./lib.cjs');
       return { result, pos: P.pos.toArray(), prompt: B.prompt() };
     }, { point, prompt }).then(row => assert.ok(row.result, JSON.stringify({ point, prompt, ...row })));
     const act = async () => {
-      await page.keyboard.press('KeyE');
+      if (phone) await page.locator('.tb[data-act=act]').tap();
+      else await page.keyboard.press('KeyE');
       await page.sim(.25);
       await page.waitForTimeout(350);
     };
@@ -63,9 +67,9 @@ const { open } = require('./lib.cjs');
     const witnesses = receipt.getByRole('button', { name: /Put the ledger under local witness/ });
     for (let i = 0; i < 6 && !await witnesses.isVisible(); i++) {
       const next = receipt.getByRole('button', { name: 'Next', exact: true });
-      if (await next.isVisible()) await next.click();
+      if (await next.isVisible()) await use(next);
     }
-    await witnesses.click();
+    await use(witnesses);
     const done = await getState();
     assert.equal(done.dispatch?.settlement, 'witnesses');
     assert.equal(done.dispatch?.ended, true);
@@ -73,14 +77,15 @@ const { open } = require('./lib.cjs');
     await page.sim(.5);
     await act();
     assert.equal((await getState()).credits, done.credits, 'repeat interaction cannot pay twice');
+    if (phone) assert.ok(await page.evaluate(() => B.used.stick > 0), 'real touch walking control used');
     await page.reload();
-    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await use(page.getByRole('button', { name: 'Continue', exact: true }));
     await page.settleScene();
     const restored = await getState();
     assert.equal(restored.dispatch?.settlement, 'witnesses');
     assert.equal(restored.credits, done.credits);
     assert.equal(page.errs.length, 0);
-    console.log('PASS staged berth receipt: ordinary walk, witness choice, one reward and Continue');
+    console.log('PASS staged berth receipt '+(phone?'touch profile':'desktop')+': ordinary walk, witness choice, one reward and Continue');
   } finally {
     await browser.close();
   }
