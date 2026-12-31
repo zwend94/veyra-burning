@@ -56,6 +56,14 @@ Design notes. The first spire pass looked like stacked lumps with loose scree. F
 - Matched captures, same cameras and settle time: isolated sheets and in-scene Low views at 24 m (spire), 15 m (outcrop) and 5 m (scrub) in `docs/evidence/asset-variants/kharuun-*before-after*.png`. In-scene draws are identical before and after (88, 93, 86 and 131 in the four capture views); triangles rise by 0.9 to 2.4 thousand.
 - The outcrop gain is small at this distance, because dunes hide most of it. The spire gain is clear. These are software-rendered captures reviewed by the author only; the independent Low review is not done.
 
+## Capture scripts
+
+Committed so the next batch reuses them (run from a checkout of the revision being captured, with `VB_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium` and `SHOTDIR` set; run once on a main worktree and once on the branch with different tags):
+
+- `tools/capture/asset-sheet.cjs REPO TAG id1,id2`: isolated renders with a fixed camera and lights; prints triangles, calls and size. Refresh the manifest first (`node tools/update-asset-manifest.mjs`), because the asset library checks sha and bytes.
+- `tools/capture/kharuun-prop-views.cjs REPO TAG [phone]`: four fixed in-scene Kharuun views with draws, kilotriangles and heap.
+- `tools/capture/kharuun-prop-angles.cjs REPO TAG`: eight approach angles around the outcrop and spire, because a single camera can sit behind a dune and show nothing (the first outcrop capture did).
+
 ## Queue for batch 3 (not started)
 
 3. `monorail-span` (322 tris, repeated along X): generator in `tools/build-city-assets.mjs` or the metro builder; keep the 16 m span and 7.12 m deck top. It feeds the unchanged metropolitan triangle allowances, so check the metro detail test first.
