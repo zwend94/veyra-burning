@@ -55,6 +55,10 @@ PR #591 merged `a105cf64`; production READY and entire tested tree matches. Movi
 
 Merged PR #562 at 0c2c0942, production READY: `js/orbit-interiors.js` gives the seventeen tender and lighter facilities distinct interiors ([design](docs/FLEET_ORBIT.md#station-interiors), [evidence](QA_REPORT.md#orbital-station-interiors--pr-562-2026-12-31)). The shared dock builder, player capital ships and budget limits are unchanged. Prior Crown and Marrowlight fixture blockers corrected: both full exact optimized ordinary desktop/touch jobs pass; the all-station browser suite also passes 25 assertions, including collision/prompt coverage across 17 facilities and five actual out-and-back room walks. Crown High render-only occlusion lowers the exact room from 1,461,776 to 1,206,832 triangles with 14 pixel-identical desktop High / phone Low pairs and zero page errors; see QA. Physical-device and hardware verification remain open. Exact hosted validation and post-merge main acceptance passed. Batch 1 (Zenith) merged in PR #549. Still to do from the audit: Kharuun frontier places, Elyndra's repeated layouts, the Chandra watershed hamlet, dark and sparse Veyra interiors.
 
+## Player fleet commissioning
+
+The Squadron page can assign and transfer an existing owned capital hull at no charge. Explicit formations follow the top-level flagship's command tree and planetary passage. Unassigned older escort purchases retain shared squadron behavior. No deployed or production status is implied. The next increment connects existing owned fighter hulls to the same command roster.
+
 ## Grand Battle I delivery checklist
 
 - [x] Recovered the Waterline runtime and fleet engine merged in #587 and #591.
@@ -64,6 +68,7 @@ Merged PR #562 at 0c2c0942, production READY: `js/orbit-interiors.js` gives the 
 - [x] Local orbital, atmospheric and ground casualties keep their original slots across departure and Continue. Hadda and the tactical orders offer a confirmed withdrawal. Ground orders cover the relief position, regroup and hold fire.
 - [ ] Complete full 3D capital control, and verify fighter recovery, retreat and interruption on the final exact build; the linked physical blockade and losses are implemented but this broader acceptance remains open.
 - [x] Independent pilots can fly beside the relief cutter and engage an inspection cutter. Fleet orders are available in orbit without owning a flagship.
+- [x] Hadda can enlist a ground participant directly while the relief route is supplied. Early Mast control reduces the projected picket. The operation registry identifies the commander and victory objectives, and partial delivery has a distinct once-only receipt.
 - [ ] Verify the captain's complete route from Hadda through the owned blockade, fighter recovery and debrief. Verify the independent route through Dry Measure and Hadda.
 - [ ] Verify all paths and thresholds on the exact reconciled build, then hand the release to Dot. Milestone 7 starts after full 6B acceptance.
 

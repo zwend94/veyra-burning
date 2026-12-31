@@ -95,3 +95,55 @@ for (const [hull, escorts] of [['sentinel', [0, 0, 0, 0]], ['aegis', [1, 0, 0, 0
 const plain = C.capitalProfile('ark'), full = C.capitalProfile('ark', ['armour', 'engines', 'batteries', 'jamming']);
 assert.ok(full.toughness > plain.toughness && full.heavy > plain.heavy && full.jam > plain.jam && full.shield === plain.shield);
 console.log('PASS capital command: tier, fighter and escort limits, atomic purchases, modules, damage, losses, supplies and hostile-save cleaning');
+
+{
+  // Commission canonical owned hulls without adding or charging for an escort.
+  const s = state('horizon');
+  for (const ref of ['resolute', 'sentinel', 'bastion', 'ark', 'wayfarer']) s.flags.capitalFleet.owned[ref] = { owned: true };
+  const starting = s.credits;
+  assert.ok(C.fitModule(s, 'sentinel', 'flak', yard).ok);
+  C.keepDamage(s, 'sentinel', { core: .7 });
+  const afterFit = s.credits;
+  assert.ok(afterFit < starting);
+  assert.ok(C.assignEscort(s, 'resolute', 'horizon').ok);
+  assert.ok(C.assignEscort(s, 'sentinel', 'resolute').ok);
+  assert.ok(C.assignEscort(s, 'bastion', 'horizon').ok);
+  assert.equal(C.assignEscort(s, 'wayfarer', 'resolute').ok, false);
+  assert.equal(C.assignEscort(s, 'sentinel', 'resolute').ok, false);
+  assert.equal(C.assignEscort(s, 'resolute', 'sentinel').ok, false);
+  assert.equal(C.assignEscort(s, 'ark', 'ark').ok, false);
+  assert.equal(C.assignEscort(s, 'colossus', 'ark').ok, false);
+  assert.deepEqual(C.sailingEscorts(s).map(e => [e.id, e.commander]),
+    [['resolute','horizon'],['sentinel','resolute'],['bastion','horizon']]);
+  assert.equal(C.capitalCommand(s).escorts, undefined);
+  assert.equal(s.credits, afterFit);
+  assert.ok(C.assignEscort(s, 'sentinel', 'horizon').ok);
+  assert.ok(C.assignEscort(s, 'sentinel', null).ok);
+  assert.ok(C.assignEscort(s, 'sentinel', 'resolute').ok);
+  assert.deepEqual(C.vesselKit(C.capitalCommand(s), 'sentinel'), { mods: ['flak'], dmg: { core: .7 } });
+
+  // A different flagship selects its own branch and leaves the old crews assigned.
+  s.flags.capitalFleet.active = 'ark';
+  assert.deepEqual(C.sailingEscorts(s), []);
+  assert.ok(C.assignEscort(s, 'horizon', 'ark').ok);
+  assert.deepEqual(C.sailingEscorts(s).map(e => e.id), ['horizon', 'resolute', 'sentinel', 'bastion']);
+  const stable = JSON.parse(JSON.stringify(s.flags));
+  const damaged = { ...s.flags.capitalCommand, links: [...s.flags.capitalCommand.links,
+    { ship: 'sentinel', commander: 'ark' }, { ship: 'ark', commander: 'sentinel' },
+    { ship: 'frigate', commander: 'ark' }] };
+  assert.deepEqual(C.cleanCapitalCommand(damaged, stable.capitalFleet).links, stable.capitalCommand.links);
+  s.flags = upgrade(clone(stow({ v: 2, story: 3, ship: 'kestrel', credits: s.credits, flags: stable })), VEH).flags;
+  assert.deepEqual(C.capitalCommand(s).links, stable.capitalCommand.links);
+  const travelling = C.sailingEscorts(s).map(e => e.id);
+  assert.ok(S.relocateCapital(s, 'kharuun-orbit', travelling));
+  assert.equal(S.capitalStoredLocation(s, 'sentinel'), 'kharuun-orbit');
+  assert.equal(S.capitalStoredLocation(s, 'wayfarer'), 'space');
+  assert.deepEqual(C.sailingEscorts(s).map(e => e.id), travelling);
+  assert.ok(S.relocateCapital(s, 'space', travelling));
+  assert.ok(C.loseEscort(s, 'sentinel'));
+  assert.equal(C.vesselHull(s, 'sentinel'), 'sentinel');
+  assert.equal(C.vesselKit(C.capitalCommand(s), 'sentinel').dmg.core, 0);
+  assert.ok(C.repairVessel(s, 'sentinel', yard).ok);
+  assert.ok(C.assignEscort(s, 'sentinel', 'resolute').ok);
+}
+console.log('PASS existing hull commissioning, nested limits, transfers, ownership and wreck recovery');

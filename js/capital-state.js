@@ -204,15 +204,24 @@ export function cleanCapitalLockers(value, fleet) {
   }
   return out;
 }
-export function relocateCapital(state,zone) {
+export function relocateCapital(state,zone,sailing=[]) {
   if(!plain(state?.flags)||!CAPITAL_ZONES.includes(zone)||!activeCapital(state)||zone===capitalLocation(state))return false;
-  const next=capitalFleet(state),h=next.owned[next.active];delete next.mooring;delete next.zone;delete h.zone;delete h.meal;delete h.harvest;h.wear=Math.min(9,(h.wear||0)+1);if(zone!==CAPITAL_HOME_ZONE){next.zone=zone;next.owned[next.active].zone=zone;}state.flags.capitalFleet=next;return true;
+  const from=capitalLocation(state),next=capitalFleet(state);
+  delete next.mooring;delete next.zone;
+  for(const id of new Set([next.active,...sailing])){
+    if(!Object.hasOwn(next.owned,id)||capitalStoredLocation(state,id)!==from)continue;
+    const h=next.owned[id];delete h.zone;delete h.meal;delete h.harvest;
+    h.wear=Math.min(9,(h.wear||0)+1);
+    if(zone!==CAPITAL_HOME_ZONE)h.zone=zone;
+  }
+  if(zone!==CAPITAL_HOME_ZONE)next.zone=zone;
+  state.flags.capitalFleet=next;return true;
 }
 export const capitalYard=facility=>!!ORBITS.get(facility?.zone)?.yards.includes(facility.id);
 export const capitalStoredLocation=(state,id)=>capitalFleet(state).owned[id]?.zone||CAPITAL_HOME_ZONE;
 export function capitalDeploymentOffer(state,id,facility){
   const fleet=capitalFleet(state),owned=Object.hasOwn(fleet.owned,id);
-  const why=!owned||!CAPITAL_AVAILABLE.includes(id)?'Not owned.':!capitalYard(facility)?'Use a public shipyard.':fleet.active===id?'Already deployed.':capitalStoredLocation(state,id)!==facility.zone?'Stored in another orbit.':state.prologueActive||state.flags?.prologue?'Unavailable during the opening.':'';
+  const why=!owned||!CAPITAL_AVAILABLE.includes(id)?'Not owned.':!capitalYard(facility)?'Use a public shipyard.':fleet.active===id?'Already deployed.':state.flags?.capitalCommand?.hulls?.[id]?.dmg?.core===0?'Repair this hull first.':capitalStoredLocation(state,id)!==facility.zone?'Stored in another orbit.':state.prologueActive||state.flags?.prologue?'Unavailable during the opening.':'';
   return {ok:!why,why};
 }
 export function deployCapital(state,id,facility){

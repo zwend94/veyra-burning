@@ -24,18 +24,22 @@ const made = new Map(), pick = new THREE.Color(), dark = new THREE.Color(), ligh
 
 function gather(root, bins) {
   root.updateMatrixWorld(true);
+  const at = new Array(9), nn = new Array(9), cc = new Array(9);
   root.traverse(m => {
     if (!m.isMesh || !m.geometry?.attributes.position) return;
     const g = m.geometry, p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, ix = g.index, glow = !!m.material.isMeshBasicMaterial;
     if (m.material.transparent) return;
     const flat = m.material.color || new THREE.Color(1, 1, 1), normal = new THREE.Matrix3().getNormalMatrix(m.matrixWorld), v = new THREE.Vector3(), bin = bins[glow ? 1 : 0], count = ix ? ix.count : p.count;
     for (let t = 0; t + 2 < count; t += 3) {
-      const at = [], nn = [], cc = [];
       for (let k = 0; k < 3; k++) {
-        const i = ix ? ix.getX(t + k) : t + k;
-        v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); at.push(v.x, v.y, v.z);
-        if (n) { v.fromBufferAttribute(n, i).applyMatrix3(normal).normalize(); nn.push(v.x, v.y, v.z); } else nn.push(0, 1, 0);
-        if (c) cc.push(c.getX(i), c.getY(i), c.getZ(i)); else cc.push(flat.r, flat.g, flat.b);
+        const i = ix ? ix.getX(t + k) : t + k, j = k * 3;
+        v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld);
+        at[j] = v.x; at[j + 1] = v.y; at[j + 2] = v.z;
+        if (n) v.fromBufferAttribute(n, i).applyMatrix3(normal).normalize(); else v.set(0, 1, 0);
+        nn[j] = v.x; nn[j + 1] = v.y; nn[j + 2] = v.z;
+        cc[j] = c ? c.getX(i) : flat.r;
+        cc[j + 1] = c ? c.getY(i) : flat.g;
+        cc[j + 2] = c ? c.getZ(i) : flat.b;
       }
       bin(at, nn, cc);
     }
@@ -45,29 +49,47 @@ const inside = (rooms, fy, at) => rooms.some(r => {
   for (let k = 0; k < 9; k += 3) if (at[k] < r.x0 - .4 || at[k] > r.x1 + .4 || at[k + 1] < fy - .7 || at[k + 1] > fy + r.h + .5 || at[k + 2] < r.z0 - .4 || at[k + 2] > r.z1 + .4) return false;
   return true;
 });
-// Points shared by neighbouring triangles are stored once.
-function pack(rows) {
+// Feed triangles directly into the indexed shell instead of retaining
+// transformed arrays for every source face until the entire hull is carved.
+function indexedShell() {
   const seen = new Map(), P = [], N = [], C = [], I = [];
-  for (const [at, nn, cc] of rows) for (let k = 0; k < 9; k += 3) {
-    const key = `${at[k].toFixed(2)},${at[k + 1].toFixed(2)},${at[k + 2].toFixed(2)},${nn[k].toFixed(1)},${nn[k + 1].toFixed(1)},${nn[k + 2].toFixed(1)},${cc[k].toFixed(2)},${cc[k + 1].toFixed(2)},${cc[k + 2].toFixed(2)}`;
-    let i = seen.get(key);
-    if (i === undefined) { i = P.length / 3; seen.set(key, i); P.push(at[k], at[k + 1], at[k + 2]); N.push(nn[k], nn[k + 1], nn[k + 2]); C.push(cc[k], cc[k + 1], cc[k + 2]); }
-    I.push(i);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(Int8Array.from(N, x => Math.round(x * 127)), 3, true));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
-  g.setIndex(P.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(I, 1) : new THREE.Uint16BufferAttribute(I, 1));
-  g.computeBoundingSphere(); g.computeBoundingBox();
-  return g;
+  return {
+    face(at, nn, cc) {
+      for (let k = 0; k < 9; k += 3) {
+        const key = `${at[k].toFixed(2)},${at[k + 1].toFixed(2)},${at[k + 2].toFixed(2)},${nn[k].toFixed(1)},${nn[k + 1].toFixed(1)},${nn[k + 2].toFixed(1)},${cc[k].toFixed(2)},${cc[k + 1].toFixed(2)},${cc[k + 2].toFixed(2)}`;
+        let i = seen.get(key);
+        if (i === undefined) {
+          i = P.length / 3;
+          seen.set(key, i);
+          P.push(at[k], at[k + 1], at[k + 2]);
+          N.push(nn[k], nn[k + 1], nn[k + 2]);
+          C.push(cc[k], cc[k + 1], cc[k + 2]);
+        }
+        I.push(i);
+      }
+    },
+    geometry() {
+      seen.clear();
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(Int8Array.from(N, x => Math.round(x * 127)), 3, true));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+      g.setIndex(P.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(I, 1) : new THREE.Uint16BufferAttribute(I, 1));
+      g.computeBoundingSphere(); g.computeBoundingBox();
+      return g;
+    },
+  };
 }
 function repaint(cc, livery, glow) {
   dark.set(livery.dark); light.set(livery.light);
   for (let k = 0; k < 9; k += 3) {
     const l = cc[k] * .3 + cc[k + 1] * .59 + cc[k + 2] * .11;
-    if (glow) { pick.set(livery.lamp).multiplyScalar(Math.max(.5, l * 1.4)); for (let j = 0; j < 3; j++) cc[k + j] += ([pick.r, pick.g, pick.b][j] - cc[k + j]) * livery.glow; }
-    else { pick.copy(dark).lerp(light, Math.min(1, l * 2.2)); for (let j = 0; j < 3; j++) cc[k + j] += ([pick.r, pick.g, pick.b][j] - cc[k + j]) * livery.pull; }
+    const pull = glow ? livery.glow : livery.pull;
+    if (glow) pick.set(livery.lamp).multiplyScalar(Math.max(.5, l * 1.4));
+    else pick.copy(dark).lerp(light, Math.min(1, l * 2.2));
+    cc[k] += (pick.r - cc[k]) * pull;
+    cc[k + 1] += (pick.g - cc[k + 1]) * pull;
+    cc[k + 2] += (pick.b - cc[k + 2]) * pull;
   }
 }
 function carve(model, paint) {
@@ -78,17 +100,22 @@ function carve(model, paint) {
   }
   const type = NATIVE[model] || (CAPITAL_HULLS[model] ? builderName(model) : null);
   if (!type) throw new Error('No fleet model ' + model);
-  const b = scratchKits(() => buildCapital(type)), lit = [], glow = [], livery = LIVERIES[paint], dock = b.dock;
+  const b = scratchKits(() => buildCapital(type)), lit = indexedShell(), glow = indexedShell(), livery = LIVERIES[paint], dock = b.dock;
   const rooms = dock ? deckPlan({ id: model, cap: { name: '', dock, pos: new THREE.Vector3() }, pl: { spots: {} } }).rooms : [], group = new THREE.Group();
   for (const part of [b.fore, b.aft, b.spin]) if (part) group.add(part);
-  const keep = (list, glowing) => (at, nn, cc) => { if (rooms.length && inside(rooms, dock.floorY, at)) return; if (livery) repaint(cc, livery, glowing); list.push([at, nn, cc]); };
+  const keep = (shell, glowing) => (at, nn, cc) => {
+    if (rooms.length && inside(rooms, dock.floorY, at)) return;
+    if (livery) repaint(cc, livery, glowing);
+    shell.face(at, nn, cc);
+  };
   gather(group, [keep(lit, false), keep(glow, true)]);
   if (dock) { // a lit field across the open bay, so the emptied hull never shows its other side
     const [x, , z] = dock.mouth, y = dock.floorY, w = 45, h = 26, c = livery ? new THREE.Color(livery.lamp).multiplyScalar(.35) : new THREE.Color(0x2f8f96).multiplyScalar(.5), cc = Array(3).fill([c.r, c.g, c.b]).flat(), nn = [0, 0, 1, 0, 0, 1, 0, 0, 1];
-    glow.push([[x - w, y, z - 1, x + w, y, z - 1, x + w, y + h, z - 1], nn, cc], [[x - w, y, z - 1, x + w, y + h, z - 1, x - w, y + h, z - 1], nn, cc]);
+    glow.face([x - w, y, z - 1, x + w, y, z - 1, x + w, y + h, z - 1], nn, cc);
+    glow.face([x - w, y, z - 1, x + w, y + h, z - 1, x - w, y + h, z - 1], nn, cc);
   }
   group.traverse(m => m.geometry?.dispose());
-  const L = pack(lit), W = pack(glow);
+  const L = lit.geometry(), W = glow.geometry();
   return { lit: L, glow: W, material: null, mouth: dock?.mouth ?? null, box: L.boundingBox.clone() };
 }
 

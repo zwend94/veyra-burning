@@ -3,7 +3,7 @@
 // into a fight: modules, fighters, lasting damage, the escorts bought to sail with it and how it was
 // left standing. No engine imports, so every rule here runs in a plain Node test.
 import { CAPITAL_HULLS, CAPITAL_TIERS, capitalDefinition } from './capital-catalog.js';
-import { capitalFleet, activeCapital, capitalLocation, capitalMooring, capitalYard, capitalHas, CAPITAL_AVAILABLE, CAPITAL_MOOR_RANGE } from './capital-state.js';
+import { capitalFleet, activeCapital, capitalLocation, capitalStoredLocation, capitalMooring, capitalYard, capitalHas, CAPITAL_AVAILABLE, CAPITAL_MOOR_RANGE } from './capital-state.js';
 
 const plain = v => v != null && typeof v === 'object' && !Array.isArray(v);
 const own = (o, k) => plain(o) && Object.hasOwn(o, k) ? o[k] : undefined;
@@ -13,7 +13,7 @@ const NO = why => ({ ok: false, why }), YES = extra => ({ ok: true, why: '', ...
 // ---------------------------------------------------------------- tiers
 // Tier ids are the ones saves already hold; the fourth class is sold as a battlecruiser.
 // escorts: how many of tier I, II, III and IV may sail with a flagship of this tier, the flagship
-// itself not counted. An escort never brings escorts of its own.
+// itself not counted. Every commissioned captain has the same tier limits.
 const tier = (rank, label, fighters, room, slots, escorts) => Object.freeze({ rank, label, fighters, room, slots, escorts: Object.freeze(escorts) });
 export const COMMAND_TIERS = Object.freeze({
   corvette: tier(1, 'Corvette', 0, 0, 2, [0, 0, 0, 0]),
@@ -116,6 +116,9 @@ export function cleanCapitalCommand(value, fleet) {
   const held = capitalFleet({ flags: { capitalFleet: fleet } }), out = {}, seen = new Set(), hulls = {}, escorts = [], ids = new Set();
   for (const id of Object.keys(held.owned)) {
     const kit = cleanKit(own(own(value, 'hulls'), id), id, seen);
+    const row = own(own(value, 'hulls'), id), name = own(row, 'name'), order = own(row, 'order');
+    if (typeof name === 'string' && name.trim()) kit.name = name.trim().slice(0, 28);
+    if (order !== 'escort' && own(FLEET_ORDERS, order)) kit.order = order;
     if (Object.keys(kit).length) hulls[id] = kit;
   }
   for (const row of Array.isArray(own(value, 'escorts')) ? value.escorts : []) {
@@ -128,6 +131,18 @@ export function cleanCapitalCommand(value, fleet) {
       ...(own(row, 'idle') === true ? { idle: true } : {}), ...(own(row, 'prize') === true ? { prize: true } : {}),
       ...(order !== 'escort' && own(FLEET_ORDERS, order) ? { order } : {}), ...cleanKit(row, hull, seen) });
   }
+  const roster = new Map(Object.keys(held.owned).map(ref => [ref, ref]));
+  for (const escort of escorts) roster.set(escort.id, escort.hull);
+  const links = [], assigned = new Set(), rooms = new Map();
+  for (const link of Array.isArray(own(value, 'links')) ? value.links.slice(0, roster.size) : []) {
+    const ship = own(link, 'ship'), commander = own(link, 'commander'), hull = roster.get(ship), lead = roster.get(commander);
+    if (!hull || !lead || assigned.has(ship) || rankOf(hull) >= rankOf(lead)) continue;
+    if (!rooms.has(commander)) rooms.set(commander, [...escortCaps(lead)]);
+    const room = rooms.get(commander), index = rankOf(hull) - 1;
+    if (room[index] <= 0) continue;
+    room[index]--; assigned.add(ship); links.push({ ship, commander });
+  }
+  if (links.length) out.links = links;
   if (Object.keys(hulls).length) out.hulls = hulls;
   if (escorts.length) out.escorts = escorts;
   const next = Math.max(whole(own(value, 'next'), 1e9), 0, ...ids, ...seen);
@@ -168,8 +183,11 @@ export function vesselHull(state, ref) {
   if (typeof ref === 'number') return capitalCommand(state).escorts?.find(e => e.id === ref)?.hull || null;
   return Object.hasOwn(capitalFleet(state).owned, ref) ? ref : null;
 }
-export const vesselName = (state, ref) => typeof ref === 'number'
-  ? (capitalCommand(state).escorts?.find(e => e.id === ref)?.name || `${CAPITAL_HULLS[vesselHull(state, ref)]?.name || 'Escort'} ${ref}`) : CAPITAL_HULLS[ref]?.name || '';
+export function vesselName(state, ref) {
+  const name = vesselKit(capitalCommand(state), ref)?.name;
+  if (name) return name;
+  return typeof ref === 'number' ? `${CAPITAL_HULLS[vesselHull(state, ref)]?.name || 'Escort'} ${ref}` : CAPITAL_HULLS[ref]?.name || '';
+}
 export const capitalSupply = state => { const c = capitalCommand(state), room = supplyRoomOf(c.hulls?.[activeCapital(state)]?.mods); return { now: c.supply ?? room, room }; };
 
 // Everything a fight needs to know about one vessel, with its modules applied.
@@ -184,16 +202,41 @@ export function capitalProfile(hull, mods = [], length = CAPITAL_HULLS[hull]?.le
   };
 }
 
-// Which escorts sail: the bought order, up to each tier's place. The rest wait at the yard, still owned.
-export function sailingEscorts(state) {
-  const flag = activeCapital(state), room = [...escortCaps(flag)];
-  return (capitalCommand(state).escorts || []).filter(e => !e.idle && wreckOf(e) !== true && room[rankOf(e.hull) - 1]-- > 0);
-}
 const wreckOf = kit => kit?.dmg?.core === 0;
-export function escortRoom(state) {
-  const caps = escortCaps(activeCapital(state)), used = [0, 0, 0, 0];
-  for (const e of sailingEscorts(state)) used[rankOf(e.hull) - 1]++;
+export const vesselRefs = (state, command = capitalCommand(state)) =>
+  [...Object.keys(capitalFleet(state).owned), ...(command.escorts || []).map(escort => escort.id)];
+export const escortCommander = (command, ship) => command.links?.find(link => link.ship === ship)?.commander ?? null;
+const hullIn = (command, ref) => typeof ref === 'number' ? vesselKit(command, ref)?.hull : ref;
+
+function directEscorts(command, active, commander) {
+  const room = [...escortCaps(hullIn(command, commander))], roster = [];
+  for (const link of command.links || []) if (link.commander === commander) {
+    const kit = vesselKit(command, link.ship), hull = hullIn(command, link.ship);
+    room[rankOf(hull) - 1]--;
+    if (!kit.idle && !wreckOf(kit)) roster.push({ ...kit, id: link.ship, hull, commander });
+  }
+  // Old unassigned purchases still sail with whichever ship was selected.
+  if (commander === active) for (const escort of command.escorts || []) {
+    if (escortCommander(command, escort.id) !== null || escort.idle || wreckOf(escort)) continue;
+    if (room[rankOf(escort.hull) - 1]-- > 0) roster.push({ ...escort, commander });
+  }
+  return roster;
+}
+export function sailingEscorts(state) {
+  const active = activeCapital(state), command = capitalCommand(state), zone = capitalLocation(state);
+  const collect = commander => directEscorts(command, active, commander)
+    .filter(escort => typeof escort.id === 'number' || capitalStoredLocation(state, escort.id) === zone)
+    .flatMap(escort => [escort, ...collect(escort.id)]);
+  return active ? collect(active) : [];
+}
+function commandRoom(command, active, commander) {
+  const caps = escortCaps(hullIn(command, commander)), used = [0, 0, 0, 0];
+  for (const escort of directEscorts(command, active, commander)) if (escortCommander(command, escort.id) === null) used[rankOf(escort.hull) - 1]++;
+  for (const link of command.links || []) if (link.commander === commander) used[rankOf(hullIn(command, link.ship)) - 1]++;
   return caps.map((cap, i) => ({ rank: i + 1, label: tierLabel(CAPITAL_TIERS[i]), cap, used: used[i], free: cap - used[i] }));
+}
+export function escortRoom(state, commander = activeCapital(state)) {
+  return commandRoom(capitalCommand(state), activeCapital(state), commander);
 }
 
 // ---------------------------------------------------------------- buying and changing
@@ -206,6 +249,40 @@ function edit(state, ref, change) {
   else if (Object.hasOwn(capitalFleet(state).owned, ref)) kit = (next.hulls ||= {})[ref] ||= {};
   if (!kit) return false;
   change(kit, next); keep(state, next); return true;
+}
+function vesselOrbit(state, command, ref) {
+  for (let parent = ref; parent !== null; parent = escortCommander(command, parent)) {
+    if (typeof parent === 'string') return capitalStoredLocation(state, parent);
+  }
+  return capitalLocation(state);
+}
+export function escortAssignmentOffer(state, ship, commander) {
+  const command = capitalCommand(state), refs = vesselRefs(state, command);
+  if (closed(state) || !refs.includes(ship) || !refs.includes(commander)) return NO('Both ships must be owned.');
+  if (ship === activeCapital(state)) return NO('Select a different flagship before assigning this ship.');
+  const from = hullIn(command, ship), to = hullIn(command, commander), rank = rankOf(from);
+  if (!rank || rank >= rankOf(to)) return NO('The commander must be a higher tier.');
+  if (wreckOf(vesselKit(command, ship)) || wreckOf(vesselKit(command, commander))) return NO('A wreck needs a yard first.');
+  if (escortCommander(command, ship) === commander && !vesselKit(command, ship)?.idle) return NO('Already assigned here.');
+  if (vesselOrbit(state, command, ship) !== vesselOrbit(state, command, commander)) return NO('Both ships must be in the same orbit.');
+  const free = commandRoom(command, activeCapital(state), commander)[rank - 1].free;
+  const alreadyBerth = escortCommander(command, ship) === commander ||
+    directEscorts(command, activeCapital(state), commander).some(escort => escort.id === ship);
+  return free > 0 || alreadyBerth ? YES() : NO('No free escort place for this class.');
+}
+export function assignEscort(state, ship, commander) {
+  const command = capitalCommand(state), offer = commander === null
+    ? (closed(state) || !vesselRefs(state, command).includes(ship) ? NO('Ship is not owned.') : YES())
+    : escortAssignmentOffer(state, ship, commander);
+  if (!offer.ok) return offer;
+  command.links = (command.links || []).filter(link => link.ship !== ship);
+  if (commander !== null) command.links.push({ ship, commander });
+  if (typeof ship === 'number') {
+    const row = vesselKit(command, ship);
+    if (commander === null) row.idle = true; else delete row.idle;
+  }
+  keep(state, command);
+  return YES();
 }
 export function escortOffer(state, hull, facility) {
   const d = capitalDefinition(hull);
@@ -221,6 +298,7 @@ export function buyEscort(state, hull, facility) {
   const offer = escortOffer(state, hull, facility);
   if (!offer.ok) return offer;
   const id = addEscort(state, hull);
+  if (!id) return NO('No escort mooring available.');
   state.credits -= offer.price;
   return { ...offer, id };
 }
@@ -341,6 +419,11 @@ export function loseFighter(state, ref, id) {
   return saved;
 }
 export function loseEscort(state, id) {
+  if (typeof id === 'string') return edit(state, id, (kit, command) => {
+    kit.dmg = { ...kit.dmg, core: 0 };
+    delete kit.wing;
+    command.links = (command.links || []).filter(link => link.ship !== id);
+  });
   const next = capitalCommand(state), before = next.escorts?.length || 0;
   next.escorts = (next.escorts || []).filter(e => e.id !== id); keep(state, next);
   return (capitalCommand(state).escorts?.length || 0) < before;

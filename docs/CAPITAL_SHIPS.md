@@ -58,7 +58,9 @@ Rules and prices are in [capital-command.js](../js/capital-command.js); they are
 | IV | Battlecruiser (saved as `carrier`) | 6 (9) | 6 | 4 / 4 / 2 / 0 |
 | V | Dreadnought | 12 (18) | 8 | 6 / 6 / 4 / 2 |
 
-The flagship is not counted and an escort brings no escorts of its own. No existing hull, name or ownership changed.
+Each commander has its own tier limits. The flagship does not consume an escort place. An eligible frigate can lead its own corvette while it escorts a cruiser.
+
+The Squadron page lists deployed, berthed and assigned capital ships. Open an owned ship and select a higher-tier commander in the same orbit to assign it without a purchase. Transfers and decommissioning leave the ship, modules and fighter wing in the roster. When the player deploys a different flagship, that ship brings its own formation. Escorts purchased before assigning a permanent commander retain their existing shared squadron behavior. The Format-2 command record keeps the assignments by each ship's existing identity.
 
 - **Yard.** The hangar sheet's Squadron page sells escorts (40% of the hull price), fourteen modules, five fighter roles, repairs and stores at any capital yard; stationing, naming and moving fighters works anywhere. A jump uses stores by the rank of every ship that sails.
 - **Battle.** [capital-battle.js](../js/capital-battle.js) flies every hull, yours, an escort or an enemy, by one set of rules on the native battle stations: four shield faces, broadside batteries with arcs, ranges and reload, turrets, point defence, and engines, sensors, shield emitters and hangar that can be shot off and matter when they are.
