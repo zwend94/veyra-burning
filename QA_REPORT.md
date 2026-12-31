@@ -2,7 +2,11 @@
 
 Software-rendered Chromium (SwiftShader) in a cloud container. No physical device, GPU timing or frame rate was measured.
 
-**Matched captures**, branch against main, same fixed cameras and hours, at Low, High and Ultra: [Veyra](docs/asset-fidelity/render-foundation/veyra.jpg), [other worlds](docs/asset-fidelity/render-foundation/worlds.jpg), [orbit and hangar](docs/asset-fidelity/render-foundation/orbit.jpg), [Low at phone size](docs/asset-fidelity/render-foundation/phone-low.jpg), [joints, contact shading and Low edges, enlarged](docs/asset-fidelity/render-foundation/joints-and-edges.jpg). The author looked at all of them. **The independent visual review that VISUAL_STANDARDS requires has not been done.**
+**Matched captures**, branch against main, same fixed cameras and hours, at Low, High and Ultra: [Veyra](docs/asset-fidelity/render-foundation/veyra.jpg), [other worlds](docs/asset-fidelity/render-foundation/worlds.jpg), [orbit and hangar](docs/asset-fidelity/render-foundation/orbit.jpg), [Low at phone size](docs/asset-fidelity/render-foundation/phone-low.jpg), [joints, contact shading and Low edges, enlarged](docs/asset-fidelity/render-foundation/joints-and-edges.jpg). The author looked at all of them.
+
+**Independent visual review**, done twice. The first failed lighting in all six zones: night fill too dark on Kharuun and Veyra, cool stone on Chandra and Habes, a dark Elyndra night and a veil on Veyra's night side. The fixes were ground bounce light, a night gain per world and city lights showing through night cloud. The second passed Elyndra, Chandra and Habes and failed Kharuun (red mesa bands at night), Veyra city (maroon deck underside in Glass Market at night) and the orbital hangar (cooler walls). Those three were then fixed and checked by the author against the same captures; the owner waived a further review. **The final state of those three has not passed an independent review.** The reviewers disagreed on Veyra's night cloud veil; it stays reduced. Glass Market at night is still slightly darker than main at High (mean 57 against 62 of 255).
+
+**Open finding: Emberstrand Harbour rooms.** The Elyndra harbour rooms, new from main, turned teal on this branch: their roofs now cast shadows, which left only sky fill inside. Found by the author comparing room captures against main. A fix with room light is in progress.
 
 | Check | Main | Branch |
 |---|---|---|
@@ -10,26 +14,34 @@ Software-rendered Chromium (SwiftShader) in a cloud container. No physical devic
 | Pixels that flicker on a third-of-a-pixel turn, skyline at Low | 2.0% | 1.2% |
 | The same, Halden dusk at Low | 4.4% | 3.3% |
 | `budget.cjs phone`, worst draws / ktris / geometries / textures | 185 / 1416 / 187 / 32 | 185 / 1416 / 186 / 33 |
-| `budget.cjs desktop`, worst | 203 / 1444 / 212 / 52 | 204 / 1444 / 210 / 52 |
-| Low estimated GPU storage at 844×390, Halden / Elyndra / Veyra orbit | 66 / 21 / 71 MiB | 79 / 34 / 84 MiB |
-| High estimated GPU storage at 640×360, same three | 110 / 62 / 114 MiB | 104 / 57 / 109 MiB |
-| Low collected heap with typed arrays, Halden / Elyndra / Veyra orbit | 206 / 180 / 201 MiB | 206 / 181 / 202 MiB |
+| `budget.cjs desktop`, worst | 203 / 1444 / 212 / 52 | 204 / 1444 / 208 / 52 |
 
-`gfx.cjs` passed all three parts against the unchanged baseline, `quality.cjs` passed, all on the tree merged with #543. 179 of 180 `node-` jobs passed there; `node-galactic-preservation` fails, and fails identically on main without this branch, since #553 added flag-setting lines its list does not name. `render-lifecycle.cjs` made three laps of the six main zones with tier changes, on desktop and touch: laps two and three held identical geometries, textures and programs in every zone.
+| Low on a phone | City | Kharuun | Elyndra | Chandra | Habes | Veyra orbit |
+|---|---|---|---|---|---|---|
+| Collected heap with typed arrays, worst of three laps, MiB, main | 206.1 | 186.7 | 181.2 | 181.1 | 182.2 | 201.7 |
+| The same, branch | 178.5 | 187.5 | 181.8 | 181.8 | 182.8 | 194.5 |
+| Estimated GPU storage, MiB, main | 66 | 23 | 21 | 27 | 25 | 71 |
+| The same, branch | 79 | 36 | 34 | 39 | 38 | 76 |
+
+**200 MiB Low target: met in all six zones** in this software measurement. `render-lifecycle.cjs phone` now fails above it. The owner decided that at Low Veyra's capital hulls are released in the city and rebuilt behind the climb's existing fade (about 0.25 s here). The orbit scene is hidden from the city, so no fleet silhouette is visible there today; no proxy was needed and none was added. Hull normals are packed to 8 bits when an orbit mounts them, at every tier; `buildCapital` output is unchanged byte for byte. The new `tests/fleet-residency.cjs` (desktop and phone) makes three real climbs, renders every orbital frame with the full fleet, finds collision, docks and ship state (destroyed, locked) unchanged, and confirms High keeps the hulls.
+
+`node-galactic-preservation` was broken on main by #553, reproduced on main alone, and fixed on main by #565; this branch did not touch it.
 
 **Known gaps.**
-- **200 MiB Low target: not met in Halden or Veyra orbit** (206 and 202 MiB). It is met in the other four zones. Veyra's capital hulls stay loaded in the city so that climbing does not rebuild them; they are roughly 25 MiB of it. Releasing them at Low trades memory for a wait on the climb and needs a decision.
-- The heap column in `budget.cjs` reads the browser's cached, coarse figure (202.2 in all 75 scenes), so it shows no difference between scenes. The gate is unchanged; `render-lifecycle.cjs` now gives the real number.
-- The collected heap grows 1 to 3 MiB per lap on main and on the branch alike. Not investigated.
-- Low costs about 13 MiB more GPU storage for its pass. Its cost on a real phone is unmeasured; the frame budget drops it first.
+- No physical device. Low costs 5 to 14 MiB more estimated GPU storage than main; its cost on a real phone is unmeasured, and the frame budget drops the finishing pass first.
+- The heap column in `budget.cjs` reads the browser's cached, coarse figure, so it shows no difference between scenes. The gate is unchanged; `render-lifecycle.cjs` gives the real number.
+- The collected heap grows 1 to 2 MiB per lap, on main too. Heap snapshots over two laps put almost all of it in the browser's compiled code, plus one 0.6 MiB music reverb made once. No world, geometry or texture is retained.
 - Smaller glitter remains in the hangar and Halden windows, from detail inside surfaces rather than edges.
 - Reversed depth was considered against distant z-fighting and rejected: it needs `EXT_clip_control`, float depth and changes to every sky and depth-reading shader.
+- Remaining acceptance: the room-light fix, checks on the final head, hosted CI on the exact head and a real phone.
 
 **Lessons.**
 - A merge resolution script stopped on an error, and the next command committed `tools/ci-plan.cjs` with its conflict markers. Local game checks never load that file; hosted planning caught it. Search for markers and run `git diff --check origin/main HEAD` before each push.
 - The first half-size contact shading drew black outlines against the sky: the sky's distance, 1e5, overflowed a half-float target (limit 65504). Flat ground was banded because a half-size pixel sits on the corner of four depth texels. Only looking at the captures showed either; no numeric check failed.
 - Replacing Elyndra's sky left its material undisposed. Counts did not show it, because equal materials share a program. `elyndra.mjs` now listens for the release.
 - The orbit's grey night side was first blamed on sun shafts. Turning them off changed nothing; the planet's own night terms were too bright.
+- A night gain also multiplied the ground colour and lit every downward face, so ground bounce has to fade with the sun.
+- A byte-exact hull test caught normal packing placed in the wrong layer: it belongs where an orbit mounts a hull, not in the hull builder.
 - `usedSize` from DevTools leaves out typed arrays: it read 65 MiB where 205 were held. Add `backingStorageSize`.
 
 **Free-resource justification.** No dependency, asset or paid service was added. three.js's own sky example, PMREM environment and reversed depth were weighed; a small analytic sky costs no texture, bake or draw. **Zenith coverage:** reasoned exception, no gameplay changed; Zenith uses the same materials and is covered by the budget scenes. **Plugins:** search only; no generated output.

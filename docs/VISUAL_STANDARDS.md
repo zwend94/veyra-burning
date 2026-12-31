@@ -79,7 +79,7 @@ What a world, building, ship or prop may rely on, and what it must supply. The r
 
 | Area | Rule |
 |---|---|
-| Sky | A world with its own sky calls `createPlanetSky` with day, dusk and night colours, cloud and optional ring, and calls `sky.set()` from its `relight()`. No vertex-coloured sky sphere, no sky texture. Fog is `sky.colors.hor`, so the far terrain meets the sky without an edge. |
+| Sky | A world with its own sky calls `createPlanetSky` with day, dusk and night colours, cloud, optional ring, optional `bounce` (warm light from sunlit ground; it fades at night) and optional `nightGain`, and calls `sky.set()` from its `relight()`. No vertex-coloured sky sphere, no sky texture. Fog is `sky.colors.hor`, so the far terrain meets the sky without an edge. |
 | Hour | `relight()` always sets `env.sunDir`, `env.night` and `env.fogCol`, even for a world with one fixed hour. Otherwise haze and reflections keep the last world's. A world with a clock has a night that looks like night. |
 | Ambient and reflections | Use `MeshStandardMaterial` and get them from the sky. Never set `material.envMap` or bake a light colour into a material to fake them. A world without `createPlanetSky` calls `setSkyLight()`. |
 | Roughness and metalness | Physical values: masonry, soil and cloth .8 to 1 and metalness 0; painted plate .5 to .8; bare metal metalness .6 or more; water and glass .05 to .15. |
@@ -90,6 +90,7 @@ What a world, building, ship or prop may rely on, and what it must supply. The r
 | Distance switches | Hide farther out than you show (6% in `farTick`), so standing on the line cannot blink. Swap a detail for a silhouette, never for nothing. |
 | Overlapping surfaces | Keep at least 6 cm between large flat layers, or cut the lower one away. Do not rely on `polygonOffset` alone. |
 | Textures | Mipmaps on, anisotropy 4, colour maps sRGB, data maps linear, power-of-two and no larger than the surface needs at 1:1. |
+| Streamed art | A hull or other art released to save memory and rebuilt later must be back before the first visible frame. |
 | Release | Whatever a world creates it disposes, materials included. `node tests/render-lifecycle.cjs` compares GPU objects lap by lap. |
 | Low | Same colours and brightness as High. `node tests/render-fidelity.cjs` fails a view whose mean brightness differs by more than .03. |
 

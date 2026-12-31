@@ -5,6 +5,7 @@
 - Buildings, ships and people take their fill light and reflections from the sky overhead instead of one fixed orange glow.
 - Low now has the same haze and colour as High, with smooth edges. A slow device drops that finish by itself before it loses resolution.
 - Brick, paving and hull-panel joints no longer break into dashes, corner shading is no longer speckled, and buildings on Elyndra and Chandra cast shadows. Veyra's night side is dark from orbit.
+- Low uses less memory: in Veyra's city it lets go of the capital ships overhead and rebuilds them behind the fade on the way up.
 - Saves, controls, collision and missions are unchanged.
 
 ## Unreleased: Emberstrand Harbour finishing pass
