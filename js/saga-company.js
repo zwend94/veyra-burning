@@ -34,7 +34,7 @@ export default K => {
     rota: [['The rota board', [['The rota', 'SLEEP, three shifts. EAT, together. WASH, in pairs. SIT WITH, a name beside every name, changed weekly so nobody gets tired of anybody. At the foot, in chalk: if you find yourself by yourself, say so, somebody will come. It is no trouble.'], ['Elais Torne', 'Six years I have eaten standing at my stove. Somebody has put my name down to sit with at seven o’clock. It is already chalked.']]]],
     elaisFirst: [
       ['Elais Torne', 'I asked about the letters. Six of them came to the table. A man said, “We are so glad she thinks of us.” I said she thinks of you, not of us. He said yes, we agree.'],
-      ['Elais Torne', 'Nobody argued. It was like pushing on a curtain. And then someone passed me the bread and asked what Davi liked for breakfast, and I told them. I have not said that name over food since the funeral.', [['Did it help?', 'Enormously. That is what I do not like.', 'Stay watchful.'], ['You can stop', 'I know. I did not. I went on for half an hour.', 'You needed to.']]]],
+      ['Elais Torne', 'Nobody argued. It was like pushing on a curtain. And then someone passed me the bread and asked what Joren liked for breakfast, and I told them. I have not said that name over food since the funeral.', [['Did it help?', 'Enormously. That is what I do not like.', 'Stay watchful.'], ['You can stop', 'I know. I did not. I went on for half an hour.', 'You needed to.']]]],
     letters: ['Oma Dell', 'Well, love? What is in your pocket is yours. I only ask.', [
       ['surrendered', 'Hand in your own letter with the rest', 'While you are under their roof, live as they do', [['Oma Dell', 'Thank you. See, I am writing your name on it, and the date. Nobody will open it, and you may have it back with one word. Most people forget the word.'], ['Elais Torne', 'You gave yours in. Who was it from?', 'Iva Rael.'], ['Elais Torne', 'Her brother is the one missing with every lamp lit? ...Well. You will sleep tonight, anyway.']]],
       ['carried', 'Keep your own letter in your pocket', 'Someone outside expects to be heard', [['Oma Dell', 'Then carry it, and no hard looks from anybody, I will see to that. But if you read it, read it where one of us is near.'], ['Elais Torne', 'Good. One of us still has a pocket. I was starting to feel outnumbered.'], ['Oma Dell', 'You are outnumbered, dear. It is very comfortable.']]]]],
@@ -87,19 +87,19 @@ export default K => {
     nem: ['Nem Rell', 'So what do I do about my sister?', [
       ['home', 'Tell Dessa, and offer to take her home', 'Her mother was hers. She should have the choosing', [['Nem Rell', 'Dessa. Put the ladle down. Mum died. In the winter. I’ve known since spring and I’ve been washing up.'], ['Dessa Rell', 'Mum writes once a month. ...She did write. Who’s been writing to her? Has she been waiting? Nem, was she waiting for me?'], ['Oma Dell', 'We are here. Come on, all of us.'], ['Dessa Rell', 'No. Please. Not all. Just Nem.']]],
       ['happy', 'Let her have her supper. Nothing can be mended now', 'The news would only hurt, and she asked for none of it', [['Nem Rell', 'No. I didn’t think so. Mum would say, is she eating, and she is. Look at her.'], ['Elais Torne', 'Your mother would say: does she know.'], ['Nem Rell', 'Maybe. We’ll think about it at thaw. There’s no hurry, is there? That’s the nice part.'], ['Dessa Rell', 'What are you two whispering? Come and taste this. It needs salt. Mum always said it needs salt.']]]]],
-    lockNight: [
+    lockNight: [ // after `home`
       ['Dessa Rell', 'Don’t go. You needn’t talk. They wanted to send seven of themselves and I said no, and they looked so hurt.'],
       ['Dessa Rell', 'Page two. She had the roof done. Page three, her hands. I want to hit something. I haven’t wanted to hit anything in two years. Is that the same as feeling better?', [['Not yet', 'No. All right. But it’s mine.', 'It is.'], ['It is yours, anyway', 'Yes. Nobody else can have this one. I don’t know why I like that.', 'Stay with it.']]],
       ['Nem Rell', 'We are... I am. I am going to take her home on the next boat. I came to fetch her and I very nearly forgot what the word was.']],
-    washing: [
+    washing: [ // after `happy`
       ['Nem Rell', 'Thank you for not making a thing of it. See, the next pair’s coming. I’m on sit-with for the old man in bunk twelve.'],
       ['Elais Torne', 'I wrote her name down. Your mother’s. Somebody outside the hold ought to have it.', 'Keep it.'],
       ['Nem Rell', 'That’s kind. We won’t ask you for it.']],
     // ------------------------------------------------ chapter 3
     wick: [
-      ['Tova Hern', 'A tender is answering on the old count. Short, long, long. I have not heard it in eleven weeks. I am saying only what I hear: it says Second Wick.'],
+      ['Tova Hern', 'A tender is answering on Perr’s old signal. Short, short, long, and wait. I have not heard it in eleven weeks. I am saying only what I hear: it says Second Wick.'],
       ['Corrin Rael', 'Hello! Is that you? Good. I have been aiming at this for a while. I am out of fuel, out of tea, and in very good spirits. Have I missed much?', [['Corrin. Where have you been?', 'It was longer for me. ...Is Iva eating?', 'Longer?'], ['Everyone thought you were gone', 'Yes, I suppose they would. It was longer for me, you see. Is Iva eating?', 'Ask her.']]],
-      ['Corrin Rael', 'You waited for me at the edge. I saw your lamp for a long way out. I want you to know it was company.', null, { 'lull.corrin': 'waited' }],
+      ['Corrin Rael', 'You waited for me at the edge. I could not see you, of course, that was rather the point of you. I knew, though, and it was company.', null, { 'lull.corrin': 'waited' }],
       ['Corrin Rael', 'You took them home. I watched the whole line go and not one stopped to look. Exactly right. I was so pleased with you.', null, { 'lull.corrin': 'left' }]],
     wickIn: [['Harr Pell', 'Tender in tow. For the report: Mr Rael is singing. Mr Voss is crying and apologising for it. I am writing neither down.']],
     home: [
@@ -137,7 +137,7 @@ export default K => {
       ['Corrin Rael', 'No. A lamp never asks you to leave it alone. I’ll remember. Will you bring me to this camp? I should like to see what they ask for.']],
     afterTrust: [
       ['Iva Rael', 'He is at the board, copying the rota. Neatly. With a margin.'],
-      ['Iva Rael', 'He says it is for Noem’s kitchen. Noem has four staff. There are two hundred lines.', [['Shall I ask him?', 'You decided. Leave him.', 'All right.'], ['Are you still glad?', 'He is here. Ask me another day.', 'I will.']]]],
+      ['Iva Rael', 'He says it is for Noem’s kitchen. Noem’s kitchen is Noem. It is a very long list.', [['Shall I ask him?', 'You decided. Leave him.', 'All right.'], ['Are you still glad?', 'He is here. Ask me another day.', 'I will.']]]],
     // ------------------------------------------------ chapter 4
     campCall: [
       ['Maud Sennet', 'Maud Sennet. I keep the board for the Orrel camp. Orrel’s air plant stopped in one night. Eleven hundred and forty got here. Every one of us has somebody on this board.'],
@@ -165,7 +165,7 @@ export default K => {
       ['Ben Haddon', 'The wind’s dropping. I’m hungry. Isn’t that a rotten thing. I’m actually hungry.', 'Come and eat.']],
     last: [
       ['Oma Dell', 'You sat with him. One body, not forty. It did him good, I won’t say it didn’t. And how many of you are there, love? There are eleven hundred of them.'],
-      ['Elais Torne', 'Forty-four letters, and the rest in the hold. I have mine too. Davi’s sister writes. I have not opened them in six years and I did it on my own, without a vote.'],
+      ['Elais Torne', 'Forty-four letters, and the rest in the hold. I have mine too. Joren’s sister writes. I have not opened them in six years and I did it on my own, without a vote.'],
       ['Elais Torne', 'I opened one last night. She had been asking me to supper. Every spring. I could have had a table.', [['Are you sorry?', 'Yes. Also I am going. Both. Nobody told me you could have both at once.', 'Good.'], ['Will you stay here?', 'I want to. Oh, I do. Ask me after this.', 'I will.']]],
       ['Oma Dell', 'Come home with us, pilot. You carry people about and nobody carries you. There is a bunk with the pipe under it.', [['It is a good bunk', 'It is. It will be there. I am not in a hurry.', 'Thank you.'], ['Someone is waiting for me', 'Then they are lucky, and I hope they are well. You’d not know till you read, would you?', 'No.']]],
       ['Nem Rell', 'Dessa is at home. She sent a letter for you. Care of the ship, so it’s in the sack. I brought it up anyway.', null, { 'company.nem': 'home' }],
@@ -214,6 +214,9 @@ export default K => {
         dash('The cold hold seal is failing: reach the wheel before the store vents', { zone: 'habes', foot: true, from: mess(4), to: mess(3), secs: 22, label: 'Seal wheel', start: 'Hold hatch', radio: T.breach[0], radioWon: ['Hew Castor', 'Holding. You shut it. Look what is behind you, then, seeing you are here.'], radioLost: ['Hew Castor', 'Too slow, she has sprung again. Back to the hatch.'] }),
         gather('Read the second winter in the cold hold, and hear Oma Dell out', 'habes', [doc('The second winter', garden(1), T.holdLog[0][1]), doc('The sacks', garden(2), T.sacks[0][1]), oma(garden(0), T.omaHold)], { extra: [by(...HEW)(garden(4), [['Hew Castor', 'I stack them. Tuesdays. I read the names on the front and no further.']])] }),
         gather('Tell Nem Rell what an outsider would do about Dessa and their mother', 'habes', [nem(mess(1), weigh(T.nemAsk, 'nem', T.nem))], { extra: [by(...ELAIS)(mess(4), [['Elais Torne', 'I know what I would say. I am not the one Nem asked.']])] }),
+        fork(() => (picked('nem') === 'home'
+          ? gather('Dessa has gone to the lock with her mother’s letters: sit with her, just you', 'habes', [person('Dessa Rell', garden(4), DESSA[1], DESSA[2], T.lockNight)], { extra: [by(...HEW)(garden(1), [['Hew Castor', 'She asked for the lamp and the step. I said they were hers.', 'Thank you, Hew.']])] })
+          : gather('Finish the drying up with Nem, and see what is left of the worry', 'habes', [nem(mess(1), T.washing)], { extra: [by(...ELAIS)(mess(4), [['Elais Torne', 'It is a good supper. That is what is wrong with it.']])] }))),
       ],
       () => [
         flyTo('Tova hears a tender calling Second Wick: go out and find who is flying her', 'habes-orbit', sky('habes-orbit', 1), { r: 260, hold: 3, label: 'Second Wick', radio: ['Tova Hern', 'Pilot. Come out on this bearing. I will not say the name until I have heard the voice.'], pages: T.wick }),
