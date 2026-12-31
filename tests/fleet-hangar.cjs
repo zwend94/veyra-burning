@@ -32,6 +32,9 @@ require('./lib.cjs').run(async p => {
     await VB.spawnAt('owned-capital-berth', 'space');
     G.api.hangar('squadron');
   });
+  await p.sim(.7);
+  await p.evaluate(() => { window.testHangarFlag = VB.G.armada.flag; });
+  assert.ok(await p.evaluate(() => Boolean(window.testHangarFlag)));
   const before = await record();
   const commission = async (ref, craft) => {
     const commit = button('commission-fighter-' + ref);
@@ -45,6 +48,7 @@ require('./lib.cjs').run(async p => {
   await press('open-resolute');
   await commission('resolute', 'kestrel');
   const commissioned = await record();
+  assert.equal(await p.evaluate(() => VB.G.armada.flag === window.testHangarFlag), true, 'fighter assignments reuse the live hull and hangar projection');
   const slot = commissioned.decks.resolute[0].id;
   const transfer = button('transfer-fighter-' + slot).locator('..').getByRole('combobox', { name: 'Destination hangar' });
   assert.equal(await transfer.locator('option', { hasText: 'Horizon' }).count(), 0);
