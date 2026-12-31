@@ -2,7 +2,7 @@
 // A plan is a list of rooms along the ship's axis, each joined to the last by a corridor. Every room
 // keeps a clear centre aisle and a clear lane from the aisle to its service spot, so one route walks the
 // whole ship. Spot names begin 'brief' so no station NPC spawns on them (see orbit-facilities.js).
-import { C, rng } from './core.js';
+import { C, rng, tints } from './core.js';
 
 const WALL = 0x8d8475, DECK = 0x5d574f, DARK = 0x3d3936, PALE = 0xb5ab97, SCREEN = 0x193749;
 const LEAF = [0x4f7a4a, 0x6f8f45, 0x3f6b56, 0x8a9a52];
@@ -41,6 +41,12 @@ export function buildDeck(S, dock, plan, P) {
   const node = (x, z) => nodes.push([x, z + oz]);
   const area = (x0, x1, z0, z1, h) => areas.push({ x0, x1, z0: z0 + oz, z1: z1 + oz, y0: fy, y1: fy + h });
   const lamp = (x, y, z) => lamps.push([x, fy + y, oz + z, 0xf4ead8]);
+  // A removed interior box must not shift the tint stream of the original exterior.
+  // Ship.box emits two Kit primitives when it crosses the fore/aft split.
+  const skipLegacyBoxTint = (z, d) => {
+    const centre = oz + z;
+    tints.skip(centre - d / 2 < S.split - .01 && centre + d / 2 > S.split + .01 ? 2 : 1);
+  };
   // long leaves from one crown: n blades of length len, tipped up by lift; droop adds a falling end to each
   const fronds = (x, y, z, len, n, c, lift, droop) => {
     for (let i = 0; i < n; i++) {
@@ -131,6 +137,8 @@ export function buildDeck(S, dock, plan, P) {
       // structural frame. Keep a dark glass fallback behind its stencil plane,
       // not floating legacy mullions or strips in front of the new window.
       glow(0, 5.3, a + .3, half * 1.6, 8.4, .2, SCREEN, 1.15);
+      // Preserve both legacy decoration streams, without emitting the old mullions.
+      for (let x = -half * .75; x <= half * .75; x += 4.5) skipLegacyBoxTint(a + .45, .3);
       // Preserve the seeded decoration stream used by the rest of the room.
       for (let i = 0; i < 30; i++) { r(); r(); }
       for (const s of [-1, 1]) {
@@ -153,6 +161,10 @@ export function buildDeck(S, dock, plan, P) {
       }
       // The captain's real centreline chair and console are authored by the shared helm fit-out.
       // Keep this space clear for the ship-class-scaled station and its approach lane.
+      // The discarded opaque dais, seat base and console each consumed a tint.
+      skipLegacyBoxTint(a + 6.5, 7);
+      skipLegacyBoxTint(a + 6.5, .9);
+      skipLegacyBoxTint(a + 5.4, .3);
       S.tor(0, fy + 9, oz + a + 14, 5, .12, accent, { rx: Math.PI / 2, rs: 4, seg: 30, glow: 1.6 });
       spot('briefCapitalNav', 10.2, a + 15, -Math.PI / 2);
       spot('briefCapitalHelm', 0, a + 11.26, Math.PI);

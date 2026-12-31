@@ -102,6 +102,9 @@ const phone = process.argv.includes('phone');
     await page.sim(.25);
     const row = page.locator('.places li').filter({hasText:'Waterline picket'});
     await row.waitFor({state:'visible',timeout:10000});
+    // The map suppresses the opening pointer for 180ms of real time.
+    // Stopped-RAF simulation time is not that input guard's clock.
+    await page.waitForTimeout(220);
     await use(row.getByRole('button',{name:'Set waypoint',exact:true}));
     await page.sim(.25);
     assert.equal(await page.evaluate(()=>VB.G.waypoint?.label),'Waterline picket');
