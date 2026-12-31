@@ -3,6 +3,7 @@ import { GRAPHICS_LABELS } from './graphics-quality.js';
 //  heading = view yaw in radians, forward = (-sin h, -cos h), north is -Z
 //  marker.angle = screen-space radians (atan2(dy,dx)); damage(dir): 0 = ahead, positive = right
 //  reticle.stick and every other x,y = CSS px; radar rects = [minX,minZ,w,d,tier] in blip units, world axes (drawRadar rotates them by heading)
+import { drawDeckDial, drawDeckSheet, deckSheetSize } from './capital-minimap.js';
 import { gameplayMetrics } from './gameplay-metrics.js';
 import { ambientFallback } from './npc-ambient-schema.js';
 import { applyAmbientLine } from './npc-ambient.js';
@@ -304,13 +305,14 @@ function marker(i) {
 
 const RECT = [alpha(T.navigation, .12), alpha(T.navigation, .22), alpha(T.navigation, .34)]; // structure footprints by height tier
 let radarCtx = null, radarSize = 0, radarBg = null;
-function drawRadar(r, heading) {
+function drawRadar(r, heading, deck) {
   const cv = H.radar, css = cv.clientWidth; if (!css) return;
   const dpr = Math.min(devicePixelRatio || 1, 2), px = Math.round(css * dpr);
   if (px !== radarSize || !radarCtx) { cv.width = cv.height = radarSize = px; radarCtx = cv.getContext('2d'); radarBg = null; }
   const x = radarCtx, c = css / 2, R = c - 8, h = heading || 0;
   if (!radarBg) { radarBg = x.createRadialGradient(c, c, R * .25, c, c, c); radarBg.addColorStop(0, alpha(T.surface, .86)); radarBg.addColorStop(.75, alpha(T.background, .9)); radarBg.addColorStop(1, alpha(T.background, .92)); }
   x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, css, css);
+  if (deck) return drawDeckDial(x, css, deck, T, alpha);   // aboard your own ship the dial is its deck
   const ring = k => { x.beginPath(); x.arc(c, c, k, 0, 7); };
   ring(c - 1); x.fillStyle = radarBg; x.fill();
   x.save(); ring(R); x.clip();
@@ -502,7 +504,8 @@ function hud(s) {
   }
   for(let i=ms.length;i<o.pool.length;i++)show(o.pool[i],false);
 
-  if (s.radar) drawRadar(s.radar, s.heading);
+  if (H.radar._deck !== !!s.deck) H.radar.setAttribute('aria-label', (H.radar._deck = !!s.deck) ? 'Deck minimap' : 'Radar');
+  if (s.radar) drawRadar(s.radar, s.heading, s.deck);
 }
 
 // ------------------------------------------------------------- transient messages
@@ -720,12 +723,13 @@ function choose({ name, sub: subtitle, text, opts = [], onClose, wide, ambientCo
 
 // ------------------------------------------------------------- menus
 const CONTROLS = [
-  ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['C', 'Dash and dodge'], ['Hold Space in air', 'Boost pack'], ['Left mouse or Left Ctrl', 'Fire. Stillblade: strike, hold for a heavy cut'], ['Right mouse', 'Aim. Stillblade: block, just before a shot lands to deflect it'], ['1 2 3 or Q', 'Sidearm, scattergun, longbolt'], ['4 or Q', 'Stillblade'], ['F / R', 'The Hush: push / pull'], ['Space twice', 'The Hush: leap'], ['T', 'The Hush: cast the chosen power, once learned'], ['Z', 'The Hush: next power'], ['Gamepad Y / right stick click', 'The Hush: push / pull'], ['Gamepad RB / D-pad right', 'The Hush: cast / next power'], ['I, gamepad Guide or touchpad', 'Character screen'], ['G', 'Pulse charge'], ['B or gamepad D-pad left', 'Use a medkit'], ['E', 'Interact'], ['H', 'Call your ship'], ['M', 'Map'], ['Y', 'Show or hide mission objective'], ['L', 'Show or hide side objective']]],
+  ['On foot', [['W A S D', 'Move'], ['Mouse', 'Look'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['C', 'Dash and dodge'], ['Hold Space in air', 'Boost pack'], ['Left mouse or Left Ctrl', 'Fire. Stillblade: strike, hold for a heavy cut'], ['Right mouse', 'Aim. Stillblade: block, just before a shot lands to deflect it'], ['1 2 3 or Q', 'Sidearm, scattergun, longbolt'], ['4 or Q', 'Stillblade'], ['F / R', 'The Hush: push / pull'], ['Space twice', 'The Hush: leap'], ['T', 'The Hush: cast the chosen power, once learned'], ['Z', 'The Hush: next power'], ['Gamepad Y / right stick click', 'The Hush: push / pull'], ['Gamepad RB / D-pad right', 'The Hush: cast / next power'], ['I, gamepad Guide or touchpad', 'Character screen'], ['G', 'Pulse charge'], ['B or gamepad D-pad left', 'Use a medkit'], ['E', 'Interact'], ['H', 'Call your ship'], ['M', 'Map'], ['0', 'Deck plan and destination markers, aboard your capital ship'], ['Y', 'Show or hide mission objective'], ['L', 'Show or hide side objective']]],
   ['Flying', [['Mouse', 'Steer'], ['W / S', 'Throttle'], ['A / D', 'Roll'], ['Double tap A or D', 'Barrel roll, dodges shots'], ['Gamepad D-pad down, Roll button', 'Barrel roll toward the stick or A / D'], ['Shift', 'Boost'], ['Space / C', 'Rise and sink'], ['Left mouse or Left Ctrl', 'Guns'], ['Q or right mouse', 'Missile'], ['R or Tab', 'Target'], ['V', 'Cockpit view'], ['X', 'Flip'], ['E', 'Land, dock or exit'], ['J', 'Skip drive'], ['B', 'Use a hull patch kit'], ['Y', 'Show or hide mission objective'], ['L', 'Show or hide side objective']]],
 ];
 
 const TOUCH_CONTROLS = [
   ['On foot', [['Left thumb', 'Move'], ['Drag the right side', 'Look around'], ['Boost', 'Hold to sprint'], ['Jump', 'Jump; hold in the air for the boost pack'], ['Use', 'Talk, board or interact when a prompt appears'], ['Ship', 'Call your ship when available'], ['Fire / Aim', 'Use or aim the equipped weapon'], ['Swap', 'Switch available weapons'], ['More', 'Additional available actions, including Down for a dash']]],
+  ['Aboard your capital ship', [['Deck', 'Deck plan and destination markers'], ['At the helm', 'Stick up or down sets the throttle, left or right turns']]],
   ['Flying', [['Left thumb', 'Steer'], ['Speed slider', 'Set throttle; it stays where you leave it'], ['Up / Down', 'Rise or descend'], ['Boost', 'Hold for a burst'], ['Target', 'Select a target'], ['Fire / Missile', 'Use the ship controls when available'], ['Land / Dock', 'Use the action when its prompt appears'], ['More', 'Roll, Flip and available additional controls']]],
   ['Driving', [['Left thumb', 'Drive and steer'], ['Speed slider', 'Set cruising speed'], ['Use', 'Get out when stopped']]],
   ['Navigation and menus', [['Map', 'Open the chart, choose a local waypoint or available travel option'], ['Menu', 'Pause, open Controls, Settings or Character and pack when available'], ['Mission / Side objective', 'Tap to expand; Hide collapses the card'], ['More', 'Show or hide secondary on-screen actions']]],
@@ -1001,6 +1005,36 @@ function map(o = {}) { return mapScreen(o, { $, button, sub, remove, fmtDist, BL
 function missions(o) { return journalScreen(o, { $, button, sub, remove }); }
 const missionCollapsed = id => H?.mt ? H.mt.isCollapsed(id) : !!missionPrefs.collapsed(id);
 
+// The whole deck with its destination markers. Picking one marks it on both maps and in the world.
+function deck({ name, frame, destinations, target, setTarget }) {
+  const s = open('talk', { label: 'Deck plan' });
+  s.back = () => remove(s);
+  const box = $('div', 'plate panel wide deck-sheet', s.el), head = $('header', '', box);
+  $('h2', '', head, 'Deck plan'); $('span', '', head, name);
+  button(head, 'Close', 'btn small', () => s.back());
+  const scroll = $('div', 'deck-scroll', box), cv = $('canvas', 'deck-canvas', scroll);
+  cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Deck plan of ' + name + ', bow to the right');
+  const note = $('p', 'say deck-note', box);
+  note.setAttribute('aria-live', 'polite');
+  const list = $('div', 'deck-list', box), buttons = [];
+  function paint() {
+    const view = frame(); if (!view) return;
+    const fit = deckSheetSize(view.plan, scroll.clientWidth || 600, Math.round(Math.max(110, Math.min(230, innerHeight * .34))));
+    const dpr = Math.min(devicePixelRatio || 1, 2), ctx = cv.getContext('2d');
+    cv.width = Math.round(fit.width * dpr); cv.height = Math.round(fit.height * dpr);
+    cv.style.width = fit.width + 'px'; cv.style.height = fit.height + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawDeckSheet(ctx, fit, view, T, alpha);
+    note.textContent = view.target ? 'Marked: ' + view.target.label + ' · ' + fmtDist(Math.hypot(view.target.x - view.me.x, view.target.z - view.me.z)) + ' away.'
+      : 'You are in: ' + (view.room || 'the ship') + '. Pick a place to mark it.';
+    for (const [key, b] of buttons) b.setAttribute('aria-pressed', String(target() === key));
+    return { view, fit };
+  }
+  for (const d of destinations()) buttons.push([d.key, button(list, d.label, 'btn small', () => { setTarget(target() === d.key ? null : d.key); paint(); })]);
+  button(list, 'Clear marker', 'btn small', () => { setTarget(null); paint(); });
+  const first = paint();
+  if (first) scroll.scrollLeft = (first.fit.z1 - first.view.me.z) * first.fit.k - scroll.clientWidth / 2;
+}
+
 // ------------------------------------------------------------- touch
 function buildTouch() {
   const t = $('div', '', document.body); t.id = 'touch';
@@ -1026,6 +1060,7 @@ function buildTouch() {
   const missionsBtn = button(t, 'Missions', 'tb touch-missions', () => { H.mt.toggleAll(); paintMissionsBtn(); });
   const paintMissionsBtn = () => { const on = missionPrefs.visible(); missionsBtn.setAttribute('aria-pressed', String(on)); missionsBtn.classList.toggle('dim', !on); missionsBtn.setAttribute('aria-label', on ? 'Hide mission tracking' : 'Show mission tracking'); };
   paintMissionsBtn(); missionPrefs.onChange(paintMissionsBtn); // the journal and the key can change it too
+  add('deck', 'Deck'); // shown only aboard your own capital ship
   document.body.dataset.secondary = 'closed';
 
 }
@@ -1049,4 +1084,4 @@ function init(opts) {
   fadeEl = $('div', 'fade', document.body);
 }
 
-export const ui = { init, hud, choose, close: clear, isOpen: () => stack.length > 0, covered: () => stack.some(s => s.kind === 'models'), models, toast, bundle, radio, banner, missionNotice, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map, missions, missionCollapsed };
+export const ui = { init, hud, deck, choose, close: clear, isOpen: () => stack.length > 0, covered: () => stack.some(s => s.kind === 'models'), models, toast, bundle, radio, banner, missionNotice, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map, missions, missionCollapsed };

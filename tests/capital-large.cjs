@@ -80,7 +80,8 @@ require('./lib.cjs').run(async p=>{
       await run(6);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
     }
     await run(4);await p.shot(tag+'-helm');await measure('helm');
-    await act();await run(.5);
+    if(touch)await click(p.getByRole('button',{name:'Hold position'}));else await act();
+    await run(.5);
     const moored=await p.evaluate(()=>VB.G.flags.capitalFleet.mooring);
     p.ok(!!moored&&Math.hypot(...moored)>30,'new mooring held '+JSON.stringify(moored));
     await to('briefCapitalNav','Plot a capital passage');await act();
