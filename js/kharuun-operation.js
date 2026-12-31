@@ -66,7 +66,7 @@ export function createWaterlineOperation({ state = G } = {}) {
     briefing = capture = null;
   }
   function syncBriefing() {
-    const point = state.api.place(CAPITAL_BERTH)?.spots?.briefCapitalHelm;
+    const point = state.api.place?.(CAPITAL_BERTH)?.spots?.briefCapitalHelm;
     if (state.zone !== def()?.orbit || !allowed() || !point) {
       briefing?.remove();
       briefing = null;
@@ -179,7 +179,7 @@ export function createWaterlineOperation({ state = G } = {}) {
   function marker(front) {
     if (!active()) return null;
     if (record().objectives.approach === BLUE) {
-      const berth = state.api.place(CAPITAL_BERTH);
+      const berth = state.api.place?.(CAPITAL_BERTH);
       return front === def().orbit && berth?.zone === front
         ? { pos: berth.mouth, zone: front, label: 'Rejoin your capital ship', kind: 'job' } : null;
     }
