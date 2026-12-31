@@ -35,8 +35,14 @@ function spawn(faction, count) {
     return actor;
   });
 }
-let dialog, awards = [];
-const run = createWaterlineOperation({ state, choose: value => { dialog = value; }, award: term => awards.push(term.faction) });
+let dialog, awards = [], requestedArmor = false, deliveredArmor = false;
+const armor = {
+  update: (_point, needed) => { requestedArmor = needed; },
+  positioned: () => deliveredArmor,
+  marker: () => ({ pos: V3(1, 2, 3), label: 'Park the convoy Titan here' }),
+  dispose: () => { requestedArmor = false; },
+};
+const run = createWaterlineOperation({ state, armor, choose: value => { dialog = value; }, award: term => awards.push(term.faction) });
 const battle = () => state.flags.militaryOperations[DISPATCH];
 const enemies = () => [...actors].filter(actor => actor.faction === 'dominion');
 const observe = name => {
@@ -92,6 +98,11 @@ run.update(.1);
 assert.equal(actors.size, 5);
 assert.equal(handles.size, 0, 'a defended approach cannot be captured');
 for (const actor of enemies()) actor.alive = false;
+run.update(.1);
+assert.equal(requestedArmor, true);
+assert.equal(handles.size, 0, 'taking the position requires the relief carrier');
+assert.equal(run.marker(state.zone).label, 'Park the convoy Titan here');
+deliveredArmor = true;
 run.update(.1);
 observe('Secure Condenser Mast approach').f();
 assert.equal(battle().objectives.mast, 'kindling');

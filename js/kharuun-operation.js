@@ -8,6 +8,7 @@ import { advanceMilitaryOperation } from './military-strategy.js';
 import { ui } from './ui.js';
 import { addXp, stand } from './rpg.js';
 import { note } from './journal.js';
+import { createWaterlineArmor } from './waterline-armor.js';
 
 export const DISPATCH = 'kharuun:waterline';
 const SURFACE = 'kharuun', BLUE = 'kindling', RED = 'dominion';
@@ -53,7 +54,9 @@ export function registerWaterlineOperation() {
   });
 }
 
-export function createWaterlineOperation({ state = G, choose = ui.choose, award = awardSettlement } = {}) {
+export function createWaterlineOperation({
+  state = G, choose = ui.choose, award = awardSettlement, armor = createWaterlineArmor(),
+} = {}) {
   let force = [], briefing = null, capture = null, flags = null, elapsed = 0;
   let projection = null, engaged = false;
   const def = () => militaryOperation(DISPATCH);
@@ -85,6 +88,7 @@ export function createWaterlineOperation({ state = G, choose = ui.choose, award 
   }
   function unload() {
     clearForce();
+    armor.dispose();
     briefing?.remove();
     capture?.remove();
     briefing = capture = null;
@@ -169,8 +173,10 @@ export function createWaterlineOperation({ state = G, choose = ui.choose, award 
       [groundAt(groundPoint.x + 28, groundPoint.z + 10)].slice(0, battle.strength[BLUE].infantry)), BLUE, 'infantry');
   }
   function syncCapture(battle) {
-    const canTake = theater() === 'ground' && battle.objectives.picket === BLUE &&
+    const groundCleared = theater() === 'ground' && battle.objectives.picket === BLUE &&
       battle.objectives.mast !== BLUE && engaged && !force.some(row => row.faction === RED && row.actor.alive);
+    armor.update(groundPoint, groundCleared);
+    const canTake = groundCleared && armor.positioned();
     if (!canTake) {
       capture?.remove();
       capture = null;
@@ -179,7 +185,7 @@ export function createWaterlineOperation({ state = G, choose = ui.choose, award 
     if (capture) return;
     const handle = state.api.interact({ zone: SURFACE, footOnly: true, pos: groundPoint, r: 3.8,
       label: 'Secure Condenser Mast approach', f: () => {
-        if (capture !== handle || !active() || !ready() || state.mode !== 'foot' ||
+        if (capture !== handle || !active() || !ready() || !armor.positioned() || state.mode !== 'foot' ||
             state.player.pos.distanceTo(groundPoint) > 4.2) return;
         if (apply('ground', ['mast', 'approach'].map(objective => ({ kind: 'capture', faction: BLUE, objective })))) {
           state.api.radio(TITLE, 'The approach is open for relief crews. Return to your capital ship and attest the convoy receipt.');
@@ -195,7 +201,7 @@ export function createWaterlineOperation({ state = G, choose = ui.choose, award 
     if (!def() || !ready()) return;
     syncBriefing();
     const front = theater();
-    if (!active()) { clearForce(); capture?.remove(); capture = null; return; }
+    if (!active()) { clearForce(); armor.update(groundPoint, false); capture?.remove(); capture = null; return; }
     const battle = record();
     if (projection && projection !== front) clearForce();
     const p = state.player.pos;
@@ -231,6 +237,11 @@ export function createWaterlineOperation({ state = G, choose = ui.choose, award 
       const berth = state.api.place?.(CAPITAL_BERTH);
       return front === def().orbit && berth?.zone === front
         ? { pos: berth.mouth, zone: front, label: 'Rejoin your capital ship', kind: 'job' } : null;
+    }
+    if (front === SURFACE && projection === 'ground' && engaged &&
+        !force.some(row => row.faction === RED && row.actor.alive) && !armor.positioned()) {
+      const target = armor.marker();
+      if (target) return { ...target, zone: SURFACE, kind: 'job' };
     }
     const point = record().objectives.picket === BLUE ? groundPoint : orbitPoint;
     const zone = point === groundPoint ? SURFACE : def().orbit;
