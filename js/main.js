@@ -655,7 +655,7 @@ async function travelOwnedCapital(target) {
   const stores=passageSupply(G);
   if(fleet.hot||fleet.action){ui.toast('Not while the ship is in action.','bad');return false;}
   if(capitalSupply(G).now<stores){ui.toast(`The passage needs ${Math.ceil(stores)} stores. Buy more at a shipyard.`,'bad');return false;}
-  const origin={flags:G.flags,ledger:G.flags.capitalFleet,last:G.last,lastZone:G.lastZone,
+  const origin={flags:G.flags,ledger:G.flags.capitalFleet,command:G.flags.capitalCommand,last:G.last,lastZone:G.lastZone,
     craft:v.pos.clone(),rotation:v.q.clone(),velocity:v.vel.clone(),throttle:v.thr,
     feet:P.body.p.clone(),yaw:P.camYaw};
   G.crossing=true;const frozen=G.frozen,safe=G.safe;G.frozen=true;G.safe=true;releaseAll();
@@ -678,6 +678,7 @@ async function travelOwnedCapital(target) {
       // A destination lifecycle failure must not strand the player, ship or
       // ownership ledger half-way through a passage. Save only after success.
       G.flags.capitalFleet=origin.ledger;
+      if(origin.command===undefined)delete G.flags.capitalCommand;else G.flags.capitalCommand=origin.command;
       const unchanged=G.zone===from;zones.enter(from);
       if(unchanged)zoneFor(from)?.load?.();
       if(ownedCapital.berth?.pl.zone!==from)throw error;

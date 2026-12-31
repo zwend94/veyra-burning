@@ -265,3 +265,28 @@ console.log('PASS separate allocations, legacy auxiliary wing ID preservation, d
   assert.equal(C.collectStoredCommandRefs({links},'carrier').length,2050);
 }
 console.log('PASS persistent stowed command branches, unchanged allocations, same-orbit transport and 2,048 stored reference traversal');
+
+{
+  const s=state('ark');
+  s.flags.capitalFleet.owned.sentinel={owned:true};
+  const escort=C.buyEscort(s,'horizon',yard).id;
+  assert.ok(C.assignEscort(s,escort,'ark').ok);
+  assert.ok(C.assignEscort(s,'sentinel',escort).ok);
+  assert.ok(C.setEscortStowed(s,escort,true).ok);
+  assert.equal(C.vesselKit(C.capitalCommand(s),escort).zone,'space');
+  const refs=C.transportedEscortRefs(s);
+  assert.deepEqual(refs,[]);
+  assert.ok(S.relocateCapital(s,'habes-orbit',refs));
+  C.relocateEscortMoorings(s,'space','habes-orbit',refs);
+  assert.equal(C.vesselKit(C.capitalCommand(s),escort).zone,'space');
+  assert.equal(S.capitalStoredLocation(s,'sentinel'),'space');
+  assert.equal(C.setEscortStowed(s,escort,false).ok,false,'held numeric parent is not teleported by ordinary passage');
+  assert.deepEqual(C.sailingEscorts(s),[]);
+  s.zone='habes-orbit';
+  const save=upgrade(clone(stow({v:2,story:3,credits:s.credits,flags:s.flags,ship:'kestrel',last:S.CAPITAL_BERTH,lastZone:'habes-orbit'})),VEH);
+  assert.equal(C.setEscortStowed(save,escort,false).ok,false,'physical hold survives reload');
+  assert.ok(S.relocateCapital(save,'space',[]));
+  assert.ok(C.setEscortStowed(save,escort,false).ok);
+  assert.deepEqual(C.sailingEscorts(save).map(e=>e.id),[escort,'sentinel']);
+}
+console.log('PASS held numeric escort and nested canonical child remain at their physical orbit through ordinary passage and reload');
