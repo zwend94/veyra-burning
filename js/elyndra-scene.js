@@ -23,7 +23,7 @@ const color=(h,x,z)=>{
 export function buildElyndraScene(){
  const group=new THREE.Group(),boxes=[],regions=[],ownMats=new Set(),fallbacks=new Map(),C=new THREE.Color();
  // Tall sea cumulus and a wide clear zenith; the shared dome draws at the far plane, so no clip distance can cut it.
- const sky=createPlanetSky({nightGain:5,cloud:[.62,.62,1,.9],
+ const sky=createPlanetSky({bounce:{day:0x4f8f8f,night:0x4e4636,nightOnly:true},nightGain:4.6,cloud:[.62,.62,1,.9],
   day:{top:0x2f7fae,hor:0xc3dedd,low:0x4f8f8f,sun:0xfff0d2,lit:0xfdfaf0,shade:0x8fb0bd},
   dusk:{top:0x35507a,hor:0xe9ab7e,low:0x5a5a68,sun:0xff9a5a,lit:0xf7b48e,shade:0x6a5f80},
   night:{top:0x0a1424,hor:0x25363f,low:0x101c22,sun:0xb4c6d4,lit:0x43545c,shade:0x141f29}});group.add(sky.mesh);ownMats.add(sky.mesh.material);

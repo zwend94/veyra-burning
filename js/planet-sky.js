@@ -38,7 +38,7 @@ const KEYS = ['top', 'hor', 'low', 'sun', 'lit', 'shade'];
 const paletteOf = p => Object.fromEntries(KEYS.map(k => [k, new THREE.Color(p[k])]));
 
 // look: { day, dusk, night: { top, hor, low, sun, lit, shade }, cloud: [cover 0-1, scale, stretch, opacity], ring?: [strength, x, y, z],
-//   bounce?: { day, night } light thrown back by sunlit ground and stone, which a sky alone lacks; nightGain? }
+//   bounce?: { day, night, nightOnly? } light thrown back by sunlit ground and stone, which a sky alone lacks; nightGain? }
 export function createPlanetSky(look) {
   const P = { day: paletteOf(look.day), dusk: paletteOf(look.dusk), night: paletteOf(look.night) };
   const ring = look.ring ?? [0, 0, 1, 0], C = Object.fromEntries(KEYS.map(k => [k, new THREE.Color()]));
@@ -57,7 +57,7 @@ export function createPlanetSky(look) {
       for (const k of KEYS) C[k].setRGB(0, 0, 0).add(color.copy(P.day[k]).multiplyScalar(day)).add(color.copy(P.dusk[k]).multiplyScalar(dusk)).add(color.copy(P.night[k]).multiplyScalar(night));
       u.uSun.value.copy(sun); u.uNight.value = night; u.uTime.value = time % 4000; u.uOct.value = quality > 1 ? 5 : quality > 0 ? 4 : 3;
       hor.copy(C.hor); low.copy(C.low);
-      if (B) { low.copy(B.day).lerp(B.night, night); hor.lerp(low, .4); }
+      if (B) { low.copy(B.day).lerp(B.night, night); hor.lerp(low, look.bounce.nightOnly ? .4 * night : .4); }
       setSkyLight({ zenith: C.top, horizon: hor, ground: low, sun, glow: C.sun, glowPower: .55 * (1 - night), gain: 1 + (look.nightGain ?? 2.2) * night });
       return night;
     },

@@ -997,7 +997,7 @@ function relight(dt = 0) {
   if (localLight) renderer.toneMappingExposure = localLight(env, lights, scene, env.plain);
   else { ex = updateSky(lights, cam.position, dt, G.zone === 'city' ? cam.position.y : 9999); renderer.toneMappingExposure = ex; scene.fog.color.copy(env.fogCol); scene.fog.density = orbitFor(G.zone) ? 0 : .00043 * (1 + .5 * smooth(-100, -500, cam.position.y)) * (1 + .7 * env.rain) * air.density * air.thin; scene.environmentIntensity = orbitFor(G.zone) ? .3 : .34 + .2 * (1 - env.night.value); }
   placeSunShadow(lights.sun, P.pos, lights.dir, 210);
-  footAir(lights, renderer, scene, cam); indoorLight(lights, renderer, scene); if (indoors()) studioLight();
+  footAir(lights, renderer, scene, cam); indoorLight(lights, renderer, scene); if (indoors() || (G.mode === 'foot' && orbitFor(G.zone))) studioLight(); // a hangar bay is a lit room, not open sky
 }
 const sunC = new THREE.Color();
 function draw() {

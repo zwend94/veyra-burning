@@ -498,7 +498,7 @@ export function updateSky(lights, camPos, dt, alt) {
   const low = env.plain && !inSpace;
   if (low) { const n = env.night.value; lights.hemi.intensity *= 1.45 + 1.1 * n; lights.sun.intensity *= 1 + .7 * n; lights.hemi.color.lerp(_a.set(0x93a8c4), .45 * n); lights.hemi.groundColor.lerp(lights.hemi.color, .25 + .2 * n); }
   if (inSpace) setSkyLight({ zenith: ORBIT.zenith, horizon: ORBIT.horizon, ground: ORBIT.ground, sun: env.sunDir.value, glow: ORBIT.glow });
-  else setSkyLight({ zenith: skyU.uTop.value, horizon: env.fogCol, ground: skyU.uLow.value, sun: env.sunDir.value, glow: skyU.uSunCol.value, glowPower: .5 * (1 - env.night.value) * (1 - deep), gain: 1 + 9 * env.night.value ** 4 });
+  else setSkyLight({ zenith: skyU.uTop.value, horizon: env.fogCol, ground: _a.copy(skyU.uLow.value).multiplyScalar(1 - .88 * env.night.value ** 4), sun: env.sunDir.value, glow: skyU.uSunCol.value, glowPower: .5 * (1 - env.night.value) * (1 - deep), gain: 1 + 14 * env.night.value ** 4 });
   urbanU.uNight.value = env.night.value; urbanU.uWet.value = env.wet || 0;
   return lerp(A[7], B[7], t) * (low ? 1.14 : 1) * localAir(camPos, lights);
 }

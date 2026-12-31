@@ -534,7 +534,7 @@ export function buildScene() {
       if (low) { lights.hemi.intensity *= 1.4 + .9 * night; lights.sun.intensity *= 1 + .5 * night; }
       scene.fog.color.copy(env.fogCol); scene.fog.density = .00072;
       M.night.color.setScalar(.12 + .88 * night); dust.material.color.copy(env.fogCol).multiplyScalar(1.25); dust.material.opacity = .42 * (1 - night * .7);
-      setSkyLight({ zenith: U.uTop.value, horizon: U.uHor.value, ground: _c.set(0x9a5a38).multiplyScalar(1 - night * .6), sun: env.sunDir.value, glow: U.uSunCol.value, glowPower: .5 * (1 - night), gain: 1 + 10 * night ** 4 });
+      setSkyLight({ zenith: U.uTop.value, horizon: U.uHor.value, ground: _c.set(0x9a5a38).multiplyScalar(1 - night * .93), sun: env.sunDir.value, glow: U.uSunCol.value, glowPower: .5 * (1 - night), gain: 1 + 10 * night ** 4 });
       scene.environmentIntensity = .26 + .16 * (1 - night);
       return (.94 + night * .2) * (low ? 1.12 : 1);
     },
