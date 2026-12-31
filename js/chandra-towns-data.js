@@ -204,10 +204,12 @@ export function cleanTowns(raw) {
   const a = plain(raw) ? raw : {}, p = plain(a.post) ? a.post : {}, h = plain(a.harvest) ? a.harvest : {}, l = plain(a.lamps) ? a.lamps : {};
   // A finished round or lamp walk is cleared the moment it pays, so a record
   // that claims one is still open is damaged: drop it rather than track nothing.
-  const parcels = Array.isArray(p.parcels) && p.parcels.length === 3 && p.parcels.every(drop) && new Set(p.parcels).size === 3 && int(p.done, 7) !== 7 ? [...p.parcels] : null;
+  const validParcels = Array.isArray(p.parcels) && p.parcels.length === 3 && p.parcels.every(drop) && new Set(p.parcels).size === 3;
+  const completedPost = validParcels && int(p.done, 7) === 7;
+  const parcels = validParcels && !completedPost ? [...p.parcels] : null;
   const walking = l.active === true && int(l.lit, ALL_LAMPS) !== ALL_LAMPS;
   return {
-    post: { day: int(p.day, DAY_MAX), runs: int(p.runs, 999), parcels, done: parcels ? int(p.done, 7) : 0 },
+    post: { day: int(p.day, DAY_MAX), runs: Math.max(completedPost ? 1 : 0, int(p.runs, 999)), parcels, done: parcels ? int(p.done, 7) : 0 },
     harvest: { day: int(h.day, DAY_MAX), active: h.active === true, picked: h.active === true ? int(h.picked, ALL_BEDS) : 0 },
     lamps: { day: int(l.day, DAY_MAX), active: walking, lit: walking ? int(l.lit, ALL_LAMPS) : 0 },
     docket: int(a.docket, DAY_MAX), supper: int(a.supper, DAY_MAX), seminar: int(a.seminar, DAY_MAX), clinic: int(a.clinic, DAY_MAX),
@@ -228,7 +230,13 @@ export function postDeliver(raw, id, today) {
   const pay = Math.round((PARCEL_PAY + (last ? ROUND_BONUS : 0)) * (runs ? .3 : 1));
   return { next: { ...s, post: { day: today, runs: last ? Math.min(999, runs + 1) : runs, parcels: last ? null : s.post.parcels, done: last ? 0 : done } }, pay, last };
 }
-export function postAbandon(raw) { const s = cleanTowns(raw); return s.post.parcels ? { ...s, post: { ...s.post, parcels: null, done: 0 } } : null; }
+export function postAbandon(raw) {
+  const s = cleanTowns(raw), p = s.post;
+  if (!p.parcels) return null;
+  // Once any delivery has paid, cancelling uses up that day's round rate.
+  // Unstarted rounds may still be returned for free; the next day resets pay.
+  return { ...s, post: { ...p, runs: Math.min(999, p.runs + (p.done ? 1 : 0)), parcels: null, done: 0 } };
+}
 export function harvestAccept(raw, today) { const s = cleanTowns(raw); return !s.harvest.active && s.harvest.day !== today ? { ...s, harvest: { day: s.harvest.day, active: true, picked: 0 } } : null; }
 export function harvestPick(raw, i) { const s = cleanTowns(raw), h = s.harvest; return h.active && BEDS[i] && !(h.picked >> i & 1) ? { ...s, harvest: { ...h, picked: h.picked | 1 << i } } : null; }
 export function harvestHandIn(raw, today) { const s = cleanTowns(raw); return s.harvest.active && s.harvest.picked === ALL_BEDS ? { next: { ...s, harvest: { day: today, active: false, picked: 0 } }, pay: HARVEST_PAY } : null; }

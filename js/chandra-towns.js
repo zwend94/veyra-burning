@@ -57,7 +57,7 @@ export function createChandraTowns(root) {
     post: from => {
       const s = state(), p = s.post;
       if (!p.parcels) return [`Three parcels to a round, and I cannot leave the counter. The first round of a day pays properly.`, [{ t: 'Take a parcel round', f: act(from, () => { if (put(postAccept(state(), today()))) talk(KEEPERS.post.name, 'Votive Post', 'Deliver to ' + state().post.parcels.map(id => drop(id).name).join(', then ') + '. Any order will do.'); }) }]];
-      return ['Still to deliver: ' + p.parcels.filter((id, i) => !(p.done >> i & 1)).map(id => drop(id).name).join(', ') + '.', [{ t: 'Set the round aside', f: act(from, () => { if (put(postAbandon(state()))) ui.toast('Parcels returned to the counter.', 'info'); }) }]];
+      return ['Still to deliver: ' + p.parcels.filter((id, i) => !(p.done >> i & 1)).map(id => drop(id).name).join(', ') + '.' + (p.done ? ' Returning a partly paid round uses up today’s first-round rate.' : ''), [{ t: 'Set the round aside', f: act(from, () => { if (put(postAbandon(state()))) ui.toast('Parcels returned to the counter.', 'info'); }) }]];
     },
     table: from => {
       const s = state(), done = s.supper === today(), dishes = SUPPER_DISHES.filter(id => itemCount(id) > 0);

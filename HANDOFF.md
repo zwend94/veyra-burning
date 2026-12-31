@@ -4,7 +4,7 @@
 
 Votive, Orchard Rise and Lakecrest gain eleven walk-in buildings, furnished civic halls, townspeople with daily routines and repeatable local work, saved under an optional `flags.chandraTowns` table. Chandra-only content; see [Chandra](docs/CHANDRA.md#working-towns-votive-orchard-rise-and-lakecrest). Not merged or deployed.
 
-**Integration evidence:** combined native story/towns and save/package tests, desktop and landscape-touch actual town route/Continue, matched Low review, unforced resource views and repeated lifecycle pass. Exact hosted acceptance pending; physical phone/controller and full natural progression remain separate.
+**Integration evidence:** combined native story/towns and save/package tests, desktop and landscape-touch actual town route/Continue, matched Low review, unforced resource views and repeated lifecycle pass. Paid partial parcel cancellation now preserves the daily reduced rate; negative control, mounted regression and ordinary desktop/touch cancel-and-Continue fixtures pass. Exact hosted acceptance pending; physical phone/controller and full natural progression remain separate.
 
 ## Chandra narrative and relationship continuation — merged PR #536, 2026-12-30
 

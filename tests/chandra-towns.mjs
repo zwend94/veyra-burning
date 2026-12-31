@@ -44,6 +44,16 @@ let pay=0;for(const id of s.post.parcels){const r=D.postDeliver(s,id,100);assert
 assert.equal(pay,D.PARCEL_PAY*3+D.ROUND_BONUS);assert.equal(s.post.parcels,null);
 const again=D.postAccept(s,100),first=D.postDeliver(again,again.post.parcels[0],100);assert.ok(first.pay<D.PARCEL_PAY/2,'later rounds the same day pay little');
 assert.equal(D.postDeliver(D.postAccept(s,101),D.postAccept(s,101).post.parcels[0],101).pay,D.PARCEL_PAY,'a new day pays in full');
+// An unstarted round may be returned, but cancelling after a paid delivery
+// must not repeatedly restore the first-round rate or lose its saved history.
+for(const count of [1,2]){let round=D.postAccept({},4);const ids=[...round.post.parcels];for(const id of ids.slice(0,count)){const r=D.postDeliver(round,id,4);assert.equal(r.pay,D.PARCEL_PAY);round=r.next;}
+ const abandoned=D.postAbandon(round);assert.equal(abandoned.post.runs,1);assert.equal(abandoned.post.parcels,null);
+ const reopened=D.postAccept(D.cleanTowns(JSON.parse(JSON.stringify(abandoned))),4);assert.equal(D.postDeliver(reopened,reopened.post.parcels[0],4).pay,Math.round(D.PARCEL_PAY*.3),'partial cancellation retains reduced daily pay');
+ const tomorrow=D.postAccept(abandoned,5);assert.equal(D.postDeliver(tomorrow,tomorrow.post.parcels[0],5).pay,D.PARCEL_PAY,'next day restores full pay');}
+const unpaid=D.postAbandon(D.postAccept({},4));assert.equal(unpaid.post.runs,0,'no paid work, no rate consumed');
+const newDay=D.postDeliver(D.postAccept({},4),D.postAccept({},4).post.parcels[0],5).next;assert.equal(D.postAbandon(newDay).post.day,5);assert.equal(D.postAbandon(newDay).post.runs,1,'paid after midnight consumes the new day rate');
+const fullDamaged=D.cleanTowns({post:{day:4,runs:0,parcels:['press','boathouse','sevenbridge'],done:7}});assert.equal(fullDamaged.post.parcels,null);assert.equal(fullDamaged.post.runs,1,'damaged completed round cannot restore first-round pay');
+
 assert.equal(D.harvestPick({},0),null);let h=D.harvestAccept({},5);assert.equal(D.harvestHandIn(h,5),null);
 for(let i=0;i<D.BEDS.length;i++){h=D.harvestPick(h,i);assert.equal(D.harvestPick(h,i),null);}
 const hand=D.harvestHandIn(h,5);assert.equal(hand.pay,D.HARVEST_PAY);assert.equal(D.harvestAccept(hand.next,5),null,'once a day');assert.ok(D.harvestAccept(hand.next,6));
@@ -115,6 +125,14 @@ const at3=([x,z])=>V3(x,height(x,z),z),round=[...towns_().post.parcels];
 for(const [i,id] of round.entries()){go(D.drop(id).at);assert.ok(live.marker().pos.distanceTo(at3(D.drop(id).at))<.01,'next parcel marked: '+id);use(D.drop(id).at,/Deliver/);
   const rest=round.slice(i+1);if(rest.length){go([0,-300]);const m=live.marker().pos;assert.ok(rest.some(r=>m.distanceTo(at3(D.drop(r).at))<.01),'then an undelivered one');assert.ok(!round.slice(0,i+1).some(r=>m.distanceTo(at3(D.drop(r).at))<.01));}}
 assert.equal(G.credits-before,D.PARCEL_PAY*3+D.ROUND_BONUS);assert.equal(towns_().post.parcels,null);assert.equal(live.objective(),null);
+// Actual counter and delivery handles: partial paid work cannot be discarded
+// to collect the full first-round rate again, and abandoning saves the ledger.
+{const kept=structuredClone(G.flags.chandraTowns),cash=G.credits;G.flags.chandraTowns={...towns_(),post:D.cleanTowns({}).post};
+ use(D.counterFront('post'),/Ilan/);pick(/parcel round/);use(D.drop(towns_().post.parcels[0]).at,/Deliver/);assert.equal(G.credits-cash,D.PARCEL_PAY);
+ const priorSaves=saves;use(D.counterFront('post'),/Ilan/);pick(/Set the round aside/);assert.equal(towns_().post.runs,1);assert.ok(saves>priorSaves);
+ use(D.counterFront('post'),/Ilan/);pick(/parcel round/);use(D.drop(towns_().post.parcels[0]).at,/Deliver/);assert.equal(G.credits-cash,D.PARCEL_PAY+Math.round(D.PARCEL_PAY*.3));
+ G.flags.chandraTowns=kept;G.credits=cash;}
+
 before=G.credits;use(D.counterFront('press'),/Hollis/);pick(/pick the raised beds/);
 go([0,-300]);assert.equal(live.objective(true),null,'the harvest leaves a far tracker alone');assert.equal(live.objective().title,'Orchard harvest');
 for(const [x,z] of D.BEDS){assert.ok(!hit(x-2.2,z,.3),'bed approach');use([x-2.2,z],/Pick/);}

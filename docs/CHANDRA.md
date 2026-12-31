@@ -131,6 +131,8 @@ Eleven walk-in buildings stand on open ground beside the older town geometry, an
 
 **Code and state.** `js/chandra-towns-data.js` holds places and rules, `-scene.js` the geometry, `-catalog.js` the merchants, residence, Codex and the `chandraTowns` save table, and `chandra-towns.js` the interactions. Town geometry loads by distance and is disposed on release; no new downloaded assets, shared engine or manifest changes.
 
+**Parcel economy.** Returning a round after any paid delivery consumes that day’s full-pay rate; an unstarted round can be returned without cost. The next day restores the normal rate. `tests/chandra-parcel-cancel-browser.cjs` verifies the paid cancellation, new reduced payment and Continue through actual desktop and touch controls from a named partial-round fixture.
+
 **Validation.** `tests/chandra-towns.mjs` checks records, rules, collision of doors, counters and walk edges, every service, the save round-trip and release. `tests/chandra-towns-browser.cjs` (desktop and touch) walks into two shops with real input, buys, delivers a parcel, checks Votive against the shared budget, reads all three towns against the shared budget, checks campaign and errand tracking together, tours the towns three times for heap growth, leaves the surface, reloads and releases the town. The touch run walks with the on-screen stick. **Not yet covered:** a real phone or physical controller.
 
 ## Sevenbridge and Kite Harbour (PR #289, draft)
