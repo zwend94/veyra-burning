@@ -38,6 +38,7 @@ for (const [id, definition] of Object.entries(CAPITAL_HULLS)) {
   assert.ok(room, id + ' dedicated forward bridge or corvette quarterdeck');
   assert.ok(layout.glass.z < layout.consoleZ && layout.consoleZ < seat.z && seat.z < approach.z, id + ' chair faces console and bow viewport');
   assert.equal(pose.yaw, Math.PI);
+  assert.ok(Math.abs(seat.z - eye.z - .25) < .001, id + ' eye clears the seated head forward');
   assert.ok(eye.y > layout.floor + 1.46 && eye.y > layout.glass.y - layout.glass.h / 2 &&
     eye.y < layout.glass.y + layout.glass.h / 2, id + ' seated view clears console and viewport sill');
   assert.equal(groundAt(pose.approach.x, pose.approach.y + 1.8, pose.approach.z), pose.approach.y, id + ' clear floor at approach');
