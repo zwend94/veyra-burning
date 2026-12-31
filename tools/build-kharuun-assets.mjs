@@ -79,7 +79,12 @@ function ruinWall() {
 function column() {
   const k=kit('ruin-column','Reach ringing column',127),{p,stone}=k;
   p.box(-1,1,0,.35,-1,1,DARK,{bevel:.1,open:['-y']});
-  let y=.35;for(const [h,r] of [[1.1,.62],[1,.58],[1.15,.55]]){p.prism('y',p.ngon(0,0,r,10),y,y+h-.04,stone());y+=h;}
+  // Stepped plinth ring, then three fourteen-sided drums, each with a joint collar.
+  p.prism('y',p.ngon(0,0,.74,14),.35,.47,STONE_B);
+  let y=.35;for(const [h,r] of [[1.1,.62],[1,.58],[1.15,.55]]){
+    p.prism('y',p.ngon(0,0,r,14),y,y+h-.04,stone());
+    p.prism('y',p.ngon(0,0,r+.05,14),y+h-.04,y+h,STONE_B,{caps:[false,false]});
+    y+=h;}
   p.prism('y',p.ngon(0,0,.7,10),y,y+.2,RUSTLESS,{bucket:METAL});
   // The broken drum beside it.
   p.prism('x',p.ngon(.46,1.55,.52,10),-1.2,.1,STONE_C);
@@ -91,6 +96,8 @@ function column() {
 function stela() {
   const k=kit('ruin-stela','Reach listening stone',131),{p}=k;
   p.box(-1.3,1.3,0,.4,-.55,.55,DARK,{bevel:.12,open:['-y']});
+  // Two carved bands on both faces of the shaft (envelope unchanged: manifest bounds drive collision).
+  for(const y of [.9,1.12]){p.box(-.78,.78,y,y+.06,.28,.31,STONE_C);p.box(-.78,.78,y,y+.06,-.31,-.28,STONE_C);}
   p.prism('z',[[-.95,.4],[.95,.4],[.8,3.2],[.35,3.75],[-.35,3.75],[-.8,3.2]],-.28,.28,STONE_B);
   // A face: closed lids, a long nose, no mouth, ears far too large.
   p.prism('z',[[-.34,1.7],[0,1.45],[.34,1.7],[.44,2.55],[.2,2.95],[-.2,2.95],[-.44,2.55]],.28,.44,LIGHT);
