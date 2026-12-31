@@ -225,3 +225,43 @@ assert.equal(S.CAPITAL_AVAILABLE.some(hull => C.rankOf(hull) === 6), false);
   assert.equal(C.wingCount(clean.hulls.ark.wing, 'recon'), 6);
 }
 console.log('PASS separate allocations, legacy auxiliary wing ID preservation, dormant strategic supercarrier policy');
+
+{
+  const s = state('ark');
+  for (const ref of ['horizon','resolute','sentinel','bastion']) s.flags.capitalFleet.owned[ref] = { owned: true };
+  const funds = s.credits;
+  assert.ok(C.assignEscort(s,'horizon','ark').ok);
+  assert.ok(C.assignEscort(s,'resolute','horizon').ok);
+  assert.ok(C.assignEscort(s,'sentinel','resolute').ok);
+  assert.ok(C.assignEscort(s,'bastion','ark').ok);
+  assert.ok(C.commissionFighter({ ...s, owned: ['atlas'] }, 'horizon', 'atlas').ok);
+  s.owned = ['atlas'];
+  C.keepDamage(s,'horizon',{core:.7});
+  const before = clone(C.capitalCommand(s).hulls.horizon);
+  assert.ok(C.setEscortStowed(s,'horizon',true).ok);
+  assert.deepEqual(C.sailingEscorts(s).map(e=>e.id), ['bastion']);
+  assert.deepEqual(C.transportedEscortRefs(s), ['bastion'], 'ordinary carrier cannot transport stowed hulls');
+  assert.deepEqual(C.collectStoredCommandRefs(C.capitalCommand(s),'ark'), ['horizon','resolute','sentinel','bastion']);
+  assert.deepEqual(C.capitalCommand(s).hulls.horizon,before);
+  assert.equal(C.escortCommander(C.capitalCommand(s),'sentinel'),'resolute');
+  assert.equal(C.escortRoom(s).find(x=>x.rank===3).used,1,'held assignment still occupies its class slot');
+  assert.equal(C.setEscortStowed(s,'ark',true).ok,false,'not an assignment');
+  assert.equal(C.setEscortStowed({...s,armada:{hot:true}},'horizon',false).ok,false);
+  const saved = upgrade(clone(stow({v:2,story:3,credits:s.credits,flags:s.flags,owned:s.owned,ship:'kestrel',last:S.CAPITAL_BERTH,lastZone:'space'})),VEH);
+  assert.ok(C.escortStowed(C.capitalCommand(saved),'horizon'));
+  assert.deepEqual(C.sailingEscorts(saved).map(e=>e.id),['bastion']);
+  assert.ok(C.setSquadronStowed(saved,'ark',true).ok);
+  assert.deepEqual(C.sailingEscorts(saved),[]);
+  assert.ok(C.setSquadronStowed(saved,'ark',false).ok);
+  assert.deepEqual(C.sailingEscorts(saved).map(e=>e.id),['horizon','resolute','sentinel','bastion']);
+  assert.deepEqual(C.capitalCommand(saved).hulls.horizon,before);
+  assert.equal(saved.credits,funds);
+}
+{
+  // The future carrier storage traversal is metadata-only and excludes a remote subtree.
+  const links = Array.from({ length: 2048 },(_,i)=>({ ship:i+1,commander:'carrier',stowed:true }));
+  links.push({ship:'remote',commander:'carrier',stowed:true},{ship:4000,commander:'remote'});
+  assert.equal(C.collectStoredCommandRefs({links},'carrier',ref=>ref!=='remote').length,2048);
+  assert.equal(C.collectStoredCommandRefs({links},'carrier').length,2050);
+}
+console.log('PASS persistent stowed command branches, unchanged allocations, same-orbit transport and 2,048 stored reference traversal');

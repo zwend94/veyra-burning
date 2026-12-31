@@ -56,6 +56,12 @@ require('./lib.cjs').run(async p => {
   await press('unassign-sentinel');
   assert.equal((await state()).links.some(link => link.ship === 'sentinel'), false);
   await assign('sentinel', 'Resolute');
+  await press('open-resolute');
+  await press('stow-resolute');
+  assert.equal((await state()).links.find(link=>link.ship==='resolute').stowed,true);
+  assert.equal((await state()).links.find(link=>link.ship==='sentinel').commander,'resolute');
+  await press('stow-resolute');
+  assert.equal((await state()).links.find(link=>link.ship==='resolute').stowed,undefined);
   await p.shot(touch ? 'fleet-commissioning-phone' : 'fleet-commissioning-desktop');
   await press('close');
   await p.sim(3);

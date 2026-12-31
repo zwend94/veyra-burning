@@ -13,7 +13,7 @@ import { releaseMesh } from './hull-stream.js';
 import { makeDockPlace, chartFacility } from './orbit-facilities.js';
 import { linkNodes, populate } from './crowd.js';
 import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, CAPITAL_ZONES, capitalLockerAccess, capitalPaint, capitalOrbitAnchor, capitalMooring, CAPITAL_MOOR_RANGE } from './capital-state.js';
-import { sailingEscorts, tierLabel } from './capital-command.js';
+import { transportedEscortRefs, tierLabel } from './capital-command.js';
 import { deck } from './capital-frame.js';
 import { capitalDefinition } from './capital-catalog.js';
 import { builderName } from './capital-hulls.js';
@@ -154,7 +154,7 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
   function relocate(zone) {
     const from=capitalLocation(state),before=state.flags.capitalFleet;
     if(state.mode!=='foot'||state.zone!==from||state.api?.dockedAt?.()!==CAPITAL_BERTH||
-       !current||current.pl.zone!==from||!orbitFor(zone)||!relocateCapital(state,zone,sailingEscorts(state).map(escort=>escort.id)))return false;
+       !current||current.pl.zone!==from||!orbitFor(zone)||!relocateCapital(state,zone,transportedEscortRefs(state)))return false;
     try {if(sync(zone))return true;}catch{}
     clear();state.flags.capitalFleet=before;sync(from);return false;
   }
