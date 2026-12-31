@@ -1,8 +1,29 @@
 // The Kept Company: book VI of the Long Lane (docs/GALACTIC_SAGA.md). Undermist stopped grieving by a vote, in a second winter
 // with nineteen warm beds. Corrin Rael comes home rested and asks how it is done. Picks: whether the pilot hands in their own
 // post, what Nem Rell does about a sister, whether to warn Corrin or trust him, and what the camp on Kharuun is given.
+// The last muster changes the protection available to the civilian mail route.
+// These are existing ship archetypes, all projections clean up with the same job bag.
+// No new save field: the outcome is derived from the completed Book V record.
+export function companyMailPlan(ending) {
+  const guard = { type: 'shuttle', name: 'Tuesday mail boat', hull: 900, shield: 200 };
+  const foes = [['scrapper', 3, 'Salvor']];
+  const common = { guard, foes,
+    radio: ['Salvor', 'Port refuses to put a guard aboard that hulk. The passenger committee refused protection as a group. We’ll take the mail boat as payment for last winter’s stores.'],
+    radioWon: ['Harr Pell', 'Harr Pell, arriving with Mr Voss. Salvors departing. Mail boat intact. Did anyone aboard know they were under attack? They have sent us a pie.'] };
+  if (ending === 'still') return { ...common, foes: [['scrapper', 2, 'Salvor']],
+    radio: ['Tavri Elt', 'The listening watches counted three contacts. One turned back when the survey cutters hailed her. Two are moving on the mail boat. We are holding clear; they have not asked us to join a fight.'],
+    radioWon: ['Harr Pell', 'Tavri’s watches gave the mail boat time to turn. She is safe. I have recorded all three contacts, including the one who left.'] };
+  if (ending === 'war') return { ...common, allies: [['stiletto', 1, 'Senal lane escort']],
+    radio: ['Ro Senal', 'I promised to keep the civilian line open. One escort for the mail boat, no boarding orders. Take her in and let people decide whether to leave the ship.'],
+    radioWon: ['Harr Pell', 'Mail boat intact. Senal’s escort has returned to the lane. They are not staying to collect anything.'] };
+  if (ending === 'noise') return { ...common, guard: { ...guard, shield: 320 },
+    radio: ['Imka Rool', 'The buoy tenders fitted the mail boat with a spare shield bank after the last warning circuit. She can take a little more punishment, not forever. Move those salvors away from her.'],
+    radioWon: ['Harr Pell', 'Mail boat safe. I am signing her new shield bank back to the maintenance pool. They asked that we all keep the return receipt.'] };
+  return common;
+}
+
 export default K => {
-  const { at, sky, off, still, speak, person, doc, thing, weigh, decide, picked, talkCity, gather, ask, flyTo, reachZone, escort, quiet, hold, dogfight, dash, fork } = K;
+  const { at, sky, off, still, speak, person, doc, thing, weigh, decide, picked, talkCity, gather, ask, flyTo, reachZone, escort, quiet, hold, dogfight, dash, fork, fits } = K;
   const who = (name, look, coat) => (place, run) => person(name, place, look, coat, run);
   const by = (name, look, coat) => (place, pages) => ({ name, at: place, look, coat, pages });
   const ELAIS = ['Elais Torne', 'trader', 0x5a6a6a], NEM = ['Nem Rell', 'tobin', 0x7a6a4a], OMA = ['Oma Dell', 'ames', 0x6a5a4a], DESSA = ['Dessa Rell', 'ngozi', 0x8a7a5a];
@@ -47,7 +68,6 @@ export default K => {
       ['Dessa Rell', 'People often do this the first night. They feel about in their pocket. We have all done it.', [['I was not feeling for anything', 'No, of course. Your hand just likes it there.', 'Hm.'], ['What did she write?', 'We do not know, love. That is rather the point. Drink it while it is hot.', 'Right.']]],
       ['Elais Torne', 'I timed you. Four minutes and ten seconds before somebody found you. I managed two.']],
     // ------------------------------------------------ chapter 2
-    mailRaid: [['Salvor', 'Port refuses to put a guard aboard that hulk. The passenger committee refused protection as a group. We’ll take the mail boat as payment for last winter’s stores.']],
     supper: [
       ['Harr Pell', 'Report, in order. Mr Voss and I have arrived. Mr Voss has mended a lamp that was not broken. I have been fed twice. The stew is very good. I have written down the recipe, which I did not intend.'],
       ['Perr Voss', 'Sorry. Their lamps are lovely. Every one trimmed by a different person, and they all burn the same height. I have never seen that. I do not think I like it.'],
@@ -146,6 +166,9 @@ export default K => {
       ['Elais Torne', 'She will, too.']],
     campSide: [
       ['Corrin Rael', 'Sixteen a month, about two hundred a year. The council wants one signature at a time; the steward has a method that might save them before the register is complete. I want you to hear the figures before you decide.', 'Someone should ask them.'],
+      ['Corrin Rael', 'Tavri’s watches kept those people safe by waiting for a reply. On Undermist Oma found a quicker way: she could answer for everyone. I wonder which practice the Five will be willing to fund.', null, { 'lull.ending': 'still' }],
+      ['Corrin Rael', 'Senal’s escort could clear the mail lane. It cannot choose whose letters should be read. Oma has done something a fleet cannot do, and I am curious how she obtained that authority.', null, { 'lull.ending': 'war' }],
+      ['Corrin Rael', 'Imka’s warning circuit held a lane without knowing what every vessel carried. Yet Oma says the only way to hold a room is to know what everybody can endure. I would like to learn where that difference begins.', null, { 'lull.ending': 'noise' }],
       ['Corrin Rael', 'You see, that is what you’d say. I love that about you.', null, { lean: 'asks' }],
       ['Corrin Rael', 'You’ve done the sum too. I watched you. It’s not a nasty sum.', null, { lean: 'counts' }]],
     campIva: [
@@ -194,6 +217,9 @@ export default K => {
     offer: [
       ['Purser Ames', 'A sister ship of ours has been found. Undermist. Nine years waiting for a tow, and every passenger declines it. As a purser I find that most upsetting.'],
       ['Purser Ames', 'They are not held. They are not ill. They write to say they are very happy, and they sign it “all of us”. Would you ask them why?'],
+      ['Purser Ames', 'The survey watches have been reporting silent approaches since the muster. I asked them for the mail route, not for anyone to tell the passengers what to think.', null, { 'lull.ending': 'still' }],
+      ['Purser Ames', 'Senal left one escort on the civilian lane after the muster. I accepted the protection, not the captain’s authority. Please make that distinction when you are aboard.', null, { 'lull.ending': 'war' }],
+      ['Purser Ames', 'The warning-buoy crews have spare shield banks. Imka offered one to our mail boat. We signed for equipment, not for another collective refusal.', null, { 'lull.ending': 'noise' }],
       ['Purser Ames', 'Please take towels. I have been told they are short.', 'I will ask.']],
     chapters: [
       () => [
@@ -207,8 +233,12 @@ export default K => {
           get pages() { return picked('letters') === 'carried' ? T.aloneCarried : T.aloneGiven; } }),
       ],
       () => [
-        dogfight('Salvors think an unlocked ship is a free one: defend Undermist’s mail boat', { zone: 'habes-orbit', at: sky('habes-orbit', 3, 400, 40, 200), label: 'The mail boat', guard: { type: 'shuttle', name: 'Tuesday mail boat', hull: 900, shield: 200 }, foes: [['scrapper', 3, 'Salvor']],
-          radio: T.mailRaid[0], radioWon: ['Harr Pell', 'Harr Pell, arriving with Mr Voss. Salvors departing. Mail boat intact. Did anyone aboard know they were under attack? They have sent us a pie.'] }),
+        fork(() => {
+          const outcome = fits({ done: 'lull' }) && ['still', 'war', 'noise'].find(ending => fits({ 'lull.ending': ending }));
+          return dogfight('Defend Undermist’s mail boat on the lane the muster left behind', {
+            zone: 'habes-orbit', at: sky('habes-orbit', 3, 400, 40, 200), label: 'The mail boat', ...companyMailPlan(outcome),
+          });
+        }),
         gather('Take a place at supper with Harr and Perr, and put your worries to Oma', 'habes', [harr(mess(0), T.supper), oma(mess(1), T.supperOma)], { extra: [by(...PERR)(mess(2), [['Perr Voss', 'She let me call her Harr at table. Sorry. You did not need to know that. I needed to say it.', 'I am glad.']]), by(...ELAIS)(mess(3), [['Elais Torne', 'Somebody cut my bread for me. I let them.']])] }),
         gather('Do the washing up with Nem Rell, who came aboard to fetch a sister', 'habes', [nem(mess(1), T.nemDishes)], { extra: [by(...DESSA)(mess(3), T.dessa), by(...ELAIS)(mess(4), [['Elais Torne', 'Listen to how Nem says it.']])] }),
         dash('The cold hold seal is failing: reach the wheel before the store vents', { zone: 'habes', foot: true, from: mess(4), to: mess(3), secs: 22, label: 'Seal wheel', start: 'Hold hatch', radio: T.breach[0], radioWon: ['Hew Castor', 'Holding. You shut it. Look what is behind you, then, seeing you are here.'], radioLost: ['Hew Castor', 'Too slow, she has sprung again. Back to the hatch.'] }),

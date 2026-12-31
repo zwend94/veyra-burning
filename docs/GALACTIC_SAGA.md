@@ -164,6 +164,9 @@ Each chapter is one job. Titles, hints, step counts and decisions are in `js/sag
 3. *Corrin Comes to Supper.* He is back, rested, kind and certain. He asks good questions about the rota. Harr does not like how he asks (`corrin`: warn him, or trust him).
 4. *The Vote.* The refugee camp on Kharuun. Give the letters, teach the custom, or make them vote again with the post open.
 
+The completed Book V muster changes Undermist's mail-boat defence in chapter 2. Stillness provides an early survey warning (two raiders rather than three); war provides one named civilian-lane fighter escort; the warning-buoy line supplies a borrowed shield bank. These are bounded mission-local ships and equipment, not permanent purchases or an alignment choice. The offer and Corrin's subsequent camp discussion recognize the same history. Missing or invalid prior records use the original encounter, and all chapter, decision and reward IDs remain unchanged.
+
+
 **VII. The Lamp Line** (`lamps`). The fall.
 1. *A Quarter of an Hour.* The liner Evenhand under the dark middle lamp. Isolt Sarr has the names (`names`). Iva knows the wick was pinched.
 2. *Warden of the Lanes.* Ro Senal's fleet is coming; five worlds have given Corrin the lanes for one emergency. He is good at it. `warden`: oppose him in the open, or serve and watch.
