@@ -106,8 +106,8 @@ function paint(B, st, rects, walls, foot, lamps, glows) {
 }
 
 // ---------------------------------------------------------------- builder (local metres, origin at the floor's centre, way out on +z)
-function builder(def) {
-  const X = def.x, Y = ALT, Z = def.z, H = def.h, K = new Kit(), group = new THREE.Group(), boxes = [], nodes = [], spots = {}, lamps = [], signs = [], uses = [], seats = [], grids = [];
+export function roomBuilder(def) {
+  const X = def.x, Y = def.y ?? ALT, Z = def.z, H = def.h, K = new Kit(), group = new THREE.Group(), boxes = [], nodes = [], spots = {}, lamps = [], signs = [], uses = [], seats = [], grids = [];
   const rects = [], walls = [], foot = [], pools = [], glows = [];
   let style = null;
   group.position.set(X, Y, Z);
@@ -186,20 +186,20 @@ function builder(def) {
   return B;
 }
 
-// ---------------------------------------------------------------- props
-function legs(B, x, z, w, d, h, c, t = .09) { for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.b(x + sx * (w - t) / 2, z + sz * (d - t) / 2, t, t, 0, h, c); }
-function table(B, x, z, w = 1.3, d = 1.3, c = WOOD) { B.col(x, z, w, d, 0, .78); legs(B, x, z, w - .08, d - .08, .78, c, .12); B.b(x, z, w - .1, d - .1, .62, .78, c); B.b(x, z, w + .12, d + .12, .78, .84, PLANK); }
-function stool(B, x, z, c = 0x5a4234) { legs(B, x, z, .38, .38, .42, 0x32241c, .07); B.b(x, z, .44, .44, .42, .49, c); B.foot(x, z, .3, .3); }
-function bench(B, x, z, w, d, c = WOOD) { B.col(x, z, w, d, 0, .45); for (const s of [-1, 1]) B.b(x + s * (w / 2 - .14), z, .14, d - .06, 0, .32, 0x32241c); B.b(x, z, w, d, .3, .45, c); }
+// ---------------------------------------------------------------- props (shared with other room authors, e.g. tower-kit.js)
+export function legs(B, x, z, w, d, h, c, t = .09) { for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.b(x + sx * (w - t) / 2, z + sz * (d - t) / 2, t, t, 0, h, c); }
+export function table(B, x, z, w = 1.3, d = 1.3, c = WOOD) { B.col(x, z, w, d, 0, .78); legs(B, x, z, w - .08, d - .08, .78, c, .12); B.b(x, z, w - .1, d - .1, .62, .78, c); B.b(x, z, w + .12, d + .12, .78, .84, PLANK); }
+export function stool(B, x, z, c = 0x5a4234) { legs(B, x, z, .38, .38, .42, 0x32241c, .07); B.b(x, z, .44, .44, .42, .49, c); B.foot(x, z, .3, .3); }
+export function bench(B, x, z, w, d, c = WOOD) { B.col(x, z, w, d, 0, .45); for (const s of [-1, 1]) B.b(x + s * (w / 2 - .14), z, .14, d - .06, 0, .32, 0x32241c); B.b(x, z, w, d, .3, .45, c); }
 // mugs, cups and jugs standing on a surface at height y
-function mugs(B, x, z, w, d, y, n, cols = [0x8a8f98, 0xd9a441, 0xe8dcc0]) { const r = B.d; for (let i = 0; i < n; i++) { const s = .09 + r() * .05; B.b(x + (r() - .5) * w, z + (r() - .5) * d, s, s, y, y + .1 + r() * .12, cols[Math.floor(r() * cols.length)]); } }
+export function mugs(B, x, z, w, d, y, n, cols = [0x8a8f98, 0xd9a441, 0xe8dcc0]) { const r = B.d; for (let i = 0; i < n; i++) { const s = .09 + r() * .05; B.b(x + (r() - .5) * w, z + (r() - .5) * d, s, s, y, y + .1 + r() * .12, cols[Math.floor(r() * cols.length)]); } }
 // the face of a counter toward the room: stiles, a rail to rest a boot on and a shadow under the lip
-function front(B, x, z, w, h, c, step = 1.2) { for (let i = 0, n = Math.round(w / step); i <= n; i++) B.b(x - w / 2 + .06 + i * (w - .12) / n, z + .03, .12, .06, 0, h - .1, c); B.b(x, z + .02, w, .04, h - .12, h - .02, 0x1c1612); B.b(x, z + .16, w - .2, .07, .2, .27, 0xb0802a); }
+export function front(B, x, z, w, h, c, step = 1.2) { for (let i = 0, n = Math.round(w / step); i <= n; i++) B.b(x - w / 2 + .06 + i * (w - .12) / n, z + .03, .12, .06, 0, h - .1, c); B.b(x, z + .02, w, .04, h - .12, h - .02, 0x1c1612); B.b(x, z + .16, w - .2, .07, .2, .27, 0xb0802a); }
 // shallow open shelving flat on a wall facing +z, crowded with goods (no collision: it is within a shoulder of the wall)
-function rack(B, x, z, w, y0, rows, goods) { const r = B.d; for (let j = 0; j < rows; j++) { const y = y0 + j * .62; B.b(x, z + .14, w, .28, y, y + .05, 0x7a5a3a); for (let t = -w / 2 + .15; t < w / 2 - .15;) { const s = .14 + r() * .34; if (r() < .85) B.b(x + t + s / 2, z + .14, s, .22, y + .05, y + .14 + r() * .34, goods[Math.floor(r() * goods.length)]); t += s + .05; } } for (let t = 0; t <= 3; t++) B.b(x - w / 2 + t * w / 3, z + .14, .07, .3, y0 - .3, y0 + rows * .62, 0x2a201a); }
-function bottles(B, x0, x1, z, y, cols) { const r = B.r; for (let x = x0; x < x1; x += .34) if (r() < .8) B.b(x, z, .14, .14, y, y + .22 + r() * .16, cols[Math.floor(r() * cols.length)], { glow: .7 }); }
-function shelf(B, x, z, w, d, h, c, items) { B.solid(x, z, w, d, 0, h, c); const r = B.r; for (let y = .55; y < h - .2; y += .7) for (let i = 0; i < w / .5; i++) if (r() < .7) B.b(x - w / 2 + .3 + i * .5, z + (d > .6 ? 0 : d * .2), .32, d * .6, y, y + .2 + r() * .3, items[Math.floor(r() * items.length)]); }
-function crate(B, x, z, s, c) { B.solid(x, z, s, s, 0, s, c); B.b(x, z, s + .04, s + .04, s * .42, s * .56, 0x3a3230); legs(B, x, z, s + .05, s + .05, s + .02, 0x42352a, .1); for (const k of [-1, 0, 1]) B.b(x + k * s * .3, z, s * .24, s * .92, s, s + .015, 0x8a7256); }
+export function rack(B, x, z, w, y0, rows, goods) { const r = B.d; for (let j = 0; j < rows; j++) { const y = y0 + j * .62; B.b(x, z + .14, w, .28, y, y + .05, 0x7a5a3a); for (let t = -w / 2 + .15; t < w / 2 - .15;) { const s = .14 + r() * .34; if (r() < .85) B.b(x + t + s / 2, z + .14, s, .22, y + .05, y + .14 + r() * .34, goods[Math.floor(r() * goods.length)]); t += s + .05; } } for (let t = 0; t <= 3; t++) B.b(x - w / 2 + t * w / 3, z + .14, .07, .3, y0 - .3, y0 + rows * .62, 0x2a201a); }
+export function bottles(B, x0, x1, z, y, cols) { const r = B.r; for (let x = x0; x < x1; x += .34) if (r() < .8) B.b(x, z, .14, .14, y, y + .22 + r() * .16, cols[Math.floor(r() * cols.length)], { glow: .7 }); }
+export function shelf(B, x, z, w, d, h, c, items) { B.solid(x, z, w, d, 0, h, c); const r = B.r; for (let y = .55; y < h - .2; y += .7) for (let i = 0; i < w / .5; i++) if (r() < .7) B.b(x - w / 2 + .3 + i * .5, z + (d > .6 ? 0 : d * .2), .32, d * .6, y, y + .2 + r() * .3, items[Math.floor(r() * items.length)]); }
+export function crate(B, x, z, s, c) { B.solid(x, z, s, s, 0, s, c); B.b(x, z, s + .04, s + .04, s * .42, s * .56, 0x3a3230); legs(B, x, z, s + .05, s + .05, s + .02, 0x42352a, .1); for (const k of [-1, 0, 1]) B.b(x + k * s * .3, z, s * .24, s * .92, s, s + .015, 0x8a7256); }
 function coil(B, x, z, c = 0x9a8a62) { B.K.tor(x, .16, z, .45, .14, c, f({ rx: H2, seg: 16, rs: 5 })); B.K.tor(x, .4, z, .38, .13, c, f({ rx: H2, seg: 16, rs: 5 })); B.col(x, z, 1.1, 1.1, 0, .55); }
 
 // ---------------------------------------------------------------- the rooms
@@ -468,7 +468,7 @@ export function buildInteriors(centres) {
   if (rooms.length) return rooms;
   if (!centres) { centres = {}; for (const p of G.places) if (p.zone === 'city' && !p.under) centres[p.id] = [p.x, p.z]; }
   for (const def of layout(centres)) {
-    const B = builder(def); def.build(B); const pl = B.done(); pl.group.visible = false; roots.city.add(pl.group);
+    const B = roomBuilder(def); def.build(B); const pl = B.done(); pl.group.visible = false; roots.city.add(pl.group);
     pl.links = linkNodes(pl.nodes, pl.boxes); if (pl.folk) populate(pl);
     rooms.push(pl);
   }
@@ -542,7 +542,7 @@ export function initInteriors() {
 // One on-demand retail room uses the existing interior builder, provider,
 // lighting and fade. It is not a recovery place or a new save authority.
 const nearCommerce=(p,r)=>G.mode==='foot'&&G.zone==='city'&&G.player?.alive!==false&&G.player?.pos&&Math.hypot(G.player.pos.x-p.x,G.player.pos.z-p.z)<=r&&Math.abs((G.player.body?.p?.y??G.player.pos.y)-p.y)<=3.2;
-function disposeCommerceRoom(rm){
+function disposeRoom(rm){
   if(!rm||rm.disposed)return;
   rm.disposed=true;
   for(const h of rm.transientHandles||[]){const i=G.handles.indexOf(h);if(i>=0)G.handles.splice(i,1);}
@@ -553,7 +553,21 @@ function disposeCommerceRoom(rm){
   for(const sign of rm.signs){sign.material.map?.dispose();sign.material.dispose();}
   rm.group.removeFromParent();const i=rooms.indexOf(rm);if(i>=0)rooms.splice(i,1);
   if(commerceRoom===rm)commerceRoom=null;
+  rm.onRelease?.(rm);
 }
+
+// ---------------------------------------------------------------- transient rooms for other modules (towers.js)
+// Built when somebody is about to walk in, disposed once they are out: same builder, provider, lighting and fade as every
+// other room. def: {id, name, blurb, town, x, z, y, w, d, h, seed, amb, build(B), update?}. Nothing here is saved.
+export function mountRoom(def, o = {}) {
+  const B = roomBuilder(def); def.build(B);
+  const rm = B.done(); rm.transient = true; rm.door = o.door || null; rm.entryGuard = o.guard || (() => true); rm.onRelease = o.onRelease;
+  rm.links = linkNodes(rm.nodes, rm.boxes);
+  rm.group.visible = false; roots.city.add(rm.group); rooms.push(rm);
+  rm.transientHandles = rm.uses.map(u => { const h = handle(u.pos, u.r, u.label, () => cur === rm && u.act(rm), () => cur === rm && (!u.on || u.on(rm))); h.footOnly = true; G.handles.push(h); return h; });
+  return rm;
+}
+export const releaseRoom = rm => { if (rm !== cur) disposeRoom(rm); };
 export function commerceInteriorView(){return commerceRoom;}
 export async function openCommerceInterior(d,door,trade){
   if(commerceRoom||!nearCommerce(door.front,2.4)||G.crossing||G.prologueActive)return false;
@@ -565,7 +579,7 @@ export async function openCommerceInterior(d,door,trade){
   if(rooms.some(r=>Math.abs(r.x-x)<r.ext+12&&Math.abs(r.z-z)<r.ext+12))return false;
   const lodging=d.lodging===true,dispatch=d.dispatch===true;
   const def={id:(lodging?'lodging:':dispatch?'dispatch:':'retail:')+d.id,name:d.name,blurb:lodging?'A quiet room with paid rest and a real bed.':dispatch?'A working regional courier dispatch office.':'An open, furnished working shop.',kind:lodging?'lodging':dispatch?'dispatch':'shop',town:d.place||'halden',vendor:lodging||dispatch?null:d.id,x,z,w:7,d:6,h:4.2,seed:9131,amb:[0xffe0c0,.8],clear:.75};
-  const B=builder(def);
+  const B=roomBuilder(def);
   B.style({floor:['plate',0x4a4236,.9,.9],skirt:0x241a14,wains:0x624835,rail:0xb08a58,upper:0x9a8872,ceil:0x2e2824,pw:.9});
   B.shell(7,6,0x5a4a3a,0x2a241c,0x332b22);
   for(const x of [-4.7,0,4.7])B.beam(x,0,.3,12,0x4a3428,.28);
@@ -615,7 +629,7 @@ export async function openCommerceInterior(d,door,trade){
   rm.group.visible=false;roots.city.add(rm.group);rooms.push(rm);commerceRoom=rm;
   rm.transientHandles=rm.uses.map(u=>{const h=handle(u.pos,u.r,u.label,()=>nearCommerce(u.pos,u.r)&&commerceRoom===rm&&cur===rm&&u.act(rm),()=>commerceRoom===rm&&cur===rm);h.footOnly=true;G.handles.push(h);return h;});
   const entered=await enter(rm);
-  rm.pending=false;if(!entered){disposeCommerceRoom(rm);return false;}
+  rm.pending=false;if(!entered){disposeRoom(rm);return false;}
   return true;
 }
 
@@ -627,9 +641,9 @@ function knock(rm) {
     { t: 'Go in', note: 'Hostile inside', f: () => enter(rm) }, { t: 'Not now' }] });
   enter(rm);
 }
-export function enter(rm) {
+export function enter(rm, at = 'spawn', yaw = PI) {
   audio.sfx('dock', { vol: .5 });
-  return ui.fade(true, .35).then(faded => { if (!faded) return false; if(rm.transient&&!rm.entryGuard?.()){ui.fade(false,.5);return false;} const s = rm.spots.spawn; placePlayer(s.x, s.y, s.z, PI); cur = null; updateInteriors(0); ui.fade(false, .5); ui.toast(rm.name, 'info'); return true; });
+  return ui.fade(true, .35).then(faded => { if (!faded) return false; if(rm.transient&&!rm.entryGuard?.()){ui.fade(false,.5);return false;} const s = rm.spots[at] || rm.spots.spawn; placePlayer(s.x, s.y, s.z, yaw); const was = cur; cur = null; if (was && was !== rm && was.transient) { life.leave(was); disposeRoom(was); } updateInteriors(0); ui.fade(false, .5); ui.toast(rm.name, 'info'); return true; });
 }
 export function leave(rm) {
   const q = rm.door; if (!q) return;
@@ -647,10 +661,10 @@ const within = (rm, p) => Math.abs(p.x - rm.x) < rm.ext + 1 && Math.abs(p.z - rm
 export function updateInteriors(dt) {
   const p = G.player?.pos, c = G.cam?.position || p; if (!p) return;
   const now = G.zone === 'city' && G.mode === 'foot' ? rooms.find(r => within(r, p)) || null : null;
-  if (now !== cur) { const was = cur; cur = now; if (was) life.leave(was); veil(!!now); if (was?.transient) disposeCommerceRoom(was); if (now) { life.enter(now); audio.ambience('interior'); } else audio.ambience(G.zone); }
-  if(commerceRoom&&!commerceRoom.pending&&commerceRoom!==now)disposeCommerceRoom(commerceRoom);
+  if (now !== cur) { const was = cur; cur = now; if (was) life.leave(was); veil(!!now); if (was?.transient) disposeRoom(was); if (now) { life.enter(now); audio.ambience('interior'); } else audio.ambience(G.zone); }
+  if(commerceRoom&&!commerceRoom.pending&&commerceRoom!==now)disposeRoom(commerceRoom);
   if (cur) for (const o of veiled) o.visible = false;
-  for (const r of rooms) r.group.visible = !!c && G.zone === 'city' && Math.abs(c.y - ALT) < 80 && Math.abs(c.x - r.x) < r.ext + 30 && Math.abs(c.z - r.z) < r.ext + 30;
+  for (const r of rooms) r.group.visible = !!c && G.zone === 'city' && Math.abs(c.y - r.y) < 80 && Math.abs(c.x - r.x) < r.ext + 30 && Math.abs(c.z - r.z) < r.ext + 30;
   if (cur) { if (cur.def.update?.(cur)) cur.links = linkNodes(cur.nodes, cur.boxes.filter(k => !k.off)); life.tick(cur, dt); }
 }
 
