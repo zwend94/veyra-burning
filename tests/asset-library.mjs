@@ -199,9 +199,18 @@ await assert.rejects(overBytes.listing(),/manifest byte limit/);
   assert.equal(broken.usage().bytes,0,'a failed load gives its reservation back');
   served.fail=false;(await broken.get(extended[1].id)).release();
   const shipped=createAssetLibrary({fetcher:fake,root:new URL('https://fixture.invalid/'),budget:{bytes:8*1024*1024,triangles:150000}});
-  // This explicit all-model lease diagnostic includes the lazy catalogue shard.
-  // The real gameplay boot still loads only its base manifest until requested.
-  await shipped.addShard(readManifests().assets.filter(a=>!JSON.parse(raw).assets.some(b=>b.id===a.id)));
+  // This explicit all-model diagnostic registers each *declared* catalogue
+  // separately, as the production loader does. Flattening all deferred rows
+  // was accidentally valid at 252 rows; the three speeder families bring the
+  // aggregate to 258. The actual six incoming lists remain independently bounded.
+  const baseRows=JSON.parse(raw), deferred=baseRows.shards.flatMap(d=>readShard(d.file,d).assets);
+  await assert.rejects(shipped.addShard(oversized),/manifest shard limit/);
+  if(deferred.length>ASSET_LIMITS.registry)await assert.rejects(shipped.addShard(deferred),/manifest shard limit/);
+  assert.equal((await shipped.listing()).length,baseRows.assets.length,'failed shard publishes no metadata');
+  for(const descriptor of baseRows.shards)await shipped.addShard(readShard(descriptor.file,descriptor).assets);
+  assert.deepEqual((await shipped.listing()).map(a=>a.id).sort(),list.map(a=>a.id).sort(),'actual shard IDs all registered once');
+  await assert.rejects(shipped.addShard([deferred[0]]),/manifest asset id/);
+  assert.equal((await shipped.listing()).length,list.length,'cross-shard duplicate publishes nothing');
   const models=list.filter(a=>a.format==='glb'&&!a.textureSize); // Basis transcoding is covered by the browser fixture.
   // The registry limit belongs to each list; a total over all lists may pass it.
   assert.ok(models.length>64&&manifestFiles().every(file=>readShard(file).assets.length<=ASSET_LIMITS.registry));

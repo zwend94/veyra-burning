@@ -27,6 +27,15 @@ export function createVeyraCampaign(H) {
   const contact = named('odessa', 'halden'), vane = named('vane', 'tether'), tamsin = named('tamsin', 'halden');
   const council = named('hale', 'court');
   const dusk = () => state()?.disposition === 'teach';
+  const teachingRecall = () => ({
+    teach: 'You offered the safe cuts to the public. I will ask the people who heard the lesson to witness the next count, not to agree with us.',
+    keep: 'You kept the safe cuts with the pump crews. We should ask for their practical testimony without exposing the work they agreed to protect.',
+  }[state()?.disposition] || 'The people who maintain the mains deserve a chance to speak before we decide their future.');
+  const mandateRecall = () => ({
+    charter: 'Varro’s carrier has promised open allocation records. We need to see whether its next delivery reaches the people waiting below.',
+    council: 'The Floor delegate is collecting missed deliveries. It is your neighbours’ turn to bring facts to the council.',
+    continuity: 'The Meter is keeping the allotments running. Its auditors have to hear the accounts of people whose water was withheld.',
+  }[state()?.ending] || 'The allocation desks need a public account, whatever happens next.');
   const allies = () => {
     const c = state()?.companions;
     return ['tamsin', 'deke', 'moth', 'vane'].find(id => c?.[id] === 'kept' && rel.value(id) >= 10);
@@ -61,7 +70,7 @@ export function createVeyraCampaign(H) {
   }, { done: () => state().keystone === 1 });
   const DEF = [
     { title: 'After the Fire: The Dark Buoy', reward: 450, steps: () => [
-      listen(contact, 'Odessa', 'The Meridian is falling. Its paperwork is not. Someone is combing the dark frequencies for a sound I thought I had forgotten. Try the pad marshal at the Tether Spire.', 'Find Vane.'),
+      listen(contact, 'Odessa', 'The Meridian fell, but the clerks kept their desks. I heard a frequency on the workshop receiver that I had not heard since the old buoy was brought in. Vane keeps the lamp at Tether Spire. Ask him what he remembers; do not ask him to prove it.', 'Find Vane.'),
       arriveAtVane,
       fight('On the Hollow’s landing approach, stop the Silencer tailing you', 'hollow', hearth, ['silencer'], {
         label: 'Quiet Office tracker', open: () => G.api.radio('Vane', 'They recruit where the noise is thinnest. An adept from the deep city, taught to be ashamed of what they hear. Take your time.'),
@@ -96,11 +105,13 @@ export function createVeyraCampaign(H) {
     { title: 'The Quiet War: The Drowning', reward: 720, steps: () => [
       use('Ask Vane what happened below the Foundry', vane, 'Hear Vane’s account', s => {
         converse([
-          ['Vane', 'The Meter used the channels to listen to private rooms. We stopped the mains to stop the listening. We knew the lower levels would take the pressure.', 'Did people know?'],
-          ['Vane', 'We did not ask the people below the Foundry. Then we would not explain, for fear of teaching the next authority how to listen. The dead got neither a vote nor an answer.', 'Then there has to be an answer now.'],
+          ['Vane', 'I used to tell people we stopped the mains so the Meter could no longer listen into private rooms. That is only half of what happened. We knew the lower levels would take the pressure. I was one of the people who agreed.', 'Did people know?'],
+          ['Vane', 'The families below the Foundry were never asked. Afterwards we said a public explanation could teach the next authority to listen. It was easier to keep silent than face the families. I can tell you my account of the Drowning; I cannot tell you what every Listener knew.', 'Then there has to be an answer now.'],
         ], () => { state().truth = 1; note('Vane’s account of the Drowning: the order shut the mains to stop the listening. Nobody asked the Floor.'); s.done = true; });
       }),
-      listen(tamsin, 'Tamsin', 'They decided it in a closed room. Whatever we do with the ledger, people have to be there when we decide. First we need streets where they can come out.', 'Get the posts off the streets.'),
+      use('Ask Tamsin how survivors can be heard', tamsin, 'Talk to Tamsin', s => {
+        converse([['Tamsin', teachingRecall()+' Before the hearing, those families need streets where they can come out without a warrant being written against them.', 'Open the streets for the hearing.']], () => { s.done = true; });
+      }),
       ...TOWNS_A.map(town),
     ] },
     { title: 'The Quiet War: The Last Violet Flag', reward: 880, steps: () => [
@@ -116,7 +127,7 @@ export function createVeyraCampaign(H) {
         complete: () => G.api.clearHeat(),
       }),
       decide('Set the terms of Veyra’s public count', council, 'The public count',
-        'Three mandates are on the desk. One makes the carrier accountable; one adds a Floor seat; one keeps the Meter working under outside scrutiny. Every choice is somebody’s long wait.', state, 'ending', () => {
+        'Three mandates are on the desk. The carrier can restore supplies quickly but must answer for its power. The Floor can gain a seat at the table but the change will delay some deliveries. Keeping the Meter can preserve today’s allotments under audit, but the people who signed the old warrants remain in office. Which promise will you ask Veyra to hold?', state, 'ending', () => {
           const s = R.rpgState(), ok = campaignEndingOptions({ align: s.align, ...s.standing, published: dusk(), tamsin: rel.value('tamsin') });
           return Object.entries(END).map(([id, [label, who, _, standing, align]]) => ({
             id, label, note: ok[id] ? who : `Need support from ${who}, or the matching approach in earlier decisions`, off: !ok[id],
@@ -124,36 +135,58 @@ export function createVeyraCampaign(H) {
           }));
         }),
       valech.testimony(),
-      listen(tamsin, 'Tamsin', 'The count is on the street, where people can read it. Some want to tear it down already. That, at least, is a complaint they can make out loud.', 'Go on.'),
+      use('Return to Tamsin and hear what the mandate means on Halden', tamsin, 'Talk to Tamsin', s => {
+        converse([['Tamsin', mandateRecall()+' The count is posted on the street. People can challenge it in public now; that is a beginning, not a victory we can keep without them.', 'I will return to see how it works.']], () => { s.done = true; });
+      }),
     ], done: () => { const e = END[state()?.ending]; if (e) { announce(e[0], e[2]); choose(e[0], 'After the Quiet War', [e[2], valech.epilogue()].filter(Boolean).join(' '), [{ t: 'Keep flying' }], true); } } },
   ];
   const arc = [
-    ['tamsin', 'halden', 'Berth Four', [
-      ['court', 'terminal', 'A berth log with a clerk’s initials shows who was turned away.'],
-      ['anchorage', 'spawn', 'A carrier manifest offers a route to the survivors.'],
-    ], 'You read the berth like a room, not a figure. That will be useful.'],
-    ['deke', 'patience', 'The Empty Roll', [
-      ['sump', 'spawn', 'The lift ledger counts the pilot who did not come back.'],
-      ['anchorage', 'spawn', 'A second tally lists the people who made it onto the hauler.'],
-    ], 'Someone should read the names to them, not just the number. I can do that.'],
-    ['moth', 'sump', 'A Name Unfiled', [
-      ['quietannex', 'files', 'A subject-list entry gives a birth name and no consent.'],
-      ['cross', 'tea', 'An old witness can place that name on the Floor.'],
-    ], 'You can keep my confidence or sell a name. The paper cannot do both.'],
-    ['vane', 'tether', 'Three of the Six Cuts', [
-      ['hollow', 'echo2', 'The Hollow’s cut still carries the wear of a hand.'],
-      ['stillwater', 'echo', 'The stream has rounded the Still Water cut without erasing it.'],
-      ['silt', 'spawn', 'The wheel’s tag identifies the cut Vane once threw into the Silt.'],
-    ], 'The Silt wheel brought the last one back. I suppose it was not finished with me.'],
+    ['tamsin', 'halden', 'Berth Four', {
+      intro: 'Berth Four was supposed to take the people from Halden. A clerk told me it was full, but the list at Sovereign Court has missing entries. Compare it with the carrier manifest in Anchorage. I want to know who actually got off Veyra before I ask anyone to come forward.',
+      desc: 'Compare the rejected berth register in Sovereign Court with the survivor manifest at Anchorage.',
+      clues: [
+        ['court', 'terminal', 'Read the Berth Four refusal register at Sovereign Court', 'A berth log with a clerk’s initials shows who was turned away.'],
+        ['anchorage', 'spawn', 'Compare the carrier manifest at Anchorage', 'A carrier manifest offers a route to the survivors.'],
+      ],
+      reply: 'So the refusal was not the end of every story. You found people whose names I thought I had lost. I can ask them what happened without handing their names to the first official who asks.',
+    }],
+    ['deke', 'patience', 'The Empty Roll', {
+      intro: 'I counted hatches, not faces, when the haulers came in. There is a pilot in the Sump lift ledger who never made my roll, and the tally at Anchorage does not name everyone who arrived. Bring both back. A family deserves more than a number scratched into my log.',
+      desc: 'Compare the missing pilot’s Sump lift entry with Anchorage’s survivor tally, then return to Deke aboard Long Patience.',
+      clues: [
+        ['sump', 'spawn', 'Read the missing pilot’s lift entry in the Sump', 'The lift ledger counts the pilot who did not come back.'],
+        ['anchorage', 'spawn', 'Check Anchorage’s survivor tally', 'A second tally lists the people who made it onto the hauler.'],
+      ],
+      reply: 'I can explain the empty berth to their family now. Someone should read the names to them, not just the number. I will do it myself.',
+    }],
+    ['moth', 'sump', 'A Name Unfiled', {
+      intro: 'The Quiet Works list has a name I stopped using a long time ago. I could tell you why, but I want to know whether the record can really identify me first. Compare the entry in the Annex with the old witness at Cross. Please do not mistake a name on a page for permission to use it.',
+      desc: 'Compare a restricted subject-list entry in the Quiet Works Annex with testimony at Cross.',
+      clues: [
+        ['quietannex', 'files', 'Examine the subject-list entry in the Quiet Works Annex', 'A subject-list entry gives a birth name and no consent.'],
+        ['cross', 'tea', 'Compare the entry with the witness at Cross', 'An old witness can place that name on the Floor.'],
+      ],
+      reply: 'They recognise me. That was what I needed to know. Let me decide when I tell the next person who I was; the paper does not give anyone that right.',
+    }],
+    ['vane', 'tether', 'Three of the Six Cuts', {
+      intro: 'I used to check three cuts on my rounds: the Hollow, Still Water, and a tag I threw away in the Silt. I cannot leave the lamp for that long. Trace what remains and tell me what time did to the marks. Knowing where an old cut survives is not knowing why it was made.',
+      desc: 'Inspect three existing marks in the Hollow, Still Water and the Silt, then report back to Vane at Tether Spire.',
+      clues: [
+        ['hollow', 'echo2', 'Inspect the worn mark in the Hollow', 'The Hollow’s cut still carries the wear of a hand.'],
+        ['stillwater', 'echo', 'Inspect the stream-worn mark at Still Water', 'The stream has rounded the Still Water cut without erasing it.'],
+        ['silt', 'spawn', 'Find the wheel’s tag in the Silt', 'The wheel’s tag identifies the cut Vane once threw into the Silt.'],
+      ],
+      reply: 'The Silt wheel brought the last one back. I thought the marks had gone with their keepers. Thank you for recording what is actually there, not what I hoped would be there.',
+    }],
   ];
   const jobs = {};
-  for (const [id, home, title, clues, reply] of arc) {
+  for (const [id, home, title, {intro: briefing, desc, clues, reply}] of arc) {
     jobs['vc_' + id] = () => {
       const official = named(id, home), who = { tamsin: 'Tamsin', deke: 'Deke', moth: 'Moth', vane: 'Vane' }[id];
-      const finder = ([pl, spot, line]) => read('Follow ' + who + '’s lead and examine the evidence', at(pl, spot), 'Examine the lead', line);
+      const finder = ([pl, spot, objective, line]) => read(objective, at(pl, spot), 'Examine the lead', line);
       const intro = H.talkNpc
-        ? H.talkNpc(id, 'Ask ' + who + ' about the records', [[who, 'I have two leads and no good reason to trust the first one. See both before you come back.', 'I’ll look.']], { cp: true })
-        : listen(official, who, 'Look at both records before you come back. Neither tells the whole thing.');
+        ? H.talkNpc(id, 'Ask ' + who + ' about the records', [[who, briefing, 'I’ll look.']], { cp: true })
+        : listen(official, who, briefing);
       const steps = [intro, ...clues.flatMap(clue => [...(clue[0] === 'quietannex' ? [enter('quietannex', 'the Quiet Works Annex')] : []), finder(clue)])];
       const close = opt => converse([[who, reply, 'That is your choice.']], opt);
       // Deke lives in orbit; the native named dialogue handles that zone.
@@ -164,7 +197,7 @@ export function createVeyraCampaign(H) {
         { id: 'kept', label: 'Keep their confidence and ask for help', note: 'An ally who can cover the last fight', effect: () => record(id, 28, 'personal') },
         { id: 'released', label: 'Leave the decision with them', note: 'A relationship, not an obligation', effect: () => record(id, 10, 'personal') },
       ]));
-      return { title, reward: 375, desc: 'Follow two playable leads, return the evidence and decide what to keep in confidence.', steps: () => steps };
+      return { title, reward: 375, desc, steps: () => steps };
     };
   }
   // A small post-campaign callback: the mandate has practical consequences in
