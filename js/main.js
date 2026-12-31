@@ -19,7 +19,7 @@ import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from '
 import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, caps, CAPS, BELT, killCap, reviveCap, clearMark, PC, PR, fleetDetail } from './space.js';
 import { deck } from './capital-frame.js';
 import { createBridgeView } from './capital-viewport.js';
-import { tierLabel } from './capital-command.js';
+import { commissionedFighter, keepPilotFighter, recoverPilotSortie, tierLabel } from './capital-command.js';
 import { createCapitalFacility } from './capital-facility.js';
 import { createCapitalInterior } from './capital-interior.js';
 import { createCapitalHelm } from './capital-helm.js';
@@ -328,8 +328,11 @@ const snapshot = () => prologue.active && preludeBase
 let warned = -1e9;
 function save() {
   if (deck.berth && !deck.still) capitalHelm.keep();
+  if (sealed) return;
   G.armada?.keep();
-  if (sealed) return; if (disk.write(slot, snapshot())) { warned = -1e9; G.savedAt = G.time; return; }
+  const craft = myShip();
+  if (craft?.hullMax > 0) keepPilotFighter(G, craft.type, craft.hull / craft.hullMax);
+  if (disk.write(slot, snapshot())) { warned = -1e9; G.savedAt = G.time; return; }
   if (performance.now() - warned > 60000) {
     warned = performance.now();
     ui.toast(disk.stale(slot)
@@ -398,6 +401,12 @@ function spawnAt(id, savedZone) {
 }
 function settleAt(pl) {
   G.resetPowers?.(); hardFoot(); zones.enter(pl.zone); resetAircraftForSpawn(); const p = padAt(pl), v = makeVehicle(G.ship, pl.zone, V3(p.x, p.y + VEH[G.ship].rest, p.z), pl.cap ? Math.PI : -Math.PI / 2, true); v.owned = true;
+  const assignment = commissionedFighter(G, G.ship);
+  if (assignment) {
+    v.hull *= assignment.fighter.hp ?? 1;
+    if (pl === ownedCapital.berth?.pl && recoverPilotSortie(G, G.ship, ownedCapital.berth.id, v.hull / v.hullMax))
+      G.armada?.syncWings();
+  }
   const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, Math.atan2(p.x - s.x, p.z - s.z)); G.last = pl.id; G.lastZone = pl.zone; if (pl.zone === 'city') streamCity(P.pos, true); audio.ambience(pl.cap ? 'interior' : pl.under || pl.floor ? 'underworld' : pl.zone);
 }
 let preludeFilm = null;
@@ -1245,7 +1254,7 @@ function prunePaths() {
 }
 async function boot() {
   ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); initApronTransit(place('anchorage')); initPierWalk(place('pier')); prunePaths(); initFinds(); parked(); initHangar(); initLiberation(); initSafehouses(); initLift(); initFootLifts(); initDeepLevels(); initOdessaWorkshop(); initInteriors(); initTowers(); initLoose(); initStorefronts(id => G.api.shop(id)); initOrbitMarket(); initZenith(); bootMsg('Lighting windows'); await rest();
-  G._q = G.quality; view.rebuild(); initInput(cv, () => playing && !G.frozen && !ui.isOpen()); env.t = .235;
+  G._q = G.quality; view.rebuild(); initInput(cv, () => playing && !G.frozen && !ui.isOpen(), () => capitalHelm.active); env.t = .235;
   // The title camera is not Halden's spawn cell. Set it first and complete
   // its real streamed view before exposing Begin Story; otherwise the initial
   // city generator commits a large second batch during the visible title loop.

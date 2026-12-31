@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { imp } from './node-dom.mjs';
-import { G, V3, rig, done } from './fleet-rig.mjs';
+import { G, V3, C, rig, done } from './fleet-rig.mjs';
 
 const { registerPlanet } = await imp('universe.js');
 const { registerWaterlineOperation, DISPATCH } = await imp('kharuun-operation.js');
@@ -175,3 +175,30 @@ assert.equal(G.flags.capitalFleet, undefined);
 assert.deepEqual(r.gains, []);
 done(r);
 console.log('PASS independent naval screen uses live allied guns, tactical hold and scoped disposal without granting ownership');
+
+
+{
+  const q = rig('horizon', { zone: orbit, quality: 0 });
+  install();
+  G.owned = ['kestrel', 'vanguard'];
+  G.ship = 'kestrel';
+  assert.ok(C.commissionFighter(G, 'horizon', 'vanguard').ok);
+  const id = C.commissionedFighter(G, 'vanguard').fighter.id;
+  q.fleet.syncWings();
+  assert.ok(q.fleet.begin(WATERLINE_FLEET_ACTION).ok);
+  engage(q);
+  const before = get().strength.kindling.fighter;
+  assert.ok(q.fleet.launchFighter('horizon', id));
+  const [lost] = [...q.fleet.wings.up.keys()].filter(e => e.rec.id === id);
+  assert.ok(lost?.alive);
+  lost.alive = false;
+  q.fleet.wings.update(.1);
+  assert.equal(get().strength.kindling.fighter, before - 1);
+  assert.equal(C.commissionedFighter(G, 'vanguard'), null);
+  q.fleet.wings.update(.1);
+  const reloaded = upgrade(JSON.parse(JSON.stringify({ v: 2, story: 3, owned: G.owned, ship: G.ship, flags: G.flags })), { kestrel: {}, vanguard: {} });
+  assert.equal(reloaded.flags.militaryOperations[DISPATCH].strength.kindling.fighter, before - 1);
+  assert.deepEqual(C.capitalCommand(reloaded).fighterLosses, ['vanguard']);
+  done(q);
+  console.log('PASS owned fighter loss debits the attached Waterline operation once and survives Continue');
+}

@@ -5,7 +5,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http');
 const {execFileSync}=require('node:child_process');
 const ROOT=path.resolve(__dirname,'..'),SOURCE=process.env.VB_VEHICLE_BASE_SOURCE_ROOT||ROOT,BASE='58ffb3da3cac092b66921540008e99bfdd17355c';
-const phone=process.argv[2]==='phone',profile=phone?'phone':'desktop';
+const phone=process.argv.includes('phone'),profile=phone?'phone':'desktop',newFleet=process.argv.includes('--starfighters');
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'vehicle-fidelity-'));
 const type={'.js':'text/javascript','.html':'text/html','.json':'application/json','.css':'text/css','.png':'image/png','.glb':'model/gltf-binary'};
 async function main(){
@@ -28,20 +28,23 @@ async function main(){
  let browser;
  try{
   const {chromium}=require('playwright'),args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox'];
-  browser=await chromium.launch({args}).catch(()=>chromium.launch({args,channel:'chrome'}));
+  const executablePath = process.env.VB_CHROMIUM_EXECUTABLE;
+  browser = executablePath ? await chromium.launch({args, executablePath})
+    : await chromium.launch({args}).catch(()=>chromium.launch({args,channel:'chrome'}));
   const shots=path.join(__dirname,'shots');fs.mkdirSync(shots,{recursive:true});
   const page=await browser.newPage({viewport:phone?{width:390,height:844}:{width:1440,height:900},deviceScaleFactor:1,hasTouch:phone});
   const errors=[];page.on('pageerror',e=>errors.push(e.stack));
   // Each sheet uses the same baseline + 3 candidate variants per model,
   // single renderer and matched framing, then fresh page for isolation.
-  for(let sheet=0;sheet<7;sheet++){
-   await page.goto(`http://127.0.0.1:${server.address().port}/?sheet=${sheet}`);
+  for(let sheet=0;sheet<(newFleet ? 2 : 7);sheet++){
+   await page.goto(`http://127.0.0.1:${server.address().port}/?sheet=${sheet}${newFleet ? '&starfighters' : ''}`);
    await page.waitForFunction(()=>window.vehicleFidelityComplete,{},{timeout:90000});
    const result=await page.evaluate(()=>window.vehicleFidelityComplete);
    assert.equal(result.errors.length,0,JSON.stringify(result.errors));
    assert.equal(result.done,result.expected);assert.ok(result.done>0);
-   assert.ok(result.rows.every(({views})=>views.length===4&&views.every(v=>v.triangles>100&&v.calls>0&&v.pixelColors>16)),'four genuinely rendered nonblank views per model');
-   for(const {id,views:[before,low,med,high]} of result.rows){
+   assert.ok(result.rows.every(({views})=>views.length===(newFleet ? 3 : 4)&&views.every(v=>v.triangles>100&&v.calls>0&&v.pixelColors>16)),'all required views render nonblank models');
+   for(const {id,views} of result.rows){
+     const [before,low,med,high] = newFleet ? [null,...views] : views;
      if(id==='kestrel')assert.equal(before.triangles,high.triangles,'unchanged benchmark');else assert.ok(low.triangles<med.triangles&&med.triangles<high.triangles,id+' runtime quality geometry strictly ordered');
      // One comparison floor contributes exactly one draw and two triangles.
      if(id.startsWith('capital:')){assert.ok([low,med,high].every(v=>v.calls<=5),id+' bounded packed batches');assert.ok(high.triangles-before.triangles<=1000,id+' bounded cosmetic geometry delta');}
@@ -49,7 +52,7 @@ async function main(){
      else assert.ok([low,med,high].every(v=>v.triangles<=6002&&v.calls<=3),id+' bounded native flight/vehicle batches');
    }
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'contact sheet fits profile width');
-   const output=path.join(shots,`vehicle-fidelity-${profile}-${sheet+1}.png`);await page.screenshot({path:output,fullPage:true});
+   const output=path.join(shots,`${newFleet ? 'starfighter' : 'vehicle'}-fidelity-${profile}-${sheet+1}.png`);await page.screenshot({path:output,fullPage:true});
    console.log(profile,'sheet',sheet+1,JSON.stringify(result));
   }
   assert.equal(errors.length,0,errors.join('\n'));console.log('Matched model-only native render acceptance complete:',profile,'not ordinary gameplay/hardware FPS.');
