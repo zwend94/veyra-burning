@@ -9,6 +9,20 @@
 
 # Changelog
 
+## Unreleased: Solid belt rocks and target cycling, 2026-12-31
+
+- The eleven planned capital hulls (Pathfinder through Eternity) no longer read as bare boxes: every structural block now carries a framed cap and corner posts, and Imperium's four industrial blocks are bridged by catwalks and conduit runs instead of floating over open gaps ([before and after](docs/asset-fidelity/capital-hull-panels/before-after.jpg), software Chromium). Purely cosmetic and bounded: no new collision, room clearance and byte budget unchanged (`node tests/capital-hulls.mjs`).
+- Ark's stacked cargo containers now sit under a crane gantry track instead of floating loose; Aegis's three cross-decks and Colossus's engineering rings are tied together by a spine/struts instead of standing apart.
+- Resolute's stepped-keel slabs each carry a raised deck-plate cap, the same bounded cosmetic treatment, verified against its own pinned budget (`node tests/capital-resolute.mjs`; [before and after](docs/asset-fidelity/capital-hull-panels/resolute-before-after.jpg)).
+- Ascendant's three garden domes are now linked by a walkway spine instead of standing apart along the hull; Dominion's terraced side pods are strutted to the one before; Horizon's engine pods are tied to their side spar. Sanctuary (open truss), Citadel (already chamfered) and Eternity (open garden frame) were left as designed.
+- Freighters and shuttles in the orbit lanes are solid: ships and weapon fire no longer pass through them. The docking queue at Cinder Dock and hulls still growing out of a port stay passable.
+- Dominion patrol pairs on their fixed loops are now solid too, the same way lane traffic already was. Verified directly: sampling a patrol's own path for its collision boxes finds none without the fix and a box where the fighter actually is with it.
+- The eleven planned capital hulls carry running lights at the bow now: red to port, green to starboard, the way a real hull would. Purely cosmetic, one glowing box each side, verified by a close screenshot of the nose on both a single-prow hull and a twin-prow one (`node tests/capital-hulls.mjs` unaffected in shape).
+- Belt rocks have pitted, grainy ground with relief and faint mineral veins in place of flat grey facets, at the same draw calls ([before and after](docs/asset-fidelity/belt-rocks/before-after.jpg), software Chromium). Fully faded noise octaves skip calculation without changing any pixel in the matched near/far Low views.
+- The target button now walks through every contact in reach. It used to swap between the two best, so a third fighter or another subsystem could not be picked without re-aiming. It starts over after three seconds or when you look elsewhere.
+- Ships and weapon fire in the Karrow Belt now stop at the rock that is drawn. Each rock had one collision cube at 0.62 of its size, so a ship could sink well inside a large one.
+- Belt mining marks are moved clear of rock, so a mark cannot be buried out of reach.
+
 ## Unreleased: The Long Lane
 - A new saga opens after the Convergence. Its books are offered by people in the city, listed in the journal, and can be played in any order their own story allows. Nothing else is locked by them.
 - The main line so far: *Lantern Section* (Odessa), *The Kindest Fleet* (Envoy Quellan), *An Unlicensed Lesson* (Oriel), *A Different Medium* (Odessa), *The Kept Company* (Purser Ames) and *The Lamp Line* (Odessa), *Houses Outside the Clock* (Brannik) and *What a Place Inherits* (Ngozi).
