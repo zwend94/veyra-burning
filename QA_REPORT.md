@@ -84,6 +84,10 @@ The native operation suite verifies Hadda's decline and postpone choices, indepe
 
 Native coverage uses the normal fleet commander and combat loop. A manually fired primary volley damages shields. Subsequent verified cases cover subsystem damage, a Format-2 round trip, interrupted-orbit recovery, one registered hostile loss, control of the blockade without prematurely taking the picket, and retreat. Ordinary software desktop and 844×390 touch runs exercised the existing bridge dispatch, plot and helm, then landed a manual volley against Impound Writ. Full NPC-to-receipt and physical-device acceptance remain open.
 
+### Waterline local casualties and retreat
+
+Native Waterline covers losing the picket leader, leaving its projection, a Format-2 Continue, and facing two surviving hostiles without charging the original loss again. The terminal Hadda withdrawal preserves the Dominion outcome and gives no convoy reward. Existing pickup, flight, infantry, Titan and receipt routes remain separate browser acceptance cases.
+
 ## Waterline atmospheric corridor
 
 The native operation fixture projects one Dominion interceptor and one Kindling gunship in the high approach after breaking the picket. It verifies that fleet priority transfers to the gunship, an interceptor loss changes the shared fighter count and corridor ownership, the ground squad replaces the airborne projection on landing, and an earlier Format-2 record gains the authored corridor. The strategy fixture verifies that air control permits deliveries through a captured landing zone. A separate staged post-picket Ashwater checkpoint now passes `tests/kharuun-operation-air-navigation.cjs` on desktop and the 844×390 software touch profile: one ordinary chart waypoint (no taxi), ordinary boarding, and controlled ascent/approach to the 340 m corridor. Desktop / touch arrived within 145.9 / 149.4 m at 240.3 / 244.0 m altitude after 6.5 / 6.8 simulated seconds; zero page errors. No actual victory in the new phase or physical-device performance is claimed.

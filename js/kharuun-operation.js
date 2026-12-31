@@ -25,10 +25,18 @@ export const waterlineAirPoint = V3(SITES.mast.x + 160, 340, SITES.mast.z + 190)
 const groundAt = (x, z) => V3(x, height(x, z), z);
 const groundPoint = groundAt(SITES.mast.x + 28, SITES.mast.z + 25);
 const groundRadio = groundAt(groundPoint.x + 48, groundPoint.z - 11);
+const LOCAL_SLOTS = {
+  picket: ['picket-leader', 'picket-one', 'picket-two', 'escort-one', 'escort-two'],
+  'air-lane': ['interceptor', 'gunship'],
+  mast: ['trooper', 'officer', 'marksman', 'baton', 'relief-infantry'],
+};
+const FRONT_OBJECTIVE = { orbit: 'picket', atmosphere: 'air-lane', ground: 'mast' };
 const LABELS = {
   engage: ['Engage nearby opposition', 'Use local targets of opportunity.'],
   priority: ['Prioritize the picket leader', 'The screen concentrates fire on the command fighter.'],
   escort: ['Escort the relief crew', 'The squad regroups around you when clear of enemies.'],
+  defend: ['Defend the relief position', 'Cover the emplacement and engage enemies approaching it.'],
+  regroup: ['Regroup on your position', 'Return to you using the same local ground routes as the escort.'],
   hold: ['Hold fire', 'The formation holds without opening fire.'],
 };
 const TURN_SECONDS = 30, REWARD = 720;
@@ -62,9 +70,9 @@ export function registerWaterlineOperation() {
       { id: 'tender', theater: 'orbit', effect: 'carrier', owner: BLUE },
       { id: BLOCKADE_CARRIER, theater: 'orbit', effect: 'carrier', owner: RED },
       { id: WATERLINE_LINE, theater: 'orbit', effect: 'fleet-line' },
-      { id: 'picket', theater: 'orbit', effect: 'picket', owner: RED },
-      { id: 'air-lane', theater: 'atmosphere', effect: 'air-cover', owner: RED },
-      { id: 'mast', theater: 'ground', effect: 'defense', owner: RED },
+      { id: 'picket', theater: 'orbit', effect: 'picket', owner: RED, slots: LOCAL_SLOTS['picket'] },
+      { id: 'air-lane', theater: 'atmosphere', effect: 'air-cover', owner: RED, slots: LOCAL_SLOTS['air-lane'] },
+      { id: 'mast', theater: 'ground', effect: 'defense', owner: RED, slots: LOCAL_SLOTS['mast'] },
       { id: 'approach', theater: 'ground', effect: 'landing' },
     ],
   });
@@ -120,9 +128,9 @@ export function createWaterlineOperation({
     state.mode === 'foot' && state.zone === def()?.orbit &&
     state.api.dockedAt() === CAPITAL_BERTH && state.player.pos.distanceTo(handle.pos) <= 2.2;
 
-  function report(valid, battle) {
+  function report(valid, battle, commander = false) {
     const origin = state.flags;
-    choose({ name: TITLE, sub: 'Convoy receipt',
+    choose({ name: commander ? WATERLINE_COMMANDER : TITLE, sub: 'Convoy receipt',
       text: 'The convoy has reached shelter. The delivery must be attested before the water stewards can release it.',
       opts: Object.entries(TERMS).map(([id, term]) => ({ t: term.label, note: term.detail, f: () => {
         if (state.flags !== origin || !valid() || battle !== record() || !canSettle(battle)) return;
@@ -151,7 +159,7 @@ export function createWaterlineOperation({
     return [{ t: record() ? 'Discuss Hold the Waterline' : 'Ask about the water convoy', f: () => {
       if (!valid()) return;
       const battle = record();
-      if (canSettle(battle)) return report(valid, battle);
+      if (canSettle(battle)) return report(valid, battle, true);
       if (battle?.settlement || battle?.ended) {
         const detail = battle.settlement ? TERMS[battle.settlement].result : battle.winner === RED
           ? 'The Dominion still holds the blockade. We have withdrawn the relief crews. No household will be named in their account.'
@@ -168,6 +176,7 @@ export function createWaterlineOperation({
             state.api.save();
             state.api.radio(WATERLINE_COMMANDER, 'Take the east road from Ashwater and follow the Mast spur. The relief crew will meet you there.');
           } }] : []),
+          { t: 'Withdraw the relief crews', f: () => confirmRetreat('ground', valid) },
           { t: 'I will return later' },
         ] });
       }
@@ -230,10 +239,23 @@ export function createWaterlineOperation({
           if (actor.passive) actor.ai.tgt = null;
         }
       } else {
-        actor.escort = order === 'escort';
+        actor.escort = order === 'escort' || order === 'regroup';
+        actor.fieldOrder = order;
         actor.calm = order === 'hold' ? Infinity : 0;
       }
     }
+  }
+  function confirmRetreat(front, valid) {
+    if (!active() || !valid()) return;
+    const origin = state.flags, battle = record();
+    choose({ name: TITLE, sub: 'Withdrawal', text: 'Call off the convoy and withdraw the relief crews. The Dominion will hold the Waterline.',
+      opts: [
+        { t: 'Order the withdrawal', f: () => {
+          if (state.flags === origin && record() === battle && valid()) apply(front, [{ kind: 'retreat', faction: BLUE }]);
+        } },
+        { t: 'Keep the operation going' },
+      ],
+    });
   }
   function tacticalStatus(front, valid) {
     const battle = record(), flagsAtMenu = state.flags;
@@ -265,7 +287,10 @@ export function createWaterlineOperation({
           state.api.save();
           state.api.radio(TITLE, LABELS[id][0] + '.');
         },
-      })).concat(canCommit ? [commit] : [], { t: 'Close orders' }),
+      })).concat(canCommit ? [commit] : [], [
+        { t: 'Withdraw the relief crews', f: () => confirmRetreat(front, valid) },
+        { t: 'Close orders' },
+      ]),
     });
   }
   function syncGroundOrders() {
@@ -332,40 +357,56 @@ export function createWaterlineOperation({
     if (state.zone !== SURFACE) return null;
     return state.mode === 'fly' || state.mode === 'auto' ? 'atmosphere' : 'ground';
   }
-  const add = (actors, faction, unit) => {
-    for (const actor of actors) {
-      actor.mission = true;
-      if (faction === RED) actor.angry = true;
-      force.push({ actor, faction, unit, recorded: false });
+  function add(actor, faction, unit, slot) {
+    if (!actor) return;
+    actor.mission = true;
+    if (faction === RED) actor.angry = true;
+    force.push({ actor, faction, unit, slot, recorded: false });
+  }
+  const surviving = (battle, objective, slots, count) => slots
+    .filter(slot => !battle.casualties?.[objective]?.includes(slot)).slice(0, count);
+  function spawnAirGroup(battle, objective, faction, rows, at) {
+    const slots = surviving(battle, objective, rows.map(row => row.slot), battle.strength[faction].fighter);
+    for (const { slot, ship, ...options } of rows) if (slots.includes(slot)) {
+      const [actor] = state.api.spawnShips(ship, faction, 1, at, options);
+      if (actor && options.name && faction === RED) actor.waterlineLeader = true;
+      add(actor, faction, 'fighter', slot);
     }
-  };
+  }
   function spawnOrbit(battle) {
-    if (battle.strength[RED].fighter > 0) {
-      const leader = state.api.spawnShips('halberd', RED, 1, orbitPoint, { spread: 0, skill: .4, name: 'Waterline picket leader' });
-      for (const actor of leader) actor.waterlineLeader = true;
-      add(leader, RED, 'fighter');
-      add(state.api.spawnShips('lancet', RED, Math.min(2, battle.strength[RED].fighter - 1), orbitPoint, { spread: 85, skill: .35 }), RED, 'fighter');
-    }
-    add(state.api.spawnShips('finch', BLUE, Math.min(2, battle.strength[BLUE].fighter), orbitPoint.clone().add(V3(-240, 50, 140)), { spread: 75, skill: .36 }), BLUE, 'fighter');
+    spawnAirGroup(battle, 'picket', RED, [
+      { slot: 'picket-leader', ship: 'halberd', spread: 0, skill: .4, name: 'Waterline picket leader' },
+      ...['picket-one', 'picket-two'].map(slot => ({ slot, ship: 'lancet', spread: 85, skill: .35 })),
+    ], orbitPoint);
+    spawnAirGroup(battle, 'picket', BLUE, ['escort-one', 'escort-two']
+      .map(slot => ({ slot, ship: 'finch', spread: 75, skill: .36 })), orbitPoint.clone().add(V3(-240, 50, 140)));
   }
   function spawnAtmosphere(battle) {
-    if (battle.strength[RED].fighter > 0) {
-      const interceptors = state.api.spawnShips('lancet', RED, 1, waterlineAirPoint,
-        { spread: 0, skill: .3, name: 'Waterline descent interceptor' });
-      for (const actor of interceptors) actor.waterlineLeader = true;
-      add(interceptors, RED, 'fighter');
-    }
-    if (battle.strength[BLUE].fighter > 0) {
-      add(state.api.spawnShips('mule', BLUE, 1, waterlineAirPoint.clone().add(V3(-132, -35, 105)),
-        { spread: 0, skill: .33, name: 'Waterline relief gunship' }), BLUE, 'fighter');
-    }
+    spawnAirGroup(battle, 'air-lane', RED, [{ slot: 'interceptor', ship: 'lancet', spread: 0, skill: .3,
+      name: 'Waterline descent interceptor' }], waterlineAirPoint);
+    spawnAirGroup(battle, 'air-lane', BLUE, [{ slot: 'gunship', ship: 'mule', spread: 0, skill: .33,
+      name: 'Waterline relief gunship' }], waterlineAirPoint.clone().add(V3(-132, -35, 105)));
   }
   function spawnGround(battle) {
     const positions = [[-9, 12], [8, 13], [9, -8], [-7, -11]].map(([x, z]) => groundAt(groundPoint.x + x, groundPoint.z + z));
-    add(state.api.spawnTroops(['trooper', 'officer', 'marksman', 'baton'], RED,
-      positions.slice(0, Math.min(4, battle.strength[RED].infantry)), { alert: true }), RED, 'infantry');
-    add(state.api.spawnTroops('rebel', BLUE,
-      [groundAt(groundPoint.x + 28, groundPoint.z + 10)].slice(0, battle.strength[BLUE].infantry)), BLUE, 'infantry');
+    const hostiles = surviving(battle, 'mast', LOCAL_SLOTS.mast.slice(0, 4), battle.strength[RED].infantry);
+    for (const slot of hostiles) {
+      const [actor] = state.api.spawnTroops(slot, RED, [positions[LOCAL_SLOTS.mast.indexOf(slot)]], { alert: true });
+      add(actor, RED, 'infantry', slot);
+    }
+    if (surviving(battle, 'mast', ['relief-infantry'], battle.strength[BLUE].infantry).length) {
+      const [actor] = state.api.spawnTroops('rebel', BLUE, [groundAt(groundPoint.x + 28, groundPoint.z + 10)]);
+      add(actor, BLUE, 'infantry', 'relief-infantry');
+    }
+  }
+  const losses = () => force.filter(row => !row.recorded && !row.actor.alive && !row.actor.removed);
+  const lossEvent = ({ faction, unit, slot }) => ({
+    kind: 'loss', faction, unit, count: 1, slot, objective: FRONT_OBJECTIVE[projection],
+  });
+  function discardProjection() {
+    const dead = losses();
+    if (dead.length) apply(projection, dead.map(lossEvent));
+    clearForce();
   }
   function syncCapture(battle) {
     const groundCleared = theater() === 'ground' && battle.objectives.picket === BLUE &&
@@ -383,7 +424,8 @@ export function createWaterlineOperation({
         if (capture !== handle || !active() || !ready() || !armor.positioned() || state.mode !== 'foot' ||
             state.player.pos.distanceTo(groundPoint) > 4.2) return;
         if (apply('ground', ['mast', 'approach'].map(objective => ({ kind: 'capture', faction: BLUE, objective })))) {
-          state.api.radio(TITLE, 'The approach is open for relief crews. Return to your capital ship and attest the convoy receipt.');
+          const next = objective();
+          if (next) state.api.radio(TITLE, next.text);
           handle.remove();
           capture = null;
         }
@@ -429,13 +471,13 @@ export function createWaterlineOperation({
     syncFrigate();
     const front = theater();
     if (!active()) { clearForce(); armor.update(groundPoint, false); capture?.remove(); capture = null; return; }
-    const battle = record();
-    if (projection && projection !== front) clearForce();
+    if (projection && projection !== front) discardProjection();
     const p = state.player.pos;
     const anchor = projection === 'orbit' ? orbitPoint : projection === 'atmosphere' ? waterlineAirPoint : groundPoint;
     const outer = projection === 'orbit' ? 3000 : projection === 'atmosphere' ? 860 : 165;
-    if (projection && p.distanceToSquared(anchor) > outer ** 2) clearForce();
-    if (state.safe) return;
+    if (projection && p.distanceToSquared(anchor) > outer ** 2) discardProjection();
+    if (state.safe || !active()) return;
+    const battle = record();
     const orbital = front === 'orbit' && !waterlineFleetPending(battle) && battle.objectives.picket !== BLUE && state.mode === 'fly' && p.distanceToSquared(orbitPoint) < 1900 ** 2;
     const surface = front === 'ground' && battle.objectives.picket === BLUE && battle.objectives.mast !== BLUE && p.distanceToSquared(groundPoint) < 110 ** 2;
     const air = front === 'atmosphere' && state.mode === 'fly' && battle.objectives.picket === BLUE &&
@@ -449,8 +491,7 @@ export function createWaterlineOperation({
       else spawnGround(battle);
       syncFormation(battle);
     }
-    const events = force.filter(row => !row.recorded && !row.actor.alive && !row.actor.removed)
-      .map(({ faction, unit }) => ({ kind: 'loss', faction, unit, count: 1 }));
+    const events = losses().map(lossEvent);
     const patrol = projection === 'orbit' ? 'picket' : projection === 'atmosphere' ? 'air-lane' : null;
     if (patrol && engaged && battle.objectives[patrol] !== BLUE &&
         !force.some(row => row.faction === RED && row.actor.alive)) {
