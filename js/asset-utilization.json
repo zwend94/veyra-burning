@@ -113,11 +113,11 @@
   },
   "redscar-spire": {
     "status": "Mounted",
-    "locations": "khdressing.js WILD_PLACES at [235,-105.5], [-240.5,-330.5] and [374,-192], range 650; batch 2 stepped, banded and fluted strata, 706 triangles / 1 draw, unchanged box collision. Matched in-scene captures in QA; independent Low review outstanding."
+    "locations": "khdressing.js WILD_PLACES at [235,-105.5], [-240.5,-330.5] and [374,-192], range 650; batch 2 stepped, banded and fluted strata, 706 triangles / 1 draw, unchanged box collision. Matched in-scene captures in the prop fidelity record; independent Low review outstanding."
   },
   "glass-outcrop": {
     "status": "Mounted",
-    "locations": "khdressing.js at [301.5,50], [-200,-190] and [490,-390]; batch 2 stepped salt crust with faceted crystals, 504 triangles / 2 draws, unchanged box collision. Matched in-scene capture in QA; independent Low review outstanding."
+    "locations": "khdressing.js at [301.5,50], [-200,-190] and [490,-390]; batch 2 stepped salt crust with faceted crystals, 504 triangles / 2 draws, unchanged box collision. Matched in-scene capture in the prop fidelity record; independent Low review outstanding."
   },
   "station-hub": {
     "status": "Mounted",
@@ -201,7 +201,7 @@
   },
   "kharuun-scrub": {
     "status": "Mounted",
-    "locations": "khdressing.js, 7 placements without collision; batch 2 bent two-segment blades, 632 triangles / 1 draw, unchanged footprint ([docs/ENVIRONMENT_PROP_FIDELITY.md](ENVIRONMENT_PROP_FIDELITY.md#batch-2-applied)). Matched in-scene capture in QA; independent Low review outstanding."
+    "locations": "khdressing.js, 7 placements without collision; batch 2 bent two-segment blades, 632 triangles / 1 draw, unchanged footprint ([docs/ENVIRONMENT_PROP_FIDELITY.md](ENVIRONMENT_PROP_FIDELITY.md#batch-2-applied)). Matched in-scene capture in the prop fidelity record; independent Low review outstanding."
   },
   "horizon-bridge": {
     "status": "Mounted",
