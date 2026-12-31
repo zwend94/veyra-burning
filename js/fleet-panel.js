@@ -21,8 +21,9 @@ export function createFleetPanel({ fleet, helm, project, touch = () => false, on
     const goal = make('p', 'fleet-goal', root), ship = make('div', 'fleet-ship', root), sides = SIDES.map(s => gauge(ship, s)), hull = gauge(ship, 'Hull');
     const state = make('p', 'fleet-state', root), foe = make('div', 'fleet-foe', root), name = make('p', 'fleet-name', foe), shield = gauge(foe, 'Shield'), body = gauge(foe, 'Hull'), keys = make('div', 'helm-keys', root);
     const button = (label, key, f) => { const b = make('button', 'btn small', keys); b.type = 'button'; if (!touch()) make('kbd', '', b, key); const t = make('span', '', b, label); b.addEventListener('click', e => { e.preventDefault(); b.blur(); f(); }); b.label = t; return b; };
-    const fire = button('Broadside', 'Click', () => fleet.broadside()), mark = button('Target', 'R', () => fleet.cycle()), focus = button('Aim', 'Q', aim), wings = button('Fighters', 'G', scramble), menu = button('Fleet', '9', onMenu), take = button('Board', 'B', prize);
-    el = { goal, ship, sides, hull, state, foe, name, shield, body, fire, mark, focus, wings, menu, take };
+    const primary = button('Primary', '1', () => fleet.primary());
+    const fire = button('Broadside', '2', () => fleet.broadside()), mark = button('Target', 'R', () => fleet.cycle()), focus = button('Aim', 'Q', aim), wings = button('Fighters', 'G', scramble), menu = button('Fleet', '9', onMenu), take = button('Board', 'B', prize);
+    el = { goal, ship, sides, hull, state, foe, name, shield, body, primary, fire, mark, focus, wings, menu, take };
     const layer = make('div', 'fleet-tags', document.body); layer.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < MOST; i++) { const t = make('div', 'fleet-tag', layer); t.name = make('span', '', t); t.info = make('small', '', t); t.hidden = true; tags.push(t); }
     line = make('p', 'fleet-line', document.body); line.hidden = true;
@@ -31,7 +32,23 @@ export function createFleetPanel({ fleet, helm, project, touch = () => false, on
   function scramble() { const r = fleet.report(); if (r.wings.all) fleet.setWing(r.wings.up ? 'recall' : 'attack'); }
   function prize() { if (fleet.boardable()) fleet.board(); else if (fleet.wreck()) fleet.salvage(); }
   // The same controls on keys while somebody is at the wheel.
-  function keys(hit) { if (hit('fire')) fleet.broadside(); if (hit('target')) fleet.cycle(); if (hit('missile')) aim(); if (hit('charge')) scramble(); if (hit('quick')) prize(); }
+  function keys(hit) {
+    if (hit('fire') && !fleet.broadside()) fleet.primary();
+    if (hit('w1')) fleet.primary();
+    if (hit('w2')) fleet.broadside();
+    if (hit('target')) fleet.cycle();
+    if (hit('missile')) aim();
+    if (hit('charge')) scramble();
+    if (hit('quick')) prize();
+  }
+  function weapon(button, name, status, hot) {
+    button.hidden = !status?.fitted;
+    button.disabled = !hot;
+    const ready = status?.bearing && status.range && status.ready >= 1;
+    set(button.label, !status?.bearing ? name + ': turn to bear' : !status.range ? name + ': out of range'
+      : ready ? name + ': ready' : name + ': ' + Math.round(status.ready * 100) + '%');
+    button.classList.toggle('on', Boolean(ready));
+  }
   function label(steering, show) {
     let n = 0; const from = steering && fleet.flag ? fleet.flag.at : G.cam.position;
     if (steering && beat <= 0) covers = [...document.querySelectorAll('.helm-panel, .fleet-panel')].filter(e => !e.hidden).map(e => e.getBoundingClientRect()); else if (!steering) covers = [];
@@ -65,8 +82,8 @@ export function createFleetPanel({ fleet, helm, project, touch = () => false, on
     set(el.state, [flag.power < 1 && `Drives ${Math.round(flag.power * 100)}%`, flag.guns < 1 && `Guns ${Math.round(flag.guns * 100)}%`, !flag.emitters && 'Shields cannot recharge', !flag.eyes && 'Sensors out', !flag.hangar && 'Hangar shut', r.own.length > 1 && `Escorts ${r.own.length - 1}${r.queue ? ` (+${r.queue} in reserve)` : ''}`].filter(Boolean).join(' · '));
     const t = r.mark; el.foe.hidden = !t;
     if (t) { set(el.name, `${t.name} · ${className(t)} · ${km(t.at.distanceTo(flag.at))}`); bar(el.shield, t.faces[fleet.battle.faceOf(t, flag.at)] / t.faceMax); bar(el.body, t.hullShare ?? 1); }
-    const s = r.side; el.fire.hidden = !s?.fitted; el.fire.disabled = !r.hot;
-    set(el.fire.label, !s?.bearing ? 'Broadside: turn to bear' : !s.range ? 'Broadside: out of range' : s.ready >= 1 ? 'Broadside: ready' : `Broadside: ${Math.round(s.ready * 100)}%`); el.fire.classList.toggle('on', !!s?.bearing && s.range && s.ready >= 1);
+    weapon(el.primary, 'Primary', r.primary, r.hot);
+    weapon(el.fire, 'Broadside', r.side, r.hot);
     set(el.focus.label, 'Aim: ' + FLEET_FOCUS[r.focus]); el.wings.hidden = !r.wings.all; set(el.wings.label, r.wings.up ? `Recall ${r.wings.up}` : `Launch ${r.wings.all}`);
     el.take.hidden = !(r.board && !r.party) && !r.wreck; set(el.take.label, r.board && !r.party ? 'Board ' + r.board.name : 'Salvage wreck');
   }

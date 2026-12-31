@@ -493,7 +493,10 @@ export function updateBolts(real) {
     const L = b.v.length() * dt; _d.copy(b.v).normalize(); let hitE = null, ht = L + 1;
     for (const e of G.ents) { if (!e.alive || !inEncounter(e) || e === b.own || (e.faction === b.fac && b.own !== p) || (b.own === p && (e.faction === 'kindling' || e.faction === 'player'))) continue; if (b.own !== p && e.faction === 'civil' && Math.random() > .02) continue; const t = e.hits ? e.hits(b.p, _d, L, b.w) : segHit(b.p, _d, L, e.pos, e.r * (b.own === p ? 1.25 : 1) + b.w); if (t >= 0 && t < ht) { ht = t; hitE = e; } }
     if (b.own !== p && p.alive && !G.sheltered && b.fac !== 'kindling' && b.fac !== 'player') { const t = segHit(b.p, _d, L, p.pos, p.r); if (t >= 0 && t < ht) { ht = t; hitE = p; } }
-    const w = raycast(b.p, _d, L);
+    // A mounted gun may sit inside the ship's coarse walkable collision.
+    // Its own hull is already excluded from the entity hit test above.
+    const launcher = b.own?.vessel?.berth;
+    const w = raycast(b.p, _d, L, launcher?.pl.boxes);
     // only the hero's shots (and what the blade sends back) find people who are no part of the fight
     if (b.own === p && !G.prologueActive) { const m = personOnRay(b.p, _d, Math.min(L, w, ht), b.w); if (m) { hitE = m.q; ht = m.t; } }
     if (w < ht && w <= L && b.t > .02) { b.p.addScaledVector(_d, Math.max(0, w - .1)); if (b.boom) boom(b); else { sparks(b.p, 9, b.col, b.w * 40 + 4, b.w * 1.6 + .05, .4, 6); flash(b.p, b.w * 4 + .12, b.col, .1); smoke(b.p.x, b.p.y, b.p.z, rand(-.4, .4), .7, rand(-.4, .4), 0x6a6460, b.w * 7 + .4, .9, .4); b.on = false; } continue; }

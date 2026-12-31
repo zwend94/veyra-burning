@@ -59,7 +59,9 @@ Merged PR #562 at 0c2c0942, production READY: `js/orbit-interiors.js` gives the 
 
 - [x] Recovered the Waterline runtime and fleet engine merged in #587 and #591.
 - [x] Added one Ashwater dispatch with Warden Hadda Roun at the well. Save records support independent pilot, flagship and ground assignments and one receipt across both reporting points. Independent combined desktop and actual touch enrollment pass. Dot fixed independent receipt guidance and consistent side-mission presentation; fresh CI required after #593 integration.
-- [ ] Connect the owned flagship's physical battle and losses to the shared Waterline record. Verify full 3D capital control, fighter recovery, retreat and interruption.
+- [x] The owned flagship can contest the blockade before the fighter picket. Hadda's captain assignment enables it. The shipboard Fleet orders can commit an owner who originally accepted at the briefing. Primary turrets and fitted broadsides use the normal projectile and subsystem systems.
+- [x] The blockade checkpoints per-hull damage, shields, defeat and elapsed reinforcement time in the existing operation. Continue returns its surviving ships to authored tactical positions. Withdrawal terminates the operation. Victory hands off to the existing fighter picket.
+- [ ] Complete full 3D capital control, and verify fighter recovery, retreat and interruption on the final exact build; the linked physical blockade and losses are implemented but this broader acceptance remains open.
 - [ ] Verify all paths and thresholds on the exact reconciled build, then hand the release to Dot. Milestone 7 starts after full 6B acceptance.
 
 ## Galactic Combined-Arms Warfare operation contract
