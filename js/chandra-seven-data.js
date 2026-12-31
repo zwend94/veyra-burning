@@ -129,6 +129,13 @@ export function backers(p, motion) { // the pairs that will vote for it
 }
 export const votes = (p, motion) => 1 + 2 * backers(p, motion).length;
 
+// ------------------------------------------------------------ whatever was promised has to be done
+export const DUE_HOW = ['paid', 'renegotiated', 'dropped'], DUE_COST = 300;
+// The first promise that cost the ward money runs short; failing that, the first one made.
+function firstDue(p) { const made = Object.keys(PROMISES).filter(k => p[k]); return made.find(k => PROMISES[k][p[k]].cost) || made[0] || null; }
+export const dueWho = raw => { const s = cleanSeven(raw); return s.step === 2 ? firstDue(s.promises) : null; };
+export function settleDue(raw, how) { const s = cleanSeven(raw), who = dueWho(s); return who && !s.due && DUE_HOW.includes(how) ? { ...s, due: { who, how } } : null; }
+
 // ------------------------------------------------------------ letters, the wood, the bridge walk, the prompter's box
 export const LETTERS = ['berit', 'cosimo', 'wren', 'mirabel'];
 export const FINDS = ['kilnmark', 'highwater', 'trapdoor', 'signal'];
@@ -143,7 +150,9 @@ export function cleanSeven(raw) {
   const a = plain(raw) ? raw : {}, p = plain(a.promises) ? a.promises : {}, promises = {}; for (const k of Object.keys(PROMISES)) promises[k] = p[k] === 'a' || p[k] === 'b' ? p[k] : null;
   const motion = Object.hasOwn(MOTIONS, a.motion) ? a.motion : null, w = plain(a.walk) ? a.walk : {}, o = plain(a.prompt) ? a.prompt : {}, g = plain(a.wood) ? a.wood : {}; let step = int(a.step, 2); if (step === 2 && !motion) step = 1;
   const choice = ['tell', 'keep'].includes(g.choice) ? g.choice : null; let wood = int(g.step, 3); if (wood === 3 && !choice) wood = 2;
-  return { step, motion: step === 2 ? motion : null, all: step === 2 && a.all === true, promises, letters: int(a.letters, 15), post: a.post === true, finds: int(a.finds, 15), wood: { step: wood, posts: int(g.posts, 7), choice: wood === 3 ? choice : null },
+  // One promise comes due after the vote: how it was met is kept, whose it is follows from what was promised.
+  const due = step === 2 && plain(a.due) && a.due.who === firstDue(promises) && DUE_HOW.includes(a.due.how) ? { who: a.due.who, how: a.due.how } : null;
+  return { step, motion: step === 2 ? motion : null, all: step === 2 && a.all === true, promises, due, letters: int(a.letters, 15), post: a.post === true, finds: int(a.finds, 15), wood: { step: wood, posts: int(g.posts, 7), choice: wood === 3 ? choice : null },
     walk: { day: int(w.day, 1e6), n: int(w.n, 99), best: Number.isFinite(w.best) && w.best > 0 && w.best < 3600 ? w.best : 0, done: w.done === true }, prompt: { day: int(o.day, 1e6), good: int(o.good, 9999) } };
 }
 export function promise(raw, who, which) {

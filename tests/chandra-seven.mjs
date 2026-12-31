@@ -159,6 +159,30 @@ const checkMirabel = (expected,letter=false) => {
 {
   const s = structuredClone(G.flags.sevenbridge); assert.deepEqual(S.cleanSeven(JSON.parse(JSON.stringify(s))), s); for (const bad of [null, 7, [], 'x', { step: 9, motion: '__proto__' }, { step: 2 }, { promises: { berit: 'z' }, letters: 99, wood: { step: 3 }, walk: { best: Infinity } }]) { const c = S.cleanSeven(bad); assert.ok(c.step <= 1 && c.letters <= 15 && c.wood.step <= 2 && c.walk.best === 0); } ok('saves');
 }
+// ---- whatever was promised comes due, once, three ways
+{
+  const kept = G.flags, met = (promises, motion) => S.callVote({ step: 1, promises }, motion), C0 = 2000;
+  // Which promise runs short follows from the promises themselves.
+  assert.equal(S.dueWho(met({ berit: 'a', cosimo: 'b' }, 'keep')), 'berit'); assert.equal(S.dueWho(met({ cosimo: 'a' }, 'keep')), 'cosimo'); assert.equal(S.dueWho({ step: 1, promises: { berit: 'a' } }), null);
+  assert.equal(S.cleanSeven({ ...met({ cosimo: 'a' }, 'keep'), due: { who: 'berit', how: 'paid' } }).due, null, 'a due record for somebody never promised is dropped');
+  assert.equal(S.settleDue(met({ cosimo: 'a' }, 'keep'), 'sold'), null);
+  for (const [how, promises, motion, who, choice, cost, sign] of [
+    ['paid', { berit: 'a', cosimo: 'b' }, 'keep', 'berit', 'Pay the difference', S.DUE_COST, 1],
+    ['renegotiated', { nela: 'b', hestia: 'b' }, 'hours', 'hestia', 'smaller promise', 0, 1],
+    ['dropped', { cosimo: 'a' }, 'keep', 'cosimo', 'set it aside', 0, -1],
+  ]) {
+    G.flags = { sevenbridge: met(promises, motion) }; G.credits = 100; rpgLoad(); journalLoad();
+    press('clerk'); pick('how the promises are going'); press(who);
+    assert.equal(opts.find(o => o.t.startsWith('Pay the difference')).off, true, 'cannot pay what you do not have');
+    assert.equal(planet.campaign.objective().title, 'A Promise Comes Due');
+    G.credits = C0; press(who); const again = opts.find(o => o.t.includes(choice)).f, before = value('chandra-' + who), candy = itemCount('glass_candy');
+    pick(choice); assert.equal(st().due.who, who); assert.equal(st().due.how, how); assert.equal(G.credits, C0 - cost); assert.equal(Math.sign(value('chandra-' + who) - before), sign);
+    assert.equal(itemCount('glass_candy'), candy + (how === 'paid' ? 2 : 0));
+    again(); assert.equal(G.credits, C0 - cost, 'a held choice cannot be taken twice'); assert.equal(itemCount('glass_candy'), candy + (how === 'paid' ? 2 : 0));
+    reload(); assert.equal(st().due.how, how); press(who); assert.ok(!opts.some(o => o.t.startsWith('Pay the difference'))); press('clerk'); assert.ok(!opts.some(o => o.t.includes('how the promises')));
+  }
+  G.flags = kept; ok('a promise comes due: paid, renegotiated or set aside, once, and kept in the save');
+}
 // ---- release
 pos.set(0, 0, 40); tick(); tick(); assert.equal(root.children.length, 2, 'released behind the visitor'); assert.equal(place('chandra-sevenbridge').people.length, 0); planet.unload(); assert.equal(zoneRoot('chandra').children.filter(c => c.name === 'Sevenbridge').length, 0); assert.equal(handles.length, 0); ok('released and unloaded');
 // ---- Kite Harbour
