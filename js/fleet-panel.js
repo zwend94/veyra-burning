@@ -10,7 +10,7 @@ const RANK = Object.values(COMMAND_TIERS).map(t => t.label), YOU = { faction: 'p
 const bore = V3();
 export const className = v => RANK[v.rank - 1] || tierLabel('corvette');
 
-export function createFleetPanel({ fleet, helm, project, touch = () => false, onMenu = () => {} }) {
+export function createFleetPanel({ fleet, helm, project, touch = () => false, fieldOrders = () => false, onMenu = () => {} }) {
   let root = null, el = null, tags = [], line = null, beat = 0, covers = [];
   const make = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent.appendChild(e); return e; };
   const set = (e, text) => { if (e._t !== text) e.textContent = e._t = text; };
@@ -74,7 +74,7 @@ export function createFleetPanel({ fleet, helm, project, touch = () => false, on
   }
   function paint(on) {
     const steering = on && helm.active, flying = on && G.mode === 'fly', flag = fleet.flag;
-    document.body.classList.toggle('has-fleet', !!(on && flag && (flying || helm.active || document.body.classList.contains('aboard'))));
+    document.body.classList.toggle('has-fleet', !!(on && (flying && fieldOrders() || flag && (flying || helm.active || document.body.classList.contains('aboard')))));
     if (!root) { if (!steering && !flying) return; build(); }
     label(steering, steering || (flying && fleet.battle.vessels.length > 0));
     const show = steering && !!flag; if (root.hidden === show) root.hidden = !show;

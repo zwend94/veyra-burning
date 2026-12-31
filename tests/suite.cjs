@@ -31,6 +31,7 @@ LIST.push(...['desktop','phone'].flatMap(profile => [
 ]));
 LIST.push(['node-waterline-fleet', 'waterline-fleet.mjs'],
   ...['desktop', 'phone'].map(profile => ['kharuun-waterline-flagship-' + profile, 'kharuun-waterline-flagship.cjs', profile, '240']));
+LIST.push(...['desktop','phone'].map(profile => ['kharuun-waterline-screen-' + profile, 'kharuun-waterline-screen.cjs', profile, '240']));
 LIST.push(['node-capital-battle-stations', 'capital-battle-stations.mjs']);
 LIST.push(['node-military-operations', 'military-operations.mjs'], ['node-kharuun-operation', 'kharuun-operation.mjs'], ['kharuun-waterline-departure', 'kharuun-operation.cjs', '', '240'], ['kharuun-waterline-armor', 'kharuun-operation-armor.cjs', '', '240']);
 LIST.push(['kharuun-waterline-departure-phone', 'kharuun-operation.cjs', 'phone', '240'], ['kharuun-waterline-armor-phone', 'kharuun-operation-armor.cjs', 'phone', '240'], ...['desktop','phone'].flatMap(profile => [['kharuun-waterline-air-' + profile,'kharuun-operation-air-navigation.cjs',profile,'240'],['kharuun-waterline-return-' + profile,'kharuun-operation-return.cjs',profile,'240'],['kharuun-waterline-orbit-play-' + profile,'kharuun-operation-orbit-play.cjs',profile,'300'],['kharuun-waterline-full-' + profile,'kharuun-operation-orbit-play.cjs',profile,'surface','full']]));
