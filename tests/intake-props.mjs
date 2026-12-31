@@ -43,6 +43,8 @@ for (const [id, item] of Object.entries(SOURCES)) {
 // Kenney vehicles: pinned to the mirror commit, CC0, files match the manifest, tiers where cut, and each one stands in a world.
 const klock = JSON.parse(readFileSync(new URL('../tools/intake/kenney-lock.json', import.meta.url)));
 const everyRow = Object.values(await import('../js/craft-places.js')).flat();
+const { ORCHARD_TREE_IDS } = await import('../js/chandra-asset-catalog.js'); // Nature Kit trees stand in the Chandra orchard
+
 for (const [id, item] of Object.entries(KENNEY)) {
   const base = listed.get(id), source = klock[id];
   assert.ok(base && source, id + ' is listed and pinned');
@@ -50,7 +52,7 @@ for (const [id, item] of Object.entries(KENNEY)) {
   assert.ok(source.files.every(f => f.url.startsWith('https://raw.githubusercontent.com/shorepine/kenney/' + KENNEY_COMMIT + '/3d/')), id + ' comes from the pinned mirror commit');
   assert.equal(base.sourceSha256, source.files.find(f => f.path === source.entry).sha256, id + ' names the pinned source');
   assert.equal(base.facing, item.facing, id + ' facing');
-  assert.ok(everyRow.some(r => r.id === id), id + ' stands in a world');
+  assert.ok(item.kit === 'nature' ? ORCHARD_TREE_IDS.includes(id) : everyRow.some(r => r.id === id), id + ' stands in a world');
   const tiers = item.tiers ? [base, listed.get(id + '-medium'), listed.get(id + '-high')] : [base];
   if (item.tiers) { assert.equal(ASSET_QUALITY[id].range, item.range, id + ' range'); let n = 0; for (const a of tiers.slice(1)) { assert.ok(compatibleQualityAsset(base, a), id + ' ' + a.id + ' stands in'); assert.ok(a.triangles > (n || base.triangles)); n = a.triangles; } }
   else assert.ok(!ASSET_QUALITY[id] && !listed.has(id + '-medium'), id + ' is a single tier');

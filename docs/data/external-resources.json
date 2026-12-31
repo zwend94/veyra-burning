@@ -4647,6 +4647,24 @@
       "licenseUrl": "https://polyhaven.com/license",
       "credit": "Kuutti Siitonen / Poly Haven",
       "scope": "Building part converted from industrial_wall_lamp by tools/build-wall-fittings.mjs; this item only."
+    },
+    {
+      "assetId": "chandra-orchard-tree-a",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Tree converted from Kenney Nature Kit tree_detailed by tools/build-intake-assets.mjs; this item only."
+    },
+    {
+      "assetId": "chandra-orchard-tree-b",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Tree converted from Kenney Nature Kit tree_pineRoundA by tools/build-intake-assets.mjs; this item only."
     }
   ]
 }

@@ -601,6 +601,15 @@ CC0 Kenney Car Kit and Space Kit models ([intake recipe](../tools/intake/README.
 | `speeder-freighter` | Mounted | Cargo hopper, [560,430]; 365 triangles / 2 draws. |
 | `speeder-miner` | Mounted | Mining skiff, [500,374]; 380 triangles / 2 draws. |
 
+## Kenney Nature Kit orchard trees
+
+CC0 Kenney Nature Kit trees ([intake recipe](../tools/intake/README.md#kenney-vehicles-the-kenney-table); licence page [kenney.nl/assets/nature-kit](https://kenney.nl/assets/nature-kit), CC0 licence shown). They replace the procedural crowns in Chandra’s west orchard (`js/chandra-scene.js` `orchardTrees`), placed by `js/chandra-runtime.js` at the same positions. Collision: none, as before. Budget profile: `building` (the closest existing profile; no natural-prop profile exists).
+
+| Asset | Status | Placement |
+|---|---|---|
+| `chandra-orchard-tree-a` | Mounted | Chandra west orchard: one of 19 positions (seven fixed, twelve understory), alternating with tree-b; 402 triangles / 1 draw per tree, 6.7 m tall. |
+| `chandra-orchard-tree-b` | Mounted | Chandra west orchard: the other alternate of the same 19 positions; 204 triangles / 1 draw per tree, 8.2 m tall. |
+
 ## Forge detail for shared fixtures
 
 Built by `tools/forge/civic.mjs` through `tools/build-forge-assets.mjs`; outline and draw count match the originals.

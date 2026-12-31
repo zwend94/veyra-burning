@@ -1,6 +1,6 @@
 // Everything on Chandra that exists only while its surface is mounted. Chart,
 // places and save-facing records stay in chandra.js and its catalogues.
-import {G,V3} from './core.js';
+import {G,V3,THREE} from './core.js';
 import {addProvider,setFloor} from './world.js';
 import {makeOwnedGround,recallOwnedGround} from './ground.js';
 import {claimGround,groundRecord} from './vehicle-state.js';
@@ -91,6 +91,11 @@ export function mount({scope,root,acquire:acquireSurface,catalog,parts}){
   scope.own(()=>{for(const region of [...civicSets.keys()])releaseCivic(region);});
   const transport=scope.own(mountTransport({zone:ZONE,rows:CHANDRA_CRAFT,ground:height,support:(x,z)=>inBounds(x,z)&&!waterAt(x,z)?height(x,z):null,acquire:acquireSurface}));
   const wildProps=scope.own(placeAssets({parent:root,zone:ZONE,rows:[...WILD_PROP_ROWS,...CERAMIC_PROP_ROWS,...NORTH_PROP_ROWS,...CULTURAL_PROP_ROWS,...CHANDRA_CRAFT],ground:height,acquire:acquireSurface}));
+  // West orchard trees: the same positions the natural kit used, as Kenney Nature Kit models (one lease each, no collision).
+  // The Kenney colours are teal and orange; Chandra's canopies are violet ink (js/natural-habitats.js). One shared material, owned here.
+  const orchardInk=new THREE.MeshStandardMaterial({color:0x3a3558,roughness:.9,metalness:0});scope.own(()=>orchardInk.dispose());
+  const inkTree=t=>({id:t.id,at:[t.x,t.z],y:t.y,scale:t.s,turn:t.yaw/(Math.PI/2),solid:false,range:150,onMount:lease=>lease.traverse(o=>{if(o.isMesh)o.material=orchardInk;})});
+  const orchardTrees=scope.own(placeAssets({parent:root,zone:ZONE,rows:scene.orchardTrees.map(inkTree),ground:height,acquire:acquireSurface}));
   const campaign=scope.own(createChandraCampaign(parts.fold.createFold,{claimCarriage:()=>{claim();mountCarriage();}}));
   const northern=scope.own(createNorthernActivities(root));
   seven=scope.own(parts.seven.createSevenbridge(root),q=>{seven=null;q.dispose();});
@@ -109,7 +114,7 @@ export function mount({scope,root,acquire:acquireSurface,catalog,parts}){
   const nearSeven=()=>seven?.near&&seven.objective();
   return {
     update(dt,cam){
-      scene.update(cam);syncCivicAssets(cam);wildProps.update(dt,cam);transport.update(dt,cam);campaign.update(dt);northern.update(dt);seven.update(dt);towns.update(dt);
+      scene.update(cam);syncCivicAssets(cam);wildProps.update(dt,cam);orchardTrees.update(dt,cam);transport.update(dt,cam);campaign.update(dt);northern.update(dt);seven.update(dt);towns.update(dt);
       if(carriage&&!G.vehicles.includes(carriage)){dropCarriagePrompts();carriage=null;}
       mountCarriage();
       if(board)board.pos.copy(carriage.parked?carriage.pos:V3(1e6,0,1e6));

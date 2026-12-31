@@ -25,6 +25,6 @@ for (const [id, item] of Object.entries(KENNEY)) {
   if (only.length && !only.includes(id)) continue;
   const extra = [...(item.tiers ? ['tiers=' + item.tiers.join(',')] : ['tiers=100000,100000,100000']), ...(item.metal ? ['metal=' + item.metal.join(',')] : []), 'scale=' + item.scale];
   const made = blenderJson(script, [resolve(cache, id, klock[id].entry), ...extra]);
-  differ += await writeTiers(id, 'vehicles', item.tiers ? made : { low: made.high, high: made.high }, { check, keep: item.tiers ? undefined : ['low'] });
+  differ += await writeTiers(id, item.kit === 'nature' ? 'nature' : 'vehicles', item.tiers ? made : { low: made.high, high: made.high }, { check, keep: item.tiers ? undefined : ['low'] });
 }
 if (differ) process.exitCode = 1;

@@ -19,6 +19,11 @@
       "sha256": "09ebcb5d9ac6e0eb330de179e0e45f05d20fd06a4f877f17b4ce04543d8930f7"
     },
     {
+      "file": "manifest-kenney-nature.json",
+      "bytes": 4755,
+      "sha256": "7785a0ce86436c9a490351e3e470a65e1eb113f8aaea99cadd50b3c20879bf4e"
+    },
+    {
       "file": "manifest-settlement-craft.json",
       "bytes": 121103,
       "sha256": "d4013b78aeb40d6245e308d1c9555b0746a6f53c4b1f3e41fb0bf0bd7e1dcdbd"
@@ -36,8 +41,8 @@
   ],
   "index": {
     "file": "catalogue-index.json",
-    "bytes": 5681,
-    "sha256": "0ad6f2578e7e8def1b30c387d5850cde486a1b2ac0ff23579bdf12c8ea909974"
+    "bytes": 5763,
+    "sha256": "333c958fbe98e1c3348290e0d7b946bb7873051d00143c3c48b8c34607d968ef"
   },
   "assets": [
     {

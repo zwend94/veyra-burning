@@ -1347,6 +1347,14 @@
     "status": "Mounted",
     "locations": "Mining skiff, [500,374]; 380 triangles / 2 draws."
   },
+  "chandra-orchard-tree-a": {
+    "status": "Mounted",
+    "locations": "Chandra west orchard, seven fixed and twelve understory crowns share this and tree-b; 402 triangles / 3 draws per tree, 6.7 m tall."
+  },
+  "chandra-orchard-tree-b": {
+    "status": "Mounted",
+    "locations": "Chandra west orchard, same placements as tree-a; 204 triangles / 3 draws per tree, 8.2 m tall."
+  },
   "ashwater-supply-skiff": {
     "status": "Mounted",
     "locations": "Ashwater, [-70,6], west of the landing pad; 1,112 triangles / 3 draws."

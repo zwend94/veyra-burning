@@ -1,5 +1,9 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Chandra west orchard Kenney trees, batch 1, 2026-12-31
+
+Draft branch `claude/friendly-ride-yjefl0`. Recovery of #420, #499, #504, #515, #520, #524, #527, #528 and #535 checked against main: all merged or superseded (#504 and #524 by #499 and #528). The 19 west-orchard procedural crowns in Chandra are now two CC0 Kenney Nature Kit models, violet-ink on mount. Evidence and checks: [QA](QA_REPORT.md#chandra-west-orchard-kenney-nature-kit-trees-batch-1-2026-12-31); recipe and ledger: [utilization](docs/ASSET_UTILIZATION.md#kenney-nature-kit-orchard-trees). Not merged or deployed. Open: independent Low review, phone and physical device, hosted Acceptance.
+
 ## Elyndra: Emberstrand Harbour, draft PR #538, 2026-12-30
 
 Branch `claude/elyndra-emberstrand-harbour`. A walk-in harbour settlement east of Cinder Steps with five furnished rooms, six residents and four daily activities ([Elyndra](docs/ELYNDRA.md#emberstrand-harbour--a-working-quay-on-the-volcanic-archipelago), [QA](QA_REPORT.md#emberstrand-harbour-elyndra--2026-12-30)). Elyndra-only code; no shared engine, asset manifest or transport changes. Integration checkpoint: resident talk handles now follow the visible four-rig budget, the real inbound ferry and residence use a unique harbour recovery place with the existing Silent Basin craft pad, and both desktop and touch ferry→Continue tests pass. Combined-main native package, Chandra towns and harbour checks pass. Actual desktop and touch harbour route, delivery, saved receipt/Continue and fourteen fixed resource views pass; matched Low review shows the causeway, quay and interiors replacing open sea. Exact hosted acceptance remains pending; not merged or deployed.

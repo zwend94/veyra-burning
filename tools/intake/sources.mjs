@@ -36,6 +36,8 @@ export const SOURCES = {
 export const KENNEY_COMMIT = '3694c6879e487c108f55677be7dd2ca75b07cc3b';
 const car = (file, title, use, extra = {}) => ({ kit: 'car', file, title, use, range: 40, tiers: [700, 1300, 4200], scale: 1.7, facing: '+Z', ...extra });
 const craft = (file, title, use, extra = {}) => ({ kit: 'space', file, title, use, range: 40, metal: ['metal'], scale: 1.6, facing: '-Z', ...extra });
+// Kenney Nature Kit (CC0, kenney.nl/assets/nature-kit): low-poly trees kept whole as one tier.
+const nature = (file, title, use, extra = {}) => ({ kit: 'nature', file, title, use, range: 120, scale: 1, facing: '+Z', ...extra });
 export const KENNEY = {
   'ground-courier-van': car('van', 'Courier van', 'Closed civilian van parked at courts, wharves and freight shelters.'),
   'ground-flatbed': car('truck-flat', 'Flatbed truck', 'Open flatbed for hauling crates and ore between depots.'),
@@ -52,4 +54,6 @@ export const KENNEY = {
   'speeder-cargo': craft('craft_cargoA', 'Cargo skiff', 'Small hover cargo skiff for dock and yard work.'),
   'speeder-freighter': craft('craft_cargoB', 'Cargo hopper', 'Hover hopper for bulk loads.'),
   'speeder-miner': craft('craft_miner', 'Mining skiff', 'Ore skiff working the Kharuun basins.'),
+  "chandra-orchard-tree-a": nature("tree_detailed", "Broadleaf orchard tree", "Canopy tree in the Chandra west orchard, replacing a procedural crown.", { scale: 5 }),
+  "chandra-orchard-tree-b": nature("tree_pineRoundA", "Layered orchard tree", "Tiered conifer-form tree in the Chandra west orchard, replacing a procedural spire crown.", { scale: 6 }),
 };

@@ -285,11 +285,13 @@ export function buildChandraScene(){
   const civicFallbacks={};for(const [region,kit] of Object.entries(kits)){const fallback=kit.build({compact:true,cast:false,staticBuffers:true});civicFallbacks[region]=fallback;group.add(fallback);}
   // Waterfront held below terrain; shore station lies on the accessible hillside.
 
+  // West orchard trees are CC0 Kenney models placed by the runtime (one lease each), not part of the natural batch.
+  const orchardTrees=[];
   for(const s of [-1,1])for(let i=0;i<7;i++){
     const x=s*(195+r()*170),z=-130+r()*250,y=height(x,z);
     if(y<0)continue;
     // The west orchard (x<0) is grown by the natural kit; the lakeward side keeps its old trees.
-    if(s<0){nat.add('tree',i%2?'inkspire':'shadecrown',x,y,z,.95+(i%3)*.07,i*1.7,.5);continue;}
+    if(s<0){orchardTrees.push({id:i%2?'chandra-orchard-tree-b':'chandra-orchard-tree-a',x,y,z,s:.95+(i%3)*.07,yaw:i*1.7});continue;}
     K.cyl(x,y+2,z,.22,.3,4,0x67513b,{seg:6,...flat});crownTree(x,y+3.6,z,3.2,4.2,C.leaf);
   }
   block(SITES.shore[0],height(...SITES.shore),SITES.shore[1]-3,3,1,1,C.teal);
@@ -297,7 +299,9 @@ export function buildChandraScene(){
   wildArchitecture(K,boxes,r);northernArchitecture(K,boxes);
   // Orchard understory: from its own stream, kept off roads, named sites, civic assets and every collision box.
   const orchardClear=(x,z,pad)=>height(x,z)>.8&&roadDist(x,z)>13&&!CIVIC_ASSETS.some(a=>Math.hypot(a.x-x,a.z-z)<12+pad)&&!Object.values(WILD_SITES).some(([a,b])=>Math.hypot(a-x,b-z)<18)&&!boxes.some(b=>x>b.x0-pad&&x<b.x1+pad&&z>b.z0-pad&&z<b.z1+pad);
-  const understory=fillPatch(nat,{seed:7741,cx:-280,cz:-5,rx:85,rz:125,ground:height,clear:orchardClear,plan:[
+  // Trees from the understory plan go to the orchard list; every other family draws from the same stream as before.
+  const orchardSet={add:(family,name,x,y,z,s,yaw,t)=>family==='tree'?orchardTrees.push({id:name==='inkspire'?'chandra-orchard-tree-b':'chandra-orchard-tree-a',x,y,z,s,yaw}):nat.add(family,name,x,y,z,s,yaw,t)};
+  const understory=fillPatch(orchardSet,{seed:7741,cx:-280,cz:-5,rx:85,rz:125,ground:height,clear:orchardClear,plan:[
     {family:'formation',names:['shadowspire','basaltcolumns'],n:3,s:[.8,1.2],pad:16},{family:'tree',names:['shadecrown','inkspire'],n:12,s:[.85,1.15],pad:9},
     {family:'shrub',names:['ashfern','lanternberry'],n:26,s:[.8,1.2],pad:3.4},{family:'rock',names:['slate','paleboulder','moonA','moonB','moonC'],n:16,s:[.6,1],pad:3},
     {family:'plant',names:['ribbonreed','slatefrond'],n:44,s:[.8,1.2],pad:2.2},{family:'cover',names:['moss','violetgrass'],n:80,s:[.9,1.3],pad:1.4}]});
@@ -326,5 +330,5 @@ export function buildChandraScene(){
     scene.fog.color.set(0xc8b8c9).lerp(uplandFog,wild);scene.fog.density=.00055+.00063*wild;scene.environmentIntensity=.35;return 1;
   }
   function dispose(){nat.dispose();group.removeFromParent();group.traverse(o=>o.geometry?.dispose());for(const m of privateMats)m.dispose();roadMask.dispose();}
-  return {group,boxes,colonnadeFallback,civicFallbacks,visualSlots,update,light,dispose};
+  return {group,boxes,colonnadeFallback,civicFallbacks,visualSlots,orchardTrees,update,light,dispose};
 }

@@ -330,6 +330,8 @@ Four follow-up original creature GLBs (Dune raker, Terrace sieve, Reef comb, Min
 | `vehicles/speeder-cargo.glb` | Cargo skiff | Kenney | CC0-1.0 | [Space Kit: craft_cargoA](https://kenney.nl/assets/space-kit) | 2026-12-30 |
 | `vehicles/speeder-freighter.glb` | Cargo hopper | Kenney | CC0-1.0 | [Space Kit: craft_cargoB](https://kenney.nl/assets/space-kit) | 2026-12-30 |
 | `vehicles/speeder-miner.glb` | Mining skiff | Kenney | CC0-1.0 | [Space Kit: craft_miner](https://kenney.nl/assets/space-kit) | 2026-12-30 |
+| `nature/chandra-orchard-tree-a.glb` | Broadleaf orchard tree | Kenney | CC0-1.0 | [Nature Kit: tree_detailed](https://kenney.nl/assets/nature-kit) | 2026-12-31 |
+| `nature/chandra-orchard-tree-b.glb` | Layered orchard tree | Kenney | CC0-1.0 | [Nature Kit: tree_pineRoundA](https://kenney.nl/assets/nature-kit) | 2026-12-31 |
 
 <!-- CC0 building parts built by tools/build-wall-fittings.mjs; exact source files and hashes in tools/fittings/polyhaven-lock.json. -->
 **Poly Haven building parts (CC0).** Each file is named pieces of one model, simplified in Blender with texture colour averaged over each face. No credit is required; we credit the authors anyway.

@@ -29,8 +29,12 @@ export const NORTH_PROP_ROWS=[
 ];
 export const WILD_PROP_ROWS=[{id:'table-set',at:[-416,-138],range:82,boxes:[[-1.192,0,-.662,1.112,1,1.172]]},{id:'command-console',at:[-438,-171],range:82},{id:'cargo-crate',at:[-468,-147],range:75}];
 
+// West orchard trees (js/chandra-scene.js orchardTrees): Kenney Nature Kit models, see tools/intake/sources.mjs.
+export const ORCHARD_TREE_IDS=Object.freeze(['chandra-orchard-tree-a','chandra-orchard-tree-b']);
+
 export const CHANDRA_SURFACE_ASSET_IDS=Object.freeze([...new Set([
   ...DISPLAYS.map(([id])=>id),...CIVIC_ASSETS.map(a=>a.id),
   ...[...WILD_PROP_ROWS,...CERAMIC_PROP_ROWS,...NORTH_PROP_ROWS,...CULTURAL_PROP_ROWS,...CHANDRA_CRAFT].map(a=>a.id),
+  ...ORCHARD_TREE_IDS,
   'metro-civic-colonnade',
 ])].sort());
