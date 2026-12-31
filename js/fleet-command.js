@@ -77,7 +77,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     }
     syncLinked();
   }
-  function syncLinked(event) {
+  function syncLinked(event, lossSlot) {
     const a = action;
     if (!a?.checkpoint || !current()) return false;
     for (const v of a.foes) {
@@ -85,13 +85,13 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
         damage: battle.shares(v), shields: v.faces.map(hp => Math.round(hp / v.faceMax * 1000) / 1000),
       } : { out: true };
     }
-    return keepLinkedFleet(state, a.def, { ...a.checkpoint, clock: a.clock, units: { ...a.checkpoint.units } }, event);
+    return keepLinkedFleet(state, a.def, { ...a.checkpoint, clock: a.clock, units: { ...a.checkpoint.units } }, event, lossSlot);
   }
   function linkedLoss(v, faction) {
     if (!action?.checkpoint) return false;
     const unit = v.rank > 2 ? 'capital' : 'escort';
     const remaining = linkedFleetAction(state, action.def)?.strength[faction]?.[unit];
-    syncLinked(remaining > 0 ? { kind: 'loss', faction, unit, count: 1 } : undefined);
+    syncLinked(remaining > 0 ? { kind: 'loss', faction, unit, count: 1 } : undefined, v.missionSlot);
     return true;
   }
 
@@ -103,7 +103,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     const ours = v.faction === 'player';
     if (kind === 'provocation') { provoke(v); return; }
     if (kind === 'face') { if (v === flag) say(`${['Forward', 'Aft', 'Port', 'Starboard'][x]} shield is down.`, 'bad'); return; }
-    if (kind === 'disabled') { say(ours ? `${v.name} is dead in space.` : `${v.name} is disabled. She can be boarded.`, ours ? 'bad' : 'good'); v.idleT = 0; return; }
+    if (kind === 'disabled') { say(ours ? `${v.name} is dead in space.` : `${v.name} is disabled.${v.screen ? '' : ' She can be boarded.'}`, ours ? 'bad' : 'good'); v.idleT = 0; return; }
     if (kind !== 'destroyed') return;
     if (v.screen) { say(v.name + ' is destroyed.', ours ? 'bad' : 'good'); return; }
     if (v.missionSlot && linkedLoss(v, v.faction)) { say(v.name + ' is destroyed.', 'good'); save(); return; }
@@ -166,7 +166,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   // without creating an owned flagship or a second strategic encounter.
   function projectScreen(id, anchor, ships) {
     if (screens.has(id)) return screens.get(id);
-    if (zone !== state.zone || action || !current() || battle.vessels.length + ships.length > hullLimit()) return null;
+    if (zone !== state.zone || action || !current() || battle.vessels.length - (guard?.ships.filter(v => !v.gone).length ?? 0) + ships.length > hullLimit()) return null;
     if (guard) { for (const v of guard.ships) battle.remove(v); guard = null; }
     const roster = ships.map(({ model, name, friendly, offset, slot }, index) => {
       const pos = anchor.clone().add(_a.set(...offset));
@@ -180,6 +180,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     let fire = true;
     const screen = {
       roster,
+      get active() { return screens.get(id) === screen; },
       holdFire(value) { fire = !value; },
       update() {
         for (const { vessel } of roster) {
@@ -345,9 +346,9 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
 
   // ---------------------------------------------------------------- boarding, prizes and wrecks
   const near = (at, reach) => mine().some(v => v.at.distanceTo(at) < reach + v.r) || (state.mode === 'fly' && eye().distanceTo(at) < 700);
-  const boardable = () => contacts().concat(battle.vessels.filter(v => v.struck && v.alive && !v.taken)).find(v => !v.fort && (v.disabled || v.struck) && v.role !== 'ward' && !v.taken && near(v.at, REACH)) || null;
+  const boardable = () => contacts().concat(battle.vessels.filter(v => v.struck && v.alive && !v.taken)).find(v => !v.fort && !v.screen && (v.disabled || v.struck) && v.role !== 'ward' && !v.taken && near(v.at, REACH)) || null;
   function board(target = boardable()) {
-    if (!target || party || !flag?.alive) return { ok: false, why: party ? 'Your boarding party is already out.' : 'No disabled ship is close enough.' };
+    if (!target || target.screen || party || !flag?.alive) return { ok: false, why: party ? 'Your boarding party is already out.' : 'No disabled ship is close enough.' };
     const from = wings.mouthOf(flag, V3()), men = flag.profile.boarders, n = men > 6 ? 2 : 1;
     const cutters = spawnShips('heron', 'player', n, from, { name: CUTTER, spread: 14, passive: true, dest: target.at.clone(), face: target.at });
     for (const e of cutters) { e.keep = true; e.passive = true; e.vel.copy(flag.vel); }
@@ -380,7 +381,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
 
   // ---------------------------------------------------------------- the clock
   function update(dt, paused = false) {
-    if (facility.berth !== berth || state.zone !== zone || (berth && (!current() || state.flags?.capitalFleet !== ledger && activeCapital(state) !== flag?.ref))) { strike(); muster(); zone = state.zone; }
+    if (facility.berth !== berth || state.zone !== zone || !current() || (berth && state.flags?.capitalFleet !== ledger && activeCapital(state) !== flag?.ref)) { strike(); muster(); zone = state.zone; }
     if (!(dt > 0) || paused) return;
     if (tow > 0 && (tow -= dt) <= 0) return beaten();
     if ((beat -= dt) <= 0) { beat = .5; if (queue.length && (!action || !action.line.length) && orbitView()) join(); }

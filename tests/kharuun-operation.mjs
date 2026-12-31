@@ -10,12 +10,12 @@ registerPlanet({ zone: 'kharuun', orbit: 'kharuun-orbit' });
 registerWaterlineOperation();
 const berth = { zone: 'kharuun-orbit', mouth: V3(100, 60, 20), spots: { briefCapitalHelm: V3(100, 60, -150) } };
 const handles = new Set(), actors = new Set();
-let saved = 0, docked = 'owned-capital-berth';
+let saved = 0, docked = 'owned-capital-berth', lastRadio = '';
 const state = {
   flags: { kharuun: { step: 4 }, turf: { held: { halden: 2 } } },
   zone: berth.zone, mode: 'foot', player: { alive: true, pos: V3() },
   api: {
-    place: () => berth, dockedAt: () => docked, save: () => saved++, radio() {},
+    place: () => berth, dockedAt: () => docked, save: () => saved++, radio(_name, text) { lastRadio = text; },
     interact(options) {
       const handle = { ...options, pos: options.pos.clone(), remove: () => handles.delete(handle) };
       handles.add(handle);
@@ -146,6 +146,7 @@ run.update(.1);
 observe('Secure Condenser Mast approach').f();
 assert.equal(battle().objectives.mast, 'kindling');
 assert.equal(battle().objectives.approach, 'kindling');
+assert.match(lastRadio, /capital ship or with Hadda/);
 assert.deepEqual(state.flags.turf, { held: { halden: 2 } });
 assert.deepEqual(state.flags.kharuun, { step: 5 });
 run.unload();
@@ -206,6 +207,7 @@ assert.equal(notes, 1);
 let shared = independent.flags.militaryOperations[DISPATCH];
 assert.equal(shared.pathway, 'pilot');
 assert.match(nc.objective().text, /Board your spacecraft at Ashwater/);
+assert.equal(nc.objective().cls, 'side');
 independent.flags.capitalFleet = { owned: { sentinel: { owned: true } }, active: 'sentinel', zone: 'kharuun-orbit' };
 independent.zone = 'kharuun-orbit';
 nc.update(.01);
@@ -221,6 +223,7 @@ shared = independent.flags.militaryOperations[DISPATCH];
 assert.equal(shared.pathway, 'ground');
 assert.match(nc.objective().text, /Follow the Mast spur/);
 shared.objectives.mast = shared.objectives.approach = 'kindling';
+assert.match(nc.objective().text, /Return to Warden Hadda Roun/);
 ask();
 const fileAtHadda = dialog.opts.find(o => o.t === 'File the convoy manifest in public').f;
 fileAtHadda();
@@ -261,6 +264,23 @@ assert.equal(enemies().length, 2);
 assert.ok(!enemies().some(actor => actor.waterlineLeader));
 assert.equal(current().strength.dominion.fighter, 299);
 assert.equal(current().objectives.picket, 'dominion');
+// A genuine teardown can occur before the next operation tick. Flush the death exactly once before disposal.
+enemies()[0].alive = false;
+nc.unload();
+assert.equal(enemies().length, 0);
+assert.equal(current().casualties.picket.length, 2);
+assert.equal(current().strength.dominion.fighter, 298);
+nc.unload();
+assert.equal(current().strength.dominion.fighter, 298);
+nc.update(.1);
+assert.equal(enemies().length, 1);
+assert.equal(current().strength.dominion.fighter, 298);
+const priorSave = upgrade(JSON.parse(JSON.stringify({v:2,story:2,flags:independent.flags})), {});
+enemies()[0].alive = false;
+independent.flags = priorSave.flags;
+nc.update(.1); // old projection must not count against newly loaded slot
+assert.equal(current().strength.dominion.fighter, 298);
+assert.equal(enemies().length, 1);
 
 independent.zone = 'kharuun';
 independent.mode = 'foot';

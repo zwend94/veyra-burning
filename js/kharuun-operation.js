@@ -129,7 +129,8 @@ export function createWaterlineOperation({
     engaged = false;
   }
   function unload() {
-    clearForce();
+    // A lazy zone can unmount between the killing blow and the next update. Never write an old projection into a replacement save.
+    if (flags === state.flags && projection && active()) discardProjection(); else clearForce();
     armor.dispose();
     frigate?.dispose();
     frigate = null;
@@ -246,7 +247,7 @@ export function createWaterlineOperation({
         ? 'Approach Condenser Mast. Clear the air corridor for reinforcements, then land on clear terrain.'
         : 'Clear Condenser Mast’s defenders, drive the relief Titan to the marked area and secure the approach.';
     else text = 'Descend to Kharuun, clear the air corridor and land near Condenser Mast.';
-    return { id: DISPATCH, title: TITLE, text, giver: def().commander.npc, giverName: def().commander.name, turnIn: canSettle(battle) };
+    return { id: DISPATCH, cls: 'side', title: TITLE, text, giver: def().commander.npc, giverName: def().commander.name, turnIn: canSettle(battle) };
   }
   function syncFormation(battle) {
     if (!projection) return;
@@ -420,8 +421,8 @@ export function createWaterlineOperation({
       add(actor, faction, 'fighter', slot);
     }
   }
-  function spawnOrbit(battle) {
-    if (battle.pathway === 'pilot' && state.armada) {
+  function syncScreen(battle) {
+    if (!screen && battle.pathway === 'pilot' && state.armada) {
       const nearby = RELIEF_SCREEN.filter(ship => surviving(battle, 'picket', [ship.slot],
         battle.strength[ship.friendly ? BLUE : RED].escort).length);
       if (nearby.length) {
@@ -429,6 +430,8 @@ export function createWaterlineOperation({
         for (const { vessel, slot } of screen?.roster || []) add(vessel, vessel.faction === 'player' ? BLUE : RED, 'escort', slot);
       }
     }
+  }
+  function spawnOrbit(battle) {
     spawnAirGroup(battle, 'picket', RED, [
       { slot: 'picket-leader', ship: 'halberd', spread: 0, skill: .4, name: 'Waterline picket leader' },
       ...['picket-one', 'picket-two'].slice(0, battle.objectives.mast === BLUE ? 1 : 2).map(slot => ({ slot, ship: 'lancet', spread: 85, skill: .35 })),
@@ -504,8 +507,7 @@ export function createWaterlineOperation({
         if (capture !== handle || !active() || !ready() || !armor.positioned() || state.mode !== 'foot' ||
             state.player.pos.distanceTo(groundPoint) > 4.2) return;
         if (apply('ground', ['mast', 'approach'].map(objective => ({ kind: 'capture', faction: BLUE, objective })))) {
-          const next = objective();
-          if (next) state.api.radio(TITLE, next.text);
+          state.api.radio(TITLE, 'The approach is open for relief crews. ' + (objective()?.text || 'Consult Warden Hadda Roun for the result.'));
           handle.remove();
           capture = null;
         }
@@ -571,7 +573,19 @@ export function createWaterlineOperation({
       else spawnGround(battle);
       syncFormation(battle);
     }
-    syncAirSupport(battle);
+    // A same-orbit fleet reset (e.g. a replacement save or a berth change) may dispose the screen first.
+    // Preserve pending casualties before rebuilding only its surviving ships.
+    if (screen && !screen.active) {
+      const dead = losses().filter(row => row.unit === 'escort');
+      if (dead.length) apply(projection, dead.map(lossEvent));
+      force = force.filter(row => row.unit !== 'escort');
+      screen = null;
+    }
+    if (projection === 'orbit' && engaged && active() && record().objectives.picket !== BLUE) {
+      syncScreen(record());
+      screen?.holdFire(record().orders?.orbit === 'hold');
+    }
+    if (active()) syncAirSupport(record());
     const events = losses().map(lossEvent);
     const patrol = projection === 'orbit' ? 'picket' : projection === 'atmosphere' ? 'air-lane' : null;
     if (patrol && engaged && battle.objectives[patrol] !== BLUE &&

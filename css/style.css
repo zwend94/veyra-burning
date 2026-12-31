@@ -278,6 +278,7 @@ dt { font: 700 16px var(--cond); color: var(--noir-navigation); }
 .map .panel-list[data-sheet="shut"] .places, .map .panel-list[data-sheet="shut"] .pick { display: none; }
 .map .grip { flex: none; min-height: 34px; font-size: 15px; padding: 4px 12px; text-align: center; background: color-mix(in srgb, var(--noir-raised) 60%, transparent); }
 .pick { flex: none; padding: 10px 12px 12px; background: color-mix(in srgb, var(--noir-friendly-dark) 35%, transparent); border-left: 3px solid var(--noir-highlight); clip-path: var(--cut); display: flex; flex-direction: column; gap: 4px; max-height: 46%; overflow-y: auto; }
+.map .pick[data-kind="npc"] { border-left-color: var(--noir-npc); }
 .pick strong { font-size: 20px; }
 .pick p { font-size: 13px; color: var(--noir-muted); }
 .route { margin: 2px 0 0 18px; font-size: 13px; color: var(--noir-text); display: flex; flex-direction: column; gap: 2px; }
@@ -319,9 +320,10 @@ body[data-mode="foot"] .tb[data-act="missile"] { right: 166px; bottom: calc(30px
 .tb[data-act="act"] { right: 92px; bottom: calc(164px + var(--safe-b)); border-color: var(--noir-navigation); }
 .tb[data-act="call"], .tb[data-act="target"] { right: 16px; bottom: calc(204px + var(--safe-b)); }
 .tb[data-act="down"] { right: 166px; bottom: calc(30px + var(--safe-b)); }
+.tb[data-act="vector"] { display: none; }
 .tb[data-act="roll"] { display: none; right: 166px; bottom: calc(96px + var(--safe-b)); }
 .tb[data-act="flip"] { display: none; right: 166px; bottom: calc(162px + var(--safe-b)); }
-body[data-mode="fly"] :is(.tb[data-act="roll"], .tb[data-act="flip"]) { display: block; }
+body[data-mode="fly"] :is(.tb[data-act="roll"], .tb[data-act="flip"], .tb[data-act="vector"]) { display: block; }
 .tb[data-act="map"], .tb[data-act="menu"] { top: calc(156px + var(--safe-t)); width: 52px; height: 44px; border-radius: 8px; }
 .tb[data-act="menu"] { right: 12px; }
 .tb[data-act="map"] { right: 70px; }
@@ -403,6 +405,7 @@ body.touch[data-mode="foot"][data-tip~="act"] .tb[data-act="act"], body.touch[da
   .map .panel-list[data-sheet="open"] { max-height: 66%; }
   .map .panel-list[data-sheet="shut"] { bottom: 0; }
   .map .pick { max-height: none; }
+  .map .pick[data-kind="npc"] { flex: 0 1 auto; min-height: 0; }
   .panel.wide .opts, .cols { grid-template-columns: 1fr; }
   .title { background: linear-gradient(90deg, color-mix(in srgb, var(--noir-background) 86%, transparent), color-mix(in srgb, var(--noir-selected) 40%, transparent)); justify-content: flex-end; justify-content: safe flex-end; padding-bottom: calc(32px + var(--safe-b)); }
   .title h1 { font-size: clamp(64px, min(27vw, 17vh), 190px); }
@@ -634,7 +637,7 @@ body.touch[data-mode="fly"] #tl-thr {
   left: var(--flight-edge-l); bottom: calc(var(--flight-floor) + var(--flight-stick) + 20px);
   width: 44px; --h: 128px;
 }
-body.touch[data-mode="fly"] :is(.tb[data-act="jump"], .tb[data-act="down"], .tb[data-act="boost"], .tb[data-act="roll"], .tb[data-act="flip"], .tb[data-act="missile"], .tb[data-act="target"], .tb[data-act="act"]) {
+body.touch[data-mode="fly"] :is(.tb[data-act="jump"], .tb[data-act="down"], .tb[data-act="boost"], .tb[data-act="roll"], .tb[data-act="flip"], .tb[data-act="vector"], .tb[data-act="missile"], .tb[data-act="target"], .tb[data-act="act"]) {
   width: var(--flight-key); height: var(--flight-key); top: auto;
 }
 body.touch[data-mode="fly"] :is(.tb[data-act="jump"], .tb[data-act="down"], .tb[data-act="boost"]) {
@@ -657,11 +660,12 @@ body.touch[data-mode="fly"] .tb[data-act="act"] {
 body.touch[data-mode="fly"] .tb[data-flight-action-label="set-down"] .in-air { font-size: 11px; line-height: 1; }
 /* Roll and Flip sit on the right, in a row above Land, so the left side
    above the stick is free for a taller Speed slider. */
-body.touch[data-mode="fly"] :is(.tb[data-act="roll"], .tb[data-act="flip"]) {
+body.touch[data-mode="fly"] :is(.tb[data-act="roll"], .tb[data-act="flip"], .tb[data-act="vector"]) {
   left: auto; bottom: calc(var(--flight-floor) + var(--flight-fire) + 22px + var(--flight-step));
 }
 body.touch[data-mode="fly"] .tb[data-act="roll"] { right: var(--flight-edge-r); }
 body.touch[data-mode="fly"] .tb[data-act="flip"] { right: calc(var(--flight-edge-r) + var(--flight-step)); }
+body.touch[data-mode="fly"] .tb[data-act="vector"] { right: calc(var(--flight-edge-r) + 2 * var(--flight-step)); }
 body.touch[data-mode="fly"] :is(.tb[data-act="push"], .tb[data-act="pull"], .tb[data-act="cast"], .tb[data-act="power"], .tb[data-act="char"]) { display: none; }
 body.touch[data-mode="fly"] .tb[data-act="menu"] { right: var(--flight-edge-r); }
 body.touch[data-mode="fly"] .tb[data-act="map"] { right: calc(var(--flight-edge-r) + 47px); }
@@ -960,6 +964,9 @@ body.touch[data-mode="fly"] .touch-missions { top: calc(96px + var(--safe-t)); r
 .map .mission-filters { display: flex; flex-wrap: wrap; gap: 4px; }
 .map .mission-pins { flex-wrap: wrap; max-height: 30vh; overflow-y: auto; }
 .map .mission-pins .btn { text-align: left; white-space: normal; }
+/* NPC search results are direct actions, not part of the draggable chart. */
+.map #map-npc-options .btn { touch-action: manipulation; }
+@media (pointer: coarse) { .map #map-npc-options .btn { min-height: 44px; } }
 /* An authored first-flight lesson owns the corner: its group header steps aside so the card keeps its clear position */
 body.touch[data-mode="fly"] .mt-g:has(.obj[data-flight-lesson="true"]:not([hidden])) { border-left-width: 0; background: transparent; }
 body.touch[data-mode="fly"] .mt-g:has(.obj[data-flight-lesson="true"]:not([hidden])) .mt-head { display: none; }

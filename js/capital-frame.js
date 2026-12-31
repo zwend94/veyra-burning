@@ -12,7 +12,7 @@ const UP = V3(0, 1, 0), NONE = Object.freeze([]), p1 = V3();
 
 export const deck = {
   berth: null, still: true, aboard: false, riding: false, free: false,
-  base: V3(), at: V3(), heading: 0, vel: V3(), swing: 0, q: new THREE.Quaternion(), qi: new THREE.Quaternion(),
+  base: V3(), at: V3(), heading: 0, vel: V3(), swing: 0, tiltRate: V3(), q: new THREE.Quaternion(), qi: new THREE.Quaternion(),
   roots: new Set(), depth: 0, probe: 0,
   get open() { return this.still || this.probe > 0 || (this.aboard && !this.depth); },
 
@@ -20,15 +20,16 @@ export const deck = {
   attach(berth) {
     const { cap } = berth, boxes = cap.boxes;
     this.berth = berth; this.base.copy(cap.pos); this.at.copy(cap.pos); this.vel.set(0, 0, 0);
-    this.heading = this.swing = 0; this.q.identity(); this.qi.identity(); this.still = true;
+    this.heading = this.swing = 0; this.tiltRate.set(0, 0, 0); this.q.identity(); this.qi.identity(); this.still = true;
     Object.defineProperty(cap, 'boxes', { configurable: true, enumerable: true, get: () => (deck.berth !== berth || deck.open ? boxes : NONE) });
     cap.at = this.at;
   },
   detach(berth) { if (this.berth === berth) { this.berth = null; this.still = true; this.aboard = this.riding = false; } },
-  pose(x, y, z, heading) {
+  pose(x, y, z, heading, attitude = null) {
     this.at.set(x, y, z); this.heading = heading;
-    this.q.setFromAxisAngle(UP, heading); this.qi.copy(this.q).invert();
-    this.still = this.at.distanceToSquared(this.base) < 1e-4 && Math.abs(heading) < 1e-5;
+    if (attitude) this.q.copy(attitude); else this.q.setFromAxisAngle(UP, heading);
+    this.qi.copy(this.q).invert();
+    this.still = this.at.distanceToSquared(this.base) < 1e-4 && 1 - Math.abs(this.q.w) < 1e-10;
     const g = this.berth?.cap.group;
     if (g) { g.position.copy(this.at); g.quaternion.copy(this.q); }
   },
@@ -37,7 +38,11 @@ export const deck = {
   turnToWorld(q) { return this.still ? q : q.premultiply(this.q); },
   turnToDeck(q) { return this.still ? q : q.premultiply(this.qi); },
   // How fast a point fixed to the hull (given in the world) is moving.
-  velocityAt(p, out) { return out.set(this.swing * (p.z - this.at.z), 0, -this.swing * (p.x - this.at.x)).add(this.vel); },
+  velocityAt(p, out) {
+    const x = p.x - this.at.x, y = p.y - this.at.y, z = p.z - this.at.z;
+    const pitch = this.tiltRate.x, yaw = this.swing, roll = this.tiltRate.z;
+    return out.set(yaw * z - roll * y, roll * x - pitch * z, pitch * y - yaw * x).add(this.vel);
+  },
 
   // Boarding and leaving in flight: the craft keeps its place against the hull and its speed in space.
   board(v) {
