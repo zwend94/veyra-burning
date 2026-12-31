@@ -148,7 +148,42 @@ use(D.counterFront('press'),/Hollis/);pick(/Hand in/);assert.equal(G.credits-bef
   assert.equal(D.cleanTowns(G.flags.chandraTowns).post.parcels,null);assert.equal(D.cleanTowns(G.flags.chandraTowns).lamps.active,false);
   assert.equal(live.objective(),null);assert.equal(live.marker(),null);live.update(.3);assert.ok(D.postAccept(G.flags.chandraTowns,2),'and a new round can be taken');
   G.flags.chandraTowns=kept;}
-before=G.credits;use(LAMP_BOX,/lamp warden/);pick(/Sign on/);go([0,-300]);assert.equal(live.objective(true),null,'the lamp round leaves a far tracker alone');assert.equal(live.objective().title,'The lamp round');for(const b of D.LAMPS)use(b.at,/Trim/);assert.equal(G.credits-before,D.LAMP_PAY);
+{
+ const lampJournal=await import('../js/journal.js'),lampSaves=await import('../js/saves.js'),items=await import('../js/inventory.js');
+ const lampDiskStore=new Map(),lampDisk=lampSaves.createSaves({ls:{getItem:k=>lampDiskStore.get(k)??null,setItem:(k,v)=>lampDiskStore.set(k,v)},ships:{kestrel:1}});
+ const saveOriginal=G.api.save,read=()=>lampSaves.unstow(lampDisk.read(1),items.CAP,e=>items.def(e?.id)?.kind!=='quest');
+ G.api.save=()=>{saveOriginal();assert.ok(lampDisk.write(1,lampSaves.stow({v:2,story:1,ship:'kestrel',owned:['kestrel'],flags:G.flags,credits:G.credits,rpgx:{rpg:rpgSave(),journal:lampJournal.journalSave()}})));};
+ try{
+  before=G.credits;const startXP=rpgSave().xp,initial=JSON.stringify(towns_()),priorSaves=saves;
+  use(LAMP_BOX,/lamp warden/);assert.ok(D.LAMPS.every(b=>menu.text.includes(b.name)));
+  pick(/Read the keeper’s note/);assert.match(menu.text,/after the last tram/);assert.ok(menu.text.includes(D.LAMP_PAY+' credits'));pick(/Return to the lamp log/);
+  assert.equal(JSON.stringify(towns_()),initial);assert.equal(G.credits,before);assert.equal(saves,priorSaves);
+  pick(/Sign on/);go([0,-300]);assert.equal(live.objective(true),null,'the lamp round leaves a far tracker alone');assert.equal(live.objective().title,'The lamp round');
+  // Start at a different bridge: the existing bitset, not a prescribed
+  // order, controls the log and the save.
+  const order=[3,0,6,2,1,4,5],first=D.LAMPS[order[0]];
+  go(first.at);assert.match(live.objective(true).text,new RegExp(first.name));
+  use(first.at,/Trim/);use(LAMP_BOX,/lamp warden/);
+  assert.match(menu.text,/1 of 7 bridge standards/);
+  assert.ok(menu.text.split('Still to visit: ')[0].includes(first.name));const outstanding=menu.text.split('Still to visit: ')[1];
+  assert.ok(!outstanding.includes(first.name));for(const i of order.slice(1))assert.ok(outstanding.includes(D.LAMPS[i].name));
+  assert.equal(G.credits,before);const active=read();assert.equal(active.flags.chandraTowns.lamps.lit,1<<order[0]);
+  // Restore the Format-2 subrecord into the same mounted native fixture.
+  G.flags.chandraTowns=active.flags.chandraTowns;
+  use(LAMP_BOX,/lamp warden/);assert.match(menu.text,/1 of 7 bridge standards/);assert.ok(menu.text.includes(first.name));
+  for(const i of order.slice(1))use(D.LAMPS[i].at,/Trim/);
+  assert.equal(G.credits-before,D.LAMP_PAY);assert.equal(rpgSave().xp-startXP,70);
+  // Read the exact last write, without triggering any new save/checkpoint.
+  const finished=read(),entry=finished.rpgx.journal.log.find(e=>e.text.includes('public crossing maintenance log'));
+  assert.ok(entry&&D.LAMPS.every(b=>entry.text.includes(b.name)),'earned lamp journal exists in immediate saved slot');
+  assert.equal(finished.credits,before+D.LAMP_PAY);assert.equal(finished.flags.chandraTowns.lamps.active,false);
+  G.flags.chandraTowns=finished.flags.chandraTowns;
+  use(LAMP_BOX,/lamp warden/);assert.match(menu.text,/payment has already been issued/);assert.ok(!menu.opts.some(o=>/Sign on/.test(o.t)));
+  pick(/Read the keeper’s note/);pick(/Return to the lamp log/);assert.equal(G.credits,before+D.LAMP_PAY);assert.equal(rpgSave().xp-startXP,70);
+  assert.equal(live.objective(),null);
+  console.log('Sevenbridge lamp narrative: read-only note, actual named bitset, saved partial resumption, exact immediate journal and one existing payment');
+ }finally{G.api.save=saveOriginal;}
+}
 before=G.credits;use([60.2,-28.2],/docket/);const {docketFor}=D,{dayKey}=await import('../js/contracts.js');for(const [,key] of docketFor(dayKey()))pick(new RegExp('^'+D.REGISTERS[key].split(':')[0]));
 assert.equal(G.credits-before,D.DOCKET_PAY*3);assert.ok(use([60.2,-28.2],/docket/).text.includes('filed'));
 use([-60.2,32.6],/seminar/);const [,answers,correct]=D.seminarFor(dayKey());pick(new RegExp(answers[correct].slice(0,12)));assert.equal(towns_().seminar,dayKey());

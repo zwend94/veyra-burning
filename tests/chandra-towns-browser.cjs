@@ -2,20 +2,53 @@
 // input, buy from a keeper, take and deliver a parcel, stay inside the shared
 // budget, reload, and see the town released behind the visitor.
 // node tests/chandra-towns-browser.cjs [touch]
-const touch = process.argv[2] === 'touch', path = require('path'), tag = 'chandra-towns-' + (touch ? 'touch' : 'desktop');
+const touch = process.argv[2] === 'touch', lampsOnly = process.argv.includes('--lamps-only'), assert = require('node:assert/strict'), path = require('path'), tag = 'chandra-towns-' + (touch ? 'touch' : 'desktop');
 require('./lib.cjs').run(async p => {
   // On touch every movement key the walker asks for becomes the left thumb-stick (tests/touchbot.js).
   if (touch) await p.addScriptTag({ path: path.join(__dirname, 'touchbot.js') });
   await p.evaluate(() => { window.moveKeys = 0; addEventListener('keydown', e => { if (/^Key[WASD]$/.test(e.code)) window.moveKeys++; }, true); });
   const act = async () => { if (touch) await p.tap('[data-act="act"]'); else await p.keyboard.press('KeyE'); await p.sim(.2); };
   const talk = p.locator('.talk');
-  const pick = async text => { const b = talk.locator('.opts button').filter({ hasText: text }), next = talk.getByRole('button', { name: 'Next', exact: true }); for (let i = 0; i < 8 && !await b.isVisible(); i++) { if (await next.isVisible()) await (touch ? next.tap() : next.click()); await p.waitForTimeout(120); } await (touch ? b.first().tap() : b.first().click()); await p.sim(.2); };
+  const pick = async (text,expected) => { const b = talk.locator('.opts button').filter({ hasText: text }), next = talk.getByRole('button', { name: 'Next', exact: true }); for (let i = 0; i < 8 && !await b.isVisible(); i++) { if (await next.isVisible()) await (touch ? next.tap() : next.click()); await p.waitForTimeout(120); } if(expected)assert.match(await talk.locator('.say').innerText(),expected); await (touch ? b.first().tap() : b.first().click()); await p.sim(.2); };
   const stats = () => p.evaluate(() => { VB.draw(); const i = VB.renderer.info; return { draws: i.render.calls, ktris: Math.round(i.render.triangles / 1000), geometries: i.memory.geometries, textures: i.memory.textures }; });
   // Real keys and the real camera (tests/bot.js), in straight clear legs.
   const shut = async () => { const leave = talk.getByRole('button', { name: 'Leave' }).first(), next = talk.getByRole('button', { name: 'Next', exact: true }); for (let i = 0; i < 8 && await p.evaluate(() => VB.ui.isOpen()); i++) { await p.waitForTimeout(250); if (await next.isVisible()) await (touch ? next.tap() : next.click()); else if (await leave.isVisible()) await (touch ? leave.tap() : leave.click()); else await p.keyboard.press('Escape'); await p.sim(.2); } };
   const go = (to, r = 1) => p.evaluate(async ([to, r]) => { const { height } = await import('/js/chandra-data.js'), P = VB.P, B = window.B, d = () => Math.hypot(P.pos.x - to[0], P.pos.z - to[1]); for (let i = 0; i < 300 && d() > r; i++) { B.face(to[0], height(...to) + 1.4, to[1], .6); B.key('KeyW', true); for (let k = 0; k < 6; k++) VB.step(1 / 60); if (i % 12 === 0) await new Promise(f => setTimeout(f, 0)); } B.key('KeyW', false); VB.step(1 / 60); return d() <= r + .5; }, [to, r]);
   const settle = async at => { await p.evaluate(async ([x, z]) => { const { height } = await import('/js/chandra-data.js'); VB.G.api.placeAtPoint(x, height(x, z), z); for (let i = 0; i < 30; i++) { VB.step(1 / 30); await new Promise(r => setTimeout(r, 20)); } }, at); };
 
+  if(lampsOnly){
+    // Registered Sevenbridge recovery with brief placement beside each
+    // original bridge crown; walk the last leg and activate the actual handle.
+    // The default complete town route/budget assertions below are unchanged.
+    await p.evaluate(async()=>{VB.G.flags.chandraTowns={};await VB.spawnAt('chandra-sevenbridge','chandra');});await p.settleScene();
+    const d=await p.evaluate(async()=>{const m=await import('/js/chandra-towns-data.js'),t=await import('/js/chandra-towns.js');return {box:t.LAMP_BOX,lamps:m.LAMPS,pay:m.LAMP_PAY};});
+    const baseline=await p.evaluate(()=>({credits:VB.G.credits,xp:VB.G.rpg.xp}));
+    const localUse=async(label,at)=>{
+      // Each target is within the existing native walkable bridge envelope.
+      await settle([at[0],at[1]+2.6]);assert.ok(await go(at,1.2));
+      await p.evaluate(async label=>{const h=VB.G.handles.find(h=>h.zone==='chandra'&&h.label.includes(label));if(h)B.face(h.pos.x,h.pos.y+1,h.pos.z,1);B.sim(.1);},label);
+      const prompt=await p.evaluate(()=>B.prompt());assert.ok(prompt.includes(label),prompt+' expected '+label);
+      await act();await p.waitForTimeout(220);
+    };
+    const log=async()=>localUse('lamp warden',d.box);
+    await log();await pick('Read the keeper’s note',/seven public crossings/);
+    await pick('Return to the lamp log',/after the last tram/);
+    assert.deepEqual(await p.evaluate(()=>({credits:VB.G.credits,xp:VB.G.rpg.xp})),baseline);
+    await pick('Sign on for the lamp round',/Lantern Bridge.*Last Light Bridge/);
+    const order=[3,0,6,2,1,4,5];
+    await localUse('Trim the lamps on '+d.lamps[order[0]].name,d.lamps[order[0]].at);
+    await log();await pick('Leave',/1 of 7 bridge standards recorded.*Recorded: Quarrel Bridge.*Still to visit:/);
+    assert.ok(await p.evaluate(i=>VB.G.flags.chandraTowns.lamps.lit===(1<<i),order[0]));
+    for(const i of order.slice(1))await localUse('Trim the lamps on '+d.lamps[i].name,d.lamps[i].at);
+    assert.deepEqual(await p.evaluate(()=>({credits:VB.G.credits,xp:VB.G.rpg.xp})),{credits:baseline.credits+d.pay,xp:baseline.xp+70});
+    const saved=await p.evaluate(lamps=>Object.keys(localStorage).filter(k=>k.startsWith('veyra-burning-2-slot')).map(k=>JSON.parse(localStorage.getItem(k))).some(s=>!s.flags?.chandraTowns?.lamps?.active&&s.rpgx?.journal?.log?.some(e=>e.text.includes('public crossing maintenance log')&&lamps.every(n=>e.text.includes(n)))),d.lamps.map(b=>b.name));
+    assert.ok(saved,'immediate saved journal has all seven names');
+    await log();await pick('Leave',/payment has already been issued/);
+    assert.deepEqual(await p.evaluate(()=>({credits:VB.G.credits,xp:VB.G.rpg.xp})),{credits:baseline.credits+d.pay,xp:baseline.xp+70});
+    assert.ok(await p.evaluate(()=>!VB.G.flags.chandraTowns.lamps.active));
+    if(touch){const walked=await p.evaluate(()=>({stick:window.B.used?.stick||0,keys:window.moveKeys}));p.ok(walked.stick===1&&walked.keys===0,'local bridge approaches by touch stick');}
+    console.log('PASS lamp warden dialogues, ordinary local bridge approach, exact daily reward and immediate save',tag);return;
+  }
   await p.evaluate(async () => { await VB.spawnAt('chandra-votive', 'chandra'); VB.G.credits = 500; for (let i = 0; i < 40; i++) { VB.step(1 / 30); await new Promise(r => setTimeout(r, 25)); } });
   const D = await p.evaluate(async () => { const D = await import('/js/chandra-towns-data.js'); return { door: D.doorstep('bakery'), counter: D.counterFront('bakery'), post: D.doorstep('post'), postCounter: D.counterFront('post') }; });
   await settle([D.door[0], D.door[1] - 5]);
