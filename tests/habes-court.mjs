@@ -164,6 +164,7 @@ click('Talk to Harbour master Odile Varre',0);assert.equal(G.flags.habesCourt.pe
 assert.ok(unlocked(PETITION.codex.rota)&&!unlocked(PETITION.codex.waitlist));assert.ok(knownContacts().some(c=>c.id==='habes-odile'&&c.world==='Habes'));
 click('Talk to Wenna Aulren');assert.match(line,/Reservoir emergency allocation remains separate/);assert.match(line,/emergency reserve separately/);
 click('Talk to Tarn Tessivar');assert.match(line,/passenger ledger will use it/);assert.match(line,/relief shift visible/);
+click('Convene the renewal council');assert.match(line,/Wenna entered the emergency reserve/);assert.match(line,/Tarn asked the harbour/);assert.match(line,/earlier seats and fleet order stand unchanged/);
 click('Talk to Harbour master Odile Varre');assert.ok(!opts.some(o=>o.t===PETITION.verify));assert.equal(G.credits,petitionCr+150);
 const {petition,...unchangedCourt}=cleanCourt(G.flags.habesCourt);
 assert.equal(JSON.stringify(unchangedCourt),oldCourt);assert.equal(JSON.stringify(G.flags.habes),oldHabes);assert.equal(JSON.stringify(G.flags.convergence),cvBefore);

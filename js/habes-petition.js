@@ -44,7 +44,7 @@ export function petitionBrief(site,raw,court,origin='local'){
   if(site==='odile')return detail+(s.step===3?' Inspect the enacted register with me; the work is not finished until a resident could use it.':' The enacted register has now been witnessed.');
   if(site==='wenna')return reservoirAccount[s.water]+' '+detail+' Reservoir emergency allocation remains separate.';
   if(site==='tarn')return passengerAccount[s.transit]+' '+detail+' The passenger ledger will use it from the next shift.';
-  if(site==='council')return detail+' '+reservoirAccount[s.water]+' '+passengerAccount[s.transit]+' The earlier seats and fleet order stand unchanged.';
+  if(site==='council')return detail+' '+reservoirAccount[s.water].replace(/^I /,'Wenna ')+' '+passengerAccount[s.transit].replace(/^I /,'Tarn ')+' The earlier seats and fleet order stand unchanged.';
  }
  if(site==='odile'&&s.step===0)return (prior[court.pilots]||'The court has finished its renewal.')+' Two berths are suitable for the next passenger launch; five households have registered, and the reservoir crews require a relief shift. '+precedent[origin];
  if(site==='wenna'&&s.water&&s.step<=2)return reservoirAccount[s.water]+' The other account comes from Tarn; we can take both to the council.';
