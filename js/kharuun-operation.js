@@ -9,6 +9,7 @@ import { ui } from './ui.js';
 import { addXp, stand } from './rpg.js';
 import { note } from './journal.js';
 import { createWaterlineArmor } from './waterline-armor.js';
+import { compactWaterlineInfantry } from './kh-cast-render.js';
 import { BLOCKADE_CARRIER, frigatePosition, mountWaterlineFrigate, blockadeChartPoint } from './waterline-frigate.js';
 
 import { WATERLINE_OPERATION, WATERLINE_LINE, WATERLINE_FLEET_ACTION, waterlineFleetPending } from './waterline-fleet.js';
@@ -121,6 +122,7 @@ export function createWaterlineOperation({
     return true;
   }
   function clearForce() {
+    for(const row of force)row.releaseRender?.();
     if (force.length) state.api.removeEnts(force.filter(row => row.unit !== 'escort').map(row => row.actor));
     screen?.dispose();
     screen = null;
@@ -409,7 +411,8 @@ export function createWaterlineOperation({
     if (!actor) return;
     actor.mission = true;
     if (faction === RED) actor.angry = true;
-    force.push({ actor, faction, unit, slot, recorded: false });
+    const releaseRender=projection==='ground' && unit==='infantry' ? compactWaterlineInfantry(actor.group) : null;
+    force.push({ actor, faction, unit, slot, recorded: false, releaseRender });
   }
   const surviving = (battle, objective, slots, count) => slots
     .filter(slot => !battle.casualties?.[objective]?.includes(slot)).slice(0, count);
@@ -547,6 +550,10 @@ export function createWaterlineOperation({
   }
   function update(dt) {
     syncSlot();
+    // Combat retains animated fallen figures for its normal recovery window.
+    // Once a rig has actually detached, release only the projection-owned
+    // batch; the combat actor/casualty record remains available to this code.
+    for(const row of force)if(row.releaseRender&&!row.actor.group.parent){row.releaseRender();row.releaseRender=null;}
     if (!def() || !ready()) return;
     syncBriefing();
     syncGroundOrders();
