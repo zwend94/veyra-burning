@@ -2,7 +2,7 @@
 
 ## Hold the Waterline runtime
 
-`node tests/kharuun-operation.mjs` passes entry gating, moved-berth prompt tracking, bounded projected ship and infantry groups, one-time loss accounting, unload cleanup, orbital-to-ground record reload, and Mast ownership with untouched civilian campaign and city territory flags. The native fixture observes up to five projected actors in either engagement. `VB_CHROMIUM_EXECUTABLE=/usr/bin/chromium node tests/kharuun-operation.cjs` passed desktop Low in software Chromium, using Continue, the dispatch, helm entry/exit, walking to the hangar and ordinary flight launch with the same battle record. Surface combat, return and device performance remain unverified.
+`node tests/kharuun-operation.mjs` passes entry gating, moved-berth prompt tracking, bounded projected ship and infantry groups, one-time loss accounting, unload cleanup, orbital-to-ground record reload, and Mast ownership with untouched civilian campaign and city territory flags. The native fixture observes up to five projected actors in either engagement. `VB_CHROMIUM_EXECUTABLE=/usr/bin/chromium node tests/kharuun-operation.cjs` passed desktop Low in software Chromium, using Continue, the dispatch, helm entry/exit, walking to the hangar and ordinary flight launch with the same battle record. A separate native settlement fixture verifies return to the capital berth, stale-dialog rejection, one reward transaction and the remembered political choice after Format-2 reload. Ordinary-input surface combat, return and device performance remain unverified.
 
 
 ## Milestone 6B operation registration and persistence
