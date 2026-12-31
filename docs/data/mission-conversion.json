@@ -6031,5 +6031,651 @@
         "quest_rivalry"
       ]
     }
+  },
+  "liveNarrativeProgram": {
+    "version": 1,
+    "status": "authoring-overlay-no-runtime-registration",
+    "activation": "none",
+    "chronology": "Historical memory precedes present; Convergence is offered first after tutorial, independent planetary routes remain free; continuation gates apply only where already encoded. The optional FR 909 calendar is not new canon.",
+    "trackOrder": [
+      "uncounted-run",
+      "convergence",
+      "veyra-act-one",
+      "veyra-continuation",
+      "city-beneath",
+      "kharuun-water",
+      "elyndra-charter",
+      "chandra-docket",
+      "habes-charter",
+      "habes-court",
+      "companion-dossiers",
+      "calling",
+      "valechtally",
+      "branching-jobs",
+      "kindling",
+      "optional-stories"
+    ],
+    "tracks": [
+      {
+        "id": "uncounted-run",
+        "when": "historical-memory",
+        "reference": "ref-thrawn-alliances",
+        "principals": [
+          "Edrin Valech",
+          "Mara Tesk",
+          "Neri Quill",
+          "Ivo Serrat"
+        ],
+        "question": "Whose account survives the relay failure?",
+        "cost": "The duty crew survives as memory, not player knowledge or equipment.",
+        "acts": [
+          {
+            "title": "A disputed return",
+            "missionIds": [
+              "prologue:briefing",
+              "prologue:flight",
+              "prologue:battle",
+              "prologue:chart",
+              "prologue:landing"
+            ],
+            "beat": "Personalize the missing passengers through ordinary crew concerns; navigation practice serves a rescue, not an exposition dump."
+          },
+          {
+            "title": "What the tally cannot say",
+            "missionIds": [
+              "prologue:walk",
+              "prologue:survey",
+              "prologue:defend",
+              "prologue:confront",
+              "prologue:duel",
+              "prologue:listen",
+              "prologue:debrief"
+            ],
+            "beat": "Observe, confront and transmit what the crew may truthfully attest; the memory ends with loss rather than new present-day revelation."
+          }
+        ],
+        "status": "live-source / proposed-treatment"
+      },
+      {
+        "id": "convergence",
+        "when": "first-offered-after-tutorial",
+        "reference": "ref-the-new-jedi-order",
+        "principals": [
+          "New Hope civilians",
+          "The five signatory delegations"
+        ],
+        "question": "Can a passage serve displaced people without claiming authority over every world?",
+        "cost": "A chosen arrangement has visible public obligations and dissent; no universal faction allegiance or access lock.",
+        "acts": [
+          {
+            "title": "The people aboard",
+            "missionIds": [
+              "cv_arrivals"
+            ],
+            "beat": "Make the immediate rescue and missing passage a concrete human objective; introduce each family's destination through existing witness choices."
+          },
+          {
+            "title": "Five answers",
+            "missionIds": [
+              "cv_kharuun",
+              "cv_elyndra",
+              "cv_chandra",
+              "cv_habes"
+            ],
+            "beat": "Each institution wants to protect its own people and terms; pursue the existing routes in their permitted order, with public substitutes for withheld testimony."
+          },
+          {
+            "title": "The measure of a promise",
+            "missionIds": [
+              "cv_margin",
+              "cv_table",
+              "cv_lane"
+            ],
+            "beat": "Return to a real civilian need, negotiate the terms, then test the chosen commitment at departure; the chosen resolution remains a consequence, not an unlock."
+          }
+        ],
+        "status": "live-source / proposed-treatment"
+      },
+      {
+        "id": "veyra-act-one",
+        "when": "present-independent",
+        "reference": "ref-jedi-academy-trilogy",
+        "principals": [
+          "Carnivorous",
+          "Odessa",
+          "Tamsin",
+          "Varro",
+          "Lord Malek"
+        ],
+        "question": "Can a pilot learn to act without becoming somebody else's instrument?",
+        "cost": "The player must choose whose advice and testimony to trust; borrowed historical abilities never carry over.",
+        "acts": [
+          {
+            "title": "A pilot with a name",
+            "missionIds": [
+              "story:0",
+              "story:1",
+              "story:2"
+            ],
+            "beat": "Teach through a livelihood, first blade and mentorship; faction recruitment is personal and legible."
+          },
+          {
+            "title": "A city with missing names",
+            "missionIds": [
+              "story:3",
+              "story:4",
+              "story:5"
+            ],
+            "beat": "Refugee rescue and the sanctuary lead from visible harm to limited, disputed evidence."
+          },
+          {
+            "title": "The answer in public",
+            "missionIds": [
+              "story:6",
+              "story:7"
+            ],
+            "beat": "Use the abilities already learned in the existing Meridian climax; respect legacy and revised Act I checkpoints."
+          }
+        ],
+        "status": "live-source / proposed-treatment"
+      },
+      {
+        "id": "veyra-continuation",
+        "when": "after-act-one",
+        "reference": "ref-legacy-of-the-force",
+        "principals": [
+          "Tamsin",
+          "Deke",
+          "Vane",
+          "Varro"
+        ],
+        "question": "Who may allocate the city's essentials after a decisive apparent victory?",
+        "cost": "Each established ending leaves an institution and a community answerable for different obligations.",
+        "acts": [
+          {
+            "title": "After the fire",
+            "missionIds": [
+              "story:8",
+              "story:9",
+              "story:10",
+              "story:11"
+            ],
+            "beat": "The consequences of the fall send the player to different places and witnesses; competing interpretations matter more than a new enemy."
+          },
+          {
+            "title": "The quiet war",
+            "missionIds": [
+              "story:12",
+              "story:13",
+              "story:14"
+            ],
+            "beat": "Bring the already-authorized historical truth and rival claims to the existing public-count decision; retain all three endings."
+          }
+        ],
+        "status": "live-source / proposed-treatment"
+      },
+      {
+        "id": "city-beneath",
+        "when": "present-independent",
+        "reference": "ref-knights-of-the-old-republic-ii",
+        "principals": [
+          "Vessa",
+          "Tallant",
+          "Venn",
+          "Sprat",
+          "Hessel"
+        ],
+        "question": "Who speaks for people erased from the public count?",
+        "cost": "The Floor's standing and the agreed ending matter, but consent is never exchanged for access to other campaigns.",
+        "acts": [
+          {
+            "title": "The vanished",
+            "missionIds": [
+              "ug1",
+              "ug2",
+              "ug3",
+              "ug4"
+            ],
+            "beat": "Turn disappearing neighbors into a personal investigation whose concrete evidence is earned by moving through existing deep-city scenes."
+          },
+          {
+            "title": "The listening works",
+            "missionIds": [
+              "ug5",
+              "ug6",
+              "ug7",
+              "ug8"
+            ],
+            "beat": "A changing understanding of the same city machinery motivates the deeper objectives; reveal only what the chapter allows."
+          },
+          {
+            "title": "A place at the count",
+            "missionIds": [
+              "ug9",
+              "ug10",
+              "ug11",
+              "ug12"
+            ],
+            "beat": "The existing votes, lift, bell and floor/sky return demonstrate a choice rather than a speech."
+          }
+        ],
+        "status": "live-source / proposed-treatment"
+      },
+      {
+        "id": "kharuun-water",
+        "when": "present-independent",
+        "reference": "ref-the-new-jedi-order",
+        "principals": [
+          "Ashwater residents",
+          "Verdant Wells stewards",
+          "Reach witnesses",
+          "Irongrave workers"
+        ],
+        "question": "How can communities share a scarcity without making people its property?",
+        "cost": "The existing lease and return terms affect livelihoods, never forced affiliation.",
+        "acts": [
+          {
+            "title": "A thirsty road",
+            "missionIds": [
+              "kharuun-main-1",
+              "kharuun-main-2"
+            ],
+            "beat": "Give the dry line and the water price an immediate family/worker stake; preserve the actual weir choices."
+          },
+          {
+            "title": "A remembered place",
+            "missionIds": [
+              "kharuun-main-3"
+            ],
+            "beat": "The Reach's testimony and archaeology remain local and uncertain."
+          },
+          {
+            "title": "A working future",
+            "missionIds": [
+              "kharuun-main-4",
+              "kharuun-main-5"
+            ],
+            "beat": "Reuse Irongrave and the later settlements to make the local consequences of water custody visible."
+          }
+        ],
+        "status": "live-source / proposed-treatment"
+      },
+      {
+        "id": "elyndra-charter",
+        "when": "present-independent",
+        "reference": "ref-fate-of-the-jedi",
+        "principals": [
+          "Sere Ira",
+          "Nevi Sol",
+          "Tessa Rill",
+          "Oren Latt",
+          "Dain Tess",
+          "Sova Vey"
+        ],
+        "question": "Can a scientist make a responsible finding when a claim would benefit their own institution?",
+        "cost": "A recommendation carries a real publication/consent responsibility; no new cosmic certainty.",
+        "acts": [
+          {
+            "title": "The living record",
+            "missionIds": [
+              "elyndra:0",
+              "elyndra:1"
+            ],
+            "beat": "Meet the Keeper, observe living evidence, introduce the ranger's personal reason for refusing a convenient conclusion."
+          },
+          {
+            "title": "A licence and a claim",
+            "missionIds": [
+              "elyndra:2",
+              "elyndra:3"
+            ],
+            "beat": "Move between salvage and highland witnesses; distinguish ownership of a record from proof."
+          },
+          {
+            "title": "Under pressure",
+            "missionIds": [
+              "elyndra:4",
+              "elyndra:5"
+            ],
+            "beat": "The known walkable gallery and unknown stones test careful observation rather than resolve old mysteries."
+          },
+          {
+            "title": "The right to refuse",
+            "missionIds": [
+              "elyndra:6"
+            ],
+            "beat": "Return to Crownwater and defend the existing recommendation among people who will live with it."
+          }
+        ],
+        "status": "live-source / proposed-treatment"
+      },
+      {
+        "id": "chandra-docket",
+        "when": "present-independent",
+        "reference": "ref-dark-nest-the-joiner-king",
+        "principals": [
+          "Mara Vei",
+          "Senn Rake",
+          "Pel Orrun",
+          "Votive residents"
+        ],
+        "question": "Can public solidarity be achieved without speaking over a dissenting neighbor?",
+        "cost": "Publication or mediation and the selected safeguard remain specific saved decisions; do not merge the branches.",
+        "acts": [
+          {
+            "title": "Receipt",
+            "missionIds": [
+              "chandra:0",
+              "chandra:1",
+              "chandra:2",
+              "chandra:3"
+            ],
+            "beat": "Make the record affect a real delivery; use the original ministry and archive steps as short playable scenes, not eliminated gates."
+          },
+          {
+            "title": "Common table",
+            "missionIds": [
+              "chandra:4",
+              "chandra:5",
+              "chandra:6"
+            ],
+            "beat": "Render the watershed claim as an immediate local cost; every existing choice has a respectful advocate."
+          },
+          {
+            "title": "Open ledger",
+            "missionIds": [
+              "chandra:7",
+              "chandra:8"
+            ],
+            "beat": "A witness may refuse and a public ruling must be accountable; preserve all enacted combinations and later return."
+          }
+        ],
+        "status": "live-source / proposed-treatment"
+      },
+      {
+        "id": "habes-charter",
+        "when": "present-independent",
+        "reference": "ref-dark-nest-the-unseen-queen",
+        "principals": [
+          "Sena Rell",
+          "House claimants",
+          "Independent commuters"
+        ],
+        "question": "Who is allowed to speak at a court when service affects people beyond its house?",
+        "cost": "The charter's original named branches carry the local obligation, including independent public routes.",
+        "acts": [
+          {
+            "title": "An unwritten seat",
+            "missionIds": [
+              "habes-main-1"
+            ],
+            "beat": "The player learns the society through a named person's unmet service need rather than generic grandeur."
+          },
+          {
+            "title": "Passage and promise",
+            "missionIds": [
+              "habes-main-2",
+              "habes-main-3"
+            ],
+            "beat": "Preserve the merits of each existing public choice and end with an actual charter, not faction recruitment."
+          }
+        ],
+        "status": "live-source / proposed-treatment"
+      },
+      {
+        "id": "habes-court",
+        "when": "after-habes-charter-where-native-gated",
+        "reference": "ref-legacy-of-the-force",
+        "principals": [
+          "Halric",
+          "Corvane",
+          "Wenna",
+          "Tarn",
+          "Odile"
+        ],
+        "question": "What does a hereditary compact owe to those who perform its daily work?",
+        "cost": "A renewal council settles only its own question; subsequent petitions remain possible.",
+        "acts": [
+          {
+            "title": "Competing claims",
+            "missionIds": [
+              "habes-court:1",
+              "habes-court:2",
+              "habes-court:3"
+            ],
+            "beat": "Keep the personal and institutional claims distinct; marriage and allegiance are not metaphors for universal control."
+          },
+          {
+            "title": "The order above",
+            "missionIds": [
+              "habes-court:4",
+              "habes-court:5",
+              "habes-court:6",
+              "habes-court:7"
+            ],
+            "beat": "Bring the already implemented pilot claims and unsigned order to an accountable decision; retain the renewal consequences."
+          }
+        ],
+        "status": "live-source / proposed-treatment"
+      },
+      {
+        "id": "companion-dossiers",
+        "when": "optional-native-gates",
+        "reference": "ref-knights-of-the-old-republic",
+        "principals": [
+          "Tamsin",
+          "Deke",
+          "Moth",
+          "Vane",
+          "Sprat"
+        ],
+        "question": "How can a person's trust be earned rather than purchased?",
+        "cost": "The player is not owed forgiveness or a relationship; once-only personal outcomes and reward keys stay intact.",
+        "acts": [
+          {
+            "title": "Personal unfinished work",
+            "missionIds": [
+              "vc_tamsin",
+              "vc_deke",
+              "vc_moth",
+              "vc_vane",
+              "ug_sprat"
+            ],
+            "beat": "Make each existing dossier's person-specific wanting, doubt and response legible; preserve the existing individual quests and consent."
+          }
+        ],
+        "status": "live-source / proposed-treatment"
+      },
+      {
+        "id": "calling",
+        "when": "optional-native-gates",
+        "reference": "ref-jedi-academy-trilogy",
+        "principals": [
+          "Tollo",
+          "Vane",
+          "The learner"
+        ],
+        "question": "What changes when a learner attends to what a room can and cannot tell them?",
+        "cost": "Learning carries responsibility; no explanation of the Hush, premature ability access or additional skill state.",
+        "acts": [
+          {
+            "title": "Attention before conclusion",
+            "missionIds": [
+              "hushQ:0",
+              "hushQ:1"
+            ],
+            "beat": "Use the existing calling stages and spaces as personal field lessons; do not substitute faction identity for practice."
+          }
+        ],
+        "status": "live-source / proposed-treatment"
+      },
+      {
+        "id": "valechtally",
+        "when": "optional-native-gates",
+        "reference": "ref-heir-to-the-empire",
+        "principals": [
+          "Edrin Valech",
+          "Relief witnesses"
+        ],
+        "question": "What is a commander willing to acknowledge when evidence contradicts a superior account?",
+        "cost": "Custody choices remain bounded by witnesses and original campaign state.",
+        "acts": [
+          {
+            "title": "A commander and a receipt",
+            "missionIds": [
+              "arc.valech.receipt",
+              "arc.valech.contact",
+              "arc.valech.custody"
+            ],
+            "beat": "A protagonist reads people and local evidence, not a borrowed military plot; preserve the receipt/contact/custody arc."
+          }
+        ],
+        "status": "live-source / proposed-treatment"
+      },
+      {
+        "id": "branching-jobs",
+        "when": "optional-native-gates",
+        "reference": "ref-knights-of-the-old-republic-ii",
+        "principals": [
+          "Existing quest contacts"
+        ],
+        "question": "When a job's public description hides a different human cost, what does the player do?",
+        "cost": "Each original quest retains its distinct mechanics, branch and payout.",
+        "acts": [
+          {
+            "title": "Independent stories",
+            "missionIds": [
+              "quest_heist",
+              "quest_rescue",
+              "quest_investigation",
+              "quest_escort",
+              "quest_rivalry"
+            ],
+            "beat": "Keep each job available with original objectives; make its contact's desire and consequence specific, not a mandatory campaign chapter."
+          }
+        ],
+        "status": "live-source / proposed-treatment"
+      },
+      {
+        "id": "kindling",
+        "when": "optional-native-gates",
+        "reference": "ref-dark-force-rising",
+        "principals": [
+          "Varro",
+          "Tamsin",
+          "Kindling locals"
+        ],
+        "question": "What obligations does a movement acquire when a victory gives it authority?",
+        "cost": "Original standing and consequences matter locally; joining is not a condition of any world.",
+        "acts": [
+          {
+            "title": "The movement's promise",
+            "missionIds": [
+              "fac_kin1",
+              "fac_kin2",
+              "fac_kin3",
+              "fac_kin4"
+            ],
+            "beat": "Each existing job shows an individual disagreeing about how the movement owes the city's people; retain all job IDs."
+          }
+        ],
+        "status": "live-source / proposed-treatment"
+      },
+      {
+        "id": "optional-stories",
+        "when": "optional-native-gates",
+        "reference": "ref-fate-of-the-jedi",
+        "principals": [
+          "Local contacts and recurring crew"
+        ],
+        "question": "What personal commitments endure outside the headline campaign?",
+        "cost": "Local stories keep their independent triggers, rewards and consent; the player can return at will.",
+        "acts": [
+          {
+            "title": "Remember the people",
+            "missionIds": [
+              "fac_names",
+              "crew_bowl",
+              "road_seals",
+              "journey",
+              "khgreen",
+              "kharuun:field-survey",
+              "elyndra:consultation",
+              "elyndra:compact",
+              "elyndra:second-tally",
+              "chandra:reflection",
+              "chandra:fold",
+              "habes:independent-review",
+              "habes:two-keys",
+              "habes:invitation",
+              "habes-court:8"
+            ],
+            "beat": "Treat repeatable journeys, discoveries, civic consultations and petitions as bounded local stories; neither reassign mandatory progression nor invent a new campaign lock."
+          }
+        ],
+        "status": "live-source / proposed-treatment"
+      }
+    ],
+    "existingSourceFollowups": [
+      {
+        "track": "optional-stories",
+        "title": "The Empty Launch and Fractured Routes",
+        "source": "js/halden-sanctuary-story.js",
+        "witnesses": [
+          "G.flags.courtStudy",
+          "halden-empty-launch",
+          "fractured-routes-public",
+          "courtStudyAct"
+        ],
+        "route": "Neret and Sivi: witness refusal, public records, Anchorage and Zenith, local/joint filing. Optional lead into Convergence, not a new prerequisite.",
+        "status": "live-source",
+        "preserve": "Existing courtStudy consent, finding, hearing and reward behavior."
+      },
+      {
+        "track": "chandra-docket",
+        "title": "The Next Delivery and continuing personal accounts",
+        "source": "js/chandra-story-state.js",
+        "witnesses": [
+          "cleanDelivery",
+          "THREADS",
+          "The Second Signature",
+          "The Low-Water Line",
+          "MILESTONES",
+          "A promise that came due"
+        ],
+        "route": "After the hearing: investigate the replacement pumps, present remedy, then return to individual relationships and optional Sevenbridge consequences.",
+        "status": "live-source",
+        "preserve": "The existing delivery, thread, marks, record reward keys and Sevenbridge outcome state."
+      },
+      {
+        "track": "habes-court",
+        "title": "Daily public dispatch",
+        "source": "js/habes-civic.js",
+        "witnesses": [
+          "dispatchView",
+          "dispatch-aulren",
+          "dispatch-tessivar",
+          "dispatch-return"
+        ],
+        "route": "Existing bounded public dispatch connects everyday services to civil choices without revising royal campaign endings.",
+        "status": "live-source",
+        "preserve": "Keep day-key and stage validation, no duplicate payout or campaign constraint."
+      },
+      {
+        "track": "elyndra-charter",
+        "title": "Emberstrand Harbour daily work",
+        "source": "js/elyndra-harbour-state.js",
+        "witnesses": [
+          "flags.elyndra.harbour",
+          "cleanHarbour",
+          "harbourAct",
+          "file-reef",
+          "file-beacons"
+        ],
+        "route": "A native local working harbour provides follow-up context, not another required Open Charter stage.",
+        "status": "live-source",
+        "preserve": "Retain existing harbour progress, parcel reward and save paths."
+      }
+    ]
   }
 }

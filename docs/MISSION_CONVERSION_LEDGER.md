@@ -8,7 +8,21 @@ Each row records an executable mission, local stage, or checkpoint. Identifiers 
 
 Keep original content registered in the base game. For proposed expansion reuse, use separate registered campaign/node IDs and a scoped adapter for eligible prior outcomes. Default to missing optional knowledge when a player has not completed a local arc. Preserve source route and reward keys, witness consent and Hush revelation gates on older saves and rollback. Reuse shared native APIs and test isolated fixtures before promotion.
 
-The treatment column follows the [creative direction](GALACTIC_CREATIVE_DIRECTION.md). *Preserve*: leave the shipped mission alone. *Enhance*: dialogue, staging or sound only. *Recontextualize*: a new way in, same evidence and result. *Expand*: one optional addition. *Side quest*: shorter and warmer. No treatment changes an ID, checkpoint, reward, choice or save field, and none is authorised for implementation.
+The treatment column follows the [creative direction](GALACTIC_CREATIVE_DIRECTION.md). *Preserve*: leave the shipped mission alone. *Enhance*: dialogue, staging or sound only. *Recontextualize*: a new way in, same evidence and result. *Expand*: one optional addition. *Side quest*: shorter and warmer. No treatment changes an ID, checkpoint, reward, choice or save field, and none authorizes dormant expansion activation. The live base-game overhaul below may implement these bounded treatments under the owner’s separate narrative directive.
+
+## Live narrative overhaul (2026-12-31)
+
+The owner has now assigned the base-game narrative overhaul. This is separate from dormant expansion activation. The inventory's `liveNarrativeProgram` is a development overlay over the **same 112 locators**, not new saved IDs or new playable progression. Each of its 16 source tracks partitions existing mission IDs into acts and records a human question, personal cast, consequence and a purely thematic literary reference (see [reference matrix](GALACTIC_REFERENCE_MATRIX.md)). The overlay does not revise prior proposed expansion IDs, activate a pack or introduce new canon facts. All treatments require the exact source owner and applicable acceptance.
+
+| Chronological slot | Native story | Narrative continuity |
+| --- | --- | --- |
+| Historical memory | The Uncounted Run | Missing civilian names, duty and loss; borrowed knowledge and gear end with the memory. |
+| First offered after tutorial | The Convergence | The passengers matter before the institutions; each local remedy, publicly negotiated term and actual departure remains independent of a faction oath or planetary lock. |
+| Present, independent | Veyra Act I, Kharuun, Elyndra, Chandra, Habes, City Beneath | Personal apprenticeship, scarcity, careful observation, civic consent, service obligations and uncounted neighbors; no forced order. |
+| Native continuation | Veyra Acts II–III and Habes court | Honor already coded gates, consequences, independent local access and existing revelation order. |
+| Optional, native gates only | Calling, companions, Valech, Kindling, branching jobs and local stories | Recurring people with their own needs, witnessed consequences, unchanged IDs and rewards. |
+
+The existing 2026-12-29 inventory pre-dates later source: the overlay also records The Empty Launch / Fractured Routes (courtStudy), Chandra's Next Delivery/personal accounts/Sevenbridge return, Habes' daily dispatch and Elyndra's Emberstrand Harbour as source-confirmed follow-ups. The first pair are optional leads, not Convergence prerequisites. Each follow-up identifies its source and stable markers, without inventing save IDs or declaring physical-device acceptance. Further native campaign additions must be reconciled into this same ledger rather than a second competing inventory. `tests/galactic-preservation.mjs` checks partition/coverage, reference IDs, current native stage registrations and follow-up source markers. Source verification is not dialogue, gameplay, deployment or human acceptance.
 
 ## The Uncounted Run
 
