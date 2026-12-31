@@ -6,7 +6,7 @@ import { ownedShips, ownsShip } from './vehicle-state.js';
 import { hangarRole } from './vehicle-tiers.js';
 import { fitOf } from './fleet.js';
 import { CAPITAL_HULLS, CAPITAL_TIERS, capitalDefinition } from './capital-catalog.js';
-import { capitalFleet, activeCapital, capitalLocation, capitalStoredLocation, capitalMooring, capitalYard, capitalHas, CAPITAL_AVAILABLE, CAPITAL_MOOR_RANGE } from './capital-state.js';
+import { capitalFleet, activeCapital, capitalLocation, capitalStoredLocation, capitalMooring, capitalYard, capitalHas, capitalLockerAccess, CAPITAL_AVAILABLE, CAPITAL_MOOR_RANGE } from './capital-state.js';
 
 const plain = v => v != null && typeof v === 'object' && !Array.isArray(v);
 const own = (o, k) => plain(o) && Object.hasOwn(o, k) ? o[k] : undefined;
@@ -687,3 +687,29 @@ export function resupplyFleet(state, facility) {
 }
 // A passage costs stores for every ship that makes it.
 export const passageSupply = state => rankOf(activeCapital(state)) + sailingEscorts(state).reduce((sum, e) => sum + rankOf(e.hull), 0) * .5;
+
+// Pure routing witness for the eventual physical carrier transfer. A transfer is local and
+// canonical owned hulls only; an escort sold under a numeric identity has no walkable
+// personal berth. The caller must still mount the destination and place the player there.
+export function strategicBoardingRoute(fleet, command, from, to, rank = rankOf) {
+  if (typeof from !== 'string' || typeof to !== 'string' || from === to ||
+      !Object.hasOwn(fleet.owned, from) || !Object.hasOwn(fleet.owned, to) ||
+      (fleet.owned[from].zone || 'space') !== (fleet.owned[to].zone || 'space')) return false;
+  const carrier = rank(from) === 6 ? from : rank(to) === 6 ? to : null;
+  const other = carrier === from ? to : from;
+  if (!carrier || !rank(other) || rank(other) >= 6) return false;
+  const checked = new Set([other]);
+  for (let ref = escortCommander(command, other); ref !== null && !checked.has(ref); ref = escortCommander(command, ref)) {
+    if (typeof ref === 'string' && (!Object.hasOwn(fleet.owned, ref) || (fleet.owned[ref].zone || 'space') !== (fleet.owned[from].zone || 'space'))) return false;
+    if (ref === carrier) return true;
+    checked.add(ref);
+  }
+  return false;
+}
+export function strategicBoardingOffer(state, target) {
+  const fleet = capitalFleet(state), from = capitalLockerAccess(state), command = capitalCommand(state);
+  if (!from || state.armada?.hot || state.armada?.action || state.api?.busy?.() ||
+      !strategicBoardingRoute(fleet, command, from, target)) return NO('A local assigned capital docking route is required.');
+  if (wreckOf(vesselKit(command, target))) return NO('A wreck needs a yard first.');
+  return YES();
+}

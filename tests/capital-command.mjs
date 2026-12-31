@@ -265,3 +265,22 @@ console.log('PASS separate allocations, legacy auxiliary wing ID preservation, d
   assert.equal(C.collectStoredCommandRefs({links},'carrier').length,2050);
 }
 console.log('PASS persistent stowed command branches, unchanged allocations, same-orbit transport and 2,048 stored reference traversal');
+
+{
+  // Pure boarding-route contract is independent of the unavailable future native berth.
+  const carrier='sovereign-carrier', fleet={owned:{[carrier]:{owned:true},horizon:{owned:true},sentinel:{owned:true},wayfarer:{owned:true}}};
+  const rank=id=>({[carrier]:6,horizon:3,sentinel:1,wayfarer:1})[id]||0;
+  const command={links:[{ship:'horizon',commander:carrier,stowed:true},{ship:'sentinel',commander:'horizon'}]};
+  assert.equal(C.strategicBoardingRoute(fleet,command,carrier,'sentinel',rank),true);
+  assert.equal(C.strategicBoardingRoute(fleet,command,'sentinel',carrier,rank),true);
+  assert.equal(C.strategicBoardingRoute(fleet,command,carrier,'wayfarer',rank),false);
+  assert.equal(C.strategicBoardingRoute(fleet,command,carrier,42,rank),false);
+  assert.equal(C.strategicBoardingRoute(fleet,command,'sentinel','horizon',rank),false);
+  fleet.owned.horizon.zone='habes-orbit';
+  assert.equal(C.strategicBoardingRoute(fleet,command,carrier,'sentinel',rank),false,'remote intermediate parent breaks docking route');
+  delete fleet.owned.horizon.zone;
+  fleet.owned.sentinel.zone='habes-orbit';
+  assert.equal(C.strategicBoardingRoute(fleet,command,carrier,'sentinel',rank),false);
+  assert.equal(C.strategicBoardingOffer(state('sentinel'),carrier).ok,false,'no dormant boarding activation');
+}
+console.log('PASS dormant strategic boarding route, ownership, locality and nested return policy');

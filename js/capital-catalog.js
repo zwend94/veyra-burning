@@ -22,3 +22,9 @@ export const CAPITAL_HULLS = Object.freeze({
 });
 export const CAPITAL_TIERS = Object.freeze(['corvette','frigate','cruiser','carrier','dreadnought']);
 export const capitalDefinition = id => typeof id === 'string' && Object.hasOwn(CAPITAL_HULLS,id) ? CAPITAL_HULLS[id] : null;
+
+// Verified native-shell identifier and proposed progression data. This is authoring
+// metadata only; do not put it into CAPITAL_HULLS until the walkable factory, ordinary
+// boarding, fleet transport, device acceptance and price balance are verified together.
+export const STRATEGIC_CARRIER_ID = 'sovereign-carrier';
+export const STRATEGIC_CARRIER_SPEC = hull('Sovereign-class Strategic Supercarrier','supercarrier',12000000,'staged-spine',2760,24,28000,'Independent coalition shipyards','Mobile strategic fleet headquarters and transport','Command bridge, staged hangars, tactical operations, crew facilities and engineering','Strategic cruise, very slow turns');

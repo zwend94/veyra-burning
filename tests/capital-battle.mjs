@@ -164,3 +164,18 @@ console.log('PASS capital battle: fifteen hulls, sided shields, systems with con
   clearBolts(); wipe();
   console.log('PASS manual target isolation: an out-of-range selection cannot snap firing toward a different hull');
 }
+
+// A real existing hull outline exercises the finite sixth-class system policy. This is not
+// evidence of a registered Tier VI hull: its future distinct factory must pass these same checks.
+{
+  const { FACE_SHIELD }=await imp('capital-battle.js');
+  const probe=add('dominion','player',at(0,0));
+  const rows=battleStations(6,probe.shape), prior=battleStations(5,probe.shape);
+  assert.ok(rows.length<=24,'unchanged persisted damage record limit');
+  assert.equal(new Set(rows.map(p=>p.id)).size,rows.length);
+  assert.ok(rows.every(p=>Number.isFinite(p.hull)&&p.hull>0&&p.pos.every(Number.isFinite)&&probe.shape.box.clone().expandByScalar(40).containsPoint(V3(...p.pos))));
+  assert.ok(rows.find(p=>p.kind==='core').hull>prior.find(p=>p.kind==='core').hull);
+  assert.ok(FACE_SHIELD[5]>FACE_SHIELD[4]);
+  wipe(); assert.equal(models.fleetModelsHeld(),0);
+}
+console.log('PASS dormant sixth-class finite subsystem policy within existing 24-station save limit');

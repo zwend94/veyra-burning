@@ -278,7 +278,8 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   function raise([model, name], faction, paint, pos, heading, extra = {}) {
     const [hull, rank] = LIKE[model] || [model]; const v = battle.add({ model, hull, rank, name, faction, paint: LIKE[model] ? 'own' : paint, pos, heading, ...extra });
     // Their carriers fly by the same cradles yours do.
-    const n = Math.ceil(v.profile.fighters * (faction === 'player' ? 1 : .6)); v.wing = Array.from({ length: n }, (_, i) => ({ id: 1000 + i, k: ['superiority', 'bomber', 'interceptor', 'superiority', 'bomber', 'escort'][i % 6], hp: 1 })); v.wingOrder = 'defend'; v.goal = v.at.clone();
+    // Procedural NPC wing manifests are bounded even if a future carrier has unlimited storage.
+    const n = Math.min(18, Math.ceil(v.profile.fighters * (faction === 'player' ? 1 : .6))); v.wing = Array.from({ length: n }, (_, i) => ({ id: 1000 + i, k: ['superiority', 'bomber', 'interceptor', 'superiority', 'bomber', 'escort'][i % 6], hp: 1 })); v.wingOrder = 'defend'; v.goal = v.at.clone();
     return v;
   }
   // A local operation can show other captains in the same battle controller
