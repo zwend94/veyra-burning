@@ -50,6 +50,38 @@ Software-rendered Chromium (SwiftShader) in a cloud container. No physical devic
 
 **Free-resource justification.** No dependency, asset or paid service was added. three.js's own sky example, PMREM environment and reversed depth were weighed; a small analytic sky costs no texture, bake or draw. **Zenith coverage:** reasoned exception, no gameplay changed; Zenith uses the same materials and is covered by the budget scenes. **Plugins:** search only; no generated output.
 
+## Capital ship helm, deck plan and interiors — 2026-12-31
+
+PR #547, software Chromium (SwiftShader) in a cloud container. No physical phone, graphics card or pad; no frame-rate claim. Independent representative visual and actual desktop/touch helm review passed; owner playtest and physical-device verification remain separate and open.
+
+Independent review of tested runtime 52a00ca8: matched High desktop and Low phone interior sheets passed scoped visual criteria. Actual E/tap at an owned Sentinel helm, M/Nav while helming, Cinder course selection, then Jump to Habes via helm and return aboard passed software desktop and landscape touch, exactly one owned carried ship and zero page errors. Native four suites pass across all fifteen hulls. Pointer-capture desktop buttons remain a documented limitation; keyboard controls work. The broader hosted software browser run is in the table below; no physical GPU claim.
+
+| Check | Result |
+| --- | --- |
+| Syntax and browserless jobs, `suite.cjs --tier=1 node-`, after merging main (last run before merge) | 182 of 182 |
+| `capital-fleet.cjs desktop` / `phone`: purchase, departure, chart, docking, walking, bunk, jump, deck-plan marker, walk to helm, fly by W and D or thumb stick, hold, Continue into the same mooring, jump home, fly again, depart and redock | 44 of 44 / 45 of 45, no page errors |
+| `capital-large.cjs` (desktop Eternity, phone Colossus), `capital-corvettes.cjs desktop`, `capital-resolute.cjs phone` | pass, unchanged ceilings |
+| Matched Low and High captures, main against branch | [desktop](docs/evidence/capital-interiors/desktop-before-after.jpg), [phone](docs/evidence/capital-interiors/phone-before-after.jpg) |
+| `capital-*`, `budget-*`, `quality` on hosted runners ([run 52895482974](https://github.com/zwend94/veyra-burning/actions/runs/52895482974), commit 52a00ca8; browser jobs do not run on the PR itself) | 23 of 23 jobs passed: quality, budget (desktop, phone), capital fleet, corvettes, locker, large and Resolute (both profiles), and boarding for ten hulls. Main commits merged afterwards changed `js/main.js` but no other capital, interface or input file |
+| `gfx.cjs` | not run |
+| Independent representative visual and helm review | passed for the scope above, on runtime 52a00ca8 |
+| Pad input, physical devices | not run |
+
+Highest readings aboard, within the capital ceilings (desktop 225 draws / 1460k triangles, phone 210 / 1460k): desktop 137 draws and 1,300k triangles, phone 80 draws and 1,283k. Heap stayed at or below 215 MB in the journeys.
+
+**Release.** #547 merged at a54ca1e8. Vercel production deployment `dpl_3btW965EaX49xV7nXSWx8aGGSY8D` of that commit was READY and aliased to `veyra-burning.vercel.app`. The game was not played on production.
+
+Touch walking uses the thumb stick for a short check and the keyboard pilot for long routes; the fly-out before redocking drives the touch run through the input layer, not a thumb. The journey's helm step on desktop holds position with E, because the panel buttons cannot be clicked while the pointer is captured.
+
+## Kharuun props, environment fidelity batch 2, 2026-12-31
+
+`kharuun-scrub` (356 → 632 triangles), `redscar-spire` (232 → 706) and `glass-outcrop` (150 → 504; 2 draws) gain detail with the declared `boundsM` and box collision unchanged. The rounded refit moves the recorded X dimension by 1 mm for two assets (spire 8.571 → 8.570 m, scrub 2.204 → 2.203 m). Record: [prop fidelity](docs/ENVIRONMENT_PROP_FIDELITY.md#batch-2-applied), PR #569.
+
+- **Matched captures**, desktop (960×540) and phone (844×390, touch), Low quality, software WebGL, before on main and after on the branch, in `docs/evidence/asset-variants/kharuun-*before-after*.png`, including a phone outcrop crop. In-scene draws are identical before and after (desktop 88, 93, 86, 131; phone 89, 101, 89, 135); triangles rise by 0.9 to 2.4 thousand per view. Dunes hide most of the outcrop in the walking views.
+- **Node:** `asset-library`, `asset-shard`, `asset-catalogue-capacity`, `material-library`, `asset-places`, `kharuun-reach`, `kharuun-frontier`, `kharuun-state` exit 0; twelve tier-1 suite jobs pass. **Browser:** tier-2 `kharuun`, `kharuun2`, `kharuun-copper-interior` desktop and phone pass (4 of 4, no retries).
+- **Baseline failures, reported separately, not passes:** `tests/budget.cjs desktop` in this container shows 41 heap-only failures on main and 52 on the branch, on different views each run, with no draw, triangle, geometry or texture failure and no page error. All ceilings are unchanged. The budget test has no Kharuun surface view.
+- **Not done:** phone budget run; physical device; in-scene captures for the four batch-1 props. The independent Low review was waived by the owner; the owner’s own review confirmed the spire and scrub gains, the limited native outcrop visibility and GLB hash, primitive, draw, bounds and collider parity.
+
 ## Emberstrand harbour independent re-review — PR #558
 
 Exact reviewed source `e67fe9f1` vs main `f4b20ab1`: independent software-rendered 40 fixed Low frames (ten views each revision/device, 960×540 desktop and 844×390 phone), all four runs passed with zero page errors, all seven existing #543 variant IDs mounted. [Desktop matched sheet](docs/asset-fidelity/emberstrand/independent-low-desktop.jpg), [phone matched sheet](docs/asset-fidelity/emberstrand/independent-low-phone.jpg); reviewed roof/gable, window/door openings, paving/causeway, supported furniture, ferry pier, fencing and signs. Source native harbour test independently passed (143,076 static triangles/28 draws; actual support, complete lease release, five room routes and callback guard). Peak candidate desktop 122 draws/184k triangles/114 geometries/11 textures/149.7 MiB; phone 126/187k/115/11/179.3 MiB; same compared baseline counts 122/164k/114/11/149.7 and 126/167k/115/11/202.2 MiB. All applicable ceilings retained. Far landing view activated LOD; detailed landing view from original author evidence inspected separately. Decorative dock slat detail is commented out in source; solid deck, fence and collision intact; remaining polish, not a new acceptance pass for absent detail. Physical hardware untested.

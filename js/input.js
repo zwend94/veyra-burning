@@ -2,7 +2,7 @@
 import { G, clamp } from './core.js';
 import { hushAvailable } from './prologue-state.js';
 export const inp = { mx: 0, my: 0, lx: 0, ly: 0, stick: { x: 0, y: 0 }, held: {}, locked: false, touch: false, cx: 0, cy: 0, drag: false, padOn: false, dev: 'keys' };
-const MAP = { KeyW: 'fwd', KeyS: 'back', KeyA: 'left', KeyD: 'right', ShiftLeft: 'boost', ShiftRight: 'boost', Space: 'jump', KeyC: 'down', ControlLeft: 'fire', KeyE: 'act', KeyF: 'act', KeyG: 'charge', KeyH: 'call', KeyM: 'map', KeyJ: 'skip', KeyR: 'target', Tab: 'target', KeyQ: 'missile', Digit1: 'w1', Digit2: 'w2', Digit3: 'w3', Digit4: 'w4', KeyI: 'char', KeyT: 'cast', KeyZ: 'power', KeyV: 'view', KeyX: 'flip', KeyB: 'quick', Digit5: 'quick2', Digit6: 'quick3', Escape: 'menu', KeyP: 'menu', ArrowLeft: 'al', ArrowRight: 'ar', ArrowUp: 'au', ArrowDown: 'ad' };
+const MAP = { KeyW: 'fwd', KeyS: 'back', KeyA: 'left', KeyD: 'right', ShiftLeft: 'boost', ShiftRight: 'boost', Space: 'jump', KeyC: 'down', ControlLeft: 'fire', KeyE: 'act', KeyF: 'act', KeyG: 'charge', KeyH: 'call', KeyM: 'map', Digit0: 'deck', KeyJ: 'skip', KeyR: 'target', Tab: 'target', KeyQ: 'missile', Digit1: 'w1', Digit2: 'w2', Digit3: 'w3', Digit4: 'w4', KeyI: 'char', KeyT: 'cast', KeyZ: 'power', KeyV: 'view', KeyX: 'flip', KeyB: 'quick', Digit5: 'quick2', Digit6: 'quick3', Escape: 'menu', KeyP: 'menu', ArrowLeft: 'al', ArrowRight: 'ar', ArrowUp: 'au', ArrowDown: 'ad' };
 // Once the Hush is learned these mean something else on foot
 // Foot-only keyboard aim. Offer a short list of unassigned gameplay keys;
 // no modifier/browser shortcuts, and no overlap with modal/map controls.

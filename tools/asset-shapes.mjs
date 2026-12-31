@@ -93,3 +93,26 @@ export function workshop(name,title=name,{shared=false}={}) {
   }
   return {m,root,pen,tint,encode:()=>m.encode()};
 }
+
+// Mix two hex colours: t=0 is a, t=1 is b.
+export const mix=(a,b,t)=>{const ch=(h,s)=>(h>>s)&255,c=s=>Math.round(ch(a,s)+(ch(b,s)-ch(a,s))*t);return (c(16)<<16)|(c(8)<<8)|c(0);};
+
+// Collects quads and y-axis prisms, then fits their extents onto `target` = [x0,x1,z0,z1,y1]
+// before drawing them. A landform or plant can then gain detail without moving its
+// committed collision box, dimensions or placement fit (the original bounds are the target).
+export function fitted(p,[x0,x1,z0,z1,y1]) {
+  const quads=[],prisms=[];
+  return {
+    quad:(a,b,c,d,colour,o)=>quads.push([[a,b,c,d],colour,o]),
+    prism:(pts,ya,yb,colour,o)=>prisms.push([pts,ya,yb,colour,o]),
+    emit() {
+      const xs=[],zs=[],ys=[];
+      for(const [q] of quads)for(const v of q){xs.push(v[0]);ys.push(v[1]);zs.push(v[2]);}
+      for(const [pts,ya,yb] of prisms){for(const v of pts){xs.push(v[0]);zs.push(v[1]);}ys.push(ya,yb);}
+      const lo=Math.min(...xs),hi=Math.max(...xs),zlo=Math.min(...zs),zhi=Math.max(...zs),yhi=Math.max(...ys);
+      const fx=x=>x0+(x-lo)*(x1-x0)/(hi-lo),fz=z=>z0+(z-zlo)*(z1-z0)/(zhi-zlo),fy=y=>y*y1/yhi;
+      for(const [q,colour,o] of quads)p.quad(...q.map(v=>[fx(v[0]),fy(v[1]),fz(v[2])]),colour,o);
+      for(const [pts,ya,yb,colour,o] of prisms)p.prism('y',pts.map(([x,z])=>[fx(x),fz(z)]),fy(ya),fy(yb),colour,o);
+    },
+  };
+}

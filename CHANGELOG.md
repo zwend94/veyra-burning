@@ -8,6 +8,14 @@
 - Low uses less memory: in Veyra's city it lets go of the capital ships overhead and rebuilds them behind the fade on the way up.
 - Saves, controls, collision and missions are unchanged.
 
+## Unreleased: your capital ship
+- Take the helm now works on all fifteen hulls: throttle, turn, plot a course or jump to another orbit, stop and hold position. A refusal says why.
+- Aboard, the radar becomes a deck minimap; key 0 or the Deck button opens a deck plan where you can mark where to go.
+- Every room and passage has been refitted. Purchases, saves, cargo, lockers and docked craft are unchanged.
+
+## Unreleased: Kharuun landforms and scrub
+- Kharuun’s canyon spires, salt-crust crystal outcrops and dry scrub have more detailed shapes. Positions, collision and saves are unchanged.
+
 ## Unreleased: Emberstrand Harbour finishing pass
 - Closed the gaps under the roofs, lit the ceilings, and furnished the rooms more fully.
 - The ferry now has its own pier and boat at the east end of the harbour.
