@@ -1,3 +1,7 @@
+## Owned capital fleet commissioning
+
+Native coverage uses canonical owned corvette, frigate, cruiser and battlecruiser records. It commissions and transfers existing ships without buying copies, rejects duplicate, foreign and invalid-tier assignments, preserves modules and damage, switches flagships, round-trips Format-2, follows an orbital passage and recommissions a repaired wreck. The original fleet purchase and command cases remain covered.
+
 ## Solid orbital traffic and belt shader — PR #589, 2026-12-31
 
 - Native: 5,400 drawn-rock rays, mean gap 14.9%, >30% penetration 4.8%, >30% short stop 4.7%; eight collision checks pass. Boxes approximate irregular drawn surfaces. Jobplay fixture now implements actual `clearMark` via `clearOfRocks`, no weakened assertions; jobflight, targeting, hull-boxes, capital hulls, first frigate, owned-corvette fidelity, fleet-command and fleet-actions passed. Prior exact head `75451689` CI 200/200 passed; browser jobs skipped.
