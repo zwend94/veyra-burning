@@ -23,6 +23,7 @@ const LIST = [['syntax'], ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => ['m' + n, 'campai
 LIST.push(['node-campaign-persistence', 'campaign-persistence.mjs']);
 LIST.push(...['desktop','phone'].map(profile => ['kharuun-waterline-hadda-' + profile, 'kharuun-waterline-hadda.cjs', profile, '240']));
 LIST.push(['node-capital-command', 'capital-command.mjs'], ['node-capital-frame', 'capital-frame.mjs']);
+LIST.push(['node-fleet-packing','fleet-packing.mjs']);
 LIST.push(['node-capital-battle', 'capital-battle.mjs'], ['node-fleet-command', 'fleet-command.mjs'], ['node-fleet-war', 'fleet-war.mjs'], ['node-fleet-loss', 'fleet-loss.mjs'], ['node-fleet-actions', 'fleet-actions.mjs'], ['fleet-death', 'fleet-death.cjs'], ...['desktop', 'phone'].flatMap(d => [['capital-underway-' + d, 'capital-underway.cjs', d], ['fleet-yard-' + d, 'fleet-yard.cjs', d], ['fleet-load-' + d, 'fleet-load.cjs', d], ['fleet-battle-veyra-' + d, 'fleet-battle.cjs', d, 'veyra-cordon'], ['fleet-battle-habes-' + d, 'fleet-battle.cjs', d, 'habes-lanterns']]));
 LIST.push(...['desktop','phone'].map(profile => ['flagship-ordnance-' + profile, 'flagship-ordnance.cjs', profile, '240']));
 LIST.push(...['desktop','phone'].flatMap(profile => [
