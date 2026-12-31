@@ -47,7 +47,7 @@ export function undergroundVoice(record, scene) {
     }, 'These are the names people want read, not every name I have. A ledger is not a license to read it aloud.');
     case 'vessa-vote': return pick(u, 'dannet', {
       named: 'Dannet spoke in his own name. I put down what he said, not what anyone wanted him to say. The vote is on the page where the Floor can read it.',
-      protected: 'The testimony is on the page without the lamp fitter’s name. I kept the protected line separate from the public vote. Refusal did not cost him his place.',
+      protected: 'The testimony is on the page without the lamp fitter’s name. I kept the protected line separate from the public vote. Keeping the name private did not remove the testimony from the record.',
     }, 'The vote is on the page where the Floor can read it. Someone who did not speak is still entitled to a place.');
     case 'lift-decision': return pick(u, 'spratWitness', {
       kept: 'The lookout brought the warning in time. That help was freely given; keeping the lift clear is a different promise. Who can use it after the last crew reaches home?',

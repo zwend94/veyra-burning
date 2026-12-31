@@ -67,3 +67,62 @@ for (const ending of endings) {
 }
 assert.equal(undergroundGreeting({ ch: 12, ending: '__unknown__' }, 'vessa'), null);
 console.log(`Verified ${variants} saved-decision dialogue variants, ${returns.size} distinct ending/contact returns, legacy fallbacks, witness consent and JSON persistence without state mutation.`);
+
+// Exercise the actual native callback, not just the pure selector. The
+// chapter is constructed before the decision, and the existing interaction
+// callback must read the decided value (including when resumed from JSON).
+const { register } = await import('node:module');
+register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,n){if(s==='three')return {url:${JSON.stringify(new URL('../js/vendor/three/build/three.module.min.js', import.meta.url).href)},shortCircuit:true};return n(s,c);}`));
+const noop = () => {}, any = () => new Proxy(function () {}, {
+  get: (t, k) => (k === Symbol.toPrimitive ? () => '' : any()),
+  apply: () => any(), construct: () => any(), set: () => true,
+});
+Object.assign(globalThis, { document: any(), window: globalThis,
+  localStorage: { getItem: () => null, setItem: noop, removeItem: noop },
+  matchMedia: () => ({ matches: false, addEventListener: noop }),
+  requestAnimationFrame: noop, AudioContext: function () { return any(); }, addEventListener: noop });
+const { G, V3 } = await import('../js/core.js');
+const { log } = await import('../js/journal.js');
+const { createVeyraUnderground } = await import('../js/veyra-underground.js');
+G.zone = 'city';
+G.flags = { ug: { ch: 8, witness: 'records', pillar: 'floor' } };
+G.api = { onFoot: () => true, playerPos: () => V3(0, 0, 0), npcPos: () => V3(0, 0, 0) };
+let offered, spoken;
+const ug = createVeyraUnderground({
+  step: (text, config) => ({ text, ...config }),
+  converse: (lines, done) => { spoken = lines; done(); },
+  choose: (speaker, title, line, opts) => { offered = opts; },
+  toast: noop, stands: noop, sway: noop, banner: noop, uiOpen: () => false,
+});
+const steps = ug.jobs.ug9().steps();
+function interact(step) {
+  let handle;
+  const state = { d: {}, done: false };
+  step.tick(state, { interact: entry => (handle = entry) });
+  assert(handle?.f, 'native step created a reachable ordinary interaction');
+  handle.f();
+  return state;
+}
+const vote = interact(steps[2]);
+const protect = offered.find(o => o.t.includes('name out of the file'));
+assert(protect && !protect.off);
+const logBefore = log().length;
+protect.f();
+assert.equal(G.flags.ug.dannet, 'protected');
+assert.equal(vote.done, true);
+assert.equal(log().length, logBefore + 1);
+assert.match(log().at(-1).text, /testimony protected/);
+assert.doesNotMatch(log().at(-1).text, /Dannet/);
+protect.f();
+assert.equal(log().length, logBefore + 1, 'duplicate stale callback cannot duplicate journal evidence');
+assert.equal(interact(steps[3]).done, true);
+assert.match(spoken[0][1], /without the lamp fitter’s name/);
+assert.doesNotMatch(spoken[0][1], /Dannet/);
+G.flags = JSON.parse(JSON.stringify(G.flags));
+const resumed = ug.jobs.ug9().steps();
+assert.equal(interact(resumed[3]).done, true);
+assert.match(spoken[0][1], /without the lamp fitter’s name/);
+G.flags = { ug: { ch: 12, ending: 'treaty', spratWitness: 'released' } };
+assert.match(ug.greeting('sprat'), /do not owe anyone/);
+assert.notEqual(ug.greeting('sprat'), ug.greeting('vessa'));
+console.log('Native chapter-nine callback: saved protected choice, once-only journal, same-stage immediate acknowledgment, JSON resume and contact-specific return passed.');
