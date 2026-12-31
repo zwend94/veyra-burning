@@ -17,6 +17,7 @@ import { openPhoto } from './photo.js';
 import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from './city.js';
 import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, caps, CAPS, BELT, killCap, reviveCap, PC, PR, fleetDetail } from './space.js';
 import { createCapitalFacility } from './capital-facility.js';
+import { createCapitalInterior } from './capital-interior.js';
 import { createCapitalHelm } from './capital-helm.js';
 import { createHelmPanel, helmDistance } from './capital-helm-ui.js';
 import { createDeckMap } from './capital-minimap.js';
@@ -221,7 +222,7 @@ const placeAt = p => G.places.find(k => inside(k, p));
 
 // ------------------------------------------------------------ engine services
 G.handles = []; G.last = 'halden'; G.lastZone = 'city'; G.crowdPlace = () => active; let rings = [];
-const ownedCapital = createCapitalFacility({caps,definitions:CAPS,onHangar:()=>G.api.hangar('fleet'),onNavigate:openCapitalNavigation,onHelm:startCapitalHelm,onClear:cap=>fleetDetail.drop(cap)});
+const ownedCapital = createCapitalFacility({caps,definitions:CAPS,onHangar:()=>G.api.hangar('fleet'),onNavigate:openCapitalNavigation,onHelm:startCapitalHelm,onClear:cap=>fleetDetail.drop(cap),fitOut:createCapitalInterior});
 const capitalHelm = createCapitalHelm({facility:ownedCapital,input:inp,hit,boost:()=>down('boost'),settle:v=>{sync(v);setBox(v);},onDone:endCapitalHelm,onArrive:name=>ui.toast('Holding station off '+name+'.','info')});
 const helmPanel = createHelmPanel({onStop:()=>capitalHelm.allStop(),onNav:()=>{if(!ui.isOpen())openCapitalNavigation();},onHold:()=>{if(!ui.isOpen())capitalHelm.finish();},touch:()=>inp.touch});
 const helmEye = V3(0,1e7,0); // nobody's crowd is in view from the helm

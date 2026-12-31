@@ -22,16 +22,17 @@ const ICON_COLOR = { helm: 'job', nav: 'navigation', hangar: 'vehicle', lift: 'h
 export function deckPlan(berth) {
   const { cap, pl, id } = berth, dock = cap.dock, origin = cap.pos;
   const oz = dock.mouth[2] - 35, x = dock.mouth[0];
-  const room = (key, label, half, z0, z1, corridor = false) => ({ id: key, label, x0: x - half, x1: x + half, z0: oz + z0, z1: oz + z1, corridor });
-  const rooms = [room('bay', 'Hangar bay', 45, -35, 35), room('passage', 'Passage', 4, -75, -35, true), room('quarterdeck', 'Quarterdeck', 22, -115, -72)];
+  // `kind`, `h` and the z range also tell the interior fit-out what it is dressing.
+  const room = (key, label, half, z0, z1, kind = key, h = 6) => ({ id: key, label, kind, h, x0: x - half, x1: x + half, z0: oz + z0, z1: oz + z1, corridor: kind === 'corridor' });
+  const rooms = [room('bay', 'Hangar bay', 45, -35, 35, 'bay', 26), room('passage', 'Passage', 4, -75, -35, 'corridor'), room('quarterdeck', 'Quarterdeck', 22, -115, -72, 'quarterdeck', 14)];
   if (dock.rooms) {
     let aft = -115;
     dock.rooms.forEach((r, i) => {
       const z0 = r.z0 - oz, z1 = r.z1 - oz;
-      rooms.push(room('passage' + i, 'Passage', 4, z1, aft, true), room(r.kind + i, ROOM_NAMES[r.kind] || r.kind, r.half, z0, z1));
+      rooms.push(room('passage' + i, 'Passage', 4, z1, aft, 'corridor'), room(r.kind + i, ROOM_NAMES[r.kind] || r.kind, r.half, z0, z1, r.kind, r.h));
       aft = z0;
     });
-  } else if (id === 'resolute') rooms.push(room('passage0', 'Passage', 4, -150, -115, true), room('bridge', 'Bridge', 23, -213, -150));
+  } else if (id === 'resolute') rooms.push(room('passage0', 'Passage', 4, -150, -115, 'corridor'), room('bridge', 'Bridge', 23, -213, -150, 'bridge', 14));
   const marks = [];
   for (const [key, [label, icon]] of Object.entries(STATIONS)) {
     const s = pl.spots[key];

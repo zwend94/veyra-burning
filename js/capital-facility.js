@@ -57,7 +57,7 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE,mooring=[0,0]) {
 // Called before saved-place lookup and on zone entry/exit. Keeps one berth
 // alive iff the owning campaign is viewing its selected orbit; no resources
 // from persistent ownership are mounted in another planetary zone.
-export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CAPITAL_HOME_ZONE),onHangar=()=>{},onNavigate=()=>{},onHelm=()=>{},onRest=request=>import('./capital-rest.js').then(m=>request.valid()?m.restAboard(request):false),onClear=()=>{}}) {
+export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CAPITAL_HOME_ZONE),onHangar=()=>{},onNavigate=()=>{},onHelm=()=>{},onRest=request=>import('./capital-rest.js').then(m=>request.valid()?m.restAboard(request):false),onClear=()=>{},fitOut=null}) {
   let current=null, handles=[], removeProvider=null, registry=null;
   function clear() {
     if (!current) return;
@@ -66,7 +66,7 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     handles=[];removeProvider?.();removeProvider=null;
     if(registry?.[CAPITAL_BERTH]===current.cap)delete registry[CAPITAL_BERTH];
     if(current.pl.zone===CAPITAL_HOME_ZONE)delete definitions[CAPITAL_BERTH];
-    onClear(current.cap);current.dispose();current=null;registry=null;
+    onClear(current.cap);current.interior?.dispose();current.dispose();current=null;registry=null;
   }
   function sync(zone) {
     const id=zone===capitalLocation(state)?activeCapital(state):null;
@@ -88,6 +88,8 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     });}
     (zone===CAPITAL_HOME_ZONE?root:zoneRoot(zone)).add(current.cap.group);
     state.places.push(current.pl);
+    // The walkable fit-out (walls, floors, props) is injected: it draws and leases models, which only a browser can.
+    current.interior=fitOut?.({berth:current,quality:()=>state.quality});
     const add=(key,label,f)=>{
       const pos=current.pl.spots[key].clone();pos.y+=1;
       const h={get zone(){return state.mode==='foot'?zone:'';},pos,r:3,label,f,remove(){}};
@@ -166,7 +168,9 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     clear();state.flags.capitalFleet=before;sync(zone);return false;
   }
   function updateDetail(eye, quality) {
-    if (!current?.distanceDetail?.length || current.pl.zone !== state.zone) return;
+    if (!current || current.pl.zone !== state.zone) return;
+    current.interior?.update(eye);
+    if (!current.distanceDetail?.length) return;
     const { cap, distanceDetail } = current;
     const threshold = cap.r + (quality === 0 ? 400 : 900);
     const near = eye.distanceToSquared(cap.group.position) <= threshold * threshold;
