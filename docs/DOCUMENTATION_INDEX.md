@@ -66,6 +66,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/ENGINE_GUIDE.md](ENGINE_GUIDE.md)
 - [docs/FLEET_ORBIT.md](FLEET_ORBIT.md)
 - [docs/GALACTIC_CAMPAIGNS.md](GALACTIC_CAMPAIGNS.md)
+- [The Long Lane: saga chronology, cast, book outlines, authoring rules and narrative conversion register](GALACTIC_SAGA.md)
 - [Galactic expansion architecture, regional registry and activation sequence](GALACTIC_EXPANSIONS.md)
 - [Galactic creative direction: campaign standard, rubric, sagas, companions, mechanics matrix, build order, handoffs and decisions](GALACTIC_CREATIVE_DIRECTION.md)
 - [Galactic creative handoff](GALACTIC_CREATIVE_HANDOFF.md): start here for expansion and campaign work; with the [implementation register](GALACTIC_IMPLEMENTATION_REGISTER.md), [Codex prompts](GALACTIC_CODEX_PROMPTS.md) and [closeout log](GALACTIC_CLOSEOUT_PROGRESS.md)
@@ -114,6 +115,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 ## Historical evidence and archival context (not current directives)
 
 - [docs/archive/CI_SOURCE_QA_2026-12-27.md](archive/CI_SOURCE_QA_2026-12-27.md) — CI source QA record, 2026-12-27 (archived evidence).
+- [docs/handoffs/LONG_LANE_HANDOFF.md](handoffs/LONG_LANE_HANDOFF.md) — the galactic saga (#588): how to integrate it, and what is left to write, design, develop and verify.
 - [docs/handoffs/ASSET_BATCHES_HANDOFF.md](handoffs/ASSET_BATCHES_HANDOFF.md) — asset batches of 2026-12-30: what is ready, how to integrate and how to make the next one.
 - [docs/handoffs/PLANET_EXPANSION_HANDOFF.md](handoffs/PLANET_EXPANSION_HANDOFF.md) — planet expansion handoff to Dot and Codex: what is finished, and the plans for Kharuun and Elyndra.
 - [docs/handoffs/PERF187_HANDOFF.md](handoffs/PERF187_HANDOFF.md) — PERF-187 handoff; live only while its recovery branch is open.

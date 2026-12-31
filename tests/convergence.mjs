@@ -27,13 +27,13 @@ const keys = Object.keys(C.PICKS), reached = new Set(), sizes = new Set(); let c
   count++; const e = C.eligible(p), n = C.signatories(p).length; sizes.add(n); if (n === 5) assert.ok(p.witness === 'public' && p.kharuun === 'families' && p.elyndra === 'sealed' && p.habes === 'crest', 'all five sign only for a pilot who listened on the way'); for (const r of e) reached.add(r);
   assert.ok(e.includes('open') && e.includes('tables')); const esc = C.escorts(p); assert.ok(esc.length >= 1 && esc.length <= 6); assert.ok(C.salvors(p) >= 2 && C.salvors(p) <= 4);
 })(0, {});
-assert.equal(count, 3 * 2 ** 10); assert.deepEqual([...reached].sort(), [...C.RESOLUTIONS].sort());
+assert.equal(count, 3 * 2 ** 12); assert.deepEqual([...reached].sort(), [...C.RESOLUTIONS].sort());
 assert.ok(sizes.size >= 4, `the table can go many ways: ${[...sizes]}`);
 assert.ok(C.eligible({}).length === 2 && C.escorts({}).length >= 1, 'an empty record can still finish');
 
 // Every choice in the state has words, and every world a yes and a no
 const values = list => list.map(r => r[0]);
-for (const [k, d] of [['witness', T.ARRIVALS.witness], ['route', T.ARRIVALS.route], ['kharuun', T.KHARUUN.choice], ['elyndra', T.ELYNDRA.choice], ['chandra', T.CHANDRA.choice], ['varrow', T.HABES.spare], ['habes', T.HABES.choice], ['rescue', T.MARGIN.choice]]) assert.deepEqual(values(d[2]), C.PICKS[k], k);
+for (const [k, d] of [['witness', T.ARRIVALS.witness], ['route', T.ARRIVALS.route], ['kharuun', T.KHARUUN.choice], ['elyndra', T.ELYNDRA.choice], ['chandra', T.CHANDRA.choice], ['varrow', T.HABES.spare], ['habes', T.HABES.choice], ['rescue', T.MARGIN.choice], ['lamp', T.MARGIN.lamp], ['sceld', T.TABLE.sceldChoice]]) assert.deepEqual(values(d[2]), C.PICKS[k], k);
 for (const [k, , , list] of T.TABLE.clauses) assert.deepEqual(values(list), C.PICKS[k], k);
 for (const w of C.WORLDS) assert.ok(T.TABLE.seats[w] && T.TABLE.yes[w] && T.TABLE.no[w]);
 for (const r of C.RESOLUTIONS) assert.equal(T.LANE.endings[r].length, 3); for (const k of C.KINDS) assert.ok(T.TITLE[k].length === 3 && T.LOG[k]);
@@ -64,7 +64,7 @@ console.log('ok convergence: leads new players only, locks nothing, and every de
   const KNOWN = { ...C.PICKS, done: C.KINDS, signs: C.WORLDS, ending: C.RESOLUTIONS, hush: [true, false] };
   const check = (when, at) => { for (const [k, v] of Object.entries(when)) { if (k === 'not') { check(v, at); continue; } assert.ok(KNOWN[k], `${at}: nothing records ${k}`); for (const x of [].concat(v)) assert.ok(KNOWN[k].includes(x), `${at}: ${k} is never ${x}`); } };
   // the chapters a conversation can count on, so nobody mentions an answer that has not been given yet
-  const EARLIER = { ARRIVALS: ['witness'], KHARUUN: ['witness', 'route'], ELYNDRA: ['witness', 'route', 'kharuun'], CHANDRA: ['witness', 'route', 'kharuun'], HABES: ['witness', 'route', 'kharuun'], MARGIN: ['witness', 'route', 'kharuun', 'elyndra', 'chandra', 'habes', 'varrow'], TABLE: ['witness', 'route', 'kharuun', 'elyndra', 'chandra', 'habes', 'varrow', 'rescue'] };
+  const EARLIER = { ARRIVALS: ['witness'], KHARUUN: ['witness', 'route'], ELYNDRA: ['witness', 'route', 'kharuun'], CHANDRA: ['witness', 'route', 'kharuun'], HABES: ['witness', 'route', 'kharuun'], MARGIN: ['witness', 'route', 'kharuun', 'elyndra', 'chandra', 'habes', 'varrow'], TABLE: ['witness', 'route', 'kharuun', 'elyndra', 'chandra', 'habes', 'varrow', 'rescue', 'lamp'] };
   let branches = 0; const states = [];
   (function all(i, p) { if (i === keys.length) return states.push({ picks: p, done: C.KINDS, resolution: 'open', hush: states.length % 2 > 0 }); for (const v of C.PICKS[keys[i]]) all(i + 1, { ...p, [keys[i]]: v }); })(0, {});
   for (const [at, list] of talks) {
@@ -347,4 +347,57 @@ console.log('ok convergence: leads new players only, locks nothing, and every de
     mounts.forEach(h=>h.remove());
   }
   console.log('ok convergence: Halden passenger tally reflects the saved Chandra relief choice, all endings and defer unchanged');
+}
+
+// Book I of the Long Lane: two later picks, optional; the people it introduces; and what it never says
+{
+  const done = [...C.KINDS], old = save({ convergence: { v: 1, heard: true, done, picks: { witness: 'public', rescue: 'hold' }, resolution: 'open' } });
+  const rec = C.readConvergence(old);
+  assert.deepEqual([rec.done, rec.resolution, rec.picks], [done, 'open', { witness: 'public', rescue: 'hold' }], 'a finished save without the new picks stays finished and clean');
+  assert.equal(C.convergenceStatus(old, 1), 'complete'); assert.deepEqual(C.openKinds(old, 1), []);
+  for (const w of C.WORLDS) assert.ok(!('lamp' in C.WANTS[w]) && !('sceld' in C.WANTS[w]), 'no signature depends on them');
+  assert.ok(T.LANE.lanes.filter(p => C.fits(p[3], rec)).some(p => p[0] === 'Corrin Rael'), 'the last page has words for a save without the lamp pick');
+  for (const key of ['lamp', 'sceld']) for (const v of C.PICKS[key]) {
+    const flags = { convergence: { v: 1, done: C.KINDS.slice(0, key === 'lamp' ? 5 : 6), picks: {} } };
+    assert.ok(C.pick(flags, key, v)); assert.equal(save(flags).convergence.picks[key], v); assert.ok(T.PICK_LOG[key][v] && T.LETTERS[key][v]);
+  }
+  const words = JSON.stringify(T);
+  for (const who of ['Corrin Rael', 'Iva Rael', 'Marshal Oriane Sceld']) assert.ok(words.includes(who), who + ' appears');
+  const once = re => (words.match(re) || []).length;
+  assert.equal(once(/Marrable/g), 1); assert.equal(once(/someone has to be willing/gi), 1); assert.equal(once(/ask them first/gi), 1);
+  const { readFileSync } = await import('node:fs');
+  for (const src of [words, ...['convergence', 'convergence-script', 'convergence-state'].map(n => readFileSync(new URL(`../js/${n}.js`, import.meta.url), 'utf8'))]) assert.ok(!/\blull\b/i.test(src), 'the Lull is never named');
+  assert.ok(!/—/.test(words), 'no em dashes');
+  const long = []; (function walk(v) { if (typeof v === 'string') { if (v.length > 420) long.push(v.slice(0, 60)); } else if (v && typeof v === 'object') Object.values(v).forEach(walk); })({ ...T });
+  assert.deepEqual(long, [], 'lines are at most 420 characters');
+  console.log('ok convergence: lamp and Sceld picks are optional, old finished saves stay clean, Corrin, Iva and Sceld appear, the Lull is never named');
+}
+
+// Both later picks are saved before their aftermath and are not asked twice after a reload
+{
+  const { G, V3 } = await imp('core.js'), { createConvergence } = await imp('convergence.js');
+  const { createSaves } = await imp('saves.js'); await imp('habes.js');
+  for (const [key, kind, i, list] of [['lamp', 'cv_margin', 4, T.MARGIN.lamp[2]], ['sceld', 'cv_table', 3, T.TABLE.sceldChoice[2]]]) for (const [n, [value, label, , after]] of list.entries()) {
+    const disk = new Map(), ls = { getItem: k => disk.get(k) ?? null, setItem: (k, v) => disk.set(k, v) };
+    let slots = createSaves({ ls, ships: { kestrel: 1 } }), writes = 0, pending, interact;
+    G.flags = { convergence: { v: 1, done: C.KINDS.slice(0, C.KINDS.indexOf(kind)), picks: {} } };
+    G.story = 1; G.zone = key === 'lamp' ? 'habes-orbit' : 'space'; G.mode = key === 'lamp' ? 'fly' : 'foot'; G.veh = {}; G.skip = null; G.player = { alive: true, pos: V3() };
+    G.api = { save: () => { writes++; assert.ok(slots.write(1, stow({ v: 2, story: 1, flags: G.flags, credits: 0, job: { kind, seed: 7, i } }))); }, radio() {} };
+    const enter = () => {
+      const H = { step: (text, o) => ({ text, ...o, d: {}, done: false }), kill: () => ({}), converse: (pages, on) => { pending = { text: pages[0][1], advance: on }; },
+        choose: (who, sub, text, opts) => { pending = { sub, text, opts }; }, later: f => () => f?.(), uiOpen: () => false, npcMark: () => ({ pos: V3() }), off: (p, x, y, z) => V3().copy(p).add(V3(x, y, z)) };
+      const s = createConvergence(H).jobs[kind]().steps()[i], b = { mount() {}, clear() {}, ships: () => [], interact: h => { if (h.label === 'Talk to Comptroller Solo') interact = h; return { remove() {} }; } };
+      pending = null; s.start?.(s);
+      if (key === 'lamp') { G.player.pos.copy(s.marker(s).pos); s.tick(s, b, 2); } else { s.tick(s, b, 0); G.player.pos.copy(interact.pos); interact.f(); }
+      for (let k = 0; pending.sub !== 'Your answer stays with this campaign' && pending.text !== after[0][1] && k < 30; k++) (pending.advance || pending.opts[0].f)();
+      return s;
+    };
+    enter(); assert.equal(pending.opts[n].t, label); pending.opts[n].f();
+    assert.equal(writes, 1); assert.equal(pending.text, after[0][1]);
+    slots = createSaves({ ls, ships: { kestrel: 1 } }); G.flags = slots.read(1).flags;
+    const s = enter(); assert.equal(pending.text, after[0][1], key + ' is not asked twice'); assert.equal(C.readConvergence(G.flags).picks[key], value);
+    for (let k = 0; !s.done && k < 30; k++) (pending.advance || pending.opts[0].f)();
+    assert.ok(s.done); assert.equal(writes, 1);
+  }
+  console.log('ok convergence: lamp and Sceld answers survive a Format 2 reload');
 }

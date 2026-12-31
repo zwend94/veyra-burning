@@ -1,3 +1,27 @@
+## The Long Lane — PR #588, 2026-12-31
+
+Merged `517d7400`, complete source-tree parity with `f39324c0`, required exact PR Integration/Acceptance successful (run 52983442053), Vercel READY at same SHA and five live files matched. Independent Heirs 0 staged replay completed all four chapters, mid-book reload and one ending, no page errors; exact final Clock 1 returned exit 0 after observed first two chapters/third offered, its remaining redirected log lost on cloud restart. Actual touch entry passed, reload timed out at boot before Continue; no claim of physical-device or full natural play acceptance.
+
+VIII and IX takeover: `node tests/saga.mjs clock`, `node tests/saga.mjs heirs`, and the full native reader passed (all 13 post-Convergence books, 51 chapters, 296 declared steps). VIII exercises every answer over four readings; IX over six. This is deterministic source-level evidence, not rendered or natural gameplay acceptance. Both books have registered desktop route fixtures; IX has a third ending fixture.
+
+Campaign actor lifecycle: the campaign kit now removes mounted figures, releases owned blade/streamed figure resources through the existing prologue helper, and disposes only a per-instance animated cloth clone when present. Eight real Three.js synthetic cloth-rig mount/release cycles pass, including repeat release, exactly eight cloth disposal events and eight witnessed lease releases; the surviving cached head geometry and material receive zero disposal events. The mock lease does not measure actual GLB/GPU residency. Existing exact combined software Chromium attempts timed out before gameplay at the briefing click and page navigation; those are not passes. Earlier unreconciled Clock chapter 1 completed via the staged browser fixture, but is not exact combined acceptance.
+
+Software Chromium and Node only. Browser playthroughs teleport between marks and strike enemies directly: they prove logic, placement, saves and that every person can be reached, not the feel of flight or combat. No physical device.
+
+- `tests/saga.mjs`: 13-book contract, saved record and damage handling, every answer of every written book, and the register (112 existing missions with a disposition, 273 catalogue campaigns with a place).
+- `tests/saga.cjs <book> [0|1|2]`: each written book from its giver to its ending in the running game, once with a reload in the middle. Written books are in the [status table](docs/GALACTIC_SAGA.md#status).
+- `tests/saga.cjs <shelf book> late`: a shelf book opened after *A Different Medium*, when Corrin is missing and Iva has the book. Played for all five.
+- `tests/saga.cjs <shelf book> after`: the same after *The Lamp Line*, when he is gone for good. Played for `lastlamps`, `roads` and `seat`.
+- `tests/saga-places.cjs`: 359 surveyed standing points and flight spots are level, clear and outside every planet's entry sphere.
+
+**Defect found: `tests/convergence.cjs` failed on main in both variants.** Symptom: stuck at "Return to Odessa with Kip's recording". Cause: #552 reworded the objective from "Tell Odessa" and the test matched the old words; it did not run on that change. Reproduced on an untouched checkout of main, then the matcher was corrected. Check: when an objective in `js/convergence-script.js` changes, run `node tests/convergence.cjs` as well as the Node test.
+
+**Test defect found: answers never played.** Symptom: `saga.cjs seat 2` ended as `sat`, not `empty`. Cause: the reader skips menu exits by their first word, and so skipped every real answer that begins with "Leave". Fixed by matching the menu exit exactly. Check: the last line of each playthrough compares the ending reached with the ending asked for; do the same for any new reader.
+
+**Dialogue pass defects.** Symptom: characters spoke stiffly, a few lines said the opposite of the original, and `convergence-witness.cjs` failed. Cause: the rewrite expanded 170 contractions, worked line by line, and reworded two sentences that test listens for. Fixed in the text; no test was changed. Check: read every changed line against the old one, and run all three witness answers.
+
+**CI silent on a conflicting pull request.** Symptom: no check runs after `886c0011`. Cause: GitHub does not run pull request checks while the branch conflicts with main. Check `mergeable_state` when checks are missing, and merge main.
+
 ## The Spires of Dominion — PR #590, 2026-12-31
 
 Two walk-in towers and a side operation ([specification and status](docs/TOWERS.md)). Local headless Chromium with software rendering; main merged through #587. [Contact sheet of ten captures](docs/asset-fidelity/spires-floors.jpg).
@@ -9,7 +33,8 @@ Two walk-in towers and a side operation ([specification and status](docs/TOWERS.
 - **Found by playing and fixed:** a mission prompt hidden under the reception desk's own; guards seeing the walker as the lift opened; the roof squad appearing beside the roof lift; an existing crown block standing in the middle of the new landing pad.
 - **Found by the Node tier and fixed:** an import cycle through `interiors.js` that failed 31 jobs while the browser still booted.
 - **Dot review and owner-authorized Jedi Twilight adaptation:** on exact pre-rewrite `8ccfc421`, independent 844×390 software touch route passed ordinary offer, street entry, lift, contact, visitor pass and exit; no blocked touch controls or page errors, no tower room retained. Independent desktop quiet replay passed through mid-mission reload, bridge, listening, rescue, Warden and roof; a screenshot timed out before final extraction, so not an independent complete pass. New tower navigation routes through the correct unlocked shared bridge or street (native test), and the tea shift requires an actual inventory acquisition and consumes it, not mere menu opening. Native `node-tower-navigation` and `node-spires-story` pass all four endings through original callbacks (seize uses synthetic guard defeat), Format-2 roundtrip, four distinct return voices, actual merchant acquisition and repeatable delivery. Narrative uses original characters, a slain investigator's request, undercover correspondent, surviving apprentice, family evidence, and authentic register with four distinct consequences. All step IDs/flags retained. Final exact narrative software browser and hosted acceptance still required.
-- **Not covered:** touch or phone play inside the towers, the alarm route, rewind on death, three of the four endings, most optional approaches, hosted CI, hardware GPU, physical devices, and human playing time.
+- **Final candidate 1ba1ec40:** exact hosted Integration and Acceptance passed (52980960622). Independent actual touch offer, street entry, lift, contact, reception, pass and exit passed; fixed unforced JS+backing measured 149.3–191.9 MiB, 60–141 draws, all below unchanged budgets. Desktop offer through registry and mid-operation save/reload passed; remaining quiet replay was stopped for the older PR, not a pass. All four native endings and genuine tea acquisition/delivery passed. This branch is now reconciled with #588; fresh exact CI required.
+- **Not covered:** full independent final quiet route, ordinary alarm/other endings, death rewind, full touch operation, physical devices and human playing time.
 
 ## Capital ships at war — 2026-12-31
 

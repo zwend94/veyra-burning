@@ -1,5 +1,7 @@
 # Existing mission conversion and preservation ledger
 
+> **2026-12-31 owner directive:** sixteen catalogue campaigns are now being built as playable books of [The Long Lane](GALACTIC_SAGA.md), on existing worlds. For those, that document is the authority on chronology, cast and status; the rest of this one still applies to everything else.
+
 [Machine-readable inventory](data/mission-conversion.json) · [Live campaign source guide](GALACTIC_CAMPAIGNS.md) · [Canon boundaries](lore/CANON.md)
 
 The owner’s Veyra Burning Master Galactic Expansion directive authorizes assessing and planning future conversions, including The Convergence. Current base-game play stays available. Proposed revisions here are dormant, separate from literary catalogue entries, and provisional until their own implementation, verification and activation reviews. The assessment is tied to the frozen starting source recorded in the ledger.
