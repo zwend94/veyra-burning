@@ -27,7 +27,7 @@ export function wayfarerScreen(opts,{$,button,sub,remove}){
  ensureStyle();
  const s=sub('wayfarer',{label:"Wayfarer’s Codex"}),sheet=$('div','codex-sheet',s.el),header=$('header','',sheet),heading=$('div','',header);
  $('h2','',heading,"Wayfarer’s Codex");$('p','subtitle',heading,opts.location||'Public archive');
- const done=()=>{if(remove(s))opts.onClose?.();};s.back=done;
+ let pending;const done=()=>{if(remove(s))opts.onClose?.();};s.back=done;s.dispose=()=>clearTimeout(pending);
  button(header,'Close','btn',done);
  const filter=$('div','codex-filter',sheet),search=$('input','',filter);search.type='search';search.placeholder='Search the Codex';search.setAttribute('aria-label','Search the Codex');
  const category=$('select','',filter);category.setAttribute('aria-label','Codex category');
@@ -57,7 +57,7 @@ export function wayfarerScreen(opts,{$,button,sub,remove}){
      if(rows.length>visible)button(list,'Show more','btn',()=>{const y=list.scrollTop;visible+=40;paint();list.scrollTop=y;});
    }
    const reset=()=>{visible=40;list.scrollTop=0;paint();};
-   search.addEventListener('input',reset);category.addEventListener('change',reset);paint();
+   search.addEventListener('input',()=>{clearTimeout(pending);pending=setTimeout(reset,100);});category.addEventListener('change',()=>{clearTimeout(pending);reset();});paint();
  }).catch(()=>{if(s.el.isConnected)status.textContent='Archive unavailable. Close and try again.';});
  return s;
 }
