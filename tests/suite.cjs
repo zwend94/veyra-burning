@@ -176,6 +176,7 @@ const jobs = selected.map(([name, file, ...a]) => {
     const files = needsBrowser ? ['index.html', 'telemetry-config.json', 'asset-showroom.html', 'css', 'js', 'assets', 'tests'] : needsAssets ? ['js', 'assets', 'tests'] : ['js', 'tests'];
     if (selected.some(([name]) => name === 'node-gameplay-metrics' || name === 'node-npc-ambient')) files.push('api');
     if (selected.some(([name]) => name.startsWith('node-galactic-'))) for (const d of ['docs/data', 'tools/galactic-resource-check.mjs', 'assets']) if (!files.includes(d)) files.push(d);
+    if (selected.some(([name]) => name === 'node-capital-roadmap') && !files.includes('docs/data')) files.push('docs/data/galactic-campaign-catalogue.json');
     if (selected.some(([name]) => name === 'node-flight-hud') && !files.includes('css')) files.push('css');
     if (selected.some(([name]) => ['node-orbit-stream', 'node-freed-buffers', 'node-gpu-sweep'].includes(name))) files.push('tools/build-hull-plans.mjs');
     if (selected.some(([name]) => ['node-asset-catalog', 'node-planet-package', 'node-building', 'node-character-lifetime'].includes(name)) && !files.includes('assets')) files.push('assets');
