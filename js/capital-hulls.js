@@ -38,7 +38,7 @@ export const builderName = id => 'owned' + id[0].toUpperCase() + id.slice(1);
 
 // Parts shared by every silhouette. All of them stay clear of the hangar mouth, the bay (|x| < 50,
 // y -4..31 aft of the first room) and the rooms (|x| < 37, y -3..25).
-function kit(S, P, L) {
+function kit(S, P, L, distanceDetail) {
   const fy = 0, mouth = 65, aft = mouth + 8, bow = aft - L;
   const colGap = Math.max(4.5, L / 130);
   const mass = (x, y, z0, z1, w, h, c) => S.solid(x, fy + y, (z0 + z1) / 2, w, h, z1 - z0, c);
@@ -59,7 +59,12 @@ function kit(S, P, L) {
     for (const s of [-1, 1]) S.windows(s < 0 ? '-x' : 'x', s * at, z0, z1, fy + y0, fy + y1, rows, colGap, .7, P.win, colGap * .42, 1.2);
   };
   const skin = (x, y0, y1, z0, z1, c) => { for (const s of [-1, 1]) mass(s * x, (y0 + y1) / 2, z0, z1, 3, y1 - y0, c); };
-  const deckGreeble = (y, z0, z1, x0, x1, n, size, up = true) => S.greeble(up ? 'y' : '-y', fy + y, z0, z1, x0, x1, n, size, size * .28, [P.a, P.b, P.c]);
+  const deckGreeble = (y, z0, z1, x0, x1, n, size, up = true) => {
+    const foreStart = S.F.l.length, aftStart = S.A.l.length;
+    S.greeble(up ? 'y' : '-y', fy + y, z0, z1, x0, x1, n, size, size * .28, [P.a, P.b, P.c]);
+    for (let i = foreStart + 1; i < S.F.l.length; i += 2) distanceDetail.add(S.F.l[i]);
+    for (let i = aftStart + 1; i < S.A.l.length; i += 2) distanceDetail.add(S.A.l[i]);
+  };
   return { fy, mouth, aft, bow, colGap, mass, prow, engine, lights, skin, deckGreeble };
 }
 
@@ -162,7 +167,7 @@ const EXTERIOR = {
   },
   // open truss frame hung with research pods
   sanctuary(S, P, H) {
-    const { mass, prow, engine, lights, skin, bow } = H;
+    const { mass, prow, engine, lights, skin, deckGreeble, bow } = H;
     const z0 = bow + 150;
     skin(42, -8, 26, -600, -40, P.a); lights(43.8, -590, -50, 0, 20, 8);
     mass(0, -14, z0, 20, 56, 12, P.c);
@@ -180,6 +185,7 @@ const EXTERIOR = {
     prow(0, 0, z0, z0 - bow, 120, 66, P.a, .12, .2);
     for (const s of [-1, 1]) { mass(s * 72, 2, -30, 40, 30, 36, P.c); engine(s * 72, 2, 15); engine(s * 72, -40, 8); }
     S.mast(0, 50, -320, 44, 1, P.g);
+    deckGreeble(48, -370, -270, -24, 24, 24, 6);
   },
   // two long freight hulls carrying rows of containers, bridged over the deck
   ark(S, P, H) {
@@ -203,7 +209,7 @@ const EXTERIOR = {
   },
   // three stacked flight decks under a control tower
   citadel(S, P, H) {
-    const { mass, prow, engine, lights, skin, bow } = H;
+    const { mass, prow, engine, lights, skin, deckGreeble, bow } = H;
     const z0 = bow + 190;
     skin(43, -10, 28, -660, -40, P.a); lights(44.8, -650, -50, 0, 22, 7);
     const decks = [[34, 210, z0 + 40], [68, 170, z0 + 110], [-34, 190, z0 + 80]];
@@ -221,6 +227,7 @@ const EXTERIOR = {
     prow(0, -2, z0 + 40, z0 + 40 - bow, 150, 56, P.a, .14, .25);
     for (const s of [-1, 1]) for (const x of [66, 104]) { mass(s * x, -6, -20, 40, 30, 30, P.c); engine(s * x, -6, 13); }
     S.mast(58, 136, -155, 40, 1, P.g);
+    deckGreeble(136, -186, -124, 45, 71, 24, 5);
   },
   // a massive refinery spine above the decks, radiator fins and six drives
   colossus(S, P, H) {
@@ -318,10 +325,22 @@ export function plannedHull(id, Ship, buildDock) {
   const dock = buildDeck(S, buildDock(S, 0, 30, P, 'owned-deck'), plan, P);
   const hullFrom = S.boxes.length;
   hullProbe.exterior?.(S, dock);
-  EXTERIOR[id](S, P, kit(S, P, L));
+  const distanceDetail = new Set();
+  EXTERIOR[id](S, P, kit(S, P, L, distanceDetail));
   runningLights(S, L);
+  // Keep silhouettes, interior meshes and lights in the base draw range. Only
+  // alternate non-colliding surface ornaments move to the tail of each batch.
+  const baseCounts = [S.F, S.A].map(part => {
+    const base = part.l.filter(piece => !distanceDetail.has(piece));
+    part.l = [...base, ...part.l.filter(piece => distanceDetail.has(piece))];
+    return base.reduce((count, piece) => count + piece.p.length / 3, 0);
+  });
   dock.hullFrom = hullFrom;
   const model = S.out(L, dock);
+  model.distanceDetail = [model.fore, model.aft].flatMap((group, i) => {
+    const geometry = group.userData.lit.geometry;
+    return geometry.attributes.position.count > baseCounts[i] ? [{ geometry, baseCount: baseCounts[i] }] : [];
+  });
   model.palette = P;
   return model;
 }

@@ -1,6 +1,9 @@
 
 ## Capital fleet and civilian orbits — 2026-12-30
 
+**Takeover checkpoint.** Reconciled the branch with main through #534 and #530. The new exterior draw ranges pass native near/far and settings checks across all eleven new hulls. The all-hull native run also passed walkability, approach clearance, service access and geometry limits; Eternity remains the largest at 7.70 MiB of the 8 MiB attribute-buffer limit. The civilian package suite passes on all five orbits and the synthetic sixth with distinct equipment geometry, clear docking lanes and existing lifecycle checks. Desktop browser cases now cover purchase, docking, storage, bridge walk, Continue and departure for the other ten hulls. Hosted results and renewed Low review are pending.
+
+
 PR #531, software Chromium in the cloud container. No physical device, graphics card or pad. **Not accepted:** the independent visual review failed, and the fixes made after it have not been reviewed.
 
 | Check | Result |

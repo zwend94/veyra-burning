@@ -43,7 +43,7 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE,mooring=[0,0]) {
   populate(pl);
   // Older decks have no office marker of their own; it sits beside the first room's starboard console.
   pl.spots.briefCapitalOffice ||= V3(pos.x+x+9.2,pl.y,pos.z+z-115);
-  return { id,cap,def,pl,palette:b.palette,dispose() {
+  return { id,cap,def,pl,palette:b.palette,distanceDetail:b.distanceDetail,dispose() {
     group.removeFromParent();
     group.traverse(o=>{o.geometry?.dispose();});
     f.material.dispose();
@@ -151,5 +151,15 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     try{if(sync(zone))return true;}catch{}
     clear();state.flags.capitalFleet=before;sync(zone);return false;
   }
-  return {sync,clear,purchase,deploy,relocate,canMoor,moor,chart(zone){return current?.pl.zone===zone&&zone!==CAPITAL_HOME_ZONE?chartFacility(CAPITAL_BERTH,current.cap,current.def):null;},get berth(){return current;}};
+  function updateDetail(eye, quality) {
+    if (!current?.distanceDetail?.length || current.pl.zone !== state.zone) return;
+    const { cap, distanceDetail } = current;
+    const threshold = cap.r + (quality === 0 ? 400 : 900);
+    const near = eye.distanceToSquared(cap.pos) <= threshold * threshold;
+    for (const { geometry, baseCount } of distanceDetail) {
+      const count = near ? Infinity : baseCount;
+      if (geometry.drawRange.count !== count) geometry.setDrawRange(0, count);
+    }
+  }
+  return {sync,clear,purchase,deploy,relocate,canMoor,moor,updateDetail,chart(zone){return current?.pl.zone===zone&&zone!==CAPITAL_HOME_ZONE?chartFacility(CAPITAL_BERTH,current.cap,current.def):null;},get berth(){return current;}};
 }

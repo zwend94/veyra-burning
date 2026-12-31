@@ -79,6 +79,73 @@ const THEMES = {
   },
 };
 
+// Reuse the public dock cores and put each station's working equipment above
+// the hull. Bounds stay inside the current approach radius and clear of the bay.
+const STATION_EQUIPMENT = {
+  freight({ solid, box }) {
+    // The wide freight gantry carries boxed loads across the tender tanks.
+    for (const x of [-80, 80]) solid(x, 65, -35, 12, 42, 32, 0x515957);
+    solid(0, 88, -35, 174, 12, 27, 0xb48347);
+    for (const x of [-48, -16, 16, 48]) {
+      solid(x, 70, -35, 23, 22, 20, 0x7a4434);
+      box(x, 71, -23.5, 18, 3, 2, 0xffcf88, { glow: 1.3 });
+    }
+  },
+  salt({ solid, box, kit, bounds }) {
+    // Paired filtration towers, with rings around their service collars.
+    for (const x of [-39, 39]) {
+      solid(x, 39, -26, 26, 22, 27, 0x545c60);
+      bounds(x, 69, -26, 26, 46, 26);
+      kit.cyl(x, 69, -26, 12, 15, 46, 0xc4a179, { seg: 16, flat: true });
+      for (const y of [57, 79]) kit.tor(x, y, -26, 13, 1.4, 0x3f7373, { rx: Math.PI / 2, seg: 16, rs: 4, flat: true });
+      box(x, 93, -26, 5, 4, 5, 0xffbd68, { glow: 1.5 });
+    }
+    solid(0, 52, -26, 54, 8, 11, 0x68665e);
+  },
+  tide({ solid, box, kit, bounds }) {
+    // A raised weather receiver with the grid visible from the approach lane.
+    solid(0, 48, -65, 12, 54, 15, 0x42677b);
+    bounds(0, 77, -65, 62, 31, 56);
+    kit.cyl(0, 76, -65, 34, 9, 14, 0x7eacbd, { rx: .55, seg: 24, flat: true });
+    kit.tor(0, 82, -62, 33, 1.6, 0xb6dadd, { rx: Math.PI / 2 + .55, seg: 28, rs: 4, flat: true });
+    for (const x of [-18, 0, 18]) box(x, 85, -53, 2, 4, 3, 0x93f2ff, { glow: 1.7 });
+  },
+  court({ solid, box }) {
+    // A central passenger concourse with raised clerestory glazing.
+    solid(0, 64, -3, 65, 24, 114, 0x9f8387);
+    solid(0, 80, -3, 51, 10, 105, 0xd9c0a5);
+    for (const x of [-33, 33]) for (let z = -48; z <= 47; z += 12) {
+      box(x, 68, z, 1.4, 7, 8, 0xe4cfbc, { glow: 1.25 });
+      box(x, 58, z, 2, 5, 1.4, 0x716182);
+    }
+  },
+  orchard({ solid, box, kit, bounds }) {
+    // Three low seed vaults line a green-painted refrigeration spine.
+    solid(0, 38, -25, 76, 22, 114, 0x657d66);
+    for (const z of [-60, -25, 10]) {
+      bounds(0, 54, z, 50, 20, 24);
+      kit.sph(0, 54, z, 58, 24, 26, 0x496a52, { flat: true });
+      kit.tor(0, 54, z, 26, 1.3, 0xb0a167, { rx: Math.PI / 2, seg: 20, rs: 4, flat: true });
+      for (const x of [-26, 26]) box(x, 55, z, 4, 3, 9, 0xcbe4a6, { glow: 1.45 });
+    }
+  },
+};
+
+function stationEquipment(theme, kit, boxes, origin) {
+  const box = (x, y, z, w, h, d, color, options = { flat: true }) =>
+    kit.box(x, y, z, w, h, d, color, options);
+  const bounds = (x, y, z, w, h, d) => boxes.push({
+    x0: origin.x + x - w / 2, x1: origin.x + x + w / 2,
+    y0: origin.y + y - h / 2, y1: origin.y + y + h / 2,
+    z0: origin.z + z - d / 2, z1: origin.z + z + d / 2,
+  });
+  const solid = (x, y, z, w, h, d, color) => {
+    box(x, y, z, w, h, d, color);
+    bounds(x, y, z, w, h, d);
+  };
+  STATION_EQUIPMENT[theme]({ solid, box, kit, bounds });
+}
+
 export function installOrbitPackage(pkg) {
   validateOrbitPackage(pkg);
   const { zone, station, register, store, site, traffic } = pkg, orbit = orbitFor(zone);
@@ -87,6 +154,7 @@ export function installOrbitPackage(pkg) {
   const pos = V3(...station.at), at = V3(...site.at), shop = pkg.id + '-store', entry = pkg.id + '-register';
   const [desk, counter] = counters(station.hull, pos), data = { blurb: station.blurb };
   const dress = ({ kit, boxes, pos: o }) => {
+    stationEquipment(pkg.theme || 'freight', kit, boxes, o);
     for (const [p, w, c] of [[desk, 2.4, 0x9fd8c8], [counter, 3, 0xd9b77a]]) {
       const x = p.x - o.x, y = p.y - o.y, z = p.z - o.z - 1.6, box = (dx, dy, dz, bw, bh, bd, col, opt) => kit.box(x + dx, y + dy, z + dz, bw, bh, bd, col, opt || { flat: true });
       // a panelled front under an overhanging top

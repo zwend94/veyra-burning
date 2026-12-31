@@ -25,7 +25,7 @@ Status: first playable slice implemented and owner-merged via PR #61 at `47215c4
 
 One data package per orbit adds a dockable public station, its own supply/repair/craft counter, a public register, one passing civilian craft and a survey site to fly out to. Data is in `js/orbit-packages.js`; the shared installer is `js/orbit-content.js`.
 
-| Orbit | Station (hull, ambient people) | Survey site |
+| Orbit | Station (dock core, ambient people) | Survey site |
 |---|---|---|
 | Veyra | Tallow Reach Transfer (tender, 9) | Adrift Survey Frame |
 | Kharuun | Saltwright Mooring (lighter, 7) | Dust Tide Marker |
@@ -33,6 +33,7 @@ One data package per orbit adds a dockable public station, its own supply/repair
 | Chandra | Almonry Transit Court (tender, 10) | Census Light |
 | Habes | Orchard Moorings (lighter, 7) | Lost Seed Frame |
 
+- **Exteriors.** Each station uses the tender or lighter dock core under distinct working equipment. Tallow Reach has a transfer gantry, Saltwright has filtration towers, Tidegauge has a weather receiver, Almonry has a glazed concourse, and Orchard has seed vaults.
 - **Play.** Choose the station or site on the chart. Dock as at any facility; Act at the register pays once (100 to 120 credits and 25 XP) and Act at the counter opens the shop. At a site, use Act within 90 m at no more than 48 m/s for a once-only 170 to 190 credits and 40 XP. No combat, story, faction or ownership rule changes.
 - **Save.** Both once-only records are ordinary scoped `orbitalOps` entries (Format 2, no new field). Stations are registered at boot, so Continue restores a ship or person docked there.
 - **Budget.** A station's hull is built only within 4.6 km of the camera and released beyond 5.4 km. Each package keeps at most one passing craft and respects the three-craft civil ceiling when adding it.

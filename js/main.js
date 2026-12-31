@@ -1002,6 +1002,7 @@ function draw() {
   // Compact city LOD is tied to the actual render camera, including aerial
   // and cinematic views; do not change simulation or original hulls.
   if(G.zone==='city'&&!preludeFilm)applyCompactCityLOD({places:G.places,vehicles:G.vehicles,vehicle:G.veh,eye:cam.position,quality:G.quality,height:renderer.domElement.clientHeight||innerHeight,fov:cam.fov});
+  ownedCapital.updateDetail(cam.position, G.quality);
   renderer.info.reset();
   if (campaignFilm.active) {
     const shot = campaignFilm.update(0,cam.aspect,reduceSceneMotion.matches);

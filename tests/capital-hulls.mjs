@@ -77,6 +77,18 @@ for (const id of ids) {
   assert.ok(facility.sync('space'), id + ' berth mounts');
   const { cap, pl } = facility.berth, c = cap.pos;
   assert.equal(hullFor(cap) === null, id !== 'sentinel', id + ' carries no NPC exterior kit');
+  if (PLANS[id]) {
+    const detail = facility.berth.distanceDetail;
+    assert.ok(detail.length, id + ' has a bounded exterior detail range');
+    facility.updateDetail(c.clone().add(V3(cap.r + 600, 0, 0)), 0);
+    for (const { geometry, baseCount } of detail)
+      assert.ok(geometry.drawRange.count === baseCount && baseCount < geometry.attributes.position.count);
+    facility.updateDetail(c.clone().add(V3(cap.r + 600, 0, 0)), 2);
+    for (const { geometry } of detail) assert.equal(geometry.drawRange.count, Infinity);
+    facility.updateDetail(c.clone().add(V3(cap.r + 1000, 0, 0)), 2);
+    facility.updateDetail(c, 0);
+    for (const { geometry } of detail) assert.equal(geometry.drawRange.count, Infinity);
+  }
   assert.ok(pl.pads.length >= (id === 'resolute' ? 2 : 3));
   for (const p of pl.pads) { assert.equal(groundAt(p.x, p.y + 2, p.z), p.y, id + ' pad floor'); assert.ok(pl.contains ? pl.contains(p) : true); }
   for (let z = pl.mouth.z + 3; z < pl.mouth.z + 260; z += 4)

@@ -36,6 +36,7 @@ const fixture = { ...ORBIT_PACKAGES[0], id: 'fixture-pack', zone: 'fixture-orbit
 const own = {}; let baseLoads = 0;
 registerOrbit({ zone: 'fixture-orbit', name: 'Fixture orbit', capitals: () => own, load: () => baseLoads++, chart: () => ({ places: [{ id: 'base-row' }], geo: {} }) });
 
+const stationEquipmentShapes = new Set();
 for (const pkg of [...ORBIT_PACKAGES, fixture]) {
   const { zone, station, site } = pkg, at = V3(...station.at), survey = V3(...site.at);
   for (const c of before.get(zone) ?? []) {
@@ -60,7 +61,21 @@ for (const pkg of [...ORBIT_PACKAGES, fixture]) {
   const chart = orbit.chart().places.map(p => p.id);
   assert.ok(chart.includes(station.id) && chart.includes(site.id)); assert.equal(chart.filter(id => id === station.id).length, 1);
   orbit.update(.1, at.clone()); const cap = place.cap;
-  assert.ok(cap.fore.children.length, 'hull streams in nearby'); orbit.update(.1, at.clone().add(V3(20000, 0, 0))); assert.equal(cap.fore.children.length, 0, 'and out again');
+  assert.ok(cap.fore.children.length, 'hull streams in nearby');
+  for (let z = 4; z < 240; z += 8)
+    assert.ok(!solid(place.mouth.x, place.mouth.y, place.mouth.z + z, 6, 6).some(box => !box.foot), station.name + ' clear aft approach');
+  const equipment = [];
+  cap.group.traverse(mesh => {
+    const positions = mesh.geometry?.attributes.position;
+    if (!positions) return;
+    for (let i = 0; i < positions.count; i++) {
+      if (positions.getY(i) >= 59) equipment.push([positions.getX(i), positions.getY(i), positions.getZ(i)]);
+    }
+  });
+  assert.ok(equipment.length > 0, station.name + ' working equipment is visible above the dock core');
+  if (pkg !== fixture) stationEquipmentShapes.add(JSON.stringify(equipment));
+  orbit.update(.1, at.clone().add(V3(20000, 0, 0)));
+  assert.equal(cap.fore.children.length, 0, 'and out again');
 
   const handle = text => mineOnly().find(h => h.label.startsWith(text));
   const credits = G.credits;
@@ -97,3 +112,5 @@ for (const zone of S.CAPITAL_ZONES) {
   facility.clear();
 }
 console.log('PASS orbit packages: five orbits and a synthetic sixth with a dock, register, counter, survey site and traffic; no world activated');
+
+assert.equal(stationEquipmentShapes.size, ORBIT_PACKAGES.length, 'each station has a distinct exterior profile');

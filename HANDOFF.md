@@ -34,7 +34,7 @@ Branch `claude/quirky-clarke-h9oy3x`; not merged or deployed. Implemented and in
 3. Measure draws, triangles, geometry, textures and heap aboard all eleven new hulls, desktop and phone. Nothing has been measured on the current geometry. Attribute buffers leave little room: the largest hull is 7.70 of 8 MB.
 4. Re-run the full `node-` suite, then `capital-large`, `capital-resolute`, `capital-fleet`, budgets, `quality.cjs` and `gfx.cjs`.
 5. Current main includes #534 and #530 and is integrated into this branch. #527 remains an open, separate building-kit PR.
-6. Gaps against the original scope: the new hulls have one geometry at every quality tier (no new LODs or instancing); only one of the eleven has been played through ordinary browser input; the five stations share two hull models.
+6. Run the new desktop purchase, boarding, walking, storage, Continue and departure cases for the other ten hulls. Review the hulls’ distance-based detail and each station’s distinct working equipment on its shared dock core. Exterior detail uses the existing batches; no additional instancing path was introduced.
 7. Owner visual review, pad input and a physical phone.
 
 ## Material pipeline, 2026-12-30
