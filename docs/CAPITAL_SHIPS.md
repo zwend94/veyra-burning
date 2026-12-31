@@ -204,3 +204,7 @@ Use Hangar → Squadron to commission an owned fighter to a specific capital hul
 ### Manual weapons
 
 At the helm, left click or **1** fires emerald primary bolts. **R** or **Tab** cycles targets. **Q** selects missiles, ion beam or proton torpedoes, and right click fires the selected secondary. **2** fires the broadside. Touch offers the same commands in the Battle panel. A lock takes a moment and guided projectiles can miss. An ion hit strips shields and interrupts exposed systems. Proton torpedoes need a fitted broadside mount. A volley uses 2 fleet stores for missiles, 3 for ion or 5 for a torpedo. Use Fleet for subsystem priorities and standing orders.
+
+### Universal captain's station
+
+Every owned capital bridge has a forward-facing captain's chair and command console. Use the chair's **Take the helm** prompt. **V** or the View button cycles bridge, external and overhead views; the same live target lock, installed-weapon controls, fighter orders and fleet menu stay active. **E** or Leave the wheel returns the actual captain to the approach behind the chair without teleporting the ship or resetting fleet orders. The physical console shares the bridge palette and class scale. The cyan boresight and amber selected-target indicator describe the ship's actual firing basis, not a new camera-owned weapon. Fittings and tier limits still apply.

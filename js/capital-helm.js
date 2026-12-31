@@ -7,7 +7,7 @@ import { capitalSkipHulls } from './capital-roadmap.js';
 import { CAPITAL_MOOR_RANGE, moorCapital } from './capital-state.js';
 import { capitalPose, keepHelm, capitalCommand, capitalProfile } from './capital-command.js';
 import { deck } from './capital-frame.js';
-import { bridgeGlass } from './capital-viewport.js';
+import * as viewport from './capital-viewport.js';
 
 const SPEED = Object.freeze(Object.fromEntries(capitalSkipHulls().map(h => [h.id, h.unitsPerMinute])));
 // Top speed follows the hull's skip-drive profile; longer hulls gather way and turn more slowly.
@@ -71,7 +71,7 @@ export function createCapitalHelm({ facility, state = G, input, hit, held = () =
   }
   function start() {
     if (manned || !follow()) return false;
-    manned = true; axes = 'steer'; run.yaw = 0; run.gaze.yaw = 0; run.gaze.pitch = .04;
+    manned = true; mode = 'bridge'; axes = 'steer'; run.yaw = 0; run.gaze.yaw = 0; run.gaze.pitch = .04;
     motes = dust(); motes.visible = mode !== 'bridge';
     run.berth.cap.group.parent?.add(motes);
     return true;
@@ -223,10 +223,14 @@ export function createCapitalHelm({ facility, state = G, input, hit, held = () =
     const L = run.berth.cap.length, near = mode === 'bridge' ? .2 : 1, fov = mode === 'bridge' ? 70 : 62;
     deck.free = mode !== 'bridge';
     if (mode === 'bridge') {
-      const spot = run.berth.pl.spots.briefCapitalHelm;
-      // The conning position: at the forward glass, eye just over its sill.
-      const glass = run.glass ||= bridgeGlass(run.berth), base = run.berth.cap.pos;
-      if (glass) cam.position.set(base.x + glass.x, base.y + glass.y - glass.h / 2 + .9, Math.min(spot.z, base.z + glass.z + 9)); else cam.position.set(spot.x, spot.y + 1.9, spot.z);
+      // The eye and seat share the physical captain's-station contract. Keep
+      // the legacy pane position for old, unconverted berth definitions.
+      const station = run.station ||= viewport.captainHelmPose?.(run.berth);
+      if (station) cam.position.copy(station.eye);
+      else {
+        const spot = run.berth.pl.spots.briefCapitalHelm, glass = run.glass ||= viewport.bridgeGlass(run.berth), base = run.berth.cap.pos;
+        if (glass) cam.position.set(base.x + glass.x, base.y + glass.y - glass.h / 2 + .9, Math.min(spot.z, base.z + glass.z + 9)); else cam.position.set(spot.x, spot.y + 1.9, spot.z);
+      }
       cam.quaternion.setFromEuler(aim.set(run.gaze.pitch, run.gaze.yaw, 0));
     } else {
       look.copy(run.centre).applyQuaternion(deck.q).add(deck.at);

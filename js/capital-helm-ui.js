@@ -47,8 +47,8 @@ export function createHelmPanel({ onStop, onNav, onView, onHold, onAxes, touch =
         (Math.abs(r.altitude) >= 1 ? ' · ' + Math.round(r.altitude) + ' m' : ''));
       const [label, purpose] = MODES[r.axes] || MODES.steer;
       set(parts.mode, 'Controls: ' + label);
-      set(parts.hint, touch() ? 'The stick ' + purpose + '. Drag to look.'
-        : 'WASD ' + purpose + '. Arrows pitch and roll. Shift boosts. Mouse looks.');
+      set(parts.hint, touch() ? 'The stick ' + purpose + '. Drag to look; combat available in every view.'
+        : 'WASD ' + purpose + '. Arrows pitch and roll. Shift boosts. Mouse looks; combat available in every view.');
       const turn = r.course && Math.round(Math.abs(r.course.bearing) * 180 / Math.PI);
       set(parts.course, r.course
         ? `Course: ${r.course.name} · ${km(r.course.distance)}${turn > 3 ? ` · ${turn}° ${r.course.bearing > 0 ? 'to starboard' : 'to port'}` : ' · dead ahead'}`
