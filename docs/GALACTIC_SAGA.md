@@ -93,6 +93,10 @@ The Kindest Fleet opens when Lantern Section closes. Quellan follows the Marigol
 
 PR #590's Spires operation draws on the catalogue's existing `ref-coruscant-nights-trilogy-jedi-twilight` reference ([publisher synopsis](https://www.penguinrandomhouse.com/books/139649/jedi-twilight-star-wars-legends-coruscant-nights-book-i-by-michael-reaves/)). Quellan's investigation, Pell's survivor story, Neris Keel's last assignment and Ysolde Marr's hidden witness network form a distinct optional urban-resistance chapter; the Directorate's custody and rooftop extraction pressure the choice about the witness register. It coexists with the Long Lane, grants no Hush access, and is not a required saga chapter. The separate planned `under-the-old-notice` Footings campaign shares this reference but is not silently activated or completed by Spires. Its acceptance remains with its owning PR.
 
+### Independent adjacent route: Hold the Waterline
+
+Warden Hadda Roun's combined-arms convoy operation remains a Kharuun story. It can be played independently. In Book V, Imka acknowledges the public, witnessed or partial delivery record at the Iron Meridian muster. A full attested delivery also brings one allied relief fighter to the Kind Anne's escort, with its own launch call. A partial report stays part of the muster conversation. The escort reads the existing operation record, awards only its own chapter rewards and adds no prerequisite to Book V.
+
 **Persistent choices.** Each book records its decisions in `flags.saga` (optional Format-2 table). The Convergence keeps its own. `S.leaning()` reads, from answers tagged in `saga-books.js`, whether the pilot tends to count (`counts`), to ask (`asks`) or neither; it is derived and never stored. Corrin notices it. No answer closes a later book.
 
 ## Cast
@@ -170,6 +174,9 @@ Each chapter is one job. Titles, hints, step counts and decisions are in `js/sag
 3. *Corrin Comes to Supper.* He is back, rested, kind and certain. He asks good questions about the rota. Harr does not like how he asks (`corrin`: warn him, or trust him).
 4. *The Vote.* The refugee camp on Kharuun. Give the letters, teach the custom, or make them vote again with the post open.
 
+The completed Book V muster changes Undermist's mail-boat defence in chapter 2. Stillness provides an early survey warning (two raiders rather than three); war provides one named civilian-lane fighter escort; the warning-buoy line supplies a borrowed shield bank. These are bounded mission-local ships and equipment, not permanent purchases or an alignment choice. The offer and Corrin's subsequent camp discussion recognize the same history. Missing or invalid prior records use the original encounter, and all chapter, decision and reward IDs remain unchanged.
+
+
 **VII. The Lamp Line** (`lamps`). The fall.
 1. *A Quarter of an Hour.* The liner Evenhand under the dark middle lamp. Isolt Sarr has the names (`names`). Iva knows the wick was pinched.
 2. *Warden of the Lanes.* Ro Senal's fleet is coming; five worlds have given Corrin the lanes for one emergency. He is good at it. `warden`: oppose him in the open, or serve and watch.
@@ -187,6 +194,8 @@ Each chapter is one job. Titles, hints, step counts and decisions are in `js/sag
 3. *Three People With One Piece Each.* Iva has the key. 4. *Light It and Stand in It.* The hour, the wave of arrivals, and everyone still living who was ever carried (`ending`).
 
 **Corrin's shelf** (`rooms`, `shift`, `lastlamps`, `roads`, `seat`). Three chapters each. The pilot reads an old account by standing where it happened: people address the pilot as the person in the book. A page spoken by `In the margin` is Corrin's note. He is there in person at the start of the first book and at the end of every one, and is a little further along each time. A shelf book can also be opened while he is missing, or after he is gone (`when: { away: true }`, one rule in `js/saga-state.js`): then Iva has the book, says little, and his notes are read from the page. *The Last Named Seat* is read after the evening class, and its last margin note is the one Iva reads aloud in *The Lamp Line*.
+
+In *An Unlicensed Lesson*, the lock company's notice is part of the first Sevenbridge handoff. The pilot delivers blankets, reads the decision posted at the mooring, and hears Runa before the company tries to take control of the barge. The rope run stays on the Sevenbridge towpath where Bett's defence just ended. Dean Oriel acknowledges Sceld's precedent when the player has already completed Book III. Both Y1 books can still be played in either order.
 
 ## How a book is written
 
@@ -264,3 +273,5 @@ No sandbox fixture. A book is a run of story decisions that are written once int
 | IX. *What a Place Inherits* | yes | yes, all answers (6 deterministic readings) | pending exact combined acceptance |
 
 All thirteen post-Convergence books now have authored modules. VIII and IX follow the causal structures described in official publisher outlines for [Fate of the Jedi](https://www.penguinrandomhouse.com/series/FOJ/star-wars-fate-of-the-jedi---legends/) (investigation following a fallen protector, guardian and child, dangerous interpretation of a vision) and [Legacy](https://www.penguinrandomhouse.com/books/814448/star-wars-legends-legacy-omnibus-vol-1-jan-duursema-cover-by-john-ostrander/) (reluctant heir, commercial survival, struggle over inherited public authority). These are original Veyra characters, missions and words, not a scene-by-scene reproduction. Full-text comparison was unavailable. Targeted authoring passes on VI and shelf books 2–5 strengthened the collective-versus-individual authority conflict, unit loyalty, survival under persecution, opposing political narratives, and succession motives without altering choices, objectives or step counts. Independent editorial and rendered acceptance remain outstanding. Physical-device and natural route acceptance remain outstanding.
+
+**Company to the Lamp Line.** A completed Kept Company ending affects the first Evenhand rescue: the open posts volunteer a named courier, the taught rota lends a temporary shield reserve, or the individually signed lane-watch reports improve convoy pace. The original rescue path, choices and reward remain intact, and older/incomplete records use the original encounter.

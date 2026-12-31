@@ -881,6 +881,15 @@ body.touch[data-mode="fly"] #hud .obj[data-flight-lesson="true"] small { grid-ro
 .map .destination-find .btn { flex:none; min-height:40px; }
 .map .destination-empty { margin:2px 6px; color:var(--noir-text); font-size:14px; }
 .map .panel-list[data-sheet="shut"] :is(.destination-find,.destination-empty) { display:none; }
+/* A short landscape touch chart has only two or three control rows of height.
+   Expand an active search instead of letting the objective toggle consume the
+   result viewport. Entries retain their full tappable height inside scrolling. */
+@media(max-width:760px){
+  .map .panel-list[data-searching="true"][data-sheet="open"] { max-height:82%; }
+  .map .panel-list[data-searching="true"] .places { flex:1 1 auto; min-height:0; }
+  .map .panel-list[data-searching="true"] .places li { flex:0 0 auto; }
+}
+
 
 /* Opt-in readership settings; never scale flight controls, HUD markers or routine toast widths. */
 body.a11y-largeText .radio.subtitle { font-size:17px; line-height:1.35; }
