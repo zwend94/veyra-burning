@@ -7,6 +7,10 @@
 
 Milestone 10 was explicitly authorized in parallel by the owner on 2026-12-27. Merged PR #84 implements a playable, compact six-region archipelago and independent four-act campaign. It is an implementation checkpoint, not a declaration of full commercial-scale planetary completeness or device acceptance. Original names and silhouettes; no borrowed franchise order, powers, weapons or historical claims.
 
+### Open Charter player narrative
+
+The four-act, seven-stage charter now distinguishes each physical witness and their stake in the public record: conservation at Verdant Reach, salvage authority at Shattered Coast, water commitments at Skyroot, unassigned evidence at Silent Basin and calibration responsibility at Drowned Archive. Keeper Sere explains the independent charter and all three existing recommendations, with a read-only comparative hearing option explaining how each affects repeatable survey pay and information custody. Objectives name the actual public station and ferries where useful; journal records state the witnessed findings rather than a generic observation. Stage identifiers, travel, the charter reward, daily payments, local access and saved outcome values remain unchanged. The new interaction guards reject stale or remote charter decisions. No new Hush claim, campaign dependency or historical attribution.
+
 ### Crownwater public reading-room service (PT-028 / PT-017 slice)
 
 One existing accessible furnished Public Reading Hall now exposes the academy’s publication-terms study. Its physical copy shares the original outdoor station’s exact evidence and Sere’s existing one-time conclusion and payout; the original instrument is retained. No additional research state, reward or geometry. The keeper identifies both public reading locations.
@@ -126,3 +130,29 @@ After Ria Lom's existing reef observation, take a longer local case: compare two
 The optional Format-2 `flags.elyndra.secondTally` table stores only validated local stage, captured precedent, two evidence choices and resolution. Finished `cv_elyndra` open/sealed choices contextualize Ria's invitation; a new or older save without that chapter may take the same local investigation, without locks or changes to the first campaign guidance. No Hush revelation or new location, character, shared system or asset. Zenith coverage: native geographic/political exception; all shared dialogue, journal, inventory and reward APIs are already accessible, while the evidence intrinsically depends on Elyndra's actual local terrain and public ferry.
 
 Focused deterministic native test covers both endings, invalid inference, local-only and completed Convergence contexts, one-time reward and persistence; hosted ordinary desktop/mobile tests are registered as `elyndra-second-tally-desktop` / `elyndra-second-tally-phone` (explicit initial Crownwater recovery, ordinary input and real ferry transfer). Browser results pending.
+
+## Emberstrand Harbour — a working quay on the volcanic archipelago
+
+A new settlement east of Cinder Steps, reached on foot by a graded causeway from the existing ridge, by landing, or by the public ferry (30 credits, offered at all six quay ferry desks and at the harbour's own slip). It is on the chart. It needs no charter step and changes no campaign, study or survey.
+
+**Architecture.** Five walk-in rooms face one promenade: Harbour Hall (public building, lantern dome as the landmark), Tide and Ember Station (research), Strand Chandlery (commerce), Net Loft Tea House, and the Strand Loft (1,700-credit residence with the shared stash, wardrobe and rest). Planning borrows general waterfront principles only: one clear axis ending at a tower, arcaded loggias at human height, a single landmark dome, and one material hierarchy (basalt tide course, ash-lime wall, copper-green vault, amber lamp). No franchise building, silhouette, name or ornament is used.
+
+**Repeatable work**, each paid at most once per UTC day:
+
+| Activity | How | Reward |
+|---|---|---|
+| Sealed consignment | Choose one at the hall; sign it over at a real desk in Crownwater, Shattered Coast or Drowned Archive | 150 / 140 / 135 credits, 30 XP |
+| Vent survey | Sample three shore vents; name the one whose heat and sulphur stand apart | 130 credits, 35 XP |
+| Nursery care | Read three rearing basins; brush silt, lift a line, or leave a healthy one alone | 100 credits, 30 XP |
+| Beacon walk | Light the mole, causeway-head and Cinder Saddle beacons, then log them | 120 credits, 30 XP |
+| Tide lantern | Float one at the tea house for the night crews or the young reef | contact warmth only |
+
+The chandlery uses the shared merchant and market services (coolant cheap, filters and saltroot dear). Six named residents keep posts that change with the planet's morning, day, evening and night, walking through doors and along the promenade; at most four are drawn at once. Choices offered on an earlier day, another save slot or out of reach do nothing.
+
+**Saves.** Optional Format-2 `flags.elyndra.harbour` = `{cargo, shipped, vents, reef, beacons, lantern, trips}`, validated on load. Older saves gain nothing until they use the harbour. The new local recovery ID restores on the dry promenade after ferry arrival; the existing Silent Basin landing pad remains the craft recovery point, with no new flight pad or taxi route. Talk prompts are admitted only for visible resident rigs.
+
+**Code.** `js/elyndra-harbour-data.js` (geography and spots), `-state.js` (record), `-scene.js` (architecture), `elyndra-harbour.js` (activities and residents). Terrain is part of the same analytic height function as the rest of the planet; one small fine terrain patch keeps the drawn causeway on it. Four already approved fixtures are reused; there are no new assets.
+
+**Known limits.** Objective markers for harbour work appear only after the Open Charter, as for the other optional work. Residents do not avoid the player. Independent Low review of matched representative views and 14 ordinary phone scene captures is recorded in QA_REPORT; physical-device play has not been done.
+
+**Zenith coverage:** native geographic exception. The shared shop, residence, dialogue, journal and grant services are already exposed there, and the harbour's activities depend on Elyndra's own places.

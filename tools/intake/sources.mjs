@@ -31,7 +31,7 @@ export const SOURCES = {
 
 // Kenney (CC0) vehicles, taken from the pinned shorepine/kenney mirror because kenney.nl refuses
 // automated requests. `kit/file` is the path under 3d/. A Car Kit model has texture colour and is
-// cut to three tiers; a Space Kit craft is already tiny, so it stays a single flat-colour tier
+// cut to three tiers; unmodified Space Kit craft remain a single flat-colour tier; authored craft have three
 // (`metal` lists the material-name prefixes that read as metal).
 export const KENNEY_COMMIT = '3694c6879e487c108f55677be7dd2ca75b07cc3b';
 const car = (file, title, use, extra = {}) => ({ kit: 'car', file, title, use, range: 40, tiers: [700, 1300, 4200], scale: 1.7, facing: '+Z', ...extra });
@@ -44,12 +44,12 @@ export const KENNEY = {
   'ground-refuse-truck': car('garbage-truck', 'Refuse truck', 'Municipal refuse truck at street depots.'),
   'ground-street-taxi': car('taxi', 'Street taxi', 'Hire car waiting at public squares.'),
   'ground-circuit-racer': car('race-future', 'Circuit racer', 'Low sports racer parked at race and trial grounds.'),
-  'speeder-runabout': craft('craft_speederA', 'Runabout speeder', 'Open two-seat speeder parked at public landings.'),
+  'speeder-runabout': craft('craft_speederA', 'Runabout speeder', 'Open two-seat speeder parked at public landings.', { tiers: [700, 1300, 2400], authored: true }),
   'speeder-wing': craft('craft_speederB', 'Wing speeder', 'Slim courier speeder parked at street landings.'),
   'speeder-twin': craft('craft_speederC', 'Twin-boom speeder', 'Wide twin-boom speeder for canal and plain runs.'),
   'speeder-heavy': craft('craft_speederD', 'Heavy speeder', 'Heavy utility speeder for survey crews.'),
-  'speeder-dart': craft('craft_racer', 'Dart racer', 'Narrow single-seat racer for trial grounds.'),
-  'speeder-cargo': craft('craft_cargoA', 'Cargo skiff', 'Small hover cargo skiff for dock and yard work.'),
+  'speeder-dart': craft('craft_racer', 'Dart racer', 'Narrow single-seat racer for trial grounds.', { tiers: [700, 1300, 2400], authored: true }),
+  'speeder-cargo': craft('craft_cargoA', 'Cargo skiff', 'Small hover cargo skiff for dock and yard work.', { tiers: [700, 1300, 2400], authored: true }),
   'speeder-freighter': craft('craft_cargoB', 'Cargo hopper', 'Hover hopper for bulk loads.'),
   'speeder-miner': craft('craft_miner', 'Mining skiff', 'Ore skiff working the Kharuun basins.'),
 };

@@ -13,7 +13,7 @@ Object.assign(globalThis, { document: any(), window: globalThis, innerWidth: 960
 const { G, V3, THREE } = await import('../js/core.js');
 const { registerPlanet, registerOrbit, surfaceFor, chartedPlanetsFrom, orbitJump } = await import('../js/universe.js');
 const { STAR, celestialBodies, homeBody, sightings, apparentPoint, skipSwell, paintMap } = await import('../js/celestial.js');
-const { createCelestialView, createLocalGlobe, mountOrbitGlobe } = await import('../js/celestial-view.js');
+const { createCelestialView, createLocalGlobe, mountOrbitGlobe, atmosphereRadius } = await import('../js/celestial-view.js');
 const { zoneRoot } = await import('../js/world.js');
 const { PC } = await import('../js/space.js');
 
@@ -98,6 +98,7 @@ assert.deepEqual(sightings('test-orbit').map(s => s.id).sort(), ['kharuun', 'vey
 view.update('test-orbit', null); assert.deepEqual(shown().sort(), ['celestial:kharuun', 'celestial:veyra']);
 view.update('space', null); assert.deepEqual(shown().sort(), ['celestial:kharuun', 'celestial:testworld']);
 assert.equal(view.group.children.length, 3);
+assert.ok(view.group.children.every(m=>m.material.fragmentShader.includes('float haloDensity(')), 'distant disc uses shared thin atmospheric profile');
 const order = name => view.group.children.find(m => m.name === 'celestial:' + name).renderOrder;
 assert.ok(order('testworld') < order('kharuun'), 'the farther world is drawn first');
 for (const m of view.group.children) assert.ok(m.renderOrder > -100 && m.renderOrder < -90);
@@ -108,10 +109,13 @@ assert.ok(sightings('space').some(s => s.id === 'testmoon'));
 
 // Local paint is lazy and each active orbit owns one disposable globe.
 const localParent = new THREE.Group();
-let builds = 0, releases = 0;
+let builds = 0, releases = 0, airReleases = 0;
 const local = mountOrbitGlobe(localParent, () => {
   builds++;
   const globe = createLocalGlobe(30, V3(), kharuun.celestial);
+  const shell=globe.getObjectByName('local-atmosphere-shell');
+  assert.ok(shell, 'the native home globe has a single atmosphere shell');
+  for (const resource of [shell.geometry, shell.material]) resource.addEventListener('dispose', () => airReleases++);
   for (const resource of [globe.geometry, globe.material, globe.material.uniforms.uMap.value]) {
     resource.addEventListener('dispose', () => releases++);
   }
@@ -130,11 +134,12 @@ for (let i = 1; i <= 3; i++) {
   assert.equal(localParent.children.length, 0);
   assert.equal(builds, i);
   assert.equal(releases, i * 3);
+  assert.equal(airReleases, i * 2, 'atmosphere shell and material disposed once with their owning globe');
 }
 
 // A live quality change replaces only active orbital resources.
 const varying = mountOrbitGlobe(localParent, quality => createLocalGlobe(30, V3(), kharuun.celestial, quality));
-const widths = [], triangles = [];
+const widths = [], triangles = [], airTriangles = [];
 G.quality = 0;
 varying.load();
 for (const quality of [0, 1, 2, 3]) {
@@ -144,9 +149,19 @@ for (const quality of [0, 1, 2, 3]) {
   const [mesh] = localParent.children;
   widths.push(mesh.material.uniforms.uMap.value.image.width);
   triangles.push(mesh.geometry.index.count / 3);
+  const shell=mesh.getObjectByName('local-atmosphere-shell');
+  airTriangles.push(shell.geometry.index.count / 3);
+  assert.ok(shell.material.transparent && shell.material.depthTest && !shell.material.depthWrite && shell.material.side===THREE.BackSide, 'limb is transparent behind real foreground depth');
+  assert.equal(shell.castShadow, false);
+  assert.equal(shell.geometry.parameters.radius, 30 * atmosphereRadius(mesh.material.uniforms.uAtmos.value.y));
+  assert.equal(shell.material.uniforms.uOuter.value, atmosphereRadius(mesh.material.uniforms.uAtmos.value.y));
+  for(const u of ['uAtmos','uAir','uDusk','uSun']) assert.equal(shell.material.uniforms[u],mesh.material.uniforms[u], 'same authored geography palette and sun');
+  assert.ok(Object.values(shell.material.uniforms).every(q=>!q.value?.isTexture),'no additional texture');
+  assert.deepEqual(Object.keys(shell.geometry.attributes),['position']);
 }
-assert.deepEqual(widths, [128, 192, 256, 384]);
+assert.deepEqual(widths, [256, 384, 512, 768], 'Kharuun local maps meet or exceed remote tier widths');
 assert.deepEqual(triangles, [3380, 6480, 12500, 19220]);
+assert.deepEqual(airTriangles,[1620,3380,5780,8820]);
 varying.unload();
 // Remote disc maps change actual pixel backing in each preset and dispose
 // the prior map exactly once; the cached geometry, visibility and body

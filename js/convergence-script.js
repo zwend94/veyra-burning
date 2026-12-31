@@ -13,26 +13,26 @@
 const O = 'Odessa', I = 'Wedge Antlers', H = 'Warden Hadda Roun', J = 'Jayna Blolo', T = 'Observer Andorstra Thumb', M = 'Clerk Maulgus Dark', A = 'Dock-steward Hal Horne', V = 'Landar Gargorian', B = 'Captain Kierten Lore', W = 'Kip Vaylen', S = 'Comptroller Solo', Q = 'Envoy Quellan', R = 'Registrar Anwe';
 
 export const TITLE = {
-  cv_arrivals: ['The Ship That Arrived', 'Act I', 'Find the missing New Hope, carrying 212 displaced passengers and relief stores. Odessa’s apprentice Kip is aboard.'],
+  cv_arrivals: ['The Ship That Arrived', 'Act I', 'Find a missing relief ship and the 212 people who were meant to find safety. Odessa’s apprentice Kip was aboard when it departed.'],
   cv_kharuun: ['Water, Signed For', 'Act II: Kharuun', 'Help displaced families at Ashwater obtain clean water, and find why the New Hope was turned away.'],
-  cv_elyndra: ['The Kept Observation', 'Act II: Elyndra', 'A watch tower at Crownwater logged the ship going by. Somebody has to read what it logged.'],
-  cv_chandra: ['A Head Count', 'Act II: Chandra', 'Two hundred and twelve people voted in Votive Capital without setting foot in it.'],
-  cv_habes: ['The Courtesy of the House', 'Act II: Habes', 'House Tessivar put its crest on the ship. A pilot at Habes would like you not to ask why.'],
-  cv_margin: ['The New Hope', 'Act III', 'Four receipts, one bearing. Something is keeping very still in the Lantern Drift.'],
-  cv_table: ['Terms at the Table', 'Act IV', 'Five worlds sit down at the Zenith Exchange. None of them came to apologise.'],
-  cv_lane: ['The Next Departure', 'Act V', 'One old ship, one open lane, and whoever turned up to hold it.'],
+  cv_elyndra: ['The Kept Observation', 'Act II: Elyndra', 'Find the New Hope’s real flight record at Crownwater; fly the tide marks to recover the missing evidence.'],
+  cv_chandra: ['A Head Count', 'Act II: Chandra', 'Hear the people who depend on a disputed relief vote in Votive Capital, and decide how to correct it.'],
+  cv_habes: ['The Courtesy of the House', 'Act II: Habes', 'Trace the missing ship through Glassmere, where a House claims to have welcomed passengers who never landed.'],
+  cv_margin: ['The New Hope', 'Act III', 'Follow the Lantern Drift’s lamps, reach the stranded New Hope and find a way to get its passengers to safety.'],
+  cv_table: ['Terms at the Table', 'Act IV', 'Bring five delegates together at Zenith to agree safe passage, records and oversight for stranded ships.'],
+  cv_lane: ['The Next Departure', 'Act V', 'Escort the New Hope into Halden, reunite Odessa with Kip and decide what the five worlds will build from this rescue.'],
 };
-export const CALL = [O, 'You flew my crate and brought my ship back with the wings on. Now I need help finding a missing relief ship. Two hundred and twelve people are aboard. Come to my workshop.'];
+export const CALL = [O, 'Pilot, it’s Odessa. You brought my ship back in one piece. I need you to look for another. A relief ship with 212 people aboard has missed its landing. Kip, my apprentice, is with them. Come to the workshop.'];
 export const OFFER = [
   [O, 'I had an apprentice. Kip Vaylen. Nineteen, all elbows, best hands for a coupling I ever saw. He joined the New Hope to help carry displaced people beyond Dominion control. Two hundred and twelve aboard, including Kip, and a hold full of water filters.', [
     ['Went out where?'],
     ['You said “had”.', 'I heard it too. Leave it. A machine that’s gone quiet isn’t broken, it’s quiet. I’ve told him so a hundred times. Turns out it’s less comfort than I made it sound.', 'Then where did he go?'],
     ['Why was a shipwright’s apprentice on a relief run?', 'He’d rebuilt a pump the fast way, and it worked. I told him working isn’t the same as right. He asked for leave that night, and I was cross enough to say yes. So.', 'Where was the ship going?']]],
-  [O, 'Five worlds promised safe harbour and supplies for the evacuation. She was due here five weeks ago. The board downstairs says she arrived. Kip hasn’t come home, and no one can tell me where the passengers are.', [
+  [O, 'Five worlds promised beds, water and a safe berth. Halden was meant to be one of the stops. Five weeks ago Kip should have walked through that door. The arrivals board says they all did. I checked the pad myself: no ship, no passengers.', [
     ['So where is he?'],
     ['Boards are wrong all the time.', 'They are, and wrong has a shape. A slipped digit. A tired night clerk. This one’s tidy. When a thing fails tidily, somebody’s been in there with a cloth.'],
     ['What do you think happened?', 'I think she’s still out there. I think it because I want it, which is why I’m sending you and not going myself. I’d find whatever I went to find.']]],
-  [O, 'The arrivals clerk insists the ship landed. I’ve searched the pad myself. Please ask Wedge Antlers at the desk beside my workshop. Read the posted records, find where the New Hope went, and bring those people home.', [
+  [O, 'Wedge Antlers keeps the arrivals desk just outside my workshop. Ask her who saw the New Hope land. Check the three notices for yourself. If the ship never landed, the next port might have turned it away. Start there; find Kip and get those people somewhere they can breathe.', [
     ['I’ll look at the paper.'],
     ['And if the paper turns out to be right?', 'Then he’s home, and he’s not come to see me, and I’ll be glad of it by about the end of the week. Go and look.', 'I’ll look.'],
     ['You want him found. I may only find out who lied.', 'I know the difference. Find the lie first. It’ll be sitting on top of him.', 'I’ll look.']]]];
@@ -40,11 +40,11 @@ export const OFFER = [
 // ---------------------------------------------------------------- Act I
 export const ARRIVALS = {
   ines: [
-    [I, 'Arrivals. If it is the New Hope, she has arrived. That is what the board says, and I am paid to agree with the board.', [
+    [I, 'Arrivals desk. New Hope? The board says she landed at Berth 6. I can show you the entry. I cannot show you a ship.', [
       ['Did you see her land?', 'I saw the entry. I am very good on entries. Ask me about an actual ship and I go a little vague.'],
       ['What would it cost you to disagree with it?', 'This desk. And then whoever had it next would agree twice as hard, having seen what became of me. A great deal of this city runs on the last person’s fright.'],
       ['I am not here to get you into trouble.', 'People say that on the way to it. But thank you. Most of them do not trouble to say it.']]],
-    [I, 'The berth, relief and clearing records are posted here. Compare all three: if the passengers really arrived, someone should be able to say where they went.', 'I will read all three.']],
+    [I, 'Start with the berth notice, then the receipt for the relief stores and the clearing notice from Mas Eyesley. All three are posted outside. If those people came ashore, one of those records ought to tell you where they went.', 'I will read all three.']],
   copies: [
     ['Berth copy', [['Berth copy, Halden', 'NEW HOPE. Arrived 04:10. Berth 6. Passengers 212. Fees paid.\n\nBerth 6 has a tree growing in it.', 'Nobody has parked there in years.']]],
     ['Relief copy', [['Relief copy, Halden', 'NEW HOPE. Arrived 11:30. Stores received in full. Contribution credited to the city.\n\nSame day. Seven hours later. It would appear she arrived twice.', 'Received by whom?']]],
@@ -58,53 +58,59 @@ export const ARRIVALS = {
       ['You did it for the lower decks.', 'I did. I have leaned on that so hard it has begun to give. Nobody aboard was asked what my good reason was worth to them.'],
       ['If a rule stops you doing good, break the rule.', 'I thought so too. And I was right about the rule! And there are two hundred and twelve people nobody will let in. You can be quite right about the rule and wrong about the Tuesday.'],
       ['You falsified a landing.', 'Yes. I had been calling it “anticipating”. Yours is shorter.']]],
-    [I, 'Four other desks logged arrivals that never happened. Now every port says the passengers have already been received. The paperwork closes the gate on an entire ship of displaced people.', [
+    [I, 'Four other desks logged arrivals that never happened. The clearing house settled the dispute by closing the voyage. Now the ship has a scrap ticket instead of a berth. At every port the clerk sees a completed delivery, not 212 people still waiting for permission to land.', [
       ['Did none of you know about the others?', 'Not one. If it had been a plot, somebody would have checked the arithmetic. We were all being kind, separately, in a hurry.', 'And when she came here?'],
       ['Who turned her away from Halden?', 'I did. I had to; it was my own entry I was enforcing. I used the good voice. She thanked me for my time.', 'You would have to say all this again.'],
       ['A clerk with a conscience could have opened the gate.', 'A clerk with a conscience shut it. I keep looking for the moment I stopped being the first one. There is not one. It is the same clerk all the way along.', 'Would you say that to somebody who matters?']]]],
-  witness: ['Wedge Antlers', 'Wedge can help reopen a route to safety. Do you put her testimony on public record, protect her identity with a sealed statement, or carry only the records?', [
-    ['public', 'Say it out loud, under your own name', 'Strongest at the table. She will be known for it', [
+  witness: ['Wedge Antlers', 'The clearing notice will not reopen itself. A statement from the clerk who wrote the first false arrival would help. How much of Wedge’s testimony are you willing to put on record?', [
+    ['public', 'Say it out loud, under your own name', 'Her named statement supports Halden’s later agreement, but exposes her own role', [
       [I, 'My own name. Right. It has been a while since anybody asked for that one.', [
         ['Thank you, Wedge.'],
         ['You can still say no.', 'I know. That is what makes it worth writing down. If I had to, it would only be another entry.', 'Then write it.'],
         ['The next clerk will see what became of you.', 'Oh. Yes. I had been thinking of that as the reason not to.', 'Think of it the other way.']]]]],
-    ['limited', 'Write it down. Only the delegates will read it', 'Sealed. Enough to be heard, not enough to be hunted', [
+    ['limited', 'Write it down. Only the delegates will read it', 'Delegates receive her statement privately; the public record does not name her', [
       [I, 'Sealed. I can do sealed. I will press very hard with the pen.', [
         ['That will do.'],
         ['It is a half measure. I know that.', 'Half is considerably more than I had at breakfast.', 'That will do.']]]]],
-    ['hidden', 'Say nothing. I never met you', 'Her desk is safe. You carry a copy and no witness', [
+    ['hidden', 'Say nothing. I never met you', 'Protect her identity; rely on the three documents without her testimony', [
       [I, 'You are kind. I am not sure it was the right thing to be. Take the copies. Take all three.', [
         ['Look after yourself.'],
         ['Kindness is what got us here, you mean.', 'I was trying not to say so. You did mean it well. So did I.', 'Look after yourself.']]]]]]],
   tender: [
-    ['Tender recorder', 'This is the New Hope’s own boat, and there’s nobody in it, so don’t go looking. If you’ve found it, I got the clamp right and somebody owes me a drink. Kip Vaylen, second mechanic, acting everything else.', 'Go on, Kip.'],
-    ['Tender recorder', 'We’re holding together. People share the water, and some haven’t slept near an open window in weeks. We need somewhere to land. We’ve been to every door and they were ever so nice about it. The third one said sorry for so long that the Captain ended up comforting them. There’s a place ships go, apparently, when nobody will look at them. I said that isn’t a place. The Captain said it will be when we get there.', 'Where, Kip?'],
+    ['Tender recorder', 'If you’ve found this boat, don’t waste time looking inside. We sent it out as a marker. Kip Vaylen, second mechanic, acting everything else aboard the New Hope. At the time I’m recording, all 212 of us are still on the ship.', 'Go on, Kip.'],
+    ['Tender recorder', 'We can keep the air moving. Water’s harder. We’ve started taking it to the old people rather than making them queue. Every port says we’re somebody else’s arrival. The Captain heard of a place ships go when they can’t be found on a chart. We’re going to look for it. If you’re hearing this, please find us.', 'Where, Kip?'],
     ['Tender recorder', 'If you know a woman at Halden with amber paint under her nails, tell her the number two coupling held. Tell her I did it the slow way. Don’t say it like it’s a big thing. She’ll know.', 'She will want to hear that.']],
-  route: ['Odessa', 'The slow way. He did it the slow way. All right. I’m all right.\n\nSo it’s paper that did this, and I can’t weld paper. You want somebody who can make it sit up. There’s two in this city who’d even open the door.', [
-    ['hearing', 'File it in the open, with Registrar Anwe', 'A public hearing at the Concord. Everybody will know you are asking', [
+  route: ['Odessa', 'The slow way. He did it the slow way. All right. That tells us he survived long enough to leave the boat. It doesn’t tell us where he is now.\n\nNobody’s going to admit that ship until there’s a record they can use. Anwe can call a public hearing at the Concord. Quellan can speak to the five ports in private at the Legation. Which door do we try?', [
+    ['hearing', 'File it in the open, with Registrar Anwe', 'Open a public inquiry at the Concord; the disputed voyage becomes visible', [
       [O, 'In the open. Good. Whoever tidied this did it because nobody was looking. Mind, they’ll be looking at you as well.', 'Let them.']]],
-    ['joint', 'Compare copies quietly, with Envoy Quellan', 'The Legation. Five worlds in one room, with the door shut', [
+    ['joint', 'Compare copies quietly, with Envoy Quellan', 'Ask the Legation to gather the ports privately before any public agreement', [
       [O, 'Quiet, then. I don’t love a shut door. But I’ve got more out of a frightened customer in the back office than I ever did across the counter.', 'That is the idea.']]]]],
   hearing: [
     [R, 'You wish to record that a ship which arrived has not arrived. There is no form for that. I have looked. I looked for some time, because I wanted there to be one.', [
       ['Make one.', 'I have. It is form one. You are its first user. I would ask you not to fold it.'],
       ['Then the forms are the problem.', 'The forms are the only reason we know. A bribe leaves nothing in the drawer. This left three copies. I would not throw out the drawer.'],
       ['Does it matter what we call it? They are out there.', 'It matters because they are out there. A ship with no name for its trouble has nothing to be let out of. I have made a form. It is form one.']]],
-    [R, 'Four other ports signed for this vessel. A finding needs each of them to withdraw, in person, and to give a reason. I cannot send a letter. They would answer it.', [
+    [R, 'Wedge’s signed statement can be filed with her name. I will put the records beside it, so the public can see that she was not the only desk at fault.', 'File both.', { witness: 'public' }],
+    [R, 'The statement is sealed. I will put the disputed voyage on the board, not the clerk’s name. The delegates can consult her testimony when they sit.', 'Keep it sealed.', { witness: 'limited' }],
+    [R, 'I have three records and no statement from their author. That is enough to open the dispute, but not enough to name a clerk. We will begin with what the papers prove.', 'Use the records.', { witness: 'hidden' }],
+    [R, 'The five ports have each claimed this arrival. That is why I need four corrections besides Halden’s record. Ask each port to withdraw its false receipt and bring back the reason. One correction will not open the landing gate, but together they can.', [
       ['Then I will go and ask.'],
       ['You could simply rule against them.', 'I could. They would obey, and each would go on believing the other four were the guilty ones. I have seen what grows out of that. It has flags.', 'Then I will go and ask.'],
       ['And if one of them will not give a reason?', 'Then that is what we record. “Asked. Would not say.” You would be surprised how few people can bear to be written down like that.', 'Then I will go and ask.']]],
-    [R, 'Begin with Kharuun. They signed second, and they are the least practised at lying. This goes on the public board now, pilot. People will read it. That is what it is for.', 'Kharuun, then.']],
+    [R, 'Begin at Ashwater on Kharuun. They signed second. I’ll post that the voyage is disputed. Ask Warden Roun why her water delivery shows as complete and what the New Hope left behind.', 'Kharuun, then.']],
   joint: [
     [Q, 'Four years I have waited for the Assembly to hear me. You have been here four minutes and you have brought me a scandal. Sit. The tea is honest on this side.', [
       ['Five ports. One ship.'],
       ['Four years? Why do you stay?', 'Because the day I leave, they may say Kharuun was offered a hearing and did not take it. I am not waiting, you understand. I am being an inconvenience in one place.', 'Then here is a better one. Five ports, one ship.'],
       ['I need help, not theatre.', 'You are speaking to a diplomat. It is the same cupboard. But very well. Show me.', 'Five ports. One ship.']]],
-    [Q, 'Five signatures. I know these desks, and not one is wicked. Each wanted something small and good, and was in a hurry. If you shout, they will defend themselves. If you ask, they may be ashamed.', [
+    [Q, 'There is a named witness. I will tell the other ports what she has acknowledged, not send them a convenient person to blame.', 'Show them the whole file.', { witness: 'public' }],
+    [Q, 'I see the seal on her statement. The delegates may read it in confidence. If they want a name for their public complaints, they can start with mine.', 'Keep it private.', { witness: 'limited' }],
+    [Q, 'No witness attached. I will show the other ports the three records, not guess who wrote them. They have plenty of their own signatures to answer for.', 'Start with the evidence.', { witness: 'hidden' }],
+    [Q, 'Five signatures, all for the same ship. I know these desks. A port could have been trying to feed a town; another might have been trying to fund a clinic. We need them to correct the records themselves, or the ship will still be refused. Ask what they were trying to save.', [
       ['Shame is a poor foundation.', 'It is a very good foundation. It is a poor house. One must get people out of it again before the winter. That will be your part.'],
       ['People like that ought to be shouted at.', 'Ought, yes. I shouted for my whole first year. I was right every day of it, and I have it all in a box. What is it that you want: to be right, or the ship?', 'The ship.'],
       ['And if they lie to me as well?', 'Then notice what the lie is protecting. It will be a person more often than a purse. Begin there.']]],
-    [Q, 'Begin with my own people. Warden Roun, at Ashwater. She will be rude. It means she has not been sleeping. Bring each of them back with a reason, and I will find us a table.', 'Kharuun, then.']],
+    [Q, 'Start with my own people: Warden Roun at Ashwater, Kharuun. Ask her about the missing water delivery and follow the ship’s trail from there. I will find us a table when the ports have heard what happened.', 'Kharuun, then.']],
   away: ['Mas Eyesley', 'To the pilot at the drifting tender. That voyage is closed. You are reading a closed file. There is no penalty for this. We merely note it.'],
   salvors: ['Salvor', 'Closed ship, closed boat. That makes it scrap, love, and we’ve got the ticket. Off you go.'],
 };
@@ -569,14 +575,14 @@ export const LANE = {
     [B, 'We sail in the spring. Same run, five stops. This time I am going to make every one of them come outside and wave.', 'I will wave.']],
 };
 export const LOG = {
-  cv_arrivals: 'The New Hope was signed in at five worlds and landed at none. Kip Vaylen is aboard, and alive.',
-  cv_kharuun: 'Ashwater withdrew its receipt. Warden Roun had signed early so that the second water would come.',
-  cv_elyndra: 'The Crownwater tower struck its entry. A tide buoy heard the ship pass, call its roll, and turn for Habes.',
-  cv_chandra: 'Votive Capital withdrew 212 residents who had never been in the room.',
-  cv_habes: 'House Tessivar withdrew its welcome. The old pilots say ships hide in the Lantern Drift.',
-  cv_margin: 'Found the New Hope in the Lantern Drift. 213 aboard. Nobody has died. Captain Lore asked that it be written down.',
-  cv_table: 'Five delegates sat at Zenith. Comptroller Solo reopened the voyage.',
-  cv_lane: 'The New Hope landed at Halden Terrace, once.',
+  cv_arrivals: 'Five ports recorded the New Hope as arrived, but none admitted its passengers. Kip Vaylen’s tender recording proves they were alive when it was sent. Next lead: Warden Roun at Ashwater, Kharuun.',
+  cv_kharuun: 'Warden Roun withdrew the false receipt after the Ashwater water allocation. The ship continued toward Elyndra; Crownwater may have recorded its passage.',
+  cv_elyndra: 'Crownwater corrected its arrival entry. The tide buoy recorded a full roll call and a bearing toward Habes. Its missing twelve seconds remain unexplained.',
+  cv_chandra: 'Votive Capital withdrew its false arrival after hearing the ward residents. The New Hope’s passengers had been counted toward a relief vote without their consent.',
+  cv_habes: 'House Tessivar withdrew its claimed welcome. The pilots’ account of the Lantern Drift and Crownwater’s flight record point to the ship’s hiding place.',
+  cv_margin: 'Found the New Hope in the Lantern Drift. Its roll had grown from 212 to 213 with the Annick baby; no passenger had died. The ports must still agree a safe route home.',
+  cv_table: 'Five delegates met at Zenith to negotiate passage, shared records and oversight. Comptroller Solo reopened the voyage. The New Hope still needs an escort into Halden.',
+  cv_lane: 'The New Hope finally landed at Halden Terrace. Kip returned to Odessa and the five worlds’ decisions remain on record.',
 };
 export const CODEX_ROWS = [
   { id: 'cv_margin', cat: 'places', title: 'The New Hope', text: 'A relief ship that arrived at five worlds in a single week, according to five worlds. Its passengers were not consulted.' },

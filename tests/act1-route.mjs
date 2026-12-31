@@ -121,6 +121,19 @@ check('Mentor lesson is a saved real skill/relationship choice with no repeat gr
   const points=R.rpgState().points, align=R.rpgState().align;option.f();assert.equal(R.rank('well'),1);assert.equal(R.rpgState().points,points);assert.equal(R.rpgState().align,align);
   reload();assert.equal(R.rank('well'),1);assert.equal(Rel.value('tollo'),12);M.update(.1);assert.equal(G.story,3);
 });
+check('Ilse and Moth recall actual earlier decisions after Continue, without altering progress',()=>{
+  for (const [mentor, expected] of [['act',/chose to act before/],[undefined,/different ways/]]) {
+    reset(4,{act1:{route:1,hunter:1,...(mentor?{mentor}:{})},hush:1,blade:1},4,true);
+    G.zone='space';here='patience';M.talkTo('varro');talk();M.update(.1);reload();
+    G.zone='city';here=null;M.talkTo('ilse');
+    assert.match(pending.text,expected);assert.equal(G.story,4);assert.equal(G.flags.act1.mentor,mentor);
+  }
+  for (const [sanctuary, expected] of [['custody',/left the two Tacet readings/],[undefined,/records describe observations/]]) {
+    reset(5,{act1:{route:1,...(sanctuary?{sanctuary}:{})},hush:1,blade:1},2,true);
+    M.talkTo('moth');talk();M.update(.1);reload();M.talkTo('moth');
+    assert.match(pending.text,expected);assert.equal(G.flags.act1.evidence,undefined);assert.equal(G.story,5);
+  }
+});
 check('damaged optional route records neither infer a power nor change other saved story data',()=>{
   assert.equal(S.cleanAct1({route:0}),null);
   const s=upgrade({v:2,story:0,step:3,flags:{act1:{route:1,awake:1,firstPush:1,awakeningStep:99,mentor:'bogus',junk:1},ibbForm:'torn'}},{kestrel:{}});
@@ -137,8 +150,8 @@ check('Dominion Hunter is a local deck encounter, cannot clear by departing, and
   foes[1].alive=false;M.update(.1);assert.equal(G.story,4);assert.equal(G.flags.act1.hunter,1);assert.equal(G.credits,900);
 });
 check('Lost Sanctuary preserves the relay debrief, two distinct witnessed casts and archive choice',()=>{
-  reset(4,{act1:{route:1,hunter:1},hush:1,blade:1},4,true);G.zone='space';here='patience';M.talkTo('varro');talk();M.update(.1);
-  assert.match(M.objective().text,/Ilse/);G.zone='city';here=null;M.talkTo('ilse');talk();M.update(.1);
+  reset(4,{act1:{route:1,hunter:1,mentor:'listen'},hush:1,blade:1},4,true);G.zone='space';here='patience';M.talkTo('varro');talk();M.update(.1);
+  assert.match(M.objective().text,/Ilse/);G.zone='city';here=null;M.talkTo('ilse');assert.match(pending.text,/chose to wait for an answer/);talk();M.update(.1);
   assert.equal(G.flags.act1.sanctuaryStep,2);me.copy(site('tacet').spots.act1Training).add(V3(0,0,3));player.camYaw=0;player.pushCd=1.1;M.update(.1);
   assert.equal(G.flags.act1.sanctuaryPush,1);assert.equal(G.flags.act1.sanctuaryStep,3);
   reload();me.copy(site('tacet').spots.act1Bowl).add(V3(0,0,3));player.focus=24;player.pullCd=.3;M.update(.1);assert.equal(G.flags.act1.sanctuaryPull,undefined);
@@ -149,8 +162,8 @@ check('Lost Sanctuary preserves the relay debrief, two distinct witnessed casts 
 });
 
 check('Forbidden Knowledge records once-only witness choice and at most one legitimate lesson point',()=>{
-  reset(5,{act1:{route:1},hush:1,blade:1},2,true);M.talkTo('moth');talk();M.update(.1);assert.match(M.objective().text,/supplemental/);
-  M.talkTo('moth');const d=pending.opts.find(o=>/Give the witnesses/.test(o.t));pending=null;
+  reset(5,{act1:{route:1,sanctuary:'shared'},hush:1,blade:1},2,true);M.talkTo('moth');talk();M.update(.1);assert.match(M.objective().text,/supplemental/);
+  M.talkTo('moth');assert.match(pending.text,/independent scholars compare/);const d=pending.opts.find(o=>/Give the witnesses/.test(o.t));pending=null;
   const before=R.rpgState().points;d.f();assert.equal(G.flags.act1.evidence,'witnesses');assert.equal(Rel.value('moth'),12);assert.equal(R.rpgState().standing.kindling,2);assert.equal(R.rpgState().points,before+1);
   d.f();assert.equal(R.rpgState().points,before+1);assert.equal(R.rpgState().standing.kindling,2);reload();M.update(.1);assert.equal(G.story,6);assert.equal(G.credits,1400);
 });
