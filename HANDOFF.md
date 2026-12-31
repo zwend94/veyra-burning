@@ -4,7 +4,14 @@
 
 Branch `claude/eager-ride-pgta4m`. One sky light for every standard material (`js/sky-light.js`), one sky for Elyndra, Habes and Chandra (`js/planet-sky.js`), a finishing pass with edge smoothing at Low, half-size contact shading, repaired panel joints, and cast shadows on Elyndra and Chandra. Rules for new art: [shared rendering contract](docs/VISUAL_STANDARDS.md#shared-rendering-contract-for-new-art). Evidence and gaps: [QA](QA_REPORT.md#shared-rendering-foundation--2026-12-31). Not merged or deployed.
 
-**Remaining acceptance:** hosted CI on the exact head, independent visual review, a real phone, and a decision on releasing Veyra's capital hulls in the city at Low (about 25 MiB towards the 200 MiB target). Open #539 and #541 also edit `js/chandra-scene.js`; the overlap here is the sky, the light function and two `cast` flags.
+**Remaining acceptance:** hosted CI on the exact head, independent visual review, a real phone, and a decision on releasing Veyra's capital hulls in the city at Low (about 25 MiB towards the 200 MiB target).
+## Chandra exterior and vegetation — consolidated PR #539/#541
+
+Six original civic façade variants and thirty existing garden roots are improved together without touching buildings' interiors or existing collision. All native source and visual evidence independently reviewed. Shared scene hooks reconciled; exact combined checks required. See [natural assets](docs/NATURAL_ASSETS.md) and QA.
+
+## Votive civic exteriors — PR #539
+
+Six existing Chandra civic façades differentiated within their original footprint and static Kit batch; no interior/layout or interaction changes. Native façade geometry and full Chandra regression checks passed, with matched Low desktop and phone evidence. Exact combined CI remains required; see [Chandra](docs/CHANDRA.md#votive-civic-façade-differentiation).
 
 ## Elyndra: Emberstrand Harbour, draft PR #538, 2026-12-30
 

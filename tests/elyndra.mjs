@@ -4,7 +4,7 @@ register('data:text/javascript,'+encodeURIComponent(`export async function resol
 const noop=()=>{};
 const ctx=new Proxy({},{get:(t,k)=>k in t?t[k]:k==='measureText'?()=>({width:10}):k==='createLinearGradient'||k==='createRadialGradient'?()=>({addColorStop:noop}):k==='getImageData'?()=>({data:new Uint8ClampedArray(4)}):noop,set:(t,k,v)=>(t[k]=v,true)});
 globalThis.document={createElement:()=>({getContext:()=>ctx,style:{}})};globalThis.matchMedia=()=>({matches:false});globalThis.addEventListener=()=>{};
-const {G,V3,THREE}=await import('../js/core.js');const {REGIONS,CAMPAIGN,groundHeight,padPoint,spawnPoint,npcPoint,researchPoint,cleanElyndra,progress,dailySurvey,dailySurveyDue,rank,EORBIT,ELYNDRA}=await import('../js/elyndra-data.js');
+const {G,V3,THREE}=await import('../js/core.js');const {REGIONS,CAMPAIGN,CHARTER_FIELD,CHARTER_START,CHARTER_RECOMMENDATIONS,groundHeight,padPoint,spawnPoint,npcPoint,researchPoint,cleanElyndra,progress,dailySurvey,dailySurveyDue,rank,EORBIT,ELYNDRA}=await import('../js/elyndra-data.js');
 const {sidePoint,studyFor,charterAftermath}=await import('../js/elyndra-studies.js');
 const {buildElyndraScene}=await import('../js/elyndra-scene.js');const {surfaceFor,orbitFor,registerOrbit,orbitJump,planetTransit,findPlace,savedPlace,prepareZone}=await import('../js/universe.js');
 const {groundAt,solid,lineClear,addProvider,setFloor,moveBody}=await import('../js/world.js');const {merchant}=await import('../js/merchants.js');
@@ -189,8 +189,27 @@ assert.equal(G.handles.length,84);/* 60 plus Emberstrand: 18 places and 6 reside
  assert.deepEqual(boxesAt(),beforeCollision);actual.dispose();nearest.dispose();original.dispose();
  assert.equal(parent.children.length,0);console.log('Drowned Archive actual two pressure witness consoles '+JSON.stringify({draws,tris,sharedBytes:profile.bytes,combinedDraws:staticDraws+draws+nearestDraws,combinedTris:staticTris+tris+nearestTris}));
 }
+apply('Talk to '+REGIONS[0].person);assert.equal(dialogueText,CHARTER_START.text);
+const oldAccept=options.find(q=>q.t==='Accept the open charter');G.player.pos.x+=100;oldAccept.f();assert.equal(G.flags.elyndra.step,0);
 apply('Talk to '+REGIONS[0].person,'Accept the open charter');assert.equal(G.flags.elyndra.step,1);assert.ok(G.flags.elyndra.ground['tide-runner']);
-for(const r of REGIONS.slice(1))apply(r.task,'Enter the observation');assert.equal(G.flags.elyndra.step,6);
+const uniqueReadings=new Set();
+for(const r of REGIONS.slice(1)){
+ const record=CHARTER_FIELD[r.id],credit=G.credits;
+ assert.deepEqual(p.campaign.objective(),{title:CAMPAIGN[r.act].title,text:CAMPAIGN[r.act].text});
+ apply('Talk to '+r.person);assert.ok(dialogueText.includes(record.greeting));
+ apply(r.task);assert.equal(dialogueText,record.observation);uniqueReadings.add(dialogueText);
+ const old=options.find(q=>q.t==='Enter the observation');G.player.pos.x+=100;old.f();assert.equal(G.flags.elyndra.step,r.act);assert.equal(G.credits,credit);
+ apply(r.task,'Enter the observation');assert.equal(G.flags.elyndra.step,r.act+1);assert.equal(G.credits,credit+90);
+ old.f();assert.equal(G.flags.elyndra.step,r.act+1);assert.equal(G.credits,credit+90);
+}
+assert.equal(uniqueReadings.size,5);assert.equal(G.flags.elyndra.step,6);
+const beforeTerms=JSON.stringify(G.flags),beforeTermsFunds=G.credits,beforeTermsSave=saved;
+apply('Talk to '+REGIONS[0].person,'Compare the consequences');assert.equal(dialogueText.length,3);
+for(const [i,d] of Object.values(CHARTER_RECOMMENDATIONS).entries())assert.equal(dialogueText[i],d.label+': '+d.terms);
+options.find(q=>q.t==='Return to the recommendation').f();assert.equal(JSON.stringify(G.flags),beforeTerms);assert.equal(G.credits,beforeTermsFunds);assert.equal(saved,beforeTermsSave);
+assert.ok(Object.values(CHARTER_RECOMMENDATIONS).every(d=>options.some(q=>q.t===d.label)));
+const obsoleteChoice=options.find(q=>q.t==='Preserve the sites in place'),originalElyndra=G.flags.elyndra;G.flags.elyndra=JSON.parse(JSON.stringify(originalElyndra));obsoleteChoice.f();assert.equal(G.flags.elyndra.step,6);assert.equal(G.credits,beforeTermsFunds);G.flags.elyndra=originalElyndra;
+console.log('Five distinct live charter readings and optional consequence review; stale remote and replaced-record callbacks rejected.');
 // Optional cross-world precedent never replaces the local decision, exposes
 // witness names, or grants a reward. Test incomplete, invalid and all three earned outcomes.
 const originalK=G.flags.kharuun, originalCredits=G.credits, originalSaves=saved;
