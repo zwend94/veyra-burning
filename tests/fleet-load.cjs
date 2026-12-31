@@ -32,5 +32,7 @@ require('./lib.cjs').run(async p => {
     p.ok(await p.evaluate(() => !VB.G.armada.battle.vessels.length && !VB.G.ents.some(e => e.vessel || e.home?.faction === 'player')), 'nothing of the fleet stays behind in the city');
     await p.evaluate(async () => { await VB.spawnAt('owned-capital-berth', 'space'); }); await p.sim(12, 1 / 12); laps.push(await read()); console.log('  back ' + JSON.stringify(laps.at(-1)));
   }
-  const a = laps[1], c = laps.at(-1); // the first round fills caches p.ok(c.geometries <= a.geometries * 1.08 + 12 && c.textures <= a.textures + 8 && c.heap <= a.heap + 4, laps.length + ' rounds leave no trace, live heap ' + laps.map(l => l.heap).join(', '));
+  const a = laps[1], c = laps.at(-1); // the first round fills caches
+  p.ok(laps.every(l => l.heap <= LIMIT.heap), 'every round stays within ' + LIMIT.heap + ' MiB');
+  p.ok(c.geometries <= a.geometries * 1.08 + 12 && c.textures <= a.textures + 8 && c.heap <= a.heap + 4, laps.length + ' rounds leave no trace, live heap ' + laps.map(l => l.heap).join(', '));
 }, touch ? { w: 844, h: 390, touch: true, tap: true } : { w: 960, h: 540 }).then(() => process.exit());

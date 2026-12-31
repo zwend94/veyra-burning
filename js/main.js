@@ -498,7 +498,7 @@ function resetPreludePilot() {
   Object.assign(P, { alive: true, hp: P.maxHp, energy: 0, hot: false, cd: 0, weapon: 0, aim: 0, since: 9, dodge: 0, shootT: 0 });
   releaseAll();
 }
-function respawn() { if (prologue.active) { prologue.retry(); lock(); return; } P.alive = true; P.hp = P.maxHp; P.since = 9; clearZone(); clearHeat(); spawnAt(G.last, G.lastZone); missions.onDeath(); lock(); releaseAll(); }
+function respawn() { if (prologue.active) { prologue.retry(); lock(); return; } P.alive = true; P.hp = P.maxHp; P.since = 9; fleet.sweep(); clearZone(); clearHeat(); spawnAt(G.last, G.lastZone); missions.onDeath(); lock(); releaseAll(); }
 function unstick() { if (prologue.active) return prologue.retry(); const pl = recoveryPlace() || savedPlace(G.places, 'halden', 'city'); if (pl.zone !== G.zone) return spawnAt(pl.id, pl.zone); const s = pl.spots.spawn; placePlayer(s.x, s.y, s.z, 0); }
 async function crossing(route) {
   const v = G.veh, from = G.zone;
@@ -585,6 +585,7 @@ function openCapitalNavigation() {
   ui.choose({name:'Capital navigation',sub:helming?'Helm':'Bridge passage',text:`Fly the ${tier} across this orbit or jump it to another. Your docked craft ride along. A jump uses ${passageSupply(G)} of your ${Math.round(capitalSupply(G).now)} stores.`,opts:[
     ...ownedCapital.courses().map(c=>({t:'Set course: '+c.name,note:c.pos?helmDistance(here.distanceTo(c.pos))+' away':'Where this berth is registered',f:()=>{setTimeout(()=>{if(startCapitalHelm())capitalHelm.setCourse(c.id);},0);}})),
     ...targets.map(target=>({t:'Jump to '+orbitFor(target).name,note:'Interplanetary passage',f:()=>{setTimeout(()=>jumpCapital(target),0);}})),
+    ...(fleetOrders.ready()?[{t:'Fleet orders',note:'Escorts, fighters and battles',f:()=>{setTimeout(()=>fleetOrders.open(),0);}}]:[]),
     helming?{t:'Back to the helm'}:{t:'Take the helm',note:'Steer by hand',f:()=>{setTimeout(startCapitalHelm,0);}},
     ...(helming?[]:[{t:'Remain here'}])
   ]});

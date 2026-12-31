@@ -163,6 +163,8 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
       if (Math.random() < .5) flash(e.pos, e.r * .9, 0x7fc8ff, .16);
       if (v.faces[f] <= 0) { onEvent('face', v, f); audio.sfx('hit', { vol: .3 }); }
     }
+    // Your crews shoot a prize to stop her, not to sink her: a blow on the hull tells mostly on what they aim at. (You, in your own craft, can still kill her.)
+    if (v.prize && e.type === 'core' && dmg > 0 && own && own !== G.player && own.faction === 'player') { const s = systemOf(own.vessel || own, v, e.pos); if (s) s.hit(dmg * .5, own); dmg *= .2; }
     return dmg;
   }
   // What the damage has left the ship able to do.
@@ -193,9 +195,10 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
   const FOCUS = { guns: ['battery', 'turret'], shields: ['shield'], engines: ['engine'], hangar: ['hangar'], core: ['core'], sensors: ['sensor'] };
   // The system on that ship to aim at: what was asked for while any stands, then the nearest, then the hull.
   function systemOf(v, target, from) {
-    const want = FOCUS[v.focus]; let best = null, bd = Infinity;
+    // Somebody's people are aboard a prize: crews take her drives, then her guns, and never fire on the hull itself.
+    const save = target.prize && v.faction === 'player', want = FOCUS[save ? (target.power > 0 ? 'engines' : 'guns') : v.focus]; let best = null, bd = Infinity;
     for (const e of target.stations?.list() || []) { if (!e.alive || (want ? !want.includes(e.type) : e.type === 'core' && target.guns > 0)) continue; const d = e.pos.distanceToSquared(from) * (target.eyes ? 1 : .9); if (d < bd) { bd = d; best = e; } }
-    return best || (core(target)?.alive ? core(target) : null);
+    return best || (!save && core(target)?.alive ? core(target) : null);
   }
   const reach = (v, w) => w.range * v.profile.reach * (v.eyes ? 1 : .65) * (v.scouted ? 1.1 : 1);
   function bears(e, p, w) { _d.copy(p).sub(e.pos).normalize(); return _d.dot(e.out) > w.arc; }
@@ -319,7 +322,7 @@ export function createCapitalBattle({ zone = () => G.zone, onEvent = () => {} } 
     }
     return null;
   }
-  const battle = { vessels, wrecks, forts, fort: cap => { const f = fort(cap); forts.push(f); return f; }, add, remove, arm, disarm, update, setHot, shares, core, of, foes, systemOf, broadside, pushOut, faceOf, status, turnTo,
+  const battle = { vessels, wrecks, forts, fort: cap => { let f = forts.find(o => o.cap === cap); if (!f) forts.push(f = fort(cap)); return f; }, add, remove, arm, disarm, update, setHot, shares, core, of, foes, systemOf, broadside, pushOut, faceOf, status, turnTo,
     obstacles: () => ({}), marked: null, get hot() { return hot; }, get craft() { return craft; },
     clear() { for (const v of [...vessels]) remove(v); wrecks.length = forts.length = 0; hot = false; } };
   return battle;

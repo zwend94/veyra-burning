@@ -1,4 +1,4 @@
-// The fleet's order book: the same short menus from the wheel, from the command table and from a fighter.
+// The fleet's order book: the same short menus from the wheel, from Navigation and from a fighter.
 // A menu open at the helm holds the battle still, so orders can be given with care.
 import { G } from './core.js';
 import { FLEET_FORMATIONS, FLEET_ORDERS, FLEET_FOCUS, FIGHTER_ORDERS, FIGHTER_ROLES, capitalSupply, warRecord } from './capital-command.js';

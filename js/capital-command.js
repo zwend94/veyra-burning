@@ -316,8 +316,8 @@ export function moveFighter(state, from, to, id) {
 // ---------------------------------------------------------------- what battles write back
 export const keepDamage = (state, ref, shares) => edit(state, ref, kit => { kit.dmg = shares; });
 // A beaten flagship is never lost: she is towed to her home anchorage with everything aboard broken.
-export function towFlagship(state) {
-  const hull = activeCapital(state); if (!hull) return false;
+export function towFlagship(state, hull = activeCapital(state)) {
+  if (!hull) return false;
   const done = edit(state, hull, (kit, next) => {
     kit.dmg = { ...kit.dmg, core: .08 }; for (const id of ['engine-1', 'engine-2', 'hangar-1', 'sensor-1', 'shield-1', 'shield-2']) kit.dmg[id] = Math.min(.25, kit.dmg[id] ?? .25);
     if (kit.dmg['engine-1'] === 0) kit.dmg['engine-1'] = .1;

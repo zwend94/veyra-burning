@@ -115,3 +115,21 @@ The local and distant appearances of Kharuun, Elyndra, Chandra and Habes now sam
 Existing Veyra and Kharuun orbital facilities and traffic remain intact. Elyndra's two existing survey stations now have a stationary civilian survey shuttle and service tug outside the actual docking corridor; Habes's existing Marrowlight/Amber Sill sites have two civilian craft set off their public approaches. These are scenery, not added docks, ships for sale or new canon. Chandra retains its existing Parallax civic traffic; the separate #94 expansion owns additional station placement. Each new craft uses the asset registry/zone dressing lifecycle and is removed on unloading. No surface world changes. Remote maps are lazily cached (five at most, 256-wide low/medium or 512-wide high; total RGBA data ceiling 2.5 MiB), local maps are 256-wide, and material disposal releases per-globe texture. The persistent Kharuun and Elyndra local globe ownership is unchanged.
 
 Actual rendered comparison and hardware/mobile frame and heap acceptance are still required; no new budget ceiling or route baseline.
+
+## Orbital defence and fleet actions
+
+Every registered orbit has a defending squadron, and any orbit can offer fleet actions. Both are data in [fleet-theatres.js](../js/fleet-theatres.js): call `registerDefence(zone, {...})` and `registerFleetAction({...})` from a world's own module and the new orbit has them, with no engine change.
+
+| Orbit | Defended by | Character | Actions |
+| --- | --- | --- | --- |
+| Veyra | Dominion: Veyra Cordon Squadron, with the native pickets Vigil and Censure | Hostile once provoked or once the Dominion is; keeps a third in reserve and brings it in late | Break the Cordon; The Provision Run; The Long Way Out |
+| Habes | Crown: Lantern Watch, the Crown's own hulls and colours | Guards the liner road beside you; quiet unless its ships are fired on | The Lantern Road (convoy); The Stolen Guest Ship (disable and board) |
+| Kharuun | Water Guild pickets | Civil | Water in the Dark |
+| Elyndra | Tide Wardens | Civil | Nursery Watch |
+| Chandra | Dominion Inspection Line | Cautious | The Impound Yard |
+
+- **Templates.** Superiority, blockade, interception, reinforcement interception, convoy, carrier defence, planetary defence, shipyard assault, boarding, withdrawal and combined. Each action lists five squadrons, one for each flagship tier, so every tier has a fair fight. Eight actions ship; blockade, reinforcement and combined have rules and no authored action yet.
+- **Consequences.** Ships sunk stay out of the squadron until a capital passage gives it time to refit. Escorts, fighters, damage, stores, pay and standing are settled once.
+- **Shared warfare record.** At Veyra (`city:cordon`) and Habes (`habes:lantern-road`) a finished action is one strategic turn in the Milestone 6B record: losses, morale and who holds the line ([fleet-war.js](../js/fleet-war.js)). A side with nothing left to send keeps its squadron home until your next passage. Kharuun belongs to [Hold the Waterline](KHARUUN.md), which keeps its own record; the two do not write to each other yet.
+
+**Destination audit, 2026-12-31.** Every station in all five orbits already had a dock, an owner and a marker. Vigil and Censure are now ships of war you can mark, shoot and wreck. Iron Meridian and the relays stay out of the fleet game because story missions own them. Old Sorrow is a wreck to search, not a dock. Patrol pairs and civil lane traffic remain scenery.

@@ -120,7 +120,7 @@ function shipAI(e, dt) {
     }
   } else { // cruise or orbit home
     const h = e.dest || ai.home; _b.copy(h).sub(e.pos); const L = _b.length();
-    if (e.dest) { dir.copy(_b).normalize(); want = L < 500 ? L * .12 : max * .6; if (L < 60) { e.arrived = true; want = 0; } } else { dir.set(-_b.z, (h.y - e.pos.y) * .8, _b.x).normalize().addScaledVector(_b.normalize(), clamp((L - 300) / 300, -1, 1)).normalize(); }
+    if (e.dest) { dir.copy(_b).normalize(); want = e.homing ? max * 1.2 : L < 500 ? L * .12 : max * .6; if (L < 60) { e.arrived = true; want = 0; } } else { dir.set(-_b.z, (h.y - e.pos.y) * .8, _b.x).normalize().addScaledVector(_b.normalize(), clamp((L - 300) / 300, -1, 1)).normalize(); }
   }
   // look-ahead avoidance
   if (((ai.k = (ai.k || 0) + 1) + e.id) % 3 === 0) {

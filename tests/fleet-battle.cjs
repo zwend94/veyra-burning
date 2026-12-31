@@ -24,6 +24,9 @@ require('./lib.cjs').run(async p => {
   }, zone);
   await run(4); let s = await state();
   const fleet = s.own; p.ok((touch ? fleet >= 4 : fleet === 5) && !s.hot, fleet - 1 + ' escorts are in the sky with the flagship, at peace'); const idle = s;
+  // Rooms are dressed one a drawn frame, and a dressed room opens its glass on the orbit.
+  const live = await p.evaluate(async () => { for (let i = 0; i < 14; i++) { VB.step(1 / 60); VB.draw(); } const { deck } = await import('/js/capital-frame.js'); let n = 0; deck.berth.cap.group.traverse(o => { n += o.name === 'live window'; }); return n; });
+  p.ok(live > 0, 'the bridge glass is open on the orbit, ' + live + ' live panes');
   await p.shot(tag + '-windows');
   await press('KeyE', 'act'); p.ok(await p.evaluate(() => document.body.classList.contains('helming')), 'at the wheel');
   await button(/View/); await run(.5); await p.shot(tag + '-formation'); await button(/View/); await button(/View/);
@@ -50,7 +53,7 @@ require('./lib.cjs').run(async p => {
   await run(3); await p.shot(tag + '-foot'); s = await state(); p.ok(s.order === 'attack' || s.result, 'the watch fights the ship');
   await p.evaluate(() => { const v = VB.G.vehicles.find(q => q.owned); VB.G.api.placeAtPoint(v.pos.x + 6, v.pos.y, v.pos.z); }); await run(.3); const mid = await state(); await press('KeyE', 'act');
   for (let i = 0; i < 16; i++) { await run(.5); s = await state(); if (s.mode === 'fly') break; }
-  await run(.2); s = await state(); p.ok(s.mode === 'fly' && !s.aboard && s.hull <= mid.hull + 1e-6 && s.ids[0] === before.ids[0], 'launched into the same battle ' + JSON.stringify([s.mode, s.aboard, s.hull, mid.hull]));
+  await run(.2); s = await state(); p.ok(s.mode === 'fly' && !s.aboard && s.hull <= mid.hull + 1e-6 && s.ids[0] === before.ids[0], 'launched into the same battle ' + JSON.stringify([s.mode, s.aboard, s.hull, mid.hull]) + (s.mode === 'fly' ? '' : await p.evaluate(() => { const G = VB.G, v = G.vehicles.find(q => q.owned); return JSON.stringify([VB.P.alive, VB.P.pos.toArray(), v.pos.toArray(), v.parked, document.querySelector('.prompt')?.textContent, [...document.querySelectorAll('.sheet,.dialog,[role=dialog]')].map(e => e.textContent.slice(0, 60)), G.armada.action?.result, G.armada.flag?.alive]); })));
   await run(2); await p.shot(tag + '-fighter'); const flown = await state(); await run(8); s = await state();
   p.ok(Math.hypot(...s.at.map((v, i) => v - flown.at[i])) > 5 || s.result, 'she fights on without you');
   await p.evaluate(async () => { const { deck } = await import('/js/capital-frame.js'), v = VB.G.vehicles.find(q => q.owned), m = deck.berth.pl.mouth; v.pos.copy(deck.toWorld(m.clone().setZ(m.z + 150))); v.vel.set(0, 0, 0); });
@@ -59,7 +62,7 @@ require('./lib.cjs').run(async p => {
   for (let i = 0; i < 70 && !s.result && s.phase; i++) { await run(4, 1 / 15); s = await state(); }
   // Losing the flagship ends it too: she is under tow and no action is left.
   p.ok(!!s.result || !s.phase, 'the action ends: ' + (s.result || 'lost, under tow') + ', flagship ' + Math.round((s.hull ?? 0) * 100) + '%, ' + s.own + ' ships left'); await p.shot(tag + '-end');
-  for (let i = 0; i < 12; i++) { await run(6, 1 / 15); s = await state(); if (i > 1 && !s.up) break; } p.ok(!s.up, 'the fighters are home');
+  for (let i = 0; i < 12; i++) { await run(6, 1 / 15); s = await state(); if (i > 1 && !s.up) break; } p.ok(!s.up, 'the fighters are home' + (s.up ? ' ' + await p.evaluate(() => { const f = VB.G.armada; return JSON.stringify([f.battle.hot, f.own.map(v => [v.name, v.wingOrder, v.sortie, v.hangar, Math.round(v.vel.length()), v.wing.map(x => [x.id, !!x.up, !!x.out])]), [...f.wings.up].map(([e, x]) => [x.v.name, x.rec.id, e.homing, e.alive, VB.G.ents.includes(e), e.pos.distanceTo(x.v.at) | 0, e.vel.length() | 0, e.zone, e.ai.st, e.ai.brk])]); }) : ''));
   await p.evaluate(() => VB.G.api.save()); const kept = await p.evaluate(() => { const C = VB.G.flags.capitalCommand; const r = VB.G.armada.report(); return { afloat: r.own.filter(v => v.alive).length - 1 + r.queue, c: C, dmg: VB.G.armada.battle.shares(VB.G.armada.flag) }; });
   p.ok(JSON.stringify(kept.c.hulls?.horizon?.dmg || {}) === JSON.stringify(kept.dmg) && (kept.c.escorts || []).length === kept.afloat && !(kept.c.hulls?.horizon?.wing || []).some(f => f.out), 'the save holds damage, losses and every surviving fighter ' + JSON.stringify(kept) + s.own);
   console.log('  scene: peace ' + idle.calls + ' draws ' + idle.tris + ' tris ' + idle.geo + ' geometries; battle ' + before.calls + ' draws ' + before.tris + ' tris ' + before.geo + ' geometries; after ' + s.geo + ' geometries');

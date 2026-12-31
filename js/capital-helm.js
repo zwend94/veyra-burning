@@ -42,18 +42,23 @@ export function createCapitalHelm({ facility, state = G, input, hit, boost = () 
   let run = null, manned = false, mode = 'bridge', motes = null;
   const look = V3(), eye = V3(), aim = new THREE.Euler(0, 0, 0, 'YXZ');
   // Motion belongs to the mounted berth, not to the pilot. A saved heading and lever are taken up again.
+  // Drives and armour change how she handles, also when they are fitted while she lies at a yard.
+  function refit() {
+    if (!run) return;
+    const { cap, id } = run.berth, kit = capitalProfile(id, capitalCommand(state).hulls?.[id]?.mods, cap.length), drive = capitalHandling(id, cap.length);
+    run.max = drive.max * kit.speed; run.ease = drive.ease * kit.speed; run.turn = drive.turn * kit.turn;
+  }
   function follow() {
     const { berth } = facility;
     if (run?.berth === berth) return run;
     clear();
     if (!berth) return null;
     const { cap } = berth, from = berth.mooring || [0, 0], saved = capitalPose(state);
-    const kit = capitalProfile(berth.id, capitalCommand(state).hulls?.[berth.id]?.mods, cap.length), drive = capitalHandling(berth.id, cap.length);
     run = {
       berth, home: cap.pos.clone(), from, at: V3(from[0], 0, from[1]), heading: saved.h, speed: 0, throttle: saved.t, yaw: 0, pitch: .3,
       gaze: { yaw: 0, pitch: .04 }, zoom: 1, centre: berth.centre || V3(), course: null, blocked: null, side: 1, stall: 0, best: Infinity,
-      max: drive.max * kit.speed, ease: drive.ease * kit.speed, turn: drive.turn * kit.turn,
     };
+    refit();
     if (saved.h) pose(run.at.x, run.at.z, run.heading);
     return run;
   }
@@ -221,7 +226,7 @@ export function createCapitalHelm({ facility, state = G, input, hit, boost = () 
     if (facility.berth === run.berth) pose(run.from[0], run.from[1], 0);
     clear();
   }
-  return { start, step, view, finish, cancel, keep, allStop, setCourse, destinations, readout, setView,
+  return { refit, start, step, view, finish, cancel, keep, allStop, setCourse, destinations, readout, setView,
     zoom(k) { if (run) run.zoom = clamp(run.zoom * k, .5, 2.2); },
     get active() { return manned; }, get mode() { return mode; }, get speed() { return run ? Math.abs(run.speed) : 0; }, get underWay() { return !!run && (!!run.speed || !!run.throttle || !!run.course); },
     get offset() { return run ? [run.at.x, run.at.z] : null; }, get heading() { return run?.heading ?? 0; }, range: CAPITAL_MOOR_RANGE };
