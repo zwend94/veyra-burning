@@ -40,7 +40,7 @@ exports.open = async (o = {}) => {
   for (const f of o.init || []) await p.addInitScript(f); // o.init: scripts that must run before the game's own
   // o.touch: report a coarse pointer, so the game builds its touch buttons
   if (o.touch) await p.addInitScript(() => { const mm = matchMedia.bind(window); window.matchMedia = q => /pointer:\s*coarse/.test(q) ? { matches: true, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} } : mm(q); });
-  await p.goto(`http://127.0.0.1:${srv.address().port}/`);
+  await p.goto(`http://127.0.0.1:${srv.address().port}/${o.search || ''}`);
   await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
   if (hardware) {
     const renderer = await exports.rendererName(p);

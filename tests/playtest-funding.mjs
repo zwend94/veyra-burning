@@ -1,57 +1,50 @@
-// Playtest funding hotfix: claim once, reset, and persistence through the save slots (no browser).
-// node tests/playtest-funding.mjs
+// The fleet seed and ordinary campaign use different slot, backup and last keys.
 import assert from 'node:assert/strict';
 import { imp } from './node-dom.mjs';
-import { createSaves, SLOT } from '../js/saves.js';
+const { fleetPlaytest, playtestStorage, acceptsPlaytestSave, fleetPlaytestStart } = await imp('playtest-funding.js');
+const { createSaves, SLOT, LAST } = await imp('saves.js');
+const { VEH } = await imp('ships.js');
+const { buyCapital } = await imp('capital-state.js');
+const data = new Map(), storage = { getItem: k => data.get(k) ?? null, setItem: (k,v) => data.set(k,v) };
+const open = enabled => createSaves({ ls: playtestStorage(storage, enabled), ships: VEH, accept: s => acceptsPlaytestSave(s, enabled) });
 
-const { G } = await imp('core.js');
-assert.equal(G.credits, 0, 'a new game starts with zero credits');
+assert.equal(fleetPlaytest('?playtest=fleet'), true);
+for (const query of ['', '?playtest', '?playtest=1', '?playtest=Fleet']) assert.equal(fleetPlaytest(query), false);
 
-const F = await imp('playtest-funding.js');
-const box = () => { const m = new Map(); return { m, getItem: k => m.has(k) ? m.get(k) : null, setItem(k, v) { m.set(k, String(v)); } }; };
-const ships = { kestrel: 1 };
-const saves = ls => createSaves({ ls, ships, title: n => 'T' + n, now: () => 1000 });
+const ordinary = open(false), test = open(true);
+const normal = { v: 2, story: 0, credits: 0, last: 'halden', lastZone: 'city', flags: {}, owned: ['kestrel'], ship: 'kestrel' };
+assert.ok(ordinary.write(1, normal));
+assert.equal(test.read(1), null);
+normal.credits = 4200;
+normal.flags.playtestFunding = true;
+assert.ok(ordinary.write(1, normal));
+ordinary.setLast(3);
+assert.equal(test.last(), 1);
+const seed = fleetPlaytestStart();
+assert.equal(seed.credits, 10000000);
+assert.equal(seed.last, 'cinder');
+assert.deepEqual(seed.owned, ['kestrel']);
+assert.equal(ordinary.parse(JSON.stringify(seed)), null);
+assert.equal(test.parse(JSON.stringify(normal)), null);
+assert.equal(ordinary.write(2, seed), false);
+assert.equal(test.write(2, normal), false);
 
-assert.equal(F.FUNDING_HOTFIX, true, 'switch is on for the playtest build');
-G.flags = {}; G.credits = 0;
-
-// existing saves without the flag are eligible automatically
-assert.equal(F.funded(), false);
-assert.equal(F.claimOffered('odessa'), true, 'eligible save sees the option');
-assert.equal(F.claimOffered('tamsin'), false, 'only Odessa offers it');
-
-// claiming adds the credits once and sets the flag
-assert.equal(F.claim(), true);
-assert.equal(G.credits, F.FUNDING_AMOUNT, 'adds 1,000,000 credits');
-assert.equal(G.flags[F.FUNDING_FLAG], true, 'sets the save flag');
-assert.equal(F.claimOffered('odessa'), false, 'option hidden after claiming');
-
-// duplicate prevention: a second claim changes nothing
-assert.equal(F.claim(), false);
-assert.equal(G.credits, F.FUNDING_AMOUNT, 'no second grant');
-
-// save and reload keep the claim
-const ls = box(), d = saves(ls);
-assert.equal(d.write(1, { v: 2, story: 1, credits: G.credits, at: 10, flags: G.flags }), true);
-const back = d.read(1);
-G.flags = {}; G.credits = 0;
-assert.equal(F.funded(), false);
-G.flags = back.flags; G.credits = back.credits;
-assert.equal(F.funded(), true, 'flag survives save and reload');
-assert.equal(G.credits, F.FUNDING_AMOUNT, 'credits survive save and reload');
-assert.equal(F.claim(), false, 'a reloaded claimed save cannot claim again');
-
-// reset clears the flag, so the option returns and can be claimed once more
-assert.equal(F.resetEligibility(), true);
-assert.equal(F.funded(), false);
-assert.equal(Object.hasOwn(G.flags, F.FUNDING_FLAG), false, 'flag removed, not stored as false');
-assert.equal(F.claimOffered('odessa'), true, 'option is offered again');
-assert.equal(F.resetOffered(F.FUNDING_RESET_SHOP), true);
-assert.equal(F.resetOffered('s_zenith_outfitter'), false, 'reset only on the Zenith merchant');
-
-// a reset save written and read back is eligible
-const d2 = saves(box());
-d2.write(1, { v: 2, story: 1, credits: G.credits, at: 11, flags: G.flags });
-assert.equal(d2.read(1).flags[F.FUNDING_FLAG], undefined, 'reset save carries no flag');
-
-console.log('ok   playtest funding: claim, duplicate prevention, reset, save and reload');
+assert.ok(test.write(1, seed));
+test.setLast(1);
+test.keep(1);
+const yard = { id: 'cinder', zone: 'space' };
+for (const ship of ['sentinel', 'resolute', 'horizon', 'ark']) assert.ok(buyCapital(seed, ship, yard).ok, ship);
+assert.ok(seed.credits < 10000000);
+assert.ok(test.write(1, seed));
+const continueTest = open(true);
+assert.equal(continueTest.read(1).credits, seed.credits);
+assert.equal(continueTest.read(1).flags.capitalFleet.active, 'ark');
+assert.ok(continueTest.keep(1) === undefined);
+assert.ok(continueTest.restore(1));
+assert.equal(continueTest.read(1).credits, seed.credits);
+assert.equal(open(false).read(1).credits, 4200);
+assert.equal(open(false).read(1).flags.playtestFunding, true);
+assert.equal(open(false).last(), 3);
+assert.equal(JSON.parse(data.get(SLOT + 1)).credits, 4200);
+assert.equal(data.get(LAST), '3');
+console.log('PASS isolated 10,000,000-credit fleet start, normal campaign balance, cross-bank import, equipped fleet spending, Continue and backups');
