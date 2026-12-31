@@ -6,7 +6,7 @@ import { ownedShips, ownsShip } from './vehicle-state.js';
 import { hangarRole } from './vehicle-tiers.js';
 import { fitOf } from './fleet.js';
 import { CAPITAL_HULLS, CAPITAL_TIERS, capitalDefinition } from './capital-catalog.js';
-import { capitalFleet, activeCapital, capitalLocation, capitalStoredLocation, capitalMooring, capitalYard, capitalHas, capitalLockerAccess, CAPITAL_AVAILABLE, CAPITAL_MOOR_RANGE } from './capital-state.js';
+import { capitalFleet, activeCapital, capitalLocation, capitalStoredLocation, capitalMooring, capitalYard, capitalHas, capitalLockerAccess, CAPITAL_AVAILABLE, CAPITAL_ZONES, CAPITAL_MOOR_RANGE } from './capital-state.js';
 
 const plain = v => v != null && typeof v === 'object' && !Array.isArray(v);
 const own = (o, k) => plain(o) && Object.hasOwn(o, k) ? o[k] : undefined;
@@ -152,8 +152,8 @@ export function cleanCapitalCommand(value, fleet, smallCraft = []) {
     if (escorts.length >= storeLimit) break;
     if (!id || ids.has(id) || !CAPITAL_AVAILABLE.includes(hull) || rankOf(hull) > (strategic ? 5 : 4)) continue;
     ids.add(id);
-    const name = own(row, 'name'), order = own(row, 'order');
-    escorts.push({ id, hull, ...(typeof name === 'string' && name.trim() ? { name: name.trim().slice(0, 28) } : {}),
+    const name = own(row, 'name'), order = own(row, 'order'), zone = own(row, 'zone');
+    escorts.push({ id, hull, ...(CAPITAL_ZONES.includes(zone) ? { zone } : {}), ...(typeof name === 'string' && name.trim() ? { name: name.trim().slice(0, 28) } : {}),
       ...(own(row, 'idle') === true ? { idle: true } : {}), ...(own(row, 'prize') === true ? { prize: true } : {}),
       ...(order !== 'escort' && own(FLEET_ORDERS, order) ? { order } : {}), ...cleanKit(row, hull, seen, owned, commissioned) });
   }
@@ -273,12 +273,12 @@ export function sailingEscorts(state) {
       const hull = hullOf(link.ship), kit = kitOf(link.ship);
       room[rankOf(hull) - 1]--;
       if (!link.stowed && !kit.idle && !wreckOf(kit) &&
-          (typeof link.ship === 'number' || (fleet.owned[link.ship]?.zone || 'space') === zone)) {
+          (typeof link.ship === 'number' ? (!kit.zone || kit.zone === zone) : (fleet.owned[link.ship]?.zone || 'space') === zone)) {
         branch.push({ ...kit, id: link.ship, hull, commander });
       }
     }
     if (commander === active) for (const escort of escorts.values()) {
-      if (!linked.has(escort.id) && !escort.idle && !wreckOf(escort) && room[rankOf(escort.hull) - 1]-- > 0)
+      if (!linked.has(escort.id) && !escort.idle && !wreckOf(escort) && (!escort.zone || escort.zone === zone) && room[rankOf(escort.hull) - 1]-- > 0)
         branch.push({ ...escort, commander });
     }
     for (const escort of branch) { out.push(escort); collect(escort.id); }
@@ -306,11 +306,23 @@ export function collectStoredCommandRefs(command, commander, local = () => true)
   collect(commander);
   return refs;
 }
+// Numeric escorts have no personal-hull record, so explicit holds persist their own
+// mooring. Only those actually carried by the transport command move that stored orbit.
+// Caller snapshots the command ledger together with capitalFleet for atomic rollback.
+export function relocateEscortMoorings(state, from, to, refs) {
+  if (!CAPITAL_ZONES.includes(from) || !CAPITAL_ZONES.includes(to) || !Array.isArray(refs)) return false;
+  const command = capitalCommand(state), moved = new Set(refs);
+  let changed = false;
+  for (const row of command.escorts || []) if (moved.has(row.id) && row.zone === from) { row.zone = to; changed = true; }
+  if (changed) keep(state, command);
+  return changed;
+}
 export function transportedEscortRefs(state) {
   if (rankOf(activeCapital(state)) !== 6) return sailingEscorts(state).map(escort => escort.id);
   const command = capitalCommand(state), fleet = capitalFleet(state), zone = fleet.zone || 'space';
+  const escortZones = new Map((command.escorts || []).map(row=>[row.id,row.zone]));
   const refs = collectStoredCommandRefs(command, fleet.active,
-    ship => typeof ship !== 'string' || (fleet.owned[ship]?.zone || 'space') === zone);
+    ship => typeof ship === 'number' ? !escortZones.get(ship) || escortZones.get(ship) === zone : (fleet.owned[ship]?.zone || 'space') === zone);
   // Legacy unassigned escorts still follow their ordinary formation rules.
   const ids = new Set(refs);
   for (const { id } of sailingEscorts(state)) if (!ids.has(id)) refs.push(id);
@@ -340,6 +352,7 @@ function edit(state, ref, change) {
 function vesselOrbit(state, command, ref) {
   for (let parent = ref; parent !== null; parent = escortCommander(command, parent)) {
     if (typeof parent === 'string') return capitalStoredLocation(state, parent);
+    const zone = vesselKit(command, parent)?.zone; if (zone) return zone;
   }
   return capitalLocation(state);
 }
@@ -367,7 +380,8 @@ export function assignEscort(state, ship, commander) {
   if (commander !== null) command.links.push({ ship, commander, ...(held ? { stowed: true } : {}) });
   if (typeof ship === 'number') {
     const row = vesselKit(command, ship);
-    if (commander === null) row.idle = true; else delete row.idle;
+    if (commander === null) row.idle = true;
+    else { delete row.idle; if (held) row.zone = vesselOrbit(state, command, commander); else delete row.zone; }
   }
   keep(state, command);
   return YES();
@@ -379,7 +393,9 @@ export function setEscortStowed(state, ship, stowed) {
   if (closed(state) || state.armada?.hot || state.armada?.action || !link || ship === activeCapital(state) || typeof stowed !== 'boolean') return NO('Not possible here.');
   if (vesselOrbit(state, command, ship) !== vesselOrbit(state, command, link.commander)) return NO('Both ships must be in the same orbit.');
   if (!stowed && wreckOf(vesselKit(command, ship))) return NO('A wreck needs a yard first.');
-  if (stowed) link.stowed = true; else { delete link.stowed; if (typeof ship === 'number') delete vesselKit(command, ship).idle; }
+  const kit = vesselKit(command, ship);
+  if (stowed) { if (typeof ship === 'number') kit.zone = vesselOrbit(state, command, ship); link.stowed = true; }
+  else { delete link.stowed; if (typeof ship === 'number') { delete kit.idle; delete kit.zone; } }
   keep(state, command); return YES();
 }
 export function setSquadronStowed(state, commander, stowed) {
@@ -390,7 +406,9 @@ export function setSquadronStowed(state, commander, stowed) {
   for (const link of command.links || []) {
     if (link.commander !== commander || link.ship === activeCapital(state) || vesselOrbit(state, command, link.ship) !== orbit ||
         (!stowed && wreckOf(vesselKit(command, link.ship))) || !!link.stowed === stowed) continue;
-    if (stowed) link.stowed = true; else { delete link.stowed; if (typeof link.ship === 'number') delete vesselKit(command, link.ship).idle; }
+    const kit = vesselKit(command, link.ship);
+    if (stowed) { if (typeof link.ship === 'number') kit.zone = orbit; link.stowed = true; }
+    else { delete link.stowed; if (typeof link.ship === 'number') { delete kit.idle; delete kit.zone; } }
     changed++;
   }
   if (!changed) return NO('No eligible local assignments to change.');
@@ -422,7 +440,7 @@ export function addEscort(state, hull, extra = {}) {
   if ((next.escorts?.length || 0) >= escortStoreLimit(capitalFleet(state))) return 0;
   (next.escorts ||= []).push({ id, hull, ...extra }); next.next = id;
   // A strategic carrier acquires into storage; explicit deployment is a separate command.
-  if (strategic) (next.links ||= []).push({ ship: id, commander: activeCapital(state), stowed: true });
+  if (strategic) { next.escorts.at(-1).zone = capitalLocation(state); (next.links ||= []).push({ ship: id, commander: activeCapital(state), stowed: true }); }
   keep(state, next);
   return id;
 }
@@ -430,10 +448,11 @@ export function stationEscort(state, id, idle) {
   const e = capitalCommand(state).escorts?.find(q => q.id === id);
   if (!e) return NO('Not owned.');
   if (!idle) {
+    if (e.zone && e.zone !== capitalLocation(state)) return NO('Stored in another orbit.');
     if (wreckOf(e)) return NO('She needs a yard first.');
     if (e.idle && escortRoom(state)[rankOf(e.hull) - 1].free <= 0) return NO('No place in the formation for her class.');
   }
-  edit(state, id, kit => { if (idle) kit.idle = true; else delete kit.idle; });
+  edit(state, id, kit => { if (idle) kit.idle = true; else { delete kit.idle; delete kit.zone; } });
   return YES();
 }
 export function sellEscort(state, id, facility) {
@@ -701,6 +720,7 @@ export function strategicBoardingRoute(fleet, command, from, to, rank = rankOf) 
   const checked = new Set([other]);
   for (let ref = escortCommander(command, other); ref !== null && !checked.has(ref); ref = escortCommander(command, ref)) {
     if (typeof ref === 'string' && (!Object.hasOwn(fleet.owned, ref) || (fleet.owned[ref].zone || 'space') !== (fleet.owned[from].zone || 'space'))) return false;
+    if (typeof ref === 'number' && vesselKit(command, ref)?.zone && vesselKit(command, ref).zone !== (fleet.owned[from].zone || 'space')) return false;
     if (ref === carrier) return true;
     checked.add(ref);
   }
