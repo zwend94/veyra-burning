@@ -39,6 +39,15 @@ require('./lib.cjs').run(async p => {
   const town = await stats(), most = touch ? { draws: 210, ktris: 1460, geometries: 550, textures: 85 } : { draws: 225, ktris: 1460, geometries: 540, textures: 100 };
   p.ok(Object.keys(most).every(k => town[k] <= most[k]), 'Votive inside the shared budget: ' + JSON.stringify(town));
   await p.shot(tag + '-row');
+  // The other two towns are held to the same budget, read from their own lanes.
+  for (const [name, at] of [['Orchard Rise', [-318, 238]], ['Lakecrest', [291.6, -200]]]) {
+    await settle(at);
+    const built = await p.evaluate(key => { let n = 0; VB.scene.traverse(o => { if (o.name === 'Chandra town ' + key) n++; }); return n; }, name === 'Lakecrest' ? 'lakecrest' : 'orchard');
+    const here = await stats();
+    p.ok(built === 1 && Object.keys(most).every(k => here[k] <= most[k]), name + ' built and inside the shared budget: ' + JSON.stringify(here));
+    await p.shot(tag + '-' + name.split(' ')[0].toLowerCase());
+  }
+  await settle([0, 110]);
   const saved = await p.evaluate(() => { VB.G.last = 'chandra-votive'; VB.G.lastZone = 'chandra'; VB.G.api.save(); return Object.values(localStorage).some(v => /"chandraTowns":\{"post"/.test(v)); });
   p.ok(saved, 'town work is in the save');
   await p.evaluate(async () => { await VB.spawnAt('chandra-glasswood', 'chandra'); for (let i = 0; i < 40; i++) VB.step(1 / 30); VB.draw(); });

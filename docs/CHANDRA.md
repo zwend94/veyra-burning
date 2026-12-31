@@ -129,7 +129,7 @@ Eleven walk-in buildings stand on open ground beside the older town geometry, an
 
 **Code and state.** `js/chandra-towns-data.js` holds places and rules, `-scene.js` the geometry, `-catalog.js` the merchants, residence, Codex and the `chandraTowns` save table, and `chandra-towns.js` the interactions. Town geometry loads by distance and is disposed on release; no new downloaded assets, shared engine or manifest changes.
 
-**Validation.** `tests/chandra-towns.mjs` checks records, rules, collision of doors, counters and walk edges, every service, the save round-trip and release. `tests/chandra-towns-browser.cjs` (desktop and touch) walks into two shops with real input, buys, delivers a parcel, checks Votive against the shared budget, reloads and releases the town. **Not yet covered:** a real phone or physical controller, and an in-browser budget reading for Orchard Rise and Lakecrest.
+**Validation.** `tests/chandra-towns.mjs` checks records, rules, collision of doors, counters and walk edges, every service, the save round-trip and release. `tests/chandra-towns-browser.cjs` (desktop and touch) walks into two shops with real input, buys, delivers a parcel, checks Votive against the shared budget, reads all three towns against the shared budget, reloads and releases the town. **Not yet covered:** a real phone or physical controller.
 
 ## Sevenbridge and Kite Harbour (PR #289, draft)
 

@@ -1,4 +1,16 @@
 
+## Chandra working towns, draft PR #537, 2026-12-30
+
+Software-rendered Chromium (SwiftShader) in a cloud container, no physical device. `tests/chandra-towns-browser.cjs` passed on desktop and touch: real-input walk into two shops, purchase, parcel delivery, save, reload and town release. Readings (draws / ktris / geometries / textures), all inside the shared budget:
+
+| View | Desktop | Touch |
+|---|---|---|
+| Votive | 81 / 191 / 57 / 34 | 66 / 164 / 56 / 15 |
+| Orchard Rise | 98 / 174 / 83 / 34 | 84 / 144 / 83 / 15 |
+| Lakecrest | 114 / 142 / 84 / 34 | 99 / 126 / 83 / 15 |
+
+`tests/chandra-towns.mjs` passed: rules, damaged and old saved records, collision of doors, counters and walks, every service, save and Continue, release. Heap was not measured by these checks. Natural-play, real-phone and controller acceptance remain open.
+
 ## Universal interactive transport — 2026-12-30
 R1 and R3 additions, software-rendered Chromium: `tests/transport-city.cjs` PASS (lane car lent, held slot, hired and driven 61 m on the Veyra deck, hire expiry returned it, crew bus refusal) and `tests/transport-fly.cjs` PASS (Kharuun ore lighter promoted onto the freighter hull, hired, flown 94 m at 25 m/s, landed, exited, handed back). Landing was exercised on open ground only; pads, docking and phone budgets are not covered.
 PASS software-rendered Chromium (SwiftShader), `node tests/transport.cjs` on Habes: taxi promoted, hired, driven 75 m by input, hire expiry handed it back, dart racer bought, parking recorded, zone leave and return rebuilt it at the saved parking, court barge shows its refusal, no page errors. PASS `node tests/transport.mjs` (39 models classified, 20 drivable, 12 explicit refusals, 33 native types audited). Not run: Elyndra, Chandra, Kharuun browser runs (same runtime, own terrain adapters), phone budgets, hardware GPU, physical devices.

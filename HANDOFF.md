@@ -1,5 +1,11 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Chandra working towns, draft PR #537, 2026-12-30
+
+Votive, Orchard Rise and Lakecrest gain eleven walk-in buildings, furnished civic halls, townspeople with daily routines and repeatable local work, saved under an optional `flags.chandraTowns` table. Chandra-only content; see [Chandra](docs/CHANDRA.md#working-towns-votive-orchard-rise-and-lakecrest). Not merged or deployed.
+
+**Remaining acceptance:** a real phone and physical controller, natural-play review, and Dot's integration with the Chandra story branch (#536).
+
 ## Universal interactive transport, open PR #530, 2026-12-30
 
 Reconciled the existing `claude/sweet-galileo-1xreti` branch (previous head `033fb054`) with main through funding hotfix #534. Changelog conflict preserves both features; neither funding nor transport behavior was altered. Native `tests/transport.mjs` and `tests/playtest-funding.mjs` passed on the combined working tree. Previous author evidence and remaining R-items are in [transport](docs/TRANSPORT.md) and [QA](QA_REPORT.md#universal-interactive-transport--2026-12-30). The 39 classified rows include 22 live ground/hover models, 21 placed drivable ground/hover instances, 15 restricted/story entries and 33 separately audited native types (counts overlap; not additive). Author also tested two hireable flyers and a metro lane car. The branch is not integrated or deployed. Follow-up corrects stale copied boarding handles, reboarding the same active hire without another fee, existing compatible model quality swaps, lease disposal, and Ashwater zone-local truck promotion. Native lifecycle negative control reproduced the original moved-handle failure, then passed with the correction. Actual 844×390 touch hire/drive/exit/reboard now passes; targeted native ten suites pass. Exact desktop/phone budgets and Ashwater high-detail browser witness remain pending.
