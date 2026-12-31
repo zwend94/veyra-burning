@@ -93,6 +93,15 @@ export function narrativeCues(f,site){
     if(f.reform==='sunset')add('common-table.sunset','The date in ink',[beat('Mara Vei','The calendar will outlast this session. A sunset term matters only if someone is present when the last day arrives.')]);
     if(f.step===9&&['review','sunset'].includes(f.reform))add('open-ledger.'+f.reform,'The room after the vote',[beat('Ren Sova','I left today’s objections beside the result. Tomorrow the residents can still read both.'),beat('Mara Vei','The vote sets the terms. The next delivery will tell us whether we kept them.')]);
   }
+  if(site==='assembly'&&f.delivery?.at===4){
+    const scene={
+      restore:['Under inspection',[beat('Oda Penhall','Serial number. Louder. Their people can hear you from there, and so can mine.'),beat('Mara Vei','Write that the second delivery was made in daylight.')]],
+      commons:['Tuesday rota',[beat('Pel Orrun','I have the Tuesday shift. Nobody warned me about the smell.'),beat('Mara Vei','The Assembly gave something away. I am going to sit here and see whether I miss it.')]],
+      recover:['The buckets',[beat('Essa Fenn','Lowest mark in nine years. The money is back and the water is not.'),beat('Mara Vei','Then put them on the same page, so nobody can read one without the other.')]],
+      accept:['Two-thirds',[beat('Essa Fenn','Two-thirds. I will write it every morning until somebody is embarrassed.'),beat('Mara Vei','Somebody is. Keep writing.')]],
+    }[f.delivery.outcome];
+    if(scene)add('next-delivery.'+f.delivery.outcome,scene[0],scene[1]);
+  }
   for(const [id,q] of Object.entries(Q)){
     const r=info(f,id);
     if(site===q.sites.at(-1)&&r.at===q.sites.length){const [title,who,line]=q.endings[r.choice];add(id+'.'+r.choice,title,[beat(who,line)]);}
