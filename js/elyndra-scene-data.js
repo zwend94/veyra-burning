@@ -1,6 +1,14 @@
 // Scene rows the eager Elyndra module needs before its scene code is prepared.
 import {GEOGRAPHIC_SITES} from './elyndra-archipelago.js';
 
+// Emberstrand reuses approved project fixtures on its own floors and water.
+export const HARBOUR_PROPS=Object.freeze([
+ {id:'witness-terminal',at:[-542,782],y:4.02,solid:false,range:30},
+ {id:'holo-table',at:[-521,790],y:4.02,solid:false,range:30},
+ {id:'cargo-crate',at:[-496,823],y:4.02,solid:false,range:36},
+ {id:'elyndra-monitoring-skiff',at:[-482,808],y:.44,solid:false,range:110},
+]);
+
 export const VILLAGE_PROPS=Object.freeze([
  {id:'holo-table',at:[341.5,226],y:21,solid:false,range:42},
  {id:'zenith-hub-observatory-console',at:[383,215.5],y:21,solid:false,range:38},
