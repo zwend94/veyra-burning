@@ -52,4 +52,4 @@ export function paintElyndraBasins(x,y,z,c){
  c.setRGB(...col.map((v,i)=>v*(1-mist)+cloud[i]*mist*cloudShade));
  return (woods*s(.75,.91,fine)*.13+volc*cracks*.44)*(1-mist);
 }
-paintElyndraBasins.orbitalArt=Object.freeze({...old.orbitalArt,width:512,rimPower:2.9,airDepth:.69,rimStrength:.64});
+paintElyndraBasins.orbitalArt=Object.freeze({...old.orbitalArt,width:512,rimPower:2.9,airDepth:.69,rimStrength:.64,localDetail:Object.freeze({relief:1.05,grain:.44,clouds:Object.freeze([.46,.55,1.1,.002]),color:0xe4efe9})});
