@@ -103,12 +103,12 @@ export function hubGeometry(box,glow,glass){
   }
 }
 export const hubNodes=()=>HUB_DISTRICTS.filter(d=>[-24,-12,60].includes(d.y)).flatMap(d=>[[-5,-76],[5,-76],[0,-60],[-14,-50],[14,-50],[-14,-46],[14,-46],[0,-20],[-18,-16],[18,-16],[0,3]].map(([x,z])=>[x,d.y,z]));
-// Only the three nearest are lit, so extra entries even out a deck at no cost.
-export const hubLamps=()=>HUB_DISTRICTS.flatMap(d=>{
-  const warm=d.id==='undercurrent'?0xffc98a:d.id==='meridian'?0xc9a0ff:d.id==='crown'?0xffefd2:d.id==='grand'?0xbcd2ff:d.color;
-  return [[-16,d.y+5,-36,d.color],[16,d.y+5,-10,d.id==='meridian'?0x429dff:d.id==='crown'?0xffefd2:d.id==='grand'?0xe6e5ed:d.color],
-    [0,d.y+6,-62,warm],[0,d.y+6,2,warm]];
-});
+// Only the three nearest are lit, so extra entries even out a dark deck at no cost.
+// A fill lamp carries its deck's floor height and counts only while that deck is
+// walked, so it never takes a lit slot from the concourse through a floor.
+const FILL_LIGHT={undercurrent:0xffc98a,meridian:0xc9a0ff,crown:0xffefd2,grand:0xbcd2ff};
+export const hubLamps=()=>HUB_DISTRICTS.flatMap(d=>[[-16,d.y+5,-36,d.color],[16,d.y+5,-10,d.id==='meridian'?0x429dff:d.id==='crown'?0xffefd2:d.id==='grand'?0xe6e5ed:d.color],
+  ...(FILL_LIGHT[d.id]?[[0,d.y+6,-62,FILL_LIGHT[d.id],d.y],[0,d.y+6,2,FILL_LIGHT[d.id],d.y]]:[])]);
 // Registry for production mechanics: live means an actual existing production
 // entry point; fixture is explicit-state practice only; external means location,
 // canon, quest or reward authority must remain where it is implemented.

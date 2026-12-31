@@ -21,6 +21,8 @@ Merged #105 after #100 implements five connected levels: The Undercurrent, The M
 
 All ten public rooms are furnished for their purpose (stock, screens, seating, planting or cases) with the centre aisle, keeper position and interaction point left clear. Each room carries its name over the entrance; each deck has a two-sided hanging directory and a lift board. No service, merchant, reward or save field was added. Zenith coverage: this is the hub itself.
 
+The dark decks carry two extra fill lamps each. A fill lamp is stored with its deck's floor height and counts only while that deck is walked, so it never takes one of the three lit slots from the concourse.
+
 Signs come from `js/sign-atlas.js`. The permanent station atlas mirrors its lookup on back faces, and signs that carry an arrow are drawn twice with the arrow turned round, so no board reads backwards from either side.
 
 The booth displays sit just in front of the rear panel of the licensed `zenith-retail-counter` model (|x| 40.8), on its own shelf heights (1.12 and 1.94 m). The model's footprint is about 2.7 × 8.3 × 3.7 m; anything placed on the bay's back wall is hidden behind it.

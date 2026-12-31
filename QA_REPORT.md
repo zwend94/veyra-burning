@@ -2,7 +2,13 @@
 
 Software Chromium (SwiftShader) in a cloud container; no physical device or hardware GPU. `tests/zenith.mjs` passes: existing routes and walks on all five decks with the new colliders (646, was 564), static geometry 7 draws / 11,980 triangles under the unchanged 12,000, and new checks that every solid fitting collides, overlaps nothing, leaves keepers, service points and crowd nodes clear, and that leaving a deck frees its meshes and sign textures. `tests/budget.cjs` passes unchanged for phone and desktop; worst Zenith view 1,423k (phone) and 1,450k (desktop) triangles of the 1,460k ceiling, so the station has about 10k triangles of desktop margin left. No save field changed.
 
-Pending: hosted acceptance, the full node tier, matched Low captures with independent review, physical devices.
+The node tier (`node tests/suite.cjs --tier=1 node-`) passes 177/177.
+
+**Matched Low captures**, main against this branch, same fixed cameras (`tools/buildings/capture-zenith.cjs`): [phone size](docs/asset-fidelity/zenith-interiors/low-phone.jpg), [desktop decks and rooms](docs/asset-fidelity/zenith-interiors/low-desktop.jpg), [merchant booths](docs/asset-fidelity/zenith-interiors/low-booths.jpg). The pictures found two faults the tests did not: displays hidden behind the booth model, and new lamps taking the concourse's lit slots. Both are fixed, and the arrival view's lighting matches main.
+
+**Author's own look, not an independent review.** Each deck is told apart at a glance and the booths show their trade. Known gaps: floors on the lower and top decks remain very dark (inherited; short of Low item 4, "nothing walkable at pure black"), the space above the new structure still reads black, and the booth and room fittings are simple box forms.
+
+Pending: hosted acceptance, independent visual review, physical devices.
 
 ## Chandra narrative continuation — 2026-12-30
 

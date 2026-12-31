@@ -134,11 +134,13 @@ function exchange() {
       shelves(p, s, z, 23); rail(p, s, z, 3.5, COPPER);
       for (let i = 0; i < 9; i++) p.ball(s * 42.3, 3.1 - (i % 3) * .1, z - 4 + i, .42, [0xb8683a, 0x8aa05a, 0xc94f4f][i % 3]);
     },
-    market1: (p, s, z) => { // clinic: white cabinets, drawer fronts, a lit lamp bar
-      for (let i = -2; i <= 2; i++) {
-        p.box(s * 42.4, 2.15, z + i * 1.85, .4, 2.3, 1.7, 0xc6d3d5);
-        for (const y of [1.5, 2.15, 2.8]) p.box(s * 42.17, y, z + i * 1.85, .05, .05, 1.4, 0x8fb9bd);
+    market1: (p, s, z) => { // clinic: separate cabinet doors on a dark frame, a lit cross, a lamp bar
+      p.box(s * 42.5, 2.15, z, .2, 2.5, 9.4, 0x2b3a44);
+      for (const i of [-2, -1, 1, 2]) {
+        p.box(s * 42.36, 2.15, z + i * 1.85, .2, 2.2, 1.5, 0x8fa6ac);
+        p.box(s * 42.24, 2.15, z + i * 1.85 - Math.sign(i) * .5, .06, .6, .1, 0x22303a);
       }
+      p.glow(s * 42.34, 2.2, z, .06, 1.3, .44, 0x45d6a8); p.glow(s * 42.34, 2.2, z, .06, .44, 1.3, 0x45d6a8);
       p.glow(s * 42.3, 3.55, z, .12, .14, 8.6, 0xbdf6ee);
     },
     market2: (p, s, z) => { // fabrication: tool board with hung tools
