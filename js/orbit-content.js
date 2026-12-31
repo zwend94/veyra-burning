@@ -1,7 +1,7 @@
 // Civilian orbit content from data: a dockable station with a counter and a public register, its
 // passing traffic, and one place to fly out and look at. A future world pack registers its own orbit
 // and passes the same package shape to installOrbitPackage; nothing here activates a world.
-import { G, THREE, V3, Kit, tints } from './core.js';
+import { G, THREE, V3, Kit, mats, tints } from './core.js';
 import { zoneRoot } from './world.js';
 import { createOrbitFacilities } from './orbit-stream.js';
 import { orbitFor, extendOrbit } from './universe.js';
@@ -86,6 +86,12 @@ const STATION_EQUIPMENT = {
     // The wide freight gantry carries boxed loads across the tender tanks.
     for (const x of [-80, 80]) solid(x, 65, -35, 12, 42, 32, 0x515957);
     solid(0, 88, -35, 174, 12, 27, 0xb48347);
+    for (let x = -72; x <= 72; x += 18) {
+      box(x, 94.3, -35, 11, .6, 24, 0x6f6251);
+      box(x, 88, -21.25, 11, 6, .5, 0x5a4f45);
+    }
+    for (const x of [-80, 80]) for (const z of [-52, -18])
+      box(x, 65, z, 8, 40, 2, 0x837b66);
     for (const x of [-48, -16, 16, 48]) {
       solid(x, 70, -35, 23, 22, 20, 0x7a4434);
       box(x, 71, -23.5, 18, 3, 2, 0xffcf88, { glow: 1.3 });
@@ -165,7 +171,11 @@ export function installOrbitPackage(pkg) {
       THEMES[pkg.theme || 'freight'](hang);
       if (p === desk) for (const u of [-1, 1]) box(u, 1.8, -.42, .08, 1.5, .08, 0x24282e);
       if (p === desk) {
-        box(-.45, 1.38, -.1, .1, .45, .1, 0x24282e); box(-.45, 1.68, -.08, .9, .56, .08, 0x24282e, { rx: -.2 }); box(-.45, 1.68, -.03, .76, .42, .02, c, { glow: 1.2, rx: -.2 });
+        box(-.45, 1.38, -.1, .1, .45, .1, 0x24282e);
+        box(-.45, 1.68, -.08, .9, .56, .08, 0x24282e, { rx: -.2 });
+        box(-.45, 1.68, -.03, .76, .42, .02, 0x213a45, { glow: 1, rx: -.2 });
+        for (const [y, width] of [[.13, .46], [.04, .36], [-.05, .5], [-.14, .28]])
+          box(-.73 + width / 2, 1.68 + y, -.012 - y * Math.tan(.2), width, .019, .012, c, { glow: 1.2, rx: -.2 });
         box(.55, 1.2, .1, .7, .09, .5, 0xd7c9a8, { rx: .12 }); box(.55, 1.26, .1, .04, .05, .5, 0x6e4f66);
       } else {
         for (const u of [-1.4, 1.4]) box(u, 2.1, -.3, .1, 2, .1, 0x24282e);
@@ -178,7 +188,7 @@ export function installOrbitPackage(pkg) {
   };
   // The hull's tint draws come from a private mark, so installing content leaves every other hull as it was.
   const { cap, place } = tints.replay(0x0b17, () => facilities.define({ id: station.id, name: station.name, type: station.hull, pos, data, dress,
-    radius: 240, reach: [240, 250], kit: { compact: true, cast: false }, links: linkNodes, populate, place: { folk: station.folk, lampColor: 0xb0e4d9 } }));
+    radius: 240, reach: [240, 250], kit: { compact: true, cast: false, mat: mats.hull }, links: linkNodes, populate, place: { folk: station.folk, lampColor: 0xb0e4d9 } }));
   registerMerchant({ id: shop, who: shop, name: store.name, spec: 'orbital', place: station.id, zone, world: pkg.world, faction: store.faction,
     spot: counter.toArray(), mul: 1, purse: store.purse, buys: store.buys, stock: store.stock, services: store.services });
 

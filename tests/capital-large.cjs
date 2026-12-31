@@ -84,7 +84,9 @@ require('./lib.cjs').run(async p=>{
     const moored=await p.evaluate(()=>VB.G.flags.capitalFleet.mooring);
     p.ok(!!moored&&Math.hypot(...moored)>30,'new mooring held '+JSON.stringify(moored));
     await to('briefCapitalNav','Plot a capital passage');await act();
-    await choice(/Jump to Kharuun/i);await pause(900);await run(.5);
+    await choice(/Jump to Kharuun/i);
+    await p.waitForFunction(()=>VB.G.zone==='kharuun-orbit'&&!VB.G.crossing,null,{polling:100,timeout:30000});
+    await p.settleScene();
     p.ok(await p.evaluate(()=>VB.G.zone==='kharuun-orbit'&&VB.G.api.dockedAt()==='owned-capital-berth'),'passage made with the ship');
     await measure('bridge-kharuun');await p.shot(tag+'-bridge');
     arrivalZone='kharuun-orbit';
@@ -94,7 +96,9 @@ require('./lib.cjs').run(async p=>{
   }
   await p.evaluate(()=>VB.G.api.save());await p.reload();
   await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000,polling:100});
-  await click(p.getByRole('button',{name:/continue/i}).first());await run(.5);await scripts();
+  await click(p.getByRole('button',{name:/continue/i}).first());
+  await p.waitForFunction(zone=>VB.G.zone===zone&&VB.G.mode==='foot',arrivalZone,{polling:100,timeout:30000});
+  await p.settleScene();await scripts();
   p.ok(await p.evaluate(({hull, arrivalZone})=>VB.G.zone===arrivalZone&&VB.G.mode==='foot'&&VB.G.api.dockedAt()==='owned-capital-berth'&&VB.G.flags.capitalFleet.active===hull&&VB.G.flags.capitalLockers[hull]?.bag[0]?.id==='medkit'&&VB.G.credits===50000,{hull,arrivalZone}),'Continue restores the capital ship, its berth and its locker');
   // Beside the berth spawn the parked craft blocks the route pilot's own sight line: walk straight to it.
   p.ok(await p.evaluate(g=>{for(let i=0;i<360&&!/Board/.test(B.prompt());i++){B.face(g[0],g[1]+.4,g[2],.5);B.key('KeyW',true);VB.step(1/30);}B.key('KeyW',false);return /Board/.test(B.prompt());},await pad()),'walked back to the small craft');
