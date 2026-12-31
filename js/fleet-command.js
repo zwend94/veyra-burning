@@ -120,7 +120,34 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   }
 
   function wingHome(v, rec) { if (v.ref != null && current()) C.fighterOut(state, v.ref, rec.id, false, rec.hp); }
-  function wingLost(v, rec) { if (v.ref == null || !current()) return; const back = C.loseFighter(state, v.ref, rec.id); say(`${C.FIGHTER_ROLES[rec.k].name} lost.${back ? ` The rescue wing brought the pilot home (${back} cr).` : ''}`, 'bad'); }
+  function wingLost(v, rec, persist = true) {
+    if (v.ref == null || !current() ||
+        !C.vesselKit(C.capitalCommand(state), v.ref)?.wing?.some(row => row.id === rec.id)) return;
+    const back = C.loseFighter(state, v.ref, rec.id), link = action?.def.operation;
+    if (action?.phase === 'fight' && link && linkedFleetAction(state, action.def)?.strength[link.ours]?.fighter > 0)
+      syncLinked({ kind: 'loss', faction: link.ours, unit: 'fighter', count: 1 });
+    say(`${C.FIGHTER_ROLES[rec.k].name} lost.${back ? ` The rescue wing brought the pilot home (${back} cr).` : ''}`, 'bad');
+    if (persist) save();
+  }
+  function divertWing(v) {
+    const decks = own.filter(c => c !== v && c.alive && !c.disabled && c.hangar > 0);
+    for (const [craft, flight] of [...wings.up]) {
+      if (flight.v !== v) continue;
+      const row = flight.rec;
+      C.fighterOut(state, v.ref, row.id, false, craft.hull / craft.hullMax);
+      const receiver = decks.find(c => C.moveFighter(state, v.ref, c.ref, row.id).ok);
+      if (receiver) {
+        C.fighterOut(state, receiver.ref, row.id, true);
+        flight.v = craft.home = receiver;
+        receiver.wing.push(row);
+        craft.homing = true;
+      } else {
+        wings.up.delete(craft);
+        removeEnts([craft]);
+        wingLost(v, row, false);
+      }
+    }
+  }
 
   // ---------------------------------------------------------------- what the ships report
   function event(kind, v, x) {
@@ -133,8 +160,8 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     if (v.missionSlot && linkedLoss(v, v.faction)) { say(v.name + ' is destroyed.', 'good'); save(); return; }
     if (v === flag) { if (action?.ships.includes(v)) linkedLoss(v, action.def.operation?.ours); say(`${v.name} is breaking up. Tugs are closing on her.`, 'bad'); tow = 4.5; C.towFlagship(state, v.ref); save(); return; }
     if (ours) {
-      // Pilots in the air look for another deck; whoever was still aboard is lost with her.
-      for (const [e, r] of [...wings.up]) if (r.v === v) { C.fighterOut(state, v.ref, r.rec.id, false); if (flag?.alive && C.moveFighter(state, v.ref, flag.ref, r.rec.id).ok) { C.fighterOut(state, flag.ref, r.rec.id, true); r.v = flag; e.home = flag; flag.wing.push(r.rec); } }
+      // Airborne pilots look for another working hangar before the wreck is entered in the ledger.
+      divertWing(v);
       if (action?.ships.includes(v)) linkedLoss(v, action.def.operation?.ours);
       C.loseEscort(state, v.ref); own = own.filter(o => o !== v); refit(); say(`${v.name} is lost.`, 'bad'); save(); return;
     }

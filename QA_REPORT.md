@@ -2185,3 +2185,5 @@ The check counts garbage the browser has not collected yet, so both versions cro
 ## Owned fighter berths
 
 Native fleet, save and combat suites passed. Desktop and 844 × 390 touch in software Chromium commissioned eight owned fighters into three ship hangars, excluded a full transfer destination, moved the selected identity at no charge, boarded and recovered a personally flown fighter through the standard dock control, and checked its 83% hull and assignments in the Format-2 slot. The browser fixture staged the player at the approach. The moving-deck regression and deployed AI casualties through the full Waterline loop remain integration checks. Hardware budgets remain unmeasured.
+
+The fighter follow-up also passed individual launch and recall in a quiet orbit, diversion to a spare berth after a carrier loss, and once-only strategic attrition for an attached Waterline wing. An aircraft with no working recovery berth is recorded as a casualty with its old assignment removed. The saved operation and fleet records agree after reload.
