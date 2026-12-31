@@ -111,6 +111,10 @@ Mira Solen's existing visitor agreement opens a contemporary caretaker circuit a
 
 Three thin native shapes share the existing static batch, no extra collider, asset, texture or draw. Focused node tests/chandra.mjs passes physical movement around the actually leased circle, order/reset, partial save, completion, earlier state and existing registration/disposal gates. Native surface counts 64,225 triangles and unchanged nine draws. Existing already-registered chandra-travel/chandra-touch browser regression includes the new local circuit after original travel/handle disposal tests; fixture initializes at the actual hamlet recovery, then desktop ordinary movement or real touch joystick and interaction input. Hosted results pending. Zenith native/environmental exception (actual geographically authored circle); shared input, interaction, reward, journal, save and contact systems preserved.
 
+## Votive civic façade differentiation
+
+Six existing public halls now have purpose-specific glazed fronts: Ministry clerestory, Archive tapered bays, College teaching windows, Liaison piers, Glass Garden conservatory panes and Residence bays. The static Kit batch replaces the previously repeated strips and windows, leaving hall footprints, original door openings, collision, interior furnishings, NPCs, commerce and quests unchanged. [Low desktop](asset-fidelity/votive-facades/low-desktop.jpg) · [Low phone](asset-fidelity/votive-facades/low-phone.jpg).
+
 ## Working towns: Votive, Orchard Rise and Lakecrest
 
 Eleven walk-in buildings stand on open ground beside the older town geometry, and five existing civic halls gained furnishings. Sevenbridge keeps its own interiors and gains a parcel box, two measure marks, a station-side mark and a nightly lamp round.

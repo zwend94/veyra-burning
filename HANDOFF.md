@@ -1,5 +1,13 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Native civilian speeder fidelity — PR #545
+
+Three original Kenney civilian types have nine approved authored tier variants with exact envelopes and two draws. Native and matched Low checks pass; controlled Chandra same-state tier transition preserves exact baseline draw counts. Original unsynchronized full-view failures remain visible in QA; no global renderer change or weaker ceiling. Final combined acceptance pending.
+
+## Votive civic exteriors — PR #539
+
+Six existing Chandra civic façades differentiated within their original footprint and static Kit batch; no interior/layout or interaction changes. Native façade geometry and full Chandra regression checks passed, with matched Low desktop and phone evidence. Exact combined CI remains required; see [Chandra](docs/CHANDRA.md#votive-civic-façade-differentiation).
+
 ## Elyndra: Emberstrand Harbour, draft PR #538, 2026-12-30
 
 Branch `claude/elyndra-emberstrand-harbour`. A walk-in harbour settlement east of Cinder Steps with five furnished rooms, six residents and four daily activities ([Elyndra](docs/ELYNDRA.md#emberstrand-harbour--a-working-quay-on-the-volcanic-archipelago), [QA](QA_REPORT.md#emberstrand-harbour-elyndra--2026-12-30)). Elyndra-only code; no shared engine, asset manifest or transport changes. Integration checkpoint: resident talk handles now follow the visible four-rig budget, the real inbound ferry and residence use a unique harbour recovery place with the existing Silent Basin craft pad, and both desktop and touch ferry→Continue tests pass. Combined-main native package, Chandra towns and harbour checks pass. Actual desktop and touch harbour route, delivery, saved receipt/Continue and fourteen fixed resource views pass; matched Low review shows the causeway, quay and interiors replacing open sea. Exact hosted acceptance remains pending; not merged or deployed.
