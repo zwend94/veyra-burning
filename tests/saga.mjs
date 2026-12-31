@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { imp } from './node-dom.mjs';
 const { BOOKS, BOOK, KINDS, kindOf, locate, isSagaKind } = await imp('saga-books.js');
 const S = await imp('saga-state.js'), { STANDS, SKY, stand, sky } = await imp('saga-places.js'), { G, V3 } = await imp('core.js');
-const { LOOKS } = await imp('people.js'), { VEH } = await imp('ships.js'), { WRITTEN } = await imp('saga.js'), saves = await imp('saves.js');
+const { LOOKS, makePerson } = await imp('people.js'), { VEH } = await imp('ships.js'), { WRITTEN } = await imp('saga.js'), saves = await imp('saves.js');
 const only = process.argv[2], ok = t => console.log('ok saga: ' + t);
 const cvDone = (picks = {}, resolution = 'open') => ({ v: 1, done: ['cv_arrivals', 'cv_kharuun', 'cv_elyndra', 'cv_chandra', 'cv_habes', 'cv_margin', 'cv_table', 'cv_lane'], picks, resolution });
 
@@ -25,6 +25,40 @@ const cvDone = (picks = {}, resolution = 'open') => ({ v: 1, done: ['cv_arrivals
   const read = new Set(['cv']); for (let grew = true; grew;) { grew = false; for (const b of BOOKS) if (!read.has(b.id) && b.needs.every(n => read.has(n))) { read.add(b.id); grew = true; } }
   assert.equal(read.size, BOOKS.length + 1);
   ok(`${BOOKS.length} books, ${KINDS.length} chapters, ${BOOKS.reduce((n, b) => n + b.chapters.reduce((m, c) => m + c.steps, 0), 0)} steps, all within reach of the Convergence`);
+}
+// Repeated narrative cast mounting must clean owned cloth/figure resources without
+// touching the templates used by subsequent actors. Count actual Three dispose events.
+{
+  const { releaseCampaignActor } = await imp('campaign-kit.js');
+  const { Group } = await import('three');
+  const root = new Group(), look = { ...LOOKS.marsh, coat: 0x5a6a6a, hero: true };
+  const survivor = makePerson(look);
+  root.add(survivor);
+  const shared = survivor.userData.j.head.children[0].geometry;
+  const material = survivor.userData.j.head.children[0].material;
+  let sharedDisposals = 0, materialDisposals = 0, disposals = 0, releases = 0;
+  shared.addEventListener('dispose', () => sharedDisposals++);
+  material.addEventListener('dispose', () => materialDisposals++);
+  for (let i = 0; i < 8; i++) {
+    const g = makePerson(look); root.add(g);
+    assert(g.userData.cloth, 'moving coat must own its clone');
+    const cloth = g.userData.j.hips.children[0].geometry;
+    assert.notEqual(cloth, survivor.userData.j.hips.children[0].geometry);
+    assert.equal(g.userData.j.head.children[0].geometry, shared, 'head remains shared');
+    cloth.addEventListener('dispose', () => disposals++);
+    // Witness the figure lease contract; this native harness does not stream a GLB.
+    assert(!g.userData.figure);
+    g.userData.figure = { release() { releases++; } };
+    releaseCampaignActor(g);
+    releaseCampaignActor(g);
+    assert.equal(root.children.length, 1);
+    assert.equal(g.parent, null);
+  }
+  assert.equal(disposals, 8); assert.equal(releases, 8);
+  assert.equal(sharedDisposals, 0); assert.equal(materialDisposals, 0);
+  releaseCampaignActor(survivor);
+  assert.equal(root.children.length, 0);
+  ok('8 cast mounts/releases: cloth disposed and figure lease released once, shared geometry/material retained');
 }
 // ---------------------------------------------------------------- the record
 {

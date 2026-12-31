@@ -6,7 +6,7 @@ import { G, V3 } from './core.js';
 import { audio } from './audio.js';
 import { groundAt, solid, zoneRoot } from './world.js';
 import { surfaceFor, orbitFor, destinationsFrom } from './universe.js';
-import { makePerson, animatePerson, LOOKS } from './people.js';
+import { makePerson, animatePerson, disposeHeroBlade, LOOKS } from './people.js';
 import { stand as standing, sky as openSky } from './saga-places.js';
 
 // Notices share their shapes and materials for the whole session; nothing here is made twice
@@ -17,6 +17,16 @@ export const wood = () => keep('wood', () => new THREE.MeshStandardMaterial({ co
 export const page = () => keep('page', () => new THREE.MeshStandardMaterial({ color: 0xe8dcc0, emissive: 0x6a4a20, emissiveIntensity: .35, roughness: .8 }));
 // a reading stand, waist high, with one sheet on it
 export const stand = () => { const g = new THREE.Group(); g.add(slab(.1, 1.02, .1, wood(), .51), slab(.5, .06, .4, wood(), .03), slab(.72, .05, .52, wood(), 1.06, .5), slab(.58, .02, .42, page(), 1.095, .5)); return g; };
+
+// Campaign cast can be rebuilt on every step, departure or retry. Keep the shared
+// figure templates, but release the same actor-owned resources as the prologue.
+export function releaseCampaignActor(g) {
+  if (g.userData.campaignReleased) return;
+  g.userData.campaignReleased = true;
+  g.removeFromParent();
+  disposeHeroBlade(g);
+  if (g.userData.cloth) g.userData.j?.hips?.children[0]?.geometry?.dispose();
+}
 
 export function createCampaignKit(H, { fits, settle, chosen, firm = () => false }) {
   const { step, kill, converse, choose, later, off, npcMark, uiOpen } = H;
@@ -68,7 +78,7 @@ export function createCampaignKit(H, { fits, settle, chosen, firm = () => false 
   // ---------------------------------------------------------------- people and papers, there only while the player is in their zone
   function actor(b, zone, pos, look, coat) {
     const g = makePerson({ ...LOOKS[look], coat }); g.position.copy(pos); zoneRoot(zone).add(g);
-    b.mount({ remove() { g.removeFromParent(); } });
+    b.mount({ remove() { releaseCampaignActor(g); } });
     return g;
   }
   const faceHero = (g, dt) => { const p = G.player.pos; if (p.distanceTo(g.position) > 60) return; g.rotation.y = Math.atan2(p.x - g.position.x, p.z - g.position.z); animatePerson(g, {}, dt); };

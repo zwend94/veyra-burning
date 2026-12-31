@@ -103,6 +103,7 @@ Rules that came out of the first passes: change words only, never structure, num
 
 ## 5. Left to verify
 
+- Campaign actor cleanup now releases actor-owned blade/figure resources and cloned cloth geometry. Eight native lifecycle cycles pass with shared templates intact; actual GPU residency and repeat natural transition measurements remain open.
 - Nobody has played it by hand. The browser tests put the player at each mark and hit enemies directly, so difficulty, flying time between marks, combat feel and reading pace are unjudged.
 - No physical phone or tablet, and no controller.
 - No visual review of where people stand and which way they face.

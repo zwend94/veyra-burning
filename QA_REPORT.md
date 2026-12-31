@@ -2,6 +2,8 @@
 
 VIII and IX takeover: `node tests/saga.mjs clock`, `node tests/saga.mjs heirs`, and the full native reader passed (all 13 post-Convergence books, 51 chapters, 296 declared steps). VIII exercises every answer over four readings; IX over six. This is deterministic source-level evidence, not rendered or natural gameplay acceptance. Both books have registered desktop route fixtures; IX has a third ending fixture.
 
+Campaign actor lifecycle: the campaign kit now removes mounted figures, releases owned blade/streamed figure resources through the existing prologue helper, and disposes only a per-instance animated cloth clone when present. Eight real Three.js synthetic cloth-rig mount/release cycles pass, including repeat release, exactly eight cloth disposal events and eight witnessed lease releases; the surviving cached head geometry and material receive zero disposal events. The mock lease does not measure actual GLB/GPU residency. Existing exact combined software Chromium attempts timed out before gameplay at the briefing click and page navigation; those are not passes. Earlier unreconciled Clock chapter 1 completed via the staged browser fixture, but is not exact combined acceptance.
+
 Software Chromium and Node only. Browser playthroughs teleport between marks and strike enemies directly: they prove logic, placement, saves and that every person can be reached, not the feel of flight or combat. No physical device.
 
 - `tests/saga.mjs`: 13-book contract, saved record and damage handling, every answer of every written book, and the register (112 existing missions with a disposition, 273 catalogue campaigns with a place).
