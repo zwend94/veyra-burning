@@ -161,11 +161,19 @@ function junction() {
 // Origin at the top: set it at the underside of a deck and let it run down.
 function pylon() {
   const k=kit('road-pylon','Road support pylon',71),{p}=k;
-  p.box(-4.2,4.2,-1.2,0,-1.3,1.3,SLATE,{bevel:.3});
-  p.prism('y',p.ngon(0,0,1.5,8),-22.8,-1.2,STONE,{caps:[false,false]});
-  p.box(-2.2,2.2,-24,-22.8,-2.2,2.2,DARK,{bevel:.4});
-  for(const y of [-7,-14]){p.prism('y',p.ngon(0,0,1.62,8),y,y+.45,DARK,{caps:[false,false]});}
-  p.quad([-.12,-18,1.45],[.12,-18,1.45],[.12,-3,1.45],[-.12,-3,1.45],TEAL,{bucket:GLOW});
+  // The repeated structural model stays within its original metropolitan budget:
+  // simplified plinth and cap fund an actual flared footing and service ladder.
+  p.box(-4.2,4.2,-1.2,0,-1.3,1.3,SLATE,{open:['+y']});
+  p.box(-2.6,2.6,-1.6,-1.2,-1.5,1.5,DARK,{open:['+y','-y']});
+  p.prism('y',p.ngon(0,0,1.5,8),-22.8,-1.6,STONE,{caps:[false,false]});
+  p.prism('y',p.ngon(0,0,2,8),-23.4,-22.8,STONE,{caps:[false,false]});
+  p.box(-2.2,2.2,-24,-23.4,-2.2,2.2,DARK,{open:['-y']});
+  for(const y of [-7,-14,-19])p.prism('y',p.ngon(0,0,1.62,6),y,y+.45,DARK,{caps:[false,false]});
+  // Face-on ladder uses two triangles per painted strip, not a beveled box per rung.
+  const strip=(x0,x1,y0,y1,both=false)=>p.quad([x0,y0,1.46],[x1,y0,1.46],[x1,y1,1.46],[x0,y1,1.46],DARK,{both});
+  for(const x of [-.36,.36])strip(x-.06,x+.06,-21,-3);
+  for(let y=-20;y<=-4;y+=2)strip(-.36,.36,y,y+.1,true);
+  p.quad([-.12,-18,1.55],[.12,-18,1.55],[.12,-3,1.55],[-.12,-3,1.55],TEAL,{bucket:GLOW});
   return k.w;
 }
 
@@ -189,12 +197,17 @@ function streetTree() {
   p.box(-1,1,0,.55,-1,1,STONE,{bevel:.14,open:['-y']});
   flat(p,-.82,.82,-.82,.82,.555,SOIL);
   p.prism('y',p.ngon(0,0,.13,6),.55,2.4,0x5a4232,{caps:[false,false]});
-  // Faceted crowns: two rings and two tips each.
+  // Keep dense street plantings inside the original repeated-asset budget.
+  // Irregular seven-sided crown belts, differentiated color and underside
+  // shading supply depth without adding a third ring to every crown.
+  const LEAF_D=0x3d6540;
   for(const [x,y,z,r,c] of [[0,3.1,0,1.15,LEAF],[.55,3.7,.2,.8,LEAF_B],[-.5,3.55,-.3,.75,LEAF_B],[0,4.2,-.05,.6,LEAF]]){
     const ring=(dy,s)=>Array.from({length:7},(_,i)=>{const a=Math.PI*2*(i+rnd()*.35)/7,q=r*s*(.85+rnd()*.3);return [x+Math.cos(a)*q,y+dy,z+Math.sin(a)*q];});
     const lo=ring(-r*.28,.95),hi=ring(r*.3,.8),top=[x,y+r*.75,z],bottom=[x,y-r*.65,z];
     for(let i=0;i<7;i++){const j=(i+1)%7;
-      p.quad(lo[j],lo[i],hi[i],hi[j],c);p.quad(hi[j],hi[i],top,top,c,{shade:1.2});p.quad(lo[i],lo[j],bottom,bottom,c,{shade:.65});}
+      p.quad(lo[j],lo[i],hi[i],hi[j],c,{shade:i%3===0?.88:1.04});
+      p.quad(hi[j],hi[i],top,top,c,{shade:1.2});
+      p.quad(lo[i],lo[j],bottom,bottom,LEAF_D,{shade:.78});}
   }
   return k.w;
 }

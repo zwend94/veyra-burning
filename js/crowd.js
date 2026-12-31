@@ -64,6 +64,12 @@ export function populate(pl) {
     const person = pl.people[pl.people.length - 1]; seedCivilianRoutine(plan, person, i); arm(person);
   }
 }
+// A ship's hand at a fixed post. They draw with the townsfolk, so they cost no extra mesh or draw call.
+export function addStation(pl, { name, job, x, y, z, yaw = 0, seed = 1, coat }) {
+  const r = rng(seed), sp = r() < .5 ? 'human' : SP[1 + Math.floor(r() * 3)];
+  const a = { sp, name, species: sp, job, place: pl.id, n: 0, to: 0, x, y, z, ox: 0, oz: 0, sx: 0, sz: 0, yaw, v: 0, ph: r() * 6, wait: 0, sk: pick(SKIN[sp], r), co: coat ?? pick(COAT, r), lg: pick(LEG, r), robe: false, h: .96 + r() * .08, k: 0, scare: 0, stationary: [x, y, z] };
+  arm(a); (pl.people ||= []).push(a); return a;
+}
 export function addNamed(pl) {
   for (const n of pl.npcs) { if (G.npcs[n.id]?.group) continue; const g = makePerson(LOOKS[n.id] || LOOKS.rebel); g.position.set(n.x, n.y, n.z); g.rotation.y = n.yaw || 0; roots[pl.zone].add(g); G.npcs[n.id] = { id: n.id, group: g, pos: V3(n.x, n.y, n.z), yaw: n.yaw || 0, place: pl.id, zone: pl.zone, talk: 0 }; armNamed(G.npcs[n.id]); if (PERFORMERS[n.id]) g.userData.perform = createPerformer(PERFORMERS[n.id]); }
 }

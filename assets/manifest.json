@@ -24,6 +24,11 @@
       "sha256": "d4013b78aeb40d6245e308d1c9555b0746a6f53c4b1f3e41fb0bf0bd7e1dcdbd"
     },
     {
+      "file": "manifest-wall-fittings.json",
+      "bytes": 32197,
+      "sha256": "830ba190a70241f5d4c955d2d4a879d7259b1beec4d1fc7d081612ae7bc017c1"
+    },
+    {
       "file": "manifest-workshop-props.json",
       "bytes": 263007,
       "sha256": "baab137e9e5cd9285353ee17265e6ebca89ee8a30a1795cb59fc987296d09f6a"
@@ -31,8 +36,8 @@
   ],
   "index": {
     "file": "catalogue-index.json",
-    "bytes": 5548,
-    "sha256": "70c57d009fb24f5a4bc738576b2b808f82415cd313a4e0be179f5b861c654fbc"
+    "bytes": 5681,
+    "sha256": "0ad6f2578e7e8def1b30c387d5850cde486a1b2ac0ff23579bdf12c8ea909974"
   },
   "assets": [
     {
@@ -986,8 +991,8 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-city-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
-      "bytes": 4620,
-      "sha256": "5bc24023c20d3e4ba226f0b8318fa84999ebaf25c8cc27a1545ed263784c7fa1",
+      "bytes": 5424,
+      "sha256": "5d9361e95e694f363aa998d84525929041e1a8127220c5d5c93f26657c174f8c",
       "triangles": 138,
       "draws": 2,
       "dimensionsM": [
@@ -1080,8 +1085,8 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-city-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-city-assets.mjs",
-      "bytes": 5124,
-      "sha256": "778dae42472b37ef6e87207279a91ff7288c7867507b1f1b64a9a64a3239c3f8",
+      "bytes": 5764,
+      "sha256": "7136f0873ad2fef85f67fd3b79e3c419db1ca1c1433d124c50863c2349a01321",
       "triangles": 156,
       "draws": 1,
       "dimensionsM": [
@@ -1226,9 +1231,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-kharuun-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
-      "bytes": 10772,
-      "sha256": "b72ac4facb67fbd545b9ab0fddf0cb1ee727fd881ef92cc26bcb6fbad69b970f",
-      "triangles": 252,
+      "bytes": 16284,
+      "sha256": "eb2b4c3fcd80aca4749bb78f67f3fe1cf47a1156d3b06bdd007ccd23e5ec924a",
+      "triangles": 436,
       "draws": 3,
       "dimensionsM": [
         2.2,
@@ -1278,9 +1283,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-kharuun-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
-      "bytes": 9396,
-      "sha256": "d500fa1caab8f1fb351db0783adfdd2f0e52e1fcb504206acec1e46b0ff28010",
-      "triangles": 204,
+      "bytes": 11604,
+      "sha256": "39bbc9feb677ab441c603abe2bd1a0c8d4335b7daa0b25c11db4dd9dce50d6d1",
+      "triangles": 252,
       "draws": 2,
       "dimensionsM": [
         2.6,

@@ -1,7 +1,7 @@
 // The first owned capital is a bounded orbital facility, not a surface craft.
 // Uses the existing procedural dock, chart, crowd, collision, and boarding
 // interfaces. Geometry ownership is local; shared materials are never disposed.
-import { G, THREE, V3 } from './core.js';
+import { G, THREE, V3, scratchKits } from './core.js';
 import { zoneRoot, addProvider } from './world.js';
 import { orbitFor, destinationsFrom } from './universe.js';
 import { KPOS } from './khland.js';
@@ -9,19 +9,22 @@ import { CENTER as ECENTER } from './elyndra-data.js';
 import { CENTER as CCENTER } from './chandra-data.js';
 import { HPOS } from './habes-data.js';
 import { buildCapital } from './capitals.js';
+import { releaseMesh } from './hull-stream.js';
 import { makeDockPlace, chartFacility } from './orbit-facilities.js';
 import { linkNodes, populate } from './crowd.js';
-import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, CAPITAL_ZONES, capitalLockerAccess } from './capital-state.js';
+import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, CAPITAL_ZONES, capitalLockerAccess, capitalPaint, capitalOrbitAnchor, capitalMooring, moorCapital, CAPITAL_MOOR_RANGE } from './capital-state.js';
 import { capitalDefinition } from './capital-catalog.js';
+import { builderName } from './capital-hulls.js';
+import { createCapitalServices, paintCapitalHull } from './capital-services.js';
 
 export const SENTINEL_POSITION = Object.freeze([-6800,1800,-6200]);
-const builders = {sentinel:'ownedSentinel',wayfarer:'ownedWayfarer',bastion:'ownedBastion',resolute:'ownedResolute'};
 const offset=(p,x,y,z)=>Object.freeze([p[0]+x,p[1]+y,p[2]+z]);
 const anchors=Object.freeze({space:SENTINEL_POSITION,'kharuun-orbit':offset([KPOS.x,KPOS.y,KPOS.z],-9600,1800,9500),'elyndra-orbit':offset(ECENTER,-11200,2200,12800),'chandra-orbit':offset(CCENTER,-11600,2100,12400),'habes-orbit':offset(HPOS,-11600,2300,12300)});
-export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
-  const d = capitalDefinition(id), builder = builders[id];
-  if (!d || typeof builder !== 'string'||!CAPITAL_ZONES.includes(zone)) return null;
-  const b = buildCapital(builder), pos = V3(...anchors[zone]), group = new THREE.Group();
+const anchorOf=zone=>anchors[zone]||capitalOrbitAnchor(zone);
+export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE,mooring=[0,0]) {
+  const d = capitalDefinition(id);
+  if (!d||!CAPITAL_ZONES.includes(zone)) return null;
+  const b = scratchKits(() => buildCapital(builderName(id))), pos = V3(...anchorOf(zone)).add(V3(mooring[0],0,mooring[1])), group = new THREE.Group();
   group.position.copy(pos); group.add(b.fore,b.aft);
   group.traverse(m => { m.castShadow = false; });
   const boxes = b.boxes.map(k => ({...k,x0:k.x0+pos.x,x1:k.x1+pos.x,y0:k.y0+pos.y,y1:k.y1+pos.y,z0:k.z0+pos.z,z1:k.z1+pos.z}));
@@ -30,18 +33,19 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
   const f = new THREE.Mesh(new THREE.PlaneGeometry(90,26),new THREE.MeshBasicMaterial({color:0x40c8d0,transparent:true,opacity:.13,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));
   f.position.set(x,y+13,z); group.add(f);
   boxes.push({x0:pos.x+x-46,x1:pos.x+x+46,y0:pos.y+y-1,y1:pos.y+y+28,z0:pos.z+z,z1:pos.z+z+1.5,foot:true});
-  const def = { type:d.tier, name:d.name+' • your ship', p:[...anchors[zone]], fac:'civil',blurb:`Your private ${d.tier}. Dock your ordinary spacecraft, visit the bridge or use the hangar.` };
+  const def = { type:d.tier, name:d.name+' • your ship', p:pos.toArray(), fac:'civil',blurb:`Your private ${d.tier}. Dock your ordinary spacecraft, visit the bridge or use the hangar.` };
   const cap = { id:CAPITAL_BERTH,ownedHull:id,name:def.name,type:d.tier,faction:'civil',group,fore:b.fore,aft:b.aft,boxes,defs:[],subs:[],dock:b.dock,pos,r:b.r,length:b.length,alive:true,shielded:false,locked:false,dying:0 };
-  const pl = makeDockPlace(zone,CAPITAL_BERTH,cap,def,{folk:5,seed:831,lampColor:0x98e6d3});
+  const pl = makeDockPlace(zone,CAPITAL_BERTH,cap,def,{folk:b.dock.rooms?6+b.dock.rooms.length*2:5,seed:831,lampColor:0x98e6d3});
   // Only the extended authored deck opts into actual room/corridor rectangles.
   if(b.dock.areas)pl.contains=p=>b.dock.areas.some(a=>{const x=p.x-pos.x,y=p.y-pos.y,z=p.z-pos.z;return x>a.x0-1&&x<a.x1+1&&y>a.y0-4&&y<a.y1+1&&z>a.z0-1&&z<a.z1+1;});
   if(b.dock.lamps)pl.lamps.push(...b.dock.lamps.map(([x,y,z,c])=>[x+pos.x,y+pos.y,z+pos.z,c]));
   // Existing standard rooms and corridors support a connected crowd graph.
   pl.links=linkNodes(pl.nodes,pl.boxes.filter(k=>Math.abs(k.y0-pl.y)<40),90);
   populate(pl);
-  return { id,cap,def,pl,dispose() {
-    group.removeFromParent();
-    group.traverse(o=>{o.geometry?.dispose();});
+  // Older decks have no office marker of their own; it sits beside the first room's starboard console.
+  pl.spots.briefCapitalOffice ||= V3(pos.x+x+9.2,pl.y,pos.z+z-115);
+  return { id,cap,def,pl,palette:b.palette,distanceDetail:b.distanceDetail,dispose() {
+    releaseMesh(group);
     f.material.dispose();
   }};
 }
@@ -49,7 +53,7 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE) {
 // Called before saved-place lookup and on zone entry/exit. Keeps one berth
 // alive iff the owning campaign is viewing its selected orbit; no resources
 // from persistent ownership are mounted in another planetary zone.
-export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CAPITAL_HOME_ZONE),onHangar=()=>{},onNavigate=()=>{},onRest=request=>import('./capital-rest.js').then(m=>request.valid()?m.restAboard(request):false),onClear=()=>{}}) {
+export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CAPITAL_HOME_ZONE),onHangar=()=>{},onNavigate=()=>{},onHelm=()=>{},onRest=request=>import('./capital-rest.js').then(m=>request.valid()?m.restAboard(request):false),onClear=()=>{}}) {
   let current=null, handles=[], removeProvider=null, registry=null;
   function clear() {
     if (!current) return;
@@ -66,12 +70,12 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     clear();
     if(!id)return true;
     const local=zone===CAPITAL_HOME_ZONE?caps:orbitFor(zone)?.capitals?.();
-    if(!local||Object.hasOwn(local,CAPITAL_BERTH)||!anchors[zone])return false;
+    if(!local||Object.hasOwn(local,CAPITAL_BERTH)||!anchorOf(zone))return false;
     // Future orbit content must not silently overlap a reserved approach.
-    const center=V3(...anchors[zone]);
+    const center=V3(...anchorOf(zone));
     if(Object.values(local).some(c=>c?.pos&&center.distanceTo(c.pos)<(c.r||500)+1800))return false;
     if(destinationsFrom(zone).some(p=>center.distanceTo(p.center)<p.entryRadius+1800))return false;
-    current=createCapitalBerth(id,zone);
+    current=createCapitalBerth(id,zone,capitalMooring(state));
     if(!current)return false;
     registry=local;registry[CAPITAL_BERTH]=current.cap;
     if(zone===CAPITAL_HOME_ZONE)definitions[CAPITAL_BERTH]=current.def;
@@ -87,7 +91,15 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     };
     add('briefCapitalHangar',`Open your ${current.cap.type} hangar`,onHangar);
     add('briefCapitalNav','Plot a capital passage',onNavigate);
+    // Only the authored bridges have a separate helm; older decks take the helm from navigation.
+    if(current.pl.spots.briefCapitalHelm)add('briefCapitalHelm','Take the helm',onHelm);
     const mounted=current;
+    const aboard=createCapitalServices({hull:id,cap:mounted.cap,pl:mounted.pl,palette:mounted.palette,state,
+      live:()=>current===mounted&&state.zone===zone&&state.mode==='foot'&&capitalLockerAccess(state)===mounted.id});
+    for(const [key,[label,f]] of Object.entries(aboard.services))if(mounted.pl.spots[key])add(key,label,f);
+    const paint=capitalPaint(state,id);
+    if(paint!=='yard')paintCapitalHull(mounted.cap,mounted.palette.a,paint);
+    aboard.muster();
     add('briefCapitalBunk','Rest in your bunk',()=>{
       const flags=state.flags,player=state.player,point=mounted.pl.spots.briefCapitalBunk;
       // Bind this exact live mount and request before the asynchronous import.
@@ -123,5 +135,31 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     try {if(sync(zone))return true;}catch{}
     clear();state.flags.capitalFleet=before;sync(from);return false;
   }
-  return {sync,clear,purchase,deploy,relocate,chart(zone){return current?.pl.zone===zone&&zone!==CAPITAL_HOME_ZONE?chartFacility(CAPITAL_BERTH,current.cap,current.def):null;},get berth(){return current;}};
+  // May the ship stand at this offset from its anchor? Keeps clear of the orbit's other hulls and worlds.
+  function canMoor(x,z) {
+    if(!current||!(Math.hypot(x,z)<=CAPITAL_MOOR_RANGE))return false;
+    const home=V3(...anchorOf(current.pl.zone)),at=home.clone().add(V3(x,0,z)),r=current.cap.r;
+    return Object.entries(registry).every(([key,c])=>key===CAPITAL_BERTH||!c?.pos||at.distanceTo(c.pos)>=Math.min(home.distanceTo(c.pos),(c.r||500)+r+300))&&
+      destinationsFrom(current.pl.zone).every(p=>at.distanceTo(p.center)>=p.entryRadius+1800);
+  }
+  // Rebuild the berth where the helm left it, so collision, pads and spots agree with the hull.
+  function moor(x,z) {
+    if(!canMoor(x,z))return false;
+    const zone=current.pl.zone,before=state.flags.capitalFleet;
+    if(!moorCapital(state,x,z))return false;
+    clear();
+    try{if(sync(zone))return true;}catch{}
+    clear();state.flags.capitalFleet=before;sync(zone);return false;
+  }
+  function updateDetail(eye, quality) {
+    if (!current?.distanceDetail?.length || current.pl.zone !== state.zone) return;
+    const { cap, distanceDetail } = current;
+    const threshold = cap.r + (quality === 0 ? 400 : 900);
+    const near = eye.distanceToSquared(cap.pos) <= threshold * threshold;
+    for (const { geometry, baseCount } of distanceDetail) {
+      const count = near ? Infinity : baseCount;
+      if (geometry.drawRange.count !== count) geometry.setDrawRange(0, count);
+    }
+  }
+  return {sync,clear,purchase,deploy,relocate,canMoor,moor,updateDetail,chart(zone){return current?.pl.zone===zone&&zone!==CAPITAL_HOME_ZONE?chartFacility(CAPITAL_BERTH,current.cap,current.def):null;},get berth(){return current;}};
 }

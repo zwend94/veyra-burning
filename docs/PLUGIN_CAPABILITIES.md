@@ -60,7 +60,7 @@ authorized their use. No paid call was made.
 | Tool | Actual result |
 |---|---|
 | Blender 4.2.23 LTS | Downloaded from download.blender.org (sha256 checked), run headless: 36 production GLBs through `tools/intake/blender.py`. |
-| Poly Haven public API | 12 CC0 models at 1k, pinned by sha256 in `tools/intake/polyhaven-lock.json`. |
+| Poly Haven public API | 12 CC0 models at 1k, pinned by sha256 in `tools/intake/polyhaven-lock.json`; 7 building parts pinned in `tools/fittings/polyhaven-lock.json`. |
 | Three.js 3D Viewer `learn_threejs` | Returns r181 basics; the game vendors r170. Nothing adopted from it. |
 | Meshy skill | Needs a browser sign-in this session does not have; not used. |
 | fal, Magnific | No tools exposed to this session; not used. |
@@ -82,6 +82,10 @@ exposed to this session; not used. No paid service was called.
 ## World craft run — 2026-12-30 (PR #513)
 
 fal and Magnific were not among this session's tools, and no paid generation was approved (Meshy needs spend), so the twelve models were authored in the already approved Blender 4.2.23 LTS route (`tools/blender/worlds.py`). No provider output, credits or account access to report. The eight Kharuun models that followed the same day (`tools/blender/kharuun.py`) took the same route. Twelve furnishings then came from Poly Haven (CC0) through `tools/intake/`; its API and file downloads answered from this session, while kenney.nl, poly.pizza and itch.io refused (403).
+
+## Capital fleet run — 2026-12-30 (PR #531)
+
+fal, Magnific and Blender were not available to this session; no paid call was made. Ship interiors and fittings are native geometry ([justification](ASSET_UTILIZATION.md#free-resource-justification-capital-fittings)). Subagents: two Haiku scouts for history and free assets, one `visual-critic` review of Low-quality captures.
 
 ## Historical audit — 2026-12-27
 

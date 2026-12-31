@@ -275,6 +275,7 @@ export function buildDistrict(def,{surfaceRoads=false,railOpenings=null}={}) {
     F.b(0, 0, w + 0.3, d + 0.3, 0, 0.45, 0x35302e); F.b(0, 0, w + 0.5, d + 0.5, 4.4, 4.9, trim);
     F.b(0, 0, w + 0.8, d + 0.8, low, low + 0.6, trim); F.b(0, 0, w2 + 0.8, d2 + 0.8, h, h + 0.8, trim);
     const ledge = id === 'court' ? 0 : between(9, 15);
+    masses.at(-1).ledge = ledge;
     if (ledge) for (let y = 5 + ledge; y < low - 4; y += ledge) F.b(0, 0, w + 1, d + 1, y, y + 0.3, trim);
     const floor = id === 'court' ? 5 : 3.8, lit = pk(S.win);
     for (let f = 0; f < 4; f++) {

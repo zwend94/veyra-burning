@@ -17,6 +17,9 @@ import { openPhoto } from './photo.js';
 import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from './city.js';
 import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, caps, CAPS, BELT, killCap, reviveCap, PC, PR, fleetDetail } from './space.js';
 import { createCapitalFacility } from './capital-facility.js';
+import { createCapitalHelm } from './capital-helm.js';
+import { installOrbitPackage } from './orbit-content.js';
+import { ORBIT_PACKAGES } from './orbit-packages.js';
 import { buildCapital } from './capitals.js';
 import { configureWritRuntime, sync as syncWrit, WRIT } from './open-muster.js';
 import { CAPITAL_HOME_ZONE, CAPITAL_BERTH, CAPITAL_ZONES, capitalLocation } from './capital-state.js';
@@ -174,6 +177,8 @@ async function buildPlaces() {
   // last, so the seeded finds and loose things of every earlier place stay where they were
   bootMsg('Convening the Assembly'); await rest(); G.places.push(...buildMetroPlaces()); setMetroCourt(G.places.find(p => p.id === 'court').boxes);
   G.places.push(...buildConcordRows(), buildDrainRoad()); keepBack(); // the inhabited road between Halden and the quarter
+  // Added after every earlier place, so their seeded finds and hull tints are unchanged.
+  for (const pkg of ORBIT_PACKAGES) installOrbitPackage(pkg);
   haldenSanctuary=createHaldenSanctuary();
   for (const id in G.npcs) G.npcs[id].name = NAMES[id] || G.npcs[id].name || G.npcs[id].id;
 }
@@ -214,7 +219,8 @@ const placeAt = p => G.places.find(k => inside(k, p));
 
 // ------------------------------------------------------------ engine services
 G.handles = []; G.last = 'halden'; G.lastZone = 'city'; G.crowdPlace = () => active; let rings = [];
-const ownedCapital = createCapitalFacility({caps,definitions:CAPS,onHangar:()=>G.api.hangar('fleet'),onNavigate:openCapitalNavigation,onClear:cap=>fleetDetail.drop(cap)});
+const ownedCapital = createCapitalFacility({caps,definitions:CAPS,onHangar:()=>G.api.hangar('fleet'),onNavigate:openCapitalNavigation,onHelm:startCapitalHelm,onClear:cap=>fleetDetail.drop(cap)});
+const capitalHelm = createCapitalHelm({facility:ownedCapital,input:inp,hit,settle:v=>{sync(v);setBox(v);},onDone:endCapitalHelm});
 configureWritRuntime({C:{buildCapital},S:{caps,CAPS,fleetDetail},O:{makeDockPlace},K:{linkNodes,populate},W:{zoneRoot}});
 const ringG = new THREE.TorusGeometry(17, .7, 8, 40), ringM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffa53d).multiplyScalar(2) }), ringM2 = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x2f8f8a).multiplyScalar(1.1) });
 const beaconG = new THREE.CylinderGeometry(.5, .5, 60, 8, 1, true).translate(0, 30, 0), beaconM = new THREE.MeshBasicMaterial({ color: 0xffa53d, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), beacon = new THREE.Mesh(beaconG, beaconM); scene.add(beacon); beacon.visible = false;
@@ -500,12 +506,28 @@ async function crossing(route) {
     if (faded) ui.fade(false, .7);
   }
 }
+const capitalReady=()=>P.alive&&!prologue.active&&!G.crossing&&G.mode==='foot'&&G.zone===capitalLocation(G)&&placeAt(P.pos)?.id===CAPITAL_BERTH;
+function startCapitalHelm() {
+  if(!capitalReady()||G.api.busy()||!capitalHelm.start())return false;
+  releaseAll();P.body.v.set(0,0,0);
+  P.rig.visible=false;ui.prompt(prompted=(inp.touch?'':'E ')+'Hold position here');
+  return true;
+}
+function endCapitalHelm(moved,lost) {
+  releaseAll();P.rig.visible=true;prompted=null;ui.prompt(null);
+  if(lost)return;
+  const point=ownedCapital.berth?.pl.spots.briefCapitalHelm||ownedCapital.berth?.pl.spots.briefCapitalNav;
+  if(!point)return;
+  placePlayer(point.x,point.y,point.z,0);G.last=CAPITAL_BERTH;G.lastZone=G.zone;
+  if(moved){save();ui.toast('Holding the new position.','info');}
+}
 function openCapitalNavigation() {
   const from=capitalLocation(G),targets=chartedPlanetsFrom(from).map(p=>p.orbit).filter(z=>z!==from&&CAPITAL_ZONES.includes(z));
-  if(!targets.length||G.zone!==from||G.mode!=='foot'||placeAt(P.pos)?.id!==CAPITAL_BERTH)return;
-  const tier=ownedCapital.berth?.cap.type==='frigate'?'frigate':'corvette';
+  if(G.zone!==from||G.mode!=='foot'||placeAt(P.pos)?.id!==CAPITAL_BERTH)return;
+  const tier=ownedCapital.berth?.cap.type||'ship';
   ui.choose({name:'Capital navigation',sub:'Bridge passage',text:`The ${tier} carries your docked spacecraft. Choose a registered private berth; there is no reward or cabin fee.`,opts:[
     ...targets.map(target=>({t:'Jump to '+orbitFor(target).name,f:()=>{setTimeout(()=>travelOwnedCapital(target),0);}})),
+    {t:'Take the helm',note:'Move the ship around this orbit',f:()=>{setTimeout(startCapitalHelm,0);}},
     {t:'Remain here'}
   ]});
 }
@@ -532,7 +554,7 @@ async function travelOwnedCapital(target) {
     v.zone=target;v.pos.set(pad.x,pad.y+v.D.rest,pad.z);v.vel.set(0,0,0);v.thr=0;
     zoneRoot(target).add(v.group);sync(v);setBox(v);
     placePlayer(point.x,point.y,point.z,0);G.last=CAPITAL_BERTH;G.lastZone=target;save();
-    ui.banner(orbitFor(target).name,`Private ${old.cap.type==='frigate'?'frigate':'corvette'} passage complete`);return true;
+    ui.banner(orbitFor(target).name,`Private ${old.cap.type} passage complete`);return true;
   }catch(error){
     if(relocated&&G.flags===origin.flags){
       // A destination lifecycle failure must not strand the player, ship or
@@ -935,6 +957,9 @@ export function step(dt) {
     pollInput(dt, G.mode === 'fly'); const open = ui.isOpen(); if (wasOpen && !open) lock(); wasOpen = open; G.safe = open; if (open) { inp.x = inp.y = inp.lx = inp.ly = 0; clearEdges(); }
     if (prologue.active && G.crossing) clearEdges();
     if (hit('menu')) return openPause(); if (hit('map')) return openMap(); if (hit('char')) return openChar(); if (!prologue.active) { if (hit('call')) callShip(); quickTick(hit('quick'), hit('quick2'), hit('quick3')); }
+    // At a capital's helm the pilot's body stays put; only the ship and camera move.
+    if (capitalHelm.active) { if (!open) capitalHelm.step(dt); }
+    else {
     updatePlayer(dt); metroRide(); updateApronTransit(P.pos); updateCityTransport(P.pos, dt); callTick(dt); const spent = tickBuffs(dt); if (spent) { applyStats(); ui.toast(`Worn off: ${spent}`, 'info'); }
     const shown=nearIt,it = P.alive && !open ? (prologue.active ? prologue.interaction() : interaction()) : null, tx = it ? (it.no ? it.t : (inp.touch ? '' : 'E ') + it.t) : null; if (tx !== prompted) { prompted = tx; ui.prompt(tx); } nearIt = it;
     if (hit('act') && P.alive && !open) { const action=prologue.active?it:displayedInteraction(shown,it); if(action?.f){audio.sfx('ui'); const k=nearKind(action); if(k&&!prologue.active)coachDid(k); action.f();} }
@@ -946,8 +971,9 @@ export function step(dt) {
     else { updateSignatures(dt); updateCompanions(dt); missions.update(dt); if (campaignFilm.active) return; updateFinds(); updateLoose(dt); updateWildlife(dt); updateLiberation(dt); updateStorefronts(cam.position, dt); updateSafehouses(dt); updateInteriors(dt); ambient(dt); }
     // The prologue uses ship, combat and wind effects, without a new score.
     if (!prologue.active) musicTick(dt);
+    }
   }
-  updateCrowd(P.pos, dt); camera(dt); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
+  const helmed = capitalHelm.view(cam); if (!helmed) camera(dt); updateCrowd(helmed ? cam.position : P.pos, dt); cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   if (G.zone === 'city') { haldenSanctuary?.update(title?0:dt,cam.position); publicExhibition?.update(dt,cam.position); updateMetro(cam.position, dt); updateSurfaceRoads(cam.position); streamCity(cam.position); updateTraffic(cam.position, dt); updateAloft(cam.position, dt); updateSilt(cam.position, dt); updateDeeps(cam.position, dt); updateDeepLevels(cam.position, dt); updateFootings(cam.position, title ? 0 : dt); updateTrials(); } else {orbitFor(G.zone)?.update?.(dt, cam.position);if(G.zone!=='space'){const berth=ownedCapital.berth;fleetDetail.update(berth?.pl.zone===G.zone?{[CAPITAL_BERTH]:berth.cap}:{},cam.position);}}
   if(!title&&!prologue.active)haldenSanctuary?.routeUpdate();
   localCampaignFor(G.zone)?.update?.(title ? 0 : dt, cam.position);
@@ -976,6 +1002,7 @@ function draw() {
   // Compact city LOD is tied to the actual render camera, including aerial
   // and cinematic views; do not change simulation or original hulls.
   if(G.zone==='city'&&!preludeFilm)applyCompactCityLOD({places:G.places,vehicles:G.vehicles,vehicle:G.veh,eye:cam.position,quality:G.quality,height:renderer.domElement.clientHeight||innerHeight,fov:cam.fov});
+  ownedCapital.updateDetail(cam.position, G.quality);
   renderer.info.reset();
   if (campaignFilm.active) {
     const shot = campaignFilm.update(0,cam.aspect,reduceSceneMotion.matches);

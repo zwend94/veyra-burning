@@ -1,5 +1,9 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Chandra narrative and relationship continuation — draft PR #536, 2026-12-30
+
+Eleven remembering contacts, The Next Delivery (three claims and four remedies), two personal accounts, the public record and Sevenbridge promise follow-up extend the existing civic campaign without changing existing stage IDs or the save format. Source reconciles mechanically with the three owner-merged releases (#527, #531, #535); see [Chandra](docs/CHANDRA.md#after-the-hearing-people-pumps-and-the-public-record) and [QA](QA_REPORT.md#chandra-narrative-continuation--2026-12-30). Independent touch continuation and combined native story, Sevenbridge, package and save tests pass; combined desktop/touch exact-browser results and current CI are pending. Keep draft until ready. Physical-device, full opening-to-hearing natural play and independent visual/hardware evidence remain separate.
+
 ## Universal interactive transport, open PR #530, 2026-12-30
 
 Reconciled the existing `claude/sweet-galileo-1xreti` branch (previous head `033fb054`) with main through funding hotfix #534. Changelog conflict preserves both features; neither funding nor transport behavior was altered. Native `tests/transport.mjs` and `tests/playtest-funding.mjs` passed on the combined working tree. Previous author evidence and remaining R-items are in [transport](docs/TRANSPORT.md) and [QA](QA_REPORT.md#universal-interactive-transport--2026-12-30). The 39 classified rows include 22 live ground/hover models, 21 placed drivable ground/hover instances, 15 restricted/story entries and 33 separately audited native types (counts overlap; not additive). Author also tested two hireable flyers and a metro lane car. The branch is not integrated or deployed. Follow-up corrects stale copied boarding handles, reboarding the same active hire without another fee, existing compatible model quality swaps, lease disposal, and Ashwater zone-local truck promotion. Native lifecycle negative control reproduced the original moved-handle failure, then passed with the correction. Actual 844×390 touch hire/drive/exit/reboard now passes; targeted native ten suites pass. Exact desktop/phone budgets and Ashwater high-detail browser witness remain pending.
@@ -22,6 +26,21 @@ The following exact previous snapshots are retained as historical evidence, not 
 
 # Current verified takeover handoff — 2026-12-29
 
+## Capital fleet and civilian orbits, PR #531, draft, 2026-12-30
+
+Branch `claude/quirky-clarke-h9oy3x`; not merged or deployed. Implemented and integrated on the branch: the eleven remaining capital hulls (all fifteen now playable), shipboard crew, stores and upkeep, helm control, and a civilian station package in each of the five orbits. Start with [capital ships](docs/CAPITAL_SHIPS.md) and [orbit packages](docs/FLEET_ORBIT.md#civilian-orbit-packages-all-five-orbits); evidence in [QA](QA_REPORT.md#capital-fleet-and-civilian-orbits--2026-12-30).
+
+- **Integrator:** `js/main.js`, `js/universe.js` (`extendOrbit`), `tests/suite.cjs` and `tools/ci-plan.cjs` are shared files.
+**Remaining acceptance:**
+
+1. Capture every hull and station at quality 0, phone and desktop, and check them: the last fixes have never been looked at.
+2. Get a new independent review against the [Low standard](docs/VISUAL_STANDARDS.md#low-minimum-fidelity-permanent). The last one failed ([findings](QA_REPORT.md#capital-fleet-and-civilian-orbits--2026-12-30)). Fix what it finds, or record owner-approved exceptions.
+3. Measure draws, triangles, geometry, textures and heap aboard all eleven new hulls, desktop and phone. Nothing has been measured on the current geometry. Attribute buffers leave little room: the largest hull is 7.70 of 8 MB.
+4. Re-run the full `node-` suite, then `capital-large`, `capital-resolute`, `capital-fleet`, budgets, `quality.cjs` and `gfx.cjs`.
+5. Current main includes #534 and #530 and is integrated into this branch. #527 remains an open, separate building-kit PR.
+6. Run the new desktop purchase, boarding, walking, storage, Continue and departure cases for the other ten hulls. Review the hulls’ distance-based detail and each station’s distinct working equipment on its shared dock core. Exterior detail uses the existing batches; no additional instancing path was introduced.
+7. Owner visual review, pad input and a physical phone.
+
 ## Material pipeline, 2026-12-30
 
 Draft PR #515 (`feature/material-production`): original material recipes and three native examples, not merged or deployed. Merge steps for the integration coordinator are in the PR description. How to extend it, costs and limits: [material pipeline](docs/MATERIAL_PIPELINE.md). Open: owner visual review and physical devices.
@@ -42,7 +61,16 @@ Ready to integrate: art only, 32 rebuilt GLBs (eight figures, four tiers) and th
 `js/district-facades.js` (towers and halls) and `js/district-works.js` (prison, port, foundry, wreck, pier) give ten districts their own architecture while the camera is near. How it works, how to add a style and mistakes to avoid: [Urban kit](docs/URBAN_KIT.md#near-facades). Evidence: [QA, towers](QA_REPORT.md#near-facades-in-five-veyra-districts--2026-12-30) and [QA, the rest](QA_REPORT.md#near-facades-in-the-other-five-districts--2026-12-30).
 
 - **Not covered:** Halden Terrace has its own permanent kit, and the Hollow has no look to build from. The seeded city between districts is unchanged.
-- **If a triangle budget fails in the city:** lower `CAP` in `js/district-facades.js`. A building that does not fit is left plain, and `node-district-facades` then says so.
+- **Free building parts:** `js/wall-fittings.js` copies seven CC0 models onto the walls of six of these districts (#527). An eighth, an extractor fan, was left out: thinned, its blades broke into shards. How to place more: [fittings](tools/fittings/README.md#placing-them). Evidence and limits: [QA](QA_REPORT.md#free-building-parts-on-veyras-walls--2026-12-30). No physical device or graphics card check. Not yet merged: `surface-anchorage-glass` is flaky on the branch and the cause is not known.
+- **If a triangle budget fails in the city:** lower `CAP`, or `FIT` for the free parts, in `js/district-facades.js`. A building that does not fit is left plain, and `node-district-facades` then says so.
+
+### Continuation prompt for Dot
+
+> Resume [#527](https://github.com/zwend94/veyra-burning/pull/527) and then [#535](https://github.com/zwend94/veyra-burning/pull/535) in their existing branches and separate worktrees. Read `AGENTS.md`, the Low visual standard and the [wall-fitting QA evidence](QA_REPORT.md#free-building-parts-on-veyras-walls--2026-12-30). Confirm exclusive merge ownership with Dot and obtain the owner's merge authorization. Fetch both existing branch heads and actual main before each integration.
+>
+> Start with #527. The seven fittings are already mounted in six districts, and the previous integration with #530 regenerated the derived registries. Resolve the mandatory Glass Night resource failure on main through separately scoped, owner-authorized work. Re-run the affected fixed scenes against the existing baseline without relaxing it. On matching main and candidate checkouts, reproduce the Anchorage bridge route alongside Glassway with the pinned Playwright 1.55.1 Chromium. Keep first-attempt failures visible. Complete the phone and desktop budgets, quality checks and refreshed PR checks. Carry forward the matched Low capture and independent review when the visual inputs remain equivalent. Squash-merge only after the gates pass and authorization is confirmed.
+>
+> After #527 lands, refresh main and reconcile #535 using the existing asset builders, manifest generator and utilization generator. Verify the four props in their native sites with matched desktop and phone Low evidence, independent review, focused tests and both resource budgets. Update the utilization ledger and QA. Apply the same authorization and verification gates before squash-merging #535.
 
 ## Master integration candidate — #502
 

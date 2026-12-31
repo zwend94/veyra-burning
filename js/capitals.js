@@ -1,6 +1,7 @@
 // Large space objects: warships, the carrier, Cinder Dock, relays, the wreck and asteroids.
 import { G, THREE, C, Kit, mats, rng, pick, V3 } from './core.js';
 import { authorOwnedCapitalArt } from './vehicle-capital-art.js';
+import { PLANNED_HULLS, builderName, plannedHull } from './capital-hulls.js';
 import { freeBuffer, freeReplaced, holdArrays, indexStaticBatch } from './static-buffers.js';
 
 const TAU = Math.PI * 2, HALF = Math.PI / 2;
@@ -109,7 +110,7 @@ function lathe(pts, seg) { return new THREE.LatheGeometry(pts.map(p => new THREE
 // ---------------------------------------------------------------- dock module (walkable)
 // Bay x±45 z -35..35 h26, corridor to z -75 (x±4 h6), room z -75..-115 (x±22 h14). oz = bay centre, fy = floor.
 function buildDock(S, fy, oz, P, kind) {
-  const r = S.r, I = DOCKC, lamp = kind === 'meridian' ? 0xc4a4ff : 0xffca8a, accent = P.g, extended=kind==='owned-resolute';
+  const r = S.r, I = DOCKC, lamp = kind === 'meridian' ? 0xc4a4ff : 0xffca8a, accent = P.g, extended=kind==='owned-resolute', planned=kind==='owned-deck';
   const deck = 0x5d574f, wall = 0x8d8475, dk = 0x3d3936, pale = 0xb5ab97;
   const solid = (x0, x1, y0, y1, z0, z1, c, o) => S.solid((x0 + x1) / 2, fy + (y0 + y1) / 2, oz + (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, c, o);
   const vis = (x, y, z, w, h, d, c, o) => S.box(x, fy + y, oz + z, w, h, d, c, o);
@@ -122,7 +123,7 @@ function buildDock(S, fy, oz, P, kind) {
   solid(-7, -4, 0, 6, -72, -38, wall); solid(4, 7, 0, 6, -72, -38, wall);
   solid(-25, 25, -3, 0, -118, -72, deck); solid(-25, 25, 14, 17, -118, -72, dk);
   solid(-25, -22, 0, 14, -118, -72, wall); solid(22, 25, 0, 14, -118, -72, wall);
-  if(extended){solid(-22,-3,0,14,-118,-115,wall);solid(3,22,0,14,-118,-115,wall);solid(-3,3,5,14,-118,-115,wall);}
+  if(extended||planned){solid(-22,-3,0,14,-118,-115,wall);solid(3,22,0,14,-118,-115,wall);solid(-3,3,5,14,-118,-115,wall);}
   else solid(-22, 22, 0, 14, -118, -115, wall);
   solid(-22, -3, 0, 14, -75, -72, wall); solid(3, 22, 0, 14, -75, -72, wall); solid(-3, 3, 5, 14, -75, -72, wall);
   // door frames, both faces of each doorway wall
@@ -219,7 +220,7 @@ function buildDock(S, fy, oz, P, kind) {
     for (let y = 1; y < 5; y += 1.3) { vis(x, y, z, w + 0.3, 0.15, d + 0.3, pale); for (let u = -0.4; u <= 0.41; u += 0.16) vis(x + (w > d ? u * w : 0), y + 0.45, z + (w > d ? 0 : u * d), Math.min(w, 1.3) * 1.05, 0.5 + r() * 0.3, Math.min(d, 1.3) * 1.05, pick(cols, r)); }
   };
   const spots = {}, spot = (n, x, z, yaw) => { spots[n] = [x, fy, oz + z, yaw]; };
-  if(!extended){
+  if(!extended&&!planned){
   for (const x of [-15, -5, 5, 15]) console_(x, -112.6, 7, 2.2);
   glow(0, 8, -114.8, 30, 7, 0.3, 0x132c40, 1);
   for (let i = 0; i < 60; i++) glow((r() - 0.5) * 28, 5.2 + r() * 5.6, -114.6, 0.3 + r() * 2.4, 0.14, 0.08, pick([0x59d8ff, accent, C.gold], r), 1.5);
@@ -277,6 +278,8 @@ function buildDock(S, fy, oz, P, kind) {
     spot('briefCapitalNav',10.2,-193,-Math.PI/2);
     // The existing private-rest interaction uses a clear point beside the actual left bunk.
     spot('briefCapitalBunk',-16.8,-202.5,Math.PI/2);
+  } else if (planned) {
+    // Furnished by capital-deck.js, which chains its rooms behind this one.
   } else if (kind === 'owned-sentinel') {
     // A compact owner-operated corvette: open bridge, communal seats,
     // bunk alcove and a maintenance bench. Keep the axial corridor clear.
@@ -356,7 +359,7 @@ function buildDock(S, fy, oz, P, kind) {
   S.greeble('-y', fy - 3, oz - 37, oz + 34, -46, 46, 110, 9, 2.4, [P.a, P.b, P.c]);
   S.greeble('y', fy + 17, oz - 117, oz - 73, -24, 24, 45, 7, 2, [P.a, P.b, P.c]);
   S.greeble('-y', fy - 3, oz - 117, oz - 73, -24, 24, 45, 7, 2, [P.a, P.b, P.c]);
-  if(!extended)S.windows('-z', oz - 118, -20, 20, fy + 4, fy + 10, 3, 2.8, 0.6, P.win, 1.4, 0.8);
+  if(!extended&&!planned)S.windows('-z', oz - 118, -20, 20, fy + 4, fy + 10, 3, 2.8, 0.6, P.win, 1.4, 0.8);
   S.forest(-40, 40, fy - 5, oz - 30, oz + 25, 8, 16, -1);
   const nodes = [[0, 26], [-13, 22], [13, 22], [-34, -12], [34, -12], [-12, -8], [12, -8], [-10, -26], [10, -26], [0, -28], [0, -45], [0, -56], [0, -68], [0, -80], [-9, -84], [9, -84], [-9, -95], [9, -95], [-9, -105], [9, -105], [0, -106]].map(([x, z]) => [x, z + oz]);
   if(extended)for(const [x,z] of [[0,-112],[0,-125],[0,-137],[0,-145],[0,-154],[-9,-160],[9,-160],[0,-176],[-9,-186],[9,-186],[10,-193],[0,-203]])nodes.push([x,z+oz]);
@@ -901,7 +904,7 @@ function ownedSentinel(quality) {
   S.solid(0,36,22,43,8,13,P.a);
   S.mast(0,39,-65,14,1,P.g);
   authorOwnedCapitalArt(S,'ownedSentinel',P,quality);
-  return S.out(210,dock);
+  return Object.assign(S.out(210,dock),{palette:P});
 }
 // Wayfarer has separated raised passenger pods joined above a shared
 // walk-through deck. Its outline and lounge differ from the split-keel.
@@ -919,7 +922,7 @@ function ownedWayfarer(quality){
   S.solid(0,33,-95,43,13,39,P.b);S.windows('-z',-114.7,-19,19,31,37,3,4,.9,P.win,2.3,1.2);
   S.cyl(0,43,-92,5,9,10,P.c,{seg:14});S.mast(0,48,-92,12,1,P.g);
   authorOwnedCapitalArt(S,'ownedWayfarer',P,quality);
-  return S.out(245,dock);
+  return Object.assign(S.out(245,dock),{palette:P});
 }
 // Bastion is a ribbed workframe: central overhead machine spine, exposed
 // exterior tanks and side ribs, all clear of the normal docking corridor.
@@ -942,7 +945,7 @@ function ownedBastion(quality){
   S.solid(0,48,16,30,7,49,P.b);
   S.mast(0,47,-55,18,1,P.g);
   authorOwnedCapitalArt(S,'ownedBastion',P,quality);
-  return S.out(230,dock);
+  return Object.assign(S.out(230,dock),{palette:P});
 }
 // Original Resolute stepped-keel support frigate: a long, terraced central
 // spine, broad lateral service shoulders and twin outboard drives. The
@@ -973,9 +976,11 @@ function ownedResolute(quality){
   }
   S.box(0,52,-77,21,4,85,P.c);S.bar([0,54,-115],[0,54,-39],1.2,P.t,{glow:1});
   S.cyl(0,58,-108,6,9,9,P.b,{seg:14});S.mast(0,63,-108,13,1,P.g);
-  return S.out(345,dock);
+  return Object.assign(S.out(345,dock),{palette:P});
 }
 const BUILD = { dreadnought, frigate, carrier, station, relay, wreck, tender, lighter, ownedSentinel, ownedWayfarer, ownedBastion, ownedResolute };
+// The planned hulls share the walkable dock and chain their own rooms behind it.
+for (const id of PLANNED_HULLS) BUILD[builderName(id)] = () => plannedHull(id, Ship, buildDock);
 // Capital hulls are immutable in local coordinates; destruction animates their
 // groups, not their vertices. Keep every geometry/attribute and tint independent
 // for GPU disposal and appearance, but share byte-identical CPU position/normal
