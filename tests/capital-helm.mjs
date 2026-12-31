@@ -189,3 +189,17 @@ console.log('PASS capital helm: fifteen hulls move with their parked craft, keep
   continued.h.cancel(); f.clear();
 }
 console.log('PASS 3D capital helm: pitch, roll, translation, reverse thrust, chase tracking and Format-2 pose');
+
+// A vertically blocked Home descent must settle instead of retaining an indefinite autopilot course.
+{
+  let arrived = null;
+  const {f,h,input,run}=conn('sentinel',{onArrive:n=>arrived=n});
+  h.setAxes(); h.setAxes(); input.y=1; run(300); input.y=0; h.allStop(); run(180);
+  const level=h.readout().altitude; assert.ok(level>20,'elevated approach');
+  const block=f.moorBlock; f.moorBlock=(x,z,y=0)=>y<level-.5?'fixture blocked descent':block(x,z,y);
+  assert.ok(h.setCourse('home')); run(660);
+  assert.equal(h.readout().course,null,'blocked vertical course settles instead of hanging');
+  assert.ok(arrived&&h.readout().altitude>level-2,'holding at a safe reachable altitude');
+  h.cancel();f.clear();
+}
+console.log('PASS 3D blocked course settles safely');

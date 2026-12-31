@@ -181,9 +181,10 @@ export function createCapitalHelm({ facility, state = G, input, hit, held = () =
       elevation = clamp(dy, -run.max * drive * .4, run.max * drive * .4);
       rate = 1.2;
       // Time spent facing the way without getting any nearer; coming about does not count.
-      if (left < run.best - 5) { run.best = left; run.stall = 0; } else if (Math.abs(err) < .6) run.stall += dt;
+      const remaining = Math.hypot(left, dy);
+      if (remaining < run.best - 5) { run.best = remaining; run.stall = 0; } else if (left < 30 || Math.abs(err) < .6) run.stall += dt;
       // Arrived, or as close as the orbit's clearances allow.
-      if (left < 12 && Math.abs(dy) < 12 || run.stall > 15 && Math.abs(dy) < 12) { arrived = run.course.name; run.course = null; want = run.speed = run.throttle = 0; }
+      if (left < 12 && Math.abs(dy) < 12 || run.stall > 15) { arrived = run.course.name; run.course = null; want = run.speed = run.throttle = 0; }
       else run.throttle = clamp(want / run.max, 0, 1);
     } else if (orders) {
       const flat = Math.hypot(orders.dx, orders.dz), stop = Math.max(80, run.berth.cap.r * .3), go = flat > stop;

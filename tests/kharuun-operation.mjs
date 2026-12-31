@@ -10,12 +10,12 @@ registerPlanet({ zone: 'kharuun', orbit: 'kharuun-orbit' });
 registerWaterlineOperation();
 const berth = { zone: 'kharuun-orbit', mouth: V3(100, 60, 20), spots: { briefCapitalHelm: V3(100, 60, -150) } };
 const handles = new Set(), actors = new Set();
-let saved = 0, docked = 'owned-capital-berth';
+let saved = 0, docked = 'owned-capital-berth', lastRadio = '';
 const state = {
   flags: { kharuun: { step: 4 }, turf: { held: { halden: 2 } } },
   zone: berth.zone, mode: 'foot', player: { alive: true, pos: V3() },
   api: {
-    place: () => berth, dockedAt: () => docked, save: () => saved++, radio() {},
+    place: () => berth, dockedAt: () => docked, save: () => saved++, radio(_name, text) { lastRadio = text; },
     interact(options) {
       const handle = { ...options, pos: options.pos.clone(), remove: () => handles.delete(handle) };
       handles.add(handle);
@@ -144,6 +144,7 @@ run.update(.1);
 observe('Secure Condenser Mast approach').f();
 assert.equal(battle().objectives.mast, 'kindling');
 assert.equal(battle().objectives.approach, 'kindling');
+assert.match(lastRadio, /capital ship or with Hadda/);
 assert.deepEqual(state.flags.turf, { held: { halden: 2 } });
 assert.deepEqual(state.flags.kharuun, { step: 5 });
 run.unload();
@@ -179,3 +180,117 @@ assert.equal(battle().settlement, 'witnesses');
 assert.deepEqual(battle().orders, { orbit: 'priority', ground: 'hold' });
 assert.equal(run.marker('kharuun-orbit'), null);
 console.log('PASS Waterline return receipt, held objectives, stale callback, one award and remembered choice');
+
+// The same native dispatch can be accepted in Ashwater without a flagship.
+// A stale choice and either non-acceptance answer leave the save untouched.
+const { waterlineCommanderPosition } = await imp('kharuun-operation.js');
+const independent = { ...state, flags: { kharuun: { step: 5 } }, zone: 'kharuun', mode: 'foot',
+  player: { alive: true, pos: waterlineCommanderPosition() } };
+let mounted = true, notes = 0;
+const nc = createWaterlineOperation({ state: independent, armor, mountFrigate: () => null,
+  choose: value => { dialog = value; }, journalNote: () => notes++, award: term => awards.push(term.faction) });
+const ask = () => nc.commanderOptions(() => mounted)[0].f();
+ask();
+assert.ok(dialog.opts.some(o => o.t === 'Decline the dispatch' && !o.f));
+assert.ok(dialog.opts.some(o => o.t === 'Ask me again later' && !o.f));
+assert.ok(!dialog.opts.some(o => o.t === 'Accept as flagship commander'));
+const stale = dialog.opts[0].f;
+mounted = false;
+stale();
+assert.equal(independent.flags.militaryOperations, undefined);
+mounted = true;
+ask();
+dialog.opts[0].f();
+assert.equal(notes, 1);
+let shared = independent.flags.militaryOperations[DISPATCH];
+assert.equal(shared.pathway, 'pilot');
+assert.match(nc.objective().text, /Board your spacecraft at Ashwater/);
+assert.equal(nc.objective().cls, 'side');
+independent.flags.capitalFleet = { owned: { sentinel: { owned: true } }, active: 'sentinel', zone: 'kharuun-orbit' };
+independent.zone = 'kharuun-orbit';
+nc.update(.01);
+observe('Read the Waterline dispatch').f();
+assert.equal(independent.flags.militaryOperations[DISPATCH], shared, 'flagship does not create a second dispatch');
+nc.unload();
+shared.objectives.picket = 'kindling';
+independent.zone = 'kharuun';
+independent.player.pos.copy(waterlineCommanderPosition());
+ask();
+dialog.opts.find(o => o.t === 'Join the relief crew on the ground').f();
+shared = independent.flags.militaryOperations[DISPATCH];
+assert.equal(shared.pathway, 'ground');
+assert.match(nc.objective().text, /Follow the Mast spur/);
+shared.objectives.mast = shared.objectives.approach = 'kindling';
+assert.match(nc.objective().text, /Return to Warden Hadda Roun/);
+ask();
+const fileAtHadda = dialog.opts.find(o => o.t === 'File the convoy manifest in public').f;
+fileAtHadda();
+fileAtHadda();
+assert.equal(awards.filter(faction => faction === 'traders').length, 1);
+assert.equal(independent.flags.militaryOperations[DISPATCH].settlement, 'public');
+nc.unload();
+console.log('PASS Hadda independent enrollment, stale dialogue, duplicate-entry prevention, ground reassignment and once-only receipt');
+
+// Partial losses survive re-projection and a real Format-2 reload. A terminal
+// withdrawal stays terminal even if the player later returns to the picket.
+independent.flags = { kharuun: { step: 5 } };
+independent.zone = 'kharuun';
+independent.mode = 'foot';
+deliveredArmor = false;
+independent.player.pos.copy(waterlineCommanderPosition());
+ask();
+dialog.opts.find(o => o.t === 'Accept as an independent pilot').f();
+const current = () => independent.flags.militaryOperations[DISPATCH];
+independent.zone = 'kharuun-orbit';
+independent.mode = 'fly';
+const picket = nc.marker(independent.zone).pos;
+independent.player.pos.copy(picket);
+nc.update(.1);
+assert.equal(enemies().length, 3);
+const silentLoss = enemies().find(actor => actor.waterlineLeader);
+silentLoss.alive = false;
+independent.player.pos.copy(picket).x += 4100;
+nc.update(.1);
+assert.equal(enemies().length, 0);
+assert.deepEqual(current().casualties.picket, ['picket-leader']);
+assert.equal(current().strength.dominion.fighter, 299);
+const savedCasualty = upgrade(JSON.parse(JSON.stringify({ v: 2, story: 2, flags: independent.flags })), {});
+independent.flags = savedCasualty.flags;
+independent.player.pos.copy(picket);
+nc.update(.1);
+assert.equal(enemies().length, 2);
+assert.ok(!enemies().some(actor => actor.waterlineLeader));
+assert.equal(current().strength.dominion.fighter, 299);
+assert.equal(current().objectives.picket, 'dominion');
+// A genuine teardown can occur before the next operation tick. Flush the death exactly once before disposal.
+enemies()[0].alive = false;
+nc.unload();
+assert.equal(enemies().length, 0);
+assert.equal(current().casualties.picket.length, 2);
+assert.equal(current().strength.dominion.fighter, 298);
+nc.unload();
+assert.equal(current().strength.dominion.fighter, 298);
+nc.update(.1);
+assert.equal(enemies().length, 1);
+assert.equal(current().strength.dominion.fighter, 298);
+const priorSave = upgrade(JSON.parse(JSON.stringify({v:2,story:2,flags:independent.flags})), {});
+enemies()[0].alive = false;
+independent.flags = priorSave.flags;
+nc.update(.1); // old projection must not count against newly loaded slot
+assert.equal(current().strength.dominion.fighter, 298);
+assert.equal(enemies().length, 1);
+
+independent.zone = 'kharuun';
+independent.mode = 'foot';
+independent.player.pos.copy(waterlineCommanderPosition());
+nc.update(.1);
+ask();
+dialog.opts.find(o => o.t === 'Withdraw the relief crews').f();
+dialog.opts.find(o => o.t === 'Order the withdrawal').f();
+assert.equal(current().ended, true);
+assert.equal(current().winner, 'dominion');
+ask();
+assert.match(dialog.text, /withdrawn the relief crews/);
+assert.equal(awards.length, 2);
+nc.unload();
+console.log('PASS partial casualties across departure and Continue, and terminal withdrawal through Hadda');

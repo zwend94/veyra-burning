@@ -8,6 +8,7 @@ import { gameplayMetrics } from './gameplay-metrics.js';
 import { ambientFallback } from './npc-ambient-schema.js';
 import { applyAmbientLine } from './npc-ambient.js';
 import { G, clamp } from './core.js';
+import { drawNpcSymbol } from './npc-map-symbol.js';
 import { UI_THEME as T, BLIP_COLORS as BLIP, uiAlpha as alpha } from './ui-theme.js';
 import { audio } from './audio.js';
 import { createImmersionPresentation } from './immersion-presentation.js';
@@ -332,9 +333,10 @@ function drawRadar(r, heading, deck) {
     x.strokeStyle = alpha(T.navigation, .35); x.beginPath(); x.moveTo(c, c); x.lineTo(c + Math.cos(a) * R, c + Math.sin(a) * R); x.stroke();
   }
   for (const b of r.blips || []) {
-    let bx = b.x, by = b.y; const d = Math.hypot(bx, by), out = d > .96; if (out) { bx = bx / d * .96; by = by / d * .96; }
+    let bx = b.x, by = b.y; const d = Math.hypot(bx, by), cap = b.kind === 'npc' ? .86 : .96, out = d > cap; if (out) { bx = bx / d * cap; by = by / d * cap; }
     const X = c + bx * R, Y = c - by * R, col = BLIP[b.kind] || T.text;
     x.fillStyle = col;
+    if (b.kind === 'npc') { drawNpcSymbol(x, X, Y, 10, col, T.background); continue; }
     if (b.kind === 'civil') { x.globalAlpha = .55; x.beginPath(); x.arc(X, Y, 1.6, 0, 7); x.fill(); x.globalAlpha = 1; continue; }
     if (out) { // off the dial: a chevron on the rim pointing the way
       x.save(); x.translate(X, Y); x.rotate(Math.atan2(Y - c, X - c) + Math.PI / 2); x.globalAlpha = .9;

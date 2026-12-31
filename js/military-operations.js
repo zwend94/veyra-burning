@@ -6,9 +6,9 @@ export const FORCE_TYPES = Object.freeze(['capital', 'escort', 'fighter', 'infan
 export const THEATERS = Object.freeze(['orbit', 'atmosphere', 'ground']);
 export const MILITARY_ORDERS = Object.freeze({
   orbit: Object.freeze(['engage', 'priority', 'hold']),
-  ground: Object.freeze(['engage', 'escort', 'hold']),
+  ground: Object.freeze(['engage', 'escort', 'defend', 'regroup', 'hold']),
 });
-const EFFECTS = ['carrier', 'defense', 'landing', 'picket', 'air-cover'];
+const EFFECTS = ['carrier', 'defense', 'landing', 'picket', 'air-cover', 'fleet-line'];
 const OPERATIONS = new Map();
 const MAX_DORMANT_OPERATIONS = 128, MAX_OBJECTIVES = 24, MAX_FORCE = 100000;
 export const MAX_OPERATION_TURNS = 1000000;
@@ -22,7 +22,7 @@ const forces = (value, limits) => Object.fromEntries(FORCE_TYPES.map(type => [
 const sides = (values, map) => Object.fromEntries(values.map(value => [value.faction, map(value)]));
 const owner = (value, def) => def.sides.some(side => side.faction === value) ? value : null;
 
-export function registerMilitaryOperation({ id, surface, sides: roster, objectives, settlements = [] }) {
+export function registerMilitaryOperation({ id, surface, sides: roster, objectives, settlements = [], pathways = [] }) {
   const planet = surfaceFor(surface);
   if (typeof id !== 'string' || !id.startsWith(surface + ':') || !identifier(id.slice(surface.length + 1)) ||
       !planet || !orbitFor(planet.orbit) || OPERATIONS.has(id) ||
@@ -33,7 +33,8 @@ export function registerMilitaryOperation({ id, surface, sides: roster, objectiv
       roster[0].faction === roster[1].faction ||
       !Array.isArray(objectives) || !objectives.length || objectives.length > MAX_OBJECTIVES ||
       !Array.isArray(settlements) || settlements.length > 8 || !settlements.every(identifier) ||
-      new Set(settlements).size !== settlements.length) {
+      new Set(settlements).size !== settlements.length || !Array.isArray(pathways) ||
+      pathways.length > 8 || !pathways.every(identifier) || new Set(pathways).size !== pathways.length) {
     throw new Error('Invalid military operation: ' + id);
   }
   const seen = new Set();
@@ -42,11 +43,15 @@ export function registerMilitaryOperation({ id, surface, sides: roster, objectiv
         !EFFECTS.includes(point.effect) || (point.owner != null && !roster.some(side => side.faction === point.owner))) {
       throw new Error('Invalid military objective in ' + id);
     }
+    const slots = point.slots ?? [];
+    if (!Array.isArray(slots) || slots.length > 16 || !slots.every(identifier) || new Set(slots).size !== slots.length)
+      throw new Error('Invalid military projection in ' + id);
     seen.add(point.id);
-    return Object.freeze({ id: point.id, theater: point.theater, effect: point.effect, owner: point.owner ?? null });
+    return Object.freeze({ id: point.id, theater: point.theater, effect: point.effect, owner: point.owner ?? null,
+      ...(slots.length ? { slots: Object.freeze([...slots]) } : {}) });
   });
   const def = Object.freeze({
-    id, surface, orbit: planet.orbit, objectives: Object.freeze(points), settlements: Object.freeze([...settlements]),
+    id, surface, orbit: planet.orbit, objectives: Object.freeze(points), settlements: Object.freeze([...settlements]), pathways: Object.freeze([...pathways]),
     sides: Object.freeze(roster.map(side => Object.freeze({
       faction: side.faction, forces: Object.freeze(forces(side.forces, side.forces)),
     }))),
@@ -84,6 +89,28 @@ export function cleanMilitaryOperation(value, def) {
       identifier(id) && Number.isFinite(hull) && hull >= 0 && hull <= MAX_FORCE);
     return health.length ? [[point.id, Object.fromEntries(health)]] : [];
   }));
+  const casualties = Object.fromEntries(def.objectives.flatMap(point => {
+    const raw = own(value.casualties, point.id);
+    if (!point.slots || !Array.isArray(raw)) return [];
+    const lost = point.slots.filter(slot => raw.slice(0, 16).includes(slot));
+    return lost.length ? [[point.id, lost]] : [];
+  }));
+  const fleet = Object.fromEntries(def.objectives.flatMap(point => {
+    if (point.effect !== 'fleet-line') return [];
+    const front = own(value.fleet, point.id);
+    if (!record(front) || ![1, 2, 3, 4, 5].includes(front.rank)) return [];
+    const units = Object.fromEntries(Object.entries(record(front.units) ? front.units : {}).slice(0, 16).flatMap(([id, unit]) => {
+      if (!identifier(id) || !record(unit)) return [];
+      if (unit.out === true) return [[id, { out: true }]];
+      const damage = Object.fromEntries(Object.entries(record(unit.damage) ? unit.damage : {}).slice(0, 32)
+        .filter(([part, hp]) => identifier(part) && Number.isFinite(hp) && hp >= 0 && hp <= 1));
+      const shields = Array.isArray(unit.shields) && unit.shields.length === 4 &&
+        unit.shields.every(hp => Number.isFinite(hp) && hp >= 0 && hp <= 1) ? [...unit.shields] : null;
+      return [[id, { damage, ...(shields ? { shields } : {}) }]];
+    }));
+    const clock = Number.isFinite(front.clock) ? Math.max(0, Math.min(3600, front.clock)) : 0;
+    return [[point.id, { rank: front.rank, clock, units }]];
+  }));
   const winner = owner(value.winner, def);
   const settled = winner && identifier(value.settlement) &&
     (def.settlements == null || def.settlements.includes(value.settlement));
@@ -94,7 +121,11 @@ export function cleanMilitaryOperation(value, def) {
   return {
     ...(Object.keys(orders).length ? { orders } : {}),
     ...(Object.keys(stations).length ? { stations } : {}),
+    ...(Object.keys(fleet).length ? { fleet } : {}),
+    ...(Object.keys(casualties).length ? { casualties } : {}),
     ...(settled ? { settlement: value.settlement } : {}),
+    ...(identifier(value.pathway) && (def.pathways == null || def.pathways.includes(value.pathway))
+      ? { pathway: value.pathway } : {}),
     turn: value.turn, ended: value.ended === true || winner !== null, winner,
     strength: sides(def.sides, side => forces(value.strength[side.faction], side.forces)),
     morale: sides(def.sides, side => value.morale[side.faction]),
