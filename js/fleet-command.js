@@ -155,7 +155,10 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     if (v === flag) { order = v.order = key; chosen = true; } else { v.order = key; C.orderEscort(state, ref, key); }
     return true;
   }
-  const launchFighter = (ship, id) => Boolean(battle.hot && vesselOf(ship) && wings.launch(vesselOf(ship), id));
+  function launchFighter(ship, id) {
+    const vessel = current() && orbit() ? vesselOf(ship) : null;
+    return Boolean(vessel && wings.launch(vessel, id));
+  }
   const recallFighter = (ship, id) => Boolean(vesselOf(ship) && wings.recall(vesselOf(ship), id));
   const setForm = key => C.setFleet(state, 'form', key) && !!(form = key);
   const setFocus = key => C.setFleet(state, 'focus', key) && !!(focus = key);

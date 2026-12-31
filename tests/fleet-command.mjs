@@ -94,7 +94,7 @@ console.log('PASS fleet command: escort places, six formations, orders, named fi
   const wing = C.commissionedFighter(G, 'stiletto').fighter;
   const hero = C.commissionedFighter(G, 'kestrel').fighter;
   g.syncWings();
-  g.battle.setHot(true);
+  assert.equal(g.hot, false, 'a pilot can practice flight operations in a quiet orbit');
   assert.equal(g.launchFighter('horizon', hero.id), false, 'the physical player craft is not also an AI craft');
   assert.ok(g.launchFighter('horizon', af.id));
   assert.equal(g.launchFighter('horizon', af.id), false, 'one entity for a flight');

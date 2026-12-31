@@ -73,7 +73,7 @@ export function createFleetOrders({ fleet, helm, facility, ui, release = () => {
   function fighterOrder(v, f) {
     say(f.craft ? VEH[f.craft].name : FIGHTER_ROLES[f.k].name, v.name, '', [
       { t: f.up ? 'Recall' : 'Launch', f: () => told(f.up ? fleet.recallFighter(v.ref, f.id) : fleet.launchFighter(v.ref, f.id),
-        'Flight operations are unavailable. Check the hangar, combat readiness and local fighter limit.') },
+        'Flight operations are unavailable. Check the hangar and local fighter limit.') },
     ], () => fighterDeck(v));
   }
   return { open, courses, ready, actions };
