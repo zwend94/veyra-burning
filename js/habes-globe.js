@@ -67,10 +67,10 @@ void main(){vec3 n=normalize(vN);float px=length(fwidth(n))+1e-6;
  float puff=cloudCover(n,px),swirl=smoothstep(.6,.9,hc(n));float cl=min(swirl*(.68+.4*puff)+puff*.6,1.);
  vec3 v=normalize(cameraPosition-vW);float mu=max(dot(n,v),0.);
  // towns gather in clusters and along the coasts; the dark side keeps its seas, ground and cloud
- float town=max(smoothstep(.02,.2,pfbm(n+3.,17.,px,3)),(1.-smoothstep(.02,.12,abs(f-.27)))*.35);
- float pts=specks(n*230.,.8)+specks(n*540.,.84)*.6,roads=artery(n*105.,.02);
+ float town=max(smoothstep(.02,.2,pfbm(n+3.,17.,px,3)),(1.-smoothstep(.02,.12,abs(f-.27)))*.1);
+ float pts=specks(n*230.,.86)+specks(n*540.,.86)*.6,roads=artery(n*105.,.02);
  float swell=1.+pfbm(n+11.,9.,px,OCTAVES)*1.3+fine*.6;
- vec3 night=(cPetrol*.62*swell+alb*.035+cIvory*cl*.022)*(.55+.45*mu)+cGold*(pts*2.6+roads*.85)*town*land*(1.-cl*.6);
+ vec3 night=(cPetrol*.62*swell+alb*.035+cIvory*cl*.022)*(.55+.45*mu)+cGold*(pts*2.1+roads*.6)*town*land*(1.-cl*.6);
  vec3 lit=alb*(.05+1.05*max(lt,0.))*(.6+.4*pow(mu,.45));
  lit=mix(lit,cIvory*(.05+.95*max(lt,0.))*(.6+.4*pow(mu,.45)),cl*.66);
  vec3 o=mix(night,lit,day);
@@ -107,7 +107,7 @@ export function paintHabesGiant(x,y,z,c){
  col=mix3(col,mix3(GOLD,IVORY,smoothstep(.55,1,f)*.25),land);
  col=mix3(col,IVORY,polar*.7);
  col=mix3(col,IVORY,smoothstep(.6,.9,hc(x,y,z))*.55);
- c.setRGB(col[0],col[1],col[2]);c.terrain=land*(.3+.7*smoothstep(.45,.9,f));return 0;
+ c.setRGB(col[0],col[1],col[2]);c.terrain=.5+(f-.23)*.6;return 0;
 }
 paintHabesGiant.orbitalArt=Object.freeze({width:384,rimPower:2.6,airDepth:.85,rimStrength:.82,
  detail:Object.freeze({warp:.03,relief:.8,grain:.2,sharpen:.8}),clouds:Object.freeze({cover:.36,opacity:.7,stretch:1.2,drift:.0014,color:0xfff4dc})});

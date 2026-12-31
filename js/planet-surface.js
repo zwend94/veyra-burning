@@ -37,7 +37,7 @@ float cloudCover(vec3 N,float px){float a=uTime*uCloud.w,c=cos(a),s=sin(a);
 // The whole surface of a mapped planet, shared by its local globe and its disc in other skies.
 export const SURFACE_GLSL = `${NOISE_GLSL}
 ${LIGHTS_GLSL}
-uniform sampler2D uMap; uniform vec4 uDetail; uniform float uChannels; uniform vec3 uSun,uAir,uDusk,uGlow,uAtmos,uCloudColor;
+uniform sampler2D uMap; uniform vec4 uDetail; uniform float uChannels,uGlint; uniform vec4 uShoreSea; uniform vec3 uShoreLand,uSun,uAir,uDusk,uGlow,uAtmos,uCloudColor;
 #ifdef HAS_TERRAIN
 uniform sampler2D uTerrain;
 #endif
@@ -58,12 +58,18 @@ vec3 shadePlanet(vec3 N,vec3 V){
  float grain=pfbm(N,38.,px,OCTAVES),fine=pfbm(N+wp*.04,104.,px,OCTAVES-1);
  vec3 T=normalize(uSun-N*mu+vec3(1e-5));
 #ifdef HAS_TERRAIN
- float h=texture2D(uTerrain,uv).r,land=smoothstep(.06,.2,h+grain*.22),water=1.-land;
- float slope=(h-texture2D(uTerrain,planetUv(normalize(W+T*.012))).r)*1.5+relief(N,T,px)*(.2+h*.55);
+ // The map holds height with sea level at one half. Height is smooth, so cutting it here draws a coast far
+ // finer than the painted texels, broken by the same grain as the ground.
+ float h=texture2D(uTerrain,uv).r,shore=h-.5+grain*.09+fine*.07,aa=fwidth(shore)+.003,land=smoothstep(-aa,aa,shore),water=1.-land;
+ float near=1.-smoothstep(0.,.11,abs(shore));
+ col=mix(col,mix(uShoreSea.rgb,uShoreLand,land),near*uShoreSea.a);
+ float slope=(h-texture2D(uTerrain,planetUv(normalize(W+T*.012))).r)*2.2+relief(N,T,px)*(.22+max(h-.5,0.)*1.1);
 #else
  float land=1.,water=0.,slope=relief(N,T,px)*.35;
 #endif
  col*=1.+uDetail.z*(grain*1.6+fine*1.1+pfbm(N+wp*.09,15.,px,3)*1.1)*mix(.22,1.,land);
+ // darker valleys and lowlands give the land its own structure
+ col*=1.-uDetail.z*.55*land*smoothstep(.0,.17,pfbm(N+wp*.05,31.,px,3));
  col*=1.+clamp(slope*uDetail.y*(1.25-.75*max(mu,0.)),-.5,.6)*land*smoothstep(-.05,.25,mu);
  // winding drainage and canyon lines, the same filtered pattern as Veyra's arteries
  if(uChannels>0.){vec3 q=W+uCloud.z*3.7;col*=1.-uChannels*land*(artery(q*19.,.011)*.8+artery(q*57.,.016)*.5)*smoothstep(.38,.66,n3(q*7.));}
@@ -72,11 +78,11 @@ vec3 shadePlanet(vec3 N,vec3 V){
  shade=cloudCover(normalize(N+T*.011),px)*.32;
 #endif
  col*=(.14+.95*max(mu,0.))*(1.-shade*day);
- col+=vec3(1.,.86,.66)*pow(max(dot(reflect(-uSun,N),V),0.),150.)*water*day*.3;
+ col+=vec3(1.,.86,.66)*pow(max(dot(reflect(-uSun,N),V),0.),150.)*water*day*uGlint;
  float night=1.-day;
  if(t.a>.003&&night>0.){
-  float pts=specks(N*240.,.78)+specks(N*560.,.82)*.6,roads=artery(N*105.,.022)*smoothstep(.04,.4,t.a);
-  col+=uGlow*night*(min(t.a,.25)*.6+pts*sqrt(t.a)*3.+roads*t.a*.9)*(1.-cloud*.7);
+  float pts=specks(N*240.,.74)+specks(N*560.,.82)*.6,roads=artery(N*105.,.022)*smoothstep(.04,.4,t.a);
+  col+=uGlow*night*(min(t.a,.2)*.95+pts*sqrt(t.a)*3.+roads*t.a*.9)*(1.-cloud*.7);
  }
  col=mix(col,uCloudColor*mix(uDusk,vec3(1.),smoothstep(0.,.35,mu))*(.05+.97*max(mu,0.)),cloud);
  float rim=pow(1.-clamp(dot(N,V),0.,1.),uAtmos.x);
@@ -95,6 +101,10 @@ export function surfaceUniforms(sky) {
   return {
     uDetail: { value: new THREE.Vector4(d?.warp ?? .022, d?.relief ?? .8, d?.grain ?? .34, d?.sharpen ?? .7) },
     uChannels: { value: d?.channels ?? 0 },
+    uGlint: { value: d?.glint ?? .24 },
+    // colour of the water and of the land right at the coast, and how strongly they are drawn
+    uShoreSea: { value: new THREE.Vector4(...(d?.coast ? [...linear(d.coast.sea).toArray(), d.coast.strength] : [0, 0, 0, 0])) },
+    uShoreLand: { value: d?.coast ? linear(d.coast.land) : new THREE.Vector3() },
     uCloud: { value: new THREE.Vector4(c?.cover ?? .38, c?.opacity ?? .5, c?.stretch ?? 1.3, c?.drift ?? .0016) },
     uCloudColor: { value: c?.color != null ? linear(c.color) : new THREE.Vector3(.82, .82, .82).lerp(air, .2) },
     uTime: planetTime,
@@ -116,7 +126,7 @@ export function atmosphereMaterial({ radius, outer, sun, air, dusk, strength, in
 void main(){vec3 ro=cameraPosition-o,rd=normalize(w-cameraPosition);vec3 near=ro+rd*max(0.,-dot(ro,rd));
  float miss=length(near),r=uRadius*k,R=uOuter*k;if(miss<r*uInner)discard;
  float a=clamp((R-miss)/(R-r),0.,1.);float mu=dot(near/max(miss,1e-4),uSun);
- float glow=a*a*smoothstep(uInner,max(uInner+.001,.99),miss/r)*(.55+.45*smoothstep(0.,.3,1.-a))*mix(1.,.65,smoothstep(R,r,length(ro)));
+ float glow=a*a*smoothstep(uInner,max(uInner+.001,.99),miss/r)*mix(1.,.65,smoothstep(R,r,length(ro)));
  gl_FragColor=vec4(mix(uDusk,uAir,smoothstep(-.05,.35,mu))*glow*uStrength*smoothstep(-.35,.3,mu),1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>

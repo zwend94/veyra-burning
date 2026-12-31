@@ -25,8 +25,9 @@ export function paintElyndraBasins(x,y,z,c){
  col=low(col,volcanic,volc);
  const mist=s(.70,.91,n(x*7+warp*3,y*2+19,z*7-warp*3))*.35;
  c.setRGB(...low(col,cloud,mist));
- c.terrain=land*(.3+.7*Math.max(volc*.9,s(.62,.9,isles)));
+ // height for the local globe, sea level at one half: the same two fields that decide land above
+ c.terrain=.5+Math.max(band-.64,isles-.595)*3.2;
  return (woods*s(.75,.91,fine)*.13+volc*cracks*.44)*(1-mist);
 }
 paintElyndraBasins.orbitalArt=Object.freeze({...old.orbitalArt,rimPower:2.9,airDepth:.69,rimStrength:.64,
- detail:Object.freeze({warp:.028,relief:1,grain:.42,sharpen:.9,channels:.1}),clouds:Object.freeze({cover:.46,opacity:.8,stretch:1.1,drift:.002,color:0xe4efe9})});
+ detail:Object.freeze({warp:.028,relief:1,grain:.42,sharpen:.9,channels:.14,glint:.24,coast:Object.freeze({sea:0x3f9a9b,land:0x33582f,strength:.6})}),clouds:Object.freeze({cover:.46,opacity:.8,stretch:1.1,drift:.002,color:0xe4efe9})});
