@@ -7,6 +7,7 @@
 // Costs two draws a room in sight, and only while the eye is aboard.
 import { THREE } from './core.js';
 import { deckPlan } from './capital-minimap.js';
+import { CAPITAL_TIERS, capitalDefinition } from './capital-catalog.js';
 
 const FIRST = -300, vertex = 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const mark = () => new THREE.ShaderMaterial({ name: 'bridge pane mark', vertexShader: vertex, fragmentShader: 'void main(){gl_FragColor=vec4(0.);}', colorWrite: false, depthWrite: false,
@@ -18,9 +19,36 @@ const open = () => new THREE.ShaderMaterial({ name: 'bridge pane', vertexShader:
 // Resolute carry it on their quarterdeck, between a sill and a lintel; the planned hulls on the bridge.
 export function bridgeGlass(berth) {
   const { cap } = berth, mouth = cap.dock.mouth, bridge = cap.dock.rooms?.find(r => r.kind === 'bridge');
-  if (bridge) return { x: mouth[0], y: cap.dock.floorY + 7, z: bridge.z0 + .56, w: bridge.half * 1.6, h: 7 };
+  // A floor-to-ceiling viewport has a low sill so the seated pilot can see over the controls.
+  if (bridge) return { x: mouth[0], y: cap.dock.floorY + 5.3, z: bridge.z0 + .56, w: bridge.half * 1.6, h: 8.4 };
   const deep = deckPlan(berth).rooms?.reduce((a, r) => (r.z0 < a.z0 ? r : a));
-  return deep ? { x: mouth[0], y: cap.dock.floorY + 8, z: deep.z0 + .5, w: 31, h: 7.2 } : null;
+  return deep ? { x: mouth[0], y: cap.dock.floorY + 5.5, z: deep.z0 + .56, w: 31, h: 8.8 } : null;
+}
+
+// The chair, console and approach share a single plan. Geometry and collision use
+// hull-relative coordinates; player pose/camera use the untranslated deck frame
+// (the same cap.pos origin as every existing pl.spots service).
+export function captainHelmLayout(berth) {
+  const glass = bridgeGlass(berth), { cap } = berth, floor = cap.dock.floorY;
+  if (!glass) return null;
+  const tier = Math.max(0, CAPITAL_TIERS.indexOf(capitalDefinition(berth.id)?.tier));
+  const width = 3.35 + tier * .54, x = glass.x, consoleZ = glass.z + 6.4;
+  const seatZ = consoleZ + 2.05, approachZ = seatZ + 2.25;
+  return { glass, tier, width, x, floor, consoleZ, seatZ, approachZ,
+    // collision footprint covers the sculpted console and chair, not the access lane.
+    boxes: [
+      { x0: x - width / 2 - .08, x1: x + width / 2 + .08, y0: floor, y1: floor + 1.46,
+        z0: consoleZ - .68, z1: consoleZ + .65, foot: true },
+      { x0: x - .64, x1: x + .64, y0: floor, y1: floor + 1.85,
+        z0: seatZ - .64, z1: seatZ + .64, foot: true },
+    ] };
+}
+
+export function captainHelmPose(berth) {
+  const h = captainHelmLayout(berth);
+  if (!h) return null;
+  const at = (y, z) => new THREE.Vector3(h.x, h.floor + y, z).add(berth.cap.pos);
+  return { seat: at(.78, h.seatZ), eye: at(1.63, h.seatZ - .25), approach: at(0, h.approachZ), yaw: Math.PI };
 }
 
 // One flat mesh for all the panes of a room, each standing just proud of the painted glass it replaces.

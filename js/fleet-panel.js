@@ -8,10 +8,22 @@ import { COMMAND_TIERS, tierLabel } from './capital-command.js';
 
 const RANK = Object.values(COMMAND_TIERS).map(t => t.label), YOU = { faction: 'player', kind: 'ship' }, SIDES = ['Bow', 'Stern', 'Port', 'Stbd'], MOST = 16;
 const bore = V3();
+// Bore lies beyond the bow, rather than inside a long dreadnought's hull.
+export const helmBorePoint = (flag, out = V3()) =>
+  out.set(0, 0, -Math.max(700, (flag.shape?.half.z || 0) + 120)).applyQuaternion(flag.q).add(flag.at);
+
+function marker(el, point) {
+  el.hidden = !point;
+  if (!point) return;
+  el.classList.toggle('offscreen', !point.on);
+  el.style.transform = `translate(${Math.round(point.x)}px, ${Math.round(point.y)}px)`;
+  if (!point.on) el.style.setProperty('--edge-angle', `${point.angle || 0}rad`);
+}
+
 export const className = v => RANK[v.rank - 1] || tierLabel('corvette');
 
 export function createFleetPanel({ fleet, helm, project, touch = () => false, fieldOrders = () => false, onMenu = () => {} }) {
-  let root = null, el = null, tags = [], line = null, beat = 0, covers = [];
+  let root = null, el = null, tags = [], line = null, beat = 0, covers = [], marked = null;
   const make = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent.appendChild(e); return e; };
   const set = (e, text) => { if (e._t !== text) e.textContent = e._t = text; };
   const bar = (e, share) => { const w = Math.round(Math.max(0, Math.min(1, share)) * 100); if (e._w !== w) { e._w = w; e.style.width = w + '%'; e.parentNode.classList.toggle('low', w < 30); } };
@@ -28,8 +40,11 @@ export function createFleetPanel({ fleet, helm, project, touch = () => false, fi
     const lock = make('small', 'fleet-lock', foe);
     const reticle = make('div', 'helm-reticle', document.body);
     reticle.setAttribute('aria-hidden', 'true'); reticle.hidden = true;
-    make('i', 'horizontal', reticle); make('i', 'vertical', reticle);
-    el = { goal, ship, sides, hull, state, foe, name, shield, body, lock, reticle, primary, secondary, select, fire, mark, wings, menu, take };
+    make('i', 'horizontal', reticle); make('i', 'vertical', reticle); make('i', 'edge-arrow', reticle);
+    const target = make('div', 'helm-target', document.body);
+    target.setAttribute('aria-hidden', 'true'); target.hidden = true;
+    make('i', 'edge-arrow', target);
+    el = { goal, ship, sides, hull, state, foe, name, shield, body, lock, reticle, target, primary, secondary, select, fire, mark, wings, menu, take };
     const layer = make('div', 'fleet-tags', document.body); layer.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < MOST; i++) { const t = make('div', 'fleet-tag', layer); t.name = make('span', '', t); t.info = make('small', '', t); t.hidden = true; tags.push(t); }
     line = make('p', 'fleet-line', document.body); line.hidden = true;
@@ -78,18 +93,24 @@ export function createFleetPanel({ fleet, helm, project, touch = () => false, fi
     if (!root) { if (!steering && !flying) return; build(); }
     label(steering, steering || (flying && fleet.battle.vessels.length > 0));
     const show = steering && !!flag; if (root.hidden === show) root.hidden = !show;
-    const aim = show && helm.mode !== 'tactical' ? project(bore.set(0, 0, -700).applyQuaternion(flag.q).add(flag.at)) : null;
-    el.reticle.hidden = !aim?.on;
-    if (aim?.on) el.reticle.style.transform = `translate(${Math.round(aim.x)}px, ${Math.round(aim.y)}px)`;
+    // The same world-space bore and selected system are projected in every
+    // camera. A clamped edge arrow indicates aim outside this camera instead
+    // of masquerading as a hit at screen centre. None of this drives firing.
+    const aim = show ? project(helmBorePoint(flag, bore)) : null;
+    marker(el.reticle, aim);
+    marker(el.target, show && marked?.alive ? project(marked.pos) : null);
     if ((beat -= G.dt || .016) > 0 && show) return; beat = .1;
     const r = show || flying ? fleet.report() : null, o = r?.objective;
     const brief = flying && flag && (r.hot || o); line.hidden = !brief;
     if (brief) set(line, `${flag.name}: hull ${Math.round((flag.hullShare ?? 1) * 100)}%${flag.power < 1 ? ', drives hit' : ''} · fighters ${r.wings.up}/${r.wings.all}`);
-    if (!show) return;
+    if (!show) { marked = null; return; }
     set(el.goal, o ? `${o.title}: ${o.text}` : r.hot ? 'Hostile ships in range.' : 'No enemy in range.');
     el.sides.forEach((s, i) => bar(s, flag.faces[i] / flag.faceMax)); bar(el.hull, flag.hullShare ?? 1);
     set(el.state, [flag.power < 1 && `Drives ${Math.round(flag.power * 100)}%`, flag.guns < 1 && `Guns ${Math.round(flag.guns * 100)}%`, !flag.emitters && 'Shields cannot recharge', !flag.eyes && 'Sensors out', !flag.hangar && 'Hangar shut', r.own.length > 1 && `Escorts ${r.own.length - 1}${r.queue ? ` (+${r.queue} in reserve)` : ''}`].filter(Boolean).join(' · '));
     const t = r.craftMark?.alive ? r.craftMark : r.mark;
+    // Use the actual system chosen by the same combat routine as lock acquisition.
+    marked = r.craftMark?.alive ? r.craftMark : r.mark?.alive ? fleet.battle.systemOf(flag, r.mark, flag.at) : null;
+    marker(el.target, marked?.alive ? project(marked.pos) : null);
     el.foe.hidden = !t;
     if (t) {
       const craft = t.kind === 'ship';
@@ -98,7 +119,7 @@ export function createFleetPanel({ fleet, helm, project, touch = () => false, fi
       bar(el.body, craft ? t.hull / t.hullMax : t.hullShare ?? 1);
       set(el.lock, r.locked >= 1 ? 'Target locked' : r.locked > 0 ? `Acquiring ${Math.floor(r.locked * 100)}%` : 'Target marked');
     }
-    el.reticle.classList.toggle('locked', Boolean(t && r.locked >= 1));
+    el.target.classList.toggle('locked', Boolean(marked && r.locked >= 1));
     weapon(el.primary, 'Primary', r.primary, r.hot);
     weapon(el.fire, 'Broadside', r.side, r.hot);
     set(el.select.label, r.ordnance.name);

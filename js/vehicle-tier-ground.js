@@ -31,17 +31,29 @@ function buildGroundModel(id,q=G.quality){
  tyre.cyl(0,0,0,wheelR,wheelR,w,0x1d2427,{seg:12});
  tyre.cyl(0,0,0,wheelR*.49,wheelR*.49,w+.02,0x768187,{seg:8});
  for(let i=0;i<10;i++){const a=i*Math.PI/5;tyre.box(Math.cos(a)*wheelR,0,Math.sin(a)*wheelR,.045,w,.13,0x101419,{ry:-a});}
- const base=tyre.build({mat:mats.hull,cast:false});base.rotation.z=Math.PI/2;
- // Same anti-clone serialization rule as Dustrunner: keep wheel geometry shared.
- delete base.userData.lit;delete base.userData.glow;
- const wheels=[];for(const z of axles)for(const s of [-1,1]){const a=base.clone(true);a.position.set(s*side,wheelR-D.rest,z);g.add(a);wheels.push(a);}
+ const base=tyre.build({mat:mats.hull,cast:false}), tyreMesh=base.userData.lit;
+ // Preserve every tyre vertex and local-space plating coordinate, but submit
+ // all identical tyres together. Separate, geometry-free poses keep the old
+ // axle layout and per-wheel rotation semantics.
+ const wheels=[];for(const z of axles)for(const s of [-1,1]){
+  const pose=new THREE.Object3D();pose.rotation.z=Math.PI/2;pose.position.set(s*side,wheelR-D.rest,z);g.add(pose);wheels.push(pose);
+ }
+ const wheelBatch=new THREE.InstancedMesh(tyreMesh.geometry,tyreMesh.material,wheels.length);
+ wheelBatch.name=id+' wheel batch';wheelBatch.castShadow=tyreMesh.castShadow;wheelBatch.receiveShadow=tyreMesh.receiveShadow;
+ wheelBatch.instanceMatrix.setUsage(THREE.DynamicDrawUsage);g.add(wheelBatch);
+ const syncWheels=()=>{for(const [i,w] of wheels.entries()){w.updateMatrix();wheelBatch.setMatrixAt(i,w.matrix);}wheelBatch.instanceMatrix.needsUpdate=true;};
+ syncWheels();wheelBatch.computeBoundingBox();
+ // Keep an all-rotation bound: a spinning asymmetric tread must not blink
+ // at the frustum edge. Collision remains the registered vehicle footprint.
+ tyreMesh.geometry.computeBoundingSphere();const sphere=tyreMesh.geometry.boundingSphere;
+ wheelBatch.boundingSphere=new THREE.Sphere(V3(),Math.max(...wheels.map(w=>w.position.length()))+sphere.center.length()+sphere.radius);
  let disposed=false;const geo=new Set();g.traverse(x=>{if(x.geometry)geo.add(x.geometry);});
  const swap=groundChassisQuality(chassis,geo,makeChassis,q);
- return {group:g,chassis,wheels,setVisualQuality(next){return !disposed&&swap(next);},dispose(){if(disposed)return;disposed=true;for(const x of geo)x.dispose();}};
+ return {group:g,chassis,wheels,wheelBatch,syncWheels,setVisualQuality(next){return !disposed&&swap(next);},dispose(){if(disposed)return;disposed=true;wheelBatch.dispose();for(const x of geo)x.dispose();}};
 }
 for(const id of CARTS){
  const D=TIER_GROUND[id];
- registerGround(ZONE,id,{spec:D,build:()=>buildGroundModel(id),continuous:true,support:(x,z)=>axisDist(x,z)<=EDGE?height(x,z):null,animate(v,speed,dt){for(const w of v.wheels)w.rotation.x-=speed*dt/(id==='titan'?.68:.58);}});
+ registerGround(ZONE,id,{spec:D,build:()=>buildGroundModel(id),continuous:true,support:(x,z)=>axisDist(x,z)<=EDGE?height(x,z):null,animate(v,speed,dt){for(const w of v.wheels)w.rotation.x-=speed*dt/(id==='titan'?.68:.58);v.syncWheels();}});
 }
 export function tierGroundMap(state=G){
  const point=(id,name,pos,blurb)=>({id,name,x:pos[0],y:pos[1],z:pos[2],p:V3(...pos),layer:'surface',kind:'place',noTaxi:true,blurb});

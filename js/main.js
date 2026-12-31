@@ -18,7 +18,7 @@ import { openPhoto } from './photo.js';
 import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from './city.js';
 import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, caps, CAPS, BELT, killCap, reviveCap, clearMark, PC, PR, fleetDetail } from './space.js';
 import { deck } from './capital-frame.js';
-import { createBridgeView } from './capital-viewport.js';
+import { createBridgeView, captainHelmPose } from './capital-viewport.js';
 import { commissionedFighter, keepPilotFighter, recoverPilotSortie, tierLabel } from './capital-command.js';
 import { createCapitalFacility } from './capital-facility.js';
 import { createCapitalInterior } from './capital-interior.js';
@@ -42,7 +42,7 @@ import { spawnShips, spawnTroops, removeEnts, clearZone, armCaps, updateCombat, 
 import { crowdRoot, initCrowd, linkNodes, populate, addNamed, updateCrowd, prepareHaldenShadows, lineFor, active } from './crowd.js';
 import { claimEntityMarker } from './hud-markers.js';
 import { dedupeDestinations, missionColorInt, missionTrackingVisible } from './mission-presentation.js';
-import { P, initPlayer, updatePlayer, camera, interaction, displayedInteraction, makeVehicle, resetAircraftForSpawn, dressHero, myShip, setShip, repair, placePlayer, hardFoot, enter, leadPoint, aimDir, skipTo, sync, setBox , WEAPONS, applyStats } from './player.js';
+import { P, initPlayer, updatePlayer, seatCapitalPlayer, releaseCapitalPlayer, camera, interaction, displayedInteraction, makeVehicle, resetAircraftForSpawn, dressHero, myShip, setShip, repair, placePlayer, hardFoot, enter, leadPoint, aimDir, skipTo, sync, setBox , WEAPONS, applyStats } from './player.js';
 import { inp, initInput, pollInput, hit, down, lock, releaseAll, clearEdges, releaseCinematicPointer, returnCinematicPointer } from './input.js';
 import { VEH } from './ships.js';
 import { initHangar } from './hangar.js';
@@ -563,6 +563,15 @@ async function crossing(route) {
     if (faded) ui.fade(false, .7);
   }
 }
+let captainPoseBerth = null, captainPose = null;
+function currentCaptainPose() {
+  const berth = ownedCapital.berth;
+  if (berth !== captainPoseBerth) {
+    captainPoseBerth = berth;
+    captainPose = berth ? captainHelmPose(berth) : null;
+  }
+  return captainPose;
+}
 const capitalReady=()=>P.alive&&!prologue.active&&!G.crossing&&G.mode==='foot'&&G.zone===capitalLocation(G)&&placeAt(P.pos)?.id===CAPITAL_BERTH;
 function startCapitalHelm() {
   if(capitalHelm.active)return true;
@@ -570,17 +579,17 @@ function startCapitalHelm() {
   if(why){ui.toast(why,'info');return false;}
   if(!capitalHelm.start())return false;
   releaseAll();P.body.v.set(0,0,0);
-  P.rig.visible=false;prompted=null;ui.prompt(null);
+  seatCapitalPlayer(currentCaptainPose(), .1);prompted=null;ui.prompt(null);
   document.body.classList.add('helming');helmPanel.show(ownedCapital.berth.def.name.replace(' • your ship',''));helmPanel.paint(capitalHelm.readout());
   return true;
 }
 function endCapitalHelm(moved,lost) {
-  releaseAll();P.rig.visible=true;prompted=null;ui.prompt(null);
+  releaseAll();prompted=null;ui.prompt(null);
   document.body.classList.remove('helming');helmPanel.hide();
-  if(lost)return;
-  const point=ownedCapital.berth?.pl.spots.briefCapitalHelm;
-  if(!point)return;
-  placePlayer(point.x,point.y,point.z,Math.PI);G.last=CAPITAL_BERTH;G.lastZone=G.zone;
+  const pose = !lost ? currentCaptainPose() : null;
+  releaseCapitalPlayer(pose);
+  if(!pose)return;
+  G.last=CAPITAL_BERTH;G.lastZone=G.zone;
   if(moved){save();ui.toast(fleet.hot?'The watch fights the ship.':capitalHelm.underWay?'The watch has the wheel. Course and speed stand.':'Holding station here.','info');}
 }
 // A beaten flagship is towed to her home anchorage. Whoever was aboard comes to on her deck; whoever was flying flies on.
@@ -1091,7 +1100,7 @@ export function step(dt) {
       if (waterline.openPilotOrders()) return;
       if (fleetOrders.ready()) return fleetOrders.open();
     }
-    if (capitalHelm.active) { if (!open) { fleetPanel.keys(hit); deck.world(() => { battleTick(dt); waterline.tickFlagship(dt); }); if (!prologue.active) musicTick(dt); } }
+    if (capitalHelm.active) { seatCapitalPlayer(currentCaptainPose(), dt); if (!open) { fleetPanel.keys(hit); deck.world(() => { battleTick(dt); waterline.tickFlagship(dt); }); if (!prologue.active) musicTick(dt); } }
     else {
     updatePlayer(dt); metroRide(); updateApronTransit(P.pos); updateCityTransport(P.pos, dt); callTick(dt); const spent = tickBuffs(dt); if (spent) { applyStats(); ui.toast(`Worn off: ${spent}`, 'info'); }
     const shown=nearIt,it = P.alive && !open ? (prologue.active ? prologue.interaction() : interaction()) : null, tx = it ? (it.no ? it.t : (inp.touch ? '' : 'E ') + it.t) : null; if (tx !== prompted) { prompted = tx; ui.prompt(tx); } nearIt = it;

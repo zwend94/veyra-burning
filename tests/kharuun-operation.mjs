@@ -24,7 +24,7 @@ const state = {
     spawnShips: (_type, faction, count, position, options) => spawn(faction, count).map(actor =>
       Object.assign(actor, { pos: position.clone(), name: options?.name })),
     spawnTroops: (_type, faction, points) => spawn(faction, points.length).map((actor, i) =>
-      Object.assign(actor, { pos: points[i].clone() })),
+      Object.assign(actor, { pos: points[i].clone(), group: { parent: 'surface' } })),
     removeEnts(rows) {
       for (const actor of rows) { actors.delete(actor); actor.removed = true; actor.alive = false; }
     },
@@ -121,7 +121,9 @@ assert.equal(battle().objectives['air-lane'], 'kindling');
 assert.equal(run.airContact(), null);
 state.player.pos.copy(lowApproach);
 state.mode = 'foot';
-run.update(.1);
+const packed = new Set(), released = new Set();
+run.update(.1, group => { assert.equal(group.parent, 'surface'); packed.add(group); return () => { assert.ok(!released.has(group)); released.add(group); }; });
+assert.equal(packed.size, 5, 'the mounted ground renderer handles only the five infantry');
 assert.equal(actors.size, 5);
 assert.ok(![...handles].some(h => h.label === 'Secure Condenser Mast approach'), 'a defended approach cannot be captured');
 const groundOrder = observe('Issue Waterline ground orders');
@@ -151,6 +153,7 @@ assert.deepEqual(state.flags.turf, { held: { halden: 2 } });
 assert.deepEqual(state.flags.kharuun, { step: 5 });
 run.unload();
 assert.equal(actors.size + handles.size, 0);
+assert.deepEqual(released, packed, 'all surface-owned render batches release exactly once');
 assert.equal(run.marker('kharuun-orbit').label, 'Rejoin your capital ship');
 console.log('PASS native Waterline runtime gates, bounded actors, reload, captures and zone cleanup');
 
