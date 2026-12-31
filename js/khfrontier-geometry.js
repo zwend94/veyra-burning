@@ -1,5 +1,6 @@
 import { THREE, Kit, mats } from './core.js';
 import { FRONTIER } from './khfrontier-data.js';
+import {addIrongraveExterior,addIrongraveFarRoof} from './kh-irongrave-exteriors.js';
 export function buildFrontier(){
  const boxes=[], groups=[];
  for(const r of FRONTIER){
@@ -52,14 +53,16 @@ export function buildFrontier(){
      }
      glow.box(-24,4.8,29.45,8,.3,.1,0xe7bc79,{glow:1});
      k.box(-24,.06,40,18,.1,19,0x877665,{flat:true});
+     addIrongraveExterior(k,solid);
    }
    const mesh=new THREE.Mesh(k.litGeo(),mats.lit);mesh.castShadow=true;mesh.receiveShadow=true;const litGlow=new THREE.Mesh(glow.glowGeo(),mats.glow);
    // Low-detail settlement landmarks survive the old 500m detail cut.
-   const farKit=new Kit();for(const x of [-25,20])farKit.box(x,1.6,-17,14,3.2,13,r.color,{flat:true});
-   farKit.box(23,1.5,20,14,3,11,r.color,{flat:true});
+   const farKit=new Kit(),northH=r.id==='irongrave'?3.3:3.2,southH=r.id==='irongrave'?3.2:3;
+   for(const x of [-25,20])farKit.box(x,northH/2,-17,14,northH,13,r.color,{flat:true});
+   farKit.box(23,southH/2,20,14,southH,11,r.color,{flat:true});
    if(r.id==='glass'){farKit.box(28,.85,-34,12,1.7,5,0x62777a);farKit.box(42,2.4,39,18,4.8,20,0x727570);}
    if(r.id==='redscar'){for(const x of [-56,52])farKit.box(x,3,-8,7,6,32,0xa15d42);farKit.box(39,4,-33,16,1,16,0x766452);}
-   if(r.id==='irongrave'){farKit.box(-24,2.5,40,21,5,22,0x59605e);for(const x of [-31,32])farKit.box(x,3,-35,8,6,6,0x626c71);}
+   if(r.id==='irongrave'){farKit.box(-24,2.675,40,21,5.35,22,0x59605e);for(const x of [-31,32])farKit.box(x,3,-35,8,6,6,0x626c71);addIrongraveFarRoof(farKit);}
    const silhouette=new THREE.Mesh(farKit.litGeo(),mats.lit);g.add(mesh,litGlow,silhouette);mesh.visible=litGlow.visible=false;g.visible=true;groups.push({r,g,mesh,litGlow,silhouette});
  }
  return {groups,boxes,update(cam){for(const {r,mesh,litGlow,silhouette} of groups){const ne=Math.hypot(cam.x-r.x,cam.z-r.z)<500;mesh.visible=litGlow.visible=ne;silhouette.visible=!ne;}}};

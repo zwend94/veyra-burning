@@ -1,5 +1,17 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Chandra exterior and vegetation — consolidated PR #539/#541
+
+Six original civic façade variants and thirty existing garden roots are improved together without touching buildings' interiors or existing collision. All native source and visual evidence independently reviewed. Shared scene hooks reconciled; exact combined checks required. See [natural assets](docs/NATURAL_ASSETS.md) and QA.
+
+## Native civilian speeder fidelity — PR #545
+
+Three original Kenney civilian types have nine approved authored tier variants with exact envelopes and two draws. Native and matched Low checks pass; controlled Chandra same-state tier transition preserves exact baseline draw counts. Original unsynchronized full-view failures remain visible in QA; no global renderer change or weaker ceiling. Final combined acceptance pending.
+
+## Irongrave industrial exteriors — draft PR #546
+
+Four existing Kharuun hall/shelter roofs now have native collision-matched industrial profiles, with unchanged entrances, 74 original colliders, stock, interiors and saves. Native building/route checks passed on standalone and reconciled source; 30 focused software-rendered views passed on the unchanged Irongrave runtime; matched sheets in [QA](QA_REPORT.md#irongrave-exterior-fidelity--pr-546). Root owns independent visual acceptance and exact hosted integration; not yet merged or deployed.
+
 ## Votive civic exteriors — PR #539
 
 Six existing Chandra civic façades differentiated within their original footprint and static Kit batch; no interior/layout or interaction changes. Native façade geometry and full Chandra regression checks passed, with matched Low desktop and phone evidence. Exact combined CI remains required; see [Chandra](docs/CHANDRA.md#votive-civic-façade-differentiation).
