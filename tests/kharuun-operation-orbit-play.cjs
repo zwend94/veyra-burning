@@ -30,6 +30,8 @@ const phone = process.argv.includes('phone');
     });
     measurements.push({name,...row});
     console.log('PHASE',JSON.stringify({name,...row}));
+    const limits=phone?{draws:210,triangles:1460000,geometries:550,textures:85,heapMiB:260}:{draws:225,triangles:1460000,geometries:540,textures:100,heapMiB:245};
+    for(const [key,limit] of Object.entries(limits)) assert.ok(row[key]<=limit,name+' '+key+': '+row[key]+' > '+limit);
   };
   try {
     await use(page.getByRole('button', { name: 'Continue', exact: true }));
