@@ -143,8 +143,9 @@ export const CAPITAL_LOCKER_MAX_COUNT=9999;
 const plain = v => v != null && typeof v === 'object' && !Array.isArray(v);
 const own = (o,k) => plain(o) && Object.hasOwn(o,k) ? o[k] : undefined;
 
-// How far from its home anchor a helm may leave the ship, in metres on the station plane.
-export const CAPITAL_MOOR_RANGE=1200;
+// How far from its home anchor a helm may leave the ship, in metres on the station plane. Wide
+// enough to reach every open facility in the shipped orbits.
+export const CAPITAL_MOOR_RANGE=20000;
 const mooringOf=v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&(v[0]||v[1])&&Math.hypot(...v)<=CAPITAL_MOOR_RANGE+1?[v[0],v[1]]:null;
 
 export function cleanCapitalFleet(value) {

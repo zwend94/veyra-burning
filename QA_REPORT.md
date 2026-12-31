@@ -7,6 +7,37 @@ Software-rendered Chromium only. `node tests/ashwater-life.mjs` mounts the real 
 Nine matched Ashwater views against main `2205432`, no page errors. Phone (Low) peaks: 158 draws, 545k triangles, 192 geometries, 21 textures; up to 7 draws, 54k triangles, 6 geometries and 1 texture over main. Desktop peaks: 175 draws, 577k triangles, 200 geometries, 40 textures. All under the limits; the heap reading is coarse in this browser and stayed under them too.
 
 `kharuun`, `saves` and `budget-desktop` each failed or timed out once and passed on retry. Run three at a time, several browser jobs exceeded screenshot and job limits; run one at a time they passed. Not done: physical phone, real graphics card, independent matched visual review, hosted full browser set.
+## Glass Expanse entry studs — PR #571 matched visual witness
+
+Independent fixed ordinary-height approach render, phone Low 844×390, software Chromium: source `12f005e4` versus its baseline `112dcd8f`. [Matched entrance](docs/asset-fidelity/kharuun-glass-entrance/low-phone.jpg) shows both flush lit markers (left and right of visitor approach); no new obstruction or changed silhouette. Both actual fixture runs passed with no page errors. Draws 132→132, ktris 522→522, geometry 119→119, textures 16→16, single non-precise JS heap samples 202.2→214.6 MiB (below unchanged 260 MiB phone limit; not sustained heap cost). Existing native visitor clearance and 82 unchanged solids pass. Not physical-device or ordinary traversal replay.
+
+## Glass Expanse entrance markers — 2026-12-31
+
+Two flush lit floor studs at local (32, 26) and (52, 26) in `js/khfrontier-geometry.js`, beside the visitor aisle x 38.5..45.5. They add no collision: an earlier solid-post version shifted the Irongrave collision hash guard, so it was replaced rather than changing the guard. `tests/frontier-glass-entrance.mjs` (node-frontier-glass-entrance) checks the studs stay walkable and the aisle has no solids below the roof. `kharuun-frontier.mjs`, `kharuun-irongrave-exteriors.mjs` and the new test pass. Initial author checkpoint had no browser capture; the subsequent matched phone render is recorded above. Desktop and physical-device verification remain open.
+
+## Capital ship helm, deck plan and interiors — 2026-12-31
+
+PR #547, software Chromium (SwiftShader) in a cloud container. No physical phone, graphics card or pad; no frame-rate claim. Independent representative visual and actual desktop/touch helm review passed; owner playtest and physical-device verification remain separate and open.
+
+Independent review of tested runtime 52a00ca8: matched High desktop and Low phone interior sheets passed scoped visual criteria. Actual E/tap at an owned Sentinel helm, M/Nav while helming, Cinder course selection, then Jump to Habes via helm and return aboard passed software desktop and landscape touch, exactly one owned carried ship and zero page errors. Native four suites pass across all fifteen hulls. Pointer-capture desktop buttons remain a documented limitation; keyboard controls work. The broader hosted software browser run is in the table below; no physical GPU claim.
+
+| Check | Result |
+| --- | --- |
+| Syntax and browserless jobs, `suite.cjs --tier=1 node-`, after merging main (last run before merge) | 182 of 182 |
+| `capital-fleet.cjs desktop` / `phone`: purchase, departure, chart, docking, walking, bunk, jump, deck-plan marker, walk to helm, fly by W and D or thumb stick, hold, Continue into the same mooring, jump home, fly again, depart and redock | 44 of 44 / 45 of 45, no page errors |
+| `capital-large.cjs` (desktop Eternity, phone Colossus), `capital-corvettes.cjs desktop`, `capital-resolute.cjs phone` | pass, unchanged ceilings |
+| Matched Low and High captures, main against branch | [desktop](docs/evidence/capital-interiors/desktop-before-after.jpg), [phone](docs/evidence/capital-interiors/phone-before-after.jpg) |
+| `capital-*`, `budget-*`, `quality` on hosted runners ([run 52895482974](https://github.com/zwend94/veyra-burning/actions/runs/52895482974), commit 52a00ca8; browser jobs do not run on the PR itself) | 23 of 23 jobs passed: quality, budget (desktop, phone), capital fleet, corvettes, locker, large and Resolute (both profiles), and boarding for ten hulls. Main commits merged afterwards changed `js/main.js` but no other capital, interface or input file |
+| `gfx.cjs` | not run |
+| Independent representative visual and helm review | passed for the scope above, on runtime 52a00ca8 |
+| Pad input, physical devices | not run |
+
+Highest readings aboard, within the capital ceilings (desktop 225 draws / 1460k triangles, phone 210 / 1460k): desktop 137 draws and 1,300k triangles, phone 80 draws and 1,283k. Heap stayed at or below 215 MB in the journeys.
+
+**Release.** #547 merged at a54ca1e8. Vercel production deployment `dpl_3btW965EaX49xV7nXSWx8aGGSY8D` of that commit was READY and aliased to `veyra-burning.vercel.app`. The game was not played on production.
+
+Touch walking uses the thumb stick for a short check and the keyboard pilot for long routes; the fly-out before redocking drives the touch run through the input layer, not a thumb. The journey's helm step on desktop holds position with E, because the panel buttons cannot be clicked while the pointer is captured.
+
 ## Kharuun props, environment fidelity batch 2, 2026-12-31
 
 `kharuun-scrub` (356 → 632 triangles), `redscar-spire` (232 → 706) and `glass-outcrop` (150 → 504; 2 draws) gain detail with the declared `boundsM` and box collision unchanged. The rounded refit moves the recorded X dimension by 1 mm for two assets (spire 8.571 → 8.570 m, scrub 2.204 → 2.203 m). Record: [prop fidelity](docs/ENVIRONMENT_PROP_FIDELITY.md#batch-2-applied), PR #569.
