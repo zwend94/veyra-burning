@@ -4,7 +4,7 @@ import { surfaceFor, orbitFor } from './universe.js';
 
 export const FORCE_TYPES = Object.freeze(['capital', 'escort', 'fighter', 'infantry', 'armor']);
 export const THEATERS = Object.freeze(['orbit', 'atmosphere', 'ground']);
-const EFFECTS = ['carrier', 'defense', 'landing'];
+const EFFECTS = ['carrier', 'defense', 'landing', 'picket'];
 const OPERATIONS = new Map();
 const MAX_OPERATIONS = 128, MAX_OBJECTIVES = 24, MAX_FORCE = 100000;
 export const MAX_OPERATION_TURNS = 1000000;

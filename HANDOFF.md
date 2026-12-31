@@ -2,7 +2,7 @@
 
 ## Galactic Combined-Arms Warfare operation contract
 
-The operation registry and bounded strategic turns are on `codex/combined-arms-strategic-step`, stacked on the registry and Format-2 PR. Next, connect an existing fight and objective interaction to the strategic event API, then wire the operation through the capital, vehicle and travel lifecycle. Coordinate shared runtime edits with the orbital interior and shared-sky workstreams. Fixture and limits are in [QA](QA_REPORT.md#milestone-6b-operation-registration-and-persistence).
+`codex/kharuun-operation` stacks Hold the Waterline on the operation registry and strategic step. Start at the dispatch beside the private helm in Kharuun orbit after the water account closes. The orbital picket and Mast approach reuse the native ship and infantry combat systems. Next, complete tactical/armor and campaign settlement integration, then verify the full travel route on ordinary desktop and touch input. Coordinate shared runtime edits with the orbital interior and shared-sky workstreams. Fixture and limits are in [QA](QA_REPORT.md#milestone-6b-operation-registration-and-persistence).
 
 
 ## Player spacecraft programme: fittings, 2026-12-31
