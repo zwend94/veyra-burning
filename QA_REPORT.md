@@ -1,5 +1,7 @@
 ## The Long Lane — PR #588, 2026-12-31
 
+VIII and IX takeover: `node tests/saga.mjs clock`, `node tests/saga.mjs heirs`, and the full native reader passed (all 13 post-Convergence books, 51 chapters, 296 declared steps). VIII exercises every answer over four readings; IX over six. This is deterministic source-level evidence, not rendered or natural gameplay acceptance. Both books have registered desktop route fixtures; IX has a third ending fixture.
+
 Software Chromium and Node only. Browser playthroughs teleport between marks and strike enemies directly: they prove logic, placement, saves and that every person can be reached, not the feel of flight or combat. No physical device.
 
 - `tests/saga.mjs`: 13-book contract, saved record and damage handling, every answer of every written book, and the register (112 existing missions with a disposition, 273 catalogue campaigns with a place).

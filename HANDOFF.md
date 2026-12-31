@@ -4,6 +4,8 @@
 
 Branch `claude/confident-davinci-mrbm7c`. Owner programme: one playable saga after the Convergence, built from sixteen roadmap campaigns. Authority for chronology, cast, authoring rules, the register of existing content and which books are written: [GALACTIC_SAGA.md](docs/GALACTIC_SAGA.md). Engine: `js/campaign-kit.js` (step verbs), `js/saga-books.js` (contract), `js/saga-state.js` (optional `flags.saga`), `js/saga.js` (runtime; `WRITTEN` lists the books a player can open). Local campaigns are retained and never required. No zone, asset or dependency is added. Shared files touched: `js/missions.js` (wiring only), `js/mission-presentation.js`, `tests/suite.cjs`, `tools/ci-plan.cjs`.
 
+All thirteen modules authored on this branch. VIII (23 steps) and IX (25 steps) pass the native every-answer reader, including persistent choices; browser acceptance of those two books is outstanding.
+
 **Integrating it, and everything left to do:** [Long Lane handoff](docs/handoffs/LONG_LANE_HANDOFF.md).
 
 **To add a book:** write `js/saga-<id>.js`, pass `node tests/saga.mjs <id>` and `node tests/saga.cjs <id>`, then add its id to `WRITTEN` and to the list in `tests/suite.cjs`, and update the status table. Evidence: [QA](QA_REPORT.md#the-long-lane--pr-588-2026-12-31).

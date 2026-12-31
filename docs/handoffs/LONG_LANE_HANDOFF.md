@@ -6,7 +6,7 @@ For the integrator (Dot) and for whoever writes the next book. Pull request [#58
 
 ## 1. Integrating #588
 
-**Nothing in it is half switched on.** A player is offered only the books listed in `WRITTEN` in `js/saga.js`. The two unwritten books are declared in `js/saga-books.js`, are not offered, and a save cannot open them. The branch can be merged without them.
+**Nothing in it is half switched on.** A player is offered only the books listed in `WRITTEN` in `js/saga.js`. All thirteen post-Convergence books are now written and enabled on the branch. VIII and IX pass the native reader but still need exact rendered acceptance.
 
 **Order of work**
 
@@ -35,13 +35,13 @@ node tests/saga-places.cjs                                                  # on
 
 **If another branch moves a building, a station or terrain,** a person in a book can end up inside a wall. `tests/saga-places.cjs` finds that. Correct the point in `js/saga-places.js`, not in the book.
 
-**Save contract.** `flags.saga` is an optional Format-2 table. Once merged, the ids, order, step counts and answer values of the *written* books in `js/saga-books.js` may not change. The blocks for `clock` and `heirs` may.
+**Save contract.** `flags.saga` is an optional Format-2 table. Once merged, the ids, order, step counts and answer values of the *written* books in `js/saga-books.js` may not change. The blocks for `clock` and `heirs` retain their declared contract.
 
 **To take it out again,** revert the merge. A save that already holds `flags.saga` still loads on the old code (checked against `main`'s `js/saves.js`); a chapter that was under way is dropped, and its place is kept in the flag.
 
-## 2. Left to write
+## 2. Final books and remaining editorial work
 
-Each book is one module of about 45 to 55 KB. Start from [How a book is written](../GALACTIC_SAGA.md#how-a-book-is-written) and read the *Settled facts* first. Write them in this order.
+VIII and IX have authored modules and pass the native contract. The original chapter design below remains the acceptance checklist; exact browser acceptance and a broader finale survivor coverage pass are still required.
 
 ### VIII. *Houses Outside the Clock* (`clock`), 4 chapters, giver Brannik, opens after `lamps`
 
@@ -69,7 +69,7 @@ Model: Legacy. Catalogue entry: `what-a-place-inherits`. **Stell Orr** is Corrin
 | Three People With One Piece Each | 6 | Key, lens, chart. Iva's door | Anchorage, Cross |
 | Light It and Stand in It | 7 | An hour to warm; everybody arrives. `ending`: `kept`, `harbour` or `ockry` | Lantern Market, Chandra |
 
-It is the end of the whole saga: everyone still living who was ever helped should be able to turn up, read from the record of each book. Stage arrivals in waves; the catalogue warns that three factions at once can exceed the ship budget.
+The current finale includes two waves of returning voices with prior-decision-conditioned responses and an ordinary escort. Full conditional physical survivor staging for everyone helped is still outstanding. Keep waves bounded; the catalogue warns that three factions at once can exceed the ship budget.
 
 What is already true when it opens: Corrin is gone, Iva has the key to the tower, the lens of the last lamp at Earshot is cracked from rim to rim, and `lamps.ending` decides whether anybody still steers by a Rael lamp. After `out`, nobody does.
 

@@ -242,4 +242,7 @@ No sandbox fixture. A book is a run of story decisions that are written once int
 | Shelf 4, *The Long Road Has Two Sides* | yes | yes, all answers | yes, two routes |
 | Shelf 5, *The Last Named Seat* | yes | yes, all answers | yes, all three endings |
 
-Not written: VIII. *Houses Outside the Clock* and IX. *What a Place Inherits*. They are designed above, declared in `js/saga-books.js` and not offered to players; [the handoff](handoffs/LONG_LANE_HANDOFF.md) says what each still needs. The update of this table is part of every pull request that adds a book.
+| VIII. *Houses Outside the Clock* | yes | yes, all answers (4 deterministic readings) | pending exact combined acceptance |
+| IX. *What a Place Inherits* | yes | yes, all answers (6 deterministic readings) | pending exact combined acceptance |
+
+All thirteen post-Convergence books now have authored modules. VIII and IX follow the causal structures described in official publisher outlines for [Fate of the Jedi](https://www.penguinrandomhouse.com/series/FOJ/star-wars-fate-of-the-jedi---legends/) (investigation following a fallen protector, guardian and child, dangerous interpretation of a vision) and [Legacy](https://www.penguinrandomhouse.com/books/814448/star-wars-legends-legacy-omnibus-vol-1-jan-duursema-cover-by-john-ostrander/) (reluctant heir, commercial survival, struggle over inherited public authority). These are original Veyra characters, missions and words, not a scene-by-scene reproduction. Full-text comparison was unavailable. Physical-device and natural route acceptance remain outstanding.

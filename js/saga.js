@@ -23,7 +23,7 @@ const LOAD = {
   lamps: () => import('./saga-lamps.js'), clock: () => import('./saga-clock.js'), heirs: () => import('./saga-heirs.js'),
 };
 // Books whose module is written. The rest stay closed, whatever a save says, until theirs is added here
-export const WRITTEN = ['rooms', 'lanterns', 'fleet', 'school', 'lull', 'company', 'shift', 'lastlamps', 'roads', 'seat', 'lamps'];
+export const WRITTEN = ['rooms', 'lanterns', 'fleet', 'school', 'lull', 'company', 'shift', 'lastlamps', 'roads', 'seat', 'lamps', 'clock', 'heirs'];
 
 export function createSaga(H) {
   const { choose, converse, later, toast, npcMark, makeJob, startJob, uiOpen, running } = H;
