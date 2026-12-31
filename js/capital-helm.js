@@ -42,8 +42,11 @@ export function createCapitalHelm({ facility, state = G, input, hit, boost = () 
     run = {
       berth, home, from, at: V3(from[0], 0, from[1]), heading: 0, speed: 0, throttle: 0, yaw: 0, pitch: .3,
       centre: box.getCenter(V3()).sub(home), course: null, blocked: null, side: 1, stall: 0, best: Infinity,
-      // Craft standing on this hull ride with it.
-      craft: state.vehicles.filter(v => v.parked && v.zone === pl.zone && v.pos.distanceTo(cap.pos) < cap.r)
+      // Use the same pad clearance as capital passage. Nearby ships can
+      // otherwise be carried merely because they are inside the hull radius.
+      craft: state.vehicles.filter(v => v.parked && v.zone === pl.zone &&
+        pl.pads.some(pad => Math.hypot(pad.x - v.pos.x, pad.z - v.pos.z) < 8 &&
+          Math.abs(pad.y + v.D.rest - v.pos.y) < 2))
         .map(v => ({ v, p: v.pos.clone().sub(home), q: v.group.quaternion.clone() })),
       dust: dust(),
       ...capitalHandling(berth.id, cap.length),
@@ -155,7 +158,7 @@ export function createCapitalHelm({ facility, state = G, input, hit, boost = () 
   }
   function finish() {
     if (!run) return false;
-    const { at, craft, home } = run;
+    const { at, craft } = run;
     cancel();
     const moved = facility.moor(at.x, at.z);
     if (moved) {

@@ -24,7 +24,11 @@ for (const id of Object.keys(CAPITAL_HULLS)) {
   const input = { x: 0, y: 1, lx: 0, ly: 0 }; let act = false, settled = 0;
   const helm = createCapitalHelm({ facility, state: G, input, hit: () => act, settle: () => settled++, onDone: (...a) => done.push(a) });
   const home = facility.berth.cap.pos.clone(), pad = facility.berth.pl.pads[0];
-  const craft = { parked: true, zone: 'space', pos: V3(pad.x, pad.y + 1, pad.z), group: new THREE.Group() }; G.vehicles = [craft];
+  const craft = { parked: true, zone: 'space', D: { rest: 1 }, pos: V3(pad.x, pad.y + 1, pad.z), group: new THREE.Group() };
+  const nearby = { ...craft, pos: craft.pos.clone().add(V3(0, 10, 0)), group: new THREE.Group() };
+  nearby.group.position.copy(nearby.pos);
+  assert.ok(nearby.pos.distanceTo(home) < facility.berth.cap.r, 'nearby craft would pass the old hull-radius gate');
+  G.vehicles = [craft, nearby];
   const start = craft.pos.clone();
   assert.ok(helm.start()); assert.equal(helm.start(), false, 'one conn at a time');
   for (let i = 0; i < 600; i++) assert.ok(helm.step(1 / 30));
@@ -32,6 +36,7 @@ for (const id of Object.keys(CAPITAL_HULLS)) {
   assert.ok(gone.z < -100 && Math.abs(gone.x) < 1 && gone.y === 0, id + ' moves ahead on the plane');
   assert.ok(gone.length() <= S.CAPITAL_MOOR_RANGE + 1, id + ' stays in range');
   assert.ok(Math.abs(craft.group.position.z - (start.z + gone.z)) < .01, 'craft rides with the hull');
+  assert.ok(nearby.group.position.equals(nearby.pos), 'off-deck craft does not move with the hull');
   assert.ok(helm.speed <= capitalHandling(id, facility.berth.cap.length).max + 1e-6);
   const cam = new THREE.PerspectiveCamera(); assert.ok(helm.view(cam));
   facility.berth.cap.group.updateMatrixWorld(true);
