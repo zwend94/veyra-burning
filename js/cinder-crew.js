@@ -119,7 +119,7 @@ export function createCinderCrew({getPlace=()=>G.places.find(p=>p.zone==='space'
   mounted=place({parent:parent(),zone:'space',rows});
   handles=CINDER_CREW.map((c,i)=>{
    const row=rows[i+1];
-   return {id:c.id,handle:interact({zone:'',footOnly:true,pos:V3(row.at[0],row.y,row.at[1]),r:3.25,label:'Talk to '+c.name,f:()=>speak(c)})};
+   return {id:c.id,handle:interact({zone:'',footOnly:true,pos:V3(row.at[0],row.y,row.at[1]),r:3.25,label:'Talk to '+c.name,mapNpc:{id:c.id,name:c.name,role:c.role,zone:'space'},f:()=>speak(c)})};
   });
  }
  function update(dt,eye){

@@ -18,8 +18,8 @@ const phone = process.argv.includes('phone');
     await page.sim(.22);
     await page.waitForTimeout(230);
   };
-  const pick = async name => {
-    const dialog = page.getByRole('dialog', { name: /Warden Hadda Roun/ });
+  const pick = async (name, speaker = /Warden Hadda Roun/) => {
+    const dialog = page.getByRole('dialog', { name: speaker });
     const choice = dialog.getByRole('button', { name });
     for (let i = 0; i < 6 && !await choice.isVisible(); i++) {
       const next = dialog.getByRole('button', { name: 'Next', exact: true });
@@ -63,7 +63,25 @@ const phone = process.argv.includes('phone');
     await input('KeyM', 'map');
     assert.match(await page.locator('.map').textContent(), /Hold the Waterline/);
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('veyra-burning-2-slot1')).flags.militaryOperations['kharuun:waterline'].pathway), 'pilot');
+    const closeMap = page.locator('.map button').filter({ hasText: /^(Close|Back)$/ }).first();
+    await use(closeMap); await page.waitForTimeout(240);
+    const credits = await page.evaluate(() => VB.G.credits);
+    await input('KeyE', 'act'); await pick(/Discuss Hold the Waterline/); await pick(/Withdraw the relief crews/);
+    await pick(/Order the withdrawal/, /Hold the Waterline/);
+    await page.sim(.25);
+    const withdrawn = await operation();
+    assert.equal(withdrawn.ended, true);
+    assert.equal(withdrawn.winner, 'dominion');
+    assert.equal(await page.evaluate(() => VB.G.credits), credits);
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('veyra-burning-2-slot1')).flags.militaryOperations['kharuun:waterline'].winner), 'dominion');
+    await page.reload(); await page.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 150, timeout: 90000 });
+    await use(page.getByRole('button', { name: 'Continue', exact: true }));
+    await page.waitForFunction(() => VB.G.zone === 'kharuun' && VB.G.mode === 'foot', null, { polling: 150 });
+    await page.settleScene();
+    assert.equal((await operation()).winner, 'dominion');
+    assert.equal((await operation()).ended, true);
+    assert.equal(await page.evaluate(() => VB.G.credits), credits);
     assert.equal(page.errs.length, 0);
-    console.log('PASS Ashwater map and Hadda dialogue: decline, postpone, accept, track and save without owning a flagship');
+    console.log('PASS Ashwater map and Hadda dialogue: decline, postpone, accept, track and save without owning a flagship; confirmed withdrawal, no reward and real Continue');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

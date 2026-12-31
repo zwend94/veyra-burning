@@ -112,7 +112,8 @@ export function createWaterlineOperation({
     engaged = false;
   }
   function unload() {
-    clearForce();
+    // A lazy zone can unmount between the killing blow and the next update. Never write an old projection into a replacement save.
+    if (flags === state.flags && projection && active()) discardProjection(); else clearForce();
     armor.dispose();
     frigate?.dispose();
     frigate = null;
@@ -222,7 +223,7 @@ export function createWaterlineOperation({
         ? 'Approach Condenser Mast. Clear the air corridor for reinforcements, then land on clear terrain.'
         : 'Clear Condenser Mast’s defenders, drive the relief Titan to the marked area and secure the approach.';
     else text = 'Descend to Kharuun, clear the air corridor and land near Condenser Mast.';
-    return { id: DISPATCH, title: TITLE, text, giver: 'hadda', giverName: WATERLINE_COMMANDER, turnIn: canSettle(battle) };
+    return { id: DISPATCH, cls: 'side', title: TITLE, text, giver: 'hadda', giverName: WATERLINE_COMMANDER, turnIn: canSettle(battle) };
   }
   function syncFormation(battle) {
     if (!projection) return;
@@ -424,8 +425,7 @@ export function createWaterlineOperation({
         if (capture !== handle || !active() || !ready() || !armor.positioned() || state.mode !== 'foot' ||
             state.player.pos.distanceTo(groundPoint) > 4.2) return;
         if (apply('ground', ['mast', 'approach'].map(objective => ({ kind: 'capture', faction: BLUE, objective })))) {
-          const next = objective();
-          if (next) state.api.radio(TITLE, next.text);
+          state.api.radio(TITLE, 'The approach is open for relief crews. ' + (objective()?.text || 'Consult Warden Hadda Roun for the result.'));
           handle.remove();
           capture = null;
         }

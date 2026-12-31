@@ -28,6 +28,10 @@ class Ship {
   tor(x, y, z, R, r, c, o) { this.k(z).tor(x, y, z, R, r, c, o); }
   taper(x, y, z, w, h, d, tx, tz, c, o) { this.k(z).taper(x, y, z, w, h, d, tx, tz, c, o); }
   wedge(x, y, z, w, h, d, fx, fy, c, o) { this.k(z).wedge(x, y, z, w, h, d, fx, fy, c, o); }
+  // Visual-only collar smoothing a width/height step between two hull sections that already abut
+  // along z: a frustum from (wFar,hFar) at zFar down to (wNear,hNear) at zNear. No new collision;
+  // the step is already covered by the wider section's own box, so this never needs one.
+  fairing(x, y, zNear, zFar, wNear, hNear, wFar, hFar, c, o) { this.wedge(x, y, (zNear + zFar) / 2, wFar, hFar, zFar - zNear, wNear / wFar, hNear / hFar, c, o); }
   sph(x, y, z, w, h, d, c, o) { this.k(z).sph(x, y, z, w, h, d, c, o); }
   // square bar between two points
   bar(a, b, t, c, o) {
@@ -955,16 +959,19 @@ function ownedResolute(quality){
   const S=new Ship(834,0),P={a:0x687988,b:0xb3c3c6,c:0x354752,t:0xba9a55,g:0x78d8bf,win:[0xcce8d9,0xf9df9e]};
   S.dens=.55;
   const dock=buildDock(S,0,78,P,'owned-resolute');
+  // A raised deck-plate cap along each flat slab's top, so the stepped keel reads as plating with
+  // a riser lip rather than bare stacked blocks. Purely cosmetic, bounded, no new collision.
+  const cap=(x,y,z,w,h,d)=>{const t=Math.min(1.8,Math.max(.8,Math.min(w,d)*.045));S.box(x,y+h/2-t/2,z,w+.5,t,d+.5,P.t);};
   // Three longitudinal stepped plates, wholly outside the occupied deck.
-  S.solid(0,-17,-44,54,12,264,P.c);S.taper(0,-16,-174,44,12,48,.55,.55,P.a);S.col(0,-16,-174,40,12,48);
-  S.solid(0,35,-23,64,12,208,P.a);S.solid(0,46,-87,46,13,150,P.b);
+  S.solid(0,-17,-44,54,12,264,P.c);cap(0,-17,-44,54,12,264);S.taper(0,-16,-174,44,12,48,.55,.55,P.a);S.col(0,-16,-174,40,12,48);
+  S.solid(0,35,-23,64,12,208,P.a);cap(0,35,-23,64,12,208);S.solid(0,46,-87,46,13,150,P.b);cap(0,46,-87,46,13,150);
   S.taper(0,56,-144,32,13,54,.55,.6,P.a);S.col(0,56,-144,30,13,54);
-  S.solid(0,28,-158,52,14,65,P.a);S.taper(0,29,-183,48,12,30,.48,.6,P.b);S.col(0,29,-183,42,12,30);
+  S.solid(0,28,-158,52,14,65,P.a);cap(0,28,-158,52,14,65);S.taper(0,29,-183,48,12,30,.48,.6,P.b);S.col(0,29,-183,42,12,30);
   S.windows('-z',-194,-18,18,25,32,3.5,3,.9,P.win,1.7,1.2);
   for(const x of [-61,61]){
     // Flat service shoulders are a different outline from the rounded
     // Wayfarer pods, split Sentinel spines and Bastion exposed ribs.
-    S.solid(x,16,18,24,17,174,P.a);S.taper(x,18,-76,24,17,35,.55,.55,P.b);S.col(x,18,-76,22,17,35);
+    S.solid(x,16,18,24,17,174,P.a);cap(x,16,18,24,17,174);S.taper(x,18,-76,24,17,35,.55,.55,P.b);S.col(x,18,-76,22,17,35);
     S.solid(x,29,8,29,8,126,P.b);S.bar([x,31,-57],[Math.sign(x)*31,40,-57],3.2,P.t);
     S.bar([x,31,48],[Math.sign(x)*31,40,48],3.2,P.c);
     S.windows(x<0?'-x':'x',x+Math.sign(x)*12.5,-56,88,14,23,4.5,5,.85,P.win,2.2,1.0);
@@ -1044,6 +1051,8 @@ export function asteroidGeos() {
       col[i] = c.r; col[i + 1] = c.g; col[i + 2] = c.b;
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.deleteAttribute('uv'); g.computeVertexNormals();
+    let mean = 0; for (let i = 0; i < a.length; i += 3) mean += Math.hypot(a[i] / stretch[0], a[i + 1] / stretch[1], a[i + 2] / stretch[2]);
+    g.userData.axes = stretch.map(k => k * mean / (a.length / 3)); // semi axes, for collision
     return g;
   });
 }

@@ -650,7 +650,7 @@ const JOBS = {
   mine(r) {
     const seed = Math.floor(r() * 1e6);
     return { title: 'Belt mining', reward: worth(220, 1800), desc: 'Crack four marked rocks in the Karrow Belt.',
-      steps: () => [interact('Crack the marked rocks', { zone: 'space', label: 'Crack rock', r: 40, times: 4, at: i => scatter(seed, posOf('belt'), i, 700) })] };
+      steps: () => [interact('Crack the marked rocks', { zone: 'space', label: 'Crack rock', r: 40, times: 4, at: i => G.api.clearMark(scatter(seed, posOf('belt'), i, 700)) })] };
   },
   salvage(r) {
     const seed = Math.floor(r() * 1e6);
@@ -1162,6 +1162,7 @@ export const missions = {
   objectiveClass() { return story && !untouched() ? 'main' : classifyStory({ convergenceWaiting: !!cv.waiting() }); },
   jobClass() { return job ? classifyJob(job.kind) : 'side'; },
   jobKind: () => job?.kind || null,
+  npcIdentity: id => NPC[id] && { name: NPC[id][0], role: NPC[id][1] },
   jobStep: () => (job ? cur(job) : null),
   // The authoritative read model behind the pause-menu journal and the map's Missions tab. Writes nothing.
   // Each entry: { id, cls, title, text?, sub?, zone?, pos?, place?, giver?, giverName?, step?, steps?, turnIn? }

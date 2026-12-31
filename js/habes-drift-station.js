@@ -76,7 +76,7 @@ export function createDriftStation() {
   return {
     survey,
     load() { if (mounted) return; mounted = true; survey.load(); keeper = makePerson({ ...LOOKS.jinx, coat: 0x2f5670, coat2: 0xffd58a, vest: 0xb98f49 }); keeper.position.copy(SPOT.keeper); zoneRoot(HORBIT).add(keeper);
-      for (const [p, label, f] of [[SPOT.store, 'Browse Threadneedle Stores', () => G.api.shop(STORE)], [SPOT.keeper, 'Talk to Brae Corrow', brae], [SPOT.chart, 'Study the drift table', chart]]) handles.push(G.api.interact({ zone: HORBIT, footOnly: true, pos: p, r: 3.2, label, f: () => { if (here(p)) f(); } })); },
+      for (const [p, label, f] of [[SPOT.store, 'Browse Threadneedle Stores', () => G.api.shop(STORE)], [SPOT.keeper, 'Talk to Brae Corrow', brae], [SPOT.chart, 'Study the drift table', chart]]) handles.push(G.api.interact({ zone: HORBIT, footOnly: true, pos: p, r: 3.2, label, mapNpc: p === SPOT.keeper ? { name: 'Brae Corrow', role: 'Station keeper', location: DRIFT.name } : undefined, f: () => { if (here(p)) f(); } })); },
     unload() { if (!mounted) return; mounted = false; stopRun(); survey.unload(); handles.forEach(h => h.remove()); handles = []; if (keeper?.userData.cloth) keeper.userData.j.hips.children[0].geometry.dispose(); keeper?.removeFromParent(); keeper = null; },
     refresh() { survey.refresh(); stopRun(); },
     update(dt) { if (!mounted) return; survey.update(); if (keeper) { keeper.visible = G.player?.pos.distanceTo(keeper.position) < 120; if (keeper.visible && dt > 0) animatePerson(keeper, {}, dt); }

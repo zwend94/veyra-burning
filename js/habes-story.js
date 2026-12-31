@@ -55,7 +55,7 @@ export function createHabesStory(){
     if(G.zone===HZONE&&G.mode==='foot'&&G.player?.alive&&!G.prologueActive&&G.player.pos.distanceTo(p)<4.2&&visible())f();
   }});handles.push({h,visible});return h;
  }
- function person(k,name,look,coat,f,visible=()=>true){const p=point(k),g=makePerson({...LOOKS[look],coat,coat2:0xd3c8ac});g.position.copy(p).add(V3(0,0,-1.1));zoneRoot(HZONE).add(g);cast.push({g,visible});handle(p,'Talk to '+name,f,visible);}
+ function person(k,name,look,coat,f,visible=()=>true,mapNpc){const p=point(k),g=makePerson({...LOOKS[look],coat,coat2:0xd3c8ac});g.position.copy(p).add(V3(0,0,-1.1));zoneRoot(HZONE).add(g);cast.push({g,visible});const h=handle(p,'Talk to '+name,f,visible);if(mapNpc)h.mapNpc=mapNpc;}
  const talk=(name,sub,text,opts=[])=>ui.choose({name,sub,text,opts:[...opts,{t:'Leave'}]});
  const civic=()=>state().civic;
  function commitCivic(n){state().civic=n;G.api.save();}
@@ -145,13 +145,13 @@ export function createHabesStory(){
   if(!rover||!G.vehicles.includes(rover)){board?.remove();rover=makeOwnedGround('rover',HZONE,owner,home);if(rover)board=G.api.interact({zone:HZONE,pos:rover.pos.clone(),r:4,footOnly:true,label:'Board your Glassmere runabout',f:()=>enterRover(rover)});}
   if(board&&rover)board.pos.copy(rover.parked?rover.pos:V3(1e6,0,1e6));
  }
- person('regent','Regent Mirren Ashvale','oriel',0x355f5c,regent);
- person('registrar','Archivist Sena Rell','ngozi',0x7d6647,registrar);
+ person('regent','Regent Mirren Ashvale','oriel',0x355f5c,regent,undefined,{name:'Regent Mirren Ashvale',role:'Crown regent'});
+ person('registrar','Archivist Sena Rell','ngozi',0x7d6647,registrar,undefined,{name:'Archivist Sena Rell',role:'Charter archivist'});
  person('petitioner','Dara Vos','deke',0x56756b,()=>{
    const s=state();
    const desc=s.step===7?(s.choice==='audit'?'You made the register a public instrument.':s.choice==='joint'?'A compact is only useful if both houses sign it every year.':'The Crown remains. I will be there when the review expires.'):'A Crown may inherit a seat. The right to challenge an account belongs to us all.';
    talk('Dara Vos','Independent petitioner · '+stage('habes-dara'),desc+' No house badge is required.',s.step===7&&value('habes-dara')>=10?[{t:'Ask Dara to share independent dispatches',f:()=>{if(grant({items:[['bitterleaf',2]]},'habes_dara_dispatch').ok){nudge('habes-dara',8,'dispatch');note('Dara agreed to share the public petition dispatches.');G.api.save();}}}]:[]);
- },()=>civic().mediation.stage!==4);
+ },()=>civic().mediation.stage!==4,{id:'habes-dara',name:'Dara Vos',role:'Independent petitioner'});
  function envoy(i){
   const id=i?'habes-neris':'habes-vey', name=i?'Envoy Neris Venn':'Envoy Vey Arlan', house=i?'House Tessivar':'House Aulren';
   const m=civic().mediation,r=civic().reception;
@@ -163,7 +163,7 @@ export function createHabesStory(){
  person('aulrenRep','Envoy Vey Arlan','oriel',0x61806b,()=>envoy(0));
  person('tessivarRep','Envoy Neris Venn','ngozi',0x5a627b,()=>envoy(1));
 
- person('market','Ivo Dask','cobb',0x505d67,()=>G.api.shop(SHOP));
+ person('market','Ivo Dask','cobb',0x505d67,()=>G.api.shop(SHOP),undefined,{name:'Ivo Dask',role:'Merchant'});
  handle(point('tessivar').add(V3(0,0,8)),'Browse Tessivar Passenger Stores',()=>G.api.shop(QUAY));
  handle(point('aulrenMarket'),'Browse Aulren Public Garden Supply',()=>G.api.shop('habes-aulren-garden'));
  handle(point('aulrenGame'),'Play Aulren garden table',()=>openHabesGarden('Aulren Terrace'));
@@ -193,7 +193,7 @@ export function createHabesStory(){
  }
  // Dara's lodge appointment is a local narrative companion path, not a
  // separate combat/follower engine. Independent resolution is equally valid.
- person('quietLiaison','Dara Vos — Quiet Isle','deke',0x56756b,liaison,()=>civic().mediation.stage===4);
+ person('quietLiaison','Dara Vos — Quiet Isle','deke',0x56756b,liaison,()=>civic().mediation.stage===4,{id:'habes-dara',name:'Dara Vos',role:'Independent liaison'});
  handle(point('salon'),'Play Quiet Isle garden table',()=>openHabesGarden());
  handle(point('resortShop'),'Browse Quiet Isle Resort Stores',()=>G.api.shop('habes-quiet-isle-salon'));
  handle(point('silverResidence'),'Visit Silverfall Overlook Suite',()=>residence('habes-silverfall-suite','silverfall','silverResidence'));
