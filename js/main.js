@@ -58,6 +58,7 @@ import { initOdessaWorkshop, updateOdessaWorkshop, suspendOdessaWorkshop } from 
 import { buildDeepLevels, updateDeepLevels, initDeepLevels } from './deeplevels.js';
 import { liftMarks } from './liftmarks.js';
 import { buildInteriors, initInteriors, updateInteriors, indoorLight, indoorPost, indoors } from './interiors.js';
+import { initTowers, updateTowers } from './towers.js';
 import { updateJourney } from './journey.js';
 import { updateDeadWeight } from './deadweight.js';
 import { openCards } from './cards.js';
@@ -262,7 +263,7 @@ configureWritRuntime({C:{buildCapital},S:{caps,CAPS,fleetDetail},O:{makeDockPlac
 const ringG = new THREE.TorusGeometry(17, .7, 8, 40), ringM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffa53d).multiplyScalar(2) }), ringM2 = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x2f8f8a).multiplyScalar(1.1) });
 const beaconG = new THREE.CylinderGeometry(.5, .5, 60, 8, 1, true).translate(0, 30, 0), beaconM = new THREE.MeshBasicMaterial({ color: 0xffa53d, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), beacon = new THREE.Mesh(beaconG, beaconM); scene.add(beacon); beacon.visible = false;
 const extra = { belt: { pos: BELT.p, name: BELT.name, blurb: BELT.blurb, r: 1500 } };
-G.troopNodes = (p, a, b) => { const pl = placeAt(p); return pl ? pl.nodes.filter(n => { const d = Math.hypot(n[0] - p.x, n[2] - p.z); return d > a && d < b; }) : []; };
+G.troopNodes = (p, a, b) => { const pl = placeAt(p); return pl && !pl.towerFloor ? pl.nodes.filter(n => { const d = Math.hypot(n[0] - p.x, n[2] - p.z); return d > a && d < b; }) : []; };
 const recoveryPlace = () => savedPlace(G.places, G.last, G.lastZone);
 G.api = {
   metricMission: gameplayMetrics.mission,
@@ -808,6 +809,12 @@ function callIn(v) {
   if (pl) for (const p of pl.pads) test(p.x, p.y, p.z); for (let r = 9; r < 34 && bd > 34; r += 5) for (let a = 0; a < 6.28; a += .5) test(P.pos.x + Math.cos(a) * r, P.body.p.y, P.pos.z + Math.sin(a) * r);
   if (!best) { ui.toast('No flat space to land. Find somewhere open.', 'bad'); return false; } v.zone = G.zone; roots[G.zone].add(v.group); v.parked = false; v.box = null; calling = { v, t: 0, a: V3(best.x + 160, best.y + 190, best.z + 240), b: best.setY(best.y + v.D.rest) }; ui.toast(`${v.D.name} inbound`, 'good'); audio.sfx('radio'); return true;
 }
+// Story extraction (tower-ops.js): bring the player's craft down on one named spot, whatever else is nearby
+G.api.flyIn = (x, y, z) => {
+  const v = myShip(); if (!v || calling || G.mode !== 'foot' || orbitFor(G.zone)) return false;
+  v.zone = G.zone; roots[G.zone].add(v.group); v.parked = false; v.box = null;
+  calling = { v, t: 0, a: V3(x + 160, y + 190, z + 240), b: V3(x, y + v.D.rest, z) }; ui.toast(`${v.D.name} inbound`, 'good'); audio.sfx('radio'); return true;
+};
 function callTick(dt) { const c = calling; if (!c) return; c.t += dt / 4.5; const u = Math.min(1, c.t), e = 1 - Math.pow(1 - u, 3); c.v.pos.lerpVectors(c.a, c.b, e); c.v.pos.y = c.b.y + (c.a.y - c.b.y) * Math.pow(1 - u, 2); c.v.q.setFromAxisAngle(V3(0, 1, 0), Math.atan2(160, 240)); sync(c.v); if (u >= 1) { c.v.parked = true; setBox(c.v); calling = null; audio.sfx('dock'); } }
 
 // ------------------------------------------------------------ map
@@ -1068,7 +1075,7 @@ export function step(dt) {
     if (!prologue.active) updateDeadWeight(dt);
     deck.world(() => battleTick(open ? 0 : dt, dt));
     if (prologue.active) prologue.update(dt);
-    else { updateSignatures(dt); updateCompanions(dt); missions.update(dt); if (campaignFilm.active) return; updateFinds(); updateLoose(dt); updateWildlife(dt); updateLiberation(dt); updateStorefronts(cam.position, dt); updateSafehouses(dt); updateInteriors(dt); ambient(dt); }
+    else { updateSignatures(dt); updateCompanions(dt); missions.update(dt); if (campaignFilm.active) return; updateFinds(); updateLoose(dt); updateWildlife(dt); updateLiberation(dt); updateStorefronts(cam.position, dt); updateSafehouses(dt); updateInteriors(dt); updateTowers(dt); ambient(dt); }
     // The prologue uses ship, combat and wind effects, without a new score.
     if (!prologue.active) musicTick(dt);
     }
@@ -1102,7 +1109,7 @@ function relight(dt = 0) {
   studioLight();
   const localLight = zoneFor(G.zone)?.relight;
   if (localLight) renderer.toneMappingExposure = localLight(env, lights, scene, env.plain);
-  else { ex = updateSky(lights, cam.position, dt, G.zone === 'city' ? cam.position.y : 9999); renderer.toneMappingExposure = ex; scene.fog.color.copy(env.fogCol); scene.fog.density = orbitFor(G.zone) ? 0 : .00043 * (1 + .5 * smooth(-100, -500, cam.position.y)) * (1 + .7 * env.rain) * air.density * air.thin; scene.environmentIntensity = orbitFor(G.zone) ? .3 : .34 + .2 * (1 - env.night.value); }
+  else { ex = updateSky(lights, cam.position, dt, G.zone === 'city' ? indoors()?.viewAlt ?? cam.position.y : 9999); renderer.toneMappingExposure = ex; scene.fog.color.copy(env.fogCol); scene.fog.density = orbitFor(G.zone) ? 0 : .00043 * (1 + .5 * smooth(-100, -500, cam.position.y)) * (1 + .7 * env.rain) * air.density * air.thin; scene.environmentIntensity = orbitFor(G.zone) ? .3 : .34 + .2 * (1 - env.night.value); }
   placeSunShadow(lights.sun, P.pos, lights.dir, 210);
   footAir(lights, renderer, scene, cam); indoorLight(lights, renderer, scene); if (indoors() || (G.mode === 'foot' && orbitFor(G.zone))) studioLight(); // a hangar bay is a lit room, not open sky
 }
@@ -1218,7 +1225,7 @@ function prunePaths() {
   const A = V3(), B = V3(); for (const pl of G.places) { if (pl.zone !== 'city') continue; pl.links = pl.links.map((l, i) => { const p = pl.nodes[i], ok = l.filter(k => { const q = pl.nodes[k]; return Math.abs(q[1] - p[1]) > .5 || [-.45, 0, .45].every(o => { const L = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, x = -(q[2] - p[2]) / L * o, z = (q[0] - p[0]) / L * o; return lineClear(A.set(p[0] + x, p[1] + .55, p[2] + z), B.set(q[0] + x, q[1] + .55, q[2] + z)); }); }); return ok.length ? ok : l; }); }
 }
 async function boot() {
-  ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); initApronTransit(place('anchorage')); initPierWalk(place('pier')); prunePaths(); initFinds(); parked(); initHangar(); initLiberation(); initSafehouses(); initLift(); initFootLifts(); initDeepLevels(); initOdessaWorkshop(); initInteriors(); initLoose(); initStorefronts(id => G.api.shop(id)); initOrbitMarket(); initZenith(); bootMsg('Lighting windows'); await rest();
+  ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); initApronTransit(place('anchorage')); initPierWalk(place('pier')); prunePaths(); initFinds(); parked(); initHangar(); initLiberation(); initSafehouses(); initLift(); initFootLifts(); initDeepLevels(); initOdessaWorkshop(); initInteriors(); initTowers(); initLoose(); initStorefronts(id => G.api.shop(id)); initOrbitMarket(); initZenith(); bootMsg('Lighting windows'); await rest();
   G._q = G.quality; view.rebuild(); initInput(cv, () => playing && !G.frozen && !ui.isOpen()); env.t = .235;
   // The title camera is not Halden's spawn cell. Set it first and complete
   // its real streamed view before exposing Begin Story; otherwise the initial
