@@ -16,54 +16,54 @@ export default K => {
   const T = {
     // ------------------------------------------------ chapter 1
     odessa: [
-      ['Odessa', 'Sit by the bench. This is Carrick Deep’s own tape. Outer station, sixty-one aboard. Listen. That is the evening bulletin, a man with a lovely voice reading filter prices. Now.'],
-      ['Odessa', 'An hour and four minutes of nothing. Not hiss. Nothing. Kip put his ear to the speaker and then asked me if he had gone deaf.', [['You have heard this before', 'So have you. Twelve seconds of it, off the New Hope. I kept a copy because it annoyed me.', 'It was longer this time.'], ['Could the tape be faulty?', 'The spool turned the whole hour. I watched the counter. A machine working very well, recording very little.', 'Then it is real.']]],
-      ['Odessa', 'Your rescue section has the call. Harr Pell, who came over from the Marshal’s fleet, and Perr, your lamp boy, are already out there. Harr Pell does not send “come quickly”. She sent it twice. Go.', 'Going.']],
+      ['Odessa', 'Sit by the bench and listen. This is Carrick Deep’s own tape, outer station, sixty-one aboard. That is the evening bulletin, a man with a lovely voice reading out filter prices. Now listen to what comes after.'],
+      ['Odessa', 'An hour and four minutes of nothing. Not hiss, not static. Nothing at all. Kip put his ear to the speaker and then asked me whether he had gone deaf.', [['You have heard this before', 'In a way. Twelve seconds of it, off the New Hope. I kept a copy because it annoyed me.', 'It was longer this time.'], ['Could the tape be faulty?', 'The spool turned the whole hour. I watched the counter. A machine working perfectly, recording almost nothing.', 'Then it is real.']]],
+      ['Odessa', 'Your rescue section has the call. Harr Pell came over from the Marshal’s fleet, and Perr, your lamp boy, is already out there with her. Harr Pell does not send “come quickly”. She sent it twice. Go on, go.', 'Going. Tell them I am coming.']],
     rows: [
-      ['Harr Pell', 'Report, in order. Carrick Deep is not wrecked. Plates, forty metres to two, in line. Next, pipes. Next, chairs. Next, spoons. The rows run for three kilometres. I have checked the order twice.'],
-      ['Perr Voss', 'It is Buoy Nine. Sorry. It is Buoy Nine with sixty-one people in it. Marrable said the buoy was not his, and everyone enjoyed not believing him.', 'He was telling the truth.'],
-      ['Harr Pell', 'Mr Voss has apologised to the debris. Twice. I have stopped writing it down.', 'He does that.']],
+      ['Harr Pell', 'Report, in order. Carrick Deep is not wrecked. Plates first, forty metres to two, in a line. Then pipes. Then chairs. Then spoons. The rows run for three kilometres. I have checked the order twice.'],
+      ['Perr Voss', 'It is Buoy Nine. Sorry. It is Buoy Nine, with sixty-one people in it. Marrable said the buoy was not his, and everyone enjoyed not believing him.', 'He was telling the truth.'],
+      ['Harr Pell', 'Mr Voss has apologised to the debris, twice. I have stopped writing it down.', 'He does that. It is one of his better habits.']],
     stop: [
-      ['Imka Rool', 'Is that a boat? Listen, boat. Stop. Do not come closer, do not wave, do not be helpful. It only tidies things that move. Cold your drive and sit on your hands.'],
-      ['Harr Pell', 'Who is this?'],
-      ['Imka Rool', 'Imka Rool, cook. I am in a galley with no galley round it. There is something going past your left side that is bigger than my whole life. Stay stopped.', 'Staying.']],
+      ['Imka Rool', 'Is that a boat? Listen, boat. Stop. Do not come closer, do not wave, and above all do not be helpful. It only tidies things that move. Cold your drive and sit on your hands.'],
+      ['Harr Pell', 'Who is this, please?'],
+      ['Imka Rool', 'Imka Rool, cook. I am standing in a galley with no galley round it, which is all my own fault. There is something going past your left side that is bigger than my whole life. Stay stopped.', 'Staying put. I promise.']],
     passedBy: [
-      ['Imka Rool', 'Good. It has gone on. It went round you like you were a post.'],
-      ['Perr Voss', 'What was it? I looked straight at it and I cannot say what shape. Like water with the lights behind it. Slow.'],
+      ['Imka Rool', 'Good. It has gone on. It went round you as if you were a post.'],
+      ['Perr Voss', 'What was it? I looked straight at it, and I still cannot say what shape it was. Like water with the lights behind it. Slow, very slow.'],
       ['Harr Pell', 'Report: unknown. I will leave that line short. There are salvage boats coming in on the far side of the rows, burning hard.', 'They will bring it back.']],
     tavri: [
       ['Tavri Elt', 'Tavri Elt, materials. The others are calling it the Lull, for the quiet on your tape. I was in corridor C when the wall was removed. Removed. The bolts went first, in order of diameter. I had a suit on. I could not make my legs work, so I stood there.', 'How long?'],
       ['Tavri Elt', 'Four hours and eleven minutes. It came within an arm. It took the torch out of my hand and set it with the other torches. It did not take the hand. I moved my eyes. It did not mind the eyes. When it moved on I shut myself in a cabin and wrote down the times.', [['That was brave', 'No. Please write down that it was not. I was so frightened I could not fall over. If you call it brave, someone will ask me to do it again.', 'They may anyway.'], ['What did it do at the end?', 'It put a space in the row beside me. Empty. My width. Then it waited. I have thought about nothing else. I think that was a place, and I was being offered it.', 'Or asked about it.']]],
       ['Tavri Elt', 'People who ran were opened like the pipes. It was not cruel. I measured the cuts afterwards. It was extremely careful. It did not know there was anything in them that could mind.', 'I will remember that.']],
     imka: [
-      ['Imka Rool', 'You made a racket out there with those salvors. A lovely reason, and it came back to tidy up.', 'I made it worse.'],
+      ['Imka Rool', 'You made a racket out there with those salvors, and it came back to tidy up. A lovely reason, I suppose.', 'I made it worse.'],
       ['Imka Rool', 'Three pot-washers. Aro, Benet, little Sim. I told their mothers they would learn a trade and be home for the thaw.'],
-      ['Imka Rool', 'Do you know where they were? Cold store. All three, stood among the hams, not daring to breathe because I had told them what I would do if they touched anything. Saved by my temper.', [['Are they hurt?', 'Frost on Sim’s ears. He is very pleased about it. He thinks it is a medal.', 'Good.'], ['What now?', 'Now I get them home. Three of them, on a boat that stays in one piece. I am not fussy about anything else.', 'I will help.']]]],
-    pots: [['The cold store door', [['Aro', 'Are we allowed to move yet? Cook said on no account.'], ['Benet', 'Sim sneezed at about the second hour and we have all been very angry with him since.'], ['Sim', 'It did not mind a sneeze. It minded Mr Tuck running. Where is Mr Tuck?', 'I am sorry.']]]],
+      ['Imka Rool', 'Do you know where they were? Cold store. All three, stood among the hams, not daring to breathe because I had told them what I would do if they touched anything. Saved by my temper, for once.', [['Are they hurt?', 'Frost on Sim’s ears. He is very pleased about it. He thinks it is a medal.', 'Good.'], ['What now?', 'Now I get them home. Three of them, on a boat that stays in one piece. I am not fussy about anything else.', 'I will help.']]]],
+    pots: [['The cold store door', [['Aro', 'Are we allowed to move yet? Cook said on no account.'], ['Benet', 'Sim sneezed at about the second hour, and we have all been very angry with him since.'], ['Sim', 'It did not mind a sneeze. It minded Mr Tuck running. Where is Mr Tuck?', 'I am sorry.']]]],
     roll: [['The roll of Carrick Deep', [['The roll', 'SIXTY-ONE. Forty-four taken off. Seventeen not. Set against two of the seventeen, in a good round hand: Senal, Ysa. Senal, Tam, aged seven.', 'Who is Senal?']]]],
     roFirst: [
       ['Ro Senal', 'I read the bulletin. That was my voice on your tape. I was at the relay, twenty minutes off, telling my own house what filters cost.'],
-      ['Ro Senal', 'Ysa set the table before it came. It is still set. I mean it is all there. Three plates, three cups, in a row with every other plate on the station.', [['I am so sorry', 'Thank you. People will say that and then they will say it was nobody’s fault. Do not say the second half.', 'I will not.'], ['Stay with the others tonight', 'I have a house to go back to. It is very quiet. I expect I will think.', 'Think near people.']]],
+      ['Ro Senal', 'Ysa set the table before it came. It is still set. I mean it is all there. Three plates, three cups, in a row with every other plate on the station.', [['I am so sorry', 'Thank you. People will say that, and then they will say it was nobody’s fault. Do not say the second half.', 'I will not.'], ['Stay with the others tonight', 'I have a house to go back to. It is very quiet. I expect I will think.', 'Think near people.']]],
       ['Ro Senal', 'Somebody did this. Or something. I would like to be there when it finds out that it did.', 'Get some sleep, Ro.']],
     // ------------------------------------------------ chapter 2
     quellan: [
-      ['Envoy Quellan', 'You want the Marshal. She is held in the Quiet Ward for the ports she emptied. I put the request that she be kept somewhere with a window. She has asked for nothing but newspapers.'],
-      ['Envoy Quellan', 'She read one item about Carrick Deep and asked the warder for a pen. Then she gave it back. Here is your pass. I should like to be told what she says, if it is bearable.', 'I will tell you.']],
+      ['Envoy Quellan', 'You want the Marshal. She is held in the Quiet Ward for the ports she emptied. I put in a request that she be kept somewhere with a window. She has asked for nothing but newspapers.'],
+      ['Envoy Quellan', 'She read one item about Carrick Deep and asked the warder for a pen. Then she gave it back, unused. Here is your pass. I should like to be told what she says, if it is bearable.', 'I will tell you.']],
     file: [['An old inquiry', [['The finding', 'ONDRY LANDING, twenty-two years past. Port lost with 1,109 persons. Captain O. Sceld, harbour command, reports the port “taken apart”. No damage consistent with attack. Finding: salvors, after a failure of the air plant. The captain’s account is noted.', 'Noted.']]]],
     marshal: [
-      ['Marshal Sceld', 'You have the face of someone who has seen the rows. Sit. I will tell you in order; it is a habit I caught from Commander Pell.'],
-      ['Marshal Sceld', 'You asked me about the thousandth night and got an answer that was not sufficient. You asked what I was early for and got none. I will answer now, because it has stopped being a matter of whether I am believed.', 'Tell me.'],
+      ['Marshal Sceld', 'You have the face of someone who has seen the rows. Sit down. I will tell you in order, which is a habit I caught from Commander Pell.'],
+      ['Marshal Sceld', 'You asked me about the thousandth night and got an answer that was not sufficient. You asked what I was early for and got none. I will answer now, because it has stopped being a matter of whether I am believed.', 'Then tell me. I would like to know.'],
       ['Marshal Sceld', 'I had a harbour at Ondry Landing. Four times the port tape went blank. Twelve seconds, a minute, six, twenty. I asked them to leave. They held a meeting. I was a captain, and I obeyed the meeting.'],
       ['Marshal Sceld', 'Thirty-one came with me. They were the ones who did not wait for the result. I came back and found one thousand one hundred and nine people and their spoons, arranged.', [['And nobody believed you', 'They believed the port was gone. They did not believe it was gone like that. There is no word for it that does not sound like a woman who has lost her mind and a harbour.', 'So you never waited again.'], ['You could have told people since', 'I told two admiralties and a bishop. After the bishop I stopped saying and started moving people. It was quicker.', 'Without asking them.']]],
-      ['Marshal Sceld', 'At the Zenith you thanked me for my beds and I asked whether the spool had kept turning. It had. So the silence was not your machine failing. I went home and ordered nine thousand more blankets.', 'That was why.', { 'cv.sceld': 'thanked' }],
-      ['Marshal Sceld', 'At the Zenith you refused my beds and I still asked whether the spool had kept turning. It had. So something had looked at two hundred and thirteen people and gone on. I did not expect it to go on twice.', 'That was why.', { 'cv.sceld': 'refused' }],
+      ['Marshal Sceld', 'At the Zenith you thanked me for my beds, and I asked whether the spool had kept turning. It had. So the silence was not your machine failing. I went home and ordered nine thousand more blankets.', 'That was why.', { 'cv.sceld': 'thanked' }],
+      ['Marshal Sceld', 'At the Zenith you refused my beds, and I still asked whether the spool had kept turning. It had. So something had looked at two hundred and thirteen people and gone on. I did not expect it to go on twice.', 'That was why.', { 'cv.sceld': 'refused' }],
       ['Marshal Sceld', 'Your Observer published her record whole. I read it with my breakfast. Twelve seconds, not accounted for. It was the first time in twenty-two years anyone had written the thing down where I could put my finger on it.', 'She does not guess.', { 'cv.elyndra': 'open' }],
       ['Marshal Sceld', 'Your Observer sealed the bearing until a named day. The silence she left in the open: not accounted for, with a line under it. I had waited twenty years for somebody to draw that line.', 'She does not guess.', { 'cv.elyndra': 'sealed' }],
-      ['Marshal Sceld', 'I do not know what it is. If you have someone who says it is the Hush, ask them what they measured. I have had twenty-two years and I have measured nothing but rows.', 'Then we will measure.']],
+      ['Marshal Sceld', 'I do not know what it is. If you have someone who says it is the Hush, ask them what they measured. I have had twenty-two years, and I have measured nothing but rows.', 'Then we will measure.']],
     wardVisit: [
       ['Harr Pell', 'Visiting, one quarter hour. I have brought her the bread she likes. I am not her officer. I want that clear before the bread.', 'It is clear.'],
       ['Harr Pell', 'I told her to her face what I thought, and she heard me through. It turns out I can be angry with someone and still want her fed.', 'That is allowed.', { 'fleet.harr': 'asked' }],
-      ['Harr Pell', 'You told me to come over, and I came. I am still working out which parts of it were me. Bringing bread is me. I checked.', 'Good.', { 'fleet.harr': 'told' }]],
+      ['Harr Pell', 'You told me to come over, and I came. I am still working out which parts of it were me. Bringing bread is me. I checked.', 'Good. Keep checking.', { 'fleet.harr': 'told' }]],
     ondry: [
       ['Tavri Elt', 'I would like it recorded that I did not wish to come. Now. These rows have drifted for twenty-two years, and they are still rows.'],
       ['Tavri Elt', 'Largest first, as at Carrick. But look at what was opened before anything. The drive cores. Then the lamps. Then everything with a motor, down to a shaving brush. It takes what is loudest first.'],
@@ -72,21 +72,21 @@ export default K => {
       ['Marshal Sceld', 'On the channel, by the warder’s leave. She is right. I searched those rows for a single thing done in temper. I wished very much to find one.', 'I understand.']],
     sceldAsk: [
       ['Marshal Sceld', 'You have seen Ondry, so you know I am not mad. There will be a large visit. They come further in each time. Somebody has to move perhaps two thousand ships to where they can all go quiet at once.'],
-      ['Marshal Sceld', 'I can do that. There is no one living who has moved more. I will not promise to ask every one of them first. I will promise not to lie to any. Or you may keep me here, and I will answer what I am asked.'],
+      ['Marshal Sceld', 'I can do that. There is no one living who has moved more. I will not promise to ask every one of them first. I will promise not to lie to any of them. Or you may keep me here, and I will answer what I am asked.'],
       ['Harr Pell', 'For the record, a thousand nights. Camp four still has people in it asking the month.', 'I have not forgotten.'],
-      ['Harr Pell', 'The gate at Osset’s relay stayed up and people chose. She saw that. Whether it took, I cannot report.', 'Nor can I.', { 'fleet.ending': 'open' }],
-      ['Harr Pell', 'The gate at Osset’s relay was welded and two died of it, and she sent their families letters from a cell. Unasked. I censor them. They are good letters.', 'That is something.', { 'fleet.ending': 'welded' }]],
-    sceld: ['Marshal Sceld', 'You may say. I will not argue for either; I have had my turn at arguing.', [
+      ['Harr Pell', 'The gate at Osset’s relay stayed up, and people chose. She saw that. Whether it took, I cannot report.', 'Nor can I, I am afraid.', { 'fleet.ending': 'open' }],
+      ['Harr Pell', 'The gate at Osset’s relay was welded, and two died of it, and she sent their families letters from a cell. Unasked. I censor them. They are good letters.', 'That is something.', { 'fleet.ending': 'welded' }]],
+    sceld: ['Marshal Sceld', 'Say what you think. I will not argue for either of them; I have had my turn at arguing.', [
       ['freed', 'Fly. Move the fleet, under Pell’s countersign', 'The best hand for it, and the one who keeps gates shut', [['Marshal Sceld', 'Under Commander Pell’s countersign. So that each order can be refused by someone who knows how I give them. Yes. I would have asked for that, if I had thought of it.'], ['Harr Pell', 'I will countersign in order. I will not countersign anything with a lock on it.'], ['Orim Day', 'On the relay. I hear she is out. My girl asked if we have to go in a ramp again. I said I would ask someone. Who do I ask?', 'Ask Harr Pell.']]],
-      ['held', 'Stay here. Dictate, and others will carry it out', 'No more camps, and a slower fleet', [['Marshal Sceld', 'Yes. That is reasonable. A person who has done what I did should be asked questions through a door for a while. It will cost you about a day in four.'], ['Harr Pell', 'A day in four is a number. I want it said aloud that some ships will be late who would not have been.', 'I have heard it.'], ['Marshal Sceld', 'Then take the pen. No. You hold it, I will talk. Largest hulls first is wrong. Start with the frightened ones.']]]]],
-    flown: ['Marshal Sceld', 'You let me out and you are flying beside me. That is how it should be done. Watch me. If I shut a door on somebody, say so.'],
+      ['held', 'Stay here. Dictate, and others will carry it out', 'No more camps, and a slower fleet', [['Marshal Sceld', 'Yes. That is reasonable. A person who has done what I did should be asked questions through a door for a while. It will cost you about a day in four.'], ['Harr Pell', 'A day in four is a number. I want it said aloud that some ships will be late who would not have been.', 'I have heard it.'], ['Marshal Sceld', 'Then take the pen. No. You hold it, and I will talk. Largest hulls first is wrong. Start with the frightened ones.']]]]],
+    flown: ['Marshal Sceld', 'You let me out, and you are flying beside me. That is how it should be done. Watch me. If I shut a door on somebody, say so.'],
     charted: ['Marshal Sceld', 'Survey line, as dictated. Four anchorages where a great many ships could lie cold and not drift into each other. I chose them years ago. I never dared tell anyone what they were for.'],
     // ------------------------------------------------ chapter 3
     lesson: [
       ['Tavri Elt', 'Quiet Isle, because the ground does not hum. Three things. Nothing running. Nothing lit. Then you, and you are the hard one: no weight shifting, no hands. Breathing seems to pass. I am not certain. I hope.'],
-      ['Tavri Elt', 'And it must be a stop, not only an absence. A rock is absent. You move, then you stop, where it can see you do it. That is the word. I think it is the only one we have.', [['Are you all right?', 'No. My mouth tastes of metal. Each time I practise I am in corridor C. I would like, very much, to teach somebody and then stop being needed.', 'Teach me.'], ['What is the second word?', 'I have not got one. Do not hurry me into a second word. A wrong one might mean please dismantle.', 'One word, then.']]]],
+      ['Tavri Elt', 'And it must be a stop, not only an absence. A rock is absent. You move, then you stop, where it can see you do it. That is the word. I think it is the only one we have.', [['Are you all right?', 'No. My mouth tastes of metal. Each time I practise I am in corridor C. I would like, very much, to teach somebody and then stop being needed.', 'Teach me, then.'], ['What is the second word?', 'I have not got one. Do not hurry me into a second word. A wrong one might mean please dismantle.', 'One word, then.']]]],
     classTaken: [
-      ['Corrin Rael', 'Asthe’s class helps with this, you know. You must have found that. I stop, and there is nothing tugging. No second thoughts fidgeting.', 'I found that.', { 'school.class': 'took' }],
+      ['Corrin Rael', 'Asthe’s class helps with this, you know. You must have found that. I stop, and there is nothing tugging. No second thoughts fidgeting.', 'I did find that, yes.', { 'school.class': 'took' }],
       ['Corrin Rael', 'You did not take Asthe’s lesson, did you? I can see you thinking while you stand. It shows in your shoulders. I mean that kindly. It used to show in mine.', 'I like my thinking.', { 'school.class': 'refused' }],
       ['Iva Rael', 'He stands like a post now. He used to fidget. I used to tell him off.'],
       ['Corrin Rael', 'You see, she misses being annoyed. Watch this. I am very good.', 'Show me.']],
@@ -98,15 +98,15 @@ export default K => {
       ['Iva Rael', 'I counted. I do not count.']],
     grazing: [
       ['Tavri Elt', 'There. One, alone, going over an old lamp platform. Do not light anything. Follow on what speed you have. When it turns to look, you are a stone.'],
-      ['Tavri Elt', 'I am going to talk quietly the whole way, for my sake, not yours.', 'Talk.']],
+      ['Tavri Elt', 'I am going to talk quietly the whole way, for my sake, not yours.', 'Then talk, Tavri. I am listening.']],
     answer: [
       ['Tavri Elt', 'It has seen the drive go out. It is coming. Do not correct the drift. Let the nose wander. Oh, it is very near.'],
       ['Tavri Elt', 'It has set something down. A row. Look: bolt, bolt, washer. Then a gap the size of this cutter. It is the same gap. It is asking if we are one of those who belong in a place.'],
       ['Tavri Elt', 'Now I will move one arm, once, and stop. ...It has moved one plate. And stopped. It stopped for as long as I did. To the tenth of a second. That was not an accident.', [['What did you say to it?', 'As near as I can tell: here. And it said: here. I am going to cry inside a helmet, which is a technical problem.', 'You did it.'], ['Can you do it again?', 'Yes. Unfortunately. Anyone could. That is what I wanted to know: it need not be me.', 'Then we teach it.']]],
-      ['Corrin Rael', 'It waited for you. Did you see? Something that size, and it waited to be told. I should very much like a longer conversation with it.', 'Not today.']],
+      ['Corrin Rael', 'It waited for you. Did you see? Something that size, and it waited to be told. I should very much like a longer conversation with it.', 'Not today, Corrin.']],
     after3: [
-      ['Iva Rael', 'He slept nine hours after the isle. He woke up and asked what was for breakfast.'],
-      ['Iva Rael', 'He has not asked that in a year.', [['Is that not good?', 'He looks well. He hasn’t got the lane in his face. He put it down somewhere out there and did not miss it.', 'We will watch him.'], ['Talk to him', 'I did. He agreed with everything. Very gently.', 'That is not like him.']]],
+      ['Iva Rael', 'He slept the whole night after the isle. He woke up and asked what was for breakfast.'],
+      ['Iva Rael', 'He has not asked that in ages.', [['Is that not good?', 'He looks well. He hasn’t got the lane in his face. He put it down somewhere out there and did not miss it.', 'We will watch him.'], ['Talk to him', 'I did. He agreed with everything. Very gently.', 'That is not like him.']]],
       ['Iva Rael', 'He darkened the tender and you made him answer for it. He answered. Make him answer for this.', 'I will try.', { 'lanterns.corrin': 'answered' }],
       ['Iva Rael', 'He darkened the tender and you thanked him. He told me he sleeps on that. Do not thank him for standing still.', 'I will not.', { 'lanterns.corrin': 'thanked' }]],
     corrinAfter: [
@@ -127,11 +127,11 @@ export default K => {
       ['Harr Pell', 'I am writing. It is not Sunday. I am writing early, in case Sunday is busy. To somebody at school.', 'Say hello from me.'],
       ['Perr Voss', 'Sorry. I will take it to the mail boat. I will not read it. I will just hold it by the edges.'],
       ['Harr Pell', 'He has put a new wick in my cabin lamp without being asked, and then asked whether that was all right. In that order. I am working out what I think.', [['What do you think?', 'I think I left it lit. That is as far as the report goes.', 'Far enough.'], ['He asked, though', 'He did. After. He is learning. So am I; I thanked him.', 'Good.']]],
-      ['Perr Voss', 'I told them all where I learnt lamps and she was not there for it. So I told her again. She wrote it down and then crossed it out.', 'She would.', { 'lanterns.perr': 'open' }],
+      ['Perr Voss', 'I told them all where I learnt lamps, and she was not there for it. So I told her again. She wrote it down and then crossed it out.', 'She would.', { 'lanterns.perr': 'open' }],
       ['Perr Voss', 'I told her where I learnt lamps. All of it. It is easier the second time than the first, and the first was a lamp too late.', 'It is.', { 'lanterns.perr': 'kept' }]],
     table: [['The gunnery table', [['The table', 'THEY ARE SLOWEST WHILE READING. Open fire at the fourth second of any pause. Figures from the log of T. Elt. Under it in pencil: the whole muster, all guns, on my word.', 'All two thousand ships.'], ['Tavri Elt', 'Those are my pauses. If two thousand ships fire in one, there will be two thousand loud things. It will not feel attacked. It will simply have a great deal to tidy.', 'All of it.']]]],
     logroom: [
-      ['Tavri Elt', 'I will not give them the rest of the log. I will not stop so that somebody can shoot what stops with me. It is the one thing I have said to it and I did not say it as a trick.'],
+      ['Tavri Elt', 'I will not give them the rest of the log. I will not stop so that somebody can shoot what stops with me. It is the one thing I have said to it, and I did not say it as a trick.'],
       ['Tavri Elt', 'They are coming to take it. I am going to lock myself in and shake. I would appreciate someone on the other side of the door.', 'I am on it.']],
     held4: ['Volunteer', 'All right, she can keep her book. You did not have to stand there all that while.'],
     house: [['The kitchen wall', [['The wall', 'Pencil marks in a column, with dates. TAM, 3. TAM, 4. TAM, 5 AND A HALF. The wall panel has been cut out of the row at Carrick Deep and brought here, and screwed up very straight.', 'Go in gently.']]]],
@@ -143,7 +143,7 @@ export default K => {
       ['mourned', 'Mourn them with him. Say their names, eat the bread', 'He holds his fire once, and keeps his fleet', [['Ro Senal', 'Ysa. Tam. No. Say them slower. Ysa Senal. She could not whistle and would not stop trying. Tam was afraid of the drain.'], ['Ro Senal', 'The bread is like a brick. You are actually eating it. All right. All right. One passage. I will lie cold with the rest, because she would have wanted the neighbours’ children to get through. One.'], ['Imka Rool', 'I heard you were with him till morning. He sent my three back with their hats. He said a house should not be empty if it can be helped.', 'He said that?']]],
       ['refused', 'Refuse him. His war will kill every ship there', 'True, said to his face, and he goes on without you', [['Ro Senal', 'You said no to my face. Good. Most of them say yes and go to bed. I have her log from the yard copies; I do not need her. I have learnt her word very well. I will use it once.'], ['Ro Senal', 'I am not a fool. I will not fire from among the ferries. I will take those who are with me to the flank. Seven hulls. Nobody has to come who has not heard you out.'], ['Imka Rool', 'He would not take my three after that. Said if it goes the way you say, he will not have boys aboard. Then he went.', 'So he did hear.']]]]],
     koll: [['Gunner Koll', 'Enough. My drive is shot and my hands will not stop. You want to know why. My sister was on Carrick. He read her name so beautifully.', 'I know he did.']],
-    kollAsked: [['Gunner Koll', 'I saw your lamp and throttled down. He asked me to hold and I went anyway, to see if I could. I cannot say it is obedience. I am tired.', 'Come in.']],
+    kollAsked: [['Gunner Koll', 'I saw your lamp and throttled down. He asked me to hold, and I went anyway, to see if I could. I cannot say it is obedience. I am tired.', 'Come in.']],
     afterWar: [
       ['Tavri Elt', 'They have turned toward the noise we just made. I had the muster six days ahead of them. It is four now. I am sorry to be exact.', 'Four days.'],
       ['Ro Senal', 'That was mine. She went without my word and it was still mine. I taught her to feel it and did not teach her to wait. One passage. I gave it, and it stands.', 'Keep it.', { senal: 'mourned' }],
@@ -152,12 +152,12 @@ export default K => {
     // ------------------------------------------------ chapter 5
     brief: [
       ['Tavri Elt', 'Two thousand three hundred ships. At the first of them, every drive out, every lamp out, everyone sat down. It may take five hours. One burn marks a hull as debris, and the people in it with it.'],
-      ['Marshal Sceld', 'I have them in forty-one blocks. Each block can see one other, so nobody believes he is the last one left. That was the thing about Ondry. People moved because they felt alone.', 'Good.', { sceld: 'freed' }],
+      ['Marshal Sceld', 'I have them in forty-one blocks. Each block can see one other, so nobody believes he is the last one left. That was the thing about Ondry. People moved because they felt alone.', 'Good. Put them in order.', { sceld: 'freed' }],
       ['Marshal Sceld', 'By wire from the Ward. My blocks are drawn. The people carrying them out are slower than I would be and kinder than I was. Sixty ships are still under way. Someone will have to fetch the last.', 'We will.', { sceld: 'held' }],
-      ['Harr Pell', 'Order of reporting. Each block reports cold to me by lamp, then puts out the lamp. After that nobody reports. I have written that down because I find it very hard.'],
+      ['Harr Pell', 'Order of reporting. Each block reports cold to me by lamp, then puts out the lamp. After that nobody reports. I have written that down, because I find it very hard.'],
       ['Harr Pell', 'If I stop halfway through, Perr, say something.'],
       ['Perr Voss', 'I will. Sorry. I will say something about lamps.']],
-    briefSides: [['Imka Rool', 'Aro and Benet are sat on a sack in the Zenith galley. Sim is on the late ferry because he went back for the hat. The Kind Anne. Ninety aboard and my hat-wearing idiot. Bring him in.', 'I will.']],
+    briefSides: [['Imka Rool', 'Aro and Benet are sat on a sack in the Zenith galley. Sim is on the late ferry, because he went back for the hat. That is the Kind Anne, ninety aboard, and my hat-wearing idiot. Bring him in.', 'I will.']],
     cold: [
       ['Harr Pell', 'Last lamp report. Forty-one blocks cold. Out.'],
       ['Tavri Elt', 'Here they are. Do not count them. Look at one rivet and keep looking. They are going between the ships. Very slowly. They have stopped at us.']],
@@ -191,7 +191,7 @@ export default K => {
       ['Harr Pell', 'I stopped, at the fourth hour. In the dark. Perr said something about lamps for nine minutes, very low. I am not putting it in the report.', 'Keep it.']],
     iva: [
       ['Iva Rael', 'Missing. Write that. Not the other word.'],
-      ['Iva Rael', 'He would have liked the number. One against two thousand three hundred. Do not say it to me.', 'I will not.'],
+      ['Iva Rael', 'He would have liked the sum. One against all those ships. Do not say the figure to me.', 'I will not.'],
       ['Iva Rael', 'You waited.', 'We did.', { corrin: 'waited' }],
       ['Iva Rael', 'You took them home. That is what he asked you for. He did not ask.', 'No.', { corrin: 'left' }],
       ['Iva Rael', 'I used to say ask first. He did. He did not stop for the answer. I will have to say it longer.', 'Say it to me.']],
@@ -199,11 +199,11 @@ export default K => {
       ['Tavri Elt', 'They come again. My estimate is forty days, within three. The reach has to decide now what it will be doing when they do. I can teach stillness. I cannot make people want it.'],
       ['Ro Senal', 'I kept my one passage. I have thought what I want next, and it is what I wanted before, with fewer ships and better aim. Put it to them.', 'I hear you.', { senal: 'mourned' }],
       ['Ro Senal', 'Nine of mine are dead because I was wrong about how close. I was not wrong that we cannot live at its mercy. I will not be told that twice by somebody who has not lost a house.', 'You were wrong once.', { senal: 'refused' }],
-      ['Marshal Sceld', 'Racketing buoys on the four anchorages would turn them aside. I considered it for years. It works, I think. Nothing would ever be said to them again, or by them.', 'And the dead?']],
+      ['Marshal Sceld', 'Racketing buoys on the four anchorages would turn them aside. I considered it for years. I think it would work. Nothing would ever be said to them again, or by them.', 'And the dead?']],
     ending: ['Tavri Elt', 'They will take your word because you were next to me. I wish they would not. What do we do when they come?', [
-      ['still', 'Teach the whole reach to hold. Meet them, every time', 'Nobody answers for the dead, and someone must always be still', [['Tavri Elt', 'Then I am needed. I had hoped. No. Give me the children’s deck first; they are good at it and they think it is a game. I will teach until one of them is better, and then I will go and do materials.'], ['Ro Senal', 'You will need people who are awake when one of yours twitches. I will drill them. Cold, and loaded. Do not ask me to unload.', 'Cold, at least.'], ['Iva Rael', 'If they all learn it, one of them might meet him.']]],
+      ['still', 'Teach the whole reach to hold. Meet them, every time', 'Nobody answers for the dead, and someone must always be still', [['Tavri Elt', 'Then I am needed. I had hoped I was not, but I am. Give me the children’s deck first. They are good at it, and they think it is a game. I will teach until one of them is better than me, and then I will go back to my materials.'], ['Ro Senal', 'You will need people who are awake when one of yours twitches. I will drill them. Cold, and loaded. Do not ask me to unload.', 'Cold, at least.'], ['Iva Rael', 'If they all learn it, one of them might meet him.']]],
       ['war', 'Let Ro break them once, well away from the ferries', 'People stop living at its mercy, and it comes wider for years', [['Ro Senal', 'Volunteers only, off the far anchorage, when they are reading. No child, no ferry, no one who was not asked twice. That last is from you.'], ['Tavri Elt', 'You will burn part of the visit. The rest will sweep wider and slower, for years. I will not give you my pauses. I will be at the other anchorage, holding, with whoever will.'], ['Iva Rael', 'He went to turn them. Do not shoot where he went.', 'I will tell them.']]],
-      ['noise', 'String racketing buoys across the reach and turn them aside', 'Nobody has to freeze again, and nobody speaks to them again', [['Marshal Sceld', 'Old drives, cheap lamps, bells. A very ugly line. It will need tending for as long as there is a reach.'], ['Ro Senal', 'Buoys stop. I will keep hulls on your ugly line, loaded, for when one does.'], ['Tavri Elt', 'I said one thing to it and it said it back. Now we are going to shout until it goes away. I understand why. I am relieved. I am so ashamed of being relieved.'], ['Iva Rael', 'He is on the other side of that line.']]]]],
+      ['noise', 'String racketing buoys across the reach and turn them aside', 'Nobody has to freeze again, and nobody speaks to them again', [['Marshal Sceld', 'Old drives, cheap lamps, bells. A very ugly line. It will need tending for as long as there is a reach.'], ['Ro Senal', 'Buoys stop. I will keep hulls on your ugly line, loaded, for when one does.'], ['Tavri Elt', 'I said one thing to it, and it said it back. Now we are going to shout until it goes away. I understand why. I am relieved. I am so ashamed of being relieved.'], ['Iva Rael', 'He is on the other side of that line.']]]]],
     last: [
       ['Perr Voss', 'I put a lamp in the end window of the Zenith. Short, short, long, and wait. Sorry. It will not reach him. I wanted it on.', 'Leave it on.'],
       ['Iva Rael', 'He is missing. Come and eat.']],
@@ -291,7 +291,7 @@ export default K => {
     greets: {
       odessa: [['Kip has been practising standing still. He lasts four seconds. I have never enjoyed anything so much.', { ending: 'still' }], ['Ro Senal’s people are buying every firing pin I have. I am charging them full price and hating it.', { ending: 'war' }], ['I have sold nine hundred bells to the buoy line. My ears will not be the same.', { ending: 'noise' }]],
       quellan: [['I have written to the Marshal’s guards to ask that she be allowed out to see her anchorages. They have formed a committee. She finds this very funny.', { sceld: 'held' }], ['The Marshal sends me a list each week of ships whose people she asked before moving. It is not yet every ship. She marks the ones that are not.', { sceld: 'freed' }]],
-      jinx: [['A man bought one loaf here every morning and ate it on the step. He has stopped. He says he ate the old one with somebody.', { senal: 'mourned' }], ['That man with the voice was at my stall. Asked the price of drive parts. Did not argue. I did not like that.', { senal: 'refused' }]],
+      jinx: [['A man bought one loaf here every morning and ate it on the step. He has stopped now. He says he was eating it with somebody, and then he was not.', { senal: 'mourned' }], ['That man with the voice was at my stall. Asked the price of drive parts. Did not argue. I did not like that.', { senal: 'refused' }]],
       brannik: [['His sister came in. Asked for the table by the door, the one for whoever is late. She sat two hours and ordered for one.', { corrin: 'waited' }], ['His sister came in. She said he is missing, and that I was to correct anyone who says otherwise. I have corrected three.', { corrin: 'left' }]],
     },
     bonds: {
