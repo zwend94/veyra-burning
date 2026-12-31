@@ -1,3 +1,4 @@
+import { STARFIGHTERS } from './starfighter-catalog.js';
 // The expanded fitting catalogue: pure data, merged into MODS by fleet.js. Veyra has no brands; a part is
 // known by the yard that builds it. mul/add change the numbers in fleet.js spec(), gun replaces the gun.
 
@@ -8,6 +9,7 @@ export const YARDS = Object.freeze({
 export const RARITY = Object.freeze(['', 'Common', 'Uncommon', 'Rare', 'Prototype']);
 // What a hull is for. A module with `fits` goes only on those classes; one without goes on anything.
 export const HULL_CLASS = Object.freeze({
+  ...Object.fromEntries(Object.keys(STARFIGHTERS).map(type => [type, 'fighter'])),
   kestrel: 'fighter', vanguard: 'fighter', sovereign: 'fighter',
   stiletto: 'racer', phantom: 'racer', spectre: 'racer',
   mule: 'hauler', atlas: 'hauler', leviathan: 'hauler', heron: 'courier',
@@ -15,6 +17,7 @@ export const HULL_CLASS = Object.freeze({
 export const CLASS_NAME = Object.freeze({ fighter: 'starfighters', racer: 'racers', hauler: 'haulers', courier: 'couriers', light: 'light craft' });
 // Which yard laid down each hull a pilot can own
 export const HULL_YARD = Object.freeze({
+  ...Object.fromEntries(Object.entries(STARFIGHTERS).map(([type, row]) => [type, row.yard])),
   kestrel: 'veyran', stiletto: 'chandran', mule: 'frontier', heron: 'kharuun', vanguard: 'veyran', atlas: 'kharuun',
   phantom: 'chandran', sovereign: 'habesian', leviathan: 'frontier', spectre: 'elyndran',
 });

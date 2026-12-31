@@ -1,6 +1,8 @@
 // Vehicles: stats, procedural hulls, traffic instances and the cockpit. All face -Z.
 import { THREE, G, Kit, C, mats, rng } from './core.js';
 import { PATTERNS } from './fleet.js';
+import { STARFIGHTERS } from './starfighter-catalog.js';
+import { mountStarfighters } from './starfighter-models.js';
 import {TIER_FLIGHT,TIER_AIRCARS} from './vehicle-tiers.js';
 import {mountTierBuilders,TIER_HULL_FIDELITY} from './vehicle-tier-models.js';
 import {mountLegacyFidelity,LEGACY_SHIP_DETAIL_TYPES,buildOwnedLegacyCar,LEGACY_CAR_FIDELITY} from './vehicle-legacy-models.js';
@@ -55,6 +57,7 @@ export const VEH = {
   shuttle: V('Shuttle', 10, 55, 100, 1.2, 0.9, 150, 60, 31, 3.4,
     [], [[-2.2, -0.2, 9.3, 0.8], [2.2, -0.2, 9.3, 0.8]], { desc: 'Civil passenger shuttle.' }),
   ...TIER_FLIGHT,
+  ...STARFIGHTERS,
 };
 
 export const PAINT = [
@@ -552,8 +555,9 @@ build.shuttle = (k) => {
 };
 
 mountTierBuilders(build,{hull,nozzle,skid,GL,BK,LAMP,C});
+mountStarfighters(build, { hull, nozzle, skid, gun, C });
 mountLegacyFidelity(build,{hull,C});
-const DETAIL_TYPES = new Set(['mule',...TIER_HULL_FIDELITY,...LEGACY_SHIP_DETAIL_TYPES]);
+const DETAIL_TYPES = new Set(['mule',...TIER_HULL_FIDELITY,...Object.keys(STARFIGHTERS),...LEGACY_SHIP_DETAIL_TYPES]);
 export const vehicleVisualQuality = q => Math.max(0,Math.min(2,(q ?? G.quality ?? 1)|0));
 
 // ---------------------------------------------------------------- build
@@ -565,7 +569,7 @@ const cache = new Map();
 const vehicleBuffers = createFigureBufferPool();
 const internVehicleGeometry = k => ({lit:vehicleBuffers.intern(k.litGeo()),glow:vehicleBuffers.intern(k.glowGeo())});
 const BIG = { freighter: 1, barge: 1 };
-const PLAYER = { kestrel: 1, stiletto: 1, mule: 1, heron: 1, skycar: 1, wasp: 1, ...Object.fromEntries(Object.keys(TIER_FLIGHT).map(k=>[k,1])) };
+const PLAYER = { kestrel: 1, stiletto: 1, mule: 1, heron: 1, skycar: 1, wasp: 1, ...Object.fromEntries(Object.keys({ ...TIER_FLIGHT, ...STARFIGHTERS }).map(k=>[k,1])) };
 
 // opt.paint picks a preset scheme; opt.colors ([primary, secondary, accent]) and opt.pattern (fleet.js PATTERNS) repaint it.
 // Custom schemes are cached too, the least recently used dropped past CUSTOM.
@@ -573,7 +577,9 @@ const CUSTOM = 16;
 export function buildShip(type, opt = {}) {
   if (!build[type]) type = 'kestrel';
   const own = PLAYER[type], paint = own ? (((opt.paint | 0) % PAINT.length) + PAINT.length) % PAINT.length : 0, perm = own && PATTERNS[opt.pattern | 0]?.[1];
-  const custom = own && (opt.colors || (opt.pattern | 0) > 0), cols = custom ? (base => perm.map(i => base[i]))(opt.colors ? [...opt.colors, PAINT[paint][3]] : PAINT[paint]) : PAINT[paint];
+  const base = paint === 0 && VEH[type]?.factoryPaint || PAINT[paint];
+  const custom = own && (opt.colors || (opt.pattern | 0) > 0);
+  const cols = custom ? perm.map(i => (opt.colors && i < 3 ? opt.colors[i] : base[i])) : base;
   const quality = DETAIL_TYPES.has(type) ? vehicleVisualQuality(opt.quality) : null;
   // fitted parts are drawn too; they share the bounded cache with custom paint
   const fit = own ? visibleFit(opt.mods) : null, temp = custom || !!fit;

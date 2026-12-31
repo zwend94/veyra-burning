@@ -1,3 +1,4 @@
+import { STARFIGHTERS } from './starfighter-catalog.js';
 // Original owner-approved catalogue. Existing VEH prices/IDs and garage
 // model indices 0–4 are unchanged. New atmospheric models are garage cars,
 // never interplanetary hulls; new ground ownership uses vehicle-state.js.
@@ -21,7 +22,7 @@ export const TIER_FLIGHT={
 // Existing spaceframes retain their catalogue identity when assigned to a fleet wing.
 const LEGACY_HANGAR_ROLE = Object.freeze({ kestrel: 'superiority', stiletto: 'interceptor', mule: 'bomber', heron: 'recon' });
 export const hangarRole = type => Object.hasOwn(LEGACY_HANGAR_ROLE, type) ? LEGACY_HANGAR_ROLE[type]
-  : Object.hasOwn(TIER_FLIGHT, type) ? TIER_FLIGHT[type].hangarRole : undefined;
+  : (Object.hasOwn(STARFIGHTERS, type) ? STARFIGHTERS[type] : Object.hasOwn(TIER_FLIGHT, type) ? TIER_FLIGHT[type] : null)?.hangarRole;
 
 // Numeric garage indices are permanent save data; append, never reorder.
 export const TIER_AIRCARS=Object.freeze(['meridian','viper','regent','tempest']);
