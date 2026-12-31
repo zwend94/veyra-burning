@@ -24,20 +24,29 @@ const phone = process.argv.includes('phone');
   const measurements=[];
   const measure=async name=>{
     if(!process.argv.includes('full'))return;
-    const row=await page.evaluate(phase=>{
+    const row=await page.evaluate(({phase,profile})=>{
       const renderer=VB.renderer, direct=renderer.renderBufferDirect;
-      let titanDraws=0, titanWheelDraws=0;
+      let titanDraws=0, titanWheelDraws=0, infantryDraws=0, infantryBatchDraws=0;
+      const owners=new Map(), tags=new Map(VB.G.ents.map(e=>[e.group,`actor:${e.type}:${e.alive}`]));
       const titan=phase==='ground victory' ? VB.G.vehicles.find(v=>v.type==='titan') : null;
-      if(titan) renderer.renderBufferDirect=function(camera,scene,geometry,material,object,group){
+      if(titan || profile) renderer.renderBufferDirect=function(camera,scene,geometry,material,object,group){
         for(let a=object;a;a=a.parent)if(a===titan.group){titanDraws++;if(object.name==='titan wheel batch')titanWheelDraws++;break;}
-        return direct.call(this,camera,scene,geometry,material,object,group);
+        const before=renderer.info.render.calls,result=direct.call(this,camera,scene,geometry,material,object,group),n=renderer.info.render.calls-before;
+        if(profile&&n>0){
+          let tag='',chain=[];
+          for(let a=object;a;a=a.parent){chain.push(a.name||a.type);if(tags.has(a)){tag=tags.get(a);break;}}
+          if(tag){infantryDraws+=tag.startsWith('actor:')&&['trooper','officer','marksman','baton','rebel'].includes(tag.split(':')[1])?n:0;if(object.name==='Waterline rigid-joint infantry')infantryBatchDraws+=n;}
+          const key=(tag||chain.slice(-4).join('/'))+' | '+(material.name||material.type);
+          owners.set(key,(owners.get(key)||0)+n);
+        }
+        return result;
       };
       try{VB.draw();}finally{renderer.renderBufferDirect=direct;}
       const i=renderer.info;
       return {zone:VB.G.zone,mode:VB.G.mode,draws:i.render.calls,triangles:i.render.triangles,
         geometries:i.memory.geometries,textures:i.memory.textures,
-        heapMiB:performance.memory?.usedJSHeapSize/1048576,...(titan?{titanDraws,titanWheelDraws}:{})};
-    },name);
+        heapMiB:performance.memory?.usedJSHeapSize/1048576,...(titan?{titanDraws,titanWheelDraws}:{}),...(profile?{infantryDraws,infantryBatchDraws,owners:[...owners].sort((a,b)=>b[1]-a[1])}:{})};
+    },{phase:name,profile:process.env.VB_WATERLINE_PROFILE==='1'&&name==='ground victory'});
     measurements.push({name,...row});
     console.log('PHASE',JSON.stringify({name,...row}));
     const limits=phone?{draws:210,triangles:1460000,geometries:550,textures:85,heapMiB:260}:{draws:225,triangles:1460000,geometries:540,textures:100,heapMiB:245};
