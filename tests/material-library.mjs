@@ -55,7 +55,7 @@ const fake = () => ({ uniforms: {}, vertexShader: '#include <common>\n#include <
 M.setMaterialTier(2);
 assert.deepEqual(M.atlasStats(), []);
 const live = [], textures = new Set(), covered = new Set();
-const masked = new Set(), newWorlds = ['elyndra-tide-lab', 'chandra-reading-kiosk', 'habes-tea-pavilion', 'kharuun-wash-shelter'];
+const masked = new Set(), boosted = new Set(), newWorlds = ['elyndra-tide-lab', 'chandra-reading-kiosk', 'habes-tea-pavilion', 'kharuun-wash-shelter'];
 const counts = new Map(), basePbr = (scene) => {
   const values = new Map();
   scene.traverse(o => { if (o.isMesh) for (const m of [o.material].flat()) values.set(m.name, [m.roughness, m.metalness, m.color?.toArray(), m.emissive?.toArray()]); });
@@ -85,13 +85,32 @@ for (const a of rows.filter(a => M.MATERIAL_SETS[a.variantOf || a.id])) {
     assert.equal(s.uniforms.vMatShared, surfaceFinish.amount);
     assert.match(s.fragmentShader, /texture\(vMatAtlas/);
     assert.match(o.material.customProgramCacheKey(), /:mat1:/);
+    // Broad wear is model-local, derived in the same fetch shader; originals
+    // keep exactly the old look constants and key suffix. All new parameters
+    // are in the key, avoiding shader reuse across differently weathered worlds.
+    assert.equal((s.fragmentShader.match(/texture\(vMatAtlas/g) || []).length, 1);
+    const boost = set.looks?.[family], cache = o.material.customProgramCacheKey();
+    if (boost) {
+      const key = ':worldfinish:' + [boost.tile, boost.contrast, boost.rough, boost.macro, boost.patch].map(v => Number(v).toFixed(5)).join(':');
+      assert.ok(cache.endsWith(key), a.id + ' shader constants isolated in program key');
+      assert.match(s.fragmentShader, /float vMatNoise\(vec2 p\)/);
+      assert.match(s.fragmentShader, /vMatNoise\(u\//);
+      assert.match(s.fragmentShader, /vWear; vMat\.g-=vWear\*\.30/);
+      assert.match(s.fragmentShader, /vMatAmount\*vMatShared/);
+      assert.ok(s.fragmentShader.includes((M.REGIONS[set.region].scale * boost.tile).toFixed(5)), 'tile scale');
+      assert.ok(s.fragmentShader.includes((M.FAMILY_LOOK[family].albedo * M.REGIONS[set.region].wear * boost.contrast).toFixed(5)), 'contrast');
+      boosted.add(a.variantOf || a.id);
+    } else {
+      assert.ok(!cache.includes(':worldfinish:'), a.id + ' unchanged original cache key');
+      assert.doesNotMatch(s.fragmentShader, /vMatNoise/);
+    }
     if (set.light?.includes(family)) {
       assert.match(s.fragmentShader, /smoothstep\(\.20,\.48,dot\(diffuseColor\.rgb/);
       assert.match(s.fragmentShader, /vMat\*=vCover/);
       assert.match(s.fragmentShader, /vMatAmount\*vMatShared\*vCover/);
-      assert.match(o.material.customProgramCacheKey(), /:light$/);
+      assert.match(o.material.customProgramCacheKey(), /:light(?::worldfinish:|$)/);
       masked.add(a.variantOf || a.id);
-    } else assert.doesNotMatch(o.material.customProgramCacheKey(), /:light$/);
+    } else assert.doesNotMatch(o.material.customProgramCacheKey(), /:light(?::worldfinish:|$)/);
     if (!textures.has(s.uniforms.vMatAtlas.value)) { textures.add(s.uniforms.vMatAtlas.value); s.uniforms.vMatAtlas.value.addEventListener('dispose', () => gone++); }
   });
   assert.ok(hits, a.id + ' receives a family');
@@ -100,6 +119,7 @@ for (const a of rows.filter(a => M.MATERIAL_SETS[a.variantOf || a.id])) {
 assert.deepEqual([...covered].sort(), Object.keys(M.MATERIAL_SETS).sort(), 'every set reaches a real model');
 assert.equal(textures.size, 1, 'one shared atlas');
 assert.deepEqual([...masked].sort(), ['elyndra-tide-lab', 'kharuun-wash-shelter']);
+assert.deepEqual([...boosted].sort(), [...newWorlds].sort(), 'only the four new models use broad patina');
 for (const id of newWorlds) assert.equal(counts.get(id), 3, id + ' base/medium/high all receive native materials');
 assert.equal(M.atlasStats()[0].size, 256);
 assert.deepEqual(M.atlasStats()[0].baked.sort(), ['industrial', 'leather', 'masonry', 'metal'], 'only worn families bake');
