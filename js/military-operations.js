@@ -22,7 +22,7 @@ const forces = (value, limits) => Object.fromEntries(FORCE_TYPES.map(type => [
 const sides = (values, map) => Object.fromEntries(values.map(value => [value.faction, map(value)]));
 const owner = (value, def) => def.sides.some(side => side.faction === value) ? value : null;
 
-export function registerMilitaryOperation({ id, surface, sides: roster, objectives, settlements = [] }) {
+export function registerMilitaryOperation({ id, surface, sides: roster, objectives, settlements = [], pathways = [] }) {
   const planet = surfaceFor(surface);
   if (typeof id !== 'string' || !id.startsWith(surface + ':') || !identifier(id.slice(surface.length + 1)) ||
       !planet || !orbitFor(planet.orbit) || OPERATIONS.has(id) ||
@@ -33,7 +33,8 @@ export function registerMilitaryOperation({ id, surface, sides: roster, objectiv
       roster[0].faction === roster[1].faction ||
       !Array.isArray(objectives) || !objectives.length || objectives.length > MAX_OBJECTIVES ||
       !Array.isArray(settlements) || settlements.length > 8 || !settlements.every(identifier) ||
-      new Set(settlements).size !== settlements.length) {
+      new Set(settlements).size !== settlements.length || !Array.isArray(pathways) ||
+      pathways.length > 8 || !pathways.every(identifier) || new Set(pathways).size !== pathways.length) {
     throw new Error('Invalid military operation: ' + id);
   }
   const seen = new Set();
@@ -46,7 +47,7 @@ export function registerMilitaryOperation({ id, surface, sides: roster, objectiv
     return Object.freeze({ id: point.id, theater: point.theater, effect: point.effect, owner: point.owner ?? null });
   });
   const def = Object.freeze({
-    id, surface, orbit: planet.orbit, objectives: Object.freeze(points), settlements: Object.freeze([...settlements]),
+    id, surface, orbit: planet.orbit, objectives: Object.freeze(points), settlements: Object.freeze([...settlements]), pathways: Object.freeze([...pathways]),
     sides: Object.freeze(roster.map(side => Object.freeze({
       faction: side.faction, forces: Object.freeze(forces(side.forces, side.forces)),
     }))),
@@ -95,6 +96,8 @@ export function cleanMilitaryOperation(value, def) {
     ...(Object.keys(orders).length ? { orders } : {}),
     ...(Object.keys(stations).length ? { stations } : {}),
     ...(settled ? { settlement: value.settlement } : {}),
+    ...(identifier(value.pathway) && (def.pathways == null || def.pathways.includes(value.pathway))
+      ? { pathway: value.pathway } : {}),
     turn: value.turn, ended: value.ended === true || winner !== null, winner,
     strength: sides(def.sides, side => forces(value.strength[side.faction], side.forces)),
     morale: sides(def.sides, side => value.morale[side.faction]),

@@ -95,6 +95,7 @@ import { updateWork, workMarkers } from './work-boards.js';
 import { buildDrainRoad } from './drain-road.js';
 import { buildMetroPlaces, setMetroCourt, updateMetro, releaseMetro, metroRide, metroMap, metroRoadMap, metroDirections } from './metro.js';
 import './worlds.js';
+import { waterline } from './kharuun-operation.js';
 import { veyraOperations, patienceYard } from './veyra-orbit-ops.js';
 import { layout as orbitLayout, SPINDLE } from './orbittraffic.js';
 import { ZENITH_ID, ZENITH_ALL_SHOPS, zenithPoint, zenithContains, zenithTransitAllowed, chooseZenithSurfaceNode, zenithFlightPath, zenithKeeperPoint, zenithKeeperYaw } from './zenith.js';
@@ -844,7 +845,12 @@ function missionModel() {
   const model = missions.journal();
   const local = !prologue.active && localCampaignFor(G.zone);
   const o = local?.objective?.();
-  if (o && !model.active.some(m => m.title === o.title)) { const k = local.marker?.(); model.active.unshift({ id: 'local:' + G.zone, cls: 'act', title: o.title, text: o.text, sub: o.sub, zone: k?.zone || G.zone, pos: k?.pos, place: k?.label }); }
+  if (o && !model.active.some(m => m.title === o.title)) { const k = local.marker?.(); model.active.unshift({ id: o.id || 'local:' + G.zone, cls: o.cls || 'act', giver: o.giver, giverName: o.giverName, turnIn: o.turnIn, title: o.title, text: o.text, sub: o.sub, zone: k?.zone || G.zone, pos: k?.pos, place: k?.label }); }
+  const dispatch = !prologue.active && waterline.objective();
+  if (dispatch && !model.active.some(row => row.id === dispatch.id)) {
+    const mark = waterline.marker(G.zone);
+    model.active.unshift({ ...dispatch, cls: 'side', zone: mark?.zone, pos: mark?.pos, place: mark?.label });
+  }
   return model;
 }
 function missionPinsFor(at) {
@@ -962,7 +968,8 @@ function proj(p, o) { v4.copy(p).applyMatrix4(cam.matrixWorldInverse); const beh
 function hud(dt) {
   const v = G.mode === 'foot' ? null : G.veh, pl = placeHere(), W = innerWidth, H = innerHeight, h = heading(), ms = S.markers; ms.length = 0;
   const local = localCampaignFor(G.zone) && (missions.away() || localCampaignFor(G.zone)), zone = zoneFor(G.zone);
-  Object.assign(S, { mode: G.mode, health: P.hp, healthMax: P.maxHp, shield: v ? v.shield : 0, shieldMax: v ? v.shieldMax : 0, hull: v?.hull, hullMax: v?.hullMax, energy: v ? v.heat : P.energy, weapon: v ? null : WEAPONS[P.weapon].name, pack: P.pack, missiles: v?.D.missiles ? v.missiles : null, speed: v?.vel.length(), throttle: G.mode === 'drive' && v ? Math.min(1, Math.abs(v.thr) / v.D.max) : v?.thr /* the rover keeps a speed here, not a fraction */, alt: surfaceFlightAltitude(surfaceFor(G.zone), G.mode, v?.pos.y), boost: v?.boost, vehName: v?.D.name, credits: G.credits, heat: Math.ceil(G.heat), hidden: G.hidden, objective: prologue.active ? prologue.objective() : local ? null : missions.objective(), job: prologue.active ? null : local ? local.objective?.() : (missions.jobObjective() || missions.callingObjective()), objectiveCls: prologue.active ? 'main' : local ? null : missions.objectiveClass(), jobCls: prologue.active ? 'side' : local ? (missions.away() ? missions.jobClass() : 'act') : missions.jobObjective() ? missions.jobClass() : 'side', zoneName: pl?.name || (local || orbitFor(G.zone) ? zone.name : P.pos.y < -250 ? 'The deep levels' : P.pos.y > 1600 ? 'Upper atmosphere' : 'Open sky'), heading: h, touch: inp.touch, dist: null });
+  const localJob = local?.objective?.();
+  Object.assign(S, { mode: G.mode, health: P.hp, healthMax: P.maxHp, shield: v ? v.shield : 0, shieldMax: v ? v.shieldMax : 0, hull: v?.hull, hullMax: v?.hullMax, energy: v ? v.heat : P.energy, weapon: v ? null : WEAPONS[P.weapon].name, pack: P.pack, missiles: v?.D.missiles ? v.missiles : null, speed: v?.vel.length(), throttle: G.mode === 'drive' && v ? Math.min(1, Math.abs(v.thr) / v.D.max) : v?.thr /* the rover keeps a speed here, not a fraction */, alt: surfaceFlightAltitude(surfaceFor(G.zone), G.mode, v?.pos.y), boost: v?.boost, vehName: v?.D.name, credits: G.credits, heat: Math.ceil(G.heat), hidden: G.hidden, objective: prologue.active ? prologue.objective() : local ? null : missions.objective(), job: prologue.active ? null : local ? localJob : (missions.jobObjective() || missions.callingObjective() || orbitFor(G.zone)?.operations?.objective?.()), objectiveCls: prologue.active ? 'main' : local ? null : missions.objectiveClass(), jobCls: prologue.active ? 'side' : local ? (missions.away() ? missions.jobClass() : (localJob?.cls || 'act')) : missions.jobObjective() ? missions.jobClass() : 'side', zoneName: pl?.name || (local || orbitFor(G.zone) ? zone.name : P.pos.y < -250 ? 'The deep levels' : P.pos.y > 1600 ? 'Upper atmosphere' : 'Open sky'), heading: h, touch: inp.touch, dist: null });
   if(pl?.id===ZENITH_ID&&G.mode==='foot'){const d=hubDistrictAt(P.pos.y-pl.cap.pos.y);if(d)S.zoneName=d.name+' • Zenith';}
   const markedEntities = new Set();
   // cls names a mission class: it sets the diamond colour, and the global mission-tracking toggle hides it.

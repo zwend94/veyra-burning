@@ -65,7 +65,14 @@ export function mount({ scope, root, acquire, parts }) {
   const greenCampaign = scope.own(createGreenCampaign());
   const act2 = scope.own(createAct2()), act3 = scope.own(createAct3()), act45 = scope.own(createAct45());
   const town = scope.own(mountSettlement(ASHWATER, { parent: root, boxes, height }));
-  const story = scope.own(createStory({ juno: () => town.contactOptions(), hadda: () => {const prev=act3.hadda() || act2.hadda(), next=act45.hadda();return next?{text:next.text,opts:[...next.opts,...(prev?.opts||[])]}:prev;} }));
+  const story = scope.own(createStory({
+    juno: () => town.contactOptions(),
+    hadda: () => {
+      const previous = act3.hadda() || act2.hadda(), next = act45.hadda();
+      const dispatch = waterline.commanderOptions(() => scope.open);
+      return { text: next?.text || previous?.text, opts: [...(next?.opts || []), ...(previous?.opts || []), ...dispatch] };
+    },
+  }));
   scope.own(() => { for(const p of G.places.filter(q=>q.zone==='kharuun')){p.people=[];p.nodes=[];p.links=[];} });
   for(const id of ['irongrave','glass','redscar']){const town=G.places.find(q=>q.zone==='kharuun'&&q.id===id);if(!town)continue;const r=FRONTIER.find(q=>q.id===id),nodes=[];for(let x=id==='redscar'?18:id==='glass'?12:-24;x<=(id==='redscar'?42:id==='glass'?42:12);x+=6)for(let z=id==='redscar'?-37:22;z<=(id==='redscar'?-13:46);z+=6){const a=r.x+x,b=r.z+z,y=height(a,b);if(!boxes.some(q=>a>=q.x0-.9&&a<=q.x1+.9&&b>=q.z0-.9&&b<=q.z1+.9&&q.y0<y+1.4&&q.y1>y+.1))nodes.push([a,y,b]);}town.nodes=nodes;town.links=linkNodes(nodes,boxes,13);town.folk=3;populate(town);}
   for(const r of GREEN){const t=G.places.find(q=>q.id===r.id&&q.zone==='kharuun');if(!t)continue;const nodes=[];for(let x=-18;x<=18;x+=6)for(let z=-8;z<=25;z+=6){const a=r.x+x,b=r.z+z,y=height(a,b);if(!boxes.some(q=>a>=q.x0-.85&&a<=q.x1+.85&&b>=q.z0-.85&&b<=q.z1+.85&&q.y0<y+1.4&&q.y1>y+.1))nodes.push([a,y,b]);}t.nodes=nodes;t.links=linkNodes(nodes,boxes,13);t.folk=3;populate(t);}
@@ -87,8 +94,8 @@ export function mount({ scope, root, acquire, parts }) {
       if (hasRover(F) && (!rover || !G.vehicles.includes(rover))) { boardHandle?.remove(); recallHandle?.remove(); spawnRover(); }
       syncRoverPrompts();
     },
-    objective: () => story.objective() || act2.objective() || act45.objective() || act3.objective() || greenCampaign.objective() || town.objective(),
-    marker: () => story.marker() || act2.marker() || act45.marker() || act3.marker() || greenCampaign.marker() || town.marker() || waterline.marker('kharuun'),
+    objective: () => waterline.objective() || story.objective() || act2.objective() || act45.objective() || act3.objective() || greenCampaign.objective() || town.objective(),
+    marker: () => waterline.marker('kharuun') || story.marker() || act2.marker() || act45.marker() || act3.marker() || greenCampaign.marker() || town.marker(),
     // Sun, fog and sky for the hour; returns the exposure to use. Shares env (city.js) so day and night stay one clock.
     relight: (env, lights, scene3, low) => scene.light(env, lights, scene3, low),
   };
