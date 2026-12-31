@@ -66,11 +66,21 @@ require('./lib.cjs').run(async p => {
     await p.sim(4.6);await p.settleScene();
   };
   await skip('Habes');
-  await p.evaluate(()=>{
+  await p.evaluate(async()=>{
     assertZone();
     function assertZone(){if(VB.G.zone!=='habes-orbit')throw Error('Habes orbit did not load');}
     VB.G.flags.habes={step:7,evidence:15,choice:'audit'};
     VB.G.flags.habesCourt={step:5,seen:31,marriage:'letters',pilots:'seat'};
+    // This fixture seeds the prior completed Habes campaign but bypasses its
+    // earned 1800cr reward. An untouched fresh wallet cannot buy anything.
+    const {listing}=await import('/js/commerce.js'),{merchants}=await import('/js/merchants.js');
+    const m=merchants().find(m=>m.name==='Marrowlight Passenger Stores');
+    if(!m)throw Error('missing original registered orbital store');
+    const before=listing(m.id).find(r=>r.id==='repair_kit');
+    if(!before||before.ok||before.why!=='Not enough credits'||VB.G.credits!==0)throw Error('fresh wallet should not afford the hull patch kit');
+    // Fund only the completed base-campaign reward; no additional progression,
+    // inventory, transaction grants, or subsequent wallet changes are injected.
+    VB.G.credits=1800;
   });
   await map();
   await row('Fleet in Review').getByRole('button',{name:'Set waypoint'}).tap();
@@ -104,9 +114,13 @@ require('./lib.cjs').run(async p => {
   await tap('act');
   const sheet=p.getByRole('dialog',{name:'Marrowlight Passenger Stores',exact:true});
   await sheet.waitFor();await p.waitForTimeout(240);
-  const before=await p.evaluate(()=>VB.G.credits);
-  await sheet.getByRole('button',{name:'Buy',exact:true}).last().tap();
-  assert.ok(await p.evaluate(credits=>VB.G.credits<credits,before),'touch shop purchase debits credits');
+  const before=await p.evaluate(async()=>{const {listing}=await import('/js/commerce.js'),{merchants}=await import('/js/merchants.js'),{itemCount}=await import('/js/rpg.js');
+    const m=merchants().find(m=>m.name==='Marrowlight Passenger Stores'),r=listing(m.id).find(r=>r.id==='repair_kit');return {credits:VB.G.credits,itemCount:itemCount('repair_kit'),price:r.price,ok:r.ok};});
+  assert.ok(before.ok&&before.credits>=before.price,'funded prior campaign can afford one actual repair kit');
+  const item=sheet.getByRole('button').filter({hasText:'Hull patch kit'});assert.equal(await item.count(),1);await item.tap();
+  const buy=sheet.locator('[data-k="do-buy"]');assert.equal(await buy.getAttribute('aria-disabled'),'false');
+  await buy.tap();
+  assert.ok(await p.evaluate(async before=>{const {itemCount}=await import('/js/rpg.js');return VB.G.credits===before.credits-before.price&&itemCount('repair_kit')===before.itemCount+1},before),'touch shop purchase debits exact price and grants exactly one kit');
   await sheet.getByRole('button',{name:'Close',exact:true}).tap();
   const walkHandle=async label=>{
     const result=await p.evaluate(async label=>{
