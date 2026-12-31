@@ -45,6 +45,12 @@ Years count from the Convergence (Y0 = the present, FR 909). Each book opens whe
 
 *Rise and mirror of Mara Jade: Harr Pell.* Sceld's best officer (III), who counts the thousandth night and comes over because she was asked, not told; Perr Voss's partner (V, VI); killed at the middle lamp because she was one person against forty thousand in Corrin's sum (VII); her child Sor makes Perr go and find out why (VIII).
 
+### Reference eras and catalogue placement
+
+*Jedi Quest* informs how historical mentorship tests an apprentice’s judgment. Its proposed *A Measure of Return* remains historical material associated with *An Unlicensed Lesson*. *The Last of the Jedi* supplies the structure of a scattered network of witnesses and carriers in Book I. *The Last Lamps* covers the earlier period on its own terms. The urban cases in *Coruscant Nights* inform the separate Spires investigation, where working people maintain a refuge under Directorate pressure. *The Force Unleashed* suggests a later optional action story about responsibility for power, a fit for the existing Hush disciplines. *Use of an Ordinary Key* still needs a distinct treatment and remains in the catalogue.
+
+For each catalogue entry, a direct adaptation takes precedence. A folded act inherits the placement of its parent campaign, even when its catalogue family differs. Other entries retain a family anchor. An anchor says when the player might be offered a record or story. The historical events inside it keep their own date.
+
 ## Threads: planted and paid
 
 | Planted | Paid |
@@ -86,6 +92,10 @@ The Kindest Fleet opens when Lantern Section closes. Quellan follows the Marigol
 ### Independent adjacent route: Spires of Dominion
 
 PR #590's Spires operation draws on the catalogue's existing `ref-coruscant-nights-trilogy-jedi-twilight` reference ([publisher synopsis](https://www.penguinrandomhouse.com/books/139649/jedi-twilight-star-wars-legends-coruscant-nights-book-i-by-michael-reaves/)). Quellan's investigation, Pell's survivor story, Neris Keel's last assignment and Ysolde Marr's hidden witness network form a distinct optional urban-resistance chapter; the Directorate's custody and rooftop extraction pressure the choice about the witness register. It coexists with the Long Lane, grants no Hush access, and is not a required saga chapter. The separate planned `under-the-old-notice` Footings campaign shares this reference but is not silently activated or completed by Spires. Its acceptance remains with its owning PR.
+
+### Independent adjacent route: Hold the Waterline
+
+Warden Hadda Roun's combined-arms convoy operation remains a Kharuun story. It can be played independently. In Book V, Imka acknowledges the public, witnessed or partial delivery record at the Iron Meridian muster. A full attested delivery also brings one allied relief fighter to the Kind Anne's escort, with its own launch call. A partial report stays part of the muster conversation. The escort reads the existing operation record, awards only its own chapter rewards and adds no prerequisite to Book V.
 
 **Persistent choices.** Each book records its decisions in `flags.saga` (optional Format-2 table). The Convergence keeps its own. `S.leaning()` reads, from answers tagged in `saga-books.js`, whether the pilot tends to count (`counts`), to ask (`asks`) or neither; it is derived and never stored. Corrin notices it. No answer closes a later book.
 
@@ -185,6 +195,8 @@ The completed Book V muster changes Undermist's mail-boat defence in chapter 2. 
 
 **Corrin's shelf** (`rooms`, `shift`, `lastlamps`, `roads`, `seat`). Three chapters each. The pilot reads an old account by standing where it happened: people address the pilot as the person in the book. A page spoken by `In the margin` is Corrin's note. He is there in person at the start of the first book and at the end of every one, and is a little further along each time. A shelf book can also be opened while he is missing, or after he is gone (`when: { away: true }`, one rule in `js/saga-state.js`): then Iva has the book, says little, and his notes are read from the page. *The Last Named Seat* is read after the evening class, and its last margin note is the one Iva reads aloud in *The Lamp Line*.
 
+In *An Unlicensed Lesson*, the lock company's notice is part of the first Sevenbridge handoff. The pilot delivers blankets, reads the decision posted at the mooring, and hears Runa before the company tries to take control of the barge. The rope run stays on the Sevenbridge towpath where Bett's defence just ended. Dean Oriel acknowledges Sceld's precedent when the player has already completed Book III. Both Y1 books can still be played in either order.
+
 ## How a book is written
 
 One module, `js/saga-<id>.js`, exporting `default K => ({ offer, chapters, endings, log, greets, bonds })`. `js/saga-rooms.js` is the worked example. `K` is the kit in `js/campaign-kit.js`; use its verbs only.
@@ -221,7 +233,7 @@ Owner direction, 31 Dec 2026: dialogue should match the Star Wars novels each bo
 
 ## Register of existing content
 
-Audit of the 112 existing missions, by track. "Retain" means that the text, steps, rewards and saves stay as they are and the track runs beside the saga in the place shown. Local campaigns are not steps of the saga and the saga never requires one.
+The 112 existing missions each inherit a role and chronology from their track in the machine-readable register. Specific follow-ups carry an individual role where it differs. Eight missions are adapted into Book I. The remaining 104 retain their playable sources and are assigned to supporting, companion, faction or side-quest roles. Repeatable courier work, fares and the Folded Sky’s daily reflection remain activities outside this ledger of authored missions. "Retain" means that the text, steps, rewards and saves stay as they are and the track runs beside the saga in the place shown. Local campaigns are not steps of the saga and the saga never requires one.
 
 | Track | Disposition | Place in the chronology |
 |---|---|---|

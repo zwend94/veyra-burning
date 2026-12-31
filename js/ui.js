@@ -12,6 +12,7 @@ import { drawNpcSymbol } from './npc-map-symbol.js';
 import { UI_THEME as T, BLIP_COLORS as BLIP, uiAlpha as alpha } from './ui-theme.js';
 import { audio } from './audio.js';
 import { createImmersionPresentation } from './immersion-presentation.js';
+import { wayfarerScreen } from './wayfarer-ui.js';
 import { mapScreen } from './mapui.js';
 import { coachDismiss } from './coach.js';
 import { flightMarkerPosition } from './flight-hud.js';
@@ -905,7 +906,7 @@ function credits() {
   back.focus({ preventScroll: true });
 }
 
-function title({ canContinue, slots: list, onRestore, onNew, onPrologue, onContinue, onLoad, fleetTesting = false, onChange: cb } = {}) {
+function title({ canContinue, slots: list, onRestore, onNew, onPrologue, onContinue, onLoad, fleetTesting = false, wayfarerTitle, onChange: cb } = {}) {
   clear();
   if (cb) onChange = cb;
   document.body.dataset.mode = 'title'; show(hudEl, false);
@@ -934,6 +935,7 @@ function title({ canContinue, slots: list, onRestore, onNew, onPrologue, onConti
   const startLabel = fleetTesting ? 'Start fleet playtest' : 'Begin story';
   button(nav, startLabel, canContinue ? 'btn' : 'btn primary', () => used() ? pick(startLabel, true, beginStory) : go(() => beginStory?.(1))());
   if (list && used()) button(nav, 'Load game', 'btn', () => pick('Load game', false, onLoad));
+  if(wayfarerTitle)button(nav, 'Wayfarer’s Codex', 'btn', wayfarerTitle);
   button(nav, 'Controls', 'btn', controls);
   button(nav, 'Settings', 'btn', () => settings());
   button(nav, 'Cast and models', 'btn', models);
@@ -1022,6 +1024,7 @@ function dead({ text, onOk } = {}) {
 
 // ------------------------------------------------------------- map (the screen itself is mapui.js)
 function map(o = {}) { return mapScreen(o, { $, button, sub, remove, fmtDist, BLIP, stack }); }
+function wayfarer(o) { return wayfarerScreen(o, { $, button, sub, remove }); }
 function missions(o) { return journalScreen(o, { $, button, sub, remove }); }
 const missionCollapsed = id => H?.mt ? H.mt.isCollapsed(id) : !!missionPrefs.collapsed(id);
 
@@ -1105,4 +1108,4 @@ function init(opts) {
   fadeEl = $('div', 'fade', document.body);
 }
 
-export const ui = { init, hud, deck, choose, close: clear, isOpen: () => stack.length > 0, covered: () => stack.some(s => s.kind === 'models'), models, toast, bundle, radio, banner, missionNotice, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map, missions, missionCollapsed };
+export const ui = { init, hud, deck, choose, close: clear, isOpen: () => stack.length > 0, covered: () => stack.some(s => s.kind === 'models'), models, toast, bundle, radio, banner, missionNotice, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map, missions, wayfarer, missionCollapsed };

@@ -165,6 +165,53 @@ async function readBook(id) {
   assert(all.verbs.size >= (b.record ? 4 : 6), `${id}: only ${[...all.verbs]}`); assert(all.zones.size >= (b.record ? 2 : 3), `${id}: only in ${[...all.zones]}`);
   ok(`${id}: ${b.chapters.length} chapters read ${width * (2 + 2 * lost.length)} times, ${all.words.size} different lines, every answer given, ${all.verbs.size} kinds of step in ${all.zones.size} zones`);
 }
+if (!only || only === 'lull') {
+  const { WATERLINE_OPERATION } = await imp('waterline-fleet.js');
+  const { default: mod, musterRelief } = await imp('saga-lull.js');
+  const records = [
+    [null, undefined],
+    [{ ended: false, winner: null }, undefined],
+    [{ ended: true, winner: 'dominion' }, undefined],
+    [{ ended: true, winner: 'kindling', settlement: 'partial' }, undefined, /partial convoy report/],
+    [{ ended: true, winner: 'kindling', settlement: 'public' }, 'Waterline Relief One', /public receipt/],
+    [{ ended: true, winner: 'kindling', settlement: 'witnesses' }, 'Waterline Witness Flight', /witnessed Waterline receipt/],
+  ];
+  for (const [record, ship, briefing] of records) {
+    const flags = Object.freeze({ militaryOperations: Object.freeze({ [WATERLINE_OPERATION]: Object.freeze(record) }) });
+    const before = JSON.stringify(flags), relief = musterRelief(flags);
+    assert.equal(relief?.ship, ship);
+    if (briefing) assert.match(relief.briefing, briefing); else assert.equal(relief, undefined);
+    let pages, finished = 0;
+    const book = mod({ G: { flags }, at() {}, sky() {}, speak: (rows, next) => { pages = rows; next(); },
+      person: (name, _at, _look, _coat, run) => ({ name, run }), gather: (_text, _zone, items) => items,
+      doc() {}, weigh() {}, hold() {}, quiet() {}, ask() {}, fork() {},
+      escort: (_, o) => o });
+    const muster = book.chapters[3]()[1].find(item => item?.name === 'Imka Rool');
+    muster.run(() => finished++);
+    assert.equal(finished, 1, 'muster conversation completes exactly once');
+    assert.equal(pages.filter(row => row[1] === relief?.briefing).length, briefing ? 1 : 0);
+    const escort = book.chapters[4]()[1];
+    assert.deepEqual(escort.allies, ship ? [['stiletto', 1, ship]] : []);
+    assert.equal(escort.radio.start[0], ship || 'Sim');
+    assert.equal(JSON.stringify(flags), before, 'reading and narrating the receipt never mutates the Waterline record');
+  }
+  // Exercise the real Format-2 operation normalizer as well as the pure read.
+  const { registerOrbit, registerPlanet, orbitFor, surfaceFor } = await imp('universe.js');
+  if (!orbitFor('kharuun-orbit')) registerOrbit({ zone:'kharuun-orbit' });
+  if (!surfaceFor('kharuun')) registerPlanet({ zone:'kharuun', orbit:'kharuun-orbit' });
+  const { registerWaterlineOperation } = await imp('kharuun-operation.js');
+  const { startMilitaryOperation } = await imp('military-operations.js');
+  registerWaterlineOperation();
+  for (const settlement of ['public','witnesses','partial',null]) {
+    const base = startMilitaryOperation(WATERLINE_OPERATION);
+    const record = settlement ? { ...base, ended:true, winner:'kindling', settlement } : null;
+    if (record) for (const objective of settlement === 'partial' ? ['picket'] : ['picket','mast','approach']) record.objectives[objective] = 'kindling';
+    const flags = record ? { militaryOperations:{ [WATERLINE_OPERATION]:record } } : {};
+    const restored = saves.upgrade({ v:2, story:1, flags:JSON.parse(JSON.stringify(flags)) }, VEH).flags;
+    assert.deepEqual(musterRelief(restored), musterRelief(flags), 'save upgrade preserves the read-only relief consequence');
+  }
+  ok('saved Waterline receipts supply one relief fighter; incomplete, lost and partial operations keep the standard escort');
+}
 if (!only || only === 'lanterns') {
   const mod = (await imp('saga-lanterns.js')).default;
   const { offer } = mod({});
@@ -183,9 +230,24 @@ if (!only) { // the register leaves nothing out: every existing mission has a di
   const { readFile } = await import('node:fs/promises'), json = async f => JSON.parse(await readFile(new URL(`../docs/data/${f}.json`, import.meta.url)));
   const reg = await json('saga-register'), old = await json('mission-conversion'), cat = await json('galactic-campaign-catalogue');
   for (const m of old.missions) assert(['retain', 'rewrite', 'reskin', 'relocate', 'consolidate', 'side-quest', 'replace', 'retire'].includes(reg.existing[m.sourceGroup]?.disposition), `${m.existingContentId} has no disposition`);
+  const roles = new Set(['primary-campaign', 'supporting-chapter', 'companion-or-faction', 'planetary-side-quest', 'repeatable-activity']);
+  for (const m of old.missions) assert(roles.has(reg.missionRoles[m.existingContentId] ?? reg.existing[m.sourceGroup].role), `${m.existingContentId} has no role`);
+  for (const id of Object.keys(reg.missionRoles)) assert(old.missions.some(m => m.existingContentId === id), `${id} is not in the mission ledger`);
   const ids = new Set(cat.campaigns.map(c => c.id)); for (const [c, b] of Object.entries(reg.adapted)) assert(ids.has(c) && BOOK[b], `${c} -> ${b}`);
   assert.deepEqual([...new Set(Object.values(reg.adapted))].sort(), BOOKS.map(b => b.id).sort(), 'every book adapts a roadmap campaign');
-  for (const c of cat.campaigns) assert(BOOK[reg.adapted[c.id] || reg.branches[c.saga]], `${c.id} has no place`);
+  const catalogue = new Map(cat.campaigns.map(c => [c.id, c]));
+  function anchor(c, seen = new Set()) {
+    assert(c && !seen.has(c.id), 'Catalogue consolidation must lead to a registered parent');
+    if (reg.adapted[c.id]) return reg.adapted[c.id];
+    const parent = c.creativeReview?.consolidatedInto;
+    if (!parent) return reg.branches[c.saga];
+    seen.add(c.id);
+    return anchor(catalogue.get(parent), seen);
+  }
+  for (const c of cat.campaigns) assert(BOOK[anchor(c)], `${c.id} has no place`);
+  assert.equal(anchor(catalogue.get('the-room-we-borrowed')), 'lastlamps');
+  assert.equal(anchor(catalogue.get('the-letter-in-reserve')), 'company');
+  assert.equal(anchor(catalogue.get('the-last-lease-clerk')), 'heirs');
   const suite = await readFile(new URL('./suite.cjs', import.meta.url), 'utf8'), jobs = /for \(const id of (\[.*?\])\) LIST\.push\(\[`saga-/.exec(suite)[1].match(/\w+/g);
   assert.deepEqual(jobs.sort(), [...WRITTEN].sort(), 'every book a player can open has its browser jobs in tests/suite.cjs');
   for (const b of BOOKS) assert(!BAN.test(JSON.stringify(b)), `${b.id}: its hint or codex names something the canon keeps unsaid`); // codex names nothing forbidden

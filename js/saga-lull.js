@@ -1,8 +1,28 @@
 // A Different Medium: book V of the Long Lane (docs/GALACTIC_SAGA.md). The Lull arrive. They read a thing by taking it apart and
 // setting it out by size, and a person is only a disturbance to them until that person stops. Picks: whether Sceld flies,
 // what to do with Ro Senal’s grief, whether to wait for Corrin, and how the reach answers the next visit.
+import { WATERLINE_OPERATION } from './waterline-fleet.js';
+
+// A signed receipt releases one relief pilot from Ashwater. Read the operation's
+// save record without enrolling the player, taking its aircraft or paying it again.
+export function musterRelief(flags) {
+  const record = flags?.militaryOperations?.[WATERLINE_OPERATION];
+  if (!record?.ended || record.winner !== 'kindling') return;
+  if (record.settlement === 'public') return {
+    briefing: 'Roun sent a relief pilot. She pinned the Waterline’s public receipt beside the sortie board. She says every ferry on this watch will get a time and a place to land, in ink.',
+    ship: 'Waterline Relief One',
+  };
+  if (record.settlement === 'witnesses') return {
+    briefing: 'One of the pilots who carried the witnessed Waterline receipt has come up from Ashwater. She asked where to put the names so the families could find them. I gave her the seat next to my own.',
+    ship: 'Waterline Witness Flight',
+  };
+  if (record.settlement === 'partial') return {
+    briefing: 'Ashwater sent its partial convoy report. They need every airframe they have left on that watch. They asked what we needed. I said, let us borrow your way of counting the crews.',
+  };
+}
+
 export default K => {
-  const { at, sky, off, still, speak, person, doc, thing, weigh, decide, picked, talkCity, gather, ask, flyTo, reachZone, course, tail, escort, quiet, hold, dogfight, dash, duel, fork } = K;
+  const { G, at, sky, off, still, speak, person, doc, thing, weigh, decide, picked, talkCity, gather, ask, flyTo, reachZone, course, tail, escort, quiet, hold, dogfight, dash, duel, fork } = K;
   const who = (name, look, coat) => (place, run) => person(name, place, look, coat, run);
   const by = (name, look, coat) => (place, pages) => ({ name, at: place, look, coat, pages });
   const TAVRI = ['Tavri Elt', 'mara', 0x4a5a78], RO = ['Ro Senal', 'cassius', 0x3a3a3a], IMKA = ['Imka Rool', 'brisk', 0x9a8a5a], SCELD = ['Marshal Sceld', 'anwe', 0x2f4560];
@@ -251,7 +271,10 @@ export default K => {
       () => [
         gather('Hear Ro Senal raise a fleet on the Anchorage quay', 'city', [ro(quay(0), T.speech)], { extra: [by(...IVA)(quay(2), [['Iva Rael', 'He reads it well.', 'He does.']]), by(...CORRIN)(quay(3), [['Corrin Rael', 'Ask him about bread. No. Later. Go on.', 'Later.']])] }),
         gather('Visit the war muster at the Iron Meridian and see who has signed on', 'space', [
-          imka(yard(0), T.muster), harr(yard(1), T.sunday), doc('The gunnery table', yard(2), T.table[0][1])], { extra: [by(...PERR)(yard(3), [['Perr Voss', 'Sorry. They have asked me to aim lamps on the gun decks. I said I would light their way home.', 'Good.']])] }),
+          imka(yard(0), next => {
+            const relief = musterRelief(G.flags);
+            speak(relief ? [...T.muster, ['Imka Rool', relief.briefing, 'I will tell Harr what Ashwater sent.']] : T.muster, next);
+          }), harr(yard(1), T.sunday), doc('The gunnery table', yard(2), T.table[0][1])], { extra: [by(...PERR)(yard(3), [['Perr Voss', 'Sorry. They have asked me to aim lamps on the gun decks. I said I would light their way home.', 'Good.']])] }),
         hold('Hold Tavri’s log-room door against volunteers who want her figures', { zone: 'space', at: yard(4), label: 'The log room', secs: 40, r: 15, allies: [['officer', 2, 'Yard watch']], radio: T.logroom[0].slice(0, 2),
           waves: [[4, [['baton', 3, 'Volunteer']], T.logroom[1].slice(0, 2)], [20, [['baton', 2, 'Volunteer'], ['hookman', 1, 'Volunteer']], ['Volunteer', 'My brother is in a row. Open the door.']]],
           radioWon: T.held4 }),
@@ -265,8 +288,15 @@ export default K => {
       () => [
         gather('Gather on the Zenith and learn how two thousand ships will hold still', 'space', [tavri(deck(0), T.brief), imka(deck(1), T.briefSides)], { extra: [by(...PERR)(deck(2), [['Perr Voss', 'I have been round the lamps saying goodnight. It is only for a few hours. They do not know that.', 'Tell them.']]), by(...IVA)(deck(3), [['Iva Rael', 'He has taken the Second Wick to be refitted. She did not need refitting.', 'Have you asked him?']])] }),
         escort('Bring the late ferry and Sim into the muster before she has to go cold', { zone: 'space', from: sky('space', 1), to: sky('space', 1, -1300, 80, 1000), speed: 30, ship: { type: 'freighter', name: 'Kind Anne', hull: 1500, shield: 300 },
+          get allies() {
+            const support = musterRelief(G.flags)?.ship;
+            return support ? [['stiletto', 1, support]] : [];
+          },
           waves: [[.3, [['scrapper', 2, 'Deserter']], ['Tova Hern', 'Two boats breaking out of the muster for home. They want her berth on the lane.']]],
-          radio: { start: ['Sim', 'I got the hat. Are we very late?'], hurt: ['Sim', 'There is a hole. A man is sitting in it with a blanket.'], lost: ['Tova Hern', 'Kind Anne stopped short of the line. Back to the mark.'], won: ['Harr Pell', 'Kind Anne in her block. Drive cold. Ninety aboard, and a hat.'] } }),
+          radio: { get start() {
+            const support = musterRelief(G.flags)?.ship;
+            return support ? [support, 'Ashwater has her on the roll. I will keep the fighters off her while you bring her in.'] : ['Sim', 'I got the hat. Are we very late?'];
+          }, hurt: ['Sim', 'There is a hole. A man is sitting in it with a blanket.'], lost: ['Tova Hern', 'Kind Anne stopped short of the line. Back to the mark.'], won: ['Harr Pell', 'Kind Anne in her block. Drive cold. Ninety aboard, and a hat.'] } }),
         quiet('Engines cold, lamps out: hold your place while the Lull read the muster', { zone: 'space', at: sky('space', 2), label: 'Your place in the passage', secs: 20, r: 260, radio: ['Harr Pell', 'First contact at the outer block. From now, nothing.'], scene: vast(sky('space', 2), 'The passage', 5), pages: [...T.cold, ...T.burnMourned] }),
         ask('Corrin is calling on the short band. Answer him, then answer Harr', next => speak([...T.turning, ...T.ivaFew], () => decide('corrin', T.corrinChoice, next))),
         fork(() => (picked('corrin') === 'left'
