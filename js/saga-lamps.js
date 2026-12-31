@@ -1,8 +1,34 @@
 // The Lamp Line: book VII of the Long Lane (docs/GALACTIC_SAGA.md). Corrin Rael darkens the middle lamp with a liner under it,
 // is given the lanes by five worlds, and Harr Pell dies keeping one lamp lit. Picks: whether he hears the names now, whether to
 // stand against the Warden or serve beside him, whether to tell Perr, who the pilot speaks to at supper, and the last lamp.
+import { bookState, finished } from './saga-state.js';
+
+// The last choice on Undermist changes what the relief crews can send. These
+// are temporary encounter parameters, not player-owned fittings or rewards.
+export function evenhandRelief(flags) {
+  if (!finished(flags, 'company')) return null;
+  switch (bookState(flags, 'company').picks.ending) {
+    case 'given': return {
+      briefing: 'Elais opened the post at Undermist. People read the names on the liner’s roll and one courier pilot volunteered to follow the boats.',
+      launch: 'The Undermist post courier has come to cover us. Elais put the names on the channel, one at a time.',
+      ally: 'Undermist Post Courier',
+    };
+    case 'taught': return {
+      briefing: 'Oma Dell’s supper rota has sent a spare shield bank for the rescue boats. They signed for it together, and it is waiting at the relief berth.',
+      launch: 'Oma’s rota sent a spare shield bank. We have fitted it to the rescue boats, not to your craft.',
+      shield: 400,
+    };
+    case 'voted': return {
+      briefing: 'Maud asked the lane-watch pilots to mark their own clear stretches, and read back each signature. The rescue boats can move faster on that marked corridor.',
+      launch: 'Maud sent the separately signed lane marks. We can keep a little more speed along this clear stretch.',
+      speed: 34,
+    };
+    default: return null;
+  }
+}
+
 export default K => {
-  const { at, sky, off, still, speak, person, doc, thing, weigh, decide, picked, talkCity, gather, ask, flyTo, reachZone, course, escort, quiet, hold, dogfight, dash, duel, fork } = K;
+  const { G, at, sky, off, still, speak, person, doc, thing, weigh, decide, picked, talkCity, gather, ask, flyTo, reachZone, course, escort, quiet, hold, dogfight, dash, duel, fork } = K;
   const who = (name, look, coat) => (place, run) => person(name, place, look, coat, run);
   const by = (name, look, coat) => (place, pages) => ({ name, at: place, look, coat, pages });
   const CORRIN = ['Corrin Rael', 'tobin', 0x5f6b7a], IVA = ['Iva Rael', 'mirel', 0x3f6f73], NOEM = ['Noem Vaska', 'brisk', 0x5a4a58];
@@ -247,12 +273,20 @@ export default K => {
     chapters: [
       // ------------------------------------------------ A Quarter of an Hour
       () => [
-        talkCity('odessa', 'Meet Iva Rael at Odessa’s bench and see the middle lamp’s wick', next => speak(T.odessa, next)),
+        talkCity('odessa', 'Meet Iva Rael at Odessa’s bench and see the middle lamp’s wick', next => {
+          const relief = evenhandRelief(G?.flags);
+          speak(relief ? [...T.odessa, ['Odessa', relief.briefing, 'Tell Isolt we are coming.']] : T.odessa, next);
+        }),
         flyTo('Fly to the Knuckles under the middle lamp and hail the liner Evenhand', 'chandra-orbit', middle, { r: 280, hold: 3, label: 'Evenhand', scene: hulk(middle, 'Evenhand'), radio: ['Harr Pell', 'Lamp house is dark. Liner is on the rock. Come on the near side.'], pages: T.wreck }),
         quiet('Cold the drive and listen for knocking in Evenhand’s sealed decks', { zone: 'chandra-orbit', at: sky('chandra-orbit', 1, 0, 0, -260), label: 'Aft section', secs: 8, r: 240, radio: ['Isolt Sarr', 'If you hear knocking, note the deck.'], scene: hulk(middle, 'Evenhand', 3), pages: T.knock }),
-        escort('Bring the deck four boats clear of the Knuckles to the relief line', { zone: 'chandra-orbit', from: middle, to: sky('chandra-orbit', 1, -1200, 80, 1100), speed: 28, ship: { type: 'freighter', name: 'Deck four boats', hull: 1500, shield: 280 },
-          waves: [[.35, [['scrapper', 3, 'Salvor']], ['Harr Pell', 'Salvors, come to strip the liner. They have not noticed there are people in the boats. Make them notice.']]],
-          radio: { start: ['Isolt Sarr', 'Boats away. I am counting heads on each one.'], hurt: ['Isolt Sarr', 'Boat two is holed. Someone is holding a coat over it.'], lost: ['Harr Pell', 'Boats stopped. Back to the mark and take them again.'], won: ['Harr Pell', 'Boats in. Fifty-eight. Deck five is still not knocking.'] } }),
+        (() => {
+          const relief = evenhandRelief(G?.flags), call = 'Boats away. I am counting heads on each one.';
+          return escort('Bring the deck four boats clear of the Knuckles to the relief line', { zone: 'chandra-orbit', from: middle, to: sky('chandra-orbit', 1, -1200, 80, 1100), speed: relief?.speed ?? 28,
+            ship: { type: 'freighter', name: 'Deck four boats', hull: 1500, shield: relief?.shield ?? 280 },
+            ...(relief?.ally ? { allies: [['stiletto', 1, relief.ally]] } : {}),
+            waves: [[.35, [['scrapper', 3, 'Salvor']], ['Harr Pell', 'Salvors, come to strip the liner. They have not noticed there are people in the boats. Make them notice.']]],
+            radio: { start: ['Isolt Sarr', relief ? call + ' ' + relief.launch : call], hurt: ['Isolt Sarr', 'Boat two is holed. Someone is holding a coat over it.'], lost: ['Harr Pell', 'Boats stopped. Back to the mark and take them again.'], won: ['Harr Pell', 'Boats in. Fifty-eight. Deck five is still not knocking.'] } });
+        })(),
         gather('Read the wick at Cinder Dock with Iva and Perr, at the lamp house', 'space', [thing('Look at the wick under the glass', 'The wick', dock(1), next => speak(T.wick[0][1], next)), iva(dock(0), T.lamphouse)], { extra: [by(...PERR)(dock(2), [['Perr Voss', 'The damper was oiled last week. Sorry. I oiled it. Corrin asked me to.', 'Did he say why?']])] }),
         gather('Hear Isolt Sarr at Tallow Transfer and settle who gets the names', 'space', [isolt(tallow(0), next => speak([...T.purser, ...T.listAsk], () => decide('names', T.names, () => speak(T.confess, next))))], { extra: [by(...TOVA)(tallow(2), [['Tova Hern', 'I heard forty-seven. I will not say it again until she gives me the names.', 'Wait for her.']])] }),
       ],
