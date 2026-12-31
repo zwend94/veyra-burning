@@ -90,6 +90,7 @@ What a world, building, ship or prop may rely on, and what it must supply. The r
 | Distance switches | Hide farther out than you show (6% in `farTick`), so standing on the line cannot blink. Swap a detail for a silhouette, never for nothing. |
 | Overlapping surfaces | Keep at least 6 cm between large flat layers, or cut the lower one away. Do not rely on `polygonOffset` alone. |
 | Textures | Mipmaps on, anisotropy 4, colour maps sRGB, data maps linear, power-of-two and no larger than the surface needs at 1:1. |
+| Roofed rooms | A new walk-in room on a world with its own sky adds itself to that world's `ROOFED` list, so it is lit as a room and not by the sky. |
 | Streamed art | A hull or other art released to save memory and rebuilt later must be back before the first visible frame. |
 | Release | Whatever a world creates it disposes, materials included. `node tests/render-lifecycle.cjs` compares GPU objects lap by lap. |
 | Low | Same colours and brightness as High. `node tests/render-fidelity.cjs` fails a view whose mean brightness differs by more than .03. |

@@ -4,7 +4,7 @@
 
 Branch `claude/eager-ride-pgta4m`. One sky light for every standard material (`js/sky-light.js`), one sky for Elyndra, Habes and Chandra (`js/planet-sky.js`), a finishing pass with edge smoothing at Low, half-size contact shading, repaired panel joints, and cast shadows on Elyndra and Chandra. At Low, Veyra's capital hulls are released in the city and rebuilt behind the climb fade (owner decision); the 200 MiB Low target is met in the six main zones in software measurement. Rules for new art: [shared rendering contract](docs/VISUAL_STANDARDS.md#shared-rendering-contract-for-new-art). Evidence and gaps: [QA](QA_REPORT.md#shared-rendering-foundation--2026-12-31). Not merged or deployed.
 
-**Remaining acceptance:** room light for the Emberstrand Harbour interiors, which turned teal under the new roof shadows; checks on the final head; hosted CI on the exact head; a real phone. The last visual fixes (Kharuun night, Glass Market night, hangar) were checked by the author only; the owner waived a further independent review.
+**Remaining acceptance:** one failed check (desktop `render-lifecycle.cjs`, Chandra heap, 6.1 MiB against a 6 MiB limit), hosted CI on the exact head and a real phone. Roofed rooms on Elyndra and Chandra now have their own warm light; the three reef-village rooms were not captured. The last visual fixes (Kharuun night, Glass Market night, hangar) were checked by the author only; the owner waived a further independent review.
 
 ## Elyndra: Emberstrand review fixes, draft PR, 2026-12-30
 

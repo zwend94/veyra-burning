@@ -6,7 +6,9 @@ Software-rendered Chromium (SwiftShader) in a cloud container. No physical devic
 
 **Independent visual review**, done twice. The first failed lighting in all six zones: night fill too dark on Kharuun and Veyra, cool stone on Chandra and Habes, a dark Elyndra night and a veil on Veyra's night side. The fixes were ground bounce light, a night gain per world and city lights showing through night cloud. The second passed Elyndra, Chandra and Habes and failed Kharuun (red mesa bands at night), Veyra city (maroon deck underside in Glass Market at night) and the orbital hangar (cooler walls). Those three were then fixed and checked by the author against the same captures; the owner waived a further review. **The final state of those three has not passed an independent review.** The reviewers disagreed on Veyra's night cloud veil; it stays reduced. Glass Market at night is still slightly darker than main at High (mean 57 against 62 of 255).
 
-**Open finding: Emberstrand Harbour rooms.** The Elyndra harbour rooms, new from main, turned teal on this branch: their roofs now cast shadows, which left only sky fill inside. Found by the author comparing room captures against main. A fix with room light is in progress.
+**Harbour room finding, fixed.** The Emberstrand Harbour rooms, new from main, turned teal on this branch: their roofs now cast shadows, which left only sky fill inside. `roomLight()` in `js/sky-light.js` gives roofed rooms warm lamp light, easing in over 2.5 m at the door; the rooms are listed in `js/elyndra-runtime.js` (harbour, Crownwater reading hall and four work rooms, reef village) and `js/chandra-runtime.js` (eight venues and two remote halls). The author compared room captures against main for the harbour station (also at night), tea house, loft, reading hall, one work room, Lakecrest, Assembly and Ministry. Habes rooms were compared too and needed nothing. **The three reef-village rooms got the light but were not captured.** `tests/sky-light.mjs` covers centre, doorway, outside and above the roof.
+
+**Checks on `9af388ef`** (room light included): every job exited 0 on its first run except one. 181 of 181 `node-` jobs, `budget.cjs` phone and desktop, `fleet-residency.cjs` phone and desktop, `render-lifecycle.cjs phone`, `quality`, `gfx` 1 to 3, `render-fidelity.cjs tiers=0,2`, `saves`, `planet-travel` and `orbitrespawn` passed. **`render-lifecycle.cjs` on desktop failed:** Chandra's collected heap rose from 197.3 MiB on lap two to 203.4 on lap three, 6.1 against a limit of 6. Its geometries, textures and programs were identical on both laps. It was not re-run. The phone run's worst heaps in this run were 189.5 (city), 192.2 (Kharuun), 188.8 (Elyndra), 186.5 (Chandra), 187.6 (Habes) and 199.2 MiB (orbit): under 200, but up to 11 MiB above the table below, and the orbit with 0.8 MiB to spare.
 
 | Check | Main | Branch |
 |---|---|---|
@@ -14,7 +16,7 @@ Software-rendered Chromium (SwiftShader) in a cloud container. No physical devic
 | Pixels that flicker on a third-of-a-pixel turn, skyline at Low | 2.0% | 1.2% |
 | The same, Halden dusk at Low | 4.4% | 3.3% |
 | `budget.cjs phone`, worst draws / ktris / geometries / textures | 185 / 1416 / 187 / 32 | 185 / 1416 / 186 / 33 |
-| `budget.cjs desktop`, worst | 203 / 1444 / 212 / 52 | 204 / 1444 / 208 / 52 |
+| `budget.cjs desktop`, worst | 203 / 1444 / 212 / 52 | 204 / 1444 / 196 / 52 |
 
 | Low on a phone | City | Kharuun | Elyndra | Chandra | Habes | Veyra orbit |
 |---|---|---|---|---|---|---|
@@ -33,7 +35,8 @@ Software-rendered Chromium (SwiftShader) in a cloud container. No physical devic
 - The collected heap grows 1 to 2 MiB per lap, on main too. Heap snapshots over two laps put almost all of it in the browser's compiled code, plus one 0.6 MiB music reverb made once. No world, geometry or texture is retained.
 - Smaller glitter remains in the hangar and Halden windows, from detail inside surfaces rather than edges.
 - Reversed depth was considered against distant z-fighting and rejected: it needs `EXT_clip_control`, float depth and changes to every sky and depth-reading shader.
-- Remaining acceptance: the room-light fix, checks on the final head, hosted CI on the exact head and a real phone.
+- The three reef-village rooms have no capture.
+- Remaining acceptance: the desktop lifecycle failure, hosted CI on the exact head and a real phone.
 
 **Lessons.**
 - A merge resolution script stopped on an error, and the next command committed `tools/ci-plan.cjs` with its conflict markers. Local game checks never load that file; hosted planning caught it. Search for markers and run `git diff --check origin/main HEAD` before each push.
@@ -41,6 +44,7 @@ Software-rendered Chromium (SwiftShader) in a cloud container. No physical devic
 - Replacing Elyndra's sky left its material undisposed. Counts did not show it, because equal materials share a program. `elyndra.mjs` now listens for the release.
 - The orbit's grey night side was first blamed on sun shafts. Turning them off changed nothing; the planet's own night terms were too bright.
 - A night gain also multiplied the ground colour and lit every downward face, so ground bounce has to fade with the sun.
+- When a roof starts casting shadows, check the room under it, not only the outside.
 - A byte-exact hull test caught normal packing placed in the wrong layer: it belongs where an orbit mounts a hull, not in the hull builder.
 - `usedSize` from DevTools leaves out typed arrays: it read 65 MiB where 205 were held. Add `backingStorageSize`.
 
