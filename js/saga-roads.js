@@ -121,7 +121,8 @@ export default K => {
     awayBack: [
       ['Iva Rael', 'Finished.', 'Both sides.'],
       ['Iva Rael', 'He wrote figures down every page. At the back there is a name. Perrin Ode. Ferryman.', 'And the rest?'],
-      ['Iva Rael', 'Not yet. He started.', 'I will read the others.'],
+      ['Iva Rael', 'Not yet. He started.', 'I will read the others.', { not: { done: 'lamps' } }],
+      ['Iva Rael', 'No. He started. I am doing the rest. In pencil, so it matches.', 'I will read the others.', { done: 'lamps' }],
       ['Iva Rael', 'You printed it. He would have argued.', 'Would you?', { ending: 'published' }],
       ['Iva Rael', 'You put it in a safe. He would have liked that.', 'Do you?', { ending: 'traded' }],
       ['Iva Rael', 'Ask the families. Nobody did.', 'I will ask.']],

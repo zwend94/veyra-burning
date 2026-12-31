@@ -146,9 +146,11 @@ export default K => {
       ['Corrin Rael', 'Nobody sat alone over that passage, at least. You made it temporary. I thought it fussy at the time.', 'And now?', { 'cv.passage': 'temporary' }],
       ['Corrin Rael', 'That is the shelf. Five books, and somebody willing in every one. I think I have learnt something. Go and eat.', 'You too.']],
     awayBack: [
-      ['Iva Rael', 'You read the last one.', 'I did.'],
+      ['Iva Rael', 'You read the last one.', 'I did.', { not: { done: 'lamps' } }],
+      ['Iva Rael', 'You had that leaf from me once already. Out loud. It sounds different with the rest of the book behind it.', 'It does.', { done: 'lamps' }],
       ['Iva Rael', 'He is very gentle there. That is how he is when he has stopped arguing with himself.', 'Is that bad?'],
-      ['Iva Rael', 'Ask him. When you can.', 'I will.'],
+      ['Iva Rael', 'Ask him. When you can.', 'I will.', { not: { done: 'lamps' } }],
+      ['Iva Rael', 'It was. I thought it was peace. I was pleased for him.', 'So was I.', { done: 'lamps' }],
       ['Iva Rael', 'She sat. He would have liked her too much.', 'He did.', { ending: 'sat' }],
       ['Iva Rael', 'She broke it. Good. Loud is fine.', 'Loud is hard.', { ending: 'broken' }],
       ['Iva Rael', 'She told them, then left them to it. That is the one I would have done.', 'He would not.', { ending: 'empty' }],

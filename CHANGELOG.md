@@ -5,7 +5,7 @@
 
 ## Unreleased: The Long Lane
 - A new saga opens after the Convergence. Its books are offered by people in the city, listed in the journal, and can be played in any order their own story allows. Nothing else is locked by them.
-- The main line so far: *Lantern Section* (Odessa), *The Kindest Fleet* (Envoy Quellan), *An Unlicensed Lesson* (Oriel), *A Different Medium* (Odessa) and *The Kept Company* (Purser Ames).
+- The main line so far: *Lantern Section* (Odessa), *The Kindest Fleet* (Envoy Quellan), *An Unlicensed Lesson* (Oriel), *A Different Medium* (Odessa), *The Kept Company* (Purser Ames) and *The Lamp Line* (Odessa).
 - Five old books on Corrin Rael's shelf, each played where it happened: *The Council of Empty Rooms*, *Shift of Borrowed Names*, *The Last Lamps*, *The Long Road Has Two Sides* and *The Last Named Seat*.
 - The Convergence is rewritten as the saga's opening. Its steps, answers and rewards are unchanged.
 - What you decide is remembered by later books. Old saves keep working.

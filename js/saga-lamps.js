@@ -33,7 +33,7 @@ export default K => {
       ['Harr Pell', 'Fifty-eight off deck four. Deck five is not knocking. I will not write that it is empty. I will write that it is not knocking.']],
     purser: [
       ['Isolt Sarr', 'Five hundred and sixty-five ticked. Forty-seven not. I have checked twice. I am a purser. I do not lose people, and I have lost forty-seven.'],
-      ['Isolt Sarr', 'She was steering by your middle lamp. Dead on the line. Then there was no line. We had the lamp house in the glass the whole way, and theirs was lit. They could see us.', 'They could see you?'],
+      ['Isolt Sarr', 'She was steering by your middle lamp. Dead on the line. Then there was no line. We had the lamp house in the glass the whole way, with somebody at its window. They could see us.', 'They could see you?'],
       ['Harr Pell', 'Two warships from Senal’s scouts are also on the Knuckles, a mile behind her. He is coming up this lane with a war fleet. I suggest that somebody notice that.']],
     wick: [
       ['Wick from the middle lamp', [
@@ -90,7 +90,7 @@ export default K => {
     warden: ['Corrin Rael', 'So. Will you fly for me?', [
       ['opposed', 'No. Say it openly: you have no right to this', 'Somebody has to say no where everyone can hear it', [['Corrin Rael', 'Thank you. No, truly. It is good to have it said. I will put it in the minutes, so that the Five can read it, which is more than you would do.'], ['Corrin Rael', 'You may keep your ship. I shan’t ground you. I only ask that you not get between my lamps and what they are doing.'], ['Iva Rael', 'You said it to his face. Good. Say it again tomorrow.']]],
       ['served', 'Yes. Fly beside him, and watch him closely', 'Somebody should be near enough to say stop, and be heard', [['Corrin Rael', 'Oh, good. Good. I will give you the night routes. You will find they are very well made. Argue with any of them; I like it.'], ['Harr Pell', 'He will like it. He will write it down and he will not change a line. I served nine years with someone kind. Watch what he asks you to count.'], ['Iva Rael', 'You will be close. He will like that. Do not let him like it too much.']]]]],
-    rounds: [['Corrin Rael', 'Three lamps to check, pilot. I like the round done by someone who counts. Fly it, and tell me anything that looks odd. Anything at all. I mean that.']],
+    rounds: [['Corrin Rael', 'Three lamps to check, pilot. I like the round done by somebody who looks. Fly it, and tell me anything that looks odd. Anything at all. I mean that.']],
     grounded: [['Maud Sennet', 'The Warden’s picket holds our boat at the pad. No clearance. Ben’s sister is on the other end, with the only bed for him. Can you take us past?']],
     // ------------------------------------------------ chapter 3
     timetable: [
@@ -113,7 +113,7 @@ export default K => {
       ['Harr Pell', 'He has gone. Report, in order. I am going to the middle lamp tonight. I will cut his wire to the damper and hold the wick by hand. As Senal’s ships pass I will hail them by name and ask them to stop.'],
       ['Harr Pell', 'Ask. Not tell. I know the difference now, because of a pilot.', 'You told me to come.', { 'fleet.harr': 'told' }],
       ['Harr Pell', 'You asked me once, on a day I did not expect to be asked anything. I am doing the same to nineteen hundred strangers.', null, { 'fleet.harr': 'asked' }],
-      ['Harr Pell', 'The second drawer of our cabin. A letter to Sor, dated for the thaw. Sor’s drawings, with too many windows. He has a drawer. I have half of it. It is the best half.'],
+      ['Harr Pell', 'The second drawer of our cabin. A letter to Sor, dated for the thaw. Sor’s drawings, with too many windows. I told you once that he has a drawer. He gave me half of it. It is the better half.'],
       ['Harr Pell', 'At the camp I asked you to remind me, if I found something else to do. I have found it. Go on.', [['It is nineteen days to the thaw', 'Seventeen. You have been busy. Thank you for keeping it.', 'Go to Sor, then.'], ['You told me to remind you', 'I did. Yes. I am reminded, properly, and I am still going.', 'Then let me come.']]],
       ['Harr Pell', 'Do not tell Perr tonight. He would come, and he would be right to, and I cannot hold a lamp and him both. One night. I am asking.']],
     harrPick: ['Harr Pell', 'Will you wait a night for me?', [
@@ -136,7 +136,7 @@ export default K => {
       ['Corrin Rael', 'I could have stopped. The main body would have crossed and fired, and the sweep takes the towns. Forty thousand, two hundred. Against one. I am sorry. I did not count her lightly. I counted her once.', [['You knew who she was', 'I did. Perr mends my lamps. I have sat at her table. It made no difference to the figure, and I have looked very hard for where it should have.', 'You looked.'], ['Say her name', 'Harr Pell. There. It is only a name, and I can say it. That is rather the trouble, is it not.', 'It is.']]],
       ['Corrin Rael', 'You will have heard her first item. The main body was already standing off when I opened it. She had done it by asking. I did not know that. So it bought nothing at all.'],
       ['Corrin Rael', 'I am sorry it was you who had the short band. I would have liked it to be somebody who did not have to hear it.', null, { harr: 'waited' }],
-      ['Corrin Rael', 'Perr will not speak to me. Quite right. He is the one who knows the look, I think. He had it once. Mine.', null, { harr: 'told' }],
+      ['Corrin Rael', 'Perr will not speak to me. Quite right. We have mended a great many lamps side by side, and I could not think of one thing to say to him that was not a number.', null, { harr: 'told' }],
       ['Corrin Rael', 'Not the same as Nan Ostler. I slept badly, over her. I shall sleep quite well tonight, and I thought you should hear that, as I seem to be the sort of man who tells you things.']],
     wennaLeaf: [
       ['Iva Rael', 'I came to read something. I found it in Wenna’s book. A loose leaf, in his hand.'],
@@ -150,7 +150,7 @@ export default K => {
     noem: [
       ['Noem Vaska', 'Wash your hands, sit, you look like a wet sock. First Lamp. Both of them learned their wicks at that window. I laid four: her, you, me and the boy.'],
       ['Noem Vaska', 'The boy’s chair. It will be empty or it won’t. I am not going to lay five and pretend.', 'Is Harr’s...?'],
-      ['Noem Vaska', 'No. There is a chair she had one winter and it is by the stove. Perr is not coming. He cannot sit at a table yet, and I will not make him.'],
+      ['Noem Vaska', 'No. Hers is by the stove. She was to have it at the thaw, with that child of hers in it. Perr is not coming. He cannot sit at a table yet, and I will not make him.'],
       ['Noem Vaska', 'I have been asked who I would choose. I have been asked by a woman from the Warden’s office with a pad. I said I choose dumplings. Eat.']],
     supper: [
       ['Iva Rael', 'He is on the path.'],
@@ -190,7 +190,7 @@ export default K => {
     course: [['Perr Voss', 'Boats going on their marks, nose to tail, lamps lit. We did this once in a storm. Sorry. You were the lane. Go round them and see they are spaced.']],
     wickAsk: [['Corrin Rael', 'Pilot, you have set a very pretty line. I cannot put out a person, you know. That is clever. I can put out the last lamp, and then they are all very well and there is nowhere to go.']],
     second: [['Corrin Rael', 'I shan’t shoot at you. I will only keep my ship between you and the lamp house, and you may knock holes in her until you are satisfied.']],
-    holed: [['Corrin Rael', 'There. Her drive is gone. That is that, you think. It does nothing, I’m afraid. I have legs, and there is a landing at Earshot, and I know every step.']],
+    holed: [['Corrin Rael', 'There. That is her steering gone. You think that settles it. It does nothing, I’m afraid. She still goes in a straight line, and I had her pointed at Earshot before we began.']],
     afterDuel: [
       ['Corrin Rael', 'You have holed her very neatly. I am not hurt. Are you? Good. Because you cannot keep me off that landing by breaking things, and I think you know it.'],
       ['Tova Hern', 'I heard the tender come down on the Earshot pad. I heard one man get out. I am not saying anything else.']],
@@ -218,7 +218,7 @@ export default K => {
     ending: ['Tova Hern', 'Ninety seconds. What happens to the last lamp?', [
       ['lit', 'Keep it lit, cracked and all, with the voices', 'A lamp that might go out is worse than no lamp', [['Tova Hern', 'Lamp lit. The first hulls slow. Some slow to hear their own names read back to them. Thirty-one of them do not.'], ['Ro Senal', 'Thirty-one of mine went past me. Past me. I shouted them their names. It is loud out there now. Both towns are sweeping.'], ['Iva Rael', 'The town boats are through.'], ['Tova Hern', 'Heard: three hundred and eight not answering. I will not say dead until somebody says it to me. Not forty thousand.'], ['Corrin Rael', 'Three hundred and eight. You see, that is what it cost to be asked. It may have been worth it. I am not able to tell.']]],
       ['out', 'Put it out. He was right about the fleet', 'Forty thousand sleep tonight if somebody is willing', [['Tova Hern', 'Out. Senal’s lead hulls are on the Teeth. So is the grain ferry at the back of the town line, too late to turn. I heard her skipper. I will not repeat it.'], ['Ro Senal', 'All ships, stop. Stop. You cannot fight a thing you cannot see. ...Nobody fires. Nobody.'], ['Tova Hern', 'Heard: one hundred and eighteen not answering. The sweep has not moved. Both towns are asleep.'], ['Corrin Rael', 'There. Done. It is done, and I was right. ...Why is it not lighter? It was supposed to be lighter.'], ['Iva Rael', 'Nobody will steer by it again.']]],
-      ['false', 'Send a false line and warn the boats by name', 'Spend your own safety before you spend strangers', [['Iva Rael', 'I will send it. Give me the key.'], ['Tova Hern', 'False line is up, and her voice on it, naming the town boats. They are turning off. Half Senal’s hulls are turning with them. The rest hold to hear the names.'], ['Ro Senal', 'It is coming to the noise. To the lamp house. Iva, you are the loudest thing in the sky.'], ['Corrin Rael', 'Give me the key, Vee. No. I am not asking. I am telling you, I am afraid. Somebody has to hold the line open and you have a kettle to put on.'], ['Iva Rael', 'He took it from my hand.']]]]],
+      ['false', 'Send a false line and warn the boats by name', 'Spend your own safety before you spend strangers', [['Iva Rael', 'I will send it. Mind your hands.'], ['Tova Hern', 'False line is up, and her voice on it, naming the town boats. They are turning off. Half Senal’s hulls are turning with them. The rest hold to hear the names.'], ['Ro Senal', 'It is coming to the noise. To the lamp house. Iva, you are the loudest thing in the sky.'], ['Corrin Rael', 'Give me the key, Vee. No. I am not asking. I am telling you, I am afraid. Somebody has to hold the line open and you have a kettle to put on.'], ['Iva Rael', 'He took it from my hand.']]]]],
     after: {
       lit: [['Noem Vaska', 'He gave the Five their seal back. Said the visit had passed, for this round. Then he asked for the middle lamp, by hand, for the winter. They gave it him.'], ['Iva Rael', 'I took him oil. He trimmed it very well. Near the thaw he did not answer. He was in the chair by it. The wick was square. He was not cold yet.'], ['Iva Rael', 'I sat with him till it was. I did not count.']],
       out: [['Tova Hern', 'Second Wick went out to the dark end of the lane at night, with her own small lamp lit, for late ships. I heard her drive for an hour. Then I heard it stop.'], ['Iva Rael', 'He had fuel to come home. He used it to keep that lamp burning.'], ['Iva Rael', 'When it went small, I did not call. I wanted him to be asked nothing.']],
@@ -234,7 +234,8 @@ export default K => {
       ['Iva Rael', 'Write it. Start with the date. Sor will want the date.', 'I will write it.'],
       ['Iva Rael', 'You stood beside him and said no. That helped me, more than I let on.', null, { warden: 'opposed' }],
       ['Iva Rael', 'You flew for him. You were the one who could have stopped him from inside. Do not carry it all.', null, { warden: 'served' }],
-      ['Iva Rael', 'I have the key to the tower. I will keep it. I do not know what for yet.']],
+      ['Iva Rael', 'I have the key to the tower. I will keep it. I do not know what for yet.', null, { ending: ['lit', 'out'] }],
+      ['Iva Rael', 'He hung the key on its hook. Before he went. I will keep it. I do not know what for yet.', null, { ending: 'false' }]],
   };
 
   return {

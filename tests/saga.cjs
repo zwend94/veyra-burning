@@ -2,8 +2,8 @@
 // with a reload in the middle. Travel is by teleport and enemies are struck directly, so this proves logic, placement and
 // that every person can be reached, not the feel of flying or fighting.
 //   node tests/saga.cjs lanterns            first answers          node tests/saga.cjs lanterns 1       second answers
-//   node tests/saga.cjs rooms late     a shelf book opened after A Different Medium, when Corrin is missing
-const args = process.argv.slice(2), id = args.find(a => /^[a-z]+$/.test(a) && !['shots', 'late'].includes(a)) || 'rooms', pass = Number(args.find(a => /^\d$/.test(a)) || 0), shots = args.includes('shots'), late = args.includes('late');
+//   node tests/saga.cjs rooms late     a shelf book opened after A Different Medium, when Corrin is missing; `after`: opened after The Lamp Line
+const args = process.argv.slice(2), id = args.find(a => /^[a-z]+$/.test(a) && !['shots', 'late', 'after'].includes(a)) || 'rooms', pass = Number(args.find(a => /^\d$/.test(a)) || 0), shots = args.includes('shots'), late = args.includes('after') ? 'lamps' : args.includes('late') ? 'lull' : '';
 require('./lib.cjs').run(async p => {
   const boot = () => p.evaluate(async pass => {
     const { G, P, missions } = VB, wait = ms => new Promise(r => setTimeout(r, ms)), HOME = { city: 'halden', space: 'zenith', kharuun: 'ashwater', elyndra: 'crownwater', chandra: 'chandra-votive', habes: 'glassmere' };
@@ -66,7 +66,7 @@ require('./lib.cjs').run(async p => {
   }, pass);
   await boot();
   const start = await p.evaluate(async ([id, pass, late]) => {
-    const { G, missions } = VB, { BOOK } = await import('/js/saga-books.js'), CV = await import('/js/convergence-state.js'), need = new Set(), add = i => (BOOK[i]?.needs || []).forEach(n => { if (n !== 'cv' && !need.has(n)) { need.add(n); add(n); } }); add(id); if (late) { need.add('lull'); add('lull'); need.delete(id); }
+    const { G, missions } = VB, { BOOK } = await import('/js/saga-books.js'), CV = await import('/js/convergence-state.js'), need = new Set(), add = i => (BOOK[i]?.needs || []).forEach(n => { if (n !== 'cv' && !need.has(n)) { need.add(n); add(n); } }); add(id); if (late) { need.add(late); add(late); need.delete(id); }
     const turn = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v[pass % v.length]]));
     G.story = 1; G.flags.convergence = { v: 1, heard: true, done: [...CV.KINDS], picks: turn(CV.PICKS), resolution: 'open' };
     G.flags.saga = { v: 1, heard: [], books: Object.fromEntries([...need].map(n => [n, { done: BOOK[n].chapters.length, picks: turn(BOOK[n].picks) }])) };

@@ -103,9 +103,10 @@ const earlier = id => { const out = new Set(), add = i => { for (const n of BOOK
 async function readBook(id) {
   const b = BOOK[id], mod = (await imp(`saga-${id}.js`)).default, all = { offered: {}, picked: {}, verbs: new Set(), zones: new Set(), words: new Set(), lines: 0 }, answers = {};
   const width = Math.max(...Object.values(b.picks).map(v => v.length));
-  const lost = b.record ? [...earlier('lull'), 'lull'].filter(x => x !== 'cv' && x !== id) : []; // a record can be opened late, when Corrin is missing: those readings come last
-  for (let pass = 0; pass < width * (lost.length ? 4 : 2); pass++) {
-    const read = [...new Set([...earlier(id), ...(pass >= width * 2 ? lost : [])])].filter(x => x !== 'cv');
+  // a record can be opened late, when Corrin is missing (after lull) or gone for good (after lamps): those readings come last
+  const lost = b.record ? ['lull', 'lamps'].map(l => [...earlier(l), l].filter(x => x !== 'cv' && x !== id)) : [];
+  for (let pass = 0; pass < width * (2 + 2 * lost.length); pass++) {
+    const read = [...new Set([...earlier(id), ...(lost[Math.floor(pass / width / 2) - 1] || [])])].filter(x => x !== 'cv');
     const flags = { convergence: cvDone(Object.fromEntries(Object.entries(CV.PICKS).map(([k, v]) => [k, v[pass % v.length]])), CV.RESOLUTIONS[pass % 5]) };
     // earlier books read, each answered in turn
     flags.saga = { v: 1, heard: [], books: Object.fromEntries(read.map((x, i) => [x, { done: BOOK[x].chapters.length, picks: Object.fromEntries(Object.entries(BOOK[x].picks).map(([k, v]) => [k, v[(pass + (pass >= width ? i : 0)) % v.length]])) }])) };
@@ -128,7 +129,7 @@ async function readBook(id) {
   }
   for (const [k, vs] of Object.entries(b.picks)) assert.deepEqual([...answers[k] || []].sort(), [...vs].sort(), `${id}.${k}: not every answer can be given`);
   assert(all.verbs.size >= (b.record ? 4 : 6), `${id}: only ${[...all.verbs]}`); assert(all.zones.size >= (b.record ? 2 : 3), `${id}: only in ${[...all.zones]}`);
-  ok(`${id}: ${b.chapters.length} chapters read ${width * (lost.length ? 4 : 2)} times, ${all.words.size} different lines, every answer given, ${all.verbs.size} kinds of step in ${all.zones.size} zones`);
+  ok(`${id}: ${b.chapters.length} chapters read ${width * (2 + 2 * lost.length)} times, ${all.words.size} different lines, every answer given, ${all.verbs.size} kinds of step in ${all.zones.size} zones`);
 }
 for (const id of only ? [only] : WRITTEN) await readBook(id);
 if (!only) for (const id of WRITTEN) for (const n of BOOK[id].needs) assert(n === 'cv' || WRITTEN.includes(n), `${id} is open but ${n}, which it needs, is not written`);
