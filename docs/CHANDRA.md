@@ -161,3 +161,33 @@ Eleven walk-in buildings stand on open ground beside the older town geometry, an
 
 ### Watershed common-table civic response
 Mira’s existing field-keeper interaction now recognizes the recorded public-route or protected-site decision and earned relationship; the choice-specific common-table notice explains the shared refuge, public observations, and right to disagree, without disclosing the vulnerable location. Before decision the notice has no completed outcome. Returning after the existing reflection circuit acknowledges its recorded completion. Notice and back/leave callbacks are read-only and scoped to the same loaded slot and nearby existing keeper. No new signage mesh, asset, quest, price, reward, journal entry or save field; PT016 civilian response is advanced, PT018 architectural/physical signage acceptance remains separate.
+
+## After the hearing: people, pumps and the public record
+
+**Modules.** `js/chandra-story-state.js` (saved rules), `js/chandra-story-people.js` (conversations), `js/chandra-story.js` (prompts and sheets), mounted by `js/chandra-campaign.js`. Sevenbridge's follow-up is in `js/chandra-seven*.js`. No new engine, asset, HUD or price system: dialogue, interaction, relationships, journal, Codex, rewards, market terms, cinematics and Format-2 saves are the existing ones.
+
+**Conversations.** Eleven Votive, Lakecrest and Orchard contacts are registered relationships. Each has a greeting that follows trust and the saved record, and questions under **Talk with …**. A question counts once. Some open only after that person counts the visitor an ally. Hearing decisions move people in both directions (`REACTIONS`). Saves from before this get the remembering lines at once and no retroactive trust or reward. Neris, while adviser, comments on the new decisions.
+
+**The Next Delivery** (after `step===9`; Mara or the Commonwater pump landing).
+
+| Stage | What happens | What opens more |
+|---|---|---|
+| Landing | Up to three checks: maker's plate, crate count, pressure | Rill for the porters' count; Essa's gauge or one repair kit for pressure |
+| Liaison Court | The factor makes three claims; a plain answer is always open | Findings, two old pump marks, and Ione's, Pel's or Essa's trust |
+| Assembly | Recover the payment or keep the pumps (always); rebuild under inspection (two claims answered); a households' and porters' co-operative (one claim, and the porters or Pel) | |
+
+Every remedy pays the same (420 credits, a repair kit, 140 XP), so none is the money answer. They differ in Ceramic Exchange saltroot terms, who trusts the visitor, civic and trust figures, later dialogue and an optional scene.
+
+**Two personal accounts.** *The Second Signature* (Senn, after the receipts, once an ally) and *The Low-Water Line* (Mara, after the college consultation, once an ally). Two endings each.
+
+**Exploration and incentive.** Three old pump marks (Votive west walk, Lakecrest, Orchard field commons) pay XP once each and 90 credits together. Ione's **public record** lists 19 finished works across Chandra, says where the open ones are, and pays once at 4, 9 and 14.
+
+**A Promise Comes Due** (Sevenbridge, after the ward votes). One promise runs short, chosen by what was promised: pay 300 credits, agree a smaller promise, or set it aside.
+
+**Saved fields, all optional.** `flags.chandra.delivery`, `.threads`, `.marks`; `flags.sevenbridge.due`; existing `flags.rel`, `flags.granted` and `flags.econ.lasting`. An older build drops `sevenbridge.due` when it cleans that record.
+
+**Design references.** Transferable principles only, from general knowledge of *Knights of the Old Republic*, *The Old Republic* and *Fallout: New Vegas*: companion confidences that open with trust, conversation that answers in the speaker's voice, more than one way through, visible requirements for locked answers, no perfect ending, and a world that brings up what you did. No names, characters, plots or text are taken.
+
+**Zenith coverage.** Reasoned native exception: each activity is tied to a Chandra place and person.
+
+**Checks.** `node tests/chandra-story.mjs` drives the mounted surface through every remedy, both endings of each account, locked answers, saves, old and damaged records and repeat presses; `node tests/chandra-seven.mjs` covers the three ways a promise is met. Ordinary-input browser play and physical devices are not verified.

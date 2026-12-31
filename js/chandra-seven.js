@@ -19,7 +19,7 @@ import { createSevenScene } from './chandra-seven-scene.js';
 import { MARKET, TEA, TILES, BOATS, FLAT, WHO, FIND } from './chandra-seven-catalog.js';
 export { MARKET, TEA, TILES, BOATS, FLAT } from './chandra-seven-catalog.js';
 import { ZONE, height } from './chandra-data.js';
-import { C, SPOTS, spotXZ, PLACES, BRIDGES, REACH, MOTIONS, PROMISES, PURSE, LETTERS, FINDS, TRAM, WALKED, bridgeAt, walkCross, walkPay, cleanSeven, promise, strike, deliver, woodAct, callVote, spent, votes, backers, sceneFor, canalAt, bankOf, cityDist, BANKS } from './chandra-seven-data.js';
+import { C, SPOTS, spotXZ, PLACES, BRIDGES, REACH, MOTIONS, PROMISES, PURSE, LETTERS, FINDS, TRAM, WALKED, bridgeAt, walkCross, walkPay, cleanSeven, promise, strike, deliver, woodAct, callVote, dueWho, settleDue, DUE_COST, spent, votes, backers, sceneFor, canalAt, bankOf, cityDist, BANKS } from './chandra-seven-data.js';
 
 const FARE = 12, ground = ([x, z]) => V3(x, height(x, z), z), at = k => ground(spotXZ(k));
 const LETTER = [
@@ -46,6 +46,19 @@ const AFTER = {
   cosimo: { close: 'Not one cough on "I can breathe no more". It has ruined the scene. They used to be so involved.', hours: 'We go up at eight and the smoke comes down at seven. It is almost as though somebody thought about it.', keep: 'I have moved the deathbed indoors. It is a comedy now. It is doing very well.' },
   hestia: { close: 'Eleven desks empty. Their parents followed the work. Nobody put that on the ballot, did they.', hours: 'The number on the door goes up at noon and down at night. The children draw it. It looks like a hill.', keep: 'I read the filter tower receipts aloud in arithmetic. The older ones have started asking good questions.' },
 };
+// What goes wrong with each promise once the ward tries to keep it.
+const SHORT = {
+  berit: { a: '“The wages. Six names were on the books and eight people worked those kilns. The two apprentices were paid in soup. Are they laid off, or were they never there?”', b: '“Your tile. The first batch crazed in the frost. Osk tile on a bridge needs a second firing, and nobody budgeted for weather.”' },
+  nela: { a: '“Your dredger stopped at the old bridge pilings. Lift them and it costs more. Leave them and you have dredged half a canal and a very good story.”', b: '“Your licence came with a footnote. A lamp and a night watch on every boat. Two of mine can pay. The rest are tied up, looking at their licences.”' },
+  cosimo: { a: '“Quiet after ten, you said. The boats ring their bells at a quarter past. Muffled bells exist, darling. They are not free.”', b: '“The roofer lifted one tile and fetched a second roofer. The beams are lace. A mend has become a roof.”' },
+  hestia: { a: '“You promised the readings on the school door. There is a board. There is nothing on it, because nobody has bought the instrument.”', b: '“The fuel fund ran out with a month of cold to go. I have the list of households. I would rather not have to read it to you.”' },
+};
+const MET = {
+  berit: { paid: '“All eight, then.” Berit writes two names into the book with great care, in ink, and spells one of them twice to be sure.', renegotiated: '“Half now, half at harvest.” Berit thinks. “They have eaten worse promises. Tell them yourself.” You do.', dropped: '“Set aside.” Berit looks at the two apprentices and not at you. “Right. Mind the rack on your way out.”' },
+  nela: { paid: '“Paid. Out of your own pocket.” Nela checks the chit against the light. “Do not let it get about. They will all want a stranger.”', renegotiated: '“Half of it now and the rest next season.” Nela spits on a palm and waits until you take it. “That I can sell to my people.”', dropped: '“Ah,” says Nela, and coils a line that was already coiled. “The ward promised. The ward, you see. Not you. Off you go.”' },
+  cosimo: { paid: '“You have paid for it? Yourself?” Cosimo is, for once, short of a line. “Sit in the front row. Any night. Forever.”', renegotiated: '“A smaller version. Theatre is nothing but smaller versions. Very well. I shall act the rest.”', dropped: '“A tragedy in one act,” Cosimo says, without any of the voice, and goes back inside.' },
+  hestia: { paid: '“That buys it outright.” Hestia has a child fetch chalk. “They will ask who paid. I will tell them to work it out.”', renegotiated: '“Part now, and you say so on the door, with the date the rest is due.” Hestia watches you agree. “Good. They read that door.”', dropped: '“I will take the line off the lesson board, then.” Hestia does it while you stand there, slowly, so that the children can see.' },
+};
 export function applySevenTerms(flags, s) {
   if (s?.step !== 2) return; const t = { close: [[MARKET, 'silk', .9], [BOATS, 'filters', .82]], hours: [[MARKET, 'spice', .9], [BOATS, 'lumen', .92]], keep: [[MARKET, 'coolant', .86], [BOATS, 'filters', .92]] }[s.motion];
   for (const [who, good, mul] of t) lasting(flags, 'sevenbridge-vote:' + who + ':' + good, who, good, mul);
@@ -71,7 +84,17 @@ export function createSevenbridge(root) {
       { t: 'Sit in the ninth chair', f: here('clerk', () => { if (put({ ...state(), step: 1 })) { G.api.metricMission?.('start', 'chandra-borrowed-chair'); nudge('chandra-ottoline', 6, 'chair'); ui.banner('The Borrowed Chair', 'Hear all four pairs, then call a vote'); talk(who, 'The Borrowed Chair', `They vote in pairs, because they cannot agree to do anything alone. Berit at the tileworks, Nela on her boat by the Cut, Cosimo in the playhouse, Hestia outside the market. You may promise each of them one thing in the ward\u2019s name, and ${purse(s.promises)}. Five votes carries it. And please: whatever you promise, we will have to do.`); } }) },
       { t: 'Ask what the three motions are', f: () => talk(who, role, Object.values(MOTIONS).map((m, i) => `${i + 1}. ${m.t}.`).join('\n') + '\n\nEach has been proposed forty times. The minutes are mostly weather.') }]);
     if (s.step === 1) { const p = s.promises, made = Object.keys(PROMISES).filter(k => p[k]); return talk(who, 'The Borrowed Chair', `If the vote were called now, with your own: ${Object.keys(MOTIONS).map(m => `"${MOTIONS[m].t}" gets ${votes(p, m)} of 9`).join('; ')}. Five carries it.\n\n${made.length ? 'Promised so far: ' + made.map(k => `${LOBBY[k].name.split(' ')[0]}, ${PROMISES[k][p[k]].t.toLowerCase()}`).join('; ') + '. And ' : 'Nothing promised yet, and '}${purse(p)}.`, made.length ? [{ t: 'Strike every promise and begin again', f: here('clerk', () => { if (put(strike(state()))) { nudge('chandra-ottoline', -2, 'strike'); talk(who, 'The Borrowed Chair', 'Struck. I will tell them. I will tell them I was sorry about it.'); } }) }] : []); }
-    talk(who, role, { close: 'Carried, for the kilns to go. I have had to buy new ink; the old was made from the soot.', hours: 'Carried, for daylight firing. Both sides claim they lost. It is the healthiest thing I have seen in this room.', keep: 'Carried, for the filters. The invoice has its own chair now.' }[s.motion] + (s.all ? ' Nine to nothing. I had to look up how to write that down.' : ' The ninth chair is empty again. I dust it.'));
+    talk(who, role, { close: 'Carried, for the kilns to go. I have had to buy new ink; the old was made from the soot.', hours: 'Carried, for daylight firing. Both sides claim they lost. It is the healthiest thing I have seen in this room.', keep: 'Carried, for the filters. The invoice has its own chair now.' }[s.motion] + (s.all ? ' Nine to nothing. I had to look up how to write that down.' : ' The ninth chair is empty again. I dust it.') + dueNote(s), [...(dueWho(s) && !s.due ? [{ t: 'Ask how the promises are going', f: here('clerk', () => { const who = dueWho(state()); if (who && !state().due) talk('Ottoline Crake', 'A promise comes due', `"Carried motions are easy. ${LOBBY[who].name.split(' ')[0]} is waiting on what you promised, and it has run short. I did say: whatever you promise, we will have to do."`); }) }] : [])]);
+  }
+  function dueNote(s) { return !s.due ? '' : ' ' + { paid: `${LOBBY[s.due.who].name} was paid in full. I did not ask where from. I did write it down.`, renegotiated: `${LOBBY[s.due.who].name} agreed to less, to your face. It is in the minutes as "honestly". I had to check we allow adverbs.`, dropped: `The promise to ${LOBBY[s.due.who].name} is "set aside". That is our phrase. I did not write it.` }[s.due.how]; }
+  // ---------------------------------------------------------------- A Promise Comes Due
+  function meet(k, how) {
+    const flags = G.flags; if (G.flags !== flags || dueWho(state()) !== k) return;
+    const next = settleDue(state(), how); if (!next || how === 'paid' && !spend(DUE_COST)) return;
+    G.flags.sevenbridge = next; nudge('chandra-' + k, { paid: 16, renegotiated: 6, dropped: -18 }[how], 'due'); nudge('chandra-ottoline', { paid: 6, renegotiated: 8, dropped: -8 }[how], 'due');
+    addXp({ paid: 120, renegotiated: 100, dropped: 40 }[how], 'A promise comes due'); if (how === 'paid') grant({ items: [['glass_candy', 2]] }, 'chandra-promise-due');
+    note(`A Promise Comes Due: ${{ paid: 'paid the difference to', renegotiated: 'agreed a smaller promise with', dropped: 'let the ward set aside the promise to' }[how]} ${LOBBY[k].name}.`); G.api.save();
+    talk(LOBBY[k].name, 'A promise comes due', MET[k][how]); ui.banner('A Promise Comes Due', how === 'dropped' ? 'Set aside' : 'Met', 'mission-completed');
   }
   function chair() {
     const s = state(); if (s.step !== 1) return talk('The ninth chair', 'Ward Hall', s.step ? 'White, plain, and slightly warmer than the others. Someone has put a very small plaque on the back. It says only "Thank you, sit up."' : 'A plain white chair among eight coloured ones. The cushion still has its price on.');
@@ -84,7 +107,15 @@ export function createSevenbridge(root) {
   }
   function lobby(k) {
     const s = state(), q = LOBBY[k], P = PROMISES[k], opts = letterOpts(k);
-    if (s.step === 2) { const got = s.promises[k]; return talk(q.name, sub(q.sub.split(',')[0], k), AFTER[k][s.motion] + (got ? ` And you kept your word: ${P[got].t.toLowerCase()}.` : ''), opts); }
+    if (s.step === 2) {
+      const got = s.promises[k], head = sub(q.sub.split(',')[0], k);
+      if (dueWho(s) === k && !s.due) return talk(q.name, head, `${AFTER[k][s.motion]}\n\n${SHORT[k][got]}`, [
+        { t: `Pay the difference yourself (${DUE_COST} cr)`, off: G.credits < DUE_COST, f: here(k, () => meet(k, 'paid')) },
+        { t: 'Say it plainly and agree a smaller promise', f: here(k, () => meet(k, 'renegotiated')) },
+        { t: 'Let the ward quietly set it aside', f: here(k, () => meet(k, 'dropped')) }, ...opts]);
+      const kept = !got ? '' : s.due?.who !== k ? ` And you kept your word: ${P[got].t.toLowerCase()}.` : { paid: ' “Paid in full. I tell people that. They do not believe me.”', renegotiated: ' “The smaller promise is being kept. To the day.”', dropped: ' “You will forgive me if I do not ask you for anything.”' }[s.due.how];
+      return talk(q.name, head, AFTER[k][s.motion] + kept, opts);
+    }
     if (s.step === 0) return talk(q.name, sub(q.sub.split(',')[0], k), { berit: 'Mind the rack. That is a week of somebody\u2019s bathroom. If you are here about the smoke, take it to Ward Hall. If you are here about tiles, you have come to the right cough.', nela: 'Boats, parts, opinions. The opinions are free. If it is the canal you are asking about, go to Ward Hall and ask them why it is brown.', cosimo: 'We are between shows, darling, which is to say we are between disasters. The prompter\u2019s box is empty tonight, if you can read.', hestia: 'I teach the ward\u2019s children. Today we are at the market, learning what things cost. It is going worse than I hoped.' }[k], opts);
     const upset = Object.keys(PROMISES).find(o => s.promises[o] && PROMISES[o][s.promises[o]].upsets === k), mine = s.promises[k];
     talk(q.name, q.sub, upset ? `You promised ${LOBBY[upset].name.split(' ')[0]} "${PROMISES[upset][s.promises[upset]].t.toLowerCase()}"? Then you can count to nine without me.` : mine ? q[mine] : q.say, [...['a', 'b'].filter(w => mine !== w).map(w => { const next = promise(s, k, w); return { t: `Promise: ${P[w].t}${P[w].cost ? ' (paid from the ward purse)' : ''}`, off: !next, f: here(k, () => { if (put(promise(state(), k, w))) { nudge('chandra-' + k, 4, 'promise'); talk(q.name, q.sub, q[w]); } }) }; }), ...opts]);
@@ -203,7 +234,8 @@ export function createSevenbridge(root) {
   }
   const goal = () => { const s = state(), w = s.wood; if (s.step === 1) { const next = Object.keys(PROMISES).find(k => !s.promises[k]), won = Object.keys(MOTIONS).some(m => votes(s.promises, m) >= 5); return won ? ['The Borrowed Chair', 'You have five votes. Call one from the ninth chair, or keep bargaining', 'vote'] : ['The Borrowed Chair', next ? `Hear what ${LOBBY[next].name} wants` : 'Ask the clerk how the votes stand', next || 'clerk']; }
     if (w.step === 1) { const i = [0, 1, 2].find(i => !(w.posts >> i & 1)); return ['Three Times at Dusk', 'Read the marker posts up the Glasswood', 'post' + (i + 1)]; } if (w.step === 2) return ['Three Times at Dusk', 'Go to the great tree', 'glasstree'];
-    if (s.post && s.letters !== 15) return ['Dead Letters', `Find who the letters are for: ${bits(s.letters)} of 4`, null]; return null; };
+    if (s.post && s.letters !== 15) return ['Dead Letters', `Find who the letters are for: ${bits(s.letters)} of 4`, null];
+    const who = dueWho(s); if (who && !s.due) return ['A Promise Comes Due', `What you promised ${LOBBY[who].name.split(' ')[0]} has run short`, who]; return null; };
   const near = () => { const p = G.player?.pos; return !!p && Math.hypot(p.x - C[0], p.z - C[1]) < 1000; };
   return {
     scene, provide: (x, z, r, out) => scene.provide(x, z, r, out), get near() { return near(); },

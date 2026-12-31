@@ -4,7 +4,11 @@
 
 Votive, Orchard Rise and Lakecrest gain eleven walk-in buildings, furnished civic halls, townspeople with daily routines and repeatable local work, saved under an optional `flags.chandraTowns` table. Chandra-only content; see [Chandra](docs/CHANDRA.md#working-towns-votive-orchard-rise-and-lakecrest). Not merged or deployed.
 
-**Remaining acceptance:** a real phone and physical controller, natural-play review, and Dot's integration with the Chandra story branch (#536).
+**Integration evidence:** combined native story/towns and save/package tests, desktop and landscape-touch actual town route/Continue, matched Low review, unforced resource views and repeated lifecycle pass. Exact hosted acceptance pending; physical phone/controller and full natural progression remain separate.
+
+## Chandra narrative and relationship continuation — merged PR #536, 2026-12-30
+
+Eleven remembering contacts, The Next Delivery (three claims and four remedies), two personal accounts, the public record and Sevenbridge promise follow-up extend the existing civic campaign without changing existing stage IDs or the save format. Source reconciles mechanically with the three owner-merged releases (#527, #531, #535); see [Chandra](docs/CHANDRA.md#after-the-hearing-people-pumps-and-the-public-record) and [QA](QA_REPORT.md#chandra-narrative-continuation--2026-12-30). Combined native story, Sevenbridge, package and save tests pass; independent desktop and landscape-touch delivery routes including Continue, and six targeted resource views, also pass on the reconciled runtime. Exact hosted Integration and Acceptance passed; squash merge `5594bdf5` is live with exact source parity. Main post-merge CI pending at the integration checkpoint. Physical-device, full opening-to-hearing natural play and independent visual/hardware evidence remain separate.
 
 ## Universal interactive transport, open PR #530, 2026-12-30
 
