@@ -1,12 +1,9 @@
 // Exercising real generated dock/collision, registry, save and fleet offer
 // logic in Node. The game UI and player input are separate browser gates.
 import assert from 'node:assert/strict';
-import { register } from 'node:module';
-register('data:text/javascript,' + encodeURIComponent(`export async function resolve(s,c,next) {
-  return s === 'three' ? { url: new URL('../js/vendor/three/build/three.module.min.js', ${JSON.stringify(import.meta.url)}).href, shortCircuit: true } : next(s,c);
-}`));
-globalThis.matchMedia = () => ({ matches: false });
-globalThis.addEventListener = () => {};
+// The Waterline orbit registration now imports authored city/vehicle modules.
+// Use the existing shared Node DOM harness, with every original assertion intact.
+import './node-dom.mjs';
 const { G, V3, THREE } = await import('../js/core.js');
 const { zoneRoot, groundAt, solid } = await import('../js/world.js');
 const { registerOrbit, registerPlanet, orbitFor, orbitJump, chartedPlanetsFrom, destinationsFrom, descentTarget, planetTransit, savedPlace } = await import('../js/universe.js');
