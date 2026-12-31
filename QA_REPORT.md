@@ -1,3 +1,24 @@
+## Capital ship helm, deck plan and interiors — 2026-12-31
+
+PR #547, software Chromium (SwiftShader) in a cloud container. No physical phone, graphics card or pad; no frame-rate claim. Independent representative visual and actual desktop/touch helm review passed; owner playtest and physical-device verification remain separate and open. Final exact-head hosted gate applies.
+
+Independent review of tested runtime 52a00ca8: matched High desktop and Low phone interior sheets passed scoped visual criteria. Actual E/tap at an owned Sentinel helm, M/Nav while helming, Cinder course selection, then Jump to Habes via helm and return aboard passed software desktop and landscape touch, exactly one owned carried ship and zero page errors. Native four suites pass across all fifteen hulls. Pointer-capture desktop buttons remain a documented limitation; keyboard controls work. The separately dispatched broader software browser diagnostic remains unverified until it completes; no physical GPU claim.
+
+| Check | Result |
+| --- | --- |
+| Syntax and browserless jobs, `suite.cjs --tier=1 node-`, after merging main | 181 of 181 |
+| `capital-fleet.cjs desktop` / `phone`: purchase, departure, chart, docking, walking, bunk, jump, deck-plan marker, walk to helm, fly by W and D or thumb stick, hold, Continue into the same mooring, jump home, fly again, depart and redock | 44 of 44 / 45 of 45, no page errors |
+| `capital-large.cjs` (desktop Eternity, phone Colossus), `capital-corvettes.cjs desktop`, `capital-resolute.cjs phone` | pass, unchanged ceilings |
+| Matched Low and High captures, main against branch | [desktop](docs/evidence/capital-interiors/desktop-before-after.jpg), [phone](docs/evidence/capital-interiors/phone-before-after.jpg) |
+| `capital-*`, `budget-*`, `quality` on hosted runners ([run 52895482974](https://github.com/zwend94/veyra-burning/actions/runs/52895482974), commit 52a00ca8; browser jobs do not run on the PR itself) | dispatched, result not yet recorded |
+| `gfx.cjs` | not run |
+| Independent representative visual and helm review | passed for the scope above, on runtime 52a00ca8 |
+| Pad input, physical devices | not run |
+
+Highest readings aboard, within the capital ceilings (desktop 225 draws / 1460k triangles, phone 210 / 1460k): desktop 137 draws and 1,300k triangles, phone 80 draws and 1,283k. Heap stayed at or below 215 MB in the journeys.
+
+Touch walking uses the thumb stick for a short check and the keyboard pilot for long routes; the fly-out before redocking drives the touch run through the input layer, not a thumb. The journey's helm step on desktop holds position with E, because the panel buttons cannot be clicked while the pointer is captured.
+
 ## Kharuun props, environment fidelity batch 2, 2026-12-31
 
 `kharuun-scrub` (356 → 632 triangles), `redscar-spire` (232 → 706) and `glass-outcrop` (150 → 504; 2 draws) gain detail with the declared `boundsM` and box collision unchanged. The rounded refit moves the recorded X dimension by 1 mm for two assets (spire 8.571 → 8.570 m, scrub 2.204 → 2.203 m). Record: [prop fidelity](docs/ENVIRONMENT_PROP_FIDELITY.md#batch-2-applied), PR #569.

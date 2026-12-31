@@ -13,11 +13,32 @@ The owner requires capital ships, and all later orbital and capital-fleet work, 
 
 `node tests/capital-roadmap.mjs` holds these.
 
-## Helm control
-A player aboard can take the conn from an authored bridge helm, or from the navigation console on every hull. The ordinary walk controls (keys, pad or touch stick) drive thrusters, look input turns the outside camera, and Use holds the position. The ship moves on a flat station plane within 1,200 m of its berth anchor, clear of the orbit's other hulls and worlds, with its heading fixed because deck collision is axis-aligned. The parked craft rides along, the berth is rebuilt where the ship stops, and the optional `capitalFleet.mooring` pair keeps it through Continue until a passage or another hull is deployed. Speed and response follow the hull's skip-drive profile and length. `node tests/capital-helm.mjs` covers all fifteen hulls. Desktop keys were checked in a local software-rendered browser; pad and touch input have not been.
+## Helm and navigation
+Every hull has a helm station: the planned hulls on their bridge, the three corvettes and the Resolute on the clear axis forward. Use it (or the navigation console) to take the conn. The outside camera follows the ship and a panel shows speed, throttle, heading and course.
+
+| Input | Desktop | Touch | Pad |
+| --- | --- | --- | --- |
+| Throttle (holds where you leave it; a little astern) | W / S | stick up / down | left stick |
+| Turn about the hull's middle | A / D | stick left / right | left stick |
+| Boost | Shift | Boost button is hidden at the helm | pad boost |
+| All stop | Space | panel button | jump |
+| Navigation: set a course, or jump to another orbit | M | panel button | map |
+| Hold position and go back aboard | E | panel button | use |
+
+A course flies the ship to the home anchorage or an open facility of the orbit, slowing and steering round hulls and world approaches and naming what it keeps clear of; any throttle or turn input takes back manual control. A jump from the helm goes to another of the five orbits and returns you to the conn. The ship stays on one flight level within 20 km of its berth anchor; parked craft ride along. Holding position rebuilds the berth there, and the optional `capitalFleet.mooring` pair keeps it through Continue. Speed and response follow the hull's skip-drive profile and length. The conn and jumps are refused only during the urgent part of an assignment, with the reason shown. `node tests/capital-helm.mjs` covers all fifteen hulls.
+
+**What was wrong (fixed 2026-12-31).** The helm appeared dead for three reasons: any tracked job made the take-over fail silently; there was no steering, instrument or motion cue; and the four older hulls had no station. Every refusal now says why, and `capital-fleet.cjs` drives the helm with real keys and touch.
+
+## Finding your way aboard
+Aboard your own ship the radar dial becomes a heading-up deck minimap. The deck plan (key 0, the Deck button, or a click on the dial) shows every room, passage, station, lift and exit, your position and heading, and marks a destination that also appears in the world. Both are built from the mounted berth by [capital-minimap.js](../js/capital-minimap.js), so a new room or station appears without separate data. `node tests/capital-minimap.mjs` holds all fifteen plans.
+
+## Interior fit-out
+[capital-interior.js](../js/capital-interior.js) dresses every room and passage from the same deck plan: themed wall bays (screens, windows, lockers, racks, shelves, pipes, plants and more, never the same twice running), pilasters, ceiling shoulders and trusses, galleries in the tall halls, deck markings and doorway signs. The room kind picks the modules and colour, the hull palette tints them, and a passage takes the look of the room it leads to. Approved `command-console`, `station-twin`, `station-helm`, `command-chair`, `holo-table` and `deck-lamp` models replace the box furniture, instanced per room. Sections are built as the player nears them (36 m at Low, 62 m above) and hidden beyond that, so distance beyond a doorway shows plain walls. The hangar bay is unchanged. Before and after at both sizes: [desktop](evidence/capital-interiors/desktop-before-after.jpg), [phone](evidence/capital-interiors/phone-before-after.jpg), taken with `tools/capture-capital-interiors.cjs`.
+
+**Rules learnt.** `releaseMesh` disposes every geometry under `cap.group`, including ones leased models share: the fit-out removes itself first. A prop with collision must clear every walking node and station; `node tests/capital-interior.mjs` checks each one.
 
 ## The fifteen playable hulls
-All fifteen catalogue designs are on sale at public shipyards. The three corvettes and the Resolute keep their earlier geometry, byte for byte. The other eleven are one silhouette and one deck plan each in [capital-hulls.js](../js/capital-hulls.js), furnished by [capital-deck.js](../js/capital-deck.js) behind the shared walkable hangar, with a bridge, quarters and the civilian services of their plan. These hulls reduce distant exterior surface detail with draw ranges on the existing batches. Low switches earlier than the higher settings. Dock geometry, collision, windows, running lights and engine glow remain in the full-distance draw range.
+All fifteen catalogue designs are on sale at public shipyards. The three corvettes and the Resolute keep their earlier hull and dock geometry, byte for byte; the fit-out is layered over it. The other eleven are one silhouette and one deck plan each in [capital-hulls.js](../js/capital-hulls.js), furnished by [capital-deck.js](../js/capital-deck.js) behind the shared walkable hangar, with a bridge, quarters and the civilian services of their plan. These hulls reduce distant exterior surface detail with draw ranges on the existing batches. Low switches earlier than the higher settings. Dock geometry, collision, windows, running lights and engine glow remain in the full-distance draw range.
 
 | Feature | Implementation |
 | --- | --- |
