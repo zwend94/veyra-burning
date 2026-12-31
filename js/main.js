@@ -69,6 +69,7 @@ import { planetRegistry, remoteView } from './map-remote.js';
 import { apparentPoint } from './celestial.js';
 import { createCelestialView } from './celestial-view.js';
 import { makeDockPlace, chartFacility, findOrbitalCapital, findOrbitalLandmark, orbitPresentation } from './orbit-facilities.js';
+import { furnishOrbitPlaces, createOrbitInteriorDressing } from './orbit-interiors.js';
 import { ensureSurfaceRoads, updateSurfaceRoads, releaseSurfaceRoads, initPierWalk, surfaceMap, surfaceDirections, urbanSurfacePlaces, urbanSurfaceAreas } from './surface-network.js';
 import { updateCityTransport, releaseCityTransport } from './transport-city.js';
 import { initApronTransit, updateApronTransit, releaseApronTransit, apronMap, apronDirections } from './apron-transit.js';
@@ -180,6 +181,7 @@ async function buildPlaces() {
   // Added after every earlier place, so their seeded finds and hull tints are unchanged.
   for (const pkg of ORBIT_PACKAGES) installOrbitPackage(pkg);
   haldenSanctuary=createHaldenSanctuary();
+  furnishOrbitPlaces(G.places);
   for (const id in G.npcs) G.npcs[id].name = NAMES[id] || G.npcs[id].name || G.npcs[id].id;
 }
 
@@ -584,6 +586,7 @@ function zenithHostTalk(q){
 }
 // The Spindle cabin is a registered foot transit, not the flight crossing API.
 // An active craft travels as tether freight; condition is preserved and no reward is granted.
+const orbitInteriors=createOrbitInteriorDressing();
 let zenithDressing=null, zenithFurnishingDressing=null, zenithDetailTick=0;const zenithLocal=V3();
 function updateZenithDressing(dt){
   if(!zenithDressing)return;
@@ -1003,6 +1006,7 @@ function draw() {
   // and cinematic views; do not change simulation or original hulls.
   if(G.zone==='city'&&!preludeFilm)applyCompactCityLOD({places:G.places,vehicles:G.vehicles,vehicle:G.veh,eye:cam.position,quality:G.quality,height:renderer.domElement.clientHeight||innerHeight,fov:cam.fov});
   ownedCapital.updateDetail(cam.position, G.quality);
+  orbitInteriors.update(G.places, G.zone, cam.position);
   renderer.info.reset();
   if (campaignFilm.active) {
     const shot = campaignFilm.update(0,cam.aspect,reduceSceneMotion.matches);
