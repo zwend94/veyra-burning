@@ -19,7 +19,7 @@ Seventeen facilities on the tender and lighter hulls each get their own name, ba
 
 ## Milestone 6B operation registration and persistence
 
-`node tests/military-operations.mjs` verifies two registered opposing formations at 30 capital, 50 escort, 300 fighter, 1,000 infantry and 100 armor each, isolated fresh state, objective flips, Format-2 write/read, damaged-record handling and inactive-package preservation. `node tests/saves.mjs` passes the existing migration and concurrent-session coverage. These are strategic record counts. The slice uses no scene resources and has no rendered battle, player transition or device evidence.
+`node tests/military-operations.mjs` verifies two registered opposing formations at 30 capital, 50 escort, 300 fighter, 1,000 infantry and 100 armor each, isolated fresh state, objective flips, Format-2 write/read, damaged-record handling and inactive-package preservation. `node tests/saves.mjs` passes the existing migration and concurrent-session coverage. The same fixture tests deterministic turns, active-theater event validation, inactive-theater losses, carrier and landing-zone reinforcement effects, orbital defense from a held ground installation, and a retreat result that survives reload. These are strategic record counts. The slice uses no scene resources and has no rendered battle, player transition or device evidence.
 
 
 ## Shared rendering foundation — 2026-12-31
