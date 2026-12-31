@@ -8,6 +8,8 @@ const { createCapitalFacility } = await imp('capital-facility.js');
 const { createCapitalInterior } = await imp('capital-interior.js');
 const { protectedCrew, advanceCrewDuty } = await imp('capital-crew.js');
 const { solid } = await imp('world.js');
+const { addStation } = await imp('crowd.js');
+const { spawnTroops,removeEnts } = await imp('combat.js');
 const { THREE } = await imp('core.js');
 const S = await imp('capital-state.js'), { CAPITAL_HULLS } = await imp('capital-catalog.js');
 const { registerOrbit } = await imp('universe.js'), R = await imp('rpg.js'), { upgrade, stow } = await imp('saves.js'), { VEH } = await imp('ships.js');
@@ -132,6 +134,8 @@ G.flags={capitalFleet:own('eternity'),capitalCrew:Object.fromEntries(Object.keys
 assert.ok(facility.sync('space'));assert.deepEqual(facility.berth.pl.people.filter(p=>p.crewId).map(p=>p.crewId).sort(),Object.keys(S.CAPITAL_RECRUITS).sort(),'all twelve hired hands retain an accessible assigned post');
 facility.clear();
 assert.ok(patrollers>=15,`${patrollers} patrols`);
+let harms=0;G.civHurt=()=>harms++;const civilian=addStation({id:'public-station',people:[]},{name:'Control',job:'civilian',x:0,y:0,z:0});assert.ok(!protectedCrew(civilian));civilian.hit(3,G.player);assert.equal(civilian.hp,27);assert.equal(harms,1,'ordinary non-crew civilian reaction remains active');
+const boarder=spawnTroops('trooper','pirate',[V3(0,0,0)],{alert:true})[0],boarderHp=boarder.hull;assert.ok(!protectedCrew(boarder));boarder.hit(15,G.player);assert.equal(boarder.hull,boarderHp-15,'hostile boarding actor remains damageable');removeEnts([boarder]);
 assert.ok(navigatorNames.size>=12,'different ships have distinct resident watch identities');
 assert.ok(consoleCrew>=45,`${consoleCrew} console crew`);
 console.log(`PASS ${count} protected crew across every hull; ${patrollers} patrol routes; ${consoleCrew} actual console assignments`);

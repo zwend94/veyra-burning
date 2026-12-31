@@ -21,10 +21,10 @@ const phone=process.argv.includes('phone'), hull=phone?'eternity':'sentinel';
     assert.ok(Object.keys(limits).every(k=>m[k]!=null&&m[k]<=limits[k]),label+' existing resource ceiling '+JSON.stringify(m));console.log(label,m);return m;
   };
   async function action(key,act,hold=.1){
-    if(!phone){await p.keyboard.down(key);const m=await p.evaluate(async hold=>{const {bolts}=await import('/js/fx.js');let peak=VB.P.energy,shot=false;for(let i=0;i<Math.round(hold*60);i++){VB.step(1/60);peak=Math.max(peak,VB.P.energy);shot ||= bolts.some(b=>b.on&&b.own===VB.P);}return {peak,shot};},hold);await p.keyboard.up(key);await p.sim(.1);return m;}
+    if(!phone){await p.keyboard.down(key);const m=await p.evaluate(async hold=>{const {bolts}=await import('/js/fx.js');const prior=new Set(bolts.filter(b=>b.own===VB.P));let peak=VB.P.energy,shot=false;for(let i=0;i<Math.round(hold*60);i++){VB.step(1/60);peak=Math.max(peak,VB.P.energy);shot ||= bolts.some(b=>b.own===VB.P&&!prior.has(b));}return {peak,shot};},hold);await p.keyboard.up(key);await p.sim(.1);return m;}
     const el=()=>p.locator(`[data-act="${act}"]:visible`);if(!await el().count())await p.locator('.touch-more').tap();
     assert.ok(await el().count(),`visible touch ${act}`);
-    const m=await el().evaluate(async(el,hold)=>{const {bolts}=await import('/js/fx.js'),r=el.getBoundingClientRect(),t=new Touch({identifier:8,target:el,clientX:r.x+r.width/2,clientY:r.y+r.height/2});let peak=VB.P.energy,shot=false;el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[t],changedTouches:[t]}));for(let i=0;i<Math.round(hold*60);i++){VB.step(1/60);peak=Math.max(peak,VB.P.energy);shot ||= bolts.some(b=>b.on&&b.own===VB.P);}el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,cancelable:true,touches:[],changedTouches:[t]}));return {peak,shot};},hold);
+    const m=await el().evaluate(async(el,hold)=>{const {bolts}=await import('/js/fx.js'),r=el.getBoundingClientRect(),t=new Touch({identifier:8,target:el,clientX:r.x+r.width/2,clientY:r.y+r.height/2});const prior=new Set(bolts.filter(b=>b.own===VB.P));let peak=VB.P.energy,shot=false;el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[t],changedTouches:[t]}));for(let i=0;i<Math.round(hold*60);i++){VB.step(1/60);peak=Math.max(peak,VB.P.energy);shot ||= bolts.some(b=>b.own===VB.P&&!prior.has(b));}el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,cancelable:true,touches:[],changedTouches:[t]}));return {peak,shot};},hold);
     await p.sim(.1);return m;
   }
   try{
