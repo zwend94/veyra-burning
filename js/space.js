@@ -3,6 +3,7 @@ import { THREE, G, V3, rng, clamp, mats, rand } from './core.js';
 import { roots, addProvider } from './world.js';
 import { asteroidGeos } from './capitals.js';
 import { rockBoxes, clearOfRocks } from './rock-collision.js';
+import { rockMaterial } from './rock-finish.js';
 import { reserveHull, mountHull } from './hull-stream.js';
 import { createMountScope } from './world-lifecycle.js';
 import { env } from './city.js';
@@ -105,7 +106,7 @@ export function buildSpace() {
       boxes.push({ x0: pos.x + m[0] - 46, x1: pos.x + m[0] + 46, y0: pos.y + b.dock.floorY - 1, y1: pos.y + b.dock.floorY + 28, z0: pos.z + m[2], z1: pos.z + m[2] + 1.5, foot: true });
     }
   }
-  const r = rng(4242), geos = asteroidGeos(), N = 700, ms = geos.map(g => { const m = new THREE.InstancedMesh(g, mats.lit, N); m.count = 0; m.frustumCulled = false; root.add(m); return m; }), M = new THREE.Matrix4(), R = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+  const r = rng(4242), geos = asteroidGeos(), N = 700, ms = geos.map(g => { const m = new THREE.InstancedMesh(g, rockMaterial, N); m.count = 0; m.frustumCulled = false; root.add(m); return m; }), M = new THREE.Matrix4(), R = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   for (let i = 0; i < N; i++) {
     const a = r() * 6.283, d = BELT.r * Math.sqrt(r()), y = (r() - .5) * 900 * (1 - d / BELT.r * .6), s = 6 + Math.pow(r(), 4) * 130, p = V3(BELT.p.x + Math.cos(a) * d, BELT.p.y + y, BELT.p.z + Math.sin(a) * d);
     const m = ms[i % ms.length]; q.setFromEuler(e.set(r() * 6, r() * 6, r() * 6)); const sx = s * (.8 + r() * .5); M.compose(p, q, V3(sx, s, s)); m.setMatrixAt(m.count++, M);
