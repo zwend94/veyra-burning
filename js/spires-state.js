@@ -7,7 +7,8 @@ export const KEYS = ['visitor', 'command', 'span', 'vigil', 'vault'];
 // facts the operation and later jobs set; every one is 1 or absent
 export const FACTS = ['offered', 'cover_papers', 'cover_sway', 'cover_credits', 'cover_service', 'met_contact', 'seal_given', 'seal_taken', 'seal_swayed',
   'quiet_in', 'alarm', 'nightfall', 'informant_met', 'informant_freed', 'warden_exposed', 'warden_traded', 'warden_altered', 'warden_broken',
-  'ledger', 'extracted', 'done'];
+  'ledger', 'extracted', 'done',
+  'file_a', 'file_b', 'file_c', 'index_read', 'spool_a', 'spool_b', 'spool_c', 'seal_lost', 'pass_given', 'pass_stolen', 'gate_open'];
 const flag = v => v === 1 || v === true;
 export function cleanSpires(t) {
   const out = {}, keys = {}, facts = {};

@@ -657,8 +657,8 @@ for (let s = 0; s < TRAM_LENGTH; s += 44) {
   }
 }
 // ---------------- dressing from the asset library
-// the two tall residences are capped with the kit's crown, and private skybridges join them to their neighbours
-for (const [x, z, top] of [[-1490, -1164, 52], [-1400, -1164, 44]]) {
+// the Standing Spire is capped with the kit's crown (the Vigil Spire's roof is a landing pad, roofLanding above)
+for (const [x, z, top] of [[-1400, -1164, 44]]) {
   solid('legation', x, DECK + top, z, 17, 10, 17, C.slate, { slot: 'tower-crown', far: true });
   add('legation', x, DECK + top + 10, z, 6, 3, 6, C.brass, { slot: 'tower-crown', far: true });
   anchor('legation', 'tower-crown', x, DECK + top, z);

@@ -43,6 +43,7 @@ import { createOpenRoad } from './open-road.js';
 import { createTerritory } from './territory.js';
 import { createTierJobs } from './tierjobs.js';
 import { createCompanions } from './companions.js';
+import { createSpires } from './spires.js';
 import { createOrbitBattles } from './orbit-battles.js';
 import { createConvergence } from './convergence.js';
 import { classifyJob, classifyStory } from './mission-presentation.js';
@@ -143,6 +144,7 @@ const spoils = kind => { const got = R.lootJob(kind); if (got) toast(`Salvage: $
 const GIFTS = {
   chapter0: [['repair_kit', 2]], chapter1: [['medkit', 2]], chapter2: [['pilot_visor', 1]], chapter3: [['shield_cell', 3]],
   chapter4: [['duster', 1]], chapter5: [['clean_papers', 2]], chapter6: [['skip_bank', 1]], chapter7: [['aegis_coat', 1]],
+  spire_op: [['clean_papers', 2], ['shield_cell', 2]],
   quest_heist: [['founding_coin', 1]], quest_rescue: [['mag_boots', 1]], quest_investigation: [['saint_coil', 1]], quest_escort: [['cargo_net', 1]], quest_rivalry: [['leapers', 1]],
 };
 function gift(key) { const r = GIFTS[key] && commerce.grant({ items: GIFTS[key] }, key); if (r?.ok && r.got.length) toast(`Received: ${r.got.join(', ')}`, 'good'); }
@@ -694,6 +696,9 @@ STORY.push(...veyra.chapters); Object.assign(JOBS, veyra.jobs, below.jobs);
 const quests = createQuests({ step, worth, posOf, off, npcMark, flying, gone, clock, converse, choose, sway, stands, land: deeps.land, lasting: (...a) => trade.lasting(...a) }); Object.assign(JOBS, quests.jobs); Object.assign(JOB_DEEDS, quests.deeds);
 Object.assign(JOBS, createTrials({ step, flying, worth, clock, toast }).jobs);
 const journey = createJourney({ step, talk, kill, flying, off, npcMark, toast, banner: (a, b) => ui.banner(a, b, 'narrative') }); Object.assign(JOBS, journey.jobs); Object.assign(JOB_DEEDS, journey.deeds);
+// The Spires of Dominion and later work in the two accessible towers (js/spires.js, docs/TOWERS.md)
+const spires = createSpires({ step, converse, toast, sway, stands, npcMark, startJob: k => startJob(makeJob(k)), running: () => job?.kind });
+Object.assign(JOBS, spires.jobs); Object.assign(JOB_DEEDS, spires.deeds);
 // The fencing society: five partners in order, blades only, first to be beaten back yields. G.flags.duels counts the ones beaten
 JOBS.duel = () => {
   const n = Math.min(RANKS.length - 1, G.flags.duels | 0), k = RANKS[n], at = () => { const p = G.api.npcPos('tobin') || posOf('collegium'), q = (G.api.place('collegium')?.nodes || []).filter((_, i, l) => G.api.place('collegium').links[i].length).map(n => [n, Math.hypot(n[0] - p.x, n[2] - p.z)]).filter(([, d]) => d > 7).sort((a, b) => a[1] - b[1])[0]?.[0]; return q ? V3(q[0], q[1], q[2]) : p; };
@@ -745,7 +750,7 @@ function tierRows() {
   });
 }
 // Work the board never offers: it comes from one person, or is not open yet
-const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || k.startsWith('ug') || k.startsWith('vc_') || k.startsWith('fac_') || k.startsWith('hz_') || k.startsWith('el_') || k.startsWith('crew_') || k.startsWith('sky_') || k.startsWith('road_') || k.startsWith('turf_') || k.startsWith('cv_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
+const offBoard = k => k.startsWith('foot_') || k === 'journey' || k === 'duel' || k.startsWith('trial_') || k.startsWith('quest_') || k.startsWith('act_') || k.startsWith('ug') || k.startsWith('vc_') || k.startsWith('fac_') || k.startsWith('hz_') || k.startsWith('el_') || k.startsWith('crew_') || k.startsWith('sky_') || k.startsWith('road_') || k.startsWith('turf_') || k.startsWith('cv_') || k.startsWith('spire_') || silt.locked(k) || deeps.locked(k) || deeplife.locked(k);
 function makeJob(kind, at, seed) { if (!Number.isFinite(seed)) seed = Math.floor(Math.random() * 1e9); const j = JOBS[kind](rng(seed), at); j.kind = kind; j.seed = seed; j.at = at || null; return j; }
 function fillBoard() { while (offers.length < 4) { const k = pick(Object.keys(JOBS).filter(k => !offBoard(k))); if (!offers.some(o => o.kind === k)) offers.push(makeJob(k)); } }
 
@@ -1200,7 +1205,7 @@ export const missions = {
     if (!n) return;
     for (const q of [story, job]) if (q && cur(q).talk === id) return cur(q).onTalk(); // side work has conversations too (the errand's)
     if (id === 'ledger') return jobBoard();
-    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : veyra.greeting(id) ?? below.greeting(id) ?? tamsin.greet(id) ?? crew.greet(id) ?? openRoad.greet(id) ?? cv.greet(id) ?? turf.greet(id) ?? arc.greet(id) ?? factions.greet(id) ?? (stage() < 2 ? IBB_SAYS[id]?.[G.flags.ibbForm] : null) ?? n[3 + stage()];
+    const line = id === 'tamsin' && !G.joined && G.story < 1 ? 'You do not know me yet. You will.' : spires.greet(id) ?? veyra.greeting(id) ?? below.greeting(id) ?? tamsin.greet(id) ?? crew.greet(id) ?? openRoad.greet(id) ?? cv.greet(id) ?? turf.greet(id) ?? arc.greet(id) ?? factions.greet(id) ?? (stage() < 2 ? IBB_SAYS[id]?.[G.flags.ibbForm] : null) ?? n[3 + stage()];
     const nextBelow = below.next(id), personal = veyra.personal(id) ? 'vc_' + id : below.personal(id);
     const laterCampaign = id === 'odessa' && veyra.ready() ? [{ t: 'After the Fire: ask about the dark buoy', f: later(() => {
       if (!G.flags.hush) return converse([['Odessa', 'Before you go looking for that sound, listen at the old Sump grate. Finish What the Noise Hides. You will need what you hear there.', 'Listen at the Sump.']]);
@@ -1210,7 +1215,7 @@ export const missions = {
       const j = makeJob(k);
       return { t: j.title, note: nextBelow === k ? 'The City Beneath' : 'Personal quest', off: !!job, f: later(() => offerJob(n[0], n[1], j.desc, j)) };
     });
-    choose(n[0], n[1], line, [...cv.services(id, !!job), ...manifestOptions(id), ...laterCampaign, ...namedCampaign, ...veyra.options(id).map(o => ({ ...o, f: later(o.f) })), ...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...(playtestFunding.claimOffered(id) ? [{ t: 'Claim 1,000,000 credits', note: 'Playtest funding', f: later(() => { if (playtestFunding.claim()) ui.toast('1,000,000 credits added', 'info'); }) }] : []), ...services(id), ...tamsin.services(id, !!job), ...crew.services(id, !!job), ...sky.services(id, !!job), ...openRoad.services(id, !!job), ...turf.services(id, !!job), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2]), ...tamsin.talk(n[2])]), 'Noted.']])) }, ...missionCueOption(id,G), leave]);
+    choose(n[0], n[1], line, [...cv.services(id, !!job), ...manifestOptions(id), ...spires.services(id, !!job), ...laterCampaign, ...namedCampaign, ...veyra.options(id).map(o => ({ ...o, f: later(o.f) })), ...(G.api.shopOf(id) ? [wares(id, 'Browse wares', 'Buy and sell')] : []), ...(playtestFunding.claimOffered(id) ? [{ t: 'Claim 1,000,000 credits', note: 'Playtest funding', f: later(() => { if (playtestFunding.claim()) ui.toast('1,000,000 credits added', 'info'); }) }] : []), ...services(id), ...tamsin.services(id, !!job), ...crew.services(id, !!job), ...sky.services(id, !!job), ...openRoad.services(id, !!job), ...turf.services(id, !!job), ...arc.services(id, !!job), ...facLife.services(id, !!job), ...quests.services(id, (t, kind, l) => ({ t, note: 'A longer job', off: !!job, f: later(() => offerJob(n[0], n[1], l, makeJob(kind))) })), ...Checks.options(id, converse, say).map(o => ({ ...o, f: later(o.f) })), { t: 'Heard anything?', f: later(() => converse([[n[0], trade.news(n[2]) || pick([...RUMOURS, ...facLife.talk(n[2]), ...arc.talk(n[2]), ...tamsin.talk(n[2])]), 'Noted.']])) }, ...missionCueOption(id,G), leave]);
   },
   crowdTalk(person) {
     const who = `${person.name}`, sub = `${person.species}, ${person.job}`;

@@ -80,6 +80,7 @@ export async function goFloor(floorId, at = 'spawn', yaw) {
   try {
     if (here?.towerFloor === floorId) { const s = here.spots[at] || here.spots.spawn; placePlayer(s.x, s.y, s.z, yaw ?? G.player.yaw ?? 0); return true; }
     const rm = mountFloor(floorId); if (!rm) return false;
+    G.last = rm.def.town; G.lastZone = 'city'; // a save made up here resumes in the district below, never in a floor that is gone
     const s = rm.spots[at] || rm.spots.spawn;
     // face into the floor: away from the lift or door just stepped out of
     const ok = await enter(rm, at, yaw ?? Math.atan2(rm.x - s.x, rm.z - s.z));
@@ -120,7 +121,6 @@ export function openLift(towerId, from) {
     return { t: label(t, id, i), note: id === from ? 'You are here' : open ? f.blurb : f.lock.why, off: !open || id === from, f: () => goFloor(id, 'lift:' + towerId) };
   });
   if (t.roof) opts.push({ t: `R \u00b7 ${t.roof.name}`, note: from === 'roof' ? 'You are here' : isOpen(t.floors[t.floors.length - 1]) ? 'Open sky, room for one small ship' : 'Sealed from inside the building', off: from === 'roof' || !isOpen(t.floors[t.floors.length - 1]), f: () => goRoof(towerId) });
-  if (from === 'roof') { /* the roof lift only goes down into the building */ }
   opts.push({ t: 'Stay here' });
   ui.choose({ name: `${t.name} lift`, sub: from === 'roof' ? 'Roof landing' : FLOORS.get(from)?.name, opts });
 }

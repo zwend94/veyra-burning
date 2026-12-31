@@ -767,6 +767,12 @@ function callIn(v) {
   if (pl) for (const p of pl.pads) test(p.x, p.y, p.z); for (let r = 9; r < 34 && bd > 34; r += 5) for (let a = 0; a < 6.28; a += .5) test(P.pos.x + Math.cos(a) * r, P.body.p.y, P.pos.z + Math.sin(a) * r);
   if (!best) { ui.toast('No flat space to land. Find somewhere open.', 'bad'); return false; } v.zone = G.zone; roots[G.zone].add(v.group); v.parked = false; v.box = null; calling = { v, t: 0, a: V3(best.x + 160, best.y + 190, best.z + 240), b: best.setY(best.y + v.D.rest) }; ui.toast(`${v.D.name} inbound`, 'good'); audio.sfx('radio'); return true;
 }
+// Story extraction (tower-ops.js): bring the player's craft down on one named spot, whatever else is nearby
+G.api.flyIn = (x, y, z) => {
+  const v = myShip(); if (!v || calling || G.mode !== 'foot' || orbitFor(G.zone)) return false;
+  v.zone = G.zone; roots[G.zone].add(v.group); v.parked = false; v.box = null;
+  calling = { v, t: 0, a: V3(x + 160, y + 190, z + 240), b: V3(x, y + v.D.rest, z) }; ui.toast(`${v.D.name} inbound`, 'good'); audio.sfx('radio'); return true;
+};
 function callTick(dt) { const c = calling; if (!c) return; c.t += dt / 4.5; const u = Math.min(1, c.t), e = 1 - Math.pow(1 - u, 3); c.v.pos.lerpVectors(c.a, c.b, e); c.v.pos.y = c.b.y + (c.a.y - c.b.y) * Math.pow(1 - u, 2); c.v.q.setFromAxisAngle(V3(0, 1, 0), Math.atan2(160, 240)); sync(c.v); if (u >= 1) { c.v.parked = true; setBox(c.v); calling = null; audio.sfx('dock'); } }
 
 // ------------------------------------------------------------ map

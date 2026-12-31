@@ -36,7 +36,7 @@ export const FLOOR_BUILDERS = {
     // the long desk, its clerks, and the standing board above it
     K.desk(B, 4, 0, 11, 'z', -1, { accent: C.warm });
     for (const z of [-3, 2.4]) { stool(B, 5.3, z); B.seat('clerk', 'spire_clerk', 5.3, z, -H2); }
-    B.use(2.6, 0, 'Speak to the desk', () => T.talk('lobby_desk'), { r: 2.4 });
+    B.spot('desk', 2.6, 0); B.use(2.6, 0, 'Speak to the desk', () => T.talk('lobby_desk'), { r: 2.4 });
     for (const z of [-5, 5]) B.b(4, z, .08, .08, 3.6, B.H, C.frame);
     B.b(4, 0, .2, 10.4, 3.55, 4.35, 0x14161e); B.b(3.88, 0, .04, 10, 3.62, 3.68, C.cyan, { glow: 1.6 });
     B.sign('NOW CALLING  4,118      WATER STANDING  SECOND CLASS', 9.6, '#46e8ff', 3.87, 3.98, 0, -H2);
@@ -90,7 +90,7 @@ export const FLOOR_BUILDERS = {
     for (const [x, z] of [[-7, -9], [-9, 2], [-3, 10], [8, 9], [9, -8], [8, 0]]) B.lamp(x, z, 0xffd8a8);
     // a quiet table by the south glass, where people who want not to be overheard sit
     table(B, 4, 10.6, 1.2, 1.2, 0x3a2a24); stool(B, 4, 11.8); stool(B, 2.8, 10.6); B.K.cyl(4, .94, 10.6, .08, .11, .16, 0xe8dcc0, { flat: true, seg: 8 });
-    B.spot('contact', 4, 9.2); B.spot('contact_seat', 4, 11.8);
+    B.spot('contact', 4, 9.2); B.spot('booth', -3, 4.6); B.spot('counter', -7, -7.6); B.spot('contact_seat', 4, 11.8);
   },
 
   // The file floor: rows of household standing, the clerks who move them and the assessor who stamps them.
@@ -124,7 +124,7 @@ export const FLOOR_BUILDERS = {
     K.archScanner(B, 0, 0, 'z'); K.gate(B, 'arch', 0, 0, .3, 1.9, C.violet, 2.5);
     B.solid(0, 0, .3, 3.2, 2.8, B.H, C.frame); B.spot('arch', 1.8, 0); B.spot('arch_far', -1.8, 0);
     // the watch desk
-    K.desk(B, 4, -6, 4, 'x', 1, { c: C.dark, accent: C.violet }); B.spot('console', 4, -7.4);
+    K.desk(B, 4, -6, 4, 'x', 1, { c: C.dark, accent: C.violet }); B.spot('console', 4, -7.4); B.spot('decoy', 9, -3);
     for (const x of [6, 9]) K.partition(B, x, 3.4, x, 7.4, { h: 1.1 });
     B.sign('PRESENT SEAL AT THE ARCH', 5, '#c9b0ff', .2, 3.6, -5, H2);
     // the service passage: a solid wall with a door at each end of it
@@ -183,7 +183,7 @@ export const FLOOR_BUILDERS = {
     // the Vigil end has a post of its own
     K.desk(B, -37, -7, 4, 'x', 1, { c: C.dark, accent: C.violet }); B.spot('post', -37, -8.4);
     K.archScanner(B, -32.6, 0, 'z'); K.gate(B, 'bridge', -32.6, 0, .3, 1.9, C.violet, 2.5);
-    B.spot('gate', -30.6, 0); B.spot('vigil_side', -36, 0); B.spot('mid', -2, 0); B.spot('east', 24, 0);
+    B.spot('gate', -30.6, 0); B.spot('panel', -30.9, 3); B.spot('vigil_side', -36, 0); B.spot('mid', -2, 0); B.spot('east', 24, 0);
     // the lobbies: what each office wants a crossing visitor to read
     for (const z of [-11.9, 11.9]) { for (const x of [-49, -43]) { B.b(x, z, 3.4, .06, 1.2, 3.2, 0x2a2438); B.b(x, z * .996, 2.8, .04, 1.5, 2.9, C.violet, { glow: .35 }); } for (const x of [40, 46]) { B.b(x, z, 3.4, .06, 1.2, 3.2, 0x3a3020); B.b(x, z * .996, 2.8, .04, 1.5, 2.9, C.warm, { glow: .35 }); } }
     B.sign('HOLD YOUR PASS UP', 4, '#c9b0ff', -54.86, 3.9, 0, H2); B.sign('THE OFFICE THANKS YOU FOR WAITING', 6, '#ffd79a', 54.86, 3.9, 0, -H2);
