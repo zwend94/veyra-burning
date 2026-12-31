@@ -21,6 +21,8 @@ export const SENTINEL_POSITION = Object.freeze([-6800,1800,-6200]);
 const offset=(p,x,y,z)=>Object.freeze([p[0]+x,p[1]+y,p[2]+z]);
 const anchors=Object.freeze({space:SENTINEL_POSITION,'kharuun-orbit':offset([KPOS.x,KPOS.y,KPOS.z],-9600,1800,9500),'elyndra-orbit':offset(ECENTER,-11200,2200,12800),'chandra-orbit':offset(CCENTER,-11600,2100,12400),'habes-orbit':offset(HPOS,-11600,2300,12300)});
 const anchorOf=zone=>anchors[zone]||capitalOrbitAnchor(zone);
+// A saved mooring is rounded to whole metres; that must not leave the ship inside a clearance.
+const CLEAR_SLACK=3;
 export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE,mooring=[0,0]) {
   const d = capitalDefinition(id);
   if (!d||!CAPITAL_ZONES.includes(zone)) return null;
@@ -44,6 +46,8 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE,mooring=[0,0]) {
   populate(pl);
   // Older decks have no office marker of their own; it sits beside the first room's starboard console.
   pl.spots.briefCapitalOffice ||= V3(pos.x+x+9.2,pl.y,pos.z+z-115);
+  // The older decks had no helm of their own: it stands forward, on the clear axis of the bridge room.
+  pl.spots.briefCapitalHelm ||= V3(pos.x+x,pl.y,pos.z+z-35+(id==='resolute'?-205.6:-108.6));
   return { id,cap,def,pl,palette:b.palette,distanceDetail:b.distanceDetail,dispose() {
     releaseMesh(group);
     f.material.dispose();
@@ -53,7 +57,7 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE,mooring=[0,0]) {
 // Called before saved-place lookup and on zone entry/exit. Keeps one berth
 // alive iff the owning campaign is viewing its selected orbit; no resources
 // from persistent ownership are mounted in another planetary zone.
-export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CAPITAL_HOME_ZONE),onHangar=()=>{},onNavigate=()=>{},onHelm=()=>{},onRest=request=>import('./capital-rest.js').then(m=>request.valid()?m.restAboard(request):false),onClear=()=>{}}) {
+export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CAPITAL_HOME_ZONE),onHangar=()=>{},onNavigate=()=>{},onHelm=()=>{},onRest=request=>import('./capital-rest.js').then(m=>request.valid()?m.restAboard(request):false),onClear=()=>{},fitOut=null}) {
   let current=null, handles=[], removeProvider=null, registry=null;
   function clear() {
     if (!current) return;
@@ -62,7 +66,7 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     handles=[];removeProvider?.();removeProvider=null;
     if(registry?.[CAPITAL_BERTH]===current.cap)delete registry[CAPITAL_BERTH];
     if(current.pl.zone===CAPITAL_HOME_ZONE)delete definitions[CAPITAL_BERTH];
-    onClear(current.cap);current.dispose();current=null;registry=null;
+    onClear(current.cap);current.interior?.dispose();current.dispose();current=null;registry=null;
   }
   function sync(zone) {
     const id=zone===capitalLocation(state)?activeCapital(state):null;
@@ -84,6 +88,8 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     });}
     (zone===CAPITAL_HOME_ZONE?root:zoneRoot(zone)).add(current.cap.group);
     state.places.push(current.pl);
+    // The walkable fit-out (walls, floors, props) is injected: it draws and leases models, which only a browser can.
+    current.interior=fitOut?.({berth:current,quality:()=>state.quality});
     const add=(key,label,f)=>{
       const pos=current.pl.spots[key].clone();pos.y+=1;
       const h={get zone(){return state.mode==='foot'?zone:'';},pos,r:3,label,f,remove(){}};
@@ -91,8 +97,7 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     };
     add('briefCapitalHangar',`Open your ${current.cap.type} hangar`,onHangar);
     add('briefCapitalNav','Plot a capital passage',onNavigate);
-    // Only the authored bridges have a separate helm; older decks take the helm from navigation.
-    if(current.pl.spots.briefCapitalHelm)add('briefCapitalHelm','Take the helm',onHelm);
+    add('briefCapitalHelm','Take the helm',onHelm);
     const mounted=current;
     const aboard=createCapitalServices({hull:id,cap:mounted.cap,pl:mounted.pl,palette:mounted.palette,state,
       live:()=>current===mounted&&state.zone===zone&&state.mode==='foot'&&capitalLockerAccess(state)===mounted.id});
@@ -135,12 +140,23 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     try {if(sync(zone))return true;}catch{}
     clear();state.flags.capitalFleet=before;sync(from);return false;
   }
-  // May the ship stand at this offset from its anchor? Keeps clear of the orbit's other hulls and worlds.
-  function canMoor(x,z) {
-    if(!current||!(Math.hypot(x,z)<=CAPITAL_MOOR_RANGE))return false;
+  // What keeps the ship from standing at this offset from its anchor: the range of the orbit's
+  // beacons, another hull or a world's approach. Null when the place is clear.
+  function moorBlock(x,z) {
+    if(!current||!(Math.hypot(x,z)<=CAPITAL_MOOR_RANGE))return 'the edge of charted space';
     const home=V3(...anchorOf(current.pl.zone)),at=home.clone().add(V3(x,0,z)),r=current.cap.r;
-    return Object.entries(registry).every(([key,c])=>key===CAPITAL_BERTH||!c?.pos||at.distanceTo(c.pos)>=Math.min(home.distanceTo(c.pos),(c.r||500)+r+300))&&
-      destinationsFrom(current.pl.zone).every(p=>at.distanceTo(p.center)>=p.entryRadius+1800);
+    for(const [key,c] of Object.entries(registry))
+      if(key!==CAPITAL_BERTH&&c?.pos&&at.distanceTo(c.pos)<Math.min(home.distanceTo(c.pos),(c.r||500)+r+300)-CLEAR_SLACK)return c.name||'another hull';
+    const world=destinationsFrom(current.pl.zone).find(p=>at.distanceTo(p.center)<p.entryRadius+1800);
+    return world?(world.name||'a world')+' approach':null;
+  }
+  const canMoor=(x,z)=>!moorBlock(x,z);
+  // Where the helm can set a course: the home anchorage and the orbit's open facilities.
+  function courses() {
+    if(!current)return [];
+    return [{id:'home',name:'Home anchorage',home:true},...Object.entries(registry)
+      .filter(([key,c])=>key!==CAPITAL_BERTH&&c?.pos&&c.alive!==false&&c.faction!=='dominion')
+      .map(([id,c])=>({id,name:c.name,pos:c.pos,r:c.r||500}))];
   }
   // Rebuild the berth where the helm left it, so collision, pads and spots agree with the hull.
   function moor(x,z) {
@@ -152,14 +168,16 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     clear();state.flags.capitalFleet=before;sync(zone);return false;
   }
   function updateDetail(eye, quality) {
-    if (!current?.distanceDetail?.length || current.pl.zone !== state.zone) return;
+    if (!current || current.pl.zone !== state.zone) return;
+    current.interior?.update(eye);
+    if (!current.distanceDetail?.length) return;
     const { cap, distanceDetail } = current;
     const threshold = cap.r + (quality === 0 ? 400 : 900);
-    const near = eye.distanceToSquared(cap.pos) <= threshold * threshold;
+    const near = eye.distanceToSquared(cap.group.position) <= threshold * threshold;
     for (const { geometry, baseCount } of distanceDetail) {
       const count = near ? Infinity : baseCount;
       if (geometry.drawRange.count !== count) geometry.setDrawRange(0, count);
     }
   }
-  return {sync,clear,purchase,deploy,relocate,canMoor,moor,updateDetail,chart(zone){return current?.pl.zone===zone&&zone!==CAPITAL_HOME_ZONE?chartFacility(CAPITAL_BERTH,current.cap,current.def):null;},get berth(){return current;}};
+  return {sync,clear,purchase,deploy,relocate,canMoor,moorBlock,courses,moor,updateDetail,chart(zone){return current?.pl.zone===zone&&zone!==CAPITAL_HOME_ZONE?chartFacility(CAPITAL_BERTH,current.cap,current.def):null;},get berth(){return current;}};
 }

@@ -1,8 +1,47 @@
+## Unreleased: Glass Expanse entrance
+- The salvage shelter at Glass Expanse has two lit floor studs on the approach, either side of its visitor entrance. They are flush and walkable; collision and the aisle are unchanged.
+
 # Changelog
 
 ## Unreleased: distinct orbital station interiors
 - Seventeen orbital stations no longer share one look: each has its name over the hangar, its own banners, corridor colours, end wall, ceiling and furnishings that match what it does.
 - The new furnishings are solid. Saves, controls, shops, docking and your own capital ships are unchanged.
+
+## Unreleased: skies, light and a finished Low setting
+- Elyndra, Habes and Chandra have real skies: sun, drifting cloud, and stars at night. Chandra shows its ring. Night on Elyndra is now night.
+- Buildings, ships and people take their fill light and reflections from the sky overhead instead of one fixed orange glow.
+- Low now has the same haze and colour as High, with smooth edges. A slow device drops that finish by itself before it loses resolution.
+- Brick, paving and hull-panel joints no longer break into dashes, corner shading is no longer speckled, and buildings on Elyndra and Chandra cast shadows. Veyra's night side is dark from orbit.
+- Low uses less memory: in Veyra's city it lets go of the capital ships overhead and rebuilds them behind the fade on the way up.
+- Saves, controls, collision and missions are unchanged.
+
+## Unreleased: Ship fittings
+- The hangar's module catalogue now contains 77 fitting definitions: 68 purchasable, one earned and eight stock, across guns, engines, hull plating, shields, reactors, sensors, skip drives and utility.
+- Each part has a rarity and a building yard; some need a pilot level, and some mount only on certain hulls.
+- Every fitting changes how the ship actually flies or fights. Existing ships, modules and saves are unchanged.
+- Your ships now show panel plating, wear and varied surface gloss, and their engines burn with a layered, flickering plume.
+- The cockpit view differs by hull class: starfighter, racer, hauler and courier each have their own canopy and instruments.
+- Fitted guns, ram prows and plating, shield emitters and sensor dishes now appear on the ship, in the hangar preview and in flight.
+- Each hull names the yard that built it. Engine flames differ by yard and by fitted engine, and your ship shows blinking navigation lights in flight.
+
+## Unreleased: Ashwater comes to life
+- Four shops, a rest house and a water crew office open on Ashwater's existing doors and stall, and Juno Karsh sells parts from the yard.
+- Residents walk the main street. A daily upkeep round and a salvage run to the Broken Back pay credits; keeping the town in order lowers its prices slightly.
+- Saves stay compatible; campaign steps are unchanged.
+
+## Unreleased: your capital ship
+- Take the helm now works on all fifteen hulls: throttle, turn, plot a course or jump to another orbit, stop and hold position. A refusal says why.
+- Aboard, the radar becomes a deck minimap; key 0 or the Deck button opens a deck plan where you can mark where to go.
+- Every room and passage has been refitted. Purchases, saves, cargo, lockers and docked craft are unchanged.
+
+## Unreleased: Kharuun landforms and scrub
+- Kharuun’s canyon spires, salt-crust crystal outcrops and dry scrub have more detailed shapes. Positions, collision and saves are unchanged.
+
+## Unreleased: Zenith Station deck interiors
+- Each of the five decks now has its own ceiling, walls, floor and hanging landmark: a freight hall, a neon arcade, a silver market, an ivory salon and a star-ceilinged observation hall.
+- Every merchant booth shows what it sells, and all ten public rooms are furnished.
+- New room names, deck directories and more light. Signs no longer read backwards from behind.
+- New furniture is solid. Saves, controls, shops and lifts are unchanged.
 
 ## Unreleased: Emberstrand Harbour finishing pass
 - Closed the gaps under the roofs, lit the ceilings, and furnished the rooms more fully.

@@ -45,9 +45,12 @@ Progress is saved in browser-local Format-2 slots. The live, private development
 | B, 5, 6 (gamepad D-pad left for the first; numbered buttons on touch) | Use what is on quick slots 1 to 3 (first holds medkits unless you change it) |
 | H | Call your ship |
 | M | Map (Missions tab: mission-givers, objectives, turn-ins) |
+| 0 (Deck button on touch) | Aboard your capital ship: deck plan and destination markers |
 | ; | Show or hide mission tracking (HUD panels and objective diamonds). On touch, use the Missions button left of More |
 | I | Character screen and pack (gamepad: Guide or touchpad button; touch: Hero, or Character and pack in the pause menu) |
 | Esc or P | Pause |
+
+**Your capital ship.** Use the helm station to take the conn: W/S or the stick sets the throttle, A/D turns, M plots a course or a jump, Space stops and E holds position ([capital ships](docs/CAPITAL_SHIPS.md#helm-and-navigation)).
 
 Later in the story you get the Stillblade and learn the Hush.
 

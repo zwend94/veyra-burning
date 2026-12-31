@@ -978,3 +978,42 @@ body.touch[data-mode="fly"] #hud .tl .obj[data-flight-lesson="true"] { row-gap: 
   .mt-head { gap: 4px; padding-left: 5px; padding-right: 5px; }
   .mt-n { min-width: 14px; padding: 0 4px; }
 }
+
+/* Capital helm: its own readout replaces the on-foot HUD while the pilot has the ship. */
+.helm-panel { position: fixed; z-index: 9; left: calc(12px + env(safe-area-inset-left)); top: calc(12px + var(--safe-t)); width: min(340px, calc(100vw - 24px)); padding: 8px 12px 10px; pointer-events: none; }
+.helm-panel[hidden] { display: none; }
+.helm-panel h2 { margin: 0 0 4px; font: 600 15px var(--cond); color: var(--noir-navigation); }
+.helm-panel p { margin: 4px 0 0; font-size: 13px; line-height: 1.3; }
+.helm-gauges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-variant-numeric: tabular-nums; }
+.helm-gauges span { display: block; font-size: 11px; opacity: .7; }
+.helm-gauges strong { font: 600 18px var(--cond); }
+.helm-warn { color: var(--noir-highlight); }
+.helm-warn:empty { display: none; }
+.helm-keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.helm-keys .btn { display: inline-flex; align-items: center; gap: 6px; pointer-events: auto; }
+.helm-hint { opacity: .65; }
+body.helming #hud, body.helming .msgs .prompt { visibility: hidden; }
+body.helming #touch > .tb { display: none; }
+body.helming #touch > .tb[data-act="menu"] { display: block; }
+body.modal .helm-panel { visibility: hidden; }
+body.touch .helm-panel { left: calc(10px + env(safe-area-inset-left)); top: calc(8px + var(--safe-t)); width: min(280px, calc(100vw - 90px)); }
+body.touch .helm-keys .btn { min-height: 40px; }
+body.touch .helm-hint { display: none; }
+
+/* Deck plan of your own capital ship. */
+.tb[data-act="deck"] { display: none; width: 52px; height: 44px; border-radius: 8px; }
+/* Aboard, the dial is a deck minimap: larger on touch, under the top button row, with Deck beside it. */
+body.touch .tb[data-act="deck"] { right: 114px; top: calc(258px + var(--safe-t)); }
+body.touch.aboard #hud .tr { top: calc(258px + var(--safe-t)); }
+body.touch.aboard #hud .radar { width: 100px; height: 100px; }
+@media (orientation: landscape) and (max-height: 560px) {
+  body.touch .tb[data-act="deck"], body.touch.aboard #hud .tr { top: calc(58px + var(--safe-t)); }
+}
+body.aboard #touch > .tb[data-act="deck"] { display: block; }
+body.helming #touch > .tb[data-act="deck"] { display: none; }
+.deck-scroll { overflow-x: auto; touch-action: pan-x pan-y; }
+.deck-canvas { display: block; }
+.panel .deck-note { margin: 0; font-size: 14px; }
+.deck-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.deck-list .btn[aria-pressed="true"] { border-color: var(--noir-job); color: var(--noir-job); }
+body.aboard .radar { pointer-events: auto; cursor: pointer; }

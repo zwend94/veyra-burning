@@ -3,7 +3,7 @@
 // that does not rust, a face with large ears and no mouth.
 // Metres. node tools/build-kharuun-assets.mjs
 import {writeFileSync} from 'node:fs';
-import {workshop,C,GLOW,METAL} from './asset-shapes.mjs';
+import {workshop,C,GLOW,METAL,mix,fitted} from './asset-shapes.mjs';
 
 const STONE=0x9a7962,STONE_B=0xac8a70,STONE_C=0x856653,LIGHT=0xc1a28b,DARK=0x474e4d,RED=0x884c37,MINT=0x84c4b8,IVORY=0xb9c5bb,
   RUSTLESS=0x8f9d98,SAND=0xb7845a,ROCK=0x9c5438,ROCK_B=0xb56a46,ROCK_C=0x7d4330,SALT=0xd8cdb8,GLASSY=0x9fc7c0,PLATE=0x6e7a74,WATER=0x3f7d86;
@@ -66,10 +66,44 @@ function arch(tier=0) {
 }
 
 function ruinWall() {
-  const k=kit('ruin-wall','Reach broken wall',113),{p,wall,rnd,stone}=k;
-  wall(-4,4,-.5,.5,0,6,.5,4);
+  const k=kit('ruin-wall','Reach broken wall',113),{p,rnd,stone}=k;
+  // Keep the original deterministic courses, missing bricks and bevels, but
+  // distinguish surviving cut faces with narrow carved bands and fractured
+  // stone facets.  The same random draws preserve every original rubble block.
+  for(let c=0;c<6;c++){
+    let x=-4;const y=c*.5;
+    while(x<3.95){
+      const len=Math.min(4-x,1+rnd()*1.3+(c%2?.3:0));
+      const gone=c>=2&&rnd()<(c-2+1)/5.2;
+      if(!gone){
+        const z0=-.5+rnd()*.06,z1=.5-rnd()*.06,col=stone();
+        p.box(x+.015,x+len-.015,y,y+.48,z0,z1,col,{bevel:.05,open:['-y']});
+        if(len>.8)for(const f of [-1,1]){
+          const z=f>0?z1+.009:z0-.009;
+          // Inset-looking chisel courses, bounded to the flat bevel face.
+          const a=x+.15,b=x+len-.15;
+          // Single outward-facing face per side; no duplicate backfaces.
+          const face=(a,b,c,d,colour)=>f>0?p.quad(a,b,c,d,colour):p.quad(d,c,b,a,colour);
+          face([a,y+.11,z],[b,y+.11,z],[b,y+.16,z],[a,y+.16,z],mix(col,DARK,.57));
+          face([a,y+.17,z],[b,y+.17,z],[b,y+.20,z],[a,y+.20,z],mix(col,LIGHT,.72));
+          if(c%2===0)face([b-.25,y+.24,z],[b-.08,y+.24,z],[b-.19,y+.38,z],[b-.32,y+.38,z],mix(col,STONE_C,.72));
+        }
+      }
+      x+=len;
+    }
+  }
   p.box(-4.2,-3.4,0,3.4,-.65,.65,STONE_C,{bevel:.14,open:['-y']});
   p.box(-4.3,-3.3,3.4,3.75,-.75,.75,RUSTLESS,{bevel:.08,bucket:METAL});
+  // Surviving terminal pier: stacked footings and rustless vertical joinery
+  // sit on the original stone instead of creating a separate loose object.
+  for(const f of [-1,1]){
+    const z=(a,b)=>f>0?[a,b]:[-b,-a];
+    for(const [y0,y1,a,b,w,col] of [[.12,.43,.57,.9,.76,STONE_C],[.43,.66,.57,.8,.67,LIGHT],[.66,2.91,.59,.73,.46,STONE_B],[2.91,3.22,.58,.83,.66,LIGHT]]){
+      const [z0,z1]=z(a,b);p.box(-3.8-w/2,-3.8+w/2,y0,y1,z0,z1,col,{bevel:.045});
+    }
+    const [z0,z1]=z(.72,.81);p.box(-3.88,-3.72,.75,2.85,z0,z1,RUSTLESS,{bevel:.025,bucket:METAL});
+    for(const y of [.88,2.72]){const [a,b]=z(.80,.87);p.box(-3.96,-3.64,y,y+.12,a,b,DARK,{bevel:.025,bucket:METAL});}
+  }
   // Fallen blocks and drifted sand along the foot.
   for(let i=0;i<9;i++){const x=-3+rnd()*7,z=(rnd()<.5?-1:1)*(.8+rnd()*.9),s=.2+rnd()*.35;p.box(x-s,x+s,0,s*1.1,z-s*.7,z+s*.7,stone(),{bevel:s*.35,open:['-y']});}
   for(const z of [-.5,.5])p.quad([-3.3,.02,z+(z>0?.9:-.9)],[3.9,.02,z+(z>0?.7:-.7)],[3.6,.3,z],[-3,.45,z],SAND,{both:true});
@@ -197,37 +231,66 @@ function cistern() {
   return k.w;
 }
 
-// An irregular stack of faceted strata.
-function rockStack(k,cx,cz,layers,cap=ROCK_B) {
-  const {p,rnd}=k,n=8;let prev=null,y=0;
+// A stack of eroded strata: stepped ledges, an undercut waist in each layer, fluted facets and
+// a sloped cap. `layers` are [height, radius, colour]; each layer starts on the ledge above the last.
+function strata(L,rnd,cx,cz,layers,{cap=ROCK_B,lift=.3,sides=10,banded=true,flute=.1}={}) {
+  const n=sides;
+  const ring=(y,r,flute)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2+.15,q=r*(.82+rnd()*.3)*(1+(i%2?flute:-flute));return [cx+Math.cos(a)*q,y,cz+Math.sin(a)*q];});
+  const wide=(pts,f)=>pts.map(([x,y,z])=>[cx+(x-cx)*f,y,cz+(z-cz)*f]);
+  let prev=null,y=0;
   for(const [h,r,colour] of layers){
-    const ring=(yy,rr)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2,q=rr*(.8+rnd()*.4);return [cx+Math.cos(a)*q,yy,cz+Math.sin(a)*q];});
-    const lo=prev??ring(y,r),hi=ring(y+h,r*.86);
-    for(let i=0;i<n;i++){const j=(i+1)%n;p.quad(lo[j],lo[i],hi[i],hi[j],colour,{shade:.82+rnd()*.3});}
+    let lo;
+    if(prev){lo=wide(prev,1.07);for(let i=0;i<n;i++){const j=(i+1)%n;L.quad(lo[j],lo[i],prev[i],prev[j],mix(colour,0xe8b890,.45),{shade:1.08+rnd()*.12});}}
+    else lo=ring(y,r,flute);
+    const hi=ring(y+h,r*.86,flute+.03),dark=mix(colour,0x2a120c,.5),light=mix(colour,0xe0a888,.3);
+    if(banded&&h>.9){
+      const mid=lo.map((p,i)=>{const t=.55,q=[p[0]+(hi[i][0]-p[0])*t,p[1]+(hi[i][1]-p[1])*t,p[2]+(hi[i][2]-p[2])*t],f=.94+(i%2?.03:-.03);return [cx+(q[0]-cx)*f,q[1],cz+(q[2]-cz)*f];});
+      for(let i=0;i<n;i++){const j=(i+1)%n,s=.82+rnd()*.3;
+        L.quad(lo[j],lo[i],mid[i],mid[j],[dark,dark,colour,colour],{shade:s});
+        L.quad(mid[j],mid[i],hi[i],hi[j],[colour,colour,light,light],{shade:s});}
+    } else for(let i=0;i<n;i++){const j=(i+1)%n,s=.82+rnd()*.3;L.quad(lo[j],lo[i],hi[i],hi[j],[dark,dark,light,light],{shade:s});}
     prev=hi;y+=h;
   }
-  const mid=[cx,y+.3,cz];
-  for(let i=0;i<n;i++){const j=(i+1)%n;p.quad(prev[j],prev[i],mid,mid,cap,{shade:1.12});}
+  const apex=[cx+(rnd()-.5)*.25,y+lift,cz+(rnd()-.5)*.25];
+  for(let i=0;i<n;i++){const j=(i+1)%n;L.quad(prev[j],prev[i],apex,apex,cap,{shade:1.12});}
 }
 
+// Fallen blocks at the foot of a landform.
+function scree(L,k,rnd,count,r0,colours) {
+  for(let i=0;i<count;i++){
+    const a=i/count*Math.PI*2+rnd()*.6,d=r0+rnd()*.5,s=.3+rnd()*.35,h=.25+rnd()*.4;
+    L.prism(k.p.ngon(Math.cos(a)*d,Math.sin(a)*d,s,5,rnd()),0,h,colours[i%colours.length],{caps:[false,true]});
+  }
+}
+
+// Footprints and heights match the committed model, so collision and placement fits do not move.
 function spire() {
-  const k=kit('redscar-spire','Redscar canyon spire',151);
-  rockStack(k,0,0,[[1.6,3.2,ROCK_C],[2.2,2.4,ROCK],[.7,2.7,ROCK_B],[2.6,1.8,ROCK],[.6,2.2,ROCK_C],[2,1.4,ROCK_B],[1.4,1.1,ROCK]]);
-  rockStack(k,3.1,1.2,[[1.2,1.7,ROCK_C],[1.8,1.2,ROCK],[.5,1.4,ROCK_B],[1.1,.8,ROCK]]);
-  rockStack(k,-2.6,-1.4,[[.9,1.4,ROCK_C],[1.1,.9,ROCK_B]]);
+  const k=kit('redscar-spire','Redscar canyon spire',151),{rnd}=k,L=fitted(k.p,[-3.944,4.626,-3.535,3.589,11.4]);
+  strata(L,rnd,0,0,[[1.6,3.2,ROCK_C],[2.2,2.4,ROCK],[.7,2.7,ROCK_B],[2.6,1.8,ROCK],[.6,2.2,ROCK_C],[2,1.4,ROCK_B],[1.4,1.1,ROCK]]);
+  strata(L,rnd,3.1,1.2,[[1.2,1.7,ROCK_C],[1.8,1.2,ROCK],[.5,1.4,ROCK_B],[1.1,.8,ROCK]],{sides:9});
+  strata(L,rnd,-2.6,-1.4,[[.9,1.4,ROCK_C],[1.1,.9,ROCK_B]],{sides:8,banded:false,flute:.08});
+  scree(L,k,rnd,7,2.9,[ROCK_C,ROCK,ROCK_B]);
+  L.emit();
   return k.w;
 }
 
+// A salt crust with glassy crystals; each crystal has a prism body, a shoulder and a faceted tip.
 function glassOutcrop() {
-  const k=kit('glass-outcrop','Glass Expanse outcrop',157),{p,rnd}=k;
-  rockStack(k,0,0,[[.35,2.6,SALT]],SALT);
-  for(const [x,z,r,h,lx,lz] of [[0,0,.55,3.6,.3,-.2],[1.1,.3,.38,2.3,.7,.2],[-1,.5,.4,2.6,-.8,.3],[.4,-1,.3,1.8,.2,-.7],[-.7,-.8,.25,1.3,-.5,-.5],[1.5,-.9,.2,.9,.6,-.3],[-1.6,-.2,.18,1,-.6,0]]){
-    const n=6,base=Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2+rnd();return [x+Math.cos(a)*r,.3,z+Math.sin(a)*r];});
-    const waist=base.map(([bx,,bz])=>[bx+lx*.8,h*.8,bz+lz*.8]),tip=[x+lx,h,z+lz];
-    for(let i=0;i<n;i++){const j=(i+1)%n;
-      p.quad(base[j],base[i],waist[i],waist[j],GLASSY,{bucket:METAL,shade:.7+rnd()*.55});
-      p.quad(waist[j],waist[i],tip,tip,IVORY,{bucket:METAL,shade:1.05});}
-  }
+  const k=kit('glass-outcrop','Glass Expanse outcrop',157),{rnd}=k,L=fitted(k.p,[-3.088,2.134,-2.965,2.509,3.6]);
+  strata(L,rnd,0,0,[[.18,2.6,SALT],[.17,2.3,SALT]],{cap:SALT,sides:12,banded:false});
+  for(let i=0;i<4;i++){const a=i/4*Math.PI*2+.9,d=1.9+rnd()*.4,r=.3+rnd()*.15,h=.14+rnd()*.12,cx=Math.cos(a)*d,cz=Math.sin(a)*d,n=5,rot=rnd(),lo=Array.from({length:n},(_,m)=>{const t=(m+rot)/n*Math.PI*2;return [cx+Math.cos(t)*r,.05,cz+Math.sin(t)*r];}),hi=lo.map(([x,,z])=>[cx+(x-cx)*.4,.05+h,cz+(z-cz)*.4]),tone=mix(SALT,0xffffff,.3);
+    for(let m=0;m<n;m++){const j=(m+1)%n;L.quad(lo[j],lo[m],hi[m],hi[j],[SALT,SALT,tone,tone],{shade:.9+rnd()*.2});L.quad(hi[j],hi[m],[cx,.05+h+.03,cz],[cx,.05+h+.03,cz],tone,{shade:1.1});}}
+  const crystal=(x,z,r,h,lx,lz,y0=.3)=>{
+    const n=6,rot=rnd(),at=(y,rr,t)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2+rot;return [x+lx*t+Math.cos(a)*rr,y,z+lz*t+Math.sin(a)*rr];});
+    const base=at(y0,r,0),waist=at(h*.8,r*.92,.8),shoulder=at(h*.9,r*.7,.92),tip=[x+lx,h,z+lz],deep=mix(GLASSY,0x16302e,.5),clear=mix(GLASSY,0xffffff,.18);
+    for(let i=0;i<n;i++){const j=(i+1)%n,s=.7+rnd()*.55;
+      L.quad(base[j],base[i],waist[i],waist[j],[deep,deep,GLASSY,GLASSY],{bucket:METAL,shade:s});
+      L.quad(waist[j],waist[i],shoulder[i],shoulder[j],[clear,clear,IVORY,IVORY],{bucket:METAL,shade:1});
+      L.quad(shoulder[j],shoulder[i],tip,tip,IVORY,{bucket:METAL,shade:1.05+rnd()*.1});}
+  };
+  for(const c of [[0,0,.55,3.6,.3,-.2],[1.1,.3,.38,2.3,.7,.2],[-1,.5,.4,2.6,-.8,.3],[.4,-1,.3,1.8,.2,-.7],[-.7,-.8,.25,1.3,-.5,-.5],[1.5,-.9,.2,.9,.6,-.3],[-1.6,-.2,.18,1,-.6,0]])crystal(...c);
+  for(const [x,z,r,h,lx,lz] of [[.35,.55,.12,.9,.3,.25],[-.45,-.3,.1,.8,-.25,-.1],[1.0,-.5,.11,.7,.35,-.15],[-1.2,1,.1,.75,-.4,.2],[.2,1.3,.12,.85,.1,.35]])crystal(x,z,r,h,lx,lz);
+  L.emit();
   return k.w;
 }
 

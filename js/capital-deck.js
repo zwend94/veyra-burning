@@ -41,10 +41,6 @@ export function buildDeck(S, dock, plan, P) {
   const node = (x, z) => nodes.push([x, z + oz]);
   const area = (x0, x1, z0, z1, h) => areas.push({ x0, x1, z0: z0 + oz, z1: z1 + oz, y0: fy, y1: fy + h });
   const lamp = (x, y, z) => lamps.push([x, fy + y, oz + z, 0xf4ead8]);
-  const tile = (x0, x1, z0, z1, s) => {
-    for (let x = x0; x < x1 - 1; x += s) for (let z = z0; z < z1 - 1; z += s)
-      vis(x + s / 2, .01, z + s / 2, Math.min(s, x1 - x) - .25, .04, Math.min(s, z1 - z) - .25, pick([0x67615a, 0x5f5a53, 0x6d665c, 0x57534e]));
-  };
   // long leaves from one crown: n blades of length len, tipped up by lift; droop adds a falling end to each
   const fronds = (x, y, z, len, n, c, lift, droop) => {
     for (let i = 0; i < n; i++) {
@@ -53,12 +49,20 @@ export function buildDeck(S, dock, plan, P) {
       if (droop) vis(x + Math.cos(a) * len * Math.cos(t), y + Math.sin(t) * len - len * .1, z + Math.sin(a) * len * Math.cos(t), len * .42, .05, len * .13, c, { ry: -a, rz: t - .75 });
     }
   };
+  // Consoles and chairs are approved models (capital-interior.js mounts dock.props): the builder keeps their
+  // collision and a low plinth, and lays stations side by side along the footprint, facing the aisle or aft.
+  const props = dock.props ||= [], prop = (id, x, z, yaw, y = 0) => props.push({ id, x, y: fy + y, z: oz + z, yaw });
   const console_ = (x, z, w, d) => {
-    solid(x - w / 2, x + w / 2, 0, 1.1, z - d / 2, z + d / 2, DARK); vis(x, 1.16, z, w * .96, .12, d * .96, PALE);
-    for (let i = 0; i < 8; i++) glow(x + (r() - .5) * w * .8, 1.24, z + (r() - .5) * d * .8, .3, .05, .22, pick([0x59d8ff, accent, C.gold, 0x7dff9a]), 1.8);
-    glow(x, .6, z + d / 2 + .03, w * .7, .08, .04, accent);
+    hit(x - w / 2, x + w / 2, 0, 1.1, z - d / 2, z + d / 2);
+    vis(x, .09, z, w, .18, d, DARK); glow(x, .2, z, w * .9, .04, d * .9, accent, .8);
+    const long = d > w, n = Math.max(1, Math.floor((long ? d : w) / 1.5)), pitch = (long ? d : w) / n;
+    for (let i = 0; i < n; i++) {
+      const q = -((long ? d : w) / 2) + pitch * (i + .5);
+      prop(i % 2 ? 'station-twin' : 'command-console', long ? x : x + q, long ? z + q : z, long ? (x < 0 ? Math.PI / 2 : -Math.PI / 2) : 0, .18);
+    }
   };
-  const seat = (x, z, c) => { cyl(x, .45, z, .45, .3, .9, DARK, { seg: 8 }); cyl(x, .95, z, .55, .55, .15, c, { seg: 10 }); };
+  // yaw 0 faces aft (+z); the default turns to the wall the chair's station is on.
+  const seat = (x, z, c, yaw = x < 0 ? -Math.PI / 2 : Math.PI / 2) => { prop('command-chair', x, z, yaw); vis(x, .02, z, .9, .04, .9, c); };
   const table = (x, z, w, d) => {
     hit(x - w / 2, x + w / 2, 0, .95, z - d / 2, z + d / 2);
     vis(x, 1.02, z, w * 1.05, .14, d * 1.05, P.b); vis(x, .9, z, w * .9, .1, d * .8, DARK);
@@ -139,10 +143,10 @@ export function buildDeck(S, dock, plan, P) {
         // a lit plot table with a held projection of the orbit
         const x = s * 13, z = a + 30;
         hit(x - 2.6, x + 2.6, 0, 1.15, z - 2.6, z + 2.6);
-        cyl(x, .5, z, .8, 1.4, 1, DARK, { seg: 10 }); cyl(x, 1.08, z, 2.6, 2.4, .2, P.c, { seg: 18 }); cyl(x, 1.2, z, 2.3, 2.3, .06, 0x1d4d66, { seg: 18, glow: 1.1 });
-        for (const [R, q] of [[1.9, 1.5], [1.3, 1.9], [.7, 2.3]]) S.tor(x, fy + q, oz + z, R, .035, accent, { rx: Math.PI / 2, rs: 3, seg: 28, glow: 1.7 });
-        glow(x, 2.3, z, .5, .5, .5, C.gold, 1.6);
-        for (let i = 0; i < 6; i++) glow(x + (r() - .5) * 3, 1.5 + r(), z + (r() - .5) * 3, .14, .14, .14, pick([0x59d8ff, 0x7dff9a, C.gold]), 1.8);
+        vis(x, .03, z, 5.2, .06, 5.2, DARK); prop('holo-table', x, z, 0);
+        for (const [R, q] of [[1.9, 2.4], [1.3, 2.8], [.7, 3.2]]) S.tor(x, fy + q, oz + z, R, .035, accent, { rx: Math.PI / 2, rs: 3, seg: 28, glow: 1.7 });
+        glow(x, 3.2, z, .5, .5, .5, C.gold, 1.6);
+        for (let i = 0; i < 6; i++) glow(x + (r() - .5) * 3, 2.4 + r(), z + (r() - .5) * 3, .14, .14, .14, pick([0x59d8ff, 0x7dff9a, C.gold]), 1.8);
       }
       solid(-4, 4, 0, .5, a + 3, a + 10, P.c); seat(0, a + 6.5, C.gold); vis(0, 1.5, a + 5.4, 1.4, 1.6, .3, P.t);
       S.tor(0, fy + 9, oz + a + 14, 5, .12, accent, { rx: Math.PI / 2, rs: 4, seg: 30, glow: 1.6 });
@@ -161,7 +165,7 @@ export function buildDeck(S, dock, plan, P) {
     galley({ half, a, b, cz }) {
       for (const z of [cz - 12, cz + 12]) if (z - 3 > a && z + 3 < b) for (const s of z > cz ? [-1] : [-1, 1]) {
         table(s * half * .55, z, 8, 3);
-        for (const dx of [-3, 0, 3]) { seat(s * half * .55 + dx, z - 2.6, P.a); seat(s * half * .55 + dx, z + 2.6, P.a); }
+        for (const dx of [-3, 0, 3]) { seat(s * half * .55 + dx, z - 2.6, P.a, 0); seat(s * half * .55 + dx, z + 2.6, P.a, Math.PI); }
       }
       const x = serviceX(1, half);
       solid(x + 3, x + 5, 0, 1.15, cz - 6, cz + 6, P.c); vis(x + 4, 1.22, cz, 2.6, .14, 12.4, C.gold);
@@ -212,7 +216,7 @@ export function buildDeck(S, dock, plan, P) {
           if (r() < .55) crate(s * x, z, 3.6, 2.6, 3.6, 3);
         }
       }
-      for (const s of [-1, 1]) { vis(s * 6, .05, cz, .3, .05, b - a - 4, C.gold); vis(s * (half - .5), 9, cz, .6, .8, b - a - 2, P.t); }
+      for (const s of [-1, 1]) vis(s * 6, .05, cz, .3, .05, b - a - 4, C.gold);
       const x = serviceX(1, half);
       console_(x + 3.4, cz, 2.2, 5);
       spot('briefCapitalWarehouse', x, cz, -Math.PI / 2);
@@ -246,7 +250,6 @@ export function buildDeck(S, dock, plan, P) {
         }
         table(x, z, 3.4, 1.8); cyl(x, 1.4, z, .25, .35, .5, C.gold, { seg: 8, glow: 1.2 });
       }
-      for (const s of [-1, 1]) for (let z = a + 6; z < b - 4; z += 9) { glow(s * (half - .3), 6, z, .12, 5.5, 6, SCREEN, 1.1); vis(s * (half - .5), 6, z + 3.6, .4, 6, .5, P.t); }
       for (const z of [cz - 10, cz + 10]) S.tor(0, fy + h - 2.4, oz + z, 3.4, .18, C.gold, { rx: Math.PI / 2, rs: 5, seg: 30, glow: 1.5 });
       const x = serviceX(1, half);
       table(x + 3.4, cz, 2, 4);
@@ -271,7 +274,7 @@ export function buildDeck(S, dock, plan, P) {
           }
         }
       }
-      for (const s of [-1, 1]) { glow(s * 5, .06, cz, .8, .05, b - a - 6, 0x3fa7c4, .9); vis(s * 5.7, .1, cz, .3, .2, b - a - 6, PALE); vis(s * (half - .5), h * .5, cz, .6, .5, b - a - 2, P.t); }
+      for (const s of [-1, 1]) { glow(s * 5, .06, cz, .8, .05, b - a - 6, 0x3fa7c4, .9); vis(s * 5.7, .1, cz, .3, .2, b - a - 6, PALE); }
       for (let z = a + 5; z < b - 3; z += 8) { vis(0, h - .5, z, half * 2, .4, .5, PALE); glow(0, h - .2, z + 4, half * 1.5, .1, 5, 0xbfe9ff, .7); }
       const x = serviceX(-1, half);
       solid(x - 4.6, x - 3, 0, .8, cz - 3, cz + 3, 0x8a6f4e);
@@ -297,7 +300,6 @@ export function buildDeck(S, dock, plan, P) {
         along(1.2, .95, .95, 6, P.b); along(-2.6, .6, .6, 1.8, P.t); along(4.4, 1.2, 1.2, .9, C.gold); along(-1.6, 1.15, 1.15, .5, P.t);
         along(4.9, .9, .9, .12, 0x59d8ff, { glow: 1.6 }); along(-3.8, .3, .3, .8, DARK);
       }
-      for (const s of [-1, 1]) for (let z = a + 6; z < b - 4; z += 8) { glow(s * (half - .3), h * .55, z, .12, h * .55, 5, 0x10283c, 1.1); for (let i = 0; i < 5; i++) glow(s * (half - .45), h * .3 + r() * h * .5, z - 2 + r() * 4, .06, .14, .14, 0xdfefff, 2); }
       spot('briefCapitalSurvey', x, cz, Math.PI / 2);
     },
     operations({ half, a, b, cz }) {
@@ -344,12 +346,8 @@ export function buildDeck(S, dock, plan, P) {
   const dress = (kind, { half, h, a, b, cz }) => {
     const len = b - a;
     for (const s of [-1, 1]) {
-      glow(s * (half - .45), 1.15, cz, .1, .14, len - 2, accent, 1.1);
-      vis(s * (half - .5), h - 2.4, cz, .5, .5, len - 1, P.t);
       S.zcyl(s * (half - 2.6), fy + h - 1.1, oz + cz, .45, .45, len - 1, s < 0 ? C.rust : C.steel, { seg: 8 });
-      vis(s * 4.3, .035, cz, .22, .05, len - 2, P.t);
     }
-    vis(0, .02, cz, 7.4, .04, len - 2, 0x4a4640);
     if (kind === 'bridge') return;
     // corner fittings: a locker bank forward, a planted tub aft
     for (const s of [-1, 1]) {
@@ -364,7 +362,7 @@ export function buildDeck(S, dock, plan, P) {
     // working tables with stools between the walls and the aisle, at both ends
     for (const q of [a + 7]) for (const s of [-1, 1]) {
       const x = s * Math.min(half * .42, half - 9);
-      table(x, q, 3.6, 1.8); seat(x - 2.6, q, P.a); seat(x + 2.6, q, P.a);
+      table(x, q, 3.6, 1.8); seat(x - 2.6, q, P.a, Math.PI / 2); seat(x + 2.6, q, P.a, -Math.PI / 2);
       glow(x, 1.16, q, 1.2, .08, .8, accent, 1.2);
     }
   };
@@ -381,8 +379,6 @@ export function buildDeck(S, dock, plan, P) {
     const c0 = z - gap;
     solid(-7, 7, -3, 0, c0, z, DECK); solid(-7, 7, 6, 9, c0, z, DARK);
     solid(-7, -4, 0, 6, c0, z, WALL); solid(4, 7, 0, 6, c0, z, WALL);
-    tile(-4, 4, c0, z, 4);
-    for (let q = z - 4; q > c0 + 2; q -= 6) { vis(0, 5.7, q, 7.6, .5, .7, PALE); glow(0, 5.82, q - 2, 2, .12, 3.5, 0xfff0d8, 1.2); for (const x of [-3.5, 3.5]) glow(x, .06, q, .2, .04, 3.4, accent, 1.2); }
     for (let q = c0; q <= z; q += 12) node(0, q);
     area(-4, 4, c0 - 3, z + 3, 6);
     // room shell: interior runs from a to b
@@ -396,25 +392,10 @@ export function buildDeck(S, dock, plan, P) {
       for (const x of [-3.5, 3.5]) { vis(x, 2.6, q, .7, 5.2, .4, P.t); glow(x, 2.6, q, .12, 4.3, .44, accent, 1.6); }
       vis(0, 5.5, q, 7.4, .8, .4, P.t); glow(0, 5.95, q, 5, .16, .4, accent);
     }
-    // end walls: ribs with dark bays between them, two service pipes and a lit sign over the door
-    for (const [q, d] of [[a, 1], [bIn, -1]]) {
-      for (const s of [-1, 1]) {
-        for (let x = 9, n = 0; x < half - 1; x += 6.5, n++) {
-          vis(s * x, h / 2, q + d * .35, 1, h, .7, PALE); vis(s * x, .7, q + d * .5, 1.5, 1.4, 1, DARK);
-          if (x + 5.5 < half) { vis(s * (x + 3.25), h * .42, q + d * .08, 4.6, h * .5, .16, DARK); glow(s * (x + 3.25), h * .42 + h * .2, q + d * .2, 3, .16, .08, accent, 1.3);
-            for (let v = 0; v < 3; v++) vis(s * (x + 3.25), h * .24 + v * h * .1, q + d * .22, 3.4, .3, .14, n % 2 ? P.a : WALL); }
-        }
-      }
-      for (const [y, t, c] of [[h - 2, .4, C.rust], [h - 3.1, .22, C.steel]]) cyl(0, y, q + d * .9, t, t, half * 2 - 2, c, { seg: 6, rz: Math.PI / 2 });
-      vis(0, 7.3, q + d * .3, 6.4, 1.9, .2, DARK); glow(0, 7.3, q + d * .42, 5.6, 1.3, .06, SCREEN, 1.2);
-      for (let i = 0, x = -2.2; x < 2.3; i++, x += .9) glow(x, 7.3, q + d * .48, .5, .3 + (i * 7 % 5) * .18, .04, accent, 1.7);
-    }
-    tile(-half, half, a, bIn, half > 24 ? 8 : 6.5);
     for (let q = a + 5; q < bIn - 3; q += 14) {
       vis(0, h - .3, q, half * 2 - 1, .6, 1.1, PALE);
       for (const x of [-half * .55, half * .55]) { vis(x, h - .14, q + 5, 7, .24, 4, DARK); glow(x, h - .34, q + 5, 5.8, .14, 3.1, 0xfff0d8, 1.1); }
     }
-    for (const x of [-1, 1]) for (let q = a + 4; q < bIn - 2; q += 10) { vis(x * (half - .4), h / 2, q, .8, h, .8, PALE); glow(x * (half - .86), Math.min(8, h - 3), q, .14, Math.min(6, h - 6), .3, accent, 1.4); }
     FURNISH[kind]({ half, h, a, b: bIn, cz });
     dress(kind, { half, h, a, b: bIn, cz });
     for (let q = bIn - 3; q > a + 2; q -= 11) node(0, q);

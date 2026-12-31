@@ -3,7 +3,7 @@
 // and spin anchors, dock, targets, size and collision, from generated plans.
 // mountHull() fills the anchors; the owning scope empties them again.
 import { THREE, scratchKits, tints } from './core.js';
-import { dropArrays } from './static-buffers.js';
+import { dropArrays, packHeldNormals } from './static-buffers.js';
 import { buildCapital } from './capitals.js';
 import { HULL_PLANS } from './hull-plans.js';
 
@@ -29,8 +29,9 @@ export function reserveHull(type, pos) {
 export function mountHull({ type, anchors, tint }, scope, extra) {
   return tints.replay(tint, () => {
     const hull = scratchKits(() => buildCapital(type));
+    let slot = 0;
     for (const part of PARTS) for (const mesh of [...hull[part]?.children ?? []]) {
-      mesh.traverse(o => { o.castShadow = false; });
+      mesh.traverse(o => { o.castShadow = false; if (o.geometry) packHeldNormals(o.geometry, `${type}:${slot++}`); });
       anchors[part].add(scope.own(mesh, releaseMesh));
     }
     return extra?.();

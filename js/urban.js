@@ -25,7 +25,7 @@ float uRough=.8, uMetal=.05, uH=0.;
 float uh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float un(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(uh(i),uh(i+vec2(1,0)),f.x),mix(uh(i+vec2(0,1)),uh(i+1.),f.x),f.y);}
 // 1 near a cell edge; fades to nothing once a cell is too small on screen to draw cleanly
-float ujoint(vec2 g,float w,out float fade){vec2 f=fract(g),e=min(f,1.-f),d=fwidth(g)+1e-4;fade=1.-smoothstep(.18,.55,max(d.x,d.y));vec2 j=1.-smoothstep(vec2(w),vec2(w)+d*1.2,e);return max(j.x,j.y)*fade;}`)
+float ujoint(vec2 g,vec2 d,float w,out float fade){vec2 f=fract(g),e=min(f,1.-f);d+=1e-4;fade=1.-smoothstep(.18,.55,max(d.x,d.y));vec2 j=1.-smoothstep(vec2(w),vec2(w)+d*1.2,e);return max(j.x,j.y)*fade;}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 {int fam=int(vS+.5); vec3 a=abs(vON); bool up=vON.y>.6; bool flatUp=a.y>.6;
 vec2 u=flatUp?vOP.xz:(a.x>a.z?vOP.zy:vOP.xy);
@@ -34,7 +34,7 @@ float big=un(u*.23), mid=un(u*.91+17.), fine=mix(.5,un(u*7.),near);
 if(fam==0) fam= up ? (vOP.y<.7?6:0) : 0;
 vec3 c=diffuseColor.rgb;
 if(fam==6){ // paving: staggered stones in 6 m bays, dark joints, patches and drains
-  vec2 g=u/uPave; g.x+=floor(g.y)*.5; float j=ujoint(g,.022,fade); float tile=mix(.5,uh(floor(g)),fade);
+  vec2 g=u/uPave,dg=fwidth(g); g.x+=floor(g.y)*.5; float j=ujoint(g,dg,.022,fade); float tile=mix(.5,uh(floor(g)),fade);
   vec2 bay=abs(fract(u/9.)-.5); float kerb=smoothstep(.465,.49,max(bay.x,bay.y))*near;
   c*=(.78+.34*tile)*(.82+.36*big)*(1.-.45*j)*(1.+.2*(fine-.5)); c=mix(c,c*vec3(1.35,1.25,1.1),kerb*.6);
   float patch_=step(.83,uh(floor(u/4.5)+7.)); c*=1.-patch_*.22; c*=1.-.35*smoothstep(.62,.86,mid)*uGrime;
@@ -44,19 +44,19 @@ else if(fam==9){ // asphalt: aggregate, soft stains and tar repairs
   float tar=smoothstep(.55,.8,un(u*vec2(.21,.13)+3.)*.8+un(u*1.7)*.2); float stain=smoothstep(.5,.85,un(u*.6+4.));
   c*=1.22*(.84+.32*big)*(1.+.4*(fine-.5))*(1.-.1*tar)*(1.-.12*stain); uRough=.9-.15*tar; uH=fine*.3; }
 else if(fam==1){ // masonry: courses, mortar, per-brick tint
-  if(!flatUp){vec2 g=u/uBrick; g.x+=mod(floor(g.y),2.)*.5; float j=ujoint(g,.06,fade); float b=mix(.5,uh(floor(g)),fade);
+  if(!flatUp){vec2 g=u/uBrick,dg=fwidth(g); g.x+=mod(floor(g.y),2.)*.5; float j=ujoint(g,dg,.06,fade); float b=mix(.5,uh(floor(g)),fade);
     c*=(.8+.4*b)*(1.-.3*j); uH=(1.-j)*.55*fade; }
   c*=.86+.28*big; uRough=mix(.93,.24,uGlaze); uMetal=.2*uGlaze; }
-else if(fam==2){ vec2 g=u/vec2(2.4,1.6); float j=ujoint(g,.012,fade); float chip=smoothstep(.72,.8,un(u*3.1+9.))*near;
+else if(fam==2){ vec2 g=u/vec2(2.4,1.6); float j=ujoint(g,fwidth(g),.012,fade); float chip=smoothstep(.72,.8,un(u*3.1+9.))*near;
   c*=(.9+.2*mix(.5,uh(floor(g)),fade))*(1.-.4*j); c=mix(c,vec3(.16,.08,.05),chip*.7*uGrime); uRough=.48+.35*chip; uMetal=.3-.2*chip; uH=-j; }
 else if(fam==3){ float brush=mix(.5,un(vec2(u.x*1.5,u.y*34.)),near); float rust=smoothstep(.52,.78,big*.6+mid*.4);
   c*=.85+.3*brush; c=mix(c,vec3(.19,.085,.04),rust*.75*uGrime); uRough=.32+.5*rust+.1*brush; uMetal=.75-.6*rust; }
-else if(fam==4){ float j=ujoint(u/vec2(1.2,2.),.03,fade); c=mix(c*.7,vec3(.05),j); uRough=.09; uMetal=.35; }
+else if(fam==4){ vec2 g=u/vec2(1.2,2.); float j=ujoint(g,fwidth(g),.03,fade); c=mix(c*.7,vec3(.05),j); uRough=.09; uMetal=.35; }
 else if(fam==5){ float fold=sin(u.x*9.+un(u*1.7)*4.); float weave=mix(.5,un(u*38.),near); c*=(.9+.1*fold)*(.9+.2*weave)*(.9+.2*mid); uRough=.96; uMetal=0.; uH=fold*.25; }
 else if(fam==7){ float leaf=mix(.5,un((u+vOP.y)*9.),near); c*=(.7+.6*leaf)*(.8+.4*mid); uRough=.85; uMetal=0.; }
-else if(fam==8){ vec2 g=vec2(u.x/1.7,u.y/.22); float j=ujoint(g,.04,fade); float grain=mix(.5,un(vec2(u.x*2.,u.y*26.)),near); c*=(.8+.4*grain)*(1.-.35*j); uRough=.78; uH=-j*.6; }
+else if(fam==8){ vec2 g=vec2(u.x/1.7,u.y/.22); float j=ujoint(g,fwidth(g),.04,fade); float grain=mix(.5,un(vec2(u.x*2.,u.y*26.)),near); c*=(.8+.4*grain)*(1.-.35*j); uRough=.78; uH=-j*.6; }
 else { c*=(.86+.28*big)*(1.+.16*(fine-.5)); uRough=flatUp?.88:.72; uMetal=.08;
-  if(!flatUp && uPanel.z>0.){ vec2 g=u/uPanel.xy; g.x+=mod(floor(g.y),2.)*.5; float j=ujoint(g,.018,fade); c*=(.88+.24*mix(.5,uh(floor(g)),fade))*(1.-uPanel.z*j); uH=-j; } }
+  if(!flatUp && uPanel.z>0.){ vec2 g=u/uPanel.xy,dg=fwidth(g); g.x+=mod(floor(g.y),2.)*.5; float j=ujoint(g,dg,.018,fade); c*=(.88+.24*mix(.5,uh(floor(g)),fade))*(1.-uPanel.z*j); uH=-j; } }
 if(uMossK>0. && fam!=4 && fam!=5){ float m=smoothstep(.56,.72,un(u*.34+51.)*.72+un(u*1.9)*.28)*uMossK; c=mix(c,uMoss*(.75+.5*fine),m); uRough=mix(uRough,.95,m); uMetal*=1.-m; }
 if(!flatUp){ // weather: dirt climbing from the street, streaks running down
   float base=1.-smoothstep(.1,2.6+mid*1.5,vOP.y); float streak=smoothstep(.58,.9,un(vec2(u.x*2.3,u.y*.11)))*step(.5,vOP.y);
@@ -73,7 +73,7 @@ diffuseColor.rgb=c; }`)
   vec3 r1=cross(py,normal), r2=cross(normal,px); float det=dot(px,r1);
   normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2)); } }`);
   };
-  m.customProgramCacheKey = () => 'urban';
+  m.customProgramCacheKey = () => 'urban-v2';
   cache.set(look, m); return m;
 }
 
@@ -98,7 +98,7 @@ float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i)
     float mu=abs(fract(u/.82)-.5), tr=abs(fract(y/1.27)-.5); diffuseColor.rgb*=1.-near*.72*max(smoothstep(.44,.47,mu),smoothstep(.465,.485,tr)); }
   diffuseColor.rgb*=mix(.5,1.,uNight); }`);
   };
-  glass.customProgramCacheKey = () => 'glazing';
+  glass.customProgramCacheKey = () => 'glazing-v2';
   return glass;
 }
 

@@ -4,6 +4,7 @@ import {GREEN} from './khgreen-data.js';
 import './kharuun-carry-catalog.js';
 import './kharuun-green-catalog.js';
 import {LIVE} from './kharuun-catalog.js';
+import {ASHWATER} from './khashwater.js';
 import { FRONTIER } from './khfrontier-data.js';
 // Kharuun, the desert frontier world: the one thing main.js imports to use it. Routing, chart, places and orbit;
 // everything that exists only while the surface is mounted is in kharuun-runtime.js.
@@ -103,6 +104,7 @@ function chart() {
   const ir=FRONTIER.find(r=>r.id==='irongrave'),x=ir.x-24,z=ir.z+40,y=height(x,z);places.push({id:'irongrave-reclamation',name:'Public Reclamation Hall',blurb:'The yard stores sorted fittings for public maintenance.',x,y,z,layer:'surface',kind:'place',noTaxi:true,p:V3(x,y,z)});
   const gl=FRONTIER.find(r=>r.id==='glass'),gx=gl.x+42,gz=gl.z+39,gy=height(gx,gz);places.push({id:'glass-sorting-shelter',name:'Salvage Sorting Shelter',blurb:'Returned fragments are sorted and recorded before collection.',x:gx,y:gy,z:gz,layer:'surface',kind:'place',noTaxi:true,p:V3(gx,gy,gz)});
   const rd=FRONTIER.find(r=>r.id==='redscar'),rx=rd.x+39,rz=rd.z-33,ry=height(rx,rz);places.push({id:'redscar-wash-shelter',name:'Public Wash Watch Shelter',blurb:'A shaded public pause for local road conditions.',x:rx,y:ry,z:rz,layer:'surface',kind:'place',noTaxi:true,p:V3(rx,ry,rz)});
+  const [ox,oz]=ASHWATER.services.find(s=>s.kind==='board').wall,oy=height(ox,oz);places.push({id:'ashwater-crew-office',name:'Water Crew Office',blurb:'The daily upkeep round for Ashwater\'s pumps and tanks.',x:ox+2.7,y:oy,z:oz,layer:'surface',kind:'place',noTaxi:true,p:V3(ox+2.7,oy,oz)});
   for(const q of GREEN){const p=V3(q.x,q.y,q.z);places.push({id:q.id,name:q.name,blurb:q.blurb,x:p.x,y:p.y,z:p.z,p,layer:'surface',kind:'place',noTaxi:true});}
   const rover = LIVE.rover;
   if (rover?.parked) places.push({ id: 'ground:dustrunner', name: 'Your Dustrunner', x: rover.pos.x, y: rover.pos.y,

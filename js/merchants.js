@@ -74,7 +74,7 @@ M('s_count_kiosk','Count Kiosk','food','concord','dominion',1.1,250,'food drink'
 M('s_lamp_stall','Lamp Stall','food','tacet','traders',.95,200,'food drink',S('culvert_tea:8 bitterleaf:8 sunfruit:6'),{keeper:'Lamp seller',spot:[-1776,180,-1019]});
 
 // Halden
-M('odessa', 'Odessa\'s Repair Bay', 'mechanic', 'halden', 'kindling', 1, 1400, 'material component ship module', [...S('repair_kit:4 shield_cell:3 dock_resin:6 needle deflector plate_mod screen_mod cargo_net work_coat'), ...when({ rep: ['kindling', 15] }, 'aegis_coat')], { services: ['craft', 'upgrade', 'repair', 'hangar'] });
+M('odessa', 'Odessa\'s Repair Bay', 'mechanic', 'halden', 'kindling', 1, 1400, 'material component ship module', [...S('repair_kit:4 shield_cell:3 dock_resin:6 needle deflector plate_mod screen_mod cargo_net work_coat rotary coldbore featherlight quickscreen evencore quickcoil smuggler skimfield'), ...when({ rep: ['kindling', 15] }, 'aegis_coat')], { services: ['craft', 'upgrade', 'repair', 'hangar'] });
 M('brannik', 'The Broken Compass', 'food', 'halden', 'traders', 1, 250, 'food drink', S('compass_pie:6 steam_bun:8 dock_stout:10 black_fizz:10'), { services: ['food'] });
 M('quill', 'Quill Arms', 'outfitter', 'halden', 'traders', 1.05, 2200, 'weapon component', [...S('cool_gel:8 pulse_cell:8 medkit:3 gun_coil:4 coil_mod choke_mod feed_mod marks_lens'), ...when({ rep: ['traders', 5] }, 'rack_feed')], { services: ['craft', 'upgrade'] });
 M('sable', 'Sable Clinic', 'medical', 'halden', 'syndicate', 1.05, 600, 'medical', S('medkit:6 stim:3 coag_spray:6 knit_gel:3 nerve_patch:2'));
@@ -83,7 +83,7 @@ M('s_halden', 'Croy\'s Corner Store', 'general', 'halden', 'traders', 1, 500, 'f
 // Glass Market
 M('ngozi', 'Ngozi Trading Co', 'commodity', 'glass', 'traders', 1, 900, 'food component', [...S('saltroot_stew:4 glass_candy:8 bitterleaf:8 weave_fibre:10 duster'), ...when({ member: ['traders', 2] }, 'tra_charm')], { goods: true });
 M('pim', 'Pim\'s Noodles', 'food', 'glass', 'syndicate', .95, 200, 'food', [...S('noodle_bowl:12 steam_bun:8 black_fizz:8 glass_candy:4'), ...when({ freed: true }, 'saltroot_stew:4')], { services: ['food'] });
-M('cassius', 'Cassius Motors', 'dealer', 'glass', 'traders', 1.15, 5000, 'module ship artifact', S('sprint vanes lance scanner roll_gyro jet_mod boost_charge:4'), { services: ['vehicles', 'hangar'] });
+M('cassius', 'Cassius Motors', 'dealer', 'glass', 'traders', 1.15, 5000, 'module ship artifact', S('sprint vanes lance scanner roll_gyro jet_mod boost_charge:4 courier regatta gimbal trim snaplock autoloader courtfire courtveil crowncore houseeye heirloomcoil reactive'), { services: ['vehicles', 'hangar'] });
 M('s_boutique', 'The Gilt Hanger', 'boutique', 'glass', 'traders', 1.2, 2500, 'collectible trinket apparel', S('look_orchid soft_soles reed_charm runner_coat glass_candy:6'), { keeper: 'Sefa Marrow' });
 
 // Canopy Gardens
@@ -106,7 +106,7 @@ M('lusk', 'Lusk\'s Counter', 'underground', 'deeps', 'syndicate', 1.2, 3000, 'co
 M('mabry', 'Mabry\'s Stall', 'food', 'footings', 'traders', .95, 350, 'food salvage', S('noodle_bowl:8 smoked_eel:5 dock_stout:5 scrap:6 key_blank'));
 
 // Keelside, Foundry, Anchorage, Pier
-M('cobb', 'Cobb\'s Spares', 'mechanic', 'keelside', 'traders', 1.05, 1800, 'material salvage module ship', S('ablative longburn rack flak coolant_loop ablator_mod dock_resin:6 circuit:6'), { goods: true, shop: 'cobbspares' });
+M('cobb', 'Cobb\'s Spares', 'mechanic', 'keelside', 'traders', 1.05, 1800, 'material salvage module ship', S('ablative longburn rack flak coolant_loop ablator_mod dock_resin:6 circuit:6 yardthrust tug cutter shrapnel slug ramprow bulwark hotcore picketeye purgecoil magazine haulframe convoyward'), { goods: true, shop: 'cobbspares' });
 M('brisk', 'Brisk\'s Soup Deck', 'food', 'keelside', 'traders', .95, 250, 'food', [...S('saltroot_stew:8 noodle_bowl:6 dock_stout:6 culvert_tea:4'), ...when({ freed: true }, 'compass_pie:4')], { services: ['food'] });
 M('s_workshop', 'Tapping Floor Workshop', 'workshop', 'foundry', 'traders', 1, 1400, 'material component weapon', [...S('scrap:18 gun_coil:4 dock_resin:6 key_blank:2 tuned_grip'), ...blade('heavy_key blade_frame_ballast blade_frame_counterpoise blade_frame_wardline'), ...hullPlate, ...slabFit, ...when({ freed: true }, 'yard_patch:3')], { keeper: 'Tamber Oss' });
 M('s_chandler', 'Berth Seven Chandlery', 'orbital', 'anchorage', 'traders', 1.05, 1500, 'material utility component', [...S('boost_charge:5 repair_kit:4 shield_cell:3 night_coffee:5 weave_fibre:10 mag_boots pilot_visor'), ...when({ freed: true }, 'missile_pod:2')], { keeper: 'Bosun Reddy' });
@@ -120,14 +120,14 @@ M('s_hollow', 'The Offering Bowl', 'artifact', 'hollow', 'traders', 1, 1500, 'ar
 
 // Sky platforms
 M('orlo', 'Orlo\'s Barge', 'general', 'drift', 'traders', 1.2, 2000, 'collectible trinket salvage', [...S('bitterleaf:6 vacuum_gin:3 night_coffee:4 weave_fibre:6'), ...blade('swift_key')]);
-M('vane', 'Tether Pad Stores', 'orbital', 'tether', 'traders', 1.1, 900, 'utility module ship', S('boost_charge:6 night_coffee:6 repair_kit:4 missile_pod:3 patcher rack_mod'));
+M('vane', 'Tether Pad Stores', 'orbital', 'tether', 'traders', 1.1, 900, 'utility module ship', S('boost_charge:6 night_coffee:6 repair_kit:4 missile_pod:3 patcher rack_mod caravan recirc linked deepwell surgecore widegaze surgecoil mendrig'));
 M('kettle', 'Skein Rig Stores', 'workshop', 'skein', 'traders', 1.05, 1200, 'material component', S('ore:16 gun_coil:3 circuit:4 weave_fibre:5 boost_rig'));
 M('s_earshot', 'Static Joss', 'underground', 'earshot', 'syndicate', 1.25, 1800, 'salvage material', S('circuit:8 missile_pod:2 clean_papers seeker_mod'), { keeper: 'Joss', hidden: true });
 
 // Orbit
 M('trader', 'Cinder Dock Exchange', 'commodity', 'cinder', 'traders', 1.05, 2500, 'material component salvage', S('boost_charge:4 repair_kit:3 scrap:15 deflector cargo'), { ...orbit, goods: true });
 M('bar', 'Sallow\'s Bar', 'food', 'cinder', 'traders', 1.1, 300, 'food drink', S('vacuum_gin:4 dock_stout:8 night_coffee:8 compass_pie:4'), { ...orbit, services: ['food'] });
-M('hob', 'Dockmaster\'s Locker', 'mechanic', 'cinder', 'traders', 1.05, 2000, 'module ship material', S('yard_patch:3 missile_pod:5 patcher cargo rack boost_rig shield_relay'), { ...orbit, services: ['repair'] });
+M('hob', 'Dockmaster\'s Locker', 'mechanic', 'cinder', 'traders', 1.05, 2000, 'module ship material', S('yard_patch:3 missile_pod:5 patcher cargo rack boost_rig shield_relay honeycomb ceramic cycler coolcore sinkcore farscan longwave slipcoil pilotcoil dampers warheads stewardbay hardlight firecontrol'), { ...orbit, services: ['repair'] });
 // The counter aboard your own capital ship (capital-services.js); charted only once you have used it.
 M('capital_stores', 'Ship\'s Stores', 'general', 'owned-capital-berth', 'traders', 1.15, 900, 'material component', S('medkit:6 repair_kit:5 pulse_cell:4 boost_charge:3 steam_bun:6 night_coffee:6'), { ...orbit, hidden: true, services: ['craft', 'upgrade', 'repair'] });
 M('quartermaster', 'Long Patience Stores', 'orbital', 'patience', 'kindling', .95, 2500, 'utility ship weapon', [...S('medkit:6 repair_kit:5 pulse_cell:6 yard_patch:2 missile_pod:6 targeter_mod skip_bank'), ...when({ rep: ['kindling', 15] }, 'cell_mod'), ...when({ member: ['kindling', 2] }, 'kin_rack')], { ...orbit, rep: ['kindling', 0] });

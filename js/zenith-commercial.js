@@ -3,6 +3,7 @@ import { ZENITH_PAVILIONS, PAVILION_POINTS } from './zenith-pavilions.js';
 // Zenith's interior retail hall; the original Spindle price boards are separate.
 // All coordinates are Zenith-local. The orbital price board remains separate.
 import { THREE, V3 } from './core.js';
+import { signAtlas } from './sign-atlas.js';
 import { HUB_DISTRICTS,HUB_DESKS } from './zenith-hub.js';
 import { EXHIBITS,nearestExhibit } from './zenith-exhibits.js';
 import { acquireSpacecraftDemonstration } from './spacecraft-demonstrations.js';
@@ -210,21 +211,11 @@ export function createCommercialDressing(parent, acquire=acquireAsset){
 
 export function commercialSigns(){
   const names={provisions:'Arrival Provisions',outfitter:'Gallery Outfitters',salvage:'Tether Salvage Exchange',atelier:'Violet Atelier',dining:'Horizon Table',...Object.fromEntries(MARKET_SHOPS.map(m=>[m.point,m.name]))};
-  const labels=[...RETAIL_BAYS.map(({point,side,z})=>[side*36.8,3.6,z,names[point],side]),[0,26.25,89.55,'ZENITH EXCHANGE  •  ARRIVALS',0,48,2.5],[0,9,16.8,'ARRIVAL CONCOURSE  •  SHOPS & LIFTS',0,27,1.8],[0,5,-65,'ZENITH • GALLERY LIFT →',0],[0,17,-65,'GALLERY • GAMES • LOUNGE',0],...HUB_DISTRICTS.map(d=>[0,d.y+4.8,-80.4,(d.name+' · EXPRESS LIFT →').toUpperCase(),0]),...HUB_DESKS.map(d=>[d.x,HUB_DISTRICTS.find(q=>q.id===d.district).y+2.25,d.z-3,d.label,0,5.4,.74]),...EXHIBITS.map(e=>[e.side*41.5,e.y+(e.demonstration?2.3:3),e.z,e.title,e.side,6,.8]),...HUB_DISTRICTS.map(d=>[15,d.y+4.15,12.62,'ENTRANCE LIFT • '+d.name,0,6,1]),...ZENITH_PAVILIONS.map(a=>[a.x,PAVILION_POINTS['pavilion-'+a.id][1]+2.25,a.z-1.27,a.label,0,5.4,.7]),...ZENITH_LANDMARKS.map(a=>[a.center[0],a.center[1]+2.45,a.center[2]+1.62,a.label,0,5,.7])];
-  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=64*Math.ceil(labels.length/2);const ctx=canvas.getContext('2d');
-  const positions=[],uv=[],idx=[];
-  labels.forEach(([x,y,z,name,side,width,height],i)=>{
-    const col=i%2,row=Math.floor(i/2),px=col*512,py=row*64;
-    ctx.fillStyle='#080810';ctx.fillRect(px,py,512,64);const deck=HUB_DISTRICTS.find(d=>Math.abs(y-d.y-3)<5);ctx.strokeStyle=deck?'#'+deck.color.toString(16).padStart(6,'0'):'#87dce1';ctx.strokeRect(px+1,py+1,510,62);
-    ctx.fillStyle='#edeaf7';ctx.font='bold 36px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name,px+256,py+32,484);
-    const w=width||(side?9:12),h=height||1.4,b=i*4,t=1-py/canvas.height,bot=1-(py+64)/canvas.height,l=col/2,r=(col+1)/2;
-    if(side)positions.push(x,y-h/2,z-side*w/2,x,y-h/2,z+side*w/2,x,y+h/2,z+side*w/2,x,y+h/2,z-side*w/2);
-    else positions.push(x-w/2,y-h/2,z,x+w/2,y-h/2,z,x+w/2,y+h/2,z,x-w/2,y+h/2,z);
-    uv.push(l,bot,r,bot,r,t,l,t);idx.push(b,b+1,b+2,b,b+2,b+3);
-  });
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);
-  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
-  const sign=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));sign.userData.noShadow=true;return sign;
+  const labels=[...RETAIL_BAYS.map(({point,side,z})=>[side*36.8,3.6,z,names[point],side]),[0,26.25,89.55,'ZENITH EXCHANGE  •  ARRIVALS',0,48,2.5],[0,9,16.8,'ARRIVAL CONCOURSE  •  SHOPS & LIFTS',0,27,1.8],[0,17,-65,'GALLERY • GAMES • LOUNGE',0],...HUB_DESKS.map(d=>[d.x,HUB_DISTRICTS.find(q=>q.id===d.district).y+2.25,d.z-3,d.label,0,5.4,.74]),...EXHIBITS.map(e=>[e.side*41.5,e.y+(e.demonstration?2.3:3),e.z,e.title,e.side,6,.8]),...HUB_DISTRICTS.map(d=>[15,d.y+4.15,12.62,'ENTRANCE LIFT • '+d.name,0,6,1]),...ZENITH_PAVILIONS.map(a=>[a.x,PAVILION_POINTS['pavilion-'+a.id][1]+2.25,a.z-1.27,a.label,0,5.4,.7]),...ZENITH_LANDMARKS.map(a=>[a.center[0],a.center[1]+2.45,a.center[2]+1.62,a.label,0,5,.7])];
+  return signAtlas(labels.map(([x,y,z,text,side,width,height])=>{
+    const deck=HUB_DISTRICTS.find(d=>Math.abs(y-d.y-3)<5);
+    return {at:[x,y,z],text,side,w:width||(side?9:12),h:height||1.4,color:deck?'#'+deck.color.toString(16).padStart(6,'0'):undefined};
+  }),{flip:true});
 }
 
 // A shared, unlit low-opacity canopy: one mesh, one material, no textures.
