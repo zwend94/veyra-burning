@@ -1,7 +1,7 @@
 // One sky for the worlds that have their own: gradient, sun, drifting cloud, stars and an optional planetary ring.
 // The dome draws after the solid world and at the far plane, so only visible sky is shaded, no clip distance can cut it
 // and the depth-reading post pass knows it is sky. A world supplies colours for day, dusk and night, and gets fog, fill
-// light and reflections that agree with what is drawn (docs/RENDERING.md).
+// light and reflections that agree with what is drawn (docs/VISUAL_STANDARDS.md).
 import * as THREE from 'three';
 import { setSkyLight } from './sky-light.js';
 

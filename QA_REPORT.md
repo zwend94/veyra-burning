@@ -1,3 +1,38 @@
+## Shared rendering foundation — 2026-12-31
+
+Software-rendered Chromium (SwiftShader) in a cloud container. No physical device, GPU timing or frame rate was measured.
+
+**Matched captures**, branch against main, same fixed cameras and hours, at Low, High and Ultra: [Veyra](docs/asset-fidelity/render-foundation/veyra.jpg), [other worlds](docs/asset-fidelity/render-foundation/worlds.jpg), [orbit and hangar](docs/asset-fidelity/render-foundation/orbit.jpg), [Low at phone size](docs/asset-fidelity/render-foundation/phone-low.jpg), [joints, contact shading and Low edges, enlarged](docs/asset-fidelity/render-foundation/joints-and-edges.jpg). The author looked at all of them. **The independent visual review that VISUAL_STANDARDS requires has not been done.**
+
+| Check | Main | Branch |
+|---|---|---|
+| Views where Low and High differ by more than .03 mean brightness (16 views) | 9 | 0 |
+| Pixels that flicker on a third-of-a-pixel turn, skyline at Low | 2.0% | 1.2% |
+| The same, Halden dusk at Low | 4.4% | 3.3% |
+| `budget.cjs phone`, worst draws / ktris / geometries / textures | 185 / 1416 / 187 / 32 | 186 / 1416 / 187 / 33 |
+| `budget.cjs desktop`, worst | 203 / 1444 / 212 / 52 | 204 / 1444 / 210 / 52 |
+| Low estimated GPU storage at 844×390, Halden / Elyndra / Veyra orbit | 66 / 21 / 71 MiB | 79 / 34 / 84 MiB |
+| High estimated GPU storage at 640×360, same three | 110 / 62 / 114 MiB | 104 / 57 / 109 MiB |
+| Low collected heap with typed arrays, Halden / Elyndra / Veyra orbit | 206 / 180 / 201 MiB | 206 / 181 / 202 MiB |
+
+`gfx.cjs` passed all three parts against the unchanged baseline, `quality.cjs` passed, and all 178 `node-` jobs passed. `render-lifecycle.cjs` made three laps of the six main zones with tier changes, on desktop and touch: laps two and three held identical geometries, textures and programs in every zone.
+
+**Known gaps.**
+- **200 MiB Low target: not met in Halden or Veyra orbit** (206 and 202 MiB). It is met in the other four zones. Veyra's capital hulls stay loaded in the city so that climbing does not rebuild them; they are roughly 25 MiB of it. Releasing them at Low trades memory for a wait on the climb and needs a decision.
+- The heap column in `budget.cjs` reads the browser's cached, coarse figure (202.2 in all 75 scenes), so it shows no difference between scenes. The gate is unchanged; `render-lifecycle.cjs` now gives the real number.
+- The collected heap grows 1 to 3 MiB per lap on main and on the branch alike. Not investigated.
+- Low costs about 13 MiB more GPU storage for its pass. Its cost on a real phone is unmeasured; the frame budget drops it first.
+- Smaller glitter remains in the hangar and Halden windows, from detail inside surfaces rather than edges.
+- Reversed depth was considered against distant z-fighting and rejected: it needs `EXT_clip_control`, float depth and changes to every sky and depth-reading shader.
+
+**Lessons.**
+- The first half-size contact shading drew black outlines against the sky: the sky's distance, 1e5, overflowed a half-float target (limit 65504). Flat ground was banded because a half-size pixel sits on the corner of four depth texels. Only looking at the captures showed either; no numeric check failed.
+- Replacing Elyndra's sky left its material undisposed. Counts did not show it, because equal materials share a program. `elyndra.mjs` now listens for the release.
+- The orbit's grey night side was first blamed on sun shafts. Turning them off changed nothing; the planet's own night terms were too bright.
+- `usedSize` from DevTools leaves out typed arrays: it read 65 MiB where 205 were held. Add `backingStorageSize`.
+
+**Free-resource justification.** No dependency, asset or paid service was added. three.js's own sky example, PMREM environment and reversed depth were weighed; a small analytic sky costs no texture, bake or draw. **Zenith coverage:** reasoned exception, no gameplay changed; Zenith uses the same materials and is covered by the budget scenes. **Plugins:** search only; no generated output.
+
 ## Chandra narrative continuation — 2026-12-30
 
 Draft #536 at `1c9a96c`: deterministic story checks covered all remedies, trust/relationships, the two personal accounts, old/damaged records, save/reload and once-only rewards. Independent Chromium 140 landscape-touch (844×390) fixture `tests/chandra-story-browser.cjs touch` exited 0: explicitly seeded preceding charter, all four new delivery legs via touch stick/look/action, three claims, recovery remedy, +420 credits, Format-2 slot and Continue restored the outcome, zero browser errors. The initial desktop diagnostic completed all new input-driven legs, claims, remedy and stored reward without page errors, but its final `innerText` assertion failed although the visible prompt DOM contained the correct text; the clean fixture asserts actual DOM text and visibility. Combined runtime tree `f9e990fca8f697589cc0c8545a5d40e4993dc7e4`: `chandra-story.mjs`, `chandra-seven.mjs`, `planet-package.mjs` and `saves.mjs` passed. Both clean desktop and landscape-touch new-delivery browser fixtures then exited 0 against the same combined runtime tree, including actual input walking, claim/choice dialogue, saved +420 reward and Continue restoration, zero page errors. Targeted `tests/chandra-story-budget.cjs desktop` and `phone` each passed three fixed views at assembly, landing and factor (prior charter and delivery stage explicitly seeded): desktop maximum 103 draws / 132k triangles / 71 geometries / 33 textures / 149.7 MiB reported unforced JS heap; phone maximum 88 / 119k / 70 / 14 / 168.8 MiB. All under existing `budget.cjs` ceilings; no hardware/frame-rate claim. Exact hosted Integration and Acceptance passed (52878284695); squash merge `5594bdf5` live with four checked production source files matching the tested tree. Existing physical phone, controller, hardware and full ordinary progression to the initial charter remain unverified.

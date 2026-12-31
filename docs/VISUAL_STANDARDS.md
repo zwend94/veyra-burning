@@ -73,6 +73,28 @@ These rules apply to every asset and visual system: existing, imported (listed i
 4. **Recorded evidence.** `QA_REPORT.md` records the captures, measurements and review result. A skipped, unavailable or pending check is recorded as that, never as passed. Screenshots are looked at before any visual improvement is claimed.
 5. **Exceptions.** An asset that cannot meet items 1 to 9 is fixed before merge, or recorded as a documented exception in `ASSET_UTILIZATION.md` with owner approval. An exception never lowers a threshold.
 
+## Shared rendering contract for new art
+
+What a world, building, ship or prop may rely on, and what it must supply. The renderer side is in the [engine guide](ENGINE_GUIDE.md), "Rendering".
+
+| Area | Rule |
+|---|---|
+| Sky | A world with its own sky calls `createPlanetSky` with day, dusk and night colours, cloud and optional ring, and calls `sky.set()` from its `relight()`. No vertex-coloured sky sphere, no sky texture. Fog is `sky.colors.hor`, so the far terrain meets the sky without an edge. |
+| Hour | `relight()` always sets `env.sunDir`, `env.night` and `env.fogCol`, even for a world with one fixed hour. Otherwise haze and reflections keep the last world's. A world with a clock has a night that looks like night. |
+| Ambient and reflections | Use `MeshStandardMaterial` and get them from the sky. Never set `material.envMap` or bake a light colour into a material to fake them. A world without `createPlanetSky` calls `setSkyLight()`. |
+| Roughness and metalness | Physical values: masonry, soil and cloth .8 to 1 and metalness 0; painted plate .5 to .8; bare metal metalness .6 or more; water and glass .05 to .15. |
+| Custom shaders that write `gl_FragColor` | End with `#include <tonemapping_fragment>` and `#include <colorspace_fragment>`. They do nothing inside the pass and keep the colour right when it is off. |
+| Joints, tiles and panels in a shader | Take `fwidth` from the coordinate **before** staggering rows, then stagger. The other order breaks joints into dashes. `node tests/sky-light.mjs` scans every module for it. |
+| Changed shader text | Give the material a new `customProgramCacheKey`. |
+| Shadows | Solid architecture near the player casts and receives. Foliage cards, distant silhouettes, glazing and interiors' small dressing do not cast. |
+| Distance switches | Hide farther out than you show (6% in `farTick`), so standing on the line cannot blink. Swap a detail for a silhouette, never for nothing. |
+| Overlapping surfaces | Keep at least 6 cm between large flat layers, or cut the lower one away. Do not rely on `polygonOffset` alone. |
+| Textures | Mipmaps on, anisotropy 4, colour maps sRGB, data maps linear, power-of-two and no larger than the surface needs at 1:1. |
+| Release | Whatever a world creates it disposes, materials included. `node tests/render-lifecycle.cjs` compares GPU objects lap by lap. |
+| Low | Same colours and brightness as High. `node tests/render-fidelity.cjs` fails a view whose mean brightness differs by more than .03. |
+
+Capture any view set before and after with `node tests/render-fidelity.cjs [name] tiers=0,2,3 out=dir`, or add `phone`. Free tools already proven here (Blender, the Kenney and Quaternius intake, `tools/forge`) come before anything new; see the [free-resource-first policy](../AGENTS.md#free-resource-first-development-policy).
+
 ## How a visual change is judged
 
 1. It is checked at Low, Medium, High and Ultra using `node tests/quality.cjs`. Low, Medium and High retain their stored values. Ultra uses the High authored model family over a longer near-field range, higher orbital map and globe detail, greater skyline detail, a larger shadow map and more post-processing samples. WebGL remains the renderer. Kharuun retains the original 100 m minimum tile near the player at every tier; only distant subdivision, scrub coverage and dust density scale. Native ray checks cover 625 matched samples at each of two terrace and one road viewpoints, with no quality-dependent floor deviation. The authoritative collision/floor function is unchanged, including its pre-existing rendered approximation. Ultra uses the existing verified authored High models without relaxing Cinder or Listening Court resource caps.
