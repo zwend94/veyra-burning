@@ -182,6 +182,9 @@ Each chapter is one job. Titles, hints, step counts and decisions are in `js/sag
 3. *Eleven Years.* The last house shows people what they fear most, and calls it kindness: he saw the lane dark and forty thousand dead, and spent himself preventing it. `vision`: was it true? The answer the book does give: it was a picture of what he would do.
 4. *The Last House.* Old Nuri offers Sor the years (`ending`).
 
+The first Tallow Transfer bearing in *Houses Outside the Clock* reads the completed Lamp Line ending. A lit line keeps the ordinary lamp fix; a dark line requires three chart marks instead of an untrusted light; a false line requires a stationary warning verification. All are one existing campaign step with the same checkpoint and reward. The clock discrepancy and signed evidence are discussed on reaching the transfer house, irrespective of route. The approach reads the prior record without writing new flags; an invalid or absent record uses the original fly-to.
+
+
 **IX. What a Place Inherits** (`heirs`). The bill, and what can be kept.
 1. *Genuine, Mostly.* Stell Orr's stall in the Canopy; Quienna's lens (`con`). 2. *Lamps Are Free.* Ockry (`ockry`).
 3. *Three People With One Piece Each.* Iva has the key. 4. *Light It and Stand in It.* The hour, the wave of arrivals, and everyone still living who was ever carried (`ending`).
