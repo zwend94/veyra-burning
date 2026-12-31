@@ -1,5 +1,9 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Native world materials — PR #540
+
+Four native buildings use approved existing material atlas fittings across twelve tier variants. Native and matched Low desktop/phone plus High desktop checks passed; no geometry, layout, new model or shared registry changes. [Material pipeline](docs/MATERIAL_PIPELINE.md) and QA retain scoped evidence. Exact hosted acceptance pending.
+
 ## Elyndra: Emberstrand Harbour, draft PR #538, 2026-12-30
 
 Branch `claude/elyndra-emberstrand-harbour`. A walk-in harbour settlement east of Cinder Steps with five furnished rooms, six residents and four daily activities ([Elyndra](docs/ELYNDRA.md#emberstrand-harbour--a-working-quay-on-the-volcanic-archipelago), [QA](QA_REPORT.md#emberstrand-harbour-elyndra--2026-12-30)). Elyndra-only code; no shared engine, asset manifest or transport changes. Integration checkpoint: resident talk handles now follow the visible four-rig budget, the real inbound ferry and residence use a unique harbour recovery place with the existing Silent Basin craft pad, and both desktop and touch ferry→Continue tests pass. Combined-main native package, Chandra towns and harbour checks pass. Actual desktop and touch harbour route, delivery, saved receipt/Continue and fourteen fixed resource views pass; matched Low review shows the causeway, quay and interiors replacing open sea. Exact hosted acceptance remains pending; not merged or deployed.

@@ -103,3 +103,5 @@ The final screenshots are labeled by quality. The fixture reports the actual liv
 - A scan's height map normalised to full strength turned painted hull into stucco. Set each family's `relief` from the pictures, not from the recipe.
 - The registry limits WebP textures to 24 KiB, and lossy colour WebP mixes packed channels. Stack them as greyscale.
 - Blender is not installed on the cloud build container, so recipes are baked in plain JavaScript.
+
+The four-world fitting cohort's player-distance material signal is model-specific; the three original sets retain their exact shader behavior and cache keys. Broader scan variation and patina reuse the single existing atlas and preserve masks, original palette and base PBR. See [Low desktop](asset-fidelity/material-world-fittings/low-desktop.jpg), [Low phone](asset-fidelity/material-world-fittings/low-phone.jpg) and [High desktop](asset-fidelity/material-world-fittings/high-desktop.jpg).

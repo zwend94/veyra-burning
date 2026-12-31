@@ -91,13 +91,14 @@ const LIMIT = phone ? { draws: 210, ktris: 1460, geometries: 550, textures: 85, 
       }
       ok(setup.atlas.length && setup.atlas.every(a => a.baked.every(f => a.scanned.includes(f))), 'scanned maps loaded ' + name);
       const capture = async (amount, label) => {
-        const stats = await p.evaluate(async amount => {
+        const result = await p.evaluate(async amount => {
           const { materialDetail } = await import('/js/material-library.js');
           materialDetail.amount.value = amount; VB.draw();
           const i = VB.renderer.info, resources = VB.graphicsResources();
-          return { draws: i.render.calls, ktris: Math.round(i.render.triangles / 1000), geometries: i.memory.geometries, textures: i.memory.textures, heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null, estimatedBytes: resources.estimatedBytes, unknownTextures: resources.unknownTextures };
+          return { png: VB.renderer.domElement.toDataURL('image/png').split(',')[1], draws: i.render.calls, ktris: Math.round(i.render.triangles / 1000), geometries: i.memory.geometries, textures: i.memory.textures, heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null, estimatedBytes: resources.estimatedBytes, unknownTextures: resources.unknownTextures };
         }, amount);
-        await p.screenshot({ path: path.join(__dirname, 'shots', `${tag}-material-${name}${world ? '-q'+tier : ''}-${label}.png`) });
+        const { png, ...stats } = result;
+        fs.writeFileSync(path.join(__dirname, 'shots', `${tag}-material-${name}${world ? '-q'+tier : ''}-${label}.png`), Buffer.from(png, 'base64'));
         return stats;
       };
       const before = await capture(0, 'before'), after = await capture(1, 'after');
