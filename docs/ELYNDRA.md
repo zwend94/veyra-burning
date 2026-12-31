@@ -104,6 +104,9 @@ The existing Cinder practice hall becomes a monumental basalt nave: tall double-
 
 After The Heat Between, the contemporary paired Cinder observation is a genuine daily local activity: physically read eastern markers, compare the western chime, then file a separate local interpretation of discipline or attention. Reward is bounded once per UTC day at 35 XP, with earned Iren relationship, persistent observations, original heat settlement preserved and no new Hush ability or ancient conclusion. Three actual new interact handles and chart guidance reuse existing systems.
 
+The paired observation now gives Iren’s existing Basin Accord context, explains both methods and the distinct contemporary discipline/attention interpretations, preserves the observed method in the earned journal, and acknowledges the actual saved interpretation during same-day and later return visits. Objectives identify the existing eastern court, western chime and sheltered register; expired displayed choices cannot affect a new date, replacement record or departed scene. The optional existing one-daily 35 XP reward, first relationship event, original choice IDs and Format-2 state are unchanged; neither interpretation grants Hush power or historical knowledge.
+
+
 Deterministic native `elyndra.mjs` passed exact old campaign/charter/compact/shift state, four real model leases mounted/returned, chime collision and actual body paths, both previous and new saved state, bounded reward and relationship. Unchanged static peak 113,728 triangles / 13 minimum draws (existing ceiling <145k/<35); module checker 284 passed. Matching affected fixed-camera and ordinary desktop/mobile actual evidence are still pending; no claim of complete or deployed.
 
 ## Geography-first reconstruction — native archipelago and field expeditions (stacked candidate)
