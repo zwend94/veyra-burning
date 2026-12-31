@@ -464,6 +464,41 @@ export function updatePlayer(dt) {
   else foot(dt);
   surfaceFor(G.zone)?.fence?.(G.veh ? G.veh.pos : P.body.p);
 }
+// The captain is physically seated on the moving deck. Keep the normal
+// player rig under the scene root so deck.world handles its world transform.
+const seatHip = V3();
+export function seatCapitalPlayer(pose, dt = 0) {
+  if (!pose || !rig) return false;
+  if (rig.parent !== G.sceneRoot) G.sceneAdd(rig);
+  P.body.p.copy(pose.approach); P.body.v.set(0, 0, 0); P.vel.set(0, 0, 0);
+  P.pos.copy(pose.eye); P.yaw = pose.yaw; P.camYaw = pose.yaw + Math.PI;
+  rig.rotation.set(0, pose.yaw, 0); rig.visible = true;
+  const j = rig.userData.j;
+  if (j?.gun) j.gun.visible = false;
+  if (j?.blade) j.blade.visible = false;
+  // Finish the pose before fitting the animated, scaled figure to the cushion.
+  if (rig.userData.a) rig.userData.a.sit = 1;
+  animatePerson(rig, { sit: true, speed: 0 }, dt);
+  const root = j?.hips?.parent;
+  if (root) {
+    // The authored hips joint is directly under the scaled character root.
+    // Compute the local offset without traversing the scene or allocating.
+    seatHip.copy(j.hips.position).multiply(root.scale).applyQuaternion(root.quaternion)
+      .add(root.position).multiply(rig.scale).applyQuaternion(rig.quaternion);
+    rig.position.copy(pose.seat).sub(seatHip);
+  } else rig.position.copy(pose.seat).setY(pose.seat.y - .53);
+  return true;
+}
+export function releaseCapitalPlayer(pose) {
+  if (!rig) return;
+  if (rig.userData.a) rig.userData.a.sit = 0;
+  animatePerson(rig, { speed: 0 }, .1);
+  if (pose) {
+    placePlayer(pose.approach.x, pose.approach.y, pose.approach.z, pose.yaw);
+    rig.position.copy(P.body.p);
+  }
+  rig.visible = true;
+}
 export function placePlayer(x, y, z, yaw) { P.leap = null; P.orbitalFootDeck = null; P.body.p.set(x, y + .05, z); P.body.v.set(0, 0, 0); P.yaw = yaw; P.camYaw = yaw + Math.PI; P.camPitch = -.08; P.pos.set(x, y + 1.1, z); camS.y = y; if (rig.parent !== G.sceneRoot) G.sceneAdd(rig); rig.rotation.set(0, yaw, 0); rig.visible = true; }
 export function hardFoot() { report = null; P.orbitalFootDeck = null; auto = null; G.skip = null; if (G.veh) { const v = G.veh; v.parked = true; v.group.visible = true; if (v.ground) { v.vel.set(0, 0, 0); v.thr = 0; sync(v); setBox(v); } for (const f of v.flames) f.scale.setScalar(.001); } G.veh = null; G.mode = 'foot'; setCockpit(false); audio.engine(false); }
 export { sync, setBox };

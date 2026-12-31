@@ -30,8 +30,10 @@ function measured(id,instance,wheels,half,bodyHeight) {
   if(!mesh.isMesh)return;
   const g=mesh.geometry,a=g.attributes.position.array;
   assert.ok(a.every(Number.isFinite),id+' finite geometry');
-  h.update(Buffer.from(a.buffer,a.byteOffset,a.byteLength));
-  triangles+=(g.index?.count||g.attributes.position.count)/3;draws++;
+  // Expanded source hash and triangles still count all rendered instances.
+  const n=mesh.isInstancedMesh?mesh.count:1;
+  for(let i=0;i<n;i++)h.update(Buffer.from(a.buffer,a.byteOffset,a.byteLength));
+  triangles+=n*(g.index?.count||g.attributes.position.count)/3;draws++;
   if(!seen.has(g)){seen.set(g,0);g.addEventListener('dispose',()=>seen.set(g,seen.get(g)+1));}
  });
  const hash=h.digest('hex');
@@ -98,7 +100,7 @@ for(const [q,[oldHash,tris,bytes]] of oldNomad.entries()){
  if(q>=1){let seatedHatch=0;for(let i=0;i<verts.count;i++){const x=Math.abs(verts.getX(i)),y=verts.getY(i),z=verts.getZ(i);if(x>.15&&x<.67&&z>1.0&&z<1.9&&Math.abs(y-.633)<.001)seatedHatch++;}assert.ok(seatedHatch>=8,'sample covers sit into tray floor rather than float above it');}
  const actual=measured('registered Nomad',instance,nomadAxles,nomad.spec.half,nomad.spec.parkHeight);
  assert.equal(actual.hash.slice(0,12),results.nomad[q].sha);assert.notEqual(actual.hash.slice(0,12),oldHash);
- assert.deepEqual([actual.triangles,actual.draws,actual.bytes],[tris,6,bytes],'exact old native Nomad cost');
+ assert.deepEqual([actual.triangles,actual.draws,actual.bytes],[tris,3,bytes],'unchanged Nomad triangles and geometry bytes with three draws');
  for(const [a,e] of [[b.min.toArray(),[-1.42,-.7625,-2.35]],[b.max.toArray(),[1.42,2.005,2.35]]])assert.ok(a.every((v,i)=>Math.abs(v-e[i])<.0001),'exact old Nomad major envelope');
 }
 console.log('PT031 Nomad raised tapered survey tray, exact native cost and body envelope preserved');
@@ -116,7 +118,7 @@ for(const [q,[oldHash,tris,bytes,top]] of oldTitan.entries()){
   assert.ok(coverBase>=8,'roof sample covers touch 1.570 top cap');}
  const actual=measured('registered Titan',instance,titanAxles,titan.spec.half,titan.spec.parkHeight);
  assert.equal(actual.hash.slice(0,12),results.titan[q].sha);assert.notEqual(actual.hash.slice(0,12),oldHash);
- assert.deepEqual([actual.triangles,actual.draws,actual.bytes],[tris,8,bytes],'exact old native Titan cost');
+ assert.deepEqual([actual.triangles,actual.draws,actual.bytes],[tris,3,bytes],'unchanged Titan triangles and geometry bytes with three draws');
  for(const [a,e] of [[b.min.toArray(),[-1.64,-.9425,-2.7082033]],[b.max.toArray(),[1.64,top,2.7082033]]])assert.ok(a.every((v,i)=>Math.abs(v-e[i])<.0001),'exact old Titan tier envelope');
 }
 console.log('PT031 Titan real tapered expedition enclosure and elevated lockers, exact native cost and bounds, other six hashes unchanged');
@@ -137,3 +139,22 @@ for(const [id,color] of rows.concat([['nomad',null],['titan',null]])){
  assert.equal(model.setVisualQuality(0),false,id+' disposed model cannot recreate');
 }
 console.log('PASS seven existing ground models live quality swap, wheel and group identity, exact disposal');
+
+// Real factory instance transforms exactly reproduce original six/four wheel
+// meshes, including animated matrix and material/geometry shader inputs.
+for(const id of ['nomad','titan']){
+ const def=groundFor('kharuun',id),model=def.build(),batch=model.wheelBatch;
+ const actual=new THREE.Matrix4(),expected=new THREE.Object3D(),radius=id==='titan'?.68:.58;
+ assert.equal(batch.count,model.wheels.length);assert.equal(batch.material,(await import('../js/core.js')).mats.hull);
+ assert.equal(batch.castShadow,false);assert.equal(batch.receiveShadow,true);
+ assert.equal(batch.instanceMatrix.array.byteLength,batch.count*16*4);
+ assert.ok(batch.boundingSphere.radius>=Math.max(...model.wheels.map(w=>w.position.length()))+batch.geometry.boundingSphere.radius+batch.geometry.boundingSphere.center.length());
+ assert.ok(model.wheels.every(w=>w.children.length===0));
+ function exact(spin){for(const [i,w] of model.wheels.entries()){
+  expected.position.copy(w.position);expected.rotation.set(spin,0,Math.PI/2);expected.updateMatrix();batch.getMatrixAt(i,actual);
+  assert.ok(actual.elements.every((v,j)=>Math.abs(v-expected.matrix.elements[j])<1e-6),id+' instance matches original clone transform');
+ }}
+ exact(0);def.animate(model,12,.25);exact(-3/radius);
+ let disposed=0;batch.addEventListener('dispose',()=>disposed++);model.dispose();model.dispose();assert.equal(disposed,1);
+}
+console.log('PASS Nomad and Titan batched wheels preserve transforms, animation, material, shadow policy and dispose once');

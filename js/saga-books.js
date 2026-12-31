@@ -8,10 +8,10 @@ const chapter = (title, act, hint, steps, reward) => Object.freeze({ title, act,
 const book = b => Object.freeze({ record: false, sum: {}, ...b });
 export const BOOKS = Object.freeze([
   book({ id: 'lanterns', title: 'Lantern Section', giver: 'odessa', needs: ['cv'],
-    call: ['Odessa', 'A woman called Alis Denn is asking for the pilot who found the New Hope. She has one tender and four people nobody wanted. She says you will fit in.'],
+    call: ['Odessa', 'Three wrecks since the New Hope came in. Zenith is holding the next filter shipment until somebody checks the lane. Alis Denn has a tender and is asking for you. Come by Halden.'],
     hint: 'Ships are wrecking on lanes that were safe last year. Fly lead for the rescue wing nobody funded.',
     chapters: [
-      chapter('Everyone Else’s Second Choice', 'Lantern Section, chapter 1', 'Meet Alis Denn at the Zenith and gather the four pilots every other wing turned down', 6, 450),
+      chapter('Everyone Else’s Second Choice', 'Lantern Section, chapter 1', 'Read the wreck reports at Zenith and gather a rescue wing so the filter ships can fly again', 6, 450),
       chapter('One Light Late', 'Lantern Section, chapter 2', 'A wreck on a safe lane, and one buoy that blinks a fraction late', 6, 500),
       chapter('A Lamp Tender Goes Out Quietly', 'Lantern Section, chapter 3', 'Pass for a wrecker’s hand and follow the man who sells false light', 7, 550),
       chapter('What Perr Knew', 'Lantern Section, chapter 4', 'Someone in the section learnt his signals from the man you are hunting', 6, 550),

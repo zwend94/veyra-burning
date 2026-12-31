@@ -165,6 +165,17 @@ async function readBook(id) {
   assert(all.verbs.size >= (b.record ? 4 : 6), `${id}: only ${[...all.verbs]}`); assert(all.zones.size >= (b.record ? 2 : 3), `${id}: only in ${[...all.zones]}`);
   ok(`${id}: ${b.chapters.length} chapters read ${width * (2 + 2 * lost.length)} times, ${all.words.size} different lines, every answer given, ${all.verbs.size} kinds of step in ${all.zones.size} zones`);
 }
+if (!only || only === 'lanterns') {
+  const mod = (await imp('saga-lanterns.js')).default;
+  const { offer } = mod({});
+  const terms = offer.slice(0, -1).filter(p => p[3]);
+  for (const resolution of [...CV.RESOLUTIONS, null]) {
+    const ctx = { flags: { convergence: cvDone({}, resolution) }, book: 'lanterns' };
+    assert.equal(S.nextKind(ctx.flags, ctx.book), 'sg_lanterns1');
+    assert.equal(terms.filter(p => S.fits(p[3], ctx)).length, resolution ? 1 : 0);
+  }
+  ok('Lantern briefing acknowledges each passage resolution and opens on older saves without one');
+}
 for (const id of only ? [only] : WRITTEN) await readBook(id);
 if (!only) for (const id of WRITTEN) for (const n of BOOK[id].needs) assert(n === 'cv' || WRITTEN.includes(n), `${id} is open but ${n}, which it needs, is not written`);
 assert(isSagaKind('sg_lull1') && !isSagaKind('sg_nowhere1') && locate('sg_lull2').n === 1);
