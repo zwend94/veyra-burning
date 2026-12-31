@@ -7,6 +7,7 @@ const { open } = require('./lib.cjs');
   const [browser, p] = await open({
     ...(touch ? { w: 844, h: 390, touch: true, tap: true } : { w: 1280, h: 800, freePointer: true }),
     init: [() => {
+      if (localStorage.getItem('veyra-burning-2-slot1')) return;
       localStorage.setItem('veyra-burning-2-slot1', JSON.stringify({
         v: 2, story: 99, credits: 5000000, last: 'owned-capital-berth', lastZone: 'space',
         ship: 'kestrel', owned: ['kestrel', 'stiletto', 'mule', 'heron', 'vanguard', 'phantom', 'spectre', 'sovereign'],
@@ -38,6 +39,7 @@ const { open } = require('./lib.cjs');
         decks: Object.fromEntries(Object.entries(hulls).map(([ref, kit]) => [ref, kit.wing || []])) };
     });
     await p.evaluate(() => VB.G.api.hangar('squadron'));
+    await p.waitForTimeout(400);
     await p.sim(.7);
     await p.evaluate(() => { window.testHangarFlag = VB.G.armada.flag; });
     assert.ok(await p.evaluate(() => Boolean(window.testHangarFlag)));
@@ -96,8 +98,20 @@ const { open } = require('./lib.cjs');
     assert.deepEqual(recovered.owned, before.owned);
     const saved = await p.evaluate(() => JSON.parse(localStorage.getItem('veyra-burning-2-slot1')));
     assert.deepEqual(saved.flags.capitalCommand.hulls.ark.wing, recovered.decks.ark);
+    await p.reload();
+    await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, {polling:150,timeout:90000});
+    const again = p.getByRole('button', {name:'Continue',exact:true});
+    await (touch ? again.tap() : again.click());
+    await p.waitForFunction(() => VB.G.zone === 'space' && VB.G.mode === 'foot', null, {polling:150,timeout:90000});
+    await p.settleScene();
+    const restored = await record();
+    assert.deepEqual(restored.decks, recovered.decks);
+    assert.deepEqual([...restored.owned].sort(), [...recovered.owned].sort());
+    assert.equal(restored.credits, recovered.credits);
+    assert.equal(restored.ship, 'stiletto');
+    assert.equal(restored.decks.ark.find(r=>r.id===pilot).hp, .83);
     assert.equal(p.errs.length, 0);
-    console.log('PASS eight fighters commissioned through the hangar, individual transfer, player sortie, dock and save');
+    console.log('PASS ordinary owned-berth Continue, eight fighter assignments, live hull reuse, transfer, sortie, recovery, damage and real Continue');
   } finally {
     await browser.close();
   }

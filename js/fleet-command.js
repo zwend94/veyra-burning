@@ -118,7 +118,6 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     syncLinked(remaining > 0 ? { kind: 'loss', faction, unit, count: 1 } : undefined, v.missionSlot);
     return true;
   }
-
   function wingHome(v, rec) { if (v.ref != null && current()) C.fighterOut(state, v.ref, rec.id, false, rec.hp); }
   function wingLost(v, rec, persist = true) {
     if (v.ref == null || !current() ||
