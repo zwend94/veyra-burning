@@ -92,6 +92,10 @@ Native coverage uses the normal fleet commander and combat loop. A manually fire
 
 Native Waterline covers losing the picket leader, leaving its projection, a Format-2 Continue, and facing two surviving hostiles without charging the original loss again. The terminal Hadda withdrawal preserves the Dominion outcome and gives no convoy reward. Existing pickup, flight, infantry, Titan and receipt routes remain separate browser acceptance cases.
 
+### Independent naval screen
+
+The native fleet controller projects a relief cutter and an inspection cutter alongside the fighter picket within its Low hull cap. The native test confirms actual gun damage, tactical hold fire, disposal and absence of any ownership grant or fleet reward. Fighter picket victory allows remaining cutters to withdraw and keeps Condenser Mast in the same battle. End-to-end software and hardware performance evidence for this increment remains open.
+
 ## Waterline atmospheric corridor
 
 The native operation fixture projects one Dominion interceptor and one Kindling gunship in the high approach after breaking the picket. It verifies that fleet priority transfers to the gunship, an interceptor loss changes the shared fighter count and corridor ownership, the ground squad replaces the airborne projection on landing, and an earlier Format-2 record gains the authored corridor. The strategy fixture verifies that air control permits deliveries through a captured landing zone. A separate staged post-picket Ashwater checkpoint now passes `tests/kharuun-operation-air-navigation.cjs` on desktop and the 844×390 software touch profile: one ordinary chart waypoint (no taxi), ordinary boarding, and controlled ascent/approach to the 340 m corridor. Desktop / touch arrived within 145.9 / 149.4 m at 240.3 / 244.0 m altitude after 6.5 / 6.8 simulated seconds; zero page errors. No actual victory in the new phase or physical-device performance is claimed.

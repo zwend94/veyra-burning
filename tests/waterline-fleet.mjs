@@ -99,3 +99,33 @@ assert.equal(get().winner, 'dominion');
 assert.deepEqual(r.gains, []);
 done(r);
 console.log('PASS linked Waterline flagship battle, bounded hulls, Format-2 damage, reload, once-only losses, handoff to picket and retreat');
+
+// Projecting allied captains uses the same guns and hull limit, without an
+// owned fleet, a player flagship, or a capital command/ownership grant.
+r = open();
+f = r.fleet;
+delete G.flags.capitalFleet;
+r.facility.sync(orbit);
+G.mode = 'fly';
+r.step();
+const anchor = G.player.pos.clone();
+const screen = f.projectScreen(DISPATCH, anchor, [
+  { slot: 'ally', model: 'sentinel', name: 'Relief cutter', friendly: true, offset: [-500, 0, 50] },
+  { slot: 'foe', model: 'sentinel', name: 'Inspection cutter', friendly: false, offset: [500, 0, 50] },
+]);
+assert.ok(screen);
+const [ally, enemy] = screen.roster.map(row => row.vessel);
+assert.equal(f.flag, null);
+assert.equal(f.projectScreen(DISPATCH, anchor, []), screen);
+assert.ok(f.battle.vessels.length <= 7);
+screen.holdFire(true);
+r.sim(2);
+assert.ok(ally.hold && !enemy.hold);
+screen.holdFire(false);
+assert.ok(r.sim(30, () => enemy.by === ally && enemy.faces.some(hp => hp < enemy.faceMax)));
+screen.dispose();
+assert.ok(ally.gone && enemy.gone);
+assert.equal(G.flags.capitalFleet, undefined);
+assert.deepEqual(r.gains, []);
+done(r);
+console.log('PASS independent naval screen uses live allied guns, tactical hold and scoped disposal without granting ownership');

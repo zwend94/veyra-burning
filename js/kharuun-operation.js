@@ -26,11 +26,15 @@ const groundAt = (x, z) => V3(x, height(x, z), z);
 const groundPoint = groundAt(SITES.mast.x + 28, SITES.mast.z + 25);
 const groundRadio = groundAt(groundPoint.x + 48, groundPoint.z - 11);
 const LOCAL_SLOTS = {
-  picket: ['picket-leader', 'picket-one', 'picket-two', 'escort-one', 'escort-two'],
+  picket: ['picket-leader', 'picket-one', 'picket-two', 'escort-one', 'escort-two', 'relief-cutter', 'inspection-cutter'],
   'air-lane': ['interceptor', 'gunship'],
   mast: ['trooper', 'officer', 'marksman', 'baton', 'relief-infantry'],
 };
 const FRONT_OBJECTIVE = { orbit: 'picket', atmosphere: 'air-lane', ground: 'mast' };
+const RELIEF_SCREEN = [
+  { model: 'sentinel', name: 'Relief cutter Open Well', friendly: true, offset: [-780, 45, 510], slot: 'relief-cutter' },
+  { model: 'sentinel', name: 'Inspection cutter Quota', friendly: false, offset: [920, 45, 360], slot: 'inspection-cutter' },
+];
 const LABELS = {
   engage: ['Engage nearby opposition', 'Use local targets of opportunity.'],
   priority: ['Prioritize the picket leader', 'The screen concentrates fire on the command fighter.'],
@@ -83,7 +87,7 @@ export function createWaterlineOperation({
   mountFrigate = mountWaterlineFrigate, journalNote = note,
 } = {}) {
   let force = [], briefing = null, capture = null, orders = null, flags = null, elapsed = 0;
-  let projection = null, engaged = false, frigate = null;
+  let projection = null, engaged = false, frigate = null, screen = null;
   const def = () => militaryOperation(DISPATCH);
   const record = () => state.flags?.militaryOperations?.[DISPATCH];
   const active = () => !!record() && !record().ended;
@@ -106,7 +110,9 @@ export function createWaterlineOperation({
     return true;
   }
   function clearForce() {
-    if (force.length) state.api.removeEnts(force.map(row => row.actor));
+    if (force.length) state.api.removeEnts(force.filter(row => row.unit !== 'escort').map(row => row.actor));
+    screen?.dispose();
+    screen = null;
     force = [];
     projection = null;
     engaged = false;
@@ -228,6 +234,7 @@ export function createWaterlineOperation({
     if (!projection) return;
     const front = projection === 'atmosphere' ? 'orbit' : projection;
     const order = battle.orders?.[front] ?? 'engage';
+    screen?.holdFire(order === 'hold');
     const leader = force.find(row => row.actor.waterlineLeader && row.actor.alive)?.actor;
     for (const { actor, faction } of force) {
       if (faction !== BLUE || !actor.alive) continue;
@@ -292,6 +299,13 @@ export function createWaterlineOperation({
         { t: 'Close orders' },
       ]),
     });
+  }
+  const pilotOrders = () => ready() && active() && record().pathway === 'pilot' &&
+    state.mode === 'fly' && state.zone === def()?.orbit && record().objectives.picket !== BLUE;
+  function openPilotOrders() {
+    if (!pilotOrders()) return false;
+    tacticalStatus('orbit', pilotOrders);
+    return true;
   }
   function syncGroundOrders() {
     if (!active() || theater() !== 'ground' || record().objectives.picket !== BLUE || record().objectives.mast === BLUE) {
@@ -374,6 +388,14 @@ export function createWaterlineOperation({
     }
   }
   function spawnOrbit(battle) {
+    if (battle.pathway === 'pilot' && state.armada) {
+      const nearby = RELIEF_SCREEN.filter(ship => surviving(battle, 'picket', [ship.slot],
+        battle.strength[ship.friendly ? BLUE : RED].escort).length);
+      if (nearby.length) {
+        screen = state.armada.projectScreen(DISPATCH, orbitPoint, nearby);
+        for (const { vessel, slot } of screen?.roster || []) add(vessel, vessel.faction === 'player' ? BLUE : RED, 'escort', slot);
+      }
+    }
     spawnAirGroup(battle, 'picket', RED, [
       { slot: 'picket-leader', ship: 'halberd', spread: 0, skill: .4, name: 'Waterline picket leader' },
       ...['picket-one', 'picket-two'].map(slot => ({ slot, ship: 'lancet', spread: 85, skill: .35 })),
@@ -399,7 +421,8 @@ export function createWaterlineOperation({
       add(actor, BLUE, 'infantry', 'relief-infantry');
     }
   }
-  const losses = () => force.filter(row => !row.recorded && !row.actor.alive && !row.actor.removed);
+  const lost = row => !row.actor.alive || row.unit === 'escort' && row.actor.struck;
+  const losses = () => force.filter(row => !row.recorded && lost(row) && !row.actor.removed);
   const lossEvent = ({ faction, unit, slot }) => ({
     kind: 'loss', faction, unit, count: 1, slot, objective: FRONT_OBJECTIVE[projection],
   });
@@ -494,14 +517,19 @@ export function createWaterlineOperation({
     const events = losses().map(lossEvent);
     const patrol = projection === 'orbit' ? 'picket' : projection === 'atmosphere' ? 'air-lane' : null;
     if (patrol && engaged && battle.objectives[patrol] !== BLUE &&
-        !force.some(row => row.faction === RED && row.actor.alive)) {
+        !force.some(row => row.unit === 'fighter' && row.faction === RED && row.actor.alive)) {
       events.push({ kind: 'capture', faction: BLUE, objective: patrol });
     }
     elapsed += dt;
     if (events.length || elapsed >= TURN_SECONDS) {
       if (apply(projection ?? (front === 'atmosphere' || front === 'orbit' && state.armada?.action?.phase === 'fight' ? front : null), events)) {
         if (elapsed >= TURN_SECONDS) elapsed = 0;
-        for (const row of force) if (!row.actor.alive) row.recorded = true;
+        for (const row of force) if (lost(row)) row.recorded = true;
+        if (patrol === 'picket' && screen && record().objectives.picket === BLUE) {
+          screen.dispose();
+          screen = null;
+          force = force.filter(row => row.unit !== 'escort');
+        }
       }
     }
     syncCapture(record());
@@ -546,7 +574,7 @@ export function createWaterlineOperation({
     return { id: 'waterline-air-lane', name: 'Waterline air corridor', x: p.x, y: p.y, z: p.z, p,
       layer: 'surface', kind: 'place', noTaxi: true, blurb: 'Clear the interceptor to open an air route for ground reinforcements.' };
   };
-  return { update, tickFlagship, unload, marker, objective, commanderOptions, capitalContact, airContact };
+  return { update, tickFlagship, unload, marker, objective, commanderOptions, pilotOrders, openPilotOrders, capitalContact, airContact };
 }
 
 export const waterline = createWaterlineOperation();
