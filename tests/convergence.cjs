@@ -85,10 +85,18 @@ require('./lib.cjs').run(async p => {
   const handoff = await p.evaluate(async refuse => {
     const { G, missions } = VB;
     const offer = missions.journal().available.find(o => o.id === 'offer:sg_lanterns1');
-    const keptOpen = await W.press('Lantern Section');
-    const briefed = await W.press('Who is asking for me');
-    const heardResolution = await W.press(refuse ? 'Who will go anyway' : 'Who has a tender');
-    const accepted = await W.press('I will go and meet her');
+    const pressWhenReady = async label => {
+      // The open offer lazy-loads the book. A streamed city can still be settling while it arrives.
+      for (let i = 0; i < 80; i++) {
+        if (await W.press(label)) return true;
+        await W.wait(50);
+      }
+      return false;
+    };
+    const keptOpen = await pressWhenReady('Lantern Section');
+    const briefed = await pressWhenReady('Who is asking for me');
+    const heardResolution = await pressWhenReady(refuse ? 'Who will go anyway' : 'Who has a tender');
+    const accepted = await pressWhenReady('I will go and meet her');
     for (let i = 0; i < 40 && !missions.jobStep()?.real; i++) { await W.wait(50); W.run(.1); }
     const mark = W.mark();
     return {
