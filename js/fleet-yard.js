@@ -14,7 +14,12 @@ export function squadronPage(body, view, pl, done, pilotHere) {
   const flag = activeCapital(G); $('h3', '', body, 'Squadron');
   if (!flag) return void $('p', 'note', body, 'You have no capital ship. A shipyard sells the first one from its Shipyard page.');
   const fighting = !!(G.armada?.hot || G.armada?.action), yard = fighting ? null : pl, c = C.capitalCommand(G), sailing = new Set(C.sailingEscorts(G).map(e => e.id)), store = C.capitalSupply(G), room = C.escortRoom(G).filter(r => r.cap);
-  const act = (parent, text, key, f, off) => { const b = button(parent, text, 'btn small', key, () => { if (!b.disabled) done(f()); }); b.disabled = !!off || fighting; return b; };
+  const act = (parent, text, key, f, off, refresh = 'fleet') => {
+    const b = button(parent, text, 'btn small', key, () => { if (!b.disabled) done(f(), refresh); });
+    b.disabled = !!off || fighting;
+    return b;
+  };
+  const flightDeck = (parent, text, key, f, off) => act(parent, text, key, f, off, 'wings');
   $('p', 'note', body, `${fighting ? 'Your ships are fighting. Assignments and fittings are locked. ' : ''}Flagship in ${capitalOrbitName(capitalLocation(G))}. ${room.length ? 'Escort places: ' + room.map(r => `${r.label.toLowerCase()} ${r.used} of ${r.cap}`).join(', ') + '.' : `A ${C.tierLabel(CAPITAL_HULLS[flag].tier).toLowerCase()} commands no escorts.`}`);
   const s = $('div', 'card', body), sb = $('b', '', s); $('span', '', sb, 'Fleet stores'); $('span', '', sb, `${Math.round(store.now)} of ${store.room}`);
   $('small', '', s, `A capital passage uses ${C.passageSupply(G)}. Battles use them too.`);
@@ -64,8 +69,8 @@ export function squadronPage(body, view, pl, done, pilotHere) {
       const actions = $('div', 'sw', line);
       if (f.craft && pilotHere.can(ref, f))
         button(actions, 'Bring to flight deck', 'btn small', 'pilot-' + f.id, () => { pilotHere.activate(f.craft); done(null); });
-      if (f.craft) act(actions, 'Decommission fighter', 'decom-' + f.id, () => C.decommissionFighter(G, ref, f.id), f.out);
-      else if (yard) act(actions, 'Sell fighter', 'sell-fighter-' + f.id, () => C.sellFighter(G, ref, f.id, yard), f.out);
+      if (f.craft) flightDeck(actions, 'Decommission fighter', 'decom-' + f.id, () => C.decommissionFighter(G, ref, f.id), f.out);
+      else if (yard) flightDeck(actions, 'Sell fighter', 'sell-fighter-' + f.id, () => C.sellFighter(G, ref, f.id, yard), f.out);
       const destinations = refs.filter(other => {
         if (other === ref) return false;
         const dest = C.vesselKit(c, other);
@@ -75,7 +80,7 @@ export function squadronPage(body, view, pl, done, pilotHere) {
         const label = $('label', '', actions, 'Destination hangar'), select = $('select', '', label);
         select.disabled = fighting;
         destinations.forEach((dest, i) => { $('option', '', select, C.vesselName(G, dest)).value = String(i); });
-        act(actions, 'Transfer fighter', 'transfer-fighter-' + f.id, () => C.moveFighter(G, ref, destinations[Number(select.value)], f.id));
+        flightDeck(actions, 'Transfer fighter', 'transfer-fighter-' + f.id, () => C.moveFighter(G, ref, destinations[Number(select.value)], f.id));
       }
     }
     if (cap) {
@@ -83,13 +88,13 @@ export function squadronPage(body, view, pl, done, pilotHere) {
       if (eligible.length) {
         const row = $('div', 'sw', card), label = $('label', '', row, 'Owned fighter'), select = $('select', '', label);
         eligible.forEach(k => { $('option', '', select, VEH[k].name).value = k; });
-        act(row, 'Commission existing fighter', 'commission-fighter-' + ref, () => C.commissionFighter(G, ref, select.value));
+        flightDeck(row, 'Commission existing fighter', 'commission-fighter-' + ref, () => C.commissionFighter(G, ref, select.value));
       }
       if (yard) {
         const shop = $('div', 'sw', card);
         for (const [k, r] of Object.entries(C.FIGHTER_ROLES)) {
           const o = C.fighterOffer(G, ref, k, yard);
-          act(shop, `${short(r.name)} (${cr(r.price)})`, 'buy-' + k, () => C.buyFighter(G, ref, k, yard), !o.ok).title = o.why || r.note;
+          flightDeck(shop, `${short(r.name)} (${cr(r.price)})`, 'buy-' + k, () => C.buyFighter(G, ref, k, yard), !o.ok).title = o.why || r.note;
         }
       }
     } else $('small', '', card, 'This class carries no fighters of its own.');

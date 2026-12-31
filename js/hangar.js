@@ -280,7 +280,17 @@ export function openHangar(tab = 'fleet') {
   // The live squadron is written down before anything changes and read again afterwards.
   function squadron() {
     G.armada?.keep();
-    squadronPage(body, view, pl, r => { if (r) { audio.sfx(r.ok ? 'buy' : 'deny'); if (r.ok) { G.armada?.reread(); G.api.save(); } else if (r.why) ui.toast(r.why, 'info'); } draw(); }, { can: onDeck, activate: k => { activate(k); view.sel = k; } });
+    squadronPage(body, view, pl, (r, refresh) => {
+      if (r) {
+        audio.sfx(r.ok ? 'buy' : 'deny');
+        if (r.ok) {
+          if (refresh === 'wings') G.armada?.syncWings();
+          else G.armada?.reread();
+          G.api.save();
+        } else if (r.why) ui.toast(r.why, 'info');
+      }
+      draw();
+    }, { can: onDeck, activate: k => { activate(k); view.sel = k; } });
   }
   function garage() {
     const g = Cars.garage(), v = Cars.waiting(), done = (ok, words) => { audio.sfx(ok ? 'buy' : 'deny'); if (ok) { G.api.save(); if (words) ui.toast(words, 'good'); } draw(); };
