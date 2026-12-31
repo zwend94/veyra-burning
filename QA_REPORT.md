@@ -84,6 +84,9 @@ The combined runtime tree 463f2f68 reconciles all seven dependent Codex slices a
 
 The native operation suite verifies Hadda's decline and postpone choices, independent enrollment, stale callbacks, duplicate entry through the flagship, reassignment after the orbital picket and one receipt. The shared save suite and strategic fixtures pass. The commander is Warden Hadda Roun, at the existing Ashwater well after The Dry Line closes. No existing water-account choices or cast placements change.
 
+
+A local combined software desktop candidate completed the continuous independent route from Hadda with no owned flagship. It passed the picket, atmospheric transit and combat, infantry, relief Titan capture, same-craft orbital extraction to Dry Measure, return to Ashwater and Hadda's once-only receipt. The Format-2 slot kept the settlement and credits. Low snapshots reached 242.26 MiB after the picket, above the 200 MiB target and below the existing 245 MiB ceiling. The visit at Dry Measure measured 173.62 MiB. Touch replay, full owned-flagship route and physical-device evidence remain open.
+
 ### Waterline flagship blockade
 
 Native coverage uses the normal fleet commander and combat loop. A manually fired primary volley damages shields. Subsequent verified cases cover subsystem damage, a Format-2 round trip, interrupted-orbit recovery, one registered hostile loss, control of the blockade without prematurely taking the picket, and retreat. Ordinary software desktop and 844×390 touch runs exercised the existing bridge dispatch, plot and helm, then landed a manual volley against Impound Writ. Full NPC-to-receipt and physical-device acceptance remain open.

@@ -3,20 +3,22 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { open } = require('./lib.cjs');
-const phone = process.argv.includes('phone');
+const phone = process.argv.includes('phone'), hadda = process.argv.includes('hadda');
+const seed = {
+  v: 2, story: 99, step: 0, last: hadda ? 'ashwater' : 'owned-capital-berth', lastZone: hadda ? 'kharuun' : 'kharuun-orbit',
+  ship: 'kestrel', owned: ['kestrel'], flags: {
+    orbit: 1, flown: 1, kharuun: { step: 5, choice: 'cut' },
+    ...(!hadda ? { capitalFleet: { owned: { sentinel: { owned: true } }, active: 'sentinel', zone: 'kharuun-orbit' } } : {}),
+  },
+};
 
 (async () => {
-  const [browser, page] = await open({ w: phone ? 844 : 1280, h: phone ? 390 : 800, touch: phone, tap: phone, freePointer: true, init: [() => {
-    if (localStorage.getItem('veyra-burning-2-slot1')) return;
-    localStorage.setItem('veyra-burning-set', JSON.stringify({ quality: 0 }));
-    localStorage.setItem('veyra-burning-2-slot1', JSON.stringify({
-      v: 2, story: 99, step: 0, last: 'owned-capital-berth', lastZone: 'kharuun-orbit',
-      ship: 'kestrel', owned: ['kestrel'], flags: {
-        orbit: 1, flown: 1, kharuun: { step: 5, choice: 'cut' },
-        capitalFleet: { owned: { sentinel: { owned: true } }, active: 'sentinel', zone: 'kharuun-orbit' },
-      },
-    }));
-  }] });
+  const [browser, page] = await open({ w: phone ? 844 : 1280, h: phone ? 390 : 800, touch: phone, tap: phone, freePointer: true, init: [`
+    if (!localStorage.getItem('veyra-burning-2-slot1')) {
+      localStorage.setItem('veyra-burning-set', JSON.stringify({ quality: 0 }));
+      localStorage.setItem('veyra-burning-2-slot1', ${JSON.stringify(JSON.stringify(seed))});
+    }
+  `] });
   const use = l => phone ? l.tap() : l.click();
   // The full route measures ordinary camera submissions, without forcing GC.
   const measurements=[];
@@ -35,6 +37,15 @@ const phone = process.argv.includes('phone');
   };
   try {
     await use(page.getByRole('button', { name: 'Continue', exact: true }));
+    await page.waitForFunction(zone => VB.G.zone === zone && VB.G.mode === 'foot', seed.lastZone, { timeout: 90000, polling: 150 })
+      .catch(async error => {
+        console.log('RECOVERY', await page.evaluate(() => ({
+          zone: VB.G.zone, mode: VB.G.mode, last: VB.G.last, checkpoint: VB.G.lastZone,
+          raw: localStorage.getItem('veyra-burning-2-slot1')?.slice(0, 450),
+          place: VB.G.places.filter(p => p.id === 'ashwater').map(p => p.zone),
+        })));
+        throw error;
+      });
     await page.addScriptTag({ path: path.join(__dirname, 'bot.js') });
     if (phone) await page.addScriptTag({ path: path.join(__dirname, 'touchbot.js') });
     await page.addScriptTag({ path: path.join(__dirname, 'pilot.js') });
@@ -57,11 +68,53 @@ const phone = process.argv.includes('phone');
       await page.sim(.25);
       await page.waitForTimeout(350);
     };
+    const pick = async (dialog, name) => {
+      await dialog.waitFor();
+      const choice = dialog.getByRole('button', { name });
+      for (let i = 0; i < 8 && !await choice.isVisible(); i++) {
+        const next = dialog.getByRole('button', { name: 'Next', exact: true });
+        if (await next.isVisible()) await use(next);
+      }
+      await use(choice);
+    };
+    const commander = () => page.evaluate(() => VB.G.handles.find(h => h.label === 'Talk to Warden Hadda Roun').pos.toArray());
     const initial = await getState();
-    assert.equal(initial.zone, 'kharuun-orbit');
+    assert.equal(initial.zone, seed.lastZone);
     assert.equal(initial.mode, 'foot');
     assert.equal(initial.dispatch, undefined);
     await measure('initial berth');
+    const climb = () => page.evaluate(async () => {
+      const { G, P } = VB, craft = G.veh, V = P.pos.constructor;
+      let t = 0;
+      while (t < 90 && G.zone === 'kharuun' && G.veh && P.alive) {
+        if (G.crossing) B.sim(.1);
+        else {
+          B.key('Space', true);
+          B.flyTo(new V(craft.pos.x, craft.pos.y + 600, craft.pos.z - 600), .9);
+          B.sim(.1);
+        }
+        t += .1;
+        await new Promise(resolve => setTimeout(resolve, 0));
+      }
+      for (const key of ['Space','KeyW','KeyS']) B.key(key, false);
+      return { zone:G.zone, mode:G.mode, same:G.veh===craft, alive:P.alive, t };
+    });
+    if (hadda) {
+      const point = await commander();
+      await walk(point, 'Talk to Warden Hadda Roun');
+      await act();
+      const conversation = page.getByRole('dialog', { name: 'Warden Hadda Roun' });
+      await pick(conversation, /Ask about the water convoy/);
+      await pick(conversation, /Accept as an independent pilot/);
+      assert.equal((await getState()).dispatch.pathway, 'pilot');
+      const craft = await page.evaluate(() => VB.G.vehicles.find(v => v.owned).pos.toArray());
+      await walk(craft, 'Board');
+      await act();
+      await page.sim(8);
+      const climbed = await climb();
+      assert.ok(climbed.zone === 'kharuun-orbit' && climbed.mode === 'fly' && climbed.same && climbed.alive, JSON.stringify(climbed));
+      await page.settleScene();
+    } else {
     const berth = await page.evaluate(() => {
       const p = VB.G.places.find(place => place.id === 'owned-capital-berth');
       const axial = [15, -5, -30, -48, -62].map(z => [p.cap.pos.x, p.y, p.cap.pos.z + z]);
@@ -94,6 +147,7 @@ const phone = process.argv.includes('phone');
     await act();
     await page.sim(8);
     assert.equal((await getState()).mode, 'fly');
+    }
     assert.equal((await getState()).dispatch?.objectives.picket, 'dominion');
     if(phone) await page.locator('.tb[data-act=map]').tap();
     else await page.keyboard.press('KeyM');
@@ -121,7 +175,7 @@ const phone = process.argv.includes('phone');
     console.log('PASS actual orbital objective through existing ordinary game input',JSON.stringify(result));
     await measure('orbital picket won');
     if (process.argv.includes('surface')) {
-      const descent = await page.evaluate(async () => {
+      const descend = () => page.evaluate(async () => {
         const {G,P}=VB, {surfaceFor}=await import('/js/universe.js'), planet=surfaceFor('kharuun'), craft=G.veh;
         const pilot=await PILOT;
         let elapsed=0;
@@ -132,6 +186,7 @@ const phone = process.argv.includes('phone');
         pilot.free();
         return {zone:G.zone,mode:G.mode,alive:P.alive,same:G.veh===craft,elapsed};
       });
+      const descent = await descend();
       assert.ok(descent.zone==='kharuun' && descent.mode==='fly' && descent.alive && descent.same,JSON.stringify(descent));
       await page.settleScene();
       console.log('PASS actual atmospheric transition after objective',JSON.stringify(descent));
@@ -162,7 +217,7 @@ const phone = process.argv.includes('phone');
       console.log('PASS actual air objective in same operation',JSON.stringify(air));
       await measure('air corridor won');
       if (process.argv.includes('full')) {
-        const landed = await page.evaluate(async ()=>{
+        const landAshwater = () => page.evaluate(async ()=>{
           const {G,P}=VB,{groundAt}=await import('/js/world.js'), craft=G.veh;
           const place=G.places.find(q=>q.zone==='kharuun'&&q.id==='ashwater'), at=G.api.padAt(place), V=P.pos.constructor;
           const clear=()=>{for(const k of ['KeyW','KeyS','KeyC','Space','ShiftLeft'])B.key(k,false)};
@@ -179,6 +234,7 @@ const phone = process.argv.includes('phone');
           }
           clear();return {mode:G.mode,zone:G.zone,alive:P.alive,requested,parked:craft.parked,position:P.pos.toArray(),elapsed};
         });
+        const landed = await landAshwater();
         assert.ok(landed.mode==='foot'&&landed.zone==='kharuun'&&landed.alive&&landed.requested&&landed.parked,JSON.stringify(landed));
         console.log('PASS ordinary landing after air objective',JSON.stringify(landed));
         await measure('Ashwater landing');
@@ -250,22 +306,7 @@ const phone = process.argv.includes('phone');
     assert.ok(recovery.alive, JSON.stringify(recovery));
     await page.sim(8);
     assert.equal((await getState()).mode, 'fly', JSON.stringify(recovery));
-    const climbed = await page.evaluate(async () => {
-      const { G, P } = VB, craft = G.veh, V = P.pos.constructor;
-      let t = 0;
-      while (t < 90 && G.zone === 'kharuun' && G.veh && P.alive) {
-        if (G.crossing) { B.sim(.1); }
-        else {
-          B.key('Space', true);
-          B.flyTo(new V(craft.pos.x, craft.pos.y + 600, craft.pos.z - 600), .9);
-          B.sim(.1);
-        }
-        t += .1;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      }
-      for (const key of ['Space','KeyW','KeyS']) B.key(key, false);
-      return { zone:G.zone, mode:G.mode, same:G.veh===craft, alive:P.alive, t };
-    });
+    const climbed = await climb();
     assert.equal(climbed.zone, 'kharuun-orbit', JSON.stringify(climbed));
     assert.equal(climbed.mode, 'fly');
     assert.ok(climbed.same && climbed.alive);
@@ -273,24 +314,62 @@ const phone = process.argv.includes('phone');
     if (phone) await page.locator('.tb[data-act=map]').tap();
     else await page.keyboard.press('KeyM');
     await page.sim(.25);
-    const near = page.locator('.places li').filter({ hasText: 'Sentinel • your ship' });
-    await near.waitFor({state:'visible',timeout:10000});
-    const jump = near.getByRole('button', {name:/skip drive/i});
-    await use(jump);
-    await page.waitForTimeout(400);
-    await page.evaluate(async () => {
-      for (let i=0;i<900 && (VB.G.skip || i<30);i++) {
-        VB.step(1/60);
-        if (i%30===0) await new Promise(resolve => setTimeout(resolve,0));
-      }
-    });
+    const name = hadda ? 'Dry Measure' : 'Sentinel • your ship';
+    const near = page.locator('.places li').filter({ hasText: name }).first();
+    await near.waitFor({ state: 'attached', timeout: 10000 });
+    const jump = near.getByRole('button', { name: /skip drive/i });
+    if (await jump.count()) {
+      await jump.scrollIntoViewIfNeeded();
+      await use(jump);
+      await page.waitForTimeout(400);
+      await page.evaluate(async () => {
+        for (let i = 0; i < 900 && (VB.G.skip || i < 30); i++) {
+          VB.step(1 / 60);
+          if (i % 30 === 0) await new Promise(resolve => setTimeout(resolve, 0));
+        }
+      });
+    } else {
+      const waypoint = near.getByRole('button', { name: 'Set waypoint', exact: true });
+      await waypoint.scrollIntoViewIfNeeded();
+      await use(waypoint);
+    }
     await page.sim(.25);
-    assert.match(await page.evaluate(() => B.prompt()), /Dock at Sentinel/);
+    const berthId = hadda ? 'dry-measure' : 'owned-capital-berth', dockName = hadda ? 'Dry Measure' : 'Sentinel';
+    const approach = await page.evaluate(async ({ berthId, dockName }) => {
+      const { G, P } = VB, { deck } = await import('/js/capital-frame.js');
+      const pilot = await PILOT, berth = G.places.find(q => q.id === berthId && q.zone === G.zone);
+      if (!berth) return { prompt: B.prompt(), live: false };
+      let time = 0;
+      while (G.mode === 'fly' && P.alive && time < 65 && !B.prompt().includes('Dock at ' + dockName)) {
+        const point = berth.mouth.clone().add(P.pos.clone().set(0, 22, 190));
+        if (deck.berth?.pl === berth) deck.toWorld(point);
+        const distance = G.veh.pos.distanceTo(point);
+        B.flyTo(point, Math.min(.77, Math.max(.06, distance / 790)));
+        await pilot.tick(.1); time += .1;
+      }
+      pilot.free();
+      return { prompt: B.prompt(), live: P.alive, time };
+    }, { berthId, dockName });
+    assert.ok(approach.live && approach.prompt.includes('Dock at ' + dockName), JSON.stringify(approach));
     await act();
     await page.sim(7);
     assert.equal((await getState()).mode, 'foot');
-    assert.equal(await page.evaluate(() => VB.G.api.dockedAt()), 'owned-capital-berth');
+    assert.equal(await page.evaluate(() => VB.G.api.dockedAt()), hadda ? 'dry-measure' : 'owned-capital-berth');
     await measure('return berth');
+    if (hadda) {
+      const ship = await page.evaluate(() => VB.G.vehicles.find(v => v.owned).pos.toArray());
+      await walk(ship, 'Board');
+      await act();
+      await page.sim(8);
+      const back = await descend();
+      assert.ok(back.zone === 'kharuun' && back.same && back.alive);
+      await page.settleScene();
+      const down = await landAshwater();
+      assert.ok(down.mode === 'foot' && down.parked && down.alive, JSON.stringify(down));
+      await walk(await commander(), 'Talk to Warden Hadda Roun');
+      await act();
+      await pick(page.getByRole('dialog', { name: 'Warden Hadda Roun' }), /Discuss Hold the Waterline/);
+    } else {
     const destinationBerth = await page.evaluate(() => {
       const p = VB.G.places.find(place => place.id === 'owned-capital-berth');
       const axial = [15, -5, -30, -48, -62].map(z => [p.cap.pos.x, p.y, p.cap.pos.z + z]);
@@ -300,8 +379,9 @@ const phone = process.argv.includes('phone');
     for (const point of destinationBerth.axial) await walk(point);
     await walk(destinationBerth.dispatch, 'File the Waterline convoy receipt');
     await act();
+    }
     const beforeReceipt = await page.evaluate(()=>VB.G.credits);
-    const receipt = page.getByRole('dialog', { name: 'Hold the Waterline' });
+    const receipt = page.getByRole('dialog', { name: hadda ? 'Warden Hadda Roun' : 'Hold the Waterline' });
     await receipt.waitFor();
     const witnesses = receipt.getByRole('button', { name: /Put the ledger under local witness/ });
     for (let i = 0; i < 6 && !await witnesses.isVisible(); i++) {
@@ -317,13 +397,17 @@ const phone = process.argv.includes('phone');
     await act();
     assert.equal((await getState()).credits, done.credits, 'repeat interaction cannot pay twice');
 
-        console.log('PASS full same-operation route from dispatch through receipt and Continue');
+    const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('veyra-burning-2-slot1')));
+    assert.equal(persisted.flags.militaryOperations['kharuun:waterline'].settlement, 'witnesses');
+    assert.equal(persisted.credits, done.credits);
+    if (hadda) assert.equal(persisted.flags.capitalFleet?.active ?? null, null);
+    console.log('PASS full same-operation route from dispatch through extraction, receipt and Format-2 save');
       }
     }
     assert.equal(page.errs.length, 0);
     if (phone) assert.ok(await page.evaluate(() => B.used.stick > 0), 'touch walking used');
     if(measurements.length)console.log('PHASES',JSON.stringify(measurements));
-    console.log('PASS '+(phone?'touch profile':'desktop')+' browser: Continue, dispatch, helm, walk to hangar and launch with the same operation');
+    console.log('PASS '+(phone?'touch profile':'desktop')+' browser: ' + (hadda ? 'Hadda dispatch and independent surface launch' : 'bridge dispatch and owned-hangar launch'));
   } finally {
     await browser.close();
   }
