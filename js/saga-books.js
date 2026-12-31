@@ -110,7 +110,7 @@ export const BOOKS = Object.freeze([
       chapter('Hand In Your Letters', 'The Kept Company, chapter 1', 'Board Undermist with Elais Torne and a tin of post', 6, 600),
       chapter('Nineteen Beds', 'The Kept Company, chapter 2', 'Find out what happened in the second winter', 6, 650),
       chapter('Corrin Comes to Supper', 'The Kept Company, chapter 3', 'He is home from the corridor, and he is not tired any more', 6, 700),
-      chapter('The Vote', 'The Kept Company, chapter 4', 'A camp that is dying of grief asks to be taught how to stop', 6, 1000)],
+      chapter('The Vote', 'The Kept Company, chapter 4', 'A camp that is dying of grief asks to be taught how to stop', 7, 1000)],
     picks: { letters: ['carried', 'surrendered'], nem: ['home', 'happy'], corrin: ['warned', 'trusted'], ending: ['given', 'taught', 'voted'] },
     sum: { letters: { surrendered: 1, carried: -1 }, corrin: { trusted: 1, warned: -1 }, ending: { taught: 1, given: -1, voted: -1 } },
     people: [['sg-elais', 'Elais Torne', 'Undermist'], ['sg-nem', 'Nem Rell', 'Undermist'], ['sg-oma', 'Oma Dell', 'Undermist']],
