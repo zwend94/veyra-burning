@@ -7,7 +7,7 @@ The owner requires capital ships, and all later orbital and capital-fleet work, 
 | Roadmap contract | Fleet implementation |
 | --- | --- |
 | Ten planning regions | [capital-roadmap.js](../js/capital-roadmap.js) gives every hull the regions its role serves; every region has at least two hulls. Authoring metadata only |
-| Skip-drive hull profile (class, range, energy, speed) | `capitalSkipHulls()` supplies all fifteen to `createSkipDrive`; no runtime corridor calls it yet |
+| Skip-drive hull profile (class, range, energy, speed) | `capitalSkipHulls()` supplies all sixteen to `createSkipDrive`; no runtime corridor calls it yet |
 | A pack brings its own orbital defence and battles | `registerDefence` and `registerFleetAction` in [fleet-theatres.js](../js/fleet-theatres.js); nothing is authored for a proposed world |
 | A pack adds its own orbit | `registerCapitalOrbit(zone, {name, anchor, yards})` in [capital-state.js](../js/capital-state.js), before the save is restored. A berth saved in an unregistered orbit returns home |
 | Shared traffic, economy and scene lifecycle | Berths, ship services and stores use the existing registries; a new world adds data, not a second fleet system |
@@ -27,7 +27,7 @@ Every hull has a helm station: the planned hulls on their bridge, the three corv
 | Leave the wheel, ship keeps going | E | panel button | use |
 | View: bridge, outside, overhead | V | panel button | panel button |
 
-A course flies the ship to the home anchorage or an open facility of the orbit, slowing and steering round hulls and world approaches and naming what it keeps clear of; any throttle or turn input takes back manual control. A jump from the helm goes to another of the five orbits and returns you to the conn. The ship stays on one flight level within 20 km of its berth anchor; craft parked on registered hangar pads ride along. The optional `capitalFleet.mooring` pair, with heading and throttle in `capitalCommand.helm`, keeps her place through Continue. Speed and response follow the hull's skip-drive profile and length. The conn and jumps are refused only during the urgent part of an assignment, with the reason shown. `node tests/capital-helm.mjs` covers all fifteen hulls.
+A course flies the ship to the home anchorage or an open facility of the orbit, slowing and steering round hulls and world approaches and naming what it keeps clear of; any throttle or turn input takes back manual control. A jump from the helm goes to another of the five orbits and returns you to the conn. The ship stays on one flight level within 20 km of its berth anchor; craft parked on registered hangar pads ride along. The optional `capitalFleet.mooring` pair, with heading and throttle in `capitalCommand.helm`, keeps her place through Continue. Speed and response follow the hull's skip-drive profile and length. The conn and jumps are refused only during the urgent part of an assignment, with the reason shown. `node tests/capital-helm.mjs` covers all sixteen hulls.
 
 **What was wrong (fixed 2026-12-31).** The helm appeared dead for three reasons: any tracked job made the take-over fail silently; there was no steering, instrument or motion cue; and the four older hulls had no station. Every refusal now says why, and `capital-fleet.cjs` drives the helm with real keys and touch.
 
@@ -50,23 +50,24 @@ The flight level is measured from the orbit's anchorage. A saved helm carries it
 ## Fleet command
 Rules and prices are in [capital-command.js](../js/capital-command.js); they are the only copy.
 
-| Tier | Class | Combat / auxiliary allocation (each, with hangar extension) | Module places | Escorts of tier I / II / III / IV |
+| Tier | Class | Combat / auxiliary allocation (each, with hangar extension) | Module places | Escorts of tier I / II / III / IV / V |
 | --- | --- | --- | --- | --- |
-| I | Corvette | 1 (1) | 2 | 0 / 0 / 0 / 0 |
-| II | Frigate | 2 (3) | 3 | 1 / 0 / 0 / 0 |
-| III | Cruiser | 3 (5) | 4 | 3 / 3 / 0 / 0 |
-| IV | Battlecruiser (saved as `carrier`) | 6 (9) | 6 | 4 / 4 / 2 / 0 |
-| V | Dreadnought | 12 (18) | 8 | 6 / 6 / 4 / 2 |
+| I | Corvette | 1 (1) | 2 | 0 / 0 / 0 / 0 / 0 |
+| II | Frigate | 2 (3) | 3 | 1 / 0 / 0 / 0 / 0 |
+| III | Cruiser | 3 (5) | 4 | 3 / 3 / 0 / 0 / 0 |
+| IV | Battlecruiser (saved as `carrier`) | 6 (9) | 6 | 4 / 4 / 2 / 0 / 0 |
+| V | Dreadnought | 12 (18) | 8 | 6 / 6 / 4 / 2 / 0 |
+| VI | Strategic Supercarrier | Unlimited | 10 | Unlimited at each lower tier |
 
 Each combat and auxiliary allocation is independent. Interceptor, superiority, bomber and escort fighters occupy combat places; reconnaissance and eligible freighters occupy auxiliary places. A purchased extension raises both allocations by the existing extension amount. Existing Format-2 wing references, ownership, fittings and damage remain unchanged.
 
-The dormant Tier VI Sovereign policy defines unlimited combat/auxiliary allocations and Tier I–V commission places; a registered strategic carrier would acquire new escorts into stored assignments, retain unlimited ownership and transport its local stored descendants. The existing per-quality resident hull/wing limits still apply; held branches never enter the resident queue. Sovereign is not purchasable or registered until its native hull, walkable interior, docking/boarding, actual transport and device acceptance pass. Its dormant `sovereign-carrier` policy has a nominal 2,760 m shell, proposed 12,000,000-credit price and preceding dreadnought prerequisite; pricing is provisional pending gameplay balance. The sixth-rank battle profile remains within the unchanged maximum 24 persistent damage records. Local canonical owned-hull boarding/return eligibility is defined by the existing cleaned command graph; no transfer is exposed until the mounted destination and arrival spawn are verified.
+Tier VI Sovereign defines unlimited combat/auxiliary allocations and Tier I–V commission places; the strategic carrier acquires new escorts into stored assignments, retain unlimited ownership and transport its local stored descendants. The existing per-quality resident hull/wing limits still apply; held branches never enter the resident queue. The `sovereign-carrier` candidate has a nominal 2,760 m shell, a 12,000,000-credit price and a preceding dreadnought prerequisite; pricing remains subject to gameplay balance. Registration is gated by exact native and actual browser acceptance. The sixth-rank battle profile remains within the unchanged maximum 24 persistent damage records. The local canonical owned-hull boarding/return offer comes from the cleaned command graph: aboard the flagship or a linked lower canonical hull, select Board by shuttle in Squadron. The current parked personal craft travels to the new berth with its existing damage and ordnance; if commissioned, its matching destination cradle is required. The same active helm and normal ownership ledger are reused. Held fleet branches remain stored without active scene models; use roster pages to browse all paid identities. Numeric commission copies retain their existing fleet-only identities and cannot yet be walked personally; the fully owned canonical lower ships can be boarded and commanded.
 
 Each commander has its own tier limits. The flagship does not consume an escort place. An eligible frigate can lead its own corvette while it escorts a cruiser.
 
 The Squadron page lists deployed, berthed and assigned capital ships. Open an owned ship and select a higher-tier commander in the same orbit to assign it without a purchase. Transfers and decommissioning leave the ship, modules and fighter wing in the roster. When the player deploys a different flagship, that ship brings its own formation. Escorts purchased before assigning a permanent commander retain their existing shared squadron behavior. The Format-2 command record keeps the assignments by each ship's existing identity. Hold/Deploy escort preserves that assignment and every subordinate; Hold/Deploy assigned squadron changes local direct assignments together. Held subordinate branches retain their own damage, fittings and wing but do not stream into the active orbit. On Tiers I–V, held ships (including numeric purchased escorts) stay at their explicitly persisted old orbit when the flagship leaves, and must be in the same orbit to re-deploy. These are quiet-orbit Squadron actions, not combat-time recall.
 
-- **Yard.** The hangar sheet's Squadron page sells escorts (40% of the hull price), fourteen modules, six craft roles, repairs and stores at any capital yard; stationing, naming and moving fighters works anywhere. A jump uses stores by the rank of every ship that sails.
+- **Yard.** The hangar sheet's Squadron page sells escorts (40% of the hull price), fourteen modules, six craft roles, repairs and stores at any capital yard; stationing, naming and moving fighters works anywhere. A jump uses stores by the rank of every ship that sails. A strategic carrier may hold large formations before transport to keep them out of the active orbital queue.
 - **Battle.** [capital-battle.js](../js/capital-battle.js) flies every hull, yours, an escort or an enemy, by one set of rules on the native battle stations: four shield faces, broadside batteries with arcs, ranges and reload, turrets, point defence, and engines, sensors, shield emitters and hangar that can be shot off and matter when they are.
 - **Fighters.** [capital-wings.js](../js/capital-wings.js) launches, fights, damages, recovers and loses each named craft; enemy carriers use the same module.
 - **Orders.** Six formations, ten fleet orders, eight fighter orders and six aim points ([fleet-tactics.js](../js/fleet-tactics.js), [fleet-orders.js](../js/fleet-orders.js)). A menu open at the helm holds the battle: that is the tactical pause. Enemy commanders scout, concentrate fire, flank, commit reserves late and withdraw.
@@ -105,7 +106,7 @@ The Squadron page lists deployed, berthed and assigned capital ships. Open an ow
 Checks: `capital-command`, `capital-frame`, `capital-helm`, `capital-battle`, `fleet-command`, `fleet-war`, `fleet-loss`, `fleet-actions` (`.mjs`); `capital-underway`, `fleet-yard`, `fleet-battle`, `fleet-load` (`.cjs`, desktop and phone) and `fleet-death.cjs`.
 
 ## Finding your way aboard
-Aboard your own ship the radar dial becomes a heading-up deck minimap. The deck plan (key 0, the Deck button, or a click on the dial) shows every room, passage, station, lift and exit, your position and heading, and marks a destination that also appears in the world. Both are built from the mounted berth by [capital-minimap.js](../js/capital-minimap.js), so a new room or station appears without separate data. `node tests/capital-minimap.mjs` holds all fifteen plans.
+Aboard your own ship the radar dial becomes a heading-up deck minimap. The deck plan (key 0, the Deck button, or a click on the dial) shows every room, passage, station, lift and exit, your position and heading, and marks a destination that also appears in the world. Both are built from the mounted berth by [capital-minimap.js](../js/capital-minimap.js), so a new room or station appears without separate data. `node tests/capital-minimap.mjs` covers the existing plans.
 
 ## Interior fit-out
 [capital-interior.js](../js/capital-interior.js) dresses every room and passage from the same deck plan: themed wall bays (screens, windows, lockers, racks, shelves, pipes, plants and more, never the same twice running), pilasters, ceiling shoulders and trusses, galleries in the tall halls, deck markings and doorway signs. The room kind picks the modules and colour, the hull palette tints them, and a passage takes the look of the room it leads to. Approved `command-console`, `station-twin`, `station-helm`, `command-chair`, `holo-table` and `deck-lamp` models replace the box furniture, instanced per room. Sections are built as the player nears them (36 m at Low, 62 m above) and hidden beyond that, so distance beyond a doorway shows plain walls. The hangar bay is unchanged. Before and after at both sizes: [desktop](evidence/capital-interiors/desktop-before-after.jpg), [phone](evidence/capital-interiors/phone-before-after.jpg), taken with `tools/capture-capital-interiors.cjs`.
@@ -113,7 +114,7 @@ Aboard your own ship the radar dial becomes a heading-up deck minimap. The deck 
 **Rules learnt.** `releaseMesh` disposes every geometry under `cap.group`, including ones leased models share: the fit-out removes itself first. A prop with collision must clear every walking node and station; `node tests/capital-interior.mjs` checks each one.
 
 ## The fifteen playable hulls
-All fifteen catalogue designs are on sale at public shipyards. The three corvettes and the Resolute keep their earlier hull and dock geometry, byte for byte; the fit-out is layered over it. The other eleven are one silhouette and one deck plan each in [capital-hulls.js](../js/capital-hulls.js), furnished by [capital-deck.js](../js/capital-deck.js) behind the shared walkable hangar, with a bridge, quarters and the civilian services of their plan. These hulls reduce distant exterior surface detail with draw ranges on the existing batches. Low switches earlier than the higher settings. Dock geometry, collision, windows, running lights and engine glow remain in the full-distance draw range.
+All fifteen original catalogue designs plus the new Sovereign strategic carrier candidate have native walkable factories; the existing public shipyard offer enforces their class progression. The three corvettes and the Resolute keep their earlier hull and dock geometry, byte for byte; the fit-out is layered over it. The other eleven are one silhouette and one deck plan each in [capital-hulls.js](../js/capital-hulls.js), furnished by [capital-deck.js](../js/capital-deck.js) behind the shared walkable hangar, with a bridge, quarters and the civilian services of their plan. These hulls reduce distant exterior surface detail with draw ranges on the existing batches. Low switches earlier than the higher settings. Dock geometry, collision, windows, running lights and engine glow remain in the full-distance draw range.
 
 | Feature | Implementation |
 | --- | --- |
@@ -145,7 +146,7 @@ The native combat module can attach a bounded complement of shield emitters, eng
 | Carrier | Sanctuary, Ark, Citadel | 1,500,000 cr |
 | Dreadnought | Colossus, Dominion, Eternity | 3,000,000 cr |
 
-Each entry has a distinct silhouette, fictional handling profile, capacity, operating cost, maker, role and deck plan. Only hulls with a runtime may be sold (`CAPITAL_AVAILABLE`); all fifteen have one. The ledger below records how the earlier slices got there.
+Each entry has a distinct silhouette, fictional handling profile, capacity, operating cost, maker, role and deck plan. Only hulls with a runtime may be sold (`CAPITAL_AVAILABLE`); the sixteen-hull candidate includes a native factory for each. The ledger below records how the earlier slices got there.
 
 ## Delivery sequence and acceptance
 1. A — Catalogue, continuity, asset audit/spec.

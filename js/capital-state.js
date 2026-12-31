@@ -224,9 +224,21 @@ export function capitalDeploymentOffer(state,id,facility){
   const why=!owned||!CAPITAL_AVAILABLE.includes(id)?'Not owned.':!capitalYard(facility)?'Use a public shipyard.':fleet.active===id?'Already deployed.':state.flags?.capitalCommand?.hulls?.[id]?.dmg?.core===0?'Repair this hull first.':capitalStoredLocation(state,id)!==facility.zone?'Stored in another orbit.':state.prologueActive||state.flags?.prologue?'Unavailable during the opening.':'';
   return {ok:!why,why};
 }
+function selectOwnedCapital(state,id){
+  if(!plain(state?.flags))return false;
+  const f=capitalFleet(state);
+  if(!Object.hasOwn(f.owned,id)||f.active===id)return false;
+  f.active=id;delete f.mooring;delete f.zone;if(f.owned[id].zone)f.zone=f.owned[id].zone;state.flags.capitalFleet=f;return true;
+}
 export function deployCapital(state,id,facility){
-  const offer=capitalDeploymentOffer(state,id,facility);if(!offer.ok||!plain(state?.flags))return false;
-  const f=capitalFleet(state);f.active=id;delete f.mooring;delete f.zone;if(f.owned[id].zone)f.zone=f.owned[id].zone;state.flags.capitalFleet=f;return true;
+  const offer=capitalDeploymentOffer(state,id,facility);return offer.ok&&selectOwnedCapital(state,id);
+}
+// Strategic boarding uses the same ownership mutation as the public yard, but its
+// independent physical/command-graph offer must be supplied by the facility caller.
+export function deployCapitalFromCarrier(state,id,offer){
+  if(typeof offer!=='function'||!offer(state,id).ok||!capitalLockerAccess(state)||
+     capitalStoredLocation(state,id)!==capitalLocation(state))return false;
+  return selectOwnedCapital(state,id);
 }
 
 export function capitalOffer(state, id, facility) {

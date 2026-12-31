@@ -13,8 +13,8 @@ const ROWS = {
   sanctuary: [44, 6, 3, 'wild-space unknown-regions'], ark: [36, 5, 3, 'colonies inner-rim'], citadel: [40, 6, 3, 'core-worlds inner-rim'],
   colossus: [38, 8, 2, 'deep-core colonies'], dominion: [60, 8, 3, 'unknown-regions ascendancy extragalactic'], eternity: [60, 7, 3, 'core-worlds extragalactic'],
 };
-// Dormant logistical profile, enabled only by a real catalogue entry.
-export const STRATEGIC_CARRIER_ROUTE = Object.freeze([72, 10, 1.5, 'core-worlds colonies wild-space unknown-regions']);
+// Logistical profile, keyed by the actual strategic carrier catalogue identity.
+export const STRATEGIC_CARRIER_ROUTE = Object.freeze([72, 10, 2, 'core-worlds colonies wild-space unknown-regions']);
 if (Object.hasOwn(CAPITAL_HULLS, STRATEGIC_CARRIER_ID)) ROWS[STRATEGIC_CARRIER_ID] = STRATEGIC_CARRIER_ROUTE;
 export const CAPITAL_REGIONS = Object.freeze(Object.fromEntries(Object.entries(ROWS).map(([id, r]) => [id, Object.freeze(r[3].split(' '))])));
 // Hull manifests in the shape createSkipDrive() takes; the class lets a corridor limit who may use it.

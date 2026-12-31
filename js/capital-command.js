@@ -18,7 +18,6 @@ const NO = why => ({ ok: false, why }), YES = extra => ({ ok: true, why: '', ...
 // escorts: how many of tier I, II, III and IV may sail with a flagship of this tier, the flagship
 // itself not counted. Every commissioned captain has the same tier limits.
 const tier = (rank, label, fighters, room, slots, escorts, auxiliary = fighters) => Object.freeze({ rank, label, fighters, auxiliary, room, slots, escorts: Object.freeze(escorts) });
-// Dormant until a verified Sovereign-class capital hull, interior and fleet runtime are registered.
 // Infinity is a policy value only; saved command rows keep their existing serializable IDs.
 export const STRATEGIC_SUPERCARRIER_TIER = tier(6, 'Strategic Supercarrier', Infinity, 0, 10, [Infinity, Infinity, Infinity, Infinity, Infinity]);
 export const COMMAND_TIERS = Object.freeze({

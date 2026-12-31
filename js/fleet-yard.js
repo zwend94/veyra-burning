@@ -9,6 +9,7 @@ import * as C from './capital-command.js';
 import { ownedShips } from './vehicle-state.js';
 import { VEH } from './ships.js';
 
+const PAGE_SIZE = 24; // UI pages, not ownership or active simulation limits.
 const amount = n => Number.isFinite(n) ? String(n) : 'unlimited';
 const cr = n => n.toLocaleString() + ' cr', short = s => s.replace(/ (fighter|craft)$/, '');
 export function squadronPage(body, view, pl, done, pilotHere) {
@@ -27,12 +28,22 @@ export function squadronPage(body, view, pl, done, pilotHere) {
   const full = Math.ceil((store.room - store.now) * C.SUPPLY_PRICE * Math.max(1, C.rankOf(flag)));
   act(s, store.now >= store.room ? 'Full' : `Fill stores (${cr(full)})`, 'stores', () => C.resupplyFleet(G, yard), store.now >= store.room || G.credits < full);
   const refs = [flag, ...C.vesselRefs(G, c).filter(ref => ref !== flag)]; if (!refs.includes(view.ship)) view.ship = flag;
+  const page = (rows,key,label,parent) => {
+    const pages=Math.max(1,Math.ceil(rows.length/PAGE_SIZE)), n=Math.max(0,Math.min(pages-1,view[key]||0));view[key]=n;
+    if(pages>1){
+      const nav=$('div','sw',parent);$('small','',nav,`${label} page ${n+1} of ${pages} · ${rows.length} records`);
+      button(nav,'Previous','btn small',key+'-prev',()=>{view[key]=n-1;done(null);}).disabled=n===0;
+      button(nav,'Next','btn small',key+'-next',()=>{view[key]=n+1;done(null);}).disabled=n===pages-1;
+    }
+    return rows.slice(n*PAGE_SIZE,(n+1)*PAGE_SIZE);
+  };
+  const visible=page(refs,'rosterPage','Vessels',body), destinationsPage=page(refs,'destinationPage','Assignment destinations',body);
   if (c.links?.some(link => link.commander === flag)) {
     const commands = $('div', 'sw', body);
     act(commands, 'Hold assigned squadron', 'stow-squadron', () => C.setSquadronStowed(G, flag, true));
     act(commands, 'Deploy assigned squadron', 'deploy-squadron', () => C.setSquadronStowed(G, flag, false));
   }
-  for (const ref of refs) {
+  for (const ref of visible) {
     const hull = C.vesselHull(G, ref), kit = C.vesselKit(c, ref), on = view.ship === ref, card = $('div', 'card' + (on ? ' on' : ''), body), b = $('b', '', card), core = kit.dmg?.core ?? 1, cap = C.fighterCap(hull, kit.mods), aux = C.auxiliaryCap(hull, kit.mods), wing = kit.wing || [];
     const commander = C.escortCommander(c, ref);
     $('span', '', b, C.vesselName(G, ref)); $('span', '', b, ref === flag ? 'Flagship' : core === 0 ? 'Wreck' : sailing.has(ref) ? 'Sailing' : C.escortStowed(c, ref) ? 'Held in reserve' : 'At moorings');
@@ -40,7 +51,7 @@ export function squadronPage(body, view, pl, done, pilotHere) {
     const broken = Object.entries(kit.dmg || {}).filter(([id, v]) => id !== 'core' && v <= 0).length;
     $('small', '', card, `${C.tierLabel(CAPITAL_HULLS[hull].tier)} · hull ${Math.round(core * 100)}%${broken ? ` · ${broken} system${broken > 1 ? 's' : ''} out` : ''} · modules ${kit.mods?.length || 0} of ${C.moduleRoom(hull)} · combat ${C.wingCount(wing, 'superiority')} of ${amount(cap)} · auxiliary ${C.wingCount(wing, 'recon')} of ${amount(aux)}`);
     const row = $('div', 'sw', card), fix = C.repairPrice(G, ref);
-    if (!on) button(row, 'Open', 'btn small', 'open-' + ref, () => { view.ship = ref; done(null); });
+    if (!on) button(row, 'Open', 'btn small', 'open-' + ref, () => { view.ship = ref; view.craftPage=0; done(null); });
     if (fix) act(row, `Repair (${cr(fix)})`, 'fix-' + ref, () => C.repairVessel(G, ref, yard), G.credits < fix);
     if (typeof ref === 'number') {
       if (commander === null) {
@@ -50,13 +61,18 @@ export function squadronPage(body, view, pl, done, pilotHere) {
       if (on) act(row, view.sell === ref ? 'Confirm sale' : `Sell (${cr(Math.round(C.escortPrice(hull) * (core === 0 ? .15 : .45)))})`, 'sell-' + ref, () => { if (view.sell !== ref) { view.sell = ref; return null; } view.sell = null; return C.sellEscort(G, ref, yard); });
     }
     if (!on) continue;
+    if (typeof ref === 'string' && ref !== flag && C.strategicBoardingOffer(G, ref).ok) {
+      button(row, 'Board by shuttle', 'btn small', 'board-capital-' + ref, async () => {
+        await G.api.boardStrategicCapital?.(ref, pl);
+      }).disabled = fighting;
+    }
     if (commander !== null && ref !== flag) {
       const held = C.escortStowed(c, ref);
       act(row, held ? 'Deploy escort' : 'Hold escort', 'stow-' + ref, () => C.setEscortStowed(G, ref, !held), core === 0 && held);
       act(row, 'Decommission escort', 'unassign-' + ref, () => C.assignEscort(G, ref, null));
     }
     if (ref !== flag && core > 0) {
-      const available = refs.filter(other => C.escortAssignmentOffer(G, ref, other).ok);
+      const available = destinationsPage.filter(other => C.escortAssignmentOffer(G, ref, other).ok);
       if (available.length) {
         const label = $('label', '', row, 'Commanding ship');
         const select = $('select', '', label);
@@ -71,7 +87,7 @@ export function squadronPage(body, view, pl, done, pilotHere) {
     }
     $('p', '', card, 'Combat and auxiliary craft');
     const deck = $('div', 'list', card);
-    for (const f of wing) {
+    for (const f of page(wing,'craftPage','Craft',deck)) {
       const line = $('div', 'card', deck), heading = $('b', '', line);
       const hp = Math.round((f.hp ?? 1) * 100);
       $('span', '', heading, f.craft ? VEH[f.craft].name : short(C.FIGHTER_ROLES[f.k].name));
@@ -81,7 +97,7 @@ export function squadronPage(body, view, pl, done, pilotHere) {
         button(actions, 'Bring to flight deck', 'btn small', 'pilot-' + f.id, () => { pilotHere.activate(f.craft); done(null); });
       if (f.craft) flightDeck(actions, 'Decommission fighter', 'decom-' + f.id, () => C.decommissionFighter(G, ref, f.id), f.out);
       else if (yard) flightDeck(actions, 'Sell fighter', 'sell-fighter-' + f.id, () => C.sellFighter(G, ref, f.id, yard), f.out);
-      const destinations = refs.filter(other => C.fighterTransferOffer(G, ref, other, f.id, c).ok);
+      const destinations = destinationsPage.filter(other => C.fighterTransferOffer(G, ref, other, f.id, c).ok);
       if (!f.out && destinations.length) {
         const label = $('label', '', actions, 'Destination hangar'), select = $('select', '', label);
         select.disabled = fighting;

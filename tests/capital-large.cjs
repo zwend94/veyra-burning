@@ -4,7 +4,7 @@
 const path=require('path');
 const touch=process.argv[2]==='phone';
 const hull=process.argv[3] || 'horizon';
-const fullRoute=hull==='horizon';
+const fullRoute=hull==='horizon', strategic=hull==='sovereign-carrier';
 const tag=['capital-large',touch?'phone':'desktop',...(fullRoute?[]:[hull])].join('-');
 require('./lib.cjs').run(async p=>{
   const run=s=>p.sim(s,1/30),pause=ms=>p.waitForTimeout(ms);
@@ -38,11 +38,12 @@ require('./lib.cjs').run(async p=>{
     const definition=capitalDefinition(id);
     if(!definition)throw new Error('Unknown capital hull '+id);
     const { name, price, tier }=definition;
-    const prerequisite={frigate:'pathfinder',cruiser:'horizon',carrier:'sanctuary'}[CAPITAL_REQUIRES[tier]];
+    const prerequisite={frigate:'pathfinder',cruiser:'horizon',carrier:'sanctuary',dreadnought:'colossus'}[CAPITAL_REQUIRES[tier]];
     window.R=await import('/js/rpg.js');
     const {G}=VB;
     G.story=99;G.flags.orbit=G.flags.flown=1;G.credits=price+50000;
     G.flags.capitalFleet={owned:prerequisite?{[prerequisite]:{owned:true}}:{}};
+    if(id==='sovereign-carrier')for(const ref of ['sentinel','resolute'])G.flags.capitalFleet.owned[ref]={owned:true};
     VB.missions.start();R.addItem('medkit',3);VB.spawnAt('cinder','space');
     return {name};
   },hull);
@@ -67,7 +68,48 @@ require('./lib.cjs').run(async p=>{
   p.ok(await p.evaluate(id=>VB.G.flags.capitalLockers?.[id]?.bag?.[0]?.id==='medkit',hull),'medkit stored in the ship locker');
   await key('close');await run(.3);
   let arrivalZone='space';
-  if(fullRoute){
+  if(strategic){
+    const openSquadron=async()=>{
+      await to('briefCapitalHangar','Open your .* hangar');await act();await key('tab-squadron');
+    };
+    const board=async(id)=>{
+      await key('open-'+id);
+      await key('board-capital-'+id);
+      await p.waitForFunction(id=>VB.G.flags.capitalFleet.active===id&&VB.G.mode==='foot'&&!VB.G.crossing,id,{timeout:30000,polling:100});
+      await p.settleScene();
+      p.ok(await p.evaluate(()=>VB.G.api.dockedAt()==='owned-capital-berth'&&VB.G.vehicles.filter(v=>v.owned).length===1),'walkable target and one personal craft');
+    };
+    await openSquadron();await key('open-sentinel');
+    const assign=p.locator('.sheet [data-k="assign-sentinel"]');
+    await assign.locator('..').getByRole('combobox',{name:'Commanding ship'}).selectOption({label:fixture.name});
+    await key('assign-sentinel');
+    p.ok(await p.evaluate(()=>VB.G.flags.capitalCommand.links.some(link=>link.ship==='sentinel'&&link.commander==='sovereign-carrier'&&link.stowed)),'existing corvette commissioned into storage at no cost');
+    const prior=await p.evaluate(()=>{
+      const v=VB.G.vehicles.find(q=>q.owned);v.hull=v.hullMax*.73;v.missiles=Math.max(0,v.missiles-1);return {hp:v.hull/v.hullMax,missiles:v.missiles,credits:VB.G.credits};
+    });
+    // Sentinel is already selected after the real assignment; do not click Open twice.
+    await key('board-capital-sentinel');
+    await p.waitForFunction(()=>VB.G.flags.capitalFleet.active==='sentinel'&&!VB.G.crossing,null,{timeout:30000,polling:100});
+    await p.settleScene();
+    const sameCraft=()=>p.evaluate(prior=>{
+      const v=VB.G.vehicles.find(q=>q.owned);
+      return VB.G.api.dockedAt()==='owned-capital-berth'&&Math.abs(v.hull/v.hullMax-prior.hp)<.001&&v.missiles===prior.missiles&&VB.G.credits===prior.credits;
+    },prior);
+    p.ok(await sameCraft(),'boarding subordinate retains current craft damage, ordnance and credits');
+    await p.shot(tag+'-subordinate');
+    await openSquadron();await board(hull);
+    p.ok(await sameCraft(),'return to Sovereign preserves craft and ownership');
+    p.ok(await p.evaluate(()=>VB.G.flags.capitalCommand.links.some(link=>link.ship==='sentinel'&&link.stowed)),'return keeps stored assignment');
+    await to('briefCapitalHelm','Take the helm');await act();await run(.5);
+    p.ok(await p.locator('.helm-panel').isVisible(),'actual grand physical captain helm occupied');
+    await p.shot(tag+'-helm');await measure('Sovereign helm');
+    if(touch)await click(p.getByRole('button',{name:'Hold position'}));else await act();
+    await run(.5);await to('briefCapitalNav','Plot a capital passage');await act();await choice(/Jump to Kharuun/i);
+    await p.waitForFunction(()=>VB.G.zone==='kharuun-orbit'&&!VB.G.crossing,null,{polling:100,timeout:30000});
+    await p.settleScene();
+    p.ok(await p.evaluate(()=>VB.G.flags.capitalFleet.owned.sentinel.zone==='kharuun-orbit'&&VB.G.flags.capitalCommand.links.some(link=>link.ship==='sentinel'&&link.stowed)),'actual carrier passage transports the held corvette without deploying it');
+    await measure('Sovereign Kharuun bridge');await p.shot(tag+'-bridge');arrivalZone='kharuun-orbit';
+  }else if(fullRoute){
     await to('briefCapitalStores','stores');await act();await run(.3);await measure('stores');
     await key('close');await run(.3);
     await to('briefCapitalHelm','Take the helm');await act();await run(.3);

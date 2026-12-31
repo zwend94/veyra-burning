@@ -118,11 +118,12 @@ LIST.push(['node-vehicle-tier-fidelity','vehicle-tier-fidelity.mjs'],['node-vehi
 // Each fixture owns the required preceding class, then buys and boards the named hull.
 const capitalBoardingHulls = [
   'pathfinder', 'aegis', 'ascendant', 'imperium', 'sanctuary', 'ark',
-  'citadel', 'colossus', 'dominion', 'eternity',
+  'citadel', 'colossus', 'dominion', 'eternity', 'sovereign-carrier',
 ];
 LIST.push(...capitalBoardingHulls.map(hull => [
-  'capital-board-' + hull, 'capital-large.cjs', 'desktop', hull,
+  'capital-board-' + hull, 'capital-large.cjs', 'desktop', hull, ...(hull==='sovereign-carrier'?['360']:[]),
 ]));
+LIST.push(['capital-board-sovereign-carrier-phone','capital-large.cjs','phone','sovereign-carrier','360']);
 LIST.push(['node-vehicle-capital-fidelity','vehicle-capital-fidelity.mjs']);
 LIST.push(['node-transport','transport.mjs'],['node-transport-lifecycle','transport-lifecycle.mjs'],['transport','transport.cjs'],['transport-city','transport-city.cjs'],['transport-fly','transport-fly.cjs'],['transport-touch','transport-touch.cjs','', '300']);
 LIST.push(['vehicle-visual-fidelity-desktop','vehicle-visual-fidelity.cjs','desktop','300'],['vehicle-visual-fidelity-phone','vehicle-visual-fidelity.cjs','phone','300']);

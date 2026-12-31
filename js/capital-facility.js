@@ -12,8 +12,8 @@ import { buildCapital } from './capitals.js';
 import { releaseMesh } from './hull-stream.js';
 import { makeDockPlace, chartFacility } from './orbit-facilities.js';
 import { linkNodes, populate } from './crowd.js';
-import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, CAPITAL_ZONES, capitalLockerAccess, capitalPaint, capitalOrbitAnchor, capitalMooring, CAPITAL_MOOR_RANGE } from './capital-state.js';
-import { transportedEscortRefs, relocateEscortMoorings, tierLabel } from './capital-command.js';
+import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, deployCapitalFromCarrier, CAPITAL_ZONES, capitalLockerAccess, capitalPaint, capitalOrbitAnchor, capitalMooring, CAPITAL_MOOR_RANGE } from './capital-state.js';
+import { transportedEscortRefs, relocateEscortMoorings, strategicBoardingOffer, tierLabel } from './capital-command.js';
 import { deck } from './capital-frame.js';
 import { capitalDefinition } from './capital-catalog.js';
 import { builderName } from './capital-hulls.js';
@@ -151,6 +151,13 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     try{if(sync(state.zone))return true;}catch{}
     clear();state.flags.capitalFleet=before;try{sync(state.zone);}catch{}return false;
   }
+  function transfer(id,facility) {
+    if(state.mode!=='foot'||state.zone!==facility?.zone||facility!==current?.pl||state.api?.dockedAt?.()!==CAPITAL_BERTH)return false;
+    const before=state.flags.capitalFleet,zone=state.zone;
+    if(!deployCapitalFromCarrier(state,id,strategicBoardingOffer))return false;
+    try{if(sync(zone))return true;}catch{}
+    clear();state.flags.capitalFleet=before;try{sync(zone);}catch{}return false;
+  }
   function relocate(zone) {
     const from=capitalLocation(state),before=state.flags.capitalFleet,beforeCommand=state.flags.capitalCommand;
     if(state.mode!=='foot'||state.zone!==from||state.api?.dockedAt?.()!==CAPITAL_BERTH||
@@ -194,5 +201,5 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
       if (geometry.drawRange.count !== count) geometry.setDrawRange(0, count);
     }
   }
-  return {sync,clear,purchase,deploy,relocate,canMoor,moorBlock,courses,plot,anchor:anchorOf,updateDetail,chart(zone){return current?.pl.zone===zone&&zone!==CAPITAL_HOME_ZONE?chartFacility(CAPITAL_BERTH,current.cap,current.def):null;},get berth(){return current;}};
+  return {sync,clear,purchase,deploy,transfer,relocate,canMoor,moorBlock,courses,plot,anchor:anchorOf,updateDetail,chart(zone){return current?.pl.zone===zone&&zone!==CAPITAL_HOME_ZONE?chartFacility(CAPITAL_BERTH,current.cap,current.def):null;},get berth(){return current;}};
 }

@@ -20,7 +20,7 @@ export const WEAPONS = Object.freeze({
   battery: Object.freeze({ range: 2600, speed: 560, cd: 6, dmg: 58, shots: 3, arc: .3, spread: .012, w: 2.2, len: 34, big: true }),
   flak: Object.freeze({ range: 720, speed: 900, cd: .5, dmg: 5, shots: 1, arc: -.6, spread: .03, w: .5, len: 10, small: true }),
 });
-// Per tier, corvette through strategic supercarrier. The sixth profile stays dormant until a real hull is registered. Batteries are counted a side.
+// Per tier, corvette through strategic supercarrier. Batteries are counted a side.
 const FIT = Object.freeze({ turret: [2, 2, 3, 4, 5, 6], battery: [0, 1, 1, 2, 3, 3], flak: [1, 2, 2, 3, 4, 4], shield: [1, 1, 1, 2, 2, 3], sensor: [0, 1, 1, 1, 1, 1], hangar: [0, 1, 1, 1, 1, 1], engine: [1, 1, 2, 2, 2, 2] });
 const HULL = Object.freeze({ turret: [170, 230, 300, 380, 460, 560], battery: [0, 320, 420, 520, 640, 780], flak: [90, 120, 150, 180, 210, 260], shield: [240, 320, 460, 520, 640, 850], sensor: [0, 220, 280, 340, 400, 500], hangar: [0, 340, 480, 640, 820, 1100], engine: [300, 460, 520, 680, 860, 1200], core: [1000, 2000, 3600, 7500, 14000, 22000] });
 const RADIUS = Object.freeze({ turret: 12, battery: 14, flak: 9, shield: 15, sensor: 12, hangar: 18, engine: 17 });
