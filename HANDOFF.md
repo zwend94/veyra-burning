@@ -12,7 +12,9 @@ Capital hull visual fidelity: the fighters, tier-2/3 craft and NPC haulers were 
 
 Also bridged: Ark's cargo-container stacks under a crane gantry track, Aegis's three cross-decks under a central spine, Colossus's engineering rings under spine/struts. `ownedResolute` now has the same deck-plate cap treatment on its stepped-keel slabs (`node tests/capital-resolute.mjs` still passes, 2.53 of 3.58 MiB budget used).
 
-**Next, unexamined so far:** fighters, patrol pairs and the dock queue are not solid against a player ship; docking and ship-to-ship transitions; fleet ownership after Continue; capital hull exterior lighting; Pathfinder, Horizon, Ascendant, Sanctuary, Citadel, Dominion and Eternity have the shared cap/post treatment but no bespoke gap-bridging yet (Horizon/Dominion's terracing and Sanctuary's open truss look intentional, so a bridge there needs a design call, not a blanket fix).
+Also now bridged: Ascendant's three garden domes (walkway spine), Dominion's terraced side pods (strutted step to step), Horizon's engine pods (tied to the side spar). Left as designed: Sanctuary (open truss, already fully interconnected), Citadel (already chamfered with wedges), Eternity (open garden frame — floating ring habitats are the stated design). Pathfinder's twin engine pods were tried with a stern cross-brace; it crossed into the dock room bounds (`tests/capital-hulls.mjs`'s `hullProbe` caught it), so it was reverted rather than reworked — pathfinder's booms are already individually tied to the keel and don't clearly need it.
+
+**Next, unexamined so far:** fighters, patrol pairs and the dock queue are not solid against a player ship; docking and ship-to-ship transitions; fleet ownership after Continue; capital hull exterior lighting.
 
 **Browser probe note:** after `VB.setZone('space')`, step about 240 frames before placing the ship, or the arrival moves it back to the dock and the check measures nothing.
 

@@ -128,6 +128,7 @@ const EXTERIOR = {
     for (const s of [-1, 1]) {
       mass(s * 66, -4, -90, 30, 30, 30, P.a); engine(s * 66, -4, 13);
       mass(s * 58, 14, -300, -150, 16, 8, P.a); S.bar([s * 66, 14, -150], [s * 44, 24, -120], 3, P.t);
+      S.bar([s * 58, 14, -150], [s * 66, 10, -97], 2.2, P.a); // ties the side spar to the engine pod it leads to
     }
     S.mast(0, 52, -200, 30, 1, P.g);
   },
@@ -148,10 +149,15 @@ const EXTERIOR = {
       }
       mass(s * 68, -6, -40, 30, 24, 22, P.a); engine(s * 68, -6, 11);
     }
+    let gardenAft = null;
     for (const [z, r] of [[-130, 17], [-230, 21], [-340, 15]]) {
       mass(0, 29, z - r, z + r, r * 2.4, 4, P.c);
       S.sph(0, 31, z, r * 2, r * 1.2, r * 2, 0x3f7a5a, { glow: .5 }); S.tor(0, 31, z, r, .9, P.t, { rx: HALF, seg: 32, rs: 5 });
       S.tor(0, 31, z, r, .5, P.t, { seg: 32, rs: 4, arc: Math.PI }); // upper half only: the rooms are below
+      // A garden walk links each dome to the next, so they read as one spine instead of three
+      // platforms adrift along the hull.
+      if (gardenAft !== null) S.box(0, 29.6, (gardenAft + (z + r)) / 2, 8, 1.6, gardenAft - (z + r), P.t);
+      gardenAft = z - r;
     }
     deckGreeble(-19, -480, 0, -28, 28, 30, 7, false);
     S.mast(0, 40, -440, 26, 1, P.g);
@@ -293,13 +299,20 @@ const EXTERIOR = {
     skin(44, -10, 28, -760, -40, P.a); lights(45.8, -750, -50, 0, 22, 7);
     mass(0, -30, z0, 20, 130, 32, P.c);
     const steps = 6, span = (30 - z0) / steps;
+    let prevSide = null, prevB = null;
     for (let i = 0; i < steps; i++) {
       const a = z0 + i * span, b = a + span - 14, h = 14 + i * 13, w = 150 - i * 12;
       mass(0, 32 + h / 2, a, b, w - 30, h, i % 2 ? P.b : P.a); mass(0, 33 + h, a, b, w - 24, 2, P.t);
       lights(w / 2 - 14.8, a + 8, b - 8, 38, 30 + h, 9);
       const side = Math.max(w / 2 + 6, 69); // stays clear of the bay and rooms inside
-      for (const s of [-1, 1]) { mass(s * side, 6, a + 10, b - 10, 36, 26, i % 2 ? P.a : P.b); lights(side + 18.2, a + 14, b - 14, -2, 16, 8); }
+      for (const s of [-1, 1]) {
+        mass(s * side, 6, a + 10, b - 10, 36, 26, i % 2 ? P.a : P.b); lights(side + 18.2, a + 14, b - 14, -2, 16, 8);
+        // Each step's side pod is strutted to the one before it, so the terrace reads as a built
+        // structure climbing the hull instead of separate pods set beside it.
+        if (prevSide !== null) S.bar([s * prevSide, 6, prevB], [s * side, 6, a + 10], 2, P.t);
+      }
       deckGreeble(34 + h, a + 6, b - 6, -(w / 2 - 22), w / 2 - 22, 16, 12);
+      prevSide = side; prevB = b - 10;
     }
     mass(0, 152, -130, -50, 44, 76, P.b); mass(0, 198, -150, -40, 86, 18, P.a);
     S.windows('-z', -150, -38, 38, 193, 204, 6, 6, .95, P.win, 4, 1.8);
