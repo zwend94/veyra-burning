@@ -2,6 +2,7 @@
 // defence row and as many action rows as it likes; fleet-command.js runs them all. Ship lists are read by
 // the player's flagship tier (I to V), so a corvette captain and a dreadnought captain both get a fight.
 import { orbitFor } from './universe.js';
+import { WATERLINE_FLEET } from './waterline-fleet.js';
 
 // The shapes a fight can take. goal is what decides it:
 //   break    leave no hostile ship able to fight        protect  bring the wards to their mark
@@ -31,12 +32,12 @@ export function registerFleetAction(def) {
   const t = FLEET_TEMPLATES[def?.kind];
   if (!t || !/^[a-z][a-z0-9-]{2,40}$/.test(def.id || '') || ACTIONS.has(def.id) || !text(def.zone) || !text(def.title) || !text(def.brief) || !pair(def.at) || !text(def.foe) ||
       !five(def.foes) || (def.reserve && !five(def.reserve)) || (def.allies && !ships(def.allies)) || (def.wards && !ships(def.wards)) ||
-      (['protect', 'stop', 'hold'].includes(t.goal) && !def.wards?.length) || (['protect', 'stop', 'leave'].includes(t.goal) && !pair(def.mark)) || !(def.pay > 0)) throw new Error('Invalid fleet action: ' + def?.id);
+      (['protect', 'stop', 'hold'].includes(t.goal) && !def.wards?.length) || (['protect', 'stop', 'leave'].includes(t.goal) && !pair(def.mark)) || !Number.isFinite(def.pay) || (def.operation ? def.pay !== 0 : def.pay <= 0)) throw new Error('Invalid fleet action: ' + def?.id);
   ACTIONS.set(def.id, deep({ goal: t.goal, style: {}, ...def })); return ACTIONS.get(def.id);
 }
 export const defenceFor = zone => DEFENCES.get(zone) || null;
 export const fleetAction = id => ACTIONS.get(id) || null;
-export const fleetActions = zone => [...ACTIONS.values()].filter(a => a.zone === zone);
+export const fleetActions = (zone, linked = () => false) => [...ACTIONS.values()].filter(a => a.zone === zone && (!a.operation || linked(a)));
 export const defendedOrbits = () => [...DEFENCES.keys()].filter(z => orbitFor(z));
 
 // ---------------------------------------------------------------- the five charted orbits
@@ -111,3 +112,5 @@ registerFleetAction({
   foes: [[['sentinel', 'Clerk']], [['aegis', 'Due Process'], ['sentinel', 'Clerk']], [['horizon', 'Precedent'], ['aegis', 'Due Process'], ['sentinel', 'Clerk']], [['citadel', 'Writ of Seizure'], ['horizon', 'Precedent'], ['aegis', 'Due Process']], [['colossus', 'Final Word'], ['citadel', 'Writ of Seizure'], ['aegis', 'Due Process'], ['bastion', 'Bailiff']]], reserve: [[], [['bastion', 'Bailiff']], [['bastion', 'Bailiff']], [['imperium', 'Arbiter']], [['imperium', 'Arbiter']]], style: { caution: .5, guile: .35, reserve: .5 },
   won: 'The yard is open. Eleven freighters are going home.', lost: 'The yard is still theirs.', done: 'The impound yard is empty.',
 });
+
+registerFleetAction(WATERLINE_FLEET);
