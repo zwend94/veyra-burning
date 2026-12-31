@@ -12,7 +12,8 @@ Software WebGL (headless Chromium, SwiftShader), matched cameras, before = main 
 - Standing in the bay, phone Low: about +10 MB of JS heap and buffers, +90k triangles, +15 draws (about 1.02M triangles). Desktop High: +100k triangles, +13 draws (about 1.46M, level with the 1,460k budget-scene ceiling; this view is not one of the budget scenes).
 - `tests/native-figure-buffers.mjs` re-pinned: the district hull loses exactly the old placeholders (1,012 triangles, 45,284 bytes).
 - All browserless jobs pass after merging the newest main (an earlier main state failed `node-galactic-preservation` on its own; main has since fixed it).
-- Not done: independent visual-critic review, physical phone, budget jobs locally (hosted CI runs them).
+- `tests/budget.cjs phone` and `desktop` run locally on `008aa96`, both exit 0 with no limit changed. Phone worst: 184 draws, 1,416k triangles, 186 geometries, 32 textures, 227.9 MB reported heap (limits 210 / 1,460k / 550 / 85 / 260). Desktop worst: 204 draws, 1,444k, 212, 52, 227.9 MB (limits 225 / 1,460k / 540 / 100 / 245). `street:halden`: phone 184 draws / 898k, desktop 204 / 1,293k. The pull request's hosted checks skip the software-browser jobs, so these budgets did not run there.
+- Not done: independent visual-critic review, physical phone.
 
 ## Three native civilian speeder fidelity families — PR #545
 
