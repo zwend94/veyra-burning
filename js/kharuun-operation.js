@@ -1,7 +1,7 @@
 // A present-day dispatch built from the registered Kharuun orbit, terrain,
 // capital berth, ship AI and infantry AI. No encounter state lives in a scene.
 import { G, V3 } from './core.js';
-import { CAPITAL_BERTH } from './capital-state.js';
+import { activeCapital, CAPITAL_BERTH } from './capital-state.js';
 import { height, KPOS, KR, SITES } from './khland.js';
 import { militaryOperation, registerMilitaryOperation, startMilitaryOperation, MILITARY_ORDERS } from './military-operations.js';
 import { advanceMilitaryOperation } from './military-strategy.js';
@@ -14,6 +14,9 @@ import { BLOCKADE_CARRIER, frigatePosition, mountWaterlineFrigate, blockadeChart
 export const DISPATCH = 'kharuun:waterline';
 const SURFACE = 'kharuun', BLUE = 'kindling', RED = 'dominion';
 const TITLE = 'Hold the Waterline';
+export const WATERLINE_COMMANDER = 'Warden Hadda Roun';
+export const waterlineCommanderPosition = () => V3(SITES.warden.x, height(SITES.warden.x, SITES.warden.z), SITES.warden.z);
+const PATHWAYS = ['pilot', 'flagship', 'ground'];
 const strength = { capital: 30, escort: 50, fighter: 300, infantry: 1000, armor: 100 };
 const orbitPoint = V3(KPOS.x + 1860, KPOS.y + 240, KPOS.z + KR + 2320);
 export const waterlineAirPoint = V3(SITES.mast.x + 160, 340, SITES.mast.z + 190);
@@ -51,7 +54,7 @@ function awardSettlement(term) {
 export function registerWaterlineOperation() {
   return militaryOperation(DISPATCH) ?? registerMilitaryOperation({
     id: DISPATCH, surface: SURFACE,
-    settlements: Object.keys(TERMS),
+    settlements: Object.keys(TERMS), pathways: PATHWAYS,
     sides: [BLUE, RED].map(faction => ({ faction, forces: strength })),
     objectives: [
       { id: 'tender', theater: 'orbit', effect: 'carrier', owner: BLUE },
@@ -66,7 +69,7 @@ export function registerWaterlineOperation() {
 
 export function createWaterlineOperation({
   state = G, choose = ui.choose, award = awardSettlement, armor = createWaterlineArmor(),
-  mountFrigate = mountWaterlineFrigate,
+  mountFrigate = mountWaterlineFrigate, journalNote = note,
 } = {}) {
   let force = [], briefing = null, capture = null, orders = null, flags = null, elapsed = 0;
   let projection = null, engaged = false, frigate = null;
@@ -114,18 +117,93 @@ export function createWaterlineOperation({
     state.mode === 'foot' && state.zone === def()?.orbit &&
     state.api.dockedAt() === CAPITAL_BERTH && state.player.pos.distanceTo(handle.pos) <= 2.2;
 
-  function report(handle, battle) {
+  function report(valid, battle) {
     const origin = state.flags;
     choose({ name: TITLE, sub: 'Convoy receipt',
       text: 'The convoy has reached shelter. The delivery must be attested before the water stewards can release it.',
       opts: Object.entries(TERMS).map(([id, term]) => ({ t: term.label, note: term.detail, f: () => {
-        if (state.flags !== origin || !atBoard(handle) || battle !== record() || !canSettle(battle)) return;
+        if (state.flags !== origin || !valid() || battle !== record() || !canSettle(battle)) return;
         write({ ...battle, winner: BLUE, ended: true, settlement: id });
         award(term);
         state.api.save();
         state.api.radio(TITLE, term.result);
       } })).concat({ t: 'Review the receipt later' }),
     });
+  }
+  function enlist(pathway) {
+    if (record() || !def()) return false;
+    write({ ...startMilitaryOperation(DISPATCH), pathway });
+    journalNote('Accepted Hold the Waterline. Warden Hadda Roun coordinates the relief passage from the Ashwater well.');
+    state.api.save();
+    return true;
+  }
+
+  function commanderOptions(mounted) {
+    if (!allowed()) return [];
+    const origin = state.flags;
+    const valid = () => mounted() && state.flags === origin && ready() && state.zone === SURFACE &&
+      state.mode === 'foot' && state.player.pos.distanceTo(waterlineCommanderPosition()) <= 4.2;
+    return [{ t: record() ? 'Discuss Hold the Waterline' : 'Ask about the water convoy', f: () => {
+      if (!valid()) return;
+      const battle = record();
+      if (canSettle(battle)) return report(valid, battle);
+      if (battle?.settlement || battle?.ended) {
+        const detail = battle.settlement ? TERMS[battle.settlement].result : battle.winner === RED
+          ? 'The Dominion still holds the blockade. We have withdrawn the relief crews. No household will be named in their account.'
+          : 'The convoy has stood down. We will count what is left before we ask another crew to sail.';
+        return choose({ name: WATERLINE_COMMANDER, sub: TITLE, text: detail });
+      }
+      if (battle) {
+        const groundReady = battle.objectives.picket === BLUE && battle.objectives.mast !== BLUE;
+        return choose({ name: WATERLINE_COMMANDER, sub: TITLE, text: objective().text, opts: [
+          ...(groundReady && battle.pathway !== 'ground' ? [{ t: 'Join the relief crew on the ground', f: () => {
+            const latest = record();
+            if (!valid() || !active() || latest.objectives.picket !== BLUE || latest.objectives.mast === BLUE) return;
+            write({ ...latest, pathway: 'ground' });
+            state.api.save();
+            state.api.radio(WATERLINE_COMMANDER, 'Take the east road from Ashwater and follow the Mast spur. The relief crew will meet you there.');
+          } }] : []),
+          { t: 'I will return later' },
+        ] });
+      }
+      const sign = pathway => () => {
+        if (!valid() || (pathway === 'flagship' && !activeCapital(state)) || !enlist(pathway)) return;
+        state.api.radio(WATERLINE_COMMANDER, objective().text);
+      };
+      choose({ name: WATERLINE_COMMANDER, sub: TITLE,
+        text: [
+          'We reopened this cistern. Now the Dominion wants to seize the convoy that keeps it filled. If they close the sky, the Mast and every household on this feed will be at their mercy.',
+          'The relief crews can meet you at the Mast once the orbital picket is clear. Until then, you can escort the convoy in your own spacecraft. A captain with a flagship can bring their own fleet.',
+        ],
+        opts: [
+          { t: 'Accept as an independent pilot', note: 'Use your current spacecraft from Ashwater’s landing pad.', f: sign('pilot') },
+          ...(activeCapital(state) ? [{ t: 'Accept as flagship commander', note: 'Bring your flagship to Kharuun orbit.', f: sign('flagship') }] : []),
+          { t: 'Ask me again later' },
+          { t: 'Decline the dispatch' },
+        ],
+      });
+    } }];
+  }
+
+  function objective() {
+    const battle = record();
+    if ((!active() && !canSettle(battle)) || !battle) return null;
+    let text;
+    if (canSettle(battle)) text = battle.pathway === 'pilot' || battle.pathway === 'ground'
+      ? 'Return to Warden Hadda Roun at the Ashwater well and attest the convoy receipt.'
+      : 'File the convoy receipt aboard your capital ship or with Hadda at the Ashwater well.';
+    else if (battle.objectives.picket !== BLUE) text = state.zone === SURFACE
+      ? battle.pathway === 'flagship' ? 'Launch from Ashwater. Bring your flagship to Kharuun orbit and report to the bridge.'
+        : 'Board your spacecraft at Ashwater, climb to orbit and clear the Waterline picket.'
+      : 'Fly to the Waterline picket on the orbital chart and clear the interception force.';
+    else if (battle.pathway === 'ground' && state.mode !== 'fly' && state.mode !== 'auto')
+      text = 'Follow the Mast spur from Ashwater. Clear the defenders and deliver the relief Titan.';
+    else if (state.zone === SURFACE)
+      text = state.mode === 'fly' || state.mode === 'auto'
+        ? 'Approach Condenser Mast. Clear the air corridor for reinforcements, then land on clear terrain.'
+        : 'Clear Condenser Mast’s defenders, drive the relief Titan to the marked area and secure the approach.';
+    else text = 'Descend to Kharuun, clear the air corridor and land near Condenser Mast.';
+    return { id: DISPATCH, title: TITLE, text, giver: 'hadda', giverName: WATERLINE_COMMANDER, turnIn: canSettle(battle) };
   }
   function syncFormation(battle) {
     if (!projection) return;
@@ -207,11 +285,10 @@ export function createWaterlineOperation({
         if (!atBoard(handle)) return;
         const current = record();
         if (!current) {
-          write(startMilitaryOperation(DISPATCH));
-          state.api.save();
+          if (!enlist('flagship')) return;
           state.api.radio(TITLE, 'A Dominion patrol wants to impound the free-water convoy. Break their orbital picket, then bring the Condenser Mast approach under protection.');
         } else if (canSettle(current)) {
-          report(handle, current);
+          report(() => atBoard(handle), current);
         } else if (current.settlement) {
           state.api.radio(TITLE, TERMS[current.settlement].result);
         } else if (current.ended) {
@@ -355,14 +432,22 @@ export function createWaterlineOperation({
   function marker(front) {
     if (!active() && !canSettle(record())) return null;
     if (record().objectives.approach === BLUE) {
+      if (front === SURFACE) return { pos: waterlineCommanderPosition(), zone: SURFACE, label: WATERLINE_COMMANDER, kind: 'job' };
       const berth = state.api.place?.(CAPITAL_BERTH);
-      return front === def().orbit && berth?.zone === front
-        ? { pos: berth.mouth, zone: front, label: 'Rejoin your capital ship', kind: 'job' } : null;
+      if (front !== def().orbit) return null;
+      if (record().pathway !== 'pilot' && record().pathway !== 'ground' && berth?.zone === front)
+        return { pos: berth.mouth, zone: front, label: 'Rejoin your capital ship', kind: 'job' };
+      const tender = state.api.place?.('dry-measure');
+      return tender?.zone === front ? { pos: tender.mouth, zone: front, label: 'Dry Measure recovery berth', kind: 'job' } : null;
     }
     if (front === SURFACE && projection === 'ground' && engaged &&
         !force.some(row => row.faction === RED && row.actor.alive) && !armor.positioned()) {
       const target = armor.marker();
       if (target) return { ...target, zone: SURFACE, kind: 'job' };
+    }
+    if (front === SURFACE && record().objectives.picket !== BLUE) {
+      const pad = state.api.place?.('ashwater')?.pads?.[0];
+      if (pad) return { pos: pad, zone: front, label: 'Ashwater launch pad', kind: 'job' };
     }
     const point = record().objectives.picket === BLUE ? groundPoint : orbitPoint;
     const zone = point === groundPoint ? SURFACE : def().orbit;
@@ -377,7 +462,7 @@ export function createWaterlineOperation({
     return { id: 'waterline-air-lane', name: 'Waterline air corridor', x: p.x, y: p.y, z: p.z, p,
       layer: 'surface', kind: 'place', noTaxi: true, blurb: 'Clear the interceptor to open an air route for ground reinforcements.' };
   };
-  return { update, unload, marker, capitalContact, airContact };
+  return { update, unload, marker, objective, commanderOptions, capitalContact, airContact };
 }
 
 export const waterline = createWaterlineOperation();

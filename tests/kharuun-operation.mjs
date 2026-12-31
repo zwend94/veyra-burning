@@ -179,3 +179,51 @@ assert.equal(battle().settlement, 'witnesses');
 assert.deepEqual(battle().orders, { orbit: 'priority', ground: 'hold' });
 assert.equal(run.marker('kharuun-orbit'), null);
 console.log('PASS Waterline return receipt, held objectives, stale callback, one award and remembered choice');
+
+// The same native dispatch can be accepted in Ashwater without a flagship.
+// A stale choice and either non-acceptance answer leave the save untouched.
+const { waterlineCommanderPosition } = await imp('kharuun-operation.js');
+const independent = { ...state, flags: { kharuun: { step: 5 } }, zone: 'kharuun', mode: 'foot',
+  player: { alive: true, pos: waterlineCommanderPosition() } };
+let mounted = true, notes = 0;
+const nc = createWaterlineOperation({ state: independent, armor, mountFrigate: () => null,
+  choose: value => { dialog = value; }, journalNote: () => notes++, award: term => awards.push(term.faction) });
+const ask = () => nc.commanderOptions(() => mounted)[0].f();
+ask();
+assert.ok(dialog.opts.some(o => o.t === 'Decline the dispatch' && !o.f));
+assert.ok(dialog.opts.some(o => o.t === 'Ask me again later' && !o.f));
+assert.ok(!dialog.opts.some(o => o.t === 'Accept as flagship commander'));
+const stale = dialog.opts[0].f;
+mounted = false;
+stale();
+assert.equal(independent.flags.militaryOperations, undefined);
+mounted = true;
+ask();
+dialog.opts[0].f();
+assert.equal(notes, 1);
+let shared = independent.flags.militaryOperations[DISPATCH];
+assert.equal(shared.pathway, 'pilot');
+assert.match(nc.objective().text, /Board your spacecraft at Ashwater/);
+independent.flags.capitalFleet = { owned: { sentinel: { owned: true } }, active: 'sentinel', zone: 'kharuun-orbit' };
+independent.zone = 'kharuun-orbit';
+nc.update(.01);
+observe('Read the Waterline dispatch').f();
+assert.equal(independent.flags.militaryOperations[DISPATCH], shared, 'flagship does not create a second dispatch');
+nc.unload();
+shared.objectives.picket = 'kindling';
+independent.zone = 'kharuun';
+independent.player.pos.copy(waterlineCommanderPosition());
+ask();
+dialog.opts.find(o => o.t === 'Join the relief crew on the ground').f();
+shared = independent.flags.militaryOperations[DISPATCH];
+assert.equal(shared.pathway, 'ground');
+assert.match(nc.objective().text, /Follow the Mast spur/);
+shared.objectives.mast = shared.objectives.approach = 'kindling';
+ask();
+const fileAtHadda = dialog.opts.find(o => o.t === 'File the convoy manifest in public').f;
+fileAtHadda();
+fileAtHadda();
+assert.equal(awards.filter(faction => faction === 'traders').length, 1);
+assert.equal(independent.flags.militaryOperations[DISPATCH].settlement, 'public');
+nc.unload();
+console.log('PASS Hadda independent enrollment, stale dialogue, duplicate-entry prevention, ground reassignment and once-only receipt');
