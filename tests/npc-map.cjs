@@ -24,7 +24,10 @@ async function verify(p) {
   const inspect = async who => {
     if (phone && await card.isVisible()) await tap(card.getByRole('button', { name: 'Clear', exact: true }));
     await p.locator('.map .destination-search').fill(who);
-    await tap(p.getByRole('group', { name: 'Chart NPCs' }).getByRole('button', { name: who, exact: true }));
+    const result = p.getByRole('group', { name: 'Chart NPCs' }).getByRole('button', { name: who, exact: true });
+    if (phone) p.ok(await result.evaluate(b => getComputedStyle(b).touchAction === 'manipulation' && b.getBoundingClientRect().height >= 44), 'NPC search result has a direct 44px touch target');
+    await tap(result);
+    await card.waitFor({ state: 'visible' });
     return card.innerText();
   };
   // Locate a real copper glyph from the rendered chart, away from its legend.

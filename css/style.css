@@ -962,6 +962,9 @@ body.touch[data-mode="fly"] .touch-missions { top: calc(96px + var(--safe-t)); r
 .map .mission-filters { display: flex; flex-wrap: wrap; gap: 4px; }
 .map .mission-pins { flex-wrap: wrap; max-height: 30vh; overflow-y: auto; }
 .map .mission-pins .btn { text-align: left; white-space: normal; }
+/* NPC search results are direct actions, not part of the draggable chart. */
+.map #map-npc-options .btn { touch-action: manipulation; }
+@media (pointer: coarse) { .map #map-npc-options .btn { min-height: 44px; } }
 /* An authored first-flight lesson owns the corner: its group header steps aside so the card keeps its clear position */
 body.touch[data-mode="fly"] .mt-g:has(.obj[data-flight-lesson="true"]:not([hidden])) { border-left-width: 0; background: transparent; }
 body.touch[data-mode="fly"] .mt-g:has(.obj[data-flight-lesson="true"]:not([hidden])) .mt-head { display: none; }
