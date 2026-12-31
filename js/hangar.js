@@ -4,7 +4,7 @@ import { THREE, G, V3, Kit, mats, clamp } from './core.js';
 import { zoneRoot, addProvider, groundAt, solid } from './world.js';
 import { VEH, PAINT, buildShip, carSpec } from './ships.js';
 import { P, makeVehicle, removeVehicle, myShip, setShip } from './player.js';
-import { PALETTE, PATTERNS, SLOTS, MODS, STOCK, PAINT_PRICE, YARDS, RARITY, CLASS_NAME, hullClass, fitsHull, modRarity, fitOf, look, spec, rating, yardTypes, shipOffer, buyHull } from './fleet.js';
+import { PALETTE, PATTERNS, SLOTS, MODS, STOCK, PAINT_PRICE, HULL_YARD, YARDS, RARITY, CLASS_NAME, hullClass, fitsHull, modRarity, fitOf, look, spec, rating, yardTypes, shipOffer, buyHull } from './fleet.js';
 import { stat, vendorMul, holdSize, HOLD, unmet } from './rpg.js';
 import { unlock } from './journal.js';
 import { audio } from './audio.js';
@@ -236,6 +236,7 @@ export function openHangar(tab = 'fleet') {
       const offer = shipOffer(G, VEH, k, pl, shipPrice); if (!offer.listed) continue;
       const own = offer.own, price = offer.price, card = $('div', 'card' + (k === view.sel ? ' on' : ''), list), r = numbers(k, null);
       const b = $('b', '', card); $('span', '', b, VEH[k].name); $('span', '', b, own ? 'Owned' : Number.isFinite(price) ? `${price} cr` : 'Price unavailable');
+      if (HULL_YARD[k]) $('small', '', card, `Built by ${YARDS[HULL_YARD[k]]} • mounts ${CLASS_NAME[hullClass(k)].replace(/s$/, '')} fittings`);
       if(VEH[k].tier)$('small','',card,'Tier '+(VEH[k].tier===2?'II · Professional':'III · Elite')+' · '+VEH[k].kind);
       $('p', '', card, VEH[k].desc); $('small', '', card, flightAccess(VEH[k])); if (!offer.ok && !own) $('small', '', card, offer.why); $('small', '', card, `${r.speed} m/s, hull ${r.hull}, shield ${r.shield}, missiles ${r.missiles}, hold ${r.hold}`);
       const acts = $('div', 'sw', card);

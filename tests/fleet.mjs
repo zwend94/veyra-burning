@@ -105,6 +105,8 @@ ok(guns.every(([, d]) => d >= 80 && d <= 135), 'gun damage per second stays in o
 ok(F.cleanShip({ mods: { armour: 'bulwark' } }, ['bulwark'], 0, 'stiletto').mods.armour === 'guard' && F.cleanShip({ mods: { armour: 'bulwark' } }, ['bulwark'], 0, 'mule').mods.armour === 'bulwark', 'a fitting that does not mount on a hull falls back to stock');
 ok(F.cleanShip({ mods: { weapon: 'lance' } }, ['lance']).mods.shield === 'barrier', 'an old four-slot fitting fills the new slots with stock');
 
+ok(F.yardTypes(VEH).every(t => F.YARDS[F.HULL_YARD[t]]), 'every hull on sale names its building yard');
+ok(F.plumeColor('mule') !== F.plumeColor('kestrel') && F.plumeColor('kestrel', 'sprint') !== F.plumeColor('kestrel') && F.plumeColor('kestrel', 'drive') === F.plumeColor('kestrel'), 'flame colour follows the yard and the fitted engine');
 // fitted parts are visible: every gun has its own art, stock stays the stock model, and the budget holds
 const { GUN_ART } = await import(new URL('js/ship-fittings-art.js', root));
 ok(paid.filter(([, m]) => m.gun).every(([id]) => GUN_ART.includes(id)), 'every purchasable gun has a model');

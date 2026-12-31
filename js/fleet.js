@@ -4,7 +4,7 @@ import { facilityAccess } from './access.js';
 import { operationStage } from './orbital-ledger.js';
 import { ownsShip, grantShip } from './vehicle-state.js';
 import { MORE_MODS, fitsHull } from './ship-modules.js';
-export { YARDS, RARITY, CLASS_NAME, hullClass, fitsHull } from './ship-modules.js';
+export { YARDS, RARITY, CLASS_NAME, HULL_YARD, plumeColor, hullClass, fitsHull } from './ship-modules.js';
 
 // Colours a ship can be painted, as [name, hex]
 export const PALETTE = [

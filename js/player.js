@@ -21,8 +21,9 @@ import { tickPowers, updatePowers, tryLeap, soak, hushFootPace, hushFallFloor } 
 import { stat, rpgState, addXp, XP, setHoldBonus, equipmentRevision, equippedItem, ITEMS } from './rpg.js';
 import { bump, note, unlock, check } from './journal.js';
 import { carAt, carNear, carVel, carModel, takeCar } from './city.js';
-import { spec, look, fitOf, TUNING } from './fleet.js';
-import { plumeGeometry, plumeMaterial, tickPlume } from './ship-finish.js';
+import { spec, look, fitOf, plumeColor, TUNING } from './fleet.js';
+import { plumeGeometry, plumeFor, beacons, tickPlume } from './ship-finish.js';
+import { anchors } from './ship-fittings-art.js';
 import { cockpit } from './cockpits.js';
 import { emit } from './combat-events.js';
 
@@ -122,7 +123,8 @@ export function makeVehicle(type, zone, pos, yaw, owned = false, car = null, cus
   const fit = { hull: owned ? stat('shipHull', 1) : 1, shield: owned ? stat('shipShield', 1) : 1 };
   const hull = D.hull * (owned ? 1 + .2 * u.shield : 1) * fit.hull, sh = D.shield * (owned ? 1 + .4 * u.shield : 1) * fit.shield, v = { type, D, zone, pos: V3().copy(pos), q: new THREE.Quaternion().setFromAxisAngle(UP, yaw), group: g, inner, visualLook, owned, fit, hull, hullMax: hull, shield: sh, shieldMax: sh, missiles: 0, parked: true, vel: V3(), car, thr: 0, boost: 1, heat: 0, flames: [], bank: 0, cd: 0, gi: 0, flip: 0, mr: 0 };
   v.missiles = fit.rack = rack(v);
-  for (const e of D.engines) { const f = new THREE.Mesh(plumeGeometry, plumeMaterial); f.onBeforeRender = tickPlume; f.position.set(e[0], e[1], e[2]); f.userData.r = e[3]; f.scale.setScalar(.001); inner.add(f); v.flames.push(f); }
+  for (const e of D.engines) { const f = new THREE.Mesh(plumeGeometry, plumeFor(plumeColor(type, fitted?.mods?.engine))); f.onBeforeRender = tickPlume; f.position.set(e[0], e[1], e[2]); f.userData.r = e[3]; f.scale.setScalar(.001); inner.add(f); v.flames.push(f); }
+  if (owned && !car && !custom && D.space) { v.lights = beacons(anchors(inner.userData.lit.geometry)); inner.add(v.lights); }
   sync(v); setBox(v); zoneRoot(zone).add(g); G.vehicles.push(v); return v;
 }
 // Kharuun's playable ground ends at the stadium round the Ashwater to Verdant Wells line (`fence` in khland.js)
@@ -224,7 +226,7 @@ export function hijack(c) {
 }
 function reportTick(dt) { if (report && (report.t -= dt) <= 0) { report = null; if (G.zone === 'city' && P.alive) { ui.toast('A witness reported the theft', 'bad'); addHeat(1); } } }
 function leave() {
-  const v = G.veh; v.parked = true; v.vel.set(0, 0, 0); v.inner.rotation.set(0, 0, 0); sync(v); setBox(v); for (const f of v.flames) f.scale.setScalar(.001); G.veh = null; G.mode = 'foot'; setCockpit(false); v.group.visible = true; G.sceneAdd(rig); rig.visible = true; rig.rotation.set(0, 0, 0); audio.engine(false); audio.sfx('dock');
+  const v = G.veh; v.parked = true; v.vel.set(0, 0, 0); v.inner.rotation.set(0, 0, 0); sync(v); setBox(v); for (const f of v.flames) f.scale.setScalar(.001); if (v.lights) v.lights.visible = false; G.veh = null; G.mode = 'foot'; setCockpit(false); v.group.visible = true; G.sceneAdd(rig); rig.visible = true; rig.rotation.set(0, 0, 0); audio.engine(false); audio.sfx('dock');
   const yaw = new THREE.Euler().setFromQuaternion(v.q, 'YXZ').y; let ok = false; const R = v.D.r * .5 + 1.4;
   for (const k of [1, -1, 0, 2]) { const an = yaw + (k === 1 ? 0 : k === -1 ? Math.PI : k === 0 ? Math.PI / 2 : -Math.PI / 2), x = v.pos.x - Math.cos(an) * R, z = v.pos.z + Math.sin(an) * R, y = groundAt(x, v.pos.y + 1, z); if (Math.abs(y - (v.pos.y - v.D.rest)) < 1.2 && !solid(x, y + 1.3, z, .4, .8).some(k => !k.foot)) { P.body.p.set(x, y + .05, z); ok = true; break; } }
   if (!ok) P.body.p.set(v.pos.x, v.box.y1 + .1, v.pos.z); P.body.v.set(0, 0, 0); P.camYaw = yaw; P.camPitch = -.1; P.yaw = yaw + Math.PI; P.pos.copy(P.body.p).y += 1.1; const pl = G.api.placeAt(P.pos); if (pl) G.api.arrive(pl);
@@ -281,6 +283,7 @@ function fly(dt) {
   const car = !space && G.zone === 'city' && carAt(v.pos, D.r * .5);
   if (car) { a.copy(v.pos).sub(car.p).normalize(); const rel = v.vel.length(); car.dead = 18; explode(b.copy(car.p), .8, true); v.vel.addScaledVector(a, 18 + rel * .15).multiplyScalar(.7); v.thr = Math.min(v.thr, .45); P.hit(Math.min(22, 6 + rel * .07), null, b.copy(a).negate()); audio.sfx('hit'); if (!P.alive) return; }
   v.bank = damp(v.bank, clamp(-yawIn * .75 * (D.space && space ? .8 : 1), -1, 1), 5, dt); v.inner.rotation.set(v.wx * .06, 0, v.bank - (v.roll > 0 ? v.rs * 6.2832 * (1 - v.roll * v.roll * (3 - 2 * v.roll)) : 0)); sync(v);
+  if (v.lights) v.lights.visible = !cockpitOn;
   const sp = v.vel.length(), fl = clamp(sp / (D.max * em), .12, 1.2) * (boosting ? 1.9 : 1); for (const f of v.flames) { const r = f.userData.r; f.scale.set(r * .8, r * .8, r * (2 + fl * 5) * rand(.85, 1.15)); }
   audio.engine(true, clamp(sp / D.boost, .08, 1), v.type === 'wasp' ? 'bike' : v.type === 'skycar' ? 'car' : 'ship');
   if (P.since > 9 && v.hull < v.hullMax * (D.patch || .5)) v.hull = Math.min(v.hullMax * (D.patch || .5), v.hull + D.mend * dt); // field patch, up to half

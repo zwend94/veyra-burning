@@ -13,6 +13,15 @@ export const HULL_CLASS = Object.freeze({
   mule: 'hauler', atlas: 'hauler', leviathan: 'hauler', heron: 'courier',
 });
 export const CLASS_NAME = Object.freeze({ fighter: 'starfighters', racer: 'racers', hauler: 'haulers', courier: 'couriers', light: 'light craft' });
+// Which yard laid down each hull a pilot can own
+export const HULL_YARD = Object.freeze({
+  kestrel: 'veyran', stiletto: 'chandran', mule: 'frontier', heron: 'kharuun', vanguard: 'veyran', atlas: 'kharuun',
+  phantom: 'chandran', sovereign: 'habesian', leviathan: 'frontier', spectre: 'elyndran',
+});
+// Drive flame: the yard's own tune, unless a fitted engine burns differently
+const YARD_PLUME = { veyran: 0x59d8ff, kharuun: 0x52f0c8, frontier: 0xffa04a, elyndran: 0x7dffb0, chandran: 0x9ab4ff, habesian: 0xc79bff };
+const ENGINE_PLUME = { sprint: 0xff7a3d, longburn: 0xffc45a, vanes: 0x8fe6ff, caravan: 0x52f0c8, yardthrust: 0xff9440, courier: 0xd8ecff, regatta: 0xff4f7a, gimbal: 0x7dffb0, tug: 0xffa04a, recirc: 0x6affe0, trim: 0xc79bff };
+export const plumeColor = (type, engine) => ENGINE_PLUME[engine] ?? YARD_PLUME[HULL_YARD[type]] ?? 0x59d8ff;
 export const hullClass = type => (Object.hasOwn(HULL_CLASS, type) ? HULL_CLASS[type] : 'light');
 export const fitsHull = (mod, type) => !mod?.fits || !type || mod.fits.includes(hullClass(type));
 

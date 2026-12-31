@@ -7,6 +7,7 @@
 - Your ships now show panel plating, wear and varied surface gloss, and their engines burn with a layered, flickering plume.
 - The cockpit view differs by hull class: starfighter, racer, hauler and courier each have their own canopy and instruments.
 - Fitted guns, ram prows and plating, shield emitters and sensor dishes now appear on the ship, in the hangar preview and in flight.
+- Each hull names the yard that built it. Engine flames differ by yard and by fitted engine, and your ship shows blinking navigation lights in flight.
 
 ## Unreleased: Kharuun landforms and scrub
 - Kharuun’s canyon spires, salt-crust crystal outcrops and dry scrub have more detailed shapes. Positions, collision and saves are unchanged.

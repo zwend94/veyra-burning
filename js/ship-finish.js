@@ -49,4 +49,25 @@ gl_FragColor=vec4(c, clamp(body*bands*(.1+.62*face*face),0.,1.));
 #include <colorspace_fragment>
 }`,
 });
+// One material per flame colour, all on the same clock
+const plumes = new Map([[0x59d8ff, plumeMaterial]]);
+export function plumeFor(color) {
+  let m = plumes.get(color);
+  if (!m) { m = plumeMaterial.clone(); m.uniforms.uColor.value.set(color); m.uniforms.uTime = plumeMaterial.uniforms.uTime; plumes.set(color, m); }
+  return m;
+}
+
+// Navigation lights: red to port, green to starboard, a white strobe on the spine. One draw per ship.
+const beaconMaterial = new THREE.PointsMaterial({ size: .55, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+beaconMaterial.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+{float d=length(gl_PointCoord-.5)*2.; diffuseColor.a*=1.-smoothstep(.15,1.,d);}`); };
+export function beacons({ left, right, spine }) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([left[0] - .15, left[1], left[2], right[0] + .15, right[1], right[2], spine[0], spine[1] + .2, spine[2]], 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute([3, .25, .2, .25, 3, .9, 3, 3, 3], 3));
+  const p = new THREE.Points(g, beaconMaterial);
+  p.onBeforeRender = () => { beaconMaterial.opacity = performance.now() % 1300 < 140 ? 1 : .55; };
+  p.visible = false;
+  return p;
+}
 export const tickPlume = () => { plumeMaterial.uniforms.uTime.value = performance.now() / 1000 % 1000; };

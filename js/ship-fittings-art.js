@@ -32,7 +32,7 @@ export function visibleFit(mods) {
   return Object.keys(v).length ? v : null;
 }
 // Points on the stock hull: the nose, the highest spot on the spine and the widest spot on each side
-function anchors(geo) {
+export function anchors(geo) {
   const p = geo.attributes.position; let nose = 0, spine = -1, left = 0, right = 0;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i);
