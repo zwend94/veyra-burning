@@ -177,13 +177,13 @@ export function createConvergence(H) {
   const TENDER = V3(1200, 420, 1600);
   const arrivals = () => [
     gather('Ask Wedge Antlers at the arrivals desk beside Odessa’s workshop', 'city', [ines(next => speak(T.ARRIVALS.ines, next))]),
-    gather('Compare the three posted New Hope records', 'city', T.ARRIVALS.copies.map(([label, pages], i) => doc(label, desk(...[[-4, 4], [0, 6], [6, 0]][i]), pages)), { extra: [{ at: inesAt, look: 'tamsin', coat: 0x39576a }] }),
+    gather('Read the three posted records to trace the missing relief ship', 'city', T.ARRIVALS.copies.map(([label, pages], i) => doc(label, desk(...[[-4, 4], [0, 6], [6, 0]][i]), pages)), { extra: [{ at: inesAt, look: 'tamsin', coat: 0x39576a }] }),
     gather('Return to Wedge and ask where the missing passengers went', 'city', [ines(next => speak(T.ARRIVALS.confess, () => decide('witness', T.ARRIVALS.witness, next)))]),
-    kill('Drive the salvors off the ship’s drifting tender', { cp: true, hot: true, zone: 'space', range: 900, at: () => TENDER, label: 'Drifting tender', marker: () => way('space', TENDER, 'Drifting tender'),
+    kill('Drive the salvors off the New Hope’s drifting tender', { cp: true, hot: true, zone: 'space', range: 900, at: () => TENDER, label: 'Drifting tender', marker: () => way('space', TENDER, 'Drifting tender'),
       spawn: b => { still(b, 'shuttle', TENDER, 'New Hope’s tender'); G.api.radio(...T.ARRIVALS.salvors); return b.ships('scrapper', 'pirate', 2, off(TENDER, 160, 40, -140), { spread: 70, skill: .2, name: 'Salvor' }); } }),
-    flyTo('Fly close to the tender and play its recorder', 'space', () => TENDER, { label: 'New Hope’s tender', r: 160, hold: 2, scene: b => still(b, 'shuttle', TENDER, 'New Hope’s tender'), pages: () => { G.api.radio(...T.ARRIVALS.away); return T.ARRIVALS.tender; } }),
-    talkCity('odessa', 'Return to Odessa with news from the tender', next => decide('route', T.ARRIVALS.route, next)),
-    fork(() => (picks().route === 'hearing' ? talkCity('anwe', 'File the first form with Registrar Anwe at the Concord', next => speak(T.ARRIVALS.hearing, next)) : talkCity('quellan', 'Compare copies with Envoy Quellan at the Legation', next => speak(T.ARRIVALS.joint, next)))),
+    flyTo('Fly close to the tender and play its recorder for news of the passengers', 'space', () => TENDER, { label: 'New Hope’s tender', r: 160, hold: 2, scene: b => still(b, 'shuttle', TENDER, 'New Hope’s tender'), pages: () => { G.api.radio(...T.ARRIVALS.away); return T.ARRIVALS.tender; } }),
+    talkCity('odessa', 'Return to Odessa with Kip’s recording and choose who can reopen the voyage', next => decide('route', T.ARRIVALS.route, next)),
+    fork(() => (picks().route === 'hearing' ? talkCity('anwe', 'File the missing ship inquiry with Registrar Anwe at the Concord', next => speak(T.ARRIVALS.hearing, next)) : talkCity('quellan', 'Bring the disputed voyage records to Envoy Quellan at the Legation', next => speak(T.ARRIVALS.joint, next)))),
   ];
   // One step whose content is picked when it starts, so the number of steps, which a save counts, never changes
   function fork(make) {
@@ -210,7 +210,7 @@ export function createConvergence(H) {
   const MARKS = [[120, 100, 90], [230, 85, 40], [330, 75, 90], [390, 65, 190], [420, 60, 270], [430, 70, 330]];
   const tove = run => person('Observer Andorstra Thumb', toveAt, 'ilse', 0x4b8d86, run);
   const elyndra = () => [
-    reachZone('Cross to Elyndra', 'elyndra'),
+    reachZone('Cross to Elyndra to recover the ship’s flight record', 'elyndra'),
     gather('Find the tower observer at Crownwater', 'elyndra', [tove(next => speak(T.ELYNDRA.tove, next))]),
     step('Fly the tide marks out to the buoy, in order', { cp: true, sub: s => route('elyndra') || `${s.d?.r?.next || 0} of ${MARKS.length}`,
       marker: s => { const m = MARKS[Math.min(MARKS.length - 1, s.d?.r?.next || 0)]; return way('elyndra', V3(...m), 'Tide mark'); },
@@ -225,7 +225,7 @@ export function createConvergence(H) {
 
   const maren = (at, run) => person('Clerk Maulgus Dark', at, 'anwe', 0x7a5a8c, run), voicesAt = [[-46, -6], [16, 8], [52, -6]];
   const chandra = () => [
-    reachZone('Cross to Chandra', 'chandra'),
+    reachZone('Cross to Chandra to correct the false ward count', 'chandra'),
     gather('Meet the ward clerk by the arrivals stair', 'chandra', [maren(ground('chandra', 6, 106), next => speak(T.CHANDRA.maren, next))]),
     gather('Ask the three people who live on that vote', 'chandra', T.CHANDRA.voices.map(([name, look, coat, pages], i) => person(name, ground('chandra', ...voicesAt[i]), look, coat, next => speak(pages, next)))),
     gather('Answer Clerk Dark at the steps of the Assembly', 'chandra', [maren(ground('chandra', 8, -46), next => speak(T.CHANDRA.weigh, () => decide('chandra', T.CHANDRA.choice, () => speak(T.CHANDRA.after, next))))]),
@@ -259,7 +259,7 @@ export function createConvergence(H) {
   };
   const asterAt = ground('habes', 16, 88), aster = run => person('Dock-steward Hal Horne', asterAt, 'cassius', 0x2f5d6b, run);
   const habes = () => [
-    reachZone('Cross to Habes', 'habes-orbit'),
+    reachZone('Cross to Habes to trace the House’s claim', 'habes-orbit'),
     duel(),
     reachZone('Descend to Glassmere', 'habes'),
     gather('Present yourself to the dock-steward', 'habes', [aster(next => speak(T.HABES.aster, next))]),
@@ -271,8 +271,8 @@ export function createConvergence(H) {
   const LAMPS = [[-2300, 200, 6900], [-3000, 0, 6300], [-3700, -200, 6700]], HIDE = () => HO(-4400, -300, 6300);
   const theShip = (b, at, o) => { const e = still(b, 'freighter', at, 'New Hope', o); if (e) { e.group.scale.setScalar(1.7); tough(e, 1500, 300); } return e; };
   const margin = () => [
-    reachZone('Go back to Habes orbit, toward the bright mist', 'habes-orbit'),
-    ...LAMPS.map((p, i) => flyTo(['Follow whatever that light is, slowly', 'There is another one', 'And another'][i], 'habes-orbit', () => HO(...p), { label: 'A lamp', r: 170, hold: 1, pages: () => [['A lamp', T.MARGIN.lamps[i], i < 2 ? 'Go on.' : 'Lamps on. Slowly.']] })),
+    reachZone('Go back to Habes orbit and follow the lights into the Lantern Drift', 'habes-orbit'),
+    ...LAMPS.map((p, i) => flyTo(['Follow whatever that light is, slowly: trace the missing ship', 'There is another one: follow the next lamp', 'And another: approach the last lamp'][i], 'habes-orbit', () => HO(...p), { label: 'A lamp', r: 170, hold: 1, pages: () => [['A lamp', T.MARGIN.lamps[i], i < 2 ? 'Go on.' : 'Lamps on. Slowly.']] })),
     flyTo('Come alongside, with your lamps on', 'habes-orbit', HIDE, { label: 'New Hope', r: 260, hold: 1.5, scene: b => theShip(b, HIDE()), pages: () => T.MARGIN.brume }),
     kill('Keep the salvors off the New Hope', { cp: true, hot: true, zone: 'habes-orbit', range: 1200, at: HIDE, label: 'New Hope', marker: () => way('habes-orbit', HIDE(), 'New Hope'),
       spawn: b => {
@@ -367,9 +367,9 @@ export function createConvergence(H) {
   const table = () => [
     step('Dock at the Zenith Exchange and walk into the arrival hall', { cp: true, marker: () => way('space', HEAD(), 'Zenith Exchange'), sub: () => route('space'),
       tick: () => G.zone === 'space' && G.mode === 'foot' && G.player.pos.distanceTo(HEAD()) < 40 }),
-    gather('Hear all five delegates', 'space', C.WORLDS.map(w => { const [name, look, coat, pages] = T.TABLE.seats[w]; return person(name, SEATS[w], look, coat, next => speak(pages, next)); }), { extra: visitors, set: setTable }),
-    gather('Put the three clauses to the table', 'space', [{ label: 'The head of the table', use: 'Open the sitting', at: HEAD, paper: true, run: sitting }], { extra: [...seated, ...visitors], set: setTable }),
-    gather('Comptroller Solo has asked to be heard', 'space', [person('Comptroller Solo', hall(0, 6), 'hale', 0x3d4046, next => speak([...T.TABLE.sohl, ...T.TABLE.sohlYes], next))], { extra: [...seated, ...visitors], set: setTable }),
+    gather('Hear all five delegates’ terms for safe passage', 'space', C.WORLDS.map(w => { const [name, look, coat, pages] = T.TABLE.seats[w]; return person(name, SEATS[w], look, coat, next => speak(pages, next)); }), { extra: visitors, set: setTable }),
+    gather('Put the three clauses to the table: passage, records and oversight', 'space', [{ label: 'The head of the table', use: 'Open the sitting', at: HEAD, paper: true, run: sitting }], { extra: [...seated, ...visitors], set: setTable }),
+    gather('Hear Comptroller Solo and reopen the closed voyage', 'space', [person('Comptroller Solo', hall(0, 6), 'hale', 0x3d4046, next => speak([...T.TABLE.sohl, ...T.TABLE.sohlYes], next))], { extra: [...seated, ...visitors], set: setTable }),
   ];
 
   // ================================================================ Act V
@@ -416,7 +416,7 @@ export function createConvergence(H) {
   const lane = () => [
     crossing(),
     gather('Land at Halden and meet the ship', 'city', [person('Kip Vaylen', desk(4, 4), 'jinx', 0xc4702d, next => speak(T.LANE.wick, next))], { extra: [{ at: desk(-4, 4), look: 'mirel', coat: 0x5a6a72, name: 'Sela Annick', pages: T.LANE.annick }, { at: desk(6, 6), look: 'marsh', coat: 0x6a5a48 }, { at: inesAt, look: 'tamsin', coat: 0x39576a }] }),
-    gather('Name what the five worlds have agreed', 'city', [ines(next => {
+    gather('Name what the five worlds have agreed and record the outcome', 'city', [ines(next => {
       const can = C.eligible(picks()), [who, text] = T.LANE.ask;
       speak(T.LANE.before, () => choose(who, 'This is the ending of the campaign', text, [
         ...C.RESOLUTIONS.map(id => ({ t: T.LANE.endings[id][0], note: can.includes(id) ? T.LANE.endings[id][1] : 'The terms signed at Zenith will not carry it', off: !can.includes(id),
@@ -440,7 +440,7 @@ export function createConvergence(H) {
   // ---------------------------------------------------------------- offers
   const open = () => C.openKinds(G.flags, G.story), begin = kind => startJob(Object.assign(makeJob(kind), { from: C.readConvergence(G.flags).aside?.[kind] }));
   const where = k => (WORLD[k] ? `${WORLD[k]}. ${T.TITLE[k][2]}` : T.TITLE[k][2]);
-  const nextStop = () => { const l = open(); if (!l.length) return; choose('The Convergence', T.TITLE[l[0]][1].split(':')[0], l.length > 1 ? `${l.length > 2 ? 'Three' : 'Two'} worlds left. Go in whatever order you like.` : T.TITLE[l[0]][2], [
+  const nextStop = () => { const l = open(); if (!l.length) return; choose('The Convergence', T.TITLE[l[0]][1].split(':')[0], l.length > 1 ? `${l.length > 2 ? 'Three' : 'Two'} worlds left to investigate before the rescue. Choose any order; local campaigns remain open.` : T.TITLE[l[0]][2], [
     ...l.map(k => ({ t: T.TITLE[k][0], note: where(k), f: later(() => begin(k)) })), { t: 'Later. Odessa keeps the file', f: later() }]); };
   const showLeads = () => speak(C.leads(G.flags).map(l => [l.who, l.line, l.reply]));
   let calm = 0, asked = '';
