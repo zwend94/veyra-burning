@@ -51,5 +51,27 @@ assert(lowered); assert.equal(view.composer, null, 'a slow phone loses the pass'
 for (let i = 0; i < 400 && view.scale === 1; i++) view.observe(1 / 30, { eligible: true, playing: true });
 assert(view.scale < 1); assert.equal(view.composer, null); view.reset(); assert(view.composer); assert.equal(view.scale, 1);
 view.dispose(); assert.equal(calls.made, calls.disposed); assert(resized > 0); assert.equal(view.backend, 'stub');
+
+// Use the actual pinned add-on to check resources that the stub cannot know.
+// Every recreated bloom pass owns a high-pass material even though r170's
+// upstream dispose() omits it. A material's dispose event releases its program.
+const { createGameComposer } = await import('../js/game-composer.js');
+let highPassCreated = 0, highPassReleased = 0;
+for (const tier of [0, 3, 1, 0, 2, 3, 2]) {
+  const { composer } = createGameComposer({ getPixelRatio: () => 1 }, new THREE.Scene(), new THREE.PerspectiveCamera(), tier);
+  const bloom = composer.passes.find(p => p.materialHighPassFilter);
+  let released = 0;
+  if (tier > 0) {
+    assert.ok(bloom, 'the real higher-tier pipeline retains bloom');
+    highPassCreated++;
+    bloom.materialHighPassFilter.addEventListener('dispose', () => { released++; highPassReleased++; });
+  } else assert.equal(bloom, undefined, 'Low keeps the existing single finishing pass');
+  for (const pass of composer.passes) pass.dispose();
+  composer.dispose();
+  assert.equal(released, tier > 0 ? 1 : 0, 'each real bloom high-pass material releases exactly once');
+}
+assert.equal(highPassReleased, highPassCreated);
+console.log('render service: real bloom high-pass disposal across quality cycles ok');
+
 console.log('render service: tiers, targets, budget and disposal ok');
 process.exit(0);
