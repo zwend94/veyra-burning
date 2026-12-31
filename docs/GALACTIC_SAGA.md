@@ -171,10 +171,30 @@ One module, `js/saga-<id>.js`, exporting `default K => ({ offer, chapters, endin
 - Verbs: `reachZone`, `gather` (with `person`, `doc`, `thing`), `talkCity`, `ask`, `flyTo`, `course`, `escort`, `tail`, `dash`, `quiet`, `fight`, `hold`, `dogfight`, `duel`, and `weigh`/`decide` for a recorded choice. Losing never ends a chapter; it sets the step up again.
 - Places come from `js/saga-places.js`: `K.at(zone, place, i, dx, dz)` on the ground (stay within 6 m of a surveyed point), `K.sky(zone, i, dx, dy, dz)` in the air.
 - A decision is asked once, saves before its aftermath and cannot be changed. Each answer has a defence that a decent person would give. `ending` is asked in the last chapter.
-- Voice: dry, exact, understated. People say what they want and hide what they fear. No narrator explains the theme. No franchise words, and nobody ever says what the Hush is. A line is at most 420 characters and an objective under 100; no em dashes.
+- Voice: each book talks the way its source novels do; see [Voice, book by book](#voice-book-by-book). People say what they want and hide what they fear. No narrator explains the theme. No franchise words, and nobody ever says what the Hush is. A line is at most 420 characters and an objective under 100; no em dashes.
 - Follow the *structure* of the source: order of revelation, who betrays whom, what the climax costs. Never its scenes, names, places or prose.
 - Check with `node tests/saga.mjs <id>`, then in the game with `node tests/saga.cjs <id>` and `node tests/saga.cjs <id> 1`.
 - Before a book is released its block in `saga-books.js` may still change. Afterwards ids, order, step counts and values are part of the save contract. The lead adds a finished book to `WRITTEN` in `js/saga.js` and to the suite; until then no player can open it.
+
+## Voice, book by book
+
+Owner direction, 31 Dec 2026: dialogue should match the Star Wars novels each book is modelled on. This replaces the single dry, understated voice used in the first drafts. What is matched is **manner**: pace, how people argue, joke, give orders and grieve, how much they say, and how scenes build. Every line stays original. No sentence, catchphrase, name, term or recognisable exchange from a novel or film is copied or lightly reworded.
+
+| Book | Source | How people talk |
+|---|---|---|
+| I. The Convergence | New Jedi Order's refugee stories | Urgent and personal. Tired officials, frightened families, friends who argue because they care. Stakes said out loud |
+| II. Lantern Section | X-Wing: Rogue and Wraith Squadron | Squadron banter, running jokes, short clear calls in a fight, a commander who is hard on them because of the last time. Jokes stop dead when someone is lost |
+| III. The Kindest Fleet | Thrawn trilogy | The opponent reasons aloud, courteously, from small clues to a sharp conclusion; her officer asks the question the reader has. The heroes bargain, bluff and work it out as they talk |
+| IV. An Unlicensed Lesson | Jedi Academy; Knights of the Old Republic | Earnest teacher, eager and jealous pupils, plain wonder; a tempter who sounds like the only one listening |
+| V. A Different Medium | New Jedi Order | War councils, exhaustion, gallows humour, arguments between people who love each other |
+| VI. The Kept Company | Dark Nest | Friendly, slightly wrong agreement; "we" where "I" should be; relatives who hear the difference |
+| VII. The Lamp Line | Legacy of the Force | Family arguments with nothing held back. The fallen man is reasonable, patient and certain |
+| VIII. Houses Outside the Clock | Fate of the Jedi | A guardian and a grown child travelling: teasing, blunt questions, long silences |
+| IX. What a Place Inherits | Legacy comics | Quick, cynical, funny; a street voice hiding a name |
+| Shelf 1, rooms; shelf 5, seat | Tales of the Jedi; Darth Bane | Formal, legend-like, masters and pupils; the seat is colder and more ambitious |
+| Shelf 2, shift | Republic Commando | Crew slang, black humour, loyalty nobody admits to |
+| Shelf 3, lastlamps | Last of the Jedi | Hunted, careful, hopeful in spite of it |
+| Shelf 4, roads | The Old Republic | Grand and martial; proud people who mean every word |
 
 ## Register of existing content
 
