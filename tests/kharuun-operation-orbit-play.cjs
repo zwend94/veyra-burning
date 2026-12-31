@@ -2,6 +2,7 @@
 // the orbital objective resolves through the existing game input pilot.
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
 const { open } = require('./lib.cjs');
 const phone = process.argv.includes('phone');
 
@@ -17,7 +18,8 @@ const phone = process.argv.includes('phone');
       },
     }));
   }] });
-  const use = l => phone ? l.tap() : l.click();
+  const use = (l, timeout) => phone ? l.tap({ timeout }) : l.click({ timeout });
+  const resume = () => use(page.getByRole('button', { name: 'Continue', exact: true }), 90000);
   // The full route measures ordinary camera submissions, without forcing GC.
   const measurements=[];
   const measure=async name=>{
@@ -34,7 +36,7 @@ const phone = process.argv.includes('phone');
     for(const [key,limit] of Object.entries(limits)) assert.ok(row[key]<=limit,name+' '+key+': '+row[key]+' > '+limit);
   };
   try {
-    await use(page.getByRole('button', { name: 'Continue', exact: true }));
+    await resume();
     await page.addScriptTag({ path: path.join(__dirname, 'bot.js') });
     if (phone) await page.addScriptTag({ path: path.join(__dirname, 'touchbot.js') });
     await page.addScriptTag({ path: path.join(__dirname, 'pilot.js') });
@@ -85,7 +87,7 @@ const phone = process.argv.includes('phone');
     await walk(berth.helm, 'Take the helm');
     await act();
     assert.ok(await page.locator('.helm-panel').isVisible());
-    if (phone) { await use(page.locator('.helm-panel').getByRole('button', {name:'Hold position'})); await page.sim(.25); }
+    if (phone) { await use(page.locator('.helm-panel').getByRole('button', {name:'Leave the wheel', exact:true})); await page.sim(.25); }
     else await act();
     assert.equal(await page.locator('.helm-panel').isVisible(), false);
     for (const point of berth.axial.reverse()) await walk(point);
@@ -317,11 +319,24 @@ const phone = process.argv.includes('phone');
     await act();
     assert.equal((await getState()).credits, done.credits, 'repeat interaction cannot pay twice');
 
+        if (phone) assert.ok(await page.evaluate(() => B.used.stick > 0), 'touch walking used');
+        const slot = await page.evaluate(() => JSON.parse(localStorage.getItem('veyra-burning-2-slot1')));
+        assert.equal(slot.flags.militaryOperations['kharuun:waterline'].settlement, 'witnesses');
+        fs.writeFileSync(path.join(__dirname, 'shots', 'waterline-receipt-' + (phone ? 'phone' : 'desktop') + '.json'), JSON.stringify(slot, null, 2));
+        console.log('PASS receipt, payment once and saved settlement');
+        await page.reload();
+        await page.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });
+        await resume();
+        await page.settleScene();
+        const continued = await getState();
+        assert.equal(continued.dispatch?.ended, true);
+        assert.equal(continued.dispatch?.settlement, 'witnesses');
+        assert.equal(continued.credits, done.credits);
         console.log('PASS full same-operation route from dispatch through receipt and Continue');
       }
     }
     assert.equal(page.errs.length, 0);
-    if (phone) assert.ok(await page.evaluate(() => B.used.stick > 0), 'touch walking used');
+    if (phone && !process.argv.includes('full')) assert.ok(await page.evaluate(() => B.used.stick > 0), 'touch walking used');
     if(measurements.length)console.log('PHASES',JSON.stringify(measurements));
     console.log('PASS '+(phone?'touch profile':'desktop')+' browser: Continue, dispatch, helm, walk to hangar and launch with the same operation');
   } finally {

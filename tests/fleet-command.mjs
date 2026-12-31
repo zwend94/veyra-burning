@@ -5,6 +5,11 @@ import { G, V3, C, S, rig, done, deck, combat, tactics, theatres, models } from 
 import { imp } from './node-dom.mjs';
 const { upgrade, stow } = await imp('saves.js'), { VEH } = await imp('ships.js'), clone = v => JSON.parse(JSON.stringify(v));
 const reload = () => upgrade(clone(stow({ v: 2, step: 0, credits: G.credits, story: G.story, flags: G.flags, ship: 'kestrel' })), VEH).flags;
+// Freeze the fixture's combat spread/AI choices so the unchanged 170-second
+// operation-result assertion is reproducible, not a random retry lottery.
+// Independent profiles and actual browser battles still exercise live randomness.
+let testSeed = 0x56455952;
+Math.random = () => { testSeed = (Math.imul(testSeed, 1664525) + 1013904223) >>> 0; return testSeed / 4294967296; };
 const wing = (hull, mods, base = 500) => Array.from({ length: C.fighterCap(hull, mods) }, (_, i) => ({ id: base + i, k: ['superiority', 'bomber', 'interceptor', 'recon'][i % 4] }));
 const kit = (hull, mods = [], more = {}) => ({ hulls: { [hull]: { mods, wing: wing(hull, mods) } }, next: 5000, ...more });
 
