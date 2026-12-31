@@ -92,8 +92,49 @@ assert.equal(chapterTitles.length, 11);
 assert(ugSource.includes("jobs['ug' + n]") && ugSource.includes("n <= 12"));
 assert.deepEqual(tracks.get('city-beneath'), ['ug1', ...chapterTitles.map((_, i) => `ug${i+2}`)]);
 assert(veyraSource.includes("jobs['vc_' + id]"));
-const companionIds = [...veyraSource.matchAll(/^\s*\['(tamsin|deke|moth|vane)', '[^']+', '[^']+', \[$/gm)].map(m => `vc_${m[1]}`);
-assert.deepEqual(tracks.get('companion-dossiers'), [...companionIds, 'ug_sprat']);
+// Dossiers are generated from native content; the payload shape is not their
+// save identity. Instantiate the real registry with inert step constructors,
+// rather than parse the old array/object formatting of its local arc table.
+const { imp } = await import('./node-dom.mjs');
+const { createVeyraCampaign } = await imp('veyra-campaign.js');
+const step = (text, opts) => ({ text, ...opts });
+const H = {
+  step, kill: step,
+  talkNpc: (id, text, pages, opts) => ({ id, text, pages, ...opts }),
+  talkNpcChoice: (id, text, close, saved, apply) => ({ id, text, close, saved, apply }),
+  choose() {}, converse() {}, toast() {},
+};
+const nativeDossiers = createVeyraCampaign(H).jobs;
+const companionIds = Object.keys(nativeDossiers);
+function verifyDossiers(jobs) {
+  const ids = Object.keys(jobs);
+  assert.deepEqual(tracks.get('companion-dossiers'), [...ids, 'ug_sprat'], 'exact generated dossier identity and order');
+  for (const id of ids) {
+    const row = byId.get(id), job = jobs[id]();
+    assert.equal(row.sourceLocator.type, 'job-kind', id);
+    assert.equal(row.sourceLocator.value, id, id);
+    assert.equal(job.title, row.title, `${id}: existing title`);
+    assert.ok(Number.isInteger(row.sourceLocator.checkpointCount) && row.sourceLocator.checkpointCount > 0, `${id}: recorded checkpoint count`);
+    assert.equal(job.steps().length, row.sourceLocator.checkpointCount, `${id}: saved checkpoint count`);
+    assert.ok(Number.isInteger(row.sourceLocator.creditReward) && row.sourceLocator.creditReward > 0, `${id}: recorded credit reward`);
+    assert.equal(job.reward, row.sourceLocator.creditReward, `${id}: credit reward`);
+  }
+}
+verifyDossiers(nativeDossiers);
+// Negative controls: actual missing, untracked, reordered, renamed, reward and
+// checkpoint changes must still fail, even if the content's formatting changes.
+const { vc_tamsin: tamsinJob, ...otherDossiers } = nativeDossiers;
+assert.throws(() => verifyDossiers(otherDossiers), /exact generated dossier identity and order/);
+assert.throws(() => verifyDossiers({ ...nativeDossiers, vc_untracked: tamsinJob }), /exact generated dossier identity and order/);
+assert.throws(() => verifyDossiers({ ...otherDossiers, vc_tamsin: tamsinJob }), /exact generated dossier identity and order/);
+for (const [override, message] of [
+  [{ title: 'Changed title' }, /existing title/],
+  [{ reward: 376 }, /credit reward/],
+  [{ steps: () => [] }, /saved checkpoint count/],
+]) {
+  assert.throws(() => verifyDossiers({ ...nativeDossiers, vc_tamsin: () => ({ ...tamsinJob(), ...override }) }), message);
+}
+console.log(`${companionIds.length} actual persistent dossier jobs verified against the existing ledger; six negative controls reject identity/order/title/reward/checkpoint regressions.`);
 const continuationTitles = [...veyraSource.matchAll(/title: '(?:After the Fire|The Quiet War):[^']+'/g)];
 assert.equal(continuationTitles.length, 7);
 assert.deepEqual(tracks.get('veyra-continuation'), continuationTitles.map((_, i) => `story:${ACT1_TITLES.length+i}`));
