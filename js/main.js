@@ -1234,7 +1234,7 @@ function prunePaths() {
 }
 async function boot() {
   ui.init({ onChange: saveSet, saves }); disk.migrate(); slot = disk.recent() || disk.last(); initCrowd(scene); initPlayer(cam, scene); P.rig.visible = false; await buildPlaces(); initApronTransit(place('anchorage')); initPierWalk(place('pier')); prunePaths(); initFinds(); parked(); initHangar(); initLiberation(); initSafehouses(); initLift(); initFootLifts(); initDeepLevels(); initOdessaWorkshop(); initInteriors(); initTowers(); initLoose(); initStorefronts(id => G.api.shop(id)); initOrbitMarket(); initZenith(); bootMsg('Lighting windows'); await rest();
-  G._q = G.quality; view.rebuild(); initInput(cv, () => playing && !G.frozen && !ui.isOpen()); env.t = .235;
+  G._q = G.quality; view.rebuild(); initInput(cv, () => playing && !G.frozen && !ui.isOpen(), () => capitalHelm.active); env.t = .235;
   // The title camera is not Halden's spawn cell. Set it first and complete
   // its real streamed view before exposing Begin Story; otherwise the initial
   // city generator commits a large second batch during the visible title loop.

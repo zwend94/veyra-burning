@@ -1,13 +1,13 @@
 // What the captain sees of a fight: a strip under the helm readout with the ship's own state, the marked
 // target and the guns, and labels over the ships outside in every view. Flying a fighter you get the
 // labels and one line about the flagship. It shows and presses; every decision is in fleet-command.js.
-import { G } from './core.js';
+import { G, V3 } from './core.js';
 import { hostile } from './combat.js';
 import { helmDistance as km } from './capital-helm-ui.js';
-import { FLEET_FOCUS, COMMAND_TIERS, tierLabel } from './capital-command.js';
+import { COMMAND_TIERS, tierLabel } from './capital-command.js';
 
 const RANK = Object.values(COMMAND_TIERS).map(t => t.label), YOU = { faction: 'player', kind: 'ship' }, SIDES = ['Bow', 'Stern', 'Port', 'Stbd'], MOST = 16;
-const FOCI = Object.keys(FLEET_FOCUS);
+const bore = V3();
 export const className = v => RANK[v.rank - 1] || tierLabel('corvette');
 
 export function createFleetPanel({ fleet, helm, project, touch = () => false, onMenu = () => {} }) {
@@ -21,23 +21,29 @@ export function createFleetPanel({ fleet, helm, project, touch = () => false, on
     const goal = make('p', 'fleet-goal', root), ship = make('div', 'fleet-ship', root), sides = SIDES.map(s => gauge(ship, s)), hull = gauge(ship, 'Hull');
     const state = make('p', 'fleet-state', root), foe = make('div', 'fleet-foe', root), name = make('p', 'fleet-name', foe), shield = gauge(foe, 'Shield'), body = gauge(foe, 'Hull'), keys = make('div', 'helm-keys', root);
     const button = (label, key, f) => { const b = make('button', 'btn small', keys); b.type = 'button'; if (!touch()) make('kbd', '', b, key); const t = make('span', '', b, label); b.addEventListener('click', e => { e.preventDefault(); b.blur(); f(); }); b.label = t; return b; };
-    const primary = button('Primary', '1', () => fleet.primary());
-    const fire = button('Broadside', '2', () => fleet.broadside()), mark = button('Target', 'R', () => fleet.cycle()), focus = button('Aim', 'Q', aim), wings = button('Fighters', 'G', scramble), menu = button('Fleet', '9', onMenu), take = button('Board', 'B', prize);
-    el = { goal, ship, sides, hull, state, foe, name, shield, body, primary, fire, mark, focus, wings, menu, take };
+    const primary = button('Primary', 'Click', () => fleet.primary());
+    const secondary = button('Fire secondary', 'Right click', fleet.fireSecondary);
+    const select = button('Missiles', 'Q', fleet.cycleSecondary);
+    const fire = button('Broadside', '2', () => fleet.broadside()), mark = button('Target', 'R', () => fleet.cycle()), wings = button('Fighters', 'G', scramble), menu = button('Fleet', '9', onMenu), take = button('Board', 'B', prize);
+    const lock = make('small', 'fleet-lock', foe);
+    const reticle = make('div', 'helm-reticle', document.body);
+    reticle.setAttribute('aria-hidden', 'true'); reticle.hidden = true;
+    make('i', 'horizontal', reticle); make('i', 'vertical', reticle);
+    el = { goal, ship, sides, hull, state, foe, name, shield, body, lock, reticle, primary, secondary, select, fire, mark, wings, menu, take };
     const layer = make('div', 'fleet-tags', document.body); layer.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < MOST; i++) { const t = make('div', 'fleet-tag', layer); t.name = make('span', '', t); t.info = make('small', '', t); t.hidden = true; tags.push(t); }
     line = make('p', 'fleet-line', document.body); line.hidden = true;
   }
-  function aim() { const r = fleet.report(); fleet.setFocus(FOCI[(FOCI.indexOf(r.focus) + 1) % FOCI.length]); }
   function scramble() { const r = fleet.report(); if (r.wings.all) fleet.setWing(r.wings.up ? 'recall' : 'attack'); }
   function prize() { if (fleet.boardable()) fleet.board(); else if (fleet.wreck()) fleet.salvage(); }
   // The same controls on keys while somebody is at the wheel.
   function keys(hit) {
-    if (hit('fire') && !fleet.broadside()) fleet.primary();
+    if (hit('fire')) fleet.primary();
     if (hit('w1')) fleet.primary();
     if (hit('w2')) fleet.broadside();
     if (hit('target')) fleet.cycle();
-    if (hit('missile')) aim();
+    if (hit('cycleOrdnance')) fleet.cycleSecondary();
+    if (hit('secondaryFire')) fleet.fireSecondary();
     if (hit('charge')) scramble();
     if (hit('quick')) prize();
   }
@@ -72,6 +78,9 @@ export function createFleetPanel({ fleet, helm, project, touch = () => false, on
     if (!root) { if (!steering && !flying) return; build(); }
     label(steering, steering || (flying && fleet.battle.vessels.length > 0));
     const show = steering && !!flag; if (root.hidden === show) root.hidden = !show;
+    const aim = show && helm.mode !== 'tactical' ? project(bore.set(0, 0, -700).applyQuaternion(flag.q).add(flag.at)) : null;
+    el.reticle.hidden = !aim?.on;
+    if (aim?.on) el.reticle.style.transform = `translate(${Math.round(aim.x)}px, ${Math.round(aim.y)}px)`;
     if ((beat -= G.dt || .016) > 0 && show) return; beat = .1;
     const r = show || flying ? fleet.report() : null, o = r?.objective;
     const brief = flying && flag && (r.hot || o); line.hidden = !brief;
@@ -80,11 +89,24 @@ export function createFleetPanel({ fleet, helm, project, touch = () => false, on
     set(el.goal, o ? `${o.title}: ${o.text}` : r.hot ? 'Hostile ships in range.' : 'No enemy in range.');
     el.sides.forEach((s, i) => bar(s, flag.faces[i] / flag.faceMax)); bar(el.hull, flag.hullShare ?? 1);
     set(el.state, [flag.power < 1 && `Drives ${Math.round(flag.power * 100)}%`, flag.guns < 1 && `Guns ${Math.round(flag.guns * 100)}%`, !flag.emitters && 'Shields cannot recharge', !flag.eyes && 'Sensors out', !flag.hangar && 'Hangar shut', r.own.length > 1 && `Escorts ${r.own.length - 1}${r.queue ? ` (+${r.queue} in reserve)` : ''}`].filter(Boolean).join(' · '));
-    const t = r.mark; el.foe.hidden = !t;
-    if (t) { set(el.name, `${t.name} · ${className(t)} · ${km(t.at.distanceTo(flag.at))}`); bar(el.shield, t.faces[fleet.battle.faceOf(t, flag.at)] / t.faceMax); bar(el.body, t.hullShare ?? 1); }
+    const t = r.craftMark?.alive ? r.craftMark : r.mark;
+    el.foe.hidden = !t;
+    if (t) {
+      const craft = t.kind === 'ship';
+      set(el.name, `${t.name} · ${craft ? 'Fighter' : className(t)} · ${km((craft ? t.pos : t.at).distanceTo(flag.at))}`);
+      bar(el.shield, craft ? t.shield / (t.shieldMax || 1) : t.faces[fleet.battle.faceOf(t, flag.at)] / t.faceMax);
+      bar(el.body, craft ? t.hull / t.hullMax : t.hullShare ?? 1);
+      set(el.lock, r.locked >= 1 ? 'Target locked' : r.locked > 0 ? `Acquiring ${Math.floor(r.locked * 100)}%` : 'Target marked');
+    }
+    el.reticle.classList.toggle('locked', Boolean(t && r.locked >= 1));
     weapon(el.primary, 'Primary', r.primary, r.hot);
     weapon(el.fire, 'Broadside', r.side, r.hot);
-    set(el.focus.label, 'Aim: ' + FLEET_FOCUS[r.focus]); el.wings.hidden = !r.wings.all; set(el.wings.label, r.wings.up ? `Recall ${r.wings.up}` : `Launch ${r.wings.all}`);
+    set(el.select.label, r.ordnance.name);
+    el.select.setAttribute('aria-label', 'Cycle secondary: ' + r.ordnance.name);
+    set(el.secondary.label, r.secondary || 'Fire secondary');
+    el.secondary.setAttribute('aria-label', 'Fire secondary: ' + r.ordnance.name + (r.secondary ? '. ' + r.secondary : ''));
+    el.secondary.disabled = Boolean(r.secondary);
+    el.wings.hidden = !r.wings.all; set(el.wings.label, r.wings.up ? `Recall ${r.wings.up}` : `Launch ${r.wings.all}`);
     el.take.hidden = !(r.board && !r.party) && !r.wreck; set(el.take.label, r.board && !r.party ? 'Board ' + r.board.name : 'Salvage wreck');
   }
   return { paint, keys };

@@ -999,6 +999,13 @@ body.touch[data-mode="fly"] #hud .tl .obj[data-flight-lesson="true"] { row-gap: 
 .helm-keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .helm-keys .btn { display: inline-flex; align-items: center; gap: 6px; pointer-events: auto; }
 .helm-hint { opacity: .65; }
+.helm-reticle { color: #a4ffe0; position: fixed; pointer-events: none; z-index: 8; top: 0; left: 0; width: 1px; height: 1px; }
+.helm-reticle[hidden] { display: none; }
+.helm-reticle i { position: absolute; background: currentColor; box-shadow: 0 0 0 1px #081513, 0 0 7px #081513; }
+.helm-reticle .horizontal { width: 22px; height: 2px; left: -11px; top: -1px; }
+.helm-reticle .vertical { width: 2px; height: 22px; left: -1px; top: -11px; }
+.helm-reticle.locked, .fleet-lock { color: #ffe28c; }
+body.modal .helm-reticle { visibility: hidden; }
 .fleet-panel { position: fixed; z-index: 9; right: calc(12px + env(safe-area-inset-right)); top: calc(12px + var(--safe-t)); width: min(320px, calc(100vw - 24px)); padding: 8px 12px 10px; }
 .fleet-panel[hidden], .fleet-tag[hidden], .fleet-line[hidden], .fleet-foe[hidden] { display: none; }
 .fleet-panel p { margin: 0 0 6px; font-size: 13px; line-height: 1.3; }

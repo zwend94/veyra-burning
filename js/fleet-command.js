@@ -1,3 +1,4 @@
+import { ORDNANCE, ORDNANCE_KEYS, LOCK_CONE, LOCK_TIME } from './flagship-ordnance.js';
 // The player's fleet in one orbit, and everyone it can meet there: the flagship under your feet, the escorts
 // that sail with her, the squadron that guards the orbit and any action being fought. This is the only
 // place that joins the ledger (capital-command.js) to the ships in the sky (capital-battle.js,
@@ -17,13 +18,14 @@ import * as C from './capital-command.js';
 // The Crown's hulls handle and mount like catalogue ships of their weight.
 const LIKE = { coronet: ['imperium', 3], trellis: ['pathfinder', 2], vesper: ['wayfarer', 1] };
 const SEEN = 6500, CONTACT = 5200, QUIET = 9, REACH = 1500, CUTTER = 'Boarding cutter';
-const _a = V3(), NONE = Object.freeze([]);
+const _a = V3(), _lockForward = V3(), NONE = Object.freeze([]);
 export const hullLimit = (quality = G.quality) => (quality === 0 ? 7 : quality === 1 ? 11 : 16);
 
 export function createFleetCommand({ facility, helm, state = G, say = () => {}, hail = () => {}, save = () => {}, reward = () => {}, onTow = () => {}, obstacles = () => ({}), pickets = () => [], calm = () => true }) {
   const battle = createCapitalBattle({ onEvent: event }), wings = createWings({ battle, onLost: wingLost, onHome: wingHome, onLaunch: (v, rec) => v.ref != null && C.fighterOut(state, v.ref, rec.id, true) });
   battle.obstacles = obstacles;
   let berth = null, ledger = null, flag = null, own = [], queue = [], beat = 0, quiet = 0, mark = null, focus = 'any', form = 'line', rally = null, order = 'hold', chosen = false, warned = false;
+  let secondaryKey = ORDNANCE_KEYS[0], craftMark = null, lockedTarget = null, lockTime = 0;
   let guard = null, action = null, party = null, zone = null, tow = 0;
   let book = null;   // the save these ships belong to: after another one is loaded, nothing of the old fight is written
   const current = () => state.flags === book;
@@ -44,7 +46,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   }
   function strike() {   // put the whole sky away
     if (flag && action && action.phase === 'fight' && !action.result && !action.def.operation && current()) finish(false, 'You left the action.');
-    keep(); wings.stow(); if (party) endParty(); for (const g of [guard, action]) if (g) g.mind = null; guard = action = null; battle.clear(); own = []; flag = null; queue = []; mark = null; berth = null;
+    keep(); wings.stow(); if (party) endParty(); for (const g of [guard, action]) if (g) g.mind = null; guard = action = null; battle.clear(); own = []; flag = null; queue = []; mark = craftMark = lockedTarget = null; lockTime = 0; berth = null;
   }
   function muster() {
     for (const cap of pickets()) battle.fort(cap);
@@ -132,7 +134,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
   const enemies = () => contacts().filter(v => v.angry || !v.fort && hostile(v, { faction: 'player', kind: 'ship' }));
   function setMark(v) {
     if (v && (!v.alive || v.faction === 'player')) return false;
-    mark = v || null; if (v) quiet = QUIET; return true;
+    mark = v || null; craftMark = null; if (v) quiet = QUIET; return true;
   }
   // Marking a ship is not an act of war; ordering fire on her is.
   function provoke(v) {
@@ -141,16 +143,71 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     for (const [e, x] of wings.up) if (x.v.faction === v.faction) e.angry = true;
   }
   function engage() { if (!mark?.alive) return false; provoke(mark); quiet = QUIET; return true; }
-  function cycle(step = 1) { const l = enemies().length ? enemies() : contacts(); if (!l.length) return null; const i = l.indexOf(mark); setMark(l[(i + step + l.length) % l.length]); return mark; }
+  function cycle(step = 1) {
+    const hostileHulls = enemies();
+    const fighters = helm.active && flag ? battle.craft.filter(e => e.alive && hostile(flag, e) && e.pos.distanceToSquared(flag.at) < 4000 ** 2) : NONE;
+    const list = [...hostileHulls, ...fighters];
+    if (!list.length) list.push(...contacts());
+    if (!list.length) return null;
+    const next = list[(list.indexOf(craftMark || mark) + step + list.length) % list.length];
+    if (next.kind === 'ship') craftMark = next;
+    else setMark(next);
+    return next;
+  }
   function fire(mount) {
-    if (!flag?.alive || !battle.hot || !flag.parts.some(part => part.kind === mount)) return false;
-    if (!mark?.alive) cycle(); if (!mark) return false;
-    engage(); flag.target = mark;
-    if (mount === 'battery') flag.volley = 1.2; else flag.primaryVolley = .65;
+    if (!flag?.alive || flag.disabled || !battle.hot || !flag.parts.some(part => part.kind === mount)) return false;
+    if (!mark?.alive && !craftMark?.alive && mount === 'battery') cycle();
+    if (mark?.alive && !craftMark?.alive) { engage(); flag.target = mark; }
+    if (mount === 'battery') {
+      if (!mark?.alive) return false;
+      flag.volley = 1.2;
+    } else {
+      flag.manualCraft = craftMark?.alive ? craftMark : null;
+      flag.primaryVolley = .65;
+    }
     return true;
   }
   const broadside = () => fire('battery');
   const primary = () => fire('turret');
+  function selectedTarget() {
+    if (craftMark?.alive) return craftMark;
+    if (!mark?.alive) return null;
+    return battle.systemOf(flag, mark, flag.at);
+  }
+  function updateLock(dt) {
+    const target = helm.active && flag?.alive && !flag.disabled ? selectedTarget() : null;
+    const w = ORDNANCE[secondaryKey];
+    const cone = secondaryKey === 'torpedo' ? .43 : LOCK_CONE;
+    if (target !== lockedTarget) { lockedTarget = target; lockTime = 0; }
+    if (!target) return;
+    const direction = _a.copy(target.pos).sub(flag.at);
+    const sensor = flag.eyes || .65;
+    const inRange = direction.lengthSq() < (w.range * flag.profile.reach * sensor) ** 2;
+    const bearing = _lockForward.set(0, 0, -1).applyQuaternion(flag.q).dot(direction.normalize()) >= cone;
+    lockTime = inRange && bearing ? Math.min(LOCK_TIME, lockTime + dt) : 0;
+  }
+  function cycleSecondary() {
+    secondaryKey = ORDNANCE_KEYS[(ORDNANCE_KEYS.indexOf(secondaryKey) + 1) % ORDNANCE_KEYS.length];
+    lockTime = 0;
+  }
+  function secondary(shoot = false) {
+    if (!flag?.alive || flag.disabled || !battle.hot || !helm.active) return { why: 'Weapons unavailable' };
+    const w = ORDNANCE[secondaryKey];
+    if (C.capitalSupply(state).now < w.stores) return { why: 'Fleet stores depleted' };
+    const target = lockTime >= LOCK_TIME && lockedTarget?.alive ? lockedTarget : null;
+    const result = battle.secondary(flag, secondaryKey, target, shoot);
+    if (shoot && !result.why) {
+      if (target && mark?.alive && !craftMark?.alive) engage();
+      C.spendSupply(state, w.stores);
+      save();
+    }
+    return result;
+  }
+  function fireSecondary() {
+    const result = secondary(true);
+    if (result.why) say(result.why, 'info');
+    return !result.why;
+  }
 
   // ---------------------------------------------------------------- the squadron that guards this orbit
   const spot = at => { const [x, z] = facility.anchor(state.zone).filter((_, i) => i !== 1); return V3(x + at[0], flag ? flag.at.y : facility.anchor(state.zone)[1], z + at[1]); };
@@ -369,7 +426,7 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
         const ord = v.order === 'reserve' && battle.hot && (flag.hullShare < .55 || mine().length < action?.start) ? 'attack' : v.order; steerBy(v, ord, context(v, i - 1, own.length - 1));
       });
     }
-    battle.marked = mark; battle.update(dt); wings.update(dt);
+    battle.marked = mark; battle.update(dt); wings.update(dt); updateLock(dt);
     for (const v of battle.vessels) if (v.disabled && v.alive && v.faction !== 'player' && !v.struck && (v.idleT = (v.idleT || 0) + dt) > 20 && v.role !== 'ward') {
       v.struck = true; say(`${v.name} has struck her colours.`, 'good');
       if (v.missionSlot && linkedLoss(v, v.faction)) save();
@@ -381,8 +438,9 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     if (!flag?.alive || order === 'hold' || !flag.goal || (order === 'attack' && !battle.foes(flag).length)) return null;
     return { dx: flag.goal.x - flag.at.x, dy: flag.goal.y - flag.at.y, dz: flag.goal.z - flag.at.z, want: flag.want, face: flag.face ?? undefined };
   }
-  const report = () => ({ hot: battle.hot, flag, mark, focus, form, order, own: own.map(v => v), queue: queue.length, side: flag ? battle.broadside(flag) : null, primary: flag ? battle.primary(flag) : null, wings: own.reduce((n, v) => { const t = wings.tally(v); n.up += t.up; n.all += t.all; return n; }, { up: 0, all: 0 }), objective: objective(), board: boardable(), wreck: wreck(), party, strength: [strength(mine()), strength(enemies())] });
-  return { sweep, battle, wings, update, keep, report, setOrder, setForm, setFocus, setWing, setMark, cycle, broadside, primary, engage, provoke, contacts, enemies, offers, begin, abandon, objective, actionLocation: id => { const d = fleetAction(id); return d?.zone === state.zone ? spot(d.at) : null; }, board, boardable, salvage, wreck, reread, refit, pilot, strike, mine,
+  const report = () => ({ hot: battle.hot, flag, mark, craftMark, focus, ordnance: ORDNANCE[secondaryKey], secondary: secondary().why,
+    locked: lockTime / LOCK_TIME, form, order, own: own.map(v => v), queue: queue.length, side: flag ? battle.broadside(flag) : null, primary: flag ? battle.primary(flag, craftMark) : null, wings: own.reduce((n, v) => { const t = wings.tally(v); n.up += t.up; n.all += t.all; return n; }, { up: 0, all: 0 }), objective: objective(), board: boardable(), wreck: wreck(), party, strength: [strength(mine()), strength(enemies())] });
+  return { sweep, battle, wings, update, keep, report, setOrder, setForm, setFocus, setWing, setMark, cycle, broadside, primary, fireSecondary, cycleSecondary, engage, provoke, contacts, enemies, offers, begin, abandon, objective, actionLocation: id => { const d = fleetAction(id); return d?.zone === state.zone ? spot(d.at) : null; }, board, boardable, salvage, wreck, reread, refit, pilot, strike, mine,
     rally(p) { rally = p ? p.clone() : null; }, power: () => (flag ? (flag.alive ? flag.power : 0) : 1), pushOut: (p, r) => battle.pushOut(p, r),
     get flag() { return flag; }, get own() { return own; }, get mark() { return mark; }, get action() { return action; }, get guard() { return guard; }, get party() { return party; }, get order() { return order; }, get hot() { return battle.hot; } };
 }

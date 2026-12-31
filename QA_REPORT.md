@@ -2174,3 +2174,7 @@ The check counts garbage the browser has not collected yet, so both versions cro
 **Globe painting.** The climb from Veyra to Chandra created 1,413 MB of short-lived memory, about 970 MB of it painting Veyra's globe. The noise functions no longer allocate, and the trip creates 561 MB. All seven painters give bit-identical output over 60,000 points. This did not settle the heap check above.
 
 **Zenith.** Exception: this adds no gameplay feature.
+
+## Flagship manual ordnance
+
+Native capital battle tests exercised mounted primary damage and size, ion absorption and disruption, missile guidance, torpedo impact, mounts and cooldowns. Desktop and 844 × 390 SwiftShader drove the bridge aim, lock and every weapon against a staged capital target, checked real collision damage and verified the 2/3/5 store charges. The existing broadside input remains on its own key and touch button. Hardware frame pacing and the full combined-arms loop remain acceptance gates.

@@ -56,3 +56,62 @@ assert.ok(c.hits(V3(2000, 1800, 0), V3(-1, 0, 0), 2100, 1) > 1700 && c.hits(V3(2
 const p = a.at.clone().add(V3(0, a.shape.half.y - 1, 0)); assert.ok(battle.pushOut(p, 6)); assert.ok(p.y >= a.at.y + a.shape.half.y); wipe();
 assert.equal(models.fleetModelsHeld(), 0, 'every shell is handed back');
 console.log('PASS capital battle: fifteen hulls, sided shields, systems with consequences, arcs and ranges, broadsides on command, disabling, sinking and saved damage');
+
+{
+  const { bolts, clearBolts } = await imp('fx.js');
+  const { PRIMARY_COMMAND, ORDNANCE } = await imp('flagship-ordnance.js');
+  a = add('horizon', 'player', at(0, 0));
+  b = add('horizon', 'dominion', at(0, -920));
+  battle.setHot(true);
+  a.manned = true;
+  a.target = b;
+  b.hold = true;
+  run(3);
+  const before = [...b.faces];
+  a.primaryVolley = 1;
+  run(.05);
+  const primary = bolts.find(shot => shot.on && shot.core && shot.own.vessel === a);
+  assert.equal(primary.dmg, WEAPONS.turret.dmg * PRIMARY_COMMAND.damage);
+  assert.equal(primary.w, WEAPONS.turret.w * PRIMARY_COMMAND.scale);
+  assert.equal(primary.len, WEAPONS.turret.len * PRIMARY_COMMAND.scale);
+  assert.equal(primary.own.type, 'turret');
+  run(2);
+  assert.ok(b.faces.some((hp, i) => hp < before[i]), 'primary crosses the gap and hits a shield');
+
+  let target = battle.core(b);
+  const ionBefore = b.faces.reduce((n, hp) => n + hp, 0);
+  assert.equal(battle.secondary(a, 'ion', target, true).why, '');
+  assert.match(battle.secondary(a, 'ion', target, true).why, /Cycling/);
+  run(.7);
+  const ionLoss = ionBefore - b.faces.reduce((n, hp) => n + hp, 0);
+  assert.ok(ionLoss >= ORDNANCE.ion.damage * 2.5);
+  b.faces.fill(0);
+  const targetGun = battle.of(b, 'turret').find(e => e.alive);
+  targetGun.cd = 0;
+  const gunBefore = targetGun.hull;
+  targetGun.hit(ORDNANCE.ion.damage, battle.of(a, 'turret')[0], V3(0, 0, -1), 'ion');
+  assert.ok(targetGun.cd >= 2.4 && gunBefore - targetGun.hull < ORDNANCE.ion.damage * .4);
+
+  assert.equal(battle.secondary(a, 'missile', target, true).why, '');
+  const missile = bolts.find(shot => shot.on && shot.ordnance === 'missile');
+  assert.equal(missile.home, target);
+  assert.ok(missile.turn > 0 && missile.turn < 1);
+  const hullBefore = target.hull;
+  run(3);
+  assert.ok(target.hull < hullBefore, 'guided ordnance uses the vessel hitbox');
+
+  const sentinel = add('sentinel', 'player', at(3000, 0));
+  assert.equal(battle.secondary(sentinel, 'torpedo', target, true).why, 'No compatible mount');
+  a.heading = Math.PI / 2;
+  run(.15);
+  assert.equal(battle.secondary(a, 'torpedo', target, true).why, '');
+  const heavy = bolts.find(shot => shot.on && shot.ordnance === 'torpedo');
+  assert.equal(heavy.own.type, 'battery');
+  assert.ok(heavy.turn < missile.turn && heavy.dmg > missile.dmg);
+  const targetHealth = b.stations.list().reduce((n, station) => n + station.hull, 0);
+  run(4);
+  assert.ok(b.stations.list().reduce((n, station) => n + station.hull, 0) < targetHealth, 'torpedo hits exposed systems or hull on its physical path');
+  clearBolts();
+  wipe();
+  console.log('PASS mounted emerald volley, ion absorption and subsystem disruption, guided missiles, anti-capital torpedo and cooldown');
+}
