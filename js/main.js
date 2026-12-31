@@ -357,10 +357,10 @@ const saves = {
   },
 };
 const wayfarer = createWayfarerTerminals({open:q=>openWayfarer(q)});
-const wayfarerContext = () => ({flags:G.flags,owned:G.owned,story:G.story,step:missions.step(),zone:G.zone,discoveries:G.journal?.codex,journal:G.journal,touch:inp.touch,places:G.places,merchants:merchants(),vehicles:VEH,shipModules:MODS,items:{...DEFS,...ITEMS},skills:Object.fromEntries(Object.values(TREES).flat().map(n=>[n.id,n])),inventory:rpgState().inventory,mods:G.mods,credits:G.credits,missionJournal:missionModel(),level:rpgState().level,standing:rpgState().standing});
+const wayfarerContext = () => ({flags:G.flags,owned:G.owned,story:G.story,step:missions.step(),zone:G.zone,discoveries:G.journal?.codex,journal:G.journal,touch:inp.touch,places:G.places,merchants:merchants(),vehicles:VEH,shipModules:MODS,items:{...DEFS,...ITEMS},skills:Object.fromEntries(Object.values(TREES).flat().map(n=>[n.id,n])),inventory:rpgState().inventory,skillRanks:rpgState().skills,align:rpgState().align,mods:G.mods,credits:G.credits,missionJournal:missionModel(),level:rpgState().level,standing:rpgState().standing});
 function resolveWayfarer(q) {
   const w=q.waypoint;if(!w||w.zone!==G.zone||q.status!=='available')return null;
-  const rows=codexMapRows(G.zone,G.places).filter(r=>r.id===w.id&&!r.remote&&!r.under&&!r.hidden&&!r.secret&&!r.locked&&!r.access&&r.p?.isVector3);
+  const rows=codexMapRows(G.zone,G.places).filter(r=>r.id===w.id&&r.name===w.label&&r.kind==='place'&&!r.remote&&!r.under&&!r.hidden&&!r.secret&&!r.locked&&!r.access&&r.p?.isVector3&&[r.p.x,r.p.y,r.p.z].every(Number.isFinite));
   return rows.length===1?{zone:G.zone,pos:rows[0].p.clone(),label:rows[0].name||w.label}:null;
 }
 function openWayfarer(q) {

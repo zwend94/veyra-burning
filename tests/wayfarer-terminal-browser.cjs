@@ -33,7 +33,12 @@ run(async p=>{
    // Enter from a clear metre behind its interaction approach, using native
    // recovery fixture (not a synthetic Codex open), then ordinary key/touch.
    await p.evaluate(async(q)=>{const {placePlayer}=await import('/js/player.js');placePlayer(q.approach[0],q.approach[1],q.approach[2],q.yaw+Math.PI);},site);
-   await p.sim(.12);if(!process.env.NO_SHOTS)await p.shot('wayfarer-'+id+'-'+(phone?'phone':'desktop')+'-terminal');
+   await p.sim(.12);if(!process.env.NO_SHOTS){
+     const n='wayfarer-'+id+'-'+(phone?'phone':'desktop');await p.shot(n+'-terminal');
+     // Matched one-asset control: same native camera and scene, only the
+     // original terminal mesh hidden. Diagnostic, not a historical tree.
+     if(process.env.MATCHED){await p.evaluate(async()=>{const {zoneRoot}=await import('/js/world.js');zoneRoot(VB.G.zone).getObjectByName('wayfarer-terminal').visible=false;});await p.shot(n+'-control');await p.evaluate(async()=>{const {zoneRoot}=await import('/js/world.js');zoneRoot(VB.G.zone).getObjectByName('wayfarer-terminal').visible=true;});}
+   }
    const h=await p.evaluate(async()=>{const {interaction}=await import('/js/player.js');return {kind:interaction()?.kind,handles:VB.G.handles.filter(h=>h.kind==='wayfarer').length};});
    p.ok(h.kind==='wayfarer'&&h.handles===1,place+' has one reachable native prompt');
    if(process.env.PLACEMENT_ONLY)continue;
@@ -56,6 +61,12 @@ run(async p=>{
    await dialog.getByRole('searchbox').fill('flight');await p.waitForTimeout(150);
    p.ok((await dialog.locator('article').count())>0,place+' indexed search works');
    await p.shot('wayfarer-'+id+'-'+(phone?'phone':'desktop')+'-ui');
+   if(!phone&&id==='odessa-workshop'){
+     const locate=dialog.getByRole('button',{name:'Set waypoint',exact:true}).first();await locate.waitFor();await locate.click();
+     await dialog.waitFor({state:'hidden'});
+     p.ok(await p.evaluate(()=>VB.G.waypoint?.zone==='city'&&VB.G.waypoint?.label&&!VB.G.waypoint.label.includes('Wayfarer')),'entry waypoint uses the native public destination');
+     p.ok(await p.evaluate(()=>!VB.G.frozen),'entry waypoint closes archive and resumes ordinary play');continue;
+   }
    const close=dialog.getByRole('button',{name:'Close',exact:true});if(phone)await close.tap();else await close.click();await dialog.waitFor({state:'hidden'});
    p.ok(await p.evaluate(()=>!VB.G.frozen),place+' closes and returns control');
  }
