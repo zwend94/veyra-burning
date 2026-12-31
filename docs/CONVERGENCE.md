@@ -6,6 +6,23 @@ Owner directive 2026-12-28 (UTC): implementation is approved, and The Convergenc
 
 Merged to main in PR #254 (`5943ffb`) from branch `feature/convergence-narrative`. It contains the persistence work of PR #253 (checkpoint `1426946`), whose separate contract note is folded into this page. One worker now owns both workstreams. Status and evidence: [bottom of this page](#status-and-evidence).
 
+## Book I of the Long Lane
+
+The Convergence is the first book of [the saga](GALACTIC_SAGA.md). One conflict: five worlds each closed the file on the *New Hope*'s people (212, then 213) so as not to have to decide about them. The pilot's stake: the pilot carried the sealed satchel of receipts from Halden to Mas Eyesley, and the carrier's mark on the back of the clearing copy is theirs. It is found in Act I, Odessa and Solo name it, and at the end Wedge writes under it that the same hand brought the ship in.
+
+| Chapter | What it is about, and where it points |
+|---|---|
+| `cv_arrivals` | The missing ship, Kip, and the pilot's own mark; a public or private route to the ports, then Ashwater |
+| `cv_kharuun` | Ashwater signed for water it lacked; the pod and the families; the three other ports, any order |
+| `cv_elyndra` | A record written from certainty; Iva Rael and her lamps; a tape that kept running through twelve seconds of something that made no sound; the other ports, then the mist |
+| `cv_chandra` | Passengers counted into a vote; the three who live on it |
+| `cv_habes` | A welcome nobody attended; the man paid to turn people back; the Lantern Drift |
+| `cv_margin` | Corrin Rael's three moved lamps and the dark Ferry lane (`lamp`); the ship; the thirty sick (`rescue`); Marrable is one salvors' rumour |
+| `cv_table` | Terms; Marshal Sceld, without a vote, offers beds and asks about the spool (`sceld`); Solo reopens the voyage until midnight |
+| `cv_lane` | The crossing, the name for what was agreed, the letters, and a last page about the lanes, which Lantern Section follows |
+
+Threads left for later books are listed in [the saga](GALACTIC_SAGA.md#threads-planted-and-paid). Nothing here names what made the silence.
+
 ## Stable identifiers
 
 Save data stores these. Never rename or reorder them; add new ones at the end.
@@ -34,13 +51,16 @@ All are ordinary jobs in the `missions.js` runner with `roams: true`, so they wo
            chandra: count|voices,      habes: crest|plain,
            varrow: spared|driven,      rescue: berth|hold,
            passage: standing|temporary, custody: copies|local,
-           oversight: rotating|house },
+           oversight: rotating|house,
+           lamp: relit|thanked,        sceld: thanked|refused },  // optional, appended for Book I
   tableClosed: true,                            // optional: all three chosen terms finalized at Zenith
   reliefGift: true,                             // optional: New Hope medkit already donated
   first: true,                                  // only on saves whose tutorial ended with this campaign present
   aside: { job kind: step },                    // only while a chapter is set aside
   resolution: charter|tables|service|stewards|open | null }
 ```
+
+`lamp` (in the come-alongside step of `cv_margin`) and `sceld` (in the last step of `cv_table`) are saved before their aftermath and are not asked again after a reload. An older finished save lacks both; no signature, ending, escort or line requires them. Each has a contact memory (`sg-corrin`, `sg-iva`, `sg-sceld`, shared with the saga), a letter and a journal note.
 
 Absent, damaged or unknown values read as undecided. `resolution` is only valid once `cv_lane` is in `done`. Nothing in this campaign writes to a local campaign's flags (`kharuun`, `elyndra`, `chandra`, `habes*`, `veyraCampaign`, `ug`, `courtStudy`, `fracturedRoutes`).
 
@@ -65,7 +85,7 @@ Owner decision 2026-12-28: the Convergence is the intended first campaign, with 
 - No purchase, property, faction, companion, Hush power or fleet is required. Each is at most an optional extra line or shortcut, always beside a free one.
 - No permanent stat, power or ship is granted; rewards are credits, experience and existing consumables, each paid once.
 - The Hush is never explained. At most a character notices something and does not know what it was.
-- Eight of its people are kept as contacts (`flags.rel`, existing system) and each remembers one decision, once. After the ending, five to six letters say what each decision came to.
+- Its people are kept as contacts (`flags.rel`, existing system) and each remembers a decision once. After the ending, five to eight letters say what each decision came to.
 - **Approved canon** (owner, 2026-12-28), recorded in [CANON](lore/CANON.md): the *New Hope*, Mas Eyesley, Wedge Antlers, Comptroller Solo, Landar Gargorian, Kip Vaylen, Captain Kierten Lore, Hal Horne, Jayna Blolo, Andorstra Thumb and Maulgus Dark. Internal ids keep their first spelling (`cv_margin`, `cv_settling`, `cv-ines`, `cv-varrow` and so on) because saves store them.
 - **Dialogue (rewritten 28 December 2026).** All words are in `js/convergence-script.js`; its header says how each main character thinks and talks. A page is `[speaker, line, reply, when]`. `reply` is one button, or a list of `[player's words, that speaker's answer, closing button]`, which rejoins the same path, so it never changes a decision, a reward or a step. `when` shows a line only in a playthrough where it is true, using values the save already holds (`fits` in `js/convergence-state.js`); nothing new is saved. `tests/convergence.mjs` checks that every condition is valid and reachable, that nobody mentions an answer before it is given, and that no two replies share an answer. Keep decision wording in step with `tests/convergence.cjs`.
 - **Maelin Tor (a Jedi) and Caldreth (a Sith)** are optional travellers at the table, by owner decision; the limits are in `CONTRACT.md` and `docs/lore/CANON.md`. Emptying `TABLE.visitors` removes them and nothing else.
@@ -91,6 +111,8 @@ Act III now saves the existing optional one-medkit donation and its +3 mercy eff
 The original three-clause sitting permits unlimited reconsideration before closure. Closing now records a validated optional `tableClosed` receipt before acknowledging the signed world count and explicitly directing the pilot to Comptroller Solo. Continue at the existing table checkpoint resumes that acknowledgment rather than asking for a second agreement. Stale round/session callbacks cannot revise committed clauses; all original ending paths remain valid. No retrospective inference for older saves, reward or campaign lock. Actual native callback/Format 2 verification in QA; ordinary browser/physical evidence pending.
 
 ## Status and evidence
+
+Book I rewrite: `convergence.mjs`, `saga.mjs`, `convergence.cjs` (both routes) and `convergence-recover.cjs` pass in software rendering. The input-driven `convergence-play.cjs` runs below predate the rewrite and were not repeated; nor was `convergence-witness.cjs`.
 
 2026-12-28, software rendering, this branch. "Input" means keys, mouse or thumbs, the map's own buttons and visible dialogue buttons only.
 
