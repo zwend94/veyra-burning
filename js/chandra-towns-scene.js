@@ -112,6 +112,29 @@ function fitting(Z, kind, x, z) {
 }
 const HALL_SIGNS = { assembly: 'ASSEMBLY OF TABLES\nOPEN BENCHES', ministry: 'MINISTRY OF ACCOUNTS\nPUBLIC PRICE BOARD', archive: 'HALL OF RECORDS\nPUBLIC DOCKET', university: 'CIVIC COLLEGE\nOPEN SEMINAR', market: 'CERAMIC EXCHANGE', embassy: 'LIAISON COURT', garden: 'GLASS GARDEN MUSEUM', residence: 'VOTIVE RESIDENCES' };
 
+// Dado, pilasters, hanging lamps and a floor runner give each hall a finished room.
+const HALL_TINT = { assembly: T.jade, ministry: T.ink, archive: T.plum, university: T.persimmon, embassy: T.jade, garden: T.celadon, residence: T.butter };
+function panelling(Z, kind, x, z, w, d, h) {
+  const tint = HALL_TINT[kind]; if (tint == null) return;
+  const F = kitFrame(Z, x, z, 0, 0), side = w / 2 - .66, back = -d / 2 + .66, top = Math.min(h - 1.6, 9);
+  F.box(0, .12, back, w - 1.4, 2.1, .08, tint, false, { surf: S.tile }); F.box(0, 2.22, back + .02, w - 1.4, .14, .12, T.bronze);
+  for (const s of [-1, 1]) {
+    F.box(s * side, .12, 0, .08, 2.1, d - 1.4, tint, false, { surf: S.tile }); F.box(s * (side - .02), 2.22, 0, .12, .14, d - 1.4, T.bronze);
+    for (let b = -d / 2 + 4; b < d / 2 - 2; b += 6) F.box(s * (side - .1), 2.36, b, .22, top - 2.36, .7, T.ivory, false, { surf: S.pave });
+    F.box(s * (side - .08), top, 0, .18, .3, d - 1.4, T.stone);
+  }
+  F.box(0, .12, 1, 4.4, .015, d - 7, tint); F.box(0, .135, 1, 3.6, .012, d - 7.8, T.butter); F.box(0, .147, 1, 3.3, .01, d - 8.1, tint);
+  for (const s of [-1, 1]) for (const b of [-7, 5]) Z.pendant(F, s * Math.min(7, w / 4), top - 3.6, b, 1.5);
+}
+// The south walk: paving, lamps, seats and trees that tie the row to the avenue.
+function promenade(Z) {
+  const F = kitFrame(Z, -5, 114.5, 0, 0);
+  F.box(0, 0, 0, 202, .04, 8.2, T.pave, false, { surf: S.pave });
+  F.box(0, .03, -3.6, 202, .03, .3, T.bronze);
+  for (const x of [-105, -86.4, -64.8, -42, -24, 31, 54, 75.6, 96]) Z.post(kitFrame(Z, x, 111.2, 0, 0), 0, 0, 4.2);
+  for (const [i, x] of [-86.4, -64.8, 54, 75.6].entries()) { const G = kitFrame(Z, x, 129.6, 0, 2); Z.tree(G, 0, 0, .95, i % 2 ? T.bloom : T.leaf); Z.bench(G, 0, 4.6, 2.6); }
+}
+
 // ------------------------------------------------------------ outdoor pieces
 function noticeBoard(F, c) {
   for (const s of [-1, 1]) F.box(s * 1.5, 0, 0, .18, 2.7, .18, T.dark, true);
@@ -138,9 +161,9 @@ function dropBox(Z, at) {
 }
 
 function townSigns(town) {
-  const specs = [], add = (text, x, y, z, yaw, w) => specs.push({ text, color: '#ffe2b8', x, y, z, yaw, w, options: { bg: '#1c1a2a', ratio: 4, boost: 1.15 } });
-  for (const b of BUILDINGS) if (b.town === town) { const [x, z] = local(b, 0, b.d / 2 + .46); add(b.sign, x, baseOf(b) + 3.9, z, b.face === 2 ? Math.PI : 0, 5.2); }
-  if (town === 'votive') for (const [, x, z, , d, h, kind] of VENUES) add(HALL_SIGNS[kind], x, Math.min(h - 2.4, 6.4), z + d / 2 + .86, 0, 7.4);
+  const specs = [], add = (text, x, y, z, yaw, w) => specs.push({ text, color: '#ffe2b8', x, y, z, yaw, w, options: { bg: '#1c1a2a', ratio: 4, boost: 1.7 } });
+  for (const b of BUILDINGS) if (b.town === town) { const [x, z] = local(b, 0, b.d / 2 + .46); add(b.sign, x, baseOf(b) + 4.05, z, b.face === 2 ? Math.PI : 0, 6.6); }
+  if (town === 'votive') for (const [, x, z, , d, h, kind] of VENUES) add(HALL_SIGNS[kind], x, Math.min(h - 2.4, 6.4), z + d / 2 + .86, 0, 7.8);
   return specs;
 }
 function buildTown(town, mat) {
@@ -148,8 +171,9 @@ function buildTown(town, mat) {
   const boxes = [], Z = sevenKit(boxes);
   BUILDINGS.forEach((b, i) => { if (b.town === town) INTERIORS[b.kind](Z, shell(Z, b, i), b); });
   if (town === 'votive') {
-    for (const [, x, z, , d, h, kind] of VENUES) {
-      fitting(Z, kind, x, z);
+    promenade(Z);
+    for (const [, x, z, w, d, h, kind] of VENUES) {
+      fitting(Z, kind, x, z); panelling(Z, kind, x, z, w, d, h);
       // A lintel across each open frontage carries the hall's name.
       const F = kitFrame(Z, x, z, 0, 0); F.box(0, Math.min(h - 3.4, 5.4), d / 2 + .55, 8.2, 1.9, .3, T.bronze);
     }

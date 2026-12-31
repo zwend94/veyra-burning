@@ -159,7 +159,7 @@ export const MARKS = Object.freeze([
   { id: 'station', name: 'The Seven Committees', at: sevenPoint(-22, -148), text: 'Each bridge of Sevenbridge was built by its own committee. They agreed on the width and on nothing else, and the width has been enough.' },
   { id: 'ward', name: 'The Ninth Chair', at: sevenPoint(34, -28), text: 'When a ward is tied, a chair is lent to someone with nothing to gain. The loan lasts one vote.' },
   { id: 'playhouse', name: 'The Free Gallery', at: sevenPoint(114, -28), text: 'One row in the Halcyon Playhouse is never sold. It is for whoever is nearest the door when the lamps go down.' },
-  { id: 'watershed', name: 'The Shared Ledger', at: [NORTHERN_SITES.village[0] + 7, NORTHERN_SITES.village[1] + 9], text: 'The high-country ledger lists paths, springs and who last repaired each. It leaves out what the caretakers agreed should not be advertised.' },
+  { id: 'watershed', name: 'The Shared Ledger', at: [NORTHERN_SITES.village[0] - 2, NORTHERN_SITES.village[1] + 8], text: 'The high-country ledger lists paths, springs and who last repaired each. It leaves out what the caretakers agreed should not be advertised.' },
 ]);
 export const ALL_MARKS = (1 << MARKS.length) - 1;
 export const MARK_REWARD = 420;
@@ -169,7 +169,7 @@ export const DROPS = Object.freeze([
   { id: 'press', name: 'Orchard Press', at: local(building('press'), 4.2, -1.3) },
   { id: 'boathouse', name: 'Boathouse Tea', at: local(building('boathouse'), 4.2, -1.3) },
   { id: 'sevenbridge', name: 'the Station Square box, Sevenbridge', at: sevenPoint(16, -136) },
-  { id: 'watershed', name: 'the refuge box at Watershed Hamlet', at: [NORTHERN_SITES.village[0] - 8, NORTHERN_SITES.village[1] + 9] },
+  { id: 'watershed', name: 'the refuge box at Watershed Hamlet', at: [NORTHERN_SITES.village[0] + 8, NORTHERN_SITES.village[1] - 4] },
   { id: 'table', name: 'The Common Table', at: local(building('table'), 2.4, -1.3) },
 ]);
 export const drop = id => DROPS.find(d => d.id === id);

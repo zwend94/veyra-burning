@@ -76,6 +76,12 @@ for(const [town,g] of Object.entries(D.WALKS)){
   for(const [a,b] of g.edges)clear(g.nodes[a],g.nodes[b],`${town} walk ${a}-${b}`);
   for(const q of D.RESIDENTS.filter(q=>q.town===town))for(const [,phase] of D.PHASES){assert.ok(g.nodes[q[phase].node],q.id+' '+phase);for(const [,other] of D.PHASES)assert.ok(D.route(town,q[phase].node,q[other].node),q.id+' can walk '+phase+' to '+other);}
 }
+// Every outdoor piece stands on open ground, with room to stand beside it.
+const fixed=[...base.boxes,...seven.boxes()];
+const open_=(at,what)=>{const y=height(...at),w=fixed.find(b=>at[0]>b.x0-1.6&&at[0]<b.x1+1.6&&at[1]>b.z0-1.6&&at[1]<b.z1+1.6&&y+4>b.y0&&y+.2<b.y1);assert.ok(!w,`${what} at ${at.map(v=>v.toFixed(0))} crowds ${w&&[w.x0,w.x1,w.y0,w.y1,w.z0,w.z1].map(v=>v.toFixed(1))}`);};
+for(const q of D.MARKS)open_(q.at,'mark '+q.id);
+for(const id of ['sevenbridge','watershed'])open_(D.drop(id).at,'box '+id);
+open_(LAMP_BOX,'lamp log');for(const q of D.BEDS)open_(q,'bed');for(const q of Object.values(NOTICES))open_(q,'notice');
 // The older civic contacts and field sites keep a clear approach.
 for(const [k,at] of Object.entries(SITES))assert.ok(!hit(...at),'civic site '+k);
 for(const [k,at] of Object.entries(WILD_SITES))assert.ok(!hit(...at),'western site '+k);
