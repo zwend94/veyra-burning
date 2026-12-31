@@ -89,13 +89,15 @@ export function createStory(hooks = {}) {
     choose('Warden Hadda Roun', 'Well-keeper', 'The cistern has not changed yet. Juno will help you reach the Broken Back; later I will need your account of the mast, not a guess about who owns all the water.', [leave]);
   }
   function talkJuno() {
+    // Add the yard services without altering the established story lines.
+    const yard = () => [...(hooks.juno?.() || []), leave];
     if (F.step === 1) { choose('Juno Karsh', 'Skiff mechanic', 'Hadda sent you? Then the well is worse than I thought. The Broken Back coupling is older than the wreck. I can lend you what I have built. Bring back a reading worth the load, not promises about a whole new water system.', [
       { t: 'She said you had something faster than legs', f: later(() => { F.step = 2; F.rover = true; claimGround(G.flags, 'kharuun', 'dustrunner', 'rover'); say('Juno waves a wrench at the dusty shape under a tarp.', 'good'); say('A Dustrunner is yours. Mind the ridgeline past the wreck, it eats axles.', 'good'); G.api.save(); }) },
-      leave]); return; }
-    if (F.step >= 2 && F.step < 3) return choose('Juno Karsh', 'Skiff mechanic', 'The Broken Back is your first stop; the feed coupling needs to be accessible before Hadda can understand the meter farther along.', [leave]);
-    if (F.step === 3) return choose('Juno Karsh', 'Skiff mechanic', 'The coupling is clear. At the mast you will see how the Dominion tracks our district\'s feed line. Think about who will have to defend the account when you come back.', [leave]);
-    if (F.step >= 4) return choose('Juno Karsh', 'Skiff mechanic', 'Runs well, does it? Built the undercarriage from shuttle parts. Hadda still needs a water arrangement that lasts longer than my old Dustrunner.', [leave]);
-    choose('Juno Karsh', 'Skiff mechanic', 'Half of Ashwater\'s machines are held together with the other half. Mine included.', [leave]);
+      ...yard()]); return; }
+    if (F.step >= 2 && F.step < 3) return choose('Juno Karsh', 'Skiff mechanic', 'The Broken Back is your first stop; the feed coupling needs to be accessible before Hadda can understand the meter farther along.', yard());
+    if (F.step === 3) return choose('Juno Karsh', 'Skiff mechanic', 'The coupling is clear. At the mast you will see how the Dominion tracks our district\'s feed line. Think about who will have to defend the account when you come back.', yard());
+    if (F.step >= 4) return choose('Juno Karsh', 'Skiff mechanic', 'Runs well, does it? Built the undercarriage from shuttle parts. Hadda still needs a water arrangement that lasts longer than my old Dustrunner.', yard());
+    choose('Juno Karsh', 'Skiff mechanic', 'Half of Ashwater\'s machines are held together with the other half. Mine included.', yard());
   }
   function talkNim() {
     choose('Nim Tarry', 'Tarry\'s Counter', G.credits > 0 ? 'Prices are fair out here, because the alternative is nobody buying anything ever again.' : 'Credits thin on the ground? They usually are, this far from Veyra.', [

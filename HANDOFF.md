@@ -4,6 +4,14 @@
 
 Branch `claude/funny-meitner-10jhkh`. Catalogue data is `js/ship-modules.js`; flight tunables are `TUNING` in `js/fleet.js`, read by `js/player.js`. Add a fitting by adding one entry and stocking it in `js/merchants.js`; `node tests/fleet.mjs` fails one that changes nothing. Capital helm and interiors #547 is already merged; this work touches none of its runtime files, only shared documents. Hull finish and plume are `js/ship-finish.js`; per-class cockpits are `js/cockpits.js`; visible fitted parts are `js/ship-fittings-art.js`. Yard-linked exhaust and navigation lights are included; bespoke landing gear and capital exteriors remain outstanding.
 
+## Ashwater living settlement, merged PR #548, 2026-12-30
+
+Merged at 27a5b106; production READY, all 20 source/evidence files match. Ashwater's doors, stall, residents, daily upkeep and salvage run, on a reusable definition ([living settlements](docs/SETTLEMENTS.md)). Evidence and limits: [QA](QA_REPORT.md#ashwater-town-life--2026-12-30).
+
+## Sevenbridge lamp maintenance, merged PR #574, 2026-12-31
+
+Merged at bfe145cb; actual desktop/touch and native scoped fixture, original once-daily reward and immediate journal verified. [Chandra work](docs/CHANDRA.md). Physical-device and full cross-city route not covered.
+
 ## Capital ship helm, deck plan and interiors, merged PR #547, 2026-12-31
 
 Merged at a54ca1e8; the production alias served that commit READY (not played on production). From the owner's playtest (helm unresponsive, poor navigation, unacceptable interiors): steered capital flight with courses and jumps, a deck minimap and deck plan with markers, and a shared interior fit-out for all fifteen hulls ([capital ships](docs/CAPITAL_SHIPS.md)); evidence in [QA](QA_REPORT.md#capital-ship-helm-deck-plan-and-interiors--2026-12-31).

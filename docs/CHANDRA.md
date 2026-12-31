@@ -134,6 +134,9 @@ Eleven walk-in buildings stand on open ground beside the older town geometry, an
 
 **Repeatable work.** Votive Post parcel rounds (three of five drops; the first round of a day pays in full, later rounds 30 percent), the raised-bed harvest, the seven-bridge lamp round, the Records docket, the College seminar, the Common Table supper and a free daily dressing at the dispensary. Nine brass measure marks pay once when all are read and add Codex entries. Notice boards report the civic campaign's outcome and never change it.
 
+The Sevenbridge lamp warden’s log is an actual civic maintenance record: it identifies all seven crossings, describes the existing 180-credit payment for a complete round, lists visited and unfinished bridges from the existing saved bitset, and acknowledges payment already issued on the same day. A read-only keeper note contextualizes night crossings and remains available without a new task or state. The nearest unfinished bridge stays the existing marker; the earned journal lists the completed crossings and is saved immediately with the same 180 credits/70 XP and existing day/bitset. This is narrative and bookkeeping only, not a change to lighting geometry, route or economy.
+
+
 **Tracker.** An active errand takes the shared objective line and marker only within 45 m of its nearest unfinished stop. Elsewhere the civic campaigns keep it, and the errand returns when they have nothing to show.
 
 **Townspeople.** Eight keepers and eight residents. Residents walk a hand-drawn pavement graph to a different errand at each part of the day, stop for a greeting, and arrive instantly when out of range. At Low quality at most three rigs are drawn at once, otherwise six.
