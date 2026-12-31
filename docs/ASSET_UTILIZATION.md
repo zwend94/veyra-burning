@@ -371,7 +371,7 @@ Twelve Poly Haven CC0 models, simplified by `tools/build-intake-assets.mjs`, sta
 
 | Asset | Status | Native placement |
 |---|---|---|
-| `workshop-tool-chest` | Mounted | Footings [-124.6,105.4]; 900 triangles / 2 draws. |
+| `workshop-tool-chest` | Mounted | Footings [-124.6,105.4]; 900 triangles / 2 draws. Also Emberstrand Tide & Ember Station east worktop [-511.8,787.45]. Existing Medium/High variants stream at the same native placement. |
 | `workshop-tool-chest-medium` | Mounted | Near-field detail of `workshop-tool-chest` at Footings [-124.6,105.4]; 2,299 triangles / 2 draws. |
 | `workshop-tool-chest-high` | Mounted | Near-field detail of `workshop-tool-chest` at Footings [-124.6,105.4]; 4,200 triangles / 2 draws. |
 | `workshop-generator` | Mounted | Footings [-111.2,105.3], [-19.2,5.4]; 899 triangles / 2 draws. |
@@ -398,10 +398,10 @@ Twelve Poly Haven CC0 models, simplified by `tools/build-intake-assets.mjs`, sta
 | `workshop-stool` | Mounted | Footings [-124.6,104.4]; 899 triangles / 2 draws. |
 | `workshop-stool-medium` | Mounted | Near-field detail of `workshop-stool` at Footings [-124.6,104.4]; 2,299 triangles / 2 draws. |
 | `workshop-stool-high` | Mounted | Near-field detail of `workshop-stool` at Footings [-124.6,104.4]; 4,200 triangles / 2 draws. |
-| `workshop-radio` | Mounted | Footings [-30,38]; 899 triangles / 2 draws. |
+| `workshop-radio` | Mounted | Footings [-30,38]; 899 triangles / 2 draws. Also Emberstrand Tide & Ember Station west worktop [-530.2,785.55], on calibration mat. Existing Medium/High variants stream at the same native placement. |
 | `workshop-radio-medium` | Mounted | Near-field detail of `workshop-radio` at Footings [-30,38]; 2,299 triangles / 2 draws. |
 | `workshop-radio-high` | Mounted | Near-field detail of `workshop-radio` at Footings [-30,38]; 4,199 triangles / 2 draws. |
-| `quarters-lounge-chair` | Mounted | Footings [21.4,43.6]; 900 triangles / 2 draws. |
+| `quarters-lounge-chair` | Mounted | Footings [21.4,43.6]; 900 triangles / 2 draws. Also Emberstrand Strand Loft spare floor corner [-514.7,822.5], canonical collision, clear access. Existing Medium/High variants stream at the same native placement. |
 | `quarters-lounge-chair-medium` | Mounted | Near-field detail of `quarters-lounge-chair` at Footings [21.4,43.6]; 2,300 triangles / 2 draws. |
 | `quarters-lounge-chair-high` | Mounted | Near-field detail of `quarters-lounge-chair` at Footings [21.4,43.6]; 4,200 triangles / 2 draws. |
 | `quarters-sofa` | Mounted | Footings [20.6,41.4]; 900 triangles / 1 draws. |
@@ -528,13 +528,13 @@ by rows in `js/craft-places.js`.
 
 | ID | Status | Native use |
 |---|---|---|
-| `shore-lantern` | Mounted | Crownwater, [100,54]; 899 triangles / 2 draws. |
+| `shore-lantern` | Mounted | Crownwater, [100,54]; 899 triangles / 2 draws. Also Emberstrand Strand Chandlery counter [-556.6,830.4]. Existing Medium/High variants stream at the same native placement. |
 | `shore-lantern-medium` | Mounted | Near-field detail of `shore-lantern`: Crownwater, [100,54]; 2,300 triangles / 2 draws. |
 | `shore-lantern-high` | Mounted | Near-field detail of `shore-lantern`: Crownwater, [100,54]; 4,200 triangles / 2 draws. |
 | `shore-bucket` | Mounted | Crownwater, [103,45]; 900 triangles / 2 draws. |
 | `shore-bucket-medium` | Mounted | Near-field detail of `shore-bucket`: Crownwater, [103,45]; 2,300 triangles / 2 draws. |
 | `shore-bucket-high` | Mounted | Near-field detail of `shore-bucket`: Crownwater, [103,45]; 4,199 triangles / 2 draws. |
-| `shore-basket` | Mounted | Crownwater, [99,46]; 900 triangles / 1 draws. |
+| `shore-basket` | Mounted | Crownwater, [99,46]; 900 triangles / 1 draws. Also Emberstrand Strand Chandlery counter [-551.4,830.4]. Existing Medium/High variants stream at the same native placement. |
 | `shore-basket-medium` | Mounted | Near-field detail of `shore-basket`: Crownwater, [99,46]; 2,300 triangles / 1 draws. |
 | `shore-basket-high` | Mounted | Near-field detail of `shore-basket`: Crownwater, [99,46]; 3,900 triangles / 1 draws. |
 | `court-bench` | Mounted | Votive Forum, [-24,14]; 900 triangles / 2 draws. |
@@ -549,10 +549,10 @@ by rows in `js/craft-places.js`.
 | `house-table` | Mounted | Silverfall Retreat, [367,-312]; 900 triangles / 1 draws. |
 | `house-table-medium` | Mounted | Near-field detail of `house-table`: Silverfall Retreat, [367,-312]; 2,300 triangles / 1 draws. |
 | `house-table-high` | Mounted | Near-field detail of `house-table`: Silverfall Retreat, [367,-312]; 4,200 triangles / 1 draws. |
-| `house-tea-set` | Mounted | On the round table at Silverfall Retreat, [367,-312]; 900 triangles / 2 draws. |
+| `house-tea-set` | Mounted | On the round table at Silverfall Retreat, [367,-312]; 900 triangles / 2 draws. Also Emberstrand Net Loft Tea House table [-538,823.4], on woven mat. Existing Medium/High variants stream at the same native placement. |
 | `house-tea-set-medium` | Mounted | Near-field detail of `house-tea-set`: On the round table at Silverfall Retreat, [367,-312]; 2,300 triangles / 2 draws. |
 | `house-tea-set-high` | Mounted | Near-field detail of `house-tea-set`: On the round table at Silverfall Retreat, [367,-312]; 3,900 triangles / 2 draws. |
-| `house-vase` | Mounted | Silverfall Retreat, [374,-309]; 898 triangles / 1 draws. |
+| `house-vase` | Mounted | Silverfall Retreat, [374,-309]; 898 triangles / 1 draws. Also Emberstrand Strand Loft sideboard [-504.8,829]. Existing Medium/High variants stream at the same native placement. |
 | `house-vase-medium` | Mounted | Near-field detail of `house-vase`: Silverfall Retreat, [374,-309]; 2,300 triangles / 1 draws. |
 | `house-vase-high` | Mounted | Near-field detail of `house-vase`: Silverfall Retreat, [374,-309]; 3,899 triangles / 1 draws. |
 | `basin-cask` | Mounted | Irongrave, [540,428]; 900 triangles / 2 draws. |
