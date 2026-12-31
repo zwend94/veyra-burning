@@ -15,7 +15,7 @@ Software-rendered Chromium (SwiftShader) in a cloud container. No physical devic
 | High estimated GPU storage at 640×360, same three | 110 / 62 / 114 MiB | 104 / 57 / 109 MiB |
 | Low collected heap with typed arrays, Halden / Elyndra / Veyra orbit | 206 / 180 / 201 MiB | 206 / 181 / 202 MiB |
 
-`gfx.cjs` passed all three parts against the unchanged baseline, `quality.cjs` passed, and all 178 `node-` jobs passed. `render-lifecycle.cjs` made three laps of the six main zones with tier changes, on desktop and touch: laps two and three held identical geometries, textures and programs in every zone.
+`gfx.cjs` passed all three parts against the unchanged baseline, `quality.cjs` passed, and all 179 `node-` jobs passed after merging #539, #541 and #542. `render-lifecycle.cjs` made three laps of the six main zones with tier changes, on desktop and touch: laps two and three held identical geometries, textures and programs in every zone.
 
 **Known gaps.**
 - **200 MiB Low target: not met in Halden or Veyra orbit** (206 and 202 MiB). It is met in the other four zones. Veyra's capital hulls stay loaded in the city so that climbing does not rebuild them; they are roughly 25 MiB of it. Releasing them at Low trades memory for a wait on the climb and needs a decision.
