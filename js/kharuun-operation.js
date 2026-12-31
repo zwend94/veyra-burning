@@ -11,7 +11,9 @@ import { note } from './journal.js';
 import { createWaterlineArmor } from './waterline-armor.js';
 import { BLOCKADE_CARRIER, frigatePosition, mountWaterlineFrigate, blockadeChartPoint } from './waterline-frigate.js';
 
-export const DISPATCH = 'kharuun:waterline';
+import { WATERLINE_OPERATION, WATERLINE_LINE, WATERLINE_FLEET_ACTION, waterlineFleetPending } from './waterline-fleet.js';
+
+export const DISPATCH = WATERLINE_OPERATION;
 const SURFACE = 'kharuun', BLUE = 'kindling', RED = 'dominion';
 const TITLE = 'Hold the Waterline';
 export const WATERLINE_COMMANDER = 'Warden Hadda Roun';
@@ -59,6 +61,7 @@ export function registerWaterlineOperation() {
     objectives: [
       { id: 'tender', theater: 'orbit', effect: 'carrier', owner: BLUE },
       { id: BLOCKADE_CARRIER, theater: 'orbit', effect: 'carrier', owner: RED },
+      { id: WATERLINE_LINE, theater: 'orbit', effect: 'fleet-line' },
       { id: 'picket', theater: 'orbit', effect: 'picket', owner: RED },
       { id: 'air-lane', theater: 'atmosphere', effect: 'air-cover', owner: RED },
       { id: 'mast', theater: 'ground', effect: 'defense', owner: RED },
@@ -130,9 +133,11 @@ export function createWaterlineOperation({
       } })).concat({ t: 'Review the receipt later' }),
     });
   }
-  function enlist(pathway) {
+  function enlist(pathway, commitFlagship = false) {
     if (record() || !def()) return false;
-    write({ ...startMilitaryOperation(DISPATCH), pathway });
+    const next = startMilitaryOperation(DISPATCH);
+    if (commitFlagship) next.objectives[WATERLINE_LINE] = RED;
+    write({ ...next, pathway });
     journalNote('Accepted Hold the Waterline. Warden Hadda Roun coordinates the relief passage from the Ashwater well.');
     state.api.save();
     return true;
@@ -167,7 +172,7 @@ export function createWaterlineOperation({
         ] });
       }
       const sign = pathway => () => {
-        if (!valid() || (pathway === 'flagship' && !activeCapital(state)) || !enlist(pathway)) return;
+        if (!valid() || (pathway === 'flagship' && !activeCapital(state)) || !enlist(pathway, pathway === 'flagship')) return;
         state.api.radio(WATERLINE_COMMANDER, objective().text);
       };
       choose({ name: WATERLINE_COMMANDER, sub: TITLE,
@@ -192,7 +197,12 @@ export function createWaterlineOperation({
     if (canSettle(battle)) text = battle.pathway === 'pilot' || battle.pathway === 'ground'
       ? 'Return to Warden Hadda Roun at the Ashwater well and attest the convoy receipt.'
       : 'File the convoy receipt aboard your capital ship or with Hadda at the Ashwater well.';
-    else if (battle.objectives.picket !== BLUE) text = state.zone === SURFACE
+    else if (waterlineFleetPending(battle)) {
+      const fleet = state.armada?.objective();
+      text = state.zone !== def().orbit ? 'Bring your flagship to Kharuun orbit and read the Waterline dispatch on the bridge.'
+        : fleet && !fleet.done ? fleet.text + '. Break the blockade with your flagship.'
+          : 'Read the Waterline dispatch on your bridge and order your flagship to break the blockade.';
+    } else if (battle.objectives.picket !== BLUE) text = state.zone === SURFACE
       ? battle.pathway === 'flagship' ? 'Launch from Ashwater. Bring your flagship to Kharuun orbit and report to the bridge.'
         : 'Board your spacecraft at Ashwater, climb to orbit and clear the Waterline picket.'
       : 'Fly to the Waterline picket on the orbital chart and clear the interception force.';
@@ -233,6 +243,15 @@ export function createWaterlineOperation({
     const ownership = def().objectives.map(point =>
       `${point.id.replaceAll('-', ' ')}: ${names[battle.objectives[point.id]] ?? 'unheld'}`).join(' · ');
     const current = battle.orders?.[front] ?? 'engage';
+    const canCommit = front === 'orbit' && battle.pathway === 'flagship' && battle.objectives.picket !== BLUE &&
+      battle.objectives[WATERLINE_LINE] == null && state.armada;
+    const commit = { t: 'Commit the flagship against the blockade', f: () => {
+      if (state.flags !== flagsAtMenu || !valid() || battle !== record()) return;
+      write({ ...battle, objectives: { ...battle.objectives, [WATERLINE_LINE]: RED } });
+      const start = state.armada.begin(WATERLINE_FLEET_ACTION);
+      state.api.save();
+      state.api.radio(TITLE, start.ok ? 'Take the helm. Plot Break the blockade and engage with your guns.' : start.why);
+    } };
     choose({ name: TITLE, sub: front === 'orbit' ? 'Fleet orders' : 'Ground squad orders',
       text: [...forces, ownership],
       opts: MILITARY_ORDERS[front].map(id => ({
@@ -246,7 +265,7 @@ export function createWaterlineOperation({
           state.api.save();
           state.api.radio(TITLE, LABELS[id][0] + '.');
         },
-      })).concat({ t: 'Close orders' }),
+      })).concat(canCommit ? [commit] : [], { t: 'Close orders' }),
     });
   }
   function syncGroundOrders() {
@@ -293,6 +312,14 @@ export function createWaterlineOperation({
           state.api.radio(TITLE, TERMS[current.settlement].result);
         } else if (current.ended) {
           state.api.radio(TITLE, current.winner === BLUE ? 'The convoy is clear.' : 'The convoy has stood down.');
+        } else if (waterlineFleetPending(current)) {
+          const armada = state.armada;
+          if (armada?.action?.id === WATERLINE_FLEET_ACTION) {
+            state.api.radio(TITLE, 'Your flagship is committed. Take the helm to direct the battle.');
+            return;
+          }
+          const start = armada?.begin(WATERLINE_FLEET_ACTION);
+          state.api.radio(TITLE, start?.ok ? 'Take the helm. Plot Break the blockade and engage with your guns.' : start?.why ?? 'The fleet watch is standing by.');
         } else {
           tacticalStatus('orbit', () => atBoard(handle));
         }
@@ -366,7 +393,7 @@ export function createWaterlineOperation({
   }
   function syncFrigate() {
     const battle = record(), p = state.player.pos;
-    const eligible = state.zone === def()?.orbit && active() && battle.objectives[BLOCKADE_CARRIER] === RED;
+    const eligible = state.zone === def()?.orbit && active() && !waterlineFleetPending(battle) && battle.objectives[BLOCKADE_CARRIER] === RED;
     if (frigate && (!eligible || p.distanceToSquared(frigatePosition) > 3100 ** 2)) {
       frigate.dispose();
       frigate = null;
@@ -385,8 +412,17 @@ export function createWaterlineOperation({
       },
     });
   }
-  function update(dt) {
+  function syncSlot() {
     if (flags !== state.flags) { unload(); elapsed = 0; flags = state.flags; }
+  }
+  function tickFlagship(dt) {
+    syncSlot();
+    if (!ready() || !waterlineFleetPending(record()) || state.armada?.action?.phase !== 'fight') return;
+    elapsed += dt;
+    if (elapsed >= TURN_SECONDS && apply('orbit', [])) elapsed = 0;
+  }
+  function update(dt) {
+    syncSlot();
     if (!def() || !ready()) return;
     syncBriefing();
     syncGroundOrders();
@@ -400,7 +436,7 @@ export function createWaterlineOperation({
     const outer = projection === 'orbit' ? 3000 : projection === 'atmosphere' ? 860 : 165;
     if (projection && p.distanceToSquared(anchor) > outer ** 2) clearForce();
     if (state.safe) return;
-    const orbital = front === 'orbit' && battle.objectives.picket !== BLUE && state.mode === 'fly' && p.distanceToSquared(orbitPoint) < 1900 ** 2;
+    const orbital = front === 'orbit' && !waterlineFleetPending(battle) && battle.objectives.picket !== BLUE && state.mode === 'fly' && p.distanceToSquared(orbitPoint) < 1900 ** 2;
     const surface = front === 'ground' && battle.objectives.picket === BLUE && battle.objectives.mast !== BLUE && p.distanceToSquared(groundPoint) < 110 ** 2;
     const air = front === 'atmosphere' && state.mode === 'fly' && battle.objectives.picket === BLUE &&
       battle.objectives['air-lane'] !== BLUE && battle.objectives.mast !== BLUE &&
@@ -422,7 +458,7 @@ export function createWaterlineOperation({
     }
     elapsed += dt;
     if (events.length || elapsed >= TURN_SECONDS) {
-      if (apply(projection ?? (front === 'atmosphere' ? front : null), events)) {
+      if (apply(projection ?? (front === 'atmosphere' || front === 'orbit' && state.armada?.action?.phase === 'fight' ? front : null), events)) {
         if (elapsed >= TURN_SECONDS) elapsed = 0;
         for (const row of force) if (!row.actor.alive) row.recorded = true;
       }
@@ -449,11 +485,18 @@ export function createWaterlineOperation({
       const pad = state.api.place?.('ashwater')?.pads?.[0];
       if (pad) return { pos: pad, zone: front, label: 'Ashwater launch pad', kind: 'job' };
     }
+    if (waterlineFleetPending(record()) && front === def().orbit) {
+      const berth = state.api.place?.(CAPITAL_BERTH);
+      const armada = state.armada;
+      const course = armada?.action?.id === WATERLINE_FLEET_ACTION && armada.actionLocation(WATERLINE_FLEET_ACTION);
+      const pos = course || berth?.mouth;
+      return pos ? { pos, zone: front, label: course ? 'Break the blockade' : 'Flagship Waterline briefing', kind: 'job' } : null;
+    }
     const point = record().objectives.picket === BLUE ? groundPoint : orbitPoint;
     const zone = point === groundPoint ? SURFACE : def().orbit;
     return zone === front ? { pos: point, zone, label: point === groundPoint ? 'Condenser Mast approach' : 'Waterline picket', kind: 'job' } : null;
   }
-  const capitalContact = () => active() && record().objectives[BLOCKADE_CARRIER] === RED
+  const capitalContact = () => active() && !waterlineFleetPending(record()) && record().objectives[BLOCKADE_CARRIER] === RED
     ? blockadeChartPoint() : null;
   const airContact = () => {
     if (!active() || record().objectives.picket !== BLUE || record().objectives['air-lane'] === BLUE ||
@@ -462,7 +505,7 @@ export function createWaterlineOperation({
     return { id: 'waterline-air-lane', name: 'Waterline air corridor', x: p.x, y: p.y, z: p.z, p,
       layer: 'surface', kind: 'place', noTaxi: true, blurb: 'Clear the interceptor to open an air route for ground reinforcements.' };
   };
-  return { update, unload, marker, objective, commanderOptions, capitalContact, airContact };
+  return { update, tickFlagship, unload, marker, objective, commanderOptions, capitalContact, airContact };
 }
 
 export const waterline = createWaterlineOperation();

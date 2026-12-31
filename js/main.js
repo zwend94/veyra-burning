@@ -1058,7 +1058,7 @@ export function step(dt) {
     if (!open || !capitalHelm.active) capitalHelm.step(dt);
     G.sheltered = deck.aboard;
     if (hit('fleet') && !open && fleetOrders.ready()) return fleetOrders.open();
-    if (capitalHelm.active) { if (!open) { fleetPanel.keys(hit); deck.world(() => battleTick(dt)); if (!prologue.active) musicTick(dt); } }
+    if (capitalHelm.active) { if (!open) { fleetPanel.keys(hit); deck.world(() => { battleTick(dt); waterline.tickFlagship(dt); }); if (!prologue.active) musicTick(dt); } }
     else {
     updatePlayer(dt); metroRide(); updateApronTransit(P.pos); updateCityTransport(P.pos, dt); callTick(dt); const spent = tickBuffs(dt); if (spent) { applyStats(); ui.toast(`Worn off: ${spent}`, 'info'); }
     const shown=nearIt,it = P.alive && !open ? (prologue.active ? prologue.interaction() : interaction()) : null, tx = it ? (it.no ? it.t : (inp.touch ? '' : 'E ') + it.t) : null; if (tx !== prompted) { prompted = tx; ui.prompt(tx); } nearIt = it;
