@@ -37,4 +37,13 @@ for(const quality of [0,1,2,3]){
  g.traverse(o=>o.geometry?.dispose());
 }
 stopFloor();
+G.zone='space';G.mode='foot';let otherReady=false;
+const stopSpace=setFloor('space',(x)=>x<60||otherReady?0:-Infinity);
+G.places=[{zone:'space',id:'zenith',name:'Zenith',spots:{spawn:V3(0,0,0)}},{zone:'space',id:'cinder',name:'Cinder',spots:{spawn:V3(100,0,0)}}];
+const deferred=createWayfarerTerminals({open:()=>{}});
+const first=deferred.rows();assert.equal(first.length,1);
+otherReady=true;
+const ready=deferred.rows();assert.equal(ready.length,2,'previously unavailable site is retried when opening the map');
+assert.deepEqual(ready[0].p.toArray(),first[0].p.toArray(),'existing terminal position never moves');
+deferred.clear();stopSpace();
 console.log('PASS physical access, tier geometry, map registration, precise collision, lifecycle, no save or tint mutation');

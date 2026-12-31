@@ -114,7 +114,7 @@ import { openZenithGames, openZenithDirectory, openZenithCoverage, openZenithExh
 import { planetChartRow, chartTravel, chartDirections, INDOORS, CITY_FLOOR, placeLayer, standing, placeGeo, towers, connections, walkJoins, graph, plan } from './mapdata.js';
 import { fleetPlaytest, playtestStorage, acceptsPlaytestSave, fleetPlaytestStart } from './playtest-funding.js';
 import { createSaves, stow, unstow } from './saves.js';
-import { tickBuffs, CAP, rpgState, itemCount, ITEMS, def as itemDef } from './rpg.js';
+import { tickBuffs, CAP, rpgState, itemCount, ITEMS, TREES, DEFS, def as itemDef } from './rpg.js';
 import { rainMesh, updateWeather } from './weather.js';
 import { graphicsLevel } from './graphics-quality.js';
 import { graphicsResources, sampleGraphicsFrame } from './graphics-diagnostics.js';
@@ -357,7 +357,7 @@ const saves = {
   },
 };
 const wayfarer = createWayfarerTerminals({open:q=>openWayfarer(q)});
-const wayfarerContext = () => ({flags:G.flags,owned:G.owned,story:G.story,step:missions.step(),zone:G.zone,discoveries:G.journal?.codex,journal:G.journal,touch:inp.touch,places:G.places,merchants:merchants(),vehicles:VEH,shipModules:MODS,items:ITEMS,missionJournal:missionModel(),level:rpgState().level,standing:rpgState().standing});
+const wayfarerContext = () => ({flags:G.flags,owned:G.owned,story:G.story,step:missions.step(),zone:G.zone,discoveries:G.journal?.codex,journal:G.journal,touch:inp.touch,places:G.places,merchants:merchants(),vehicles:VEH,shipModules:MODS,items:{...DEFS,...ITEMS},skills:Object.fromEntries(Object.values(TREES).flat().map(n=>[n.id,n])),inventory:rpgState().inventory,mods:G.mods,credits:G.credits,missionJournal:missionModel(),level:rpgState().level,standing:rpgState().standing});
 function resolveWayfarer(q) {
   const w=q.waypoint;if(!w||w.zone!==G.zone||q.status!=='available')return null;
   const rows=codexMapRows(G.zone,G.places).filter(r=>r.id===w.id&&!r.remote&&!r.under&&!r.hidden&&!r.secret&&!r.locked&&!r.access&&r.p?.isVector3);

@@ -9,11 +9,11 @@ export const WAYFARER_TITLE_ACCESS = false; // explicit developer opt-in; ordina
 export const TERMINAL_SITES = Object.freeze({
   city: ['odessa-workshop', 'halden', 'anchorage'],
   kharuun: ['ashwater'], elyndra: ['crownwater'], chandra: ['chandra-votive'], habes: ['glassmere'],
-  space: ['zenith', 'cinder', 'crown-ledger'],
-  'kharuun-orbit': ['dry-measure', 'copper-ledger', 'sundial-works'],
-  'elyndra-orbit': ['open-water-station', 'chart-assembly'],
-  'chandra-orbit': ['chandra-parallax', 'chandra-commonwater-observatory', 'chandra-kite-harbour'],
-  'habes-orbit': ['marrowlight-exchange', 'habes-ceremonial-yacht', 'threadneedle-light'],
+  space: ['zenith', 'cinder', 'crown-ledger','tallow-transfer'],
+  'kharuun-orbit': ['dry-measure', 'copper-ledger', 'sundial-works','saltwright-mooring'],
+  'elyndra-orbit': ['open-water-station', 'chart-assembly','tidegauge-watch'],
+  'chandra-orbit': ['chandra-parallax', 'chandra-commonwater-observatory', 'chandra-kite-harbour','almonry-court'],
+  'habes-orbit': ['marrowlight-exchange', 'habes-ceremonial-yacht', 'threadneedle-light','orchard-moorings'],
 });
 const ACCENTS = { city: 0x72b8c2, kharuun: 0xffc27b, elyndra: 0x82ded0, chandra: 0xbabcff, habes: 0xace3c1, space: 0xaec8e9 };
 const idFor = (zone, id) => 'wayfarer:' + zone + ':' + id;
@@ -82,17 +82,24 @@ export function makeWayfarerTerminal(quality, zone) {
   });
 }
 export function createWayfarerTerminals({ open, state=G, places=()=>state.places }) {
-  let zone='',locations=[],mounted=null,quality=-1;
+  let zone='',locations=[],mounted=null,quality=-1,nextProbe=0;
   const nearBody = q=>state.mode==='foot' && state.player?.alive && !state.prologueActive && state.player.pos.distanceTo(q.approach)<3.1;
   const remove=()=>{
     if(!mounted)return;
     mounted.handle.remove();mounted.provider();mounted.group.removeFromParent();
     mounted.group.traverse(o=>o.geometry?.dispose());mounted=null;
   };
-  function refresh(){
-    if(zone!==state.zone){remove();zone=state.zone;locations=[];}
-    if(!locations.length)locations=(TERMINAL_SITES[zone]||[]).map(id=>chooseTerminal(id,zone,places())).filter(Boolean);
-    return locations;
+  const accessible=q=>!q.place.cap || !!q.place.cap.alive&&!q.place.cap.dying&&dockDecision(q.place,state).ok;
+  function refresh(force=false){
+    if(zone!==state.zone){remove();zone=state.zone;locations=[];nextProbe=0;}
+    const wanted=TERMINAL_SITES[zone]||[],now=performance.now();
+    // Some station collision/ground registrations arrive only after deferred
+    // world loading. Retry only unresolved IDs; never move already-admitted ones.
+    if(locations.length<wanted.length&&(force||now>=nextProbe)){
+      nextProbe=now+2000;
+      for(const id of wanted)if(!locations.some(q=>q.site===id)){const q=chooseTerminal(id,zone,places());if(q)locations.push(q);}
+    }
+    return locations.filter(accessible);
   }
   function update(eye,enabled=true){
     if(!enabled){remove();return;}
@@ -106,8 +113,8 @@ export function createWayfarerTerminals({ open, state=G, places=()=>state.places
     const hx=.65*c+.48*s,hz=.65*s+.48*c;
     const box={x0:q.at.x-hx,x1:q.at.x+hx,y0:q.at.y,y1:q.at.y+1.38,z0:q.at.z-hz,z1:q.at.z+hz,noland:true};
     const provider=addProvider(zone,(x,z,r,out)=>{if(Math.abs(x-q.at.x)<r+1&&Math.abs(z-q.at.z)<r+1)out.push(box);});
-    const handle=state.api.interact({zone,pos:q.approach,r:2.7,footOnly:true,kind:'wayfarer',label:"Open Wayfarer’s Codex",f:()=>{if(mounted?.q===q&&nearBody(q))open(q);}});
+    const handle=state.api.interact({zone,pos:q.approach,r:2.7,footOnly:true,kind:'wayfarer',label:"Open Wayfarer’s Codex",f:()=>{if(mounted?.q===q&&accessible(q)&&nearBody(q))open(q);}});
     mounted={q,group,provider,handle};
   }
-  return {update,clear(){remove();zone='';locations=[];},rows(){return refresh().map(q=>({id:q.id,name:q.name,zone:q.zone,x:q.approach.x,y:q.approach.y,z:q.approach.z,p:q.approach.clone(),kind:'wayfarer',noTaxi:true,terminal:q.at.clone(),yaw:q.yaw,blurb:'Public archive terminal. Approach on foot to read the Codex.'}));},get active(){return mounted?.q||null;}};
+  return {update,clear(){remove();zone='';locations=[];nextProbe=0;},rows(){return refresh(true).map(q=>({id:q.id,name:q.name,zone:q.zone,x:q.approach.x,y:q.approach.y,z:q.approach.z,p:q.approach.clone(),kind:'wayfarer',noTaxi:true,terminal:q.at.clone(),yaw:q.yaw,blurb:'Public archive terminal. Approach on foot to read the Codex.'}));},get active(){return mounted?.q||null;}};
 }

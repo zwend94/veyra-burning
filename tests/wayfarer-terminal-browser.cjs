@@ -10,6 +10,7 @@ const worldSites=[
  ['dry-measure','kharuun-orbit','dry-measure'],['copper-ledger','kharuun-orbit','copper-ledger'],['sundial-works','kharuun-orbit','sundial-works'],
  ['open-water-station','elyndra-orbit','open-water-station'],['chart-assembly','elyndra-orbit','chart-assembly'],
  ['chandra-parallax','chandra-orbit','chandra-parallax'],['chandra-commonwater-observatory','chandra-orbit','chandra-commonwater-observatory'],['chandra-kite-harbour','chandra-orbit','chandra-kite-harbour'],
+ ['tallow-transfer','space','tallow-transfer'],['saltwright-mooring','kharuun-orbit','saltwright-mooring'],['tidegauge-watch','elyndra-orbit','tidegauge-watch'],['almonry-court','chandra-orbit','almonry-court'],['orchard-moorings','habes-orbit','orchard-moorings'],
  ['marrowlight-exchange','habes-orbit','marrowlight-exchange'],['habes-ceremonial-yacht','habes-orbit','habes-ceremonial-yacht'],['threadneedle-light','habes-orbit','threadneedle-light'],
 ];
 const selected=process.env.HELM_SITES?worldSites.filter(q=>process.env.HELM_SITES.split(',').includes(q[2])):phone?worldSites.filter(q=>['odessa-workshop','ashwater','crownwater','chandra-votive','glassmere','zenith'].includes(q[2])):worldSites;
@@ -25,6 +26,10 @@ run(async p=>{
    },[place,zone,id]);
    p.ok(site,place+' has a clear physical terminal placement');if(!site)continue;
    console.log(JSON.stringify({place,site}));
+   // All authored public stations in a mounted zone must expose a native row.
+   const coverage=await p.evaluate(()=>VB.wayfarerLocations().map(q=>q.id));
+   const expected=[...new Set(worldSites.filter(x=>x[1]===zone).map(x=>'wayfarer:'+zone+':'+x[2]))];
+   p.ok(expected.every(id=>coverage.includes(id)),zone+' coverage: '+coverage.join(', '));
    // Enter from a clear metre behind its interaction approach, using native
    // recovery fixture (not a synthetic Codex open), then ordinary key/touch.
    await p.evaluate(async(q)=>{const {placePlayer}=await import('/js/player.js');placePlayer(q.approach[0],q.approach[1],q.approach[2],q.yaw+Math.PI);},site);
@@ -32,11 +37,22 @@ run(async p=>{
    const h=await p.evaluate(async()=>{const {interaction}=await import('/js/player.js');return {kind:interaction()?.kind,handles:VB.G.handles.filter(h=>h.kind==='wayfarer').length};});
    p.ok(h.kind==='wayfarer'&&h.handles===1,place+' has one reachable native prompt');
    if(process.env.PLACEMENT_ONLY)continue;
+   // Search/select the actual chart item and set the precise physical waypoint.
+   if(phone)await p.tap('[data-act="map"]');else await p.keyboard.press('KeyM');await p.sim(.12);
+   const map=p.getByRole('dialog',{name:'Map',exact:true});
+   await map.waitFor();await map.locator('.destination-search').fill('Wayfarer');
+   const row=map.locator('.places li[data-kind="wayfarer"]').filter({hasText:id==='odessa-workshop'?'Odessa':place==='halden'?'Halden':await p.evaluate(id=>VB.wayfarerLocations().find(q=>q.id.endsWith(':'+id)).name,id)}).first();
+   await row.waitFor();p.ok(!(await row.getByRole('button',{name:/taxi|skip drive/i}).count()),'terminal does not teleport');
+   await p.waitForTimeout(220);
+   const set=row.getByRole('button',{name:'Set waypoint',exact:true});if(phone)await set.tap();else await set.click();
+   await map.waitFor({state:'hidden'});p.ok(await p.evaluate(()=>VB.G.waypoint?.precision===3),'terminal waypoint has 3m precision');
+   await p.sim(.12);
    if(phone)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');
    await p.sim(.2);const dialog=p.getByRole('dialog',{name:"Wayfarer’s Codex",exact:true});
    await dialog.waitFor({timeout:5000});
    await dialog.getByRole('searchbox').waitFor();
    await p.waitForFunction(()=>document.querySelector('.wayfarer article'),null,{timeout:8000});
+   p.ok((await dialog.locator('article').count())<=40,'Codex initial DOM is bounded');
    await dialog.getByRole('searchbox').fill('flight');await p.waitForTimeout(150);
    p.ok((await dialog.locator('article').count())>0,place+' indexed search works');
    await p.shot('wayfarer-'+id+'-'+(phone?'phone':'desktop')+'-ui');
