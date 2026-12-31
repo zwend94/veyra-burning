@@ -2205,3 +2205,5 @@ Native save tests verified 10,000,000 only on a fresh test checkpoint, separate 
 ## Expanded starfighter catalogue
 
 All eight models passed native purchase, fighter compatibility, renderer instantiation, berth assignment and Format-2 checks. Low geometry is 1,416–2,508 triangles per hull and uses two mesh batches. The native asset-catalogue capacity test retained its 2,562-row proof and one explicitly loaded and released GLB. The new fighters allocate native geometry on demand. The desktop Low browser test bought all eight at Cinder Dock and launched Northglass through the vehicle interaction. Matched model sheets cover each native quality tier with the same framing. Hardware frame pacing remains open.
+
+The fighter follow-up also passed individual launch and recall in a quiet orbit, diversion to a spare berth after a carrier loss, and once-only strategic attrition for an attached Waterline wing. An aircraft with no working recovery berth is recorded as a casualty with its old assignment removed. The saved operation and fleet records agree after reload.

@@ -124,3 +124,35 @@ console.log('PASS fleet command: escort places, six formations, orders, named fi
   done(q);
   console.log('PASS fitted real aircraft, single named AI sortie, recall, saved hull and casualty');
 }
+
+{
+  const q = rig('ark', { command: kit('ark', [], { escorts: [
+    { id: 11, hull: 'horizon' }, { id: 12, hull: 'resolute' },
+  ] }) }), g = q.fleet;
+  G.owned = ['kestrel', 'stiletto', 'vanguard']; G.ship = 'kestrel';
+  assert.ok(C.commissionFighter(G, 11, 'vanguard').ok);
+  assert.ok(C.commissionFighter(G, 11, 'stiletto').ok);
+  q.sim(3);
+  g.syncWings();
+  const saved = C.commissionedFighter(G, 'vanguard').fighter.id;
+  const lost = C.commissionedFighter(G, 'stiletto').fighter.id;
+  assert.ok(g.launchFighter(11, saved));
+  assert.ok(g.launchFighter(11, lost));
+  const carrier = g.own.find(v => v.ref === 11), landing = g.own.find(v => v.ref === 12);
+  const [survivor] = [...g.wings.up.keys()].filter(e => e.rec.id === saved);
+  survivor.hull = survivor.hullMax * .73;
+  g.battle.setHot(true);
+  carrier.faces.fill(0);
+  g.battle.core(carrier).hit(1e6, null, V3(1, 0, 0));
+  assert.equal(carrier.alive, false);
+  assert.equal(C.commissionedFighter(G, 'vanguard').ref, 12);
+  assert.equal(C.commissionedFighter(G, 'vanguard').fighter.id, saved);
+  assert.equal(C.commissionedFighter(G, 'vanguard').fighter.hp, .73);
+  assert.equal(g.wings.up.get(survivor).v, landing);
+  assert.ok(survivor.homing);
+  assert.equal(g.wings.up.size, 1);
+  assert.equal(C.commissionedFighter(G, 'stiletto'), null);
+  assert.ok(C.capitalCommand(G).fighterLosses.includes('stiletto'));
+  done(q);
+  console.log('PASS carrier loss diverts a surviving fighter to the remaining working berth across the fleet');
+}
