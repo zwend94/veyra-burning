@@ -18,6 +18,19 @@ const phone = process.argv.includes('phone');
     }));
   }] });
   const use = l => phone ? l.tap() : l.click();
+  // The full route measures ordinary camera submissions, without forcing GC.
+  const measurements=[];
+  const measure=async name=>{
+    if(!process.argv.includes('full'))return;
+    const row=await page.evaluate(()=>{
+      VB.draw();const i=VB.renderer.info;
+      return {zone:VB.G.zone,mode:VB.G.mode,draws:i.render.calls,triangles:i.render.triangles,
+        geometries:i.memory.geometries,textures:i.memory.textures,
+        heapMiB:performance.memory?.usedJSHeapSize/1048576};
+    });
+    measurements.push({name,...row});
+    console.log('PHASE',JSON.stringify({name,...row}));
+  };
   try {
     await use(page.getByRole('button', { name: 'Continue', exact: true }));
     await page.addScriptTag({ path: path.join(__dirname, 'bot.js') });
@@ -25,7 +38,7 @@ const phone = process.argv.includes('phone');
     await page.addScriptTag({ path: path.join(__dirname, 'pilot.js') });
     await page.settleScene();
     const getState = () => page.evaluate(() => ({
-      zone: VB.G.zone, mode: VB.G.mode,
+      zone: VB.G.zone, mode: VB.G.mode, credits: VB.G.credits,
       dispatch: VB.G.flags.militaryOperations?.['kharuun:waterline'],
     }));
     const walk = (point, prompt) => page.evaluate(async ({ point, prompt }) => {
@@ -46,6 +59,7 @@ const phone = process.argv.includes('phone');
     assert.equal(initial.zone, 'kharuun-orbit');
     assert.equal(initial.mode, 'foot');
     assert.equal(initial.dispatch, undefined);
+    await measure('initial berth');
     const berth = await page.evaluate(() => {
       const p = VB.G.places.find(place => place.id === 'owned-capital-berth');
       const axial = [15, -5, -30, -48, -62].map(z => [p.cap.pos.x, p.y, p.cap.pos.z + z]);
@@ -103,6 +117,7 @@ const phone = process.argv.includes('phone');
     });
     assert.ok(result.alive && result.picket==='kindling', JSON.stringify(result));
     console.log('PASS actual orbital objective through existing ordinary game input',JSON.stringify(result));
+    await measure('orbital picket won');
     if (process.argv.includes('surface')) {
       const descent = await page.evaluate(async () => {
         const {G,P}=VB, {surfaceFor}=await import('/js/universe.js'), planet=surfaceFor('kharuun'), craft=G.veh;
@@ -118,6 +133,7 @@ const phone = process.argv.includes('phone');
       assert.ok(descent.zone==='kharuun' && descent.mode==='fly' && descent.alive && descent.same,JSON.stringify(descent));
       await page.settleScene();
       console.log('PASS actual atmospheric transition after objective',JSON.stringify(descent));
+      await measure('atmosphere arrival');
       if(phone) await page.locator('.tb[data-act=map]').tap();
       else await page.keyboard.press('KeyM');
       await page.sim(.25);
@@ -142,9 +158,169 @@ const phone = process.argv.includes('phone');
       });
       assert.ok(air.alive && air.picket==='kindling' && air.air==='kindling', JSON.stringify(air));
       console.log('PASS actual air objective in same operation',JSON.stringify(air));
+      await measure('air corridor won');
+      if (process.argv.includes('full')) {
+        const landed = await page.evaluate(async ()=>{
+          const {G,P}=VB,{groundAt}=await import('/js/world.js'), craft=G.veh;
+          const place=G.places.find(q=>q.zone==='kharuun'&&q.id==='ashwater'), at=G.api.padAt(place), V=P.pos.constructor;
+          const clear=()=>{for(const k of ['KeyW','KeyS','KeyC','Space','ShiftLeft'])B.key(k,false)};
+          let elapsed=0,requested=false;
+          while(G.mode!=='foot'&&P.alive&&elapsed<150){
+            if(G.crossing||G.mode==='auto'){clear();B.sim(.08);}
+            else if(G.mode==='fly'){
+              const h=Math.hypot(craft.pos.x-at.x,craft.pos.z-at.z),up=craft.pos.y-at.y;
+              if(/Land|Set down/.test(B.prompt())&&h<70){clear();B.tap('KeyE');B.sim(.08);if(G.mode==='auto')requested=true;}
+              else if(h<19&&up<230&&groundAt(craft.pos.x,craft.pos.y+1,craft.pos.z)>at.y-2){B.key('KeyW',false);B.key('KeyS',true);B.key('KeyC',true);B.sim(.08);}
+              else {B.key('KeyC',false);B.key('KeyS',false);const dest=new V(at.x,at.y+(h>450?Math.min(480,Math.max(60,h*.6)):h<100?26:65),at.z),d=craft.pos.distanceTo(dest);B.flyTo(dest,Math.min(.75,Math.max(.06,d/440)));B.sim(.08);}
+            }else break;
+            elapsed+=.08;if(Math.round(elapsed/.08)%6===0)await new Promise(r=>setTimeout(r,0));
+          }
+          clear();return {mode:G.mode,zone:G.zone,alive:P.alive,requested,parked:craft.parked,position:P.pos.toArray(),elapsed};
+        });
+        assert.ok(landed.mode==='foot'&&landed.zone==='kharuun'&&landed.alive&&landed.requested&&landed.parked,JSON.stringify(landed));
+        console.log('PASS ordinary landing after air objective',JSON.stringify(landed));
+        await measure('Ashwater landing');
+        const ground = await page.evaluate(async ()=>{
+          const {G,P}=VB, {waterline}=await import('/js/kharuun-operation.js'), pilot=await PILOT;
+          const point=waterline.marker('kharuun').pos.clone();
+          const arrived=await pilot.walk(()=>point,()=>G.vehicles.some(v=>v.type==='titan'),180);
+          pilot.free();return {arrived,alive:P.alive,position:P.pos.toArray(),point:point.toArray(),vehicle:G.vehicles.find(v=>v.type==='titan')?.pos.toArray(),stalls:pilot.T.stalls?.slice(-2)};
+        });
+        assert.ok(ground.arrived&&ground.alive&&ground.vehicle,JSON.stringify(ground));
+        console.log('PASS ordinary ground encounter unlocks relief Titan',JSON.stringify(ground));
+        await measure('ground victory');
+        await walk(ground.vehicle,'Board the convoy Titan');
+        await act();
+        assert.equal((await getState()).mode,'drive');
+    const driven = await page.evaluate(async phone => {
+      const { waterline } = await import('/js/kharuun-operation.js');
+      const target = waterline.marker('kharuun').pos;
+      const v = VB.G.veh, forward = v.pos.clone();
+      let dist = Infinity;
+      const stick = phone ? document.getElementById('tl-stick') : null, box = phone ? stick.getBoundingClientRect() : null;
+      const origin = phone ? [box.left + box.width * .4, box.bottom - 95] : null;
+      const touch = (type,x,y) => {
+        const event = new Event(type,{bubbles:true,cancelable:true});
+        event.changedTouches=[{identifier:9,clientX:x,clientY:y}];
+        stick.dispatchEvent(event);
+      };
+      if (phone) touch('touchstart',...origin);
+      for (let i = 0; i < 500; i++) {
+        forward.set(0, 0, -1).applyQuaternion(v.q);
+        const x = target.x - v.pos.x, z = target.z - v.pos.z;
+        dist = Math.hypot(x, z);
+        if (dist < 7) break;
+        const error = Math.atan2(x * -forward.z + z * forward.x, x * forward.x + z * forward.z);
+        if (phone) {
+          const sx = error > .14 ? 1 : error < -.14 ? -1 : 0;
+          const sy = Math.abs(error) < .8 ? -1 : 0;
+          const norm = Math.max(1,Math.hypot(sx,sy));
+          touch('touchmove',origin[0]+sx*46/norm,origin[1]+sy*46/norm);
+        } else { B.key('KeyD', error > .14); B.key('KeyA', error < -.14); B.key('KeyW', Math.abs(error) < .8); }
+        B.sim(.04);
+        if (i % 12 === 0) await new Promise(resolve => setTimeout(resolve, 0));
+      }
+      if (phone) touch('touchend',...origin);
+      else for (const key of ['KeyA', 'KeyD', 'KeyW']) B.key(key, false);
+      B.sim(.25);
+      return { dist, pos: v.pos.toArray(), bay: target.toArray() };
+    }, phone);
+    assert.ok(driven.dist < 7, JSON.stringify(driven));
+    assert.match(await page.evaluate(() => B.prompt()), /Get out/);
+    await act();
+    assert.equal(await page.evaluate(() => VB.G.mode), 'foot');
+        const capture = await page.evaluate(()=>VB.G.handles.find(h=>h.label==='Secure Condenser Mast approach')?.pos.toArray());
+        assert.ok(capture,'capture prompt after parking');
+        await walk(capture,'Secure Condenser Mast approach');
+        await act();
+        const captured=await getState();
+        assert.equal(captured.dispatch.objectives.mast,'kindling');
+        assert.equal(captured.dispatch.objectives.approach,'kindling');
+        console.log('PASS actual ground capture and relief delivery');
+        await measure('ground capture');
+    // Use the game's own Call Ship interaction from the relief site, then
+    // board through the normal prompt. No repositioning is injected.
+    const recovery = await page.evaluate(async () => {
+      const pilot=await PILOT,{G,P}=VB; const ship=G.vehicles.find(v=>v.owned);
+      await pilot.board(); await pilot.tick(.3);
+      return {mode:G.mode,alive:P.alive,prompt:B.prompt(),player:P.pos.toArray(),ship:ship?.pos.toArray()};
+    });
+    assert.ok(recovery.alive, JSON.stringify(recovery));
+    await page.sim(8);
+    assert.equal((await getState()).mode, 'fly', JSON.stringify(recovery));
+    const climbed = await page.evaluate(async () => {
+      const { G, P } = VB, craft = G.veh, V = P.pos.constructor;
+      let t = 0;
+      while (t < 90 && G.zone === 'kharuun' && G.veh && P.alive) {
+        if (G.crossing) { B.sim(.1); }
+        else {
+          B.key('Space', true);
+          B.flyTo(new V(craft.pos.x, craft.pos.y + 600, craft.pos.z - 600), .9);
+          B.sim(.1);
+        }
+        t += .1;
+        await new Promise(resolve => setTimeout(resolve, 0));
+      }
+      for (const key of ['Space','KeyW','KeyS']) B.key(key, false);
+      return { zone:G.zone, mode:G.mode, same:G.veh===craft, alive:P.alive, t };
+    });
+    assert.equal(climbed.zone, 'kharuun-orbit', JSON.stringify(climbed));
+    assert.equal(climbed.mode, 'fly');
+    assert.ok(climbed.same && climbed.alive);
+    await page.settleScene();
+    if (phone) await page.locator('.tb[data-act=map]').tap();
+    else await page.keyboard.press('KeyM');
+    await page.sim(.25);
+    const near = page.locator('.places li').filter({ hasText: 'Sentinel • your ship' });
+    await near.waitFor({state:'visible',timeout:10000});
+    const jump = near.getByRole('button', {name:/skip drive/i});
+    await use(jump);
+    await page.waitForTimeout(400);
+    await page.evaluate(async () => {
+      for (let i=0;i<900 && (VB.G.skip || i<30);i++) {
+        VB.step(1/60);
+        if (i%30===0) await new Promise(resolve => setTimeout(resolve,0));
+      }
+    });
+    await page.sim(.25);
+    assert.match(await page.evaluate(() => B.prompt()), /Dock at Sentinel/);
+    await act();
+    await page.sim(7);
+    assert.equal((await getState()).mode, 'foot');
+    assert.equal(await page.evaluate(() => VB.G.api.dockedAt()), 'owned-capital-berth');
+    await measure('return berth');
+    const destinationBerth = await page.evaluate(() => {
+      const p = VB.G.places.find(place => place.id === 'owned-capital-berth');
+      const axial = [15, -5, -30, -48, -62].map(z => [p.cap.pos.x, p.y, p.cap.pos.z + z]);
+      const dispatch = VB.G.handles.find(h => h.label === 'File the Waterline convoy receipt');
+      return { axial, dispatch: dispatch.pos.toArray(), helm: p.spots.briefCapitalHelm.toArray() };
+    });
+    for (const point of destinationBerth.axial) await walk(point);
+    await walk(destinationBerth.dispatch, 'File the Waterline convoy receipt');
+    await act();
+    const beforeReceipt = await page.evaluate(()=>VB.G.credits);
+    const receipt = page.getByRole('dialog', { name: 'Hold the Waterline' });
+    await receipt.waitFor();
+    const witnesses = receipt.getByRole('button', { name: /Put the ledger under local witness/ });
+    for (let i = 0; i < 6 && !await witnesses.isVisible(); i++) {
+      const next = receipt.getByRole('button', { name: 'Next', exact: true });
+      if (await next.isVisible()) await use(next);
+    }
+    await use(witnesses);
+    const done = await getState();
+    assert.equal(done.dispatch?.settlement, 'witnesses');
+    assert.equal(done.dispatch?.ended, true);
+    assert.equal(done.credits, beforeReceipt + 720);
+    await page.sim(.5);
+    await act();
+    assert.equal((await getState()).credits, done.credits, 'repeat interaction cannot pay twice');
+
+        console.log('PASS full same-operation route from dispatch through receipt and Continue');
+      }
     }
     assert.equal(page.errs.length, 0);
     if (phone) assert.ok(await page.evaluate(() => B.used.stick > 0), 'touch walking used');
+    if(measurements.length)console.log('PHASES',JSON.stringify(measurements));
     console.log('PASS '+(phone?'touch profile':'desktop')+' browser: Continue, dispatch, helm, walk to hangar and launch with the same operation');
   } finally {
     await browser.close();
