@@ -90,8 +90,8 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
           const forward = new V(0, 0, -1).applyQuaternion(v.q);
           B.mouse(0, forward.dot(at.clone().sub(v.pos).normalize()) > .986);
         }
-      } else if (['walk','relay','survey','confront'].includes(which)) {
-        if (['relay','survey','confront'].includes(which) && /Send the manifest|Inspect the tally|Speak to Lord Malek/.test(B.prompt())) { stop(); B.tap('KeyE'); B.sim(.06); return { t, stage: VB.prologue.stage, open: VB.ui.isOpen(), alive: VB.P.alive }; }
+      } else if (['walk','relay','survey','confront','reliefCollect','reliefDeliver'].includes(which)) {
+        if (['relay','survey','confront','reliefCollect','reliefDeliver'].includes(which) && /Send the manifest|Inspect the tally|Speak to Lord Malek|Recover medical supplies|Deliver medical supplies/.test(B.prompt())) { stop(); B.tap('KeyE'); B.sim(.06); return { t, stage: VB.prologue.stage, open: VB.ui.isOpen(), alive: VB.P.alive }; }
         if (q) { const err = B.face(q.pos.x, q.pos.y + 1.2, q.pos.z, .7); B.key('KeyW', err < .24); }
       } else if(which==='duel') {
         if(VB.P.weapon!==3 && Math.round(t/.06)%6===0)B.tap('KeyQ');
@@ -252,7 +252,20 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
       for(let i=0;i<7&&await p.locator('.talk button.next:visible').count();i++){await p.waitForTimeout(220);await click(p.locator('.talk button.next:visible'));}
       await click(p.locator('.talk button.opt').filter({hasText:option}));assert.equal(await stage(),expected);
     };
-    await chooseMemory('survey','defend',/Keep the tally open/);
+    await chooseMemory('survey','reliefCollect',/Recover the medical supplies first/);
+    assert.equal((await local()).flags.prologue, 'reliefCollect');
+    await shot('relief-collect');
+    const collected=await runUntil('reliefCollect',['reliefCollect'],25);
+    assert.equal(collected.stage,'reliefDeliver',JSON.stringify(collected));
+    assert.equal((await local()).flags.prologue,'reliefDeliver');
+    await reload(); await click(btn('Continue')); await bot(); await onKharuun();
+    assert.equal(await stage(),'reliefDeliver','Continue retains the historical aid handover checkpoint');
+    await shot('relief-deliver');
+    const delivered=await runUntil('reliefDeliver',['reliefDeliver'],25);
+    assert.equal(delivered.stage,'defend',JSON.stringify(delivered));
+    const reliefSave=await local();
+    assert.equal(reliefSave.credits,250,'historical aid does not add ordinary credits');
+    assert.equal(reliefSave.flags.hush,undefined); assert.equal(reliefSave.flags.blade,undefined);
     assert.deepEqual(await p.evaluate(() => VB.G.ents.filter(e=>e.alive&&e.prologue&&e.faction==='pirate').map(e=>e.type).sort()), ['thug','wisp']);
     // Real alert makes generic enemy markers eligible in addition to mission
     // objectives. Inspect the DOM actually drawn, including after each kill.
