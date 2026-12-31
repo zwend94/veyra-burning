@@ -58,13 +58,22 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
     refit();
   }
   // Escorts join one at a time, so that no single frame pays for a whole fleet.
-  function refit() { if (!flag) return; queue = C.sailingEscorts(state).filter(e => !vesselOf(e.id)); for (const v of own.slice(1)) if (!C.sailingEscorts(state).some(e => e.id === v.ref)) { stowWing(v); battle.remove(v); own = own.filter(o => o !== v); } }
+  function refit() {
+    if (!flag) return;
+    const fleet = C.sailingEscorts(state);
+    queue = fleet.filter(escort => !vesselOf(escort.id));
+    for (const v of own.slice(1)) {
+      const escort = fleet.find(e => e.id === v.ref);
+      if (escort) v.commander = escort.commander;
+      else { stowWing(v); battle.remove(v); own = own.filter(o => o !== v); }
+    }
+  }
   function join() {
     const e = queue.shift(); if (!e || !flag) return;
     if (battle.vessels.length >= hullLimit() || (action && battle.vessels.length + action.line.length + action.late.length >= hullLimit() + 4)) { queue.push(e); return; }   // she waits beyond the orbit for a place
     settle(e.id); const i = own.length - 1, v = battle.add({ model: e.hull, paint: e.prize ? 'civil' : 'own', name: C.vesselName(state, e.id), faction: 'player', ref: e.id, kit: e, id: 'escort-' + e.id, pos: V3(0, 0, 0), heading: flag.heading, order: e.order || 'escort' });
-    v.index = i; v.wing = recs(e); v.wingOrder = 'defend'; v.goal = V3();
-    steerBy(v, 'escort', context(v, i, Math.max(1, own.length + queue.length))); v.at.copy(v.goal); v.heading = flag.heading; own.push(v);
+    v.commander = e.commander; v.index = i; v.wing = recs(e); v.wingOrder = 'defend'; v.goal = V3();
+    own.push(v); steerBy(v, 'escort', context(v)); v.at.copy(v.goal); v.heading = flag.heading;
   }
   function stowWing(v) { for (const [e, x] of [...wings.up]) if (x.v === v) { x.rec.hp = clamp(e.hull / e.hullMax, .05, 1); wingHome(v, x.rec); wings.up.delete(e); removeEnts([e]); } }
   // Another ship was bought, sold, repaired or refitted: read the ledger again. The caller keeps the live state first.
@@ -112,13 +121,19 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
       // Pilots in the air look for another deck; whoever was still aboard is lost with her.
       for (const [e, r] of [...wings.up]) if (r.v === v) { C.fighterOut(state, v.ref, r.rec.id, false); if (flag?.alive && C.moveFighter(state, v.ref, flag.ref, r.rec.id).ok) { C.fighterOut(state, flag.ref, r.rec.id, true); r.v = flag; e.home = flag; flag.wing.push(r.rec); } }
       if (action?.ships.includes(v)) linkedLoss(v, action.def.operation?.ours);
-      C.loseEscort(state, v.ref); own = own.filter(o => o !== v); say(`${v.name} is lost.`, 'bad'); save(); return;
+      C.loseEscort(state, v.ref); own = own.filter(o => o !== v); refit(); say(`${v.name} is lost.`, 'bad'); save(); return;
     }
     if (hostile(v, { faction: 'player', kind: 'ship' }) || v.angry) { if (guard?.ships.includes(v)) C.tollOrbit(state, zone, 1); reward({ kind: 'sunk', rank: v.rank, faction: v.faction }); say(`${v.name} is destroyed.`, 'good'); }
   }
 
   // ---------------------------------------------------------------- orders
-  const context = (v, i, n) => ({ lead: flag, foes: battle.foes(v), form, index: i, count: n, rally: v.order === 'rally' ? rally : null, ward: action?.wards.find(w => w.alive), time: G.time, craft: battle.craft.filter(e => hostile(v, e)) });
+  const context = v => {
+    const lead = vesselOf(v.commander);
+    const ordered = own.filter(o => o !== flag && o.commander === v.commander);
+    return { lead: lead?.alive ? lead : flag, foes: battle.foes(v), form, index: ordered.indexOf(v),
+      count: ordered.length, rally: v.order === 'rally' ? rally : null, ward: action?.wards.find(w => w.alive),
+      time: G.time, craft: battle.craft.filter(e => hostile(v, e)) };
+  };
   function setOrder(key, ref = null) {
     if (ref == null) { for (const v of own.slice(1)) { v.order = key; C.orderEscort(state, v.ref, key); } return true; }
     const v = vesselOf(ref); if (!v) return false;
@@ -405,11 +420,11 @@ export function createFleetCommand({ facility, helm, state = G, say = () => {}, 
       flag.manned = helm.active; const foes = battle.hot ? enemies().filter(v => battle.foes(flag).includes(v)) : NONE;
       if (mark && (!mark.alive || mark.struck || mark.gone)) mark = null;
       if (!mark && foes.length && battle.hot) mark = priority(flag.at, foes);
-      own.forEach((v, i) => {
+      own.forEach(v => {
         if (!v.alive) return; v.lead = flag; v.rush = battle.hot ? 0 : 7; v.focus = focus !== 'any' ? focus : null; const t = mark && (battle.foes(v).includes(mark) || (mark.disabled && focus === 'core')) ? mark : null; v.target = v.order === 'attack' || v === flag || v.order === 'flank' ? t : v.target?.alive && battle.foes(v).includes(v.target) ? v.target : priority(v.at, battle.foes(v)) || t;
         if (v === flag) { flag.order = order; if (order !== 'hold') steerBy(flag, order, { lead: flag, foes, form, index: 0, count: 1, rally, ward: action?.wards.find(w => w.alive), time: G.time, craft: NONE }); return; }
         // A reserve waits until the flagship is in trouble or the line is thin.
-        const ord = v.order === 'reserve' && battle.hot && (flag.hullShare < .55 || mine().length < action?.start) ? 'attack' : v.order; steerBy(v, ord, context(v, i - 1, own.length - 1));
+        const ord = v.order === 'reserve' && battle.hot && (flag.hullShare < .55 || mine().length < action?.start) ? 'attack' : v.order; steerBy(v, ord, context(v));
       });
     }
     battle.marked = mark; battle.update(dt); wings.update(dt);
