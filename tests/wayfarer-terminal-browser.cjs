@@ -3,7 +3,7 @@
 const {run}=require('./lib.cjs');
 const phone=process.argv[2]==='phone';
 const worldSites=[
- ['halden','city','odessa-workshop'],['anchorage','city','anchorage'],
+ ['halden','city','odessa-workshop'],['halden','city','halden'],['anchorage','city','anchorage'],
  ['ashwater','kharuun','ashwater'],['crownwater','elyndra','crownwater'],
  ['chandra-votive','chandra','chandra-votive'],['glassmere','habes','glassmere'],
  ['zenith','space','zenith'],['cinder','space','cinder'],['crown-ledger','space','crown-ledger'],
