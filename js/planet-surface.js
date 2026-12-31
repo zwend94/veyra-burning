@@ -117,10 +117,11 @@ export function surfaceUniforms(sky) {
 // mesh must reach the larger of `outer` and `deep`.
 // `inner` is how far inside the radius the glow still draws. A globe that writes depth hides the overlap, so the
 // default covers its facets; Veyra writes no depth and lays a thin band of it over its own limb instead.
-export function atmosphereMaterial({ radius, outer, sun, air, dusk, strength, inner = .985, ramp = .005, deep = outer }) {
+export function atmosphereMaterial({ radius, outer, sun, air, dusk, strength, inner = .985, ramp = .005, deep = outer, approach = false }) {
   return new THREE.ShaderMaterial({
     uniforms: { uSun: sun, uAir: { value: new THREE.Vector3(...air) }, uDusk: { value: new THREE.Vector3(...dusk) },
       uRadius: { value: radius }, uOuter: { value: outer }, uStrength: { value: strength }, uInner: { value: inner }, uRamp: { value: ramp }, uDeep: { value: deep } },
+    defines: approach ? { APPROACH_ONLY: '' } : {},
     side: THREE.BackSide, transparent: true, depthWrite: false,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcColorFactor,
     vertexShader: 'varying vec3 w,o; varying float k; void main(){vec4 q=modelMatrix*vec4(position,1.); w=q.xyz; o=modelMatrix[3].xyz; k=length(modelMatrix[0].xyz); gl_Position=projectionMatrix*viewMatrix*q;}',
@@ -129,6 +130,9 @@ void main(){vec3 ro=cameraPosition-o,rd=normalize(w-cameraPosition);vec3 near=ro
  float miss=length(near),r=uRadius*k,R=mix(uOuter*k,uDeep*k,1.-smoothstep(r*1.1,r*1.42,length(ro)));if(miss<r*uInner)discard;
  float a=clamp((R-miss)/(R-r),0.,1.);float mu=dot(near/max(miss,1e-4),uSun);
  float glow=a*a*smoothstep(uInner,uInner+uRamp,miss/r)*mix(.65,1.,smoothstep(r,R,length(ro)));
+ #ifdef APPROACH_ONLY
+ glow*=1.-smoothstep(r*1.1,r*1.42,length(ro));
+ #endif
  gl_FragColor=vec4(mix(uDusk,uAir,smoothstep(-.05,.35,mu))*glow*uStrength*smoothstep(-.35,.3,mu),1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>

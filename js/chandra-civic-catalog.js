@@ -11,6 +11,9 @@ import {SITES,ZONE,CAPITAL,height} from './chandra-data.js';
 export const WORLD='chandra',MARKET='chandra-margin-exchange',HOME='chandra-margin-lodge';
 export const PEOPLE={reader:{id:'chandra-isha',name:'Archivist Isha Drenn',coat:0x74617e},keeper:{id:'chandra-lor',name:'Keeper Lor Harin',coat:0x574562},recorder:{id:'chandra-vel',name:'Surveyor Vel Tern',coat:0x956e80}};
 for(const q of Object.values(PEOPLE))registerContact(q.id,q.name,'Chandra');
+// Votive's civic cast, so what they think of the visitor is kept and shown.
+for(const [id,name] of [['mara','Clerk Mara Vei'],['senn','Auditor Senn Rake'],['ione','Ione Kelt'],['neris','Professor Neris Aven'],['pel','Envoy Pel Orrun'],['essa','Keeper Essa Fenn'],['ren','Witness Ren Sova'],['rill','Rill Venn'],['tovan','Caretaker Tovan Erre'],['sallin','Delegate Sallin Tor'],['yven','Researcher Yven Mell']])registerContact('chandra-'+id,name,'Chandra');
+CODEX['chandra-next-delivery']={id:'chandra-next-delivery',cat:'places',title:'The Commonwater pumps',text:'Nine replacement pumps were paid for twice. What the Assembly did when they finally arrived is in its minutes, along with who objected.'};
 registerMarket({who:MARKET,world:WORLD,zone:WORLD,place:'chandra-orchard',name:'Margin Refuge Provisions',mul:{medgel:.93,botanicals:1.08,saltroot:.84}});
 registerMerchant({id:MARKET,who:MARKET,name:'Margin Refuge Provisions',place:'chandra-orchard',zone:WORLD,world:WORLD,spot:[S.market[0],height(...S.market),S.market[1]],spec:'general',goods:true,faction:'traders',purse:720,mul:1,buys:['utility','food','medical','material'],stock:[['quiet_salts',5],['medkit',4],['weave_fibre',5],['bitterleaf',3]],services:['food']});
 registerResidence({id:HOME,zone:WORLD,name:'Margin Refuge Lodge',price:1150,blurb:'A small stone lodging by the western walking path, with shared locker and rest.'});

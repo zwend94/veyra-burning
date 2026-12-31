@@ -7,7 +7,19 @@ import { graphicsLevel } from './graphics-quality.js';
 import { indexStaticBatch } from './static-buffers.js';
 import { SURFACE_GLSL, surfaceUniforms, surfaceDefines, atmosphereMaterial, planetTime } from './planet-surface.js';
 
-const HALO = 1.16;   // atmosphere's reach in radii
+// Match the established Veyra/Habes near-orbit atmospheric scale, not a broad fog disc.
+const HALO_THICKNESS = .028, HALO_MAX = 1 + HALO_THICKNESS * 1.4;
+export const atmosphereRadius = depth => 1 + HALO_THICKNESS * Math.min(1.4, Math.max(.1, depth));
+// One optical profile for the native shell and its distant analytic counterpart.
+const haloGLSL = `
+float haloDensity(float h,float depth){
+ float edge=1.+${HALO_THICKNESS.toFixed(3)}*clamp(depth,.1,1.4);
+ float t=clamp((h-1.)/(edge-1.),0.,1.),d=1.-t;
+ return d*d*sqrt(d);
+}
+vec4 haloColor(float light,vec3 air,vec3 dusk){
+ return vec4(mix(dusk,air,smoothstep(-.05,.4,light)),.08+.70*smoothstep(-.35,.25,light));
+}`;
 const vertexShader = `uniform vec3 uDir; uniform float uSize,uExtent; varying vec3 ray;
 void main(){float e=min(uSize*uExtent,.9),q=e/sqrt(1.-e*e);
  vec3 r=normalize(cross(uDir,abs(uDir.y)<.99?vec3(0.,1.,0.):vec3(1.,0.,0.))),u=cross(r,uDir);
@@ -31,6 +43,7 @@ vec4 ringSample(float r,vec2 limits){
 const fragmentShader = `uniform vec3 uDir; uniform float uSize,uExtent; uniform vec3 uRingNormal; uniform vec2 uRing; varying vec3 ray;
 ${SURFACE_GLSL}
 ${ringGLSL}
+${haloGLSL}
 void main(){vec3 d=normalize(ray);float c=dot(d,uDir);vec3 side=d-uDir*c;float m=length(side),h=m/uSize,px=fwidth(h)+1e-4;
  if(c<=0.||h>uExtent)discard;
  float disc=1.-smoothstep(1.-px,1.+px,h);vec3 col=vec3(0.);float halo=0.;
@@ -38,9 +51,9 @@ void main(){vec3 d=normalize(ray);float c=dot(d,uDir);vec3 side=d-uDir*c;float m
  float z=sqrt(max(0.,uSize*uSize-m*m));vec3 N=normalize(d*(c-z)-uDir);
  vec3 surface=shadePlanet(N,-d);
  if(disc>0.)col=surface;
- if(h>1.-px){float k=clamp((h-1.)/(${(HALO - 1).toFixed(2)}*uAtmos.y),0.,1.),mu=dot(side/max(m,1e-6),uSun);
-  halo=(1.-k)*(1.-k)*(.14+.66*smoothstep(-.35,.25,mu))*(1.-disc);
-  col=mix(col,mix(uDusk,uAir,smoothstep(-.05,.4,mu))*.75,halo/max(disc+halo,1e-4));}
+ if(h>1.-px){float mu=dot(side/max(m,1e-6),uSun);vec4 air=haloColor(mu,uAir,uDusk);
+  halo=haloDensity(h,uAtmos.y)*air.a*(1.-disc);
+  col=mix(col,air.rgb,halo/max(disc+halo,1e-4));}
  float a=disc+halo;
  // Intersect the same physical ring plane in apparent unit-distance space.
  // A far-side ring portion is hidden by the sphere's nearer depth.
@@ -94,7 +107,7 @@ export function createCelestialView(parent) {
   function make(body, width) {
     const sky = body.celestial, ring = ringFor(sky), texture = planetTexture(sky, width);
     const material = new THREE.ShaderMaterial({
-      uniforms: { ...surfaceUniforms(sky), uDir: { value: new THREE.Vector3() }, uSize: { value: 0 }, uExtent:{value:ring?ring.outer+.02:HALO}, uRing:{value:new THREE.Vector2(ring?.inner??0,ring?.outer??0)},uRingNormal:{value:ringNormal(ring)},uMap: { value: texture },
+      uniforms: { ...surfaceUniforms(sky), uDir: { value: new THREE.Vector3() }, uSize: { value: 0 }, uExtent:{value:ring?ring.outer+.02:HALO_MAX}, uRing:{value:new THREE.Vector2(ring?.inner??0,ring?.outer??0)},uRingNormal:{value:ringNormal(ring)},uMap: { value: texture },
         uAtmos:{value:atmosphere(sky)}, uSun: { value: new THREE.Vector3().copy(STAR.dir) }, uAir: { value: new THREE.Vector3(...sky.air) },
         uDusk: { value: new THREE.Vector3(...sky.dusk) }, uGlow: { value: new THREE.Vector3(...sky.glow) } },
       defines: surfaceDefines(1), vertexShader, fragmentShader, depthTest: false, depthWrite: false,
@@ -188,6 +201,28 @@ export function createLocalGlobe(radius, center, sky, quality = 2) {
   geometry.deleteAttribute('uv');
   const mesh=new THREE.Mesh(indexStaticBatch(geometry),material);
   mesh.position.copy(center);mesh.name='local-planet-globe';
+  // The physical globe and its geographic paint are unchanged. A modest
+  // back-facing shell shades the atmosphere beyond the true solid limb.
+  // Depth-testing against the globe keeps its surface colors and all local
+  // foreground geometry intact; no new texture or gameplay collision.
+  const outer=atmosphereRadius(material.uniforms.uAtmos.value.y);
+  const airGeometry=new THREE.IcosahedronGeometry(radius*outer,[8,12,16,20][tier]);
+  airGeometry.deleteAttribute('normal');airGeometry.deleteAttribute('uv');
+  const airMaterial=new THREE.ShaderMaterial({
+    uniforms:{uOuter:{value:outer},uAtmos:material.uniforms.uAtmos,uSun:material.uniforms.uSun,uAir:material.uniforms.uAir,uDusk:material.uniforms.uDusk},
+    vertexShader:'varying vec3 n,w;void main(){n=normalize(position);vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+    fragmentShader:`varying vec3 n,w;uniform float uOuter;uniform vec3 uAtmos,uSun,uAir,uDusk;${haloGLSL}
+    void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w);float mu=dot(N,V);
+      float h=uOuter*sqrt(max(0.,1.-mu*mu)),px=fwidth(h)+1e-4;
+      vec3 tangent=N-mu*V;float light=dot(tangent/max(length(tangent),1e-5),uSun);
+      vec4 air=haloColor(light,uAir,uDusk);float a=air.a*haloDensity(h,uAtmos.y)*smoothstep(1.-px,1.+px,h);
+      if(a<=.001)discard;gl_FragColor=vec4(air.rgb,a);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,transparent:true,depthWrite:false,depthTest:true,side:THREE.BackSide
+  });
+  const shell=new THREE.Mesh(indexStaticBatch(airGeometry),airMaterial);
+  shell.name='local-atmosphere-shell';shell.renderOrder=-1;mesh.add(shell);
   const ring=ringFor(sky);
   let ringMesh=null;
   if(ring){
@@ -204,14 +239,14 @@ export function createLocalGlobe(radius, center, sky, quality = 2) {
     ringMesh=new THREE.Mesh(new THREE.RingGeometry(radius*ring.inner,radius*ring.outer,80,1),ringMat);
     ringMesh.name='local-original-ring';ringMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),ringNormal(ring));mesh.add(ringMesh);
   }
-  // One shared-geometry shell for the limb glow; it goes with the globe's material like the ring.
-  const art=sky.paint?.orbitalArt,depth=art?.airDepth??1,shell=1+.17*depth;
-  // The shell shares the globe's vertices and is only scaled, so the shader's radii are stated before the scale.
-  const haloMat=atmosphereMaterial({radius:radius/shell,outer:radius*(1+.034*depth)/shell,deep:radius*(1+.16*depth)/shell,sun:material.uniforms.uSun,
-    air:sky.air,dusk:sky.dusk,strength:(art?.rimStrength??.85)*(tier?.8:.55)});
-  const halo=new THREE.Mesh(mesh.geometry,haloMat);
-  halo.name='local-atmosphere';halo.scale.setScalar(shell);
-  mesh.add(halo);
-  material.addEventListener('dispose',()=>{haloMat.dispose();halo.removeFromParent();ground?.dispose();tex.dispose();if(ringMesh){ringMesh.geometry.dispose();ringMesh.material.dispose();ringMesh.removeFromParent();ringMesh=null;}});
+  // Coming down into the air: a deeper haze that only shows close in, so the thin limb above stays as it is
+  // from far off. It shares the globe's vertices and is only scaled, so the radii are stated before the scale.
+  const art=sky.paint?.orbitalArt,depth=art?.airDepth??1,reach=1+.17*depth;
+  const hazeMat=atmosphereMaterial({radius:radius/reach,outer:radius*(1+.03*depth)/reach,deep:radius*(1+.16*depth)/reach,sun:material.uniforms.uSun,
+    air:sky.air,dusk:sky.dusk,strength:(art?.rimStrength??.85)*(tier?.7:.5),approach:true});
+  const haze=new THREE.Mesh(mesh.geometry,hazeMat);
+  haze.name='local-approach-haze';haze.scale.setScalar(reach);mesh.add(haze);
+  let released=false;
+  material.addEventListener('dispose',()=>{if(released)return;released=true;tex.dispose();ground?.dispose();shell.geometry.dispose();airMaterial.dispose();shell.removeFromParent();hazeMat.dispose();haze.removeFromParent();if(ringMesh){ringMesh.geometry.dispose();ringMesh.material.dispose();ringMesh.removeFromParent();ringMesh=null;}});
   return mesh;
 }
