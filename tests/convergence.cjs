@@ -38,7 +38,7 @@ require('./lib.cjs').run(async p => {
           const m = W.mark(); if (!m) { W.run(.5); continue; }
           const foes = G.ents.filter(e => e.alive && (e.name === 'Salvor' || e.name === 'Salvor gunship' || e.type === 'thug' || (e.name === 'Landar Gargorian' && e.faction === 'pirate')));
           if (foes.length && G.zone === m.zone) { for (const e of foes) { if (e.name === 'Landar Gargorian') { W.fly(e.pos.clone().add({ x: 0, y: 40, z: 200 })); e.shield = 0; e.hull = e.hullMax * .3; } else e.hit(9999, P); } P.hp = P.maxHp; if (G.veh) { G.veh.hull = G.veh.hullMax; } W.run(.5); continue; }
-          const talker = /Registrar|Quellan|Tell Odessa/.test(o.text);
+          const talker = /Registrar|Quellan|Return to Odessa/.test(o.text);
           if (G.zone === 'city' && m.zone === 'space') { W.fly(P.pos); VB.setZone('space'); W.run(.2); continue; }
           if (G.zone === 'space' && m.zone === 'city') { VB.spawnAt('halden'); await wait(200); W.run(.3); continue; }
           if (talker) { await W.stand(); missions.talkTo(/Odessa/.test(o.text) ? 'odessa' : /Anwe/.test(o.text) ? 'anwe' : 'quellan'); await wait(60); continue; }

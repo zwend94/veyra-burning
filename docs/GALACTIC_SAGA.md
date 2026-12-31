@@ -1,0 +1,196 @@
+# The Long Lane
+
+The saga that joins the roadmap's campaigns into one story: its chronology, its cast, how each book is built, and what happens to the content that was here before. This is the one authoritative galactic chronology and narrative conversion register. Machine-readable parts: [`js/saga-books.js`](../js/saga-books.js) (books, chapters, decisions) and [`docs/data/saga-register.json`](data/saga-register.json) (disposition of all 112 existing missions and placement of all 273 catalogue campaigns). `tests/saga.mjs` checks both.
+
+**Authority.** Owner directive of 31 Dec 2026: replace the disconnected narrative with one cohesive, playable saga modelled on the campaign structures named in the galactic roadmap, starting with the Convergence. It supersedes the "planned-dormant" status of the sixteen catalogue campaigns used below, for play on **existing worlds only**. The fifty proposed worlds and the expansion regions stay inactive.
+
+## The spine
+
+The strongest line in the roadmap is **The Lamp Line** (reference: *Legacy of the Force* and Jacen Solo's rise and fall). It needs a reader who has known the man for years, so he cannot arrive in the seventh book. Corrin Rael is therefore in the story from the Convergence on, and every other campaign shows one more reason why a kind man ends up at a switch.
+
+- **The question:** who decides for other people when there is no time to ask them?
+- **Corrin's answer:** someone has to be willing. **Iva's answer:** ask them first. Neither is a villain's line, and the game never tells the player which is right. It only shows what each one costs.
+- **The pilot's stake:** the pilot carries people for a living and is good at arriving in time. Each book asks whether that is the same as being asked to come.
+- **The larger threat:** the Lull. Twelve seconds of nothing on a tape (Convergence, Act II), stations sorted by size (the first hint is in *Lantern Section*), Sceld emptying ports ahead of something she will not name (*The Kindest Fleet*), and then it arrives (*A Different Medium*). **The Lull is not the Hush.** Nobody in the story may say it is and be right.
+
+### Corrections to earlier documents, with reasons
+
+| Document said | Now | Reason |
+|---|---|---|
+| *The Lamp Line* belongs to the succession era with a borrowed lead | Corrin and Iva are the pilot's contemporaries | The directive asks for one recurring cast, foreshadowing and payoff. A fall means nothing if the player meets him on the day |
+| *Houses Outside the Clock* follows Beenra Voss and Sor Kel | Perr Voss and Sor Pell, Harr's child and Perr's ward | The same voyage now answers what happened to Corrin, and uses people the player already grieves with |
+| *What a Place Inherits* is four generations later | Nine years after the Convergence. Stell Orr is Corrin's daughter, grown in the corridor | The corridor's clock gives a grown heir without leaving the pilot's lifetime |
+| *An Unlicensed Lesson* names its opponent Corin Asthe | Asthe, surname only | Two Corins would be read as one |
+
+## Chronology
+
+Years count from the Convergence (Y0 = the present, FR 909). Each book opens when its own prerequisites are finished; nothing here locks a planet, a local campaign or free travel.
+
+| When | Book | Opens after | EU structure → roadmap campaign | What it does to Corrin |
+|---|---|---|---|---|
+| FR 455 on | shelf 1, *The Council of Empty Rooms* | Convergence | Tales of the Jedi → `the-council-of-empty-rooms` | "They picked the friend. Was that cruel, or the only kind way?" |
+| FR 455 on | shelf 5, *The Last Named Seat* | school | Darth Bane → `the-last-named-seat` | "At least they were willing" |
+| FR 700–845 | shelf 4, *The Long Road Has Two Sides* | fleet | The Old Republic, Malgus → `common-ledger-of-roads` | He reads only the numbers |
+| FR 877 | shelf 2, *Shift of Borrowed Names* | Convergence | Republic Commando → `shift-of-borrowed-names` | He finds Sull's sum correct, and hates it |
+| after FR 878 | shelf 3, *The Last Lamps* | lanterns | Last of the Jedi → `old-desks-new-users` | "Willing", underlined three times |
+| **Y0** | I. **The Convergence** | tutorial | original opening; New Jedi Order's refugee crisis in outline | Leaves one lane dark to light the New Hope's |
+| winter | II. **Lantern Section** | I | Rogue Squadron, Wraith Squadron → `lantern-section` | Lets a tender go dark to save a liner, and tells you |
+| Y1 | III. **The Kindest Fleet** | II | Thrawn trilogy → `the-beneficiary-list`, `the-passengers-of-dovetail`, `one-signature-too-many` | Admires Sceld's arithmetic, sees the camps, and draws the wrong lesson |
+| Y1 | IV. **An Unlicensed Lesson** | II | Jedi Academy, KOTOR → `an-unlicensed-lesson`, `the-terms-of-listening` | One evening class: the first night he sleeps |
+| Y3 | V. **A Different Medium** | III and IV | New Jedi Order → `a-different-medium` | Goes with the Lull. Eleven weeks missing |
+| Y4 | VI. **The Kept Company** | V | Dark Nest → `terms-of-being-carried` | Home, calm, and learning how a whole ship stopped grieving |
+| Y5 | VII. **The Lamp Line** | VI | Legacy of the Force; Mara Jade → `the-family-on-paper` | The middle lamp. Harr. The last switch |
+| Y6 | VIII. **Houses Outside the Clock** | VII | Fate of the Jedi, Luke and Ben → `houses-outside-the-clock` | What he saw in there, and why he believed it |
+| Y9 | IX. **What a Place Inherits** | VIII | Legacy comics → `what-a-place-inherits` | His daughter sells fakes of the lamp he broke |
+
+*Rise and mirror of Mara Jade: Harr Pell.* Sceld's best officer (III), who counts the thousandth night and comes over because she was asked, not told; Perr Voss's partner (V, VI); killed at the middle lamp because she was one person against forty thousand in Corrin's sum (VII); her child Sor makes Perr go and find out why (VIII).
+
+## Threads: planted and paid
+
+| Planted | Paid |
+|---|---|
+| Twelve seconds of nothing on the tide buoy's tape (I) | The Lull reading a station (V) |
+| Lamps in the Lantern Drift that nobody admits to (I) | Corrin moved them, and another lane went dark for a night (I, II) |
+| Sceld offers beds for all 213, tonight (I) | Nobody ever built the thousandth night (III) |
+| A buoy sorted into neat piles, blamed on Marrable (II) | It was never Marrable (V) |
+| Perr hides who taught him (II) | Corrin hides who died (VII); Perr is the one who knows the look |
+| Harr Pell is asked, or is told (III) | Whether she tells anyone before she goes to the lamp alone (VII) |
+| Asthe's evening class (IV) | Corrin at the switch does not hesitate (VII) |
+| Eleven weeks missing (V) | Eleven years inside, a home and a daughter (VIII, IX) |
+| Ro Senal's empty house (V) | He leads the war fleet up the lane (VII) |
+| Corrin's margin notes (the shelf) | Iva reads you the last one (VII) |
+| "Someone has to be willing" (I on) | "Ask them first", painted inside the tower door (IX) |
+
+**Persistent choices.** Each book records its decisions in `flags.saga` (optional Format-2 table). The Convergence keeps its own. `S.leaning()` reads, from answers tagged in `saga-books.js`, whether the pilot tends to count (`counts`), to ask (`asks`) or neither; it is derived and never stored. Corrin notices it. No answer closes a later book.
+
+## Cast
+
+Use these looks (`js/people.js`) and coats, so a person looks the same in every book. Unlisted people are the author's to invent. Pronouns follow the text of the catalogue entry; where it gives none, write around it.
+
+| Person | Look, coat | Voice in one line |
+|---|---|---|
+| Corrin Rael (he) | tobin, 0x5f6b7a | Kind, quick, honest about sums; worries aloud, and then one day does not |
+| Iva Rael (she) | mirel, 0x3f6f73 | Short sentences. Trims while she talks. Never says a number |
+| Noem Vaska (she) | brisk, 0x5a4a58 | Feeds people. Will not choose between them aloud |
+| Alis Denn (she) | varro, 0x4a5a48 | Retiring any year now. Signs nobody off as fit who is not |
+| Perr Voss (he) | rusk, 0x4a6078 | Notices lamps before people. Apologises to machinery |
+| Mera Pacht (she) | cobb, 0x6a4a30 | Grief, handled as maintenance |
+| Tova Hern (she) | jinx, 0x5a6f4a | Keeps the count. Says only numbers she has heard |
+| Teague Marrable (he) | grist, 0x3a3a44 | Reasonable, wronged, and drowning people |
+| Marshal Oriane Sceld (she) | anwe, 0x2f4560 | Courteous, never lies, always early |
+| Harr Pell (she) | ossel, 0x3f4f68 | Reports in order. Stops halfway through a report, once |
+| Nella Rusk (she) | wenna, 0x7a5a3a | Wants her own street. No relation to Rusk of the Quiet Ward |
+| Orim Day (he) | hob, 0x4f5f58 | Grateful, and tired of it |
+| Irin Lase (she) | ngozi, 0x4a6a7a | Asks permission of doors |
+| Kara Pivet (she) | brisk, 0x8a5a3a | Cooks at you |
+| Lera Osset (she) | officer, 0x5a5040 | A commander who has read the ration book aloud |
+| Runa Selv (she) | ilse, 0x6a7a4a | Wants one pupil to outgrow her |
+| Asthe (he) | sarrow, 0x3a3f58 | Warm, unhurried, never wrong at the time |
+| Tirin Malk (he) | pim, 0x5a6a7a | Slow, and ashamed of it, and right |
+| Eira Veld (she) | oriel, 0x5a4a6a | Hires you to find herself |
+| Jori Fael (he) | contact, 0x4a5a52 | Will not strike a turned back |
+| Tavri Elt (she) | mara, 0x4a5a78 | Terrified, exact |
+| Ro Senal (he) | cassius, 0x3a3a3a | An empty house and a good speaking voice |
+| Imka Rool (she) | brisk, 0x9a8a5a | Three pot-washers to get home |
+| Elais Torne | trader, 0x5a6a6a | Has eaten alone for six years |
+| Nem Rell | tobin, 0x7a6a4a | Came for a sister. Stayed for supper |
+| Oma Dell (she) | ames, 0x6a5a4a | An answer for every worry, kind and true |
+| Isolt Sarr (she) | quellan, 0x5a3a44 | A purser. Has the names |
+| Sor Pell | pim, 0x4a6078 | Was a secret once. Will not be one again |
+| Old Nuri | marsh, 0x7a5a6a | You have been expected for years |
+| Stell Orr (she) | jinx, 0x5f6b7a | Lies beautifully. Has his chin, and his coat |
+| Quienna Vos (she) | mirel, 0x6a4a3a | Does not ask for her money back |
+| Corvo Ockry (he) | hale, 0x4a3a2a | Prices everything and starves nobody |
+
+## Books, chapter by chapter
+
+Each chapter is one job. Titles, hints, step counts and decisions are in `js/saga-books.js`; the design of each source campaign (want, opponent and argument, places, mystery and answer, climax, companions, consequence) is its entry in [the catalogue](data/galactic-campaign-catalogue.json) and stays binding except where the table above corrects it. What follows is what the saga adds and where it is played.
+
+**II. Lantern Section** (`lanterns`). The pilot who found the New Hope is asked to lead a wing of leftovers.
+1. *Everyone Else's Second Choice.* Alis at the Zenith; Mera at Cinder Dock, Tova at the Tether, Perr tuning a lamp in the Anchorage. A night course by lamp. Who flies when all are tired (`roster`).
+2. *One Light Late.* A split hull in Veyra orbit, guarded while survivors are lifted; one buoy late, and only Perr says so. Iva and Corrin come to look at it: the Raels keep these lanes. A second buoy, elsewhere, has been taken apart and sorted by size. Nobody can say why.
+3. *A Lamp Tender Goes Out Quietly.* The Wraith chapter: pass for a wrecker's hand on Kharuun, tail Marrable's tender in Kharuun orbit, find the child's lamp code at Irongrave.
+4. *What Perr Knew.* Perr learnt from Marrable. `perr`: into the open before the section, or kept. Darken the false beacons on Tova's count. Tova loses the count once, and it is a person.
+5. *Nose to Tail.* The storm; every beacon false; the section becomes the lane (`quiet` and `escort`). Corrin puts out a tender's lamp so that the liner will turn, saves nine hundred, and tells you before anybody asks (`corrin`: answered or thanked). Marrable runs: hold the line, or take him.
+
+**III. The Kindest Fleet** (`fleet`). One opponent in three acts: she studies what people will not leave behind.
+1. *A Town Left Mid-Meal.* Emberstrand Harbour on Elyndra as the ninth port, emptied; Nella Rusk will not go.
+2. *Warm, Fed and Locked.* Aboard, rescued, with Orim Day. Supper with the Marshal, who does not lie. The sluice she let fail on a convenient day (`sluice`: show the port, or use her hulls).
+3. *The Passengers of Dovetail.* The hidden travelling city: Irin Lase, Kara Pivet, a false lantern trail, the slowest barge (`berths`).
+4. *Supper at the Gate.* Lera Osset's relay (Habes, Drift-lamp and Glassmere). Rations. Corrin offers to weld the gate for them, and has worked out who will die of it.
+5. *The Last Berth.* The camps and the thousandth night. Harr Pell (`harr`: asked or told). The gate (`ending`). Sceld taken; she asks only whether everyone got off, and will not say what she was early for.
+
+**IV. An Unlicensed Lesson** (`school`). Teaching people to listen, and a man who cures them of it.
+1. *A School That Can Leave.* Runa's barge on Chandra's canals; twelve pupils, Tirin the slow one (`first`).
+2. *The Evening Class.* Asthe. Corrin is in the second row. `class`: take the lesson or not; if taken, it is pleasant, and something is quieter afterwards.
+3. *Four Accounts of a Teacher.* Eira Veld hires the pilot to find the teacher of the drowned relay class; four witnesses, four people; it is Eira (`eira`).
+4. *Above the Falls.* The barge loose at Silverfall. The certain half cut the wrong lines together, flawlessly. Tirin has to make them doubt (`ending`).
+
+**V. A Different Medium** (`lull`). What Sceld was running from.
+1. *Sorted by Size.* A station in neat piles. Tavri Elt, who stood still.
+2. *What Sceld Was For.* The Marshal in the Quiet Ward: she lost a port to it once and has been early ever since. `sceld`: let her fly, or keep her.
+3. *Stop, and Be Seen.* `quiet` as a language. Corrin is better at it than anyone, and frightens Iva.
+4. *Ro Senal's War.* Grief with a fleet (`senal`: mourn with him, or refuse him).
+5. *Engines Cold.* The passage. The whole muster has to hold still. One ship burns. Corrin goes the other way to turn them, and does not come back (`corrin`: wait, or go; `ending`).
+
+**VI. The Kept Company** (`company`). Contentment, by vote. Undermist hangs in Habes orbit; its decks are played at Quiet Isle and Emberwell.
+1. *Hand In Your Letters.* (`letters`) 2. *Nineteen Beds.* The second winter. Nem Rell's sister (`nem`).
+3. *Corrin Comes to Supper.* He is back, rested, kind and certain. He asks good questions about the rota. Harr does not like how he asks (`corrin`: warn him, or trust him).
+4. *The Vote.* The refugee camp on Kharuun. Give the letters, teach the custom, or make them vote again with the post open.
+
+**VII. The Lamp Line** (`lamps`). The fall.
+1. *A Quarter of an Hour.* The liner Evenhand under the dark middle lamp. Isolt Sarr has the names (`names`). Iva knows the wick was pinched.
+2. *Warden of the Lanes.* Ro Senal's fleet is coming; five worlds have given Corrin the lanes for one emergency. He is good at it. `warden`: oppose him in the open, or serve and watch.
+3. *Harr Pell Goes Alone.* She recognises a kind timetable. `harr`: tell Perr, or do as she asks and wait a night. Either way she dies at the middle lamp, and Corrin tells you himself, gently, with the number. Iva reads the last margin note.
+4. *Noem's Table.* Supper laid for four. `corrin`: speak to the brother, or to the Warden. Then the pickets.
+5. *Someone Has to Be Willing.* The duel nobody wants, which he does not lose by strength; the switch; the lane full. `ending`: keep it lit, put it out, or a false light and a warning. Corrin's own end is quiet and depends on `ending`; he is never redeemed by a sentence, and never shouted at.
+
+**VIII. Houses Outside the Clock** (`clock`). Perr and Sor retrace the eleven weeks.
+1. *The Clock House.* 2. *The Floating House.* Everybody liked him. He mended the roof. A girl called Stell.
+3. *Eleven Years.* The last house shows people what they fear most, and calls it kindness: he saw the lane dark and forty thousand dead, and spent himself preventing it. `vision`: was it true? The answer the book does give: it was a picture of what he would do.
+4. *The Last House.* Old Nuri offers Sor the years (`ending`).
+
+**IX. What a Place Inherits** (`heirs`). The bill, and what can be kept.
+1. *Genuine, Mostly.* Stell Orr's stall in the Canopy; Quienna's lens (`con`). 2. *Lamps Are Free.* Ockry (`ockry`).
+3. *Three People With One Piece Each.* Iva has the key. 4. *Light It and Stand in It.* The hour, the wave of arrivals, and everyone still living who was ever carried (`ending`).
+
+**Corrin's shelf** (`rooms`, `shift`, `lastlamps`, `roads`, `seat`). Three chapters each. The pilot reads an old account by standing where it happened: people address the pilot as the person in the book. A page spoken by `In the margin` is Corrin's note. He is there in person at the start of the first book and at the end of every one, and is a little further along each time. *The Last Named Seat* is read after the evening class, and its last margin note is the one Iva reads aloud in *The Lamp Line*.
+
+## How a book is written
+
+One module, `js/saga-<id>.js`, exporting `default K => ({ offer, chapters, endings, log, greets, bonds })`. `js/saga-rooms.js` is the worked example. `K` is the kit in `js/campaign-kit.js`; use its verbs only.
+
+- `chapters[n]()` returns exactly the promised number of steps, the same every time. If a choice changes a scene, use `K.fork(() => …)` for that step. Never change the count by a condition.
+- A page is `[speaker, line, reply, when]`. `reply` is one button, or a list of `[words, their answer, what closes it]`. `when` is read by `fits` in `js/saga-state.js`: `{ perr: 'open' }`, `{ 'cv.witness': ['public', 'limited'] }`, `{ done: 'fleet' }`, `{ lean: 'counts' }`, `{ not: {…} }`.
+- Verbs: `reachZone`, `gather` (with `person`, `doc`, `thing`), `talkCity`, `ask`, `flyTo`, `course`, `escort`, `tail`, `dash`, `quiet`, `fight`, `hold`, `dogfight`, `duel`, and `weigh`/`decide` for a recorded choice. Losing never ends a chapter; it sets the step up again.
+- Places come from `js/saga-places.js`: `K.at(zone, place, i, dx, dz)` on the ground (stay within 6 m of a surveyed point), `K.sky(zone, i, dx, dy, dz)` in the air.
+- A decision is asked once, saves before its aftermath and cannot be changed. Each answer has a defence that a decent person would give. `ending` is asked in the last chapter.
+- Voice: dry, exact, understated. People say what they want and hide what they fear. No narrator explains the theme. No franchise words, and nobody ever says what the Hush is. A line is at most 420 characters and an objective under 100; no em dashes.
+- Follow the *structure* of the source: order of revelation, who betrays whom, what the climax costs. Never its scenes, names, places or prose.
+- Check with `node tests/saga.mjs <id>`, then in the game with `node tests/saga.cjs <id>` and `node tests/saga.cjs <id> 1`.
+- Before a book is released its block in `saga-books.js` may still change. Afterwards ids, order, step counts and values are part of the save contract. The lead adds a finished book to `WRITTEN` in `js/saga.js` and to the suite; until then no player can open it.
+
+## Register of existing content
+
+Audit of the 112 existing missions, by track. "Retain" means that the text, steps, rewards and saves stay as they are and the track runs beside the saga in the place shown. Local campaigns are not steps of the saga and the saga never requires one.
+
+| Track | Disposition | Place in the chronology |
+|---|---|---|
+| The Uncounted Run (prologue) | Retain | Before Y0: the pilot's memory |
+| Veyra Act I | Retain | Y0, beside the Convergence |
+| **The Convergence** | **Rewrite** | Y0: Book I |
+| Veyra Acts II and III, the Hush calling | Retain | Y0 on, independent |
+| City Beneath | Retain | Y0 on; *Shift of Borrowed Names* is read beside it |
+| Kharuun, Elyndra, Chandra, Habes campaigns, the Habes court | Retain | Y0 on, independent. Kharuun's combined-arms work belongs to its own open pull requests |
+| Companion dossiers, Kindling, Valech testimony | Retain | Y0 on, optional |
+| Veyra local jobs, side stories | Retain as side quests | any time |
+
+Nothing is retired and nothing is relocated: every track other than the Convergence is self-contained, has its own ending and contradicts nothing above. The disconnected part was what came *after* the Convergence, which was nothing.
+
+## Status
+
+| Book | Written | Read by `tests/saga.mjs` | Played in the browser |
+|---|---|---|---|
+| Shelf 1, *The Council of Empty Rooms* | yes | yes, all answers | yes, all three endings |
+
+Books not listed are designed here and not written. The update of this table is part of every pull request that adds a book.

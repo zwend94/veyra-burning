@@ -3,19 +3,18 @@
 import * as THREE from 'three';
 import { G, V3 } from './core.js';
 import { ui } from './ui.js';
-import { audio } from './audio.js';
 import * as R from './rpg.js';
 import { grant } from './commerce.js';
 import { note, unlock, CODEX } from './journal.js';
-import { groundAt, zoneRoot, addProvider } from './world.js';
-import { surfaceFor, orbitFor, destinationsFrom } from './universe.js';
-import { makePerson, animatePerson, LOOKS } from './people.js';
+import { zoneRoot, addProvider } from './world.js';
+import { surfaceFor } from './universe.js';
 import { zenithPoint } from './zenith.js';
 import { SITES } from './khland.js';
 import * as C from './convergence-state.js';
 import * as T from './convergence-script.js';
 import { nudge, registerContact } from './relations.js';
 import { members } from './factions.js';
+import { createCampaignKit, keep, slab, wood, page } from './campaign-kit.js';
 
 for (const r of T.CODEX_ROWS) CODEX[r.id] = r;
 const REWARD = { cv_arrivals: 350, cv_kharuun: 500, cv_elyndra: 500, cv_chandra: 450, cv_habes: 550, cv_margin: 700, cv_table: 500, cv_lane: 1200 };
@@ -33,142 +32,18 @@ const BONDS = {
 const settle = (key, value) => { if (!C.pick(G.flags, key, value)) return false; for (const [id, n] of BONDS[key]?.[value] || []) nudge(id, n, 'convergence-' + key); return true; };
 const letters = () => Object.entries(T.LETTERS).map(([k, l]) => l[picks()[k]]).filter(Boolean);
 const picks = () => C.readConvergence(G.flags).picks;
-// Notices and the table share their shapes and materials for the whole session; nothing here is made twice
-const kept = {}, keep = (k, make) => (kept[k] ||= make());
-const slab = (w, h, d, mat, y, tilt = 0) => { const m = new THREE.Mesh(keep(`g${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d)), mat); m.position.y = y; m.rotation.x = tilt; return m; };
-const wood = () => keep('wood', () => new THREE.MeshStandardMaterial({ color: 0x4a3a30, roughness: .75, metalness: .1 }));
-const page = () => keep('page', () => new THREE.MeshStandardMaterial({ color: 0xe8dcc0, emissive: 0x6a4a20, emissiveIntensity: .35, roughness: .8 }));
-// a reading stand, waist high, with one sheet on it
-const stand = () => { const g = new THREE.Group(); g.add(slab(.1, 1.02, .1, wood(), .51), slab(.5, .06, .4, wood(), .03), slab(.72, .05, .52, wood(), 1.06, .5), slab(.58, .02, .42, page(), 1.095, .5)); return g; };
+// The table shares its shapes and materials for the whole session
 const roundTable = () => { const g = new THREE.Group(), top = new THREE.Mesh(keep('top', () => new THREE.CylinderGeometry(2.7, 2.6, .14, 28)), wood()), foot = new THREE.Mesh(keep('foot', () => new THREE.CylinderGeometry(.7, 1.3, .86, 14)), wood());
   top.position.y = .93; foot.position.y = .43; g.add(top, foot); for (let i = 0; i < 5; i++) { const s = slab(.42, .015, .3, page(), 1.01), a = -.2 + i * .885; s.position.x = Math.cos(a) * 2; s.position.z = Math.sin(a) * 2; g.add(s); } return g; };
 
 export function createConvergence(H) {
-  const { step, kill, converse, choose, toast, later, npcMark, makeJob, startJob, uiOpen, running, off } = H;
-  const flying = () => G.mode === 'fly' && !G.skip && !!G.veh;
+  const { step, kill, choose, toast, later, npcMark, makeJob, startJob, uiOpen, running, off } = H;
   const save = () => G.api.save();
   // What this playthrough has settled, for lines that depend on it
   const known = () => { const s = C.readConvergence(G.flags); return { picks: s.picks, done: s.done, resolution: s.resolution, hush: !!G.flags.hush, member: members() }; };
-  // Pages of [speaker, line, reply, when]. A reply is one button, or several [words, their answer, what closes it], each answered in its own way
-  function speak(pages, done, i = 0, list = pages.filter(p => C.fits(p[3], known()))) {
-    if (i >= list.length) return done?.();
-    const [who, line, reply] = list[i], on = () => speak(pages, done, i + 1, list);
-    if (!Array.isArray(reply)) return converse([[who, line, reply]], on);
-    choose(who, '', line, reply.map(([t, answer, close]) => ({ t, f: later(() => (answer ? converse([[who, answer, close || 'Go on.']], on) : on())) })), document.body.classList.contains('touch')); // on a phone, side by side
-  }
-
-  // ---------------------------------------------------------------- finding the way between worlds
-  const planetOf = zone => surfaceFor(zone) || destinationsFrom(zone)[0];
-  // The marker for a spot in any zone, seen from the zone the player is in now. main.js already points home to Veyra
-  const way = (zone, pos, label) => {
-    const p = planetOf(zone), here = G.zone;
-    if (here === zone || zone === 'city' || zone === 'space' || !orbitFor(here)) return { zone, pos, label };
-    return { zone: here, pos: V3().copy(p.celestial.position), label: here === p.orbit ? p.name : `${p.name}: open the chart` };
-  };
-  const route = zone => {
-    const p = planetOf(zone), here = G.zone;
-    if (here === zone) return '';
-    if (!orbitFor(here)) return 'Take your ship up to orbit';
-    if (here === p.orbit) return `Fly at ${p.name} to descend`;
-    return `In orbit, open the chart, pick ${p.name} and skip`;
-  };
-  const reachZone = (text, zone) => step(text, { cp: true, marker: () => way(zone, V3().copy(planetOf(zone).celestial.position), planetOf(zone).name), sub: () => route(zone), tick: () => G.zone === zone });
-  const land = (zone, x, z) => { const h = surfaceFor(zone)?.terrain?.(x, z) ?? 0; return V3(x, G.zone === zone ? Math.max(h, groundAt(x, h + 3, z)) : h, z); };
-  const ground = (zone, x, z) => () => land(zone, x, z);
-
-  // ---------------------------------------------------------------- people and papers, there only while the player is in their zone
-  function actor(b, zone, pos, look, coat) {
-    const g = makePerson({ ...LOOKS[look], coat }); g.position.copy(pos); zoneRoot(zone).add(g);
-    b.mount({ remove() { g.removeFromParent(); } });
-    return g;
-  }
-  const faceHero = (g, dt) => { const p = G.player.pos; if (p.distanceTo(g.position) > 60) return; g.rotation.y = Math.atan2(p.x - g.position.x, p.z - g.position.z); animatePerson(g, {}, dt); };
-  const paperAt = (b, zone, pos, face = 0) => { const m = stand(); m.position.copy(pos); m.rotation.y = face; zoneRoot(zone).add(m); b.mount({ remove() { m.removeFromParent(); } }); };
-  // One or more things to use in one zone, in any order. use(i, next) calls next once it has been dealt with.
-  // `extra` people only stand there. Leaving the zone puts everything away; coming back sets it out again
-  function gather(text, zone, items, o = {}) {
-    const left = s => items.findIndex((_, i) => !s.d?.got?.[i]);
-    return step(text, {
-      cp: true, marker: s => { const i = Math.max(0, left(s)); return way(zone, items[i].at(), items[i].label); },
-      sub: s => route(zone) || (items.length > 1 ? `${Object.keys(s.d?.got || {}).length} of ${items.length}` : ''),
-      start: s => { s.d.got = {}; },
-      tick: (s, b, dt) => {
-        const d = s.d;
-        if (G.zone !== zone) { if (d.on) { b.clear(); d.on = null; } return false; }
-        if (!d.on) {
-          d.on = [];
-          items.forEach((it, i) => {
-            const pos = it.at();
-            if (it.look) d.on.push(actor(b, zone, pos, it.look, it.coat)); else if (it.paper) paperAt(b, zone, pos, it.face);
-            if (d.got[i]) return;
-            const h = b.interact({ zone, pos, r: 3.6, first: true, label: it.use, footOnly: true, f: () => {
-              if (uiOpen() || G.mode !== 'foot') return;
-              document.exitPointerLock?.();
-              it.run(() => { d.got[i] = true; h.remove(); audio.sfx('pickup'); if (left(s) < 0) s.done = true; });
-            } });
-          });
-          o.set?.(b);
-          for (const e of o.extra || []) {
-            const at = e.at(); d.on.push(actor(b, zone, at, e.look, e.coat));
-            // somebody with something to say, whom nobody has to talk to
-            if (e.pages) b.interact({ zone, pos: at, r: 3.2, label: `Talk to ${e.name}`, footOnly: true, f: () => { if (uiOpen() || G.mode !== 'foot') return; document.exitPointerLock?.(); speak(e.pages); } });
-          }
-        }
-        for (const g of d.on) faceHero(g, dt);
-        return false;
-      }, ...o.step,
-    });
-  }
-  const person = (name, at, look, coat, run) => ({ label: name, use: `Talk to ${name}`, at, look, coat, run });
-  const doc = (label, at, pages) => ({ label, use: `Read: ${label}`, at, paper: true, run: next => speak(pages, next) });
-  // A scripted choice [speaker, question, [[value, words, note, pages]]]: writes the pick, then plays its answer
-  const decide = (key, [who, text, list], next) => {
-    // Early aid decisions save before showing their aftermath. A resumed checkpoint
-    // must finish that response, not change the choice after its relationship event.
-    const fixed = key === 'witness' || key === 'route' || key === 'kharuun', flags = G.flags;
-    const recorded = () => fixed && list.find(([value]) => picks()[key] === value);
-    let finished = false;
-    const after = pages => speak(pages || [], fixed ? () => {
-      if (finished || flags !== G.flags) return;
-      finished = true; next?.();
-    } : next);
-    const prior = recorded();
-    if (prior) return after(prior[3]);
-    return choose(who, 'Your answer stays with this campaign', text, [
-      ...list.map(([value, t, n, pages]) => ({ t, note: n, f: later(() => {
-        if (fixed && (flags !== G.flags || recorded())) return;
-        if (!settle(key, value)) return;
-        save(); after(pages);
-      }) })),
-      { t: 'Not yet', f: later() }]);
-  };
-  const talkCity = (id, text, run) => step(text, { cp: true, talk: id, marker: () => npcMark(id), onTalk: s => run(() => { s.done = true; }) });
-
-  // ---------------------------------------------------------------- in the air
-  // Fly to a spot, stay near it a moment, then something is said
-  const flyTo = (text, zone, at, o) => step(text, {
-    cp: true, marker: () => way(zone, at(), o.label), sub: s => route(zone) || (s.d?.hold > 0 ? `${Math.min(100, Math.round(s.d.hold / o.hold * 100))}%` : `Within ${o.r} m`),
-    tick: (s, b, dt) => {
-      if (G.zone !== zone) { if (s.d.on) { b.clear(); s.d.on = null; } s.d.hold = 0; return false; }
-      if (!s.d.on) { s.d.on = true; o.scene?.(b); }
-      if (s.d.said || !flying() || uiOpen()) { if (uiOpen()) s.d.idle = 0; else if (s.d.said && (s.d.idle = (s.d.idle || 0) + dt) > 1.5) { s.d.said = false; s.d.hold = 0; } return false; }
-      const near = G.player.pos.distanceTo(at()) < o.r;
-      s.d.hold = near ? (s.d.hold || 0) + dt : 0;
-      if (s.d.hold < o.hold) return false;
-      if (!o.pages) return true;
-      s.d.said = true; document.exitPointerLock?.(); speak(o.pages(), () => { s.done = true; });
-      return false;
-    } });
-  // A dialogue closed half way is asked again, so an ordinary Escape never strands a chapter
-  const ask = (text, f, marker) => step(text, { cp: true, marker, tick: (s, b, dt) => {
-    if (uiOpen()) { s.d.w = 0; return false; }
-    if ((s.d.w = (s.d.w || 0) + dt) > 1.2) { s.d.w = -3; document.exitPointerLock?.(); f(() => { s.done = true; }); }
-    return false;
-  } });
-  const still = (b, type, at, name, o = {}) => { const [e] = b.ships(type, 'civil', 1, at, { spread: 0, name, passive: true, dest: V3().copy(at), ...o }); return e; };
-  const tough = (e, hull, shield) => { e.hull = e.hullMax = hull; e.shield = e.shieldMax = shield; };
-  // the ship ai takes its speed from how far off the destination looks
-  const steer = (e, goal, speed) => { const v = V3().copy(goal).sub(e.pos), d = v.length(); (e.dest ||= V3()).copy(e.pos).addScaledVector(v.normalize(), Math.min(d, speed / .12)); return d; };
+  // Early aid decisions are firm: they save before their aftermath, and a resumed checkpoint finishes that response
+  const { speak, way, route, reachZone, ground, gather, person, doc, decide, talkCity, flyTo, ask, still, tough, steer, fork, flying } =
+    createCampaignKit(H, { fits: when => C.fits(when, known()), settle, chosen: key => picks()[key], firm: key => key === 'witness' || key === 'route' || key === 'kharuun' });
 
   // ================================================================ Act I
   const desk = (dx, dz) => () => off(npcMark('odessa').pos, dx, 0, dz);
@@ -185,14 +60,6 @@ export function createConvergence(H) {
     talkCity('odessa', 'Return to Odessa with Kip’s recording and choose who can reopen the voyage', next => decide('route', T.ARRIVALS.route, next)),
     fork(() => (picks().route === 'hearing' ? talkCity('anwe', 'File the missing ship inquiry with Registrar Anwe at the Concord', next => speak(T.ARRIVALS.hearing, next)) : talkCity('quellan', 'Bring the disputed voyage records to Envoy Quellan at the Legation', next => speak(T.ARRIVALS.joint, next)))),
   ];
-  // One step whose content is picked when it starts, so the number of steps, which a save counts, never changes
-  function fork(make) {
-    let c = null; const now = () => (c ||= make());
-    return { cp: true, get text() { return now().text; }, get talk() { return now().talk; }, get hot() { return now().hot; }, failed: null,
-      sub: () => now().sub?.() || '', marker: () => now().marker?.(), onTalk: () => now().onTalk?.(),
-      start() { this.failed = null; c = make(); c.start(); }, tick(dt) { const ok = now().tick(dt); this.failed = c.failed; return ok; }, end() { c?.end(); } };
-  }
-
   // ================================================================ Act II, five tables apart
   const WELL = ground('kharuun', SITES.warden.x, SITES.warden.z), POD = ground('kharuun', 440, -232);
   const hadda = run => ({ label: 'Warden Hadda Roun', use: 'Talk to Warden Hadda Roun', at: WELL, run });
