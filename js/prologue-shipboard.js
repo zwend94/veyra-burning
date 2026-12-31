@@ -47,7 +47,8 @@ export function mountHistoricalShipboard({state=G,stage,advance,place,choose,roo
   if(!state.prologueActive||state.zone!=='space'||!Array.isArray(state.places)||typeof stage!=='function'||typeof advance!=='function'||typeof place!=='function'||typeof choose!=='function')return null;
   // Reserved only for this memory, offset from the ordinary berth: never
   // publish to the campaign's orbital capital registry or assign ownership.
-  const berth=makeBerth('horizon','space',[15000,-16000]);
+  let berth;
+  try { berth=makeBerth('horizon','space',[15000,-16000]); } catch { return null; }
   if(!berth)return null;
   let fit=null, removeProvider=null, commander=null, disposed=false, opened=false;
   const {cap,pl}=berth;
@@ -76,7 +77,7 @@ export function mountHistoricalShipboard({state=G,stage,advance,place,choose,roo
       // Original approved fallback palette from the opening film; this is a
       // named historical actor, not a campaign recruit or damageable entity.
       commander=makePerson({species:'crested',skin:0x527bb5,bone:0xae9472,crest:'ridge',hairStyle:-1,
-        coat:0x20373b,coat2:0x7d8b79,trousers:0x263238,height:1.83,build:.94,scarf:0x857c62,sash:0xffb666});
+        coat:0x20373b,coat2:0x7d8b79,trousers:0x263238,height:1.83,build:.94,scarf:0x857c62,sash:0xf0b87e});
       commander.position.copy(points.bridgeOrders);commander.rotation.y=Math.PI;root.add(commander);
     }
     const live=id=>!disposed&&state.prologueActive&&state.zone==='space'&&state.mode==='foot'&&stage()===id;
@@ -98,5 +99,5 @@ export function mountHistoricalShipboard({state=G,stage,advance,place,choose,roo
       },
       update(dt,eye){if(disposed)return;fit.update(eye);if(commander)animatePerson(commander,{talk:opened?1:0},dt);},
     };
-  } catch(error){dispose();throw error;}
+  } catch { dispose(); return null; } // existing briefing fallback keeps Skip available
 }
