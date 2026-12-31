@@ -2,7 +2,10 @@
 // freight, shop aboard, take the helm, make a passage, Continue and fly away. Phone taps the real
 // access controls; the route pilot walks with key events, as in capital-fleet.cjs.
 const path=require('path');
-const touch=process.argv[2]==='phone',tag=touch?'capital-large-phone':'capital-large-desktop';
+const touch=process.argv[2]==='phone';
+const hull=process.argv[3] || 'horizon';
+const fullRoute=hull==='horizon';
+const tag=['capital-large',touch?'phone':'desktop',...(fullRoute?[]:[hull])].join('-');
 require('./lib.cjs').run(async p=>{
   const run=s=>p.sim(s,1/30),pause=ms=>p.waitForTimeout(ms);
   const click=async l=>{await(touch?l.tap():l.click());await pause(230);};
@@ -29,54 +32,70 @@ require('./lib.cjs').run(async p=>{
     await click(b.first());await run(.5);
   };
   await scripts();
-  await p.evaluate(async()=>{
-    window.R=await import('/js/rpg.js');const {G}=VB;G.story=99;G.flags.orbit=G.flags.flown=1;G.credits=800000;
-    G.flags.capitalFleet={owned:{pathfinder:{owned:true}},active:'pathfinder'};
+  const fixture=await p.evaluate(async id=>{
+    const { capitalDefinition }=await import('/js/capital-catalog.js');
+    const { CAPITAL_REQUIRES }=await import('/js/capital-state.js');
+    const definition=capitalDefinition(id);
+    if(!definition)throw new Error('Unknown capital hull '+id);
+    const { name, price, tier }=definition;
+    const prerequisite={frigate:'pathfinder',cruiser:'horizon',carrier:'sanctuary'}[CAPITAL_REQUIRES[tier]];
+    window.R=await import('/js/rpg.js');
+    const {G}=VB;
+    G.story=99;G.flags.orbit=G.flags.flown=1;G.credits=price+50000;
+    G.flags.capitalFleet={owned:prerequisite?{[prerequisite]:{owned:true}}:{}};
     VB.missions.start();R.addItem('medkit',3);VB.spawnAt('cinder','space');
-  });
+    return {name};
+  },hull);
   await run(.5);
   p.ok(await walk(await p.evaluate(()=>VB.G.api.terminalAt('cinder').toArray()),'Open the hangar'),'walked to the public hangar');
-  await act();await key('tab-yard');await key('buy-capital-horizon');
-  p.ok(await p.evaluate(()=>VB.G.credits===50000&&VB.G.flags.capitalFleet.active==='horizon'&&VB.G.flags.capitalFleet.owned.horizon.owned),'cruiser bought once at the yard');
+  await act();await key('tab-yard');await key('buy-capital-'+hull);
+  p.ok(await p.evaluate(id=>VB.G.credits===50000&&VB.G.flags.capitalFleet.active===id&&VB.G.flags.capitalFleet.owned[id].owned,hull),fixture.name+' bought once at the yard');
   await key('close');await run(.5);
   p.ok(await walk(await pad(),'Board'),'ordinary boarding prompt');
   await act();await run(4.3);
   await input('KeyM','map');
-  const row=p.locator('.places li').filter({hasText:'Horizon • your ship'});
-  p.ok(await row.count()===1,'one chart row for the owned cruiser');
+  const row=p.locator('.places li').filter({hasText:fixture.name+' • your ship'});
+  p.ok(await row.count()===1,'one chart row for the owned capital ship');
   await click(row.getByRole('button',{name:/skip drive/i}));
   await p.evaluate(async()=>{for(let i=0;i<900&&VB.G.skip;i++){VB.step(1/60);if(i%30===0)await new Promise(r=>setTimeout(r,0));}});
   await run(.18);await act();await run(7);
   p.ok(await p.evaluate(()=>VB.G.mode==='foot'&&VB.G.api.dockedAt()==='owned-capital-berth'),'docked and disembarked aboard');
   await measure('hangar');await p.shot(tag+'-hangar');
-  // storage: the private locker through the ordinary pack
+  // Storage uses the ordinary character pack on both input layouts.
   if(touch){await p.tap('[data-act="menu"]');await run(.2);await pause(220);await click(p.locator('button:has-text("Character and pack")'));}else await input('KeyI');
   await p.waitForSelector('.char');await pause(260);await key('tab-inventory');await key('inv-f-capital');await key('cl-stow-bmedkit');
-  p.ok(await p.evaluate(()=>VB.G.flags.capitalLockers?.horizon?.bag?.[0]?.id==='medkit'),'medkit stored in the ship locker');
+  p.ok(await p.evaluate(id=>VB.G.flags.capitalLockers?.[id]?.bag?.[0]?.id==='medkit',hull),'medkit stored in the ship locker');
   await key('close');await run(.3);
-  await to('briefCapitalStores','stores');await act();await run(.3);await measure('stores');
-  await key('close');await run(.3);
-  await to('briefCapitalHelm','Take the helm');await act();await run(.3);
-  if(!touch){
-    await p.keyboard.down('KeyW');await run(6);await p.keyboard.up('KeyW');
+  let arrivalZone='space';
+  if(fullRoute){
+    await to('briefCapitalStores','stores');await act();await run(.3);await measure('stores');
+    await key('close');await run(.3);
+    await to('briefCapitalHelm','Take the helm');await act();await run(.3);
+    if(!touch){
+      await p.keyboard.down('KeyW');await run(6);await p.keyboard.up('KeyW');
+    }else{
+      const box=await p.locator('#tl-stick').boundingBox(),x=box.x+box.width*.5,y=box.y+box.height*.55,cdp=await p.context().newCDPSession(p);
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-55}]});
+      await run(6);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
+    }
+    await run(4);await p.shot(tag+'-helm');await measure('helm');
+    await act();await run(.5);
+    const moored=await p.evaluate(()=>VB.G.flags.capitalFleet.mooring);
+    p.ok(!!moored&&Math.hypot(...moored)>30,'new mooring held '+JSON.stringify(moored));
+    await to('briefCapitalNav','Plot a capital passage');await act();
+    await choice(/Jump to Kharuun/i);await pause(900);await run(.5);
+    p.ok(await p.evaluate(()=>VB.G.zone==='kharuun-orbit'&&VB.G.api.dockedAt()==='owned-capital-berth'),'passage made with the ship');
+    await measure('bridge-kharuun');await p.shot(tag+'-bridge');
+    arrivalZone='kharuun-orbit';
   }else{
-    const box=await p.locator('#tl-stick').boundingBox(),x=box.x+box.width*.5,y=box.y+box.height*.55,cdp=await p.context().newCDPSession(p);
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
-    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-55}]});
-    await run(6);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();
+    await to('briefCapitalNav','Plot a capital passage');
+    await measure('bridge');await p.shot(tag+'-bridge');
   }
-  await run(4);await p.shot(tag+'-helm');await measure('helm');
-  await act();await run(.5);
-  const moored=await p.evaluate(()=>VB.G.flags.capitalFleet.mooring);
-  p.ok(!!moored&&Math.hypot(...moored)>30,'new mooring held '+JSON.stringify(moored));
-  await to('briefCapitalNav','Plot a capital passage');await act();
-  await choice(/Jump to Kharuun/i);await pause(900);await run(.5);
-  p.ok(await p.evaluate(()=>VB.G.zone==='kharuun-orbit'&&VB.G.api.dockedAt()==='owned-capital-berth'),'passage made with the ship');
-  await measure('bridge-kharuun');await p.shot(tag+'-bridge');
   await p.evaluate(()=>VB.G.api.save());await p.reload();
   await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000,polling:100});
   await click(p.getByRole('button',{name:/continue/i}).first());await run(.5);await scripts();
-  p.ok(await p.evaluate(()=>VB.G.zone==='kharuun-orbit'&&VB.G.mode==='foot'&&VB.G.api.dockedAt()==='owned-capital-berth'&&VB.G.flags.capitalFleet.active==='horizon'&&VB.G.flags.capitalLockers.horizon.bag[0].id==='medkit'&&VB.G.credits===50000),'Continue restores the cruiser, its berth and its locker');
+  p.ok(await p.evaluate(({hull, arrivalZone})=>VB.G.zone===arrivalZone&&VB.G.mode==='foot'&&VB.G.api.dockedAt()==='owned-capital-berth'&&VB.G.flags.capitalFleet.active===hull&&VB.G.flags.capitalLockers[hull]?.bag[0]?.id==='medkit'&&VB.G.credits===50000,{hull,arrivalZone}),'Continue restores the capital ship, its berth and its locker');
   // Beside the berth spawn the parked craft blocks the route pilot's own sight line: walk straight to it.
   p.ok(await p.evaluate(g=>{for(let i=0;i<360&&!/Board/.test(B.prompt());i++){B.face(g[0],g[1]+.4,g[2],.5);B.key('KeyW',true);VB.step(1/30);}B.key('KeyW',false);return /Board/.test(B.prompt());},await pad()),'walked back to the small craft');
   await act();await run(4.3);

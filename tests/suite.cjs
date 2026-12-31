@@ -71,6 +71,14 @@ LIST.push(['node-capital-worlds','capital-worlds.mjs'],['node-capital-fleet','ca
 LIST.push(['node-orbit-packages','orbit-packages.mjs'],['node-capital-roadmap','capital-roadmap.mjs'],['node-capital-helm','capital-helm.mjs'],['node-capital-hulls','capital-hulls.mjs'],['node-capital-services','capital-services.mjs'],['node-capital-resolute','capital-resolute.mjs'],['capital-large-desktop','capital-large.cjs','desktop'],['capital-large-phone','capital-large.cjs','phone'],['capital-resolute-desktop','capital-resolute.cjs','desktop'],['capital-resolute-phone','capital-resolute.cjs','phone']);
 LIST.push(['node-vehicle-tiers','vehicle-tiers.mjs'],['vehicle-tiers-desktop','vehicle-tiers-browser.cjs','desktop'],['vehicle-tiers-phone','vehicle-tiers-browser.cjs','phone']);
 LIST.push(['node-vehicle-tier-fidelity','vehicle-tier-fidelity.mjs'],['node-vehicle-tier-ground-fidelity','vehicle-ground-fidelity.mjs']);
+// Each fixture owns the required preceding class, then buys and boards the named hull.
+const capitalBoardingHulls = [
+  'pathfinder', 'aegis', 'ascendant', 'imperium', 'sanctuary', 'ark',
+  'citadel', 'colossus', 'dominion', 'eternity',
+];
+LIST.push(...capitalBoardingHulls.map(hull => [
+  'capital-board-' + hull, 'capital-large.cjs', 'desktop', hull,
+]));
 LIST.push(['node-vehicle-capital-fidelity','vehicle-capital-fidelity.mjs']);
 LIST.push(['node-transport','transport.mjs'],['node-transport-lifecycle','transport-lifecycle.mjs'],['transport','transport.cjs'],['transport-city','transport-city.cjs'],['transport-fly','transport-fly.cjs'],['transport-touch','transport-touch.cjs','', '300']);
 LIST.push(['vehicle-visual-fidelity-desktop','vehicle-visual-fidelity.cjs','desktop','300'],['vehicle-visual-fidelity-phone','vehicle-visual-fidelity.cjs','phone','300']);
@@ -102,7 +110,7 @@ LIST.push(['node-shop-accessibility','shop-accessibility.mjs'],...['desktop','ph
 LIST.push(['node-shop-portal','shop-portal.mjs'],...['desktop','phone'].map(n=>['shop-portal-'+n,'shop-portal-browser.cjs',n,'300']));
 const softwareRelease=args.includes('--software-release');
 const softwareBrowserOnly=args.includes('--software-browser-only');
-const SLOW = /corrowmere-browser|chandra-seven-browser|convergence-play|halden-sanctuary|local-work-dialogue|kharuun-copper-interior|habes-landmarks|chandra-hearing|glassway-walk|onboarding|opening-choice|kindling|journey|aloft|opentouch|quests|campaign|hush|arena\.cjs|deeplevels\.cjs|interiors\.cjs|deeps\.cjs|saves\.cjs|encounters\.cjs|bounty\.cjs|story\.cjs|kharuun2?\.cjs|surface\.cjs|prologue\.cjs|metro\.cjs|live-functional\.cjs|budget\.cjs|zenith-commercial\.cjs|zenith-express\.cjs|zenith-pavilions\.cjs|zenith-visual\.cjs|footings\.cjs|capital-fleet\.cjs|capital-corvettes\.cjs|capital-locker\.cjs|capital-resolute\.cjs|open-muster(?:-input)?\.cjs|vehicle-tiers-browser\.cjs|public-exhibition-browser\.cjs/;
+const SLOW = /corrowmere-browser|chandra-seven-browser|convergence-play|halden-sanctuary|local-work-dialogue|kharuun-copper-interior|habes-landmarks|chandra-hearing|glassway-walk|onboarding|opening-choice|kindling|journey|aloft|opentouch|quests|campaign|hush|arena\.cjs|deeplevels\.cjs|interiors\.cjs|deeps\.cjs|saves\.cjs|encounters\.cjs|bounty\.cjs|story\.cjs|kharuun2?\.cjs|surface\.cjs|prologue\.cjs|metro\.cjs|live-functional\.cjs|budget\.cjs|zenith-commercial\.cjs|zenith-express\.cjs|zenith-pavilions\.cjs|zenith-visual\.cjs|footings\.cjs|capital-fleet\.cjs|capital-corvettes\.cjs|capital-locker\.cjs|capital-resolute\.cjs|capital-large\.cjs|open-muster(?:-input)?\.cjs|vehicle-tiers-browser\.cjs|public-exhibition-browser\.cjs/;
 const limit = a => (+process.env.VB_TIMEOUT || 170) * (a.some(x => SLOW.test(x)) ? 3 : 1) * 1000;
 const worst = rs => rs.find(r => r.kind !== 'pass') || rs[0];
 
