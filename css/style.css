@@ -999,3 +999,21 @@ body.modal .helm-panel { visibility: hidden; }
 body.touch .helm-panel { left: calc(10px + env(safe-area-inset-left)); top: calc(8px + var(--safe-t)); width: min(280px, calc(100vw - 90px)); }
 body.touch .helm-keys .btn { min-height: 40px; }
 body.touch .helm-hint { display: none; }
+
+/* Deck plan of your own capital ship. */
+.tb[data-act="deck"] { display: none; width: 52px; height: 44px; border-radius: 8px; }
+/* Aboard, the dial is a deck minimap: larger on touch, under the top button row, with Deck beside it. */
+body.touch .tb[data-act="deck"] { right: 114px; top: calc(258px + var(--safe-t)); }
+body.touch.aboard #hud .tr { top: calc(258px + var(--safe-t)); }
+body.touch.aboard #hud .radar { width: 100px; height: 100px; }
+@media (orientation: landscape) and (max-height: 560px) {
+  body.touch .tb[data-act="deck"], body.touch.aboard #hud .tr { top: calc(58px + var(--safe-t)); }
+}
+body.aboard #touch > .tb[data-act="deck"] { display: block; }
+body.helming #touch > .tb[data-act="deck"] { display: none; }
+.deck-scroll { overflow-x: auto; touch-action: pan-x pan-y; }
+.deck-canvas { display: block; }
+.panel .deck-note { margin: 0; font-size: 14px; }
+.deck-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.deck-list .btn[aria-pressed="true"] { border-color: var(--noir-job); color: var(--noir-job); }
+body.aboard .radar { pointer-events: auto; cursor: pointer; }

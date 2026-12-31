@@ -19,6 +19,7 @@ import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, caps, CAPS,
 import { createCapitalFacility } from './capital-facility.js';
 import { createCapitalHelm } from './capital-helm.js';
 import { createHelmPanel, helmDistance } from './capital-helm-ui.js';
+import { createDeckMap } from './capital-minimap.js';
 import { installOrbitPackage } from './orbit-content.js';
 import { ORBIT_PACKAGES } from './orbit-packages.js';
 import { buildCapital } from './capitals.js';
@@ -224,6 +225,14 @@ const ownedCapital = createCapitalFacility({caps,definitions:CAPS,onHangar:()=>G
 const capitalHelm = createCapitalHelm({facility:ownedCapital,input:inp,hit,boost:()=>down('boost'),settle:v=>{sync(v);setBox(v);},onDone:endCapitalHelm,onArrive:name=>ui.toast('Holding station off '+name+'.','info')});
 const helmPanel = createHelmPanel({onStop:()=>capitalHelm.allStop(),onNav:()=>{if(!ui.isOpen())openCapitalNavigation();},onHold:()=>{if(!ui.isOpen())capitalHelm.finish();},touch:()=>inp.touch});
 const helmEye = V3(0,1e7,0); // nobody's crowd is in view from the helm
+const deckMap = createDeckMap({berth:()=>ownedCapital.berth,craft:()=>myShip()});
+const aboard = () => G.mode==='foot'&&!prologue.active&&!!ownedCapital.berth&&placeAt(P.pos)?.id===CAPITAL_BERTH;
+function openDeckPlan() {
+  if(!aboard()||ui.isOpen()||capitalHelm.active)return;
+  releaseAll();document.exitPointerLock?.();
+  ui.deck({name:deckMap.plan().name,frame:()=>deckMap.frame(P.pos,heading()),destinations:deckMap.destinations,target:()=>deckMap.target,setTarget:deckMap.setTarget});
+}
+addEventListener('click',e=>{if(e.target.classList?.contains('radar'))openDeckPlan();});
 configureWritRuntime({C:{buildCapital},S:{caps,CAPS,fleetDetail},O:{makeDockPlace},K:{linkNodes,populate},W:{zoneRoot}});
 const ringG = new THREE.TorusGeometry(17, .7, 8, 40), ringM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffa53d).multiplyScalar(2) }), ringM2 = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x2f8f8a).multiplyScalar(1.1) });
 const beaconG = new THREE.CylinderGeometry(.5, .5, 60, 8, 1, true).translate(0, 30, 0), beaconM = new THREE.MeshBasicMaterial({ color: 0xffa53d, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), beacon = new THREE.Mesh(beaconG, beaconM); scene.add(beacon); beacon.visible = false;
@@ -932,10 +941,13 @@ function hud(dt) {
     if (!S.job) S.job = { title: op.title, text: op.label };
     mk(v3.copy(op.pos).setY(op.pos.y + (G.mode === 'foot' ? 2.2 : 0)).clone(), op.label, 'job', undefined, undefined, 'objective', 'side');
   }
+  const mark = aboard() && deckMap.marker();
+  if (mark) mk(v3.set(mark.x, mark.y, mark.z).clone(), mark.label, 'way');
   const R = S.reticle; R.on = P.alive && (G.mode === 'foot' ? P.aim > .1 || true : G.mode === 'fly' && !!v.D.guns.length); R.hit = G.hitT > 0; R.spread = G.mode === 'foot' ? 4 + (1 - P.aim) * 8 : 2; R.stick = null;
   if (G.mode === 'fly' && v) { aimDir(v3).multiplyScalar(700).add(v.pos); const q = proj(v3, {}); R.x = q.x; R.y = q.y; if (!inp.touch) { const c = proj(v3.set(0, 0, -700).applyQuaternion(v.q).add(v.pos), {}); R.stick = { x: c.x, y: c.y }; } } else { R.x = W / 2; R.y = H / 2; }
   const T = G.target; if (T && (!T.alive || T.removed || T.zone !== G.zone || T.pos.distanceTo(P.pos) > 6500)) G.target = null; if (G.mode === 'fly' && G.target) { const q = proj(T.pos, {}); S.target = { ...q, name: T.name, hull: T.hull / T.hullMax, shield: T.shieldMax ? T.shield / T.shieldMax : 0, lock: G.lock || 0, dist: T.pos.distanceTo(P.pos), hostile: hostile(T, P) }; const l = q.on && v.D.guns.length && S.target.dist < 1500 ? proj(leadPoint(T, v3), {}) : null; S.lead = l?.on ? l : null; if (!q.on) { const existing=ms.find(m=>m.entity===T); if(existing){existing.importance='target';existing.label=T.name;} else if(claimEntityMarker(markedEntities,T,G.zone))ms.push({...q,label:T.name,dist:S.target.dist,kind:hostile(T,P)?'enemy':'ally',importance:'target'}); } } else S.target = S.lead = null;
   const coached = tips(dt); S.tip = prologue.active ? prologue.tip() : coached;
+  const onDeck = aboard(); S.deck = onDeck ? deckMap.frame(P.pos, h) : null; document.body.classList.toggle('aboard', onDeck);
   if (hudN++ % 3 === 0) radar(h, pl); ui.hud(S);
 }
 function radar(h, pl) {
@@ -977,7 +989,7 @@ export function step(dt) {
   else {
     pollInput(dt, G.mode === 'fly'); const open = ui.isOpen(); if (wasOpen && !open) lock(); wasOpen = open; G.safe = open; if (open) { inp.x = inp.y = inp.lx = inp.ly = 0; clearEdges(); }
     if (prologue.active && G.crossing) clearEdges();
-    if (hit('menu')) return openPause(); if (hit('map')) return capitalHelm.active ? openCapitalNavigation() : openMap(); if (hit('char')) return openChar(); if (!prologue.active) { if (hit('call')) callShip(); quickTick(hit('quick'), hit('quick2'), hit('quick3')); }
+    if (hit('menu')) return openPause(); if (hit('map')) return capitalHelm.active ? openCapitalNavigation() : openMap(); if (hit('char')) return openChar(); if (hit('deck') && aboard()) return openDeckPlan(); if (!prologue.active) { if (hit('call')) callShip(); quickTick(hit('quick'), hit('quick2'), hit('quick3')); }
     // At a capital's helm the pilot's body stays put; only the ship and camera move.
     if (capitalHelm.active) { if (!open) capitalHelm.step(dt); }
     else {
