@@ -2186,6 +2186,8 @@ The check counts garbage the browser has not collected yet, so both versions cro
 
 Native fleet, save and combat suites passed. Desktop and 844 × 390 touch in software Chromium commissioned eight owned fighters into three ship hangars, excluded a full transfer destination, moved the selected identity at no charge, boarded and recovered a personally flown fighter through the standard dock control, and checked its 83% hull and assignments in the Format-2 slot. The browser fixture staged the player at the approach. The moving-deck regression and deployed AI casualties through the full Waterline loop remain integration checks. Hardware budgets remain unmeasured.
 
+The fighter follow-up also passed individual launch and recall in a quiet orbit, diversion to a spare berth after a carrier loss, and once-only strategic attrition for an attached Waterline wing. An aircraft with no working recovery berth is recorded as a casualty with its old assignment removed. The saved operation and fleet records agree after reload.
+
 ## Expanded starfighter catalogue
 
 All eight models passed native purchase, fighter compatibility, renderer instantiation, berth assignment and Format-2 checks. Low geometry is 1,416–2,508 triangles per hull and uses two mesh batches. The native asset-catalogue capacity test retained its 2,562-row proof and one explicitly loaded and released GLB. The new fighters allocate native geometry on demand. The desktop Low browser test bought all eight at Cinder Dock and launched Northglass through the vehicle interaction. Matched model sheets cover each native quality tier with the same framing. Hardware frame pacing remains open.
