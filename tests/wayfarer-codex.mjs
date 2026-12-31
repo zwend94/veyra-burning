@@ -14,6 +14,8 @@ const { merchants }=await imp('merchants.js');
 const { BOOKS,kindOf }=await imp('saga-books.js');
 const { FIELD_STUDIES }=await imp('wildlife-studies.js');
 const { queryWayfarerCodex,wayfarerCodexEntry,codexEntries,codexCategories }=await imp('wayfarer-codex.js');
+// Register save-facing facade catalogues only, never mount a planet scene.
+for(const name of ['kharuun.js','elyndra.js','chandra.js','habes.js'])await imp(name);
 const allMerchants=merchants(),skills=Object.fromEntries(Object.values(TREES).flat().map(n=>[n.id,n]));
 const publicRows=[{id:'halden',zone:'city',name:'Halden Terrace',pads:[1]},{id:'glass',zone:'city',name:'Glass Market',pads:[1]},{id:'canopy',zone:'city',name:'Canopy Gardens',pads:[1]},{id:'zenith',zone:'space',name:'The Zenith Exchange',kind:'place'},{id:'private-door',zone:'city',name:'Secret entrance',kind:'place',hidden:true}];
 const base={flags:{},story:0,zone:'city',level:1,owned:['kestrel'],vehicles:VEH,shipModules:MODS,items:{...DEFS,...ITEMS},merchants:allMerchants,skills,places:publicRows,discoveries:[]};
@@ -25,6 +27,7 @@ const categories=new Set(codexCategories().map(c=>c.id));for(const r of rows){as
 for(const id of Object.keys(CAPITAL_HULLS))assert.ok(ids.has('capital:'+id));
 for(const id of Object.keys({...TIER_GROUND,...TIER_FLIGHT,...STARFIGHTERS,...VEH}))assert.ok(ids.has('vehicle:'+id),id);
 for(const id of Object.keys(MODS))assert.ok(ids.has('ship-module:'+id),id);for(const d of transportEntries())assert.ok(ids.has('transport:'+d.id),d.id);
+assert.deepEqual(new Set(allMerchants.map(m=>m.world)),new Set(['veyra','kharuun','elyndra','chandra','habes']));
 for(const d of allMerchants)assert.ok(ids.has('merchant:'+d.id),d.id);
 for(const book of BOOKS){assert.ok(ids.has('campaign:'+book.id));for(let i=0;i<book.chapters.length;i++)assert.ok(ids.has('mission:'+kindOf(book.id,i)));}
 for(const d of Object.values(FIELD_STUDIES))assert.ok(ids.has('study:'+d.zone));
@@ -42,6 +45,7 @@ assert.equal(get('lore:odessa').status,'undiscovered');assert.equal(get('lore:od
 const visited={...base,discoveries:['odessa','halden']};assert.equal(get('lore:odessa',visited).title,CODEX.odessa.title);assert.equal(get('lore:odessa',visited).summary,CODEX.odessa.text);assert.deepEqual(get('lore:halden',visited).waypoint,{zone:'city',id:'halden',label:'Halden Terrace'});
 assert.ok(!get('place:city:private-door'));assert.equal(get('lore:halden',{...visited,places:[{id:'halden',zone:'city',name:'Halden Terrace',hidden:true}]}).waypoint,null);
 assert.equal(get('lore:halden',{...visited,places:[...publicRows,{id:'halden',zone:'city',name:'Halden Terrace'}]}).waypoint,null);
+CODEX['late-codex-fixture']={id:'late-codex-fixture',cat:'places',title:'A newly registered place',text:'An original journal entry.'};assert.equal(get('lore:late-codex-fixture').status,'undiscovered');assert.equal(get('lore:late-codex-fixture',{...base,discoveries:['late-codex-fixture']}).title,'A newly registered place');delete CODEX['late-codex-fixture'];
 assert.equal(get('lore:fauna-saltback').status,'undiscovered');assert.equal(get('lore:fauna-saltback',{...base,discoveries:['fauna-saltback']}).title,'Saltback strider');
 const undisclosed={id:'secret-shop',name:'Secret Merchant',place:'private-door',zone:'city',spec:'artifact',hidden:true,stock:[]};const hidden={...base,merchants:[undisclosed]};assert.equal(get('merchant:secret-shop',hidden).status,'undiscovered');assert.equal(search('Secret Merchant',hidden,'commerce').length,0);const discovered={...hidden,flags:{merch:{'secret-shop':{seen:1}}}};assert.equal(get('merchant:secret-shop',discovered).title,'Secret Merchant');assert.equal(get('merchant:secret-shop',discovered).waypoint,null);
 const mission={...base,missionJournal:{available:[{id:'offer:sg_lanterns1',title:'Current actual offered title',giver:'odessa',giverName:'Odessa',text:'Read the offered ledger'}],active:[{id:'job:sg_lanterns1',title:'Current actual active title',text:'Actual objective',zone:'city'}],completed:[]}};
