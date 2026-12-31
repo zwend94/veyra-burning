@@ -1179,9 +1179,9 @@
       "attribution": "Project LICENSE applies; no separate third-party credit.",
       "source": "tools/build-kharuun-assets.mjs",
       "sourceUrl": "https://github.com/zwend94/veyra-burning/blob/feature/asset-fidelity-phase-2/tools/build-kharuun-assets.mjs",
-      "bytes": 59748,
-      "sha256": "45035f5d35c348b002d5db9402aae2d5b63325c9a74b423301adf9dce892b59b",
-      "triangles": 2028,
+      "bytes": 58544,
+      "sha256": "c19f634ee176fc2040fecf19ef4d172089dc976d7943a5c6cd2f73c9b671a9b7",
+      "triangles": 1828,
       "draws": 2,
       "dimensionsM": [
         8.778,

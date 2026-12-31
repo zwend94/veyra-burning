@@ -82,9 +82,11 @@ function ruinWall() {
           const z=f>0?z1+.009:z0-.009;
           // Inset-looking chisel courses, bounded to the flat bevel face.
           const a=x+.15,b=x+len-.15;
-          p.quad([a,y+.11,z],[b,y+.11,z],[b,y+.16,z],[a,y+.16,z],mix(col,DARK,.57),{both:true});
-          p.quad([a,y+.17,z],[b,y+.17,z],[b,y+.20,z],[a,y+.20,z],mix(col,LIGHT,.72),{both:true});
-          if(c%2===0)p.quad([b-.25,y+.24,z],[b-.08,y+.24,z],[b-.19,y+.38,z],[b-.32,y+.38,z],mix(col,STONE_C,.72),{both:true});
+          // Single outward-facing face per side; no duplicate backfaces.
+          const face=(a,b,c,d,colour)=>f>0?p.quad(a,b,c,d,colour):p.quad(d,c,b,a,colour);
+          face([a,y+.11,z],[b,y+.11,z],[b,y+.16,z],[a,y+.16,z],mix(col,DARK,.57));
+          face([a,y+.17,z],[b,y+.17,z],[b,y+.20,z],[a,y+.20,z],mix(col,LIGHT,.72));
+          if(c%2===0)face([b-.25,y+.24,z],[b-.08,y+.24,z],[b-.19,y+.38,z],[b-.32,y+.38,z],mix(col,STONE_C,.72));
         }
       }
       x+=len;
