@@ -90,6 +90,8 @@ Found and fixed in the final review:
 
 After reconciling with the Kenney transport change (#530), the shard, material library, district facade and documentation link checks passed. [PR validation](https://github.com/zwend94/veyra-burning/actions/runs/52868332246) passed planning, static and deterministic integration validation, and acceptance. The first current-base Anchorage and Glassway runs timed out during page load on system Chromium 156 before reaching the routes.
 
+The current phone budget (844 × 390, Low) passed all 84 checks, including 75 measured scenes, with zero page errors. Peaks were 184 draws, 1,416k triangles, 186 geometries, 32 textures and 168.8 MiB JS heap.
+
 On pinned Chromium 140 with SwiftShader, the candidate Glass Night capture completed without page errors. It measured **210 draws and 1,281k triangles**, above the stored baseline limits of 177.5 draws and 1,212.5k triangles. The prior clean-main run reported in #530 also exceeded both limits (210 draws and 1,269k triangles). The current Cloud clean-main run reached capture but timed out and provided no measurement.
 
 Pull requests run only static and deterministic checks in CI; the browser jobs above ran here. Not run: the rest of the hosted software browser list, physical devices and graphics cards.
