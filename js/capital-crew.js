@@ -28,7 +28,7 @@ function routeClear(a,b,boxes){const d=Math.hypot(b[0]-a[0],b[2]-a[2]),steps=Mat
 // Never create a crew post inside furniture, in the centre walking lane, on a
 // service prompt, or another crew post. Choose positions by the authored room
 // and real deck colliders, including the fit-out registered on mount.
-export function planCapitalCrew({hull,cap,pl,definition,recruits=[]}) {
+export function planCapitalCrew({hull,cap,pl,definition,recruits=[],props=cap.dock.props||[]}) {
   const tier = ['corvette','frigate','cruiser','carrier','dreadnought'].indexOf(definition.tier);
   const plan=deckPlan({id:hull,cap,pl}), origin=cap.pos, used=[], posts=Object.entries(pl.spots).filter(([k])=>k.startsWith('briefCapital'));
   const roles=[...BASE];
@@ -50,8 +50,19 @@ export function planCapitalCrew({hull,cap,pl,definition,recruits=[]}) {
     const room=roomAt(plan,anchor.x-origin.x,anchor.z-origin.z);if(!room)continue;
     const baseYaw=cap.dock.spots?.[key]?.[3]??(anchor.x>origin.x?-Math.PI/2:Math.PI/2);
     const safe=(x,z,y)=>{const xx=x-origin.x,zz=z-origin.z;return xx>room.x0+.8&&xx<room.x1-.8&&zz>room.z0+.8&&zz<room.z1-.8&&Math.abs(xx)>2.2&&horizontalClear(x,z,y,pl.boxes)&&posts.every(([,q])=>Math.hypot(x-q.x,z-q.z)>3.35)&&used.every(q=>Math.hypot(x-q.x,z-q.z)>1.65&&(!q.route||q.route.every(r=>Math.hypot(x-r[0],z-r[2])>1.65)));};
-    let pos=null;
+    let pos=null,workstation=null;
+    // Real registered desks, not the captain's chair. Bridge and operations
+    // officers stand at a distinct existing command console facing its screen.
+    if(['navigator','weapons','communications','engineer','deckchief','survey'].includes(slot.role)) {
+      const consoleRows=props.filter(p=>['command-console','station-twin','holo-table'].includes(p.id)&&p.x>room.x0&&p.x<room.x1&&p.z>room.z0&&p.z<room.z1&&!used.some(q=>q.workstation===p))
+        .sort((a,b)=>Math.hypot(a.x+origin.x-anchor.x,a.z+origin.z-anchor.z)-Math.hypot(b.x+origin.x-anchor.x,b.z+origin.z-anchor.z));
+      choose: for(const console of consoleRows)for(const radius of [1.2,1.55,1.9,2.3,2.8,3.3])for(const angle of [console.yaw,console.yaw+Math.PI,console.yaw+Math.PI/4,console.yaw-Math.PI/4]){
+        const x=origin.x+console.x+Math.sin(angle)*radius,z=origin.z+console.z+Math.cos(angle)*radius;
+        if(safe(x,z,anchor.y)){pos=[x,anchor.y,z];workstation=console;break choose;}
+      }
+    }
     for(const radius of [3.6,4.5,5.5,7,9,11,13,15,18]) {
+      if(pos)break;
       for(const offset of offsets) {
         const angle=baseYaw+Math.PI+offset, x=anchor.x+Math.sin(angle)*radius,z=anchor.z+Math.cos(angle)*radius;
         if(safe(x,z,anchor.y)){pos=[x,anchor.y,z];break;}
@@ -61,8 +72,8 @@ export function planCapitalCrew({hull,cap,pl,definition,recruits=[]}) {
     if(!pos)continue;
     let route=null;
     if(duty.patrol)for(const dz of [-4,4,-6,6]){const point=[pos[0],pos[1],pos[2]+dz];if(safe(point[0],point[2],point[1])&&routeClear(pos,point,pl.boxes)){route=[pos,point];break;}}
-    const yaw=Math.atan2(anchor.x-pos[0],anchor.z-pos[2]);
-    used.push({...slot,key,job:duty.job,work:duty.work,coat:duty.coat,x:pos[0],y:pos[1],z:pos[2],yaw,route,seed:900+i*13+definition.length});
+    const yaw=workstation?Math.atan2(origin.x+workstation.x-pos[0],origin.z+workstation.z-pos[2]):Math.atan2(anchor.x-pos[0],anchor.z-pos[2]);
+    used.push({...slot,key,workstation,job:duty.job,work:duty.work,coat:duty.coat,x:pos[0],y:pos[1],z:pos[2],yaw,route,seed:900+i*13+definition.length});
   }
   return used;
 }

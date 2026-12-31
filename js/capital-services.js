@@ -40,7 +40,7 @@ const menu = (name, sub, text, opts) => ui.choose({ name, sub, text, opts: [...o
 const itemName = id => GOODS[id]?.name || def(id)?.name || id;
 
 // One mounted berth's services. `live()` says the player is still aboard this exact mount.
-export function createCapitalServices({ hull, cap, pl, palette, state = G, live = () => true }) {
+export function createCapitalServices({ hull, cap, pl, palette, props, state = G, live = () => true }) {
   const d = capitalDefinition(hull), has = role => S.capitalHas(state, hull, role);
   const commit = (result, good) => {
     if (!result.ok) { say(result.why, 'bad'); return false; }
@@ -57,12 +57,12 @@ export function createCapitalServices({ hull, cap, pl, palette, state = G, live 
     const recruits = S.capitalAboard(state, hull).map(id => ({ id, ...S.CAPITAL_RECRUITS[id] }));
     const previous = new Map((pl.people || []).map(p => [p.capitalDuty?.id,p]));
     pl.people = [];
-    for (const post of planCapitalCrew({ hull, cap, pl, definition:d,recruits })) {
+    for (const post of planCapitalCrew({ hull, cap, pl, definition:d,recruits,props })) {
       const { name,job,x,y,z,yaw,seed,coat } = post;
       const person = addStation(pl,{name,job,x,y,z,yaw,seed,coat});
       if(post.paid)person.crewId=post.id;
-      person.capitalDuty={protected:true,id:post.id,role:post.role,yaw,route:post.route,next:1,wait:0};
-      const old=previous.get(post.id);if(old?.capitalDuty?.role===post.role && post.route && old.capitalDuty.route && old.capitalDuty.route[0].every((n,i)=>n===post.route[0][i])) {
+      person.capitalDuty={protected:true,id:post.id,role:post.role,yaw,workstation:post.workstation?.id??null,route:post.route,next:1,wait:0};
+      const old=previous.get(post.id);if(old?.capitalDuty?.role===post.role && post.route && old.capitalDuty.route && old.capitalDuty.route.every((point,j)=>point.every((n,i)=>n===post.route[j][i]))) {
         Object.assign(person,{x:old.x,y:old.y,z:old.z,yaw:old.yaw});person.capitalDuty.next=old.capitalDuty.next;person.capitalDuty.wait=old.capitalDuty.wait;
       }
       person.crewTalk=()=>{

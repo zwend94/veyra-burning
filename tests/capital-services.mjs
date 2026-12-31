@@ -103,7 +103,7 @@ assert.deepEqual(bad.flags.capitalCrew, { varn: '' });
 assert.equal(bad.flags.capitalStores, undefined);
 
 // Every hull has a functional protected regular watch; duty placement respects actual fit-out.
-let count=0, patrollers=0;
+let count=0, patrollers=0, consoleCrew=0;
 G.civHurt=()=>{throw new Error('Protected crew reported harm');};
 // every hull can be repainted, older decks included, and every deck offers its office
 for (const id of Object.keys(CAPITAL_HULLS)) {
@@ -117,7 +117,7 @@ for (const id of Object.keys(CAPITAL_HULLS)) {
   assert.ok(pl.people.length>=6, id+' has six core watchkeepers: '+pl.people.map(q=>q.capitalDuty?.role));
   for(const role of ['navigator','engineer','weapons','communications','security','deckchief'])assert.ok(pl.people.some(q=>q.capitalDuty.role===role),id+' has '+role);
   for(const person of pl.people){
-    count++;assert.ok(protectedCrew(person));
+    count++;if(person.capitalDuty.workstation)consoleCrew++;assert.ok(protectedCrew(person));
     assert.equal(solid(person.x,person.y+1,person.z,.45,.8).length,0,id+' crew clearance '+person.job);
     assert.ok(Object.entries(pl.spots).filter(([key])=>key.startsWith('briefCapital')).every(([,spot])=>Math.hypot(spot.x-person.x,spot.z-person.z)>3.2),id+' no blocked services');
     const hp=person.hp;person.talk=4;person.hit(999999,G.player);assert.equal(person.hp,hp);assert.equal(person.hurt,0);assert.equal(person.down,0);assert.equal(person.talk,4);
@@ -131,5 +131,6 @@ G.flags={capitalFleet:own('eternity'),capitalCrew:Object.fromEntries(Object.keys
 assert.ok(facility.sync('space'));assert.deepEqual(facility.berth.pl.people.filter(p=>p.crewId).map(p=>p.crewId).sort(),Object.keys(S.CAPITAL_RECRUITS).sort(),'all twelve hired hands retain an accessible assigned post');
 facility.clear();
 assert.ok(patrollers>=15,`${patrollers} patrols`);
-console.log(`PASS ${count} protected crew across every hull; ${patrollers} patrol routes`);
+assert.ok(consoleCrew>=45,`${consoleCrew} console crew`);
+console.log(`PASS ${count} protected crew across every hull; ${patrollers} patrol routes; ${consoleCrew} actual console assignments`);
 console.log('PASS capital services: crew posts, orbit-bound hiring, warehouse, livery, upkeep, deck prompts and Continue');

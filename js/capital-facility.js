@@ -117,7 +117,7 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     add('briefCapitalNav','Plot a capital passage',onNavigate);
     add('briefCapitalHelm','Take the helm',onHelm);
     const mounted=current;
-    const aboard=createCapitalServices({hull:id,cap:mounted.cap,pl:mounted.pl,palette:mounted.palette,state,
+    const aboard=createCapitalServices({hull:id,cap:mounted.cap,pl:mounted.pl,palette:mounted.palette,props:mounted.interior?.rows,state,
       live:()=>current===mounted&&state.zone===zone&&state.mode==='foot'&&capitalLockerAccess(state)===mounted.id});
     for(const [key,[label,f]] of Object.entries(aboard.services))if(mounted.pl.spots[key])add(key,label,f);
     const paint=capitalPaint(state,id);
