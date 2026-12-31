@@ -648,12 +648,13 @@ function fade(on, seconds = 0.5) {
 
 // ------------------------------------------------------------- conversation / shop
 let talk = null;
-function choose({ name, sub: subtitle, text, opts = [], onClose, wide, ambientContext }) {
+function choose({ name, sub: subtitle, text, opts = [], onClose, wide, ambientContext, pauseCombat = false }) {
   if (talk) remove(talk);
   const ambient = ambientFallback(ambientContext);
   const pages = (ambient ? [ambient] : Array.isArray(text) ? text : [text || '']).map(String);
   let page = 0, n = 0, full = false, raf = 0, last = 0;
   const s = talk = open('talk', { label: name || 'Conversation' });
+  s.pauseCombat = pauseCombat;
   const box = $('div', 'plate panel' + (wide ? ' wide' : ''), s.el);
   const head = $('header', '', box); $('h2', '', head, name || ''); if (subtitle) $('span', '', head, subtitle);
   button(head, 'Leave', 'btn small', () => s.back());
@@ -1085,4 +1086,4 @@ function init(opts) {
   fadeEl = $('div', 'fade', document.body);
 }
 
-export const ui = { init, hud, deck, choose, close: clear, isOpen: () => stack.length > 0, covered: () => stack.some(s => s.kind === 'models'), models, toast, bundle, radio, banner, missionNotice, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map, missions, missionCollapsed };
+export const ui = { init, hud, deck, choose, close: clear, isOpen: () => stack.length > 0, pausesCombat: () => stack.some(s => s.pauseCombat), covered: () => stack.some(s => s.kind === 'models'), models, toast, bundle, radio, banner, missionNotice, prompt, damage, title, pause, settings, controls, credits, cinematic, dead, fade, map, missions, missionCollapsed };

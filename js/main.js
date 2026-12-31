@@ -1042,6 +1042,7 @@ const within = (o, d, reach) => d < (o.visible ? reach * 1.06 : reach);
 function farTick() { if (G.zone !== 'city') return; const c = cam.position; for (const pl of G.places) { if (pl.zone !== 'city' || !pl.group?.userData.far) continue; const d = pl.pos.distanceTo(c), det = pl.group.userData.detail; for (const m of pl.group.userData.far) m.visible = within(m, d, m === det ? 700 : 1100); } for (const v of G.vehicles) if (v.zone === 'city' && v !== G.veh) v.group.visible = within(v.group, v.pos.distanceTo(c), 900); }
 let wasOpen = false;
 export function step(dt) {
+  if (ui.pausesCombat()) return;
   if (campaignFilm.active) { campaignFilm.update(dt,cam.aspect,reduceSceneMotion.matches); return; }
   G.time += dt; G.dt = dt;
   if (preludeFilm) { updatePreludeFilm(dt); return; }

@@ -15,7 +15,7 @@ const FLAG_ORDERS = { hold: 'Keep her course', attack: 'Attack the marked target
 const SIDES = { kindling: 'The Kindling', dominion: 'The Dominion', crown: 'The Crown', pirate: 'The raiders' };
 export function createFleetOrders({ fleet, helm, facility, ui, release = () => {}, takeHelm = () => false }) {
   const ready = () => !!fleet.flag && !G.prologueActive && !G.crossing && !ui.isOpen() && G.zone === facility.berth?.pl.zone && (helm.active || G.mode === 'fly' || (G.mode === 'foot' && deck.aboard));
-  const say = (name, sub, text, opts, back = open) => { release(); ui.choose({ name, sub, text, opts: [...opts, back ? { t: 'Back', f: () => setTimeout(back, 0) } : { t: 'Close' }] }); };
+  const say = (name, sub, text, opts, back = open) => { release(); ui.choose({ name, sub, text, pauseCombat: true, opts: [...opts, back ? { t: 'Back', f: () => setTimeout(back, 0) } : { t: 'Close' }] }); };
   const go = f => () => setTimeout(f, 0), told = (ok, why) => { if (!ok) ui.toast(why, 'bad'); };
   const list = (table, now, f, back) => Object.entries(table).map(([key, t]) => ({ t, note: key === now ? 'Current' : '', f: () => { f(key); if (back) setTimeout(back, 0); } }));
   // Places the helm can steer for besides the orbit's own facilities.

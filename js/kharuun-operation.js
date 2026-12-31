@@ -15,7 +15,7 @@ import { WATERLINE_OPERATION, WATERLINE_LINE, WATERLINE_FLEET_ACTION, waterlineF
 
 export const DISPATCH = WATERLINE_OPERATION;
 const SURFACE = 'kharuun', BLUE = 'kindling', RED = 'dominion';
-const TITLE = 'Hold the Waterline';
+const TITLE = 'Hold the Waterline', TENDER_BERTH = 'dry-measure';
 const COMMANDER = { npc: 'hadda', site: 'ashwater', name: 'Warden Hadda Roun' };
 export const WATERLINE_COMMANDER = COMMANDER.name;
 export const waterlineCommanderPosition = () => V3(SITES.warden.x, height(SITES.warden.x, SITES.warden.z), SITES.warden.z);
@@ -77,7 +77,7 @@ function awardSettlement(term) {
 export function registerWaterlineOperation() {
   return militaryOperation(DISPATCH) ?? registerMilitaryOperation({
     id: DISPATCH, surface: SURFACE,
-    commander: COMMANDER, victoryObjectives: ['picket', 'mast', 'approach'],
+    commander: COMMANDER, victoryObjectives: ['picket', 'mast', 'approach'], recoverySites: [TENDER_BERTH, CAPITAL_BERTH],
     settlements: [...Object.keys(TERMS), 'partial'], pathways: PATHWAYS,
     sides: [BLUE, RED].map(faction => ({ faction, forces: strength })),
     objectives: [
@@ -228,7 +228,9 @@ export function createWaterlineOperation({
     let text;
     if (canSettle(battle)) text = partial(battle) ? 'Report the partial delivery to Warden Hadda Roun at the Ashwater well.'
       : battle.pathway === 'pilot' || battle.pathway === 'ground'
-        ? 'Return to Warden Hadda Roun at the Ashwater well and attest the convoy receipt.'
+        ? state.zone === def().orbit && !battle.recovery
+          ? 'Recover at Dry Measure, then return to Hadda at the Ashwater well.'
+          : 'Return to Warden Hadda Roun at the Ashwater well and attest the convoy receipt.'
         : 'File the convoy receipt aboard your capital ship or with Hadda at the Ashwater well.';
     else if (waterlineFleetPending(battle)) {
       const fleet = state.armada?.objective();
@@ -277,7 +279,7 @@ export function createWaterlineOperation({
   function confirmRetreat(front, valid) {
     if (!active() || !valid()) return;
     const origin = state.flags, battle = record();
-    choose({ name: TITLE, sub: 'Withdrawal', text: 'Call off the convoy and withdraw the relief crews. The Dominion will hold the Waterline.',
+    choose({ name: TITLE, sub: 'Withdrawal', pauseCombat: true, text: 'Call off the convoy and withdraw the relief crews. The Dominion will hold the Waterline.',
       opts: [
         { t: 'Order the withdrawal', f: () => {
           if (state.flags === origin && record() === battle && valid()) apply(front, [{ kind: 'retreat', faction: BLUE }]);
@@ -314,7 +316,7 @@ export function createWaterlineOperation({
       state.api.save();
       state.api.radio(TITLE, start.ok ? 'Take the helm. Plot Break the blockade and engage with your guns.' : start.why);
     } };
-    choose({ name: TITLE, sub: front === 'orbit' ? 'Fleet orders' : 'Ground squad orders',
+    choose({ name: TITLE, sub: front === 'orbit' ? 'Fleet orders' : 'Ground squad orders', pauseCombat: true,
       text: [...forces, ownership, ...(airStatus ? [airStatus] : [])],
       opts: MILITARY_ORDERS[front].map(id => ({
         t: LABELS[id][0], note: LABELS[id][1],
@@ -546,6 +548,14 @@ export function createWaterlineOperation({
   function update(dt) {
     syncSlot();
     if (!def() || !ready()) return;
+    const returning = record();
+    if (!returning?.recovery && canSettle(returning) && state.mode === 'foot' && state.zone === def().orbit) {
+      const site = state.api.dockedAt();
+      if (def().recoverySites.includes(site)) {
+        write({ ...returning, recovery: site });
+        state.api.save();
+      }
+    }
     syncBriefing();
     syncGroundOrders();
     syncFrigate();
@@ -600,7 +610,8 @@ export function createWaterlineOperation({
       if (front !== def().orbit) return null;
       if (record().pathway !== 'pilot' && record().pathway !== 'ground' && berth?.zone === front)
         return { pos: berth.mouth, zone: front, label: 'Rejoin your capital ship', kind: 'job' };
-      const tender = state.api.place?.('dry-measure');
+      if (record().recovery) return null;
+      const tender = state.api.place?.(TENDER_BERTH);
       return tender?.zone === front ? { pos: tender.mouth, zone: front, label: 'Dry Measure recovery berth', kind: 'job' } : null;
     }
     if (front === SURFACE && projection === 'ground' && engaged &&
