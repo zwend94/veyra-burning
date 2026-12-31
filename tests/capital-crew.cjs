@@ -8,7 +8,7 @@ const phone=process.argv.includes('phone'), hull=phone?'eternity':'sentinel';
     localStorage.setItem('veyra-burning-set',JSON.stringify({quality:0}));
     localStorage.setItem('veyra-burning-2-slot1',JSON.stringify({v:2,story:99,last:'owned-capital-berth',lastZone:'kharuun-orbit',ship:'kestrel',owned:['kestrel'],flags:{orbit:1,flown:1,hush:1,blade:1,capitalFleet:{owned:{${hull}:{owned:true}},active:'${hull}',zone:'kharuun-orbit'}}}));
   }`);
-  const [browser,p]=await open({w:phone?844:1280,h:phone?390:800,touch:phone,tap:phone,freePointer:true,init:[init]});
+  let [browser,p]=await open({w:phone?844:1280,h:phone?390:800,touch:phone,tap:phone,freePointer:true,init:[init]});
   const use=e=>phone?e.tap():e.click();
   const snapshot=()=>p.evaluate(async()=>{
     const {deck}=await import('/js/capital-frame.js'),{active}=await import('/js/crowd.js');
@@ -64,7 +64,15 @@ const phone=process.argv.includes('phone'), hull=phone?'eternity':'sentinel';
     // the crew marker is not applied to boarding actors.
     const hostile=await p.evaluate(async()=>{const {spawnTroops,removeEnts}=await import('/js/combat.js');const {protectedCrew}=await import('/js/capital-crew.js');const e=spawnTroops('trooper','pirate',[VB.P.body.p.clone().add({x:0,y:0,z:-1})],{alert:true})[0];const hp=e.hull;e.hit(15,VB.P);const result={unprotected:!protectedCrew(e),damaged:e.hull<hp};removeEnts([e]);return result;});assert.deepEqual(hostile,{unprotected:true,damaged:true});
     // Persist and rebuild the actual mounted berth; deterministic ordinary complement.
-    await p.evaluate(()=>VB.G.api.save());await p.reload();await p.waitForFunction(()=>window.VB&&!document.getElementById('boot'),null,{timeout:90000});await use(p.getByRole('button',{name:'Continue',exact:true}));await p.settleScene();
+    const slot=await p.evaluate(()=>{VB.G.api.save();return localStorage.getItem('veyra-burning-2-slot1');});assert.ok(slot,'actual game save slot exists');
+    const persisted=JSON.parse(slot);assert.equal(persisted.flags.capitalFleet.active,hull);assert.equal(persisted.last,'owned-capital-berth');
+    // Reopen a fresh Chromium page with the exact saved slot bytes. The cloud
+    // software browser's same-page reload stalled at boot; transfer only the
+    // actual persisted slot to a fresh origin, then use ordinary Continue.
+    assert.equal(p.errs.length,0);await browser.close();
+    const restore=new Function(`localStorage.setItem('veyra-burning-set',JSON.stringify({quality:0}));localStorage.setItem('veyra-burning-2-slot1',${JSON.stringify(slot)});`);
+    [browser,p]=await open({w:phone?844:1280,h:phone?390:800,touch:phone,tap:phone,freePointer:true,init:[restore]});
+    await use(p.getByRole('button',{name:'Continue',exact:true}));await p.settleScene();
     assert.equal((await snapshot()).crew,initial.crew);assert.equal((await snapshot()).person.name,initial.person.name);await measure('crew rebuilt after Continue');
     assert.equal(p.errs.length,0);console.log('PASS crew browser',hull,phone?'touch':'desktop',JSON.stringify({initial,before,after,hostile,patrol}));
   }finally{await browser.close();}

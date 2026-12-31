@@ -8,7 +8,7 @@ const { createCapitalFacility } = await imp('capital-facility.js');
 const { createCapitalInterior } = await imp('capital-interior.js');
 const { protectedCrew, advanceCrewDuty } = await imp('capital-crew.js');
 const { solid } = await imp('world.js');
-const { addStation } = await imp('crowd.js');
+const { addStation,initCrowd,updateCrowd,scare,personOnRay,others } = await imp('crowd.js');
 const { spawnTroops,removeEnts } = await imp('combat.js');
 const { THREE } = await imp('core.js');
 const S = await imp('capital-state.js'), { CAPITAL_HULLS } = await imp('capital-catalog.js');
