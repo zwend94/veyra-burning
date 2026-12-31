@@ -113,10 +113,28 @@ console.log('Court story: old/malformed saves, six consent-verdict combinations,
    if(hearing)assert.match(dialog.text,hearingLines[hearing]);
    else assert.doesNotMatch(dialog.text,/local hearing|limited joint comparison/);
    assert.equal(JSON.stringify(G.flags),before);assert.equal(G.credits,77);assert.equal(G.story,3);assert.equal(writes,0);
+   // Recreate the valid existing receipt checkpoint for the hearing choice,
+   // then verify Neret recalls the same prior decisions before/after filing.
+   const hearingState={...current,introduced:true,anchorage:true,zenith:true};
+   assert.ok(disk.write(1,{v:2,story:3,credits:77,flags:{courtStudy:hearingState}}));
+   G.flags=disk.read(1).flags;
+   const stateBefore=JSON.stringify(G.flags),beforeWrites=writes;
+   const keeper=study.offerNeret().find(o=>o.t===(hearing?'Review the Fractured Routes filing':'Discuss the fractured public routes'));
+   assert.ok(keeper);keeper.f();assert.equal(dialog.name,'Keeper Neret');
+   assert.match(dialog.text,consent==='anonymous'?/anonymous observation/:/chose not to give testimony/);
+   assert.match(dialog.text,{hold:/retained the contradiction/,correct:/published a nameless correction/,compare:/independent clock comparison/}[finding]);
+   if(hearing) {
+    assert.match(dialog.text,hearing==='local'?/local public hearing asks Halden/:/limited joint comparison asks independent offices/);
+    assert.deepEqual(dialog.opts.map(o=>o.t),['Leave']);
+   } else {
+    assert.match(dialog.text,/Halden register, Anchorage’s delay receipt and Zenith’s later acknowledgement/);
+    assert.deepEqual(dialog.opts.map(o=>o.t),['File a local public hearing','File a limited joint comparison','Decide later']);
+   }
+   assert.equal(JSON.stringify(G.flags),stateBefore);assert.equal(writes,beforeWrites);
    study.suspend();
   }
   G.flags={};assert.equal(C.createCourtStudy().offerSivi().length,0,'no unearned review');
  } finally {ui.choose=originalChoose;}
- console.log('Court Sivi review: 18 actual saved consent/finding/hearing paths acknowledge outcomes without writes; no unearned review');
+ console.log('Court Sivi and Neret dialogue: 18 saved consent/finding/hearing paths each acknowledge outcomes; pre-hearing choices remain available without writes, no unearned review');
 }
 console.log(`Listening Court: native connected route, preserved landing pads; ${draws} GLB draws / ${tri} tris / ${bytes} bytes; all leases evicted; repeatable and interruptible quiet intervals pass`);process.exit(0);

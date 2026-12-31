@@ -1,14 +1,15 @@
 // The round trip to Kharuun, played through input: from orbit, skip and fly in, land at Ashwater, run "The Dry Line" by talk, driving and a fight, buy from Nim, save and reload,
 // then fly home the same way. node tests/kharuun.cjs
-const path = require('path'),assert=require('node:assert/strict'),phone=process.argv.includes('phone'),narrativeOnly=process.argv.includes('--narrative-only');
+const path = require('path'),assert=require('node:assert/strict'),phone=process.argv.includes('phone'),narrative345=process.argv.includes('--narrative-345'),narrativeOnly=narrative345||process.argv.includes('--narrative-only');
 require('./lib.cjs').run(async p => {
   const wait = ms => p.waitForTimeout(ms);
   const addBot = async () => { if (!(await p.evaluate(() => !!window.B))) await p.addScriptTag({ path: path.join(__dirname, 'bot.js') }); await p.waitForFunction(() => window.B && B.inp, null, { polling: 50 }); };
   const click=loc=>phone?loc.tap():loc.click();
-  const chooseActual=async(label,expected)=>{
+  const chooseActual=async(label,expected,noteExpected)=>{
     const option=p.locator('.talk .opts button').filter({hasText:label}),next=p.locator('.talk .next');
     for(let i=0;i<12&&!await option.isVisible();i++){if(await next.isVisible())await click(next);await wait(170);}
     if(expected)assert.match(await p.locator('.talk .say').innerText(),expected);
+    if(noteExpected)assert.match(await option.innerText(),noteExpected);
     await click(option);await p.sim(.15);await wait(240);
   };
   const talkActual=async(name)=>{
@@ -23,6 +24,39 @@ require('./lib.cjs').run(async p => {
     assert.deepEqual(await p.evaluate(()=>({flags:JSON.stringify(VB.G.flags.kharuun),credits:VB.G.credits})),before);
     await chooseActual('Leave');
   };
+  if(narrative345){
+    // Start from the already completed early local campaign fixture. Every
+    // Act III–V narrative callback uses a registered physical interaction and
+    // ordinary E/click or touch action/tap, with placements only to isolate travel.
+    await p.evaluate(async()=>{VB.G.flags.kharuun={step:5,choice:'cut',rover:true,act2:{step:6,choice:'deal'}};await VB.spawnAt('ashwater','kharuun');});await p.settleScene();
+    const initial=await p.evaluate(()=>VB.G.credits);
+    await talkActual('Warden Hadda Roun');await chooseActual('Investigate the Forgotten Reach',/spring claim in its margin/);
+    await talkActual('Maera Kett');await chooseActual('I will examine the three stones',/households received another demand/);
+    for(const label of ['Examine the ringing arch','Examine the metal plate','Examine the listening relief']){await talkActual(label);await chooseActual('Record the observation');}
+    await talkActual('Surveyor Tev Dain');await chooseActual('An ancient source of water',/fee that the Reach might pay/);await chooseActual('Leave',/sample label is not proof/);
+    await talkActual('Surveyor Tev Dain');await chooseActual('An old structure with no confirmed water source');
+    await talkActual('Maera Kett');await chooseActual('Lend a redacted record to both settlements',/revocable account/,/Revocable equal copies/);
+    await talkActual('Warden Hadda Roun');await chooseActual('Close the Reach account',/loan can be withdrawn/);
+    assert.equal(await p.evaluate(()=>VB.G.credits),initial+620);
+    await talkActual('Warden Hadda Roun');await chooseActual('Open Irongrave’s ledger inquiry',/household should not pay twice/);
+    for(const town of ['Glass Expanse','Redscar Canyon','Irongrave']){await talkActual('Read '+town+' receipt');await chooseActual('Record the receipt');}
+    await talkActual('Yard verifier Cato Merr');await chooseActual('The receipts prove which person took the fee',/Six departed, four arrived, two were returned/);await chooseActual('Leave',/not a warrant to name a culprit/);
+    await talkActual('Yard verifier Cato Merr');await chooseActual('Two undelivered containers were billed twice');
+    await talkActual('Yard verifier Cato Merr');await chooseActual('Negotiate a witnessed restitution covenant',/redacted correction/,/Witnessed fee correction/);
+    await talkActual('Warden Hadda Roun');await chooseActual('Close Irongrave’s account');
+    assert.equal(await p.evaluate(()=>VB.G.credits),initial+620+680);
+    await talkActual('Warden Hadda Roun');await chooseActual('Convene the water sitting',/freight discrepancy has a local remedy/);
+    for(const [name,witness] of [['Salvage clerk Lio Venn',/challenge it without losing/],['Route witness Ressa Darr',/maintenance going between storms/],['Yard verifier Cato Merr',/without shutting the public trade/]]){
+      await talkActual(name);await chooseActual('Record the local maintenance request',witness);
+    }
+    await talkActual('Warden Hadda Roun');await chooseActual('Broker water under a witnessed term',/earlier meter, weir and Reach records stay as written/,/Redscar Canyon filters.*10%/);
+    await talkActual('Warden Hadda Roun');await chooseActual('Enter the final local settlement',/Redscar Canyon filters.*10%/);
+    assert.ok(await p.evaluate(c=>VB.G.flags.kharuun.act3.choice==='shared'&&VB.G.flags.kharuun.act4.choice==='restitution'&&VB.G.flags.kharuun.act5.choice==='brokered'&&VB.G.flags.kharuun.act5.step===4&&VB.G.credits===c+620+680+840,initial));
+    const before=await p.evaluate(()=>({credits:VB.G.credits,flags:JSON.stringify(VB.G.flags.kharuun)}));
+    await talkActual('Route witness Ressa Darr');await chooseActual('Leave',/filters at Redscar Canyon \(10%\)/);
+    assert.deepEqual(await p.evaluate(()=>({credits:VB.G.credits,flags:JSON.stringify(VB.G.flags.kharuun)})),before);
+    console.log('PASS Acts III–V narrative evidence, custody, remedy and witnessed water settlement',phone?'phone':'desktop');return;
+  }
   if(narrativeOnly){
     // Existing registered recovery + local contact placement isolate narrative
     // callbacks; no claim of ordinary cross-world flight or full combat.

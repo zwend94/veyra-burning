@@ -55,7 +55,11 @@ for(const [i,choice,wenna,halric] of [[0,'betrothal',-5,21],[2,'letters',8,6],[1
   const earlier=opts.slice(0,3).map(o=>o.f);
   earlier[i]();assert.equal(step(),4);assert.equal(G.flags.habesCourt.marriage,choice);assert.equal(value('habes-wenna',saved().flags),wenna);assert.equal(value('habes-halric',saved().flags),halric);
   assert.equal(G.rpg.standing.traders,standing+(i===0?3:0));
+  const marriageRecorded={betrothal:/public betrothal brings the houses/,refuse:/refused a public betrothal/,letters:/letters remain on record/}[choice];
+  assert.ok(saved().rpgx.journal.log.some(l=>marriageRecorded.test(l.text)));
   for(const f of earlier)unchanged(f);reload();for(const f of earlier)unchanged(f);
+  update();click('Talk to Wenna Aulren');assert.match(line,{betrothal:/betrothal banner/,refuse:/refused the compact/,letters:/not given either house permission/}[choice]);
+  click('Talk to Tarn Tessivar');assert.match(line,{betrothal:/public betrothal/,refuse:/We refused the compact/,letters:/letters, not an announcement/}[choice]);
 }
 assert.ok(value('habes-wenna')>0);update();
 click('Open the Ashvale family ledger');assert.equal(step(),4,'ledger needs the harbour master first');
@@ -66,7 +70,11 @@ for(const [i,choice,corvane,mirren] of [[1,'role',-6,8],[2,'refuse',6,0],[0,'sea
   click('Open the Ashvale family ledger');const options=opts.slice(0,3).map(o=>o.f);
   options[i]();assert.equal(step(),5);assert.equal(G.flags.habesCourt.pilots,choice);const s=saved();
   assert.equal(value('habes-corvane',s.flags),corvane);assert.equal(value('habes-mirren',s.flags),mirren);
+  const pilotsRecorded={seat:/pilots’ chair stands/,role:/written role without a council vote/,refuse:/without a formal role or council seat/}[choice];
+  assert.ok(s.rpgx.journal.log.some(l=>pilotsRecorded.test(l.text)));
   options.forEach(unchanged);reload();options.forEach(unchanged);
+  update();click('Talk to Lady Corvane Tessivar');assert.match(line,{seat:/third chair/,role:/written part/,refuse:/did not get the formal role/}[choice]);
+  click('Talk to Tarn Tessivar');assert.match(line,{seat:/pilots’ chair/,role:/written role, not a vote/,refuse:/refused a seat and a formal role/}[choice]);
 }
 console.log('Habes civic dialogue: archive notes and all local decision alternatives persist atomically in Format 2 slots; stale, distant and prior-slot callbacks do not mutate.');
 // The fleet order is read in orbit, from a slow ship near the Fleet in Review.
@@ -125,6 +133,7 @@ click('Read the archive copy of the founding charter',0);assert.equal(step(),7);
 const before=G.credits;click('Convene the renewal council',0);assert.equal(step(),8);assert.equal(G.credits,before+2200);assert.ok(/restores the struck line/.test(line),'third seat ending');
 // Closing twice pays once.
 click('Convene the renewal council');assert.equal(G.credits,before+2200);
+assert.match(line,/pilots’ chair stands beside the two houses/);assert.match(line,/unsigned order hangs in the public gallery/);assert.match(line,/refused a public betrothal/);
 // The court's actual political consequence is playable after the
 // existing eight-step renewal, without overwriting any existing choice.
 const {PETITION,cleanPetition,petitionAct,petitionOrigin}=await import('../js/habes-petition.js');
@@ -138,20 +147,24 @@ for(const origin of ['local','crest','plain'])for(const ruling of ['waitlist','r
 }
 assert.equal(cleanPetition({step:4,origin:'crest',water:'reserve'}).step,1);
 assert.equal(petitionOrigin({convergence:{v:1,done:['cv_habes'],picks:{habes:'crest'}}}),'local');
-G.flags.convergence={v:1,done:['cv_arrivals','cv_kharuun','cv_habes'],picks:{habes:'plain'},heard:true};
+// Use the canonical Format-2 record before our new mid-petition Continue checks.
+G.flags.convergence={v:1,heard:true,done:['cv_arrivals','cv_kharuun','cv_habes'],picks:{habes:'plain'},resolution:null};
 const cvBefore=JSON.stringify(G.flags.convergence),oldCourt=JSON.stringify(cleanCourt(G.flags.habesCourt)),oldHabes=JSON.stringify(G.flags.habes);
 const petitionCr=G.credits,petitionXp=G.rpg.xp;
 click('Talk to Harbour master Odile Varre');assert.match(line,/plain papers/);
 click('Talk to Harbour master Odile Varre',0);assert.equal(G.flags.habesCourt.petition.origin,'plain');
 click('Talk to Tarn Tessivar',1);assert.equal(G.flags.habesCourt.petition.transit,'shifts');
+reload();update();click('Talk to Tarn Tessivar');assert.match(line,/relief shift visible for delayed crossings/);assert.ok(!opts.some(o=>o.f),'recorded passenger account is acknowledged, not re-offered');
 click('Talk to Wenna Aulren',1);assert.equal(G.flags.habesCourt.petition.water,'reserve');assert.equal(G.flags.habesCourt.petition.step,2);
+reload();update();click('Talk to Wenna Aulren');assert.match(line,/emergency reserve separately/);assert.ok(!opts.some(o=>o.f),'recorded reservoir account is acknowledged, not re-offered');
 click('Convene the renewal council');assert.match(line,/protected emergency reserve/);assert.match(line,/visible relief shift/);
 click('Convene the renewal council',1);assert.equal(G.flags.habesCourt.petition.ruling,'rota');assert.equal(G.credits,petitionCr,'council alone does not pay a witness');
 click('Talk to Harbour master Odile Varre');assert.match(line,/limited relay rota/);
 click('Talk to Harbour master Odile Varre',0);assert.equal(G.flags.habesCourt.petition.step,4);assert.equal(G.credits,petitionCr+150);assert.equal(G.rpg.xp,petitionXp+55);
 assert.ok(unlocked(PETITION.codex.rota)&&!unlocked(PETITION.codex.waitlist));assert.ok(knownContacts().some(c=>c.id==='habes-odile'&&c.world==='Habes'));
-click('Talk to Wenna Aulren');assert.match(line,/Reservoir emergency allocation remains separate/);
-click('Talk to Tarn Tessivar');assert.match(line,/passenger ledger will use it/);
+click('Talk to Wenna Aulren');assert.match(line,/Reservoir emergency allocation remains separate/);assert.match(line,/emergency reserve separately/);
+click('Talk to Tarn Tessivar');assert.match(line,/passenger ledger will use it/);assert.match(line,/relief shift visible/);
+click('Convene the renewal council');assert.match(line,/Wenna entered the emergency reserve/);assert.match(line,/Tarn asked the harbour/);assert.match(line,/earlier seats and fleet order stand unchanged/);
 click('Talk to Harbour master Odile Varre');assert.ok(!opts.some(o=>o.t===PETITION.verify));assert.equal(G.credits,petitionCr+150);
 const {petition,...unchangedCourt}=cleanCourt(G.flags.habesCourt);
 assert.equal(JSON.stringify(unchangedCourt),oldCourt);assert.equal(JSON.stringify(G.flags.habes),oldHabes);assert.equal(JSON.stringify(G.flags.convergence),cvBefore);
@@ -168,11 +181,23 @@ assert.equal(cleanCourt({step:3,seen:4}).step,1);
 const endings=new Set();
 for(const m of ['betrothal','refuse','letters'])for(const pl of ['seat','role','refuse'])for(const o of ['publish','quiet']){
  let s={};for(const [a,arg] of [['open',null],['read',0],['read',1],['house',2],['house',3],['marriage',m],['harbour'],['pilots',pl],['order'],['decide',o]]){s=courtAct(s,a,arg,7);assert.ok(s,a);}
- endings.add(courtEnding(s,'audit').id);assert.equal(courtAct(s,'council').step,8);assert.equal(courtAct(courtAct(s,'council'),'council'),null);
+ const expectedId=pl==='seat'&&o==='publish'?'third-seat':m==='betrothal'&&pl!=='seat'?'joined-houses':o==='quiet'&&pl==='refuse'?'quiet-crown':'written-balance';
+ const marriageLine={betrothal:/public betrothal brings the houses/,refuse:/refused a public betrothal/,letters:/letters remain on record/};
+ const pilotsLine={seat:/pilots’ chair stands/,role:/written role without a council vote/,refuse:/without a formal role or council seat/};
+ const orderLine={publish:/unsigned order hangs in the public gallery/,quiet:/unsigned order remains sealed/};
+ for(const [first,firstLine] of [['audit',/independent auditors sign/],['joint',/Both house keys turn/],['crown',/review clock starts again/]]){
+  const e=courtEnding(s,first);endings.add(e.id);assert.equal(e.id,expectedId);
+  // Every recorded decision must appear exactly once, never a contrary outcome.
+  for(const [labels,pick] of [[marriageLine,m],[pilotsLine,pl],[orderLine,o]])for(const [id,re] of Object.entries(labels))
+    assert.equal(re.test(e.text),id===pick,`ending ${expectedId} misstates ${id} for ${pick}`);
+  assert.match(e.text,firstLine);
+  assert.deepEqual(courtEnding(courtAct(s,'council'),first),e,'post-renewal account must match the actual final decision');
+ }
+ assert.equal(courtAct(s,'council').step,8);assert.equal(courtAct(courtAct(s,'council'),'council'),null);
 }
 assert.deepEqual([...endings].sort(),['joined-houses','quiet-crown','third-seat','written-balance']);
 p.unload();assert.equal(handles.filter(h=>h.label?.includes('renewal')).length,0,'court handles removed on unload');
-console.log('Habes court: part two opens after the first campaign, eight steps with the orbit order, four endings, one payout, save cleaning and clearance pass');
+console.log('Habes court: part two opens after the first campaign, eight steps with the orbit order, four endings, 54 exact first-charter/renewal recaps, one payout, save cleaning and clearance pass');
 
 // Start a fresh independent local campaign with no seeded outcome. Earn all
 // earlier decisions through the real registered handles, applying real disk
@@ -205,6 +230,7 @@ console.log('Habes court: part two opens after the first campaign, eight steps w
   decide();assert.equal(saves,orderSaves+1);assert.equal(step(),7);assert.equal(G.flags.habesCourt.order,order);
   assert.equal(value(who),prior+amount);
   assert.equal(value(who,slots.read(1).flags),prior+amount,'the exact order consequence must be committed before save');
+  assert.ok(saved().rpgx.journal.log.some(l=>(order==='publish'?/unsigned order hangs in the public gallery/:/unsigned order remains sealed/).test(l.text)),'the selected order is journaled before Continue');
   saved();unchanged(decide);reload();unchanged(decide);assert.equal(value(who),prior+amount);update();
   click('Convene the renewal council');
   const closeFar=opts[0].f;G.player.pos.x+=10;unchanged(closeFar);
