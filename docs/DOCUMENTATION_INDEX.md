@@ -57,6 +57,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/CAMPAIGN_CINEMATICS.md](CAMPAIGN_CINEMATICS.md)
 - [docs/CINEMATIC_IMMERSION_HANDOFF.md](CINEMATIC_IMMERSION_HANDOFF.md)
 - [docs/CHANDRA.md](CHANDRA.md)
+- [docs/SETTLEMENTS.md](SETTLEMENTS.md) — living settlements: doorway services, residents, repeatable work, and how to add one.
 - [docs/COMMERCIAL_STRATEGY.md](COMMERCIAL_STRATEGY.md)
 - [docs/DEVELOPMENT_COORDINATION.md](DEVELOPMENT_COORDINATION.md)
 - [docs/DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md)

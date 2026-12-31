@@ -18,7 +18,7 @@ import { ZONE, height } from './chandra-data.js';
 import {
   SHOP, GARRET, BUILDINGS, KEEPERS, WALKS, RESIDENTS, MARKS, DROPS, BEDS, LAMPS, REGISTERS, ALL_BEDS, ALL_MARKS,
   building, doorstep, counterFront, keeperSpot, drop, route, phaseAt, hourOf, cleanTowns, postAccept, postDeliver, postAbandon,
-  harvestAccept, harvestPick, harvestHandIn, lampsAccept, lampTrim, readMark, daily, docketFor, seminarFor, DOCKET_PAY,
+  harvestAccept, harvestPick, harvestHandIn, lampsAccept, lampTrim, readMark, daily, docketFor, seminarFor, DOCKET_PAY, LAMP_PAY,
 } from './chandra-towns-data.js';
 import { W as sevenPoint } from './chandra-seven-data.js';
 
@@ -142,16 +142,21 @@ export function createChandraTowns(root) {
     const next = harvestPick(state(), i); if (!put(next)) return;
     ui.toast(next.harvest.picked === ALL_BEDS ? 'All five picked. Take the crates to the press' : `Beds picked \u00b7 ${bits(next.harvest.picked)} of ${BEDS.length}`, 'good');
   }, () => { const h = state().harvest; return h.active && !(h.picked >> i & 1); }, 1.8));
-  handle(LAMP_BOX, 'Open the lamp warden\u2019s log', from => {
-    const l = state().lamps;
-    if (l.active) return talk('Lamp warden\u2019s log', 'Sevenbridge', `${bits(l.lit)} of ${LAMPS.length} bridge lamps trimmed tonight.`);
-    if (l.day === today()) return talk('Lamp warden\u2019s log', 'Sevenbridge', 'Seven ticks, one signature: yours. The log is complete until tomorrow.');
-    talk('Lamp warden\u2019s log', 'Sevenbridge', 'Seven bridges, one lamp round. Trim the standards at the crown of each bridge, in any order. The ward pays on the seventh.', [{ t: 'Sign on for the lamp round', f: act(from, () => { if (put(lampsAccept(state(), today()))) ui.banner('The lamp round', 'Trim the lamps at the crown of all seven bridges'); }) }]);
-  });
+  // A public maintenance ledger, not a second quest or lighting authority.
+  // The existing bitset already says which bridges have actually been visited.
+  function lampLog(from) {
+    const l = state().lamps, done = LAMPS.filter((_,i)=>l.lit>>i&1), remaining = LAMPS.filter((_,i)=>!(l.lit>>i&1));
+    const name='Lamp warden\u2019s log',sub='Sevenbridge';
+    const explain={t:'Read the keeper’s note',note:'Public work and payment; no new task',f:act(from,()=>talk(name,sub,`Four banks share these crossings. A person walking home after the last tram should be able to see the crown of every bridge, not just the one nearest their own ward. The maintenance log accepts the seven bridge standards in any order; your signature records an actual visit to each. The existing ward payment is ${LAMP_PAY} credits when the seventh is done, with no separate charge or payment for reading this note. The next round is offered on another day.`,[{t:'Return to the lamp log',f:act(from,()=>lampLog(from))}]))};
+    if (l.active) return talk(name,sub,`Your signed round: ${done.length} of ${LAMPS.length} bridge standards recorded. ${done.length?'Recorded: '+done.map(b=>b.name).join(', ')+'. ':''}Still to visit: ${remaining.map(b=>b.name).join(', ')}. The ward pays when the whole list is complete.`,[explain]);
+    if (l.day === today()) return talk(name,sub,'Seven ticks, one signature: yours. All seven standards are recorded in today’s public maintenance log; the ward’s payment has already been issued. The next round opens another day.',[explain]);
+    talk(name,sub,(l.day?'A previous round is on the record. Today’s maintenance sheet is open. ':'The keeper needs a complete round of the seven public crossings. ')+`Trim the standards at the crown of each bridge, in any order: ${LAMPS.map(b=>b.name).join(', ')}. The ward pays ${LAMP_PAY} credits on the seventh.`, [{ t: 'Sign on for the lamp round', f: act(from, () => { if (put(lampsAccept(state(), today()))) ui.banner('The lamp round', 'Trim the lamps at the crown of all seven bridges'); }) },explain]);
+  }
+  handle(LAMP_BOX, 'Open the lamp warden\u2019s log', lampLog);
   LAMPS.forEach((b, i) => handle(b.at, 'Trim the lamps on ' + b.name, () => {
     const r = lampTrim(state(), i, today()); if (!r) return;
-    if (r.last) { settle(r.next, r.pay, 70, 'The lamp round'); ui.banner('The lamp round', `+${r.pay} credits`, 'mission-completed'); note('Trimmed the lamps on all seven bridges of Sevenbridge.'); }
-    else if (put(r.next)) ui.toast(`${b.name} \u00b7 ${bits(r.next.lamps.lit)} of ${LAMPS.length} lamps`, 'good');
+    if (r.last) { if(!settle(r.next, r.pay, 70, 'The lamp round'))return; note('Trimmed the lamps on all seven bridges of Sevenbridge. The public crossing maintenance log records '+LAMPS.map(q=>q.name).join(', ')+'. The ward paid for the complete round.'); G.api.save(); ui.banner('The lamp round', `+${r.pay} credits`, 'mission-completed'); }
+    else if (put(r.next)) ui.toast(`${b.name} recorded \u00b7 ${LAMPS.length-bits(r.next.lamps.lit)} bridges still to visit`, 'good');
   }, () => { const l = state().lamps; return l.active && !(l.lit >> i & 1); }));
 
   // ---------------------------------------------------------------- measure marks
@@ -218,7 +223,7 @@ export function createChandraTowns(root) {
     }
     if (s.lamps.active) {
       const lamp = nearest(LAMPS.filter((b, i) => !(s.lamps.lit >> i & 1)));
-      if (lamp) out.push({ title: 'The lamp round', text: `${bits(s.lamps.lit)} of ${LAMPS.length}: ${lamp.name}`, at: lamp.at });
+      if (lamp) out.push({ title: 'The lamp round', text: `Trim the crown lamps at ${lamp.name} (${bits(s.lamps.lit)}/${LAMPS.length} recorded)`, at: lamp.at });
     }
     return out;
   };

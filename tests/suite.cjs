@@ -28,6 +28,7 @@ LIST.push(['foes', 'foes.cjs'], ['node-fractured-routes', 'fractured-routes.mjs'
 LIST.push(['asset-quality-visual-desktop','asset-quality-visual.cjs','desktop','300'],['asset-quality-visual-phone','asset-quality-visual.cjs','phone','300']);
 LIST.push(['node-asset-forge','asset-forge.mjs'],['node-vendor-generator','vendor-generator-recovery.mjs']);
 LIST.push(['node-orbital-service-rooms','orbital-service-rooms.mjs']);
+LIST.push(['node-frontier-glass-entrance','frontier-glass-entrance.mjs']);
 LIST.push(['node-cinder-crew','cinder-crew.mjs'],['cinder-crew-desktop','cinder-crew-browser.cjs','desktop'],['cinder-crew-phone','cinder-crew-browser.cjs','phone']);
 LIST.push(...['desktop','phone'].map(n=>['material-production-'+n,'material-production.cjs',n,'300']));
 LIST.push(['node-crowd-outfits','crowd-outfits.mjs'],['crowd-figures-desktop','crowd-figures.cjs','desktop'],['crowd-figures-phone','crowd-figures.cjs','phone'],['crowd-worlds-desktop','crowd-worlds.cjs','desktop'],['crowd-worlds-phone','crowd-worlds.cjs','phone']);
@@ -86,6 +87,7 @@ LIST.push(...capitalBoardingHulls.map(hull => [
 LIST.push(['node-vehicle-capital-fidelity','vehicle-capital-fidelity.mjs']);
 LIST.push(['node-transport','transport.mjs'],['node-transport-lifecycle','transport-lifecycle.mjs'],['transport','transport.cjs'],['transport-city','transport-city.cjs'],['transport-fly','transport-fly.cjs'],['transport-touch','transport-touch.cjs','', '300']);
 LIST.push(['vehicle-visual-fidelity-desktop','vehicle-visual-fidelity.cjs','desktop','300'],['vehicle-visual-fidelity-phone','vehicle-visual-fidelity.cjs','phone','300']);
+LIST.push(['node-ashwater-life','ashwater-life.mjs']);
 LIST.push(['node-asset-index','asset-index.mjs'],['node-public-exhibitions','public-exhibitions.mjs'],['public-exhibition-desktop','public-exhibition-browser.cjs','desktop'],['public-exhibition-phone','public-exhibition-browser.cjs','phone']);
 LIST.push(['node-hush-disciplines', 'hush-disciplines.mjs'], ['node-stillblade-forms','stillblade-forms.mjs'],['node-workshop','workshop.mjs'], ['node-act1-route','act1-route.mjs'], ['stillblade-forms-desktop','stillblade-forms.cjs'],['stillblade-workshop-desktop','stillblade-workshop.cjs','desktop'],['stillblade-workshop-touch','stillblade-workshop.cjs','touch'],['stillblade-workshop-phone','stillblade-workshop.cjs','phone'], ['stillblade-forms-touch','stillblade-forms.cjs','touch'],['act1-mentor','act1-chapters.cjs','mentor','300'],['act1-memories','act1-chapters.cjs','memories','300'],['act1-sanctuary','act1-chapters.cjs','sanctuary','300'],['act1-sanctuary-touch','act1-chapters.cjs','sanctuary','300','touch'],['act1-sanctuary-save','act1-chapters.cjs','sanctuary','300','resume'],['act1-malek','act1-chapters.cjs','malek','300'],['act1-malek-touch','act1-chapters.cjs','malek','300','touch'],['act1-malek-save','act1-chapters.cjs','malek','300','resume'],['act1-duels','act1-chapters.cjs','duels','300'],['act1-first-blade','act1-chapters.cjs','blade','300'],['act1-first-blade-touch','act1-chapters.cjs','blade','300','touch'], ['hush-revised-first','hush.cjs','1','300','revised'],['act1-chapter7-revised','campaign.cjs','7','420','revised'],['act1-chapter8-revised','campaign.cjs','8','420','revised']);
 LIST.push(['iron-meridian-docking-desktop','iron-meridian-docking.cjs','desktop','300'],['iron-meridian-docking-phone','iron-meridian-docking.cjs','touch','300']);
@@ -175,6 +177,7 @@ const jobs = selected.map(([name, file, ...a]) => {
     if (selected.some(([name]) => ['node-asset-catalog', 'node-planet-package', 'node-building', 'node-character-lifetime'].includes(name)) && !files.includes('assets')) files.push('assets');
     if (selected.some(([name]) => name === 'node-asset-forge' || name === 'node-vendor-generator')) for (const d of ['assets', 'tools']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => /^node-(asset-(shard|index|library)|galactic-)/.test(name))) for (const d of ['tools/asset-manifests.mjs', 'tools/registry/characters.mjs', 'assets']) if (!files.includes(d)) files.push(d);
+    if (selected.some(([name]) => name === 'node-craft-models') && !files.includes('tools')) for (const d of ['tools/blender/sources.mjs','tools/asset-manifests.mjs']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => name === 'node-asset-cache' || name.startsWith('asset-cache-'))) files.push('sw.js');
     if (selected.some(([name]) => name === 'node-animation') && !files.includes('tools')) files.push('tools/animation/library.json');
     if (selected.some(([name]) => name === 'node-galactic-noir')) for (const f of ['index.html','css','manifest.webmanifest','icon.svg']) if (!files.includes(f)) files.push(f);

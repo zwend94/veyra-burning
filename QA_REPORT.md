@@ -50,6 +50,38 @@ Software-rendered Chromium (SwiftShader) in a cloud container. No physical devic
 
 **Free-resource justification.** No dependency, asset or paid service was added. three.js's own sky example, PMREM environment and reversed depth were weighed; a small analytic sky costs no texture, bake or draw. **Zenith coverage:** reasoned exception, no gameplay changed; Zenith uses the same materials and is covered by the budget scenes. **Plugins:** search only; no generated output.
 
+## Player spacecraft fittings and canopy fidelity — PR #572, 2026-12-31
+
+Merged 489f7cc3 after exact final f36055b6 Plan/Integration/Acceptance run 52903986545; all 19 changed files match.
+
+Exact runtime a3d0caea: independent software Chromium 844×390 landscape touch category tap and Deep-well Buy and fit, balance 90,000→86,900, shield 100→150. Continue restored balance, fitting and live stat exactly. Matched earlier d9af3733 Kestrel Low cockpit vs 74fe99d3 shows the framing and instruments ([matched cockpit](docs/asset-fidelity/player-fittings/low-cockpit-before-after.jpg)); a3d0caea after new yard/lighting changes was rendered again ([current exterior](docs/asset-fidelity/player-fittings/low-exterior.jpg)). Actual V toggled cockpit in and out; no page errors. Current cockpit: 106 draws/566,352 triangles, 131 geometry/23 textures, coarse JS heap 179.3 MiB; visible exterior: 108 draws/656,101 triangles, 129 geometry/33 textures. These are representative software views, not whole-game budgets, hardware, physical-device, or all-hull acceptance. Physical playtest and balance remain open. Initial scratch reload timeout was paused requestAnimationFrame polling; corrected polling passed without runtime change.
+
+Exact source catalogue: 77 definitions (68 purchasable, one dispatch-earned, eight stock) across eight categories; the native suite counts 69 priced definitions. Earlier d9af3733 hosted Integration 180/180 passed. Isolated craft-model suite snapshot lacked two authoring-tool modules; direct and full-tier hosted test passed. The isolated snapshot now includes the two required existing authoring modules only when selected and not already copied; focused wrapper 2/2 (syntax and craft models) passed. Existing checks were not weakened.
+
+## Sevenbridge lamp maintenance — PR #574, 2026-12-31
+
+Merged bfe145cb, exact bbd7c547 hosted Plan/Integration/Acceptance run 52903103041 success; all four files match. Native towns and actual desktop/landscape touch local-last-leg fixture passed: seven lamp handles in alternate order, partial Format-2 restore, immediate saved journal of all seven crossings, original 180 credits and 70 XP, same-day refusal of duplicate payout, no page errors. Cross-city routing, physical device and GPU performance not tested here.
+
+## Ashwater town life — 2026-12-30
+
+Merged 27a5b106 after exact head 4d87bda0 Plan/Integration/Acceptance run 52902672610 success, all 20 changed files identical and production READY.
+
+Reconciled against `74fe99d3`: preserved the current Juno narrative with additive yard options and all #543 outdoor dressing. Focused exact combined native tests (`ashwater-life`, `kharuun-frontier`, `kharuun-state`, `asset-places`, `kharuun-reach`) all passed: six service approaches, five reachable upkeep points, one-time work/save/Continue, 2/600 resident samples intersecting wall (existing <2% gate), repeated mount release, native asset tier/collider/lease parity. Fresh two-view matched Low visual acceptance against `74fe99d3` on exact runtime tree `e743e326`: [phone](docs/evidence/ashwater-life/low-phone.jpg) and [desktop](docs/evidence/ashwater-life/low-desktop.jpg). Dry Goods and Last Ladle booths visibly grounded, signs legible, keepers and stocked counters clear; #543 outdoor assets preserved. Fixed eye/look (X,Y,Z) pairs (29,2.6,9)→(29,1.7,18.5) and (30,2.6,-22)→(38.5,1.7,-22), same dawn lighting. Phone base/candidate peaks 114→121 draws, 431→480k tris, 113→119 geometries, 19→20 textures, unforced heap 202.2→189.8 MiB; desktop 109→116 draws, 422→471k, 109→115 geometries, 19→20 textures, 202.2→227.9 MiB. All within existing ceilings. Software Chromium, not physical hardware. All six actual touch Use and desktop E service prompt opens/closes passed on separate runtime sessions, both exit 0 with zero uncaught errors; player positioned near prompts only to isolate input, native test separately walks all routes and exercises transactions, persistence and cleanup. Initial scratch assertion falsely rejected shops because commerce uses its own sheet rather than dialogue stack; direct sheet title confirmed actual opens and corrected fixture completed all six. Exterior counters, not enterable interiors.
+
+Software-rendered Chromium only. `node tests/ashwater-life.mjs` mounts the real surface and passes: walking to all six doors, purchases, stale, remote and fallen refusals, no resale loop, parts shelf, rest, upkeep round, salvage run across a Format-2 Continue, old and damaged saves, resident paths, and release with no prompts or collision left. Key and touch input opened a shop, bought, rested and took the round at 960×540 and 844×390. All Tier 1 native jobs pass.
+
+Nine matched Ashwater views against main `2205432`, no page errors. Phone (Low) peaks: 158 draws, 545k triangles, 192 geometries, 21 textures; up to 7 draws, 54k triangles, 6 geometries and 1 texture over main. Desktop peaks: 175 draws, 577k triangles, 200 geometries, 40 textures. All under the limits; the heap reading is coarse in this browser and stayed under them too.
+
+`kharuun`, `saves` and `budget-desktop` each failed or timed out once and passed on retry. Run three at a time, several browser jobs exceeded screenshot and job limits; run one at a time they passed. Not done: physical phone, real graphics card, independent matched visual review, hosted full browser set.
+
+## Glass Expanse entry studs — PR #571 matched visual witness
+
+Independent fixed ordinary-height approach render, phone Low 844×390, software Chromium: source `12f005e4` versus its baseline `112dcd8f`. [Matched entrance](docs/asset-fidelity/kharuun-glass-entrance/low-phone.jpg) shows both flush lit markers (left and right of visitor approach); no new obstruction or changed silhouette. Both actual fixture runs passed with no page errors. Draws 132→132, ktris 522→522, geometry 119→119, textures 16→16, single non-precise JS heap samples 202.2→214.6 MiB (below unchanged 260 MiB phone limit; not sustained heap cost). Existing native visitor clearance and 82 unchanged solids pass. Not physical-device or ordinary traversal replay.
+
+## Glass Expanse entrance markers — 2026-12-31
+
+Two flush lit floor studs at local (32, 26) and (52, 26) in `js/khfrontier-geometry.js`, beside the visitor aisle x 38.5..45.5. They add no collision: an earlier solid-post version shifted the Irongrave collision hash guard, so it was replaced rather than changing the guard. `tests/frontier-glass-entrance.mjs` (node-frontier-glass-entrance) checks the studs stay walkable and the aisle has no solids below the roof. `kharuun-frontier.mjs`, `kharuun-irongrave-exteriors.mjs` and the new test pass. Initial author checkpoint had no browser capture; the subsequent matched phone render is recorded above. Desktop and physical-device verification remain open.
+
 ## Capital ship helm, deck plan and interiors — 2026-12-31
 
 PR #547, software Chromium (SwiftShader) in a cloud container. No physical phone, graphics card or pad; no frame-rate claim. Independent representative visual and actual desktop/touch helm review passed; owner playtest and physical-device verification remain separate and open.
