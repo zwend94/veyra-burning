@@ -7,6 +7,28 @@ Merged #105 after #100 implements five connected levels: The Undercurrent, The M
 
 **Status:** #75 foundation was merged at ec84548. The commercial-interiors expansion (#82) merged as part of the four-PR release; its Spindle market row, local merchants, games, services and sandbox are playable slices. #100 is a separate inward-facing eleven-storefront correction in release reconciliation; do not confuse it with the deployed #82 layout or verified rendered acceptance. The owner designated Zenith a premier canonical destination and permanent reusable RPG test hub. Preserve original IP; thematic inspiration is adaptive reuse of a former orbital shipyard, not a reproduction of any licensed station, vessel or character.
 
+## Deck interiors — 2026-12-31
+
+`js/zenith-interiors.js` owns what makes each deck its own place. Only the walked deck is resident (`createZenithInteriorDressing`, mounted beside the forecourt dressing in `main.js`); one layout per deck feeds both the meshes and `zenithInteriorBoxes()`, so a solid fitting is always where it is drawn.
+
+| Deck | Ceiling and landmark | Walls and floor |
+|---|---|---|
+| Undercurrent | Copper trusses, pipe runs, caged lamps, a container slung from a gantry | Freight racks and shuttered loading doors; keep-clear outline under the load |
+| Meridian | Three hung neon rings and a globe over coffer beams and angled light bars | Screen walls with play cabinets; tiled dance floor |
+| Exchange | — (the station's existing concourse) | A display inside every one of the eleven merchant booths, matching what it sells |
+| Crown | Coffered ivory ceiling, lanterns, a tiered chandelier | Planted beds between the window piers, framed pieces above; floor lozenges |
+| Grand Concourse | Platinum vaulted ribs, a star ceiling, a hung orrery | Lit pilasters and banners; a compass rose at the lift end |
+
+All ten public rooms are furnished for their purpose (stock, screens, seating, planting or cases) with the centre aisle, keeper position and interaction point left clear. Each room carries its name over the entrance; each deck has a two-sided hanging directory and a lift board. No service, merchant, reward or save field was added. Zenith coverage: this is the hub itself.
+
+The dark decks carry two extra fill lamps each. A fill lamp is stored with its deck's floor height and counts only while that deck is walked, so it never takes one of the three lit slots from the concourse.
+
+Signs come from `js/sign-atlas.js`. The permanent station atlas mirrors its lookup on back faces, and signs that carry an arrow are drawn twice with the arrow turned round, so no board reads backwards from either side.
+
+The booth displays sit just in front of the rear panel of the licensed `zenith-retail-counter` model (|x| 40.8), on its own shelf heights (1.12 and 1.94 m). The model's footprint is about 2.7 × 8.3 × 3.7 m; anything placed on the bay's back wall is hidden behind it.
+
+Matched pictures: `node tools/buildings/capture-zenith.cjs OUT [quality] [ids|all] [phone]`. Evidence: [QA](../QA_REPORT.md#zenith-deck-interiors--2026-12-31).
+
 ## Navigation and architecture
 
 - Fly to Veyra orbit normally, chart Zenith, dock and disembark. The existing registered +Z bay, two pads, original Spindle tether and Anchorage cabin are unchanged. Cabin requires the existing first-orbit unlock, no active job/pursuit/prologue, transfers the active hull as freight, and does not advance missions or grant rewards.

@@ -74,10 +74,18 @@ Committed so the next batch reuses them (run from a checkout of the revision bei
 - `tools/capture/kharuun-prop-views.cjs REPO TAG [phone]`: four fixed in-scene Kharuun views with draws, kilotriangles and heap.
 - `tools/capture/kharuun-prop-angles.cjs REPO TAG`: eight approach angles around the outcrop and spire, because a single camera can sit behind a dune and show nothing (the first outcrop capture did).
 
-## Queue for batch 3 (not started)
+## Batch 3 (applied in draft #576): Forgotten Reach broken wall
+
+The existing wall's deterministic broken masonry courses and rubble are retained, with cut face bands, fractured stone facets, a structured terminal pier footing and rustless vertical joinery. No additional resource or license; original Apache-2.0 project builder and material palette. Both existing native instances at (754,-719) and (822,-702) keep their exact transform, original collision, unchanged `boundsM`/`dimensionsM` and single-level Low/Medium/High/Ultra mapping. Only this manifest row changes: 1,012→1,828 runtime triangles, 32,188→58,544 bytes, two draws unchanged; single outward-facing relief on each face avoids duplicate backfaces. The original deterministic generator regenerated all other GLBs byte-identically. Blender 4.3.2 imported both models (1 mesh, 2 material slots, identical raw bounds in Blender coordinates); Blender handles duplicate backfaces on import, so its 1,008→1,824 triangles differ from raw runtime counts.
+
+Native `asset-library`, `asset-places`, `kharuun-reach`, `asset-index` and `asset-catalogue-capacity` passed, including existing 391 road samples and unchanged 49 colliders. Checked actual native placement loads in software Chromium Low at identical two approach cameras and lighting, [phone](evidence/asset-variants/ruin-wall-low-phone.jpg) and [desktop](evidence/asset-variants/ruin-wall-low-desktop.jpg): phone max 185 draws unchanged, 487→489k tris, 177 geometries/15 textures max unchanged, unforced heap 214.6→189.8 MiB; desktop 182 draws unchanged, 480→482k tris, 167 geometries/14 textures unchanged, heap 168.8→227.9 MiB. All four sessions exited 0 with zero uncaught errors and existing ceilings unchanged. Actual eastern approach shows full model, western approach partly occluded by original static court wall; no new obstruction. Existing court geometry and broken silhouette are not redesigned. Physical hardware not checked; scoped Low visual evidence only, not universal graphics acceptance. Capture commands in `tools/capture/ruin-wall-views.cjs`.
+
+The utilization projection is regenerated; only the ruin-wall row and the already-merged #547 station-helm stale derived row are updated. No new registry IDs.
+
+## Remaining batch 3 queue
 
 3. `monorail-span` (322 tris, repeated along X): generator in `tools/build-city-assets.mjs` or the metro builder; keep the 16 m span and 7.12 m deck top. It feeds the unchanged metropolitan triangle allowances, so check the metro detail test first.
-4. `road-deck` (262 tris), `ruin-wall` (1,012 tris, chained for courts).
+4. `road-deck` (262 tris).
 
 Skipped for now: `skyport-pad`, `civic-monument`, `road-junction` and the Kharuun wildlife, which already sit above 700 tris or have medium and high variants.
 

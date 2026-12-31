@@ -71,6 +71,8 @@ Phase I (step 4) adds continuous vertical neighborhoods: dense usable boulevards
 
 Below the city the fog turns to `#4a2417` and the sun fades out. The warm-horizon, teal-zenith pair is Veyra's signature; keep it.
 
+Elyndra, Habes and Chandra Votive set their own day, dusk and night colours in `createPlanetSky` (`js/planet-sky.js`); Kharuun sets its own in `js/khscene.js`. Fog, fill light and reflections follow those colours.
+
 ## 3. Architecture and shape language
 
 | Owner | Shapes | Rules |
@@ -311,7 +313,7 @@ Keep the existing compact mobile peripheral HUD, collapsible objectives and seco
 
 | | Quality 0 (phone default) | Quality 1 | Quality 2 (desktop default) |
 |---|---|---|---|
-| Passes (code) | Direct render, no post or bloom | Post and bloom, no MSAA | Post, bloom, 4x MSAA |
+| Passes (code) | One finishing pass (haze, grade), 4x MSAA, no bloom | Post, bloom, 4x MSAA | Plus contact shading and wet reflections |
 | Sun shadow (code) | 1024 | 1024 | 2048 |
 | City detail (code) | None, radius 8 | Light, radius 10 | Full, radius 12 |
 | Materials (new) | Families by vertex data only | Plus normal or grime detail | Plus puddle mask, glass rooms |

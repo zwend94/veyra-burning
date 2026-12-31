@@ -66,10 +66,44 @@ function arch(tier=0) {
 }
 
 function ruinWall() {
-  const k=kit('ruin-wall','Reach broken wall',113),{p,wall,rnd,stone}=k;
-  wall(-4,4,-.5,.5,0,6,.5,4);
+  const k=kit('ruin-wall','Reach broken wall',113),{p,rnd,stone}=k;
+  // Keep the original deterministic courses, missing bricks and bevels, but
+  // distinguish surviving cut faces with narrow carved bands and fractured
+  // stone facets.  The same random draws preserve every original rubble block.
+  for(let c=0;c<6;c++){
+    let x=-4;const y=c*.5;
+    while(x<3.95){
+      const len=Math.min(4-x,1+rnd()*1.3+(c%2?.3:0));
+      const gone=c>=2&&rnd()<(c-2+1)/5.2;
+      if(!gone){
+        const z0=-.5+rnd()*.06,z1=.5-rnd()*.06,col=stone();
+        p.box(x+.015,x+len-.015,y,y+.48,z0,z1,col,{bevel:.05,open:['-y']});
+        if(len>.8)for(const f of [-1,1]){
+          const z=f>0?z1+.009:z0-.009;
+          // Inset-looking chisel courses, bounded to the flat bevel face.
+          const a=x+.15,b=x+len-.15;
+          // Single outward-facing face per side; no duplicate backfaces.
+          const face=(a,b,c,d,colour)=>f>0?p.quad(a,b,c,d,colour):p.quad(d,c,b,a,colour);
+          face([a,y+.11,z],[b,y+.11,z],[b,y+.16,z],[a,y+.16,z],mix(col,DARK,.57));
+          face([a,y+.17,z],[b,y+.17,z],[b,y+.20,z],[a,y+.20,z],mix(col,LIGHT,.72));
+          if(c%2===0)face([b-.25,y+.24,z],[b-.08,y+.24,z],[b-.19,y+.38,z],[b-.32,y+.38,z],mix(col,STONE_C,.72));
+        }
+      }
+      x+=len;
+    }
+  }
   p.box(-4.2,-3.4,0,3.4,-.65,.65,STONE_C,{bevel:.14,open:['-y']});
   p.box(-4.3,-3.3,3.4,3.75,-.75,.75,RUSTLESS,{bevel:.08,bucket:METAL});
+  // Surviving terminal pier: stacked footings and rustless vertical joinery
+  // sit on the original stone instead of creating a separate loose object.
+  for(const f of [-1,1]){
+    const z=(a,b)=>f>0?[a,b]:[-b,-a];
+    for(const [y0,y1,a,b,w,col] of [[.12,.43,.57,.9,.76,STONE_C],[.43,.66,.57,.8,.67,LIGHT],[.66,2.91,.59,.73,.46,STONE_B],[2.91,3.22,.58,.83,.66,LIGHT]]){
+      const [z0,z1]=z(a,b);p.box(-3.8-w/2,-3.8+w/2,y0,y1,z0,z1,col,{bevel:.045});
+    }
+    const [z0,z1]=z(.72,.81);p.box(-3.88,-3.72,.75,2.85,z0,z1,RUSTLESS,{bevel:.025,bucket:METAL});
+    for(const y of [.88,2.72]){const [a,b]=z(.80,.87);p.box(-3.96,-3.64,y,y+.12,a,b,DARK,{bevel:.025,bucket:METAL});}
+  }
   // Fallen blocks and drifted sand along the foot.
   for(let i=0;i<9;i++){const x=-3+rnd()*7,z=(rnd()<.5?-1:1)*(.8+rnd()*.9),s=.2+rnd()*.35;p.box(x-s,x+s,0,s*1.1,z-s*.7,z+s*.7,stone(),{bevel:s*.35,open:['-y']});}
   for(const z of [-.5,.5])p.quad([-3.3,.02,z+(z>0?.9:-.9)],[3.9,.02,z+(z>0?.7:-.7)],[3.6,.3,z],[-3,.45,z],SAND,{both:true});
