@@ -1,10 +1,20 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## The Long Lane: galactic narrative conversion, draft PR #588, 2026-12-31
+
+Branch `claude/confident-davinci-mrbm7c`. Owner programme: one playable saga after the Convergence, built from sixteen roadmap campaigns. Authority for chronology, cast, authoring rules, the register of existing content and which books are written: [GALACTIC_SAGA.md](docs/GALACTIC_SAGA.md). Engine: `js/campaign-kit.js` (step verbs), `js/saga-books.js` (contract), `js/saga-state.js` (optional `flags.saga`), `js/saga.js` (runtime; `WRITTEN` lists the books a player can open). Local campaigns are retained and never required. No zone, asset or dependency is added. Shared files touched: `js/missions.js` (wiring only), `js/mission-presentation.js`, `tests/suite.cjs`, `tools/ci-plan.cjs`.
+
+All thirteen modules authored on this branch. VIII (23 steps) and IX (25 steps) pass the native every-answer reader, including persistent choices; browser acceptance of those two books is outstanding.
+
+**Integrating it, and everything left to do:** [Long Lane handoff](docs/handoffs/LONG_LANE_HANDOFF.md).
+
+**To add a book:** write `js/saga-<id>.js`, pass `node tests/saga.mjs <id>` and `node tests/saga.cjs <id>`, then add its id to `WRITTEN` and to the list in `tests/suite.cjs`, and update the status table. Evidence: [QA](QA_REPORT.md#the-long-lane--pr-588-2026-12-31).
+
 ## Capital ships at war, 2026-12-31
 
-Branch `claude/nice-noether-urx68y`, PR #591 ready for review, not merged or deployed. Moving capital ships with live windows, capital battles, fighter wings, owned escorts, boarding, defended orbits and eight fleet actions, joined to the shared warfare record at Veyra and Habes. [Design, limits and lessons](docs/CAPITAL_SHIPS.md#fleet-command), [orbits and actions](docs/FLEET_ORBIT.md#orbital-defence-and-fleet-actions), [evidence](QA_REPORT.md#capital-ships-at-war--2026-12-31).
+Branch `claude/nice-noether-urx68y`, PR #591 merged into main; production evidence tracked separately. Moving capital ships with live windows, capital battles, fighter wings, owned escorts, boarding, defended orbits and eight fleet actions, joined to the shared warfare record at Veyra and Habes. [Design, limits and lessons](docs/CAPITAL_SHIPS.md#fleet-command), [orbits and actions](docs/FLEET_ORBIT.md#orbital-defence-and-fleet-actions), [evidence](QA_REPORT.md#capital-ships-at-war--2026-12-31).
 
-- **Before merging:** exact-head technical gates, all review corrections and acceptance. Owner approved post-release difficulty/pricing playtest on Dec 31. #589 remains separately Claude-owned; reconcile its overlapping runtime only after review.
+- **Release status:** owner approved post-release difficulty/pricing playtest on Dec 31. #589 is separately owned; reconcile its overlapping runtime only after review.
 - **Next:** use your own flagship and wings inside Hold the Waterline; author the blockade, reinforcement and combined templates; on-foot boarding; a pad button for the Fleet menu; physical phones.
 
 ## Buildings and interiors batch 2: orbital station interiors, PR #562, 2026-12-31

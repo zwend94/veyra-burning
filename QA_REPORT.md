@@ -1,3 +1,25 @@
+## The Long Lane — PR #588, 2026-12-31
+
+VIII and IX takeover: `node tests/saga.mjs clock`, `node tests/saga.mjs heirs`, and the full native reader passed (all 13 post-Convergence books, 51 chapters, 296 declared steps). VIII exercises every answer over four readings; IX over six. This is deterministic source-level evidence, not rendered or natural gameplay acceptance. Both books have registered desktop route fixtures; IX has a third ending fixture.
+
+Campaign actor lifecycle: the campaign kit now removes mounted figures, releases owned blade/streamed figure resources through the existing prologue helper, and disposes only a per-instance animated cloth clone when present. Eight real Three.js synthetic cloth-rig mount/release cycles pass, including repeat release, exactly eight cloth disposal events and eight witnessed lease releases; the surviving cached head geometry and material receive zero disposal events. The mock lease does not measure actual GLB/GPU residency. Existing exact combined software Chromium attempts timed out before gameplay at the briefing click and page navigation; those are not passes. Earlier unreconciled Clock chapter 1 completed via the staged browser fixture, but is not exact combined acceptance.
+
+Software Chromium and Node only. Browser playthroughs teleport between marks and strike enemies directly: they prove logic, placement, saves and that every person can be reached, not the feel of flight or combat. No physical device.
+
+- `tests/saga.mjs`: 13-book contract, saved record and damage handling, every answer of every written book, and the register (112 existing missions with a disposition, 273 catalogue campaigns with a place).
+- `tests/saga.cjs <book> [0|1|2]`: each written book from its giver to its ending in the running game, once with a reload in the middle. Written books are in the [status table](docs/GALACTIC_SAGA.md#status).
+- `tests/saga.cjs <shelf book> late`: a shelf book opened after *A Different Medium*, when Corrin is missing and Iva has the book. Played for all five.
+- `tests/saga.cjs <shelf book> after`: the same after *The Lamp Line*, when he is gone for good. Played for `lastlamps`, `roads` and `seat`.
+- `tests/saga-places.cjs`: 359 surveyed standing points and flight spots are level, clear and outside every planet's entry sphere.
+
+**Defect found: `tests/convergence.cjs` failed on main in both variants.** Symptom: stuck at "Return to Odessa with Kip's recording". Cause: #552 reworded the objective from "Tell Odessa" and the test matched the old words; it did not run on that change. Reproduced on an untouched checkout of main, then the matcher was corrected. Check: when an objective in `js/convergence-script.js` changes, run `node tests/convergence.cjs` as well as the Node test.
+
+**Test defect found: answers never played.** Symptom: `saga.cjs seat 2` ended as `sat`, not `empty`. Cause: the reader skips menu exits by their first word, and so skipped every real answer that begins with "Leave". Fixed by matching the menu exit exactly. Check: the last line of each playthrough compares the ending reached with the ending asked for; do the same for any new reader.
+
+**Dialogue pass defects.** Symptom: characters spoke stiffly, a few lines said the opposite of the original, and `convergence-witness.cjs` failed. Cause: the rewrite expanded 170 contractions, worked line by line, and reworded two sentences that test listens for. Fixed in the text; no test was changed. Check: read every changed line against the old one, and run all three witness answers.
+
+**CI silent on a conflicting pull request.** Symptom: no check runs after `886c0011`. Cause: GitHub does not run pull request checks while the branch conflicts with main. Check `mergeable_state` when checks are missing, and merge main.
+
 ## Capital ships at war — 2026-12-31
 
 Local evidence on the branch merged with `main` at the Waterline release (#587). Software Chromium (SwiftShader); no physical device or hardware GPU. [Desktop views](docs/asset-fidelity/fleet/desktop.jpg), [phone views](docs/asset-fidelity/fleet/phone.jpg).

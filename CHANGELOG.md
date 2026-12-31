@@ -3,6 +3,13 @@
 
 # Changelog
 
+## Unreleased: The Long Lane
+- A new saga opens after the Convergence. Its books are offered by people in the city, listed in the journal, and can be played in any order their own story allows. Nothing else is locked by them.
+- The main line so far: *Lantern Section* (Odessa), *The Kindest Fleet* (Envoy Quellan), *An Unlicensed Lesson* (Oriel), *A Different Medium* (Odessa), *The Kept Company* (Purser Ames) and *The Lamp Line* (Odessa), *Houses Outside the Clock* (Brannik) and *What a Place Inherits* (Ngozi).
+- Five old books on Corrin Rael's shelf, each played where it happened: *The Council of Empty Rooms*, *Shift of Borrowed Names*, *The Last Lamps*, *The Long Road Has Two Sides* and *The Last Named Seat*.
+- The Convergence is rewritten as the saga's opening. Its steps, answers and rewards are unchanged.
+- What you decide is remembered by later books. Old saves keep working.
+
 ## Unreleased: capital ships at war
 - Your capital ship now really moves through the orbit. The bridge glass and room windows show what is outside, and you can steer from the bridge, from outside or from overhead (V).
 - Leave the wheel at any time: she keeps her course, or keeps fighting, while you walk the decks, launch in your own ship, and land back aboard.
