@@ -1,20 +1,26 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
-## The Long Lane: galactic narrative conversion, draft PR #588, 2026-12-31
+## The Long Lane: merged PR #588, 2026-12-31
 
 Branch `claude/confident-davinci-mrbm7c`. Owner programme: one playable saga after the Convergence, built from sixteen roadmap campaigns. Authority for chronology, cast, authoring rules, the register of existing content and which books are written: [GALACTIC_SAGA.md](docs/GALACTIC_SAGA.md). Engine: `js/campaign-kit.js` (step verbs), `js/saga-books.js` (contract), `js/saga-state.js` (optional `flags.saga`), `js/saga.js` (runtime; `WRITTEN` lists the books a player can open). Local campaigns are retained and never required. No zone, asset or dependency is added. Shared files touched: `js/missions.js` (wiring only), `js/mission-presentation.js`, `tests/suite.cjs`, `tools/ci-plan.cjs`.
 
-All thirteen modules authored on this branch. VIII (23 steps) and IX (25 steps) pass the native every-answer reader, including persistent choices; browser acceptance of those two books is outstanding.
+All thirteen modules merged at `517d7400`; Vercel READY at the same SHA and deployed saga/Convergence files match. Native 51 chapters/296 steps, staged Heirs 0 with mid-book Continue and Clock 1 passed (the Clock log was lost on cloud restart after process exit 0). Actual touch mission entry passed; touch reload timed out during boot. Physical-device, natural combat/travel, fuller editorial and visual review remain open.
 
 **Integrating it, and everything left to do:** [Long Lane handoff](docs/handoffs/LONG_LANE_HANDOFF.md).
 
 **To add a book:** write `js/saga-<id>.js`, pass `node tests/saga.mjs <id>` and `node tests/saga.cjs <id>`, then add its id to `WRITTEN` and to the list in `tests/suite.cjs`, and update the status table. Evidence: [QA](QA_REPORT.md#the-long-lane--pr-588-2026-12-31).
 
+## Accessible towers and The Spires of Dominion, PR #590, 2026-12-31
+
+Branch `claude/kind-thompson-joqpzd`, PR #590, reconciled with #591 and #588. Owner transferred implementation and narrative to Dot; source fidelity anchored in Jedi Twilight. Two walk-in Legation towers, ten floors, a stealth watch, reusable mission hooks and a side operation from Envoy Quellan. Implemented and locally verified on the quiet route; **not** merged or deployed. Shared files touched: `js/interiors.js`, `js/main.js`, `js/missions.js`, `js/metro-plan.js`, `tests/suite.cjs`.
+
+**Next:** exact combined CI, finish independent desktop after the successful mid-mission Continue, timed human play (30–45 minute target unproven), ordinary alarm/alternative routes and physical devices. Native all four endings, persistence and real repeatable tea trade/delivery verified; scoped prior phone route passed. Full list: [still to do](docs/TOWERS.md#still-to-do); [evidence](QA_REPORT.md#the-spires-of-dominion--pr-590-2026-12-31).
+
 ## Capital ships at war, 2026-12-31
 
-Branch `claude/nice-noether-urx68y`, PR #591 merged into main; production evidence tracked separately. Moving capital ships with live windows, capital battles, fighter wings, owned escorts, boarding, defended orbits and eight fleet actions, joined to the shared warfare record at Veyra and Habes. [Design, limits and lessons](docs/CAPITAL_SHIPS.md#fleet-command), [orbits and actions](docs/FLEET_ORBIT.md#orbital-defence-and-fleet-actions), [evidence](QA_REPORT.md#capital-ships-at-war--2026-12-31).
+PR #591 merged `a105cf64`; production READY and entire tested tree matches. Moving capital ships with live windows, capital battles, fighter wings, owned escorts, boarding, defended orbits and eight fleet actions, joined to the shared warfare record at Veyra and Habes. [Design, limits and lessons](docs/CAPITAL_SHIPS.md#fleet-command), [orbits and actions](docs/FLEET_ORBIT.md#orbital-defence-and-fleet-actions), [evidence](QA_REPORT.md#capital-ships-at-war--2026-12-31).
 
-- **Release status:** owner approved post-release difficulty/pricing playtest on Dec 31. #589 is separately owned; reconcile its overlapping runtime only after review.
+- **Release acceptance:** exact hosted CI, corrected native review and final unchanged phone fleet-load passed. Owner approved post-release difficulty/pricing playtest on Dec 31. #589 remains separately Claude-owned; reconcile its overlapping runtime only after review.
 - **Next:** use your own flagship and wings inside Hold the Waterline; author the blockade, reinforcement and combined templates; on-foot boarding; a pad button for the Fleet menu; physical phones.
 
 ## Buildings and interiors batch 2: orbital station interiors, PR #562, 2026-12-31
