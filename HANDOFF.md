@@ -659,7 +659,7 @@ Starfighter catalogue: Rill and Saltfin are Tier I, Lanternwing and Quarry Tier 
 
 ## Fleet integration candidate
 
-Review #602, then #603 and #606. #604 and #605 build independently on main. The combined `codex/fleet-systems-acceptance` candidate incorporates them with Waterline ground relief and gunship support now on main in #599–600 and the fleet-packing increment from #601. The latest reconciled runtime is `7c4a8469` with the focused browser fixture at `d7a666b1`. The full-route browser checkpoint uses `41451335`. Dot retains merge and deployment authority.
+Review #602, then #603 and #606. #604 and #605 build independently on main. The combined `codex/fleet-systems-acceptance` candidate incorporates them with Waterline ground relief, gunship support and packed fleet shells now on main in #599–601. The latest reconciled runtime is `7c4a8469` with the focused browser fixture at `d7a666b1`. The full-route browser checkpoint uses `41451335`. Dot retains merge and deployment authority.
 
 Warden Hadda Roun offers Hold the Waterline at the well in Ashwater after the Dry Line milestone. The existing bridge dispatch also starts the operation. Fleet playtest launches at Cinder Dock through `/?playtest=fleet`; the test bank is separate from ordinary campaigns. All eight new craft are stocked at Cinder, and the Squadron sheet can assign them to eligible owned hulls. Individual AI pilots can launch in a quiet orbit, divert to another surviving carrier and recover without changing aircraft identity. Personal docking uses the selected flagship’s walkable flight deck.
 
