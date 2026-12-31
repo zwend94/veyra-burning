@@ -18,7 +18,10 @@ export default K => {
       ['Alis Denn', 'Night freight stops the day nobody trusts a lane, and the outer stations have eleven days of filters left on the shelf. So here is what I have. One tender, which is mine. No money. Four pilots every other wing turned down, and I want you to fly lead over them.', 'Why did every other wing turn them down?'],
       ['Alis Denn', 'Go and ask them, then. But hear this first. I do not sign anyone off as fit when they are not, not for my oldest friend and not for a good story. I have lost two friends over that. I would rather not lose a third to you.', 'I will try not to give you a reason.'],
       ['Alis Denn', 'You read a clerk’s name out at the public table, in front of the whole city. I thought that was hard on her. I also thought, here is a pilot who does not flinch when a signature costs somebody.', 'She knew what she was signing up for. So did I.', { 'cv.witness': 'public' }],
-      ['Alis Denn', 'You kept that clerk’s name off the record. I noticed, and I noticed you did not tell anyone you had done it. I like that. I also like to know where a person’s line is before they cross it, so I will show you where mine is.', 'Then show me. I would rather know now.', { 'cv.witness': ['limited', 'hidden'] }]],
+      ['Alis Denn', 'You kept that clerk’s name off the public record. People here still talk about the evidence you brought in. I like that they can do that without making her the story. I also like to know where a person’s line is before they cross it, so I will show you where mine is.', 'Then show me. I would rather know now.', { 'cv.witness': ['limited', 'hidden'] }]],
+    wreckReports: [
+      ['Zenith dispatch', 'Three wreck reports. Three different pilots drew the same approach by hand. Each marked the lamp before the turning point; wreck teams found all three hulls beyond it.', 'So the lamp gave them a turn they could not make.'],
+      ['Zenith dispatch', 'Next scheduled night freight: eleven days of filter stock at the receiving stations. Until a wing checks the bearings, the dispatcher will hold the shipment at Zenith.', 'I will get Alis a crew that can check the lane.']],
     lio: [
       ['Lio Fenn', 'Hi! Sorry, you had not asked. I am Lio. I came two days early because the barracks gave my bunk to somebody who did not wash out. Do not tell Alis I said that.', 'What did you wash out for?'],
       ['Lio Fenn', 'Talking, mostly. On the channel. An instructor said I would talk my way through my own collision. I only do it so people know where I am. If I go quiet, that is when you start worrying. Pear drop? They are the last of the pears, so have the good one.', [['Yes, one', 'Keep the wrapper. They crackle on the handset, so the others know it is me.', 'That is useful.'], ['Not before flying', 'Very proper. Alis likes proper. I will keep the green one for you.', 'Keep it safe.']]]],
@@ -178,11 +181,17 @@ export default K => {
   return {
     script: T,
     offer: [
-      ['Odessa', 'You remember Kip saying the lanes were clean coming in from the Drift? Three ships have gone onto rocks since. One of them was carrying parts of mine, and that is how I came to care.', 'Who is asking for me?'],
+      ['Odessa', 'Three ships have gone onto rocks since the New Hope came in. One was carrying filters, same kind those lower decks needed. The outer stations are running through their spares while Zenith holds the next shipment.', 'Who is asking for me?'],
+      ['Odessa', 'The Common Passage inspectors can read the wreck reports at every port. They can see the same lamp in all three, but nobody on that watch has a tender to go and look at it.', 'Who has a tender?', { 'cv.ending': 'charter' }],
+      ['Odessa', 'Three of the local tables have sent bearings, and none uses the same mark for the turn. Someone has to fly it and show them where the hulls actually went down.', 'Who can fly it?', { 'cv.ending': 'tables' }],
+      ['Odessa', 'The compact still guarantees those ships a berth and a repair. The clock is running on that promise, and a berth does a fat lot of good if you stick on a rock two hours out.', 'Who can get them in?', { 'cv.ending': 'service' }],
+      ['Odessa', 'The stewards fitted those lamps themselves. Someone has put three wrecks in the complaints book, under the same serial number. The tender should carry a second set of eyes.', 'Whose eyes?', { 'cv.ending': 'stewards' }],
+      ['Odessa', 'Halden is still taking ships whose papers are wrong. Bless those desks, but a desk cannot go out in the dark. The freight houses will not pay a rescue wing without a signed agreement.', 'Who will go anyway?', { 'cv.ending': 'open' }],
       ['Odessa', 'Alis Denn, up at the Zenith. She has been retiring since before you were born. She has a tender and four people nobody else would take, and she does not flatter anybody. I told her you might be difficult, and she perked right up.', 'I will go and meet her.']],
     chapters: [
       () => [
-        gather('Meet Alis Denn and the first of her four on the Zenith deck', 'space', [alis(zen(0), T.alis), lio(zen(2), T.lio)]),
+        gather('Meet Alis and Lio and check the wreck reports on the Zenith deck', 'space',
+          [alis(zen(0), T.alis), doc('Wreck reports', zen(1), T.wreckReports), lio(zen(2), T.lio)]),
         gather('Find Mera Pacht at Cinder Dock, checking a weld for the third time', 'space', [mera(at('space', 'cinder', 0), T.mera)]),
         gather('Find Tova Hern at the Tether Spire, who keeps the count her own way', 'city', [tova(at('city', 'tether', 0), T.tova)]),
         gather('Find Perr Voss in the Anchorage, where he is apologising to a lamp', 'city', [perr(at('city', 'anchorage', 0), T.lampman)]),
