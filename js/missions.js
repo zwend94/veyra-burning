@@ -650,7 +650,7 @@ const JOBS = {
   mine(r) {
     const seed = Math.floor(r() * 1e6);
     return { title: 'Belt mining', reward: worth(220, 1800), desc: 'Crack four marked rocks in the Karrow Belt.',
-      steps: () => [interact('Crack the marked rocks', { zone: 'space', label: 'Crack rock', r: 40, times: 4, at: i => scatter(seed, posOf('belt'), i, 700) })] };
+      steps: () => [interact('Crack the marked rocks', { zone: 'space', label: 'Crack rock', r: 40, times: 4, at: i => G.api.clearMark(scatter(seed, posOf('belt'), i, 700)) })] };
   },
   salvage(r) {
     const seed = Math.floor(r() * 1e6);

@@ -371,9 +371,25 @@ export function initDeepLevels() {
     const at = top.spots.spawn || top, list = top.links ? reachable(top) : top.nodes || [];
     const near = list.filter(n => { const d = Math.hypot(n[0] - at.x, n[2] - at.z); return d > 8 && d < 45 && G.handles.every(h => h.pos.distanceTo(V3(...n)) > 5) && tops.every(t => t.distanceTo(V3(...n)) > 6); })
       .sort((a, b) => Math.hypot(a[0] - at.x, a[2] - at.z) - Math.hypot(b[0] - at.x, b[2] - at.z))[0] || [at.x + 6, at.y, at.z + 6];
-    const hi = V3(...near); tops.push(hi); frame(hi.x, hi.y, hi.z); tile.spots['top_' + did] = { x: hi.x, y: hi.y, z: hi.z };
+    // The Halden pad is itself a walk node. Anchor this door to Odessa's bay
+    // instead of selecting the node nearest the pad; preserve the other lifts.
+    const odessa = did === 'halden' && top.npcs.find(n => n.id === 'odessa');
+    let hi = V3(...near);
+    if (odessa) {
+      const c = Math.cos(odessa.yaw), s = Math.sin(odessa.yaw);
+      const x = odessa.x - (c + 7 * s), z = odessa.z - (-s + 7 * c);
+      hi = V3(x - 18 * c, odessa.y, z + 18 * s);
+      const label = sign('STILLWATER', 2.8, '#9dff5a');
+      label.position.set(hi.x, hi.y + 3.45, hi.z - 1.08); roots.city.add(label);
+      // The two frame posts are solid; the entrance and arrival stay clear.
+      for (const dx of [-1.5, 1.5]) {
+        const box = { x0: hi.x + dx - .09, x1: hi.x + dx + .09, y0: hi.y, y1: hi.y + 3.2, z0: hi.z - 1.29, z1: hi.z - 1.11 };
+        addProvider('city', (x, z, r, out) => { if (Math.abs(x - hi.x) < r + 2 && Math.abs(z - hi.z) < r + 2) out.push(box); });
+      }
+    }
+    tops.push(hi); frame(hi.x, hi.y, hi.z); tile.spots['top_' + did] = { x: hi.x, y: hi.y, z: hi.z };
     const ends = [{ pl: tile, front: V3(s.x, s.y, s.z), ox, oz }, { pl: top, front: hi, ox: 0, oz: 1 }];
-    ends.forEach((e, i) => G.handles.push({ get zone() { return G.mode === 'foot' ? 'city' : ''; }, pos: e.front, r: 2.6, label: i ? down : up, lift: 0x9dff5a, peer: ends[1 - i].front, kind: 'lift', f: () => { if (G.heat >= 1) return ui.toast('The lift is held while a patrol is looking for you', 'bad'); audio.sfx('dock'); goto(ends[1 - i]); }, remove() { } }));
+    ends.forEach((e, i) => G.handles.push({ get zone() { return G.mode === 'foot' ? 'city' : ''; }, pos: e.front, r: 2.6, noBoard: did === 'halden' && i === 1, label: i ? down : up, lift: 0x9dff5a, peer: ends[1 - i].front, kind: 'lift', f: () => { if (G.heat >= 1) return ui.toast('The lift is held while a patrol is looking for you', 'bad'); audio.sfx('dock'); goto(ends[1 - i]); }, remove() { } }));
   }
   roots.city.add(K.build({ cast: false }));
   const E = place('stillwater'); if (!E) return;

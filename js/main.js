@@ -16,7 +16,7 @@ import { createHaldenSanctuary, sanctuaryMap } from './halden-sanctuary.js';
 import { syncContracts, openContracts } from './contracts.js';
 import { openPhoto } from './photo.js';
 import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from './city.js';
-import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, caps, CAPS, BELT, killCap, reviveCap, PC, PR, fleetDetail } from './space.js';
+import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, caps, CAPS, BELT, killCap, reviveCap, clearMark, PC, PR, fleetDetail } from './space.js';
 import { deck } from './capital-frame.js';
 import { createBridgeView } from './capital-viewport.js';
 import { tierLabel } from './capital-command.js';
@@ -274,6 +274,7 @@ G.api = {
   ringSet(pts) { const r = { next: 0, done: false, m: pts.map((p, i) => { const m = new THREE.Mesh(ringG, i ? ringM2 : ringM); m.position.copy(p); m.lookAt(pts[(i + 1) % pts.length]); if (i === pts.length - 1 && i) m.lookAt(pts[i - 1]); scene.add(m); return m; }), pts, remove() { r.m.forEach(m => m.removeFromParent()); rings = rings.filter(q => q !== r); } }; rings.push(r); return r; },
   touch: () => inp.touch, padAt, contracts: openContracts, npcPos: id => G.npcs[id]?.pos || null, spot(name) { for (const id of ['halden', 'court', 'sump', 'meridian', 'patience', 'cinder', 'hollow', 'anchorage', 'foundry', 'pier', ...ALOFT.map(a => a.id), 'silt', 'deeps', 'sumpward', 'cross', 'stillwater', 'footings']) { const s = place(id)?.spots?.[name]; if (s) return V3(s.x, s.y, s.z); } return null; },
   interact(o) { const h = { ...o, pos: V3().copy(o.pos), remove() { const i = G.handles.indexOf(h); if (i >= 0) G.handles.splice(i, 1); } }; G.handles.push(h); return h; },
+  clearMark,
   capital(id) {
     const found = findOrbitalCapital(id, G.zone);
     if (!found) return null;

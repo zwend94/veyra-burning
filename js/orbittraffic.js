@@ -1,5 +1,6 @@
-// Orbit life, all visual: civil lanes between the upper air and the stations, a holding queue at Cinder Dock,
-// Dominion patrol pairs on fixed loops, a far moon and the Spindle, a space elevator. Only the Spindle collides.
+// Orbit life: civil lanes between the upper air and the stations, a holding queue at Cinder Dock,
+// Dominion patrol pairs on fixed loops, a far moon and the Spindle, a space elevator. The Spindle and lane hulls collide.
+import { hullBoxes, newBoxes } from './hull-boxes.js';
 import { THREE, V3, mats, Kit, smooth } from './core.js';
 import { roots, addProvider } from './world.js';
 import { buildShip } from './ships.js';
@@ -50,7 +51,13 @@ export function layout(caps, PC, PR, BELT) {
 // Instanced pool of one ship type: every frame each actor claims the next instance
 function pool(type, n) {
   const ims = []; buildShip(type).traverse(m => { if (!m.isMesh) return; const im = new THREE.InstancedMesh(m.geometry, m.material, n); im.frustumCulled = false; im.castShadow = im.receiveShadow = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.count = 0; root.add(im); ims.push(im); });
-  return { ims, n, i: 0 };
+  const bounds = new THREE.Box3(); for (const im of ims) { im.geometry.computeBoundingBox(); bounds.union(im.geometry.boundingBox); }
+  return { ims, n, i: 0, bounds };
+}
+// Lane hulls are solid once full size; near the ports they are still growing or shrinking and stay passable
+const solidHulls = []; let solidCount = 0;
+function makeSolid(bounds) {
+  const boxes = hullBoxes(bounds, M.elements, solidHulls[solidCount] ||= newBoxes()); solidCount++; return boxes;
 }
 function put(P, pos, dir, k) {
   if (P.i >= P.n || k < .02) return; const up = Math.abs(dir.y) > .97 ? ZZ : UP;
@@ -78,6 +85,10 @@ export function buildOrbit({ caps, PC, PR, BELT, sun }) {
   const moon = new THREE.Mesh(new THREE.SphereGeometry(5200, 48, 32), new THREE.ShaderMaterial({ uniforms: { uSun: sun }, vertexShader: MOON_V, fragmentShader: MOON_F }));
   moon.position.set(-30000, 24000, -80000); moon.frustumCulled = false; root.add(moon);
   spindle();
+  solidCount = 0;
+  addProvider('space', (x, z, r, out) => {
+    for (let i = 0; i < solidCount; i++) { const h = solidHulls[i]; if (Math.abs(x - (h[1].x0 + h[1].x1) / 2) < 120 + r && Math.abs(z - (h[1].z0 + h[1].z1) / 2) < 120 + r) for (const b of h) out.push(b); }
+  });
 }
 // The Spindle: a tether from the surface to a hub with a counterweight above, climber cars riding it
 function spindle() {
@@ -96,11 +107,14 @@ function spindle() {
 }
 export function updateOrbit(dt) {
   if (!lay) return; clock += dt;
+  solidCount = 0;
   for (const a of actors) {
     const { l } = a; a.u = (a.u + a.sp * dt / l.len) % 1; const u = a.back ? 1 - a.u : a.u;
     along(l.path, u, false); if (a.back) t.negate();
     p.addScaledVector(a.w, Math.sin(Math.PI * u));
-    put(a.P, p, t, (l.fa ? smooth(0, .06, u) : 1) * (l.fb ? smooth(1, .94, u) : 1));
+    const grown = (l.fa ? smooth(0, .06, u) : 1) * (l.fb ? smooth(1, .94, u) : 1), before = a.P.i;
+    put(a.P, p, t, grown);
+    if (grown > .99 && a.P.i > before) makeSolid(a.P.bounds);
   }
   const Q = lay.queue, k = clock / 24, base = Math.floor(k), f = smooth(.7, 1, k - base), lin = k - base;
   for (let i = 0; i < Q.n; i++) {
@@ -112,7 +126,7 @@ export function updateOrbit(dt) {
   }
   for (let r = 0; r < lay.patrols.length; r++) {
     const R = lay.patrols[r], u = (clock * 70 / R.len + r * .31) % 1;
-    for (let w = 0; w < 2; w++) { const v = (u - w * 45 / R.len + 1) % 1; along(R.path, v, true); if (w) p.addScaledVector(s.crossVectors(t, UP).normalize(), 34).y -= 8; put(D, p, t, 1); }
+    for (let w = 0; w < 2; w++) { const v = (u - w * 45 / R.len + 1) % 1; along(R.path, v, true); if (w) p.addScaledVector(s.crossVectors(t, UP).normalize(), 34).y -= 8; const before = D.i; put(D, p, t, 1); if (D.i > before) makeSolid(D.bounds); }
   }
   const C = climbers, H = SPINDLE.y - 75 - (SPINDLE.foot + 400);
   for (let i = 0; i < C.n; i++) { const ph = (clock * 38 / H + i / C.n) % 2, h = ph < 1 ? ph : 2 - ph; M.makeTranslation(SPINDLE.x + (i % 2 ? 7 : -7), SPINDLE.foot + 400 + h * H, SPINDLE.z); for (const im of C.ims) im.setMatrixAt(i, M); }
