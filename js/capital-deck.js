@@ -127,9 +127,12 @@ export function buildDeck(S, dock, plan, P) {
   const FURNISH = {
     bridge({ half, a, b }) {
       // forward window on the end wall, helm and navigation either side of the command dais
-      glow(0, 7, a + .3, half * 1.6, 7, .2, SCREEN, 1.15);
-      for (let x = -half * .75; x <= half * .75; x += 4.5) { vis(x, 7, a + .45, .25, 7.1, .3, P.t); glow(x + 2, 4.4, a + .6, 1.4, .16, .14, accent); }
-      for (let i = 0; i < 30; i++) glow((r() - .5) * half * 1.5, 4.6 + r() * 4.6, a + .45, .12, .12, .06, 0xdfefff, 1.8);
+      // The fit-out now supplies the low-sill live aperture and its complete
+      // structural frame. Keep a dark glass fallback behind its stencil plane,
+      // not floating legacy mullions or strips in front of the new window.
+      glow(0, 5.3, a + .3, half * 1.6, 8.4, .2, SCREEN, 1.15);
+      // Preserve the seeded decoration stream used by the rest of the room.
+      for (let i = 0; i < 30; i++) { r(); r(); }
       for (const s of [-1, 1]) {
         console_(s * 13.6, a + 15, 3, 6); console_(s * (half - 4), a + 6, 6, 2.6); console_(s * (half - 4), a + 28, 3, 7);
         seat(s * (half - 7), a + 6, P.t); seat(s * (half - 7), a + 28, P.t); seat(s * 7, a + 9, P.a);
