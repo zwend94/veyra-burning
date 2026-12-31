@@ -109,6 +109,7 @@ import { HUB_DESKS, HUB_LIFTS, HUB_DISTRICTS, hubNodes, hubLamps, hubLiftAllowed
 import { fountainSlip } from './first-watch.js';
 import { openZenithGames, openZenithDirectory, openZenithCoverage, openZenithExhibit } from './zenith-ui.js';
 import { planetChartRow, chartTravel, chartDirections, INDOORS, CITY_FLOOR, placeLayer, standing, placeGeo, towers, connections, walkJoins, graph, plan } from './mapdata.js';
+import { fleetPlaytest, playtestStorage, acceptsPlaytestSave, fleetPlaytestStart } from './playtest-funding.js';
 import { createSaves, stow, unstow } from './saves.js';
 import { tickBuffs, CAP, rpgState, itemCount, def as itemDef } from './rpg.js';
 import { rainMesh, updateWeather } from './weather.js';
@@ -313,7 +314,12 @@ function arrive(pl) { if (prologue.active) return; ui.banner(pl.name, pl.blurb);
 // Saves: three slots in format 2. `step` is the story checkpoint inside the chapter, `at` the time of saving
 let slot = 1, sealed = false, preludeBase = null;
 const FIELDS = ['credits', 'story', 'joined', 'flags', 'upgrades', 'cargo', 'owned', 'ship', 'paint', 'rep', 'last', 'mods', 'fleet'];
-const disk = createSaves({ ls: { getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) }, ships: VEH, title: (n, s) => prologueCheckpoint(s) ? PROLOGUE_TITLE : missions.chapter(n) });
+const fleetTesting = fleetPlaytest(location.search);
+const disk = createSaves({
+  ls: playtestStorage({ getItem: k => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) }, fleetTesting),
+  ships: VEH, accept: s => acceptsPlaytestSave(s, fleetTesting),
+  title: (n, s) => fleetTesting ? 'Fleet playtest' : prologueCheckpoint(s) ? PROLOGUE_TITLE : missions.chapter(n),
+});
 const campaignSnapshot = () => stow({ v: 2, rpgx: rpgToSave(), credits: G.credits, story: G.story, step: missions.step(), job: missions.jobState(), hstep: missions.hushStep(), joined: G.joined, flags: G.flags, upgrades: G.upgrades, cargo: G.cargo, owned: G.owned, ship: G.ship, paint: G.paint, mods: G.mods, fleet: G.fleet, rep: G.rep, last: G.last, lastZone: G.lastZone, t: env.t, heat: P.alive ? Math.round(G.heat * 100) / 100 : 0 }); // getting up again clears the wanted level, so leaving while down does too
 // Only the checkpoint is persisted from the borrowed pilot. Going back to
 // Halden (or reading this slot in an older build) always sees campaign data.
@@ -336,7 +342,7 @@ const leaving = () => { if (playing && !sealed && !disk.stale(slot)) save(); };
 addEventListener('pagehide', leaving); document.addEventListener('visibilitychange', () => { if (document.hidden) leaving(); });
 const saves = {
   slot: () => slot,
-  export() { if (playing) save(); const s = playing ? disk.check({ ...snapshot(), at: Date.now() }) : disk.read(slot); return s && { name: `veyra-burning-slot${slot}.json`, text: JSON.stringify(s, null, 1) }; },
+  export() { if (playing) save(); const s = playing ? disk.check({ ...snapshot(), at: Date.now() }) : disk.read(slot); return s && { name: `veyra-burning-${fleetTesting ? 'fleet-playtest-' : ''}slot${slot}.json`, text: JSON.stringify(s, null, 1) }; },
   import(text) {
     const s = disk.parse(text); if (!s) return false;
     disk.keep(slot); if (!disk.write(slot, s)) return 'full'; disk.setLast(slot);
@@ -344,7 +350,7 @@ const saves = {
     return true;
   },
 };
-const showTitle = () => ui.title({ canContinue: !!disk.recent(), slots: disk.list, onRestore: n => { const ok = disk.restore(n); setTimeout(showTitle, 0); return ok; }, onNew: n => begin(true, n), onPrologue: n => begin(true, n, true), onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
+const showTitle = () => ui.title({ canContinue: !!disk.recent(), slots: disk.list, onRestore: n => { const ok = disk.restore(n); setTimeout(showTitle, 0); return ok; }, onNew: n => begin(true, n), onPrologue: fleetTesting ? null : n => begin(true, n, true), fleetTesting, onContinue: () => begin(false), onLoad: n => begin(false, n), onChange: saveSet });
 const saveSet = changed => { setMaterialTier(G.quality); if (G.quality === 0 && playing && G.zone !== 'space') releaseSpaceHulls(); store.set(SET, { quality: G.quality, sens: G.sens, invert: G.invert, volume: G.volume, mapFilter: G.mapFilter, hints: G.hints !== false, aimKey: G.aimKey, anonymousMetrics: G.anonymousMetrics === true }); gameplayMetrics.consent(G.anonymousMetrics === true); audio.setVolume(G.volume); if (changed === 'quality' || G._q !== G.quality) { G._q = G.quality; view.reset(); } };
 let zoneStarted = 0;
 const zones = createZoneSession({ state: G, onError: reportWorldLoad, hooks: {
@@ -1168,13 +1174,14 @@ let startingCampaign = false;
 function begin(fresh, n, withPrologue = false) {
   if (startingCampaign) return;
   const nextSlot = n === 1 || n === 2 || n === 3 ? n : fresh ? disk.free() || disk.last() : disk.recent() || disk.last();
-  const s = !fresh && disk.read(nextSlot), sceneCheckpoint = prologueCheckpoint(s) || (fresh && withPrologue ? 'briefing' : null);
+  const testStart = fresh && fleetTesting;
+  const s = testStart ? fleetPlaytestStart() : !fresh && disk.read(nextSlot), sceneCheckpoint = prologueCheckpoint(s) || (fresh && withPrologue ? 'briefing' : null);
   // Warm Kharuun behind the briefing, but only block a checkpoint that
   // actually places the pilot on its surface. Orbit and film are independent.
   if (sceneCheckpoint === 'briefing') void zones.prepare('kharuun');
   const zone = sceneCheckpoint ? prologueRequiredZone(sceneCheckpoint) : s && savedPlace(G.places, s.last, s.lastZone)?.zone;
   audio.init(); audio.setVolume(G.volume);
-  const start = () => beginPrepared(nextSlot, s, sceneCheckpoint, fresh && withPrologue);
+  const start = () => beginPrepared(nextSlot, s, sceneCheckpoint, fresh && withPrologue, testStart);
   if (!zone) return start();
   startingCampaign = true;
   // Once the save is unpacked, only a fresh page clears it from the game. It
@@ -1185,7 +1192,7 @@ function begin(fresh, n, withPrologue = false) {
   if (typeof started?.finally !== 'function') { startingCampaign = false; return started; }
   return started.finally(() => { startingCampaign = false; });
 }
-function beginPrepared(nextSlot, s, sceneCheckpoint, newPrologue) {
+function beginPrepared(nextSlot, s, sceneCheckpoint, newPrologue, testStart) {
   campaignFilm.cancel();
   releaseApronTransit(); releaseCityTransport();
   slot = nextSlot;
@@ -1194,7 +1201,7 @@ function beginPrepared(nextSlot, s, sceneCheckpoint, newPrologue) {
   rpgFromSave(s ? s.rpgx : undefined); commerce.clean(G.flags); applyCoat();
   if (G.flags.won) { caps.meridian.alive = false; caps.meridian.group.visible = false; }
   playing = true;
-  gameplayMetrics.begin(G.anonymousMetrics === true,initialLoadingMs);
+  gameplayMetrics.begin(!fleetTesting && G.anonymousMetrics === true,initialLoadingMs);
   if (sceneCheckpoint) {
     if (newPrologue) gameplayMetrics.mission('start','prologue');
     G.last = 'halden'; G.lastZone = 'city';
@@ -1210,6 +1217,7 @@ function beginPrepared(nextSlot, s, sceneCheckpoint, newPrologue) {
     return;
   }
   startCampaign(s);
+  if (testStart) save();
 }
 function startCampaign(s, afterPrologue = false) {
   G.mode = 'foot'; G.lastZone = s?.lastZone || (afterPrologue ? 'city' : undefined);

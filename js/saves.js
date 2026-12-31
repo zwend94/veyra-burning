@@ -211,12 +211,12 @@ export function upgrade(o, ships) {
 }
 
 // ls: a localStorage; ships: the table of known hulls; title: chapter number to name
-export function createSaves({ ls, ships, title = () => null, now = Date.now }) {
+export function createSaves({ ls, ships, title = () => null, now = Date.now, accept = () => true }) {
   const observed = new Map();
   const raw = k => { try { return ls.getItem(k); } catch { return null; } };
   const put = (k, text) => { try { ls.setItem(k, text); return true; } catch { return false; } };
   const parse = text => { try { return JSON.parse(text); } catch { return null; } };
-  const check = o => upgrade(o, ships), from = k => check(parse(raw(k)));
+  const check = o => accept(o) ? upgrade(o, ships) : null, from = k => check(parse(raw(k)));
   const about = s => ({ chapter: s.story + 1, title: title(s.story, s), ...(prologueCheckpoint(s) ? { prologue: true } : {}), credits: s.credits || 0, at: s.at || 0 });
   const api = {
     check, parse: text => check(parse(text)),
@@ -235,7 +235,7 @@ export function createSaves({ ls, ships, title = () => null, now = Date.now }) {
     // A session can save only over the revision it opened or wrote. Raw
     // comparison also detects same-millisecond writes and restored backups.
     write(n, o) {
-      if (api.stale(n)) return false;
+      if (!accept(o) || api.stale(n)) return false;
       const text = JSON.stringify({ ...o, at: now() });
       if (!put(key(n), text)) return false;
       observed.set(n, text);

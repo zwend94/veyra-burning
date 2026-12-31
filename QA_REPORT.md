@@ -2174,3 +2174,7 @@ The check counts garbage the browser has not collected yet, so both versions cro
 **Globe painting.** The climb from Veyra to Chandra created 1,413 MB of short-lived memory, about 970 MB of it painting Veyra's globe. The noise functions no longer allocate, and the trip creates 561 MB. All seven painters give bit-identical output over 60,000 points. This did not settle the heap check above.
 
 **Zenith.** Exception: this adds no gameplay feature.
+
+## Dedicated fleet playtest funding
+
+Native save tests verified 10,000,000 only on a fresh test checkpoint, separate slots and backups, rejection of cross-profile saves, and persistence of normal balances. Software Chromium started at Cinder Dock, purchased an owned corvette, frigate, cruiser and carrier through the ordinary Shipyard sheet, reloaded and Continued with the spent balance. An ordinary campaign slot in the same storage retained its original credits.

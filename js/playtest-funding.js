@@ -1,32 +1,23 @@
-// Playtesting funding hotfix. FUNDING_HOTFIX is the single switch: set it to false before release and both
-// options vanish (Odessa's claim and the Zenith merchant's eligibility reset). Starting credits are separate.
-// The save flag is the only record: a save without it is eligible, a claimed save carries it.
-import { G } from './core.js';
-import { earn } from './commerce.js';
+// A dedicated fleet test campaign uses its own save bank. The budget enters
+// the economy only as a new test checkpoint, never as a repeatable reward.
+const PLAYTEST = 'fleet';
+const PREFIX = 'playtest-fleet:';
+export const FLEET_TEST_CREDITS = 10000000;
+export const fleetPlaytest = search => new URLSearchParams(search).get('playtest') === PLAYTEST;
 
-export const FUNDING_HOTFIX = true;
-export const FUNDING_AMOUNT = 1000000;
-export const FUNDING_FLAG = 'playtestFunding';
-export const FUNDING_GIVER = 'odessa';
-export const FUNDING_RESET_SHOP = 's_zenith_provisions';
-
-export const funded = () => G.flags[FUNDING_FLAG] === true;
-export const claimOffered = id => FUNDING_HOTFIX && id === FUNDING_GIVER && !funded();
-export const resetOffered = mid => FUNDING_HOTFIX && mid === FUNDING_RESET_SHOP;
-
-// Adds the funding once per save. The flag, not the menu, is what prevents a second claim.
-export function claim() {
-  if (!claimOffered(FUNDING_GIVER)) return false;
-  earn(FUNDING_AMOUNT, 'playtest');
-  G.flags[FUNDING_FLAG] = true;
-  G.api?.save?.();
-  return true;
+export function playtestStorage(storage, enabled) {
+  if (!enabled) return storage;
+  return {
+    getItem: key => storage.getItem(PREFIX + key),
+    setItem: (key, value) => storage.setItem(PREFIX + key, value),
+  };
 }
+export const acceptsPlaytestSave = (save, enabled) => (save?.flags?.playtestMode === PLAYTEST) === enabled;
 
-// Clears the flag so the save is eligible again.
-export function resetEligibility() {
-  if (!resetOffered(FUNDING_RESET_SHOP)) return false;
-  delete G.flags[FUNDING_FLAG];
-  G.api?.save?.();
-  return true;
+export function fleetPlaytestStart() {
+  return {
+    v: 2, story: 8, step: 0, credits: FLEET_TEST_CREDITS, ship: 'kestrel', owned: ['kestrel'],
+    last: 'cinder', lastZone: 'space',
+    flags: { playtestMode: PLAYTEST, orbit: 1, flown: 1, won: 1, kharuun: { step: 5, choice: 'cut' } },
+  };
 }

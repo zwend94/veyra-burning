@@ -35,7 +35,7 @@ LIST.push(['node-military-operations', 'military-operations.mjs'], ['node-kharuu
 LIST.push(['kharuun-waterline-departure-phone', 'kharuun-operation.cjs', 'phone', '240'], ['kharuun-waterline-armor-phone', 'kharuun-operation-armor.cjs', 'phone', '240'], ...['desktop','phone'].flatMap(profile => [['kharuun-waterline-air-' + profile,'kharuun-operation-air-navigation.cjs',profile,'240'],['kharuun-waterline-return-' + profile,'kharuun-operation-return.cjs',profile,'240'],['kharuun-waterline-orbit-play-' + profile,'kharuun-operation-orbit-play.cjs',profile,'300'],['kharuun-waterline-full-' + profile,'kharuun-operation-orbit-play.cjs',profile,'surface','full']]));
 LIST.push(['node-kharuun-operation-frigate', 'kharuun-operation-frigate.mjs'],
   ...['desktop', 'phone'].map(profile => ['kharuun-waterline-capital-' + profile, 'kharuun-operation-capital.cjs', profile, '240']));
-LIST.push(['node-playtest-funding', 'playtest-funding.mjs']);
+LIST.push(['node-playtest-funding', 'playtest-funding.mjs'], ['fleet-playtest', 'fleet-playtest.cjs', '', '300']);
 LIST.push(['mission-live', 'mission-live.cjs'], ['node-mission-presentation', 'mission-presentation.mjs'], ...['desktop', 'phone', 'phone-wide'].map(n => ['mission-hud-' + n, 'mission-hud.cjs', n]));
 LIST.push(['node-deeds', 'deeds.mjs'], ['node-approaches', 'approaches.mjs'], ['node-assist', 'assist.mjs'], ['node-crisis', 'crisis.mjs'], ['node-calls', 'calls.mjs'], ['depth', 'depth.cjs'], ['crisis-phone', 'crisis-phone.cjs']);
 LIST.push(['foes', 'foes.cjs'], ['node-fractured-routes', 'fractured-routes.mjs'], ['fractured-routes', 'fractured-routes.cjs'], ['node-first-watch', 'first-watch.mjs'], ['first-watch', 'first-watch.cjs'], ['first-watch-touch', 'first-watch.cjs', 'touch']);

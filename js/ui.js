@@ -903,13 +903,14 @@ function credits() {
   back.focus({ preventScroll: true });
 }
 
-function title({ canContinue, slots: list, onRestore, onNew, onPrologue, onContinue, onLoad, onChange: cb } = {}) {
+function title({ canContinue, slots: list, onRestore, onNew, onPrologue, onContinue, onLoad, fleetTesting = false, onChange: cb } = {}) {
   clear();
   if (cb) onChange = cb;
   document.body.dataset.mode = 'title'; show(hudEl, false);
   const s = open('title', { label: 'Veyra Burning' });
   const h = $('h1', '', s.el); $('span', '', h, 'Veyra'); $('span', '', h, 'Burning');
-  $('p', 'tag', s.el, 'You run cargo through Veyra’s Dominion sky. Beneath the city’s noise, there’s a quiet people call the Hush.');
+  $('p', 'tag', s.el, fleetTesting ? 'Fleet playtest · Cinder Dock · Separate test saves'
+    : 'You run cargo through Veyra’s Dominion sky. Beneath the city’s noise, there’s a quiet people call the Hush.');
   const nav = $('nav', '', s.el);
   const go = fn => () => { remove(s); fn?.(); };
   if (canContinue) {
@@ -928,7 +929,8 @@ function title({ canContinue, slots: list, onRestore, onNew, onPrologue, onConti
   } });
   const used = () => !!list?.().some(o => o.used || o.broken);
   const beginStory = onPrologue || onNew;
-  button(nav, 'Begin story', canContinue ? 'btn' : 'btn primary', () => used() ? pick('Begin story', true, beginStory) : go(() => beginStory?.(1))());
+  const startLabel = fleetTesting ? 'Start fleet playtest' : 'Begin story';
+  button(nav, startLabel, canContinue ? 'btn' : 'btn primary', () => used() ? pick(startLabel, true, beginStory) : go(() => beginStory?.(1))());
   if (list && used()) button(nav, 'Load game', 'btn', () => pick('Load game', false, onLoad));
   button(nav, 'Controls', 'btn', controls);
   button(nav, 'Settings', 'btn', () => settings());
