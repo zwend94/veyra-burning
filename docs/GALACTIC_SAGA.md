@@ -187,6 +187,10 @@ Audit of the 112 existing missions, by track. "Retain" means that the text, step
 
 Nothing is retired and nothing is relocated: every track other than the Convergence is self-contained, has its own ending and contradicts nothing above. The disconnected part was what came *after* the Convergence, which was nothing.
 
+## Zenith coverage
+
+No sandbox fixture. A book is a run of story decisions that are written once into the player's record, so a copy that records nothing would be a different thing. Where a chapter uses the Zenith, it uses the real station.
+
 ## Status
 
 | Book | Written | Read by `tests/saga.mjs` | Played in the browser |

@@ -3,6 +3,11 @@
 
 # Changelog
 
+## Unreleased: The Long Lane
+- A new saga opens after the Convergence. Its books are offered by people in the city, listed in the journal, and can be played in any order their own story allows. Nothing else is locked by them.
+- *The Council of Empty Rooms*, from Ilse Marrow: read an old book by standing where it happened. Three chapters, three endings.
+- What you decide is remembered by later books. Old saves keep working.
+
 ## Unreleased: skies, light and a finished Low setting
 - Elyndra, Habes and Chandra have real skies: sun, drifting cloud, and stars at night. Chandra shows its ring. Night on Elyndra is now night.
 - Buildings, ships and people take their fill light and reflections from the sky overhead instead of one fixed orange glow.

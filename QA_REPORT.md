@@ -1,3 +1,13 @@
+## The Long Lane — PR #588, 2026-12-31
+
+Software Chromium and Node only. Browser playthroughs teleport between marks and strike enemies directly: they prove logic, placement, saves and that every person can be reached, not the feel of flight or combat. No physical device.
+
+- `tests/saga.mjs`: 13-book contract, saved record and damage handling, every answer of every written book, and the register (112 existing missions with a disposition, 273 catalogue campaigns with a place).
+- `tests/saga.cjs <book> [0|1|2]`: each written book from its giver to its ending in the running game, once with a reload in the middle. Written books are in the [status table](docs/GALACTIC_SAGA.md#status).
+- `tests/saga-places.cjs`: 359 surveyed standing points and flight spots are level, clear and outside every planet's entry sphere.
+
+**Defect found: `tests/convergence.cjs` failed on main in both variants.** Symptom: stuck at "Return to Odessa with Kip's recording". Cause: #552 reworded the objective from "Tell Odessa" and the test matched the old words; it did not run on that change. Reproduced on an untouched checkout of main, then the matcher was corrected. Check: when an objective in `js/convergence-script.js` changes, run `node tests/convergence.cjs` as well as the Node test.
+
 ## Shared rendering foundation — 2026-12-31
 
 **Fresh combined desktop four-lap acceptance (a525ad74 / tree 65277dcc): PASS exit 0**, actual software Chromium with original 4 MiB settled heap, texture +8 and program +4 assertions intact; scratch witness added per-lap observations only. All six zones passed, zero shader or page errors. Earlier 057b5b0d desktop failure and author 9af388ef failure are retained below as historical evidence, not current acceptance. The 795f8ab6 narrow bloom high-pass material ownership correction has independent native negative control (0 vs required 1 dispose), actual 64×64 WebGL seven replacement cycles returning programs to zero, and no vendor/profile edits. The newer combined tree includes released Zenith, Reach and Three Names; it does not establish a separate causal texture mechanism.
