@@ -28,3 +28,28 @@ export const SOURCES = {
   'basin-pot': prop('brass_pot_01', 'Copper pot', 'Cooking pot by the survey camps.', { range: 9 }),
   'basin-hand-truck': prop('hand_truck', 'Hand truck', 'Sack truck at the freight shelters.'),
 };
+
+// Kenney (CC0) vehicles, taken from the pinned shorepine/kenney mirror because kenney.nl refuses
+// automated requests. `kit/file` is the path under 3d/. A Car Kit model has texture colour and is
+// cut to three tiers; a Space Kit craft is already tiny, so it stays a single flat-colour tier
+// (`metal` lists the material-name prefixes that read as metal).
+export const KENNEY_COMMIT = '3694c6879e487c108f55677be7dd2ca75b07cc3b';
+const car = (file, title, use, extra = {}) => ({ kit: 'car', file, title, use, range: 40, tiers: [700, 1300, 4200], scale: 1.7, facing: '+Z', ...extra });
+const craft = (file, title, use, extra = {}) => ({ kit: 'space', file, title, use, range: 40, metal: ['metal'], scale: 1.6, facing: '-Z', ...extra });
+export const KENNEY = {
+  'ground-courier-van': car('van', 'Courier van', 'Closed civilian van parked at courts, wharves and freight shelters.'),
+  'ground-flatbed': car('truck-flat', 'Flatbed truck', 'Open flatbed for hauling crates and ore between depots.'),
+  'ground-delivery-box': car('delivery', 'Delivery box truck', 'Box truck serving market streets and warehouse yards.'),
+  'ground-field-tractor': car('tractor', 'Field tractor', 'Tractor for orchards, gardens and the green cities.'),
+  'ground-refuse-truck': car('garbage-truck', 'Refuse truck', 'Municipal refuse truck at street depots.'),
+  'ground-street-taxi': car('taxi', 'Street taxi', 'Hire car waiting at public squares.'),
+  'ground-circuit-racer': car('race-future', 'Circuit racer', 'Low sports racer parked at race and trial grounds.'),
+  'speeder-runabout': craft('craft_speederA', 'Runabout speeder', 'Open two-seat speeder parked at public landings.'),
+  'speeder-wing': craft('craft_speederB', 'Wing speeder', 'Slim courier speeder parked at street landings.'),
+  'speeder-twin': craft('craft_speederC', 'Twin-boom speeder', 'Wide twin-boom speeder for canal and plain runs.'),
+  'speeder-heavy': craft('craft_speederD', 'Heavy speeder', 'Heavy utility speeder for survey crews.'),
+  'speeder-dart': craft('craft_racer', 'Dart racer', 'Narrow single-seat racer for trial grounds.'),
+  'speeder-cargo': craft('craft_cargoA', 'Cargo skiff', 'Small hover cargo skiff for dock and yard work.'),
+  'speeder-freighter': craft('craft_cargoB', 'Cargo hopper', 'Hover hopper for bulk loads.'),
+  'speeder-miner': craft('craft_miner', 'Mining skiff', 'Ore skiff working the Kharuun basins.'),
+};

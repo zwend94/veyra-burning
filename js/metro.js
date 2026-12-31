@@ -413,7 +413,7 @@ function tickTraffic(dt, quality) {
   carBody ||= carPlaceholder();
   loadCar(quality);
   const step = Math.min(dt, .1), me = G.player?.body?.p;
-  for (const c of road) c.on = !(quality === 0 && c.extra);
+  for (const c of road) c.on = !c.held && !(quality === 0 && c.extra);
   for (let i = 0; i < road.length; i++) {
     const c = road[i];
     if (!c.on) continue;
@@ -435,6 +435,12 @@ function tickTraffic(dt, quality) {
     carM.compose(carAt.set(c.pose.x, P.DECK, c.pose.z), carQ, c.on ? ONE : HIDE);
     for (const inst of shown.children) { inst.setMatrixAt(i, partM.multiplyMatrices(carM, inst.userData.base)); inst.instanceMatrix.needsUpdate = true; }
   });
+}
+// Transport promotion (transport-city.js): lend one lane car to the player's drivable copy, then take it back.
+export function nearestRoadCar(x, z, r) {
+  let best = null, d = r;
+  for (const c of road) { if (!c.on || c.held) continue; const k = Math.hypot(c.pose.x - x, c.pose.z - z); if (k < d) { d = k; best = c; } }
+  return best && { x: best.pose.x, z: best.pose.z, y: P.DECK, yaw: Math.atan2(-best.pose.dx, -best.pose.dz), hold: () => { best.held = true; best.v = 0; }, release: () => { best.held = false; } };
 }
 export const trafficState = () => road.filter(c => c.on).map(c => ({ x: c.pose.x, z: c.pose.z, dx: c.pose.dx, dz: c.pose.dz, v: c.v }));
 

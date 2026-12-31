@@ -6,6 +6,12 @@
 - Arrival Provisions at Zenith Station has a "Playtest funding" tab with "Reset funding eligibility", which clears the flag so the claim can be made again.
 - `FUNDING_HOTFIX` in `js/playtest-funding.js` switches both options off. Set it to `false` before release. Saves, controls and other menus are unchanged.
 
+## Unreleased: drivable transport
+- The vans, trucks, taxi, racer and hover speeders standing on Elyndra, Chandra, Habes and Kharuun can now be used: walk up and board. Depending on the vehicle you borrow it, hire it for fifteen minutes, buy it (it stays parked where you leave it and comes back after you travel), or take it. Landed craft, barges and story vehicles tell you why they are not for use. Saves are unchanged. In Veyra's metro quarter you can hire a lane car you stand beside, and on Kharuun the ore lighter and court skiff can be hired and flown.
+
+## Unreleased: parked vehicles and speeders in four worlds
+- Vans, a flatbed, a box truck, a tractor, a refuse truck, a taxi, a circuit racer and eight hover speeders now stand at public places on Elyndra, Chandra, Habes and Kharuun. They are scenery with collision; nothing about driving, garages, saves or controls changes.
+
 ## Unreleased: surface materials
 - The Ashwater dwelling shows dressed masonry, dining booths show leather and brushed metal, and the Cinder Dock freighter shows riveted service plate. Shapes, saves and controls are unchanged.
 

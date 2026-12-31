@@ -301,6 +301,35 @@ Four follow-up original creature GLBs (Dune raker, Terrace sieve, Reef comb, Min
 | `buildings/kharuun-survey-tent.glb` | Reach survey tent (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/kharuun.py) | 2026-12-30 |
 | `ships/kharuun-court-skiff.glb` | Highwater court skiff (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/kharuun.py) | 2026-12-30 |
 | `interiors/kharuun-seed-rack.glb` | Aureate seed library (with `-medium` and `-high` tiers) | Veyra Burning contributors | Apache-2.0 | [Original Blender model](../tools/blender/kharuun.py) | 2026-12-30 |
+| `vehicles/ground-courier-van.glb` | Courier van (with `-medium` and `-high` tiers) | Kenney | CC0-1.0 | [Car Kit: van](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-courier-van-medium.glb` | Courier van — medium detail | Kenney | CC0-1.0 | [Car Kit: van](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-courier-van-high.glb` | Courier van — high detail | Kenney | CC0-1.0 | [Car Kit: van](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-flatbed.glb` | Flatbed truck (with `-medium` and `-high` tiers) | Kenney | CC0-1.0 | [Car Kit: truck-flat](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-flatbed-medium.glb` | Flatbed truck — medium detail | Kenney | CC0-1.0 | [Car Kit: truck-flat](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-flatbed-high.glb` | Flatbed truck — high detail | Kenney | CC0-1.0 | [Car Kit: truck-flat](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-delivery-box.glb` | Delivery box truck (with `-medium` and `-high` tiers) | Kenney | CC0-1.0 | [Car Kit: delivery](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-delivery-box-medium.glb` | Delivery box truck — medium detail | Kenney | CC0-1.0 | [Car Kit: delivery](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-delivery-box-high.glb` | Delivery box truck — high detail | Kenney | CC0-1.0 | [Car Kit: delivery](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-field-tractor.glb` | Field tractor (with `-medium` and `-high` tiers) | Kenney | CC0-1.0 | [Car Kit: tractor](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-field-tractor-medium.glb` | Field tractor — medium detail | Kenney | CC0-1.0 | [Car Kit: tractor](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-field-tractor-high.glb` | Field tractor — high detail | Kenney | CC0-1.0 | [Car Kit: tractor](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-refuse-truck.glb` | Refuse truck (with `-medium` and `-high` tiers) | Kenney | CC0-1.0 | [Car Kit: garbage-truck](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-refuse-truck-medium.glb` | Refuse truck — medium detail | Kenney | CC0-1.0 | [Car Kit: garbage-truck](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-refuse-truck-high.glb` | Refuse truck — high detail | Kenney | CC0-1.0 | [Car Kit: garbage-truck](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-street-taxi.glb` | Street taxi (with `-medium` and `-high` tiers) | Kenney | CC0-1.0 | [Car Kit: taxi](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-street-taxi-medium.glb` | Street taxi — medium detail | Kenney | CC0-1.0 | [Car Kit: taxi](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-street-taxi-high.glb` | Street taxi — high detail | Kenney | CC0-1.0 | [Car Kit: taxi](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-circuit-racer.glb` | Circuit racer (with `-medium` and `-high` tiers) | Kenney | CC0-1.0 | [Car Kit: race-future](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-circuit-racer-medium.glb` | Circuit racer — medium detail | Kenney | CC0-1.0 | [Car Kit: race-future](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/ground-circuit-racer-high.glb` | Circuit racer — high detail | Kenney | CC0-1.0 | [Car Kit: race-future](https://kenney.nl/assets/car-kit) | 2026-12-30 |
+| `vehicles/speeder-runabout.glb` | Runabout speeder | Kenney | CC0-1.0 | [Space Kit: craft_speederA](https://kenney.nl/assets/space-kit) | 2026-12-30 |
+| `vehicles/speeder-wing.glb` | Wing speeder | Kenney | CC0-1.0 | [Space Kit: craft_speederB](https://kenney.nl/assets/space-kit) | 2026-12-30 |
+| `vehicles/speeder-twin.glb` | Twin-boom speeder | Kenney | CC0-1.0 | [Space Kit: craft_speederC](https://kenney.nl/assets/space-kit) | 2026-12-30 |
+| `vehicles/speeder-heavy.glb` | Heavy speeder | Kenney | CC0-1.0 | [Space Kit: craft_speederD](https://kenney.nl/assets/space-kit) | 2026-12-30 |
+| `vehicles/speeder-dart.glb` | Dart racer | Kenney | CC0-1.0 | [Space Kit: craft_racer](https://kenney.nl/assets/space-kit) | 2026-12-30 |
+| `vehicles/speeder-cargo.glb` | Cargo skiff | Kenney | CC0-1.0 | [Space Kit: craft_cargoA](https://kenney.nl/assets/space-kit) | 2026-12-30 |
+| `vehicles/speeder-freighter.glb` | Cargo hopper | Kenney | CC0-1.0 | [Space Kit: craft_cargoB](https://kenney.nl/assets/space-kit) | 2026-12-30 |
+| `vehicles/speeder-miner.glb` | Mining skiff | Kenney | CC0-1.0 | [Space Kit: craft_miner](https://kenney.nl/assets/space-kit) | 2026-12-30 |
 
 <!-- CC0 building parts built by tools/build-wall-fittings.mjs; exact source files and hashes in tools/fittings/polyhaven-lock.json. -->
 **Poly Haven building parts (CC0).** Each file is named pieces of one model, simplified in Blender with texture colour averaged over each face. No credit is required; we credit the authors anyway.

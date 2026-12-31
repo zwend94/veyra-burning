@@ -546,6 +546,42 @@ by rows in `js/craft-places.js`.
 | `basin-hand-truck-medium` | Mounted | Near-field detail of `basin-hand-truck`: Irongrave service shelter, [558,396]; 2,299 triangles / 2 draws. |
 | `basin-hand-truck-high` | Mounted | Near-field detail of `basin-hand-truck`: Irongrave service shelter, [558,396]; 4,200 triangles / 2 draws. |
 
+## Kenney vehicles and speeders
+
+CC0 Kenney Car Kit and Space Kit models ([intake recipe](../tools/intake/README.md)), parked at public places by `js/craft-places.js`. Collision comes from each model’s own bounds.
+
+| Asset | Status | Placement |
+|---|---|---|
+| `ground-courier-van` | Mounted | Courier van, [-20,32]; 698 triangles / 1 draws. |
+| `ground-courier-van-medium` | Mounted | Near-field detail of `ground-courier-van`: Courier van, [-20,32]; 1298 triangles / 1 draws. |
+| `ground-courier-van-high` | Mounted | Near-field detail of `ground-courier-van`: Courier van, [-20,32]; 2075 triangles / 1 draws. |
+| `ground-flatbed` | Mounted | Flatbed truck, [545,440]; 691 triangles / 1 draws. |
+| `ground-flatbed-medium` | Mounted | Near-field detail of `ground-flatbed`: Flatbed truck, [545,440]; 1291 triangles / 1 draws. |
+| `ground-flatbed-high` | Mounted | Near-field detail of `ground-flatbed`: Flatbed truck, [545,440]; 2467 triangles / 1 draws. |
+| `ground-delivery-box` | Mounted | Delivery box truck, [-5,133]; 695 triangles / 1 draws. |
+| `ground-delivery-box-medium` | Mounted | Near-field detail of `ground-delivery-box`: Delivery box truck, [-5,133]; 1294 triangles / 1 draws. |
+| `ground-delivery-box-high` | Mounted | Near-field detail of `ground-delivery-box`: Delivery box truck, [-5,133]; 2460 triangles / 1 draws. |
+| `ground-field-tractor` | Mounted | Field tractor, [62,70]; 698 triangles / 1 draws. |
+| `ground-field-tractor-medium` | Mounted | Near-field detail of `ground-field-tractor`: Field tractor, [62,70]; 1298 triangles / 1 draws. |
+| `ground-field-tractor-high` | Mounted | Near-field detail of `ground-field-tractor`: Field tractor, [62,70]; 2040 triangles / 1 draws. |
+| `ground-refuse-truck` | Mounted | Refuse truck, [1648,565]; 694 triangles / 1 draws. |
+| `ground-refuse-truck-medium` | Mounted | Near-field detail of `ground-refuse-truck`: Refuse truck, [1648,565]; 1294 triangles / 1 draws. |
+| `ground-refuse-truck-high` | Mounted | Near-field detail of `ground-refuse-truck`: Refuse truck, [1648,565]; 3107 triangles / 1 draws. |
+| `ground-street-taxi` | Mounted | Street taxi, [45,90]; 696 triangles / 1 draws. |
+| `ground-street-taxi-medium` | Mounted | Near-field detail of `ground-street-taxi`: Street taxi, [45,90]; 1296 triangles / 1 draws. |
+| `ground-street-taxi-high` | Mounted | Near-field detail of `ground-street-taxi`: Street taxi, [45,90]; 2066 triangles / 1 draws. |
+| `ground-circuit-racer` | Mounted | Circuit racer, [20,95]; 696 triangles / 1 draws. |
+| `ground-circuit-racer-medium` | Mounted | Near-field detail of `ground-circuit-racer`: Circuit racer, [20,95]; 1293 triangles / 1 draws. |
+| `ground-circuit-racer-high` | Mounted | Near-field detail of `ground-circuit-racer`: Circuit racer, [20,95]; 2059 triangles / 1 draws. |
+| `speeder-runabout` | Mounted | Runabout speeder, [-40,125]; 271 triangles / 2 draws. |
+| `speeder-wing` | Mounted | Wing speeder, [-48,40]; 261 triangles / 2 draws. |
+| `speeder-twin` | Mounted | Twin-boom speeder, [440,-400]; 280 triangles / 2 draws. |
+| `speeder-heavy` | Mounted | Heavy speeder, [775,-610]; 314 triangles / 2 draws. |
+| `speeder-dart` | Mounted | Dart racer, [399,284]; 267 triangles / 2 draws. |
+| `speeder-cargo` | Mounted | Cargo skiff, [1874,587]; 260 triangles / 2 draws. |
+| `speeder-freighter` | Mounted | Cargo hopper, [560,430]; 365 triangles / 2 draws. |
+| `speeder-miner` | Mounted | Mining skiff, [500,374]; 380 triangles / 2 draws. |
+
 ## Forge detail for shared fixtures
 
 Built by `tools/forge/civic.mjs` through `tools/build-forge-assets.mjs`; outline and draw count match the originals.

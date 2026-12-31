@@ -1231,6 +1231,122 @@
     "status": "Mounted",
     "locations": "Near-field detail of `zenith-retail-counter` where that model already stands; 6,434 triangles / 3 draws."
   },
+  "ground-courier-van": {
+    "status": "Mounted",
+    "locations": "Courier van, [-20,32]; 698 triangles / 1 draws."
+  },
+  "ground-courier-van-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ground-courier-van`: Courier van, [-20,32]; 1298 triangles / 1 draws."
+  },
+  "ground-courier-van-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ground-courier-van`: Courier van, [-20,32]; 2075 triangles / 1 draws."
+  },
+  "ground-flatbed": {
+    "status": "Mounted",
+    "locations": "Flatbed truck, [545,440]; 691 triangles / 1 draws."
+  },
+  "ground-flatbed-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ground-flatbed`: Flatbed truck, [545,440]; 1291 triangles / 1 draws."
+  },
+  "ground-flatbed-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ground-flatbed`: Flatbed truck, [545,440]; 2467 triangles / 1 draws."
+  },
+  "ground-delivery-box": {
+    "status": "Mounted",
+    "locations": "Delivery box truck, [-5,133]; 695 triangles / 1 draws."
+  },
+  "ground-delivery-box-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ground-delivery-box`: Delivery box truck, [-5,133]; 1294 triangles / 1 draws."
+  },
+  "ground-delivery-box-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ground-delivery-box`: Delivery box truck, [-5,133]; 2460 triangles / 1 draws."
+  },
+  "ground-field-tractor": {
+    "status": "Mounted",
+    "locations": "Field tractor, [62,70]; 698 triangles / 1 draws."
+  },
+  "ground-field-tractor-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ground-field-tractor`: Field tractor, [62,70]; 1298 triangles / 1 draws."
+  },
+  "ground-field-tractor-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ground-field-tractor`: Field tractor, [62,70]; 2040 triangles / 1 draws."
+  },
+  "ground-refuse-truck": {
+    "status": "Mounted",
+    "locations": "Refuse truck, [1648,565]; 694 triangles / 1 draws."
+  },
+  "ground-refuse-truck-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ground-refuse-truck`: Refuse truck, [1648,565]; 1294 triangles / 1 draws."
+  },
+  "ground-refuse-truck-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ground-refuse-truck`: Refuse truck, [1648,565]; 3107 triangles / 1 draws."
+  },
+  "ground-street-taxi": {
+    "status": "Mounted",
+    "locations": "Street taxi, [45,90]; 696 triangles / 1 draws."
+  },
+  "ground-street-taxi-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ground-street-taxi`: Street taxi, [45,90]; 1296 triangles / 1 draws."
+  },
+  "ground-street-taxi-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ground-street-taxi`: Street taxi, [45,90]; 2066 triangles / 1 draws."
+  },
+  "ground-circuit-racer": {
+    "status": "Mounted",
+    "locations": "Circuit racer, [20,95]; 696 triangles / 1 draws."
+  },
+  "ground-circuit-racer-medium": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ground-circuit-racer`: Circuit racer, [20,95]; 1293 triangles / 1 draws."
+  },
+  "ground-circuit-racer-high": {
+    "status": "Mounted",
+    "locations": "Near-field detail of `ground-circuit-racer`: Circuit racer, [20,95]; 2059 triangles / 1 draws."
+  },
+  "speeder-runabout": {
+    "status": "Mounted",
+    "locations": "Runabout speeder, [-40,125]; 271 triangles / 2 draws."
+  },
+  "speeder-wing": {
+    "status": "Mounted",
+    "locations": "Wing speeder, [-48,40]; 261 triangles / 2 draws."
+  },
+  "speeder-twin": {
+    "status": "Mounted",
+    "locations": "Twin-boom speeder, [440,-400]; 280 triangles / 2 draws."
+  },
+  "speeder-heavy": {
+    "status": "Mounted",
+    "locations": "Heavy speeder, [775,-610]; 314 triangles / 2 draws."
+  },
+  "speeder-dart": {
+    "status": "Mounted",
+    "locations": "Dart racer, [399,284]; 267 triangles / 2 draws."
+  },
+  "speeder-cargo": {
+    "status": "Mounted",
+    "locations": "Cargo skiff, [1874,587]; 260 triangles / 2 draws."
+  },
+  "speeder-freighter": {
+    "status": "Mounted",
+    "locations": "Cargo hopper, [560,430]; 365 triangles / 2 draws."
+  },
+  "speeder-miner": {
+    "status": "Mounted",
+    "locations": "Mining skiff, [500,374]; 380 triangles / 2 draws."
+  },
   "ashwater-supply-skiff": {
     "status": "Mounted",
     "locations": "Ashwater, [-70,6], west of the landing pad; 1,112 triangles / 3 draws."

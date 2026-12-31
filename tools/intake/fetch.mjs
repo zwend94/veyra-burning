@@ -6,7 +6,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { SOURCES as PROPS } from './sources.mjs';
+import { SOURCES as PROPS, KENNEY, KENNEY_COMMIT } from './sources.mjs';
 import { FITTINGS } from '../fittings/sources.mjs';
 
 const args = process.argv.slice(2), parts = args.includes('--fittings'), SOURCES = parts ? FITTINGS : PROPS;

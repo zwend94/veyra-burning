@@ -1,4 +1,16 @@
-# Current verified handoff — 2026-12-30 equipment fidelity release
+# Current verified handoff — 2026-12-30 vehicles batch
+
+## Universal interactive transport, open PR #530, 2026-12-30
+
+Reconciled the existing `claude/sweet-galileo-1xreti` branch (previous head `033fb054`) with main through funding hotfix #534. Changelog conflict preserves both features; neither funding nor transport behavior was altered. Native `tests/transport.mjs` and `tests/playtest-funding.mjs` passed on the combined working tree. Previous author evidence and remaining R-items are in [transport](docs/TRANSPORT.md) and [QA](QA_REPORT.md#universal-interactive-transport--2026-12-30). The 39 classified rows include 22 live ground/hover models, 21 placed drivable ground/hover instances, 15 restricted/story entries and 33 separately audited native types (counts overlap; not additive). Author also tested two hireable flyers and a metro lane car. The branch is not integrated or deployed. Follow-up corrects stale copied boarding handles, reboarding the same active hire without another fee, existing compatible model quality swaps, lease disposal, and Ashwater zone-local truck promotion. Native lifecycle negative control reproduced the original moved-handle failure, then passed with the correction. Actual 844×390 touch hire/drive/exit/reboard now passes; targeted native ten suites pass. Exact desktop/phone budgets and Ashwater high-detail browser witness remain pending.
+
+**Remaining acceptance:** finish regional paint and moving-vehicle fidelity (including wheel animation), review all touched assets against the current nine-item Low standard, measure matched desktop/phone budgets and ordinary controls, persistence, transitions and lifecycle. Resolve R1b/R4/R5 and access-policy questions without changing established story restrictions. Independent combined-tree desktop transport passed (all four regions, zero page errors). Owner confirmed visual evidence at 17:08 CST; mobile/resource gates and remaining functional obligations are not released. No paid asset work authorized. Preserve #527 and #531 until #530 is verified and integrated.
+
+## Kenney vehicles and speeders, PR #530, 2026-12-30
+
+Fifteen CC0 Kenney models (seven Car Kit ground vehicles in three tiers, eight Space Kit speeders in one) from a pinned `shorepine/kenney` mirror, built through the existing intake pipeline and registered in `manifest-ground-vehicles.json`. Recipe: [intake README](tools/intake/README.md#kenney-vehicles-the-kenney-table). Existing placements on Elyndra, Chandra, Habes and Kharuun now have transport adapters where supported. Evidence: [QA](QA_REPORT.md#kenney-vehicles-and-speeders-fifteen-native-placements--2026-12-30). The prior authored captures predate the latest visual requirements; do not claim Low acceptance without matched captures and independent review.
+
+# Previous: equipment fidelity release
 
 **Release:** #517 (eight original equipment families — headwear, visors, coats, armor, boots, backpacks, gloves, accessories — plus shared, cached item thumbnails) and #519 (equipment-asset research, documentation only) merged to main at `739385224274205f7807c95ba9470760a78900ee` and `cb8b1dc5b0920b514f7b42110632621a52e922ab` respectively, after merging latest main into each branch first and re-verifying (clean, no conflicts). Vercel production READY alias `veyra-burning.vercel.app` confirmed at the #517 SHA (`dpl_GwKqjdG4AmF5bNqybN3Kd9i9YPRe`); production smoke check passed. [QA evidence](QA_REPORT.md#equipment-art-pipeline-release--2026-12-30).
 

@@ -14,6 +14,11 @@
       "sha256": "bb244971f8cf66954990943c409cce4cf4deb7fc03b9dda69d96a99986ddc202"
     },
     {
+      "file": "manifest-ground-vehicles.json",
+      "bytes": 74502,
+      "sha256": "09ebcb5d9ac6e0eb330de179e0e45f05d20fd06a4f877f17b4ce04543d8930f7"
+    },
+    {
       "file": "manifest-settlement-craft.json",
       "bytes": 121103,
       "sha256": "d4013b78aeb40d6245e308d1c9555b0746a6f53c4b1f3e41fb0bf0bd7e1dcdbd"
@@ -31,8 +36,8 @@
   ],
   "index": {
     "file": "catalogue-index.json",
-    "bytes": 4984,
-    "sha256": "5c051f75a93f47368f5fd1ccab393a3a389188213ec171e63a5e145daf04270e"
+    "bytes": 5681,
+    "sha256": "0ad6f2578e7e8def1b30c387d5850cde486a1b2ac0ff23579bdf12c8ea909974"
   },
   "assets": [
     {

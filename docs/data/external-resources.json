@@ -1080,23 +1080,23 @@
       "name": "Kenney",
       "sourceUrl": "https://kenney.itch.io/kenney-game-assets",
       "repositoryUrl": null,
-      "version": "Website terms checked 2026-12-29",
+      "version": "shorepine/kenney mirror pinned at 3694c6879e487c108f55677be7dd2ca75b07cc3b; 15 models pinned file by file in tools/intake/kenney-lock.json",
       "category": "asset-source",
-      "license": "Candidate packs commonly CC0; exact pack unverified",
-      "licenseUrl": null,
-      "commercialUse": "unverified",
-      "attribution": "Read the specific item terms before admitting files.",
-      "redistribution": "No redistribution approved; permission unverified.",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "commercialUse": "permitted",
+      "attribution": "No credit required by CC0; retain source credit and license in the project ledger.",
+      "redistribution": "CC0 assets can be redistributed; trademarks, third-party rights and site terms require separate checks.",
       "dependencies": [],
       "compatibility": {
         "relevance": "Candidate civilian props, icons and low-poly modular blocks",
         "maintenance": "Website reviewed 2026-12-29; release cadence unverified.",
-        "licenseScope": "No reusable license established for this scope.",
+        "licenseScope": "Mirror LICENSE.txt states Creative Commons Zero for Kenney’s releases; pinned per file by SHA-256.",
         "browser": "Converted outputs only; native loader remains authoritative.",
         "three": "Existing conversion and native r170 profile gates apply.",
         "mobile": "Require rendered desktop and physical-phone evidence for each new asset.",
-        "integration": "Direct site returned HTTP 403; creator’s itch.io page and Khronos index accessible. Verify original pack and bundled license before acquiring any item.",
-        "performance": "No Veyra-equivalent runtime measurement.",
+        "integration": "Per-file hashes in tools/intake/kenney-lock.json; kenney.nl returned HTTP 403 to automated requests, so only the mirror is used.",
+        "performance": "Car Kit: 700 / 1,300 / about 2,100 to 3,100 triangle tiers, one draw. Space Kit: one tier of about 260 to 380 triangles.",
         "memory": "Veyra peak memory unmeasured.",
         "security": "Validate original item rights, hashes and converted profile before loading.",
         "transitiveBurden": "Runtime package graph not required for this reference.",
@@ -1106,26 +1106,33 @@
         "documentation": "Creator itch.io listing and published Khronos index; no download or stock redistribution assessed.",
         "timeSaved": "No estimate until a scoped benchmark or art slice exists."
       },
-      "intendedApplication": "Candidate civilian props, icons and low-poly modular blocks",
+      "intendedApplication": "15 converted ground vehicles and speeders parked in four worlds; further Kenney kits through the same recipe",
       "disposition": "asset-source",
-      "catalogue": "pending",
-      "stage": "evaluation",
-      "integrationStatus": "none",
-      "verificationStatus": "source-reviewed",
-      "securityReviewStatus": "pending",
+      "catalogue": "approved",
+      "stage": "approval",
+      "integrationStatus": "integrated",
+      "verificationStatus": "integration-verified",
+      "securityReviewStatus": "integration-approved",
       "responsibleWorker": "External resource integration (Worker D)",
-      "decisionReason": "Direct site returned HTTP 403; creator’s itch.io page and Khronos index accessible. Verify original pack and bundled license before acquiring any item.",
+      "decisionReason": "Converted, pinned CC0 items only, fetched at authoring time from the GitHub mirror because kenney.nl refuses automated requests. The game never calls Kenney or GitHub.",
       "evidence": [
         "https://kenney.itch.io/kenney-game-assets",
         "https://kenney.nl/assets/space-kit",
-        "https://github.com/KhronosGroup/glTF-Sample-Assets/blob/6927e3f72051/README.md"
+        "https://github.com/KhronosGroup/glTF-Sample-Assets/blob/6927e3f72051/README.md",
+        "https://raw.githubusercontent.com/shorepine/kenney/3694c6879e487c108f55677be7dd2ca75b07cc3b/LICENSE.txt"
       ],
       "history": [
         {
           "date": "2026-12-29",
           "event": "Discovery and license/compatibility triage recorded for the expansion foundation."
+        },
+        {
+          "date": "2026-12-30",
+          "event": "Owner authorized free commercially usable assets; 15 vehicles taken in from the pinned mirror, converted, placed and checked in software WebGL."
         }
-      ]
+      ],
+      "approvalScope": "The 15 vehicle conversions listed in tools/intake/sources.mjs KENNEY (Car Kit and Space Kit files), each with its own pinned hash and origin row. Other Kenney kits need their own rows; no live use in the game.",
+      "approvedBy": "Repository owner, 2026-12-30 asset production assignment permitting free licensed assets with provenance; integration delegated to the session lead"
     },
     {
       "id": "lighthouse",
@@ -4316,6 +4323,267 @@
       "licenseUrl": "https://polyhaven.com/license",
       "credit": "Mutanzom3D / Poly Haven",
       "scope": "Public-place prop converted from hand_truck by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-courier-van",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit van by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-courier-van-medium",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit van by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-courier-van-high",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit van by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-flatbed",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit truck-flat by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-flatbed-medium",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit truck-flat by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-flatbed-high",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit truck-flat by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-delivery-box",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit delivery by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-delivery-box-medium",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit delivery by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-delivery-box-high",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit delivery by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-field-tractor",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit tractor by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-field-tractor-medium",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit tractor by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-field-tractor-high",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit tractor by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-refuse-truck",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit garbage-truck by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-refuse-truck-medium",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit garbage-truck by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-refuse-truck-high",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit garbage-truck by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-street-taxi",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit taxi by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-street-taxi-medium",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit taxi by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-street-taxi-high",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit taxi by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-circuit-racer",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit race-future by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-circuit-racer-medium",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit race-future by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "ground-circuit-racer-high",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Car Kit race-future by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "speeder-runabout",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Space Kit craft_speederA by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "speeder-wing",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Space Kit craft_speederB by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "speeder-twin",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Space Kit craft_speederC by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "speeder-heavy",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Space Kit craft_speederD by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "speeder-dart",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Space Kit craft_racer by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "speeder-cargo",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Space Kit craft_cargoA by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "speeder-freighter",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Space Kit craft_cargoB by tools/build-intake-assets.mjs; this item and its quality tiers only."
+    },
+    {
+      "assetId": "speeder-miner",
+      "resourceId": "kenney",
+      "kind": "source-file",
+      "assetLicense": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "credit": "Kenney (kenney.nl)",
+      "scope": "Vehicle converted from Kenney Space Kit craft_miner by tools/build-intake-assets.mjs; this item and its quality tiers only."
     },
     {
       "assetId": "wall-aircon",
