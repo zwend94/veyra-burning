@@ -55,6 +55,29 @@ On phone all three read at play distance. The booth is the subtlest on desktop (
 
 Software WebGL, one fixed view each, `materialDetail.amount` 0 against 1: [pictures](evidence/material-production/desktop-before-after.jpg), [desktop](evidence/material-production/desktop.json), [phone](evidence/material-production/phone.json). Draws, triangles, geometry and texture counts are equal within each pair and under the existing ceilings. Because both sides of a pair run this branch, the pairs do not show the atlas itself: it is one added GPU texture. No physical device, frame-rate or full-route claim.
 
+## Four-world native surface extension (2026-12-30)
+
+The existing Blender-authored buildings in `js/craft-places.js` keep their original model geometry, collision, palette, material slots, placement, animation, and existing Low/Medium/High asset IDs. No newly generated GLB or texture is introduced. The already registered CC0 masonry/metal/industrial scans and existing seven-layer atlas are reused.
+
+| Native location | Asset family (all three tiers) | Application |
+|---|---|---|
+| Crownwater | `elyndra-tide-lab` | Pale stone surfaces, salt-air bronze and hardware |
+| Votive Forum | `chandra-reading-kiosk` | Public bronze/brass rails and columns; ceramic dome unchanged |
+| Silverfall | `habes-tea-pavilion` | Maintained brass/gilded columns and trim; wood/cushions unchanged |
+| Redscar | `kharuun-wash-shelter` | Pale rammed earth and weathered copper/iron fittings |
+
+For mixed matte primitives, the pale-surface mask attenuates scan colour, roughness and height **and** regional tint on dark roof, door and sign backing. All emissive slots remain excluded. The existing Low texture tier stays 128 px and High stays 256 px. A zone that did not previously wear the material atlas may now lease its one shared atlas, but there are no extra layers, draw passes, per-model textures or resident model registrations; last release still frees it. Native tests check each of the 12 already registered Blender model variants and both atlas sizes; the capture fixture compares enabled/disabled material detail at fixed native placements.
+
+**Provenance and tool choice:** reuse-first, existing original [Blender world builders](../tools/blender/worlds.py), [Kharuun builder](../tools/blender/kharuun.py), checked material names in the existing GLBs and existing licensed CC0 scan paths listed above in `SCANS` and [credits](../assets/CREDITS.md). The Forge native camera approach uses the existing `tools/forge/capture-native.cjs` settings and surveyed rows. No external acquisition, additional charge, engine change, or new material texture generated. Three.js r170 is retained; a compatible Three.js/Blender MCP modeling endpoint was not exposed to this worker. No claim of running Blender or generating new GLBs.
+
+**Verification checkpoint:** source-level GLB inspection confirms the expected named matte/metal/emissive slots in all 12 variants. Hosted native tests, matched browser captures and independent Low review are pending; do not infer visual or release acceptance. Run:
+- `node tests/material-library.mjs`
+- `node tests/material-production.cjs desktop world-fittings`
+- `node tests/material-production.cjs phone world-fittings`
+- `node tests/material-production.cjs desktop world-fittings quality=2`
+
+The final screenshots are labeled by quality. The existing tests retain the unchanged draw, triangle, geometry, texture and heap caps. A/B captures toggle the shader on the same native scene, not a separate synthetic exhibit. Actual hardware measurement is outstanding.
+
 ## Status for integration
 
 **Ready to integrate, after hosted CI passes and the owner approves the look:** the recipes, the shared atlas with tiers and disposal, the three assignments above, and the tests `node-material-library` and `tests/material-production.cjs`. They ship together in one PR (#515); merge steps are in its description.

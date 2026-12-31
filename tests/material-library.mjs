@@ -55,6 +55,12 @@ const fake = () => ({ uniforms: {}, vertexShader: '#include <common>\n#include <
 M.setMaterialTier(2);
 assert.deepEqual(M.atlasStats(), []);
 const live = [], textures = new Set(), covered = new Set();
+const masked = new Set(), newWorlds = ['elyndra-tide-lab', 'chandra-reading-kiosk', 'habes-tea-pavilion', 'kharuun-wash-shelter'];
+const counts = new Map(), basePbr = (scene) => {
+  const values = new Map();
+  scene.traverse(o => { if (o.isMesh) for (const m of [o.material].flat()) values.set(m.name, [m.roughness, m.metalness, m.color?.toArray(), m.emissive?.toArray()]); });
+  return values;
+};
 let gone = 0;
 const { inspectGltfAsset } = await import('../js/asset-gltf-profile.js');
 const { decodeGltfAsset } = await import('../js/asset-gltf.js');
@@ -66,6 +72,8 @@ for (const a of rows.filter(a => M.MATERIAL_SETS[a.variantOf || a.id])) {
   const plain = await decode(a), made = await decode(a);
   M.applyMaterialSet(made.scene, a, surfaceFinish.amount);
   assert.equal(made.draws, plain.draws); assert.equal(made.triangles, plain.triangles);
+  assert.deepEqual(basePbr(made.scene), basePbr(plain.scene), a.id + ' authored PBR palette preserved');
+  counts.set(a.variantOf || a.id, (counts.get(a.variantOf || a.id) || 0) + 1);
   let hits = 0;
   made.scene.traverse(o => {
     if (!o.isMesh) return;
@@ -77,6 +85,13 @@ for (const a of rows.filter(a => M.MATERIAL_SETS[a.variantOf || a.id])) {
     assert.equal(s.uniforms.vMatShared, surfaceFinish.amount);
     assert.match(s.fragmentShader, /texture\(vMatAtlas/);
     assert.match(o.material.customProgramCacheKey(), /:mat1:/);
+    if (set.light?.includes(family)) {
+      assert.match(s.fragmentShader, /smoothstep\(\.20,\.48,dot\(diffuseColor\.rgb/);
+      assert.match(s.fragmentShader, /vMat\*=vCover/);
+      assert.match(s.fragmentShader, /vMatAmount\*vMatShared\*vCover/);
+      assert.match(o.material.customProgramCacheKey(), /:light$/);
+      masked.add(a.variantOf || a.id);
+    } else assert.doesNotMatch(o.material.customProgramCacheKey(), /:light$/);
     if (!textures.has(s.uniforms.vMatAtlas.value)) { textures.add(s.uniforms.vMatAtlas.value); s.uniforms.vMatAtlas.value.addEventListener('dispose', () => gone++); }
   });
   assert.ok(hits, a.id + ' receives a family');
@@ -84,6 +99,8 @@ for (const a of rows.filter(a => M.MATERIAL_SETS[a.variantOf || a.id])) {
 }
 assert.deepEqual([...covered].sort(), Object.keys(M.MATERIAL_SETS).sort(), 'every set reaches a real model');
 assert.equal(textures.size, 1, 'one shared atlas');
+assert.deepEqual([...masked].sort(), ['elyndra-tide-lab', 'kharuun-wash-shelter']);
+for (const id of newWorlds) assert.equal(counts.get(id), 3, id + ' base/medium/high all receive native materials');
 assert.equal(M.atlasStats()[0].size, 256);
 assert.deepEqual(M.atlasStats()[0].baked.sort(), ['industrial', 'leather', 'masonry', 'metal'], 'only worn families bake');
 { const t = [...textures][0].image, at = FAMILIES.indexOf('masonry') * 256 * 256 * 4;
@@ -94,5 +111,21 @@ live.at(-1).dispose(); live.at(-1).dispose();
 assert.equal(gone, 1); assert.deepEqual(M.atlasStats(), []);
 M.setMaterialTier(0);
 assert.equal(M.materialDetail.relief.value, 0); assert.equal(M.atlasSize(0), 128);
+const lowLive = [], lowTextures = new Set();
+for (const a of rows.filter(a => newWorlds.includes(a.id))) {
+  const d = await decode(a); M.applyMaterialSet(d.scene, a, surfaceFinish.amount);
+  d.scene.traverse(o => {
+    if (!o.isMesh || !o.material.userData.materialFamily) return;
+    const s = fake(); o.material.onBeforeCompile(s, null);
+    assert.equal(s.uniforms.vMatRelief.value, 0);
+    lowTextures.add(s.uniforms.vMatAtlas.value);
+  });
+  lowLive.push(d);
+}
+assert.equal(lowTextures.size, 1, 'all four new Low placements use one atlas');
+assert.equal(M.atlasStats()[0].size, 128);
+assert.equal([...lowTextures][0].image.data.byteLength, 128 * 128 * 4 * FAMILIES.length, 'no extra Low texture layer');
+for (const d of lowLive) d.dispose();
+assert.deepEqual(M.atlasStats(), []);
 M.setMaterialTier(2);
 console.log(`ok   ${live.length} approved models: same draws and triangles, one atlas, freed once by the last disposal`);

@@ -34,11 +34,19 @@ export const REGIONS = Object.freeze({
 });
 // Approved placements only, by canonical asset id then material name. Quality variants of an id
 // inherit it. A `dark` entry fades out on pale vertex colour, for models whose one matte material
-// covers both upholstery and table tops. Lit screens, glass and cast are excluded by construction.
+// covers both upholstery and table tops. A `light` entry keeps stone variation off dark doors/roofs.
+// Lit screens, glass and cast are excluded by construction.
 export const MATERIAL_SETS = Object.freeze({
   'kharuun-hab': { region: 'kharuun', materials: { 'Workshop matte': 'masonry' } },
   'zenith-dining-booth': { region: 'zenith', materials: { 'Workshop matte': 'leather', 'Brushed metal': 'metal' }, dark: ['leather'] },
   'crooked-lantern': { region: 'veyra', materials: { 'Workshop matte': 'industrial', 'Brushed metal': 'metal' } },
+  // Existing original Blender models, native placements in craft-places.js.
+  // Pale stone and rammed earth take the licensed masonry layer. Dark roof,
+  // doors and fittings deliberately avoid it; all authored emissive slots stay untouched.
+  'elyndra-tide-lab': { region: 'elyndra', materials: { 'Workshop matte': 'masonry', 'Brushed metal': 'metal' }, light: ['masonry'] },
+  'chandra-reading-kiosk': { region: 'chandra', materials: { 'Brushed metal': 'metal' } },
+  'habes-tea-pavilion': { region: 'habes', materials: { 'Brushed metal': 'metal' } },
+  'kharuun-wash-shelter': { region: 'kharuun', materials: { 'Workshop matte': 'masonry', 'Brushed metal': 'industrial' }, light: ['masonry'] },
 });
 
 // amount is the A/B switch; tier follows the graphics quality. Phone keeps colour and roughness only.
@@ -104,7 +112,7 @@ function releaseAtlas(size) {
 
 const num = n => Number(n).toFixed(5);
 // shared: the finish's own amount uniform, so a cinematic that suspends the finish suspends this too.
-export function applyMaterial(material, family, region = 'veyra', shared = materialDetail.amount, dark = false) {
+export function applyMaterial(material, family, region = 'veyra', shared = materialDetail.amount, dark = false, light = false) {
   const look = FAMILY_LOOK[family], place = REGIONS[region];
   if (!look || !place) throw new Error('Unknown material family or region: ' + family + '/' + region);
   if (!material.isMeshStandardMaterial || material.userData.materialFamily) return material;
@@ -127,7 +135,11 @@ varying vec3 vMatP; uniform mediump sampler2DArray vMatAtlas; uniform float vMat
   vec2 u=n.y>max(n.x,n.z)?vMatP.xz:(n.x>n.z?vMatP.zy:vMatP.xy);
   vMat=(texture(vMatAtlas,vec3(u/(vMatTile*${num(place.scale)}),${num(FAMILIES.indexOf(family))})).rgb*2.-1.)*vMatAmount*vMatShared;
   ${dark ? 'vMat*=1.-smoothstep(.3,.55,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)));' : ''}
-  diffuseColor.rgb*=(1.+vMat.r*${num(look.albedo * place.wear)})*mix(vec3(1.),vec3(${place.tint.map(num)}),vMatAmount*vMatShared);
+  // Pale masonry lives on the same vertex-colour material as roof, door and signage backing.
+  // Attenuate both scan channels and tint on the dark parts so the regional palette remains authored.
+  float vCover=${light ? 'smoothstep(.20,.48,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)))' : '1.'};
+  vMat*=vCover;
+  diffuseColor.rgb*=(1.+vMat.r*${num(look.albedo * place.wear)})*mix(vec3(1.),vec3(${place.tint.map(num)}),vMatAmount*vMatShared*vCover);
 }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 roughnessFactor=clamp(roughnessFactor+vMat.g*${num(look.rough * place.wear)},.05,1.);`)
@@ -138,7 +150,7 @@ roughnessFactor=clamp(roughnessFactor+vMat.g*${num(look.rough * place.wear)},.05
     vec3 r1=cross(py,normal), r2=cross(normal,px); float det=dot(px,r1);
     normal=normalize(abs(det)*normal-sign(det)*(hx*r1+hy*r2)); } }`);
   };
-  material.customProgramCacheKey = () => previousKey.call(material) + ':mat1:' + family + ':' + region + (dark ? ':dark' : '');
+  material.customProgramCacheKey = () => previousKey.call(material) + ':mat1:' + family + ':' + region + (dark ? ':dark' : '') + (light ? ':light' : '');
   material.needsUpdate = true;
   return material;
 }
@@ -151,7 +163,7 @@ export function applyMaterialSet(scene, info, shared) {
     if (!object.isMesh) return;
     for (const material of [object.material].flat()) {
       const family = set.materials[material.name];
-      if (family) applyMaterial(material, family, set.region, shared, set.dark?.includes(family));
+      if (family) applyMaterial(material, family, set.region, shared, set.dark?.includes(family), set.light?.includes(family));
     }
   });
 }
