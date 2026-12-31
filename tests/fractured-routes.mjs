@@ -71,11 +71,20 @@ for(const [i,hearing] of ['local','joint'].entries()){
   for(const hearing of ['local','joint'])for(let mask=0;mask<16;mask++){
    reset();G.flags.courtStudy=study(hearing);
    reload();const before=review();assert.match(before,/Visit a surface shop/);assert.ok(!before.includes('four crossings are guaranteed'));
-   for(const [i,id] of F.worlds.entries()){G.zone=id;assert.ok(F.counterAction(desk(id),F.ports[id].terms[(mask>>i)&1][0]));}
+   for(const id of F.worlds)assert.ok(before.includes(F.ports[id].stop),'actual registered counter named '+id);
+   for(const [i,id] of F.worlds.entries()){
+    G.zone=id;const term=F.ports[id].terms[(mask>>i)&1];assert.ok(F.counterAction(desk(id),term[0]));
+    if(i<F.worlds.length-1){
+     reload();const pending=review();assert.ok(pending.includes(term[1])&&pending.includes(term[2]),'earned term acknowledged before filing');
+     assert.ok(!pending.includes(F.ports[id].stop),'completed stop removed from guidance');
+     assert.ok(pending.includes(F.ports[F.worlds[i+1]].stop),'next physical counter named');
+    }
+   }
    G.zone='city';reload();const pending=review();assert.equal(shown.opts[0].t,'File the four guarantees');assert.ok(!pending.includes('four crossings are guaranteed'));
    assert.ok(F.filePassage());reload();
    const flags=JSON.stringify(G.flags),saved=writes,credits=G.credits;
    const receipt=review();assert.match(receipt,/four crossings are guaranteed/i);
+   assert.match(receipt,hearing==='joint'?/joint comparison invites each port/:/local hearing records the undertakings/);
    for(const [i,id] of F.worlds.entries()){
     const chosen=F.ports[id].terms[(mask>>i)&1],other=F.ports[id].terms[1-((mask>>i)&1)];
     assert.ok(receipt.includes(F.ports[id].name)&&receipt.includes(chosen[1])&&receipt.includes(chosen[2]),id+' earned receipt');
