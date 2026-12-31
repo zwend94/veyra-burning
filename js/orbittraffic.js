@@ -126,7 +126,7 @@ export function updateOrbit(dt) {
   }
   for (let r = 0; r < lay.patrols.length; r++) {
     const R = lay.patrols[r], u = (clock * 70 / R.len + r * .31) % 1;
-    for (let w = 0; w < 2; w++) { const v = (u - w * 45 / R.len + 1) % 1; along(R.path, v, true); if (w) p.addScaledVector(s.crossVectors(t, UP).normalize(), 34).y -= 8; put(D, p, t, 1); }
+    for (let w = 0; w < 2; w++) { const v = (u - w * 45 / R.len + 1) % 1; along(R.path, v, true); if (w) p.addScaledVector(s.crossVectors(t, UP).normalize(), 34).y -= 8; const before = D.i; put(D, p, t, 1); if (D.i > before) makeSolid(D.bounds); }
   }
   const C = climbers, H = SPINDLE.y - 75 - (SPINDLE.foot + 400);
   for (let i = 0; i < C.n; i++) { const ph = (clock * 38 / H + i / C.n) % 2, h = ph < 1 ? ph : 2 - ph; M.makeTranslation(SPINDLE.x + (i % 2 ? 7 : -7), SPINDLE.foot + 400 + h * H, SPINDLE.z); for (const im of C.ims) im.setMatrixAt(i, M); }

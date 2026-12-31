@@ -14,7 +14,9 @@ Also bridged: Ark's cargo-container stacks under a crane gantry track, Aegis's t
 
 Also now bridged: Ascendant's three garden domes (walkway spine), Dominion's terraced side pods (strutted step to step), Horizon's engine pods (tied to the side spar). Left as designed: Sanctuary (open truss, already fully interconnected), Citadel (already chamfered with wedges), Eternity (open garden frame — floating ring habitats are the stated design). Pathfinder's twin engine pods were tried with a stern cross-brace; it crossed into the dock room bounds (`tests/capital-hulls.mjs`'s `hullProbe` caught it), so it was reverted rather than reworked — pathfinder's booms are already individually tied to the keel and don't clearly need it.
 
-**Next, unexamined so far:** fighters, patrol pairs and the dock queue are not solid against a player ship; docking and ship-to-ship transitions; fleet ownership after Continue; capital hull exterior lighting.
+Dominion patrol pairs are now solid too (`js/orbittraffic.js`, same `makeSolid`/`hullBoxes` as the lanes). The Cinder Dock holding queue stays passable by design, as it already was. Verified by sampling a patrol's own path for its collision boxes: none without the fix, one where the fighter actually sits with it.
+
+**Next, unexamined so far:** docking and ship-to-ship transitions; fleet ownership after Continue; capital hull exterior lighting.
 
 **Browser probe note:** after `VB.setZone('space')`, step about 240 frames before placing the ship, or the arrival moves it back to the dock and the check measures nothing.
 
