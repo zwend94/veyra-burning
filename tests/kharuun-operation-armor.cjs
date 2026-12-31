@@ -59,8 +59,8 @@ const phone = process.argv.includes('phone');
       const target = waterline.marker('kharuun').pos;
       const v = VB.G.veh, forward = v.pos.clone();
       let dist = Infinity;
-      const stick = document.getElementById('tl-stick'), box = stick.getBoundingClientRect();
-      const origin = [box.left + box.width * .4, box.bottom - 95];
+      const stick = phone ? document.getElementById('tl-stick') : null, box = phone ? stick.getBoundingClientRect() : null;
+      const origin = phone ? [box.left + box.width * .4, box.bottom - 95] : null;
       const touch = (type,x,y) => {
         const event = new Event(type,{bubbles:true,cancelable:true});
         event.changedTouches=[{identifier:9,clientX:x,clientY:y}];

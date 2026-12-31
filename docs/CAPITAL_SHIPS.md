@@ -25,7 +25,7 @@ Every hull has a helm station: the planned hulls on their bridge, the three corv
 | Navigation: set a course, or jump to another orbit | M | panel button | map |
 | Hold position and go back aboard | E | panel button | use |
 
-A course flies the ship to the home anchorage or an open facility of the orbit, slowing and steering round hulls and world approaches and naming what it keeps clear of; any throttle or turn input takes back manual control. A jump from the helm goes to another of the five orbits and returns you to the conn. The ship stays on one flight level within 20 km of its berth anchor; parked craft ride along. Holding position rebuilds the berth there, and the optional `capitalFleet.mooring` pair keeps it through Continue. Speed and response follow the hull's skip-drive profile and length. The conn and jumps are refused only during the urgent part of an assignment, with the reason shown. `node tests/capital-helm.mjs` covers all fifteen hulls.
+A course flies the ship to the home anchorage or an open facility of the orbit, slowing and steering round hulls and world approaches and naming what it keeps clear of; any throttle or turn input takes back manual control. A jump from the helm goes to another of the five orbits and returns you to the conn. The ship stays on one flight level within 20 km of its berth anchor; craft parked on registered hangar pads ride along. Holding position rebuilds the berth there, and the optional `capitalFleet.mooring` pair keeps it through Continue. Speed and response follow the hull's skip-drive profile and length. The conn and jumps are refused only during the urgent part of an assignment, with the reason shown. `node tests/capital-helm.mjs` covers all fifteen hulls.
 
 **What was wrong (fixed 2026-12-31).** The helm appeared dead for three reasons: any tracked job made the take-over fail silently; there was no steering, instrument or motion cue; and the four older hulls had no station. Every refusal now says why, and `capital-fleet.cjs` drives the helm with real keys and touch.
 
@@ -48,6 +48,10 @@ All fifteen catalogue designs are on sale at public shipyards. The three corvett
 | Zenith coverage | Reasoned native exception: purchase uses the public shipyard interface; the walkable interiors are orbital places and are not duplicated in a sandbox |
 
 `node tests/capital-hulls.mjs` checks class length, buffer bounds, clear approach, a walk to every service, and that nothing the exterior draws reaches into a room. `node tests/capital-large.cjs desktop|phone` drives one cruiser through purchase, boarding, storage, the helm, a passage, Continue and departure with ordinary input.
+
+## Mounted battle stations
+
+The native combat module can attach a bounded complement of shield emitters, engine targets, turrets and a core to a battle hull in a registered orbit. Core damage is blocked until the emitters are down. Engines and turrets track their own health. Turrets use the native projectile path and accept target priority and hold-fire orders. The battle owner supplies stable station IDs, a saved health record and a damage callback, calls `sync()` for hull movement and disposes the battery on theater exit. Battle stations do not own facility docking, rendering the hull or the Meridian campaign.
 
 ## Audit and continuity
 - Existing NPC craft are independent: Iron Meridian, Vigil, Censure, Long Patience, Cinder Dock, Old Sorrow, Dry Measure, Red Lintel and other registered orbital destinations remain as authored. Preserve their missions and docking access. The Measured Horizon is Valech's story ship, not an owner-available duplicate.

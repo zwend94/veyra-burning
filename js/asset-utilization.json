@@ -93,7 +93,7 @@
   },
   "ruin-wall": {
     "status": "Mounted",
-    "locations": "khdressing.js (source consumer; rendered verification outstanding)"
+    "locations": "Actual Forgotten Reach native walls at [754,-719] and [822,-702] in khdressing.js; batch 3 original relief/joinery, 1,828 triangles / 2 draws, unchanged bounds/collision, same GLB at all tiers. Native and matched Low phone/desktop evidence in [prop fidelity](ENVIRONMENT_PROP_FIDELITY.md)."
   },
   "ruin-column": {
     "status": "Mounted",
@@ -216,8 +216,8 @@
     "locations": "Existing civic and scientific sites; Elyndra Skyroot public observation chamber uses two independent, inward-facing reading consoles in clear side alcoves at (36,-1026) and (48,-1026). Existing notice/central aisle preserved, native marine finish and one shared leased geometry source. Drowned Archive's dry public pressure shelter now uses two marine consoles on the original surveyed witness benches at (671,632) and (681,632), original notice, approach, bench collision and protected submerged gallery unchanged. Both actual native models share one 40,172B source (2,008 triangles/6 draws); combined region + existing nearest pump + new fixtures 104,028 tris/30 draws, within original limits; all lease eviction and unchanged callback state verified, rendered evidence pending."
   },
   "station-helm": {
-    "status": "Partial",
-    "locations": "Main source: js/zenith-commercial.js; verify actual mount on combined tree."
+    "status": "Mounted",
+    "locations": "Helm station on every owned capital hull (capital-interior.js; desktop and phone software-WebGL rendered, physical device pending); zenith-commercial.js"
   },
   "station-twin": {
     "status": "Partial",

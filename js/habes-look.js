@@ -25,7 +25,7 @@ export function habesStone(o={}){
   s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
 {vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));float pale=smoothstep(.3,.6,mx)*(1.-smoothstep(.18,.42,(mx-mn)/max(mx,1e-3)));
 vec3 a=abs(hbWN);vec2 u=a.y>.7?hbW.xz*vec2(.55,.55):(a.x>a.z?vec2(hbW.z,hbW.y):vec2(hbW.x,hbW.y));
-float row=floor(u.y/.75);vec2 g=vec2((u.x+hbH(vec2(row,2.))*1.6)/1.55,u.y/.75);vec2 f=fract(g);vec2 w=fwidth(g)+1e-4;
+float row=floor(u.y/.75);vec2 g=vec2((u.x+hbH(vec2(row,2.))*1.6)/1.55,u.y/.75);vec2 f=fract(g);vec2 w=fwidth(u)/vec2(1.55,.75)+1e-4;
 float near=1.-smoothstep(.06,.5,max(w.x,w.y));float seam=(1.-smoothstep(.02,.02+w.y*1.5,min(f.y,1.-f.y)))+(1.-smoothstep(.015,.015+w.x*1.5,min(f.x,1.-f.x)))*.8;
 float block=hbH(floor(g));float weather=hbF(hbW.xz*.08+hbW.y*.05);
 vec3 tint=c*(.93+.12*block)*(.9+.16*weather);tint*=1.-.32*clamp(seam,0.,1.)*near;
@@ -37,7 +37,7 @@ diffuseColor.rgb=c*(1.+.08*brass);}`)
   .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
 {vec3 c=vColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));float brass=smoothstep(.25,.5,(mx-mn)/max(mx,1e-3))*step(c.b,c.r*.7)*step(.35,mx);metalnessFactor=mix(metalnessFactor,.75,brass);}`);
  };
- m.customProgramCacheKey=()=>'habes-stone';return m;
+ m.customProgramCacheKey=()=>'habes-stone-v2';return m;
 }
 
 // Lawns, meadow and dry ridges: two greens and a warm field colour mixed by

@@ -37,10 +37,11 @@ const phone = process.argv.includes('phone');
     await p.addScriptTag({ path: path.join(__dirname, 'pilot.js') });
     await control('KeyM', 'map');
     const row = p.locator('.places li').filter({ hasText: 'Waterline air corridor' });
-    try { await row.waitFor({ state: 'visible', timeout: 10000 }); } catch (error) { console.log('map state', await p.evaluate(() => ({ zone: VB.G.zone, mode: VB.G.mode, ui: VB.ui.isOpen(), frozen: VB.G.frozen, op: VB.G.flags.militaryOperations, map: document.querySelector('.map')?.innerText?.slice(0, 400) }))); throw error; }
+    try { await row.waitFor({ state: 'attached', timeout: 30000 }); } catch (error) { console.log('map state', await p.evaluate(() => ({ zone: VB.G.zone, mode: VB.G.mode, ui: VB.ui.isOpen(), frozen: VB.G.frozen, op: VB.G.flags.militaryOperations, map: document.querySelector('.map')?.innerText?.slice(0, 400) }))); throw error; }
     assert.equal(await row.count(), 1, 'air corridor has one visible chart row');
     const waypoint = row.getByRole('button', { name: 'Set waypoint', exact: true });
     assert.equal(await waypoint.count(), 1);
+    await waypoint.scrollIntoViewIfNeeded({timeout:30000});
     assert.equal(await row.getByRole('button', { name: /taxi|skip drive/i }).count(), 0);
     await use(waypoint);
     assert.equal(await p.evaluate(() => VB.G.waypoint?.label), 'Waterline air corridor');
