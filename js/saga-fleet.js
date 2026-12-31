@@ -123,7 +123,7 @@ export default K => {
       ['Grandmother Iske', 'I mean the next house. She said, first we get you out, and then we see. She never once lied to me. I am still seeing.', 'I will take that to her.'],
       ['Orim Day', 'Tansy asked me how long we are here. I had an answer ready. I had had it ready for a year. I opened my mouth, and there was nothing in it.', 'Stay with her.']],
     corrinCamp: [
-      ['Corrin Rael', 'Clean water. No fever. Nobody has died here who would not have died anyway. I checked, and I wanted to find one, for her sake. She did everything right, right up to the first morning.'],
+      ['Corrin Rael', 'Clean water. No fever. Nobody has died here who would not have died anyway. I checked every name, and I half wanted to find one, because then I would know where it went wrong. She did everything right, up to the first morning.'],
       ['Corrin Rael', 'And then she stopped. That is the whole failure, and it is a quiet one. She moved them and did not finish them. A house for each one, work, a school, a date. Somebody who carries people has to carry them all the way home.', [['Or ask where they want to go', 'Bettan, the third child in row four, wants to go to the moon with the soup. You cannot run forty thousand like that.', 'You can ask.'], ['Who does the finishing?', 'Somebody willing. She was nearly willing enough. It is strange to be so sorry for someone’s schedule.', 'It was never only a schedule.']]],
       ['Iva Rael', 'He says finish. These are people, not a hem to be stitched up.']],
     harr: [
@@ -138,7 +138,7 @@ export default K => {
       ['Lera Osset', 'Pell has sent word. Her ships turn at dawn, if she can carry them, and until then the Marshal’s ovens are burning and my gate is still a gate.'],
       ['Corrin Rael', 'Four nights. Weld it, and nobody else walks into camp four. Fay and Anning will try the hull. I am not saying it to win an argument. It is simply in front of us.'],
       ['Iva Rael', 'Anning is here. Ask.'],
-      ['Mrs Anning', 'My sister says it is lovely. She has said it for two years, in the same five words. I want to go and hear what else she has to say. I did, or I thought I did. Ask me again in an hour.', 'I will ask.'],
+      ['Mrs Anning', 'My sister says it is lovely. She has said it for two years, in the same five words. I want to go and hear what else she has to say. At least, I did this morning. Ask me again in an hour.', 'I will ask.'],
       ['Lera Osset', 'Irin’s old people say they have been carried once this year, and they will sit this one out. They would have anyway, mind you.', 'Good. Tell Irin I said so.', { berths: 'filled' }]],
     ending: ['Lera Osset', 'It is my relay, and I will take your advice, whatever it costs me. So. The gate?', [
       ['open', 'Open it. Anyone may leave, and we hold with the rest', 'The garrison halves', [['Lera Osset', 'Gate up. A hundred and forty-four walking out. Gunner Lowe is among them, with the bag. A hundred and forty-seven staying, and for the first time I can say of each one that they chose it.'], ['Mrs Anning', 'I will walk over, see her, and ask what month she thinks it is. Keep my cup for me.', 'It will be here.'], ['Corrin Rael', 'You have halved it. If Pell is a day late, this place falls. I hope very much I am only being arithmetical.', 'So do I.']]],

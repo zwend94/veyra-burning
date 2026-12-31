@@ -1,12 +1,29 @@
 // The Last Lamps: the third book on Corrin Rael's shelf (docs/GALACTIC_SAGA.md). A night school account from after the halls, played where it
 // happened: the pilot walks it as Mera Dunne, who goes looking for anybody else who can hear. Corrin meets the pilot at both ends of it.
 export default K => {
-  const { at, speak, person, doc, thing, weigh, gather, quiet, fight, hold, dash, tail, fork, picked, sky, reachZone } = K;
+  const { at, speak, person, doc, thing, weigh, gather, quiet, fight, hold, dash, tail, fork, picked, sky, reachZone, fits } = K, away = () => fits({ away: true });
   const CORRIN = 0x5f6b7a, SEV = 0x6a5a48, GIL = 0x54585a, NESS = 0x5a6f4a, TAM = 0x7a6a8a, ARLE = 0x8a5a4a, CAUL = 0x3a3244;
   const sev = (place, i, run) => person('Sev Lin', at('city', place, i), 'bar', SEV, run);
   const stood = (name, place, i, look, coat) => ({ name, at: at('city', place, i), look, coat });
 
+  const iva = (place, i, run) => person('Iva Rael', at('city', place, i), 'mirel', 0x3f6f73, run); // she has the book while Corrin is away
+
   const T = {
+    ivaOpen: [
+      ['Iva Rael', 'Mind the stair. He always says mind the stair.', 'Is he here?'],
+      ['Iva Rael', 'No. His cup is. I have not washed it.', [['Do you want company?', 'I want somebody to read it. That is company.', 'Then I will read.'], ['What was he reading?', 'This one. He read it more than the others. He said it was calming.', 'Calming?']]],
+      ['In the margin', 'An account by Mera Dunne, in her own writing, from a few years after they took the lamps down. She had a gift and a flat and nobody to talk to about it. So she went looking. Read it as her. I have marked the pages where I think she was wrong, and I am very sure about them.', 'He sounds very sure.'],
+      ['Iva Rael', 'That was new. I should have minded it sooner.', 'Where do I start?'],
+      ['Iva Rael', 'With the miner. He does not want to be found.', 'I will find him.']],
+    ivaBack: [
+      ['Iva Rael', 'Show me the last page.', 'Here, under the lamp.'],
+      ['In the margin', 'WILLING, underlined until the paper tore. One of them had to be willing to hold the light. She knew it. She just did not like that she knew it.', 'What do you see in it?'],
+      ['Iva Rael', 'He pressed too hard. He does that when nobody has answered him.', 'We can answer him now.'],
+      ['Iva Rael', 'Mera asked them first. He did not mark that page.', 'I noticed.', { ending: 'stayed' }],
+      ['Iva Rael', 'Nobody had to be bait. Somebody still went back to look.', 'It is hard not to.', { ending: 'rigged' }],
+      ['In the margin', 'She fed the widow. I would have shut the door. It would have been the sensible sum. I have been looking at that word, sensible, for an hour.', 'And then he turned the page.', { neighbour: 'fed' }],
+      ['In the margin', 'She shut the widow out. I approve, and I wish that I did not approve so easily.', 'So do I.', { neighbour: 'watched' }],
+      ['Iva Rael', 'On the inside of the cover he has written, eat something. For whoever came next.', [['Have you eaten?', 'No.', 'Then come on.'], ['That sounds like him', 'It sounds like me. He got it from me.', 'Then come and eat.']]]],
     corrin: [
       ['Corrin Rael', 'Come up, mind the fourth stair. I have been here an hour. Mirel’s sister sat where you are standing and waited for people who were late.', 'What is the book?'],
       ['Corrin Rael', 'An account by Mera Dunne, in her own writing, from a few years after they took the lamps down. She had a gift and a flat and nobody to talk to about it. So she went looking.', 'For whom?'],
@@ -99,10 +116,10 @@ export default K => {
     script: T,
     offer: [
       ['Mirel', 'She used to leave the window open when she cooked. My sister said you could smell barley from the third landing. Then there was a whole winter when nobody would say where the barley went.', 'Where did it go?'],
-      ['Mirel', 'Upstairs, to people who were not enrolled. Sev Lin kept a school. The lamp keeper has been up there with her book since the morning. Go and see that he has not gone to sleep on it.', 'I will go up.']],
+      ['Mirel', 'Upstairs, to people who were not enrolled. Sev Lin kept a school. There is a book of hers up there, and a Rael sitting over it. Go and see that they have eaten.', 'I will go up.']],
     chapters: [
       () => [
-        gather('Meet Corrin in the attic above the Sump and open Mera Dunne’s account', 'city', [person('Corrin Rael', at('city', 'sump', 0), 'tobin', CORRIN, T.corrin), doc('Mera Dunne’s account', at('city', 'sump', 1), T.account)]),
+        gather('Climb to the attic above the Sump and open Mera Dunne’s account', 'city', [away() ? iva('sump', 0, T.ivaOpen) : person('Corrin Rael', at('city', 'sump', 0), 'tobin', CORRIN, T.corrin), doc('Mera Dunne’s account', at('city', 'sump', 1), T.account)]),
         gather('As Mera: ask Sev Lin for the attic, and hear the terms', 'city', [sev('sump', 2, T.sev)]),
         dash('Get down Gannet Cut to the miner before his shift reaches the face', { zone: 'city', from: at('city', 'hollow', 0), to: at('city', 'hollow', 1), secs: 18, foot: true, label: 'The face', start: 'Top of the cut',
           radio: ['Sev Lin', 'The bell for his shift is ringing. It is downhill all the way, which is the good news.'], radioWon: ['Gil Tarrow', 'Stop there. Something up top is thinking about moving. Now it has decided not to.'] }),
@@ -130,7 +147,7 @@ export default K => {
             radioWon: ['Sev Lin', 'The last one is through the grate. I am locking the school door from the outside.'] })
           : dash('Run the six down to the drain while the lamp burns behind you', { zone: 'city', from: at('city', 'sumpward', 0), to: at('city', 'sumpward', 2), secs: 14, foot: true, label: 'The drain grate', start: 'Foot of the stair',
             radio: ['Ness Abery', 'Do not look back at the window. They are looking at it for us.'], radioWon: ['Gil Tarrow', 'Everybody through. Back in a minute, I want to see that the string is holding.'] })),
-        gather('Read the last pages with Sev, then take them to Corrin at the Anchorage', 'city', [doc('The last pages, in Sev’s writing', at('city', 'anchorage', 0), T.end), person('Corrin Rael', at('city', 'anchorage', 1), 'tobin', CORRIN, next => speak(T.back, next))]),
+        gather('Read Sev’s last pages, then talk them over with a Rael at the Anchorage', 'city', [doc('The last pages, in Sev’s writing', at('city', 'anchorage', 0), T.end), away() ? iva('anchorage', 1, T.ivaBack) : person('Corrin Rael', at('city', 'anchorage', 1), 'tobin', CORRIN, T.back)]),
       ],
     ],
     endings: { stayed: 'The keeper stayed with the lamp', rigged: 'The lamp burned on its own' },

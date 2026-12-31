@@ -1,13 +1,30 @@
 // Shift of Borrowed Names: the second book on Corrin Rael's shelf (docs/GALACTIC_SAGA.md). A night book from under the Foundry, played where
 // it happened: the pilot stands in as the fourth relief hand, listed only as Forty-Two. Corrin meets the pilot at both ends of it.
 export default K => {
-  const { at, speak, person, doc, thing, weigh, gather, ask, quiet, fight, hold, dash } = K;
+  const { at, speak, person, doc, thing, weigh, gather, ask, quiet, fight, hold, dash, fork, fits } = K, away = () => fits({ away: true });
   const CORRIN = 0x5f6b7a, NEL = 0x4a5560, SERA = 0x8a5a3a, NINE = 0x3f4a3a;
   const nel = (place, i, run) => person('Nel Orad', at('city', place, i), 'hob', NEL, run);
   const sera = (place, i, run) => person('Sera Vargo', at('city', place, i), 'tamsin', SERA, run);
   const nine = (place, i, run) => person('Nineteen', at('city', place, i), 'grist', NINE, run);
 
+  const iva = (zone, place, i, run) => person('Iva Rael', at(zone, place, i), 'mirel', 0x3f6f73, run); // she has the book while Corrin is away
+
   const T = {
+    ivaOpen: [
+      ['Iva Rael', 'He is not here. He left it open at a page.', 'Which page?'],
+      ['In the margin', 'Page nine is a sum. The deck controller worked it on the back of a shift slip while the water came up. I have checked it. Read the rest first, so that you hate it properly.', 'Who do I read it as?'],
+      ['Iva Rael', 'The one with no name. He looked for it. He was at it for weeks.', [['Did he find it?', 'No. He was sorry about that. Properly sorry. He wrote it down.', 'Show me.'], ['Do you want to come down with me?', 'No. I would shout at them. Go on.', 'I will tell you how it ends.']]],
+      ['In the margin', 'The fourth hand, hired by the night. Three of them have names, because somebody went looking. The fourth is a number, and the number is Forty-Two. Go down and be it.', 'Where does it start?']],
+    ivaBack: [
+      ['Iva Rael', 'Sit. You look half drowned.', 'About half.'],
+      ['In the margin', 'Forty thousand, one in a hundred and fifty, two hundred and sixty-six. I did it three ways, and it comes out. The sum is right. It is the columns that are wrong: nine weeks of thirst in one, nine minutes of water in the other, set down as if they were the same coin.', 'He saw that.'],
+      ['Iva Rael', 'He saw it. He sees most things. Turn over.', 'There is another.'],
+      ['In the margin', 'Since the lane. I did it with a tender and three aboard, and I had forty seconds. I did not put those in columns at all.', 'No.'],
+      ['Iva Rael', 'You stayed on the door. Did you tell anyone you were going to?', 'They could see me.', { ending: 'stay' }],
+      ['Iva Rael', 'Some did not get through. You know what they were called?', 'Somebody chalked it on the wall.', { ending: 'wedge' }],
+      ['Iva Rael', 'You named a man. You did not ask him.', 'No. I did not.', { ending: 'chosen' }],
+      ['In the margin', 'A slip, tucked into the back: somebody has to be willing to do the sum. The ink is old. Under it, in newer ink: I would not write this again today.', 'Newer than what?'],
+      ['Iva Rael', 'I do not know. I keep trying to work out which day he wrote the second one.', 'Leave it in.']],
     corrin: [
       ['Corrin Rael', 'There you are. Sit on the crate, it is the dry one. Cobb keeps this under his counter and he wants it back, so no rings from your cup.', 'What is page nine?'],
       ['Corrin Rael', 'You read the nine halls with me. Those people had a whole winter to be wrong in. These had about an hour.', 'An hour for what?', { done: 'rooms' }],
@@ -108,7 +125,7 @@ export default K => {
       ['Cobb', 'He read it at my counter until I threw him out to close. Came back with a pencil. Says you should read page nine, and to read it standing where it happened. I say wear boots.', 'I will wear boots.']],
     chapters: [
       () => [
-        gather('Meet the reader in Keelside and open the night book at page nine', 'city', [person('Corrin Rael', at('city', 'keelside', 0), 'tobin', CORRIN, T.corrin), doc('The night book', at('city', 'keelside', 1), T.nine)]),
+        gather('Meet the reader in Keelside and open the night book at page nine', 'city', [away() ? iva('city', 'keelside', 0, T.ivaOpen) : person('Corrin Rael', at('city', 'keelside', 0), 'tobin', CORRIN, T.corrin), doc('The night book', at('city', 'keelside', 1), T.nine)]),
         gather('As Forty-Two: force the dormitory hatch, then report to Six', 'city', [thing('Lean the pry bar into the hatch', 'The dormitory hatch', at('city', 'sumpward', 0), T.hatch), nel('sumpward', 1, T.nel)]),
         quiet('Stand still in the flooded gallery and find where the tapping comes from', { zone: 'city', at: at('city', 'stillwater', 2), label: 'The lower gallery', foot: true, secs: 7, pages: T.listen }),
         gather('Take keys and a tag from the lockers, and learn your new name from Nineteen', 'city', [...T.lockers.map(([l, p], i) => thing(`Open ${l.toLowerCase()}`, l, at('city', 'deeps', i), p)), nine('deeps', 3, T.nineteen)]),
@@ -133,7 +150,7 @@ export default K => {
           waves: [[6, [['baton', 2, 'Deck warden']]], [22, [['baton', 2, 'Deck warden'], ['thug', 1, 'Deck warden']], ['Deck Controller Sull', 'Shut it. I am sorry. I am not asking anyone to like it. Shut it.']]],
           radioWon: ['Nel Orad', 'That is the last one I can hear. Door is coming down. Get up the stair.'] }),
         gather('Read the names on the wall at the head of the stair', 'city', [thing('Read the chalk under the flood gauge', 'The deck wall', at('city', 'sumpward', 3), T.wall)], { extra: [{ name: 'Nel Orad', at: at('city', 'sumpward', 1), look: 'hob', coat: NEL }, { name: 'Sera Vargo', at: at('city', 'sumpward', 4), look: 'tamsin', coat: SERA }] }),
-        gather('Take the night book out to Corrin at the lamps of Cinder Dock', 'space', [person('Corrin Rael', at('space', 'cinder', 1), 'tobin', CORRIN, next => speak(T.back, next))]),
+        fork(() => (away() ? gather('Take the night book out to Iva at the lamps of Cinder Dock', 'space', [iva('space', 'cinder', 1, T.ivaBack)]) : gather('Take the night book out to Corrin at the lamps of Cinder Dock', 'space', [person('Corrin Rael', at('space', 'cinder', 1), 'tobin', CORRIN, T.back)]))),
       ],
     ],
     endings: { stay: 'Forty-Two stayed on the door', wedge: 'The pump core held the door', chosen: 'Nineteen was named for the door' },

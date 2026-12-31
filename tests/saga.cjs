@@ -2,7 +2,8 @@
 // with a reload in the middle. Travel is by teleport and enemies are struck directly, so this proves logic, placement and
 // that every person can be reached, not the feel of flying or fighting.
 //   node tests/saga.cjs lanterns            first answers          node tests/saga.cjs lanterns 1       second answers
-const args = process.argv.slice(2), id = args.find(a => /^[a-z]+$/.test(a) && a !== 'shots') || 'rooms', pass = Number(args.find(a => /^\d$/.test(a)) || 0), shots = args.includes('shots');
+//   node tests/saga.cjs rooms late     a shelf book opened after A Different Medium, when Corrin is missing
+const args = process.argv.slice(2), id = args.find(a => /^[a-z]+$/.test(a) && !['shots', 'late'].includes(a)) || 'rooms', pass = Number(args.find(a => /^\d$/.test(a)) || 0), shots = args.includes('shots'), late = args.includes('late');
 require('./lib.cjs').run(async p => {
   const boot = () => p.evaluate(async pass => {
     const { G, P, missions } = VB, wait = ms => new Promise(r => setTimeout(r, ms)), HOME = { city: 'halden', space: 'zenith', kharuun: 'ashwater', elyndra: 'crownwater', chandra: 'chandra-votive', habes: 'glassmere' };
@@ -64,8 +65,8 @@ require('./lib.cjs').run(async p => {
     };
   }, pass);
   await boot();
-  const start = await p.evaluate(async ([id, pass]) => {
-    const { G, missions } = VB, { BOOK } = await import('/js/saga-books.js'), CV = await import('/js/convergence-state.js'), need = new Set(), add = i => (BOOK[i]?.needs || []).forEach(n => { if (n !== 'cv' && !need.has(n)) { need.add(n); add(n); } }); add(id);
+  const start = await p.evaluate(async ([id, pass, late]) => {
+    const { G, missions } = VB, { BOOK } = await import('/js/saga-books.js'), CV = await import('/js/convergence-state.js'), need = new Set(), add = i => (BOOK[i]?.needs || []).forEach(n => { if (n !== 'cv' && !need.has(n)) { need.add(n); add(n); } }); add(id); if (late) { need.add('lull'); add('lull'); need.delete(id); }
     const turn = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v[pass % v.length]]));
     G.story = 1; G.flags.convergence = { v: 1, heard: true, done: [...CV.KINDS], picks: turn(CV.PICKS), resolution: 'open' };
     G.flags.saga = { v: 1, heard: [], books: Object.fromEntries([...need].map(n => [n, { done: BOOK[n].chapters.length, picks: turn(BOOK[n].picks) }])) };
@@ -73,7 +74,7 @@ require('./lib.cjs').run(async p => {
     W.run(16); await W.wait(50); missions.talkTo(BOOK[id].giver); await W.wait(80); const b = BOOK[id]; await W.talk(new RegExp('^' + b.title)); W.run(.2);
     for (let i = 0; i < 40 && !missions.jobTitle(); i++) { await W.wait(50); await W.talk(); W.run(.05); }
     return { listed, heard: G.flags.saga.heard.length, job: missions.jobTitle(), want: b.chapters[0].title, titles: b.chapters.map(c => c.title), ending: b.picks.ending[pass % b.picks.ending.length] };
-  }, [id, pass]);
+  }, [id, pass, late]);
   p.ok(start.listed && start.heard === 1 && start.job === start.want, `${id}: listed in the journal, called once and taken from its giver ${JSON.stringify(start)}`);
   if (start.job !== start.want) throw Error('the book cannot be started');
   for (let n = 0; n < start.titles.length; n++) {
@@ -83,7 +84,7 @@ require('./lib.cjs').run(async p => {
     if (n === 1 && !pass) { // a reload in the middle keeps the job, its checkpoint and the answers so far
       const before = await p.evaluate(() => { VB.G.api.save(); return JSON.stringify([VB.missions.jobTitle(), VB.G.flags.saga]); });
       await p.reload(); await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 }); await p.click('text=Continue'); await p.waitForTimeout(500); await boot();
-      const after = await p.evaluate(async () => { W.run(.3); await W.wait(300); W.run(.3); return JSON.stringify([VB.missions.jobTitle(), VB.G.flags.saga]); }); p.ok(before === after, `a reload keeps the chapter and the answers ${after}`);
+      const after = await p.evaluate(async () => { W.run(.3); await W.wait(300); W.run(.3); return JSON.stringify([VB.missions.jobTitle(), VB.G.flags.saga]); }); p.ok(require('node:util').isDeepStrictEqual(JSON.parse(before), JSON.parse(after)), `a reload keeps the chapter and the answers ${after}`);
     }
     const r = await p.evaluate(async kind => { try { return await W.chapter(kind); } catch (e) { return { err: e.message, log: W.log }; } }, `sg_${id}${n + 1}`);
     p.ok(r.ok && r.done?.books?.[id]?.done === n + 1, `chapter ${n + 1} ${r.ok ? `${r.seen.map(s => s[0]).join(', ')}; chose ${JSON.stringify(r.log)}` : JSON.stringify(r)}`);

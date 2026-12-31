@@ -53,10 +53,13 @@ export function measure(flags) {
 }
 export const leaning = flags => { const n = measure(flags); return n > 1 ? 'counts' : n < -1 ? 'asks' : 'even'; };
 
+// Corrin Rael is missing from the end of book V until the end of book VI, and gone after book VII. Whoever would meet him then meets Iva
+export const corrinAway = flags => finished(flags, 'lamps') || (finished(flags, 'lull') && !finished(flags, 'company'));
+
 // Whether a line belongs in this playthrough. `when` may name:
 //   key: value or [values]      a decision of the book being read; 'other.key' reads another book, 'cv.key' the Convergence, 'cv.ending' its resolution
 //   done: id or [ids]           any of these books finished ('cv' for the Convergence)
-//   lean: 'counts'|'even'|'asks'   hush: true|false   member: faction   not: { ... } for the reverse
+//   lean: 'counts'|'even'|'asks'   hush: true|false   away: true|false (Corrin is not there)   member: faction   not: { ... } for the reverse
 const has = (v, x) => [].concat(v).includes(x);
 export function fits(when, c) {
   return !when || Object.entries(when).every(([k, v]) => {
@@ -64,6 +67,7 @@ export function fits(when, c) {
     if (k === 'done') return [].concat(v).some(id => finished(c.flags, id));
     if (k === 'lean') return has(v, leaning(c.flags));
     if (k === 'hush') return !!c.flags.hush === v;
+    if (k === 'away') return corrinAway(c.flags) === v;
     if (k === 'member') return (c.member || []).some(m => has(v, m));
     const [id, key] = k.includes('.') ? k.split('.') : [c.book, k];
     if (id === 'cv') { const s = readConvergence(c.flags); return has(v, key === 'ending' ? s.resolution : s.picks[key]); }
