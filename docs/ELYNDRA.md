@@ -152,4 +152,3 @@ The chandlery uses the shared merchant and market services (coolant cheap, filte
 **Known limits.** Objective markers for harbour work appear only after the Open Charter, as for the other optional work. Residents do not avoid the player. Independent visual review and physical-device play have not been done.
 
 **Zenith coverage:** native geographic exception. The shared shop, residence, dialogue, journal and grant services are already exposed there, and the harbour's activities depend on Elyndra's own places.
-
