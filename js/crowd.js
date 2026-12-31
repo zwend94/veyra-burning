@@ -15,6 +15,7 @@ import { syncRigShadow, clearRigShadow } from './rig-shadow.js';
 import { prepareHallShopShadows } from './shop-accessibility.js';
 import { routinePlan, supportsCivilianRoutines, seedCivilianRoutine, nextCivilianStop, recycledRoutine, civilGreeting, laneFor, prepareCrowdSpacing, spacedStep, occupiedStop } from './civilian-routines.js';
 import { remark } from './deeds.js';
+import { protectedCrew, advanceCrewDuty } from './capital-crew.js';
 import './deeds-veyra.js';
 
 const MAX = 230, SP = ['human', 'horned', 'crested', 'finned', 'automaton'], root = new THREE.Group(); let figures; export const crowdRoot = root, crowdFigures = () => figures;
@@ -83,7 +84,7 @@ function cry(who, pool, p) { scare(p); audio.sfx('hurt', { vol: .25, pitch: 1.7 
 function arm(a) {
   a.hp = HP; a.hurt = 0; a.down = 0;
   a.hit = (dmg, own) => {
-    if (a.down || own !== G.player || !(dmg > 0)) return; const first = a.hp === HP; a.hp -= dmg; a.hurt = .45; a.talk = 0; a.wait = 0; at.set(a.x, a.y, a.z);
+    if (protectedCrew(a) || a.down || own !== G.player || !(dmg > 0)) return; const first = a.hp === HP; a.hp -= dmg; a.hurt = .45; a.talk = 0; a.wait = 0; at.set(a.x, a.y, a.z);
     if (a.hp <= 0) { a.down = G.time; cry(a.name, CRY, at); G.civHurt?.(a, true); } else { cry(a.name, OW, at); if (first) G.civHurt?.(a, false); }
   };
 }
@@ -105,11 +106,12 @@ export function eachPerson(fn) {
   if (active && active.zone === G.zone) for (const a of active.people) if (!a.down && !a.in) fn(a);
   for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && !n.hidden && n.group.visible) fn(n); }
 }
-export function others(me, r) { let best = null; eachPerson(q => { if (!best && q !== me && Math.abs(q.y - me.y) < 6 && Math.hypot(q.x - me.x, q.z - me.z) < r) best = q; }); return best; }
+export function others(me, r) { let best = null; eachPerson(q => { if (!best && !protectedCrew(q) && q !== me && Math.abs(q.y - me.y) < 6 && Math.hypot(q.x - me.x, q.z - me.z) < r) best = q; }); return best; }
 // First person along a ray (unit d, length L): {q, t} or null. min skips anyone nearer than that.
 export function personOnRay(o, d, L, pad = 0, min = 0) {
   let best = null; const h2 = d.x * d.x + d.z * d.z;
   eachPerson(q => {
+    if (protectedCrew(q)) return;
     const dx = q.x - o.x, dz = q.z - o.z; if (Math.abs(dx) > L + 2 || Math.abs(dz) > L + 2) return;
     const t = h2 > 1e-4 ? clamp((dx * d.x + dz * d.z) / h2, 0, L) : clamp((q.y + 1 - o.y) / (d.y || 1), 0, L), y = o.y + d.y * t - q.y;
     if (t >= min && y > -.1 && y < 1.85 * (q.h || 1) && Math.hypot(dx - d.x * t, dz - d.z * t) < .36 + pad && (!best || t < best.t)) best = { q, t };
@@ -126,6 +128,7 @@ function posture(a, v, h, robe) {
     if (panic) { arm = -2.6 + Math.sin(ph * 2 + k) * .35; elbow = -.75; }
     else if (a.talk > 0 && k > 0) { arm = -.42 + Math.sin(t * 2.3) * .14; elbow = -1.15 + Math.sin(t * 5) * .22; }
     else if (down) { arm = .2 * k; elbow = -.3; }
+    else if (protectedCrew(a) && !v && !a.capitalDuty.route) { arm = -.55 + Math.sin(t * 2 + k + ph) * .10; elbow = -1.05 + Math.sin(t * 3 + k) * .12; }
     else if (robe && (still & 1)) { arm = -.40; elbow = -1.42; }                         // hands folded in the sleeves
     else if (bag && k > 0) { arm = -.30 + arm * .2; elbow = -1.75; }                     // a hand on the strap
     else if (!v && still === 1) { arm = -.30; elbow = -1.28; }                           // hands clasped in front
@@ -165,6 +168,7 @@ export function updateCrowd(p, dt) {
     const tgt = pl.nodes[a.to]; let v = 0;
     if (a.down || a.hurt > 0) { /* floored or flinching: stays put */ }
     else if (a.talk > 0) { a.talk -= dt; a.yaw += angDelta(a.yaw, Math.atan2(p.x - a.x, p.z - a.z)) * dt * 6; }
+    else if(protectedCrew(a)){ v=advanceCrewDuty(a,p,dt); }
     else if(a.stationary){ /* Merchants keep their authored counter position. */ }
     else if (a.wait > 0 && !scareT) a.wait -= dt;
     // Scheduled errands use a collision-checked wide link and a bounded side lane. Turn
