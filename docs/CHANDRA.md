@@ -17,6 +17,11 @@ Four shared asset IDs (table-set, holo-table, command-console, metro-civic-colon
 
 ## Culture, playable campaign and consequences
 
+### Remembered public-hearing choices
+
+The existing nine-stage receipt, common-table and open-ledger route still uses its original locations, stage indexes, reward/standing effects, and publish/mediate plus review/sunset choices. The second half now recalls the player's actual response: Pel and Essa distinguish a published receipt from a mediated account, Mara explains the two safeguards in that context, and Ren states the precise corresponding dissent before the Assembly ratifies both terms. Objective guidance names the actual contact or office. The existing journal records those selected terms and objections once with the original commit/save callback; an old conversation callback cannot advance a separately reloaded Format-2 slot. Return contacts retain their individual [post-hearing memories](#after-the-hearing-people-pumps-and-the-public-record), instead of repeating the same generic policy account at each desk. The pending accountability option points to its actual office and remains optional. The replacement-pump delivery, family conversations, trust, existing terms, commerce and Sevenbridge stories remain independent and unchanged. The mounted `tests/chandra-story.mjs` checks all four original hearing combinations, prior-choice dialogue, objective guidance, saved journal/Continue, stale and repeated callbacks, and optional accounting cue, alongside the existing delivery and personal-account coverage. Native input evidence is not physical-device or production verification.
+
+
 The elected Assembly of Tables assigns narrowly scoped public work. A prosperous watershed economy depends on credible procurement, shared research and reliable diplomatic deliveries. Corruption is not a species or a permanent villain; competing procedures and conflicts of interest are opposed by people with legitimate interests. Local actors include Mara Vei (assembly clerk), Senn Rake (auditor), Ione Kelt (records keeper), Neris Aven (college adviser), Pel Orrun (visiting envoy), Essa Fenn (watershed curator), Ren Sova (public witness), Rill Venn (merchant) and Tovan Erre (caretaker).
 
 | Act | Steps | Decision |
