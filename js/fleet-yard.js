@@ -63,8 +63,8 @@ export function squadronPage(body, view, pl, done, pilotHere) {
     if (!on) continue;
     if (typeof ref === 'string' && ref !== flag && C.strategicBoardingOffer(G, ref).ok) {
       button(row, 'Board by shuttle', 'btn small', 'board-capital-' + ref, async () => {
-        await G.api.boardStrategicCapital?.(ref, pl);
-      }).disabled = fighting;
+        await pilotHere.board?.(ref);
+      }).disabled = fighting || !pilotHere.board;
     }
     if (commander !== null && ref !== flag) {
       const held = C.escortStowed(c, ref);

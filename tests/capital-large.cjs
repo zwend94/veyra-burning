@@ -78,6 +78,7 @@ require('./lib.cjs').run(async p=>{
       await p.waitForFunction(id=>VB.G.flags.capitalFleet.active===id&&VB.G.mode==='foot'&&!VB.G.crossing,id,{timeout:30000,polling:100});
       await p.settleScene();
       p.ok(await p.evaluate(()=>VB.G.api.dockedAt()==='owned-capital-berth'&&VB.G.vehicles.filter(v=>v.owned).length===1),'walkable target and one personal craft');
+      p.ok(await p.evaluate(()=>!document.querySelector('.screen.sheeted')&&!document.body.classList.contains('modal')&&!VB.G.frozen),'transferring closes the old Hangar surface and releases controls');
     };
     await openSquadron();
     const commission=p.locator('.sheet [data-k="commission-fighter-sovereign-carrier"]');
@@ -102,6 +103,7 @@ require('./lib.cjs').run(async p=>{
       return VB.G.api.dockedAt()==='owned-capital-berth'&&Math.abs(v.hull/v.hullMax-prior.hp)<.001&&v.missiles===prior.missiles&&VB.G.credits===prior.credits&&r.id===prior.id&&r.hp===.73;
     },prior);
     p.ok(await sameCraft(),'boarding subordinate retains current craft damage, ordnance and credits');
+    p.ok(await p.evaluate(()=>!document.querySelector('.screen.sheeted')&&!document.body.classList.contains('modal')&&!VB.G.frozen),'boarding subordinate closes the originating Hangar surface and releases controls');
     await p.shot(tag+'-subordinate');
     await openSquadron();await board(hull);
     p.ok(await sameCraft(),'return to Sovereign preserves craft and ownership');
