@@ -62,7 +62,7 @@ export function readPassage(flags){
 export function nextStop(s){
   if(s.filed)return 'The four crossings are guaranteed. The Court holds the receipt.';
   const left=worlds.filter(id=>!s.terms[id]);
-  return left.length?'Visit a surface shop on '+left.map(id=>ports[id].name).join(' · ')+'. Open Passage to hear each port.':'Return to Keeper Neret at Halden’s Listening Court to file the terms.';
+  return left.length?'Visit a surface shop on '+left.map(id=>ports[id].name+' — '+ports[id].stop).join(' · ')+'. Open Passage at each counter to hear the local proposal.':'Return to Keeper Neret at Halden’s Listening Court to file the terms.';
 }
 const onFoot=()=>!G.prologueActive&&G.player?.alive&&G.mode==='foot';
 
@@ -103,15 +103,24 @@ export function filePassage(){
 
 // Keeper Neret's additional lines at the Court
 const speak=(sub,text,opts)=>ui.choose({name:'Keeper Neret',sub,text,opts});
+const hearingNote=()=>filing(G.flags)==='joint'
+  ? 'Our joint comparison invites each port to publish its own undertakings; a promise from one office does not bind another.'
+  : 'Our local hearing records the undertakings Halden has received; each port remains responsible for carrying out its own promise.';
 function passage(){
   const s=readPassage(G.flags);
   if(s.filed)return speak('Passage between worlds · filed receipt',worlds.map((id,i)=>{
     const port=ports[id],term=port.terms.find(([code])=>code===s.terms[id]);
-    return (i===0?nextStop(s)+' ':'')+port.name+' · '+term[1]+'. '+term[2];
+    return (i===0?nextStop(s)+' '+hearingNote()+' ':'')+port.name+' · '+term[1]+'. '+term[2];
   }),[{t:'Leave'}]);
-  if(!worlds.every(id=>s.terms[id]))return speak('Passage between worlds','The filing asks who sails next time, and on what terms. '+nextStop(s),[{t:'Leave'}]);
+  if(!worlds.every(id=>s.terms[id]))return speak('Passage between worlds',[
+    hearingNote()+' '+nextStop(s),
+    ...worlds.filter(id=>s.terms[id]).map(id=>{
+      const port=ports[id],term=port.terms.find(([code])=>code===s.terms[id]);
+      return port.name+' has offered: '+term[1]+'. '+term[2];
+    })
+  ],[{t:'Leave'}]);
   const joint=filing(G.flags)==='joint';
-  speak('The four undertakings',worlds.map(id=>ports[id].terms.find(([c])=>c===s.terms[id])[1]).join(' · ')+'. None of the four counted the people aboard until somebody asked.',[
+  speak('The four undertakings',hearingNote()+' '+worlds.map(id=>ports[id].name+' — '+ports[id].terms.find(([c])=>c===s.terms[id])[1]).join(' · ')+'. Read the terms before filing: each choice carries a cost for someone, and a receipt does not mean the voyage has already happened.',[
     {t:'File the four guarantees',note:(joint?'Free traders +6 · 180 cr · two hull patch kits':'Kindling +6 · Dominion −3 · 180 cr · two medkits'),f:()=>{if(!filePassage())ui.toast('The register has changed. Speak to the keeper again.','info');}},
     {t:'Keep the papers for now'}
   ]);
