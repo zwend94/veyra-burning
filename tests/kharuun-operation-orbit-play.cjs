@@ -85,7 +85,7 @@ const phone = process.argv.includes('phone');
     await walk(berth.helm, 'Take the helm');
     await act();
     assert.ok(await page.locator('.helm-panel').isVisible());
-    if (phone) { await use(page.locator('.helm-panel').getByRole('button', {name:'Hold position'})); await page.sim(.25); }
+    if (phone) { await use(page.locator('.helm-panel').getByRole('button', {name:'Leave the wheel', exact:true})); await page.sim(.25); }
     else await act();
     assert.equal(await page.locator('.helm-panel').isVisible(), false);
     for (const point of berth.axial.reverse()) await walk(point);
@@ -317,11 +317,22 @@ const phone = process.argv.includes('phone');
     await act();
     assert.equal((await getState()).credits, done.credits, 'repeat interaction cannot pay twice');
 
+        if (phone) assert.ok(await page.evaluate(() => B.used.stick > 0), 'touch walking used');
+        const slot = await page.evaluate(() => JSON.parse(localStorage.getItem('veyra-burning-2-slot1')));
+        assert.equal(slot.flags.militaryOperations['kharuun:waterline'].settlement, 'witnesses');
+        await page.reload();
+        await page.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { timeout: 90000 });
+        await use(page.getByRole('button', { name: 'Continue', exact: true }));
+        await page.settleScene();
+        const continued = await getState();
+        assert.equal(continued.dispatch?.ended, true);
+        assert.equal(continued.dispatch?.settlement, 'witnesses');
+        assert.equal(continued.credits, done.credits);
         console.log('PASS full same-operation route from dispatch through receipt and Continue');
       }
     }
     assert.equal(page.errs.length, 0);
-    if (phone) assert.ok(await page.evaluate(() => B.used.stick > 0), 'touch walking used');
+    if (phone && !process.argv.includes('full')) assert.ok(await page.evaluate(() => B.used.stick > 0), 'touch walking used');
     if(measurements.length)console.log('PHASES',JSON.stringify(measurements));
     console.log('PASS '+(phone?'touch profile':'desktop')+' browser: Continue, dispatch, helm, walk to hangar and launch with the same operation');
   } finally {
