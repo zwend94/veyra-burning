@@ -67,7 +67,7 @@ export const BOOKS = Object.freeze([
     call: ['Mirel', 'There is an attic above the Sump with a lamp in the window and a book under the lamp. My sister used to talk about it. Would you go up? I do not like the stairs.'],
     hint: 'The third book on Corrin’s shelf: a night school after the Burning, and the man who counted its bread.',
     chapters: [
-      chapter('One Who Turns His Head', 'Corrin’s shelf, third book', 'Follow Mera Dunne to a miner, a thief and a boy who hums', 5, 400),
+      chapter('One Who Turns His Head', 'Corrin’s shelf, third book', 'Follow Mera Dunne to a miner, a thief and a boy who hums', 7, 400),
       chapter('Somebody Is Counting the Bread', 'Corrin’s shelf, third book', 'Provost Caul never looks for a room. He watches the food', 5, 450),
       chapter('One Lamp in the Window', 'Corrin’s shelf, third book', 'Everyone can run if one light stays on', 4, 600)],
     picks: { neighbour: ['fed', 'watched'], ending: ['stayed', 'rigged'] }, sum: { ending: { stayed: 1, rigged: -1 } },
