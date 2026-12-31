@@ -3,7 +3,7 @@ import { G, THREE, C, Kit, mats, rng, pick, V3 } from './core.js';
 import { authorOwnedCapitalArt } from './vehicle-capital-art.js';
 import { PLANNED_HULLS, builderName, plannedHull } from './capital-hulls.js';
 import { ATTACK_HULL_ART, ATTACK_ART_PALETTE, authorAttackHull } from './attack-hull-art.js';
-import { buildAttackCorvetteFitout } from './attack-corvette-fitout.js';
+import { ATTACK_CORVETTE_DEFS, buildAttackCorvetteFitout } from './attack-corvette-fitout.js';
 import { freeBuffer, freeReplaced, holdArrays, indexStaticBatch } from './static-buffers.js';
 
 const TAU = Math.PI * 2, HALF = Math.PI / 2;
@@ -990,6 +990,9 @@ function ownedResolute(quality){
 const BUILD = { dreadnought, frigate, carrier, station, relay, wreck, tender, lighter, ownedSentinel, ownedWayfarer, ownedBastion, ownedResolute };
 // The planned hulls share the walkable dock and chain their own rooms behind it.
 for (const id of PLANNED_HULLS) BUILD[builderName(id)] = () => plannedHull(id, Ship, buildDock);
+// These fitted hulls are available through the normal native factory. Player
+// acquisition remains gated by the independently integrated capital catalogue.
+for (const id of Object.keys(ATTACK_CORVETTE_DEFS)) BUILD[builderName(id)] = quality => buildAttackCorvetteFitout(id,quality,Ship,buildDock);
 // Capital hulls are immutable in local coordinates; destruction animates their
 // groups, not their vertices. Keep every geometry/attribute and tint independent
 // for GPU disposal and appearance, but share byte-identical CPU position/normal
@@ -1056,15 +1059,6 @@ export function buildAttackCapitalWitness(id, quality=G.quality) {
     plate:(pts,y,th,c,o)=>S.k(pts.reduce((z,p)=>z+p[1],0)/pts.length).plate(pts,y,th,c,o)
   },id,quality);
   return Object.assign(S.out(d.length,dock),{palette:P});
-}
-
-// Native fit-out entry point for the two offensive corvette designs. The
-// catalogue/fleet integration lead must add active factory registration only
-// after the full combined gameplay and role contract is verified.
-export function buildAttackCorvetteFitoutWitness(id,quality=G.quality) {
-  const model=buildAttackCorvetteFitout(id,quality,Ship,buildDock);
-  for(const group of [model.fore,model.aft])group.traverse(o=>{if(o.geometry)holdArrays(o.geometry);});
-  return model;
 }
 
 // ---------------------------------------------------------------- asteroids

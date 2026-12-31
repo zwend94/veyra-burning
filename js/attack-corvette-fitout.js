@@ -35,6 +35,24 @@ export const ATTACK_CORVETTE_DEFS=freeze(Object.fromEntries(Object.entries(rows)
  return [id,freeze({...d,id,name:art.name,tier:art.tier,profile:art.profile,length:art.length,maker:'Veyran independent yards',mountLocations})];
 })));
 
+// Integration adapters apply the role to the existing fictional authoritative
+// profile and battle station records. They neither add state nor duplicate
+// targeting; unknown/legacy hulls retain their original object unchanged.
+export function applyAttackCorvetteRole(hull,profile){
+ const role=ATTACK_CORVETTE_DEFS[hull]?.combat;
+ if(!role)return profile;
+ const out={...profile};
+ for(const [key,multiplier] of Object.entries(role)){
+  if(Number.isFinite(out[key]))out[key]*=multiplier;
+ }
+ return out;
+}
+export function applyAttackCorvetteMounts(hull,stations){
+ const mounts=ATTACK_CORVETTE_DEFS[hull]?.mountLocations;
+ if(!mounts)return stations;
+ return stations.map(station=>Object.hasOwn(mounts,station.id)?{...station,pos:[...mounts[station.id]]}:station);
+}
+
 function roleFitout(S,dock,def,P){
  const y=dock.floorY,s=def.station==='briefCapitalOps'?1:-1;
  const x=s*13,z=-48;

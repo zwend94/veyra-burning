@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import {imp} from './node-dom.mjs';
 const {THREE,G,V3,scratchKits}=await imp('core.js');
-const {ATTACK_CORVETTE_DEFS}=await imp('attack-corvette-fitout.js');
-const {buildAttackCorvetteFitoutWitness}=await imp('capitals.js');
-const {hullProbe}=await imp('capital-hulls.js');
+const {ATTACK_CORVETTE_DEFS,applyAttackCorvetteRole,applyAttackCorvetteMounts}=await imp('attack-corvette-fitout.js');
+const {buildCapital}=await imp('capitals.js');
+const {hullProbe,builderName}=await imp('capital-hulls.js');
+const {capitalProfile}=await imp('capital-command.js');
+const {outline,battleStations}=await imp('capital-battle.js');
+const {paintCapitalHull}=await imp('capital-services.js');
+const {createHash}=await import('node:crypto');
 const {captainHelmLayout,captainHelmPose}=await imp('capital-viewport.js');
 const {createCapitalInterior,propRows}=await imp('capital-interior.js');
 const {releaseMesh}=await imp('hull-stream.js');
@@ -13,7 +17,13 @@ assert.equal(defs.length,2);
 assert.ok(defs[0].combat.speed>defs[1].combat.speed&&defs[0].combat.turn>defs[1].combat.turn);
 assert.ok(defs[0].combat.toughness<defs[1].combat.toughness&&defs[0].combat.shield<defs[1].combat.shield);
 assert.notEqual(defs[0].station,defs[1].station);
+const baseProfile=capitalProfile('sentinel');
+assert.strictEqual(applyAttackCorvetteRole('sentinel',baseProfile),baseProfile);
+assert.equal(baseProfile.speed,1);
 for(const d of defs){
+ const role=applyAttackCorvetteRole(d.id,baseProfile);
+ for(const [key,m] of Object.entries(d.combat))assert.equal(role[key],baseProfile[key]*m);
+ assert.equal(role.rank,1);assert.equal(baseProfile.speed,1);
  assert.deepEqual(Object.keys(d.mountLocations),['turret-1','turret-2','flak-1']);
  assert.equal(new Set(Object.values(d.mountLocations).map(p=>p.join())).size,3);
 }
@@ -34,7 +44,7 @@ for(const d of defs){
     };
    }
   };
-  let m;try{m=scratchKits(()=>buildAttackCorvetteFitoutWitness(d.id,q));}finally{hullProbe.exterior=null;}
+  let m;try{m=scratchKits(()=>buildCapital(builderName(d.id),q));}finally{hullProbe.exterior=null;}
   assert.ok(seen>1000);
   assert.deepEqual(m.dock.rooms.map(r=>r.kind),['bridge']);
   for(const b of m.boxes.slice(m.dock.hullFrom)){
@@ -52,6 +62,39 @@ for(const d of defs){
   const dims=new THREE.Box3().setFromObject(group).getSize(V3()).toArray().map(n=>+n.toFixed(2));
   assert.ok(Math.abs(dims[2]-d.length)<d.length*.08,d.id+' class length '+dims[2]);
   if(env)assert.deepEqual(dims,env);else{env=dims;fingerprints.add(env.join());}
+  if(q===0){
+   // Native factory reaches the existing battle geometry contract without
+   // mutating other stations, health, IDs, count or original position arrays.
+   const shape=outline(group),stations=battleStations(1,shape);
+   const positionsBefore=stations.map(s=>[...s.pos]);
+   assert.strictEqual(applyAttackCorvetteMounts('sentinel',stations),stations);
+   const fitted=applyAttackCorvetteMounts(d.id,stations);
+   assert.deepEqual(fitted.map(s=>s.id),stations.map(s=>s.id));
+   assert.deepEqual(stations.map(s=>s.pos),positionsBefore);
+   for(let i=0;i<stations.length;i++){
+    const s=fitted[i],prior=stations[i];
+    assert.equal(s.hull,prior.hull);assert.equal(s.radius,prior.radius);assert.equal(s.kind,prior.kind);
+    if(d.mountLocations[s.id]){
+     assert.deepEqual(s.pos,d.mountLocations[s.id]);
+     assert.ok(shape.box.clone().expandByScalar(3).containsPoint(V3(...s.pos)),'authored fictional station within native exterior bounds');
+    }else assert.strictEqual(s,prior);
+   }
+   const colours=cap=>{
+    const hash=createHash('sha256');
+    for(const g of [cap.fore,cap.aft])g.traverse(o=>{
+     const c=o.geometry?.attributes.color;if(c)hash.update(Buffer.from(c.array.buffer,c.array.byteOffset,c.array.byteLength));
+    });
+    return hash.digest('hex');
+   };
+   const second=scratchKits(()=>buildCapital(builderName(d.id),q));
+   const other=new THREE.Group();other.add(second.fore,second.aft);
+   const secondBefore=colours(second),firstBefore=colours(m);
+   assert.ok(paintCapitalHull(m,m.palette.a,'ember')>200,'actual livery reaches authored native hull');
+   assert.notEqual(colours(m),firstBefore);assert.equal(colours(second),secondBefore,'shared position buffers do not share mutable livery');
+   paintCapitalHull(m,m.palette.a,'yard');assert.equal(colours(m),firstBefore,'original livery restored exactly');
+   releaseMesh(other);
+   for(const g of [m.fore,m.aft])g.traverse(o=>{if(o.geometry)assert.ok(o.geometry.attributes.position.array.byteLength>0,'live native geometry survives disposal of another instance');});
+  }
   const berth={id:d.id,cap:{dock:m.dock,pos:V3(),name:d.name,group,boxes:[...m.boxes]},pl:{spots:Object.fromEntries(Object.entries(m.dock.spots).map(([key,p])=>[key,V3(...p)]))},palette:m.palette};
   const helm=captainHelmLayout(berth),pose=captainHelmPose(berth);
   assert.ok(helm&&pose&&propRows(berth).some(p=>p.id==='station-helm'));
