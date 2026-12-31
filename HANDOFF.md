@@ -4,14 +4,28 @@
 
 Six original civic façade variants and thirty existing garden roots are improved together without touching buildings' interiors or existing collision. All native source and visual evidence independently reviewed. Shared scene hooks reconciled; exact combined checks required. See [natural assets](docs/NATURAL_ASSETS.md) and QA.
 
+## Native civilian speeder fidelity — PR #545
+
+Three original Kenney civilian types have nine approved authored tier variants with exact envelopes and two draws. Native and matched Low checks pass; controlled Chandra same-state tier transition preserves exact baseline draw counts. Original unsynchronized full-view failures remain visible in QA; no global renderer change or weaker ceiling. Final combined acceptance pending.
+
+## Irongrave industrial exteriors — draft PR #546
+
+Four existing Kharuun hall/shelter roofs now have native collision-matched industrial profiles, with unchanged entrances, 74 original colliders, stock, interiors and saves. Native building/route checks passed on standalone and reconciled source; 30 focused software-rendered views passed on the unchanged Irongrave runtime; matched sheets in [QA](QA_REPORT.md#irongrave-exterior-fidelity--pr-546). Root owns independent visual acceptance and exact hosted integration; not yet merged or deployed.
+
 ## Votive civic exteriors — PR #539
 
 Six existing Chandra civic façades differentiated within their original footprint and static Kit batch; no interior/layout or interaction changes. Native façade geometry and full Chandra regression checks passed, with matched Low desktop and phone evidence. Exact combined CI remains required; see [Chandra](docs/CHANDRA.md#votive-civic-façade-differentiation).
+
+## Native world materials — PR #540
+
+Four native buildings use approved existing material atlas fittings across twelve tier variants. Native and matched Low desktop/phone plus High desktop checks passed; no geometry, layout, new model or shared registry changes. [Material pipeline](docs/MATERIAL_PIPELINE.md) and QA retain scoped evidence. Exact hosted acceptance pending.
 
 ## Elyndra: Emberstrand Harbour, draft PR #538, 2026-12-30
 
 Branch `claude/elyndra-emberstrand-harbour`. A walk-in harbour settlement east of Cinder Steps with five furnished rooms, six residents and four daily activities ([Elyndra](docs/ELYNDRA.md#emberstrand-harbour--a-working-quay-on-the-volcanic-archipelago), [QA](QA_REPORT.md#emberstrand-harbour-elyndra--2026-12-30)). Elyndra-only code; no shared engine, asset manifest or transport changes. Integration checkpoint: resident talk handles now follow the visible four-rig budget, the real inbound ferry and residence use a unique harbour recovery place with the existing Silent Basin craft pad, and both desktop and touch ferry→Continue tests pass. Combined-main native package, Chandra towns and harbour checks pass. Actual desktop and touch harbour route, delivery, saved receipt/Continue and fourteen fixed resource views pass; matched Low review shows the causeway, quay and interiors replacing open sea. Exact hosted acceptance remains pending; not merged or deployed.
 
+
+**Native furnishings follow-up (pending integration).** Emberstrand Station, Chandlery, Tea House and Loft now reuse seven registered Poly Haven CC0 prop families with existing Low/Medium/High mapping. Counter/table supports, native chair collision, all original room routes and harbour gameplay/save and lease release were verified by the native fixture. No new GLB, material, shared registry or gameplay authority. Claude retains ownership of subsequent building interiors; the prop workstream continues with bounded exterior working areas only. See the [furnishing verification](QA_REPORT.md#emberstrand-harbour-elyndra--2026-12-30).
 
 ## Chandra working towns, merged PR #537, 2026-12-30
 
@@ -143,6 +157,8 @@ Branch `claude/festive-dirac-handoff` carries the two batches below plus a fix f
 ## Free props for the public places — 2026-12-30
 
 Twelve CC0 Poly Haven models stand on Elyndra, Chandra, Habes and Kharuun; stacked on #521. By the owner's instruction of 2026-12-30, graphics work takes commercially usable free assets before modelling from scratch: [intake recipe](tools/intake/README.md), [integration note](docs/handoffs/FREE_PROPS_INTEGRATION.md). Mistake caught here: a finder run cannot see a neighbour that has not streamed in (a bucket landed inside a bench); `tests/craft-models.mjs` now refuses overlapping rows.
+
+**Ashwater exterior working edges (pending integration):** four approved, already registered prop families now serve the windpump, condenser, cistern and cargo staging areas through the existing native Kharuun placement manager. No room layout, building, vehicle, gameplay or save change. Actual four-tier mounts retain the original manifest collider, walls/roads/interaction clearance, draw allowance and full lease/collision eviction. See [Ashwater working-edge QA](QA_REPORT.md#kharuun-district-craft--2026-12-30); Claude retains building interior ownership.
 
 ## Craft for the Kharuun districts — 2026-12-30
 
