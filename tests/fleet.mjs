@@ -91,4 +91,30 @@ ok(!F.buyHull(who, defs, 'fixture', facility, () => 1).ok && who.credits === 450
   who.owned.filter(k => k === 'fixture').length === 1, 'repeat purchase cannot debit or duplicate ownership');
 ok(F.shipOffer({ credits: 1e6, owned: [] }, defs, 'heron', null).ok,
   'existing public hull remains available to independent pilots');
+
+// the expanded catalogue: every category filled, every fitting does something, hull limits hold
+const paid = Object.entries(F.MODS).filter(([, m]) => m.price);
+ok(paid.length >= 32 && Object.keys(F.SLOTS).every(k => paid.filter(([, m]) => m.slot === k).length >= (k === 'shield' ? 2 : 6)), `${paid.length} purchasable fittings across ${Object.keys(F.SLOTS).length} categories`);
+ok(new Set(Object.values(F.MODS).map(m => m.name)).size === Object.keys(F.MODS).length, 'fitting names are unique');
+const hullFor = m => ['kestrel', 'stiletto', 'mule', 'heron'].find(t => F.fitsHull(m, t));
+const idle = paid.filter(([id, m]) => { const t = hullFor(m), a = F.rating(F.spec(VEH[t], null)), b = F.rating(F.spec(VEH[t], fit({ [m.slot]: id }))); return JSON.stringify(a) === JSON.stringify(b); });
+ok(!idle.length, 'every purchasable fitting changes a number a pilot can see ' + idle.map(([id]) => id).join());
+ok(paid.every(([, m]) => Object.keys({ ...m.mul, ...m.add }).every(k => Number.isFinite(k0[k]))), 'no fitting writes a number the flight model does not have');
+const guns = paid.filter(([, m]) => m.gun).map(([id]) => [id, F.rating(F.spec(VEH.kestrel, fit({ weapon: id }))).dps]);
+ok(guns.every(([, d]) => d >= 80 && d <= 135), 'gun damage per second stays in one band ' + JSON.stringify(guns));
+ok(F.cleanShip({ mods: { armour: 'bulwark' } }, ['bulwark'], 0, 'stiletto').mods.armour === 'guard' && F.cleanShip({ mods: { armour: 'bulwark' } }, ['bulwark'], 0, 'mule').mods.armour === 'bulwark', 'a fitting that does not mount on a hull falls back to stock');
+ok(F.cleanShip({ mods: { weapon: 'lance' } }, ['lance']).mods.shield === 'barrier', 'an old four-slot fitting fills the new slots with stock');
+
+ok(F.yardTypes(VEH).every(t => F.YARDS[F.HULL_YARD[t]]), 'every hull on sale names its building yard');
+ok(F.plumeColor('mule') !== F.plumeColor('kestrel') && F.plumeColor('kestrel', 'sprint') !== F.plumeColor('kestrel') && F.plumeColor('kestrel', 'drive') === F.plumeColor('kestrel'), 'flame colour follows the yard and the fitted engine');
+// fitted parts are visible: every gun has its own art, stock stays the stock model, and the budget holds
+const { GUN_ART } = await import(new URL('js/ship-fittings-art.js', root));
+ok(paid.filter(([, m]) => m.gun).every(([id]) => GUN_ART.includes(id)), 'every purchasable gun has a model');
+ok(buildShip('kestrel', F.look(F.blank())).children[0].geometry === buildShip('kestrel').children[0].geometry, 'a stock fitting draws the stock model');
+for (const t of ['kestrel', 'stiletto', 'mule', 'heron']) {
+  const stock = buildShip(t).children[0].geometry;
+  const worst = paid.filter(([, m]) => m.gun).map(([id]) => { const s = buildShip(t, { mods: { weapon: id, armour: 'ramprow', shield: 'deepwell', sensors: 'farscan' } }), g = s.children[0].geometry; g.computeBoundingBox();
+    return { grew: g.attributes.position.count > stock.attributes.position.count, tris: (g.attributes.position.count + s.children[1].geometry.attributes.position.count) / 3, low: g.boundingBox.min.y }; });
+  ok(worst.every(w => w.grew && w.tris < 7500 && w.low > -VEH[t].rest - .05), `${t}: fitted parts show, at most ${Math.max(...worst.map(w => w.tris))} triangles, nothing below the skids`);
+}
 console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);

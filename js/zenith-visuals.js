@@ -1,13 +1,40 @@
 // Static Zenith architectural dressing. All additions are kept on existing shell,
 // wall, ceiling, and floor surfaces; the established collision/docking registry
 // remains authoritative. Kit merges all lit and emissive geometry into two batches.
+import { mats } from './core.js';
 export const ZENITH_DECK_STYLE=Object.freeze({
-  undercurrent:{accent:0xcaa66b,metal:0x564334,floor:0x342b23},
-  meridian:{accent:0xc879dd,metal:0x44335d,floor:0x30243e},
+  undercurrent:{accent:0xcaa66b,metal:0x564334,floor:0x655443},
+  meridian:{accent:0xc879dd,metal:0x44335d,floor:0x514365},
   exchange:{accent:0x87dce1,metal:0x657b86,floor:0x303b42},
-  crown:{accent:0x9cd0ac,metal:0x42685b,floor:0x2a4038},
+  crown:{accent:0x9cd0ac,metal:0x42685b,floor:0x59736a},
   grand:{accent:0x94b9ed,metal:0x435c87,floor:0x303a50},
 });
+// Zenith-only diffuse hull finish. Keep the existing procedural panel/metal
+// shading, and apply a small deck-specific ambient floor to the actual
+// horizontal walking/ceiling planes, in Zenith-local coordinates. This is
+// one existing surface batch with no extra lights, draws, textures or mesh.
+export const zenithDeckMaterial=mats.hull.clone();
+zenithDeckMaterial.name='Zenith interior deck contrast';
+zenithDeckMaterial.customProgramCacheKey=()=> 'zenith-deck-contrast-v1';
+zenithDeckMaterial.onBeforeCompile=shader=>{
+  mats.hull.onBeforeCompile(shader);
+  shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  if(abs(vOP.x)<45.5 && vOP.z>-87.0 && vOP.z<18.0){
+    vec3 ambient=vec3(0.0);
+    if(vON.y>0.85){
+      if(abs(vOP.y+24.0)<0.075) ambient=diffuseColor.rgb*0.24+vec3(0.008,0.006,0.004);
+      else if(abs(vOP.y+12.0)<0.075) ambient=diffuseColor.rgb*0.25+vec3(0.007,0.005,0.011);
+      else if(abs(vOP.y-12.0)<0.075) ambient=diffuseColor.rgb*0.18+vec3(0.009,0.012,0.010);
+    } else if(vON.y<-0.85){
+      if(abs(vOP.y+14.0)<0.075) ambient=diffuseColor.rgb*0.15+vec3(0.014,0.010,0.006);
+      else if(abs(vOP.y+2.0)<0.075) ambient=diffuseColor.rgb*0.16+vec3(0.012,0.008,0.018);
+      else if(abs(vOP.y-26.0)<0.075) ambient=diffuseColor.rgb*0.16+vec3(0.022,0.020,0.015);
+      else if(abs(vOP.y-71.0)<0.075) ambient=diffuseColor.rgb*0.14+vec3(0.009,0.013,0.020);
+    }
+    totalEmissiveRadiance+=ambient;
+  }`);
+};
+
 export function zenithArchitecture(k, districts){
   const flat={flat:true}, warm=0xffdbac, silver=0x9aa9bb, dark=0x253541, ivory=0xcbd1c7;
   const b=(x,y,z,w,h,d,c,o=flat)=>k.box(x,y,z,w,h,d,c,o);

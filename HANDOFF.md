@@ -15,11 +15,31 @@ Owner request: upgrade existing buildings, storefronts, facilities, residences a
 
 **Needs the interactivity owner:** Halden's laundry and key-cutting signs still advertise services that do not exist. No interaction, elevator, door or merchant was added by batch 1.
 
-## Odessa's workshop interior, draft PR #556, 2026-12-30
+## Player spacecraft programme: fittings, 2026-12-31
 
-## Elyndra: Emberstrand review fixes, draft PR, 2026-12-30
+Branch `claude/funny-meitner-10jhkh`. Catalogue data is `js/ship-modules.js`; flight tunables are `TUNING` in `js/fleet.js`, read by `js/player.js`. Add a fitting by adding one entry and stocking it in `js/merchants.js`; `node tests/fleet.mjs` fails one that changes nothing. Capital helm and interiors #547 is already merged; this work touches none of its runtime files, only shared documents. Hull finish and plume are `js/ship-finish.js`; per-class cockpits are `js/cockpits.js`; visible fitted parts are `js/ship-fittings-art.js`. Yard-linked exhaust and navigation lights are included; bespoke landing gear and capital exteriors remain outstanding.
 
-Branch `claude/elyndra-emberstrand-review-fixes`. Follow-up to merged #538: fixes from the independent Low graphics review plus a ferry pier and boat ([QA](QA_REPORT.md#emberstrand-harbour-review-fixes--2026-12-30)). Touches only Elyndra harbour code, one Elyndra prop position and harbour tests/docs. Independent exact source Low desktop/phone review and native harbour checks passed; final pier plank correction was rendered and tested. Final hosted acceptance pending; not yet merged.
+## Ashwater living settlement, merged PR #548, 2026-12-30
+
+Merged at 27a5b106; production READY, all 20 source/evidence files match. Ashwater's doors, stall, residents, daily upkeep and salvage run, on a reusable definition ([living settlements](docs/SETTLEMENTS.md)). Evidence and limits: [QA](QA_REPORT.md#ashwater-town-life--2026-12-30).
+
+## Sevenbridge lamp maintenance, merged PR #574, 2026-12-31
+
+Merged at bfe145cb; actual desktop/touch and native scoped fixture, original once-daily reward and immediate journal verified. [Chandra work](docs/CHANDRA.md). Physical-device and full cross-city route not covered.
+
+## Capital ship helm, deck plan and interiors, merged PR #547, 2026-12-31
+
+Merged at a54ca1e8; the production alias served that commit READY (not played on production). From the owner's playtest (helm unresponsive, poor navigation, unacceptable interiors): steered capital flight with courses and jumps, a deck minimap and deck plan with markers, and a shared interior fit-out for all fifteen hulls ([capital ships](docs/CAPITAL_SHIPS.md)); evidence in [QA](QA_REPORT.md#capital-ship-helm-deck-plan-and-interiors--2026-12-31).
+
+**Next:** the owner's playtest on their own desktop and phone and physical-device checks (independent representative review is recorded in QA), then fix what they find. Known limits: far rooms are plain until approached; the hangar bay and hull exteriors are unchanged; on desktop the helm panel buttons are not clickable while the pointer is captured (their keys work).
+
+## Environment prop fidelity, batch 2, PR #569, 2026-12-31
+
+Kharuun scrub, Redscar spire and Glass Expanse outcrop upgraded with unchanged declared bounds and collision ([record](docs/ENVIRONMENT_PROP_FIDELITY.md#batch-2-applied), [QA](QA_REPORT.md#kharuun-props-environment-fidelity-batch-2-2026-12-31)). No independent Low review required (owner decision). Next: batch 3 (`monorail-span`, `road-deck`, `ruin-wall`); in-scene captures and budget evidence for the four batch-1 props are outstanding. Capture scripts are in `tools/capture/`.
+
+## Elyndra: Emberstrand review fixes, merged PR #558, 2026-12-30
+
+Branch `claude/elyndra-emberstrand-review-fixes`. Follow-up to merged #538: fixes from the independent Low graphics review plus a ferry pier and boat ([QA](QA_REPORT.md#emberstrand-harbour-review-fixes--2026-12-30)). Touches only Elyndra harbour code, one Elyndra prop position and harbour tests/docs. Independent exact source Low desktop/phone review and native harbour checks passed; final pier plank correction was rendered and tested. Exact hosted and combined native acceptance passed; merged at 112dcd8f and production READY.
 
 ## Odessa's workshop interior, merged PR #556, 2026-12-30
 
@@ -86,7 +106,7 @@ The following exact previous snapshots are retained as historical evidence, not 
 
 ## Capital fleet and civilian orbits, PR #531, draft, 2026-12-30
 
-Branch `claude/quirky-clarke-h9oy3x`; not merged or deployed. Implemented and integrated on the branch: the eleven remaining capital hulls (all fifteen now playable), shipboard crew, stores and upkeep, helm control, and a civilian station package in each of the five orbits. Start with [capital ships](docs/CAPITAL_SHIPS.md) and [orbit packages](docs/FLEET_ORBIT.md#civilian-orbit-packages-all-five-orbits); evidence in [QA](QA_REPORT.md#capital-fleet-and-civilian-orbits--2026-12-30).
+Branch `claude/quirky-clarke-h9oy3x`; merged in #531. Implemented and integrated there: the eleven remaining capital hulls (all fifteen now playable), shipboard crew, stores and upkeep, helm control, and a civilian station package in each of the five orbits. Start with [capital ships](docs/CAPITAL_SHIPS.md) and [orbit packages](docs/FLEET_ORBIT.md#civilian-orbit-packages-all-five-orbits); evidence in [QA](QA_REPORT.md#capital-fleet-and-civilian-orbits--2026-12-30).
 
 - **Integrator:** `js/main.js`, `js/universe.js` (`extendOrbit`), `tests/suite.cjs` and `tools/ci-plan.cjs` are shared files.
 **Remaining acceptance:**

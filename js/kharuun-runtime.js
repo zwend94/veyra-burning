@@ -21,6 +21,8 @@ import { buildingSite, ASHWATER_HAB, KHARUUN_OPEN_PLACES } from './kharuun-build
 import { populate, linkNodes } from './crowd.js';
 import { ui } from './ui.js';
 import { LIVE } from './kharuun-catalog.js';
+import { mountSettlement } from './settlement-life.js';
+import { ASHWATER } from './khashwater.js';
 
 const ROVER_OWNER = { planet: 'kharuun', id: 'dustrunner' };
 
@@ -61,7 +63,8 @@ export function mount({ scope, root, acquire, parts }) {
   habitat.load();
   const greenCampaign = scope.own(createGreenCampaign());
   const act2 = scope.own(createAct2()), act3 = scope.own(createAct3()), act45 = scope.own(createAct45());
-  const story = scope.own(createStory({ hadda: () => {const prev=act3.hadda() || act2.hadda(), next=act45.hadda();return next?{text:next.text,opts:[...next.opts,...(prev?.opts||[])]}:prev;} }));
+  const town = scope.own(mountSettlement(ASHWATER, { parent: root, boxes, height }));
+  const story = scope.own(createStory({ juno: () => town.contactOptions(), hadda: () => {const prev=act3.hadda() || act2.hadda(), next=act45.hadda();return next?{text:next.text,opts:[...next.opts,...(prev?.opts||[])]}:prev;} }));
   scope.own(() => { for(const p of G.places.filter(q=>q.zone==='kharuun')){p.people=[];p.nodes=[];p.links=[];} });
   for(const id of ['irongrave','glass','redscar']){const town=G.places.find(q=>q.zone==='kharuun'&&q.id===id);if(!town)continue;const r=FRONTIER.find(q=>q.id===id),nodes=[];for(let x=id==='redscar'?18:id==='glass'?12:-24;x<=(id==='redscar'?42:id==='glass'?42:12);x+=6)for(let z=id==='redscar'?-37:22;z<=(id==='redscar'?-13:46);z+=6){const a=r.x+x,b=r.z+z,y=height(a,b);if(!boxes.some(q=>a>=q.x0-.9&&a<=q.x1+.9&&b>=q.z0-.9&&b<=q.z1+.9&&q.y0<y+1.4&&q.y1>y+.1))nodes.push([a,y,b]);}town.nodes=nodes;town.links=linkNodes(nodes,boxes,13);town.folk=3;populate(town);}
   for(const r of GREEN){const t=G.places.find(q=>q.id===r.id&&q.zone==='kharuun');if(!t)continue;const nodes=[];for(let x=-18;x<=18;x+=6)for(let z=-8;z<=25;z+=6){const a=r.x+x,b=r.z+z,y=height(a,b);if(!boxes.some(q=>a>=q.x0-.85&&a<=q.x1+.85&&b>=q.z0-.85&&b<=q.z1+.85&&q.y0<y+1.4&&q.y1>y+.1))nodes.push([a,y,b]);}t.nodes=nodes;t.links=linkNodes(nodes,boxes,13);t.folk=3;populate(t);}
@@ -75,13 +78,13 @@ export function mount({ scope, root, acquire, parts }) {
       models.update(dt, cam); transport.update(dt, cam); habitat.update(dt, cam); scene.update(dt, cam, G.time, G.quality); scene.water.visible = G.flags.kharuun?.step >= 5; // the line runs again
       tierGroundDealer.update();
       if (G.prologueActive) return; // the earlier relay scene owns progression, not today's local campaign
-      story.update(dt); act2.update(dt); act3.update(dt); act45.update(dt);greenCampaign.update(dt,cam);
+      story.update(dt); act2.update(dt); act3.update(dt); act45.update(dt);greenCampaign.update(dt,cam); town.update();
       const F = G.flags.kharuun;
       if (hasRover(F) && (!rover || !G.vehicles.includes(rover))) { boardHandle?.remove(); recallHandle?.remove(); spawnRover(); }
       syncRoverPrompts();
     },
-    objective: () => story.objective() || act2.objective() || act45.objective() || act3.objective() || greenCampaign.objective(),
-    marker: () => story.marker() || act2.marker() || act45.marker() || act3.marker() || greenCampaign.marker(),
+    objective: () => story.objective() || act2.objective() || act45.objective() || act3.objective() || greenCampaign.objective() || town.objective(),
+    marker: () => story.marker() || act2.marker() || act45.marker() || act3.marker() || greenCampaign.marker() || town.marker(),
     // Sun, fog and sky for the hour; returns the exposure to use. Shares env (city.js) so day and night stay one clock.
     relight: (env, lights, scene3, low) => scene.light(env, lights, scene3, low),
   };

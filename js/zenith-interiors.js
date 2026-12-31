@@ -3,7 +3,8 @@
 // and overhead signs. One layout per deck feeds both the permanent collision and
 // the streamed meshes, so a solid thing is always where it is drawn.
 // Zenith-local metres; every height below is above the deck's own floor.
-import { Kit, mats, rng } from './core.js';
+import { Kit, rng } from './core.js';
+import { zenithDeckMaterial } from './zenith-visuals.js';
 import { ZENITH_PAVILIONS, ZENITH_ROOMS } from './zenith-pavilions.js';
 import { RETAIL_BAYS } from './zenith-commercial.js';
 import { signAtlas } from './sign-atlas.js';
@@ -360,7 +361,7 @@ export function deckSigns(deck) {
 export function buildZenithInteriorDeck(deck) {
   const k = new Kit();
   layoutDeck(deck, painter(FLOOR[deck], k, null));
-  const group = k.build({ mat: mats.hull, compact: true, cast: false, receive: false });
+  const group = k.build({ mat: zenithDeckMaterial, compact: true, cast: false, receive: false });
   group.add(signAtlas(deckSigns(deck)));
   group.name = 'Zenith deck interior ' + deck;
   return group;

@@ -4,12 +4,23 @@
 import { G } from './core.js';
 import * as F from './factions.js';
 import * as Rel from './relations.js';
-import { CODEX, unlock } from './journal.js';
+import { CODEX, unlock, note } from './journal.js';
 import { spots } from './factionlife.js';
 
 const PATIENCE = 8; // jobs finished elsewhere before she goes and does it herself
 
-CODEX.rel_names = { id: 'rel_names', cat: 'people', title: 'Three names', text: 'Tamsin logged a berth once and found people hiding in it. She has carried three of their names since: Nadia Korr, who files for the Court; Dov Anse, who did not live; and Rusk Oyelaran, who eats at a Dominion table now.' };
+CODEX.rel_names = { id: 'rel_names', cat: 'people', title: 'Three names', text: 'Tamsin logged a berth once and found people hiding in it. She has carried three of their names since: Nadia Korr, who files for the Court; Dov Anse, who did not live; and Rusk Oyelaran, named on a Dominion stores roster.' };
+
+// Closing testimony is a private account of what was actually reported,
+// not a new fact about the witnesses, a faction reward or another ending.
+const report = n => {
+  if (n.told === 'all') return n.end === 'stepped'
+    ? ['You told me everything. Nadia asked me not to come, so I won’t. Knowing the names does not change who speaks for the Kindling now. I am taking my mornings back.', 'Three Names: reported the full findings and Nadia’s no-visit request; Tamsin stepped back under the existing command arrangement.']
+    : ['Nadia asked me not to come. I heard her. Dov’s winter is not an empty line anymore, and a roster tells me where Rusk worked, not why. I will be at the booth.', 'Three Names: reported the full findings and Nadia’s no-visit request; Tamsin remained at the booth.'];
+  if (n.told === 'part') return ['You told me enough to know where the three names stand. There is something folded under that account. I will be at the booth, but I decide what I can carry.', 'Three Names: shared the basic findings and Nadia’s boundary; withheld the details of the winter and roster margin. Tamsin remained at the booth.'];
+  if (n.told === 'none') return ['You said the trail went cold. I know when somebody has left the second page out. I am going to stop counting for a while. Somebody else can have the booth mornings.', 'Three Names: told Tamsin the trail went cold rather than giving her the findings. She stepped back.'];
+  return ['I am taking a little time for myself. The account is as I left it.', null];
+};
 
 const plain = v => !!v && typeof v === 'object' && !Array.isArray(v);
 export const names = () => { const n = plain(G.flags.arc?.names) ? G.flags.arc.names : {}; return { heard: n.heard === true, since: n.since | 0, end: ['stayed', 'stepped'].includes(n.end) ? n.end : null, told: n.told }; };
@@ -31,17 +42,17 @@ export function createTamsin(H) {
   const jobs = {
     fac_names(r) {
       const desk = spots('court', r, 1)[0], locker = spots('sump', r, 1)[0], files = spots('court', () => .5, 1)[0];
-      const roster = () => [['Staff roster', 'Oyelaran, Rusk. Deck four, stores. Commended twice for accurate counting.', 'So that is where the counting went.'],
-        ['Staff roster', 'Next of kin: none declared. In the margin, a berth number, written by hand.', 'Copied.']];
-      return { title: 'Three Names', reward: worth(150, 600), xp: 200, desc: 'Three people came in on one berth. Tamsin has their names and nothing since. Find out what became of them, and then decide what she hears.', steps: () => [
+      const roster = () => [['Staff roster', 'Oyelaran, Rusk. Deck four, stores. Commended twice for accurate counting. The entry records where he served, not why.', 'So that is where the counting went.'],
+        ['Staff roster', 'Next of kin: none declared. In the margin, a berth number, written by hand. There is no account of what it means.', 'Copied.']];
+      return { title: 'Three Names', reward: worth(150, 600), xp: 200, desc: 'Three people came in on one berth. Tamsin has their names and nothing since. Ask two living record keepers and compare the staff roster; bring back only what they can establish.', steps: () => [
         landAt('court', 'Set down at Sovereign Court', { cp: true }),
-        find('Find Nadia Korr, the filing clerk', desk, 'Nadia Korr', 'Speak to Nadia Korr', () => [
+        find('Find Nadia Korr at Sovereign Court; ask what she wants carried back', desk, 'Nadia Korr', 'Speak to Nadia Korr', () => [
           ['Nadia Korr', 'Who gave you that name? No. There is only one person who still says all of it.', 'She asks after you.'],
-          ['Nadia Korr', 'Tell her I am well. I file other people and nobody files me. Tell her not to come here.', 'I will.']]),
+          ['Nadia Korr', 'Tell her I am well. I file other people and nobody files me. You may carry that message, not an invitation. Tell her not to come here.', 'I will.']]),
         landAt('sump', 'Set down in the Sump', { cp: true }),
-        find('Ask after Dov Anse at the lockers', locker, 'Locker', 'Speak to the locker keeper', () => [
-          ['Locker keeper', 'Anse. Rent ran out a long while back. I kept the slip because it was folded so neatly.', 'May I?'],
-          ['Locker keeper', 'Take it. Coughing sickness, the second winter. Somebody sat with them. I do not know who.', 'Thank you.']]),
+        find('Ask the Sump locker keeper what the slip records about Dov Anse', locker, 'Locker', 'Speak to the locker keeper', () => [
+          ['Locker keeper', 'Anse. Rent ran out a long while back. I kept the slip because it was folded so neatly. There is a final line, and only one.', 'May I?'],
+          ['Locker keeper', 'Take it. Coughing sickness, the second winter. Dov did not live. Somebody sat with them. I do not know who, and I will not give you a name I never had.', 'Thank you.']]),
         dead()
           ? find('The Meridian is down: find its staff roster in the Court files', files, 'Files', 'Open the files', roster)
           : step('Get within 2,500 metres of the Meridian and record its staff band', {
@@ -49,16 +60,16 @@ export function createTamsin(H) {
             tick: (s, b, dt) => {
               if (G.zone === 'space' && G.api.playerPos().distanceTo(posOf('meridian')) < 2500) s.d.hold = (s.d.hold || 0) + dt; else s.d.hold = 0;
               if (s.d.hold < 4) return false;
-              G.api.radio('Staff band', 'Oyelaran, Rusk. Deck four, stores. Commended twice for accurate counting.'); return true;
+              G.api.radio('Staff band', 'Oyelaran, Rusk. Deck four, stores. Commended twice for accurate counting. Next of kin: none declared. A berth number is handwritten in the margin.'); return true;
             },
           }),
-        step('Bring Tamsin what you found', {
+        step('Bring the three findings back to Tamsin at Halden', {
           cp: true, talk: 'tamsin', marker: () => npcMark('tamsin'),
           onTalk: s => converse([
-            ['Tamsin', 'You have the face. Out with it, or some of it. You decide how much. I will know if you are deciding.', 'Sit down first.']], () => choose('Tamsin', 'Three names', 'What does she hear?', [
-            { t: 'All of it: the desk, the winter, the roster', note: 'The truth, with nothing sanded off', f: later(() => { write().told = 'all'; s.done = true; }) },
-            { t: 'What she can carry', note: 'Leave out how Dov went, and the margin', f: later(() => { write().told = 'part'; s.done = true; }) },
-            { t: 'Say the trail went cold', note: 'She will not believe it', f: later(() => { write().told = 'none'; s.done = true; }) },
+            ['Tamsin', 'You have the face. I asked for three names, not a report for Varro. Tell me what people allowed you to carry. I can decide which of the rest I can live with.', 'Sit down first.']], () => choose('Tamsin', 'Three names', 'Nadia says she is well and asks Tamsin not to visit. Dov did not survive the second winter; the keeper knows no more about the person who stayed with them. Rusk appears on the stores roster, with a berth number in its margin, not an account of why he serves there. What do you tell her?', [
+            { t: 'All of it: the desk, the winter, the roster', note: 'All recorded facts; keep Nadia’s no-visit request', f: later(() => { write().told = 'all'; s.done = true; }) },
+            { t: 'What she can carry', note: 'Basic findings and Nadia’s boundary; withhold Dov’s cause and the roster margin', f: later(() => { write().told = 'part'; s.done = true; }) },
+            { t: 'Say the trail went cold', note: 'Withhold the findings; she will not believe it', f: later(() => { write().told = 'none'; s.done = true; }) },
             { t: 'Not yet', f: later() }])),
         }),
       ], win: () => {
@@ -67,7 +78,8 @@ export function createTamsin(H) {
         n.end = n.told === 'none' || (n.told === 'all' && G.flags.arc?.kin?.end === 'command') ? 'stepped' : 'stayed';
         rel('tamsin', { all: 15, part: 6, none: -8 }[n.told] ?? 0, 'names');
         unlock('rel_names');
-        G.api.radio('Tamsin', n.end === 'stayed' ? 'Two of them have names again, on my side of things. I am still at the booth. Do not make it a thing.' : 'I am going to stop counting for a while. Somebody else can have the booth mornings.');
+        const [reply, entry] = report(n); if (entry) note(entry);
+        G.api.radio('Tamsin', reply);
         G.api.save();
       } };
     },
@@ -78,7 +90,7 @@ export function createTamsin(H) {
     if (id !== 'tamsin') return [];
     const out = [];
     if (Rel.stage('tamsin') === 'estranged' && !F.rankOf('dominion') && !Rel.seen('tamsin', 'sorry')) out.push({ t: 'Apologise', note: 'Once, and mean it', f: later(() => converse([['Tamsin', 'You signed for the people who keep the list. And now you want tea.', 'I was wrong.'], ['Tamsin', 'Yes. Sit down. That is not forgiveness, it is a chair.', 'I will take it.']], () => { rel('tamsin', 45, 'sorry'); G.api.save(); })) });
-    if (open() && G.flags.arc?.names?.heard) out.push({ t: 'Three Names', note: 'Something of hers', off: busy, f: later(() => offerJob('Tamsin', 'Three names', 'Not Kindling business. Mine.', makeJob('fac_names'))) });
+    if (open() && G.flags.arc?.names?.heard) out.push({ t: 'Three Names', note: 'Something of hers', off: busy, f: later(() => offerJob('Tamsin', 'Three names', 'Not Kindling business. Mine. I do not need another list of names; I want to know what became of three people who shared a berth.', makeJob('fac_names'))) });
     // A completed personal quest should be a relationship, not a vanished job.
     // This is a conversation about the saved ending, not a new job or reward.
     if (names().end && !F.rankOf('dominion')) {
@@ -96,6 +108,7 @@ export function createTamsin(H) {
   function followup() {
     const n = names(), flags = G.flags; if (!n.end || F.rankOf('dominion')) return;
     const line = n.end === 'stayed' ? 'The booth still opens. There is more room at the table when names are not a job to finish.'
+      : n.told === 'all' ? 'You gave me the whole account. I am not stepping back because you told me; I have handed the Kindling to another voice. Half days for now.'
       : n.told ? 'A half day at a time. I have not changed my mind about that.' : 'I went and asked for myself. It took longer than I thought. Half days for now.';
     if (!canAcknowledge(n)) return converse([['Tamsin', line, 'Mind how you go.']]);
     choose('Tamsin', 'Three names, afterwards', missed(n)
@@ -167,10 +180,10 @@ export function createTamsin(H) {
     if (estranged) return 'I have very little to say just now. You know why.';
     if (n.end === 'stayed') return n.told === 'part'
       ? 'Sit. Some things came folded under the paper. I have not unfolded them with you yet.'
-      : 'Sit. Nadia sent a slip with nothing on it. It was folded properly.';
+      : 'Sit. Nadia asked me not to come. I can respect that. She sent a slip with nothing on it. It was folded properly.';
     if (n.end === 'stepped') return n.told === 'none'
       ? 'You told me very little. Half days now. Do not make a face.'
-      : n.told ? 'Half days now. Do not make a face.' : 'I asked after them myself. Half days now.';
+      : n.told === 'all' ? 'I have the whole account. I handed the Kindling to another voice, not the names. Half days now.' : n.told ? 'Half days now. Do not make a face.' : 'I asked after them myself. Half days now.';
     return null;
   };
   const talk = place => (place === 'halden' && names().end === 'stepped' ? ['Tamsin is not taking meetings mornings. The soup still turns up.'] : []);

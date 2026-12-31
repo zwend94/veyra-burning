@@ -28,6 +28,8 @@ export function buildFrontier(){
        for(let j=0;j<3;j++)k.box(x,.18+j*.25,36+j*1.25,2.5,.12,1,0x8ca5a8,{flat:true});
      }
      glow.box(42,4.4,29.45,7,.24,.12,0xdad097,{glow:1});
+     // Two lit floor studs either side of the visitor entrance: a landmark from the approach. Flush and walkable, so they add no collision.
+     for(const x of [32,52]){glow.box(x,.05,26,1.5,.08,1.5,0xdad097,{glow:1});}
    }
    if(r.id==='redscar'){
      // Road crews shelter on the dry east spur, off the surveyed southern
