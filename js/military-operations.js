@@ -47,12 +47,14 @@ export function registerMilitaryOperation({ id, surface, sides: roster, objectiv
         !EFFECTS.includes(point.effect) || (point.owner != null && !roster.some(side => side.faction === point.owner))) {
       throw new Error('Invalid military objective in ' + id);
     }
-    const slots = point.slots ?? [];
+    const slots = point.slots ?? [], support = point.support ?? [];
     if (!Array.isArray(slots) || slots.length > 16 || !slots.every(identifier) || new Set(slots).size !== slots.length)
       throw new Error('Invalid military projection in ' + id);
+    if (!Array.isArray(support) || support.length > 4 || !support.every(id => slots.includes(id)) || new Set(support).size !== support.length)
+      throw new Error('Invalid military support in ' + id);
     seen.add(point.id);
     return Object.freeze({ id: point.id, theater: point.theater, effect: point.effect, owner: point.owner ?? null,
-      ...(slots.length ? { slots: Object.freeze([...slots]) } : {}) });
+      ...(slots.length ? { slots: Object.freeze([...slots]) } : {}), ...(support.length ? { support: Object.freeze([...support]) } : {}) });
   });
   if (!victoryObjectives.every(id => seen.has(id))) throw new Error('Invalid military victory objective in ' + id);
   const def = Object.freeze({
@@ -108,6 +110,10 @@ export function cleanMilitaryOperation(value, def) {
     const lost = point.slots.filter(slot => raw.slice(0, 16).includes(slot));
     return lost.length ? [[point.id, lost]] : [];
   }));
+  const support = Object.fromEntries(def.objectives.flatMap(point => {
+    const selection = own(value.support, point.id);
+    return point.support?.includes(selection) ? [[point.id, selection]] : [];
+  }));
   const fleet = Object.fromEntries(def.objectives.flatMap(point => {
     if (point.effect !== 'fleet-line') return [];
     const front = own(value.fleet, point.id);
@@ -136,6 +142,7 @@ export function cleanMilitaryOperation(value, def) {
     ...(Object.keys(stations).length ? { stations } : {}),
     ...(Object.keys(fleet).length ? { fleet } : {}),
     ...(Object.keys(casualties).length ? { casualties } : {}),
+    ...(Object.keys(support).length ? { support } : {}),
     ...(settled ? { settlement: value.settlement } : {}),
     ...(identifier(value.pathway) && (def.pathways == null || def.pathways.includes(value.pathway))
       ? { pathway: value.pathway } : {}),
