@@ -23,6 +23,7 @@ import { ui } from './ui.js';
 import { LIVE } from './kharuun-catalog.js';
 import { mountSettlement } from './settlement-life.js';
 import { ASHWATER } from './khashwater.js';
+import { waterline } from './kharuun-operation.js';
 
 const ROVER_OWNER = { planet: 'kharuun', id: 'dustrunner' };
 
@@ -73,18 +74,21 @@ export function mount({ scope, root, acquire, parts }) {
   tierGroundDealer.update();
   scope.own(() => { boardHandle?.remove(); recallHandle?.remove(); if (rover) removeVehicle(rover); rover = LIVE.rover = null; });
   if (hasRover(F)) { spawnRover(); syncRoverPrompts(); }
+  scope.own(waterline.unload);
   return {
+    refresh: waterline.unload,
     update(dt, cam) {
       models.update(dt, cam); transport.update(dt, cam); habitat.update(dt, cam); scene.update(dt, cam, G.time, G.quality); scene.water.visible = G.flags.kharuun?.step >= 5; // the line runs again
       tierGroundDealer.update();
       if (G.prologueActive) return; // the earlier relay scene owns progression, not today's local campaign
+      waterline.update(dt);
       story.update(dt); act2.update(dt); act3.update(dt); act45.update(dt);greenCampaign.update(dt,cam); town.update();
       const F = G.flags.kharuun;
       if (hasRover(F) && (!rover || !G.vehicles.includes(rover))) { boardHandle?.remove(); recallHandle?.remove(); spawnRover(); }
       syncRoverPrompts();
     },
     objective: () => story.objective() || act2.objective() || act45.objective() || act3.objective() || greenCampaign.objective() || town.objective(),
-    marker: () => story.marker() || act2.marker() || act45.marker() || act3.marker() || greenCampaign.marker() || town.marker(),
+    marker: () => story.marker() || act2.marker() || act45.marker() || act3.marker() || greenCampaign.marker() || town.marker() || waterline.marker('kharuun'),
     // Sun, fog and sky for the hour; returns the exposure to use. Shares env (city.js) so day and night stay one clock.
     relight: (env, lights, scene3, low) => scene.light(env, lights, scene3, low),
   };
