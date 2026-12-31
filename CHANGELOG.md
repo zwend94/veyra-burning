@@ -3,6 +3,10 @@
 
 # Changelog
 
+## Unreleased: Ashwater comes to life
+- Four shops, a rest house and a water crew office open on Ashwater's existing doors and stall, and Juno Karsh sells parts from the yard.
+- Residents walk the main street. A daily upkeep round and a salvage run to the Broken Back pay credits; keeping the town in order lowers its prices slightly.
+- Saves stay compatible; campaign steps are unchanged.
 ## Unreleased: your capital ship
 - Take the helm now works on all fifteen hulls: throttle, turn, plot a course or jump to another orbit, stop and hold position. A refusal says why.
 - Aboard, the radar becomes a deck minimap; key 0 or the Deck button opens a deck plan where you can mark where to go.

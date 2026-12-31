@@ -1,5 +1,8 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Ashwater living settlement, draft, 2026-12-30
+
+Branch `claude/ashwater-living-settlement`, not merged or deployed. Ashwater's doors, stall, residents, daily upkeep and salvage run, on a reusable definition ([living settlements](docs/SETTLEMENTS.md)). Evidence and limits: [QA](QA_REPORT.md#ashwater-town-life--2026-12-30).
 ## Capital ship helm, deck plan and interiors, merged PR #547, 2026-12-31
 
 Merged at a54ca1e8; the production alias served that commit READY (not played on production). From the owner's playtest (helm unresponsive, poor navigation, unacceptable interiors): steered capital flight with courses and jumps, a deck minimap and deck plan with markers, and a shared interior fit-out for all fifteen hulls ([capital ships](docs/CAPITAL_SHIPS.md)); evidence in [QA](QA_REPORT.md#capital-ship-helm-deck-plan-and-interiors--2026-12-31).

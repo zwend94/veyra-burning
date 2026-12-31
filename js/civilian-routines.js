@@ -47,8 +47,16 @@ const DISTRICT_ROUNDS={
   glass:{stops:GLASS,profiles:GLASS_PROFILES},
   canopy:{stops:CANOPY,profiles:CANOPY_PROFILES},
 };
-const contentFor=pl=>pl.zone==='city'&&!pl.cap&&Object.hasOwn(DISTRICT_ROUNDS,pl.id)?DISTRICT_ROUNDS[pl.id]:null;
+const contentFor=pl=>!pl.cap&&Object.hasOwn(DISTRICT_ROUNDS,pl.id)&&pl.zone===(DISTRICT_ROUNDS[pl.id].zone||'city')?DISTRICT_ROUNDS[pl.id]:null;
 export const supportsCivilianRoutines=pl=>!!contentFor(pl);
+// A settlement outside the city supplies its own stops and profiles
+// (js/settlement.js). A stop may be a named actor's id or an [x, z] spot.
+export function registerRounds(zone,id,content){
+  if(Object.hasOwn(DISTRICT_ROUNDS,id))throw new Error(`Repeated civilian rounds: ${id}`);
+  DISTRICT_ROUNDS[id]={...content,zone};
+}
+// Its walk graph is rebuilt on each mount, so the plan goes with it.
+export const forgetRoutines=pl=>{plans.delete(pl);};
 
 function routesTo(pl, links, target) {
   // linkNodes is undirected. One reverse breadth-first tree per local stop,
@@ -70,7 +78,7 @@ export function routinePlan(pl, makeLinks) {
   const links = makeLinks(pl.nodes,pl.boxes,62,ROUTINE_CLEARANCE,pl.links).map((l,i)=>l.filter(j=>pl.links[i].includes(j)));
   const stops = {};
   for (const [key, [id, label]] of Object.entries(content.stops)) {
-    const anchor = id==='$center'?{x:pl.x,y:pl.y,z:pl.z}:pl.npcs.find(p=>p.id===id);
+    const anchor = Array.isArray(id)?{x:id[0],y:pl.y,z:id[1]}:id==='$center'?{x:pl.x,y:pl.y,z:pl.z}:pl.npcs.find(p=>p.id===id);
     if (!anchor) continue;
     // Several public walk nodes near each destination, not the named person,
     // counter, door or exact stall. Keep mission/interaction points free.
@@ -239,6 +247,10 @@ const LOCAL_COUNTERS = {
   'habes-glassmere-stores': ['habes','glassmere','The Atelier serves the court and its visitors. The goods are for sale; an audience with the Crown is not.','Back at the Atelier. Take something for the road, regardless of which house receives you.'],
   'habes-quay-stores': ['habes','tessivar-quay','Passengers buy provisions and captains need fittings. Both are welcome at the quay’s repair bench.','Welcome back to the quay. Repair supplies are here before another departure.'],
 };
+export function registerCounter(id, row) {
+  if(Object.hasOwn(LOCAL_COUNTERS,id))throw new Error(`Repeated counter greeting: ${id}`);
+  LOCAL_COUNTERS[id]=row;
+}
 function localAftermath(world, flags) {
   if(world==='kharuun' && flags.kharuun?.act5?.step===4) {
     return {metered:'The settlement retained metering under public review. Neutral access still stands.',

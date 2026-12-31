@@ -158,7 +158,7 @@ export function updateCrowd(p, dt) {
       pd = Math.hypot(p.x - a.x, p.z - a.z);
     }
     a.hurt = Math.max(0, a.hurt - dt);
-    if (!a.down && pd > 88 && !pl.cap && near.length && Math.random() < .05) {   // recycle distant walkers just out of sight so streets stay busy
+    if (!a.down && !a.stationary && pd > 88 && !pl.cap && near.length && Math.random() < .05) {   // recycle distant walkers just out of sight so streets stay busy
       const k = near[Math.floor(Math.random() * near.length)], o = a.routine ? plan.links[k] : pl.links[k], q = pl.nodes[k];
       if(o.length){a.n = k; a.to = o[Math.floor(Math.random() * o.length)]; if(a.routine)laneFor(plan,a,a.n,a.to); const t = pl.nodes[a.to], u = Math.random() * .5; a.x = q[0] + (t[0] - q[0]) * u + a.ox; a.z = q[2] + (t[2] - q[2]) * u + a.oz; a.y = q[1]; a.wait = 0; recycledRoutine(a); pd = Math.hypot(p.x - a.x, p.z - a.z);}
     }
