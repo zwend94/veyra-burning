@@ -72,6 +72,10 @@ Software-rendered Chromium (SwiftShader) in a cloud container. No physical devic
 
 **Free-resource justification.** No dependency, asset or paid service was added. three.js's own sky example, PMREM environment and reversed depth were weighed; a small analytic sky costs no texture, bake or draw. **Zenith coverage:** reasoned exception, no gameplay changed; Zenith uses the same materials and is covered by the budget scenes. **Plugins:** search only; no generated output.
 
+## Capital helm hangar pad clearance — PR #578
+
+`node tests/capital-helm.mjs` passed across all fifteen hulls. Each fixture tracks a craft on a registered pad through helm motion and remooring while an off-deck craft inside the hull radius remains at its original position. Existing clearance and Format-2 mooring assertions also passed. This is native coverage of helm state and transforms. Exact CI run 52907662325 failed only because the selective `node-capital-roadmap` snapshot omitted its existing galactic campaign catalogue; the selector now copies that exact JSON input when needed without weakening assertions. Reconciled head bf906de2 passed hosted Integration 185/185 and Acceptance in run 52912919296, including capital roadmap, helm, fleet and save checks. Browser diagnostics were skipped; no new browser or device result is claimed.
+
 ## Player spacecraft fittings and canopy fidelity — PR #572, 2026-12-31
 
 Merged 489f7cc3 after exact final f36055b6 Plan/Integration/Acceptance run 52903986545; all 19 changed files match.
