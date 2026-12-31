@@ -1,5 +1,10 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Galactic Combined-Arms Warfare operation contract
+
+Branch `codex/combined-arms-operations` adds a surface-scoped operation registry and optional saved formation, morale and objective records. Continue with authoritative objective events and bounded strategic stepping, then wire one native operation through the existing capital, vehicle and travel lifecycle. Coordinate shared runtime edits with the orbital interior and shared-sky workstreams. Fixture and limits are in [QA](QA_REPORT.md#milestone-6b-operation-registration-and-persistence).
+
+
 ## Shared rendering foundation, in review (#561), 2026-12-31
 
 Branch `claude/eager-ride-pgta4m`. One sky light for every standard material (`js/sky-light.js`), one sky for Elyndra, Habes and Chandra (`js/planet-sky.js`), a finishing pass with edge smoothing at Low, half-size contact shading, repaired panel joints, and cast shadows on Elyndra and Chandra. At Low, Veyra's capital hulls are released in the city and rebuilt behind the climb fade (owner decision); the 200 MiB Low target is met in the six main zones in software measurement. Rules for new art: [shared rendering contract](docs/VISUAL_STANDARDS.md#shared-rendering-contract-for-new-art). Evidence and gaps: [QA](QA_REPORT.md#shared-rendering-foundation--2026-12-31). Not merged or deployed.

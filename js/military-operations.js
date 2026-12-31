@@ -1,0 +1,109 @@
+// Strategic records are shared by all theaters of a registered operation.
+// Counts describe formations. Scene code can represent a bounded subset of them.
+import { surfaceFor, orbitFor } from './universe.js';
+
+export const FORCE_TYPES = Object.freeze(['capital', 'escort', 'fighter', 'infantry', 'armor']);
+export const THEATERS = Object.freeze(['orbit', 'atmosphere', 'ground']);
+const EFFECTS = ['carrier', 'defense', 'landing'];
+const OPERATIONS = new Map();
+const MAX_OPERATIONS = 128, MAX_OBJECTIVES = 24, MAX_FORCE = 100000, MAX_TURNS = 1000000;
+const identifier = value => typeof value === 'string' && /^[a-z][a-z0-9-]{0,47}$/.test(value);
+const record = value => value && typeof value === 'object' && !Array.isArray(value);
+const count = (value, max) => Number.isSafeInteger(value) && value >= 0 && value <= max;
+const own = (value, key) => record(value) && Object.hasOwn(value, key) ? value[key] : undefined;
+const forces = (value, limits) => Object.fromEntries(FORCE_TYPES.map(type => [
+  type, count(own(value, type), limits[type]) ? value[type] : 0,
+]));
+const sides = (values, map) => Object.fromEntries(values.map(value => [value.faction, map(value)]));
+const owner = (value, def) => def.sides.some(side => side.faction === value) ? value : null;
+
+export function registerMilitaryOperation({ id, surface, sides: roster, objectives }) {
+  const planet = surfaceFor(surface);
+  if (typeof id !== 'string' || !id.startsWith(surface + ':') || !identifier(id.slice(surface.length + 1)) ||
+      !planet || !orbitFor(planet.orbit) || OPERATIONS.has(id) || OPERATIONS.size >= MAX_OPERATIONS ||
+      !Array.isArray(roster) || roster.length !== 2 ||
+      roster.some(side => !identifier(side?.faction) ||
+        FORCE_TYPES.some(type => !count(own(side.forces, type), MAX_FORCE)) ||
+        FORCE_TYPES.every(type => side.forces[type] === 0)) ||
+      roster[0].faction === roster[1].faction ||
+      !Array.isArray(objectives) || !objectives.length || objectives.length > MAX_OBJECTIVES) {
+    throw new Error('Invalid military operation: ' + id);
+  }
+  const seen = new Set();
+  const points = objectives.map(point => {
+    if (!identifier(point?.id) || seen.has(point.id) || !THEATERS.includes(point.theater) ||
+        !EFFECTS.includes(point.effect) || (point.owner != null && !roster.some(side => side.faction === point.owner))) {
+      throw new Error('Invalid military objective in ' + id);
+    }
+    seen.add(point.id);
+    return Object.freeze({ id: point.id, theater: point.theater, effect: point.effect, owner: point.owner ?? null });
+  });
+  const def = Object.freeze({
+    id, surface, orbit: planet.orbit, objectives: Object.freeze(points),
+    sides: Object.freeze(roster.map(side => Object.freeze({
+      faction: side.faction, forces: Object.freeze(forces(side.forces, side.forces)),
+    }))),
+  });
+  OPERATIONS.set(id, def);
+  return def;
+}
+
+export const militaryOperation = id => OPERATIONS.get(id);
+
+export function startMilitaryOperation(id) {
+  const def = militaryOperation(id);
+  if (!def) return null;
+  const fullStrength = sides(def.sides, side => ({ ...side.forces }));
+  return {
+    turn: 0, winner: null,
+    strength: fullStrength,
+    morale: sides(def.sides, () => 100),
+    objectives: Object.fromEntries(def.objectives.map(point => [point.id, point.owner])),
+  };
+}
+
+function cleanOperation(value, def) {
+  if (!record(value) || !count(value.turn, MAX_TURNS) ||
+      !record(value.strength) || !record(value.morale) || !record(value.objectives)) return null;
+  // Do not turn an incomplete or damaged formation into a reinforcement grant.
+  if (def.sides.some(side => !record(own(value.strength, side.faction)) ||
+      !count(own(value.morale, side.faction), 100) ||
+      FORCE_TYPES.some(type => !count(own(value.strength[side.faction], type), MAX_FORCE)))) return null;
+  return {
+    turn: value.turn, winner: owner(value.winner, def),
+    strength: sides(def.sides, side => forces(value.strength[side.faction], side.forces)),
+    morale: sides(def.sides, side => value.morale[side.faction]),
+    objectives: Object.fromEntries(def.objectives.map(point => [
+      point.id, owner(own(value.objectives, point.id), def),
+    ])),
+  };
+}
+
+export function cleanMilitaryOperations(table) {
+  const entries = [];
+  for (const [id, def] of OPERATIONS) {
+    const clean = cleanOperation(own(table, id), def);
+    if (clean) entries.push([id, clean]);
+  }
+  // Keep dormant operations opaque so a save made with a temporarily
+  // unavailable package can resume after it is re-enabled.
+  if (record(table)) for (const id in table) {
+    if (entries.length >= MAX_OPERATIONS) break;
+    if (!Object.hasOwn(table, id) || OPERATIONS.has(id)) continue;
+    const [zone, name, extra] = id.split(':');
+    if (!identifier(zone) || !identifier(name) || extra !== undefined) continue;
+    const value = table[id];
+    if (!record(value) || !count(value.turn, MAX_TURNS)) continue;
+    const roster = Object.keys(value.strength ?? {});
+    const objectives = Object.keys(value.objectives ?? {});
+    if (roster.length !== 2 || !roster.every(identifier) ||
+        objectives.length > MAX_OBJECTIVES || !objectives.every(identifier)) continue;
+    const def = {
+      sides: roster.map(faction => ({ faction, forces: Object.fromEntries(FORCE_TYPES.map(type => [type, MAX_FORCE])) })),
+      objectives: objectives.map(id => ({ id })),
+    };
+    const clean = cleanOperation(value, def);
+    if (clean) entries.push([id, clean]);
+  }
+  return entries.length ? Object.fromEntries(entries) : null;
+}
