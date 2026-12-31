@@ -93,7 +93,31 @@ for(let i=1;i<NORTHERN_ROAD.length;i++){
   }
  }
 }
-scene.dispose();
+// Existing garden centres are retained in the one regional natural batch.
+const originalQuality=G.quality,natureSites=[];
+for(const side of [-1,1])for(let i=0;i<6;i++)natureSites.push({x:side*(25+i*16),y:.35,z:96,w:5,h:.35});
+for(const p of REMOTE)for(const side of [-1,1])for(let i=0;i<3;i++)natureSites.push({x:p.x+side*(17+3*i),y:.35,z:p.z+13,w:1.1,h:.35});
+for(let i=0;i<5;i++){const x=-330+(i-2)*5,z=151;natureSites.push({x,y:height(x,z)+.32,z,w:2.1,h:.32});}
+const dryEast={x:196.41391260083765,z:52.397275522816926};
+natureSites.push({...dryEast,y:height(dryEast.x,dryEast.z)});
+const close=(a,b)=>Math.abs(a-b)<.001;
+for(const q of natureSites.filter(q=>q.w))assert.ok(scene.boxes.some(b=>close(b.x0,q.x-q.w/2)&&close(b.x1,q.x+q.w/2)&&close(b.z0,q.z-q.w/2)&&close(b.z1,q.z+q.w/2)&&close(b.y1,q.y)&&close(b.y0,q.y-q.h)), 'original planter collision '+q.x+','+q.z);
+let batch=null,natureIds=[];
+for(const q of [0,2,3]){
+ G.quality=q;scene.update(V3(25,1,96));batch=scene.group.getObjectByName('natural-chandra-batch');
+ assert.ok(batch?.isBatchedMesh&&batch.parent.children.length===1,'one existing vegetation draw batch');
+ const mt=new THREE.Matrix4(),at=[];
+ for(let i=0;i<batch.instanceCount;i++){batch.getMatrixAt(i,mt);at.push(mt.elements.slice(12,15));}
+ natureIds=natureSites.map(q=>at.findIndex(([x,y,z])=>close(x,q.x)&&close(y,q.y)&&close(z,q.z)));
+ assert.ok(natureIds.every(i=>i>=0),'all original garden and orchard centers survive quality '+q);
+ assert.equal(new Set(natureIds).size,natureSites.length);
+ assert.ok(batch.getVisibleAt(natureIds[6]),'near public garden tree visible');
+}
+scene.update(V3(5000,1,5000));assert.ok(natureIds.every(i=>!batch.getVisibleAt(i)),'far trees and shrubs culled');
+scene.update(V3(25,1,96));assert.ok(batch.getVisibleAt(natureIds[6]),'garden returns without changing placement');
+const geometry=batch.geometry;let naturalFreed=0;geometry.addEventListener('dispose',()=>naturalFreed++);
+G.quality=originalQuality;scene.dispose();assert.equal(naturalFreed,1,'natural garden batch disposed once');
+console.log('ok    Chandra 30 original vegetation centers and planter collision, one batch at Low/High/Ultra, cull/return and dispose');
 let player,dialog,handles=new Set(),shop;
 ui.choose=d=>dialog=d;ui.toast=noop;ui.banner=noop;
 G.api={interact(o){const h={...o,remove(){handles.delete(h)}};handles.add(h);return h;},playerPos:()=>player,save:noop,shop:id=>shop=id,heal:noop,radio:noop,removeEnts:noop,dockedAt:()=>STATION};

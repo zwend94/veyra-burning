@@ -41,6 +41,9 @@ export const HABITATS = {
     tree: {
       inkspire: { kind: 'tree', size: [.8, 1.3], trunk: { h: [4, 6.5], r: .19, lean: .05, taper: .7, sides: 5, bark: [0x262a38, 0x3e4254], grain: .1 }, crown: { kind: 'layers', layers: 6, spread: 3.3, h: 8.5, start: .22, sides: 8, leaf: [0x241f38, 0x363052, 0x4a4468] } },
       shadecrown: { kind: 'tree', size: [.8, 1.25], trunk: { h: [3.8, 5.8], r: .22, lean: .12, taper: .6, sides: 6, bark: [0x2e2a36, 0x4c4658, 0x6a5c7c], grain: .12 }, crown: { kind: 'lobes', lobes: 6, spread: 2.2, lobe: 1.55, h: 2.2, leaf: [0x2c2740, 0x453c64, 0x6b6190], rough: .28 }, branches: 4, underlay: [{ n: 4, d: 1.9, y: 3.6, r: 1.1, color: 0x383250 }] },
+      // Cultivated shadecrown saplings keep foliage above the tiny civic
+      // planters and retain a shorter, rounder profile than the wild species.
+      courtshade: { kind: 'tree', size: [.95, 1.08], trunk: { h: [2.5, 2.8], r: .15, lean: .06, taper: .55, sides: 6, bark: [0x41373d, 0x62534e, 0x786b60], grain: .12 }, crown: { kind: 'lobes', lobes: 5, spread: .84, lobe: .68, h: .85, leaf: [0x394b4b, 0x526c5c, 0x818c6e], rough: .23 }, branches: 3 },
     },
     shrub: {
       ashfern: { kind: 'round', size: [.7, 1.2], r: .95, lobes: 5, squat: .55, leaf: [0x2e2a46, 0x4f4872, 0x7a72a4], rough: .34 },
