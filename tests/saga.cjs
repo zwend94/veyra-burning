@@ -3,7 +3,7 @@
 // that every person can be reached, not the feel of flying or fighting.
 //   node tests/saga.cjs lanterns            first answers          node tests/saga.cjs lanterns 1       second answers
 //   node tests/saga.cjs rooms late     a shelf book opened after A Different Medium, when Corrin is missing; `after`: opened after The Lamp Line
-const args = process.argv.slice(2), id = args.find(a => /^[a-z]+$/.test(a) && !['shots', 'late', 'after'].includes(a)) || 'rooms', pass = Number(args.find(a => /^\d$/.test(a)) || 0), shots = args.includes('shots'), late = args.includes('after') ? 'lamps' : args.includes('late') ? 'lull' : '';
+const args = process.argv.slice(2), relief = args.includes('--waterline'), id = args.find(a => /^[a-z]+$/.test(a) && !['shots', 'late', 'after'].includes(a)) || 'rooms', pass = Number(args.find(a => /^\d$/.test(a)) || 0), shots = args.includes('shots'), late = args.includes('after') ? 'lamps' : args.includes('late') ? 'lull' : '';
 require('./lib.cjs').run(async p => {
   const boot = () => p.evaluate(async pass => {
     const { G, P, missions } = VB, wait = ms => new Promise(r => setTimeout(r, ms)), HOME = { city: 'halden', space: 'zenith', kharuun: 'ashwater', elyndra: 'crownwater', chandra: 'chandra-votive', habes: 'glassmere' };
@@ -36,7 +36,7 @@ require('./lib.cjs').run(async p => {
         if (G.zone !== zone) throw Error(`cannot get to ${zone} from ${G.zone}`);
       },
       async chapter(kind) {
-        const seen = [], at0 = () => missions.jobKind() === kind; let last = '', stuck = 0;
+        const seen = []; let reliefShips = 0; const at0 = () => missions.jobKind() === kind; let last = '', stuck = 0;
         for (let i = 0; i < 700 && at0(); i++) {
           await W.talk(); if (!at0()) break; const s = missions.jobStep()?.real, o = missions.jobObjective(); if (!s) { await wait(40); W.run(.1); if (i > 100) throw Error('the book never arrived'); continue; }
           if (last !== o.text) { seen.push([s.verb, o.text]); last = o.text; stuck = 0; } else if (++stuck > 60) throw Error(`stuck at ${s.verb} "${o.text}" sub "${o.sub}" zone ${G.zone} mode ${G.mode} me ${P.pos.toArray().map(Math.round)} mark ${JSON.stringify(s.marker?.())}`);
@@ -57,25 +57,34 @@ require('./lib.cjs').run(async p => {
           if (s.foot) { await W.stand(m.pos); W.run(s.verb === 'hold' ? 3 : s.verb === 'quiet' ? 1.5 : .4); continue; }
           if (s.verb === 'course') { W.fly(m.pos); W.run(.2); continue; }
           if (s.verb === 'tail') { W.fly(m.pos.clone().add({ x: 0, y: 30, z: 330 })); W.run(1); continue; }
-          if (s.verb === 'escort') { W.fly(m.pos.clone().add({ x: 0, y: 90, z: 90 })); W.run(4); continue; }
+          if (s.verb === 'escort') {
+            reliefShips = Math.max(reliefShips, G.ents.filter(e => e.alive && e.name === 'Waterline Relief One').length);
+            W.fly(m.pos.clone().add({ x: 0, y: 90, z: 90 })); W.run(4); continue; }
           W.fly(m.pos.clone().add({ x: 0, y: 12, z: s.verb === 'dash' ? 0 : 60 })); W.run(.6); await wait(3);
         }
-        return { ok: !at0(), seen, log: W.log.splice(0), done: G.flags.saga };
+        return { ok: !at0(), seen, reliefShips, log: W.log.splice(0), done: G.flags.saga };
       },
     };
   }, pass);
   await boot();
-  const start = await p.evaluate(async ([id, pass, late]) => {
+  const start = await p.evaluate(async ([id, pass, late, relief]) => {
     const { G, missions } = VB, { BOOK } = await import('/js/saga-books.js'), CV = await import('/js/convergence-state.js'), need = new Set(), add = i => (BOOK[i]?.needs || []).forEach(n => { if (n !== 'cv' && !need.has(n)) { need.add(n); add(n); } }); add(id); if (late) { need.add(late); add(late); need.delete(id); }
     const turn = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v[pass % v.length]]));
     G.story = 1; G.flags.convergence = { v: 1, heard: true, done: [...CV.KINDS], picks: turn(CV.PICKS), resolution: 'open' };
     G.flags.saga = { v: 1, heard: [], books: Object.fromEntries([...need].map(n => [n, { done: BOOK[n].chapters.length, picks: turn(BOOK[n].picks) }])) };
+    if (relief) {
+      const { WATERLINE_OPERATION } = await import('/js/waterline-fleet.js');
+      const { startMilitaryOperation } = await import('/js/military-operations.js');
+      const record = startMilitaryOperation(WATERLINE_OPERATION);
+      for (const objective of ['picket', 'mast', 'approach']) record.objectives[objective] = 'kindling';
+      G.flags.militaryOperations = { [WATERLINE_OPERATION]: { ...record, ended: true, winner: 'kindling', settlement: 'public' } };
+    }
     missions.start(); W.run(.2); const listed = missions.journal().available.some(o => o.id === `offer:sg_${id}1`);
     W.run(16); await W.wait(50); missions.talkTo(BOOK[id].giver); await W.wait(80); const b = BOOK[id]; await W.talk(new RegExp('^' + b.title)); W.run(.2);
     if (!missions.jobTitle()) { await W.wait(250); missions.talkTo(b.giver); await W.wait(80); await W.talk(new RegExp('^' + b.title)); W.run(.2); } // Brannik's first talk belongs to the main story
     for (let i = 0; i < 40 && !missions.jobTitle(); i++) { await W.wait(50); await W.talk(); W.run(.05); }
     return { listed, heard: G.flags.saga.heard.length, job: missions.jobTitle(), want: b.chapters[0].title, titles: b.chapters.map(c => c.title), ending: b.picks.ending[pass % b.picks.ending.length] };
-  }, [id, pass, late]);
+  }, [id, pass, late, relief]);
   p.ok(start.listed && start.heard === 1 && start.job === start.want, `${id}: listed in the journal, called once and taken from its giver ${JSON.stringify(start)}`);
   if (start.job !== start.want) throw Error('the book cannot be started');
   for (let n = 0; n < start.titles.length; n++) {
@@ -90,6 +99,17 @@ require('./lib.cjs').run(async p => {
     const r = await p.evaluate(async kind => { try { return await W.chapter(kind); } catch (e) { return { err: e.message, log: W.log }; } }, `sg_${id}${n + 1}`);
     p.ok(r.ok && r.done?.books?.[id]?.done === n + 1, `chapter ${n + 1} ${r.ok ? `${r.seen.map(s => s[0]).join(', ')}; chose ${JSON.stringify(r.log)}` : JSON.stringify(r)}`);
     if (!r.ok) throw Error(`chapter ${n + 1} cannot be finished`);
+    if (relief && n === 4) {
+      p.ok(r.reliefShips === 1, `the signed Waterline receipt supplied exactly one allied fighter (${r.reliefShips})`);
+      const after = await p.evaluate(async () => {
+        const { WATERLINE_OPERATION } = await import('/js/waterline-fleet.js');
+        return {
+          settlement: VB.G.flags.militaryOperations?.[WATERLINE_OPERATION]?.settlement,
+          ships: VB.G.ents.filter(e => e.alive && e.name === 'Waterline Relief One').length,
+        };
+      });
+      p.ok(after.settlement === 'public' && !after.ships, 'the escort cleaned up without changing the Waterline receipt');
+    }
     if (shots) await p.shot(`saga-${id}-${n + 1}`);
   }
   const end = await p.evaluate(id => ({ s: VB.G.flags.saga.books[id], log: VB.G.journal.log.slice(-3).map(l => l.text), story: VB.G.story, local: ['kharuun', 'elyndra', 'chandra', 'habes'].map(k => VB.G.flags[k]?.step || 0) }), id);

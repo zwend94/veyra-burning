@@ -165,6 +165,28 @@ async function readBook(id) {
   assert(all.verbs.size >= (b.record ? 4 : 6), `${id}: only ${[...all.verbs]}`); assert(all.zones.size >= (b.record ? 2 : 3), `${id}: only in ${[...all.zones]}`);
   ok(`${id}: ${b.chapters.length} chapters read ${width * (2 + 2 * lost.length)} times, ${all.words.size} different lines, every answer given, ${all.verbs.size} kinds of step in ${all.zones.size} zones`);
 }
+if (!only || only === 'lull') {
+  const { WATERLINE_OPERATION } = await imp('waterline-fleet.js');
+  const { default: mod, musterRelief } = await imp('saga-lull.js');
+  const records = [
+    [null, undefined],
+    [{ ended: false, winner: null }, undefined],
+    [{ ended: true, winner: 'dominion' }, undefined],
+    [{ ended: true, winner: 'kindling', settlement: 'partial' }, undefined],
+    [{ ended: true, winner: 'kindling', settlement: 'public' }, 'Waterline Relief One'],
+    [{ ended: true, winner: 'kindling', settlement: 'witnesses' }, 'Waterline Witness Flight'],
+  ];
+  for (const [record, ship] of records) {
+    const flags = Object.freeze({ militaryOperations: Object.freeze({ [WATERLINE_OPERATION]: Object.freeze(record) }) });
+    assert.equal(musterRelief(flags)?.ship, ship);
+    const book = mod({ G: { flags }, at() {}, sky() {}, person() {}, gather() {}, quiet() {}, ask() {}, fork() {},
+      escort: (_, o) => o });
+    const escort = book.chapters[4]()[1];
+    assert.deepEqual(escort.allies, ship ? [['stiletto', 1, ship]] : []);
+    assert.equal(escort.radio.start[0], ship || 'Sim');
+  }
+  ok('saved Waterline receipts supply one relief fighter; incomplete, lost and partial operations keep the standard escort');
+}
 for (const id of only ? [only] : WRITTEN) await readBook(id);
 if (!only) for (const id of WRITTEN) for (const n of BOOK[id].needs) assert(n === 'cv' || WRITTEN.includes(n), `${id} is open but ${n}, which it needs, is not written`);
 assert(isSagaKind('sg_lull1') && !isSagaKind('sg_nowhere1') && locate('sg_lull2').n === 1);
