@@ -128,6 +128,8 @@ for (const id of Object.keys(CAPITAL_HULLS)) {
     person.crewTalk();assert.match(asked.sub,new RegExp(person.job));assert.ok(!asked.opts.some(o=>/hand over your credits|got any work|for your trouble/i.test(o.t)), 'crew cannot be extorted');
     if(person.capitalDuty.route){patrollers++;const before=[person.x,person.z];for(let t=0;t<60;t++)advanceCrewDuty(person,{x:person.x+100,z:person.z+100},.1);assert.notDeepEqual([person.x,person.z],before);assert.equal(solid(person.x,person.y+1,person.z,.45,.8).length,0,id+' patrol clearance');}
   }
+  let smallest=Infinity;for(let step=0;step<120;step++){for(const person of pl.people)advanceCrewDuty(person,{x:1e9,z:1e9},.1);for(let a=0;a<pl.people.length;a++)for(let b=a+1;b<pl.people.length;b++)smallest=Math.min(smallest,Math.hypot(pl.people[a].x-pl.people[b].x,pl.people[a].z-pl.people[b].z));}
+  assert.ok(smallest>=.65,id+' crew stations/routes maintain pedestrian clearance '+smallest);
   console.log(id,pl.people.map(q=>q.capitalDuty.role).join(', '));
 }
 facility.clear();
