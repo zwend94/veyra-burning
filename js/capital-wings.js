@@ -58,7 +58,7 @@ export function createWings({ battle, onLost = () => {}, onHome = () => {}, onLa
       const t = v.target?.alive && v.target.stations && !v.target.struck ? v.target : battle.foes(v).sort((a, b) => a.at.distanceToSquared(e.pos) - b.at.distanceToSquared(e.pos))[0];
       return t ? battle.systemOf(v, t, e.pos) : null;
     };
-    if (role === 'recon') return null;
+    if (role === 'recon' || role === 'freighter') return null;
     if (key === 'attack') return role === 'interceptor' ? hunt(e.pos, 1500) || strike() : role === 'bomber' ? strike() : (Math.random() < .3 && hunt(e.pos, 700)) || strike();
     if (key === 'intercept') return hunt(e.pos, 6000) || null;
     if (role === 'bomber' && v.target) return strike();

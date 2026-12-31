@@ -11,7 +11,7 @@ import { HPOS } from './habes-data.js';
 import { buildCapital } from './capitals.js';
 import { releaseMesh } from './hull-stream.js';
 import { makeDockPlace, chartFacility } from './orbit-facilities.js';
-import { linkNodes, populate } from './crowd.js';
+import { linkNodes } from './crowd.js';
 import { CAPITAL_BERTH, CAPITAL_HOME_ZONE, activeCapital, buyCapital, capitalLocation, relocateCapital, deployCapital, CAPITAL_ZONES, capitalLockerAccess, capitalPaint, capitalOrbitAnchor, capitalMooring, CAPITAL_MOOR_RANGE } from './capital-state.js';
 import { sailingEscorts, tierLabel } from './capital-command.js';
 import { deck } from './capital-frame.js';
@@ -62,7 +62,7 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE,mooring=[0,0]) {
   }
   // Existing standard rooms and corridors support a connected crowd graph.
   pl.links=linkNodes(pl.nodes,pl.boxes.filter(k=>Math.abs(k.y0-pl.y)<40),90);
-  populate(pl);
+  pl.people = []; // populated with the assigned private crew when services mount
   // Older decks have no office marker of their own; it sits beside the first room's starboard console.
   pl.spots.briefCapitalOffice ||= V3(pos.x+x+9.2,pl.y,pos.z+z-115);
   return { id,cap,def,pl,mooring:[...mooring],centre,size,palette:b.palette,distanceDetail:b.distanceDetail,dispose() {
@@ -117,7 +117,7 @@ export function createCapitalFacility({caps,definitions,state=G,root=zoneRoot(CA
     add('briefCapitalNav','Plot a capital passage',onNavigate);
     add('briefCapitalHelm','Take the helm',onHelm);
     const mounted=current;
-    const aboard=createCapitalServices({hull:id,cap:mounted.cap,pl:mounted.pl,palette:mounted.palette,state,
+    const aboard=createCapitalServices({hull:id,cap:mounted.cap,pl:mounted.pl,palette:mounted.palette,props:mounted.interior?.rows,state,
       live:()=>current===mounted&&state.zone===zone&&state.mode==='foot'&&capitalLockerAccess(state)===mounted.id});
     for(const [key,[label,f]] of Object.entries(aboard.services))if(mounted.pl.spots[key])add(key,label,f);
     const paint=capitalPaint(state,id);

@@ -5,6 +5,7 @@ import './deeds-veyra.js';
 import { openCrises, relieve } from './crisis.js';
 // (and rpg.js craft at a bench); this file shows them and says why something cannot be had.
 import { G } from './core.js';
+import { tutorialExercises } from './tutorial-exercises.js';
 import { audio } from './audio.js';
 import { $, button, openSheet } from './sheet.js';
 import { repair, applyStats, myShip } from './player.js';
@@ -64,9 +65,9 @@ export function openShop(mid, tab) {
   let sh = null;
   const place = () => G.api.place?.(m.place)?.name || m.place;
   const say = (msg, good = true) => { v.msg = msg; v.bad = !good; audio.sfx(good ? 'buy' : 'deny'); };
-  const commit = (r, msg) => { if (r.ok) { applyStats(); G.api.save?.(); } say(r.ok ? msg(r) : r.why, r.ok); draw(); };
+  const commit = (r, msg, action) => { if (r.ok) { if(action)tutorialExercises.observe(G.flags,action,r); applyStats(); G.api.save?.(); } say(r.ok ? msg(r) : r.why, r.ok); draw(); };
   // when the line a deal was on has left the list, nothing is picked: a second press must not deal in its neighbour
-  const gone = (r, left, msg) => { if (r.ok && left()) { const text = msg(r); v.sel = ''; commit(r, () => text); v.n = 1; } else commit(r, msg); };
+  const gone = (r, left, msg, action) => { if (r.ok && left()) { const text = msg(r); v.sel = ''; commit(r, () => text, action); v.n = 1; } else commit(r, msg, action); };
   const select = (key, act) => { const again = v.sel === key; v.sel = key; if (!again) { v.n = 1; v.msg = ''; } draw(); if (again) sh.find(act)?.focus(); };
 
   function row(body, key, name, sub, price, rarity, ok, act) {
@@ -144,7 +145,7 @@ export function openShop(mid, tab) {
     $('div', 'total', side, good(r.id) && v.n > 1 ? `About ${r.price * v.n} cr. Each crate costs a little more than the last` : `Total ${r.price * v.n} cr`);
     if (!r.ok) $('p', 'why', side, r.why);
     const a = $('div', 'acts', side);
-    button(a, 'Buy', 'btn primary', 'do-buy', () => commit(C.buy(mid, r.key, v.n), x => `Bought ${x.n > 1 ? `${x.n} x ` : ''}${r.name} for ${x.total} cr`)).setAttribute('aria-disabled', !r.ok);
+    button(a, 'Buy', 'btn primary', 'do-buy', () => commit(C.buy(mid, r.key, v.n), x => `Bought ${x.n > 1 ? `${x.n} x ` : ''}${r.name} for ${x.total} cr`, 'buy')).setAttribute('aria-disabled', !r.ok);
   }
 
   function sellTab(side, body) {
@@ -165,7 +166,7 @@ export function openShop(mid, tab) {
     if (o.ok) $('div', 'total', side, `About ${o.price * v.n} cr`);
     if (!o.ok) $('p', 'why', side, o.why);
     const a = $('div', 'acts', side);
-    button(a, 'Sell', 'btn primary', 'do-sell', () => gone(C.sell(mid, o.ref, v.n), () => !C.offers(mid).some(q => key(q) === v.sel), x => `Sold ${v.n > 1 ? `${v.n} x ` : ''}${o.name} for ${x.total} cr`)).setAttribute('aria-disabled', !o.ok);
+    button(a, 'Sell', 'btn primary', 'do-sell', () => gone(C.sell(mid, o.ref, v.n), () => !C.offers(mid).some(q => key(q) === v.sel), x => `Sold ${v.n > 1 ? `${v.n} x ` : ''}${o.name} for ${x.total} cr`, 'sell')).setAttribute('aria-disabled', !o.ok);
   }
 
   function backTab(side, body) {
@@ -187,7 +188,7 @@ export function openShop(mid, tab) {
     const c = R.canCraft(r.id, mul);
     $('h3', '', side, r.name); $('p', '', side, r.desc); $('small', '', side, `Needs ${needs(r)}. Held amounts are in brackets.`);
     if (!c.ok) $('p', 'why', side, c.why);
-    button($('div', 'acts', side), `Make it for ${R.craftCost(r.id, mul)} cr`, 'btn primary', 'do-craft', () => commit(R.craft(r.id, mul), x => { if (x.upgrade) G.api.setShip(G.ship); return `${r.name}: done${x.item ? `. ${x.item.name}` : ''}`; })).setAttribute('aria-disabled', !c.ok);
+    button($('div', 'acts', side), `Make it for ${R.craftCost(r.id, mul)} cr`, 'btn primary', 'do-craft', () => commit(R.craft(r.id, mul), x => { if (x.upgrade) G.api.setShip(G.ship); return `${r.name}: done${x.item ? `. ${x.item.name}` : ''}`; }, 'craft')).setAttribute('aria-disabled', !c.ok);
   }
 
   function equipmentTab(side,body) {

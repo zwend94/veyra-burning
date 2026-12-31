@@ -55,3 +55,6 @@ const sameNames=[{id:'local-test',name:'Traveler Supplies',zone:'city',place:'ha
 assert.equal(JSON.stringify({flags:G.flags,journal:G.journal,story:G.story}),saveBefore);assert.equal(JSON.stringify({flags:base.flags,story:base.story,owned:base.owned,discoveries:base.discoveries}),contextBefore);
 const start=performance.now();for(let i=0;i<10;i++)search(i%2?'capital':'mission');console.log('Ten native searches elapsed',Math.round(performance.now()-start),'ms (diagnostic, not a physical-device budget).');
 console.log('PASS',rows.length,'unique Codex entries; actual registered catalogues, progression/discovery/merchant guards, stable mission IDs, local search ranking and unchanged save state');
+
+// Exercise receipts are part of the existing required native Codex coverage.
+await import("./tutorial-exercises.mjs");
