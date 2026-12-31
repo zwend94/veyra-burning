@@ -13,7 +13,7 @@ import { qualityAssetId } from './asset-quality.js';
 import { freeReplaced } from './static-buffers.js';
 import { SURF } from './urban.js';
 import * as P from './workshop-kit.js';
-import { ODESSA_BAY_SOLIDS } from './odessa-bay-data.js';
+import { ODESSA_BAY_SOLIDS, ODESSA_BAY_COUNTERS } from './odessa-bay-data.js';
 export { ODESSA_BAY_SOLIDS };
 
 const PI = Math.PI, C = P.PAL;
@@ -21,12 +21,12 @@ const BUILD_AT = 110, DROP_AT = 150;
 
 // Where Odessa's counters stand, and what each opens through existing systems.
 export const ODESSA_BAY_USES = Object.freeze([
-  { id: 'bench', at: [-2.4, -9.1], label: 'Work at Odessa\'s bench', f: () => G.api.shop('odessa', 'bench') },
-  { id: 'stores', at: [11.9, -6.5], label: 'Browse Odessa\'s parts stores', f: () => G.api.shop('odessa', 'buy') },
-  { id: 'projector', at: [.6, -5], label: 'Check your ship on the projector', f: () => G.api.hangar?.() },
-  { id: 'stones', at: [-11.8, 5], label: 'Strike a tolling stone', f: () => { audio.sfx('shield'); ui.toast('It rings long and low. Odessa waits for the note to die before she judges it.', 'info'); } },
-  { id: 'barge', at: [11.9, 2.3], label: 'Look at the night barge', f: () => { audio.sfx('ui'); ui.toast('A night barge in oils, a little askew. Its lamp is kept lit.', 'info'); } },
-].map(Object.freeze));
+  { id: 'bench', label: 'Work at Odessa\'s bench', f: () => G.api.shop('odessa', 'bench') },
+  { id: 'stores', label: 'Browse Odessa\'s parts stores', f: () => G.api.shop('odessa', 'buy') },
+  { id: 'projector', label: 'Check your ship on the projector', f: () => G.api.hangar?.() },
+  { id: 'stones', label: 'Strike a tolling stone', f: () => { audio.sfx('shield'); ui.toast('It rings long and low. Odessa waits for the note to die before she judges it.', 'info'); } },
+  { id: 'barge', label: 'Look at the night barge', f: () => { audio.sfx('ui'); ui.toast('A night barge in oils, a little askew. Its lamp is kept lit.', 'info'); } },
+].map(u => Object.freeze({ ...u, at: ODESSA_BAY_COUNTERS[u.id] })));
 
 // Registered models: [id, x, z, quarter turns, y, scale]. Each faces +z unturned.
 export const ODESSA_BAY_PROPS = Object.freeze([

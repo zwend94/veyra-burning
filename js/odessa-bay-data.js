@@ -13,3 +13,8 @@ export const ODESSA_BAY_SOLIDS = Object.freeze([
   [.6, -6.6, 1.6, 1.6, 0, 1.05], [3.15, -6.9, 1.4, .65, 0, 1.4], [13.05, -9.4, .75, 2.6, 0, 3], [13.05, -3.6, .65, .95, 0, 1.9],
   [13, 2.3, .75, 1.5, 0, .85], [12.85, 3.95, .6, .85, 0, .6], [-8.9, -.6, .45, .7, 0, .65],
 ].map(Object.freeze));
+
+// Where the player stands to use each counter. The room adds the label and action.
+export const ODESSA_BAY_COUNTERS = Object.freeze({ bench: [-2.4, -9.1], stores: [11.9, -6.5], projector: [.6, -5], stones: [-11.8, 5], barge: [11.9, 2.3] });
+// The posts the district already had here, and the door on the right-hand wall.
+export const ODESSA_BAY_POSTS = Object.freeze({ odessa: [1, 7], garage: [1, 9], nodes: [[1, 10], [0, 15]], door: [12.2, 10] });
