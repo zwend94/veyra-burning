@@ -1,5 +1,5 @@
 // Large space objects: warships, the carrier, Cinder Dock, relays, the wreck and asteroids.
-import { G, THREE, C, Kit, mats, rng, pick, V3 } from './core.js';
+import { G, THREE, C, Kit, mats, rng, pick, V3, packSurface } from './core.js';
 import { authorOwnedCapitalArt } from './vehicle-capital-art.js';
 import { PLANNED_HULLS, builderName, plannedHull } from './capital-hulls.js';
 import { freeBuffer, freeReplaced, holdArrays, indexStaticBatch } from './static-buffers.js';
@@ -93,7 +93,7 @@ class Ship {
     this.tor(x, y, z + len * 0.72, r * 0.76, r * 0.035, glow, { glow: 1.8, seg: 24, rs: 4 });
     for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; this.bar([x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62, z], [x + Math.cos(a) * r * 1.03, y + Math.sin(a) * r * 1.03, z + len * 0.92], r * 0.08, P.b); }
   }
-  group(kit) { const g = kit.build({ mat: mats.hull, pack: true }); if (g.userData.glow) g.userData.glow.userData.glow = true; return g; }
+  group(kit) { const g = kit.build({ mat: mats.hull, pack: 'color' }); if (g.userData.glow) g.userData.glow.userData.glow = true; return g; }
   out(length, dock = null) {
     let R = 0;
     const groups = [this.F, this.A].map(k => this.group(k));
@@ -1020,6 +1020,8 @@ function shareHullArrays(type, model) {
 const UNIQUE_STATIC_HULLS=new Set(['dreadnought','carrier','wreck']);
 export function buildCapital(type, quality=G.quality) {
   const model = BUILD[type](quality);
+  // The fleet that streams with an orbit packs its lit normals to 8 bits. A player's own hull keeps its exact authored arrays.
+  if (!type.startsWith('owned')) for (const g of [model.fore, model.aft, model.spin]) g?.traverse(m => { if (m.geometry) freeReplaced(m.geometry, packSurface); });
   if(UNIQUE_STATIC_HULLS.has(type))for(const g of [model.fore,model.aft,model.spin])g?.traverse(m=>{if(m.geometry)freeReplaced(m.geometry,indexStaticBatch);});
   shareHullArrays(type, model);
   for (const g of [model.fore, model.aft, model.spin]) g?.traverse(m => { if (m.geometry) holdArrays(m.geometry); });
