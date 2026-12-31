@@ -9,7 +9,8 @@ module.exports=async(p,phone,site)=>{
   const openPractice=async()=>{
     await positionTerminal();await use();await dialog.waitFor();
     await p.waitForTimeout(240);
-    if(await dialog.getByRole('button',{name:/^Practice/}).isVisible())await press(dialog.getByRole('button',{name:/^Practice/}));
+    const practiceTab=dialog.locator('header').getByRole('button',{name:/^Practice/});
+    if(await practiceTab.isVisible())await press(practiceTab);
     await dialog.locator('.practice-list').waitFor({state:'visible'});
   };
   const lesson=id=>dialog.locator('[data-exercise="wayfarer-'+id+'"]');
