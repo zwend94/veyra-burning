@@ -1,3 +1,7 @@
+## Capital battle stations native fixture
+
+`node tests/capital-battle-stations.mjs` passes shield gating, independent engine damage, native turret projectile fire and hold orders, local-to-world transforms, compact health restoration and cleanup. The fixture does not mount a production battle hull.
+
 ## Player spacecraft fittings and canopy fidelity — PR #572, 2026-12-31
 
 Exact runtime a3d0caea: independent software Chromium 844×390 landscape touch category tap and Deep-well Buy and fit, balance 90,000→86,900, shield 100→150. Continue restored balance, fitting and live stat exactly. Matched earlier d9af3733 Kestrel Low cockpit vs 74fe99d3 shows the framing and instruments ([matched cockpit](docs/asset-fidelity/player-fittings/low-cockpit-before-after.jpg)); a3d0caea after new yard/lighting changes was rendered again ([current exterior](docs/asset-fidelity/player-fittings/low-exterior.jpg)). Actual V toggled cockpit in and out; no page errors. Current cockpit: 106 draws/566,352 triangles, 131 geometry/23 textures, coarse JS heap 179.3 MiB; visible exterior: 108 draws/656,101 triangles, 129 geometry/33 textures. These are representative software views, not whole-game budgets, hardware, physical-device, or all-hull acceptance. Physical playtest and balance remain open. Initial scratch reload timeout was paused requestAnimationFrame polling; corrected polling passed without runtime change.
