@@ -59,7 +59,7 @@ Zenith: no exhibit. Pure appearance/tooling change behind the existing equip/une
 
 ## Free building parts on Veyra's walls — 2026-12-30
 
-**Not ready to merge:** one flaky browser job is open (below).
+**Merge gates still open:** Anchorage bridge verification and the Glass Night fixed-scene regression.
 
 Software Chromium in a 4-core container. No physical device or graphics card, so nothing here is a speed result. Seven CC0 models are copied into the near facades of six districts. An eighth, an extractor fan, was removed from the change: thinned, its blades read as jagged shards.
 
@@ -87,6 +87,10 @@ Found and fixed in the final review:
 - `node-district-facades` now also checks that a district dressed before the parts arrive is rebuilt with them and the bare meshes freed.
 
 **Open: `surface-anchorage-glass`.** On this branch it failed its first try and passed on retry in 2 of 3 runs that had other browser jobs alongside (the failing step is boarding and driving the ground vehicle across the bridge), and passed 5 of 5 run alone. Clean main passed 5 of 5 alone and 3 of 3 beside `surface-glassway`. The same comparison on the branch was not run, so whether this change causes it is unknown.
+
+After reconciling with the Kenney transport change (#530), the shard, material library, district facade and documentation link checks passed. [PR validation](https://github.com/zwend94/veyra-burning/actions/runs/52868332246) passed planning, static and deterministic integration validation, and acceptance. The first current-base Anchorage and Glassway runs timed out during page load on system Chromium 156 before reaching the routes.
+
+On pinned Chromium 140 with SwiftShader, the candidate Glass Night capture completed without page errors. It measured **210 draws and 1,281k triangles**, above the stored baseline limits of 177.5 draws and 1,212.5k triangles. The prior clean-main run reported in #530 also exceeded both limits (210 draws and 1,269k triangles). The current Cloud clean-main run reached capture but timed out and provided no measurement.
 
 Pull requests run only static and deterministic checks in CI; the browser jobs above ran here. Not run: the rest of the hosted software browser list, physical devices and graphics cards.
 
