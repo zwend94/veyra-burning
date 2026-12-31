@@ -1,6 +1,6 @@
 // Public, physical Wayfarer's Codex access points. Metadata is small; only the
 // terminal near the player is mounted. Neither save state nor another world is loaded.
-import { G, Kit, THREE, V3, tints } from './core.js';
+import { G, Kit, V3, tints } from './core.js';
 import { zoneRoot, groundAt, solid, addProvider, lineClear } from './world.js';
 import { odessaWorkshopState } from './odessa-workshop.js';
 import { dockDecision } from './orbit-facilities.js';
@@ -31,19 +31,22 @@ export function chooseTerminal(site, zone, places, { floor=floorPoint, free=clea
   if (!p || p.cap && (!p.cap.alive || p.cap.dying || !dockDecision(p, G).ok)) return null;
   const base = p.spots?.spawn;
   if (!base) return null;
+  let routeStart=V3(base.x,base.y,base.z);
   let candidates = offsets.map(([x,z])=>({x:base.x+x,y:base.y,z:base.z+z,angle:Math.atan2(-x,-z)}));
   if(site==='odessa-workshop'){
     const o=odessaWorkshopState().site;if(!o)return null;
     const c=Math.cos(o.yaw),s=Math.sin(o.yaw);
+    routeStart=V3(o.x+10*s,o.y,o.z+10*c);
     candidates=[[-8,8],[-7,5],[8,8],[7,6]].map(([x,z])=>({x:o.x+x*c+z*s,y:o.y,z:o.z-x*s+z*c,angle:o.yaw}));
   }
   for(const c of candidates){
-    const at=floor(c.x,c.y,c.z);if(!at||!free(at,.75,1.96))continue;
+    const at=floor(c.x,c.y,c.z);if(!at||!free(at,.82,1.96))continue;
     const dir=V3(Math.sin(c.angle),0,Math.cos(c.angle)),a=at.clone().addScaledVector(dir,1.8);
     const approach=floor(a.x,a.y,a.z);if(!approach||!free(approach,.62,1.9))continue;
     if((p.pads||[]).some(q=>near(q,at,12)||near(q,approach,10)))continue;
     if(handles.some(h=>h.zone===zone && h.kind!=='wayfarer' && (near(h.pos,at,3.8)||near(h.pos,approach,3.4))))continue;
     if((p.npcs||[]).some(q=>near(q,at,2.4)||near(q,approach,2.4)))continue;
+    if(!path(routeStart.clone().add(V3(0,1.15,0)),approach.clone().add(V3(0,1.15,0))))continue;
     if(!path(approach.clone().add(V3(0,1.25,0)),at.clone().add(V3(0,1.25,0))))continue;
     const label=siteNames(site)||p.name;
     return {id:idFor(zone,site),zone,site,label,name:mapName(label),at,approach,yaw:c.angle,place:p};
@@ -99,10 +102,12 @@ export function createWayfarerTerminals({ open, state=G, places=()=>state.places
     remove();quality=state.quality;
     const q=selected,group=makeWayfarerTerminal(quality,zone);group.position.copy(q.at);group.rotation.y=q.yaw;
     zoneRoot(zone).add(group);
-    const box={x0:q.at.x-.68,x1:q.at.x+.68,y0:q.at.y,y1:q.at.y+1.38,z0:q.at.z-.68,z1:q.at.z+.68,noland:true};
+    const c=Math.abs(Math.cos(q.yaw)),s=Math.abs(Math.sin(q.yaw));
+    const hx=.65*c+.48*s,hz=.65*s+.48*c;
+    const box={x0:q.at.x-hx,x1:q.at.x+hx,y0:q.at.y,y1:q.at.y+1.38,z0:q.at.z-hz,z1:q.at.z+hz,noland:true};
     const provider=addProvider(zone,(x,z,r,out)=>{if(Math.abs(x-q.at.x)<r+1&&Math.abs(z-q.at.z)<r+1)out.push(box);});
     const handle=state.api.interact({zone,pos:q.approach,r:2.7,footOnly:true,kind:'wayfarer',label:"Open Wayfarer’s Codex",f:()=>{if(mounted?.q===q&&nearBody(q))open(q);}});
     mounted={q,group,provider,handle};
   }
-  return {update,clear(){remove();zone='';locations=[];},rows(){return refresh().map(q=>({id:q.id,name:q.name,zone:q.zone,x:q.approach.x,y:q.approach.y,z:q.approach.z,p:q.approach.clone(),kind:'wayfarer',noTaxi:true,blurb:'Public archive terminal. Approach on foot to read the Codex.'}));},get active(){return mounted?.q||null;}};
+  return {update,clear(){remove();zone='';locations=[];},rows(){return refresh().map(q=>({id:q.id,name:q.name,zone:q.zone,x:q.approach.x,y:q.approach.y,z:q.approach.z,p:q.approach.clone(),kind:'wayfarer',noTaxi:true,terminal:q.at.clone(),yaw:q.yaw,blurb:'Public archive terminal. Approach on foot to read the Codex.'}));},get active(){return mounted?.q||null;}};
 }

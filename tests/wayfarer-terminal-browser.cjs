@@ -17,22 +17,22 @@ run(async p=>{
  for(const [place,zone,id] of selected){
    await p.evaluate(async([place,zone])=>{VB.G.quality=0;await VB.spawnAt(place,zone);},[place,zone]);await p.settleScene();
    const site=await p.evaluate(async([place,zone,id])=>{
-     const {chooseTerminal}=await import('/js/wayfarer-terminals.js'),q=chooseTerminal(id,zone,VB.G.places);
+     const q=VB.wayfarerLocations().find(q=>q.id==='wayfarer:'+zone+':'+id);
      if(!q)return null;
      const {lineClear}=await import('/js/world.js'),s=VB.G.places.find(x=>x.id===place)?.spots.spawn;
-     const start=s.clone();start.y+=1;const end=q.approach.clone();end.y+=1;
-     return {id:q.id,at:q.at.toArray(),approach:q.approach.toArray(),yaw:q.yaw,dist:start.distanceTo(end),direct:lineClear(start,end)};
+     const {V3}=await import('/js/core.js');const start=V3(s.x,s.y+1,s.z);const end=q.p.clone();end.y+=1;
+     return {id:q.id,at:q.terminal.toArray(),approach:q.p.toArray(),yaw:q.yaw,dist:start.distanceTo(end),direct:lineClear(start,end)};
    },[place,zone,id]);
    p.ok(site,place+' has a clear physical terminal placement');if(!site)continue;
    console.log(JSON.stringify({place,site}));
    // Enter from a clear metre behind its interaction approach, using native
    // recovery fixture (not a synthetic Codex open), then ordinary key/touch.
    await p.evaluate(async(q)=>{const {placePlayer}=await import('/js/player.js');placePlayer(q.approach[0],q.approach[1],q.approach[2],q.yaw+Math.PI);},site);
-   await p.sim(.3);await p.shot('wayfarer-'+id+'-'+(phone?'phone':'desktop')+'-terminal');
+   await p.sim(.12);if(!process.env.NO_SHOTS)await p.shot('wayfarer-'+id+'-'+(phone?'phone':'desktop')+'-terminal');
    const h=await p.evaluate(async()=>{const {interaction}=await import('/js/player.js');return {kind:interaction()?.kind,handles:VB.G.handles.filter(h=>h.kind==='wayfarer').length};});
    p.ok(h.kind==='wayfarer'&&h.handles===1,place+' has one reachable native prompt');
    if(process.env.PLACEMENT_ONLY)continue;
-   if(phone)await p.tap('[data-act="use"]');else await p.keyboard.press('KeyE');
+   if(phone)await p.tap('[data-act="act"]');else await p.keyboard.press('KeyE');
    await p.sim(.2);const dialog=p.getByRole('dialog',{name:"Wayfarer’s Codex",exact:true});
    await dialog.waitFor({timeout:5000});
    await dialog.getByRole('searchbox').waitFor();
