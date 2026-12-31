@@ -3,10 +3,20 @@
 
 # Changelog
 
+## Unreleased: Ship fittings
+- The hangar's module catalogue now contains 77 fitting definitions: 68 purchasable, one earned and eight stock, across guns, engines, hull plating, shields, reactors, sensors, skip drives and utility.
+- Each part has a rarity and a building yard; some need a pilot level, and some mount only on certain hulls.
+- Every fitting changes how the ship actually flies or fights. Existing ships, modules and saves are unchanged.
+- Your ships now show panel plating, wear and varied surface gloss, and their engines burn with a layered, flickering plume.
+- The cockpit view differs by hull class: starfighter, racer, hauler and courier each have their own canopy and instruments.
+- Fitted guns, ram prows and plating, shield emitters and sensor dishes now appear on the ship, in the hangar preview and in flight.
+- Each hull names the yard that built it. Engine flames differ by yard and by fitted engine, and your ship shows blinking navigation lights in flight.
+
 ## Unreleased: Ashwater comes to life
 - Four shops, a rest house and a water crew office open on Ashwater's existing doors and stall, and Juno Karsh sells parts from the yard.
 - Residents walk the main street. A daily upkeep round and a salvage run to the Broken Back pay credits; keeping the town in order lowers its prices slightly.
 - Saves stay compatible; campaign steps are unchanged.
+
 ## Unreleased: your capital ship
 - Take the helm now works on all fifteen hulls: throttle, turn, plot a course or jump to another orbit, stop and hold position. A refusal says why.
 - Aboard, the radar becomes a deck minimap; key 0 or the Deck button opens a deck plan where you can mark where to go.

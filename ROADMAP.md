@@ -1,5 +1,7 @@
 **2026-12-28 owner override:** Convergence is authorized as the first major campaign after prologue/tutorial, as guidance only: no planetary or campaign locks. Earlier design-only and local-campaign prerequisite gates below are historical. Implementation, routing and evidence: [The Convergence](docs/CONVERGENCE.md).
 
+**2026-12-31 scoped release record.** #548 (27a5b106) advances milestone 8 with six outdoor Ashwater services, four shops and repeatable upkeep/salvage. #574 (bfe145cb) advances milestone 10 with the existing Sevenbridge lamp round’s named maintenance record, immediate saved journal and verified original reward. Both passed scoped native, desktop/touch and exact hosted gates; no broader milestone completion or physical-device pass. #572 spacecraft fitting and canopy candidate advances milestone 6 (77 definitions, 68 directly purchasable); see [QA](QA_REPORT.md#player-spacecraft-fittings-and-canopy-fidelity--pr-572-2026-12-31), integration in progress.
+
 ## Historical owner priorities — 2026-12-27 19:27 CST
 
 At that checkpoint: Zenith #149 implemented/tested deterministically, browser/budgets pending; opening source sprint scheduled 19:40–19:55 CST. #149 has since merged; see the current handoff and sequence below.

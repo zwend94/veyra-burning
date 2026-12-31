@@ -172,7 +172,7 @@ function shelves(m) {
     const d = R.def(id), flag = c?.flag || d.req?.flag;
     if (flag && !G.flags[flag]) continue; // not spoiled before the player knows of it
     const item = d.kind === 'gear' ? R.ITEMS[id] : d;
-    out.push({ key: id, d, item, price: d.kind === 'gear' ? gearAsk(m, item) : ask(m, d), left: Math.max(0, qty - (got[id] || 0)), why: locked(m, c) });
+    out.push({ key: id, d, item, price: d.kind === 'gear' ? gearAsk(m, item) : ask(m, d), left: Math.max(0, qty - (got[id] || 0)), why: locked(m, c) || (d.kind === 'module' && R.unmet(d.req)) || '' });
   }
   if (m.who) {
     const gone = waresGot(m.who);

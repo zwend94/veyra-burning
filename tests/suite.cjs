@@ -177,6 +177,7 @@ const jobs = selected.map(([name, file, ...a]) => {
     if (selected.some(([name]) => ['node-asset-catalog', 'node-planet-package', 'node-building', 'node-character-lifetime'].includes(name)) && !files.includes('assets')) files.push('assets');
     if (selected.some(([name]) => name === 'node-asset-forge' || name === 'node-vendor-generator')) for (const d of ['assets', 'tools']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => /^node-(asset-(shard|index|library)|galactic-)/.test(name))) for (const d of ['tools/asset-manifests.mjs', 'tools/registry/characters.mjs', 'assets']) if (!files.includes(d)) files.push(d);
+    if (selected.some(([name]) => name === 'node-craft-models') && !files.includes('tools')) for (const d of ['tools/blender/sources.mjs','tools/asset-manifests.mjs']) if (!files.includes(d)) files.push(d);
     if (selected.some(([name]) => name === 'node-asset-cache' || name.startsWith('asset-cache-'))) files.push('sw.js');
     if (selected.some(([name]) => name === 'node-animation') && !files.includes('tools')) files.push('tools/animation/library.json');
     if (selected.some(([name]) => name === 'node-galactic-noir')) for (const f of ['index.html','css','manifest.webmanifest','icon.svg']) if (!files.includes(f)) files.push(f);

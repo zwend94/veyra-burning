@@ -6,6 +6,8 @@ import {mountTierBuilders,TIER_HULL_FIDELITY} from './vehicle-tier-models.js';
 import {mountLegacyFidelity,LEGACY_SHIP_DETAIL_TYPES,buildOwnedLegacyCar,LEGACY_CAR_FIDELITY} from './vehicle-legacy-models.js';
 import {buildMuleBody} from './mule-model.js';
 import {createFigureBufferPool} from './figure-buffer-pool.js';
+import { craftMaterial } from './ship-finish.js';
+import { dressFittings, visibleFit } from './ship-fittings-art.js';
 
 const H = Math.PI / 2;
 const BK = 0x14151b, GL = 0x17323f, WHITE = 0xf2f0ea, RED = 0xff3b30, LAMP = 0xfff1cc;
@@ -573,15 +575,18 @@ export function buildShip(type, opt = {}) {
   const own = PLAYER[type], paint = own ? (((opt.paint | 0) % PAINT.length) + PAINT.length) % PAINT.length : 0, perm = own && PATTERNS[opt.pattern | 0]?.[1];
   const custom = own && (opt.colors || (opt.pattern | 0) > 0), cols = custom ? (base => perm.map(i => base[i]))(opt.colors ? [...opt.colors, PAINT[paint][3]] : PAINT[paint]) : PAINT[paint];
   const quality = DETAIL_TYPES.has(type) ? vehicleVisualQuality(opt.quality) : null;
-  const key = (custom ? type + ':' + cols.join(',') : type + paint) + (quality === null ? '' : ':q'+quality);
+  // fitted parts are drawn too; they share the bounded cache with custom paint
+  const fit = own ? visibleFit(opt.mods) : null, temp = custom || !!fit;
+  const key = (custom ? type + ':' + cols.join(',') : type + paint) + (quality === null ? '' : ':q'+quality) + (fit ? ':' + Object.values(fit).join('.') : '');
   let geo = cache.get(key);
-  if (geo && custom) { cache.delete(key); cache.set(key, geo); }
+  if (geo && temp) { cache.delete(key); cache.set(key, geo); }
   if (!geo) {
     const k = new Kit(); build[type](k, cols, custom ? 1 : paint, quality ?? undefined);
-    geo = { ...internVehicleGeometry(k), custom }; cache.set(key, geo);
-    if (custom) { const c = [...cache].filter(([, g]) => g.custom); if (c.length > CUSTOM) { const [k0, g0] = c[0]; cache.delete(k0); g0.lit.dispose(); g0.glow.dispose(); } }
+    if (fit) dressFittings(k, VEH[type], fit, buildShip(type, { ...opt, mods: null }).userData.lit.geometry);
+    geo = { ...internVehicleGeometry(k), custom: temp }; cache.set(key, geo);
+    if (temp) { const c = [...cache].filter(([, g]) => g.custom); if (c.length > CUSTOM) { const [k0, g0] = c[0]; cache.delete(k0); g0.lit.dispose(); g0.glow.dispose(); } }
   }
-  const g = new THREE.Group(), lit = new THREE.Mesh(geo.lit, BIG[type] ? mats.hull : mats.lit), glow = new THREE.Mesh(geo.glow, mats.glow);
+  const g = new THREE.Group(), lit = new THREE.Mesh(geo.lit, BIG[type] ? mats.hull : own ? craftMaterial : mats.lit), glow = new THREE.Mesh(geo.glow, mats.glow);
   lit.castShadow = lit.receiveShadow = true; g.add(lit, glow); g.userData = { type, paint, lit, glow, ...(quality === null ? {} : {quality}) };
   return g;
 }
@@ -671,42 +676,4 @@ export function trafficGeos() {
     }),
   ];
   return traffic;
-}
-
-// ---------------------------------------------------------------- cockpit
-let cab = null;
-export function cockpit() {
-  if (!cab) {
-    const k = new Kit(), A = 0x343844, D = 0x1c1e26, M = C.steel, T = C.teal, E = C.ember;
-    // coaming and dash, below the central view
-    k.box(0, -0.5, -1.06, 1.2, 0.09, 0.3, A, { rx: 0.25 }); k.box(0, -0.47, -1.18, 1.1, 0.03, 0.05, E);
-    k.box(0, -0.65, -0.98, 1.24, 0.26, 0.1, D, { rx: -0.35 });
-    const screen = (x, w, c, seed) => {
-      const r = rng(seed);
-      k.box(x, -0.59, -0.918, w + 0.04, 0.17, 0.02, M, { rx: -0.35 }); k.box(x, -0.59, -0.905, w, 0.14, 0.01, 0x08222a, { rx: -0.35 });
-      for (let i = 0; i < 5; i++) { const l = w * (0.3 + r() * 0.6), dy = 0.05 - i * 0.025; k.box(x - (w - l) / 2 + 0.008, -0.59 + dy * 0.94, -0.897 - dy * 0.34, l - 0.02, 0.006, 0.004, c, { rx: -0.35, glow: 1.2 }); }
-    };
-    screen(-0.34, 0.26, C.engine, 3); screen(0, 0.3, C.kinGlow, 4); screen(0.34, 0.26, C.engine, 5);
-    for (let i = 0; i < 12; i++) k.box(-0.33 + i * 0.06, -0.49, -1.0, 0.025, 0.02, 0.03, [C.kinGlow, C.engine, M, E][i % 4], { glow: i % 4 === 2 ? 0 : 1.3, rx: 0.25 });
-    for (const s of [-1, 1]) {
-      // side consoles
-      k.box(s * 0.78, -0.52, -0.85, 0.3, 0.12, 0.75, A, { rz: s * 0.18, ry: s * 0.22 }); k.box(s * 0.75, -0.452, -0.85, 0.2, 0.012, 0.55, D, { rz: s * 0.18, ry: s * 0.22 });
-      for (let i = 0; i < 4; i++) { k.box(s * (0.74 - i * 0.01), -0.435, -0.98 + i * 0.1, 0.03, 0.035, 0.03, M); k.box(s * (0.82 - i * 0.01), -0.425, -0.96 + i * 0.1, 0.022, 0.01, 0.022, i % 2 ? E : C.engine, { glow: 1.3 }); }
-      // canopy struts
-      const beam = (a, b, t, c) => {
-        const p = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(p), len = d.length(), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()));
-        p.addScaledVector(d, len / 2); k.box(p.x, p.y, p.z, t, len, t, c, { rx: e.x, ry: e.y, rz: e.z });
-      };
-      beam([s * 0.86, -0.5, -1.08], [s * 0.8, 0.02, -0.98], 0.055, A);
-      beam([s * 0.8, 0.02, -0.98], [s * 0.52, 0.56, -0.76], 0.055, A);
-      beam([s * 0.83, -0.5, -1.06], [s * 0.775, 0.02, -0.965], 0.015, T);
-      beam([s * 0.86, -0.5, -1.08], [s * 0.66, -0.5, -0.5], 0.06, D);
-    }
-    k.box(0, 0.56, -0.76, 1.06, 0.05, 0.06, A); k.box(0, 0.53, -0.75, 0.16, 0.025, 0.04, D); k.box(0.05, 0.515, -0.745, 0.02, 0.012, 0.012, C.kinGlow, { glow: 1.5 });
-    // stick
-    k.cyl(0, -0.53, -0.72, 0.018, 0.028, 0.18, M, { seg: 8, rx: -0.25 }); k.box(0, -0.44, -0.745, 0.055, 0.09, 0.055, D, { rx: -0.25 }); k.box(0, -0.39, -0.73, 0.02, 0.014, 0.02, E, { glow: 1.4 });
-    cab = { lit: k.litGeo(), glow: k.glowGeo() };
-  }
-  const g = new THREE.Group(); g.add(new THREE.Mesh(cab.lit, mats.lit), new THREE.Mesh(cab.glow, mats.glow));
-  return g;
 }
