@@ -1,5 +1,9 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Player spacecraft programme: fittings, 2026-12-31
+
+Branch `claude/funny-meitner-10jhkh`. Catalogue data is `js/ship-modules.js`; flight tunables are `TUNING` in `js/fleet.js`, read by `js/player.js`. Add a fitting by adding one entry and stocking it in `js/merchants.js`; `node tests/fleet.mjs` fails one that changes nothing. Draft #547 (capital helm and interiors) is left for Dot; this work touches none of its files except shared documents. Next: player hull geometry, then cockpit and engine effects.
+
 ## Elyndra: Emberstrand review fixes, draft PR, 2026-12-30
 
 Branch `claude/elyndra-emberstrand-review-fixes`. Follow-up to merged #538: fixes from the independent Low graphics review plus a ferry pier and boat ([QA](QA_REPORT.md#emberstrand-harbour-review-fixes--2026-12-30)). Touches only Elyndra harbour code, one Elyndra prop position and harbour tests/docs. Independent exact source Low desktop/phone review and native harbour checks passed; final pier plank correction was rendered and tested. Final hosted acceptance pending; not yet merged.

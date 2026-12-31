@@ -91,4 +91,17 @@ ok(!F.buyHull(who, defs, 'fixture', facility, () => 1).ok && who.credits === 450
   who.owned.filter(k => k === 'fixture').length === 1, 'repeat purchase cannot debit or duplicate ownership');
 ok(F.shipOffer({ credits: 1e6, owned: [] }, defs, 'heron', null).ok,
   'existing public hull remains available to independent pilots');
+
+// the expanded catalogue: every category filled, every fitting does something, hull limits hold
+const paid = Object.entries(F.MODS).filter(([, m]) => m.price);
+ok(paid.length >= 32 && Object.keys(F.SLOTS).every(k => paid.filter(([, m]) => m.slot === k).length >= (k === 'shield' ? 2 : 6)), `${paid.length} purchasable fittings across ${Object.keys(F.SLOTS).length} categories`);
+ok(new Set(Object.values(F.MODS).map(m => m.name)).size === Object.keys(F.MODS).length, 'fitting names are unique');
+const hullFor = m => ['kestrel', 'stiletto', 'mule', 'heron'].find(t => F.fitsHull(m, t));
+const idle = paid.filter(([id, m]) => { const t = hullFor(m), a = F.rating(F.spec(VEH[t], null)), b = F.rating(F.spec(VEH[t], fit({ [m.slot]: id }))); return JSON.stringify(a) === JSON.stringify(b); });
+ok(!idle.length, 'every purchasable fitting changes a number a pilot can see ' + idle.map(([id]) => id).join());
+ok(paid.every(([, m]) => Object.keys({ ...m.mul, ...m.add }).every(k => Number.isFinite(k0[k]))), 'no fitting writes a number the flight model does not have');
+const guns = paid.filter(([, m]) => m.gun).map(([id]) => [id, F.rating(F.spec(VEH.kestrel, fit({ weapon: id }))).dps]);
+ok(guns.every(([, d]) => d >= 80 && d <= 135), 'gun damage per second stays in one band ' + JSON.stringify(guns));
+ok(F.cleanShip({ mods: { armour: 'bulwark' } }, ['bulwark'], 0, 'stiletto').mods.armour === 'guard' && F.cleanShip({ mods: { armour: 'bulwark' } }, ['bulwark'], 0, 'mule').mods.armour === 'bulwark', 'a fitting that does not mount on a hull falls back to stock');
+ok(F.cleanShip({ mods: { weapon: 'lance' } }, ['lance']).mods.shield === 'barrier', 'an old four-slot fitting fills the new slots with stock');
 console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);

@@ -4,8 +4,8 @@ import { THREE, G, V3, Kit, mats, clamp } from './core.js';
 import { zoneRoot, addProvider, groundAt, solid } from './world.js';
 import { VEH, PAINT, buildShip, carSpec } from './ships.js';
 import { P, makeVehicle, removeVehicle, myShip, setShip } from './player.js';
-import { PALETTE, PATTERNS, SLOTS, MODS, STOCK, PAINT_PRICE, fitOf, look, spec, rating, yardTypes, shipOffer, buyHull } from './fleet.js';
-import { stat, vendorMul, holdSize, HOLD } from './rpg.js';
+import { PALETTE, PATTERNS, SLOTS, MODS, STOCK, PAINT_PRICE, YARDS, RARITY, CLASS_NAME, hullClass, fitsHull, modRarity, fitOf, look, spec, rating, yardTypes, shipOffer, buyHull } from './fleet.js';
+import { stat, vendorMul, holdSize, HOLD, unmet } from './rpg.js';
 import { unlock } from './journal.js';
 import { audio } from './audio.js';
 import { ui } from './ui.js';
@@ -20,6 +20,10 @@ import { CAPITAL_AVAILABLE, capitalOffer, capitalYard, capitalDeploymentOffer, a
 const hex = n => '#' + n.toString(16).padStart(6, '0');
 const TABS = { fleet: 'Fleet', paint: 'Paint', mods: 'Modules', yard: 'Shipyard', garage: 'Garage' };
 const ROWS = [['speed', 'Top speed', ' m/s'], ['boost', 'Boost', ' m/s'], ['boostTime', 'Boost endurance', ' s'], ['accel', 'Pickup', ''], ['turn', 'Turn', ''], ['hull', 'Hull', ''], ['shield', 'Shield', ''], ['dps', 'Guns', '/s'], ['range', 'Gun reach', ' m'], ['missiles', 'Missiles', ''], ['hold', 'Cargo hold', '']];
+// What fittings can move beyond the headline bars: listed once a fitting changes them. A final 1 means lower is better.
+const FINE = [['recharge', 'Boost refill', ' s', 1], ['roll', 'Roll wait', ' s', 1], ['shotHeat', 'Heat per shot', '%', 1], ['cooling', 'Gun cooling', '%'], ['regen', 'Shield refill', '%/s'], ['delay', 'Shield wait', ' s', 1],
+  ['shieldHit', 'Damage to shield', '%', 1], ['hullHit', 'Damage to hull', '%', 1], ['ram', 'Collision damage', '%', 1], ['mend', 'Field repair', '/s'], ['patch', 'Repairs up to', '%'], ['sensor', 'Target reach', ' m'], ['lockRange', 'Lock reach', ' m'],
+  ['lockTime', 'Lock time', ' s', 1], ['lockArc', 'Lock arc', '°'], ['warhead', 'Missile damage', '%'], ['reload', 'Missile reload', ' s', 1], ['spool', 'Skip spool', ' s', 1], ['exit', 'Skip exit speed', ' m/s'], ['surge', 'Shield on skip exit', '%'], ['vent', 'Skip vents heat', '']];
 const ROLE = ['Primary', 'Secondary', 'Accent'];
 const yard = () => yardTypes(VEH);
 const shipPrice = k => Math.ceil(VEH[k].price * vendorMul('cassius')), modPrice = id => Math.ceil(MODS[id].price * vendorMul('odessa')), paintPrice = () => Math.ceil(PAINT_PRICE * vendorMul('odessa'));
@@ -151,12 +155,18 @@ export function openHangar(tab = 'fleet') {
       const val = $('span', 'val', row, `${r[key]}${unit}`); row.title = name;
       if (base && base[key] !== r[key]) val.className = 'val ' + (r[key] > base[key] ? 'up' : 'down');
     }
+    const plain = numbers(k, null);
+    for (const [key, name, unit, low] of FINE) {
+      if (r[key] === plain[key] && !(base && base[key] !== r[key])) continue;
+      const tone = base && base[key] !== r[key] ? ((r[key] > base[key]) !== !!low ? ' up' : ' down') : '';
+      $('p', 'note' + tone, stats, `${name}: ${r[key]}${unit}`);
+    }
     if (c) $('p', 'note', stats, `Fitted: ${Object.keys(SLOTS).map(s => MODS[c.mods[s]].name).join(', ')}`);
   }
   // what fitting module id would change, as text
   const delta = (k, id) => {
     const c = fitOf(G, k), now = numbers(k, c), then = numbers(k, { ...c, mods: { ...c.mods, [MODS[id].slot]: id } });
-    return ROWS.filter(([key]) => then[key] !== now[key]).map(([key, name]) => `${name} ${now[key]} to ${then[key]}`).join(', ');
+    return [...ROWS, ...FINE].filter(([key]) => then[key] !== now[key]).map(([key, name]) => `${name} ${now[key]} to ${then[key]}`).join(', ');
   };
 
   function fleet() {
@@ -197,17 +207,23 @@ export function openHangar(tab = 'fleet') {
   function mods() {
     const c = cfg(); if (!c) { $('p', 'note', body, 'Buy this ship before fitting it.'); return; }
     $('p', 'note', body, `Fitting the ${VEH[view.sel].name}. A module bought once fits any of your ships. Workshop tiers from Odessa still apply on top.`);
+    const kind = hullClass(view.sel), pick = $('div', 'sw', body);
+    for (const [slot, title] of [['', 'All'], ...Object.entries(SLOTS)]) button(pick, title, 'btn seg', 'slot-' + (slot || 'all'), () => { view.slot = slot; draw(); }).setAttribute('aria-pressed', (view.slot || '') === slot);
     for (const [slot, title] of Object.entries(SLOTS)) {
+      if (view.slot && view.slot !== slot) continue;
       $('h3', '', body, title); const list = $('div', 'list', body);
       for (const id of Object.keys(MODS).filter(id => MODS[id].slot === slot)) {
         const m = MODS[id], on = c.mods[slot] === id, have = !m.price || G.mods.includes(id), price = modPrice(id), card = $('div', 'card' + (on ? ' on' : ''), list);
         const b = $('b', '', card); $('span', '', b, m.name); $('span', '', b, on ? 'Fitted' : have ? 'Owned' : m.earned ? 'Dispatch reward' : `${price} cr`);
+        const fits = fitsHull(m, view.sel), lock = have ? null : unmet(m.req);
+        if (m.price) $('small', '', card, RARITY[modRarity(m)] + (m.maker ? ' · ' + YARDS[m.maker] : '') + (m.fits ? ' · ' + m.fits.map(c => CLASS_NAME[c]).join(', ') + ' only' : ''));
         $('p', '', card, m.desc); const dl = !on && delta(view.sel, id); if (dl) $('small', 'delta', card, dl);
         const act = button(card, on ? 'Fitted' : have ? 'Fit' : 'Buy and fit', 'btn small', 'mod-' + id, () => {
           if (act.disabled) return; if (!have) { if (!spend(price)) return; G.mods.push(id); } else audio.sfx('ui');
           c.mods[slot] = id; if (view.sel === G.ship) refit(); G.api.save(); draw();
         });
-        act.disabled = on || (!have && (!!m.earned || G.credits < price));
+        act.disabled = on || !fits || (!have && (!!m.earned || !!lock || G.credits < price));
+        if (!fits) $('small', '', card, `Does not mount on ${CLASS_NAME[kind]}.`); else if (lock) $('small', '', card, lock);
         if (!have && m.earned) $('small', '', card, m.earned);
         act.onfocus = act.onpointerenter = () => { view.try = { ...c, mods: { ...c.mods, [slot]: id } }; side_(); }; act.onblur = act.onpointerleave = () => { view.try = null; side_(); };
       }
