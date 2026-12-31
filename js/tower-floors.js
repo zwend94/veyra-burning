@@ -1,17 +1,10 @@
 // What each Spire floor looks like: one builder per floor id in tower-plan.js, made from tower-kit.js and the interior
 // builder. Staff who belong to the building are here; anyone a mission or a job brings is added by a scene (towers.js).
-import { LOOKS } from './people.js';
+import './tower-looks.js';
 import { table, stool } from './interiors.js';
 import * as K from './tower-kit.js';
 
 const PI = Math.PI, H2 = PI / 2, C = K.C;
-const civ = (coat, coat2, more = {}) => ({ ...LOOKS.ngozi, coat, coat2, ...more });
-Object.assign(LOOKS, {
-  spire_clerk: { ...LOOKS.ngozi, coat: 0x3a3d52, coat2: 0xb0924a, hat: 'band', hatColor: 0x3a3d52, robe: false },
-  spire_civ_a: civ(0x6a4a3c, 0xd9a441), spire_civ_b: { ...LOOKS.tobin, pack: false, coat: 0x376d92, coat2: 0xe8dcc0 }, spire_civ_c: { ...LOOKS.mirel, coat: 0x55636f, hatColor: 0x6a3a48 },
-  spire_civ_d: { ...LOOKS.hob, coat: 0x4a4a3a, apron: 0x4a4a3a }, spire_civ_e: civ(0x7a3a6a, 0x58d8d0, { skin: 0x5f8fa0 }), spire_host: { ...LOOKS.wenna, coat: 0x2b6e73, coat2: 0xe8dcc0 },
-  spire_guard: { ...LOOKS.trooper, gun: false },
-});
 
 const STONE = { floor: ['tile', 0x5c5a68, 1.6, 1.6], skirt: 0x1c1c24, wains: 0x45404e, rail: 0xb0924a, upper: 0x8a8494, ceil: 0x2c2a34, wh: 1.2, pw: 1.6 };
 const WARMSTONE = { floor: ['plank', 0x6a503c, 1.4, .7], skirt: 0x241a14, wains: 0x6a4432, rail: 0xb0924a, upper: 0x9a8a78, ceil: 0x302a26, wh: 1.05, pw: 1.4 };

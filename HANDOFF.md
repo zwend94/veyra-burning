@@ -1,5 +1,11 @@
 # Current verified handoff — 2026-12-30 vehicles batch
 
+## Accessible towers and The Spires of Dominion, PR #590, 2026-12-31
+
+Branch `claude/kind-thompson-joqpzd`, draft PR #590, merged with main through #587. Two walk-in Legation towers, ten floors, a stealth watch, reusable mission hooks and a side operation from Envoy Quellan. Implemented and locally verified on the quiet route; **not** merged or deployed. Shared files touched: `js/interiors.js`, `js/main.js`, `js/missions.js`, `js/metro-plan.js`, `tests/suite.cjs`.
+
+**Next:** timed human play (the 30–45 minute target is unproven and probably not met), a phone touch run, and the alarm and alternative routes. Full list: [still to do](docs/TOWERS.md#still-to-do); [evidence](QA_REPORT.md#the-spires-of-dominion--pr-590-2026-12-31).
+
 ## Buildings and interiors batch 2: orbital station interiors, PR #562, 2026-12-31
 
 Merged PR #562 at 0c2c0942, production READY: `js/orbit-interiors.js` gives the seventeen tender and lighter facilities distinct interiors ([design](docs/FLEET_ORBIT.md#station-interiors), [evidence](QA_REPORT.md#orbital-station-interiors--pr-562-2026-12-31)). The shared dock builder, player capital ships and budget limits are unchanged. Prior Crown and Marrowlight fixture blockers corrected: both full exact optimized ordinary desktop/touch jobs pass; the all-station browser suite also passes 25 assertions, including collision/prompt coverage across 17 facilities and five actual out-and-back room walks. Crown High render-only occlusion lowers the exact room from 1,461,776 to 1,206,832 triangles with 14 pixel-identical desktop High / phone Low pairs and zero page errors; see QA. Physical-device and hardware verification remain open. Exact hosted validation and post-merge main acceptance passed. Batch 1 (Zenith) merged in PR #549. Still to do from the audit: Kharuun frontier places, Elyndra's repeated layouts, the Chandra watershed hamlet, dark and sparse Veyra interiors.

@@ -3,7 +3,7 @@
 // (missions.js step factory), so markers, checkpoints, the journal and death rewind are the native ones. Floors are
 // built and thrown away as the walker moves, so anything a step puts on a floor is put back when the floor returns.
 import { G, V3 } from './core.js';
-import { floorRoom, isOpen } from './towers.js';
+import { floorRoom, isOpen } from './tower-scenes.js';
 import { TOWERS, FLOORS, towersOf, roofY } from './tower-plan.js';
 
 export const onFloor = floorId => floorRoom()?.towerFloor === floorId;

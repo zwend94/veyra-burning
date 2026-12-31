@@ -1,3 +1,9 @@
+## Unreleased: the Spires of Dominion
+- Two towers on Legation Terraces can be entered: ten floors with lifts, a skybridge, windows over the city and a roof you can land on.
+- Envoy Quellan offers a covert operation there: get in, get past the watch, cross to the intelligence tower, take the schedule and fly out. Guards can be avoided, put down quietly from behind, talked round or fought.
+- Afterwards both towers stay open and Quellan has more work in them.
+- The crown on the Vigil tower is replaced by the landing pad. Controls are unchanged; older saves load as before.
+
 ## Unreleased: Glass Expanse entrance
 - The salvage shelter at Glass Expanse has two lit floor studs on the approach, either side of its visitor entrance. They are flush and walkable; collision and the aisle are unchanged.
 

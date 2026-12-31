@@ -1,6 +1,6 @@
 // Accessible towers at run time: street doors, lifts, roof access, and the floor under the walker's feet. A floor is built
 // when it is entered and disposed when it is left (interiors.js mountRoom). Campaigns and jobs populate floors without
-// touching the buildings: addScene(floorId, {id, when?, build(B, T), enter(rm), tick(rm, dt), leave(rm)}).
+// touching the buildings: addScene(floorId, {...}) (tower-scenes.js).
 import { G, V3 } from './core.js';
 import { mountRoom, releaseRoom, enter, indoors, updateInteriors } from './interiors.js';
 import { linkNodes } from './crowd.js';
@@ -8,24 +8,18 @@ import { TOWERS, FLOORS, towersOf, roofY } from './tower-plan.js';
 import { FLOOR_BUILDERS } from './tower-floors.js';
 import { liftDoors, panorama } from './tower-kit.js';
 import { placePlayer } from './player.js';
-import { keyHeld, grantKey } from './spires-state.js';
+import { grantKey } from './spires-state.js';
+import { addScene, isOpen, scenes, engine } from './tower-scenes.js';
+export { addScene, isOpen };
 import { audio } from './audio.js';
 import { ui } from './ui.js';
 
-const scenes = new Map();
 let live = null, moving = false, inited = false;
 
-export function addScene(floorId, scene) {
-  if (!FLOORS.has(floorId) || !scene?.id) throw new Error('tower scene needs a known floor and an id: ' + floorId);
-  const list = scenes.get(floorId) || scenes.set(floorId, new Map()).get(floorId);
-  list.set(scene.id, scene);
-  return () => list.delete(scene.id);
-}
 const activeScenes = floorId => [...(scenes.get(floorId)?.values() || [])].filter(s => !s.when || s.when());
 
 export const floorRoom = () => { const r = indoors(); return r?.towerFloor ? r : null; };
 export const currentFloor = () => floorRoom()?.towerFloor || null;
-export const isOpen = floorId => { const f = FLOORS.get(floorId); return !!f && (!f.lock || keyHeld(f.lock.key)); };
 export const unlock = grantKey;
 // open or shut a gate the floor built (tower-kit.js gate); walkers learn the new way at once
 export function openGate(rm, name, open = true) {
@@ -132,6 +126,8 @@ function knock(towerId) {
   if (!isOpen(t.lobby)) { audio.sfx('deny'); return ui.toast(`${t.name}: ${FLOORS.get(t.lobby).lock.why}.`, 'bad'); }
   return goFloor(t.lobby, 'street');
 }
+// what jobs reach through tower-scenes.js
+Object.assign(engine, { floorRoom, goFloor, openGate });
 export function initTowers() {
   if (inited) return; inited = true;
   for (const t of TOWERS.values()) {

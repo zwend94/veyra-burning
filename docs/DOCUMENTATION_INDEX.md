@@ -85,6 +85,7 @@ Start with [AGENTS](../AGENTS.md), [CLAUDE](../CLAUDE.md) and [current handoff](
 - [docs/LIVING_CIVILIZATIONS.md](LIVING_CIVILIZATIONS.md)
 - [docs/LIVING_RPG.md](LIVING_RPG.md)
 - [docs/METROPOLIS.md](METROPOLIS.md)
+- [docs/TOWERS.md](TOWERS.md) — accessible towers, stealth watch, mission hooks and The Spires of Dominion, with integrator status
 - [docs/MODULAR_ZENITH_METROPOLIS_ASSETS.md](MODULAR_ZENITH_METROPOLIS_ASSETS.md)
 - [docs/PLUGIN_CAPABILITIES.md](PLUGIN_CAPABILITIES.md) — mandatory routing, actual checks/failures and invocation ledger
 - [Free-resource-first policy](../AGENTS.md#free-resource-first-development-policy) — resource priority, registries, acceptance for free resources and justification for bypassing them
