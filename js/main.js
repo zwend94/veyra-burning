@@ -19,7 +19,7 @@ import { streamCity, updateTraffic, updateSky, sky, env, air, CH, chunk } from '
 import { buildSpace, loadSpaceHulls, releaseSpaceHulls, updateSpace, caps, CAPS, BELT, killCap, reviveCap, clearMark, PC, PR, fleetDetail } from './space.js';
 import { deck } from './capital-frame.js';
 import { createBridgeView, captainHelmPose } from './capital-viewport.js';
-import { commissionedFighter, keepPilotFighter, recoverPilotSortie, strategicBoardingOffer, fighterTransferOffer, moveFighter, tierLabel } from './capital-command.js';
+import { commissionedFighter, keepPilotFighter, recoverPilotSortie, strategicBoardingOffer, fighterTransferOffer, moveParkedShuttle, tierLabel } from './capital-command.js';
 import { createCapitalFacility } from './capital-facility.js';
 import { createCapitalInterior } from './capital-interior.js';
 import { createCapitalHelm } from './capital-helm.js';
@@ -696,8 +696,9 @@ async function travelOwnedCapital(target) {
 // never by forging a public yard or regranting ownership. Rollback restores the
 // exact mount, command assignment, craft and player if any lifecycle step fails.
 async function boardStrategicCapital(id,facility) {
-  if(G.crossing||!P.alive||prologue.active||G.mode!=='foot'||fleet.hot||fleet.action||
-     fleet.wings.count||ownedCapital.berth?.pl!==facility)return false;
+  if(G.crossing||!P.alive||prologue.active||G.mode!=='foot'||capitalHelm.active||fleet.hot||fleet.action||
+     ownedCapital.berth?.pl!==facility)return false;
+  if(fleet.wings.count){ui.toast('Recall the active wing before transferring command.','info');return false;}
   const offer=strategicBoardingOffer(G,id),old=facility,v=myShip(),from=G.zone;
   if(!offer.ok||!v?.owned||!v.parked||v.zone!==from||
      !old.pads.some(p=>Math.hypot(p.x-v.pos.x,p.z-v.pos.z)<8&&Math.abs(p.y+v.D.rest-v.pos.y)<2)){
@@ -736,7 +737,7 @@ async function boardStrategicCapital(id,facility) {
     if(!strategicBoardingOffer(G,id).ok){G.crossing=true;return false;}
     fleet.strike();
     changed=true;
-    if(transfer.assignment&&!moveFighter(G,transfer.assignment.ref,id,transfer.assignment.fighter.id).ok)throw Error('Shuttle cradle unavailable.');
+    if(!moveParkedShuttle(G,id).ok)throw Error('Shuttle cradle unavailable.');
     if(!ownedCapital.transfer(id,old))throw Error('Destination capital berth unavailable.');
     G.crossing=true;
     const pl=ownedCapital.berth.pl,pad=pl.pads[0],point=pl.spots.spawn;

@@ -67,7 +67,7 @@ require('./lib.cjs').run(async p=>{
   await p.waitForSelector('.char');await pause(260);await key('tab-inventory');await key('inv-f-capital');await key('cl-stow-bmedkit');
   p.ok(await p.evaluate(id=>VB.G.flags.capitalLockers?.[id]?.bag?.[0]?.id==='medkit',hull),'medkit stored in the ship locker');
   await key('close');await run(.3);
-  let arrivalZone='space';
+  let arrivalZone='space',strategicShuttle=null;
   if(strategic){
     const openSquadron=async()=>{
       await to('briefCapitalHangar','Open your .* hangar');await act();await key('tab-squadron');
@@ -79,13 +79,18 @@ require('./lib.cjs').run(async p=>{
       await p.settleScene();
       p.ok(await p.evaluate(()=>VB.G.api.dockedAt()==='owned-capital-berth'&&VB.G.vehicles.filter(v=>v.owned).length===1),'walkable target and one personal craft');
     };
-    await openSquadron();await key('open-sentinel');
+    await openSquadron();
+    const commission=p.locator('.sheet [data-k="commission-fighter-sovereign-carrier"]');
+    await commission.locator('..').getByRole('combobox',{name:'Owned fighter'}).selectOption('kestrel');
+    await key('commission-fighter-sovereign-carrier');
+    strategicShuttle=await p.evaluate(()=>VB.G.flags.capitalCommand.hulls['sovereign-carrier'].wing.find(f=>f.craft==='kestrel').id);
+    await key('open-sentinel');
     const assign=p.locator('.sheet [data-k="assign-sentinel"]');
     await assign.locator('..').getByRole('combobox',{name:'Commanding ship'}).selectOption({label:fixture.name});
     await key('assign-sentinel');
     p.ok(await p.evaluate(()=>VB.G.flags.capitalCommand.links.some(link=>link.ship==='sentinel'&&link.commander==='sovereign-carrier'&&link.stowed)),'existing corvette commissioned into storage at no cost');
     const prior=await p.evaluate(()=>{
-      const v=VB.G.vehicles.find(q=>q.owned);v.hull=v.hullMax*.73;v.missiles=Math.max(0,v.missiles-1);return {hp:v.hull/v.hullMax,missiles:v.missiles,credits:VB.G.credits};
+      const v=VB.G.vehicles.find(q=>q.owned);v.hull=v.hullMax*.73;v.missiles=Math.max(0,v.missiles-1);return {hp:v.hull/v.hullMax,missiles:v.missiles,credits:VB.G.credits,id:VB.G.flags.capitalCommand.hulls['sovereign-carrier'].wing.find(f=>f.craft==='kestrel').id};
     });
     // Sentinel is already selected after the real assignment; do not click Open twice.
     await key('board-capital-sentinel');
@@ -93,7 +98,8 @@ require('./lib.cjs').run(async p=>{
     await p.settleScene();
     const sameCraft=()=>p.evaluate(prior=>{
       const v=VB.G.vehicles.find(q=>q.owned);
-      return VB.G.api.dockedAt()==='owned-capital-berth'&&Math.abs(v.hull/v.hullMax-prior.hp)<.001&&v.missiles===prior.missiles&&VB.G.credits===prior.credits;
+      const r=VB.G.flags.capitalCommand.hulls[VB.G.flags.capitalFleet.active].wing.find(f=>f.craft==='kestrel');
+      return VB.G.api.dockedAt()==='owned-capital-berth'&&Math.abs(v.hull/v.hullMax-prior.hp)<.001&&v.missiles===prior.missiles&&VB.G.credits===prior.credits&&r.id===prior.id&&r.hp===.73;
     },prior);
     p.ok(await sameCraft(),'boarding subordinate retains current craft damage, ordnance and credits');
     await p.shot(tag+'-subordinate');
@@ -143,6 +149,10 @@ require('./lib.cjs').run(async p=>{
   await p.waitForFunction(zone=>VB.G.zone===zone&&VB.G.mode==='foot',arrivalZone,{polling:100,timeout:30000});
   await p.settleScene();await scripts();
   p.ok(await p.evaluate(({hull, arrivalZone})=>VB.G.zone===arrivalZone&&VB.G.mode==='foot'&&VB.G.api.dockedAt()==='owned-capital-berth'&&VB.G.flags.capitalFleet.active===hull&&VB.G.flags.capitalLockers[hull]?.bag[0]?.id==='medkit'&&VB.G.credits===50000,{hull,arrivalZone}),'Continue restores the capital ship, its berth and its locker');
+  if(strategic)p.ok(await p.evaluate(id=>{
+    const r=VB.G.flags.capitalCommand.hulls['sovereign-carrier'].wing.find(f=>f.craft==='kestrel'),v=VB.G.vehicles.find(q=>q.owned);
+    return r.id===id&&r.hp===.73&&Math.abs(v.hull/v.hullMax-.73)<.001;
+  },strategicShuttle),'Continue restores the same commissioned personal shuttle identity and hull damage');
   // Beside the berth spawn the parked craft blocks the route pilot's own sight line: walk straight to it.
   p.ok(await p.evaluate(g=>{for(let i=0;i<360&&!/Board/.test(B.prompt());i++){B.face(g[0],g[1]+.4,g[2],.5);B.key('KeyW',true);VB.step(1/30);}B.key('KeyW',false);return /Board/.test(B.prompt());},await pad()),'walked back to the small craft');
   await act();await run(4.3);

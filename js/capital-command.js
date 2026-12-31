@@ -597,6 +597,25 @@ export function moveFighter(state, from, to, id) {
   transferFighterRow(state, command, from, to, vesselKit(command, from).wing.find(f => f.id === id));
   return YES();
 }
+// The strategic shuttle is the existing personally parked small craft, not a
+// duplicated logistics asset. Record its current hull fraction in its matching
+// commissioned ledger row before a physical berth transfer, so Continue restores
+// the observed craft damage even if it changed after the previous recovery.
+export function moveParkedShuttle(state, to) {
+  const command = capitalCommand(state), assignment = commissionedFighter(state, state.ship, command);
+  if (!assignment) return YES();
+  const craft = state.vehicles?.find(v => v.owned && v.parked && v.type === state.ship && v.zone === state.zone);
+  if (state.mode !== 'foot' || !craft || !(craft.hullMax > 0) || !Number.isFinite(craft.hull) || assignment.fighter.out) return NO('Park the selected commissioned shuttle first.');
+  if (assignment.ref !== to) {
+    const offer = fighterTransferOffer(state, assignment.ref, to, assignment.fighter.id, command);
+    if (!offer.ok) return offer;
+  }
+  const fraction = Math.max(.05, Math.min(1, craft.hull / craft.hullMax));
+  if (fraction < 1) assignment.fighter.hp = fraction; else delete assignment.fighter.hp;
+  if (assignment.ref === to) keep(state, command);
+  else transferFighterRow(state, command, assignment.ref, to, assignment.fighter);
+  return YES();
+}
 function transferFighterRow(state, command, from, to, row) {
   const source = vesselKit(command, from);
   source.wing = source.wing.filter(f => f.id !== row.id);

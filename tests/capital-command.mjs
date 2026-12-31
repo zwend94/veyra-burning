@@ -344,3 +344,16 @@ console.log('PASS held numeric escort and nested canonical child remain at their
   assert.deepEqual(C.sailingEscorts(saved),[]);
 }
 console.log('PASS Tier VI purchase, unlimited ledger with 79 lower-capital assignments and 128 craft, transport, nested hold/deploy and Format-2 persistence');
+
+{
+  const s=state('ark');s.flags.capitalFleet.owned.sentinel={owned:true};s.owned=['kestrel'];s.ship='kestrel';s.mode='foot';
+  assert.ok(C.commissionFighter(s,'ark','kestrel').ok);
+  const id=C.commissionedFighter(s,'kestrel').fighter.id;
+  s.vehicles=[{owned:true,parked:true,zone:'space',type:'kestrel',hull:73,hullMax:100}];
+  assert.ok(C.moveParkedShuttle(s,'sentinel').ok);
+  assert.deepEqual(C.commissionedFighter(s,'kestrel'),{ref:'sentinel',fighter:{id,k:'superiority',craft:'kestrel',hp:.73}});
+  assert.ok(C.moveParkedShuttle(s,'ark').ok);
+  const save=upgrade(clone(stow({v:2,story:3,credits:s.credits,flags:s.flags,owned:s.owned,ship:'kestrel',last:S.CAPITAL_BERTH,lastZone:'space'})),VEH);
+  assert.deepEqual(C.commissionedFighter(save,'kestrel'),{ref:'ark',fighter:{id,k:'superiority',craft:'kestrel',hp:.73}});
+}
+console.log('PASS same personally parked commissioned shuttle transfers with updated hull damage and stable ID through Continue');
