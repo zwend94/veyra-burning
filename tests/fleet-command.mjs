@@ -132,9 +132,11 @@ console.log('PASS fleet command: escort places, six formations, orders, named fi
 
 {
   const q = rig('ark', { command: kit('ark', [], { escorts: [
-    { id: 11, hull: 'horizon' }, { id: 12, hull: 'resolute' },
+    { id: 11, hull: 'horizon' }, { id: 12, hull: 'resolute', wing: [{ id: 999, k: 'interceptor' }] },
   ] }) }), g = q.fleet;
   G.owned = ['kestrel', 'stiletto', 'vanguard']; G.ship = 'kestrel';
+  // Leave only one combat cradle on Resolute; Ark's previous pooled wing now has one free combat cradle.
+  assert.ok(C.buyFighter(G, 'ark', 'interceptor', { id: 'cinder', zone: 'space' }).ok);
   assert.ok(C.commissionFighter(G, 11, 'vanguard').ok);
   assert.ok(C.commissionFighter(G, 11, 'stiletto').ok);
   q.sim(3);

@@ -27,12 +27,12 @@ export function squadronPage(body, view, pl, done, pilotHere) {
   act(s, store.now >= store.room ? 'Full' : `Fill stores (${cr(full)})`, 'stores', () => C.resupplyFleet(G, yard), store.now >= store.room || G.credits < full);
   const refs = [flag, ...C.vesselRefs(G, c).filter(ref => ref !== flag)]; if (!refs.includes(view.ship)) view.ship = flag;
   for (const ref of refs) {
-    const hull = C.vesselHull(G, ref), kit = C.vesselKit(c, ref), on = view.ship === ref, card = $('div', 'card' + (on ? ' on' : ''), body), b = $('b', '', card), core = kit.dmg?.core ?? 1, cap = C.fighterCap(hull, kit.mods), wing = kit.wing || [];
+    const hull = C.vesselHull(G, ref), kit = C.vesselKit(c, ref), on = view.ship === ref, card = $('div', 'card' + (on ? ' on' : ''), body), b = $('b', '', card), core = kit.dmg?.core ?? 1, cap = C.fighterCap(hull, kit.mods), aux = C.auxiliaryCap(hull, kit.mods), wing = kit.wing || [];
     const commander = C.escortCommander(c, ref);
     $('span', '', b, C.vesselName(G, ref)); $('span', '', b, ref === flag ? 'Flagship' : core === 0 ? 'Wreck' : sailing.has(ref) ? 'Sailing' : 'At moorings');
     if (commander !== null) $('small', '', card, 'Assigned to ' + C.vesselName(G, commander));
     const broken = Object.entries(kit.dmg || {}).filter(([id, v]) => id !== 'core' && v <= 0).length;
-    $('small', '', card, `${C.tierLabel(CAPITAL_HULLS[hull].tier)} · hull ${Math.round(core * 100)}%${broken ? ` · ${broken} system${broken > 1 ? 's' : ''} out` : ''} · modules ${kit.mods?.length || 0} of ${C.moduleRoom(hull)} · berths ${wing.length} of ${cap} occupied, ${cap - wing.length} free`);
+    $('small', '', card, `${C.tierLabel(CAPITAL_HULLS[hull].tier)} · hull ${Math.round(core * 100)}%${broken ? ` · ${broken} system${broken > 1 ? 's' : ''} out` : ''} · modules ${kit.mods?.length || 0} of ${C.moduleRoom(hull)} · combat ${C.wingCount(wing, 'superiority')} of ${cap} · auxiliary ${C.wingCount(wing, 'recon')} of ${aux}`);
     const row = $('div', 'sw', card), fix = C.repairPrice(G, ref);
     if (!on) button(row, 'Open', 'btn small', 'open-' + ref, () => { view.ship = ref; done(null); });
     if (fix) act(row, `Repair (${cr(fix)})`, 'fix-' + ref, () => C.repairVessel(G, ref, yard), G.credits < fix);
@@ -59,7 +59,7 @@ export function squadronPage(body, view, pl, done, pilotHere) {
           () => C.assignEscort(G, ref, available[Number(select.value)]));
       }
     }
-    $('p', '', card, 'Fighters');
+    $('p', '', card, 'Combat and auxiliary craft');
     const deck = $('div', 'list', card);
     for (const f of wing) {
       const line = $('div', 'card', deck), heading = $('b', '', line);
