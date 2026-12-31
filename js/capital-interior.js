@@ -5,6 +5,7 @@
 import { THREE, Kit, mats, rng, scratchKits, textTexture } from './core.js';
 import { acquireAsset } from './asset-library.js';
 import { deckPlan } from './capital-minimap.js';
+import { captainHelmLayout } from './capital-viewport.js';
 
 const BAND = 5.2, MODULE = 4, DARK = 0x34312f, PALE = 0xb5ab97, STEEL = 0x8c949c, DECKPLATE = 0x57534e, SPACE = 0x0c1c30;
 const CRATES = [0x9a5438, 0x2f6b75, 0xc0a878, 0x6e4f66, 0x7a2f2f, 0x6f7784], LEAF = [0x4f7a4a, 0x6f8f45, 0x3f6b56, 0x8a9a52];
@@ -157,6 +158,64 @@ function run(B, from, to, mods, S) {
   }
 }
 
+// Original native, batched furniture. Its centre instrument is the existing
+// licensed station-helm asset; surrounding panels, command chair and framing
+// belong to the same hull palette and become more elaborate with ship tier.
+export function dressCaptainHelm(K, h, S) {
+  const { x, floor: fy, consoleZ: z, seatZ: sz, width: w, tier } = h;
+  const box = (u, y, v, dx, dy, dz, c, o) => K.box(x + u, fy + y, z + v, dx, dy, dz, c, o);
+  const glow = (u, y, v, dx, dy, dz, c = S.accent) => box(u, y, v, dx, dy, dz, c, { glow: 1.5 });
+  const metal = S.rib, shell = S.trim, soft = mix(S.shade, S.panel, .58), frame = S.upper;
+  // A purpose-built command bank rather than a desk in the aisle: swept
+  // support pylons, two instrument wings and an isolated central flight display.
+  for (const sign of [-1, 1]) {
+    const u = sign * (w * .34), wing = (w - 1.62) * .5;
+    box(u, .10, 0, wing + .14, .2, 1.18, metal);
+    box(u, .57, -.08, wing * .82, .89, .76, soft, { rz: sign * -.12 });
+    box(u, 1.01, 0, wing, .18, 1.08, shell);
+    box(u, 1.16, .01, wing * .93, .16, .93, DARK, { rx: -.25 });
+    // The slanted screens face the seated player. Distinct panels read as
+    // shield, weapons/energy and formation/sensor information, not idle neon.
+    const n = 2 + tier, pitch = wing * .82 / n;
+    for (let i = 0; i < n; i++) {
+      const a = u + (i - (n - 1) / 2) * pitch;
+      box(a, 1.22, .19, pitch * .9, .36, .2, frame, { rx: -.53 });
+      box(a, 1.24, .286, pitch * .8, .25, .04, 0x142b3a, { rx: -.53 });
+      for (let k = 0; k < 3; k++) glow(a - pitch * .22 + k * pitch * .22, 1.22 + k * .035, .32, pitch * .13, .04, .018, i === 0 ? 0x7dffae : i === n - 1 ? 0xe8be79 : S.accent);
+    }
+    for (let i = 0; i < 4 + tier; i++) glow(u + (i - (3 + tier) / 2) * wing * .12, 1.055, .49, .07, .035, .065, i === 0 ? 0xe8be79 : S.accent);
+    glow(u, .35, .307, wing * .7, .045, .035);
+    // Large ships have additional braced trim, not a larger human seat.
+    if (tier > 1) {
+      box(sign * (w / 2 - .12), .58, .01, .22, 1.06, 1.16, metal);
+      glow(sign * (w / 2 - .12), 1.14, .19, .085, .055, .51);
+    }
+  }
+  box(0, .11, 0, 1.7, .22, 1.25, metal);
+  // Seated at the conn: mechanical swivel pedestal, plump cushion at .78 m,
+  // generous side bolsters, armrests, sculpted back and a lit rank-scale crest.
+  const v = sz - z, tall = 1.52 + tier * .07;
+  K.cyl(x, fy + .12, sz, .55, .61, .24, metal, { seg: 12 });
+  K.cyl(x, fy + .39, sz, .29, .37, .42, shell, { seg: 10 });
+  box(0, .61, v, 1.08, .16, 1.07, metal);
+  box(0, .705, v - .02, .91, .15, .93, soft);
+  for (const sign of [-1, 1]) {
+    box(sign * .49, .88, v, .16, .36, .82, shell);
+    box(sign * .49, 1.065, v - .06, .21, .115, .78, soft);
+    glow(sign * .54, .87, v + .35, .05, .08, .12);
+    box(sign * .42, 1.25, v + .35, .15, .75, .2, shell, { rz: sign * -.14 });
+  }
+  box(0, 1.18, v + .43, .98, .88, .18, metal, { rx: -.08 });
+  box(0, 1.2, v + .31, .82, .76, .15, soft, { rx: -.08 });
+  box(0, tall + .1, v + .42, .68, .3 + tier * .03, .22, shell);
+  box(0, tall + .08, v + .275, .53, .22, .13, soft);
+  glow(0, tall + .16, v + .55, .46, .045, .025);
+  for (let i = 0; i <= tier; i++) glow((i - tier / 2) * .12, 1.3, v + .535, .07, .14, .025, 0xe8be79);
+  // Flush insignia floor plate leaves the walkway fully collision-free.
+  box(0, .035, v + 1.45, w * .85, .045, 1.95, DARK);
+  for (const sign of [-1, 1]) glow(sign * w * .40, .065, v + 1.43, .09, .03, 1.75);
+}
+
 function dressRoom(K, room, S, doors) {
   const { x0, x1, z0, z1 } = room, fy = S.fy, h = room.h, x = (x0 + x1) / 2, half = (x1 - x0) / 2, len = z1 - z0;
   const mods = S.theme.mods, tall = h >= 11, quarterdeck = room.kind === 'quarterdeck';
@@ -217,16 +276,26 @@ function dressRoom(K, room, S, doors) {
   // End walls, leaving each doorway clear.
   for (const [face, dir, door] of [[z0, 1, doors.fore], [z1, -1, doors.aft]]) {
     const B = endWall(K, dir, face, fy), inner = half - 2.2;
-    if (door) { run(B, x + 4.3, x + inner, mods, S); run(B, x - inner, x - 4.3, mods, S); }
-    // (The older corvettes' quarterdeck carries its own wide screen on the forward wall.)
+    const helmWall = !door && dir === 1 && S.helm;
+    if (helmWall) {
+      // Frame the lowered live aperture on the room side of its stencil plane.
+      // Omitting other forward-wall decoration here avoids opaque modules in
+      // front of the seated pilot's direct sightline.
+      const g = S.helm.glass, low = g.y - fy - g.h / 2, high = low + g.h;
+      for (const v of [low - .12, high + .12]) B(g.x, v, .77, g.w + .35, .3, .36, S.rib);
+      for (const u of [-.5, -.34, -.17, .17, .34, .5]) {
+        B(g.x + u * g.w, low + g.h / 2, .76, .28, g.h + .24, .34, S.rib);
+        B(g.x + u * g.w, low + g.h / 2, .96, .055, g.h - .3, .04, S.accent, { glow: .9 });
+      }
+      B(g.x, low * .35, .8, g.w + .35, low * .65, .18, S.panel);
+      const reveal = Math.max(.5, h - high - .45);
+      B(g.x, high + .3 + reveal / 2, .7, g.w + .35, reveal, .2, S.upper);
+      for (const sign of [-1, 1]) {
+        const outside = (half * 2 - g.w) / 2;
+        B(g.x + sign * (g.w / 2 + outside / 2), h / 2, .66, outside - .35, h - .2, .16, S.panel);
+      }
+    } else if (door) { run(B, x + 4.3, x + inner, mods, S); run(B, x - inner, x - 4.3, mods, S); }
     else if (!quarterdeck) run(B, x - inner, x + inner, mods, S);
-    else {
-      // Frame that screen into a bridge window: sill, lintel, mullions and a plated dado under it.
-      for (let u = -14.4, i = 0; u <= 14.5; u += 3.2, i++) { B(x + u, 2.1, .12, 3, 3.6, .14, i % 2 ? S.panel : S.upper); B(x + u, 1, .22, 2.2, .1, .06, S.shade); for (let k = 0; k < 3; k++) B(x + u - .7 + k * .7, 3.3, .22, .42, .16, .06, k === i % 3 ? S.accent : DARK, k === i % 3 ? { glow: 1.4 } : undefined); }
-      B(x, 4.25, .3, 31.4, .34, .5, S.rib); B(x, 11.8, .3, 31.4, .5, .5, S.rib); B(x, .2, .3, 31.4, .4, .5, S.shade);
-      for (const u of [-15.5, -10, -5, 5, 10, 15.5]) { B(x + u, 8, .34, .34, 7.4, .42, S.rib); B(x + u, 8, .57, .06, 6.4, .04, S.accent, { glow: .9 }); }
-      for (let u = -16; u <= 16; u += 4) B(x + u, 12.9, .2, .3, 1.8, .34, S.shade);
-    }
     for (const s of [-1, 1]) {
       if (door) { B(x + s * 4, 3.2, .34, .55, 6.4, .5, S.rib); B(x + s * 3.62, 2.7, .42, .1, 5, .34, S.accent, { glow: 1.6 }); B(x + s * 3.55, 5.75, .34, 1.3, .3, .5, S.rib, { rz: -s * .7 }); }
       B(x + s * (half - 1.1), h / 2, .2, 1.8, h, .36, S.rib); B(x + s * (half - 1.1), h / 2, .4, .1, h - 3, .04, S.accent, { glow: 1.1 });
@@ -234,7 +303,7 @@ function dressRoom(K, room, S, doors) {
     if (door) B(x, 6.3, .34, 8.6, .4, .5, S.rib);
     // Upper wall: tall fins and a clerestory, so no end wall is one flat colour.
     for (let u = x - half + 5, i = 0; u < x + half - 4; u += 3.4, i++) {
-      if (quarterdeck && !door) break;
+      if (helmWall || quarterdeck && !door) break;
       const base = door && Math.abs(u - x) < 4.5 ? 8.2 : BAND + .5, ph = h - 1.6 - base;
       if (ph < 1) continue;
       B(u, base + ph / 2, .06, 3, ph, .06, i % 2 ? S.upper : S.wall); B(u - 1.6, base + ph / 2, .18, .2, ph, .3, S.rib);
@@ -327,9 +396,8 @@ function signBoards(plan, fy, color) {
 export function propRows(berth) {
   const { cap, pl, id } = berth, dock = cap.dock, fy = dock.floorY, oz = dock.mouth[2] - 35;
   const rows = [...(dock.props || [])];
-  const helm = pl.spots.briefCapitalHelm, hx = helm.x - cap.pos.x, hz = helm.z - cap.pos.z;
-  // Planned bridges put the helm to port facing its console bank; older hulls stand it forward of the spot.
-  rows.push(dock.rooms ? { id: 'station-helm', x: hx - 1.45, y: fy, z: hz, yaw: Math.PI / 2, solid: [.4, 1.4, .82] } : { id: 'station-helm', x: hx, y: fy, z: hz - 1.45, yaw: 0, solid: [.82, 1.4, .4] });
+  const helm = captainHelmLayout(berth);
+  if (helm) rows.push({ id: 'station-helm', x: helm.x, y: fy + .12, z: helm.consoleZ, yaw: 0 });
   const station = (model, x, z, yaw) => rows.push({ id: model, x, y: fy, z: oz + z, yaw, solid: Math.abs(Math.sin(yaw)) > .5 ? [.4, 1.4, .72] : [.72, 1.4, .4] });
   if (!dock.rooms) {
     // The older hulls' plain console blocks become the desks behind real crew stations.
@@ -354,7 +422,7 @@ export function createCapitalInterior({ berth, quality = () => 1, acquire = acqu
   const accent = palette.g;
   const chain = [...plan.rooms].sort((a, b) => b.z1 - a.z1);
   const rooms = chain.filter(r => r.kind !== 'bay');
-  const rows = propRows(berth);
+  const rows = propRows(berth), helm = captainHelmLayout(berth);
   for (const p of rows) if (p.solid) cap.boxes.push({ x0: cap.pos.x + p.x - p.solid[0], x1: cap.pos.x + p.x + p.solid[0], y0: cap.pos.y + p.y, y1: cap.pos.y + p.y + p.solid[1], z0: cap.pos.z + p.z - p.solid[2], z1: cap.pos.z + p.z + p.solid[2], foot: true });
 
   // The theme of a passage is that of the room it leads to, going forward.
@@ -373,6 +441,7 @@ export function createCapitalInterior({ berth, quality = () => 1, acquire = acqu
   const sections = rooms.map((room, index) => ({ room, index, group: null, meshes: [], built: false, modules: null, glass: [] }));
   function build(section) {
     const { room, index } = section, S = styleOf(room, index), holder = new THREE.Group(); holder.name = room.id;
+    if (helm && helm.glass.z >= room.z0 && helm.glass.z < room.z1) S.helm = helm;
     scratchKits(() => {
       const K = new Kit(rng(hash(id + room.id)));
       // Every pane of dark glass is noted, so capital-viewport.js can open it on the real orbit.
@@ -386,6 +455,7 @@ export function createCapitalInterior({ berth, quality = () => 1, acquire = acqu
         const i = chain.indexOf(room), quarterdeck = room.kind === 'quarterdeck';
         const interior = quarterdeck ? { ...room, z1: room.z1 - 3 } : room;
         dressRoom(K, interior, S, { aft: i > 0, fore: i < chain.length - 1 });
+        if (S.helm) dressCaptainHelm(K, S.helm, S);
       }
       const built = K.build({ mat: mats.hull, compact: true, cast: false });
       for (const mesh of built.children) { mesh.receiveShadow = false; section.meshes.push(mesh); }

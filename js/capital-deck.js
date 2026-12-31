@@ -148,10 +148,11 @@ export function buildDeck(S, dock, plan, P) {
         glow(x, 3.2, z, .5, .5, .5, C.gold, 1.6);
         for (let i = 0; i < 6; i++) glow(x + (r() - .5) * 3, 2.4 + r(), z + (r() - .5) * 3, .14, .14, .14, pick([0x59d8ff, 0x7dff9a, C.gold]), 1.8);
       }
-      solid(-4, 4, 0, .5, a + 3, a + 10, P.c); seat(0, a + 6.5, C.gold); vis(0, 1.5, a + 5.4, 1.4, 1.6, .3, P.t);
+      // The captain's real centreline chair and console are authored by the shared helm fit-out.
+      // Keep this space clear for the ship-class-scaled station and its approach lane.
       S.tor(0, fy + 9, oz + a + 14, 5, .12, accent, { rx: Math.PI / 2, rs: 4, seg: 30, glow: 1.6 });
       spot('briefCapitalNav', 10.2, a + 15, -Math.PI / 2);
-      spot('briefCapitalHelm', -10.2, a + 15, Math.PI / 2);
+      spot('briefCapitalHelm', 0, a + 11.26, Math.PI);
       spot('briefCapitalTransitFore', 6, b - 6, 0);
     },
     quarters({ half, a, b, cz }) {

@@ -18,6 +18,7 @@ import { deck } from './capital-frame.js';
 import { capitalDefinition } from './capital-catalog.js';
 import { builderName } from './capital-hulls.js';
 import { createCapitalServices, paintCapitalHull } from './capital-services.js';
+import { captainHelmLayout, captainHelmPose } from './capital-viewport.js';
 
 export const SENTINEL_POSITION = Object.freeze([-6800,1800,-6200]);
 const offset=(p,x,y,z)=>Object.freeze([p[0]+x,p[1]+y,p[2]+z]);
@@ -44,13 +45,26 @@ export function createCapitalBerth(id,zone=CAPITAL_HOME_ZONE,mooring=[0,0]) {
   // Only the extended authored deck opts into actual room/corridor rectangles.
   if(b.dock.areas)pl.contains=p=>b.dock.areas.some(a=>{const x=p.x-pos.x,y=p.y-pos.y,z=p.z-pos.z;return x>a.x0-1&&x<a.x1+1&&y>a.y0-4&&y<a.y1+1&&z>a.z0-1&&z<a.z1+1;});
   if(b.dock.lamps)pl.lamps.push(...b.dock.lamps.map(([x,y,z,c])=>[x+pos.x,y+pos.y,z+pos.z,c]));
+  // Locate the actual captain's chair before building the graph. Its furniture
+  // colliders belong to the interior, ahead of exterior hull collision entries.
+  const bHelm = { id, cap, pl }, helm = captainHelmLayout(bHelm), pose = captainHelmPose(bHelm);
+  if (helm && pose) {
+    pl.spots.briefCapitalHelm = pose.approach;
+    const furniture = helm.boxes.map(k => ({ ...k, x0: k.x0 + pos.x, x1: k.x1 + pos.x,
+      y0: k.y0 + pos.y, y1: k.y1 + pos.y, z0: k.z0 + pos.z, z1: k.z1 + pos.z }));
+    const at = b.dock.hullFrom ?? boxes.length - 1;
+    boxes.splice(at, 0, ...furniture);
+    if (b.dock.hullFrom != null) b.dock.hullFrom += furniture.length;
+    // The bridge's former centreline waypoint may now land inside the chair.
+    // Use a lateral lane only for affected nodes, not a new pathing system.
+    pl.nodes = pl.nodes.map(n => furniture.some(k => n[0] >= k.x0 - .7 && n[0] <= k.x1 + .7 &&
+      n[2] >= k.z0 - .7 && n[2] <= k.z1 + .7) ? [pose.approach.x + helm.width / 2 + 1.5, n[1], n[2]] : n);
+  }
   // Existing standard rooms and corridors support a connected crowd graph.
   pl.links=linkNodes(pl.nodes,pl.boxes.filter(k=>Math.abs(k.y0-pl.y)<40),90);
   populate(pl);
   // Older decks have no office marker of their own; it sits beside the first room's starboard console.
   pl.spots.briefCapitalOffice ||= V3(pos.x+x+9.2,pl.y,pos.z+z-115);
-  // The older decks had no helm of their own: it stands forward, on the clear axis of the bridge room.
-  pl.spots.briefCapitalHelm ||= V3(pos.x+x,pl.y,pos.z+z-35+(id==='resolute'?-205.6:-108.6));
   return { id,cap,def,pl,mooring:[...mooring],centre,size,palette:b.palette,distanceDetail:b.distanceDetail,dispose() {
     releaseMesh(group);
     f.material.dispose();
