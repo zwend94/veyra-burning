@@ -2,6 +2,7 @@
 import { G, THREE, C, Kit, mats, rng, pick, V3 } from './core.js';
 import { authorOwnedCapitalArt } from './vehicle-capital-art.js';
 import { PLANNED_HULLS, builderName, plannedHull } from './capital-hulls.js';
+import { ATTACK_HULL_ART, ATTACK_ART_PALETTE, authorAttackHull } from './attack-hull-art.js';
 import { freeBuffer, freeReplaced, holdArrays, indexStaticBatch } from './static-buffers.js';
 
 const TAU = Math.PI * 2, HALF = Math.PI / 2;
@@ -1032,6 +1033,28 @@ export function buildCapital(type, quality=G.quality) {
   shareHullArrays(type, model);
   for (const g of [model.fore, model.aft, model.spin]) g?.traverse(m => { if (m.geometry) holdArrays(m.geometry); });
   return model;
+}
+
+// Dormant capital design witness: reuse the existing physical corvette dock,
+// fore/aft native batches and axis-aligned collision. Deliberately not in
+// BUILD, CAPITAL_HULLS or any runtime registration. Future activation must
+// add distinct service/helm fitout, gameplay profiles and release evidence.
+export function buildAttackCapitalWitness(id, quality=G.quality) {
+  const d=ATTACK_HULL_ART[id];
+  if(!d)throw new RangeError('Unknown attack capital witness: '+id);
+  const a=ATTACK_ART_PALETTE;
+  const P={a:a.hull,b:a.armor,c:a.inset,t:a.trim,g:a.engine,win:[a.window,a.engine]};
+  const S=new Ship(d.style==='needle'?1611:1612, -40);
+  S.dens=.4;
+  const dock=buildDock(S,0,30,P,d.style==='needle'?'owned-sentinel':'owned-bastion');
+  dock.hullFrom=S.boxes.length;
+  // Both primitives and collision remain in the existing Ship/Kit ownership.
+  authorAttackHull({
+    box:S.box.bind(S),wedge:S.wedge.bind(S),cyl:S.cyl.bind(S),taper:S.taper.bind(S),
+    tor:S.tor.bind(S),col:S.col.bind(S),
+    plate:(pts,y,th,c,o)=>S.k(pts.reduce((z,p)=>z+p[1],0)/pts.length).plate(pts,y,th,c,o)
+  },id,quality);
+  return Object.assign(S.out(d.length,dock),{palette:P});
 }
 
 // ---------------------------------------------------------------- asteroids
