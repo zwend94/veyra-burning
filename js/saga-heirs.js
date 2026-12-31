@@ -1,5 +1,17 @@
 // Book IX: what remains of the old order, and whether an heir owes anyone the work of rebuilding it.
 // Every arrival is bounded to one group. Existing route and battle mechanics are used, not parallel fleet simulation.
+import { finished, bookState } from './saga-state.js';
+
+// Sor's completed Book VIII choice changes the existing workshop encounter.
+// The record is read once when the chapter is constructed; no new save state.
+export function clockWorkshopRelief(flags) {
+  if (!finished(flags, 'clock')) return null;
+  switch (bookState(flags, 'clock').picks.ending) {
+    case 'stayed': return { secondCount:1, radio:['Quienna Vos','Sor copied the arrivals ledger. Our lookout turned one collector away before the second group reached the market. Clear the entrance.'] };
+    case 'home': return { ally:'Perr’s harbour watch', radio:['Quienna Vos','Perr asked the adult harbour watch to volunteer while Sor stays with the drawings. They are here to keep this entrance open.'] };
+    default: return null;
+  }
+}
 export default K => {
   const { at, sky, speak, person, doc, weigh, decide, talkCity, gather, flyTo, reachZone, quiet, dogfight, escort, hold, fork, picked, fits } = K;
   const stell = (p,t) => person('Stell Orr',p,'ngozi',0x645b79,t);
@@ -134,15 +146,17 @@ export default K => {
         flyTo('Send the new harbour’s open channel chart through Chandra orbit','chandra-orbit',sky('chandra-orbit',2),{r:260,hold:3,label:'Open chart beacon',pages:[['Quienna Vos','Every crew has the route. We need the lamp visible before night traffic starts.']]}),
         reachZone('Land at the Lantern Market harbour approach','chandra'),
       ],
-      () => [
+      () => {
+        const relief = clockWorkshopRelief(K.G?.flags);
+        return [
         gather('Receive the first group of volunteers and regulators','chandra',[person('Alis Denn',market(0),'hale',0x6a7c92,T.arrivals)]),
-        hold('Protect the workshop while the new lamp warms',{zone:'chandra',at:market(1),label:'Lamp workshop',secs:60,allies:[['marksman',1]],waves:[[15,[['baton',2]],['Stell Orr','They can have any of my counterfeit lenses. Not the working one.']],[39,[['hookman',2]],['Quienna Vos','Second group approaching the market. Clear the entrance.']]]}),
+        hold('Protect the workshop while the new lamp warms',{zone:'chandra',at:market(1),label:'Lamp workshop',secs:60,allies:[['marksman',1],...(relief?.ally ? [['marksman',1,relief.ally]] : [])],radio:relief?.ally ? relief.radio : undefined,waves:[[15,[['baton',2]],['Stell Orr','They can have any of my counterfeit lenses. Not the working one.']],[39,[['hookman',relief?.secondCount ?? 2]],relief?.secondCount ? relief.radio : ['Quienna Vos','Second group approaching the market. Clear the entrance.']]]}),
         gather('Receive the second wave of volunteers and harbour supplies','chandra',[person('Runa Selv',market(2),'mirel',0x6a8883,T.secondWave)]),
         quiet('Let the tested lens settle before setting the channel',{zone:'chandra',foot:true,at:market(3),label:'New lamp inspection',secs:8,r:7,pages:[['Stell Orr','Temperature stable. One genuine lens. I am never going to live that down.']]}),
         gather('Choose how the harbour will govern the lamp','chandra',[quienna(market(0),weigh([], 'ending', T.ending))]),
         escort('Guide the first civilian boat down the published safe line',{zone:'chandra-orbit',from:sky('chandra-orbit',2),to:sky('chandra-orbit',2,1400,70,300),speed:30,ship:{type:'shuttle',name:'First harbour crossing',hull:1200,shield:300},radio:{start:['Quienna Vos','The channel is published. Follow the new mark.']}}),
         gather('Return to the harbour and stand in the new light','chandra',[stell(market(0),T.final)]),
-      ],
+      ]; },
     ],
     endings:{kept:'A keeper for a season',harbour:'The harbour keeps its own lamp',ockry:'An open charter'},
     log:[
