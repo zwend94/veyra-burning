@@ -47,6 +47,11 @@ const { open } = require('./lib.cjs'), phone = process.argv[2] === 'phone';
     ok(swapped.props && swapped.sets === 1, `changing quality keeps one set of models ${JSON.stringify(swapped)}`);
     const gone = await p.evaluate(() => { VB.spawnAt('court'); OW.run(1); const q = OW.W.odessaWorkshopState(); return { mounted: q.mounted, group: !!VB.scene.getObjectByName('Odessa workshop') }; });
     ok(!gone.mounted && !gone.group, 'leaving the district drops the room');
+    // leaving the city outright (recovery, not on foot) drops it too, and coming back rebuilds it
+    const left = await p.evaluate(async () => { VB.spawnAt('halden'); OW.go(1, 8.2); await OW.W.odessaWorkshopState().ready; const before = OW.W.odessaWorkshopState().mounted; await VB.spawnAt('zenith', 'space'); OW.run(2); const q = OW.W.odessaWorkshopState(); return { before, zone: VB.G.zone, mounted: q.mounted, props: !!q.props, group: !!VB.scene.getObjectByName('Odessa workshop') }; });
+    ok(left.before && left.zone === 'space' && !left.mounted && !left.props && !left.group, `leaving the city by recovery drops the room ${JSON.stringify(left)}`);
+    const again = await p.evaluate(async () => { await VB.spawnAt('halden', 'city'); OW.go(1, 8.2); await OW.W.odessaWorkshopState().ready; OW.run(.2); const q = OW.W.odessaWorkshopState(); let rooms = 0; VB.scene.traverse(o => rooms += o.name === 'Odessa workshop'); return { zone: VB.G.zone, mounted: q.mounted, props: !!q.props, rooms }; });
+    ok(again.zone === 'city' && again.mounted && again.props && again.rooms === 1, `coming back builds one room again ${JSON.stringify(again)}`);
     // a position saved inside the bay loads back there
     const kept = await p.evaluate(() => { VB.spawnAt('halden'); OW.go(-2, 1); VB.G.api.save(); return { pos: VB.P.pos.toArray(), keys: Object.keys(localStorage).filter(k => k.startsWith('veyra')) }; });
     await p.reload(); await p.waitForFunction(() => window.VB && !document.getElementById('boot'), null, { polling: 100, timeout: 90000 });

@@ -13,7 +13,8 @@ Software WebGL (headless Chromium, SwiftShader), matched cameras, before = main 
 - `tests/native-figure-buffers.mjs` re-pinned: the district hull loses exactly the old placeholders (1,012 triangles, 45,284 bytes).
 - All browserless jobs pass after merging the newest main (an earlier main state failed `node-galactic-preservation` on its own; main has since fixed it).
 - `tests/budget.cjs phone` and `desktop` run locally on `008aa96`, both exit 0 with no limit changed. Phone worst: 184 draws, 1,416k triangles, 186 geometries, 32 textures, 227.9 MB reported heap (limits 210 / 1,460k / 550 / 85 / 260). Desktop worst: 204 draws, 1,444k, 212, 52, 227.9 MB (limits 225 / 1,460k / 540 / 100 / 245). `street:halden`: phone 184 draws / 898k, desktop 204 / 1,293k. The pull request's hosted checks skip the software-browser jobs, so these budgets did not run there.
-- Not done: independent visual-critic review, physical phone.
+- Review fix: leaving the city outright (recovery to space) kept the room, its models and group loaded, because `suspendOdessaWorkshop()` was not called in the city departure hook. It is now. `tests/odessa-workshop.cjs` (desktop and phone) failed on that case before the fix and passes after, including one room rebuilt on return. All 180 `node-` jobs pass.
+- Not done: physical phone.
 
 ## Three native civilian speeder fidelity families — PR #545
 

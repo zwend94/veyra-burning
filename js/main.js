@@ -310,7 +310,7 @@ const zones = createZoneSession({ state: G, onError: reportWorldLoad, hooks: {
   depart(from) {
     zoneStarted = gameplayMetrics.active ? performance.now() : 0;
     campaignFilm.cancel();
-    if (from === 'city') { releaseCityTransport(); releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); suspendFootGolf(); publicExhibition?.suspend(); haldenSanctuary?.suspend(); }
+    if (from === 'city') { releaseCityTransport(); releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); suspendFootGolf(); publicExhibition?.suspend(); haldenSanctuary?.suspend(); suspendOdessaWorkshop(); }
     clearZone();
   },
   mount(z, zone) {
