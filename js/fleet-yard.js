@@ -11,27 +11,47 @@ const cr = n => n.toLocaleString() + ' cr', short = s => s.replace(/ (fighter|cr
 export function squadronPage(body, view, pl, done) {
   const flag = activeCapital(G); $('h3', '', body, 'Squadron');
   if (!flag) return void $('p', 'note', body, 'You have no capital ship. A shipyard sells the first one from its Shipyard page.');
-  const fighting = !!G.armada?.hot, yard = fighting ? null : pl, c = C.capitalCommand(G), escorts = c.escorts || [], sailing = new Set(C.sailingEscorts(G).map(e => e.id)), store = C.capitalSupply(G), room = C.escortRoom(G).filter(r => r.cap);
+  const fighting = !!(G.armada?.hot || G.armada?.action), yard = fighting ? null : pl, c = C.capitalCommand(G), sailing = new Set(C.sailingEscorts(G).map(e => e.id)), store = C.capitalSupply(G), room = C.escortRoom(G).filter(r => r.cap);
   const act = (parent, text, key, f, off) => { const b = button(parent, text, 'btn small', key, () => { if (!b.disabled) done(f()); }); b.disabled = !!off || fighting; return b; };
   $('p', 'note', body, `${fighting ? 'Your ships are fighting. Nothing can be changed until it is over. ' : ''}Flagship in ${capitalOrbitName(capitalLocation(G))}. ${room.length ? 'Escort places: ' + room.map(r => `${r.label.toLowerCase()} ${r.used} of ${r.cap}`).join(', ') + '.' : `A ${C.tierLabel(CAPITAL_HULLS[flag].tier).toLowerCase()} commands no escorts.`}`);
   const s = $('div', 'card', body), sb = $('b', '', s); $('span', '', sb, 'Fleet stores'); $('span', '', sb, `${Math.round(store.now)} of ${store.room}`);
   $('small', '', s, `A capital passage uses ${C.passageSupply(G)}. Battles use them too.`);
   const full = Math.ceil((store.room - store.now) * C.SUPPLY_PRICE * Math.max(1, C.rankOf(flag)));
   act(s, store.now >= store.room ? 'Full' : `Fill stores (${cr(full)})`, 'stores', () => C.resupplyFleet(G, yard), store.now >= store.room || G.credits < full);
-  const refs = [flag, ...escorts.map(e => e.id)]; if (!refs.includes(view.ship)) view.ship = flag;
+  const refs = [flag, ...C.vesselRefs(G, c).filter(ref => ref !== flag)]; if (!refs.includes(view.ship)) view.ship = flag;
   for (const ref of refs) {
     const hull = C.vesselHull(G, ref), kit = C.vesselKit(c, ref), on = view.ship === ref, card = $('div', 'card' + (on ? ' on' : ''), body), b = $('b', '', card), core = kit.dmg?.core ?? 1, cap = C.fighterCap(hull, kit.mods), wing = kit.wing || [];
+    const commander = C.escortCommander(c, ref);
     $('span', '', b, C.vesselName(G, ref)); $('span', '', b, ref === flag ? 'Flagship' : core === 0 ? 'Wreck' : sailing.has(ref) ? 'Sailing' : 'At moorings');
+    if (commander !== null) $('small', '', card, 'Assigned to ' + C.vesselName(G, commander));
     const broken = Object.entries(kit.dmg || {}).filter(([id, v]) => id !== 'core' && v <= 0).length;
     $('small', '', card, `${C.tierLabel(CAPITAL_HULLS[hull].tier)} · hull ${Math.round(core * 100)}%${broken ? ` · ${broken} system${broken > 1 ? 's' : ''} out` : ''} · modules ${kit.mods?.length || 0} of ${C.moduleRoom(hull)} · fighters ${wing.length} of ${cap}`);
     const row = $('div', 'sw', card), fix = C.repairPrice(G, ref);
     if (!on) button(row, 'Open', 'btn small', 'open-' + ref, () => { view.ship = ref; done(null); });
     if (fix) act(row, `Repair (${cr(fix)})`, 'fix-' + ref, () => C.repairVessel(G, ref, yard), G.credits < fix);
     if (typeof ref === 'number') {
-      const idle = !sailing.has(ref); act(row, idle ? 'Join the squadron' : 'Send to moorings', 'post-' + ref, () => C.stationEscort(G, ref, !idle));
+      if (commander === null) {
+        const idle = !sailing.has(ref);
+        act(row, idle ? 'Join the squadron' : 'Send to moorings', 'post-' + ref, () => C.stationEscort(G, ref, !idle));
+      }
       if (on) act(row, view.sell === ref ? 'Confirm sale' : `Sell (${cr(Math.round(C.escortPrice(hull) * (core === 0 ? .15 : .45)))})`, 'sell-' + ref, () => { if (view.sell !== ref) { view.sell = ref; return null; } view.sell = null; return C.sellEscort(G, ref, yard); });
     }
     if (!on) continue;
+    if (commander !== null && ref !== flag) act(row, 'Decommission escort', 'unassign-' + ref, () => C.assignEscort(G, ref, null));
+    if (ref !== flag && core > 0) {
+      const available = refs.filter(other => C.escortAssignmentOffer(G, ref, other).ok);
+      if (available.length) {
+        const label = $('label', '', row, 'Commanding ship');
+        const select = $('select', '', label);
+        select.disabled = fighting;
+        available.forEach((parent, index) => {
+          const slot = $('option', '', select, C.vesselName(G, parent));
+          slot.value = String(index);
+        });
+        act(row, commander === null ? 'Assign escort' : 'Transfer escort', 'assign-' + ref,
+          () => C.assignEscort(G, ref, available[Number(select.value)]));
+      }
+    }
     $('p', '', card, 'Fighters');
     const deck = $('div', 'sw', card);
     for (const f of wing) act(deck, `${short(C.FIGHTER_ROLES[f.k].name)} ${Math.round((f.hp ?? 1) * 100)}% · sell`, `f-${f.id}`, () => C.sellFighter(G, ref, f.id, yard));
@@ -48,7 +68,7 @@ export function squadronPage(body, view, pl, done) {
     }
   }
   const sale = CAPITAL_AVAILABLE.filter(h => C.escortOffer(G, h, yard).listed && C.escortCaps(flag)[C.rankOf(h) - 1]); if (!sale.length) return;
-  $('h3', '', body, 'Escorts for sale'); $('p', 'note', body, 'Escorts sail with the flagship under their own crews. They take your orders, and a lost escort is lost for good.');
+  $('h3', '', body, 'Escorts for sale');
   const list = $('div', 'list', body);
   for (const h of sale) {
     const d = CAPITAL_HULLS[h], o = C.escortOffer(G, h, yard), q = $('div', 'card', list), t = $('b', '', q); $('span', '', t, `${d.name}`); $('span', '', t, cr(o.price)); $('small', '', q, `${C.tierLabel(d.tier)} · ${d.role}`); if (!o.ok) $('small', '', q, o.why);

@@ -55,6 +55,10 @@ PR #591 merged `a105cf64`; production READY and entire tested tree matches. Movi
 
 Merged PR #562 at 0c2c0942, production READY: `js/orbit-interiors.js` gives the seventeen tender and lighter facilities distinct interiors ([design](docs/FLEET_ORBIT.md#station-interiors), [evidence](QA_REPORT.md#orbital-station-interiors--pr-562-2026-12-31)). The shared dock builder, player capital ships and budget limits are unchanged. Prior Crown and Marrowlight fixture blockers corrected: both full exact optimized ordinary desktop/touch jobs pass; the all-station browser suite also passes 25 assertions, including collision/prompt coverage across 17 facilities and five actual out-and-back room walks. Crown High render-only occlusion lowers the exact room from 1,461,776 to 1,206,832 triangles with 14 pixel-identical desktop High / phone Low pairs and zero page errors; see QA. Physical-device and hardware verification remain open. Exact hosted validation and post-merge main acceptance passed. Batch 1 (Zenith) merged in PR #549. Still to do from the audit: Kharuun frontier places, Elyndra's repeated layouts, the Chandra watershed hamlet, dark and sparse Veyra interiors.
 
+## Player fleet commissioning
+
+The Squadron page can assign and transfer an existing owned capital hull at no charge. Explicit formations follow the top-level flagship's command tree and planetary passage. Unassigned older escort purchases retain shared squadron behavior. No deployed or production status is implied. The next increment connects existing owned fighter hulls to the same command roster.
+
 ## Grand Battle I delivery checklist
 
 - [x] Recovered the Waterline runtime and fleet engine merged in #587 and #591.
