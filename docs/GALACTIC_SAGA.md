@@ -174,6 +174,8 @@ Each chapter is one job. Titles, hints, step counts and decisions are in `js/sag
 
 **Corrin's shelf** (`rooms`, `shift`, `lastlamps`, `roads`, `seat`). Three chapters each. The pilot reads an old account by standing where it happened: people address the pilot as the person in the book. A page spoken by `In the margin` is Corrin's note. He is there in person at the start of the first book and at the end of every one, and is a little further along each time. A shelf book can also be opened while he is missing, or after he is gone (`when: { away: true }`, one rule in `js/saga-state.js`): then Iva has the book, says little, and his notes are read from the page. *The Last Named Seat* is read after the evening class, and its last margin note is the one Iva reads aloud in *The Lamp Line*.
 
+In *An Unlicensed Lesson*, the lock company's notice is part of the first Sevenbridge handoff. The pilot delivers blankets, reads the decision posted at the mooring, and hears Runa before the company tries to take control of the barge. The rope run stays on the Sevenbridge towpath where Bett's defence just ended. Dean Oriel acknowledges Sceld's precedent when the player has already completed Book III. Both Y1 books can still be played in either order.
+
 ## How a book is written
 
 One module, `js/saga-<id>.js`, exporting `default K => ({ offer, chapters, endings, log, greets, bonds })`. `js/saga-rooms.js` is the worked example. `K` is the kit in `js/campaign-kit.js`; use its verbs only.
