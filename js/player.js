@@ -159,8 +159,13 @@ export function exitRover() {
   const box = v.box;
   let exit = null;
   for (const offset of [0, Math.PI, Math.PI / 2, -Math.PI / 2]) {
-    const angle = yaw + offset, x = v.pos.x - Math.cos(angle) * reach, z = v.pos.z + Math.sin(angle) * reach;
-    if (x + w > box.x0 && x - w < box.x1 && z + w > box.z0 && z - w < box.z1) continue;
+    const angle = yaw + offset, dx = -Math.cos(angle), dz = Math.sin(angle);
+    // A diagonal long rover can fill its axis-aligned box in all four exit
+    // directions. Step past the first face with room for the player's body.
+    const edgeX = (dx < 0 ? v.pos.x - box.x0 : box.x1 - v.pos.x) + w;
+    const edgeZ = (dz < 0 ? v.pos.z - box.z0 : box.z1 - v.pos.z) + w;
+    const distance = Math.max(reach, Math.min(edgeX / Math.abs(dx), edgeZ / Math.abs(dz)) + .05);
+    const x = v.pos.x + dx * distance, z = v.pos.z + dz * distance;
     const y = groundAt(x, v.pos.y + 1, z);
     if (!Number.isFinite(v.groundDef.support(x, z, v.pos.y + 1)) || Math.abs(y - (v.pos.y - v.D.rest)) >= 1.4 || solid(x, y + .05 + h / 2, z, w, h / 2).length) continue;
     exit = V3(x, y + .05, z);

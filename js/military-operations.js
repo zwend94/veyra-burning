@@ -4,9 +4,13 @@ import { surfaceFor, orbitFor } from './universe.js';
 
 export const FORCE_TYPES = Object.freeze(['capital', 'escort', 'fighter', 'infantry', 'armor']);
 export const THEATERS = Object.freeze(['orbit', 'atmosphere', 'ground']);
-const EFFECTS = ['carrier', 'defense', 'landing'];
+export const MILITARY_ORDERS = Object.freeze({
+  orbit: Object.freeze(['engage', 'priority', 'hold']),
+  ground: Object.freeze(['engage', 'escort', 'hold']),
+});
+const EFFECTS = ['carrier', 'defense', 'landing', 'picket', 'air-cover'];
 const OPERATIONS = new Map();
-const MAX_OPERATIONS = 128, MAX_OBJECTIVES = 24, MAX_FORCE = 100000;
+const MAX_DORMANT_OPERATIONS = 128, MAX_OBJECTIVES = 24, MAX_FORCE = 100000;
 export const MAX_OPERATION_TURNS = 1000000;
 const identifier = value => typeof value === 'string' && /^[a-z][a-z0-9-]{0,47}$/.test(value);
 const record = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -18,16 +22,18 @@ const forces = (value, limits) => Object.fromEntries(FORCE_TYPES.map(type => [
 const sides = (values, map) => Object.fromEntries(values.map(value => [value.faction, map(value)]));
 const owner = (value, def) => def.sides.some(side => side.faction === value) ? value : null;
 
-export function registerMilitaryOperation({ id, surface, sides: roster, objectives }) {
+export function registerMilitaryOperation({ id, surface, sides: roster, objectives, settlements = [] }) {
   const planet = surfaceFor(surface);
   if (typeof id !== 'string' || !id.startsWith(surface + ':') || !identifier(id.slice(surface.length + 1)) ||
-      !planet || !orbitFor(planet.orbit) || OPERATIONS.has(id) || OPERATIONS.size >= MAX_OPERATIONS ||
+      !planet || !orbitFor(planet.orbit) || OPERATIONS.has(id) ||
       !Array.isArray(roster) || roster.length !== 2 ||
       roster.some(side => !identifier(side?.faction) ||
         FORCE_TYPES.some(type => !count(own(side.forces, type), MAX_FORCE)) ||
         FORCE_TYPES.every(type => side.forces[type] === 0)) ||
       roster[0].faction === roster[1].faction ||
-      !Array.isArray(objectives) || !objectives.length || objectives.length > MAX_OBJECTIVES) {
+      !Array.isArray(objectives) || !objectives.length || objectives.length > MAX_OBJECTIVES ||
+      !Array.isArray(settlements) || settlements.length > 8 || !settlements.every(identifier) ||
+      new Set(settlements).size !== settlements.length) {
     throw new Error('Invalid military operation: ' + id);
   }
   const seen = new Set();
@@ -40,7 +46,7 @@ export function registerMilitaryOperation({ id, surface, sides: roster, objectiv
     return Object.freeze({ id: point.id, theater: point.theater, effect: point.effect, owner: point.owner ?? null });
   });
   const def = Object.freeze({
-    id, surface, orbit: planet.orbit, objectives: Object.freeze(points),
+    id, surface, orbit: planet.orbit, objectives: Object.freeze(points), settlements: Object.freeze([...settlements]),
     sides: Object.freeze(roster.map(side => Object.freeze({
       faction: side.faction, forces: Object.freeze(forces(side.forces, side.forces)),
     }))),
@@ -70,26 +76,49 @@ export function cleanMilitaryOperation(value, def) {
   if (def.sides.some(side => !record(own(value.strength, side.faction)) ||
       !count(own(value.morale, side.faction), 100) ||
       FORCE_TYPES.some(type => !count(own(value.strength[side.faction], type), MAX_FORCE)))) return null;
+  const stations = Object.fromEntries(def.objectives.flatMap(point => {
+    if (point.effect !== 'carrier' && point.effect !== undefined) return [];
+    const raw = own(value.stations, point.id);
+    if (!record(raw)) return [];
+    const health = Object.entries(raw).slice(0, 12).filter(([id, hull]) =>
+      identifier(id) && Number.isFinite(hull) && hull >= 0 && hull <= MAX_FORCE);
+    return health.length ? [[point.id, Object.fromEntries(health)]] : [];
+  }));
+  const winner = owner(value.winner, def);
+  const settled = winner && identifier(value.settlement) &&
+    (def.settlements == null || def.settlements.includes(value.settlement));
+  const orders = Object.fromEntries(Object.entries(MILITARY_ORDERS).flatMap(([front, choices]) => {
+    const selected = own(value.orders, front);
+    return choices.includes(selected) ? [[front, selected]] : [];
+  }));
   return {
-    turn: value.turn, ended: value.ended === true || owner(value.winner, def) !== null, winner: owner(value.winner, def),
+    ...(Object.keys(orders).length ? { orders } : {}),
+    ...(Object.keys(stations).length ? { stations } : {}),
+    ...(settled ? { settlement: value.settlement } : {}),
+    turn: value.turn, ended: value.ended === true || winner !== null, winner,
     strength: sides(def.sides, side => forces(value.strength[side.faction], side.forces)),
     morale: sides(def.sides, side => value.morale[side.faction]),
     objectives: Object.fromEntries(def.objectives.map(point => [
-      point.id, owner(own(value.objectives, point.id), def),
+      point.id, Object.hasOwn(value.objectives, point.id) ? owner(value.objectives[point.id], def) : point.owner ?? null,
     ])),
   };
 }
 
 export function cleanMilitaryOperations(table) {
+  if (!record(table)) return null;
   const entries = [];
-  for (const [id, def] of OPERATIONS) {
-    const clean = cleanMilitaryOperation(own(table, id), def);
+  for (const id in table) {
+    const def = OPERATIONS.get(id);
+    if (!def || !Object.hasOwn(table, id)) continue;
+    const clean = cleanMilitaryOperation(table[id], def);
     if (clean) entries.push([id, clean]);
   }
-  // Keep dormant operations opaque so a save made with a temporarily
-  // unavailable package can resume after it is re-enabled.
-  if (record(table)) for (const id in table) {
-    if (entries.length >= MAX_OPERATIONS) break;
+  // Keep dormant operations so a save made with a temporarily unavailable
+  // package can resume after it is re-enabled. The opaque-record budget
+  // never discards state for campaigns installed in the current catalogue.
+  let dormant = 0;
+  for (const id in table) {
+    if (dormant >= MAX_DORMANT_OPERATIONS) break;
     if (!Object.hasOwn(table, id) || OPERATIONS.has(id)) continue;
     const [zone, name, extra] = id.split(':');
     if (!identifier(zone) || !identifier(name) || extra !== undefined) continue;
@@ -104,7 +133,7 @@ export function cleanMilitaryOperations(table) {
       objectives: objectives.map(id => ({ id })),
     };
     const clean = cleanMilitaryOperation(value, def);
-    if (clean) entries.push([id, clean]);
+    if (clean) { entries.push([id, clean]); dormant++; }
   }
   return entries.length ? Object.fromEntries(entries) : null;
 }
