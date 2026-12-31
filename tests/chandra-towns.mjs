@@ -110,12 +110,16 @@ let before=G.credits;use(D.counterFront('post'),/Ilan/);pick(/parcel round/);ass
 go([0,-300]);assert.equal(live.objective(true),null,'a far errand leaves the tracker to the civic campaign');assert.equal(live.marker(true),null);assert.equal(live.objective().title,'Votive Post','and is still there when the campaign has nothing to say');
 for(const id of towns_().post.parcels){const d=D.drop(id);go(d.at);assert.equal(live.objective(true).title,'Votive Post');assert.ok(live.marker(true).text!==null&&live.marker(true).pos.distanceTo(V3(d.at[0],height(...d.at),d.at[1]))<.1,'the nearest stop is marked: '+id);}
 {const rt=fs.readFileSync(new URL('../js/chandra-runtime.js',import.meta.url),'utf8');for(const [name,first] of [['objective','towns.objective(true)||campaign.objective()'],['marker','towns.marker(true)||campaign.marker()']])assert.ok(rt.includes(first),name+' order in the mounted runtime');}
-for(const id of towns_().post.parcels){const d=D.drop(id);assert.ok(live.marker().pos.distanceTo(V3(d.at[0],height(...d.at),d.at[1]))>=0);use(d.at,/Deliver/);}
+// The marker is exactly on the next undelivered stop, never on a finished one.
+const at3=([x,z])=>V3(x,height(x,z),z),round=[...towns_().post.parcels];
+for(const [i,id] of round.entries()){go(D.drop(id).at);assert.ok(live.marker().pos.distanceTo(at3(D.drop(id).at))<.01,'next parcel marked: '+id);use(D.drop(id).at,/Deliver/);
+  const rest=round.slice(i+1);if(rest.length){go([0,-300]);const m=live.marker().pos;assert.ok(rest.some(r=>m.distanceTo(at3(D.drop(r).at))<.01),'then an undelivered one');assert.ok(!round.slice(0,i+1).some(r=>m.distanceTo(at3(D.drop(r).at))<.01));}}
 assert.equal(G.credits-before,D.PARCEL_PAY*3+D.ROUND_BONUS);assert.equal(towns_().post.parcels,null);assert.equal(live.objective(),null);
 before=G.credits;use(D.counterFront('press'),/Hollis/);pick(/pick the raised beds/);
+go([0,-300]);assert.equal(live.objective(true),null,'the harvest leaves a far tracker alone');assert.equal(live.objective().title,'Orchard harvest');
 for(const [x,z] of D.BEDS){assert.ok(!hit(x-2.2,z,.3),'bed approach');use([x-2.2,z],/Pick/);}
 use(D.counterFront('press'),/Hollis/);pick(/Hand in/);assert.equal(G.credits-before,D.HARVEST_PAY);assert.equal(itemCount('sunfruit'),2);
-before=G.credits;use(LAMP_BOX,/lamp warden/);pick(/Sign on/);for(const b of D.LAMPS)use(b.at,/Trim/);assert.equal(G.credits-before,D.LAMP_PAY);
+before=G.credits;use(LAMP_BOX,/lamp warden/);pick(/Sign on/);go([0,-300]);assert.equal(live.objective(true),null,'the lamp round leaves a far tracker alone');assert.equal(live.objective().title,'The lamp round');for(const b of D.LAMPS)use(b.at,/Trim/);assert.equal(G.credits-before,D.LAMP_PAY);
 before=G.credits;use([60.2,-28.2],/docket/);const {docketFor}=D,{dayKey}=await import('../js/contracts.js');for(const [,key] of docketFor(dayKey()))pick(new RegExp('^'+D.REGISTERS[key].split(':')[0]));
 assert.equal(G.credits-before,D.DOCKET_PAY*3);assert.ok(use([60.2,-28.2],/docket/).text.includes('filed'));
 use([-60.2,32.6],/seminar/);const [,answers,correct]=D.seminarFor(dayKey());pick(new RegExp(answers[correct].slice(0,12)));assert.equal(towns_().seminar,dayKey());
