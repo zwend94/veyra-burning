@@ -116,6 +116,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     // the separate payout boundary. Snapshot actual persistent inventory, ship
     // and fleet fields so no historical branch can mint any of them.
     assert.equal(freshHistorical.credits,0,'fresh campaign is unfunded during the historical prologue');
+    assert.deepEqual(freshHistorical.flags.startingCreditsGrant,{pending:true},'ordinary tutorial grant is eligible but not yet paid');
     // Continue uses Format-2 upgrade() to materialize stock fittings for
     // existing owned ships (the brand-new raw snapshot has no fleet field yet).
     // Derive the canonical expected baseline only: compare actual later saves
@@ -128,6 +129,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
       for(const key of ['owned','fleet','ship','cargo','upgrades','mods'])assert.deepEqual(save[key],expectedHistorical[key],`historical play leaves ${key} unchanged`);
       assert.deepEqual(save.rpgx?.inventory,expectedHistorical.rpgx?.inventory,'historical play leaves inventory unchanged');
       assert.deepEqual(save.flags.capitalFleet,expectedHistorical.flags.capitalFleet,'historical play leaves capital ownership unchanged');
+      assert.deepEqual(save.flags.startingCreditsGrant,{pending:true},'historical checkpoint, Continue and Halden retain unpaid tutorial eligibility');
     };
     assert.equal(await p.evaluate(() => VB.G.mode), 'cine');
     await filmReady();
@@ -153,7 +155,7 @@ if (!Object.hasOwn(sizes, device)) throw new Error(`Unknown prologue viewport: $
     await click(btn('Proceed to the flight deck'));
     assert.equal(await stage(),'bridgeOrders');
     assert.equal((await local()).flags.prologue,'bridgeOrders');
-    await bot();await p.sim(.2);await shot('shipboard-orders');
+    await bot();await p.settleScene();await shot('shipboard-orders');
     await shipboard(p,touch,{onReached:async(id,next)=>{
       assert.equal((await local()).flags.prologue,next);noMemoryGrants(await local());
       if(id==='bridgeManifest'){

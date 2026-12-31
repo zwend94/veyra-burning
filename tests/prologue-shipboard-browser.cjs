@@ -9,14 +9,16 @@ const route=[
   ['bridgeDispatch','Confirm the flight dispatch','Launch the Finch','flight'],
 ];
 exports.shipboard=async(p,touch,{onReached=async()=>{}}={})=>{
-  if(!await p.evaluate(()=>!!window.B?.inp)){
+  const ensureDriver=async()=>{if(!await p.evaluate(()=>!!window.B?.inp)){
     await p.addScriptTag({path:path.join(__dirname,'bot.js')});
     await p.waitForFunction(()=>window.B?.inp,null,{polling:50});
     if(touch)await p.addScriptTag({path:path.join(__dirname,'touchbot.js')});
-  }
+  }};
+  await ensureDriver();
   const click=e=>touch?e.tap():e.click(), stage=()=>p.evaluate(()=>VB.prologue.stage);
   const current=await stage();const start=route.findIndex(r=>r[0]===current);assert.ok(start>=0);
   for(const [id,prompt,choice,next] of route.slice(start)){
+    await ensureDriver();
     assert.equal(await stage(),id);
     const reached=await p.evaluate(async({id,prompt})=>{
       let t=0;const stop=()=>{B.key('KeyW',false);};
