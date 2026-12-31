@@ -22,6 +22,10 @@ Ashwater and Verdant Wells are built; Forgotten Reach is implemented on the regi
 
 The existing furnished, north-door Irongrave Public Reclamation Hall now offers a contextual public collection counter at its existing chart position. It opens the same Irongrave Supply register, not a second merchant or stock ledger; the original external supply counter and Cato Merr remain at their existing locations. This adds one functional service to one previously accessible building, not complete settlement-wide storefront coverage.
 
+### Irongrave industrial exteriors
+
+PR #546 differentiates the existing Public Reclamation Hall and three open-front shelters with raised welded monitor roofs, ventilated upper faces and eave shoulders. All 74 original frontier collision descriptors remain intact; eight extra physical roof pieces sit entirely above the previous four roof footprints and appear identically in near/far silhouettes. Ground entrances, furnishings, market stock, dialogue and Format-2 state are unchanged. Native checks and matched software-browser Low desktop/phone evidence are in [QA](../QA_REPORT.md#irongrave-exterior-fidelity--pr-546); exact hosted acceptance and physical-device review remain separate.
+
 Native `node tests/kharuun-frontier.mjs` first reproduced the missing hall handle, then verified its original entrance using 240 collision-solver walking steps, native interaction and choice, shared stock/actual charged price and one received item, Format-2 write/Continue, and rejection of remote, dead, prior-session and disposed callbacks. Existing campaign, regional movement, fitting leases and green-region traffic tests also passed on the reconciled tree. Browser/physical-device evidence for this specific new prompt is not claimed.
 
 ### Glass Expanse and Redscar public supply services (frontier follow-up)
