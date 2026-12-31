@@ -5,7 +5,7 @@ export const HARBOUR=Object.freeze({id:'emberstrand-harbour',name:'Emberstrand H
  blurb:'A volcanic-shore harbour of vaulted halls, a vent research station and a public quay. Walk the causeway from the Cinder ridge or take a public ferry.'});
 export const QUAY=Object.freeze({x0:-575,x1:-490,z0:775,z1:840,y:4});
 // Graded causeway from the existing Cinder ridge down to the west quay gate.
-export const CAUSEWAY=Object.freeze([[-672,764,18],[-650,773,14],[-622,787,9],[-598,797,5.5],[-573,803,4]]);
+export const CAUSEWAY=Object.freeze([[-672,764,18],[-650,773,14],[-622,787,9],[-598,797,5.5],[-582,801,4],[-573,803,4]]);
 export function harbourHeight(x,z,old){
  if(x<=-668||x>=QUAY.x1+14||z<=750||z>=QUAY.z1+14)return old;
  let h=old;
@@ -13,6 +13,10 @@ export function harbourHeight(x,z,old){
  // behind the tide wall (2m east, 5m north and south).
  const dq=Math.hypot(Math.max(QUAY.x0-x,0,(x-QUAY.x1)*7),Math.max(QUAY.z0-z,0,z-QUAY.z1)*2.8);
  if(dq<14)h=h+(QUAY.y-h)*(1-smooth(dq/14));
+ // A submerged rubble bank slopes away to the seabed, so the quay stands on
+ // a shore and not on a sheer block.
+ const out=Math.hypot(Math.max(QUAY.x0-x,0,x-QUAY.x1),Math.max(QUAY.z0-z,0,z-QUAY.z1));
+ if(out>0&&out<14)h=Math.max(h,-1.5-out*1.6-(1-smooth((14-out)/5))*14);
  let best=Infinity,level=0;
  for(let i=1;i<CAUSEWAY.length;i++){
   const a=CAUSEWAY[i-1],b=CAUSEWAY[i],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz))),d=Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t);
@@ -36,7 +40,7 @@ export const PROMENADE_Z=806;
 export const doorOf=r=>[r.x,r.z+r.face*r.d/2];
 export const HARBOUR_SPOTS=Object.freeze({
  desk:[-551,4,784], bench:[-521,4,784], counter:[-554,4,828], host:[-532,4,828], suite:[-510,4,828],
- ferry:[-567,4,810], arrival:[-564,4,806],
+ ferry:[-483.5,4,806], arrival:[-564,4,806],
 });
 export const VENTS=Object.freeze([
  {id:'gate',name:'causeway vent',at:[-569,4,797]},
@@ -49,7 +53,7 @@ export const REEF_FRAMES=Object.freeze([
  {id:'south',name:'south nursery frame',at:[-494,4,834]},
 ]);
 export const BEACONS=Object.freeze([
- {id:'mole',name:'harbour mole beacon',at:[-495,4,806]},
+ {id:'mole',name:'harbour mole beacon',at:[-495,4,821]},
  {id:'causeway',name:'causeway head beacon',at:[-652,14.63,768]},
  {id:'saddle',name:'Cinder Saddle beacon',at:[-962,45,988]},
 ]);

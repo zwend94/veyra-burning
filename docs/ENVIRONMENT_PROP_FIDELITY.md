@@ -38,7 +38,7 @@ Current revised geometry requires desktop and phone budgets and in-scene Low cap
 
 ## Batch 2 (applied)
 
-Three Kharuun props keep their footprint, height, collision and placement and gain detail. Each generator now collects its faces and fits their x/z extents onto the committed bounds (`fitted` in `tools/asset-shapes.mjs`), so `boundsM`, `dimensionsM` and box collision are identical to main; the manifest check confirms it.
+Three Kharuun props keep their footprint, height, collision and placement and gain detail. Each generator now collects its faces and fits their x/z extents onto the committed bounds (`fitted` in `tools/asset-shapes.mjs`), so the declared `boundsM` and the box collision are identical to main. The recorded `dimensionsM` X value moves by 1 mm for two assets because of the rounded refit: spire 8.571 → 8.570 m and scrub 2.204 → 2.203 m (outcrop unchanged at 5.222 m). Heights and depths are unchanged. The manifest diff confirms this.
 
 | Asset | Triangles before → after | Draws | Bounds and collision | Native consumers |
 | --- | --- | --- | --- | --- |
@@ -55,6 +55,7 @@ Design notes. The first spire pass looked like stacked lumps with loose scree. F
 - Browser: tier-2 jobs `kharuun`, `kharuun2` and `kharuun-copper-interior` desktop and phone pass (4 of 4, no retries). `tests/budget.cjs desktop` has no Kharuun surface view; on this container it shows 41 heap-only failures on main and 52 on the branch (none for draws, triangles, geometry or textures; no page errors), on different views each run, so the captures below carry the draw and triangle comparison.
 - Matched captures, same cameras and settle time: isolated sheets and in-scene Low views at 24 m (spire), 15 m (outcrop) and 5 m (scrub) in `docs/evidence/asset-variants/kharuun-*before-after*.png`. In-scene draws are identical before and after (88, 93, 86 and 131 in the four capture views); triangles rise by 0.9 to 2.4 thousand.
 - Phone (844×390, touch, Low): matched views give 89, 101, 89 and 135 draws before and after, with triangles rising 0.9 to 2.4 thousand (479.0 → 479.9 and 439.8 → 442.2 kilotriangles in the spire-near and scrub-near views); pairs in `kharuun-spire-near-phone-before-after.png` and `kharuun-scrub-near-phone-before-after.png`. The branch before-and-after runs used main at different revisions (before on current main, after on the rebased branch), so only draw counts and triangle deltas are compared.
+- Phone outcrop crop: `kharuun-glass-outcrop-phone-before-after.png` (844×390 touch viewport, Low, angle 6 of `kharuun-prop-angles.cjs ... phone`, same crop box on both, left is main). The faceted crystals and shards are visible; the dune still hides the salt crust.
 - The outcrop gain is small at this distance, because dunes hide most of it. The spire gain is clear. These are software-rendered captures reviewed by the author only; the independent Low review is not done.
 
 ## Quality-level mapping
@@ -63,7 +64,7 @@ None of the three assets has a Medium or High variant (no `-medium` or `-high` r
 
 ## Shared documents
 
-The maintainer asked that the open work owning the shared canonical documents (`HANDOFF.md`, `CHANGELOG.md`, `QA_REPORT.md`) not be edited until reconciliation. This PR therefore leaves those three as on main and carries its verification evidence here. The ledger rows in `docs/ASSET_UTILIZATION.md` are the only shared-document edit, and they are the rows for these assets. The matching `HANDOFF.md`, `QA_REPORT.md` and `CHANGELOG.md` entries are deferred to that reconciliation.
+The maintainer asked that the shared canonical documents not be edited while another pull request owned them. That pull request (#558) has merged, so the `HANDOFF.md`, `QA_REPORT.md` and `CHANGELOG.md` entries for this batch are in this change, reconciled against current main.
 
 ## Capture scripts
 

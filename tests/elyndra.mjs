@@ -470,12 +470,35 @@ G.flags=beforeCompact;G.credits=compactFunds;
 const {CINDER_PRACTICE,practiceAct,cleanCinderPractice}=await import('../js/elyndra-cinder-state.js');for(const q of Object.values(CINDER_PRACTICE)){assert.equal(solid(q[0],q[1]+1,q[2],.35,.75).length,0,'physical Cinder practice interaction clear');}
 const cinderBody={p:V3(-700,18,720),v:V3(),w:.32,h:1.75,ground:true};for(const [x,z] of [[-700,738],[-685,737],[-700,738],[-713,728],[-713,733],[-711,740],[-714,740]])stroll(cinderBody,x,z);
 G.flags.elyndra.step=7;G.flags.elyndra.choice='sealed';G.flags.elyndra.compact={step:5,witness:'redact',custody:'joint',accord:'review'};delete G.flags.elyndra.cinderPractice;
-const practiceBefore=(G.rpg?.xp||0);apply('Observe the eastern practice court','Count the visible marker intervals');assert.equal(G.flags.elyndra.cinderPractice.step,1);
-apply('Observe the western chime','Record the paired interval');assert.equal(G.flags.elyndra.cinderPractice.step,2);
+const practiceBefore=(G.rpg?.xp||0),practiceClock=Date.now,practiceDay=Math.floor(practiceClock()/86400000);
+const CinderJournal=await import('../js/journal.js');
+apply('Observe the eastern practice court');assert.match(dialogueText,/protects the testimony until paired review/);
+const obsoleteOffer=options.find(o=>o.t==='Count the visible marker intervals'),cinderStartSaves=saved;
+try{Date.now=()=>(practiceDay+1)*86400000+100;obsoleteOffer.f();assert.equal(saved,cinderStartSaves);assert.equal(G.flags.elyndra.cinderPractice,undefined);}finally{Date.now=practiceClock;}
+apply('Observe the eastern practice court','Count the visible marker intervals');assert.equal(G.flags.elyndra.cinderPractice.step,1);
+apply('Observe the western chime');assert.match(dialogueText,/counted the visible marker positions/);apply('Observe the western chime','Record the paired interval');assert.equal(G.flags.elyndra.cinderPractice.step,2);
+apply('File a Cinder practice observation');assert.match(dialogueText,/Discipline: repeat a procedure.*Attention: remain open/);assert.ok(options.find(o=>o.t==='Keep the discipline interpretation').note.includes('not a historical claim'));const obsoleteFinal=options.find(o=>o.t==='Keep the attention interpretation'),priorRecord=G.flags.elyndra.cinderPractice;
+G.flags.elyndra.cinderPractice={...priorRecord};obsoleteFinal.f();assert.equal(G.flags.elyndra.cinderPractice.step,2);assert.equal(G.rpg.xp,practiceBefore);
 apply('File a Cinder practice observation','Keep the discipline interpretation');assert.equal(G.flags.elyndra.cinderPractice.visits,1);assert.equal(G.flags.elyndra.cinderPractice.interpretation,'discipline');assert.equal(G.rpg.xp,practiceBefore+35);assert.equal(G.flags.rel['elyndra-iren'].seen['cinder-practice-first'],1);
-apply('Observe the eastern practice court');assert.ok(!options.some(o=>o.t==='Count the visible marker intervals'));assert.equal(G.rpg.xp,practiceBefore+35);
+apply('Observe the eastern practice court');assert.ok(!options.some(o=>o.t==='Count the visible marker intervals'));assert.match(dialogueText,/Today’s observations are already filed.*Discipline: repeat/);assert.equal(G.rpg.xp,practiceBefore+35);assert.ok(CinderJournal.journalSave().log.some(e=>/contemporary discipline.*counted the visible marker positions/.test(e.text)));
 assert.equal(practiceAct({step:2,method:'count'},'record','attention',5,false),null);assert.equal(cleanCinderPractice({step:2}).step,0);
 const savedPractice=upgrade(JSON.parse(JSON.stringify({v:2,story:0,ship:'kestrel',last:'crownwater',lastZone:ELYNDRA,flags:G.flags})),VEH);assert.equal(savedPractice.flags.elyndra.cinderPractice.visits,1);assert.equal(savedPractice.flags.elyndra.cinderPractice.interpretation,'discipline');assert.equal(savedPractice.flags.elyndra.compact.accord,'review');
+// A new UTC day uses the actual saved interpretation and can choose the
+// other method and interpretation. It pays one existing reward, not a bonus.
+G.flags=savedPractice.flags;
+try{
+ Date.now=()=>(practiceDay+1)*86400000+100;
+ apply('Observe the eastern practice court');assert.match(dialogueText,/last filed interpretation.*Discipline/);apply('Observe the eastern practice court','Preserve an uncertain observation');
+ apply('Observe the western chime');assert.match(dialogueText,/kept the uncertain marker interval/);apply('Observe the western chime','Record the paired interval');
+ apply('File a Cinder practice observation','Keep the attention interpretation');
+ assert.equal(G.flags.elyndra.cinderPractice.visits,2);assert.equal(G.flags.elyndra.cinderPractice.interpretation,'attention');assert.equal(G.rpg.xp,practiceBefore+70);
+ assert.equal(G.flags.rel['elyndra-iren'].seen['cinder-practice-first'],1);assert.equal(G.flags.elyndra.compact.accord,'review');
+ assert.ok(CinderJournal.journalSave().log.some(e=>/practice of attention to uncertainty.*uncertain marker interval/.test(e.text)));
+ apply('File a Cinder practice observation');assert.match(dialogueText,/already filed.*Attention: remain open/);assert.ok(!options.some(o=>o.t==='Keep the attention interpretation'));
+ Date.now=()=>practiceDay*86400000+100;apply('Observe the eastern practice court');assert.match(dialogueText,/latest filed date is ahead/);assert.ok(!options.some(o=>o.t==='Preserve an uncertain observation'));
+}finally{Date.now=practiceClock;}
+// Keep the current verified two-day outcome, not an obsolete saved slot.
+console.log('Cinder narrative: two methods/interpretations and prior record on return, stale date/record and rollback refusal, exactly two existing rewards.');
 const fieldCr=G.credits,fieldXP=G.rpg.xp;
 // The registered public field places are earned journal entries, not map-only
 // labels. Exercise the real authored handles and synchronous Format-2 saves.

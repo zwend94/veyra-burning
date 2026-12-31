@@ -104,6 +104,9 @@ The existing Cinder practice hall becomes a monumental basalt nave: tall double-
 
 After The Heat Between, the contemporary paired Cinder observation is a genuine daily local activity: physically read eastern markers, compare the western chime, then file a separate local interpretation of discipline or attention. Reward is bounded once per UTC day at 35 XP, with earned Iren relationship, persistent observations, original heat settlement preserved and no new Hush ability or ancient conclusion. Three actual new interact handles and chart guidance reuse existing systems.
 
+The paired observation now gives Iren’s existing Basin Accord context, explains both methods and the distinct contemporary discipline/attention interpretations, preserves the observed method in the earned journal, and acknowledges the actual saved interpretation during same-day and later return visits. Objectives identify the existing eastern court, western chime and sheltered register; expired displayed choices cannot affect a new date, replacement record or departed scene. The optional existing one-daily 35 XP reward, first relationship event, original choice IDs and Format-2 state are unchanged; neither interpretation grants Hush power or historical knowledge.
+
+
 Deterministic native `elyndra.mjs` passed exact old campaign/charter/compact/shift state, four real model leases mounted/returned, chime collision and actual body paths, both previous and new saved state, bounded reward and relationship. Unchanged static peak 113,728 triangles / 13 minimum draws (existing ceiling <145k/<35); module checker 284 passed. Matching affected fixed-camera and ordinary desktop/mobile actual evidence are still pending; no claim of complete or deployed.
 
 ## Geography-first reconstruction — native archipelago and field expeditions (stacked candidate)
@@ -133,7 +136,7 @@ Focused deterministic native test covers both endings, invalid inference, local-
 
 ## Emberstrand Harbour — a working quay on the volcanic archipelago
 
-A new settlement east of Cinder Steps, reached on foot by a graded causeway from the existing ridge, by landing, or by the public ferry (30 credits, offered at all six quay ferry desks and at the harbour's own slip). It is on the chart. It needs no charter step and changes no campaign, study or survey.
+A new settlement east of Cinder Steps, reached on foot by a graded causeway from the existing ridge, by landing, or by the public ferry (30 credits, offered at all six quay ferry desks and at the harbour's own pier). The ferry leaves from a fenced timber pier at the east end, where the ferry is berthed; arrivals step out on the promenade inside the west gate. It is on the chart. It needs no charter step and changes no campaign, study or survey.
 
 **Architecture.** Five walk-in rooms face one promenade: Harbour Hall (public building, lantern dome as the landmark), Tide and Ember Station (research), Strand Chandlery (commerce), Net Loft Tea House, and the Strand Loft (1,700-credit residence with the shared stash, wardrobe and rest). Planning borrows general waterfront principles only: one clear axis ending at a tower, arcaded loggias at human height, a single landmark dome, and one material hierarchy (basalt tide course, ash-lime wall, copper-green vault, amber lamp). No franchise building, silhouette, name or ornament is used.
 
