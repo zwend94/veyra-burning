@@ -31,6 +31,8 @@ LIST.push(...['desktop','phone'].flatMap(profile => [
 LIST.push(['node-waterline-fleet', 'waterline-fleet.mjs'],
   ...['desktop', 'phone'].map(profile => ['kharuun-waterline-flagship-' + profile, 'kharuun-waterline-flagship.cjs', profile, '240']));
 LIST.push(...['desktop','phone'].map(profile => ['kharuun-waterline-screen-' + profile, 'kharuun-waterline-screen.cjs', profile, '240']));
+LIST.push(...['desktop','phone'].map(profile => ['kharuun-waterline-outcomes-' + profile, 'kharuun-waterline-outcomes.cjs', profile, '240']));
+LIST.push(...['desktop','phone'].map(profile => ['kharuun-waterline-air-support-' + profile, 'kharuun-waterline-air-support.cjs', profile, '240']));
 
 LIST.push(...['desktop','phone'].map(profile => ['fleet-commissioning-' + profile, 'fleet-commissioning.cjs', profile, '240']));
 LIST.push(...['desktop','phone'].map(profile => ['fleet-hangar-' + profile, 'fleet-hangar.cjs', profile, '240']));

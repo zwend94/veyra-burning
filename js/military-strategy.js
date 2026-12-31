@@ -43,10 +43,11 @@ function applyEvents(def, state, active, events) {
     } else if (event.kind === 'loss') {
       // Fighters can be engaged in orbit or atmosphere. A formation is
       // counted once in the shared ledger regardless of where it took fire.
-      const eligible = FRONT[active]?.includes(event.unit) || (active === 'orbit' && event.unit === 'fighter');
+      const point = event.slot !== undefined && def.objectives.find(point => point.id === event.objective);
+      const eligible = FRONT[active]?.includes(event.unit) || event.unit === 'fighter' &&
+        (active === 'orbit' || point?.support?.includes(event.slot) && state.support?.[point.id] === event.slot);
       if (!eligible || !validAmount(event.count)) return false;
       if (event.slot !== undefined) {
-        const point = def.objectives.find(point => point.id === event.objective);
         if (point?.theater !== active || !point.slots?.includes(event.slot) || event.count !== 1) return false;
         const lost = (state.casualties ||= {})[point.id] ||= [];
         if (lost.includes(event.slot)) continue;
