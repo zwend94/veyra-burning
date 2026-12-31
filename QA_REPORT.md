@@ -1,3 +1,7 @@
+## Three-dimensional spacecraft controls
+
+Native capital tests cover all fifteen hulls, standard courses and berth clearances, full pitch and roll, lateral and vertical thrust, reverse, rotated chase tracking and a Format-2 remount. The deck test verifies launch and boarding with three-axis angular velocity. Ordinary software desktop and 844×390 touch runs exercised the Kharuun bridge control modes, translated a rolled hull, used the exterior camera, braked and left the controls with a saved position and attitude. Hosted, physical-device and full Grand Battle acceptance remain open.
+
 ## Solid orbital traffic and belt shader — PR #589, 2026-12-31
 
 - Native: 5,400 drawn-rock rays, mean gap 14.9%, >30% penetration 4.8%, >30% short stop 4.7%; eight collision checks pass. Boxes approximate irregular drawn surfaces. Jobplay fixture now implements actual `clearMark` via `clearOfRocks`, no weakened assertions; jobflight, targeting, hull-boxes, capital hulls, first frigate, owned-corvette fidelity, fleet-command and fleet-actions passed. Prior exact head `75451689` CI 200/200 passed; browser jobs skipped.
@@ -95,6 +99,10 @@ Native coverage uses the normal fleet commander and combat loop. A manually fire
 ### Waterline local casualties and retreat
 
 Native Waterline covers losing the picket leader, leaving its projection, a Format-2 Continue, and facing two surviving hostiles without charging the original loss again. The terminal Hadda withdrawal preserves the Dominion outcome and gives no convoy reward. Existing pickup, flight, infantry, Titan and receipt routes remain separate browser acceptance cases.
+
+## 3D helm blocked-course hardening
+
+Independent review found a vertical approach could wait indefinitely when altitude was blocked: the stall check measured only horizontal range and required vertical arrival even after timing out. Track full 3D remaining distance; settle at a reachable altitude after the unchanged 15-second stall allowance. Native all fifteen hulls, pitch/roll/thruster/reverse/Continue and explicit blocked-descent fixture pass; Exact combined software desktop and 844×390 landscape touch each exit 0 on both capital-spatial-helm.cjs (ordinary wheel, camera, All stop, Format-2 pose) and flight-vector.cjs (launch, reverse thrust, lateral translation, return to standard flight controls). Physical-device feel and full natural combat/recovery remain open; fresh hosted exact-head gates required.
 
 ## Waterline immediate teardown casualty hardening
 
