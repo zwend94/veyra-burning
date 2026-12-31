@@ -53,10 +53,10 @@ export function returnCinematicPointer(want) {
   if (cinematicExit) { cinematicRestore = !!want; return; }
   if (want && live()) lock();
 }
-export function initInput(canvas, playing) {
+export function initInput(canvas, playing, helming = () => false) {
   cv = canvas; live = playing; inp.touch = matchMedia('(pointer:coarse)').matches;
-  addEventListener('keydown', e => { if (e.code === aimKey()) { if (playing() && G.mode === 'foot') { inp.dev = 'keys'; e.preventDefault(); if (!e.repeat) { keyboardAimCode=e.code; set('aim', true, 'keyboardAim'); } } return; } const a = G.mode === 'fly' && FLIGHT[e.code] || onFoot() && FOOT[e.code] || MAP[e.code]; if (!a) return; if (playing()) { inp.dev = 'keys'; e.preventDefault(); if (!e.repeat) set(a, true); } });
-  addEventListener('keyup', e => { if (e.code === keyboardAimCode) { keyboardAimCode=null; set('aim', false, 'keyboardAim'); } const a = MAP[e.code]; if (a) set(a, false); if (FOOT[e.code]) set(FOOT[e.code], false); if (FLIGHT[e.code]) set(FLIGHT[e.code], false); });
+  addEventListener('keydown', e => { if (e.code === aimKey()) { if (playing() && G.mode === 'foot' && !helming()) { inp.dev = 'keys'; e.preventDefault(); if (!e.repeat) { keyboardAimCode=e.code; set('aim', true, 'keyboardAim'); } } return; } const a = helming() && e.code === 'KeyQ' ? 'cycleOrdnance' : G.mode === 'fly' && FLIGHT[e.code] || onFoot() && FOOT[e.code] || MAP[e.code]; if (!a) return; if (playing()) { inp.dev = 'keys'; e.preventDefault(); if (!e.repeat) set(a, true); } });
+  addEventListener('keyup', e => { if (e.code === keyboardAimCode) { keyboardAimCode=null; set('aim', false, 'keyboardAim'); } const a = MAP[e.code]; if (a) set(a, false); if (FOOT[e.code]) set(FOOT[e.code], false); if (FLIGHT[e.code]) set(FLIGHT[e.code], false); if (e.code === 'KeyQ') set('cycleOrdnance', false); });
   addEventListener('blur', releaseAll);
   document.addEventListener('pointerlockchange', () => {
     const was = inp.locked; inp.locked = document.pointerLockElement === cv; ever ||= inp.locked;
@@ -85,8 +85,11 @@ export function initInput(canvas, playing) {
     }
     if (was && !inp.locked && playing()) set('menu', true, 'l'), set('menu', false, 'l');
   });
-  cv.addEventListener('mousedown', e => { if (!playing() || inp.touch) return; if (!inp.locked) { const no = refused; lock(); if (ever && !no) return; } set(e.button === 2 ? 'aim' : 'fire', true, 'm'); });
-  addEventListener('mouseup', e => { set(e.button === 2 ? 'aim' : 'fire', false, 'm'); });
+  cv.addEventListener('mousedown', e => { if (!playing() || inp.touch || e.button !== 0 && e.button !== 2) return; if (!inp.locked) { const no = refused; lock(); if (ever && !no) return; } set(e.button === 2 ? (helming() ? 'secondaryFire' : 'aim') : 'fire', true, 'm'); });
+  addEventListener('mouseup', e => {
+    if (e.button === 0) set('fire', false, 'm');
+    if (e.button === 2) { set('aim', false, 'm'); set('secondaryFire', false, 'm'); }
+  });
   cv.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('mousemove', e => { inp.cx = e.clientX / innerWidth * 2 - 1; inp.cy = e.clientY / innerHeight * 2 - 1; if (playing()) { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) inp.dev = 'keys'; inp.mx += clamp(e.movementX, -200, 200); inp.my += clamp(e.movementY, -200, 200); } });
   if (inp.touch) initTouch();

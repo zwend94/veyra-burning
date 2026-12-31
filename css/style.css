@@ -999,6 +999,13 @@ body.touch[data-mode="fly"] #hud .tl .obj[data-flight-lesson="true"] { row-gap: 
 .helm-keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .helm-keys .btn { display: inline-flex; align-items: center; gap: 6px; pointer-events: auto; }
 .helm-hint { opacity: .65; }
+.helm-reticle { color: #a4ffe0; position: fixed; pointer-events: none; z-index: 8; top: 0; left: 0; width: 1px; height: 1px; }
+.helm-reticle[hidden] { display: none; }
+.helm-reticle i { position: absolute; background: currentColor; box-shadow: 0 0 0 1px #081513, 0 0 7px #081513; }
+.helm-reticle .horizontal { width: 22px; height: 2px; left: -11px; top: -1px; }
+.helm-reticle .vertical { width: 2px; height: 22px; left: -1px; top: -11px; }
+.helm-reticle.locked, .fleet-lock { color: #ffe28c; }
+body.modal .helm-reticle { visibility: hidden; }
 .fleet-panel { position: fixed; z-index: 9; right: calc(12px + env(safe-area-inset-right)); top: calc(12px + var(--safe-t)); width: min(320px, calc(100vw - 24px)); padding: 8px 12px 10px; }
 .fleet-panel[hidden], .fleet-tag[hidden], .fleet-line[hidden], .fleet-foe[hidden] { display: none; }
 .fleet-panel p { margin: 0 0 6px; font-size: 13px; line-height: 1.3; }
@@ -1019,8 +1026,18 @@ body.touch[data-mode="fly"] #hud .tl .obj[data-flight-lesson="true"] { row-gap: 
 .fleet-tag.ally { color: #7dffd8; } .fleet-tag.enemy { color: #ff9a86; } .fleet-tag.mark { color: #ffd27a; }
 .fleet-line { position: fixed; z-index: 4; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); margin: 0; padding: 3px 10px; font: 13px var(--cond); background: rgba(8, 10, 14, .6); pointer-events: none; white-space: nowrap; }
 body.modal .fleet-panel, body.modal .fleet-tags, body.modal .fleet-line { visibility: hidden; }
-body.touch .fleet-panel { right: calc(10px + env(safe-area-inset-right)); top: calc(56px + var(--safe-t)); width: min(250px, calc(50vw - 40px)); padding: 6px 8px; }
-body.touch .fleet-panel .helm-keys .btn { min-height: 40px; }
+body.touch .fleet-panel { right: calc(10px + env(safe-area-inset-right)); top: calc(56px + var(--safe-t)); width: min(290px, calc(50vw - 40px)); padding: 6px 8px; max-height: calc(100dvh - 64px - var(--safe-t) - env(safe-area-inset-bottom)); overflow: auto; }
+body.touch .fleet-panel .helm-keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+body.touch .fleet-panel .helm-keys .btn { min-height: 40px; padding-inline: 6px; white-space: normal; }
+/* A deployed wing adds a fourth control row. Keep all routine buttons at
+   least 40px high on the standard landscape phone profile. */
+body.touch .fleet-panel .fleet-state:empty { display: none; }
+@media (orientation: landscape) and (max-height: 440px) {
+  body.touch .fleet-panel p { margin-bottom: 3px; line-height: 1.2; }
+  body.touch .fleet-panel .fleet-foe { margin-top: 4px; padding-top: 4px; gap: 4px; }
+  body.touch .fleet-panel .helm-keys { margin-top: 4px; }
+  body.touch .fleet-panel .helm-keys .btn { font-size: 14px; padding-block: 4px; }
+}
 /* The battle strip has the right-hand side, so notices go to the foot of the screen. */
 body.helming.helming .toasts { top: auto; right: auto; left: 50%; bottom: 14px; transform: translateX(-50%); align-items: center; }
 body.helming #hud, body.helming .msgs .prompt { visibility: hidden; }
