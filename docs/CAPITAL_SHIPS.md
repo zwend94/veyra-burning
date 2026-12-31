@@ -49,6 +49,10 @@ All fifteen catalogue designs are on sale at public shipyards. The three corvett
 
 `node tests/capital-hulls.mjs` checks class length, buffer bounds, clear approach, a walk to every service, and that nothing the exterior draws reaches into a room. `node tests/capital-large.cjs desktop|phone` drives one cruiser through purchase, boarding, storage, the helm, a passage, Continue and departure with ordinary input.
 
+## Mounted battle stations
+
+The native combat module can attach a bounded complement of shield emitters, engine targets, turrets and a core to a battle hull in a registered orbit. Core damage is blocked until the emitters are down. Engines and turrets track their own health. Turrets use the native projectile path and accept target priority and hold-fire orders. The battle owner supplies stable station IDs, a saved health record and a damage callback, calls `sync()` for hull movement and disposes the battery on theater exit. Battle stations do not own facility docking, rendering the hull or the Meridian campaign.
+
 ## Audit and continuity
 - Existing NPC craft are independent: Iron Meridian, Vigil, Censure, Long Patience, Cinder Dock, Old Sorrow, Dry Measure, Red Lintel and other registered orbital destinations remain as authored. Preserve their missions and docking access. The Measured Horizon is Valech's story ship, not an owner-available duplicate.
 - `capitals.js` contains authored procedural exterior and dock geometry, including real walkable hangars, corridors and rooms; `space.js` and registered planetary orbits create their geometry and collision providers. `orbit-facilities.js` derives translated places and chart approaches. Reuse these; do not attach capital hulls to small-ship `VEH` surface-pad physics.
