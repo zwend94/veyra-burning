@@ -70,6 +70,7 @@ import { apparentPoint } from './celestial.js';
 import { createCelestialView } from './celestial-view.js';
 import { makeDockPlace, chartFacility, findOrbitalCapital, findOrbitalLandmark, orbitPresentation } from './orbit-facilities.js';
 import { ensureSurfaceRoads, updateSurfaceRoads, releaseSurfaceRoads, initPierWalk, surfaceMap, surfaceDirections, urbanSurfacePlaces, urbanSurfaceAreas } from './surface-network.js';
+import { updateCityTransport, releaseCityTransport } from './transport-city.js';
 import { initApronTransit, updateApronTransit, releaseApronTransit, apronMap, apronDirections } from './apron-transit.js';
 import { buildConcordRows } from './concord-rows.js';
 import { keepBack } from './bonds.js';
@@ -308,7 +309,7 @@ const zones = createZoneSession({ state: G, onError: reportWorldLoad, hooks: {
   depart(from) {
     zoneStarted = gameplayMetrics.active ? performance.now() : 0;
     campaignFilm.cancel();
-    if (from === 'city') { releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); suspendFootGolf(); publicExhibition?.suspend(); haldenSanctuary?.suspend(); }
+    if (from === 'city') { releaseCityTransport(); releaseApronTransit(); releaseSurfaceRoads(); releaseMetro(); suspendFootGolf(); publicExhibition?.suspend(); haldenSanctuary?.suspend(); }
     clearZone();
   },
   mount(z, zone) {
@@ -959,7 +960,7 @@ export function step(dt) {
     // At a capital's helm the pilot's body stays put; only the ship and camera move.
     if (capitalHelm.active) { if (!open) capitalHelm.step(dt); }
     else {
-    updatePlayer(dt); metroRide(); updateApronTransit(P.pos); callTick(dt); const spent = tickBuffs(dt); if (spent) { applyStats(); ui.toast(`Worn off: ${spent}`, 'info'); }
+    updatePlayer(dt); metroRide(); updateApronTransit(P.pos); updateCityTransport(P.pos, dt); callTick(dt); const spent = tickBuffs(dt); if (spent) { applyStats(); ui.toast(`Worn off: ${spent}`, 'info'); }
     const shown=nearIt,it = P.alive && !open ? (prologue.active ? prologue.interaction() : interaction()) : null, tx = it ? (it.no ? it.t : (inp.touch ? '' : 'E ') + it.t) : null; if (tx !== prompted) { prompted = tx; ui.prompt(tx); } nearIt = it;
     if (hit('act') && P.alive && !open) { const action=prologue.active?it:displayedInteraction(shown,it); if(action?.f){audio.sfx('ui'); const k=nearKind(action); if(k&&!prologue.active)coachDid(k); action.f();} }
     if (campaignFilm.active) return;
@@ -1059,7 +1060,7 @@ function begin(fresh, n, withPrologue = false) {
 }
 function beginPrepared(nextSlot, s, sceneCheckpoint, newPrologue) {
   campaignFilm.cancel();
-  releaseApronTransit();
+  releaseApronTransit(); releaseCityTransport();
   slot = nextSlot;
   disk.setLast(slot); disk.keep(slot);
   if (s) { unstow(s, CAP, e => itemDef(e?.id)?.kind !== 'quest'); for (const k of FIELDS) if (s[k] != null) G[k] = s[k]; env.t = s.t ?? .19; } else env.t = .19;

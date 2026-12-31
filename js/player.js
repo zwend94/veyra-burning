@@ -112,10 +112,11 @@ function die(ship) {
 // ------------------------------------------------------------ vehicles
 const GUN0 = spec({ guns: [] }).gun;
 const flameG = new THREE.ConeGeometry(1, 1, 10, 1, true).rotateX(Math.PI / 2).translate(0, 0, .5), flameM = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x59d8ff).multiplyScalar(2.2), transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false });
-export function makeVehicle(type, zone, pos, yaw, owned = false, car = null) {
-  const fitted = owned && !car && fitOf(G, type), D = car ? carSpec(car.model) : spec(VEH[type], fitted), u = G.upgrades, g = new THREE.Group();
+// custom: { spec, model } lets a registered transport model fly on an existing hull's handling (transport-runtime.js)
+export function makeVehicle(type, zone, pos, yaw, owned = false, car = null, custom = null) {
+  const fitted = owned && !car && fitOf(G, type), base = car ? carSpec(car.model) : spec(VEH[type], fitted), D = custom ? { ...base, ...custom.spec } : base, u = G.upgrades, g = new THREE.Group();
   const appearance=fitted?look(fitted):{paint:Math.abs(Math.round(pos.x*7))%5},visualLook={...appearance,colors:appearance.colors?.slice()||null};
-  const inner=car?buildCar(car.model,car.color):buildShip(type,visualLook);g.add(inner);
+  const inner=car?buildCar(car.model,car.color):custom?custom.model:buildShip(type,visualLook);g.add(inner);
   if (fitted) setHoldBonus(D.hold);
   const fit = { hull: owned ? stat('shipHull', 1) : 1, shield: owned ? stat('shipShield', 1) : 1 };
   const hull = D.hull * (owned ? 1 + .2 * u.shield : 1) * fit.hull, sh = D.shield * (owned ? 1 + .4 * u.shield : 1) * fit.shield, v = { type, D, zone, pos: V3().copy(pos), q: new THREE.Quaternion().setFromAxisAngle(UP, yaw), group: g, inner, visualLook, owned, fit, hull, hullMax: hull, shield: sh, shieldMax: sh, missiles: 0, parked: true, vel: V3(), car, thr: 0, boost: 1, heat: 0, flames: [], bank: 0, cd: 0, gi: 0, flip: 0, mr: 0 };
@@ -374,7 +375,7 @@ export function interaction() {
   // a named story character within reach beats any crowd person, however close the bystander is
   let named = false; for (const id in G.npcs) { const n = G.npcs[id]; if (n.zone === G.zone && !n.hidden) named = consider(n.pos, 3.4, -1.5, { t: `Talk to ${n.name || id[0].toUpperCase() + id.slice(1)}`, f: () => { n.talk = 5; unlock(id); G.api.talk(id); } }) || named; }
   if (G.zone === 'city') { const car = carNear(p, 9); if (car) consider(car.p, 9, -.5, { t: `Hijack the ${carSpec(carModel(car)).name.toLowerCase()}`, f: () => hijack(car) }); }
-  for (const v of G.vehicles) if (v.zone === G.zone && v.parked) consider(v.pos, v.D.r * .6 + 2.6, -.5, { t: v.owned || v.kept ? `Board ${v.kept ? 'your' : 'the'} ${v.D.name}` : `Take the ${v.D.name}`, f: () => enter(v) });
+  for (const v of G.vehicles) if (v.zone === G.zone && v.parked && !v.gated) consider(v.pos, v.D.r * .6 + 2.6, -.5, { t: v.owned || v.kept ? `Board ${v.kept ? 'your' : 'the'} ${v.D.name}` : `Take the ${v.D.name}`, f: () => enter(v) });
   const pl = G.crowdPlace?.(); if (pl && G.zone === pl.zone && !named) for (const q of pl.people) if (!q.down && !q.in) {
     const witness=G.witness?.q===q,o={t:witness?`Stop ${q.name}, who saw you`:`Talk to ${q.name}`,f:()=>{q.talk=6;G.api.talkCrowd(q);}};
     consider(q,witness?3:2.1,witness?-3:.8,o);

@@ -24,9 +24,9 @@ export function blenderJson(script, args) {
 // Writes (or with `check` compares) assets/<folder>/<id>[-medium|-high].glb and
 // returns the number of files that differ. Every tier is fitted to the high
 // tier's box, centred and standing on the floor, so a quality switch never
-// moves, grows or lifts the model. `slack` is how far a tier may be stretched
+// moves, grows or lifts the model. `keep` writes only the named tiers (a model too small to cut). `slack` is how far a tier may be stretched
 // to get there before it counts as a modelling mistake.
-export async function writeTiers(id, folder, tiers, { check = false, grime = .12, slack = Infinity } = {}) {
+export async function writeTiers(id, folder, tiers, { check = false, grime = .12, slack = Infinity, keep } = {}) {
   const full = bounds(tiers.high), size = full.map(([a, b]) => b - a);
   const box = [[-size[0] / 2, size[0] / 2], [0, size[1]], [-size[2] / 2, size[2] / 2]];
   // Material slots must be the same at every tier.
@@ -35,6 +35,7 @@ export async function writeTiers(id, folder, tiers, { check = false, grime = .12
   if (!buckets.length) throw Error(id + ': no material is used by every tier');
   let differ = 0;
   for (const [tier, faces] of Object.entries(tiers)) {
+    if (keep && !keep.includes(tier)) continue;
     const name = tier === 'low' ? id : id + '-' + tier, own = bounds(faces);
     own.forEach(([a, b], k) => { const off = Math.abs(b - a - size[k]) / size[k]; if (off > slack) throw Error(`${name}: axis ${k} is ${(off * 100).toFixed(1)}% off the high tier's box`); });
     const fit = (v, k) => own[k][1] - own[k][0] < 1e-6 ? box[k][0] : v === own[k][1] ? box[k][1] : box[k][0] + (v - own[k][0]) / (own[k][1] - own[k][0]) * (box[k][1] - box[k][0]);

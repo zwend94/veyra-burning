@@ -1,4 +1,16 @@
-# Current verified handoff — 2026-12-30 equipment fidelity release
+# Current verified handoff — 2026-12-30 vehicles batch
+
+## Universal interactive transport, open PR #530, 2026-12-30
+
+Reconciled the existing `claude/sweet-galileo-1xreti` branch (previous head `033fb054`) with main through funding hotfix #534. Changelog conflict preserves both features; neither funding nor transport behavior was altered. Native `tests/transport.mjs` and `tests/playtest-funding.mjs` passed on the combined working tree. Previous author evidence and remaining R-items are in [transport](docs/TRANSPORT.md) and [QA](QA_REPORT.md#universal-interactive-transport--2026-12-30). The 39 classified rows include 22 live ground/hover models, 21 placed drivable ground/hover instances, 15 restricted/story entries and 33 separately audited native types (counts overlap; not additive). Author also tested two hireable flyers and a metro lane car. The branch is not integrated or deployed. Follow-up corrects stale copied boarding handles, reboarding the same active hire without another fee, existing compatible model quality swaps, lease disposal, and Ashwater zone-local truck promotion. Native lifecycle negative control reproduced the original moved-handle failure, then passed with the correction. Actual 844×390 touch hire/drive/exit/reboard now passes; targeted native ten suites pass. Exact desktop/phone budgets and Ashwater high-detail browser witness remain pending.
+
+**Remaining acceptance:** finish regional paint and moving-vehicle fidelity (including wheel animation), review all touched assets against the current nine-item Low standard, measure matched desktop/phone budgets and ordinary controls, persistence, transitions and lifecycle. Resolve R1b/R4/R5 and access-policy questions without changing established story restrictions. Independent combined-tree desktop transport passed (all four regions, zero page errors). Owner confirmed visual evidence at 17:08 CST; mobile/resource gates and remaining functional obligations are not released. No paid asset work authorized. Preserve #527 and #531 until #530 is verified and integrated.
+
+## Kenney vehicles and speeders, PR #530, 2026-12-30
+
+Fifteen CC0 Kenney models (seven Car Kit ground vehicles in three tiers, eight Space Kit speeders in one) from a pinned `shorepine/kenney` mirror, built through the existing intake pipeline and registered in `manifest-ground-vehicles.json`. Recipe: [intake README](tools/intake/README.md#kenney-vehicles-the-kenney-table). Existing placements on Elyndra, Chandra, Habes and Kharuun now have transport adapters where supported. Evidence: [QA](QA_REPORT.md#kenney-vehicles-and-speeders-fifteen-native-placements--2026-12-30). The prior authored captures predate the latest visual requirements; do not claim Low acceptance without matched captures and independent review.
+
+# Previous: equipment fidelity release
 
 **Release:** #517 (eight original equipment families — headwear, visors, coats, armor, boots, backpacks, gloves, accessories — plus shared, cached item thumbnails) and #519 (equipment-asset research, documentation only) merged to main at `739385224274205f7807c95ba9470760a78900ee` and `cb8b1dc5b0920b514f7b42110632621a52e922ab` respectively, after merging latest main into each branch first and re-verifying (clean, no conflicts). Vercel production READY alias `veyra-burning.vercel.app` confirmed at the #517 SHA (`dpl_GwKqjdG4AmF5bNqybN3Kd9i9YPRe`); production smoke check passed. [QA evidence](QA_REPORT.md#equipment-art-pipeline-release--2026-12-30).
 
@@ -15,13 +27,13 @@ The following exact previous snapshots are retained as historical evidence, not 
 Branch `claude/quirky-clarke-h9oy3x`; not merged or deployed. Implemented and integrated on the branch: the eleven remaining capital hulls (all fifteen now playable), shipboard crew, stores and upkeep, helm control, and a civilian station package in each of the five orbits. Start with [capital ships](docs/CAPITAL_SHIPS.md) and [orbit packages](docs/FLEET_ORBIT.md#civilian-orbit-packages-all-five-orbits); evidence in [QA](QA_REPORT.md#capital-fleet-and-civilian-orbits--2026-12-30).
 
 - **Integrator:** `js/main.js`, `js/universe.js` (`extendOrbit`), `tests/suite.cjs` and `tools/ci-plan.cjs` are shared files.
-**Work stopped here at the owner's request. Still to do, in order:**
+**Remaining acceptance:**
 
 1. Capture every hull and station at quality 0, phone and desktop, and check them: the last fixes have never been looked at.
 2. Get a new independent review against the [Low standard](docs/VISUAL_STANDARDS.md#low-minimum-fidelity-permanent). The last one failed ([findings](QA_REPORT.md#capital-fleet-and-civilian-orbits--2026-12-30)). Fix what it finds, or record owner-approved exceptions.
 3. Measure draws, triangles, geometry, textures and heap aboard all eleven new hulls, desktop and phone. Nothing has been measured on the current geometry. Attribute buffers leave little room: the largest hull is 7.70 of 8 MB.
 4. Re-run the full `node-` suite, then `capital-large`, `capital-resolute`, `capital-fleet`, budgets, `quality.cjs` and `gfx.cjs`.
-5. Merge main (the #534 funding hotfix is not in this branch) and resolve `HANDOFF.md` with #530 and #527.
+5. Current main includes #534 and #530 and is integrated into this branch. #527 remains an open, separate building-kit PR.
 6. Gaps against the original scope: the new hulls have one geometry at every quality tier (no new LODs or instancing); only one of the eleven has been played through ordinary browser input; the five stations share two hull models.
 7. Owner visual review, pad input and a physical phone.
 

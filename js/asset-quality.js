@@ -17,8 +17,11 @@ const CRAFT=[['ashwater-supply-skiff',70],['ashwater-sand-hauler',45],['ashwater
   ['habes-court-barge',80],['habes-court-carriage',40],['habes-tea-pavilion',55],['habes-petition-table',16],
   ['kharuun-ore-lighter',80],['kharuun-glass-skimmer',40],['kharuun-wash-shelter',55],['kharuun-assay-bench',16],
   ['kharuun-reach-crawler',45],['kharuun-survey-tent',55],['kharuun-court-skiff',70],['kharuun-seed-rack',16]];
+// Kenney Car Kit vehicles (tools/intake/sources.mjs KENNEY): three tiers. The Space Kit speeders are one tier.
+const GROUND=[['ground-courier-van',40],['ground-flatbed',40],['ground-delivery-box',40],['ground-field-tractor',40],
+  ['ground-refuse-truck',40],['ground-street-taxi',40],['ground-circuit-racer',40]];
 export const ASSET_QUALITY=Object.freeze({
-  ...Object.fromEntries([...PROPS,...CRAFT].map(([id,range])=>[id,Object.freeze({range,medium:id+'-medium',high:id+'-high'})])),
+  ...Object.fromEntries([...PROPS,...CRAFT,...GROUND].map(([id,range])=>[id,Object.freeze({range,medium:id+'-medium',high:id+'-high'})])),
   // Forge variants (tools/build-forge-assets.mjs).
   'cargo-tug':Object.freeze({range:90,medium:'cargo-tug-medium',high:'cargo-tug-high'}),
   'elyndra-monitoring-skiff':Object.freeze({range:45,medium:'elyndra-monitoring-skiff-medium',high:'elyndra-monitoring-skiff-high'}),
