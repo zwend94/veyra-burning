@@ -6,7 +6,8 @@ const { placeSunShadow } = await imp('shadow-anchor.js');
 const { renderProfile } = await imp('render-profile.js');
 assert.deepEqual([0, 1, 2, 3].map(tier => renderProfile(tier).pixelRatio), [1, 1.25, 1.75, 2]);
 assert.deepEqual(renderProfile(3, { shadowSize: 0, localLights: 1, shaderTier: 2 }),
-  { pixelRatio: 2, shadowSize: 0, localLights: 1, shaderTier: 2 });
+  { pixelRatio: 2, shadowSize: 0, localLights: 1, finish: true, shaderTier: 2 });
+assert.equal(renderProfile(0).finish, true); assert.equal(renderProfile(0, { finish: false }).finish, false);
 assert.deepEqual(renderProfile('invalid', { pixelRatio: NaN, localLights: 99 }), renderProfile(2));
 
 const scene = new T.Scene(), geometry = new T.BufferGeometry();

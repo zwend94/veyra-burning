@@ -3,6 +3,14 @@
 
 # Changelog
 
+## Unreleased: skies, light and a finished Low setting
+- Elyndra, Habes and Chandra have real skies: sun, drifting cloud, and stars at night. Chandra shows its ring. Night on Elyndra is now night.
+- Buildings, ships and people take their fill light and reflections from the sky overhead instead of one fixed orange glow.
+- Low now has the same haze and colour as High, with smooth edges. A slow device drops that finish by itself before it loses resolution.
+- Brick, paving and hull-panel joints no longer break into dashes, corner shading is no longer speckled, and buildings on Elyndra and Chandra cast shadows. Veyra's night side is dark from orbit.
+- Low uses less memory: in Veyra's city it lets go of the capital ships overhead and rebuilds them behind the fade on the way up.
+- Saves, controls, collision and missions are unchanged.
+
 ## Unreleased: Ship fittings
 - The hangar's module catalogue now contains 77 fitting definitions: 68 purchasable, one earned and eight stock, across guns, engines, hull plating, shields, reactors, sensors, skip drives and utility.
 - Each part has a rarity and a building yard; some need a pilot level, and some mount only on certain hulls.

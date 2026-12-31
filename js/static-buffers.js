@@ -28,6 +28,17 @@ export function dropArrays(geometry) {
   for (const b of held.get(geometry) ?? []) { const n = users.get(b) - 1; users.set(b, n); if (!n) freeBuffer(b); }
   held.delete(geometry);
 }
+// A held geometry's float normals become 8-bit ones, enough for lighting. Copies under one key share a single array.
+const packed = new Map();
+export function packHeldNormals(geometry, key) {
+  const from = geometry.attributes.normal?.array, list = held.get(geometry); if (!list || !(from instanceof Float32Array)) return;
+  let a = new Int8Array(from.length); for (let i = 0; i < a.length; i++) a[i] = Math.round(from[i] * 127);
+  const prior = packed.get(key)?.deref();
+  if (prior?.length === a.length && a.every((v, i) => v === prior[i])) { freeBuffer(a.buffer); a = prior; } else if (typeof WeakRef === 'function') packed.set(key, new WeakRef(a));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(a, 3, true));
+  const old = from.buffer, n = users.get(old) - 1; users.set(old, n); if (!n) freeBuffer(old);
+  list[list.indexOf(old)] = a.buffer; users.set(a.buffer, (users.get(a.buffer) || 0) + 1);
+}
 
 export function indexStaticBatch(geometry) {
   const n = geometry.attributes.position?.count || 0;

@@ -276,7 +276,7 @@ export function buildHarbour(mineral,boxes,owned){
   far.box(cx,Y,cz,w-1,.4,d-1,C.shade,F);far.box(cx,Y+.35,PROMENADE_Z,w-3,.3,7,C.lime,F);
   for(const s of [-1,1]){far.box(cx,Y-1.6,cz+s*d/2,w,5,.8,C.basalt,F);if(s>0)far.box(QUAY.x1,Y-1.6,cz,.8,5,d,C.basalt,F);}
   for(const z of [797,815])far.box(QUAY.x0+.7,Y+2.4,z,1.6,4.8,1.6,C.basalt,F);far.box(QUAY.x0+.7,Y+5.1,PROMENADE_Z,.7,.5,19,C.lime,F);}
- const detail=k.build({cast:false,receive:true,mat:mineral,staticBuffers:true,pack:true});detail.name='Emberstrand quay, halls and furnished rooms';
+ const detail=k.build({cast:true,receive:true,mat:mineral,staticBuffers:true,pack:true});detail.name='Emberstrand quay, halls and furnished rooms';
  const signs=signMesh(owned);detail.add(signs);
  const distant=far.build({cast:false,receive:false,mat:mineral,staticBuffers:true,pack:true});distant.name='Emberstrand coastal silhouette';
  group.add(detail,distant);
