@@ -415,7 +415,7 @@ export function mapScreen(o, kit) {
       const px = X(p.x), py = Y(p.z), on = p === sel || p === hover || (p.id && p.id === sel?.id), same = onLayer(p), nr = space ? 9 : clamp(60 * k, 8, 16);
       if (px < -60 || py < -60 || px > w + 60 || py > h + 60) continue;
       x.globalAlpha = same ? 1 : .5;
-      if (space) spaceBadge(x, p, px, py, on); else { cut(x, px, py, nr + 4); x.fillStyle = on ? alpha(T.highlight, .35) : alpha(T.navigation, .18); x.fill(); cut(x, px, py, nr); x.fillStyle = on ? T.friendlyDark : (p.row === false ? T.surface : T.raised); x.fill(); x.strokeStyle = on ? COL.text : alpha(T.navigation, .85); x.lineWidth = on ? 2 : 1.5; x.stroke(); }
+      if(p.kind==='wayfarer')drawWayfarerBook(x,px,py,on); else if (space) spaceBadge(x, p, px, py, on); else { cut(x, px, py, nr + 4); x.fillStyle = on ? alpha(T.highlight, .35) : alpha(T.navigation, .18); x.fill(); cut(x, px, py, nr); x.fillStyle = on ? T.friendlyDark : (p.row === false ? T.surface : T.raised); x.fill(); x.strokeStyle = on ? COL.text : alpha(T.navigation, .85); x.lineWidth = on ? 2 : 1.5; x.stroke(); }
       if (!same || rel(p) !== 'same') arrow(x, px + nr + 3, py - nr - 1, rel(p));
       x.globalAlpha = 1; pts.push([px, py, p, nr]);
       lab(px, py, p.name, on ? 90 : same ? 60 : 32, nr + 5, on ? COL.selection : same ? COL.text : alpha(T.text, .6));
@@ -565,4 +565,11 @@ function scale(x, sx, gy, k, room) {
   const sw = len * k; x.fillStyle = alpha(T.background, .7); x.fillRect(sx - 6, gy - 12, sw + 58, 22);
   x.strokeStyle = alpha(T.text, .75); x.lineWidth = 1.5; x.beginPath(); x.moveTo(sx, gy); x.lineTo(sx + sw, gy); x.moveTo(sx, gy - 4); x.lineTo(sx, gy + 4); x.moveTo(sx + sw, gy - 4); x.lineTo(sx + sw, gy + 4); x.stroke();
   x.textAlign = 'left'; x.textBaseline = 'middle'; x.font = '600 12px "Saira Condensed",sans-serif'; x.fillStyle = alpha(T.text, .8); x.fillText(len >= 1000 ? len / 1000 + ' km' : len + ' m', sx + sw + 8, gy + 1);
+}
+
+// Black, silver-outline open book: unique physical archive POI, not a mission.
+export function drawWayfarerBook(x,px,py,on=false){
+ x.save();x.translate(px,py);x.fillStyle='#11151a';x.strokeStyle=on?'#ffffff':'#d1d8e0';x.lineWidth=1.8;x.lineJoin='round';
+ x.beginPath();x.moveTo(-10,-7);x.quadraticCurveTo(-4,-8,0,-4);x.quadraticCurveTo(4,-8,10,-7);x.lineTo(10,5);x.quadraticCurveTo(4,4,0,8);x.quadraticCurveTo(-4,4,-10,5);x.closePath();x.fill();x.stroke();
+ x.beginPath();x.moveTo(0,-4);x.lineTo(0,8);x.stroke();x.restore();
 }
