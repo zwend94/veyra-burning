@@ -24,6 +24,10 @@ Capital hull exterior lighting: added running lights to all eleven planned hulls
 
 **Browser probe note:** after `VB.setZone('space')`, step about 240 frames before placing the ship, or the arrival moves it back to the dock and the check measures nothing.
 
+## Halden freight lift relocation, PR #592
+
+Workshop-side endpoint and boarding guard; actual touch path out and back passes, native lifts/maps/saves pass. Owner explicitly authorized Dot to complete integration. Fresh exact CI and production smoke required. See QA_REPORT.md for evidence.
+
 ## The Long Lane: merged PR #588, 2026-12-31
 
 Branch `claude/confident-davinci-mrbm7c`. Owner programme: one playable saga after the Convergence, built from sixteen roadmap campaigns. Authority for chronology, cast, authoring rules, the register of existing content and which books are written: [GALACTIC_SAGA.md](docs/GALACTIC_SAGA.md). Engine: `js/campaign-kit.js` (step verbs), `js/saga-books.js` (contract), `js/saga-state.js` (optional `flags.saga`), `js/saga.js` (runtime; `WRITTEN` lists the books a player can open). Local campaigns are retained and never required. No zone, asset or dependency is added. Shared files touched: `js/missions.js` (wiring only), `js/mission-presentation.js`, `tests/suite.cjs`, `tools/ci-plan.cjs`.
